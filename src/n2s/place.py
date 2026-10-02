@@ -1,0 +1,366 @@
+"""Convention-aware slot placement with CP-SAT.
+
+Every device occupies one slot (row r, column x) of a coarse grid. Analog drawing conventions are
+encoded as constraints/costs:
+  * current flows downward: a device whose *upper* net is the *lower* net of another sits below it
+  * supply-connected devices on the top row, ground-connected devices on the bottom row
+  * single series connections are column-aligned (vertical stacks)
+  * mirror-symmetric pairs share a row and are mirrored about a common axis; axis devices on it
+  * inputs to the left, outputs to the right; nets short (HPWL in slots)
+An optional plan (from the LLM planner) adds soft row/column targets and relative relations.
+"""
+from __future__ import annotations
+
+import itertools
+import math
+from dataclasses import dataclass, field
+
+from ortools.sat.python import cp_model
+
+from .netlist import Circuit, Device, is_ground, is_supply
+from .recognize import Structures, recognize, upper_lower
+
+
+@dataclass
+class DevInfo:
+    name: str
+    kind: str
+    upper: str | None = None      # net at the top pin (channel devices / vertical passives)
+    lower: str | None = None
+    vertical: bool = True
+    flippable: bool = False       # gate/base side may be mirrored
+
+
+@dataclass
+class Placement:
+    row: dict                      # dev -> row
+    col: dict                      # dev -> col
+    flipH: dict = field(default_factory=dict)
+    flipV: dict = field(default_factory=dict)
+    info: dict = field(default_factory=dict)       # dev -> DevInfo
+    n_rows: int = 0
+    n_cols: int = 0
+    status: str = ""
+    objective: float = 0.0
+    solve_time: float = 0.0
+
+
+# ----------------------------------------------------------------------------- orientation of devices
+def _net_levels(c: Circuit, oriented):
+    """Rough top-down level per net via longest path over oriented channel edges (cycle-safe)."""
+    import networkx as nx
+    g = nx.DiGraph()
+    for up, lo in oriented:
+        if up != lo:
+            g.add_edge(up, lo)
+    # break cycles
+    while True:
+        try:
+            cyc = nx.find_cycle(g)
+        except nx.NetworkXNoCycle:
+            break
+        g.remove_edge(*cyc[-1][:2])
+    lvl = {}
+    for n in nx.topological_sort(g):
+        preds = list(g.predecessors(n))
+        lvl[n] = 0 if not preds else max(lvl[p] for p in preds) + 1
+    for n in g.nodes:
+        if is_supply(n):
+            lvl[n] = 0
+    mx = max(lvl.values(), default=0)
+    for n in g.nodes:
+        if is_ground(n):
+            lvl[n] = max(mx, 1)
+    return lvl
+
+
+def analyze_devices(c: Circuit):
+    infos = {}
+    oriented = []
+    for d in c.devices:
+        ul = upper_lower(d)
+        if ul is not None:
+            infos[d.name] = DevInfo(d.name, d.kind, ul[0], ul[1], True, d.kind in ("nmos", "pmos", "npn", "pnp"))
+            oriented.append(ul)
+    lvl = _net_levels(c, oriented)
+    for d in c.devices:
+        if d.name in infos:
+            continue
+        if d.kind in ("res", "cap", "ind"):
+            a, b = d.pins["p"], d.pins["n"]
+            la, lb = _lvl_of(a, lvl), _lvl_of(b, lvl)
+            if la is not None and lb is not None and la != lb:
+                up, lo = (a, b) if la < lb else (b, a)
+                infos[d.name] = DevInfo(d.name, d.kind, up, lo, True)
+            elif is_supply(a) or is_ground(b):
+                infos[d.name] = DevInfo(d.name, d.kind, a, b, True)
+            elif is_supply(b) or is_ground(a):
+                infos[d.name] = DevInfo(d.name, d.kind, b, a, True)
+            else:
+                infos[d.name] = DevInfo(d.name, d.kind, None, None, False)
+        else:  # subckt, controlled sources w/o orientation
+            infos[d.name] = DevInfo(d.name, d.kind, None, None, True)
+    return infos, lvl
+
+
+def _lvl_of(n, lvl):
+    if is_supply(n):
+        return 0
+    if is_ground(n):
+        return 10 ** 6
+    return lvl.get(n)
+
+
+# ----------------------------------------------------------------------------- symmetry groups
+def symmetry_groups(st: Structures, c: Circuit):
+    """Group symmetric pairs that are linked through shared (non-rail) nets; one axis per group."""
+    import networkx as nx
+    by = {d.name: d for d in c.devices}
+    g = nx.Graph()
+    for p in st.sym_pairs:
+        g.add_node(p)
+    for p, q in itertools.combinations(st.sym_pairs, 2):
+        nets_p = {n for x in p for n in by[x].pins.values() if not (is_ground(n) or is_supply(n))}
+        nets_q = {n for x in q for n in by[x].pins.values() if not (is_ground(n) or is_supply(n))}
+        if nets_p & nets_q:
+            g.add_edge(p, q)
+    groups = [sorted(comp) for comp in nx.connected_components(g)]
+    selfs = {}
+    for d in st.self_sym:
+        nets_d = {n for n in by[d].pins.values() if not (is_ground(n) or is_supply(n))}
+        for gi, grp in enumerate(groups):
+            nets_g = {n for p in grp for x in p for n in by[x].pins.values()}
+            if nets_d & nets_g:
+                selfs.setdefault(gi, []).append(d)
+                break
+    return groups, selfs
+
+
+# ----------------------------------------------------------------------------- CP-SAT model
+def place(c: Circuit, st: Structures | None = None, plan: dict | None = None, time_limit: float = 10.0,
+          seed: int = 0, use_symmetry: bool = True, use_rows: bool = True, workers: int = 8) -> Placement:
+    st = st or recognize(c)
+    infos, lvl = analyze_devices(c)
+    names = [d.name for d in c.devices]
+    n = len(names)
+    by = {d.name: d for d in c.devices}
+
+    # rows: longest chain of stacked channel devices
+    above = {}   # net -> devices whose lower net is net
+    below = {}   # net -> devices whose upper net is net
+    for nm, inf in infos.items():
+        if inf.upper is not None and inf.vertical:
+            below.setdefault(inf.upper, []).append(nm)
+            above.setdefault(inf.lower, []).append(nm)
+    chain = 1
+    if oriented_levels := [v for k, v in lvl.items() if not is_ground(k)]:
+        chain = max(oriented_levels) + 1
+    R = max(1, min(chain, n)) + (1 if any(not i.vertical for i in infos.values()) else 0)
+    if plan and plan.get("rows"):
+        R = max(R, max(plan["rows"].values()) + 1)
+    C = max(2, n)
+
+    m = cp_model.CpModel()
+    r = {d: m.NewIntVar(0, R - 1, f"r_{d}") for d in names}
+    x = {d: m.NewIntVar(0, C - 1, f"x_{d}") for d in names}
+    m.AddAllDifferent([r[d] * C + x[d] for d in names])
+    cost = []
+
+    W_ORDER, W_RAIL, W_STACK, W_SYM, W_HPWL, W_VSPAN, W_PORT, W_PLAN, W_WIDTH = 60, 12, 8, 40, 2, 2, 2, 6, 1
+
+    # current-flow ordering (soft, large weight -> robust to cycles)
+    if use_rows:
+        for net, tops in above.items():
+            if is_ground(net) or is_supply(net):
+                continue
+            for t in tops:
+                for b in below.get(net, []):
+                    if t == b:
+                        continue
+                    s = m.NewIntVar(0, R, f"so_{t}_{b}")
+                    m.Add(r[t] + 1 <= r[b] + s)
+                    cost.append(W_ORDER * s)
+        for nm, inf in infos.items():
+            if inf.upper is not None and inf.vertical:
+                if is_supply(inf.upper):
+                    cost.append(W_RAIL * r[nm])
+                if is_ground(inf.lower) and not is_supply(inf.upper):
+                    dv = m.NewIntVar(0, R, f"gb_{nm}")
+                    m.Add(dv == (R - 1) - r[nm])
+                    cost.append(W_RAIL * dv)
+
+    # vertical stacks: pure series connections column-aligned
+    for net, tops in above.items():
+        bots = below.get(net, [])
+        if len(tops) == 1 and len(bots) == 1 and not (is_ground(net) or is_supply(net)):
+            t, b = tops[0], bots[0]
+            dx = m.NewIntVar(0, C, f"st_{t}_{b}")
+            m.AddAbsEquality(dx, x[t] - x[b])
+            cost.append(W_STACK * dx)
+
+    # symmetry
+    groups, selfs = symmetry_groups(st, c) if use_symmetry else ([], {})
+    for gi, grp in enumerate(groups):
+        A2 = m.NewIntVar(0, 2 * (C - 1), f"axis_{gi}")
+        for a, b in grp:
+            m.Add(r[a] == r[b])
+            m.Add(x[a] + x[b] == A2)
+            m.Add(x[a] != x[b])
+        for d in selfs.get(gi, []):
+            dv = m.NewIntVar(0, 2 * C, f"sa_{d}")
+            m.AddAbsEquality(dv, 2 * x[d] - A2)
+            cost.append(W_SYM * dv)
+
+    # nets: HPWL in slots (rails excluded: drawn with local symbols)
+    nets = {}
+    for d in c.devices:
+        for role, net in d.pins.items():
+            if is_ground(net) or is_supply(net):
+                continue
+            nets.setdefault(net, set()).add(d.name)
+    for net, ds in nets.items():
+        ds = sorted(ds)
+        if len(ds) < 2:
+            continue
+        lo = m.NewIntVar(0, C - 1, f"xl_{net}")
+        hi = m.NewIntVar(0, C - 1, f"xh_{net}")
+        rlo = m.NewIntVar(0, R - 1, f"rl_{net}")
+        rhi = m.NewIntVar(0, R - 1, f"rh_{net}")
+        for d in ds:
+            m.Add(lo <= x[d])
+            m.Add(hi >= x[d])
+            m.Add(rlo <= r[d])
+            m.Add(rhi >= r[d])
+        w = 1 if len(ds) <= 4 else 0.5
+        cost.append(int(W_HPWL * 2 * w) * (hi - lo))
+        cost.append(W_VSPAN * (rhi - rlo))
+
+    # ports: inputs left, outputs right
+    width = m.NewIntVar(0, C - 1, "width")
+    for d in names:
+        m.Add(width >= x[d])
+    cost.append(W_WIDTH * 3 * width)
+    for d in names:
+        dv = by[d]
+        nets_d = set(dv.pins.values())
+        if any(nn in st.ports_in for nn in nets_d) and not any(d in p for g in groups for p in g):
+            cost.append(W_PORT * x[d])
+        if any(nn in st.ports_out for nn in nets_d):
+            dvx = m.NewIntVar(0, C, f"po_{d}")
+            m.Add(dvx == width - x[d])
+            cost.append(W_PORT * dvx)
+
+    # plan (LLM): soft targets and relations
+    if plan:
+        for d, pr in (plan.get("rows") or {}).items():
+            if d in r:
+                dv = m.NewIntVar(0, R, f"pr_{d}")
+                m.AddAbsEquality(dv, r[d] - int(pr))
+                cost.append(W_PLAN * dv)
+        for d, pc in (plan.get("cols") or {}).items():
+            if d in x:
+                dv = m.NewIntVar(0, C + 64, f"pc_{d}")
+                m.AddAbsEquality(dv, x[d] - int(pc))
+                cost.append(W_PLAN * dv)
+        for rel in plan.get("relations") or []:
+            try:
+                a, op, b = rel
+            except (TypeError, ValueError):
+                continue
+            if a not in x or b not in x:
+                continue
+            s = m.NewIntVar(0, max(C, R), f"rel_{a}_{op}_{b}")
+            if op == "left_of":
+                m.Add(x[a] + 1 <= x[b] + s)
+            elif op == "right_of":
+                m.Add(x[b] + 1 <= x[a] + s)
+            elif op == "above":
+                m.Add(r[a] + 1 <= r[b] + s)
+            elif op == "below":
+                m.Add(r[b] + 1 <= r[a] + s)
+            elif op == "same_row":
+                m.AddAbsEquality(s, r[a] - r[b])
+            elif op == "same_col":
+                m.AddAbsEquality(s, x[a] - x[b])
+            else:
+                continue
+            cost.append(W_PLAN * 2 * s)
+
+    m.Minimize(sum(cost))
+    solver = cp_model.CpSolver()
+    solver.parameters.max_time_in_seconds = time_limit
+    solver.parameters.num_search_workers = workers
+    solver.parameters.random_seed = seed
+    status = solver.Solve(m)
+    if status not in (cp_model.OPTIMAL, cp_model.FEASIBLE):
+        if use_symmetry:   # symmetry over-constrained -> retry without hard symmetry
+            return place(c, st, plan, time_limit, seed, use_symmetry=False, use_rows=use_rows, workers=workers)
+        raise RuntimeError(f"placement infeasible: {solver.StatusName(status)}")
+    row = {d: solver.Value(r[d]) for d in names}
+    col = {d: solver.Value(x[d]) for d in names}
+    # compact: drop empty columns/rows
+    used_c = sorted(set(col.values()))
+    remap_c = {v: i for i, v in enumerate(used_c)}
+    used_r = sorted(set(row.values()))
+    remap_r = {v: i for i, v in enumerate(used_r)}
+    pl = Placement(row={d: remap_r[v] for d, v in row.items()}, col={d: remap_c[v] for d, v in col.items()},
+                   info=infos, n_rows=len(used_r), n_cols=len(used_c), status=solver.StatusName(status),
+                   objective=solver.ObjectiveValue(), solve_time=solver.WallTime())
+    _choose_orientations(c, pl, st, groups)
+    return pl
+
+
+def _choose_orientations(c: Circuit, pl: Placement, st: Structures, groups):
+    """Gate/base side: face the column centroid of the control net's other connections.
+    Symmetric pairs are mirrored (both outward or both inward, whichever is cheaper)."""
+    by = {d.name: d for d in c.devices}
+    net_cols = {}
+    for d in c.devices:
+        for role, net in d.pins.items():
+            net_cols.setdefault(net, []).append((d.name, role))
+
+    def ctrl_role(d):
+        return "g" if d.kind in ("nmos", "pmos") else "b" if d.kind in ("npn", "pnp") else None
+
+    def side_cost(dname, flip):
+        d = by[dname]
+        role = ctrl_role(d)
+        if role is None:
+            return 0.0
+        net = d.pins[role]
+        if is_ground(net) or is_supply(net):
+            return 0.0
+        others = [pl.col[o] for o, rr in net_cols.get(net, []) if o != dname]
+        if not others:
+            return 0.0 if not flip else 0.5   # dangling/port gate: default left
+        x0 = pl.col[dname]
+        cost = 0.0
+        for xo in others:
+            if xo == x0:
+                cost += 0.25
+            elif (xo < x0) == (not flip):
+                cost += 0.0
+            else:
+                cost += 1.0
+        return cost
+
+    for dname in pl.info:
+        pl.flipH[dname] = False
+        pl.flipV[dname] = False
+    paired = set()
+    for grp in groups:
+        for a, b in grp:
+            if a not in pl.col or b not in pl.col:
+                continue
+            left, right = (a, b) if pl.col[a] < pl.col[b] else (b, a)
+            out_cost = side_cost(left, False) + side_cost(right, True)    # gates outward
+            in_cost = side_cost(left, True) + side_cost(right, False)     # gates inward
+            if out_cost <= in_cost:
+                pl.flipH[left], pl.flipH[right] = False, True
+            else:
+                pl.flipH[left], pl.flipH[right] = True, False
+            paired.update((a, b))
+    for dname, inf in pl.info.items():
+        if dname in paired or not inf.flippable:
+            continue
+        pl.flipH[dname] = side_cost(dname, True) < side_cost(dname, False)

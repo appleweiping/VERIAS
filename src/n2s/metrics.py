@@ -1,0 +1,270 @@
+"""Readability and analog-convention metrics on a geometric schematic.
+
+All convention metrics are computed against structures recognized on the *input netlist*
+(method-independent), and devices are matched by instance name.
+"""
+from __future__ import annotations
+
+import itertools
+import math
+
+from .netlist import Circuit, is_ground, is_supply
+from .recognize import Structures, classify_port, recognize, upper_lower
+from .schematic import Schematic
+
+EPS = 1.0
+
+
+def _segments(sch: Schematic):
+    out = []
+    for k, w in enumerate(sch.wires):
+        for a, b in zip(w.pts, w.pts[1:]):
+            if a != b:
+                out.append((k, w.net, a, b))
+    return out
+
+
+def _is_h(a, b):
+    return abs(a[1] - b[1]) < EPS
+
+
+def _is_v(a, b):
+    return abs(a[0] - b[0]) < EPS
+
+
+def _interior_cross(s1, s2):
+    """Point where an H and a V segment cross strictly inside both, else None."""
+    (_, _, a1, b1), (_, _, a2, b2) = s1, s2
+    if _is_h(a1, b1) and _is_v(a2, b2):
+        h, v = (a1, b1), (a2, b2)
+    elif _is_v(a1, b1) and _is_h(a2, b2):
+        h, v = (a2, b2), (a1, b1)
+    else:
+        return None
+    y = h[0][1]
+    x = v[0][0]
+    hx0, hx1 = sorted((h[0][0], h[1][0]))
+    vy0, vy1 = sorted((v[0][1], v[1][1]))
+    if hx0 + EPS < x < hx1 - EPS and vy0 + EPS < y < vy1 - EPS:
+        return (x, y)
+    return None
+
+
+def _collinear_overlap(s1, s2):
+    (_, _, a1, b1), (_, _, a2, b2) = s1, s2
+    if _is_h(a1, b1) and _is_h(a2, b2) and abs(a1[1] - a2[1]) < EPS:
+        lo = max(min(a1[0], b1[0]), min(a2[0], b2[0]))
+        hi = min(max(a1[0], b1[0]), max(a2[0], b2[0]))
+        return hi - lo > EPS
+    if _is_v(a1, b1) and _is_v(a2, b2) and abs(a1[0] - a2[0]) < EPS:
+        lo = max(min(a1[1], b1[1]), min(a2[1], b2[1]))
+        hi = min(max(a1[1], b1[1]), max(a2[1], b2[1]))
+        return hi - lo > EPS
+    return False
+
+
+def _seg_hits_box(a, b, box):
+    x0, y0, x1, y1 = box
+    if _is_h(a, b):
+        y = a[1]
+        lo, hi = sorted((a[0], b[0]))
+        return y0 < y < y1 and lo < x1 and hi > x0
+    if _is_v(a, b):
+        x = a[0]
+        lo, hi = sorted((a[1], b[1]))
+        return x0 < x < x1 and lo < y1 and hi > y0
+    # oblique: sample
+    for t in [i / 20 for i in range(21)]:
+        px, py = a[0] + t * (b[0] - a[0]), a[1] + t * (b[1] - a[1])
+        if x0 < px < x1 and y0 < py < y1:
+            return True
+    return False
+
+
+def readability(sch: Schematic) -> dict:
+    segs = _segments(sch)
+    dots = [(x, y) for (x, y, _) in sch.dots.values()]
+    crossings = 0
+    ambiguous = 0
+    for s1, s2 in itertools.combinations(segs, 2):
+        if s1[0] == s2[0]:
+            continue
+        p = _interior_cross(s1, s2)
+        if p is not None:
+            if any(abs(p[0] - d[0]) < 2 and abs(p[1] - d[1]) < 2 for d in dots):
+                continue
+            crossings += 1
+        elif _collinear_overlap(s1, s2) and s1[1] != s2[1]:
+            ambiguous += 1
+    bends = sum(max(0, len(w.pts) - 2) for w in sch.wires)
+    oblique = sum(1 for _, _, a, b in segs if not (_is_h(a, b) or _is_v(a, b)))
+    wl = sum(math.hypot(b[0] - a[0], b[1] - a[1]) for _, _, a, b in segs)
+    bodies = [i for i in sch.insts.values() if i.role in ("device", "gnd", "vdd", "port")]
+    sym_overlap = 0
+    for i, j in itertools.combinations(bodies, 2):
+        a, b = i.bbox(), j.bbox()
+        if min(a[2], b[2]) - max(a[0], b[0]) > 2 and min(a[3], b[3]) - max(a[1], b[1]) > 2:
+            sym_overlap += 1
+    wire_through = 0
+    for inst in bodies:
+        x0, y0, x1, y1 = inst.bbox()
+        box = (x0 + 3, y0 + 3, x1 - 3, y1 - 3)
+        if box[2] <= box[0] or box[3] <= box[1]:
+            continue
+        for _, _, a, b in segs:
+            if _seg_hits_box(a, b, box):
+                wire_through += 1
+    x0, y0, x1, y1 = sch.bounds()
+    n_dev = max(1, sum(1 for i in sch.insts.values() if i.role == "device"))
+    area = max(1.0, (x1 - x0) * (y1 - y0))
+    return {
+        "crossings": crossings,
+        "collinear_overlaps": ambiguous,
+        "bends": bends,
+        "oblique_segments": oblique,
+        "wirelength": wl,
+        "wirelength_per_dev": wl / n_dev,
+        "area_per_dev": area / n_dev,
+        "aspect": (x1 - x0) / max(1.0, (y1 - y0)),
+        "symbol_overlaps": sym_overlap,
+        "wire_through_symbol": wire_through,
+        "n_labels": sum(1 for i in sch.insts.values() if i.role == "netlabel"),
+        "n_dots": len(sch.dots),
+    }
+
+
+# ----------------------------------------------------------------------------- conventions
+def _dev_insts(sch: Schematic):
+    out = {}
+    for i in sch.insts.values():
+        if i.role == "device":
+            key = (i.dev or i.label or "").split(":")[0]
+            out[key] = i
+    return out
+
+
+def _center(inst):
+    x0, y0, x1, y1 = inst.bbox()
+    return ((x0 + x1) / 2, (y0 + y1) / 2)
+
+
+def conventions(sch: Schematic, c: Circuit, st: Structures | None = None) -> dict:
+    st = st or recognize(c)
+    di = _dev_insts(sch)
+    by = {d.name: d for d in c.devices}
+    found = [d.name for d in c.devices if d.name in di]
+    res = {"name_coverage": len(found) / max(1, len(c.devices))}
+
+    def pin_y(inst, role):
+        try:
+            return inst.pin_xy(role)[1]
+        except KeyError:
+            return None
+
+    # 1) current flows downward: upper-net pin above lower-net pin
+    ok = tot = 0
+    for d in c.devices:
+        if d.name not in di:
+            continue
+        ul = upper_lower(d)
+        if ul is None:
+            continue
+        inst = di[d.name]
+        roles = {"nmos": ("d", "s"), "pmos": ("s", "d"), "npn": ("c", "e"), "pnp": ("e", "c"),
+                 "diode": ("a", "k")}.get(d.kind, ("p", "n"))
+        ya, yb = pin_y(inst, roles[0]), pin_y(inst, roles[1])
+        if ya is None or yb is None:
+            continue
+        tot += 1
+        ok += ya < yb - EPS
+    res["flow_down"] = ok / tot if tot else None
+
+    # 2) PMOS above NMOS in complementary branches (shared drain net)
+    ok = tot = 0
+    for p, n in itertools.product([d for d in c.devices if d.kind == "pmos"], [d for d in c.devices if d.kind == "nmos"]):
+        if p.pins["d"] == n.pins["d"] and p.name in di and n.name in di:
+            tot += 1
+            ok += _center(di[p.name])[1] < _center(di[n.name])[1] - EPS
+    res["pmos_above_nmos"] = ok / tot if tot else None
+
+    # 3) rails: supply connections above / ground connections below the device centre
+    ok = tot = 0
+    for d in c.devices:
+        if d.name not in di:
+            continue
+        inst = di[d.name]
+        cy = _center(inst)[1]
+        for role, net in d.pins.items():
+            if role == "b" or role not in inst.sym.pins:
+                continue
+            y = inst.pin_xy(role)[1]
+            if is_supply(net):
+                tot += 1
+                ok += y <= cy + EPS
+            elif is_ground(net):
+                tot += 1
+                ok += y >= cy - EPS
+    res["rail_orientation"] = ok / tot if tot else None
+
+    # 4) mirror symmetry of recognized pairs
+    ok = tot = 0
+    for a, b in st.sym_pairs:
+        if a not in di or b not in di:
+            continue
+        tot += 1
+        ia, ib = di[a], di[b]
+        (xa, ya), (xb, yb) = _center(ia), _center(ib)
+        same_row = abs(ya - yb) <= 5
+        mirrored = (ia.flipH != ib.flipH) or ia.sym.name.endswith(("_v",)) or ia.sym.name in ("vsrc", "isrc")
+        ok += bool(same_row and mirrored)
+    res["symmetry"] = ok / tot if tot else None
+    # axis consistency of the pairs (std of midpoints, px)
+    mids = [(_center(di[a])[0] + _center(di[b])[0]) / 2 for a, b in st.sym_pairs if a in di and b in di]
+    res["axis_spread_px"] = (max(mids) - min(mids)) if len(mids) >= 2 else 0.0
+
+    # 5) series stacks column-aligned
+    ok = tot = 0
+    above, below = {}, {}
+    for d in c.devices:
+        ul = upper_lower(d)
+        if ul is None:
+            continue
+        below.setdefault(ul[0], []).append(d)
+        above.setdefault(ul[1], []).append(d)
+    for net, tops in above.items():
+        bots = below.get(net, [])
+        if len(tops) == 1 and len(bots) == 1 and not (is_ground(net) or is_supply(net)):
+            t, b = tops[0], bots[0]
+            if t.name in di and b.name in di:
+                tot += 1
+                rt = {"nmos": "s", "pmos": "d", "npn": "e", "pnp": "c", "diode": "k"}.get(t.kind, "n")
+                rb = {"nmos": "d", "pmos": "s", "npn": "c", "pnp": "e", "diode": "a"}.get(b.kind, "p")
+                try:
+                    xt = di[t.name].pin_xy(rt)[0]
+                    xb = di[b.name].pin_xy(rb)[0]
+                    ok += abs(xt - xb) <= EPS
+                except KeyError:
+                    tot -= 1
+    res["stack_aligned"] = ok / tot if tot else None
+
+    # 6) signal flow: inputs left of outputs (device-centroid of each port net)
+    def net_x(net):
+        xs = [_center(di[d.name])[0] for d in c.devices if net in d.pins.values() and d.name in di]
+        return sum(xs) / len(xs) if xs else None
+    ins = [n for n in c.nets() if classify_port(n) == "in"]
+    outs = [n for n in c.nets() if classify_port(n) == "out"]
+    ok = tot = 0
+    for i, o in itertools.product(ins, outs):
+        xi, xo = net_x(i), net_x(o)
+        if xi is None or xo is None:
+            continue
+        tot += 1
+        ok += xi <= xo + EPS
+    res["signal_flow"] = ok / tot if tot else None
+    return res
+
+
+def convention_score(conv: dict) -> float:
+    keys = ["flow_down", "pmos_above_nmos", "rail_orientation", "symmetry", "stack_aligned", "signal_flow"]
+    vals = [conv[k] for k in keys if conv.get(k) is not None]
+    return sum(vals) / len(vals) if vals else 1.0

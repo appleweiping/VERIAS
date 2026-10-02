@@ -1,0 +1,167 @@
+"""Geometric connectivity extraction: drawn schematic -> Circuit (the 'LVS' of our flow).
+
+Electrical rules (standard schematic convention, also what image->netlist readers assume):
+  * a wire end touching a pin, a dot, or any point of another wire connects to it (T-junction)
+  * two wires whose interiors cross do NOT connect unless a junction dot sits on the crossing
+  * equal net labels / port names / rail labels are the same net
+  * 3-terminal MOS symbols tie bulk to the (single) ground rail for NMOS, supply rail for PMOS
+"""
+from __future__ import annotations
+
+from .netlist import Circuit, Device, PIN_ROLES
+from .schematic import Schematic
+
+TOL = 1.5
+
+
+class UF:
+    def __init__(self):
+        self.p = {}
+
+    def find(self, a):
+        self.p.setdefault(a, a)
+        while self.p[a] != a:
+            self.p[a] = self.p[self.p[a]]
+            a = self.p[a]
+        return a
+
+    def union(self, a, b):
+        ra, rb = self.find(a), self.find(b)
+        if ra != rb:
+            self.p[ra] = rb
+
+
+def _on_segment(p, a, b, tol=TOL):
+    (px, py), (ax, ay), (bx, by) = p, a, b
+    if abs(ax - bx) <= tol:   # vertical
+        return abs(px - ax) <= tol and min(ay, by) - tol <= py <= max(ay, by) + tol
+    if abs(ay - by) <= tol:   # horizontal
+        return abs(py - ay) <= tol and min(ax, bx) - tol <= px <= max(ax, bx) + tol
+    # oblique segment (LLM drawings): distance to segment
+    dx, dy = bx - ax, by - ay
+    L2 = dx * dx + dy * dy
+    t = max(0.0, min(1.0, ((px - ax) * dx + (py - ay) * dy) / L2))
+    qx, qy = ax + t * dx, ay + t * dy
+    return (px - qx) ** 2 + (py - qy) ** 2 <= tol * tol
+
+
+def _near(p, q, tol=TOL):
+    return abs(p[0] - q[0]) <= tol and abs(p[1] - q[1]) <= tol
+
+
+SYM_KIND = {"nmos3": "nmos", "nmos4": "nmos", "pmos3": "pmos", "pmos4": "pmos", "npn": "npn", "pnp": "pnp",
+            "res_v": "res", "res_h": "res", "cap_v": "cap", "cap_h": "cap", "ind_v": "ind", "ind_h": "ind",
+            "diode_v": "diode", "diode_h": "diode", "vsrc": "vsrc", "isrc": "isrc", "vcvs": "vcvs", "vccs": "vccs",
+            "cccs": "cccs", "ccvs": "ccvs"}
+
+
+def extract(sch: Schematic, name="extracted"):
+    uf = UF()
+    pins = []      # (key, (x,y))
+    for inst in sch.insts.values():
+        for role in inst.sym.pins:
+            pins.append((("pin", inst.id, role), inst.pin_xy(role)))
+            uf.find(("pin", inst.id, role))
+        if inst.role in ("netlabel", "port") and inst.label:
+            uf.union(("pin", inst.id, "t"), ("lab", inst.label.strip()))
+        elif inst.role == "gnd":
+            uf.union(("pin", inst.id, "t"), ("rail", "gnd:" + (inst.label or "").strip().lower()))
+        elif inst.role == "vdd":
+            uf.union(("pin", inst.id, "t"), ("rail", "vdd:" + (inst.label or "VDD").strip().lower()))
+    dots = [(("dot", did), (x, y)) for did, (x, y, _) in sch.dots.items()]
+    segs = []      # (wire_key, a, b)
+    stats = {"dangling_ends": 0, "unattached_pins": 0}
+    for k, w in enumerate(sch.wires):
+        wk = ("w", k)
+        uf.find(wk)
+        for a, b in zip(w.pts, w.pts[1:]):
+            segs.append((wk, a, b))
+    # pins / dots touching wires
+    for key, p in pins + dots:
+        for wk, a, b in segs:
+            if _on_segment(p, a, b):
+                uf.union(key, wk)
+    # wire ends touching other wires (T-junctions) or coincident ends
+    ends = []
+    for k, w in enumerate(sch.wires):
+        ends.append((("w", k), w.pts[0]))
+        ends.append((("w", k), w.pts[-1]))
+    for wk, p in ends:
+        touched = False
+        for wk2, a, b in segs:
+            if wk2 != wk and _on_segment(p, a, b):
+                uf.union(wk, wk2)
+                touched = True
+        if not touched and not any(_near(p, q) for _, q in pins + dots):
+            stats["dangling_ends"] += 1
+    # coincident pins (symbols abutting pin-to-pin)
+    for i in range(len(pins)):
+        for j in range(i + 1, len(pins)):
+            if _near(pins[i][1], pins[j][1]):
+                uf.union(pins[i][0], pins[j][0])
+
+    # rail bookkeeping for implied bulks
+    comp_rails = {}
+    for key in list(uf.p):
+        if key[0] == "rail":
+            comp_rails.setdefault(uf.find(key), set()).add(key[1])
+    gnd_roots = sorted({r for r, s in comp_rails.items() if any(x.startswith("gnd:") for x in s)}, key=str)
+    vdd_roots = sorted({r for r, s in comp_rails.items() if any(x.startswith("vdd:") for x in s)}, key=str)
+
+    # name components
+    names = {}
+    counter = [0]
+
+    def comp_name(root):
+        if root in names:
+            return names[root]
+        members = [m for m in uf.p if uf.find(m) == root]
+        labs = sorted({m[1] for m in members if m[0] == "lab"})
+        rails = sorted({m[1] for m in members if m[0] == "rail"})
+        if rails:
+            r = rails[0]
+            nm = ("0" if r == "gnd:" else r.split(":", 1)[1].upper() or "0") if r.startswith("gnd:") else r.split(":", 1)[1].upper()
+            if labs:
+                stats.setdefault("label_conflicts", 0)
+        elif labs:
+            nm = labs[0]
+            if len(labs) > 1:
+                stats["label_conflicts"] = stats.get("label_conflicts", 0) + 1
+        else:
+            counter[0] += 1
+            nm = f"_n{counter[0]}"
+        names[root] = nm
+        return nm
+
+    devices = []
+    for inst in sch.insts.values():
+        if inst.role != "device":
+            continue
+        sname = inst.sym.name
+        if sname.startswith("sub_"):
+            kind = "subckt"
+            model = sname.split("_")[1]
+            label = inst.label or inst.id
+            devname, model = (label.split(":", 1) + [model])[:2] if ":" in label else (label, model)
+        else:
+            kind = SYM_KIND.get(sname)
+            if kind is None:
+                continue
+            devname, model = (inst.label or inst.dev or inst.id), ""
+        pins_d = {}
+        for role in inst.sym.pins:
+            root = uf.find(("pin", inst.id, role))
+            members = [m for m in uf.p if uf.find(m) == root]
+            if len(members) <= 1:
+                stats["unattached_pins"] += 1
+            pins_d[role] = comp_name(root)
+        if kind in ("nmos", "pmos") and "b" not in pins_d:
+            roots = gnd_roots if kind == "nmos" else vdd_roots
+            pins_d["b"] = comp_name(roots[0]) if roots else ("0" if kind == "nmos" else "VDD")
+        if kind in PIN_ROLES:
+            order = PIN_ROLES[kind]
+            if not all(r in pins_d for r in order):
+                continue
+            pins_d = {r: pins_d[r] for r in order}
+        devices.append(Device(name=devname, kind=kind, pins=pins_d, model=model))
+    return Circuit(name=name, devices=devices), stats
