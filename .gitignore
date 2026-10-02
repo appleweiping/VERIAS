@@ -1,0 +1,38 @@
+# secrets
+.env
+*.env
+!.env.example
+
+# python
+__pycache__/
+*.pyc
+.venv/
+*.egg-info/
+
+# large / generated
+data/raw/
+data/cache/
+runs/
+results/raw/
+*.pt
+*.onnx
+*.zip
+*.tar.gz
+*.AppImage
+tools/drawio/
+
+# latex build
+paper/*.aux
+paper/*.log
+paper/*.out
+paper/*.bbl
+paper/*.blg
+paper/*.fls
+paper/*.fdb_latexmk
+paper/*.synctex.gz
+
+# misc
+.DS_Store
+Thumbs.db
+scripts/_api_probe*.py
+.aris/traces/**/raw/
