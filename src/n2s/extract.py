@@ -49,7 +49,7 @@ def _near(p, q, tol=TOL):
     return abs(p[0] - q[0]) <= tol and abs(p[1] - q[1]) <= tol
 
 
-SYM_KIND = {"nmos3": "nmos", "nmos4": "nmos", "pmos3": "pmos", "pmos4": "pmos", "npn": "npn", "pnp": "pnp",
+SYM_KIND = {"nmos3": "nmos", "nmos4": "nmos", "pmos3": "pmos", "pmos4": "pmos", "nmos_lt3": "nmos", "pmos_lt3": "pmos", "npn": "npn", "pnp": "pnp",
             "res_v": "res", "res_h": "res", "cap_v": "cap", "cap_h": "cap", "ind_v": "ind", "ind_h": "ind",
             "diode_v": "diode", "diode_h": "diode", "vsrc": "vsrc", "isrc": "isrc", "vcvs": "vcvs", "vccs": "vccs",
             "cccs": "cccs", "ccvs": "ccvs"}
@@ -155,6 +155,8 @@ def extract(sch: Schematic, name="extracted"):
             if len(members) <= 1:
                 stats["unattached_pins"] += 1
             pins_d[role] = comp_name(root)
+        if kind in ("nmos", "pmos") and "b" not in pins_d and sname.endswith("_lt3"):
+            pins_d["b"] = pins_d["s"]          # LTspice 3-terminal MOS: bulk tied to source
         if kind in ("nmos", "pmos") and "b" not in pins_d:
             roots = gnd_roots if kind == "nmos" else vdd_roots
             pins_d["b"] = comp_name(roots[0]) if roots else ("0" if kind == "nmos" else "VDD")

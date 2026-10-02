@@ -26,9 +26,10 @@ _style_cache = {}
 
 
 def _sym_style(sym: Symbol):
-    if sym.name not in _style_cache:
-        _style_cache[sym.name] = stencil_style(sym)
-    return _style_cache[sym.name]
+    key = (sym.name, sym.w, sym.h, tuple(sorted(sym.pins.items())), len(sym.prims))
+    if key not in _style_cache:
+        _style_cache[key] = stencil_style(sym)
+    return _style_cache[key]
 
 
 def _label_style(inst: Inst):
@@ -79,8 +80,12 @@ def to_drawio(sch: Schematic, page_name: str | None = None) -> str:
         else:
             style += "fontSize=12;"
         val = escape(inst.label or "")
+        off = ""
+        if inst.role == "device" and sym.name in ("nmos4", "pmos4"):
+            from .realize import LABEL_DY_4T
+            off = f'<mxPoint x="0" y="{LABEL_DY_4T}" as="offset"/>'
         cells.append(f'<mxCell id="{escape(inst.id)}" value="{val}" style="{style}" vertex="1" parent="1">'
-                     f'<mxGeometry x="{inst.x}" y="{inst.y}" width="{sym.w}" height="{sym.h}" as="geometry"/></mxCell>')
+                     f'<mxGeometry x="{inst.x}" y="{inst.y}" width="{sym.w}" height="{sym.h}" as="geometry">{off}</mxGeometry></mxCell>')
         for role, (lx, ly) in sym.pins.items():
             px, py = inst.pin_xy(role)
             pin_attach[(px, py)] = (inst.id, lx / sym.w, ly / sym.h)

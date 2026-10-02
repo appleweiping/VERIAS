@@ -138,7 +138,7 @@ def symmetry_groups(st: Structures, c: Circuit):
 
 # ----------------------------------------------------------------------------- CP-SAT model
 def place(c: Circuit, st: Structures | None = None, plan: dict | None = None, time_limit: float = 10.0,
-          seed: int = 0, use_symmetry: bool = True, use_rows: bool = True, workers: int = 8) -> Placement:
+          seed: int = 0, use_symmetry: bool = True, use_rows: bool = True, workers: int = 4) -> Placement:
     st = st or recognize(c)
     infos, lvl = analyze_devices(c)
     names = [d.name for d in c.devices]
@@ -286,10 +286,33 @@ def place(c: Circuit, st: Structures | None = None, plan: dict | None = None, ti
                 continue
             cost.append(W_PLAN * 2 * s)
 
+    # plan (LLM): functional blocks stay compact; block centroids follow the signal-flow order
+    if plan and plan.get("blocks"):
+        W_BLOCK, W_BORDER = 3, 4
+        bdev = {}
+        for b in plan["blocks"]:
+            ds = [d for d in b.get("devices", []) if d in x]
+            if len(ds) >= 2:
+                lo = m.NewIntVar(0, C - 1, f"bl_{b['name']}")
+                hi = m.NewIntVar(0, C - 1, f"bh_{b['name']}")
+                for d in ds:
+                    m.Add(lo <= x[d])
+                    m.Add(hi >= x[d])
+                cost.append(W_BLOCK * (hi - lo))
+            if ds:
+                bdev[b["name"]] = ds
+        order = [b for b in (plan.get("block_order") or []) if b in bdev]
+        for a, b in zip(order, order[1:]):
+            da, db = bdev[a], bdev[b]
+            s_ = m.NewIntVar(0, C * len(da) * len(db) + 1, f"bo_{a}_{b}")
+            # centroid(a) + 1 <= centroid(b)  <=>  |b|*sum(a) + |a||b| <= |a|*sum(b) + slack
+            m.Add(len(db) * sum(x[d] for d in da) + len(da) * len(db) <= len(da) * sum(x[d] for d in db) + s_)
+            cost.append(W_BORDER * s_)
+
     m.Minimize(sum(cost))
     solver = cp_model.CpSolver()
     solver.parameters.max_time_in_seconds = time_limit
-    solver.parameters.num_search_workers = workers
+    solver.parameters.num_search_workers = int(__import__("os").environ.get("N2S_CPSAT_WORKERS", workers))
     solver.parameters.random_seed = seed
     status = solver.Solve(m)
     if status not in (cp_model.OPTIMAL, cp_model.FEASIBLE):

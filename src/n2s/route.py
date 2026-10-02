@@ -46,6 +46,7 @@ class Router:
         self.x0, self.y0, self.x1, self.y1 = bounds        # grid-unit bounds (inclusive)
         self.blocked = blocked                              # set of cells
         self.reserved = reserved or {}                      # cell -> base net allowed to use it (pin exits)
+        self.hist = {}                                      # negotiated-congestion history cost per cell
         self.hedge = {}      # (x,y) -> net using edge (x,y)-(x+1,y)
         self.vedge = {}      # (x,y) -> net using edge (x,y)-(x,y+1)
         self.node = {}       # cell -> net (bend / endpoint / junction / terminal of that net)
@@ -155,6 +156,8 @@ class Router:
                     step += self.near_cost
                 if self._parallel_neighbor(net, nxt, nd):
                     step += self.par_cost
+                if self.hist:
+                    step += self.hist.get(nxt, 0.0)
                 ng = gc + step
                 key = (nxt, nd)
                 if ng < gbest.get(key, 1e18):
@@ -229,43 +232,120 @@ class Router:
                 self.node[c] = net
 
 
-def route_all(terminals_by_net: dict, blocked: set, bounds, net_order=None, router=None, **kw) -> RouteResult:
-    """Route all nets. Pass an existing `router` to keep occupancy from earlier passes."""
+def _route_net(rt: Router, net, terms):
+    edges, tree, deg = set(), set(), {}
+    tree_terms = {}
+    cx = sum(t.cell[0] for t in terms) / len(terms)
+    cy = sum(t.cell[1] for t in terms) / len(terms)
+    start = min(terms, key=lambda t: abs(t.cell[0] - cx) + abs(t.cell[1] - cy))
+    tree.add(start.cell)
+    tree_terms[start.cell] = start.escape
+    rt.node[start.cell] = net
+    pending = [t for t in terms if t is not start]
+    unconnected = []
+    while pending:
+        pending.sort(key=lambda t: min(abs(t.cell[0] - c[0]) + abs(t.cell[1] - c[1]) for c in tree))
+        t = pending.pop(0)
+        path = rt.search(net, t, tree, deg, tree_terms)
+        if path is None:
+            unconnected.append(t)
+            continue
+        rt.commit(net, path, tree, deg, edges)
+        tree_terms[t.cell] = t.escape
+    return edges, deg, unconnected
+
+
+def _rip(rt: Router, net, edges):
+    for a, b in edges:
+        if a[1] == b[1]:
+            k = (min(a[0], b[0]), a[1])
+            if rt.hedge.get(k) == net:
+                del rt.hedge[k]
+        else:
+            k = (a[0], min(a[1], b[1]))
+            if rt.vedge.get(k) == net:
+                del rt.vedge[k]
+        for c in (a, b):
+            ns = rt.cells.get(c)
+            if ns is not None:
+                ns.discard(net)
+                if not ns:
+                    del rt.cells[c]
+    for c in [c for c, n in rt.node.items() if n == net]:
+        del rt.node[c]
+
+
+def _cross_cells(rt: Router):
+    return {c: ns for c, ns in rt.cells.items() if len(ns) >= 2}
+
+
+def _snapshot(rt, state):
+    return ({k: v for k, v in rt.hedge.items()}, {k: v for k, v in rt.vedge.items()}, dict(rt.node),
+            {k: set(v) for k, v in rt.cells.items()}, {n: (set(e), dict(d), list(u)) for n, (e, d, u) in state.items()})
+
+
+def _restore(rt, snap):
+    rt.hedge, rt.vedge, rt.node = dict(snap[0]), dict(snap[1]), dict(snap[2])
+    rt.cells = {k: set(v) for k, v in snap[3].items()}
+    return {n: (set(e), dict(d), list(u)) for n, (e, d, u) in snap[4].items()}
+
+
+def _quality(rt, state):
+    failed = sum(len(u) for _, _, u in state.values())
+    wl = sum(len(e) for e, _, _ in state.values())
+    return (failed, len(_cross_cells(rt)), wl)
+
+
+def route_all(terminals_by_net: dict, blocked: set, bounds, net_order=None, router=None, rrr_iters=4, **kw) -> RouteResult:
+    """Route all nets, then negotiated rip-up-and-reroute (PathFinder-style history costs on
+    crossing cells) to cut crossings; the best routing seen is kept.
+    Pass an existing `router` to keep occupancy from earlier passes."""
     rt = router or Router(bounds, blocked, **kw)
     for net, terms in terminals_by_net.items():
         for t in terms:
             rt.term_cells[t.cell] = net
-    res = RouteResult()
     order = net_order or sorted(terminals_by_net, key=lambda n: _hpwl(terminals_by_net[n]))
+    order = [n for n in order if len(terminals_by_net[n]) >= 2]
+    state = {}
     for net in order:
-        terms = terminals_by_net[net]
-        if len(terms) < 2:
-            continue
-        edges, tree, deg = set(), set(), {}
-        tree_terms = {}
-        # start from the terminal nearest the centroid
-        cx = sum(t.cell[0] for t in terms) / len(terms)
-        cy = sum(t.cell[1] for t in terms) / len(terms)
-        start = min(terms, key=lambda t: abs(t.cell[0] - cx) + abs(t.cell[1] - cy))
-        tree.add(start.cell)
-        tree_terms[start.cell] = start.escape
-        rt.node[start.cell] = net
-        pending = [t for t in terms if t is not start]
-        unconnected = []
-        while pending:
-            pending.sort(key=lambda t: min(abs(t.cell[0] - c[0]) + abs(t.cell[1] - c[1]) for c in tree))
-            t = pending.pop(0)
-            path = rt.search(net, t, tree, deg, tree_terms)
-            if path is None:
-                unconnected.append(t)
-                continue
-            rt.commit(net, path, tree, deg, edges)
-            tree_terms[t.cell] = t.escape
+        state[net] = _route_net(rt, net, terminals_by_net[net])
+    best_q, best = _quality(rt, state), _snapshot(rt, state)
+    hist = {}
+    base_cross = rt.cross_cost
+    for it in range(rrr_iters):
+        cc = _cross_cells(rt)
+        if not cc and not any(u for _, _, u in state.values()):
+            break
+        for c in cc:
+            hist[c] = hist.get(c, 0.0) + 2.0
+        cnt = {}
+        for c, ns in cc.items():
+            for n in ns:
+                if n in state:
+                    cnt[n] = cnt.get(n, 0) + 1
+        victims = [n for n, _ in sorted(cnt.items(), key=lambda x: -x[1])][:max(2, len(cnt) // 3)]
+        victims += [n for n, (_, _, u) in state.items() if u and n not in victims]
+        if not victims:
+            break
+        rt.hist = hist
+        rt.cross_cost = base_cross * (1.0 + 0.5 * (it + 1))
+        for n in victims:
+            _rip(rt, n, state[n][0])
+        for n in sorted(victims, key=lambda n: _hpwl(terminals_by_net[n])):
+            state[n] = _route_net(rt, n, terminals_by_net[n])
+        q = _quality(rt, state)
+        if q < best_q:
+            best_q, best = q, _snapshot(rt, state)
+    rt.cross_cost = base_cross
+    rt.hist = {}
+    state = _restore(rt, best)
+    res = RouteResult()
+    for net, (edges, deg, unconnected) in state.items():
         res.net_edges[net] = edges
         if unconnected:
             res.failed[net] = unconnected
         res.joins[net] = {c for c, k in deg.items() if k >= 3}
-    res.crossings = sum(1 for c, ns in rt.cells.items() if len(ns) >= 2)
+    res.crossings = len(_cross_cells(rt))
     res.router = rt
     return res
 

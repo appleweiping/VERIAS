@@ -30,30 +30,31 @@ Cc n2 vout 1p
 CL vout 0 2p
 .end"""
 
-out_dir = Path(sys.argv[1]) if len(sys.argv) > 1 else Path("runs/smoke")
-idx = [int(a) for a in sys.argv[2].split(",")] if len(sys.argv) > 2 else [0, 1, 5, 17, 42, 100, 333, 777]
-out_dir.mkdir(parents=True, exist_ok=True)
-cases = [("ota5t", parse_netlist(OTA5T, "ota5t")), ("twostage", parse_netlist(TWO_STAGE, "twostage"))]
-ag = Path("/media/lenovo/data2/netlist2schematic/data/raw/analoggenie.jsonl")
-if ag.exists():
-    want = set(idx)
-    for i, cap, c in load_analoggenie_jsonl(str(ag)):
-        if i in want:
-            cases.append((c.name, c))
-rows = []
-for name, c in cases:
-    t = time.time()
-    try:
-        sch, st, pl = generate(c, time_limit=10)
-        (out_dir / f"{name}.drawio").write_text(to_drawio(sch), encoding="utf-8")
-        ev = evaluate(c, sch, st)
-        ev.update(name=name, t=round(time.time() - t, 2), place=sch.meta.get("placement"),
-                  route_failed=sch.meta.get("route_failed_nets"), labels=sch.meta.get("label_nets"))
-    except Exception as e:  # noqa: BLE001
-        traceback.print_exc()
-        ev = {"name": name, "error": repr(e)}
-    rows.append(ev)
-    keys = ["name", "n_dev", "exact_strict", "exact_nobulk", "ged_sim", "crossings", "bends", "symbol_overlaps",
-            "wire_through_symbol", "collinear_overlaps", "dangling_ends", "convention_score", "conv_symmetry", "t", "error"]
-    print({k: (round(ev[k], 3) if isinstance(ev.get(k), float) else ev.get(k)) for k in keys if k in ev})
-(out_dir / "smoke.json").write_text(json.dumps(rows, indent=1, default=str))
+if __name__ == "__main__":
+    out_dir = Path(sys.argv[1]) if len(sys.argv) > 1 else Path("runs/smoke")
+    idx = [int(a) for a in sys.argv[2].split(",")] if len(sys.argv) > 2 else [0, 1, 5, 17, 42, 100, 333, 777]
+    out_dir.mkdir(parents=True, exist_ok=True)
+    cases = [("ota5t", parse_netlist(OTA5T, "ota5t")), ("twostage", parse_netlist(TWO_STAGE, "twostage"))]
+    ag = Path("/media/lenovo/data2/netlist2schematic/data/raw/analoggenie.jsonl")
+    if ag.exists():
+        want = set(idx)
+        for i, cap, c in load_analoggenie_jsonl(str(ag)):
+            if i in want:
+                cases.append((c.name, c))
+    rows = []
+    for name, c in cases:
+        t = time.time()
+        try:
+            sch, st, pl = generate(c, time_limit=10)
+            (out_dir / f"{name}.drawio").write_text(to_drawio(sch), encoding="utf-8")
+            ev = evaluate(c, sch, st)
+            ev.update(name=name, t=round(time.time() - t, 2), place=sch.meta.get("placement"),
+                      route_failed=sch.meta.get("route_failed_nets"), labels=sch.meta.get("label_nets"))
+        except Exception as e:  # noqa: BLE001
+            traceback.print_exc()
+            ev = {"name": name, "error": repr(e)}
+        rows.append(ev)
+        keys = ["name", "n_dev", "exact_strict", "exact_nobulk", "ged_sim", "crossings", "bends", "symbol_overlaps",
+                "wire_through_symbol", "collinear_overlaps", "dangling_ends", "convention_score", "conv_symmetry", "t", "error"]
+        print({k: (round(ev[k], 3) if isinstance(ev.get(k), float) else ev.get(k)) for k in keys if k in ev})
+    (out_dir / "smoke.json").write_text(json.dumps(rows, indent=1, default=str))

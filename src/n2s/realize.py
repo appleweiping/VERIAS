@@ -11,6 +11,7 @@ from .schematic import Inst, Schematic, Wire
 from .symbols import LIB, Symbol, subckt_symbol
 
 PX, PY = 160, 140          # slot pitch (px)
+LABEL_DY_4T = 22           # 4-terminal MOS: label offset below the bulk pin
 OX, OY = 120, 80           # origin offset (px)
 
 
@@ -61,7 +62,9 @@ def _cell(p):
     return (p[0] // G, p[1] // G)
 
 
-def realize(c: Circuit, pl: Placement, st: Structures, label_nets=(), port_nets=None, route_kw=None) -> Schematic:
+def realize(c: Circuit, pl: Placement, st: Structures, label_nets=(), port_nets=None, route_kw=None,
+            port_classes=None, pitch=None) -> Schematic:
+    px_, py_ = pitch or (PX, PY)
     sch = Schematic(name=c.name)
     rails = {"gnd": sorted({n for n in c.nets() if is_ground(n)}), "vdd": sorted({n for n in c.nets() if is_supply(n)})}
     by = {d.name: d for d in c.devices}
@@ -70,8 +73,8 @@ def realize(c: Circuit, pl: Placement, st: Structures, label_nets=(), port_nets=
     for d in c.devices:
         info = pl.info[d.name]
         sym, pm = choose_symbol(d, info, rails)
-        xc = OX + pl.col[d.name] * PX
-        top = OY + pl.row[d.name] * PY
+        xc = OX + pl.col[d.name] * px_
+        top = OY + pl.row[d.name] * py_
         flipH = bool(pl.flipH.get(d.name, False))
         flipV = False
         if sym.name.startswith(("nmos", "pmos", "npn", "pnp")):
@@ -92,6 +95,8 @@ def realize(c: Circuit, pl: Placement, st: Structures, label_nets=(), port_nets=
         inst = Inst(id=f"dev_{d.name}", sym=sym, x=x0, y=y0, flipH=flipH, flipV=flipV,
                     label=d.name if d.kind != "subckt" else f"{d.name}:{d.model}", role="device", dev=d.name, pin_map=pm)
         sch.add(inst)
+
+    _optimize_flips(sch, c, st)
 
     # horizontal passives: put pin 'p' toward the side of its other connections
     for d in c.devices:
@@ -155,7 +160,7 @@ def realize(c: Circuit, pl: Placement, st: Structures, label_nets=(), port_nets=
     for net in sorted(port_nets):
         if net not in terms or net in label_nets:
             continue
-        cls = classify_port(net)
+        cls = (port_classes or {}).get(net) or classify_port(net)
         ts = terms[net]
         if cls == "out":
             anchor = max(ts, key=lambda t: (t.escape == "R", t.cell[0]))
@@ -170,16 +175,28 @@ def realize(c: Circuit, pl: Placement, st: Structures, label_nets=(), port_nets=
             pt = Terminal(net, _cell(pinst.pin_xy("t")), "L" if pinst.flipH else "R", ("pin", pinst.id, "t"))
             ts.append(pt)
 
-    # nets requested as labels: each pin gets its own label
+    # nets requested as labels: each pin gets its own label -- all-or-nothing, otherwise the
+    # net stays a routed wire (a pin without its label would silently drop out of the net)
     for net in sorted(label_nets):
-        if net in terms:
-            new = []
-            for t in terms.pop(net):
-                lab = _place_label(sch, t, net, blocked, avoid(net))
-                if lab is not None:
-                    new.append((t, lab))
-            for i, (t, lab) in enumerate(new):
-                terms[f"{net}@{i}"] = [t, label_terminal(lab, t, f"{net}@{i}")]
+        if net not in terms:
+            continue
+        snapshot = set(blocked)
+        new = []
+        for t in terms[net]:
+            lab = _place_label(sch, t, net, blocked, avoid(net))
+            if lab is None:
+                break
+            new.append((t, lab))
+        if len(new) < len(terms[net]):
+            for _, lab in new:
+                sch.insts.pop(lab.id, None)
+            blocked.clear()
+            blocked.update(snapshot)
+            sch.meta.setdefault("label_rollbacks", []).append(net)
+            continue
+        terms.pop(net)
+        for i, (t, lab) in enumerate(new):
+            terms[f"{net}@{i}"] = [t, label_terminal(lab, t, f"{net}@{i}")]
 
     # ---------------------------------------------------------------- route
     allc = [t.cell for ts in terms.values() for t in ts] + list(blocked)
@@ -275,10 +292,11 @@ def _label_box(inst: Inst):
     if inst.role == "device":
         n = inst.sym.name
         if n.startswith(("nmos", "pmos", "npn", "pnp")):
-            # opposite the gate, vertically centred
+            # opposite the gate; 4-terminal MOS: below the bulk pin so the bulk exit stays free
+            dy = LABEL_DY_4T if n in ("nmos4", "pmos4") else 0
             if inst.flipH:
-                return (inst.x - 4 - tw, inst.y + 22, inst.x - 2, inst.y + 38)
-            return (inst.x + inst.sym.w + 2, inst.y + 22, inst.x + inst.sym.w + 4 + tw, inst.y + 38)
+                return (inst.x - 4 - tw, inst.y + 22 + dy, inst.x - 2, inst.y + 38 + dy)
+            return (inst.x + inst.sym.w + 2, inst.y + 22 + dy, inst.x + inst.sym.w + 4 + tw, inst.y + 38 + dy)
         if n.endswith("_v") or n in ("vsrc", "isrc", "vcvs", "vccs", "cccs", "ccvs"):
             return (inst.x + inst.sym.w + 2, inst.y + 22, inst.x + inst.sym.w + 4 + tw, inst.y + 38)
         if n.endswith("_h") or n.startswith("sub_"):
@@ -366,25 +384,28 @@ def _place_label(sch, t: Terminal, net, blocked, avoid=None):
     ex, ey = DIRS[t.escape]
     sym = _netlabel_symbol(net)
     px, py = t.cell[0] * G, t.cell[1] * G
-    for dist in (20, 30, 40, 60, 80):
+    if t.escape in ("L", "R"):          # text continues the stub; above or below the wire line
+        variants = [(t.escape == "L", False), (t.escape == "L", True)]
+    else:                               # text beside the stub end; right or left of it
+        variants = [(False, t.escape == "D"), (True, t.escape == "D")]
+    for dist in (10, 20, 30, 40, 60, 80):
         sx, sy = px + ex * dist, py + ey * dist
         if not _stub_free(t, dist, avoid):
             continue
-        flipH = t.escape == "L"
-        flipV = t.escape == "D"
-        x0 = sx - sym.w if flipH else sx
-        y0 = sy if flipV else sy - sym.h
-        box = (x0, y0 - (0 if flipV else 4), x0 + sym.w, y0 + sym.h + (4 if flipV else 0))
-        bx = set()
-        _block_box(box, bx)
-        bx.discard((sx // G, sy // G))      # the anchor cell is where the wire ends
-        if all(cc not in avoid for cc in bx):
-            _lab_counter[0] += 1
-            inst = Inst(id=f"lab{_lab_counter[0]}", sym=sym, x=x0, y=y0, flipH=flipH, flipV=flipV,
-                        role="netlabel", net=net, label=net)
-            sch.add(inst)
-            blocked.update(bx)
-            return inst
+        for flipH, flipV in variants:
+            x0 = sx - sym.w if flipH else sx
+            y0 = sy if flipV else sy - sym.h
+            box = (x0, y0 - (0 if flipV else 4), x0 + sym.w, y0 + sym.h + (4 if flipV else 0))
+            bx = set()
+            _block_box(box, bx)
+            bx.discard((sx // G, sy // G))      # the anchor cell is where the wire ends
+            if all(cc not in avoid for cc in bx):
+                _lab_counter[0] += 1
+                inst = Inst(id=f"lab{_lab_counter[0]}", sym=sym, x=x0, y=y0, flipH=flipH, flipV=flipV,
+                            role="netlabel", net=net, label=net)
+                sch.add(inst)
+                blocked.update(bx)
+                return inst
     return None
 
 
@@ -415,3 +436,58 @@ def _place_label_near(sch, pins, edges, net, blocked, avoid):
 
 def label_terminal(lab: Inst, t_from: Terminal, net):
     return Terminal(net, _cell(lab.pin_xy("t")), OPP[t_from.escape], ("pin", lab.id, "t"))
+
+
+def _optimize_flips(sch, c, st, passes=3):
+    """Local search over gate/base sides using real pin coordinates (net half-perimeter).
+    Channel pins stay on the column axis; symmetric pairs flip jointly (mirrored)."""
+    from .netlist import is_ground, is_supply
+    insts = {d.name: sch.insts[f"dev_{d.name}"] for d in c.devices}
+    flippable = {n for n, i in insts.items() if i.sym.name.startswith(("nmos", "pmos", "npn", "pnp"))}
+    net_pins = {}
+    dev_nets = {}
+    for d in c.devices:
+        inst = insts[d.name]
+        for srole, drole in inst.pin_map.items():
+            net = d.pins[drole]
+            if is_ground(net) or is_supply(net):
+                continue
+            net_pins.setdefault(net, []).append((inst, srole))
+            dev_nets.setdefault(d.name, set()).add(net)
+
+    def hp(net):
+        pts = [i.pin_xy(r) for i, r in net_pins[net]]
+        xs = [p[0] for p in pts]
+        ys = [p[1] for p in pts]
+        return (max(xs) - min(xs)) + (max(ys) - min(ys))
+
+    def toggle(name):
+        i = insts[name]
+        xc = i.x + i.sym.w if not i.flipH else i.x
+        i.flipH = not i.flipH
+        i.x = xc if i.flipH else xc - i.sym.w
+
+    pairs = [(a, b) for a, b in st.sym_pairs if a in flippable and b in flippable]
+    in_pair = {d for p in pairs for d in p}
+    for _ in range(passes):
+        improved = False
+        for name in sorted(flippable - in_pair):
+            nets = dev_nets.get(name, set())
+            before = sum(hp(n) for n in nets)
+            toggle(name)
+            if sum(hp(n) for n in nets) < before:
+                improved = True
+            else:
+                toggle(name)
+        for a, b in pairs:
+            nets = dev_nets.get(a, set()) | dev_nets.get(b, set())
+            before = sum(hp(n) for n in nets)
+            toggle(a)
+            toggle(b)
+            if sum(hp(n) for n in nets) < before:
+                improved = True
+            else:
+                toggle(a)
+                toggle(b)
+        if not improved:
+            break

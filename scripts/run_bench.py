@@ -1,0 +1,130 @@
+"""Benchmark runner: methods x circuits -> JSONL of metrics (+ draw.io / PNG artifacts).
+
+Example:
+  python scripts/run_bench.py --set ag_strat --per-tier 8 --methods rules,agent_plan,agent_vis,direct \
+      --model claude-sonnet-5 --out /media/lenovo/data2/netlist2schematic/runs/pilot --workers 6
+"""
+from __future__ import annotations
+
+import argparse
+import json
+import sys
+import threading
+import time
+import traceback
+from concurrent.futures import ThreadPoolExecutor, as_completed
+from pathlib import Path
+
+sys.path.insert(0, str(Path(__file__).resolve().parents[1] / "src"))
+from n2s import datasets as D  # noqa: E402
+from n2s.agent import realize_intent, run_agent, score  # noqa: E402
+from n2s.baselines import llm_direct  # noqa: E402
+from n2s.baselines import weave as weave_bl  # noqa: E402
+from n2s.drawio import to_drawio  # noqa: E402
+from n2s.pipeline import evaluate  # noqa: E402
+from n2s.recognize import recognize  # noqa: E402
+from n2s.render import to_png  # noqa: E402
+
+lock = threading.Lock()
+
+
+def load_set(name, per_tier, seed):
+    if name == "ag_strat":
+        return D.stratified(D.analoggenie(), per_tier, seed)
+    if name == "ag_all":
+        return D.analoggenie()
+    if name == "align":
+        return D.align()
+    if name == "handmade":
+        return D.handmade()
+    raise ValueError(name)
+
+
+def run_one(item, method, model, art_dir: Path, save_png: bool, rounds: int, n_samples: int):
+    c, cap = item["circuit"], item.get("caption")
+    t0 = time.time()
+    row = {"id": item["id"], "source": item["source"], "method": method, "model": model if method not in ("rules", "weave") else "-",
+           "n_dev": len(c.devices), "tier": D.size_tier(len(c.devices))}
+    try:
+        if method == "rules":
+            st = recognize(c)
+            sch, ev = realize_intent(c, st, {})
+        elif method in ("agent_plan", "agent_vis", "agent_novis", "agent_bon"):
+            visual = method == "agent_vis"
+            rds = 0 if method in ("agent_plan", "agent_bon") else rounds
+            ns = n_samples if method == "agent_bon" else 1
+            sch, ev, intent, log = run_agent(c, model, caption=cap, n_samples=ns, rounds=rds, visual=visual,
+                                             render_fn=to_png, tag=f"{method}:{item['id']}")
+            (art_dir / f"{item['id']}__{method}__{model}.intent.json").write_text(json.dumps({"intent": intent, "log": log}))
+        elif method == "weave":
+            sch, info = weave_bl.run(c)
+            ev = evaluate(c, sch)
+            ev["weave_self_match"] = info.get("match")
+            (art_dir / f"{item['id']}__weave.asc").write_text(info.get("asc", ""))
+        elif method == "direct":
+            sch, info = llm_direct.run(c, model, tag=f"direct:{item['id']}")
+            ev = evaluate(c, sch)
+            ev.update(llm_in=info["usage"]["in"], llm_out=info["usage"]["out"], llm_calls=1,
+                      llm_latency=0 if info["cached"] else info["latency"], parse_ok=info.get("parse_ok"))
+        else:
+            raise ValueError(method)
+        row.update({k: v for k, v in ev.items() if not isinstance(v, (dict, list))})
+        row["sel_score"] = score(ev) if ev.get("exact_strict") else None
+        stem = f"{item['id']}__{method}__{model if method not in ('rules', 'weave') else method}"
+        (art_dir / f"{stem}.drawio").write_text(to_drawio(sch), encoding="utf-8")
+        if save_png:
+            (art_dir / f"{stem}.png").write_bytes(to_png(sch))
+    except Exception as e:  # noqa: BLE001
+        row["error"] = repr(e)[:300]
+        row["trace"] = traceback.format_exc()[-800:]
+    row["wall"] = round(time.time() - t0, 2)
+    return row
+
+
+def main():
+    ap = argparse.ArgumentParser()
+    ap.add_argument("--set", default="ag_strat")
+    ap.add_argument("--per-tier", type=int, default=8)
+    ap.add_argument("--seed", type=int, default=0)
+    ap.add_argument("--methods", default="rules")
+    ap.add_argument("--model", default="claude-sonnet-5")
+    ap.add_argument("--out", required=True)
+    ap.add_argument("--workers", type=int, default=4)
+    ap.add_argument("--rounds", type=int, default=2)
+    ap.add_argument("--n-samples", type=int, default=4)
+    ap.add_argument("--png", action="store_true")
+    ap.add_argument("--limit", type=int, default=0)
+    a = ap.parse_args()
+    out = Path(a.out)
+    art = out / "artifacts"
+    art.mkdir(parents=True, exist_ok=True)
+    res_path = out / "results.jsonl"
+    done = set()
+    if res_path.exists():
+        for line in res_path.read_text().splitlines():
+            r = json.loads(line)
+            if "error" not in r:
+                done.add((r["id"], r["method"], r["model"]))
+    items = load_set(a.set, a.per_tier, a.seed)
+    if a.limit:
+        items = items[: a.limit]
+    jobs = []
+    for it in items:
+        for m in a.methods.split(","):
+            key = (it["id"], m, a.model if m not in ("rules", "weave") else "-")
+            if key not in done:
+                jobs.append((it, m))
+    print(f"{len(items)} circuits, {len(jobs)} jobs pending", flush=True)
+    with ThreadPoolExecutor(a.workers) as ex:
+        futs = [ex.submit(run_one, it, m, a.model, art, a.png, a.rounds, a.n_samples) for it, m in jobs]
+        for k, f in enumerate(as_completed(futs)):
+            row = f.result()
+            with lock:
+                with open(res_path, "a") as fh:
+                    fh.write(json.dumps(row) + "\n")
+            print(f"[{k + 1}/{len(jobs)}] {row['id']} {row['method']} exact={row.get('exact_strict')} "
+                  f"x={row.get('crossings')} err={row.get('error', '')[:80]}", flush=True)
+
+
+if __name__ == "__main__":
+    main()

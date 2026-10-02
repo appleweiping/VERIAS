@@ -1,0 +1,269 @@
+"""LLM-in-the-loop schematic agent.
+
+    netlist --(rules)--> structure hints --(LLM planner)--> Schematic Intent (JSON)
+            --(validate)--> soft constraints --(CP-SAT + router)--> schematic --(LVS check)-->
+            --(metrics + rendered image)--> LLM/VLM critic --> revised intent ... (accept only if better)
+
+The LLM never emits geometry that is used verbatim: it makes discrete semantic decisions
+(roles, grouping, ordering, relations); the solver/router guarantee legality and the
+extractor guarantees connectivity, so every returned schematic is LVS-clean.
+"""
+from __future__ import annotations
+
+import copy
+import json
+import time
+
+from .graph import equivalent
+from .llm import chat, extract_json, image_part
+from .metrics import convention_score, conventions, readability
+from .netlist import Circuit, is_ground, is_supply
+from .pipeline import evaluate
+from .place import place
+from .realize import realize
+from .recognize import Structures, classify_port, recognize
+
+RELS = {"left_of", "right_of", "above", "below", "same_row", "same_col"}
+
+SYSTEM = (
+    "You are a senior analog IC designer who draws textbook-quality transistor-level schematics "
+    "(Razavi / Gray-Meyer style). You reason about circuit function to decide how a schematic should be "
+    "arranged, and you answer ONLY with the requested JSON."
+)
+
+CONVENTIONS = """Drawing conventions you must follow:
+- Supply rails at the top, ground at the bottom; current flows downward; PMOS above NMOS in a branch.
+- Signal flows left to right: inputs on the left, outputs on the right; stages ordered left to right.
+- Matched devices (differential pairs, current-mirror loads, cascode pairs, cross-coupled pairs) are mirror-symmetric about a vertical axis on the same row; the tail source sits on the axis.
+- Devices in series (cascodes, stacks) share a column. Bias generators are drawn as a separate block (usually on the left).
+- Prefer short wires and few crossings; nets that fan out widely (bias lines, clocks) may be drawn with net labels instead of wires."""
+
+SCHEMA = """Return a JSON object with these keys (omit nothing; use [] or {} when empty):
+{
+ "circuit_type": "<short functional name>",
+ "ports": {"inputs": [nets], "outputs": [nets], "bias": [nets], "clocks": [nets]},
+ "blocks": [{"name": "<id>", "devices": [device names], "function": "<role>"}],
+ "block_order": ["<block names from left to right>"],
+ "symmetry_pairs": [["<dev>", "<dev>"]],
+ "axis_devices": ["<dev on the symmetry axis>"],
+ "rows": {"<dev>": <row int, 0 = top>},
+ "cols": {"<dev>": <col int, 0 = left>},
+ "relations": [["<dev>", "left_of|right_of|above|below|same_row|same_col", "<dev>"]],
+ "label_nets": ["<externally named nets (bias, clock, port) to draw with labels instead of wires>"]
+}
+Every device must appear in exactly one block. rows/cols are a coarse sketch on an integer grid (one device per cell)."""
+
+
+def _hints(c: Circuit, st: Structures) -> str:
+    lines = []
+    if st.diff_pairs:
+        lines.append("differential pairs: " + ", ".join(f"({a},{b}) common source {s}" for a, b, s in st.diff_pairs))
+    if st.mirrors:
+        lines.append("current mirrors: " + ", ".join(f"{m[0]} (diode {m[2]})" for m in st.mirrors))
+    if st.cascodes:
+        lines.append("cascode stacks (lower,upper): " + ", ".join(f"({a},{b})" for a, b in st.cascodes[:30]))
+    if st.cross_coupled:
+        lines.append("cross-coupled pairs: " + ", ".join(f"({a},{b})" for a, b in st.cross_coupled))
+    if st.inverters:
+        lines.append("inverters (n,p): " + ", ".join(f"({a},{b})" for a, b in st.inverters))
+    if st.sym_pairs:
+        lines.append("candidate symmetric pairs: " + ", ".join(f"({a},{b})" for a, b in st.sym_pairs))
+    rails = sorted({n for n in c.nets() if is_supply(n)}) + sorted({n for n in c.nets() if is_ground(n)})
+    lines.append("rails: " + ", ".join(rails))
+    return "\n".join(lines) if lines else "(no structures detected)"
+
+
+def planner_messages(c: Circuit, st: Structures, caption: str | None = None, sketch: bool = True):
+    n = len(c.devices)
+    ask_sketch = sketch and n <= 30
+    user = (
+        f"Netlist ({n} devices):\n```\n{c.to_spice()}\n```\n"
+        + (f"Description: {caption}\n" if caption else "")
+        + f"Automatically detected structures (may be incomplete or wrong):\n{_hints(c, st)}\n\n"
+        + CONVENTIONS + "\n\n" + SCHEMA
+        + ("" if ask_sketch else "\nThis circuit is large: you may leave rows/cols empty and rely on blocks, block_order and relations.")
+    )
+    return [{"role": "system", "content": SYSTEM}, {"role": "user", "content": user}]
+
+
+# ----------------------------------------------------------------------------- intent -> constraints
+def validate_intent(intent: dict, c: Circuit) -> dict:
+    """Drop anything that refers to unknown devices/nets or is type-inconsistent."""
+    devs = {d.name: d for d in c.devices}
+    nets = set(c.nets())
+    out = {"circuit_type": str(intent.get("circuit_type", ""))[:80]}
+    ports = intent.get("ports") or {}
+    out["ports"] = {k: [n for n in (ports.get(k) or []) if n in nets and not (is_ground(n) or is_supply(n))]
+                    for k in ("inputs", "outputs", "bias", "clocks")}
+    blocks = []
+    seen = set()
+    for b in intent.get("blocks") or []:
+        ds = [d for d in (b.get("devices") or []) if d in devs and d not in seen]
+        seen.update(ds)
+        if ds:
+            blocks.append({"name": str(b.get("name", f"b{len(blocks)}")), "devices": ds, "function": str(b.get("function", ""))[:60]})
+    out["blocks"] = blocks
+    names = {b["name"] for b in blocks}
+    out["block_order"] = [b for b in (intent.get("block_order") or []) if b in names]
+    sp = []
+    for p in intent.get("symmetry_pairs") or []:
+        if isinstance(p, (list, tuple)) and len(p) == 2 and p[0] in devs and p[1] in devs and p[0] != p[1]:
+            if devs[p[0]].kind == devs[p[1]].kind:
+                sp.append(tuple(sorted(p)))
+    out["symmetry_pairs"] = sorted(set(sp))
+    out["axis_devices"] = [d for d in (intent.get("axis_devices") or []) if d in devs]
+    out["rows"] = {d: int(v) for d, v in (intent.get("rows") or {}).items() if d in devs and _isint(v) and 0 <= int(v) < 64}
+    out["cols"] = {d: int(v) for d, v in (intent.get("cols") or {}).items() if d in devs and _isint(v) and 0 <= int(v) < 128}
+    rel = []
+    for r in intent.get("relations") or []:
+        if isinstance(r, (list, tuple)) and len(r) == 3 and r[0] in devs and r[2] in devs and r[1] in RELS and r[0] != r[2]:
+            rel.append([r[0], r[1], r[2]])
+    out["relations"] = rel
+    # only externally named nets (ports / bias / clocks) may be drawn as labels by intent; internal
+    # nets are labeled solely as a last-resort routing fallback (keeps drawings honest)
+    out["label_nets"] = [n for n in (intent.get("label_nets") or [])
+                         if n in nets and not (is_ground(n) or is_supply(n)) and classify_port(n) is not None]
+    return out
+
+
+def _isint(v):
+    try:
+        int(v)
+        return True
+    except (TypeError, ValueError):
+        return False
+
+
+def intent_to_plan(intent: dict, c: Circuit, st: Structures):
+    """Returns (plan for place(), structures overridden by intent, port classes)."""
+    st2 = copy.deepcopy(st)
+    if intent.get("symmetry_pairs"):
+        # union of LLM pairs and rule pairs that do not conflict with LLM pairs
+        llm_pairs = [tuple(p) for p in intent["symmetry_pairs"]]
+        used = {d for p in llm_pairs for d in p}
+        st2.sym_pairs = sorted(set(llm_pairs) | {p for p in st.sym_pairs if not (set(p) & used)})
+    if intent.get("axis_devices"):
+        in_pairs = {d for p in st2.sym_pairs for d in p}
+        st2.self_sym = sorted({d for d in intent["axis_devices"] if d not in in_pairs} | set(st.self_sym) - in_pairs)
+    rel = list(intent.get("relations") or [])
+    # block order -> pairwise left_of between representative devices of consecutive blocks
+    bmap = {b["name"]: b["devices"] for b in intent.get("blocks") or []}
+    order = intent.get("block_order") or []
+    plan = {"rows": intent.get("rows") or {}, "cols": intent.get("cols") or {}, "relations": rel,
+            "label_nets": intent.get("label_nets") or [], "blocks": intent.get("blocks") or [],
+            "block_order": order}
+    ports = intent.get("ports") or {}
+    port_cls = {}
+    for k, cls in (("inputs", "in"), ("outputs", "out"), ("bias", "bias"), ("clocks", "clk")):
+        for n in ports.get(k) or []:
+            port_cls[n] = cls
+    return plan, st2, port_cls
+
+
+# ----------------------------------------------------------------------------- scoring
+def score(ev: dict) -> float:
+    """Deterministic selection score (lower is better). Fixed a priori; used only to pick among
+    candidates of the SAME circuit, never to compare methods (papers report raw metrics)."""
+    if not ev.get("exact_strict"):
+        return 1e9
+    hard = ev["symbol_overlaps"] + ev["wire_through_symbol"] + ev["collinear_overlaps"] + ev["dangling_ends"]
+    return (ev["crossings"] + 0.2 * ev["bends"] + 0.001 * ev["wirelength"] + 10 * (1 - ev["convention_score"])
+            + 5 * hard + 0.3 * ev["n_labels"] + 0.000002 * ev["area_per_dev"] * ev["n_dev"])
+
+
+# ----------------------------------------------------------------------------- realize one intent
+def realize_intent(c, st, intent, time_limit=10.0, seed=0):
+    plan, st2, port_cls = intent_to_plan(intent, c, st) if intent else ({}, st, {})
+    pl = place(c, st2, plan=plan or None, time_limit=time_limit, seed=seed)
+    port_nets = None
+    if port_cls:
+        port_nets = set(port_cls) | {n for n in c.nets() if classify_port(n) in ("in", "out", "bias", "clk")}
+    # safe-mode ladder: if any net could not be drawn, spread the slot grid and retry (never return a wrong drawing)
+    for k, pitch in enumerate(PITCH_LADDER):
+        sch = realize(c, pl, st2, label_nets=plan.get("label_nets", []) if plan else [], port_nets=port_nets,
+                      port_classes=port_cls, pitch=pitch)
+        ev = evaluate(c, sch, st)       # metrics always against method-independent structures
+        if ev["exact_strict"] or k == len(PITCH_LADDER) - 1:
+            break
+    ev["ladder"] = k
+    return sch, ev
+
+
+PITCH_LADDER = [(160, 140), (200, 170), (240, 200), (300, 240)]
+
+
+# ----------------------------------------------------------------------------- critic
+CRITIC = """You are reviewing an automatically drawn schematic of the netlist below (image attached) together with
+measured readability problems. Revise the Schematic Intent so the next drawing is clearer and closer to how an
+experienced analog designer would draw this circuit. Focus on the listed problems (crossings, long detours,
+convention violations, poor grouping). Keep what already works. Return the FULL revised intent JSON in the same schema."""
+
+
+def critic_messages(c, st, intent, ev, png_bytes=None, caption=None):
+    report = {k: ev[k] for k in ("crossings", "bends", "wirelength", "n_labels", "convention_score") if k in ev}
+    report.update({k: v for k, v in ev.items() if k.startswith("conv_") and v is not None})
+    text = (
+        f"Netlist:\n```\n{c.to_spice()}\n```\n" + (f"Description: {caption}\n" if caption else "")
+        + f"Detected structures:\n{_hints(c, st)}\n\nCurrent intent:\n```json\n{json.dumps(intent)}\n```\n"
+        + f"Measured problems:\n```json\n{json.dumps(report)}\n```\n\n" + CONVENTIONS + "\n\n" + CRITIC + "\n\n" + SCHEMA
+    )
+    content = [{"type": "text", "text": text}]
+    if png_bytes is not None:
+        content.append(image_part(png_bytes))
+    return [{"role": "system", "content": SYSTEM}, {"role": "user", "content": content}]
+
+
+def run_agent(c: Circuit, model: str, caption: str | None = None, n_samples: int = 1, rounds: int = 2,
+              visual: bool = True, render_fn=None, temperature: float = 0.0, time_limit: float = 10.0,
+              tag: str = "agent", sketch: bool = True):
+    """Full method. render_fn(sch) -> PNG bytes (needed only when visual=True)."""
+    t0 = time.time()
+    st = recognize(c)
+    log = {"calls": [], "rounds": []}
+    cands = []
+    for s in range(n_samples):
+        msgs = planner_messages(c, st, caption, sketch=sketch)
+        try:
+            r = chat(model, msgs, temperature=temperature if n_samples == 1 else max(temperature, 0.7),
+                     sample_id=s, tag=f"{tag}:plan", max_tokens=6000)
+            log["calls"].append({"phase": "plan", "usage": r["usage"], "latency": r["latency"], "cached": r["cached"]})
+            intent = validate_intent(extract_json(r["text"]), c)
+        except Exception as e:  # noqa: BLE001  (LLM/JSON failure -> fall back to rules-only intent)
+            log["calls"].append({"phase": "plan", "error": repr(e)[:200]})
+            intent = {}
+        try:
+            sch, ev = realize_intent(c, st, intent, time_limit=time_limit, seed=s)
+            cands.append((score(ev), s, intent, sch, ev))
+        except Exception as e:  # noqa: BLE001
+            log["calls"].append({"phase": "realize", "error": repr(e)[:200]})
+    if not cands:   # never return nothing: rules-only fallback
+        sch, ev = realize_intent(c, st, {}, time_limit=time_limit)
+        cands.append((score(ev), -1, {}, sch, ev))
+    cands.sort(key=lambda x: x[0])
+    best = cands[0]
+    log["rounds"].append({"round": 0, "score": best[0], "n_cands": len(cands)})
+    for rd in range(1, rounds + 1):
+        sc, s, intent, sch, ev = best
+        png = render_fn(sch) if (visual and render_fn) else None
+        msgs = critic_messages(c, st, intent, ev, png, caption)
+        try:
+            r = chat(model, msgs, temperature=0.0, sample_id=rd, tag=f"{tag}:critic", max_tokens=6000)
+            log["calls"].append({"phase": "critic", "usage": r["usage"], "latency": r["latency"], "cached": r["cached"]})
+            new_intent = validate_intent(extract_json(r["text"]), c)
+            sch2, ev2 = realize_intent(c, st, new_intent, time_limit=time_limit, seed=rd)
+            sc2 = score(ev2)
+        except Exception as e:  # noqa: BLE001
+            log["calls"].append({"phase": "critic", "error": repr(e)[:200]})
+            break
+        accepted = sc2 < sc
+        log["rounds"].append({"round": rd, "score": sc2, "accepted": accepted})
+        if accepted:
+            best = (sc2, rd, new_intent, sch2, ev2)
+    sc, s, intent, sch, ev = best
+    ev = dict(ev)
+    ev["agent_time"] = time.time() - t0
+    ev["llm_in"] = sum(x.get("usage", {}).get("in", 0) for x in log["calls"])
+    ev["llm_out"] = sum(x.get("usage", {}).get("out", 0) for x in log["calls"])
+    ev["llm_calls"] = sum(1 for x in log["calls"] if "usage" in x)
+    ev["llm_latency"] = sum(x.get("latency", 0) for x in log["calls"] if not x.get("cached"))
+    return sch, ev, intent, log

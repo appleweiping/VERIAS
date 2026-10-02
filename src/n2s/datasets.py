@@ -1,0 +1,110 @@
+"""Benchmark datasets.
+
+T-AG  : AnalogGenie topologies (2,950 netlists shipped with the Masala-CHAI repo; 1-72 devices)
+T-AL  : ALIGN-public real designs (hierarchical HSPICE, flattened; BSD-3)
+T-HM  : a few hand-written textbook circuits used in examples
+"""
+from __future__ import annotations
+
+import random
+from pathlib import Path
+
+from .netlist import Circuit, Device, flatten_circuit, load_analoggenie_jsonl, parse_netlist
+
+DATA = Path("/media/lenovo/data2/netlist2schematic/data")
+AG_PATH = DATA / "raw" / "analoggenie.jsonl"
+ALIGN_DIR = DATA / "raw" / "align_examples"
+
+
+def size_tier(n: int) -> str:
+    if n <= 10:
+        return "S(<=10)"
+    if n <= 25:
+        return "M(11-25)"
+    if n <= 45:
+        return "L(26-45)"
+    return "XL(>45)"
+
+
+def analoggenie(exclude_subckt=True):
+    out = []
+    for i, cap, c in load_analoggenie_jsonl(str(AG_PATH)):
+        if exclude_subckt and any(d.kind == "subckt" for d in c.devices):
+            continue
+        out.append({"id": c.name, "circuit": c, "caption": cap, "source": "AnalogGenie"})
+    return out
+
+
+def stratified(items, per_tier: int, seed: int = 0):
+    rng = random.Random(seed)
+    tiers = {}
+    for it in items:
+        tiers.setdefault(size_tier(len(it["circuit"].devices)), []).append(it)
+    out = []
+    for t in sorted(tiers):
+        pool = tiers[t]
+        rng.shuffle(pool)
+        out += pool[:per_tier]
+    return out
+
+
+def load_spice_top(text: str, name: str) -> Circuit:
+    """Parse a (possibly hierarchical) SPICE file and return the flattened top cell."""
+    c = parse_netlist(text, name=name)
+    if c.devices and not c.subckts:
+        return c
+    if not c.devices and c.subckts:
+        used = {d.model for s in c.subckts.values() for d in s.devices if d.kind == "subckt"}
+        tops = [s for n, s in c.subckts.items() if n not in used]
+        if not tops:
+            tops = list(c.subckts.values())
+        # prefer the one named like the file, else the last defined
+        top = next((s for s in tops if s.name.lower() == name.lower()), tops[-1])
+        holder = Circuit(name=name, devices=list(top.devices), ports=list(top.ports), subckts=c.subckts)
+        flat = flatten_circuit(holder, sep="_")
+        flat.ports = list(top.ports)
+        return _norm_bulk_kinds(flat)
+    return flatten_circuit(c, sep="_") if c.subckts else c
+
+
+def _norm_bulk_kinds(c: Circuit) -> Circuit:
+    return c
+
+
+def align():
+    out = []
+    for p in sorted(ALIGN_DIR.glob("*.sp")):
+        try:
+            c = load_spice_top(p.read_text(errors="ignore"), p.stem)
+        except Exception:  # noqa: BLE001
+            continue
+        if not c.devices or any(d.kind == "subckt" for d in c.devices):
+            continue
+        out.append({"id": f"al_{p.stem}", "circuit": c, "caption": None, "source": "ALIGN"})
+    return out
+
+
+HANDMADE = {
+    "hm_ota5t": """* 5T OTA
+M1 out1 vinp tail 0 nmos
+M2 vout vinn tail 0 nmos
+M3 out1 out1 vdd vdd pmos
+M4 vout out1 vdd vdd pmos
+M5 tail vbn 0 0 nmos
+.end""",
+    "hm_twostage": """* two-stage Miller op-amp
+M1 n1 vinn ntail 0 nmos
+M2 n2 vinp ntail 0 nmos
+M3 n1 n1 vdd vdd pmos
+M4 n2 n1 vdd vdd pmos
+M5 ntail vbias 0 0 nmos
+M6 vout n2 vdd vdd pmos
+M7 vout vbias 0 0 nmos
+Cc n2 vout 1p
+CL vout 0 2p
+.end""",
+}
+
+
+def handmade():
+    return [{"id": k, "circuit": parse_netlist(v, k), "caption": None, "source": "handmade"} for k, v in HANDMADE.items()]
