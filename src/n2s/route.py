@@ -310,6 +310,9 @@ def route_all(terminals_by_net: dict, blocked: set, bounds, net_order=None, rout
     for net in order:
         state[net] = _route_net(rt, net, terminals_by_net[net])
     best_q, best = _quality(rt, state), _snapshot(rt, state)
+    from .ablation import on as abl
+    if abl("norrr"):
+        rrr_iters = 0
     hist = {}
     base_cross = rt.cross_cost
     for it in range(rrr_iters):

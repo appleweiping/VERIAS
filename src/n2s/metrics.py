@@ -338,3 +338,24 @@ def reference_agreement(sch: Schematic, ref: Schematic, tol: float = 5.0) -> dic
     vals = [v for v in out.values() if v is not None]
     out["ref_agree"] = sum(vals) / len(vals) if vals else None
     return out
+
+
+def problem_report(sch: Schematic, top: int = 6) -> dict:
+    """Localized readability problems for the critic: which nets cross each other and which nets
+    are longest (computed in code; VLMs are unreliable at counting crossings)."""
+    segs = _segments(sch)
+    dots = [(x, y) for (x, y, _) in sch.dots.values()]
+    pairs = {}
+    for s1, s2 in itertools.combinations(segs, 2):
+        if s1[0] == s2[0] or not s1[1] or not s2[1] or s1[1] == s2[1]:
+            continue
+        p = _proper_cross(s1, s2)
+        if p is not None and not any(abs(p[0] - d[0]) < 2 and abs(p[1] - d[1]) < 2 for d in dots):
+            k = tuple(sorted((s1[1], s2[1])))
+            pairs[k] = pairs.get(k, 0) + 1
+    length = {}
+    for _, net, a, b in segs:
+        if net:
+            length[net] = length.get(net, 0.0) + math.hypot(b[0] - a[0], b[1] - a[1])
+    return {"crossing_net_pairs": [f"{a} x {b}: {n}" for (a, b), n in sorted(pairs.items(), key=lambda kv: -kv[1])[:top]],
+            "longest_nets": [f"{n}: {int(L)} px" for n, L in sorted(length.items(), key=lambda kv: -kv[1])[:top]]}

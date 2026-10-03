@@ -1,0 +1,38 @@
+\section{Introduction}
+\label{sec:intro}
+
+Analog design knowledge lives in two forms. SPICE netlists are what simulators, layout tools, and the new generation of
+LLM-based design assistants consume and produce: AnalogCoder writes simulatable netlists from specifications~\cite{analogcoder},
+AnalogGenie generates thousands of novel topologies~\cite{analoggenie}, and Masala-CHAI~\cite{masalachai} and AMSNet~\cite{amsnet}
+mine netlists from textbook figures. Schematic \emph{diagrams}, however, are what designers read, review and teach from.
+Every machine-generated netlist that a human must check, debug or reuse therefore needs the inverse step---drawing it.
+
+Drawing a netlist is easy to do \emph{correctly} and hard to do \emph{well}. Generic graph drawing (e.g., layered
+layout~\cite{elk}) and the recent Weave tool~\cite{weave} produce connectivity-exact drawings, but they ignore the
+conventions that make analog schematics readable: supplies on top and ground at the bottom with current flowing down,
+PMOS above NMOS, mirror-symmetric differential and load pairs, aligned cascode stacks, inputs on the left and outputs on
+the right. End-to-end LLM drawing has the opposite problem: Schemato~\cite{schemato} and frontier LLMs often fail to
+produce a correct drawing once a circuit exceeds a handful of components, and the MLLM agent
+EEschematic~\cite{eeschematic} was demonstrated on three circuits. No prior work measures readability quantitatively at
+scale against independent judges.
+
+\textbf{Key idea.} We separate \emph{what} to draw from \emph{where} to draw it. An LLM makes only semantic decisions
+that names and patterns cannot reveal---which net is really the supply, which nets are inputs, outputs and biases, which
+devices form functional blocks and in which order signals flow. A constraint solver turns these decisions, together with
+analog drawing conventions, into a placement; a router with explicit junction semantics draws the wires; and every output
+file is re-read and checked for graph isomorphism with the input. The LLM can therefore improve readability but can never
+break correctness.
+
+\textbf{Contributions.}
+\begin{itemize}
+  \item \sys{}, a netlist-to-schematic flow that is correct by construction (100\% isomorphism-verified on
+  \todo{N} circuits up to \todo{156} devices) and convention-aware, emitting editable diagrams.net files
+  (Sec.~\ref{sec:method}).
+  \item An LLM \emph{schematic intent} interface with validation and a monotone critique loop whose effect we isolate at
+  matched candidate budget (Sec.~\ref{sec:intent},~\ref{sec:critic},~\ref{sec:ablation}).
+  \item The first benchmark and evaluator for netlist-to-schematic readability: \todo{N} transistor-level circuits in four
+  size tiers plus real designs and human-drawn references, with geometric metrics, agreement with human drawings,
+  visual round-trip through image-to-netlist readers, and blind pairwise preference (Sec.~\ref{sec:setup}).
+  \item Results: \todo{headline: X\% fewer crossings than Weave on real designs; Y\% preference; Z s and \$W per
+  schematic} (Sec.~\ref{sec:results}).
+\end{itemize}

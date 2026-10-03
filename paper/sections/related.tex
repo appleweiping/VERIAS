@@ -1,0 +1,26 @@
+\section{Related Work}
+\label{sec:related}
+
+\textbf{Schematic image to netlist.} AMSNet~\cite{amsnet} and AMSnet~2.0~\cite{amsnet2} detect components and nets in
+textbook schematics; Masala-CHAI~\cite{masalachai} automates this with YOLO detection, line detection and LLM prompting to
+build a large netlist corpus; Netlistify~\cite{netlistify}, Image2Net~\cite{image2net} and SINA~\cite{sina} improve
+detection and connectivity recovery. These readers define how schematics are parsed (e.g., crossings without a dot are
+not connected), which our router obeys, and we use such readers to test whether our drawings can be read back.
+
+\textbf{Netlist to schematic.} Classic EDA work generated schematics with heuristics and templates~\cite{leeschem,arsintescu};
+Hsu and Lin~\cite{hsulin} classify analog building blocks and place them with reinforcement learning, scoring block
+compliance, bends and crossings. Schemato~\cite{schemato} fine-tunes an LLM to emit LTspice files (76\% compile rate);
+EEschematic~\cite{eeschematic} lets an MLLM place devices from six substructure examples and refines placement and wiring
+with visual chain-of-thought; Weave~\cite{weave} uses layered graph layout with placement patterns and round-trip
+verification to reach 100\% connectivity on Schemato's benchmark. \sys{} keeps Weave's verification standard but targets
+transistor-level analog conventions, uses the LLM only for semantic intent, and evaluates readability quantitatively.
+
+\textbf{LLMs for analog design.} LLMs generate netlists and topologies~\cite{analogcoder,analogcoderpro,analoggenie,lamagic,analogxpert},
+size circuits~\cite{adollm,anaflow}, and generate board-level schematics from language~\cite{circuitlm}. Like
+TOPCELL~\cite{topcell}, which lets an LLM pick structural edits that a deterministic engine applies, \sys{} restricts the
+LLM to decisions that cannot harm a verified result.
+
+\textbf{Graph drawing.} Layered (Sugiyama) layout with port constraints~\cite{elk}, orthogonal maze routing~\cite{lee61},
+negotiated congestion~\cite{pathfinder} and readability aesthetics~\cite{purchase97} are the algorithmic basis of our
+placer and router; analog symmetry constraints are standard in analog \emph{layout} tools~\cite{align}, which we
+transfer to schematic drawing.

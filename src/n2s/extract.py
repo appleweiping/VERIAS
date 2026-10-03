@@ -52,7 +52,11 @@ def _near(p, q, tol=TOL):
 SYM_KIND = {"nmos3": "nmos", "nmos4": "nmos", "pmos3": "pmos", "pmos4": "pmos", "nmos_lt3": "nmos", "pmos_lt3": "pmos", "npn": "npn", "pnp": "pnp",
             "res_v": "res", "res_h": "res", "cap_v": "cap", "cap_h": "cap", "ind_v": "ind", "ind_h": "ind",
             "diode_v": "diode", "diode_h": "diode", "vsrc": "vsrc", "isrc": "isrc", "vcvs": "vcvs", "vccs": "vccs",
-            "cccs": "cccs", "ccvs": "ccvs"}
+            "cccs": "cccs", "ccvs": "ccvs",
+            # EEschematic baseline (baselines/eeschematic.py): their symbol geometry, our kinds
+            "nmos_ee": "nmos", "pmos_ee": "pmos", "npn_ee": "npn", "pnp_ee": "pnp", "vsrc_ee": "vsrc", "isrc_ee": "isrc",
+            "res_ee_h": "res", "res_ee_v": "res", "cap_ee_h": "cap", "cap_ee_v": "cap", "ind_ee_h": "ind", "ind_ee_v": "ind",
+            "diode_ee_h": "diode", "diode_ee_v": "diode"}
 
 
 def extract(sch: Schematic, name="extracted"):

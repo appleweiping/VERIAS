@@ -18,6 +18,7 @@ from dataclasses import dataclass, field
 from ortools.sat.python import cp_model
 
 from .netlist import Circuit, Device, is_ground, is_supply
+from .ablation import on as abl
 from .recognize import Structures, recognize, upper_lower
 
 
@@ -436,6 +437,12 @@ def place(c: Circuit, st: Structures | None = None, plan: dict | None = None, ti
           seed: int = 0, use_symmetry: bool = True, use_rows: bool = True, workers: int = 4,
           islands: bool = True) -> Placement:
     st = st or recognize(c)
+    if abl("nosym"):
+        use_symmetry = False
+    if abl("noislands"):
+        islands = False
+    if abl("noblocks") and plan:
+        plan = dict(plan, blocks=[], block_order=[])
     label_nets = set((plan or {}).get("label_nets") or [])
     parts, auto = island_split(c, label_nets) if islands else ([[d.name for d in c.devices]], set())
     if len(parts) <= 1:

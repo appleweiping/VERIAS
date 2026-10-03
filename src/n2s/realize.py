@@ -102,7 +102,9 @@ def realize(c: Circuit, pl: Placement, st: Structures, label_nets=(), port_nets=
                     label=d.name if d.kind != "subckt" else f"{d.name}:{d.model}", role="device", dev=d.name, pin_map=pm)
         sch.add(inst)
 
-    _optimize_flips(sch, c, st)
+    from .ablation import on as abl
+    if not abl("noflip"):
+        _optimize_flips(sch, c, st)
 
     # horizontal passives: put pin 'p' toward the side of its other connections
     for d in c.devices:

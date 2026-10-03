@@ -21,6 +21,7 @@ from n2s.agent import realize_intent, run_agent, score  # noqa: E402
 from n2s.baselines import llm_direct  # noqa: E402
 from n2s.baselines import weave as weave_bl  # noqa: E402
 from n2s.baselines import elk as elk_bl  # noqa: E402
+from n2s.baselines import eeschematic as eesch_bl  # noqa: E402
 from n2s.drawio import to_drawio  # noqa: E402
 from n2s.pipeline import evaluate  # noqa: E402
 from n2s.recognize import recognize  # noqa: E402
@@ -32,10 +33,25 @@ lock = threading.Lock()
 def load_set(name, per_tier, seed):
     if name == "ag_strat":
         return D.stratified(D.analoggenie(), per_tier, seed)
+    if name == "ag_main":            # frozen main transistor-level benchmark: 30/tier (S, M, L) + all XL
+        return D.stratified(D.analoggenie(), 30, 0)
+    if name == "ag_abl":             # ablation subset: first 15 of each S/M/L tier of ag_main
+        main = D.stratified(D.analoggenie(), 30, 0)
+        out, cnt = [], {}
+        for it in main:
+            t = D.size_tier(len(it["circuit"].devices))
+            if t != "XL(>45)" and cnt.get(t, 0) < 15:
+                cnt[t] = cnt.get(t, 0) + 1
+                out.append(it)
+        return out
     if name == "ag_all":
         return D.analoggenie(exclude_subckt=False)
     if name == "align":
         return D.align()
+    if name == "align_main":         # real designs, excluding the 978-device stress case (scalability only)
+        return [it for it in D.align() if len(it["circuit"].devices) <= 500]
+    if name == "align_xxl":
+        return [it for it in D.align() if len(it["circuit"].devices) > 500]
     if name == "handmade":
         return D.handmade()
     if name == "ltspice":
@@ -49,7 +65,8 @@ def run_one(item, method, model, art_dir: Path, save_png: bool, rounds: int, n_s
     c, cap = item["circuit"], item.get("caption")
     t0 = time.time()
     row = {"id": item["id"], "source": item["source"], "method": method, "model": model if method not in ("rules", "rules_bon", "weave", "human", "elk") else "-",
-           "n_dev": len(c.devices), "tier": D.size_tier(len(c.devices))}
+           "n_dev": len(c.devices), "tier": D.size_tier(len(c.devices)),
+           "abl": __import__("os").environ.get("N2S_ABL", "")}
     try:
         if method == "human":
             sch = item["ref_schematic"]
@@ -73,11 +90,17 @@ def run_one(item, method, model, art_dir: Path, save_png: bool, rounds: int, n_s
                                              render_fn=to_png, tag=f"{method}:{item['id']}",
                                              hints=method != "agent_nohint")
             (art_dir / f"{item['id']}__{method}__{model}.intent.json").write_text(json.dumps({"intent": intent, "log": log}))
+        elif method == "eeschematic":
+            sch, info = eesch_bl.run(c, model, tag=f"eesch:{item['id']}", max_llm_calls=150)
+            ev = evaluate(c, sch)
+            u = info.get("usage") or {}
+            ev.update(llm_in=u.get("in", 0), llm_out=u.get("out", 0), llm_calls=info.get("llm_calls"),
+                      eesch_check=info.get("check_passed"))
         elif method == "elk":
             sch = elk_bl.run(c)
             ev = evaluate(c, sch)
         elif method == "weave":
-            sch, info = weave_bl.run(c)
+            sch, info = weave_bl.run(c, timeout=1800)
             ev = evaluate(c, sch)
             ev["weave_self_match"] = info.get("match")
             (art_dir / f"{item['id']}__weave.asc").write_text(info.get("asc", ""))
@@ -113,7 +136,12 @@ def run_one(item, method, model, art_dir: Path, save_png: bool, rounds: int, n_s
         stem = f"{item['id']}__{method}__{model if method not in ('rules', 'rules_bon', 'weave', 'human', 'elk') else method}"
         (art_dir / f"{stem}.drawio").write_text(to_drawio(sch), encoding="utf-8")
         if save_png:
-            (art_dir / f"{stem}.png").write_bytes(to_png(sch))
+            try:
+                png = to_png(sch, scale=1.5 if len(c.devices) <= 80 else 0.6)
+            except Exception:  # noqa: BLE001  (huge drawings: skip the preview, keep the metrics)
+                png = None
+            if png:
+                (art_dir / f"{stem}.png").write_bytes(png)
     except Exception as e:  # noqa: BLE001
         row["error"] = repr(e)[:300]
         row["trace"] = traceback.format_exc()[-800:]

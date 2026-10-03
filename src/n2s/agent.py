@@ -186,7 +186,8 @@ def score(ev: dict) -> float:
 
 # ----------------------------------------------------------------------------- realize one intent
 def realize_intent(c, st, intent, time_limit=10.0, seed=0):
-    rails = (intent or {}).get("rails") or {}
+    from .ablation import on as abl
+    rails = {} if abl("norails") else ((intent or {}).get("rails") or {})
     with rail_context(rails.get("supply") or (), rails.get("ground") or ()):
         if rails.get("supply") or rails.get("ground"):
             st = recognize(c)        # structures under the declared rail roles (for placement only)
@@ -223,9 +224,12 @@ experienced analog designer would draw this circuit. Focus on the listed problem
 convention violations, poor grouping). Keep what already works. Return the FULL revised intent JSON in the same schema."""
 
 
-def critic_messages(c, st, intent, ev, png_bytes=None, caption=None):
+def critic_messages(c, st, intent, ev, png_bytes=None, caption=None, sch=None):
     report = {k: ev[k] for k in ("crossings", "bends", "wirelength", "n_labels", "convention_score") if k in ev}
     report.update({k: v for k, v in ev.items() if k.startswith("conv_") and v is not None})
+    if sch is not None:
+        from .metrics import problem_report
+        report.update(problem_report(sch))
     text = (
         f"Netlist:\n```\n{c.to_spice()}\n```\n" + (f"Description: {caption}\n" if caption else "")
         + f"Detected structures:\n{_hints(c, st)}\n\nCurrent intent:\n```json\n{json.dumps(intent)}\n```\n"
@@ -269,7 +273,7 @@ def run_agent(c: Circuit, model: str, caption: str | None = None, n_samples: int
     for rd in range(1, rounds + 1):
         sc, s, intent, sch, ev = best
         png = render_fn(sch) if (visual and render_fn) else None
-        msgs = critic_messages(c, st, intent, ev, png, caption)
+        msgs = critic_messages(c, st, intent, ev, png, caption, sch=sch)
         try:
             r = chat(model, msgs, temperature=0.0, sample_id=rd, tag=f"{tag}:critic", max_tokens=6000)
             log["calls"].append({"phase": "critic", "usage": r["usage"], "latency": r["latency"], "cached": r["cached"]})
