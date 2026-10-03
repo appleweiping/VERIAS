@@ -38,7 +38,11 @@ CONVENTIONS = """Drawing conventions you must follow:
 - Signal flows left to right: inputs on the left, outputs on the right; stages ordered left to right.
 - Matched devices (differential pairs, current-mirror loads, cascode pairs, cross-coupled pairs) are mirror-symmetric about a vertical axis on the same row; the tail source sits on the axis.
 - Devices in series (cascodes, stacks) share a column. Bias generators are drawn as a separate block (usually on the left).
-- Prefer short wires and few crossings; nets that fan out widely (bias lines, clocks) may be drawn with net labels instead of wires."""
+- Prefer short wires and few crossings; nets that fan out widely (bias lines, clocks) may be drawn with net labels instead of wires.
+- Identify the real supply and ground rails from the circuit's function, not only from their names (e.g. the VIN of an LDO
+  or regulator is its supply input; a negative supply is a ground-side rail). List them under "rails".
+- Independent sub-circuits (e.g. separate test benches or stages that only share a source/supply) are drawn as separate
+  groups; a named signal that links them (e.g. a shared input source) should be a net label rather than a long wire."""
 
 SCHEMA = """Return a JSON object with these keys (omit nothing; use [] or {} when empty):
 {
@@ -201,8 +205,8 @@ def _realize_intent(c, st, intent, time_limit=10.0, seed=0):
         port_nets = set(port_cls) | {n for n in c.nets() if classify_port(n) in ("in", "out", "bias", "clk")}
     # safe-mode ladder: if any net could not be drawn, spread the slot grid and retry (never return a wrong drawing)
     for k, pitch in enumerate(PITCH_LADDER):
-        sch = realize(c, pl, st2, label_nets=plan.get("label_nets", []) if plan else [], port_nets=port_nets,
-                      port_classes=port_cls, pitch=pitch)
+        lnets = set(plan.get("label_nets", []) if plan else []) | set(getattr(pl, "auto_labels", set()))
+        sch = realize(c, pl, st2, label_nets=lnets, port_nets=port_nets, port_classes=port_cls, pitch=pitch)
         ext, _ = extract(read_drawio(to_drawio(sch)))
         if equivalent(c, ext, "strict") or k == len(PITCH_LADDER) - 1:
             break
@@ -235,7 +239,7 @@ def critic_messages(c, st, intent, ev, png_bytes=None, caption=None):
 
 def run_agent(c: Circuit, model: str, caption: str | None = None, n_samples: int = 1, rounds: int = 2,
               visual: bool = True, render_fn=None, temperature: float = 0.0, time_limit: float = 10.0,
-              tag: str = "agent", sketch: bool = True, hints: bool = True):
+              tag: str = "agent", sketch: bool = True, hints: bool = True, include_default: bool = True):
     """Full method. render_fn(sch) -> PNG bytes (needed only when visual=True)."""
     t0 = time.time()
     st = recognize(c)
@@ -256,7 +260,7 @@ def run_agent(c: Circuit, model: str, caption: str | None = None, n_samples: int
             cands.append((score(ev), s, intent, sch, ev))
         except Exception as e:  # noqa: BLE001
             log["calls"].append({"phase": "realize", "error": repr(e)[:200]})
-    if not cands:   # never return nothing: rules-only fallback
+    if include_default or not cands:   # default intent (rules-only) competes under the same fixed score
         sch, ev = realize_intent(c, st, {}, time_limit=time_limit)
         cands.append((score(ev), -1, {}, sch, ev))
     cands.sort(key=lambda x: x[0])

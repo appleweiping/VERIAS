@@ -139,3 +139,27 @@ def circuits_ltspice():
         out.append({"id": cid, "circuit": c, "caption": None, "source": "Circuits-LTSpice", "ref_schematic": sch,
                     "path": str(p)})
     return out
+
+
+def anonymize(item, seed=0):
+    """Name-robustness variant: every net except ground renamed to n<k> (random order), ground -> 0,
+    device lines shuffled. Captions are kept. 'orig_circuit' keeps the true names for scoring conventions."""
+    from .netlist import Device, is_ground_by_name
+    c = item["circuit"]
+    rng = random.Random(seed)
+    nets = [n for n in c.nets() if not is_ground_by_name(n)]
+    rng.shuffle(nets)
+    ren = {n: f"n{k + 1}" for k, n in enumerate(nets)}
+    for n in c.nets():
+        if is_ground_by_name(n):
+            ren[n] = "0"
+    devs = [Device(d.name, d.kind, {r: ren[x] for r, x in d.pins.items()}, d.model, dict(d.params)) for d in c.devices]
+    rng.shuffle(devs)
+    c2 = Circuit(name=c.name + "_anon", devices=devs)
+    return {"id": item["id"] + "_anon", "circuit": c2, "caption": item.get("caption"), "source": item["source"] + "-anon",
+            "orig_circuit": c, "rename": ren}
+
+
+def anon_set(per_tier=15, seed=0):
+    base = [it for it in stratified(analoggenie(), per_tier, seed) if size_tier(len(it["circuit"].devices)) != "XL(>45)"]
+    return [anonymize(it, seed) for it in base]

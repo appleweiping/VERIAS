@@ -27,7 +27,13 @@ def choose_symbol(dev, info, rails):
         implied = (k == "nmos" and is_ground(b) and len(rails["gnd"]) == 1) or \
                   (k == "pmos" and is_supply(b) and len(rails["vdd"]) == 1)
         sym = LIB[f"{k}3"] if implied else LIB[f"{k}4"]
-        pm = {"d": "d", "g": "g", "s": "s"} if implied else {"d": "d", "g": "g", "s": "s", "b": "b"}
+        # drawn drain/source follow the (possibly swapped) orientation from place.analyze_devices;
+        # MOS drain/source are interchangeable under our 'ds' role matching
+        top_role = "d" if k == "nmos" else "s"
+        swap = (info is not None and info.upper is not None and dev.pins[top_role] != info.upper
+                and dev.pins["d"] != dev.pins["s"])
+        dr, sr = ("s", "d") if swap else ("d", "s")
+        pm = {"d": dr, "g": "g", "s": sr} if implied else {"d": dr, "g": "g", "s": sr, "b": "b"}
         return sym, pm
     if k in ("npn", "pnp"):
         return LIB[k], {"c": "c", "b": "b", "e": "e"}
@@ -80,7 +86,7 @@ def realize(c: Circuit, pl: Placement, st: Structures, label_nets=(), port_nets=
         if sym.name.startswith(("nmos", "pmos", "npn", "pnp")):
             x0 = xc if flipH else xc - sym.w
             y0 = top
-        elif sym.name.endswith("_v"):
+        elif sym.name.endswith("_v") or sym.name in ("vsrc", "isrc", "cccs", "ccvs"):
             x0, y0 = xc - sym.w // 2, top
             first = list(pm)[0]
             if info.upper is not None and d.pins[first] != info.upper:
@@ -346,15 +352,37 @@ def _place_rail(sch, t: Terminal, sym: Symbol, net, nid, blocked, rails, avoid):
         lb = _label_box(inst)
         if not _free(box, avoid) or (lb and not _free(lb, avoid)) or not _stub_free(t, dist, avoid):
             continue
-        sch.add(inst)
-        _block_inst(inst, blocked)
-        if lb:
-            _block_box(lb, blocked)
-        rp = inst.pin_xy("t")
-        blocked.discard(_cell(rp))
-        esc = "D" if sym.name == "vdd" else "U"
-        return inst, Terminal(f"{net}#{nid}", _cell(rp), esc, ("pin", inst.id, "t"))
+        return _commit_rail(sch, inst, lb, blocked, net, nid, sym)
+    # fallback: nearest free spot around the pin (the router draws the connection)
+    esc = "D" if sym.name == "vdd" else "U"
+    ax, ay = DIRS[esc]
+    for r in range(2, 9):
+        ring = [(dx, dy) for dx in range(-r, r + 1) for dy in range(-r, r + 1) if max(abs(dx), abs(dy)) == r]
+        ring.sort(key=lambda d: (abs(d[0]) + abs(d[1]), d))
+        for dx, dy in ring:
+            sx, sy = (t.cell[0] + dx) * G, (t.cell[1] + dy) * G     # rail pin location
+            if sym.name == "vdd":
+                x0, y0 = sx - 10, sy - 20
+            else:
+                x0, y0 = sx - 10, sy
+            inst = Inst(id=f"rail{nid}", sym=sym, x=x0, y=y0, role=sym.name, net=net, label=label)
+            box = (x0, y0, x0 + sym.w, y0 + sym.h)
+            lb = _label_box(inst)
+            acc = (sx // G + ax, sy // G + ay)
+            if _free(box, avoid) and (not lb or _free(lb, avoid)) and acc not in avoid:
+                return _commit_rail(sch, inst, lb, blocked, net, nid, sym)
     return None
+
+
+def _commit_rail(sch, inst, lb, blocked, net, nid, sym):
+    sch.add(inst)
+    _block_inst(inst, blocked)
+    if lb:
+        _block_box(lb, blocked)
+    rp = inst.pin_xy("t")
+    blocked.discard(_cell(rp))
+    esc = "D" if sym.name == "vdd" else "U"
+    return inst, Terminal(f"{net}#{nid}", _cell(rp), esc, ("pin", inst.id, "t"))
 
 
 def _place_port(sch, anchor: Terminal, net, side, blocked, avoid):

@@ -8,7 +8,8 @@ rows = [json.loads(l) for l in open(sys.argv[1])]
 group_by_tier = "--no-tier" not in sys.argv
 METRICS = ["exact_strict", "exact_nobulk", "ged_sim", "crossings", "bends", "wirelength_per_dev", "area_per_dev",
            "n_labels", "convention_score", "conv_symmetry", "conv_flow_down", "conv_signal_flow", "conv_stack_aligned",
-           "symbol_overlaps", "wire_through_symbol", "dangling_ends", "llm_calls", "llm_in", "llm_out", "wall"]
+           "symbol_overlaps", "wire_through_symbol", "dangling_ends", "ref_agree", "weave_self_match", "ladder",
+           "llm_calls", "llm_in", "llm_out", "wall"]
 
 
 def agg(rs, k):

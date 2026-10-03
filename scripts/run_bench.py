@@ -33,13 +33,15 @@ def load_set(name, per_tier, seed):
     if name == "ag_strat":
         return D.stratified(D.analoggenie(), per_tier, seed)
     if name == "ag_all":
-        return D.analoggenie()
+        return D.analoggenie(exclude_subckt=False)
     if name == "align":
         return D.align()
     if name == "handmade":
         return D.handmade()
     if name == "ltspice":
         return D.circuits_ltspice()
+    if name == "anon":
+        return D.anon_set(per_tier, seed)
     raise ValueError(name)
 
 
@@ -58,7 +60,7 @@ def run_one(item, method, model, art_dir: Path, save_png: bool, rounds: int, n_s
         elif method == "rules_bon":     # matched budget: 1 + rounds candidates, same selection score as the agent
             st = recognize(c)
             best = None
-            for sd in range(1 + rounds):
+            for sd in range(2 + rounds):    # agent pool = default + plan + `rounds` critic revisions
                 s_, e_ = realize_intent(c, st, {}, seed=sd)
                 if best is None or score(e_) < score(best[1]):
                     best = (s_, e_)
@@ -86,6 +88,26 @@ def run_one(item, method, model, art_dir: Path, save_png: bool, rounds: int, n_s
                       llm_latency=0 if info["cached"] else info["latency"], parse_ok=info.get("parse_ok"))
         else:
             raise ValueError(method)
+        if item.get("orig_circuit") is not None:      # anonymized input: score conventions with the true names
+            from n2s.drawio import read_drawio
+            from n2s.extract import extract
+            from n2s.graph import iso_net_mapping
+            from n2s.metrics import convention_score, conventions
+            sch_r = read_drawio(to_drawio(sch))
+            ext, _ = extract(sch_r)
+            m1 = iso_net_mapping(c, ext, "strict")
+            inv = {v: k for k, v in item["rename"].items() if v != "0"}
+            netmap = None
+            if m1 is not None:
+                orig_gnd = next((n for n in item["orig_circuit"].nets() if item["rename"].get(n) == "0"), "0")
+                netmap = {e: (inv.get(n) or orig_gnd) for e, n in m1.items()}
+            conv = conventions(sch_r, item["orig_circuit"], recognize(item["orig_circuit"]),
+                               ext=ext if netmap else None, netmap=netmap)
+            ev.update({f"conv_{k}": v for k, v in conv.items()})
+            ev["convention_score"] = convention_score(conv)
+        if item.get("ref_schematic") is not None:
+            from n2s.metrics import reference_agreement
+            ev.update(reference_agreement(sch, item["ref_schematic"]))
         row.update({k: v for k, v in ev.items() if not isinstance(v, (dict, list))})
         row["sel_score"] = score(ev) if ev.get("exact_strict") else None
         stem = f"{item['id']}__{method}__{model if method not in ('rules', 'rules_bon', 'weave', 'human', 'elk') else method}"

@@ -165,5 +165,5 @@ def extract(sch: Schematic, name="extracted"):
             if not all(r in pins_d for r in order):
                 continue
             pins_d = {r: pins_d[r] for r in order}
-        devices.append(Device(name=devname, kind=kind, pins=pins_d, model=model))
+        devices.append(Device(name=devname, kind=kind, pins=pins_d, model=model, params={"inst": inst.id}))
     return Circuit(name=name, devices=devices), stats

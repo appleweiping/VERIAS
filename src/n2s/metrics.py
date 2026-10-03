@@ -179,31 +179,53 @@ def _center(inst):
     return ((x0 + x1) / 2, (y0 + y1) / 2)
 
 
-def conventions(sch: Schematic, c: Circuit, st: Structures | None = None) -> dict:
+def conventions(sch: Schematic, c: Circuit, st: Structures | None = None, ext=None, netmap=None) -> dict:
+    """Convention satisfaction on the DRAWN geometry. When the drawing's extracted circuit `ext` and the
+    isomorphism `netmap` (extracted net -> original net) are given, every drawn pin is resolved to the
+    original net it carries, so the metrics are independent of how a method labels pins (e.g. MOS
+    drain/source drawn swapped). Without a mapping (non-equivalent drawings) symbol roles are used."""
     st = st or recognize(c)
     di = _dev_insts(sch)
-    by = {d.name: d for d in c.devices}
-    found = [d.name for d in c.devices if d.name in di]
-    res = {"name_coverage": len(found) / max(1, len(c.devices))}
+    res = {"name_coverage": sum(1 for d in c.devices if d.name in di) / max(1, len(c.devices))}
+    # drawn pin positions per original net: pos[dev][orig_net] -> list of (x, y)
+    pos = {}
+    if ext is not None and netmap is not None:
+        insts = sch.insts
+        for e in ext.devices:
+            inst = insts.get(e.params.get("inst"))
+            if inst is None:
+                continue
+            for role, en in e.pins.items():
+                if role in inst.sym.pins and en in netmap:
+                    pos.setdefault(e.name, {}).setdefault(netmap[en], []).append(inst.pin_xy(role))
+    else:
+        for d in c.devices:
+            inst = di.get(d.name)
+            if inst is None:
+                continue
+            for role, net in d.pins.items():
+                if role in inst.sym.pins:
+                    pos.setdefault(d.name, {}).setdefault(net, []).append(inst.pin_xy(role))
 
-    def pin_y(inst, role):
-        try:
-            return inst.pin_xy(role)[1]
-        except KeyError:
-            return None
+    def y_of(dev, net):
+        pts = pos.get(dev, {}).get(net)
+        return min(p[1] for p in pts) if pts else None
 
-    # 1) current flows downward: upper-net pin above lower-net pin
+    def x_of(dev, net):
+        pts = pos.get(dev, {}).get(net)
+        return pts[0][0] if pts else None
+
+    # 1) current flows downward: supply-side terminal above ground-side terminal; without rails the
+    #    netlist role order (NMOS drain above source, PMOS source above drain, ...) is used
     ok = tot = 0
     for d in c.devices:
-        if d.name not in di:
-            continue
         ul = upper_lower(d)
-        if ul is None:
+        if ul is None or d.name not in pos or ul[0] == ul[1]:
             continue
-        inst = di[d.name]
-        roles = {"nmos": ("d", "s"), "pmos": ("s", "d"), "npn": ("c", "e"), "pnp": ("e", "c"),
-                 "diode": ("a", "k")}.get(d.kind, ("p", "n"))
-        ya, yb = pin_y(inst, roles[0]), pin_y(inst, roles[1])
+        up, lo = ul
+        if is_ground(up) or is_supply(lo):
+            up, lo = lo, up
+        ya, yb = y_of(d.name, up), y_of(d.name, lo)
         if ya is None or yb is None:
             continue
         tot += 1
@@ -218,23 +240,22 @@ def conventions(sch: Schematic, c: Circuit, st: Structures | None = None) -> dic
             ok += _center(di[p.name])[1] < _center(di[n.name])[1] - EPS
     res["pmos_above_nmos"] = ok / tot if tot else None
 
-    # 3) rails: supply connections above / ground connections below the device centre
+    # 3) rails: supply connections above / ground connections below the device centre (bulk ignored)
     ok = tot = 0
     for d in c.devices:
-        if d.name not in di:
+        inst = di.get(d.name)
+        if inst is None or d.name not in pos:
             continue
-        inst = di[d.name]
         cy = _center(inst)[1]
-        for role, net in d.pins.items():
-            if role == "b" or role not in inst.sym.pins:
-                continue
-            y = inst.pin_xy(role)[1]
-            if is_supply(net):
-                tot += 1
-                ok += y <= cy + EPS
-            elif is_ground(net):
-                tot += 1
-                ok += y >= cy - EPS
+        nets = {n for r, n in d.pins.items() if r != "b"}
+        for net in nets:
+            for (_, y) in pos[d.name].get(net, []):
+                if is_supply(net):
+                    tot += 1
+                    ok += y <= cy + EPS
+                elif is_ground(net):
+                    tot += 1
+                    ok += y >= cy - EPS
     res["rail_orientation"] = ok / tot if tot else None
 
     # 4) mirror symmetry of recognized pairs
@@ -249,11 +270,10 @@ def conventions(sch: Schematic, c: Circuit, st: Structures | None = None) -> dic
         mirrored = (ia.flipH != ib.flipH) or ia.sym.name.endswith(("_v",)) or ia.sym.name in ("vsrc", "isrc")
         ok += bool(same_row and mirrored)
     res["symmetry"] = ok / tot if tot else None
-    # axis consistency of the pairs (std of midpoints, px)
     mids = [(_center(di[a])[0] + _center(di[b])[0]) / 2 for a, b in st.sym_pairs if a in di and b in di]
     res["axis_spread_px"] = (max(mids) - min(mids)) if len(mids) >= 2 else 0.0
 
-    # 5) series stacks column-aligned
+    # 5) series stacks column-aligned: the two pins on a pure series net share x
     ok = tot = 0
     above, below = {}, {}
     for d in c.devices:
@@ -265,17 +285,11 @@ def conventions(sch: Schematic, c: Circuit, st: Structures | None = None) -> dic
     for net, tops in above.items():
         bots = below.get(net, [])
         if len(tops) == 1 and len(bots) == 1 and not (is_ground(net) or is_supply(net)):
-            t, b = tops[0], bots[0]
-            if t.name in di and b.name in di:
-                tot += 1
-                rt = {"nmos": "s", "pmos": "d", "npn": "e", "pnp": "c", "diode": "k"}.get(t.kind, "n")
-                rb = {"nmos": "d", "pmos": "s", "npn": "c", "pnp": "e", "diode": "a"}.get(b.kind, "p")
-                try:
-                    xt = di[t.name].pin_xy(rt)[0]
-                    xb = di[b.name].pin_xy(rb)[0]
-                    ok += abs(xt - xb) <= EPS
-                except KeyError:
-                    tot -= 1
+            xt, xb = x_of(tops[0].name, net), x_of(bots[0].name, net)
+            if xt is None or xb is None:
+                continue
+            tot += 1
+            ok += abs(xt - xb) <= EPS
     res["stack_aligned"] = ok / tot if tot else None
 
     # 6) signal flow: inputs left of outputs (device-centroid of each port net)
@@ -299,3 +313,28 @@ def convention_score(conv: dict) -> float:
     keys = ["flow_down", "pmos_above_nmos", "rail_orientation", "symmetry", "stack_aligned", "signal_flow"]
     vals = [conv[k] for k in keys if conv.get(k) is not None]
     return sum(vals) / len(vals) if vals else 1.0
+
+
+def reference_agreement(sch: Schematic, ref: Schematic, tol: float = 5.0) -> dict:
+    """Agreement of relative device arrangement with a human reference drawing: over all device
+    pairs present in both, the fraction whose left/right (x) and above/below (y) order matches.
+    Pairs that are level (|d| <= tol) in the reference are skipped for that axis. Independent of
+    our convention rules; only the human drawing defines what is 'right'."""
+    a = _dev_insts(sch)
+    b = _dev_insts(ref)
+    common = sorted(set(a) & set(b))
+    out = {}
+    for axis in (0, 1):
+        ok = tot = 0
+        for i, u in enumerate(common):
+            for v in common[i + 1:]:
+                dr = _center(b[u])[axis] - _center(b[v])[axis]
+                if abs(dr) <= tol:
+                    continue
+                dg = _center(a[u])[axis] - _center(a[v])[axis]
+                tot += 1
+                ok += (dg > tol and dr > 0) or (dg < -tol and dr < 0)
+        out["ref_agree_" + "xy"[axis]] = ok / tot if tot else None
+    vals = [v for v in out.values() if v is not None]
+    out["ref_agree"] = sum(vals) / len(vals) if vals else None
+    return out

@@ -80,6 +80,11 @@ def analyze_devices(c: Circuit):
     for d in c.devices:
         ul = upper_lower(d)
         if ul is not None:
+            # rail-aware drawing orientation: ground terminal at the bottom, supply at the top.
+            # Two-terminal sources/diodes are flipped; MOSFETs swap drain/source (physically symmetric,
+            # and equivalent under our 'ds' role matching), BJTs keep their orientation.
+            if d.kind in ("diode", "vsrc", "isrc", "cccs", "ccvs", "nmos", "pmos") and (is_ground(ul[0]) or is_supply(ul[1])):
+                ul = (ul[1], ul[0])
             infos[d.name] = DevInfo(d.name, d.kind, ul[0], ul[1], True, d.kind in ("nmos", "pmos", "npn", "pnp"))
             oriented.append(ul)
     lvl = _net_levels(c, oriented)
@@ -137,8 +142,8 @@ def symmetry_groups(st: Structures, c: Circuit):
 
 
 # ----------------------------------------------------------------------------- CP-SAT model
-def place(c: Circuit, st: Structures | None = None, plan: dict | None = None, time_limit: float = 10.0,
-          seed: int = 0, use_symmetry: bool = True, use_rows: bool = True, workers: int = 4) -> Placement:
+def _place_single(c: Circuit, st: Structures | None = None, plan: dict | None = None, time_limit: float = 10.0,
+                  seed: int = 0, use_symmetry: bool = True, use_rows: bool = True, workers: int = 4) -> Placement:
     st = st or recognize(c)
     infos, lvl = analyze_devices(c)
     names = [d.name for d in c.devices]
@@ -166,7 +171,8 @@ def place(c: Circuit, st: Structures | None = None, plan: dict | None = None, ti
     m.AddAllDifferent([r[d] * C + x[d] for d in names])
     cost = []
 
-    W_ORDER, W_RAIL, W_STACK, W_SYM, W_HPWL, W_VSPAN, W_PORT, W_PLAN, W_WIDTH = 60, 12, 8, 40, 2, 2, 2, 6, 1
+    W_ORDER, W_RAIL, W_STACK, W_SYM, W_HPWL, W_VSPAN, W_PORT, W_PLAN, W_WIDTH = 60, 12, 8, 40, 2, 3, 2, 6, 1
+    W_GND = 6
 
     # current-flow ordering (soft, large weight -> robust to cycles)
     if use_rows:
@@ -187,7 +193,7 @@ def place(c: Circuit, st: Structures | None = None, plan: dict | None = None, ti
                 if is_ground(inf.lower) and not is_supply(inf.upper):
                     dv = m.NewIntVar(0, R, f"gb_{nm}")
                     m.Add(dv == (R - 1) - r[nm])
-                    cost.append(W_RAIL * dv)
+                    cost.append(W_GND * dv)
 
     # vertical stacks: pure series connections column-aligned
     for net, tops in above.items():
@@ -317,7 +323,7 @@ def place(c: Circuit, st: Structures | None = None, plan: dict | None = None, ti
     status = solver.Solve(m)
     if status not in (cp_model.OPTIMAL, cp_model.FEASIBLE):
         if use_symmetry:   # symmetry over-constrained -> retry without hard symmetry
-            return place(c, st, plan, time_limit, seed, use_symmetry=False, use_rows=use_rows, workers=workers)
+            return _place_single(c, st, plan, time_limit, seed, use_symmetry=False, use_rows=use_rows, workers=workers)
         raise RuntimeError(f"placement infeasible: {solver.StatusName(status)}")
     row = {d: solver.Value(r[d]) for d in names}
     col = {d: solver.Value(x[d]) for d in names}
@@ -387,3 +393,98 @@ def _choose_orientations(c: Circuit, pl: Placement, st: Structures, groups):
         if dname in paired or not inf.flippable:
             continue
         pl.flipH[dname] = side_cost(dname, True) < side_cost(dname, False)
+
+
+# ----------------------------------------------------------------------------- islands
+def island_split(c: Circuit, label_nets=(), auto_bridges=True):
+    """Independent sub-circuits ('islands'), as human drawers separate them. Devices are connected
+    through non-rail nets that are not drawn as labels. With auto_bridges, named input/bias/clock nets
+    whose removal separates groups of >= 3 devices are drawn as labels (returned) and cut."""
+    import networkx as nx
+    from .recognize import classify_port
+
+    def comps(cut):
+        g = nx.Graph()
+        g.add_nodes_from(d.name for d in c.devices)
+        bynet = {}
+        for d in c.devices:
+            for n in d.pins.values():
+                if not (is_ground(n) or is_supply(n)) and n not in cut:
+                    bynet.setdefault(n, []).append(d.name)
+        for ds in bynet.values():
+            for a, b in zip(ds, ds[1:]):
+                g.add_edge(a, b)
+        return [sorted(cc) for cc in nx.connected_components(g)]
+
+    cut = set(label_nets)
+    auto = set()
+    if auto_bridges:
+        cand = {n for n in c.nets() if classify_port(n) in ("in", "bias", "clk") and n not in cut}
+        parts = comps(cut | cand)
+        big = [p_ for p_ in parts if len(p_) >= 3]
+        if len(big) >= 2:
+            where = {d: i for i, p_ in enumerate(parts) for d in p_}
+            for n in cand:
+                touched = {where[d.name] for d in c.devices if n in d.pins.values()}
+                if len({i for i in touched if len(parts[i]) >= 3}) >= 2:
+                    auto.add(n)
+        cut |= auto
+    return comps(cut), auto
+
+
+def place(c: Circuit, st: Structures | None = None, plan: dict | None = None, time_limit: float = 10.0,
+          seed: int = 0, use_symmetry: bool = True, use_rows: bool = True, workers: int = 4,
+          islands: bool = True) -> Placement:
+    st = st or recognize(c)
+    label_nets = set((plan or {}).get("label_nets") or [])
+    parts, auto = island_split(c, label_nets) if islands else ([[d.name for d in c.devices]], set())
+    if len(parts) <= 1:
+        pl = _place_single(c, st, plan, time_limit, seed, use_symmetry, use_rows, workers)
+        pl.auto_labels = set()
+        return pl
+    from .netlist import Circuit as _C
+    from .recognize import classify_port
+    by = {d.name: d for d in c.devices}
+
+    def order_key(p_):
+        nets = {n for d in p_ for n in by[d].pins.values()}
+        has_in = any(classify_port(n) == "in" for n in nets)
+        has_out = any(classify_port(n) == "out" for n in nets)
+        return (0 if has_in and not has_out else 2 if has_out and not has_in else 1, -len(p_))
+
+    parts.sort(key=order_key)
+    merged = Placement(row={}, col={}, info={}, n_rows=0, n_cols=0, status="ISLANDS", objective=0.0, solve_time=0.0)
+    off = 0
+    for p_ in parts:
+        sub = _C(name=f"{c.name}_isl", devices=[by[d] for d in p_])
+        keep = set(p_)
+        st_k = Structures(
+            diff_pairs=[t for t in st.diff_pairs if t[0] in keep and t[1] in keep],
+            mirrors=[m_ for m_ in st.mirrors if set(m_[0]) <= keep], cascodes=[t for t in st.cascodes if set(t) <= keep],
+            cross_coupled=[t for t in st.cross_coupled if set(t) <= keep], inverters=[t for t in st.inverters if set(t) <= keep],
+            tails=[t for t in st.tails if t in keep], sym_pairs=[t for t in st.sym_pairs if set(t) <= keep],
+            self_sym=[t for t in st.self_sym if t in keep], ports_in=st.ports_in, ports_out=st.ports_out,
+            ports_bias=st.ports_bias, ports_clk=st.ports_clk)
+        plan_k = None
+        if plan:
+            plan_k = dict(plan)
+            plan_k["rows"] = {d: v for d, v in (plan.get("rows") or {}).items() if d in keep}
+            plan_k["cols"] = {d: v for d, v in (plan.get("cols") or {}).items() if d in keep}
+            plan_k["relations"] = [r_ for r_ in (plan.get("relations") or []) if r_[0] in keep and r_[2] in keep]
+            plan_k["blocks"] = [dict(b, devices=[d for d in b.get("devices", []) if d in keep]) for b in plan.get("blocks") or []]
+        tl = max(2.0, time_limit * len(p_) / max(1, len(c.devices)))
+        pk = _place_single(sub, st_k, plan_k, tl, seed, use_symmetry, use_rows, workers)
+        for d in p_:
+            merged.row[d] = pk.row[d]
+            merged.col[d] = pk.col[d] + off
+            merged.flipH[d] = pk.flipH.get(d, False)
+            merged.flipV[d] = pk.flipV.get(d, False)
+            merged.info[d] = pk.info[d]
+        off += pk.n_cols
+        merged.n_rows = max(merged.n_rows, pk.n_rows)
+        merged.solve_time += pk.solve_time
+        merged.objective += pk.objective
+    merged.n_cols = off
+    merged.auto_labels = auto
+    merged.n_islands = len(parts)
+    return merged

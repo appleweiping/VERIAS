@@ -175,3 +175,15 @@ def connection_f1(a: Circuit, b: Circuit, mode: str = "strict") -> float:
     p = hit / max(1, gb.number_of_edges())
     rcl = hit / max(1, ga.number_of_edges())
     return 0.0 if hit == 0 else 2 * p * rcl / (p + rcl)
+
+
+def iso_net_mapping(orig: Circuit, ext: Circuit, mode: str = "strict"):
+    """If ext is isomorphic to orig, return {ext_net: orig_net}; else None."""
+    ga, gb = circuit_graph(orig, mode), circuit_graph(ext, mode)
+    if ga.number_of_nodes() != gb.number_of_nodes() or ga.number_of_edges() != gb.number_of_edges():
+        return None
+    gm = iso.GraphMatcher(gb, ga, node_match=lambda x, y: x["label"] == y["label"],
+                          edge_match=lambda x, y: x["roles"] == y["roles"])
+    if not gm.is_isomorphic():
+        return None
+    return {k[1]: v[1] for k, v in gm.mapping.items() if k[0] == "N"}
