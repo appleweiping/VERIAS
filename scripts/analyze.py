@@ -19,7 +19,14 @@ NAMES = {"weave": "Weave", "elk": "ELK", "direct": "LLM-direct", "eeschematic": 
          "agent_nohint": "ANCHOR (no hints)", "human": "Human"}
 
 
+FINAL = {"A_ag_main": "A2_ag_main", "A_align": "A2_align", "B_backbones": "B2_backbones", "E_anon": "E2_anon"}
+
+
 def load(run):
+    run = Path(run)
+    alt = FINAL.get(run.name) or (("C2_" + run.name[2:]) if run.name.startswith("C_abl") else None)
+    if alt and (run.parent / alt / "results.jsonl").exists():
+        run = run.parent / alt
     p = Path(run) / "results_rescored.jsonl"
     if not p.exists():
         p = Path(run) / "results.jsonl"

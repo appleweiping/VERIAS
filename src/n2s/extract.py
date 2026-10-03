@@ -133,9 +133,13 @@ def extract(sch: Schematic, name="extracted"):
             nm = labs[0]
             if len(labs) > 1:
                 stats["label_conflicts"] = stats.get("label_conflicts", 0) + 1
-        else:
-            counter[0] += 1
-            nm = f"_n{counter[0]}"
+        else:   # synthetic names must never collide with a real (label) name
+            taken = {m[1] for m in uf.p if m[0] == "net"} | set(names.values())
+            while True:
+                counter[0] += 1
+                nm = f"_u{counter[0]}"
+                if nm not in taken:
+                    break
         names[root] = nm
         return nm
 

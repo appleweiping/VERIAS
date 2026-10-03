@@ -56,7 +56,7 @@ def _ctrl(d: Device):
     return d.pins.get("g") if d.kind in MOS else d.pins.get("b") if d.kind in BJT else None
 
 
-_INTERNAL = re.compile(r"^(net|n|node|_n|x)\d+$", re.I)
+_INTERNAL = re.compile(r"^(net|n|node|_n|_u|x)\d+$", re.I)
 
 
 def classify_port(net: str):

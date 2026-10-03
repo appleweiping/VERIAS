@@ -18,9 +18,15 @@ lists every deviation from upstream; in short:
     ``pass_image=True`` sets ``MASALA_PASS_IMAGE=1``, an opt-in that is OFF by default. It hands the
     image to Agent 1, Agent 2 and the Judge through their existing parameters.
 
-Each call makes several LLM requests: Agent 1 and Agent 2 up to 2 each, Agent 3 up to 3 per round,
-the judge up to 3 rounds, plus one caption request that fails on our endpoint. With
-``gpt-6-astra`` a call takes minutes.
+Cost and timing, measured on the server with gpt-6-astra in Oct 2026:
+  * With ngspice (the default), every transistor circuit takes the maximal path: 14 successful
+    chat calls, plus 3 failed caption attempts (the hard-coded gpt-4o-mini returns 503 on our
+    endpoint). This is because ngspice 41's ``.op`` dump contains ``<<NAN, error = 7>>``, which
+    upstream's ``"error" in stdout`` check reads as a failed simulation; see ``use_ngspice``.
+    Runtime was 290-680 s per image.
+  * With ``use_ngspice=False``: 6 successful calls, about 130 s.
+
+Keep ``timeout`` at or above the 900 s default.
 
 Usage (on the server)::
 
@@ -46,7 +52,7 @@ MASALA_PYTHON = os.environ.get("N2S_MASALA_PYTHON", "/media/lenovo/data2/anacond
 ENV_FILE = os.path.expanduser(os.environ.get("N2S_ENV_FILE", "~/.n2s_env"))
 
 # httpx logs one INFO line per HTTP request; agents_v2/run.py configures logging at INFO level.
-_CHAT_REQ = re.compile(r"HTTP Request: POST \S*/chat/completions")
+_CHAT_REQ = re.compile(r"HTTP Request: POST \S*/chat/completions.*")
 
 
 def _read_env_file(path: str) -> dict:
@@ -70,7 +76,7 @@ def _read_env_file(path: str) -> dict:
     return out
 
 
-def _subprocess_env(workdir: Path, pass_image: bool) -> dict:
+def _subprocess_env(workdir: Path, pass_image: bool, use_ngspice: bool) -> dict:
     env = dict(os.environ)
     for k, v in _read_env_file(ENV_FILE).items():  # existing env wins
         if not env.get(k):
@@ -78,11 +84,14 @@ def _subprocess_env(workdir: Path, pass_image: bool) -> dict:
     tmp = workdir / "tmp"
     tmp.mkdir(parents=True, exist_ok=True)
     pp = env.get("PYTHONPATH", "")
+    path = env.get("PATH", "")
+    if use_ngspice:
+        path = str(Path(MASALA_DIR) / "bin") + os.pathsep + path  # ngspice 41 wrapper
     env.update({
         # opencv-python-headless 4.10.0.84 (upstream's pin) shadows the env's cv2 5.0; under cv2 5.0
         # HoughLinesP returns (N,4) instead of (N,1,4) and upstream's line parsing breaks.
         "PYTHONPATH": str(Path(MASALA_DIR) / "pydeps") + (os.pathsep + pp if pp else ""),
-        "PATH": str(Path(MASALA_DIR) / "bin") + os.pathsep + env.get("PATH", ""),  # ngspice wrapper
+        "PATH": path,
         "TMPDIR": str(tmp),                       # ngspice temp netlists (root disk is full)
         "MPLCONFIGDIR": str(Path(MASALA_DIR) / ".mplconfig"),
         "YOLO_CONFIG_DIR": str(Path(MASALA_DIR) / ".ultralytics"),
@@ -99,6 +108,17 @@ def _subprocess_env(workdir: Path, pass_image: bool) -> dict:
     return env
 
 
+def _has_element_lines(netlist: str) -> bool:
+    """True if the SPICE text has at least one element line. A non-empty .sp is not enough:
+    upstream saves Agent 3's *last* reply, which can be all comments, e.g. "* Circuit topology
+    underspecified ..."."""
+    for line in netlist.splitlines():
+        s = line.strip()
+        if s and s[0].isalpha() and len(s.split()) >= 3:
+            return True
+    return False
+
+
 def _tail(path: Path, n_lines: int) -> str:
     try:
         lines = path.read_text(encoding="utf-8", errors="replace").splitlines()
@@ -108,21 +128,30 @@ def _tail(path: Path, n_lines: int) -> str:
 
 
 def read_png(png_path: str, workdir: str, model: str = "gpt-6-astra", timeout: int = 900, *,
-             judge_model: str | None = None, pass_image: bool = False, log_lines: int = 60) -> dict:
+             judge_model: str | None = None, pass_image: bool = False, use_ngspice: bool = True,
+             log_lines: int = 60) -> dict:
     """Read one schematic image with Masala-CHAI V2 and return its SPICE netlist.
+
+    ``use_ngspice=False`` hides ngspice from ``PATH``. Upstream then takes its own "ngspice not
+    found - skipping simulation" branch, which counts the simulation as passed. This matters
+    because with ngspice 41 every netlist that has a MOSFET or BJT model fails upstream's check
+    ``"error" not in stdout``: the batch ``.op`` dump prints ``kf <<NAN, error = 7>>``. C1 then
+    always fails, and the run takes the maximal path of 14 LLM calls, about 11 minutes with
+    gpt-6-astra.
 
     Outputs go to ``<workdir>``: ``spice/<stem>.sp``, ``agents/<stem>/``, ``detection/<stem>/`` and
     ``logs/<stem>.log``, laid out as by ``agents_v2.run``. A previous ``.sp`` for the same stem is
     deleted first, so a failed run never returns a stale netlist.
 
     Returns a dict with:
-      * ``netlist``: SPICE text, or "" if none was produced.
-      * ``ok``: True iff a non-empty netlist was produced. The judge's verdict is reported in
-        ``status`` and does not affect ``ok``.
+      * ``netlist``: the SPICE text exactly as the pipeline saved it, or "" if none was produced.
+      * ``ok``: True iff that text contains at least one element line. The judge's verdict
+        (``status``) does not affect ``ok``.
       * ``log_tail``: the last ``log_lines`` lines of the combined stdout/stderr.
       * Extras: ``status`` (SUCCESS/PARTIAL/FAILED from the pipeline, ERROR, or TIMEOUT),
         ``confidence``, ``n_components`` (components after Agent 1), ``llm_calls`` (chat
-        requests actually sent), ``pipeline_llm_calls`` (the pipeline's own counter), ``tokens``,
+        requests actually sent), ``llm_calls_failed`` (the non-2xx ones; normally the three
+        caption attempts), ``pipeline_llm_calls`` (the pipeline's own counter), ``tokens``,
         ``runtime_s``, ``returncode``, ``sp_path``, ``log_path`` and ``cmd``.
     """
     png = Path(png_path).resolve()
@@ -137,7 +166,8 @@ def read_png(png_path: str, workdir: str, model: str = "gpt-6-astra", timeout: i
     agents_json = agents_dir / f"{stem}_agents.json"
 
     res = {"netlist": "", "ok": False, "log_tail": "", "status": "ERROR", "confidence": None,
-           "n_components": None, "llm_calls": 0, "pipeline_llm_calls": None, "tokens": None, "runtime_s": 0.0,
+           "n_components": None, "llm_calls": 0, "llm_calls_failed": 0, "pipeline_llm_calls": None,
+           "tokens": None, "runtime_s": 0.0,
            "returncode": None, "sp_path": "", "log_path": str(log_path), "cmd": []}
     if not png.is_file():
         res["log_tail"] = f"input image not found: {png}"
@@ -152,12 +182,13 @@ def read_png(png_path: str, workdir: str, model: str = "gpt-6-astra", timeout: i
     cmd = [MASALA_PYTHON, "-m", "agents_v2.run", "--image", str(png), "--output", str(wd),
            "--agent-model", model, "--judge-model", judge_model or model]
     res["cmd"] = cmd
-    env = _subprocess_env(wd, pass_image)
+    env = _subprocess_env(wd, pass_image, use_ngspice)
 
     t0 = time.time()
     timed_out = False
     with open(log_path, "w", encoding="utf-8") as logf:
-        logf.write(f"# cmd: {' '.join(cmd)}\n# cwd: {MASALA_DIR}\n# pass_image: {pass_image}\n")
+        logf.write(f"# cmd: {' '.join(cmd)}\n# cwd: {MASALA_DIR}\n"
+                   f"# pass_image: {pass_image}  use_ngspice: {use_ngspice}\n")
         logf.flush()
         proc = subprocess.Popen(cmd, cwd=MASALA_DIR, env=env, stdout=logf, stderr=subprocess.STDOUT,
                                 stdin=subprocess.DEVNULL, start_new_session=True)
@@ -176,13 +207,16 @@ def read_png(png_path: str, workdir: str, model: str = "gpt-6-astra", timeout: i
     if sp.is_file():
         res["netlist"] = sp.read_text(encoding="utf-8", errors="replace")
         res["sp_path"] = str(sp)
-    res["ok"] = bool(res["netlist"].strip())
+    res["ok"] = _has_element_lines(res["netlist"])
 
     try:
         log_text = log_path.read_text(encoding="utf-8", errors="replace")
     except OSError:
         log_text = ""
-    res["llm_calls"] = len(_CHAT_REQ.findall(log_text))
+    reqs = _CHAT_REQ.findall(log_text)
+    res["llm_calls"] = len(reqs)
+    # Non-2xx requests, e.g. the caption request to gpt-4o-mini (503 on our endpoint) and its retries.
+    res["llm_calls_failed"] = sum(1 for r in reqs if not re.search(r'HTTP/[\d.]+ 2\d\d', r))
     if agents_json.is_file():
         try:
             a = json.loads(agents_json.read_text(encoding="utf-8"))
@@ -210,8 +244,10 @@ def _main(argv=None):
     ap.add_argument("--judge-model", default=None)
     ap.add_argument("--timeout", type=int, default=900)
     ap.add_argument("--pass-image", action="store_true", help="opt-in, see CHANGES.md #4 (default off)")
+    ap.add_argument("--no-ngspice", action="store_true", help="hide ngspice (upstream then skips the simulation)")
     a = ap.parse_args(argv)
-    r = read_png(a.png, a.workdir, a.model, a.timeout, judge_model=a.judge_model, pass_image=a.pass_image)
+    r = read_png(a.png, a.workdir, a.model, a.timeout, judge_model=a.judge_model, pass_image=a.pass_image,
+                 use_ngspice=not a.no_ngspice)
     tail = r.pop("log_tail")
     print(json.dumps(r, indent=2))
     print("----- log tail -----")
