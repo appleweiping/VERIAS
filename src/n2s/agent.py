@@ -14,10 +14,12 @@ import copy
 import json
 import time
 
+from .drawio import read_drawio, to_drawio
+from .extract import extract
 from .graph import equivalent
 from .llm import chat, extract_json, image_part
 from .metrics import convention_score, conventions, readability
-from .netlist import Circuit, is_ground, is_supply
+from .netlist import Circuit, is_ground, is_supply, rail_context
 from .pipeline import evaluate
 from .place import place
 from .realize import realize
@@ -42,6 +44,7 @@ SCHEMA = """Return a JSON object with these keys (omit nothing; use [] or {} whe
 {
  "circuit_type": "<short functional name>",
  "ports": {"inputs": [nets], "outputs": [nets], "bias": [nets], "clocks": [nets]},
+ "rails": {"supply": [nets acting as positive supplies], "ground": [nets acting as ground / negative supply]},
  "blocks": [{"name": "<id>", "devices": [device names], "function": "<role>"}],
  "block_order": ["<block names from left to right>"],
  "symmetry_pairs": [["<dev>", "<dev>"]],
@@ -73,13 +76,14 @@ def _hints(c: Circuit, st: Structures) -> str:
     return "\n".join(lines) if lines else "(no structures detected)"
 
 
-def planner_messages(c: Circuit, st: Structures, caption: str | None = None, sketch: bool = True):
+def planner_messages(c: Circuit, st: Structures, caption: str | None = None, sketch: bool = True, hints: bool = True):
     n = len(c.devices)
     ask_sketch = sketch and n <= 30
+    hint_txt = f"Automatically detected structures (may be incomplete or wrong):\n{_hints(c, st)}\n\n" if hints else "\n"
     user = (
         f"Netlist ({n} devices):\n```\n{c.to_spice()}\n```\n"
         + (f"Description: {caption}\n" if caption else "")
-        + f"Automatically detected structures (may be incomplete or wrong):\n{_hints(c, st)}\n\n"
+        + hint_txt
         + CONVENTIONS + "\n\n" + SCHEMA
         + ("" if ask_sketch else "\nThis circuit is large: you may leave rows/cols empty and rely on blocks, block_order and relations.")
     )
@@ -93,7 +97,12 @@ def validate_intent(intent: dict, c: Circuit) -> dict:
     nets = set(c.nets())
     out = {"circuit_type": str(intent.get("circuit_type", ""))[:80]}
     ports = intent.get("ports") or {}
-    out["ports"] = {k: [n for n in (ports.get(k) or []) if n in nets and not (is_ground(n) or is_supply(n))]
+    rails = intent.get("rails") or {}
+    sup = [n for n in (rails.get("supply") or []) if n in nets]
+    gnd = [n for n in (rails.get("ground") or []) if n in nets and n not in sup]
+    out["rails"] = {"supply": sup, "ground": gnd}
+    railset = set(sup) | set(gnd)
+    out["ports"] = {k: [n for n in (ports.get(k) or []) if n in nets and n not in railset and not (is_ground(n) or is_supply(n))]
                     for k in ("inputs", "outputs", "bias", "clocks")}
     blocks = []
     seen = set()
@@ -173,6 +182,18 @@ def score(ev: dict) -> float:
 
 # ----------------------------------------------------------------------------- realize one intent
 def realize_intent(c, st, intent, time_limit=10.0, seed=0):
+    rails = (intent or {}).get("rails") or {}
+    with rail_context(rails.get("supply") or (), rails.get("ground") or ()):
+        if rails.get("supply") or rails.get("ground"):
+            st = recognize(c)        # structures under the declared rail roles (for placement only)
+        sch, pl_ev = _realize_intent(c, st, intent, time_limit, seed)
+    # evaluation happens OUTSIDE the rail context: metrics use name-based, method-independent roles
+    ev = evaluate(c, sch, recognize(c))
+    ev["ladder"] = pl_ev
+    return sch, ev
+
+
+def _realize_intent(c, st, intent, time_limit=10.0, seed=0):
     plan, st2, port_cls = intent_to_plan(intent, c, st) if intent else ({}, st, {})
     pl = place(c, st2, plan=plan or None, time_limit=time_limit, seed=seed)
     port_nets = None
@@ -182,11 +203,10 @@ def realize_intent(c, st, intent, time_limit=10.0, seed=0):
     for k, pitch in enumerate(PITCH_LADDER):
         sch = realize(c, pl, st2, label_nets=plan.get("label_nets", []) if plan else [], port_nets=port_nets,
                       port_classes=port_cls, pitch=pitch)
-        ev = evaluate(c, sch, st)       # metrics always against method-independent structures
-        if ev["exact_strict"] or k == len(PITCH_LADDER) - 1:
+        ext, _ = extract(read_drawio(to_drawio(sch)))
+        if equivalent(c, ext, "strict") or k == len(PITCH_LADDER) - 1:
             break
-    ev["ladder"] = k
-    return sch, ev
+    return sch, k
 
 
 PITCH_LADDER = [(160, 140), (200, 170), (240, 200), (300, 240)]
@@ -215,14 +235,14 @@ def critic_messages(c, st, intent, ev, png_bytes=None, caption=None):
 
 def run_agent(c: Circuit, model: str, caption: str | None = None, n_samples: int = 1, rounds: int = 2,
               visual: bool = True, render_fn=None, temperature: float = 0.0, time_limit: float = 10.0,
-              tag: str = "agent", sketch: bool = True):
+              tag: str = "agent", sketch: bool = True, hints: bool = True):
     """Full method. render_fn(sch) -> PNG bytes (needed only when visual=True)."""
     t0 = time.time()
     st = recognize(c)
     log = {"calls": [], "rounds": []}
     cands = []
     for s in range(n_samples):
-        msgs = planner_messages(c, st, caption, sketch=sketch)
+        msgs = planner_messages(c, st, caption, sketch=sketch, hints=hints)
         try:
             r = chat(model, msgs, temperature=temperature if n_samples == 1 else max(temperature, 0.7),
                      sample_id=s, tag=f"{tag}:plan", max_tokens=6000)

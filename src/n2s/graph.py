@@ -17,7 +17,7 @@ import numpy as np
 from networkx.algorithms import isomorphism as iso
 from scipy.optimize import linear_sum_assignment
 
-from .netlist import SYMMETRIC_2T, Circuit, is_ground, is_supply
+from .netlist import SYMMETRIC_2T, Circuit, is_ground_by_name as is_ground, is_supply_by_name as is_supply
 
 
 def _role_label(kind: str, role: str) -> str:

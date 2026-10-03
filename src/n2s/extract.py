@@ -135,7 +135,7 @@ def extract(sch: Schematic, name="extracted"):
 
     devices = []
     for inst in sch.insts.values():
-        if inst.role != "device":
+        if inst.role != "device":      # rails/labels/ports/helpers carry no device
             continue
         sname = inst.sym.name
         if sname.startswith("sub_"):

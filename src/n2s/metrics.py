@@ -81,6 +81,37 @@ def _seg_hits_box(a, b, box):
     return False
 
 
+def _proper_cross(s1, s2):
+    """Point where two segments (any orientation) cross strictly inside both, else None."""
+    (_, _, a, b), (_, _, c, d) = s1, s2
+    def orient(p, q, r):
+        v = (q[0] - p[0]) * (r[1] - p[1]) - (q[1] - p[1]) * (r[0] - p[0])
+        return 0 if abs(v) < 1e-9 else (1 if v > 0 else -1)
+    o1, o2, o3, o4 = orient(a, b, c), orient(a, b, d), orient(c, d, a), orient(c, d, b)
+    if o1 * o2 < 0 and o3 * o4 < 0:
+        den = (a[0] - b[0]) * (c[1] - d[1]) - (a[1] - b[1]) * (c[0] - d[0])
+        t = ((a[0] - c[0]) * (c[1] - d[1]) - (a[1] - c[1]) * (c[0] - d[0])) / den
+        return (a[0] + t * (b[0] - a[0]), a[1] + t * (b[1] - a[1]))
+    return None
+
+
+def _geometric_bends(segs):
+    """Bends counted on the drawn geometry, independent of how wires are split into objects:
+    a point where exactly two wire segments meet at an angle (not straight) and nothing else attaches."""
+    ends = {}
+    for k, _, a, b in segs:
+        for p, q in ((a, b), (b, a)):
+            key = (round(p[0], 1), round(p[1], 1))
+            ends.setdefault(key, []).append((q[0] - p[0], q[1] - p[1]))
+    n = 0
+    for _, vs in ends.items():
+        if len(vs) == 2:
+            (ux, uy), (vx, vy) = vs
+            if abs(ux * vy - uy * vx) > 1e-6:      # not collinear
+                n += 1
+    return n
+
+
 def readability(sch: Schematic) -> dict:
     segs = _segments(sch)
     dots = [(x, y) for (x, y, _) in sch.dots.values()]
@@ -89,14 +120,14 @@ def readability(sch: Schematic) -> dict:
     for s1, s2 in itertools.combinations(segs, 2):
         if s1[0] == s2[0]:
             continue
-        p = _interior_cross(s1, s2)
+        p = _proper_cross(s1, s2)
         if p is not None:
             if any(abs(p[0] - d[0]) < 2 and abs(p[1] - d[1]) < 2 for d in dots):
                 continue
             crossings += 1
         elif _collinear_overlap(s1, s2) and s1[1] != s2[1]:
             ambiguous += 1
-    bends = sum(max(0, len(w.pts) - 2) for w in sch.wires)
+    bends = _geometric_bends(segs)
     oblique = sum(1 for _, _, a, b in segs if not (_is_h(a, b) or _is_v(a, b)))
     wl = sum(math.hypot(b[0] - a[0], b[1] - a[1]) for _, _, a, b in segs)
     bodies = [i for i in sch.insts.values() if i.role in ("device", "gnd", "vdd", "port")]

@@ -332,7 +332,8 @@ def _stub_free(t: Terminal, dist, avoid):
 def _place_rail(sch, t: Terminal, sym: Symbol, net, nid, blocked, rails, avoid):
     px, py = t.cell[0] * G, t.cell[1] * G
     ex, ey = DIRS[t.escape]
-    show_label = sym.name == "vdd" or (sym.name == "gnd" and len(rails["gnd"]) > 1)
+    from .netlist import is_ground_by_name
+    show_label = sym.name == "vdd" or (sym.name == "gnd" and (len(rails["gnd"]) > 1 or not is_ground_by_name(net)))
     label = net if show_label else ""
     for dist in (10, 20, 30, 40, 60):
         sx, sy = px + ex * dist, py + ey * dist          # where the stub ends

@@ -8,7 +8,9 @@ Supported syntax
 """
 from __future__ import annotations
 
+import contextvars
 import re
+from contextlib import contextmanager
 from dataclasses import dataclass, field
 
 # ----------------------------------------------------------------------------- model
@@ -108,13 +110,35 @@ def _prefixed(name, letter):
     return name if name[:1].upper() == letter else letter + name
 
 
-def is_ground(net: str) -> bool:
+_RAILS = contextvars.ContextVar("n2s_rails", default=(frozenset(), frozenset()))
+
+
+@contextmanager
+def rail_context(supply=(), ground=()):
+    """Within this context, nets in `supply`/`ground` are treated as rails by the generator
+    (e.g. an LDO's VIN declared as the supply by the LLM intent). Metrics are computed outside it."""
+    tok = _RAILS.set((frozenset(supply), frozenset(ground)))
+    try:
+        yield
+    finally:
+        _RAILS.reset(tok)
+
+
+def is_ground_by_name(net: str) -> bool:
     return net.lower() in GROUND_NAMES
 
 
-def is_supply(net: str) -> bool:
+def is_supply_by_name(net: str) -> bool:
     n = net.lower()
     return n in SUPPLY_NAMES or bool(re.fullmatch(r"(a|d)?vdd[a-z0-9_]*!?", n)) or bool(re.fullmatch(r"vcc[a-z0-9_]*", n))
+
+
+def is_ground(net: str) -> bool:
+    return is_ground_by_name(net) or net in _RAILS.get()[1]
+
+
+def is_supply(net: str) -> bool:
+    return (is_supply_by_name(net) or net in _RAILS.get()[0]) and net not in _RAILS.get()[1]
 
 
 # ----------------------------------------------------------------------------- parsing

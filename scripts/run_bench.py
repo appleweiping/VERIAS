@@ -20,6 +20,7 @@ from n2s import datasets as D  # noqa: E402
 from n2s.agent import realize_intent, run_agent, score  # noqa: E402
 from n2s.baselines import llm_direct  # noqa: E402
 from n2s.baselines import weave as weave_bl  # noqa: E402
+from n2s.baselines import elk as elk_bl  # noqa: E402
 from n2s.drawio import to_drawio  # noqa: E402
 from n2s.pipeline import evaluate  # noqa: E402
 from n2s.recognize import recognize  # noqa: E402
@@ -37,25 +38,42 @@ def load_set(name, per_tier, seed):
         return D.align()
     if name == "handmade":
         return D.handmade()
+    if name == "ltspice":
+        return D.circuits_ltspice()
     raise ValueError(name)
 
 
 def run_one(item, method, model, art_dir: Path, save_png: bool, rounds: int, n_samples: int):
     c, cap = item["circuit"], item.get("caption")
     t0 = time.time()
-    row = {"id": item["id"], "source": item["source"], "method": method, "model": model if method not in ("rules", "weave") else "-",
+    row = {"id": item["id"], "source": item["source"], "method": method, "model": model if method not in ("rules", "rules_bon", "weave", "human", "elk") else "-",
            "n_dev": len(c.devices), "tier": D.size_tier(len(c.devices))}
     try:
-        if method == "rules":
+        if method == "human":
+            sch = item["ref_schematic"]
+            ev = evaluate(c, sch)
+        elif method == "rules":
             st = recognize(c)
             sch, ev = realize_intent(c, st, {})
-        elif method in ("agent_plan", "agent_vis", "agent_novis", "agent_bon"):
-            visual = method == "agent_vis"
+        elif method == "rules_bon":     # matched budget: 1 + rounds candidates, same selection score as the agent
+            st = recognize(c)
+            best = None
+            for sd in range(1 + rounds):
+                s_, e_ = realize_intent(c, st, {}, seed=sd)
+                if best is None or score(e_) < score(best[1]):
+                    best = (s_, e_)
+            sch, ev = best
+        elif method in ("agent_plan", "agent_vis", "agent_novis", "agent_bon", "agent_nohint"):
+            visual = method in ("agent_vis", "agent_nohint")
             rds = 0 if method in ("agent_plan", "agent_bon") else rounds
             ns = n_samples if method == "agent_bon" else 1
             sch, ev, intent, log = run_agent(c, model, caption=cap, n_samples=ns, rounds=rds, visual=visual,
-                                             render_fn=to_png, tag=f"{method}:{item['id']}")
+                                             render_fn=to_png, tag=f"{method}:{item['id']}",
+                                             hints=method != "agent_nohint")
             (art_dir / f"{item['id']}__{method}__{model}.intent.json").write_text(json.dumps({"intent": intent, "log": log}))
+        elif method == "elk":
+            sch = elk_bl.run(c)
+            ev = evaluate(c, sch)
         elif method == "weave":
             sch, info = weave_bl.run(c)
             ev = evaluate(c, sch)
@@ -70,7 +88,7 @@ def run_one(item, method, model, art_dir: Path, save_png: bool, rounds: int, n_s
             raise ValueError(method)
         row.update({k: v for k, v in ev.items() if not isinstance(v, (dict, list))})
         row["sel_score"] = score(ev) if ev.get("exact_strict") else None
-        stem = f"{item['id']}__{method}__{model if method not in ('rules', 'weave') else method}"
+        stem = f"{item['id']}__{method}__{model if method not in ('rules', 'rules_bon', 'weave', 'human', 'elk') else method}"
         (art_dir / f"{stem}.drawio").write_text(to_drawio(sch), encoding="utf-8")
         if save_png:
             (art_dir / f"{stem}.png").write_bytes(to_png(sch))
@@ -111,7 +129,7 @@ def main():
     jobs = []
     for it in items:
         for m in a.methods.split(","):
-            key = (it["id"], m, a.model if m not in ("rules", "weave") else "-")
+            key = (it["id"], m, a.model if m not in ("rules", "rules_bon", "weave", "human", "elk") else "-")
             if key not in done:
                 jobs.append((it, m))
     print(f"{len(items)} circuits, {len(jobs)} jobs pending", flush=True)

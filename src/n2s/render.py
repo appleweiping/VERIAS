@@ -31,6 +31,8 @@ def to_svg(sch: Schematic, margin=30, stroke="#000") -> str:
     for (x, y, _) in sch.dots.values():
         out.append(f'<circle cx="{x}" cy="{y}" r="3" fill="{stroke}"/>')
     for inst in sch.insts.values():
+        if inst.role == "helper":
+            continue
         if inst.role == "netlabel":
             px, py = inst.pin_xy("t")
             anchor = "end" if inst.flipH else "start"

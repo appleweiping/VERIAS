@@ -108,3 +108,34 @@ CL vout 0 2p
 
 def handmade():
     return [{"id": k, "circuit": parse_netlist(v, k), "caption": None, "source": "handmade"} for k, v in HANDMADE.items()]
+
+
+LT_DIR = DATA / "raw" / "circuits_ltspice"
+
+
+def circuits_ltspice():
+    """Human-drawn LTspice schematics (github.com/mick001/Circuits-LTSpice; Schemato/Weave test set).
+    Keep circuits drawn only with basic symbols; the netlist is extracted from the human drawing,
+    which also serves as the human reference layout ('ref_schematic')."""
+    from .baselines.weave import asc_to_schematic
+    from .extract import extract
+    out = []
+    for p in sorted(LT_DIR.rglob("*.asc")):
+        try:
+            text = p.read_text(errors="ignore")
+            sch = asc_to_schematic(text, p.stem)
+        except Exception:  # noqa: BLE001
+            continue
+        if sch.meta.get("unsupported"):
+            continue
+        c, stats = extract(sch, name="lt_" + p.stem)
+        if not c.devices or stats.get("unattached_pins", 0) > 0:
+            continue
+        # drop duplicate device names (rare in hand drawings)
+        if len({d.name for d in c.devices}) != len(c.devices):
+            continue
+        cid = "lt_" + "".join(ch if ch.isalnum() else "_" for ch in p.stem)[:40]
+        c.name = cid
+        out.append({"id": cid, "circuit": c, "caption": None, "source": "Circuits-LTSpice", "ref_schematic": sch,
+                    "path": str(p)})
+    return out

@@ -156,7 +156,7 @@ def _symbol_from_style(sd: dict, w, h):
             return None
         m = _NAME_RE.search(xml)
         name = m.group(1) if m else None
-        if name in LIB:
+        if name in LIB and abs(LIB[name].w - w) < 0.5 and abs(LIB[name].h - h) < 0.5:
             return LIB[name]
         # generic: build pins from the stencil constraints
         root = ET.fromstring(xml)

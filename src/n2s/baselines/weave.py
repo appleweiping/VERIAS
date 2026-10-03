@@ -26,7 +26,11 @@ SYMMAP = {
     "diode": ("diode_v", ("a", "k")), "voltage": ("vsrc", ("p", "n")), "current": ("isrc", ("p", "n")),
     "e": ("vcvs", ("p", "n", "cp", "cn")), "g": ("vccs", ("p", "n", "cp", "cn")),
     "f": ("cccs", ("p", "n")), "h": ("ccvs", ("p", "n")),
+    # aliases used in human-drawn LTspice schematics (Circuits-LTSpice); same terminal semantics
+    "schottky": ("diode_v", ("a", "k")), "zener": ("diode_v", ("a", "k")), "LED": ("diode_v", ("a", "k")),
+    "ind2": ("ind_v", ("p", "n")), "polcap": ("cap_v", ("p", "n")),
 }
+ART_ALIAS = {"schottky": "diode", "zener": "diode", "LED": "diode", "ind2": "ind", "polcap": "cap"}
 
 
 @lru_cache(maxsize=1)
@@ -47,7 +51,7 @@ def _art(sym):
     if sym in ("nmos", "pmos", "nmos4", "pmos4"):
         prims = [L((48, 0), (48, 16), (24, 16)), L((24, 80), (48, 80), (48, 96)), L((24, 8), (24, 88)),
                  L((16, 32), (16, 80)), L((0, 80), (16, 80))]
-        prims.append(F((40, 80), (30, 75), (30, 85)) if sym.startswith("n") else F((26, 16), (36, 11), (36, 21)))
+        prims.append(F((40, 80), (30, 75), (30, 85)) if sym.startswith("n") else F((26, 80), (36, 75), (36, 85)))
         if sym.endswith("4"):
             prims.append(L((24, 48), (48, 48)))
         return prims
@@ -105,6 +109,7 @@ def asc_to_schematic(asc: str, name="weave") -> Schematic:
             cur = {"sym": sname, "x": x, "y": y, "rot": code, "name": f"U{k}"}
             k += 1
             if sname not in S or sname not in SYMMAP:
+                sch.meta.setdefault("unsupported", []).append(sname)
                 cur = None
                 continue
             ours, roles = SYMMAP[sname]
@@ -116,7 +121,7 @@ def asc_to_schematic(asc: str, name="weave") -> Schematic:
             w = (max(p[0] for p in pts) - ox) * SCALE
             h = (max(p[1] for p in pts) - oy) * SCALE
             pins = {r: ((p[0] - ox) * SCALE, (p[1] - oy) * SCALE) for r, p in zip(roles, pins_abs)}
-            symb = Symbol(ours, max(w, 1), max(h, 1), pins, _transform_prims(_art(sname), code, ox, oy))
+            symb = Symbol(ours, max(w, 1), max(h, 1), pins, _transform_prims(_art(ART_ALIAS.get(sname, sname)), code, ox, oy))
             cur["inst"] = Inst(id=f"s{k}", sym=symb, x=x * SCALE + ox * SCALE, y=y * SCALE + oy * SCALE,
                                flipH=code.startswith("M"), role="device")
             sch.add(cur["inst"])
@@ -127,10 +132,25 @@ def asc_to_schematic(asc: str, name="weave") -> Schematic:
     return sch
 
 
-def to_ltspice_netlist(c: Circuit) -> str:
+HELPER_PREFIX = "VSUPPLY_"
+
+
+def to_ltspice_netlist(c: Circuit, adapt: bool = True) -> str:
+    """adapt=True prepares the netlist the way an LTspice user would (and the way Weave expects):
+    ground nets renamed to 0 and one DC source per supply net, so Weave can recognise rails.
+    The helper sources are removed again before evaluation (see run())."""
+    from ..netlist import is_ground, is_supply
+    ren = {}
+    if adapt:
+        for n in c.nets():
+            if is_ground(n):
+                ren[n] = "0"
     lines = [f"* {c.name}"]
+    if adapt:
+        for k, n in enumerate(sorted(x for x in c.nets() if is_supply(x))):
+            lines.append(f"{HELPER_PREFIX}{k} {n} 0 1.8")
     for d in c.devices:
-        n = " ".join(d.pins.values())
+        n = " ".join(ren.get(x, x) for x in d.pins.values())
         if d.kind in ("nmos", "pmos"):
             lines.append(f"{_pref(d.name, 'M')} {n} {d.kind.upper()}")
         elif d.kind in ("npn", "pnp"):
@@ -165,11 +185,15 @@ def run(c: Circuit, timeout=300):
         net.write_text(to_ltspice_netlist(c))
         p = subprocess.run(["node", "weave.js", "convert", str(net), str(asc)], cwd=WEAVE_DIR,
                            capture_output=True, text=True, timeout=timeout)
-        info = {"stdout": (p.stdout or "")[-300:], "match": "MATCH" in (p.stdout or "")}
+        msg = (p.stdout or "") + (p.stderr or "")
+        info = {"stdout": msg[-300:], "match": "MATCH" in msg and "NO MATCH" not in msg.upper()}
         if not asc.exists():
             return Schematic(name=c.name), info
         text = asc.read_text()
     sch = asc_to_schematic(text, c.name)
+    # drop helper supply sources (their pins stay as labelled rail wires)
+    for iid in [i.id for i in sch.insts.values() if i.role == "device" and (i.dev or "").startswith(HELPER_PREFIX)]:
+        sch.insts[iid].role = "helper"
     names = {d.name for d in c.devices}
     for inst in sch.insts.values():
         if inst.role == "device" and inst.dev and inst.dev not in names and inst.dev[1:] in names:
