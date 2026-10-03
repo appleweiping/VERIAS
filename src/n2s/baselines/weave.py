@@ -167,6 +167,11 @@ def to_ltspice_netlist(c: Circuit, adapt: bool = True) -> str:
             lines.append(f"{_pref(d.name, 'V')} {n} 1")
         elif d.kind == "isrc":
             lines.append(f"{_pref(d.name, 'I')} {n} 1u")
+        elif d.kind in ("cccs", "ccvs"):
+            ctrl = d.params.get("ctrl") or "V1"
+            lines.append(f"{_pref(d.name, 'F' if d.kind == 'cccs' else 'H')} {n} {ctrl} {d.params.get('value', '1')}")
+        elif d.kind in ("vcvs", "vccs"):
+            lines.append(f"{_pref(d.name, 'E' if d.kind == 'vcvs' else 'G')} {n} {d.params.get('value', '1')}")
         else:
             raise ValueError(f"unsupported for Weave: {d.kind}")
     lines.append(".end")

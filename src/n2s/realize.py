@@ -156,10 +156,16 @@ def realize(c: Circuit, pl: Placement, st: Structures, label_nets=(), port_nets=
     for t, net in rail_jobs:
         nid += 1
         sym = LIB["gnd"] if is_ground(net) else LIB["vdd"]
-        placed = _place_rail(sch, t, sym, net, nid, blocked, rails, avoid(net))
-        if placed is None:      # fall back to a net label
+        # 1) rail symbol on a straight stub, 2) rail-name label at the pin, 3) rail symbol nearby, 4) wire
+        placed = _place_rail(sch, t, sym, net, nid, blocked, rails, avoid(net), ring=False)
+        if placed is None:
+            lab = _place_label(sch, t, net, blocked, avoid(net))
+            if lab is not None:
+                terms[f"{net}@r{nid}"] = [t, label_terminal(lab, t, f"{net}@r{nid}")]
+                continue
+            placed = _place_rail(sch, t, sym, net, nid, blocked, rails, avoid(net), ring=True)
+        if placed is None:
             terms.setdefault(net, []).append(t)
-            label_nets.add(net)
             continue
         rinst, rterm = placed
         terms.setdefault(f"{net}#{nid}", []).extend([t, rterm])
@@ -337,7 +343,7 @@ def _stub_free(t: Terminal, dist, avoid):
     return all((t.cell[0] + ex * k, t.cell[1] + ey * k) not in avoid for k in range(1, dist // G + 1))
 
 
-def _place_rail(sch, t: Terminal, sym: Symbol, net, nid, blocked, rails, avoid):
+def _place_rail(sch, t: Terminal, sym: Symbol, net, nid, blocked, rails, avoid, ring=True):
     px, py = t.cell[0] * G, t.cell[1] * G
     ex, ey = DIRS[t.escape]
     from .netlist import is_ground_by_name
@@ -355,6 +361,8 @@ def _place_rail(sch, t: Terminal, sym: Symbol, net, nid, blocked, rails, avoid):
         if not _free(box, avoid) or (lb and not _free(lb, avoid)) or not _stub_free(t, dist, avoid):
             continue
         return _commit_rail(sch, inst, lb, blocked, net, nid, sym)
+    if not ring:
+        return None
     # fallback: nearest free spot around the pin (the router draws the connection)
     esc = "D" if sym.name == "vdd" else "U"
     ax, ay = DIRS[esc]

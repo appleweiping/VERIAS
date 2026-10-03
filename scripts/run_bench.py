@@ -44,6 +44,8 @@ def load_set(name, per_tier, seed):
                 cnt[t] = cnt.get(t, 0) + 1
                 out.append(it)
         return out
+    if name == "ag_abl_sm":          # S and M tiers of the ablation subset (expensive baselines)
+        return [it for it in load_set("ag_abl", per_tier, seed) if D.size_tier(len(it["circuit"].devices)) in ("S(<=10)", "M(11-25)")]
     if name == "ag_all":
         return D.analoggenie(exclude_subckt=False)
     if name == "align":

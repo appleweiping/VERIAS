@@ -29,3 +29,19 @@ for d in ext.devices:
         print("singleton pin:", d.name, d.kind, "orig", o, "got", d.pins)
         bad += 1
 print("stats", st, "bad", bad)
+
+
+def parts(circ, nobulk=False):
+    m = {}
+    for d in circ.devices:
+        for r, n in d.pins.items():
+            if nobulk and r == "b":
+                continue
+            rr = "ds" if (d.kind in ("nmos", "pmos") and r in ("d", "s")) else r
+            m.setdefault(n, set()).add((d.name, rr))
+    return {frozenset(v): k for k, v in m.items()}
+
+
+po, pe = parts(c), parts(ext)
+print("orig-only:", [(po[g], sorted(g)) for g in set(po) - set(pe)][:5])
+print("ext-only:", [(pe[g], sorted(g)) for g in set(pe) - set(po)][:5])

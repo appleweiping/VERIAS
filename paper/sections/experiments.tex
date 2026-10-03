@@ -1,1 +1,41 @@
-% experiments -- to be written after results
+\section{Experimental Setup}
+\label{sec:setup}
+
+\textbf{Benchmarks.} (i) \emph{AG}: transistor-level topologies from AnalogGenie~\cite{analoggenie} (2,917 netlists without
+sub-circuit instances; the version distributed with Masala-CHAI~\cite{masalachai}), stratified into S ($\le$10 devices),
+M (11--25), L (26--45) with 30 circuits each, plus all 17 XL circuits ($>$45, up to 72 devices).
+(ii) \emph{Real}: 33 flattened designs from ALIGN~\cite{align} (OTAs, comparators, equalizer, VGA, SC filter, VCO, up to
+156 devices) and one 978-device stress case. (iii) \emph{Generic}: the human-drawn LTspice schematics of
+Circuits-LTSpice used by Schemato and Weave~\cite{schemato,weave}; we keep the \todo{54} files drawn with basic symbols,
+extract their netlists, and use the human drawings as references. (iv) \emph{Anonymized}: \todo{45} AG circuits whose
+nets are renamed \texttt{n1,n2,\ldots} (ground kept as \texttt{0}) and lines shuffled, as produced by netlist generators
+and image-to-netlist extractors.
+
+\textbf{Baselines.} Weave~\cite{weave} (official CLI; input prepared in LTspice convention---ground renamed \texttt{0} and
+supply sources added, removed again before scoring); ELK layered layout~\cite{elk} on the device--pin graph with our symbols
+and rail symbols; EEschematic~\cite{eeschematic} re-implemented from the official notebooks (rule-based parts verified
+wire-for-wire against the authors' logged run) with our LLM endpoint; end-to-end \emph{LLM-direct} drawing over the same
+symbol library; and our deterministic flow without LLM (\emph{rules}), which also serves as a proxy for building-block
+methods~\cite{hsulin}. \emph{Rules-BoN} draws as many candidates (CP-SAT seeds) as \sys{} and selects with the same score,
+so the LLM's effect is measured at matched budget.
+
+\textbf{LLMs.} Claude Sonnet~5 is the default backbone; GPT-6-astra, Claude Haiku~4.5 and DeepSeek-V3 (text-only critic)
+are compared on the ablation subset. Temperature 0, one plan and two critique rounds.
+
+\textbf{Metrics.} \emph{Exactness}: graph isomorphism of the circuit extracted from the emitted file (strict, and
+bulk-agnostic for tools that use 3-terminal MOS symbols). \emph{Readability} (only on exact drawings): wire crossings
+(any proper segment intersection without a junction dot), bends, wirelength and area per device, number of net labels.
+\emph{Conventions} (design-objective satisfaction, secondary): current flow, PMOS-over-NMOS, rail orientation, mirror
+symmetry, stack alignment, signal flow, computed on drawn pins mapped to the input nets through the isomorphism.
+\emph{Independent readability}: agreement of the relative device arrangement with human reference drawings;
+\emph{visual round-trip}---a VLM sees only the rendered image and writes a netlist, which is compared with the input; and
+\emph{blind pairwise preference} by VLM judges from two vendors with a neutral prompt, evaluated in both orders.
+\emph{Cost}: LLM calls, tokens and wall-clock time.
+
+\section{Results}
+\label{sec:results}
+\todo{Main table, independent readability, ablation, scalability, robustness, cost, case study.}
+
+\subsection{Ablations}
+\label{sec:ablation}
+\todo{}

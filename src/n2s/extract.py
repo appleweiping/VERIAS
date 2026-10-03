@@ -66,12 +66,14 @@ def extract(sch: Schematic, name="extracted"):
         for role in inst.sym.pins:
             pins.append((("pin", inst.id, role), inst.pin_xy(role)))
             uf.find(("pin", inst.id, role))
+        # net names are case-insensitive (SPICE/LTspice); labels, ports and named rail symbols share one key space
         if inst.role in ("netlabel", "port") and inst.label:
-            uf.union(("pin", inst.id, "t"), ("lab", inst.label.strip()))
+            uf.union(("pin", inst.id, "t"), ("net", inst.label.strip().lower()))
         elif inst.role == "gnd":
-            uf.union(("pin", inst.id, "t"), ("rail", "gnd:" + (inst.label or "").strip().lower()))
+            lab = (inst.label or "").strip().lower()
+            uf.union(("pin", inst.id, "t"), ("net", lab) if lab else ("rail", "gnd:"))
         elif inst.role == "vdd":
-            uf.union(("pin", inst.id, "t"), ("rail", "vdd:" + (inst.label or "VDD").strip().lower()))
+            uf.union(("pin", inst.id, "t"), ("net", (inst.label or "VDD").strip().lower()))
     dots = [(("dot", did), (x, y)) for did, (x, y, _) in sch.dots.items()]
     segs = []      # (wire_key, a, b)
     stats = {"dangling_ends": 0, "unattached_pins": 0}
@@ -104,13 +106,16 @@ def extract(sch: Schematic, name="extracted"):
             if _near(pins[i][1], pins[j][1]):
                 uf.union(pins[i][0], pins[j][0])
 
-    # rail bookkeeping for implied bulks
-    comp_rails = {}
+    # rail bookkeeping for implied bulks (3-terminal MOS): ground = unnamed ground symbol or a ground-named net
+    from .netlist import is_ground_by_name, is_supply_by_name
+    gnd_roots, vdd_roots = set(), set()
     for key in list(uf.p):
-        if key[0] == "rail":
-            comp_rails.setdefault(uf.find(key), set()).add(key[1])
-    gnd_roots = sorted({r for r, s in comp_rails.items() if any(x.startswith("gnd:") for x in s)}, key=str)
-    vdd_roots = sorted({r for r, s in comp_rails.items() if any(x.startswith("vdd:") for x in s)}, key=str)
+        if key == ("rail", "gnd:") or (key[0] == "net" and is_ground_by_name(key[1])):
+            gnd_roots.add(uf.find(key))
+        elif key[0] == "net" and is_supply_by_name(key[1]):
+            vdd_roots.add(uf.find(key))
+    gnd_roots = sorted(gnd_roots, key=str)
+    vdd_roots = sorted(vdd_roots, key=str)
 
     # name components
     names = {}
@@ -120,13 +125,10 @@ def extract(sch: Schematic, name="extracted"):
         if root in names:
             return names[root]
         members = [m for m in uf.p if uf.find(m) == root]
-        labs = sorted({m[1] for m in members if m[0] == "lab"})
-        rails = sorted({m[1] for m in members if m[0] == "rail"})
-        if rails:
-            r = rails[0]
-            nm = ("0" if r == "gnd:" else r.split(":", 1)[1].upper() or "0") if r.startswith("gnd:") else r.split(":", 1)[1].upper()
-            if labs:
-                stats.setdefault("label_conflicts", 0)
+        labs = sorted({m[1] for m in members if m[0] == "net"})
+        unnamed_gnd = any(m == ("rail", "gnd:") for m in members)
+        if unnamed_gnd and not labs:
+            nm = "0"
         elif labs:
             nm = labs[0]
             if len(labs) > 1:

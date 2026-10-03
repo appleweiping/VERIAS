@@ -156,13 +156,14 @@ def _symbol_from_style(sd: dict, w, h):
             return None
         m = _NAME_RE.search(xml)
         name = m.group(1) if m else None
-        if name in LIB and abs(LIB[name].w - w) < 0.5 and abs(LIB[name].h - h) < 0.5:
-            return LIB[name]
-        # generic: build pins from the stencil constraints
+        # build pins from the stencil's own named constraints (authoritative for any producer)
         root = ET.fromstring(xml)
         pins = {}
         for cst in root.iter("constraint"):
             pins[cst.get("name") or f"p{len(pins)}"] = (float(cst.get("x")) * w, float(cst.get("y")) * h)
+        lib = LIB.get(name)
+        if lib is not None and abs(lib.w - w) < 0.5 and abs(lib.h - h) < 0.5 and set(lib.pins) == set(pins) and                 all(abs(lib.pins[r][0] - pins[r][0]) < 0.6 and abs(lib.pins[r][1] - pins[r][1]) < 0.6 for r in pins):
+            return lib
         return Symbol(name or "stencil", w, h, pins, [])
     if shp in BUILTIN_MAP:
         base = LIB[BUILTIN_MAP[shp]]
