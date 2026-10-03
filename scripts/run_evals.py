@@ -39,6 +39,7 @@ def main():
     ap.add_argument("--pairs", default="")
     ap.add_argument("--judges", default="gpt-6-astra")
     ap.add_argument("--workers", type=int, default=6)
+    ap.add_argument("--tiers", default="", help="comma list of size tiers to include (default: all)")
     a = ap.parse_args()
     run = Path(a.run)
     art = run / "artifacts"
@@ -49,6 +50,10 @@ def main():
             r = json.loads(l)
             done.add(tuple(r["key"]))
     items = load_set(a.set, a.per_tier, a.seed)
+    if a.tiers:
+        from n2s.datasets import size_tier
+        keep = set(a.tiers.split(","))
+        items = [it for it in items if size_tier(len(it["circuit"].devices)) in keep]
     jobs = []
     for it in items:
         cid = it["id"]
