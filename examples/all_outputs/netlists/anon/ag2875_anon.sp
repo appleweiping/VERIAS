@@ -1,0 +1,11 @@
+* ag2875_anon
+M7 n3 n2 n8 0 NMOS
+M8 n8 n9 0 0 NMOS
+M0 n4 n13 n7 n7 PMOS
+M6 n5 n12 n8 0 NMOS
+M3 n11 n1 n6 n7 PMOS
+M2 n10 n1 n4 n7 PMOS
+M5 n11 n14 n3 0 NMOS
+M1 n6 n13 n7 n7 PMOS
+M4 n10 n14 n5 0 NMOS
+.end

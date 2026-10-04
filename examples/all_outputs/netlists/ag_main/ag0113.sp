@@ -1,0 +1,71 @@
+* ag0113
+R14 net51 net50
+R13 net35 VB4
+R12 net49 net35
+R11 net12 VB1
+R10 net25 VB1
+R9 net30 VB1
+R8 net20 VB1
+R7 net13 VB2
+R6 net26 VB2
+R5 net31 VB2
+R4 net21 VB2
+R3 net27 VB3
+R2 net32 VB3
+R1 net22 VB3
+R0 net14 VB3
+C14 net50 VSS
+C13 VOUT1 net36
+C12 net49 VSS
+C11 net30 VSS
+C10 net25 VSS
+C9 net20 VSS
+C8 net12 VSS
+C7 net31 VSS
+C6 net26 VSS
+C5 net21 VSS
+C4 net13 VSS
+C3 net32 VSS
+C2 net27 VSS
+C1 net22 VSS
+C0 net14 VSS
+M15 net52 net76 VSS VSS NMOS
+M14 net54 net28 VSS VSS NMOS
+M13 net56 net23 VSS VSS NMOS
+M12 net58 net15 VSS VSS NMOS
+M11 net60 net30 net53 VSS NMOS
+M10 net62 net25 net55 VSS NMOS
+M9 net64 net20 net57 VSS NMOS
+M8 net66 net12 net59 VSS NMOS
+M7 net68 net31 net61 VSS NMOS
+M6 net70 net26 net63 VSS NMOS
+M5 net72 net21 net65 VSS NMOS
+M4 net74 net13 net67 VSS NMOS
+M3 net34 net32 net69 VSS NMOS
+M2 net29 net27 net71 VSS NMOS
+M1 net24 net22 net73 VSS NMOS
+M0 net16 net14 net75 VSS NMOS
+L22 VDD net36
+L21 net34 net36
+L20 net29 net34
+L19 net24 net29
+L18 net16 net24
+L17 net51 net16
+L16 net76 net35
+L15 net28 net76
+L14 net23 net28
+L13 net15 net23
+L12 VIN1 net15
+L11 net53 net52
+L10 net55 net54
+L9 net57 net56
+L8 net59 net58
+L7 net61 net60
+L6 net63 net62
+L5 net65 net64
+L4 net67 net66
+L3 net69 net68
+L2 net71 net70
+L1 net73 net72
+L0 net75 net74
+.end

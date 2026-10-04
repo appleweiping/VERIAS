@@ -1,0 +1,54 @@
+* ag2840
+R16 net53 VSS
+R15 net54 net14
+R14 net55 net14
+R13 VDD net60
+R12 VDD net57
+R11 VDD net56
+R10 VDD net58
+R9 VDD net59
+R8 VSS net47
+R7 VSS net23
+R6 VSS net61
+R5 net62 VSS
+R4 net31 net63
+R3 net39 net64
+R2 VDD net65
+R1 VDD net35
+R0 VDD net50
+Q30 net50 net50 IB1 PNP
+Q26 VSS VSS net52 PNP
+Q23 VSS net41 net16 PNP
+Q22 VSS net34 net16 PNP
+Q18 net41 net35 net57 PNP
+Q17 net16 net38 net60 PNP
+Q16 net13 net38 net56 PNP
+Q15 net9 net7 net58 PNP
+Q14 net7 net7 net59 PNP
+Q12 VOUT1 net34 net31 PNP
+Q9 net19 net38 net65 PNP
+Q4 VSS net24 net35 PNP
+Q3 net47 net35 VDD PNP
+Q1 VOUT1 net35 net39 PNP
+Q0 VOUT1 net35 VDD PNP
+Q29 net7 VB1 VSS NPN
+Q28 net9 net9 VSS NPN
+Q27 net13 net9 VSS NPN
+Q25 net14 net40 VSS NPN
+Q24 net41 net41 net53 NPN
+Q21 net13 net13 net52 NPN
+Q20 net31 net16 net54 NPN
+Q19 net39 net13 net55 NPN
+Q13 net47 net47 net23 NPN
+Q11 net19 net19 net61 NPN
+Q10 net24 net19 net23 NPN
+Q8 net34 net40 VSS NPN
+Q7 VOUT1 net34 VSS NPN
+Q6 net50 net34 net62 NPN
+Q5 VDD net31 net34 NPN
+Q2 VDD net39 net24 NPN
+C3 VOUT1 net31
+C2 net24 VOUT1
+C1 net63 VOUT1
+C0 net64 VOUT1
+.end

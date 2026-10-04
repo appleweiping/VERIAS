@@ -1,0 +1,7 @@
+* ag2433
+M1 VOUT1 VB1 net4 VDD PMOS
+M0 net4 net6 VSS VSS NMOS
+R0 net6 VIN1
+L1 VOUT1 VSS
+L0 VDD net4
+.end

@@ -1,0 +1,34 @@
+* lt_RLC_step_response_resonance_frequency_se
+V1 _u1 0
+L1 _u2 _u3
+R1 _u1 _u2
+C1 _u3 0
+L2 _u4 0
+R2 _u4 0
+C2 _u4 0
+I1 0 _u4
+V2 _u5 0
+L3 _u6 _u7
+R3 _u5 _u6
+C3 _u7 0
+L4 _u8 0
+R4 _u8 0
+C4 _u8 0
+I2 0 _u8
+V3 _u9 0
+L5 _u10 _u11
+R5 _u9 _u10
+C5 _u11 0
+L6 _u12 0
+R6 _u12 0
+C6 _u12 0
+I3 0 _u12
+V4 _u13 0
+L7 _u14 _u15
+R7 _u13 _u14
+C7 _u15 0
+L8 _u16 0
+R8 _u16 0
+C8 _u16 0
+I4 0 _u16
+.end

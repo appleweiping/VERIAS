@@ -1,0 +1,12 @@
+* ag0146
+L0 VDD net42
+L2 net44 net45
+L1 VDD net47
+C3 VDD net45
+C2 net45 VSS
+C0 net47 net42
+M3 IB1 IB1 VSS VSS NMOS
+M2 net45 IB1 VSS VSS NMOS
+M1 net47 net42 net44 VSS NMOS
+M0 net42 net47 net44 VSS NMOS
+.end
