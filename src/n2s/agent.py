@@ -272,8 +272,13 @@ def run_agent(c: Circuit, model: str, caption: str | None = None, n_samples: int
     cands = []
     base = 1000 * seed_offset
 
+    import os
+    drop = {k.strip() for k in os.environ.get("N2S_DROP", "").split(",") if k.strip()}   # component ablations
+
     def candidate(src, seed, intent):
         it = {k: v for k, v in intent.items() if k in keep} if (keep and intent) else intent
+        if drop and it:
+            it = {k: v for k, v in it.items() if k not in drop}
         sch, ev = realize_intent(c, st, it, time_limit=time_limit, seed=base + seed)
         sc = score(ev)
         log["cands"].append({"src": src, "seed": base + seed, "score": sc, **{k: ev.get(k) for k in CAND_KEYS},

@@ -8,24 +8,27 @@ detection and connectivity recovery. These readers define how schematics are par
 are not connected), which our router obeys, and we use VLM readers to test whether our drawings can be read back.
 
 \textbf{Netlist to schematic.} Early EDA work routed transistor schematics aesthetically~\cite{leeschem} and proposed
-analog circuit visualization methods~\cite{arsintescu}. Hsu and Lin~\cite{hsulin} classify analog building
-blocks and place them with reinforcement learning, scoring block compliance, bends and crossings.
-Schemato~\cite{schemato} fine-tunes an LLM to emit LTspice files (76\% compile rate on small circuits);
-EEschematic~\cite{eeschematic} lets an MLLM place devices from substructure examples and refines placement and wiring
-with visual chain-of-thought; CircuitLM~\cite{circuitlm} generates circuit schematics from natural language with
-multiple LLM agents; Weave~\cite{weave} uses layered graph layout with placement patterns and round-trip verification
-to reach 100\% connectivity on Schemato's benchmark. \sys{} keeps Weave's verification standard but targets
-transistor-level analog conventions, restricts the LLM to semantic intent, and evaluates readability quantitatively
-and with independent judges.
+analog circuit visualization~\cite{arsintescu}; commercial tools generate schematics from SPICE netlists (e.g.,
+Virtuoso Schematic Editor XL~\cite{virtuososch}, SpiceVision PRO~\cite{spicevision}), and patents describe template-
+and grid-based generation for analog circuits~\cite{patcadence,patmentor}, but their readability has not been
+evaluated in the open literature. Hsu and Lin~\cite{hsulin} classify analog building blocks and place them with
+reinforcement learning, scoring block compliance, bends and crossings. Schemato~\cite{schemato} fine-tunes an LLM to
+emit LTspice files (76\% compile rate on small circuits); EEschematic~\cite{eeschematic} lets an MLLM place devices from
+substructure examples and refines placement and wiring with visual chain-of-thought; CircuitLM~\cite{circuitlm}
+generates schematics from natural language with multiple LLM agents; Weave~\cite{weave} places devices with layered
+graph drawing and placement patterns and verifies connectivity by round trip, reaching 100\% on Schemato's benchmark.
+\sys{} keeps Weave's verification standard but encodes analog conventions (current flow, rail rows, stacks, mirror
+symmetry) as solver constraints, gives the LLM only semantic decisions, and is evaluated with independent judges.
 
 \textbf{LLMs for analog design.} LLMs generate netlists and
 topologies~\cite{analogcoder,analogcoderpro,analoggenie,lamagic,analogxpert} and size circuits~\cite{adollm,anaflow};
-TOPCELL~\cite{topcell} uses LLMs to optimize standard-cell transistor topologies. Like layout generators in which an
-LLM emits spatial relations that a solver satisfies~\cite{holodeck}, \sys{} confines the LLM to decisions that a
-verified engine executes.
+TOPCELL~\cite{topcell} uses LLMs to optimize standard-cell transistor topologies. As in layout generators where an LLM
+states spatial relations that a solver satisfies~\cite{holodeck}, \sys{} confines the LLM to decisions that a verified
+engine executes.
 
-\textbf{Graph drawing and verification.} Layered layout with port constraints~\cite{elk}, maze
-routing~\cite{lee61}, negotiated congestion~\cite{pathfinder}, readability aesthetics~\cite{purchase97} and
-LVS-style graph isomorphism~\cite{gemini} are the algorithmic basis of our placer, router and checker; analog building
-block annotation~\cite{gana} and symmetry constraints are standard in analog layout tools~\cite{align}, which we
-transfer to schematic drawing.
+\textbf{Structure recognition, graph drawing and verification.} Analog building blocks are recognized by subgraph
+matching~\cite{subgemini}, sizing-rule libraries~\cite{sizingrules} and graph neural networks~\cite{gana}, and symmetry
+constraints are extracted hierarchically for analog layout~\cite{kunalsym,align}; we transfer such constraints to
+schematic drawing. Layered layout with port constraints~\cite{elk}, maze routing~\cite{lee61}, negotiated
+congestion~\cite{pathfinder}, readability aesthetics~\cite{purchase97} and LVS-style graph isomorphism~\cite{gemini} are
+the algorithmic basis of our placer, router and checker.
