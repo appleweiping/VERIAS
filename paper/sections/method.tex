@@ -4,95 +4,88 @@
 \begin{figure*}[t]
   \centering
   \includegraphics[width=\textwidth]{figs/pipeline.pdf}
-  \caption{\sys{} overview. The LLM only makes \emph{semantic} decisions (stage~\ding{173}, orange); all geometry is
-  decided by a constraint solver and a router (green) and every result is checked by re-reading the emitted
-  file (purple). The critic (\ding{177}) revises the intent; a revision is kept only if it improves a fixed score.}
+  \caption{\sys{} overview. Rule-based analysis, a CP-SAT placer and a router (green) draw candidate schematics; an
+  LLM contributes one semantic decision per circuit (orange); every candidate is re-read from the emitted draw.io file
+  and checked (purple) before a fixed score selects the drawing. The dashed critique loop is an evaluated variant,
+  not part of the final configuration.}
   \label{fig:pipeline}
 \end{figure*}
 
-\sys{} turns a SPICE netlist $N=(D,E)$ (devices $D$ with typed terminals, nets $E$) into a drawing that is
-(i) \emph{exact}: the circuit extracted from the drawing is isomorphic to $N$, and (ii) \emph{readable}: it follows
-the conventions analog designers use. Fig.~\ref{fig:pipeline} shows the flow; we describe each stage and the main
-design alternatives we rejected.
+\sys{} turns a SPICE netlist $N=(D,E)$ (devices $D$ with typed terminals, nets $E$) into an editable drawing that is
+\emph{exact}---the circuit extracted from the emitted file is isomorphic to $N$---and \emph{readable}. A rule-based
+engine produces candidate drawings, an LLM decides what the netlist does not state explicitly, and a fixed score
+selects among verified candidates (Fig.~\ref{fig:pipeline}).
 
 \subsection{Netlist analysis}
 \label{sec:analysis}
-A parser accepts Berkeley SPICE and Spectre-style instance syntax, flattens hierarchy, and resolves device polarity
-from \texttt{.model} cards. Every net is classified as supply, ground, port (input/output/bias/clock) or internal.
-A rule engine then recognizes the analog building blocks that drive drawing conventions: differential pairs (same type,
-shared non-rail source, distinct gates and drains), current mirrors (shared gate and source with a diode-connected
-member), cascode stacks, cross-coupled pairs and inverters. Starting from differential and cross-coupled pairs, mirror
-symmetry is propagated through the graph: two devices form a symmetric pair if every terminal either shares a net or
-connects to an already-mirrored net (e.g., the active-load mirror of a differential pair). Devices on the shared nets of
-a pair (e.g., the tail source) are placed on the symmetry axis. These structures are only \emph{hints}: names may be
-uninformative and patterns incomplete, which is where the LLM is needed.
-
-\subsection{LLM schematic intent}
-\label{sec:intent}
-The LLM receives the netlist, an optional textual description, the detected structures and the drawing conventions,
-and returns a \emph{schematic intent} in JSON: rail roles (which nets act as supply/ground, e.g., the \texttt{VIN} of
-an LDO), port roles, functional blocks with a left-to-right signal-flow order, symmetric pairs and axis devices,
-relative relations between devices (\emph{left-of}, \emph{above}, \emph{same-row},\,\ldots), an optional coarse
-row/column sketch for small circuits, and nets to draw as labels. The intent is \emph{validated}: references to unknown
-devices or nets, type-inconsistent pairs and contradictory roles are dropped, and only externally named nets may be
-drawn as labels (internal nets become labels only as a last-resort routing fallback). The LLM never emits coordinates
-that are used verbatim---the end-to-end alternative fails at scale (Sec.~\ref{sec:results}).
+The parser accepts Berkeley SPICE (case-insensitive node names) and Spectre instance syntax, flattens hierarchy and
+resolves device polarity from \texttt{.model} cards. Nets are classified as supply, ground, port
+(input/output/bias/clock, from their names) or internal. A rule engine recognizes the building blocks that drive
+drawing conventions---differential pairs, current mirrors, cascode stacks, cross-coupled pairs and inverters---and
+propagates mirror symmetry from differential and cross-coupled pairs: two devices are a symmetric pair if each of
+their terminals shares a net or connects to an already mirrored net; devices on the shared nets of a pair (e.g., the
+tail source) lie on the axis.
 
 \subsection{Convention-aware placement}
 \label{sec:place}
-\textbf{Islands.} As human drawers do, independent sub-circuits are placed separately: we remove rail nets, intent label
-nets, and named input/bias/clock nets that bridge groups of $\ge 3$ devices, and place each connected component
-(\emph{island}) on its own, ordering islands by signal flow; bridging nets are drawn as labels.
-
-\textbf{Slot model.} Within an island every device occupies one slot $(r_i,x_i)$ of a coarse grid. Current-carrying
-devices have an \emph{upper} and a \emph{lower} net (NMOS drain/source, PMOS source/drain, rail-aware for diodes,
-sources and MOS whose drain sits on a rail, using the physical drain/source symmetry). We solve with
-CP-SAT~\cite{ortools}
+Independent sub-circuits are placed separately, as designers draw them: named input, bias and clock nets that
+separate groups of $\ge 3$ devices are drawn as labels and cut (\emph{islands}). Within an island each device takes a
+slot $(r_i,x_i)$ of a coarse grid with $C$ columns. Current-carrying devices have an upper and a lower net (NMOS
+drain/source, PMOS source/drain; rail-aware for diodes, sources and MOS whose drain is on a rail). CP-SAT~\cite{ortools}
+solves
 \begin{align}
-\min\; & \textstyle\sum_{n} \big[w_h\,(\overline{x}_n-\underline{x}_n) + w_v\,(\overline{r}_n-\underline{r}_n)\big] \nonumber\\
- & \textstyle + w_s \sum_{(t,b)\in S} |x_t-x_b| + \Phi_{\text{conv}} + \Phi_{\text{intent}} \nonumber\\
-\text{s.t. } & \textsc{AllDifferent}(r_i\,C + x_i), \nonumber\\
- & r_a=r_b,\;\; x_a+x_b=2\alpha_g \qquad \forall (a,b)\in P_g, \label{eq:place}
+\min\; & \textstyle\sum_{n} \big[w_h\,(\overline{x}_n-\underline{x}_n) + w_v\,(\overline{r}_n-\underline{r}_n)\big]
+ + w_s\!\!\textstyle\sum_{(t,b)\in S}\!|x_t-x_b| \nonumber\\
+ & \textstyle + w_a\!\sum_{d \in A_g}\! |x_d-\alpha_g| + \Phi_{\text{conv}} + \Phi_{\text{intent}} \label{eq:place}\\
+\text{s.t. } & \textsc{AllDifferent}(r_i\,C + x_i),\;\; r_a=r_b,\;\; x_a+x_b=2\alpha_g \;\; \forall (a,b)\in P_g, \nonumber
 \end{align}
-where the first terms are net half-perimeters in slots, $S$ are single series connections (aligned into vertical
-stacks), $P_g$ are the symmetric pairs of group $g$ mirrored about a common axis $\alpha_g$ (axis devices pay
-$|2x_d-\alpha_g|$). $\Phi_{\text{conv}}$ softly enforces current flowing downward
-($r_t+1\le r_b$ whenever $t$'s lower net is $b$'s upper net), supply-connected devices on the top row,
-ground-connected devices near the bottom, inputs left and outputs right. $\Phi_{\text{intent}}$ adds the intent:
-relations, sketch targets, block compactness (column span per block) and block-centroid ordering. Afterwards the gate
-side of every MOS/BJT is chosen by local search on pin-level half-perimeter, with symmetric pairs flipped jointly.
-\emph{Alternative rejected:} generic layered layout (ELK/Sugiyama, as in Weave~\cite{weave}) is fast and correct but
-has no notion of mirror symmetry, rails or stacks, which produces the crossings reported in Sec.~\ref{sec:results}.
+where the first terms are net half-perimeters in slots, $S$ are single series connections (aligned into stacks), and
+$P_g$ are the symmetric pairs of group $g$, mirrored about axis $\alpha_g$ with axis devices $A_g$.
+$\Phi_{\text{conv}}$ softly enforces current flowing downward ($r_t<r_b$ when $t$'s lower net is $b$'s upper net),
+supply-connected devices on the top row, ground-connected devices low, inputs left and outputs right;
+$\Phi_{\text{intent}}$ adds optional intent terms (Sec.~\ref{sec:intent}). Weights: ordering 60, axis 40, rails 12
+(ground 6), stacks 8, intent 6, vertical span 3, horizontal span 2, ports 2. The solver is deterministic (two
+interleaved workers, a deterministic time limit of 10 units), so a seed fully determines the drawing. Gate sides of
+MOS/BJT devices are then chosen by local search on pin-level wirelength, flipping symmetric pairs jointly.
 
-\subsection{Verified routing}
+\subsection{Routing}
 \label{sec:route}
-Symbols are drawn from a stencil library whose pins lie on a 10\,px grid. Rail pins receive local supply/ground
-symbols; ports receive terminal symbols placed along the pin's exit direction. Nets are routed on the grid by A*
-with costs for length, bends, crossings and proximity, under rules that make the drawing unambiguous to humans and
-to image-to-netlist readers~\cite{amsnet,masalachai}: wires never overlap symbols, labels, or collinear wires of
-another net; two nets may cross only where both pass straight (no bend or junction there); a net joins itself only
-in T-junctions, which receive a dot; pins are entered only from their exit direction and their first two exit cells
-are reserved. Multi-pin nets grow a Steiner tree pin by pin. A negotiated-congestion loop (PathFinder-style history
-costs) then rips up and reroutes the nets involved in most crossings and keeps the best routing seen. Pieces of a net
-that cannot be routed are connected by net labels, which keeps connectivity exact.
+Symbols come from a stencil library with pins on a 10\,px grid; rail pins receive local supply/ground symbols and port
+nets a named terminal. Nets are routed on the grid by A* with costs for length, bends, crossings and proximity, under
+rules that keep the drawing unambiguous to humans and image-to-netlist readers~\cite{amsnet,masalachai}: wires never
+overlap symbols, text or collinear wires of other nets; two nets cross only where both pass straight; a net joins
+itself only in T-junctions, which get a dot; pins are entered only along their exit, whose first two cells are
+reserved. Multi-pin nets grow a Steiner tree; four rounds of negotiated rip-up and reroute (PathFinder-style
+history costs~\cite{pathfinder}) target the nets with most crossings and keep the best routing seen. Net labels are
+placed per pin, all or nothing, so a label never silently drops a pin.
 
-\subsection{Emission, verification and safe-mode ladder}
+\subsection{Emission and verification}
 \label{sec:verify}
-The schematic is written as a diagrams.net (draw.io) file: symbols are vertices with inline stencils and named
-connection points, wires are edges attached to pins or junction dots with explicit orthogonal waypoints, so the
-file stays editable (wires follow moved symbols). Verification is independent of the writer: we re-read the file,
-rebuild connectivity purely from geometry (a wire end touching a pin, dot or wire connects; interior crossings do
-not; equal labels connect) and check graph isomorphism with the input on a device--net graph whose edges carry
-terminal roles (MOS drain/source interchangeable), with and without bulk terminals. If the check fails, the slot
-pitch is enlarged and the drawing regenerated (safe-mode ladder, as in Weave~\cite{weave}); it was needed for 9 of
-the 192 benchmark circuits (Sec.~\ref{sec:results}).
+Each candidate is written as a diagrams.net (draw.io) file whose wires are edges attached to pins or dots, so it
+stays editable. Verification is independent of the writer: the file is re-read, connectivity is rebuilt from geometry
+alone (a wire end on a pin, dot or wire connects; crossings without a dot do not; equal labels connect), and the result
+must be isomorphic to $N$ as a device--net graph with device types, terminal roles (MOS drain/source
+interchangeable) and rail classes, with and without bulk terminals. The check ignores names, so we also check that
+every named port appears by name. A failing candidate is redrawn with a wider slot pitch (four rungs, as in Weave's
+safe mode~\cite{weave}), then with every signal net drawn as labels, then with rail connections drawn by name; a
+drawing that still fails is flagged and never selected. In all our experiments every selected drawing passed.
 
-\subsection{Critique and refinement}
-\label{sec:critic}
-The best candidate is rendered and shown to a vision-language model together with measured, \emph{localized}
-problems computed in code (crossing net pairs, longest nets, convention violations)---VLMs are unreliable at
-counting line intersections themselves~\cite{vlmblind}. The model returns a revised intent, which is re-solved and re-verified. A revision is
-accepted only if it lowers a fixed selection score (crossings, bends, wirelength, convention violations, labels),
-so refinement is monotone and can never return a worse or incorrect drawing. The candidate pool always contains the
-default (rules-only) intent, so the LLM can only improve on the deterministic flow; baselines receive the same
-candidate budget (Sec.~\ref{sec:setup}).
+\subsection{LLM schematic intent and selection}
+\label{sec:intent}
+The LLM receives the netlist, an optional description, the detected structures and the drawing conventions, and
+returns a \emph{schematic intent} in JSON: rail roles (e.g., the \texttt{VIN} of an LDO acts as the supply), port roles,
+\emph{label nets}---nets to draw with labels instead of wires, typically bias, clock and port distribution nets---,
+symmetric pairs, functional blocks with a signal-flow order, relative relations between devices and, for small
+circuits, a coarse row/column sketch. The intent is validated: unknown devices or nets, type-inconsistent pairs and
+contradictory roles are dropped, and only nets whose names are not auto-generated (not \texttt{net12}, \texttt{n7})
+may become labels. The LLM never emits coordinates.
+
+The intent is realized with three placement seeds, and the rules-only default is added as a fourth candidate; the
+fixed score $X + 0.2B + 0.001\,WL + 10\,(1-c) + 5H + 0.3L + 2{\cdot}10^{-6}A\,n$ selects the best verified candidate
+($X$ crossings, $B$ bends, $WL$ wirelength, $c$ convention score, $H$ overlaps and dangling ends, $L$ label symbols,
+$A$ area per device, $n$ devices). Which intent fields to use, and whether to let a VLM critique the rendered drawing
+and revise the intent (two more calls; the VLM also gets the crossing net pairs computed in code, since VLMs miscount
+line intersections~\cite{vlmblind}; a revision is kept only if the score improves), was decided by a
+pre-registered rule on development circuits (Sec.~\ref{sec:setup}): using only the LLM's label nets scored best, so
+\sys{} lets the LLM decide \emph{what to draw as labels} and leaves all geometry to the engine. Richer variants are
+compared in Sec.~\ref{sec:llm}.

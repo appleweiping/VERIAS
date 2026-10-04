@@ -40,6 +40,8 @@ def main():
     ap.add_argument("--judges", default="gpt-6-astra")
     ap.add_argument("--workers", type=int, default=6)
     ap.add_argument("--tiers", default="", help="comma list of size tiers to include (default: all)")
+    ap.add_argument("--ids", default="", help="comma list of circuit ids to include (default: all)")
+    ap.add_argument("--max-dev", type=int, default=0, help="only circuits with at most this many devices")
     a = ap.parse_args()
     run = Path(a.run)
     art = run / "artifacts"
@@ -54,6 +56,11 @@ def main():
         from n2s.datasets import size_tier
         keep = set(a.tiers.split(","))
         items = [it for it in items if size_tier(len(it["circuit"].devices)) in keep]
+    if a.ids:
+        keep_ids = set(a.ids.split(","))
+        items = [it for it in items if it["id"] in keep_ids]
+    if a.max_dev:
+        items = [it for it in items if len(it["circuit"].devices) <= a.max_dev]
     jobs = []
     for it in items:
         cid = it["id"]

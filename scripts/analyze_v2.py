@@ -27,10 +27,10 @@ sys.path.insert(0, str(DEV / "scripts"))
 
 TIERS = ["S(<=10)", "M(11-25)", "L(26-45)", "XL(>45)"]
 NAMES = {"weave": "Weave", "elk": "ELK", "direct": "LLM-direct", "eeschematic": "EEschematic", "rules": "Rules",
-         "rules_bon": "Rules-BoN", "rules_bonl": "Rules-BoN+L", "agent_plan": "ANCHOR-plan", "agent_vis": "ANCHOR-critic",
-         "agent_seeds": "ANCHOR-seeds", "agent_roles": "ANCHOR-roles", "agent_novis": "ANCHOR (text critic)",
+         "rules_bon": "Rules-BoN", "rules_bonl": "Rules-BoN+L", "agent_plan": "plan only (2 cand.)", "agent_vis": "+ critique (round 1)",
+         "agent_seeds": "+ full intent", "agent_roles": "+ roles", "agent_labels": "ANCHOR", "agent_novis": "ANCHOR (text critic)",
          "agent_nohint": "ANCHOR (no hints)", "human": "Human"}
-FINAL = "agent_roles"           # set after the stage-1 selection on the development benchmark (see SELECTION.md)
+FINAL = "agent_labels"          # chosen by the pre-registered rule on AG dev S-L (refine-logs/SELECTION.md)
 
 
 def load(run, model=("-", "claude-sonnet-5")):
@@ -279,22 +279,22 @@ def main():
     out.mkdir(parents=True, exist_ok=True)
     core, dup = align_core(R)
     (out / "align_core.json").write_text(json.dumps({"core": core, "duplicates": dup}, indent=1))
-    AG = load(R / "A3_ag_main") + [r for r in load(R / "F_eesch", model=None) if r["method"] == "eeschematic"]
+    AG = load(R / "A3_dev") + load(R / "A3_devxl") + load(R / "A3_devxl_final") + [r for r in load(R / "F_eesch", model=None) if r["method"] == "eeschematic"]
     AL = load(R / "A3_align")
     TE = load(R / "A3_test")
     LT = load(R / "D3_lt")
     methods = ["weave", "elk", "direct", "eeschematic", "rules", "rules_bon", "rules_bonl", "agent_plan", "agent_vis",
-               "agent_seeds", "agent_roles"]
+               "agent_seeds", "agent_roles", "agent_labels"]
     md, tex = [f"# Round-2 results (ALIGN core: {len(core)} designs; duplicates removed: {dup})\n"], []
     table_main(md, tex, AG, AL, set(core), methods)
     (out / "main_rows.tex").write_text("\n".join(tex))
-    ours_m = ["rules", "rules_bon", "rules_bonl", "agent_plan", "agent_vis", "agent_seeds", "agent_roles"]
+    ours_m = ["rules", "rules_bon", "rules_bonl", "agent_plan", "agent_vis", "agent_seeds", "agent_roles", "agent_labels"]
     table_budget(md, [("AG dev S-L", [r for r in AG if r.get("tier") != "XL(>45)"]), ("AG dev XL", [r for r in AG if r.get("tier") == "XL(>45)"]),
                       ("ALIGN core", [r for r in AL if r["id"] in core]), ("AG held-out", TE), ("Circuits-LTSpice", LT)], ours_m)
     table_vs_tools(md, [("AG dev", AG), ("ALIGN core", [r for r in AL if r["id"] in core]), ("AG held-out", TE), ("Circuits-LTSpice", LT)], FINAL)
-    for run in ("A3_ag_main", "A3_align", "A3_test", "D3_lt"):
+    for run in ("A3_dev", "A3_align", "A3_test", "D3_lt"):
         table_evals(md, R / run / "evals.jsonl")
-    table_cost(md, AG, ["direct", "agent_plan", "agent_vis", "agent_seeds", "agent_roles"])
+    table_cost(md, AG, ["direct", "agent_plan", "agent_vis", "agent_seeds", "agent_roles", "agent_labels"])
     (out / "RESULTS_v2.md").write_text("\n".join(md), encoding="utf-8")
     print("\n".join(md))
 

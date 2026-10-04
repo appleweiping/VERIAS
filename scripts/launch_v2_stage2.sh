@@ -12,7 +12,7 @@ EXTRA=agent_labels                       # oracle label control (LLM's label net
 [ "$FINAL" = "agent_labels" ] && EXTRA=agent_roles
 
 # 1) FINAL (+ label control) on XL, held-out AG, Circuits-LTSpice
-$PY scripts/run_bench.py --set ag_main_xl --methods $FINAL,$EXTRA --model $M --out $R/A3_devxl --workers 8 --png > ../logs/S2_xl.log 2>&1 &
+$PY scripts/run_bench.py --set ag_main_xl --methods $FINAL,$EXTRA --model $M --out $R/A3_devxl_final --workers 8 --png > ../logs/S2_xl.log 2>&1 &
 $PY scripts/run_bench.py --set ag_test --methods $FINAL,$EXTRA,agent_vis --model $M --out $R/A3_test --workers 8 --png > ../logs/S2_test.log 2>&1 &
 $PY scripts/run_bench.py --set ltspice --methods $FINAL,agent_vis --model $M --out $R/D3_lt --workers 4 --png > ../logs/S2_lt.log 2>&1 &
 # 2) anonymized: default label rule, and the declared-port arm in separate dirs
