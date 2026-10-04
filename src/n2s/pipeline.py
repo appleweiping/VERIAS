@@ -10,7 +10,7 @@ from .metrics import convention_score, conventions, readability
 from .netlist import Circuit
 from .place import place
 from .realize import realize
-from .recognize import recognize
+from .recognize import classify_port, recognize
 
 
 def generate(c: Circuit, plan: dict | None = None, time_limit: float = 10.0, seed: int = 0,
@@ -39,6 +39,20 @@ def evaluate(c: Circuit, sch, st=None, via_drawio: bool = True) -> dict:
         "exact_strict": equivalent(c, ext, "strict"),
         "exact_nobulk": equivalent(c, ext, "nobulk"),
     }
+    # names: the isomorphism check ignores names, so separately check that every named port is visible by name
+    drawn = {(i.label or "").strip().lower() for i in sch_eval.insts.values() if i.role in ("port", "netlabel", "vdd", "gnd")}
+    ports = sorted({n for n in c.nets() if classify_port(n) in ("in", "out", "bias", "clk")})
+    out["ports_total"] = len(ports)
+    out["ports_named"] = sum(1 for n in ports if n.strip().lower() in drawn)
+    out["ports_missing"] = ",".join(n for n in ports if n.strip().lower() not in drawn)[:200]
+    # labels that replace wires: non-rail nets drawn with >= 2 label symbols (single name tags and rail flags excluded)
+    from collections import Counter
+
+    from .netlist import is_ground_by_name, is_supply_by_name
+    labs = Counter((i.label or "").strip().lower() for i in sch_eval.insts.values() if i.role == "netlabel")
+    wire_labs = {n: k for n, k in labs.items() if k >= 2 and n and n != "0" and not (is_ground_by_name(n) or is_supply_by_name(n))}
+    out["label_wire_nets"] = len(wire_labs)
+    out["label_wire_syms"] = sum(wire_labs.values())
     out["ged_sim"] = 100.0 if out["exact_strict"] else ged_similarity(c, ext, "strict")
     out["conn_f1"] = 1.0 if out["exact_strict"] else connection_f1(c, ext, "strict")
     out.update(xstats)

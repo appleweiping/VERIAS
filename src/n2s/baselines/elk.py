@@ -26,7 +26,7 @@ def _side(sym, x, y):
     return "EAST"
 
 
-def run(c: Circuit, direction="RIGHT", timeout=300):
+def run(c: Circuit, direction="RIGHT", timeout=300, fair=True):
     infos, _ = analyze_devices(c)
     rails = {"gnd": sorted({n for n in c.nets() if is_ground(n)}), "vdd": sorted({n for n in c.nets() if is_supply(n)})}
     nodes, edges = [], []
@@ -67,11 +67,13 @@ def run(c: Circuit, direction="RIGHT", timeout=300):
         "org.eclipse.elk.layered.spacing.nodeNodeBetweenLayers": "60",
         "org.eclipse.elk.layered.spacing.edgeEdgeBetweenLayers": "10", "org.eclipse.elk.spacing.edgeEdge": "10"},
         "children": nodes, "edges": [{k: v for k, v in e.items() if k != "net"} for e in edges]}
+    t0 = __import__("time").time()
     p = subprocess.run(["node", str(SCRIPT)], input=json.dumps(graph), capture_output=True, text=True, timeout=timeout)
     if p.returncode != 0:
         raise RuntimeError("elk failed: " + p.stderr[:400])
     out = json.loads(p.stdout)
     sch = Schematic(name=c.name)
+    sch.meta["t_gen"] = __import__("time").time() - t0       # ELK layout time (before our port labels)
     pos = {n["id"]: (n["x"], n["y"]) for n in out["children"]}
     for d in c.devices:
         sym, pm = syms[d.name]
@@ -96,4 +98,7 @@ def run(c: Circuit, direction="RIGHT", timeout=300):
         for jp in e.get("junctionPoints", []) or []:
             dk += 1
             sch.dots[f"j{dk}"] = (jp["x"], jp["y"], netof.get(e["id"], ""))
+    if fair:            # name the port nets like the other methods do (baselines/annotate.py)
+        from .annotate import add_port_labels
+        sch.meta["port_labels"] = add_port_labels(sch, c)
     return sch

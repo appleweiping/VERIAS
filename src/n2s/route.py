@@ -304,7 +304,7 @@ def route_all(terminals_by_net: dict, blocked: set, bounds, net_order=None, rout
     for net, terms in terminals_by_net.items():
         for t in terms:
             rt.term_cells[t.cell] = net
-    order = net_order or sorted(terminals_by_net, key=lambda n: _hpwl(terminals_by_net[n]))
+    order = net_order or sorted(terminals_by_net, key=lambda n: (_hpwl(terminals_by_net[n]), n))
     order = [n for n in order if len(terminals_by_net[n]) >= 2]
     state = {}
     for net in order:
@@ -322,11 +322,11 @@ def route_all(terminals_by_net: dict, blocked: set, bounds, net_order=None, rout
         for c in cc:
             hist[c] = hist.get(c, 0.0) + 2.0
         cnt = {}
-        for c, ns in cc.items():
-            for n in ns:
+        for c, ns in sorted(cc.items()):          # sorted: independent of string-hash order (PYTHONHASHSEED)
+            for n in sorted(ns):
                 if n in state:
                     cnt[n] = cnt.get(n, 0) + 1
-        victims = [n for n, _ in sorted(cnt.items(), key=lambda x: -x[1])][:max(2, len(cnt) // 3)]
+        victims = [n for n, _ in sorted(cnt.items(), key=lambda x: (-x[1], x[0]))][:max(2, len(cnt) // 3)]
         victims += [n for n, (_, _, u) in state.items() if u and n not in victims]
         if not victims:
             break
@@ -334,7 +334,7 @@ def route_all(terminals_by_net: dict, blocked: set, bounds, net_order=None, rout
         rt.cross_cost = base_cross * (1.0 + 0.5 * (it + 1))
         for n in victims:
             _rip(rt, n, state[n][0])
-        for n in sorted(victims, key=lambda n: _hpwl(terminals_by_net[n])):
+        for n in sorted(victims, key=lambda n: (_hpwl(terminals_by_net[n]), n)):
             state[n] = _route_net(rt, n, terminals_by_net[n])
         q = _quality(rt, state)
         if q < best_q:

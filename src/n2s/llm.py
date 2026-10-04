@@ -77,6 +77,41 @@ def chat(model: str, messages: list, temperature: float = 0.0, max_tokens: int =
         out = json.loads(cp.read_text(encoding="utf-8"))
         out["cached"] = True
         return out
+    if not use_cache:
+        return _call(model, messages, params, cp, tag, timeout, retries)
+    # one live call per key across processes: concurrent configurations sending the same prompt share its answer
+    with _key_lock(cp):
+        if cp.exists():
+            out = json.loads(cp.read_text(encoding="utf-8"))
+            out["cached"] = True
+            return out
+        return _call(model, messages, params, cp, tag, timeout, retries)
+
+
+class _key_lock:
+    def __init__(self, cp):
+        self.path = cp.with_name(cp.name + ".lock")
+        self.fh = None
+
+    def __enter__(self):
+        try:
+            import fcntl
+        except ImportError:          # non-POSIX host: no cross-process lock (single-process use)
+            return self
+        self.path.parent.mkdir(parents=True, exist_ok=True)
+        self.fh = open(self.path, "w")
+        fcntl.flock(self.fh, fcntl.LOCK_EX)
+        return self
+
+    def __exit__(self, *exc):
+        if self.fh is not None:
+            import fcntl
+            fcntl.flock(self.fh, fcntl.LOCK_UN)
+            self.fh.close()
+        return False
+
+
+def _call(model, messages, params, cp, tag, timeout, retries):
     url, key = _endpoint(model)
     body = {"model": model, "messages": messages, **params}
     last = None
@@ -96,7 +131,9 @@ def chat(model: str, messages: list, temperature: float = 0.0, max_tokens: int =
                      "out": int(u.get("completion_tokens") or u.get("output_tokens") or 0)}
             out = {"text": text, "usage": usage, "latency": lat, "model": model, "cached": False}
             cp.parent.mkdir(parents=True, exist_ok=True)
-            cp.write_text(json.dumps(out, ensure_ascii=False), encoding="utf-8")
+            tmp = cp.with_name(f"{cp.name}.{os.getpid()}.{threading.get_ident()}.tmp")
+            tmp.write_text(json.dumps(out, ensure_ascii=False), encoding="utf-8")
+            os.replace(tmp, cp)          # atomic: concurrent workers never read a half-written entry
             _ledger(model, usage, lat, tag)
             return out
         except urllib.error.HTTPError as e:

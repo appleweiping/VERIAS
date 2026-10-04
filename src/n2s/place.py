@@ -318,9 +318,17 @@ def _place_single(c: Circuit, st: Structures | None = None, plan: dict | None = 
 
     m.Minimize(sum(cost))
     solver = cp_model.CpSolver()
-    solver.parameters.max_time_in_seconds = time_limit
-    solver.parameters.num_search_workers = int(__import__("os").environ.get("N2S_CPSAT_WORKERS", workers))
+    env = __import__("os").environ
+    solver.parameters.num_search_workers = int(env.get("N2S_CPSAT_WORKERS", workers))
     solver.parameters.random_seed = seed
+    if env.get("N2S_CPSAT_DET", "1") == "1":
+        # reproducible: deterministic time budget + deterministic interleaved multi-worker search
+        # (wall-clock cap only as a safety net; same seed -> same placement)
+        solver.parameters.max_deterministic_time = time_limit
+        solver.parameters.interleave_search = True
+        solver.parameters.max_time_in_seconds = 12 * time_limit
+    else:
+        solver.parameters.max_time_in_seconds = time_limit
     status = solver.Solve(m)
     if status not in (cp_model.OPTIMAL, cp_model.FEASIBLE):
         if use_symmetry:   # symmetry over-constrained -> retry without hard symmetry

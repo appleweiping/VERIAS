@@ -16,13 +16,13 @@ from pathlib import Path
 sys.path.insert(0, str(Path(__file__).resolve().parents[1] / "src"))
 sys.path.insert(0, str(Path(__file__).resolve().parent))
 from n2s.evals import preference, visual_roundtrip  # noqa: E402
-from run_bench import load_set  # noqa: E402
+from run_bench import NO_LLM, load_set  # noqa: E402
 
 lock = threading.Lock()
 
 
 def png_path(art: Path, cid: str, method: str, model: str):
-    tag = method if method in ("rules", "rules_bon", "weave", "human", "elk") else model
+    tag = method if method in NO_LLM else model
     p = art / f"{cid}__{method}__{tag}.png"
     return p if p.exists() else None
 

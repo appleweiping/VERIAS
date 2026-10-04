@@ -132,10 +132,14 @@ def validate_intent(intent: dict, c: Circuit) -> dict:
         if isinstance(r, (list, tuple)) and len(r) == 3 and r[0] in devs and r[2] in devs and r[1] in RELS and r[0] != r[2]:
             rel.append([r[0], r[1], r[2]])
     out["relations"] = rel
-    # only externally named nets (ports / bias / clocks) may be drawn as labels by intent; internal
-    # nets are labeled solely as a last-resort routing fallback (keeps drawings honest)
+    # only port-like nets may be drawn as labels by intent: nets whose names are not auto-generated (not net12/n3/x7,
+    # recognize._INTERNAL); other internal nets are labeled solely as a last-resort routing fallback (keeps drawings
+    # honest). Variant N2S_ABL=declports (reported separately): nets the intent declares as ports are eligible too.
+    from .ablation import on as abl
+    declared = {n for k in ("inputs", "outputs", "bias", "clocks") for n in out["ports"][k]} if abl("declports") else set()
     out["label_nets"] = [n for n in (intent.get("label_nets") or [])
-                         if n in nets and not (is_ground(n) or is_supply(n)) and classify_port(n) is not None]
+                         if n in nets and not (is_ground(n) or is_supply(n)) and n not in railset
+                         and (classify_port(n) is not None or n in declared)]
     return out
 
 
@@ -204,14 +208,21 @@ def _realize_intent(c, st, intent, time_limit=10.0, seed=0):
     port_nets = None
     if port_cls:
         port_nets = set(port_cls) | {n for n in c.nets() if classify_port(n) in ("in", "out", "bias", "clk")}
-    # safe-mode ladder: if any net could not be drawn, spread the slot grid and retry (never return a wrong drawing)
+    # safe-mode ladder: if any net could not be drawn, spread the slot grid and retry; as a last resort draw every
+    # non-rail net with labels. A drawing that still fails the check is returned flagged (exact_strict=False) and
+    # scores 1e9, so it is never selected over a verified candidate.
+    lnets = set(plan.get("label_nets", []) if plan else []) | set(getattr(pl, "auto_labels", set()))
     for k, pitch in enumerate(PITCH_LADDER):
-        lnets = set(plan.get("label_nets", []) if plan else []) | set(getattr(pl, "auto_labels", set()))
         sch = realize(c, pl, st2, label_nets=lnets, port_nets=port_nets, port_classes=port_cls, pitch=pitch)
         ext, _ = extract(read_drawio(to_drawio(sch)))
-        if equivalent(c, ext, "strict") or k == len(PITCH_LADDER) - 1:
-            break
-    return sch, k
+        if equivalent(c, ext, "strict"):
+            return sch, k
+    all_nets = {n for n in c.nets() if not (is_ground(n) or is_supply(n))}
+    sch2 = realize(c, pl, st2, label_nets=all_nets, port_nets=port_nets, port_classes=port_cls, pitch=PITCH_LADDER[-1])
+    ext, _ = extract(read_drawio(to_drawio(sch2)))
+    if equivalent(c, ext, "strict"):
+        return sch2, len(PITCH_LADDER)
+    return sch, len(PITCH_LADDER) + 1
 
 
 PITCH_LADDER = [(160, 140), (200, 170), (240, 200), (300, 240)]
@@ -241,57 +252,80 @@ def critic_messages(c, st, intent, ev, png_bytes=None, caption=None, sch=None):
     return [{"role": "system", "content": SYSTEM}, {"role": "user", "content": content}]
 
 
+CAND_KEYS = ("exact_strict", "crossings", "bends", "n_labels", "wirelength", "convention_score", "area_per_dev")
+ROLE_KEYS = ("circuit_type", "rails", "ports", "label_nets", "symmetry_pairs", "axis_devices")
+
+
 def run_agent(c: Circuit, model: str, caption: str | None = None, n_samples: int = 1, rounds: int = 2,
               visual: bool = True, render_fn=None, temperature: float = 0.0, time_limit: float = 10.0,
-              tag: str = "agent", sketch: bool = True, hints: bool = True, include_default: bool = True):
-    """Full method. render_fn(sch) -> PNG bytes (needed only when visual=True)."""
+              tag: str = "agent", sketch: bool = True, hints: bool = True, include_default: bool = True,
+              plan_seeds: int = 1, keep=None, seed_offset: int = 0):
+    """Full method. render_fn(sch) -> PNG bytes (needed only when visual=True).
+    Candidate pool: each of n_samples plans realized with plan_seeds placement seeds, plus the rules-only default
+    intent, plus up to `rounds` critic revisions (accepted only if they lower the fixed score).
+    keep: if given, only these intent keys are used (e.g. ROLE_KEYS: roles and labels, no geometric hints).
+    seed_offset k selects a disjoint block of placement seeds and LLM sample ids (1000*k + ...), so repeats with
+    different offsets share no candidate; offset 0 reproduces the default seeds and cache keys."""
     t0 = time.time()
     st = recognize(c)
-    log = {"calls": [], "rounds": []}
+    log = {"calls": [], "rounds": [], "cands": []}
     cands = []
+    base = 1000 * seed_offset
+
+    def candidate(src, seed, intent):
+        it = {k: v for k, v in intent.items() if k in keep} if (keep and intent) else intent
+        sch, ev = realize_intent(c, st, it, time_limit=time_limit, seed=base + seed)
+        sc = score(ev)
+        log["cands"].append({"src": src, "seed": base + seed, "score": sc, **{k: ev.get(k) for k in CAND_KEYS},
+                             "label_wire_syms": ev.get("label_wire_syms"),
+                             "intent": {k: it.get(k) for k in ("rails", "ports", "label_nets") if it.get(k)}})
+        return (sc, src, it, sch, ev)
+
     for s in range(n_samples):
         msgs = planner_messages(c, st, caption, sketch=sketch, hints=hints)
         try:
             r = chat(model, msgs, temperature=temperature if n_samples == 1 else max(temperature, 0.7),
-                     sample_id=s, tag=f"{tag}:plan", max_tokens=6000)
+                     sample_id=base + s, tag=f"{tag}:plan", max_tokens=6000)
             log["calls"].append({"phase": "plan", "usage": r["usage"], "latency": r["latency"], "cached": r["cached"]})
             intent = validate_intent(extract_json(r["text"]), c)
         except Exception as e:  # noqa: BLE001  (LLM/JSON failure -> fall back to rules-only intent)
             log["calls"].append({"phase": "plan", "error": repr(e)[:200]})
             intent = {}
-        try:
-            sch, ev = realize_intent(c, st, intent, time_limit=time_limit, seed=s)
-            cands.append((score(ev), s, intent, sch, ev))
-        except Exception as e:  # noqa: BLE001
-            log["calls"].append({"phase": "realize", "error": repr(e)[:200]})
+        for k in range(plan_seeds):
+            try:
+                cands.append(candidate(f"plan{s}", s * plan_seeds + k, intent))
+            except Exception as e:  # noqa: BLE001
+                log["calls"].append({"phase": "realize", "error": repr(e)[:200]})
     if include_default or not cands:   # default intent (rules-only) competes under the same fixed score
-        sch, ev = realize_intent(c, st, {}, time_limit=time_limit)
-        cands.append((score(ev), -1, {}, sch, ev))
+        cands.append(candidate("default", 0, {}))
     cands.sort(key=lambda x: x[0])
     best = cands[0]
-    log["rounds"].append({"round": 0, "score": best[0], "n_cands": len(cands)})
+    log["rounds"].append({"round": 0, "score": best[0], "n_cands": len(cands), "src": best[1]})
     for rd in range(1, rounds + 1):
         sc, s, intent, sch, ev = best
         png = render_fn(sch) if (visual and render_fn) else None
         msgs = critic_messages(c, st, intent, ev, png, caption, sch=sch)
         try:
-            r = chat(model, msgs, temperature=0.0, sample_id=rd, tag=f"{tag}:critic", max_tokens=6000)
+            r = chat(model, msgs, temperature=0.0, sample_id=base + rd, tag=f"{tag}:critic", max_tokens=6000)
             log["calls"].append({"phase": "critic", "usage": r["usage"], "latency": r["latency"], "cached": r["cached"]})
-            new_intent = validate_intent(extract_json(r["text"]), c)
-            sch2, ev2 = realize_intent(c, st, new_intent, time_limit=time_limit, seed=rd)
-            sc2 = score(ev2)
+            new = candidate(f"critic{rd}", rd, validate_intent(extract_json(r["text"]), c))
         except Exception as e:  # noqa: BLE001
             log["calls"].append({"phase": "critic", "error": repr(e)[:200]})
             break
-        accepted = sc2 < sc
-        log["rounds"].append({"round": rd, "score": sc2, "accepted": accepted})
+        accepted = new[0] < sc
+        log["rounds"].append({"round": rd, "score": new[0], "accepted": accepted})
         if accepted:
-            best = (sc2, rd, new_intent, sch2, ev2)
-    sc, s, intent, sch, ev = best
+            best = new
+    sc, src, intent, sch, ev = best
     ev = dict(ev)
     ev["agent_time"] = time.time() - t0
+    ev["selected"] = src
+    ev["n_cands"] = len(log["cands"])
     ev["llm_in"] = sum(x.get("usage", {}).get("in", 0) for x in log["calls"])
     ev["llm_out"] = sum(x.get("usage", {}).get("out", 0) for x in log["calls"])
     ev["llm_calls"] = sum(1 for x in log["calls"] if "usage" in x)
-    ev["llm_latency"] = sum(x.get("latency", 0) for x in log["calls"] if not x.get("cached"))
+    # LLM time per schematic: every call's measured latency, including calls replayed from the response cache
+    ev["llm_latency"] = sum(x.get("latency", 0) for x in log["calls"] if "usage" in x)
+    ev["llm_latency_live"] = sum(x.get("latency", 0) for x in log["calls"] if "usage" in x and not x.get("cached"))
+    ev["llm_cached"] = sum(1 for x in log["calls"] if x.get("cached"))
     return sch, ev, intent, log

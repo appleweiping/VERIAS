@@ -171,9 +171,7 @@ def realize(c: Circuit, pl: Placement, st: Structures, label_nets=(), port_nets=
         terms.setdefault(f"{net}#{nid}", []).extend([t, rterm])
 
     # ports: one terminal symbol per port net, near its outermost pin, along that pin's exit
-    for net in sorted(port_nets):
-        if net not in terms or net in label_nets:
-            continue
+    def add_port(net):
         cls = (port_classes or {}).get(net) or classify_port(net)
         ts = terms[net]
         if cls == "out":
@@ -188,6 +186,23 @@ def realize(c: Circuit, pl: Placement, st: Structures, label_nets=(), port_nets=
         if pinst is not None:
             pt = Terminal(net, _cell(pinst.pin_xy("t")), "L" if pinst.flipH else "R", ("pin", pinst.id, "t"))
             ts.append(pt)
+            return
+        if len(ts) == 1:                    # no room for a terminal; a single pin can take a label right away
+            lab = _place_label(sch, ts[0], net, blocked, avoid(net))
+            if lab is not None:
+                ts.append(label_terminal(lab, ts[0], net))
+                return
+            sch.meta.setdefault("unnamed_ports", []).append(net)
+            return
+        # multi-pin net: a label on a pin's exit would cut that pin off the net, so name it after routing
+        # by hanging a label off a straight run of its routed tree
+        post_name.append(net)
+
+    post_name = []
+    for net in sorted(port_nets):
+        if net not in terms or net in label_nets:
+            continue
+        add_port(net)
 
     # nets requested as labels: each pin gets its own label -- all-or-nothing, otherwise the
     # net stays a routed wire (a pin without its label would silently drop out of the net)
@@ -207,6 +222,8 @@ def realize(c: Circuit, pl: Placement, st: Structures, label_nets=(), port_nets=
             blocked.clear()
             blocked.update(snapshot)
             sch.meta.setdefault("label_rollbacks", []).append(net)
+            if net in port_nets:            # drawn as wire after all: it still needs its port terminal (name)
+                add_port(net)
             continue
         terms.pop(net)
         for i, (t, lab) in enumerate(new):
@@ -249,6 +266,19 @@ def realize(c: Circuit, pl: Placement, st: Structures, label_nets=(), port_nets=
             else:
                 sch.insts.pop(lab.id, None)
                 unresolved.append(net)
+    # port nets without room for a terminal: hang one name label off the routed tree (failed nets are already
+    # labeled with their name piece by piece above)
+    for net in post_name:
+        if net in res.failed or net not in terms:
+            continue
+        edges = res.net_edges.setdefault(net, set())
+        lab = _place_label_near(sch, terms[net], edges, net, blocked, avoid(net) | _wire_cells(res))
+        if lab is not None:
+            lt0, lab_inst = lab
+            if connect_to_tree(rt, net, lt0, edges, terms[net]):
+                continue
+            sch.insts.pop(lab_inst.id, None)
+        sch.meta.setdefault("unnamed_ports", []).append(net)
     if unresolved:
         sch.meta["unresolved"] = sorted(set(unresolved))
 
@@ -412,7 +442,6 @@ def _place_port(sch, anchor: Terminal, net, side, blocked, avoid):
     return None
 
 
-_lab_counter = [0]
 OPP = {"L": "R", "R": "L", "U": "D", "D": "U"}
 
 
@@ -439,8 +468,9 @@ def _place_label(sch, t: Terminal, net, blocked, avoid=None):
             _block_box(box, bx)
             bx.discard((sx // G, sy // G))      # the anchor cell is where the wire ends
             if all(cc not in avoid for cc in bx):
-                _lab_counter[0] += 1
-                inst = Inst(id=f"lab{_lab_counter[0]}", sym=sym, x=x0, y=y0, flipH=flipH, flipV=flipV,
+                k = sch.meta.get("_lab_n", 0) + 1      # per-schematic counter: ids depend only on this drawing
+                sch.meta["_lab_n"] = k
+                inst = Inst(id=f"lab{k}", sym=sym, x=x0, y=y0, flipH=flipH, flipV=flipV,
                             role="netlabel", net=net, label=net)
                 sch.add(inst)
                 blocked.update(bx)

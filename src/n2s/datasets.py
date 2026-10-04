@@ -136,6 +136,9 @@ def circuits_ltspice():
             continue
         cid = "lt_" + "".join(ch if ch.isalnum() else "_" for ch in p.stem)[:40]
         c.name = cid
+        # LTspice shows a junction dot wherever 3+ wire arms meet; our .asc reader drops them (same rule as for Weave)
+        from .baselines.annotate import add_ltspice_dots
+        add_ltspice_dots(sch)
         out.append({"id": cid, "circuit": c, "caption": None, "source": "Circuits-LTSpice", "ref_schematic": sch,
                     "path": str(p)})
     return out

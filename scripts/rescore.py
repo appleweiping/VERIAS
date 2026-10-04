@@ -1,9 +1,10 @@
 """Re-score saved artifacts with the current extractor/metrics (generation and evaluation are decoupled).
 
-  python scripts/rescore.py --run ../runs/A_ag_main --set ag_main [--workers 16]
+  python scripts/rescore.py --run ../runs/A3_ag_main --set ag_main [--workers 16]
 
-Reads results.jsonl, re-reads each row's saved .drawio, recomputes exactness / readability / conventions /
-reference agreement, keeps generation-side fields (LLM usage, wall time, ...), writes results_rescored.jsonl.
+Reads results.jsonl, re-reads each row's saved .drawio, recomputes every metric with pipeline.evaluate (exactness,
+readability, names, labels, conventions) plus reference agreement, keeps generation-side fields (LLM usage, wall
+time, selection details, ...), recomputes the selection score, writes results_rescored.jsonl.
 """
 import argparse
 import json
@@ -13,10 +14,11 @@ from pathlib import Path
 
 sys.path.insert(0, str(Path(__file__).resolve().parents[1] / "src"))
 sys.path.insert(0, str(Path(__file__).resolve().parent))
-from run_bench import load_set  # noqa: E402
+from run_bench import NO_LLM, load_set  # noqa: E402
 
-GEN_KEYS = {"id", "source", "method", "model", "n_dev", "tier", "abl", "wall", "llm_in", "llm_out", "llm_calls",
-            "llm_latency", "agent_time", "gen_time", "ladder", "weave_self_match", "parse_ok", "eesch_check", "sel_score"}
+GEN_KEYS = {"id", "source", "method", "model", "n_dev", "tier", "abl", "seed_offset", "wall", "llm_in", "llm_out",
+            "llm_calls", "llm_latency", "llm_latency_live", "llm_cached", "agent_time", "gen_time", "ladder",
+            "weave_self_match", "parse_ok", "eesch_check", "selected", "n_cands", "n_distinct"}
 _items = {}
 
 
@@ -27,15 +29,18 @@ def _init(set_name, per_tier):
 
 def stem(r):
     m = r["method"]
-    return f"{r['id']}__{m}__{m if m in ('rules', 'rules_bon', 'weave', 'human', 'elk') else r['model']}"
+    off = r.get("seed_offset", 0)
+    return f"{r['id']}__{m}__{m if m in NO_LLM else r['model']}" + (f"__s{off}" if off else "")
 
 
 def work(args):
     row, art = args
+    from n2s.agent import score
     from n2s.drawio import read_drawio
     from n2s.extract import extract
-    from n2s.graph import connection_f1, equivalent, ged_similarity, iso_net_mapping
-    from n2s.metrics import convention_score, conventions, readability, reference_agreement
+    from n2s.graph import iso_net_mapping
+    from n2s.metrics import convention_score, conventions, reference_agreement
+    from n2s.pipeline import evaluate
     from n2s.recognize import recognize
     it = _items.get(row["id"])
     f = Path(art) / f"{stem(row)}.drawio"
@@ -43,29 +48,22 @@ def work(args):
         return row
     c = it["circuit"]
     sch = read_drawio(f.read_text(encoding="utf-8"), name=c.name)
-    ext, xstats = extract(sch)
     out = {k: v for k, v in row.items() if k in GEN_KEYS}
-    out["n_net"] = len(c.nets())
-    out["exact_strict"] = equivalent(c, ext, "strict")
-    out["exact_nobulk"] = equivalent(c, ext, "nobulk")
-    out["ged_sim"] = 100.0 if out["exact_strict"] else ged_similarity(c, ext, "strict")
-    out["conn_f1"] = 1.0 if out["exact_strict"] else connection_f1(c, ext, "strict")
-    out.update(xstats)
-    out.update(readability(sch))
-    orig = it.get("orig_circuit") or c
-    if it.get("orig_circuit") is not None:
+    ev = evaluate(c, sch, via_drawio=False)          # sch is already the re-read deliverable
+    out.update({k: v for k, v in ev.items() if not isinstance(v, (dict, list))})
+    if it.get("orig_circuit") is not None:           # anonymized input: conventions with the true names
+        orig = it["orig_circuit"]
+        ext, _ = extract(sch)
         m1 = iso_net_mapping(c, ext, "strict")
         inv = {v: k for k, v in it["rename"].items() if v != "0"}
         gnd = next((n for n in orig.nets() if it["rename"].get(n) == "0"), "0")
         netmap = {e: (inv.get(n) or gnd) for e, n in m1.items()} if m1 else None
-    else:
-        netmap = iso_net_mapping(c, ext, "strict") if out["exact_strict"] else (
-            iso_net_mapping(c, ext, "nobulk") if out["exact_nobulk"] else None)
-    conv = conventions(sch, orig, recognize(orig), ext=ext if netmap else None, netmap=netmap)
-    out.update({f"conv_{k}": v for k, v in conv.items()})
-    out["convention_score"] = convention_score(conv)
+        conv = conventions(sch, orig, recognize(orig), ext=ext if netmap else None, netmap=netmap)
+        out.update({f"conv_{k}": v for k, v in conv.items()})
+        out["convention_score"] = convention_score(conv)
     if it.get("ref_schematic") is not None:
         out.update(reference_agreement(sch, it["ref_schematic"]))
+    out["sel_score"] = score(out) if out.get("exact_strict") else None
     return out
 
 

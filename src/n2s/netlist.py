@@ -229,10 +229,26 @@ def parse_netlist(text: str, name: str = "circuit", flatten: bool = False) -> Ci
         dev = _parse_device_line(l, models)
         if dev is not None:
             stack[-1].devices.append(dev)
+    if not any(l.lower().startswith("simulator lang=spectre") for l in lines):
+        for scope in [top, *top.subckts.values()]:     # SPICE node names are case-insensitive
+            _canon_case(scope)
     if flatten and top.subckts:
         top = flatten_circuit(top)
     _uniquify_names(top)
     return top
+
+
+def _canon_case(c: Circuit):
+    """Within one scope, spell every net like its first occurrence (ports first), so D1/d1 are one node.
+    Netlists without case collisions are unchanged."""
+    first = {}
+
+    def canon(n):
+        return first.setdefault(n.lower(), n)
+
+    c.ports = [canon(p) for p in c.ports]
+    for d in c.devices:
+        d.pins = {r: canon(n) for r, n in d.pins.items()}
 
 
 def _parse_params(tokens):

@@ -188,20 +188,36 @@ def run(c: Circuit, timeout=300):
         net = Path(td) / f"{c.name}.net"
         asc = Path(td) / f"{c.name}.asc"
         net.write_text(to_ltspice_netlist(c))
+        t0 = __import__("time").time()
         p = subprocess.run(["node", "weave.js", "convert", str(net), str(asc)], cwd=WEAVE_DIR,
                            capture_output=True, text=True, timeout=timeout)
         msg = (p.stdout or "") + (p.stderr or "")
-        info = {"stdout": msg[-300:], "match": "MATCH" in msg and "NO MATCH" not in msg.upper()}
+        info = {"stdout": msg[-300:], "match": "MATCH" in msg and "NO MATCH" not in msg.upper(),
+                "t_gen": __import__("time").time() - t0}     # Weave's own time (before our post-processing)
         if not asc.exists():
             return Schematic(name=c.name), info
         text = asc.read_text()
+    sch, pinfo = postprocess(c, text)
+    info.update(pinfo)
+    info["asc"] = text
+    return sch, info
+
+
+def postprocess(c: Circuit, text: str, fair: bool = True):
+    """Weave's .asc -> our schematic: map device names back, drop the helper supply sources we added for Weave,
+    and (fair=True) render it the way LTspice would show it (junction dots), without helper residue and with
+    port names (baselines/annotate.py)."""
     sch = asc_to_schematic(text, c.name)
-    # drop helper supply sources (their pins stay as labelled rail wires)
     for iid in [i.id for i in sch.insts.values() if i.role == "device" and (i.dev or "").startswith(HELPER_PREFIX)]:
         sch.insts[iid].role = "helper"
     names = {d.name for d in c.devices}
     for inst in sch.insts.values():
         if inst.role == "device" and inst.dev and inst.dev not in names and inst.dev[1:] in names:
             inst.dev = inst.label = inst.dev[1:]
-    info["asc"] = text
+    info = {}
+    if fair:
+        from .annotate import fair_render
+        info = fair_render(sch, c)
+        for iid in [i.id for i in sch.insts.values() if i.role == "helper"]:
+            sch.insts.pop(iid)
     return sch, info

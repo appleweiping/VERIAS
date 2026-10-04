@@ -1,0 +1,754 @@
+[
+ {
+  "source": "reviewer-analog-cad",
+  "result": {
+   "scores": {
+    "novelty": 3,
+    "technical_quality": 3,
+    "evaluation": 3,
+    "clarity": 4,
+    "overall": 3
+   },
+   "decision": "borderline",
+   "summary": "ANCHOR turns a SPICE netlist into an editable draw.io schematic. The LLM supplies only a validated \"schematic intent\": rail and port roles, blocks, symmetry, relations and label nets. A CP-SAT slot placer encodes current flow, rails, stacks and mirror symmetry. An A* router with negotiated rip-up obeys junction semantics. Every emitted file is re-read and checked for graph isomorphism with the input. Up to two critic rounds revise the intent, and a revision is kept only if a fixed score improves. The evaluation covers 107 AnalogGenie topologies, 33 ALIGN examples, 52 Circuits-LTSpice drawings with human references and 45 anonymized variants. Baselines are Weave, ELK, a re-implemented EEschematic, single-shot LLM drawing, rules-only and a matched-budget Rules-BoN. Metrics are crossings and bends, VLM read-back, blind VLM pairwise preference, ablations and four backbones.\n\nMy judgment is based on the PDF, the sources, RESULTS.md, PAPER_STATS.txt and the example and all_outputs drawings. The deterministic core is real and valuable. In the drawings I inspected (telescopic OTA core, SC-filter OTA), the main signal path is drawn in recognizable textbook form: PMOS loads on top, cascodes, input pair and tail at the bottom, mirrored halves, T-junction dots only. They are far more readable than Weave or ELK, and the gains over those tools hold on paired AG data (83/1 better) and in the n^1.5 vs n^2.4 crossing scaling.\n\nHowever, three central claims are weaker than presented.\n- **The LLM claim.** The abstract says the LLM intent halves crossings on real designs at matched budget. In the authors' own net-label analysis, this is largely explained by drawing more nets as labels: 8.6 vs 2.8 labels per ALIGN design, and crossings+labels is worse for ANCHOR, 11.8 vs 9.2, p=0.03. The selection score prices a label at 0.3 of a crossing, and Rules-BoN has no label channel at all.\n- **\"Exact\".** The isomorphism check compares nets by class only (gnd/vdd/signal) and devices by type only, so names are never checked. The parser is also case-sensitive, so in the Fig. 1 design (which uses both D1 and d1) the drawing leaves four mirror gates on an isolated net. Under SPICE semantics that drawing is electrically wrong, yet it is counted as exact.\n- **The ALIGN headline.** \"99.5 and 207.7 to 3.2\" is dominated by one array of 63 parallel PMOS devices. Without it, Weave averages about 21 crossings.\n\nNo human-designer study is reported, and the VLM judges are not validated. The engine and the benchmark protocol are a useful DAC contribution, but the title and abstract over-attribute the gains to the LLM. Most problems can be fixed by re-analyzing existing data, rewording claims, adding a name-aware LVS check and one cheap no-LLM labeling baseline.",
+   "strengths": [
+    "Well-posed and timely problem. LLM generators and image-to-netlist readers (AnalogGenie, Masala-CHAI, AMSNet) produce netlists that humans must review. Separating what to draw (semantic intent) from where to draw it (solver plus router) is a sound architecture and keeps the LLM away from geometry.",
+    "Strong deterministic engine with real analog conventions. The CP-SAT slot model has current-flow rows, rail rows, aligned series stacks and pairs mirrored about a shared axis with axis devices. The router forbids 4-way junctions and crossings at bends, puts dots on T-junctions, and reserves pin exits. In examples/al_telescopic_ota_with_bias/anchor.png and examples/al_switched_capacitor_filter/anchor.png the signal path reads like a textbook drawing, while Weave's output for the same OTA is an unreadable tall column (119 crossings).",
+    "Verification is done on the emitted, editable file, with geometry-only extraction (wire ends, dots, labels) and strict and bulk-agnostic modes. The output is diagrams.net with pin-attached edges, so it remains editable.",
+    "Gains over prior verified tools are large and robust under paired tests. On AG: 11.0 vs 61.8 (Weave) and 106.5 (ELK) crossings, 83/1 and 90/0 circuits better/worse, crossing growth n^1.5 vs n^2.4-2.5. Even paired on the 30 ALIGN designs where Weave is exact, excluding the outlier array, the means are 1.5 vs 21.1.",
+    "The evaluation is broad and statistically careful for a DAC paper: four benchmark families, stratified size tiers, paired Wilcoxon tests, a matched-candidate-budget control, an anonymized-name stress test, four backbones, VLM read-back by two readers, blind two-order preference by judges from two vendors, and reference agreement with human drawings.",
+    "Reporting is unusually candid. Section V states that the LLM is n.s. on AG crossings, that drawings are 17% larger, that Weave draws more compactly on the generic LTspice set, and that the LLM loses to Rules-BoN on anonymized netlists. All outputs (5,000+ files) are released, and gallery examples are chosen by a fixed rule.",
+    "Cost is reported: 3 LLM calls, tokens and latency per tier, and backbone trade-offs (Table IV)."
+   ],
+   "weaknesses": [
+    {
+     "issue": "The headline LLM claim is confounded with net-label substitution. The abstract says \"At a matched candidate budget, the LLM intent halves crossings on real designs\" (ALIGN: 3.2 vs 6.4). PAPER_STATS.txt shows ALIGN labels per drawing of 8.58 (ANCHOR) vs 2.76 (Rules-BoN), and crossings+labels of 11.76 vs 9.18: ANCHOR is worse on 13 designs and better on 3, p=0.03. On the 19 designs where ANCHOR uses no more labels than Rules-BoN, crossings are 3.21 vs 3.58 (2 better, 1 worse). On AG, crossings+labels is 15.0 vs 11.6 (11 better / 66 worse, p=3e-9). Per design, every large ALIGN win coincides with a jump in labels: powertrain_binary 37->0 crossings with 0->63 labels; SC filter 45->10 with 6->21; unity_gain_buffers 8->2 with 0->34; the Fig. 1 design 5->1 with 0->25. Three structural facts reinforce this. (1) The fixed selection score (agent.py score()) prices a label at 0.3 crossings. (2) Rules-BoN has no label_nets channel, so only the LLM arm can buy crossings with labels. (3) Under anonymization, classify_port() returns None for every n<k> net, the label channel closes, and ANCHOR collapses to single-candidate Rules (8.29 vs 8.36). The text's phrase \"accounts for part of its crossing reduction\" (Sec. V-A) understates this.",
+     "severity": "major",
+     "location": "Abstract (last sentence); Sec. I contribution bullet 2; Sec. V-A 'What the LLM adds at matched budget' (experiments.tex l.76-82); Sec. VI Conclusion; Table I (no label column); Sec. III-F (score weights not given)",
+     "fix": "(a) Add a Labels column to Table I. Report crossings+labels, or crossings on the label-matched subset, next to every LLM-vs-Rules-BoN comparison; the numbers are already in PAPER_STATS.txt. (b) Reword the abstract and conclusion to say the LLM lowers crossings mainly by choosing which named nets to draw as labels, with no significant difference at equal label count. (c) Add a cheap no-LLM control, 'Rules-BoN+labels': candidates that label all nets that classify_port marks as bias, clock or port, scored with the same score. (d) Give the score weights in Sec. III-F (crossings + 0.2 bends + 0.001 WL + 10(1-conv) + 0.3 labels + ...). Report a sensitivity check with label weight 1.0."
+    },
+    {
+     "issue": "\"Exact\" means name-agnostic isomorphism against the authors' own parse. Fig. 1 itself is electrically wrong under SPICE semantics. graph.py labels net nodes only as gnd/vdd/sig and device nodes only by kind. Instance names and port names are never compared, so swapped vinp/vinn labels or missing port terminals still pass. Example: in examples/al_switched_capacitor_filter/anchor.png the named ports vbiasp1, vbiasp2 and vbiasn are listed in the intent's label_nets but appear nowhere; the bias gate lines are unnamed wires. The Fig. 1 netlist (al_telescopic_ota_with_bias.sp) uses both 'D1' (m4, m5 diode) and 'd1' (gates of m12, m15, m12s, m15s). SPICE treats these as one node. netlist.py keeps names verbatim, while extract.py lower-cases label names (l.71), which is an internal inconsistency. As a result, the published drawing leaves the m12/m15 mirror gates on an isolated, floating net. That is a different circuit, yet it is counted as exact; the caption also says \"Both drawings are connectivity-exact\".",
+     "severity": "major",
+     "location": "Fig. 1 caption; Sec. III-E (method.tex l.83-88); Sec. IV Metrics 'Exactness'; Abstract 'every ANCHOR drawing is exact'; src/n2s/netlist.py parse_netlist; src/n2s/graph.py circuit_graph",
+     "fix": "Case-fold net names when parsing SPICE (keep case for Spectre input), then re-run the affected design(s) and regenerate Fig. 1. Add a name-preserving LVS on top of isomorphism: match devices by instance name and every externally named net by its drawn label or port. Report how many drawings per method drop or alter port names. Define 'exact' in Sec. IV as connectivity plus name preservation."
+    },
+    {
+     "issue": "The ALIGN headline is dominated by one degenerate design, and the set is padded with duplicates and tool test cases. al_powertrain_binary consists of 63 identical parallel PMOS switches; a designer would draw it as one device with an m-factor or bus notation. Weave scores 2,454 and ELK 3,323 crossings on it, about 79 of Weave's 99.5 mean. Excluding it, the paired means on the 30 designs where Weave is exact are Weave 21.1, ELK 20.7, ANCHOR 1.5. The abstract also compares Weave's mean over 31 designs with ANCHOR's over 33, which is unpaired. Of the 33 'real designs', 10 have 5 or fewer devices and every method scores 0 on them. al_powertrain has 1 device and al_block_spacing_bug is a 3-device regression test. Several are exact duplicates: five_transistor_ota == _Bulk, high_speed_comparator == _charge_flow, and telescopic_ota == _guard_ring up to 0/vss. This inflates n in the 12/2 and 19/1 sign counts.",
+     "severity": "major",
+     "location": "Abstract ('from 99.5 and 207.7 to 3.2 per real design'); Sec. IV Benchmarks (ii); Sec. V-A 'Readability vs. prior tools'; Table I ALIGN column ('1-156, 33')",
+     "fix": "Deduplicate the ALIGN set and drop trivial or test-only cases, or report them separately. Report the paired mean/median and the result without powertrain_binary (from existing data), and state that the ALIGN examples are tool test cases. Better still, add genuinely real analog designs with human drawings, for example AMSNet / Masala-CHAI textbook circuits, which come with human schematics and would allow reference agreement on transistor-level analog."
+    },
+    {
+     "issue": "There is no human-designer evaluation, and the VLM judges are not validated. Readability is the paper's central claim, yet all independent evidence comes from VLMs or from pairwise-order agreement with LTspice drawings of small discrete circuits. The GPT-6 judge gives 90/0 vs Weave with zero ties, a ceiling that suggests a trivial cue (e.g., Weave's tall images or the harness-added VSUPPLY_0 source visible in Fig. 1 left). The Grok judge ties 38/90 vs Weave and 56/90 vs ELK. Read-back F1 is 0.44-0.61. The repository already contains human_study/study.html, but the paper says only that a study is 'in preparation'.",
+     "severity": "major",
+     "location": "Sec. V-B 'Independent readability'; Table II; Sec. V-E Limitations; Sec. VI",
+     "fix": "Run a small study: 5-8 analog designers and about 30 circuit pairs, ANCHOR vs Rules-BoN vs Weave, plus human references. Include task-based measures such as identifying the input pair and mirrors, tracing the signal path, and time to answer. As a minimum that needs no new subjects, validate the VLM judge on Circuits-LTSpice pairs of human drawing vs each tool: if it does not prefer the human drawings, its preferences are not evidence of readability. Remove the added supply source from the Weave renderings used in figures and judging."
+    },
+    {
+     "issue": "The metrics miss what analog designers care about, and the convention score is self-referential. The symmetry term uses the authors' own recognizer (st.sym_pairs) and checks only 'same row + opposite flip'. It does not check a common axis; axis_spread is computed but excluded from the score. Signal flow is a centroid x-comparison of name-classified ports. Several things are not measured at all.\n- **Diode connections hidden by labels.** In the Fig. 1 drawing, m10, m13 and m5 are drawn with gate and drain as separate labels, so the reference transistor of each mirror is invisible; ag1027's MM0_1 is the same.\n- **Labels on internal nets.** Any net not named net/n/node<k>, e.g. 'vpgate', 'tail', 'D1', counts as 'externally named', contrary to Sec. III-B.\n- **Sheet fit and aspect ratio.** The powertrain_binary drawing is 19040x306 px; the AG XL median aspect ratio is 2.5.\n- **Rail-symbol clutter.** ag1027 has separate VDD symbols on the source and bulk of each PMOS.\n- **Device parameters.** W/L, m and capacitor values are not drawn; e.g. the 30f/60f capacitor values in the SC filter are absent.\nThe convention score can also contradict visual quality: on the SC filter, ANCHOR scores 0.70 and Rules-BoN 1.00, although ANCHOR's drawing is plainly the more conventional one.",
+     "severity": "major",
+     "location": "Sec. IV Metrics ('Conventions (secondary)'); Table III Conv. column; src/n2s/metrics.py conventions(); Sec. III-B 'only externally named nets may be drawn as labels'",
+     "fix": "Report each convention component for every method in Table I. The data exists, e.g. ALIGN conv is Weave 0.38, ELK 0.65, ANCHOR 0.93, which would actually support the 'convention-aware' claim. Add these metrics:\n- diode connections drawn explicitly\n- labels on non-port nets\n- aspect ratio or sheet-fit\n- shared-axis symmetry, using an independent symmetry extractor such as ALIGN's constraint generator or S3DET instead of the method's own recognizer\nAlso correct the wording in Sec. III-B, and show device parameters or state that they are omitted."
+    },
+    {
+     "issue": "The matched-budget control is weak, and run-to-run variance is unreported. Rules-BoN uses 4 CP-SAT seeds of an identical model with a 10 s limit (run_bench.py), so candidate diversity is likely low; it also lacks the label channel. Identical netlists give different results: high_speed_comparator vs _charge_flow yield ANCHOR 3 vs 4 and Rules-BoN 4 vs 3 crossings. That noise is comparable to the ablation deltas in Table III (-12% to +4%, mostly n.s.). Ablations and backbones are single runs, yet Sec. V-D draws conclusions such as '20% fewer crossings' (GPT-6-astra vs Sonnet 5) without a test. ANCHOR's pool is default + plan + 2 critic revisions, so when the plan is poor it effectively has one candidate. This is why it loses to Rules-BoN on anonymized netlists (8.3 vs 6.2, p<1e-3), even though Sec. III-F says the LLM 'can only improve on the deterministic flow'.",
+     "severity": "major",
+     "location": "Sec. IV Baselines (Rules-BoN); Table III; Table IV; Sec. V-D 'Backbones' and 'Anonymized names'; Sec. III-F last sentence",
+     "fix": "Report how many distinct drawings Rules-BoN's seeds produce, and diversify them by perturbing objective weights. Repeat ANCHOR, Rules-BoN and the ablations 3 times on the 45-circuit subset and report mean ± std or a mixed-effects test. Make ANCHOR's candidate pool a superset of Rules-BoN, which guarantees no loss at matched score and fixes the anonymized regression. Rephrase Sec. III-F: the guarantee is relative to single-candidate Rules."
+    },
+    {
+     "issue": "Several statements overclaim correctness by construction. The paper says 'correct by construction' (Contributions, Fig. 2 legend and 'exact by construction' box) and 'can never break correctness' (Sec. I). In fact agent.py _realize_intent returns the last pitch-ladder rung even when it is not equivalent. The ladder was needed for 9 of 192 circuits, and there is no guaranteed terminal fallback. Correctness here is 'verified, empirically 100% on these benchmarks', not by construction.",
+     "severity": "minor",
+     "location": "Sec. I Contributions bullet 1 and 'Key idea'; Fig. 2 legend and output box; Sec. III-E",
+     "fix": "Reword as 'verified on the emitted file, with a fallback ladder'. Add a guaranteed final fallback, such as drawing every unrouted net with labels, which is trivially exact, and report how often each rung was used."
+    },
+    {
+     "issue": "The LLM critic and the 'visual' channel are emphasized but not supported by the data. Removing the critique gives +4% crossings (n.s.), a text-only critic gives +3% (n.s.), and removing structure hints or rail roles reduces crossings (-12%, -9%). A text-only DeepSeek critic (5.02) beats the default Sonnet visual critic (6.09). Yet Fig. 2 and Sec. III-F present the VLM critic as a core component, and Sec. V-C says no component 'changes crossings significantly' without noting that two removals point in the favorable direction.",
+     "severity": "minor",
+     "location": "Fig. 2 stage 6; Sec. III-F; Sec. V-C; Table III rows '-- structure hints', '-- rail roles'; Table IV",
+     "fix": "State plainly that, within noise, the visual critic gives no measurable benefit and that removing hints or rail roles did not hurt. Consider making the text-only critic the default, which cuts tokens. Report the ablation directions together with run-to-run variance."
+    },
+    {
+     "issue": "Baseline configurations are not analog-appropriate, and the placer and router contributions are not separated. ELK runs layered with direction RIGHT and multi-pin nets star-decomposed (src/n2s/baselines/elk.py); none of this is stated in the paper. LLM-direct is single-shot with no verification feedback, while ANCHOR gets 3 calls. Missing comparisons:\n- an analog-aware method (Hsu and Lin is only 'stood in for' by Rules)\n- a commercial netlist-to-schematic generator (e.g. Virtuoso spiceIn, or Concept Engineering StarVision for SPICE)\n- prior building-block and symmetry recognition (sizing-rules / structure-recognition work by Massier, Graeb et al.; Eick et al.; S3DET; MAGICAL), which the rule engine of Sec. III-A re-implements without citation.",
+     "severity": "minor",
+     "location": "Sec. IV Baselines; Sec. II Related Work; Sec. III-A",
+     "fix": "Document the ELK options, and add ELK with direction DOWN plus 'ELK placement + ANCHOR router' to separate placement from routing gains. Give LLM-direct a 3-call LVS-feedback repair loop to match ANCHOR's call budget. Cite the analog structure-recognition and symmetry-extraction literature, and discuss commercial schematic generation, or include it if licensable."
+    },
+    {
+     "issue": "Runtime is under-reported for a tool meant to be interactive. XL averages 54 min (3,233 s) and peaks at 8.0 h (28,822 s, ag0113, 69 devices), while the paper reports medians (20 min) and a 'long tail' only. Rules alone already takes a median of 238 s on XL, so the Python router dominates.",
+     "severity": "minor",
+     "location": "Sec. V-D 'Cost and runtime'; Fig. 3 right",
+     "fix": "Report mean, median and max per tier, with a per-stage breakdown (CP-SAT, routing, rip-up, verification, LLM). Add a time-capped mode (e.g., 60 s per circuit) and report its quality, so readers can judge practicality."
+    },
+    {
+     "issue": "AnalogGenie representativeness and name informativeness are not discussed. AG topologies are machine-generated and some are electrically odd: in ag1027, M0's drain sits on VIN1 and PMOS M9's drain on VSS, so 'conventions' are ill-defined there. AG uses canonical port names (VIN1, VOUT1, VB1, IB1), which makes the rule-based port classifier unusually reliable on the named runs.",
+     "severity": "minor",
+     "location": "Sec. IV Benchmarks (i); Sec. V-C ('with informative names the rules already recover rails and ports')",
+     "fix": "Add one or two sentences on these properties. Report what fraction of AG circuits pass a basic sanity filter (no floating gates, no PMOS drain on ground). Weight the ALIGN and human-reference results more heavily in the narrative."
+    },
+    {
+     "issue": "There are presentation errors and space is unused.\n- Fig. 1's caption says 32 devices; the netlist and results have 36.\n- The abstract says '3-72 devices' for AG; the minimum is 2.\n- Fig. 1 is printed too small to read device labels, sits above the abstract, and includes the harness-added Weave supply source.\n- Table I's LLM-direct ALIGN entry shows '0.0' crossings averaged over 2 trivial designs, which reads as a win.\n- Table I has no label or convention columns.\n- The body ends early on p.6 (references start mid-page), leaving roughly 0.4-0.5 column unused that could hold a qualitative figure.",
+     "severity": "minor",
+     "location": "Fig. 1; Abstract; Table I; page 6 layout",
+     "fix": "Correct the device count and range. Make Fig. 1 a full-width figure* or crop it to the OTA core, and remove the added source. Footnote or dash the LLM-direct ALIGN entry. Add Labels and Conv. columns to Table I. Use the freed space for a gallery figure (ANCHOR vs Rules-BoN vs human reference on one transistor-level circuit), including one failure case."
+    }
+   ],
+   "questions_to_authors": [
+    "If the selection score weights a label like a crossing, or if ANCHOR is compared with Rules-BoN at equal label count, does any significant ALIGN advantage remain? What happens with a no-LLM 'label all named bias/clock/port nets' candidate added to Rules-BoN?",
+    "The Fig. 1 netlist contains both 'D1' and 'd1'. Under SPICE (case-insensitive) semantics the gates of m12/m15/m12s/m15s should connect to the m5 diode node, but in your drawing they form an isolated net. Do you agree that this drawing is not equivalent to the netlist? How many other benchmark netlists contain case-only name clashes?",
+    "Does your exactness check verify instance names and external net names, or only unlabeled connectivity? In the SC-filter drawing, the ports vbiasp1, vbiasp2 and vbiasn do not appear. How many ANCHOR and baseline drawings drop or rename port terminals?",
+    "What are the ALIGN results (paired mean and median, sign counts) after removing al_powertrain_binary, exact duplicates (five_transistor_ota_Bulk, high_speed_comparator_charge_flow, telescopic_ota_guard_ring) and designs with 3 or fewer devices?",
+    "Has either VLM judge been validated against human preference, for example on Circuits-LTSpice human drawings vs tool drawings? Why did the GPT-6 judge produce no ties at all vs Weave, and did Weave renderings shown to the judges include the harness-added VSUPPLY_0 source?",
+    "How many distinct drawings do the 4 CP-SAT seeds of Rules-BoN produce on average? What is the run-to-run standard deviation of ANCHOR crossings on the 45-circuit subset? Identical netlists such as high_speed_comparator and its charge_flow copy give different results.",
+    "Why is ANCHOR's candidate pool not a superset of Rules-BoN's? That would remove the anonymized-name regression (8.3 vs 6.2 crossings).",
+    "What is the per-stage runtime breakdown? The worst case is an 8-hour run on a 69-device circuit. Does a 60 s time-capped mode retain most of the gain over Weave?",
+    "Do the drawings show device parameters (W/L, multiplier, R/C values)? How would you handle parallel device arrays (m-factor/bus collapsing) and hierarchical blocks, both of which designers use routinely?"
+   ]
+  }
+ },
+ {
+  "source": "reviewer-llm-eval",
+  "result": {
+   "scores": {
+    "novelty": 3,
+    "technical_quality": 3,
+    "evaluation": 3,
+    "clarity": 4,
+    "overall": 3
+   },
+   "decision": "borderline",
+   "summary": "ANCHOR turns a SPICE netlist into an editable draw.io schematic. An LLM produces a validated JSON \"schematic intent\": rail and port roles, blocks, block order, symmetry, relations and which nets to draw as labels. A CP-SAT slot placer and an A* router with negotiated congestion handle all geometry. Every emitted file is re-read and checked for graph isomorphism with the input, with a pitch-enlarging retry ladder. A VLM critic proposes revised intents, and a revision is kept only if it lowers a fixed selection score. The benchmarks are 107 AnalogGenie topologies in four size tiers, 33 ALIGN designs, 52 human-drawn LTspice circuits and 45 anonymized variants. All 237 ANCHOR drawings are exact. Against Weave and ELK, wire crossings drop sharply (AG mean 11.0 vs 61.8 and 106.5; ALIGN mean 3.2 vs 99.5 and 207.7). VLM readers recover netlists better from ANCHOR images, and VLM judges strongly prefer ANCHOR over Weave and ELK. The LLM's own contribution is tested against a matched-candidate Rules-BoN baseline, four backbones and anonymized names. The authors admit it is small on AG and absent on anonymized nets. They claim it halves crossings on ALIGN.\n\nThe deterministic flow and its verification are solid, useful engineering, and the margin over Weave and ELK holds up across metrics and independent judges. However, the paper's LLM-for-EDA framing (title, abstract, contribution 2) overreaches what the authors' own logged analyses show. PAPER_STATS.txt shows that the matched-budget crossing gain on both AG and ALIGN goes with drawing many more nets as labels. If a label counts the same as a crossing, ANCHOR is significantly worse than Rules-BoN on both sets. On circuits where ANCHOR uses no more labels, the gain disappears. The LLM intent is the selected candidate in only 55/107 AG, 21/33 ALIGN and 4/45 anonymized circuits. On anonymized inputs, label eligibility is disabled by a net-name regex, which confounds the stated interpretation of the name-robustness result.\n\nThe VLM-judge results have three problems:\n- The headline \"141 of 142\" leaves out order-dependent ties.\n- Weave's drawings are re-rendered with different symbol artwork.\n- No human data are given.\n\nStatistics come from single runs of a nondeterministic pipeline, with no multiple-comparison correction and no effect sizes. Reported LLM latencies count cached calls (60% of calls) as zero time.\n\nMost of these issues can be fixed with text changes, analyses of existing logs and two or three small controls. With those, this would be a clear accept as a verified, convention-aware schematic generator whose LLM component is honestly scoped.",
+   "strengths": [
+    "Clean split between semantic decisions (LLM intent, validated and schema-checked) and geometry (CP-SAT plus a router with explicit junction rules). Correctness is checked on the emitted draw.io file by an extractor that is independent of the writer, and that file is the actual deliverable, not an internal representation. All 237 drawings are exact, compared with 4/107 for LLM-direct and 3/30 for the re-implemented EEschematic.",
+    "Large, consistent gains over verified prior tools that do not rest only on the authors' own metrics. Weave: 83/1 better/worse on AG crossings with p=1.9e-15, and 94/13 on bends. ELK: 90/0. Two VLM readers recover connectivity better from ANCHOR images (GPT-6 F1 0.610 vs 0.491, p=0.0009). ELK uses the same stencils as ANCHOR yet still loses 120/3 in preference, which partly rules out artwork as the cause.",
+    "The design is careful for an LLM paper. It has a candidate-matched Rules-BoN baseline, a per-component ablation, four backbones, an anonymized-name stress test, human-drawn LTspice references and size tiers up to 72 devices plus real ALIGN designs up to 156. Negative results are reported honestly: crossings statistically equal to Rules-BoN on AG (p=0.36), 17% more area, worse on anonymized nets, preference split 45/37 against Rules-BoN, more bends than Weave on LTspice.",
+    "Paired Wilcoxon tests with better/worse counts. Numbers are produced by scripts from logged results. The example gallery is selected by a fixed rule. All outputs are kept, which supports reproducibility once released.",
+    "A practically relevant problem for the LLM-for-analog ecosystem (AnalogCoder, AnalogGenie and Masala-CHAI all produce netlists that humans must review). The editable draw.io output is directly usable."
+   ],
+   "weaknesses": [
+    {
+     "issue": "The matched-budget LLM gain is confounded with net labels, and the paper understates this. The text says labels account for 'part of' the crossing reduction. The authors' own analysis says they account for all of it.\n- ALIGN: ANCHOR draws 8.58 label instances per design vs 2.76 for Rules-BoN. Crossings+labels are 11.76 vs 9.18, so ANCHOR is better/worse on 3/13 designs (p=0.03, i.e., worse). On the 19 designs where ANCHOR uses no more labels, crossings are 3.21 vs 3.58 (2/1).\n- AG: crossings+labels are 15.02 vs 11.55, better/worse 11/66 (p=3e-9). On the 56 label-matched circuits, crossings are 12.55 vs 11.73 (9/19, p=0.13).\n- Break-even weight: a label must cost less than about 0.56 crossings (ALIGN) or about 0.05 crossings (AG) for ANCHOR to come out ahead. The selection score charges only 0.3 per label (agent.py:183), so selection systematically favours label-heavy LLM candidates.\nAs written, the abstract's 'the LLM intent halves crossings on real designs' and the conclusion's 'it helps most on real, semantically named designs' are not supported.",
+     "severity": "major",
+     "location": "Abstract l.13-14; Intro contribution 2 (intro.tex l.42-44); Sec. V-A 'What the LLM adds at matched budget' (experiments.tex l.76-82); Conclusion l.6-8; Table I (no label column); PAPER_STATS.txt '--- labels analysis'",
+     "fix": "Report the crossings+labels and label-matched-subset analyses in Sec. V-A, and add a label column to Table I (the numbers are already in RESULTS.md). Rephrase the abstract, e.g., 'the LLM intent trades wire crossings for net labels: on ALIGN, crossings halve while label count triples'. Run two cheap controls on ALIGN and the 45-circuit subset: (i) ANCHOR with intent label_nets stripped; (ii) Rules-BoN plus a deterministic label policy, e.g., label every eligible bias/clock net, or label the eligible nets that problem_report() lists in the most crossing pairs. Use the same 4-candidate budget and score. Also report results for selection-score label weights {0.3, 0.6, 1.0}."
+    },
+    {
+     "issue": "The LLM intent often loses the candidate selection, and the pool design wastes the budget. Per PAPER_STATS '--- intent usage', the final drawing comes from an LLM intent in only 55/107 AG, 21/33 ALIGN, 27/50 LTspice and 4/45 anonymized circuits. Critic revisions are accepted in 36/214 AG rounds (28 circuits) and 11/66 ALIGN rounds. In every other case, ANCHOR returns its single default candidate, which uses seed 0 (agent.py:267-269) and is therefore essentially the Rules output. Rules-BoN, by contrast, keeps 4 rule seeds (run_bench.py:79-86). This explains why anonymized ANCHOR equals single-candidate Rules (8.29 vs 8.36). None of these rates are reported. The critique ablation ('ANCHOR (plan)' row and '-- critique' in Table III) is also budget-confounded: removing the critic removes 2 of 4 candidates. The agent_bon resampling control is implemented in run_bench.py but not reported.",
+     "severity": "major",
+     "location": "Sec. III-F (method.tex l.95-98); Table I 'ANCHOR (plan)' row; Table III '-- critique'; Sec. V-C text (experiments.tex l.151-153); Sec. V-D anonymized (l.186-188)",
+     "fix": "Report intent-selection and critic-acceptance rates (one sentence plus a column in Table IV). Give ANCHOR vs Rules-BoN conditional on the LLM intent being selected. Evaluate a union pool (LLM candidates plus the remaining budget filled with rule seeds), which by construction dominates Rules-BoN on the selection score. Report agent_bon (plan resampled 3 times, no critic) as the matched control for the critique loop."
+    },
+    {
+     "issue": "The anonymized-name interpretation is confounded by the label-eligibility rule, and the method describes that rule inaccurately.\n- validate_intent keeps an intent label net only if classify_port(n) is not None (agent.py:135-138). classify_port returns None for any name matching ^(net|n|node|_n|_u|x)\\d+$ (recognize.py, _INTERNAL).\n- So after renaming to n1, n2, ..., neither the LLM nor island auto-bridging can draw any net as a label. The ANCHOR mechanism identified in the label weakness above is switched off by design.\n- The stated explanation ('the LLM's guesses about roles and blocks are less reliable') is therefore not separated from 'the label channel is closed'.\n- The method says 'only externally named nets may be drawn as labels'. In practice, any net whose name does not look like net12 or n3 qualifies. In Fig. 1, the internal bias node D1 is drawn as labels in six places.",
+     "severity": "major",
+     "location": "method.tex l.36-39; experiments.tex l.182-188 (Anonymized names); Limitations l.206-207; Fig. 1",
+     "fix": "State the eligibility rule exactly: it is a regex on net names. Re-run the 45 anonymized circuits with label eligibility taken from the original names, or from the ports the LLM declares, so the two effects separate. Alternatively, report the anonymized comparison on crossings+labels. Rewrite the explanation in l.186-188 accordingly."
+    },
+    {
+     "issue": "The VLM-as-judge results need validity controls.\n(a) A score of 0.5 merges explicit 'tie' answers with votes that flip with order (evals.py:61-67). Grok gives 0.5 on 38/90 Weave pairs, 56/90 ELK pairs and 60/90 Rules-BoN pairs; GPT-6 gives 0.5 on 38/90 Rules-BoN pairs. 'Prefer in 141 of 142 decisive comparisons' leaves out 38 non-decisive Grok judgments; Grok's win rate counting ties is 77.8%. Table II hides ties entirely. In RESULTS.md, the 95% CI is computed on decisive votes only while the point estimate includes ties (Grok vs ELK: 65.6% with CI [76, 98]%).\n(b) Rendering confound: Weave's .asc is re-drawn with the authors' 'approximate LTspice artwork' (weave.py _art: 3-terminal MOS, supplies as text flags). ANCHOR uses its own stencils with local supply symbols. The prompt line 'Ignore differences in symbol artwork' acknowledges the difference but does not control it.\n(c) The judges are not validated against designers, yet readability is the paper's central claim. scripts/make_human_study.py exists, but the study is listed as 'in preparation'.",
+     "severity": "major",
+     "location": "Abstract l.11-12; Intro contribution 4 (l.49-50); Sec. IV Metrics (c) (experiments.tex l.53-56); Table II and its caption; Sec. V-B (l.111-113); Limitations l.205-206",
+     "fix": "From the stored votes in evals.jsonl, report for each judge and pair: explicit-tie rate, order-consistency rate and first-position pick rate. Show win/tie/loss in Table II, and give the tie-inclusive win rate with a bootstrap CI in the abstract. Name ELK (same stencils) as the artwork control. On 30 circuits, re-render Weave's geometry with ANCHOR's stencils, or ANCHOR's with the LTspice artwork, and re-judge. Run a small human study (3-5 analog designers, about 40 pairs: ANCHOR vs Weave and ANCHOR vs Rules-BoN) and report judge-human agreement (Cohen's kappa)."
+    },
+    {
+     "issue": "Statistical rigor is limited.\n- Every configuration is run once, and the pipeline is nondeterministic. CP-SAT uses 2-4 search workers with a 10 s wall-clock limit (place.py:321-323; N2S_CPSAT_WORKERS=2 in launch_final.sh), and jobs run concurrently in thread pools. Ablation point estimates swing from -12% to +7% with no significance, which is about the size of the claimed LLM effects. No run-to-run variance is reported.\n- No multiple-comparison correction. There are at least 24 paired AG tests and 33 ablation tests. The only 'wins' over Rules-BoN on AG bends (p=0.027) and in the ablation (p=0.024) would not survive Holm correction.\n- No effect sizes or CIs. Means of heavy-tailed counts dominate: ALIGN Weave has mean 99.5 but median 3.\n- The abstract compares unpaired means over different sets: Weave over its 31 exact designs, ANCHOR over 33.\n- Backbone differences ('20% fewer crossings') are not tested.\n- ALIGN bends -22% vs Rules-BoN has no test.\n- The ALIGN set includes designs with a single device.",
+     "severity": "major",
+     "location": "Sec. IV Metrics (experiments.tex l.55-56); Sec. V-A (l.70-82); Table III caption; Sec. V-D Backbones (l.177-180); Abstract l.10-11; Table I header 'ALIGN (1-156, 33)'",
+     "fix": "Repeat ANCHOR and Rules-BoN 3 times (different CP-SAT seeds and LLM sample_id, or single-worker deterministic CP-SAT) on ALIGN and the 45-circuit subset, and report mean ± sd. Use Holm-adjusted p-values. Add Hodges-Lehmann paired median differences with bootstrap CIs, or the matched-pairs rank-biserial correlation. Report paired means on the intersection of exact designs, and put medians in the abstract. Add Wilcoxon tests for the backbone comparisons. List or exclude ALIGN designs with fewer than 5 devices."
+    },
+    {
+     "issue": "Cost and runtime reporting is biased.\n- 192/321 main AG LLM calls (and 90/135 ablation calls) are served from an on-disk cache. run_agent counts cached latency as 0 (agent.py:296). The reported 'LLM 2.5-92 s', Table IV 'LLM s' and the '7× the latency' claim are therefore underestimates, and wall time excludes real API time for those calls. For tier S, the claim that wall-clock time is not dominated by the LLM may not hold with live calls.\n- Weave/ELK/LLM-direct rows were merged from earlier runs (launch_final.sh merge()), so wall times were measured under different load. Hardware and concurrency are not reported.\n- Only medians are given in the text. The XL mean is 54 min and the max is 8 h (28,822 s).\n- Compute is not matched even though candidates are: on tier L, ANCHOR's non-LLM time is about 234 s vs 140 s for Rules-BoN.\n- No $ cost is given, although llm.py contains a price table.",
+     "severity": "major",
+     "location": "Sec. V-D 'Cost and runtime' (experiments.tex l.197-201); Table IV LLM s column; Sec. V-D Backbones l.179-180",
+     "fix": "Recompute latency using the original latencies stored in the cache files, or re-time 10 circuits per tier with the cache disabled. State the hardware, the number of parallel jobs and the CP-SAT worker count. Report mean, median and max per tier, plus $ per schematic (and the judge/reader evaluation cost). Add a time-matched Rules-BoN (e.g., 8 seeds) next to the candidate-matched one."
+    },
+    {
+     "issue": "'Correct by construction' and 'can never break correctness' overstate the guarantee. The safe-mode ladder stops at the last pitch even when the isomorphism check still fails (agent.py:212, `or k == len(PITCH_LADDER)-1`). Selection scores a non-exact candidate at 1e9 but still returns it if nothing exact exists. Correctness is verified and empirically 237/237; it is not guaranteed.",
+     "severity": "minor",
+     "location": "Intro l.34-35 and contribution 1 (l.39-41); Sec. III-E (method.tex l.86-88); Conclusion l.3-6",
+     "fix": "Add a terminal fallback that is always exact (e.g., draw every non-rail net as labels) and state it. Otherwise, reword to 'verified on the emitted file; all 237 benchmark drawings exact'."
+    },
+    {
+     "issue": "The end-to-end LLM baseline is weak. LLM-direct is a single shot with no verifier feedback (baselines/llm_direct.py), while ANCHOR gets 3 calls plus a verifier. EEschematic is re-implemented and run with the authors' endpoint. The claim that end-to-end drawing 'fails at scale', used to motivate confining the LLM, rests partly on this weaker setup.",
+     "severity": "minor",
+     "location": "Sec. IV Baselines (experiments.tex l.38-40); Sec. V-A Exactness (l.66-68); Table IV 'Direct' column",
+     "fix": "Add LLM-direct with up to 2 repair rounds fed with the extractor's connectivity diff (3 calls, matched), on S and M. Say which LLM was used for the EEschematic re-implementation and how it differs from the original setup."
+    },
+    {
+     "issue": "The backbone and visual-critic claims are not supported or justified.\n- The default backbone, Sonnet 5 (6.09 crossings), is second-worst. A text-only DeepSeek critic (5.02) beats it, and the '-- visual' ablation is not significant (+3%, p=0.64). So there is no evidence that the image channel the pipeline figure emphasizes helps.\n- GPT-6-astra serves as backbone, reader and judge.\n- The Opus 5.5 reader is from the same vendor as the Sonnet critic.",
+     "severity": "minor",
+     "location": "Fig. 2 stage 6; Sec. III-F; Table IV; Sec. V-D (experiments.tex l.177-180); Table III '-- visual'",
+     "fix": "State plainly that the visual channel showed no measurable benefit. Justify the default backbone (cost?) or rerun the main ALIGN result with the best backbone. Note the vendor overlap among backbone, reader and judge, and add one reader or judge from a vendor not used elsewhere."
+    },
+    {
+     "issue": "The selection-score weights are not given (agent.py:183: crossings 1, bends 0.2, wirelength 0.001, conventions 10, hard violations 5, labels 0.3, plus an area term). Yet the score defines both 'matched budget' and the label trade-off. The claim that the LLM 'can only improve on the deterministic flow' holds only for this score. On the reported metrics, ANCHOR is worse than Rules on area (22/60, p=3.8e-7) and on convention score (0.92 vs 0.96, p=0.0005).",
+     "severity": "minor",
+     "location": "Sec. III-F (method.tex l.95-98); Sec. V-C (experiments.tex l.153-155)",
+     "fix": "Give the formula with its weights in Sec. III-F. Qualify the claim as 'improves the selection score'. Add a sensitivity check on the label and convention weights, which can be run cheaply by re-selecting among the logged candidates."
+    },
+    {
+     "issue": "Some independent metrics are reported selectively or without a baseline.\n- Reference agreement has no chance level. ELK scores 0.500, which is about chance, and the metric is not mirror-invariant. ANCHOR equals Rules-BoN on it (0.593 vs 0.597).\n- For visual round-trip, the text cites ANCHOR's 40% exact read-back vs Weave and ELK but omits Rules-BoN's 42%.\n- The reader prompt names nodes from drawn labels, which may favour label-heavy drawings; this is not discussed.",
+     "severity": "minor",
+     "location": "Sec. V-B (experiments.tex l.108-115); Table II",
+     "fix": "Report reference agreement for a random placement and a flip-invariant version. Add exact read-back rates for all methods to Table II. Add one sentence on the possible effect of labels on readers."
+    },
+    {
+     "issue": "Presentation problems.\n- Fig. 1 is unreadable at print size: device names and crossings cannot be seen. It is also placed above the abstract, which is non-standard.\n- Table II mixes three circuit sets (60, 90 and 52 circuits) without per-column n.\n- Table I gives only means, with no labels column and no count of exact drawings behind each mean.\n- 'Rules ... stands in for building-block methods [Hsu & Lin]' is unsupported, since Hsu & Lin use RL placement.\n- 'No prior work measures readability at scale with independent judges' is unverifiable as stated.\n- Analog-CAD reviewers will expect at least a comment on commercial netlist-to-schematic generators.",
+     "severity": "minor",
+     "location": "Fig. 1 / intro.tex l.4-12; Table I, Table II; experiments.tex l.39-40; intro.tex l.27-28",
+     "fix": "Use zoomed crops with crossings highlighted, and move the figure below the abstract. Add n and tie columns to Table II, and labels and medians to Table I (space can come from merging Table IV into text). Soften the Hsu & Lin and 'no prior work' sentences. Add one sentence on commercial schematic generators."
+    }
+   ],
+   "questions_to_authors": [
+    "If label_nets are removed from the LLM intent, or if Rules-BoN gets a simple deterministic label policy at the same 4-candidate budget, does any of the ALIGN crossing gain (3.2 vs 6.4) remain? PAPER_STATS shows ANCHOR losing 3/13 on crossings+labels, and only 2/1 on the 19 label-matched designs.",
+    "Of the 0.5 preference scores (Grok: 38/90 vs Weave, 56/90 vs ELK, 60/90 vs Rules-BoN), how many are explicit 'tie' answers and how many are order-inconsistent A/A or B/B votes? What is each judge's first-position pick rate?",
+    "In 52/107 AG and 41/45 anonymized circuits the final ANCHOR drawing is the default seed-0 candidate. Why not fill the rest of the budget with rule seeds, so ANCHOR can never fall below Rules-BoN? What does the implemented agent_bon variant give?",
+    "How stable are the headline LLM-vs-Rules-BoN comparisons across repeated runs? CP-SAT runs with several workers under a wall-clock limit, and jobs ran concurrently.",
+    "What is the per-schematic LLM latency and wall time with the cache disabled, and on what hardware and concurrency were all wall times measured, including the baseline rows merged from earlier runs?",
+    "Weave receives helper VSUPPLY sources that are later hidden. Are the wires that attached to them kept in Weave's crossing, bend and wirelength counts and in the rendered images (possibly as stubs)? How much of Weave's crossing count involves those wires?",
+    "Why is Sonnet 5 the default backbone when the text-only DeepSeek critic (5.02) and GPT-6-astra (4.89) both draw fewer crossings, and the visual-critic ablation shows no measurable effect?",
+    "Is there an always-exact fallback if the last ladder pitch fails? If not, should 'correct by construction' be reworded?",
+    "Do you have any human-designer judgments, even a pilot from make_human_study.py, to check whether the GPT-6 and Grok preferences agree with designers?"
+   ]
+  }
+ },
+ {
+  "source": "reviewer-kill",
+  "result": {
+   "scores": {
+    "novelty": 2.5,
+    "technical_quality": 3,
+    "evaluation": 2.5,
+    "clarity": 3.5,
+    "overall": 2.5
+   },
+   "decision": "weak reject",
+   "summary": "ANCHOR turns flattened SPICE netlists into editable draw.io schematics. An LLM writes a validated JSON \"schematic intent\" (rail and port roles, blocks and their order, symmetry, relations, nets to draw as labels). A CP-SAT placer and an A* router with junction rules realize the intent. A fixed score picks the best of 4 candidates: the default rules intent, the LLM plan and 2 critic revisions. The emitted file is re-read and checked for graph isomorphism with the input. Results: every ANCHOR drawing passes the check on 107 AnalogGenie (AG), 33 ALIGN and 52 LTspice circuits. AG crossings fall 82% vs Weave and 90% vs ELK. VLM readers and judges favor ANCHOR over Weave and ELK. At matched candidate budget, the LLM halves crossings on ALIGN but has no effect on AG or on anonymized netlists.\n\nSTRONGEST CASE FOR REJECTION. Each argument gets a verdict and what would defeat it.\n\nK1. The LLM contribution is a net-label selector, not semantic placement. Verdict: HOLDS.\n- Label use vs Rules-BoN, from the authors' own logs (results/PAPER_STATS.txt): ANCHOR draws 4.0 vs 0.4 label instances per AG circuit and 8.6 vs 2.8 per ALIGN design.\n- Counting labels with crossings, ANCHOR is worse: AG 15.0 vs 11.6 (66 worse / 11 better, p=3e-9); ALIGN 11.8 vs 9.2 (13/3, p=0.03).\n- Where ANCHOR adds no labels, it has no crossing advantage: AG n=56, 12.6 vs 11.7; ALIGN n=19, 3.2 vs 3.6.\n- 10 of the 12 ALIGN wins coincide with added labels. Spearman rho between the label difference and the crossing difference is -0.68 on ALIGN.\n- The selection score charges a label 0.3 of a crossing. Rules-BoN can never choose label nets.\n- The eligible nets are ones a name regex already classifies, so a short rule may reproduce the gain.\n- The default (rules-only) intent wins outright on 52/107 AG, 12/33 ALIGN and 41/45 anonymized circuits. Critic revisions are accepted about 17% of the time.\n- Caveat: conditioning on the LLM's label choice is post hoc, so this is strong but not causal evidence.\n- To defeat: add a Rules-BoN baseline with a label rule, at matched candidates and matched wall time; add an \"ANCHOR minus label nets\" ablation; run VLM or human preference of ANCHOR vs Rules-BoN on ALIGN.\n\nK2. The visual evidence vs Weave is confounded. Verdict: HOLDS for Weave, FAILS for ELK.\n- Weave's .asc is re-rendered without junction dots. By my count, the median M-tier Weave drawing has about 26 junctions where LTspice would show a dot, yet the reader prompt says crossings without a dot are unconnected.\n- Every Weave image keeps an orphan VDD stub and ground flag from the removed helper source, plus unlabeled port stubs.\n- ELK uses the authors' own symbols and renderer, so ANCHOR-vs-ELK judgments stand.\n- To defeat: re-render Weave faithfully and re-run the round-trip and preference tests.\n\nK3. \"Verified/exact\" is weaker than claimed. Verdict: HOLDS, cheap to fix.\n- The isomorphism check matches only device kind and gnd/vdd/sig class. Device names and port names are not anchored.\n- Correctness comes from verify-and-retry plus a label fallback, not from construction.\n- To defeat: re-check all emitted files with anchored isomorphism.\n\nK4. Novelty vs Weave, Hsu & Lin, EEschematic and Schemato. Verdict: PARTLY HOLDS.\n- Verification and the safe-mode ladder come from Weave.\n- Block-aware placement scored on crossings and bends is Hsu & Lin's formulation. It is not compared; \"Rules stands in\" is only asserted.\n- The pattern of an LLM emitting relations for a solver is TOPCELL/Holodeck.\n- Industrial netlist-to-schematic tools and patents are not discussed.\n- New: an exact CP-SAT encoding of rails, stacks and mirror axes, plus a junction-aware router and file-level verification, at scale, with a multi-judge protocol. That is a credible DAC contribution if framed that way.\n- The argument FAILS against Schemato and EEschematic: end-to-end LLM drawing breaks (LLM-direct exact on 4/107; EEschematic on 3/30), consistent with their own papers.\n- To defeat: a differences table, Hsu & Lin's block-compliance metric, and positioning against commercial tools.\n\nK5. The gains over the baselines are gamed by labels or outliers. Verdict: FAILS.\n- Even counting every ANCHOR label as a crossing and ignoring Weave's labels: AG 15.0 vs 61.8, and 5.3 vs 21.1 on the 30 ALIGN designs Weave draws exactly, excluding the outlier.\n- The LLM-free Rules flow (0.5 labels per circuit) already gets 14.2 vs 61.8 crossings (paired 83/1 for ANCHOR).\n- The headline \"99.5 to 3.2\" is still inflated. 2,454 of Weave's 3,086 ALIGN crossings come from one 63-device, 8-net circuit, and the means are taken over different subsets.\n- To defeat: report medians and common-subset means.\n\nK6. Runtime. Verdict: PARTLY HOLDS.\n- XL tier: median 20 min, mean 54 min, maximum 8 h for at most 72 devices. Wall time grows about as n^2.7.\n- Median wall time is 1.3-4.4x that of Rules-BoN, so matched candidates is not matched compute.\n- Reported Weave times include the authors' evaluation and PNG rendering, and come from a different batch run with concurrent jobs.\n- The argument fails for S and M tiers and for one-shot offline use.\n- To defeat: isolated, generation-only timing with a breakdown; a compute-matched Rules-BoN; a time cap.\n\nK7. Generality. Verdict: PARTLY HOLDS.\n- Rails, ports and label eligibility depend on name regexes.\n- With anonymized nets, the setting the paper uses to motivate the work, ANCHOR is significantly worse than Rules-BoN (8.3 vs 6.2 crossings, p<1e-3).\n- Input is flattened only, at most 156 devices; output is draw.io only.\n- The ALIGN median design has 10 devices.\n- HSPICE case-insensitivity is not handled: the Fig. 1 design splits D1 and d1 into two nets.\n\nK8. No human evidence. Verdict: HOLDS.\n- To defeat: a small designer study plus a measure of how well the VLM judges agree with humans.\n\nBOTTOM LINE. The deterministic convention-aware flow is a real and robust improvement over Weave and ELK on transistor-level circuits. The paper's distinguishing claim, that LLM semantic intent improves readability at matched budget, is not supported once labels are controlled. Several evaluation pipelines also contain confounds. Fixing K1-K3 (mostly re-analysis plus one cheap baseline) and reframing could make this an accept. As submitted: weak reject.",
+   "strengths": [
+    "Sound decomposition with demonstrated isolation of correctness from the LLM: the LLM never emits geometry, every candidate is re-read from the emitted draw.io file and checked, and all 237 drawings (4 backbones, anonymized variants) pass. Weave itself fails on 2-3 ALIGN designs.",
+    "The deterministic convention-aware core gives large and robust gains over verified prior work on transistor-level circuits. AG crossings: 11.0 vs 61.8 (Weave) and 106.5 (ELK), paired 83/1 and 90/0; bends 38% lower; wirelength 53% lower than Weave. The gain survives adversarial label accounting (ANCHOR crossings plus labels 15.0 vs Weave crossings alone 61.8) and holds for the LLM-free Rules flow (14.2 crossings).",
+    "Unusually serious controls for an LLM-for-EDA paper: a matched-candidate Rules-BoN baseline, anonymized net names, per-component ablations, four backbones, and honest reporting of negative results (no LLM gain on AG or anonymized inputs; Weave more compact on LTspice; ANCHOR uses 17% more area).",
+    "Evaluation goes beyond self-optimized geometry: visual round-trip with two VLM readers, blind pairwise preference in both orders with judges from two vendors, and agreement with human reference drawings. Scale (192 circuits plus 45 variants, up to 156 devices) far exceeds EEschematic (3 circuits).",
+    "Practical output: editable diagrams.net files with wires attached to pins and junctions, checked independently of the writer. Cost is reported (calls, tokens, LLM latency).",
+    "Strong artifact discipline: all outputs and per-circuit metrics are released, gallery examples were selected by a fixed rule, a 'Content Generated by AI' disclosure is included, and the body fits the 6+1 page limit."
+   ],
+   "weaknesses": [
+    {
+     "issue": "The matched-budget LLM gain is explained by drawing more nets as labels, not by semantic placement. The paper says labels account for 'part' of the crossing reduction, but the authors' own logged analysis shows they account for essentially all of it. ANCHOR uses 4.0 vs 0.4 label instances per AG circuit and 8.6 vs 2.8 per ALIGN design. Crossings plus labels are worse for ANCHOR: AG 15.0 vs 11.6 (66 worse / 11 better, p=3e-9); ALIGN 11.8 vs 9.2 (13/3, p=0.03). On circuits where ANCHOR adds no labels, it is not better: AG n=56, 12.55 vs 11.73 (9 better / 19 worse); ALIGN n=19, 3.21 vs 3.58. 10 of the 12 ALIGN wins are circuits where ANCHOR added labels, and Spearman rho between the label difference and the crossing difference is -0.68. The selection score charges a label 0.3 of a crossing, and Rules-BoN candidates can never choose label nets, so 'matched budget' is not a matched action space. Eligible nets are exactly those the name regex classify_port() already recognizes (e.g., vbiasp, vbiasn, on_d[*], IB1-IB4), so a trivial rule might do as well. ANCHOR's final drawing is simply the default rules intent in 52/107 AG and 12/33 ALIGN circuits. Note that the subset analysis is post hoc, so this is strong but not causal evidence.",
+     "severity": "major",
+     "location": "Abstract (last sentence); Sec. I Contributions bullet 2; Sec. V-A 'What the LLM adds at matched budget'; Table I ALIGN column; src/n2s/agent.py score() (0.3*n_labels) and validate_intent() label_nets; results/PAPER_STATS.txt '--- labels analysis'",
+     "fix": "(a) Add a 'Rules-BoN+L' baseline: the same 4 seeds, with label nets chosen by a fixed rule (e.g., nets that classify_port marks bias/clk/in/out and that have fan-out >= 3), selected with the same score. Also run Rules-BoN at ANCHOR's wall time (e.g., 8-16 seeds) on ALIGN. (b) Add an 'ANCHOR - label nets' ablation on ALIGN and on the 45-circuit subset. (c) Put label instances and distinct label nets in Table I, and report the label-controlled analysis already in PAPER_STATS. (d) Run the existing preference judges on ANCHOR vs Rules-BoN for the 33 ALIGN designs (~132 calls). If (a) matches ANCHOR, rewrite the abstract and title to say the LLM chooses roles and label nets, and lead with the deterministic flow."
+    },
+    {
+     "issue": "The visual evaluation against Weave is confounded by how the authors re-render Weave's output. (1) The converted Weave drawings contain no junction dots at all: ag2504 has 0 junction cells vs 12 for ANCHOR and 10 for ELK. LTspice shows a dot wherever three or more wire ends meet or a wire end lands on another wire. By my count from the logged .asc files, the median Weave drawing has about 26 such dot-less junctions in tier M and about 2 in tier S. Meanwhile the round-trip reader prompt states that wires crossing without a dot are not connected. (2) The removed helper supply source leaves an orphan VDD stub and a ground symbol in every image (e.g., ag2481, ag2504). (3) Open-port nets (VIN1, VB1, ...) appear as unlabeled stubs, because the input netlists have no sources on their ports while ANCHOR draws named port terminals. (4) Weave's symbol artwork differs. GPT-6-astra's 90/0 preference over Weave and the round-trip F1 gap may partly reflect these artifacts. The ELK comparison uses the same renderer and symbols and is not affected.",
+     "severity": "major",
+     "location": "Sec. IV Baselines (Weave adaptation); Sec. V-B; Table II; Abstract ('141 of 142', 'VLMs read its images back... more accurately'); src/n2s/baselines/weave.py asc_to_schematic() and run(); src/n2s/render.py",
+     "fix": "Re-render Weave with LTspice's junction-dot rule. Remove the helper source's FLAGs and wires before rendering. Add FLAG/IOPIN labels for named ports, or feed Weave port sources. Ideally render Weave's geometry with the same stencils. Then re-run the round-trip test (60 circuits x 2 readers) and preference (90 x 2 orders x 2 judges) and report both versions. State in the caption that all methods use the same renderer and dot rule."
+    },
+    {
+     "issue": "'Exact' means unanchored graph isomorphism, which is weaker than the 'LVS-style' and 'correct by construction' claims. equivalent() labels nodes only by device kind and gnd/vdd/sig net class. Device instance names, port names and label text are never matched. So swapped labels on symmetric nets (vinp/vinn, outp/outn), swapped names within a matched pair, or missing port names (Weave's unlabeled stubs) all pass as exact. For the differential circuits the paper targets, such swaps are undetectable symmetries of the graph. Correctness also comes from verify-and-retry plus a label fallback (labels connect by name), not from construction. When all ladder steps fail, _realize_intent() returns the last drawing anyway.",
+     "severity": "major",
+     "location": "Sec. III-E; Sec. IV Metrics; Fig. 2 ('exact by construction'); Sec. I contribution 1; Abstract; src/n2s/graph.py equivalent(); src/n2s/agent.py _realize_intent()",
+     "fix": "Re-run the checker on all released .drawio files with anchored isomorphism: device instance names and named port/label nets as node labels, with label text required to equal the input net name. Report anchored exactness for every method; no regeneration is needed. Replace 'correct by construction' with 'verified on the emitted file'. Specify a guaranteed-exact fallback, e.g., an all-label drawing, for the case where every ladder step fails."
+    },
+    {
+     "issue": "The ALIGN headline numbers are driven by one outlier and computed over different subsets. Weave's 99.5 is averaged over its 31 exactly drawn designs, and 2,454 of its 3,086 crossings come from al_powertrain_binary (63 devices on 8 nets). Without that circuit Weave averages 21.1 (median 3). ELK's 207.7 is dominated by powertrain_binary (3,323) and test_vga (2,762). ANCHOR's 3.2 includes test_vga (50 crossings), which Weave's mean excludes; on the common 31 designs ANCHOR averages 1.45. The set is also mostly small: 15 of 33 designs have at most 9 devices, only 7 have 20 or more, the median is 10, and 11 of the 31 paired comparisons with Weave are 0-vs-0 ties. The like-for-like gap remains large (21.1 vs 1.5), but the abstract's magnitude is misleading.",
+     "severity": "major",
+     "location": "Abstract ('from 99.5 and 207.7 to 3.2 per real design'); Sec. I contribution 4; Table I ALIGN column; Sec. V-A 'Readability vs. prior tools'",
+     "fix": "Report ALIGN results on the common exact subset, with medians or geometric means and a per-design scatter. State the sensitivity to the one outlier. Add a row for the designs with at least 15 devices. Rephrase the abstract, e.g., 'median 0 vs 3 crossings; 1.5 vs 21 on average excluding one degenerate 63-device array'."
+    },
+    {
+     "issue": "Runtime is high and its measurement is confounded. Tier XL: median 20 min, mean 54 min, maximum 8.0 h (ag0113, 69 devices; Rules-BoN also 8.0 h, Rules 4.3 h). The maximum is not reported. Fitting the logged times gives wall time growing about as n^2.7, vs about n^2.2 for Weave. The 'wall' field in run_bench.py also covers evaluate() (VF2 isomorphism, all-pairs crossing count), draw.io serialization and PNG rendering, for every method. So 'Weave: 0.6 s to 6.4 min' is mostly the authors' evaluation pipeline, not Weave. Baseline rows were merged from an earlier batch (launch_final.sh), and runs used 6-8 concurrent workers in one Python process. CP-SAT runs with a 10 s wall-clock limit and 2 workers, so solution quality depends on machine load and is not reproducible. Finally, ANCHOR's median wall time is 1.3-4.4x that of Rules-BoN (ALIGN 50.6 s vs 11.4 s), so the matched-candidate comparison does not match compute.",
+     "severity": "major",
+     "location": "Sec. V-D 'Cost and runtime'; Fig. 3 (right); Sec. V-E Limitations; scripts/run_bench.py run_one(); scripts/launch_final.sh; src/n2s/place.py (max_time_in_seconds, num_search_workers)",
+     "fix": "Time generation only, single-job, on stated hardware, for all methods (a 30-circuit subset suffices). Break the time down into CP-SAT, routing and rip-up, verification and LLM. Use CP-SAT deterministic time or a fixed worker count with a fixed seed. Report the maximum, and a quality-vs-time curve (1/2/4 candidates; 0/2/4 rip-up iterations). Add a wall-time cap with graceful fallback, and a compute-matched Rules-BoN."
+    },
+    {
+     "issue": "There is no human evidence for the central readability claim, and the VLM judges are not calibrated. All independent evidence comes from VLMs, which show many order-dependent ties: Grok-4.6 tied 38/90 vs Weave, 56/90 vs ELK and 60/90 vs Rules-BoN. The only human references are small discrete LTspice circuits, where Weave is more compact (6.7 vs 13.2 bends; 47 of 52 circuits favor Weave) and ANCHOR equals Rules-BoN (0.593 vs 0.597). No judge-human agreement is measured. The teaser shows what crossing counts miss. ANCHOR's 1-crossing drawing uses 25 label instances (Rules-BoN: 0 labels, 5 crossings). It moves the m5 reference diode of the tail mirror into a separate island joined only by 'D1' labels, away from m4. It shows the m13/m14 and m10 bias diodes only through label matching. Rules-BoN keeps these mirrors wired in textbook form.",
+     "severity": "major",
+     "location": "Sec. V-B; Sec. V-E Limitations ('a study with human designers is in preparation'); Table II; Fig. 1",
+     "fix": "Run a small blind study: 3-5 analog designers x 20-30 circuits including ALIGN, ANCHOR vs Rules-BoN vs Weave. Report inter-rater agreement and agreement between the VLM judges and humans. Alternatively, use human-drawn transistor-level references with positional data (AMSnet 2.0) for reference agreement on analog circuits."
+    },
+    {
+     "issue": "Novelty is under-argued against the closest prior work. Weave already provides round-trip verification and the safe-mode ladder, which the paper adopts. Hsu & Lin [15] already formulate analog netlist-to-schematic generation as building-block classification plus placement, scored on block compliance, bends and crossings. They are not compared, and 'Rules ... also stands in for building-block methods [15]' is asserted, not shown. Arsintescu [14] proposed symmetry-based analog visualization. The LLM-emits-relations, solver-executes pattern is TOPCELL/Holodeck. Industrial netlist-to-schematic generation is not discussed: e.g., Virtuoso's netlist-driven schematic generation, Concept Engineering SpiceVision, and template-based analog schematic patents with power-top/ground-bottom and current-flow ordering. Those encode the same conventions. What remains new (an exact CP-SAT encoding, a junction-aware router, file-level verification, scale, and the evaluation protocol) needs to be stated as the contribution.",
+     "severity": "major",
+     "location": "Sec. II 'Netlist to schematic'; Sec. IV Baselines; Sec. I 'Key idea' and Contributions",
+     "fix": "Add a compact table of differences vs Weave, Hsu & Lin, EEschematic and Schemato (input, conventions, verification, editability, LLM role, scale, readability evaluation). Compute Hsu & Lin's block-compliance metric on Rules and ANCHOR outputs, or redraw their published example circuits. Cite and position against commercial tools and patents. Drop or justify the 'stands in' claim."
+    },
+    {
+     "issue": "Generality and name dependence. Rails (is_supply/is_ground), ports and label eligibility (classify_port), and the signal-flow metric all depend on name regexes. On anonymized netlists, the generator/reader setting the paper uses as motivation, ANCHOR is significantly worse than matched-budget Rules-BoN: 8.29 vs 6.22 crossings (3 better / 21 worse, p<1e-3). The default intent wins in 41/45 circuits, and only 1 of 90 critic revisions is accepted. The experiment also conflates two things. Losing semantics is one. The other is that names like n1, n2 match the internal-net regex, so the validator forbids all intent labels and island bridges. 'Only externally named nets' is likewise implemented as 'any name not matching ^(net|n|node|_n|_u|x)\\d+$', so ALIGN stack-internal nets such as netm5s qualify.",
+     "severity": "major",
+     "location": "Sec. V-D 'Anonymized names'; Sec. III-A, III-B, III-C (Islands); Sec. I motivation; src/n2s/recognize.py classify_port(); src/n2s/agent.py validate_intent()",
+     "fix": "Base label and port eligibility on declared subcircuit ports, fan-out or LLM-declared roles rather than names. Rerun the anonymized set with labels allowed. Add an adaptive budget: give unused candidates back to rule seeds when the LLM intents lose. Otherwise, explicitly narrow the claimed scope to meaningfully named netlists."
+    },
+    {
+     "issue": "Parser bug in the flagship example. Net names are case-sensitive in the parser, but the source is HSPICE, which is case-insensitive. In al_telescopic_ota_with_bias, m5/m4 use 'D1' while the subcircuit port and m15/m12 use 'd1'. These are one net in the real design: the reference current input that biases the tail mirror. The parser splits it, so Fig. 1 draws a circuit whose mirror reference is disconnected from the bias input. 'Both drawings are connectivity-exact' holds only for the mis-parsed graph. The LLM also labels 'D1' in this design. My scan found this case collision only in this one ALIGN design, so aggregate numbers barely change. Separately, the caption says 32 devices; the netlist has 36.",
+     "severity": "major",
+     "location": "Fig. 1 and caption; Sec. III-A ('A parser accepts Berkeley SPICE...'); src/n2s/netlist.py parse_netlist()/_parse_device_line(); examples/al_telescopic_ota_with_bias/netlist_original_hierarchical.sp",
+     "fix": "Case-fold net names for SPICE/HSPICE input (keep case for Spectre). Re-run this design and redo Fig. 1 with the correct device count. Add a regression test for case collisions."
+    },
+    {
+     "issue": "Statistical rigor and ablation design. Each configuration is run once, and runs are nondeterministic (CP-SAT under a wall-clock limit with several workers), so no variance is reported even though the ANCHOR vs Rules-BoN differences are small. Several p-values are borderline (AG bends p=0.027; Opus round-trip vs Weave p=0.038) and uncorrected across about 40 tests. Backbone differences in Table IV are not tested. '- critique (plan only)' has 2 candidates vs 4, which confounds the critic with budget. Critic revisions are re-solved with a fresh seed (seed=rd), so acceptance can reflect reseeding luck. Ablations run only on AG, where the LLM has no effect, while the LLM claim rests on ALIGN. Removing hints (-12%) or rail roles (-9%) lowers crossings, yet both stay in the default method without explanation.",
+     "severity": "major",
+     "location": "Sec. IV ('All runs use a frozen code version'); Table III; Table IV; Sec. V-C; src/n2s/agent.py run_agent() (seed=rd)",
+     "fix": "Repeat ALIGN and the 45-circuit subset 3 times and report mean and standard deviation; check that the ALIGN 12/2 result is stable. Apply Holm correction. Add matched controls: plan plus 2 reseeds of the plan intent instead of critic rounds. Run the intent ablations (including a no-labels ablation) on ALIGN. Explain why hints and rail roles are kept."
+    },
+    {
+     "issue": "Table I and its text mix incomparable subsets and omit unfavorable cells. X/B for LLM-direct (S: 4 circuits; ALIGN: '0.0' over 2 trivial designs) and EEschematic (3 circuits) are means over tiny non-comparable subsets. EEschematic's 'Ex. 20' is over 15 S circuits, while the column header says 30. Weave's ALIGN X covers 31 designs, the others 33. On tiers L (12.8 vs 12.6) and XL (37.5 vs 37.1), ANCHOR has more crossings than Rules-BoN; this is not discussed. The text gives round-trip exact rates for ANCHOR (40%) but omits Rules-BoN's higher 42%. Preference is reported as decisive wins/losses only.",
+     "severity": "minor",
+     "location": "Table I and caption; Sec. V-A; Sec. V-B; Table II caption",
+     "fix": "Mark cells as n/a when exactness is below ~50%, or footnote n per cell. Use common-subset means. Mention the L/XL tiers explicitly. Report Rules-BoN round-trip exactness. Give win rates with ties (e.g., Grok vs ELK 65.6%) alongside decisive counts."
+    },
+    {
+     "issue": "Key parameters and inputs are not disclosed. Missing: Eq. (1) weights w_h, w_v, w_s and the Phi_conv / Phi_intent weights; grid C; the 10 s CP-SAT limit; router costs; 4 rip-up iterations; ladder pitches; island threshold. The selection score is undisclosed: crossings + 0.2*bends + 0.001*WL + 10*(1-conv) + 5*hard + 0.3*labels + area term. The 0.3 label weight is central to K1. The code also passes the Masala-CHAI/AnalogGenie user-message text as the LLM's 'textual description' for AG and anonymized circuits (kept after anonymization) but none for ALIGN/LTspice. The paper does not say this.",
+     "severity": "minor",
+     "location": "Sec. III-C (Eq. 1), III-D, III-E, III-F; Sec. IV LLMs; src/n2s/agent.py score(); src/n2s/datasets.py analoggenie()/anonymize()",
+     "fix": "Add a one-column parameter table. State the exact selection-score weights. State which benchmarks give the LLM a description and what it contains. Add a code and artifact availability statement."
+    },
+    {
+     "issue": "Scope and practicality are narrower than the framing suggests. Output is draw.io only: no LTspice/Xschem/Virtuoso/KiCad output, so drawings cannot enter a simulation or LVS flow, whereas Weave emits LTspice. Hierarchy is flattened and no subcircuit symbols are drawn: AG excludes netlists with subcircuit instances, and the 978-device ALIGN design is excluded. The LTspice set keeps only the 54 of 117 files drawn with basic symbols.",
+     "severity": "minor",
+     "location": "Sec. III-E; Sec. IV Benchmarks; Sec. V-E Limitations",
+     "fix": "Emit LTspice .asc or Xschem .sch from the same grid IR (straightforward), and show one hierarchical design drawn with subcircuit symbols. Otherwise, state the scope (flattened, transistor-level, draw.io) in the abstract."
+    },
+    {
+     "issue": "Some baselines are configured in ways that may weaken them. The EEschematic re-implementation (different LLM endpoint) is not shown to reproduce the original paper's own results on its 3 circuits before reporting 3/30. ELK uses direction RIGHT, star-decomposed hyperedges and rail symbols placed by ELK as nodes joined by edges, without tuning or a top-to-bottom variant. Weave receives open-port netlists without port sources, unlike its LTspice use case.",
+     "severity": "minor",
+     "location": "Sec. IV Baselines; src/n2s/baselines/eeschematic.py, elk.py, weave.py",
+     "fix": "Validate the EEschematic port on its published circuits. Add an ELK DOWN variant with rail and port symbols attached at pins after layout. Feed Weave port FLAGs or sources. Report sensitivity of the headline numbers."
+    },
+    {
+     "issue": "There is no stated separation between development circuits and test circuits. The pilot command documented in scripts/run_bench.py (--set ag_strat --per-tier 8, seed 0) draws the same seeded shuffle as the main benchmark. Its circuits are therefore a subset of ag_main. Heuristics (regexes, weights, router rules) may have been tuned on test circuits.",
+     "severity": "minor",
+     "location": "Sec. IV Benchmarks; scripts/run_bench.py docstring and load_set(); src/n2s/datasets.py stratified()",
+     "fix": "State which circuits were used during development, or report results on a fresh AG sample drawn with a different seed and on a held-out real-design set."
+    },
+    {
+     "issue": "Layout and small factual errors. The teaser figure is placed above the abstract and is illegible at print size (device labels unreadable). The abstract says '3-72 devices', but the AG set spans 2-72. 'Content Generated by AI' is fine, but the claimed human checking of numbers missed the issues above (Fig. 1 device count, the D1/d1 split).",
+     "severity": "minor",
+     "location": "Page 1 (Fig. 1 position and size); Abstract; Fig. 1 caption",
+     "fix": "Move Fig. 1 below the abstract or make it a column-width figure with zoomed insets of the input pair and bias network. Correct the device ranges and counts. Add an automated claim-to-data check."
+    }
+   ],
+   "questions_to_authors": [
+    "If Rules-BoN uses the same 4 seeds plus a fixed label rule (e.g., label every net that classify_port marks bias/clk/in/out with fan-out >= 3), what are its ALIGN and AG crossings, bends and labels relative to ANCHOR? What happens with Rules-BoN at ANCHOR's wall time (8-16 seeds)?",
+    "What are ANCHOR's ALIGN results with the intent's label_nets removed (all other intent fields kept)?",
+    "Your PAPER_STATS show crossings plus labels worse for ANCHOR than Rules-BoN on AG (p=3e-9) and ALIGN (p=0.03), and no crossing advantage where ANCHOR adds no labels. Why does the paper say labels account only for 'part' of the reduction?",
+    "Were Weave drawings shown to the VLM readers and judges rendered with LTspice junction dots, and why are the helper source's VDD/ground flags left in the images? How do the round-trip F1 and preference change after faithful re-rendering?",
+    "Does the exactness check anchor device instance names and port/label names? How many drawings from each method still pass an anchored isomorphism check?",
+    "Does the reported wall time include evaluation, draw.io serialization and PNG rendering, and were the methods timed concurrently on a shared machine? What is the generation-only time for Weave, Rules-BoN and ANCHOR in isolation, and on what hardware?",
+    "How stable are the ANCHOR vs Rules-BoN results (e.g., ALIGN 12 better / 2 worse) across repeated runs, given that CP-SAT runs under a wall-clock limit with multiple workers?",
+    "How many label instances per dataset come from (i) LLM intent, (ii) island bridging and (iii) the last-resort routing fallback?",
+    "Why was the preference study not run on ALIGN, where the LLM's benefit is claimed?",
+    "The Fig. 1 design uses both 'D1' and 'd1', which HSPICE treats as one net. Does your parser fold case? If not, how does the corrected drawing look?",
+    "On what evidence does 'Rules ... stands in for building-block methods [15]' rest? Can you report Hsu & Lin's block-compliance metric for Rules and ANCHOR?",
+    "Why keep structure hints and LLM rail roles in the default method when removing them lowers crossings by 12% and 9% on the ablation subset? Do they help on ALIGN?",
+    "Does your EEschematic re-implementation reproduce the original paper's reported success on its three circuits (inverter, 5T-OTA, telescopic)?",
+    "What does the flow return when every ladder step fails verification? The code returns the last attempt. Is there a guaranteed-exact fallback?",
+    "Were any circuits from the main AG benchmark used during development? The documented pilot command selects a subset of ag_main.",
+    "What do the AnalogGenie 'descriptions' given to the LLM contain, and are they also given in the anonymized setting? Could they leak functional roles that the baselines cannot use?"
+   ]
+  }
+ },
+ {
+  "source": "claim-auditor",
+  "result": {
+   "checked_count": 188,
+   "issues": [
+    {
+     "location": "experiments.tex l.182-188 (Anonymized names); experiments.tex l.206-207 (Limitations); conclusion.tex l.7-9; abstract.tex l.14-15",
+     "claim": "With anonymized nets the LLM's guesses about roles and blocks are less reliable and its plans do not beat additional random candidates; its benefit is absent on anonymized netlists and it does not replace good rules when names carry no meaning.",
+     "evidence": "In E2_anon, ANCHOR's final intent is the LLM intent in only 4 of 45 circuits (41 keep the default rules-only intent). 63 of 90 critique revisions scored 1e9, which means they failed the strict-exactness check, and only 1 was accepted. Every failure is in a circuit that contains PMOS: 32 of 37 PMOS circuits had at least one failing revision, 0 of 8 PMOS-free circuits did. Named runs have only 2 to 6 such failures. The likely cause is a code mismatch. Inside rail_context, realize.choose_symbol treats the LLM-declared supply (e.g. n12) as a rail and draws 3-terminal PMOS with an implied bulk. extract.py ties implied bulks only to name-recognized supplies (is_supply_by_name), so the bulk becomes a new 'VDD' net and the strict isomorphism fails. The ladder then gives up and selection rejects the candidate. As a result the anonymized run mostly measures a verification artifact rather than the quality of the LLM's guesses, and the effective candidate budget is not matched to Rules-BoN.",
+     "verdict": "unsupported",
+     "severity": "major",
+     "fix": "Make extraction honour the declared rails, or draw 4-terminal symbols whenever the rails come from the intent. Then rerun E2_anon. Until then, report the 4/45 intent-usage rate and the 63/90 failed revisions, and remove the causal explanation and the 'absent on anonymized netlists' conclusion."
+    },
+    {
+     "location": "experiments.tex l.196-201 (Cost and runtime); Table IV (LLM s column); Fig. 3 right panel",
+     "claim": "LLM latency is 2.5-92 s on average and wall-clock time is dominated not by the LLM. Median wall time is 1.9 s, 78 s, 264 s and 20 min for tiers S to XL. GPT-6-astra has 7x the latency of Sonnet; Table IV gives LLM s of 16.8 / 21.4 / 4.8 / 153.4.",
+     "evidence": "All 107 plan calls and 85 of 214 critique calls in A2_ag_main were served from the on-disk LLM cache (intent logs show cached=true). agent.py l.296 sums latency only over non-cached calls, and wall time excludes them too. Using the recorded latency of all calls, mean LLM time per schematic is S 26.6 s (reported 2.5), M 51.9 (17.8), L 67.4 (45.6), XL 112.1 (92.4). A median ANCHOR wall time of 1.9 s for S circuits is impossible with three live LLM calls. Table IV has the same bias: GPT-6-astra 366.0 s vs 153.4 reported, Haiku 30.6 vs 16.8, DeepSeek 10.5 vs 4.8. With live calls the LLM dominates S-tier runtime and is a large share of M-tier runtime.",
+     "verdict": "wrong",
+     "severity": "major",
+     "fix": "Report LLM latency using the recorded latency of every call, cached ones included, add it to wall time (or rerun timing with the cache disabled), and state that responses were cached. Revise the 'dominated not by the LLM' sentence and the per-tier medians."
+    },
+    {
+     "location": "abstract.tex l.14-15; experiments.tex l.79-82; conclusion.tex l.8-9",
+     "claim": "At matched budget the LLM intent halves crossings on real designs (3.2 vs 6.4). Drawing more nets as labels is a common designer practice that accounts for part of its crossing reduction.",
+     "evidence": "PAPER_STATS labels analysis for ALIGN: ANCHOR draws 8.58 labels per design vs 2.76 for Rules-BoN. Crossings+labels is 11.76 vs 9.18, with ANCHOR worse on 13 designs and better on 3 (p=0.03). On the 19 designs where ANCHOR uses no more labels than Rules-BoN, crossings are 3.21 vs 3.58 (2 better / 1 worse). In the raw results, 101 of the 107 crossings removed come from designs where ANCHOR adds labels. Two designs account for 72 of them: powertrain_binary goes from 37 to 0 crossings by drawing 'vout' with 63 labels, and the SC filter goes from 45 to 10 with 15 extra labels. On AG, crossings+labels is also worse for ANCHOR (11 better / 66 worse, p=3e-9). Labels therefore account for nearly all of the reduction, not part of it.",
+     "verdict": "imprecise",
+     "severity": "major",
+     "fix": "Qualify the 'halves crossings' claim in the abstract, results and conclusion. Report crossings+labels and the label-matched subset in the main text, and note that the gain comes from label use concentrated in a few designs."
+    },
+    {
+     "location": "conclusion.tex l.6-7",
+     "claim": "Real analog designs are drawn with a fraction of the crossings of verified prior tools, a gap that independent VLM readers and judges confirm.",
+     "evidence": "Visual round-trip covered only AG tiers S-M (60 circuits) and preference only AG tiers S-L (90 circuits); see the Table II caption and the run_evals invocations in launch_final.sh. No ALIGN design was given to a VLM reader or judge.",
+     "verdict": "unsupported",
+     "severity": "major",
+     "fix": "Limit the VLM confirmation to the AnalogGenie circuits, or run the round-trip and preference evaluations on the ALIGN set."
+    },
+    {
+     "location": "method.tex l.96-98; experiments.tex l.76, l.148, l.187-188",
+     "claim": "The candidate pool always contains the default (rules-only) intent, so the LLM can only improve on the deterministic flow. Because of this, under anonymization it does not fall below single-candidate Rules.",
+     "evidence": "The flow is not deterministic. CP-SAT runs with N2S_CPSAT_WORKERS=2 and a 10 s wall-clock limit (place.py l.321-323, launch_final.sh). Consider circuits whose final ANCHOR drawing is the default intent at seed 0, i.e. the same input as Rules. That drawing differs from the Rules drawing in 33 of 52 AG circuits and 26 of 41 anonymized circuits; for example, ag0062 has 67 vs 93 crossings. Per circuit, ANCHOR has more crossings than Rules on 10 AG circuits (60/10) and on 11 anonymized ones (14/11). The guarantee holds only for the selection score relative to ANCHOR's own default candidate. This run-to-run noise is also large compared with the reported 11.0 vs 11.2 difference.",
+     "verdict": "imprecise",
+     "severity": "major",
+     "fix": "State the guarantee in terms of the selection score against ANCHOR's own default candidate, drop 'deterministic', and either use deterministic CP-SAT settings (1 worker or a deterministic time limit) or quantify the seed-for-seed run variance."
+    },
+    {
+     "location": "intro.tex l.8-10 (Fig. 1 caption); experiments.tex l.74",
+     "claim": "The ALIGN telescopic OTA with bias has 32 devices, and Fig. 1 shows a typical case.",
+     "evidence": "A2_align gives n_dev = 36 for al_telescopic_ota_with_bias. Weave's 119 crossings on it are the third-worst Weave result; Weave's ALIGN median is 3, and 11 of 31 designs are ties. In this figure ANCHOR's single crossing relies on 25 net labels (D1, vbiasn, vbiasp), while Rules-BoN uses 0 labels and has 5 crossings. The caption does not mention the labels. In the PDF the two drawings are also too small to read.",
+     "verdict": "wrong",
+     "severity": "minor",
+     "fix": "Change the caption to 36 devices, drop 'typical' (or show a median case), mention ANCHOR's label count, and enlarge the drawings."
+    },
+    {
+     "location": "abstract.tex l.11; intro.tex l.49; experiments.tex l.73-74",
+     "claim": "ANCHOR cuts crossings from 99.5 (Weave) and 207.7 (ELK) to 3.2 per real design.",
+     "evidence": "These means are dominated by outliers. powertrain_binary alone has 2454 Weave crossings, about 80% of Weave's 99.5 mean, and 3323 + 2762 ELK crossings on two designs make up about 89% of ELK's mean. The comparison is also unpaired: Weave's mean is over its 31 exact designs, and ANCHOR's mean on those same 31 is 1.45. Medians are 3 / 4 / 0.",
+     "verdict": "imprecise",
+     "severity": "minor",
+     "fix": "In the abstract and intro, give medians or paired win/loss counts next to the means, or state that a single large design dominates the means."
+    },
+    {
+     "location": "abstract.tex l.9",
+     "claim": "107 AnalogGenie topologies (3--72 devices).",
+     "evidence": "In A2_ag_main the smallest circuits, ag0840 and ag0881, have 2 devices; PAPER_STATS reports 'ndev 2 72'.",
+     "verdict": "wrong",
+     "severity": "minor",
+     "fix": "Change to 2-72 devices."
+    },
+    {
+     "location": "method.tex l.37-39; experiments.tex l.81",
+     "claim": "Only externally named nets may be drawn as labels; only externally named nets are eligible.",
+     "evidence": "agent.validate_intent admits any net for which classify_port is not None. classify_port excludes only names matching ^(net|n|node|_n|_u|x)\\d+$, so internal flattened nets such as net8s, netm5s and vpgate in the Fig. 1 netlist are eligible ('other' class). In Fig. 1, ANCHOR labels D1, which is class 'other'.",
+     "verdict": "imprecise",
+     "severity": "minor",
+     "fix": "Describe the rule as a name-pattern filter that excludes auto-generated net names, rather than as a test for external ports."
+    },
+    {
+     "location": "experiments.tex l.81",
+     "claim": "ANCHOR draws more nets as labels (e.g., 4.9 vs. 0.7 per M circuit).",
+     "evidence": "n_labels (metrics.py l.162) counts net-label symbols, not nets. For example, one net (vout) produces 63 labels in powertrain_binary.",
+     "verdict": "imprecise",
+     "severity": "minor",
+     "fix": "Say 'net-label symbols per circuit', or report the number of labelled nets."
+    },
+    {
+     "location": "method.tex l.53-59 (Eq. 1)",
+     "claim": "Pairs satisfy x_a + x_b = 2 alpha_g, and axis devices pay |2x_d - alpha_g|.",
+     "evidence": "place.py l.211-218 uses an axis variable A2 = x_a + x_b with penalty |2x_d - A2|, i.e. |2x_d - 2 alpha_g| in the paper's notation. The penalty as printed is inconsistent with the constraint.",
+     "verdict": "format",
+     "severity": "minor",
+     "fix": "Write the penalty as |x_d - alpha_g| (or |2x_d - 2 alpha_g|)."
+    },
+    {
+     "location": "method.tex l.97-98",
+     "claim": "Baselines receive the same candidate budget.",
+     "evidence": "run_bench.py budget-matches only Rules-BoN (2+rounds seeds). Weave, ELK, EEschematic, LLM-direct and Rules each produce a single drawing.",
+     "verdict": "imprecise",
+     "severity": "minor",
+     "fix": "Say that the Rules-BoN baseline receives the same candidate budget."
+    },
+    {
+     "location": "method.tex l.92-96",
+     "claim": "The critic receives measured, localized problems (crossing net pairs, longest nets, convention violations). A revision is accepted if it lowers a fixed score of crossings, bends, wirelength, convention violations and labels.",
+     "evidence": "critic_messages passes aggregate conv_* rates, not localized violations; problem_report localizes only crossing net pairs and longest nets. agent.score also includes hard-violation terms and a total-area term (2e-6 x area_per_dev x n_dev).",
+     "verdict": "imprecise",
+     "severity": "minor",
+     "fix": "Say that convention scores are given as per-category rates, and list the area and hard-violation terms of the score."
+    },
+    {
+     "location": "experiments.tex l.152-153",
+     "claim": "The critic mostly confirms the plan.",
+     "evidence": "PAPER_STATS has no critic statistic ('critic keys []'). In the intent logs, critique revisions are generated and then rejected by the score: 36 of 214 AG critique rounds were accepted (28 of 107 circuits). The critic does not 'confirm' the plan.",
+     "verdict": "unsupported",
+     "severity": "minor",
+     "fix": "Report the acceptance rate of critique revisions and rephrase, e.g. 'most critic revisions do not lower the score'."
+    },
+    {
+     "location": "experiments.tex l.23-35 (Setup) vs method.tex l.32",
+     "claim": "Anonymized variant: every net is renamed and device lines are shuffled. The setup does not mention whether the LLM gets a textual description.",
+     "evidence": "run_bench passes item['caption'] (the AnalogGenie user message) to the planner and critic as 'Description:'. datasets.anonymize keeps captions ('Captions are kept'). Rules, Rules-BoN, Weave and ELK never see this text. The name-robustness test therefore still gives the LLM the circuit description.",
+     "verdict": "unsupported",
+     "severity": "minor",
+     "fix": "State in the Setup that ANCHOR receives the dataset descriptions on AG and on the anonymized set, or rerun the anonymized set without captions."
+    },
+    {
+     "location": "experiments.tex l.200-201",
+     "claim": "A log-log fit gives crossings growing as n^1.5 for ANCHOR and Rules-BoN vs n^2.4-n^2.5 for Weave and ELK.",
+     "evidence": "paper_stats.py l.117-121 fits log(crossings+1) against log(n_dev), only for n_dev >= 5, over AG and ALIGN exact drawings. The +1 offset pulls the exponent down for low-crossing methods.",
+     "verdict": "imprecise",
+     "severity": "minor",
+     "fix": "State that the fit is on crossings+1 with n >= 5, or fit only circuits with nonzero crossings."
+    },
+    {
+     "location": "experiments.tex l.78 and l.186",
+     "claim": "Crossings are 'statistically equal' (11.0 vs 11.2, p=0.36) and 'equal to single-candidate Rules' (8.4, p=0.79).",
+     "evidence": "A non-significant Wilcoxon test does not establish equality, and no equivalence test was run.",
+     "verdict": "imprecise",
+     "severity": "minor",
+     "fix": "Use 'not significantly different'."
+    },
+    {
+     "location": "experiments.tex l.70-71",
+     "claim": "ANCHOR has 38% and 43% fewer bends and 53% shorter wires per device than Weave.",
+     "evidence": "38% is vs Weave (59.66 vs 96.88), but 43% is vs ELK (59.66 vs 104.76); the sentence attributes both to Weave.",
+     "verdict": "presentation",
+     "severity": "minor",
+     "fix": "Write '38% (Weave) and 43% (ELK) fewer bends, and 53% shorter wires per device than Weave'."
+    },
+    {
+     "location": "experiments.tex l.27-28; Table I caption",
+     "claim": "33 real ALIGN designs (OTAs, comparators, equalizer, VGAs, SC filter and DC-DC converter, ring oscillator). Table I headers give 30 circuits per tier.",
+     "evidence": "The ALIGN set includes a 1-device powertrain, 2-3-device inverters, a buffer, an adder and 'block_spacing_bug'; 19 of 33 designs have 10 or fewer devices, and a 978-device design was excluded (align_main <= 500 devices). EEschematic ran on 15 circuits per tier, so its 20% is 3 of 15, while the headers say 30.",
+     "verdict": "imprecise",
+     "severity": "minor",
+     "fix": "Describe the ALIGN size distribution and the exclusion rule, and note in the Table I caption that EEschematic used 15 S and 15 M circuits."
+    },
+    {
+     "location": "intro.tex l.25-26",
+     "claim": "Schemato and frontier LLMs fail to produce a correct drawing once a circuit exceeds a handful of components.",
+     "evidence": "The project's literature notes (D_method_foundations_tooling.md) say Schemato reaches 76% compile success and 'degrades past 5 components'; they do not report failure. The claim about frontier LLMs is supported only by the paper's own LLM-direct runs.",
+     "verdict": "imprecise",
+     "severity": "minor",
+     "fix": "Say 'degrade sharply beyond a handful of components', citing Schemato and the LLM-direct results."
+    }
+   ]
+  }
+ },
+ {
+  "source": "compliance",
+  "result": {
+   "issues": [
+    {
+     "location": "paper/sections/conclusion.tex lines 12-16 (section 'Content Generated by AI', PDF p.6 left column)",
+     "claim": "\"AI tools (Claude models) were used to implement the experimental code, run the experiments, and draft and edit the manuscript text under the authors' direction.\"",
+     "evidence": "idea-stage/lit/C_venue_and_exemplars.md line 66 (DAC 2027 policy): AI-generated content must be disclosed in a section headed \"Content Generated by AI\", naming the LLMs and the sections involved. The heading is correct, but the statement names no specific model or version (\"Claude models\") and no sections, figures or tables. It also does not say that Figs. 1 and 3 and Tables I-IV were produced by AI-written scripts.",
+     "verdict": "format",
+     "severity": "major",
+     "fix": "Name each model with its version (e.g., \"Claude <model, version>\") and list what each one produced: \"text of Sections I-VI drafted with ...; code for Secs. III-V and the scripts that generated Figs. 1 and 3 and Tables I-IV written with ...; Fig. 2 drawn by ...\". Keep the sentence that separates this from the method's own use of LLMs."
+    },
+    {
+     "location": "paper/sections/intro.tex lines 4-12 (figure[t] 'fig:teaser'), PDF p.1",
+     "claim": "Fig. 1 is placed at the top of the first column, between the author block and the Abstract.",
+     "evidence": "In the compiled PDF the figure and its caption take the top of column 1 on page 1, and the Abstract starts below it. The first reference to Fig. 1 is in the second Introduction paragraph in column 2. IEEE conference layout expects the abstract to come right after the author block, so a float above it looks unusual on the page reviewers see first.",
+     "verdict": "presentation",
+     "severity": "major",
+     "fix": "Make the teaser a figure* (it then floats to the top of page 2, and the full text width also solves the legibility issue below). Alternatively use [!b] so it sits at the bottom of column 1 or 2, or move the environment into the third Introduction paragraph so it lands at the top of column 2."
+    },
+    {
+     "location": "Fig. 1 (figs/teaser_weave.pdf, figs/teaser_agent_vis.pdf; intro.tex lines 6-7, height=2.25in)",
+     "claim": "Fig. 1 shows the drawings by Weave (119 crossings) and by ANCHOR (1 crossing) side by side.",
+     "evidence": "Measured in main.pdf: all text in the figure is 0.8-1.3 pt (device names m0..m17s, VDD, vbiasn) and the wire strokes are 0.11 pt (Weave) and 0.18 pt (ANCHOR). At print size nothing can be read, the claimed 119 vs 1 crossings cannot be checked, and lines this thin may drop out when printed. The ELK drawing named in the caption (figs/teaser_elk.pdf exists) is not shown.",
+     "verdict": "presentation",
+     "severity": "major",
+     "fix": "Show it at text width (figure*) or crop each drawing to its core. Re-export with label text of at least 5-6 pt and lines of at least 0.4 pt at final size. Mark the Weave crossings with red dots and point out the mirrored pair and the cascode stacks in the ANCHOR drawing. Either add the ELK panel or drop ELK from the caption."
+    },
+    {
+     "location": "Fig. 1 caption (intro.tex line 8); Sec. V-A text 'Fig. 1 shows a typical case' (experiments.tex line 74)",
+     "claim": "\"The same real design (ALIGN telescopic OTA with bias, 32 devices) ... Fig. 1 shows a typical case.\"",
+     "evidence": "examples/al_telescopic_ota_with_bias/netlist.sp has 36 MOS devices, and examples/manifest.json gives n_dev=36 (32 is the device count of al_switched_capacitor_filter). RESULTS.md Table 2 gives a median of 3.0 crossings for Weave on ALIGN, so a 119-crossing Weave drawing is not typical.",
+     "verdict": "wrong",
+     "severity": "minor",
+     "fix": "Change the caption to \"36 devices\". Replace \"a typical case\" with \"a representative large case\", or quote where this circuit falls in the ALIGN distribution."
+    },
+    {
+     "location": "Sec. V-A 'What the LLM adds at matched budget' (experiments.tex lines 76-82); abstract line 13; Table I (no labels column)",
+     "claim": "\"On real ALIGN designs ... the intent halves crossings (3.2 vs. 6.4 ...)\" and labels \"account for part of its crossing reduction\"; the abstract says the LLM intent \"halves crossings on real designs\".",
+     "evidence": "Sec. IV lists net labels as a readability metric, but no table reports them. PAPER_STATS.txt (labels analysis): on AG, crossings+labels is 15.02 for ANCHOR vs 11.55 for Rules-BoN (ANCHOR better/worse 11/66, p=3.2e-9). On ALIGN it is 11.76 vs 9.18 (3/13, p=0.030). On the 56 AG circuits where ANCHOR uses no more labels than Rules-BoN, its crossings are 12.55 vs 11.73 (9/19, p=0.13). Labels per ALIGN design: 8.58 for ANCHOR vs 2.76 for Rules-BoN. So the matched-budget crossing gain reverses once labels are counted. The gain over Weave and ELK does not reverse (AG crossings+labels 15.0 vs 69.8 for Weave).",
+     "verdict": "unsupported",
+     "severity": "major",
+     "fix": "Add a Labels column to Table I (the values are in the RESULTS.md 'lab' column) and report crossings+labels. Reword the abstract and Sec. V-A, e.g., \"at matched budget the intent halves crossings on real designs by drawing more nets as labels; counting labels, it does not beat Rules-BoN\". Keep the Weave/ELK claims, which still hold."
+    },
+    {
+     "location": "Sec. V-D 'Cost and runtime' (experiments.tex lines 197-200); Table IV column 'LLM s'",
+     "claim": "\"Its wall-clock time is dominated not by the LLM (2.5-92 s on average) ...\"; Table IV reports LLM latency per schematic for each backbone.",
+     "evidence": "src/n2s/agent.py line 296 computes llm_latency only over calls where cached is false, and scripts/run_bench.py line 113 sets latency to 0 for cached calls. PAPER_STATS.txt 'intent usage' shows that most calls were cache hits: AG main 192 of 321 calls, ALIGN 67/99, Sonnet ablation 90/135, GPT-6-astra 93/135, Haiku 81/135, DeepSeek 85/135. The reported LLM time, and the wall time that contains it, therefore count only about 30-40% of the real calls. The cache files keep the original 'latency' (llm.py line 97).",
+     "verdict": "unsupported",
+     "severity": "major",
+     "fix": "Recompute llm_latency over all calls using the latency stored in each cache entry, and add the cached calls' latency to the wall time. Alternatively, re-time a subset with use_cache=False. At minimum, say in Sec. IV that latencies exclude cached LLM responses."
+    },
+    {
+     "location": "Fig. 3 (figs/scalability.pdf), PDF p.5",
+     "claim": "\"Crossings (left) and wall-clock time (right) vs. device count on AG and ALIGN (exact drawings).\"",
+     "evidence": "Measured font sizes: tick exponents 4.2 pt, legend 5.6 pt, tick bases 6.1 pt. Markers are small and translucent, and the four colors (blue, gray, green, orange) cannot be told apart in grayscale. AG and ALIGN points look the same. The log-log slopes quoted in the text (n^1.5 vs n^2.4-2.5) are not drawn. The caption does not name the methods, explain the '+1' offset, or give the hardware. The hardware used for wall-clock times is not stated anywhere in the paper.",
+     "verdict": "presentation",
+     "severity": "minor",
+     "fix": "Re-plot with all text at 7 pt or more and figsize matching \\columnwidth. Use different marker shapes per method and filled vs open markers for AG vs ALIGN, and overlay the fitted lines with their slopes in the legend. Extend the caption, and state the CPU, thread count and CP-SAT time limit in Sec. IV."
+    },
+    {
+     "location": "Fig. 2 (figs/pipeline.pdf, method.tex lines 4-11)",
+     "claim": "The caption describes the color coding: orange for LLM decisions, green for solver and router, purple for verification.",
+     "evidence": "Box text measured at 5.7-6.8 pt. The legend lists only green ('deterministic, correct by construction') and orange. Purple (stage 5) and blue (stage 1, netlist analysis) appear in neither the legend nor the caption, so stage 1 is never explained. The caption identifies stages by color only, which fails in grayscale. 'LVS' in box 5 is never defined.",
+     "verdict": "presentation",
+     "severity": "minor",
+     "fix": "Raise box text to 7-8 pt (re-export at final width). Add legend entries for blue and purple, or recolor stage 1 to the deterministic green. Refer to stages by number in the caption, and write 'graph-isomorphism (LVS-style) check' or define LVS in Sec. III-E."
+    },
+    {
+     "location": "Table I (tables/main_rows.tex row 'ANCHOR (plan)'), Table III row '– critique (plan only)', Sec. IV 'LLMs'",
+     "claim": "Table I includes a method row 'ANCHOR (plan)'.",
+     "evidence": "'ANCHOR (plan)' is never defined in the text or in the Table I caption. Table III names the same variant '– critique (plan only)', and Sec. IV only says \"one plan and two critique rounds\". RESULTS.md shows they are the same configuration (Sonnet plan: 6.36 / 44.2).",
+     "verdict": "presentation",
+     "severity": "minor",
+     "fix": "Use one name everywhere, e.g., 'ANCHOR (plan only)'. Define it in Sec. IV Baselines (\"LLM intent without critique rounds\") and in the Table I caption."
+    },
+    {
+     "location": "Abstract, Sec. I, II, III, IV (first uses)",
+     "claim": "Abbreviations are used without being expanded.",
+     "evidence": "Never expanded: VLM (abstract and Sec. I bullets; Sec. III-F says 'vision-language model' but never pairs it with 'VLM'), MLLM (Sec. I), ELK (abstract, Sec. I, II), BoN in 'Rules-BoN' (never defined as best-of-N), CP-SAT (abstract, Fig. 2), LVS (Sec. II, Fig. 2), OTA (Fig. 1), LDO (Sec. III-B), VGA and SC filter (Sec. IV). The name ANCHOR is never explained.",
+     "verdict": "format",
+     "severity": "minor",
+     "fix": "Expand each at first use: vision-language model (VLM), multimodal LLM (MLLM), Eclipse Layout Kernel (ELK), best-of-N (Rules-BoN), CP-SAT constraint-programming solver [30], layout-versus-schematic (LVS), OTA/LDO/VGA/switched-capacitor (SC). Either expand ANCHOR or say it is a name."
+    },
+    {
+     "location": "Table II header, Table IV, Sec. III-E, IV, V; abstract",
+     "claim": "Names for tools, models and benchmarks are used inconsistently.",
+     "evidence": "'GPT-6' (Table II header) vs 'GPT-6-astra' (text, Table IV). 'Opus 5.5' vs 'Claude Opus 5.5'. 'DeepSeek-Chat (text-only critic)' (Sec. IV) vs 'DeepSeek (text critic)' (Table IV) vs '– visual (text-only critic)' (Table III). 'draw.io' (abstract, Fig. 2) vs 'diagrams.net' (contribution bullet) vs 'diagrams.net (draw.io)' (Sec. III-E). The same benchmark is called '(iii) Generic', 'Circuits-LTSpice', 'LTspice circuit' and 'generic LTspice circuits'. Model IDs or dates are not given (RESULTS.md uses e.g. claude-haiku-4-5-20251001).",
+     "verdict": "format",
+     "severity": "minor",
+     "fix": "Pick one name for each (e.g., GPT-6-astra, Claude Opus 5.5, DeepSeek-Chat, draw.io, Circuits-LTSpice) and use it in all text, table headers and figures. List the exact model identifiers once in Sec. IV."
+    },
+    {
+     "location": "Table I caption and rows LLM-direct / EEschematic (experiments.tex lines 3-5; main_rows.tex lines 3-4)",
+     "claim": "\"... readability (mean crossings X and bends B over exact drawings) per AnalogGenie size tier (device range, circuit count) ... EEschematic was run on S and M only.\"",
+     "evidence": "The header says S has 30 circuits, but EEschematic ran on 15 S and 15 M (Sec. IV), so '20' means 3 of 15. LLM-direct on ALIGN reports X=0.0 and B=6, averaged over 2 tiny exact designs. Means are taken over each method's own exact subset, so they are not comparable across rows when Ex. < 100, and the caption does not warn of this.",
+     "verdict": "presentation",
+     "severity": "minor",
+     "fix": "Add to the caption: \"EEschematic: 15 S and 15 M circuits; X/B averaged over each method's exact drawings only (n in parentheses when Ex.<100), not comparable across rows\". Consider '(n=2)' next to the LLM-direct ALIGN values."
+    },
+    {
+     "location": "Abstract line 9",
+     "claim": "\"On 107 AnalogGenie topologies (3–72 devices)\"",
+     "evidence": "PAPER_STATS.txt: 'A2_ag_main ... ndev 2 72' for every method, so the AG set spans 2-72 devices.",
+     "verdict": "wrong",
+     "severity": "minor",
+     "fix": "Change to \"2–72 devices\"."
+    },
+    {
+     "location": "Table II (experiments.tex lines 84-103), PDF p.4 right column",
+     "claim": "Table II appears in the right column of p.4.",
+     "evidence": "The only reference to Table II is in Sec. V-B (\\ref{tab:indep}, experiments.tex line 108), which falls at the top of p.5. The table is printed one page before its first mention. The other floats are on the page of their first reference.",
+     "verdict": "presentation",
+     "severity": "minor",
+     "fix": "Move the table environment to just after the Sec. V-B heading, or cite Table II earlier (e.g., in the Sec. V-A 'Readability vs. prior tools' paragraph)."
+    },
+    {
+     "location": "Table III (experiments.tex lines 117-144)",
+     "claim": "The ablation table fits the column.",
+     "evidence": "Compiling a copy gives 'Overfull \\hbox (3.24185pt too wide) in paragraph at lines 124--144'. In main.pdf the table rules run from x=49.0 to 303.3 pt while the column ends at 300.96 pt, so the table extends about 2.3 pt into the gutter.",
+     "verdict": "format",
+     "severity": "minor",
+     "fix": "Use \\setlength{\\tabcolsep}{2pt}, or shorten row labels (e.g., '– LLM, matched budget' with Rules-BoN in a footnote), or wrap the tabular in \\resizebox{\\columnwidth}{!}{...}."
+    },
+    {
+     "location": "experiments.tex line 16-17 (\\input{tables/main_rows.tex} followed by \\bottomrule)",
+     "claim": "The paper compiles cleanly.",
+     "evidence": "main.pdf was built with TeX Live 2019 (PTEX.Fullbanner). Compiling the same sources with a current LaTeX kernel (MiKTeX, LaTeX2e 2025-11-01) gives 9 errors starting with '! Misplaced \\noalign. \\bottomrule' at experiments.tex l.17. In that build Table I loses its bottom rule. The cause is that \\input is no longer expandable inside an alignment. Also logged: 'PDF inclusion: found PDF version <1.7>, but at most version <1.5> allowed' (pipeline.pdf) and a page-group warning for the teaser PDFs.",
+     "verdict": "format",
+     "severity": "minor",
+     "fix": "Put \\bottomrule inside tables/main_rows.tex, or paste the rows inline (as for Table III), or use the primitive \\makeatletter\\@@input tables/main_rows.tex \\makeatother. Add \\pdfminorversion=7, or re-export pipeline.pdf as PDF 1.5."
+    },
+    {
+     "location": "paper/tables/ablation_rows.tex vs inline Table III; conclusion.tex line 15",
+     "claim": "\"All numbers are produced by scripts from logged results\".",
+     "evidence": "Tables II, III and IV are typed by hand in experiments.tex. The script output tables/ablation_rows.tex is not used and differs from the printed Table III: it has '-0%' and '+0%', 'Rules (no LLM)', '– critique' without '(plan only)', no significance stars, and no '– LLM, 1 candidate (Rules)' row.",
+     "verdict": "imprecise",
+     "severity": "minor",
+     "fix": "Either \\input the generated rows (after the \\bottomrule fix above) and regenerate ablation_rows.tex to match the printed table, or delete the stale file and soften the statement to \"numbers are taken from script-generated result files\"."
+    },
+    {
+     "location": "refs.bib entry 'topcell' (PDF ref [22])",
+     "claim": "The author list renders as \"C. tung Ho\".",
+     "evidence": "refs.bib has 'Chia-tung Ho'. BibTeX treats the lowercase 'tung' as a von-part, so the PDF prints '... J. Yin, C. tung Ho, A. Li ...'.",
+     "verdict": "format",
+     "severity": "minor",
+     "fix": "Change it to 'Chia-Tung Ho' so it renders as 'C.-T. Ho'."
+    },
+    {
+     "location": "refs.bib (refs [2],[3],[7]-[11],[13],[16],[18]-[22],[25],[27],[29],[31])",
+     "claim": "The bibliography follows one IEEE style.",
+     "evidence": "The same venue appears in several forms. ICCAD has four ([13] 'Proc. IEEE/ACM Int. Conf. Computer-Aided Design', [20] 'Proceedings of the 43rd IEEE/ACM International Conference on Computer-Aided Design ... New York, NY, USA: ACM', [21] '2025 IEEE/ACM International Conference on Computer Aided Design' without hyphen, [27] '... (ICCAD), Digest of Technical Papers'). ISEDA has two ([11] 'Proc. Int. Symp. Electronics Design Automation' vs [19] 'Proceedings of the International Symposium of Electronics Design Automation'). DAC has two ([22] vs [29]). 'Proc.' vs 'Proceedings of' vs no prefix is mixed. [16] repeats the year ('in 2026 IEEE ... (ICLAD), 2026'). [31] uses the full LNCS volume title with dates and city. arXiv IDs are appended to some published entries ([7],[8],[9],[11],[16],[22]) but not others ([2],[3],[17]). [26] gives the editor as 'G. DiBattista' (should be 'G. Di Battista').",
+     "verdict": "format",
+     "severity": "minor",
+     "fix": "Normalize to IEEE abbreviations, e.g., 'in Proc. IEEE/ACM Int. Conf. Comput.-Aided Des. (ICCAD)', 'in Proc. ACM/IEEE Design Autom. Conf. (DAC)', 'in Proc. Int. Symp. EDA (ISEDA)'. Drop the year from booktitles and shorten [31] to 'in Proc. ACCV, ser. LNCS, vol. 15476'. Either remove arXiv notes from all published entries or add them to all. Fix the Di Battista spelling."
+    },
+    {
+     "location": "refs.bib entries 'eeschematic', 'schemato', 'weave', 'masalachai', 'sina' (refs [1],[4],[7],[8],[12])",
+     "claim": "EEschematic is cited as 'Proc. IEEE ISCAS, Shanghai, May 2026, pp. 822–826'; Schemato as MLCAD 2025, pp. 1–7.",
+     "evidence": "idea-stage/lit/E_paper_anatomy.md line 11 lists EEschematic as 'preprint (UNVERIFIED venue)', and line 10 and C_venue_and_exemplars.md line 121 mark Schemato's proceedings as UNVERIFIED. Three key works are arXiv-only: Weave [1], the main baseline; Masala-CHAI [4], whose arXiv ID 2411 dates from 2024 but is cited as 2025; and SINA [12].",
+     "verdict": "unsupported",
+     "severity": "minor",
+     "fix": "Check the ISCAS 2026 and MLCAD 2025 entries (DOI, pages) against IEEE Xplore before submission, and fall back to 'arXiv:2510.17002, 2025' if they cannot be confirmed. For arXiv-only works, cite the version used (e.g., 'arXiv:2411.14299v5, 2025') and keep the format uniform."
+    },
+    {
+     "location": "main.pdf metadata; src/n2s/llm.py lines 21-22",
+     "claim": "Double-blind compliance of the PDF.",
+     "evidence": "Author, Title, Subject and Keywords are empty and the text identifies no one, which is good. Weak locale hints remain: every CreationDate (document and embedded figure InfoDicts) carries the +08'00' time zone, a NotoSansCJKsc font is embedded for the circled digits in Fig. 2, and PTEX.Fullbanner reads 'TeX Live 2019/Debian'. If code is later released, src/n2s/llm.py hard-codes '/media/lenovo/data2/netlist2schematic/...' paths.",
+     "verdict": "format",
+     "severity": "minor",
+     "fix": "Before submitting, add \\pdfsuppressptexinfo=-1 and \\pdfinfoomitdate=1 (or set SOURCE_DATE_EPOCH with FORCE_SOURCE_DATE=1), or strip metadata with qpdf or exiftool. Redraw the circled digits in Fig. 2 with Arial. Replace the absolute cache paths with environment-only defaults before any anonymized artifact link."
+    },
+    {
+     "location": "Fonts in main.pdf (Fig. 2 and Fig. 3)",
+     "claim": "IEEE-compliant fonts.",
+     "evidence": "pdffonts shows Type 3 fonts: NotoSansCJKsc-Regular (the circled digits 1-6 in pipeline.pdf) and DejaVuSans (matplotlib, scalability.pdf). IEEE PDF eXpress rejects Type 3 fonts for the camera-ready version, and the IEEEtran log warns to use only Type 1 fonts.",
+     "verdict": "format",
+     "severity": "minor",
+     "fix": "In matplotlib set rcParams['pdf.fonttype']=42 (or use Times or Helvetica via usetex). In draw.io replace the Unicode circled digits with digits inside a circle shape and re-export. Then check pdffonts again."
+    },
+    {
+     "location": "Table IV (experiments.tex lines 157-174)",
+     "claim": "Columns X, B, In, Out, 'LLM s', Direct.",
+     "evidence": "X and B are defined only in the Table I caption. The header 'LLM\\,s' prints as 'LLM s' and is ambiguous. The meaning of '–' in the Direct column (not run) is not given.",
+     "verdict": "presentation",
+     "severity": "minor",
+     "fix": "Use the header 'LLM (s)' or 'Lat. (s)'. Add to the caption: \"X/B: mean crossings/bends; –: not run\"."
+    },
+    {
+     "location": "Sec. III-C, Eq. (1) (method.tex lines 51-63)",
+     "claim": "\"s.t. AllDifferent(r_i C + x_i)\" with weights w_h, w_v, w_s.",
+     "evidence": "C (presumably the number of slot columns) is never defined, and the weights w_h, w_v, w_s and the penalty weights in Φ_conv and Φ_intent are not given anywhere in the paper.",
+     "verdict": "imprecise",
+     "severity": "minor",
+     "fix": "Add \"C is the number of slot columns\" after Eq. (1) and give the weight values (or 'w_h=w_v=1, w_s=…') in one clause."
+    },
+    {
+     "location": "Contribution bullet 1 (intro.tex line 39); Fig. 2 legend and output box",
+     "claim": "\"correct by construction\"; Fig. 2 says \"Editable schematic exact by construction\".",
+     "evidence": "Sec. III-E: when the isomorphism check fails, the pitch is enlarged and the drawing regenerated, which was needed for 9 of 192 circuits. Exactness therefore comes from verification plus a fallback, not from construction alone.",
+     "verdict": "imprecise",
+     "severity": "minor",
+     "fix": "Use \"exact by verification (re-read + isomorphism check with a safe-mode fallback)\" or \"guaranteed exact on output\". Keep \"correct by construction\" only for the router's junction rules."
+    },
+    {
+     "location": "Sec. IV Benchmarks (experiments.tex lines 27-28) vs Sec. V-E Limitations (line 208)",
+     "claim": "\"33 flattened designs from ALIGN ... up to 156 devices\".",
+     "evidence": "The Limitations mention 'the 978-device ALIGN case', which implies that designs were excluded, but the Setup gives no selection or exclusion criterion. The Table I header 'ALIGN (1–156, 33)' also includes a 1-device 'design'.",
+     "verdict": "presentation",
+     "severity": "minor",
+     "fix": "State the selection rule in Sec. IV, e.g., \"all ALIGN examples with ≤200 devices after flattening (33 of N); the 978-device design is excluded\"."
+    },
+    {
+     "location": "PDF p.1-2 line breaking (intro/related)",
+     "claim": "Typesetting quality.",
+     "evidence": "Product names are hyphenated across lines: 'AM-Snet 2.0', 'Masala-CHAI', 'Analog-Coder', 'AnalogGe-nie'. The log shows underfull boxes, e.g., in contribution bullet 2 ('An LLM schematic intent interface with validation', badness 1533) and in Related Work line 4 (badness 1661), which leave visibly stretched spacing.",
+     "verdict": "format",
+     "severity": "minor",
+     "fix": "Add \\hyphenation{AnalogGenie AnalogCoder AMSnet} or wrap the names in \\mbox{}. Rephrase the two loose lines slightly."
+    },
+    {
+     "location": "Table II (experiments.tex lines 97-100)",
+     "claim": "ANCHOR's round-trip F1 values are bold (0.610, 0.439).",
+     "evidence": "Rules-BoN is 0.604 and 0.437, and the differences are not significant (RESULTS.md: p=0.72 and p=0.96). Rules-BoN has the highest reference agreement (0.597 vs 0.593) but is not bold. Bolding is therefore inconsistent and suggests a difference the tests do not support.",
+     "verdict": "presentation",
+     "severity": "minor",
+     "fix": "Bold the best value in every column and mark ties within n.s., or remove the bolding and let the text carry the significance."
+    }
+   ],
+   "checked_count": 42
+  }
+ }
+]

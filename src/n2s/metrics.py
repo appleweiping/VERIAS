@@ -95,19 +95,25 @@ def _proper_cross(s1, s2):
     return None
 
 
-def _geometric_bends(segs):
+def _geometric_bends(segs, attach_pts=()):
     """Bends counted on the drawn geometry, independent of how wires are split into objects:
-    a point where exactly two wire segments meet at an angle (not straight) and nothing else attaches."""
+    a point where exactly two wire segments meet at an angle (not straight) and nothing else attaches.
+    attach_pts: pin and junction-dot positions; two wires meeting at a pin form a T with the symbol lead, not a bend."""
+    att = set()
+    for x, y in attach_pts:
+        for dx in (-1, 0, 1):
+            for dy in (-1, 0, 1):
+                att.add((round(x) + dx, round(y) + dy))
     ends = {}
     for k, _, a, b in segs:
         for p, q in ((a, b), (b, a)):
             key = (round(p[0], 1), round(p[1], 1))
             ends.setdefault(key, []).append((q[0] - p[0], q[1] - p[1]))
     n = 0
-    for _, vs in ends.items():
+    for key, vs in ends.items():
         if len(vs) == 2:
             (ux, uy), (vx, vy) = vs
-            if abs(ux * vy - uy * vx) > 1e-6:      # not collinear
+            if abs(ux * vy - uy * vx) > 1e-6 and (round(key[0]), round(key[1])) not in att:   # not collinear, not at a pin
                 n += 1
     return n
 
@@ -127,7 +133,8 @@ def readability(sch: Schematic) -> dict:
             crossings += 1
         elif _collinear_overlap(s1, s2) and s1[1] != s2[1]:
             ambiguous += 1
-    bends = _geometric_bends(segs)
+    attach = [inst.pin_xy(r) for inst in sch.insts.values() for r in inst.sym.pins] + dots
+    bends = _geometric_bends(segs, attach)
     oblique = sum(1 for _, _, a, b in segs if not (_is_h(a, b) or _is_v(a, b)))
     wl = sum(math.hypot(b[0] - a[0], b[1] - a[1]) for _, _, a, b in segs)
     bodies = [i for i in sch.insts.values() if i.role in ("device", "gnd", "vdd", "port")]

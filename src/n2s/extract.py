@@ -62,7 +62,10 @@ SYM_KIND = {"nmos3": "nmos", "nmos4": "nmos", "pmos3": "pmos", "pmos4": "pmos", 
 def extract(sch: Schematic, name="extracted"):
     uf = UF()
     pins = []      # (key, (x,y))
+    rail_keys = {"gnd": [], "vdd": []}     # pins of drawn rail symbols: their nets are rails, whatever their name
     for inst in sch.insts.values():
+        if inst.role in ("gnd", "vdd"):
+            rail_keys[inst.role].append(("pin", inst.id, "t"))
         for role in inst.sym.pins:
             pins.append((("pin", inst.id, role), inst.pin_xy(role)))
             uf.find(("pin", inst.id, role))
@@ -106,7 +109,8 @@ def extract(sch: Schematic, name="extracted"):
             if _near(pins[i][1], pins[j][1]):
                 uf.union(pins[i][0], pins[j][0])
 
-    # rail bookkeeping for implied bulks (3-terminal MOS): ground = unnamed ground symbol or a ground-named net
+    # rail bookkeeping for implied bulks (3-terminal MOS): a net is a ground (supply) rail if a ground (supply)
+    # symbol is drawn on it -- this covers rails declared by role, e.g. an LDO's VIN -- or if its name says so
     from .netlist import is_ground_by_name, is_supply_by_name
     gnd_roots, vdd_roots = set(), set()
     for key in list(uf.p):
@@ -114,6 +118,8 @@ def extract(sch: Schematic, name="extracted"):
             gnd_roots.add(uf.find(key))
         elif key[0] == "net" and is_supply_by_name(key[1]):
             vdd_roots.add(uf.find(key))
+    gnd_roots |= {uf.find(k) for k in rail_keys["gnd"]}
+    vdd_roots |= {uf.find(k) for k in rail_keys["vdd"]} - gnd_roots
     gnd_roots = sorted(gnd_roots, key=str)
     vdd_roots = sorted(vdd_roots, key=str)
 
