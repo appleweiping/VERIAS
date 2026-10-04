@@ -37,7 +37,8 @@ solves
 \min\; & \textstyle\sum_{n} \big[w_h\,(\overline{x}_n-\underline{x}_n) + w_v\,(\overline{r}_n-\underline{r}_n)\big]
  + w_s\!\!\textstyle\sum_{(t,b)\in S}\!|x_t-x_b| \nonumber\\
  & \textstyle + w_a\!\sum_{d \in A_g}\! |x_d-\alpha_g| + \Phi_{\text{conv}} + \Phi_{\text{intent}} \label{eq:place}\\
-\text{s.t. } & \textsc{AllDifferent}(r_i\,C + x_i),\;\; r_a=r_b,\;\; x_a+x_b=2\alpha_g \;\; \forall (a,b)\in P_g, \nonumber
+\text{s.t. } & \textsc{AllDifferent}(r_i\,C + x_i), \nonumber\\
+ & r_a=r_b,\;\; x_a+x_b=2\alpha_g \qquad \forall (a,b)\in P_g, \nonumber
 \end{align}
 where the first terms are net half-perimeters in slots, $S$ are single series connections (aligned into stacks), and
 $P_g$ are the symmetric pairs of group $g$, mirrored about axis $\alpha_g$ with axis devices $A_g$.

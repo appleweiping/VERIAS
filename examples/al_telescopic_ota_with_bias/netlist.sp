@@ -3,10 +3,10 @@ m9 vpgate vbiasn net8s vss NMOS
 m9s net8s vbiasn net8 vss NMOS
 m8 vout vbiasn net014s vss NMOS
 m8s net014s vbiasn net014 vss NMOS
-m5 D1 D1 netm5s vss NMOS
-m5s netm5s D1 vss vss NMOS
-m4 net10 D1 netm4s vss NMOS
-m4s netm4s D1 vss vss NMOS
+m5 d1 d1 netm5s vss NMOS
+m5s netm5s d1 vss vss NMOS
+m4 net10 d1 netm4s vss NMOS
+m4s netm4s d1 vss vss NMOS
 m3 net014 vinn netm3s vss NMOS
 m3s netm3s vinn net10 vss NMOS
 m0 net8 vinp netm0s vss NMOS

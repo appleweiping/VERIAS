@@ -1,8 +1,125 @@
+\begin{table*}[t]
+  \centering
+  \caption{Exactness (\% of AG-dev netlists drawn isomorphically, bulk-agnostic; all controls and \sys{} are also strictly
+  exact on every benchmark) and readability (mean crossings $X$ and bends $B$ over exact drawings) on AG-dev per tier,
+  AG-test, and the 21 ALIGN core designs ($\tilde{X}$: median crossings). EEschematic ran on 15 S and 15 M circuits;
+  LLM-direct is exact on too few circuits to average beyond tier S.}
+  \label{tab:main}
+  \footnotesize
+  \setlength{\tabcolsep}{3.2pt}
+  \begin{tabular}{l r rr rr rr rr rr rrr}
+    \toprule
+    & & \multicolumn{2}{c}{S (30)} & \multicolumn{2}{c}{M (30)} & \multicolumn{2}{c}{L (30)} & \multicolumn{2}{c}{XL (17)}
+    & \multicolumn{2}{c}{AG-test (90)} & \multicolumn{3}{c}{ALIGN core (21)} \\
+    \cmidrule(lr){3-4}\cmidrule(lr){5-6}\cmidrule(lr){7-8}\cmidrule(lr){9-10}\cmidrule(lr){11-12}\cmidrule(lr){13-15}
+    Method & Ex. & $X$ & $B$ & $X$ & $B$ & $X$ & $B$ & $X$ & $B$ & $X$ & $B$ & $\tilde{X}$ & $X$ & $B$ \\
+    \midrule
+    \input{tables/tab_main.tex}
+    \bottomrule
+  \end{tabular}
+\end{table*}
+
 \section{Results}
 \label{sec:results}
-\tbd{Results are written after the stage-2 and stage-3 runs (held-out confirmation, ablations, backbones, repeats,
-runtime, VLM evaluations).}
+
+\subsection{Correctness}
+All \tbd{462} \sys{} drawings---the 372 benchmark netlists, with both label rules on the anonymized ones---are strictly
+isomorphic to their netlists and show every named port, as are all drawings of the three no-LLM controls. A wider slot
+pitch was needed for 4 drawings and the rail-label fallback for one (a bandgap whose BJT has collector and emitter on
+the supply). Weave is exact on all AnalogGenie circuits but not on 2 of the 21 ALIGN core designs. Drawing end to end
+fails at scale: LLM-direct is exact on 4\% of AG-dev (tier S only) and on no ALIGN design, EEschematic on 3 of 30
+circuits.
+
+\subsection{Readability against prior tools}
+Table~\ref{tab:main} shows that encoding analog conventions pays off at every size. On AG-dev, \sys{} draws 9.9
+crossings per circuit against 61.0 for Weave (fewer on 83 circuits, more on 1, $p<10^{-14}$) and 105.2 for ELK (89/1),
+with 34\% and 38\% fewer bends and less than half the wirelength per device; on the held-out AG-test the numbers are
+4.7 vs.\ 29.1 and 52.2 (66/5 and 79/0, $p<10^{-11}$). On real designs the median \sys{} drawing has 1 crossing against
+10 (Weave) and 18 (ELK), with 15/1 and 18/0 designs better/worse; means are dominated by a few large designs where the
+layered tools draw thousands of crossings. Fig.~\ref{fig:teaser} shows a typical design. On the small generic
+LTspice circuits, where conventions matter less, Weave draws fewer bends than \sys{} (6.2 vs.\ 14.0) at equal crossings
+(0.10 vs.\ 0.23, n.s.).
+
+\begin{table}[t]
+  \centering
+  \caption{What the LLM decides, at the same budget of four verified candidates (plan only: two). Mean crossings $X$,
+  bends $B$ and label symbols $L_w$ on AG-dev S--L (90; used for the pre-registered choice) and AG-test (90, held
+  out). $^{\downarrow}$/$^{\uparrow}$: significantly fewer/more than Rules-BoN+L (paired Wilcoxon, Holm, $p<0.05$).}
+  \label{tab:llm}
+  \footnotesize
+  \setlength{\tabcolsep}{2.6pt}
+  \begin{tabular}{l rrr rrr}
+    \toprule
+    & \multicolumn{3}{c}{AG-dev S--L} & \multicolumn{3}{c}{AG-test} \\
+    \cmidrule(lr){2-4}\cmidrule(lr){5-7}
+    Configuration & $X$ & $B$ & $L_w$ & $X$ & $B$ & $L_w$ \\
+    \midrule
+    \input{tables/tab_llm.tex}
+    \bottomrule
+  \end{tabular}
+\end{table}
 
 \subsection{What should the LLM decide?}
 \label{sec:llm}
-\tbd{pending}
+Table~\ref{tab:llm} separates the LLM's contribution from the engine's. Drawing more candidates helps on its own
+(Rules vs.\ Rules-BoN), and a name-based label policy adds little (Rules-BoN+L). Letting the LLM choose the label nets
+lowers crossings and bends beyond both controls: on the held-out circuits from 5.60 to 4.73 crossings (33 circuits
+better, 5 worse; Holm-corrected $p<10^{-3}$) and from 41.1 to 37.9 bends. Giving the LLM more to decide does not help
+further: roles and symmetry, the full intent with blocks and relations, and the VLM critique of our first version are
+no better than labels alone on the held-out set, the critique at three times the calls. The gain has a visible price:
+\sys{} draws about four label symbols per circuit on nets that would otherwise be wires. Counting each symbol as a
+crossing, it is no better than Rules-BoN (8.9 vs.\ 6.2 on AG-test); whether readers accept that trade is what the
+judges in Sec.~\ref{sec:indep} assess.
+
+\textbf{Without names.} On anonymized netlists the LLM's labels are not admissible under our default rule (all names
+are generated), and \sys{} reduces to the engine. If nets that the LLM itself declares as ports may become labels, its
+choices again reduce crossings, from 7.6 to 6.3 (AG-dev) and from 6.8 to 6.2 (AG-test) with 14/4 circuits
+better/worse in both (Holm $p=0.03$): the LLM recovers useful roles from structure and the description. On 45 AG-dev
+circuits, removing the description from the prompt costs 0.7 crossings ($p=0.03$), while removing the structure hints
+has no measurable effect.
+
+\textbf{Backbones and variance.} Correctness does not depend on the LLM: with GPT-6-astra, Claude Haiku~4.5 and
+DeepSeek-Chat every drawing is exact and crossings stay within 0.4 of Sonnet~5 (4.9, 5.5 and 4.8 vs.\ 5.1, n.s.), at
+3.5--110\,s of LLM time, whereas the same LLMs drawing end to end are exact on only 4\% (Sonnet~5) and 13\%
+(GPT-6-astra) of these circuits. Across three independent blocks of placement seeds and LLM samples, the advantage of
+\sys{} over Rules-BoN is stable: $-1.4\pm0.6$ crossings on these 45 circuits and $-4.3\pm0.9$ on the ALIGN core
+designs, significant in every block.
+
+\begin{table}[t]
+  \centering
+  \caption{Independent readability. Round-trip connection F1 of VLM readers on AG-test S--M (60 circuits); blind
+  preference of two VLM judges on AG-test (90), as \sys{} wins/ties/losses over both presentation orders; order
+  agreement with the human drawing on Circuits-LTSpice (52).}
+  \label{tab:indep}
+  \footnotesize
+  \setlength{\tabcolsep}{2.6pt}
+  \begin{tabular}{l cc cc c}
+    \toprule
+    & \multicolumn{2}{c}{Round-trip F1} & \multicolumn{2}{c}{\sys{} w/t/l} & Human \\
+    \cmidrule(lr){2-3}\cmidrule(lr){4-5}
+    Method & GPT-6 & Opus 5.5 & GPT-6 & Grok-4.6 & order \\
+    \midrule
+    \input{tables/tab_indep.tex}
+    \bottomrule
+  \end{tabular}
+\end{table}
+
+\subsection{Independent readability}
+\label{sec:indep}
+\tbd{Round-trip, preference with ties, ALIGN core, and judge validation against human drawings.} On Circuits-LTSpice,
+the relative arrangement of devices in \sys{} drawings agrees with the human drawing more than Weave's and ELK's
+(0.60 vs.\ 0.47 and 0.50, Holm $p=0.03$), and as much as the engine without the LLM.
+
+\subsection{Engine ablations and cost}
+On the same 45 circuits, negotiated rip-up and reroute is the largest engine component: without it crossings rise by
+4.2 for Rules (27 circuits worse, none better, $p<10^{-5}$) and by 2.4 for \sys{}, at the price of about four fewer
+bends. Symmetry constraints implement the mirror convention (convention score 0.95 vs.\ 0.89, $p<10^{-3}$) but cost
+Rules 1.4 crossings; gate-side search and islands have no measurable effect. \sys{} makes one LLM call per schematic
+with 0.9--1.9k input and 0.5--1.4k output tokens from tier S to XL (10--20\,s with Sonnet~5); \tbd{runtime}.
+
+\subsection{Limitations}
+Our readability evidence comes from geometric metrics, human reference drawings and VLM judges validated against those
+drawings; a study with analog designers is prepared but not yet run. The LLM's benefit is moderate and comes with more
+label symbols; without informative names it needs the declared-port rule. Runtime grows quickly beyond 50 devices, and
+very large designs (e.g., a 978-device ALIGN design) need hierarchical drawing. AnalogGenie descriptions remain in the
+anonymized inputs.
