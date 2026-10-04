@@ -26,9 +26,9 @@ for f in nosym norrr noflip noislands; do
   N2S_ABL=$f $PY scripts/run_bench.py --set ag_abl --methods rules,$FINAL --model $M --out $R/C3_abl_$f --workers 8 > ../logs/C3_$f.log 2>&1 &
 done
 wait
-for d in label_nets rails symmetry_pairs,axis_devices blocks,block_order,relations,rows,cols ports; do
-  tag=$(echo $d | cut -d, -f1)
-  N2S_DROP=$d $PY scripts/run_bench.py --set ag_abl --methods $FINAL --model $M --out $R/C3_drop_$tag --workers 8 > ../logs/C3_drop_$tag.log 2>&1 &
+# LLM-side ablations of the final configuration: no textual description, no structure hints in the prompt
+for f in nocap nohint; do
+  N2S_ABL=$f $PY scripts/run_bench.py --set ag_abl --methods $FINAL --model $M --out $R/C3_abl_$f --workers 8 > ../logs/C3_$f.log 2>&1 &
 done
 wait
 # 4) backbones on the 45-circuit subset

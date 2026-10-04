@@ -218,11 +218,13 @@ def _realize_intent(c, st, intent, time_limit=10.0, seed=0):
         if equivalent(c, ext, "strict"):
             return sch, k
     all_nets = {n for n in c.nets() if not (is_ground(n) or is_supply(n))}
-    sch2 = realize(c, pl, st2, label_nets=all_nets, port_nets=port_nets, port_classes=port_cls, pitch=PITCH_LADDER[-1])
-    ext, _ = extract(read_drawio(to_drawio(sch2)))
-    if equivalent(c, ext, "strict"):
-        return sch2, len(PITCH_LADDER)
-    return sch, len(PITCH_LADDER) + 1
+    for k, rail_labels in enumerate((False, True)):      # all signal nets as labels; then rail pins as labels too
+        sch2 = realize(c, pl, st2, label_nets=all_nets, port_nets=port_nets, port_classes=port_cls,
+                       pitch=PITCH_LADDER[-1], rail_labels=rail_labels)
+        ext, _ = extract(read_drawio(to_drawio(sch2)))
+        if equivalent(c, ext, "strict"):
+            return sch2, len(PITCH_LADDER) + k
+    return sch, len(PITCH_LADDER) + 2
 
 
 PITCH_LADDER = [(160, 140), (200, 170), (240, 200), (300, 240)]

@@ -132,7 +132,10 @@ def run_one(item, method, model, art_dir: Path, save_png: bool, rounds: int, n_s
             # agent_roles: as agent_seeds, but only role/label/symmetry decisions (no geometric hints)
             # agent_labels: as agent_seeds, but only the LLM's label nets (rules placement otherwise)
             # agent_bon: (1 + rounds) plan samples + default (matched budget)
+            from n2s.ablation import on as abl
             from n2s.agent import ROLE_KEYS
+            if abl("nocap"):            # ablation: no textual description (AnalogGenie captions)
+                cap = None
             visual = method in ("agent_vis", "agent_nohint")
             seeds_cfg = method in ("agent_seeds", "agent_roles", "agent_labels")
             rds = 0 if method in ("agent_plan", "agent_bon") or seeds_cfg else rounds
@@ -140,7 +143,7 @@ def run_one(item, method, model, art_dir: Path, save_png: bool, rounds: int, n_s
             keep = ROLE_KEYS if method == "agent_roles" else ("label_nets",) if method == "agent_labels" else None
             sch, ev, intent, log = run_agent(c, model, caption=cap, n_samples=ns, rounds=rds, visual=visual,
                                              render_fn=to_png, tag=f"{method}:{item['id']}",
-                                             hints=method != "agent_nohint",
+                                             hints=method != "agent_nohint" and not abl("nohint"),
                                              plan_seeds=(1 + rounds) if seeds_cfg else 1, keep=keep, seed_offset=off)
             (art_dir / f"{item['id']}__{method}__{model}{sfx}.intent.json").write_text(json.dumps({"intent": intent, "log": log}))
         elif method == "eeschematic":

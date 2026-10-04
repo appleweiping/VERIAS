@@ -1,0 +1,21 @@
+exactness per method (strict):
+  agent_labels   90/90
+  agent_plan     90/90
+  agent_roles    90/90
+  agent_seeds    90/90
+  agent_vis      90/90
+  direct         2/90  not exact: ['ag0920', 'ag1350', 'ag0348', 'ag1072', 'ag0469', 'ag0800', 'ag1197', 'ag1027']
+  elk            90/90
+  rules          90/90
+  rules_bon      90/90
+  rules_bonl     90/90
+  weave          90/90
+
+circuits where all five configurations are exact: 90
+  agent_labels   mean selection score 22.484   (calls 1, candidates 4)
+  agent_roles    mean selection score 23.792   (calls 1, candidates 4)
+  agent_vis      mean selection score 23.977   (calls 3, candidates 4)
+  agent_seeds    mean selection score 25.364   (calls 1, candidates 4)
+  agent_plan     mean selection score 25.540   (calls 1, candidates 2)
+
+FINAL = agent_labels

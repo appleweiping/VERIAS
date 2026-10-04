@@ -117,6 +117,23 @@ def test_port_name_fallback_keeps_multi_pin_net_exact(monkeypatch, labels):
     assert ev["ports_named"] == ev["ports_total"], ev["ports_missing"]
 
 
+def test_rail_on_inverted_pin_is_exact():
+    # held-out bandgap (ag2897): Q0 has collector AND emitter on VDD; the emitter points down, where a supply symbol
+    # cannot be attached -> the last fallback draws rail connections by name
+    text = """Q5 net5 net5 net17 NPN
+Q4 net15 net15 VREF1 NPN
+Q3 net6 net6 net5 NPN
+Q2 VDD VDD net15 NPN
+Q1 IB1 VDD net6 NPN
+Q0 VDD IB1 VDD NPN
+R1 VREF1 VSS
+R0 net17 VSS
+.end"""
+    c = parse_netlist(text, "ag2897")
+    sch, ev = realize_intent(c, recognize(c), {})
+    assert ev["exact_strict"], ev["ladder"]
+
+
 def test_reproducible_across_processes():
     import subprocess
     code = ("import sys; sys.path.insert(0, 'src'); from n2s.netlist import parse_netlist; from n2s.recognize import recognize;"

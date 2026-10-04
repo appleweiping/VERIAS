@@ -30,3 +30,15 @@ sample (`ag_test`, 90 circuits drawn with a different seed, disjoint from `ag_ma
 ## Default label rule
 `validate_intent` admits label nets only with non-generated names (round-1 rule). The variant that also admits nets
 the LLM declares as ports (`N2S_ABL=declports`) is a separately reported arm on the anonymized sets only.
+
+## Outcome (applied 2026-10-04 to the stage-1 development runs, `scripts/select_final.py`)
+All five configurations were exact on all 90 AG dev S-L circuits. Mean selection score (lower is better):
+agent_labels 22.48, agent_roles 23.79, agent_vis 23.98, agent_seeds 25.36, agent_plan 25.54.
+The best two differ by 5.8% (> 2%), so **FINAL = `agent_labels`**: the LLM decides only which nets to draw as labels;
+placement and routing are the rule-based engine; 1 LLM call, 4 candidates (plan labels x 3 seeds + rules default).
+Full output: refine-logs/SELECTION_RESULT.txt.
+
+Post-selection correctness fix (freeze-v2.1): one held-out circuit (ag2897, a bandgap with a BJT whose collector and
+emitter are both on VDD) was not drawn exactly by the rules-family methods. The last-resort fallback now draws rail
+connections by name; it runs only after every other attempt failed, so no previously exact drawing changes. The three
+affected held-out rows were re-run.

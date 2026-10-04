@@ -69,7 +69,9 @@ def _cell(p):
 
 
 def realize(c: Circuit, pl: Placement, st: Structures, label_nets=(), port_nets=None, route_kw=None,
-            port_classes=None, pitch=None) -> Schematic:
+            port_classes=None, pitch=None, rail_labels=False) -> Schematic:
+    """rail_labels (last-resort fallback only): rail pins get rail-name labels first, and any rail symbol that is
+    still needed carries the rail's name, so every rail connection is made by name."""
     px_, py_ = pitch or (PX, PY)
     sch = Schematic(name=c.name)
     rails = {"gnd": sorted({n for n in c.nets() if is_ground(n)}), "vdd": sorted({n for n in c.nets() if is_supply(n)})}
@@ -156,14 +158,19 @@ def realize(c: Circuit, pl: Placement, st: Structures, label_nets=(), port_nets=
     for t, net in rail_jobs:
         nid += 1
         sym = LIB["gnd"] if is_ground(net) else LIB["vdd"]
+        if rail_labels:
+            lab = _place_label(sch, t, net, blocked, avoid(net))
+            if lab is not None:
+                terms[f"{net}@r{nid}"] = [t, label_terminal(lab, t, f"{net}@r{nid}")]
+                continue
         # 1) rail symbol on a straight stub, 2) rail-name label at the pin, 3) rail symbol nearby, 4) wire
-        placed = _place_rail(sch, t, sym, net, nid, blocked, rails, avoid(net), ring=False)
+        placed = _place_rail(sch, t, sym, net, nid, blocked, rails, avoid(net), ring=False, named=rail_labels)
         if placed is None:
             lab = _place_label(sch, t, net, blocked, avoid(net))
             if lab is not None:
                 terms[f"{net}@r{nid}"] = [t, label_terminal(lab, t, f"{net}@r{nid}")]
                 continue
-            placed = _place_rail(sch, t, sym, net, nid, blocked, rails, avoid(net), ring=True)
+            placed = _place_rail(sch, t, sym, net, nid, blocked, rails, avoid(net), ring=True, named=rail_labels)
         if placed is None:
             terms.setdefault(net, []).append(t)
             continue
@@ -373,11 +380,11 @@ def _stub_free(t: Terminal, dist, avoid):
     return all((t.cell[0] + ex * k, t.cell[1] + ey * k) not in avoid for k in range(1, dist // G + 1))
 
 
-def _place_rail(sch, t: Terminal, sym: Symbol, net, nid, blocked, rails, avoid, ring=True):
+def _place_rail(sch, t: Terminal, sym: Symbol, net, nid, blocked, rails, avoid, ring=True, named=False):
     px, py = t.cell[0] * G, t.cell[1] * G
     ex, ey = DIRS[t.escape]
     from .netlist import is_ground_by_name
-    show_label = sym.name == "vdd" or (sym.name == "gnd" and (len(rails["gnd"]) > 1 or not is_ground_by_name(net)))
+    show_label = named or sym.name == "vdd" or (sym.name == "gnd" and (len(rails["gnd"]) > 1 or not is_ground_by_name(net)))
     label = net if show_label else ""
     for dist in (10, 20, 30, 40, 60):
         sx, sy = px + ex * dist, py + ey * dist          # where the stub ends
