@@ -218,7 +218,11 @@ def main():
                           f"{fmt(agg(rows, 'conv_rail_orientation'), 2)} |")
 
     # ------------------------------------------------------------------ independent evaluations
-    ev = [json.loads(l) for l in (R / "A_ag_main" / "evals.jsonl").read_text().splitlines()] if (R / "A_ag_main" / "evals.jsonl").exists() else []
+    evp = R / "A2_ag_main" / "evals.jsonl"
+    if not evp.exists():
+        evp = R / "A_ag_main" / "evals.jsonl"
+    ev = list({tuple(e["key"]): e for e in (json.loads(l) for l in evp.read_text().splitlines() if l.strip())
+               if "error" not in e}.values()) if evp.exists() else []
     md.append("\n## Table 7 — Visual round-trip (VLM reads only the image; bulk-agnostic)\n")
     md.append("| method | reader | n | exact% | conn. F1 | GED sim |")
     md.append("|---|---|---|---|---|---|")
@@ -229,6 +233,19 @@ def main():
     for (m, rd), rows in sorted(vr.items()):
         md.append(f"| {NAMES.get(m, m)} | {rd} | {len(rows)} | {fmt(100 * m_([float(r['vrt_exact']) for r in rows]), 0)} | "
                   f"{fmt(m_([r['vrt_f1'] for r in rows]), 3)} | {fmt(m_([r['vrt_ged'] for r in rows]), 1)} |")
+    for rd in sorted({k[1] for k in vr}):
+        ours = {r["id"]: r for r in vr.get(("agent_vis", rd), [])}
+        for m in ("weave", "elk", "rules_bon"):
+            th = {r["id"]: r for r in vr.get((m, rd), [])}
+            ids = sorted(set(ours) & set(th))
+            if len(ids) < 5:
+                continue
+            for key in ("vrt_f1", "vrt_ged"):
+                d = [ours[i][key] - th[i][key] for i in ids]
+                w, l_ = sum(x > 1e-9 for x in d), sum(x < -1e-9 for x in d)
+                p = wilcoxon(d).pvalue if any(abs(x) > 1e-9 for x in d) else float("nan")
+                md.append(f"- VRT {rd} ANCHOR vs {NAMES[m]} {key}: n={len(ids)} ours {m_([ours[i][key] for i in ids]):.3f} "
+                          f"vs {m_([th[i][key] for i in ids]):.3f} better/worse {w}/{l_} p={p:.2g}")
     md.append("\n## Table 8 — Blind pairwise preference (ANCHOR win rate; ties count 0.5; both orders)\n")
     md.append("| comparison | judge | n | win rate | 95% CI (sign test on decisive) |")
     md.append("|---|---|---|---|---|")
@@ -258,5 +275,74 @@ def main():
     print("\n".join(md))
 
 
+
+
+
+# ====================================================================== LaTeX tables for the paper
+def latex_tables(R: Path, outdir: Path):
+    outdir.mkdir(parents=True, exist_ok=True)
+    A = load(R / "A_ag_main")
+    F = load(R / "F_eesch")
+    AL = load(R / "A_align")
+    def sel(rows, m):
+        return [r for r in rows if r["method"] == m and (r.get("model") in ("-", "claude-sonnet-5"))]
+    meths = ["weave", "elk", "direct", "eeschematic", "rules", "rules_bon", "agent_plan", "agent_vis"]
+    lines = []
+    for m in meths:
+        cells = []
+        src = A + (F if m == "eeschematic" else [])
+        for t in TIERS:
+            rows = [r for r in sel(src, m) if r["tier"] == t]
+            if not rows:
+                cells += ["--", "--", "--"]
+                continue
+            cells += [fmt(exact_rate(rows), 0), fmt(agg(rows, "crossings")), fmt(agg(rows, "bends"), 0)]
+        rows = sel(AL, m)
+        cells += ([fmt(exact_rate(rows), 0), fmt(agg(rows, "crossings")), fmt(agg(rows, "bends"), 0)] if rows else ["--"] * 3)
+        name = NAMES[m].replace("ANCHOR", r"\sys{}")
+        if m == "agent_vis":
+            name = r"\textbf{" + name + "}"
+        lines.append(f"{name} & " + " & ".join(cells) + r" \\")
+        if m in ("eeschematic",):
+            lines.append(r"\midrule")
+    (outdir / "main_rows.tex").write_text("\n".join(lines))
+
+    # ablation rows (AG subset)
+    B = load(R / "B_backbones")
+    ids = {r["id"] for r in B}
+    full = [r for r in sel(A, "agent_vis") if r["id"] in ids]
+    base_x, base_b = agg(full, "crossings"), agg(full, "bends")
+    CS = load(R / "C_abl_sonnet")
+    rb = [r for r in sel(A, "rules") if r["id"] in ids]
+    rbx, rbb = agg(rb, "crossings"), agg(rb, "bends")
+    var = [(r"\sys{} (full)", full, base_x, base_b),
+           (r"\quad -- critique", [r for r in sel(A, "agent_plan") if r["id"] in ids], base_x, base_b),
+           (r"\quad -- visual (text-only critic)", [r for r in CS if r["method"] == "agent_novis"], base_x, base_b),
+           (r"\quad -- structure hints", [r for r in CS if r["method"] == "agent_nohint"], base_x, base_b),
+           (r"\quad -- rail roles", load(R / "C_abl_norails"), base_x, base_b),
+           (r"\quad -- block constraints", load(R / "C_abl_noblocks"), base_x, base_b),
+           (r"\quad -- LLM (Rules-BoN, same budget)", [r for r in sel(A, "rules_bon") if r["id"] in ids], base_x, base_b),
+           ("Rules (no LLM)", rb, rbx, rbb),
+           (r"\quad -- symmetry constraints", load(R / "C_abl_nosym"), rbx, rbb),
+           (r"\quad -- rip-up \& reroute", load(R / "C_abl_norrr"), rbx, rbb),
+           (r"\quad -- gate-side search", load(R / "C_abl_noflip"), rbx, rbb),
+           (r"\quad -- islands", load(R / "C_abl_noislands"), rbx, rbb)]
+    out = []
+    for name, rows, bx, bb in var:
+        if not rows:
+            continue
+        x, b = agg(rows, "crossings"), agg(rows, "bends")
+        dx = "" if rows is full or rows is rb else f" ({100 * (x - bx) / bx:+.0f}\\%)"
+        db = "" if rows is full or rows is rb else f" ({100 * (b - bb) / bb:+.0f}\\%)"
+        out.append(f"{name} & {fmt(x, 2)}{dx} & {fmt(b, 1)}{db} & {fmt(agg(rows, 'convention_score'), 2)} \\\\")
+    (outdir / "ablation_rows.tex").write_text("\n".join(out))
+    print("wrote LaTeX rows to", outdir)
+
+
 if __name__ == "__main__":
-    main()
+    import sys as _s
+    if "--latex" in _s.argv:
+        i = _s.argv.index("--latex")
+        latex_tables(Path(_s.argv[i + 1]), Path(_s.argv[i + 2]))
+    else:
+        main()

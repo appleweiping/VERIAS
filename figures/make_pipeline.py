@@ -2,7 +2,6 @@
 from pathlib import Path
 from xml.sax.saxutils import escape
 
-W = 1180
 cells = []
 nid = [0]
 
@@ -34,25 +33,32 @@ def arrow(a, b, label="", dashed=False, exit_=None, entry=None, pts=None, color=
                  f'<mxGeometry relative="1" as="geometry">{arr}</mxGeometry></mxCell>')
 
 
-y0, h = 40, 118
-inp = box(10, y0 + 20, 92, 78, "<b>SPICE<br>netlist</b><br><font style='font-size:9px'>(+ optional<br>description)</font>", fill="#FFFFFF")
-s1 = box(122, y0, 150, h, "<b>① Netlist analysis</b><br>parser · rails/ports<br>structure recognition:<br>diff pairs, mirrors,<br>cascodes, symmetry", fill="#E8F0FE", stroke="#4A72C4")
-s2 = box(292, y0, 170, h, "<b>② LLM Schematic Intent</b><br>rail roles · port roles<br>functional blocks + order<br>symmetry · relations<br>label nets (JSON, validated)", fill="#FDF0E6", stroke="#D9822B")
-s3 = box(482, y0, 180, h, "<b>③ Convention-aware placement</b><br>islands · CP-SAT:<br>current-flow rows, rail rows,<br>stacked columns, mirrored<br>pairs on axes, block cohesion", fill="#E7F5EA", stroke="#3C9A57")
-s4 = box(682, y0, 160, h, "<b>④ Verified routing</b><br>grid A* with junction<br>semantics · negotiated<br>rip-up &amp; reroute ·<br>label fallback", fill="#E7F5EA", stroke="#3C9A57")
-s5 = box(862, y0, 160, h, "<b>⑤ Emit + LVS check</b><br>editable draw.io<br>re-read → extract →<br>graph isomorphism<br>(safe-mode ladder)", fill="#F3E8FD", stroke="#8A4FC7")
-out = box(1042, y0 + 20, 120, 78, "<b>Editable schematic</b><br>.drawio / SVG / PNG<br>exact connectivity", fill="#FFFFFF")
-crit = box(560, y0 + 160, 300, 64, "<b>⑥ Critique &amp; refine</b> (VLM/LLM): rendered image + localized problems<br>(crossing net pairs, long nets) → revised intent; <i>accept only if better</i>", fill="#FDF0E6", stroke="#D9822B")
+y0, h = 6, 112
+G = 16  # gap between stages
+T = "<b style='font-size:13px'>{}</b><br>{}"
+xs = [0]
+ws = [74, 132, 170, 146, 132, 136, 86]
+for w in ws[:-1]:
+    xs.append(xs[-1] + w + G)
+inp = box(xs[0], y0 + 18, ws[0], h - 36, "<b style='font-size:13px'>SPICE<br>netlist</b>", fill="#FFFFFF")
+s1 = box(xs[1], y0, ws[1], h, T.format("① Netlist analysis", "parse · rails/ports<br>recognize diff pairs,<br>mirrors, cascodes,<br>symmetry"), fill="#E8F0FE", stroke="#4A72C4", fs=12)
+s2 = box(xs[2], y0, ws[2], h, T.format("② LLM Schematic Intent", "rail/port roles, blocks<br>+ order, symmetry,<br>relations, label nets<br>(validated JSON)"), fill="#FDF0E6", stroke="#D9822B", fs=12)
+s3 = box(xs[3], y0, ws[3], h, T.format("③ CP-SAT placement", "islands · CP-SAT slots:<br>current-flow &amp; rail rows,<br>stacks, mirror axes,<br>block cohesion"), fill="#E7F5EA", stroke="#3C9A57", fs=12)
+s4 = box(xs[4], y0, ws[4], h, T.format("④ Routing", "grid A*, junction<br>semantics, negotiated<br>rip-up &amp; reroute,<br>label fallback"), fill="#E7F5EA", stroke="#3C9A57", fs=12)
+s5 = box(xs[5], y0, ws[5], h, T.format("⑤ Emit + LVS check", "draw.io → re-read →<br>extract → graph<br>isomorphism; safe-<br>mode pitch ladder"), fill="#F3E8FD", stroke="#8A4FC7", fs=12)
+out = box(xs[6], y0 + 18, ws[6], h - 36, "<b style='font-size:13px'>Editable<br>schematic</b><br>exact by<br>construction", fill="#FFFFFF", fs=12)
+cy = y0 + h + 22
+crit = box(xs[3] - 40, cy, xs[5] - G - xs[3] + 40, 52, "<b style='font-size:13px'>⑥ Critique &amp; refine:</b> VLM sees the rendered image +<br>localized problems (crossing net pairs, long nets)<br>→ revised Intent; <i>accepted only if the score improves</i>", fill="#FDF0E6", stroke="#D9822B", fs=12)
 arrow(inp, s1)
-arrow(s1, s2, "hints")
-arrow(s2, s3, "soft constraints")
+arrow(s1, s2)
+arrow(s2, s3)
 arrow(s3, s4)
 arrow(s4, s5)
 arrow(s5, out)
-arrow(s5, crit, exit_=(0.5, 1), entry=(1, 0.5), pts=[(942, y0 + 192)])
-arrow(crit, s2, dashed=True, exit_=(0, 0.5), entry=(0.5, 1), pts=[(377, y0 + 192)])
-leg1 = box(122, y0 + 166, 150, 22, "deterministic, correct-by-construction", fill="#E7F5EA", stroke="#3C9A57", fs=9)
-leg2 = box(122, y0 + 194, 150, 22, "LLM / VLM (semantic decisions only)", fill="#FDF0E6", stroke="#D9822B", fs=9)
+arrow(s5, crit, exit_=(0.5, 1), entry=(1, 0.5), pts=[(xs[5] + ws[5] / 2, cy + 26)])
+arrow(crit, s2, dashed=True, exit_=(0, 0.5), entry=(0.5, 1), pts=[(xs[2] + ws[2] / 2, cy + 26)])
+leg1 = box(xs[0], cy + 2, 190, 20, "deterministic, correct by construction", fill="#E7F5EA", stroke="#3C9A57", fs=11)
+leg2 = box(xs[0], cy + 26, 190, 20, "LLM / VLM: semantic decisions only", fill="#FDF0E6", stroke="#D9822B", fs=11)
 xml = ('<mxfile host="n2s"><diagram name="pipeline"><mxGraphModel grid="1" gridSize="10" page="0"><root>'
        '<mxCell id="0"/><mxCell id="1" parent="0"/>' + "".join(cells) + "</root></mxGraphModel></diagram></mxfile>")
 out_p = Path(__file__).with_name("pipeline.drawio")

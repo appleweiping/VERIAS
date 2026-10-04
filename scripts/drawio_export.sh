@@ -6,5 +6,6 @@ DRAWIO=/media/lenovo/data2/netlist2schematic/tools/drawio-app/drawio
 EXTRA=()
 [ -d "$IN" ] && EXTRA+=(-r)
 [ "$FMT" = "png" ] && EXTRA+=(-s "$SCALE" -b 10)
+[ "$FMT" = "pdf" ] && EXTRA+=(--crop)
 timeout 900 xvfb-run -a "$DRAWIO" --no-sandbox --disable-gpu -x -f "$FMT" "${EXTRA[@]}" -o "$OUT" "$IN" 2>&1 \
   | grep -v -E "Fontconfig|dbus|GPU|gpu_|Gtk|libva|viz_main|ERROR:bus" || true
