@@ -1,0 +1,6 @@
+* ag2368
+M0 net6 VB1 IB1 VSS NMOS
+C1 net6 IB1
+C0 IB1 VSS
+L0 VDD net6
+.end

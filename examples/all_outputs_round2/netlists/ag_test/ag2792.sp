@@ -1,0 +1,5 @@
+* ag2792
+Q1 IOUT1 net4 VSS NPN
+Q0 net4 IIN1 VSS NPN
+R0 IIN1 net4
+.end

@@ -1,0 +1,13 @@
+* ag2302_anon
+M14 n1 n11 n6 0 NMOS
+M9 n10 n9 n6 0 NMOS
+M10 n4 n11 n13 0 NMOS
+M13 n2 n5 n3 n3 PMOS
+M0 n4 n14 n12 n12 PMOS
+M15 n11 n11 n1 0 NMOS
+R1 n11 n3
+M2 n7 n14 n2 n2 PMOS
+M8 n13 n8 n6 0 NMOS
+M11 n7 n11 n10 0 NMOS
+M12 n12 n5 n3 n3 PMOS
+.end

@@ -1,0 +1,10 @@
+* ag2891
+M3 net38 net39 net37 VSS NMOS
+M6 net39 net39 net36 VSS NMOS
+R0 net37 net35
+M2 IOUT1 net38 VDD VDD PMOS
+M1 net38 net38 VDD VDD PMOS
+M0 net39 net38 VDD VDD PMOS
+D1 net35 VSS
+D0 net36 VSS
+.end

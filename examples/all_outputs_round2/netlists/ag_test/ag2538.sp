@@ -1,0 +1,12 @@
+* ag2538
+M2 VSS net2 VOUT1 VDD PMOS
+M1 net2 net7 IB1 VDD PMOS
+M9 net2 net7 VSS VSS NMOS
+C2 net11 VOUT1
+C0 VSS IB1
+C1 net12 net7
+R3 VDD VOUT1
+R2 net7 net11
+R1 net7 net2
+R0 VIN1 net12
+.end

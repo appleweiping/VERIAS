@@ -1,0 +1,36 @@
+* ag2696
+Q13 net23 VB2 VDD PNP
+Q7 net7 net7 net29 PNP
+Q6 net8 VB2 net31 PNP
+Q2 net7 net7 net32 PNP
+Q0 net3 VB2 net34 PNP
+R11 VOUT1 VSS
+R10 net22 VSS
+R9 net24 VSS
+R8 net5 VSS
+R7 net25 VSS
+R6 net27 net5
+R5 net28 net5
+R4 net30 net29
+R3 VDD net31
+R2 net35 net5
+R1 net33 net32
+R0 VDD net34
+Q15 net21 net11 net13 NPN
+Q14 net13 net13 net22 NPN
+Q12 net11 net13 net24 NPN
+Q11 net12 VB1 net25 NPN
+Q10 net7 VB1 net27 NPN
+Q9 net18 VB1 net28 NPN
+Q8 VDD VIN1 net18 NPN
+Q5 net8 net18 net30 NPN
+Q4 net16 VB1 net35 NPN
+Q3 VDD VOUT1 net16 NPN
+Q1 net3 net16 net33 NPN
+M2 net21 net12 net3 VDD PMOS
+M1 net12 net12 net23 VDD PMOS
+M0 net11 net12 net8 VDD PMOS
+M5 VDD net015 VOUT1 VSS NMOS
+M4 net015 VCLK1 net21 VSS NMOS
+C0 net015 VSS
+.end

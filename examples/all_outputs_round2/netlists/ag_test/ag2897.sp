@@ -1,0 +1,10 @@
+* ag2897
+Q5 net5 net5 net17 NPN
+Q4 net15 net15 VREF1 NPN
+Q3 net6 net6 net5 NPN
+Q2 VDD VDD net15 NPN
+Q1 IB1 VDD net6 NPN
+Q0 VDD IB1 VDD NPN
+R1 VREF1 VSS
+R0 net17 VSS
+.end

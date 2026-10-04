@@ -1,0 +1,10 @@
+* ag2816
+Q5 net23 net23 net22 NPN
+Q4 net23 net22 net24 NPN
+Q0 VDD net23 VOUT1 NPN
+R0 net22 net24
+R1 VOUT1 VSS
+Q3 VSS VIN1 net24 PNP
+Q2 net23 VB1 VDD PNP
+Q1 VSS net24 VOUT1 PNP
+.end

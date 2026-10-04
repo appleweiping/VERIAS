@@ -1,0 +1,17 @@
+* ag1566_anon
+MM6 n6 n4 n13 n8 PMOS
+C0 n6 0
+MM2_1 n3 n3 n8 n8 PMOS
+MM2 n13 n6 n8 n8 PMOS
+MM1 n9 n6 n8 n8 PMOS
+MM3 n11 0 n1 0 NMOS
+MM8 n10 n10 0 0 NMOS
+M12 n2 n5 n6 0 NMOS
+M13 n6 n12 n7 0 NMOS
+RR1 n3 0
+MM0 n6 n7 n1 0 NMOS
+C1 n7 n11
+MM5 n11 n4 n9 n8 PMOS
+MM4 n1 n10 0 0 NMOS
+MM10 n10 n3 n8 n8 PMOS
+.end

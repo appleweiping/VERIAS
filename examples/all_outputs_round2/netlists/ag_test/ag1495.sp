@@ -1,0 +1,9 @@
+* ag1495
+R4 net1 VOUT1
+R3 net1 VSS
+R2 net4 VOUT1
+R1 VDD VOUT1
+R0 VDD net4
+M1 VOUT1 net4 VSS VSS NMOS
+M0 net4 VIN1 net1 VSS NMOS
+.end

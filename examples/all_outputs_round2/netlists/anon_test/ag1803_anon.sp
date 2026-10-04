@@ -1,0 +1,18 @@
+* ag1803_anon
+MM6 n3 0 n4 n6 PMOS
+C1 n3 n9
+RRF n5 n11
+C0 n2 0
+MM10 n8 n11 0 0 NMOS
+MM9 n9 n3 0 0 NMOS
+MM0 n11 n11 0 0 NMOS
+RR0 n5 n4
+M12 n7 n1 n2 0 NMOS
+MM2 n11 n4 n5 n5 PMOS
+MM8 n3 n3 0 0 NMOS
+M13 n2 n10 n3 0 NMOS
+MM5 n4 n8 n5 n5 PMOS
+MM7 n9 n3 n4 n6 PMOS
+MM1 n4 n11 0 0 NMOS
+MM3 n8 n8 n5 n5 PMOS
+.end

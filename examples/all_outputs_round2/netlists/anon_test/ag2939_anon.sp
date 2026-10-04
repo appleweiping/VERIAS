@@ -1,0 +1,16 @@
+* ag2939_anon
+M10 n5 n4 0 0 NMOS
+C1 n7 0
+M6 n4 n1 n9 0 NMOS
+M5 n5 n8 n9 0 NMOS
+C0 n7 n5
+M4 n7 n3 n6 n6 PMOS
+M3 n4 n3 n6 n6 PMOS
+M0 n3 n3 n6 n6 PMOS
+M2 n5 n3 n6 n6 PMOS
+M8 n9 n2 0 0 NMOS
+M1 n2 n3 n6 n6 PMOS
+M7 n2 n2 0 0 NMOS
+M11 n7 n5 0 0 NMOS
+M9 n4 n4 0 0 NMOS
+.end

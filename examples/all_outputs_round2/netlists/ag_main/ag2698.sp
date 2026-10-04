@@ -1,0 +1,71 @@
+* ag2698
+R26 net77 VOUT1
+R25 net67 net69
+R24 net72 net71
+R23 net71 VSS
+R22 net62 VSS
+R21 net57 VSS
+R20 net96 VSS
+R19 net95 VSS
+R18 net94 VSS
+R17 VDD net97
+R16 VDD net98
+R15 VDD net99
+R14 net105 VSS
+R13 VDD net108
+R12 VDD net112
+R11 net84 VSS
+R10 net84 VSS
+R9 net36 VSS
+R8 net36 VSS
+R7 net26 VSS
+R6 net111 net84
+R5 net103 net36
+R4 net104 net26
+R3 net106 net26
+R2 net110 net26
+R1 net113 net109
+R0 net101 net102
+Q30 net91 net62 VSS NPN
+Q29 VDD net61 net62 NPN
+Q28 net61 net71 net96 NPN
+Q27 VDD net46 net57 NPN
+Q26 net61 net57 net95 NPN
+Q25 net46 net57 net94 NPN
+Q24 net69 net72 net71 NPN
+Q23 VOUT1 VOUT1 net69 NPN
+Q22 net68 net67 net69 NPN
+Q21 net68 net68 net67 NPN
+Q20 net68 net77 VOUT1 NPN
+Q19 VDD net68 net77 NPN
+Q15 net38 VB2 net105 NPN
+Q14 net44 net37 net40 NPN
+Q13 net40 net40 net111 NPN
+Q12 net37 net40 net103 NPN
+Q9 net35 VB2 net104 NPN
+Q8 net30 VB2 net106 NPN
+Q7 net24 VB2 net110 NPN
+Q6 VDD VIN1 net24 NPN
+Q5 VDD VOUT1 net35 NPN
+Q4 net33 net35 net113 NPN
+Q3 net28 net24 net101 NPN
+Q2 VDD VB1 net107 NPN
+Q31 VSS net91 net61 PNP
+Q18 net68 VB3 net97 PNP
+Q17 net91 VB3 net98 PNP
+Q16 net58 VB3 net99 PNP
+Q0 net33 VB1 net108 PNP
+Q11 net30 net30 net102 PNP
+Q10 net30 net30 net109 PNP
+Q1 net28 VB1 net112 PNP
+M7 net72 net91 net68 net68 PMOS
+M6 net61 VSS net58 net58 PMOS
+M5 net46 net45 net58 net58 PMOS
+M2 net38 net38 net107 VDD PMOS
+M1 net44 net38 net28 VDD PMOS
+M0 net37 net38 net33 VDD PMOS
+M4 net45 VCLK1 net44 VSS NMOS
+M3 net44 VCLK2 VSS VSS NMOS
+C1 VOUT1 net45
+C0 net91 net61
+.end

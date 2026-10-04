@@ -1,0 +1,7 @@
+* ag2813
+R3 net8 VCM1
+D1 net010 VB1
+D0 IB1 net010
+Q2 VDD IB1 net8 NPN
+Q0 VSS VB1 net8 PNP
+.end

@@ -1,0 +1,15 @@
+* ag0095
+M3 net15 VB2 VSS VSS NMOS
+M2 VDD net16 net15 VSS NMOS
+M1 net19 net7 net20 VSS NMOS
+M0 net16 VDD net19 VSS NMOS
+R4 net7 VB1
+R3 net21 VIN1
+R2 net16 net18
+R0 net22 net16
+L1 net20 VSS
+L0 VDD net22
+C2 VOUT1 net15
+C1 net7 net21
+C0 net18 net7
+.end

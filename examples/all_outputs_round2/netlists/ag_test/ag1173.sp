@@ -1,0 +1,7 @@
+* ag1173
+R2 VSS net7
+R1 IIN1 net7
+R0 VDD net6
+M1 IOUT1 net6 net7 VSS NMOS
+M0 net6 IIN1 VSS VSS NMOS
+.end

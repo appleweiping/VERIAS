@@ -1,0 +1,21 @@
+* ag0542_anon
+MM7 n4 n9 0 0 NMOS
+MM2 n5 n5 n1 n1 PMOS
+MM8_1 n7 n7 0 0 NMOS
+R1 n4 n11
+MM0 n5 n11 n8 0 NMOS
+Q1 n9 n9 0 NPN
+MM6 n9 n5 n1 n1 PMOS
+RR0 n1 n10
+MM5 n4 n6 n1 n1 PMOS
+RR1 n2 0
+MM1 n6 n6 n1 n1 PMOS
+Q0 n3 n3 0 NPN
+MM10 n7 n2 n1 n1 PMOS
+MM8 n9 n9 0 0 NMOS
+MM2_1 n2 n2 n10 n1 PMOS
+MM3 n6 n3 n8 0 NMOS
+R2 n4 n3
+MM4 n8 n7 0 0 NMOS
+R0 n11 n9
+.end
