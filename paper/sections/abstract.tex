@@ -1,3 +1,15 @@
 \begin{abstract}
-TBD.
+SPICE netlists are what LLM-based analog design tools generate and what schematic-image readers recover, yet designers
+review circuits as schematic diagrams. Drawing a netlist \emph{correctly} is easy; drawing it \emph{readably} is not:
+graph-layout tools ignore analog drawing conventions, and end-to-end LLM drawing breaks connectivity beyond a few
+devices. We present \sys{}, a netlist-to-schematic flow that separates \emph{what} to draw from \emph{where} to draw it.
+An LLM supplies only a validated \emph{schematic intent}---rail and port roles, functional blocks, symmetry and
+signal-flow order; a CP-SAT placer encodes current flow, rail rows, aligned stacks and mirror symmetry; a router with
+explicit junction semantics draws the wires; and every emitted, editable draw.io file is re-read and checked for graph
+isomorphism with the input. On 107 AnalogGenie topologies (3--72 devices), 33 real ALIGN designs (up to 156 devices)
+and 52 human-drawn LTspice schematics, every \sys{} drawing is exact. Against the verified Weave tool and ELK layered
+layout, \sys{} cuts wire crossings by 82\% and 90\% on AnalogGenie and from 99.5 and 207.7 to 3.2 per real design;
+VLM judges from two vendors prefer its drawings in 141 of 142 decisive comparisons with Weave, and VLMs read its images
+back into netlists more accurately. At a matched candidate budget, the LLM intent halves crossings on real designs; we
+also report where it does not help.
 \end{abstract}

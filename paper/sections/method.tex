@@ -3,7 +3,7 @@
 
 \begin{figure*}[t]
   \centering
-  \includegraphics[width=\textwidth]{../figures/pipeline.pdf}
+  \includegraphics[width=\textwidth]{figs/pipeline.pdf}
   \caption{\sys{} overview. The LLM only makes \emph{semantic} decisions (stage~\ding{173}, orange); all geometry is
   decided by a constraint solver and a router (green) and every result is checked by re-reading the emitted
   file (purple). The critic (\ding{177}) revises the intent; a revision is kept only if it improves a fixed score.}
@@ -46,11 +46,13 @@ nets, and named input/bias/clock nets that bridge groups of $\ge 3$ devices, and
 
 \textbf{Slot model.} Within an island every device occupies one slot $(r_i,x_i)$ of a coarse grid. Current-carrying
 devices have an \emph{upper} and a \emph{lower} net (NMOS drain/source, PMOS source/drain, rail-aware for diodes,
-sources and MOS whose drain sits on a rail, using the physical drain/source symmetry). We solve with CP-SAT
+sources and MOS whose drain sits on a rail, using the physical drain/source symmetry). We solve with
+CP-SAT~\cite{ortools}
 \begin{align}
-\min\; & \textstyle\sum_{n} w_h\,(\overline{x}_n-\underline{x}_n) + w_v\,(\overline{r}_n-\underline{r}_n)
- + w_s \sum_{(t,b)\in S} |x_t-x_b| + \Phi_{\text{conv}} + \Phi_{\text{intent}} \nonumber\\
-\text{s.t. } & \textsc{AllDifferent}(r_i\,C + x_i),\quad r_a=r_b,\; x_a+x_b=2\alpha_g\;\; \forall (a,b)\in P_g, \label{eq:place}
+\min\; & \textstyle\sum_{n} \big[w_h\,(\overline{x}_n-\underline{x}_n) + w_v\,(\overline{r}_n-\underline{r}_n)\big] \nonumber\\
+ & \textstyle + w_s \sum_{(t,b)\in S} |x_t-x_b| + \Phi_{\text{conv}} + \Phi_{\text{intent}} \nonumber\\
+\text{s.t. } & \textsc{AllDifferent}(r_i\,C + x_i), \nonumber\\
+ & r_a=r_b,\;\; x_a+x_b=2\alpha_g \qquad \forall (a,b)\in P_g, \label{eq:place}
 \end{align}
 where the first terms are net half-perimeters in slots, $S$ are single series connections (aligned into vertical
 stacks), $P_g$ are the symmetric pairs of group $g$ mirrored about a common axis $\alpha_g$ (axis devices pay
@@ -82,14 +84,14 @@ file stays editable (wires follow moved symbols). Verification is independent of
 rebuild connectivity purely from geometry (a wire end touching a pin, dot or wire connects; interior crossings do
 not; equal labels connect) and check graph isomorphism with the input on a device--net graph whose edges carry
 terminal roles (MOS drain/source interchangeable), with and without bulk terminals. If the check fails, the slot
-pitch is enlarged and the drawing regenerated (safe-mode ladder); in our experiments the ladder was rarely needed
-(Sec.~\ref{sec:results}).
+pitch is enlarged and the drawing regenerated (safe-mode ladder, as in Weave~\cite{weave}); it was needed for 9 of
+the 192 benchmark circuits (Sec.~\ref{sec:results}).
 
 \subsection{Critique and refinement}
 \label{sec:critic}
 The best candidate is rendered and shown to a vision-language model together with measured, \emph{localized}
 problems computed in code (crossing net pairs, longest nets, convention violations)---VLMs are unreliable at
-counting crossings themselves. The model returns a revised intent, which is re-solved and re-verified. A revision is
+counting line intersections themselves~\cite{vlmblind}. The model returns a revised intent, which is re-solved and re-verified. A revision is
 accepted only if it lowers a fixed selection score (crossings, bends, wirelength, convention violations, labels),
 so refinement is monotone and can never return a worse or incorrect drawing. The candidate pool always contains the
 default (rules-only) intent, so the LLM can only improve on the deterministic flow; baselines receive the same

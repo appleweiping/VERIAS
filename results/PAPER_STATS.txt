@@ -1,0 +1,105 @@
+fields: ['abl', 'agent_time', 'area_per_dev', 'aspect', 'bends', 'collinear_overlaps', 'conn_f1', 'conv_axis_spread_px', 'conv_flow_down', 'conv_name_coverage', 'conv_pmos_above_nmos', 'conv_rail_orientation', 'conv_signal_flow', 'conv_stack_aligned', 'conv_symmetry', 'convention_score', 'crossings', 'dangling_ends', 'exact_nobulk', 'exact_strict', 'ged_sim', 'id', 'ladder', 'llm_calls', 'llm_in', 'llm_latency', 'llm_out', 'method', 'model', 'n_dev', 'n_dots', 'n_labels', 'n_net', 'oblique_segments', 'sel_score', 'source', 'symbol_overlaps', 'tier', 'unattached_pins', 'wall', 'wire_through_symbol', 'wirelength', 'wirelength_per_dev']
+methods: Counter({('rules', '-'): 107, ('agent_plan', 'claude-sonnet-5'): 107, ('rules_bon', '-'): 107, ('agent_vis', 'claude-sonnet-5'): 107, ('direct', 'claude-sonnet-5'): 107, ('elk', '-'): 107, ('weave', '-'): 107})
+LT methods: Counter({'weave': 52, 'human': 52, 'elk': 52, 'rules': 52, 'rules_bon': 52, 'agent_vis': 52})
+LT errors: Counter() []
+LT not exact: []
+AG agent_vis {'ladder': Counter({'0': 105, '1': 2})}
+AG rules_bon {'ladder': Counter({'0': 107})}
+AG rules {'ladder': Counter({'0': 103, '1': 4})}
+ALIGN agent_vis {'ladder': Counter({'0': 27, '1': 5, '2': 1})}
+ALIGN rules_bon {'ladder': Counter({'0': 29, '1': 3, '2': 1})}
+ALIGN rules {'ladder': Counter({'0': 28, '1': 5})}
+LT agent_vis {'ladder': Counter({'0': 51, '1': 1})}
+LT rules_bon {'ladder': Counter({'0': 51, '1': 1})}
+LT rules {'ladder': Counter({'0': 51, '1': 1})}
+wall agent_vis {'L(26-45)': (279.7, 263.8, 612.0, 30), 'M(11-25)': (73.7, 77.7, 148.9, 30), 'S(<=10)': (6.8, 1.9, 86.7, 30), 'XL(>45)': (3232.6, 1196.6, 28822.0, 17)}
+wall rules_bon {'L(26-45)': (139.9, 131.5, 312.9, 30), 'M(11-25)': (53.6, 61.3, 105.3, 30), 'S(<=10)': (1.3, 0.8, 7.0, 30), 'XL(>45)': (2357.5, 573.5, 28787.2, 17)}
+wall rules {'L(26-45)': (74.6, 63.8, 198.8, 30), 'M(11-25)': (21.1, 21.9, 77.6, 30), 'S(<=10)': (0.6, 0.3, 1.9, 30), 'XL(>45)': (1228.8, 238.1, 15568.2, 17)}
+wall weave {'L(26-45)': (20.8, 4.5, 93.9, 30), 'M(11-25)': (6.6, 2.9, 48.9, 30), 'S(<=10)': (0.9, 0.6, 5.3, 30), 'XL(>45)': (753.8, 382.0, 5943.5, 17)}
+wall elk {'L(26-45)': (9.3, 1.9, 109.6, 30), 'M(11-25)': (4.4, 1.6, 30.4, 30), 'S(<=10)': (0.7, 0.5, 3.2, 30), 'XL(>45)': (578.7, 237.3, 5873.5, 17)}
+ALIGN wall agent_vis 194.7 50.6 2065.3 max dev 156
+ALIGN wall rules_bon 133.1 11.4 2162.3 max dev 156
+ALIGN wall weave 86.6 2.1 1580.4 max dev 156
+ALIGN wall elk 58.1 1.3 1209.2 max dev 156
+eesch Counter({('M(11-25)', False, False): 15, ('S(<=10)', False, False): 12, ('S(<=10)', True, False): 3})
+direct AG Counter({('L(26-45)', False): 30, ('M(11-25)', False): 30, ('S(<=10)', False): 26, ('XL(>45)', False): 17, ('S(<=10)', True): 4})
+direct ALIGN Counter({False: 31, True: 2})
+ablation subset size 45 full rows found 45
+abl -critic(plan)    crossings        n=45 mean diff vs ref +0.267 worse/better 14/6 p=0.32
+abl -critic(plan)    bends            n=45 mean diff vs ref +1.822 worse/better 16/10 p=0.297
+abl -critic(plan)    convention_score n=45 mean diff vs ref +0.014 worse/better 9/7 p=0.0703
+abl rules_bon        crossings        n=45 mean diff vs ref +0.400 worse/better 17/9 p=0.216
+abl rules_bon        bends            n=45 mean diff vs ref +2.800 worse/better 23/8 p=0.0241
+abl rules_bon        convention_score n=45 mean diff vs ref +0.042 worse/better 18/5 p=0.000469
+abl rules            crossings        n=45 mean diff vs ref +1.911 worse/better 25/2 p=0.000743
+abl rules            bends            n=45 mean diff vs ref +6.289 worse/better 30/5 p=0.000366
+abl rules            convention_score n=45 mean diff vs ref +0.039 worse/better 17/5 p=0.000983
+abl agent_novis      crossings        n=45 mean diff vs ref +0.156 worse/better 11/11 p=0.636
+abl agent_novis      bends            n=45 mean diff vs ref +0.711 worse/better 12/16 p=1
+abl agent_novis      convention_score n=45 mean diff vs ref +0.020 worse/better 8/8 p=0.134
+abl agent_nohint     crossings        n=45 mean diff vs ref -0.711 worse/better 8/18 p=0.0825
+abl agent_nohint     bends            n=45 mean diff vs ref -1.133 worse/better 11/20 p=0.239
+abl agent_nohint     convention_score n=45 mean diff vs ref +0.010 worse/better 14/8 p=0.2
+abl norails          crossings        n=45 mean diff vs ref -0.556 worse/better 8/14 p=0.659
+abl norails          bends            n=45 mean diff vs ref -1.489 worse/better 12/11 p=0.411
+abl norails          convention_score n=45 mean diff vs ref +0.007 worse/better 6/8 p=0.47
+abl noblocks         crossings        n=45 mean diff vs ref -0.022 worse/better 10/13 p=0.748
+abl noblocks         bends            n=45 mean diff vs ref -1.511 worse/better 12/16 p=0.321
+abl noblocks         convention_score n=45 mean diff vs ref +0.016 worse/better 12/5 p=0.0551
+abl rules-nosym      crossings        n=45 mean diff vs ref -0.244 worse/better 9/16 p=0.357
+abl rules-nosym      bends            n=45 mean diff vs ref -1.956 worse/better 13/18 p=0.108
+abl rules-nosym      convention_score n=45 mean diff vs ref -0.059 worse/better 4/23 p=1.68e-05
+abl rules-norrr      crossings        n=45 mean diff vs ref +3.178 worse/better 22/4 p=0.00041
+abl rules-norrr      bends            n=45 mean diff vs ref -3.578 worse/better 6/20 p=0.00135
+abl rules-norrr      convention_score n=45 mean diff vs ref -0.001 worse/better 5/6 p=0.722
+abl rules-noflip     crossings        n=45 mean diff vs ref -0.689 worse/better 6/15 p=0.201
+abl rules-noflip     bends            n=45 mean diff vs ref +0.133 worse/better 10/17 p=0.42
+abl rules-noflip     convention_score n=45 mean diff vs ref +0.001 worse/better 6/4 p=0.508
+abl rules-noislands  crossings        n=45 mean diff vs ref +0.222 worse/better 9/11 p=0.736
+abl rules-noislands  bends            n=45 mean diff vs ref +0.378 worse/better 12/14 p=0.453
+abl rules-noislands  convention_score n=45 mean diff vs ref +0.002 worse/better 6/3 p=0.441
+E2_anon Counter({('rules', False): 45, ('rules_bon', False): 45, ('agent_vis', False): 45})
+critic keys []
+labels mean AG ours/rbon 0 0
+A2_ag_main agent_vis n 107 nobulk 107 strict 107 ndev 2 72
+A2_ag_main rules n 107 nobulk 107 strict 107 ndev 2 72
+A2_ag_main rules_bon n 107 nobulk 107 strict 107 ndev 2 72
+A2_ag_main weave n 107 nobulk 107 strict 107 ndev 2 72
+A2_ag_main elk n 107 nobulk 107 strict 107 ndev 2 72
+A2_align agent_vis n 33 nobulk 33 strict 33 ndev 1 156
+A2_align rules n 33 nobulk 33 strict 33 ndev 1 156
+A2_align rules_bon n 33 nobulk 33 strict 33 ndev 1 156
+A2_align weave n 33 nobulk 31 strict 30 ndev 1 156
+A2_align elk n 33 nobulk 33 strict 33 ndev 1 156
+D_lt agent_vis n 52 nobulk 52 strict 52 ndev 2 39
+D_lt rules n 52 nobulk 52 strict 52 ndev 2 39
+D_lt rules_bon n 52 nobulk 52 strict 52 ndev 2 39
+D_lt weave n 52 nobulk 52 strict 52 ndev 2 39
+D_lt elk n 52 nobulk 52 strict 52 ndev 2 39
+E2_anon agent_vis n 45 nobulk 45 strict 45 ndev 2 42
+E2_anon rules n 45 nobulk 45 strict 45 ndev 2 42
+E2_anon rules_bon n 45 nobulk 45 strict 45 ndev 2 42
+slope agent_vis 1.48 n 120
+slope rules_bon 1.5 n 120
+slope weave 2.38 n 118
+slope elk 2.52 n 120
+agent_vis {'S(<=10)': np.float64(1.03), 'M(11-25)': np.float64(4.93), 'L(26-45)': np.float64(5.27), 'XL(>45)': np.float64(5.59)}
+rules_bon {'S(<=10)': np.float64(0.27), 'M(11-25)': np.float64(0.67), 'L(26-45)': np.float64(0.4), 'XL(>45)': np.float64(0.18)}
+('agent_vis>elk', 'gpt-6-astra', 0.5) 1
+('agent_vis>elk', 'gpt-6-astra', 1.0) 89
+('agent_vis>elk', 'grok-4.6', 0.0) 3
+('agent_vis>elk', 'grok-4.6', 0.5) 56
+('agent_vis>elk', 'grok-4.6', 1.0) 31
+('agent_vis>rules_bon', 'gpt-6-astra', 0.0) 26
+('agent_vis>rules_bon', 'gpt-6-astra', 0.5) 38
+('agent_vis>rules_bon', 'gpt-6-astra', 0.75) 1
+('agent_vis>rules_bon', 'gpt-6-astra', 1.0) 25
+('agent_vis>rules_bon', 'grok-4.6', 0.0) 10
+('agent_vis>rules_bon', 'grok-4.6', 0.25) 1
+('agent_vis>rules_bon', 'grok-4.6', 0.5) 60
+('agent_vis>rules_bon', 'grok-4.6', 0.75) 4
+('agent_vis>rules_bon', 'grok-4.6', 1.0) 15
+('agent_vis>weave', 'gpt-6-astra', 1.0) 90
+('agent_vis>weave', 'grok-4.6', 0.0) 1
+('agent_vis>weave', 'grok-4.6', 0.5) 38
+('agent_vis>weave', 'grok-4.6', 1.0) 51

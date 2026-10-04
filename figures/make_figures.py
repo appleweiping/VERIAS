@@ -46,23 +46,24 @@ def teaser(cid="al_telescopic_ota_with_bias"):
 
 def scalability():
     rows = load("A2_ag_main") + load("A2_align")
-    fig, ax = plt.subplots(1, 2, figsize=(7.0, 2.4))
+    plt.rcParams.update({"font.size": 7, "axes.labelsize": 7, "xtick.labelsize": 6, "ytick.labelsize": 6})
+    fig, ax = plt.subplots(1, 2, figsize=(3.45, 1.65))
     for m in ("weave", "elk", "rules_bon", "agent_vis"):
         pts = sorted((r["n_dev"], r["crossings"], r["wall"]) for r in rows
                      if r["method"] == m and r.get("exact_nobulk") and "error" not in r and r.get("model") in ("-", "claude-sonnet-5"))
         if not pts:
             continue
         xs = [p[0] for p in pts]
-        ax[0].scatter(xs, [p[1] + 1 for p in pts], s=6, alpha=0.55, color=COL[m], label=LBL[m])
-        ax[1].scatter(xs, [p[2] for p in pts], s=6, alpha=0.55, color=COL[m], label=LBL[m])
-    for a, yl in zip(ax, ("crossings + 1", "wall-clock time (s)")):
+        ax[0].scatter(xs, [p[1] + 1 for p in pts], s=3, alpha=0.55, lw=0, color=COL[m], label=LBL[m])
+        ax[1].scatter(xs, [p[2] for p in pts], s=3, alpha=0.55, lw=0, color=COL[m], label=LBL[m])
+    for a, yl in zip(ax, ("crossings + 1", "wall time (s)")):
         a.set_xscale("log")
         a.set_yscale("log")
         a.set_xlabel("devices")
         a.set_ylabel(yl)
         a.grid(alpha=0.3, which="both", lw=0.4)
-    ax[0].legend(fontsize=7, frameon=False, markerscale=2)
-    fig.tight_layout()
+    ax[0].legend(fontsize=5.5, frameon=False, markerscale=2.5, handletextpad=0.1, borderpad=0.1, labelspacing=0.2)
+    fig.tight_layout(pad=0.3, w_pad=0.6)
     fig.savefig(OUT / "scalability.pdf")
     print("wrote scalability.pdf")
 
