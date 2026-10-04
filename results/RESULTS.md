@@ -63,6 +63,15 @@
 | Rules | 52 | 100 | 0.52 | 15.6 | 177 | 20176 | 0.0 | 0.589 |
 | Rules-BoN | 52 | 100 | 0.40 | 14.8 | 174 | 19991 | 0.0 | 0.597 |
 | ANCHOR | 52 | 100 | 0.19 | 13.2 | 158 | 25016 | 0.7 | 0.593 |
+- LT ANCHOR vs Weave crossings: n=52 ours 0.192 vs 0.096 ours lower/higher 3/6 p=0.42
+- LT ANCHOR vs Weave bends: n=52 ours 13.231 vs 6.731 ours lower/higher 4/47 p=1.7e-07
+- LT ANCHOR vs Weave ref_agree: n=52 ours 0.593 vs 0.468 ours lower/higher 17/31 p=0.0025
+- LT ANCHOR vs ELK crossings: n=52 ours 0.192 vs 3.558 ours lower/higher 23/0 p=2.6e-05
+- LT ANCHOR vs ELK bends: n=52 ours 13.231 vs 26.135 ours lower/higher 51/1 p=4.3e-10
+- LT ANCHOR vs ELK ref_agree: n=52 ours 0.593 vs 0.500 ours lower/higher 13/33 p=0.0012
+- LT ANCHOR vs Rules-BoN crossings: n=52 ours 0.192 vs 0.404 ours lower/higher 7/1 p=0.11
+- LT ANCHOR vs Rules-BoN bends: n=52 ours 13.231 vs 14.827 ours lower/higher 26/10 p=0.039
+- LT ANCHOR vs Rules-BoN ref_agree: n=52 ours 0.593 vs 0.597 ours lower/higher 18/17 p=0.88
 
 ## Table 4 — Ablations (AG subset, 15 S/M/L each)
 
@@ -100,21 +109,43 @@
 
 | method | names | n | exact% | crossings | bends | conv | signal flow | rail orient. |
 |---|---|---|---|---|---|---|---|---|
-| Rules | original | 30 | 100 | 11.80 | 68.4 | 0.951 | 0.95 | 1.00 |
-| Rules | anonymized | 30 | 100 | 12.33 | 78.4 | 0.836 | 0.47 | 1.00 |
-| Rules-BoN | original | 30 | 100 | 9.53 | 63.2 | 0.957 | 0.99 | 1.00 |
-| Rules-BoN | anonymized | 29 | 100 | 9.14 | 73.6 | 0.826 | 0.32 | 1.00 |
-| ANCHOR | original | 30 | 100 | 9.10 | 59.9 | 0.899 | 0.86 | 1.00 |
-| ANCHOR | anonymized | 26 | 100 | 12.73 | 80.0 | 0.844 | 0.58 | 1.00 |
+| Rules | original | 45 | 100 | 8.00 | 48.7 | 0.956 | 0.92 | 1.00 |
+| Rules | anonymized | 45 | 100 | 8.36 | 56.1 | 0.865 | 0.53 | 1.00 |
+| Rules-BoN | original | 45 | 100 | 6.49 | 45.2 | 0.960 | 0.95 | 1.00 |
+| Rules-BoN | anonymized | 45 | 100 | 6.22 | 52.5 | 0.862 | 0.44 | 1.00 |
+| ANCHOR | original | 45 | 100 | 6.09 | 42.4 | 0.918 | 0.86 | 1.00 |
+| ANCHOR | anonymized | 45 | 100 | 8.29 | 56.1 | 0.876 | 0.62 | 1.00 |
+- anon ANCHOR vs Rules-BoN crossings: n=45 ours 8.289 vs 6.222 ours lower/higher 3/21 p=0.00029
+- anon ANCHOR vs Rules-BoN bends: n=45 ours 56.067 vs 52.489 ours lower/higher 8/27 p=0.011
+- anon ANCHOR vs Rules-BoN convention_score: n=45 ours 0.876 vs 0.862 ours lower/higher 7/12 p=0.35
+- anon ANCHOR vs Rules-BoN conv_signal_flow: n=36 ours 0.625 vs 0.444 ours lower/higher 3/10 p=0.092
+- anon ANCHOR vs Rules crossings: n=45 ours 8.289 vs 8.356 ours lower/higher 14/11 p=0.79
+- anon ANCHOR vs Rules bends: n=45 ours 56.067 vs 56.067 ours lower/higher 16/14 p=0.84
+- anon ANCHOR vs Rules convention_score: n=45 ours 0.876 vs 0.865 ours lower/higher 8/7 p=0.57
+- anon ANCHOR vs Rules conv_signal_flow: n=36 ours 0.625 vs 0.528 ours lower/higher 0/4 p=nan
+- ANCHOR anonymized vs original crossings: n=45 anon 8.289 vs orig 6.089 anon lower/higher 5/27 p=3.8e-05
+- ANCHOR anonymized vs original conv_signal_flow: n=36 anon 0.625 vs orig 0.861 anon lower/higher 12/3 p=0.017
+- Rules-BoN anonymized vs original crossings: n=45 anon 6.222 vs orig 6.489 anon lower/higher 15/16 p=0.72
+- Rules-BoN anonymized vs original conv_signal_flow: n=36 anon 0.444 vs orig 0.951 anon lower/higher 19/0 p=2e-05
 
 ## Table 7 — Visual round-trip (VLM reads only the image; bulk-agnostic)
 
 | method | reader | n | exact% | conn. F1 | GED sim |
 |---|---|---|---|---|---|
+| ANCHOR | claude-opus-5-5 | 60 | 12 | 0.439 | 67.4 |
 | ANCHOR | gpt-6-astra | 60 | 40 | 0.610 | 76.9 |
+| ELK | claude-opus-5-5 | 60 | 0 | 0.306 | 58.7 |
 | ELK | gpt-6-astra | 60 | 20 | 0.477 | 67.2 |
+| Rules-BoN | claude-opus-5-5 | 60 | 12 | 0.437 | 66.8 |
 | Rules-BoN | gpt-6-astra | 60 | 42 | 0.604 | 76.2 |
+| Weave | claude-opus-5-5 | 60 | 2 | 0.363 | 62.7 |
 | Weave | gpt-6-astra | 60 | 23 | 0.491 | 67.9 |
+- VRT claude-opus-5-5 ANCHOR vs Weave vrt_f1: n=60 ours 0.439 vs 0.363 better/worse 35/23 p=0.038
+- VRT claude-opus-5-5 ANCHOR vs Weave vrt_ged: n=60 ours 67.421 vs 62.682 better/worse 41/17 p=0.004
+- VRT claude-opus-5-5 ANCHOR vs ELK vrt_f1: n=60 ours 0.439 vs 0.306 better/worse 44/15 p=1.7e-05
+- VRT claude-opus-5-5 ANCHOR vs ELK vrt_ged: n=60 ours 67.421 vs 58.708 better/worse 45/14 p=3.2e-07
+- VRT claude-opus-5-5 ANCHOR vs Rules-BoN vrt_f1: n=60 ours 0.439 vs 0.437 better/worse 20/24 p=0.96
+- VRT claude-opus-5-5 ANCHOR vs Rules-BoN vrt_ged: n=60 ours 67.421 vs 66.802 better/worse 23/23 p=0.57
 - VRT gpt-6-astra ANCHOR vs Weave vrt_f1: n=60 ours 0.610 vs 0.491 better/worse 35/11 p=0.00091
 - VRT gpt-6-astra ANCHOR vs Weave vrt_ged: n=60 ours 76.932 vs 67.943 better/worse 38/9 p=1.8e-05
 - VRT gpt-6-astra ANCHOR vs ELK vrt_f1: n=60 ours 0.610 vs 0.477 better/worse 37/11 p=0.00017
@@ -127,8 +158,11 @@
 | comparison | judge | n | win rate | 95% CI (sign test on decisive) |
 |---|---|---|---|---|
 | agent_vis>elk | gpt-6-astra | 90 | 99.4% | [96, 100]% (w/l 89/0) |
+| agent_vis>elk | grok-4.6 | 90 | 65.6% | [76, 98]% (w/l 31/3) |
 | agent_vis>rules_bon | gpt-6-astra | 90 | 49.7% | [36, 64]% (w/l 26/26) |
+| agent_vis>rules_bon | grok-4.6 | 90 | 53.6% | [44, 80]% (w/l 19/11) |
 | agent_vis>weave | gpt-6-astra | 90 | 100.0% | [96, 100]% (w/l 90/0) |
+| agent_vis>weave | grok-4.6 | 90 | 77.8% | [90, 100]% (w/l 51/1) |
 
 ## Table 9 — Cost per schematic (ANCHOR, Sonnet 5) and runtime
 

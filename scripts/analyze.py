@@ -166,6 +166,11 @@ def main():
             md.append(f"| {NAMES[m]} | {len(rows)} | {fmt(exact_rate(rows), 0)} | {fmt(agg(rows, 'crossings'), 2)} | "
                       f"{fmt(agg(rows, 'bends'))} | {fmt(agg(rows, 'wirelength_per_dev'), 0)} | {fmt(agg(rows, 'area_per_dev'), 0)} | "
                       f"{fmt(agg(rows, 'n_labels'))} | {fmt(agg(rows, 'ref_agree'), 3)} |")
+    for other in ["weave", "elk", "rules_bon"]:
+        for key in ("crossings", "bends", "ref_agree"):
+            s = paired(dlb["agent_vis"], dlb[other], key)
+            md.append(f"- LT ANCHOR vs {NAMES[other]} {key}: n={s['n']} ours {fmt(s['mean_a'], 3)} vs {fmt(s['mean_b'], 3)} "
+                      f"ours lower/higher {s['better']}/{s['worse']} p={s['p']:.2g}")
 
     # ------------------------------------------------------------------ ablations on ag_abl subset
     B = load(R / "B_backbones")
@@ -216,6 +221,17 @@ def main():
                 md.append(f"| {NAMES[m]} | {lab} | {len(rows)} | {fmt(exact_rate(rows), 0)} | {fmt(agg(rows, 'crossings'), 2)} | "
                           f"{fmt(agg(rows, 'bends'))} | {fmt(agg(rows, 'convention_score'), 3)} | {fmt(agg(rows, 'conv_signal_flow'), 2)} | "
                           f"{fmt(agg(rows, 'conv_rail_orientation'), 2)} |")
+    an = {m: [dict(r, id=r["id"].replace("_anon", "")) for r in E if r["method"] == m] for m in ("rules", "rules_bon", "agent_vis")}
+    for other in ("rules_bon", "rules"):
+        for key in ("crossings", "bends", "convention_score", "conv_signal_flow"):
+            s = paired(an["agent_vis"], an[other], key)
+            md.append(f"- anon ANCHOR vs {NAMES[other]} {key}: n={s['n']} ours {fmt(s['mean_a'], 3)} vs {fmt(s['mean_b'], 3)} "
+                      f"ours lower/higher {s['better']}/{s['worse']} p={s['p']:.2g}")
+    for m in ("agent_vis", "rules_bon"):
+        for key in ("crossings", "conv_signal_flow"):
+            s = paired(an[m], [r for r in allm[m] if r["id"] in anon_ids], key)
+            md.append(f"- {NAMES[m]} anonymized vs original {key}: n={s['n']} anon {fmt(s['mean_a'], 3)} vs orig {fmt(s['mean_b'], 3)} "
+                      f"anon lower/higher {s['better']}/{s['worse']} p={s['p']:.2g}")
 
     # ------------------------------------------------------------------ independent evaluations
     evp = R / "A2_ag_main" / "evals.jsonl"
