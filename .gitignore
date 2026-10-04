@@ -1,27 +1,16 @@
-# secrets
+# Secrets: never commit
 .env
 *.env
 !.env.example
 
-# python
+# Python bytecode, caches and environments
 __pycache__/
 *.pyc
+.pytest_cache/
 .venv/
 *.egg-info/
 
-# large / generated
-data/raw/
-data/cache/
-runs/
-results/raw/
-*.pt
-*.onnx
-*.zip
-*.tar.gz
-*.AppImage
-tools/drawio/
-
-# latex build
+# LaTeX build intermediates (paper/main.pdf is tracked)
 paper/*.aux
 paper/*.log
 paper/*.out
@@ -31,9 +20,18 @@ paper/*.fls
 paper/*.fdb_latexmk
 paper/*.synctex.gz
 
-# misc
+# Third-party binaries (exceed GitHub's file-size limit; see THIRD_PARTY.md)
+*.AppImage
+tools/drawio/
+
+# Local-only material:
+# - experiment runs are written outside the checkout (../runs); final outputs are exported to examples/
+# - raw ARIS traces
+# - API connectivity probes (trivial)
+runs/
+.aris/traces/**/raw/
+scripts/_api_probe*.py
+
+# OS files
 .DS_Store
 Thumbs.db
-scripts/_api_probe*.py
-.aris/traces/**/raw/
-human_study/*.html

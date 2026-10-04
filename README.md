@@ -1,26 +1,525 @@
-# Netlist2Schematic
+# Netlist2Schematic: ANCHOR
 
-Research code for automatically generating **readable, electrically exact analog schematics from SPICE netlists**
-(the inverse of schematic-image → netlist extraction such as Masala-CHAI). Target venue: DAC.
+**ANCHOR: Verified, Convention-Aware Analog Schematic Generation from SPICE Netlists with LLM Semantic Intent**
 
-Our flow, **ANCHOR**, uses an LLM only for semantic decisions (rail and port roles, functional blocks, symmetry,
-signal-flow order). A CP-SAT placer and a grid router do the drawing, and every output file is re-read and checked for
-graph isomorphism with the input netlist. Outputs are editable diagrams.net (draw.io) files.
+This repository contains the implementation, benchmarks, complete experiment outputs, analysis scripts and paper
+sources of ANCHOR. ANCHOR converts the SPICE netlist of an analog circuit into an editable schematic diagram in
+diagrams.net (draw.io) format. Every drawing is verified to be electrically identical to its netlist and follows the
+drawing conventions of analog designers. The task is the inverse of schematic-image-to-netlist extraction such as
+Masala-CHAI ([arXiv:2411.14299](https://arxiv.org/abs/2411.14299)). The work is being prepared for the DAC 2027 Research
+Track.
 
-**See examples first:** [`examples/`](examples/README.md) contains input netlists, ANCHOR-generated schematics
-(`.drawio` + PNG) and the same circuits drawn by the Weave and ELK baselines. Aggregate results are in
-[`results/RESULTS.md`](results/RESULTS.md).
+> **Status (October 2026).** All experiments of the second development round are complete (code tag `freeze-v2.1`).
+> The paper draft ([`paper/main.pdf`](paper/main.pdf), 6 pages plus 1 page of references) is in its second round of
+> internal review. A human-rater study has been prepared but not yet run. The repository is private, and the paper
+> is prepared for double-blind review.
 
-Status: experiments done (code tag `freeze-v1.1`); paper in progress. Research process follows the ARIS workflow
-(idea discovery → experiment bridge → auto review loop → paper writing).
+## Contents
 
-## Layout
-- `examples/` — example netlists and generated schematics (gallery)
-- `RESEARCH_BRIEF.md` — problem statement and constraints
-- `idea-stage/` — literature survey and idea reports
-- `refine-logs/` — refined proposal, experiment plan, tracker
-- `src/n2s/` — implementation (parser, structure recognition, LLM intent, CP-SAT placement, routing, draw.io I/O, LVS check)
-- `scripts/` — experiment drivers and analysis
-- `results/` — summarized results (raw runs live on the experiment server)
-- `figures/` — figure generators
-- `paper/` — LaTeX source (IEEE template, DAC 2027)
+1. [Overview](#1-overview)
+2. [Main results](#2-main-results)
+3. [Quick links](#3-quick-links)
+4. [Method](#4-method)
+5. [Repository structure](#5-repository-structure)
+6. [Benchmarks and data](#6-benchmarks-and-data)
+7. [Installation and configuration](#7-installation-and-configuration)
+8. [Usage](#8-usage)
+9. [Reproducing the paper results](#9-reproducing-the-paper-results)
+10. [Experiment outputs, logs and LLM records](#10-experiment-outputs-logs-and-llm-records)
+11. [Paper](#11-paper)
+12. [Research process and reviews](#12-research-process-and-reviews)
+13. [Infrastructure and synchronization](#13-infrastructure-and-synchronization)
+14. [Third-party components](#14-third-party-components)
+15. [Material not included in this repository](#15-material-not-included-in-this-repository)
+16. [Limitations and open items](#16-limitations-and-open-items)
+17. [Citation and license](#17-citation-and-license)
+
+## 1. Overview
+
+Two kinds of tool now produce SPICE netlists: LLM-based analog design assistants, and readers that recover netlists
+from schematic images. Designers, however, review circuits as schematic diagrams. Existing automatic generators fall
+short in one of two ways. Generic graph-layout tools produce drawings that are correct but hard to read. LLMs that
+draw end to end produce drawings that are rarely electrically correct and are not verified.
+
+ANCHOR addresses both problems:
+
+* **Conventions as constraints.** A rule-based engine encodes analog drawing conventions as constraints and
+  objectives of a CP-SAT placement problem: current flows from top to bottom, supply and ground rails form rows,
+  transistor stacks are aligned, and differential pairs and current mirrors are mirror-symmetric. A grid router
+  connects the pins under explicit junction rules.
+* **Verification of the deliverable.** Every candidate drawing is serialized to draw.io, re-read from the emitted
+  file, converted back into a netlist and checked for graph isomorphism with the input. The check is run both
+  strictly and bulk-agnostically, and every named port must appear by name. Only verified candidates can be
+  selected.
+* **A narrowly used LLM.** The LLM proposes a *schematic intent*: rails, ports, label nets, symmetry, functional
+  blocks and signal order. A pre-registered comparison at matched computational budget showed that only one of these
+  decisions helps: **which nets to draw as net labels instead of wires**. The final configuration therefore uses only
+  this decision, and all geometry comes from the engine.
+
+Outputs are editable `.drawio` files. PNG and PDF exports are produced by draw.io itself.
+
+## 2. Main results
+
+The figures below are taken from the paper and from [`results/RESULTS_v2.md`](results/RESULTS_v2.md), which is
+generated by `scripts/analyze_v2.py`. Crossings count wire crossings without a junction dot and are averaged over
+circuits.
+
+| Benchmark | Circuits | ANCHOR exact | Mean crossings: ANCHOR / Weave / ELK | Remarks |
+|---|---|---|---|---|
+| AG-dev (development) | 107 | 107/107 | 10.03 / 61.79 / 106.45 | Weave and ELK are also exact on all 107 |
+| AG-test (held out) | 90 | 90/90 | 4.73 / 29.06 / 52.23 | 84 % fewer crossings than Weave, 91 % fewer than ELK |
+| ALIGN core (real designs) | 21 | 21/21 | 5.33 / 158.37 / 323.43 | medians 1 / 10 / 18; Weave is exact on 19/21 |
+| Circuits-LTSpice (human-drawn) | 52 | 52/52 | 0.23 / 0.10 / 3.56 | human drawings: 0.35; see [Table T7](results/RESULTS_v2.md) |
+
+Further findings:
+
+* **Exactness.** Every ANCHOR drawing of all 372 benchmark netlists is exact: graph-isomorphic to its netlist, with
+  every named port visible.
+* **VLM preference.** In blind pairwise comparison on the held-out set, a VLM judge prefers ANCHOR over Weave in 88
+  and over ELK in 87 of 90 cases. The judges were validated against human LTspice drawings.
+* **The LLM's contribution.** At equal budget, the LLM's label choices remove 16 % more crossings than a name-based
+  label policy (control *Rules-BoN+L*). The cost is more label symbols, which VLM judges rate as neutral. Richer
+  intents (geometric hints, full intent, a VLM critique loop) do not improve on the label-only configuration (Tables
+  T2 and T8).
+* **Cost.** ANCHOR needs one LLM call per schematic, with 1–2 k input tokens (Table T6). Isolated runtimes are in
+  Table T11.
+
+All statistical comparisons are paired over circuits on which both drawings are exact. They use the Wilcoxon
+signed-rank test with Holm correction and report Hodges–Lehmann estimates with bootstrap 95 % confidence intervals.
+
+## 3. Quick links
+
+| What | Where |
+|---|---|
+| Example gallery (netlist, ANCHOR, Weave and ELK side by side) | [`examples/README.md`](examples/README.md) |
+| Every final experiment output (all methods and benchmarks) | [`examples/all_outputs_round2/README.md`](examples/all_outputs_round2/README.md) |
+| Aggregate tables and statistics (T1–T11) | [`results/RESULTS_v2.md`](results/RESULTS_v2.md) |
+| Paper draft (PDF) | [`paper/main.pdf`](paper/main.pdf) |
+| Pre-registered configuration choice and its outcome | [`refine-logs/SELECTION.md`](refine-logs/SELECTION.md) |
+| Human-rater study (instrument and protocol) | [`human_study/README.md`](human_study/README.md) |
+| Third-party components and licenses | [`THIRD_PARTY.md`](THIRD_PARTY.md) |
+
+`.drawio` files open in a browser at <https://app.diagrams.net> via *File → Open from → Device*.
+
+## 4. Method
+
+### 4.1 Pipeline
+
+| Stage | Description | Module(s) |
+|---|---|---|
+| Parsing | SPICE parsing: sub-circuit flattening, case-insensitive node names (first spelling kept), implied bulk connections | `src/n2s/netlist.py` |
+| Structure recognition | Rails, ports, differential pairs, current mirrors, stacks, cascodes, functional groups | `src/n2s/recognize.py` |
+| Schematic intent (LLM) | One LLM call proposes rails, ports, label nets, symmetry, blocks, relations and a coarse sketch. The intent is validated against the netlist; the final configuration keeps only the label nets | `src/n2s/agent.py` |
+| Placement | CP-SAT slot placement with conventions as constraints and weighted objectives; island decomposition; gate-side search | `src/n2s/place.py` |
+| Routing | Grid A* routing with junction rules and up to four rounds of rip-up and reroute | `src/n2s/route.py`, `src/n2s/realize.py` |
+| Emission | draw.io XML with a dedicated symbol library | `src/n2s/drawio.py`, `src/n2s/symbols.py`, `src/n2s/schematic.py` |
+| Verification | Re-read the emitted file, extract the netlist, check graph isomorphism (strict and bulk-agnostic), check port names | `src/n2s/extract.py`, `src/n2s/graph.py`, `src/n2s/pipeline.py` |
+| Metrics | Crossings, bends, label symbols, wirelength, area, convention scores | `src/n2s/metrics.py` |
+| Rendering | Fast SVG/PNG rendering for VLM evaluation (CairoSVG); draw.io CLI for figures | `src/n2s/render.py`, `scripts/drawio_export.sh` |
+
+### 4.2 Candidate pool, selection and fallback
+
+ANCHOR realizes the LLM intent with three CP-SAT placement seeds and adds the rules-only default, giving four
+candidates. Each candidate is verified. Among the exact candidates, the one with the lowest fixed selection score
+(defined a priori in `src/n2s/agent.py:score`) is returned:
+
+```
+score = X + 0.2·B + 0.001·WL + 10·(1 − C) + 5·H + 0.3·L + 2·10⁻⁶·A·n
+```
+
+| Symbol | Meaning |
+|---|---|
+| X | wire crossings |
+| B | bends |
+| WL | wirelength |
+| C | convention score in [0, 1] |
+| H | hard defects: symbol overlaps, wires through symbols, collinear overlaps, dangling ends |
+| L | net labels |
+| A | area per device |
+| n | number of devices |
+
+If no exact drawing is found, a fallback ladder applies:
+
+1. Increase the routing pitch, in four rungs.
+2. Draw all signal nets as label pairs.
+3. Connect the rails by name.
+
+### 4.3 Determinism
+
+CP-SAT runs with a deterministic time limit, two workers and fixed seeds (`N2S_CPSAT_DET=1`). Tie-breaks in placement
+and routing do not depend on `PYTHONHASHSEED`. LLM responses are cached by request (model, messages, parameters,
+sample index), so a run can be replayed exactly without API access (Section 9).
+
+### 4.4 Baselines and controls
+
+| Name | Description | Module |
+|---|---|---|
+| Weave | Official Weave CLI (LTspice `.asc`), converted to draw.io without changing geometry | `src/n2s/baselines/weave.py` |
+| ELK | Eclipse Layout Kernel, layered layout with orthogonal routing (elkjs) | `src/n2s/baselines/elk.py`, `scripts/elk_layout.js` |
+| EEschematic | Re-implementation from the official notebooks, using our LLM endpoint | `src/n2s/baselines/eeschematic.py` |
+| LLM-direct | The LLM draws the full schematic over our symbol library | `src/n2s/baselines/llm_direct.py` |
+| Rules | Our engine, one candidate | `scripts/run_bench.py` |
+| Rules-BoN | Our engine, four seeds, same selection score (ANCHOR's budget) | `scripts/run_bench.py` |
+| Rules-BoN+L | As Rules-BoN, but half of the seeds use a name-based label set (input, bias and clock nets with fan-out ≥ 3) | `scripts/run_bench.py` |
+
+For a fair visual comparison, Weave and ELK drawings receive LTspice-style junction dots and one name label per port
+net where space allows (`src/n2s/baselines/annotate.py`); every such edit is re-verified.
+
+## 5. Repository structure
+
+```
+Netlist2Schematic/
+├── README.md                 this document
+├── THIRD_PARTY.md            third-party code, data and tools: sources, pinned commits, licenses
+├── RESEARCH_BRIEF.md         original problem statement and constraints
+├── CLAUDE.md                 project state and operating notes for the AI research assistant
+├── requirements.txt          pinned Python dependencies of the experiment environment
+├── src/n2s/                  implementation (Section 4); baselines in src/n2s/baselines/
+├── scripts/                  experiment drivers, evaluation, analysis, export and launch scripts
+│   └── server/               helper scripts used on the experiment server during round 2
+├── tests/                    regression tests (test_round2_fixes.py, test_eeschematic_offline.py), smoke and debug tools
+├── data/                     benchmark source data (see data/README.md)
+├── cache/                    LLM response cache (archive) and token/cost ledger (see cache/README.md)
+├── examples/                 example gallery and every experiment output (Section 10)
+├── results/                  aggregate result tables and statistics; results/logs/ = run logs of round 2
+├── figures/                  figure generators and the method-overview drawing
+├── paper/                    LaTeX sources, tables, figures and the compiled PDF
+├── human_study/              blinded pairwise-preference study for human raters
+├── idea-stage/               literature survey, idea report and round-0 idea review
+├── refine-logs/              experiment plan, reviews, pre-registered selection, paper plan
+└── .aris/tools/              helper tools of the ARIS research workflow
+```
+
+## 6. Benchmarks and data
+
+| Benchmark | Circuits | Description | Selector (`--set`) |
+|---|---|---|---|
+| AG-dev | 107 | AnalogGenie topologies without sub-circuit instances: 30 each with ≤ 10 (S), 11–25 (M) and 26–45 (L) devices, plus all 17 with 46–72 devices (XL). Used for development; tiers S–L for the configuration choice | `ag_main` (`ag_main_sl`, `ag_main_xl`) |
+| AG-test | 90 | Further AnalogGenie circuits (30 per tier S–L), drawn with a different seed, disjoint from AG-dev; evaluation only | `ag_test` |
+| ALIGN | 33 (21 core) | Example designs of the ALIGN layout flow (OTAs, comparators, equalizer, VGAs, switched-capacitor filter and converter, ring oscillator; up to 156 devices). *Core* = designs with ≥ 6 devices, one per isomorphism class | `align_main` |
+| Circuits-LTSpice | 52 | Distinct human-drawn LTspice circuits using only basic symbols; netlists are extracted from the drawings, which serve as human references | `ltspice` |
+| Anonymized | 45 + 45 | First 15 circuits per tier S–L of AG-dev and of AG-test, with every net renamed `n1, n2, …` (ground `0`) and device lines shuffled | `anon`, `anon_test` |
+| Ablation subset | 45 | First 15 circuits per tier S–L of AG-dev | `ag_abl` |
+
+In total there are 372 benchmark netlists. The source files are in [`data/raw/`](data/README.md):
+
+* `analoggenie.jsonl`: AnalogGenie descriptions and netlists, as distributed in the Masala-CHAI repository.
+* `align_examples/`: ALIGN-public example netlists.
+* `circuits_ltspice/`: the Circuits-LTSpice drawings.
+
+The benchmark samples are drawn deterministically by `src/n2s/datasets.py` and `scripts/run_bench.py:load_set`. The
+exact input netlist of every benchmark circuit is also exported to
+[`examples/all_outputs_round2/netlists/`](examples/all_outputs_round2/netlists/).
+
+## 7. Installation and configuration
+
+### 7.1 Experiment environment
+
+The reported experiments ran on the following machine and software:
+
+| Item | Value |
+|---|---|
+| Machine | Ubuntu 20.04.6 LTS (Linux 5.15), Intel Xeon Silver 4210 (40 threads); no GPU needed |
+| Python | 3.11.17 in a conda environment `n2s` |
+| Python packages | see [`requirements.txt`](requirements.txt): OR-Tools 9.15, NetworkX 3.6, NumPy 2.4, SciPy 1.17, pandas 3.0, Matplotlib 3.11, CairoSVG 2.9, Pillow 12.3 |
+| Node.js | v22.20.0; elkjs 0.9.3, used by the ELK baseline |
+| Weave | official CLI, commit `31532c9`; Weave baseline only |
+| draw.io desktop | 31.7.0 (AppImage), run headless through `xvfb-run`, for PNG/PDF export of figures and the gallery |
+| LaTeX | TeX Live (pdfTeX, `latexmk`), for the paper |
+
+### 7.2 Python environment
+
+```bash
+conda create -n n2s python=3.11 -y
+conda activate n2s
+pip install -r requirements.txt
+export PYTHONPATH=$PWD/src        # the scripts also add src/ to sys.path themselves
+```
+
+### 7.3 LLM access
+
+The LLM client (`src/n2s/llm.py`) calls an OpenAI-compatible chat-completions endpoint for Claude, GPT and Grok
+models, and the DeepSeek API for DeepSeek models. Credentials are read from environment variables, or from
+`~/.n2s_env` (one `KEY=VALUE` per line; restrict access with `chmod 600`). **API keys must never be committed.**
+
+```bash
+export OPENAI_BASE_URL=https://<openai-compatible-endpoint>/v1
+export OPENAI_API_KEY=<key>
+export DEEPSEEK_API_KEY=<key>          # only for the DeepSeek backbone
+export N2S_CACHE=/path/to/cache/llm    # response cache directory (Section 9)
+export N2S_LEDGER=/path/to/cache/llm_ledger.jsonl
+```
+
+### 7.4 Machine-specific paths
+
+The code was developed for the experiment server. A few absolute paths are module-level constants and must be
+adjusted on another machine:
+
+| Constant | File | Purpose |
+|---|---|---|
+| `DATA` | `src/n2s/datasets.py` | root of the data directory; the benchmarks are read from `DATA/raw/` |
+| `CACHE_DIR`, `LEDGER` | `src/n2s/llm.py` | defaults for `N2S_CACHE` and `N2S_LEDGER` |
+| `WEAVE_DIR` | `src/n2s/baselines/weave.py` | Weave CLI directory (Weave baseline) |
+| elkjs path | `scripts/elk_layout.js` | location of `elk.bundled.js` (ELK baseline) |
+| `DRAWIO` | `src/n2s/render.py` | draw.io binary; used only if CairoSVG is unavailable |
+| `PY=` | `scripts/launch_*.sh` | Python interpreter of the conda environment |
+
+The launch scripts expect to run from a code checkout (`dev/`) whose parent directory holds `runs/`, `logs/`,
+`results_v2/` and `cache/`.
+
+### 7.5 Further environment variables
+
+| Variable | Effect |
+|---|---|
+| `N2S_CPSAT_DET` | `1` (default): deterministic CP-SAT search |
+| `N2S_CPSAT_WORKERS` | CP-SAT worker threads (2 in all reported runs) |
+| `N2S_SEED_OFFSET` | `k` selects a disjoint block of placement seeds and LLM sample indices (independent repeats); artifacts get the suffix `__s<k>` |
+| `N2S_ABL` | component ablations: `nosym`, `norrr`, `noflip`, `noislands`, `norails`, `noblocks`, `nocap`, `nohint`, and `declports` (alternative label rule for anonymized netlists) |
+| `N2S_DROP` | drop the listed intent keys (diagnostics) |
+
+## 8. Usage
+
+### 8.1 Converting a single netlist
+
+Rules only (no LLM):
+
+```python
+import sys; sys.path.insert(0, "src")
+from pathlib import Path
+from n2s.netlist import parse_netlist
+from n2s.recognize import recognize
+from n2s.agent import realize_intent
+from n2s.drawio import to_drawio
+
+c = parse_netlist(Path("examples/al_five_transistor_ota/netlist.sp").read_text(), name="ota5")
+sch, ev = realize_intent(c, recognize(c), {}, seed=0)        # placement, routing and verification
+Path("ota5.drawio").write_text(to_drawio(sch), encoding="utf-8")
+print(ev["exact_strict"], ev["crossings"], ev["bends"])
+```
+
+ANCHOR, final configuration (one LLM call, four verified candidates, as `agent_labels` in `run_bench.py`):
+
+```python
+from n2s.agent import run_agent
+from n2s.render import to_png
+
+sch, ev, intent, log = run_agent(c, "claude-sonnet-5", n_samples=1, rounds=0, visual=False,
+                                 render_fn=to_png, plan_seeds=3, keep=("label_nets",))
+Path("ota5_anchor.drawio").write_text(to_drawio(sch), encoding="utf-8")
+```
+
+### 8.2 Benchmark runner
+
+```bash
+python scripts/run_bench.py --set ag_test --methods rules,rules_bon,agent_labels,weave,elk \
+       --model claude-sonnet-5 --out ../runs/my_run --workers 8 --png
+```
+
+`run_bench.py` writes `results.jsonl` (one row of metrics per circuit and method) and `artifacts/`. Artifact names
+follow the pattern `<circuit>__<method>__<model>[__s<k>]`, with the extensions `.drawio`, `.png`, `.intent.json`
+(LLM intent and candidate log) and `.cands.json` (candidate pool of the controls). Weave's native `.asc` output is
+also saved. Finished rows are skipped, so interrupted runs resume where they stopped.
+
+| Method tag | Meaning |
+|---|---|
+| `agent_labels` | **ANCHOR**: the LLM decides the label nets; rules-based placement and routing; four candidates |
+| `agent_roles`, `agent_seeds`, `agent_plan`, `agent_vis` | variants: roles + labels + symmetry; full intent; plan + default; plan + VLM critique (round-1 method) |
+| `rules`, `rules_bon`, `rules_bonl` | no-LLM controls (Section 4.4) |
+| `weave`, `elk`, `eeschematic`, `direct` | baselines |
+| `human` | human LTspice drawing (Circuits-LTSpice only) |
+
+### 8.3 VLM evaluations
+
+`scripts/run_evals.py` evaluates the PNG artifacts of a run in two ways:
+
+* **Visual round trip** (`--vrt-methods`, `--reader`): a VLM reads only the image and writes a netlist, which is
+  scored by connection F1.
+* **Blind pairwise preference** (`--pairs a:b,...`, `--judges`): a VLM compares two drawings, presented in both
+  orders.
+
+Results are appended to `evals.jsonl` in the run directory. The exact invocations used for the paper are in
+`scripts/launch_v2_stage3.sh`.
+
+### 8.4 Analysis, tables and figures
+
+| Script | Purpose |
+|---|---|
+| `scripts/select_final.py` | applies the pre-registered selection rule to the development runs |
+| `scripts/analyze_v2.py` | aggregates all round-2 runs into `RESULTS_v2.md` (tables T1–T11, paired statistics) |
+| `scripts/make_tables_v2.py` | generates the LaTeX table bodies of the paper (no hand-typed numbers) |
+| `scripts/rescore.py` | re-scores saved artifacts with the current extractor and metrics |
+| `figures/make_figures.py`, `figures/make_pipeline.py` | paper figures (teaser panels exported by draw.io, scalability plot, method overview) |
+| `scripts/make_gallery.py`, `scripts/export_outputs_v2.py` | example gallery and full export of all outputs |
+| `scripts/make_human_study.py`, `scripts/analyze_human_study.py` | build the human-rater study and analyze returned answers |
+| `scripts/analyze.py`, `scripts/export_outputs.py`, `scripts/paper_stats.py`, `scripts/stats.py`, `scripts/summarize.py`, `scripts/label_ablation.py` | round-1 analysis tools, kept for the round-1 outputs |
+
+### 8.5 Tests
+
+```bash
+pytest -q tests/test_round2_fixes.py tests/test_eeschematic_offline.py
+```
+
+`test_round2_fixes.py` covers the round-2 corrections: node-name case folding, sub-circuit scoping, bulk connections
+on declared supplies, port names, fallbacks, cross-process reproducibility, fair baseline rendering, and the
+held-out bandgap case `ag2897`. The other files in `tests/` are smoke tests and debugging tools.
+
+## 9. Reproducing the paper results
+
+1. **Check out the final code.** Use tag `freeze-v2.1`. Tag `freeze-v2` holds the round-2 fixes; `freeze-v1` and
+   `freeze-v1.1` hold round 1.
+2. **Restore the LLM cache.** This replays every LLM response used in the paper without API access:
+   ```bash
+   mkdir -p ../cache && tar -xzf cache/llm_cache.tar.gz -C ../cache    # creates ../cache/llm/
+   export N2S_CACHE=$PWD/../cache/llm N2S_LEDGER=$PWD/../cache/llm_ledger.jsonl
+   ```
+3. **Stage 1: development runs, baselines and controls.**
+   ```bash
+   bash scripts/launch_v2_stage1.sh
+   ```
+4. **Configuration choice.** Run `scripts/select_final.py` on `A3_dev`. The rule and its outcome are in
+   [`refine-logs/SELECTION.md`](refine-logs/SELECTION.md); the result is `FINAL=agent_labels`.
+5. **Stage 2: final configuration on all remaining benchmarks.** This stage runs the ablations, LLM backbones,
+   independent repeats and isolated runtime measurement.
+   ```bash
+   FINAL=agent_labels bash scripts/launch_v2_stage2.sh
+   ```
+   For the paper, stage 2 was executed in three parts:
+   * `launch_v2_stage2.sh`, blocks 1–2;
+   * `launch_v2_stage2b.sh`, blocks 3–6, started without waiting for the slowest XL circuit;
+   * `launch_v2_resume.sh`, which completed the remaining jobs after a server restart (finished rows are skipped).
+6. **Stage 3: VLM evaluations.**
+   ```bash
+   bash scripts/launch_v2_stage3.sh
+   ```
+7. **Analysis and tables.** Run from the runs directory:
+   ```bash
+   python ../dev/scripts/analyze_v2.py --out ../results_v2
+   python ../dev/scripts/make_tables_v2.py --out ../results_v2/tex
+   ```
+
+The run directories produced by these stages are listed in Section 10. Placement and routing are deterministic per
+seed, so with the restored cache the drawings are reproduced exactly. Wall-clock times naturally vary.
+
+## 10. Experiment outputs, logs and LLM records
+
+* [`examples/all_outputs_round2/`](examples/all_outputs_round2/README.md) contains every output behind the paper's
+  numbers: all drawings, metrics and VLM evaluations of the 24 round-2 run directories, plus all input netlists.
+
+  | Run directory | Content |
+  |---|---|
+  | `A3_dev`, `A3_devxl`, `A3_devxl_final` | AG-dev: all configurations, controls and baselines |
+  | `A3_test` | AG-test (held out), including VLM round trip and preference (`evals.jsonl`) |
+  | `A3_align` | ALIGN |
+  | `D3_lt` | Circuits-LTSpice, including judge validation against the human drawings |
+  | `E3_anon*` | anonymized netlists, with both label rules |
+  | `C3_abl_*` | component and prompt ablations |
+  | `B3_backbones*` | LLM backbones |
+  | `R3_*` | independent repeats |
+  | `T3_time` | isolated runtime |
+
+* [`examples/`](examples/README.md): a curated gallery of nine circuits (held-out AnalogGenie, ALIGN and
+  Circuits-LTSpice) with ANCHOR, Weave and ELK drawings and their metrics.
+* [`examples/all_outputs/`](examples/all_outputs/README.md) and [`examples/round1_gallery/`](examples/round1_gallery/README.md):
+  outputs of the first development round (code tag `freeze-v1.1`). They are superseded and kept for traceability.
+* [`results/RESULTS_v2.md`](results/RESULTS_v2.md) holds the final tables. `RESULTS_v2_stage1.md` is the stage-1
+  snapshot used for the selection. `RESULTS.md` and `PAPER_STATS.txt` belong to round 1.
+* [`results/logs/`](results/logs/README.md): console logs of all round-2 runs and evaluations.
+* [`cache/`](cache/README.md) holds the LLM records:
+  * `llm_cache.tar.gz`: every cached LLM response.
+  * `llm_ledger.jsonl`: model, tokens, latency and estimated cost of every LLM call made by the project.
+
+## 11. Paper
+
+`paper/main.tex` uses the IEEE conference template (`IEEEtran`) of the DAC 2027 Research Track: 6 pages of content
+plus 1 page of references, double-blind. Its sections are in `paper/sections/`. The table bodies in
+`paper/tables/tab_*.tex` are generated by `scripts/make_tables_v2.py`, the figures in `paper/figs/` by `figures/`,
+and the bibliography is `paper/refs.bib` (every entry verified against its source).
+
+Build:
+
+```bash
+cd paper && latexmk -pdf main.tex
+```
+
+The PDF metadata is anonymized: no creation date, producer banner or trailer ID. The macro `\tbd{}` marks numbers
+still to be confirmed and must not occur in the submitted version. `sections/experiments.tex`,
+`tables/main_rows.tex`, `tables/ablation_rows.tex` and the `teaser_agent_vis`, `teaser_elk` and `teaser_rulesbon`
+figures are from round 1. `main.tex` no longer includes them.
+
+## 12. Research process and reviews
+
+The project follows the ARIS workflow ([Auto-claude-code-research-in-sleep](https://github.com/wanshuiyin/Auto-claude-code-research-in-sleep)):
+idea discovery, then experiments, then an automated review loop, then paper writing. The AI executor and reviewers
+are Claude models.
+
+| Stage | Records |
+|---|---|
+| Problem statement | [`RESEARCH_BRIEF.md`](RESEARCH_BRIEF.md) |
+| Literature survey and idea selection; round-0 idea review (Claude Fable 5.1) | [`idea-stage/`](idea-stage/) |
+| Experiment plan | [`refine-logs/EXPERIMENT_PLAN.md`](refine-logs/EXPERIMENT_PLAN.md) |
+| Round-1 review: reviewer panel, claim audit and compliance check; resulting fix plan | [`refine-logs/REVIEW_round1_reports.json`](refine-logs/REVIEW_round1_reports.json), [`refine-logs/REVIEW_round1_plan.md`](refine-logs/REVIEW_round1_plan.md) |
+| Code review of the round-2 fixes | [`refine-logs/CODE_REVIEW_round2.json`](refine-logs/CODE_REVIEW_round2.json) |
+| Pre-registered configuration choice and result | [`refine-logs/SELECTION.md`](refine-logs/SELECTION.md), [`refine-logs/SELECTION_RESULT.txt`](refine-logs/SELECTION_RESULT.txt) |
+| Paper plan (round 2) | [`refine-logs/PAPER_PLAN_round2.md`](refine-logs/PAPER_PLAN_round2.md) |
+| Round-2 review (in progress; reviewers: Claude Opus 5.5) | to be added to `refine-logs/` |
+
+The response to the round-1 review is summarized in the paper plan. Its main changes were held-out evaluation, the
+pre-registered configuration choice, matched-budget and label controls, fair baseline rendering, deterministic
+placement and routing, independent repeats, isolated runtime and judge validation.
+
+## 13. Infrastructure and synchronization
+
+The project is kept in three synchronized places:
+
+| Place | Role |
+|---|---|
+| Local working copy | Hub for editing and committing |
+| GitHub (private, remote `origin`) | Shared copy |
+| Experiment server (remote `server`) | All experiments run here. Contents: a repository that accepts pushes into its checked-out branch (`receive.denyCurrentBranch=updateInstead`); a development checkout `dev/` updated with `scripts/sync.sh`; and the run, log, cache, data and tool directories next to them |
+
+The three copies are kept at the same commit. Outputs produced on the server are exported into `examples/` (Section
+10) and committed from the local copy.
+
+## 14. Third-party components
+
+[`THIRD_PARTY.md`](THIRD_PARTY.md) lists every external repository, dataset and tool with its URL, pinned commit or
+version, and license. In brief:
+
+| Component | Use |
+|---|---|
+| AnalogGenie (via Masala-CHAI) | data |
+| ALIGN-public | data |
+| Circuits-LTSpice | data |
+| Weave | baseline |
+| ELK / elkjs | baseline |
+| EEschematic | baseline; prompts in `src/n2s/baselines/eeschematic_assets/` with their MIT license |
+| draw.io | export |
+| OR-Tools | placement solver |
+| ARIS | research workflow |
+
+Some datasets carry no explicit license. Their redistribution rights must be checked before this repository, or any
+artifact derived from it, is made public.
+
+## 15. Material not included in this repository
+
+| Material | Reason / location |
+|---|---|
+| API keys (`.env`, `~/.n2s_env`) | secrets; never committed |
+| Clones of third-party repositories, the draw.io AppImage (147 MB, above GitHub's file-size limit) | referenced by URL, commit and checksum in `THIRD_PARTY.md` |
+| Superseded and pilot runs, smoke tests and sanity checks (≈ 320 MB); their logs; transfer bundles | not needed to reproduce the reported results; kept on the experiment server (`runs/`) and in a local archive |
+| Development scratch files (early renders, ad-hoc probes such as `scripts/_api_probe*.py`) | trivial; kept locally |
+| Working files of the automated research sessions (ad-hoc analysis scripts, workflow transcripts) | kept locally |
+
+## 16. Limitations and open items
+
+* **Human study.** It is prepared but needs at least five raters ([`human_study/README.md`](human_study/README.md)).
+  Until then the paper reports VLM-based readability only.
+* **Paper review.** The paper is in its second round of internal review, and the resulting revisions are pending.
+* **Absolute paths.** The code contains absolute paths of the experiment server (Section 7.4).
+* **Licensing.** The third-party data licensing must be resolved before any public release.
+
+## 17. Citation and license
+
+The paper is under double-blind preparation, and citation information will be added after the review period. A
+license for the code in this repository has not yet been chosen; until then all rights are reserved by the authors.
+Third-party components remain under their own licenses (`THIRD_PARTY.md`).
