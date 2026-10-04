@@ -270,6 +270,158 @@ def table_cost(md, AG, methods):
                       f"{f(100 * cached / calls if calls else float('nan'), 0)} | {f(median(walls), 1)} | {f(mean(walls), 1)} | {f(max(walls), 1)} |")
 
 
+def table_anon(md, R):
+    md.append("\n## T5 Anonymized netlists (nets renamed n1.., captions kept)\n")
+    for name, run, decl, orig_run in (("AG-dev anonymized", "E3_anon", "E3_anon_decl", "A3_dev"),
+                                      ("AG-test anonymized", "E3_anon_test", "E3_anon_test_decl", "A3_test")):
+        bm = by_method(load(R / run))
+        dec = {r["id"]: r for r in load(R / decl) if r["method"] == FINAL}
+        orig = by_method([dict(r, id=r["id"] + "_anon") for r in load(R / orig_run)])
+        md.append(f"\n### {name}\n")
+        md.append("| method | n exact | X | B | Lw | conv | signal flow |")
+        md.append("|---|---|---|---|---|---|---|")
+        anon_ids = set(bm.get(FINAL, {}))
+        for lab, d in (("Rules", bm.get("rules", {})), ("Rules-BoN", bm.get("rules_bon", {})),
+                       ("ANCHOR (default label rule)", bm.get(FINAL, {})), ("ANCHOR (declared-port labels)", dec),
+                       ("ANCHOR, original names", {i: r for i, r in orig.get(FINAL, {}).items() if i in anon_ids})):
+            rr = [r for r in d.values() if ok(r)]
+            if rr:
+                md.append(f"| {lab} | {len(rr)}/{len(d)} | {f(m_([r['crossings'] for r in rr]), 2)} | {f(m_([r['bends'] for r in rr]))} | "
+                          f"{f(m_([r.get('label_wire_syms') for r in rr]), 2)} | {f(m_([r.get('convention_score') for r in rr]), 3)} | "
+                          f"{f(m_([r.get('conv_signal_flow') for r in rr]), 2)} |")
+        fam, lines = [], []
+        for lab, d in (("default", bm.get(FINAL, {})), ("declared", dec)):
+            for key in ("crossings", "bends", "conv_signal_flow"):
+                s = paired(d, bm.get("rules_bon", {}), key)
+                fam.append(s["p"])
+                lines.append((lab, key, s))
+        for (lab, key, s), pa in zip(lines, holm(fam)):
+            md.append(f"- {name}: ANCHOR ({lab}) vs Rules-BoN {key}: n={s['n']} {f(s['a'], 3)} vs {f(s['b'], 3)} "
+                      f"lower/higher {s['lower']}/{s['higher']} p={s['p']:.2g} p_holm={pa:.2g}")
+        for lab, d in (("default", bm.get(FINAL, {})), ("declared", dec)):
+            sel = [r.get("selected") for r in d.values() if "error" not in r]
+            md.append(f"- {name}: ANCHOR ({lab}) selected candidate: {dict(Counter(sel))}")
+
+
+def table_lt(md, R):
+    md.append("\n## T7 Circuits-LTSpice (human references)\n")
+    bm = by_method(load(R / "D3_lt"))
+    md.append("| method | n exact | X | B | Lw | ref. agreement | ports named % |")
+    md.append("|---|---|---|---|---|---|---|")
+    for m in ("human", "weave", "elk", "rules_bon", "rules_bonl", "agent_vis", FINAL):
+        rr = [r for r in bm.get(m, {}).values() if ok(r)]
+        if rr:
+            pn = [r["ports_named"] / r["ports_total"] for r in rr if r.get("ports_total")]
+            md.append(f"| {NAMES.get(m, m)} | {len(rr)}/{len(bm[m])} | {f(m_([r['crossings'] for r in rr]), 2)} | "
+                      f"{f(m_([r['bends'] for r in rr]))} | {f(m_([r.get('label_wire_syms') for r in rr]), 2)} | "
+                      f"{f(m_([r.get('ref_agree') for r in rr]), 3)} | {f(100 * m_(pn), 0) if pn else '--'} |")
+    fam, lines = [], []
+    for other in ("weave", "elk", "rules_bon"):
+        for key in ("crossings", "bends", "ref_agree"):
+            s = paired(bm.get(FINAL, {}), bm.get(other, {}), key)
+            fam.append(s["p"])
+            lines.append((other, key, s))
+    for (other, key, s), pa in zip(lines, holm(fam)):
+        md.append(f"- LT: ANCHOR vs {NAMES[other]} {key}: n={s['n']} {f(s['a'], 3)} vs {f(s['b'], 3)} lower/higher {s['lower']}/{s['higher']} "
+                  f"p={s['p']:.2g} p_holm={pa:.2g}")
+
+
+def table_ablations(md, R, AG):
+    md.append("\n## T8 Ablations on the 45-circuit subset (paired vs the full configuration on the same circuits)\n")
+    base = by_method(AG)
+    md.append("| variant | n | X | B | Lw | conv | dX vs full (lower/higher, p) | dB vs full | dconv vs full |")
+    md.append("|---|---|---|---|---|---|---|---|---|")
+    for m, flags in (("rules", ("nosym", "norrr", "noflip", "noislands")),
+                     (FINAL, ("nosym", "norrr", "noflip", "noislands", "nocap", "nohint"))):
+        for flag in flags:
+            d = {r["id"]: r for r in load(R / f"C3_abl_{flag}") if r["method"] == m}
+            if not d:
+                continue
+            ref = {i: base[m][i] for i in d if i in base.get(m, {})}
+            rr = [r for r in d.values() if ok(r)]
+            cells = []
+            for key in ("crossings", "bends", "convention_score"):
+                s = paired(d, ref, key)
+                cells.append(f"{f(s['a'] - s['b'], 2)} ({s['lower']}/{s['higher']}, p={s['p']:.2g})")
+            md.append(f"| {NAMES.get(m, m)} - {flag} | {len(rr)} | {f(m_([r['crossings'] for r in rr]), 2)} | "
+                      f"{f(m_([r['bends'] for r in rr]))} | {f(m_([r.get('label_wire_syms') for r in rr]), 2)} | "
+                      f"{f(m_([r.get('convention_score') for r in rr]), 3)} | " + " | ".join(cells) + " |")
+
+
+def table_backbones(md, R, AG):
+    md.append("\n## T9 LLM backbones (45-circuit subset; same configuration)\n")
+    md.append("| backbone | n exact | X | B | Lw | LLM calls | tok in | tok out | LLM s | LLM intent selected % | direct exact % |")
+    md.append("|---|---|---|---|---|---|---|---|---|---|---|")
+    runs = (("B3_backbones", "gpt-6-astra"), ("B3_backbones_haiku", "claude-haiku-4-5-20251001"), ("B3_backbones_ds", "deepseek-chat"))
+    ids = set()
+    for run, model in runs:
+        ids |= {r["id"] for r in load(R / run, model=(model,))}
+    son = {r["id"]: r for r in AG if r["method"] == FINAL and r["id"] in ids}
+    son_direct = {r["id"]: r for r in AG if r["method"] == "direct" and r["id"] in ids}
+    sets = [("claude-sonnet-5", son, son_direct)]
+    for run, model in runs:
+        rows = load(R / run, model=(model,))
+        sets.append((model, {r["id"]: r for r in rows if r["method"] == FINAL}, {r["id"]: r for r in rows if r["method"] == "direct"}))
+    for model, d, dd in sets:
+        rr = [r for r in d.values() if ok(r)]
+        if not rr:
+            continue
+        sel = [r.get("selected", "") for r in d.values()]
+        md.append(f"| {model} | {len(rr)}/{len(d)} | {f(m_([r['crossings'] for r in rr]), 2)} | {f(m_([r['bends'] for r in rr]))} | "
+                  f"{f(m_([r.get('label_wire_syms') for r in rr]), 2)} | {f(m_([r.get('llm_calls') for r in rr]))} | "
+                  f"{f(m_([r.get('llm_in') for r in rr]), 0)} | {f(m_([r.get('llm_out') for r in rr]), 0)} | "
+                  f"{f(m_([r.get('llm_latency') for r in rr]), 1)} | {f(100 * sum(str(s).startswith('plan') for s in sel) / max(1, len(sel)), 0)} | "
+                  f"{f(100 * m_([float(ok(r)) for r in dd.values()]), 0) if dd else '--'} |")
+        if model != "claude-sonnet-5":
+            s = paired(d, son, "crossings")
+            md.append(f"- {model} vs Sonnet 5 crossings: n={s['n']} {f(s['a'], 2)} vs {f(s['b'], 2)} lower/higher {s['lower']}/{s['higher']} p={s['p']:.2g}")
+
+
+def table_repeats(md, R, AG, AL, core):
+    md.append("\n## T10 Independent repeats (disjoint seed/sample blocks 0, 1, 2)\n")
+    for name, base_rows, runs, filt in (("45-circuit subset", AG, ("R3_abl_s1", "R3_abl_s2"), None),
+                                        ("ALIGN core", AL, ("R3_align_s1", "R3_align_s2"), set(core))):
+        sub = {r["id"] for r in load(R / runs[0])}
+        if filt is not None:
+            sub &= filt
+        if not sub:
+            continue
+        md.append(f"\n### {name} (n={len(sub)})\n")
+        md.append("| block | Rules-BoN X | ANCHOR X | diff | ANCHOR lower/higher | p | Rules-BoN B | ANCHOR B |")
+        md.append("|---|---|---|---|---|---|---|---|")
+        diffs = []
+        for k, rows in enumerate([base_rows] + [load(R / x) for x in runs]):
+            bm = by_method(rows)
+            a = {i: r for i, r in bm.get(FINAL, {}).items() if i in sub}
+            b = {i: r for i, r in bm.get("rules_bon", {}).items() if i in sub}
+            s, sb = paired(a, b, "crossings"), paired(a, b, "bends")
+            if not s["n"]:
+                continue
+            diffs.append(s["a"] - s["b"])
+            md.append(f"| {k} | {f(s['b'], 2)} | {f(s['a'], 2)} | {f(s['a'] - s['b'], 2)} | {s['lower']}/{s['higher']} | {s['p']:.2g} | "
+                      f"{f(sb['b'], 1)} | {f(sb['a'], 1)} |")
+        if len(diffs) > 1:
+            md.append(f"- crossing difference across blocks: mean {f(mean(diffs), 2)}, sd {f(float(np.std(diffs, ddof=1)), 2)}")
+
+
+def table_runtime(md, R):
+    rows = load(R / "T3_time", model=None)
+    if not rows:
+        return
+    md.append("\n## T11 Isolated runtime (one job at a time, no PNG; seconds; LLM time includes replayed cache latency)\n")
+    md.append("| method | tier | n | median total s | mean total s | max total s | median tool-only s |")
+    md.append("|---|---|---|---|---|---|---|")
+    for m in ("weave", "elk", "rules", "rules_bon", FINAL):
+        for t in TIERS[:3]:
+            rr = [r for r in rows if r["method"] == m and r.get("tier") == t and "error" not in r]
+            if not rr:
+                continue
+            tot = [(r.get("wall") or 0) - (r.get("llm_latency_live") or 0) + (r.get("llm_latency") or 0) for r in rr]
+            gen = [r.get("gen_time") for r in rr if r.get("gen_time") is not None]
+            md.append(f"| {NAMES.get(m, m)} | {t} | {len(rr)} | {f(median(tot), 2)} | {f(mean(tot), 2)} | {f(max(tot), 2)} | "
+                      f"{f(median(gen), 2) if gen else '--'} |")
+
+
 def main():
     ap = argparse.ArgumentParser()
     ap.add_argument("--runs", default=".")
@@ -295,6 +447,12 @@ def main():
     for run in ("A3_dev", "A3_align", "A3_test", "D3_lt"):
         table_evals(md, R / run / "evals.jsonl")
     table_cost(md, AG, ["direct", "agent_plan", "agent_vis", "agent_seeds", "agent_roles", "agent_labels"])
+    for fn in (lambda: table_anon(md, R), lambda: table_lt(md, R), lambda: table_ablations(md, R, AG),
+               lambda: table_backbones(md, R, AG), lambda: table_repeats(md, R, AG, AL, core), lambda: table_runtime(md, R)):
+        try:
+            fn()
+        except Exception as e:  # noqa: BLE001  (partial data while runs are in progress)
+            md.append(f"\n(table skipped: {e!r})\n")
     (out / "RESULTS_v2.md").write_text("\n".join(md), encoding="utf-8")
     print("\n".join(md))
 
