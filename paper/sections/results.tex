@@ -23,7 +23,7 @@
 \label{sec:results}
 
 \subsection{Correctness}
-All \tbd{462} \sys{} drawings---the 372 benchmark netlists, with both label rules on the anonymized ones---are strictly
+All 462 \sys{} drawings---the 372 benchmark netlists, with both label rules on the anonymized ones---are strictly
 isomorphic to their netlists and show every named port, as are all drawings of the three no-LLM controls. A wider slot
 pitch was needed for 4 drawings and the rail-label fallback for one (a bandgap whose BJT has collector and emitter on
 the supply). Weave is exact on all AnalogGenie circuits but not on 2 of the 21 ALIGN core designs. Drawing end to end
@@ -31,12 +31,14 @@ fails at scale: LLM-direct is exact on 4\% of AG-dev (tier S only) and on no ALI
 circuits.
 
 \subsection{Readability against prior tools}
-Table~\ref{tab:main} shows that encoding analog conventions pays off at every size. On AG-dev, \sys{} draws 9.9
-crossings per circuit against 61.0 for Weave (fewer on 83 circuits, more on 1, $p<10^{-14}$) and 105.2 for ELK (89/1),
-with 34\% and 38\% fewer bends and less than half the wirelength per device; on the held-out AG-test the numbers are
+Table~\ref{tab:main} shows that encoding analog conventions pays off at every size. On AG-dev, \sys{} draws 10.0
+crossings per circuit against 61.8 for Weave (fewer on 84 circuits, more on 1, $p<10^{-14}$) and 106.5 for ELK (90/1),
+with 33\% and 37\% fewer bends and less than half the wirelength per device; on the held-out AG-test the numbers are
 4.7 vs.\ 29.1 and 52.2 (66/5 and 79/0, $p<10^{-11}$). On real designs the median \sys{} drawing has 1 crossing against
 10 (Weave) and 18 (ELK), with 15/1 and 18/0 designs better/worse; means are dominated by a few large designs where the
-layered tools draw thousands of crossings. Fig.~\ref{fig:teaser} shows a typical design. On the small generic
+layered tools draw thousands of crossings. Fig.~\ref{fig:teaser} shows a typical design, and Fig.~\ref{fig:scal}
+the trend with size: a log--log fit gives crossings growing as $n^{1.4}$ with device count $n$ for \sys{}
+($n^{1.6}$ for Rules-BoN) against $n^{2.4}$ and $n^{2.5}$ for Weave and ELK. On the small generic
 LTspice circuits, where conventions matter less, Weave draws fewer bends than \sys{} (6.2 vs.\ 14.0) at equal crossings
 (0.10 vs.\ 0.23, n.s.).
 
@@ -106,16 +108,41 @@ designs, significant in every block.
 
 \subsection{Independent readability}
 \label{sec:indep}
-\tbd{Round-trip, preference with ties, ALIGN core, and judge validation against human drawings.} On Circuits-LTSpice,
-the relative arrangement of devices in \sys{} drawings agrees with the human drawing more than Weave's and ELK's
-(0.60 vs.\ 0.47 and 0.50, Holm $p=0.03$), and as much as the engine without the LLM.
+Geometric metrics might reward drawings that people find odd, so we also test readability with readers and judges that
+never see our metrics (Table~\ref{tab:indep}). \emph{Visual round-trip}: GPT-6-astra recovers the connectivity of
+held-out circuits better from \sys{} images than from Weave (F1 0.53 vs.\ 0.45, $p=0.01$) and ELK images (0.49,
+$p=0.04$); Claude Opus~5.5 is a weaker reader (F1 $\le$0.39) and separates \sys{} only from ELK. Absolute read-back
+accuracy is low---current VLMs are weak schematic readers---so this is a relative test. \emph{Preference}: GPT-6-astra
+prefers \sys{} over Weave and ELK on 88 and 87 of 90 held-out circuits; Grok-4.6 calls most pairs a tie (its verdict
+flips with the presentation order) but, when it decides, prefers \sys{} over Weave 30 to 8 ($p<10^{-3}$) and over ELK 16
+to 8 (n.s.). Neither readers nor judges separate \sys{} from the engine without the LLM (e.g., 20/60/10 against
+Rules-BoN): the judges see the LLM's label choices as neither a gain nor a loss, consistent with their price in label
+symbols. On the ALIGN core designs (exploratory), GPT-6-astra prefers \sys{} over Weave and ELK on 21 and 20 of 21
+designs and reads them back better (F1 0.37 vs.\ 0.27 and 0.24, $p\approx0.05$, 18 designs with $\le$40 devices).
+
+\textbf{Are the judges valid?} Asked to compare the human LTspice drawings with tool drawings, both judges prefer the
+human drawings: GPT-6-astra over Weave, ELK and \sys{} in 49, 47 and 41 of 52 circuits (at most one loss each),
+Grok-4.6 by 31/2, 33/2 and 21/10 decisive verdicts. The judges thus recognize better drawings, and \sys{} comes
+closest to the human ones. Consistently, the relative arrangement of devices in \sys{} drawings agrees with the human
+drawing more than Weave's and ELK's (0.60 vs.\ 0.47 and 0.50, Holm $p=0.03$), as much as the engine without the LLM.
+
+\begin{figure}[t]
+  \centering
+  \includegraphics[width=\columnwidth]{figs/scalability.pdf}
+  \caption{Left: crossings vs.\ device count on AG-dev and ALIGN (exact drawings) with log--log fits. Right: runtime of
+  each tool measured one job at a time on 30 AG-dev circuits; \sys{} includes its LLM call.}
+  \label{fig:scal}
+\end{figure}
 
 \subsection{Engine ablations and cost}
 On the same 45 circuits, negotiated rip-up and reroute is the largest engine component: without it crossings rise by
 4.2 for Rules (27 circuits worse, none better, $p<10^{-5}$) and by 2.4 for \sys{}, at the price of about four fewer
 bends. Symmetry constraints implement the mirror convention (convention score 0.95 vs.\ 0.89, $p<10^{-3}$) but cost
 Rules 1.4 crossings; gate-side search and islands have no measurable effect. \sys{} makes one LLM call per schematic
-with 0.9--1.9k input and 0.5--1.4k output tokens from tier S to XL (10--20\,s with Sonnet~5); \tbd{runtime}.
+with 0.9--1.9k input and 0.5--1.4k output tokens from tier S to XL (10--20\,s with Sonnet~5). Measured one job at a
+time on 30 AG-dev circuits, \sys{} takes a median of 10, 82 and 131\,s for tiers S, M and L (Rules-BoN: 0.5, 66 and
+114\,s; Weave and ELK: under 4\,s): our Python prototype solves and routes four candidates one after another, which
+parallelize trivially.
 
 \subsection{Limitations}
 Our readability evidence comes from geometric metrics, human reference drawings and VLM judges validated against those

@@ -35,15 +35,15 @@ wires, e.g., bias and clock distribution nets---while geometric hints from the L
 
 \textbf{Contributions.}
 \begin{itemize}
-  \item A netlist-to-schematic engine whose every output is verified on the emitted, editable file: all \tbd{372}
-  benchmark netlists (up to 156 devices) are drawn exactly, with every named port shown (Sec.~\ref{sec:method}).
+  \item A netlist-to-schematic engine whose every output is verified on the emitted, editable file: all 372 benchmark
+  netlists (up to 156 devices) are drawn exactly, with every named port shown (Sec.~\ref{sec:method}).
   \item A matched-budget analysis of what an LLM should decide when drawing schematics, against no-LLM controls
   including a name-based label policy: the LLM's choice of label nets lowers crossings and bends on development and
   held-out circuits, while richer intents and a VLM critique do not pay off (Sec.~\ref{sec:llm}).
   \item A benchmark and evaluation protocol: development and held-out AnalogGenie circuits, real ALIGN designs, human
   LTspice drawings and anonymized netlists; fair baseline rendering; label-aware metrics; VLM readers and judges from
   three vendors with ties reported and judges validated against human drawings (Sec.~\ref{sec:setup}).
-  \item Results: against Weave and ELK, \tbd{82\% and 90\%} fewer crossings on AnalogGenie and a median of 1 vs.\ 10
-  and 15 crossings on real designs; \tbd{VLM preference}; one LLM call of about 1.2k input tokens per schematic
-  (Sec.~\ref{sec:results}).
+  \item Results: against Weave and ELK, 84\% and 91\% fewer crossings on held-out AnalogGenie circuits and a median of 1
+  vs.\ 10 and 18 crossings on real designs; a VLM judge prefers \sys{} over Weave in 88 of 90 held-out circuits; one LLM
+  call with 1--2k input tokens per schematic (Sec.~\ref{sec:results}).
 \end{itemize}

@@ -14,8 +14,8 @@
 | plan only (2 cand.) | 100 | 0.1 | 8 | 0.7 | 6.2 | 43 | 3.2 | 14.4 | 84 | 2.8 | -- | -- | -- | 100 | 5.8 | 38 | 14.6 | 2 |
 | + critique (round 1) | 100 | 0.1 | 7 | 0.8 | 5.1 | 40 | 3.9 | 10.6 | 74 | 6.3 | -- | -- | -- | 100 | 4.8 | 36 | 14.9 | 1 |
 | + full intent | 100 | 0.1 | 8 | 0.7 | 6.2 | 43 | 3.2 | 13.9 | 81 | 3.7 | -- | -- | -- | 100 | 5.0 | 34 | 15.8 | 2 |
-| + roles | 100 | 0.1 | 9 | 0.6 | 4.9 | 44 | 3.2 | 11.7 | 77 | 5.7 | 43.1 | 149 | 8.2 | 100 | 4.9 | 36 | 14.7 | 2 |
-| ANCHOR | 100 | 0.1 | 9 | 0.6 | 4.4 | 40 | 4.4 | 11.0 | 70 | 5.8 | 36.1 | 147 | 9.7 | 100 | 5.3 | 44 | 11.0 | 1 |
+| + roles | 100 | 0.1 | 9 | 0.6 | 4.9 | 44 | 3.2 | 11.7 | 77 | 5.7 | 42.2 | 152 | 8.4 | 100 | 4.9 | 36 | 14.7 | 2 |
+| ANCHOR | 100 | 0.1 | 9 | 0.6 | 4.4 | 40 | 4.4 | 11.0 | 70 | 5.8 | 35.6 | 150 | 9.8 | 100 | 5.3 | 44 | 11.0 | 1 |
 
 ## T2 Matched budget and label controls (paired; Holm within each set x reference)
 
@@ -76,26 +76,26 @@
 | Rules | 17/17 | 52.65 | 181.2 | 0.47 | 53.12 | 125.10 | 100 |
 | Rules-BoN | 17/17 | 45.47 | 171.1 | 0.18 | 45.65 | 115.69 | 100 |
 | Rules-BoN+L | 17/17 | 44.24 | 169.3 | 3.12 | 47.35 | 112.94 | 100 |
-| + roles | 16/16 | 43.06 | 149.4 | 8.19 | 51.25 | 107.81 | 100 |
-| ANCHOR | 16/16 | 36.12 | 147.2 | 9.69 | 45.81 | 98.29 | 100 |
+| + roles | 17/17 | 42.18 | 151.9 | 8.41 | 50.59 | 108.17 | 100 |
+| ANCHOR | 17/17 | 35.65 | 149.9 | 9.82 | 45.47 | 99.22 | 100 |
 - AG dev XL: Rules vs Rules-BoN crossings: n=17 52.65 vs 45.47 lower/higher 1/13 p=0.0056 p_holm=0.045 HL=7.50 [4.00, 11.00]
-- AG dev XL: Rules vs Rules-BoN bends: n=17 181.18 vs 171.12 lower/higher 3/11 p=0.01 p_holm=0.07 HL=9.00 [4.00, 16.00]
-- AG dev XL: Rules vs Rules-BoN sel_score: n=17 125.10 vs 115.69 lower/higher 1/13 p=0.011 p_holm=0.07 HL=10.74 [5.86, 15.12]
-- AG dev XL: + roles vs Rules-BoN crossings: n=16 43.06 vs 45.06 lower/higher 8/7 p=0.65 p_holm=1 HL=-1.50 [-9.00, 5.00]
-- AG dev XL: + roles vs Rules-BoN bends: n=16 149.38 vs 167.81 lower/higher 10/5 p=0.064 p_holm=0.19 HL=-17.75 [-34.00, 0.25]
-- AG dev XL: + roles vs Rules-BoN sel_score: n=16 107.81 vs 112.91 lower/higher 8/7 p=0.6 p_holm=1 HL=-4.31 [-17.30, 7.50]
-- AG dev XL: ANCHOR vs Rules-BoN crossings: n=16 36.12 vs 45.06 lower/higher 10/4 p=0.03 p_holm=0.12 HL=-8.50 [-15.75, -1.50]
-- AG dev XL: ANCHOR vs Rules-BoN bends: n=16 147.19 vs 167.81 lower/higher 13/2 p=0.0026 p_holm=0.024 HL=-15.00 [-33.50, -8.00]
-- AG dev XL: ANCHOR vs Rules-BoN sel_score: n=16 98.29 vs 112.91 lower/higher 12/3 p=0.012 p_holm=0.07 HL=-11.15 [-26.12, -4.30]
-- AG dev XL: Rules vs Rules-BoN+L crossings: n=17 52.65 vs 44.24 lower/higher 1/11 p=0.002 p_holm=0.016 HL=8.00 [2.50, 13.50]
-- AG dev XL: Rules vs Rules-BoN+L bends: n=17 181.18 vs 169.29 lower/higher 2/11 p=0.021 p_holm=0.1 HL=9.00 [3.50, 20.00]
+- AG dev XL: Rules vs Rules-BoN bends: n=17 181.18 vs 171.12 lower/higher 3/11 p=0.01 p_holm=0.06 HL=9.00 [4.00, 16.00]
+- AG dev XL: Rules vs Rules-BoN sel_score: n=17 125.10 vs 115.69 lower/higher 1/13 p=0.011 p_holm=0.06 HL=10.74 [5.86, 15.12]
+- AG dev XL: + roles vs Rules-BoN crossings: n=17 42.18 vs 45.47 lower/higher 9/7 p=0.44 p_holm=0.75 HL=-3.00 [-10.50, 4.00]
+- AG dev XL: + roles vs Rules-BoN bends: n=17 151.94 vs 171.12 lower/higher 11/5 p=0.034 p_holm=0.1 HL=-18.50 [-34.00, -3.00]
+- AG dev XL: + roles vs Rules-BoN sel_score: n=17 108.17 vs 115.69 lower/higher 9/7 p=0.38 p_holm=0.75 HL=-5.77 [-19.32, 5.86]
+- AG dev XL: ANCHOR vs Rules-BoN crossings: n=17 35.65 vs 45.47 lower/higher 11/4 p=0.017 p_holm=0.068 HL=-9.50 [-16.00, -3.00]
+- AG dev XL: ANCHOR vs Rules-BoN bends: n=17 149.88 vs 171.12 lower/higher 14/2 p=0.0013 p_holm=0.012 HL=-16.50 [-32.01, -9.50]
+- AG dev XL: ANCHOR vs Rules-BoN sel_score: n=17 99.22 vs 115.69 lower/higher 13/3 p=0.0063 p_holm=0.045 HL=-16.22 [-26.86, -4.87]
+- AG dev XL: Rules vs Rules-BoN+L crossings: n=17 52.65 vs 44.24 lower/higher 1/11 p=0.002 p_holm=0.014 HL=8.00 [2.50, 13.50]
+- AG dev XL: Rules vs Rules-BoN+L bends: n=17 181.18 vs 169.29 lower/higher 2/11 p=0.021 p_holm=0.083 HL=9.00 [3.50, 20.00]
 - AG dev XL: Rules vs Rules-BoN+L sel_score: n=17 125.10 vs 112.94 lower/higher 1/12 p=0.00049 p_holm=0.0044 HL=11.17 [5.44, 17.29]
-- AG dev XL: + roles vs Rules-BoN+L crossings: n=16 43.06 vs 44.44 lower/higher 8/7 p=0.55 p_holm=1 HL=-2.25 [-9.00, 5.00]
-- AG dev XL: + roles vs Rules-BoN+L bends: n=16 149.38 vs 166.31 lower/higher 10/5 p=0.065 p_holm=0.19 HL=-16.75 [-32.50, 0.00]
-- AG dev XL: + roles vs Rules-BoN+L sel_score: n=16 107.81 vs 111.65 lower/higher 10/5 p=0.52 p_holm=1 HL=-4.31 [-14.63, 7.41]
-- AG dev XL: ANCHOR vs Rules-BoN+L crossings: n=16 36.12 vs 44.44 lower/higher 11/3 p=0.026 p_holm=0.1 HL=-7.50 [-14.50, -1.50]
-- AG dev XL: ANCHOR vs Rules-BoN+L bends: n=16 147.19 vs 166.31 lower/higher 13/1 p=0.0023 p_holm=0.016 HL=-14.50 [-29.27, -6.00]
-- AG dev XL: ANCHOR vs Rules-BoN+L sel_score: n=16 98.29 vs 111.65 lower/higher 11/3 p=0.011 p_holm=0.064 HL=-11.31 [-22.46, -3.10]
+- AG dev XL: + roles vs Rules-BoN+L crossings: n=17 42.18 vs 44.24 lower/higher 9/7 p=0.42 p_holm=0.81 HL=-3.50 [-9.50, 3.50]
+- AG dev XL: + roles vs Rules-BoN+L bends: n=17 151.94 vs 169.29 lower/higher 11/5 p=0.046 p_holm=0.14 HL=-17.50 [-31.50, -3.50]
+- AG dev XL: + roles vs Rules-BoN+L sel_score: n=17 108.17 vs 112.94 lower/higher 11/5 p=0.4 p_holm=0.81 HL=-5.11 [-14.95, 4.32]
+- AG dev XL: ANCHOR vs Rules-BoN+L crossings: n=17 35.65 vs 44.24 lower/higher 12/3 p=0.015 p_holm=0.073 HL=-8.00 [-14.50, -2.50]
+- AG dev XL: ANCHOR vs Rules-BoN+L bends: n=17 149.88 vs 169.29 lower/higher 14/1 p=0.0015 p_holm=0.012 HL=-15.00 [-27.50, -7.50]
+- AG dev XL: ANCHOR vs Rules-BoN+L sel_score: n=17 99.22 vs 112.94 lower/higher 12/3 p=0.0054 p_holm=0.032 HL=-11.83 [-22.39, -4.24]
 
 ### ALIGN core
 
@@ -211,15 +211,15 @@
 
 ## T3 vs prior tools (paired over circuits where both are exact)
 
-- AG dev: ANCHOR vs Weave crossings: n=106 9.86 vs 60.97 lower/higher 83/1 p=1.9e-15 p_holm=2.6e-15 HL=-29.00 [-47.51, -20.00]
-- AG dev: ANCHOR vs Weave bends: n=106 55.75 vs 84.82 lower/higher 90/16 p=1.3e-15 p_holm=2.6e-15 HL=-27.50 [-33.50, -23.00]
-- AG dev: ANCHOR vs Weave wirelength_per_dev: n=106 312.59 vs 717.62 lower/higher 94/12 p=8.9e-18 p_holm=3.6e-17 HL=-409.47 [-465.49, -350.42]
-- AG dev: ANCHOR vs ELK crossings: n=106 9.86 vs 105.19 lower/higher 89/1 p=1.9e-16 p_holm=5.8e-16 HL=-60.50 [-91.51, -40.00]
-- AG dev: ANCHOR vs ELK bends: n=106 55.75 vs 89.71 lower/higher 102/3 p=1.8e-18 p_holm=9e-18 HL=-33.00 [-38.00, -28.00]
-- AG dev: ANCHOR vs ELK wirelength_per_dev: n=106 312.59 vs 836.16 lower/higher 103/3 p=5.6e-19 p_holm=3.4e-18 HL=-484.96 [-566.86, -408.54]
+- AG dev: ANCHOR vs Weave crossings: n=107 10.03 vs 61.79 lower/higher 84/1 p=1.3e-15 p_holm=2.6e-15 HL=-29.50 [-54.50, -20.50]
+- AG dev: ANCHOR vs Weave bends: n=107 57.03 vs 85.74 lower/higher 90/17 p=1.8e-15 p_holm=2.6e-15 HL=-27.25 [-33.00, -22.00]
+- AG dev: ANCHOR vs Weave wirelength_per_dev: n=107 314.88 vs 717.53 lower/higher 95/12 p=5.9e-18 p_holm=2.4e-17 HL=-406.52 [-461.52, -348.07]
+- AG dev: ANCHOR vs ELK crossings: n=107 10.03 vs 106.45 lower/higher 90/1 p=1.3e-16 p_holm=3.9e-16 HL=-61.00 [-96.00, -42.00]
+- AG dev: ANCHOR vs ELK bends: n=107 57.03 vs 91.07 lower/higher 103/3 p=1.2e-18 p_holm=6.1e-18 HL=-33.00 [-38.00, -28.50]
+- AG dev: ANCHOR vs ELK wirelength_per_dev: n=107 314.88 vs 840.04 lower/higher 104/3 p=3.8e-19 p_holm=2.3e-18 HL=-486.61 [-564.70, -412.62]
 - AG dev: Weave exact 107/107, crossings mean 61.79 median 25.0
 - AG dev: ELK exact 107/107, crossings mean 106.45 median 51.0
-- AG dev: ANCHOR exact 106/106, crossings mean 9.86 median 5.0
+- AG dev: ANCHOR exact 107/107, crossings mean 10.03 median 5.0
 - ALIGN core: ANCHOR vs Weave crossings: n=19 2.89 vs 158.37 lower/higher 15/1 p=0.00053 p_holm=0.00053 HL=-13.75 [-33.00, -3.75]
 - ALIGN core: ANCHOR vs Weave bends: n=19 28.00 vs 67.26 lower/higher 19/0 p=0.00013 p_holm=0.00039 HL=-21.00 [-74.00, -15.00]
 - ALIGN core: ANCHOR vs Weave wirelength_per_dev: n=19 275.75 vs 986.40 lower/higher 19/0 p=3.8e-06 p_holm=1.9e-05 HL=-448.95 [-618.69, -314.21]
@@ -248,39 +248,87 @@
 - Circuits-LTSpice: ELK exact 52/52, crossings mean 3.56 median 0.0
 - Circuits-LTSpice: ANCHOR exact 52/52, crossings mean 0.23 median 0.0
 
+## T4 Independent readability (A3_align)
+
+| method | reader | n | exact read-back % | conn. F1 | GED sim |
+|---|---|---|---|---|---|
+| ANCHOR | claude-opus-5-5 | 18 | 6 | 0.274 | 56.9 |
+| ANCHOR | gpt-6-astra | 18 | 17 | 0.368 | 64.0 |
+| ELK | claude-opus-5-5 | 18 | 0 | 0.174 | 50.4 |
+| ELK | gpt-6-astra | 18 | 0 | 0.244 | 55.2 |
+| Rules-BoN | claude-opus-5-5 | 18 | 6 | 0.259 | 55.6 |
+| Rules-BoN | gpt-6-astra | 18 | 28 | 0.442 | 68.2 |
+| Rules-BoN+L | claude-opus-5-5 | 18 | 6 | 0.262 | 55.3 |
+| Rules-BoN+L | gpt-6-astra | 18 | 28 | 0.419 | 66.7 |
+| Weave | claude-opus-5-5 | 18 | 0 | 0.199 | 53.1 |
+| Weave | gpt-6-astra | 18 | 6 | 0.270 | 55.3 |
+- VRT claude-opus-5-5: ours vs Weave F1 n=18 0.274 vs 0.199 better/worse 9/6 p=0.23
+- VRT claude-opus-5-5: ours vs ELK F1 n=18 0.274 vs 0.174 better/worse 12/4 p=0.058
+- VRT claude-opus-5-5: ours vs Rules-BoN F1 n=18 0.274 vs 0.259 better/worse 5/4 p=0.3
+- VRT claude-opus-5-5: ours vs Rules-BoN+L F1 n=18 0.274 vs 0.262 better/worse 5/3 p=0.31
+- VRT gpt-6-astra: ours vs Weave F1 n=18 0.368 vs 0.270 better/worse 10/4 p=0.049
+- VRT gpt-6-astra: ours vs ELK F1 n=18 0.368 vs 0.244 better/worse 11/4 p=0.048
+- VRT gpt-6-astra: ours vs Rules-BoN F1 n=18 0.368 vs 0.442 better/worse 3/7 p=0.064
+- VRT gpt-6-astra: ours vs Rules-BoN+L F1 n=18 0.368 vs 0.419 better/worse 5/4 p=0.73
+
+| comparison | judge | n | win | tie | loss | win rate (ties 1/2) | sign test p (decisive) |
+|---|---|---|---|---|---|---|---|
+| agent_labels>elk | gpt-6-astra | 21 | 20 | 0 | 1 | 95.2% | 2.1e-05 |
+| agent_labels>elk | grok-4.6 | 19 | 5 | 10 | 4 | 52.6% | 1 |
+| agent_labels>rules_bon | gpt-6-astra | 21 | 6 | 12 | 3 | 57.1% | 0.51 |
+| agent_labels>rules_bon | grok-4.6 | 19 | 4 | 12 | 3 | 52.6% | 1 |
+| agent_labels>rules_bonl | gpt-6-astra | 21 | 7 | 11 | 3 | 59.5% | 0.34 |
+| agent_labels>rules_bonl | grok-4.6 | 20 | 3 | 16 | 1 | 55.0% | 0.62 |
+| agent_labels>weave | gpt-6-astra | 21 | 21 | 0 | 0 | 100.0% | 9.5e-07 |
+| agent_labels>weave | grok-4.6 | 19 | 6 | 11 | 2 | 60.5% | 0.29 |
+
 ## T4 Independent readability (A3_test)
 
 | method | reader | n | exact read-back % | conn. F1 | GED sim |
 |---|---|---|---|---|---|
-| ANCHOR | claude-opus-5-5 | 18 | 0 | 0.276 | 56.2 |
-| ANCHOR | gpt-6-astra | 16 | 6 | 0.345 | 60.6 |
-| ELK | claude-opus-5-5 | 17 | 0 | 0.216 | 50.5 |
-| ELK | gpt-6-astra | 15 | 0 | 0.259 | 51.9 |
-| Rules-BoN | claude-opus-5-5 | 17 | 0 | 0.259 | 55.3 |
-| Rules-BoN | gpt-6-astra | 16 | 0 | 0.291 | 57.2 |
-| Rules-BoN+L | claude-opus-5-5 | 17 | 0 | 0.265 | 55.7 |
-| Rules-BoN+L | gpt-6-astra | 16 | 0 | 0.289 | 56.8 |
-| Weave | claude-opus-5-5 | 17 | 0 | 0.278 | 55.6 |
-| Weave | gpt-6-astra | 16 | 0 | 0.296 | 55.6 |
-- VRT claude-opus-5-5: ours vs Weave F1 n=17 0.275 vs 0.278 better/worse 9/8 p=0.89
-- VRT claude-opus-5-5: ours vs ELK F1 n=17 0.275 vs 0.216 better/worse 12/4 p=0.0092
-- VRT claude-opus-5-5: ours vs Rules-BoN F1 n=17 0.275 vs 0.259 better/worse 7/4 p=0.28
-- VRT claude-opus-5-5: ours vs Rules-BoN+L F1 n=17 0.275 vs 0.265 better/worse 6/6 p=0.47
-- VRT gpt-6-astra: ours vs Weave F1 n=16 0.345 vs 0.296 better/worse 8/8 p=0.78
-- VRT gpt-6-astra: ours vs ELK F1 n=15 0.350 vs 0.259 better/worse 10/5 p=0.15
-- VRT gpt-6-astra: ours vs Rules-BoN F1 n=16 0.345 vs 0.291 better/worse 4/6 p=0.77
-- VRT gpt-6-astra: ours vs Rules-BoN+L F1 n=16 0.345 vs 0.289 better/worse 5/6 p=0.64
+| ANCHOR | claude-opus-5-5 | 60 | 7 | 0.390 | 65.2 |
+| ANCHOR | gpt-6-astra | 60 | 32 | 0.533 | 72.3 |
+| ELK | claude-opus-5-5 | 60 | 3 | 0.336 | 60.4 |
+| ELK | gpt-6-astra | 60 | 27 | 0.494 | 68.7 |
+| Rules-BoN | claude-opus-5-5 | 60 | 3 | 0.368 | 64.2 |
+| Rules-BoN | gpt-6-astra | 60 | 35 | 0.540 | 72.2 |
+| Rules-BoN+L | claude-opus-5-5 | 60 | 5 | 0.384 | 65.0 |
+| Rules-BoN+L | gpt-6-astra | 60 | 33 | 0.536 | 71.9 |
+| Weave | claude-opus-5-5 | 60 | 0 | 0.369 | 63.7 |
+| Weave | gpt-6-astra | 60 | 18 | 0.451 | 67.3 |
+- VRT claude-opus-5-5: ours vs Weave F1 n=60 0.390 vs 0.369 better/worse 28/31 p=0.96
+- VRT claude-opus-5-5: ours vs ELK F1 n=60 0.390 vs 0.336 better/worse 36/22 p=0.019
+- VRT claude-opus-5-5: ours vs Rules-BoN F1 n=60 0.390 vs 0.368 better/worse 18/12 p=0.18
+- VRT claude-opus-5-5: ours vs Rules-BoN+L F1 n=60 0.390 vs 0.384 better/worse 12/17 p=0.83
+- VRT gpt-6-astra: ours vs Weave F1 n=60 0.533 vs 0.451 better/worse 34/17 p=0.013
+- VRT gpt-6-astra: ours vs ELK F1 n=60 0.533 vs 0.494 better/worse 31/15 p=0.035
+- VRT gpt-6-astra: ours vs Rules-BoN F1 n=60 0.533 vs 0.540 better/worse 12/13 p=0.85
+- VRT gpt-6-astra: ours vs Rules-BoN+L F1 n=60 0.533 vs 0.536 better/worse 11/14 p=0.94
 
 | comparison | judge | n | win | tie | loss | win rate (ties 1/2) | sign test p (decisive) |
 |---|---|---|---|---|---|---|---|
-| agent_labels>elk | gpt-6-astra | 38 | 38 | 0 | 0 | 100.0% | 7.3e-12 |
-| agent_labels>elk | grok-4.6 | 37 | 2 | 33 | 2 | 50.0% | 1 |
-| agent_labels>rules_bon | gpt-6-astra | 38 | 13 | 22 | 3 | 63.2% | 0.021 |
-| agent_labels>rules_bon | grok-4.6 | 36 | 3 | 25 | 8 | 43.8% | 0.23 |
-| agent_labels>rules_bonl | gpt-6-astra | 38 | 11 | 24 | 3 | 60.5% | 0.057 |
-| agent_labels>rules_bonl | grok-4.6 | 36 | 4 | 28 | 4 | 51.4% | 1 |
-| agent_labels>weave | gpt-6-astra | 38 | 38 | 0 | 0 | 100.0% | 7.3e-12 |
-| agent_labels>weave | grok-4.6 | 38 | 13 | 21 | 4 | 61.8% | 0.049 |
+| agent_labels>elk | gpt-6-astra | 90 | 87 | 2 | 1 | 97.8% | 5.8e-25 |
+| agent_labels>elk | grok-4.6 | 86 | 16 | 62 | 8 | 54.7% | 0.15 |
+| agent_labels>rules_bon | gpt-6-astra | 90 | 20 | 60 | 10 | 55.3% | 0.099 |
+| agent_labels>rules_bon | grok-4.6 | 85 | 10 | 65 | 10 | 50.3% | 1 |
+| agent_labels>rules_bonl | gpt-6-astra | 90 | 18 | 61 | 11 | 53.6% | 0.26 |
+| agent_labels>rules_bonl | grok-4.6 | 85 | 9 | 67 | 9 | 50.6% | 1 |
+| agent_labels>weave | gpt-6-astra | 90 | 88 | 1 | 1 | 98.3% | 2.9e-25 |
+| agent_labels>weave | grok-4.6 | 85 | 30 | 47 | 8 | 62.9% | 0.00047 |
+
+## T4 Independent readability (D3_lt)
+
+| method | reader | n | exact read-back % | conn. F1 | GED sim |
+|---|---|---|---|---|---|
+
+| comparison | judge | n | win | tie | loss | win rate (ties 1/2) | sign test p (decisive) |
+|---|---|---|---|---|---|---|---|
+| human>agent_labels | gpt-6-astra | 52 | 41 | 10 | 1 | 88.5% | 2e-11 |
+| human>agent_labels | grok-4.6 | 50 | 21 | 19 | 10 | 61.0% | 0.071 |
+| human>elk | gpt-6-astra | 52 | 47 | 5 | 0 | 95.2% | 1.4e-14 |
+| human>elk | grok-4.6 | 51 | 33 | 16 | 2 | 79.9% | 3.7e-08 |
+| human>weave | gpt-6-astra | 52 | 49 | 3 | 0 | 97.1% | 3.6e-15 |
+| human>weave | grok-4.6 | 49 | 31 | 16 | 2 | 79.6% | 1.3e-07 |
 
 ## T6 Cost (LLM time includes calls replayed from the response cache) and wall time
 
@@ -302,11 +350,11 @@
 | + roles | S(<=10) | 1.0 | 881 | 496 | 9.7 | 100 | 0.9 | 2.0 | 11.7 |
 | + roles | M(11-25) | 1.0 | 1201 | 1215 | 19.0 | 100 | 163.3 | 124.9 | 288.5 |
 | + roles | L(26-45) | 1.0 | 1442 | 1388 | 19.9 | 100 | 320.7 | 318.5 | 1007.8 |
-| + roles | XL(>45) | 1.0 | 1874 | 1411 | 19.5 | 100 | 389.7 | 436.2 | 857.8 |
+| + roles | XL(>45) | 1.0 | 1845 | 1429 | 19.7 | 100 | 393.2 | 954.3 | 9243.5 |
 | ANCHOR | S(<=10) | 1.0 | 881 | 496 | 9.7 | 100 | 1.0 | 2.5 | 21.4 |
 | ANCHOR | M(11-25) | 1.0 | 1201 | 1215 | 19.0 | 100 | 124.1 | 120.7 | 264.6 |
 | ANCHOR | L(26-45) | 1.0 | 1442 | 1388 | 19.9 | 100 | 289.1 | 282.7 | 445.6 |
-| ANCHOR | XL(>45) | 1.0 | 1874 | 1411 | 19.5 | 100 | 370.8 | 414.5 | 753.9 |
+| ANCHOR | XL(>45) | 1.0 | 1845 | 1429 | 19.7 | 100 | 376.1 | 934.5 | 9254.4 |
 
 ## T5 Anonymized netlists (nets renamed n1.., captions kept)
 
@@ -407,11 +455,31 @@
 | 2 | 6.71 | 4.96 | -1.76 | 20/4 | 0.00086 | 45.4 | 40.8 |
 - crossing difference across blocks: mean -1.38, sd 0.58
 
-### ALIGN core (n=20)
+### ALIGN core (n=21)
 
 | block | Rules-BoN X | ANCHOR X | diff | ANCHOR lower/higher | p | Rules-BoN B | ANCHOR B |
 |---|---|---|---|---|---|---|---|
-| 0 | 7.40 | 4.05 | -3.35 | 9/1 | 0.0098 | 39.0 | 32.0 |
-| 1 | 7.90 | 3.45 | -4.45 | 10/1 | 0.0059 | 42.0 | 32.0 |
-| 2 | 8.20 | 3.15 | -5.05 | 12/0 | 0.00049 | 40.1 | 31.9 |
-- crossing difference across blocks: mean -4.28, sd 0.86
+| 0 | 8.52 | 5.33 | -3.19 | 9/1 | 0.0098 | 50.7 | 44.1 |
+| 1 | 8.81 | 4.57 | -4.24 | 10/1 | 0.0059 | 50.2 | 40.6 |
+| 2 | 9.24 | 4.62 | -4.62 | 12/1 | 0.0068 | 50.9 | 42.5 |
+- crossing difference across blocks: mean -4.02, sd 0.74
+
+## T11 Isolated runtime (one job at a time, no PNG; seconds; LLM time includes replayed cache latency)
+
+| method | tier | n | median total s | mean total s | max total s | median tool-only s |
+|---|---|---|---|---|---|---|
+| Weave | S(<=10) | 10 | 0.47 | 0.54 | 0.93 | 0.45 |
+| Weave | M(11-25) | 10 | 1.54 | 1.83 | 3.15 | 1.02 |
+| Weave | L(26-45) | 10 | 3.32 | 3.94 | 6.96 | 1.67 |
+| ELK | S(<=10) | 10 | 0.41 | 0.43 | 0.55 | 0.39 |
+| ELK | M(11-25) | 10 | 0.95 | 0.96 | 1.27 | 0.67 |
+| ELK | L(26-45) | 10 | 1.46 | 1.67 | 3.03 | 0.78 |
+| Rules | S(<=10) | 10 | 0.12 | 0.66 | 3.19 | -- |
+| Rules | M(11-25) | 10 | 15.19 | 15.15 | 27.31 | -- |
+| Rules | L(26-45) | 10 | 27.57 | 28.84 | 34.62 | -- |
+| Rules-BoN | S(<=10) | 10 | 0.51 | 2.54 | 11.92 | -- |
+| Rules-BoN | M(11-25) | 10 | 65.61 | 61.07 | 107.34 | -- |
+| Rules-BoN | L(26-45) | 10 | 114.41 | 114.24 | 138.48 | -- |
+| ANCHOR | S(<=10) | 10 | 9.70 | 11.24 | 22.79 | -- |
+| ANCHOR | M(11-25) | 10 | 82.33 | 76.19 | 121.52 | -- |
+| ANCHOR | L(26-45) | 10 | 130.58 | 132.11 | 159.06 | -- |
