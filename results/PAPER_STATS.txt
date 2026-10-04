@@ -103,3 +103,38 @@ rules_bon {'S(<=10)': np.float64(0.27), 'M(11-25)': np.float64(0.67), 'L(26-45)'
 ('agent_vis>weave', 'grok-4.6', 0.0) 1
 ('agent_vis>weave', 'grok-4.6', 0.5) 38
 ('agent_vis>weave', 'grok-4.6', 1.0) 51
+--- labels analysis
+A2_ag_main weave labels 8.03 x+labels 69.82 nets 19.9
+A2_ag_main elk labels 0.0 x+labels 106.45 nets 19.9
+A2_ag_main rules labels 0.47 x+labels 14.63 nets 19.9
+A2_ag_main rules_bon labels 0.4 x+labels 11.55 nets 19.9
+A2_ag_main agent_plan labels 3.5 x+labels 15.66 nets 19.9
+A2_ag_main agent_vis labels 4.04 x+labels 15.02 nets 19.9
+A2_ag_main ANCHOR-RBoN crossings+labels diff mean 3.47 better/worse 11 66 p 3.209833916623297e-09
+A2_ag_main subset ANCHOR labels<=RBoN n 56 crossings 12.55 vs 11.73 better/worse 9 19 p 0.12624986621377415
+A2_align weave labels 7.16 x+labels 106.71 nets 12.6
+A2_align elk labels 0.0 x+labels 207.67 nets 16.9
+A2_align rules labels 2.76 x+labels 10.52 nets 16.9
+A2_align rules_bon labels 2.76 x+labels 9.18 nets 16.9
+A2_align agent_plan labels 6.48 x+labels 11.36 nets 16.9
+A2_align agent_vis labels 8.58 x+labels 11.76 nets 16.9
+A2_align ANCHOR-RBoN crossings+labels diff mean 2.58 better/worse 3 13 p 0.02970895398775757
+A2_align subset ANCHOR labels<=RBoN n 19 crossings 3.21 vs 3.58 better/worse 2 1 p None
+D_lt weave labels 4.29 x+labels 4.38 nets 6.2
+D_lt elk labels 0.0 x+labels 3.56 nets 6.2
+D_lt rules labels 0.0 x+labels 0.52 nets 6.2
+D_lt rules_bon labels 0.0 x+labels 0.4 nets 6.2
+D_lt agent_vis labels 0.71 x+labels 0.9 nets 6.2
+D_lt ANCHOR-RBoN crossings+labels diff mean 0.5 better/worse 4 6 p 0.06640625
+D_lt subset ANCHOR labels<=RBoN n 46 crossings 0.15 vs 0.15 better/worse 4 1 p None
+--- intent usage
+A2_ag_main claude-sonnet-5 {'n': 107, 'llm_intent_used': 55, 'critic_rounds': 214, 'critic_accepted': 36, 'circuits_with_accept': 28, 'cached_calls': 192, 'calls': 321, 'has_rails': 55, 'has_ports': 55, 'has_blocks': 55, 'has_label_nets': 53, 'has_relations': 55}
+A2_align claude-sonnet-5 {'n': 33, 'llm_intent_used': 21, 'critic_rounds': 66, 'critic_accepted': 11, 'circuits_with_accept': 10, 'cached_calls': 67, 'calls': 99, 'has_rails': 21, 'has_ports': 21, 'has_blocks': 19, 'has_relations': 17, 'has_label_nets': 17}
+D_lt claude-sonnet-5 {'n': 50, 'llm_intent_used': 27, 'critic_rounds': 100, 'critic_accepted': 21, 'circuits_with_accept': 17, 'cached_calls': 7, 'calls': 150, 'has_rails': 27, 'has_ports': 27, 'has_blocks': 27, 'has_relations': 27, 'has_label_nets': 7}
+D_lt agent_vis {'n': 2, 'llm_intent_used': 1, 'critic_rounds': 4, 'critic_accepted': 2, 'circuits_with_accept': 1, 'cached_calls': 0, 'calls': 6, 'has_rails': 1, 'has_ports': 1, 'has_blocks': 1, 'has_relations': 1}
+E2_anon claude-sonnet-5 {'n': 45, 'llm_intent_used': 4, 'critic_rounds': 90, 'critic_accepted': 1, 'circuits_with_accept': 1, 'cached_calls': 65, 'calls': 135, 'has_rails': 4, 'has_ports': 4, 'has_blocks': 4, 'has_relations': 4}
+B2_backbones claude-haiku-4-5-20251001 {'n': 45, 'llm_intent_used': 20, 'critic_rounds': 90, 'critic_accepted': 9, 'circuits_with_accept': 9, 'cached_calls': 81, 'calls': 135, 'has_rails': 20, 'has_ports': 20, 'has_blocks': 20, 'has_label_nets': 18, 'has_relations': 20}
+B2_backbones gpt-6-astra {'n': 45, 'llm_intent_used': 25, 'critic_rounds': 90, 'critic_accepted': 18, 'circuits_with_accept': 16, 'cached_calls': 93, 'calls': 135, 'has_rails': 25, 'has_ports': 25, 'has_blocks': 25, 'has_label_nets': 25, 'has_relations': 25}
+B2_backbones deepseek-chat {'n': 45, 'llm_intent_used': 27, 'critic_rounds': 90, 'critic_accepted': 11, 'circuits_with_accept': 11, 'cached_calls': 85, 'calls': 135, 'has_rails': 27, 'has_ports': 27, 'has_blocks': 27, 'has_label_nets': 27, 'has_relations': 27}
+C2_abl_sonnet claude-sonnet-5 {'n': 45, 'llm_intent_used': 21, 'critic_rounds': 90, 'critic_accepted': 12, 'circuits_with_accept': 11, 'cached_calls': 90, 'calls': 135, 'has_rails': 21, 'has_ports': 21, 'has_blocks': 21, 'has_label_nets': 21, 'has_relations': 21}
+al_buffer__agent_vis__claude-sonnet-5.intent.json {"circuit_type": "two_stage_buffer", "rails": {"supply": ["vdd"], "ground": ["vss"]}, "ports": {"inputs": ["vin"], "outputs": ["vout"], "bias": [], "clocks": []}, "blocks": [{"name": "inv1", "devices": ["mp1", "mn1"], "function": "first_inverter_stage"}, {"name": "inv2", "devices": ["mp2", "mn2"], "function": "second_inverter_stage"}], "block_order": ["inv1", "inv2"], "symmetry_pairs": [], "axis_devices": [], "rows": {"mp1": 0, "mp2": 0, "mn1": 1, "mn2": 1}, "cols": {"mp1": 0, "mn1": 0, "mp2": 1, "mn2": 1}, "relations": [["mp1", "above", "mn1"], ["mp2", "above", "mn2"], ["mp1", "same_row", "mp2"], ["mn1", "same_row", "mn2"], ["mp1", "same_col", "mn1"], ["mp2", "same_col", "mn2"], ["mp1", "left_of", "mp2"], ["mn1", "left_of", "mn2"]], "label_nets": []}

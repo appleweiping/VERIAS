@@ -132,3 +132,72 @@ for l in open("A2_ag_main/evals.jsonl"):
 c = Counter((e["pair"], e["judge"], e["score"]) for e in ev.values() if e["key"][0] == "pref")
 for k in sorted(c):
     print(k, c[k])
+
+
+# ---- net labels vs crossings: does the crossing reduction come from drawing nets as labels?
+from scipy.stats import wilcoxon  # noqa: E402,F811
+print('--- labels analysis')
+for run in ("A2_ag_main", "A2_align", "D_lt"):
+    R = load(run)
+    by = {}
+    for r in R:
+        if r.get("exact_nobulk") and r.get("model") in ("-", "claude-sonnet-5"):
+            by.setdefault(r["method"], {})[r["id"]] = r
+    for m in ("weave", "elk", "rules", "rules_bon", "agent_plan", "agent_vis"):
+        if m in by:
+            v = list(by[m].values())
+            print(run, m, "labels", round(np.mean([r.get("n_labels", 0) for r in v]), 2),
+                  "x+labels", round(np.mean([r["crossings"] + r.get("n_labels", 0) for r in v]), 2),
+                  "nets", round(np.mean([r.get("n_net", 0) for r in v]), 1))
+    a, b = by.get("agent_vis", {}), by.get("rules_bon", {})
+    ids = sorted(set(a) & set(b))
+    for key in ("x+l",):
+        d = [(a[i]["crossings"] + a[i].get("n_labels", 0)) - (b[i]["crossings"] + b[i].get("n_labels", 0)) for i in ids]
+        nz = [x for x in d if x]
+        print(run, "ANCHOR-RBoN crossings+labels diff mean", round(np.mean(d), 2), "better/worse", sum(x < 0 for x in d), sum(x > 0 for x in d),
+              "p", wilcoxon(nz).pvalue if len(nz) > 5 else None)
+    # crossings among circuits where ANCHOR uses no more labels than RBoN
+    sub = [i for i in ids if a[i].get("n_labels", 0) <= b[i].get("n_labels", 0)]
+    if sub:
+        d = [a[i]["crossings"] - b[i]["crossings"] for i in sub]
+        nz = [x for x in d if x]
+        print(run, "subset ANCHOR labels<=RBoN n", len(sub), "crossings", round(np.mean([a[i]["crossings"] for i in sub]), 2), "vs",
+              round(np.mean([b[i]["crossings"] for i in sub]), 2), "better/worse", sum(x < 0 for x in d), sum(x > 0 for x in d),
+              "p", wilcoxon(nz).pvalue if len(nz) > 5 else None)
+
+
+# ---- how often the LLM intent wins the candidate selection, and how often critic revisions are accepted
+print('--- intent usage')
+for run in ("A2_ag_main", "A2_align", "D_lt", "E2_anon", "B2_backbones", "C2_abl_sonnet"):
+    files = sorted(Path(run, "artifacts").glob("*__agent_vis__*.intent.json")) + sorted(Path(run, "artifacts").glob("*__agent_novis__*.intent.json"))
+    if not files:
+        continue
+    by_model = {}
+    for f in files:
+        model = f.name.split("__")[2].replace(".intent.json", "")
+        d = json.loads(f.read_text())
+        it = d.get("intent") or {}
+        rounds = d.get("log", {}).get("rounds", [])
+        acc = sum(1 for r in rounds if r.get("accepted"))
+        crit = sum(1 for r in rounds if "accepted" in r)
+        cached = sum(1 for c in d.get("log", {}).get("calls", []) if c.get("cached"))
+        ncalls = len(d.get("log", {}).get("calls", []))
+        s = by_model.setdefault(model, Counter())
+        s["n"] += 1
+        s["llm_intent_used"] += bool(it)
+        s["critic_rounds"] += crit
+        s["critic_accepted"] += acc
+        s["circuits_with_accept"] += acc > 0
+        s["cached_calls"] += cached
+        s["calls"] += ncalls
+        for k in ("rails", "ports", "blocks", "label_nets", "relations", "sym_pairs", "sketch"):
+            if it.get(k):
+                s["has_" + k] += 1
+    for model, s in by_model.items():
+        print(run, model, dict(s))
+# example of a non-empty intent
+for f in sorted(Path("A2_align", "artifacts").glob("*__agent_vis__*.intent.json")):
+    d = json.loads(f.read_text())
+    if d.get("intent"):
+        print(f.name, json.dumps(d["intent"])[:1500])
+        break
