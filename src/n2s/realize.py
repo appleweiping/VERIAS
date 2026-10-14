@@ -28,6 +28,7 @@ call `realize(c, pl, st, ...)` under profile 'r2' produces the round-2 drawing b
 """
 from __future__ import annotations
 
+import math
 import re
 
 from .netlist import Circuit, is_ground, is_supply
@@ -123,6 +124,23 @@ def text_plan(c, cfg):
     from . import display
     fn = getattr(display, "display_plan", None)
     return fn(c, "dl") if fn is not None else None
+
+
+def text_pitch(texts):
+    """Pitch rung for multi-line device text (I1 §4.9): (max(160, 40 + 6 + text_w_p90 + 20),
+    140 + 12 x (lines_p90 - 1)), text width under the G3 estimator at DEVICE_FONT_PX, rounded up to the 10 px grid."""
+    texts = [t for t in texts if t]
+    if not texts:
+        return PX, PY
+    cw, _ = _g3()
+    widths = sorted(max(len(s) for s in t.split("\n")) * cw * DEVICE_FONT_PX for t in texts)
+    lines = sorted(len(t.split("\n")) for t in texts)
+
+    def p90(v):
+        return v[min(len(v) - 1, int(math.ceil(0.9 * len(v))) - 1)]
+    px = max(PX, 40 + 6 + p90(widths) + 20)
+    py = PY + 12 * (p90(lines) - 1)
+    return int(math.ceil(px / G) * G), int(math.ceil(py / G) * G)
 
 
 def _device_text(d, c, cfg, plan=None) -> str:
@@ -327,6 +345,11 @@ def realize(c: Circuit, pl: Placement, st: Structures, label_nets=(), port_nets=
     plan = text_plan(c, cfg)
     planned = rs.planned(c, rail_labels) if cfg.bulk_rule == "implied_bulk" else None
     on_pins = _bulk_on_pins(c) if cfg.bulk_rule == "implied_bulk" else None
+    texts = {d.name: _device_text(d, c, cfg, plan) for d in c.devices if d.pins}
+    if cfg.text_policy == "dl":                     # pitch rung: the base pitch fits the device text (I1 §4.9)
+        tpx, tpy = text_pitch(texts.values())
+        px_, py_ = max(px_, tpx), max(py_, tpy)
+        sch.meta["text_pitch"] = (tpx, tpy)
 
     # ---------------------------------------------------------------- device instances
     for d in c.devices:
@@ -359,7 +382,7 @@ def realize(c: Circuit, pl: Placement, st: Structures, label_nets=(), port_nets=
         else:
             x0, y0 = xc - sym.w // 2, top
         inst = Inst(id=f"dev_{d.name}", sym=sym, x=x0, y=y0, flipH=flipH, flipV=flipV,
-                    label=_device_text(d, c, cfg, plan), role="device", dev=d.name, pin_map=pm)
+                    label=texts[d.name], role="device", dev=d.name, pin_map=pm)
         inst.attrs = device_attrs(d, c)
         sch.add(inst)
     drawn = [d for d in c.devices if d.pins]

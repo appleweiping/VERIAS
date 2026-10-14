@@ -200,6 +200,14 @@ def layout(c: Circuit, direction="RIGHT", seed=1, positions=None, interactive=Fa
                 net_ports.setdefault(net, []).append(pid)
         node = {"id": d.name, "width": sym.w, "height": sym.h,
                 "layoutOptions": {"org.eclipse.elk.portConstraints": "FIXED_POS"}, "ports": ports}
+        if cfg.text_policy == "dl":          # ELK node sizes: the device text is an outside node label ELK spaces for
+            from ..realize import DEVICE_FONT_PX, _g3
+            lines = _device_text(d, c, cfg, plan).split("\n")
+            cw, lh = _g3()
+            node["labels"] = [{"text": lines[0], "width": max(len(s) for s in lines) * cw * DEVICE_FONT_PX,
+                               "height": len(lines) * lh * DEVICE_FONT_PX}]
+            node["layoutOptions"]["org.eclipse.elk.nodeLabels.placement"] = \
+                "OUTSIDE V_CENTER " + ("H_LEFT" if fl else "H_RIGHT")
         if x0 is not None:
             node["x"], node["y"] = x0, y0
         nodes.append(node)

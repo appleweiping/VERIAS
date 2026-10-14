@@ -315,6 +315,9 @@ def test_dl_text_multiline_boxes_and_text_blocks(stand_ins):
     assert abs((box[2] - box[0]) - max(len(s) for s in m1.label.split("\n")) * cw * R.DEVICE_FONT_PX) < 1e-9
     style, off = R.label_style(m1)
     assert "verticalAlign=top" in style and off[1] == 20 + (R.LABEL_DY_4T if m1.sym.name.endswith("4") else 0)
+    tpx, tpy = sch.meta["text_pitch"]
+    assert (tpx, tpy) == R.text_pitch(i.label for i in sch.insts.values() if i.role == "device")
+    assert tpx >= R.PX and tpy >= R.PY + 12 * (2 - 1)
     d = sch.insts["directives"]
     assert ".param rb=20k" in d.label
     routed_y = max(y for w in sch.wires for _, y in w.pts)
@@ -450,6 +453,16 @@ def test_elk_ia_redraws_from_the_placement_with_fidelity():
     assert sch.meta["router"] == "elk_ia" and {"tau_x", "tau_y"} <= set(sch.meta["fidelity"])
     assert any(i.role in ("gnd", "vdd") for i in sch.insts.values()), "rails are ELK nodes, not post-hoc stubs"
     assert elk.layout(c) is not None
+
+
+@pytest.mark.skipif(not HAS_NODE, reason="node not available")
+def test_elk_layout_with_dl_text_sizes_nodes_for_their_labels(stand_ins):
+    from n2s.baselines import elk
+    if not Path("/media/lenovo/data2/netlist2schematic/tools/weave/cli/node_modules/elkjs").exists():
+        pytest.skip("elkjs not available")
+    c = parse_netlist("* p\nV1 a 0 1\nR1 a b 20k\nR2 b 0 10k\nM1 b a 0 0 nch w=1u l=1u\n.end", "p")
+    sch = elk.layout(c, cfg=EngineConfig(text_policy="dl"))
+    assert sch.insts["dev_M1"].label.startswith("M1\n") and sch.insts["dev_M1"].attrs["n2s_p_w"] == "1u"
 
 
 # ------------------------------------------------------------------------------------------- Weave adapter
