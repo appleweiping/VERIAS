@@ -182,10 +182,7 @@ def registry_lookup(model: str, registry=None):
     if registry is False:
         return None
     if registry is not None:
-        r = registry(model)
-        if r is None:
-            return None
-        return (r[0], tuple(r[1]), r[2] if len(r) > 2 else 0)
+        return _norm_reg(registry(model))
     try:
         from .. import pdk
         r = pdk.lookup(model)
@@ -193,11 +190,23 @@ def registry_lookup(model: str, registry=None):
         r = "fallback"
     except Exception:  # noqa: BLE001 - a broken registry must not break parsing; fall back
         r = "fallback"
-    if r == "fallback":
+    if isinstance(r, str) and r == "fallback":
         return fallback_lookup(model)
+    return _norm_reg(r)
+
+
+# minimum terminal count per kind when a registry returns (kind, pin_order) only: the first len(nodes) roles are
+# used (resistor/capacitor bodies, BJT substrates are optional trailing terminals; DATA_to_WPA request 1)
+_MIN_PINS = {"nmos": 4, "pmos": 4, "res": 2, "cap": 2, "diode": 2, "npn": 3, "pnp": 3, "ind": 2}
+
+
+def _norm_reg(r):
     if r is None:
         return None
-    return (r[0], tuple(r[1]), r[2] if len(r) > 2 else 0)
+    kind, order = r[0], tuple(r[1])
+    if len(r) > 2:
+        return kind, order, int(r[2])
+    return kind, order, max(0, len(order) - _MIN_PINS.get(kind, len(order)))
 
 
 # ---------------------------------------------------------------------------------------------------- context
@@ -709,7 +718,8 @@ def _parse_eg(name, letter, rest, ctx, scope, nd) -> Element:
                   for x in texts if x and (is_kv(x) or x.lower() in _GENERIC_KW))
     if generic:
         nodes = _nodes(name, rest, 2)
-        el = Element(name=name, kind="generic", letter=letter, pins={"p": nodes[0], "n": nodes[1]}, generic=True)
+        el = Element(name=name, kind="generic", letter=letter, pins={"p0": nodes[0], "p1": nodes[1]}, generic=True,
+                     pin_names=("p", "n"))
         body = rest[2:]
         exprs = []
         for t in body:
@@ -818,6 +828,7 @@ def _parse_x(name, letter, rest, ctx, scope, nd) -> Element:
             raise GrammarError(f"{name}: {len(node_toks)} nodes for the PDK primitive {sub.text} "
                                f"({' '.join(order)})")
         nodes = _nodes(name, node_toks, len(node_toks))
+        order = tuple(str(x).lower() for x in order)
         el = Element(name=name, kind=kind, letter="X", pins=dict(zip(order, nodes)), model=sub.text,
                      spiceprefix="X", kind_source="registry")
         _kvs(name, kv, el, nd)
@@ -835,6 +846,12 @@ def _parse_x(name, letter, rest, ctx, scope, nd) -> Element:
     return el
 
 
+def _gpins(roles, nodes):
+    """Generic boxes keep positional pins p0..pn (drawn as N-pin boxes, I7 §4.2); `pin_names` holds the letter's
+    terminal names (B: p n; S: p n cp cn; J/Z: d g s; T: p1 n1 p2 n2)."""
+    return {f"p{i}": n for i, n in enumerate(nodes)}, tuple(roles[:len(nodes)])
+
+
 def _parse_generic(name, letter, rest, ctx, scope, nd) -> Element:
     pins_roles = GENERIC_PINS[letter]
     el = Element(name=name, kind="generic", letter=letter, pins={}, generic=True, kind_source="keyword")
@@ -846,7 +863,7 @@ def _parse_generic(name, letter, rest, ctx, scope, nd) -> Element:
         if len(pos) > 2:
             t = pos[2]
             raise GrammarError(f"unconsumed token {t.text!r} (line {t.line}, col {t.col + 1}) in {name}")
-        el.pins = dict(zip(pins_roles, nodes))
+        el.pins, el.pin_names = _gpins(pins_roles, nodes)
         exprs = []
         for t in kv:
             k, v = split_kv(t.text)
@@ -872,7 +889,7 @@ def _parse_generic(name, letter, rest, ctx, scope, nd) -> Element:
             raise GrammarError(f"unconsumed token {t.text!r} (line {t.line}, col {t.col + 1}) in {name}")
         if not kv:
             raise GrammarError(f"{name}: a transmission line needs its parameters (z0=, td= or f=)")
-        el.pins = dict(zip(pins_roles, nodes))
+        el.pins, el.pin_names = _gpins(pins_roles, nodes)
         _kvs(name, kv, el, nd)
         return el
     if letter == "W":
@@ -898,7 +915,7 @@ def _parse_generic(name, letter, rest, ctx, scope, nd) -> Element:
             raise GrammarError(f"{name}: {model.text!r} is not a model name")
         model.role = "model"
         tail = pos[n + 1:]
-    el.pins = dict(zip(pins_roles, nodes))
+    el.pins, el.pin_names = _gpins(pins_roles, nodes)
     el.model = model.text
     for t in tail:
         vk = value_kind(t.text, nd)
