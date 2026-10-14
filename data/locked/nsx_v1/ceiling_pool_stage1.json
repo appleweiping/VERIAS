@@ -1,0 +1,645 @@
+{
+ "cutoff": "2026-10-14T00:00:00Z",
+ "fork_pairs": [
+  [
+   "efabless/SKY130_SAR-ADC1",
+   "efabless/sky130_iic_ip__sar_adc1",
+   1.0
+  ],
+  [
+   "efabless/sky130_iic_ip__audiodac_lite",
+   "efabless/sky130_iic_ip__audiodac_v1",
+   1.0
+  ]
+ ],
+ "n_pairs": 8,
+ "pairs": [
+  {
+   "cells": [
+    {
+     "author": "repo:efabless/ef_r2rvc02",
+     "closure": [
+      {
+       "git_blob_sha1": "e9115dc495c1c3eed03a93b4c18087dc2bf4718b",
+       "path": "spice/xschem/tg4dx.sch",
+       "sha256": "aa776511614c417924fd65ebe58f2b27cdfd413263fa0d5ffe3d499cc76bccf5"
+      },
+      {
+       "git_blob_sha1": "892b739e8c3d3ae8151fed509f0a88b25bbde611",
+       "path": "spice/xschem/tg4dx.sym",
+       "sha256": "4962b5c70930a1408b6b8bb94dbce92e65a4b7d8e9d62176e719a70e82e2e547"
+      }
+     ],
+     "closure_sha256": "ae870e472e8f19650d088ccb7eb00b3baf11ba71d34554a42b0908dd41d1ddf2",
+     "hier": false,
+     "id": "c_b4d9031d0397",
+     "license": [
+      "Apache-2.0"
+     ],
+     "n_prim_flat": 11,
+     "path": "spice/xschem/tg4dx.sch",
+     "pdk": "sky130",
+     "project": "efabless/EF_R2RVC02",
+     "repo": "efabless/EF_R2RVC02",
+     "sha": "e0be9d5656fd8330603a725ed3e88bcdf98620b9",
+     "sha256_sch": "aa776511614c417924fd65ebe58f2b27cdfd413263fa0d5ffe3d499cc76bccf5",
+     "tier": "M"
+    },
+    {
+     "author": "gh:rtimothyedwards",
+     "closure": [
+      {
+       "git_blob_sha1": "47227cd43e7f63db70ce2c31352f5a7b4e24dbae",
+       "path": "xschem/balanced_switch.sch",
+       "sha256": "4b24d4b00dbaa580356741f4711d8709ca48bd11c9a0c42f4365860dbccf2719"
+      },
+      {
+       "git_blob_sha1": "892b739e8c3d3ae8151fed509f0a88b25bbde611",
+       "path": "xschem/balanced_switch.sym",
+       "sha256": "4962b5c70930a1408b6b8bb94dbce92e65a4b7d8e9d62176e719a70e82e2e547"
+      }
+     ],
+     "closure_sha256": "dc191a3a9c20ffd8e60fb38d9d11108536b070b74c06be2993a88ef8aad8a7e4",
+     "hier": false,
+     "id": "c_f271969b05b7",
+     "license": [
+      "Apache-2.0"
+     ],
+     "n_prim_flat": 11,
+     "path": "xschem/balanced_switch.sch",
+     "pdk": "sky130",
+     "project": "efabless/sky130_ef_ip__samplehold",
+     "repo": "efabless/sky130_ef_ip__samplehold",
+     "sha": "5d5c1e9e172c4afc1a48adc3fe18fbe62642ca39",
+     "sha256_sch": "4b24d4b00dbaa580356741f4711d8709ca48bd11c9a0c42f4365860dbccf2719",
+     "tier": "M"
+    }
+   ],
+   "group_key_sha256": "093ab63eb69ca30e34cdfa66e31073ca48c0beb2610cf50858b381dd66dc90cb",
+   "group_size": 2,
+   "n_ports": 5,
+   "n_prim_flat": 11,
+   "pair": [
+    "c_b4d9031d0397",
+    "c_f271969b05b7"
+   ]
+  },
+  {
+   "cells": [
+    {
+     "author": "proj:sscs-ose/DC23-LTC1/AWG_OUTPUT_AND_MUX_PAKISTAN_05",
+     "closure": [
+      {
+       "git_blob_sha1": "aad79ecd36080462e32f608114cb0125775cadff",
+       "path": "AWG_OUTPUT_AND_MUX_PAKISTAN_05/xschem/AND3.sch",
+       "sha256": "3c087061f9d17a142a3d7d653d1a9855a668b7587f46ba4cec5c6655a55a8b31"
+      },
+      {
+       "git_blob_sha1": "f125a508a890f571b58c0f872523b5c7a176faa8",
+       "path": "AWG_OUTPUT_AND_MUX_PAKISTAN_05/xschem/AND3.sym",
+       "sha256": "2e3a5de2897ddf3029cfe331ad7e6aeca38814dd735233d0f73224fb389af3e9"
+      }
+     ],
+     "closure_sha256": "7b8df3293dd81658629e3a71ef7130315c9c61d25f980ce48d74030b25b9c005",
+     "hier": false,
+     "id": "c_0f08f0248f83",
+     "license": [
+      "Apache-2.0"
+     ],
+     "n_prim_flat": 10,
+     "path": "AWG_OUTPUT_AND_MUX_PAKISTAN_05/xschem/AND3.sch",
+     "pdk": "gf180mcu",
+     "project": "sscs-ose/DC23-LTC1/AWG_OUTPUT_AND_MUX_PAKISTAN_05",
+     "repo": "sscs-ose/DC23-LTC1",
+     "sha": "42048f3bf9c21a92170ea8421a81ec24322d6750",
+     "sha256_sch": "3c087061f9d17a142a3d7d653d1a9855a668b7587f46ba4cec5c6655a55a8b31",
+     "tier": "S"
+    },
+    {
+     "author": "proj:sscs-ose/DC23-LTC1/Clock_Generator_PAKISTAN_06",
+     "closure": [
+      {
+       "git_blob_sha1": "6cc9fc65819e32e240f4efbea4a9e5559bd11c08",
+       "path": "Clock_Generator_PAKISTAN_06/Schematics/3_inp_AND.sch",
+       "sha256": "3725c9afb05d87f9489537f74f5d3f3babab1b48e910714fb841d153b1b7f00a"
+      },
+      {
+       "git_blob_sha1": "3103fc4a91a84582d599e5ea07e0ed43a96661be",
+       "path": "Clock_Generator_PAKISTAN_06/Schematics/3_inp_AND.sym",
+       "sha256": "42dd1396cbdcf4ee589444224d07d09fc8a1de5510049309b21b10fd0f2bb1ef"
+      }
+     ],
+     "closure_sha256": "a2f8a38f6598cc4b9439e903f1084a92688f0542a285adab43ed05ab36027ab1",
+     "hier": false,
+     "id": "c_e99961fec176",
+     "license": [
+      "Apache-2.0"
+     ],
+     "n_prim_flat": 10,
+     "path": "Clock_Generator_PAKISTAN_06/Schematics/3_inp_AND.sch",
+     "pdk": "gf180mcu",
+     "project": "sscs-ose/DC23-LTC1/Clock_Generator_PAKISTAN_06",
+     "repo": "sscs-ose/DC23-LTC1",
+     "sha": "42048f3bf9c21a92170ea8421a81ec24322d6750",
+     "sha256_sch": "3725c9afb05d87f9489537f74f5d3f3babab1b48e910714fb841d153b1b7f00a",
+     "tier": "S"
+    }
+   ],
+   "group_key_sha256": "1e6f71ca6a7908400827028cc94605304b37dcfe1ecbf90642178b34625d049a",
+   "group_size": 2,
+   "n_ports": 6,
+   "n_prim_flat": 10,
+   "pair": [
+    "c_0f08f0248f83",
+    "c_e99961fec176"
+   ]
+  },
+  {
+   "cells": [
+    {
+     "author": "proj:sscs-ose/DC23-LTC1/Clock_Generator_PAKISTAN_02",
+     "closure": [
+      {
+       "git_blob_sha1": "e604f115db1fad6f1a20dedeba641d38c4b465cf",
+       "path": "Clock_Generator_PAKISTAN_02/Schematics/or_3.sch",
+       "sha256": "cc9b2356feb46d5913e8648abfeedf06aedbc34ceaa8181d99ed826eb5140036"
+      },
+      {
+       "git_blob_sha1": "c3403b9705785c7e96a7b503cdadf786be7ff46b",
+       "path": "Clock_Generator_PAKISTAN_02/Schematics/or_3.sym",
+       "sha256": "9ad44f6d25d9b0b1f31248a1710ed49352e0ebddfa4d1d402bf3c798e5bff70f"
+      }
+     ],
+     "closure_sha256": "4dbaebcad528e22ce77d99576594d3b33844933aec43591a1270c1f477fd08b2",
+     "hier": false,
+     "id": "c_1945c60a7c70",
+     "license": [
+      "Apache-2.0"
+     ],
+     "n_prim_flat": 8,
+     "path": "Clock_Generator_PAKISTAN_02/Schematics/or_3.sch",
+     "pdk": "gf180mcu",
+     "project": "sscs-ose/DC23-LTC1/Clock_Generator_PAKISTAN_02",
+     "repo": "sscs-ose/DC23-LTC1",
+     "sha": "42048f3bf9c21a92170ea8421a81ec24322d6750",
+     "sha256_sch": "cc9b2356feb46d5913e8648abfeedf06aedbc34ceaa8181d99ed826eb5140036",
+     "tier": "S"
+    },
+    {
+     "author": "proj:sscs-ose/DC23-LTC1/DAC_PAKISTAN_01",
+     "closure": [
+      {
+       "git_blob_sha1": "2b644255ff3094c85152b5cf0b36fd30e3804008",
+       "path": "DAC_PAKISTAN_01/Pakistan1_Xschem/CM_32_s.sch",
+       "sha256": "19e35e083e44b0323539d1baa885021b23e011f836f0113effca9af6b7509c48"
+      },
+      {
+       "git_blob_sha1": "b1d7367ed43ec644da85125cf54cecd6410d42be",
+       "path": "DAC_PAKISTAN_01/Pakistan1_Xschem/CM_32_s.sym",
+       "sha256": "0fda707718d34608a59bd5fdfd46154424b105cc9ccb154cea449c9c8dfd0b7f"
+      }
+     ],
+     "closure_sha256": "489ff514d717ffd42b731024a2ad2e8f5b639c2c0b2d2c089f9a2323a91342bc",
+     "hier": false,
+     "id": "c_0b87405c131e",
+     "license": [
+      "Apache-2.0"
+     ],
+     "n_prim_flat": 8,
+     "path": "DAC_PAKISTAN_01/Pakistan1_Xschem/CM_32_s.sch",
+     "pdk": "gf180mcu",
+     "project": "sscs-ose/DC23-LTC1/DAC_PAKISTAN_01",
+     "repo": "sscs-ose/DC23-LTC1",
+     "sha": "42048f3bf9c21a92170ea8421a81ec24322d6750",
+     "sha256_sch": "19e35e083e44b0323539d1baa885021b23e011f836f0113effca9af6b7509c48",
+     "tier": "S"
+    }
+   ],
+   "group_key_sha256": "24f7a7cb4decfe1e2e3751f639d782a5d1b4b1f9fb7ca65a5fca3fdacaf8b1be",
+   "group_size": 4,
+   "n_ports": 6,
+   "n_prim_flat": 8,
+   "pair": [
+    "c_1945c60a7c70",
+    "c_0b87405c131e"
+   ]
+  },
+  {
+   "cells": [
+    {
+     "author": "repo:sscs-ose/bracolin",
+     "closure": [
+      {
+       "git_blob_sha1": "2a4f18cac6356c77c2d25d7223dbd02cbdca9cb7",
+       "path": "SAR_ADC/blocks/SAR_logic/nand_3_1x.sch",
+       "sha256": "15cda714262ce1153ecf8fb997b86851fc20e9a2fd073ff555c39eac74a60d89"
+      },
+      {
+       "git_blob_sha1": "2079f839c4310fe649e085b7fe001a91d9a0f703",
+       "path": "SAR_ADC/blocks/SAR_logic/nand_3_1x.sym",
+       "sha256": "9d4b5052e4a613cbff562f612c3387bd0c95a2e3eaa7ff48a1819136630b586a"
+      }
+     ],
+     "closure_sha256": "9fa2ae937987927c938d562214778329a5807b284a0e1cdaf4e78e421301e13b",
+     "hier": false,
+     "id": "c_7b8bab8c4511",
+     "license": [
+      "Apache-2.0"
+     ],
+     "n_prim_flat": 6,
+     "path": "SAR_ADC/blocks/SAR_logic/nand_3_1x.sch",
+     "pdk": "gf180mcu",
+     "project": "sscs-ose/Bracolin",
+     "repo": "sscs-ose/Bracolin",
+     "sha": "d81b9913eb148a77d7d2fcbd2a02d61d9adc392d",
+     "sha256_sch": "15cda714262ce1153ecf8fb997b86851fc20e9a2fd073ff555c39eac74a60d89",
+     "tier": "S"
+    },
+    {
+     "author": "proj:sscs-ose/DC23-LTC1/Clock_Generator_PAKISTAN_02",
+     "closure": [
+      {
+       "git_blob_sha1": "6f2a40c4c3ef798fa335cf5b7cdda0e894b20433",
+       "path": "Clock_Generator_PAKISTAN_02/Schematics/nand_3.sch",
+       "sha256": "41a10bafeeeeb2e04eadf69234e252ebdb7c2cc6bdc3ef85a9b825ea5129038b"
+      },
+      {
+       "git_blob_sha1": "ec60db6042459f59edf7e75f30a8f2f98c200bdf",
+       "path": "Clock_Generator_PAKISTAN_02/Schematics/nand_3.sym",
+       "sha256": "cf320b4f3f6bab941b34b470ded8bc318b95e38e82f6a8ef18ac20b641528aa1"
+      }
+     ],
+     "closure_sha256": "c499c275331684876887a4a9b14d34d825bed1672b054518794dc00cbbd8209b",
+     "hier": false,
+     "id": "c_913c524a6584",
+     "license": [
+      "Apache-2.0"
+     ],
+     "n_prim_flat": 6,
+     "path": "Clock_Generator_PAKISTAN_02/Schematics/nand_3.sch",
+     "pdk": "gf180mcu",
+     "project": "sscs-ose/DC23-LTC1/Clock_Generator_PAKISTAN_02",
+     "repo": "sscs-ose/DC23-LTC1",
+     "sha": "42048f3bf9c21a92170ea8421a81ec24322d6750",
+     "sha256_sch": "41a10bafeeeeb2e04eadf69234e252ebdb7c2cc6bdc3ef85a9b825ea5129038b",
+     "tier": "S"
+    }
+   ],
+   "group_key_sha256": "3000feee80800a5d5f8d9905798c6088c8a3ddc51d491028eeea12d7bcc0d8fe",
+   "group_size": 6,
+   "n_ports": 6,
+   "n_prim_flat": 6,
+   "pair": [
+    "c_7b8bab8c4511",
+    "c_913c524a6584"
+   ]
+  },
+  {
+   "cells": [
+    {
+     "author": "gh:rtimothyedwards",
+     "closure": [
+      {
+       "git_blob_sha1": "65eb57617ec4545b3f77dc7fef4a5e5e17d82f00",
+       "path": "xschem/simple_analog_switch.sch",
+       "sha256": "2d7b6ecd61fad13a71bce920ff7e1a2be915705f6667eed09ce1ee972fdf4b4b"
+      },
+      {
+       "git_blob_sha1": "867eb8d4234d7808a9f5c5483b8fad31ae00c5e3",
+       "path": "xschem/simple_analog_switch.sym",
+       "sha256": "125f31846be9c3973dcba565e6442aa05f3dac1428ec4c303aca8b2ec309805b"
+      }
+     ],
+     "closure_sha256": "ef4f46ca8520e48a52e9d7ee87e01387d8466f960ecb0a8243f90902090c72cf",
+     "hier": false,
+     "id": "c_fdbb7bd54266",
+     "license": [
+      "Apache-2.0"
+     ],
+     "n_prim_flat": 6,
+     "path": "xschem/simple_analog_switch.sch",
+     "pdk": "sky130",
+     "project": "efabless/sky130_ef_ip__analog_switches",
+     "repo": "efabless/sky130_ef_ip__analog_switches",
+     "sha": "c790ed2b4f0d00f21795808a87229efd9e1fbf1d",
+     "sha256_sch": "2d7b6ecd61fad13a71bce920ff7e1a2be915705f6667eed09ce1ee972fdf4b4b",
+     "tier": "S"
+    },
+    {
+     "author": "gh:openicdesign",
+     "closure": [
+      {
+       "git_blob_sha1": "998817ef88cafa765baea68b7e30b495b45cdf06",
+       "path": "xschem/mux2to1.sch",
+       "sha256": "02d51c049de1501f418b0d8285b8c174ad693cbbfec04bd652b01a9537a72a66"
+      },
+      {
+       "git_blob_sha1": "b2d6478fe8573d2083b86b335c6941cf4330af23",
+       "path": "xschem/mux2to1.sym",
+       "sha256": "5961965a976be3416ef9b5fa813e59719bb65ed8df3ea3a2f6229c449d2314c3"
+      }
+     ],
+     "closure_sha256": "e80c0181b41a0747b3924400d197bb26333eb39356a4da4df7ba201952c25960",
+     "hier": false,
+     "id": "c_df541b160182",
+     "license": [
+      "Apache-2.0"
+     ],
+     "n_prim_flat": 6,
+     "path": "xschem/mux2to1.sch",
+     "pdk": "sky130",
+     "project": "efabless/sky130_sw_ip__por",
+     "repo": "efabless/sky130_sw_ip__por",
+     "sha": "a6e726a4ccbd90b07bb1f83e813ea03894edba87",
+     "sha256_sch": "02d51c049de1501f418b0d8285b8c174ad693cbbfec04bd652b01a9537a72a66",
+     "tier": "S"
+    }
+   ],
+   "group_key_sha256": "39b362fb8cd6d814bbcac9804caa1ff52e45a0fabe758922bb3ae5e89dbd4472",
+   "group_size": 2,
+   "n_ports": 6,
+   "n_prim_flat": 6,
+   "pair": [
+    "c_fdbb7bd54266",
+    "c_df541b160182"
+   ]
+  },
+  {
+   "cells": [
+    {
+     "author": "ip:ajc",
+     "closure": [
+      {
+       "git_blob_sha1": "cdf09b41ff246bd79d6a6be71b1284fede83dd22",
+       "path": "xschem/schmitt_trigger.sch",
+       "sha256": "d273d883e6f2746960de1d83bd77a3c14bcc549d168ba588163602c284a136ff"
+      },
+      {
+       "git_blob_sha1": "40f8fe440d96168261aa45917c456a1a63979cf6",
+       "path": "xschem/schmitt_trigger.sym",
+       "sha256": "99759212245dca79aebf73600dd567cfbd2c6a60b68ba0d4b6454471fc771f71"
+      }
+     ],
+     "closure_sha256": "6a0e2e8dcbbd226031265175cae3b97f37501a2bf7d225207ace0ade4338a078",
+     "hier": false,
+     "id": "c_23e8edeccd8e",
+     "license": [
+      "Apache-2.0"
+     ],
+     "n_prim_flat": 8,
+     "path": "xschem/schmitt_trigger.sch",
+     "pdk": "sky130",
+     "project": "efabless/sky130_ajc_ip__overvoltage",
+     "repo": "efabless/sky130_ajc_ip__overvoltage",
+     "sha": "c4916850ab828c06e172527aac8352f1488942ec",
+     "sha256_sch": "d273d883e6f2746960de1d83bd77a3c14bcc549d168ba588163602c284a136ff",
+     "tier": "S"
+    },
+    {
+     "author": "gh:engr-azeem-abbas",
+     "closure": [
+      {
+       "git_blob_sha1": "6f648f3246c15cf45327bb223b7ab150eb125563",
+       "path": "xschem/Tappered-Buffer_1.sch",
+       "sha256": "bf8239c143ccd2ba2390e93eaa4fc8c48b56971c6fbcb0317944dabc1a007b49"
+      },
+      {
+       "git_blob_sha1": "247817e87eff2f970756e6c179374c1dd34b0780",
+       "path": "xschem/Tappered-Buffer_1.sym",
+       "sha256": "e1993c707a40234e36c08b2f4571ddb2393f2b53894047caafc684b424e2bd51"
+      }
+     ],
+     "closure_sha256": "d6f485a3b4c52f50fe86c346ecf8695be2ea8197e11cc799162e8e9c206eb91a",
+     "hier": false,
+     "id": "c_09f9756241cf",
+     "license": [
+      "Apache-2.0"
+     ],
+     "n_prim_flat": 8,
+     "path": "xschem/Tappered-Buffer_1.sch",
+     "pdk": "sky130",
+     "project": "efabless/sky130_aa_ip__programmable_pll",
+     "repo": "efabless/sky130_aa_ip__programmable_pll",
+     "sha": "2cd1871581147ee732a9c629269456800f6199c1",
+     "sha256_sch": "bf8239c143ccd2ba2390e93eaa4fc8c48b56971c6fbcb0317944dabc1a007b49",
+     "tier": "S"
+    }
+   ],
+   "group_key_sha256": "6167107e54ab99a960da6c07d4c0717ead1974a375fc5bf166169a72f3c96014",
+   "group_size": 3,
+   "n_ports": 4,
+   "n_prim_flat": 8,
+   "pair": [
+    "c_23e8edeccd8e",
+    "c_09f9756241cf"
+   ]
+  },
+  {
+   "cells": [
+    {
+     "author": "repo:sscs-ose/sscs-chipathon-2024",
+     "closure": [
+      {
+       "git_blob_sha1": "575e4fc43d200ddda83a2c1de8a4919eb428175f",
+       "path": "chipathon_2023/initial_notebooks_2023/accepted_notebooks/Current-Steering-DAC/DAC/NAND3_1.sch",
+       "sha256": "add9382a868bac730389ad499a6a37aae227cb99ee301a80dbca6cf53cd90d25"
+      },
+      {
+       "git_blob_sha1": "0a4e17865da38789637e02b164cd9d4670f17686",
+       "path": "chipathon_2023/initial_notebooks_2023/accepted_notebooks/Current-Steering-DAC/DAC/NAND3_1.sym",
+       "sha256": "d2098a4bb3eb5f2b308827af75195be0243b9a87ca1a80dc6c3b1d9320be956d"
+      }
+     ],
+     "closure_sha256": "d4aa022731a5b9f4a87fe768029084338ecab9f21d0b924b05e0d20215cb9c72",
+     "hier": false,
+     "id": "c_2448edf1a018",
+     "license": [
+      "Apache-2.0"
+     ],
+     "n_prim_flat": 6,
+     "path": "chipathon_2023/initial_notebooks_2023/accepted_notebooks/Current-Steering-DAC/DAC/NAND3_1.sch",
+     "pdk": "gf180mcu",
+     "project": "sscs-ose/sscs-chipathon-2024",
+     "repo": "sscs-ose/sscs-chipathon-2024",
+     "sha": "943daf6da47812fff339e6dcdbcc56cb203f2593",
+     "sha256_sch": "add9382a868bac730389ad499a6a37aae227cb99ee301a80dbca6cf53cd90d25",
+     "tier": "S"
+    },
+    {
+     "author": "proj:sscs-ose/DC23-LTC1/Clock_Generator_PAKISTAN_06",
+     "closure": [
+      {
+       "git_blob_sha1": "dd8723a3a2f6433983dc9cd6d465f2f0f140aa10",
+       "path": "Clock_Generator_PAKISTAN_06/Schematics/HT_register.sch",
+       "sha256": "0072e8c16393512a5d9141d2c6c079c5525f547e2f713161c62ac00b53766028"
+      },
+      {
+       "git_blob_sha1": "365690d93cc5cf5df56d91a8dbf7466d428c6692",
+       "path": "Clock_Generator_PAKISTAN_06/Schematics/HT_register.sym",
+       "sha256": "cba232a7f0321a896a0c3c2edb6e8e76c04821f4bc27c6820731db1ea5a9dd55"
+      }
+     ],
+     "closure_sha256": "e3024d01ec2e3d9dd8dd433aa28f3c841ec8a29a7bd80d82d82c372e217387c4",
+     "hier": false,
+     "id": "c_c57a2436d35e",
+     "license": [
+      "Apache-2.0"
+     ],
+     "n_prim_flat": 6,
+     "path": "Clock_Generator_PAKISTAN_06/Schematics/HT_register.sch",
+     "pdk": "gf180mcu",
+     "project": "sscs-ose/DC23-LTC1/Clock_Generator_PAKISTAN_06",
+     "repo": "sscs-ose/DC23-LTC1",
+     "sha": "42048f3bf9c21a92170ea8421a81ec24322d6750",
+     "sha256_sch": "0072e8c16393512a5d9141d2c6c079c5525f547e2f713161c62ac00b53766028",
+     "tier": "S"
+    }
+   ],
+   "group_key_sha256": "79e247f2208c01b0d3bb923a2675770206ae3091753146fe107fd6d18cf7e796",
+   "group_size": 11,
+   "n_ports": 5,
+   "n_prim_flat": 6,
+   "pair": [
+    "c_2448edf1a018",
+    "c_c57a2436d35e"
+   ]
+  },
+  {
+   "cells": [
+    {
+     "author": "repo:iic-jku/tinywhisper",
+     "closure": [
+      {
+       "git_blob_sha1": "dbc136728409d67cb6872920f414725b446fbbef",
+       "path": "sky130/macros/iqmod/schematic/generic/wspr_tx_iqmod_mixer_tg_gen.sch",
+       "sha256": "54d6d624c9e9c2e2f132353ff93dcdcffc65d059fd572ae20cf764527715a3c4"
+      },
+      {
+       "git_blob_sha1": "53fab129f67f90036c9af27f7b4bfa4d8cacf70e",
+       "path": "sky130/macros/iqmod/schematic/generic/wspr_tx_iqmod_mixer_tg_gen.sym",
+       "sha256": "b555915d77b19c425463d993b7563466db838de1ad8338c5c938533c53a758ad"
+      }
+     ],
+     "closure_sha256": "53a976ac21bd2a314c54f751b9dc8939baa9fcb7a8f9a67ff71e0664c8da2c00",
+     "hier": false,
+     "id": "c_3215ddfe3738",
+     "license": [
+      "Apache-2.0",
+      "SHL-2.1"
+     ],
+     "n_prim_flat": 6,
+     "path": "sky130/macros/iqmod/schematic/generic/wspr_tx_iqmod_mixer_tg_gen.sch",
+     "pdk": "sky130",
+     "project": "iic-jku/TinyWhisper",
+     "repo": "iic-jku/TinyWhisper",
+     "sha": "1cc50e2d3199b203adb25a72f48a98bd69efc6c0",
+     "sha256_sch": "54d6d624c9e9c2e2f132353ff93dcdcffc65d059fd572ae20cf764527715a3c4",
+     "tier": "S"
+    },
+    {
+     "author": "gh:engr-azeem-abbas",
+     "closure": [
+      {
+       "git_blob_sha1": "59f796aa4436ab5a7d303fd3086bdab90d0e6d48",
+       "path": "xschem/3_inp_NOR.sch",
+       "sha256": "953da018499cc3de0212b1ec389cbf38a5de006ca3c632ffad9d0ece3c1d7230"
+      },
+      {
+       "git_blob_sha1": "7ab1c60d5ead8ebfb7e3fe6102b1aefe7a75136f",
+       "path": "xschem/3_inp_NOR.sym",
+       "sha256": "309d1dead48f224528b667b71818ade37e2501ee23470f294cbd9a713f506902"
+      }
+     ],
+     "closure_sha256": "1ebe0719efa03b7d6310aab3dedc64562ba7e77b4e9bcf40aff1d4de1be0e324",
+     "hier": false,
+     "id": "c_e1c256e02c97",
+     "license": [
+      "Apache-2.0"
+     ],
+     "n_prim_flat": 6,
+     "path": "xschem/3_inp_NOR.sch",
+     "pdk": "sky130",
+     "project": "efabless/sky130_aa_ip__programmable_pll",
+     "repo": "efabless/sky130_aa_ip__programmable_pll",
+     "sha": "2cd1871581147ee732a9c629269456800f6199c1",
+     "sha256_sch": "953da018499cc3de0212b1ec389cbf38a5de006ca3c632ffad9d0ece3c1d7230",
+     "tier": "S"
+    }
+   ],
+   "group_key_sha256": "8cfc843abed2163e3b7fe84a4c0dccdd71e04fa7fc5e414086060a6f59262f7b",
+   "group_size": 3,
+   "n_ports": 6,
+   "n_prim_flat": 6,
+   "pair": [
+    "c_3215ddfe3738",
+    "c_e1c256e02c97"
+   ]
+  }
+ ],
+ "project_rules_auto": {},
+ "rules": {
+  "author": "aggregator repos -> the project; a GitHub fork of a personal repository -> the parent owner; efabless-owned '<pdk>_<tag>_ip__*' repos -> 'ip:<tag>'; other repos -> the GitHub owner if it is a user, else the repository",
+  "ceiling": "groups of eligible flat candidate cells (6-45 primitives) with the same primitive-symbol multiset and port count, different basenames, >= 2 author keys; groups ordered by sha256(group key); in each group the cell with the smallest sha256(id) and the first cell of another author by sha256(id) form a pair; the first 10 pairs are set aside (status 'ceiling')",
+  "cluster_unit": "project (repo, or first-level directory in aggregator repos)",
+  "cross_pool": "a candidate whose exact or near key matches an NSX-dev cell is excluded (dup_of_dev)",
+  "dedup": "exact: identical closure_sha256; near: same lower-case basename + flattened primitive-symbol multiset + port count; fork: two repositories of one pool whose design-cell basename sets have Jaccard >= 0.8 -> cells with the same basename collapse; representative = earliest repository first-commit date, then repo, then path",
+  "eligibility": {
+   "forbid_in_closure": [
+    "std",
+    "digital",
+    "io",
+    "source",
+    "code",
+    "unresolved",
+    "cycle"
+   ],
+   "licence": "every cell needs an open licence (nsx_common.OPEN_LICENSES)",
+   "max_prim": 150,
+   "min_mos": 2,
+   "min_prim": 4,
+   "pdks": [
+    "sky130",
+    "sg13g2",
+    "sg13cmos5l",
+    "gf180mcu"
+   ],
+   "role": "design"
+  },
+  "mvp": {
+   "flat_max_prim": 45,
+   "hier_max_prim": 80,
+   "pdks": [
+    "sky130",
+    "sg13g2"
+   ]
+  },
+  "neutral": "display-only probes (ngspice_probe, ngspice_get_value/expr, spice_probe), graph boxes and ammeters (0 V current-measurement shorts) neither make a cell a testbench nor exclude it; they are not primitives and are counted in n_probe_annot / n_meter",
+  "testbench": "path rule (directory component in TB_DIRS or stem matches TB_STEM) or content rule (simulator code / netlist_commands, independent or controlled sources)",
+  "tiers": {
+   "L": [
+    26,
+    45
+   ],
+   "M": [
+    11,
+    25
+   ],
+   "S": [
+    4,
+    10
+   ],
+   "XL": [
+    46,
+    150
+   ]
+  },
+  "vendor_examples": "a project directory of a candidate aggregator whose name contains 'example' joins the NSX-dev pool"
+ },
+ "schema": "nsx-stage1/1",
+ "tool_sha256": {
+  "enumerate.py": "695bbd90868c7d5a6aec6c095347ccb93f98032eb9ec19f3ba5929e0b3105135",
+  "mirror.py": "58a1fb0d4c24a84e7f2533e7282079ed198de267e258ed1a50ead9b7951bfcdc",
+  "nsx_common.py": "8dac2004fd44b50b6ef05e89e059bb8e9eb16a4eb68218d322a7123bda101865",
+  "repos_stage1.tsv": "03ec171295fb6847dcd334b905f70b0e2e643c8a4f7b4d3ff8ccdec6259ba61c"
+ }
+}

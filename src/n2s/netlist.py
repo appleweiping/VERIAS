@@ -12,6 +12,91 @@ import contextvars
 import re
 from contextlib import contextmanager
 from dataclasses import dataclass, field
+from decimal import Decimal
+from typing import TYPE_CHECKING
+
+if TYPE_CHECKING:  # annotations only: no import-time dependency on the round-3 modules
+    from .eda.names import NameMap
+    from .semantics import Canon
+    from .spice.ledger import Ledger, Statement
+
+# Round-3 IR skeleton (WP0, refine-logs/ROUND3_PLAN.md §2.2). Every field added below has a round-2-compatible default
+# and is read by no round-2 code path, so profile='r2' output is unchanged. Behaviour (filling the fields) belongs to
+# the owners: WP-A (front end, flatten, Interface), WP-B (Canon values), WP-C (Interface binding), WP-I (PDK hook).
+# Known differences between this skeleton and §2.2, kept on purpose until WP-A/WP-B switch the parser:
+#   * Device.name stays a stored field (round-2 identity); §2.2 identity is Device.path with name == '/'.join(path).
+#   * Device.model stays the raw model token (str) and Device.params the raw {key: text} dict of round 2; the §2.2
+#     targets (model: Canon | None, params: dict[str, Canon]) arrive with WP-A/WP-B; params_raw is the verbatim layer.
+#   * Circuit.ports (list of names) and Circuit.subckts (name -> Circuit) keep their round-2 types; the declared
+#     interface lives in Circuit.interface, the §2.2 SubcktDef cards are a WP-A migration.
+
+
+# ----------------------------------------------------------------------------- interface and rails (I2 + I6 body role)
+@dataclass(frozen=True)
+class PortDecl:
+    """One declared (else inferred) top-level port (I2 §4.2)."""
+    name: str
+    index: int = 0
+    direction: str | None = None     # 'in' | 'out' | 'inout' | None
+    role: str = "signal"             # 'signal' | 'supply' | 'ground' | 'negsupply' | 'bias' | 'clock'
+    source: str = "inferred"         # 'declared' | 'cli' | 'inferred'
+
+
+@dataclass(frozen=True)
+class RailDecl:
+    """One rail of the interface (I2 §3.5 railspec rows; I6 R0 body role)."""
+    net: str
+    kind: str                        # 'ground' | 'supply' | 'negsupply' | 'body'
+    source: str = "name_list"        # 'node0' | 'global' | 'declared' | 'i2_spec' | 'name_list' | 'R0' | 'R1' | 'R3'
+    domain: str | None = None        # supply domain name (inferred supplies keep their own name)
+
+
+@dataclass
+class Interface:
+    """Fixed port bindings and rails of a circuit (§2.2). Always present on a Circuit; empty in round 2."""
+    ports: list = field(default_factory=list)            # list[PortDecl]; top_ports == interface.ports
+    rails: dict = field(default_factory=dict)            # net -> RailDecl
+    ground: str = "0"
+    aliases: dict = field(default_factory=dict)          # parser-applied (dialect ground aliases, .connect)
+    ground_alias: str | None = None                      # declared global ground shown by an 'alias' cell
+    supply_alias: str | None = None                      # declared global supply shown by an 'alias' cell
+    dialect: str = "spice"
+    source: str = "inferred"                             # 'declared' | 'inferred' | 'mixed'
+
+
+# ----------------------------------------------------------------------------- cards, hierarchy
+@dataclass
+class ModelCard:
+    """A parsed `.model` card (C1 item; §2.2)."""
+    name: str
+    type: str
+    level: str | None = None
+    params_raw: dict = field(default_factory=dict)       # verbatim {key: text}
+    params: dict = field(default_factory=dict)           # {key: Canon}
+
+
+@dataclass
+class SubcktDef:
+    """A `.subckt` definition kept after flatten (black boxes, hierarchy; undrawn ones compare as C1 cards)."""
+    name: str
+    ports: tuple = ()
+    defaults: dict = field(default_factory=dict)         # {key: Canon} from the .subckt line
+    local_params: dict = field(default_factory=dict)     # {key: Canon} from .param inside the body
+    body: list = field(default_factory=list)             # list[Device]
+    drawn: bool = False
+
+
+@dataclass
+class HInst:
+    """One node of the instance tree with its per-instance parameter binding (I8 §4.2, I6 §4.9 instance level)."""
+    path: tuple
+    cell: str
+    portmap: dict = field(default_factory=dict)          # subckt port -> outer net
+    params_inst: dict = field(default_factory=dict)      # instance overrides, raw
+    env_resolved: dict = field(default_factory=dict)     # resolved parameter environment
+    m: Decimal = Decimal(1)
+    children: list = field(default_factory=list)         # child paths
+
 
 # ----------------------------------------------------------------------------- model
 PIN_ROLES = {
@@ -44,6 +129,23 @@ class Device:
     pins: dict                     # role -> net (insertion ordered)
     model: str = ""
     params: dict = field(default_factory=dict)
+    # --- round-3 IR fields (§2.2; WP0 skeleton, filled by WP-A/WP-B; unused by round-2 code) ---
+    path: tuple = ()               # identity (instance path); () = not set (round-2 parser)
+    letter: str = ""               # original element letter, for exact re-emission
+    spiceprefix: str = ""          # e.g. 'X' for an X-called PDK MOS
+    pin_names: tuple | None = None   # subckt / blackbox port names, in order
+    params_raw: dict = field(default_factory=dict)     # verbatim {key: text}; authoritative for emission
+    param_scope: dict = field(default_factory=dict)    # key -> '<expr>@<inst_path>' provenance for flattened scopes
+    pin_params: dict = field(default_factory=dict)     # role -> frozenset of pin-attached records (ad/pd/nrd, as/ps/nrs)
+    mult: Decimal = Decimal(1)     # effective multiplicity: m x X-level m along the path
+    refs: dict = field(default_factory=dict)           # typed relations: {'ctrl': DevRef} | {'l': [...], 'k': Canon} | ...
+    expr: str | None = None        # B / VALUE expression (opaque; references extracted)
+    oriented: bool = False         # derived: terminal order is semantic (K member, ic=, branch-current reference)
+    kind_source: str = ""          # model_card | keyword | registry | part_table | heuristic | drawing
+    dialect: str | None = None     # statement dialect; None = round-2 parser
+    src: str | None = None         # ledger statement id
+    blackbox: bool = False         # opaque-but-exact elements
+    generic: bool = False
 
     def nets(self):
         return list(self.pins.values())
@@ -55,6 +157,23 @@ class Circuit:
     devices: list
     ports: list = field(default_factory=list)
     subckts: dict = field(default_factory=dict)   # name -> Circuit (definitions, if present)
+    # --- round-3 IR fields (§2.2; WP0 skeleton, filled by WP-A/WP-C/WP-I; unused by round-2 code) ---
+    title: str | None = None                      # human title; never enters a prompt
+    interface: Interface = field(default_factory=Interface)   # always present; empty in round 2
+    net_origin: dict = field(default_factory=dict)            # net -> 'user' | 'hier' | 'generated'
+    models: dict = field(default_factory=dict)                # name -> ModelCard (C1)
+    params: dict = field(default_factory=dict)                # .param: qualified name -> Canon (C1)
+    globals: set = field(default_factory=lambda: {"0"})       # {'0'} | .global | dialect globals ('!')
+    options: dict = field(default_factory=dict)               # applied options (parhier)
+    sim_context: dict = field(default_factory=dict)           # temp / tnom
+    directives: list = field(default_factory=list)            # C2 kept_verbatim Statements, in order
+    hierarchy: dict = field(default_factory=dict)             # path tuple -> HInst
+    ledger: Ledger | None = None                              # spice.ledger.Ledger (WP-A)
+    dialect: str | None = None                                # None = round-2 parser
+    name_map: NameMap | None = None                           # eda.names.NameMap (WP-E)
+    legacy_names: dict = field(default_factory=dict)          # round-2 spellings for saved-intent replay
+    requires: set = field(default_factory=set)                # flags, e.g. {'func'}, {'K'}
+    meta: dict = field(default_factory=dict)                  # source, pdk, pdk_version, condition
 
     # --- queries -------------------------------------------------------------
     def nets(self):
