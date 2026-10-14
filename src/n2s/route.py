@@ -5,12 +5,25 @@ Rules that make the drawing unambiguous to a human (and to image->netlist reader
   * a crossing of two nets is allowed only where both pass straight (no bend/junction/end there)
   * a net may join its own tree with a T (marked with a junction dot); never with a 4-way joint
   * pins are entered only from their escape direction
+
+Round 3 (WP-F; I5 §5.4.7, I2 §3.3, I6 §4.13). Every addition is off unless the caller asks for it, so the round-2 call
+`route_all(terms, blocked, bounds, **route_kw)` is unchanged:
+  * `route_all(..., cfg=RouterConfig)` takes the A* costs and the junction-rule switch from the configuration
+    (explicit keyword arguments still win); `junction_rules=False` lifts the crossing-axis / foreign-node entry rule and
+    the T-only / pin-axis join rule (ablation 'nojunction'); legacy N2S_ABL=norrr is honoured only without cfg;
+  * per-stage statistics in `RouteResult.stats`: crossings and failed terminals after the initial pass and after each
+    rip-up round, the round kept, the number of nets;
+  * routing keys may be `RouteKey(net, kind, index)` tuples (I2 §3.3) instead of decorated strings ('VDD#3', 'x@1',
+    'x!'); `base_net` returns the net of either form, so a net named 'vdd!' or 'k#2' is never cut;
+  * `regions` (I6 §4.13 region cost): {'cell_block': {cell: block}, 'net_block': {net: block}, 'weight': w} charges
+    `w` per step through the interior of a container the net does not belong to.
 """
 from __future__ import annotations
 
 import heapq
 import itertools
 from dataclasses import dataclass, field
+from typing import NamedTuple
 
 G = 10
 DIRS = {"R": (1, 0), "L": (-1, 0), "U": (0, -1), "D": (0, 1)}
@@ -32,17 +45,29 @@ class RouteResult:
     joins: dict = field(default_factory=dict)         # net -> set of junction cells
     crossings: int = 0
     router: object = None
+    stats: dict = field(default_factory=dict)         # per-stage statistics (round 3; see route_all)
 
 
-def base_net(key: str) -> str:
-    """Routing keys decorate nets (rail stubs 'VDD#3', label stubs 'x@1', retries 'x!'); strip that."""
+class RouteKey(NamedTuple):
+    """Tuple routing key (I2 §3.3): the net name is never decorated, so no separator character can be cut off."""
+    net: str
+    kind: str = "net"          # net | rail | label | fix (leftover reconnection) | port
+    index: object = 0
+
+
+def base_net(key) -> str:
+    """Routing keys decorate nets (rail stubs 'VDD#3', label stubs 'x@1', retries 'x!'); strip that.
+    Tuple keys (RouteKey) carry the net verbatim."""
+    if isinstance(key, tuple):
+        return key[0]
     for sep in ("#", "@", "!"):
         key = key.split(sep)[0]
     return key
 
 
 class Router:
-    def __init__(self, bounds, blocked, bend_cost=4.0, cross_cost=10.0, near_cost=0.6, par_cost=0.8, reserved=None):
+    def __init__(self, bounds, blocked, bend_cost=4.0, cross_cost=10.0, near_cost=0.6, par_cost=0.8, reserved=None,
+                 junction_rules=True, regions=None):
         self.x0, self.y0, self.x1, self.y1 = bounds        # grid-unit bounds (inclusive)
         self.blocked = blocked                              # set of cells
         self.reserved = reserved or {}                      # cell -> base net allowed to use it (pin exits)
@@ -53,6 +78,11 @@ class Router:
         self.cells = {}      # cell -> set(nets) passing
         self.term_cells = {} # cell -> net (pin cells)
         self.bend_cost, self.cross_cost, self.near_cost, self.par_cost = bend_cost, cross_cost, near_cost, par_cost
+        self.junction_rules = junction_rules
+        regions = regions or {}
+        self.cell_block = regions.get("cell_block") or {}  # cell -> container (block) id
+        self.net_block = regions.get("net_block") or {}    # base net -> block id (absent = root-level net)
+        self.region_w = float(regions.get("weight", 0.0)) if self.cell_block else 0.0
         self.near = set()
         for (cx, cy) in blocked:
             for dx, dy in ((1, 0), (-1, 0), (0, 1), (0, -1)):
@@ -158,6 +188,10 @@ class Router:
                     step += self.par_cost
                 if self.hist:
                     step += self.hist.get(nxt, 0.0)
+                if self.region_w:
+                    blk = self.cell_block.get(nxt)
+                    if blk is not None and blk != self.net_block.get(base_net(net)):
+                        step += self.region_w
                 ng = gc + step
                 key = (nxt, nd)
                 if ng < gbest.get(key, 1e18):
@@ -182,6 +216,8 @@ class Router:
             return False
         if not self._edge_free(net, a, b):
             return False
+        if not self.junction_rules:               # 'nojunction': crossings need not be straight / node-free
+            return True
         others = self.other_nets_at(b, net)
         for o in others:
             if self.node.get(b) == o:
@@ -194,6 +230,8 @@ class Router:
     def _can_join(self, net, cell, d, tree, tree_deg, tree_terms):
         if self.other_nets_at(cell, net):
             return False
+        if not self.junction_rules:               # 'nojunction': 4-way joins and pin joins from any side
+            return True
         if cell in tree_terms:                     # joining a pin cell: only along its escape axis, from outside
             esc = tree_terms[cell]
             ex, ey = DIRS[esc]
@@ -216,10 +254,13 @@ class Router:
         return False
 
     # --- commit ------------------------------------------------------------------------
-    def commit(self, net, path, tree, tree_deg, edges):
+    def commit(self, net, path, tree, tree_deg, edges, dedup=False):
         for a, b in zip(path, path[1:]):
+            e = (min(a, b), max(a, b))
             self._set_edge(a, b, net)
-            edges.add((min(a, b), max(a, b)))
+            if dedup and e in edges:    # an edge the net already owns (external routers may retrace their tree)
+                continue
+            edges.add(e)
             tree_deg[a] = tree_deg.get(a, 0) + 1
             tree_deg[b] = tree_deg.get(b, 0) + 1
         for c in path:
@@ -296,10 +337,18 @@ def _quality(rt, state):
     return (failed, len(_cross_cells(rt)), wl)
 
 
-def route_all(terminals_by_net: dict, blocked: set, bounds, net_order=None, router=None, rrr_iters=4, **kw) -> RouteResult:
+def route_all(terminals_by_net: dict, blocked: set, bounds, net_order=None, router=None, rrr_iters=4, cfg=None,
+              regions=None, **kw) -> RouteResult:
     """Route all nets, then negotiated rip-up-and-reroute (PathFinder-style history costs on
     crossing cells) to cut crossings; the best routing seen is kept.
-    Pass an existing `router` to keep occupancy from earlier passes."""
+    Pass an existing `router` to keep occupancy from earlier passes.
+    cfg (config.RouterConfig): A* costs and junction rules unless given explicitly in **kw; the caller passes the
+    configured rrr_iters itself. regions: I6 region cost (see the module docstring)."""
+    if cfg is not None:
+        for k in ("bend_cost", "cross_cost", "near_cost", "par_cost", "junction_rules"):
+            kw.setdefault(k, getattr(cfg, k))
+    if regions:
+        kw["regions"] = regions
     rt = router or Router(bounds, blocked, **kw)
     for net, terms in terminals_by_net.items():
         for t in terms:
@@ -310,9 +359,12 @@ def route_all(terminals_by_net: dict, blocked: set, bounds, net_order=None, rout
     for net in order:
         state[net] = _route_net(rt, net, terminals_by_net[net])
     best_q, best = _quality(rt, state), _snapshot(rt, state)
-    from .ablation import on as abl
-    if abl("norrr"):
-        rrr_iters = 0
+    stats = {"n_nets": len(order), "initial_crossings": best_q[1], "initial_failed": best_q[0],
+             "round_crossings": [], "round_failed": [], "best_round": 0}
+    if cfg is None:
+        from .ablation import on as abl
+        if abl("norrr"):
+            rrr_iters = 0
     hist = {}
     base_cross = rt.cross_cost
     for it in range(rrr_iters):
@@ -337,12 +389,16 @@ def route_all(terminals_by_net: dict, blocked: set, bounds, net_order=None, rout
         for n in sorted(victims, key=lambda n: (_hpwl(terminals_by_net[n]), n)):
             state[n] = _route_net(rt, n, terminals_by_net[n])
         q = _quality(rt, state)
+        stats["round_crossings"].append(q[1])
+        stats["round_failed"].append(q[0])
         if q < best_q:
             best_q, best = q, _snapshot(rt, state)
+            stats["best_round"] = it + 1
     rt.cross_cost = base_cross
     rt.hist = {}
     state = _restore(rt, best)
-    res = RouteResult()
+    stats["final_crossings"], stats["final_failed"] = best_q[1], best_q[0]
+    res = RouteResult(stats=stats)
     for net, (edges, deg, unconnected) in state.items():
         res.net_edges[net] = edges
         if unconnected:
