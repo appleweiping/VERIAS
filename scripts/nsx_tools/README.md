@@ -201,3 +201,21 @@ gives the same `candidates.json` bytes on Windows (Python 3.14) and on pw-server
 - G-fill: same tier other PDK → adjacent tier same PDK → adjacent tier other PDK.
 
 There is no encryption and no custodian (ROUND3_DECISIONS §3.1). The pre-registration draft is `prereg/NSX_v1.md`.
+
+## Dev split only (`dev_split.py`, WP-I addition 2026-10-14)
+
+METHOD_V3 §4.4 uses NSX-dev-B as development data before the method freeze (NSX-dev-C = P0-C + NSX-dev-B, frozen
+10-22), but `draw.py` draws the dev split only together with the test sample after all freezes. `dev_split.py` imports
+`draw.dev_split` and `draw.beacon_round` (same rule, same round R_dev = first quicknet round at or after T1 + 24 h) and
+writes the development split only; it never reads ρ_test and never computes the test sample.
+
+```
+python -I dev_split.py --selftest
+python -I dev_split.py --candidates ../../data/locked/nsx_v1/candidates.json --t1 <unix push time of candidates.sha256> \
+       --out ../../data/locked/nsx_v1/nsx_dev_b.json          # fetches ρ_dev from api.drand.sh, or --rho-dev <hex>
+```
+
+It refuses when candidates.json does not match candidates.sha256 or when R_dev is still in the future, and records
+T1, R_dev, ρ_dev and the drand response (round, randomness, signature) in the output. `n2s.datasets.nsx_dev()` reads
+`nsx_dev_b.json` (pool "B") when it exists. T1 must be the push time of the commit holding `candidates.sha256`; the
+lead records it (it is not derivable from git).
