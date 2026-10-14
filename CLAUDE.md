@@ -3,16 +3,16 @@
 ## Pipeline Status
 
 ```yaml
-stage: review           # idle | idea-discovery | implementation | training | review | paper
+stage: idea-discovery   # round 3 (re-design after the user's 8-point critique of 2026-10-13); idle | idea-discovery | implementation | training | review | paper
 idea: "ANCHOR: verified, convention-aware netlist→schematic; the LLM decides which nets become labels (inverse of Masala-CHAI)"
 contract: "DAC 2027 research track: abstract 2026-11-11, paper 2026-11-18; IEEE 6+1 pages, double-blind"
 current_branch: main
 baseline: "Weave (fair rendering), ELK, EEschematic (re-impl.), LLM-direct, Rules, Rules-BoN, Rules-BoN+L"
 training_status: idle   # round-2 runs complete on code tags freeze-v2 / freeze-v2.1 (stage 1-3 + resume after server crash)
 language: en
-active_tasks: [ARIS review round 2 (Opus 5.5 panel + claim audit + compliance + round-1 fix verifier)]
-next: "Apply round-2 review fixes; human study needs >= 5 raters (human_study/README.md)"
-last_updated: "2026-10-05"
+active_tasks: [round-3 diagnosis & design workflow (8 issues -> refine-logs/round3/I*_design.md, refine-logs/ROUND3_PLAN.md)]
+next: "Round 3: parameter-aware + port-bound verification, input audit, native EDA output/re-netlist/ECO, strong non-LLM label selectors, comprehension tasks, factorial attribution, functional hierarchy + scaling, locked new-source test set"
+last_updated: "2026-10-13"
 ```
 
 Key artifacts (round 2, final): `paper/main.pdf`, `results/RESULTS_v2.md` (scripts/analyze_v2.py; tables from
@@ -22,11 +22,19 @@ scripts/make_tables_v2.py), `refine-logs/SELECTION.md` (pre-registered choice: F
 Repository documentation: README.md (formal overview), THIRD_PARTY.md (pins/licenses), data/, cache/, results/logs/,
 scripts/server/ READMEs.
 Round 1 (superseded): results/RESULTS.md, results/PAPER_STATS.txt.
+Round-2 ARIS review (Opus 5.5 panel) was stopped on 2026-10-05 and is superseded by the user's 8-point critique of
+2026-10-13 (round 3). `paper/ANCHOR_DAC2027_Revised.pdf` = the user's cautious ChatGPT/Codex-assisted text revision of the
+round-2 paper (PDF only, no LaTeX sources); use its wording as the baseline for honest claims.
+Round-3 critique, verbatim: parameter-aware equivalence; fixed port bindings; strong non-LLM label selectors; task-based
+comprehension evidence; sharpened contribution + factorial attribution; functional hierarchy + conflict-resolved
+recognition + scaling; input completeness audit + native EDA output/re-netlist/ECO; locked new-source test set and
+non-circular readability evaluation.
 Server helper scripts live in /media/lenovo/data2/netlist2schematic/ (not /tmp: the server crashed and rebooted on
 2026-10-05 00:26 and /tmp was wiped). Long jobs: start with `setsid nohup ... < /dev/null &`.
 
 ## Three-way sync
-- Local (hub): `E:\DAC\Netlist2Schematic` — remotes: `origin` (GitHub, private), `server` (ssh pw-server).
+- Local (hub): `E:\DAC_ANCHOR\Netlist2Schematic` (moved from `E:\DAC` by the user, 2026-10) — remotes: `origin` (GitHub,
+  private), `server` (ssh pw-server). Sibling folders: `E:\DAC_ANCHOR\{refs,tools,scratch,local_archive,slides}`.
 - Server: `/media/lenovo/data2/netlist2schematic/repo` (push with `git push server main`; receive.denyCurrentBranch=updateInstead).
   Server has NO GitHub/HF access; PyPI/conda through tuna mirrors. Conda env: `n2s` (python 3.11).
 - Dev sync without commit: `scripts/sync.sh` (or scp single files) → server `dev/`.
@@ -35,9 +43,10 @@ Server helper scripts live in /media/lenovo/data2/netlist2schematic/ (not /tmp: 
 - Tracked since 2026-10-05: `data/raw/` (benchmark sources), `cache/` (LLM cache archive + ledger), `results/logs/`
   (round-2 run logs only), `scripts/server/` (round-2 helper scripts), `human_study/study.html`.
 - User policy (2026-10-05): upload everything meaningful; trivial material stays local only. Local-only (not in git):
-  `E:\DAC\local_archive\` (superseded/pilot/smoke runs and stale dev copies fetched from the server, round-1/pilot/
-  setup logs, transfer bundles, one-off scripts; README inside), `E:\DAC\scratch\`, `E:\DAC\refs\` (third-party
-  clones, pinned in THIRD_PARTY.md), `E:\DAC\tools\` (draw.io AppImage), `scripts/_api_probe*.py` (gitignored).
+  `E:\DAC_ANCHOR\local_archive\` (superseded/pilot/smoke runs and stale dev copies fetched from the server, round-1/
+  pilot/setup logs, transfer bundles, one-off scripts; README inside), `E:\DAC_ANCHOR\scratch\`, `E:\DAC_ANCHOR\refs\`
+  (third-party clones, pinned in THIRD_PARTY.md), `E:\DAC_ANCHOR\tools\` (draw.io AppImage), `E:\DAC_ANCHOR\slides\`
+  (user's slide deck), `scripts/_api_probe*.py` (gitignored).
 - Paper builds on the server: `paper_build/` via `latexmk` (TeX Live); local MiKTeX is not used (it pops up installers).
 
 ## Project Constraints
