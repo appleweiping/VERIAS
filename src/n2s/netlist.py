@@ -1755,17 +1755,20 @@ def _derive_oriented(d: Device, c: Circuit):
 
 
 # ============================================================================= flatten
-def flatten_circuit(c: Circuit, sep: str = ".", *, allow_blackbox: bool = False, strict: bool = True) -> Circuit:
+def flatten_circuit(c: Circuit, sep: str | None = None, *, allow_blackbox: bool = False,
+                    strict: bool = True) -> Circuit:
     """Inline subcircuit instances whose definitions are present (recursive).
 
-    Round-2 circuits (no ledger, no statement dialect) are flattened by the round-2 code, unchanged ('sep' joins the
-    names, rail-named nets are global). Circuits from the strict front end get the scoped flatten (§2.2, I7 §4.2):
-    names are the '/'-joined instance path (`sep` only spells `legacy_names`), instance and subckt parameters are bound
-    per scope, `m` multiplies, `.global` nets stay global, every other local net is prefixed, black boxes are kept,
-    and the instance tree is in `Circuit.hierarchy`."""
+    Round-2 circuits (no ledger, no statement dialect) are flattened by the round-2 code, unchanged (`sep` joins the
+    names, default '.'; rail-named nets are global). Circuits from the strict front end get the scoped flatten (§2.2,
+    I7 §4.2): instance and subckt parameters are bound per scope, `m` combines per dialect, `.global` nets stay global,
+    every other local net is prefixed, black boxes are kept, Device.path is the instance path plus the device name and
+    the instance tree is in `Circuit.hierarchy` (keyed by path tuples). Names are the '/'-joined path; a caller that
+    passes `sep` explicitly (the round-2 call sites, e.g. datasets.load_spice_top with sep='_') keeps that spelling,
+    so round-2 artifacts keep their names until the call site moves to `parse_top` / `parse_netlist(flatten=True)`."""
     if _is_r2_circuit(c):
-        return _flatten_circuit_r2(c, sep)
-    return _flatten_r3(c, allow_blackbox=allow_blackbox, strict=strict, legacy_sep=sep if sep != "." else "_")
+        return _flatten_circuit_r2(c, sep or ".")
+    return _flatten_r3(c, allow_blackbox=allow_blackbox, strict=strict, legacy_sep=sep or "_", name_sep=sep or "/")
 
 
 class _DeckCtx:
@@ -1825,7 +1828,8 @@ class _FlattenError(Exception):
 _M_SEMANTICS = {"hspice": "product", "spectre": "product", "spectre_inst": "product", "ngspice": "ngspice"}
 
 
-def _flatten_r3(c: Circuit, *, allow_blackbox: bool = False, strict: bool = True, legacy_sep: str = "_") -> Circuit:
+def _flatten_r3(c: Circuit, *, allow_blackbox: bool = False, strict: bool = True, legacy_sep: str = "_",
+                name_sep: str = "/") -> Circuit:
     from .spice import params as PR
     from .spice.ledger import UnsupportedNetlistError
     ctx = _deck_ctx(c)
@@ -1936,7 +1940,7 @@ def _flatten_r3(c: Circuit, *, allow_blackbox: bool = False, strict: bool = True
 
     def leaf(dev, ipath, netmap, scope, mchain, hparent):
         path = ipath + (dev.name,)
-        name = "/".join(path)
+        name = name_sep.join(path)
         params, pscope, values, mult = bind_params(dev, scope, ipath, mchain)
         pins = {}
         for r, n in dev.pins.items():
@@ -1964,7 +1968,7 @@ def _flatten_r3(c: Circuit, *, allow_blackbox: bool = False, strict: bool = True
                 refs[rel] = val
         d.refs = refs
         if "ctrl" in d.params and "ctrl" in refs:
-            d.params["ctrl"] = "/".join(refs["ctrl"])
+            d.params["ctrl"] = name_sep.join(refs["ctrl"])
         if dev.kind in ("nmos", "pmos"):
             d.pin_params = {r: frozenset((k, params.get(k, v)) for k, v in rec) for r, rec in
                             (dev.pin_params or {}).items()}
@@ -1984,7 +1988,7 @@ def _flatten_r3(c: Circuit, *, allow_blackbox: bool = False, strict: bool = True
         if not ipath:
             origin.setdefault(n, "user")
             return n
-        new = "/".join(ipath + (n,))
+        new = name_sep.join(ipath + (n,))
         origin[new] = "hier"
         legacy_net[new] = legacy_net_of(n, ipath)
         return new
@@ -1995,7 +1999,7 @@ def _flatten_r3(c: Circuit, *, allow_blackbox: bool = False, strict: bool = True
             return
         cell = cells.get(key(dev.model))
         path = ipath + (dev.name,)
-        name = "/".join(path)
+        name = name_sep.join(path)
         if cell is None:
             if allow_blackbox:
                 bb = leaf(dev, ipath, netmap, scope, mchain, hparent)

@@ -304,10 +304,11 @@ def test_flatten_of_a_holder_built_by_other_code_sees_the_deck():
     c = parse_netlist(t, "top")
     top = c.subckts["top"]
     holder = NL.Circuit(name="top", devices=list(top.devices), ports=list(top.ports), subckts=c.subckts)
-    f = flatten_circuit(holder, sep="_")
+    f = flatten_circuit(holder, sep="_")                       # the round-2 call: its separator spells the names
     (m,) = f.devices
-    assert m.name == "X1/M1" and m.params["w"] == "3u" and m.pins["s"] == "vb"
-    assert f.legacy_names["devices"] == {"X1/M1": "X1_M1"} and "wv" in f.params
+    assert m.name == "X1_M1" and m.path == ("X1", "M1") and m.params["w"] == "3u" and m.pins["s"] == "vb"
+    assert f.legacy_names["devices"] == {"X1_M1": "X1_M1"} and "wv" in f.params
+    assert flatten_circuit(holder).devices[0].name == "X1/M1"   # no separator given: the §2.2 spelling
 
 
 def test_undefined_subckt_on_flatten_is_rejected_or_a_recorded_black_box():
