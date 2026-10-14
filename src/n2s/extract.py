@@ -5,13 +5,53 @@ Electrical rules (standard schematic convention, also what image->netlist reader
   * two wires whose interiors cross do NOT connect unless a junction dot sits on the crossing
   * equal net labels / port names / rail labels are the same net
   * 3-terminal MOS symbols tie bulk to the (single) ground rail for NMOS, supply rail for PMOS
+
+Round 3 (WP-D; ROUND3_PLAN.md §2.3-2.4, I7 §4.3/§4.6, I1 §4.10, I2 §4.4, I5 §5.4.8, I6 §4.13):
+  * one geometric union-find for every consumer (`extract`, `extract_drawn`, `wire_nets`), with a uniform-grid index
+    for the pin-on-segment and end-on-segment tests (the round-2 O(pins x segments) loops dominated large drawings).
+    The index returns candidates in the round-2 iteration order, so the unions, and hence the round-2 result, are
+    unchanged;
+  * `extract(sch, name, *, cfg=None, naming=None, ir=None)`: naming 'r2' is the round-2 extractor (lower-cased labels,
+    synthetic `_uN`, round-2 implied bulks); naming 'r3' (files with the n2s provenance header, or the object writer
+    selected by the configuration) builds the circuit from `extract_drawn` and the stored attribute layer:
+      - net names: a visible name (net label, port, named rail glyph; a text-less ground glyph is node 0, or the
+        declared ground of a visible `alias` cell) keeps its case; union keys are case-folded per dialect; else the
+        wires' `n2s_net` (naming and identity recovery only, never connectivity); else an hport name; else a
+        synthetic `_uN` that collides with no other name. Two visible names on one net -> LabelConflict; two n2s_net
+        values -> NetNameConflict; one n2s_net on two nets -> NetNameSplit; visible vs hidden -> HiddenVisibleMismatch
+        (files with the provenance header; HiddenMismatchLegacy otherwise);
+      - devices: name = visible line 1 (identity; n2s_name is cross-checked only); kind from the symbol (n2s_kind
+        cross-checked, KindSymbolMismatch); a 3-terminal MOS takes its bulk from the shared implied-bulk rule over the
+        drawn rails (binding.implied_bulk, I2 §3.6) or its `*_lt3` shape (bulk = source); unresolved ->
+        ImpliedBulkUnresolved and the bulk is NEVER invented (round-2 filling only in 'foreign' mode, reported);
+        n2s_bulk is cross-checked only;
+      - attributes carried through: n2s_model, n2s_p_<k> (raw text, authoritative) evaluated in the header scope
+        (the `.param` lines of the directives box), n2s_x_<k> scope provenance, n2s_ref_* relations, n2s_expr, letter,
+        emitted prefix, path, ledger id; `kind_source='drawing'`. The IR types follow the file (`n2s_ir` of the
+        provenance: 'canon' -> Canon values, else the round-2 str types, ROUND3_DECISIONS K3); n2s_v_<k> is a checked
+        cache (StaleValue); an unparseable value is ParamUnparseable;
+      - circuit cards from the directives box (stored statements S == visible lines, VisibleTextMismatch otherwise):
+        .param / .model / .global / .option / .temp / K lines / undrawn .subckt bodies (C1) and the kept testbench
+        text (C2);
+      - `ext.meta`: 'issues', 'drawn' (DrawnCircuit), 'visible_text' {device: lines}, 'cells' {device: cell id}.
+    The stats dict keeps the round-2 keys (dangling_ends, unattached_pins, label_conflicts).
+  * `extract_drawn(sch, dialect=None) -> DrawnCircuit` (I2 §4.4): the drawn nets and devices without any reference
+    knowledge, for binding.verify_file (WP-C);
+  * `wire_nets(sch) -> {wire index: (net, is_rail)}` (I5 §5.4.8).
+Free text is never a net: the reader keeps annotations out of `sch.insts`.
 """
 from __future__ import annotations
 
+import math
+import re
+from dataclasses import dataclass, field
+
 from .netlist import Circuit, Device, PIN_ROLES
-from .schematic import Schematic
+from .schematic import HIGH_RAIL_ROLES, LOW_RAIL_ROLES, RAIL_ROLES, Schematic
+from .spice.numbers import CASE_SENSITIVE
 
 TOL = 1.5
+GRID = 32.0                     # spatial-hash cell (px); must be >= 2 * TOL
 
 
 class UF:
@@ -59,7 +99,112 @@ SYM_KIND = {"nmos3": "nmos", "nmos4": "nmos", "pmos3": "pmos", "pmos4": "pmos", 
             "diode_ee_h": "diode", "diode_ee_v": "diode"}
 
 
-def extract(sch: Schematic, name="extracted"):
+def sym_kind(name: str) -> str | None:
+    """Device kind of a symbol (round-3 registry view): SYM_KIND, subcircuit boxes ('sub_' -> 'subckt'), generic
+    N-pin boxes ('gbox_' -> 'generic'), marked variants ('<base>_k' K dot, '<base>_plus' '+' mark -> kind of base)."""
+    if name in SYM_KIND:
+        return SYM_KIND[name]
+    if name.startswith("sub_"):
+        return "subckt"
+    if name.startswith("gbox_"):
+        return "generic"
+    for suf in ("_k", "_plus"):
+        if name.endswith(suf) and name[: -len(suf)] in SYM_KIND:
+            return SYM_KIND[name[: -len(suf)]]
+    return None
+
+
+# ============================================================================================ spatial index
+class _SegIndex:
+    """Uniform grid over segment boxes grown by TOL. candidates(p) lists, in ascending segment order, every segment
+    whose grown box holds p (a superset of the segments `_on_segment` accepts)."""
+
+    def __init__(self, segs, cell=GRID, tol=TOL):
+        self.cell = cell
+        self.grid = {}
+        for i, (_, a, b) in enumerate(segs):
+            x0, x1 = min(a[0], b[0]) - tol, max(a[0], b[0]) + tol
+            y0, y1 = min(a[1], b[1]) - tol, max(a[1], b[1]) + tol
+            for gx in range(math.floor(x0 / cell), math.floor(x1 / cell) + 1):
+                for gy in range(math.floor(y0 / cell), math.floor(y1 / cell) + 1):
+                    self.grid.setdefault((gx, gy), []).append(i)
+
+    def candidates(self, p):
+        return self.grid.get((math.floor(p[0] / self.cell), math.floor(p[1] / self.cell)), ())
+
+
+class _PtIndex:
+    """Uniform grid over points; near(p) lists, ascending, the indices of points within TOL of p (both axes)."""
+
+    def __init__(self, pts, cell=GRID):
+        self.cell = cell
+        self.pts = pts
+        self.grid = {}
+        for i, q in enumerate(pts):
+            self.grid.setdefault((math.floor(q[0] / cell), math.floor(q[1] / cell)), []).append(i)
+
+    def near(self, p, tol=TOL):
+        gx, gy = math.floor(p[0] / self.cell), math.floor(p[1] / self.cell)
+        out = []
+        for dx in (-1, 0, 1):
+            for dy in (-1, 0, 1):
+                for i in self.grid.get((gx + dx, gy + dy), ()):
+                    if _near(p, self.pts[i], tol):
+                        out.append(i)
+        out.sort()
+        return out
+
+    def any_near(self, p, tol=TOL):
+        gx, gy = math.floor(p[0] / self.cell), math.floor(p[1] / self.cell)
+        for dx in (-1, 0, 1):
+            for dy in (-1, 0, 1):
+                for i in self.grid.get((gx + dx, gy + dy), ()):
+                    if _near(p, self.pts[i], tol):
+                        return True
+        return False
+
+
+def _geom_unions(uf: UF, pins: list, dots: list, wires: list, stats: dict, dangling: list | None = None) -> list:
+    """The geometric unions of round 2 (extract.py:81-110 at HEAD), in the same order: pins/dots on wires, wire ends on
+    other wires (T-junctions) with the dangling-end count, coincident pins. Returns the segments."""
+    segs = []
+    for k, w in enumerate(wires):
+        wk = ("w", k)
+        uf.find(wk)
+        for a, b in zip(w.pts, w.pts[1:]):
+            segs.append((wk, a, b))
+    sidx = _SegIndex(segs)
+    pts = pins + dots
+    for key, p in pts:
+        for i in sidx.candidates(p):
+            wk, a, b = segs[i]
+            if _on_segment(p, a, b):
+                uf.union(key, wk)
+    pidx = _PtIndex([q for _, q in pts])
+    for k, w in enumerate(wires):
+        wk = ("w", k)
+        for p in (w.pts[0], w.pts[-1]):
+            touched = False
+            for i in sidx.candidates(p):
+                wk2, a, b = segs[i]
+                if wk2 != wk and _on_segment(p, a, b):
+                    uf.union(wk, wk2)
+                    touched = True
+            if not touched and not pidx.any_near(p):
+                stats["dangling_ends"] += 1
+                if dangling is not None:
+                    dangling.append((k, p))
+    qidx = _PtIndex([q for _, q in pins])
+    for i in range(len(pins)):
+        for j in qidx.near(pins[i][1]):
+            if j > i:
+                uf.union(pins[i][0], pins[j][0])
+    return segs
+
+
+# ============================================================================================ round-2 extractor
+def _extract_r2(sch: Schematic, name="extracted"):
+    """The round-2 extractor (profile 'r2'): identical result, faster geometry."""
     uf = UF()
     pins = []      # (key, (x,y))
     rail_keys = {"gnd": [], "vdd": []}     # pins of drawn rail symbols: their nets are rails, whatever their name
@@ -78,36 +223,8 @@ def extract(sch: Schematic, name="extracted"):
         elif inst.role == "vdd":
             uf.union(("pin", inst.id, "t"), ("net", (inst.label or "VDD").strip().lower()))
     dots = [(("dot", did), (x, y)) for did, (x, y, _) in sch.dots.items()]
-    segs = []      # (wire_key, a, b)
     stats = {"dangling_ends": 0, "unattached_pins": 0}
-    for k, w in enumerate(sch.wires):
-        wk = ("w", k)
-        uf.find(wk)
-        for a, b in zip(w.pts, w.pts[1:]):
-            segs.append((wk, a, b))
-    # pins / dots touching wires
-    for key, p in pins + dots:
-        for wk, a, b in segs:
-            if _on_segment(p, a, b):
-                uf.union(key, wk)
-    # wire ends touching other wires (T-junctions) or coincident ends
-    ends = []
-    for k, w in enumerate(sch.wires):
-        ends.append((("w", k), w.pts[0]))
-        ends.append((("w", k), w.pts[-1]))
-    for wk, p in ends:
-        touched = False
-        for wk2, a, b in segs:
-            if wk2 != wk and _on_segment(p, a, b):
-                uf.union(wk, wk2)
-                touched = True
-        if not touched and not any(_near(p, q) for _, q in pins + dots):
-            stats["dangling_ends"] += 1
-    # coincident pins (symbols abutting pin-to-pin)
-    for i in range(len(pins)):
-        for j in range(i + 1, len(pins)):
-            if _near(pins[i][1], pins[j][1]):
-                uf.union(pins[i][0], pins[j][0])
+    _geom_unions(uf, pins, dots, sch.wires, stats)
 
     # rail bookkeeping for implied bulks (3-terminal MOS): a net is a ground (supply) rail if a ground (supply)
     # symbol is drawn on it -- this covers rails declared by role, e.g. an LDO's VIN -- or if its name says so
@@ -183,3 +300,640 @@ def extract(sch: Schematic, name="extracted"):
             pins_d = {r: pins_d[r] for r in order}
         devices.append(Device(name=devname, kind=kind, pins=pins_d, model=model, params={"inst": inst.id}))
     return Circuit(name=name, devices=devices), stats
+
+
+# ============================================================================================ round-3 drawn circuit
+@dataclass
+class DrawnNet:
+    """One drawn net (connected component) of a drawing, before any reference knowledge (I2 §4.4)."""
+    id: str                                     # the extracted net name (visible > n2s_net > hport > synthetic)
+    names: set = field(default_factory=set)     # case-folded visible names bound to it
+    display: set = field(default_factory=set)   # visible spellings
+    glyphs: list = field(default_factory=list)  # [(cell id, role)] rail glyphs on the net
+    textless_ground: bool = False
+    textless_supply: bool = False
+    wires: list = field(default_factory=list)   # wire indices
+    hidden: set = field(default_factory=set)    # n2s_net values of its wires / dots (naming only)
+    hports: set = field(default_factory=set)    # names of the boundary ports on it
+    cells: list = field(default_factory=list)   # name cells (netlabel / port / rail) on it
+    source: str = ""                            # 'visible' | 'ground' | 'hidden' | 'hport' | 'synthetic'
+
+
+@dataclass
+class DrawnDevice:
+    cell: str
+    name: str | None                            # visible line 1 (instance name), None when the cell shows no name
+    kind: str
+    text_lines: list = field(default_factory=list)
+    pins: dict = field(default_factory=dict)    # pin role -> DrawnNet.id (no 'b' when an implied bulk is unresolved)
+    implied_bulk: bool = False
+    shape_semantics: str = ""                   # '' | 'implied_bulk' | 'lt3' (bulk = source)
+    hidden: dict = field(default_factory=dict)  # the cell's stored n2s_* data
+    model: str | None = None                    # cell name of a subcircuit box from the visible text ('X1:ota')
+
+
+@dataclass
+class DrawnCircuit:
+    nets: dict = field(default_factory=dict)        # id -> DrawnNet
+    devices: list = field(default_factory=list)     # [DrawnDevice]
+    free_text: list = field(default_factory=list)   # reader meta['free_text']
+    issues: list = field(default_factory=list)      # verdict.Issue (reader issues first)
+    mode: str = "n2s"                               # 'n2s' | 'foreign' | 'legacy'
+    alias_cells: dict = field(default_factory=dict)  # {'ground': G, 'supply': S} from typed alias cells
+    header: dict = field(default_factory=dict)
+    dialect: str = "spice"
+    drawn_rails: dict = field(default_factory=dict)  # {net: 'low' | 'high'} (implied-bulk rule input)
+    ports: list = field(default_factory=list)        # [(net id, cell id, direction | None)] drawn port cells
+    skipped: list = field(default_factory=list)      # device cells not extracted (unknown symbol), by id
+    stats: dict = field(default_factory=dict)        # round-2 keys: dangling_ends, unattached_pins[, label_conflicts]
+
+
+_ALIAS_RE = re.compile(r"^\s*(ground|supply)\s*=\s*(\S+)\s*$", re.I)
+
+
+def _fold(s: str, dialect: str | None) -> str:
+    return s if (dialect or "spice") in CASE_SENSITIVE else s.lower()
+
+
+def _issue(code, **kw):
+    from .verdict import make_issue
+    return make_issue(code, **kw)
+
+
+def _implied_bulk(kind: str, drawn_rails: dict):
+    """binding.implied_bulk (WP-C, the one shared rule); until it lands, the same rule (I2 §3.6): the unique drawn
+    rail of the MOS polarity class (nmos -> 'low', pmos -> 'high'), else None."""
+    try:
+        from .binding import implied_bulk
+        return implied_bulk(kind, drawn_rails)
+    except NotImplementedError:
+        want = "low" if kind == "nmos" else "high" if kind == "pmos" else None
+        cands = sorted(n for n, c in drawn_rails.items() if c == want)
+        return cands[0] if len(cands) == 1 else None
+
+
+def extract_drawn(sch: Schematic, dialect: str | None = None, mode: str | None = None) -> DrawnCircuit:
+    """The drawn nets and devices of a drawing (round-3 naming; module docstring)."""
+    header = dict(getattr(sch, "header", None) or {})
+    meta = getattr(sch, "meta", None) or {}
+    dialect = dialect or header.get("n2s_dialect") or "spice"
+    mode = mode or meta.get("mode") or "n2s"
+    has_header = bool(header)
+    dc = DrawnCircuit(mode=mode, header=header, dialect=dialect, free_text=list(meta.get("free_text") or []))
+    issues = dc.issues
+    issues.extend(meta.get("issues") or [])
+    hid_code = "HiddenVisibleMismatch" if has_header else "HiddenMismatchLegacy"
+
+    # ---- alias cells (visible declarations of a global ground / supply shown by text-less glyphs)
+    for inst in sch.insts.values():
+        if inst.role != "alias":
+            continue
+        for ln in inst.lines():
+            m = _ALIAS_RE.match(ln)
+            if m:
+                dc.alias_cells[m.group(1).lower()] = m.group(2)
+        a = inst.attrs or {}
+        if a.get("n2s_alias") and a.get("n2s_net") and dc.alias_cells.get(a["n2s_alias"]) not in (None, a["n2s_net"]):
+            issues.append(_issue(hid_code, cell=inst.id, detail=f"alias cell shows {inst.label!r}, data "
+                                                                f"{a['n2s_alias']} = {a['n2s_net']}"))
+
+    # ---- keys: pins with visible-name unions; dots and hports are junction points
+    uf = UF()
+    pins = []
+    spell = {}                       # ('name', folded) -> set of visible spellings
+    name_cells = {}                  # ('name', folded) -> [cell ids]
+    glyph_of = []                    # (key, cell id, role)
+    textless = []                    # (key, 'ground' | 'supply' | role)
+    for inst in sch.insts.values():
+        for role in inst.sym.pins:
+            pins.append((("pin", inst.id, role), inst.pin_xy(role)))
+            uf.find(("pin", inst.id, role))
+        if not inst.sym.pins:
+            continue
+        key = ("pin", inst.id, "t")
+        lab = (inst.label or "").strip()
+        if inst.role in ("netlabel", "port") and lab:
+            nk = ("name", _fold(lab, dialect))
+            uf.union(key, nk)
+            spell.setdefault(nk, set()).add(lab)
+            name_cells.setdefault(nk, []).append(inst.id)
+            if inst.role == "port":
+                dc.ports.append((nk, inst.id, (inst.attrs or {}).get("n2s_dir")))
+        elif inst.role in RAIL_ROLES and "t" in inst.sym.pins:
+            glyph_of.append((key, inst.id, inst.role))
+            if lab:
+                nk = ("name", _fold(lab, dialect))
+                uf.union(key, nk)
+                spell.setdefault(nk, set()).add(lab)
+                name_cells.setdefault(nk, []).append(inst.id)
+            elif inst.role == "gnd":
+                g = dc.alias_cells.get("ground") or "0"
+                nk = ("name", _fold(g, dialect))
+                uf.union(key, nk)
+                spell.setdefault(nk, set()).add(g)
+                textless.append((key, "ground"))
+            elif inst.role == "vdd":
+                textless.append((key, "supply"))
+                s = dc.alias_cells.get("supply")
+                if s:
+                    nk = ("name", _fold(s, dialect))
+                    uf.union(key, nk)
+                    spell.setdefault(nk, set()).add(s)
+            else:
+                textless.append((key, inst.role))
+    junctions = [(("dot", did), (x, y)) for did, (x, y, _) in sch.dots.items()]
+    junctions += [(("hport", hid), (hp.x, hp.y)) for hid, hp in (getattr(sch, "hports", None) or {}).items()]
+    stats = {"dangling_ends": 0, "unattached_pins": 0}
+    dangling = []
+    _geom_unions(uf, pins, junctions, sch.wires, stats, dangling)
+    wire_ids = meta.get("wire_ids") or []
+    for k, p in dangling:
+        issues.append(_issue("DanglingWireEnd", cell=wire_ids[k] if k < len(wire_ids) else f"w{k}",
+                             detail=f"wire end at ({p[0]:g}, {p[1]:g}) touches nothing"))
+
+    # ---- components in a deterministic order (first appearance: device pins, other pins, wires, junctions)
+    order = []
+    seen = set()
+
+    def visit(key):
+        r = uf.find(key)
+        if r not in seen:
+            seen.add(r)
+            order.append(r)
+    for inst in sch.insts.values():
+        if inst.role == "device":
+            for role in inst.sym.pins:
+                visit(("pin", inst.id, role))
+    for key, _ in pins:
+        visit(key)
+    for k in range(len(sch.wires)):
+        visit(("w", k))
+    for key, _ in junctions:
+        visit(key)
+    for nk in spell:
+        visit(nk)
+    members = {}
+    for key in uf.p:
+        members.setdefault(uf.find(key), []).append(key)
+
+    comp = {r: DrawnNet(id="") for r in order}
+    for r in order:
+        dn = comp[r]
+        for m in members.get(r, ()):
+            if m[0] == "name":
+                dn.names.add(m[1])
+                dn.display |= spell.get(m, set())
+                dn.cells += name_cells.get(m, [])
+            elif m[0] == "w":
+                dn.wires.append(m[1])
+                net = sch.wires[m[1]].net
+                if net:
+                    dn.hidden.add(net)
+            elif m[0] == "dot":
+                net = sch.dots[m[1]][2]
+                if net:
+                    dn.hidden.add(net)
+            elif m[0] == "hport":
+                hp = sch.hports[m[1]]
+                if hp.net:
+                    dn.hports.add(hp.net)
+        dn.wires.sort()
+    for key, cid, role in glyph_of:
+        comp[uf.find(key)].glyphs.append((cid, role))
+    for key, what in textless:
+        dn = comp[uf.find(key)]
+        if what == "ground":
+            dn.textless_ground = True
+        elif what == "supply":
+            dn.textless_supply = True
+
+    # ---- naming: visible > text-less ground > hidden n2s_net > hport > synthetic; never two nets with one name
+    taken = set()
+    for r in order:
+        dn = comp[r]
+        if not dn.names:
+            continue
+        f = sorted(dn.names)[0]
+        sp = sorted(s for s in dn.display if _fold(s, dialect) == f)
+        hid = sorted(h for h in dn.hidden if _fold(h, dialect) == f)
+        dn.id = hid[0] if hid else (sp[0] if sp else f)
+        dn.source = "visible" if dn.cells else "ground"
+        taken.add(f)
+        if len(dn.names) > 1:
+            stats["label_conflicts"] = stats.get("label_conflicts", 0) + 1
+            issues.append(_issue("LabelConflict", ref=dn.id, cell=",".join(sorted(dn.cells)) or None,
+                                 detail=f"names {sorted(dn.display)} on one drawn net"))
+        bad = sorted(h for h in dn.hidden if _fold(h, dialect) not in dn.names)
+        if bad and dn.names:
+            issues.append(_issue(hid_code, ref=dn.id, cell=",".join(sorted(dn.cells)) or None,
+                                 detail=f"visible {sorted(dn.display)} but n2s_net {bad}"))
+    hidden_owner = {}
+    for r in order:
+        dn = comp[r]
+        hs = sorted({_fold(h, dialect) for h in dn.hidden})
+        if len(hs) > 1:
+            issues.append(_issue("NetNameConflict", ref=",".join(sorted(dn.hidden)),
+                                 detail=f"one drawn net carries n2s_net {sorted(dn.hidden)} (two source nets merged)"))
+        for h in hs:
+            hidden_owner.setdefault(h, []).append(r)
+    for h, owners in hidden_owner.items():
+        if len(owners) > 1:
+            issues.append(_issue("NetNameSplit", ref=h, detail=f"n2s_net {h!r} on {len(owners)} disconnected nets"))
+    for r in order:
+        dn = comp[r]
+        if dn.id:
+            continue
+        for src, pool in (("hidden", dn.hidden), ("hport", dn.hports)):
+            cand = [x for x in sorted(pool) if _fold(x, dialect) not in taken]
+            if cand:
+                dn.id, dn.source = cand[0], src
+                taken.add(_fold(cand[0], dialect))
+                break
+    counter = 0
+    all_names = taken | {_fold(h, dialect) for dn in comp.values() for h in dn.hidden | dn.hports}
+    for r in order:
+        dn = comp[r]
+        if dn.id:
+            continue
+        while True:
+            counter += 1
+            nm = f"_u{counter}"
+            if _fold(nm, dialect) not in all_names:
+                break
+        dn.id, dn.source = nm, "synthetic"
+        all_names.add(_fold(nm, dialect))
+        taken.add(_fold(nm, dialect))
+    for r in order:
+        dc.nets[comp[r].id] = comp[r]
+    dc.ports = [(comp[uf.find(nk)].id, cid, d) for nk, cid, d in dc.ports]
+
+    # ---- drawn rails (implied-bulk rule input): NAMED nets carrying a rail glyph, class from the glyph shape
+    for dn in dc.nets.values():
+        if not dn.glyphs or not dn.names:
+            continue
+        roles = {r for _, r in dn.glyphs}
+        if roles & set(LOW_RAIL_ROLES):
+            dc.drawn_rails[dn.id] = "low"
+        elif roles & set(HIGH_RAIL_ROLES):
+            dc.drawn_rails[dn.id] = "high"
+
+    # ---- devices
+    seen_names = {}
+    for inst in sch.insts.values():
+        if inst.role != "device":
+            continue
+        sname = inst.sym.name
+        kind = sym_kind(sname)
+        a = dict(inst.attrs or {})
+        if kind is None:
+            dc.skipped.append(inst.id)
+            issues.append(_issue("UnrecognizedElectricalCell", cell=inst.id, detail=f"symbol {sname!r}"))
+            continue
+        lines = inst.lines()
+        first = lines[0].strip() if lines else ""
+        model = None
+        if kind == "subckt" and ":" in first:
+            first, model = first.split(":", 1)
+        nm = first or None
+        pins_d = {}
+        for role in inst.sym.pins:
+            root = uf.find(("pin", inst.id, role))
+            if len(members.get(root, ())) <= 1:
+                stats["unattached_pins"] += 1
+                issues.append(_issue("UnattachedPin", ref=f"{nm or inst.id}.{role}", cell=inst.id))
+            pins_d[role] = comp[root].id
+        dd = DrawnDevice(cell=inst.id, name=nm, kind=kind, text_lines=lines, pins=pins_d, hidden=a, model=model)
+        if kind in ("nmos", "pmos") and "b" not in pins_d:
+            if sname.endswith("_lt3"):
+                pins_d["b"] = pins_d.get("s")
+                dd.shape_semantics = "lt3"
+            else:
+                dd.implied_bulk, dd.shape_semantics = True, "implied_bulk"
+                b = _implied_bulk(kind, dc.drawn_rails)
+                if b is None and mode == "foreign":
+                    lows = sorted(n for n, c in dc.drawn_rails.items() if c == ("low" if kind == "nmos" else "high"))
+                    b = lows[0] if lows else None
+                    issues.append(_issue("ImpliedBulkUnresolved", ref=nm or inst.id, cell=inst.id, severity="warning",
+                                         detail=f"foreign file: bulk filled with {b!r} (round-2 rule)"))
+                if b is None:
+                    if mode != "foreign":
+                        issues.append(_issue("ImpliedBulkUnresolved", ref=nm or inst.id, cell=inst.id,
+                                             detail=f"drawn rails {dc.drawn_rails}"))
+                else:
+                    pins_d["b"] = b
+        if a.get("n2s_bulk") is not None and pins_d.get("b") is not None and \
+                _fold(str(a["n2s_bulk"]), dialect) != _fold(pins_d["b"], dialect):
+            issues.append(_issue(hid_code, ref=nm or inst.id, cell=inst.id,
+                                 detail=f"bulk drawn on {pins_d['b']!r} but n2s_bulk={a['n2s_bulk']!r}"))
+        if a.get("n2s_kind") and a["n2s_kind"] != kind:
+            issues.append(_issue("KindSymbolMismatch", ref=nm or inst.id, cell=inst.id,
+                                 detail=f"symbol {sname!r} is {kind}, n2s_kind={a['n2s_kind']!r}"))
+        if nm is not None:
+            f = _fold(nm, dialect)
+            if f in seen_names:
+                issues.append(_issue("DuplicateInstance", ref=nm, cell=inst.id,
+                                     detail=f"also drawn as cell {seen_names[f]!r}"))
+            else:
+                seen_names[f] = inst.id
+        dc.devices.append(dd)
+    dc.stats = stats
+    return dc
+
+
+def wire_nets(sch: Schematic) -> dict:
+    """{wire index: (net, is_rail)} from the shared union-find (I5 §5.4.8): `net` is the extracted (round-3) name of the
+    wire's drawn net; `is_rail` when the net carries a rail glyph or has a ground / supply name."""
+    from .netlist import is_ground_by_name, is_supply_by_name
+    dc = extract_drawn(sch)
+    out = {}
+    for dn in dc.nets.values():
+        rail = bool(dn.glyphs) or is_ground_by_name(dn.id) or is_supply_by_name(dn.id)
+        for k in dn.wires:
+            out[k] = (dn.id, rail)
+    return out
+
+
+# ============================================================================================ directives box
+_PARAM_RE = re.compile(r"([A-Za-z_][\w.$]*)\s*=\s*(\{[^}]*\}|'[^']*'|\"[^\"]*\"|[^\s=]+)")
+
+
+def parse_directive_lines(lines: list, dialect: str = "spice", typed: bool = False) -> dict:
+    """Circuit cards from the directives box (interim reader until WP-A's front end parses the box with its own
+    ledger): {'params', 'models', 'globals', 'options', 'sim_context', 'directives', 'couplings', 'subckts',
+    'unparsed'}. .param values are evaluated in order (later ones may use earlier ones)."""
+    from .netlist import ModelCard
+    out = {"params": {}, "models": {}, "globals": set(), "options": {}, "sim_context": {}, "directives": [],
+           "couplings": [], "subckts": {}, "unparsed": []}
+    env = {}
+    block = None                                  # (kind, [lines]) for .control / .subckt blocks
+    for raw in lines:
+        ln = str(raw).strip()
+        if not ln or ln.startswith("*"):
+            continue
+        low = ln.lower()
+        if block is not None:
+            block[1].append(ln)
+            if (block[0] == "control" and low.startswith(".endc")) or (block[0] == "subckt" and low.startswith(".ends")):
+                if block[0] == "control":
+                    out["directives"].append("\n".join(block[1]))
+                else:
+                    try:
+                        from .netlist import parse_netlist
+                        sub = parse_netlist("\n".join(block[1]) + "\n.end", "box")
+                        out["subckts"].update(sub.subckts)
+                    except Exception:
+                        out["unparsed"].append("\n".join(block[1]))
+                block = None
+            continue
+        if low.startswith(".control"):
+            block = ("control", [ln])
+            continue
+        if low.startswith(".subckt"):
+            block = ("subckt", [ln])
+            continue
+        if low in (".end", ".ends"):
+            continue
+        tok = low.split()[0]
+        if tok == ".param" or tok == ".params":
+            body = ln.split(None, 1)[1] if len(ln.split(None, 1)) > 1 else ""
+            pairs = _PARAM_RE.findall(body)
+            if not pairs:
+                t = body.split()
+                pairs = [(t[0], t[1])] if len(t) == 2 else []
+            if not pairs:
+                out["unparsed"].append(ln)
+            for k, v in pairs:
+                if typed:
+                    from .semantics import canon_value
+                    cv = canon_value(v, dialect, None, env, strict=False)
+                    out["params"][k] = cv
+                    env[k] = cv
+                else:
+                    out["params"][k] = v
+                    try:
+                        from .semantics import canon_value
+                        env[k] = canon_value(v, dialect, None, env, strict=False)
+                    except Exception:
+                        pass
+        elif tok == ".model":
+            t = ln.split(None, 2)
+            if len(t) < 3:
+                out["unparsed"].append(ln)
+                continue
+            mname, rest = t[1], t[2]
+            m = re.match(r"\s*([A-Za-z_][\w]*)\s*\(?(.*?)\)?\s*$", rest, re.S)
+            typ, body = (m.group(1), m.group(2)) if m else (rest.split()[0], "")
+            praw = {k.lower(): v for k, v in _PARAM_RE.findall(body.replace("(", " ").replace(")", " "))}
+            lvl = praw.pop("level", None)
+            out["models"][mname] = ModelCard(name=mname, type=typ, level=lvl, params_raw=praw)
+        elif tok == ".global":
+            out["globals"] |= set(ln.split()[1:])
+        elif tok in (".option", ".options", ".opt"):
+            for k, v in _PARAM_RE.findall(ln.split(None, 1)[1] if len(ln.split()) > 1 else ""):
+                out["options"][k.lower()] = v
+        elif tok == ".temp":
+            t = ln.split()
+            if len(t) >= 2:
+                out["sim_context"]["temp"] = t[1]
+        elif tok[0] == "k" and not tok.startswith("."):
+            t = ln.split()
+            if len(t) >= 4:
+                out["couplings"].append((t[0], t[1:-1], t[-1]))
+            else:
+                out["unparsed"].append(ln)
+        else:
+            out["directives"].append(ln)
+    out["env"] = env
+    return out
+
+
+# ============================================================================================ round-3 extractor
+_P_RE = re.compile(r"^n2s_p_(.+)$")
+_V_RE = re.compile(r"^n2s_v_(.+)$")
+_X_RE = re.compile(r"^n2s_x_(.+)$")
+_REF_RE = re.compile(r"^n2s_ref_(\d+)$")
+
+
+def _close(a, b) -> bool:
+    if a == b:
+        return True
+    try:
+        return abs(a - b) <= abs(max(abs(a), abs(b))) * 1e-12
+    except (TypeError, ValueError, ArithmeticError):
+        return False
+
+
+def _record(dd: DrawnDevice, cell: str, env: dict, dialect: str, typed: bool, issues: list) -> dict:
+    """Device fields from the stored attribute layer (I1 §4.10): model, params / params_raw (evaluated in the header
+    scope), param_scope, refs, expr, letter, spiceprefix, path, src; StaleValue / ParamUnparseable checks."""
+    from .semantics import AmbiguousScale, canon_source, canon_value
+    a = dd.hidden
+    nm = dd.name or cell
+    raw = {}
+    for k, v in a.items():
+        m = _P_RE.match(k)
+        if m:
+            raw[m.group(1)] = str(v)
+    if dd.kind == "coupling":
+        raw.pop("k", None)
+    fresh = {}
+    for k, v in raw.items():
+        try:
+            if dd.kind in ("vsrc", "isrc") and k == "value":
+                fresh[k] = canon_source(v, dialect)
+            else:
+                fresh[k] = canon_value(v, dialect, None, env, strict=True)
+        except AmbiguousScale as e:
+            issues.append(_issue("ParamUnparseable", ref=f"{nm}.{k}", cell=cell, detail=f"{v!r}: {e}"))
+            fresh[k] = canon_value(v, dialect, None, env, strict=False)
+        except Exception as e:                                      # never crash on an Edit-Data value
+            issues.append(_issue("ParamUnparseable", ref=f"{nm}.{k}", cell=cell, detail=f"{v!r}: {e}"))
+            fresh[k] = canon_value(v, dialect, None, env, strict=False)
+    for k, v in a.items():
+        m = _V_RE.match(k)
+        if not m or m.group(1) not in fresh:
+            continue
+        try:
+            cached = canon_value(str(v), "spice", strict=False)
+        except Exception:
+            issues.append(_issue("ParamUnparseable", ref=f"{nm}.{m.group(1)}", cell=cell, detail=f"cache {v!r}"))
+            continue
+        fv, cv = fresh[m.group(1)].value, cached.value
+        if fv is not None and cv is not None and not _close(fv, cv):
+            issues.append(_issue("StaleValue", ref=f"{nm}.{m.group(1)}", cell=cell,
+                                 detail=f"n2s_v_{m.group(1)}={v!r} but n2s_p_{m.group(1)}={raw[m.group(1)]!r} "
+                                        f"evaluates to {fv}"))
+    scope = {}
+    for k, v in a.items():
+        m = _X_RE.match(k)
+        if m:
+            scope[m.group(1)] = str(v)
+    refs = {}
+    ctrl = a.get("n2s_ref_ctrl")
+    if ctrl:
+        refs["ctrl"] = str(ctrl)
+    ls = sorted(((int(m.group(1)), str(v)) for k, v in a.items() for m in [_REF_RE.match(k)] if m))
+    if ls:
+        refs["l"] = [v for _, v in ls]
+    model_txt = a.get("n2s_model")
+    if model_txt is None and dd.model:
+        model_txt = dd.model
+    rec = {"params_raw": dict(raw), "param_scope": scope, "expr": a.get("n2s_expr") or None,
+           "letter": a.get("n2s_letter", "") or "", "src": a.get("n2s_src") or None, "kind_source": "drawing"}
+    emit = a.get("n2s_emit")
+    if emit and dd.name and emit.endswith(dd.name):
+        rec["spiceprefix"] = emit[: -len(dd.name)]
+    if a.get("n2s_path"):
+        rec["path"] = tuple(p for p in str(a["n2s_path"]).split("/") if p)
+    if typed:
+        from .semantics import Canon
+        rec["model"] = Canon("id", str(model_txt), None, None, dialect) if model_txt else None
+        params = dict(fresh)
+        if dd.kind == "coupling" and a.get("n2s_p_k") is not None:
+            refs["k"] = canon_value(str(a["n2s_p_k"]), dialect, None, env, strict=False)
+        rec["dialect"] = dialect
+    else:
+        rec["model"] = str(model_txt) if model_txt else ""
+        params = dict(raw)
+        if ctrl:
+            params["ctrl"] = str(ctrl)
+        if dd.kind == "coupling" and a.get("n2s_p_k") is not None:
+            refs["k"] = str(a["n2s_p_k"])
+    rec["params"] = params
+    rec["refs"] = refs
+    return rec
+
+
+def _naming(sch, cfg) -> str:
+    if (getattr(sch, "header", None) or {}).get("n2s_version"):
+        return "r3"
+    if cfg is not None:
+        return "r3" if cfg.writer == "object" else "r2"
+    w = (getattr(sch, "meta", None) or {}).get("writer")
+    if not w:
+        from .config import EngineConfig
+        act = getattr(EngineConfig, "active", None)
+        w = (act() if act is not None else EngineConfig.from_env()).writer
+    return "r3" if w == "object" else "r2"
+
+
+def extract(sch: Schematic, name="extracted", *, cfg=None, naming: str | None = None, ir: str | None = None):
+    """(Circuit, stats) of a drawing. naming 'r2' | 'r3' (default: module docstring); ir 'str' | 'canon' (r3 only;
+    default from the provenance `n2s_ir`, else 'str')."""
+    naming = naming or _naming(sch, cfg)
+    if naming == "r2":
+        return _extract_r2(sch, name)
+    if naming != "r3":
+        raise ValueError(f"unknown extraction naming {naming!r}")
+    dc = extract_drawn(sch)
+    header = dc.header
+    typed = (ir or header.get("n2s_ir") or "str") == "canon"
+    dialect = dc.dialect
+    issues = dc.issues
+
+    # ---- directives box: visible lines (what the file shows) checked against the stored statements (S == D)
+    cards_lines = []
+    for inst in sch.insts.values():
+        if inst.role != "directives":
+            continue
+        vis = inst.lines()
+        stored = [v for k, v in sorted(((int(k[9:]), v) for k, v in (inst.attrs or {}).items()
+                                        if re.fullmatch(r"n2s_card_\d+", k)))]
+        if stored and [" ".join(s.split()) for s in stored] != [" ".join(s.split()) for s in vis]:
+            issues.append(_issue("VisibleTextMismatch", ref="directives", cell=inst.id,
+                                 detail=f"visible {vis!r} != stored {stored!r}"))
+        cards_lines.extend(vis)
+    cards = parse_directive_lines(cards_lines, dialect, typed)
+    for ln in cards["unparsed"]:
+        issues.append(_issue("ParamUnparseable", ref="directives", detail=ln[:120]))
+    env = cards["env"]
+
+    devices, vis_text, cells = [], {}, {}
+    used = {}
+    for dd in dc.devices:
+        rec = _record(dd, dd.cell, env, dialect, typed, issues)
+        nm = dd.name or dd.cell
+        f = _fold(nm, dialect)
+        if f in used:                                  # DuplicateInstance already reported; keep both devices
+            used[f] += 1
+            nm = f"{nm}#{used[f]}"
+        else:
+            used[f] = 1
+        pins = dict(dd.pins)
+        if dd.kind in PIN_ROLES:
+            pins = {r: pins[r] for r in PIN_ROLES[dd.kind] if r in pins}
+        model = rec.pop("model")
+        params = rec.pop("params")
+        params["inst"] = dd.cell
+        if dd.kind == "subckt" and not model:
+            model = dd.model or ""
+        d = Device(name=nm, kind=dd.kind, pins=pins, model=model if model is not None else None, params=params, **rec)
+        devices.append(d)
+        vis_text[nm] = list(dd.text_lines)
+        cells[nm] = dd.cell
+    for kname, ls, kval in cards["couplings"]:
+        if typed:
+            from .semantics import canon_value
+            kv = canon_value(kval, dialect, None, env, strict=False)
+        else:
+            kv = kval
+        devices.append(Device(name=kname, kind="coupling", pins={}, model=None if typed else "",
+                              params={}, refs={"l": list(ls), "k": kv}, kind_source="drawing",
+                              dialect=dialect if typed else None))
+    c = Circuit(name=name, devices=devices)
+    c.params = cards["params"]
+    c.models = cards["models"]
+    c.globals = {"0"} | cards["globals"]
+    c.options = cards["options"]
+    c.sim_context = cards["sim_context"]
+    c.directives = cards["directives"]
+    c.subckts = cards["subckts"]
+    if typed:
+        c.dialect = dialect
+    c.meta = {"issues": issues, "drawn": dc, "visible_text": vis_text, "cells": cells, "mode": dc.mode,
+              "naming": "r3", "header": dict(header)}
+    return c, dc.stats
+
+
+__all__ = ["TOL", "UF", "SYM_KIND", "sym_kind", "extract", "extract_drawn", "wire_nets", "parse_directive_lines",
+           "DrawnNet", "DrawnDevice", "DrawnCircuit"]
