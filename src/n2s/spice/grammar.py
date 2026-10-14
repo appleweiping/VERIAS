@@ -536,7 +536,7 @@ def _parse_d(name, letter, rest, ctx, scope, nd) -> Element:
     more = pos[2:]
     if more:
         m = more[0]
-        if value_kind(m.text, nd) not in ("ident", "other") or not _node_ok(m):
+        if value_kind(m.text, nd) in ("num", "expr") or not _node_ok(m):
             raise GrammarError(f"{name}: {m.text!r} is not a model name (a k mname [area])")
         m.role = "model"
         el.model = m.text
