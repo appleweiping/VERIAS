@@ -903,6 +903,13 @@ def align_gold(gold_dir=None) -> dict:
             else:
                 rec["variants"] = prev.get("variants", [])
                 out[cell] = rec
+    for rec in out.values():
+        if "file" in rec and not rec["pairs"] and rec.get("variants"):
+            # e.g. the finfet `comparator`: empty main file, symmetry declared in its numbered variants
+            union = sorted({tuple(p) for v in rec["variants"] for p in v["pairs"]})
+            rec["pairs"] = [list(p) for p in union]
+            rec["self_symmetric"] = sorted({s for v in rec["variants"] for s in v["self_symmetric"]})
+            rec["pairs_from"] = "variants"
     return out
 
 
