@@ -11,6 +11,10 @@ test_analysis_reports_accuracy_and_response_time of the old file stays valid.
 
 Key file: human_study/comprehension_key.json  = {"meta": {...}, "items": [ {...}, ... ]}
 Fails today (no comprehension study exists).
+
+RETIRED (tests/round3/ACCEPTANCE.md S9; ROUND3_DECISIONS.md U2): no human study, no study key. The assertions that carry
+over to the VLM battery (netlist/annotation ground truth, connectivity as the primary tasks, same-placement label toggle
+pairs) are re-written in tests/round3/test_EVALA_vlm_battery.py.
 """
 from __future__ import annotations
 
@@ -22,6 +26,8 @@ import sys
 from pathlib import Path
 
 import pytest
+
+pytestmark = pytest.mark.skip(reason="retired: ROUND3_DECISIONS U2")
 
 
 def _repo():

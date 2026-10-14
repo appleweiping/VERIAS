@@ -13,6 +13,10 @@
   * the MVP cannot claim equivalence: below the pre-registered N for TOST the decision is never 'equivalent';
   * timing starts at image onset AFTER the question is shown; 'can't tell' handling is pre-registered.
 Key: human_study/comprehension_key.json. Fails today (no comprehension study exists).
+
+RETIRED (tests/round3/ACCEPTANCE.md S9; ROUND3_DECISIONS.md U2): no human study, no study key. The assertions that carry
+over to the VLM battery (positive control gate, small-n analysis never concludes equivalence, orthogonal edit cells with
+fixed geometry) are re-written in tests/round3/test_EVALA_vlm_battery.py.
 """
 from __future__ import annotations
 
@@ -22,6 +26,10 @@ import random
 import subprocess
 import sys
 from pathlib import Path
+
+import pytest
+
+pytestmark = pytest.mark.skip(reason="retired: ROUND3_DECISIONS U2")
 
 
 def _repo():
