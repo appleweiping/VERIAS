@@ -1,0 +1,223 @@
+"""Realize, verify, measure and normalize one candidate.  Port target: `n2s/realize.py` (WP-G), `n2s/metrics.py`
+(WP-K).  METHOD_V3 §2.6 (K, S, J, J', normalize), §3.1 M5/M6/M11/M14/M16, §4.1.
+
+- Realization is the round-2 `realize` with the HPWL gate-side local search (`_optimize_flips`) disabled (r3 profile,
+  METHOD_V3 §3.3) and rule L1 (PORT 2): labels only change routing; the placement is never recomputed for a label set
+  and no name-based auto-bridge label is ever added.
+- Gate: the drawing is serialized to draw.io, read back, extracted and compared with the source under the round-2
+  `strict` equivalence (`graph.equivalent(c, ext, 'strict')`), inside the RoleMap rail context, up the pitch ladder
+  (rungs 0-3) and the all-label fallbacks (rungs 4-5), exactly as round-2 `agent._realize_intent`. `strict` implies
+  `nobulk` (METHOD_V3 §6.1 names `exact_nobulk` as the fallback gate; both are logged).
+- Metrics are measured on the read-back drawing (the deliverable), outside the rail context, as round 2.
+"""
+from __future__ import annotations
+
+import contextlib
+import hashlib
+import math
+
+PITCH_LADDER = [(160, 140), (200, 170), (240, 200), (300, 240)]
+
+
+@contextlib.contextmanager
+def _patched(cfg):
+    """No gate-side local search; optional 4-terminal MOS everywhere (M6 ablation)."""
+    import n2s.realize as RZ
+    orig_flips, orig_choose = RZ._optimize_flips, RZ.choose_symbol
+    RZ._optimize_flips = lambda *a, **k: None
+    if getattr(cfg, "bulk4", False):
+        from n2s.symbols import LIB
+
+        def choose4(dev, info, rails):
+            sym, pm = orig_choose(dev, info, rails)
+            if dev.kind in ("nmos", "pmos") and sym.name.endswith("3"):
+                pm = dict(pm)
+                pm["b"] = "b"
+                return LIB[f"{dev.kind}4"], pm
+            return sym, pm
+        RZ.choose_symbol = choose4
+    try:
+        yield
+    finally:
+        RZ._optimize_flips, RZ.choose_symbol = orig_flips, orig_choose
+
+
+def verify(ctx, sch, mode="strict"):
+    from n2s.drawio import read_drawio, to_drawio
+    from n2s.extract import extract
+    from n2s.graph import equivalent
+    text = to_drawio(sch)
+    ext, _ = extract(read_drawio(text))
+    return bool(equivalent(ctx.c, ext, mode)), text
+
+
+def draw(ctx, pl, labels=frozenset(), cfg=None):
+    """(sch, rung, verified, drawio_text). rung 0-3 = pitch ladder, 4 = every signal net as labels, 5 = also rail pins
+    as labels; cfg.rung0 (M14 ablation) stops after rung 0; cfg.rrr_iters sets the negotiated RRR iterations."""
+    from n2s.netlist import is_ground, is_supply, rail_context
+    from n2s.realize import realize
+    gate = getattr(cfg, "gate", "strict")
+    route_kw = {"rrr_iters": int(getattr(cfg, "rrr_iters", 4))}
+    with rail_context(ctx.rm.supply, ctx.rm.ground), _patched(cfg):
+        ladder = PITCH_LADDER[:1] if getattr(cfg, "rung0", False) else PITCH_LADDER
+        sch = text = None
+        for k, pitch in enumerate(ladder):
+            sch = realize(ctx.c, pl, ctx.st, label_nets=set(labels), pitch=pitch, route_kw=route_kw)
+            ok, text = verify(ctx, sch, gate)
+            if ok:
+                return sch, k, True, text
+        if getattr(cfg, "rung0", False):
+            return sch, 0, False, text
+        all_nets = {n for n in ctx.c.nets() if not (is_ground(n) or is_supply(n))}
+        last = (sch, text)
+        for k, rl in enumerate((False, True)):
+            sch2 = realize(ctx.c, pl, ctx.st, label_nets=all_nets, pitch=PITCH_LADDER[-1], rail_labels=rl,
+                           route_kw=route_kw)
+            ok, text2 = verify(ctx, sch2, gate)
+            if ok:
+                return sch2, len(PITCH_LADDER) + k, True, text2
+        return last[0], len(PITCH_LADDER) + 2, False, last[1]
+
+
+def g_nr(ctx, sch) -> int:
+    """Glyphs on non-supply rail nets (rails of the RoleMap that are not ground/supply by name, e.g. DC bias
+    sources drawn as R2 rails) drawn with >= 2 glyphs."""
+    from collections import Counter
+
+    from n2s.netlist import is_ground_by_name, is_supply_by_name
+    cnt = Counter(i.net for i in sch.insts.values() if i.role in ("vdd", "gnd") and i.net)
+    return sum(k for n, k in cnt.items()
+               if k >= 2 and n != "0" and not (is_ground_by_name(n) or is_supply_by_name(n)))
+
+
+def measure(ctx, sch, text, verified, rung, labels, cfg=None) -> dict:
+    """Primary outcomes on the read-back drawing. K = J + 5 hard (inf if unverified); S = K + 0.2 B + 0.001 WL +
+    1e-6 area (§2.6). hard = symbol body overlaps + wires through symbol bodies (round-2 collision counters; the
+    production ownership/collision terms of I1 D5 replace them in WP-K)."""
+    from collections import Counter
+
+    from n2s.drawio import read_drawio
+    from n2s.metrics import readability
+    from n2s.netlist import is_ground_by_name, is_supply_by_name
+    sr = read_drawio(text, name=ctx.c.name)
+    rd = readability(sr)
+    labs = Counter((i.label or "").strip().lower() for i in sr.insts.values() if i.role == "netlabel")
+    wl_labs = {n: k for n, k in labs.items() if k >= 2 and n and n != "0"
+               and not (is_ground_by_name(n) or is_supply_by_name(n))}
+    Lw = sum(wl_labs.values())
+    X = rd["crossings"]
+    B = rd["bends"]
+    WL = rd["wirelength"]
+    x0, y0, x1, y1 = sr.bounds()
+    area = max(1.0, (x1 - x0) * (y1 - y0))
+    hard = rd["symbol_overlaps"] + rd["wire_through_symbol"]
+    J = X + Lw
+    gnr = g_nr(ctx, sch)
+    K = (J + 5 * hard) if verified else math.inf
+    S = (K + 0.2 * B + 0.001 * WL + 1e-6 * area) if verified else math.inf
+    return {"X": X, "Lw": Lw, "J": J, "Jp": J + gnr, "G_nr": gnr, "B": B, "WL": round(WL, 1), "area": round(area),
+            "hard": hard, "sym_overlap": rd["symbol_overlaps"], "wire_through": rd["wire_through_symbol"],
+            "K": K, "S": S, "verified": bool(verified), "rung": rung, "n_labels": rd["n_labels"],
+            "label_nets": sorted(labels), "label_rollbacks": sorted(sch.meta.get("label_rollbacks", [])),
+            "draw_hash": hashlib.sha256(text.encode()).hexdigest()[:16]}
+
+
+def centres(sch) -> dict:
+    out = {}
+    for i in sch.insts.values():
+        if i.role == "device" and i.dev:
+            out[i.dev] = (i.x + i.sym.w / 2.0, i.y + i.sym.h / 2.0)
+    return out
+
+
+def needs_mirror(cen, direction) -> bool:
+    xin = [cen[d][0] for d in direction.seeds if d in cen]
+    xout = [cen[d][0] for d in direction.sinks if d in cen]
+    if not xin or not xout:
+        return False
+    return sum(xin) / len(xin) > sum(xout) / len(xout)
+
+
+def mirror_schematic(sch):
+    """Geometric horizontal reflection about a grid-aligned axis; symbols get flipH toggled (pins follow), text is
+    not mirrored (draw.io keeps text upright; label alignment follows flipH)."""
+    import copy
+
+    from n2s.route import G
+    s2 = copy.deepcopy(sch)
+    xs = []
+    for i in s2.insts.values():
+        xs += [i.x, i.x + i.sym.w]
+    for w in s2.wires:
+        xs += [p[0] for p in w.pts]
+    for (x, y, n) in s2.dots.values():
+        xs.append(x)
+    if not xs:
+        return s2
+    A = min(xs) + max(xs)
+    A -= A % G
+    for i in s2.insts.values():
+        i.x = A - i.x - i.sym.w
+        i.flipH = not i.flipH
+    for w in s2.wires:
+        w.pts = [(A - x, y) for x, y in w.pts]
+    for k, (x, y, n) in list(s2.dots.items()):
+        s2.dots[k] = (A - x, y, n)
+    s2.meta = dict(s2.meta, normalized_mirror=True)
+    return s2
+
+
+def normalize(ctx, sch, direction, cfg=None):
+    """M16: mirror the routed drawing horizontally iff the mean x of the direction's seed devices exceeds that of its
+    sinks; re-verified on the emitted file. Returns (sch, text or None, mirrored, ok)."""
+    from n2s.netlist import rail_context
+    if direction is None or not needs_mirror(centres(sch), direction):
+        return sch, None, False, True
+    s2 = mirror_schematic(sch)
+    with rail_context(ctx.rm.supply, ctx.rm.ground):
+        ok, text = verify(ctx, s2, getattr(cfg, "gate", "strict"))
+    if not ok:
+        return sch, None, False, False
+    return s2, text, True, True
+
+
+def kendall_b(a, b):
+    from scipy.stats import kendalltau
+    if len(a) < 2 or len(set(a)) < 2 or len(set(b)) < 2:
+        return 0.0
+    t = kendalltau(a, b, variant="b").statistic
+    return 0.0 if (t is None or math.isnan(t)) else float(t)
+
+
+def agree(cen, order_sem, mirrored=False) -> float:
+    """Kendall tau-b between device x-centres in the normalized drawing and the semantic rank."""
+    common = sorted(d for d in order_sem if d in cen)
+    xs = [(-cen[d][0] if mirrored else cen[d][0]) for d in common]
+    return kendall_b(xs, [order_sem[d] for d in common])
+
+
+def tau_designer(sch, ref):
+    """(tau_x, tau_y, tau) against a designer drawing (devices by name); None where undefined (< 3 common devices or
+    a constant reference axis). Own-slot chance is 0."""
+    from scipy.stats import kendalltau
+    g, r = centres(sch), centres(ref)
+    common = sorted(set(g) & set(r))
+    out = []
+    for ax in (0, 1):
+        rv = [r[k][ax] for k in common]
+        gv = [g[k][ax] for k in common]
+        if len(common) < 3 or len(set(rv)) < 2:
+            out.append(None)
+            continue
+        if len(set(gv)) < 2:
+            out.append(0.0)
+            continue
+        t = kendalltau(gv, rv, variant="b").statistic
+        out.append(0.0 if (t is None or math.isnan(t)) else float(t))
+    tx, ty = out
+    tm = (tx + ty) / 2.0 if (tx is not None and ty is not None) else None
+    return tx, ty, tm
+
+
+__all__ = ["PITCH_LADDER", "verify", "draw", "measure", "g_nr", "centres", "needs_mirror", "mirror_schematic",
+           "normalize", "agree", "tau_designer", "kendall_b"]
