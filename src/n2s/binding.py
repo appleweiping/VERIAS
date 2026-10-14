@@ -282,8 +282,9 @@ def _scan(model) -> tuple:
 
 
 def _bare_copy(model, cells) -> str:
-    """The page as an mxfile with bare mxCells (object wrappers unwrapped, id and label moved onto the cell, n2s_net
-    of a wrapped wire exposed as the n2snet style key), so any reader that keys cells by mxCell@id sees every cell."""
+    """The page as an mxfile with bare mxCells (object wrappers unwrapped, id and label moved onto the cell, the
+    round-3 hidden wire net `n2s_net` exposed as the round-2 `n2snet` style key), so any reader that keys cells by
+    mxCell@id sees every cell and every hidden wire net."""
     out_root = _XET.Element("root")
     groot = model.find("root")
     inner_ids = set()
@@ -305,6 +306,14 @@ def _bare_copy(model, cells) -> str:
                 c.append(ch)
             out_root.append(c)
         elif el.tag == "mxCell" and id(el) not in inner_ids and el.get("id") is not None:
+            st = el.get("style") or ""
+            m = re.search(r"(?:^|;)n2s_net=([^;]*)", st)
+            if m and el.get("edge") == "1" and "n2snet=" not in st:
+                c = _XET.Element("mxCell", dict(el.attrib))
+                for ch in el:
+                    c.append(ch)
+                c.set("style", st + ("" if st.endswith(";") else ";") + f"n2snet={m.group(1)};")
+                el = c
             out_root.append(el)
     gm = _XET.Element("mxGraphModel")
     gm.append(out_root)
@@ -403,7 +412,7 @@ def _view_from_text(text: str, name: str) -> _View:
     issues = []
     marked = any(c.role for c in cells.values())
     mode = "n2s" if (header or marked) else "foreign"
-    if compressed or len(models) > 1 or any(c.wrapped for c in cells.values()):
+    if compressed or len(models) > 1 or any(c.wrapped or (c.edge and "n2s_net" in c.style) for c in cells.values()):
         sch = read_drawio(_bare_copy(model, cells), name=name)
     else:
         sch = read_drawio(text, name=name)
@@ -570,11 +579,13 @@ def _build(view: _View, keyfn, textless_name):
         elif r:
             resolved[g] = keyfn(r)
     junctions = [(("dot", did), (x, y)) for did, (x, y, *_r) in view.dots.items()]
-    for hp in view.hports:
+    hport_names = {}                     # hports (I6 §4.13) are junctions whose visible name anchors their own net;
+    for hp in view.hports:               # they never connect by name (the quotient check binds them per container)
         k = ("hport", getattr(hp, "id", id(hp)))
+        uf.find(k)
         junctions.append((k, (getattr(hp, "x", 0), getattr(hp, "y", 0))))
         if getattr(hp, "net", None):
-            uf.union(k, ("name", keyfn(hp.net)))
+            hport_names[k] = keyfn(hp.net)
     segs = []
     for k, w in enumerate(view.wires):
         uf.find(("w", k))
@@ -611,6 +622,8 @@ def _build(view: _View, keyfn, textless_name):
             net.textless[key[1]] += 1
             if key[1] in resolved:
                 net.names.add(resolved[key[1]])
+        elif key[0] == "hport" and key in hport_names:
+            net.names.add(hport_names[key])
         elif key[0] == "pin":
             it = by_item.get(key[1])
             if it is None:
@@ -1020,6 +1033,35 @@ def required_names(ref) -> tuple:
             n for n in nets if classify_port(n) in ("in", "out", "bias", "clk") and k(n) not in rail_keys
             and origin.get(n) not in ("hier", "generated")))]
     return ports, dict(sorted(rails.items())), src
+
+
+def effective_interface(ref):
+    """The interface the drawing is checked against, as one netlist.Interface (I2 §3.7): `ref.interface` completed
+    with the declared top-cell ports of the round-2 parser (`Circuit.ports`), else the inferred ports, and with every
+    required rail (declared, name class, rail-like bulk / declared-port names) as a RailDecl. Generators that draw
+    the interface (realize, ELK, annotate) and railspec calls use it, so what is drawn and what is required agree
+    while the parser (WP-A) does not fill `Circuit.interface` yet. Returns a new Interface; `ref` is unchanged."""
+    import dataclasses
+
+    from .netlist import Interface, PortDecl
+    base = getattr(ref, "interface", None) or Interface()
+    ports, rails, src = required_names(ref)
+    decl = {railspec.key(p.name, base): p for p in (base.ports or [])}
+    out_ports = []
+    for i, p in enumerate(ports):
+        q = decl.get(railspec.key(p.name, base))
+        out_ports.append(q if q is not None else PortDecl(p.name, i, p.direction, p.role, src))
+    rail_ports = []
+    if src != "inferred":                      # rail-like declared ports keep their place in the declared order
+        for n, r in rails.items():
+            if r.source == "declared":
+                role = {"ground": "ground", "supply": "supply", "negsupply": "negsupply"}.get(r.kind, "supply")
+                rail_ports.append(PortDecl(n, len(out_ports) + len(rail_ports), None, role, "declared"))
+    all_rails = dict(base.rails or {})
+    for n, r in rails.items():
+        all_rails.setdefault(n, r)
+    source = base.source if (base.ports or base.rails) else ("declared" if src != "inferred" else "inferred")
+    return dataclasses.replace(base, ports=out_ports + rail_ports, rails=all_rails, source=source)
 
 
 # =================================================================================================== verify

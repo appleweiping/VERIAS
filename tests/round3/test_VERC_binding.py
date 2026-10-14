@@ -333,6 +333,11 @@ def test_legacy_hidden_wire_nets_are_reported_and_enforced_with_a_header():
     assert hdr != scr, "fixture: no root cell"
     v = verify_file(c, hdr)
     assert v.stats["header"] and not v.verified and "HiddenVisibleMismatch" in codes(v)
+    r3 = hdr.replace("n2snet=", "n2s_net=")               # the round-3 key spelling on bare wire cells
+    v = verify_file(c, r3)
+    assert not v.verified and "HiddenVisibleMismatch" in codes(v)
+    assert verify_file(c, re.sub(r'<mxCell id="0"\s*/>', '<object id="0" n2s_version="3"><mxCell/></object>',
+                                 txt, count=1).replace("n2snet=", "n2s_net=")).verified
 
 
 def test_untyped_text_is_never_an_anchor_and_never_connects():
@@ -449,6 +454,19 @@ def test_foreign_file_typing_rule():
     assert v.verified, ([i.code for i in v.errors()], v.stats["cause"])
 
 
+def test_type_cells_and_case_collision():
+    c, txt = drawing(OTA)
+    pa = point_of(txt, "vinp")
+    t = txt.replace("</root>", note("u1", "see note", pa) + "</root>")
+    roles = binding.type_cells(t)
+    assert roles["u1"] == "annot" and roles["dev_M1"] == "device"
+    assert {r for r in roles.values()} >= {"device", "port", "vdd", "gnd", "annot"}
+    ref = copy.deepcopy(c)
+    ref.devices.append(Device("R9", "res", {"p": "VOUT", "n": "vout"}))   # 'VOUT' and 'vout' collide in SPICE
+    v = verify_file(ref, txt)
+    assert not v.sound and "CaseCollision" in codes(v)
+
+
 def test_schematic_input_and_source_text():
     c = parse_netlist(OTA, "ota")
     sch, st, pl = generate(c, time_limit=5.0, seed=0)
@@ -515,6 +533,22 @@ def test_required_names_declared_interface_and_rail_like_ports():
                                    PortDecl("vout", 1, "out", "signal", "declared")])
     ports, rails, src = required_names(c)
     assert [p.name for p in ports] == ["vinp", "vout"] and src == "declared"
+
+
+def test_effective_interface_is_what_must_be_drawn():
+    from n2s.datasets import load_spice_top
+    c = load_spice_top(RING, "ring")
+    eff = binding.effective_interface(c)
+    sig = [p.name for p in eff.ports if p.role == "signal"]
+    assert sig == ["vctl", "vo"] and eff.source == "declared"
+    assert railspec.rail_class("vssx", eff) == "ground" and railspec.rail_class("vccx", eff) == "supply"
+    assert railspec.rail_text("vssx", eff) == ("gnd", "vssx", None)
+    c.interface = eff                                     # idempotent: the same required names
+    assert [p.name for p in required_names(c)[0]] == ["vctl", "vo"] and {"vccx", "vssx"} <= set(required_names(c)[1])
+    ota = parse_netlist(OTA, "ota")
+    e2 = binding.effective_interface(ota)
+    assert [p.name for p in e2.ports] == ["vbias", "vinn", "vinp", "vout"] and e2.source == "inferred"
+    assert ota.interface.ports == []                      # the reference is not modified
 
 
 def test_port_direction_mismatch_when_both_sides_declare():
