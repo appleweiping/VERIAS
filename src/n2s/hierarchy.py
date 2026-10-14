@@ -614,21 +614,25 @@ def _min_cut(macs, by, rm, kmax, sigs=None):
         s = _CpSolver()
         s.parameters.num_workers = 1
         s.parameters.random_seed = 0
-        s.parameters.max_deterministic_time = 2.0
+        s.parameters.max_deterministic_time = 0.5 if len(macs) > 24 else 2.0
         st = s.Solve(m)
         if st in (cp_model.OPTIMAL, cp_model.FEASIBLE):
             sol = [s.Value(v) for v in x]
             if st == cp_model.OPTIMAL and sigs is not None:
                 opt = int(round(s.ObjectiveValue()))
                 m.Add((total + 1) * sum(cut) + imb <= opt)
+                spent = 0.0
                 for sg in sorted(set(sigs)):
                     cls = [x[i] for i in range(len(macs)) if sigs[i] == sg]
+                    if len(cls) == len(macs) or spent > 3.0:      # nothing to decide / tie-break budget used up
+                        break
                     m.Minimize(sum(cls))
                     s2 = _CpSolver()
                     s2.parameters.num_workers = 1
                     s2.parameters.random_seed = 0
-                    s2.parameters.max_deterministic_time = 1.0
+                    s2.parameters.max_deterministic_time = 0.5
                     st2 = s2.Solve(m)
+                    spent += s2.ResponseProto().deterministic_time
                     if st2 != cp_model.OPTIMAL:
                         break
                     sol = [s2.Value(v) for v in x]
