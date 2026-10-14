@@ -7,6 +7,10 @@ does log per-pair milliseconds, but scripts/analyze_human_study.py discards them
 Krippendorff's alpha and judge kappa. Nothing has been collected yet (no human_study/responses/).
 
 These tests assert the CORRECT behaviour and therefore fail on the current code / instrument.
+
+RETIRED (tests/round3/ACCEPTANCE.md S8/S9; ROUND3_DECISIONS.md U2): the human comprehension study is not run, so the
+human-study instrument is not built. The assertions that carry over to the VLM task battery (task ground truth from the
+netlist or annotation, accuracy per condition) live in tests/round3/test_EVALA_vlm_battery.py.
 """
 from __future__ import annotations
 
@@ -17,6 +21,8 @@ import sys
 from pathlib import Path
 
 import pytest
+
+pytestmark = pytest.mark.skip(reason="retired: ROUND3_DECISIONS U2")
 
 TASKS = {"trace_connection", "identify_diff_pair", "trace_feedback", "signal_path", "locate_error"}
 

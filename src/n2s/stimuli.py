@@ -155,9 +155,10 @@ def _check(c, before: Schematic, after: Schematic, new_labels, own_net=None):
                     raise StimulusError(f"label {lab.label} box touches a wire of {w.net}")
 
 
-def _blocked_and_reserved(sch: Schematic, c, net: str):
-    """Grid cells a new label (and its stub) must avoid: symbol bodies, text boxes, existing labels, every remaining
-    wire, and the exit cells of other nets' pins (as realize.avoid(net))."""
+def _blocked_and_reserved(sch: Schematic, c, net: str, reserve_pins: bool = False):
+    """Grid cells a new label (and its stub) must avoid: symbol bodies, text boxes, existing labels and every remaining
+    wire; with reserve_pins also the exit cells of other nets' pins (realize.avoid(net); redundant in a fully routed
+    drawing, where those cells already hold the pins' wires)."""
     from .realize import _block_box, _block_inst, _escape, _label_box
     from .route import DIRS
     blocked = set()
@@ -173,6 +174,8 @@ def _blocked_and_reserved(sch: Schematic, c, net: str):
                 x = a[0] + (b[0] - a[0]) * s / n
                 y = a[1] + (b[1] - a[1]) * s / n
                 blocked.add((int(round(x)) // G, int(round(y)) // G))
+    if not reserve_pins:
+        return blocked
     by = {d.name: d for d in c.devices}
     for inst in sch.insts.values():
         if inst.role != "device" or inst.dev not in by:
@@ -190,16 +193,12 @@ def _blocked_and_reserved(sch: Schematic, c, net: str):
 
 
 # ----------------------------------------------------------------------------------------------------- label_net
-def label_net(sch: Schematic, c, net: str) -> Schematic:
-    """`net`'s wire tree, junction dots and old name labels removed; one net label per device pin on the net, placed
-    as realize.py places label-net labels (stub along the pin's escape direction, text continuing the stub, all
-    positions free of symbols, text and other wires). Port symbols stay and connect by name. Raises StimulusError
-    if a pin has no free label position or the result is not exact."""
-    from .netlist import is_ground, is_supply
-    from .realize import _cell, _escape, _place_label
-    from .route import Terminal
-    if is_ground(net) or is_supply(net):
-        raise StimulusError("rails are drawn with rail symbols, not labels")
+def _device_positions(sch: Schematic):
+    return {i.dev: (i.x, i.y, i.flipH, i.flipV) for i in sch.insts.values() if i.role == "device"}
+
+
+def _strip_net(sch: Schematic, net: str) -> Schematic:
+    """Copy of `sch` without `net`'s wires (tree and label stubs), its junction dots and its net labels."""
     out = copy.deepcopy(sch)
     removed = [w for w in out.wires if _same(w.net, net)]
     out.wires = [w for w in out.wires if not _same(w.net, net)]
@@ -210,6 +209,50 @@ def label_net(sch: Schematic, c, net: str) -> Schematic:
             del out.dots[did]
     for iid in [i.id for i in out.insts.values() if i.role == "netlabel" and _same(i.label, net)]:
         del out.insts[iid]
+    return out
+
+
+def _label_net_like(sch: Schematic, out: Schematic, c, net: str, like: Schematic) -> Schematic:
+    """label_net with the labels and stubs of `net` copied from the C1 drawing `like` (same placement required)."""
+    if _device_positions(like) != _device_positions(sch):
+        raise StimulusError("the reference drawing has a different placement")
+    labs = [i for i in like.insts.values() if i.role == "netlabel" and _same(i.label, net)]
+    if len(labs) < 2:
+        raise StimulusError(f"net {net!r} is not drawn as labels in the reference drawing")
+    new = []
+    for k, i in enumerate(sorted(labs, key=lambda x: x.id)):
+        lab = copy.deepcopy(i)
+        lab.id = f"lnl{k}_{lab.id}"
+        while lab.id in out.insts:
+            lab.id += "_"
+        out.add(lab)
+        new.append(lab)
+    for k, w in enumerate(x for x in like.wires if _same(x.net, net)):
+        out.wires.append(Wire(net=f"{_base(w.net)}@{k}", pts=list(w.pts)))
+    if net_crossings(out, net):
+        raise StimulusError("a copied label stub crosses another wire")
+    _check(c, sch, out, new)
+    out.meta = dict(out.meta)
+    out.meta.setdefault("edits", []).append({"op": "label_net", "net": net, "labels": [i.id for i in new],
+                                            "positions": "like"})
+    return out
+
+
+def label_net(sch: Schematic, c, net: str, like: Schematic | None = None) -> Schematic:
+    """`net`'s wire tree, junction dots and old name labels removed; one net label per device pin on the net. With
+    `like` (the C1 drawing of the same placement) the labels and stubs are copied from it ("at the C1 label
+    position"); otherwise they are placed as realize.py places label-net labels (stub along the pin's escape
+    direction, text continuing the stub, positions free of symbols, text and other wires). Port symbols stay and
+    connect by name. Raises StimulusError if a pin has no free label position, a copied stub would cross or touch
+    another wire, or the result is not exact."""
+    from .netlist import is_ground, is_supply
+    from .realize import _cell, _escape, _place_label
+    from .route import Terminal
+    if is_ground(net) or is_supply(net):
+        raise StimulusError("rails are drawn with rail symbols, not labels")
+    out = _strip_net(sch, net)
+    if like is not None:
+        return _label_net_like(sch, out, c, net, like)
     blocked = _blocked_and_reserved(out, c, net)
     by = {d.name: d for d in c.devices}
     terms = []
