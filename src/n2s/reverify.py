@@ -883,7 +883,8 @@ def _reverify_sch(text: str, src, sim: bool) -> Report:
         try:
             from .simcheck import sim_agree
             from .eda.spice_out import write_spice
-            lint["sim"] = sim_agree(write_spice(src), ren.meta.get("xschem_netlist", ""))
+            src_deck = (getattr(src, "meta", None) or {}).get("source_text") or write_spice(src)
+            lint["sim"] = sim_agree(src_deck, ren.meta.get("xschem_netlist", ""), rename=ren.meta.get("net_rename"))
             if not lint["sim"].get("agree", False):
                 _issue(issues, "AttrMismatch", None, None, f"ngspice disagrees: {lint['sim'].get('worst')}")
         except Exception as e:  # noqa: BLE001

@@ -829,7 +829,8 @@ def parse_xschem_netlist(text: str, sidecar: dict | None = None, name: str | Non
                        for i, p in enumerate(ports)]
     c.meta = dict(getattr(c, "meta", None) or {})
     c.meta.update({"xschem_netlist": text, "xschem_globals": [rename.get(g, g) for g in globs],
-                   "renetlist": report, "source_sha256": side.get("source_sha256")})
+                   "renetlist": report, "net_rename": {k: v for k, v in rename.items() if k != v},
+                   "source_sha256": side.get("source_sha256")})
     if side.get("ir_name"):
         c.name = side["ir_name"]
     return c
