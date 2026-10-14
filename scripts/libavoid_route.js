@@ -55,10 +55,6 @@ function mst(points) {
   return pairs;
 }
 
-function enumValue(e) {
-  return e && typeof e === "object" && "value" in e ? e.value : e;
-}
-
 async function main() {
   const job = JSON.parse(await readStdin());
   const t0 = process.hrtime.bigint();
@@ -68,27 +64,47 @@ async function main() {
   const A = AvoidLib.getInstance();
   const router = new A.Router(A.RouterFlag.OrthogonalRouting.value);
   const params = Object.assign({ shapeBufferDistance: 10, idealNudgingDistance: 10, segmentPenalty: 50 }, job.params || {});
+  // embind enums are passed as the enum OBJECTS (passing `.value` silently sets a different parameter in this build:
+  // checked 2026-10-15, shapeBufferDistance via `.value` left routes hugging the shapes)
   for (const [k, v] of Object.entries(params)) {
     if (A.RoutingParameter[k] === undefined) throw new Error("unknown routing parameter " + k);
-    router.setRoutingParameter(enumValue(A.RoutingParameter[k]), Number(v));
+    router.setRoutingParameter(A.RoutingParameter[k], Number(v));
   }
-  const options = Object.assign({ nudgeOrthogonalSegmentsConnectedToShapes: true,
+  // segments attached to pins are NOT nudged: nudging moves the end segment off the pin (the pin is a fixed point of
+  // the drawing); parallel segments elsewhere are nudged apart (idealNudgingDistance = the 10 px grid)
+  const options = Object.assign({ nudgeOrthogonalSegmentsConnectedToShapes: false,
                                   nudgeOrthogonalTouchingColinearSegments: true }, job.options || {});
   for (const [k, v] of Object.entries(options)) {
     if (A.RoutingOption[k] === undefined) throw new Error("unknown routing option " + k);
-    router.setRoutingOption(enumValue(A.RoutingOption[k]), Boolean(v));
+    router.setRoutingOption(A.RoutingOption[k], Boolean(v));
   }
-  const pinEnd = new Map();     // pid -> {shape, cls, x, y}
+  const pinEnd = new Map();     // pid -> {shape, x0, y0, x, y, dir, cls}
+  const keep = [];              // keep every embind object reachable until the router is deleted
   let cls = 0;
+  const perConnector = job.pin_mode === "per_connector";
   for (const s of job.shapes || []) {
     const [x0, y0, x1, y1] = s.box;
     const shape = new A.ShapeRef(router, new A.Rectangle(new A.Point(x0, y0), new A.Point(x1, y1)));
+    keep.push(shape);
     for (const p of s.pins || []) {
-      cls += 1;
-      const pin = new A.ShapeConnectionPin(shape, cls, p.x - x0, p.y - y0, false, 0, DIRS[p.dir] || 15);
-      pin.setExclusive(false);
-      pinEnd.set(p.pid, { shape, cls, x: p.x, y: p.y });
+      const e = { shape, x0, y0, x: p.x, y: p.y, dir: p.dir, cls: 0 };
+      if (!perConnector) {
+        cls += 1;
+        const pin = new A.ShapeConnectionPin(shape, cls, p.x - x0, p.y - y0, false, 0, DIRS[p.dir] || 15);
+        pin.setExclusive(false);           // one pin per terminal, shared by every connector of the terminal
+        keep.push(pin);
+        e.cls = cls;
+      }
+      pinEnd.set(p.pid, e);
     }
+  }
+  function connEnd(e) {
+    if (!perConnector) return new A.ConnEnd(e.shape, e.cls);
+    cls += 1;
+    const pin = new A.ShapeConnectionPin(e.shape, cls, e.x - e.x0, e.y - e.y0, false, 0, DIRS[e.dir] || 15);
+    pin.setExclusive(false);
+    keep.push(pin);
+    return new A.ConnEnd(e.shape, cls);
   }
   for (const [x0, y0, x1, y1] of job.obstacles || []) {
     new A.ShapeRef(router, new A.Rectangle(new A.Point(x0, y0), new A.Point(x1, y1)));
@@ -99,7 +115,7 @@ async function main() {
     for (const [i, j] of mst(pts)) {
       const a = pinEnd.get(net.pins[i]);
       const b = pinEnd.get(net.pins[j]);
-      const c = new A.ConnRef(router, new A.ConnEnd(a.shape, a.cls), new A.ConnEnd(b.shape, b.cls));
+      const c = new A.ConnRef(router, connEnd(a), connEnd(b));
       conns.push([ni, net.pins[i], net.pins[j], c]);
     }
   });
