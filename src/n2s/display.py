@@ -644,17 +644,50 @@ class LineCheck:
         return not self.reasons
 
 
+class _Grid:
+    """Uniform bucket grid over axis-aligned boxes (G5 candidate lookup)."""
+
+    def __init__(self, size: float = 64.0):
+        self.size, self.cells = size, {}
+
+    def _span(self, b):
+        s = self.size
+        return range(int(math.floor(b[0] / s)), int(math.floor(b[2] / s)) + 1), \
+            range(int(math.floor(b[1] / s)), int(math.floor(b[3] / s)) + 1)
+
+    def add(self, b, item):
+        xs, ys = self._span(b)
+        for i in xs:
+            for j in ys:
+                self.cells.setdefault((i, j), []).append(item)
+
+    def query(self, b):
+        xs, ys = self._span(b)
+        seen, out = set(), []
+        for i in xs:
+            for j in ys:
+                for it in self.cells.get((i, j), ()):
+                    if id(it) not in seen:
+                        seen.add(id(it))
+                        out.append(it)
+        return out
+
+
 def check_lines(scene: Scene) -> dict:
     """{cell id: [LineCheck]} for every text cell of the scene (G1-G6 per line)."""
     out = {}
-    allboxes = []
     per_cell = {}
+    gtext, gseg, gbody = _Grid(), _Grid(), _Grid()
     for t in scene.texts:
         bxs = line_boxes(t)
         per_cell[t.id] = bxs
-        if bxs:
-            allboxes.extend((t.id, b) for b in bxs)
-    segs = [(p, q) for pl in scene.wires for p, q in zip(pl, pl[1:])]
+        for b in bxs or ():
+            gtext.add(b, (t.id, b))
+    for pl in scene.wires:
+        for p, q in zip(pl, pl[1:]):
+            gseg.add((min(p[0], q[0]), min(p[1], q[1]), max(p[0], q[0]), max(p[1], q[1])), (p, q))
+    for bid, rb in scene.bodies.items():
+        gbody.add(rb, (bid, rb))
     for t in scene.texts:
         res = []
         h1 = g1_hidden(t)
@@ -686,17 +719,17 @@ def check_lines(scene: Scene) -> dict:
                 sb = (b[0] + tol, b[1] + tol, b[2] - tol, b[3] - tol)
                 if sb[0] < sb[2] and sb[1] < sb[3]:
                     hit = None
-                    for (p, q) in segs:
+                    for (p, q) in gseg.query(sb):
                         if _seg_hits_rect(p, q, sb):
                             hit = "wire"
                             break
                     if not hit:
-                        for bid, rb in scene.bodies.items():
+                        for bid, rb in sorted(gbody.query(sb)):
                             if bid != t.id and _overlap(sb, rb):
                                 hit = f"symbol {bid}"
                                 break
                     if not hit:
-                        for cid, ob in allboxes:
+                        for cid, ob in sorted(gtext.query(sb)):
                             if cid != t.id and _overlap(sb, ob):
                                 hit = f"text of {cid}"
                                 break
