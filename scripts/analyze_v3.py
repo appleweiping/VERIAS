@@ -164,7 +164,7 @@ def cmd_gold(a):
         if pr:
             out["align"][it["id"]] = {"pairs": pr, "split": D.p0_split(it["id"])}
     try:
-        lt = D.circuits_ltspice(opaque=False)
+        lt = D.circuits_ltspice(opaque=False, reader=a.lt_reader)
     except Exception as e:  # noqa: BLE001
         lt = []
         out["ltspice_error"] = f"{type(e).__name__}: {e}"
@@ -188,7 +188,7 @@ def cmd_gold(a):
 def _set_items(name):
     from n2s import datasets as D
     if name == "ltspice":
-        return D.circuits_ltspice(opaque=False)
+        return D.circuits_ltspice(opaque=False, reader="weave_fixed")
     if name == "nsx_dev":
         items = D.nsx_dev(opaque=False)
         for it in items:
@@ -313,6 +313,7 @@ def main(argv=None):
     s.set_defaults(fn=cmd_nsx_dev)
     s = sub.add_parser("gold")
     s.add_argument("--nsx-report", default=None)
+    s.add_argument("--lt-reader", default="weave_fixed", choices=["r2", "weave_fixed", "read_asc"])
     s.add_argument("--out", required=True)
     s.set_defaults(fn=cmd_gold)
     s = sub.add_parser("agreement")

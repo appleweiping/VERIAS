@@ -211,7 +211,8 @@ Supply per MVP stratum under the caps, without randomness (`draw.py --capacity`)
 - X: crossings;
 - **J = X + Lw** (headline; a label symbol counts as one crossing);
 - B: bends;
-- τ: Kendall τ-b against the designer drawing; MP: mirrored-pair F1;
+- τ: Kendall τ-b against the designer drawing; MP: mirrored-pair F1 (pairs drawn mirror-symmetric by pin geometry,
+  against the pairs the designer drew mirrored in the accepted reference);
 - V: `verified` rate (ITT);
 - runtime.
 
@@ -244,7 +245,9 @@ Supply per MVP stratum under the caps, without randomness (`draw.py --capacity`)
 - Outcome log((1 + X_a) / (1 + X_b)) by ITT with bounds.
 
 **6.5 Designer agreement.**
-- Mean τ-b (mean of axes; exact chance 0 under own-slot permutation) against the accepted designer drawing.
+- Mean τ-b (mean of axes; exact chance 0 under own-slot permutation) against the accepted designer drawing; τ_x and
+  τ_y are reported separately. Device names of a drawing made from the C-raw input are mapped back to the designer's
+  through the condition's rename map (renumbered auto-numbered names).
 - Contrasts: ANCHOR-v3 vs Z\*; ANCHOR-v3 vs Weave and vs ELK (Holm over 2).
 - Each method's own-slot permutation p-value.
 - **Ceiling:** the human-human value on the ceiling pool, with CI and the ratio to the ceiling, only if ≥ 6 ceiling
@@ -287,8 +290,9 @@ evidence.
 
 **A reference drawing is accepted** (mechanical screen only) if:
 - the frozen reader's extraction equals xschem's on topology, device class, W, L, nf and m/mult;
-- its pin coordinates equal xschem's;
-- `wired_pin_share` ≥ 0.5.
+- its pin coordinates match xschem's: every device pin's coordinate, as read, lies on a wire (end point or segment), a
+  junction, a label or another pin of the net that xschem's netlister assigns to that pin (METHOD_V3 §4.4);
+- `wired_pin_share` ≥ 0.5 (share of device pins attached to at least one wire segment).
 
 Rejected references form their own stratum. Hierarchical cells are excluded from §6.5.
 
