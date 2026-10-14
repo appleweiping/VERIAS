@@ -230,6 +230,25 @@ def _flag_asc(c: Circuit, text: str) -> list:
     return dirs
 
 
+def fix_asc_mirror(sch):
+    """Undo the double mirror of baselines.weave.asc_to_schematic on a human LTspice drawing: for a mirrored symbol
+    (rotation code M0/M90/M180/M270) it stores pins and artwork already mirrored *and* sets Inst.flipH, so pin_xy and
+    the renderer mirror a second time (the pins then miss the wires: the round-2 loader rejects all 14 such drawings
+    with 'unattached pins'). Clearing flipH on those device instances makes pin_xy equal the drawn geometry; the
+    original flag is kept in inst.attrs['asc_mirrored']. Returns sch."""
+    for inst in sch.insts.values():
+        if inst.role == "device" and inst.flipH:
+            inst.attrs = dict(inst.attrs or {}, asc_mirrored=True)
+            inst.flipH = False
+    return sch
+
+
+def asc_reference(text: str, name: str = "asc"):
+    """Human LTspice drawing as a reference Schematic with true pin geometry (weave reader + fix_asc_mirror)."""
+    from .baselines.weave import asc_to_schematic
+    return fix_asc_mirror(asc_to_schematic(text, name))
+
+
 def _read_asc_available() -> bool:
     try:
         from .eda.ltspice import read_asc
@@ -246,12 +265,14 @@ def circuits_ltspice(*, opaque: bool | None = None, with_rejects: bool = False, 
     Keep circuits drawn only with basic symbols; the netlist is extracted from the human drawing,
     which also serves as the human reference layout ('ref_schematic').
 
-    reader: 'r2' (round-2 Weave-symbol reader + extract; default under profile r2) or 'read_asc' (WP-E's
-    eda.ltspice.read_asc with values, K and directives; default under N2S_PROFILE=r3 once it is implemented).
+    reader: 'r2' (round-2 Weave-symbol reader + extract; default under profile r2), 'weave_fixed' (the same reader
+    with mirrored symbols read with their true pin geometry, fix_asc_mirror: the round-2 reader rejects every drawing
+    that uses a mirrored symbol) or 'read_asc' (WP-E's eda.ltspice.read_asc with values, K and directives). Default
+    under N2S_PROFILE=r3: 'read_asc' once it is implemented, else 'weave_fixed'.
     K couplings and .function definitions are flagged (`requires`), never dropped silently."""
     opaque = _r3_default() if opaque is None else opaque
     if reader is None:
-        reader = "read_asc" if (_r3_default() and _read_asc_available()) else "r2"
+        reader = ("read_asc" if _read_asc_available() else "weave_fixed") if _r3_default() else "r2"
     from .baselines.weave import asc_to_schematic
     from .extract import extract
     out, rej = [], []
@@ -266,6 +287,8 @@ def circuits_ltspice(*, opaque: bool | None = None, with_rejects: bool = False, 
                 c, sch = read_asc(text, cid)
             else:
                 sch = asc_to_schematic(text, p.stem)
+                if reader == "weave_fixed":
+                    fix_asc_mirror(sch)
         except Exception as e:  # noqa: BLE001
             rej.append({"id": cid, "path": str(p), "reason": f"read error: {type(e).__name__}: {e}"})
             continue
@@ -952,7 +975,7 @@ def align_gold_pairs(item: dict, gold: dict | None = None) -> list:
 
 
 __all__ = ["size_tier", "analoggenie", "declare_ag_ground", "stratified", "load_spice_top", "align", "handmade",
-           "circuits_ltspice", "asc_directives", "write_manifest", "load", "spice_ports", "make_condition",
+           "circuits_ltspice", "asc_directives", "fix_asc_mirror", "asc_reference", "write_manifest", "load", "spice_ports", "make_condition",
            "renumber_auto_names", "anonymize", "anonymize_r2", "anon_set", "anon_set_r2", "p0_split", "nsx_dev",
            "nsx_reference", "nsx_locked", "align_const_pairs", "align_gold", "align_gold_pairs", "designer_pairs",
            "CONDITIONS"]

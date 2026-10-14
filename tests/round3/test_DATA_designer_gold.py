@@ -156,10 +156,34 @@ SYMATTR InstName R1
     (0, "R0", 224, "R0", False),         # translated copy: not mirrored
 ])
 def test_ltspice_designer_mirror_pairs_from_pins(x1, c1, x2, c2, pair):
-    from n2s.baselines.weave import asc_to_schematic
-    sch = asc_to_schematic(ASC.format(x1=x1, c1=c1, x2=x2, c2=c2), "fixture")
+    sch = D.asc_reference(ASC.format(x1=x1, c1=c1, x2=x2, c2=c2), "fixture")
     got = D.designer_pairs({"ref_schematic": sch, "circuit": None})
     assert (got == [["M1", "M2"]]) is pair, got
+
+
+@pytest.mark.skipif(not WEAVE.exists(), reason="Weave symbol table only on pw-server")
+def test_round2_weave_reader_double_mirrors_pins_and_fix_asc_mirror_restores_them():
+    """baselines.weave.asc_to_schematic stores a mirrored symbol's pins already mirrored and also sets flipH, so
+    pin_xy mirrors twice; fix_asc_mirror reads the drawn geometry (the pins land on the drawing's own wire ends)."""
+    from n2s.baselines.weave import asc_to_schematic
+    asc = ASC.format(x1=0, c1="R0", x2=224, c2="M0") + "WIRE 176 0 176 -64\n"     # wire on M2's mirrored drain
+    raw, fixed = asc_to_schematic(asc, "f"), D.asc_reference(asc, "f")
+    m2r = next(i for i in raw.insts.values() if i.dev == "M2")
+    m2f = next(i for i in fixed.insts.values() if i.dev == "M2")
+    wire_end = (176 * 0.625, 0.0)
+    assert m2f.pin_xy("d") == pytest.approx(wire_end) and m2r.pin_xy("d") != pytest.approx(wire_end)
+
+
+@pytest.mark.skipif(not (WEAVE.exists() and D.LT_DIR.exists()), reason="LTspice data only on pw-server")
+def test_weave_fixed_reader_recovers_the_mirrored_drawings():
+    r2, rej2 = D.circuits_ltspice(opaque=False, with_rejects=True, reader="r2")
+    fx, rejf = D.circuits_ltspice(opaque=False, with_rejects=True, reader="weave_fixed")
+    assert {i["id"] for i in r2} <= {i["id"] for i in fx}
+    un2 = [r for r in rej2 if "unattached" in r["reason"]]
+    unf = [r for r in rejf if "unattached" in r["reason"]]
+    # pinned snapshot: 14 unattached-pin rejects under the round-2 reader, all with mirrored symbols; 13 recovered
+    # (Common-emitter-BJT keeps 4 unattached pins for another reason)
+    assert len(un2) == 14 and len(unf) <= 1 and len(fx) == len(r2) + len(un2) - len(unf)
 
 
 # ----------------------------------------------------------------------------------------------- ALIGN gold
