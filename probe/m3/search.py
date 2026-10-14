@@ -409,13 +409,19 @@ class SlotStreams:
 
 
 # --------------------------------------------------------------------------------------------- one arm
-def bonus_evals(ctx, cfg, t_prox=0.0, t_eval_tier=None):
-    """Twin latency bonus dE (§2.7) from the round-2 constants, net of the twin's proxy CPU time."""
+T_EVAL_R2 = {"S": 1.0, "M": 4.49, "L": 6.23, "XL": 6.23}      # E23 medians/means (s per routed evaluation)
+
+
+def bonus_evals(ctx, cfg, tprox_median=0.0, t_eval_tier=None):
+    """Twin latency bonus dE (§2.7): the per-tier constant from the round-2 constants (S 73, M 11, L 4) net of the
+    twin's *recorded tier median* proxy time (never the circuit's own wall time: the bonus must not depend on load,
+    so runs stay byte-identical). Iteration 0 uses tprox_median = 0 (the pre-registered constants); the measured
+    t_prox is logged per circuit for the 10-21 re-estimate. Returns (dE, base)."""
     if cfg.bonus != "dE":
         return 0, 0
     base = BONUS_R2.get(ctx.tier, 4)
-    t_eval = t_eval_tier or {"S": 1.0, "M": 4.49, "L": 6.23, "XL": 6.23}[ctx.tier]
-    net = max(0, base - int(math.floor(t_prox / t_eval)))
+    t_eval = t_eval_tier or T_EVAL_R2[ctx.tier]
+    net = max(0, base - int(math.floor(tprox_median / t_eval)))
     return net, base
 
 
@@ -472,7 +478,7 @@ def run_arm(ctx, cfg: ProbeConfig, evaluator: Evaluator, method="anchor_v3_twin"
     ties_pre = sum(1 for c in pool.verified() if arr_best and c.m["K"] == arr_best.m["K"])
     # ---------------- move stage
     t0 = time.perf_counter()
-    dE, dE_base = bonus_evals(ctx, cfg, streams.t_prox)
+    dE, dE_base = bonus_evals(ctx, cfg)
     E_move = cfg.E_move + dE
     E_lab = cfg.E_lab
     if cfg.moves == "reassign":                 # M10 ablation: 12 evaluations -> 6 more arrangements x 2 seeds

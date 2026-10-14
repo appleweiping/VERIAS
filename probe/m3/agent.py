@@ -216,7 +216,10 @@ def validate_plan(raw, ctx) -> SemanticPlan:
     # K_max split along stage boundaries
     blocks2 = []
     for b in blocks:
-        parts = H.split_union(ctx, b["stages"]) if h.n_core(b["stages"]) > H.K_MAX else [tuple(b["stages"])]
+        if h.n_core(b["stages"]) > H.K_MAX:
+            parts = H.split_union(ctx, b["stages"], kmax=H.K_MAX)
+        else:
+            parts = [tuple(b["stages"])]
         if len(parts) > 1:
             rep["split_unions"] += 1
         for k, p in enumerate(parts):

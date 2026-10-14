@@ -17,7 +17,9 @@ def craw_view(c, seed=1):
     from n2s.netlist import Circuit
     devs = list(c.devices)
     random.Random(seed).shuffle(devs)
-    return Circuit(name=c.name, devices=devs, ports=list(c.ports or []))
+    out = Circuit(name=c.name, devices=devs, ports=list(c.ports or []))
+    out.interface = c.interface                      # declared ports/rails survive the view
+    return out
 
 
 @dataclass
@@ -92,13 +94,22 @@ def build_ctx(item, cfg: ProbeConfig = None, seed_block: int = None, craw: bool 
     t0 = time.perf_counter()
     cfg = cfg or ProbeConfig()
     sb = cfg.seed_block if seed_block is None else seed_block
-    c = craw_view(item["circuit"]) if craw else item["circuit"]
+    c_in = craw_view(item["circuit"]) if craw else item["circuit"]
+    # PORT 1 (canonical_order): the engine works on the circuit with its devices in canonical order, so nothing
+    # downstream (I6 analysis, leaf models, the round-2 realize/router iterating c.devices) depends on line order
+    port_dirs = {p.name: p.direction for p in getattr(c_in.interface, "ports", []) or []
+                 if getattr(p, "direction", None)}
+    rm0 = rolemap(c_in)
+    rank0 = canonical_rank(c_in, rm0.supply, rm0.ground, port_dirs)
+    from n2s.netlist import Circuit
+    c = Circuit(name=c_in.name, devices=sorted(c_in.devices, key=lambda d: rank0[d.name]),
+                ports=list(c_in.ports or []))
+    c.interface = c_in.interface
     ctx = Ctx(cid=item["id"], c=c, cfg=cfg, seed_block=sb, item=item, ref=item.get("ref_schematic"))
     ctx.rm = rolemap(c)
     ctx.st, ctx.groups, ctx.selfs = structures(c, ctx.rm)
     ctx.pc = classify_pairs(ctx.rm.res)
     ctx.pairs0 = default_pairset(ctx.pc, cfg.sym)
-    port_dirs = {p.name: p.direction for p in getattr(c.interface, "ports", []) or [] if getattr(p, "direction", None)}
     ctx.rank = canonical_rank(c, ctx.rm.supply, ctx.rm.ground, port_dirs)
     col = wl_colours(c, ctx.rm.supply, ctx.rm.ground, port_dirs, iters=3)
     ctx.net_rank = {n: i for i, n in enumerate(sorted(c.nets(), key=lambda n: (col.get(("n", n), ""), n)))}
