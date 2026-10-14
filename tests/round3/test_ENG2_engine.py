@@ -106,7 +106,7 @@ def _ref_rail_text(net, iface):
             "supply": ("vdd", net, None), "body": ("body", net, None)}[cl]
 
 
-def _ref_render_text(dev, c=None, policy="dl"):
+def _ref_render_text(dev, c=None, policy="dl", plan=None, dialect=None):
     out = [dev.name]
     if dev.model and dev.kind in ("nmos", "pmos", "npn", "pnp", "diode"):
         out.append(str(dev.model))
@@ -125,7 +125,9 @@ def stand_ins(monkeypatch):
     monkeypatch.setattr(RS, "rail_class", _ref_rail_class)
     monkeypatch.setattr(RS, "rail_text", _ref_rail_text)
     monkeypatch.setattr(D, "render_text", _ref_render_text)
-    monkeypatch.setattr(D, "legend", lambda c: {})
+    monkeypatch.setattr(D, "legend", lambda c, dialect=None: {})
+    monkeypatch.setattr(D, "display_plan", lambda c, policy="dl", dialect=None: None, raising=False)
+    monkeypatch.setattr(D, "legend_lines", lambda c, plan=None, dialect=None: [], raising=False)
 
 
 # ------------------------------------------------------------------------------------------- contacts
@@ -307,7 +309,12 @@ def test_dl_text_multiline_boxes_and_text_blocks(stand_ins):
     m1 = sch.insts["dev_M1"]
     assert m1.label.split("\n")[0] == "M1" and "w=1u" in m1.label
     box = R._label_box(m1)
-    assert box[3] - box[1] == 16 * len(m1.label.split("\n"))
+    cw, lh = R._g3()
+    n = len(m1.label.split("\n"))
+    assert abs((box[3] - box[1]) - n * lh * R.DEVICE_FONT_PX) < 1e-9
+    assert abs((box[2] - box[0]) - max(len(s) for s in m1.label.split("\n")) * cw * R.DEVICE_FONT_PX) < 1e-9
+    style, off = R.label_style(m1)
+    assert "verticalAlign=top" in style and off[1] == 20 + (R.LABEL_DY_4T if m1.sym.name.endswith("4") else 0)
     d = sch.insts["directives"]
     assert ".param rb=20k" in d.label
     routed_y = max(y for w in sch.wires for _, y in w.pts)
@@ -316,6 +323,38 @@ def test_dl_text_multiline_boxes_and_text_blocks(stand_ins):
     from n2s.render import to_svg
     svg = to_svg(sch)
     assert svg.count(">w=1u<") == 1 and ".param rb=20k" in svg
+
+
+def test_dl_text_with_the_display_module_agrees_with_the_verifier_estimator():
+    """With WP-B/FE1's display.py: device text = render_text with one plan per circuit, legend block = legend_lines,
+    and every multi-line label box equals display.text_box of the cell the writer emits with realize.label_style."""
+    import n2s.display as D
+    if not hasattr(D, "display_plan"):
+        pytest.skip("display.py (WP-B/FE1) is not in this tree yet")
+    c = parse_netlist("* divider driving a sized device\nV1 vin 0 DC 1.8\nR1 vin vout 1k\nR2 vout 0 2k\nR3 vin d 5k\n"
+                      "M1 d vout 0 0 nch W=1u L=0.18u m=2\n.end", "div")
+    pl, st = _place(c)
+    sch = R.realize(c, pl, st, cfg=EngineConfig(text_policy="dl"))
+    plan = D.display_plan(c, "dl")
+    for d in c.devices:
+        assert sch.insts[f"dev_{d.name}"].label.split("\n") == [str(x) for x in D.render_text(d, c, "dl", plan)]
+    leg = D.legend_lines(c, plan)
+    if leg:
+        assert sch.insts["legend"].label.split("\n") == [str(x) for x in leg]
+    checked = 0
+    for i in sch.insts.values():
+        ls = R.label_style(i)
+        if ls is None:
+            continue
+        style, off = ls
+        cell = D.TextCell(id=i.id, role="device", dev=i.dev, lines=i.label.split("\n"), style=style + "fontSize=12;",
+                          geom=(i.x, i.y, i.sym.w, i.sym.h), offset=off)
+        tb = D.text_box(cell)
+        lb = R._label_box(i)
+        assert all(abs(a - b) < 1e-6 for a, b in zip(tb, lb)), (i.id, tb, lb)
+        checked += 1
+    assert checked >= 1
+    assert _exact(c, sch)
 
 
 def test_single_line_text_positions_are_round2():

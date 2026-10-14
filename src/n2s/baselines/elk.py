@@ -150,12 +150,13 @@ def layout(c: Circuit, direction="RIGHT", seed=1, positions=None, interactive=Fa
                  written to sch.meta['fidelity'] (I5 flags tau < 0.8)
     Returns the Schematic; meta: t_gen (ELK time), router 'elk_ia' when interactive, fidelity."""
     from ..config import EngineConfig
-    from ..realize import _device_text, _Rails, device_attrs
+    from ..realize import _device_text, _Rails, device_attrs, text_plan
     if rails != "nodes":
         raise ValueError(f"elk.layout: rails={rails!r} (only 'nodes' is supported)")
     cfg = EngineConfig.active(cfg)
     infos, _ = analyze_devices(c)
     rs = _Rails(c, cfg)
+    plan = text_plan(c, cfg)
     planned = rs.planned(c) if cfg.bulk_rule == "implied_bulk" else None
     on_pins = {n for d in c.devices for r, n in d.pins.items() if not (d.kind in ("nmos", "pmos") and r == "b")}
     nodes, edges, syms, net_ports = [], [], {}, {}
@@ -222,7 +223,7 @@ def layout(c: Circuit, direction="RIGHT", seed=1, positions=None, interactive=Fa
         sym, pm, fl = syms[d.name]
         x, y = pos[d.name]
         inst = Inst(id=f"dev_{d.name}", sym=sym, x=x, y=y, flipH=fl, role="device", dev=d.name,
-                    label=_device_text(d, c, cfg), pin_map=pm)
+                    label=_device_text(d, c, cfg, plan), pin_map=pm)
         inst.attrs = device_attrs(d, c)
         sch.add(inst)
     for n in out["children"]:

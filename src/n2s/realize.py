@@ -40,8 +40,13 @@ from .symbols import LIB, PORT_DIR, Symbol, generic_symbol, subckt_symbol
 PX, PY = 160, 140          # slot pitch (px)
 LABEL_DY_4T = 22           # 4-terminal MOS: label offset below the bulk pin
 OX, OY = 120, 80           # origin offset (px)
-LINE_H = 16                # px per device-text line (one-line boxes are the round-2 boxes)
-CHAR_W = 7                 # px per character in text-box estimates (round 2)
+LINE_H = 16                # round-2 one-line text box height (px)
+CHAR_W = 7                 # round-2 px per character of a one-line text box
+# multi-line text (round 3) is sized with the verifier's G3 estimator (display.CHAR_W x font, display.LINE_H x font per
+# line; FE1 request to WP-G) at the writer's font sizes, so G4 / G5 judge the same boxes the router avoided
+DEVICE_FONT_PX = 12.0      # device text (drawio writer: fontSize=12)
+BLOCK_FONT_PX = 11.0       # legend / directives / alias blocks (fontSize=11)
+BLOCK_PAD = 4              # px padding inside a text block
 BLOCK_GAP = 30             # px between the drawing and the text blocks (legend, directives, alias cells)
 CONT_MARGIN = 20           # px around the members of a container
 CONT_HEADER = 20           # swimlane title band (startSize)
@@ -110,11 +115,23 @@ def device_attrs(d, c=None) -> dict:
     return a
 
 
-def _device_text(d, c, cfg) -> str:
-    """Visible text of a device cell (lines joined by '\\n'; line 1 = instance name)."""
+def text_plan(c, cfg):
+    """One display plan per circuit (display.display_plan, WP-B/FE1) under text_policy 'dl'; None otherwise or when the
+    display module has no plans."""
+    if cfg.text_policy != "dl":
+        return None
+    from . import display
+    fn = getattr(display, "display_plan", None)
+    return fn(c, "dl") if fn is not None else None
+
+
+def _device_text(d, c, cfg, plan=None) -> str:
+    """Visible text of a device cell (lines joined by '\\n'; line 1 = instance name): display.render_text under
+    text_policy 'dl' (lines already packed to <= 16 characters), the round-2 label otherwise."""
     if cfg.text_policy == "dl":
         from .display import render_text
-        lines = [str(x) for x in render_text(d, c, policy="dl")]
+        lines = render_text(d, c, "dl", plan) if plan is not None else render_text(d, c, policy="dl")
+        lines = [str(x) for x in lines]
         return "\n".join(lines) if lines else d.name
     return d.name if d.kind != "subckt" else f"{d.name}:{d.model}"
 
@@ -307,6 +324,7 @@ def realize(c: Circuit, pl: Placement, st: Structures, label_nets=(), port_nets=
     sch = Schematic(name=c.name)
     rs = _Rails(c, cfg)
     rails = rs.r2
+    plan = text_plan(c, cfg)
     planned = rs.planned(c, rail_labels) if cfg.bulk_rule == "implied_bulk" else None
     on_pins = _bulk_on_pins(c) if cfg.bulk_rule == "implied_bulk" else None
 
@@ -341,7 +359,7 @@ def realize(c: Circuit, pl: Placement, st: Structures, label_nets=(), port_nets=
         else:
             x0, y0 = xc - sym.w // 2, top
         inst = Inst(id=f"dev_{d.name}", sym=sym, x=x0, y=y0, flipH=flipH, flipV=flipV,
-                    label=_device_text(d, c, cfg), role="device", dev=d.name, pin_map=pm)
+                    label=_device_text(d, c, cfg, plan), role="device", dev=d.name, pin_map=pm)
         inst.attrs = device_attrs(d, c)
         sch.add(inst)
     drawn = [d for d in c.devices if d.pins]
@@ -605,7 +623,7 @@ def realize(c: Circuit, pl: Placement, st: Structures, label_nets=(), port_nets=
 
     # ---------------------------------------------------------------- text blocks outside the routed area
     if cfg.text_policy == "dl" or rs.legend:
-        _text_blocks(sch, c, cfg, rs)
+        _text_blocks(sch, c, cfg, rs, plan)
     return sch
 
 
@@ -670,28 +688,70 @@ def _block_box(box, blocked):
             blocked.add((cx, cy))
 
 
+def _g3():
+    """(char width, line height) factors of the verifier's text estimator (display.CHAR_W / LINE_H, x font size)."""
+    from . import display
+    return float(getattr(display, "CHAR_W", 0.6)), float(getattr(display, "LINE_H", 1.2))
+
+
+def _multiline_box(inst: Inst, lines):
+    """Text block of multi-line device text under the G3 estimator at DEVICE_FONT_PX, placed as label_style() makes
+    draw.io place it: transistors top-anchored opposite the gate (4-terminal MOS: below the bulk exit), vertical
+    two-terminals and sources centred on the symbol's right, horizontal passives and boxes above the symbol."""
+    cw, lh = _g3()
+    tw = max(len(s) for s in lines) * cw * DEVICE_FONT_PX
+    th = len(lines) * lh * DEVICE_FONT_PX
+    nm = inst.sym.name
+    if nm.startswith(("nmos", "pmos", "npn", "pnp")):
+        top = inst.y + 22 + (LABEL_DY_4T if nm in ("nmos4", "pmos4") else 0)
+        if inst.flipH:
+            return (inst.x - 2 - tw, top, inst.x - 2, top + th)
+        return (inst.x + inst.sym.w + 2, top, inst.x + inst.sym.w + 2 + tw, top + th)
+    if nm.endswith(("_v", "_v_k", "_v_plus")) or nm in ("vsrc", "isrc", "vcvs", "vccs", "cccs", "ccvs"):
+        cy = inst.y + inst.sym.h / 2
+        return (inst.x + inst.sym.w + 2, cy - th / 2, inst.x + inst.sym.w + 2 + tw, cy + th / 2)
+    cx = inst.x + inst.sym.w / 2
+    return (cx - tw / 2, inst.y - 2 - th, cx + tw / 2, inst.y - 2)
+
+
+def label_style(inst: Inst):
+    """(draw.io label style fragment, (dx, dy) label offset) that places a multi-line device text exactly in
+    _label_box(inst) under display.line_boxes; None = keep the round-2 label style (one-line text). For the
+    <object> writer (WP-D)."""
+    if inst.role != "device" or not inst.label or "\n" not in inst.label:
+        return None
+    nm = inst.sym.name
+    if nm.startswith(("nmos", "pmos", "npn", "pnp")):
+        side = "labelPosition=left;align=right;" if inst.flipH else "labelPosition=right;align=left;"
+        dy = 20 + (LABEL_DY_4T if nm in ("nmos4", "pmos4") else 0)
+        return side + "verticalLabelPosition=middle;verticalAlign=top;spacing=2;", (0, dy)
+    if nm.endswith(("_v", "_v_k", "_v_plus")) or nm in ("vsrc", "isrc", "vcvs", "vccs", "cccs", "ccvs"):
+        return "labelPosition=right;align=left;verticalLabelPosition=middle;verticalAlign=middle;spacing=2;", (0, 0)
+    return "labelPosition=center;align=center;verticalLabelPosition=top;verticalAlign=bottom;spacing=2;", (0, 0)
+
+
 def _label_box(inst: Inst):
-    """Approximate text box of the instance label (must match drawio emission). Multi-line text ('\\n'-separated, round
-    3) grows by LINE_H per extra line away from the symbol; one-line boxes are the round-2 boxes."""
+    """Approximate text box of the instance label (must match drawio emission). One-line boxes are the round-2 boxes;
+    multi-line device text ('\\n'-separated, round 3) uses the verifier's estimator (_multiline_box)."""
     if not inst.label or inst.role in ("netlabel", "dot") or inst.role in TEXT_ROLES:
         return None
     lines = inst.label.split("\n")
-    n = len(lines)
+    if len(lines) > 1 and inst.role == "device":
+        return _multiline_box(inst, lines)
     tw = CHAR_W * max(len(s) for s in lines) + 4
-    ex = LINE_H * (n - 1)
     if inst.role == "device":
         nm = inst.sym.name
         if nm.startswith(("nmos", "pmos", "npn", "pnp")):
             # opposite the gate; 4-terminal MOS: below the bulk pin so the bulk exit stays free
             dy = LABEL_DY_4T if nm in ("nmos4", "pmos4") else 0
             if inst.flipH:
-                return (inst.x - 4 - tw, inst.y + 22 + dy, inst.x - 2, inst.y + 38 + dy + ex)
-            return (inst.x + inst.sym.w + 2, inst.y + 22 + dy, inst.x + inst.sym.w + 4 + tw, inst.y + 38 + dy + ex)
+                return (inst.x - 4 - tw, inst.y + 22 + dy, inst.x - 2, inst.y + 38 + dy)
+            return (inst.x + inst.sym.w + 2, inst.y + 22 + dy, inst.x + inst.sym.w + 4 + tw, inst.y + 38 + dy)
         if nm.endswith(("_v", "_v_k", "_v_plus")) or nm in ("vsrc", "isrc", "vcvs", "vccs", "cccs", "ccvs"):
-            return (inst.x + inst.sym.w + 2, inst.y + 22, inst.x + inst.sym.w + 4 + tw, inst.y + 38 + ex)
+            return (inst.x + inst.sym.w + 2, inst.y + 22, inst.x + inst.sym.w + 4 + tw, inst.y + 38)
         if nm.endswith(("_h", "_h_k", "_h_plus")) or nm.startswith(("sub_", "gbox_")):
             cx = inst.x + inst.sym.w / 2
-            return (cx - tw / 2, inst.y - 16 - ex, cx + tw / 2, inst.y - 2)
+            return (cx - tw / 2, inst.y - 16, cx + tw / 2, inst.y - 2)
     if inst.role == "vdd":
         cx = inst.x + inst.sym.w / 2
         return (cx - tw / 2, inst.y - 14, cx + tw / 2, inst.y + 2)
@@ -711,8 +771,10 @@ def text_lines(inst: Inst):
     if not inst.label:
         return []
     lines = inst.label.split("\n")
+    cw, lh = _g3()
     if inst.role in TEXT_ROLES:
-        return [(inst.x + 4, inst.y + 14 + LINE_H * i, s, "start") for i, s in enumerate(lines)]
+        step = lh * BLOCK_FONT_PX
+        return [(inst.x + BLOCK_PAD, inst.y + BLOCK_PAD + 0.85 * step + step * i, s, "start") for i, s in enumerate(lines)]
     lb = _label_box(inst)
     if lb is None:
         return []
@@ -727,7 +789,10 @@ def text_lines(inst: Inst):
         anchor, tx = "start", lb[0] + 2
     if len(lines) == 1:
         return [(tx, (lb[1] + lb[3]) / 2 + 4, lines[0], anchor)]
-    return [(tx, lb[1] + 12 + LINE_H * i, s, anchor) for i, s in enumerate(lines)]
+    if anchor == "start":
+        tx = lb[0]
+    step = lh * DEVICE_FONT_PX
+    return [(tx, lb[1] + 0.85 * step + step * i, s, anchor) for i, s in enumerate(lines)]
 
 
 def _free(box, blocked):
@@ -943,9 +1008,14 @@ def _optimize_flips(sch, c, st, passes=3):
 
 
 # ============================================================================================ text blocks
-def _legend_lines(c):
-    """'<model> (<kind>): k=v ...' per (kind, model) group whose constant keys display.legend moved off the devices."""
-    from .display import legend
+def _legend_lines(c, plan=None):
+    """Legend block lines: display.legend_lines(c, plan) (WP-B/FE1: one '<model> (<kind>): k=v ...' line per group plus
+    the units footer); without it, the same line format from display.legend(c)."""
+    from . import display
+    fn = getattr(display, "legend_lines", None)
+    if fn is not None:
+        return [str(x) for x in fn(c, plan)]
+    legend = display.legend
     out = []
     for (kind, model), kv in sorted(legend(c).items(), key=lambda x: (str(x[0][1]), str(x[0][0]))):
         if not kv:
@@ -984,14 +1054,17 @@ def _directive_lines(c):
 
 
 def _text_box_inst(iid, role, lines, x, y):
-    w = max(60, CHAR_W * max(len(s) for s in lines) + 12)
-    h = LINE_H * len(lines) + 8
+    """A text block (legend / directives / alias) as an Inst whose box holds every line under the G3 estimator at
+    BLOCK_FONT_PX (writer: text cell, fontSize=11, align=left, verticalAlign=top, spacing=BLOCK_PAD, html=0)."""
+    cw, lh = _g3()
+    w = int(max(60, cw * BLOCK_FONT_PX * max(len(s) for s in lines) + 2 * BLOCK_PAD + 1))
+    h = int(lh * BLOCK_FONT_PX * len(lines) + 2 * BLOCK_PAD + 1)
     w += (-w) % G
     h += (-h) % G
     return Inst(id=iid, sym=Symbol(f"text_{role}", w, h, {}, []), x=x, y=y, label="\n".join(lines), role=role)
 
 
-def _text_blocks(sch, c, cfg, rs):
+def _text_blocks(sch, c, cfg, rs, plan=None):
     """Legend, railspec alias cells and the directives box, stacked below the routed drawing (outside every routing
     and label cell, so they never change the routing)."""
     x0, y0, x1, y1 = sch.bounds()
@@ -1007,7 +1080,7 @@ def _text_blocks(sch, c, cfg, rs):
     y += (-y) % G
     blocks = []
     if cfg.text_policy == "dl":
-        lines = _legend_lines(c)
+        lines = _legend_lines(c, plan)
         if lines:
             blocks.append(("legend", "legend", lines))
     for i, leg in enumerate(rs.legend):
