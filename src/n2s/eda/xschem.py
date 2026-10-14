@@ -284,7 +284,7 @@ class _Writer:
         self.embedded = set()
         self.labels = set()           # emitted label names placed
         self.stats = {"devices": 0, "stock": 0, "pdk": 0, "generated": 0, "format_override": 0, "bulk_labels": 0,
-                      "generated_list": [], "pdk_used": None, "missing_devices": [], "unplaced": []}
+                      "generated_list": [], "pdk_used": None, "missing_devices": [], "unplaced": [], "undrawn": []}
         self.devs = {d.name: d for d in c.devices}
         self.k = 0
 
@@ -517,6 +517,8 @@ class _Writer:
             spot = self._pin_of_net(bnet)
             if spot is not None:
                 self.label(bnet, spot[0], spot[1], prefix="la")
+        drawn = {(i.dev or i.label or "") for i in sch.insts.values() if i.role == "device"}
+        self.stats["undrawn"] = [d.name for d in c.devices if d.kind != "coupling" and d.name not in drawn]
         self._wires()
         self._containers()
         self._cards()

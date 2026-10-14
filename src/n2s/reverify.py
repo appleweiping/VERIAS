@@ -550,6 +550,7 @@ def _reverify_drawio(text: str, src, policy: str | None) -> Report:
             _issue(issues, "VisibleTextMismatch", d.name, iid,
                    f"visible label {lines!r} != stored data rendered as {DSP.render_text(d, d_circ, policy, plan)!r}: "
                    f"{why}")
+    _check_legend_and_directives(doc, d_circ, src, policy, issues)
 
     # ---- 4. re-netlist (geometry -> connectivity; device names = visible names) and attributes into the devices
     ren, stats = extract(sch, name=(src.name if src is not None else "reverify"))
@@ -672,6 +673,45 @@ def _reverify_drawio(text: str, src, policy: str | None) -> Report:
     lint["codes"] = sorted({i.code for i in issues})
     verified = bool(src is not None and verdict_ok and not errors)
     return Report(verified, issues, diff, ren, lint)
+
+
+def _card_text_lines(c) -> list:
+    """Normalized card/testbench lines of a circuit as the directives box carries them (cards, K lines, testbench)."""
+    from . import semantics as S
+    from .eda import names as N
+    from .eda.spice_out import _card_lines, _directive_lines, device_tokens
+    nm = N.NameMap("spice")
+    lines = _card_lines(c, nm, "spice") + [" ".join(device_tokens(d, nm)) for d in c.devices if d.kind == "coupling"]
+    lines += _directive_lines(c)
+    return sorted(S.norm_card_text(x) for x in lines if x.strip())
+
+
+def _check_legend_and_directives(doc, d_circ, src, policy, issues):
+    """S == D for the legend cell (I1 'distinguish + legend') and part C for the directives box (its statements
+    against the source's cards and testbench, as normalized text)."""
+    from . import display as DSP
+    from . import semantics as S
+    for c in doc.cells:
+        if c.page != 0:
+            continue
+        role = c.role()
+        if role == "legend" and policy == "dl":
+            got = DSP.parse_legend(c.lines(), getattr(d_circ, "dialect", None) or "spice")
+            want = {(k, (m.lower() if m else None)): v for (k, m), v in DSP.legend(d_circ).items()}
+            got = {(k, (m.lower() if m else None)): v for (k, m), v in got.items()}
+            if got != want:
+                _issue(issues, "VisibleTextMismatch", "legend", c.id,
+                       f"legend shows {sorted((k, m) for k, m in got)} with values that differ from the stored data "
+                       f"{sorted((k, m) for k, m in want)}")
+        elif role == "directives" and src is not None:
+            text = c.attrs.get("n2s_text") or "\n".join(c.lines())
+            got = sorted(S.norm_card_text(x) for x in text.splitlines() if x.strip() and not x.strip().startswith("*"))
+            want = _card_text_lines(src)
+            if got != want:
+                missing = sorted(set(want) - set(got))
+                extra = sorted(set(got) - set(want))
+                _issue(issues, "CardMismatch", "directives", c.id,
+                       f"directives box differs from the source cards: missing {missing[:5]}, extra {extra[:5]}")
 
 
 def _cell_xy(c: Cell):

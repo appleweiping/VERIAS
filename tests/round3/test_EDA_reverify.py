@@ -213,6 +213,16 @@ def test_edit_data_on_a_wrapped_cell_with_placeholders(div):
     assert rep.verified is False and "R2" in blob and "5k" in blob and "VisibleTextMismatch" not in _codes(rep), blob
 
 
+def test_directives_box_is_compared_with_the_source_cards(eco_file):
+    c, c2, old, new, rep = eco_file
+    box = ('<object id="dirs" n2s_role="directives" label=".param rr=1k"><mxCell style="text;html=0;" vertex="1" '
+           'parent="1"><mxGeometry x="0" y="400" width="120" height="20" as="geometry"/></mxCell></object>')
+    r = reverify(new.replace("</root>", box + "</root>"), source=c2)
+    assert r.verified is False and "CardMismatch" in _codes(r)
+    empty = box.replace('label=".param rr=1k"', 'label=""')
+    assert reverify(new.replace("</root>", empty + "</root>"), source=c2).verified
+
+
 def test_extra_page_with_electrical_cells_is_an_error(eco_file):
     c, c2, old, new, rep = eco_file
     page2 = ('<diagram name="p2"><mxGraphModel><root><mxCell id="0"/><mxCell id="1" parent="0"/>'
