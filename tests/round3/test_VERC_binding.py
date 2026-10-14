@@ -531,6 +531,69 @@ def test_port_direction_mismatch_when_both_sides_declare():
     assert not v.sound and "PortDirectionMismatch" in codes(v)
 
 
+# ================================================================================================ baseline annotation
+def _unnamed_ota():
+    from n2s.place import place
+    from n2s.realize import realize
+    from n2s.recognize import recognize
+    c = parse_netlist(OTA, "ota")
+    st = recognize(c)
+    pl = place(c, st, time_limit=5.0, seed=0)
+    return c, realize(c, pl, st, port_nets=set())          # a drawing that names no port (like Weave / ELK)
+
+
+@pytest.mark.parametrize("prof", ["r2", "r3"])
+def test_annotation_label_check(prof):
+    from n2s.baselines import annotate
+    from n2s.config import profile
+    c, sch = _unnamed_ota()
+    inst = sch.insts["dev_M2"]                              # M2's gate is net vinn
+    srole = next(r for r, d in inst.pin_map.items() if d == "g")
+    p = inst.pin_xy(srole)
+    accepted = {}
+    for net in ("vinn", "vinp"):
+        for esc in ("L", "R", "U", "D"):
+            trial = copy.deepcopy(sch)
+            if annotate._try_label(trial, c, net, p, esc, inst.id, False, True, cfg=profile(prof)):
+                accepted[net] = esc
+                break
+    assert "vinn" in accepted
+    if prof == "r3":
+        assert "vinp" not in accepted, "a label hung on the wrong net passes the name-bound check"
+    else:
+        assert "vinp" in accepted                           # round 2: the anonymous check (kept under profile r2)
+
+
+def test_annotation_uses_the_declared_interface_under_r3():
+    from n2s.baselines import annotate
+    from n2s.config import profile
+    from n2s.datasets import load_spice_top
+    from n2s.place import place
+    from n2s.realize import realize
+    from n2s.recognize import recognize
+    c = load_spice_top(HIER, "amp")
+    st = recognize(c)
+    pl = place(c, st, time_limit=5.0, seed=0)
+    sch = realize(c, pl, st, port_nets=set())
+    annotate.add_port_labels(sch, c, check=True, cfg=profile("r3"))
+    named = {(i.label or "").lower() for i in sch.insts.values() if i.role in ("netlabel", "port")}
+    assert {"a", "b", "y"} <= named, sorted(named)
+    v = verify_file(c, sch)
+    # every added label is bound to its net (the round-2 generator draws VSS text-less, so the drawing itself is
+    # unsound: ground_glyph_not_node0 -- the annotation is checked per label, not blocked by that)
+    assert {"a", "b", "y"} <= set(v.stats["bound_names"]) and v.ports["shown"] == 3 and v.ports["native"] == 0
+
+
+def test_fair_render_keeps_the_drawing_sound_under_r3():
+    from n2s.baselines import annotate
+    from n2s.config import profile
+    c, sch = _unnamed_ota()
+    info = annotate.fair_render(sch, c, cfg=profile("r3"))
+    assert info["port_labels"] >= 1
+    v = verify_file(c, sch)
+    assert v.sound and v.complete and v.ports["native"] < v.ports["total"]
+
+
 def test_schema3_fields():
     c, txt = drawing(OTA)
     f = binding.schema3_fields(c, txt)

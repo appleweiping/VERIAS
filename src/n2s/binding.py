@@ -540,8 +540,11 @@ class _Net:
 
 def _build(view: _View, keyfn, textless_name):
     """Union-find over the visible geometry. Returns (uf, nets in a deterministic order, touched pins, issues of the
-    text-less resolution). Equal visible names are one net; every text-less glyph of one shape is one net, named by
-    `textless_name(glyph)` (railspec.resolve under the policy) when it resolves."""
+    text-less resolution). Equal visible names are one net; all text-less glyphs of one shape are one net, which
+    takes the name `textless_name(glyph)` resolves to (railspec.resolve under the policy). As in the I2 v3 prototype
+    (regression gate R-2), that net is not merged with a separate cell that shows the same name explicitly: such a
+    drawing then has two drawn nets of one name and fails to correspond (a conservative false alarm, never a false
+    accept; it occurs in none of the 3,693 published drawings)."""
     uf = _UF()
     pins = []
     issues = []
@@ -559,12 +562,13 @@ def _build(view: _View, keyfn, textless_name):
         elif it.kind == "rail":
             uf.union(("pin", it.id, ap), ("name", keyfn(it.text)) if it.text else ("textless", it.glyph))
     textless_glyphs = sorted({it.glyph for it in view.items if it.kind == "rail" and not it.text})
+    resolved = {}
     for g in textless_glyphs:
         r = textless_name(g)
         if isinstance(r, Issue):
             issues.append(r)
         elif r:
-            uf.union(("textless", g), ("name", keyfn(r)))
+            resolved[g] = keyfn(r)
     junctions = [(("dot", did), (x, y)) for did, (x, y, *_r) in view.dots.items()]
     for hp in view.hports:
         k = ("hport", getattr(hp, "id", id(hp)))
@@ -605,6 +609,8 @@ def _build(view: _View, keyfn, textless_name):
             net.wires.append(key[1])
         elif key[0] == "textless":
             net.textless[key[1]] += 1
+            if key[1] in resolved:
+                net.names.add(resolved[key[1]])
         elif key[0] == "pin":
             it = by_item.get(key[1])
             if it is None:
@@ -1208,19 +1214,21 @@ def verify_file(ref, file_or_sch, policy: VerifyPolicy | None = None) -> Verdict
 
     # ---- completeness (I2 §3.7) ----------------------------------------------------------------------------------
     ports, rails, src = required_names(ref)
+    # names shown = the name each drawn net is read under (a second name on one net is an AliasConflict; the drawing
+    # is then unsound, and the name it is read under is the sorted-first one, as in the I2 v3 prototype)
     vis = {n.name for n in nets if n.name}
     native = {keyfn(it.text) for it in view.items if it.kind in ("label", "port", "rail") and it.text and it.native}
     native |= {n.name for n in nets if n.name and n.textless}
-    comp_of = {n.name: n.id for n in nets if n.name}
+    bound_names = set()                 # visible names bound to their reference net (by the correspondence when
+    for n in nets:                      # sound, else by the device-pin incidence of that one net)
+        if not n.name or n.name not in ref_keys:
+            continue
+        if sound or (dev_ok and _incidence(ref_devs, ref_keys[n.name], policy.mode, dialect, oriented)
+                     == _incidence(ext.devices, n.id, policy.mode, dialect, oriented)):
+            bound_names.add(n.name)
 
     def bound(net):
-        if sound:
-            return keyfn(net) in vis
-        cid = comp_of.get(keyfn(net))
-        if cid is None or not dev_ok:
-            return False
-        return (_incidence(ref_devs, net, policy.mode, dialect, oriented)
-                == _incidence(ext.devices, cid, policy.mode, dialect, oriented))
+        return keyfn(net) in bound_names
 
     pnames = [p.name for p in ports]
     miss_p = [p for p in pnames if keyfn(p) not in vis]
@@ -1281,7 +1289,7 @@ def verify_file(ref, file_or_sch, policy: VerifyPolicy | None = None) -> Verdict
                        "floating_labels": len(floating), "role_mismatch": role_mismatch,
                        "implied_bulk_unresolved": dcnt["implied_bulk_unresolved"],
                        "ground_glyph": policy.ground_glyph, "enforce_hidden": policy.enforce_hidden,
-                       "alias_cells": dict(view.alias_cells)})
+                       "alias_cells": dict(view.alias_cells), "bound_names": sorted(bound_names)})
     v.drawn = ext                                       # drawn circuit (net ids '#k'); for orbit metrics
     v.schematic = view.sch
     v.ename = ename
