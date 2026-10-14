@@ -178,10 +178,11 @@ def mutate(text: str, op: str, rng: random.Random):
     raise ValueError(op)
 
 
-def ir_signature(text: str):
-    """Name-anchored IR summary from OUR parser: {name: (kind, nodes, params)}."""
-    from n2s.netlist import parse_netlist
-    c = parse_netlist(text, name="x")
+def ir_signature(text: str, name: str = "x"):
+    """Name-anchored IR summary from OUR parser (top cell flattened by datasets.load_spice_top, the oracle's
+    top-cell rule): {name: (kind, model, nodes, params)}."""
+    from n2s.datasets import load_spice_top
+    c = load_spice_top(text, name)
     sig = {}
     for d in c.devices:
         nodes = [n.lower() for n in d.pins.values()]
@@ -199,11 +200,14 @@ def ir_signature(text: str):
     return sig
 
 
-def judge(text: str, mutant: str, behavior=None):
-    d0, d1 = dump(text, behavior), dump(mutant, behavior)
+def judge(text: str, mutant: str, behavior=None, name: str = "x", drop_params=("nfin",)):
+    """(oracle comparison, our verdict). nfin is dropped from the oracle decks (BSIM surrogates reject it; nfin
+    mutants are reported separately, I1 decision 11)."""
+    d0 = dump(text, behavior, name_hint=name, drop_params=drop_params)
+    d1 = dump(mutant, behavior, name_hint=name, drop_params=drop_params)
     oracle = compare(d0, d1)
     try:
-        ours = "same" if ir_signature(text) == ir_signature(mutant) else "changed"
+        ours = "same" if ir_signature(text, name) == ir_signature(mutant, name) else "changed"
     except Exception as e:  # noqa: BLE001
         ours = f"error: {e!r}"[:100]
     return oracle, ours
@@ -227,7 +231,7 @@ def main(argv=None):
                 rec = {"deck": f, "op": op, "expected": "changed" if op in SEMANTIC else "same", "note": note,
                        "applicable": mut is not None}
                 if mut is not None:
-                    oracle, ours = judge(text, mut, a.behavior)
+                    oracle, ours = judge(text, mut, a.behavior, Path(f).stem)
                     rec.update(oracle=oracle["verdict"], oracle_diffs=oracle["diffs"][:5], ours=ours)
                     tab[(op, oracle["verdict"], ours)] += 1
                 fh.write(json.dumps(rec) + "\n")

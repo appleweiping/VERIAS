@@ -54,9 +54,13 @@ def classify_lines(text: str) -> dict:
     return {"lines": dict(cnt), "by_kind": dict(elems)}
 
 
-def element_statements(text: str):
+def element_statements(text: str, title="auto"):
+    """(name, statement, subckt depth) of every element statement: '+' and backslash continuations joined, '//'
+    comment lines dropped (oracles.ngspice_dump.normalize, the same syntax normalization the ngspice oracle uses)."""
+    from oracles.ngspice_dump import normalize
+    _, lines = normalize(text, title)
     out, ctl, depth = [], False, 0
-    for raw in text.splitlines():
+    for raw in lines:
         s = raw.strip()
         low = s.lower()
         if ctl:
@@ -69,9 +73,7 @@ def element_statements(text: str):
             depth += 1
         elif low.startswith(".ends"):
             depth = max(0, depth - 1)
-        elif s.startswith("+") and out:
-            out[-1] = (out[-1][0], out[-1][1] + " " + s[1:].strip(), out[-1][2])
-        elif s and re.match(r"[a-z]", low) and not s.startswith(("*", ".")):
+        elif s and re.match(r"[a-z]", low) and not s.startswith(("*", ".", "$", ";")):
             out.append((s.split()[0], s, depth))
     return out
 
@@ -105,22 +107,34 @@ def audit(text: str, name: str = "deck", flatten: bool = False) -> dict:
     return rec
 
 
-def ngspice_agreement(text: str, behavior=None) -> dict:
-    """Our flattened IR vs ngspice's expanded listing: instance set and node incidence (names lower-cased)."""
+def _ng_name(nm: str) -> str:
+    """ngspice expanded name ('m.xtop.xi1.mn3', node 'xtop.xi1.net1') -> our flattened spelling ('xi1_mn3')."""
+    nm = re.sub(r"^[a-z]\.(?=x)", "", nm.lower())
+    nm = re.sub(r"^xtop\.", "", nm)
+    return nm.replace(".", "_")
+
+
+def ngspice_agreement(text: str, behavior=None, name: str = "deck", drop_params=("nfin",)) -> dict:
+    """Our flattened IR (datasets.load_spice_top: same top-cell rule as the oracle) vs ngspice's expanded listing:
+    instance set and node incidence, names lower-cased; R/C/L ends and MOS d/s compared orientation-free. nfin is
+    dropped from the oracle deck (BSIM surrogates reject it; reported separately, I1 decision 11)."""
     from oracles.ngspice_dump import ORIENTATION_FREE, dump
-    from n2s.netlist import parse_netlist
-    d = dump(text, behavior)
+    from n2s.datasets import load_spice_top
+    d = dump(text, behavior, name_hint=name, drop_params=drop_params)
     if not d.ok:
         return {"ngspice": "rejected", "error": d.error}
-    c = parse_netlist(text, name="x", flatten=True)
-    ours = {dev.name.lower().replace(".", "_"): [n.lower() for n in dev.pins.values()] for dev in c.devices}
-    theirs = {}
-    for nm, v in d.devices.items():
-        key = re.sub(r"^([a-z])\.", "", nm).replace(".", "_")
-        theirs[key] = sorted(v.nodes) if v.letter in ORIENTATION_FREE else v.nodes
-    for k in list(ours):
-        if k in theirs and theirs[k] == sorted(theirs[k]) and len(ours[k]) == 2:
-            ours[k] = sorted(ours[k])
+    c = load_spice_top(text, name)
+
+    def canon(letter, nodes):
+        if letter in ORIENTATION_FREE:
+            return sorted(nodes)
+        if letter == "m" and len(nodes) >= 3:
+            return sorted([nodes[0], nodes[2]]) + [nodes[1]] + nodes[3:]
+        return nodes
+    letter_of = {"nmos": "m", "pmos": "m", "res": "r", "cap": "c", "ind": "l"}
+    ours = {dev.name.lower().replace(".", "_"): canon(letter_of.get(dev.kind, ""), [n.lower() for n in dev.pins.values()])
+            for dev in c.devices}
+    theirs = {_ng_name(nm): canon(v.letter, [_ng_name(x) for x in v.nodes]) for nm, v in d.devices.items()}
     missing = sorted(set(theirs) - set(ours))
     extra = sorted(set(ours) - set(theirs))
     nodes = [k for k in set(ours) & set(theirs) if ours[k][:len(theirs[k])] != theirs[k]]
@@ -142,7 +156,7 @@ def main(argv=None):
             text = Path(f).read_text(errors="replace")
             rec = audit(text, Path(f).stem, a.flatten)
             if a.ngspice:
-                rec["ngspice_agreement"] = ngspice_agreement(text, a.behavior)
+                rec["ngspice_agreement"] = ngspice_agreement(text, a.behavior, Path(f).stem)
                 tot["ngspice_" + str(rec["ngspice_agreement"].get("agree", rec["ngspice_agreement"]["ngspice"]))] += 1
             tot["decks"] += 1
             tot["dropped_statements"] += rec.get("dropped", 0)

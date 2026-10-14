@@ -85,13 +85,84 @@ def _models_used(lines):
             used[mod.lower()] = "bjt"
         elif k[0] == "d" and len(t) >= 4:
             used[t[3].lower()] = "diode"
+        elif k[0] in "rc" and len(t) >= 4 and "=" not in t[3] and spice_number(t[3]) is None \
+                and not t[3].startswith(("{", "'")):
+            used[t[3].lower()] = k[0]          # HSPICE "r1 a b resistor r=800": a model-card name
     return {m: kd for m, kd in used.items() if m not in defined and "=" not in m}
 
 
-def prepare_deck(text: str, op: bool = False, surrogates: bool = True):
-    """Deck with its own .control blocks removed, surrogate models added and the dump control block appended."""
+def normalize(text: str, title="auto"):
+    """Syntax-only normalization so ngspice can load decks written for HSPICE/Spectre-flavoured tools: '//' comment
+    lines dropped, backslash and '+' continuations joined into one physical line. Title policy (I7 §4.2): True = line
+    0 is the title (ngspice's own rule), False = there is no title line (ALIGN decks start with '.subckt'), 'auto' =
+    line 0 is the title only when it is a comment or blank."""
+    raw = text.splitlines() or [""]
+    first = raw[0].strip()
+    is_title = title is True or (title == "auto" and (not first or first.startswith(("*", "//", "$", ";"))))
+    title_line = raw[0] if is_title else "* ngspice dump (no title line)"
+    out, acc = [], None
+    for ln in (raw[1:] if is_title else raw):
+        s = ln.rstrip()
+        st = s.strip()
+        if st.startswith("//"):
+            continue
+        if acc is not None:
+            acc = acc + " " + st.rstrip("\\").strip()
+            if not st.endswith("\\"):
+                out.append(acc)
+                acc = None
+            continue
+        if st.startswith("+") and out:
+            out[-1] = out[-1] + " " + st[1:].strip()
+            continue
+        if st.endswith("\\"):
+            acc = st.rstrip("\\").strip()
+            continue
+        out.append(s)
+    if acc is not None:
+        out.append(acc)
+    return title_line, out
+
+
+def top_instance(lines, name_hint: str | None = None):
+    """'xtop <ports> <cell>' for a deck that only defines subcircuits: the top cell is the subcircuit no other one
+    instantiates, the one named like the file (name_hint) if several, else the last defined (datasets.load_spice_top's
+    rule, so the oracle and our IR read the same cell)."""
+    subs, used, top_level = {}, set(), False
+    depth = 0
+    for ln in lines:
+        t = ln.split()
+        if not t:
+            continue
+        k = t[0].lower()
+        if k == ".subckt" and len(t) >= 2:
+            depth += 1
+            subs[t[1]] = [x for x in t[2:] if "=" not in x and x.lower() != "params:"]
+        elif k == ".ends":
+            depth = max(0, depth - 1)
+        elif k[0] == "x":
+            cell = next((x for x in reversed(t[1:]) if "=" not in x and x.lower() != "params:"), None)
+            if cell:
+                used.add(cell.lower())
+            if depth == 0:
+                top_level = True
+        elif depth == 0 and k[0] in NODES and not k.startswith("."):
+            top_level = True
+    if top_level or not subs:
+        return None
+    tops = [n for n in subs if n.lower() not in used] or list(subs)
+    top = next((n for n in tops if name_hint and n.lower() == name_hint.lower()), tops[-1])
+    return f"xtop {' '.join(subs[top])} {top}"
+
+
+def prepare_deck(text: str, op: bool = False, surrogates: bool = True, name_hint: str | None = None,
+                 drop_params=(), title="auto"):
+    """Deck with its own .control blocks removed, a top instance added when the deck only defines subcircuits,
+    surrogate models added, the listed instance parameters dropped from MOS lines (recorded; e.g. nfin, which the
+    BSIM models reject, I1 decision 11) and the dump control block appended."""
+    title, lines = normalize(text, title)
     out, skip = [], False
-    for ln in text.splitlines():
+    for ln in lines:
         low = ln.strip().lower()
         if low.startswith(".control"):
             skip = True
@@ -101,17 +172,23 @@ def prepare_deck(text: str, op: bool = False, surrogates: bool = True):
             continue
         if skip or low == ".end":
             continue
+        if drop_params and low[:1] == "m":
+            ln = " ".join(x for x in ln.split() if x.split("=")[0].lower() not in drop_params)
         out.append(ln)
-    if not out or not out[0].startswith("*"):
-        out.insert(0, "* ngspice dump")
+    top = top_instance(out, name_hint)
+    if top:
+        out.append(top)
+    out.insert(0, title if title.strip() else "* ngspice dump")
     sur = []
     if surrogates:
         for name, kd in sorted(_models_used(out[1:]).items()):
             if kd == "mos":
                 pol = "pmos" if re.search(r"(^|_)p(mos|fet|ch)?($|_|\d)|pmos|pfet|pch", name) else "nmos"
-                sur.append(f".model {name} {pol} level=1")
+                sur.append(f".model {name} {pol} level=54")   # BSIM4: accepts w, l, m, nf, areas (not nfin)
             elif kd == "bjt":
                 sur.append(f".model {name} {'pnp' if 'pnp' in name else 'npn'}")
+            elif kd in ("r", "c"):
+                sur.append(f".model {name} {kd}")
             else:
                 sur.append(f".model {name} d")
     ctl = [".control", "listing e"] + (["op"] if op else []) + ["show all", "quit", ".endc", ".end"]
@@ -184,10 +261,11 @@ def _parse_show(text: str, devs: dict):
                     devs[nm].params[f"show:{key}"] = num
 
 
-def dump(deck_text: str, behavior: str | None = None, op: bool = False, timeout: int = 120, cwd=None) -> Dump:
+def dump(deck_text: str, behavior: str | None = None, op: bool = False, timeout: int = 120, cwd=None,
+         name_hint: str | None = None, drop_params=(), title="auto") -> Dump:
     if not available():
         return Dump(ok=False, error=f"UNAVAILABLE: ngspice not found at {NGSPICE}")
-    deck, sur = prepare_deck(deck_text, op=op)
+    deck, sur = prepare_deck(deck_text, op=op, name_hint=name_hint, drop_params=drop_params, title=title)
     with tempfile.TemporaryDirectory() as td:
         d = Path(td)
         (d / "deck.cir").write_text(deck)
