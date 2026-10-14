@@ -114,7 +114,11 @@ def rule_for(model: str, pdk: str | None = None):
     if not model:
         return None
     m = str(model).strip().strip("{}'\"")
-    pdks = [_norm_pdk(pdk)] if pdk else list(PDK_MAPS)
+    if pdk:
+        pdks = [_norm_pdk(pdk)]
+    else:       # the PDK the model name itself identifies first (npn13G2_5t is IHP, not a bare sky130 'npn*')
+        own = detect_pdk([m])
+        pdks = ([own] if own else []) + [p for p in PDK_MAPS if p != own]
     for p in pdks:
         for rx, rule in _COMPILED.get(p, ()):
             if rx.fullmatch(m):
