@@ -135,6 +135,11 @@ def test_kind_keywords_and_extract_helpers_are_not_attributes():
     assert S.attr_total(ag) == 0 and S.ref_total(ag) == 0 and S.ctx_total(ag) == 0
     drawn = Device("R1", "res", {"p": "a", "n": "0"}, params={"inst": "dev_R1", "value": "1k"})
     assert S.canon_params(drawn) == {"value": canon_value("1k", "spice")}
+    # AnalogGenie X instances: the cell name is topology (sub:<cell>), not an attribute; instance parameters are
+    ag_x = parse_netlist("I5 (a b c d) TRANSMISSION_GATE\nM1 a b 0 0 nmos4\n", "ag_x")
+    assert S.attr_total(ag_x) == 0
+    assert S.attr_total(parse_netlist("X1 a b 0 opamp gain=100", "x")) == 1
+    assert S.signature(ag_x.device("I5")) != S.signature(Device("I5", "subckt", {}, model="INVERTER"))
 
 
 def test_attr_totals():

@@ -923,7 +923,11 @@ def expr_items(c, dialect: str | None = None) -> Counter:
 
 
 def model_counts(dev, dialect: str | None = None) -> bool:
-    """True iff the device's model token is an attribute (present and not a bare kind keyword)."""
+    """True iff the device's model token is an attribute: present, not a bare kind keyword, and not the cell name of
+    a subcircuit / black-box instance (the cell is part of the topology level: round-2 `sub:<cell>` labels, I2
+    DeviceKindMismatch), so AnalogGenie stays attribute-free (N/A) with its X instances."""
+    if dev.kind in ("subckt", "blackbox"):
+        return False
     return canon_model(getattr(dev, "model", None), dev.kind, _dialect(dev, dialect)) is not None
 
 
@@ -1029,7 +1033,7 @@ def attr_triples(c, dialect: str | None = None, dev_map: dict | None = None) -> 
         d = _dialect(dev, dialect)
         nm = _fold(str((dev_map or {}).get(dev.name, dev.name)), d)
         m = canon_model(dev.model, dev.kind, d)
-        if m is not None:
+        if m is not None and model_counts(dev, d):
             out.add((nm, "model", m.label))
         for k, v in canon_params(dev, d, c=c).items():
             out.add((nm, k, v.label))

@@ -770,7 +770,7 @@ def visibility_report(c, scene: Scene, policy: str = "dl", dialect: str | None =
         g = p.group[n]
         for key in ["model"] + list(p.params[n]):
             if key == "model":
-                if p.model[n] is None:
+                if p.model[n] is None or not S.model_counts(dev, dd):
                     continue
                 if "model" in p.shown[n]:
                     tok = _token("model", p.model[n], kind, refs)
