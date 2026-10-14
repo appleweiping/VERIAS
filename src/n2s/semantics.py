@@ -312,6 +312,14 @@ class Canon:
     def __str__(self):
         return self.text
 
+    # round-2 consumers read Device.model / params as strings (K3 migration): str(c), c.lower(), c.upper() give the
+    # raw text. Equality with a plain str stays False on purpose (a bare string has no dialect).
+    def lower(self) -> str:
+        return self.text.lower()
+
+    def upper(self) -> str:
+        return self.text.upper()
+
 
 # ---------------------------------------------------------------------------------------------------- constants
 # pin-attached keys travel with their terminal (I1 §4.4); generic names make the record role-agnostic (D/S swap)

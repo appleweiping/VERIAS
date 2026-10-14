@@ -53,6 +53,8 @@ def test_canon_equality_is_semantic():
     assert Canon("id", "NCH", dialect="spice") == Canon("id", "nch", dialect="spice")
     assert Canon("id", "NCH", dialect="spectre") != Canon("id", "nch", dialect="spectre")
     assert str(canon_value("{rb}", "spice")) == "{rb}"
+    assert S.canon_model("NCH_lvt", "nmos").lower() == "nch_lvt" and canon_value("1k").upper() == "1K"
+    assert canon_value("1k") != "1k"                                 # a bare str has no dialect: never equal
     with pytest.raises(ValueError):
         Canon("float", "1")
 
