@@ -160,8 +160,8 @@ def test_object_cells_carry_the_record_and_the_provenance(divider_r3):
     hm, mm = idx["dev_M1"]
     assert hm.get("n2s_model") == "nch" and hm.get("n2s_p_w") == "1u" and hm.get("n2s_bulk") == "0"
     wires = [(h, m) for h, m in idx.values() if m.get("edge") == "1"]
-    assert wires and all(h.tag == "object" and h.get("n2s_role") == "wire" and h.get("n2s_net") for h, m in wires)
-    assert all("n2snet=" not in (m.get("style") or "") for h, m in wires), "no hidden net in the style any more"
+    assert wires and all(h is m and re.fullmatch(r"w\d+", m.get("id")) and "n2s=wire;n2snet=" in m.get("style")
+                         for h, m in wires), "wires stay bare edges (id w<k>) with the naming-only net in the style"
     legend = [h for h, m in idx.values() if h.get("n2s_role") == "legend"]
     assert legend and legend[0].get("n2s_line_1", "").startswith("nch (nmos):")
     dirs = [h for h, m in idx.values() if h.get("n2s_role") == "directives"]
@@ -306,10 +306,18 @@ def test_wire_net_attribute_is_naming_only(divider_r3):
     c, sch, xml = divider_r3
     root = _root(xml)
     idx = D.cell_index(root)
-    d_wires = [h for h, m in idx.values() if h.get("n2s_role") == "wire" and h.get("n2s_net") == "d"]
+    d_wires = [m for h, m in idx.values() if m.get("edge") == "1" and "n2snet=d;" in m.get("style")]
     assert d_wires
-    for h in d_wires:
-        h.set("n2s_net", "vout")
+    for m in d_wires:
+        m.set("style", m.get("style").replace("n2snet=d;", "n2snet=vout;"))
+    w0 = next(m for h, m in idx.values() if m.get("edge") == "1" and "n2snet=vout;" in m.get("style"))
+    rt = root.find(".//root")
+    obj = ET.Element("object", {"id": w0.get("id"), "label": "", "n2s_net": "vout"})   # draw.io Edit Data on an edge
+    w0.attrib.pop("id")
+    i = list(rt).index(w0)
+    rt.remove(w0)
+    obj.append(w0)
+    rt.insert(i, obj)
     ext, _ = extract(read_drawio(ET.tostring(root, encoding="unicode")))
     assert equivalent(c, ext, "strict"), "a hidden net name changed the connectivity"
     codes = {i.code for i in ext.meta["issues"]}

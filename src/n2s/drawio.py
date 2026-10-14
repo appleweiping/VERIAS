@@ -13,7 +13,11 @@ else `sch.meta['writer']`, else the active engine configuration (config.EngineCo
                          checked value cache, n2s_x_<k> scope, n2s_ref_*, n2s_expr, n2s_bulk, n2s_src, ...);
                          `placeholders="1"`;
             * netlabel / port / gnd / vdd / vneg / body: `n2s_net` (+ port `n2s_dir`), name cells written `html=0`;
-            * wire       `<object n2s_role="wire" n2s_net=..>` edge: the net name for NAMING ONLY (plan §2.5 #5);
+            * wire       a bare edge `<mxCell id="w<k>" style="..;n2s=wire;n2snet=<net>;">`: the net name for NAMING
+                         AND IDENTITY RECOVERY ONLY (plan §2.5 #5; I7 §4.3 n2s_net), kept in the round-2 style key so
+                         wires stay plain edges that round-2-era tools and the I2 fixtures edit by id; the reader also
+                         takes an `n2s_net` data attribute when draw.io wraps an edited edge in an <object>. Junction
+                         dots are bare cells as in round 2;
             * legend     `n2s_role="legend"`, one `n2s_line_<i>` per line; directives `n2s_role="directives"`, one
                          `n2s_card_<i>` per SPICE statement (S == D applies); alias `n2s_alias` + `n2s_net`;
             * container  `swimlane;container=1;collapsible=0`, `n2s_role="container"`; members, hports and inner
@@ -414,11 +418,9 @@ def _to_drawio_object(sch: Schematic, page_name: str | None = None) -> str:
     for did, (x, y, net) in sch.dots.items():
         pid = parent_of_point((x, y))
         ox, oy = origin[pid]
-        attrs = {"n2s_role": "dot", "n2s_net": net}
-        cells.append(f'<object id="{_q(did)}" label=""{_attrs_xml(attrs)}><mxCell style="ellipse;html=1;'
-                     f'fillColor=#000000;strokeColor=none;n2s=dot;resizable=0;" vertex="1" parent="{_q(pid)}">'
-                     f'<mxGeometry x="{_n(x - 3 - ox)}" y="{_n(y - 3 - oy)}" width="6" height="6" as="geometry"/>'
-                     f'</mxCell></object>')
+        cells.append(f'<mxCell id="{_q(did)}" value="" style="ellipse;html=1;fillColor=#000000;strokeColor=none;n2s=dot;'
+                     f'resizable=0;" vertex="1" parent="{_q(pid)}"><mxGeometry x="{_n(x - 3 - ox)}" y="{_n(y - 3 - oy)}" '
+                     f'width="6" height="6" as="geometry"/></mxCell>')
         pin_attach[(x, y)] = (did, 0.5, 0.5)
     for hid, hp in hports.items():
         pid = hp.container if hp.container in conts else "1"
@@ -437,7 +439,7 @@ def _to_drawio_object(sch: Schematic, page_name: str | None = None) -> str:
         if pid not in conts:
             pid = _wire_container(w.pts, conts, order, sch) if conts else "1"
         ox, oy = origin[pid]
-        attrs, style = [], "endArrow=none;html=1;rounded=0;edgeStyle=none;strokeWidth=1.6;n2s=wire;"
+        attrs, style = [], f"endArrow=none;html=1;rounded=0;edgeStyle=none;strokeWidth=1.6;n2s=wire;n2snet={w.net};"
         sa, ta = pin_attach.get(a), pin_attach.get(b)
         if sa:
             attrs.append(f'source="{_q(sa[0])}"')
@@ -449,9 +451,8 @@ def _to_drawio_object(sch: Schematic, page_name: str | None = None) -> str:
         geo = (f'<mxGeometry relative="1" as="geometry"><mxPoint x="{_n(a[0] - ox)}" y="{_n(a[1] - oy)}" '
                f'as="sourcePoint"/><mxPoint x="{_n(b[0] - ox)}" y="{_n(b[1] - oy)}" as="targetPoint"/>' +
                (f'<Array as="points">{mids}</Array>' if mids else "") + "</mxGeometry>")
-        wattrs = _attrs_xml({"n2s_role": "wire", "n2s_net": w.net})
-        cells.append(f'<object id="w{k}" label=""{wattrs}><mxCell style="{style}" edge="1" parent="{_q(pid)}" '
-                     f'{" ".join(attrs)}>{geo}</mxCell></object>')
+        cells.append(f'<mxCell id="w{k}" value="" style="{_q(style)}" edge="1" parent="{_q(pid)}" '
+                     f'{" ".join(attrs)}>{geo}</mxCell>')
     name = _q(page_name or sch.name)
     return ('<mxfile host="n2s"><diagram name="' + name + '"><mxGraphModel grid="1" gridSize="10" guides="1" '
             'page="0"><root>' + "".join(cells) + "</root></mxGraphModel></diagram></mxfile>")
