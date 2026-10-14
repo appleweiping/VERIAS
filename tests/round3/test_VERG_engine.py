@@ -161,7 +161,7 @@ def test_full_graph_k_coupling_and_behavioural_references():
     g0 = G.circuit_graph(trafo(with_k=False), "full")
     assert {lab[0] for _, _, lab in g0.edges(("D", "L2"), data="label")} == {("t",)}
     b = Device("B1", "generic", {"p": "o", "n": "0"}, letter="B", expr="I(V1)*2+V(a)",
-               refs={"i_branches": [("V1",)], "v_nodes": ["a"]})
+               refs={"i_branches": [("V1",)], "v_nodes": ["A"]})      # V(A) names net 'a' (SPICE: case-insensitive)
     c = Circuit("b", [Device("V1", "vsrc", {"p": "a", "n": "0"}, params={"value": "1"}),
                       Device("R1", "res", {"p": "o", "n": "0"}, params={"value": "1k"}), b])
     gb = G.circuit_graph(c, "full")

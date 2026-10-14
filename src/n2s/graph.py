@@ -415,6 +415,10 @@ def _build_side(c, *, key_of, net_label, bulk: bool, attrs: bool, named: bool, d
         lookup.setdefault(key_of(d), key_of(d))
     rels = {}
     referenced = set()
+    netc = {}                            # canonical net name -> pin net (B/E/G V(n) references name nets by text)
+    for d in c.devices:
+        for n in d.pins.values():
+            netc.setdefault(canon_name(n, dialect), n)
     if attrs:
         for d in c.devices:
             r = S.raw_refs(d)
@@ -452,6 +456,7 @@ def _build_side(c, *, key_of, net_label, bulk: bool, attrs: bool, named: bool, d
         for rel, val in rels.get(id(d), {}).items():
             for t in ([val] if rel == "ctrl" else list(val)):
                 if rel == "v_nodes":
+                    t = netc.get(canon_name(t, dialect), t)
                     nk = ("N", t)
                     if nk not in side.nlab:
                         side.nlab[nk] = net_label(t)
