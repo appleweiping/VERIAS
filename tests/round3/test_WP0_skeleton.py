@@ -37,7 +37,8 @@ IMPLEMENTED = {"n2s.verdict": {"_c", "make_issue", "is_error", "issues_field"},
                "n2s.schema": {"_f", "compose_verified", "compose_levels", "normalize_row", "check_row"},
                "n2s.config": {"profile", "apply_flags", "_conv", "_router", "_repr", "_set"},
                "n2s.labels": {"current_gate"}, "n2s.placers": {"register"}, "n2s.routers": {"register"},
-               "n2s.recognize_legacy": None}          # None: verbatim round-2 code, not a stub module
+               "n2s.recognize_legacy": None,          # None: verbatim round-2 code, not a stub module
+               "n2s.spice.numbers": None, "n2s.semantics": None, "n2s.display": None}   # implemented by WP-B/FE1
 IMPLEMENTED_METHODS = {"EngineConfig": "*", "Verdict": {"errors", "codes"}}
 
 
