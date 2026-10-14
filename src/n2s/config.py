@@ -17,6 +17,18 @@ Rules
 
 Owners: WP0 creates the module; WP-F owns behaviour of the engine fields, WP-C/WP-K add verification/evaluation
 fields, WP-J the label/selection fields (§3.3).
+
+WP-F (round 3) additions
+  * ``EngineConfig.active(cfg)`` is the one way an engine module obtains its configuration: the explicit argument when
+    given, else ``from_env()`` (profile from N2S_PROFILE, N2S_ABL flags, solver and label-gate variables). No module
+    reads N2S_* behaviour variables on its own any more (ablation.on stays for the round-2 call sites only).
+  * ``EngineConfig.current_label_gate(env)`` = ``from_env(env).label_gate``: the label gate of the active profile with
+    the N2S_LABEL_GATE override (fixes the WP0 verifier note: labels.current_gate read the env directly and ignored
+    the profile; labels.py should delegate here).
+  * METHOD_V3 §3 component rows: one ``N2S_ABL`` token per row, each changing exactly one top-level field
+    (``M3_FLAGS``; tests/round3/test_ENG2_config.py). Tokens of the form ``field=value`` (``gate_side=none``,
+    ``llm_dir=zsrc``, ``score=published``, ``router.rrr_iters=0``) set a typed field directly; unknown keys go to
+    ``params``.
 """
 from __future__ import annotations
 
@@ -60,6 +72,7 @@ class RouterConfig:
     junction_rules: bool = True     # route.py:185-202 axis/T-join rules ('nojunction' lifts them)
     tuple_keys: bool = False        # I2 §3.3: (net, kind, index) routing keys instead of route.base_net strings
     region_cost: bool = False       # I6 §4.13: extra cost inside foreign containers
+    hier: bool = False              # per-block routing (anchor_v3_fast only; script-level, never in anchor_v3)
 
 
 @dataclass(frozen=True)
@@ -102,9 +115,24 @@ class EngineConfig:
     representation: Repr = Repr()
     text_policy: str = "topology"           # topology (round-2 labels) | dl ("distinguish + legend", I1 §4.7)
     rail_text: str = "r2"                   # r2 (realize._place_rail) | railspec (I2 §3.5)
-    bulk_rule: str = "r2"                   # r2 (choose_symbol) | implied_bulk (I2 §3.6 three_terminal_ok)
+    bulk_rule: str = "r2"                   # r2 (choose_symbol) | implied_bulk (I2 §3.6 three_terminal_ok) | bulk4
+    #                                         (every MOS 4-terminal; METHOD_V3 M6 ablation 'bulk4')
     port_policy: str = "classify_port"      # classify_port (round 2) | interface (declared ports, direction glyphs)
     writer: str = "r2"                      # r2 (bare mxCell) | object (<object> attribute layer, I7 §4.5)
+    direction_norm: bool = False            # METHOD_V3 M16: mirror the routed drawing so signal flows left -> right
+    # ---- METHOD_V3 search backbone and LLM components (WP-H / WP-P / WP-J read them; §3 rows) ----------------------
+    place_mode: str = "flat"                # flat (round-2 single CP-SAT / islands) | blockwise (M2, I6 stages)
+    align_rows: str = "flow_level"          # M3: flow_level | local (leaf rows; 'm3_localrows')
+    arr_slots: str = "mix"                  # M8: mix (4 arrangements x 2 seeds) | zs8 (ZS x 8 seeds = C_struct8)
+    zs_slot: bool = True                    # M9: the ZS (Z-src) slot is part of the pool
+    moves: str = "on"                       # M10: on | reassign (E_move = 0, evaluations to 6 more arrangements)
+    label_stage: str = "on"                 # M12: on | reassign (E_lab = 0, evaluations to the move stage)
+    tie_break: str = "semantic"             # M15: semantic | none | prelabel
+    decorate: str = "full"                  # M17: full (satellites + bands) | satellites | off
+    score: str = "published"                # M13: published (round-2 score, legacy rows) | xl (lexicographic (K, S))
+    llm_dir: str = "llm"                    # L2: llm | zsrc
+    llm_pairs: str = "on"                   # L3: on | off
+    llm_tie: str = "llm"                    # L4: llm | zsrc
     # ---- agent, labels, selection (WP-J) --------------------------------------------------------------------------
     llm_rails: bool = True                  # LLM rail roles honoured ('norails' / 'nollmrails' -> False)
     hints: bool = True                      # recognizer hints in the planner prompt ('nohint' -> False)
@@ -113,6 +141,7 @@ class EngineConfig:
     label_gate: str = "g_name"              # g_name (agent.py L140-142) | g_free (I8 D4; frozen in the method)
     prompt_guard: bool = False              # I8 E1: agent.prompt_netlist refuses non-opaque circuit names
     gate: str = "r2"                        # ladder/selection gate: r2 (graph.equivalent strict) | cert (verified)
+    #                                         | rung0 (rung 0 only under the round-2 gate; METHOD_V3 M14 ablation)
     label_weight: float = 0.3               # agent.score label term (I4 decision (a): published 0.3 x n_labels)
     label_basis: str = "n_labels"           # n_labels (published) | lw (I4 §4.7; configs/reader_cost.json)
     score_text_terms: bool = False          # I1 §3.4: hard term += text_collisions + own_violations
@@ -192,12 +221,89 @@ class EngineConfig:
             ch["intent_drop"] = drop
         return dataclasses.replace(cfg, **ch) if ch else cfg
 
+    @classmethod
+    def active(cls, cfg: "EngineConfig | None" = None, env: Mapping[str, str] | None = None) -> "EngineConfig":
+        """The configuration an engine module must use: `cfg` when the caller passed one, else from_env(env).
+        This is the single entry point for behaviour switches (no module reads N2S_PROFILE / N2S_ABL itself)."""
+        if cfg is not None:
+            if not isinstance(cfg, EngineConfig):
+                raise TypeError(f"expected EngineConfig, got {type(cfg).__name__}")
+            return cfg
+        return cls.from_env(env)
+
+    @classmethod
+    def current_label_gate(cls, env: Mapping[str, str] | None = None) -> str:
+        """Label gate of the active configuration: N2S_LABEL_GATE if set, else the profile's value ('g_name' under
+        'r2', 'g_free' under 'r3'). labels.current_gate() should return this (WP-J request)."""
+        return cls.from_env(env).label_gate
+
+    @staticmethod
+    def field_names() -> tuple:
+        """Top-level field names (for flag audits and result rows)."""
+        return tuple(f.name for f in dataclasses.fields(EngineConfig))
+
+    @staticmethod
+    def diff(a: "EngineConfig", b: "EngineConfig") -> dict:
+        """{field: (a value, b value)} for the top-level fields that differ, provenance (`abl`) excluded."""
+        out = {}
+        for f in dataclasses.fields(EngineConfig):
+            if f.name == "abl":
+                continue
+            va, vb = getattr(a, f.name), getattr(b, f.name)
+            if va != vb:
+                out[f.name] = (va, vb)
+        return out
+
+    @staticmethod
+    def assign(cfg: "EngineConfig", key: str, value: str) -> "EngineConfig":
+        """Apply one `key=value` token: a top-level field (`gate_side=none`), a nested field (`router.rrr_iters=0`,
+        `conv.order=0`, `representation.rails=routed`), else a generic `params` entry. Values are coerced to the
+        type of the current value (bool: 1/0/true/false/on/off)."""
+        def coerce(cur, v):
+            if isinstance(cur, bool):
+                lv = v.strip().lower()
+                if lv in ("1", "true", "on", "yes"):
+                    return True
+                if lv in ("0", "false", "off", "no"):
+                    return False
+                raise ValueError(f"{key}={v!r}: not a boolean")
+            if isinstance(cur, int):
+                return int(v)
+            if isinstance(cur, float):
+                return float(v)
+            if cur is None and v.strip().lower() in ("none", "null", ""):
+                return None
+            if cur is None:
+                try:
+                    return float(v)
+                except ValueError:
+                    return v
+            return v
+        names = {f.name for f in dataclasses.fields(EngineConfig)}
+        if "." in key:
+            head, sub = key.split(".", 1)
+            if head in ("conv", "router", "representation") and hasattr(getattr(cfg, head), sub):
+                rec = getattr(cfg, head)
+                return dataclasses.replace(cfg, **{head: dataclasses.replace(rec, **{sub: coerce(getattr(rec, sub),
+                                                                                                value)})})
+        elif key in names and key not in ("flags", "params", "abl", "conv", "router", "representation",
+                                            "intent_drop"):
+            return dataclasses.replace(cfg, **{key: coerce(getattr(cfg, key), value)})
+        params = dict(cfg.params)
+        params[key] = value
+        return dataclasses.replace(cfg, params=tuple(sorted(params.items())))
+
 
 R2 = EngineConfig()
 
 R3 = EngineConfig(
     profile="r3",
     symmetry_protocol="i6",
+    gate_side="heuristic",           # METHOD_V3 §3.3 / §7.1: _optimize_flips is removed from the r3 profile (M5 keeps
+    #                                  the heuristic); 'gate_side=none' is the M5 ablation
+    place_mode="blockwise",          # METHOD_V3 M2 (I6 D5: H is the default placer)
+    direction_norm=True,             # METHOD_V3 M16
+    score="xl",                      # METHOD_V3 M13 / §7.3 D-6 superseded
     wall_cap_factor=None,            # I5 §5.4.4: no wall-clock cap in deterministic mode
     workers=2,                       # I5 §5.3 / R-5
     islands=False,                   # rule L1 (I6 §4.10.7): labels affect routing only
@@ -271,21 +377,50 @@ ABL_FLAGS = {
     "nohint": _set(hints=False),
     "nocap": _set(caption=False),
     "declports": _set(declports=True),
+    # ---- METHOD_V3 §3 component rows (one token -> one top-level field; `field=value` tokens are generic) ----------
+    "m3_flat": _set(place_mode="flat"),                 # M2 -> C_flat8
+    "m3_localrows": _set(align_rows="local"),           # M3
+    "bulk4": _set(bulk_rule="bulk4"),                   # M6
+    "onearr8": _set(arr_slots="zs8"),                   # M8 -> C_struct8
+    "nozsslot": _set(zs_slot=False),                    # M9
+    "moves_reassign": _set(moves="reassign"),           # M10
+    "rrr0": _router(rrr_iters=0),                       # M11
+    "labels_reassign": _set(label_stage="reassign"),    # M12
+    "rung0": _set(gate="rung0"),                        # M14
+    "notie": _set(tie_break="none"),                    # M15
+    "tie_prelabel": _set(tie_break="prelabel"),         # M15 redesign
+    "nodir": _set(direction_norm=False),                # M16
+    "nodecorate": _set(decorate="off"),                 # M17
+    "satonly": _set(decorate="satellites"),             # M17 redesign
+}
+
+# METHOD_V3 §3 rows -> N2S_ABL token (tests/round3/test_ENG2_config.py: each changes exactly one top-level field of the
+# r3 profile). M13 ('score=published') and the L-rows are re-selections / field settings, written as `field=value`.
+M3_FLAGS = {
+    "M2": "m3_flat", "M3": "m3_localrows", "M4a": "noorder", "M4b": "norailrow", "M5": "gate_side=none",
+    "M6": "bulk4", "M7": "nosym", "M7soft": "softsym", "M8": "onearr8", "M9": "nozsslot", "M10": "moves_reassign",
+    "M11": "rrr0", "M12": "labels_reassign", "M13": "score=published", "M14": "rung0", "M15": "notie",
+    "M15b": "tie_prelabel", "M16": "nodir", "M17": "nodecorate", "M17b": "satonly",
+    "L2": "llm_dir=zsrc", "L3": "llm_pairs=off", "L4": "llm_tie=zsrc",
 }
 
 
 def apply_flags(cfg: EngineConfig, tokens) -> EngineConfig:
-    """Apply N2S_ABL tokens in order. Unknown tokens become generic `flags` (forward compatible)."""
+    """Apply N2S_ABL tokens in order. `key=value` tokens set a field (EngineConfig.assign); other unknown tokens
+    become generic `flags` (forward compatible)."""
     toks = tuple(tokens)
     extra = set(cfg.flags)
     for t in toks:
         fn = ABL_FLAGS.get(t)
-        if fn is None:
-            extra.add(t)
-        else:
+        if fn is not None:
             cfg = fn(cfg)
+        elif "=" in t:
+            k, v = t.split("=", 1)
+            cfg = EngineConfig.assign(cfg, k.strip(), v.strip())
+        else:
+            extra.add(t)
     return dataclasses.replace(cfg, flags=frozenset(extra), abl=tuple(cfg.abl) + toks)
 
 
 __all__ = ["ConvWeights", "RouterConfig", "Repr", "EngineConfig", "R2", "R3", "profile", "apply_flags", "ABL_FLAGS",
-           "PROFILES_KNOWN"]
+           "M3_FLAGS", "PROFILES_KNOWN"]
