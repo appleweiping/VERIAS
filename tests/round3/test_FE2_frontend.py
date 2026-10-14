@@ -248,12 +248,26 @@ def test_qualified_param_names_on_scope_collision():
 def test_nested_instances_bind_parameters_through_the_instance_chain():
     t = (".param g=1\n.subckt leaf a w=1u\nM1 a a 0 0 nch w={w*g}\n.ends\n.subckt mid a k=2\nXl a leaf w={k*1u} m=3\n"
          ".ends\nXm n mid k=5 m=2\n.end")
-    c = parse_netlist(t, "n", flatten=True, dialect="ngspice")
+    c = parse_netlist(t, "n", flatten=True, dialect="hspice")
     (m,) = c.devices
     assert m.name == "Xm/Xl/M1" and m.path == ("Xm", "Xl", "M1")
     assert m.params["w"] == "5u" and m.mult == Decimal(6) and m.params["m"] == "6"
     assert set(c.hierarchy) == {("Xm",), ("Xm", "Xl")} and c.hierarchy[("Xm",)].children == [("Xm", "Xl")]
     assert c.hierarchy["Xm/Xl"].m == Decimal(3) and c.legacy_names["devices"]["Xm/Xl/M1"] == "Xm_Xl_M1"
+
+
+@pytest.mark.parametrize("dialect,want", [("hspice", "6"), ("ngspice", "3"), ("spice", None)])
+def test_device_m_inside_an_instance_m_follows_the_dialect(dialect, want):
+    """ngspice-41 oracle (r3/wp/FE2/ng/mm.cir): device m=2 inside X m=3 simulates as m=3 (the instance m replaces
+    it); HSPICE multiplies (6). Without a dialect the meaning is simulator-dependent: rejected, never guessed."""
+    t = ".subckt inv in out\nM1 out in 0 0 nch w=1u m=2\n.ends\nX1 a b inv m=3\n.end"
+    if want is None:
+        with pytest.raises(UnsupportedNetlistError) as ei:
+            parse_netlist(t, "m", flatten=True, dialect=dialect)
+        assert "X1/M1" in str(ei.value) and "multiplicity" in str(ei.value)
+        return
+    (m,) = parse_netlist(t, "m", flatten=True, dialect=dialect).devices
+    assert m.params["m"] == want and m.mult == Decimal(want)
 
 
 # ============================================================================================ D. flatten / identity

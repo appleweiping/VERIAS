@@ -1819,6 +1819,12 @@ class _FlattenError(Exception):
     pass
 
 
+# how a device m combines with instance m along the path: HSPICE multiplies (plan §2.2 "m x X-level m"); ngspice-41
+# replaces it by the outermost instance m (measured: device m=2 in X m=3 gives @m[m]=3, nested X m=2 in X m=3 gives 3);
+# generic SPICE leaves it undecided, so a deck whose meaning depends on it is rejected in strict mode
+_M_SEMANTICS = {"hspice": "product", "spectre": "product", "spectre_inst": "product", "ngspice": "ngspice"}
+
+
 def _flatten_r3(c: Circuit, *, allow_blackbox: bool = False, strict: bool = True, legacy_sep: str = "_") -> Circuit:
     from .spice import params as PR
     from .spice.ledger import UnsupportedNetlistError
@@ -1867,8 +1873,12 @@ def _flatten_r3(c: Circuit, *, allow_blackbox: bool = False, strict: bool = True
     def eval_text(text, scope):
         return PR.evaluate_both(text, scope, glob_params, dialect, options)[0]
 
-    def bind_params(dev, scope, ipath, mult_path):
-        """(params, param_scope, values, mult) of a leaf device in `scope`."""
+    def bind_params(dev, scope, ipath, mchain):
+        """(params, param_scope, values, mult) of a leaf device in `scope`. `mchain` = the explicit instance m values
+        along the path (outermost first)."""
+        mult_path = Decimal(1)
+        for x in mchain:
+            mult_path *= x
         params = dict(dev.params)
         pscope = {}
         values = {}
@@ -1906,6 +1916,16 @@ def _flatten_r3(c: Circuit, *, allow_blackbox: bool = False, strict: bool = True
             if mv is not None:
                 m_dev = mv
         mult = m_dev * mult_path
+        ng = mchain[0] if mchain else m_dev        # ngspice-41: the outermost instance m replaces the device m
+        if mult != ng:
+            sem = _M_SEMANTICS.get(dialect)
+            if sem is None:
+                raise _FlattenError(
+                    f"{'/'.join(ipath + (dev.name,))}: effective multiplicity is {_fmt_value(mult, nd)} as the "
+                    f"product of m along the instance path (HSPICE) but {_fmt_value(ng, nd)} in ngspice-41 (the "
+                    f"outermost instance m replaces the device m); the dialect does not decide: give dialect=")
+            if sem == "ngspice":
+                mult = ng
         if mult_path != 1 or "m" in raw:
             if mult != m_dev or "m" not in params:
                 params["m"] = _fmt_value(mult, nd)
@@ -1914,10 +1934,10 @@ def _flatten_r3(c: Circuit, *, allow_blackbox: bool = False, strict: bool = True
             values["m"] = (raw.get("m", "1"), mult, where)
         return params, pscope, values, mult
 
-    def leaf(dev, ipath, netmap, scope, mult_path, hparent):
+    def leaf(dev, ipath, netmap, scope, mchain, hparent):
         path = ipath + (dev.name,)
         name = "/".join(path)
-        params, pscope, values, mult = bind_params(dev, scope, ipath, mult_path)
+        params, pscope, values, mult = bind_params(dev, scope, ipath, mchain)
         pins = {}
         for r, n in dev.pins.items():
             pins[r] = mapnet(n, ipath, netmap)
@@ -1969,16 +1989,16 @@ def _flatten_r3(c: Circuit, *, allow_blackbox: bool = False, strict: bool = True
         legacy_net[new] = legacy_net_of(n, ipath)
         return new
 
-    def expand(dev, ipath, netmap, scope, mult_path, hparent, depth):
+    def expand(dev, ipath, netmap, scope, mchain, hparent, depth):
         if dev.kind != "subckt":
-            leaf(dev, ipath, netmap, scope, mult_path, hparent)
+            leaf(dev, ipath, netmap, scope, mchain, hparent)
             return
         cell = cells.get(key(dev.model))
         path = ipath + (dev.name,)
         name = "/".join(path)
         if cell is None:
             if allow_blackbox:
-                bb = leaf(dev, ipath, netmap, scope, mult_path, hparent)
+                bb = leaf(dev, ipath, netmap, scope, mchain, hparent)
                 bb.kind, bb.blackbox = "blackbox", True
                 bb.meta_note = "undefined subckt kept as a black box"
                 return
@@ -1986,7 +2006,7 @@ def _flatten_r3(c: Circuit, *, allow_blackbox: bool = False, strict: bool = True
                                   f"keeps it as a black box)"))
             return
         if not cell.devices:
-            bb = leaf(dev, ipath, netmap, scope, mult_path, hparent)
+            bb = leaf(dev, ipath, netmap, scope, mchain, hparent)
             bb.kind, bb.blackbox = "blackbox", True
             bb.pin_names = tuple(cell.ports)
             bb.pins = {p: bb.pins[r] for p, r in zip(cell.ports, list(bb.pins))} if len(cell.ports) == len(bb.pins) \
@@ -2031,14 +2051,15 @@ def _flatten_r3(c: Circuit, *, allow_blackbox: bool = False, strict: bool = True
         _stack.append(key(dev.model))
         try:
             for sd in cell.devices:
-                expand(sd, path, local_map, child, mult_path * m_inst, h, depth + 1)
+                expand(sd, path, local_map, child, mchain + ((m_inst,) if "m" in inst_raw else ()), h,
+                       depth + 1)
         finally:
             _stack.pop()
 
     _stack: list = []
     try:
         for d in c.devices:
-            expand(d, (), {}, top_scope, Decimal(1), None, 0)
+            expand(d, (), {}, top_scope, (), None, 0)
     except _FlattenError as e:
         problems.append((None, str(e)))
     if problems:
