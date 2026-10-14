@@ -186,7 +186,7 @@ def test_g3_box_geometry():
     import i1_textcal as TC
     box = TC.g3_box("M1", {"labelPosition": "right", "align": "left", "verticalLabelPosition": "middle",
                            "verticalAlign": "middle", "spacing": "2", "fontSize": "10"}, (100, 100, 40, 60))
-    assert box is not None and abs(box[0] - 142) < 1e-9 and abs((box[2] - box[0]) - 12) < 1e-9
+    assert box is not None and abs(box[0] - 142) < 1e-9 and 6 < box[2] - box[0] < 20     # right of the cell + spacing
     assert TC.g3_box("x", {"rotation": "45"}, (0, 0, 10, 10)) is None
 
 

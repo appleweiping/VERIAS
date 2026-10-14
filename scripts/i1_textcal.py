@@ -43,9 +43,11 @@ def _style(s):
 
 def g3_box(text: str, style: dict, geo: tuple, offset=(0.0, 0.0)):
     """I1 §4.7 G3 estimate (x0, y0, x1, y1) of a cell label; None when not assessed (rotation other than 0)."""
-    try:
+    try:                         # the production estimator (WP-B display.text_box over a TextCell) when implemented
         from n2s import display
-        return display.text_box({"text": text}, style, geo)
+        cell = display.TextCell(id="x", lines=display.decode_label(text), html=text, style=style, geom=geo,
+                                offset=offset)
+        return display.text_box(cell, style, geo)
     except (NotImplementedError, ImportError, AttributeError, TypeError):
         pass
     if style.get("rotation") not in (None, "0") or style.get("horizontal") == "0":

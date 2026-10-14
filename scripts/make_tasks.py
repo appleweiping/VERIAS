@@ -251,6 +251,8 @@ def main(argv=None):
     ap.add_argument("--netlist", action="append", default=[], help="netlist file(s) instead of --set")
     ap.add_argument("--annotations", default=None, help="json {circuit: {diff_pairs, loops, signal_paths, constraints}}")
     ap.add_argument("--align-const", default=None, help="directory of ALIGN <circuit>.const.json files")
+    ap.add_argument("--align-gold", action="store_true",
+                    help="T5 pairs from datasets.align_gold_pairs (ALIGN designer constraints mapped to IR names, WP-I)")
     ap.add_argument("--manifest", default=None, help="stimuli manifest (scripts/make_stimuli.py)")
     ap.add_argument("--t1", type=int, default=2)
     ap.add_argument("--t2", type=int, default=2)
@@ -260,12 +262,14 @@ def main(argv=None):
     ap.add_argument("--rng", type=int, default=20261014)
     ap.add_argument("--out", required=True)
     a = ap.parse_args(argv)
+    items_by_id = {}
     if a.netlist:
         circuits = [(Path(p).stem, parse_netlist(Path(p).read_text(), name=Path(p).stem)) for p in a.netlist]
         set_name = a.set or "files"
     else:
         from run_bench import load_set
-        circuits = [(it["id"], it["circuit"]) for it in load_set(a.set, a.per_tier, a.seed)]
+        items_by_id = {it["id"]: it for it in load_set(a.set, a.per_tier, a.seed)}
+        circuits = [(cid, it["circuit"]) for cid, it in items_by_id.items()]
         set_name = a.set
     if a.ids:
         keep = set(a.ids.split(","))
@@ -273,6 +277,15 @@ def main(argv=None):
     if a.max_dev:
         circuits = [x for x in circuits if len(x[1].devices) <= a.max_dev]
     ann = load_annotations(a.annotations, a.align_const)
+    if a.align_gold:
+        from n2s import datasets as D
+        if not hasattr(D, "align_gold_pairs"):
+            ap.error("--align-gold needs datasets.align_gold_pairs (WP-I)")
+        gold = D.align_gold()
+        for cid, it in items_by_id.items():
+            pairs = D.align_gold_pairs(it, gold)
+            if pairs:
+                ann.setdefault(cid, {}).setdefault("diff_pairs", []).extend([list(p) for p in pairs])
     manifest = json.loads(Path(a.manifest).read_text()) if a.manifest else None
     rng = random.Random(a.rng)
     n = 0
