@@ -9,8 +9,10 @@
    devices: `devs = sorted(c.devices, key=lambda d: (pl.row[d.name], pl.col[d.name], d.name))`.
    Verified: realizing a circuit whose device list is pre-sorted this way gives crossings 0 for all five shuffles and
    identical layouts. (Placement already is order-invariant: canonical model order, `canon.canonical_order`.)
-2. **Containers from block-wise placement.** `place.place(c, st, ..., hierarchy=h)` (cfg.containers 'blockwise')
-   returns contiguous blocks:
+2. **Containers from block-wise placement.** `place.place(c, st, ..., cfg=cfg)` with `cfg.place_mode == 'blockwise'`
+   (your R3; read with getattr, also `cfg.params['place_mode']`), or `place(..., hierarchy=h)` with
+   cfg.containers 'blockwise', returns contiguous blocks (`cfg.align_rows` 'flow_level' | 'local' | 'switch:<n>' is
+   honoured; `cfg.params['sym_policy'] = 'hard_soft'` selects the M7 split, default 'hard' = I6 contract):
    `Placement.blocks = [{'id': 'blk<k>', 'role': <I6 role word>, 'devices': [...], 'satellites': [...]}]` (arrangement
    blocks: unions of stages, satellites merged into their host), `Placement.block_boxes[id] = (col0, col1, row0, row1)`
    in slots, `Placement.arrangement` (hierarchy.Arrangement); design-level relation devices (Miller caps) are in no

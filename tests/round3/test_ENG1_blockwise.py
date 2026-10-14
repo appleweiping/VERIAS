@@ -201,6 +201,29 @@ def test_place_with_hierarchy_gives_contiguous_blocks():
     assert set(pl.row) == {d.name for d in c.devices}
 
 
+def test_place_blockwise_mode_keeps_the_place_contract():
+    """place_mode 'blockwise' (METHOD_V3 M2 default placer) behind place(): same record and guarantees as flat."""
+    import dataclasses
+
+    from n2s.recognize import recognize
+    cfg = R3.replace(params={"place_mode": "blockwise"})
+    c = parse_netlist(TRI, "tri")
+    st = recognize(c, mode="declared")
+    a = P.place(c, st, seed=0, cfg=cfg)
+    b = P.place(c, st, seed=0, cfg=cfg)
+    assert a.mode == "H" and a.blocks and a.relaxed == [] and (a.row, a.col, a.flipH) == (b.row, b.col, b.flipH)
+    for g in st.axis_groups:                             # every recognised group lies in one leaf: one axis
+        assert len({a.col[x] + a.col[y] for x, y in g}) == 1 and all(a.row[x] == a.row[y] for x, y in g)
+    assert 2 * a.col["M7"] == a.col["M5"] + a.col["M6"]
+    st2 = dataclasses.replace(st, sym_pairs=[("M1", "M2"), ("M1", "M3"), ("M2", "M3"), ("M5", "M6"), ("M8", "M9")])
+    pl = P.place(c, st2, seed=0, cfg=cfg)
+    drop = {tuple(sorted(p)): r for p, r in pl.symmetry_dropped.items()}
+    assert {("M1", "M2"), ("M1", "M3"), ("M2", "M3")} <= set(drop) and all("conflict" in r for r in drop.values())
+    assert {("M5", "M6"), ("M8", "M9")} <= {tuple(sorted(p)) for p in pl.symmetry_enforced}
+    m7 = P.place(c, st, seed=0, cfg=R3.replace(params={"place_mode": "blockwise", "sym_policy": "hard_soft"}))
+    assert {tuple(sorted(p)) for p in m7.symmetry_softened} == {("M8", "M9"), ("R1", "R2")}
+
+
 def test_proxy_score_is_compose_only_and_deterministic():
     ctx = _ctx(BIAS_AMP, "ba")
     d = H.decorate(ctx.z.ZS, ctx, ctx.side_fn)

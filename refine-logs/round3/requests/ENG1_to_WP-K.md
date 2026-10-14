@@ -11,8 +11,9 @@
    pl = place(c, st, plan=plan, time_limit=..., seed=..., cfg=cfg, hierarchy=h, cache=cache)
    sch = realize(c, pl, st, ..., blocks=pl.blocks or None, hierarchy=h, roles=st.roles)
    ```
-   (`place(..., hierarchy=h)` returns contiguous blocks, `pl.blocks` / `pl.block_boxes`; without `hierarchy` the r3
-   placer is flat.)
+   (`place(..., hierarchy=h)` returns contiguous blocks, `pl.blocks` / `pl.block_boxes`. With WP-F's
+   `EngineConfig.place_mode == 'blockwise'` (R3 on r3/ENG2) `place(c, st, cfg=cfg)` is block-wise even without
+   `hierarchy` (it builds the hierarchy itself); `place_mode 'flat'` keeps the I6 flat placer.)
 2. **evaluate**: `quotient_ok = containers.quotient_check(sch_read, c, pl or h)['ok']`, `view_ok =
    containers.view_check(sch_read, c)['ok']`, `transit_crossings`, plus the Placement record fields
    (`sym_relaxed = pl.relaxed`, `budget_exhausted`, `place_det = pl.det_time`, `n_solves`, `fallbacks`,

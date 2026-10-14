@@ -819,7 +819,14 @@ def _recognize_r3(c: Circuit, roles=None, mode: str = "declared", extend: bool =
         elif k.kind == "derived":
             par = [p for p in k.parents if p in seeds and seeds[p].status == "accepted"]
             if par:
-                owner[("seed", par[0])].extend([par[0], k.devices])
+                # the parent the pair is channel-connected to (same stage), else the first parent (canonical order)
+                kn = {n for d in k.devices for n in by[d].pins.values()} - rails
+
+                def chan(p):
+                    return sum(1 for d in p for r, n in by[d].pins.items()
+                               if n in kn and not (by[d].kind in TR and r in ("g", "b")))
+                best = max(par, key=lambda p: (chan(p), -par.index(p)))
+                owner[("seed", best)].extend([best, k.devices])
     for ks in owner.values():
         for a_, b_ in zip(ks, ks[1:]):
             uf[find(a_)] = find(b_)

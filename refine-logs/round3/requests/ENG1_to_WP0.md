@@ -27,7 +27,10 @@
    - block-size control merges a tiny signal-path stage (input / gain / output) only into a stage of the same role:
      `test_I6_final_contract.py::test_stage_hierarchy_bias_amp` requires the 2-device output stage (M6, M7) while
      `test_I6_review2_contract.py::test_block_size_control` requires no tiny non-bias stage on LADDER (satisfied).
-7. **Harness results (server, r3/wp/ENG1):** prototype oracle 26/26 (`tests/round3/test_ENG1_oracle.py`); renaming
+7. **DATA's K9** (`test_islands_invariant_to_net_renaming` must map the anonymized device names back with
+   `an['dev_name_map']` once datasets.anonymize renames devices): agreed from WP-H; the island shim (rule L1) returns
+   the connected components after rails, so the mapped partitions are equal.
+8. **Harness results (server, r3/wp/ENG1):** prototype oracle 26/26 (`tests/round3/test_ENG1_oracle.py`); renaming
    invariance (`inv_ag.py`, name_free, AnalogGenie 2917): 2910 identical + 7 identical up to WL ties (3 recognition
    ties as in the prototype, 4 from block-size control), 0 different; declared mode AG-dev 107/107, AG-test 90/90,
    LTspice 54/54, ALIGN 30 + 3 ties; profile r2 smoke (`smoke_wp0.py` vs `r3/wp0/smoke3_before`): 36/36 artifacts and

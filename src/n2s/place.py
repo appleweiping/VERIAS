@@ -102,6 +102,9 @@ class Placement:
     block_boxes: dict = field(default_factory=dict)        # block id -> (col0, col1, row0, row1) in slots
     mode: str = "r2"                        # r2 | flat | H | FC
     cache_hit: bool = False
+    placer: str = ""                        # WP-F placer registry name (placers.py sets it)
+    fidelity: dict | None = None            # placers.from_drawing slot-mapping fidelity (I5 §5.3)
+    src_flips: dict | None = None           # source drawing flips of a mapped foreign drawing
 
 
 class PlacementBug(RuntimeError):
@@ -1150,7 +1153,10 @@ def place(c: Circuit, st: Structures | None = None, plan: dict | None = None, ti
     if not cfg.blocks:
         plan.pop("blocks", None)
         plan.pop("block_order", None)
-    if hierarchy is not None and blocks is None and cfg.containers != "off":
+    place_mode = getattr(cfg, "place_mode", None) or cfg.get("place_mode", "flat")
+    if mode is None and blocks is None and hierarchy is None and place_mode == "blockwise":
+        mode = "H"                                    # METHOD_V3 M2: block-wise H is the r3 default placer
+    if hierarchy is not None and blocks is None and (cfg.containers != "off" or mode == "H"):
         mode = mode or ("FC" if cfg.containers == "flat_contiguity" else "H")
         blocks = hierarchy if mode == "H" else hierarchy.partition()
     if blocks is not None:
@@ -1159,15 +1165,13 @@ def place(c: Circuit, st: Structures | None = None, plan: dict | None = None, ti
     if cache is not None:
         key = ("place", circuit_key(c), _structures_key(st), rm.key(), _h(plan),
                _h(blocks.partition() if hasattr(blocks, "partition") else [sorted(b) for b in blocks])
-               if blocks is not None else None, seed, time_limit, _cfg_key(cfg),
+               if blocks is not None else None, seed, time_limit, _cfg_key(cfg) + str(place_mode),
                use_symmetry, use_rows, mode)
         hit = cache.get(key)
         if hit is not None:
             return hit
     if mode == "H":
-        h = blocks if hasattr(blocks, "leaves") else None
-        pl = place_blockwise(c, st, h, seed=seed, cfg=cfg, roles=rm, blocks=None if h is not None else blocks,
-                             sym="hard_soft" if use_symmetry and cfg.symmetry != "off" else "off")
+        pl = _place_h_contract(c, st, blocks, time_limit, seed, use_symmetry, cfg, rm, order)
     else:
         pl = _place_flat(c, st, plan, time_limit, seed, use_symmetry, use_rows, cfg, rm, order,
                          blocks=blocks if mode == "FC" else None)
@@ -1244,6 +1248,58 @@ def _place_r2(c, st, plan, time_limit, seed, use_symmetry, use_rows, workers, is
     merged.auto_labels = auto
     merged.n_islands = len(parts)
     return merged
+
+
+def _place_h_contract(c, st, blocks, time_limit, seed, use_symmetry, cfg, rm, order):
+    """Block-wise H behind the place() contract (I6 §4.10, I5 §5.3.3): the hierarchy leaves (or the given blocks) are
+    placed alone and composed (default arrangement decorate(ZS), METHOD_V3 §2.3), with the same symmetry record as the
+    flat placer: recognised pairs (st.sym_pairs) that share a device are dropped ('conflict'), banks recorded, 'nosym'
+    drops, 'softsym' softens, and every other pair is hard (lemma per leaf; one axis per (group, leaf)). The METHOD_V3
+    M7 split (hard only for accepted diff / cc pairs with margin >= 0.5) is selected with cfg.params sym_policy
+    'hard_soft' and is the default of the arrangement search API (hierarchy.build_ctx / make_state). Leaf budgets:
+    max(0.3, 0.05 n_b) det-s, capped by time_limit when time_limit < 0.3."""
+    from dataclasses import replace as _rep
+
+    from .arrangement import PairSet, build_ctx, decorate, with_blocks
+    from .hierarchy import build_hierarchy
+    rank = {n: i for i, n in enumerate(order)}
+    policy = cfg.get("sym_policy", "hard")
+    sym = _symmetry_plan(c, st, cfg, use_symmetry, rank, rm, policy=policy)
+    h = blocks if hasattr(blocks, "leaves") else None
+    st_r3 = st if getattr(st, "version", "r2") == "r3" else recognize(c, roles=rm)
+    h_ctx = h if h is not None else build_hierarchy(c, st_r3, rm)
+    ctx = build_ctx(c, st_r3, h_ctx, roles=rm, seed_block=seed, cfg=cfg)
+    if blocks is not None and h is None:
+        ctx = with_blocks(ctx, blocks)
+    ctx.st = st
+    ctx.pairs0 = PairSet(frozenset(sym["enforced"]), frozenset(sym["softened"]))
+    ensure_place_ctx(ctx, cfg)
+    a = decorate(ctx.z.ZS, ctx, ctx.side_fn)
+    specs = block_leaf_specs(ctx, a, ctx.pairs0, seed, cfg)
+    if time_limit < 0.3:
+        specs = {b: _rep(s, budget=min(s.budget, time_limit)) for b, s in specs.items()}
+    leaves = {b: ctx.cache.get(s) for b, s in specs.items()}
+    state = PState(a, leaves, ctx.pairs0, seed)
+    align = getattr(cfg, "align_rows", None) or cfg.get("align_rows", "flow_level")
+    pl, geom, block_of = compose(ctx, state, align_rows=align)
+    gs = cfg.gate_side
+    orient(ctx, pl, state, "none" if gs == "none" else "mirror_only" if gs == "mirror_only" else "heuristic")
+    hard = {tuple(sorted(p)) for p in ctx.pairs0.hard}
+    pl.symmetry_enforced = list(sym["enforced"])
+    pl.symmetry_softened = list(sym["softened"])
+    pl.symmetry_dropped = dict(sym["dropped"])
+    pl.symmetry_banks = dict(sym["banks"])
+    pl.axis_groups = [[p for p in g if tuple(sorted(p)) in hard] for spec in specs.values() for g in spec.groups]
+    pl.axis_groups = [g for g in pl.axis_groups if g]
+    pl.relaxed = []
+    sts = [lf.status for lf in leaves.values()]
+    pl.status = "CONSTRUCTIVE" if "CONSTRUCTIVE" in sts else ("OPTIMAL" if all(s == "OPTIMAL" for s in sts)
+                                                              else "FEASIBLE")
+    pl.arrangement = a
+    pl.solve_time = sum(lf.wall for lf in leaves.values())
+    pl.objective = sum(lf.objective for lf in leaves.values())
+    pl.time_capped = False
+    return pl
 
 
 def _restrict(st, keep):
@@ -1414,7 +1470,7 @@ def ensure_place_ctx(ctx, cfg=None):
                     selfs[gis[0]].append(d)
     ctx.selfs = dict(selfs)
     if getattr(ctx, "cache", None) is None:
-        ctx.cache = LeafCache(ctx)
+        ctx.cache = LeafCache(ctx, cfg)
     if ctx.side_fn is None:
         ctx.side_fn = lambda host_block, shared, a: _side_from_leaf(ctx, host_block, shared, a)
     return ctx
@@ -1634,11 +1690,16 @@ def _compact_leaf(row, col, spec: LeafSpec):
 
 
 def _leaf_params(solver, seed, budget, cfg=None):
+    """Deterministic leaf search; no wall-clock cap when cfg.wall_cap_factor is None (profile r3, I5 §5.4.4), else
+    the configured factor (the probe's 3600 s safety cap without a configuration)."""
     solver.parameters.num_search_workers = int(os.environ.get("N2S_CPSAT_WORKERS") or (cfg.workers if cfg else 2))
     solver.parameters.random_seed = seed
     solver.parameters.max_deterministic_time = budget
     solver.parameters.interleave_search = True
-    solver.parameters.max_time_in_seconds = LEAF_WALL_CAP_S
+    if cfg is None:
+        solver.parameters.max_time_in_seconds = LEAF_WALL_CAP_S
+    elif cfg.wall_cap_factor is not None:
+        solver.parameters.max_time_in_seconds = max(cfg.wall_cap_factor * budget, 1.0)
 
 
 def solve_leaf(ctx, spec: LeafSpec, cfg=None) -> Leaf:
