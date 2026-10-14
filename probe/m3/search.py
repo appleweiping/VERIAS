@@ -207,16 +207,26 @@ class Pool:
             if cur is None:
                 break
             nb = [a for a in H.arrangement_neighbours(cur.state.arr, self.ctx) if a.key() not in self.keys]
-            if not nb:
+            state = None
+            src = "beam"
+            for cand in nb:                      # skip neighbours whose placement is already in the pool (no cost)
+                cand = replace(cand, source="beam")
+                self.keys.add(cand.key())
+                st = make_state(self.ctx, cand, pairs, cur.state.seed, self.ctx.cache, self.cfg)
+                pl, _, _ = placement(self.ctx, st, self.cfg)
+                if placement_hash(pl) in self.phs:
+                    continue
+                state = st
+                break
+            if state is None:
                 r = self.reserve.take(1, self.keys)
                 if not r:
                     break
                 self.n_refill_short += 1
-                nb = r
-            a = replace(nb[0], source="beam")
-            self.keys.add(a.key())
-            state = make_state(self.ctx, a, pairs, cur.state.seed, self.ctx.cache, self.cfg)
-            c = self.evaluate(state, (), "beam", "arr", parent=cur.idx, slot=slot)
+                self.keys.add(r[0].key())
+                state = make_state(self.ctx, r[0], self.ctx.pairs0, cur.state.seed, self.ctx.cache, self.cfg)
+                src = r[0].source
+            c = self.evaluate(state, (), src, "arr", parent=cur.idx, slot=slot)
             self.phs.add(c.ev.ph)
             out.append(c)
         return out
@@ -320,10 +330,10 @@ class Pool:
         if not ver:
             return min(cs, key=lambda c: c.KS), {"tie_fired": False, "n_tied": 0}
         dstar = min(ver, key=lambda c: c.KS)
+        n_tied_all = len({c.m["draw_hash"] for c in ver if c.m["K"] == dstar.m["K"]})   # distinct drawings
         if cfg.tie == "none":
-            return dstar, {"tie_fired": False, "n_tied": sum(1 for c in ver if c.m["K"] == dstar.m["K"])}
+            return dstar, {"tie_fired": False, "n_tied": n_tied_all}
         T = [c for c in ver if c.m["K"] == dstar.m["K"] and c.m["B"] <= dstar.m["B"] + cfg.bend_cap]
-        n_tied_all = sum(1 for c in ver if c.m["K"] == dstar.m["K"])
 
         def ag(c):
             cen = centres(c.ev.sch)
@@ -331,7 +341,8 @@ class Pool:
             return agree(cen, order_sem, mir)
         scored = sorted(T, key=lambda c: (-round(ag(c), 9), c.m["S"], c.idx))
         ch = scored[0]
-        return ch, {"tie_fired": ch.idx != dstar.idx, "n_tied": n_tied_all, "n_tie_set": len(T)}
+        return ch, {"tie_fired": ch.m["draw_hash"] != dstar.m["draw_hash"], "n_tied": n_tied_all,
+                    "n_tie_set": len({c.m["draw_hash"] for c in T})}
 
 
 # --------------------------------------------------------------------------------------------- generators per pool
@@ -475,7 +486,7 @@ def run_arm(ctx, cfg: ProbeConfig, evaluator: Evaluator, method="anchor_v3_twin"
                 pool.add_arr(a, pairs, seeds, f"{g}{i}")
     t_stage["arr"] = round(time.perf_counter() - t0, 2)
     arr_best = pool.best()
-    ties_pre = sum(1 for c in pool.verified() if arr_best and c.m["K"] == arr_best.m["K"])
+    ties_pre = len({c.m["draw_hash"] for c in pool.verified() if arr_best and c.m["K"] == arr_best.m["K"]})
     # ---------------- move stage
     t0 = time.perf_counter()
     dE, dE_base = bonus_evals(ctx, cfg)
@@ -504,7 +515,8 @@ def run_arm(ctx, cfg: ProbeConfig, evaluator: Evaluator, method="anchor_v3_twin"
     spent, acc = pool.move_search(starts, E_move, snapshot_at=min(cfg.snapshot_at, E_move) if E_move else 0)
     t_stage["move"] = round(time.perf_counter() - t0, 2)
     pre_label_best = pool.best()
-    ties_premove_label = sum(1 for c in pool.verified() if pre_label_best and c.m["K"] == pre_label_best.m["K"])
+    ties_premove_label = len({c.m["draw_hash"] for c in pool.verified()
+                              if pre_label_best and c.m["K"] == pre_label_best.m["K"]})
     # ---------------- label stage + selection
     d_sem = d_sem or ctx.z.direction
     o_sem = o_sem or ctx.z.order
