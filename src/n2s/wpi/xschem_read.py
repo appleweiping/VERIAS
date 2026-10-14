@@ -213,6 +213,7 @@ LABEL_TYPES = {"label", "ipin", "opin", "iopin"}
 _TYPE_KIND = {"nmos": "nmos", "pmos": "pmos", "npn": "npn", "vertical_npn": "npn", "pnp": "pnp", "diode": "diode",
               "resistor": "res", "res": "res", "capacitor": "cap", "varactor": "cap", "inductor": "ind",
               "vsource": "vsrc", "isource": "isrc", "vcvs": "vcvs", "vccs": "vccs", "cccs": "cccs", "ccvs": "ccvs",
+              "ammeter": "vsrc",          # devices/ammeter.sym is netlisted as a 0 V source (current measurement)
               "subcircuit": "subckt", "primitive": "subckt"}
 _IGNORE_TYPES = {"logo", "title", "launcher", "netlist_commands", "probe", "ngspice_probe", "spice_probe", "graph",
                  "noconn", "architecture", "use", "package", "attributes", "port_attributes", "verilog_preprocessor",
@@ -266,6 +267,8 @@ def resolve_sym(ref: str, sym_dirs, sch_dir) -> Path | None:
         p = Path(d) / base
         if p.is_file():
             return p
+    if not ref.endswith((".sym", ".sch")):          # xschem appends .sym to an extension-less reference
+        return resolve_sym(ref + ".sym", sym_dirs, sch_dir)
     return None
 
 
@@ -316,6 +319,43 @@ def _mos_kind(model: str) -> str:
     return "nmos"
 
 
+# ----------------------------------------------------------------------------------------------- bus names
+_RANGE = re.compile(r"^(-?\d+)\s*(:|\.\.)\s*(-?\d+)(?:\s*(?::|\.\.)\s*(-?\d+))?$")
+
+
+def expand_label(name: str) -> list:
+    """Elements of an xschem bus name: 'a[3:0]' -> a[3] a[2] a[1] a[0]; 'a[1..3]' -> a1 a2 a3 ('..' concatenates);
+    'a,b' -> a b; 'a[1,3]' -> a[1] a[3]; anything else -> [name]."""
+    if not name:
+        return [name]
+    if "," in name and "[" not in name:
+        out = []
+        for part in name.split(","):
+            out += expand_label(part.strip())
+        return out
+    m = re.match(r"^(.*?)\[([^\]]*)\](.*)$", name)
+    if not m:
+        return [name]
+    head, inner, tail = m.groups()
+    elems = []
+    for part in inner.split(","):
+        part = part.strip()
+        r = _RANGE.match(part)
+        if r:
+            a, sep, b, st = int(r.group(1)), r.group(2), int(r.group(3)), r.group(4)
+            step = abs(int(st)) if st else 1
+            step = step or 1
+            rng = range(a, b - 1, -step) if a >= b else range(a, b + 1, step)
+            elems += [(str(i), sep) for i in rng]
+        else:
+            elems.append((part, ":"))
+    out = []
+    for e, sep in elems:
+        base = f"{head}{e}" if sep == ".." else f"{head}[{e}]"
+        out += [base + t for t in expand_label(tail)] if tail else [base]
+    return out
+
+
 # ----------------------------------------------------------------------------------------------- reader
 def _key(x, y):
     return (round(x, 3), round(y, 3))
@@ -346,6 +386,11 @@ class _UF:
 
 
 def _attr(inst_attrs: dict, sd: SymDef, key: str):
+    """Attribute value as xschem resolves @key: the instance attribute, else the symbol template default (exact name
+    first; xschem attribute names are case-sensitive, a case-insensitive match is only a fallback)."""
+    for d in (inst_attrs, sd.template):
+        if key in d:
+            return d[key]
     for d in (inst_attrs, sd.template):
         for k, v in d.items():
             if k.lower() == key.lower():
@@ -433,7 +478,10 @@ def read_sch(path: str, sym_dirs: list) -> Schematic:
         role_of = dict(zip(order, roles))
         pins_xy = {role_of[r]: abs_pins[r] for r in order if r in abs_pins}
         prefix = a.get("spiceprefix") or _attr(a, sd, "spiceprefix") or sd.attrs.get("spiceprefix") or ""
-        dname = drawing_name(f"{prefix}{name}") if prefix else name     # the key xschem's netlist name maps back to
+        if "@spiceprefix" not in sd.format:
+            prefix = ""
+        dname = name                                   # visible instance name (the IR device name)
+        nl_name = f"{prefix}{name}"                    # the name xschem's netlister writes
         for sr, (px, py) in abs_pins.items():
             node = ("p", idx, role_of.get(sr, sr))
             uf.find(node)
@@ -444,11 +492,13 @@ def read_sch(path: str, sym_dirs: list) -> Schematic:
             uf.find(node)
             labels.setdefault(body, []).append(node)
         sym = Symbol(kind, bw, bh, {r: (px - bx0, py - by0) for r, (px, py) in pins_xy.items()}, [])
+        # pins are stored already transformed (rotation and flip applied), so the Inst itself is never mirrored
         inst = Inst(id=f"x{idx}", sym=sym, x=bx0, y=by0, role="device", dev=dname, label=dname,
-                    flipH=bool(flip), flipV=False)
+                    flipH=False, flipV=False)
         inst.attrs = {"xschem_sym": sd.ref, "xschem_type": t, "rot": rot, "flip": flip, "name": name}
         sch.add(inst)
         devices[dname] = {"kind": kind, "model": _netlist_model(sd, a, model), "inst": inst.id, "sym": sd.ref,
+                          "netlist_name": nl_name, "prefix": prefix,
                           "idx": idx, "roles": [role_of[r] for r in order] + ([roles[-1]] if sd.body else []),
                           "params": _rendered_params(sd, a)}
     # ---- connectivity
@@ -503,6 +553,7 @@ def read_sch(path: str, sym_dirs: list) -> Schematic:
     for k, (pa, pb, a) in enumerate(wires):
         sch.wires.append(Wire(net=net_of(("w", k)), pts=[pa, pb]))
     devs = []
+    expanded: dict = {}
     for dname, info in devices.items():
         idx = info["idx"]
         pins = {}
@@ -510,7 +561,30 @@ def read_sch(path: str, sym_dirs: list) -> Schematic:
             node = ("p", idx, role)
             pins[role] = net_of(node)
         info["pins"] = pins
-        devs.append(Device(name=dname, kind=info["kind"], pins=pins, model=info["model"],
+        elems = expand_label(dname)
+        if len(elems) == 1:
+            expanded[dname] = info
+            continue
+        # bus instance (M1[3:0], R[1..4]): one device per element; a bus net of the same width splits element-wise
+        base_inst = sch.insts.pop(info["inst"])
+        for k, el in enumerate(elems):
+            epins = {}
+            for role, net in pins.items():
+                parts = expand_label(net) if not net.startswith("#") else [net]
+                epins[role] = parts[k] if len(parts) == len(elems) else net
+            iid = info["inst"] if k == 0 else f"{info['inst']}_{k}"
+            ei = Inst(id=iid, sym=base_inst.sym, x=base_inst.x, y=base_inst.y, role="device", dev=el, label=el,
+                      flipH=base_inst.flipH, flipV=False)
+            ei.attrs = dict(base_inst.attrs, bus=dname)
+            sch.add(ei)
+            e = dict(info, pins=epins, inst=iid, netlist_name=f"{info['prefix']}{el}", bus=dname)
+            expanded[el] = e
+            for role in info["roles"]:
+                if (dname, role) in attach:
+                    attach[(el, role)] = attach[(dname, role)]
+    devices = expanded
+    for dname, info in devices.items():
+        devs.append(Device(name=dname, kind=info["kind"], pins=dict(info["pins"]), model=info["model"],
                            params={k: v for k, v in info["params"].items()}))
     for inst in sch.insts.values():
         if inst.role in ("netlabel", "port", "gnd", "vdd") and inst.net == "":
@@ -574,12 +648,15 @@ def _rendered_params(sd: SymDef, a: dict) -> dict:
     is not used) with @attr replaced by the instance attribute (else the template default). Keys not in the format
     fall back to the instance/template attribute of the same name."""
     out = {}
-    for tok in tokenize_line(sd.format):
+    fmt = re.sub(r"\\?\n\s*\+?", " ", sd.format)      # multi-line formats ('\n+' continuations)
+    for tok in tokenize_line(fmt):
         if "=" not in tok:
             continue
         k, v = tok.split("=", 1)
         k = k.strip().lower()
         if k not in COMPARE_KEYS:
+            continue
+        if "[" in v or "]" in v:          # Tcl expression inside tcleval(...): fall back to the attribute below
             continue
         v2 = re.sub(r"@([A-Za-z_]\w*)", lambda m: str(_attr(a, sd, m.group(1)) or m.group(0)), v)
         out[k] = v2
@@ -594,8 +671,8 @@ def _rendered_params(sd: SymDef, a: dict) -> dict:
 # ----------------------------------------------------------------------------------------------- xschem's netlist
 def parse_netlist_top(spice_text: str, pdk: str | None = None) -> dict:
     """Top-level devices of an xschem netlist (lines outside .subckt blocks; the commented **.subckt wrapper of a
-    top-level netlist is the top): {name (drawing name): {'kind', 'model', 'pins': {role: net}, 'params': {k: text},
-    'netlist_name'}}."""
+    top-level netlist is the top): {netlist name: {'kind', 'model', 'pins': {role: net}, 'params': {k: text},
+    'netlist_name', 'drawing_name'}}."""
     devs, depth = {}, 0
     for ln in logical_lines(spice_text):
         s = ln.strip()
@@ -637,8 +714,8 @@ def parse_netlist_top(spice_text: str, pdk: str | None = None) -> dict:
         for t in params:
             kk, vv = t.split("=", 1)
             pv[kk.strip().lower()] = vv
-        devs[drawing_name(name)] = {"kind": kind, "model": model, "pins": dict(zip(roles, nets)), "params": pv,
-                                    "netlist_name": name}
+        devs[name] = {"kind": kind, "model": model, "pins": dict(zip(roles, nets)), "params": pv,
+                      "netlist_name": name, "drawing_name": drawing_name(name)}
     return devs
 
 
@@ -659,7 +736,7 @@ def validate_reference(sch, spice_text: str, pdk: str | None = None) -> dict:
     rd = info.get("devices") or {}
     nd = parse_netlist_top(spice_text, pdk)
     issues = []
-    rnames = {k.lower(): k for k in rd}
+    rnames = {d.get("netlist_name", k).lower(): k for k, d in rd.items()}     # compared under xschem's netlist names
     nnames = {k.lower(): k for k in nd}
     for k in sorted(set(rnames) - set(nnames)):
         issues.append(f"device {rnames[k]} not in xschem's netlist")

@@ -744,7 +744,10 @@ def _nsx_item(cell: dict, k: int, pool: str, prefix: str, opaque: bool):
     c.interface.ports = ports
     if ports:
         c.interface.source = "declared"
+    slug_root = NSX_DIR / "stage1" / cell["repo"].replace("/", "__")
+    closure_dirs = sorted({str((slug_root / f["path"]).parent) for f in cell.get("closure") or []})
     item = {"id": cid, "circuit": c, "caption": None, "source": f"NSX-dev-{pool}", "title": title, "opaque_id": oid,
+            "sym_dirs": [str(paths["sch"].parent)] + closure_dirs + [str(slug_root)],
             "pool": pool, "split": p0_split(cid) if pool == "P0" else "C", "pdk": cell.get("pdk"),
             "tier": cell.get("tier"), "hier": bool(cell.get("hier")), "mvp_stratum": cell.get("mvp_stratum"),
             "project": cell.get("project"), "author": cell.get("author"), "top_ports": ports,
@@ -782,6 +785,24 @@ def nsx_dev(*, pools=("P0", "B"), with_rejects: bool = False, opaque: bool | Non
                 it, r = _nsx_item(cell, k, "B", "nsb", opaque)
                 (out.append(it) if it else rej.append(r))
     return (out, rej) if with_rejects else out
+
+
+def nsx_reference(item: dict, sym_dirs: list | None = None) -> dict:
+    """Read the designer drawing of an NSX item (its .sch with the cell's own directories and the pinned PDK/xschem
+    libraries) and apply the automatic reference-acceptance rule (METHOD_V3 §4.4) against xschem's own netlist of the
+    same cell. Sets item['ref_schematic'] (accepted drawings only), item['ref_acceptance'] and item['ref_drawing'];
+    returns the acceptance record (with 'mirror_pairs': the designer-mirrored pairs from pin geometry)."""
+    from .designer_metrics import device_kinds, mirror_pairs_from_pins, pin_coords
+    from .eda.xschem_read import accept_reference, default_sym_dirs, read_sch
+    dirs = list(item.get("sym_dirs") or []) + list(sym_dirs or default_sym_dirs())
+    sch = read_sch(item["sch_path"], dirs)
+    rec = accept_reference(sch, item["spice_text"], item.get("pdk"))
+    pairs = mirror_pairs_from_pins(pin_coords(sch), device_kinds(sch))
+    rec["mirror_pairs"] = sorted(sorted(p) for p in pairs)
+    item["ref_drawing"] = sch
+    item["ref_acceptance"] = {k: v for k, v in rec.items() if k != "net_map"}
+    item["ref_schematic"] = sch if rec["accepted"] else None
+    return rec
 
 
 FREEZE_TAGS = ("v3-method-freeze", "v3-io-freeze", "v3-eval-freeze")
@@ -933,4 +954,20 @@ def align_gold_pairs(item: dict, gold: dict | None = None) -> list:
 __all__ = ["size_tier", "analoggenie", "declare_ag_ground", "stratified", "load_spice_top", "align", "handmade",
            "circuits_ltspice", "asc_directives", "write_manifest", "load", "spice_ports", "make_condition",
            "renumber_auto_names", "anonymize", "anonymize_r2", "anon_set", "anon_set_r2", "p0_split", "nsx_dev",
-           "nsx_locked", "align_const_pairs", "align_gold", "align_gold_pairs", "CONDITIONS"]
+           "nsx_reference", "nsx_locked", "align_const_pairs", "align_gold", "align_gold_pairs", "designer_pairs",
+           "CONDITIONS"]
+
+
+def designer_pairs(item: dict, tol: float = 5.0) -> list:
+    """Designer-mirrored device pairs of an item's reference drawing (LTspice `ref_schematic`, NSX accepted
+    reference), from pin geometry (METHOD_V3 §7.1 WP-I MP gold; designer_metrics.mirror_pairs_from_pins), as sorted
+    name pairs. [] without a reference."""
+    from .designer_metrics import device_kinds, mirror_pairs_from_pins, pin_coords
+    ref = item.get("ref_schematic")
+    if ref is None:
+        return []
+    kinds = {d.name: d.kind for d in item["circuit"].devices} if item.get("circuit") is not None else None
+    dk = device_kinds(ref)
+    if kinds:
+        dk.update({k: v for k, v in kinds.items() if k in dk})
+    return sorted(sorted(p) for p in mirror_pairs_from_pins(pin_coords(ref), dk, tol))
