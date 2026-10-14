@@ -172,14 +172,16 @@ def build_hierarchy(c, st, roles=None, kmax: int = K_MAX, tmin: int = T_MIN) -> 
         raise NotImplementedError(f"build_hierarchy: kmax={kmax}, tmin={tmin} not supported")
     import networkx as nx
 
-    from .canon import device_colours, set_signature
+    from .canon import set_signature, stable_colours
     from .recognize import TR, _ctrl, _drn, _src, recognize
     from .roles import NetRole, with_roles
     if st is None or getattr(st, "version", "r2") != "r3":
         st = recognize(c, roles=roles) if roles is not None else recognize(c, mode="declared")
     rm = roles if roles is not None else st.roles
     by = {d.name: d for d in c.devices}
-    dk = device_colours(c, rm, iters=4)
+    sc = stable_colours(c, rm)                    # stable WL colours: name-free tie-breaks (I6 §4.9.1)
+    dk = {k[1]: v for k, v in sc.items() if k[0] == "D"}
+    nk = {k[1]: v for k, v in sc.items() if k[0] == "N"}
     crank = {n: i for i, n in enumerate(sorted(by, key=lambda x: (dk[x], x)))}
 
     def blocked(n):
@@ -294,8 +296,8 @@ def build_hierarchy(c, st, roles=None, kmax: int = K_MAX, tmin: int = T_MIN) -> 
     _assign_roles(blocks, by, gates, channel, sig_in, nrole)
     # ------------------------------------------------------------------ 6. block-size control
     atoms = _atoms(st, by, _drn, TR)
-    blocks, merged = _merge_tiny(blocks, by, rm, dk, channel, gates, atoms, tmin, inst)
-    blocks, splits, unsplit = _split_large(blocks, by, rm, dk, crank, atoms, kmax)
+    blocks, merged = _merge_tiny(blocks, by, rm, dk, channel, gates, atoms, tmin, inst, nk)
+    blocks, splits, unsplit = _split_large(blocks, by, rm, dk, crank, atoms, kmax, nk)
     # ------------------------------------------------------------------ nodes
     blocks.sort(key=lambda b: min(crank[d] for d in b["devices"]))
     ids, seen = [], defaultdict(int)
@@ -460,18 +462,21 @@ def _atoms(st, by, drn, TR):
     return atoms
 
 
-def _merge_tiny(blocks, by, rm, dk, channel, gates, atoms, tmin, inst):
-    """Merge stages with <= tmin non-capacitor devices (I6 §4.9 step 6; see the module docstring)."""
+def _merge_tiny(blocks, by, rm, dk, channel, gates, atoms, tmin, inst, nk=None):
+    """Merge stages with <= tmin non-capacitor devices (I6 §4.9 step 6; see the module docstring). Ties are broken by
+    name-free signatures (WL colours of the block's devices, then of its nets)."""
     if tmin < 0:
         raise NotImplementedError("tmin < 0")
     pairset = {frozenset(a) for a in atoms}
     merges = 0
+    nk = nk or {}
 
     def core(b):
         return {d for d in b["devices"] if by[d].kind != "cap"}
 
     def sig(b):
-        return tuple(sorted(str(dk.get(d, "")) for d in b["devices"]))
+        return (tuple(sorted(str(dk.get(d, "")) for d in b["devices"])),
+                tuple(sorted(str(nk.get(n, "")) for n in nets(b))))
 
     def drives(b):
         return {n for d in b["devices"] for n in channel(by[d])}
@@ -525,7 +530,7 @@ def _merge_tiny(blocks, by, rm, dk, channel, gates, atoms, tmin, inst):
     return blocks, merges
 
 
-def _split_large(blocks, by, rm, dk, crank, atoms, kmax):
+def _split_large(blocks, by, rm, dk, crank, atoms, kmax, nk=None):
     """Split stages with > kmax non-capacitor devices by a canonical balanced min-cut (recursive)."""
     if kmax < 2:
         raise NotImplementedError("kmax < 2")
@@ -557,7 +562,10 @@ def _split_large(blocks, by, rm, dk, crank, atoms, kmax):
             unsplit += 1
             out.append(b)
             continue
-        side = _min_cut(macs, by, rm, kmax)
+        nk_ = nk or {}
+        sigs = [(tuple(sorted(str(dk.get(d, "")) for d in s)),
+                 tuple(sorted(str(nk_.get(n, "")) for d in s for n in by[d].pins.values()))) for s in macs]
+        side = _min_cut(macs, by, rm, kmax, sigs)
         parts = [set().union(*[macs[i] for i in range(len(macs)) if side[i] == k]) for k in (0, 1)]
         if not parts[0] or not parts[1]:
             b["unsplittable"] = True
@@ -570,8 +578,10 @@ def _split_large(blocks, by, rm, dk, crank, atoms, kmax):
     return out, splits, unsplit
 
 
-def _min_cut(macs, by, rm, kmax):
-    """Balanced min-cut bisection of the macro graph (CP-SAT, one worker, seed 0). Returns side per macro."""
+def _min_cut(macs, by, rm, kmax, sigs=None):
+    """Balanced min-cut bisection of the macro graph (CP-SAT, one worker, seed 0). Returns side per macro.
+    Canonical tie-break among optimal cuts (name-free): with sigs (one signature per macro), lexicographically
+    minimise, signature class by signature class in sorted order, the number of side-1 macros of that class."""
     if len(macs) < 2:
         raise NotImplementedError("min-cut needs >= 2 macros")
     from ortools.sat.python import cp_model
@@ -607,7 +617,23 @@ def _min_cut(macs, by, rm, kmax):
         s.parameters.max_deterministic_time = 2.0
         st = s.Solve(m)
         if st in (cp_model.OPTIMAL, cp_model.FEASIBLE):
-            return [s.Value(v) for v in x]
+            sol = [s.Value(v) for v in x]
+            if st == cp_model.OPTIMAL and sigs is not None:
+                opt = int(round(s.ObjectiveValue()))
+                m.Add((total + 1) * sum(cut) + imb <= opt)
+                for sg in sorted(set(sigs)):
+                    cls = [x[i] for i in range(len(macs)) if sigs[i] == sg]
+                    m.Minimize(sum(cls))
+                    s2 = _CpSolver()
+                    s2.parameters.num_workers = 1
+                    s2.parameters.random_seed = 0
+                    s2.parameters.max_deterministic_time = 1.0
+                    st2 = s2.Solve(m)
+                    if st2 != cp_model.OPTIMAL:
+                        break
+                    sol = [s2.Value(v) for v in x]
+                    m.Add(sum(cls) <= int(round(s2.ObjectiveValue())))
+            return sol
         if cap >= total - 1:
             break
         cap += 1
@@ -652,5 +678,14 @@ def _flow(leaves, by, bidx, gates, channel, sig_in):
     return fl
 
 
+# METHOD_V3 §2.2-2.5 arrangement objects and zero-LLM generators (implemented in n2s/arrangement.py, WP-H)
+from .arrangement import (Arrangement, ArrCtx, Direction, PairClasses, PairSet, ReserveStream, Zsrc,  # noqa: E402
+                          alt_partitions, arrangement_neighbours, arrangements_random, build_ctx, classify_pairs,
+                          decorate, default_pairset, from_plan, gen_part, make_arr, matched_edit, prox_enumerate,
+                          soft_edit, split_union, stage_view, with_blocks, with_satellites, zsrc)
+
 __all__ = ["NODE_KINDS", "STAGE_ROLES", "RELATION_KINDS", "K_MAX", "T_MIN", "HNode", "HRelation", "FlowEdge",
-           "SignalFlow", "Hierarchy", "build_hierarchy"]
+           "SignalFlow", "Hierarchy", "build_hierarchy", "Arrangement", "ArrCtx", "Direction", "PairClasses", "PairSet",
+           "ReserveStream", "Zsrc", "alt_partitions", "arrangement_neighbours", "arrangements_random", "build_ctx",
+           "classify_pairs", "decorate", "default_pairset", "from_plan", "gen_part", "make_arr", "matched_edit",
+           "prox_enumerate", "soft_edit", "split_union", "stage_view", "with_blocks", "with_satellites", "zsrc"]

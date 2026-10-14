@@ -1103,10 +1103,6 @@ class PlacementCache:
         self._store[key] = copy.deepcopy(pl)
 
 
-class LeafCache(PlacementCache):
-    """Leaf placements of block-wise placement keyed (circuit hash, block members, pair subset hash, seed, rows mode,
-    col mode, satellites) (METHOD_V3 §2.3): an order / band / mirror change re-uses every leaf."""
-
 
 def _h(obj) -> str:
     return hashlib.sha256(json.dumps(obj, sort_keys=True, default=str).encode()).hexdigest()[:16]
@@ -1169,7 +1165,9 @@ def place(c: Circuit, st: Structures | None = None, plan: dict | None = None, ti
         if hit is not None:
             return hit
     if mode == "H":
-        pl = place_blockwise(c, st, blocks, seed=seed, cfg=cfg, roles=rm, use_symmetry=use_symmetry, order=order)
+        h = blocks if hasattr(blocks, "leaves") else None
+        pl = place_blockwise(c, st, h, seed=seed, cfg=cfg, roles=rm, blocks=None if h is not None else blocks,
+                             sym="hard_soft" if use_symmetry and cfg.symmetry != "off" else "off")
     else:
         pl = _place_flat(c, st, plan, time_limit, seed, use_symmetry, use_rows, cfg, rm, order,
                          blocks=blocks if mode == "FC" else None)
@@ -1294,7 +1292,7 @@ def _place_flat(c, st, plan, time_limit, seed, use_symmetry, use_rows, cfg, rm, 
                 cs = [col[d] for d in b]
                 rs = [row[d] for d in b]
                 bid = f"b{bi}"
-                out.blocks.append((bid, list(b)))
+                out.blocks.append({"id": bid, "role": "", "devices": list(b)})
                 out.block_boxes[bid] = (min(cs) + off, max(cs) + off, min(rs), max(rs))
         off += nc
         out.n_rows = max(out.n_rows, nr)
@@ -1329,398 +1327,886 @@ def _restrict_plan(plan, keep):
     return p
 
 
-# ----------------------------------------------------------------------------- block-wise placement (H)
+# ----------------------------------------------------------------------------- block-wise placement (H; METHOD_V3)
+# Port of the probe engine's block-wise placement (branch r3/M3, probe/m3/place.py, commit 3965d98) onto production
+# objects (RoleMap rails instead of rail_context, arrangement.ArrCtx). Leaf model = the I6 review-2 / method-B model:
+#   - global rows: every leaf is solved on the whole circuit's row levels (analyze_devices over the circuit), so compose
+#     aligns rows across blocks by current-flow level;
+#   - the M7 split: hard symmetry only for the PairSet's hard pairs (r_a = r_b, x_a + x_b = A, x_a != x_b), a W_SYM
+#     term for soft pairs and for tails on the axis; one axis per (group, leaf);
+#   - the I6 feasibility lemma: C >= n, slack domains containing the maximal violation, witness hint, UNKNOWN -> 4x
+#     budget -> CONSTRUCTIVE, INFEASIBLE -> PlacementBug, symmetry-preserving compaction;
+#   - satellite precedences (heavy soft, W_PREC 50) and the col_mode 'level' precedence (W_LVL = one unit of the
+#     per-net wirelength term);
+#   - canonical build order, deterministic search, no binding wall-clock cap.
+W_PREC = 50
+W_LVL = 4
+FLAT_BUDGET = 10.0
+LEAF_WALL_CAP_S = 3600.0
+
+
 def leaf_budget(n_b: int) -> float:
     """Leaf det-s budget max(0.3, 0.05 n_b) (I6 §4.10.5, METHOD_V3 §2.3)."""
     return max(0.3, 0.05 * n_b)
 
 
-def solve_leaf(c, st, devices, *, seed=0, cfg=None, roles=None, rank=None, use_symmetry=True, sym_policy="hard",
-               col_levels=None, side_pref=None, cache: LeafCache | None = None, rows_mode="flow_level",
-               col_mode="free"):
-    """One leaf of block-wise placement: CP-SAT over `devices` alone (C = n_b), budget leaf_budget(n_b), hint W_b,
-    UNKNOWN -> 4T -> CONSTRUCTIVE. Returns a Placement in local slots (cached in `cache`)."""
-    cfg = _cfg(cfg)
-    rm = roles if roles is not None else st.roles
-    devices = list(devices)
-    rank = rank or {n: i for i, n in enumerate(devices)}
-    names = sorted(devices, key=lambda d: (rank.get(d, 1 << 30), d))
-    keep = set(names)
-    st_b = _restrict(st, keep)
-    sym = _symmetry_plan(Circuit(c.name, [d for d in c.devices if d.name in keep]), st_b, cfg, use_symmetry, rank, rm,
-                         policy=sym_policy)
-    key = None
-    if cache is not None:
-        key = ("leaf", circuit_key(c), tuple(names), _h([sym["enforced"], sym["softened"]]), seed, rows_mode, col_mode,
-               _h(col_levels or {}), _h(side_pref or {}), _cfg_key(cfg), rm.key())
-        hit = cache.get(key)
-        if hit is not None:
-            return hit
-    mod = _build_model(c, names, st_b, sym, {}, cfg, rm, col_levels=col_levels, side_pref=side_pref)
-    row, col, status, ev, ns, det, wall, obj, capped = _solve_protocol(mod, leaf_budget(len(names)), seed, cfg,
-                                                                        label=" (leaf)")
-    row, col, nr, nc = _compact(row, col, mod["hard_groups"])
-    pl = Placement(row=row, col=col, info=mod["infos"], n_rows=nr, n_cols=nc, status=status, objective=obj,
-                   solve_time=wall, relaxed=[], budget_exhausted=status == "CONSTRUCTIVE", det_time=det, n_solves=ns,
-                   fallbacks=ev, symmetry_enforced=list(sym["enforced"]), symmetry_softened=list(sym["softened"]),
-                   symmetry_dropped=dict(sym["dropped"]), symmetry_banks=dict(sym["banks"]), time_capped=capped,
-                   axis_groups=mod["hard_groups"], mode="leaf")
-    if cache is not None:
-        cache.put(key, pl)
-    return pl
+@dataclass(frozen=True)
+class LeafSpec:
+    members: tuple                    # canonical order
+    hard: tuple = ()                  # hard pairs inside the leaf
+    soft: tuple = ()                  # soft pairs inside the leaf
+    groups: tuple = ()                # axis groups (hard and soft pairs mixed)
+    selfs: tuple = ()                 # ((group index, device), ...) tails on the axis (soft)
+    prec: tuple = ()                  # ((left devices, right devices), ...) satellite precedences (soft, heavy)
+    col_mode: str = "free"
+    levels: tuple = ()                # ((device, level), ...) for col_mode 'level'
+    seed: int = 0
+    budget: float = 0.3
+    noorder: bool = False             # M4a
+    norailrow: bool = False           # M4b
+
+    def key(self, cid: str) -> str:
+        return hashlib.sha256(repr((cid, self)).encode()).hexdigest()[:20]
 
 
-def flow_levels(c, roles, order=None):
-    """Global current-flow level per device (supply-connected 0; ground-connected at the bottom), from the net levels
-    of the whole circuit (METHOD_V3 §2.8 align_rows='flow_level')."""
-    infos, lvl = analyze_devices(c, roles=roles, order=order)
-    mx = max([v for k, v in lvl.items() if not roles.is_ground(k)] + [0])
-    out = {}
-    for d in c.devices:
-        inf = infos[d.name]
-        if inf.upper is not None:
-            if roles.is_supply(inf.upper):
-                out[d.name] = 0
-            elif roles.is_ground(inf.lower) and not roles.is_supply(inf.upper):
-                out[d.name] = mx + 1
+@dataclass
+class Leaf:
+    row: dict                         # device -> global row (flow level)
+    col: dict                         # device -> column 0..w-1 (compacted, symmetry preserved)
+    w: int
+    status: str
+    det: float = 0.0
+    wall: float = 0.0
+    n_solves: int = 0
+    objective: float = 0.0
+    budget_exhausted: bool = False
+    spec_key: str = ""
+    fallbacks: tuple = ()
+
+    def copy(self):
+        return Leaf(dict(self.row), dict(self.col), self.w, self.status, self.det, self.wall, self.n_solves,
+                    self.objective, self.budget_exhausted, self.spec_key, self.fallbacks)
+
+
+def ensure_place_ctx(ctx, cfg=None):
+    """Placement attributes of an arrangement.ArrCtx: device infos and the global row count R (current-flow levels of
+    the whole circuit, RoleMap rails), axis groups and tails per group, the leaf cache."""
+    if getattr(ctx, "infos", None) is not None:
+        return ctx
+    order = sorted(ctx.rank, key=ctx.rank.get)
+    ctx.infos, lvl = analyze_devices(ctx.c, roles=ctx.rm, order=order)
+    n = len(ctx.c.devices)
+    chain = 1
+    oriented = [v for k, v in lvl.items() if not ctx.rm.is_ground(k)]
+    if oriented:
+        chain = max(oriented) + 1
+    ctx.R = max(1, min(chain, n)) + (1 if any(not i.vertical for i in ctx.infos.values()) else 0)
+    st = ctx.st
+    ctx.groups = [list(map(tuple, g)) for g in getattr(st, "axis_groups", []) or []]
+    gi_of = {frozenset(p): gi for gi, g in enumerate(ctx.groups) for p in g}
+    paired = {d for p in st.sym_pairs for d in p}
+    selfs = defaultdict(list)
+    for comp in getattr(st, "composites", []) or []:
+        gis = sorted({gi_of[frozenset(p)] for p in comp["pairs"] if frozenset(p) in gi_of})
+        if gis:
+            for d in list(comp["tail"]) + list(comp["extras"]):
+                if d not in paired and d not in selfs[gis[0]]:
+                    selfs[gis[0]].append(d)
+    ctx.selfs = dict(selfs)
+    if getattr(ctx, "cache", None) is None:
+        ctx.cache = LeafCache(ctx)
+    if ctx.side_fn is None:
+        ctx.side_fn = lambda host_block, shared, a: _side_from_leaf(ctx, host_block, shared, a)
+    return ctx
+
+
+def _side_from_leaf(ctx, host_block, shared, a):
+    """Satellite side from the host's cached leaf (seed block, default pairs): left iff the mean column of the host's
+    devices with a pin on a shared net is left of the leaf centre (ties: right)."""
+    h = ctx.h
+    members = tuple(sorted(h.devices_of(a.partition[host_block]), key=lambda d: ctx.rank[d]))
+    memo = ctx.__dict__.setdefault("_side_memo", {})
+    k = (members, a.col_mode, tuple(sorted(shared)))
+    if k in memo:
+        return memo[k]
+    spec = leaf_spec(ctx, members, ctx.pairs0, ctx.seed_block, a.col_mode)
+    lf = ctx.cache.get(spec)
+    xs = [lf.col[d] for d in members if any(n in shared for n in ctx.by[d].pins.values())]
+    side = "R"
+    if xs and sum(xs) / len(xs) < (lf.w - 1) / 2.0:
+        side = "L"
+    memo[k] = side
+    return side
+
+
+def leaf_witness(spec: LeafSpec):
+    """Constructive witness W: every device on row 0; hard pair j at columns (j, n-1-j) (every hard axis n-1), all
+    other devices fill the middle in canonical order."""
+    n = len(spec.members)
+    col, used = {}, set()
+    for j, (a, b) in enumerate(spec.hard):
+        col[a], col[b] = j, n - 1 - j
+        used |= {a, b}
+    k = len(spec.hard)
+    for d in spec.members:
+        if d not in used:
+            col[d] = k
+            k += 1
+    return {d: 0 for d in spec.members}, col
+
+
+def _build_leaf(ctx, spec: LeafSpec, R, cw=None):
+    from .config import ConvWeights
+    cw = cw or ConvWeights()
+    infos, by, rm = ctx.infos, ctx.by, ctx.rm
+    names = list(spec.members)
+    n = len(names)
+    C = max(2, n)
+    m = cp_model.CpModel()
+    r = {d: m.NewIntVar(0, R - 1, f"r_{i}") for i, d in enumerate(names)}
+    x = {d: m.NewIntVar(0, C - 1, f"x_{i}") for i, d in enumerate(names)}
+    m.AddAllDifferent([r[d] * C + x[d] for d in names])
+    cost = []
+    above, below = defaultdict(list), defaultdict(list)
+    for nm in names:
+        inf = infos[nm]
+        if inf.upper is not None and inf.vertical:
+            below[inf.upper].append(nm)
+            above[inf.lower].append(nm)
+    if not spec.noorder:
+        for net in sorted(above):
+            if rm.is_rail(net):
+                continue
+            for t in above[net]:
+                for b in below.get(net, []):
+                    if t != b:
+                        s = m.NewIntVar(0, R, "")
+                        m.Add(r[t] + 1 <= r[b] + s)
+                        cost.append(cw.order * s)
+    if not spec.norailrow:
+        for nm in names:
+            inf = infos[nm]
+            if inf.upper is not None and inf.vertical:
+                if rm.is_supply(inf.upper):
+                    cost.append(cw.rail * r[nm])
+                if rm.is_ground(inf.lower) and not rm.is_supply(inf.upper):
+                    dv = m.NewIntVar(0, R, "")
+                    m.Add(dv == (R - 1) - r[nm])
+                    cost.append(cw.gnd * dv)
+    for net in sorted(above):
+        bots = below.get(net, [])
+        tops = above[net]
+        if len(tops) == 1 and len(bots) == 1 and not rm.is_rail(net):
+            t, b = tops[0], bots[0]
+            dx = m.NewIntVar(0, C, "")
+            m.AddAbsEquality(dx, x[t] - x[b])
+            cost.append(cw.stack * dx)
+    hard = {tuple(sorted(p)) for p in spec.hard}
+    axes = {}
+    for gi, grp in enumerate(spec.groups):
+        A = m.NewIntVar(0, 2 * (C - 1), f"axis_{gi}")
+        axes[gi] = A
+        for a, b in grp:
+            if tuple(sorted((a, b))) in hard:
+                m.Add(r[a] == r[b])
+                m.Add(x[a] + x[b] == A)
+                m.Add(x[a] != x[b])
             else:
-                out[d.name] = lvl.get(inf.upper, mx)
-        else:
-            ls = [lvl[n] for n in d.pins.values() if n in lvl and not roles.is_rail(n)]
-            out[d.name] = min(ls) if ls else mx
+                dr = m.NewIntVar(0, R, "")
+                m.AddAbsEquality(dr, r[a] - r[b])
+                ds = m.NewIntVar(0, 4 * C, "")
+                m.AddAbsEquality(ds, x[a] + x[b] - A)
+                cost.append(cw.sym * dr)
+                cost.append(cw.sym * ds)
+    for gi, d in spec.selfs:
+        if gi in axes and d in x:
+            dv = m.NewIntVar(0, 4 * C, "")
+            m.AddAbsEquality(dv, 2 * x[d] - axes[gi])
+            cost.append(cw.sym * dv)
+    nets = defaultdict(set)
+    for d in names:
+        for role, net in by[d].pins.items():
+            if rm.is_rail(net):
+                continue
+            nets[net].add(d)
+    for net in sorted(nets):
+        ds = [d for d in names if d in nets[net]]
+        if len(ds) < 2:
+            continue
+        lo, hi = m.NewIntVar(0, C - 1, ""), m.NewIntVar(0, C - 1, "")
+        rlo, rhi = m.NewIntVar(0, R - 1, ""), m.NewIntVar(0, R - 1, "")
+        for d in ds:
+            m.Add(lo <= x[d])
+            m.Add(hi >= x[d])
+            m.Add(rlo <= r[d])
+            m.Add(rhi >= r[d])
+        w = 1 if len(ds) <= 4 else 0.5
+        cost.append(int(cw.hpwl * 2 * w) * (hi - lo))
+        cost.append(cw.vspan * (rhi - rlo))
+    width = m.NewIntVar(0, C - 1, "width")
+    for d in names:
+        m.Add(width >= x[d])
+    cost.append(cw.width * 3 * width)
+    paired = {d for g in spec.groups for p in g for d in p}
+    st = ctx.st
+    for d in names:
+        nets_d = set(by[d].pins.values())
+        if any(nn in st.ports_in for nn in nets_d) and d not in paired:
+            cost.append(cw.port * x[d])
+        if any(nn in st.ports_out for nn in nets_d):
+            dvx = m.NewIntVar(0, C, "")
+            m.Add(dvx == width - x[d])
+            cost.append(cw.port * dvx)
+    for left, right in spec.prec:
+        left = [d for d in left if d in x]
+        right = [d for d in right if d in x]
+        if not left or not right:
+            continue
+        hi_, lo_ = m.NewIntVar(0, C - 1, ""), m.NewIntVar(0, C - 1, "")
+        for d in left:
+            m.Add(hi_ >= x[d])
+        for d in right:
+            m.Add(lo_ <= x[d])
+        s = m.NewIntVar(0, C + 1, "")
+        m.Add(hi_ + 1 <= lo_ + s)
+        cost.append(W_PREC * s)
+    if spec.col_mode == "level" and spec.levels:
+        lv = dict(spec.levels)
+        present = sorted({lv[d] for d in names if d in lv})
+        for L1, L2 in zip(present, present[1:]):
+            g1 = [d for d in names if lv.get(d) == L1]
+            g2 = [d for d in names if lv.get(d) == L2]
+            hi_, lo_ = m.NewIntVar(0, C - 1, ""), m.NewIntVar(0, C - 1, "")
+            for d in g1:
+                m.Add(hi_ >= x[d])
+            for d in g2:
+                m.Add(lo_ <= x[d])
+            s = m.NewIntVar(0, C + 1, "")
+            m.Add(hi_ + 1 <= lo_ + s)
+            cost.append(W_LVL * s)
+    m.Minimize(sum(cost))
+    return m, r, x
+
+
+def _compact_leaf(row, col, spec: LeafSpec):
+    """Symmetry-preserving column compaction (I6 §4.10.4): an empty column inside the span of a hard axis group is
+    removed only together with its mirror column(s); every hard pair keeps a common axis."""
+    hard = {tuple(sorted(p)) for p in spec.hard}
+    hard_groups = [hp for hp in ([p for p in grp if tuple(sorted(p)) in hard] for grp in spec.groups) if hp]
+    cols = dict(col)
+    while True:
+        used = set(cols.values())
+        if not used:
+            break
+        mx = max(used)
+        empty = [cc for cc in range(mx + 1) if cc not in used]
+        removed = False
+        for c0 in empty:
+            rmv = {c0}
+            ok = True
+            frontier = [c0]
+            while frontier and ok:
+                cc = frontier.pop()
+                for hp in hard_groups:
+                    A = cols[hp[0][0]] + cols[hp[0][1]]
+                    lo = min(min(cols[a], cols[b]) for a, b in hp)
+                    hi = max(max(cols[a], cols[b]) for a, b in hp)
+                    if lo < cc < hi:
+                        mc = A - cc
+                        if mc in used:
+                            ok = False
+                            break
+                        if mc not in rmv:
+                            rmv.add(mc)
+                            frontier.append(mc)
+            if not ok:
+                continue
+            for d in cols:
+                cols[d] -= sum(1 for cc in rmv if cc < cols[d])
+            removed = True
+            break
+        if not removed:
+            break
+    for hp in hard_groups:
+        if len({cols[a] + cols[b] for a, b in hp}) > 1:
+            return dict(col)
+    return cols
+
+
+def _leaf_params(solver, seed, budget, cfg=None):
+    solver.parameters.num_search_workers = int(os.environ.get("N2S_CPSAT_WORKERS") or (cfg.workers if cfg else 2))
+    solver.parameters.random_seed = seed
+    solver.parameters.max_deterministic_time = budget
+    solver.parameters.interleave_search = True
+    solver.parameters.max_time_in_seconds = LEAF_WALL_CAP_S
+
+
+def solve_leaf(ctx, spec: LeafSpec, cfg=None) -> Leaf:
+    """One leaf: CP-SAT over spec.members on the global rows, hint W, budget -> 4x budget -> CONSTRUCTIVE."""
+    import time as _t
+    R = ctx.R
+    cw = cfg.conv if cfg is not None else None
+    t0 = _t.perf_counter()
+    det, n_solves, events = 0.0, 0, []
+    W = leaf_witness(spec)
+    m, r, x = _build_leaf(ctx, spec, R, cw)
+    if len(spec.members) == 1:
+        d = spec.members[0]
+        solver = cp_model.CpSolver()
+        _leaf_params(solver, spec.seed, spec.budget, cfg)
+        st = solver.Solve(m)
+        n_solves = 1
+        det = _det(solver)
+        row = {d: solver.Value(r[d]) if st in (cp_model.OPTIMAL, cp_model.FEASIBLE) else 0}
+        return Leaf(row, {d: 0}, 1, solver.StatusName(st) if st in (cp_model.OPTIMAL, cp_model.FEASIBLE)
+                    else "CONSTRUCTIVE", det, _t.perf_counter() - t0, n_solves)
+    for d in spec.members:
+        m.AddHint(r[d], min(W[0][d], R - 1))
+        m.AddHint(x[d], W[1][d])
+    status, sol, obj = None, None, 0.0
+    for k, budget in enumerate((spec.budget, 4 * spec.budget)):
+        solver = cp_model.CpSolver()
+        _leaf_params(solver, spec.seed, budget, cfg)
+        st = solver.Solve(m)
+        n_solves += 1
+        det += _det(solver)
+        if st in (cp_model.OPTIMAL, cp_model.FEASIBLE):
+            status = solver.StatusName(st)
+            sol = ({d: solver.Value(r[d]) for d in spec.members}, {d: solver.Value(x[d]) for d in spec.members})
+            obj = solver.ObjectiveValue()
+            break
+        if st == cp_model.UNKNOWN:
+            events.append(f"unknown (leaf of {len(spec.members)}): no solution within {budget:g} det-s"
+                          + ("; re-solved at 4x" if k == 0 else "; constructive witness returned"))
+            continue
+        raise PlacementBug(f"leaf model status {st} under the lemma: {len(spec.members)} devices, "
+                           f"{len(spec.hard)} hard pairs")
+    exhausted = False
+    if sol is None:
+        status, sol, exhausted = "CONSTRUCTIVE", W, True
+    row, col = sol
+    col = _compact_leaf(row, col, spec)
+    mn = min(col.values())
+    col = {d: v - mn for d, v in col.items()}
+    w = max(col.values()) + 1
+    return Leaf(row, col, w, status, round(det, 4), _t.perf_counter() - t0, n_solves, obj, exhausted,
+                fallbacks=tuple(events))
+
+
+def _det(solver):
+    try:
+        return float(solver.ResponseProto().deterministic_time)
+    except Exception:  # noqa: BLE001 -- a test double may return a status without solving
+        return 0.0
+
+
+class LeafCache:
+    """Leaves keyed by (circuit, members, pair subset, selfs, precedences, seed, col mode, budget, model flags)
+    (METHOD_V3 §2.3): an order / band / mirror change re-uses leaves (0 new CP-SAT solves)."""
+
+    def __init__(self, ctx=None, cfg=None):
+        self.ctx = ctx
+        self.cfg = cfg
+        self.store = {}
+        self.n_solves = 0
+        self.n_hits = 0
+        self.det_sum = 0.0
+        self.det_max = 0.0
+        self.n_leafsets = 0
+
+    def get(self, spec: LeafSpec) -> Leaf:
+        k = spec.key(self.ctx.cid)
+        if k in self.store:
+            self.n_hits += 1
+            return self.store[k]
+        leaf = solve_leaf(self.ctx, spec, self.cfg)
+        leaf.spec_key = k
+        self.store[k] = leaf
+        self.n_solves += leaf.n_solves
+        self.det_sum += leaf.det
+        self.det_max = max(self.det_max, leaf.det)
+        return leaf
+
+
+def leaf_spec(ctx, members, pairs, seed, col_mode="free", prec=(), budget=None, cfg=None) -> LeafSpec:
+    """LeafSpec for a set of devices under a PairSet: axis groups restricted to the leaf (one axis per (group, leaf));
+    pairs crossing the leaf boundary are left out (hard pairs never cross a stage union)."""
+    ensure_place_ctx(ctx)
+    rank = ctx.rank
+    mem = tuple(sorted(set(members), key=lambda d: rank[d]))
+    ms = set(mem)
+    hard = tuple(sorted(p for p in pairs.hard if p[0] in ms and p[1] in ms))
+    soft = tuple(sorted(p for p in pairs.soft if p[0] in ms and p[1] in ms))
+    inleaf = set(hard) | set(soft)
+    groups, selfs, seen = [], [], set()
+    for gi, grp in enumerate(ctx.groups):
+        g = tuple(sorted(tuple(sorted(p)) for p in grp if tuple(sorted(p)) in inleaf))
+        if g:
+            groups.append(g)
+            seen.update(g)
+            for t in ctx.selfs.get(gi, []):
+                if t in ms:
+                    selfs.append((len(groups) - 1, t))
+    for p in sorted(inleaf - seen):                   # added soft pairs (verdicts / matched edits): own axis
+        groups.append((p,))
+    lv = tuple((d, ctx.z.levels[d]) for d in mem) if col_mode == "level" else ()
+    noorder = bool(cfg is not None and (getattr(cfg, "noorder", False) or (hasattr(cfg, "conv") and cfg.conv.order == 0)))
+    norailrow = bool(cfg is not None and (getattr(cfg, "norailrow", False)
+                                          or (hasattr(cfg, "conv") and cfg.conv.rail == 0 and cfg.conv.gnd == 0)))
+    return LeafSpec(members=mem, hard=hard, soft=soft, groups=tuple(groups), selfs=tuple(selfs), prec=tuple(prec),
+                    col_mode=col_mode, levels=lv, seed=seed,
+                    budget=budget if budget is not None else leaf_budget(len(mem)), noorder=noorder,
+                    norailrow=norailrow)
+
+
+@dataclass
+class PState:
+    """A candidate placement before routing: arrangement + its leaves (possibly edited by device-level moves) +
+    gate-side overrides. Flat states hold one leaf with every device (M2 / C_flat8)."""
+    arr: object                       # arrangement.Arrangement or None (flat)
+    leaves: dict                      # block index (host block for satellites) -> Leaf; key 'flat' for flat
+    pairs: object                     # arrangement.PairSet
+    seed: int
+    flips: dict = field(default_factory=dict)
+    edited: frozenset = frozenset()
+    flat: bool = False
+
+    def clone(self):
+        return PState(self.arr, {k: v for k, v in self.leaves.items()}, self.pairs, self.seed, dict(self.flips),
+                      self.edited, self.flat)
+
+
+def block_leaf_specs(ctx, a, pairs, seed, cfg=None):
+    """{host block index: LeafSpec} for every non-satellite block of arrangement a (satellites merged into their host
+    with a heavy precedence that keeps their side)."""
+    h = ctx.h
+    sats = defaultdict(list)
+    for b, hst, side in a.satellites:
+        sats[hst].append((b, side))
+    out = {}
+    for b in a.blocks_in_band():
+        devs = h.devices_of(a.partition[b])
+        prec = []
+        for sb, side in sorted(sats.get(b, [])):
+            sdevs = tuple(sorted(h.devices_of(a.partition[sb]), key=lambda d: ctx.rank[d]))
+            hdevs = tuple(sorted(devs, key=lambda d: ctx.rank[d]))
+            prec.append((sdevs, hdevs) if side == "L" else (hdevs, sdevs))
+            devs = devs + list(sdevs)
+        out[b] = leaf_spec(ctx, devs, pairs, seed, a.col_mode, prec=tuple(prec), cfg=cfg)
     return out
 
 
-def compose(c, leaves, order, *, roles, align_rows="flow_level", gap=1, mirror=(), top=(), bottom=(),
-            relation_devices=(), flow=None):
-    """Compose leaf placements (METHOD_V3 §2.8). leaves: {block id: Placement in local slots}; order: main-band block
-    ids left to right; top / bottom: band block ids; mirror: block ids mirrored horizontally; relation_devices:
-    design-level devices inserted between the blocks they join. Returns (row, col, boxes)."""
-    by = {d.name: d for d in c.devices}
-    rm = roles
-    flow = flow if flow is not None else flow_levels(c, rm)
+def make_state(ctx, a, pairs, seed, cache: LeafCache | None = None, cfg=None) -> PState:
+    ensure_place_ctx(ctx)
+    cache = cache or ctx.cache
+    specs = block_leaf_specs(ctx, a, pairs, seed, cfg)
+    leaves = {b: cache.get(s) for b, s in specs.items()}
+    cache.n_leafsets += 1
+    return PState(a, leaves, pairs, seed)
 
-    def local_cols(bid):
-        pl = leaves[bid]
-        w = max(pl.col.values()) + 1 if pl.col else 1
-        if bid in set(mirror):
-            return {d: w - 1 - v for d, v in pl.col.items()}, w
-        return dict(pl.col), w
 
-    def map_rows(bid):
-        pl = leaves[bid]
-        if align_rows == "local":
-            return dict(pl.row), False
-        rows = sorted(set(pl.row.values()))
-        g, prev, out, bottom_flag = {}, -1, {}, False
-        for k in rows:
-            ds = [d for d, v in pl.row.items() if v == k]
-            lv = sorted(flow.get(d, 0) for d in ds)
-            t = lv[len(lv) // 2]
-            g[k] = max(t, prev + 1)
-            prev = g[k]
-        last = rows[-1] if rows else 0
-        for d, v in pl.row.items():
-            inf = pl.info.get(d)
-            if v == last and inf is not None and inf.upper is not None and rm.is_ground(inf.lower) \
-                    and not rm.is_supply(inf.upper):
-                bottom_flag = True
-        for d, v in pl.row.items():
-            out[d] = g[v]
-        return out, bottom_flag
+def make_flat_state(ctx, pairs, seed, cache: LeafCache | None = None, cfg=None) -> PState:
+    """place(..., mode='flat') of METHOD_V3 (M2 ablation / C_flat8): one leaf with every device, FLAT_BUDGET det-s."""
+    ensure_place_ctx(ctx)
+    cache = cache or ctx.cache
+    spec = leaf_spec(ctx, [d.name for d in ctx.c.devices], pairs, seed, "free", budget=FLAT_BUDGET, cfg=cfg)
+    leaf = cache.get(spec)
+    cache.n_leafsets += 1
+    return PState(None, {"flat": leaf}, pairs, seed, flat=True)
 
-    # relation devices: singleton slots right after the first main-band block they join
-    seq = list(order)
-    rel_after = defaultdict(list)
-    members = {bid: set(leaves[bid].col) for bid in leaves}
-    for dv in relation_devices:
-        if dv not in by:
+
+def _local_rows(rows: dict):
+    used = sorted(set(rows.values()))
+    rr = {v: i for i, v in enumerate(used)}
+    return {d: rr[v] for d, v in rows.items()}
+
+
+def compose(ctx, state: PState, align_rows="flow_level", gap=1):
+    """Placement for a state, plus the block geometry (METHOD_V3 §2.8). Main band left to right with one gap column;
+    mirrored blocks reflected in their slot; top / bottom band blocks above / below the x-centroid of the main-band
+    blocks they connect to; relation devices in the gap column after the leftmost main-band block they join (row =
+    median row of their neighbours, nearest free cell); rows aligned by current-flow level ('flow_level': the leaves'
+    global rows) or per leaf ('local', rows compacted per leaf, top-aligned); 'switch:<n>' = flow_level up to n
+    devices, local above (M3 redesign); empty rows removed. Returns (Placement, geom {block: (x0, x1)}, block_of)."""
+    ensure_place_ctx(ctx)
+    c, h = ctx.c, ctx.h
+    if isinstance(align_rows, str) and align_rows.startswith("switch"):
+        n_sw = int(align_rows.split(":")[1]) if ":" in align_rows else 25
+        align_rows = "flow_level" if len(c.devices) <= n_sw else "local"
+    rails = ctx.rails
+    row, col, geom = {}, {}, {}
+    if state.flat:
+        lf = state.leaves["flat"]
+        rows = lf.row if align_rows == "flow_level" else _local_rows(lf.row)
+        for d in lf.col:
+            row[d], col[d] = rows[d], lf.col[d]
+        geom["flat"] = (0, lf.w - 1)
+        return _finish(ctx, state, row, col, geom, {d: "flat" for d in row})
+    a = state.arr
+    block_of, off, xr = {}, 0, {}
+    for b in a.order:
+        lf = state.leaves[b]
+        rows = lf.row if align_rows == "flow_level" else _local_rows(lf.row)
+        for d, cc in lf.col.items():
+            cc2 = (lf.w - 1 - cc) if b in a.mirror else cc
+            row[d], col[d] = rows[d], off + cc2
+            block_of[d] = b
+        xr[b] = (off, off + lf.w - 1)
+        geom[b] = xr[b]
+        off += lf.w + gap
+    main_w = max(1, off - gap)
+    main_rows = [row[d] for d in row] or [0]
+    rmin, rmax = min(main_rows), max(main_rows)
+
+    def centroid_for(b):
+        sh = []
+        devs_b = set(state.leaves[b].col)
+        nets_b = {n for d in devs_b for n in ctx.by[d].pins.values() if n not in rails}
+        for mb in a.order:
+            devs = set(state.leaves[mb].col)
+            nets = {n for d in devs for n in ctx.by[d].pins.values() if n not in rails}
+            k = len(nets & nets_b)
+            if k:
+                sh.append(((xr[mb][0] + xr[mb][1]) / 2.0, k))
+        if not sh:
+            return (main_w - 1) / 2.0
+        return sum(x_ * k for x_, k in sh) / sum(k for _, k in sh)
+
+    for band, sign in (("top", -1), ("bottom", 1)):
+        bl = list(getattr(a, band))
+        if not bl:
             continue
-        nets = {n for n in by[dv].pins.values() if not (rm.is_rail(n) or rm.is_body(n))}
-        joined = [i for i, bid in enumerate(seq) if any(nets & set(by[m].pins.values()) for m in members.get(bid, ()))]
-        rel_after[seq[joined[0]] if joined else (seq[-1] if seq else None)].append(dv)
-    row, col, boxes, bot = {}, {}, {}, {}
-    x0 = 0
-    for bid in seq:
-        lc, w = local_cols(bid)
-        lr, bf = map_rows(bid)
-        for d in lc:
-            col[d] = x0 + lc[d]
-            row[d] = lr[d]
-        boxes[bid] = [x0, x0 + w - 1]
-        bot[bid] = bf
-        x0 += w + gap
-        for dv in rel_after.get(bid, []):
-            col[dv] = x0
-            row[dv] = flow.get(dv, 0)
-            boxes[f"rel:{dv}"] = [x0, x0]
-            x0 += 1 + gap
-    for dv in rel_after.get(None, []):
-        col[dv] = x0
-        row[dv] = flow.get(dv, 0)
-        x0 += 1 + gap
-    main_rows = [row[d] for bid in seq for d in leaves[bid].row] or [0]
-    gmax = max(main_rows)
-    for bid in seq:
-        if bot.get(bid):
-            pl = leaves[bid]
-            last = max(pl.row.values())
-            for d, v in pl.row.items():
-                if v == last:
-                    row[d] = max(row[d], gmax)
-    # bands: above / below the x-centroid of the main-band blocks they connect to
-    for band, sign in ((list(top), -1), (list(bottom), 1)):
-        if not band:
-            continue
-        placed = []
-        for bid in band:
-            lc, w = local_cols(bid)
-            nets = {n for d in leaves[bid].col for n in by[d].pins.values() if not (rm.is_rail(n) or rm.is_body(n))}
-            xs = [col[d] for d in col if d not in leaves[bid].col and nets & set(by[d].pins.values())]
-            want = (sum(xs) / len(xs) - (w - 1) / 2) if xs else 0
-            placed.append((want, bid, lc, w))
-        placed.sort(key=lambda t: (t[0], seq.index(t[1]) if t[1] in seq else 0))
-        cursor = -10 ** 9
-        lo_main = min(row.values()) if row else 0
-        hi_main = max(row.values()) if row else 0
-        for want, bid, lc, w in placed:
-            xs = max(int(round(want)), cursor)
-            lr = leaves[bid].row
-            h = max(lr.values()) + 1 if lr else 1
-            for d in lc:
-                col[d] = xs + lc[d]
-                row[d] = (lo_main - 1 - gap - (h - 1) + lr[d]) if sign < 0 else (hi_main + 1 + gap + lr[d])
-            boxes[bid] = [xs, xs + w - 1]
-            cursor = xs + w + gap
-    # normalise to non-negative slots, then collapse empty rows / columns monotonically (axes stay symmetric:
-    # every leaf column set is shifted as a whole)
-    mnx = min(col.values()) if col else 0
-    mny = min(row.values()) if row else 0
-    col = {d: v - mnx for d, v in col.items()}
-    row = {d: v - mny for d, v in row.items()}
-    ur = {v: i for i, v in enumerate(sorted(set(row.values())))}
-    row = {d: ur[v] for d, v in row.items()}
-    fboxes = {}
-    for bid, (a, b) in boxes.items():
-        ds = [d for d in (leaves[bid].col if bid in leaves else [bid[4:]])]
-        rs = [row[d] for d in ds if d in row]
-        fboxes[bid] = (a - mnx, b - mnx, min(rs) if rs else 0, max(rs) if rs else 0)
-    return row, col, fboxes
-
-
-def _default_block_order(c, blocks, rm, rank, roles_of=None):
-    """Blocks in I6 role order (bias, input, gain, output, other; WL tie-break)."""
-    from .canon import device_colours, set_signature
-    dk = device_colours(c, rm)
-    pri = {"bias": 0, "input": 1, "gain": 2, "output": 3, "other": 4}
-    return sorted(range(len(blocks)), key=lambda i: (pri.get((roles_of or {}).get(i, "other"), 4),
-                                                     set_signature(blocks[i], dk),
-                                                     min(rank.get(d, 1 << 30) for d in blocks[i])))
-
-
-def place_blockwise(c, st, blocks, *, seed=0, cfg=None, roles=None, use_symmetry=True, order=None, arrangement=None,
-                    leaf_cache: LeafCache | None = None, align_rows="flow_level", sym_policy="hard", gap=1,
-                    block_roles=None, col_levels=None) -> Placement:
-    """Block-wise placement H (I6 §4.10.5; METHOD_V3 M2/§2.8). blocks: device lists, a Hierarchy, or (with an
-    `arrangement`) the stage leaves its partition refers to. Singleton blocks of design-level devices are relation
-    devices inserted between the blocks they join."""
-    cfg = _cfg(cfg)
-    st = st or recognize(c, cfg=cfg)
-    rm = roles if roles is not None else st.roles
-    from .canon import canonical_order
-    order = order or canonical_order(c, rm)
-    rank = {n: i for i, n in enumerate(order)}
-    roles_of = dict(block_roles or {})
-    relation = []
-    if hasattr(blocks, "leaves"):
-        h = blocks
-        leaves_h = h.leaves()
-        blist = [list(n.devices) for n in leaves_h]
-        roles_of = {i: n.role for i, n in enumerate(leaves_h)}
-        relation = [d for n in h.walk() if n.kind in ("design", "instance") for d in n.devices]
-    else:
-        blist = [list(b) for b in blocks]
-    covered = {d for b in blist for d in b}
-    relation += [d.name for d in c.devices if d.name not in covered and d.name not in relation]
-    blist = [sorted(b, key=lambda d: (rank.get(d, 1 << 30), d)) for b in blist if b]
-    ids = [f"b{i}" for i in range(len(blist))]
-    if arrangement is not None:
-        border = [ids[i] for i in arrangement.get("order", range(len(blist)))]
-        top = [ids[i] for i in arrangement.get("top", ())]
-        bottom = [ids[i] for i in arrangement.get("bottom", ())]
-        mirror = [ids[i] for i in arrangement.get("mirror", ())]
-        sats = {ids[b]: (ids[hb], side) for b, hb, side in arrangement.get("satellites", ())}
-    else:
-        border = [ids[i] for i in _default_block_order(c, blist, rm, rank, roles_of)]
-        top, bottom, mirror, sats = [], [], [], {}
-    leaves = {}
-    total = Placement(row={}, col={}, info={}, relaxed=[], budget_exhausted=False, fallbacks=[], symmetry_enforced=[],
-                      symmetry_softened=[], symmetry_dropped={}, symmetry_banks={}, time_capped=False, mode="H")
-    sat_of_host = defaultdict(list)
-    for s, (hb, side) in sats.items():
-        sat_of_host[hb].append((s, side))
-    for i, bid in enumerate(ids):
-        if bid in sats:
-            continue
-        devs = list(blist[i])
-        side_pref = {}
-        for s, side in sat_of_host.get(bid, []):
-            sdevs = blist[ids.index(s)]
-            for d in sdevs:
-                side_pref[d] = (side, tuple(blist[i]))
-            devs += sdevs
-        lv = {d: col_levels[d] for d in devs if col_levels and d in col_levels} if col_levels else None
-        pl = solve_leaf(c, st, devs, seed=seed, cfg=cfg, roles=rm, rank=rank, use_symmetry=use_symmetry,
-                        sym_policy=sym_policy, col_levels=lv or None, side_pref=side_pref or None, cache=leaf_cache,
-                        rows_mode=align_rows, col_mode="level" if lv else "free")
-        leaves[bid] = pl
-        total.fallbacks += pl.fallbacks
-        total.n_solves += 0 if pl.cache_hit else pl.n_solves
-        total.det_time += 0.0 if pl.cache_hit else pl.det_time
-        total.solve_time += 0.0 if pl.cache_hit else pl.solve_time
-        total.symmetry_enforced += pl.symmetry_enforced
-        total.symmetry_softened += pl.symmetry_softened
-        total.symmetry_dropped.update(pl.symmetry_dropped)
-        total.symmetry_banks.update(pl.symmetry_banks)
-        total.budget_exhausted = total.budget_exhausted or pl.budget_exhausted
-        total.time_capped = total.time_capped or bool(pl.time_capped)
-        total.axis_groups += pl.axis_groups
-        total.objective += pl.objective
-        total.info.update(pl.info)
-    border = [b for b in border if b not in sats]
-    top = [b for b in top if b not in sats]
-    bottom = [b for b in bottom if b not in sats]
-    flow = flow_levels(c, rm, order)
-    row, col, boxes = compose(c, leaves, [b for b in border if b not in set(top) | set(bottom)], roles=rm,
-                              align_rows=align_rows, gap=gap, mirror=mirror, top=top, bottom=bottom,
-                              relation_devices=relation, flow=flow)
-    infos, _ = analyze_devices(c, roles=rm, order=order)
-    for d in relation:
-        total.info[d] = infos[d]
-    for d in c.devices:
-        total.info.setdefault(d.name, infos[d.name])
-    total.row, total.col = row, col
-    total.n_rows = max(row.values()) + 1 if row else 0
-    total.n_cols = max(col.values()) + 1 if col else 0
-    total.blocks = [(bid, sorted(leaves[bid].col, key=lambda d: (rank.get(d, 1 << 30), d))) for bid in ids if bid in leaves]
-    total.block_boxes = {k: v for k, v in boxes.items()}
-    sts = [pl.status for pl in leaves.values()]
-    total.status = "CONSTRUCTIVE" if "CONSTRUCTIVE" in sts else ("OPTIMAL" if all(s == "OPTIMAL" for s in sts)
-                                                                 else "FEASIBLE")
-    _choose_orientations(c, total, st, total.axis_groups, gate_side=cfg.gate_side, roles=rm)
-    for bid in mirror:                       # a mirrored block keeps its pairs mirrored (orientation recomputed)
-        pass
-    total.auto_labels = set()
-    return total
-
-
-# ----------------------------------------------------------------------------- moves and proxy scoring (METHOD_V3)
-def apply_move(pl: Placement, move: tuple, c=None, st=None, roles=None, gate_side="heuristic+local") -> Placement:
-    """A route-only placement move (METHOD_V3 §2.3; never calls CP-SAT; hard pairs stay mirrored). Moves:
-    ('swap_blocks', bid_a, bid_b) adjacent main-band blocks; ('mirror_block', bid); ('swap_devices', a, b) two
-    same-kind non-paired devices of one row; ('swap_pairs', (a1, b1), (a2, b2)) two symmetric pairs as units (same
-    row, same axis); ('flip', dev) gate side of a non-paired device. Returns a new Placement."""
-    out = copy.deepcopy(pl)
-    kind = move[0]
-    paired = {d for g in pl.axis_groups for p in g for d in p}
-    if kind == "flip":
-        d = move[1]
-        if d in paired:
-            raise ValueError(f"flip of paired device {d}")
-        out.flipH[d] = not out.flipH.get(d, False)
-        return out
-    if kind == "swap_devices":
-        a, b = move[1], move[2]
-        if a in paired or b in paired or pl.row[a] != pl.row[b]:
-            raise ValueError("swap_devices needs two non-paired devices of one row")
-        if c is not None and c.device(a).kind != c.device(b).kind:
-            raise ValueError("swap_devices needs two devices of one kind")
-        out.col[a], out.col[b] = pl.col[b], pl.col[a]
-        out.flipH[a], out.flipH[b] = pl.flipH.get(b, False), pl.flipH.get(a, False)
-        return out
-    if kind == "swap_pairs":
-        (a1, b1), (a2, b2) = move[1], move[2]
-        if pl.row[a1] != pl.row[a2] or pl.col[a1] + pl.col[b1] != pl.col[a2] + pl.col[b2]:
-            raise ValueError("swap_pairs needs two pairs on one row and one axis")
-        for u, v in ((a1, a2), (b1, b2)):
-            out.col[u], out.col[v] = pl.col[v], pl.col[u]
-            out.flipH[u], out.flipH[v] = pl.flipH.get(v, False), pl.flipH.get(u, False)
-        return out
-    boxes = dict(pl.block_boxes)
-    members = dict(pl.blocks)
-    if kind == "mirror_block":
-        bid = move[1]
-        x0, x1, _, _ = boxes[bid]
-        for d in members[bid]:
-            out.col[d] = x0 + x1 - pl.col[d]
-            out.flipH[d] = not pl.flipH.get(d, False)
-        return out
-    if kind == "swap_blocks":
-        a, b = move[1], move[2]
-        (ax0, ax1, ay0, ay1), (bx0, bx1, by0, by1) = boxes[a], boxes[b]
-        if ax0 > bx0:
-            a, b, (ax0, ax1, ay0, ay1), (bx0, bx1, by0, by1) = b, a, boxes[b], boxes[a]
-        between = [k for k, (x0, x1, _, _) in boxes.items() if ax1 < x0 and x1 < bx0 and k not in (a, b)]
-        if between:
-            raise ValueError("swap_blocks needs adjacent blocks")
-        wa, wb = ax1 - ax0 + 1, bx1 - bx0 + 1
-        gapw = bx0 - ax1 - 1
-        for d in members[a]:
-            out.col[d] = pl.col[d] - ax0 + ax0 + wb + gapw
-        for d in members[b]:
-            out.col[d] = pl.col[d] - bx0 + ax0
-        out.block_boxes[a] = (ax0 + wb + gapw, ax0 + wb + gapw + wa - 1, ay0, ay1)
-        out.block_boxes[b] = (ax0, ax0 + wb - 1, by0, by1)
-        return out
-    raise ValueError(f"unknown move {kind!r}")
-
-
-def prox_score(c, pl: Placement, roles=None) -> tuple:
-    """Compose-only proxy (METHOD_V3 `prox`): (straight-line crossings of per-net pin MSTs over slot centres,
-    inter-block HPWL). No routing."""
-    rm = roles
-    pos = {d: (pl.col[d], pl.row[d]) for d in pl.col}
-    nets = defaultdict(list)
-    for d in c.devices:
-        for n in d.pins.values():
-            if rm is not None and (rm.is_rail(n) or rm.is_body(n)):
+        placed, hmax, want, cur = [], 0, [], None
+        for b in bl:
+            lf = state.leaves[b]
+            want.append((centroid_for(b) - (lf.w - 1) / 2.0, b))
+        want.sort()
+        for x0, b in want:
+            lf = state.leaves[b]
+            s = int(round(x0))
+            if cur is not None and s < cur:
+                s = cur
+            lrows = _local_rows(lf.row)
+            hb = max(lrows.values()) + 1
+            hmax = max(hmax, hb)
+            placed.append((b, s, lrows, hb))
+            cur = s + lf.w + gap
+        for b, s, lrows, hb in placed:
+            lf = state.leaves[b]
+            for d, cc in lf.col.items():
+                cc2 = (lf.w - 1 - cc) if b in a.mirror else cc
+                col[d] = s + cc2
+                row[d] = (rmin - 1 - hmax + lrows[d]) if sign < 0 else (rmax + 2 + lrows[d])
+                block_of[d] = b
+            geom[b] = (s, s + lf.w - 1)
+    occupied = {(row[d], col[d]) for d in row}
+    rel = [d for d in h.relations if d not in row]
+    rel += [d.name for d in sorted(c.devices, key=lambda d: ctx.rank[d.name]) if d.name not in row and d.name not in rel]
+    for d in rel:
+        nets = {n for n in ctx.by[d].pins.values() if n not in rails}
+        joined = sorted({block_of[e.name] for e in c.devices if e.name in block_of
+                         and nets & set(e.pins.values()) and block_of[e.name] in xr}, key=lambda b: xr[b][0])
+        nbr_rows = sorted(row[e.name] for e in c.devices if e.name in row and nets & set(e.pins.values()))
+        r0 = nbr_rows[len(nbr_rows) // 2] if nbr_rows else rmax
+        cx = xr[joined[0]][1] + 1 if joined else (max(col.values()) + 2 if col else 0)
+        rr = r0
+        for k in range(0, 64):
+            for cand in ((r0 + k), (r0 - k)):
+                if (cand, cx) not in occupied:
+                    rr = cand
+                    break
+            else:
                 continue
-            if rm is None and (is_ground(n) or is_supply(n)):
+            break
+        row[d], col[d] = rr, cx
+        occupied.add((rr, cx))
+        block_of[d] = "rel"
+    return _finish(ctx, state, row, col, geom, block_of)
+
+
+def _finish(ctx, state, row, col, geom, block_of):
+    mn_c = min(col.values())
+    used_r = sorted(set(row.values()))
+    rr = {v: i for i, v in enumerate(used_r)}
+    row = {d: rr[v] for d, v in row.items()}
+    col = {d: v - mn_c for d, v in col.items()}
+    pl = Placement(row=row, col=col, info=dict(ctx.infos), n_rows=len(used_r), n_cols=max(col.values()) + 1,
+                   status="M3_FLAT" if state.flat else "M3_BLOCKWISE", relaxed=[],
+                   mode="flat" if state.flat else "H")
+    pl.auto_labels = set()            # rule L1: no name-based auto-bridges
+    geom = {b: (x0 - mn_c, x1 - mn_c) for b, (x0, x1) in geom.items()}
+    leaves = list(state.leaves.values())
+    pl.n_solves = sum(lf.n_solves for lf in leaves)
+    pl.det_time = sum(lf.det for lf in leaves)
+    pl.budget_exhausted = any(lf.budget_exhausted for lf in leaves)
+    pl.fallbacks = [e for lf in leaves for e in lf.fallbacks]
+    pl.time_capped = False
+    pl.symmetry_enforced = sorted(state.pairs.hard)
+    pl.symmetry_softened = sorted(state.pairs.soft)
+    pl.symmetry_dropped = {}
+    pl.axis_groups = [[p] for p in sorted(state.pairs.hard) if p[0] in row and p[1] in row]
+    if not state.flat:
+        a = state.arr
+        for b in sorted(geom, key=lambda k: (str(type(k)), k)):
+            devs = sorted((d for d, bb in block_of.items() if bb == b), key=lambda d: ctx.rank[d])
+            sats = [sb for sb, hst, _ in a.satellites if hst == b]
+            pl.blocks.append({"id": f"blk{b}", "role": a.titles[b], "devices": devs, "satellites": sats})
+            rs = [row[d] for d in devs]
+            pl.block_boxes[f"blk{b}"] = (geom[b][0], geom[b][1], min(rs) if rs else 0, max(rs) if rs else 0)
+    return pl, geom, block_of
+
+
+def orient(ctx, pl, state: PState, gate_side="heuristic"):
+    """Gate side by the round-2 heuristic on the composed placement; every pair of the state's PairSet mirrored.
+    'none': every gate faces left; 'mirror_only': pairs mirrored, nothing else. Flip-move overrides applied last."""
+    groups = [[p] for p in state.pairs.all_pairs() if p[0] in pl.col and p[1] in pl.col]
+    if gate_side == "none":
+        for d in pl.info:
+            pl.flipH[d] = False
+            pl.flipV[d] = False
+    else:
+        _choose_orientations(ctx.c, pl, ctx.st, groups,
+                             gate_side="mirror_only" if gate_side == "mirror_only" else "heuristic", roles=ctx.rm)
+    for d, v in state.flips.items():
+        pl.flipH[d] = v
+    return pl
+
+
+def state_placement(ctx, state: PState, cfg=None, align_rows=None):
+    """compose + orient (gate_side from cfg; default 'heuristic')."""
+    pl, geom, block_of = compose(ctx, state, align_rows=align_rows or "flow_level")
+    orient(ctx, pl, state, getattr(cfg, "gate_side", "heuristic") if cfg is not None else "heuristic")
+    return pl, geom, block_of
+
+
+def placement_hash(pl) -> str:
+    items = sorted((d, pl.row[d], pl.col[d], bool(pl.flipH.get(d))) for d in pl.row)
+    return hashlib.sha256(repr(items).encode()).hexdigest()[:16]
+
+
+def device_moves(ctx, state: PState, pl, block_of, dscore):
+    """Device-level moves: swap two same-kind non-paired devices in one leaf row; swap two symmetric pairs (same leaf,
+    same axis group, same axis) as units; flip a non-paired device's gate side. Scored by crossing participation."""
+    rank = ctx.rank
+    paired = {d for p in state.pairs.all_pairs() for d in p}
+    moves, gi = [], {}
+    for k, grp in enumerate(ctx.groups):
+        for p in grp:
+            gi[tuple(sorted(p))] = k
+    for b, lf in sorted(state.leaves.items(), key=lambda kv: str(kv[0])):
+        devs = sorted(lf.col, key=lambda d: rank[d])
+        for i, a in enumerate(devs):
+            if a in paired:
                 continue
-            if d.name in pos and pos[d.name] not in nets[n]:
-                nets[n].append(pos[d.name])
+            for c2 in devs[i + 1:]:
+                if c2 in paired or lf.row[a] != lf.row[c2] or ctx.by[a].kind != ctx.by[c2].kind:
+                    continue
+                moves.append((dscore.get(a, 0) + dscore.get(c2, 0), ("swap", b, a, c2)))
+        prs = [p for p in state.pairs.all_pairs() if p[0] in lf.col and p[1] in lf.col]
+        for i, p in enumerate(prs):
+            for q in prs[i + 1:]:
+                if gi.get(p, -1) != gi.get(q, -2):
+                    continue
+                if lf.col[p[0]] + lf.col[p[1]] != lf.col[q[0]] + lf.col[q[1]]:
+                    continue
+                moves.append((sum(dscore.get(d, 0) for d in p + q), ("pairswap", b, p, q)))
+    for d in sorted(pl.info, key=lambda d: rank[d]):
+        if d in paired or not pl.info[d].flippable:
+            continue
+        moves.append((dscore.get(d, 0), ("flip", d, bool(pl.flipH.get(d, False)))))
+    return moves
+
+
+def block_moves(ctx, state: PState, bscore):
+    """Block-level moves (no CP-SAT; leaves reused): swap two adjacent main-band blocks; move a block to the top or
+    bottom band (or back); mirror a block."""
+    a = state.arr
+    if a is None:
+        return []
+    out = []
+    o = list(a.order)
+    for i in range(len(o) - 1):
+        out.append((bscore.get(o[i], 0) + bscore.get(o[i + 1], 0), ("bswap", o[i], o[i + 1])))
+    if len(o) > 1:
+        for b in o:
+            out.append((bscore.get(b, 0), ("band", b, "top")))
+            out.append((bscore.get(b, 0), ("band", b, "bottom")))
+    for b in a.top + a.bottom:
+        out.append((bscore.get(b, 0), ("band", b, "main")))
+    for b in a.blocks_in_band():
+        out.append((bscore.get(b, 0), ("bmirror", b)))
+    return out
+
+
+def apply_move(ctx, state: PState, mv) -> PState:
+    """Route-only move: never calls CP-SAT; the child inherits the parent's pair set (hard pairs stay mirrored: a pair
+    swap exchanges two pairs of one axis, block moves translate or reflect whole leaves)."""
+    from dataclasses import replace as _rep
+    s = state.clone()
+    kind = mv[0]
+    if kind == "swap":
+        _, b, x_, y_ = mv
+        lf = s.leaves[b].copy()
+        lf.col[x_], lf.col[y_] = lf.col[y_], lf.col[x_]
+        s.leaves[b] = lf
+        fx, fy = s.flips.pop(x_, None), s.flips.pop(y_, None)
+        if fy is not None:
+            s.flips[x_] = fy
+        if fx is not None:
+            s.flips[y_] = fx
+        s.edited = s.edited | {b}
+    elif kind == "pairswap":
+        _, b, p, q = mv
+        lf = s.leaves[b].copy()
+        for u, v in zip(p, q):
+            lf.col[u], lf.col[v] = lf.col[v], lf.col[u]
+            lf.row[u], lf.row[v] = lf.row[v], lf.row[u]
+        s.leaves[b] = lf
+        s.edited = s.edited | {b}
+    elif kind == "flip":
+        _, d, cur = mv
+        s.flips[d] = not cur
+    elif kind == "bswap":
+        _, x_, y_ = mv
+        o = list(s.arr.order)
+        i, j = o.index(x_), o.index(y_)
+        o[i], o[j] = o[j], o[i]
+        s.arr = _rep(s.arr, order=tuple(o))
+    elif kind == "band":
+        _, b, where = mv
+        a = s.arr
+        order = tuple(x for x in a.order if x != b)
+        top = tuple(x for x in a.top if x != b)
+        bottom = tuple(x for x in a.bottom if x != b)
+        if where == "top":
+            top = tuple(sorted(top + (b,)))
+        elif where == "bottom":
+            bottom = tuple(sorted(bottom + (b,)))
+        else:
+            order = order + (b,)
+        s.arr = _rep(a, order=order, top=top, bottom=bottom)
+    elif kind == "bmirror":
+        b = mv[1]
+        s.arr = _rep(s.arr, mirror=s.arr.mirror ^ {b})
+    else:
+        raise ValueError(mv)
+    return s
+
+
+def pin_positions(ctx, pl):
+    """{net: [(x, y), ...]} for non-rail nets from the slot placement and orientation, using the realize symbol
+    geometry (no routing)."""
+    from .realize import OX, OY, PX, PY, choose_symbol
+    rails = {"gnd": sorted({n for n in ctx.c.nets() if ctx.rm.is_ground(n)}),
+             "vdd": sorted({n for n in ctx.c.nets() if ctx.rm.is_supply(n)})}
+    out = defaultdict(list)
+    for d in ctx.c.devices:
+        info = pl.info[d.name]
+        sym, pm = choose_symbol(d, info, rails)
+        xc = OX + pl.col[d.name] * PX
+        top = OY + pl.row[d.name] * PY
+        fh = bool(pl.flipH.get(d.name, False))
+        fv = False
+        if sym.name.startswith(("nmos", "pmos", "npn", "pnp")):
+            x0, y0 = (xc if fh else xc - sym.w), top
+        elif sym.name.endswith("_v") or sym.name in ("vsrc", "isrc", "cccs", "ccvs"):
+            x0, y0 = xc - sym.w // 2, top
+            first = list(pm)[0]
+            if info.upper is not None and d.pins[first] != info.upper:
+                fv = True
+        elif sym.name.endswith("_h"):
+            x0, y0 = xc - sym.w // 2, top + 20
+        else:
+            x0, y0 = xc - sym.w // 2, top
+        for srole, drole in pm.items():
+            net = d.pins[drole]
+            if ctx.rm.is_rail(net):
+                continue
+            out[net].append(sym.pin(srole, x0, y0, fh, fv))
+    return out
+
+
+def _mst_L(pts):
+    n = len(pts)
+    if n < 2:
+        return []
+    inT = [False] * n
+    inT[0] = True
+    best = [(abs(pts[0][0] - p[0]) + abs(pts[0][1] - p[1]), 0) for p in pts]
     segs = []
-    for n in sorted(nets):
-        pts = sorted(nets[n])
-        if len(pts) < 2:
-            continue
-        inside, rest = [pts[0]], pts[1:]
-        while rest:                                   # Prim's MST (Manhattan length, deterministic ties)
-            best = min(((abs(a[0] - b[0]) + abs(a[1] - b[1]), a, b) for a in inside for b in rest))
-            segs.append((n, best[1], best[2]))
-            inside.append(best[2])
-            rest.remove(best[2])
+    for _ in range(n - 1):
+        j = min((i for i in range(n) if not inT[i]), key=lambda i: (best[i][0], i))
+        inT[j] = True
+        a, b = pts[best[j][1]], pts[j]
+        corner = (b[0], a[1])
+        if a != corner:
+            segs.append((a, corner))
+        if corner != b:
+            segs.append((corner, b))
+        for i in range(n):
+            if not inT[i]:
+                dd = abs(pts[j][0] - pts[i][0]) + abs(pts[j][1] - pts[i][1])
+                if dd < best[i][0]:
+                    best[i] = (dd, j)
+    return segs
 
-    def ccw(a, b, q):
-        return (q[1] - a[1]) * (b[0] - a[0]) - (b[1] - a[1]) * (q[0] - a[0])
 
-    def cross(s, t):
-        (p1, p2), (q1, q2) = s, t
-        if len({p1, p2, q1, q2}) < 4:
-            return False
-        d1, d2, d3, d4 = ccw(q1, q2, p1), ccw(q1, q2, p2), ccw(p1, p2, q1), ccw(p1, p2, q2)
-        return d1 * d2 < 0 and d3 * d4 < 0
-    xings = sum(1 for i in range(len(segs)) for j in range(i + 1, len(segs))
-                if segs[i][0] != segs[j][0] and cross(segs[i][1:], segs[j][1:]))
-    blk = {d: bid for bid, ds in pl.blocks for d in ds}
+def _xing(s1, s2):
+    (a1, b1), (a2, b2) = s1, s2
+    if a1[1] == b1[1] and a2[0] == b2[0]:
+        hh, v = (a1, b1), (a2, b2)
+    elif a1[0] == b1[0] and a2[1] == b2[1]:
+        hh, v = (a2, b2), (a1, b1)
+    else:
+        return 0
+    y, x_ = hh[0][1], v[0][0]
+    hx0, hx1 = sorted((hh[0][0], hh[1][0]))
+    vy0, vy1 = sorted((v[0][1], v[1][1]))
+    return 1 if (hx0 < x_ < hx1 and vy0 < y < vy1) else 0
+
+
+def proxy_score(ctx, pl, block_of):
+    """(straight-line crossings of per-net pin MSTs (L-shaped), inter-block HPWL): compose-only, no routing (prox)."""
+    pins = pin_positions(ctx, pl)
+    segs = {n: _mst_L(sorted(p)) for n, p in sorted(pins.items())}
+    names = sorted(segs)
+    X = 0
+    for i, a in enumerate(names):
+        for b in names[i + 1:]:
+            for s1 in segs[a]:
+                for s2 in segs[b]:
+                    X += _xing(s1, s2)
     hp = 0
-    for n, pts in nets.items():
-        ds = [d.name for d in c.devices if n in d.pins.values() and d.name in pos]
-        if len({blk.get(d) for d in ds}) >= 2:
-            xs = [pos[d][0] for d in ds]
-            ys = [pos[d][1] for d in ds]
+    for n, p in pins.items():
+        devs = {d.name for d in ctx.c.devices if n in d.pins.values()}
+        if len({block_of.get(d) for d in devs}) >= 2 and len(p) >= 2:
+            xs, ys = [q[0] for q in p], [q[1] for q in p]
             hp += (max(xs) - min(xs)) + (max(ys) - min(ys))
-    return xings, hp
+    return X, hp
+
+
+def place_blockwise(c, st, hierarchy=None, *, seed=0, cfg=None, roles=None, arrangement=None, ctx=None,
+                    sym="hard_soft", align_rows=None, decorate_zs=True, blocks=None) -> Placement:
+    """Block-wise placement H for one arrangement (METHOD_V3 §2.3 Pool.add for one seed; I6 §4.10.5): default
+    arrangement = decorate(ZS) (the anytime drawing); leaves from the context's LeafCache; compose; orient.
+    locks (device lists) replaces the hierarchy leaves as the stage units (devices outside every block are relation
+    devices). Returns a Placement with .blocks ([{'id', 'role', 'devices', 'satellites'}]) and .block_boxes."""
+    from .arrangement import build_ctx, decorate, with_blocks
+    cfg = _cfg(cfg)
+    if ctx is None:
+        ctx = build_ctx(c, st, hierarchy, roles=roles, seed_block=seed, sym=sym, cfg=cfg)
+        if blocks is not None:
+            ctx = with_blocks(ctx, blocks)
+    ensure_place_ctx(ctx, cfg)
+    a = arrangement
+    if a is None:
+        a = decorate(ctx.z.ZS, ctx, ctx.side_fn) if decorate_zs else ctx.z.ZS
+    state = make_state(ctx, a, ctx.pairs0, seed, cfg=cfg)
+    pl, geom, block_of = compose(ctx, state, align_rows=align_rows or cfg.get("align_rows", "flow_level"))
+    orient(ctx, pl, state, "heuristic" if cfg.gate_side.startswith("heuristic") else cfg.gate_side)
+    pl.arrangement = a
+    pl.leaf_cache = {"n_solves": ctx.cache.n_solves, "hits": ctx.cache.n_hits}
+    return pl
 
 
 def canonical_order(c: Circuit, roles=None) -> list:
@@ -1730,5 +2216,7 @@ def canonical_order(c: Circuit, roles=None) -> list:
 
 
 __all__ = ["DevInfo", "Placement", "PlacementBug", "PlacementCache", "LeafCache", "analyze_devices",
-           "symmetry_groups", "island_split", "place", "place_blockwise", "solve_leaf", "compose", "flow_levels",
-           "apply_move", "prox_score", "canonical_order", "leaf_budget", "circuit_key"]
+           "symmetry_groups", "island_split", "place", "place_blockwise", "solve_leaf", "compose", "LeafSpec", "Leaf",
+           "apply_move", "proxy_score", "canonical_order", "leaf_budget", "circuit_key", "ensure_place_ctx", "leaf_spec",
+           "PState", "block_leaf_specs", "make_state", "make_flat_state", "orient", "state_placement", "placement_hash",
+           "device_moves", "block_moves", "pin_positions"]

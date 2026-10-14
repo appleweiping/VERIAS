@@ -232,7 +232,8 @@ def _blocks_of(h) -> list:
     if hasattr(h, "leaves"):
         return [list(n.devices) for n in h.leaves()]
     if hasattr(h, "blocks"):
-        return [list(b[1]) if isinstance(b, tuple) else list(b) for b in h.blocks]
+        return [list(b["devices"]) if isinstance(b, dict) else list(b[1]) if isinstance(b, tuple) else list(b)
+                for b in h.blocks]
     if isinstance(h, (list, tuple)):
         return [list(b) for b in h]
     raise NotImplementedError(f"containers: unsupported hierarchy object {type(h).__name__}")

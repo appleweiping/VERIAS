@@ -27,11 +27,43 @@ def wl_colours(c, roles=None, iters: int = 4, port_dirs: bool = False) -> dict:
     if iters < 1:
         raise NotImplementedError("canon.wl_colours needs iters >= 1")
     import networkx as nx
-
-    from .recognize import SYM2T, TR, _ctrl, _drn
     if roles is None:
         from .roles import infer_roles
         roles = infer_roles(c)
+    G = _graph(c, roles, port_dirs)
+    if G.number_of_nodes() == 0:
+        return {}
+    h = nx.weisfeiler_lehman_subgraph_hashes(G, edge_attr="r", node_attr="l", iterations=iters, digest_size=8)
+    return {k: v[-1] for k, v in h.items()}
+
+
+def stable_colours(c, roles=None, port_dirs: bool = False, max_iters: int = 64) -> dict:
+    """WL colours at the first iteration where the colour partition stops refining (stable colour refinement), for
+    name-free tie-breaks that 4 iterations cannot separate (devices far from an asymmetry)."""
+    if max_iters < 1:
+        raise NotImplementedError("canon.stable_colours needs max_iters >= 1")
+    import networkx as nx
+    if roles is None:
+        from .roles import infer_roles
+        roles = infer_roles(c)
+    n_nodes = len(c.devices) + len(c.nets())
+    k = max(1, min(max_iters, n_nodes))
+    G = _graph(c, roles, port_dirs)
+    if G.number_of_nodes() == 0:
+        return {}
+    h = nx.weisfeiler_lehman_subgraph_hashes(G, edge_attr="r", node_attr="l", iterations=k, digest_size=8)
+    counts = [len({v[t] for v in h.values()}) for t in range(k)]
+    t = next((i for i in range(k - 1) if counts[i] == counts[i + 1]), k - 1)
+    return {node: v[t] for node, v in h.items()}
+
+
+def _graph(c, roles, port_dirs):
+    """The typed bipartite device-net graph of wl_colours."""
+    import networkx as nx
+
+    from .recognize import SYM2T, TR, _ctrl, _drn
+    if roles is None:
+        raise NotImplementedError("canon._graph needs a RoleMap")
     dirs = {}
     if port_dirs:
         for p in getattr(getattr(c, "interface", None), "ports", None) or []:
@@ -53,10 +85,7 @@ def wl_colours(c, roles=None, iters: int = 4, port_dirs: bool = False) -> dict:
                 G.edges[e]["r"] = "".join(sorted(G.edges[e]["r"] + rr))
             else:
                 G.add_edge(*e, r=rr)
-    if G.number_of_nodes() == 0:
-        return {}
-    h = nx.weisfeiler_lehman_subgraph_hashes(G, edge_attr="r", node_attr="l", iterations=iters, digest_size=8)
-    return {k: v[-1] for k, v in h.items()}
+    return G
 
 
 def device_colours(c, roles=None, iters: int = 4, port_dirs: bool = False) -> dict:
@@ -145,5 +174,5 @@ def set_signature(names, colours) -> str:
     return hashlib.sha256(blob).hexdigest()[:8]
 
 
-__all__ = ["wl_colours", "device_colours", "net_colours", "canonical_order", "hop_distance", "rank",
+__all__ = ["wl_colours", "stable_colours", "device_colours", "net_colours", "canonical_order", "hop_distance", "rank",
            "signature_hash", "set_signature"]
