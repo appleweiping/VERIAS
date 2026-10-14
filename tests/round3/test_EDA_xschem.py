@@ -266,3 +266,39 @@ def test_extractor_differential_on_identical_geometry():
         if not equivalent(a, b, "strict"):
             bad.append(it["id"])
     assert not bad, f"draw.io extraction and xschem's netlist disagree on {bad}"
+
+
+@needs_xschem
+def test_renetlist_goes_through_the_toolchain_wrapper_when_installed():
+    if X.find_wrapper() is None:
+        pytest.skip("tools/xschem_netlist.sh not installed")
+    c = parse_netlist(DIVIDER, "div")
+    sch, _ = _draw(c)
+    text = X.write_sch(sch, c)
+    a = X.renetlist(text, exe=EXE).meta["xschem_netlist"]
+    import tempfile
+    with tempfile.TemporaryDirectory() as td:
+        p = Path(td) / "div.sch"
+        p.write_text(text)
+        (Path(td) / "xschemrc").write_text(X._rc_text(None))
+        b = X.run_xschem(p, EXE, use_wrapper=False)
+    strip = lambda s: [ln for ln in s.splitlines() if not ln.startswith("** sch_path")]
+    assert strip(a) == strip(b)                       # wrapper and direct invocation netlist identically
+
+
+@needs_xschem
+def test_netgen_l1_agrees_and_catches_edits():
+    if X.find_wrapper("netgen_lvs.sh") is None:
+        pytest.skip("tools/netgen_lvs.sh not installed")
+    c = parse_netlist(DIVIDER, "div")
+    sch, _ = _draw(c)
+    text = X.write_sch(sch, c)
+    ok = X.netgen_l1(text, DIVIDER, exe=EXE)
+    assert ok["verdict"] == "MATCH", ok["report"][-800:]
+    prop = X.netgen_l1(text.replace("name=R2 value=2k", "name=R2 value=5k"), DIVIDER, exe=EXE)
+    assert prop["verdict"] in ("MATCH_PROPERTY_ERRORS", "MISMATCH"), prop["report"][-800:]
+    lines = text.splitlines()
+    wire = next(i for i, ln in enumerate(lines) if ln.startswith("N ") and "lab=d}" in ln)
+    cut = "\n".join(lines[:wire] + lines[wire + 1:]) + "\n"
+    topo = X.netgen_l1(cut, DIVIDER, exe=EXE)
+    assert topo["verdict"] in ("MISMATCH", "PIN_MISMATCH"), topo["report"][-800:]

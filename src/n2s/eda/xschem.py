@@ -693,19 +693,36 @@ def _sharedir(exe: str) -> str | None:
     return str(cand) if cand.is_dir() else None
 
 
-def run_xschem(sch_path, exe: str | None = None, lvs: bool = False, timeout: float = 120) -> str:
-    """Netlist one .sch with xschem's own netlister (headless; private HOME and XSCHEM_TMP_DIR); returns the netlist.
-    The bundle's xschemrc (next to the .sch) is used when present."""
+SERVER_TOOLS = "/media/lenovo/data2/netlist2schematic/tools"
+
+
+def find_wrapper(name: str = "xschem_netlist.sh") -> str | None:
+    """The toolchain wrapper (TOOLCHAIN.md §0) when installed: $N2S_EDA_TOOLS/<name>, else the server path."""
+    for d in (os.environ.get("N2S_EDA_TOOLS"), SERVER_TOOLS):
+        if d and (Path(d) / name).is_file():
+            return str(Path(d) / name)
+    return None
+
+
+def run_xschem(sch_path, exe: str | None = None, lvs: bool = False, timeout: float = 120,
+               use_wrapper: bool | None = None) -> str:
+    """Netlist one .sch with xschem's own netlister and return the netlist text. Uses the toolchain wrapper
+    tools/xschem_netlist.sh when it is installed (private HOME and XSCHEM_TMP_DIR, bespice off, exit 3 on unresolved
+    symbols), else the same invocation directly. The bundle's xschemrc (next to the .sch) is used when present."""
     exe = find_xschem(exe)
     if not exe:
         raise FileNotFoundError("xschem not found (set N2S_XSCHEM or put xschem on PATH)")
     sch_path = Path(sch_path).resolve()
     rc = sch_path.parent / "xschemrc"
+    wrapper = find_wrapper() if use_wrapper in (None, True) else None
+    if use_wrapper and wrapper is None:
+        raise FileNotFoundError("tools/xschem_netlist.sh not found")
     td = Path(tempfile.mkdtemp(prefix="n2s_xs_"))
     try:
         env = dict(os.environ)
         env.pop("DISPLAY", None)
         env["HOME"] = str(td)
+        env["N2S_XSCHEM"] = exe
         sd = _sharedir(exe)
         if sd:
             env["XSCHEM_SHAREDIR"] = sd
@@ -717,23 +734,67 @@ def run_xschem(sch_path, exe: str | None = None, lvs: bool = False, timeout: flo
         if side and side.get("pdk"):
             env["PDK"] = side["pdk"]
             env.setdefault("PDK_ROOT", "/media/lenovo/data2/netlist2schematic/pdk")
-        tcl = "set bespice_listen_port {}" + ("; set lvs_netlist 1" if lvs else "")
         out_name = sch_path.stem + ".spice"
-        cmd = [exe, "-n", "-s", "-q", "-x", "-r", "--preinit", f"set XSCHEM_TMP_DIR {td}"]
-        cmd += ["--rcfile", str(rc)] if rc.exists() else ["-i"]
-        cmd += ["--tcl", tcl, "-o", str(td), "-N", out_name, str(sch_path)]
-        p = subprocess.run(cmd, cwd=str(td), env=env, capture_output=True, text=True, timeout=timeout)
         outp = td / out_name
+        if wrapper is not None:
+            cmd = ["bash", wrapper] + (["--lvs"] if lvs else []) + \
+                  (["--rcfile", str(rc)] if rc.exists() else ["--norc"]) + [str(sch_path), str(outp)]
+        else:
+            tcl = "set bespice_listen_port {}" + ("; set lvs_netlist 1" if lvs else "")
+            cmd = [exe, "-n", "-s", "-q", "-x", "-r", "--preinit", f"set XSCHEM_TMP_DIR {td}"]
+            cmd += ["--rcfile", str(rc)] if rc.exists() else ["-i"]
+            cmd += ["--tcl", tcl, "-o", str(td), "-N", out_name, str(sch_path)]
+        p = subprocess.run(cmd, cwd=str(td), env=env, capture_output=True, text=True, timeout=timeout)
+        if p.returncode == 3 or (outp.exists() and "IS MISSING !!!!" in outp.read_text(errors="replace")):
+            miss = [ln.strip() for ln in outp.read_text(errors="replace").splitlines() if "IS MISSING" in ln] \
+                if outp.exists() else []
+            raise RuntimeError(f"xschem: unresolved symbols {miss[:5]} {(p.stdout + p.stderr)[-300:]}")
         if p.returncode != 0 or not outp.exists() or outp.stat().st_size == 0:
             raise RuntimeError(f"xschem netlisting failed (rc={p.returncode}): {(p.stdout + p.stderr)[-600:]}")
-        text = outp.read_text(encoding="utf-8", errors="replace")
-        if "IS MISSING !!!!" in text:
-            miss = [ln.strip() for ln in text.splitlines() if "IS MISSING" in ln]
-            raise RuntimeError(f"xschem: unresolved symbols {miss[:5]}")
-        return text
+        return outp.read_text(encoding="utf-8", errors="replace")
     finally:
         shutil.rmtree(td, ignore_errors=True)
 
+
+NETGEN_VERDICTS = ("MATCH", "MATCH_PROPERTY_ERRORS", "MISMATCH", "PIN_MISMATCH", "ERROR")
+
+
+def netgen_l1(sch_text: str, source_deck: str, setup: str | None = None, exe: str | None = None,
+              timeout: float = 300) -> dict:
+    """netgen agreement L1 (plan §2.4 `netgen_agree_L1`): xschem's LVS-mode netlist of the .sch against the source
+    deck, through tools/netgen_lvs.sh. The source deck is wrapped as `.subckt <cell> <ports>` when it is flat.
+    Returns {'verdict': one of NETGEN_VERDICTS, 'report': tail}. Reported, never part of the verdict."""
+    tool = find_wrapper("netgen_lvs.sh")
+    if tool is None:
+        raise FileNotFoundError("tools/netgen_lvs.sh not found")
+    side = read_sidecar(sch_text) or {}
+    cell = side.get("cell") or "cell"
+    td = Path(tempfile.mkdtemp(prefix="n2s_lvs_"))
+    try:
+        (td / f"{cell}.sch").write_text(sch_text, encoding="utf-8", newline="\n")
+        (td / "xschemrc").write_text(_rc_text(side.get("pdk")), encoding="utf-8", newline="\n")
+        lvs = run_xschem(td / f"{cell}.sch", exe, lvs=True, timeout=timeout)
+        a = td / "a.spice"
+        a.write_text(lvs, encoding="utf-8")
+        m = re.search(r"^\.subckt\s+(\S+)\s*(.*)$", lvs, re.M | re.I)
+        ports = m.group(2).split() if m else []
+        src = source_deck
+        if not re.search(r"^\s*\.subckt\s+" + re.escape(cell) + r"\b", src, re.M | re.I):
+            body = [ln for ln in src.splitlines()[1:] if not re.match(r"^\s*\.end\s*$", ln, re.I)]
+            src = "\n".join([f"* {cell}", f".subckt {cell} " + " ".join(ports)] + body + [f".ends {cell}", ".end"])
+        b = td / "b.spice"
+        b.write_text(src, encoding="utf-8")
+        env = dict(os.environ)
+        env.pop("DISPLAY", None)
+        setup = setup or env.get("NETGEN_SETUP") or ""
+        p = subprocess.run(["bash", tool, str(a), cell, str(b), cell, setup, str(td / "report")], cwd=str(td),
+                           env=env, capture_output=True, text=True, timeout=timeout)
+        out = (p.stdout or "").strip().splitlines()
+        verdict = next((x.strip() for x in reversed(out) if x.strip() in NETGEN_VERDICTS), "ERROR")
+        rep = (td / "report.txt").read_text(errors="replace")[-2000:] if (td / "report.txt").exists() else p.stderr[-800:]
+        return {"verdict": verdict, "report": rep}
+    finally:
+        shutil.rmtree(td, ignore_errors=True)
 
 _AUTO_NET = re.compile(r"^#?net\d+$")
 
@@ -923,5 +984,5 @@ def conformance(exe: str | None = None) -> dict:
     return rep
 
 
-__all__ = ["STOCK_SYMBOLS", "STOCK", "PDK_LIBS", "write_sch", "write_bundle", "sch_stats", "renetlist", "run_xschem",
+__all__ = ["STOCK_SYMBOLS", "STOCK", "PDK_LIBS", "write_sch", "write_bundle", "sch_stats", "renetlist", "run_xschem", "netgen_l1", "find_wrapper",
            "parse_xschem_netlist", "read_sidecar", "find_xschem", "conformance", "solve_transform"]

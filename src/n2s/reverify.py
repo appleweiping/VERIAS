@@ -784,9 +784,21 @@ def _attr_verdict(src, ren, issues) -> bool:
         a, b = S.signature(d), S.signature(_strip_inst(e))
         if a != b:
             _issue(issues, "AttrMismatch", d.name, (e.params or {}).get("inst"),
-                   f"{d.name}: drawn {S.signature_label(b)} != source {S.signature_label(a)}")
+                   f"{d.name}: {_sig_diff(a, b)} (drawn {S.signature_label(b)} != source {S.signature_label(a)})")
             ok = False
     return ok
+
+
+def _sig_diff(a, b) -> str:
+    """'model nch -> pch; value 2k -> 5k' from two semantic signatures (source a, drawn b), texts as written."""
+    out = []
+    if a[1] != b[1]:
+        out.append(f"model {a[1].text if a[1] else None} -> {b[1].text if b[1] else None}")
+    pa, pb = dict(a[2]), dict(b[2])
+    for k in sorted(set(pa) | set(pb)):
+        if pa.get(k) != pb.get(k):
+            out.append(f"{k} {pa[k].text if k in pa else None} -> {pb[k].text if k in pb else None}")
+    return "; ".join(out) or "signature differs"
 
 
 def _strip_inst(d):

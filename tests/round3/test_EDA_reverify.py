@@ -188,6 +188,31 @@ def test_wrapped_and_compressed_files_are_read(eco_file):
     assert reverify(t, source=c).verified is False
 
 
+def test_edit_data_on_a_wrapped_cell_with_placeholders(div):
+    """The I7 Edit-Data scenario on the WP-D cell format (emulated here: <object> wrapper, label following the stored
+    value through a placeholder): the label stays consistent, the value differs from the source -> AttrMismatch."""
+    import json
+    import xml.etree.ElementTree as ET
+    c, old = div
+    with_attrs, rep0 = update(old, c)                    # same circuit: adds the stored layer and 'dl' labels
+    assert rep0.verified
+    doc = DrawioDoc(with_attrs)
+    r = doc.pages[0].find("root")
+    cl = doc.by_id["dev_R2"]
+    attrs = {k: v for k, v in cl.el.attrib.items() if k.startswith("n2s")}
+    obj = ET.Element("object", {"id": "dev_R2", "label": "%n2s_name%<br>%n2s_p_value%", "placeholders": "1", **attrs})
+    inner = ET.SubElement(obj, "mxCell", {k: v for k, v in cl.el.attrib.items() if k not in ("id", "value") and not k.startswith("n2s")})
+    for sub in list(cl.el):
+        inner.append(sub)
+    idx = list(r).index(cl.el)
+    r.remove(cl.el)
+    r.insert(idx, obj)
+    obj.set("n2s_p_value", "5k")                          # Edit Data
+    rep = reverify(ET.tostring(doc.root, encoding="unicode"), source=c)
+    blob = json.dumps([i.__dict__ for i in rep.issues], default=str)
+    assert rep.verified is False and "R2" in blob and "5k" in blob and "VisibleTextMismatch" not in _codes(rep), blob
+
+
 def test_extra_page_with_electrical_cells_is_an_error(eco_file):
     c, c2, old, new, rep = eco_file
     page2 = ('<diagram name="p2"><mxGraphModel><root><mxCell id="0"/><mxCell id="1" parent="0"/>'
