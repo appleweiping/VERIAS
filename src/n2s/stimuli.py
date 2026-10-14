@@ -198,7 +198,8 @@ def _device_positions(sch: Schematic):
 
 
 def _strip_net(sch: Schematic, net: str) -> Schematic:
-    """Copy of `sch` without `net`'s wires (tree and label stubs), its junction dots and its net labels."""
+    """Copy of `sch` without `net`'s wires (tree and label stubs), its junction dots, its net labels and its port
+    terminal (as in the C1 drawing, where a net drawn as labels gets no port symbol: the labels carry the name)."""
     out = copy.deepcopy(sch)
     removed = [w for w in out.wires if _same(w.net, net)]
     out.wires = [w for w in out.wires if not _same(w.net, net)]
@@ -207,7 +208,7 @@ def _strip_net(sch: Schematic, net: str) -> Schematic:
         on_kept = any(_on_segment((x, y), a, b) for w in out.wires for a, b in zip(w.pts, w.pts[1:]))
         if (dn is not None and _same(dn, net)) or (on_removed and not on_kept):
             del out.dots[did]
-    for iid in [i.id for i in out.insts.values() if i.role == "netlabel" and _same(i.label, net)]:
+    for iid in [i.id for i in out.insts.values() if i.role in ("netlabel", "port") and _same(i.label or i.net, net)]:
         del out.insts[iid]
     return out
 
