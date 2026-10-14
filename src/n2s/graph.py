@@ -876,9 +876,10 @@ def _fast_path(R: _Side, D: _Side):
     return "sound", fwd, guessed
 
 
-def _vf2_solutions(R: _Side, D: _Side, deadline, cap: int):
+def _vf2_solutions(R: _Side, D: _Side, deadline, cap: int, probe: bool = True):
     """(list of net maps {drawn net: ref net}, device map {drawn key: ref key} of the first solution, capped). Raises
-    _Timeout before the first solution."""
+    _Timeout before the first solution. probe=False stops at `cap` solutions without looking for one more (capped is
+    then not determined and reported False)."""
     GR, GD = _side_graph(R), _side_graph(D)
     gm = _Matcher(GD, GR, deadline)
     out, keys, capped, dmap = [], set(), False, None
@@ -898,6 +899,8 @@ def _vf2_solutions(R: _Side, D: _Side, deadline, cap: int):
             out.append(nm)
             if dmap is None:
                 dmap = {k[1]: v[1] for k, v in m.items() if k[0] == "D"}
+            if not probe and len(out) >= cap:
+                return
     try:
         _with_recursion(GR.number_of_nodes(), run)
     except _Timeout:
@@ -983,7 +986,7 @@ def correspond(ref, drawn, binding=None, *, mode: str = "strict", attrs: bool = 
             return done()
     res.path = "vf2"
     try:
-        sols, dm, capped = _vf2_solutions(R, D, deadline, cap)
+        sols, dm, capped = _vf2_solutions(R, D, deadline, cap, probe=want_orbit)
     except _Timeout:
         res.undecided = True
         res.issues.append(make_issue("VerifyUndecided", detail=f"VF2 hit the {timeout_s} s limit"))
