@@ -519,6 +519,8 @@ class _Matcher(iso.GraphMatcher):
         self._b1 = buckets
 
     def candidate_pairs_iter(self):
+        if self._deadline is not None and time.perf_counter() > self._deadline:
+            raise _Timeout()
         core_1, core_2 = self.core_1, self.core_2
         order = self.G2_node_order.__getitem__
         t2 = [n for n in self.inout_2 if n not in core_2]
