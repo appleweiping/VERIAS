@@ -9,8 +9,10 @@ Two entry points:
     round-2 anonymous VF2.
   * `python tests/round3/test_VERG_saved_drawings.py OUT.jsonl [RUN ...]` (default: the 19 runs, 3,693 drawings, of
     I2's E2 re-verification): per drawing the WL-pruned verdicts (strict / nobulk), the round-2 verdicts (anonymous
-    VF2, alarm-limited; the recorded `r3/I2/rescore_all.jsonl` value where round 2 hits the limit), times, and the
-    name-pinned `verify` outcome; then a summary (`--summ OUT.jsonl` reprints it). Workers: VERG_WORKERS (default 6).
+    VF2, alarm-limited; where round 2 hits the limit, the recorded verdict of `r3/I2/rescore_all.jsonl`, else of the
+    run's own results.jsonl), times, and the name-pinned `verify` outcome (informational: without WP-C's binding the
+    drawings' text-less ground glyphs read as node 0, so most AnalogGenie drawings are not bound here); then a
+    summary (`--summ OUT.jsonl` reprints it). Workers: VERG_WORKERS (default 6).
 """
 from __future__ import annotations
 
@@ -63,12 +65,30 @@ def load_items() -> dict:
 
 
 def load_ref() -> dict:
+    """Recorded round-2 verdicts per (run, id, method): I2's re-verification (`anon_strict/nobulk`), else the run's own
+    results.jsonl (`exact_strict/nobulk`, recorded by the round-2 evaluate when the drawing was made; used only when
+    every row of that key agrees)."""
     out = {}
     if I2_REF.exists():
         for line in I2_REF.open():
             r = json.loads(line)
-            if "error" not in r:
+            if "error" not in r and r.get("anon_strict") is not None:
                 out[(r["run"], r["id"], r["method"].lstrip("_"))] = (r.get("anon_strict"), r.get("anon_nobulk"))
+    rec = defaultdict(set)
+    for run in RUNSET:
+        f = RUNS / run / "results.jsonl"
+        if not f.exists():
+            continue
+        for line in f.open():
+            try:
+                r = json.loads(line)
+            except ValueError:
+                continue
+            if "exact_strict" in r and "id" in r and "method" in r:
+                rec[(run, r["id"], r["method"])].add((r.get("exact_strict"), r.get("exact_nobulk")))
+    for k, vals in rec.items():
+        if len(vals) == 1 and k not in out:
+            out[k] = next(iter(vals))
     return out
 
 

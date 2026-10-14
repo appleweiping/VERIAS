@@ -357,6 +357,16 @@ def test_explicit_binding_anchors_drawn_nets_by_visible_name():
     assert G.correspond(c, d, {"devices": {}, "nets": {}}).sound    # nothing visible: nets free
 
 
+def test_drawn_references_resolve_through_the_device_binding():
+    ref = P(FDECK, "f")
+    ids = {d.name: f"cell{i}" for i, d in enumerate(ref.devices)}
+    drawn = clone(ref, rename_dev=ids)          # drawn devices are cell ids; F1's ctrl still names V1 (reference name)
+    b = {"devices": {v: k for k, v in ids.items()}, "nets": {n: n for n in ref.nets()}}
+    assert G.correspond(ref, drawn, b, attrs=True).sound
+    wrong = dict(b, devices={**b["devices"], ids["V1"]: "V2", ids["V2"]: "V1"})
+    assert G.correspond(ref, drawn, wrong, attrs=False).sound is False   # anchored nets a/b no longer fit
+
+
 def test_name_pinned_engine_is_fast_on_a_large_circuit():
     lines = ["V1 vdd 0 1.8", "Vin in0 0 0.9"]
     for i in range(200):

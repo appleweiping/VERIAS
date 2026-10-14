@@ -411,6 +411,8 @@ def _build_side(c, *, key_of, net_label, bulk: bool, attrs: bool, named: bool, d
     lookup = {}
     for d in c.devices:
         lookup.setdefault(canon_name(d.name, dialect), key_of(d))
+    for d in c.devices:                  # a drawn reference may name its target by the reference name (bound key)
+        lookup.setdefault(key_of(d), key_of(d))
     rels = {}
     referenced = set()
     if attrs:
