@@ -14,6 +14,12 @@
    the `n2s_v_<k>` value cache written as `semantics.display_value(canon)` (= `spice.numbers.format_eng` for numbers),
    so a re-read compares exactly. Labels must stay `html=1` (the decoder splits `<br>`/`<div>`; plain labels split on
    newlines).
-3. **Style keys.** No change needed: duplicate style keys are read conservatively (G1/G2 take the least visible
+3. **Extraction of the stored layer.** Build each extracted device's params as
+   `semantics.canon_value(n2s_p_<k>, dialect, scope, env=<.param values re-parsed from the directives box>)`, so an
+   expression such as `{rb}` compares by its evaluated value with the reference (unevaluated it compares by text and
+   never matches a reference Canon that carries a value). `StaleValue` = `semantics.canon_value(n2s_v_<k>, 'spice')`
+   differs from that Canon (Canon equality is semantic: '20k' equals an expression evaluating to 20000). The header
+   dialect goes into `Device.dialect` / `Canon.dialect`.
+4. **Style keys.** No change needed: duplicate style keys are read conservatively (G1/G2 take the least visible
    value), so a user-prepended `fontSize=1;` or `fontColor=none;` is reported even though the writer emits
    `fontSize=12;` later in the style.
