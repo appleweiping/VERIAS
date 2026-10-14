@@ -634,13 +634,14 @@ def _is_r2_circuit(c) -> bool:
 
 # ============================================================================= round-3 front end
 _PARSE_DEFAULTS = {"strict": True, "title": None, "dialect": "auto", "base_dir": None, "search_path": (),
-                   "allow_blackbox": False, "restore_names": True, "registry": None, "file": None}
+                   "allow_blackbox": False, "restore_names": True, "registry": None, "file": None,
+                   "duplicates": "reject"}
 
 
 def parse_netlist(text: str, name: str = "circuit", flatten: bool = False, strict: bool = True, title=None,
                   dialect: str = "auto", base_dir=None, search_path=(), allow_blackbox: bool = False,
                   restore_names: bool = True, *, profile: str | None = None, registry=None,
-                  file: str | None = None) -> Circuit:
+                  file: str | None = None, duplicates: str = "reject") -> Circuit:
     """Parse a SPICE deck (or fragment) into a Circuit (I7 §4.2 API).
 
     strict        True: every unsupported statement is rejected and ONE UnsupportedNetlistError lists them all
@@ -655,13 +656,15 @@ def parse_netlist(text: str, name: str = "circuit", flatten: bool = False, stric
     allow_blackbox          flatten: an instance of an undefined subckt becomes a recorded black box.
     restore_names           apply '*n2s:map' pragmas (names written by eda.spice_out / the interim writer).
     profile       None: round-2 value types (str); 'r3': Canon values (§2.2); 'r2': the round-2 parser, verbatim.
+    duplicates    'reject' (default): a duplicate instance name in a scope rejects the statement; 'rename': the
+                  round-2 policy (second occurrence renamed <name>_<k>), recorded on the statement (AnalogGenie loader).
     registry      PDK primitive lookup `registry(model) -> (kind, pin_order[, n_optional]) | None`; default
                   pdk.lookup (WP-I) when implemented, else the interim rules in spice.grammar; False disables it.
     """
     if profile == "r2":
         given = {"strict": strict, "title": title, "dialect": dialect, "base_dir": base_dir,
                  "search_path": search_path, "allow_blackbox": allow_blackbox, "restore_names": restore_names,
-                 "registry": registry, "file": file}
+                 "registry": registry, "file": file, "duplicates": duplicates}
         odd = sorted(k for k, v in given.items() if v != _PARSE_DEFAULTS[k])
         if odd:
             raise ValueError(f"profile='r2' is the round-2 parser; it takes no {odd}")
@@ -669,7 +672,8 @@ def parse_netlist(text: str, name: str = "circuit", flatten: bool = False, stric
     if profile not in (None, "r3"):
         raise ValueError(f"unknown profile {profile!r} (None, 'r2' or 'r3')")
     c = _Deck(text, name, strict=strict, title=title, dialect=dialect, base_dir=base_dir, search_path=search_path,
-              registry=registry, file=file or "<input>", restore_names=restore_names).build()
+              registry=registry, file=file or "<input>", restore_names=restore_names,
+              duplicates=duplicates).build()
     if flatten and (c.subckts or any(d.kind == "subckt" for d in c.devices)):
         c = _flatten_r3(c, allow_blackbox=allow_blackbox, strict=strict, legacy_sep="_")
     if profile == "r3":
@@ -752,7 +756,8 @@ def _read_text(p: Path) -> str:
 class _Deck:
     """Builds a Circuit (top level + subckt definitions) and its Ledger from one deck."""
 
-    def __init__(self, text, name, *, strict, title, dialect, base_dir, search_path, registry, file, restore_names):
+    def __init__(self, text, name, *, strict, title, dialect, base_dir, search_path, registry, file, restore_names,
+                 duplicates="reject"):
         from .spice import grammar as G
         from .spice import lexer as LX
         from .spice import ledger as LG
@@ -767,6 +772,9 @@ class _Deck:
         self.registry = registry
         self.file = file
         self.restore_names = restore_names
+        if duplicates not in ("reject", "rename"):
+            raise ValueError(f"duplicates must be 'reject' or 'rename', got {duplicates!r}")
+        self.duplicates = duplicates
         if title not in (None, False, True, "auto"):
             raise ValueError(f"title must be None, False, True or 'auto', got {title!r}")
         self.title_policy = {None: "none", False: "false", True: "true", "auto": "auto"}[title]
@@ -1024,10 +1032,11 @@ class _Deck:
             rec.disp = "applied"
             rec.ref = rec.cell_name
         elif cls == "ends":
+            rec.disp = "applied"
             if rec.ends_of and len(rs.tokens) >= 2 and rs.tokens[1].text.lower() != rec.ends_of.lower():
-                rec.reject(f"'.ends {rs.tokens[1].text}' closes '.subckt {rec.ends_of}'")
-            else:
-                rec.disp = "applied"
+                # ngspice ends the innermost definition whatever the name says (ALIGN telescopic_ota.sp writes
+                # '.ends ota' for '.subckt telescopic_ota'); recorded, not rejected
+                rec.reason = f"note: '.ends {rs.tokens[1].text}' closes '.subckt {rec.ends_of}' (name ignored)"
         elif cls == "model":
             name, mtype, params = rec.model_card
             self.models[name] = (name, mtype, params, rec)
@@ -1241,13 +1250,36 @@ class _Deck:
         return name if self.dialect == "spectre" else name.lower()
 
     def _check_duplicates(self, recs):
+        """Duplicate instance names within a scope (case-insensitive outside Spectre) are rejected (I7 §4.2), or,
+        with duplicates='rename', renamed '<name>_<k>' as round 2 did (recorded on the statement)."""
         seen = {}
+        count = {}
+        taken = {(r.scope.lower() if r.scope else None, self._key(r.device.name))
+                 for r in recs if r.device is not None and r.disp != "rejected"}
         for r in recs:
             if r.device is None or r.disp == "rejected":
                 continue
-            k = (r.scope.lower() if r.scope else None, self._key(r.device.name))
+            sc = r.scope.lower() if r.scope else None
+            k = (sc, self._key(r.device.name))
             if k in seen:
                 first = seen[k]
+                if self.duplicates == "rename":
+                    old = r.device.name
+                    n = count.get((sc, old), 0)
+                    while True:
+                        n += 1
+                        new = f"{old}_{n}"
+                        if (sc, self._key(new)) not in taken:
+                            break
+                    count[(sc, old)] = n
+                    taken.add((sc, self._key(new)))
+                    r.device.name = new
+                    r.device.path = (new,)
+                    r.ref = new
+                    r.reason = (f"note: duplicate instance name {old!r} (first at {first.rs.file}:"
+                                f"{first.rs.lines[0]}) renamed {new!r} (duplicates='rename')")
+                    seen[(sc, self._key(new))] = r
+                    continue
                 r.reject(f"duplicate instance name {r.device.name!r} (first at {first.rs.file}:{first.rs.lines[0]})")
                 r.device = None
             else:
@@ -2294,4 +2326,4 @@ def load_analoggenie_jsonl(path: str, profile: str | None = "r2"):
                 yield i, caption, parse_netlist(net, name=f"ag{i:04d}", profile="r2")
             else:
                 yield i, caption, parse_netlist(net, name=f"ag{i:04d}", title=False, dialect="spectre_inst",
-                                                profile=profile)
+                                                profile=profile, duplicates="rename")
