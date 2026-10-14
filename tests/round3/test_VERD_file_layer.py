@@ -242,6 +242,25 @@ def test_edit_data_value_change_is_carried_and_the_cache_is_checked(divider_r3):
     assert "StaleValue" not in {i.code for i in ext.meta["issues"]}, "a semantically equal cache is not stale"
 
 
+def test_edit_data_changes_show_through_placeholders(divider_r3):
+    """Device labels use draw.io placeholders where a shown token equals a stored field: an Edit-Data change of the
+    name or the value is what the picture shows (S == D holds), so the change is caught against the source, not as
+    stale text."""
+    c, sch, xml = divider_r3
+    root = _root(xml)
+    h, m = D.cell_index(root)["dev_R2"]
+    assert h.get("label") == "%n2s_name%<br>%n2s_p_value%" and h.get("placeholders") == "1"
+    hm, _ = D.cell_index(root)["dev_M1"]
+    assert hm.get("label").startswith("%n2s_name%")
+    h.set("n2s_p_value", "5k")
+    h.set("n2s_name", "R7")
+    s = read_drawio(ET.tostring(root, encoding="unicode"))
+    assert s.insts["dev_R2"].lines() == ["R7", "5k"] and s.insts["dev_R2"].dev == "R7"
+    ext, _ = extract(s)
+    r7 = next(d for d in ext.devices if d.name == "R7")
+    assert r7.params["value"] == "5k" and not any(i.code == "HiddenVisibleMismatch" for i in ext.meta["issues"])
+
+
 def test_unparseable_edit_data_value_is_reported_not_a_crash(divider_r3):
     c, sch, xml = divider_r3
     root = _root(xml)
@@ -292,6 +311,7 @@ def test_hidden_name_disagreeing_with_visible_text_is_reported(divider_r3):
     idx = D.cell_index(root)
     port = next(h for h, m in idx.values() if h.get("n2s_role") == "port")
     port.set("n2s_net", "somewhere_else")
+    D.set_label(*idx["dev_R1"], "R1<br>1k")              # an in-place edit: literal text, placeholders dropped
     idx["dev_R1"][0].set("n2s_name", "R9")
     s = read_drawio(ET.tostring(root, encoding="unicode"))
     hv = [i for i in s.meta["issues"] if i.code == "HiddenVisibleMismatch"]
@@ -532,6 +552,31 @@ def test_textless_glyphs_and_the_implied_bulk_rule():
     assert next(d for d in dc.devices if d.name == "M2").pins["b"] == "AVDD", "alias cell names the text-less glyph"
     dc = extract_drawn(_rails_sch(textless_vdd=False, two_low=True))
     assert "b" not in next(d for d in dc.devices if d.name == "M1").pins, "two low rails: ambiguous, never guessed"
+
+
+def test_textless_ground_with_a_hidden_global_ground_needs_the_alias_cell():
+    sch = _rails_sch(textless_vdd=False)
+    sch.insts["g1"].attrs = {"n2s_net": "VSS"}
+    dc = extract_drawn(sch)
+    assert any(i.code == "HiddenVisibleMismatch" and i.cell == "g1" for i in dc.issues), "a text-less glyph is node 0"
+    sch = _rails_sch(textless_vdd=False, alias="ground = VSS")
+    sch.insts["g1"].attrs = {"n2s_net": "VSS"}
+    dc = extract_drawn(sch)
+    assert not any(i.cell == "g1" for i in dc.issues)
+    assert next(d for d in dc.devices if d.name == "M1").pins["s"] == "VSS"
+
+
+def test_subcircuit_box_keeps_its_cell_name():
+    from n2s.symbols import subckt_symbol
+    sch = Schematic(name="x")
+    sym = subckt_symbol("ota", 3)
+    sch.add(Inst(id="dev_X1", sym=sym, x=0, y=0, label="X1", role="device", dev="X1"))
+    for k, (role, (px, py)) in enumerate(sym.pins.items()):
+        lab = Symbol("netlabel", 20, 10, {"t": (0, 10)}, [])
+        sch.add(Inst(id=f"l{k}", sym=lab, x=px, y=py - 10, role="netlabel", label=f"n{k}", net=f"n{k}"))
+    ext, _ = extract(sch, naming="r3")
+    assert [(d.name, d.kind, d.model) for d in ext.devices] == [("X1", "subckt", "ota")]
+    assert ext.devices[0].pins == {"p0": "n0", "p1": "n1", "p2": "n2"}
 
 
 def test_round2_extractor_still_invents_what_round2_invented():

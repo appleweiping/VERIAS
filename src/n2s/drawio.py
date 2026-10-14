@@ -238,6 +238,47 @@ def _html_lines(lines) -> str:
     return "<br>".join(_html.escape(str(ln), quote=False) for ln in lines)
 
 
+_PH_NAME_RE = re.compile(r"^[A-Za-z0-9_]+$")
+
+
+def _device_label(inst: Inst) -> tuple:
+    """(HTML label, placeholders?) of a device cell. Tokens that equal a stored field EXACTLY become draw.io
+    placeholders (line 1 = %n2s_name%, a bare value = %n2s_p_value%, 'k=v' = 'k=%n2s_p_k%', 'model=m' / a bare model
+    token = %n2s_model%), so an Edit-Data change of that field is what the label shows (I7 §4.5 'the label follows via
+    placeholders'); every other token stays literal. The resolved text equals the written lines. Labels containing '%'
+    are written literally without placeholders."""
+    lines = inst.lines()
+    a = inst.attrs or {}
+    if not lines or any("%" in ln for ln in lines) or any("%" in str(v) for v in a.values()):
+        return _html_lines(lines), False
+
+    def ph(key):
+        nm = attr_name(key)
+        return f"%{nm}%" if _PH_NAME_RE.match(nm) else None
+
+    out = []
+    for i, ln in enumerate(lines):
+        if i == 0:
+            out.append(ph("n2s_name") if a.get("n2s_name") is not None and ln == str(a["n2s_name"]) and ph("n2s_name")
+                       else ln)
+            continue
+        toks = []
+        for tok in ln.split(" "):
+            new = None
+            if "=" in tok and not tok.startswith(("{", "'", '"')):
+                k, v = tok.split("=", 1)
+                key = "n2s_model" if k.lower() == "model" else f"n2s_p_{k.lower()}"
+                if key in a and str(a[key]) == v and ph(key):
+                    new = f"{k}={ph(key)}"
+            elif "n2s_p_value" in a and str(a["n2s_p_value"]) == tok and ph("n2s_p_value"):
+                new = ph("n2s_p_value")
+            elif "n2s_model" in a and str(a["n2s_model"]) == tok and "n2s_p_value" not in a and ph("n2s_model"):
+                new = ph("n2s_model")
+            toks.append(new or tok)
+        out.append(" ".join(toks))
+    return "<br>".join(_html.escape(ln, quote=False) for ln in out), True
+
+
 def _attrs_xml(attrs: dict) -> str:
     out, seen = [], set()
     for k, v in attrs.items():
@@ -401,8 +442,8 @@ def _to_drawio_object(sch: Schematic, page_name: str | None = None) -> str:
             attrs.update(inst.attrs or {})
             if "n2s_name" not in attrs and inst.dev:
                 attrs["n2s_name"] = inst.dev
-            label = _html_lines(lines)
-            ph = ' placeholders="1"' if "%" not in label else ""
+            label, templ = _device_label(Inst(inst.id, sym, inst.x, inst.y, label=inst.label, attrs=attrs))
+            ph = ' placeholders="1"' if templ else ""
         else:
             if name_cell and (inst.net is not None):
                 attrs["n2s_net"] = inst.net

@@ -330,6 +330,7 @@ class DrawnDevice:
     shape_semantics: str = ""                   # '' | 'implied_bulk' | 'lt3' (bulk = source)
     hidden: dict = field(default_factory=dict)  # the cell's stored n2s_* data
     model: str | None = None                    # cell name of a subcircuit box from the visible text ('X1:ota')
+    symbol: str = ""                            # symbol (stencil) name
 
 
 @dataclass
@@ -432,6 +433,10 @@ def extract_drawn(sch: Schematic, dialect: str | None = None, mode: str | None =
                 uf.union(key, nk)
                 spell.setdefault(nk, set()).add(g)
                 textless.append((key, "ground"))
+                hn = (inst.attrs or {}).get("n2s_net")
+                if hn is not None and _fold(str(hn), dialect) != _fold(g, dialect):
+                    issues.append(_issue(hid_code, ref=str(hn), cell=inst.id,
+                                         detail=f"text-less ground glyph denotes {g!r} but n2s_net={hn!r}"))
             elif inst.role == "vdd":
                 textless.append((key, "supply"))
                 s = dc.alias_cells.get("supply")
@@ -602,7 +607,8 @@ def extract_drawn(sch: Schematic, dialect: str | None = None, mode: str | None =
                 stats["unattached_pins"] += 1
                 issues.append(_issue("UnattachedPin", ref=f"{nm or inst.id}.{role}", cell=inst.id))
             pins_d[role] = comp[root].id
-        dd = DrawnDevice(cell=inst.id, name=nm, kind=kind, text_lines=lines, pins=pins_d, hidden=a, model=model)
+        dd = DrawnDevice(cell=inst.id, name=nm, kind=kind, text_lines=lines, pins=pins_d, hidden=a, model=model,
+                         symbol=sname)
         if kind in ("nmos", "pmos") and "b" not in pins_d:
             if sname.endswith("_lt3"):
                 pins_d["b"] = pins_d.get("s")
@@ -905,8 +911,14 @@ def extract(sch: Schematic, name="extracted", *, cfg=None, naming: str | None = 
         model = rec.pop("model")
         params = rec.pop("params")
         params["inst"] = dd.cell
-        if dd.kind == "subckt" and not model:
-            model = dd.model or ""
+        if dd.kind == "subckt" and not model:          # round-2 rule: the cell name of the box symbol
+            m = re.fullmatch(r"sub_(.+)_\d+", dd.symbol)
+            cellname = dd.model or (m.group(1) if m else "")
+            if typed and cellname:
+                from .semantics import Canon
+                model = Canon("id", cellname, None, None, dialect)
+            else:
+                model = cellname if not typed else None
         d = Device(name=nm, kind=dd.kind, pins=pins, model=model if model is not None else None, params=params, **rec)
         devices.append(d)
         vis_text[nm] = list(dd.text_lines)
