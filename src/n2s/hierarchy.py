@@ -682,10 +682,12 @@ def _flow(leaves, by, bidx, gates, channel, sig_in):
 from .arrangement import (Arrangement, ArrCtx, Direction, PairClasses, PairSet, ReserveStream, Zsrc,  # noqa: E402
                           alt_partitions, arrangement_neighbours, arrangements_random, build_ctx, classify_pairs,
                           decorate, default_pairset, from_plan, gen_part, make_arr, matched_edit, prox_enumerate,
-                          soft_edit, split_union, stage_view, with_blocks, with_satellites, zsrc)
+                          soft_edit, split_union, stage_view, undecorated, undecorated_sat_only, with_blocks,
+                          with_satellites, zsrc)
 
 __all__ = ["NODE_KINDS", "STAGE_ROLES", "RELATION_KINDS", "K_MAX", "T_MIN", "HNode", "HRelation", "FlowEdge",
            "SignalFlow", "Hierarchy", "build_hierarchy", "Arrangement", "ArrCtx", "Direction", "PairClasses", "PairSet",
            "ReserveStream", "Zsrc", "alt_partitions", "arrangement_neighbours", "arrangements_random", "build_ctx",
            "classify_pairs", "decorate", "default_pairset", "from_plan", "gen_part", "make_arr", "matched_edit",
-           "prox_enumerate", "soft_edit", "split_union", "stage_view", "with_blocks", "with_satellites", "zsrc"]
+           "prox_enumerate", "soft_edit", "split_union", "stage_view", "undecorated", "undecorated_sat_only",
+           "with_blocks", "with_satellites", "zsrc"]
