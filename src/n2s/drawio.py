@@ -623,14 +623,43 @@ def cell_index(root) -> dict:
     for el in rt:
         if el.tag in ("object", "UserObject"):
             inner = el.find("mxCell")
-            if inner is None:
-                continue
-            cid = el.get("id") if el.get("id") is not None else inner.get("id")
+            holder = el
+            if inner is None:                      # nested wrappers (an <object> wrapped again): merged, read-only
+                chain, cur = [el], el
+                while inner is None:
+                    nxt = next((x for x in cur if x.tag in ("object", "UserObject")), None)
+                    if nxt is None:
+                        break
+                    chain.append(nxt)
+                    cur, inner = nxt, nxt.find("mxCell")
+                if inner is None:
+                    continue
+                holder = _merge_wrappers(chain)
+            cid = holder.get("id") if holder.get("id") is not None else inner.get("id")
             if cid is not None and cid not in out:
-                out[cid] = (el, inner)
+                out[cid] = (holder, inner)
         elif el.tag == "mxCell" and el.get("id") is not None and el.get("id") not in out:
             out[el.get("id")] = (el, el)
     return out
+
+
+def _merge_wrappers(chain):
+    """One holder for nested wrappers (outermost first): the outermost id, the outermost non-empty label, every other
+    attribute with the outer value winning. A detached copy: edits through it do not reach the file."""
+    import xml.etree.ElementTree as _E          # element construction only (no parsing)
+    attrs = {}
+    for el in reversed(chain):
+        attrs.update(el.attrib)
+    for key in ("label", "value"):
+        vals = [el.get(key) for el in chain if el.get(key)]
+        if vals:
+            attrs[key] = vals[0]
+        elif key in attrs and not attrs[key]:
+            attrs.pop(key)
+    ids = [el.get("id") for el in chain if el.get("id") is not None]
+    if ids:
+        attrs["id"] = ids[0]
+    return _E.Element(chain[0].tag, attrs)
 
 
 def raw_label(holder, cell) -> str:

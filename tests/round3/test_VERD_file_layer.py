@@ -268,6 +268,24 @@ def test_edit_data_wrap_and_html_rewrite_are_benign(divider_r3):
     assert {k: v.attrs for k, v in s.insts.items()} == {k: v.attrs for k, v in a.insts.items()}
 
 
+def test_nested_wrappers_are_read_with_the_outer_id(divider_r3):
+    """An <object> wrapped again (what a round-2-era edit script does to a round-3 file): outer id, inner label and
+    data."""
+    c, sch, xml = divider_r3
+    root = _root(xml)
+    rt = root.find(".//root")
+    for i, x in enumerate(list(rt)):
+        if x.get("id") == "dev_R2":
+            obj = ET.Element("object", {"id": "dev_R2", "label": "", "note": "designer property"})
+            x.attrib.pop("id")
+            rt.remove(x)
+            obj.append(x)
+            rt.insert(i, obj)
+    s = read_drawio(ET.tostring(root, encoding="unicode"))
+    r2 = s.insts["dev_R2"]
+    assert r2.dev == "R2" and r2.lines() == ["R2", "2k"] and r2.attrs["n2s_p_value"] == "2k"
+
+
 def test_hidden_name_disagreeing_with_visible_text_is_reported(divider_r3):
     c, sch, xml = divider_r3
     root = _root(xml)
