@@ -6,11 +6,14 @@ Owner: WP-M3 (method agent). Engine: the probe engine `probe/m3` (branch `r3/M3`
 ## 2026-10-14 (written before any run below)
 
 ### Splits (§4.4)
-- `data/splits/dev_splits_r3.json`, sha256 `ca55d1daaf2bb0243264ee678adf2363ab9dec37e08c64ab5ccc027e60eb41c6`
+- `data/splits/dev_splits_r3.json`, sha256 `fb36c4dd389f6279566c6feb7a9d71ef56cbc11889cc604b725292910c384710`
   (also in `data/splits/dev_splits_r3.sha256`). AG-fresh equals the 10-15 dry run id for id (`dryrun_ids_equal`).
 - WL hash: the dry-run WL of `r3/m3v3rev/fresh.py` (production `canon` WL did not exist; WP-K re-derives, production
   list wins, any difference to be logged here).
 - NSX-dev-B: pending the G1 beacon draw. ALIGN VCOs (4): descriptive, not loadable by the round-2 loader.
+- LTspice: 54 files = 52 circuits; two ids occur twice (the same .asc in two folders, strictly equivalent netlists);
+  one id each (first by path). Found while checking F5 (the first F5 T draw contained one id twice); the split file
+  was regenerated (the earlier hash ca55d1da...41c6 is superseded; nothing had been run on it).
 - Transfer set: 40 lowest sha256("m3-transfer|" + id) among AG-fresh-C M/L and flat P0-C M/L cells; a P0-C cell that
   has not joined C's G panel by 10-22 18:00 is replaced by the next lowest eligible circuit; frozen with C.
 

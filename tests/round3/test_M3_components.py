@@ -90,7 +90,7 @@ def test_split_assignment_is_frozen():
     assert cand == sorted(cand, key=lambda i: SP.hfull("m3-transfer|", i))
     assert s["transfer"]["set"] == sorted(cand, key=lambda i: SP.hfull("m3-transfer|", i))[:40]
     assert set(s["transfer"]["set"]) <= set(s["C"]["ag_fresh_c"]) | set(s["C"]["p0_c"])
-    assert s["counts"]["T_ag_dev_sl"] == 90 and s["counts"]["T_align"] == 33 and s["counts"]["T_ltspice"] == 54
+    assert s["counts"]["T_ag_dev_sl"] == 90 and s["counts"]["T_align"] == 33 and s["counts"]["T_ltspice"] == 52
 
 
 def test_transfer_check_and_prompt_hash_gate():

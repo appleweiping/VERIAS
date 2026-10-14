@@ -125,8 +125,9 @@ def build(write_path=None):
         "schema": "m3-dev-splits/1",
         "source": "METHOD_V3.md §4.4 (rev 2, 2026-10-15); written by probe/m3/splits.py (WP-M3)",
         "rules": {
-            "T": "AG-dev S-L 90 (+ XL 17 descriptive); ALIGN 33 (+ 4 VCOs descriptive); LTspice 54; AG anon_raw 45; "
-                 "P0-T = P0 cells with int(sha256('m3-split|' + id)[:8], 16) % 3 == 0",
+            "T": "AG-dev S-L 90 (+ XL 17 descriptive); ALIGN 33 (+ 4 VCOs descriptive); LTspice 54 files = 52 "
+                 "circuits (two .asc files occur in two folders each, identical netlists, one id each); AG anon_raw "
+                 "45; P0-T = P0 cells with int(sha256('m3-split|' + id)[:8], 16) % 3 == 0",
             "AG-fresh": "stratified(P, 40, seed=2) over tiers S-L; P = analoggenie() minus ag_main and ag_test ids, "
                         "minus every circuit whose WL hash equals one of theirs, within-pool WL duplicates collapsed "
                         "to the lowest id",

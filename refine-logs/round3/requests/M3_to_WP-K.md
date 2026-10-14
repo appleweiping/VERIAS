@@ -1,6 +1,6 @@
 # Request M3 -> WP-K (owner of the split writer per METHOD_V3 §4.4 / §7.1, `metrics.py`, `pipeline.py`), 2026-10-14
 
-1. **Splits.** WP-M3 wrote `data/splits/dev_splits_r3.json` (sha256 `ca55d1da...41c6`, file
+1. **Splits.** WP-M3 wrote `data/splits/dev_splits_r3.json` (sha256 `fb36c4dd...4710`, file
    `data/splits/dev_splits_r3.sha256`) with `probe/m3/splits.py`, using the dry-run WL hash of `r3/m3v3rev/fresh.py`
    because `src/n2s/canon.py` is still a WP0 stub. METHOD_V3 §4.4: "WP-K re-derives the list on 10-15 with the
    production WL hash (`canon.py`); any difference is logged and the production list wins." When the production hash

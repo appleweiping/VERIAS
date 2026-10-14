@@ -43,7 +43,16 @@ def align_main():
 
 @lru_cache(maxsize=1)
 def ltspice():
-    return _D().circuits_ltspice()
+    """LTspice circuits, one per id: the round-2 loader yields 54 items but two ids occur twice
+    (lt_BJT_for_simple_current_regulation, lt_Cockcroft_walton_multiplier: the same .asc in two folders, netlists
+    strictly equivalent); the first occurrence (path order) is kept -> 52 circuits (E21's '52/54')."""
+    out, seen = [], set()
+    for it in _D().circuits_ltspice():
+        if it["id"] in seen:
+            continue
+        seen.add(it["id"])
+        out.append(it)
+    return out
 
 
 @lru_cache(maxsize=1)

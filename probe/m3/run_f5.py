@@ -54,11 +54,18 @@ def job(cid):
 
 
 def run(out, workers=6):
+    """Runs every F5 circuit not yet in `out` (rows of an earlier run are kept), then rewrites `out` in F5 order."""
     smoke, t20 = f5_ids()
     ids = smoke + t20
     rows = {}
+    if os.path.exists(out):
+        for ln in open(out):
+            r = json.loads(ln)
+            if "error" not in r and r["id"] in ids:
+                rows[r["id"]] = r
+    todo = [i for i in ids if i not in rows]
     with mp.get_context("fork").Pool(workers, maxtasksperchild=1) as pool:
-        for r in pool.imap_unordered(job, ids):
+        for r in pool.imap_unordered(job, todo):
             rows[r["id"]] = r
             print(f"[{len(rows)}/{len(ids)}] {r['id']} J={r.get('J')} V={r.get('verified')} "
                   f"wall={r.get('wall_total')} err={r.get('error', '')[:80]}", flush=True)
