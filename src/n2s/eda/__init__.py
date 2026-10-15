@@ -3,9 +3,8 @@
 Modules
   names       emit_name / NameMap: per-format spellings and their map (pragmas, sidecars)      (WP-E)
   spice_out   write_spice with *n2s:map pragmas; parse(write_spice(c)) == c                   (WP-E)
-  ltspice     read_asc (Value/Value2/SpiceLine, K, TEXT directives, IOPIN, ledger), write_asc (WP-E)
-  xschem      .sch writer, bundle, generated symbols, renetlist via xschem's own netlister    (WP-E)
+  ltspice     read_asc (Value/Value2/SpiceLine, K, TEXT directives, IOPIN, ledger), write_asc (WP-E; write_asc is
+              the I7 full fix and still raises NotImplementedError)
+  xschem      .sch writer, bundle, stock/PDK/generated symbols, renetlist via xschem's own netlister, netgen L1 (WP-E)
   xschem_read reference reader of designer .sch files, two-way validation, wired_pin_share    (WP-I)
-
-WP0 skeleton: every function raises NotImplementedError until its owner lands it.
 """
