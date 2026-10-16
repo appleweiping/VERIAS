@@ -78,6 +78,8 @@ def _ctext(v):
 def device_attrs(d, c=None) -> dict:
     """The stored attribute layer of one device (plan §2.3; written by the <object> writer, WP-D)."""
     a = {"n2s_name": d.name, "n2s_kind": d.kind}
+    if getattr(d, "kind_source", None):
+        a["n2s_kind_source"] = d.kind_source
     if getattr(d, "path", ()):
         a["n2s_path"] = "/".join(d.path)
     if getattr(d, "letter", ""):
@@ -86,9 +88,8 @@ def device_attrs(d, c=None) -> dict:
         a["n2s_emit"] = d.spiceprefix + d.name
     if d.model:
         a["n2s_model"] = _ctext(d.model)
-    raw = dict(getattr(d, "params_raw", None) or {})
-    if not raw:
-        raw = {k: _ctext(v) for k, v in (d.params or {}).items() if k not in ("inst",)}
+    from .semantics import effective_params
+    raw = effective_params(d)
     for k, v in raw.items():
         if k == "ctrl":
             continue
@@ -312,12 +313,20 @@ def realize(c: Circuit, pl: Placement, st: Structures, label_nets=(), port_nets=
     from .config import EngineConfig
     from .routers import LEVEL, ROUTERS
     cfg = EngineConfig.active(cfg)
+    if cfg.canonical_order:
+        from dataclasses import replace
+        # Rail jobs, routing terminals and passive orientation share this order.
+        # Netlist statement order must not change routing after placement is fixed.
+        c = replace(c, devices=sorted(c.devices, key=lambda d: (pl.row.get(d.name, float("inf")),
+                                                               pl.col.get(d.name, float("inf")), d.name)))
     rep = representation or cfg.representation
     rname = router or cfg.router.name
     level = LEVEL.get(rname)
     if level == "drawing":
         sch = ROUTERS[rname](c, pl, st, cfg, pitch=pitch)
         sch.meta["router"] = rname
+        if cfg.profile == "r3":
+            sch.meta.update(writer=cfg.writer, profile="r3")
         return sch
     if level != "grid":
         raise ValueError(f"router {rname!r} cannot realize a placement (level {level!r})")
@@ -340,6 +349,10 @@ def realize(c: Circuit, pl: Placement, st: Structures, label_nets=(), port_nets=
 
     px_, py_ = pitch or (PX, PY)
     sch = Schematic(name=c.name)
+    if cfg.profile == "r3":
+        # An explicit config must survive serialization outside its environment.
+        # Otherwise the legacy writer flattens the attribute text into the name.
+        sch.meta.update(writer=cfg.writer, profile="r3")
     rs = _Rails(c, cfg)
     rails = rs.r2
     plan = text_plan(c, cfg)
@@ -405,7 +418,7 @@ def realize(c: Circuit, pl: Placement, st: Structures, label_nets=(), port_nets=
         _block_inst(inst, blocked)
         lb = _label_box(inst)
         if lb:
-            _block_box(lb, blocked)
+            _block_box(lb, blocked, lattice=cfg.profile == "r3")
 
     # ---------------------------------------------------------------- terminals per net
     terms = {}
@@ -704,10 +717,14 @@ def _block_inst(inst: Inst, blocked: set):
             blocked.add((cx, cy))
 
 
-def _block_box(box, blocked):
+def _block_box(box, blocked, *, lattice=False):
     x0, y0, x1, y1 = box
-    for cx in range(int(x0) // G, int(x1) // G + 1):
-        for cy in range(int(y0) // G, int(y1) // G + 1):
+    # A label can start a few pixels beyond a pin's lattice column.  Flooring
+    # that boundary blocks the pin's escape path even though no text covers it.
+    xmin = math.ceil(x0 / G) if lattice else int(x0) // G
+    ymin = math.ceil(y0 / G) if lattice else int(y0) // G
+    for cx in range(xmin, int(x1) // G + 1):
+        for cy in range(ymin, int(y1) // G + 1):
             blocked.add((cx, cy))
 
 

@@ -240,14 +240,18 @@ def _extract_r2(sch: Schematic, name="extracted"):
     gnd_roots = sorted(gnd_roots, key=str)
     vdd_roots = sorted(vdd_roots, key=str)
 
-    # name components
+    # name components (the unions are final here: members per root are computed once, same sets as round 2)
     names = {}
     counter = [0]
+    groups = {}
+    for m in uf.p:
+        groups.setdefault(uf.find(m), []).append(m)
+    label_names = {m[1] for m in uf.p if m[0] == "net"}
 
     def comp_name(root):
         if root in names:
             return names[root]
-        members = [m for m in uf.p if uf.find(m) == root]
+        members = groups[root]
         labs = sorted({m[1] for m in members if m[0] == "net"})
         unnamed_gnd = any(m == ("rail", "gnd:") for m in members)
         if unnamed_gnd and not labs:
@@ -257,7 +261,7 @@ def _extract_r2(sch: Schematic, name="extracted"):
             if len(labs) > 1:
                 stats["label_conflicts"] = stats.get("label_conflicts", 0) + 1
         else:   # synthetic names must never collide with a real (label) name
-            taken = {m[1] for m in uf.p if m[0] == "net"} | set(names.values())
+            taken = label_names | set(names.values())
             while True:
                 counter[0] += 1
                 nm = f"_u{counter[0]}"
@@ -284,8 +288,7 @@ def _extract_r2(sch: Schematic, name="extracted"):
         pins_d = {}
         for role in inst.sym.pins:
             root = uf.find(("pin", inst.id, role))
-            members = [m for m in uf.p if uf.find(m) == root]
-            if len(members) <= 1:
+            if len(groups[root]) <= 1:
                 stats["unattached_pins"] += 1
             pins_d[role] = comp_name(root)
         if kind in ("nmos", "pmos") and "b" not in pins_d and sname.endswith("_lt3"):
@@ -825,7 +828,8 @@ def _record(dd: DrawnDevice, cell: str, env: dict, dialect: str, typed: bool, is
     if model_txt is None and dd.model:
         model_txt = dd.model
     rec = {"params_raw": dict(raw), "param_scope": scope, "expr": a.get("n2s_expr") or None,
-           "letter": a.get("n2s_letter", "") or "", "src": a.get("n2s_src") or None, "kind_source": "drawing"}
+           "letter": a.get("n2s_letter", "") or "", "src": a.get("n2s_src") or None,
+           "kind_source": a.get("n2s_kind_source") or "drawing"}
     emit = a.get("n2s_emit")
     if emit and dd.name and emit.endswith(dd.name):
         rec["spiceprefix"] = emit[: -len(dd.name)]

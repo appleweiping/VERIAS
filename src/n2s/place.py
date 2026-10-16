@@ -1176,6 +1176,7 @@ def place(c: Circuit, st: Structures | None = None, plan: dict | None = None, ti
         pl = _place_flat(c, st, plan, time_limit, seed, use_symmetry, use_rows, cfg, rm, order,
                          blocks=blocks if mode == "FC" else None)
     pl.auto_labels = set()
+    pl.n_islands = len(island_split(c, cfg=cfg, roles=rm)[0])
     if cache is not None:
         cache.put(key, pl)
     return pl
@@ -1281,7 +1282,9 @@ def _place_h_contract(c, st, blocks, time_limit, seed, use_symmetry, cfg, rm, or
     leaves = {b: ctx.cache.get(s) for b, s in specs.items()}
     state = PState(a, leaves, ctx.pairs0, seed)
     align = getattr(cfg, "align_rows", None) or cfg.get("align_rows", "flow_level")
-    pl, geom, block_of = compose(ctx, state, align_rows=align)
+    # containers need clearance between the main band and a band block (WP-G emits a container only when the member
+    # boxes, rail glyphs and the title band do not intersect): two empty rows when containers are on, one otherwise
+    pl, geom, block_of = compose(ctx, state, align_rows=align, band_gap=2 if cfg.containers != "off" else 1)
     gs = cfg.gate_side
     orient(ctx, pl, state, "none" if gs == "none" else "mirror_only" if gs == "mirror_only" else "heuristic")
     hard = {tuple(sorted(p)) for p in ctx.pairs0.hard}
@@ -1882,7 +1885,7 @@ def _local_rows(rows: dict):
     return {d: rr[v] for d, v in rows.items()}
 
 
-def compose(ctx, state: PState, align_rows="flow_level", gap=1):
+def compose(ctx, state: PState, align_rows="flow_level", gap=1, band_gap=1):
     """Placement for a state, plus the block geometry (METHOD_V3 §2.8). Main band left to right with one gap column;
     mirrored blocks reflected in their slot; top / bottom band blocks above / below the x-centroid of the main-band
     blocks they connect to; relation devices in the gap column after the leftmost main-band block they join (row =
@@ -1933,6 +1936,7 @@ def compose(ctx, state: PState, align_rows="flow_level", gap=1):
             return (main_w - 1) / 2.0
         return sum(x_ * k for x_, k in sh) / sum(k for _, k in sh)
 
+    reserved = set()
     for band, sign in (("top", -1), ("bottom", 1)):
         bl = list(getattr(a, band))
         if not bl:
@@ -1957,9 +1961,11 @@ def compose(ctx, state: PState, align_rows="flow_level", gap=1):
             for d, cc in lf.col.items():
                 cc2 = (lf.w - 1 - cc) if b in a.mirror else cc
                 col[d] = s + cc2
-                row[d] = (rmin - 1 - hmax + lrows[d]) if sign < 0 else (rmax + 2 + lrows[d])
+                row[d] = (rmin - band_gap - hmax + lrows[d]) if sign < 0 else (rmax + 1 + band_gap + lrows[d])
                 block_of[d] = b
             geom[b] = (s, s + lf.w - 1)
+        # band_gap - 1 empty rows survive the final row compaction (band_gap 1 = the probe: no empty row)
+        reserved |= set(range(rmin - band_gap + 1, rmin)) if sign < 0 else set(range(rmax + 1, rmax + band_gap))
     occupied = {(row[d], col[d]) for d in row}
     rel = [d for d in h.relations if d not in row]
     rel += [d.name for d in sorted(c.devices, key=lambda d: ctx.rank[d.name]) if d.name not in row and d.name not in rel]
@@ -1982,12 +1988,12 @@ def compose(ctx, state: PState, align_rows="flow_level", gap=1):
         row[d], col[d] = rr, cx
         occupied.add((rr, cx))
         block_of[d] = "rel"
-    return _finish(ctx, state, row, col, geom, block_of)
+    return _finish(ctx, state, row, col, geom, block_of, reserved)
 
 
-def _finish(ctx, state, row, col, geom, block_of):
+def _finish(ctx, state, row, col, geom, block_of, reserved=()):
     mn_c = min(col.values())
-    used_r = sorted(set(row.values()))
+    used_r = sorted(set(row.values()) | set(reserved))
     rr = {v: i for i, v in enumerate(used_r)}
     row = {d: rr[v] for d, v in row.items()}
     col = {d: v - mn_c for d, v in col.items()}
@@ -2263,7 +2269,8 @@ def place_blockwise(c, st, hierarchy=None, *, seed=0, cfg=None, roles=None, arra
     if a is None:
         a = decorate(ctx.z.ZS, ctx, ctx.side_fn) if decorate_zs else ctx.z.ZS
     state = make_state(ctx, a, ctx.pairs0, seed, cfg=cfg)
-    pl, geom, block_of = compose(ctx, state, align_rows=align_rows or cfg.get("align_rows", "flow_level"))
+    pl, geom, block_of = compose(ctx, state, align_rows=align_rows or cfg.get("align_rows", "flow_level"),
+                                 band_gap=2 if cfg.containers != "off" else 1)
     orient(ctx, pl, state, "heuristic" if cfg.gate_side.startswith("heuristic") else cfg.gate_side)
     pl.arrangement = a
     pl.leaf_cache = {"n_solves": ctx.cache.n_solves, "hits": ctx.cache.n_hits}

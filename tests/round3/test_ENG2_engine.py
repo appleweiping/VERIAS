@@ -219,7 +219,8 @@ def test_tuple_route_keys_never_cut_net_names():
 
 
 # ------------------------------------------------------------------------------------------- realize: r2 identity
-def test_r2_profile_drawing_is_the_default_drawing():
+def test_r2_profile_drawing_is_the_default_drawing(monkeypatch):
+    monkeypatch.delenv("N2S_PROFILE", raising=False)
     c = parse_netlist(HANDMADE["hm_twostage"], "two")
     pl, st = _place(c)
     a = to_drawio(R.realize(c, pl, st))
@@ -244,7 +245,7 @@ def test_attrs_are_the_device_record():
 def test_rail_representation_levels_stay_exact(rails):
     c = parse_netlist(HANDMADE["hm_twostage"], "two")
     pl, st = _place(c)
-    sch = R.realize(c, pl, st, representation=Repr(rails=rails))
+    sch = R.realize(c, pl, st, representation=Repr(rails=rails), cfg=profile("r2"))
     assert _exact(c, sch)
     n_glyph = sum(1 for i in sch.insts.values() if i.role in ("gnd", "vdd"))
     rail_nets = {n for n in c.nets() if is_ground_by_name(n) or is_supply_by_name(n)}
@@ -270,7 +271,7 @@ def test_implied_bulk_draws_the_bulk_only_rail(stand_ins):
     assert syms["M1"] == "nmos4" and syms["M2"] == "nmos4", syms
     assert any(i.role == "gnd" and i.net == "VSS" and i.label == "VSS" for i in sch.insts.values())
     assert _exact(c, sch)
-    r2 = R.realize(c, pl, st)
+    r2 = R.realize(c, pl, st, cfg=profile("r2"))
     assert {i.dev: i.sym.name for i in r2.insts.values() if i.role == "device"}["M1"] == "nmos3"
 
 
@@ -337,7 +338,9 @@ def test_dl_text_with_the_display_module_agrees_with_the_verifier_estimator():
     c = parse_netlist("* divider driving a sized device\nV1 vin 0 DC 1.8\nR1 vin vout 1k\nR2 vout 0 2k\nR3 vin d 5k\n"
                       "M1 d vout 0 0 nch W=1u L=0.18u m=2\n.end", "div")
     pl, st = _place(c)
-    sch = R.realize(c, pl, st, cfg=EngineConfig(text_policy="dl"))
+    # The integrated display contract uses the r3 object writer. The archived
+    # r2 bare-cell writer intentionally does not support multi-line attributes.
+    sch = R.realize(c, pl, st, cfg=profile("r3").replace(containers="off"))
     plan = D.display_plan(c, "dl")
     for d in c.devices:
         assert sch.insts[f"dev_{d.name}"].label.split("\n") == [str(x) for x in D.render_text(d, c, "dl", plan)]

@@ -1,4 +1,11 @@
-"""Label eligibility, structural roles, rules and selectors (WP-J; I3 §6.1-6.3, §6.11; I6 §4.10.7 hier_boundary;
+"""Historical label-only selector skeleton, RETIRED by METHOD_V3.
+
+The active r3 APIs are n2s.search.arrangement_context/run_arrangement. Their common
+label space and zero-LLM greedy label stage are implemented in probe/m3/labels.py
+and probe/m3/search.py. The records below preserve the superseded design vocabulary;
+these stubs are not dependencies of the supported production path.
+
+Historical specification (WP-J; I3 §6.1-6.3, §6.11; I6 §4.10.7 hier_boundary;
 I8 §4.5 g_free; ROUND3_PLAN.md §2.5 #9: g_free frozen in the method, g_name only as a continuity analysis).
 
 F1 - one admissible set: label_space(c, gate, mode) is the only eligibility function; agent.validate_intent and every

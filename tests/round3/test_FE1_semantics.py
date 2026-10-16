@@ -118,7 +118,9 @@ def test_GUARD_equal_values_in_different_spellings_have_equal_signatures():
     assert same("V1 a 0 1", "V1 a 0 DC 1")
     assert same("M1 d g 0 0 nch W=1u L=1u m=1 nf=1", "M1 d g 0 0 nch W=1u L=1u")      # defaults removed
     assert same("M1 d g 0 0 NCH W=1U L=1U", "M1 d g 0 0 nch w=1u l=1u")              # SPICE is case-insensitive
-    assert same("Q1 c b 0 npn", "Q1 c b 0")                                          # bare keyword = no model
+    # A missing BJT model is not a valid SPICE statement under the strict front end; test this IR default directly.
+    q = parse_netlist("Q1 c b 0 npn", "q").device("Q1")
+    assert S.signature(q) == S.signature(Device("Q1", "npn", dict(q.pins)))           # bare keyword = no model
 
 
 def test_spectre_primitives_match_spice_elements():
@@ -205,7 +207,13 @@ def test_cccs_controlling_source_is_a_reference_not_an_attribute():
 
 @pytest.mark.parametrize("ctrl,problem", [("Vmissing", "unresolved"), ("R1", "wrong_kind")])
 def test_ctrl_reference_must_resolve_to_a_voltage_source(ctrl, problem):
-    c = parse_netlist(FDECK.format(ctrl), "f")
+    # Parsing now rejects invalid references before returning an IR. Keep the semantics unit check by mutating a
+    # valid IR, as an edited output file can do, and also assert that the integrated front end fails closed.
+    with pytest.raises(ValueError):
+        parse_netlist(FDECK.format(ctrl), "f")
+    c = parse_netlist(FDECK.format("V1"), "f")
+    c.device("F1").refs["ctrl"] = (ctrl,)
+    c.device("F1").params["ctrl"] = ctrl
     assert ("F1", "ctrl", ctrl, problem) in S.ref_problems(c)
     assert S.ref_problems(parse_netlist(FDECK.format("V1"), "f")) == []
 

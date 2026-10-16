@@ -70,7 +70,8 @@ def test_distinguishing_attributes_on_the_device_constants_in_the_legend():
                            ("pmos", "p"): {"w": S.canon_value("270n"), "l": S.canon_value("20n"),
                                            "nfin": S.canon_value("4"), "nf": S.canon_value("2")}}
     assert V.legend_lines(c)[-1] == V.LEGEND_FOOTER
-    assert V.shown_keys(c)["mn1"] == ["m"]
+    # The strict parser marks bare n/p model polarity as heuristic, so the original model token is shown beside m.
+    assert V.shown_keys(c)["mn1"] == ["model", "m"]
 
 
 def test_single_valued_kinds_show_their_value_bare():
@@ -297,7 +298,7 @@ def test_legend_must_be_drawn_and_correct():
     ok = V.visibility_report(c, V.Scene(texts=devs + [leg_cell], bodies=bodies))
     assert ok["visible_ok"] and ok["attr_visible"] == ok["attr_total"] == 30, ok["issues"]
     no_leg = V.visibility_report(c, V.Scene(texts=devs, bodies=bodies))
-    assert not no_leg["visible_ok"] and no_leg["attr_visible"] == 5             # only m on each device
+    assert not no_leg["visible_ok"] and no_leg["attr_visible"] == 10            # model and m on each device
     wrong = V.TextCell("legend", "legend", lines=[ln.replace("nfin=4", "nfin=8") for ln in leg_cell.lines],
                        style="text;html=1;align=left;", geom=(0, 400, 300, 60))
     bad = V.visibility_report(c, V.Scene(texts=devs + [wrong], bodies=bodies))
@@ -325,13 +326,15 @@ def test_contrast():
 
 
 # ============================================================================================ integration (server)
-def test_round2_drawing_shows_no_values_and_patched_labels_verify_visibly():
+def test_round2_drawing_shows_no_values_and_patched_labels_verify_visibly(monkeypatch):
     """Real geometry from the round-2 rules pipeline: the round-2 labels (names only) fail S==D under 'dl'; labels
     replaced by render_text (what WP-G will emit) pass G1-G6 with the estimator on the real layout."""
     pytest.importorskip("ortools")
     from n2s.agent import realize_intent
     from n2s.drawio import to_drawio
     from n2s.recognize import recognize
+    # This legacy agent entrypoint has no cfg argument; isolate its named r2 baseline.
+    monkeypatch.setenv("N2S_PROFILE", "r2")
     for text, name in ((DIV, "div"), (I7_DIV, "div2")):
         c = parse_netlist(text, name)
         sch, ev = realize_intent(c, recognize(c), {})

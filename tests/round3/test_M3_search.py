@@ -258,7 +258,6 @@ def test_anchor_v3_deterministic_given_cache_and_seeds(runs):
 def test_per_block_routing_not_in_anchor_v3(monkeypatch):
     import n2s.realize as RZ
     import n2s.route as RT
-    assert RZ.route_all is RT.route_all                      # the round-2 global router (no hier=True mode)
     calls = []
     orig = RT.route_all
 
@@ -266,7 +265,9 @@ def test_per_block_routing_not_in_anchor_v3(monkeypatch):
         calls.append(k)
         assert "hier" not in k
         return orig(*a, **k)
-    monkeypatch.setattr(RZ, "route_all", spy)
+    # ENG2 dispatches via routers.anchor, which imports the global router at call time.
+    # Assert the behaviour at that seam instead of the removed realize.route_all alias.
+    monkeypatch.setattr(RT, "route_all", spy)
     ctx = ctx_of("fx_twostage")
     S.run_method(ctx, "anchor_v3_twinE", CFG, S.Evaluator())
     assert calls

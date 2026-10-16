@@ -20,6 +20,7 @@ import zlib
 import pytest
 
 from n2s import drawio as D
+from n2s.config import profile
 from n2s.display import display_plan, legend_lines, render_text
 from n2s.drawio import provenance, read_drawio, to_drawio
 from n2s.extract import extract, extract_drawn, wire_nets
@@ -90,7 +91,7 @@ def r3ify(sch, c, directives=()):
 @pytest.fixture(scope="module")
 def divider():
     c = parse_netlist(DIVIDER, "div")
-    sch, _, _ = generate(c, time_limit=2.0)
+    sch, _, _ = generate(c, time_limit=2.0, cfg=profile("r2"))
     assert equivalent(c, extract(read_drawio(to_drawio(sch, writer="r2")), naming="r2")[0], "strict")
     return c, sch
 
@@ -98,8 +99,10 @@ def divider():
 @pytest.fixture(scope="module")
 def divider_r3(divider):
     c, sch0 = divider
-    c2 = parse_netlist(DIVIDER, "div")
-    sch, _, _ = generate(c2, time_limit=2.0)
+    # The integrated graph verifier compares circuit cards, so the reference must contain the cards that this
+    # fixture deliberately puts in the drawing's directives box.
+    c2 = parse_netlist(DIVIDER.replace(".end", ".param rb=20k\n.tran 1n 100n\n.end"), "div")
+    sch, _, _ = generate(c2, time_limit=2.0, cfg=profile("r2"))
     r3ify(sch, c2, directives=[".param rb=20k", ".tran 1n 100n"])
     return c2, sch, to_drawio(sch, writer="object")
 
@@ -124,7 +127,12 @@ def test_writer_follows_the_configuration(divider, monkeypatch):
     obj = to_drawio(sch, cfg=profile("r3"))
     assert obj == to_drawio(sch, writer="object") and '<object id="0"' in obj
     monkeypatch.setenv("N2S_PROFILE", "r3")
-    assert to_drawio(sch) == obj
+    assert to_drawio(sch) == obj, "legacy unstamped drawings follow the environment"
+    from copy import deepcopy
+    stamped = deepcopy(sch)
+    stamped.meta["writer"] = "object"
+    monkeypatch.setenv("N2S_PROFILE", "r2")
+    assert to_drawio(stamped) == obj, "an explicit saved writer overrides ambient defaults"
     with pytest.raises(ValueError):
         to_drawio(sch, writer="nope")
 
@@ -437,7 +445,7 @@ def test_foreign_files_type_text_by_the_published_rule():
 # ============================================================================================ E. containers
 def _container_sch():
     c = parse_netlist(DIVIDER, "div")
-    sch, _, _ = generate(c, time_limit=2.0)
+    sch, _, _ = generate(c, time_limit=2.0, cfg=profile("r2"))
     r3ify(sch, c)
     devs = [i for i in sch.insts.values() if i.role == "device" and i.dev in ("R1", "R2")]
     xs = [v for i in devs for v in (i.x, i.x + i.sym.w)]
@@ -763,6 +771,13 @@ def _random_sch(seed):
         sch.add(Inst(id=f"v{i}", sym=LIB["vdd"], x=rng.randrange(0, 400, 10), y=rng.randrange(0, 400, 10), role="vdd",
                      label=rng.choice(["", "vdd", "avdd"])))
     pts = [i.pin_xy(r) for i in sch.insts.values() for r in i.sym.pins]
+    for k in range(rng.randint(0, 4)):                   # labels and ports on pins (names collide on purpose)
+        px, py = rng.choice(pts)
+        role = rng.choice(["netlabel", "port"])
+        sym = Symbol("netlabel", 30, 10, {"t": (0, 10)}, []) if role == "netlabel" else LIB["port"]
+        lx, ly = (px, py - 10) if role == "netlabel" else (px - 10, py - 5)
+        nm = rng.choice(["a", "b", "VDD", "out"])
+        sch.add(Inst(id=f"l{k}", sym=sym, x=lx, y=ly, role=role, label=nm, net=nm))
     for k in range(rng.randint(3, 25)):
         a = rng.choice(pts) if rng.random() < 0.7 else (rng.randrange(0, 400, 10), rng.randrange(0, 400, 10))
         b = rng.choice(pts) if rng.random() < 0.7 else (rng.randrange(0, 400, 10), rng.randrange(0, 400, 10))
@@ -789,7 +804,7 @@ def test_provenance_record():
     c = parse_netlist(DIVIDER, "div")
     h = provenance(c, source_text=DIVIDER)
     assert h["n2s_version"] == "3" and h["n2s_circuit"] == "div" and h["n2s_ir"] == "str"
-    assert len(h["n2s_source_sha256"]) == 64 and "n2s_dialect" not in h
+    assert len(h["n2s_source_sha256"]) == 64 and h["n2s_dialect"] == "spice"
 
 
 def test_reexports_for_the_container_checks():

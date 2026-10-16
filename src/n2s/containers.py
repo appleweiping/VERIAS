@@ -136,13 +136,33 @@ def quotient_check(sch, c, h, min_devices: int = 3) -> dict:
     comp_nets = {}
     for d, iid in dev_inst.items():
         inst = sch.insts[iid]
-        for srole, drole in (inst.pin_map or {}).items():
+        # The file reader uses symbol pin roles directly; generated Inst.pin_map
+        # is an in-memory convenience and is absent after a saved-file round trip.
+        pin_map = inst.pin_map or {r: r for r in inst.sym.pins}
+        for srole, drole in pin_map.items():
             net = by[d].pins.get(drole)
             if net is not None:
                 comp_nets.setdefault(uf.find(("pin", iid, srole)), set()).add(net)
     # ---------------------------------------------------------------- bindings
+    # design-level interface elements (port terminals, net labels, named rail glyphs) are pins of the root super-node:
+    # a block net that reaches one of them outside the container crosses the border like a boundary net
     bind_ok = True
     bnets = {bi: _boundary(c, b, rails) for bi, b in enumerate(blocks)}
+    block_nets = {bi: {n for d in b if d in by for n in by[d].pins.values()} for bi, b in enumerate(blocks)}
+    lower = {n.lower(): n for n in c.nets()}
+    ext_pos = {}
+    for iid, inst in sch.insts.items():
+        if inst.role in ("port", "netlabel") and (inst.label or inst.net):
+            nm = lower.get((inst.label or inst.net or "").strip().lower())
+            if nm is not None:
+                ext_pos.setdefault(nm, []).append(inst.pin_xy("t") if "t" in inst.sym.pins else centre(iid))
+    for p in getattr(getattr(c, "interface", None), "ports", None) or []:
+        ext_pos.setdefault(p.name, [])
+    req = {}
+    for k, bi in cont_block.items():
+        outside = {n for n, pts in ext_pos.items() if n in block_nets[bi] and any(not inside(q, boxes[k]) for q in pts)}
+        req[k] = set(bnets[bi]) | outside
+    allowed = {k: req[k] | {n for n in ext_pos if n in block_nets[bi]} for k, bi in cont_block.items()}
     port_nets = {}
     for hid, p in sorted(hp.items()):
         k = p.container
@@ -159,14 +179,14 @@ def quotient_check(sch, c, h, min_devices: int = 3) -> dict:
             bind_ok = False
             rep["misbound"].append(hid)
             issues.append(f"binding: hport {hid} is named {net!r} but connects net(s) {sorted(got)}")
-        if net not in bnets[cont_block[k]] and net.lower() not in {x.lower() for x in bnets[cont_block[k]]}:
+        if net not in allowed[k] and net.lower() not in {x.lower() for x in allowed[k]}:
             bind_ok = False
             issues.append(f"binding: hport {hid} names {net!r}, not a boundary net of container {k}")
         port_nets.setdefault(k, set()).add(net.lower())
     for k, bi in sorted(cont_block.items()):
         labs = {(sch.insts[i].label or "").strip().lower() for i in sch.insts
                 if sch.insts[i].role == "netlabel" and inside(sch.insts[i].pin_xy("t"), boxes[k])}
-        for n in sorted(bnets[bi]):
+        for n in sorted(req[k]):
             if n.lower() not in port_nets.get(k, set()) and n.lower() not in labs:
                 bind_ok = False
                 rep["missing_ports"].append((k, n))
@@ -181,7 +201,8 @@ def quotient_check(sch, c, h, min_devices: int = 3) -> dict:
     for root, bs in linked.items():
         nets = comp_nets.get(root, set())
         for n in nets:
-            want = {bi for bi, bn in bnets.items() if n in bn and bi in cont_block.values()}
+            want = {bi for bi, bn in bnets.items() if (n in bn or (n in ext_pos and n in block_nets[bi]))
+                    and bi in cont_block.values()}
             if not bs <= want:
                 q_ok = False
                 issues.append(f"quotient: net {n} links containers of blocks {sorted(bs)}, expected within {sorted(want)}")

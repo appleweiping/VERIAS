@@ -280,6 +280,7 @@ class _Writer:
         self.sch, self.c, self.embed, self.pdk = sch, c, embed, pdk
         self.nm = N.build_map(c, "xschem")
         self.lines = []
+        self.port_lines = {}          # actual C-line index -> declared interface order
         self.gen = {}                 # generated symbol file -> text
         self.embedded = set()
         self.labels = set()           # emitted label names placed
@@ -311,10 +312,14 @@ class _Writer:
             self.gen[symfile] = symtext
         self.lines.append(line)
 
-    def label(self, net_name, x, y, sym="devices/lab_pin.sym", rot=0, flip=0, prefix="l"):
+    def label(self, net_name, x, y, sym="devices/lab_pin.sym", rot=0, flip=0, prefix="l", pin_index=None):
         lab = self.net(net_name)
         self.labels.add(lab)
-        self.place(sym, rot, flip, x, y, {"name": self._cname(prefix), "lab": lab})
+        props = {"name": self._cname(prefix), "lab": lab}
+        if pin_index is not None:
+            props["sim_pinnumber"] = str(pin_index + 1)
+            self.port_lines[len(self.lines)] = pin_index
+        self.place(sym, rot, flip, x, y, props)
 
     # ---------------------------------------------------------------------------------------------- devices
     def device(self, inst):
@@ -481,8 +486,14 @@ class _Writer:
         self._bulk_nets = set()
         named = set()
         port_dir = {}
+        port_order = {}
         for p in getattr(getattr(c, "interface", None), "ports", None) or []:
             port_dir[p.name] = p.direction
+            port_order[p.name] = p.index
+        for i, name in enumerate(getattr(c, "ports", None) or []):
+            port_order.setdefault(name, i)
+        required_ports = set(port_dir) | set(getattr(c, "ports", None) or [])
+        emitted_ports = set()
         globs = set(getattr(c, "globals", None) or set())
         for inst in sch.insts.values():
             if inst.role == "device":
@@ -491,9 +502,14 @@ class _Writer:
                 px, py = inst.pin_xy("t")
                 net = inst.net if inst.net is not None else (inst.label or ("0" if inst.role == "gnd" else "VDD"))
                 named.add(net)
-                if inst.role == "gnd" and (net == "0" or net in globs):
+                if net in required_ports and net not in emitted_ports:
+                    sym = {"in": "devices/ipin.sym", "out": "devices/opin.sym"}.get(port_dir.get(net),
+                                                                                  "devices/iopin.sym")
+                    self.label(net, px, py, sym, prefix="p", pin_index=port_order[net])
+                    emitted_ports.add(net)
+                elif inst.role == "gnd" and (net == "0" or net in globs):
                     self.label(net, px, py, "devices/gnd.sym", prefix="lg")
-                elif inst.role == "vdd":
+                elif inst.role == "vdd" and net in globs:
                     self.label(net, px, py, "devices/vdd.sym", prefix="lv")
                 else:
                     self.label(net, px, py, prefix="lg")
@@ -503,7 +519,10 @@ class _Writer:
                 named.add(net)
                 d = port_dir.get(net)
                 sym = {"in": "devices/ipin.sym", "out": "devices/opin.sym"}.get(d, "devices/iopin.sym")
-                self.label(net, px, py, sym, flip=1 if inst.flipH else 0, prefix="p")
+                self.label(net, px, py, sym if net not in emitted_ports else "devices/lab_pin.sym",
+                           flip=1 if inst.flipH else 0, prefix="p",
+                           pin_index=port_order.setdefault(net, len(port_order)) if net not in emitted_ports else None)
+                emitted_ports.add(net)
             elif inst.role == "netlabel":
                 px, py = inst.pin_xy("t")
                 net = inst.net or inst.label
@@ -559,9 +578,17 @@ class _Writer:
                 self.lines.append(f"T {{{ct.label}}} {_n(x1 + 4)} {_n(y1 + 2)} 0 0 0.25 0.25 {{}}")
 
     def _cards(self):
+        from dataclasses import replace
         from .spice_out import _card_lines, _directive_lines, _subckt_lines
         nm_spice = N.NameMap("xschem", dict(self.nm.inst), dict(self.nm.net))
-        card = _card_lines(self.c, nm_spice, "spice") + _subckt_lines(self.c, nm_spice, "spice")
+        # Flattened definitions are already present as electrical symbols. In
+        # particular, repeating the selected top here would define that same
+        # cell twice in xschem's own netlist. Retain unexpanded definitions used
+        # by real X instances and all effective deck-level model/parameter cards.
+        definitions = {name: sd for name, sd in (self.c.subckts or {}).items()
+                       if not getattr(sd, "drawn", False)}
+        card_circuit = replace(self.c, subckts=definitions)
+        card = _card_lines(self.c, nm_spice, "spice") + _subckt_lines(card_circuit, nm_spice, "spice")
         tb = _directive_lines(self.c)
         couplings = [d for d in self.c.devices if d.kind == "coupling"]
         x0, y0, x1, y1 = self.sch.bounds() if self.sch.insts else (0, 0, 0, 0)
@@ -606,7 +633,12 @@ class _Writer:
     def _text(self, cell):
         side = base64.b64encode(json.dumps(self.sidecar(cell), sort_keys=True).encode()).decode()
         head = [XSCHEM_HEADER, "G {" + SIDECAR_KEY + "=" + side + "}", "K {}", "V {}", "S {}", "E {}"]
-        return "\n".join(head + self.lines) + "\n"
+        # With no associated .sym, xschem derives the top-cell port order from
+        # the schematic C records. sim_pinnumber is also supplied above for
+        # Make Symbol, but does not order this standalone schematic's header.
+        ordered = iter(self.lines[i] for i in sorted(self.port_lines, key=self.port_lines.get))
+        lines = [next(ordered) if i in self.port_lines else line for i, line in enumerate(self.lines)]
+        return "\n".join(head + lines) + "\n"
 
 
 def _ref(x) -> str:
@@ -802,7 +834,7 @@ _AUTO_NET = re.compile(r"^#?net\d+$")
 
 
 def parse_xschem_netlist(text: str, sidecar: dict | None = None, name: str | None = None):
-    """Circuit of an xschem SPICE netlist: header ports and directions, '.GLOBAL' lines recorded (meta) and dropped,
+    """Circuit of an xschem SPICE netlist: actual header ports, directions and '.GLOBAL' declarations preserved,
     parse_netlist on the device lines, names restored through the sidecar (instances and labelled nets by the map;
     xschem-named nets through the source incidences)."""
     from ..netlist import PortDecl
@@ -838,6 +870,7 @@ def parse_xschem_netlist(text: str, sidecar: dict | None = None, name: str | Non
             continue
         if low.startswith(".global"):
             globs += s.split()[1:]
+            body.append(ln)
             continue
         if low.startswith("**"):
             continue
@@ -846,7 +879,8 @@ def parse_xschem_netlist(text: str, sidecar: dict | None = None, name: str | Non
     if not deck.rstrip().lower().endswith(".end"):
         deck += "\n.end"
     nm = N.NameMap.from_dict(side.get("name_map") or {"fmt": "xschem"})
-    c = read_spice(deck, name or side.get("ir_name") or side.get("cell") or "xschem", dialect="ngspice", title=False)
+    c = read_spice(deck, name or side.get("ir_name") or side.get("cell") or "xschem",
+                   dialect="ngspice", title=False, profile="r3")
     # instances: emitted xschem spelling -> IR name (the PDK prefix letter is part of the netlisted name)
     N.restore(c, N.NameMap("xschem", nm.inst, {}), "xschem")
     # nets: labelled names by the map; xschem-named nets through the source incidences
@@ -884,6 +918,7 @@ def parse_xschem_netlist(text: str, sidecar: dict | None = None, name: str | Non
             taken[ir] = n
     for d in c.devices:
         d.pins = {r: rename.get(x, x) for r, x in d.pins.items()}
+    c.globals = {rename.get(g, net_inv.get(N.fold(g, "xschem"), g)) for g in c.globals}
     port_names = [rename.get(p, p) for p in ports]
     c.ports = port_names
     iface = getattr(c, "interface", None)

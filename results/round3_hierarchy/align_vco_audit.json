@@ -1,0 +1,3094 @@
+{
+  "schema": "n2s.explicit_hierarchy.v1",
+  "stats": {
+    "root_cell": "vco_dtype_12_hierarchical",
+    "definition_count": 4,
+    "instance_count": 26,
+    "max_instance_depth": 2,
+    "ordered_ports": [
+      "VDD",
+      "VSS",
+      "vbias",
+      "oo<1>",
+      "oo<2>",
+      "oo<3>",
+      "oo<4>",
+      "oo<5>",
+      "oo<6>",
+      "oo<7>",
+      "oo<8>",
+      "on<1>",
+      "on<2>",
+      "on<3>",
+      "on<4>",
+      "on<5>",
+      "on<6>",
+      "on<7>",
+      "on<8>",
+      "op<1>",
+      "op<2>",
+      "op<3>",
+      "op<4>",
+      "op<5>",
+      "op<6>",
+      "op<7>",
+      "op<8>"
+    ],
+    "global_nets": [
+      "0"
+    ],
+    "instances_per_definition": {
+      "VCO_type2_65": 2,
+      "diff2sing_v1": 8,
+      "three_terminal_inv": 16
+    },
+    "flat_device_count": 144
+  },
+  "definitions": {
+    "diff2sing_v1": {
+      "ordered_ports": [
+        "B",
+        "VDD",
+        "VSS",
+        "in1",
+        "in2",
+        "o"
+      ],
+      "defaults": {},
+      "local_params": {
+        "_ar0": "1",
+        "_ar1": "1",
+        "_ar2": "1",
+        "_ar3": "1"
+      },
+      "local_nets": [
+        "B",
+        "VDD",
+        "VSS",
+        "in1",
+        "in2",
+        "net1",
+        "net2",
+        "net3",
+        "net4",
+        "net5",
+        "net6",
+        "net8",
+        "o"
+      ],
+      "global_nets": [],
+      "elements": [
+        {
+          "name": "MP2",
+          "kind": "pmos",
+          "pins": {
+            "d": "net3",
+            "g": "B",
+            "s": "net1",
+            "b": "VDD"
+          },
+          "model": "lvtpfet",
+          "params_raw": {
+            "m": "1",
+            "l": "14n",
+            "nfin": "_ar0",
+            "nf": "_ar1"
+          }
+        },
+        {
+          "name": "MP5",
+          "kind": "pmos",
+          "pins": {
+            "d": "net1",
+            "g": "B",
+            "s": "VDD",
+            "b": "VDD"
+          },
+          "model": "lvtpfet",
+          "params_raw": {
+            "m": "1",
+            "l": "14n",
+            "nfin": "_ar0",
+            "nf": "_ar1"
+          }
+        },
+        {
+          "name": "MP1",
+          "kind": "pmos",
+          "pins": {
+            "d": "o",
+            "g": "in2",
+            "s": "net2",
+            "b": "VDD"
+          },
+          "model": "lvtpfet",
+          "params_raw": {
+            "m": "1",
+            "l": "14n",
+            "nfin": "_ar0",
+            "nf": "_ar1"
+          }
+        },
+        {
+          "name": "MP4",
+          "kind": "pmos",
+          "pins": {
+            "d": "net2",
+            "g": "in2",
+            "s": "net3",
+            "b": "VDD"
+          },
+          "model": "lvtpfet",
+          "params_raw": {
+            "m": "1",
+            "l": "14n",
+            "nfin": "_ar0",
+            "nf": "_ar1"
+          }
+        },
+        {
+          "name": "MP0",
+          "kind": "pmos",
+          "pins": {
+            "d": "net8",
+            "g": "in1",
+            "s": "net4",
+            "b": "VDD"
+          },
+          "model": "lvtpfet",
+          "params_raw": {
+            "m": "1",
+            "l": "14n",
+            "nfin": "_ar0",
+            "nf": "_ar1"
+          }
+        },
+        {
+          "name": "MP3",
+          "kind": "pmos",
+          "pins": {
+            "d": "net4",
+            "g": "in1",
+            "s": "net3",
+            "b": "VDD"
+          },
+          "model": "lvtpfet",
+          "params_raw": {
+            "m": "1",
+            "l": "14n",
+            "nfin": "_ar0",
+            "nf": "_ar1"
+          }
+        },
+        {
+          "name": "MN1",
+          "kind": "nmos",
+          "pins": {
+            "d": "net8",
+            "g": "net8",
+            "s": "net5",
+            "b": "VSS"
+          },
+          "model": "lvtnfet",
+          "params_raw": {
+            "m": "1",
+            "l": "14n",
+            "nfin": "_ar2",
+            "nf": "_ar3"
+          }
+        },
+        {
+          "name": "MN3",
+          "kind": "nmos",
+          "pins": {
+            "d": "net5",
+            "g": "net8",
+            "s": "VSS",
+            "b": "VSS"
+          },
+          "model": "lvtnfet",
+          "params_raw": {
+            "m": "1",
+            "l": "14n",
+            "nfin": "_ar2",
+            "nf": "_ar3"
+          }
+        },
+        {
+          "name": "MN0",
+          "kind": "nmos",
+          "pins": {
+            "d": "o",
+            "g": "net8",
+            "s": "net6",
+            "b": "VSS"
+          },
+          "model": "lvtnfet",
+          "params_raw": {
+            "m": "1",
+            "l": "14n",
+            "nfin": "_ar2",
+            "nf": "_ar3"
+          }
+        },
+        {
+          "name": "MN2",
+          "kind": "nmos",
+          "pins": {
+            "d": "net6",
+            "g": "net8",
+            "s": "VSS",
+            "b": "VSS"
+          },
+          "model": "lvtnfet",
+          "params_raw": {
+            "m": "1",
+            "l": "14n",
+            "nfin": "_ar2",
+            "nf": "_ar3"
+          }
+        }
+      ]
+    },
+    "three_terminal_inv": {
+      "ordered_ports": [
+        "VDD",
+        "VSS",
+        "VBIAS",
+        "VIN",
+        "VOUT"
+      ],
+      "defaults": {},
+      "local_params": {
+        "_ar0": "1",
+        "_ar1": "1",
+        "_ar2": "1",
+        "_ar3": "1",
+        "_ar4": "1",
+        "_ar5": "0"
+      },
+      "local_nets": [
+        "VBIAS",
+        "VDD",
+        "VIN",
+        "VOUT",
+        "VSS",
+        "net1",
+        "net2"
+      ],
+      "global_nets": [],
+      "elements": [
+        {
+          "name": "MN34",
+          "kind": "nmos",
+          "pins": {
+            "d": "VOUT",
+            "g": "VIN",
+            "s": "net1",
+            "b": "VSS"
+          },
+          "model": "lvtnfet",
+          "params_raw": {
+            "m": "1",
+            "l": "14n",
+            "nfin": "_ar0",
+            "nf": "_ar2"
+          }
+        },
+        {
+          "name": "MN33",
+          "kind": "nmos",
+          "pins": {
+            "d": "net1",
+            "g": "VIN",
+            "s": "VSS",
+            "b": "VSS"
+          },
+          "model": "lvtnfet",
+          "params_raw": {
+            "m": "1",
+            "l": "14n",
+            "nfin": "_ar0",
+            "nf": "_ar2"
+          }
+        },
+        {
+          "name": "MP34",
+          "kind": "pmos",
+          "pins": {
+            "d": "VOUT",
+            "g": "VBIAS",
+            "s": "net2",
+            "b": "VDD"
+          },
+          "model": "lvtpfet",
+          "params_raw": {
+            "m": "1",
+            "l": "14n",
+            "nfin": "_ar3",
+            "nf": "_ar4"
+          }
+        },
+        {
+          "name": "MP33",
+          "kind": "pmos",
+          "pins": {
+            "d": "net2",
+            "g": "VBIAS",
+            "s": "VDD",
+            "b": "VDD"
+          },
+          "model": "lvtpfet",
+          "params_raw": {
+            "m": "1",
+            "l": "14n",
+            "nfin": "_ar3",
+            "nf": "_ar4"
+          }
+        }
+      ]
+    },
+    "VCO_type2_65": {
+      "ordered_ports": [
+        "VDD",
+        "VSS",
+        "o<1>",
+        "o<2>",
+        "o<3>",
+        "o<4>",
+        "o<5>",
+        "o<6>",
+        "o<7>",
+        "o<8>",
+        "op<1>",
+        "VBIAS"
+      ],
+      "defaults": {},
+      "local_params": {
+        "_ar0": "1",
+        "_ar1": "1",
+        "_ar2": "1",
+        "_ar3": "1",
+        "_ar4": "1",
+        "_ar5": "0"
+      },
+      "local_nets": [
+        "VBIAS",
+        "VDD",
+        "VSS",
+        "o<1>",
+        "o<2>",
+        "o<3>",
+        "o<4>",
+        "o<5>",
+        "o<6>",
+        "o<7>",
+        "o<8>",
+        "op<1>"
+      ],
+      "global_nets": [],
+      "elements": [
+        {
+          "name": "xI1<1>",
+          "kind": "subckt",
+          "pins": {
+            "p0": "VDD",
+            "p1": "VSS",
+            "p2": "VBIAS",
+            "p3": "o<1>",
+            "p4": "o<2>"
+          },
+          "model": "three_terminal_inv",
+          "params_raw": {
+            "_ar0": "_ar0",
+            "_ar1": "_ar1",
+            "_ar2": "_ar2",
+            "_ar3": "_ar3",
+            "_ar4": "_ar4",
+            "_ar5": "_ar5"
+          }
+        },
+        {
+          "name": "xI1<2>",
+          "kind": "subckt",
+          "pins": {
+            "p0": "VDD",
+            "p1": "VSS",
+            "p2": "VBIAS",
+            "p3": "o<2>",
+            "p4": "o<3>"
+          },
+          "model": "three_terminal_inv",
+          "params_raw": {
+            "_ar0": "_ar0",
+            "_ar1": "_ar1",
+            "_ar2": "_ar2",
+            "_ar3": "_ar3",
+            "_ar4": "_ar4",
+            "_ar5": "_ar5"
+          }
+        },
+        {
+          "name": "xI1<3>",
+          "kind": "subckt",
+          "pins": {
+            "p0": "VDD",
+            "p1": "VSS",
+            "p2": "VBIAS",
+            "p3": "o<3>",
+            "p4": "o<4>"
+          },
+          "model": "three_terminal_inv",
+          "params_raw": {
+            "_ar0": "_ar0",
+            "_ar1": "_ar1",
+            "_ar2": "_ar2",
+            "_ar3": "_ar3",
+            "_ar4": "_ar4",
+            "_ar5": "_ar5"
+          }
+        },
+        {
+          "name": "xI1<4>",
+          "kind": "subckt",
+          "pins": {
+            "p0": "VDD",
+            "p1": "VSS",
+            "p2": "VBIAS",
+            "p3": "o<4>",
+            "p4": "o<5>"
+          },
+          "model": "three_terminal_inv",
+          "params_raw": {
+            "_ar0": "_ar0",
+            "_ar1": "_ar1",
+            "_ar2": "_ar2",
+            "_ar3": "_ar3",
+            "_ar4": "_ar4",
+            "_ar5": "_ar5"
+          }
+        },
+        {
+          "name": "xI1<5>",
+          "kind": "subckt",
+          "pins": {
+            "p0": "VDD",
+            "p1": "VSS",
+            "p2": "VBIAS",
+            "p3": "o<5>",
+            "p4": "o<6>"
+          },
+          "model": "three_terminal_inv",
+          "params_raw": {
+            "_ar0": "_ar0",
+            "_ar1": "_ar1",
+            "_ar2": "_ar2",
+            "_ar3": "_ar3",
+            "_ar4": "_ar4",
+            "_ar5": "_ar5"
+          }
+        },
+        {
+          "name": "xI1<6>",
+          "kind": "subckt",
+          "pins": {
+            "p0": "VDD",
+            "p1": "VSS",
+            "p2": "VBIAS",
+            "p3": "o<6>",
+            "p4": "o<7>"
+          },
+          "model": "three_terminal_inv",
+          "params_raw": {
+            "_ar0": "_ar0",
+            "_ar1": "_ar1",
+            "_ar2": "_ar2",
+            "_ar3": "_ar3",
+            "_ar4": "_ar4",
+            "_ar5": "_ar5"
+          }
+        },
+        {
+          "name": "xI1<7>",
+          "kind": "subckt",
+          "pins": {
+            "p0": "VDD",
+            "p1": "VSS",
+            "p2": "VBIAS",
+            "p3": "o<7>",
+            "p4": "o<8>"
+          },
+          "model": "three_terminal_inv",
+          "params_raw": {
+            "_ar0": "_ar0",
+            "_ar1": "_ar1",
+            "_ar2": "_ar2",
+            "_ar3": "_ar3",
+            "_ar4": "_ar4",
+            "_ar5": "_ar5"
+          }
+        },
+        {
+          "name": "xI1<8>",
+          "kind": "subckt",
+          "pins": {
+            "p0": "VDD",
+            "p1": "VSS",
+            "p2": "VBIAS",
+            "p3": "o<8>",
+            "p4": "op<1>"
+          },
+          "model": "three_terminal_inv",
+          "params_raw": {
+            "_ar0": "_ar0",
+            "_ar1": "_ar1",
+            "_ar2": "_ar2",
+            "_ar3": "_ar3",
+            "_ar4": "_ar4",
+            "_ar5": "_ar5"
+          }
+        }
+      ]
+    },
+    "vco_dtype_12_hierarchical": {
+      "ordered_ports": [
+        "VDD",
+        "VSS",
+        "vbias",
+        "oo<1>",
+        "oo<2>",
+        "oo<3>",
+        "oo<4>",
+        "oo<5>",
+        "oo<6>",
+        "oo<7>",
+        "oo<8>",
+        "on<1>",
+        "on<2>",
+        "on<3>",
+        "on<4>",
+        "on<5>",
+        "on<6>",
+        "on<7>",
+        "on<8>",
+        "op<1>",
+        "op<2>",
+        "op<3>",
+        "op<4>",
+        "op<5>",
+        "op<6>",
+        "op<7>",
+        "op<8>"
+      ],
+      "defaults": {},
+      "local_params": {},
+      "local_nets": [
+        "VDD",
+        "VSS",
+        "on<1>",
+        "on<2>",
+        "on<3>",
+        "on<4>",
+        "on<5>",
+        "on<6>",
+        "on<7>",
+        "on<8>",
+        "oo<1>",
+        "oo<2>",
+        "oo<3>",
+        "oo<4>",
+        "oo<5>",
+        "oo<6>",
+        "oo<7>",
+        "oo<8>",
+        "op<1>",
+        "op<2>",
+        "op<3>",
+        "op<4>",
+        "op<5>",
+        "op<6>",
+        "op<7>",
+        "op<8>",
+        "vbias"
+      ],
+      "global_nets": [],
+      "elements": [
+        {
+          "name": "xI6<1>",
+          "kind": "subckt",
+          "pins": {
+            "p0": "VSS",
+            "p1": "VDD",
+            "p2": "VSS",
+            "p3": "on<1>",
+            "p4": "op<1>",
+            "p5": "oo<1>"
+          },
+          "model": "diff2sing_v1",
+          "params_raw": {
+            "_ar0": "fin_p_diff2sing",
+            "_ar1": "width_p_diff2sing",
+            "_ar2": "fin_n_diff2sing",
+            "_ar3": "width_n_diff2sing"
+          }
+        },
+        {
+          "name": "xI6<2>",
+          "kind": "subckt",
+          "pins": {
+            "p0": "VSS",
+            "p1": "VDD",
+            "p2": "VSS",
+            "p3": "on<2>",
+            "p4": "op<2>",
+            "p5": "oo<2>"
+          },
+          "model": "diff2sing_v1",
+          "params_raw": {
+            "_ar0": "fin_p_diff2sing",
+            "_ar1": "width_p_diff2sing",
+            "_ar2": "fin_n_diff2sing",
+            "_ar3": "width_n_diff2sing"
+          }
+        },
+        {
+          "name": "xI6<3>",
+          "kind": "subckt",
+          "pins": {
+            "p0": "VSS",
+            "p1": "VDD",
+            "p2": "VSS",
+            "p3": "on<3>",
+            "p4": "op<3>",
+            "p5": "oo<3>"
+          },
+          "model": "diff2sing_v1",
+          "params_raw": {
+            "_ar0": "fin_p_diff2sing",
+            "_ar1": "width_p_diff2sing",
+            "_ar2": "fin_n_diff2sing",
+            "_ar3": "width_n_diff2sing"
+          }
+        },
+        {
+          "name": "xI6<4>",
+          "kind": "subckt",
+          "pins": {
+            "p0": "VSS",
+            "p1": "VDD",
+            "p2": "VSS",
+            "p3": "on<4>",
+            "p4": "op<4>",
+            "p5": "oo<4>"
+          },
+          "model": "diff2sing_v1",
+          "params_raw": {
+            "_ar0": "fin_p_diff2sing",
+            "_ar1": "width_p_diff2sing",
+            "_ar2": "fin_n_diff2sing",
+            "_ar3": "width_n_diff2sing"
+          }
+        },
+        {
+          "name": "xI6<5>",
+          "kind": "subckt",
+          "pins": {
+            "p0": "VSS",
+            "p1": "VDD",
+            "p2": "VSS",
+            "p3": "on<5>",
+            "p4": "op<5>",
+            "p5": "oo<5>"
+          },
+          "model": "diff2sing_v1",
+          "params_raw": {
+            "_ar0": "fin_p_diff2sing",
+            "_ar1": "width_p_diff2sing",
+            "_ar2": "fin_n_diff2sing",
+            "_ar3": "width_n_diff2sing"
+          }
+        },
+        {
+          "name": "xI6<6>",
+          "kind": "subckt",
+          "pins": {
+            "p0": "VSS",
+            "p1": "VDD",
+            "p2": "VSS",
+            "p3": "on<6>",
+            "p4": "op<6>",
+            "p5": "oo<6>"
+          },
+          "model": "diff2sing_v1",
+          "params_raw": {
+            "_ar0": "fin_p_diff2sing",
+            "_ar1": "width_p_diff2sing",
+            "_ar2": "fin_n_diff2sing",
+            "_ar3": "width_n_diff2sing"
+          }
+        },
+        {
+          "name": "xI6<7>",
+          "kind": "subckt",
+          "pins": {
+            "p0": "VSS",
+            "p1": "VDD",
+            "p2": "VSS",
+            "p3": "on<7>",
+            "p4": "op<7>",
+            "p5": "oo<7>"
+          },
+          "model": "diff2sing_v1",
+          "params_raw": {
+            "_ar0": "fin_p_diff2sing",
+            "_ar1": "width_p_diff2sing",
+            "_ar2": "fin_n_diff2sing",
+            "_ar3": "width_n_diff2sing"
+          }
+        },
+        {
+          "name": "xI6<8>",
+          "kind": "subckt",
+          "pins": {
+            "p0": "VSS",
+            "p1": "VDD",
+            "p2": "VSS",
+            "p3": "on<8>",
+            "p4": "op<8>",
+            "p5": "oo<8>"
+          },
+          "model": "diff2sing_v1",
+          "params_raw": {
+            "_ar0": "fin_p_diff2sing",
+            "_ar1": "width_p_diff2sing",
+            "_ar2": "fin_n_diff2sing",
+            "_ar3": "width_n_diff2sing"
+          }
+        },
+        {
+          "name": "xI1",
+          "kind": "subckt",
+          "pins": {
+            "p0": "VDD",
+            "p1": "VSS",
+            "p2": "op<1>",
+            "p3": "op<2>",
+            "p4": "op<3>",
+            "p5": "op<4>",
+            "p6": "op<5>",
+            "p7": "op<6>",
+            "p8": "op<7>",
+            "p9": "op<8>",
+            "p10": "on<1>",
+            "p11": "vbias"
+          },
+          "model": "VCO_type2_65",
+          "params_raw": {
+            "_ar0": "fin_n_vco_type_2",
+            "_ar1": "wnnn",
+            "_ar2": "fnnn",
+            "_ar3": "fin_p_vco_type_2",
+            "_ar4": "fppp",
+            "_ar5": "wpppn"
+          }
+        },
+        {
+          "name": "xI0",
+          "kind": "subckt",
+          "pins": {
+            "p0": "VDD",
+            "p1": "VSS",
+            "p2": "on<1>",
+            "p3": "on<2>",
+            "p4": "on<3>",
+            "p5": "on<4>",
+            "p6": "on<5>",
+            "p7": "on<6>",
+            "p8": "on<7>",
+            "p9": "on<8>",
+            "p10": "op<1>",
+            "p11": "vbias"
+          },
+          "model": "VCO_type2_65",
+          "params_raw": {
+            "_ar0": "fin_n_vco_type_2",
+            "_ar1": "wnnn",
+            "_ar2": "fnnn",
+            "_ar3": "fin_p_vco_type_2",
+            "_ar4": "fppp",
+            "_ar5": "wpppn"
+          }
+        }
+      ]
+    }
+  },
+  "instances": [
+    {
+      "path": [],
+      "cell": "vco_dtype_12_hierarchical",
+      "ordered_ports": [
+        "VDD",
+        "VSS",
+        "vbias",
+        "oo<1>",
+        "oo<2>",
+        "oo<3>",
+        "oo<4>",
+        "oo<5>",
+        "oo<6>",
+        "oo<7>",
+        "oo<8>",
+        "on<1>",
+        "on<2>",
+        "on<3>",
+        "on<4>",
+        "on<5>",
+        "on<6>",
+        "on<7>",
+        "on<8>",
+        "op<1>",
+        "op<2>",
+        "op<3>",
+        "op<4>",
+        "op<5>",
+        "op<6>",
+        "op<7>",
+        "op<8>"
+      ],
+      "port_map": {
+        "VDD": "VDD",
+        "VSS": "VSS",
+        "vbias": "vbias",
+        "oo<1>": "oo<1>",
+        "oo<2>": "oo<2>",
+        "oo<3>": "oo<3>",
+        "oo<4>": "oo<4>",
+        "oo<5>": "oo<5>",
+        "oo<6>": "oo<6>",
+        "oo<7>": "oo<7>",
+        "oo<8>": "oo<8>",
+        "on<1>": "on<1>",
+        "on<2>": "on<2>",
+        "on<3>": "on<3>",
+        "on<4>": "on<4>",
+        "on<5>": "on<5>",
+        "on<6>": "on<6>",
+        "on<7>": "on<7>",
+        "on<8>": "on<8>",
+        "op<1>": "op<1>",
+        "op<2>": "op<2>",
+        "op<3>": "op<3>",
+        "op<4>": "op<4>",
+        "op<5>": "op<5>",
+        "op<6>": "op<6>",
+        "op<7>": "op<7>",
+        "op<8>": "op<8>"
+      },
+      "net_map": {
+        "op<4>": "op<4>",
+        "oo<8>": "oo<8>",
+        "oo<5>": "oo<5>",
+        "on<5>": "on<5>",
+        "oo<7>": "oo<7>",
+        "on<3>": "on<3>",
+        "VDD": "VDD",
+        "VSS": "VSS",
+        "on<1>": "on<1>",
+        "oo<1>": "oo<1>",
+        "op<7>": "op<7>",
+        "on<7>": "on<7>",
+        "on<6>": "on<6>",
+        "op<8>": "op<8>",
+        "op<1>": "op<1>",
+        "oo<3>": "oo<3>",
+        "on<2>": "on<2>",
+        "op<5>": "op<5>",
+        "op<6>": "op<6>",
+        "oo<6>": "oo<6>",
+        "op<2>": "op<2>",
+        "on<8>": "on<8>",
+        "oo<2>": "oo<2>",
+        "oo<4>": "oo<4>",
+        "op<3>": "op<3>",
+        "vbias": "vbias",
+        "on<4>": "on<4>"
+      },
+      "raw_overrides": {},
+      "effective_params": {
+        "fin_n_diff2sing": "4",
+        "fin_n_vco_type_2": "4",
+        "fin_p_diff2sing": "6",
+        "fin_p_vco_type_2": "6",
+        "fnnn": "24",
+        "fppp": "4",
+        "lastt": "6.0E-8",
+        "nfin": "14",
+        "rres": "2E+3",
+        "vbias": "0.7",
+        "vdd": "0.8",
+        "width_n_diff2sing": "10",
+        "width_p_diff2sing": "16",
+        "wnnn": "1",
+        "wpppn": "1"
+      },
+      "unresolved_params": {},
+      "multiplicity": "1",
+      "children": [
+        [
+          "xI6<1>"
+        ],
+        [
+          "xI6<2>"
+        ],
+        [
+          "xI6<3>"
+        ],
+        [
+          "xI6<4>"
+        ],
+        [
+          "xI6<5>"
+        ],
+        [
+          "xI6<6>"
+        ],
+        [
+          "xI6<7>"
+        ],
+        [
+          "xI6<8>"
+        ],
+        [
+          "xI1"
+        ],
+        [
+          "xI0"
+        ]
+      ]
+    },
+    {
+      "path": [
+        "xI6<1>"
+      ],
+      "cell": "diff2sing_v1",
+      "ordered_ports": [
+        "B",
+        "VDD",
+        "VSS",
+        "in1",
+        "in2",
+        "o"
+      ],
+      "port_map": {
+        "B": "VSS",
+        "VDD": "VDD",
+        "VSS": "VSS",
+        "in1": "on<1>",
+        "in2": "op<1>",
+        "o": "oo<1>"
+      },
+      "net_map": {
+        "net8": "xI6<1>/net8",
+        "o": "oo<1>",
+        "B": "VSS",
+        "net2": "xI6<1>/net2",
+        "net3": "xI6<1>/net3",
+        "net4": "xI6<1>/net4",
+        "in1": "on<1>",
+        "VDD": "VDD",
+        "net5": "xI6<1>/net5",
+        "VSS": "VSS",
+        "in2": "op<1>",
+        "net6": "xI6<1>/net6",
+        "net1": "xI6<1>/net1"
+      },
+      "raw_overrides": {
+        "_ar0": "fin_p_diff2sing",
+        "_ar1": "width_p_diff2sing",
+        "_ar2": "fin_n_diff2sing",
+        "_ar3": "width_n_diff2sing"
+      },
+      "effective_params": {
+        "_ar0": "6",
+        "_ar1": "16",
+        "_ar2": "4",
+        "_ar3": "10",
+        "fin_n_diff2sing": "4",
+        "fin_n_vco_type_2": "4",
+        "fin_p_diff2sing": "6",
+        "fin_p_vco_type_2": "6",
+        "fnnn": "24",
+        "fppp": "4",
+        "lastt": "6.0E-8",
+        "nfin": "14",
+        "rres": "2E+3",
+        "vbias": "0.7",
+        "vdd": "0.8",
+        "width_n_diff2sing": "10",
+        "width_p_diff2sing": "16",
+        "wnnn": "1",
+        "wpppn": "1"
+      },
+      "unresolved_params": {},
+      "multiplicity": "1",
+      "children": []
+    },
+    {
+      "path": [
+        "xI6<2>"
+      ],
+      "cell": "diff2sing_v1",
+      "ordered_ports": [
+        "B",
+        "VDD",
+        "VSS",
+        "in1",
+        "in2",
+        "o"
+      ],
+      "port_map": {
+        "B": "VSS",
+        "VDD": "VDD",
+        "VSS": "VSS",
+        "in1": "on<2>",
+        "in2": "op<2>",
+        "o": "oo<2>"
+      },
+      "net_map": {
+        "net8": "xI6<2>/net8",
+        "o": "oo<2>",
+        "B": "VSS",
+        "net2": "xI6<2>/net2",
+        "net3": "xI6<2>/net3",
+        "net4": "xI6<2>/net4",
+        "in1": "on<2>",
+        "VDD": "VDD",
+        "net5": "xI6<2>/net5",
+        "VSS": "VSS",
+        "in2": "op<2>",
+        "net6": "xI6<2>/net6",
+        "net1": "xI6<2>/net1"
+      },
+      "raw_overrides": {
+        "_ar0": "fin_p_diff2sing",
+        "_ar1": "width_p_diff2sing",
+        "_ar2": "fin_n_diff2sing",
+        "_ar3": "width_n_diff2sing"
+      },
+      "effective_params": {
+        "_ar0": "6",
+        "_ar1": "16",
+        "_ar2": "4",
+        "_ar3": "10",
+        "fin_n_diff2sing": "4",
+        "fin_n_vco_type_2": "4",
+        "fin_p_diff2sing": "6",
+        "fin_p_vco_type_2": "6",
+        "fnnn": "24",
+        "fppp": "4",
+        "lastt": "6.0E-8",
+        "nfin": "14",
+        "rres": "2E+3",
+        "vbias": "0.7",
+        "vdd": "0.8",
+        "width_n_diff2sing": "10",
+        "width_p_diff2sing": "16",
+        "wnnn": "1",
+        "wpppn": "1"
+      },
+      "unresolved_params": {},
+      "multiplicity": "1",
+      "children": []
+    },
+    {
+      "path": [
+        "xI6<3>"
+      ],
+      "cell": "diff2sing_v1",
+      "ordered_ports": [
+        "B",
+        "VDD",
+        "VSS",
+        "in1",
+        "in2",
+        "o"
+      ],
+      "port_map": {
+        "B": "VSS",
+        "VDD": "VDD",
+        "VSS": "VSS",
+        "in1": "on<3>",
+        "in2": "op<3>",
+        "o": "oo<3>"
+      },
+      "net_map": {
+        "net8": "xI6<3>/net8",
+        "o": "oo<3>",
+        "B": "VSS",
+        "net2": "xI6<3>/net2",
+        "net3": "xI6<3>/net3",
+        "net4": "xI6<3>/net4",
+        "in1": "on<3>",
+        "VDD": "VDD",
+        "net5": "xI6<3>/net5",
+        "VSS": "VSS",
+        "in2": "op<3>",
+        "net6": "xI6<3>/net6",
+        "net1": "xI6<3>/net1"
+      },
+      "raw_overrides": {
+        "_ar0": "fin_p_diff2sing",
+        "_ar1": "width_p_diff2sing",
+        "_ar2": "fin_n_diff2sing",
+        "_ar3": "width_n_diff2sing"
+      },
+      "effective_params": {
+        "_ar0": "6",
+        "_ar1": "16",
+        "_ar2": "4",
+        "_ar3": "10",
+        "fin_n_diff2sing": "4",
+        "fin_n_vco_type_2": "4",
+        "fin_p_diff2sing": "6",
+        "fin_p_vco_type_2": "6",
+        "fnnn": "24",
+        "fppp": "4",
+        "lastt": "6.0E-8",
+        "nfin": "14",
+        "rres": "2E+3",
+        "vbias": "0.7",
+        "vdd": "0.8",
+        "width_n_diff2sing": "10",
+        "width_p_diff2sing": "16",
+        "wnnn": "1",
+        "wpppn": "1"
+      },
+      "unresolved_params": {},
+      "multiplicity": "1",
+      "children": []
+    },
+    {
+      "path": [
+        "xI6<4>"
+      ],
+      "cell": "diff2sing_v1",
+      "ordered_ports": [
+        "B",
+        "VDD",
+        "VSS",
+        "in1",
+        "in2",
+        "o"
+      ],
+      "port_map": {
+        "B": "VSS",
+        "VDD": "VDD",
+        "VSS": "VSS",
+        "in1": "on<4>",
+        "in2": "op<4>",
+        "o": "oo<4>"
+      },
+      "net_map": {
+        "net8": "xI6<4>/net8",
+        "o": "oo<4>",
+        "B": "VSS",
+        "net2": "xI6<4>/net2",
+        "net3": "xI6<4>/net3",
+        "net4": "xI6<4>/net4",
+        "in1": "on<4>",
+        "VDD": "VDD",
+        "net5": "xI6<4>/net5",
+        "VSS": "VSS",
+        "in2": "op<4>",
+        "net6": "xI6<4>/net6",
+        "net1": "xI6<4>/net1"
+      },
+      "raw_overrides": {
+        "_ar0": "fin_p_diff2sing",
+        "_ar1": "width_p_diff2sing",
+        "_ar2": "fin_n_diff2sing",
+        "_ar3": "width_n_diff2sing"
+      },
+      "effective_params": {
+        "_ar0": "6",
+        "_ar1": "16",
+        "_ar2": "4",
+        "_ar3": "10",
+        "fin_n_diff2sing": "4",
+        "fin_n_vco_type_2": "4",
+        "fin_p_diff2sing": "6",
+        "fin_p_vco_type_2": "6",
+        "fnnn": "24",
+        "fppp": "4",
+        "lastt": "6.0E-8",
+        "nfin": "14",
+        "rres": "2E+3",
+        "vbias": "0.7",
+        "vdd": "0.8",
+        "width_n_diff2sing": "10",
+        "width_p_diff2sing": "16",
+        "wnnn": "1",
+        "wpppn": "1"
+      },
+      "unresolved_params": {},
+      "multiplicity": "1",
+      "children": []
+    },
+    {
+      "path": [
+        "xI6<5>"
+      ],
+      "cell": "diff2sing_v1",
+      "ordered_ports": [
+        "B",
+        "VDD",
+        "VSS",
+        "in1",
+        "in2",
+        "o"
+      ],
+      "port_map": {
+        "B": "VSS",
+        "VDD": "VDD",
+        "VSS": "VSS",
+        "in1": "on<5>",
+        "in2": "op<5>",
+        "o": "oo<5>"
+      },
+      "net_map": {
+        "net8": "xI6<5>/net8",
+        "o": "oo<5>",
+        "B": "VSS",
+        "net2": "xI6<5>/net2",
+        "net3": "xI6<5>/net3",
+        "net4": "xI6<5>/net4",
+        "in1": "on<5>",
+        "VDD": "VDD",
+        "net5": "xI6<5>/net5",
+        "VSS": "VSS",
+        "in2": "op<5>",
+        "net6": "xI6<5>/net6",
+        "net1": "xI6<5>/net1"
+      },
+      "raw_overrides": {
+        "_ar0": "fin_p_diff2sing",
+        "_ar1": "width_p_diff2sing",
+        "_ar2": "fin_n_diff2sing",
+        "_ar3": "width_n_diff2sing"
+      },
+      "effective_params": {
+        "_ar0": "6",
+        "_ar1": "16",
+        "_ar2": "4",
+        "_ar3": "10",
+        "fin_n_diff2sing": "4",
+        "fin_n_vco_type_2": "4",
+        "fin_p_diff2sing": "6",
+        "fin_p_vco_type_2": "6",
+        "fnnn": "24",
+        "fppp": "4",
+        "lastt": "6.0E-8",
+        "nfin": "14",
+        "rres": "2E+3",
+        "vbias": "0.7",
+        "vdd": "0.8",
+        "width_n_diff2sing": "10",
+        "width_p_diff2sing": "16",
+        "wnnn": "1",
+        "wpppn": "1"
+      },
+      "unresolved_params": {},
+      "multiplicity": "1",
+      "children": []
+    },
+    {
+      "path": [
+        "xI6<6>"
+      ],
+      "cell": "diff2sing_v1",
+      "ordered_ports": [
+        "B",
+        "VDD",
+        "VSS",
+        "in1",
+        "in2",
+        "o"
+      ],
+      "port_map": {
+        "B": "VSS",
+        "VDD": "VDD",
+        "VSS": "VSS",
+        "in1": "on<6>",
+        "in2": "op<6>",
+        "o": "oo<6>"
+      },
+      "net_map": {
+        "net8": "xI6<6>/net8",
+        "o": "oo<6>",
+        "B": "VSS",
+        "net2": "xI6<6>/net2",
+        "net3": "xI6<6>/net3",
+        "net4": "xI6<6>/net4",
+        "in1": "on<6>",
+        "VDD": "VDD",
+        "net5": "xI6<6>/net5",
+        "VSS": "VSS",
+        "in2": "op<6>",
+        "net6": "xI6<6>/net6",
+        "net1": "xI6<6>/net1"
+      },
+      "raw_overrides": {
+        "_ar0": "fin_p_diff2sing",
+        "_ar1": "width_p_diff2sing",
+        "_ar2": "fin_n_diff2sing",
+        "_ar3": "width_n_diff2sing"
+      },
+      "effective_params": {
+        "_ar0": "6",
+        "_ar1": "16",
+        "_ar2": "4",
+        "_ar3": "10",
+        "fin_n_diff2sing": "4",
+        "fin_n_vco_type_2": "4",
+        "fin_p_diff2sing": "6",
+        "fin_p_vco_type_2": "6",
+        "fnnn": "24",
+        "fppp": "4",
+        "lastt": "6.0E-8",
+        "nfin": "14",
+        "rres": "2E+3",
+        "vbias": "0.7",
+        "vdd": "0.8",
+        "width_n_diff2sing": "10",
+        "width_p_diff2sing": "16",
+        "wnnn": "1",
+        "wpppn": "1"
+      },
+      "unresolved_params": {},
+      "multiplicity": "1",
+      "children": []
+    },
+    {
+      "path": [
+        "xI6<7>"
+      ],
+      "cell": "diff2sing_v1",
+      "ordered_ports": [
+        "B",
+        "VDD",
+        "VSS",
+        "in1",
+        "in2",
+        "o"
+      ],
+      "port_map": {
+        "B": "VSS",
+        "VDD": "VDD",
+        "VSS": "VSS",
+        "in1": "on<7>",
+        "in2": "op<7>",
+        "o": "oo<7>"
+      },
+      "net_map": {
+        "net8": "xI6<7>/net8",
+        "o": "oo<7>",
+        "B": "VSS",
+        "net2": "xI6<7>/net2",
+        "net3": "xI6<7>/net3",
+        "net4": "xI6<7>/net4",
+        "in1": "on<7>",
+        "VDD": "VDD",
+        "net5": "xI6<7>/net5",
+        "VSS": "VSS",
+        "in2": "op<7>",
+        "net6": "xI6<7>/net6",
+        "net1": "xI6<7>/net1"
+      },
+      "raw_overrides": {
+        "_ar0": "fin_p_diff2sing",
+        "_ar1": "width_p_diff2sing",
+        "_ar2": "fin_n_diff2sing",
+        "_ar3": "width_n_diff2sing"
+      },
+      "effective_params": {
+        "_ar0": "6",
+        "_ar1": "16",
+        "_ar2": "4",
+        "_ar3": "10",
+        "fin_n_diff2sing": "4",
+        "fin_n_vco_type_2": "4",
+        "fin_p_diff2sing": "6",
+        "fin_p_vco_type_2": "6",
+        "fnnn": "24",
+        "fppp": "4",
+        "lastt": "6.0E-8",
+        "nfin": "14",
+        "rres": "2E+3",
+        "vbias": "0.7",
+        "vdd": "0.8",
+        "width_n_diff2sing": "10",
+        "width_p_diff2sing": "16",
+        "wnnn": "1",
+        "wpppn": "1"
+      },
+      "unresolved_params": {},
+      "multiplicity": "1",
+      "children": []
+    },
+    {
+      "path": [
+        "xI6<8>"
+      ],
+      "cell": "diff2sing_v1",
+      "ordered_ports": [
+        "B",
+        "VDD",
+        "VSS",
+        "in1",
+        "in2",
+        "o"
+      ],
+      "port_map": {
+        "B": "VSS",
+        "VDD": "VDD",
+        "VSS": "VSS",
+        "in1": "on<8>",
+        "in2": "op<8>",
+        "o": "oo<8>"
+      },
+      "net_map": {
+        "net8": "xI6<8>/net8",
+        "o": "oo<8>",
+        "B": "VSS",
+        "net2": "xI6<8>/net2",
+        "net3": "xI6<8>/net3",
+        "net4": "xI6<8>/net4",
+        "in1": "on<8>",
+        "VDD": "VDD",
+        "net5": "xI6<8>/net5",
+        "VSS": "VSS",
+        "in2": "op<8>",
+        "net6": "xI6<8>/net6",
+        "net1": "xI6<8>/net1"
+      },
+      "raw_overrides": {
+        "_ar0": "fin_p_diff2sing",
+        "_ar1": "width_p_diff2sing",
+        "_ar2": "fin_n_diff2sing",
+        "_ar3": "width_n_diff2sing"
+      },
+      "effective_params": {
+        "_ar0": "6",
+        "_ar1": "16",
+        "_ar2": "4",
+        "_ar3": "10",
+        "fin_n_diff2sing": "4",
+        "fin_n_vco_type_2": "4",
+        "fin_p_diff2sing": "6",
+        "fin_p_vco_type_2": "6",
+        "fnnn": "24",
+        "fppp": "4",
+        "lastt": "6.0E-8",
+        "nfin": "14",
+        "rres": "2E+3",
+        "vbias": "0.7",
+        "vdd": "0.8",
+        "width_n_diff2sing": "10",
+        "width_p_diff2sing": "16",
+        "wnnn": "1",
+        "wpppn": "1"
+      },
+      "unresolved_params": {},
+      "multiplicity": "1",
+      "children": []
+    },
+    {
+      "path": [
+        "xI1"
+      ],
+      "cell": "VCO_type2_65",
+      "ordered_ports": [
+        "VDD",
+        "VSS",
+        "o<1>",
+        "o<2>",
+        "o<3>",
+        "o<4>",
+        "o<5>",
+        "o<6>",
+        "o<7>",
+        "o<8>",
+        "op<1>",
+        "VBIAS"
+      ],
+      "port_map": {
+        "VDD": "VDD",
+        "VSS": "VSS",
+        "o<1>": "op<1>",
+        "o<2>": "op<2>",
+        "o<3>": "op<3>",
+        "o<4>": "op<4>",
+        "o<5>": "op<5>",
+        "o<6>": "op<6>",
+        "o<7>": "op<7>",
+        "o<8>": "op<8>",
+        "op<1>": "on<1>",
+        "VBIAS": "vbias"
+      },
+      "net_map": {
+        "o<3>": "op<3>",
+        "o<4>": "op<4>",
+        "o<7>": "op<7>",
+        "o<5>": "op<5>",
+        "op<1>": "on<1>",
+        "o<8>": "op<8>",
+        "o<1>": "op<1>",
+        "VDD": "VDD",
+        "o<6>": "op<6>",
+        "VSS": "VSS",
+        "o<2>": "op<2>",
+        "VBIAS": "vbias"
+      },
+      "raw_overrides": {
+        "_ar0": "fin_n_vco_type_2",
+        "_ar1": "wnnn",
+        "_ar2": "fnnn",
+        "_ar3": "fin_p_vco_type_2",
+        "_ar4": "fppp",
+        "_ar5": "wpppn"
+      },
+      "effective_params": {
+        "_ar0": "4",
+        "_ar1": "1",
+        "_ar2": "24",
+        "_ar3": "6",
+        "_ar4": "4",
+        "_ar5": "1",
+        "fin_n_diff2sing": "4",
+        "fin_n_vco_type_2": "4",
+        "fin_p_diff2sing": "6",
+        "fin_p_vco_type_2": "6",
+        "fnnn": "24",
+        "fppp": "4",
+        "lastt": "6.0E-8",
+        "nfin": "14",
+        "rres": "2E+3",
+        "vbias": "0.7",
+        "vdd": "0.8",
+        "width_n_diff2sing": "10",
+        "width_p_diff2sing": "16",
+        "wnnn": "1",
+        "wpppn": "1"
+      },
+      "unresolved_params": {},
+      "multiplicity": "1",
+      "children": [
+        [
+          "xI1",
+          "xI1<1>"
+        ],
+        [
+          "xI1",
+          "xI1<2>"
+        ],
+        [
+          "xI1",
+          "xI1<3>"
+        ],
+        [
+          "xI1",
+          "xI1<4>"
+        ],
+        [
+          "xI1",
+          "xI1<5>"
+        ],
+        [
+          "xI1",
+          "xI1<6>"
+        ],
+        [
+          "xI1",
+          "xI1<7>"
+        ],
+        [
+          "xI1",
+          "xI1<8>"
+        ]
+      ]
+    },
+    {
+      "path": [
+        "xI1",
+        "xI1<1>"
+      ],
+      "cell": "three_terminal_inv",
+      "ordered_ports": [
+        "VDD",
+        "VSS",
+        "VBIAS",
+        "VIN",
+        "VOUT"
+      ],
+      "port_map": {
+        "VDD": "VDD",
+        "VSS": "VSS",
+        "VBIAS": "vbias",
+        "VIN": "op<1>",
+        "VOUT": "op<2>"
+      },
+      "net_map": {
+        "VIN": "op<1>",
+        "VDD": "VDD",
+        "VSS": "VSS",
+        "VOUT": "op<2>",
+        "net2": "xI1/xI1<1>/net2",
+        "net1": "xI1/xI1<1>/net1",
+        "VBIAS": "vbias"
+      },
+      "raw_overrides": {
+        "_ar0": "_ar0",
+        "_ar1": "_ar1",
+        "_ar2": "_ar2",
+        "_ar3": "_ar3",
+        "_ar4": "_ar4",
+        "_ar5": "_ar5"
+      },
+      "effective_params": {
+        "_ar0": "4",
+        "_ar1": "1",
+        "_ar2": "24",
+        "_ar3": "6",
+        "_ar4": "4",
+        "_ar5": "1",
+        "fin_n_diff2sing": "4",
+        "fin_n_vco_type_2": "4",
+        "fin_p_diff2sing": "6",
+        "fin_p_vco_type_2": "6",
+        "fnnn": "24",
+        "fppp": "4",
+        "lastt": "6.0E-8",
+        "nfin": "14",
+        "rres": "2E+3",
+        "vbias": "0.7",
+        "vdd": "0.8",
+        "width_n_diff2sing": "10",
+        "width_p_diff2sing": "16",
+        "wnnn": "1",
+        "wpppn": "1"
+      },
+      "unresolved_params": {},
+      "multiplicity": "1",
+      "children": []
+    },
+    {
+      "path": [
+        "xI1",
+        "xI1<2>"
+      ],
+      "cell": "three_terminal_inv",
+      "ordered_ports": [
+        "VDD",
+        "VSS",
+        "VBIAS",
+        "VIN",
+        "VOUT"
+      ],
+      "port_map": {
+        "VDD": "VDD",
+        "VSS": "VSS",
+        "VBIAS": "vbias",
+        "VIN": "op<2>",
+        "VOUT": "op<3>"
+      },
+      "net_map": {
+        "VIN": "op<2>",
+        "VDD": "VDD",
+        "VSS": "VSS",
+        "VOUT": "op<3>",
+        "net2": "xI1/xI1<2>/net2",
+        "net1": "xI1/xI1<2>/net1",
+        "VBIAS": "vbias"
+      },
+      "raw_overrides": {
+        "_ar0": "_ar0",
+        "_ar1": "_ar1",
+        "_ar2": "_ar2",
+        "_ar3": "_ar3",
+        "_ar4": "_ar4",
+        "_ar5": "_ar5"
+      },
+      "effective_params": {
+        "_ar0": "4",
+        "_ar1": "1",
+        "_ar2": "24",
+        "_ar3": "6",
+        "_ar4": "4",
+        "_ar5": "1",
+        "fin_n_diff2sing": "4",
+        "fin_n_vco_type_2": "4",
+        "fin_p_diff2sing": "6",
+        "fin_p_vco_type_2": "6",
+        "fnnn": "24",
+        "fppp": "4",
+        "lastt": "6.0E-8",
+        "nfin": "14",
+        "rres": "2E+3",
+        "vbias": "0.7",
+        "vdd": "0.8",
+        "width_n_diff2sing": "10",
+        "width_p_diff2sing": "16",
+        "wnnn": "1",
+        "wpppn": "1"
+      },
+      "unresolved_params": {},
+      "multiplicity": "1",
+      "children": []
+    },
+    {
+      "path": [
+        "xI1",
+        "xI1<3>"
+      ],
+      "cell": "three_terminal_inv",
+      "ordered_ports": [
+        "VDD",
+        "VSS",
+        "VBIAS",
+        "VIN",
+        "VOUT"
+      ],
+      "port_map": {
+        "VDD": "VDD",
+        "VSS": "VSS",
+        "VBIAS": "vbias",
+        "VIN": "op<3>",
+        "VOUT": "op<4>"
+      },
+      "net_map": {
+        "VIN": "op<3>",
+        "VDD": "VDD",
+        "VSS": "VSS",
+        "VOUT": "op<4>",
+        "net2": "xI1/xI1<3>/net2",
+        "net1": "xI1/xI1<3>/net1",
+        "VBIAS": "vbias"
+      },
+      "raw_overrides": {
+        "_ar0": "_ar0",
+        "_ar1": "_ar1",
+        "_ar2": "_ar2",
+        "_ar3": "_ar3",
+        "_ar4": "_ar4",
+        "_ar5": "_ar5"
+      },
+      "effective_params": {
+        "_ar0": "4",
+        "_ar1": "1",
+        "_ar2": "24",
+        "_ar3": "6",
+        "_ar4": "4",
+        "_ar5": "1",
+        "fin_n_diff2sing": "4",
+        "fin_n_vco_type_2": "4",
+        "fin_p_diff2sing": "6",
+        "fin_p_vco_type_2": "6",
+        "fnnn": "24",
+        "fppp": "4",
+        "lastt": "6.0E-8",
+        "nfin": "14",
+        "rres": "2E+3",
+        "vbias": "0.7",
+        "vdd": "0.8",
+        "width_n_diff2sing": "10",
+        "width_p_diff2sing": "16",
+        "wnnn": "1",
+        "wpppn": "1"
+      },
+      "unresolved_params": {},
+      "multiplicity": "1",
+      "children": []
+    },
+    {
+      "path": [
+        "xI1",
+        "xI1<4>"
+      ],
+      "cell": "three_terminal_inv",
+      "ordered_ports": [
+        "VDD",
+        "VSS",
+        "VBIAS",
+        "VIN",
+        "VOUT"
+      ],
+      "port_map": {
+        "VDD": "VDD",
+        "VSS": "VSS",
+        "VBIAS": "vbias",
+        "VIN": "op<4>",
+        "VOUT": "op<5>"
+      },
+      "net_map": {
+        "VIN": "op<4>",
+        "VDD": "VDD",
+        "VSS": "VSS",
+        "VOUT": "op<5>",
+        "net2": "xI1/xI1<4>/net2",
+        "net1": "xI1/xI1<4>/net1",
+        "VBIAS": "vbias"
+      },
+      "raw_overrides": {
+        "_ar0": "_ar0",
+        "_ar1": "_ar1",
+        "_ar2": "_ar2",
+        "_ar3": "_ar3",
+        "_ar4": "_ar4",
+        "_ar5": "_ar5"
+      },
+      "effective_params": {
+        "_ar0": "4",
+        "_ar1": "1",
+        "_ar2": "24",
+        "_ar3": "6",
+        "_ar4": "4",
+        "_ar5": "1",
+        "fin_n_diff2sing": "4",
+        "fin_n_vco_type_2": "4",
+        "fin_p_diff2sing": "6",
+        "fin_p_vco_type_2": "6",
+        "fnnn": "24",
+        "fppp": "4",
+        "lastt": "6.0E-8",
+        "nfin": "14",
+        "rres": "2E+3",
+        "vbias": "0.7",
+        "vdd": "0.8",
+        "width_n_diff2sing": "10",
+        "width_p_diff2sing": "16",
+        "wnnn": "1",
+        "wpppn": "1"
+      },
+      "unresolved_params": {},
+      "multiplicity": "1",
+      "children": []
+    },
+    {
+      "path": [
+        "xI1",
+        "xI1<5>"
+      ],
+      "cell": "three_terminal_inv",
+      "ordered_ports": [
+        "VDD",
+        "VSS",
+        "VBIAS",
+        "VIN",
+        "VOUT"
+      ],
+      "port_map": {
+        "VDD": "VDD",
+        "VSS": "VSS",
+        "VBIAS": "vbias",
+        "VIN": "op<5>",
+        "VOUT": "op<6>"
+      },
+      "net_map": {
+        "VIN": "op<5>",
+        "VDD": "VDD",
+        "VSS": "VSS",
+        "VOUT": "op<6>",
+        "net2": "xI1/xI1<5>/net2",
+        "net1": "xI1/xI1<5>/net1",
+        "VBIAS": "vbias"
+      },
+      "raw_overrides": {
+        "_ar0": "_ar0",
+        "_ar1": "_ar1",
+        "_ar2": "_ar2",
+        "_ar3": "_ar3",
+        "_ar4": "_ar4",
+        "_ar5": "_ar5"
+      },
+      "effective_params": {
+        "_ar0": "4",
+        "_ar1": "1",
+        "_ar2": "24",
+        "_ar3": "6",
+        "_ar4": "4",
+        "_ar5": "1",
+        "fin_n_diff2sing": "4",
+        "fin_n_vco_type_2": "4",
+        "fin_p_diff2sing": "6",
+        "fin_p_vco_type_2": "6",
+        "fnnn": "24",
+        "fppp": "4",
+        "lastt": "6.0E-8",
+        "nfin": "14",
+        "rres": "2E+3",
+        "vbias": "0.7",
+        "vdd": "0.8",
+        "width_n_diff2sing": "10",
+        "width_p_diff2sing": "16",
+        "wnnn": "1",
+        "wpppn": "1"
+      },
+      "unresolved_params": {},
+      "multiplicity": "1",
+      "children": []
+    },
+    {
+      "path": [
+        "xI1",
+        "xI1<6>"
+      ],
+      "cell": "three_terminal_inv",
+      "ordered_ports": [
+        "VDD",
+        "VSS",
+        "VBIAS",
+        "VIN",
+        "VOUT"
+      ],
+      "port_map": {
+        "VDD": "VDD",
+        "VSS": "VSS",
+        "VBIAS": "vbias",
+        "VIN": "op<6>",
+        "VOUT": "op<7>"
+      },
+      "net_map": {
+        "VIN": "op<6>",
+        "VDD": "VDD",
+        "VSS": "VSS",
+        "VOUT": "op<7>",
+        "net2": "xI1/xI1<6>/net2",
+        "net1": "xI1/xI1<6>/net1",
+        "VBIAS": "vbias"
+      },
+      "raw_overrides": {
+        "_ar0": "_ar0",
+        "_ar1": "_ar1",
+        "_ar2": "_ar2",
+        "_ar3": "_ar3",
+        "_ar4": "_ar4",
+        "_ar5": "_ar5"
+      },
+      "effective_params": {
+        "_ar0": "4",
+        "_ar1": "1",
+        "_ar2": "24",
+        "_ar3": "6",
+        "_ar4": "4",
+        "_ar5": "1",
+        "fin_n_diff2sing": "4",
+        "fin_n_vco_type_2": "4",
+        "fin_p_diff2sing": "6",
+        "fin_p_vco_type_2": "6",
+        "fnnn": "24",
+        "fppp": "4",
+        "lastt": "6.0E-8",
+        "nfin": "14",
+        "rres": "2E+3",
+        "vbias": "0.7",
+        "vdd": "0.8",
+        "width_n_diff2sing": "10",
+        "width_p_diff2sing": "16",
+        "wnnn": "1",
+        "wpppn": "1"
+      },
+      "unresolved_params": {},
+      "multiplicity": "1",
+      "children": []
+    },
+    {
+      "path": [
+        "xI1",
+        "xI1<7>"
+      ],
+      "cell": "three_terminal_inv",
+      "ordered_ports": [
+        "VDD",
+        "VSS",
+        "VBIAS",
+        "VIN",
+        "VOUT"
+      ],
+      "port_map": {
+        "VDD": "VDD",
+        "VSS": "VSS",
+        "VBIAS": "vbias",
+        "VIN": "op<7>",
+        "VOUT": "op<8>"
+      },
+      "net_map": {
+        "VIN": "op<7>",
+        "VDD": "VDD",
+        "VSS": "VSS",
+        "VOUT": "op<8>",
+        "net2": "xI1/xI1<7>/net2",
+        "net1": "xI1/xI1<7>/net1",
+        "VBIAS": "vbias"
+      },
+      "raw_overrides": {
+        "_ar0": "_ar0",
+        "_ar1": "_ar1",
+        "_ar2": "_ar2",
+        "_ar3": "_ar3",
+        "_ar4": "_ar4",
+        "_ar5": "_ar5"
+      },
+      "effective_params": {
+        "_ar0": "4",
+        "_ar1": "1",
+        "_ar2": "24",
+        "_ar3": "6",
+        "_ar4": "4",
+        "_ar5": "1",
+        "fin_n_diff2sing": "4",
+        "fin_n_vco_type_2": "4",
+        "fin_p_diff2sing": "6",
+        "fin_p_vco_type_2": "6",
+        "fnnn": "24",
+        "fppp": "4",
+        "lastt": "6.0E-8",
+        "nfin": "14",
+        "rres": "2E+3",
+        "vbias": "0.7",
+        "vdd": "0.8",
+        "width_n_diff2sing": "10",
+        "width_p_diff2sing": "16",
+        "wnnn": "1",
+        "wpppn": "1"
+      },
+      "unresolved_params": {},
+      "multiplicity": "1",
+      "children": []
+    },
+    {
+      "path": [
+        "xI1",
+        "xI1<8>"
+      ],
+      "cell": "three_terminal_inv",
+      "ordered_ports": [
+        "VDD",
+        "VSS",
+        "VBIAS",
+        "VIN",
+        "VOUT"
+      ],
+      "port_map": {
+        "VDD": "VDD",
+        "VSS": "VSS",
+        "VBIAS": "vbias",
+        "VIN": "op<8>",
+        "VOUT": "on<1>"
+      },
+      "net_map": {
+        "VIN": "op<8>",
+        "VDD": "VDD",
+        "VSS": "VSS",
+        "VOUT": "on<1>",
+        "net2": "xI1/xI1<8>/net2",
+        "net1": "xI1/xI1<8>/net1",
+        "VBIAS": "vbias"
+      },
+      "raw_overrides": {
+        "_ar0": "_ar0",
+        "_ar1": "_ar1",
+        "_ar2": "_ar2",
+        "_ar3": "_ar3",
+        "_ar4": "_ar4",
+        "_ar5": "_ar5"
+      },
+      "effective_params": {
+        "_ar0": "4",
+        "_ar1": "1",
+        "_ar2": "24",
+        "_ar3": "6",
+        "_ar4": "4",
+        "_ar5": "1",
+        "fin_n_diff2sing": "4",
+        "fin_n_vco_type_2": "4",
+        "fin_p_diff2sing": "6",
+        "fin_p_vco_type_2": "6",
+        "fnnn": "24",
+        "fppp": "4",
+        "lastt": "6.0E-8",
+        "nfin": "14",
+        "rres": "2E+3",
+        "vbias": "0.7",
+        "vdd": "0.8",
+        "width_n_diff2sing": "10",
+        "width_p_diff2sing": "16",
+        "wnnn": "1",
+        "wpppn": "1"
+      },
+      "unresolved_params": {},
+      "multiplicity": "1",
+      "children": []
+    },
+    {
+      "path": [
+        "xI0"
+      ],
+      "cell": "VCO_type2_65",
+      "ordered_ports": [
+        "VDD",
+        "VSS",
+        "o<1>",
+        "o<2>",
+        "o<3>",
+        "o<4>",
+        "o<5>",
+        "o<6>",
+        "o<7>",
+        "o<8>",
+        "op<1>",
+        "VBIAS"
+      ],
+      "port_map": {
+        "VDD": "VDD",
+        "VSS": "VSS",
+        "o<1>": "on<1>",
+        "o<2>": "on<2>",
+        "o<3>": "on<3>",
+        "o<4>": "on<4>",
+        "o<5>": "on<5>",
+        "o<6>": "on<6>",
+        "o<7>": "on<7>",
+        "o<8>": "on<8>",
+        "op<1>": "op<1>",
+        "VBIAS": "vbias"
+      },
+      "net_map": {
+        "o<3>": "on<3>",
+        "o<4>": "on<4>",
+        "o<7>": "on<7>",
+        "o<5>": "on<5>",
+        "op<1>": "op<1>",
+        "o<8>": "on<8>",
+        "o<1>": "on<1>",
+        "VDD": "VDD",
+        "o<6>": "on<6>",
+        "VSS": "VSS",
+        "o<2>": "on<2>",
+        "VBIAS": "vbias"
+      },
+      "raw_overrides": {
+        "_ar0": "fin_n_vco_type_2",
+        "_ar1": "wnnn",
+        "_ar2": "fnnn",
+        "_ar3": "fin_p_vco_type_2",
+        "_ar4": "fppp",
+        "_ar5": "wpppn"
+      },
+      "effective_params": {
+        "_ar0": "4",
+        "_ar1": "1",
+        "_ar2": "24",
+        "_ar3": "6",
+        "_ar4": "4",
+        "_ar5": "1",
+        "fin_n_diff2sing": "4",
+        "fin_n_vco_type_2": "4",
+        "fin_p_diff2sing": "6",
+        "fin_p_vco_type_2": "6",
+        "fnnn": "24",
+        "fppp": "4",
+        "lastt": "6.0E-8",
+        "nfin": "14",
+        "rres": "2E+3",
+        "vbias": "0.7",
+        "vdd": "0.8",
+        "width_n_diff2sing": "10",
+        "width_p_diff2sing": "16",
+        "wnnn": "1",
+        "wpppn": "1"
+      },
+      "unresolved_params": {},
+      "multiplicity": "1",
+      "children": [
+        [
+          "xI0",
+          "xI1<1>"
+        ],
+        [
+          "xI0",
+          "xI1<2>"
+        ],
+        [
+          "xI0",
+          "xI1<3>"
+        ],
+        [
+          "xI0",
+          "xI1<4>"
+        ],
+        [
+          "xI0",
+          "xI1<5>"
+        ],
+        [
+          "xI0",
+          "xI1<6>"
+        ],
+        [
+          "xI0",
+          "xI1<7>"
+        ],
+        [
+          "xI0",
+          "xI1<8>"
+        ]
+      ]
+    },
+    {
+      "path": [
+        "xI0",
+        "xI1<1>"
+      ],
+      "cell": "three_terminal_inv",
+      "ordered_ports": [
+        "VDD",
+        "VSS",
+        "VBIAS",
+        "VIN",
+        "VOUT"
+      ],
+      "port_map": {
+        "VDD": "VDD",
+        "VSS": "VSS",
+        "VBIAS": "vbias",
+        "VIN": "on<1>",
+        "VOUT": "on<2>"
+      },
+      "net_map": {
+        "VIN": "on<1>",
+        "VDD": "VDD",
+        "VSS": "VSS",
+        "VOUT": "on<2>",
+        "net2": "xI0/xI1<1>/net2",
+        "net1": "xI0/xI1<1>/net1",
+        "VBIAS": "vbias"
+      },
+      "raw_overrides": {
+        "_ar0": "_ar0",
+        "_ar1": "_ar1",
+        "_ar2": "_ar2",
+        "_ar3": "_ar3",
+        "_ar4": "_ar4",
+        "_ar5": "_ar5"
+      },
+      "effective_params": {
+        "_ar0": "4",
+        "_ar1": "1",
+        "_ar2": "24",
+        "_ar3": "6",
+        "_ar4": "4",
+        "_ar5": "1",
+        "fin_n_diff2sing": "4",
+        "fin_n_vco_type_2": "4",
+        "fin_p_diff2sing": "6",
+        "fin_p_vco_type_2": "6",
+        "fnnn": "24",
+        "fppp": "4",
+        "lastt": "6.0E-8",
+        "nfin": "14",
+        "rres": "2E+3",
+        "vbias": "0.7",
+        "vdd": "0.8",
+        "width_n_diff2sing": "10",
+        "width_p_diff2sing": "16",
+        "wnnn": "1",
+        "wpppn": "1"
+      },
+      "unresolved_params": {},
+      "multiplicity": "1",
+      "children": []
+    },
+    {
+      "path": [
+        "xI0",
+        "xI1<2>"
+      ],
+      "cell": "three_terminal_inv",
+      "ordered_ports": [
+        "VDD",
+        "VSS",
+        "VBIAS",
+        "VIN",
+        "VOUT"
+      ],
+      "port_map": {
+        "VDD": "VDD",
+        "VSS": "VSS",
+        "VBIAS": "vbias",
+        "VIN": "on<2>",
+        "VOUT": "on<3>"
+      },
+      "net_map": {
+        "VIN": "on<2>",
+        "VDD": "VDD",
+        "VSS": "VSS",
+        "VOUT": "on<3>",
+        "net2": "xI0/xI1<2>/net2",
+        "net1": "xI0/xI1<2>/net1",
+        "VBIAS": "vbias"
+      },
+      "raw_overrides": {
+        "_ar0": "_ar0",
+        "_ar1": "_ar1",
+        "_ar2": "_ar2",
+        "_ar3": "_ar3",
+        "_ar4": "_ar4",
+        "_ar5": "_ar5"
+      },
+      "effective_params": {
+        "_ar0": "4",
+        "_ar1": "1",
+        "_ar2": "24",
+        "_ar3": "6",
+        "_ar4": "4",
+        "_ar5": "1",
+        "fin_n_diff2sing": "4",
+        "fin_n_vco_type_2": "4",
+        "fin_p_diff2sing": "6",
+        "fin_p_vco_type_2": "6",
+        "fnnn": "24",
+        "fppp": "4",
+        "lastt": "6.0E-8",
+        "nfin": "14",
+        "rres": "2E+3",
+        "vbias": "0.7",
+        "vdd": "0.8",
+        "width_n_diff2sing": "10",
+        "width_p_diff2sing": "16",
+        "wnnn": "1",
+        "wpppn": "1"
+      },
+      "unresolved_params": {},
+      "multiplicity": "1",
+      "children": []
+    },
+    {
+      "path": [
+        "xI0",
+        "xI1<3>"
+      ],
+      "cell": "three_terminal_inv",
+      "ordered_ports": [
+        "VDD",
+        "VSS",
+        "VBIAS",
+        "VIN",
+        "VOUT"
+      ],
+      "port_map": {
+        "VDD": "VDD",
+        "VSS": "VSS",
+        "VBIAS": "vbias",
+        "VIN": "on<3>",
+        "VOUT": "on<4>"
+      },
+      "net_map": {
+        "VIN": "on<3>",
+        "VDD": "VDD",
+        "VSS": "VSS",
+        "VOUT": "on<4>",
+        "net2": "xI0/xI1<3>/net2",
+        "net1": "xI0/xI1<3>/net1",
+        "VBIAS": "vbias"
+      },
+      "raw_overrides": {
+        "_ar0": "_ar0",
+        "_ar1": "_ar1",
+        "_ar2": "_ar2",
+        "_ar3": "_ar3",
+        "_ar4": "_ar4",
+        "_ar5": "_ar5"
+      },
+      "effective_params": {
+        "_ar0": "4",
+        "_ar1": "1",
+        "_ar2": "24",
+        "_ar3": "6",
+        "_ar4": "4",
+        "_ar5": "1",
+        "fin_n_diff2sing": "4",
+        "fin_n_vco_type_2": "4",
+        "fin_p_diff2sing": "6",
+        "fin_p_vco_type_2": "6",
+        "fnnn": "24",
+        "fppp": "4",
+        "lastt": "6.0E-8",
+        "nfin": "14",
+        "rres": "2E+3",
+        "vbias": "0.7",
+        "vdd": "0.8",
+        "width_n_diff2sing": "10",
+        "width_p_diff2sing": "16",
+        "wnnn": "1",
+        "wpppn": "1"
+      },
+      "unresolved_params": {},
+      "multiplicity": "1",
+      "children": []
+    },
+    {
+      "path": [
+        "xI0",
+        "xI1<4>"
+      ],
+      "cell": "three_terminal_inv",
+      "ordered_ports": [
+        "VDD",
+        "VSS",
+        "VBIAS",
+        "VIN",
+        "VOUT"
+      ],
+      "port_map": {
+        "VDD": "VDD",
+        "VSS": "VSS",
+        "VBIAS": "vbias",
+        "VIN": "on<4>",
+        "VOUT": "on<5>"
+      },
+      "net_map": {
+        "VIN": "on<4>",
+        "VDD": "VDD",
+        "VSS": "VSS",
+        "VOUT": "on<5>",
+        "net2": "xI0/xI1<4>/net2",
+        "net1": "xI0/xI1<4>/net1",
+        "VBIAS": "vbias"
+      },
+      "raw_overrides": {
+        "_ar0": "_ar0",
+        "_ar1": "_ar1",
+        "_ar2": "_ar2",
+        "_ar3": "_ar3",
+        "_ar4": "_ar4",
+        "_ar5": "_ar5"
+      },
+      "effective_params": {
+        "_ar0": "4",
+        "_ar1": "1",
+        "_ar2": "24",
+        "_ar3": "6",
+        "_ar4": "4",
+        "_ar5": "1",
+        "fin_n_diff2sing": "4",
+        "fin_n_vco_type_2": "4",
+        "fin_p_diff2sing": "6",
+        "fin_p_vco_type_2": "6",
+        "fnnn": "24",
+        "fppp": "4",
+        "lastt": "6.0E-8",
+        "nfin": "14",
+        "rres": "2E+3",
+        "vbias": "0.7",
+        "vdd": "0.8",
+        "width_n_diff2sing": "10",
+        "width_p_diff2sing": "16",
+        "wnnn": "1",
+        "wpppn": "1"
+      },
+      "unresolved_params": {},
+      "multiplicity": "1",
+      "children": []
+    },
+    {
+      "path": [
+        "xI0",
+        "xI1<5>"
+      ],
+      "cell": "three_terminal_inv",
+      "ordered_ports": [
+        "VDD",
+        "VSS",
+        "VBIAS",
+        "VIN",
+        "VOUT"
+      ],
+      "port_map": {
+        "VDD": "VDD",
+        "VSS": "VSS",
+        "VBIAS": "vbias",
+        "VIN": "on<5>",
+        "VOUT": "on<6>"
+      },
+      "net_map": {
+        "VIN": "on<5>",
+        "VDD": "VDD",
+        "VSS": "VSS",
+        "VOUT": "on<6>",
+        "net2": "xI0/xI1<5>/net2",
+        "net1": "xI0/xI1<5>/net1",
+        "VBIAS": "vbias"
+      },
+      "raw_overrides": {
+        "_ar0": "_ar0",
+        "_ar1": "_ar1",
+        "_ar2": "_ar2",
+        "_ar3": "_ar3",
+        "_ar4": "_ar4",
+        "_ar5": "_ar5"
+      },
+      "effective_params": {
+        "_ar0": "4",
+        "_ar1": "1",
+        "_ar2": "24",
+        "_ar3": "6",
+        "_ar4": "4",
+        "_ar5": "1",
+        "fin_n_diff2sing": "4",
+        "fin_n_vco_type_2": "4",
+        "fin_p_diff2sing": "6",
+        "fin_p_vco_type_2": "6",
+        "fnnn": "24",
+        "fppp": "4",
+        "lastt": "6.0E-8",
+        "nfin": "14",
+        "rres": "2E+3",
+        "vbias": "0.7",
+        "vdd": "0.8",
+        "width_n_diff2sing": "10",
+        "width_p_diff2sing": "16",
+        "wnnn": "1",
+        "wpppn": "1"
+      },
+      "unresolved_params": {},
+      "multiplicity": "1",
+      "children": []
+    },
+    {
+      "path": [
+        "xI0",
+        "xI1<6>"
+      ],
+      "cell": "three_terminal_inv",
+      "ordered_ports": [
+        "VDD",
+        "VSS",
+        "VBIAS",
+        "VIN",
+        "VOUT"
+      ],
+      "port_map": {
+        "VDD": "VDD",
+        "VSS": "VSS",
+        "VBIAS": "vbias",
+        "VIN": "on<6>",
+        "VOUT": "on<7>"
+      },
+      "net_map": {
+        "VIN": "on<6>",
+        "VDD": "VDD",
+        "VSS": "VSS",
+        "VOUT": "on<7>",
+        "net2": "xI0/xI1<6>/net2",
+        "net1": "xI0/xI1<6>/net1",
+        "VBIAS": "vbias"
+      },
+      "raw_overrides": {
+        "_ar0": "_ar0",
+        "_ar1": "_ar1",
+        "_ar2": "_ar2",
+        "_ar3": "_ar3",
+        "_ar4": "_ar4",
+        "_ar5": "_ar5"
+      },
+      "effective_params": {
+        "_ar0": "4",
+        "_ar1": "1",
+        "_ar2": "24",
+        "_ar3": "6",
+        "_ar4": "4",
+        "_ar5": "1",
+        "fin_n_diff2sing": "4",
+        "fin_n_vco_type_2": "4",
+        "fin_p_diff2sing": "6",
+        "fin_p_vco_type_2": "6",
+        "fnnn": "24",
+        "fppp": "4",
+        "lastt": "6.0E-8",
+        "nfin": "14",
+        "rres": "2E+3",
+        "vbias": "0.7",
+        "vdd": "0.8",
+        "width_n_diff2sing": "10",
+        "width_p_diff2sing": "16",
+        "wnnn": "1",
+        "wpppn": "1"
+      },
+      "unresolved_params": {},
+      "multiplicity": "1",
+      "children": []
+    },
+    {
+      "path": [
+        "xI0",
+        "xI1<7>"
+      ],
+      "cell": "three_terminal_inv",
+      "ordered_ports": [
+        "VDD",
+        "VSS",
+        "VBIAS",
+        "VIN",
+        "VOUT"
+      ],
+      "port_map": {
+        "VDD": "VDD",
+        "VSS": "VSS",
+        "VBIAS": "vbias",
+        "VIN": "on<7>",
+        "VOUT": "on<8>"
+      },
+      "net_map": {
+        "VIN": "on<7>",
+        "VDD": "VDD",
+        "VSS": "VSS",
+        "VOUT": "on<8>",
+        "net2": "xI0/xI1<7>/net2",
+        "net1": "xI0/xI1<7>/net1",
+        "VBIAS": "vbias"
+      },
+      "raw_overrides": {
+        "_ar0": "_ar0",
+        "_ar1": "_ar1",
+        "_ar2": "_ar2",
+        "_ar3": "_ar3",
+        "_ar4": "_ar4",
+        "_ar5": "_ar5"
+      },
+      "effective_params": {
+        "_ar0": "4",
+        "_ar1": "1",
+        "_ar2": "24",
+        "_ar3": "6",
+        "_ar4": "4",
+        "_ar5": "1",
+        "fin_n_diff2sing": "4",
+        "fin_n_vco_type_2": "4",
+        "fin_p_diff2sing": "6",
+        "fin_p_vco_type_2": "6",
+        "fnnn": "24",
+        "fppp": "4",
+        "lastt": "6.0E-8",
+        "nfin": "14",
+        "rres": "2E+3",
+        "vbias": "0.7",
+        "vdd": "0.8",
+        "width_n_diff2sing": "10",
+        "width_p_diff2sing": "16",
+        "wnnn": "1",
+        "wpppn": "1"
+      },
+      "unresolved_params": {},
+      "multiplicity": "1",
+      "children": []
+    },
+    {
+      "path": [
+        "xI0",
+        "xI1<8>"
+      ],
+      "cell": "three_terminal_inv",
+      "ordered_ports": [
+        "VDD",
+        "VSS",
+        "VBIAS",
+        "VIN",
+        "VOUT"
+      ],
+      "port_map": {
+        "VDD": "VDD",
+        "VSS": "VSS",
+        "VBIAS": "vbias",
+        "VIN": "on<8>",
+        "VOUT": "op<1>"
+      },
+      "net_map": {
+        "VIN": "on<8>",
+        "VDD": "VDD",
+        "VSS": "VSS",
+        "VOUT": "op<1>",
+        "net2": "xI0/xI1<8>/net2",
+        "net1": "xI0/xI1<8>/net1",
+        "VBIAS": "vbias"
+      },
+      "raw_overrides": {
+        "_ar0": "_ar0",
+        "_ar1": "_ar1",
+        "_ar2": "_ar2",
+        "_ar3": "_ar3",
+        "_ar4": "_ar4",
+        "_ar5": "_ar5"
+      },
+      "effective_params": {
+        "_ar0": "4",
+        "_ar1": "1",
+        "_ar2": "24",
+        "_ar3": "6",
+        "_ar4": "4",
+        "_ar5": "1",
+        "fin_n_diff2sing": "4",
+        "fin_n_vco_type_2": "4",
+        "fin_p_diff2sing": "6",
+        "fin_p_vco_type_2": "6",
+        "fnnn": "24",
+        "fppp": "4",
+        "lastt": "6.0E-8",
+        "nfin": "14",
+        "rres": "2E+3",
+        "vbias": "0.7",
+        "vdd": "0.8",
+        "width_n_diff2sing": "10",
+        "width_p_diff2sing": "16",
+        "wnnn": "1",
+        "wpppn": "1"
+      },
+      "unresolved_params": {},
+      "multiplicity": "1",
+      "children": []
+    }
+  ],
+  "source": "results\\round3_hierarchy\\cases\\align_vco.sp",
+  "source_sha256": "a7a7166f9a98de60ae48251c74eae141cd9e915a0f2f34f263a3fc112502c241",
+  "checks": [
+    {
+      "instance_path": [],
+      "depth": 0,
+      "elements": 10,
+      "opaque_instances": 10,
+      "verified": true,
+      "exact_attr": true,
+      "issues": []
+    },
+    {
+      "instance_path": [],
+      "depth": 1,
+      "elements": 96,
+      "opaque_instances": 16,
+      "verified": true,
+      "exact_attr": true,
+      "issues": []
+    },
+    {
+      "instance_path": [],
+      "depth": 2,
+      "elements": 144,
+      "opaque_instances": 0,
+      "verified": true,
+      "exact_attr": true,
+      "issues": []
+    },
+    {
+      "instance_path": [
+        "xI6<1>"
+      ],
+      "depth": 0,
+      "elements": 10,
+      "opaque_instances": 0,
+      "verified": true,
+      "exact_attr": true,
+      "issues": []
+    },
+    {
+      "instance_path": [
+        "xI6<2>"
+      ],
+      "depth": 0,
+      "elements": 10,
+      "opaque_instances": 0,
+      "verified": true,
+      "exact_attr": true,
+      "issues": []
+    },
+    {
+      "instance_path": [
+        "xI6<3>"
+      ],
+      "depth": 0,
+      "elements": 10,
+      "opaque_instances": 0,
+      "verified": true,
+      "exact_attr": true,
+      "issues": []
+    },
+    {
+      "instance_path": [
+        "xI6<4>"
+      ],
+      "depth": 0,
+      "elements": 10,
+      "opaque_instances": 0,
+      "verified": true,
+      "exact_attr": true,
+      "issues": []
+    },
+    {
+      "instance_path": [
+        "xI6<5>"
+      ],
+      "depth": 0,
+      "elements": 10,
+      "opaque_instances": 0,
+      "verified": true,
+      "exact_attr": true,
+      "issues": []
+    },
+    {
+      "instance_path": [
+        "xI6<6>"
+      ],
+      "depth": 0,
+      "elements": 10,
+      "opaque_instances": 0,
+      "verified": true,
+      "exact_attr": true,
+      "issues": []
+    },
+    {
+      "instance_path": [
+        "xI6<7>"
+      ],
+      "depth": 0,
+      "elements": 10,
+      "opaque_instances": 0,
+      "verified": true,
+      "exact_attr": true,
+      "issues": []
+    },
+    {
+      "instance_path": [
+        "xI6<8>"
+      ],
+      "depth": 0,
+      "elements": 10,
+      "opaque_instances": 0,
+      "verified": true,
+      "exact_attr": true,
+      "issues": []
+    },
+    {
+      "instance_path": [
+        "xI1"
+      ],
+      "depth": 0,
+      "elements": 8,
+      "opaque_instances": 8,
+      "verified": true,
+      "exact_attr": true,
+      "issues": []
+    },
+    {
+      "instance_path": [
+        "xI1",
+        "xI1<1>"
+      ],
+      "depth": 0,
+      "elements": 4,
+      "opaque_instances": 0,
+      "verified": true,
+      "exact_attr": true,
+      "issues": []
+    },
+    {
+      "instance_path": [
+        "xI1",
+        "xI1<2>"
+      ],
+      "depth": 0,
+      "elements": 4,
+      "opaque_instances": 0,
+      "verified": true,
+      "exact_attr": true,
+      "issues": []
+    },
+    {
+      "instance_path": [
+        "xI1",
+        "xI1<3>"
+      ],
+      "depth": 0,
+      "elements": 4,
+      "opaque_instances": 0,
+      "verified": true,
+      "exact_attr": true,
+      "issues": []
+    },
+    {
+      "instance_path": [
+        "xI1",
+        "xI1<4>"
+      ],
+      "depth": 0,
+      "elements": 4,
+      "opaque_instances": 0,
+      "verified": true,
+      "exact_attr": true,
+      "issues": []
+    },
+    {
+      "instance_path": [
+        "xI1",
+        "xI1<5>"
+      ],
+      "depth": 0,
+      "elements": 4,
+      "opaque_instances": 0,
+      "verified": true,
+      "exact_attr": true,
+      "issues": []
+    },
+    {
+      "instance_path": [
+        "xI1",
+        "xI1<6>"
+      ],
+      "depth": 0,
+      "elements": 4,
+      "opaque_instances": 0,
+      "verified": true,
+      "exact_attr": true,
+      "issues": []
+    },
+    {
+      "instance_path": [
+        "xI1",
+        "xI1<7>"
+      ],
+      "depth": 0,
+      "elements": 4,
+      "opaque_instances": 0,
+      "verified": true,
+      "exact_attr": true,
+      "issues": []
+    },
+    {
+      "instance_path": [
+        "xI1",
+        "xI1<8>"
+      ],
+      "depth": 0,
+      "elements": 4,
+      "opaque_instances": 0,
+      "verified": true,
+      "exact_attr": true,
+      "issues": []
+    },
+    {
+      "instance_path": [
+        "xI0"
+      ],
+      "depth": 0,
+      "elements": 8,
+      "opaque_instances": 8,
+      "verified": true,
+      "exact_attr": true,
+      "issues": []
+    },
+    {
+      "instance_path": [
+        "xI0",
+        "xI1<1>"
+      ],
+      "depth": 0,
+      "elements": 4,
+      "opaque_instances": 0,
+      "verified": true,
+      "exact_attr": true,
+      "issues": []
+    },
+    {
+      "instance_path": [
+        "xI0",
+        "xI1<2>"
+      ],
+      "depth": 0,
+      "elements": 4,
+      "opaque_instances": 0,
+      "verified": true,
+      "exact_attr": true,
+      "issues": []
+    },
+    {
+      "instance_path": [
+        "xI0",
+        "xI1<3>"
+      ],
+      "depth": 0,
+      "elements": 4,
+      "opaque_instances": 0,
+      "verified": true,
+      "exact_attr": true,
+      "issues": []
+    },
+    {
+      "instance_path": [
+        "xI0",
+        "xI1<4>"
+      ],
+      "depth": 0,
+      "elements": 4,
+      "opaque_instances": 0,
+      "verified": true,
+      "exact_attr": true,
+      "issues": []
+    },
+    {
+      "instance_path": [
+        "xI0",
+        "xI1<5>"
+      ],
+      "depth": 0,
+      "elements": 4,
+      "opaque_instances": 0,
+      "verified": true,
+      "exact_attr": true,
+      "issues": []
+    },
+    {
+      "instance_path": [
+        "xI0",
+        "xI1<6>"
+      ],
+      "depth": 0,
+      "elements": 4,
+      "opaque_instances": 0,
+      "verified": true,
+      "exact_attr": true,
+      "issues": []
+    },
+    {
+      "instance_path": [
+        "xI0",
+        "xI1<7>"
+      ],
+      "depth": 0,
+      "elements": 4,
+      "opaque_instances": 0,
+      "verified": true,
+      "exact_attr": true,
+      "issues": []
+    },
+    {
+      "instance_path": [
+        "xI0",
+        "xI1<8>"
+      ],
+      "depth": 0,
+      "elements": 4,
+      "opaque_instances": 0,
+      "verified": true,
+      "exact_attr": true,
+      "issues": []
+    }
+  ],
+  "all_expansions_verified": true
+}

@@ -1,0 +1,287 @@
+{
+  "schema": "n2s.explicit_hierarchy.v1",
+  "stats": {
+    "root_cell": "top",
+    "definition_count": 3,
+    "instance_count": 4,
+    "max_instance_depth": 2,
+    "ordered_ports": [
+      "vin",
+      "out1",
+      "out2",
+      "vss"
+    ],
+    "global_nets": [
+      "0"
+    ],
+    "instances_per_definition": {
+      "divider": 2,
+      "middle": 2
+    },
+    "flat_device_count": 4
+  },
+  "definitions": {
+    "divider": {
+      "ordered_ports": [
+        "vin",
+        "vout",
+        "vss"
+      ],
+      "defaults": {},
+      "local_params": {},
+      "local_nets": [
+        "vin",
+        "vout",
+        "vss"
+      ],
+      "global_nets": [],
+      "elements": [
+        {
+          "name": "R1",
+          "kind": "res",
+          "pins": {
+            "p": "vin",
+            "n": "vout"
+          },
+          "model": "",
+          "params_raw": {
+            "value": "1k"
+          }
+        },
+        {
+          "name": "R2",
+          "kind": "res",
+          "pins": {
+            "p": "vout",
+            "n": "vss"
+          },
+          "model": "",
+          "params_raw": {
+            "value": "2k"
+          }
+        }
+      ]
+    },
+    "middle": {
+      "ordered_ports": [
+        "a",
+        "b",
+        "vss"
+      ],
+      "defaults": {},
+      "local_params": {},
+      "local_nets": [
+        "a",
+        "b",
+        "vss"
+      ],
+      "global_nets": [],
+      "elements": [
+        {
+          "name": "Xstage",
+          "kind": "subckt",
+          "pins": {
+            "p0": "a",
+            "p1": "b",
+            "p2": "vss"
+          },
+          "model": "divider",
+          "params_raw": {}
+        }
+      ]
+    },
+    "top": {
+      "ordered_ports": [
+        "vin",
+        "out1",
+        "out2",
+        "vss"
+      ],
+      "defaults": {},
+      "local_params": {},
+      "local_nets": [
+        "out1",
+        "out2",
+        "vin",
+        "vss"
+      ],
+      "global_nets": [],
+      "elements": [
+        {
+          "name": "Xleft",
+          "kind": "subckt",
+          "pins": {
+            "p0": "vin",
+            "p1": "out1",
+            "p2": "vss"
+          },
+          "model": "middle",
+          "params_raw": {}
+        },
+        {
+          "name": "Xright",
+          "kind": "subckt",
+          "pins": {
+            "p0": "vin",
+            "p1": "out2",
+            "p2": "vss"
+          },
+          "model": "middle",
+          "params_raw": {}
+        }
+      ]
+    }
+  },
+  "instances": [
+    {
+      "path": [],
+      "cell": "top",
+      "ordered_ports": [
+        "vin",
+        "out1",
+        "out2",
+        "vss"
+      ],
+      "port_map": {
+        "vin": "vin",
+        "out1": "out1",
+        "out2": "out2",
+        "vss": "vss"
+      },
+      "net_map": {
+        "out2": "out2",
+        "out1": "out1",
+        "vss": "vss",
+        "vin": "vin"
+      },
+      "raw_overrides": {},
+      "effective_params": {},
+      "unresolved_params": {},
+      "multiplicity": "1",
+      "children": [
+        [
+          "Xleft"
+        ],
+        [
+          "Xright"
+        ]
+      ]
+    },
+    {
+      "path": [
+        "Xleft"
+      ],
+      "cell": "middle",
+      "ordered_ports": [
+        "a",
+        "b",
+        "vss"
+      ],
+      "port_map": {
+        "a": "vin",
+        "b": "out1",
+        "vss": "vss"
+      },
+      "net_map": {
+        "vss": "vss",
+        "a": "vin",
+        "b": "out1"
+      },
+      "raw_overrides": {},
+      "effective_params": {},
+      "unresolved_params": {},
+      "multiplicity": "1",
+      "children": [
+        [
+          "Xleft",
+          "Xstage"
+        ]
+      ]
+    },
+    {
+      "path": [
+        "Xleft",
+        "Xstage"
+      ],
+      "cell": "divider",
+      "ordered_ports": [
+        "vin",
+        "vout",
+        "vss"
+      ],
+      "port_map": {
+        "vin": "vin",
+        "vout": "out1",
+        "vss": "vss"
+      },
+      "net_map": {
+        "vss": "vss",
+        "vin": "vin",
+        "vout": "out1"
+      },
+      "raw_overrides": {},
+      "effective_params": {},
+      "unresolved_params": {},
+      "multiplicity": "1",
+      "children": []
+    },
+    {
+      "path": [
+        "Xright"
+      ],
+      "cell": "middle",
+      "ordered_ports": [
+        "a",
+        "b",
+        "vss"
+      ],
+      "port_map": {
+        "a": "vin",
+        "b": "out2",
+        "vss": "vss"
+      },
+      "net_map": {
+        "vss": "vss",
+        "a": "vin",
+        "b": "out2"
+      },
+      "raw_overrides": {},
+      "effective_params": {},
+      "unresolved_params": {},
+      "multiplicity": "1",
+      "children": [
+        [
+          "Xright",
+          "Xstage"
+        ]
+      ]
+    },
+    {
+      "path": [
+        "Xright",
+        "Xstage"
+      ],
+      "cell": "divider",
+      "ordered_ports": [
+        "vin",
+        "vout",
+        "vss"
+      ],
+      "port_map": {
+        "vin": "vin",
+        "vout": "out2",
+        "vss": "vss"
+      },
+      "net_map": {
+        "vss": "vss",
+        "vin": "vin",
+        "vout": "out2"
+      },
+      "raw_overrides": {},
+      "effective_params": {},
+      "unresolved_params": {},
+      "multiplicity": "1",
+      "children": []
+    }
+  ]
+}

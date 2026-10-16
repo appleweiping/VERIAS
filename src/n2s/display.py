@@ -115,6 +115,11 @@ def display_plan(c, policy: str = "dl", dialect: str | None = None) -> Plan:
     for dev in c.devices:
         d = getattr(dev, "dialect", None) or d0
         prm = S.canon_params(dev, d, c=c)
+        # A flat drawing has no instance-local parameter namespace. Render the effective bound value while the
+        # IR retains its original expression/scope; otherwise two different instances could both display p1.
+        bound_keys = S.specialized_param_keys(dev)
+        prm = {k: Canon("num", str(v.value), v.value, v.scope, d)
+               if k in bound_keys and v.value is not None and v.kind != "src" else v for k, v in prm.items()}
         p.kind[dev.name] = dev.kind
         p.model[dev.name] = S.canon_model(getattr(dev, "model", None), dev.kind, d)
         p.params[dev.name] = {k: v for k, v in prm.items() if k not in S.LAYOUT_KEYS}
@@ -994,10 +999,21 @@ def scene_from_drawio(text: str) -> Scene:
             po = origin(cell.get("parent"))
             ag = (g[0] + po[0], g[1] + po[1], g[2], g[3])
             role = sd.get("n2s") or h.get("n2s_role") or ("annot" if sd.get("shape") == "text" else "")
-            text_only = sd.get("shape") in ("text", "edgeLabel", "label") or role in TEXT_ROLES
+            container = role == "container" or sd.get("container") == "1"
+            text_only = sd.get("shape") in ("text", "edgeLabel", "label") or role in TEXT_ROLES or container
             body = not text_only and ag[2] > 0 and ag[3] > 0
             if body and pi == 1:
                 scene.bodies[cid] = _abs_rect(ag)
+            if container:
+                # An expanded block frame surrounds its devices; its transparent interior is not a competing
+                # symbol body. Keep the visible frame strokes in collision checks and assess the swimlane title
+                # in its header strip, where draw.io actually renders it.
+                x, y, w, hh = ag
+                header_h = min(hh, _num(sd.get("startSize"), 20.0))
+                if pi == 1:
+                    scene.wires.append([(x, y), (x + w, y), (x + w, y + hh), (x, y + hh), (x, y)])
+                    scene.wires.append([(x, y + header_h), (x + w, y + header_h)])
+                ag = (x, y, w, header_h)
             raw = h.get("label") if h is not cell else cell.get("value")
             raw = raw or ""
             if h is not cell and h.get("placeholders") == "1":

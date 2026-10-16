@@ -33,7 +33,7 @@ import re
 from pathlib import Path
 
 from .netlist import (Circuit, Device, PortDecl, RailDecl, flatten_circuit, is_ground, is_ground_by_name, is_supply,
-                      load_analoggenie_jsonl, parse_netlist)
+                      load_analoggenie_jsonl, parse_netlist, parse_top)
 
 DATA = Path(os.environ.get("N2S_DATA", "/media/lenovo/data2/netlist2schematic/data"))
 AG_PATH = DATA / "raw" / "analoggenie.jsonl"
@@ -117,9 +117,16 @@ def stratified(items, per_tier: int, seed: int = 0):
     return out
 
 
-def load_spice_top(text: str, name: str) -> Circuit:
-    """Parse a (possibly hierarchical) SPICE file and return the flattened top cell."""
-    c = parse_netlist(text, name=name)
+def load_spice_top(text: str, name: str, *, profile: str | None = None, **parse_kw) -> Circuit:
+    """Return the flattened top with its interface, cards, hierarchy and completeness ledger.
+
+    The strict parser's top-selection helper preserves the enclosing deck. Reconstructing a Circuit from only the
+    chosen subcircuit's devices loses its model cards and input audit. Explicit profile='r2' retains the archived
+    loader, including underscore-flattened names, for reproduction of the round-2 benchmark.
+    """
+    if profile != "r2":
+        return parse_top(text, name, profile=profile, **parse_kw)
+    c = parse_netlist(text, name=name, profile="r2", **parse_kw)
     if c.devices and not c.subckts:
         return c
     if not c.devices and c.subckts:
@@ -141,17 +148,20 @@ def _norm_bulk_kinds(c: Circuit) -> Circuit:
 
 
 # ----------------------------------------------------------------------------------------------- ALIGN
-def align(*, opaque: bool | None = None, with_rejects: bool = False):
+def align(*, opaque: bool | None = None, with_rejects: bool = False, profile: str | None = None):
     """ALIGN-public example designs. Items keep the round-2 id `al_<stem>`; the opaque id `al<NNN>` (index in the sorted
     file list) and the title `<stem>` are recorded; the circuit is renamed to the opaque id only under `opaque`
     (default: N2S_PROFILE=r3). Rejected files (parse error, no device, unresolved hierarchy) are reported."""
     opaque = _r3_default() if opaque is None else opaque
+    profile = profile or ("r3" if _r3_default() else "r2")
     out, rej = [], []
     for k, p in enumerate(sorted(ALIGN_DIR.glob("*.sp")), 1):
         cid, oid = f"al_{p.stem}", f"al{k:03d}"
         text = p.read_text(errors="ignore")
         try:
-            c = load_spice_top(text, p.stem)
+            c = load_spice_top(text, p.stem, profile=profile,
+                               **({"dialect": "hspice", "base_dir": p.parent, "file": str(p)}
+                                  if profile == "r3" else {}))
         except Exception as e:  # noqa: BLE001
             rej.append({"id": cid, "path": str(p), "reason": f"parse error: {type(e).__name__}: {e}"})
             continue
@@ -281,11 +291,12 @@ def circuits_ltspice(*, opaque: bool | None = None, with_rejects: bool = False, 
         oid = f"lt{k:03d}"
         cid = "lt_" + "".join(ch if ch.isalnum() else "_" for ch in p.stem)[:40]
         try:
-            text = p.read_text(errors="ignore")
             if reader == "read_asc":
-                from .eda.ltspice import read_asc
+                from .eda.ltspice import decode_asc, read_asc
+                text = decode_asc(p.read_bytes())
                 c, sch = read_asc(text, cid)
             else:
+                text = p.read_text(errors="ignore")
                 sch = asc_to_schematic(text, p.stem)
                 if reader == "weave_fixed":
                     fix_asc_mirror(sch)

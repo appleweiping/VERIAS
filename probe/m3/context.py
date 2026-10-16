@@ -4,6 +4,7 @@ levels, hierarchy, Z-src, struct roles, leaf cache).  Port target: the glue in `
 from __future__ import annotations
 
 import contextlib
+import copy
 import math
 import random
 from dataclasses import dataclass, field
@@ -17,8 +18,8 @@ def craw_view(c, seed=1):
     from n2s.netlist import Circuit
     devs = list(c.devices)
     random.Random(seed).shuffle(devs)
-    out = Circuit(name=c.name, devices=devs, ports=list(c.ports or []))
-    out.interface = c.interface                      # declared ports/rails survive the view
+    out = copy.copy(c)
+    out.devices = devs
     return out
 
 
@@ -102,9 +103,8 @@ def build_ctx(item, cfg: ProbeConfig = None, seed_block: int = None, craw: bool 
     rm0 = rolemap(c_in)
     rank0 = canonical_rank(c_in, rm0.supply, rm0.ground, port_dirs)
     from n2s.netlist import Circuit
-    c = Circuit(name=c_in.name, devices=sorted(c_in.devices, key=lambda d: rank0[d.name]),
-                ports=list(c_in.ports or []))
-    c.interface = c_in.interface
+    c = copy.copy(c_in)
+    c.devices = sorted(c_in.devices, key=lambda d: rank0[d.name])
     ctx = Ctx(cid=item["id"], c=c, cfg=cfg, seed_block=sb, item=item, ref=item.get("ref_schematic"))
     ctx.rm = rolemap(c)
     ctx.st, ctx.groups, ctx.selfs = structures(c, ctx.rm)

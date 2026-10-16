@@ -1,6 +1,18 @@
 # Project: Netlist2Schematic (SPICE netlist → analog schematic), target DAC
 
-## Pipeline Status
+## Current work (2026-10-15)
+
+Read `PROJECT_STATUS.md` first. The current request is to integrate and accept the framework, then test actual
+DeepSeek calls on a representative subset of ALIGN-public/examples. The old schedules below are historical;
+do not automatically launch NSX/AnalogGenie campaigns or assume that the LLM must win. All eight outstanding
+implementation branches are now merged; full integration gates and the ALIGN pilot determine completion.
+Use `scripts/run_align_deepseek.py` for the production r3 pilot and `n2s.search.run_arrangement` for its API.
+Keep `scripts/run_bench.py` as the round-2 reproduction path. Never relabel round-2 topology checks as r3 fidelity.
+Explicit source hierarchy and a portable Virtuoso backend prototype are included in this bounded iteration.
+No lab Virtuoso/PDK environment is available yet; do not claim native Cadence validation or launch new-source
+experiments until the user supplies the environment or data and asks for that work.
+
+## Historical planning record (superseded by PROJECT_STATUS.md)
 
 ```yaml
 stage: idea-discovery   # round 3 (re-design after the user's 8-point critique of 2026-10-13); idle | idea-discovery | implementation | training | review | paper

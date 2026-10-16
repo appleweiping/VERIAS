@@ -821,7 +821,9 @@ def _parse_x(name, letter, rest, ctx, scope, nd) -> Element:
     if value_kind(sub.text, nd) in ("num", "expr", "ambiguous") or not _node_ok(sub):
         raise GrammarError(f"{name}: {sub.text!r} is not a subcircuit name")
     sub.role = "model"
-    reg = registry_lookup(sub.text, ctx.registry)
+    # An explicit design subcircuit is authoritative. Registry patterns include short names such as nfet*, which
+    # otherwise mistake ALIGN's nfet2x (two series MOS devices) for a single PDK transistor and skip its body.
+    reg = None if sub.text.lower() in ctx.subckts else registry_lookup(sub.text, ctx.registry)
     if reg is not None:
         kind, order, opt = reg
         if not (len(order) - opt <= len(node_toks) <= len(order)):
@@ -965,7 +967,8 @@ def _parse_spectre_instance(stmt, toks, ctx, scope) -> Element:
         if not is_kv(t.text):
             raise GrammarError(f"unconsumed token {t.text!r} (line {t.line}, col {t.col + 1}) in {name}")
     _kvs(name, toks[3:], el, nd)
-    kind = KIND_KEYWORDS.get(mlow)
+    declared = mlow in ctx.subckts
+    kind = "subckt" if declared else KIND_KEYWORDS.get(mlow)
     src = "keyword"
     if kind is None:
         mt = ctx.model_type(mlow)

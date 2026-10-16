@@ -425,11 +425,18 @@ def _view_from_text(text: str, name: str) -> _View:
         text_ = raw.text if raw is not None else (inst.label or "")
         attrs = dict(raw.attrs) if raw is not None else dict(getattr(inst, "attrs", {}) or {})
         _type_one(inst, marker, text_, attrs, mode, items, alias_cells, annot, issues)
-    for cid, raw in cells.items():             # text cells a reader kept out of sch.insts (e.g. free text)
-        if cid in seen or not raw.vertex or not raw.text.strip():
+    for cid, raw in cells.items():             # cells a reader kept out of sch.insts
+        if cid in seen or not raw.vertex or cid in sch.dots:
             continue
-        if raw.role in NONELECTRICAL_ROLES or raw.role in NAME_ROLES or "text" in raw.style:
-            inst = _text_inst(raw)
+        if raw.role in ("device", "gnd", "vdd", "vneg", "body", "port"):
+            issues.append(make_issue("UnrecognizedElectricalCell", cell=cid, detail=f"{raw.role} cell without a "
+                                     "registered shape"))
+            continue
+        if not raw.text.strip():
+            continue
+        if raw.role in ("netlabel", "alias", "legend", "directives", "annot") or (raw.role is None
+                                                                                   and "text" in raw.style):
+            inst = _text_inst(raw)                 # e.g. free text a reader lists in meta instead of insts
             if inst is not None:
                 _type_one(inst, raw.role, raw.text, dict(raw.attrs), mode, items, alias_cells, annot, issues)
     return _View(items, alias_cells, annot, issues, mode, header, list(sch.wires), dict(sch.dots),

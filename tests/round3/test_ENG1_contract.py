@@ -215,7 +215,9 @@ def test_unknown_twice_returns_the_constructive_witness(monkeypatch):
     c = _c(TRI, "tri")
     st = recognize(c, mode="declared")
     monkeypatch.setattr(P.cp_model, "CpSolver", AlwaysUnknown)
-    pl = P.place(c, st, seed=0, cfg=R3)
+    # This checks the retry protocol of one solve. The integrated r3 default is
+    # blockwise and correctly records two UNKNOWN events for each leaf instead.
+    pl = P.place(c, st, seed=0, cfg=R3.replace(place_mode="flat", containers="off"))
     assert pl.status == "CONSTRUCTIVE" and pl.budget_exhausted is True and pl.relaxed == []
     assert sum("unknown" in f for f in pl.fallbacks) == 2
     assert _mirrored(st.axis_groups, pl)

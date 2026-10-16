@@ -187,8 +187,9 @@ class Device:
     letter: str = ""               # original element letter, for exact re-emission
     spiceprefix: str = ""          # e.g. 'X' for an X-called PDK MOS
     pin_names: tuple | None = None   # subckt / blackbox port names, in order
-    params_raw: dict = field(default_factory=dict)     # verbatim {key: text}; authoritative for emission
+    params_raw: dict = field(default_factory=dict)     # verbatim source text; specialized_params emit bound values
     param_scope: dict = field(default_factory=dict)    # key -> '<expr>@<inst_path>' provenance for flattened scopes
+    specialized_params: set = field(default_factory=set)  # bound leaf keys whose expression cannot use deck globals
     pin_params: dict = field(default_factory=dict)     # role -> frozenset of pin-attached records (ad/pd/nrd, as/ps/nrs)
     mult: Decimal = Decimal(1)     # effective multiplicity: m x X-level m along the path
     refs: dict = field(default_factory=dict)           # typed relations: {'ctrl': DevRef} | {'l': [...], 'k': Canon} | ...
@@ -707,6 +708,10 @@ def parse_top(text: str, name: str, *, top: str | None = None, **kw) -> Circuit:
         flat = _flatten_r3(holder, allow_blackbox=allow_bb, strict=strict, legacy_sep="_")
         flat.ports = list(cell.ports)
         flat.interface = _declared_interface(cell.ports, flat, c.meta.get("pin_dirs", {}), c.dialect)
+        # Selecting a subcircuit as the top expands its body directly, without an X instance for expand() to mark.
+        # Keep the original definition for hierarchy/source provenance, but classify it as already represented by
+        # the flattened devices. Undrawn/blackbox definitions still participate in the circuit-card contract.
+        flat.subckts[cell.name].drawn = True
     if profile == "r3":
         to_canon(flat)
     return flat
@@ -729,6 +734,7 @@ def _choose_top(c: Circuit, name: str, top: str | None):
 def _holder_for(c: Circuit, cell, name: str) -> Circuit:
     h = Circuit(name=name, devices=list(cell.devices), ports=list(cell.ports), subckts=c.subckts)
     _copy_deck_fields(c, h)
+    h.__dict__["_selected_top"] = cell.name
     return h
 
 
@@ -1539,24 +1545,29 @@ class _Deck:
     def _apply_pragmas(self, top: Circuit):
         if not self.pragmas:
             return
-        inst = {e: ir for k, e, ir in self.pragmas if k == "inst"}
-        net = {e: ir for k, e, ir in self.pragmas if k == "net"}
-        for d in top.devices:
-            if d.name in inst:
-                d.name = inst[d.name]
-                d.path = tuple(d.name.split("/"))
-            if net:
-                d.pins = {r: net.get(n, n) for r, n in d.pins.items()}
-            ctrl = d.refs.get("ctrl")
-            if ctrl is not None and ctrl[-1] in inst:
-                d.refs["ctrl"] = tuple(inst[ctrl[-1]].split("/"))
-                if "ctrl" in d.params:
-                    d.params["ctrl"] = inst[ctrl[-1]]
-            if d.refs.get("l"):
-                d.refs["l"] = [tuple(inst[x[-1]].split("/")) if x[-1] in inst else x for x in d.refs["l"]]
-        if net:
-            top.ports = [net.get(p, p) for p in top.ports]
-            top.globals = {net.get(g, g) for g in top.globals}
+        from dataclasses import replace
+        from .eda.names import fold, parse_pragmas, restore
+
+        # The native writer percent-encodes IR names and SPICE folds emitted node spellings. Use its inverse
+        # codec for device identities, all typed references and ports; a literal dict lookup misses both cases.
+        name_map, _ = parse_pragmas("\n".join(f"*n2s:map {k} {e} {ir}" for k, e, ir in self.pragmas))
+        fmt = top.dialect or "spice"
+        inst = {e: ir for ir, e in name_map.inst.items()}
+        net = {e: ir for ir, e in name_map.net.items()}
+        restore(top, name_map, fmt)
+        inverse = {fold(e, fmt): ir for e, ir in net.items()}
+
+        def rn(n):
+            return inverse.get(fold(n, fmt), n) if isinstance(n, str) else n
+
+        top.globals = {rn(g) for g in top.globals}
+        iface = top.interface
+        iface.rails = {rn(n): replace(r, net=rn(r.net), domain=rn(r.domain)) for n, r in iface.rails.items()}
+        iface.aliases = {rn(n): rn(target) for n, target in iface.aliases.items()}
+        iface.ground = rn(iface.ground)
+        iface.ground_alias = rn(iface.ground_alias)
+        iface.supply_alias = rn(iface.supply_alias)
+        top.name_map = name_map
         top.meta["name_map_applied"] = {"inst": inst, "net": net}
 
 
@@ -1851,13 +1862,19 @@ def _flatten_r3(c: Circuit, *, allow_blackbox: bool = False, strict: bool = True
     if src is not c:
         out.meta.update(c.meta)
     out.__dict__["_deck"] = ctx
-    out.subckts = dict(c.subckts or {})
+    from copy import copy
+    out.subckts = {name: copy(definition) for name, definition in (c.subckts or {}).items()}
     out.globals = set(globals_)
     hier = PathDict()
     legacy_dev, legacy_net = {}, {}
     origin = {}
     problems = []
     top_scope = PR.Scope(path="<top>", local=glob_params)
+    selected = c.__dict__.get("_selected_top")
+    if selected is not None:
+        cell = cells.get(selected if cs else selected.lower())
+        top_scope = PR.Scope(path=f"{cell.name}/", local=dict(cell.local_params or {}),
+                             defaults=dict(cell.defaults or {}), parent=top_scope, cell=cell.name)
     nd = PR.num_dialect(dialect)
     expanded = set()
 
@@ -1952,6 +1969,17 @@ def _flatten_r3(c: Circuit, *, allow_blackbox: bool = False, strict: bool = True
             setattr(d, f, getattr(dev, f))
         d.params_raw = dict(dev.params_raw)
         d.param_scope = pscope
+        global_scope = PR.Scope(path="<top>", local=glob_params)
+        for k in pscope:
+            text, value, _ = values.get(k, (None, None, None))
+            if value is None:
+                continue
+            try:
+                global_value = eval_text(str(text), global_scope)
+            except PR.ParamError:
+                global_value = None
+            if value != global_value:
+                d.specialized_params.add(k)
         d.mult = mult
         d.__dict__["_pvalues"] = values
         refs = {}
@@ -2128,7 +2156,7 @@ def to_canon(c: Circuit) -> Circuit:
             if d.kind in ("vsrc", "isrc") and k == "value":
                 newp[k] = canon_source(str(raw), nd, vals.get(k, (None, None, None))[2])
                 continue
-            if k in vals and vals[k][1] is not None:
+            if k in vals:
                 text, value, scope = vals[k]
                 kind = "num" if PR.NUM.classify(str(text).strip(), nd)[0] == "num" else "expr"
                 newp[k] = Canon(kind, str(text), value, scope, nd)

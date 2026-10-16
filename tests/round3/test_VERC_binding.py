@@ -28,6 +28,7 @@ from n2s.binding import Binding, VerifyPolicy, equivalent_bound, required_names,
 from n2s.drawio import read_drawio, to_drawio
 from n2s.netlist import Circuit, Device, Interface, PortDecl, RailDecl, parse_netlist
 from n2s.pipeline import generate
+from n2s.config import profile
 
 OTA = """* 5T OTA
 M1 n1 vinp ntail 0 nmos
@@ -104,8 +105,10 @@ def drawing(text, name="c", **kw):
     key = (text, name, tuple(sorted(kw.items())))
     if key not in _CACHE:
         c = parse_netlist(text, name)
-        sch, st, pl = generate(c, time_limit=5.0, seed=0, **kw)
-        _CACHE[key] = (c, to_drawio(sch))
+        # This binding API suite deliberately exercises legacy bare-cell files;
+        # the r3 object-file edit adapters are covered by test_VERC_port_binding_r3.
+        sch, st, pl = generate(c, time_limit=5.0, seed=0, cfg=profile("r2"), **kw)
+        _CACHE[key] = (c, to_drawio(sch, cfg=profile("r2")))
     c, txt = _CACHE[key]
     return copy.deepcopy(c), txt
 

@@ -46,7 +46,7 @@ class Evaluator:
     def __call__(self, ctx, state, labels, cfg) -> Eval:
         pl, geom, block_of = placement(ctx, state, cfg)
         ph = placement_hash(pl)
-        key = (ph, frozenset(labels), cfg.gate, cfg.bulk4, cfg.rrr_iters, cfg.rung0)
+        key = (ph, frozenset(labels), cfg.gate, cfg.bulk4, cfg.rrr_iters, cfg.rung0, cfg.production)
         if key in self.store:
             return self.store[key]
         t0 = time.perf_counter()

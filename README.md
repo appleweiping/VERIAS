@@ -1,18 +1,38 @@
 # Netlist2Schematic: ANCHOR
 
-**ANCHOR: Verified, Convention-Aware Analog Schematic Generation from SPICE Netlists with LLM Semantic Intent**
+**ANCHOR: Design-Preserving Analog Schematic Generation from SPICE Netlists**
 
 This repository contains the implementation, benchmarks, complete experiment outputs, analysis scripts and paper
 sources of ANCHOR. ANCHOR converts the SPICE netlist of an analog circuit into an editable schematic diagram in
-diagrams.net (draw.io) format. Every drawing is verified to be electrically identical to its netlist and follows the
-drawing conventions of analog designers. The task is the inverse of schematic-image-to-netlist extraction such as
+diagrams.net (draw.io) format, with native xschem and SPICE export in the round-3 framework. The round-3 contract
+checks parsed input completeness, fixed interface bindings, device attributes, references, circuit cards and visible
+file content. This is a structural and semantic preservation check, not a proof of identical simulator behaviour.
+The task is the inverse of schematic-image-to-netlist extraction such as
 Masala-CHAI ([arXiv:2411.14299](https://arxiv.org/abs/2411.14299)). The work is being prepared for the DAC 2027 Research
 Track.
 
-> **Status (October 2026).** All experiments of the second development round are complete (code tag `freeze-v2.1`).
-> The paper draft ([`paper/main.pdf`](paper/main.pdf), 6 pages plus 1 page of references) is in its second round of
-> internal review. A human-rater study has been prepared but not yet run. The repository is private, and the paper
-> is prepared for double-blind review.
+> **Status (2026-10-15).** The eight outstanding implementation branches have been integrated. Current integration
+> and end-to-end acceptance status is recorded in [`PROJECT_STATUS.md`](PROJECT_STATUS.md). New experiments use a
+> frozen representative subset of **ALIGN-public/examples** and actual **DeepSeek** planning calls. The new LLM
+> proposes functional arrangements; it no longer chooses the label set. All arms use the same emitted-file gate,
+> search budgets and objective, including one unit of cost per wire-replacing label symbol.
+>
+> **Historical results below are round 2 (`freeze-v2.1`).** Their `exact` values mean anonymous topology agreement,
+> not the stronger round-3 contract. The old label-only comparison does not establish a unique LLM contribution.
+> The paper PDF and older method sections are archived results and have not been updated to claim new outcomes.
+
+The supported round-3 experiment entry point is `scripts/run_align_deepseek.py`
+(`prepare`, `preflight`, `plans`, `run`, `diagnostics`, `latency`, `report`).
+Its manifest fixes the sample and input hashes before model calls. `n2s.search.run_arrangement` exposes the same
+production path programmatically. `scripts/run_bench.py` remains the round-2 reproduction runner.
+The current effort is an ALIGN development evaluation; it makes no unseen-source or human-comprehension claim.
+
+Explicit source hierarchy has separate entry points: `scripts/audit_design_hierarchy.py` audits definitions,
+instance scopes and controlled expansion; `scripts/render_design_hierarchy.py` creates linked per-instance pages
+and verifies the actual saved bundle. These source modules are distinct from inferred functional drawing groups.
+`scripts/run_native_smoke.py` exercises xschem, Netgen and ngspice. `scripts/export_virtuoso.py` prepares a portable
+native-backend package; **Virtuoso execution is pending laboratory tools and a measured PDK mapping**, as detailed
+in [the handoff instructions](docs/VIRTUOSO_PROTOTYPE.md).
 
 ## Contents
 
@@ -47,18 +67,21 @@ ANCHOR addresses both problems:
   objectives of a CP-SAT placement problem: current flows from top to bottom, supply and ground rails form rows,
   transistor stacks are aligned, and differential pairs and current mirrors are mirror-symmetric. A grid router
   connects the pins under explicit junction rules.
-* **Verification of the deliverable.** Every candidate drawing is serialized to draw.io, re-read from the emitted
-  file, converted back into a netlist and checked for graph isomorphism with the input. The check is run both
-  strictly and bulk-agnostically, and every named port must appear by name. Only verified candidates can be
-  selected.
-* **A narrowly used LLM.** The LLM proposes a *schematic intent*: rails, ports, label nets, symmetry, functional
-  blocks and signal order. A pre-registered comparison at matched computational budget showed that only one of these
-  decisions helps: **which nets to draw as net labels instead of wires**. The final configuration therefore uses only
-  this decision, and all geometry comes from the engine.
+* **Verification of the deliverable.** Every production candidate is serialized to draw.io and independently read
+  back. The round-3 certificate checks input accounting, named device/port/rail bindings, models, effective
+  parameters, references, circuit context and displayed-text consistency. Geometric visibility and hierarchy-view
+  consistency have separate reported levels. Only candidates passing the design-preservation contract are eligible.
+* **A bounded LLM proposal role.** The current pilot uses DeepSeek to propose functional groupings, arrangements
+  and signal direction. The engine places, routes, selects labels and verifies the result. Strong zero-LLM controls
+  use the same candidate budget and acceptance gate; the experiment determines whether the proposals help.
+  The historical round-2 label-only results below do not establish that contribution for the current method.
 
-Outputs are editable `.drawio` files. PNG and PDF exports are produced by draw.io itself.
+Outputs include editable `.drawio`, native xschem `.sch` bundles and SPICE. Flattened exports specialize scoped
+parameters to their effective values; source expressions and scope provenance remain in the source IR. SPICE flat
+exports record ordered interface metadata in comments. Native xschem uses actual port symbols. PNG and PDF exports
+can be produced by draw.io itself.
 
-## 2. Main results
+## 2. Historical round-2 results
 
 The figures below are taken from the paper and from [`results/RESULTS_v2.md`](results/RESULTS_v2.md), which is
 generated by `scripts/analyze_v2.py`. Crossings count wire crossings without a junction dot and are averaged over
@@ -101,7 +124,7 @@ signed-rank test with Holm correction and report Hodges–Lehmann estimates with
 
 `.drawio` files open in a browser at <https://app.diagrams.net> via *File → Open from → Device*.
 
-## 4. Method
+## 4. Historical round-2 method
 
 ### 4.1 Pipeline
 

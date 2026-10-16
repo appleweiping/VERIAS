@@ -47,6 +47,12 @@ def verify(ctx, sch, mode="strict"):
     from n2s.extract import extract
     from n2s.graph import equivalent
     text = to_drawio(sch)
+    if mode == "verified":
+        from n2s.config import profile
+        from n2s.pipeline import evaluate
+        ev = evaluate(ctx.c, sch, cfg=profile("r3"))
+        sch.meta["production_verdict"] = ev
+        return bool(ev["verified"]), text
     ext, _ = extract(read_drawio(text))
     return bool(equivalent(ctx.c, ext, mode)), text
 
@@ -58,11 +64,18 @@ def draw(ctx, pl, labels=frozenset(), cfg=None):
     from n2s.realize import realize
     gate = getattr(cfg, "gate", "strict")
     route_kw = {"rrr_iters": int(getattr(cfg, "rrr_iters", 4))}
+    realize_kw = {}
+    if getattr(cfg, "production", False):
+        from n2s.config import profile
+        ecfg = profile("r3").replace(containers="off")
+        realize_kw["cfg"] = ecfg
     with rail_context(ctx.rm.supply, ctx.rm.ground), _patched(cfg):
         ladder = PITCH_LADDER[:1] if getattr(cfg, "rung0", False) else PITCH_LADDER
         sch = text = None
         for k, pitch in enumerate(ladder):
-            sch = realize(ctx.c, pl, ctx.st, label_nets=set(labels), pitch=pitch, route_kw=route_kw)
+            sch = realize(ctx.c, pl, ctx.st, label_nets=set(labels), pitch=pitch, route_kw=route_kw, **realize_kw)
+            if getattr(cfg, "production", False):
+                sch.meta.update(writer="object", profile="r3")
             ok, text = verify(ctx, sch, gate)
             if ok:
                 return sch, k, True, text
@@ -72,7 +85,9 @@ def draw(ctx, pl, labels=frozenset(), cfg=None):
         last = (sch, text)
         for k, rl in enumerate((False, True)):
             sch2 = realize(ctx.c, pl, ctx.st, label_nets=all_nets, pitch=PITCH_LADDER[-1], rail_labels=rl,
-                           route_kw=route_kw)
+                           route_kw=route_kw, **realize_kw)
+            if getattr(cfg, "production", False):
+                sch2.meta.update(writer="object", profile="r3")
             ok, text2 = verify(ctx, sch2, gate)
             if ok:
                 return sch2, len(PITCH_LADDER) + k, True, text2

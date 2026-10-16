@@ -75,10 +75,22 @@ def render_plan_v3(ctx):
     I6 stages (id, devices, structures with margins, role word); stage-level signal flow and feedback edges; soft
     pair candidates with kinds and margins and the banks; hard pairs as fixed context. No ZS order, no coordinates."""
     c = ctx.c
-    lines = [ln for ln in c.to_spice().splitlines() if ln.strip() and not ln.strip().startswith(("*", ".end"))]
-    random.Random(int(hashlib.sha256(ctx.cid.encode()).hexdigest()[:8], 16)).shuffle(lines)
+    if getattr(ctx.cfg, "production", False):
+        from n2s.eda.spice_out import write_spice
+        # The retained source hierarchy is fidelity metadata, not extra devices or a title hint.
+        flat = write_spice(c, hierarchical=False)
+        lines = [ln for ln in flat.splitlines() if ln.strip()
+                 and not ln.strip().lower().startswith(("*", ".end", ".title", ".subckt"))]
+        cards = [ln for ln in lines if ln.lstrip().startswith((".", "+"))]
+        devices = [ln for ln in lines if not ln.lstrip().startswith((".", "+"))]
+        random.Random(int(hashlib.sha256(ctx.cid.encode()).hexdigest()[:8], 16)).shuffle(devices)
+        lines = cards + devices
+    else:
+        lines = [ln for ln in c.to_spice().splitlines() if ln.strip() and not ln.strip().startswith(("*", ".end"))]
+        random.Random(int(hashlib.sha256(ctx.cid.encode()).hexdigest()[:8], 16)).shuffle(lines)
     h, pc, rm = ctx.h, ctx.pc, ctx.rm
-    ports = [f"{p.name}:{p.direction}" for p in getattr(c.interface, "ports", []) or [] if getattr(p, "direction", None)]
+    ports = [f"{p.name}:{p.direction or 'unspecified'}" for p in getattr(c.interface, "ports", []) or []
+             if getattr(ctx.cfg, "production", False) or getattr(p, "direction", None)]
     out = [f"Cell {opaque_name(ctx.cid)} ({len(c.devices)} devices). Netlist lines (order is arbitrary):", "```"]
     out += lines
     out += ["```", "Declared ports: " + (", ".join(ports) if ports else "(none declared)"),

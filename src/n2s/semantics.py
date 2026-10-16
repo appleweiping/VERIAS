@@ -561,6 +561,35 @@ def _defaults_for(dev, c=None) -> dict:
     return out
 
 
+def effective_params(dev) -> dict:
+    """Serializable leaf parameters after flattening. Scoped bindings are specialized to their evaluated values;
+    params_raw and param_scope retain the original expression and its source scope on the IR for provenance.
+    A flattened deck cannot reuse a child-local expression whose value differs between instances."""
+    params = getattr(dev, "params", {}) or {}
+    raw = getattr(dev, "params_raw", None) or params
+    out = {str(k): str(getattr(v, "text", v)) for k, v in raw.items()}
+    bound = getattr(dev, "specialized_params", None) or set()
+    values = getattr(dev, "_pvalues", {})
+    for k in bound:
+        v = params.get(k)
+        value = getattr(v, "value", None)
+        if value is None:
+            value = values.get(k, (None, None, None))[1]
+        if value is not None:
+            out[k] = str(value)  # decimal/exponent notation has the same scale in SPICE and Spectre
+    return out
+
+
+def specialized_param_keys(dev) -> set:
+    """Canonical keys explicitly bound by flattening to known values; their output contract is the effective
+    literal. Unbound/global expressions keep the expression-preservation contract."""
+    params = getattr(dev, "params", {}) or {}
+    values = getattr(dev, "_pvalues", {})
+    alias = KEY_ALIASES.get(dev.kind, {})
+    return {alias.get(k, k) for k in (getattr(dev, "specialized_params", None) or set())
+            if getattr(params.get(k), "value", None) is not None or values.get(k, (None, None, None))[1] is not None}
+
+
 def canon_params(dev, dialect: str | None = None, env: dict | None = None, c=None, keep_defaults: bool = False) -> dict:
     """{key: Canon} of the electrical parameters of a device: keys lower case, aliases applied ('r' -> 'value' on a
     resistor, Spectre 'dc' merged into the source spec), per-kind defaults removed, pin-attached MOS keys (ad as pd ps
@@ -915,12 +944,14 @@ def tb_total(c, dialect: str | None = None) -> int:
 
 def expr_items(c, dialect: str | None = None) -> Counter:
     """Counter of expression provenance items: ('dev', device, key, normalized text) for device parameters written as
-    expressions and ('param', name, normalized text) for .param definitions that are expressions."""
+    expressions and ('param', name, normalized text) for .param definitions that are expressions. Known leaf
+    bindings specialized by flattening are value-checked attributes, not preserved adjustable expressions."""
     out = Counter()
     for dev in c.devices:
         dd = _dialect(dev, dialect)
+        specialized = specialized_param_keys(dev)
         for k, v in canon_params(dev, dd).items():
-            if v.kind == "expr":
+            if v.kind == "expr" and k not in specialized:
                 out[("dev", _fold(dev.name, dd), k, norm_expr_text(v.text, dd))] += 1
     d = dialect or getattr(c, "dialect", None) or "spice"
     for name, v in (getattr(c, "params", {}) or {}).items():
@@ -986,11 +1017,12 @@ def attr_diff(a, b, mapping: dict, dialect: str | None = None) -> list:
         if ma != mb:
             out.append(("A", f"{da.name}.model", _txt(ma), _txt(mb)))
         pa, pb = canon_params(da, dd, c=a), canon_params(db, db_d, c=b)
+        specialized = specialized_param_keys(da) | specialized_param_keys(db)
         for k in sorted(set(pa) | set(pb)):
             va, vb = pa.get(k), pb.get(k)
             if va != vb:
                 out.append(("A", f"{da.name}.{k}", _txt(va), _txt(vb)))
-            elif va is not None and (va.kind == "expr" or vb.kind == "expr") and \
+            elif k not in specialized and va is not None and (va.kind == "expr" or vb.kind == "expr") and \
                     norm_expr_text(va.text, dd) != norm_expr_text(vb.text, db_d) and (va.kind, vb.kind) != ("num", "num"):
                 out.append(("expr", f"{da.name}.{k}", va.text, vb.text))
         ra, rb = incidence_records(da, dd), incidence_records(db, db_d)

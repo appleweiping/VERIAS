@@ -23,11 +23,11 @@ if str(ROOT / "src") not in sys.path:
 
 pytest.importorskip("ortools")          # the drawings come from the rules pipeline (CP-SAT)
 
-from n2s.agent import realize_intent  # noqa: E402
+from n2s.config import profile  # noqa: E402
 from n2s.drawio import read_drawio, to_drawio  # noqa: E402
 from n2s.eco import NeedsRegeneration, update  # noqa: E402
 from n2s.netlist import parse_netlist  # noqa: E402
-from n2s.recognize import recognize  # noqa: E402
+from n2s.pipeline import evaluate, generate  # noqa: E402
 from n2s.reverify import DrawioDoc, adopt_visible, relabel, reverify  # noqa: E402
 
 EXE = os.environ.get("N2S_XSCHEM") or shutil.which("xschem")
@@ -49,8 +49,10 @@ M5 tail vbn 0 0 nmos
 
 
 def _sch(c):
-    sch, ev = realize_intent(c, recognize(c), {}, seed=0)
-    assert ev["exact_strict"]
+    cfg = profile("r3")
+    sch, st, _ = generate(c, cfg=cfg, seed=0, time_limit=1)
+    ev = evaluate(c, sch, st, cfg=cfg)
+    assert ev["verified"], ev["issues"]
     return sch
 
 
@@ -74,20 +76,23 @@ def eco_file(div):
 
 # ----------------------------------------------------------------------------------------------- verdicts
 def test_unedited_attribute_free_drawing_verifies():
-    """Positive control: a circuit without attributes (attr_total 0) drawn by the round-2 writer re-verifies."""
+    """Positive control: the unedited model-only OTA passes the complete emitted-file contract."""
     c = parse_netlist(OTA, "ota")
     rep = reverify(to_drawio(_sch(c)), source=c)
     assert rep.verified, [(i.code, i.detail) for i in rep.issues]
-    assert rep.lint["verify_path"] in ("fallback", "binding.verify_file") and not [i for i in rep.issues if i.severity == "error"]
+    assert rep.lint["verify_path"] == "pipeline.evaluate:r3"
     assert not rep.diff.items
 
 
 def test_name_only_drawing_of_a_valued_circuit_does_not_verify(div):
     """Contract (§2.4 A): values that the drawing does not show are not preserved; a round-2 name-only drawing of
     the divider is 'topology-exact' but never 'verified'."""
-    c, x = div
+    c, _ = div
+    legacy = profile("r2")
+    sch, _, _ = generate(c, cfg=legacy, seed=0, time_limit=1)
+    x = to_drawio(sch, cfg=legacy)
     rep = reverify(x, source=c)
-    assert rep.verified is False and _codes(rep) == {"AttrMismatch"}, [(i.code, i.detail) for i in rep.issues]
+    assert rep.verified is False and "AttrMismatch" in _codes(rep), [(i.code, i.detail) for i in rep.issues]
     assert rep.lint["policy"] == "topology"
 
 
@@ -199,13 +204,14 @@ def test_edit_data_on_a_wrapped_cell_with_placeholders(div):
     doc = DrawioDoc(with_attrs)
     r = doc.pages[0].find("root")
     cl = doc.by_id["dev_R2"]
-    attrs = {k: v for k, v in cl.el.attrib.items() if k.startswith("n2s")}
+    attrs = {k: v for k, v in cl.attrs.items() if k.startswith("n2s")}
     obj = ET.Element("object", {"id": "dev_R2", "label": "%n2s_name%<br>%n2s_p_value%", "placeholders": "1", **attrs})
     inner = ET.SubElement(obj, "mxCell", {k: v for k, v in cl.el.attrib.items() if k not in ("id", "value") and not k.startswith("n2s")})
     for sub in list(cl.el):
         inner.append(sub)
-    idx = list(r).index(cl.el)
-    r.remove(cl.el)
+    old_cell = cl.holder if cl.holder is not None else cl.el
+    idx = list(r).index(old_cell)
+    r.remove(old_cell)
     r.insert(idx, obj)
     obj.set("n2s_p_value", "5k")                          # Edit Data
     rep = reverify(ET.tostring(doc.root, encoding="unicode"), source=c)

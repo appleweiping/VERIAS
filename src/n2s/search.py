@@ -1,4 +1,11 @@
-"""Candidate evaluation, pools and label-set search (WP-J; I3 §6.2, §6.4-6.6, §6.11; ROUND3_DECISIONS.md amendment 3:
+"""Production METHOD_V3 entry points: arrangement_context and run_arrangement.
+
+They reuse the tested probe/m3 arrangement backend with the complete r3 renderer,
+input ledger, name/parameter/card checks and emitted-file verification. The old
+label-set-only design below is RETIRED by METHOD_V3: its unimplemented skeletons
+are compatibility records, not required components of the active framework.
+
+Historical label-set design (WP-J; I3 §6.2, §6.4-6.6, §6.11; ROUND3_DECISIONS.md amendment 3:
 matched-space zero-LLM search (greedy_all_cap) and zero-LLM local search at the LLM's budget are primary controls).
 
   CandidateEvaluator(c, st=None, time_limit=10.0)(S, seed) -> CandEval; .pkey(S, seed) the placement key computed
@@ -99,3 +106,98 @@ def saved_label_set(run_dir, item_id: str, model: str, suffix: str = ""):
 
 __all__ = ["PoolShape", "ANCHOR_POOL", "CandEval", "Cand", "ComputeBudget", "E_CAP", "CandidateEvaluator",
            "pool_select", "pool_value", "run_selector", "run_suite", "saved_label_set"]
+
+
+def arrangement_context(item, *, seed_block=0):
+    """Production entry point for METHOD_V3's tested arrangement-search backend.
+
+    The probe defaults stay unchanged. This bridge retains the complete source IR
+    and uses the production emitted-file contract inside every candidate evaluation.
+    """
+    from probe.m3.config import ProbeConfig
+    from probe.m3.context import build_ctx
+    cfg = ProbeConfig(seed_block=seed_block, gate="verified", production=True, llm_pairs="on")
+    return build_ctx(item, cfg)
+
+
+def run_arrangement(item, *, method="anchor_v3_twinE", seed_block=0, plan_record=None,
+                    artifact_stem=None, context=None):
+    """Run one r3 arm with common 8/12/8 candidate budgets and full verification.
+
+    Plans are supplied explicitly; this function never silently calls an API.
+    API/parse failures use the same no-LLM refill stream and remain recorded in
+    the ANCHOR arm. The returned verified flag describes the saved final file.
+    """
+    import hashlib
+    import json
+    from pathlib import Path
+    from n2s.config import profile
+    from n2s.drawio import to_drawio
+    from n2s.pipeline import evaluate
+    from probe.m3.drawing import mirror_schematic
+    from probe.m3.agent import anchor_slots
+    from probe.m3.roles import matched_edit
+    from probe.m3.search import Evaluator, run_method
+    ctx = context or arrangement_context(item, seed_block=seed_block)
+    if not ctx.cfg.production or ctx.cfg.gate != "verified":
+        raise ValueError("Production arrangement search requires the full verification gate")
+    raw = (plan_record or {}).get("plan", {})
+    slots = anchor_slots(ctx, ctx.cfg, raw=raw)
+    edits = slots["pairs"].edits
+    drops = sum(e[1] == "drop" for e in edits)
+    adds = sum(e[1] == "add" for e in edits)
+    control_pairs = matched_edit(ctx.pairs0, ctx.pc, drops, adds)
+    row = run_method(ctx, method, ctx.cfg, Evaluator(), plan=raw, keep_pool=True) if method == "anchor_v3" else \
+        run_method(ctx, method, ctx.cfg, Evaluator(), pairs=control_pairs, keep_pool=True)
+    pool = row.pop("_pool")
+    candidates = [c for c in pool.cands if c.ev.ph == row["pl_hash"] and sorted(c.labels) == row["labels"]]
+    if not candidates:
+        raise RuntimeError("Selected arrangement is absent from its candidate pool")
+    selected = candidates[0]
+    sch = mirror_schematic(selected.ev.sch) if row.get("dir_mirrored") else selected.ev.sch
+    text = to_drawio(sch)
+    verdict = evaluate(item["circuit"], sch, cfg=profile("r3"))
+    row.update({k: verdict.get(k) for k in ("verified", "exact_bound", "interface_complete", "exact_attr",
+               "verify_undecided", "issues", "issue_details", "input_complete", "visible_full", "lint_clean",
+               "attr_total", "attr_preserved", "ref_total", "ref_preserved", "ctx_total", "ctx_preserved")})
+    row.update(
+               draw_hash=hashlib.sha256(text.encode()).hexdigest(), engine="r3-arrangement",
+               verification_contract="name-bound+attributes+cards+visible",
+               input_sha256=item.get("sha256"), llm_soft_pairs="matched_add_drop_counts_common_hard_pairs",
+               soft_edit_budget={"drop": drops, "add": adds},
+               hard_pair_hash=ctx.pairs0.hard_hash(), control_pair_edits=list(control_pairs.edits),
+               requested_pair_edits=list(edits),
+               proposal_slots=len(slots["slots"] or []), proposal_status=slots["status"],
+               plan_field_consumption={
+                   "blocks.stages;primary;alternatives": "arrangement partition/order/bands/mirror",
+                   "blocks.attach_to;blocks.side": "satellite placement when validated",
+                   "signal_in;signal_out": "final direction normalization when valid",
+                   "primary.order": "semantic candidate tie-break",
+                   "pair_verdicts": "soft pair constraints; control add/drop counts matched",
+                   "function;blocks.function;port_roles": "diagnostic only"})
+    if method == "anchor_v3":
+        rec = plan_record or {}
+        row.update(llm_model=rec.get("model"), llm_status=rec.get("status", "missing_plan"),
+                   llm_prompt_sha256=rec.get("prompt_sha256"), llm_usage=rec.get("usage", {}),
+                   llm_latency=rec.get("latency", 0), llm_cached=rec.get("cached", False),
+                   llm_live_calls=rec.get("live_calls", 0))
+    if artifact_stem is not None:
+        stem = Path(artifact_stem)
+        stem.parent.mkdir(parents=True, exist_ok=True)
+        stem.with_suffix(".drawio").write_text(text, encoding="utf-8")
+        trace = [{"index": c.idx, "parent": c.parent, "slot": c.slot,
+                  "stage": c.stage, "source": c.source, "seed": c.state.seed,
+                  "placement_hash": c.ev.ph,
+                  "arrangement_key": repr(c.state.arr.key()) if c.state.arr is not None else None,
+                  "pairs_hard_hash": c.state.pairs.hard_hash(), "pairs_soft_hash": c.state.pairs.soft_hash(),
+                  "pair_edits": list(c.state.pairs.edits),
+                  "selected": c.idx == selected.idx,
+                  "labels": sorted(c.labels), "verified": c.m["verified"],
+                  "visible_full": c.ev.sch.meta.get("production_verdict", {}).get("visible_full"),
+                  "issues": c.ev.sch.meta.get("production_verdict", {}).get("issues"),
+                  "J": c.m["J"], "K": c.m["K"], "S": c.m["S"]} for c in pool.cands]
+        stem.with_suffix(".candidates.json").write_text(json.dumps(trace, indent=2), encoding="utf-8")
+    return row
+
+
+__all__ += ["arrangement_context", "run_arrangement"]

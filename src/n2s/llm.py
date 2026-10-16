@@ -129,7 +129,8 @@ def _call(model, messages, params, cp, tag, timeout, retries):
             u = r.get("usage") or {}
             usage = {"in": int(u.get("prompt_tokens") or u.get("input_tokens") or 0),
                      "out": int(u.get("completion_tokens") or u.get("output_tokens") or 0)}
-            out = {"text": text, "usage": usage, "latency": lat, "model": model, "cached": False}
+            out = {"text": text, "usage": usage, "latency": lat, "model": model, "cached": False,
+                   "response_model": r.get("model"), "response_id": r.get("id")}
             cp.parent.mkdir(parents=True, exist_ok=True)
             tmp = cp.with_name(f"{cp.name}.{os.getpid()}.{threading.get_ident()}.tmp")
             tmp.write_text(json.dumps(out, ensure_ascii=False), encoding="utf-8")

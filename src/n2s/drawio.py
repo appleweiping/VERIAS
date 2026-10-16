@@ -858,6 +858,7 @@ def _role_from_symbol(name: str) -> str:
 def read_drawio(text: str, name="read", *, mode: str = "auto", scene: bool | None = None) -> Schematic:
     """Parse a draw.io file into a geometric Schematic (module docstring). mode: 'auto' | 'n2s' | 'foreign' |
     'legacy'."""
+    source_xml = text  # pass 3 uses `text` for an annotation; the scene must read the original file
     if mode not in ("auto", "n2s", "foreign", "legacy"):
         raise ValueError(f"unknown reading mode {mode!r}")
     pages = decode_diagrams(text)
@@ -1131,7 +1132,7 @@ def read_drawio(text: str, name="read", *, mode: str = "auto", scene: bool | Non
     if scene or (scene is None and has_header):
         try:
             from .display import scene_from_drawio
-            meta["scene"] = scene_from_drawio(text)
+            meta["scene"] = scene_from_drawio(source_xml)
         except Exception as e:                       # visibility checks then report the scene as unavailable
             meta["scene_error"] = f"{type(e).__name__}: {e}"
     return sch

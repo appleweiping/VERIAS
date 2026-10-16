@@ -41,6 +41,17 @@ IMPLEMENTED = {"n2s.verdict": {"_c", "make_issue", "is_error", "issues_field"},
                "n2s.spice.numbers": None, "n2s.semantics": None, "n2s.display": None,   # implemented by WP-B/FE1
                "n2s.comprehension": None, "n2s.stimuli": None}   # implemented by WP-L/EVAL-A
 IMPLEMENTED_METHODS = {"EngineConfig": "*", "Verdict": {"errors", "codes"}}
+IMPLEMENTED["n2s.search"] = {"arrangement_context", "run_arrangement"}
+
+# The implementation branches have now been integrated. Keep import/API checks;
+# asserting that implemented functions still raise would test the old skeleton.
+for _module in (
+    "spice.lexer", "spice.grammar", "spice.params", "spice.ledger", "names", "binding", "railspec",
+    "eda", "eda.names", "eda.spice_out", "eda.ltspice", "eda.xschem", "eda.xschem_read",
+    "reverify", "simcheck", "cli", "eco", "placers", "routers", "contacts", "roles", "canon",
+    "hierarchy", "containers", "pdk", "designer_metrics", "config",
+):
+    IMPLEMENTED["n2s." + _module] = None
 
 
 # --------------------------------------------------------------------------------------------- A. modules and stubs
@@ -81,11 +92,11 @@ def test_unimplemented_functions_raise_not_implemented(name):
     assert not silent, f"{name}: functions that neither work (WP0) nor raise NotImplementedError: {silent}"
 
 
-def test_calling_a_stub_raises():
+def test_invalid_deliverable_fails_closed():
     from n2s import binding, search
     from n2s.netlist import parse_netlist
     c = parse_netlist("R1 a 0 1k\n.end", "t")
-    with pytest.raises(NotImplementedError):
+    with pytest.raises(ValueError, match="empty drawing"):
         binding.verify_file(c, "")
     with pytest.raises(NotImplementedError):
         search.CandidateEvaluator(c)

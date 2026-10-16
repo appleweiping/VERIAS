@@ -460,7 +460,9 @@ class _ScopedEval:
         if r is None:
             raise ParamError(f"unknown parameter {name!r} in scope {scope.path}", name=name)
         text, where = r
-        key = (id(where), name.lower())
+        # The binding being requested and the scope where its expression is evaluated are different for instance
+        # overrides. X1 ... p=p reads the parent's p; it is not the child's p referring to itself.
+        key = (id(scope), name.lower())
         if key in self.memo:
             return self.memo[key]
         if key in self.active or len(self.active) > _MAX_DEPTH:

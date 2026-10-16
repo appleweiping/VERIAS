@@ -9,7 +9,8 @@
   5. references: RefUnresolved / RefWrongKind, unresolved B/VALUE V()/I(), testbench v(x)/i(Vx);
   6. verdict only from graph.verify(source, ren) with binding (I1/I2); a typed diff (DeviceAdded/Removed/KindChanged/
      ModelChanged/ParamChanged/RefChanged, PinMoved/NetsMerged/NetSplit/PortRebound/NetRenamed) for diagnostics;
-  7. verified = no error issue and the I1/I2 verdict; sim=True adds ngspice on the xschem path (simcheck).
+  7. verified follows the composed design-preservation contract; geometric visibility is reported separately as
+     lint['certificate']['visible_full']. sim=True adds ngspice on the xschem path (simcheck).
 Repairs are explicit: relabel (regenerate S from D) and adopt_visible (parse S into D, report the change).
 
 Sources of each piece (so this module works with the round-2 file layer and keeps working when WP-D/WP-C/WP-B land):
@@ -20,10 +21,9 @@ Sources of each piece (so this module works with the round-2 file layer and keep
     is checked against the source device it was generated for (its identity, see below);
   * identity of a device cell (correspondence for the diff and the references, never for the verdict): n2s_name,
     else the writer's 'dev_<name>' id, else its visible name;
-  * the verdict: binding.verify_file (WP-C) when implemented, else the name-pinned check here: devices bound by
-    VISIBLE instance name, nets by an isomorphism with those device anchors, every visible net name denoting the
-    same-named source net, attributes compared with semantics.signature (exact decimals, defaults removed).
-    Report.lint['verify_path'] says which path decided.
+  * draw.io verdict: pipeline.evaluate with the complete r3 contract, plus the independent edit lint below.
+    Verification exceptions fail closed; there is no weaker fallback acceptance. The native xschem path combines
+    name-pinned geometry with attribute/reference/card verification. Report.lint['verify_path'] records the path.
 """
 from __future__ import annotations
 
@@ -241,13 +241,14 @@ def _load_source(source):
     """Circuit from a Circuit, a deck text or a path (None stays None)."""
     if source is None or hasattr(source, "devices"):
         return source
-    from .eda.spice_out import read_spice
+    from .netlist import parse_top
     s = str(source)
     if "\n" not in s and len(s) < 4096:
         p = Path(s)
         if p.exists():
-            return read_spice(p.read_text(encoding="utf-8", errors="replace"), p.stem)
-    return read_spice(s, "source")
+            return parse_top(p.read_text(encoding="utf-8", errors="replace"), p.stem,
+                             profile="r3", file=str(p), base_dir=p.parent)
+    return parse_top(s, "source", profile="r3")
 
 
 def _read_input(file_or_text) -> str:
@@ -651,25 +652,32 @@ def _reverify_drawio(text: str, src, policy: str | None) -> Report:
             if vis_kind.get(_fold(lname)) != "ind":
                 _issue(issues, "RefUnresolved", d.name, None, f"{d.name}: coupled inductor {lname} not in the drawing")
 
-    # ---- 6. verdict: binding (WP-C) when implemented, else the name-pinned check here
-    verdict_ok, path = None, "fallback"
+    # ---- 6. use the same complete emitted-file contract as generation.
+    # A binding-only result omits input accounting and the composed display checks.
+    verdict_ok, path = False, "pipeline.evaluate:r3"
     if src is not None:
         try:
-            from . import binding
-            v = binding.verify_file(src, text)
-            verdict_ok, path = bool(v.verified), "binding.verify_file"
-            issues += [i for i in v.issues if i not in issues]
-        except NotImplementedError:
-            verdict_ok = None
+            from .config import profile
+            from .pipeline import evaluate
+            ev = evaluate(src, read_drawio(text, scene=True), via_drawio=False, cfg=profile("r3"))
+            verdict_ok = bool(ev["verified"])
+            lint["certificate"] = {k: ev.get(k) for k in (
+                "schema", "verified", "input_complete", "exact_bound", "exact_attr", "lint_clean",
+                "interface_complete", "visible_full", "verify_undecided", "issues")}
+            for entry in ev.get("issue_details", []):
+                issue = make_issue(entry["code"], entry.get("ref"), entry.get("cell"),
+                                   entry.get("detail"), severity=entry.get("severity", "error"))
+                if issue not in issues:
+                    issues.append(issue)
         except Exception as e:  # noqa: BLE001
-            lint["binding_error"] = str(e)
-        if verdict_ok is None:
-            verdict_ok = _name_pinned_verdict(src, ren, sch, issues)
-        else:
-            verdict_ok = _attr_verdict(src, ren, issues) and verdict_ok
+            lint["verification_error"] = str(e)
+            _issue(issues, "VerifyUndecided", None, None, f"complete file verification failed: {e}")
     lint["verify_path"] = path
     diff = _diff_by_identity(src, ren, dev_cells) if src is not None else None
-    errors = [i for i in issues if i.severity == "error"]
+    from .verdict import ISSUE_CODES
+    # V is geometric visibility, deliberately a separate level in schema 3.
+    # Retain its findings without changing the electrical/semantic certificate.
+    errors = [i for i in issues if i.severity == "error" and ISSUE_CODES[i.code].part != "V"]
     lint["codes"] = sorted({i.code for i in issues})
     verified = bool(src is not None and verdict_ok and not errors)
     return Report(verified, issues, diff, ren, lint)
@@ -931,6 +939,36 @@ def _reverify_sch(text: str, src, sim: bool) -> Report:
             if ctrl and vis.get(_fold(ctrl)) is None:
                 _issue(issues, "RefUnresolved", d.name, None, f"{d.name}.ctrl={ctrl!r}: no instance {ctrl}")
         ok = _name_pinned_sch(src, ren, issues)
+        # A labelled internal net cannot stand in for a deleted native port symbol.
+        # These declarations came from xschem's actual netlist, never the sidecar.
+        from .binding import effective_interface
+        required = list(src.interface.ports) or effective_interface(src).ports
+        actual = {_fold(p.name, src.dialect): p for p in ren.interface.ports}
+        missing = []
+        for port in required:
+            native_port = actual.get(_fold(port.name, src.dialect))
+            if native_port is None:
+                missing.append(port.name)
+                _issue(issues, "PortMissing", port.name, None, "native xschem interface has no port declaration")
+            elif port.direction and native_port.direction and port.direction != native_port.direction:
+                _issue(issues, "PortDirectionMismatch", port.name, None,
+                       f"native port direction {native_port.direction!r} differs from {port.direction!r}")
+        lint["interface"] = {"required": [p.name for p in required],
+                             "actual": [p.name for p in ren.interface.ports], "missing": missing}
+        declared_order = [p.name for p in src.interface.ports if p.source in ("declared", "cli")] or list(src.ports or [])
+        if declared_order and not missing:
+            emitted_order = [p.name for p in ren.interface.ports]
+            if [_fold(n, src.dialect) for n in declared_order] != [_fold(n, src.dialect) for n in emitted_order]:
+                _issue(issues, "PortMisbound", None, None,
+                       f"native positional interface differs: expected {declared_order}, got {emitted_order}")
+        from .graph import verify
+        native = verify(src, ren)
+        ok = bool(ok and native.verified)
+        issues += [i for i in native.issues if i not in issues]
+        ledger = getattr(src, "ledger", None)
+        if ledger is not None and not ledger.complete:
+            ok = False
+            _issue(issues, "RejectedStatement", None, None, "source input ledger is incomplete")
     if sim and src is not None:
         try:
             from .simcheck import sim_agree
@@ -941,7 +979,7 @@ def _reverify_sch(text: str, src, sim: bool) -> Report:
                 _issue(issues, "AttrMismatch", None, None, f"ngspice disagrees: {lint['sim'].get('worst')}")
         except Exception as e:  # noqa: BLE001
             lint["sim_error"] = str(e)
-    lint["verify_path"] = "fallback"
+    lint["verify_path"] = "xschem:name_pinned+graph.verify"
     lint["codes"] = sorted({i.code for i in issues})
     diff = _diff_by_identity(src, ren, {}) if src is not None else None
     errors = [i for i in issues if i.severity == "error"]

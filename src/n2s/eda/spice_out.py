@@ -9,7 +9,9 @@ letter/prefix, nodes, model, raw parameters, references, K, B expressions; kept-
 original order; .end.
 
 Works on both IR generations (profile r2 / r3, ROUND3_ACCEPTANCE K3): Device.model / params may be round-2 strings or
-Canon records (their raw text is emitted), `params_raw` (round 3) is authoritative when present. Keys that are not
+Canon records (their raw text is emitted), `params_raw` (round 3) is authoritative when present except for explicit
+flattened local bindings: these emit their effective value, with original expression/scope kept on the source IR.
+Globally resolvable expressions remain adjustable and retain their original text. Keys that are not
 SPICE parameters are never written: 'inst' (round-2 extract's helper id), 'ctrl' (an F/H relation, written as the
 control-source token). Model tokens that only restate the kind (Spectre 'resistor', 'vsource', ...; semantics.BARE_MODELS)
 are not written on R/C/L/V/I/E/G/F/H lines, where SPICE would read them as a value.
@@ -53,11 +55,9 @@ def _model_text(d) -> str:
 
 
 def _raw_params(d) -> dict:
-    """{key: raw text} in source order: params_raw (round 3, authoritative) else params (round 2)."""
-    pr = getattr(d, "params_raw", None) or {}
-    if pr:
-        return {str(k): _txt(v) for k, v in pr.items()}
-    return {str(k): _txt(v) for k, v in (getattr(d, "params", None) or {}).items()}
+    """Source text, with flattened scoped bindings specialized to their effective values."""
+    from ..semantics import effective_params
+    return effective_params(d)
 
 
 def _value_text(d, raw: dict) -> str:
@@ -108,6 +108,14 @@ def device_tokens(d, nm: N.NameMap, dialect: str = "spice") -> list:
     name = _inst(nm, d.name)
     nets = [_net(nm, n) for n in d.pins.values()]
     raw = _raw_params(d)
+    if getattr(d, "dialect", None) == "spectre":
+        from ..spice.numbers import classify
+        # Spectre M means mega; SPICE M means milli. Exponent notation has the same meaning in both, including
+        # when a mixed-format deck is re-read without an explicit dialect. Expressions remain verbatim.
+        for key, value in raw.items():
+            status, number, _ = classify(value, "spectre")
+            if status == "num":
+                raw[key] = str(number)
     kind = d.kind
     model = _model_text(d)
     expr = getattr(d, "expr", None)
@@ -194,6 +202,8 @@ def _card_lines(c, nm, dialect) -> list:
 def _subckt_lines(c, nm, dialect) -> list:
     out = []
     for name, sd in (getattr(c, "subckts", None) or {}).items():
+        if getattr(sd, "drawn", False):
+            continue  # already expanded into c.devices; its original body is provenance, not an active definition
         ports = list(getattr(sd, "ports", ()) or [])
         defaults = getattr(sd, "defaults", None) or {}
         head = f".subckt {name} " + " ".join(ports)
@@ -233,6 +243,10 @@ def write_spice_map(c, dialect: str | None = None, hierarchical: bool = True, na
     """(deck text, NameMap) - see write_spice."""
     d0 = dialect or getattr(c, "dialect", None) or "spice"
     fmt = d0 if d0 in N.FORMATS else "spice"
+    if d0 == "spectre_inst":
+        # The front end uses this tag for Spectre instance syntax without a simulator declaration. Keeping that
+        # syntax preserves case-sensitive model names as well as the primitive master's meaning.
+        d0 = "spectre"
     nm = name_map or N.build_map(c, fmt)
     if store:
         c.name_map = nm
@@ -243,6 +257,15 @@ def write_spice_map(c, dialect: str | None = None, hierarchical: bool = True, na
     if sha:
         lines.append(f"{N.SRC_PRAGMA} sha256 {sha}")
     lines += N.map_pragmas(nm)
+    declared = [p for p in getattr(getattr(c, "interface", None), "ports", ()) if p.source == "declared"]
+    if declared:
+        # xschem-compatible comment declares the flat design's ordered interface without emitting its body twice.
+        # Ordinary SPICE simulators ignore it; our strict reader already recognizes this native header convention.
+        lines.append("**.subckt n2s_top " + " ".join(_net(nm, p.name) for p in declared))
+        for p in declared:
+            directive = {"in": "ipin", "out": "opin", "inout": "iopin"}.get(p.direction)
+            if directive:
+                lines.append(f"*.{directive} {_net(nm, p.name)}")
     lines += _card_lines(c, nm, d0)
     if hierarchical:
         lines += _subckt_lines(c, nm, d0)

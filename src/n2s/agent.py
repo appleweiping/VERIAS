@@ -336,3 +336,36 @@ def run_agent(c: Circuit, model: str, caption: str | None = None, n_samples: int
     ev["llm_latency_live"] = sum(x.get("latency", 0) for x in log["calls"] if "usage" in x and not x.get("cached"))
     ev["llm_cached"] = sum(1 for x in log["calls"] if x.get("cached"))
     return sch, ev, intent, log
+
+
+def semantic_plan(ctx, model="deepseek-chat", *, tag="", use_cache=True):
+    """Call a real model for PLAN_V3 and return a provenance-bearing, validated plan.
+
+    The planner sees no caption or circuit title and cannot relax the verifier.
+    Failure is recorded as an invalid proposal; callers retain the zero-LLM pool.
+    The existing label-only run_agent remains the reproducible round-2 API.
+    """
+    import hashlib
+    from probe.m3.agent import PARAMS, render_plan_v3, validate_plan
+    messages = render_plan_v3(ctx)
+    key = hashlib.sha256(json.dumps([model, messages, PARAMS, 0], sort_keys=True,
+                                   ensure_ascii=False).encode()).hexdigest()
+    record = {"model": model, "prompt_sha256": key, "params": PARAMS,
+              "messages": messages,
+              "status": "call_failed", "plan": {}, "usage": {}, "latency": 0.0,
+              "cached": False, "live_calls": 0}
+    try:
+        reply = chat(model, messages, **PARAMS, sample_id=0, tag=tag, use_cache=use_cache)
+        record.update({k: reply.get(k) for k in ("model", "response_model", "response_id", "usage", "latency", "cached")})
+        record["live_calls"] = int(not reply.get("cached"))
+        record["response_text"] = reply["text"]
+        try:
+            raw = extract_json(reply["text"])
+            validated = validate_plan(raw, ctx)
+            record.update(plan=raw, status=validated.status, repairs=validated.repairs,
+                          n_arrangements=len(validated.arrangements))
+        except (ValueError, TypeError, KeyError) as exc:
+            record.update(status="invalid", error=str(exc))
+    except RuntimeError as exc:
+        record["error"] = str(exc)
+    return record
