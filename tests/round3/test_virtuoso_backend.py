@@ -24,6 +24,7 @@ def fixture():
                    symbol_pin_master=dict(library="MEASURE_IN_LAB", cell="sympin", view="symbol"))
     for spec in mapping["masters"].values():
         spec.update(confirmed=True, library="OFFLINE_FIXTURE", cell="res", view="symbol")
+        spec["bbox"] = [0, -.6, .2, 0]
         spec["pins"] = {r: dict(terminal=r, xy=[x*.01, -y*.01]) for r, (x, y) in LIB["res_v"].pins.items()}
         spec["properties"] = {"value": dict(name="r", type="string", transform="identity")}
     return design, mapping

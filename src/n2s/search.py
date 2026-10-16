@@ -121,8 +121,12 @@ def arrangement_context(item, *, seed_block=0):
 
 
 def run_arrangement(item, *, method="anchor_v3_twinE", seed_block=0, plan_record=None,
-                    artifact_stem=None, context=None):
-    """Run one r3 arm with common 8/12/8 candidate budgets and full verification.
+                    artifact_stem=None, context=None, unique_budget=None, selection_filter=None):
+    """Run one r3 arm with full verification and an explicit search budget.
+
+    Omitted unique_budget retains the historical 8/12/8 caps. Round3b passes a
+    UniqueBudget to count actual distinct routed outcomes and uses an independent
+    topology-only control; historical matched-edit controls remain reproducible.
 
     Plans are supplied explicitly; this function never silently calls an API.
     API/parse failures use the same no-LLM refill stream and remain recorded in
@@ -141,25 +145,37 @@ def run_arrangement(item, *, method="anchor_v3_twinE", seed_block=0, plan_record
     ctx = context or arrangement_context(item, seed_block=seed_block)
     if not ctx.cfg.production or ctx.cfg.gate != "verified":
         raise ValueError("Production arrangement search requires the full verification gate")
-    raw = (plan_record or {}).get("plan", {})
+    raw = (plan_record or {}).get("plan", {}) if unique_budget is None or method == "anchor_v3" else {}
     slots = anchor_slots(ctx, ctx.cfg, raw=raw)
     edits = slots["pairs"].edits
     drops = sum(e[1] == "drop" for e in edits)
     adds = sum(e[1] == "add" for e in edits)
     control_pairs = matched_edit(ctx.pairs0, ctx.pc, drops, adds)
-    row = run_method(ctx, method, ctx.cfg, Evaluator(), plan=raw, keep_pool=True) if method == "anchor_v3" else \
-        run_method(ctx, method, ctx.cfg, Evaluator(), pairs=control_pairs, keep_pool=True)
+    if unique_budget is not None:
+        from probe.m3.unique_search import run_unique_method
+        def progress(record):
+            if artifact_stem is not None:
+                p = Path(artifact_stem).with_suffix('.attempts.jsonl')
+                p.parent.mkdir(parents=True,exist_ok=True)
+                with p.open('a',encoding='utf-8') as f:
+                    f.write(json.dumps(record,default=repr)+'\n')
+        row = run_unique_method(ctx,method,ctx.cfg,budget=unique_budget,plan=raw,keep_pool=True,
+                                selection_filter=selection_filter,progress=progress)
+    else:
+        row = run_method(ctx, method, ctx.cfg, Evaluator(), plan=raw, keep_pool=True) if method == "anchor_v3" else \
+            run_method(ctx, method, ctx.cfg, Evaluator(), pairs=control_pairs, keep_pool=True)
     pool = row.pop("_pool")
     candidates = [c for c in pool.cands if c.ev.ph == row["pl_hash"] and sorted(c.labels) == row["labels"]]
     if not candidates:
         raise RuntimeError("Selected arrangement is absent from its candidate pool")
-    selected = candidates[0]
+    selected = next((c for c in candidates if c.idx == row.get('selected_idx')),candidates[0])
     sch = mirror_schematic(selected.ev.sch) if row.get("dir_mirrored") else selected.ev.sch
     text = to_drawio(sch)
     verdict = evaluate(item["circuit"], sch, cfg=profile("r3"))
     row.update({k: verdict.get(k) for k in ("verified", "exact_bound", "interface_complete", "exact_attr",
                "verify_undecided", "issues", "issue_details", "input_complete", "visible_full", "lint_clean",
-               "attr_total", "attr_preserved", "ref_total", "ref_preserved", "ctx_total", "ctx_preserved")})
+               "attr_total", "attr_preserved", "ref_total", "ref_preserved", "ctx_total", "ctx_preserved",
+               "visual_severe", "visual_warnings", "visual_details")})
     row.update(
                draw_hash=hashlib.sha256(text.encode()).hexdigest(), engine="r3-arrangement",
                verification_contract="name-bound+attributes+cards+visible",
@@ -175,6 +191,13 @@ def run_arrangement(item, *, method="anchor_v3_twinE", seed_block=0, plan_record
                    "primary.order": "semantic candidate tie-break",
                    "pair_verdicts": "soft pair constraints; control add/drop counts matched",
                    "function;blocks.function;port_roles": "diagnostic only"})
+    if unique_budget is not None:
+        row.update(llm_soft_pairs="independent_control_shared_legal_soft_search",
+                   model_conditioned_control=False,soft_edit_budget=None,
+                   control_pair_edits=list(selected.state.pairs.edits) if method != 'anchor_v3' else [],
+                   requested_pair_edits=list(edits) if method == 'anchor_v3' else [])
+        row['plan_field_consumption']['pair_verdicts'] = (
+            'model initial proposal soft constraints; independent shared legal soft-edit search in both arms')
     if method == "anchor_v3":
         rec = plan_record or {}
         row.update(llm_model=rec.get("model"), llm_status=rec.get("status", "missing_plan"),
@@ -196,7 +219,13 @@ def run_arrangement(item, *, method="anchor_v3_twinE", seed_block=0, plan_record
                   "visible_full": c.ev.sch.meta.get("production_verdict", {}).get("visible_full"),
                   "issues": c.ev.sch.meta.get("production_verdict", {}).get("issues"),
                   "J": c.m["J"], "K": c.m["K"], "S": c.m["S"]} for c in pool.cands]
-        stem.with_suffix(".candidates.json").write_text(json.dumps(trace, indent=2), encoding="utf-8")
+        for record,c in zip(trace,pool.cands):
+            record.update({k:c.m.get(k) for k in ('visual_severe','visual_warnings','visible_full','X','Lw','hard','B','WL','area')})
+            record['route_elapsed'] = c.ev.t
+            if unique_budget is not None and c.state.arr is not None:
+                from dataclasses import asdict
+                record['arrangement'] = asdict(c.state.arr)
+        stem.with_suffix(".candidates.json").write_text(json.dumps(trace, indent=2, default=list), encoding="utf-8")
         if row["verified"]:
             from n2s.junctions import write_presentation
             display_path = stem.with_suffix(".display.drawio")
@@ -205,6 +234,8 @@ def run_arrangement(item, *, method="anchor_v3_twinE", seed_block=0, plan_record
                 "file": display_path.name, "ok": presentation["presentation_ok"],
                 "verified": presentation["after"]["verified"],
                 "visible_full": presentation["after"]["visible_full"],
+                "visual_severe": presentation["after"].get("visual_severe"),
+                "visual_warnings": presentation["after"].get("visual_warnings"),
                 "crossings": presentation["after"]["crossings"],
                 "label_wire_syms": presentation["after"]["label_wire_syms"],
                 "wirelength": presentation["after"]["wirelength"],

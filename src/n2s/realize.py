@@ -412,6 +412,9 @@ def realize(c: Circuit, pl: Placement, st: Structures, label_nets=(), port_nets=
             if xs_other and sum(xs_other) / len(xs_other) > inst.x + inst.sym.w / 2:
                 inst.flipH = True
 
+    if cfg.profile == "r3":
+        _expand_for_text(sch, pl, px_, py_)
+
     # ---------------------------------------------------------------- blocked cells (bodies + labels)
     blocked = set()
     for inst in list(sch.insts.values()):
@@ -660,6 +663,8 @@ def realize(c: Circuit, pl: Placement, st: Structures, label_nets=(), port_nets=
     # ---------------------------------------------------------------- text blocks outside the routed area
     if cfg.text_policy == "dl" or rs.legend:
         _text_blocks(sch, c, cfg, rs, plan)
+    if cfg.profile == "r3":
+        _refine_device_text(sch)
     return sch
 
 
@@ -734,6 +739,107 @@ def _g3():
     return float(getattr(display, "CHAR_W", 0.6)), float(getattr(display, "LINE_H", 1.2))
 
 
+def _expand_for_text(sch, pl, px, py):
+    """Fit opposing text before routing, preserving rows, order and symmetry axes.
+
+    The old p90 pitch allowed space for one label, but two adjacent transistors
+    can face their labels toward each other. Compute only the extra grid pitch
+    required by actual conflicting bodies/text, capped at one original pitch.
+    All device coordinates undergo the same affine row/column map, so protected
+    mirrors and functional order survive. No text/parameter or wire is removed.
+    """
+    devices = [i for i in sch.insts.values() if i.role == "device"]
+    dx = dy = 0.0
+    conflicts = []
+    for ai, a in enumerate(devices):
+        for b in devices[ai + 1:]:
+            for ba in (a.bbox(), _label_box(a)):
+                for bb in (b.bbox(), _label_box(b)):
+                    if ba is None or bb is None:
+                        continue
+                    if min(ba[2], bb[2]) + 6 <= max(ba[0], bb[0]) or min(ba[3], bb[3]) + 6 <= max(ba[1], bb[1]):
+                        continue
+                    dc, dr = pl.col[b.dev] - pl.col[a.dev], pl.row[b.dev] - pl.row[a.dev]
+                    if dc:
+                        left, right = (ba, bb) if dc > 0 else (bb, ba)
+                        dx = max(dx, (left[2] + 6 - right[0]) / abs(dc))
+                    elif dr:
+                        upper, lower = (ba, bb) if dr > 0 else (bb, ba)
+                        dy = max(dy, (upper[3] + 6 - lower[1]) / abs(dr))
+                    conflicts.append((a.dev, b.dev))
+    dx = min(px, max(0, math.ceil(dx / G) * G))
+    dy = min(py, max(0, math.ceil(dy / G) * G))
+    for inst in devices:
+        inst.x += pl.col[inst.dev] * dx
+        inst.y += pl.row[inst.dev] * dy
+    sch.meta["text_clearance"] = {"extra_x_pitch": dx, "extra_y_pitch": dy,
+                                  "conflicting_pairs": sorted(set(conflicts)), "gap": 6,
+                                  "cap_x": px, "cap_y": py}
+
+
+def _rail_text_clear(inst, sch):
+    """A new rail body must not make existing device text ambiguously owned.
+
+    Uses the original G4 margin without relaxing it; move the glyph instead.
+    """
+    from .display import rect_distance, OWN_MARGIN_PX
+    for dev in sch.insts.values():
+        if dev.role != "device" or not (lb := _label_box(dev)):
+            continue
+        if rect_distance(lb, inst.bbox()) - rect_distance(lb, dev.bbox()) < OWN_MARGIN_PX:
+            return False
+    return True
+
+
+def _refine_device_text(sch):
+    """One bounded, geometry-checked text-only repair pass after routing.
+
+    Padding all wire obstacles also blocks legitimate MOS terminal escapes.
+    Instead, try vertical text offsets up to 12 px without moving any terminal,
+    wire, dot or device. Accept only a strict improvement under unchanged G1-G6,
+    counting all scene text so a repair cannot transfer a collision to a port.
+    """
+    from dataclasses import replace
+    from .display import check_lines, scene_from_drawio, visual_diagnostics
+    from .drawio import to_drawio
+    scene = scene_from_drawio(to_drawio(sch, writer="object"))
+    checks = check_lines(scene)
+    def score(cs):
+        d = visual_diagnostics(cs)
+        return d["visual_severe"], d["visual_severe"] + d["visual_warnings"]
+    current = score(checks)
+    changes = []
+    for iid in sorted(sch.insts):
+        inst = sch.insts[iid]
+        if inst.role != "device" or "\n" not in inst.label or not any(x.reasons for x in checks.get(iid, [])):
+            continue
+        cell = next((t for t in scene.texts if t.id == iid), None)
+        if cell is None:
+            continue
+        best = (current, 0, scene, checks)
+        for dy in (-2, 2, -4, 4, -6, 6, -8, 8, -10, 10, -12, 12):
+            trial_cell = replace(cell, offset=(cell.offset[0], cell.offset[1] + dy))
+            trial = replace(scene, texts=[trial_cell if t.id == iid else t for t in scene.texts])
+            checked = check_lines(trial)
+            # A lower aggregate count can still transfer a collision to an
+            # otherwise readable port, annotation or another device. Bodies and
+            # those text cells do not move, so they must acquire no new failure.
+            if any(not set(line.reasons).issubset(checks[cid][line.index].reasons)
+                   for cid, lines in checked.items() if cid != iid for line in lines):
+                continue
+            s = score(checked)
+            if s < best[0]:
+                best = (s, dy, trial, checked)
+                if s == (0, 0):
+                    break
+        if best[1]:
+            inst.attrs["n2s_label_dy"] = str(float(inst.attrs.get("n2s_label_dy", 0)) + best[1])
+            changes.append({"cell": iid, "dy": best[1], "before": current, "after": best[0]})
+            current, _, scene, checks = best
+    sch.meta["text_refinement"] = {"max_shift": 12, "changes": changes, "final_score": current,
+                                    "wire_geometry_changed": False}
+
+
 def _multiline_box(inst: Inst, lines):
     """Text block of multi-line device text under the G3 estimator at DEVICE_FONT_PX, placed as label_style() makes
     draw.io place it: transistors top-anchored opposite the gate (4-terminal MOS: below the bulk exit), vertical
@@ -764,10 +870,10 @@ def label_style(inst: Inst):
     if nm.startswith(("nmos", "pmos", "npn", "pnp")):
         side = "labelPosition=left;align=right;" if inst.flipH else "labelPosition=right;align=left;"
         dy = 20 + (LABEL_DY_4T if nm in ("nmos4", "pmos4") else 0)
-        return side + "verticalLabelPosition=middle;verticalAlign=top;spacing=2;", (0, dy)
+        return side + "verticalLabelPosition=middle;verticalAlign=top;spacing=2;", (0, dy + float(inst.attrs.get("n2s_label_dy", 0)))
     if nm.endswith(("_v", "_v_k", "_v_plus")) or nm in ("vsrc", "isrc", "vcvs", "vccs", "cccs", "ccvs"):
-        return "labelPosition=right;align=left;verticalLabelPosition=middle;verticalAlign=middle;spacing=2;", (0, 0)
-    return "labelPosition=center;align=center;verticalLabelPosition=top;verticalAlign=bottom;spacing=2;", (0, 0)
+        return "labelPosition=right;align=left;verticalLabelPosition=middle;verticalAlign=middle;spacing=2;", (0, float(inst.attrs.get("n2s_label_dy", 0)))
+    return "labelPosition=center;align=center;verticalLabelPosition=top;verticalAlign=bottom;spacing=2;", (0, float(inst.attrs.get("n2s_label_dy", 0)))
 
 
 def _label_box(inst: Inst):
@@ -777,7 +883,9 @@ def _label_box(inst: Inst):
         return None
     lines = inst.label.split("\n")
     if len(lines) > 1 and inst.role == "device":
-        return _multiline_box(inst, lines)
+        b = _multiline_box(inst, lines)
+        dy = float(inst.attrs.get("n2s_label_dy", 0))
+        return b[0], b[1]+dy, b[2], b[3]+dy
     tw = CHAR_W * max(len(s) for s in lines) + 4
     if inst.role == "device":
         nm = inst.sym.name
@@ -870,7 +978,8 @@ def _place_rail(sch, t: Terminal, sym: Symbol, net, nid, blocked, rails, avoid, 
         inst = Inst(id=f"rail{nid}", sym=sym, x=x0, y=y0, role=sym.name, net=net, label=label)
         box = (x0, y0, x0 + sym.w, y0 + sym.h)
         lb = _label_box(inst)
-        if not _free(box, avoid) or (lb and not _free(lb, avoid)) or not _stub_free(t, dist, avoid):
+        if (not _free(box, avoid) or (lb and not _free(lb, avoid)) or not _stub_free(t, dist, avoid)
+                or (sch.meta.get("profile") == "r3" and not _rail_text_clear(inst, sch))):
             continue
         return _commit_rail(sch, inst, lb, blocked, net, nid, sym)
     if not ring:
@@ -891,7 +1000,8 @@ def _place_rail(sch, t: Terminal, sym: Symbol, net, nid, blocked, rails, avoid, 
             box = (x0, y0, x0 + sym.w, y0 + sym.h)
             lb = _label_box(inst)
             acc = (sx // G + ax, sy // G + ay)
-            if _free(box, avoid) and (not lb or _free(lb, avoid)) and acc not in avoid:
+            if (_free(box, avoid) and (not lb or _free(lb, avoid)) and acc not in avoid
+                    and (sch.meta.get("profile") != "r3" or _rail_text_clear(inst, sch))):
                 return _commit_rail(sch, inst, lb, blocked, net, nid, sym)
     return None
 

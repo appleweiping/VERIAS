@@ -51,12 +51,13 @@ def junction_report(sch):
 
 def _text_box(inst):
     if inst.role == 'netlabel':
+        from .display import CHAR_W, LINE_H
         x, y = inst.pin_xy('t')
-        width = 7 * len(inst.label) + 4
-        return (x - width - 3, y + 2 if inst.flipV else y - 16,
-                x - 3, y + 16 if inst.flipV else y - 2) if inst.flipH else (
-                x + 3, y + 2 if inst.flipV else y - 16,
-                x + 3 + width, y + 16 if inst.flipV else y - 2)
+        width, height = CHAR_W * 11 * len(inst.label), LINE_H * 11
+        return (x - width - 3, y if inst.flipV else y - height,
+                x - 3, y + height if inst.flipV else y) if inst.flipH else (
+                x + 3, y if inst.flipV else y - height,
+                x + 3 + width, y + height if inst.flipV else y)
     return inst.bbox() if inst.is_text else _label_box(inst)
 
 
@@ -99,6 +100,7 @@ def annotate_junctions(c, sch, *, names=True):
     if names:
         segs = _segments(out)
         boxes = [i.bbox() for i in out.insts.values() if i.role != 'netlabel']
+        dot_boxes = [(x - 3, y - 3, x + 3, y + 3) for x, y, _ in out.dots.values()]
         boxes += [box for i in out.insts.values() if (box := _text_box(i))]
         for net in sorted(candidates, key=lambda n: (-degree[n], n)):
             sym = _netlabel_symbol(net)
@@ -112,7 +114,10 @@ def annotate_junctions(c, sch, *, names=True):
                                 flipH=fh, flipV=fv, label=net, role='netlabel', net=net,
                                 attrs={'n2s_presentation': 'wired_junction_name'})
                     box = _text_box(inst)
-                    if any(_overlap(box, b) for b in boxes) or any(_seg_hits_box(a, b, box) for _, _, a, b in segs):
+                    inset = (box[0]+1, box[1]+1, box[2]-1, box[3]-1)
+                    if (any(_overlap(box, b) for b in boxes)
+                            or any(_overlap(inset, b, gap=0) for b in dot_boxes)
+                            or any(_seg_hits_box(a, b, inset) for _, _, a, b in segs)):
                         continue
                     out.add(inst)
                     out.netlabels.append(inst.id)

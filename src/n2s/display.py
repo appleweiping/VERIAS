@@ -756,6 +756,31 @@ def _line_of(lines: list, token: str):
     return None
 
 
+def visual_diagnostics(checks: dict) -> dict:
+    """Classify the unchanged G1-G6 checks, including ports and node names.
+
+    A nonnegative G4 ownership margin below four pixels is conservative spacing,
+    while actual overlap, hidden/clipped text and ambiguous ownership are severe.
+    This classification does not turn a failed visibility certificate into a pass.
+    """
+    severe, warnings, details = 0, 0, []
+    for cell, lines in checks.items():
+        for line in lines:
+            if not line.reasons:
+                continue
+            significant = []
+            for reason in line.reasons:
+                margin = re.search(r"^G4:.*margin (-?[0-9.]+) px", reason)
+                if margin is None or float(margin.group(1)) < 0:
+                    significant.append(reason)
+            level = "severe" if significant else "warning"
+            severe += level == "severe"
+            warnings += level == "warning"
+            details.append({"cell": cell, "line": line.index, "text": line.text,
+                            "box": line.box, "severity": level, "reasons": list(line.reasons)})
+    return {"visual_severe": severe, "visual_warnings": warnings, "visual_details": details}
+
+
 def visibility_report(c, scene: Scene, policy: str = "dl", dialect: str | None = None) -> dict:
     """Parts S==D and V of the contract for circuit `c` drawn as `scene`.
     `c` should be the stored-data circuit D of the file (S==D proper); the reference N gives the same result
@@ -857,7 +882,8 @@ def visibility_report(c, scene: Scene, policy: str = "dl", dialect: str | None =
             "own_violations": own, "hidden_text": hidden, "n_text_lines": n_lines,
             "legend_entries": sum(len(v) for v in p.legend.values()), "text_block_area": round(area, 1),
             "sd_ok": not any(i.code == "VisibleTextMismatch" for i in issues),
-            "visible_ok": vis == tot and not issues, "issues": issues, "lines": checks}
+            "visible_ok": vis == tot and not issues, "issues": issues, "lines": checks,
+            **visual_diagnostics(checks)}
 
 
 def check_visible(c, cells, policy: str = "dl", dialect: str | None = None) -> list:

@@ -168,7 +168,8 @@ def _evaluate_r3(c, sch, st, via_drawio, cfg, policy, gt):
     vis = visibility_report(ext, scene)
     issues.extend(vis["issues"])
     for key in ("attr_shown", "attr_visible", "text_collisions", "own_violations", "hidden_text",
-                "n_text_lines", "legend_entries", "text_block_area"):
+                "n_text_lines", "legend_entries", "text_block_area", "visual_severe", "visual_warnings",
+                "visual_details"):
         out[key] = vis[key]
     out["visible_consistent"] = bool(vis["sd_ok"])
     if not vis["sd_ok"] or any(i.severity == "error" and ISSUE_CODES.get(i.code)

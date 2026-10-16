@@ -102,3 +102,54 @@ def test_hspice_without_overrides_keeps_saved_navigation_and_na_visibility():
     assert report["verified"] and report["composed_output_verified"], report
     assert report["visibility_na_pages"] == 3
     assert report["visible_full"] is True
+
+
+def test_explicit_override_equal_to_default_remains_a_visible_local_binding():
+    source = ".subckt leaf a b rval=1k\nR1 a b {rval}\n.ends\n.subckt top a b\nXsame a b leaf rval=1k\n.ends\n"
+    design = parse_design(source, "top", top="top")
+    bundle = render_hierarchy(design, time_limit=0.5)
+    report = verify_hierarchy_drawio(design, bundle.to_drawio())
+    assert report["verified"] and report["composed_output_verified"], report
+    assert design.definitions['leaf'].defaults['rval'] == '1k'
+    parent = bundle.pages['top'].schematic
+    from decimal import Decimal
+    assert Decimal(parent.insts['dev_Xsame'].attrs['n2s_p_rval']) == 1000
+
+
+def test_macro_signal_path_is_physical_and_a_cut_cannot_hide_behind_net_names():
+    from copy import deepcopy
+    from n2s.wire_cleanup import _geometry
+    source = ".subckt leaf a b\nR1 a b 1k\n.ends\n.subckt top vin vout\nXfirst vin middle leaf\nXlast middle vout leaf\n.ends\n"
+    design = parse_design(source, 'top', top='top')
+    bundle = render_hierarchy(design, time_limit=0.5)
+    assert verify_hierarchy_drawio(design, bundle.to_drawio())['verified']
+    sch = bundle.pages['top'].schematic
+    assert sch.meta['hierarchy_routing_report']['local_stub_count'] == 0
+    uf = _geometry(sch)[0]
+    assert uf.find(('pin', 'dev_Xfirst', 'b')) == uf.find(('pin', 'dev_Xlast', 'a'))
+    bad = deepcopy(bundle)
+    ws = bad.pages['top'].schematic.wires
+    cut = next(i for i, w in enumerate(ws) if w.a == ('pin', 'dev_Xfirst', 'b'))
+    del ws[cut]
+    assert not verify_hierarchy_drawio(design, bad.to_drawio())['verified']
+
+
+def test_foreign_signal_crossing_dot_changes_actual_macro_connectivity():
+    from copy import deepcopy
+    source = ".subckt leaf a b\nR1 a b 1k\n.ends\n.subckt top vin vout\nXfirst vin middle leaf\nXlast middle vout leaf\n.ends\n"
+    bundle = render_hierarchy(parse_design(source, 'top'), time_limit=0.5)
+    sch = bundle.pages['top'].schematic
+    crossing = None
+    for a in sch.wires:
+        for b in sch.wires:
+            p, q = a.pts
+            r, s = b.pts
+            if a.net != b.net and p[1] == q[1] and r[0] == s[0]:
+                if min(p[0], q[0]) < r[0] < max(p[0], q[0]) and min(r[1], s[1]) < p[1] < max(r[1], s[1]):
+                    crossing = (r[0], p[1], a.net)
+                    break
+    assert crossing
+    assert verify_hierarchy_drawio(bundle.design, bundle.to_drawio())['verified']
+    bad = deepcopy(bundle)
+    bad.pages['top'].schematic.dots['foreign_short'] = crossing
+    assert not verify_hierarchy_drawio(bundle.design, bad.to_drawio())['verified']

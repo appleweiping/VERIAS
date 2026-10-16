@@ -356,7 +356,8 @@ def plan_request_params(thinking=None, reasoning_effort=None):
     return params
 
 
-def semantic_plan(ctx, model="deepseek-chat", *, tag="", use_cache=True, request_params=None):
+def semantic_plan(ctx, model="deepseek-chat", *, tag="", use_cache=True, request_params=None,
+                  timeout=300, retries=5):
     """Call a real model for PLAN_V3 and return a provenance-bearing, validated plan.
 
     The planner sees no caption or circuit title and cannot relax the verifier.
@@ -376,11 +377,14 @@ def semantic_plan(ctx, model="deepseek-chat", *, tag="", use_cache=True, request
     try:
         extra = {k: v for k, v in params.items() if k not in ("temperature", "max_tokens")}
         reply = chat(model, messages, temperature=params["temperature"], max_tokens=params["max_tokens"],
-                     extra=extra, sample_id=0, tag=tag, use_cache=use_cache)
+                     extra=extra, sample_id=0, tag=tag, use_cache=use_cache, timeout=timeout, retries=retries)
         record.update({k: reply.get(k) for k in ("model", "response_model", "response_id", "usage", "latency", "cached",
-                                                "request_metadata", "response_metadata")})
+                                                "request_metadata", "response_metadata", "attempts", "latency_total")})
         record["live_calls"] = int(not reply.get("cached"))
         record["response_text"] = reply["text"]
+        if (reply.get("response_metadata") or {}).get("finish_reason") == "length":
+            record.update(status="invalid",error="Provider output token limit reached; proposal not accepted")
+            return record
         try:
             raw = extract_json(reply["text"])
             validated = validate_plan(raw, ctx)
@@ -390,4 +394,6 @@ def semantic_plan(ctx, model="deepseek-chat", *, tag="", use_cache=True, request
             record.update(status="invalid", error=str(exc))
     except RuntimeError as exc:
         record["error"] = str(exc)
+        record["attempts"] = getattr(exc, "attempts", [])
+        record["latency_total"] = getattr(exc,"latency_total",sum(a.get("elapsed", 0) for a in record["attempts"]))
     return record

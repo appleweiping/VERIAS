@@ -60,6 +60,8 @@ def cell_ir(circuit, schematic, *, child_cells=None):
                             source_params={k: _text(v) for k, v in (dev.params_raw or {}).items()},
                             path=list(dev.path or (dev.name,)),
                             child_cell=child_cells.get(dev.name),
+                            drawing_geometry=dict(bbox=list(inst.bbox()), flipH=inst.flipH, flipV=inst.flipV,
+                                                  symbol=inst.sym.name),
                             visible_text=inst.label))
     ports = []
     declarations = list(getattr(circuit.interface, "ports", ()) or ())
@@ -110,16 +112,17 @@ def mapping_template(design):
                 continue
             key = f"{d['kind']}:{d['model']}"
             entry = masters.setdefault(key, dict(confirmed=False, library=None, cell=None, view="symbol",
-                model_by_master=d["model"], pins={}, properties={}, cdf_callback=None))
+                model_by_master=d["model"], pins={}, bbox=None, properties={}, cdf_callback=None))
             for role in d["pins"]:
-                entry["pins"].setdefault(role, dict(terminal=None, xy=None))
+                entry["pins"].setdefault(role, dict(terminal=None, xy=None, access_index=0))
             for key in list(d["params"]) + [f"ref:{r}" for r in d["refs"]]:
                 entry["properties"].setdefault(key, dict(name=None, type="string", transform="identity"))
     return dict(schema="n2s.virtuoso-map.v1", confirmed=False, target_library=None,
                 coordinate_scale=None, snap_grid=None, masters=masters,
+                geometry_policy="measured_local", allow_label_fallback=False,
                 pin_master=dict(library=None, cell=None, view="symbol"),
                 symbol_pin_master=dict(library=None, cell=None, view=None),
-                netlist_procedure=None,
+                netlist_procedure=None, context_procedure=None,
                 notes="Measure master pins in Virtuoso; preserve W/L/nf/nfin/m separately; supply lab CDF wrapper.")
 
 
@@ -158,7 +161,23 @@ def _safe(name, prefix):
     return prefix + hashlib.sha256(name.encode()).hexdigest()[:20]
 
 
+def prepare_native_design(design, mapping):
+    """Adapt measured masters in an isolated native grid; old rigid mode remains explicit."""
+    policy = mapping.get("geometry_policy", "rigid")
+    if policy == "rigid":
+        return design, None
+    if policy != "measured_local":
+        raise MappingError(f"Unknown native geometry policy: {policy}")
+    from .virtuoso_geometry import adapt_design
+    return adapt_design(design, mapping)
+
+
 def compile_skill(design, mapping):
+    prepared, _ = prepare_native_design(design, mapping)
+    return _compile_skill_prepared(prepared, mapping)
+
+
+def _compile_skill_prepared(design, mapping):
     """Validate a lab mapping and emit an executable import script plus expected DB records.
 
     The script refuses existing cellviews, measures every configured master pin,
@@ -193,11 +212,16 @@ def compile_skill(design, mapping):
         out.append(f"{field}=n2sOpenMaster({_q(spec['library'])} {_q(spec['cell'])} {_q(spec['view'])})")
     symbols = {}
     for key, cell in design["cells"].items():
-        if set(cell["globals"]) - {"0"}:
+        context_hook = mapping.get("context_procedure")
+        if context_hook and not re.fullmatch(r"[A-Za-z_][A-Za-z0-9_]*", context_hook):
+            raise MappingError("Context hook must be a laboratory procedure name")
+        if set(cell["globals"]) - {"0"} and not context_hook:
             raise MappingError("Declared globals need a laboratory netlisting policy; portable IR preserves them")
-        if any(cell.get("source_context", {}).values()):
+        if any(cell.get("source_context", {}).values()) and not context_hook:
             raise MappingError("Deck parameters/models/directives require a lab context adapter; preserved in portable IR")
         symbols[key] = {p["name"]: [0, -index * 4 * grid] for index, p in enumerate(cell["ports"])}
+        if key in design.get("native_symbols", {}):
+            symbols[key] = design["native_symbols"][key]["pins"]
     # Derive each child symbol's pin geometry from the first actual parent layout.
     # Subsequent references must fit it rigidly, preserving the routed backbone.
     seen_symbols = set()
@@ -209,7 +233,7 @@ def compile_skill(design, mapping):
                 roles = list(dev["pins"])
                 if roles != declared and roles != [f"p{i}" for i in range(len(declared))]:
                     raise MappingError("Parent pin order differs from child declared interface")
-            if child and child not in seen_symbols:
+            if child and child not in seen_symbols and child not in design.get("native_symbols", {}):
                 positions = list(dev["pin_positions"].values())
                 ports = design["cells"][child]["ports"]
                 if len(positions) != len(ports):
@@ -224,6 +248,9 @@ def compile_skill(design, mapping):
         xy = list(symbols[key].values()) or [[0, 0]]
         lo = [min(p[0] for p in xy), min(p[1] for p in xy)-grid]
         hi = [max(p[0] for p in xy)+4*grid, max(p[1] for p in xy)+grid]
+        if key in design.get("native_symbols", {}):
+            lo = design["native_symbols"][key]["bbox"][:2]
+            hi = design["native_symbols"][key]["bbox"][2:]
         out.append(f"dbCreateRect(cv list(\"device\" \"drawing\") list({_pt(lo)} {_pt(hi)}))")
         for port in cell["ports"]:
             direction = {"in": "input", "out": "output", "inout": "inputOutput"}[port["direction"]]
@@ -250,6 +277,8 @@ def compile_skill(design, mapping):
                     raise MappingError("Hierarchical interface arity mismatch")
                 pins = {r: dict(terminal=p["name"], xy=symbols[child][p["name"]]) for r, p in zip(roles, childports)}
                 spec = dict(library=lib, cell=cellnames[child], view="symbol", pins=pins, properties={})
+                if child in design.get("native_symbols", {}):
+                    spec["bbox"] = design["native_symbols"][child]["bbox"]
                 # Instance variants are explicit cells; do not silently reinterpret overrides as CDF values.
                 if dev["params"] or dev["refs"]:
                     raise MappingError("Hierarchical overrides require specialized child views before native export")
@@ -268,7 +297,12 @@ def compile_skill(design, mapping):
             out.append(f"master=n2sOpenMaster({_q(spec['library'])} {_q(spec['cell'])} {_q(spec['view'])})")
             out.append("n2sAssertTermSet(master list(" + " ".join(_q(p["terminal"]) for p in pins.values()) + "))")
             for pin in pins.values():
-                out.append(f"n2sAssertPin(master {_q(pin['terminal'])} {_pt(pin['xy'])} {grid / 1000})")
+                access_index = pin.get("access_index", 0)
+                if not isinstance(access_index, int) or isinstance(access_index, bool) or access_index < 0:
+                    raise MappingError("Measured pin access_index must be a nonnegative integer")
+                out.append(f"n2sAssertPinIndex(master {_q(pin['terminal'])} {access_index} {_pt(pin['xy'])} {grid / 1000})")
+            if spec.get("bbox") is not None:
+                out.append(f"n2sAssertBBox(master list({_pt(spec['bbox'][:2])} {_pt(spec['bbox'][2:])}) {grid / 1000})")
             out.append(f"inst=dbCreateInst(cv master {_q(instance)} {_pt(origin)} {_q(orient)} 1)")
             values = dict(dev["params"])
             if any(not isinstance(v, str) for v in dev["refs"].values()):
@@ -294,7 +328,12 @@ def compile_skill(design, mapping):
                 out.append(f"{hook}(inst)")
             for role, net in dev["pins"].items():
                 expected.append([cellname, "PIN", instance, pins[role]["terminal"], net])
+                expected.append([cellname, "PINXY", instance, pins[role]["terminal"],
+                                 format(targets[role][0], ".12g"), format(targets[role][1], ".12g")])
+            expected.append([cellname, "MASTER", instance, spec["library"], spec["cell"], spec["view"]])
             out.append(f"n2sRememberProps(inst list({' '.join(_q(p['name']) for p in props.values())}))")
+            out.append("n2sRememberPins(inst list(" + " ".join(
+                f"list({_q(pin['terminal'])} {pin.get('access_index', 0)})" for pin in pins.values()) + "))")
         for wire in cell["wires"]:
             if len(wire["points"]) < 2:
                 raise MappingError("Degenerate wire")
@@ -303,7 +342,9 @@ def compile_skill(design, mapping):
             # All wire names are explicit; schCheck still derives actual connectivity.
             if wire["net"]:
                 out.append(f"schCreateWireLabel(cv car(wire) {_pt(coord(wire['points'][0]))} {_q(wire['net'])} \"lowerLeft\" \"R0\" \"stick\" {grid * 2} nil)")
-        for label in cell["labels"]:
+        # Adapted wires already carry all explicit net labels. Adding arbitrary
+        # one-grid stubs here would evade the adapter's short-circuit audit.
+        for label in ([] if design.get("native_geometry") else cell["labels"]):
             # Label an existing connection with a native wire stub; no global symbol inference.
             p = coord(label["point"])
             q = [p[0] + grid, p[1]]
@@ -313,6 +354,9 @@ def compile_skill(design, mapping):
             direction = {"in": "input", "out": "output", "inout": "inputOutput"}[port["direction"]]
             out.append(f"schCreatePin(cv pin_master {_q(port['name'])} {_q(direction)} nil {_pt(coord(port['point']))} \"R0\")")
             expected.append([cellname, "PORT", port["name"], direction, port["name"]])
+        if mapping.get("context_procedure"):
+            out.append("unless(boundp('n2sPackageDir) error(\"Set n2sPackageDir to the exported package directory\\n\"))")
+            out.append(f"{mapping['context_procedure']}(cv {_q(key)} n2sPackageDir)")
         out.append("schCheck(cv) dbSave(cv) n2sDumpCell(cv)")
         hook = mapping.get("netlist_procedure")
         if hook:
@@ -330,8 +374,16 @@ def compare_native_dump(expected, actual_text):
     independent netlist roundtrip. Those require the laboratory netlister.
     """
     from collections import Counter
-    want = Counter(tuple(map(str, row)) for row in expected)
-    got = Counter(tuple(line.split("\t")) for line in actual_text.splitlines() if line)
+    def normalized(row):
+        row = list(map(str, row))
+        if len(row) == 6 and row[1] == "PINXY":
+            try:
+                row[4:] = [format(float(v), ".9g") for v in row[4:]]
+            except ValueError:
+                pass
+        return tuple(row)
+    want = Counter(normalized(row) for row in expected)
+    got = Counter(normalized(line.split("\t")) for line in actual_text.splitlines() if line)
     return dict(db_contract_ok=got == want, missing=[list(x) for x in (want-got).elements()],
                 unexpected=[list(x) for x in (got-want).elements()], native_netlist_verified=False)
 
@@ -344,6 +396,8 @@ def write_package(design, directory, mapping=None):
     def save(name, value):
         (directory / name).write_text(json.dumps(value, indent=2, ensure_ascii=False) + "\n", encoding="utf-8")
     save("design.json", design)
+    save("source_context.json", {key: dict(cell.get("source_context", {}), globals=cell.get("globals", []),
+                                          ordered_ports=cell["ports"]) for key, cell in design["cells"].items()})
     save("mapping.template.json", mapping_template(design))
     support = Path(__file__).with_name("n2s_native_support.il")
     (directory / support.name).write_text(support.read_text(encoding="utf-8"), encoding="utf-8")
@@ -351,7 +405,8 @@ def write_package(design, directory, mapping=None):
                   mapping="required" if mapping is None else "compiled", executable=False)
     if mapping is not None:
         try:
-            script, expected, names = compile_skill(design, mapping)
+            prepared, adaptation = prepare_native_design(design, mapping)
+            script, expected, names = _compile_skill_prepared(prepared, mapping)
         except MappingError as exc:
             status.update(mapping="rejected", error=str(exc))
             save("status.json", status)
@@ -360,6 +415,14 @@ def write_package(design, directory, mapping=None):
         save("mapping.json", mapping)
         save("expected_db.json", expected)
         save("name_map.json", names)
+        save("netlist_request.json", dict(top_cell=names["cells"][design["top"]],
+            cells={key: dict(native_cell=names["cells"][key], ordered_ports=[p["name"] for p in c["ports"]])
+                   for key, c in design["cells"].items()},
+            source_context="source_context.json", instance_name_map="name_map.json",
+            procedure=mapping.get("netlist_procedure"), native_execution="not_run"))
+        if adaptation is not None:
+            save("adapted_design.json", prepared)
+            save("geometry_audit.json", adaptation)
         status["executable"] = True
     save("status.json", status)
     return status

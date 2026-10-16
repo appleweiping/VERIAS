@@ -428,6 +428,13 @@ def _to_drawio_object(sch: Schematic, page_name: str | None = None) -> str:
         name_cell = inst.role in NAME_CELL_ROLES
         style = _sym_style(sym) + ("html=0;strokeWidth=1.6;" if name_cell else BASE) + f"n2s={inst.role};" + \
             _label_style_r3(inst, len(lines))
+        # Route obstacles and the emitted multi-line label must use one geometry.
+        # The legacy duplicate below placed vertical passives at y+22 while
+        # realize reserved a vertically centred label, allowing wires through it.
+        from .realize import label_style
+        planned_label = label_style(inst)
+        if planned_label is not None:
+            style = _sym_style(sym) + BASE + f"n2s={inst.role};" + planned_label[0]
         if inst.flipH:
             style += "flipH=1;"
         if inst.flipV:
@@ -437,6 +444,9 @@ def _to_drawio_object(sch: Schematic, page_name: str | None = None) -> str:
         if inst.role == "device" and sym.name in ("nmos4", "pmos4"):
             from .realize import LABEL_DY_4T
             off = f'<mxPoint x="0" y="{LABEL_DY_4T}" as="offset"/>'
+        if planned_label is not None:
+            dx, dy = planned_label[1]
+            off = f'<mxPoint x="{_n(dx)}" y="{_n(dy)}" as="offset"/>'
         attrs = {"n2s_role": inst.role}
         if inst.role == "device":
             attrs.update(inst.attrs or {})

@@ -107,6 +107,8 @@ class Pool:
         self.t0 = time.perf_counter()
         self.snapshot = None
         self.log = []
+        self.selection_filter = None      # opt-in production quality scope; legacy selection remains unchanged
+        self.selection_meta = {}
 
     # ---------------------------------------------------------------- evaluation
     def _charge_leaves(self, state):
@@ -343,6 +345,12 @@ class Pool:
         ver = [c for c in cs if c.m["verified"]]
         if not ver:
             return min(cs, key=lambda c: c.KS), {"tie_fired": False, "n_tied": 0}
+        if self.selection_filter is not None:
+            filtered, self.selection_meta = self.selection_filter(ver)
+            allowed_ids = {id(c) for c in ver}
+            if not filtered or any(id(c) not in allowed_ids for c in filtered):
+                raise ValueError("Selection filter must return a nonempty subset of verified candidates")
+            ver = filtered
         dstar = min(ver, key=lambda c: c.KS)
         n_tied_all = len({c.m["draw_hash"] for c in ver if c.m["K"] == dstar.m["K"]})   # distinct drawings
         if cfg.tie == "none":

@@ -79,6 +79,7 @@ class HierarchyPage:
     schematic: object
     child_pages: dict
     certificate: dict
+    before_cleanup: object = None
 
 
 @dataclass
@@ -121,12 +122,18 @@ class HierarchyBundle:
         rows = []
         for page in self.pages.values():
             (directory / (page.key + ".drawio")).write_text(_page_xml(page.schematic), encoding="utf-8")
+            if page.before_cleanup is not None:
+                before = directory / "before_cleanup"
+                before.mkdir(exist_ok=True)
+                (before / (page.key + ".drawio")).write_text(_page_xml(page.before_cleanup), encoding="utf-8")
             node = self.design.instances[page.instance_path]
             rows.append({"key": page.key, "path": list(page.instance_path), "cell": page.cell_name,
                          "ordered_ports": list(node.ordered_ports), "port_map": node.port_map,
                          "raw_overrides": node.raw_overrides, "effective_params": node.effective_params,
                          "child_pages": page.child_pages, "verified": page.certificate.get("verified", False),
-                         "visible_full": page.certificate.get("visible_full", False)})
+                         "visible_full": page.certificate.get("visible_full", False),
+                         "routing": page.schematic.meta.get("hierarchy_routing_report"),
+                         "wire_cleanup": page.schematic.meta.get("hierarchy_wire_cleanup")})
         (directory / "manifest.json").write_text(json.dumps(
             {"format": "n2s_explicit_hierarchy_v1", "root": self.root_key,
              "source_stats": self.design.stats(), "pages": rows}, indent=2, default=str), encoding="utf-8")
@@ -153,15 +160,126 @@ def _page_circuit(view):
     c = deepcopy(view.circuit)
     for definition in c.subckts.values():
         definition.drawn = True
+        # Effective bindings are explicit on this local page. The child
+        # definition lives on another required page, so extraction cannot use
+        # its defaults to erase an explicitly drawn parameter. Original defaults
+        # remain in design.definitions and the composed source comparison.
+        definition.defaults = {}
     c.meta["definition_pages"] = {name: page_key(path) for name, path in view.visible_instances.items()}
     return c
+
+
+def _macro_page(c, cfg):
+    """Size-aware hierarchical wiring: one physical channel per signal net.
+
+    Child pin dictionary order remains the SPICE interface order. Geometry puts
+    signal pins along the lower edge with distinct x coordinates; their vertical
+    drops meet a dedicated horizontal net channel. Crossings have no dot, while
+    true T junctions do. Only named supplies, bias and clocks use local stubs.
+    This is a separate macro-page renderer, not a flat-search routing fallback.
+    """
+    import math
+    from types import SimpleNamespace
+    from .junctions import annotate_junctions
+    from .railspec import rail_class
+    from .recognize import classify_port
+    from .realize import _device_text, _netlabel_symbol, _text_blocks, device_attrs, text_plan
+    from .schematic import Inst, Schematic, Wire
+    from .symbols import LIB, PORT_DIR, Symbol
+
+    sch = Schematic(c.name, meta={"profile": "r3", "writer": cfg.writer,
+                                  "hierarchy_routing": "dedicated_signal_channels"})
+    sch.header.update(provenance(c))
+    plan = text_plan(c, cfg)
+    declared = {p.name: p for p in c.interface.ports}
+    shared = {n for n in c.nets() if rail_class(n, c.interface) is not None
+              or classify_port(n) in ("bias", "clock")}
+    terminals, labeled = {}, set()
+    devices = []
+    max_lines = max((len(_device_text(d, c, cfg, plan).splitlines()) for d in c.devices), default=1)
+    top = 60 + 16 * max_lines
+    x = 260
+
+    def name_at(net, point, identifier, use_port=False):
+        if use_port:
+            sym = LIB[PORT_DIR.get(declared[net].direction, "port")]
+            dx, dy = sym.pins["t"]
+            inst = Inst(identifier, sym, point[0] - dx, point[1] - dy,
+                        role="port", label=net, net=net)
+        else:
+            sym = _netlabel_symbol(net)
+            inst = Inst(identifier, sym, point[0] - sym.w, point[1] - 10,
+                        flipH=True, role="netlabel", label=net, net=net)
+            sch.netlabels.append(identifier)
+        sch.add(inst)
+        labeled.add(net)
+        return inst
+
+    for dev in c.devices:
+        roles = list(dev.pins)
+        local = [r for r in roles if dev.pins[r] in shared]
+        signals = [r for r in roles if dev.pins[r] not in shared]
+        spacing = max(60, 10 * math.ceil(max([len(r) * 7 + 20 for r in signals] + [60]) / 10))
+        width = max(180, (len(signals) + 1) * spacing)
+        height = max(80, 30 * (len(local) + 1))
+        coords = {r: (0, 30 * (i + 1)) for i, r in enumerate(local)}
+        coords.update({r: (spacing * (i + 1), height) for i, r in enumerate(signals)})
+        prims = [("line", [(10, 0), (width, 0), (width, height - 10), (10, height - 10), (10, 0)])]
+        for r in local:
+            _, y = coords[r]
+            prims.extend([("line", [(0, y), (10, y)]), ("text", (20 + 3 * len(r), y, r, 9))])
+        for r in signals:
+            px, py = coords[r]
+            prims.extend([("line", [(px, py - 10), (px, py)]), ("text", (px, py - 22, r, 9))])
+        # Preserve declared order separately from the geometric edge grouping.
+        sym = Symbol(f"sub_{dev.model}_{len(roles)}", width, height,
+                     {r: coords[r] for r in roles}, prims, label_xy=(width / 2, -4), label_align="center")
+        inst = Inst("dev_" + dev.name, sym, x, top, label=_device_text(dev, c, cfg, plan),
+                    dev=dev.name, attrs=device_attrs(dev, c))
+        sch.add(inst)
+        devices.append(inst)
+        for role in roles:
+            net, point = dev.pins[role], inst.pin_xy(role)
+            if net in shared:
+                anchor = (point[0] - 40, point[1])
+                label = name_at(net, anchor, f"name{len(sch.insts)}", net in declared and net not in labeled)
+                sch.wires.append(Wire(net, [point, anchor], ("pin", inst.id, role), ("pin", label.id, "t")))
+            else:
+                terminals.setdefault(net, []).append((inst.id, role, point))
+        # Reserve space for the next block's left-side net names and title.
+        x += width + max(160, 40 + 8 * max([len(dev.pins[r]) for r in local] + [1]))
+
+    base_y = max(i.y + i.sym.h for i in devices) + 70
+    port_rank = {p.name: p.index for p in c.interface.ports}
+    nets = sorted(terminals, key=lambda n: (port_rank.get(n, len(port_rank)), n))
+    for index, net in enumerate(nets):
+        y = base_y + 30 * index
+        ts = terminals[net]
+        x0, x1 = 200, max(p[0] for _, _, p in ts)
+        name = name_at(net, (x0, y), f"signal{index}", net in declared)
+        sch.wires.append(Wire(net, [(x0, y), (x1, y)], ("pin", name.id, "t")))
+        for iid, role, point in ts:
+            sch.wires.append(Wire(net, [point, (point[0], y)], ("pin", iid, role)))
+    missing = set(declared) - labeled
+    if missing:
+        raise ValueError(f"Hierarchy interface has unused ports with no drawn terminal: {sorted(missing)}")
+    _text_blocks(sch, c, cfg, SimpleNamespace(legend=[]), plan)
+    sch, junctions = annotate_junctions(c, sch, names=False)
+    sch.meta["hierarchy_routing_report"] = {
+        "physical_signal_nets": nets, "local_named_nets": sorted(shared),
+        "signal_terminal_count": sum(map(len, terminals.values())),
+        "local_stub_count": sum(n in shared for d in c.devices for n in d.pins.values()),
+        "junctions": junctions["after"],
+    }
+    return sch
 
 
 def render_hierarchy(design, *, time_limit=1.0, max_pages=64, bulk_rule=None):
     """Render each explicit instance scope; repeated environments reuse geometry.
 
-    No LLM calls or benchmark configuration changes. A bounded two-seed attempt
-    is followed by the existing label representation if routing is infeasible.
+    Pure macro pages use size-aware boxes and dedicated signal channels. Leaf
+    pages use a bounded two-seed attempt, followed by the existing label
+    representation if routing is infeasible. No LLM calls are made here.
     Failed pages retain their certificate and cannot certify the whole bundle.
     """
     if len(design.instances) > max_pages:
@@ -178,6 +296,10 @@ def render_hierarchy(design, *, time_limit=1.0, max_pages=64, bulk_rule=None):
         if cache_key in cache:
             sch = deepcopy(cache[cache_key])
             certificate = _evaluate_page(c, sch, cfg)
+        elif c.devices and all(d.kind == "subckt" for d in c.devices):
+            sch = _macro_page(c, cfg)
+            certificate = _evaluate_page(c, sch, cfg)
+            cache[cache_key] = deepcopy(sch)
         else:
             drawing = deepcopy(c)
             # choose_symbol's generic flag selects named pin geometry, while
@@ -196,9 +318,31 @@ def render_hierarchy(design, *, time_limit=1.0, max_pages=64, bulk_rule=None):
                 _electrical_symbols(sch, c)
                 certificate = _evaluate_page(c, sch, cfg)
             cache[cache_key] = deepcopy(sch)
+        before_cleanup = None
+        if certificate["verified"] and not view.visible_instances:
+            from .junctions import junction_report
+            from .wire_cleanup import cleanup_common_source_buses
+            cleaned, cleanup = cleanup_common_source_buses(c, sch)
+            if cleanup["n_changed"]:
+                # Both sides are checked after actual file serialization. The
+                # cleanup itself uses only physical wire/pin/dot connectivity.
+                after = _evaluate_page(c, cleaned, cfg)
+                junctions = junction_report(cleaned)
+                accepted = (after["verified"] and junctions["all_branches_marked"]
+                            and not (certificate["visible_full"] is True and after["visible_full"] is not True))
+                fields = ("verified", "visible_full", "crossings", "label_wire_syms", "bends", "wirelength", "area_per_dev")
+                cleanup.update(accepted=bool(accepted),
+                               before_metrics={k: certificate.get(k) for k in fields},
+                               after_metrics={k: after.get(k) for k in fields},
+                               junctions=junctions)
+                before_cleanup = deepcopy(sch)
+                if accepted:
+                    sch, certificate = cleaned, after
+            sch.meta["hierarchy_wire_cleanup"] = cleanup
         key = page_key(path)
         pages[key] = HierarchyPage(key, path, node.cell, c, sch,
-                                  {name: page_key(p) for name, p in view.visible_instances.items()}, certificate)
+                                  {name: page_key(p) for name, p in view.visible_instances.items()}, certificate,
+                                  before_cleanup)
     return HierarchyBundle(design, pages)
 
 

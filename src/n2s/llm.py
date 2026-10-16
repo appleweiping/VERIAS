@@ -16,10 +16,12 @@ import threading
 import time
 import urllib.error
 import urllib.request
+import uuid
 from pathlib import Path
 
 CACHE_DIR = Path(os.environ.get("N2S_CACHE", "/media/lenovo/data2/netlist2schematic/cache/llm"))
 LEDGER = Path(os.environ.get("N2S_LEDGER", "/media/lenovo/data2/netlist2schematic/cache/llm_ledger.jsonl"))
+ATTEMPT_LEDGER = Path(os.environ["N2S_ATTEMPT_LEDGER"]) if os.environ.get("N2S_ATTEMPT_LEDGER") else None
 _lock = threading.Lock()
 
 
@@ -111,12 +113,37 @@ class _key_lock:
         return False
 
 
+class LLMCallError(RuntimeError):
+    """Failed request retaining every attempted HTTP call, without credentials or response reasoning."""
+    def __init__(self, message, attempts):
+        super().__init__(message)
+        self.attempts = attempts
+        self.latency_total = time.time() - attempts[0]["started_at"] if attempts else 0.0
+
+
+def _attempt_event(record):
+    path = ATTEMPT_LEDGER or LEDGER.with_name(LEDGER.stem + "_attempts.jsonl")
+    path.parent.mkdir(parents=True, exist_ok=True)
+    data = (json.dumps(record, ensure_ascii=False) + "\n").encode("utf-8")
+    fd = os.open(path, os.O_WRONLY | os.O_CREAT | os.O_APPEND, 0o600)
+    try:
+        os.write(fd, data)
+    finally:
+        os.close(fd)
+
+
 def _call(model, messages, params, cp, tag, timeout, retries):
     url, key = _endpoint(model)
     body = {"model": model, "messages": messages, **params}
     last = None
+    attempts = []
     for attempt in range(retries):
         t0 = time.time()
+        event = {"attempt_id": uuid.uuid4().hex, "attempt": attempt + 1, "request_key": cp.stem,
+                 "model": model, "endpoint": url, "tag": tag, "started_at": t0,
+                 "timeout": timeout, "request_params": params}
+        _attempt_event(dict(event, event="start"))
+        terminal = False
         try:
             req = urllib.request.Request(url, data=json.dumps(body).encode(), method="POST",
                                          headers={"Authorization": "Bearer " + key, "Content-Type": "application/json"})
@@ -139,6 +166,12 @@ def _call(model, messages, params, cp, tag, timeout, retries):
                    "response_model": r.get("model"), "response_id": r.get("id"),
                    "request_metadata": {"endpoint": url, "model": model, "params": params},
                    "response_metadata": metadata}
+            completed = dict(event, event="finish", success=True, elapsed=lat,
+                             usage=usage, response_metadata=metadata)
+            _attempt_event(completed)
+            attempts.append(completed)
+            out["attempts"] = attempts
+            out["latency_total"] = time.time() - attempts[0]["started_at"]
             cp.parent.mkdir(parents=True, exist_ok=True)
             tmp = cp.with_name(f"{cp.name}.{os.getpid()}.{threading.get_ident()}.tmp")
             tmp.write_text(json.dumps(out, ensure_ascii=False), encoding="utf-8")
@@ -146,13 +179,23 @@ def _call(model, messages, params, cp, tag, timeout, retries):
             _ledger(model, usage, lat, tag, metadata)
             return out
         except urllib.error.HTTPError as e:
-            last = f"HTTP {e.code}: {e.read()[:300]!r}"
+            last = f"HTTP {e.code}"
+            failure = dict(event, event="finish", success=False, elapsed=time.time() - t0,
+                           error_type="HTTPError", http_status=e.code, usage=None)
             if e.code in (400, 401, 403, 404):
-                break
+                terminal = True
         except Exception as e:  # noqa: BLE001
-            last = repr(e)
+            if attempts and attempts[-1]["attempt_id"] == event["attempt_id"] and attempts[-1]["success"]:
+                raise LLMCallError("Provider responded but local persistence failed: " + type(e).__name__, attempts) from e
+            last = type(e).__name__
+            failure = dict(event, event="finish", success=False, elapsed=time.time() - t0,
+                           error_type=type(e).__name__, usage=None)
+        _attempt_event(failure)
+        attempts.append(failure)
+        if terminal or attempt + 1 >= retries:
+            break
         time.sleep(min(60, 2 ** attempt + random.random() * 2))
-    raise RuntimeError(f"LLM call failed ({model}): {last}")
+    raise LLMCallError(f"LLM call failed ({model}): {last}", attempts)
 
 
 def _ledger(model, usage, lat, tag, response_metadata=None):
