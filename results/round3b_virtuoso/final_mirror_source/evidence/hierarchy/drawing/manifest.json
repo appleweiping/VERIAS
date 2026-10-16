@@ -1,0 +1,234 @@
+{
+  "format": "n2s_explicit_hierarchy_v1",
+  "root": "top",
+  "source_stats": {
+    "root_cell": "top",
+    "definition_count": 3,
+    "instance_count": 4,
+    "max_instance_depth": 2,
+    "ordered_ports": [
+      "vin",
+      "out1",
+      "out2",
+      "vss"
+    ],
+    "global_nets": [
+      "0"
+    ],
+    "instances_per_definition": {
+      "divider": 2,
+      "middle": 2
+    },
+    "flat_device_count": 4
+  },
+  "pages": [
+    {
+      "key": "top",
+      "path": [],
+      "cell": "top",
+      "ordered_ports": [
+        "vin",
+        "out1",
+        "out2",
+        "vss"
+      ],
+      "port_map": {
+        "vin": "vin",
+        "out1": "out1",
+        "out2": "out2",
+        "vss": "vss"
+      },
+      "raw_overrides": {},
+      "effective_params": {},
+      "child_pages": {
+        "Xleft": "cell_13a5243f462c0d74c137",
+        "Xright": "cell_4e55605a095233a62d0c"
+      },
+      "verified": true,
+      "visible_full": null,
+      "routing": {
+        "physical_signal_nets": [
+          "vin",
+          "out1",
+          "out2"
+        ],
+        "local_named_nets": [
+          "vss"
+        ],
+        "signal_terminal_count": 4,
+        "local_stub_count": 2,
+        "junctions": {
+          "branches": [
+            {
+              "point": [
+                320,
+                226
+              ],
+              "degree": 3,
+              "nets": [
+                "vin"
+              ],
+              "marked": true
+            }
+          ],
+          "missing": [],
+          "conflicting_contacts": [],
+          "n_branches": 1,
+          "n_dots": 1,
+          "all_branches_marked": true
+        }
+      },
+      "wire_cleanup": null
+    },
+    {
+      "key": "cell_13a5243f462c0d74c137",
+      "path": [
+        "Xleft"
+      ],
+      "cell": "middle",
+      "ordered_ports": [
+        "a",
+        "b",
+        "vss"
+      ],
+      "port_map": {
+        "a": "vin",
+        "b": "out1",
+        "vss": "vss"
+      },
+      "raw_overrides": {},
+      "effective_params": {},
+      "child_pages": {
+        "Xstage": "cell_b587100976e403769300"
+      },
+      "verified": true,
+      "visible_full": null,
+      "routing": {
+        "physical_signal_nets": [
+          "a",
+          "b"
+        ],
+        "local_named_nets": [
+          "vss"
+        ],
+        "signal_terminal_count": 2,
+        "local_stub_count": 1,
+        "junctions": {
+          "branches": [],
+          "missing": [],
+          "conflicting_contacts": [],
+          "n_branches": 0,
+          "n_dots": 0,
+          "all_branches_marked": true
+        }
+      },
+      "wire_cleanup": null
+    },
+    {
+      "key": "cell_b587100976e403769300",
+      "path": [
+        "Xleft",
+        "Xstage"
+      ],
+      "cell": "divider",
+      "ordered_ports": [
+        "vin",
+        "vout",
+        "vss"
+      ],
+      "port_map": {
+        "vin": "vin",
+        "vout": "out1",
+        "vss": "vss"
+      },
+      "raw_overrides": {},
+      "effective_params": {},
+      "child_pages": {},
+      "verified": true,
+      "visible_full": true,
+      "routing": null,
+      "wire_cleanup": {
+        "changed": [],
+        "skipped": [],
+        "max_jog": 10.0,
+        "policy": "same-row matched common-source pair, existing pin-to-T polylines, geometric connectivity preserved",
+        "n_changed": 0
+      }
+    },
+    {
+      "key": "cell_4e55605a095233a62d0c",
+      "path": [
+        "Xright"
+      ],
+      "cell": "middle",
+      "ordered_ports": [
+        "a",
+        "b",
+        "vss"
+      ],
+      "port_map": {
+        "a": "vin",
+        "b": "out2",
+        "vss": "vss"
+      },
+      "raw_overrides": {},
+      "effective_params": {},
+      "child_pages": {
+        "Xstage": "cell_12ab513fb3b64ab51ec6"
+      },
+      "verified": true,
+      "visible_full": null,
+      "routing": {
+        "physical_signal_nets": [
+          "a",
+          "b"
+        ],
+        "local_named_nets": [
+          "vss"
+        ],
+        "signal_terminal_count": 2,
+        "local_stub_count": 1,
+        "junctions": {
+          "branches": [],
+          "missing": [],
+          "conflicting_contacts": [],
+          "n_branches": 0,
+          "n_dots": 0,
+          "all_branches_marked": true
+        }
+      },
+      "wire_cleanup": null
+    },
+    {
+      "key": "cell_12ab513fb3b64ab51ec6",
+      "path": [
+        "Xright",
+        "Xstage"
+      ],
+      "cell": "divider",
+      "ordered_ports": [
+        "vin",
+        "vout",
+        "vss"
+      ],
+      "port_map": {
+        "vin": "vin",
+        "vout": "out2",
+        "vss": "vss"
+      },
+      "raw_overrides": {},
+      "effective_params": {},
+      "child_pages": {},
+      "verified": true,
+      "visible_full": true,
+      "routing": null,
+      "wire_cleanup": {
+        "changed": [],
+        "skipped": [],
+        "max_jog": 10.0,
+        "policy": "same-row matched common-source pair, existing pin-to-T polylines, geometric connectivity preserved",
+        "n_changed": 0
+      }
+    }
+  ]
+}

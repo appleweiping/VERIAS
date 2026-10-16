@@ -1,0 +1,575 @@
+{
+  "id": "al_double_tail_sense_amplifier",
+  "n": 14,
+  "tier": "M",
+  "method": "anchor_v3",
+  "mix": "round3b-fixed",
+  "arm": "llm",
+  "seed_block": 0,
+  "n_stages": 2,
+  "J": 4,
+  "Jp": 4,
+  "G_nr": 0,
+  "X": 4,
+  "Lw": 0,
+  "B": 15,
+  "WL": 5420.0,
+  "area": 682000,
+  "hard": 0,
+  "K": 4,
+  "S": 13.102,
+  "verified": true,
+  "rung": 0,
+  "draw_hash": "28d4e107777a8c6aaa23a1e2a386d23436209dc0494e5e2eaae86bd66affbccd",
+  "label_rollbacks": [],
+  "arr_source": "common4",
+  "arr_key": "d82e0a6ba5742606",
+  "n_blocks": 1,
+  "stage": "arr",
+  "pl_hash": "86172e104aaf3c12",
+  "labels": [],
+  "n_arr": 19,
+  "n_eval": 24,
+  "n_leafsets": 8,
+  "n_leafspecs": 6,
+  "det_sum": 3.141,
+  "det_max": 1.807,
+  "t_eval_sum": 25.08,
+  "n_computed_engine": 24,
+  "tie_fired": false,
+  "n_tied": 5,
+  "n_tie_set": 4,
+  "dir_mirrored": false,
+  "dir_ok": true,
+  "n_refill_dup": 0,
+  "direction_normalization_report": {
+    "requested": false,
+    "applied": false,
+    "reason": "not_required"
+  },
+  "n_refill_short": 0,
+  "n_dup_eval": 0,
+  "pairs_hard_hash": "89ced17a63e4",
+  "pairs_soft_hash": "4f53cda18c2b",
+  "n_soft_edits": 0,
+  "t_first_verified": 1.363,
+  "constructive_leaves": 0,
+  "unique_target": 24,
+  "n_unique": 24,
+  "budget_complete": true,
+  "budget_status": "target_reached",
+  "max_attempts": 256,
+  "max_seconds": 900,
+  "n_attempts": 54,
+  "n_routed_requests": 24,
+  "n_eval_unique": 24,
+  "n_unique_drawings": 24,
+  "n_eval_arr": 8,
+  "n_eval_move": 6,
+  "n_eval_label": 10,
+  "selected_idx": 20,
+  "wall": 33.315,
+  "selection_quality": {
+    "policy": "r3b-bounded-visibility-v1",
+    "anchor": 20,
+    "limits": {
+      "J": 6,
+      "Lw": 2,
+      "area": 1364000,
+      "WL": 8330.0,
+      "B": 26.5
+    },
+    "min_hard": 0,
+    "verified": 24,
+    "bounded": 10,
+    "remaining": 5,
+    "visual_severe": 0,
+    "visual_warnings": 0
+  },
+  "llm_status": "ok",
+  "actual_eval_seconds": 25.08347470406443,
+  "raw_proposals": 3,
+  "validation_repairs": {
+    "unknown_stage": 0,
+    "dup_stage": 0,
+    "uncovered_stages": 0,
+    "split_unions": 0,
+    "unknown_block": 0,
+    "order_appended": 0,
+    "attach_rejected": 0,
+    "llm_hard_verdicts_dropped": 0,
+    "llm_new_pairs_dropped": 0,
+    "dropped_names": 0,
+    "invalid_reason": null,
+    "side_invalid": 0,
+    "attachment_precedence": 0,
+    "attachment_audit": [
+      {
+        "original_block": "B1",
+        "block": "B1",
+        "requested_attach_to": null,
+        "requested_side": null,
+        "effective_attach_to": null,
+        "effective_side": null,
+        "status": "not_requested",
+        "reason": "not_requested",
+        "reference_frame": "host_local_before_host_and_final_direction_mirroring",
+        "arrangements": [
+          {
+            "proposal": "primary",
+            "requested_fields": [
+              "order"
+            ],
+            "effective_location": "main",
+            "overridden_fields": [],
+            "precedence": "arrangement_fields",
+            "host_mirrored": null,
+            "side_after_host_mirror": null,
+            "final_direction_mirror": "recorded_in_row.planning_audit.direction_mirror_applied"
+          },
+          {
+            "proposal": "alternatives[0]",
+            "requested_fields": [
+              "order"
+            ],
+            "effective_location": "main",
+            "overridden_fields": [],
+            "precedence": "arrangement_fields",
+            "host_mirrored": null,
+            "side_after_host_mirror": null,
+            "final_direction_mirror": "recorded_in_row.planning_audit.direction_mirror_applied"
+          },
+          {
+            "proposal": "alternatives[1]",
+            "requested_fields": [
+              "order"
+            ],
+            "effective_location": "main",
+            "overridden_fields": [],
+            "precedence": "arrangement_fields",
+            "host_mirrored": null,
+            "side_after_host_mirror": null,
+            "final_direction_mirror": "recorded_in_row.planning_audit.direction_mirror_applied"
+          }
+        ]
+      },
+      {
+        "original_block": "B2",
+        "block": "B2",
+        "requested_attach_to": null,
+        "requested_side": null,
+        "effective_attach_to": null,
+        "effective_side": null,
+        "status": "not_requested",
+        "reason": "not_requested",
+        "reference_frame": "host_local_before_host_and_final_direction_mirroring",
+        "arrangements": [
+          {
+            "proposal": "primary",
+            "requested_fields": [
+              "order"
+            ],
+            "effective_location": "main",
+            "overridden_fields": [],
+            "precedence": "arrangement_fields",
+            "host_mirrored": null,
+            "side_after_host_mirror": null,
+            "final_direction_mirror": "recorded_in_row.planning_audit.direction_mirror_applied"
+          },
+          {
+            "proposal": "alternatives[0]",
+            "requested_fields": [
+              "order",
+              "mirror"
+            ],
+            "effective_location": "main",
+            "overridden_fields": [],
+            "precedence": "arrangement_fields",
+            "host_mirrored": null,
+            "side_after_host_mirror": null,
+            "final_direction_mirror": "recorded_in_row.planning_audit.direction_mirror_applied"
+          },
+          {
+            "proposal": "alternatives[1]",
+            "requested_fields": [
+              "order"
+            ],
+            "effective_location": "main",
+            "overridden_fields": [],
+            "precedence": "arrangement_fields",
+            "host_mirrored": null,
+            "side_after_host_mirror": null,
+            "final_direction_mirror": "recorded_in_row.planning_audit.direction_mirror_applied"
+          }
+        ]
+      }
+    ]
+  },
+  "geometry_duplicate_attempts": 14,
+  "budget_definition": "distinct placement/effective-label-set AND distinct routed drawing; invalid outcomes count",
+  "planning_audit": {
+    "model_plan_consulted": true,
+    "validated_proposals": [
+      {
+        "partition": [
+          [
+            "S1"
+          ],
+          [
+            "S2"
+          ]
+        ],
+        "titles": [
+          "input",
+          "output"
+        ],
+        "order": [
+          0,
+          1
+        ],
+        "top": [],
+        "bottom": [],
+        "mirror": [],
+        "satellites": [],
+        "col_mode": "free",
+        "source": "llm0",
+        "rank": 0,
+        "bsig": [
+          [
+            [
+              "0e696696f0e55457",
+              "0e696696f0e55457",
+              "81c2c061b8a1c8d4",
+              "81c2c061b8a1c8d4",
+              "be58028459c5f61a",
+              "be58028459c5f61a"
+            ]
+          ],
+          [
+            [
+              "1f6bf6d1f98322ad",
+              "1f6bf6d1f98322ad",
+              "5841af4017fdf911",
+              "5841af4017fdf911",
+              "cb0e47209553a587",
+              "cb0e47209553a587",
+              "f68a08b6efe0b7de",
+              "f68a08b6efe0b7de"
+            ]
+          ]
+        ]
+      },
+      {
+        "partition": [
+          [
+            "S1"
+          ],
+          [
+            "S2"
+          ]
+        ],
+        "titles": [
+          "input",
+          "output"
+        ],
+        "order": [
+          0,
+          1
+        ],
+        "top": [],
+        "bottom": [],
+        "mirror": [
+          1
+        ],
+        "satellites": [],
+        "col_mode": "free",
+        "source": "llm1",
+        "rank": 1,
+        "bsig": [
+          [
+            [
+              "0e696696f0e55457",
+              "0e696696f0e55457",
+              "81c2c061b8a1c8d4",
+              "81c2c061b8a1c8d4",
+              "be58028459c5f61a",
+              "be58028459c5f61a"
+            ]
+          ],
+          [
+            [
+              "1f6bf6d1f98322ad",
+              "1f6bf6d1f98322ad",
+              "5841af4017fdf911",
+              "5841af4017fdf911",
+              "cb0e47209553a587",
+              "cb0e47209553a587",
+              "f68a08b6efe0b7de",
+              "f68a08b6efe0b7de"
+            ]
+          ]
+        ]
+      },
+      {
+        "partition": [
+          [
+            "S1"
+          ],
+          [
+            "S2"
+          ]
+        ],
+        "titles": [
+          "input",
+          "output"
+        ],
+        "order": [
+          1,
+          0
+        ],
+        "top": [],
+        "bottom": [],
+        "mirror": [],
+        "satellites": [],
+        "col_mode": "free",
+        "source": "llm2",
+        "rank": 2,
+        "bsig": [
+          [
+            [
+              "0e696696f0e55457",
+              "0e696696f0e55457",
+              "81c2c061b8a1c8d4",
+              "81c2c061b8a1c8d4",
+              "be58028459c5f61a",
+              "be58028459c5f61a"
+            ]
+          ],
+          [
+            [
+              "1f6bf6d1f98322ad",
+              "1f6bf6d1f98322ad",
+              "5841af4017fdf911",
+              "5841af4017fdf911",
+              "cb0e47209553a587",
+              "cb0e47209553a587",
+              "f68a08b6efe0b7de",
+              "f68a08b6efe0b7de"
+            ]
+          ]
+        ]
+      }
+    ],
+    "initial_pairs_hard_hash": "89ced17a63e4",
+    "initial_pairs_soft_hash": "4f53cda18c2b",
+    "initial_pair_edits": [],
+    "direction": {
+      "seeds": [
+        "MIN_N",
+        "MIN_P"
+      ],
+      "sinks": [
+        "MINV_P_N",
+        "MINV_P_P",
+        "MINV_N_N",
+        "MINV_N_P",
+        "MRESET_N",
+        "MRESET_P"
+      ],
+      "source": "llm"
+    },
+    "semantic_order": {
+      "MTAIL_1": 0,
+      "MTAIL_2": 0,
+      "MIN_N": 0,
+      "MIN_P": 0,
+      "MLOAD_N": 0,
+      "MLOAD_P": 0,
+      "MINV_P_N": 1,
+      "MINV_P_P": 1,
+      "MINV_N_N": 1,
+      "MINV_N_P": 1,
+      "MRESET_N": 1,
+      "MRESET_P": 1,
+      "MTAIL_P_1": 1,
+      "MTAIL_P_2": 1
+    },
+    "direction_mirror_applied": false,
+    "selected_source": "common4",
+    "selected_pair_edits": [],
+    "model_source_unique_candidates": 2,
+    "model_source_attempts": [
+      {
+        "attempt": 19,
+        "stage": "arr",
+        "source": "llm0",
+        "parent": null,
+        "input_key": "('arr', ((('S1',), ('S2',)), (0, 1), (), (), (), (), 'free', '89ced17a63e4', '4f53cda18c2b', 0))",
+        "labels": [],
+        "proxy_only": false,
+        "status": "duplicate_input",
+        "elapsed": 0.00013595802010968328
+      },
+      {
+        "attempt": 20,
+        "stage": "arr",
+        "source": "llm0",
+        "parent": null,
+        "input_key": "('arr', ((('S1',), ('S2',)), (0, 1), (), (), (), (), 'free', '89ced17a63e4', '4f53cda18c2b', 1))",
+        "labels": [],
+        "proxy_only": false,
+        "status": "duplicate_input",
+        "elapsed": 8.551101200282574e-05
+      },
+      {
+        "attempt": 21,
+        "stage": "arr",
+        "source": "llm1",
+        "parent": null,
+        "input_key": "('arr', ((('S1',), ('S2',)), (0, 1), (), (), (1,), (), 'free', '89ced17a63e4', '4f53cda18c2b', 0))",
+        "labels": [],
+        "proxy_only": false,
+        "placement_hash": "ef3570682fc5ac78",
+        "hard_hash": "89ced17a63e4",
+        "soft_hash": "4f53cda18c2b",
+        "pair_edits": [],
+        "seed": 0,
+        "draw_hash": "b5853a3593952e00",
+        "verified": true,
+        "J": 4,
+        "effective_labels": [],
+        "visual_severe": 0,
+        "visual_warnings": 0,
+        "status": "unique_evaluated",
+        "candidate": 1,
+        "elapsed": 1.3689699830138125
+      },
+      {
+        "attempt": 22,
+        "stage": "arr",
+        "source": "llm1",
+        "parent": null,
+        "input_key": "('arr', ((('S1',), ('S2',)), (0, 1), (), (), (1,), (), 'free', '89ced17a63e4', '4f53cda18c2b', 1))",
+        "labels": [],
+        "proxy_only": false,
+        "placement_hash": "ef3570682fc5ac78",
+        "hard_hash": "89ced17a63e4",
+        "soft_hash": "4f53cda18c2b",
+        "pair_edits": [],
+        "seed": 1,
+        "status": "duplicate_geometry",
+        "elapsed": 0.000609801965765655
+      },
+      {
+        "attempt": 23,
+        "stage": "arr",
+        "source": "llm2",
+        "parent": null,
+        "input_key": "('arr', ((('S1',), ('S2',)), (1, 0), (), (), (), (), 'free', '89ced17a63e4', '4f53cda18c2b', 0))",
+        "labels": [],
+        "proxy_only": false,
+        "placement_hash": "cf68b46674f3c79d",
+        "hard_hash": "89ced17a63e4",
+        "soft_hash": "4f53cda18c2b",
+        "pair_edits": [],
+        "seed": 0,
+        "draw_hash": "78570ce06e6028d1",
+        "verified": true,
+        "J": 6,
+        "effective_labels": [],
+        "visual_severe": 0,
+        "visual_warnings": 0,
+        "status": "unique_evaluated",
+        "candidate": 2,
+        "elapsed": 1.1540224310010672
+      },
+      {
+        "attempt": 24,
+        "stage": "arr",
+        "source": "llm2",
+        "parent": null,
+        "input_key": "('arr', ((('S1',), ('S2',)), (1, 0), (), (), (), (), 'free', '89ced17a63e4', '4f53cda18c2b', 1))",
+        "labels": [],
+        "proxy_only": false,
+        "placement_hash": "cf68b46674f3c79d",
+        "hard_hash": "89ced17a63e4",
+        "soft_hash": "4f53cda18c2b",
+        "pair_edits": [],
+        "seed": 1,
+        "status": "duplicate_geometry",
+        "elapsed": 0.0006107559893280268
+      }
+    ],
+    "interpretation": "Validated fields and actual candidate survival; validation alone is not evidence of geometric influence."
+  },
+  "exact_bound": true,
+  "interface_complete": true,
+  "exact_attr": true,
+  "verify_undecided": false,
+  "issues": "",
+  "issue_details": [],
+  "input_complete": true,
+  "visible_full": true,
+  "lint_clean": true,
+  "attr_total": 70,
+  "attr_preserved": 70,
+  "ref_total": 0,
+  "ref_preserved": 0,
+  "ctx_total": 0,
+  "ctx_preserved": 0,
+  "visual_severe": 0,
+  "visual_warnings": 0,
+  "visual_details": [],
+  "engine": "r3-arrangement",
+  "verification_contract": "name-bound+attributes+cards+visible",
+  "input_sha256": "db99023e2d59384bd9f6c2b714472807fbbdd535d6b4d9ebcbc7612530368994",
+  "llm_soft_pairs": "independent_control_shared_legal_soft_search",
+  "soft_edit_budget": null,
+  "hard_pair_hash": "89ced17a63e4",
+  "control_pair_edits": [],
+  "requested_pair_edits": [],
+  "proposal_slots": 3,
+  "proposal_status": "ok",
+  "plan_field_consumption": {
+    "blocks.stages;primary;alternatives": "arrangement partition/order/bands/mirror",
+    "blocks.attach_to;blocks.side": "satellite placement when validated",
+    "signal_in;signal_out": "final direction normalization when valid",
+    "primary.order": "semantic candidate tie-break",
+    "pair_verdicts": "model initial proposal soft constraints; independent shared legal soft-edit search in both arms",
+    "function;blocks.function;port_roles": "diagnostic only"
+  },
+  "model_conditioned_control": false,
+  "llm_model": "deepseek-flash",
+  "llm_prompt_sha256": "d6e0f6ecbccd7c28073cb39c00b41d2cb923286d701336206b0c90aa3066c3f8",
+  "llm_usage": {
+    "in": 1477,
+    "out": 6986
+  },
+  "llm_latency": 41.65740752220154,
+  "llm_cached": false,
+  "llm_live_calls": 1,
+  "presentation": {
+    "file": "al_double_tail_sense_amplifier__anchor_v3__s0.display.drawio",
+    "ok": true,
+    "verified": true,
+    "visible_full": true,
+    "visual_severe": 0,
+    "visual_warnings": 0,
+    "crossings": 4,
+    "label_wire_syms": 0,
+    "wirelength": 5420.0,
+    "output_sha256": "cf2e5af384fd6531e276c33a66c14d75f516f799b2db75f7e13fe3d132b23cfb"
+  },
+  "in_memory_verified": true,
+  "raw_file_sha256": "28d4e107777a8c6aaa23a1e2a386d23436209dc0494e5e2eaae86bd66affbccd",
+  "display_file_sha256": "cf2e5af384fd6531e276c33a66c14d75f516f799b2db75f7e13fe3d132b23cfb",
+  "display_verified": true,
+  "display_visible_full": true,
+  "display_visual_severe": 0,
+  "display_visual_warnings": 0,
+  "group": "primary",
+  "expected_unique": 24,
+  "api_calls_during_search": 0,
+  "source_manifest_sha256": "afae227eb47f17763db459bc9aacd3b152374a53209ac0b06411ed77739d3efe",
+  "source_request_sha256": "d6e0f6ecbccd7c28073cb39c00b41d2cb923286d701336206b0c90aa3066c3f8"
+}

@@ -1,0 +1,156 @@
+{
+  "gy": 307,
+  "ay": 251,
+  "before": {
+    "visual_severe": 3,
+    "visual_warnings": 0,
+    "visual_details": [
+      {
+        "cell": "m",
+        "line": 0,
+        "text": "MP2",
+        "box": [
+          292.0,
+          272.0,
+          313.6,
+          286.4
+        ],
+        "severity": "severe",
+        "reasons": [
+          "G4: nearer to another symbol (margin -2.0 px < 4)"
+        ]
+      },
+      {
+        "cell": "m",
+        "line": 1,
+        "text": "pmos_rvt",
+        "box": [
+          292.0,
+          286.4,
+          349.6,
+          300.79999999999995
+        ],
+        "severity": "severe",
+        "reasons": [
+          "G4: nearer to another symbol (margin -2.0 px < 4)"
+        ]
+      },
+      {
+        "cell": "m",
+        "line": 2,
+        "text": "nf=16",
+        "box": [
+          292.0,
+          300.8,
+          328.0,
+          315.2
+        ],
+        "severity": "severe",
+        "reasons": [
+          "G4: nearer to another symbol (margin -2.0 px < 4)",
+          "G5: collides with symbol rail"
+        ]
+      }
+    ]
+  },
+  "after": {
+    "visual_severe": 2,
+    "visual_warnings": 2,
+    "visual_details": [
+      {
+        "cell": "m",
+        "line": 0,
+        "text": "MP2",
+        "box": [
+          292.0,
+          260.0,
+          313.6,
+          274.4
+        ],
+        "severity": "severe",
+        "reasons": [
+          "G4: nearer to another symbol (margin 1.8 px < 4)",
+          "G5: collides with text of note"
+        ]
+      },
+      {
+        "cell": "m",
+        "line": 1,
+        "text": "pmos_rvt",
+        "box": [
+          292.0,
+          274.4,
+          349.6,
+          288.79999999999995
+        ],
+        "severity": "warning",
+        "reasons": [
+          "G4: nearer to another symbol (margin 1.8 px < 4)"
+        ]
+      },
+      {
+        "cell": "m",
+        "line": 2,
+        "text": "nf=16",
+        "box": [
+          292.0,
+          288.8,
+          328.0,
+          303.2
+        ],
+        "severity": "warning",
+        "reasons": [
+          "G4: nearer to another symbol (margin 1.8 px < 4)"
+        ]
+      },
+      {
+        "cell": "note",
+        "line": 0,
+        "text": "NODE",
+        "box": [
+          294.0,
+          255.0,
+          320.4,
+          268.2
+        ],
+        "severity": "severe",
+        "reasons": [
+          "G5: collides with text of m"
+        ]
+      }
+    ]
+  },
+  "introduced": {
+    "note": [
+      [
+        0,
+        [
+          "G5: collides with text of m"
+        ]
+      ]
+    ]
+  },
+  "refinement": {
+    "max_shift": 12,
+    "changes": [
+      {
+        "cell": "m",
+        "dy": -12,
+        "before": [
+          3,
+          3
+        ],
+        "after": [
+          2,
+          4
+        ]
+      }
+    ],
+    "final_score": [
+      2,
+      4
+    ],
+    "wire_geometry_changed": false
+  }
+}
+attrs-vs-file {"actual": [292.0, 266.0, 349.6, 309.2], "helper": [292.0, 284.0, 349.6, 327.2], "stored_scene": true}

@@ -1,0 +1,14 @@
+{
+  "checked_date": "2026-10-16",
+  "source": "https://api-docs.deepseek.com/quick_start/pricing",
+  "request_model": "deepseek-flash",
+  "documented_alias_target": "DeepSeek-V4.1-Flash",
+  "response_model_policy": "Preserve provider-returned response.model; the documented alias target is not a server build ID.",
+  "usd_per_million_tokens": {
+    "off_peak": {"input_cache_hit": 0.003, "input_cache_miss": 0.15, "output": 0.6},
+    "peak": {"input_cache_hit": 0.006, "input_cache_miss": 0.3, "output": 1.2}
+  },
+  "peak_utc_hours": "01:00-04:00 and 06:00-10:00, weekdays excluding Chinese public holidays",
+  "estimate_policy": "Use both rate cards as a documented lower/upper range with returned cache-hit/miss usage where available. This is an estimate, not account billing; unknown configured client prices remain null.",
+  "current_experiment_mode": {"thinking": "enabled", "reasoning_effort": "high", "max_tokens": 16384}
+}

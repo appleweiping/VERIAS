@@ -1,10 +1,104 @@
-# ANCHOR integration status — 2026-10-15
+# ANCHOR integration status — 2026-10-16
 
 The current user request takes priority over the older research schedule: finish and verify the framework, test
 DeepSeek on a practical representative subset of ALIGN-public/examples, and synchronize local/GitHub/server.
 Do not automatically expand this effort to NSX or AnalogGenie experiments or optimize on test results.
 
-## Starting state
+## Current R3b production state
+
+The implementation is frozen at `825cbc25dd5df3b630c17757b33f57cf19bdf862`. The complete final selection passed
+**1004 tests, 2 unchanged legacy skips and 1 XPASS, with no failures**, in 345.59 seconds. This is one complete
+run, not combined counts from separate runs. Source hashes, logs and the command
+`bash scripts/server/verify_round3b.sh . /new/acceptance` are in
+[the acceptance record](results/round3b_acceptance/README.md).
+
+The current entry point is `scripts/run_align_final.py`; programmatic callers pass an explicit `UniqueBudget`
+and `n2s.selection_quality.filter_candidates` to `n2s.search.run_arrangement`. Omitting the new budget preserves
+the historical R3 runner, so old tables are not silently reinterpreted under a new search policy.
+
+The budget now counts actual distinct routed outcomes: a new placement/effective-label-set key **and** a new
+drawing hash are required. Input deduplication retains actual stage bindings, hard/soft constraint fingerprints
+and seed. Failed-verification distinct outcomes still consume work; duplicates and proxy-only work are separately
+logged. Both primary arms target 24 unique outcomes, with 256 attempts, a 900-second admission boundary and a
+1020-second process deadline. Exhaustion is reported; only pairs where both arms complete and verify qualify as
+equal-budget comparisons. The strong control does not load a model plan or use model-selected pair counts,
+ordering or direction. Both arms share the same legal refill/move/label space and protected constraints.
+
+Electrical preservation and geometric quality remain separate. `verified` checks the actual saved file's
+input completeness, bound devices/ports/rails, attributes, references, cards and semantic text.
+`visible_full` and the severe/warning diagnostics report actual text geometry under unchanged G1–G6 thresholds.
+The shared quality filter permits only preregistered increases relative to the K/S anchor (J, labels, area,
+wire length and bends) before preferring fewer severe defects. The bounded text-only refinement moves no
+device, pin, wire or junction and cannot introduce a new failure on another text cell. The actual-file
+counterexample and focused repair tests are retained in `results/round3b_text_refinement`.
+
+The explicit public ALIGN `vco_dtype_12_hierarchical` now passes **27/27 saved pages, 27/27 full visibility,
+and reconstructed parent-child composition**: 4 original definitions, 26 child instances, 144 transistor leaves
+and 27 ordered top ports. Macro signal nets use real channels; supply/bias/clock stubs remain explicitly named.
+Deleting a signal branch or adding a false crossing dot fails. The final `vco_flat_buses` output also makes the
+common-source buses on all 8 repeated `diff2sing_v1` leaf pages literally horizontal, with devices, pins and
+junction dots unchanged. All 27 pages, full visibility and composition pass after that wire cleanup.
+See `results/round3b_hierarchy/README.md`; earlier guard-only, 24/27 and rejected route-padding trials remain archived.
+
+Actual native hierarchy evidence now covers three levels, 5 saved xschem cells and 12 flattened devices, including
+repeated local scopes and differing effective resistor overrides. Native netlist attributes and ordered interfaces
+pass; Netgen reports MATCH against the resolved numeric source, while its raw symbolic-hierarchy mismatch remains
+documented. Original symbolic hierarchy versus actual xschem netlist agrees on **1,151 DC/AC/transient values**
+with explicit level-1 MOS models, maximum normalized error 0, no surrogate substitution. A resistor-value edit
+and a deleted top port are rejected. See `results/round3b_native/README.md`. This is not real-PDK acceptance.
+
+The Virtuoso backend now adapts measured pin/bbox geometry through local placement and routing instead of demanding
+an exact rigid fit to draw.io symbols. Measurement import, actual DB pin/master auditing, source-context sidecars
+and a strict external-netlist interface are implemented. Final-source flat and 5-page hierarchy handoff packages
+pass source-drawing and offline geometry gates (`results/round3b_virtuoso/final_mirror_source`); the hierarchy explicitly
+uses a named-stub fallback for top `vss`. Masters are labelled synthetic fixtures. The new environment check still
+finds no configured Virtuoso/PDK/netlister: **native execution and native netlist verification remain not run**.
+
+## Formal R3b model comparison — `formal_v4` complete
+
+The fixed protocol is `results/round3b_final/PREREGISTRATION.md`. The formal **48 primary jobs**
+(12 inputs × seeds 0/100 × model/control) and **12 rule-default diagnostics are complete** on the frozen engine.
+All 48 primary jobs reached N=24 unique outcomes and pass actual raw/display preservation and full visibility.
+All 12 defaults preserve the design; 11/12 pass full visibility. The independent audit of their 120 raw/display
+files gives 120 verified, 118 fully visible and 60/60 display junction checks passed. Both non-visible files are
+the default filter copies with three severe text-ownership failures each.
+The explicit model configuration is `deepseek-flash`, thinking enabled, high effort, 16384 output-token cap.
+Two layout seeds share one frozen model response per circuit; they do not measure response-sampling variation.
+Failed plans, exhausted budgets and failed files remain in coverage denominators. The separate latency allowance
+is bounded and must not be presented as equal end-to-end wall time.
+
+All twelve responses are fresh under the corrected production satellite contract: ten valid plans and two
+length-truncated failures. Attachments accept only host-local left/right (L/R), before host/final mirroring;
+top/bottom is an independent band choice. Invalid sides reject the attachment, preserve valid bands, and retain
+raw/effective interpretation and precedence in plan/row repair audits. The actual placement and serialization
+regressions are in `results/round3b_side_contract`.
+
+Across 24 equal-budget pairs, DeepSeek/strong-control mean J is **4.833/4.958**, with **4 wins, 19 ties and 1 loss**.
+Final display bends are **34.417/32.500**; mean search wall time is **94.043/94.415 seconds**, excluding model HTTP
+time. The small timing difference is not a speed claim. This is a modest, case-dependent geometric benefit,
+not general model superiority or measured comprehension. The strong filter's chosen 20 labels also illustrate
+the trade between the frozen J objective and connection-tracing burden; full visibility alone does not settle it.
+
+All six extra-budget no-model jobs executed and pass raw/display preservation and visibility. Both 5T jobs
+exhausted the attempt cap at 44/48; the other four reached 48. Extra-budget ring J is 0/1 versus model 1/2;
+linear equalizer is 1/0 versus model 1/2. This supplement grants a routing-time allowance rather than identical
+end-to-end wall time and remains separate from the primary comparison.
+
+The independent `CONSUMPTION_AUDIT_v4.json` checks all 48 primary traces and actual-file hashes: the 23 valid
+proposals yield 54 model-source unique candidates, with 30 geometry-duplicate and 8 input-duplicate attempts.
+Eight model-arm final drawings have model-proposal ancestry. Model direction is used in 14 rows and semantic
+tie-breaking changes the selected drawing in two; these are consumption facts, not isolated causal gains.
+All original soft-pair verdict lists are empty, so model soft-edit benefit remains untested. No plan/trace/file
+consistency failure was found. One unknown SC-DC stage is explicitly dropped; side/precedence repairs are zero.
+
+The interrupted `formal_v2` renderer trial and `formal_v3` attachment trial remain diagnostic archives, excluded
+from the final primary table. Their rows and prior responses are not reused. See the
+[reviewed final report](results/round3b_final/REVIEWED_RESULTS.md) and [reproduction commands](results/round3b_final/RUN.md).
+Previous R3 diagnoses and repairs, fixed-DEV4 work, and the R2 paper tables are historical evidence, not the final
+R3b model comparison. The following sections
+preserve that historical integration record.
+
+## Historical R3 starting state
 
 Local main, origin/main and the server checkout all started at `1880d4c`. Main had merged FE1, DATA and EVAL-A;
 eight substantial implementation branches were still separate. The old main pipeline therefore still used the
@@ -21,7 +115,7 @@ file verification, visible attribute rendering, conflict-resolved recognition, h
 xschem/SPICE export and edit/reverify utilities. A production arrangement-search bridge replaces the probe's
 topology-only acceptance with the full r3 contract. Round-2 reproduction remains explicitly separate.
 
-## Verified implementation
+## Historical R3 implementation and acceptance
 
 The production path is `scripts/run_align_deepseek.py` -> `n2s.search.run_arrangement` -> the arrangement engine
 with `production=True` -> round-3 drawing and saved-file verification. This is distinct from the old round-2
@@ -50,14 +144,15 @@ The actual xschem -> native netlist round trip passes the full preservation chec
 explicit level-1 MOS model circuit agrees at 639 DC/AC/transient values in ngspice; a changed resistor is detected.
 This is model-limited independent EDA evidence, not real-PDK validation. See `results/round3_native`.
 
-## Explicit hierarchy and native backend
+## Historical R3 hierarchy and native backend
 
 `n2s.design_hierarchy` preserves original definitions, ordered interfaces, paths, local/global nets, defaults and
 instance overrides independently from inferred functional groups. Nested/repeated scope and controlled expansion
 tests pass. The small five-page hierarchy passes actual saved-page extraction and reconstructed whole-circuit
 verification. ALIGN VCO preserves 4 definitions, 26 child instances and 144 flattened devices; its source-scope
-audit passes, while its full drawing remains unverified because 3 of 27 macro/leaf pages fail routing/binding.
-The other 24 pages pass. This limitation is retained in `results/round3_hierarchy`, not hidden by a partial score.
+audit passed, while that stage's drawing remained unverified because 3 of 27 macro/leaf pages failed routing/binding.
+The other 24 pages passed. That historical limitation remains in `results/round3_hierarchy`; the current 27/27
+result is separately documented above.
 
 `n2s.eda.virtuoso` and `scripts/export_virtuoso.py` deliver portable electrical/geometry data, explicit mapping
 templates, native SKILL generation, hierarchy references and a post-check database audit. Small flat and five-cell
@@ -66,7 +161,7 @@ have not run**: the user confirms no Virtuoso/PDK/license environment is availab
 fits, property/CDF maps and lab netlisting must be supplied; unsupported native context is rejected explicitly.
 See `docs/VIRTUOSO_PROTOTYPE.md`. xschem results do not replace this acceptance.
 
-## DeepSeek experiment
+## Historical R3 DeepSeek experiment
 
 The frozen experiment is complete: 80 search rows, 12 one-shot rule diagnostics and 6 latency-allowance rows.
 The reviewed interpretation is in `results/round3_align_deepseek/REVIEWED_RESULTS.md`, with per-circuit CSVs,
@@ -100,7 +195,7 @@ Actual evaluation counts and exhaustion are recorded, not assumed equal. A rule-
 fixed development cases with latency-derived extra no-LLM budget are reported separately. This is familiar-source
 engineering acceptance, not unseen-source generalization or a professional comprehension experiment.
 
-## Final source compatibility and mentor display requirements
+## Historical R3 source compatibility and mentor display requirements
 
 The current-source production closure is complete: independent strong no-LLM search regenerates the same
 preselected twelve ALIGN inputs, and three paired DeepSeek/twin cases exercise valid current-context plans.
@@ -146,5 +241,9 @@ Push reviewed commits only after checks, without force or reset. Do not overwrit
 A four-hour app heartbeat is configured but is currently `PAUSED`; this session performs explicit synchronization.
 Its paused state is preserved. Credentials remain in the existing ignored environment configuration.
 
-The completed bounded stage is frozen as `freeze-r3-align-20261015`. Subsequent mentor datasets and actual
-Virtuoso/PDK execution are separate validation work, not prerequisites silently claimed complete here.
+The preceding bounded R3 stage is frozen as `freeze-r3-align-20261015`. R3b uses its own source/request manifest
+at implementation `825cbc2` and does not overwrite that experiment. The completed run is `formal_v4` under
+`/media/lenovo/data2/netlist2schematic/r3/codex_20261015b/experiment`; its own archived runtime, input hashes and
+request hashes govern reproduction. Native tool recovery is documented in `results/round3b_environment`.
+Actual Virtuoso/PDK execution remains separate validation work, not
+a prerequisite silently claimed complete here.

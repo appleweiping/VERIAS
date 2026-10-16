@@ -1,0 +1,160 @@
+{
+  "source_commit": "825cbc25dd5df3b630c17757b33f57cf19bdf862",
+  "new_api_calls": 0,
+  "candidate_search_runs": 0,
+  "files": 120,
+  "groups": [
+    {
+      "group": "default",
+      "display": false,
+      "planned": 12,
+      "present": 12,
+      "verified": 12,
+      "visible_full": 11,
+      "severe_free": 11
+    },
+    {
+      "group": "default",
+      "display": true,
+      "planned": 12,
+      "present": 12,
+      "verified": 12,
+      "visible_full": 11,
+      "severe_free": 11
+    },
+    {
+      "group": "primary",
+      "display": false,
+      "planned": 48,
+      "present": 48,
+      "verified": 48,
+      "visible_full": 48,
+      "severe_free": 48
+    },
+    {
+      "group": "primary",
+      "display": true,
+      "planned": 48,
+      "present": 48,
+      "verified": 48,
+      "visible_full": 48,
+      "severe_free": 48
+    }
+  ],
+  "display_junction_pass": 60,
+  "visual_warning_lines": 0.0,
+  "visibility_failures": [
+    {
+      "id": "al_switched_capacitor_filter",
+      "method": "rule_default",
+      "seed": 0,
+      "file": "default/artifacts/al_switched_capacitor_filter__rule_default__s0.display.drawio",
+      "verified": true,
+      "visual_severe": 3,
+      "visual_warnings": 0,
+      "details": [
+        {
+          "cell": "dev_m12",
+          "line": 0,
+          "text": "m12",
+          "box": [
+            326.4,
+            634.0,
+            348.0,
+            648.4
+          ],
+          "severity": "severe",
+          "reasons": [
+            "G4: nearer to another symbol (margin -2.0 px < 4)"
+          ]
+        },
+        {
+          "cell": "dev_m12",
+          "line": 1,
+          "text": "nmos_rvt nfin=6",
+          "box": [
+            240.0,
+            648.4,
+            348.0,
+            662.8
+          ],
+          "severity": "severe",
+          "reasons": [
+            "G4: nearer to another symbol (margin -2.0 px < 4)"
+          ]
+        },
+        {
+          "cell": "dev_m12",
+          "line": 2,
+          "text": "nf=2",
+          "box": [
+            319.2,
+            662.8,
+            348.0,
+            677.1999999999999
+          ],
+          "severity": "severe",
+          "reasons": [
+            "G4: nearer to another symbol (margin -2.0 px < 4)"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "al_switched_capacitor_filter",
+      "method": "rule_default",
+      "seed": 0,
+      "file": "default/artifacts/al_switched_capacitor_filter__rule_default__s0.drawio",
+      "verified": true,
+      "visual_severe": 3,
+      "visual_warnings": 0,
+      "details": [
+        {
+          "cell": "dev_m12",
+          "line": 0,
+          "text": "m12",
+          "box": [
+            326.4,
+            634.0,
+            348.0,
+            648.4
+          ],
+          "severity": "severe",
+          "reasons": [
+            "G4: nearer to another symbol (margin -2.0 px < 4)"
+          ]
+        },
+        {
+          "cell": "dev_m12",
+          "line": 1,
+          "text": "nmos_rvt nfin=6",
+          "box": [
+            240.0,
+            648.4,
+            348.0,
+            662.8
+          ],
+          "severity": "severe",
+          "reasons": [
+            "G4: nearer to another symbol (margin -2.0 px < 4)"
+          ]
+        },
+        {
+          "cell": "dev_m12",
+          "line": 2,
+          "text": "nf=2",
+          "box": [
+            319.2,
+            662.8,
+            348.0,
+            677.1999999999999
+          ],
+          "severity": "severe",
+          "reasons": [
+            "G4: nearer to another symbol (margin -2.0 px < 4)"
+          ]
+        }
+      ]
+    }
+  ]
+}

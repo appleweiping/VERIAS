@@ -1,0 +1,477 @@
+{
+  "schema": "n2s.native-design.v1",
+  "top": "top",
+  "units": "schematic_px_y_down",
+  "native_validation": "not_run",
+  "cells": {
+    "top": {
+      "name": "flat",
+      "devices": [
+        {
+          "name": "V1",
+          "kind": "vsrc",
+          "model": "",
+          "pins": {
+            "p": "vin",
+            "n": "vss"
+          },
+          "pin_positions": {
+            "p": [
+              120.00000000000001,
+              230.00000000000003
+            ],
+            "n": [
+              120.00000000000001,
+              310.00000000000006
+            ]
+          },
+          "params": {
+            "value": "1.8"
+          },
+          "refs": {},
+          "source_params": {
+            "value": "1.8"
+          },
+          "path": [
+            "V1"
+          ],
+          "child_cell": null,
+          "drawing_geometry": {
+            "bbox": [
+              100.0,
+              240.0,
+              140.0,
+              300.0
+            ],
+            "flipH": false,
+            "flipV": false,
+            "symbol": "vsrc"
+          },
+          "visible_text": "V1\n1.8",
+          "native_placement": {
+            "origin": [
+              1.2000000000000002,
+              -2.3000000000000003
+            ],
+            "orientation": "R270",
+            "bbox": [
+              1.0000000000000002,
+              -3.2,
+              1.4000000000000001,
+              -2.2
+            ],
+            "pins": {
+              "p": [
+                1.2000000000000002,
+                -2.3000000000000003
+              ],
+              "n": [
+                1.2000000000000002,
+                -3.1000000000000005
+              ]
+            }
+          }
+        },
+        {
+          "name": "R1",
+          "kind": "res",
+          "model": "",
+          "pins": {
+            "p": "vin",
+            "n": "vout"
+          },
+          "pin_positions": {
+            "p": [
+              80.0,
+              110.0
+            ],
+            "n": [
+              160.0,
+              110.0
+            ]
+          },
+          "params": {
+            "value": "1k"
+          },
+          "refs": {},
+          "source_params": {
+            "value": "1k"
+          },
+          "path": [
+            "R1"
+          ],
+          "child_cell": null,
+          "drawing_geometry": {
+            "bbox": [
+              90.0,
+              100.0,
+              150.0,
+              120.0
+            ],
+            "flipH": false,
+            "flipV": false,
+            "symbol": "res_h"
+          },
+          "visible_text": "R1\n1k",
+          "native_placement": {
+            "origin": [
+              0.8,
+              -1.1
+            ],
+            "orientation": "R0",
+            "bbox": [
+              0.7000000000000001,
+              -1.3,
+              1.7000000000000002,
+              -0.9000000000000001
+            ],
+            "pins": {
+              "p": [
+                0.8,
+                -1.1
+              ],
+              "n": [
+                1.6,
+                -1.1
+              ]
+            }
+          }
+        },
+        {
+          "name": "R2",
+          "kind": "res",
+          "model": "",
+          "pins": {
+            "p": "vout",
+            "n": "vss"
+          },
+          "pin_positions": {
+            "p": [
+              280.0,
+              230.00000000000003
+            ],
+            "n": [
+              280.0,
+              310.00000000000006
+            ]
+          },
+          "params": {
+            "value": "2k"
+          },
+          "refs": {},
+          "source_params": {
+            "value": "2k"
+          },
+          "path": [
+            "R2"
+          ],
+          "child_cell": null,
+          "drawing_geometry": {
+            "bbox": [
+              270.0,
+              240.0,
+              290.0,
+              300.0
+            ],
+            "flipH": false,
+            "flipV": false,
+            "symbol": "res_v"
+          },
+          "visible_text": "R2\n2k",
+          "native_placement": {
+            "origin": [
+              2.8000000000000003,
+              -2.3000000000000003
+            ],
+            "orientation": "R270",
+            "bbox": [
+              2.6,
+              -3.2,
+              3.0000000000000004,
+              -2.2
+            ],
+            "pins": {
+              "p": [
+                2.8000000000000003,
+                -2.3000000000000003
+              ],
+              "n": [
+                2.8000000000000003,
+                -3.1000000000000005
+              ]
+            }
+          }
+        }
+      ],
+      "ports": [
+        {
+          "name": "vin",
+          "index": 0,
+          "direction": "inout",
+          "point": [
+            50.0,
+            110.0
+          ]
+        },
+        {
+          "name": "vout",
+          "index": 1,
+          "direction": "inout",
+          "point": [
+            190.0,
+            110.0
+          ]
+        },
+        {
+          "name": "vss",
+          "index": 2,
+          "direction": "inout",
+          "point": [
+            120.00000000000001,
+            320.0
+          ]
+        }
+      ],
+      "globals": [
+        "0"
+      ],
+      "wires": [
+        {
+          "net": "vin",
+          "points": [
+            [
+              120.00000000000001,
+              230.00000000000003
+            ],
+            [
+              120.00000000000001,
+              210.0
+            ]
+          ]
+        },
+        {
+          "net": "vss",
+          "points": [
+            [
+              120.00000000000001,
+              310.0
+            ],
+            [
+              120.00000000000001,
+              330.0
+            ]
+          ]
+        },
+        {
+          "net": "vin",
+          "points": [
+            [
+              80.0,
+              110.0
+            ],
+            [
+              60.00000000000001,
+              110.0
+            ]
+          ]
+        },
+        {
+          "net": "vout",
+          "points": [
+            [
+              160.0,
+              110.0
+            ],
+            [
+              180.0,
+              110.0
+            ]
+          ]
+        },
+        {
+          "net": "vout",
+          "points": [
+            [
+              280.0,
+              230.00000000000003
+            ],
+            [
+              280.0,
+              210.0
+            ]
+          ]
+        },
+        {
+          "net": "vss",
+          "points": [
+            [
+              280.0,
+              310.0
+            ],
+            [
+              280.0,
+              330.0
+            ]
+          ]
+        },
+        {
+          "net": "vin",
+          "points": [
+            [
+              60.00000000000001,
+              110.0
+            ],
+            [
+              60.00000000000001,
+              210.0
+            ],
+            [
+              120.00000000000001,
+              210.0
+            ]
+          ]
+        },
+        {
+          "net": "vin",
+          "points": [
+            [
+              50.0,
+              110.0
+            ],
+            [
+              60.00000000000001,
+              110.0
+            ]
+          ]
+        },
+        {
+          "net": "vout",
+          "points": [
+            [
+              280.0,
+              210.0
+            ],
+            [
+              180.0,
+              210.0
+            ],
+            [
+              180.0,
+              110.0
+            ]
+          ]
+        },
+        {
+          "net": "vout",
+          "points": [
+            [
+              190.0,
+              110.0
+            ],
+            [
+              180.0,
+              110.0
+            ]
+          ]
+        },
+        {
+          "net": "vss",
+          "points": [
+            [
+              280.0,
+              330.0
+            ],
+            [
+              120.00000000000001,
+              330.0
+            ]
+          ]
+        },
+        {
+          "net": "vss",
+          "points": [
+            [
+              120.00000000000001,
+              320.0
+            ],
+            [
+              120.00000000000001,
+              330.0
+            ]
+          ]
+        }
+      ],
+      "labels": [],
+      "source_context": {
+        "params": {},
+        "models": {},
+        "options": {},
+        "sim_context": {},
+        "directives": []
+      },
+      "bounds": [
+        40.0,
+        20.0,
+        330.0,
+        370.0
+      ],
+      "native_adaptation": {
+        "expansion": 1,
+        "route_order": "small_first",
+        "label_fallback_nets": []
+      }
+    }
+  },
+  "source": {
+    "source": "../evidence/flat.sp",
+    "source_sha256": "2ff26b2d2b5ba3ff892b12b3c1e12a9df852c8a640087550d628d3e58532222e",
+    "top_requested": "divider",
+    "dialect": "hspice",
+    "hierarchical": false,
+    "native_execution": "not_run",
+    "native_netlist_verified": false
+  },
+  "native_symbols": {
+    "top": {
+      "pins": {
+        "vin": [
+          0,
+          0.0
+        ],
+        "vout": [
+          0,
+          -0.4
+        ],
+        "vss": [
+          0,
+          -0.8
+        ]
+      },
+      "bbox": [
+        -0.1,
+        -0.9,
+        0.5,
+        0.1
+      ]
+    }
+  },
+  "native_geometry": {
+    "policy": "measured_local",
+    "cells": {
+      "top": {
+        "expansion": 1,
+        "route_order": "small_first",
+        "label_fallback_nets": [],
+        "previous_attempts": [],
+        "instances": 3
+      }
+    },
+    "audit": {
+      "offline_geometry_verified": true,
+      "pins_checked": 6,
+      "errors": [],
+      "native_execution": "not_run",
+      "native_netlist_verified": false
+    }
+  }
+}

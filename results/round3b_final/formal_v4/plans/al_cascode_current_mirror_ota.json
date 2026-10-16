@@ -1,0 +1,365 @@
+{
+  "model": "deepseek-flash",
+  "prompt_sha256": "cbffa10694e86d45b996230706e136e0d4cf5b7f58a4ff1b12f26b1db73e9497",
+  "params": {
+    "temperature": 0.0,
+    "max_tokens": 16384,
+    "thinking": {
+      "type": "enabled"
+    },
+    "reasoning_effort": "high"
+  },
+  "messages": [
+    {
+      "role": "system",
+      "content": "You are a senior analog designer deciding how a transistor-level schematic is arranged. You never give coordinates. Answer only with the JSON object."
+    },
+    {
+      "role": "user",
+      "content": "Cell cell_add62952 (20 devices). Netlist lines (order is arbitrary):\n```\nm18 net024 net27 vdd vdd pmos_rvt w=27e-9 l=20e-9 nfin=5 nf=2\nm11 net033 vbiasnd vss vss nmos_rvt w=27e-9 l=20e-9 nfin=8 nf=4\nm1pdown vbiasp vbiasp net8b vdd pmos_rvt w=270e-9 l=20e-9 nfin=3 nf=2\nm16 net24 id vss vss nmos_rvt w=27e-9 l=20e-9 nfin=8 nf=2\nm19 net021 net27 vdd vdd pmos_rvt w=27e-9 l=20e-9 nfin=3 nf=2\nm10 net034 vbiasnd vss vss nmos_rvt w=27e-9 l=20e-9 nfin=8 nf=4\nm14 id id vss vss nmos_rvt w=27e-9 l=20e-9 nfin=8 nf=2\nm26 net16 vbiasp net015 vdd pmos_rvt w=27e-9 l=20e-9 nfin=10 nf=6\nm15 net27 vinp net24 vss nmos_rvt w=27e-9 l=20e-9 nfin=8 nf=4\nm22 vbiasnd vbiasp net06 vdd pmos_rvt w=27e-9 l=20e-9 nfin=12 nf=10\nm1pup net8b net8b vdd vdd pmos_rvt w=270e-9 l=20e-9 nfin=3 nf=2\nm24 vbiasnd vbiasn net033 vss nmos_rvt w=27e-9 l=20e-9 nfin=12 nf=2\nm23 voutp vbiasp net024 vdd pmos_rvt w=27e-9 l=20e-9 nfin=12 nf=10\nm27 net27 vbiasp net021 vdd pmos_rvt w=27e-9 l=20e-9 nfin=10 nf=6\nm20 net06 net16 vdd vdd pmos_rvt w=27e-9 l=20e-9 nfin=5 nf=2\nm25 voutp vbiasn net034 vss nmos_rvt w=27e-9 l=20e-9 nfin=12 nf=2\nm1nup vbiasn vbiasn net9b vss nmos_rvt w=270e-9 l=20e-9 nfin=2 nf=2\nm17 net16 vinn net24 vss nmos_rvt w=27e-9 l=20e-9 nfin=8 nf=4\nm1ndown net9b net9b vss vss nmos_rvt w=270e-9 l=20e-9 nfin=3 nf=2\nm21 net015 net16 vdd vdd pmos_rvt w=27e-9 l=20e-9 nfin=3 nf=2\n```\nDeclared ports: id:unspecified, vbiasn:unspecified, vbiasnd:unspecified, vbiasp:unspecified, vinn:unspecified, vinp:unspecified, voutp:unspecified, vss:unspecified, vdd:unspecified\nRails (computed): supply vdd; ground vss\nStages (id: devices | structures | role word):\nS1: m1ndown m23 m18 m20 m24 m25 m1nup m22 m10 m11 | hard matched_branch pair (m10,m11) margin 1000000.00; hard matched_branch pair (m18,m20) margin 1000000.00; hard matched_branch pair (m22,m23) margin 1000000.00; hard matched_branch pair (m24,m25) margin 1000000.00 | output\nS2: m26 m27 m1pup m19 m21 m1pdown m15 m17 m16 | hard diff pair (m15,m17) margin 4.50; hard matched_branch pair (m19,m21) margin 1000000.00; hard matched_branch pair (m26,m27) margin 1000000.00 | input\nS3: m14 | - | bias\nStage signal flow (A -> B: a net driven by A gates B): S2->S1, S3->S2\nFeedback edges: (none)\nSoft pair candidates (answer mirror or do_not_mirror for each): (none)\nHard pairs (fixed, not a question): (m10,m11), (m15,m17), (m18,m20), (m19,m21), (m22,m23), (m24,m25), (m26,m27)\n\n(1) Name the signal input and output nets, and classify every port and independent source as signal, bias,\nclock, enable or other. (2) Group whole stages into functional blocks (every stage in exactly one block). Give each\nblock one word from {bias, reference, input, gain, load, output, cmfb, compensation, startup, switch, clock, source,\nother}. A block with <= 2 non-capacitor devices may attach to a block with > 2 such devices: set attach_to to that block's id and side to left or right (L/R aliases are accepted). Otherwise use null for both. An attachment is horizontal only: side is relative to the host's local left/right before host-block mirroring or final drawing-direction mirroring; it is not absolute page-left/right. Use primary/alternative top or bottom lists for vertical band placement, never side=top/bottom. Accepted attachments take precedence over the attached block's order/top/bottom/mirror entries in every arrangement. Do not include attached blocks in those entries; mirror the host to mirror its whole group. To vary a block between main/top/bottom across alternatives, leave attach_to and side null. (3) Give the primary\narrangement: the left-to-right order of the main band, optional top/bottom band per block, optional mirror per block.\n(4) Give up to 2 alternative arrangements a designer would also draw. (5) For each listed soft pair candidate say\nmirror or do_not_mirror. Do not invent pairs. Answer only with the JSON object.\n\nOutput schema:\n{\"function\": \"str\", \"signal_in\": [\"net\"], \"signal_out\": [\"net\"],\n \"port_roles\": {\"port_or_source\": \"signal|bias|clock|enable|other\"},\n \"blocks\": [{\"id\": \"B1\", \"stages\": [\"S1\", \"S3\"], \"function\": \"input\", \"attach_to\": \"host block id or null\", \"side\": \"left|right|L|R or null\"}],\n \"primary\": {\"order\": [\"B2\", \"B1\", \"B3\"], \"top\": [], \"bottom\": [\"B4\"], \"mirror\": []},\n \"alternatives\": [{\"order\": [], \"top\": [], \"bottom\": [], \"mirror\": []}],\n \"pair_verdicts\": [{\"a\": \"M1\", \"b\": \"M2\", \"verdict\": \"mirror|do_not_mirror\"}]}"
+    }
+  ],
+  "status": "ok",
+  "plan": {
+    "function": "ota",
+    "signal_in": [
+      "vinp",
+      "vinn"
+    ],
+    "signal_out": [
+      "voutp"
+    ],
+    "port_roles": {
+      "id": "bias",
+      "vbiasn": "bias",
+      "vbiasnd": "bias",
+      "vbiasp": "bias",
+      "vinn": "signal",
+      "vinp": "signal",
+      "voutp": "signal",
+      "vss": "other",
+      "vdd": "other"
+    },
+    "blocks": [
+      {
+        "id": "B1",
+        "stages": [
+          "S1"
+        ],
+        "function": "output",
+        "attach_to": null,
+        "side": null
+      },
+      {
+        "id": "B2",
+        "stages": [
+          "S2"
+        ],
+        "function": "input",
+        "attach_to": null,
+        "side": null
+      },
+      {
+        "id": "B3",
+        "stages": [
+          "S3"
+        ],
+        "function": "bias",
+        "attach_to": "B2",
+        "side": "left"
+      }
+    ],
+    "primary": {
+      "order": [
+        "B2",
+        "B1"
+      ],
+      "top": [],
+      "bottom": [],
+      "mirror": []
+    },
+    "alternatives": [
+      {
+        "order": [
+          "B2",
+          "B1"
+        ],
+        "top": [],
+        "bottom": [],
+        "mirror": [
+          "B2"
+        ]
+      },
+      {
+        "order": [
+          "B2",
+          "B1"
+        ],
+        "top": [],
+        "bottom": [],
+        "mirror": [
+          "B1"
+        ]
+      }
+    ],
+    "pair_verdicts": []
+  },
+  "usage": {
+    "in": 1719,
+    "out": 11934
+  },
+  "latency": 71.43973970413208,
+  "cached": false,
+  "live_calls": 1,
+  "response_model": "deepseek-flash",
+  "response_id": "f6b44188-188f-435e-9296-905977f30008",
+  "request_metadata": {
+    "endpoint": "https://api.deepseek.com/chat/completions",
+    "model": "deepseek-flash",
+    "params": {
+      "temperature": 0.0,
+      "max_tokens": 16384,
+      "thinking": {
+        "type": "enabled"
+      },
+      "reasoning_effort": "high"
+    }
+  },
+  "response_metadata": {
+    "model": "deepseek-flash",
+    "id": "f6b44188-188f-435e-9296-905977f30008",
+    "created": 1792132964,
+    "system_fingerprint": "aeb56401ca74e127821c4f9126dcb669",
+    "finish_reason": "stop",
+    "usage": {
+      "prompt_tokens": 1719,
+      "completion_tokens": 11934,
+      "total_tokens": 13653,
+      "prompt_tokens_details": {
+        "cached_tokens": 1024
+      },
+      "completion_tokens_details": {
+        "reasoning_tokens": 11676
+      },
+      "prompt_cache_hit_tokens": 1024,
+      "prompt_cache_miss_tokens": 695
+    },
+    "has_reasoning_content": true,
+    "reasoning_content_length": 41070
+  },
+  "attempts": [
+    {
+      "attempt_id": "7f362401014543119a6c1568393b6a8e",
+      "attempt": 1,
+      "request_key": "cbffa10694e86d45b996230706e136e0d4cf5b7f58a4ff1b12f26b1db73e9497",
+      "model": "deepseek-flash",
+      "endpoint": "https://api.deepseek.com/chat/completions",
+      "tag": "round3b:al_cascode_current_mirror_ota",
+      "started_at": 1792132964.6693897,
+      "timeout": 180,
+      "request_params": {
+        "temperature": 0.0,
+        "max_tokens": 16384,
+        "thinking": {
+          "type": "enabled"
+        },
+        "reasoning_effort": "high"
+      },
+      "event": "finish",
+      "success": true,
+      "elapsed": 71.43973970413208,
+      "usage": {
+        "in": 1719,
+        "out": 11934
+      },
+      "response_metadata": {
+        "model": "deepseek-flash",
+        "id": "f6b44188-188f-435e-9296-905977f30008",
+        "created": 1792132964,
+        "system_fingerprint": "aeb56401ca74e127821c4f9126dcb669",
+        "finish_reason": "stop",
+        "usage": {
+          "prompt_tokens": 1719,
+          "completion_tokens": 11934,
+          "total_tokens": 13653,
+          "prompt_tokens_details": {
+            "cached_tokens": 1024
+          },
+          "completion_tokens_details": {
+            "reasoning_tokens": 11676
+          },
+          "prompt_cache_hit_tokens": 1024,
+          "prompt_cache_miss_tokens": 695
+        },
+        "has_reasoning_content": true,
+        "reasoning_content_length": 41070
+      }
+    }
+  ],
+  "latency_total": 71.44008708000183,
+  "response_text": "{\"function\":\"ota\",\"signal_in\":[\"vinp\",\"vinn\"],\"signal_out\":[\"voutp\"],\"port_roles\":{\"id\":\"bias\",\"vbiasn\":\"bias\",\"vbiasnd\":\"bias\",\"vbiasp\":\"bias\",\"vinn\":\"signal\",\"vinp\":\"signal\",\"voutp\":\"signal\",\"vss\":\"other\",\"vdd\":\"other\"},\"blocks\":[{\"id\":\"B1\",\"stages\":[\"S1\"],\"function\":\"output\",\"attach_to\":null,\"side\":null},{\"id\":\"B2\",\"stages\":[\"S2\"],\"function\":\"input\",\"attach_to\":null,\"side\":null},{\"id\":\"B3\",\"stages\":[\"S3\"],\"function\":\"bias\",\"attach_to\":\"B2\",\"side\":\"left\"}],\"primary\":{\"order\":[\"B2\",\"B1\"],\"top\":[],\"bottom\":[],\"mirror\":[]},\"alternatives\":[{\"order\":[\"B2\",\"B1\"],\"top\":[],\"bottom\":[],\"mirror\":[\"B2\"]},{\"order\":[\"B2\",\"B1\"],\"top\":[],\"bottom\":[],\"mirror\":[\"B1\"]}],\"pair_verdicts\":[]}",
+  "repairs": {
+    "unknown_stage": 0,
+    "dup_stage": 0,
+    "uncovered_stages": 0,
+    "split_unions": 0,
+    "unknown_block": 0,
+    "order_appended": 0,
+    "attach_rejected": 0,
+    "llm_hard_verdicts_dropped": 0,
+    "llm_new_pairs_dropped": 0,
+    "dropped_names": 0,
+    "invalid_reason": null,
+    "side_invalid": 0,
+    "attachment_precedence": 0,
+    "attachment_audit": [
+      {
+        "original_block": "B1",
+        "block": "B1",
+        "requested_attach_to": null,
+        "requested_side": null,
+        "effective_attach_to": null,
+        "effective_side": null,
+        "status": "not_requested",
+        "reason": "not_requested",
+        "reference_frame": "host_local_before_host_and_final_direction_mirroring",
+        "arrangements": [
+          {
+            "proposal": "primary",
+            "requested_fields": [
+              "order"
+            ],
+            "effective_location": "main",
+            "overridden_fields": [],
+            "precedence": "arrangement_fields",
+            "host_mirrored": null,
+            "side_after_host_mirror": null,
+            "final_direction_mirror": "recorded_in_row.planning_audit.direction_mirror_applied"
+          },
+          {
+            "proposal": "alternatives[0]",
+            "requested_fields": [
+              "order"
+            ],
+            "effective_location": "main",
+            "overridden_fields": [],
+            "precedence": "arrangement_fields",
+            "host_mirrored": null,
+            "side_after_host_mirror": null,
+            "final_direction_mirror": "recorded_in_row.planning_audit.direction_mirror_applied"
+          },
+          {
+            "proposal": "alternatives[1]",
+            "requested_fields": [
+              "order",
+              "mirror"
+            ],
+            "effective_location": "main",
+            "overridden_fields": [],
+            "precedence": "arrangement_fields",
+            "host_mirrored": null,
+            "side_after_host_mirror": null,
+            "final_direction_mirror": "recorded_in_row.planning_audit.direction_mirror_applied"
+          }
+        ]
+      },
+      {
+        "original_block": "B2",
+        "block": "B2",
+        "requested_attach_to": null,
+        "requested_side": null,
+        "effective_attach_to": null,
+        "effective_side": null,
+        "status": "not_requested",
+        "reason": "not_requested",
+        "reference_frame": "host_local_before_host_and_final_direction_mirroring",
+        "arrangements": [
+          {
+            "proposal": "primary",
+            "requested_fields": [
+              "order"
+            ],
+            "effective_location": "main",
+            "overridden_fields": [],
+            "precedence": "arrangement_fields",
+            "host_mirrored": null,
+            "side_after_host_mirror": null,
+            "final_direction_mirror": "recorded_in_row.planning_audit.direction_mirror_applied"
+          },
+          {
+            "proposal": "alternatives[0]",
+            "requested_fields": [
+              "order",
+              "mirror"
+            ],
+            "effective_location": "main",
+            "overridden_fields": [],
+            "precedence": "arrangement_fields",
+            "host_mirrored": null,
+            "side_after_host_mirror": null,
+            "final_direction_mirror": "recorded_in_row.planning_audit.direction_mirror_applied"
+          },
+          {
+            "proposal": "alternatives[1]",
+            "requested_fields": [
+              "order"
+            ],
+            "effective_location": "main",
+            "overridden_fields": [],
+            "precedence": "arrangement_fields",
+            "host_mirrored": null,
+            "side_after_host_mirror": null,
+            "final_direction_mirror": "recorded_in_row.planning_audit.direction_mirror_applied"
+          }
+        ]
+      },
+      {
+        "original_block": "B3",
+        "block": "B3",
+        "requested_attach_to": "B2",
+        "requested_side": "left",
+        "effective_attach_to": "B2",
+        "effective_side": "L",
+        "status": "accepted",
+        "reason": "horizontal_attachment",
+        "reference_frame": "host_local_before_host_and_final_direction_mirroring",
+        "arrangements": [
+          {
+            "proposal": "primary",
+            "requested_fields": [],
+            "effective_location": "satellite",
+            "overridden_fields": [],
+            "precedence": "attachment_over_arrangement_fields",
+            "host_mirrored": false,
+            "side_after_host_mirror": "L",
+            "final_direction_mirror": "recorded_in_row.planning_audit.direction_mirror_applied"
+          },
+          {
+            "proposal": "alternatives[0]",
+            "requested_fields": [],
+            "effective_location": "satellite",
+            "overridden_fields": [],
+            "precedence": "attachment_over_arrangement_fields",
+            "host_mirrored": true,
+            "side_after_host_mirror": "R",
+            "final_direction_mirror": "recorded_in_row.planning_audit.direction_mirror_applied"
+          },
+          {
+            "proposal": "alternatives[1]",
+            "requested_fields": [],
+            "effective_location": "satellite",
+            "overridden_fields": [],
+            "precedence": "attachment_over_arrangement_fields",
+            "host_mirrored": false,
+            "side_after_host_mirror": "L",
+            "final_direction_mirror": "recorded_in_row.planning_audit.direction_mirror_applied"
+          }
+        ]
+      }
+    ]
+  },
+  "n_arrangements": 3,
+  "fresh_http_attempts_this_phase": 1,
+  "fresh_successes_this_phase": 1,
+  "input_sha256": "0b1d2d00c633800afce59c5853dc4f0d86f5890094288a4d303647d9c53e176f"
+}

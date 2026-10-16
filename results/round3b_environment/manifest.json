@@ -1,0 +1,55 @@
+{
+  "schema": "n2s.eda_environment_text_archive.v1",
+  "collection_date": "2026-10-16",
+  "method": "Read-only exact-path collection; source and archive SHA-256 compared",
+  "copied_text_files": [
+    {
+      "bytes": 3520,
+      "path": "tools/eda_env.sh",
+      "source": "/media/lenovo/data2/netlist2schematic/tools/eda_env.sh",
+      "sha256": "c4921ed65dcdaaab39d053740a4806b8d129198ea4ece50bd203c13d4934d60a"
+    },
+    {
+      "bytes": 6618,
+      "path": "tools/eda_explicit.txt",
+      "source": "/media/lenovo/data2/netlist2schematic/tools/eda_explicit.txt",
+      "sha256": "2f977690f51ea3cebd0306992008613e2903588f3b4567f2d36f41679e48bfe2"
+    },
+    {
+      "bytes": 3295,
+      "path": "tools/xschem_netlist.sh",
+      "source": "/media/lenovo/data2/netlist2schematic/tools/xschem_netlist.sh",
+      "sha256": "1175d25985318ac5413ce8c0529c977140645bc0d03843569129ce4008dcf2af"
+    },
+    {
+      "bytes": 1481,
+      "path": "tools/netgen_lvs.sh",
+      "source": "/media/lenovo/data2/netlist2schematic/tools/netgen_lvs.sh",
+      "sha256": "e607c6d0fc0a34ffca55f6cd0dc8609320274dc4a1dde888c213e0c756569ec3"
+    },
+    {
+      "bytes": 1959,
+      "path": "launchers/netgen",
+      "source": "/media/lenovo/data2/netlist2schematic/envs/eda/bin/netgen",
+      "sha256": "99199fe8930014ac58eeb46ac1f998b8cc79d03078dae22098e2493566b2bd2d"
+    }
+  ],
+  "requirements": {
+    "python": "3.11.17",
+    "path": "../../requirements.txt",
+    "sha256": "2db387bde9cda726bfa2f8bcefc3b854564f52ebb6d1b3d51450a85714e8ac09"
+  },
+  "version_record": "../../refine-logs/round3/TOOLCHAIN.md",
+  "formal_runtime_record": "../round3b_final/README.md",
+  "symlinks": "eda_bin_links.tsv",
+  "environment_names": "environment_names.txt",
+  "excludes": [
+    "credentials",
+    "private environment files",
+    "PDK contents",
+    "binaries",
+    "installed environment snapshot"
+  ],
+  "installation_performed": false,
+  "native_checks_rerun": false
+}

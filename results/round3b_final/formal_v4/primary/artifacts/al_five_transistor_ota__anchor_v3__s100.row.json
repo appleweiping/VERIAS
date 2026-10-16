@@ -1,0 +1,306 @@
+{
+  "id": "al_five_transistor_ota",
+  "n": 5,
+  "tier": "S",
+  "method": "anchor_v3",
+  "mix": "round3b-fixed",
+  "arm": "llm",
+  "seed_block": 100,
+  "n_stages": 1,
+  "J": 0,
+  "Jp": 0,
+  "G_nr": 0,
+  "X": 0,
+  "Lw": 0,
+  "B": 4,
+  "WL": 1240.0,
+  "area": 286200,
+  "hard": 0,
+  "K": 0,
+  "S": 2.3262,
+  "verified": true,
+  "rung": 0,
+  "draw_hash": "315ba7ca8cb02abac546d00ebef33fd7507d8092761bf6e13b1641a50379df26",
+  "label_rollbacks": [],
+  "arr_source": "zsrc",
+  "arr_key": "26ee4b5ad9f75509",
+  "n_blocks": 1,
+  "stage": "arr",
+  "pl_hash": "cbf5b1ceebe7b82e",
+  "labels": [],
+  "n_arr": 3,
+  "n_eval": 24,
+  "n_leafsets": 1,
+  "n_leafspecs": 2,
+  "det_sum": 0.044,
+  "det_max": 0.022,
+  "t_eval_sum": 3.83,
+  "n_computed_engine": 24,
+  "tie_fired": false,
+  "n_tied": 4,
+  "n_tie_set": 4,
+  "dir_mirrored": true,
+  "dir_ok": true,
+  "n_refill_dup": 0,
+  "direction_normalization_report": {
+    "requested": true,
+    "applied": true,
+    "electrical_verified": true,
+    "before": {
+      "visual_severe": 0,
+      "visual_warnings": 0,
+      "visual_details": []
+    },
+    "after": {
+      "visual_severe": 0,
+      "visual_warnings": 0,
+      "visual_details": []
+    },
+    "regressions": [],
+    "before_sha256": "e98c810b6d01b1d22745ea3cde6ec8e26b081c98f1a8fe1244ab65caa399893c",
+    "after_sha256": "315ba7ca8cb02abac546d00ebef33fd7507d8092761bf6e13b1641a50379df26",
+    "reason": "accepted"
+  },
+  "n_refill_short": 0,
+  "n_dup_eval": 0,
+  "pairs_hard_hash": "88638e54a085",
+  "pairs_soft_hash": "4f53cda18c2b",
+  "n_soft_edits": 0,
+  "t_first_verified": 0.213,
+  "constructive_leaves": 0,
+  "unique_target": 24,
+  "n_unique": 24,
+  "budget_complete": true,
+  "budget_status": "target_reached",
+  "max_attempts": 256,
+  "max_seconds": 900,
+  "n_attempts": 78,
+  "n_routed_requests": 24,
+  "n_eval_unique": 24,
+  "n_unique_drawings": 24,
+  "n_eval_arr": 1,
+  "n_eval_move": 11,
+  "n_eval_label": 12,
+  "selected_idx": 0,
+  "wall": 4.645,
+  "selection_quality": {
+    "policy": "r3b-bounded-visibility-v1",
+    "anchor": 0,
+    "limits": {
+      "J": 2,
+      "Lw": 2,
+      "area": 572400,
+      "WL": 2060.0,
+      "B": 10.0
+    },
+    "min_hard": 0,
+    "verified": 24,
+    "bounded": 4,
+    "remaining": 4,
+    "visual_severe": 0,
+    "visual_warnings": 0
+  },
+  "llm_status": "ok",
+  "actual_eval_seconds": 3.8282015589647926,
+  "raw_proposals": 1,
+  "validation_repairs": {
+    "unknown_stage": 0,
+    "dup_stage": 0,
+    "uncovered_stages": 0,
+    "split_unions": 0,
+    "unknown_block": 0,
+    "order_appended": 0,
+    "attach_rejected": 0,
+    "llm_hard_verdicts_dropped": 0,
+    "llm_new_pairs_dropped": 0,
+    "dropped_names": 0,
+    "invalid_reason": null,
+    "side_invalid": 0,
+    "attachment_precedence": 0,
+    "attachment_audit": [
+      {
+        "original_block": "B1",
+        "block": "B1",
+        "requested_attach_to": null,
+        "requested_side": null,
+        "effective_attach_to": null,
+        "effective_side": null,
+        "status": "not_requested",
+        "reason": "not_requested",
+        "reference_frame": "host_local_before_host_and_final_direction_mirroring",
+        "arrangements": [
+          {
+            "proposal": "primary",
+            "requested_fields": [
+              "order"
+            ],
+            "effective_location": "main",
+            "overridden_fields": [],
+            "precedence": "arrangement_fields",
+            "host_mirrored": null,
+            "side_after_host_mirror": null,
+            "final_direction_mirror": "recorded_in_row.planning_audit.direction_mirror_applied"
+          }
+        ]
+      }
+    ]
+  },
+  "geometry_duplicate_attempts": 51,
+  "budget_definition": "distinct placement/effective-label-set AND distinct routed drawing; invalid outcomes count",
+  "planning_audit": {
+    "model_plan_consulted": true,
+    "validated_proposals": [
+      {
+        "partition": [
+          [
+            "S1"
+          ]
+        ],
+        "titles": [
+          "input"
+        ],
+        "order": [
+          0
+        ],
+        "top": [],
+        "bottom": [],
+        "mirror": [],
+        "satellites": [],
+        "col_mode": "free",
+        "source": "llm0",
+        "rank": 0,
+        "bsig": [
+          [
+            [
+              "2d327a84ad3154ad",
+              "704d341324444bb5",
+              "71194bbaf9ec40fc",
+              "a684deb4fdd72d27",
+              "bb93d48a355fd487"
+            ]
+          ]
+        ]
+      }
+    ],
+    "initial_pairs_hard_hash": "88638e54a085",
+    "initial_pairs_soft_hash": "4f53cda18c2b",
+    "initial_pair_edits": [],
+    "direction": {
+      "seeds": [
+        "mn3",
+        "mn2"
+      ],
+      "sinks": [
+        "mp4",
+        "mn2"
+      ],
+      "source": "llm"
+    },
+    "semantic_order": {
+      "mp4": 0,
+      "mn1": 0,
+      "mn3": 0,
+      "mn2": 0,
+      "mp5": 0
+    },
+    "direction_mirror_applied": true,
+    "selected_source": "zsrc",
+    "selected_pair_edits": [],
+    "model_source_unique_candidates": 0,
+    "model_source_attempts": [
+      {
+        "attempt": 6,
+        "stage": "arr",
+        "source": "llm0",
+        "parent": null,
+        "input_key": "('arr', ((('S1',),), (0,), (), (), (), (), 'free', '88638e54a085', '4f53cda18c2b', 100))",
+        "labels": [],
+        "proxy_only": false,
+        "status": "duplicate_input",
+        "elapsed": 0.00010960799409076571
+      },
+      {
+        "attempt": 7,
+        "stage": "arr",
+        "source": "llm0",
+        "parent": null,
+        "input_key": "('arr', ((('S1',),), (0,), (), (), (), (), 'free', '88638e54a085', '4f53cda18c2b', 101))",
+        "labels": [],
+        "proxy_only": false,
+        "status": "duplicate_input",
+        "elapsed": 0.00010224699508398771
+      }
+    ],
+    "interpretation": "Validated fields and actual candidate survival; validation alone is not evidence of geometric influence."
+  },
+  "exact_bound": true,
+  "interface_complete": true,
+  "exact_attr": true,
+  "verify_undecided": false,
+  "issues": "",
+  "issue_details": [],
+  "input_complete": true,
+  "visible_full": true,
+  "lint_clean": true,
+  "attr_total": 30,
+  "attr_preserved": 30,
+  "ref_total": 0,
+  "ref_preserved": 0,
+  "ctx_total": 0,
+  "ctx_preserved": 0,
+  "visual_severe": 0,
+  "visual_warnings": 0,
+  "visual_details": [],
+  "engine": "r3-arrangement",
+  "verification_contract": "name-bound+attributes+cards+visible",
+  "input_sha256": "5bc9f42ea76bf5943521f46f5a61d9767376116ecefeefd8fcaddcfb0aab7094",
+  "llm_soft_pairs": "independent_control_shared_legal_soft_search",
+  "soft_edit_budget": null,
+  "hard_pair_hash": "88638e54a085",
+  "control_pair_edits": [],
+  "requested_pair_edits": [],
+  "proposal_slots": 1,
+  "proposal_status": "ok",
+  "plan_field_consumption": {
+    "blocks.stages;primary;alternatives": "arrangement partition/order/bands/mirror",
+    "blocks.attach_to;blocks.side": "satellite placement when validated",
+    "signal_in;signal_out": "final direction normalization when valid",
+    "primary.order": "semantic candidate tie-break",
+    "pair_verdicts": "model initial proposal soft constraints; independent shared legal soft-edit search in both arms",
+    "function;blocks.function;port_roles": "diagnostic only"
+  },
+  "model_conditioned_control": false,
+  "llm_model": "deepseek-flash",
+  "llm_prompt_sha256": "03ec03e3d2a201885669612315822a70e79e86a5c513963289bec37a2cdd0e48",
+  "llm_usage": {
+    "in": 957,
+    "out": 7491
+  },
+  "llm_latency": 48.884276390075684,
+  "llm_cached": false,
+  "llm_live_calls": 1,
+  "presentation": {
+    "file": "al_five_transistor_ota__anchor_v3__s100.display.drawio",
+    "ok": true,
+    "verified": true,
+    "visible_full": true,
+    "visual_severe": 0,
+    "visual_warnings": 0,
+    "crossings": 0,
+    "label_wire_syms": 0,
+    "wirelength": 1240.0,
+    "output_sha256": "015a8703a54b9bfa6e4a694f54aad79600c27ccb2f48f8a66b8b884cb4935bd3"
+  },
+  "in_memory_verified": true,
+  "raw_file_sha256": "315ba7ca8cb02abac546d00ebef33fd7507d8092761bf6e13b1641a50379df26",
+  "display_file_sha256": "015a8703a54b9bfa6e4a694f54aad79600c27ccb2f48f8a66b8b884cb4935bd3",
+  "display_verified": true,
+  "display_visible_full": true,
+  "display_visual_severe": 0,
+  "display_visual_warnings": 0,
+  "group": "primary",
+  "expected_unique": 24,
+  "api_calls_during_search": 0,
+  "source_manifest_sha256": "afae227eb47f17763db459bc9aacd3b152374a53209ac0b06411ed77739d3efe",
+  "source_request_sha256": "03ec03e3d2a201885669612315822a70e79e86a5c513963289bec37a2cdd0e48"
+}

@@ -1,0 +1,60 @@
+Netgen 1.5.272 compiled on Tue Mar  5 23:16:53 UTC 2024
+Warning: netgen command 'format' use fully-qualified name '::netgen::format'
+Warning: netgen command 'global' use fully-qualified name '::netgen::global'
+Generating JSON file result
+Reading netlist file ../native_final/lvs_source.sp
+Reading netlist file ../native_final/xschem_actual.sp
+Call to undefined subcircuit cell_13a5243f462c0d74c137
+Creating placeholder cell definition.
+Call to undefined subcircuit cell_4e55605a095233a62d0c
+Creating placeholder cell definition.
+Call to undefined subcircuit cell_f9f3d800a81ec8ce2208
+Creating placeholder cell definition.
+Call to undefined subcircuit cell_11487e5038b963312765
+Creating placeholder cell definition.
+
+Reading setup file /tmp/n2s_netgen_setup/generic_bound.tcl
+
+No property area found for device c
+No property area found for device c
+No property w found for device r
+No property l found for device r
+No property w found for device r
+No property l found for device r
+No property as found for device nch
+No property ad found for device nch
+No property ps found for device nch
+No property pd found for device nch
+No property as found for device nch
+No property ad found for device nch
+No property ps found for device nch
+No property pd found for device nch
+Comparison output logged to file ../native_final/raw_hierarchy_lvs.txt
+Logging to file "../native_final/raw_hierarchy_lvs.txt" enabled
+
+Contents of circuit 1:  Circuit: 'top'
+Circuit top contains 12 device instances.
+  Class: c                     instances:   2
+  Class: r                     instances:   8
+  Class: nch                   instances:   2
+Circuit contains 8 nets.
+Contents of circuit 2:  Circuit: 'top'
+Circuit top contains 12 device instances.
+  Class: c                     instances:   2
+  Class: r                     instances:   8
+  Class: nch                   instances:   2
+Circuit contains 8 nets.
+
+Circuit 1 contains 12 devices, Circuit 2 contains 12 devices.
+Circuit 1 contains 8 nets,    Circuit 2 contains 8 nets.
+
+
+Final result: 
+Top level cell failed pin matching.
+
+
+The following cells had property errors:
+ top
+
+Logging to file "../native_final/raw_hierarchy_lvs.txt" disabled
+LVS Done.

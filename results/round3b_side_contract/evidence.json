@@ -1,0 +1,355 @@
+{
+  "created_utc": "2026-10-16T06:33:38.571565+00:00",
+  "scope": "R3 production horizontal attachment contract; original DEV response regression, not model performance",
+  "source_sha256": {
+    "probe/m3/agent.py": "873be82ff305b76647b19ae7104969921118d2194ed59fe3916e1f4905daf7f6",
+    "tests/round3/test_M3_attachment_contract.py": "64142323438841d1a55c43694c4ae5827c172bb1f834b15fdc4b51ae0c911dbb",
+    "tests/round3/fixtures/dev_linear_side_plan.json": "2f0ec8cc04e9157df97d191d1669ec783c90e6c0bf117e906deb20ca0c2668ca",
+    "data/raw/align_examples/linear_equalizer.sp": "22b590ef9016c401498bba1756151b676ac8f9b6e8c897c8ac37d979a2d7a00f"
+  },
+  "isolated_runtime": "formal_v3_runtime copy plus agent.py only; frozen formal_v3 unchanged",
+  "tests": {
+    "focused_passed": 49,
+    "focused_seconds": 17.8,
+    "final_serialization_passed": 2,
+    "final_serialization_seconds": 6.03
+  },
+  "actual_search_smoke": {
+    "verified": true,
+    "visible_full": true,
+    "exact_bound": true,
+    "exact_attr": true,
+    "n_routed_requests": 1,
+    "n_unique": 1,
+    "J": 4,
+    "proposal_status": "ok",
+    "proposal_slots": 3,
+    "llm_status": "missing_plan"
+  },
+  "validation_repairs": {
+    "unknown_stage": 0,
+    "dup_stage": 0,
+    "uncovered_stages": 0,
+    "split_unions": 0,
+    "unknown_block": 0,
+    "order_appended": 0,
+    "attach_rejected": 1,
+    "llm_hard_verdicts_dropped": 0,
+    "llm_new_pairs_dropped": 0,
+    "dropped_names": 0,
+    "invalid_reason": null,
+    "side_invalid": 1,
+    "attachment_precedence": 0,
+    "attachment_audit": [
+      {
+        "original_block": "B1",
+        "block": "B1",
+        "requested_attach_to": null,
+        "requested_side": null,
+        "effective_attach_to": null,
+        "effective_side": null,
+        "status": "not_requested",
+        "reason": "not_requested",
+        "reference_frame": "host_local_before_host_and_final_direction_mirroring",
+        "arrangements": [
+          {
+            "proposal": "primary",
+            "requested_fields": [
+              "order"
+            ],
+            "effective_location": "main",
+            "overridden_fields": [],
+            "precedence": "arrangement_fields",
+            "host_mirrored": null,
+            "side_after_host_mirror": null,
+            "final_direction_mirror": "recorded_in_row.planning_audit.direction_mirror_applied"
+          },
+          {
+            "proposal": "alternatives[0]",
+            "requested_fields": [
+              "order"
+            ],
+            "effective_location": "main",
+            "overridden_fields": [],
+            "precedence": "arrangement_fields",
+            "host_mirrored": null,
+            "side_after_host_mirror": null,
+            "final_direction_mirror": "recorded_in_row.planning_audit.direction_mirror_applied"
+          },
+          {
+            "proposal": "alternatives[1]",
+            "requested_fields": [
+              "order"
+            ],
+            "effective_location": "main",
+            "overridden_fields": [],
+            "precedence": "arrangement_fields",
+            "host_mirrored": null,
+            "side_after_host_mirror": null,
+            "final_direction_mirror": "recorded_in_row.planning_audit.direction_mirror_applied"
+          }
+        ]
+      },
+      {
+        "original_block": "B2",
+        "block": "B2",
+        "requested_attach_to": "B1",
+        "requested_side": "bottom",
+        "effective_attach_to": null,
+        "effective_side": null,
+        "status": "rejected",
+        "reason": "unknown_side",
+        "reference_frame": "host_local_before_host_and_final_direction_mirroring",
+        "arrangements": [
+          {
+            "proposal": "primary",
+            "requested_fields": [
+              "bottom"
+            ],
+            "effective_location": "bottom",
+            "overridden_fields": [],
+            "precedence": "arrangement_fields_after_rejected_attachment",
+            "host_mirrored": null,
+            "side_after_host_mirror": null,
+            "final_direction_mirror": "recorded_in_row.planning_audit.direction_mirror_applied"
+          },
+          {
+            "proposal": "alternatives[0]",
+            "requested_fields": [
+              "order"
+            ],
+            "effective_location": "main",
+            "overridden_fields": [],
+            "precedence": "arrangement_fields_after_rejected_attachment",
+            "host_mirrored": null,
+            "side_after_host_mirror": null,
+            "final_direction_mirror": "recorded_in_row.planning_audit.direction_mirror_applied"
+          },
+          {
+            "proposal": "alternatives[1]",
+            "requested_fields": [
+              "top"
+            ],
+            "effective_location": "top",
+            "overridden_fields": [],
+            "precedence": "arrangement_fields_after_rejected_attachment",
+            "host_mirrored": null,
+            "side_after_host_mirror": null,
+            "final_direction_mirror": "recorded_in_row.planning_audit.direction_mirror_applied"
+          }
+        ]
+      }
+    ]
+  },
+  "planning_audit": {
+    "model_plan_consulted": true,
+    "validated_proposals": [
+      {
+        "partition": [
+          [
+            "S1",
+            "S2"
+          ],
+          [
+            "S3"
+          ]
+        ],
+        "titles": [
+          "input",
+          "bias"
+        ],
+        "order": [
+          0
+        ],
+        "top": [],
+        "bottom": [
+          1
+        ],
+        "mirror": [],
+        "satellites": [],
+        "col_mode": "free",
+        "source": "llm0",
+        "rank": 0,
+        "bsig": [
+          [
+            [
+              "279805a2ff5426d2",
+              "4d61f0bc9714a2bc",
+              "635b796ab15739dc",
+              "86650872f9b1f13a",
+              "89e9aeed30064f16",
+              "89e9aeed30064f16",
+              "8b083f16b34dd52b",
+              "9a89f3b9f4e206c0",
+              "a22f0f89f1a47794",
+              "a22f0f89f1a47794",
+              "c35869880e92640d",
+              "c35869880e92640d",
+              "e71429cc9186d1ed"
+            ],
+            [
+              "430ca3f6c4f344af"
+            ]
+          ],
+          [
+            [
+              "4806dd13ecc7be15",
+              "93df7e4f8a98f73f"
+            ]
+          ]
+        ]
+      },
+      {
+        "partition": [
+          [
+            "S1",
+            "S2"
+          ],
+          [
+            "S3"
+          ]
+        ],
+        "titles": [
+          "input",
+          "bias"
+        ],
+        "order": [
+          1,
+          0
+        ],
+        "top": [],
+        "bottom": [],
+        "mirror": [],
+        "satellites": [],
+        "col_mode": "free",
+        "source": "llm1",
+        "rank": 1,
+        "bsig": [
+          [
+            [
+              "279805a2ff5426d2",
+              "4d61f0bc9714a2bc",
+              "635b796ab15739dc",
+              "86650872f9b1f13a",
+              "89e9aeed30064f16",
+              "89e9aeed30064f16",
+              "8b083f16b34dd52b",
+              "9a89f3b9f4e206c0",
+              "a22f0f89f1a47794",
+              "a22f0f89f1a47794",
+              "c35869880e92640d",
+              "c35869880e92640d",
+              "e71429cc9186d1ed"
+            ],
+            [
+              "430ca3f6c4f344af"
+            ]
+          ],
+          [
+            [
+              "4806dd13ecc7be15",
+              "93df7e4f8a98f73f"
+            ]
+          ]
+        ]
+      },
+      {
+        "partition": [
+          [
+            "S1",
+            "S2"
+          ],
+          [
+            "S3"
+          ]
+        ],
+        "titles": [
+          "input",
+          "bias"
+        ],
+        "order": [
+          0
+        ],
+        "top": [
+          1
+        ],
+        "bottom": [],
+        "mirror": [],
+        "satellites": [],
+        "col_mode": "free",
+        "source": "llm2",
+        "rank": 2,
+        "bsig": [
+          [
+            [
+              "279805a2ff5426d2",
+              "4d61f0bc9714a2bc",
+              "635b796ab15739dc",
+              "86650872f9b1f13a",
+              "89e9aeed30064f16",
+              "89e9aeed30064f16",
+              "8b083f16b34dd52b",
+              "9a89f3b9f4e206c0",
+              "a22f0f89f1a47794",
+              "a22f0f89f1a47794",
+              "c35869880e92640d",
+              "c35869880e92640d",
+              "e71429cc9186d1ed"
+            ],
+            [
+              "430ca3f6c4f344af"
+            ]
+          ],
+          [
+            [
+              "4806dd13ecc7be15",
+              "93df7e4f8a98f73f"
+            ]
+          ]
+        ]
+      }
+    ],
+    "initial_pairs_hard_hash": "4f53cda18c2b",
+    "initial_pairs_soft_hash": "4f53cda18c2b",
+    "initial_pair_edits": [],
+    "direction": {
+      "seeds": [
+        "xI0/MN1",
+        "xI1/MN1",
+        "xI0/MN0",
+        "xI1/MN0"
+      ],
+      "sinks": [
+        "xI0/MN0",
+        "xI1/MN0",
+        "R0",
+        "R1"
+      ],
+      "source": "llm"
+    },
+    "semantic_order": {
+      "R4": 0,
+      "xI2/MN1": 0,
+      "xI3/MN1": 0,
+      "xI2/MN0": 0,
+      "xI3/MN0": 0,
+      "xI0/MN1": 0,
+      "xI1/MN1": 0,
+      "xI0/MN0": 0,
+      "xI1/MN0": 0,
+      "MN6": 0,
+      "R3": 0,
+      "R0": 0,
+      "R1": 0,
+      "MN9": 0,
+      "xI4/MN0": 1,
+      "xI4/MN1": 1
+    },
+    "direction_mirror_applied": false,
+    "selected_source": "zsrc",
+    "selected_pair_edits": [],
+    "model_source_unique_candidates": 0,
+    "model_source_attempts": [],
+    "interpretation": "Validated fields and actual candidate survival; validation alone is not evidence of geometric influence."
+  }
+}

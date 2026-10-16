@@ -1,0 +1,741 @@
+{
+  "id": "al_variable_gain_amplifier",
+  "n": 19,
+  "tier": "M",
+  "method": "anchor_v3",
+  "mix": "round3b-fixed",
+  "arm": "llm",
+  "seed_block": 0,
+  "n_stages": 6,
+  "J": 10,
+  "Jp": 10,
+  "G_nr": 0,
+  "X": 4,
+  "Lw": 6,
+  "B": 63,
+  "WL": 9340.0,
+  "area": 1177200,
+  "hard": 0,
+  "K": 10,
+  "S": 33.117200000000004,
+  "verified": true,
+  "rung": 0,
+  "draw_hash": "4364643a39a82e281ff47fa4a5987a34a341460263989cc4071a1e140007cc06",
+  "label_rollbacks": [],
+  "arr_source": "llm0",
+  "arr_key": "497821e1c53bb616",
+  "n_blocks": 3,
+  "stage": "label",
+  "pl_hash": "e8a071aeef6dfda7",
+  "labels": [
+    "net4",
+    "net6"
+  ],
+  "n_arr": 14,
+  "n_eval": 24,
+  "n_leafsets": 12,
+  "n_leafspecs": 28,
+  "det_sum": 19.977,
+  "det_max": 2.481,
+  "t_eval_sum": 74.48,
+  "n_computed_engine": 25,
+  "tie_fired": false,
+  "n_tied": 2,
+  "n_tie_set": 1,
+  "dir_mirrored": false,
+  "dir_ok": true,
+  "n_refill_dup": 0,
+  "direction_normalization_report": {
+    "requested": false,
+    "applied": false,
+    "reason": "not_required"
+  },
+  "n_refill_short": 0,
+  "n_dup_eval": 0,
+  "pairs_hard_hash": "e273b9f3f6ea",
+  "pairs_soft_hash": "4f53cda18c2b",
+  "n_soft_edits": 0,
+  "t_first_verified": 5.071,
+  "constructive_leaves": 0,
+  "unique_target": 24,
+  "n_unique": 24,
+  "budget_complete": true,
+  "budget_status": "target_reached",
+  "max_attempts": 256,
+  "max_seconds": 900,
+  "n_attempts": 43,
+  "n_routed_requests": 25,
+  "n_eval_unique": 24,
+  "n_unique_drawings": 24,
+  "n_eval_arr": 12,
+  "n_eval_move": 7,
+  "n_eval_label": 5,
+  "selected_idx": 14,
+  "wall": 125.095,
+  "selection_quality": {
+    "policy": "r3b-bounded-visibility-v1",
+    "anchor": 14,
+    "limits": {
+      "J": 12,
+      "Lw": 8,
+      "area": 2354400,
+      "WL": 14210.0,
+      "B": 98.5
+    },
+    "min_hard": 0,
+    "verified": 24,
+    "bounded": 10,
+    "remaining": 2,
+    "visual_severe": 0,
+    "visual_warnings": 0
+  },
+  "llm_status": "ok",
+  "actual_eval_seconds": 76.45432901504682,
+  "raw_proposals": 3,
+  "validation_repairs": {
+    "unknown_stage": 0,
+    "dup_stage": 0,
+    "uncovered_stages": 0,
+    "split_unions": 0,
+    "unknown_block": 0,
+    "order_appended": 0,
+    "attach_rejected": 0,
+    "llm_hard_verdicts_dropped": 0,
+    "llm_new_pairs_dropped": 0,
+    "dropped_names": 0,
+    "invalid_reason": null,
+    "side_invalid": 0,
+    "attachment_precedence": 0,
+    "attachment_audit": [
+      {
+        "original_block": "B1",
+        "block": "B1",
+        "requested_attach_to": null,
+        "requested_side": null,
+        "effective_attach_to": null,
+        "effective_side": null,
+        "status": "not_requested",
+        "reason": "not_requested",
+        "reference_frame": "host_local_before_host_and_final_direction_mirroring",
+        "arrangements": [
+          {
+            "proposal": "primary",
+            "requested_fields": [
+              "bottom"
+            ],
+            "effective_location": "bottom",
+            "overridden_fields": [],
+            "precedence": "arrangement_fields",
+            "host_mirrored": null,
+            "side_after_host_mirror": null,
+            "final_direction_mirror": "recorded_in_row.planning_audit.direction_mirror_applied"
+          },
+          {
+            "proposal": "alternatives[0]",
+            "requested_fields": [
+              "order"
+            ],
+            "effective_location": "main",
+            "overridden_fields": [],
+            "precedence": "arrangement_fields",
+            "host_mirrored": null,
+            "side_after_host_mirror": null,
+            "final_direction_mirror": "recorded_in_row.planning_audit.direction_mirror_applied"
+          },
+          {
+            "proposal": "alternatives[1]",
+            "requested_fields": [
+              "order"
+            ],
+            "effective_location": "main",
+            "overridden_fields": [],
+            "precedence": "arrangement_fields",
+            "host_mirrored": null,
+            "side_after_host_mirror": null,
+            "final_direction_mirror": "recorded_in_row.planning_audit.direction_mirror_applied"
+          }
+        ]
+      },
+      {
+        "original_block": "B2",
+        "block": "B2",
+        "requested_attach_to": null,
+        "requested_side": null,
+        "effective_attach_to": null,
+        "effective_side": null,
+        "status": "not_requested",
+        "reason": "not_requested",
+        "reference_frame": "host_local_before_host_and_final_direction_mirroring",
+        "arrangements": [
+          {
+            "proposal": "primary",
+            "requested_fields": [
+              "order"
+            ],
+            "effective_location": "main",
+            "overridden_fields": [],
+            "precedence": "arrangement_fields",
+            "host_mirrored": null,
+            "side_after_host_mirror": null,
+            "final_direction_mirror": "recorded_in_row.planning_audit.direction_mirror_applied"
+          },
+          {
+            "proposal": "alternatives[0]",
+            "requested_fields": [
+              "order"
+            ],
+            "effective_location": "main",
+            "overridden_fields": [],
+            "precedence": "arrangement_fields",
+            "host_mirrored": null,
+            "side_after_host_mirror": null,
+            "final_direction_mirror": "recorded_in_row.planning_audit.direction_mirror_applied"
+          },
+          {
+            "proposal": "alternatives[1]",
+            "requested_fields": [
+              "order"
+            ],
+            "effective_location": "main",
+            "overridden_fields": [],
+            "precedence": "arrangement_fields",
+            "host_mirrored": null,
+            "side_after_host_mirror": null,
+            "final_direction_mirror": "recorded_in_row.planning_audit.direction_mirror_applied"
+          }
+        ]
+      },
+      {
+        "original_block": "B3",
+        "block": "B3",
+        "requested_attach_to": null,
+        "requested_side": null,
+        "effective_attach_to": null,
+        "effective_side": null,
+        "status": "not_requested",
+        "reason": "not_requested",
+        "reference_frame": "host_local_before_host_and_final_direction_mirroring",
+        "arrangements": [
+          {
+            "proposal": "primary",
+            "requested_fields": [
+              "top"
+            ],
+            "effective_location": "top",
+            "overridden_fields": [],
+            "precedence": "arrangement_fields",
+            "host_mirrored": null,
+            "side_after_host_mirror": null,
+            "final_direction_mirror": "recorded_in_row.planning_audit.direction_mirror_applied"
+          },
+          {
+            "proposal": "alternatives[0]",
+            "requested_fields": [
+              "order"
+            ],
+            "effective_location": "main",
+            "overridden_fields": [],
+            "precedence": "arrangement_fields",
+            "host_mirrored": null,
+            "side_after_host_mirror": null,
+            "final_direction_mirror": "recorded_in_row.planning_audit.direction_mirror_applied"
+          },
+          {
+            "proposal": "alternatives[1]",
+            "requested_fields": [
+              "top"
+            ],
+            "effective_location": "top",
+            "overridden_fields": [],
+            "precedence": "arrangement_fields",
+            "host_mirrored": null,
+            "side_after_host_mirror": null,
+            "final_direction_mirror": "recorded_in_row.planning_audit.direction_mirror_applied"
+          }
+        ]
+      }
+    ]
+  },
+  "geometry_duplicate_attempts": 3,
+  "budget_definition": "distinct placement/effective-label-set AND distinct routed drawing; invalid outcomes count",
+  "planning_audit": {
+    "model_plan_consulted": true,
+    "validated_proposals": [
+      {
+        "partition": [
+          [
+            "S1"
+          ],
+          [
+            "S2",
+            "S3",
+            "S4",
+            "S5"
+          ],
+          [
+            "S6"
+          ]
+        ],
+        "titles": [
+          "bias",
+          "input",
+          "other"
+        ],
+        "order": [
+          1
+        ],
+        "top": [
+          2
+        ],
+        "bottom": [
+          0
+        ],
+        "mirror": [],
+        "satellites": [],
+        "col_mode": "free",
+        "source": "llm0",
+        "rank": 0,
+        "bsig": [
+          [
+            [
+              "760ef05121e7712a"
+            ]
+          ],
+          [
+            [
+              "7ce6d69922197145",
+              "7ce6d69922197145",
+              "85773eae5013c593",
+              "ba7762e096559d9e"
+            ],
+            [
+              "7ce6d69922197145",
+              "7ce6d69922197145",
+              "85773eae5013c593",
+              "ba7762e096559d9e"
+            ],
+            [
+              "7ce6d69922197145",
+              "7ce6d69922197145",
+              "85773eae5013c593",
+              "ba7762e096559d9e"
+            ],
+            [
+              "7ce6d69922197145",
+              "7ce6d69922197145",
+              "85773eae5013c593",
+              "ba7762e096559d9e"
+            ]
+          ],
+          [
+            [
+              "8bae0ec35353fa9e",
+              "8bae0ec35353fa9e"
+            ]
+          ]
+        ]
+      },
+      {
+        "partition": [
+          [
+            "S1"
+          ],
+          [
+            "S2",
+            "S3",
+            "S4",
+            "S5"
+          ],
+          [
+            "S6"
+          ]
+        ],
+        "titles": [
+          "bias",
+          "input",
+          "other"
+        ],
+        "order": [
+          0,
+          1,
+          2
+        ],
+        "top": [],
+        "bottom": [],
+        "mirror": [],
+        "satellites": [],
+        "col_mode": "free",
+        "source": "llm1",
+        "rank": 1,
+        "bsig": [
+          [
+            [
+              "760ef05121e7712a"
+            ]
+          ],
+          [
+            [
+              "7ce6d69922197145",
+              "7ce6d69922197145",
+              "85773eae5013c593",
+              "ba7762e096559d9e"
+            ],
+            [
+              "7ce6d69922197145",
+              "7ce6d69922197145",
+              "85773eae5013c593",
+              "ba7762e096559d9e"
+            ],
+            [
+              "7ce6d69922197145",
+              "7ce6d69922197145",
+              "85773eae5013c593",
+              "ba7762e096559d9e"
+            ],
+            [
+              "7ce6d69922197145",
+              "7ce6d69922197145",
+              "85773eae5013c593",
+              "ba7762e096559d9e"
+            ]
+          ],
+          [
+            [
+              "8bae0ec35353fa9e",
+              "8bae0ec35353fa9e"
+            ]
+          ]
+        ]
+      },
+      {
+        "partition": [
+          [
+            "S1"
+          ],
+          [
+            "S2",
+            "S3",
+            "S4",
+            "S5"
+          ],
+          [
+            "S6"
+          ]
+        ],
+        "titles": [
+          "bias",
+          "input",
+          "other"
+        ],
+        "order": [
+          0,
+          1
+        ],
+        "top": [
+          2
+        ],
+        "bottom": [],
+        "mirror": [],
+        "satellites": [],
+        "col_mode": "free",
+        "source": "llm2",
+        "rank": 2,
+        "bsig": [
+          [
+            [
+              "760ef05121e7712a"
+            ]
+          ],
+          [
+            [
+              "7ce6d69922197145",
+              "7ce6d69922197145",
+              "85773eae5013c593",
+              "ba7762e096559d9e"
+            ],
+            [
+              "7ce6d69922197145",
+              "7ce6d69922197145",
+              "85773eae5013c593",
+              "ba7762e096559d9e"
+            ],
+            [
+              "7ce6d69922197145",
+              "7ce6d69922197145",
+              "85773eae5013c593",
+              "ba7762e096559d9e"
+            ],
+            [
+              "7ce6d69922197145",
+              "7ce6d69922197145",
+              "85773eae5013c593",
+              "ba7762e096559d9e"
+            ]
+          ],
+          [
+            [
+              "8bae0ec35353fa9e",
+              "8bae0ec35353fa9e"
+            ]
+          ]
+        ]
+      }
+    ],
+    "initial_pairs_hard_hash": "e273b9f3f6ea",
+    "initial_pairs_soft_hash": "4f53cda18c2b",
+    "initial_pair_edits": [],
+    "direction": {
+      "seeds": [
+        "M00",
+        "M01",
+        "M10",
+        "M11",
+        "M20",
+        "M21",
+        "M30",
+        "M31"
+      ],
+      "sinks": [
+        "R5",
+        "R6"
+      ],
+      "source": "zsrc"
+    },
+    "semantic_order": {
+      "M03": 2,
+      "M00": 0,
+      "M01": 0,
+      "M02": 0,
+      "Msw0": 0,
+      "M10": 0,
+      "M11": 0,
+      "M12": 0,
+      "Msw1": 0,
+      "M20": 0,
+      "M21": 0,
+      "M22": 0,
+      "Msw2": 0,
+      "M30": 0,
+      "M31": 0,
+      "M32": 0,
+      "Msw3": 0,
+      "R5": 1,
+      "R6": 1
+    },
+    "direction_mirror_applied": false,
+    "selected_source": "label",
+    "selected_pair_edits": [],
+    "model_source_unique_candidates": 6,
+    "model_source_attempts": [
+      {
+        "attempt": 19,
+        "stage": "arr",
+        "source": "llm0",
+        "parent": null,
+        "input_key": "('arr', ((('S1',), ('S2', 'S3', 'S4', 'S5'), ('S6',)), (1,), (2,), (0,), (), (), 'free', 'e273b9f3f6ea', '4f53cda18c2b', 0))",
+        "labels": [],
+        "proxy_only": false,
+        "placement_hash": "25b4f2c8b55c1d25",
+        "hard_hash": "e273b9f3f6ea",
+        "soft_hash": "4f53cda18c2b",
+        "pair_edits": [],
+        "seed": 0,
+        "draw_hash": "5f0209ef1304f563",
+        "verified": true,
+        "J": 12,
+        "effective_labels": [],
+        "visual_severe": 0,
+        "visual_warnings": 0,
+        "status": "unique_evaluated",
+        "candidate": 1,
+        "elapsed": 3.940411918971222
+      },
+      {
+        "attempt": 20,
+        "stage": "arr",
+        "source": "llm0",
+        "parent": null,
+        "input_key": "('arr', ((('S1',), ('S2', 'S3', 'S4', 'S5'), ('S6',)), (1,), (2,), (0,), (), (), 'free', 'e273b9f3f6ea', '4f53cda18c2b', 1))",
+        "labels": [],
+        "proxy_only": false,
+        "placement_hash": "420a2d0e91fb74ae",
+        "hard_hash": "e273b9f3f6ea",
+        "soft_hash": "4f53cda18c2b",
+        "pair_edits": [],
+        "seed": 1,
+        "draw_hash": "d5cbdb02ad3ab98d",
+        "verified": true,
+        "J": 15,
+        "effective_labels": [],
+        "visual_severe": 0,
+        "visual_warnings": 0,
+        "status": "unique_evaluated",
+        "candidate": 2,
+        "elapsed": 8.902133005030919
+      },
+      {
+        "attempt": 21,
+        "stage": "arr",
+        "source": "llm1",
+        "parent": null,
+        "input_key": "('arr', ((('S1',), ('S2', 'S3', 'S4', 'S5'), ('S6',)), (0, 1, 2), (), (), (), (), 'free', 'e273b9f3f6ea', '4f53cda18c2b', 0))",
+        "labels": [],
+        "proxy_only": false,
+        "placement_hash": "e42b294d7d427ee6",
+        "hard_hash": "e273b9f3f6ea",
+        "soft_hash": "4f53cda18c2b",
+        "pair_edits": [],
+        "seed": 0,
+        "draw_hash": "25b1726cfcdfd4f1",
+        "verified": true,
+        "J": 15,
+        "effective_labels": [],
+        "visual_severe": 0,
+        "visual_warnings": 0,
+        "status": "unique_evaluated",
+        "candidate": 3,
+        "elapsed": 3.4438523499993607
+      },
+      {
+        "attempt": 22,
+        "stage": "arr",
+        "source": "llm1",
+        "parent": null,
+        "input_key": "('arr', ((('S1',), ('S2', 'S3', 'S4', 'S5'), ('S6',)), (0, 1, 2), (), (), (), (), 'free', 'e273b9f3f6ea', '4f53cda18c2b', 1))",
+        "labels": [],
+        "proxy_only": false,
+        "placement_hash": "5671b33a8ddd1e9f",
+        "hard_hash": "e273b9f3f6ea",
+        "soft_hash": "4f53cda18c2b",
+        "pair_edits": [],
+        "seed": 1,
+        "draw_hash": "5936043cdfb30bbc",
+        "verified": true,
+        "J": 17,
+        "effective_labels": [],
+        "visual_severe": 0,
+        "visual_warnings": 0,
+        "status": "unique_evaluated",
+        "candidate": 4,
+        "elapsed": 2.9892692909925245
+      },
+      {
+        "attempt": 23,
+        "stage": "arr",
+        "source": "llm2",
+        "parent": null,
+        "input_key": "('arr', ((('S1',), ('S2', 'S3', 'S4', 'S5'), ('S6',)), (0, 1), (2,), (), (), (), 'free', 'e273b9f3f6ea', '4f53cda18c2b', 0))",
+        "labels": [],
+        "proxy_only": false,
+        "placement_hash": "9c324fe25e874426",
+        "hard_hash": "e273b9f3f6ea",
+        "soft_hash": "4f53cda18c2b",
+        "pair_edits": [],
+        "seed": 0,
+        "draw_hash": "aab6cc20388b5a7a",
+        "verified": true,
+        "J": 14,
+        "effective_labels": [],
+        "visual_severe": 0,
+        "visual_warnings": 0,
+        "status": "unique_evaluated",
+        "candidate": 5,
+        "elapsed": 3.5566367649589665
+      },
+      {
+        "attempt": 24,
+        "stage": "arr",
+        "source": "llm2",
+        "parent": null,
+        "input_key": "('arr', ((('S1',), ('S2', 'S3', 'S4', 'S5'), ('S6',)), (0, 1), (2,), (), (), (), 'free', 'e273b9f3f6ea', '4f53cda18c2b', 1))",
+        "labels": [],
+        "proxy_only": false,
+        "placement_hash": "8c15620fac2808ed",
+        "hard_hash": "e273b9f3f6ea",
+        "soft_hash": "4f53cda18c2b",
+        "pair_edits": [],
+        "seed": 1,
+        "draw_hash": "b9542b0320216d6b",
+        "verified": true,
+        "J": 17,
+        "effective_labels": [],
+        "visual_severe": 0,
+        "visual_warnings": 0,
+        "status": "unique_evaluated",
+        "candidate": 6,
+        "elapsed": 3.187524708977435
+      }
+    ],
+    "interpretation": "Validated fields and actual candidate survival; validation alone is not evidence of geometric influence."
+  },
+  "exact_bound": true,
+  "interface_complete": true,
+  "exact_attr": true,
+  "verify_undecided": false,
+  "issues": "",
+  "issue_details": [],
+  "input_complete": true,
+  "visible_full": true,
+  "lint_clean": true,
+  "attr_total": 57,
+  "attr_preserved": 57,
+  "ref_total": 0,
+  "ref_preserved": 0,
+  "ctx_total": 4,
+  "ctx_preserved": 4,
+  "visual_severe": 0,
+  "visual_warnings": 0,
+  "visual_details": [],
+  "engine": "r3-arrangement",
+  "verification_contract": "name-bound+attributes+cards+visible",
+  "input_sha256": "35b34791f6888b6d965aa98c7caf7fbeb23dce679b3d1b1d2cb3d55c710bfe0a",
+  "llm_soft_pairs": "independent_control_shared_legal_soft_search",
+  "soft_edit_budget": null,
+  "hard_pair_hash": "e273b9f3f6ea",
+  "control_pair_edits": [],
+  "requested_pair_edits": [],
+  "proposal_slots": 3,
+  "proposal_status": "ok",
+  "plan_field_consumption": {
+    "blocks.stages;primary;alternatives": "arrangement partition/order/bands/mirror",
+    "blocks.attach_to;blocks.side": "satellite placement when validated",
+    "signal_in;signal_out": "final direction normalization when valid",
+    "primary.order": "semantic candidate tie-break",
+    "pair_verdicts": "model initial proposal soft constraints; independent shared legal soft-edit search in both arms",
+    "function;blocks.function;port_roles": "diagnostic only"
+  },
+  "model_conditioned_control": false,
+  "llm_model": "deepseek-flash",
+  "llm_prompt_sha256": "ea3395a2080c6f518f6b98ecc23a9332b3a191a61f68a222ec05f5181b12100a",
+  "llm_usage": {
+    "in": 1490,
+    "out": 12382
+  },
+  "llm_latency": 73.7638213634491,
+  "llm_cached": false,
+  "llm_live_calls": 1,
+  "presentation": {
+    "file": "al_variable_gain_amplifier__anchor_v3__s0.display.drawio",
+    "ok": true,
+    "verified": true,
+    "visible_full": true,
+    "visual_severe": 0,
+    "visual_warnings": 0,
+    "crossings": 4,
+    "label_wire_syms": 6,
+    "wirelength": 9340.0,
+    "output_sha256": "247515a34c6e71fcb008629bacf15feb4bc85491f03d7b404c00cfd91a231b19"
+  },
+  "in_memory_verified": true,
+  "raw_file_sha256": "4364643a39a82e281ff47fa4a5987a34a341460263989cc4071a1e140007cc06",
+  "display_file_sha256": "247515a34c6e71fcb008629bacf15feb4bc85491f03d7b404c00cfd91a231b19",
+  "display_verified": true,
+  "display_visible_full": true,
+  "display_visual_severe": 0,
+  "display_visual_warnings": 0,
+  "group": "primary",
+  "expected_unique": 24,
+  "api_calls_during_search": 0,
+  "source_manifest_sha256": "afae227eb47f17763db459bc9aacd3b152374a53209ac0b06411ed77739d3efe",
+  "source_request_sha256": "ea3395a2080c6f518f6b98ecc23a9332b3a191a61f68a222ec05f5181b12100a"
+}

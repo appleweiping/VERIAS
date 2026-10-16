@@ -1,0 +1,29 @@
+{
+  "source_manifest_sha256": "afae227eb47f17763db459bc9aacd3b152374a53209ac0b06411ed77739d3efe",
+  "cases": [
+    "al_five_transistor_ota",
+    "al_linear_equalizer"
+  ],
+  "seeds": [
+    0
+  ],
+  "methods": [
+    "anchor_v3_twinE",
+    "anchor_v3"
+  ],
+  "target_unique": 8,
+  "workers": 2,
+  "model": "deepseek-flash",
+  "request_params": {
+    "temperature": 0.0,
+    "max_tokens": 16384,
+    "thinking": {
+      "type": "enabled"
+    },
+    "reasoning_effort": "high"
+  },
+  "fresh_requests": 2,
+  "included_in_formal_twelve_responses": true,
+  "layout_rows_reused_in_formal_primary": false,
+  "purpose": "Interface/field-consumption check, not method quality tuning"
+}

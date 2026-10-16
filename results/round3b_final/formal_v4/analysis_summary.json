@@ -1,0 +1,749 @@
+{
+  "manifest_sha256": "afae227eb47f17763db459bc9aacd3b152374a53209ac0b06411ed77739d3efe",
+  "planned_primary_rows": 48,
+  "planned_default_rows": 12,
+  "planned_pairs": 24,
+  "completed_primary_rows": 48,
+  "completed_default_rows": 12,
+  "equal_unique_target_pairs": 24,
+  "equal_unique_verified_pairs": 24,
+  "arms": {
+    "anchor_v3_twinE": {
+      "planned": 24,
+      "completed": 24,
+      "budget_complete": 24,
+      "statuses": {
+        "target_reached": 24
+      },
+      "raw": {
+        "present": 24,
+        "verified": 24,
+        "full_visible": 24,
+        "zero_severe": 24,
+        "severe_sum": 0,
+        "warnings_sum": 0
+      },
+      "display": {
+        "present": 24,
+        "verified": 24,
+        "full_visible": 24,
+        "zero_severe": 24,
+        "severe_sum": 0,
+        "warnings_sum": 0
+      }
+    },
+    "anchor_v3": {
+      "planned": 24,
+      "completed": 24,
+      "budget_complete": 24,
+      "statuses": {
+        "target_reached": 24
+      },
+      "raw": {
+        "present": 24,
+        "verified": 24,
+        "full_visible": 24,
+        "zero_severe": 24,
+        "severe_sum": 0,
+        "warnings_sum": 0
+      },
+      "display": {
+        "present": 24,
+        "verified": 24,
+        "full_visible": 24,
+        "zero_severe": 24,
+        "severe_sum": 0,
+        "warnings_sum": 0
+      }
+    },
+    "rule_default": {
+      "planned": 12,
+      "completed": 12,
+      "budget_complete": 12,
+      "statuses": {
+        "target_reached": 12
+      },
+      "raw": {
+        "present": 12,
+        "verified": 12,
+        "full_visible": 11,
+        "zero_severe": 11,
+        "severe_sum": 3,
+        "warnings_sum": 0
+      },
+      "display": {
+        "present": 12,
+        "verified": 12,
+        "full_visible": 11,
+        "zero_severe": 11,
+        "severe_sum": 3,
+        "warnings_sum": 0
+      }
+    }
+  },
+  "pair_quality": {
+    "all_equal_verified": {
+      "pairs": 24,
+      "model_wins": 4,
+      "ties": 19,
+      "model_losses": 1,
+      "mean_model_J": 4.833333333333333,
+      "mean_control_J": 4.958333333333333,
+      "mean_delta_J": -0.125,
+      "metric_means": {
+        "J": {
+          "model": 4.833333333333333,
+          "control": 4.958333333333333,
+          "delta": -0.125
+        },
+        "X": {
+          "model": 2.6666666666666665,
+          "control": 2.75,
+          "delta": -0.08333333333333333
+        },
+        "Lw": {
+          "model": 2.1666666666666665,
+          "control": 2.2083333333333335,
+          "delta": -0.041666666666666664
+        },
+        "B": {
+          "model": 34.791666666666664,
+          "control": 33.125,
+          "delta": 1.6666666666666667
+        },
+        "WL": {
+          "model": 7892.083333333333,
+          "control": 8207.5,
+          "delta": -315.4166666666667
+        },
+        "area": {
+          "model": 1160337.5,
+          "control": 1212729.1666666667,
+          "delta": -52391.666666666664
+        },
+        "wall": {
+          "model": 94.04345833333333,
+          "control": 94.41466666666666,
+          "delta": -0.3712083333333357
+        },
+        "actual_eval_seconds": {
+          "model": 70.61278920589636,
+          "control": 70.99495122929511,
+          "delta": -0.38216202339875355
+        },
+        "raw_J": {
+          "model": 4.833333333333333,
+          "control": 4.958333333333333,
+          "delta": -0.125
+        },
+        "raw_X": {
+          "model": 2.6666666666666665,
+          "control": 2.75,
+          "delta": -0.08333333333333333
+        },
+        "raw_Lw": {
+          "model": 2.1666666666666665,
+          "control": 2.2083333333333335,
+          "delta": -0.041666666666666664
+        },
+        "raw_B": {
+          "model": 34.791666666666664,
+          "control": 33.125,
+          "delta": 1.6666666666666667
+        },
+        "raw_WL": {
+          "model": 7892.083333333333,
+          "control": 8207.5,
+          "delta": -315.4166666666667
+        },
+        "raw_area": {
+          "model": 1160337.5,
+          "control": 1212729.1666666667,
+          "delta": -52391.666666666664
+        },
+        "display_J": {
+          "model": 4.833333333333333,
+          "control": 4.958333333333333,
+          "delta": -0.125
+        },
+        "display_X": {
+          "model": 2.6666666666666665,
+          "control": 2.75,
+          "delta": -0.08333333333333333
+        },
+        "display_Lw": {
+          "model": 2.1666666666666665,
+          "control": 2.2083333333333335,
+          "delta": -0.041666666666666664
+        },
+        "display_B": {
+          "model": 34.416666666666664,
+          "control": 32.5,
+          "delta": 1.9166666666666667
+        },
+        "display_WL": {
+          "model": 7892.083333333333,
+          "control": 8207.5,
+          "delta": -315.4166666666667
+        },
+        "display_area": {
+          "model": 1164062.5,
+          "control": 1214479.1666666667,
+          "delta": -50416.666666666664
+        }
+      },
+      "maximum_deltas": {
+        "J": {
+          "id": "al_linear_equalizer",
+          "seed_block": 100,
+          "model_J": 2,
+          "control_J": 0,
+          "delta_J": 2
+        },
+        "B": {
+          "id": "al_variable_gain_amplifier",
+          "seed_block": 0,
+          "model_B": 63,
+          "control_B": 38,
+          "delta_B": 25
+        },
+        "WL": {
+          "id": "al_linear_equalizer",
+          "seed_block": 0,
+          "model_WL": 7690.0,
+          "control_WL": 5210.0,
+          "delta_WL": 2480.0
+        },
+        "area": {
+          "id": "al_linear_equalizer",
+          "seed_block": 0,
+          "model_area": 1433800,
+          "control_area": 830000,
+          "delta_area": 603800
+        },
+        "wall": {
+          "id": "al_linear_equalizer",
+          "seed_block": 0,
+          "model_wall": 114.279,
+          "control_wall": 84.046,
+          "delta_wall": 30.23299999999999
+        },
+        "actual_eval_seconds": {
+          "id": "al_linear_equalizer",
+          "seed_block": 0,
+          "model_actual_eval_seconds": 56.980056748667266,
+          "control_actual_eval_seconds": 32.71216987888329,
+          "delta_actual_eval_seconds": 24.26788686978398
+        },
+        "raw_J": {
+          "id": "al_linear_equalizer",
+          "seed_block": 100,
+          "model_raw_J": 2,
+          "control_raw_J": 0,
+          "delta_raw_J": 2
+        },
+        "raw_B": {
+          "id": "al_variable_gain_amplifier",
+          "seed_block": 0,
+          "model_raw_B": 63,
+          "control_raw_B": 38,
+          "delta_raw_B": 25
+        },
+        "raw_WL": {
+          "id": "al_linear_equalizer",
+          "seed_block": 0,
+          "model_raw_WL": 7690.0,
+          "control_raw_WL": 5210.0,
+          "delta_raw_WL": 2480.0
+        },
+        "raw_area": {
+          "id": "al_linear_equalizer",
+          "seed_block": 0,
+          "model_raw_area": 1433800,
+          "control_raw_area": 830000,
+          "delta_raw_area": 603800
+        },
+        "display_J": {
+          "id": "al_linear_equalizer",
+          "seed_block": 100,
+          "model_display_J": 2,
+          "control_display_J": 0,
+          "delta_display_J": 2
+        },
+        "display_B": {
+          "id": "al_variable_gain_amplifier",
+          "seed_block": 0,
+          "model_display_B": 63,
+          "control_display_B": 35,
+          "delta_display_B": 28
+        },
+        "display_WL": {
+          "id": "al_linear_equalizer",
+          "seed_block": 0,
+          "model_display_WL": 7690.0,
+          "control_display_WL": 5210.0,
+          "delta_display_WL": 2480.0
+        },
+        "display_area": {
+          "id": "al_linear_equalizer",
+          "seed_block": 0,
+          "model_display_area": 1433800,
+          "control_display_area": 830000,
+          "delta_display_area": 603800
+        }
+      }
+    },
+    "dev_equal_verified": {
+      "pairs": 8,
+      "model_wins": 1,
+      "ties": 6,
+      "model_losses": 1,
+      "mean_model_J": 1.625,
+      "mean_control_J": 1.5,
+      "mean_delta_J": 0.125,
+      "metric_means": {
+        "J": {
+          "model": 1.625,
+          "control": 1.5,
+          "delta": 0.125
+        },
+        "X": {
+          "model": 1.375,
+          "control": 1.25,
+          "delta": 0.125
+        },
+        "Lw": {
+          "model": 0.25,
+          "control": 0.25,
+          "delta": 0
+        },
+        "B": {
+          "model": 28.5,
+          "control": 28.125,
+          "delta": 0.375
+        },
+        "WL": {
+          "model": 7448.75,
+          "control": 7200.0,
+          "delta": 248.75
+        },
+        "area": {
+          "model": 1312775,
+          "control": 1221800,
+          "delta": 90975
+        },
+        "wall": {
+          "model": 67.477375,
+          "control": 62.799125,
+          "delta": 4.678249999999998
+        },
+        "actual_eval_seconds": {
+          "model": 45.22917471736582,
+          "control": 40.817955582817376,
+          "delta": 4.411219134548446
+        },
+        "raw_J": {
+          "model": 1.625,
+          "control": 1.5,
+          "delta": 0.125
+        },
+        "raw_X": {
+          "model": 1.375,
+          "control": 1.25,
+          "delta": 0.125
+        },
+        "raw_Lw": {
+          "model": 0.25,
+          "control": 0.25,
+          "delta": 0
+        },
+        "raw_B": {
+          "model": 28.5,
+          "control": 28.125,
+          "delta": 0.375
+        },
+        "raw_WL": {
+          "model": 7448.75,
+          "control": 7200.0,
+          "delta": 248.75
+        },
+        "raw_area": {
+          "model": 1312775,
+          "control": 1221800,
+          "delta": 90975
+        },
+        "display_J": {
+          "model": 1.625,
+          "control": 1.5,
+          "delta": 0.125
+        },
+        "display_X": {
+          "model": 1.375,
+          "control": 1.25,
+          "delta": 0.125
+        },
+        "display_Lw": {
+          "model": 0.25,
+          "control": 0.25,
+          "delta": 0
+        },
+        "display_B": {
+          "model": 28.25,
+          "control": 27.875,
+          "delta": 0.375
+        },
+        "display_WL": {
+          "model": 7448.75,
+          "control": 7200.0,
+          "delta": 248.75
+        },
+        "display_area": {
+          "model": 1312775,
+          "control": 1221800,
+          "delta": 90975
+        }
+      },
+      "maximum_deltas": {
+        "J": {
+          "id": "al_linear_equalizer",
+          "seed_block": 100,
+          "model_J": 2,
+          "control_J": 0,
+          "delta_J": 2
+        },
+        "B": {
+          "id": "al_linear_equalizer",
+          "seed_block": 0,
+          "model_B": 42,
+          "control_B": 36,
+          "delta_B": 6
+        },
+        "WL": {
+          "id": "al_linear_equalizer",
+          "seed_block": 0,
+          "model_WL": 7690.0,
+          "control_WL": 5210.0,
+          "delta_WL": 2480.0
+        },
+        "area": {
+          "id": "al_linear_equalizer",
+          "seed_block": 0,
+          "model_area": 1433800,
+          "control_area": 830000,
+          "delta_area": 603800
+        },
+        "wall": {
+          "id": "al_linear_equalizer",
+          "seed_block": 0,
+          "model_wall": 114.279,
+          "control_wall": 84.046,
+          "delta_wall": 30.23299999999999
+        },
+        "actual_eval_seconds": {
+          "id": "al_linear_equalizer",
+          "seed_block": 0,
+          "model_actual_eval_seconds": 56.980056748667266,
+          "control_actual_eval_seconds": 32.71216987888329,
+          "delta_actual_eval_seconds": 24.26788686978398
+        },
+        "raw_J": {
+          "id": "al_linear_equalizer",
+          "seed_block": 100,
+          "model_raw_J": 2,
+          "control_raw_J": 0,
+          "delta_raw_J": 2
+        },
+        "raw_B": {
+          "id": "al_linear_equalizer",
+          "seed_block": 0,
+          "model_raw_B": 42,
+          "control_raw_B": 36,
+          "delta_raw_B": 6
+        },
+        "raw_WL": {
+          "id": "al_linear_equalizer",
+          "seed_block": 0,
+          "model_raw_WL": 7690.0,
+          "control_raw_WL": 5210.0,
+          "delta_raw_WL": 2480.0
+        },
+        "raw_area": {
+          "id": "al_linear_equalizer",
+          "seed_block": 0,
+          "model_raw_area": 1433800,
+          "control_raw_area": 830000,
+          "delta_raw_area": 603800
+        },
+        "display_J": {
+          "id": "al_linear_equalizer",
+          "seed_block": 100,
+          "model_display_J": 2,
+          "control_display_J": 0,
+          "delta_display_J": 2
+        },
+        "display_B": {
+          "id": "al_linear_equalizer",
+          "seed_block": 0,
+          "model_display_B": 42,
+          "control_display_B": 36,
+          "delta_display_B": 6
+        },
+        "display_WL": {
+          "id": "al_linear_equalizer",
+          "seed_block": 0,
+          "model_display_WL": 7690.0,
+          "control_display_WL": 5210.0,
+          "delta_display_WL": 2480.0
+        },
+        "display_area": {
+          "id": "al_linear_equalizer",
+          "seed_block": 0,
+          "model_display_area": 1433800,
+          "control_display_area": 830000,
+          "delta_display_area": 603800
+        }
+      }
+    },
+    "acceptance_equal_verified": {
+      "pairs": 16,
+      "model_wins": 3,
+      "ties": 13,
+      "model_losses": 0,
+      "mean_model_J": 6.4375,
+      "mean_control_J": 6.6875,
+      "mean_delta_J": -0.25,
+      "metric_means": {
+        "J": {
+          "model": 6.4375,
+          "control": 6.6875,
+          "delta": -0.25
+        },
+        "X": {
+          "model": 3.3125,
+          "control": 3.5,
+          "delta": -0.1875
+        },
+        "Lw": {
+          "model": 3.125,
+          "control": 3.1875,
+          "delta": -0.0625
+        },
+        "B": {
+          "model": 37.9375,
+          "control": 35.625,
+          "delta": 2.3125
+        },
+        "WL": {
+          "model": 8113.75,
+          "control": 8711.25,
+          "delta": -597.5
+        },
+        "area": {
+          "model": 1084118.75,
+          "control": 1208193.75,
+          "delta": -124075
+        },
+        "wall": {
+          "model": 107.3265,
+          "control": 110.2224375,
+          "delta": -2.8959375000000023
+        },
+        "actual_eval_seconds": {
+          "model": 83.30459645016163,
+          "control": 86.08344905253398,
+          "delta": -2.7788526023723534
+        },
+        "raw_J": {
+          "model": 6.4375,
+          "control": 6.6875,
+          "delta": -0.25
+        },
+        "raw_X": {
+          "model": 3.3125,
+          "control": 3.5,
+          "delta": -0.1875
+        },
+        "raw_Lw": {
+          "model": 3.125,
+          "control": 3.1875,
+          "delta": -0.0625
+        },
+        "raw_B": {
+          "model": 37.9375,
+          "control": 35.625,
+          "delta": 2.3125
+        },
+        "raw_WL": {
+          "model": 8113.75,
+          "control": 8711.25,
+          "delta": -597.5
+        },
+        "raw_area": {
+          "model": 1084118.75,
+          "control": 1208193.75,
+          "delta": -124075
+        },
+        "display_J": {
+          "model": 6.4375,
+          "control": 6.6875,
+          "delta": -0.25
+        },
+        "display_X": {
+          "model": 3.3125,
+          "control": 3.5,
+          "delta": -0.1875
+        },
+        "display_Lw": {
+          "model": 3.125,
+          "control": 3.1875,
+          "delta": -0.0625
+        },
+        "display_B": {
+          "model": 37.5,
+          "control": 34.8125,
+          "delta": 2.6875
+        },
+        "display_WL": {
+          "model": 8113.75,
+          "control": 8711.25,
+          "delta": -597.5
+        },
+        "display_area": {
+          "model": 1089706.25,
+          "control": 1210818.75,
+          "delta": -121112.5
+        }
+      },
+      "maximum_deltas": {
+        "J": {
+          "id": "al_telescopic_ota",
+          "seed_block": 0,
+          "model_J": 0,
+          "control_J": 0,
+          "delta_J": 0
+        },
+        "B": {
+          "id": "al_variable_gain_amplifier",
+          "seed_block": 0,
+          "model_B": 63,
+          "control_B": 38,
+          "delta_B": 25
+        },
+        "WL": {
+          "id": "al_current_mirror_ota",
+          "seed_block": 0,
+          "model_WL": 5590.0,
+          "control_WL": 5590.0,
+          "delta_WL": 0.0
+        },
+        "area": {
+          "id": "al_current_mirror_ota",
+          "seed_block": 0,
+          "model_area": 1030900,
+          "control_area": 1030900,
+          "delta_area": 0
+        },
+        "wall": {
+          "id": "al_switched_capacitor_filter",
+          "seed_block": 0,
+          "model_wall": 418.504,
+          "control_wall": 411.495,
+          "delta_wall": 7.0090000000000146
+        },
+        "actual_eval_seconds": {
+          "id": "al_switched_capacitor_filter",
+          "seed_block": 0,
+          "model_actual_eval_seconds": 333.3298048211145,
+          "control_actual_eval_seconds": 325.2663693870418,
+          "delta_actual_eval_seconds": 8.063435434072744
+        },
+        "raw_J": {
+          "id": "al_telescopic_ota",
+          "seed_block": 0,
+          "model_raw_J": 0,
+          "control_raw_J": 0,
+          "delta_raw_J": 0
+        },
+        "raw_B": {
+          "id": "al_variable_gain_amplifier",
+          "seed_block": 0,
+          "model_raw_B": 63,
+          "control_raw_B": 38,
+          "delta_raw_B": 25
+        },
+        "raw_WL": {
+          "id": "al_current_mirror_ota",
+          "seed_block": 0,
+          "model_raw_WL": 5590.0,
+          "control_raw_WL": 5590.0,
+          "delta_raw_WL": 0.0
+        },
+        "raw_area": {
+          "id": "al_current_mirror_ota",
+          "seed_block": 0,
+          "model_raw_area": 1030900,
+          "control_raw_area": 1030900,
+          "delta_raw_area": 0
+        },
+        "display_J": {
+          "id": "al_telescopic_ota",
+          "seed_block": 0,
+          "model_display_J": 0,
+          "control_display_J": 0,
+          "delta_display_J": 0
+        },
+        "display_B": {
+          "id": "al_variable_gain_amplifier",
+          "seed_block": 0,
+          "model_display_B": 63,
+          "control_display_B": 35,
+          "delta_display_B": 28
+        },
+        "display_WL": {
+          "id": "al_current_mirror_ota",
+          "seed_block": 0,
+          "model_display_WL": 5590.0,
+          "control_display_WL": 5590.0,
+          "delta_display_WL": 0.0
+        },
+        "display_area": {
+          "id": "al_current_mirror_ota",
+          "seed_block": 0,
+          "model_display_area": 1030900,
+          "control_display_area": 1030900,
+          "delta_display_area": 0
+        }
+      }
+    }
+  },
+  "model_categories": {
+    "all_proposals_duplicate": 2,
+    "new_model_candidates": 18,
+    "output_length_failure": 4
+  },
+  "plans": {
+    "circuits": 12,
+    "statuses": {
+      "ok": 10,
+      "invalid": 2
+    },
+    "finish_reasons": {
+      "stop": 10,
+      "length": 2
+    },
+    "fresh_attempts_this_trial": 12
+  },
+  "search_J_matches_saved_raw_J": true,
+  "latency": {
+    "planned_rows": 6,
+    "records": 6,
+    "completed_rows": 6,
+    "statuses": {
+      "attempt_limit": 2,
+      "target_reached": 4
+    },
+    "verified": 6,
+    "display_full_visible": 6,
+    "interpretation": "Separate route-time allowance; no claim of equal end-to-end wall time."
+  }
+}

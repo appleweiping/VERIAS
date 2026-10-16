@@ -1,0 +1,89 @@
+{
+  "n2s_xschem": 1,
+  "cell": "cell_f9f3d800a81ec8ce2208",
+  "ir_name": "cell_f9f3d800a81ec8ce2208",
+  "source_sha256": null,
+  "dialect": "spice",
+  "name_map": {
+    "fmt": "xschem",
+    "inst": {
+      "R1": "R1",
+      "R2": "R2",
+      "R3": "R3",
+      "R4": "R4",
+      "C1": "C1",
+      "M1": "M1"
+    },
+    "net": {
+      "vin": "vin",
+      "internal": "internal",
+      "vout": "vout",
+      "drain": "drain",
+      "vss": "vss"
+    }
+  },
+  "labels": [
+    "drain",
+    "internal",
+    "vin",
+    "vout",
+    "vss"
+  ],
+  "pins": {
+    "R1": {
+      "p": "vin",
+      "n": "internal"
+    },
+    "R2": {
+      "p": "internal",
+      "n": "vout"
+    },
+    "R3": {
+      "p": "vin",
+      "n": "drain"
+    },
+    "R4": {
+      "p": "vout",
+      "n": "vss"
+    },
+    "C1": {
+      "p": "vout",
+      "n": "vss"
+    },
+    "M1": {
+      "d": "drain",
+      "g": "internal",
+      "s": "vss",
+      "b": "vss"
+    }
+  },
+  "globals": [],
+  "ports": [
+    {
+      "name": "vin",
+      "dir": null
+    },
+    {
+      "name": "vout",
+      "dir": null
+    },
+    {
+      "name": "vss",
+      "dir": null
+    }
+  ],
+  "pdk": null,
+  "symbols": {
+    "devices": 6,
+    "stock": 6,
+    "pdk": 0,
+    "generated": 0,
+    "format_override": 5,
+    "bulk_labels": 0,
+    "generated_list": [],
+    "pdk_used": null,
+    "missing_devices": [],
+    "unplaced": [],
+    "undrawn": []
+  }
+}

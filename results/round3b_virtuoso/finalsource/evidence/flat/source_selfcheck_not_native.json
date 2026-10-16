@@ -1,0 +1,92 @@
+{
+  "netlist_contract_ok": true,
+  "input_complete": true,
+  "ordered_ports_ok": true,
+  "expected_ports": [
+    [
+      "vin",
+      null
+    ],
+    [
+      "vout",
+      null
+    ],
+    [
+      "vss",
+      null
+    ]
+  ],
+  "actual_ports": [
+    [
+      "vin",
+      null
+    ],
+    [
+      "vout",
+      null
+    ],
+    [
+      "vss",
+      null
+    ]
+  ],
+  "verdict": {
+    "sound": true,
+    "complete": true,
+    "complete_native": true,
+    "verified": true,
+    "undecided": false,
+    "exact_attr": true,
+    "mapping": {
+      "vin": "vin",
+      "vss": "vss",
+      "vout": "vout"
+    },
+    "device_map": {
+      "V1": "V1",
+      "R1": "R1",
+      "R2": "R2"
+    },
+    "orbit": [
+      {
+        "vin": "vin",
+        "vss": "vss",
+        "vout": "vout"
+      }
+    ],
+    "orbit_size": 1,
+    "orbit_capped": false,
+    "ports": {},
+    "rails": {},
+    "issues": [],
+    "stats": {
+      "path": "fast",
+      "mode": "strict",
+      "guessed": false,
+      "attr_path": "fast",
+      "attr_parts": {
+        "graph": true,
+        "cards": true,
+        "expr": true
+      },
+      "attr_total": 3,
+      "ref_total": 0,
+      "ctx_total": 0,
+      "tb_total": 0,
+      "expr_total": 0,
+      "attr_preserved": 3,
+      "ref_preserved": 0,
+      "ctx_preserved": 0,
+      "tb_preserved": 0,
+      "expr_preserved": 0,
+      "attr_mismatches": [],
+      "attr_precision": 1.0,
+      "attr_recall": 1.0,
+      "t_ms": 0.8709529647603631,
+      "diagnostics": []
+    }
+  },
+  "native_execution": "not_run",
+  "native_netlist_verified": false,
+  "provenance": "Supplied deck comparison only; native execution must be evidenced separately."
+}

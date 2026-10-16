@@ -1,0 +1,36 @@
+Flattening unmatched subcell middle in circuit top (0)(2 instances)
+Flattening unmatched subcell leaf in circuit top (0)(2 instances)
+Flattening unmatched subcell cell_13a5243f462c0d74c137 in circuit top (1)(1 instance)
+Flattening unmatched subcell cell_f9f3d800a81ec8ce2208 in circuit top (1)(1 instance)
+Flattening unmatched subcell cell_4e55605a095233a62d0c in circuit top (1)(1 instance)
+Flattening unmatched subcell cell_11487e5038b963312765 in circuit top (1)(1 instance)
+
+Subcircuit summary:
+Circuit 1: top                             |Circuit 2: top                             
+-------------------------------------------|-------------------------------------------
+r (8)                                      |r (8)                                      
+c (2)                                      |c (2)                                      
+nch (4->2)                                 |nch (4->2)                                 
+Number of devices: 12                      |Number of devices: 12                      
+Number of nets: 8                          |Number of nets: 8                          
+---------------------------------------------------------------------------------------
+Resolving symmetries by property value.
+Netlists match uniquely with property errors.
+middle:left/leaf:same/r:1 vs. cell_4e55605a095233a62d0c:right/cell_11487e5038b963312765:same/r:1:
+ value circuit1: 1000   circuit2: 1500   (delta=40%, cutoff=1%)
+
+Subcircuit pins:
+Circuit 1: top                             |Circuit 2: top                             
+-------------------------------------------|-------------------------------------------
+vss                                        |vss                                        
+out2                                       |out1 **Mismatch**                          
+out1                                       |out2 **Mismatch**                          
+vin                                        |vin                                        
+---------------------------------------------------------------------------------------
+Cell pin lists for top and top altered to match.
+Device classes top and top are equivalent.
+
+Final result: Top level cell failed pin matching.
+
+The following cells had property errors:
+ top

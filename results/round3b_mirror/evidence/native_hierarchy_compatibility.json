@@ -1,0 +1,124 @@
+{
+  "native": {
+    "verified": true,
+    "exact_attr": true,
+    "interfaces": {
+      "top": [
+        "vin",
+        "out1",
+        "out2",
+        "vss"
+      ],
+      "cell_13a5243f462c0d74c137": [
+        "vin",
+        "vout",
+        "vss"
+      ],
+      "cell_f9f3d800a81ec8ce2208": [
+        "vin",
+        "vout",
+        "vss"
+      ],
+      "cell_4e55605a095233a62d0c": [
+        "vin",
+        "vout",
+        "vss"
+      ],
+      "cell_11487e5038b963312765": [
+        "vin",
+        "vout",
+        "vss"
+      ]
+    },
+    "interface_issues": [],
+    "issues": []
+  },
+  "negative_resistor": {
+    "verified": false,
+    "exact_attr": false,
+    "interfaces": {
+      "top": [
+        "vin",
+        "out1",
+        "out2",
+        "vss"
+      ],
+      "cell_13a5243f462c0d74c137": [
+        "vin",
+        "vout",
+        "vss"
+      ],
+      "cell_f9f3d800a81ec8ce2208": [
+        "vin",
+        "vout",
+        "vss"
+      ],
+      "cell_4e55605a095233a62d0c": [
+        "vin",
+        "vout",
+        "vss"
+      ],
+      "cell_11487e5038b963312765": [
+        "vin",
+        "vout",
+        "vss"
+      ]
+    },
+    "interface_issues": [],
+    "issues": [
+      {
+        "code": "AttrMismatch",
+        "detail": "A: expected {rval}, got 1.1k"
+      }
+    ]
+  },
+  "negative_remove_port": {
+    "verified": false,
+    "exact_attr": true,
+    "interfaces": {
+      "top": [
+        "vin",
+        "out1",
+        "out2",
+        "vss"
+      ],
+      "cell_13a5243f462c0d74c137": [
+        "vin",
+        "vout",
+        "vss"
+      ],
+      "cell_f9f3d800a81ec8ce2208": [
+        "vin",
+        "vout",
+        "vss"
+      ],
+      "cell_4e55605a095233a62d0c": [
+        "vin",
+        "vout",
+        "vss"
+      ],
+      "cell_11487e5038b963312765": [
+        "vin",
+        "vout",
+        "vss"
+      ]
+    },
+    "interface_issues": [
+      {
+        "cell": "top",
+        "expected": [
+          "vin",
+          "out1",
+          "out2",
+          "vss"
+        ],
+        "actual": [
+          "vin",
+          "out1",
+          "vss"
+        ]
+      }
+    ],
+    "issues": []
+  }
+}

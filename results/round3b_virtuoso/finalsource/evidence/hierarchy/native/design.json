@@ -1,0 +1,1148 @@
+{
+  "schema": "n2s.native-design.v1",
+  "top": "top",
+  "units": "schematic_px_y_down",
+  "native_validation": "not_run",
+  "cells": {
+    "top": {
+      "name": "hierarchy",
+      "devices": [
+        {
+          "name": "Xleft",
+          "kind": "subckt",
+          "model": "middle",
+          "pins": {
+            "a": "vin",
+            "b": "out1",
+            "vss": "vss"
+          },
+          "pin_positions": {
+            "a": [
+              319.99994,
+              156.0
+            ],
+            "b": [
+              380.00006,
+              156.0
+            ],
+            "vss": [
+              260.0,
+              106.0
+            ]
+          },
+          "params": {},
+          "refs": {},
+          "source_params": {},
+          "path": [
+            "Xleft"
+          ],
+          "child_cell": "cell_13a5243f462c0d74c137",
+          "drawing_geometry": {
+            "bbox": [
+              260.0,
+              76.0,
+              440.0,
+              156.0
+            ],
+            "flipH": false,
+            "flipV": false,
+            "symbol": "sub_middle_3"
+          },
+          "visible_text": "Xleft"
+        },
+        {
+          "name": "Xright",
+          "kind": "subckt",
+          "model": "middle",
+          "pins": {
+            "a": "vin",
+            "b": "out2",
+            "vss": "vss"
+          },
+          "pin_positions": {
+            "a": [
+              659.99994,
+              156.0
+            ],
+            "b": [
+              720.00006,
+              156.0
+            ],
+            "vss": [
+              600.0,
+              106.0
+            ]
+          },
+          "params": {},
+          "refs": {},
+          "source_params": {},
+          "path": [
+            "Xright"
+          ],
+          "child_cell": "cell_4e55605a095233a62d0c",
+          "drawing_geometry": {
+            "bbox": [
+              600.0,
+              76.0,
+              780.0,
+              156.0
+            ],
+            "flipH": false,
+            "flipV": false,
+            "symbol": "sub_middle_3"
+          },
+          "visible_text": "Xright"
+        }
+      ],
+      "ports": [
+        {
+          "name": "vin",
+          "index": 0,
+          "direction": "inout",
+          "point": [
+            200.0,
+            226.0
+          ]
+        },
+        {
+          "name": "out1",
+          "index": 1,
+          "direction": "inout",
+          "point": [
+            200.0,
+            256.0
+          ]
+        },
+        {
+          "name": "out2",
+          "index": 2,
+          "direction": "inout",
+          "point": [
+            200.0,
+            286.0
+          ]
+        },
+        {
+          "name": "vss",
+          "index": 3,
+          "direction": "inout",
+          "point": [
+            220.0,
+            106.0
+          ]
+        }
+      ],
+      "globals": [
+        "0"
+      ],
+      "wires": [
+        {
+          "net": "vss",
+          "points": [
+            [
+              260.0,
+              106.0
+            ],
+            [
+              220.0,
+              106.0
+            ]
+          ]
+        },
+        {
+          "net": "vss",
+          "points": [
+            [
+              600.0,
+              106.0
+            ],
+            [
+              560.0,
+              106.0
+            ]
+          ]
+        },
+        {
+          "net": "vin",
+          "points": [
+            [
+              200.0,
+              226.0
+            ],
+            [
+              660.0,
+              226.0
+            ]
+          ]
+        },
+        {
+          "net": "vin",
+          "points": [
+            [
+              319.99994,
+              156.0
+            ],
+            [
+              320.0,
+              226.0
+            ]
+          ]
+        },
+        {
+          "net": "vin",
+          "points": [
+            [
+              659.99994,
+              156.0
+            ],
+            [
+              660.0,
+              226.0
+            ]
+          ]
+        },
+        {
+          "net": "out1",
+          "points": [
+            [
+              200.0,
+              256.0
+            ],
+            [
+              380.0,
+              256.0
+            ]
+          ]
+        },
+        {
+          "net": "out1",
+          "points": [
+            [
+              380.00006,
+              156.0
+            ],
+            [
+              380.0,
+              256.0
+            ]
+          ]
+        },
+        {
+          "net": "out2",
+          "points": [
+            [
+              200.0,
+              286.0
+            ],
+            [
+              720.0,
+              286.0
+            ]
+          ]
+        },
+        {
+          "net": "out2",
+          "points": [
+            [
+              720.00006,
+              156.0
+            ],
+            [
+              720.0,
+              286.0
+            ]
+          ]
+        }
+      ],
+      "labels": [
+        {
+          "net": "vss",
+          "point": [
+            220.0,
+            106.0
+          ]
+        },
+        {
+          "net": "vss",
+          "point": [
+            560.0,
+            106.0
+          ]
+        },
+        {
+          "net": "vin",
+          "point": [
+            200.0,
+            226.0
+          ]
+        },
+        {
+          "net": "out1",
+          "point": [
+            200.0,
+            256.0
+          ]
+        },
+        {
+          "net": "out2",
+          "point": [
+            200.0,
+            286.0
+          ]
+        }
+      ],
+      "source_context": {
+        "params": {},
+        "models": {},
+        "options": {},
+        "sim_context": {},
+        "directives": []
+      },
+      "bounds": [
+        150.0,
+        76.0,
+        780.0,
+        370.0
+      ]
+    },
+    "cell_13a5243f462c0d74c137": {
+      "name": "Xleft",
+      "devices": [
+        {
+          "name": "Xstage",
+          "kind": "subckt",
+          "model": "divider",
+          "pins": {
+            "vin": "a",
+            "vout": "b",
+            "vss": "vss"
+          },
+          "pin_positions": {
+            "vin": [
+              319.99994,
+              156.0
+            ],
+            "vout": [
+              380.00006,
+              156.0
+            ],
+            "vss": [
+              260.0,
+              106.0
+            ]
+          },
+          "params": {},
+          "refs": {},
+          "source_params": {},
+          "path": [
+            "Xstage"
+          ],
+          "child_cell": "cell_b587100976e403769300",
+          "drawing_geometry": {
+            "bbox": [
+              260.0,
+              76.0,
+              440.0,
+              156.0
+            ],
+            "flipH": false,
+            "flipV": false,
+            "symbol": "sub_divider_3"
+          },
+          "visible_text": "Xstage"
+        }
+      ],
+      "ports": [
+        {
+          "name": "a",
+          "index": 0,
+          "direction": "inout",
+          "point": [
+            200.0,
+            226.0
+          ]
+        },
+        {
+          "name": "b",
+          "index": 1,
+          "direction": "inout",
+          "point": [
+            200.0,
+            256.0
+          ]
+        },
+        {
+          "name": "vss",
+          "index": 2,
+          "direction": "inout",
+          "point": [
+            220.0,
+            106.0
+          ]
+        }
+      ],
+      "globals": [
+        "0"
+      ],
+      "wires": [
+        {
+          "net": "vss",
+          "points": [
+            [
+              260.0,
+              106.0
+            ],
+            [
+              220.0,
+              106.0
+            ]
+          ]
+        },
+        {
+          "net": "a",
+          "points": [
+            [
+              200.0,
+              226.0
+            ],
+            [
+              320.0,
+              226.0
+            ]
+          ]
+        },
+        {
+          "net": "a",
+          "points": [
+            [
+              319.99994,
+              156.0
+            ],
+            [
+              320.0,
+              226.0
+            ]
+          ]
+        },
+        {
+          "net": "b",
+          "points": [
+            [
+              200.0,
+              256.0
+            ],
+            [
+              380.0,
+              256.0
+            ]
+          ]
+        },
+        {
+          "net": "b",
+          "points": [
+            [
+              380.00006,
+              156.0
+            ],
+            [
+              380.0,
+              256.0
+            ]
+          ]
+        }
+      ],
+      "labels": [
+        {
+          "net": "vss",
+          "point": [
+            220.0,
+            106.0
+          ]
+        },
+        {
+          "net": "a",
+          "point": [
+            200.0,
+            226.0
+          ]
+        },
+        {
+          "net": "b",
+          "point": [
+            200.0,
+            256.0
+          ]
+        }
+      ],
+      "source_context": {
+        "params": {},
+        "models": {},
+        "options": {},
+        "sim_context": {},
+        "directives": []
+      },
+      "bounds": [
+        170.0,
+        76.0,
+        450.0,
+        340.0
+      ]
+    },
+    "cell_b587100976e403769300": {
+      "name": "Xleft/Xstage",
+      "devices": [
+        {
+          "name": "R1",
+          "kind": "res",
+          "model": "",
+          "pins": {
+            "p": "vin",
+            "n": "vout"
+          },
+          "pin_positions": {
+            "p": [
+              90.0,
+              110.0
+            ],
+            "n": [
+              150.0,
+              110.0
+            ]
+          },
+          "params": {
+            "value": "1k"
+          },
+          "refs": {},
+          "source_params": {
+            "value": "1k"
+          },
+          "path": [
+            "R1"
+          ],
+          "child_cell": null,
+          "drawing_geometry": {
+            "bbox": [
+              90.0,
+              100.0,
+              150.0,
+              120.0
+            ],
+            "flipH": false,
+            "flipV": false,
+            "symbol": "res_h"
+          },
+          "visible_text": "R1\n1k"
+        },
+        {
+          "name": "R2",
+          "kind": "res",
+          "model": "",
+          "pins": {
+            "p": "vout",
+            "n": "vss"
+          },
+          "pin_positions": {
+            "p": [
+              120.0,
+              240.0
+            ],
+            "n": [
+              120.0,
+              300.0
+            ]
+          },
+          "params": {
+            "value": "2k"
+          },
+          "refs": {},
+          "source_params": {
+            "value": "2k"
+          },
+          "path": [
+            "R2"
+          ],
+          "child_cell": null,
+          "drawing_geometry": {
+            "bbox": [
+              110.0,
+              240.0,
+              130.0,
+              300.0
+            ],
+            "flipH": false,
+            "flipV": false,
+            "symbol": "res_v"
+          },
+          "visible_text": "R2\n2k"
+        }
+      ],
+      "ports": [
+        {
+          "name": "vin",
+          "index": 0,
+          "direction": "inout",
+          "point": [
+            50.0,
+            110.0
+          ]
+        },
+        {
+          "name": "vout",
+          "index": 1,
+          "direction": "inout",
+          "point": [
+            190.0,
+            110.0
+          ]
+        },
+        {
+          "name": "vss",
+          "index": 2,
+          "direction": "inout",
+          "point": [
+            120.0,
+            310.0
+          ]
+        }
+      ],
+      "globals": [
+        "0"
+      ],
+      "wires": [
+        {
+          "net": "vss",
+          "points": [
+            [
+              120.0,
+              300.0
+            ],
+            [
+              120.0,
+              310.0
+            ]
+          ]
+        },
+        {
+          "net": "vin",
+          "points": [
+            [
+              90.0,
+              110.0
+            ],
+            [
+              50.0,
+              110.0
+            ]
+          ]
+        },
+        {
+          "net": "vout",
+          "points": [
+            [
+              150.0,
+              110.0
+            ],
+            [
+              160.0,
+              110.0
+            ]
+          ]
+        },
+        {
+          "net": "vout",
+          "points": [
+            [
+              120.0,
+              240.0
+            ],
+            [
+              120.0,
+              140.0
+            ],
+            [
+              160.0,
+              140.0
+            ],
+            [
+              160.0,
+              110.0
+            ]
+          ]
+        },
+        {
+          "net": "vout",
+          "points": [
+            [
+              160.0,
+              110.0
+            ],
+            [
+              190.0,
+              110.0
+            ]
+          ]
+        }
+      ],
+      "labels": [
+        {
+          "net": "vss",
+          "point": [
+            120.0,
+            310.0
+          ]
+        },
+        {
+          "net": "vin",
+          "point": [
+            50.0,
+            110.0
+          ]
+        },
+        {
+          "net": "vout",
+          "point": [
+            190.0,
+            110.0
+          ]
+        }
+      ],
+      "source_context": {
+        "params": {},
+        "models": {},
+        "options": {},
+        "sim_context": {},
+        "directives": []
+      },
+      "bounds": [
+        40.0,
+        100.0,
+        200.0,
+        330.0
+      ]
+    },
+    "cell_4e55605a095233a62d0c": {
+      "name": "Xright",
+      "devices": [
+        {
+          "name": "Xstage",
+          "kind": "subckt",
+          "model": "divider",
+          "pins": {
+            "vin": "a",
+            "vout": "b",
+            "vss": "vss"
+          },
+          "pin_positions": {
+            "vin": [
+              319.99994,
+              156.0
+            ],
+            "vout": [
+              380.00006,
+              156.0
+            ],
+            "vss": [
+              260.0,
+              106.0
+            ]
+          },
+          "params": {},
+          "refs": {},
+          "source_params": {},
+          "path": [
+            "Xstage"
+          ],
+          "child_cell": "cell_12ab513fb3b64ab51ec6",
+          "drawing_geometry": {
+            "bbox": [
+              260.0,
+              76.0,
+              440.0,
+              156.0
+            ],
+            "flipH": false,
+            "flipV": false,
+            "symbol": "sub_divider_3"
+          },
+          "visible_text": "Xstage"
+        }
+      ],
+      "ports": [
+        {
+          "name": "a",
+          "index": 0,
+          "direction": "inout",
+          "point": [
+            200.0,
+            226.0
+          ]
+        },
+        {
+          "name": "b",
+          "index": 1,
+          "direction": "inout",
+          "point": [
+            200.0,
+            256.0
+          ]
+        },
+        {
+          "name": "vss",
+          "index": 2,
+          "direction": "inout",
+          "point": [
+            220.0,
+            106.0
+          ]
+        }
+      ],
+      "globals": [
+        "0"
+      ],
+      "wires": [
+        {
+          "net": "vss",
+          "points": [
+            [
+              260.0,
+              106.0
+            ],
+            [
+              220.0,
+              106.0
+            ]
+          ]
+        },
+        {
+          "net": "a",
+          "points": [
+            [
+              200.0,
+              226.0
+            ],
+            [
+              320.0,
+              226.0
+            ]
+          ]
+        },
+        {
+          "net": "a",
+          "points": [
+            [
+              319.99994,
+              156.0
+            ],
+            [
+              320.0,
+              226.0
+            ]
+          ]
+        },
+        {
+          "net": "b",
+          "points": [
+            [
+              200.0,
+              256.0
+            ],
+            [
+              380.0,
+              256.0
+            ]
+          ]
+        },
+        {
+          "net": "b",
+          "points": [
+            [
+              380.00006,
+              156.0
+            ],
+            [
+              380.0,
+              256.0
+            ]
+          ]
+        }
+      ],
+      "labels": [
+        {
+          "net": "vss",
+          "point": [
+            220.0,
+            106.0
+          ]
+        },
+        {
+          "net": "a",
+          "point": [
+            200.0,
+            226.0
+          ]
+        },
+        {
+          "net": "b",
+          "point": [
+            200.0,
+            256.0
+          ]
+        }
+      ],
+      "source_context": {
+        "params": {},
+        "models": {},
+        "options": {},
+        "sim_context": {},
+        "directives": []
+      },
+      "bounds": [
+        170.0,
+        76.0,
+        450.0,
+        340.0
+      ]
+    },
+    "cell_12ab513fb3b64ab51ec6": {
+      "name": "Xright/Xstage",
+      "devices": [
+        {
+          "name": "R1",
+          "kind": "res",
+          "model": "",
+          "pins": {
+            "p": "vin",
+            "n": "vout"
+          },
+          "pin_positions": {
+            "p": [
+              90.0,
+              110.0
+            ],
+            "n": [
+              150.0,
+              110.0
+            ]
+          },
+          "params": {
+            "value": "1k"
+          },
+          "refs": {},
+          "source_params": {
+            "value": "1k"
+          },
+          "path": [
+            "R1"
+          ],
+          "child_cell": null,
+          "drawing_geometry": {
+            "bbox": [
+              90.0,
+              100.0,
+              150.0,
+              120.0
+            ],
+            "flipH": false,
+            "flipV": false,
+            "symbol": "res_h"
+          },
+          "visible_text": "R1\n1k"
+        },
+        {
+          "name": "R2",
+          "kind": "res",
+          "model": "",
+          "pins": {
+            "p": "vout",
+            "n": "vss"
+          },
+          "pin_positions": {
+            "p": [
+              120.0,
+              240.0
+            ],
+            "n": [
+              120.0,
+              300.0
+            ]
+          },
+          "params": {
+            "value": "2k"
+          },
+          "refs": {},
+          "source_params": {
+            "value": "2k"
+          },
+          "path": [
+            "R2"
+          ],
+          "child_cell": null,
+          "drawing_geometry": {
+            "bbox": [
+              110.0,
+              240.0,
+              130.0,
+              300.0
+            ],
+            "flipH": false,
+            "flipV": false,
+            "symbol": "res_v"
+          },
+          "visible_text": "R2\n2k"
+        }
+      ],
+      "ports": [
+        {
+          "name": "vin",
+          "index": 0,
+          "direction": "inout",
+          "point": [
+            50.0,
+            110.0
+          ]
+        },
+        {
+          "name": "vout",
+          "index": 1,
+          "direction": "inout",
+          "point": [
+            190.0,
+            110.0
+          ]
+        },
+        {
+          "name": "vss",
+          "index": 2,
+          "direction": "inout",
+          "point": [
+            120.0,
+            310.0
+          ]
+        }
+      ],
+      "globals": [
+        "0"
+      ],
+      "wires": [
+        {
+          "net": "vss",
+          "points": [
+            [
+              120.0,
+              300.0
+            ],
+            [
+              120.0,
+              310.0
+            ]
+          ]
+        },
+        {
+          "net": "vin",
+          "points": [
+            [
+              90.0,
+              110.0
+            ],
+            [
+              50.0,
+              110.0
+            ]
+          ]
+        },
+        {
+          "net": "vout",
+          "points": [
+            [
+              150.0,
+              110.0
+            ],
+            [
+              160.0,
+              110.0
+            ]
+          ]
+        },
+        {
+          "net": "vout",
+          "points": [
+            [
+              120.0,
+              240.0
+            ],
+            [
+              120.0,
+              140.0
+            ],
+            [
+              160.0,
+              140.0
+            ],
+            [
+              160.0,
+              110.0
+            ]
+          ]
+        },
+        {
+          "net": "vout",
+          "points": [
+            [
+              160.0,
+              110.0
+            ],
+            [
+              190.0,
+              110.0
+            ]
+          ]
+        }
+      ],
+      "labels": [
+        {
+          "net": "vss",
+          "point": [
+            120.0,
+            310.0
+          ]
+        },
+        {
+          "net": "vin",
+          "point": [
+            50.0,
+            110.0
+          ]
+        },
+        {
+          "net": "vout",
+          "point": [
+            190.0,
+            110.0
+          ]
+        }
+      ],
+      "source_context": {
+        "params": {},
+        "models": {},
+        "options": {},
+        "sim_context": {},
+        "directives": []
+      },
+      "bounds": [
+        40.0,
+        100.0,
+        200.0,
+        330.0
+      ]
+    }
+  },
+  "source": {
+    "source": "evidence/hierarchy.sp",
+    "source_sha256": "7b3f70a44ff58bc1eaef37ad23d06af8211d47ad90c10fb752cda8597e87f440",
+    "top_requested": "top",
+    "dialect": "hspice",
+    "hierarchical": true,
+    "native_execution": "not_run",
+    "native_netlist_verified": false
+  }
+}

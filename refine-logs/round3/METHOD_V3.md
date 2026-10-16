@@ -3,7 +3,66 @@
 Date: 2026-10-14 (night); **revision 2, 2026-10-15**, after the M3 review (15 must-fix, 10 should-fix items; see the
 revision log at the end). Author: method architect, round 3.
 
-**Status.** This is the final method specification that `ROUND3_DECISIONS.md` U3 calls for.
+## Current execution addendum — R3b, 2026-10-16
+
+The body below preserves the historical R3 specification and research schedule. For the user's current bounded
+ALIGN comparison, the implemented protocol is [R3b preregistration](../../results/round3b_final/PREREGISTRATION.md)
+and `scripts/run_align_final.py`. The following changes supersede the old budget/control/selection rules for
+that runner only. Omitting `unique_budget` in `n2s.search.run_arrangement` retains the historical runner.
+The current implementation is frozen at `825cbc2`; the complete integration selection passed 1004 tests,
+with 2 legacy skips and 1 XPASS ([acceptance record](../../results/round3b_acceptance/README.md)).
+
+* **Actual unique budget.** Each primary arm targets 24 distinct routed outcomes, requiring both a new
+  placement/effective-label-set key and a new routed drawing hash. A distinct failed-verification outcome counts
+  as spent work. Duplicates, rollbacks and proxy-only lookahead cannot fill the target; all attempts remain logged.
+  Admission stops at 256 attempts or 900 seconds, with a 1020-second process deadline. Equal-budget comparisons
+  require both arms to reach 24 and verify; target shortfalls remain explicit, not silently rescaled successes.
+* **Independent strong control.** The control loads no model plan and does not match model-selected edit counts,
+  order or direction. Both arms have the same legal grouping/order/band/mirror/satellite/soft-pair/move/label
+  space and protected constraints. A deterministic common refill grammar is bounded sampling, not exhaustive
+  coverage. Initial model proposals and control proxy/partition proposals differ; their actual survival into
+  placement and unique routed candidates is recorded. Input deduplication includes real stage bindings,
+  hard/soft fingerprints and seed.
+* **Preservation versus geometry.** The emitted-file semantic gate remains mandatory. Actual G1–G6 visibility
+  is reported separately and its thresholds are unchanged. The shared quality filter first fixes the minimum
+  hard-defect level and K/S anchor, limits increases to J by max(2, ceil(0.2 J)), Lw by 2, area by 2×, WL by
+  1.5×+200 and bends by 1.5×+4, then prefers fewer severe defects, original K, warnings and the existing S/tie
+  rule. J still equals X + Lw. This limited geometric preference is not an electrical-equivalence proof or a
+  professional-reader result.
+* **Production attachment contract.** Satellite `side` accepts left/right (L/R), relative to host-local coordinates
+  before host-block or final-direction mirroring. Vertical placement uses the arrangement's top/bottom bands.
+  Valid attachments take precedence over the attached block's arrangement fields; unknown sides reject only
+  the attachment and retain valid bands. Raw values, reasons and effective per-proposal placement are logged.
+  This clarification changes the production prompt; the historical probe/cache oracle is retained separately.
+* **Formal evaluation status.** `formal_v4` completed the 12-case × two-layout-seed × two-arm matrix (48 jobs)
+  and 12 rule diagnostics. All primary jobs reached N=24 and pass actual raw/display preservation and full
+  visibility. The defaults give 12/12 preserved and 11/12 visible; the independent 120-file audit gives
+  120 preserved, 118 visible and 60/60 display junction checks passed.
+  Its twelve fresh responses contain ten valid plans and two output-length failures.
+  One frozen `deepseek-flash` response per circuit is shared across its layout seeds, with thinking
+  enabled, high effort and a uniformly fixed 16384 output-token cap. The seeds measure search variation, not
+  stochastic model-response variation. Mean J is 4.833 model versus 4.958 strong control (4 wins / 19 ties / 1 loss),
+  with higher final display bends (34.417 versus 32.500). Search wall averages about 94 seconds in both arms,
+  excluding HTTP; no speed benefit is established. See the [reviewed report](../../results/round3b_final/REVIEWED_RESULTS.md).
+  Six separate latency-budget jobs all verify and are visible; four reach N=48, while two 5T runs exhaust at
+  44/48. Additional no-model search improves ring J to 0/1 versus model 1/2, limiting a general superiority claim.
+  The [independent consumption audit](../../results/round3b_final/CONSUMPTION_AUDIT_v4.json) follows 23 valid proposals
+  into 54 unique candidates and eight selected model-proposal lineages. Formal model soft-edit lists are empty;
+  only separate regression evidence exercises that mechanism, not a demonstrated model soft-edit benefit.
+  Interrupted `formal_v2`/`formal_v3` outputs remain defect diagnostics; none are reused in the final primary matrix.
+  Historical R2/R3 tables, bug replays and DEV4 diagnostics do not establish a new final LLM advantage.
+
+Implementation acceptance is separate: the [complete public VCO hierarchy](../../results/round3b_hierarchy/README.md)
+passes all 27 actual pages, visibility and parent-child composition. [Native hierarchy evidence](../../results/round3b_native/README.md)
+includes actual xschem netlisting, numeric-reference Netgen MATCH and 1,151 level-1-model simulation comparisons;
+the raw symbolic-hierarchy Netgen limitation is retained. [Virtuoso](../../results/round3b_virtuoso/README.md)
+has measured-master geometry adaptation and verified offline handoff packages, but no configured native
+Virtuoso/PDK environment or actual native acceptance. These engineering checks remain separate from the
+bounded model comparison and do not activate the larger AG/NSX schedule below.
+
+## Historical specification
+
+**Historical status.** This was the final method specification that `ROUND3_DECISIONS.md` U3 called for.
 - **Precedence:** `ROUND3_DECISIONS.md` > this file > `ROUND3_PLAN.md`.
 - **What this file governs:** the method, its components, the primary outcomes (§4), the development data and its
   splits (§4.4), the zero-LLM control family (§5), the development protocol up to the 10-28 freeze (§6), the

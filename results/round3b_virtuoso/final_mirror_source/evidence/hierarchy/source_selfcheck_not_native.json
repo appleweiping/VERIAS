@@ -1,0 +1,103 @@
+{
+  "netlist_contract_ok": true,
+  "input_complete": true,
+  "ordered_ports_ok": true,
+  "expected_ports": [
+    [
+      "vin",
+      null
+    ],
+    [
+      "out1",
+      null
+    ],
+    [
+      "out2",
+      null
+    ],
+    [
+      "vss",
+      null
+    ]
+  ],
+  "actual_ports": [
+    [
+      "vin",
+      null
+    ],
+    [
+      "out1",
+      null
+    ],
+    [
+      "out2",
+      null
+    ],
+    [
+      "vss",
+      null
+    ]
+  ],
+  "verdict": {
+    "sound": true,
+    "complete": true,
+    "complete_native": true,
+    "verified": true,
+    "undecided": false,
+    "exact_attr": true,
+    "mapping": {
+      "vin": "vin",
+      "out1": "out1",
+      "vss": "vss",
+      "out2": "out2"
+    },
+    "device_map": {
+      "Xleft/Xstage/R1": "Xleft/Xstage/R1",
+      "Xleft/Xstage/R2": "Xleft/Xstage/R2",
+      "Xright/Xstage/R1": "Xright/Xstage/R1",
+      "Xright/Xstage/R2": "Xright/Xstage/R2"
+    },
+    "orbit": [
+      {
+        "vin": "vin",
+        "out1": "out1",
+        "vss": "vss",
+        "out2": "out2"
+      }
+    ],
+    "orbit_size": 1,
+    "orbit_capped": false,
+    "ports": {},
+    "rails": {},
+    "issues": [],
+    "stats": {
+      "path": "fast",
+      "mode": "strict",
+      "guessed": false,
+      "attr_path": "fast",
+      "attr_parts": {
+        "graph": true,
+        "cards": true,
+        "expr": true
+      },
+      "attr_total": 4,
+      "ref_total": 0,
+      "ctx_total": 0,
+      "tb_total": 0,
+      "expr_total": 0,
+      "attr_preserved": 4,
+      "ref_preserved": 0,
+      "ctx_preserved": 0,
+      "tb_preserved": 0,
+      "expr_preserved": 0,
+      "attr_mismatches": [],
+      "attr_precision": 1.0,
+      "attr_recall": 1.0,
+      "t_ms": 1.0629359749145806,
+      "diagnostics": []
+    }
+  },
+  "native_execution": "not_run",
+  "native_netlist_verified": false,
+  "provenance": "Supplied deck comparison only; native execution must be evidenced separately."
+}

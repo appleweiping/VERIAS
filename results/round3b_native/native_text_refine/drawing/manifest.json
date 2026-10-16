@@ -1,0 +1,235 @@
+{
+  "format": "n2s_explicit_hierarchy_v1",
+  "root": "top",
+  "source_stats": {
+    "root_cell": "top",
+    "definition_count": 3,
+    "instance_count": 4,
+    "max_instance_depth": 2,
+    "ordered_ports": [
+      "vin",
+      "out1",
+      "out2",
+      "vss"
+    ],
+    "global_nets": [
+      "0"
+    ],
+    "instances_per_definition": {
+      "leaf": 2,
+      "middle": 2
+    },
+    "flat_device_count": 12
+  },
+  "pages": [
+    {
+      "key": "top",
+      "path": [],
+      "cell": "top",
+      "ordered_ports": [
+        "vin",
+        "out1",
+        "out2",
+        "vss"
+      ],
+      "port_map": {
+        "vin": "vin",
+        "out1": "out1",
+        "out2": "out2",
+        "vss": "vss"
+      },
+      "raw_overrides": {},
+      "effective_params": {},
+      "child_pages": {
+        "Xleft": "cell_13a5243f462c0d74c137",
+        "Xright": "cell_4e55605a095233a62d0c"
+      },
+      "verified": true,
+      "visible_full": true,
+      "routing": {
+        "physical_signal_nets": [
+          "vin",
+          "out1",
+          "out2"
+        ],
+        "local_named_nets": [
+          "vss"
+        ],
+        "signal_terminal_count": 4,
+        "local_stub_count": 2,
+        "junctions": {
+          "branches": [
+            {
+              "point": [
+                320,
+                242
+              ],
+              "degree": 3,
+              "nets": [
+                "vin"
+              ],
+              "marked": true
+            }
+          ],
+          "missing": [],
+          "conflicting_contacts": [],
+          "n_branches": 1,
+          "n_dots": 1,
+          "all_branches_marked": true
+        }
+      }
+    },
+    {
+      "key": "cell_13a5243f462c0d74c137",
+      "path": [
+        "Xleft"
+      ],
+      "cell": "middle",
+      "ordered_ports": [
+        "vin",
+        "vout",
+        "vss"
+      ],
+      "port_map": {
+        "vin": "vin",
+        "vout": "out1",
+        "vss": "vss"
+      },
+      "raw_overrides": {
+        "scale": "1k"
+      },
+      "effective_params": {
+        "scale": "1E+3"
+      },
+      "child_pages": {
+        "Xsame": "cell_f9f3d800a81ec8ce2208"
+      },
+      "verified": true,
+      "visible_full": true,
+      "routing": {
+        "physical_signal_nets": [
+          "vin",
+          "vout"
+        ],
+        "local_named_nets": [
+          "vss"
+        ],
+        "signal_terminal_count": 2,
+        "local_stub_count": 1,
+        "junctions": {
+          "branches": [],
+          "missing": [],
+          "conflicting_contacts": [],
+          "n_branches": 0,
+          "n_dots": 0,
+          "all_branches_marked": true
+        }
+      }
+    },
+    {
+      "key": "cell_f9f3d800a81ec8ce2208",
+      "path": [
+        "Xleft",
+        "Xsame"
+      ],
+      "cell": "leaf",
+      "ordered_ports": [
+        "vin",
+        "vout",
+        "vss"
+      ],
+      "port_map": {
+        "vin": "vin",
+        "vout": "out1",
+        "vss": "vss"
+      },
+      "raw_overrides": {
+        "rval": "{scale}"
+      },
+      "effective_params": {
+        "rval": "1E+3",
+        "scale": "1E+3"
+      },
+      "child_pages": {},
+      "verified": true,
+      "visible_full": true,
+      "routing": null
+    },
+    {
+      "key": "cell_4e55605a095233a62d0c",
+      "path": [
+        "Xright"
+      ],
+      "cell": "middle",
+      "ordered_ports": [
+        "vin",
+        "vout",
+        "vss"
+      ],
+      "port_map": {
+        "vin": "vin",
+        "vout": "out2",
+        "vss": "vss"
+      },
+      "raw_overrides": {
+        "scale": "1.5k"
+      },
+      "effective_params": {
+        "scale": "1.5E+3"
+      },
+      "child_pages": {
+        "Xsame": "cell_11487e5038b963312765"
+      },
+      "verified": true,
+      "visible_full": true,
+      "routing": {
+        "physical_signal_nets": [
+          "vin",
+          "vout"
+        ],
+        "local_named_nets": [
+          "vss"
+        ],
+        "signal_terminal_count": 2,
+        "local_stub_count": 1,
+        "junctions": {
+          "branches": [],
+          "missing": [],
+          "conflicting_contacts": [],
+          "n_branches": 0,
+          "n_dots": 0,
+          "all_branches_marked": true
+        }
+      }
+    },
+    {
+      "key": "cell_11487e5038b963312765",
+      "path": [
+        "Xright",
+        "Xsame"
+      ],
+      "cell": "leaf",
+      "ordered_ports": [
+        "vin",
+        "vout",
+        "vss"
+      ],
+      "port_map": {
+        "vin": "vin",
+        "vout": "out2",
+        "vss": "vss"
+      },
+      "raw_overrides": {
+        "rval": "{scale}"
+      },
+      "effective_params": {
+        "rval": "1.5E+3",
+        "scale": "1.5E+3"
+      },
+      "child_pages": {},
+      "verified": true,
+      "visible_full": true,
+      "routing": null
+    }
+  ]
+}
