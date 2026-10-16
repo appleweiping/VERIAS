@@ -185,17 +185,68 @@ def mirror_schematic(sch):
     return s2
 
 
+def _visibility_regressions(before, after):
+    """Per-line failures added by a direction transform; warning -> severe also rejects.
+
+    G4 ownership distances are measurements of one failure, not different failure
+    types. Keep the affected object in other reasons (e.g. G5 text collisions).
+    """
+    import re
+
+    def reason_key(reason):
+        if reason.startswith("G4:"):
+            return re.sub(r"-?\d+(?:\.\d+)?", "#", reason)
+        return reason
+
+    previous = {(d["cell"], d["line"]): d for d in before["visual_details"]}
+    ranks = {None: 0, "warning": 1, "severe": 2}
+    changes = []
+    for detail in after["visual_details"]:
+        old = previous.get((detail["cell"], detail["line"]), {})
+        old_reasons = {reason_key(r) for r in old.get("reasons", [])}
+        added = [r for r in detail["reasons"] if reason_key(r) not in old_reasons]
+        upgraded = ranks[detail["severity"]] > ranks[old.get("severity")]
+        if added or upgraded:
+            changes.append({"cell": detail["cell"], "line": detail["line"], "text": detail["text"],
+                            "added_reasons": added, "severity_before": old.get("severity", "clear"),
+                            "severity_after": detail["severity"], "severity_increased": upgraded})
+    return changes
+
+
 def normalize(ctx, sch, direction, cfg=None):
     """M16: mirror the routed drawing horizontally iff the mean x of the direction's seed devices exceeds that of its
-    sinks; re-verified on the emitted file. Returns (sch, text or None, mirrored, ok)."""
+    sinks; re-verified on the emitted file. Production also rejects any per-line
+    visibility regression in the saved drawing. Returns (sch, text or None, mirrored, ok)."""
     from n2s.netlist import rail_context
+    production = getattr(cfg, "production", False)
     if direction is None or not needs_mirror(centres(sch), direction):
+        if production:
+            sch.meta["direction_normalization_report"] = {"requested": False, "applied": False,
+                                                         "reason": "not_required"}
         return sch, None, False, True
     s2 = mirror_schematic(sch)
     with rail_context(ctx.rm.supply, ctx.rm.ground):
         ok, text = verify(ctx, s2, getattr(cfg, "gate", "strict"))
+    report = {"requested": True, "applied": False, "electrical_verified": bool(ok)}
+    if production:
+        from n2s.display import check_lines, scene_from_drawio, visual_diagnostics
+        from n2s.drawio import to_drawio
+        before_text = to_drawio(sch)
+        before = visual_diagnostics(check_lines(scene_from_drawio(before_text)))
+        after = visual_diagnostics(check_lines(scene_from_drawio(text)))
+        regressions = _visibility_regressions(before, after)
+        report.update(before=before, after=after, regressions=regressions,
+                      before_sha256=hashlib.sha256(before_text.encode()).hexdigest(),
+                      after_sha256=hashlib.sha256(text.encode()).hexdigest())
+        if not ok or regressions:
+            report["reason"] = "electrical_verification_failed" if not ok else "visibility_regression"
+            sch.meta["direction_normalization_report"] = report
+            return sch, None, False, False
     if not ok:
         return sch, None, False, False
+    if production:
+        report.update(applied=True, reason="accepted")
+        s2.meta["direction_normalization_report"] = report
     return s2, text, True, True
 
 

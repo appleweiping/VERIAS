@@ -843,7 +843,7 @@ def _refine_device_text(sch):
 def _multiline_box(inst: Inst, lines):
     """Text block of multi-line device text under the G3 estimator at DEVICE_FONT_PX, placed as label_style() makes
     draw.io place it: transistors top-anchored opposite the gate (4-terminal MOS: below the bulk exit), vertical
-    two-terminals and sources centred on the symbol's right, horizontal passives and boxes above the symbol."""
+    two-terminals and sources centred on the side selected by flipH, horizontal passives and boxes above the symbol."""
     cw, lh = _g3()
     tw = max(len(s) for s in lines) * cw * DEVICE_FONT_PX
     th = len(lines) * lh * DEVICE_FONT_PX
@@ -855,6 +855,8 @@ def _multiline_box(inst: Inst, lines):
         return (inst.x + inst.sym.w + 2, top, inst.x + inst.sym.w + 2 + tw, top + th)
     if nm.endswith(("_v", "_v_k", "_v_plus")) or nm in ("vsrc", "isrc", "vcvs", "vccs", "cccs", "ccvs"):
         cy = inst.y + inst.sym.h / 2
+        if inst.flipH:
+            return (inst.x - 2 - tw, cy - th / 2, inst.x - 2, cy + th / 2)
         return (inst.x + inst.sym.w + 2, cy - th / 2, inst.x + inst.sym.w + 2 + tw, cy + th / 2)
     cx = inst.x + inst.sym.w / 2
     return (cx - tw / 2, inst.y - 2 - th, cx + tw / 2, inst.y - 2)
@@ -872,7 +874,8 @@ def label_style(inst: Inst):
         dy = 20 + (LABEL_DY_4T if nm in ("nmos4", "pmos4") else 0)
         return side + "verticalLabelPosition=middle;verticalAlign=top;spacing=2;", (0, dy + float(inst.attrs.get("n2s_label_dy", 0)))
     if nm.endswith(("_v", "_v_k", "_v_plus")) or nm in ("vsrc", "isrc", "vcvs", "vccs", "cccs", "ccvs"):
-        return "labelPosition=right;align=left;verticalLabelPosition=middle;verticalAlign=middle;spacing=2;", (0, float(inst.attrs.get("n2s_label_dy", 0)))
+        side = "labelPosition=left;align=right;" if inst.flipH else "labelPosition=right;align=left;"
+        return side + "verticalLabelPosition=middle;verticalAlign=middle;spacing=2;", (0, float(inst.attrs.get("n2s_label_dy", 0)))
     return "labelPosition=center;align=center;verticalLabelPosition=top;verticalAlign=bottom;spacing=2;", (0, float(inst.attrs.get("n2s_label_dy", 0)))
 
 

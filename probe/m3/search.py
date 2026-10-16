@@ -615,6 +615,7 @@ def _row(ctx, cfg, pool, ch, sch, method, mix, arm, tie, mirrored, norm_ok):
                t_eval_sum=round(sum(e.t for e in _evals(pool)), 2), n_computed_engine=pool.ev.n_computed,
                tie_fired=tie.get("tie_fired"), n_tied=tie.get("n_tied"), n_tie_set=tie.get("n_tie_set"),
                dir_mirrored=mirrored, dir_ok=norm_ok, n_refill_dup=pool.n_refill_dup,
+               direction_normalization_report=sch.meta.get("direction_normalization_report"),
                n_refill_short=pool.n_refill_short, n_dup_eval=pool.n_dup_eval,
                pairs_hard_hash=ch.state.pairs.hard_hash(), pairs_soft_hash=ch.state.pairs.soft_hash(),
                n_soft_edits=ch.state.pairs.n_soft_edits, t_first_verified=pool.t_first_verified,
