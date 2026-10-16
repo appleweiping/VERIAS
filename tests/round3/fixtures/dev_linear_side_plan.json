@@ -1,0 +1,83 @@
+{
+  "provenance": {
+    "case": "al_linear_equalizer",
+    "source": "Original DEV response, reused verbatim by superseded formal_v3",
+    "original_prompt_sha256": "aa562a818224676425f2e24cd665402ec692f24128fe72bdcf13d555a5746eff",
+    "plan_sha256": "9e8439d42efea5ac4e5c35bff07b1722fd933392b1dc53148709c4f3bc7c602c"
+  },
+  "plan": {
+    "function": "ctle",
+    "signal_in": [
+      "vin1",
+      "vin2"
+    ],
+    "signal_out": [
+      "vout_ctle1",
+      "vout_ctle2"
+    ],
+    "port_roles": {
+      "vmirror_ctle": "bias",
+      "s0_ctle": "enable",
+      "s3_ctle": "enable",
+      "vin1": "signal",
+      "vin2": "signal",
+      "vout_ctle1": "signal",
+      "vout_ctle2": "signal",
+      "vps": "other",
+      "vgnd": "other"
+    },
+    "blocks": [
+      {
+        "id": "B1",
+        "stages": [
+          "S1",
+          "S2"
+        ],
+        "function": "input",
+        "attach_to": null,
+        "side": null
+      },
+      {
+        "id": "B2",
+        "stages": [
+          "S3"
+        ],
+        "function": "bias",
+        "attach_to": "B1",
+        "side": "bottom"
+      }
+    ],
+    "primary": {
+      "order": [
+        "B1"
+      ],
+      "top": [],
+      "bottom": [
+        "B2"
+      ],
+      "mirror": []
+    },
+    "alternatives": [
+      {
+        "order": [
+          "B2",
+          "B1"
+        ],
+        "top": [],
+        "bottom": [],
+        "mirror": []
+      },
+      {
+        "order": [
+          "B1"
+        ],
+        "top": [
+          "B2"
+        ],
+        "bottom": [],
+        "mirror": []
+      }
+    ],
+    "pair_verdicts": []
+  }
+}

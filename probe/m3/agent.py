@@ -41,6 +41,21 @@ SCHEMA = """{"function": "str", "signal_in": ["net"], "signal_out": ["net"],
  "alternatives": [{"order": [], "top": [], "bottom": [], "mirror": []}],
  "pair_verdicts": [{"a": "M1", "b": "M2", "verdict": "mirror|do_not_mirror"}]}"""
 
+# Keep the historical probe prompt/cache oracle unchanged. Production uses the
+# explicit horizontal-attachment contract below; it needs fresh model responses.
+INSTRUCTION_R3 = INSTRUCTION.replace(
+    "A block with <= 2 devices names the block it sits next to (attach_to) and the side.",
+    "A block with <= 2 non-capacitor devices may attach to a block with > 2 such devices: set attach_to to "
+    "that block's id and side to left or right (L/R aliases are accepted). Otherwise use null for both. "
+    "An attachment is horizontal only: side is relative to the host's local left/right before host-block "
+    "mirroring or final drawing-direction mirroring; it is not absolute page-left/right. "
+    "Use primary/alternative top or bottom lists for vertical band placement, never side=top/bottom. "
+    "Accepted attachments take precedence over the attached block's order/top/bottom/mirror entries in "
+    "every arrangement. Do not include attached blocks in those entries; mirror the host to mirror its "
+    "whole group. To vary a block between main/top/bottom across alternatives, leave attach_to and side null.")
+SCHEMA_R3 = SCHEMA.replace('"attach_to": null, "side": null',
+                           '"attach_to": "host block id or null", "side": "left|right|L|R or null"')
+
 
 class CacheMiss(RuntimeError):
     pass
@@ -121,7 +136,9 @@ def render_plan_v3(ctx):
     if banks:
         out.append("Banks (ambiguous matched groups): " + "; ".join(" ".join(b["devices"]) for b in banks))
     out.append("Hard pairs (fixed, not a question): " + (", ".join(f"({a},{b})" for a, b in pc.hard) or "(none)"))
-    out += ["", INSTRUCTION, "", "Output schema:", SCHEMA]
+    production = getattr(getattr(ctx, "cfg", None), "production", False)
+    out += ["", INSTRUCTION_R3 if production else INSTRUCTION, "", "Output schema:",
+            SCHEMA_R3 if production else SCHEMA]
     user = "\n".join(out)
     return [{"role": "system", "content": SYSTEM}, {"role": "user", "content": user}]
 
@@ -186,6 +203,9 @@ def validate_plan(raw, ctx) -> SemanticPlan:
            "order_appended": 0, "attach_rejected": 0, "llm_hard_verdicts_dropped": 0, "llm_new_pairs_dropped": 0,
            "dropped_names": 0, "invalid_reason": None}
     sp.repairs = rep
+    production = getattr(getattr(ctx, "cfg", None), "production", False)
+    if production:
+        rep.update(side_invalid=0, attachment_precedence=0, attachment_audit=[])
     if not isinstance(raw, dict):
         rep["invalid_reason"] = "parse"
         return sp
@@ -226,7 +246,7 @@ def validate_plan(raw, ctx) -> SemanticPlan:
         rep["uncovered_stages"] += 1
         blocks.append({"id": f"U{s}", "stages": [s], "function": "other", "attach_to": None, "side": None})
     # K_max split along stage boundaries
-    blocks2 = []
+    blocks2, attachment_inputs = [], []
     for b in blocks:
         if h.n_core(b["stages"]) > H.K_MAX:
             parts = H.split_union(ctx, b["stages"], kmax=H.K_MAX)
@@ -234,9 +254,12 @@ def validate_plan(raw, ctx) -> SemanticPlan:
             parts = [tuple(b["stages"])]
         if len(parts) > 1:
             rep["split_unions"] += 1
+            if production and b["attach_to"] is not None:
+                rep["attach_rejected"] += 1  # one original request, even if split into several blocks
         for k, p in enumerate(parts):
             blocks2.append(dict(b, id=b["id"] if k == 0 else f"{b['id']}.{k}", stages=list(p),
                                 attach_to=b["attach_to"] if len(parts) == 1 else None))
+            attachment_inputs.append((b, len(parts) > 1))
     sp.blocks = blocks2
     idx = {b["id"]: i for i, b in enumerate(blocks2)}
     part = [tuple(b["stages"]) for b in blocks2]
@@ -244,6 +267,36 @@ def validate_plan(raw, ctx) -> SemanticPlan:
     sats = []
     for i, b in enumerate(blocks2):
         t = b.get("attach_to")
+        if production:
+            original, split = attachment_inputs[i]
+            audit = {"original_block": original["id"], "block": b["id"],
+                     "requested_attach_to": original["attach_to"], "requested_side": original["side"],
+                     "effective_attach_to": None, "effective_side": None,
+                     "status": "not_requested", "reason": "not_requested",
+                     "reference_frame": "host_local_before_host_and_final_direction_mirroring",
+                     "arrangements": []}
+            rep["attachment_audit"].append(audit)
+            if split and original["attach_to"] is not None:
+                audit.update(status="rejected", reason="split_union")
+            if t is None:
+                continue
+            reason = ("block_too_large" if h.n_core(part[i]) > 2 else
+                      "unknown_target" if not isinstance(t, str) or t not in idx else
+                      "self_target" if idx[t] == i else
+                      "host_too_small" if h.n_core(part[idx[t]]) <= 2 else None)
+            side = {"left": "L", "l": "L", "right": "R", "r": "R"}.get(
+                str(b.get("side") or "").strip().lower())
+            if reason is None and side is None:
+                reason = "unknown_side"
+                rep["side_invalid"] += 1
+            if reason is not None:
+                rep["attach_rejected"] += 1
+                audit.update(status="rejected", reason=reason)
+                continue
+            audit.update(status="accepted", reason="horizontal_attachment", effective_attach_to=t,
+                         effective_side=side)
+            sats.append((i, idx[t], side))
+            continue
         if t is None:
             continue
         if h.n_core(part[i]) > 2 or t not in idx or idx[t] == i or h.n_core(part[idx[t]]) <= 2:
@@ -274,6 +327,27 @@ def validate_plan(raw, ctx) -> SemanticPlan:
         if not order and (top or bottom):
             order, top, bottom = top + bottom, [], []
         mirror = [idx[x] for x in spec.get("mirror") or [] if x in idx and idx[x] not in satset]
+        if production:
+            for j, audit in enumerate(rep["attachment_audit"]):
+                requested = [field for field in ("order", "top", "bottom", "mirror")
+                             if blocks2[j]["id"] in (spec.get(field) or [])]
+                attached = j in satset
+                if attached and requested:
+                    rep["attachment_precedence"] += 1  # one block/proposal with overridden fields
+                effective = ("satellite" if attached else "top" if j in top else
+                             "bottom" if j in bottom else "main")
+                host = idx[audit["effective_attach_to"]] if attached else None
+                audit["arrangements"].append({
+                    "proposal": "primary" if k == 0 else f"alternatives[{k - 1}]",
+                    "requested_fields": requested, "effective_location": effective,
+                    "overridden_fields": requested if attached else [],
+                    "precedence": "attachment_over_arrangement_fields" if attached else
+                                  "arrangement_fields_after_rejected_attachment" if audit["status"] == "rejected"
+                                  else "arrangement_fields",
+                    "host_mirrored": host in mirror if attached else None,
+                    "side_after_host_mirror": ("R" if audit["effective_side"] == "L" else "L")
+                        if attached and host in mirror else audit["effective_side"],
+                    "final_direction_mirror": "recorded_in_row.planning_audit.direction_mirror_applied"})
         return H.make_arr(h, part, order, top, bottom, mirror, sats, source=f"llm{k}", rank=k)
     arrs = []
     a0 = arr_from(raw.get("primary") or {}, 0)
