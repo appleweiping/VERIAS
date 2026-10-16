@@ -1,0 +1,84 @@
+{
+  "schema": 1,
+  "purpose": "ALIGN development pilot; no held-out/generalization claim",
+  "source": "https://github.com/ALIGN-analoglayout/ALIGN-public/tree/master/examples",
+  "source_commit": "8d3cc2e9aa5511315203eb5cbfd00d2c88fdbd18",
+  "source_bytes": "12 default sample files byte-match the pinned upstream example decks",
+  "selection": "family and size coverage fixed before API calls; excludes near duplicates",
+  "items": [
+    {
+      "id": "al_five_transistor_ota",
+      "file": "five_transistor_ota.sp",
+      "sha256": "5bc9f42ea76bf5943521f46f5a61d9767376116ecefeefd8fcaddcfb0aab7094",
+      "n_dev": 5,
+      "ports": [
+        "vbias",
+        "vss",
+        "vdd",
+        "von",
+        "vin",
+        "vip"
+      ],
+      "reason": "small differential amplifier",
+      "upstream_path": "examples/five_transistor_ota/five_transistor_ota.sp"
+    }
+  ],
+  "model": "deepseek-flash",
+  "request_params": {
+    "temperature": 0.0,
+    "max_tokens": 4000,
+    "thinking": {
+      "type": "enabled"
+    },
+    "reasoning_effort": "high"
+  },
+  "methods": [
+    "anchor_v3"
+  ],
+  "seed_blocks": [
+    0
+  ],
+  "dev_ids": [
+    "al_five_transistor_ota",
+    "al_linear_equalizer",
+    "al_ring_oscillator",
+    "al_telescopic_ota_with_bias"
+  ],
+  "dev_repeat_seed_blocks": [
+    100
+  ],
+  "latency_ids": [
+    "al_five_transistor_ota",
+    "al_linear_equalizer",
+    "al_ring_oscillator"
+  ],
+  "latency_budget": "extra moves = floor(plan original live latency / median baseline routed evaluation seconds), capped 64; frozen before extra jobs",
+  "stages": "4 fixed dev cases first; remaining 8 acceptance; dev repeated at seed block 100",
+  "budget": {
+    "arrangements": 8,
+    "moves": 12,
+    "labels": 8,
+    "label_space": "g_free minus source-derived main path, common to all arms",
+    "seeds_per_arrangement": 2,
+    "latency_bonus": false,
+    "llm_soft_pairs": "common hard pairs; control soft add/drop counts match validated plan"
+  },
+  "primary": [
+    "verified",
+    "visible_full",
+    "X",
+    "Lw",
+    "J",
+    "B",
+    "WL",
+    "area",
+    "wall_total"
+  ],
+  "input_condition": "C-raw: no circuit title/description, canonical device order",
+  "audit": {
+    "total": 1,
+    "accepted": 1,
+    "rejects": []
+  },
+  "manifest_sha256": "73cd8e7676551f90b88b54bf182620726b41706f046d923f71bf0237dab5ba98"
+}

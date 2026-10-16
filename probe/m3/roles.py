@@ -39,12 +39,23 @@ class RoleMap:
         return self.supply | self.ground
 
 
-def rolemap(c, mode: str = "declared") -> RoleMap:
+def rolemap(c, mode: str = "declared", *, protect_matched=False) -> RoleMap:
     if mode != "declared":
         raise ValueError(f"RoleMap mode {mode!r}: the probe engine implements I6 'declared' rails only")
     g, s = declared(c)
     res = analyze(c, g, s)
     rails = res["rails"]
+    if protect_matched:
+        from n2s.symmetry import matched_branches
+        from ._vendor.proto_I6 import stage_hierarchy
+        seeds = [k.key for k in res["seeds"].values()
+                 if k.status == "accepted" and k.kind in ("diff", "cc") and k.margin >= HARD_MARGIN]
+        mb = matched_branches(c, seeds, res["pairs"], res["groups"],
+                              rails.supply | rails.ground | set(getattr(rails, "body", ())))
+        res["protected_pairs"], res["symmetry_evidence"] = mb.pairs, mb.evidence
+        res["pairs"] = sorted(set(map(tuple, res["pairs"])) | set(mb.pairs))
+        res["groups"] = mb.groups
+        res["stages"] = stage_hierarchy(c, rails, res["mirrors"], res["pairs"], res["roles"])
     return RoleMap(mode=mode, declared_ground=tuple(g), declared_supply=tuple(s), supply=frozenset(rails.supply),
                    ground=frozenset(rails.ground), body=frozenset(getattr(rails, "body", set()) or ()),
                    control=dict(res["roles"]), res=res)
@@ -61,6 +72,8 @@ class PairClasses:
     unenforced: tuple
     score: dict                        # pair -> pair score (see module doc)
     kind: dict                         # pair -> 'diff' | 'cc' | 'derived' | 'bank'
+    protected: tuple = ()              # exact matched branches; geometric hard, distinct inference origin
+    evidence: tuple = ()
 
 
 def classify_pairs(res) -> PairClasses:
@@ -91,6 +104,12 @@ def classify_pairs(res) -> PairClasses:
                 soft.append(p)
         else:
             score.setdefault(p, -abs(k.margin or 0.0))
+    protected = {tuple(sorted(p)) for p in res.get("protected_pairs", ())}
+    hard = sorted(set(hard) | protected)
+    soft = [p for p in soft if p not in protected]
+    for p in protected:
+        kind[p] = "matched_branch"
+        score[p] = 1e6
     acc = set(hard) | set(soft)
     unenf = []
     for p in sorted(score):
@@ -107,7 +126,8 @@ def classify_pairs(res) -> PairClasses:
         used.update(p)
         unenf2.append(p)
     return PairClasses(hard=tuple(sorted(hard)), soft=tuple(sorted(soft)), unenforced=tuple(sorted(unenf2)),
-                       score=score, kind=kind)
+                       score=score, kind=kind, protected=tuple(sorted(protected)),
+                       evidence=tuple(res.get("symmetry_evidence", ())))
 
 
 @dataclass(frozen=True)

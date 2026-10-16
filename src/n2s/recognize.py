@@ -98,6 +98,8 @@ class Structures:
     roles: object = None                                  # roles.RoleMap
     version: str = "r2"                                   # 'r2' (round-2 rules) | 'r3' (I6)
     calibrated: bool = False
+    protected_pairs: list = field(default_factory=list)
+    symmetry_evidence: list = field(default_factory=list)
 
     def as_dict(self):
         if self.version == "r2":
@@ -843,6 +845,14 @@ def _recognize_r3(c: Circuit, roles=None, mode: str = "declared", extend: bool =
                                                         if k.status == "accepted" and k.kind == "cc"),
         inverters=sorted(inverters), tails=sorted(tails), sym_pairs=pairs, self_sym=self_sym,
         candidates=cands, composites=comps, banks=banks, axis_groups=axis_groups, version="r3")
+    from .symmetry import matched_branches
+    mb = matched_branches(c, [k.devices for k in cands if k.status == "accepted"
+                             and k.kind in ("diff", "cc") and k.margin >= 0.5],
+                          st.sym_pairs, st.axis_groups,
+                          {n for n in c.nets() if rm.is_rail(n) or rm.is_body(n)})
+    st.protected_pairs, st.symmetry_evidence = mb.pairs, mb.evidence
+    st.sym_pairs = sorted(set(st.sym_pairs) | set(mb.pairs))
+    st.axis_groups = mb.groups
     rm2 = control_roles(c, st, rm)
     st.roles = rm2
     st.net_roles = dict(rm2.roles)

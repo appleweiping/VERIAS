@@ -197,6 +197,18 @@ def run_arrangement(item, *, method="anchor_v3_twinE", seed_block=0, plan_record
                   "issues": c.ev.sch.meta.get("production_verdict", {}).get("issues"),
                   "J": c.m["J"], "K": c.m["K"], "S": c.m["S"]} for c in pool.cands]
         stem.with_suffix(".candidates.json").write_text(json.dumps(trace, indent=2), encoding="utf-8")
+        if row["verified"]:
+            from n2s.junctions import write_presentation
+            display_path = stem.with_suffix(".display.drawio")
+            presentation = write_presentation(item["circuit"], sch, display_path)
+            row["presentation"] = {
+                "file": display_path.name, "ok": presentation["presentation_ok"],
+                "verified": presentation["after"]["verified"],
+                "visible_full": presentation["after"]["visible_full"],
+                "crossings": presentation["after"]["crossings"],
+                "label_wire_syms": presentation["after"]["label_wire_syms"],
+                "wirelength": presentation["after"]["wirelength"],
+                "output_sha256": presentation["output_sha256"]}
     return row
 
 

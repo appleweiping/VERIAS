@@ -738,8 +738,18 @@ def parse_directive_lines(lines: list, dialect: str = "spice", typed: bool = Fal
         elif tok == ".global":
             out["globals"] |= set(ln.split()[1:])
         elif tok in (".option", ".options", ".opt"):
-            for k, v in _PARAM_RE.findall(ln.split(None, 1)[1] if len(ln.split()) > 1 else ""):
-                out["options"][k.lower()] = v
+            # Apply the same declared option contract as the source frontend.
+            # Kept simulator/output options (including bare POST) stay visible
+            # verbatim cards; they must not turn into extra applied parameters.
+            try:
+                from .netlist import parse_netlist
+                options = parse_netlist(ln + "\n.end", "_option_card", profile="r3",
+                                        dialect=dialect, title=False)
+                out["options"].update(options.options)
+                out["sim_context"].update(options.sim_context)
+                out["directives"].extend(options.directives)
+            except ValueError:
+                out["unparsed"].append(ln)
         elif tok == ".temp":
             t = ln.split()
             if len(t) >= 2:

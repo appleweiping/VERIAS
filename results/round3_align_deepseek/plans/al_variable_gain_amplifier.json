@@ -1,0 +1,174 @@
+{
+  "model": "deepseek-chat",
+  "prompt_sha256": "01e017d3f017f0123d734d4469688c6e0a1ce6f9f5c1df35f2d89bc69adee12f",
+  "params": {
+    "temperature": 0.0,
+    "max_tokens": 4000
+  },
+  "messages": [
+    {
+      "role": "system",
+      "content": "You are a senior analog designer deciding how a transistor-level schematic is arranged. You never give coordinates. Answer only with the JSON object."
+    },
+    {
+      "role": "user",
+      "content": "Cell cell_2f4831cb (19 devices). Netlist lines (order is arbitrary):\n```\n.param nfpf_cm=12\n.param nfpf_dp=12\n.param nfpf_sw=12\n.param rl=400\nMsw1 net5 s1 net5p vgnd nfet l=0.014u nfin=12 nf=6\nM01 vout_vga2 vin2 net3 vgnd nfet nfin=12 m=1 nf=4\nMsw2 net4 s2 net4p vgnd nfet l=0.014u nfin=12 nf=6\nM30 vout_vga1 vin1 net6 vgnd nfet nfin=12 nf=4\nMsw3 net6 s3 net6p vgnd nfet l=0.014u nfin=12 nf=6\nM11 vout_vga2 vin2 net5 vgnd nfet nfin=12 nf=4\nM00 vout_vga1 vin1 net3 vgnd nfet nfin=12 nf=4\nM02 net3p vmirror_vga vgnd vgnd nfet nfin=12 m=1 nf=6\nM32 net6p vmirror_vga vgnd vgnd nfet nfin=12 nf=6\nM20 vout_vga1 vin1 net4 vgnd nfet nfin=12 nf=4\nM10 vout_vga1 vin1 net5 vgnd nfet nfin=12 nf=4\nM12 net5p vmirror_vga vgnd vgnd nfet nfin=12 nf=6\nM22 net4p vmirror_vga vgnd vgnd nfet nfin=12 nf=6\nM31 vout_vga2 vin2 net6 vgnd nfet nfin=12 nf=4\nM21 vout_vga2 vin2 net4 vgnd nfet nfin=12 nf=4\nM03 vmirror_vga vmirror_vga vgnd vgnd nfet nfin=12 m=1 nf=6\nR5 vps vout_vga2 400\nMsw0 net3 s0 net3p vgnd nfet l=0.014u nfin=12 nf=6\nR6 vps vout_vga1 400\n```\nDeclared ports: vmirror_vga:unspecified, s0:unspecified, s1:unspecified, s2:unspecified, s3:unspecified, vin1:unspecified, vin2:unspecified, vout_vga1:unspecified, vout_vga2:unspecified, vps:unspecified, vgnd:unspecified\nRails (computed): supply vout_vga1, vout_vga2; ground vgnd\nStages (id: devices | structures | role word):\nS1: M03 | - | bias\nS2: M00 M01 M02 Msw0 | hard diff pair (M00,M01) margin 4.50 | input\nS3: M10 M11 M12 Msw1 | hard diff pair (M10,M11) margin 7.50 | input\nS4: M20 M21 M22 Msw2 | hard diff pair (M20,M21) margin 7.50 | input\nS5: M30 M31 M32 Msw3 | hard diff pair (M30,M31) margin 7.50 | input\nS6: R5 R6 | - | other\nStage signal flow (A -> B: a net driven by A gates B): S1->S2, S1->S3, S1->S4, S1->S5\nFeedback edges: (none)\nSoft pair candidates (answer mirror or do_not_mirror for each): (none)\nHard pairs (fixed, not a question): (M00,M01), (M10,M11), (M20,M21), (M30,M31)\n\n(1) Name the signal input and output nets, and classify every port and independent source as signal, bias,\nclock, enable or other. (2) Group whole stages into functional blocks (every stage in exactly one block). Give each\nblock one word from {bias, reference, input, gain, load, output, cmfb, compensation, startup, switch, clock, source,\nother}. A block with <= 2 devices names the block it sits next to (attach_to) and the side. (3) Give the primary\narrangement: the left-to-right order of the main band, optional top/bottom band per block, optional mirror per block.\n(4) Give up to 2 alternative arrangements a designer would also draw. (5) For each listed soft pair candidate say\nmirror or do_not_mirror. Do not invent pairs. Answer only with the JSON object.\n\nOutput schema:\n{\"function\": \"str\", \"signal_in\": [\"net\"], \"signal_out\": [\"net\"],\n \"port_roles\": {\"port_or_source\": \"signal|bias|clock|enable|other\"},\n \"blocks\": [{\"id\": \"B1\", \"stages\": [\"S1\", \"S3\"], \"function\": \"input\", \"attach_to\": null, \"side\": null}],\n \"primary\": {\"order\": [\"B2\", \"B1\", \"B3\"], \"top\": [], \"bottom\": [\"B4\"], \"mirror\": []},\n \"alternatives\": [{\"order\": [], \"top\": [], \"bottom\": [], \"mirror\": []}],\n \"pair_verdicts\": [{\"a\": \"M1\", \"b\": \"M2\", \"verdict\": \"mirror|do_not_mirror\"}]}"
+    }
+  ],
+  "status": "ok",
+  "plan": {
+    "function": "quad_vga_input_stage",
+    "signal_in": [
+      "vin1",
+      "vin2"
+    ],
+    "signal_out": [
+      "vout_vga1",
+      "vout_vga2"
+    ],
+    "port_roles": {
+      "vmirror_vga": "bias",
+      "s0": "switch",
+      "s1": "switch",
+      "s2": "switch",
+      "s3": "switch",
+      "vin1": "signal",
+      "vin2": "signal",
+      "vout_vga1": "signal",
+      "vout_vga2": "signal",
+      "vps": "other",
+      "vgnd": "other"
+    },
+    "blocks": [
+      {
+        "id": "B1",
+        "stages": [
+          "S1"
+        ],
+        "function": "bias",
+        "attach_to": null,
+        "side": null
+      },
+      {
+        "id": "B2",
+        "stages": [
+          "S2"
+        ],
+        "function": "input",
+        "attach_to": null,
+        "side": null
+      },
+      {
+        "id": "B3",
+        "stages": [
+          "S3"
+        ],
+        "function": "input",
+        "attach_to": null,
+        "side": null
+      },
+      {
+        "id": "B4",
+        "stages": [
+          "S4"
+        ],
+        "function": "input",
+        "attach_to": null,
+        "side": null
+      },
+      {
+        "id": "B5",
+        "stages": [
+          "S5"
+        ],
+        "function": "input",
+        "attach_to": null,
+        "side": null
+      },
+      {
+        "id": "B6",
+        "stages": [
+          "S6"
+        ],
+        "function": "load",
+        "attach_to": null,
+        "side": null
+      }
+    ],
+    "primary": {
+      "order": [
+        "B1",
+        "B2",
+        "B3",
+        "B4",
+        "B5"
+      ],
+      "top": [
+        "B6"
+      ],
+      "bottom": [],
+      "mirror": []
+    },
+    "alternatives": [
+      {
+        "order": [
+          "B1",
+          "B2",
+          "B3",
+          "B4",
+          "B5"
+        ],
+        "top": [],
+        "bottom": [
+          "B6"
+        ],
+        "mirror": []
+      },
+      {
+        "order": [
+          "B1",
+          "B2",
+          "B3",
+          "B4",
+          "B5"
+        ],
+        "top": [
+          "B6"
+        ],
+        "bottom": [],
+        "mirror": [
+          "B2",
+          "B3",
+          "B4",
+          "B5"
+        ]
+      }
+    ],
+    "pair_verdicts": []
+  },
+  "usage": {
+    "in": 1304,
+    "out": 535
+  },
+  "latency": 2.4020309448242188,
+  "cached": false,
+  "live_calls": 1,
+  "response_model": "deepseek-flash",
+  "response_id": "f8868386-efad-4794-a0ed-bfb59b392ec6",
+  "response_text": "{\n  \"function\": \"quad_vga_input_stage\",\n  \"signal_in\": [\"vin1\", \"vin2\"],\n  \"signal_out\": [\"vout_vga1\", \"vout_vga2\"],\n  \"port_roles\": {\n    \"vmirror_vga\": \"bias\",\n    \"s0\": \"switch\",\n    \"s1\": \"switch\",\n    \"s2\": \"switch\",\n    \"s3\": \"switch\",\n    \"vin1\": \"signal\",\n    \"vin2\": \"signal\",\n    \"vout_vga1\": \"signal\",\n    \"vout_vga2\": \"signal\",\n    \"vps\": \"other\",\n    \"vgnd\": \"other\"\n  },\n  \"blocks\": [\n    {\"id\": \"B1\", \"stages\": [\"S1\"], \"function\": \"bias\", \"attach_to\": null, \"side\": null},\n    {\"id\": \"B2\", \"stages\": [\"S2\"], \"function\": \"input\", \"attach_to\": null, \"side\": null},\n    {\"id\": \"B3\", \"stages\": [\"S3\"], \"function\": \"input\", \"attach_to\": null, \"side\": null},\n    {\"id\": \"B4\", \"stages\": [\"S4\"], \"function\": \"input\", \"attach_to\": null, \"side\": null},\n    {\"id\": \"B5\", \"stages\": [\"S5\"], \"function\": \"input\", \"attach_to\": null, \"side\": null},\n    {\"id\": \"B6\", \"stages\": [\"S6\"], \"function\": \"load\", \"attach_to\": null, \"side\": null}\n  ],\n  \"primary\": {\n    \"order\": [\"B1\", \"B2\", \"B3\", \"B4\", \"B5\"],\n    \"top\": [\"B6\"],\n    \"bottom\": [],\n    \"mirror\": []\n  },\n  \"alternatives\": [\n    {\n      \"order\": [\"B1\", \"B2\", \"B3\", \"B4\", \"B5\"],\n      \"top\": [],\n      \"bottom\": [\"B6\"],\n      \"mirror\": []\n    },\n    {\n      \"order\": [\"B1\", \"B2\", \"B3\", \"B4\", \"B5\"],\n      \"top\": [\"B6\"],\n      \"bottom\": [],\n      \"mirror\": [\"B2\", \"B3\", \"B4\", \"B5\"]\n    }\n  ],\n  \"pair_verdicts\": []\n}",
+  "repairs": {
+    "unknown_stage": 0,
+    "dup_stage": 0,
+    "uncovered_stages": 0,
+    "split_unions": 0,
+    "unknown_block": 0,
+    "order_appended": 0,
+    "attach_rejected": 0,
+    "llm_hard_verdicts_dropped": 0,
+    "llm_new_pairs_dropped": 0,
+    "dropped_names": 0,
+    "invalid_reason": null
+  },
+  "n_arrangements": 3,
+  "input_sha256": "35b34791f6888b6d965aa98c7caf7fbeb23dce679b3d1b1d2cb3d55c710bfe0a"
+}

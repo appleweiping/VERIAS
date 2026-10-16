@@ -1,0 +1,188 @@
+{
+  "before": {
+    "stages": {
+      "S1": [
+        "m3",
+        "m4",
+        "m7",
+        "m8",
+        "m5",
+        "m6",
+        "m10",
+        "m9",
+        "m2"
+      ],
+      "S2": [
+        "m1"
+      ]
+    },
+    "hard": [
+      [
+        "m3",
+        "m4"
+      ]
+    ],
+    "soft": []
+  },
+  "after": {
+    "stages": {
+      "S1": [
+        "m3",
+        "m4",
+        "m7",
+        "m8",
+        "m5",
+        "m6",
+        "m10",
+        "m9",
+        "m2"
+      ],
+      "S2": [
+        "m1"
+      ]
+    },
+    "hard": [
+      [
+        "m10",
+        "m9"
+      ],
+      [
+        "m3",
+        "m4"
+      ],
+      [
+        "m5",
+        "m6"
+      ],
+      [
+        "m7",
+        "m8"
+      ]
+    ],
+    "soft": [],
+    "protected": [
+      [
+        "m10",
+        "m9"
+      ],
+      [
+        "m5",
+        "m6"
+      ],
+      [
+        "m7",
+        "m8"
+      ]
+    ],
+    "evidence": [
+      {
+        "pair": [
+          "m10",
+          "m9"
+        ],
+        "origin": "unique_matched_branch",
+        "seed": [
+          "m3",
+          "m4"
+        ],
+        "mapped_roles": [
+          [
+            "d",
+            "net012",
+            "net06"
+          ]
+        ],
+        "new_net_roles": [],
+        "parents": [
+          [
+            "m7",
+            "m8"
+          ]
+        ],
+        "model_and_all_params_equal": true,
+        "reciprocal_unique_partner": true
+      },
+      {
+        "pair": [
+          "m5",
+          "m6"
+        ],
+        "origin": "unique_matched_branch",
+        "seed": [
+          "m3",
+          "m4"
+        ],
+        "mapped_roles": [
+          [
+            "s",
+            "net8",
+            "net014"
+          ]
+        ],
+        "new_net_roles": [
+          [
+            "d",
+            "voutn",
+            "voutp"
+          ]
+        ],
+        "parents": [
+          [
+            "m3",
+            "m4"
+          ]
+        ],
+        "model_and_all_params_equal": true,
+        "reciprocal_unique_partner": true
+      },
+      {
+        "pair": [
+          "m7",
+          "m8"
+        ],
+        "origin": "unique_matched_branch",
+        "seed": [
+          "m3",
+          "m4"
+        ],
+        "mapped_roles": [
+          [
+            "d",
+            "voutn",
+            "voutp"
+          ]
+        ],
+        "new_net_roles": [
+          [
+            "s",
+            "net06",
+            "net012"
+          ]
+        ],
+        "parents": [
+          [
+            "m5",
+            "m6"
+          ]
+        ],
+        "model_and_all_params_equal": true,
+        "reciprocal_unique_partner": true
+      }
+    ],
+    "plan_status": "ok",
+    "repairs": {
+      "unknown_stage": 0,
+      "dup_stage": 0,
+      "uncovered_stages": 0,
+      "split_unions": 0,
+      "unknown_block": 0,
+      "order_appended": 0,
+      "attach_rejected": 0,
+      "llm_hard_verdicts_dropped": 0,
+      "llm_new_pairs_dropped": 0,
+      "dropped_names": 0,
+      "invalid_reason": null
+    },
+    "plan_arrangements": 3
+  }
+}

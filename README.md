@@ -27,6 +27,31 @@ Its manifest fixes the sample and input hashes before model calls. `n2s.search.r
 production path programmatically. `scripts/run_bench.py` remains the round-2 reproduction runner.
 The current effort is an ALIGN development evaluation; it makes no unseen-source or human-comprehension claim.
 
+The [reviewed round-3 results](results/round3_align_deepseek/REVIEWED_RESULTS.md) separate the frozen experiment
+from subsequent defect replays. They do **not** establish a consistent LLM advantage over strong search.
+The [equal-count supplement](results/round3_equal_candidates/README.md) and
+[OPTION-context repair](results/round3_options_fix/README.md) retain their own inputs and provenance.
+The final [current-source acceptance](results/round3_production_display/README.md) regenerates the fixed twelve
+circuits with strong no-LLM search and three paired DeepSeek/twin cases: all 18 raw drawings and their display
+copies pass saved-file verification. This is separate from the frozen main comparison. The final three pairs
+tie on J; no stable model advantage is claimed. The [regression record](results/round3_release_acceptance/README.md)
+and [122-file compatibility gate](results/round3_release_gate/README.md) preserve failures and repair evidence.
+Model identity and thinking mode are separate controls: select `--model`, `--thinking`, and `--reasoning-effort`
+during `prepare`; later commands use the frozen manifest. Historical cached responses with an unknown provider
+version are explicitly marked as such rather than assigned a guessed model version.
+
+For the requested presentation convention, successful `run_arrangement` exports also include a separately
+verified `.display.drawio`/`.display.json`/`.display.svg`. The same operation is available as
+`scripts/annotate_schematic.py SOURCE.sp SELECTED.drawio NEW.drawio`: it conservatively straightens small
+common-source bus jogs, adds real branch dots and names each previously unnamed branching node once.
+Use `--keep-route` for annotation only. It first verifies the source drawing, then re-reads and verifies the
+actual new file. Bare crossings never acquire a connection dot; conflicting contacts fail rather than being
+decorated into an apparent success. The search metrics and display metrics remain separate. See the
+[twelve-circuit display evidence](results/round3_junctions/README.md). This separate display copy does not alter
+the frozen benchmark or its selection metrics.
+The [actual 5T bus correction](results/round3_wire_cleanup/README.md) shows the requested single horizontal tail
+line with the connection dot and original node name, verified from the saved file.
+
 Explicit source hierarchy has separate entry points: `scripts/audit_design_hierarchy.py` audits definitions,
 instance scopes and controlled expansion; `scripts/render_design_hierarchy.py` creates linked per-instance pages
 and verifies the actual saved bundle. These source modules are distinct from inferred functional drawing groups.

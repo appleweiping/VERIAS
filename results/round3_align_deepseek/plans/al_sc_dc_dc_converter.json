@@ -1,0 +1,110 @@
+{
+  "model": "deepseek-chat",
+  "prompt_sha256": "dcb3e448338efec99ff463ed34bef9e79d3c7a525f8d168d853f2b12bb855baa",
+  "params": {
+    "temperature": 0.0,
+    "max_tokens": 4000
+  },
+  "messages": [
+    {
+      "role": "system",
+      "content": "You are a senior analog designer deciding how a transistor-level schematic is arranged. You never give coordinates. Answer only with the JSON object."
+    },
+    {
+      "role": "user",
+      "content": "Cell cell_41986f7d (9 devices). Netlist lines (order is arbitrary):\n```\nm5 net9 phi1 net8 vss nmos_rvt w=270e-6 l=20e-9 nfin=12 nf=832\nm6 vout phi2 net8 vss nmos_rvt w=270e-6 l=20e-9 nfin=12 nf=832\nm7 net7 phi2 vss vss nmos_rvt w=270e-6 l=20e-9 nfin=12 nf=832\nc0 net10 net9 1e-12\nc1 net8 net7 1e-12\nm8 vout phi1 net7 vss nmos_rvt w=270e-6 l=20e-9 nfin=12 nf=832\nm4 net9 phi2 vss vss nmos_rvt w=270e-6 l=20e-9 nfin=12 nf=832\nm3 vout phi2 net10 vss nmos_rvt w=270e-6 l=20e-9 nfin=12 nf=832\nm0 net10 phi1 vin vss nmos_rvt w=270e-6 l=20e-9 nfin=12 nf=832\n```\nDeclared ports: phi1:unspecified, phi2:unspecified, vout:unspecified, vin:unspecified, vss:unspecified\nRails (computed): supply net9, vout; ground vss\nStages (id: devices | structures | role word):\nS1: m4 m5 m6 | hard diff pair (m5,m6) margin 3.50 | input\nS2: m0 m8 m3 m7 c0 | - | input\nDevices owned by the design level (bridge stages): c1\nStage signal flow (A -> B: a net driven by A gates B): (none)\nFeedback edges: (none)\nSoft pair candidates (answer mirror or do_not_mirror for each): (none)\nHard pairs (fixed, not a question): (m5,m6)\n\n(1) Name the signal input and output nets, and classify every port and independent source as signal, bias,\nclock, enable or other. (2) Group whole stages into functional blocks (every stage in exactly one block). Give each\nblock one word from {bias, reference, input, gain, load, output, cmfb, compensation, startup, switch, clock, source,\nother}. A block with <= 2 devices names the block it sits next to (attach_to) and the side. (3) Give the primary\narrangement: the left-to-right order of the main band, optional top/bottom band per block, optional mirror per block.\n(4) Give up to 2 alternative arrangements a designer would also draw. (5) For each listed soft pair candidate say\nmirror or do_not_mirror. Do not invent pairs. Answer only with the JSON object.\n\nOutput schema:\n{\"function\": \"str\", \"signal_in\": [\"net\"], \"signal_out\": [\"net\"],\n \"port_roles\": {\"port_or_source\": \"signal|bias|clock|enable|other\"},\n \"blocks\": [{\"id\": \"B1\", \"stages\": [\"S1\", \"S3\"], \"function\": \"input\", \"attach_to\": null, \"side\": null}],\n \"primary\": {\"order\": [\"B2\", \"B1\", \"B3\"], \"top\": [], \"bottom\": [\"B4\"], \"mirror\": []},\n \"alternatives\": [{\"order\": [], \"top\": [], \"bottom\": [], \"mirror\": []}],\n \"pair_verdicts\": [{\"a\": \"M1\", \"b\": \"M2\", \"verdict\": \"mirror|do_not_mirror\"}]}"
+    }
+  ],
+  "status": "ok",
+  "plan": {
+    "function": "switched-capacitor integrator",
+    "signal_in": [
+      "vin"
+    ],
+    "signal_out": [
+      "vout"
+    ],
+    "port_roles": {
+      "phi1": "clock",
+      "phi2": "clock",
+      "vin": "signal",
+      "vout": "signal",
+      "vss": "other"
+    },
+    "blocks": [
+      {
+        "id": "B1",
+        "stages": [
+          "S1"
+        ],
+        "function": "input",
+        "attach_to": null,
+        "side": null
+      },
+      {
+        "id": "B2",
+        "stages": [
+          "S2"
+        ],
+        "function": "gain",
+        "attach_to": null,
+        "side": null
+      }
+    ],
+    "primary": {
+      "order": [
+        "B1",
+        "B2"
+      ],
+      "top": [],
+      "bottom": [],
+      "mirror": []
+    },
+    "alternatives": [
+      {
+        "order": [
+          "B2",
+          "B1"
+        ],
+        "top": [],
+        "bottom": [],
+        "mirror": []
+      },
+      {
+        "order": [
+          "B1",
+          "B2"
+        ],
+        "top": [],
+        "bottom": [],
+        "mirror": []
+      }
+    ],
+    "pair_verdicts": []
+  },
+  "usage": {
+    "in": 869,
+    "out": 251
+  },
+  "latency": 1.6871733665466309,
+  "cached": true,
+  "live_calls": 0,
+  "response_model": null,
+  "response_id": null,
+  "response_text": "{\n  \"function\": \"switched-capacitor integrator\",\n  \"signal_in\": [\"vin\"],\n  \"signal_out\": [\"vout\"],\n  \"port_roles\": {\n    \"phi1\": \"clock\",\n    \"phi2\": \"clock\",\n    \"vin\": \"signal\",\n    \"vout\": \"signal\",\n    \"vss\": \"other\"\n  },\n  \"blocks\": [\n    {\"id\": \"B1\", \"stages\": [\"S1\"], \"function\": \"input\", \"attach_to\": null, \"side\": null},\n    {\"id\": \"B2\", \"stages\": [\"S2\"], \"function\": \"gain\", \"attach_to\": null, \"side\": null}\n  ],\n  \"primary\": {\"order\": [\"B1\", \"B2\"], \"top\": [], \"bottom\": [], \"mirror\": []},\n  \"alternatives\": [\n    {\"order\": [\"B2\", \"B1\"], \"top\": [], \"bottom\": [], \"mirror\": []},\n    {\"order\": [\"B1\", \"B2\"], \"top\": [], \"bottom\": [], \"mirror\": []}\n  ],\n  \"pair_verdicts\": []\n}",
+  "repairs": {
+    "unknown_stage": 0,
+    "dup_stage": 0,
+    "uncovered_stages": 0,
+    "split_unions": 0,
+    "unknown_block": 0,
+    "order_appended": 0,
+    "attach_rejected": 0,
+    "llm_hard_verdicts_dropped": 0,
+    "llm_new_pairs_dropped": 0,
+    "dropped_names": 0,
+    "invalid_reason": null
+  },
+  "n_arrangements": 3,
+  "input_sha256": "584e125456c108b8b25836b2c5bbd76b55005d18e51c426ecf3810f4caff1c26"
+}

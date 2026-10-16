@@ -1,0 +1,25 @@
+[
+  {
+    "id": "al_five_transistor_ota",
+    "model": "deepseek-flash",
+    "messages": [
+      {
+        "role": "system",
+        "content": "You are a senior analog designer deciding how a transistor-level schematic is arranged. You never give coordinates. Answer only with the JSON object."
+      },
+      {
+        "role": "user",
+        "content": "Cell cell_3e46903d (5 devices). Netlist lines (order is arbitrary):\n```\nmn3 vop vip tail vss n w=270e-9 l=20e-9 nfin=4 nf=2 m=16\nmp4 von vop vdd vdd p w=270e-9 l=20e-9 nfin=4 nf=2 m=4\nmp5 vop vop vdd vdd p w=270e-9 l=20e-9 nfin=4 nf=2 m=4\nmn1 tail vbias vss vss n w=270e-9 l=20e-9 nfin=4 nf=2 m=8\nmn2 von vin tail vss n w=270e-9 l=20e-9 nfin=4 nf=2 m=16\n```\nDeclared ports: vbias:unspecified, vss:unspecified, vdd:unspecified, von:unspecified, vin:unspecified, vip:unspecified\nRails (computed): supply vdd; ground vss\nStages (id: devices | structures | role word):\nS1: mp4 mn1 mn3 mn2 mp5 | hard diff pair (mn2,mn3) margin 5.00; soft derived pair (mp4,mp5) margin 0.00 | input\nStage signal flow (A -> B: a net driven by A gates B): (none)\nFeedback edges: (none)\nSoft pair candidates (answer mirror or do_not_mirror for each): (mp4,mp5) derived margin 0.00\nHard pairs (fixed, not a question): (mn2,mn3)\n\n(1) Name the signal input and output nets, and classify every port and independent source as signal, bias,\nclock, enable or other. (2) Group whole stages into functional blocks (every stage in exactly one block). Give each\nblock one word from {bias, reference, input, gain, load, output, cmfb, compensation, startup, switch, clock, source,\nother}. A block with <= 2 devices names the block it sits next to (attach_to) and the side. (3) Give the primary\narrangement: the left-to-right order of the main band, optional top/bottom band per block, optional mirror per block.\n(4) Give up to 2 alternative arrangements a designer would also draw. (5) For each listed soft pair candidate say\nmirror or do_not_mirror. Do not invent pairs. Answer only with the JSON object.\n\nOutput schema:\n{\"function\": \"str\", \"signal_in\": [\"net\"], \"signal_out\": [\"net\"],\n \"port_roles\": {\"port_or_source\": \"signal|bias|clock|enable|other\"},\n \"blocks\": [{\"id\": \"B1\", \"stages\": [\"S1\", \"S3\"], \"function\": \"input\", \"attach_to\": null, \"side\": null}],\n \"primary\": {\"order\": [\"B2\", \"B1\", \"B3\"], \"top\": [], \"bottom\": [\"B4\"], \"mirror\": []},\n \"alternatives\": [{\"order\": [], \"top\": [], \"bottom\": [], \"mirror\": []}],\n \"pair_verdicts\": [{\"a\": \"M1\", \"b\": \"M2\", \"verdict\": \"mirror|do_not_mirror\"}]}"
+      }
+    ],
+    "params": {
+      "temperature": 0.0,
+      "max_tokens": 4000,
+      "thinking": {
+        "type": "enabled"
+      },
+      "reasoning_effort": "high"
+    },
+    "prompt_sha256": "257c6295009c5befad6a4464329e50f812abbc7de72710f9f834be5852b9c1cf"
+  }
+]

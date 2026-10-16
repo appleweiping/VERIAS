@@ -1,0 +1,156 @@
+{
+  "model": "deepseek-chat",
+  "prompt_sha256": "c46ecbebc2bdce13b4b97335f3021e079e4ae964ca3720bfcf5e26910eb458e8",
+  "params": {
+    "temperature": 0.0,
+    "max_tokens": 4000
+  },
+  "messages": [
+    {
+      "role": "system",
+      "content": "You are a senior analog designer deciding how a transistor-level schematic is arranged. You never give coordinates. Answer only with the JSON object."
+    },
+    {
+      "role": "user",
+      "content": "Cell cell_cf88e2dd (32 devices). Netlist lines (order is arbitrary):\n```\n.option parhier=local\n.temp 25.0\n.OPTION INGOLD=2 ARTIST=2 PSF=2 MEASOUT=1 PARHIER=LOCAL PROBE=0 MARCH=2 ACCURACY=1 POST\nc7 net62 net68 30e-15\nm9 agnd phi2 net62 vss nmos_rvt w=270e-9 l=20e-9 nfin=6 nf=2\nM.xi0.m4 xi0/net10 id vss vss nmos_rvt w=270e-9 l=20e-9 nfin=6 nf=6\nM.xi0.m6 voutn vbiasp2 xi0/net06 xi0/net06 pmos_rvt w=270e-9 l=20e-9 nfin=12 nf=2\nc6 net64 voutp 60e-15\nm6 net72 phi1 vinn vss nmos_rvt w=270e-9 l=20e-9 nfin=6 nf=2\nM.xi0.m8 voutp vbiasn xi0/net014 vss nmos_rvt w=270e-9 l=20e-9 nfin=9 nf=4\nc8 voutn vss 60e-15\nm12 net60 phi1 vinp vss nmos_rvt w=270e-9 l=20e-9 nfin=6 nf=2\nm7 net66 phi1 net63 vss nmos_rvt w=270e-9 l=20e-9 nfin=6 nf=2\nc5 vinn net64 30e-15\nc9 voutp vss 60e-15\nc4 net60 net62 60e-15\nM.xi0.m1 xi0/net06 vbiasp1 vdd vdd pmos_rvt w=270e-9 l=20e-9 nfin=6 nf=2\nm0 voutn phi1 net67 vss nmos_rvt w=270e-9 l=20e-9 nfin=6 nf=2\nm10 net64 phi1 net62 vss nmos_rvt w=270e-9 l=20e-9 nfin=6 nf=2\nm11 agnd phi2 net68 vss nmos_rvt w=270e-9 l=20e-9 nfin=6 nf=2\nm8 net60 phi2 agnd vss nmos_rvt w=270e-9 l=20e-9 nfin=6 nf=2\nM.xi0.m9 voutn vbiasn xi0/net8 vss nmos_rvt w=270e-9 l=20e-9 nfin=9 nf=4\nc0 net72 net63 60e-15\nm4 net72 phi2 agnd vss nmos_rvt w=270e-9 l=20e-9 nfin=6 nf=2\nc2 vinp net66 30e-15\nM.xi0.m7 voutp vbiasp2 xi0/net012 xi0/net012 pmos_rvt w=270e-9 l=20e-9 nfin=12 nf=2\nm3 agnd phi2 net67 vss nmos_rvt w=270e-9 l=20e-9 nfin=6 nf=2\nm5 agnd phi2 net63 vss nmos_rvt w=270e-9 l=20e-9 nfin=6 nf=2\nM.xi0.m5 id id vss vss nmos_rvt w=270e-9 l=20e-9 nfin=6 nf=4\nm14 voutp phi1 net68 vss nmos_rvt w=270e-9 l=20e-9 nfin=6 nf=2\nM.xi0.m2 xi0/net012 vbiasp1 vdd vdd pmos_rvt w=270e-9 l=20e-9 nfin=6 nf=2\nc1 net63 net67 30e-15\nc3 net66 voutn 60e-15\nM.xi0.m3 xi0/net014 net64 xi0/net10 vss nmos_rvt w=270e-9 l=20e-9 nfin=12 nf=6\nM.xi0.m0 xi0/net8 net66 xi0/net10 vss nmos_rvt w=270e-9 l=20e-9 nfin=12 nf=6\n```\nDeclared ports: voutn:unspecified, voutp:unspecified, vinp:unspecified, vinn:unspecified, id:unspecified, agnd:unspecified, vss:unspecified, vdd:unspecified\nRails (computed): supply vdd; ground agnd, vss\nStages (id: devices | structures | role word):\nS1: m5 m7 | hard diff pair (m5,m7) margin 3.50 | input\nS2: m9 m10 | hard diff pair (m10,m9) margin 3.50 | input\nS3: xi0/m6 xi0/m7 xi0/m1 xi0/m2 xi0/m0 xi0/m3 xi0/m4 c8 c9 m0 m14 xi0/m8 xi0/m9 m11 m3 | hard diff pair (m0,m3) margin 3.50; hard diff pair (m11,m14) margin 3.50; hard diff pair (xi0/m0,xi0/m3) margin 4.50 | input\nS4: m4 m8 m12 m6 | - | input\nS5: xi0/m5 | - | bias\nDevices owned by the design level (bridge stages): c2 c5 c1 c7 c3 c6 c0 c4\nStage signal flow (A -> B: a net driven by A gates B): S1->S3, S2->S3, S5->S3\nFeedback edges: (none)\nSoft pair candidates (answer mirror or do_not_mirror for each): (none)\nHard pairs (fixed, not a question): (m0,m3), (m10,m9), (m11,m14), (m5,m7), (xi0/m0,xi0/m3)\n\n(1) Name the signal input and output nets, and classify every port and independent source as signal, bias,\nclock, enable or other. (2) Group whole stages into functional blocks (every stage in exactly one block). Give each\nblock one word from {bias, reference, input, gain, load, output, cmfb, compensation, startup, switch, clock, source,\nother}. A block with <= 2 devices names the block it sits next to (attach_to) and the side. (3) Give the primary\narrangement: the left-to-right order of the main band, optional top/bottom band per block, optional mirror per block.\n(4) Give up to 2 alternative arrangements a designer would also draw. (5) For each listed soft pair candidate say\nmirror or do_not_mirror. Do not invent pairs. Answer only with the JSON object.\n\nOutput schema:\n{\"function\": \"str\", \"signal_in\": [\"net\"], \"signal_out\": [\"net\"],\n \"port_roles\": {\"port_or_source\": \"signal|bias|clock|enable|other\"},\n \"blocks\": [{\"id\": \"B1\", \"stages\": [\"S1\", \"S3\"], \"function\": \"input\", \"attach_to\": null, \"side\": null}],\n \"primary\": {\"order\": [\"B2\", \"B1\", \"B3\"], \"top\": [], \"bottom\": [\"B4\"], \"mirror\": []},\n \"alternatives\": [{\"order\": [], \"top\": [], \"bottom\": [], \"mirror\": []}],\n \"pair_verdicts\": [{\"a\": \"M1\", \"b\": \"M2\", \"verdict\": \"mirror|do_not_mirror\"}]}"
+    }
+  ],
+  "status": "ok",
+  "plan": {
+    "function": "switched-capacitor differential gain stage with CMFB",
+    "signal_in": [
+      "vinp",
+      "vinn"
+    ],
+    "signal_out": [
+      "voutp",
+      "voutn"
+    ],
+    "port_roles": {
+      "vinp": "signal",
+      "vinn": "signal",
+      "voutp": "signal",
+      "voutn": "signal",
+      "id": "bias",
+      "agnd": "other",
+      "vss": "other",
+      "vdd": "other"
+    },
+    "blocks": [
+      {
+        "id": "B1",
+        "stages": [
+          "S1"
+        ],
+        "function": "input",
+        "attach_to": null,
+        "side": null
+      },
+      {
+        "id": "B2",
+        "stages": [
+          "S2"
+        ],
+        "function": "input",
+        "attach_to": null,
+        "side": null
+      },
+      {
+        "id": "B3",
+        "stages": [
+          "S3"
+        ],
+        "function": "gain",
+        "attach_to": null,
+        "side": null
+      },
+      {
+        "id": "B4",
+        "stages": [
+          "S4"
+        ],
+        "function": "switch",
+        "attach_to": null,
+        "side": null
+      },
+      {
+        "id": "B5",
+        "stages": [
+          "S5"
+        ],
+        "function": "bias",
+        "attach_to": null,
+        "side": null
+      }
+    ],
+    "primary": {
+      "order": [
+        "B1",
+        "B2",
+        "B3"
+      ],
+      "top": [],
+      "bottom": [
+        "B4",
+        "B5"
+      ],
+      "mirror": []
+    },
+    "alternatives": [
+      {
+        "order": [
+          "B1",
+          "B2",
+          "B3"
+        ],
+        "top": [
+          "B5"
+        ],
+        "bottom": [
+          "B4"
+        ],
+        "mirror": []
+      },
+      {
+        "order": [
+          "B1",
+          "B2",
+          "B3"
+        ],
+        "top": [
+          "B4"
+        ],
+        "bottom": [
+          "B5"
+        ],
+        "mirror": []
+      }
+    ],
+    "pair_verdicts": []
+  },
+  "usage": {
+    "in": 1846,
+    "out": 442
+  },
+  "latency": 2.0207035541534424,
+  "cached": true,
+  "live_calls": 0,
+  "response_model": null,
+  "response_id": null,
+  "response_text": "{\n  \"function\": \"switched-capacitor differential gain stage with CMFB\",\n  \"signal_in\": [\"vinp\", \"vinn\"],\n  \"signal_out\": [\"voutp\", \"voutn\"],\n  \"port_roles\": {\n    \"vinp\": \"signal\",\n    \"vinn\": \"signal\",\n    \"voutp\": \"signal\",\n    \"voutn\": \"signal\",\n    \"id\": \"bias\",\n    \"agnd\": \"other\",\n    \"vss\": \"other\",\n    \"vdd\": \"other\"\n  },\n  \"blocks\": [\n    {\"id\": \"B1\", \"stages\": [\"S1\"], \"function\": \"input\", \"attach_to\": null, \"side\": null},\n    {\"id\": \"B2\", \"stages\": [\"S2\"], \"function\": \"input\", \"attach_to\": null, \"side\": null},\n    {\"id\": \"B3\", \"stages\": [\"S3\"], \"function\": \"gain\", \"attach_to\": null, \"side\": null},\n    {\"id\": \"B4\", \"stages\": [\"S4\"], \"function\": \"switch\", \"attach_to\": null, \"side\": null},\n    {\"id\": \"B5\", \"stages\": [\"S5\"], \"function\": \"bias\", \"attach_to\": null, \"side\": null}\n  ],\n  \"primary\": {\n    \"order\": [\"B1\", \"B2\", \"B3\"],\n    \"top\": [],\n    \"bottom\": [\"B4\", \"B5\"],\n    \"mirror\": []\n  },\n  \"alternatives\": [\n    {\n      \"order\": [\"B1\", \"B2\", \"B3\"],\n      \"top\": [\"B5\"],\n      \"bottom\": [\"B4\"],\n      \"mirror\": []\n    },\n    {\n      \"order\": [\"B1\", \"B2\", \"B3\"],\n      \"top\": [\"B4\"],\n      \"bottom\": [\"B5\"],\n      \"mirror\": []\n    }\n  ],\n  \"pair_verdicts\": []\n}",
+  "repairs": {
+    "unknown_stage": 0,
+    "dup_stage": 0,
+    "uncovered_stages": 0,
+    "split_unions": 0,
+    "unknown_block": 0,
+    "order_appended": 0,
+    "attach_rejected": 0,
+    "llm_hard_verdicts_dropped": 0,
+    "llm_new_pairs_dropped": 0,
+    "dropped_names": 0,
+    "invalid_reason": null
+  },
+  "n_arrangements": 3,
+  "input_sha256": "6af9be1428ee559c26383a78ad6a9cb8b3c75e53c13fb74f6ca68872e8db0497"
+}

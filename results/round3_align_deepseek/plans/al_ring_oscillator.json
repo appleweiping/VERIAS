@@ -1,0 +1,112 @@
+{
+  "model": "deepseek-chat",
+  "prompt_sha256": "fdcf234183d5401e75ecdffee36b8ac334ecedda5bac812d63cbc91070bda769",
+  "params": {
+    "temperature": 0.0,
+    "max_tokens": 4000
+  },
+  "messages": [
+    {
+      "role": "system",
+      "content": "You are a senior analog designer deciding how a transistor-level schematic is arranged. You never give coordinates. Answer only with the JSON object."
+    },
+    {
+      "role": "user",
+      "content": "Cell cell_2d9f29df (10 devices). Netlist lines (order is arbitrary):\n```\nM.xi2.mn0 n3 n2 vssx vssx n nfin=2 l=40n m=1 nf=4\nM.xi4.mp0 vo n4 vctl vccx p nfin=2 l=40n m=1 nf=4\nM.xi0.mp0 n1 vo vctl vccx p nfin=2 l=40n m=1 nf=4\nM.xi3.mn0 n4 n3 vssx vssx n nfin=2 l=40n m=1 nf=4\nM.xi1.mn0 n2 n1 vssx vssx n nfin=2 l=40n m=1 nf=4\nM.xi3.mp0 n4 n3 vctl vccx p nfin=2 l=40n m=1 nf=4\nM.xi0.mn0 n1 vo vssx vssx n nfin=2 l=40n m=1 nf=4\nM.xi2.mp0 n3 n2 vctl vccx p nfin=2 l=40n m=1 nf=4\nM.xi1.mp0 n2 n1 vctl vccx p nfin=2 l=40n m=1 nf=4\nM.xi4.mn0 vo n4 vssx vssx n nfin=2 l=40n m=1 nf=4\n```\nDeclared ports: vctl:unspecified, vo:unspecified, vccx:unspecified, vssx:unspecified\nRails (computed): supply vccx, vctl; ground vssx\nStages (id: devices | structures | role word):\nS1: xi0/mn0 xi1/mn0 xi4/mn0 xi0/mp0 xi1/mp0 xi4/mp0 | - | other\nS2: xi2/mn0 xi3/mn0 xi2/mp0 xi3/mp0 | - | other\nStage signal flow (A -> B: a net driven by A gates B): S1->S2, S2->S1\nFeedback edges: (none)\nSoft pair candidates (answer mirror or do_not_mirror for each): (none)\nHard pairs (fixed, not a question): (none)\n\n(1) Name the signal input and output nets, and classify every port and independent source as signal, bias,\nclock, enable or other. (2) Group whole stages into functional blocks (every stage in exactly one block). Give each\nblock one word from {bias, reference, input, gain, load, output, cmfb, compensation, startup, switch, clock, source,\nother}. A block with <= 2 devices names the block it sits next to (attach_to) and the side. (3) Give the primary\narrangement: the left-to-right order of the main band, optional top/bottom band per block, optional mirror per block.\n(4) Give up to 2 alternative arrangements a designer would also draw. (5) For each listed soft pair candidate say\nmirror or do_not_mirror. Do not invent pairs. Answer only with the JSON object.\n\nOutput schema:\n{\"function\": \"str\", \"signal_in\": [\"net\"], \"signal_out\": [\"net\"],\n \"port_roles\": {\"port_or_source\": \"signal|bias|clock|enable|other\"},\n \"blocks\": [{\"id\": \"B1\", \"stages\": [\"S1\", \"S3\"], \"function\": \"input\", \"attach_to\": null, \"side\": null}],\n \"primary\": {\"order\": [\"B2\", \"B1\", \"B3\"], \"top\": [], \"bottom\": [\"B4\"], \"mirror\": []},\n \"alternatives\": [{\"order\": [], \"top\": [], \"bottom\": [], \"mirror\": []}],\n \"pair_verdicts\": [{\"a\": \"M1\", \"b\": \"M2\", \"verdict\": \"mirror|do_not_mirror\"}]}"
+    }
+  ],
+  "status": "ok",
+  "plan": {
+    "function": "cross-coupled latch",
+    "signal_in": [
+      "vo"
+    ],
+    "signal_out": [
+      "vo"
+    ],
+    "port_roles": {
+      "vctl": "enable",
+      "vo": "signal",
+      "vccx": "bias",
+      "vssx": "bias"
+    },
+    "blocks": [
+      {
+        "id": "B1",
+        "stages": [
+          "S1"
+        ],
+        "function": "gain",
+        "attach_to": null,
+        "side": null
+      },
+      {
+        "id": "B2",
+        "stages": [
+          "S2"
+        ],
+        "function": "load",
+        "attach_to": "B1",
+        "side": "right"
+      }
+    ],
+    "primary": {
+      "order": [
+        "B1",
+        "B2"
+      ],
+      "top": [],
+      "bottom": [],
+      "mirror": []
+    },
+    "alternatives": [
+      {
+        "order": [
+          "B2",
+          "B1"
+        ],
+        "top": [],
+        "bottom": [],
+        "mirror": []
+      },
+      {
+        "order": [
+          "B1",
+          "B2"
+        ],
+        "top": [],
+        "bottom": [],
+        "mirror": [
+          "B1",
+          "B2"
+        ]
+      }
+    ],
+    "pair_verdicts": []
+  },
+  "usage": {
+    "in": 939,
+    "out": 230
+  },
+  "latency": 1.3480899333953857,
+  "cached": true,
+  "live_calls": 0,
+  "response_model": null,
+  "response_id": null,
+  "response_text": "{\"function\": \"cross-coupled latch\", \"signal_in\": [\"vo\"], \"signal_out\": [\"vo\"], \"port_roles\": {\"vctl\": \"enable\", \"vo\": \"signal\", \"vccx\": \"bias\", \"vssx\": \"bias\"}, \"blocks\": [{\"id\": \"B1\", \"stages\": [\"S1\"], \"function\": \"gain\", \"attach_to\": null, \"side\": null}, {\"id\": \"B2\", \"stages\": [\"S2\"], \"function\": \"load\", \"attach_to\": \"B1\", \"side\": \"right\"}], \"primary\": {\"order\": [\"B1\", \"B2\"], \"top\": [], \"bottom\": [], \"mirror\": []}, \"alternatives\": [{\"order\": [\"B2\", \"B1\"], \"top\": [], \"bottom\": [], \"mirror\": []}, {\"order\": [\"B1\", \"B2\"], \"top\": [], \"bottom\": [], \"mirror\": [\"B1\", \"B2\"]}], \"pair_verdicts\": []}",
+  "repairs": {
+    "unknown_stage": 0,
+    "dup_stage": 0,
+    "uncovered_stages": 0,
+    "split_unions": 0,
+    "unknown_block": 0,
+    "order_appended": 0,
+    "attach_rejected": 1,
+    "llm_hard_verdicts_dropped": 0,
+    "llm_new_pairs_dropped": 0,
+    "dropped_names": 0,
+    "invalid_reason": null
+  },
+  "n_arrangements": 3,
+  "input_sha256": "ef4fd622efb7703f2268bc7330b9016a25e3568d1d23931a131d4a49a493cd39"
+}

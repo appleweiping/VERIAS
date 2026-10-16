@@ -1,0 +1,89 @@
+FFFF                                                                     [100%]
+=================================== FAILURES ===================================
+____________________ test_islands_invariant_to_net_renaming ____________________
+
+    def test_islands_invariant_to_net_renaming():
+        c = parse_netlist(BIAS_AMP, "ba")
+        named, _ = island_split(c)
+        an = D.anonymize({"id": "ba", "circuit": c, "source": "t"}, 0)
+        anon, _ = island_split(an["circuit"])
+        key = lambda parts: sorted(tuple(sorted(p)) for p in parts)  # noqa: E731
+>       assert key(named) == key(anon), f"functional partition depends on net names: named={key(named)} renamed={key(anon)}"
+E       AssertionError: functional partition depends on net names: named=[('Cc', 'I1', 'M1', 'M10', 'M2', 'M3', 'M4', 'M5', 'M6', 'M7', 'M8', 'M9')] renamed=[('C1', 'I1', 'M1', 'M10', 'M2', 'M3', 'M4', 'M5', 'M6', 'M7', 'M8', 'M9')]
+E       assert [('Cc', 'I1',...', 'M3', ...)] == [('C1', 'I1',...', 'M3', ...)]
+E         
+E         At index 0 diff: ('Cc', 'I1', 'M1', 'M10', 'M2', 'M3', 'M4', 'M5', 'M6', 'M7', 'M8', 'M9') != ('C1', 'I1', 'M1', 'M10', 'M2', 'M3', 'M4', 'M5', 'M6', 'M7', 'M8', 'M9')
+E         Use -v to get more diff
+
+tests/round3/test_I6_hierarchy_recognition.py:225: AssertionError
+_______________ test_drawio_output_carries_functional_containers _______________
+
+    def test_drawio_output_carries_functional_containers():
+        c = parse_netlist(BIAS_AMP, "ba")
+        sch, st, pl = generate(c, time_limit=5.0)
+        root = ET.fromstring(to_drawio(sch))
+        cells = {x.get("id"): x for x in root.iter("mxCell")}
+        containers = {i for i, x in cells.items() if "container=1" in (x.get("style") or "") or "group" in (x.get("style") or "")}
+>       assert containers, "no group/container cells: the drawing has no expandable functional hierarchy"
+E       AssertionError: no group/container cells: the drawing has no expandable functional hierarchy
+E       assert set()
+
+tests/round3/test_I6_hierarchy_recognition.py:252: AssertionError
+______________ test_grouped_drawio_reads_back_identically[False] _______________
+
+collapsed = False
+
+    @pytest.mark.parametrize("collapsed", [False, True])
+    def test_grouped_drawio_reads_back_identically(collapsed):
+        c = parse_netlist(BIAS_AMP, "ba")
+        sch, st, pl = generate(c, time_limit=5.0)
+        flat_xml = to_drawio(sch)
+>       grp_xml = _group(flat_xml, ["dev_M1", "dev_M2", "dev_M5"], collapsed=collapsed)
+                  ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+
+tests/round3/test_I6_hierarchy_recognition.py:298: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+tests/round3/test_I6_hierarchy_recognition.py:266: in _group
+    gx = min(float(g.get("x")) for g in geos) - 10
+         ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+.0 = <list_iterator object at 0x7f531de330a0>
+
+>   gx = min(float(g.get("x")) for g in geos) - 10
+                   ^^^^^
+E   AttributeError: 'NoneType' object has no attribute 'get'
+
+tests/round3/test_I6_hierarchy_recognition.py:266: AttributeError
+_______________ test_grouped_drawio_reads_back_identically[True] _______________
+
+collapsed = True
+
+    @pytest.mark.parametrize("collapsed", [False, True])
+    def test_grouped_drawio_reads_back_identically(collapsed):
+        c = parse_netlist(BIAS_AMP, "ba")
+        sch, st, pl = generate(c, time_limit=5.0)
+        flat_xml = to_drawio(sch)
+>       grp_xml = _group(flat_xml, ["dev_M1", "dev_M2", "dev_M5"], collapsed=collapsed)
+                  ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+
+tests/round3/test_I6_hierarchy_recognition.py:298: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+tests/round3/test_I6_hierarchy_recognition.py:266: in _group
+    gx = min(float(g.get("x")) for g in geos) - 10
+         ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+.0 = <list_iterator object at 0x7f52b13e4130>
+
+>   gx = min(float(g.get("x")) for g in geos) - 10
+                   ^^^^^
+E   AttributeError: 'NoneType' object has no attribute 'get'
+
+tests/round3/test_I6_hierarchy_recognition.py:266: AttributeError
+=========================== short test summary info ============================
+FAILED tests/round3/test_I6_hierarchy_recognition.py::test_islands_invariant_to_net_renaming
+FAILED tests/round3/test_I6_hierarchy_recognition.py::test_drawio_output_carries_functional_containers
+FAILED tests/round3/test_I6_hierarchy_recognition.py::test_grouped_drawio_reads_back_identically[False]
+FAILED tests/round3/test_I6_hierarchy_recognition.py::test_grouped_drawio_reads_back_identically[True]
+4 failed, 13 deselected in 11.21s

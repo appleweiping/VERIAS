@@ -911,7 +911,7 @@ def ctx_items(c, dialect: str | None = None) -> tuple:
         if cls in ("ic", "nodeset"):
             for net, val in _IC_RE.findall(txt):
                 ics.append((cls, _fold(net, d), canon_value(val, d, strict=False)))
-        elif cls in C1_CLASSES:
+        elif cls in C1_CLASSES and cls != "option":
             continue
         else:
             item = ("tb", cls, norm_card_text(txt, d))

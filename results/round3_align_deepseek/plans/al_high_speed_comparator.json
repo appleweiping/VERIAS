@@ -1,0 +1,113 @@
+{
+  "model": "deepseek-chat",
+  "prompt_sha256": "554b9172a30c4d7f0824b911a774d802ec2d7d974655c84c9ebe1c7482679ed5",
+  "params": {
+    "temperature": 0.0,
+    "max_tokens": 4000
+  },
+  "messages": [
+    {
+      "role": "system",
+      "content": "You are a senior analog designer deciding how a transistor-level schematic is arranged. You never give coordinates. Answer only with the JSON object."
+    },
+    {
+      "role": "user",
+      "content": "Cell cell_6ed5e0d8 (15 devices). Netlist lines (order is arbitrary):\n```\nmn3 vin_o vip_o vin_d vss n nfin=6 nf=2 l=14e-9 m=8\nmp9 vin_o clk vcc vcc p nfin=6 nf=2 l=14e-9 m=1\nmp8 vip_d clk vcc vcc p nfin=6 nf=2 l=14e-9 m=1\nmn2 vip_d vip vcom vss n nfin=6 nf=2 l=14e-9 m=16\nmn4 vip_o vin_o vip_d vss n nfin=6 nf=2 l=14e-9 m=8\nmn1 vin_d vin vcom vss n nfin=6 nf=2 l=14e-9 m=16\nmn0 vcom clk vss vss n nfin=6 nf=2 l=14e-9 m=8\nmp12 von vin_o vcc vcc p nfin=6 nf=2 l=14e-9 m=1\nmp5 vin_o vip_o vcc vcc p nfin=6 nf=2 l=14e-9 m=4\nmp7 vin_d clk vcc vcc p nfin=6 nf=2 l=14e-9 m=1\nmn14 von vin_o vss vss n nfin=6 nf=2 l=14e-9 m=1\nmp10 vip_o clk vcc vcc p nfin=6 nf=2 l=14e-9 m=1\nmp6 vip_o vin_o vcc vcc p nfin=6 nf=2 l=14e-9 m=4\nmn13 vop vip_o vss vss n nfin=6 nf=2 l=14e-9 m=1\nmp11 vop vip_o vcc vcc p nfin=6 nf=2 l=14e-9 m=1\n```\nDeclared ports: clk:unspecified, vcc:unspecified, vin:unspecified, vip:unspecified, von:unspecified, vop:unspecified, vss:unspecified\nRails (computed): supply vcc; ground vss\nStages (id: devices | structures | role word):\nS1: mp5 mp6 mp11 mp12 mn1 mn2 mn3 mn4 mp7 mp8 mn13 mn14 mp10 mp9 mn0 | hard diff pair (mn1,mn2) margin 5.00; soft derived pair (mp10,mp9) margin 0.00; hard cc pair (mp5,mp6) margin 4.00; soft derived pair (mp7,mp8) margin 0.00 | input\nStage signal flow (A -> B: a net driven by A gates B): (none)\nFeedback edges: (none)\nSoft pair candidates (answer mirror or do_not_mirror for each): (mp10,mp9) derived margin 0.00, (mp7,mp8) derived margin 0.00\nHard pairs (fixed, not a question): (mn1,mn2), (mp5,mp6)\n\n(1) Name the signal input and output nets, and classify every port and independent source as signal, bias,\nclock, enable or other. (2) Group whole stages into functional blocks (every stage in exactly one block). Give each\nblock one word from {bias, reference, input, gain, load, output, cmfb, compensation, startup, switch, clock, source,\nother}. A block with <= 2 devices names the block it sits next to (attach_to) and the side. (3) Give the primary\narrangement: the left-to-right order of the main band, optional top/bottom band per block, optional mirror per block.\n(4) Give up to 2 alternative arrangements a designer would also draw. (5) For each listed soft pair candidate say\nmirror or do_not_mirror. Do not invent pairs. Answer only with the JSON object.\n\nOutput schema:\n{\"function\": \"str\", \"signal_in\": [\"net\"], \"signal_out\": [\"net\"],\n \"port_roles\": {\"port_or_source\": \"signal|bias|clock|enable|other\"},\n \"blocks\": [{\"id\": \"B1\", \"stages\": [\"S1\", \"S3\"], \"function\": \"input\", \"attach_to\": null, \"side\": null}],\n \"primary\": {\"order\": [\"B2\", \"B1\", \"B3\"], \"top\": [], \"bottom\": [\"B4\"], \"mirror\": []},\n \"alternatives\": [{\"order\": [], \"top\": [], \"bottom\": [], \"mirror\": []}],\n \"pair_verdicts\": [{\"a\": \"M1\", \"b\": \"M2\", \"verdict\": \"mirror|do_not_mirror\"}]}"
+    }
+  ],
+  "status": "ok",
+  "plan": {
+    "function": "comparator",
+    "signal_in": [
+      "vin",
+      "vip"
+    ],
+    "signal_out": [
+      "von",
+      "vop"
+    ],
+    "port_roles": {
+      "clk": "clock",
+      "vcc": "other",
+      "vin": "signal",
+      "vip": "signal",
+      "von": "signal",
+      "vop": "signal",
+      "vss": "other"
+    },
+    "blocks": [
+      {
+        "id": "B1",
+        "stages": [
+          "S1"
+        ],
+        "function": "input",
+        "attach_to": null,
+        "side": null
+      }
+    ],
+    "primary": {
+      "order": [
+        "B1"
+      ],
+      "top": [],
+      "bottom": [],
+      "mirror": []
+    },
+    "alternatives": [
+      {
+        "order": [
+          "B1"
+        ],
+        "top": [],
+        "bottom": [],
+        "mirror": []
+      },
+      {
+        "order": [
+          "B1"
+        ],
+        "top": [],
+        "bottom": [],
+        "mirror": []
+      }
+    ],
+    "pair_verdicts": [
+      {
+        "a": "mp10",
+        "b": "mp9",
+        "verdict": "do_not_mirror"
+      },
+      {
+        "a": "mp7",
+        "b": "mp8",
+        "verdict": "do_not_mirror"
+      }
+    ]
+  },
+  "usage": {
+    "in": 1115,
+    "out": 315
+  },
+  "latency": 1.853666067123413,
+  "cached": true,
+  "live_calls": 0,
+  "response_model": null,
+  "response_id": null,
+  "response_text": "{\n  \"function\": \"comparator\",\n  \"signal_in\": [\"vin\", \"vip\"],\n  \"signal_out\": [\"von\", \"vop\"],\n  \"port_roles\": {\n    \"clk\": \"clock\",\n    \"vcc\": \"other\",\n    \"vin\": \"signal\",\n    \"vip\": \"signal\",\n    \"von\": \"signal\",\n    \"vop\": \"signal\",\n    \"vss\": \"other\"\n  },\n  \"blocks\": [\n    {\n      \"id\": \"B1\",\n      \"stages\": [\"S1\"],\n      \"function\": \"input\",\n      \"attach_to\": null,\n      \"side\": null\n    }\n  ],\n  \"primary\": {\n    \"order\": [\"B1\"],\n    \"top\": [],\n    \"bottom\": [],\n    \"mirror\": []\n  },\n  \"alternatives\": [\n    {\n      \"order\": [\"B1\"],\n      \"top\": [],\n      \"bottom\": [],\n      \"mirror\": []\n    },\n    {\n      \"order\": [\"B1\"],\n      \"top\": [],\n      \"bottom\": [],\n      \"mirror\": []\n    }\n  ],\n  \"pair_verdicts\": [\n    {\n      \"a\": \"mp10\",\n      \"b\": \"mp9\",\n      \"verdict\": \"do_not_mirror\"\n    },\n    {\n      \"a\": \"mp7\",\n      \"b\": \"mp8\",\n      \"verdict\": \"do_not_mirror\"\n    }\n  ]\n}",
+  "repairs": {
+    "unknown_stage": 0,
+    "dup_stage": 0,
+    "uncovered_stages": 0,
+    "split_unions": 0,
+    "unknown_block": 0,
+    "order_appended": 0,
+    "attach_rejected": 0,
+    "llm_hard_verdicts_dropped": 0,
+    "llm_new_pairs_dropped": 0,
+    "dropped_names": 0,
+    "invalid_reason": null
+  },
+  "n_arrangements": 3,
+  "input_sha256": "4799be72735602c82f51550bec32affeae2693ccd2e83b184c38d8b422349bef"
+}

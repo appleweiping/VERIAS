@@ -1,0 +1,108 @@
+{
+  "model": "deepseek-chat",
+  "prompt_sha256": "6580aebf591bb0b8b33f9f13322fdf0b013c149a6252f25f475fd7639ee00c03",
+  "params": {
+    "temperature": 0.0,
+    "max_tokens": 4000
+  },
+  "messages": [
+    {
+      "role": "system",
+      "content": "You are a senior analog designer deciding how a transistor-level schematic is arranged. You never give coordinates. Answer only with the JSON object."
+    },
+    {
+      "role": "user",
+      "content": "Cell cell_3e46903d (5 devices). Netlist lines (order is arbitrary):\n```\nmn3 vop vip tail vss n w=270e-9 l=20e-9 nfin=4 nf=2 m=16\nmp4 von vop vdd vdd p w=270e-9 l=20e-9 nfin=4 nf=2 m=4\nmp5 vop vop vdd vdd p w=270e-9 l=20e-9 nfin=4 nf=2 m=4\nmn1 tail vbias vss vss n w=270e-9 l=20e-9 nfin=4 nf=2 m=8\nmn2 von vin tail vss n w=270e-9 l=20e-9 nfin=4 nf=2 m=16\n```\nDeclared ports: vbias:unspecified, vss:unspecified, vdd:unspecified, von:unspecified, vin:unspecified, vip:unspecified\nRails (computed): supply vdd; ground vss\nStages (id: devices | structures | role word):\nS1: mp4 mn1 mn3 mn2 mp5 | hard diff pair (mn2,mn3) margin 5.00; soft derived pair (mp4,mp5) margin 0.00 | input\nStage signal flow (A -> B: a net driven by A gates B): (none)\nFeedback edges: (none)\nSoft pair candidates (answer mirror or do_not_mirror for each): (mp4,mp5) derived margin 0.00\nHard pairs (fixed, not a question): (mn2,mn3)\n\n(1) Name the signal input and output nets, and classify every port and independent source as signal, bias,\nclock, enable or other. (2) Group whole stages into functional blocks (every stage in exactly one block). Give each\nblock one word from {bias, reference, input, gain, load, output, cmfb, compensation, startup, switch, clock, source,\nother}. A block with <= 2 devices names the block it sits next to (attach_to) and the side. (3) Give the primary\narrangement: the left-to-right order of the main band, optional top/bottom band per block, optional mirror per block.\n(4) Give up to 2 alternative arrangements a designer would also draw. (5) For each listed soft pair candidate say\nmirror or do_not_mirror. Do not invent pairs. Answer only with the JSON object.\n\nOutput schema:\n{\"function\": \"str\", \"signal_in\": [\"net\"], \"signal_out\": [\"net\"],\n \"port_roles\": {\"port_or_source\": \"signal|bias|clock|enable|other\"},\n \"blocks\": [{\"id\": \"B1\", \"stages\": [\"S1\", \"S3\"], \"function\": \"input\", \"attach_to\": null, \"side\": null}],\n \"primary\": {\"order\": [\"B2\", \"B1\", \"B3\"], \"top\": [], \"bottom\": [\"B4\"], \"mirror\": []},\n \"alternatives\": [{\"order\": [], \"top\": [], \"bottom\": [], \"mirror\": []}],\n \"pair_verdicts\": [{\"a\": \"M1\", \"b\": \"M2\", \"verdict\": \"mirror|do_not_mirror\"}]}"
+    }
+  ],
+  "status": "ok",
+  "plan": {
+    "function": "single-stage differential amplifier with PMOS current-mirror load",
+    "signal_in": [
+      "vip",
+      "vin"
+    ],
+    "signal_out": [
+      "von",
+      "vop"
+    ],
+    "port_roles": {
+      "vip": "signal",
+      "vin": "signal",
+      "von": "signal",
+      "vop": "signal",
+      "vbias": "bias",
+      "vdd": "other",
+      "vss": "other"
+    },
+    "blocks": [
+      {
+        "id": "B1",
+        "stages": [
+          "S1"
+        ],
+        "function": "input",
+        "attach_to": null,
+        "side": null
+      }
+    ],
+    "primary": {
+      "order": [
+        "B1"
+      ],
+      "top": [],
+      "bottom": [],
+      "mirror": []
+    },
+    "alternatives": [
+      {
+        "order": [
+          "B1"
+        ],
+        "top": [],
+        "bottom": [],
+        "mirror": []
+      },
+      {
+        "order": [
+          "B1"
+        ],
+        "top": [],
+        "bottom": [],
+        "mirror": []
+      }
+    ],
+    "pair_verdicts": [
+      {
+        "a": "mp4",
+        "b": "mp5",
+        "verdict": "mirror"
+      }
+    ]
+  },
+  "usage": {
+    "in": 771,
+    "out": 291
+  },
+  "latency": 1.4200515747070312,
+  "cached": true,
+  "live_calls": 0,
+  "response_model": null,
+  "response_id": null,
+  "response_text": "{\n  \"function\": \"single-stage differential amplifier with PMOS current-mirror load\",\n  \"signal_in\": [\"vip\", \"vin\"],\n  \"signal_out\": [\"von\", \"vop\"],\n  \"port_roles\": {\n    \"vip\": \"signal\",\n    \"vin\": \"signal\",\n    \"von\": \"signal\",\n    \"vop\": \"signal\",\n    \"vbias\": \"bias\",\n    \"vdd\": \"other\",\n    \"vss\": \"other\"\n  },\n  \"blocks\": [\n    {\n      \"id\": \"B1\",\n      \"stages\": [\"S1\"],\n      \"function\": \"input\",\n      \"attach_to\": null,\n      \"side\": null\n    }\n  ],\n  \"primary\": {\n    \"order\": [\"B1\"],\n    \"top\": [],\n    \"bottom\": [],\n    \"mirror\": []\n  },\n  \"alternatives\": [\n    {\n      \"order\": [\"B1\"],\n      \"top\": [],\n      \"bottom\": [],\n      \"mirror\": []\n    },\n    {\n      \"order\": [\"B1\"],\n      \"top\": [],\n      \"bottom\": [],\n      \"mirror\": []\n    }\n  ],\n  \"pair_verdicts\": [\n    {\n      \"a\": \"mp4\",\n      \"b\": \"mp5\",\n      \"verdict\": \"mirror\"\n    }\n  ]\n}",
+  "repairs": {
+    "unknown_stage": 0,
+    "dup_stage": 0,
+    "uncovered_stages": 0,
+    "split_unions": 0,
+    "unknown_block": 0,
+    "order_appended": 0,
+    "attach_rejected": 0,
+    "llm_hard_verdicts_dropped": 0,
+    "llm_new_pairs_dropped": 0,
+    "dropped_names": 0,
+    "invalid_reason": null
+  },
+  "n_arrangements": 3,
+  "input_sha256": "5bc9f42ea76bf5943521f46f5a61d9767376116ecefeefd8fcaddcfb0aab7094"
+}

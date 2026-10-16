@@ -89,6 +89,7 @@ def load_item(path):
 
 
 def prepare(a):
+    from n2s.agent import plan_request_params
     root = Path(a.out)
     root.mkdir(parents=True, exist_ok=True)
     entries, rejects = [], []
@@ -121,6 +122,7 @@ def prepare(a):
                 "source_bytes": "12 default sample files byte-match the pinned upstream example decks",
                 "selection": "family and size coverage fixed before API calls; excludes near duplicates",
                 "items": [selected[n] for n in wanted], "model": a.model,
+                "request_params": plan_request_params(getattr(a, "thinking", None), getattr(a, "reasoning_effort", None)),
                 "methods": a.methods.split(","), "seed_blocks": [int(x) for x in (a.seeds or "0").split(",")],
                 "dev_ids": ["al_" + s for s in DEV4], "dev_repeat_seed_blocks": [100],
                 "latency_ids": ["al_" + s for s in LATENCY3],
@@ -229,6 +231,7 @@ def plans(a):
     folder = Path(a.out) / "plans"
     folder.mkdir(exist_ok=True)
     from probe.m3.agent import PARAMS, render_plan_v3
+    params = m.get("request_params", PARAMS)
     requests = []
     contexts = {}
     for entry in m["items"]:
@@ -236,7 +239,7 @@ def plans(a):
         contexts[entry["id"]] = ctx
         messages = render_plan_v3(ctx)
         requests.append({"id": entry["id"], "model": m["model"], "messages": messages,
-                         "params": PARAMS, "prompt_sha256": digest([m["model"], messages, PARAMS, 0])})
+                         "params": params, "prompt_sha256": digest([m["model"], messages, params, 0])})
     prompt_file = Path(a.out) / "requests.json"
     if prompt_file.exists() and json.loads(prompt_file.read_text(encoding="utf-8")) != requests:
         raise ValueError("Prompt changed after freeze; use a new output directory")
@@ -252,7 +255,7 @@ def plans(a):
                 print(f"{entry['id']}: existing {old.get('status')}", flush=True)
                 continue
             raise ValueError(f"Existing plan provenance differs: {p}")
-        response = semantic_plan(ctx, model=m["model"], tag="align-r3:" + entry["id"])
+        response = semantic_plan(ctx, model=m["model"], tag="align-r3:" + entry["id"], request_params=params)
         response["input_sha256"] = entry["sha256"]
         p.write_text(json.dumps(response, indent=2, ensure_ascii=False), encoding="utf-8")
         print(f"{entry['id']}: {response['status']} cached={response.get('cached')} "
@@ -453,16 +456,17 @@ def report(a):
     live_output = sum((r.get("usage") or {}).get("out", 0) for r in live_records)
     cached_plans = sum(r.get("cached") is True for r in plan_records)
     from n2s.llm import PRICES
-    unit_in, unit_out = PRICES.get(m["model"], (0, 0))
-    estimated = (live_input * unit_in + live_output * unit_out) / 1e6
+    rate = PRICES.get(m["model"])
+    cost_note = (f"USD {(live_input * rate[0] + live_output * rate[1]) / 1e6:.6f} using repository-configured rates "
+                 f"USD {rate[0]}/{rate[1]} per million input/output tokens.") if rate else \
+                "unavailable: this model has no configured price; missing pricing is not zero cost."
     lines += ["", f"Failed/unverified rows: {len(errors)}; missing rows: {missing} (all failures retained).",
               f"Plans: {len(plan_records)}/{len(m['items'])}; validation statuses: {status}; "
               f"live calls: {sum(r.get('live_calls', 0) for r in plan_records)}; "
               f"cached responses: {cached_plans}; new live tokens in/out: {live_input}/{live_output}. "
               f"Response token totals including reused cache records: {input_tokens}/{output_tokens} "
               "(cached response usage is historical, not new API usage).", "",
-              f"New API cost estimate: USD {estimated:.6f} using repository-configured rates "
-              f"USD {unit_in}/{unit_out} per million input/output tokens. This is not an invoice; "
+              f"New API cost estimate: {cost_note} This is not an invoice; "
               "provider prompt-cache discounts and current account pricing are not reconstructed.", "",
               "API usage, requested model and provider response model (when available) are recorded in plans/*.json. "
               "Older reused cache records may lack the provider response model. The five arms share 8 arrangement, "
@@ -503,11 +507,17 @@ def main():
     ap.add_argument("--out", required=True)
     ap.add_argument("--data", default=str(ROOT / "data" / "raw" / "align_examples"))
     ap.add_argument("--model", default="deepseek-chat")
+    ap.add_argument("--thinking", choices=("enabled", "disabled"), default=None,
+                    help="prepare only: freeze explicit DeepSeek thinking mode")
+    ap.add_argument("--reasoning-effort", choices=("none", "low", "high", "max"), default=None,
+                    help="prepare only: freeze explicit DeepSeek reasoning effort")
     ap.add_argument("--methods", default=",".join(METHODS))
     ap.add_argument("--seeds", default=None)
     ap.add_argument("--ids", default="")
     ap.add_argument("--workers", type=int, default=4)
     args = ap.parse_args()
+    if args.command != "prepare" and (args.thinking is not None or args.reasoning_effort is not None):
+        ap.error("Set thinking/effort during prepare; later commands use the frozen manifest")
     globals()[args.command](args)
 
 

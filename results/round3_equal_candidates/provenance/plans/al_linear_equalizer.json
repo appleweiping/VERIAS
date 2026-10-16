@@ -1,0 +1,129 @@
+{
+  "model": "deepseek-chat",
+  "prompt_sha256": "2bb87b98d45f3d2318b59903e56cb349d757036d5bb2f1d2e2d47d3e6f839c0b",
+  "params": {
+    "temperature": 0.0,
+    "max_tokens": 4000
+  },
+  "messages": [
+    {
+      "role": "system",
+      "content": "You are a senior analog designer deciding how a transistor-level schematic is arranged. You never give coordinates. Answer only with the JSON object."
+    },
+    {
+      "role": "user",
+      "content": "Cell cell_c45f6e32 (18 devices). Netlist lines (order is arbitrary):\n```\n.param csw=3464n\n.param nfpf_cm=6\n.param nfpf_dp=4\n.param nfpf_sw=4\n.param rl=800\n.param rsw=100\n.param p1=2\nC3 net5 net022 w=0.000003464 l=0.000003464\nM.xI3.MN0 net5 vmirror_ctle xI3/n1 vgnd nfet l=0.014u nfin=12 nf=6\nR0 vps vout_ctle1 r=800\nM.xI4.MN1 xI4/n1 vmirror_ctle vgnd vgnd nfet l=0.014u nfin=12 nf=6\nM.xI3.MN1 xI3/n1 vmirror_ctle vgnd vgnd nfet l=0.014u nfin=12 nf=6\nM.xI0.MN0 vout_ctle2 vin2 xI0/n1 vgnd nfet l=0.014u nfin=12 nf=4\nMN6 net015 s0_ctle net016 vgnd nfet l=0.014u nfin=12 nf=4\nR1 vps vout_ctle2 r=800\nC4 net021 net8 w=0.000003464 l=0.000003464\nR4 net5 net016 r=100\nM.xI2.MN0 net8 vmirror_ctle xI2/n1 vgnd nfet l=0.014u nfin=12 nf=6\nM.xI4.MN0 vmirror_ctle vmirror_ctle xI4/n1 vgnd nfet l=0.014u nfin=12 nf=6\nMN9 net021 s3_ctle net022 vgnd nfet l=0.014u nfin=12 nf=4\nR3 net015 net8 r=100\nM.xI1.MN1 xI1/n1 vin1 net5 vgnd nfet l=0.014u nfin=12 nf=4\nM.xI0.MN1 xI0/n1 vin2 net8 vgnd nfet l=0.014u nfin=12 nf=4\nM.xI2.MN1 xI2/n1 vmirror_ctle vgnd vgnd nfet l=0.014u nfin=12 nf=6\nM.xI1.MN0 vout_ctle1 vin1 xI1/n1 vgnd nfet l=0.014u nfin=12 nf=4\n```\nDeclared ports: vmirror_ctle:unspecified, s0_ctle:unspecified, s3_ctle:unspecified, vin1:unspecified, vin2:unspecified, vout_ctle1:unspecified, vout_ctle2:unspecified, vps:unspecified, vgnd:unspecified\nRails (computed): supply ; ground vgnd\nStages (id: devices | structures | role word):\nS1: R4 xI2/MN1 xI3/MN1 xI2/MN0 xI3/MN0 xI0/MN1 xI1/MN1 xI0/MN0 xI1/MN0 MN6 R3 R0 R1 | - | input\nS2: MN9 | - | input\nS3: xI4/MN0 xI4/MN1 | - | bias\nDevices owned by the design level (bridge stages): C4 C3\nStage signal flow (A -> B: a net driven by A gates B): S3->S1\nFeedback edges: (none)\nSoft pair candidates (answer mirror or do_not_mirror for each): (none)\nHard pairs (fixed, not a question): (none)\n\n(1) Name the signal input and output nets, and classify every port and independent source as signal, bias,\nclock, enable or other. (2) Group whole stages into functional blocks (every stage in exactly one block). Give each\nblock one word from {bias, reference, input, gain, load, output, cmfb, compensation, startup, switch, clock, source,\nother}. A block with <= 2 devices names the block it sits next to (attach_to) and the side. (3) Give the primary\narrangement: the left-to-right order of the main band, optional top/bottom band per block, optional mirror per block.\n(4) Give up to 2 alternative arrangements a designer would also draw. (5) For each listed soft pair candidate say\nmirror or do_not_mirror. Do not invent pairs. Answer only with the JSON object.\n\nOutput schema:\n{\"function\": \"str\", \"signal_in\": [\"net\"], \"signal_out\": [\"net\"],\n \"port_roles\": {\"port_or_source\": \"signal|bias|clock|enable|other\"},\n \"blocks\": [{\"id\": \"B1\", \"stages\": [\"S1\", \"S3\"], \"function\": \"input\", \"attach_to\": null, \"side\": null}],\n \"primary\": {\"order\": [\"B2\", \"B1\", \"B3\"], \"top\": [], \"bottom\": [\"B4\"], \"mirror\": []},\n \"alternatives\": [{\"order\": [], \"top\": [], \"bottom\": [], \"mirror\": []}],\n \"pair_verdicts\": [{\"a\": \"M1\", \"b\": \"M2\", \"verdict\": \"mirror|do_not_mirror\"}]}"
+    }
+  ],
+  "status": "ok",
+  "plan": {
+    "function": "CTLE with source degeneration and switched degeneration",
+    "signal_in": [
+      "vin1",
+      "vin2"
+    ],
+    "signal_out": [
+      "vout_ctle1",
+      "vout_ctle2"
+    ],
+    "port_roles": {
+      "vin1": "signal",
+      "vin2": "signal",
+      "vout_ctle1": "signal",
+      "vout_ctle2": "signal",
+      "vmirror_ctle": "bias",
+      "s0_ctle": "enable",
+      "s3_ctle": "enable",
+      "vps": "other",
+      "vgnd": "other"
+    },
+    "blocks": [
+      {
+        "id": "B1",
+        "stages": [
+          "S1"
+        ],
+        "function": "gain",
+        "attach_to": null,
+        "side": null
+      },
+      {
+        "id": "B2",
+        "stages": [
+          "S2"
+        ],
+        "function": "switch",
+        "attach_to": "B1",
+        "side": "bottom"
+      },
+      {
+        "id": "B3",
+        "stages": [
+          "S3"
+        ],
+        "function": "bias",
+        "attach_to": null,
+        "side": null
+      }
+    ],
+    "primary": {
+      "order": [
+        "B3",
+        "B1"
+      ],
+      "top": [],
+      "bottom": [
+        "B2"
+      ],
+      "mirror": []
+    },
+    "alternatives": [
+      {
+        "order": [
+          "B1",
+          "B3"
+        ],
+        "top": [],
+        "bottom": [
+          "B2"
+        ],
+        "mirror": []
+      },
+      {
+        "order": [
+          "B3",
+          "B1"
+        ],
+        "top": [],
+        "bottom": [],
+        "mirror": []
+      }
+    ],
+    "pair_verdicts": []
+  },
+  "usage": {
+    "in": 1287,
+    "out": 363
+  },
+  "latency": 3.3228342533111572,
+  "cached": false,
+  "live_calls": 1,
+  "response_model": "deepseek-flash",
+  "response_id": "972b3266-49f8-4abe-860d-05d702511033",
+  "response_text": "{\n  \"function\": \"CTLE with source degeneration and switched degeneration\",\n  \"signal_in\": [\"vin1\", \"vin2\"],\n  \"signal_out\": [\"vout_ctle1\", \"vout_ctle2\"],\n  \"port_roles\": {\n    \"vin1\": \"signal\",\n    \"vin2\": \"signal\",\n    \"vout_ctle1\": \"signal\",\n    \"vout_ctle2\": \"signal\",\n    \"vmirror_ctle\": \"bias\",\n    \"s0_ctle\": \"enable\",\n    \"s3_ctle\": \"enable\",\n    \"vps\": \"other\",\n    \"vgnd\": \"other\"\n  },\n  \"blocks\": [\n    {\"id\": \"B1\", \"stages\": [\"S1\"], \"function\": \"gain\", \"attach_to\": null, \"side\": null},\n    {\"id\": \"B2\", \"stages\": [\"S2\"], \"function\": \"switch\", \"attach_to\": \"B1\", \"side\": \"bottom\"},\n    {\"id\": \"B3\", \"stages\": [\"S3\"], \"function\": \"bias\", \"attach_to\": null, \"side\": null}\n  ],\n  \"primary\": {\n    \"order\": [\"B3\", \"B1\"],\n    \"top\": [],\n    \"bottom\": [\"B2\"],\n    \"mirror\": []\n  },\n  \"alternatives\": [\n    {\"order\": [\"B1\", \"B3\"], \"top\": [], \"bottom\": [\"B2\"], \"mirror\": []},\n    {\"order\": [\"B3\", \"B1\"], \"top\": [], \"bottom\": [], \"mirror\": []}\n  ],\n  \"pair_verdicts\": []\n}",
+  "repairs": {
+    "unknown_stage": 0,
+    "dup_stage": 0,
+    "uncovered_stages": 0,
+    "split_unions": 0,
+    "unknown_block": 0,
+    "order_appended": 0,
+    "attach_rejected": 0,
+    "llm_hard_verdicts_dropped": 0,
+    "llm_new_pairs_dropped": 0,
+    "dropped_names": 0,
+    "invalid_reason": null
+  },
+  "n_arrangements": 3,
+  "input_sha256": "22b590ef9016c401498bba1756151b676ac8f9b6e8c897c8ac37d979a2d7a00f"
+}

@@ -1,0 +1,77 @@
+[
+  {
+    "id": "al_five_transistor_ota",
+    "source_sha256": "5bc9f42ea76bf5943521f46f5a61d9767376116ecefeefd8fcaddcfb0aab7094",
+    "model": "deepseek-flash",
+    "params": {
+      "temperature": 0.0,
+      "max_tokens": 4000,
+      "thinking": {
+        "type": "enabled"
+      },
+      "reasoning_effort": "high"
+    },
+    "messages": [
+      {
+        "role": "system",
+        "content": "You are a senior analog designer deciding how a transistor-level schematic is arranged. You never give coordinates. Answer only with the JSON object."
+      },
+      {
+        "role": "user",
+        "content": "Cell cell_3e46903d (5 devices). Netlist lines (order is arbitrary):\n```\nmn3 vop vip tail vss n w=270e-9 l=20e-9 nfin=4 nf=2 m=16\nmp4 von vop vdd vdd p w=270e-9 l=20e-9 nfin=4 nf=2 m=4\nmp5 vop vop vdd vdd p w=270e-9 l=20e-9 nfin=4 nf=2 m=4\nmn1 tail vbias vss vss n w=270e-9 l=20e-9 nfin=4 nf=2 m=8\nmn2 von vin tail vss n w=270e-9 l=20e-9 nfin=4 nf=2 m=16\n```\nDeclared ports: vbias:unspecified, vss:unspecified, vdd:unspecified, von:unspecified, vin:unspecified, vip:unspecified\nRails (computed): supply vdd; ground vss\nStages (id: devices | structures | role word):\nS1: mp4 mn1 mn3 mn2 mp5 | hard diff pair (mn2,mn3) margin 5.00; hard matched_branch pair (mp4,mp5) margin 1000000.00 | input\nStage signal flow (A -> B: a net driven by A gates B): (none)\nFeedback edges: (none)\nSoft pair candidates (answer mirror or do_not_mirror for each): (none)\nHard pairs (fixed, not a question): (mn2,mn3), (mp4,mp5)\n\n(1) Name the signal input and output nets, and classify every port and independent source as signal, bias,\nclock, enable or other. (2) Group whole stages into functional blocks (every stage in exactly one block). Give each\nblock one word from {bias, reference, input, gain, load, output, cmfb, compensation, startup, switch, clock, source,\nother}. A block with <= 2 devices names the block it sits next to (attach_to) and the side. (3) Give the primary\narrangement: the left-to-right order of the main band, optional top/bottom band per block, optional mirror per block.\n(4) Give up to 2 alternative arrangements a designer would also draw. (5) For each listed soft pair candidate say\nmirror or do_not_mirror. Do not invent pairs. Answer only with the JSON object.\n\nOutput schema:\n{\"function\": \"str\", \"signal_in\": [\"net\"], \"signal_out\": [\"net\"],\n \"port_roles\": {\"port_or_source\": \"signal|bias|clock|enable|other\"},\n \"blocks\": [{\"id\": \"B1\", \"stages\": [\"S1\", \"S3\"], \"function\": \"input\", \"attach_to\": null, \"side\": null}],\n \"primary\": {\"order\": [\"B2\", \"B1\", \"B3\"], \"top\": [], \"bottom\": [\"B4\"], \"mirror\": []},\n \"alternatives\": [{\"order\": [], \"top\": [], \"bottom\": [], \"mirror\": []}],\n \"pair_verdicts\": [{\"a\": \"M1\", \"b\": \"M2\", \"verdict\": \"mirror|do_not_mirror\"}]}"
+      }
+    ],
+    "request_sha256": "6a741ead0af21f91cb114ef57b969b3ec50e62642b8a89ed0913789c9c238bbc",
+    "reuse_existing_plan": true
+  },
+  {
+    "id": "al_telescopic_ota",
+    "source_sha256": "6555c84d49261589985d6714d3cf34530745251e24eca70f5113693365e44249",
+    "model": "deepseek-flash",
+    "params": {
+      "temperature": 0.0,
+      "max_tokens": 8192,
+      "thinking": {
+        "type": "enabled"
+      },
+      "reasoning_effort": "high"
+    },
+    "messages": [
+      {
+        "role": "system",
+        "content": "You are a senior analog designer deciding how a transistor-level schematic is arranged. You never give coordinates. Answer only with the JSON object."
+      },
+      {
+        "role": "user",
+        "content": "Cell cell_f8cdde51 (10 devices). Netlist lines (order is arbitrary):\n```\n.param no_of_fin=10\nm6 voutp vbiasn net014 0 nmos_rvt w=270e-9 l=20e-9 nfin=5 nf=2\nm2 net10 id 0 0 nmos_rvt w=270e-9 l=20e-9 nfin=8 nf=4\nm10 net012 vbiasp2 vdd vdd pmos_rvt w=270e-9 l=20e-9 nfin=8 nf=4\nm3 net8 vinp net10 0 nmos_rvt w=270e-9 l=20e-9 nfin=12 nf=6\nm9 net06 vbiasp2 vdd vdd pmos_rvt w=270e-9 l=20e-9 nfin=8 nf=4\nm1 id id 0 0 nmos_rvt w=270e-9 l=20e-9 nfin=8 nf=4\nm4 net014 vinn net10 0 nmos_rvt w=270e-9 l=20e-9 nfin=12 nf=6\nm7 voutn vbiasp1 net06 vdd pmos_rvt w=270e-9 l=20e-9 nfin=8 nf=2\nm5 voutn vbiasn net8 0 nmos_rvt w=270e-9 l=20e-9 nfin=5 nf=2\nm8 voutp vbiasp1 net012 vdd pmos_rvt w=270e-9 l=20e-9 nfin=8 nf=2\n```\nDeclared ports: vbiasn:unspecified, vbiasp1:unspecified, vbiasp2:unspecified, vinn:unspecified, vinp:unspecified, voutn:unspecified, voutp:unspecified, id:unspecified, vdd:unspecified, 0:unspecified\nRails (computed): supply vdd; ground 0\nStages (id: devices | structures | role word):\nS1: m3 m4 m7 m8 m5 m6 m10 m9 m2 | hard matched_branch pair (m10,m9) margin 1000000.00; hard diff pair (m3,m4) margin 4.50; hard matched_branch pair (m5,m6) margin 1000000.00; hard matched_branch pair (m7,m8) margin 1000000.00 | input\nS2: m1 | - | bias\nStage signal flow (A -> B: a net driven by A gates B): S2->S1\nFeedback edges: (none)\nSoft pair candidates (answer mirror or do_not_mirror for each): (none)\nHard pairs (fixed, not a question): (m10,m9), (m3,m4), (m5,m6), (m7,m8)\n\n(1) Name the signal input and output nets, and classify every port and independent source as signal, bias,\nclock, enable or other. (2) Group whole stages into functional blocks (every stage in exactly one block). Give each\nblock one word from {bias, reference, input, gain, load, output, cmfb, compensation, startup, switch, clock, source,\nother}. A block with <= 2 devices names the block it sits next to (attach_to) and the side. (3) Give the primary\narrangement: the left-to-right order of the main band, optional top/bottom band per block, optional mirror per block.\n(4) Give up to 2 alternative arrangements a designer would also draw. (5) For each listed soft pair candidate say\nmirror or do_not_mirror. Do not invent pairs. Answer only with the JSON object.\n\nOutput schema:\n{\"function\": \"str\", \"signal_in\": [\"net\"], \"signal_out\": [\"net\"],\n \"port_roles\": {\"port_or_source\": \"signal|bias|clock|enable|other\"},\n \"blocks\": [{\"id\": \"B1\", \"stages\": [\"S1\", \"S3\"], \"function\": \"input\", \"attach_to\": null, \"side\": null}],\n \"primary\": {\"order\": [\"B2\", \"B1\", \"B3\"], \"top\": [], \"bottom\": [\"B4\"], \"mirror\": []},\n \"alternatives\": [{\"order\": [], \"top\": [], \"bottom\": [], \"mirror\": []}],\n \"pair_verdicts\": [{\"a\": \"M1\", \"b\": \"M2\", \"verdict\": \"mirror|do_not_mirror\"}]}"
+      }
+    ],
+    "request_sha256": "c55bd210e36a6872c1fb28a973c87b650454af1665372b17379519ce3f8c6aee",
+    "reuse_existing_plan": false
+  },
+  {
+    "id": "al_high_speed_comparator",
+    "source_sha256": "4799be72735602c82f51550bec32affeae2693ccd2e83b184c38d8b422349bef",
+    "model": "deepseek-flash",
+    "params": {
+      "temperature": 0.0,
+      "max_tokens": 8192,
+      "thinking": {
+        "type": "enabled"
+      },
+      "reasoning_effort": "high"
+    },
+    "messages": [
+      {
+        "role": "system",
+        "content": "You are a senior analog designer deciding how a transistor-level schematic is arranged. You never give coordinates. Answer only with the JSON object."
+      },
+      {
+        "role": "user",
+        "content": "Cell cell_6ed5e0d8 (15 devices). Netlist lines (order is arbitrary):\n```\nmn3 vin_o vip_o vin_d vss n nfin=6 nf=2 l=14e-9 m=8\nmp9 vin_o clk vcc vcc p nfin=6 nf=2 l=14e-9 m=1\nmp8 vip_d clk vcc vcc p nfin=6 nf=2 l=14e-9 m=1\nmn2 vip_d vip vcom vss n nfin=6 nf=2 l=14e-9 m=16\nmn4 vip_o vin_o vip_d vss n nfin=6 nf=2 l=14e-9 m=8\nmn1 vin_d vin vcom vss n nfin=6 nf=2 l=14e-9 m=16\nmn0 vcom clk vss vss n nfin=6 nf=2 l=14e-9 m=8\nmp12 von vin_o vcc vcc p nfin=6 nf=2 l=14e-9 m=1\nmp5 vin_o vip_o vcc vcc p nfin=6 nf=2 l=14e-9 m=4\nmp7 vin_d clk vcc vcc p nfin=6 nf=2 l=14e-9 m=1\nmn14 von vin_o vss vss n nfin=6 nf=2 l=14e-9 m=1\nmp10 vip_o clk vcc vcc p nfin=6 nf=2 l=14e-9 m=1\nmp6 vip_o vin_o vcc vcc p nfin=6 nf=2 l=14e-9 m=4\nmn13 vop vip_o vss vss n nfin=6 nf=2 l=14e-9 m=1\nmp11 vop vip_o vcc vcc p nfin=6 nf=2 l=14e-9 m=1\n```\nDeclared ports: clk:unspecified, vcc:unspecified, vin:unspecified, vip:unspecified, von:unspecified, vop:unspecified, vss:unspecified\nRails (computed): supply vcc; ground vss\nStages (id: devices | structures | role word):\nS1: mp11 mp12 mn13 mn14 | hard matched_branch pair (mn13,mn14) margin 1000000.00; hard matched_branch pair (mp11,mp12) margin 1000000.00 | output\nS2: mp5 mp6 mn1 mn2 mn3 mn4 mp7 mp8 mp10 mp9 mn0 | hard diff pair (mn1,mn2) margin 5.00; hard matched_branch pair (mn3,mn4) margin 1000000.00; hard matched_branch pair (mp10,mp9) margin 1000000.00; hard cc pair (mp5,mp6) margin 4.00; hard matched_branch pair (mp7,mp8) margin 1000000.00 | input\nStage signal flow (A -> B: a net driven by A gates B): S2->S1\nFeedback edges: S2->S1\nSoft pair candidates (answer mirror or do_not_mirror for each): (none)\nHard pairs (fixed, not a question): (mn1,mn2), (mn13,mn14), (mn3,mn4), (mp10,mp9), (mp11,mp12), (mp5,mp6), (mp7,mp8)\n\n(1) Name the signal input and output nets, and classify every port and independent source as signal, bias,\nclock, enable or other. (2) Group whole stages into functional blocks (every stage in exactly one block). Give each\nblock one word from {bias, reference, input, gain, load, output, cmfb, compensation, startup, switch, clock, source,\nother}. A block with <= 2 devices names the block it sits next to (attach_to) and the side. (3) Give the primary\narrangement: the left-to-right order of the main band, optional top/bottom band per block, optional mirror per block.\n(4) Give up to 2 alternative arrangements a designer would also draw. (5) For each listed soft pair candidate say\nmirror or do_not_mirror. Do not invent pairs. Answer only with the JSON object.\n\nOutput schema:\n{\"function\": \"str\", \"signal_in\": [\"net\"], \"signal_out\": [\"net\"],\n \"port_roles\": {\"port_or_source\": \"signal|bias|clock|enable|other\"},\n \"blocks\": [{\"id\": \"B1\", \"stages\": [\"S1\", \"S3\"], \"function\": \"input\", \"attach_to\": null, \"side\": null}],\n \"primary\": {\"order\": [\"B2\", \"B1\", \"B3\"], \"top\": [], \"bottom\": [\"B4\"], \"mirror\": []},\n \"alternatives\": [{\"order\": [], \"top\": [], \"bottom\": [], \"mirror\": []}],\n \"pair_verdicts\": [{\"a\": \"M1\", \"b\": \"M2\", \"verdict\": \"mirror|do_not_mirror\"}]}"
+      }
+    ],
+    "request_sha256": "f64e7c58d988a5193aab7375f3da6c23ea80463853c256088b06a42a456cdaa8",
+    "reuse_existing_plan": false
+  }
+]

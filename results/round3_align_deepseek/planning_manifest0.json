@@ -1,0 +1,258 @@
+{
+  "schema": 1,
+  "purpose": "ALIGN development pilot; no held-out/generalization claim",
+  "source": "https://github.com/ALIGN-analoglayout/ALIGN-public/tree/master/examples",
+  "source_commit": "8d3cc2e9aa5511315203eb5cbfd00d2c88fdbd18",
+  "source_bytes": "12 default sample files byte-match the pinned upstream example decks",
+  "selection": "family and size coverage fixed before API calls; excludes near duplicates",
+  "items": [
+    {
+      "id": "al_five_transistor_ota",
+      "file": "five_transistor_ota.sp",
+      "sha256": "5bc9f42ea76bf5943521f46f5a61d9767376116ecefeefd8fcaddcfb0aab7094",
+      "n_dev": 5,
+      "ports": [
+        "vbias",
+        "vss",
+        "vdd",
+        "von",
+        "vin",
+        "vip"
+      ],
+      "reason": "small differential amplifier",
+      "upstream_path": "examples/five_transistor_ota/five_transistor_ota.sp"
+    },
+    {
+      "id": "al_telescopic_ota",
+      "file": "telescopic_ota.sp",
+      "sha256": "6555c84d49261589985d6714d3cf34530745251e24eca70f5113693365e44249",
+      "n_dev": 10,
+      "ports": [
+        "vbiasn",
+        "vbiasp1",
+        "vbiasp2",
+        "vinn",
+        "vinp",
+        "voutn",
+        "voutp",
+        "id",
+        "vdd",
+        "0"
+      ],
+      "reason": "stacked/cascode amplifier",
+      "upstream_path": "examples/telescopic_ota/telescopic_ota.sp"
+    },
+    {
+      "id": "al_current_mirror_ota",
+      "file": "current_mirror_ota.sp",
+      "sha256": "c3a7eb8ac8619266ce0464264b3a65d2b27e15bba93828df6ccd478a0b86ece0",
+      "n_dev": 12,
+      "ports": [
+        "id",
+        "vinn",
+        "vinp",
+        "vss",
+        "vdd",
+        "voutp",
+        "vbiasnd"
+      ],
+      "reason": "current-mirror amplifier",
+      "upstream_path": "examples/current_mirror_ota/current_mirror_ota.sp"
+    },
+    {
+      "id": "al_cascode_current_mirror_ota",
+      "file": "cascode_current_mirror_ota.sp",
+      "sha256": "0b1d2d00c633800afce59c5853dc4f0d86f5890094288a4d303647d9c53e176f",
+      "n_dev": 20,
+      "ports": [
+        "id",
+        "vbiasn",
+        "vbiasnd",
+        "vbiasp",
+        "vinn",
+        "vinp",
+        "voutp",
+        "vss",
+        "vdd"
+      ],
+      "reason": "larger cascoded mirror amplifier",
+      "upstream_path": "examples/cascode_current_mirror_ota/cascode_current_mirror_ota.sp"
+    },
+    {
+      "id": "al_double_tail_sense_amplifier",
+      "file": "double_tail_sense_amplifier.sp",
+      "sha256": "db99023e2d59384bd9f6c2b714472807fbbdd535d6b4d9ebcbc7612530368994",
+      "n_dev": 14,
+      "ports": [
+        "CLK",
+        "CLK_B",
+        "DIN",
+        "DIP",
+        "VDD",
+        "VIN",
+        "VIP",
+        "VON",
+        "VOP",
+        "VSS"
+      ],
+      "reason": "clocked regenerative comparator",
+      "upstream_path": "examples/double_tail_sense_amplifier/double_tail_sense_amplifier.sp"
+    },
+    {
+      "id": "al_high_speed_comparator",
+      "file": "high_speed_comparator.sp",
+      "sha256": "4799be72735602c82f51550bec32affeae2693ccd2e83b184c38d8b422349bef",
+      "n_dev": 15,
+      "ports": [
+        "clk",
+        "vcc",
+        "vin",
+        "vip",
+        "von",
+        "vop",
+        "vss"
+      ],
+      "reason": "high-speed comparator",
+      "upstream_path": "examples/high_speed_comparator/high_speed_comparator.sp"
+    },
+    {
+      "id": "al_linear_equalizer",
+      "file": "linear_equalizer.sp",
+      "sha256": "22b590ef9016c401498bba1756151b676ac8f9b6e8c897c8ac37d979a2d7a00f",
+      "n_dev": 18,
+      "ports": [
+        "vmirror_ctle",
+        "s0_ctle",
+        "s3_ctle",
+        "vin1",
+        "vin2",
+        "vout_ctle1",
+        "vout_ctle2",
+        "vps",
+        "vgnd"
+      ],
+      "reason": "equalizer signal path",
+      "upstream_path": "examples/linear_equalizer/linear_equalizer.sp"
+    },
+    {
+      "id": "al_variable_gain_amplifier",
+      "file": "variable_gain_amplifier.sp",
+      "sha256": "35b34791f6888b6d965aa98c7caf7fbeb23dce679b3d1b1d2cb3d55c710bfe0a",
+      "n_dev": 19,
+      "ports": [
+        "vmirror_vga",
+        "s0",
+        "s1",
+        "s2",
+        "s3",
+        "vin1",
+        "vin2",
+        "vout_vga1",
+        "vout_vga2",
+        "vps",
+        "vgnd"
+      ],
+      "reason": "variable-gain signal path",
+      "upstream_path": "examples/variable_gain_amplifier/variable_gain_amplifier.sp"
+    },
+    {
+      "id": "al_switched_capacitor_filter",
+      "file": "switched_capacitor_filter.sp",
+      "sha256": "6af9be1428ee559c26383a78ad6a9cb8b3c75e53c13fb74f6ca68872e8db0497",
+      "n_dev": 32,
+      "ports": [
+        "voutn",
+        "voutp",
+        "vinp",
+        "vinn",
+        "id",
+        "agnd",
+        "vss",
+        "vdd"
+      ],
+      "reason": "switched-capacitor/filter network",
+      "upstream_path": "examples/switched_capacitor_filter/switched_capacitor_filter.sp"
+    },
+    {
+      "id": "al_telescopic_ota_with_bias",
+      "file": "telescopic_ota_with_bias.sp",
+      "sha256": "61f006deef936d23bb16f804573e686dc825576b1b553604a18c6c7f5dfa57b1",
+      "n_dev": 36,
+      "ports": [
+        "d1",
+        "vdd",
+        "vinn",
+        "vinp",
+        "vss",
+        "vout"
+      ],
+      "reason": "amplifier with explicit bias generation",
+      "upstream_path": "examples/telescopic_ota_with_bias/telescopic_ota_with_bias.sp"
+    },
+    {
+      "id": "al_ring_oscillator",
+      "file": "ring_oscillator.sp",
+      "sha256": "ef4fd622efb7703f2268bc7330b9016a25e3568d1d23931a131d4a49a493cd39",
+      "n_dev": 10,
+      "ports": [
+        "vctl",
+        "vo",
+        "vccx",
+        "vssx"
+      ],
+      "reason": "oscillator feedback loop",
+      "upstream_path": "examples/ring_oscillator/ring_oscillator.sp"
+    },
+    {
+      "id": "al_sc_dc_dc_converter",
+      "file": "sc_dc_dc_converter.sp",
+      "sha256": "584e125456c108b8b25836b2c5bbd76b55005d18e51c426ecf3810f4caff1c26",
+      "n_dev": 9,
+      "ports": [
+        "phi1",
+        "phi2",
+        "vout",
+        "vin",
+        "vss"
+      ],
+      "reason": "switched-capacitor converter",
+      "upstream_path": "examples/sc_dc_dc_converter/sc_dc_dc_converter.sp"
+    }
+  ],
+  "model": "deepseek-chat",
+  "methods": [
+    "anchor_v3",
+    "anchor_v3_twinE",
+    "c_proxy",
+    "c_beam",
+    "c_level"
+  ],
+  "seed_blocks": [
+    0
+  ],
+  "budget": {
+    "arrangements": 8,
+    "moves": 12,
+    "labels": 8,
+    "label_space": "g_free minus source-derived main path, common to all arms",
+    "seeds_per_arrangement": 2,
+    "latency_bonus": false,
+    "llm_soft_pairs": "disabled; all arms use identical recognizer pairs"
+  },
+  "primary": [
+    "verified",
+    "visible_full",
+    "X",
+    "Lw",
+    "J",
+    "B",
+    "wall_total"
+  ],
+  "input_condition": "C-raw: no circuit title/description, canonical device order",
+  "audit": {
+    "total": 39,
+    "accepted": 39,
+    "rejects": []
+  },
+  "manifest_sha256": "6abdfde2462bb65ea3779234f24df8ca90dd1c30c10401a3be7659e9e5a58086"
+}

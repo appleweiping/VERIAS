@@ -669,6 +669,7 @@ def _symmetry_plan(c, st, cfg, use_symmetry, rank, rm, policy="hard"):
     elif policy == "hard_soft":
         hard_keys = {frozenset(k.devices) for k in getattr(st, "candidates", None) or []
                      if getattr(k, "status", None) == "accepted" and k.kind in ("diff", "cc") and k.margin >= 0.5}
+        hard_keys.update(frozenset(p) for p in getattr(st, "protected_pairs", ()))
         enforced = [p for p in ok if frozenset(p) in hard_keys]
         softened = [p for p in ok if frozenset(p) not in hard_keys]
     else:
@@ -1113,6 +1114,7 @@ def _h(obj) -> str:
 
 def _structures_key(st):
     return _h({"v": getattr(st, "version", "r2"), "sym": sorted(map(sorted, st.sym_pairs)),
+               "protected": sorted(map(sorted, getattr(st, "protected_pairs", ()))),
                "self": sorted(st.self_sym), "ax": [sorted(map(sorted, g)) for g in getattr(st, "axis_groups", [])],
                "in": sorted(st.ports_in), "out": sorted(st.ports_out),
                "banks": sorted(sorted(b["devices"]) for b in getattr(st, "banks", []) or []),
@@ -1309,6 +1311,7 @@ def _restrict(st, keep):
     """Structures restricted to the devices in `keep` (pairs, composites, axis groups)."""
     st2 = copy.copy(st)
     st2.sym_pairs = [p for p in st.sym_pairs if set(p) <= keep]
+    st2.protected_pairs = [p for p in getattr(st, "protected_pairs", ()) if set(p) <= keep]
     st2.self_sym = [d for d in st.self_sym if d in keep]
     st2.axis_groups = [[p for p in g if set(p) <= keep] for g in getattr(st, "axis_groups", []) or []]
     st2.axis_groups = [g for g in st2.axis_groups if g]

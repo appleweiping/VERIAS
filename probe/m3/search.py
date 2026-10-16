@@ -92,7 +92,8 @@ class Pool:
     def __init__(self, ctx, cfg: ProbeConfig, evaluator: Evaluator, arm: str, reserve=None):
         self.ctx, self.cfg, self.ev, self.arm = ctx, cfg, evaluator, arm
         self.cands = []
-        self.keys = set()                 # arrangement keys in the pool
+        self.keys = set()                 # structural keys, retained for reserve exclusion and n_arr
+        self.arr_inputs = set()           # arrangement + constraint fingerprints already placed as a slot
         self.phs = set()                  # placement hashes of arrangement-stage candidates
         self.reserve = reserve or H.ReserveStream(ctx)
         self.n_eval = 0
@@ -152,13 +153,28 @@ class Pool:
         return out
 
     # ---------------------------------------------------------------- arrangement stage
+    @staticmethod
+    def _arr_input(a, pairs):
+        return (a.key(), pairs.hard_hash(), pairs.soft_hash())
+
+    def seen_arr(self, a, pairs):
+        return self._arr_input(a, pairs) in self.arr_inputs
+
+    def _make_arr_state(self, a, pairs, seed):
+        self.keys.add(a.key())
+        self.arr_inputs.add(self._arr_input(a, pairs))
+        return make_state(self.ctx, a, pairs, seed, self.ctx.cache, self.cfg)
+
     def add_arr(self, a, pairs, seeds, slot, refill_pairs=None):
-        """Place a slot's arrangement at its seeds. A repeated arrangement key, or a placement hash already in the
-        pool, is refilled from the shared reserve stream (default pairs), logged as n_refill_dup."""
+        """Place every new arrangement/constraint input before comparing final geometry.
+
+        Repeated complete inputs or placement hashes use the shared structural reserve (default pairs).
+        Soft-edited proposals and matched controls therefore cannot be dropped solely for sharing an arrangement.
+        """
         ctx, cfg = self.ctx, self.cfg
         refill_pairs = refill_pairs or ctx.pairs0
         out = []
-        if a is not None and a.key() in self.keys:
+        if a is not None and self.seen_arr(a, pairs):
             self.n_refill_dup += 1
             r = self.reserve.take(1, self.keys)
             a, pairs = (r[0], refill_pairs) if r else (None, pairs)
@@ -167,7 +183,7 @@ class Pool:
         self.keys.add(a.key())
         for s in seeds:
             aa, pp = a, pairs
-            state = make_state(ctx, aa, pp, s, ctx.cache, cfg)
+            state = self._make_arr_state(aa, pp, s)
             pl, _, _ = placement(ctx, state, cfg)
             ph = placement_hash(pl)
             tries = 0
@@ -178,8 +194,7 @@ class Pool:
                 if not r:
                     break
                 aa, pp = r[0], refill_pairs
-                self.keys.add(aa.key())
-                state = make_state(ctx, aa, pp, s, ctx.cache, cfg)
+                state = self._make_arr_state(aa, pp, s)
                 pl, _, _ = placement(ctx, state, cfg)
                 ph = placement_hash(pl)
             if ph in self.phs:
@@ -206,13 +221,13 @@ class Pool:
                       default=None)
             if cur is None:
                 break
-            nb = [a for a in H.arrangement_neighbours(cur.state.arr, self.ctx) if a.key() not in self.keys]
+            nb = [a for a in H.arrangement_neighbours(cur.state.arr, self.ctx)
+                  if not self.seen_arr(a, pairs)]
             state = None
             src = "beam"
             for cand in nb:                      # skip neighbours whose placement is already in the pool (no cost)
                 cand = replace(cand, source="beam")
-                self.keys.add(cand.key())
-                st = make_state(self.ctx, cand, pairs, cur.state.seed, self.ctx.cache, self.cfg)
+                st = self._make_arr_state(cand, pairs, cur.state.seed)
                 pl, _, _ = placement(self.ctx, st, self.cfg)
                 if placement_hash(pl) in self.phs:
                     continue
@@ -223,8 +238,7 @@ class Pool:
                 if not r:
                     break
                 self.n_refill_short += 1
-                self.keys.add(r[0].key())
-                state = make_state(self.ctx, r[0], self.ctx.pairs0, cur.state.seed, self.ctx.cache, self.cfg)
+                state = self._make_arr_state(r[0], self.ctx.pairs0, cur.state.seed)
                 src = r[0].source
             c = self.evaluate(state, (), src, "arr", parent=cur.idx, slot=slot)
             self.phs.add(c.ev.ph)
@@ -380,8 +394,9 @@ def prox_ranked(ctx, cfg, k_max=6):
 
 
 class SlotStreams:
-    def __init__(self, ctx, cfg, pool):
+    def __init__(self, ctx, cfg, pool, pairs=None):
         self.ctx, self.cfg, self.pool = ctx, cfg, pool
+        self.pairs = pairs if pairs is not None else ctx.pairs0
         self._rand = None
         self._part = None
         self._prox = None
@@ -406,7 +421,7 @@ class SlotStreams:
         if g in ("zlo", "zlm", "zl"):
             a = {"zlo": ctx.z.ZLO, "zlm": ctx.z.ZLM, "zl": ctx.z.ZL}[g]
             d = H.decorate(a, ctx, ctx.side_fn)
-            return d if d.key() not in self.pool.keys else None
+            return d if not self.pool.seen_arr(d, self.pairs) else None
         if g == "zs":
             return H.decorate(ctx.z.ZS, ctx, ctx.side_fn)
         raise ValueError(g)
@@ -414,7 +429,7 @@ class SlotStreams:
     def _pop(self, lst):
         while lst:
             a = lst.pop(0)
-            if a.key() not in self.pool.keys:
+            if not self.pool.seen_arr(a, self.pairs):
                 return a
         return None
 
@@ -446,7 +461,7 @@ def run_arm(ctx, cfg: ProbeConfig, evaluator: Evaluator, method="anchor_v3_twin"
     pool = Pool(ctx, cfg, evaluator, arm)
     pairs = pairs or ctx.pairs0
     mix = mix or cfg.twin_mix
-    streams = SlotStreams(ctx, cfg, pool)
+    streams = SlotStreams(ctx, cfg, pool, pairs)
     t_stage = {}
     # ---------------- arrangement stage (8 evaluations)
     t0 = time.perf_counter()
@@ -456,7 +471,7 @@ def run_arm(ctx, cfg: ProbeConfig, evaluator: Evaluator, method="anchor_v3_twin"
         zs = streams.next("zs")
         pool.keys.add(zs.key())
         for s in range(b, b + 8):
-            st = make_state(ctx, zs, ctx.pairs0, s, ctx.cache, cfg)
+            st = pool._make_arr_state(zs, ctx.pairs0, s)
             pool.evaluate(st, (), "zsrc", "arr", slot="zs")
     else:
         comps = parse_mix(mix) if llm_slots is None else []

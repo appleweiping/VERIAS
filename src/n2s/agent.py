@@ -338,7 +338,25 @@ def run_agent(c: Circuit, model: str, caption: str | None = None, n_samples: int
     return sch, ev, intent, log
 
 
-def semantic_plan(ctx, model="deepseek-chat", *, tag="", use_cache=True):
+def plan_request_params(thinking=None, reasoning_effort=None):
+    """Explicit optional mode controls; omitted controls preserve the historical request."""
+    from probe.m3.agent import PARAMS
+    params = dict(PARAMS)
+    if thinking is not None:
+        if thinking not in ("enabled", "disabled"):
+            raise ValueError("thinking must be enabled or disabled")
+        params["thinking"] = {"type": thinking}
+    if reasoning_effort is not None:
+        if reasoning_effort not in ("none", "low", "high", "max"):
+            raise ValueError("reasoning_effort must be none, low, high or max")
+        if ((thinking == "disabled" and reasoning_effort != "none") or
+                (thinking == "enabled" and reasoning_effort == "none")):
+            raise ValueError("thinking and reasoning_effort conflict")
+        params["reasoning_effort"] = reasoning_effort
+    return params
+
+
+def semantic_plan(ctx, model="deepseek-chat", *, tag="", use_cache=True, request_params=None):
     """Call a real model for PLAN_V3 and return a provenance-bearing, validated plan.
 
     The planner sees no caption or circuit title and cannot relax the verifier.
@@ -346,17 +364,21 @@ def semantic_plan(ctx, model="deepseek-chat", *, tag="", use_cache=True):
     The existing label-only run_agent remains the reproducible round-2 API.
     """
     import hashlib
-    from probe.m3.agent import PARAMS, render_plan_v3, validate_plan
+    from probe.m3.agent import render_plan_v3, validate_plan
+    params = dict(plan_request_params() if request_params is None else request_params)
     messages = render_plan_v3(ctx)
-    key = hashlib.sha256(json.dumps([model, messages, PARAMS, 0], sort_keys=True,
+    key = hashlib.sha256(json.dumps([model, messages, params, 0], sort_keys=True,
                                    ensure_ascii=False).encode()).hexdigest()
-    record = {"model": model, "prompt_sha256": key, "params": PARAMS,
+    record = {"model": model, "prompt_sha256": key, "params": params,
               "messages": messages,
               "status": "call_failed", "plan": {}, "usage": {}, "latency": 0.0,
               "cached": False, "live_calls": 0}
     try:
-        reply = chat(model, messages, **PARAMS, sample_id=0, tag=tag, use_cache=use_cache)
-        record.update({k: reply.get(k) for k in ("model", "response_model", "response_id", "usage", "latency", "cached")})
+        extra = {k: v for k, v in params.items() if k not in ("temperature", "max_tokens")}
+        reply = chat(model, messages, temperature=params["temperature"], max_tokens=params["max_tokens"],
+                     extra=extra, sample_id=0, tag=tag, use_cache=use_cache)
+        record.update({k: reply.get(k) for k in ("model", "response_model", "response_id", "usage", "latency", "cached",
+                                                "request_metadata", "response_metadata")})
         record["live_calls"] = int(not reply.get("cached"))
         record["response_text"] = reply["text"]
         try:

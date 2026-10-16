@@ -69,7 +69,7 @@ def _key(model, messages, params, sample_id):
 
 def chat(model: str, messages: list, temperature: float = 0.0, max_tokens: int = 4096, sample_id: int = 0,
          tag: str = "", timeout: float = 300, retries: int = 5, use_cache: bool = True, extra: dict | None = None) -> dict:
-    """Returns {'text', 'usage', 'latency', 'cached', 'model'}."""
+    """Return final text, usage and request/response provenance; never persist reasoning text."""
     params = {"temperature": temperature, "max_tokens": max_tokens, **(extra or {})}
     k = _key(model, messages, params, sample_id)
     cp = CACHE_DIR / k[:2] / f"{k}.json"
@@ -129,13 +129,21 @@ def _call(model, messages, params, cp, tag, timeout, retries):
             u = r.get("usage") or {}
             usage = {"in": int(u.get("prompt_tokens") or u.get("input_tokens") or 0),
                      "out": int(u.get("completion_tokens") or u.get("output_tokens") or 0)}
+            reasoning = msg.get("reasoning_content")
+            metadata = {"model": r.get("model"), "id": r.get("id"), "created": r.get("created"),
+                        "system_fingerprint": r.get("system_fingerprint"),
+                        "finish_reason": r["choices"][0].get("finish_reason"), "usage": u,
+                        "has_reasoning_content": bool(reasoning),
+                        "reasoning_content_length": len(reasoning) if reasoning is not None else 0}
             out = {"text": text, "usage": usage, "latency": lat, "model": model, "cached": False,
-                   "response_model": r.get("model"), "response_id": r.get("id")}
+                   "response_model": r.get("model"), "response_id": r.get("id"),
+                   "request_metadata": {"endpoint": url, "model": model, "params": params},
+                   "response_metadata": metadata}
             cp.parent.mkdir(parents=True, exist_ok=True)
             tmp = cp.with_name(f"{cp.name}.{os.getpid()}.{threading.get_ident()}.tmp")
             tmp.write_text(json.dumps(out, ensure_ascii=False), encoding="utf-8")
             os.replace(tmp, cp)          # atomic: concurrent workers never read a half-written entry
-            _ledger(model, usage, lat, tag)
+            _ledger(model, usage, lat, tag, metadata)
             return out
         except urllib.error.HTTPError as e:
             last = f"HTTP {e.code}: {e.read()[:300]!r}"
@@ -147,10 +155,12 @@ def _call(model, messages, params, cp, tag, timeout, retries):
     raise RuntimeError(f"LLM call failed ({model}): {last}")
 
 
-def _ledger(model, usage, lat, tag):
-    pin, pout = PRICES.get(model, (0.0, 0.0))
+def _ledger(model, usage, lat, tag, response_metadata=None):
+    rate = PRICES.get(model)
+    estimate = round((usage["in"] * rate[0] + usage["out"] * rate[1]) / 1e6, 6) if rate else None
     rec = {"t": time.time(), "model": model, "in": usage["in"], "out": usage["out"], "latency": round(lat, 2),
-           "usd_est": round(usage["in"] * pin / 1e6 + usage["out"] * pout / 1e6, 6), "tag": tag}
+           "usd_est": estimate, "price_source": "repository-configured estimate" if rate else None, "tag": tag,
+           "response_metadata": response_metadata}
     with _lock:
         LEDGER.parent.mkdir(parents=True, exist_ok=True)
         with open(LEDGER, "a", encoding="utf-8") as f:
@@ -158,8 +168,8 @@ def _ledger(model, usage, lat, tag):
 
 
 def cost_usd(model, usage):
-    pin, pout = PRICES.get(model, (0.0, 0.0))
-    return usage["in"] * pin / 1e6 + usage["out"] * pout / 1e6
+    rate = PRICES.get(model)
+    return (usage["in"] * rate[0] + usage["out"] * rate[1]) / 1e6 if rate else None
 
 
 def extract_json(text: str):

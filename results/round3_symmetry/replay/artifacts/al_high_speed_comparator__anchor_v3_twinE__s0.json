@@ -1,0 +1,400 @@
+{
+  "id": "al_high_speed_comparator",
+  "n": 15,
+  "tier": "M",
+  "method": "anchor_v3_twinE",
+  "mix": "prox+beam+part",
+  "arm": "twin",
+  "seed_block": 0,
+  "n_stages": 2,
+  "J": 5,
+  "Jp": 5,
+  "G_nr": 0,
+  "X": 5,
+  "Lw": 0,
+  "B": 38,
+  "WL": 7660.0,
+  "area": 682500,
+  "hard": 0,
+  "K": 5,
+  "S": 20.942500000000003,
+  "verified": true,
+  "rung": 0,
+  "draw_hash": "0a142e5bf2cb7850971fc8527a3f7fd702fcd4bb822c7710baeeb01fa8b9bf50",
+  "label_rollbacks": [],
+  "arr_source": "beam",
+  "arr_key": "642a4159ae5df488",
+  "n_blocks": 1,
+  "stage": "arr",
+  "pl_hash": "dd37a6397c4367de",
+  "labels": [],
+  "n_arr": 5,
+  "n_eval": 26,
+  "n_leafsets": 8,
+  "n_leafspecs": 6,
+  "det_sum": 5.401,
+  "det_max": 2.209,
+  "t_eval_sum": 59.68,
+  "n_computed_engine": 25,
+  "tie_fired": false,
+  "n_tied": 2,
+  "n_tie_set": 1,
+  "dir_mirrored": false,
+  "dir_ok": true,
+  "n_refill_dup": 1,
+  "n_refill_short": 1,
+  "n_dup_eval": 1,
+  "pairs_hard_hash": "a7256adab81b",
+  "pairs_soft_hash": "4f53cda18c2b",
+  "n_soft_edits": 0,
+  "t_first_verified": 4.26,
+  "constructive_leaves": 0,
+  "n_eval_arr": 8,
+  "n_eval_move": 12,
+  "n_eval_label": 6,
+  "move_acc": 0,
+  "label_moves": 0,
+  "bonus_dE": 0,
+  "bonus_dE_base": 0,
+  "bonus_used": 0,
+  "E_move": 12,
+  "E_lab": 8,
+  "ties_arr": 1,
+  "ties_prelabel": 2,
+  "t_stage": {
+    "arr": 27.38,
+    "move": 35.23,
+    "label": 8.11
+  },
+  "t_prox": 4.129,
+  "n_prox": 10,
+  "llm_status": null,
+  "wall": 70.73,
+  "arr_best_J": 5,
+  "prelabel_best_J": 5,
+  "exact_bound": true,
+  "interface_complete": true,
+  "exact_attr": true,
+  "verify_undecided": false,
+  "issues": "",
+  "issue_details": [],
+  "input_complete": true,
+  "visible_full": true,
+  "lint_clean": true,
+  "attr_total": 67,
+  "attr_preserved": 67,
+  "ref_total": 0,
+  "ref_preserved": 0,
+  "ctx_total": 0,
+  "ctx_preserved": 0,
+  "engine": "r3-arrangement",
+  "verification_contract": "name-bound+attributes+cards+visible",
+  "input_sha256": "4799be72735602c82f51550bec32affeae2693ccd2e83b184c38d8b422349bef",
+  "llm_soft_pairs": "matched_add_drop_counts_common_hard_pairs",
+  "soft_edit_budget": {
+    "drop": 0,
+    "add": 0
+  },
+  "hard_pair_hash": "a7256adab81b",
+  "control_pair_edits": [],
+  "requested_pair_edits": [],
+  "proposal_slots": 3,
+  "proposal_status": "partial",
+  "plan_field_consumption": {
+    "blocks.stages;primary;alternatives": "arrangement partition/order/bands/mirror",
+    "blocks.attach_to;blocks.side": "satellite placement when validated",
+    "signal_in;signal_out": "final direction normalization when valid",
+    "primary.order": "semantic candidate tie-break",
+    "pair_verdicts": "soft pair constraints; control add/drop counts matched",
+    "function;blocks.function;port_roles": "diagnostic only"
+  },
+  "elapsed": 71.0581747010001,
+  "actual_api_calls": 0,
+  "original_plan_sha256": "6e292f978d92a4127ce8d1d52d7487580c48b3c391f92dfc90557f23723acfa1",
+  "original_input_sha256": "4799be72735602c82f51550bec32affeae2693ccd2e83b184c38d8b422349bef",
+  "plan_validation": {
+    "stages": {
+      "S1": [
+        "mp11",
+        "mp12",
+        "mn13",
+        "mn14"
+      ],
+      "S2": [
+        "mp5",
+        "mp6",
+        "mn1",
+        "mn2",
+        "mn3",
+        "mn4",
+        "mp7",
+        "mp8",
+        "mp10",
+        "mp9",
+        "mn0"
+      ]
+    },
+    "hard": [
+      [
+        "mn1",
+        "mn2"
+      ],
+      [
+        "mn13",
+        "mn14"
+      ],
+      [
+        "mn3",
+        "mn4"
+      ],
+      [
+        "mp10",
+        "mp9"
+      ],
+      [
+        "mp11",
+        "mp12"
+      ],
+      [
+        "mp5",
+        "mp6"
+      ],
+      [
+        "mp7",
+        "mp8"
+      ]
+    ],
+    "soft": [],
+    "protected": [
+      [
+        "mn13",
+        "mn14"
+      ],
+      [
+        "mn3",
+        "mn4"
+      ],
+      [
+        "mp10",
+        "mp9"
+      ],
+      [
+        "mp11",
+        "mp12"
+      ],
+      [
+        "mp7",
+        "mp8"
+      ]
+    ],
+    "evidence": [
+      {
+        "pair": [
+          "mn13",
+          "mn14"
+        ],
+        "origin": "unique_matched_branch",
+        "seed": [
+          "mp5",
+          "mp6"
+        ],
+        "mapped_roles": [
+          [
+            "g",
+            "vip_o",
+            "vin_o"
+          ]
+        ],
+        "new_net_roles": [
+          [
+            "d",
+            "vop",
+            "von"
+          ]
+        ],
+        "parents": [
+          [
+            "mp5",
+            "mp6"
+          ]
+        ],
+        "model_and_all_params_equal": true,
+        "reciprocal_unique_partner": true
+      },
+      {
+        "pair": [
+          "mn3",
+          "mn4"
+        ],
+        "origin": "unique_matched_branch",
+        "seed": [
+          "mp5",
+          "mp6"
+        ],
+        "mapped_roles": [
+          [
+            "d",
+            "vin_o",
+            "vip_o"
+          ],
+          [
+            "g",
+            "vip_o",
+            "vin_o"
+          ]
+        ],
+        "new_net_roles": [
+          [
+            "s",
+            "vin_d",
+            "vip_d"
+          ]
+        ],
+        "parents": [
+          [
+            "mp5",
+            "mp6"
+          ]
+        ],
+        "model_and_all_params_equal": true,
+        "reciprocal_unique_partner": true
+      },
+      {
+        "pair": [
+          "mp10",
+          "mp9"
+        ],
+        "origin": "unique_matched_branch",
+        "seed": [
+          "mp5",
+          "mp6"
+        ],
+        "mapped_roles": [
+          [
+            "d",
+            "vip_o",
+            "vin_o"
+          ]
+        ],
+        "new_net_roles": [],
+        "parents": [
+          [
+            "mp5",
+            "mp6"
+          ]
+        ],
+        "model_and_all_params_equal": true,
+        "reciprocal_unique_partner": true
+      },
+      {
+        "pair": [
+          "mp11",
+          "mp12"
+        ],
+        "origin": "unique_matched_branch",
+        "seed": [
+          "mp5",
+          "mp6"
+        ],
+        "mapped_roles": [
+          [
+            "g",
+            "vip_o",
+            "vin_o"
+          ]
+        ],
+        "new_net_roles": [
+          [
+            "d",
+            "vop",
+            "von"
+          ]
+        ],
+        "parents": [
+          [
+            "mp5",
+            "mp6"
+          ]
+        ],
+        "model_and_all_params_equal": true,
+        "reciprocal_unique_partner": true
+      },
+      {
+        "pair": [
+          "mp7",
+          "mp8"
+        ],
+        "origin": "unique_matched_branch",
+        "seed": [
+          "mn1",
+          "mn2"
+        ],
+        "mapped_roles": [
+          [
+            "d",
+            "vin_d",
+            "vip_d"
+          ]
+        ],
+        "new_net_roles": [],
+        "parents": [
+          [
+            "mn1",
+            "mn2"
+          ]
+        ],
+        "model_and_all_params_equal": true,
+        "reciprocal_unique_partner": true
+      },
+      {
+        "pair": [
+          "mp7",
+          "mp8"
+        ],
+        "origin": "unique_matched_branch",
+        "seed": [
+          "mp5",
+          "mp6"
+        ],
+        "mapped_roles": [
+          [
+            "d",
+            "vin_d",
+            "vip_d"
+          ]
+        ],
+        "new_net_roles": [],
+        "parents": [
+          [
+            "mn3",
+            "mn4"
+          ]
+        ],
+        "model_and_all_params_equal": true,
+        "reciprocal_unique_partner": true
+      }
+    ],
+    "plan_status": "partial",
+    "repairs": {
+      "unknown_stage": 0,
+      "dup_stage": 0,
+      "uncovered_stages": 1,
+      "split_unions": 0,
+      "unknown_block": 0,
+      "order_appended": 3,
+      "attach_rejected": 0,
+      "llm_hard_verdicts_dropped": 2,
+      "llm_new_pairs_dropped": 0,
+      "dropped_names": 0,
+      "invalid_reason": null
+    },
+    "plan_arrangements": 3
+  },
+  "selected_sources": [
+    "beam"
+  ],
+  "symmetry_verified": true,
+  "saved_file_verified": true,
+  "purpose": "Post-freeze symmetry mechanism replay; not primary benchmark or held-out evidence",
+  "symmetry_audit": "Assigned axis groups; saved drawing unchanged, no generation/search rerun"
+}

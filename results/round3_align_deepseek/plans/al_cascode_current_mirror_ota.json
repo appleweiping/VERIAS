@@ -1,0 +1,142 @@
+{
+  "model": "deepseek-chat",
+  "prompt_sha256": "ad8621bceecf2d8e46c93797f14064c4d44560aefb3433aa80994b2db5ce2dbe",
+  "params": {
+    "temperature": 0.0,
+    "max_tokens": 4000
+  },
+  "messages": [
+    {
+      "role": "system",
+      "content": "You are a senior analog designer deciding how a transistor-level schematic is arranged. You never give coordinates. Answer only with the JSON object."
+    },
+    {
+      "role": "user",
+      "content": "Cell cell_add62952 (20 devices). Netlist lines (order is arbitrary):\n```\nm18 net024 net27 vdd vdd pmos_rvt w=27e-9 l=20e-9 nfin=5 nf=2\nm11 net033 vbiasnd vss vss nmos_rvt w=27e-9 l=20e-9 nfin=8 nf=4\nm1pdown vbiasp vbiasp net8b vdd pmos_rvt w=270e-9 l=20e-9 nfin=3 nf=2\nm16 net24 id vss vss nmos_rvt w=27e-9 l=20e-9 nfin=8 nf=2\nm19 net021 net27 vdd vdd pmos_rvt w=27e-9 l=20e-9 nfin=3 nf=2\nm10 net034 vbiasnd vss vss nmos_rvt w=27e-9 l=20e-9 nfin=8 nf=4\nm14 id id vss vss nmos_rvt w=27e-9 l=20e-9 nfin=8 nf=2\nm26 net16 vbiasp net015 vdd pmos_rvt w=27e-9 l=20e-9 nfin=10 nf=6\nm15 net27 vinp net24 vss nmos_rvt w=27e-9 l=20e-9 nfin=8 nf=4\nm22 vbiasnd vbiasp net06 vdd pmos_rvt w=27e-9 l=20e-9 nfin=12 nf=10\nm1pup net8b net8b vdd vdd pmos_rvt w=270e-9 l=20e-9 nfin=3 nf=2\nm24 vbiasnd vbiasn net033 vss nmos_rvt w=27e-9 l=20e-9 nfin=12 nf=2\nm23 voutp vbiasp net024 vdd pmos_rvt w=27e-9 l=20e-9 nfin=12 nf=10\nm27 net27 vbiasp net021 vdd pmos_rvt w=27e-9 l=20e-9 nfin=10 nf=6\nm20 net06 net16 vdd vdd pmos_rvt w=27e-9 l=20e-9 nfin=5 nf=2\nm25 voutp vbiasn net034 vss nmos_rvt w=27e-9 l=20e-9 nfin=12 nf=2\nm1nup vbiasn vbiasn net9b vss nmos_rvt w=270e-9 l=20e-9 nfin=2 nf=2\nm17 net16 vinn net24 vss nmos_rvt w=27e-9 l=20e-9 nfin=8 nf=4\nm1ndown net9b net9b vss vss nmos_rvt w=270e-9 l=20e-9 nfin=3 nf=2\nm21 net015 net16 vdd vdd pmos_rvt w=27e-9 l=20e-9 nfin=3 nf=2\n```\nDeclared ports: id:unspecified, vbiasn:unspecified, vbiasnd:unspecified, vbiasp:unspecified, vinn:unspecified, vinp:unspecified, voutp:unspecified, vss:unspecified, vdd:unspecified\nRails (computed): supply vdd; ground vss\nStages (id: devices | structures | role word):\nS1: m20 m24 m22 m11 | - | output\nS2: m26 m27 m19 m21 m15 m17 m16 | hard diff pair (m15,m17) margin 4.50 | input\nS3: m1pup m1ndown m23 m18 m1pdown m25 m1nup m10 | - | output\nS4: m14 | - | bias\nStage signal flow (A -> B: a net driven by A gates B): S1->S3, S2->S1, S2->S3, S3->S1, S3->S2, S4->S2\nFeedback edges: S1->S3, S3->S1, S3->S2\nSoft pair candidates (answer mirror or do_not_mirror for each): (none)\nHard pairs (fixed, not a question): (m15,m17)\n\n(1) Name the signal input and output nets, and classify every port and independent source as signal, bias,\nclock, enable or other. (2) Group whole stages into functional blocks (every stage in exactly one block). Give each\nblock one word from {bias, reference, input, gain, load, output, cmfb, compensation, startup, switch, clock, source,\nother}. A block with <= 2 devices names the block it sits next to (attach_to) and the side. (3) Give the primary\narrangement: the left-to-right order of the main band, optional top/bottom band per block, optional mirror per block.\n(4) Give up to 2 alternative arrangements a designer would also draw. (5) For each listed soft pair candidate say\nmirror or do_not_mirror. Do not invent pairs. Answer only with the JSON object.\n\nOutput schema:\n{\"function\": \"str\", \"signal_in\": [\"net\"], \"signal_out\": [\"net\"],\n \"port_roles\": {\"port_or_source\": \"signal|bias|clock|enable|other\"},\n \"blocks\": [{\"id\": \"B1\", \"stages\": [\"S1\", \"S3\"], \"function\": \"input\", \"attach_to\": null, \"side\": null}],\n \"primary\": {\"order\": [\"B2\", \"B1\", \"B3\"], \"top\": [], \"bottom\": [\"B4\"], \"mirror\": []},\n \"alternatives\": [{\"order\": [], \"top\": [], \"bottom\": [], \"mirror\": []}],\n \"pair_verdicts\": [{\"a\": \"M1\", \"b\": \"M2\", \"verdict\": \"mirror|do_not_mirror\"}]}"
+    }
+  ],
+  "status": "ok",
+  "plan": {
+    "function": "single-ended folded-cascode operational transconductance amplifier with bias network",
+    "signal_in": [
+      "vinp",
+      "vinn"
+    ],
+    "signal_out": [
+      "voutp"
+    ],
+    "port_roles": {
+      "id": "bias",
+      "vbiasn": "bias",
+      "vbiasnd": "bias",
+      "vbiasp": "bias",
+      "vinn": "signal",
+      "vinp": "signal",
+      "voutp": "signal",
+      "vss": "other",
+      "vdd": "other"
+    },
+    "blocks": [
+      {
+        "id": "B1",
+        "stages": [
+          "S2"
+        ],
+        "function": "input",
+        "attach_to": null,
+        "side": null
+      },
+      {
+        "id": "B2",
+        "stages": [
+          "S1"
+        ],
+        "function": "gain",
+        "attach_to": null,
+        "side": null
+      },
+      {
+        "id": "B3",
+        "stages": [
+          "S3"
+        ],
+        "function": "output",
+        "attach_to": null,
+        "side": null
+      },
+      {
+        "id": "B4",
+        "stages": [
+          "S4"
+        ],
+        "function": "bias",
+        "attach_to": "B1",
+        "side": "bottom"
+      }
+    ],
+    "primary": {
+      "order": [
+        "B1",
+        "B2",
+        "B3"
+      ],
+      "top": [],
+      "bottom": [
+        "B4"
+      ],
+      "mirror": []
+    },
+    "alternatives": [
+      {
+        "order": [
+          "B1",
+          "B3",
+          "B2"
+        ],
+        "top": [],
+        "bottom": [
+          "B4"
+        ],
+        "mirror": []
+      },
+      {
+        "order": [
+          "B2",
+          "B1",
+          "B3"
+        ],
+        "top": [],
+        "bottom": [
+          "B4"
+        ],
+        "mirror": []
+      }
+    ],
+    "pair_verdicts": []
+  },
+  "usage": {
+    "in": 1432,
+    "out": 445
+  },
+  "latency": 2.137662410736084,
+  "cached": true,
+  "live_calls": 0,
+  "response_model": null,
+  "response_id": null,
+  "response_text": "{\n  \"function\": \"single-ended folded-cascode operational transconductance amplifier with bias network\",\n  \"signal_in\": [\"vinp\", \"vinn\"],\n  \"signal_out\": [\"voutp\"],\n  \"port_roles\": {\n    \"id\": \"bias\",\n    \"vbiasn\": \"bias\",\n    \"vbiasnd\": \"bias\",\n    \"vbiasp\": \"bias\",\n    \"vinn\": \"signal\",\n    \"vinp\": \"signal\",\n    \"voutp\": \"signal\",\n    \"vss\": \"other\",\n    \"vdd\": \"other\"\n  },\n  \"blocks\": [\n    {\n      \"id\": \"B1\",\n      \"stages\": [\"S2\"],\n      \"function\": \"input\",\n      \"attach_to\": null,\n      \"side\": null\n    },\n    {\n      \"id\": \"B2\",\n      \"stages\": [\"S1\"],\n      \"function\": \"gain\",\n      \"attach_to\": null,\n      \"side\": null\n    },\n    {\n      \"id\": \"B3\",\n      \"stages\": [\"S3\"],\n      \"function\": \"output\",\n      \"attach_to\": null,\n      \"side\": null\n    },\n    {\n      \"id\": \"B4\",\n      \"stages\": [\"S4\"],\n      \"function\": \"bias\",\n      \"attach_to\": \"B1\",\n      \"side\": \"bottom\"\n    }\n  ],\n  \"primary\": {\n    \"order\": [\"B1\", \"B2\", \"B3\"],\n    \"top\": [],\n    \"bottom\": [\"B4\"],\n    \"mirror\": []\n  },\n  \"alternatives\": [\n    {\n      \"order\": [\"B1\", \"B3\", \"B2\"],\n      \"top\": [],\n      \"bottom\": [\"B4\"],\n      \"mirror\": []\n    },\n    {\n      \"order\": [\"B2\", \"B1\", \"B3\"],\n      \"top\": [],\n      \"bottom\": [\"B4\"],\n      \"mirror\": []\n    }\n  ],\n  \"pair_verdicts\": []\n}",
+  "repairs": {
+    "unknown_stage": 0,
+    "dup_stage": 0,
+    "uncovered_stages": 0,
+    "split_unions": 0,
+    "unknown_block": 0,
+    "order_appended": 0,
+    "attach_rejected": 0,
+    "llm_hard_verdicts_dropped": 0,
+    "llm_new_pairs_dropped": 0,
+    "dropped_names": 0,
+    "invalid_reason": null
+  },
+  "n_arrangements": 3,
+  "input_sha256": "0b1d2d00c633800afce59c5853dc4f0d86f5890094288a4d303647d9c53e176f"
+}

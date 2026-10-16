@@ -1,0 +1,321 @@
+{
+  "before": {
+    "stages": {
+      "S1": [
+        "mp5",
+        "mp6",
+        "mp11",
+        "mp12",
+        "mn1",
+        "mn2",
+        "mn3",
+        "mn4",
+        "mp7",
+        "mp8",
+        "mn13",
+        "mn14",
+        "mp10",
+        "mp9",
+        "mn0"
+      ]
+    },
+    "hard": [
+      [
+        "mn1",
+        "mn2"
+      ],
+      [
+        "mp5",
+        "mp6"
+      ]
+    ],
+    "soft": [
+      [
+        "mp10",
+        "mp9"
+      ],
+      [
+        "mp7",
+        "mp8"
+      ]
+    ]
+  },
+  "after": {
+    "stages": {
+      "S1": [
+        "mp11",
+        "mp12",
+        "mn13",
+        "mn14"
+      ],
+      "S2": [
+        "mp5",
+        "mp6",
+        "mn1",
+        "mn2",
+        "mn3",
+        "mn4",
+        "mp7",
+        "mp8",
+        "mp10",
+        "mp9",
+        "mn0"
+      ]
+    },
+    "hard": [
+      [
+        "mn1",
+        "mn2"
+      ],
+      [
+        "mn13",
+        "mn14"
+      ],
+      [
+        "mn3",
+        "mn4"
+      ],
+      [
+        "mp10",
+        "mp9"
+      ],
+      [
+        "mp11",
+        "mp12"
+      ],
+      [
+        "mp5",
+        "mp6"
+      ],
+      [
+        "mp7",
+        "mp8"
+      ]
+    ],
+    "soft": [],
+    "protected": [
+      [
+        "mn13",
+        "mn14"
+      ],
+      [
+        "mn3",
+        "mn4"
+      ],
+      [
+        "mp10",
+        "mp9"
+      ],
+      [
+        "mp11",
+        "mp12"
+      ],
+      [
+        "mp7",
+        "mp8"
+      ]
+    ],
+    "evidence": [
+      {
+        "pair": [
+          "mn13",
+          "mn14"
+        ],
+        "origin": "unique_matched_branch",
+        "seed": [
+          "mp5",
+          "mp6"
+        ],
+        "mapped_roles": [
+          [
+            "g",
+            "vip_o",
+            "vin_o"
+          ]
+        ],
+        "new_net_roles": [
+          [
+            "d",
+            "vop",
+            "von"
+          ]
+        ],
+        "parents": [
+          [
+            "mp5",
+            "mp6"
+          ]
+        ],
+        "model_and_all_params_equal": true,
+        "reciprocal_unique_partner": true
+      },
+      {
+        "pair": [
+          "mn3",
+          "mn4"
+        ],
+        "origin": "unique_matched_branch",
+        "seed": [
+          "mp5",
+          "mp6"
+        ],
+        "mapped_roles": [
+          [
+            "d",
+            "vin_o",
+            "vip_o"
+          ],
+          [
+            "g",
+            "vip_o",
+            "vin_o"
+          ]
+        ],
+        "new_net_roles": [
+          [
+            "s",
+            "vin_d",
+            "vip_d"
+          ]
+        ],
+        "parents": [
+          [
+            "mp5",
+            "mp6"
+          ]
+        ],
+        "model_and_all_params_equal": true,
+        "reciprocal_unique_partner": true
+      },
+      {
+        "pair": [
+          "mp10",
+          "mp9"
+        ],
+        "origin": "unique_matched_branch",
+        "seed": [
+          "mp5",
+          "mp6"
+        ],
+        "mapped_roles": [
+          [
+            "d",
+            "vip_o",
+            "vin_o"
+          ]
+        ],
+        "new_net_roles": [],
+        "parents": [
+          [
+            "mp5",
+            "mp6"
+          ]
+        ],
+        "model_and_all_params_equal": true,
+        "reciprocal_unique_partner": true
+      },
+      {
+        "pair": [
+          "mp11",
+          "mp12"
+        ],
+        "origin": "unique_matched_branch",
+        "seed": [
+          "mp5",
+          "mp6"
+        ],
+        "mapped_roles": [
+          [
+            "g",
+            "vip_o",
+            "vin_o"
+          ]
+        ],
+        "new_net_roles": [
+          [
+            "d",
+            "vop",
+            "von"
+          ]
+        ],
+        "parents": [
+          [
+            "mp5",
+            "mp6"
+          ]
+        ],
+        "model_and_all_params_equal": true,
+        "reciprocal_unique_partner": true
+      },
+      {
+        "pair": [
+          "mp7",
+          "mp8"
+        ],
+        "origin": "unique_matched_branch",
+        "seed": [
+          "mn1",
+          "mn2"
+        ],
+        "mapped_roles": [
+          [
+            "d",
+            "vin_d",
+            "vip_d"
+          ]
+        ],
+        "new_net_roles": [],
+        "parents": [
+          [
+            "mn1",
+            "mn2"
+          ]
+        ],
+        "model_and_all_params_equal": true,
+        "reciprocal_unique_partner": true
+      },
+      {
+        "pair": [
+          "mp7",
+          "mp8"
+        ],
+        "origin": "unique_matched_branch",
+        "seed": [
+          "mp5",
+          "mp6"
+        ],
+        "mapped_roles": [
+          [
+            "d",
+            "vin_d",
+            "vip_d"
+          ]
+        ],
+        "new_net_roles": [],
+        "parents": [
+          [
+            "mn3",
+            "mn4"
+          ]
+        ],
+        "model_and_all_params_equal": true,
+        "reciprocal_unique_partner": true
+      }
+    ],
+    "plan_status": "partial",
+    "repairs": {
+      "unknown_stage": 0,
+      "dup_stage": 0,
+      "uncovered_stages": 1,
+      "split_unions": 0,
+      "unknown_block": 0,
+      "order_appended": 3,
+      "attach_rejected": 0,
+      "llm_hard_verdicts_dropped": 2,
+      "llm_new_pairs_dropped": 0,
+      "dropped_names": 0,
+      "invalid_reason": null
+    },
+    "plan_arrangements": 3
+  }
+}
