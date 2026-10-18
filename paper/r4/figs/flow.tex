@@ -1,0 +1,20 @@
+% Round-4 flow: who decides what, and what checks it.
+\begin{tikzpicture}[font=\scriptsize, node distance=2.2mm and 3mm,
+  box/.style={draw, rounded corners=1pt, align=center, inner sep=2pt, minimum height=6.5mm},
+  llm/.style={box, fill=blue!7}, eng/.style={box, fill=gray!10}, chk/.style={box, fill=green!8},
+  ref/.style={box, fill=orange!10, dashed}, ar/.style={-{Latex[length=1.6mm]}}]
+\node[eng] (net) {SPICE deck\\strict parse};
+\node[eng, right=of net] (rec) {recognizer\\rails, pairs, stages};
+\node[llm, right=of rec] (int) {designer intent\\(rules \textbar{} LLM)};
+\node[chk, right=of int] (skl) {validator +\\skills};
+\node[eng, below=of skl] (cmp) {compiler\\proposals, labels,\\direction};
+\node[eng, left=of cmp] (srch) {verified search\\CP-SAT + router\\(24 drawings)};
+\node[chk, left=of srch] (sel) {certificate,\\designer cost};
+\node[llm, left=of sel] (rev) {Reviewer\\(edits, gated)};
+\node[chk, below=2.5mm of srch] (lvs) {xschem + Netgen vs original deck};
+\node[ref, below=2.5mm of sel] (df) {ALIGN-Ref: designer fidelity\\(evaluation only)};
+\draw[ar] (net) -- (rec); \draw[ar] (rec) -- (int); \draw[ar] (int) -- (skl); \draw[ar] (skl) -- (cmp);
+\draw[ar] (cmp) -- (srch); \draw[ar] (srch) -- (sel); \draw[ar] (sel) -- (rev);
+\draw[ar] (rev.north) |- ++(0,2.5mm) -| (srch.north);
+\draw[ar] (srch) -- (lvs); \draw[ar, dashed] (sel) -- (df);
+\end{tikzpicture}

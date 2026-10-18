@@ -1,0 +1,41 @@
+\section{Introduction}
+
+A growing share of analog design data exists only as SPICE netlists: LLM-based circuit generators emit
+them~\cite{analogcoder,analoggenie}, layout flows consume them~\cite{align}, and schematic readers extract them from
+images~\cite{masalachai,amsnet}. Designers, however, review, debug and hand over circuits as schematics. A generator
+of schematics from netlists must satisfy two requirements at once. The drawing must be \emph{exactly} the netlist
+(every connection, device identity and parameter), because an error that a designer copies into a layout is
+expensive; and it must look the way an experienced designer would draw the circuit, because that is what makes a
+schematic reviewable.
+
+Existing generators address one requirement each. Graph-layout tools and verified converters such as Weave are
+exact but ignore analog conventions~\cite{weave,elk}; LLM-based drawing follows conventions only loosely and is not
+verified~\cite{eeschematic,schemato}. Our earlier system, \sys{}, certifies every saved drawing against its netlist
+and encodes conventions as solver constraints, and it let an LLM propose functional arrangements. Two questions
+remained open. First, its quality metric (crossings and wire-replacing labels) was never checked against what
+designers actually draw. Second, the LLM made no measurable difference: against a matched rule-only search it tied
+19 of 24 times.
+
+This paper answers both questions on ALIGN-public circuits. We find that the netlists of nine of them come with
+the designer's own drawing, and we turn these into ALIGN-Ref, a double-annotated reference set with a placement-level
+\emph{designer-fidelity} score (DF). Every exact generator we tested, including ours with and without its LLM, scores
+about 0.55, against \tbd{0.70} for a second human drawing; graph-layout tools score below 0.1. Crossing-based
+selection barely tracks DF. We then show that the LLM null was built into the experiment: the model chose among
+options the solver already enumerated, and the objective could not see its choices (random plans did as well). We
+redesign the LLM's role. The model writes a validated \emph{designer intent}---structure corrections, stacking,
+symmetry, port sides, label nets---that is repaired by executable convention checks, compiled into solver proposals
+and into a reference-free designer objective, while the engine keeps every drawing certified.
+
+\noindent Contributions:
+\begin{itemize}
+\item \textbf{ALIGN-Ref and DF}: the first designer-referenced, placement-level evaluation of netlist-to-schematic
+generation, with chance and human ceilings, showing that exact drawings are \tbd{far} from designer drawings and that
+crossing objectives do not measure the gap (\S\ref{sec:eval}).
+\item \textbf{A controlled diagnosis} of why LLM guidance was invisible, with replayed search pools, random-plan and
+reselection controls (\S\ref{sec:diag}).
+\item \textbf{Verified designer intent}: an LLM role compiled into constraints and objective, with executable skills
+and a verifier-gated Reviewer; at equal solver budget it raises DF over rule intent by \tbd{x} on held-out circuits
+with all outputs certified (\S\ref{sec:method}, \S\ref{sec:results}).
+\item \textbf{Measured residual risk}: every selected drawing re-netlisted by xschem and compared by Netgen with the
+original deck; this check exposed and fixed a lost-port defect the internal certificate accepted (\S\ref{sec:correct}).
+\end{itemize}

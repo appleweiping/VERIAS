@@ -1,0 +1,21 @@
+\subsection{Setup}\label{sec:setup}
+\paragraph{Circuits and budget}
+The fixed sample of twelve ALIGN-public example netlists (5--36 devices after flattening; OTAs, comparators, a
+switched-capacitor filter and DC-DC converter, a CTLE, a VGA and a ring oscillator) was chosen for family and size
+coverage before any outcome was seen; nine have an ALIGN-Ref drawing (four DEV, five TEST). Every arm runs the same
+unique-candidate search: 24 distinct routed drawings, at most 256 attempts and a 900\,s admission boundary, three
+placement seeds per circuit. Jobs run two CP-SAT workers each on a 16-CPU quota with at most six concurrent jobs, so
+the time boundary never binds (overloading the machine changed earlier results, which we document).
+\paragraph{Model}
+All LLM calls use Claude Opus 5.5 at temperature 0 (intent: $\le$12k output tokens; Reviewer: $\le$4k per round,
+with the rendered drawing). One intent per circuit and configuration is shared by the seeds; every request and
+response is archived with its token counts.
+\paragraph{Arms}
+\emph{R3b}: the previous model-free control (its pools replayed). \emph{Rule intent} and \emph{LLM intent} use the
+designer search of \S\ref{sec:dco} with identical budget; LLM variants add knowledge, skills or experience. The
+ablations remove one component of the full LLM configuration each. \emph{H4} repeats rule and LLM intent on decks
+whose non-rail nets and instances are renamed.
+\paragraph{Statistics}
+DF is averaged over seeds per circuit first (seeds of a circuit are not independent); arms are compared on
+per-circuit means with a circuit-level bootstrap 95\% interval and an exact two-sided Wilcoxon signed-rank test.
+TEST circuits were scored only after the configuration was frozen (commit recorded with every run).

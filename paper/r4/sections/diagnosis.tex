@@ -1,0 +1,34 @@
+\section{Why LLM guidance was invisible}\label{sec:diag}
+
+The previous version of \sys{} let an LLM propose \emph{arrangements}: groupings of the recognizer's stages, their
+left-to-right order, top/bottom bands, block mirrors and a signal direction. A strong control without the model
+searched the same space at the same budget of 24 distinct routed drawings and selected by $J=X+L_w$ (crossings plus
+wire-replacing label symbols). The comparison was null: 4 wins, 19 ties and 1 loss in $J$ over 24 paired searches,
+with 11 of the 24 pairs producing byte-identical files. We replayed all pools with every candidate kept
+(\S\ref{sec:setup}) and tested four explanations.
+
+\emph{(H1) The model's action space lies inside the control's.} Every field the model could set is a field of the
+shared arrangement grammar, and the model's proposals \emph{replaced} the control's. Three random but valid plans,
+submitted through the same interface, reach the same designer fidelity as the model's plans
+(Table~\ref{tab:diag}): the plan content is not usable through this interface.
+
+\emph{(H2) The objective cannot see the model's decisions.} $J$ is invariant to mirroring and blind to order,
+grouping, port sides and symmetry, and it charges designer-style labels (clocks, biases) as cost; it is zero on
+three circuits in every arm. Within a pool, $J$ barely tracks designer fidelity (Kendall $\tau$ between $-0.45$ and
+$+0.19$ per pool), while the most designer-like candidate of a pool is often far better than the one $J$ selects
+(Table~\ref{tab:diag}). The reference-free designer cost of \S\ref{sec:dco}, computed from a \emph{rule} intent
+only, tracks fidelity better ($\tau$ mostly $-0.2$ to $-0.4$) and recovers part of that headroom without any new
+candidate.
+
+\emph{(H3) The rules own structure and the model cannot correct it.} Rails, stages and pairs came from the
+recognizer, and the model's function, port-role and rail answers were discarded; in 4 of 12 prompts the computed
+rails were wrong (an output or a control input taken as a supply).
+
+\emph{(H4) Names give the answers.} ALIGN nets are named \texttt{vinp}, \texttt{vbiasn}, \texttt{clk}; a rule that
+reads names can already place ports and labels. We test this in \S\ref{sec:results} by removing all names except
+the rails.
+
+H1 and H2 are each sufficient to produce the null: the experiment could not have revealed a benefit. The redesign of
+\S\ref{sec:method} therefore gives the model decisions the engine cannot enumerate or infer reliably (structure,
+stacking, sides, labels), compiles them into constraints \emph{and} into the selection objective, adds its
+proposals to the control's instead of replacing them, and judges the result with a reference the search never sees.

@@ -1,0 +1,19 @@
+\section{Limitations and conclusion}\label{sec:conclusion}
+
+\paragraph{Limitations}
+ALIGN-Ref has nine circuits and one independent second drawing; the authors saw the four DEV drawings while
+developing the method and every circuit had been used in earlier rounds, so the results are a controlled pilot on a
+familiar source, not a held-out benchmark. DF measures agreement with one designer's drawing, not readability or
+comprehension, and no human study was run. All LLM results come from one model family at temperature 0 with one
+intent per circuit and configuration. The engine cannot yet draw several designer abstractions (switch glyphs, an
+op-amp triangle for a flattened subcircuit, a top/bottom mirror axis), which caps fidelity on the switched-capacitor
+filter for every method. The native check uses generic device classes; real-PDK and Virtuoso sign-off are not
+claimed.
+
+\paragraph{Conclusion}
+Certified exactness is necessary but not sufficient for a usable analog schematic. Measured against designers'
+own drawings, exact generators---including ours, with or without an LLM---remain well below human-to-human
+agreement, and crossing-based objectives do not see the difference. An LLM helps only when it is asked for the
+decisions a solver cannot make, when those decisions are compiled into the constraints and the objective, and when a
+verifier, not the model, decides what is kept. We release ALIGN-Ref, the fidelity score and the full experiment
+record to make this gap measurable.

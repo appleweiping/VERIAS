@@ -88,3 +88,24 @@ Goal: `refine-logs/round4/GOAL.md`. Entries are dated facts; interpretations are
   pin (Netgen: "match uniquely with port errors", clk missing). Fix: `Repr.label_port='keep'` (one pin of a labelled
   port net takes the port terminal, the others labels; default 'drop' keeps R3b). With the fix the comparator and
   sense-amp drawings MATCH the original decks uniquely.
+## 2026-10-18 — configuration frozen; final run; E5 on the R3b deliverables
+
+* Frozen at commit 52910b8 (final evaluation `scripts/server/r4_final.sh`, seeds 0/100/200, <= 6 jobs on the
+  16-CPU quota). DEV-based decisions before the freeze: designer-objective selection (J-selection ablation 0.593 vs
+  0.690 on matched DEV jobs), additive intent proposals and intent labels kept; coaxial composition switched off by
+  default (never helped on DEV: 0.588 with vs 0.602 without) and kept as an ablation; skills S1-S3 with S2 rewritten
+  to put every signal port on the side of its half of the differential path (two-colouring of matched pairs over
+  private series/drive connections, cross-coupled gates excluded) and an opposite-input fallback when no consistent
+  halves exist. The fallback was prompted by method-side output on two TEST circuits (single-ended folded OTAs); no
+  TEST reference was consulted. The superseded ablation run (r4_designer2, old skills) was stopped at 121/168.
+* E1 over all nine references (seed 0): every exact pipeline 0.50-0.56 DF (R3b DeepSeek 0.545, control 0.542,
+  round-2 rules 0.550, round-2 LLM variants 0.53-0.56), LLM-direct 0.423, ELK 0.070, Weave 0.020, content-free
+  random 0.045 (position terms); an independent second designer drawing of the current-mirror OTA family scores 0.698.
+* E5 on all 48 R3b primary deliverables (xschem netlister + Netgen vs the original decks, plus a new name-bound
+  comparison of xschem's netlist with the source that allows MOS drain/source exchange and skips unresolved
+  parameter expressions): (a) an exporter bug -- an unnamed draw.io ground glyph was written as xschem label '_',
+  cutting pins off ground (telescopic OTA) -- fixed in `n2s.eda.xschem` with a regression test; (b) the lost-port
+  defect in the deliverables themselves: output ports drawn by labels are not pins of the drawn cell (SC filter,
+  telescopic OTA with bias); the internal certificate accepted these files; (c) Netgen-only verdicts without a
+  connectivity error (CTLE against its hierarchical deck, VGA's four identical gain cells, SC DC-DC parameter
+  expressions), resolved by the name-bound comparison.

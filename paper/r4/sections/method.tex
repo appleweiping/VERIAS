@@ -1,5 +1,13 @@
 \section{Method}\label{sec:method}
 
+\begin{figure}[t]
+\centering
+\resizebox{\columnwidth}{!}{\input{figs/flow}}
+\caption{Round-4 flow. Blue: decisions an LLM may make; grey: deterministic engine; green: checks every drawing must
+pass; orange: the designer reference, used only for evaluation.}
+\label{fig:flow}
+\end{figure}
+
 \sys{} keeps the division of labor that makes its output trustworthy: a deterministic engine places, routes, writes
 and certifies every drawing, and nothing an LLM emits can change connectivity. What changes in this work is
 \emph{what} the LLM decides and \emph{how} its decisions reach the drawing. Fig.~\ref{fig:flow} shows the flow.

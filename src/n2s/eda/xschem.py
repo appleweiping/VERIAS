@@ -500,7 +500,9 @@ class _Writer:
                 self.device(inst)
             elif inst.role in ("gnd", "vdd"):
                 px, py = inst.pin_xy("t")
-                net = inst.net if inst.net is not None else (inst.label or ("0" if inst.role == "gnd" else "VDD"))
+                # an unnamed rail glyph is the global rail of its kind (the draw.io reader's semantics); an empty
+                # string is unnamed too (round 4: it used to be emitted as the label '_', cutting the pin off ground)
+                net = inst.net or inst.label or ("0" if inst.role == "gnd" else "VDD")
                 named.add(net)
                 if net in required_ports and net not in emitted_ports:
                     sym = {"in": "devices/ipin.sym", "out": "devices/opin.sym"}.get(port_dir.get(net),

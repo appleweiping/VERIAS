@@ -134,3 +134,16 @@ def test_skills_repair_pair_gate_labels_and_differential_sides():
     it2 = apply_skills(validate(dict(raw, label_nets=["vbn"]), c2), c2)
     assert it2.label_nets == []
     assert any(r.startswith("skill: S1") for r in it2.repairs)
+
+def test_xschem_export_names_an_unnamed_ground_glyph_as_ground():
+    """Round 4 (found by the native check): a draw.io ground glyph with an empty net name is the global ground; the
+    xschem writer used to emit it as the label '_' and cut the pin off ground."""
+    from n2s.eda.xschem import write_sch
+    from n2s.netlist import parse_top
+    from n2s.schematic import Inst, Schematic
+    from n2s.symbols import LIB
+    c = parse_top(".subckt t a\nr1 a 0 1k\n.ends t\n", "t", profile="r3", title=False)
+    sch = Schematic("t")
+    sch.add(Inst("g1", LIB["gnd"], 0, 100, role="gnd", net=""))
+    text = write_sch(sch, c)
+    assert "lab=_" not in text and "lab=0" in text
