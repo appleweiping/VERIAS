@@ -1,0 +1,181 @@
+{
+ "source": "llm_nok",
+ "model": "claude-opus-5-5",
+ "variant": "nok",
+ "prompt_sha256": "6b38c969f9b4accac11c8b22a5dd9e82d19577222d49e3ed6bccab6a076277ad",
+ "cid": "al_five_transistor_ota",
+ "response": "```json\n{\n  \"function\": \"Single-ended output differential pair with active load (OTA input stage)\",\n  \"rails\": {\n    \"supply\": [\"vdd\"],\n    \"ground\": [\"vss\"]\n  },\n  \"port_roles\": {\n    \"vdd\": \"supply\",\n    \"vss\": \"ground\",\n    \"vin\": \"signal_in\",\n    \"vip\": \"signal_in\",\n    \"von\": \"signal_out\",\n    \"vbias\": \"bias\",\n    \"vop\": \"other\"\n  },\n  \"groups\": [\n    {\n      \"id\": \"G1\",\n      \"name\": \"diff_pair\",\n      \"devices\": [\"mn2\", \"mn3\"]\n    },\n    {\n      \"id\": \"G2\",\n      \"name\": \"active_load\",\n      \"devices\": [\"mp4\", \"mp5\"]\n    },\n    {\n      \"id\": \"G3\",\n      \"name\": \"tail_current\",\n      \"devices\": [\"mn1\"]\n    }\n  ],\n  \"pairs\": [\n    [\"mn2\", \"mn3\"],\n    [\"mp4\", \"mp5\"]\n  ],\n  \"axis_groups\": [\n    [\"G1\", \"G2\", \"G3\"]\n  ],\n  \"relations\": [\n    [\"G2\", \"above\", \"G1\"],\n    [\"G1\", \"above\", \"G3\"]\n  ],\n  \"port_sides\": {\n    \"vin\": \"left\",\n    \"vip\": \"right\",\n    \"von\": \"left\"\n  },\n  \"label_nets\": [\"vbias\"]\n}\n```",
+ "usage": {
+  "in": 1487,
+  "out": 583
+ },
+ "response_model": "claude-opus-5-5",
+ "finish_reason": "stop",
+ "cached": false,
+ "raw": {
+  "function": "Single-ended output differential pair with active load (OTA input stage)",
+  "rails": {
+   "supply": [
+    "vdd"
+   ],
+   "ground": [
+    "vss"
+   ]
+  },
+  "port_roles": {
+   "vdd": "supply",
+   "vss": "ground",
+   "vin": "signal_in",
+   "vip": "signal_in",
+   "von": "signal_out",
+   "vbias": "bias",
+   "vop": "other"
+  },
+  "groups": [
+   {
+    "id": "G1",
+    "name": "diff_pair",
+    "devices": [
+     "mn2",
+     "mn3"
+    ]
+   },
+   {
+    "id": "G2",
+    "name": "active_load",
+    "devices": [
+     "mp4",
+     "mp5"
+    ]
+   },
+   {
+    "id": "G3",
+    "name": "tail_current",
+    "devices": [
+     "mn1"
+    ]
+   }
+  ],
+  "pairs": [
+   [
+    "mn2",
+    "mn3"
+   ],
+   [
+    "mp4",
+    "mp5"
+   ]
+  ],
+  "axis_groups": [
+   [
+    "G1",
+    "G2",
+    "G3"
+   ]
+  ],
+  "relations": [
+   [
+    "G2",
+    "above",
+    "G1"
+   ],
+   [
+    "G1",
+    "above",
+    "G3"
+   ]
+  ],
+  "port_sides": {
+   "vin": "left",
+   "vip": "right",
+   "von": "left"
+  },
+  "label_nets": [
+   "vbias"
+  ]
+ },
+ "intent": {
+  "axis_groups": [
+   [
+    "G1",
+    "G2",
+    "G3"
+   ]
+  ],
+  "function": "Single-ended output differential pair with active load (OTA input stage)",
+  "ground": [
+   "vss"
+  ],
+  "groups": [
+   {
+    "devices": [
+     "mn2",
+     "mn3"
+    ],
+    "id": "G1",
+    "name": "diff_pair"
+   },
+   {
+    "devices": [
+     "mp4",
+     "mp5"
+    ],
+    "id": "G2",
+    "name": "active_load"
+   },
+   {
+    "devices": [
+     "mn1"
+    ],
+    "id": "G3",
+    "name": "tail_current"
+   }
+  ],
+  "label_nets": [
+   "vbias"
+  ],
+  "pairs": [
+   [
+    "mn2",
+    "mn3"
+   ],
+   [
+    "mp4",
+    "mp5"
+   ]
+  ],
+  "port_roles": {
+   "vbias": "bias",
+   "vdd": "supply",
+   "vin": "signal_in",
+   "vip": "signal_in",
+   "von": "signal_out",
+   "vop": "other",
+   "vss": "ground"
+  },
+  "port_sides": {
+   "vin": "left",
+   "vip": "right",
+   "von": "left"
+  },
+  "relations": [
+   [
+    "G2",
+    "above",
+    "G1"
+   ],
+   [
+    "G1",
+    "above",
+    "G3"
+   ]
+  ],
+  "repairs": [],
+  "source": "llm_nok",
+  "supply": [
+   "vdd"
+  ]
+ },
+ "repairs": [],
+ "status": "ok"
+}

@@ -1,0 +1,194 @@
+{
+ "source": "llm_k",
+ "model": "claude-opus-5-5",
+ "variant": "k",
+ "prompt_sha256": "b868fccdeb5562975c770a61ab10ad819788e665c6d1b39f95254bd3b21b5661",
+ "cid": "al_ring_oscillator",
+ "experience_ids": [],
+ "response": "```json\n{\n  \"function\": \"Five-stage ring oscillator\",\n  \"rails\": {\n    \"supply\": [\"n4\", \"vccx\"],\n    \"ground\": [\"n3\"]\n  },\n  \"port_roles\": {\n    \"n4\": \"supply\",\n    \"vccx\": \"supply\",\n    \"n3\": \"ground\",\n    \"n2\": \"signal_out\"\n  },\n  \"groups\": [\n    {\n      \"id\": \"G1\",\n      \"name\": \"inverter_stage_1\",\n      \"devices\": [\"X1/M1\", \"X1/M2\"]\n    },\n    {\n      \"id\": \"G2\",\n      \"name\": \"inverter_stage_2\",\n      \"devices\": [\"X2/M1\", \"X2/M2\"]\n    },\n    {\n      \"id\": \"G3\",\n      \"name\": \"inverter_stage_3\",\n      \"devices\": [\"X3/M1\", \"X3/M2\"]\n    },\n    {\n      \"id\": \"G4\",\n      \"name\": \"inverter_stage_4\",\n      \"devices\": [\"X4/M1\", \"X4/M2\"]\n    },\n    {\n      \"id\": \"G5\",\n      \"name\": \"inverter_stage_5\",\n      \"devices\": [\"X5/M1\", \"X5/M2\"]\n    }\n  ],\n  \"pairs\": [],\n  \"axis_groups\": [],\n  \"relations\": [\n    [\"G2\", \"right_of\", \"G1\"],\n    [\"G3\", \"right_of\", \"G2\"],\n    [\"G4\", \"right_of\", \"G3\"],\n    [\"G5\", \"right_of\", \"G4\"]\n  ],\n  \"port_sides\": {\n    \"n2\": \"right\"\n  },\n  \"label_nets\": []\n}\n```",
+ "usage": {
+  "in": 3407,
+  "out": 695
+ },
+ "response_model": "claude-opus-5-5",
+ "finish_reason": "stop",
+ "cached": false,
+ "raw": {
+  "function": "Five-stage ring oscillator",
+  "rails": {
+   "supply": [
+    "n4",
+    "vccx"
+   ],
+   "ground": [
+    "n3"
+   ]
+  },
+  "port_roles": {
+   "n4": "supply",
+   "vccx": "supply",
+   "n3": "ground",
+   "n2": "signal_out"
+  },
+  "groups": [
+   {
+    "id": "G1",
+    "name": "inverter_stage_1",
+    "devices": [
+     "X1/M1",
+     "X1/M2"
+    ]
+   },
+   {
+    "id": "G2",
+    "name": "inverter_stage_2",
+    "devices": [
+     "X2/M1",
+     "X2/M2"
+    ]
+   },
+   {
+    "id": "G3",
+    "name": "inverter_stage_3",
+    "devices": [
+     "X3/M1",
+     "X3/M2"
+    ]
+   },
+   {
+    "id": "G4",
+    "name": "inverter_stage_4",
+    "devices": [
+     "X4/M1",
+     "X4/M2"
+    ]
+   },
+   {
+    "id": "G5",
+    "name": "inverter_stage_5",
+    "devices": [
+     "X5/M1",
+     "X5/M2"
+    ]
+   }
+  ],
+  "pairs": [],
+  "axis_groups": [],
+  "relations": [
+   [
+    "G2",
+    "right_of",
+    "G1"
+   ],
+   [
+    "G3",
+    "right_of",
+    "G2"
+   ],
+   [
+    "G4",
+    "right_of",
+    "G3"
+   ],
+   [
+    "G5",
+    "right_of",
+    "G4"
+   ]
+  ],
+  "port_sides": {
+   "n2": "right"
+  },
+  "label_nets": []
+ },
+ "intent": {
+  "axis_groups": [],
+  "function": "Five-stage ring oscillator",
+  "ground": [
+   "n3"
+  ],
+  "groups": [
+   {
+    "devices": [
+     "X1/M1",
+     "X1/M2"
+    ],
+    "id": "G1",
+    "name": "inverter_stage_1"
+   },
+   {
+    "devices": [
+     "X2/M1",
+     "X2/M2"
+    ],
+    "id": "G2",
+    "name": "inverter_stage_2"
+   },
+   {
+    "devices": [
+     "X3/M1",
+     "X3/M2"
+    ],
+    "id": "G3",
+    "name": "inverter_stage_3"
+   },
+   {
+    "devices": [
+     "X4/M1",
+     "X4/M2"
+    ],
+    "id": "G4",
+    "name": "inverter_stage_4"
+   },
+   {
+    "devices": [
+     "X5/M1",
+     "X5/M2"
+    ],
+    "id": "G5",
+    "name": "inverter_stage_5"
+   }
+  ],
+  "label_nets": [],
+  "pairs": [],
+  "port_roles": {
+   "n2": "signal_out",
+   "n3": "ground",
+   "n4": "supply",
+   "vccx": "supply"
+  },
+  "port_sides": {
+   "n2": "right"
+  },
+  "relations": [
+   [
+    "G2",
+    "right_of",
+    "G1"
+   ],
+   [
+    "G3",
+    "right_of",
+    "G2"
+   ],
+   [
+    "G4",
+    "right_of",
+    "G3"
+   ],
+   [
+    "G5",
+    "right_of",
+    "G4"
+   ]
+  ],
+  "repairs": [],
+  "source": "llm_k",
+  "supply": [
+   "n4",
+   "vccx"
+  ]
+ },
+ "repairs": [],
+ "status": "ok"
+}

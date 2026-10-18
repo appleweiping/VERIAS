@@ -451,13 +451,16 @@ def _local_rows(rows: dict):
     return {d: rr[v] for d, v in rows.items()}
 
 
-def compose(ctx, state: PState, align_rows="flow_level", gap=1):
+def compose(ctx, state: PState, align_rows="flow_level", gap=1, coaxial=False):
     """Placement (round-2 `place.Placement`) for a state, plus the block geometry.
     Main band left to right with one gap column; mirrored blocks reflected in their slot; top/bottom band blocks
     above/below the x-centroid of the main-band blocks they connect to; relation devices in the gap column after the
     leftmost main-band block they join (row = median row of their neighbours, nearest free cell); rows aligned by
     current-flow level ('flow_level': the leaves' global rows) or per leaf ('local': rows compacted per leaf,
-    top-aligned); empty rows removed globally."""
+    top-aligned); empty rows removed globally.
+    coaxial (round 4, off by default = R3b): a band block holding mirror pairs is shifted so that its symmetry axis
+    falls on the axis of the paired main-band block it shares the most nets with (one drawing axis for a stacked
+    differential circuit); blocks without pairs keep the centroid rule."""
     import n2s.place as P
     c, h = ctx.c, ctx.h
     row, col = {}, {}
@@ -501,6 +504,31 @@ def compose(ctx, state: PState, align_rows="flow_level", gap=1):
             return (main_w - 1) / 2.0
         return sum(x * k for x, k in sh) / sum(k for _, k in sh)
 
+    pairs_all = state.pairs.all_pairs() if coaxial else []
+
+    def _axis(devcols):
+        prs = [p for p in pairs_all if p[0] in devcols and p[1] in devcols]
+        return sum((devcols[p[0]] + devcols[p[1]]) / 2.0 for p in prs) / len(prs) if prs else None
+
+    def coaxial_offset(b):
+        """Left column for band block b that puts its pair axis on its host's axis, or None."""
+        lf = state.leaves[b]
+        local = {d: ((lf.w - 1 - cc) if b in a.mirror else cc) for d, cc in lf.col.items()}
+        ax_b = _axis(local)
+        if ax_b is None:
+            return None
+        nets_b = {n for d in lf.col for n in ctx.by[d].pins.values() if n not in ctx.rm.rails}
+        best = None
+        for mb in a.order:
+            devs = state.leaves[mb].col
+            ax_m = _axis({d: col[d] for d in devs if d in col})
+            if ax_m is None:
+                continue
+            k = len({n for d in devs for n in ctx.by[d].pins.values() if n not in ctx.rm.rails} & nets_b)
+            if k and (best is None or k > best[0]):
+                best = (k, ax_m)
+        return (best[1] - ax_b) if best else None
+
     for band, sign in (("top", -1), ("bottom", 1)):
         bl = list(getattr(a, band))
         if not bl:
@@ -510,7 +538,8 @@ def compose(ctx, state: PState, align_rows="flow_level", gap=1):
         want = []
         for b in bl:
             lf = state.leaves[b]
-            want.append((centroid_for(b) - (lf.w - 1) / 2.0, b))
+            off = coaxial_offset(b) if coaxial else None
+            want.append((off if off is not None else centroid_for(b) - (lf.w - 1) / 2.0, b))
         want.sort()
         cur = None
         for x0, b in want:
@@ -595,7 +624,7 @@ def orient(ctx, pl, state: PState, gate_side="heuristic"):
 
 
 def placement(ctx, state: PState, cfg):
-    pl, geom, block_of = compose(ctx, state, align_rows=cfg.align_rows)
+    pl, geom, block_of = compose(ctx, state, align_rows=cfg.align_rows, coaxial=getattr(cfg, "coaxial", False))
     orient(ctx, pl, state, cfg.gate_side)
     return pl, geom, block_of
 

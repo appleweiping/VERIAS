@@ -1,0 +1,433 @@
+{
+ "source": "llm_k",
+ "model": "claude-opus-5-5",
+ "variant": "k",
+ "prompt_sha256": "56d66af3a29ba1ca420336ebaaeaefc4dd7de2ebb3943abb26a46c5abe9e97ec",
+ "cid": "al_telescopic_ota_with_bias",
+ "response": "```json\n{\n  \"function\": \"Two-stage folded-cascode OTA with self-biased cascode current mirrors\",\n  \"rails\": {\n    \"supply\": [\"vdd\"],\n    \"ground\": [\"vss\"]\n  },\n  \"port_roles\": {\n    \"vdd\": \"supply\",\n    \"vss\": \"ground\",\n    \"vinp\": \"signal_in\",\n    \"vinn\": \"signal_in\",\n    \"vout\": \"signal_out\",\n    \"d1\": \"bias\"\n  },\n  \"groups\": [\n    {\n      \"id\": \"G1\",\n      \"name\": \"input_differential_pair\",\n      \"devices\": [\"m0s\", \"m3s\", \"m0\", \"m3\"]\n    },\n    {\n      \"id\": \"G2\",\n      \"name\": \"tail_current_source\",\n      \"devices\": [\"m4\", \"m4s\"]\n    },\n    {\n      \"id\": \"G3\",\n      \"name\": \"nmos_folding_cascodes\",\n      \"devices\": [\"m8s\", \"m9s\", \"m8\", \"m9\"]\n    },\n    {\n      \"id\": \"G4\",\n      \"name\": \"pmos_cascode_loads\",\n      \"devices\": [\"m1\", \"m2\", \"m6\", \"m7\", \"m1s\", \"m2s\", \"m6s\", \"m7s\"]\n    },\n    {\n      \"id\": \"G5\",\n      \"name\": \"nmos_bias_generator\",\n      \"devices\": [\"m10\", \"m11\", \"m10s\", \"m11s\"]\n    },\n    {\n      \"id\": \"G6\",\n      \"name\": \"pmos_bias_generator\",\n      \"devices\": [\"m13\", \"m14\", \"m13s\", \"m14s\"]\n    },\n    {\n      \"id\": \"G7\",\n      \"name\": \"startup_and_reference\",\n      \"devices\": [\"m5\", \"m5s\", \"m12\", \"m12s\", \"m15\", \"m15s\", \"m16\", \"m16s\", \"m17\", \"m17s\"]\n    }\n  ],\n  \"pairs\": [\n    [\"m0s\", \"m3s\"],\n    [\"m0\", \"m3\"],\n    [\"m8s\", \"m9s\"],\n    [\"m8\", \"m9\"],\n    [\"m1\", \"m2\"],\n    [\"m1s\", \"m2s\"],\n    [\"m6\", \"m7\"],\n    [\"m6s\", \"m7s\"],\n    [\"m10\", \"m10s\"],\n    [\"m11\", \"m11s\"],\n    [\"m13\", \"m13s\"],\n    [\"m14\", \"m14s\"],\n    [\"m16\", \"m16s\"],\n    [\"m17\", \"m17s\"]\n  ],\n  \"axis_groups\": [\n    [\"G1\", \"G2\", \"G3\", \"G4\"]\n  ],\n  \"relations\": [\n    [\"G1\", \"above\", \"G2\"],\n    [\"G3\", \"above\", \"G1\"],\n    [\"G4\", \"above\", \"G3\"],\n    [\"G5\", \"left_of\", \"G1\"],\n    [\"G6\", \"left_of\", \"G4\"],\n    [\"G7\", \"left_of\", \"G5\"]\n  ],\n  \"port_sides\": {\n    \"vinp\": \"left\",\n    \"vinn\": \"left\",\n    \"vout\": \"right\"\n  },\n  \"label_nets\": [\n    \"d1\",\n    \"vbiasn\",\n    \"vbiasp\",\n    \"vpgate\"\n  ]\n}\n```",
+ "usage": {
+  "in": 5898,
+  "out": 1374
+ },
+ "response_model": "claude-opus-5-5",
+ "finish_reason": "stop",
+ "cached": false,
+ "raw": {
+  "function": "Two-stage folded-cascode OTA with self-biased cascode current mirrors",
+  "rails": {
+   "supply": [
+    "vdd"
+   ],
+   "ground": [
+    "vss"
+   ]
+  },
+  "port_roles": {
+   "vdd": "supply",
+   "vss": "ground",
+   "vinp": "signal_in",
+   "vinn": "signal_in",
+   "vout": "signal_out",
+   "d1": "bias"
+  },
+  "groups": [
+   {
+    "id": "G1",
+    "name": "input_differential_pair",
+    "devices": [
+     "m0s",
+     "m3s",
+     "m0",
+     "m3"
+    ]
+   },
+   {
+    "id": "G2",
+    "name": "tail_current_source",
+    "devices": [
+     "m4",
+     "m4s"
+    ]
+   },
+   {
+    "id": "G3",
+    "name": "nmos_folding_cascodes",
+    "devices": [
+     "m8s",
+     "m9s",
+     "m8",
+     "m9"
+    ]
+   },
+   {
+    "id": "G4",
+    "name": "pmos_cascode_loads",
+    "devices": [
+     "m1",
+     "m2",
+     "m6",
+     "m7",
+     "m1s",
+     "m2s",
+     "m6s",
+     "m7s"
+    ]
+   },
+   {
+    "id": "G5",
+    "name": "nmos_bias_generator",
+    "devices": [
+     "m10",
+     "m11",
+     "m10s",
+     "m11s"
+    ]
+   },
+   {
+    "id": "G6",
+    "name": "pmos_bias_generator",
+    "devices": [
+     "m13",
+     "m14",
+     "m13s",
+     "m14s"
+    ]
+   },
+   {
+    "id": "G7",
+    "name": "startup_and_reference",
+    "devices": [
+     "m5",
+     "m5s",
+     "m12",
+     "m12s",
+     "m15",
+     "m15s",
+     "m16",
+     "m16s",
+     "m17",
+     "m17s"
+    ]
+   }
+  ],
+  "pairs": [
+   [
+    "m0s",
+    "m3s"
+   ],
+   [
+    "m0",
+    "m3"
+   ],
+   [
+    "m8s",
+    "m9s"
+   ],
+   [
+    "m8",
+    "m9"
+   ],
+   [
+    "m1",
+    "m2"
+   ],
+   [
+    "m1s",
+    "m2s"
+   ],
+   [
+    "m6",
+    "m7"
+   ],
+   [
+    "m6s",
+    "m7s"
+   ],
+   [
+    "m10",
+    "m10s"
+   ],
+   [
+    "m11",
+    "m11s"
+   ],
+   [
+    "m13",
+    "m13s"
+   ],
+   [
+    "m14",
+    "m14s"
+   ],
+   [
+    "m16",
+    "m16s"
+   ],
+   [
+    "m17",
+    "m17s"
+   ]
+  ],
+  "axis_groups": [
+   [
+    "G1",
+    "G2",
+    "G3",
+    "G4"
+   ]
+  ],
+  "relations": [
+   [
+    "G1",
+    "above",
+    "G2"
+   ],
+   [
+    "G3",
+    "above",
+    "G1"
+   ],
+   [
+    "G4",
+    "above",
+    "G3"
+   ],
+   [
+    "G5",
+    "left_of",
+    "G1"
+   ],
+   [
+    "G6",
+    "left_of",
+    "G4"
+   ],
+   [
+    "G7",
+    "left_of",
+    "G5"
+   ]
+  ],
+  "port_sides": {
+   "vinp": "left",
+   "vinn": "left",
+   "vout": "right"
+  },
+  "label_nets": [
+   "d1",
+   "vbiasn",
+   "vbiasp",
+   "vpgate"
+  ]
+ },
+ "intent": {
+  "axis_groups": [
+   [
+    "G1",
+    "G2",
+    "G3",
+    "G4"
+   ]
+  ],
+  "function": "Two-stage folded-cascode OTA with self-biased cascode current mirrors",
+  "ground": [
+   "vss"
+  ],
+  "groups": [
+   {
+    "devices": [
+     "m0s",
+     "m3s",
+     "m0",
+     "m3"
+    ],
+    "id": "G1",
+    "name": "input_differential_pair"
+   },
+   {
+    "devices": [
+     "m4",
+     "m4s"
+    ],
+    "id": "G2",
+    "name": "tail_current_source"
+   },
+   {
+    "devices": [
+     "m8s",
+     "m9s",
+     "m8",
+     "m9"
+    ],
+    "id": "G3",
+    "name": "nmos_folding_cascodes"
+   },
+   {
+    "devices": [
+     "m1",
+     "m2",
+     "m6",
+     "m7",
+     "m1s",
+     "m2s",
+     "m6s",
+     "m7s"
+    ],
+    "id": "G4",
+    "name": "pmos_cascode_loads"
+   },
+   {
+    "devices": [
+     "m10",
+     "m11",
+     "m10s",
+     "m11s"
+    ],
+    "id": "G5",
+    "name": "nmos_bias_generator"
+   },
+   {
+    "devices": [
+     "m13",
+     "m14",
+     "m13s",
+     "m14s"
+    ],
+    "id": "G6",
+    "name": "pmos_bias_generator"
+   },
+   {
+    "devices": [
+     "m5",
+     "m5s",
+     "m12",
+     "m12s",
+     "m15",
+     "m15s",
+     "m16",
+     "m16s",
+     "m17",
+     "m17s"
+    ],
+    "id": "G7",
+    "name": "startup_and_reference"
+   }
+  ],
+  "label_nets": [
+   "d1",
+   "vbiasn",
+   "vbiasp",
+   "vpgate"
+  ],
+  "pairs": [
+   [
+    "m0s",
+    "m3s"
+   ],
+   [
+    "m0",
+    "m3"
+   ],
+   [
+    "m8s",
+    "m9s"
+   ],
+   [
+    "m8",
+    "m9"
+   ],
+   [
+    "m1",
+    "m2"
+   ],
+   [
+    "m1s",
+    "m2s"
+   ],
+   [
+    "m6",
+    "m7"
+   ],
+   [
+    "m6s",
+    "m7s"
+   ],
+   [
+    "m10",
+    "m10s"
+   ],
+   [
+    "m11",
+    "m11s"
+   ],
+   [
+    "m13",
+    "m13s"
+   ],
+   [
+    "m14",
+    "m14s"
+   ],
+   [
+    "m16",
+    "m16s"
+   ],
+   [
+    "m17",
+    "m17s"
+   ]
+  ],
+  "port_roles": {
+   "d1": "bias",
+   "vdd": "supply",
+   "vinn": "signal_in",
+   "vinp": "signal_in",
+   "vout": "signal_out",
+   "vss": "ground"
+  },
+  "port_sides": {
+   "vinn": "left",
+   "vinp": "left",
+   "vout": "right"
+  },
+  "relations": [
+   [
+    "G1",
+    "above",
+    "G2"
+   ],
+   [
+    "G3",
+    "above",
+    "G1"
+   ],
+   [
+    "G4",
+    "above",
+    "G3"
+   ],
+   [
+    "G5",
+    "left_of",
+    "G1"
+   ],
+   [
+    "G6",
+    "left_of",
+    "G4"
+   ],
+   [
+    "G7",
+    "left_of",
+    "G5"
+   ]
+  ],
+  "repairs": [],
+  "source": "llm_k",
+  "supply": [
+   "vdd"
+  ]
+ },
+ "repairs": [],
+ "status": "ok"
+}

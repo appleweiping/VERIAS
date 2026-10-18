@@ -46,6 +46,8 @@ class ProbeConfig:
     direction: bool = True            # M16: mirror so signal flows left -> right
     decorate: bool = True             # M17: satellite + band rule
     decorate_band: bool = True        # M17 redesign 'satellites only' = False
+    coaxial: bool = False             # round 4: band blocks with pairs share the host block's symmetry axis
+    label_port: str = "drop"          # round 4 'keep': a port net drawn by labels keeps one port terminal
     bend_cap: int = 2
     # LLM components (§3.2): read by the ANCHOR arm only
     llm_dir: str = "llm"              # L2: 'llm' | 'zsrc'
@@ -81,6 +83,7 @@ FLAGS = {
     "nodir": ("direction", False),              # M16
     "nodecorate": ("decorate", False),          # M17
     "satonly": ("decorate_band", False),        # M17 redesign
+    "coaxial": ("coaxial", True),               # round 4 designer search
     "llm_dir=zsrc": ("llm_dir", "zsrc"),        # L2
     "llm_pairs=off": ("llm_pairs", "off"),      # L3
     "llm_tie=zsrc": ("llm_tie", "zsrc"),        # L4

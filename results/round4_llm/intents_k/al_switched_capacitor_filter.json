@@ -1,0 +1,445 @@
+{
+ "source": "llm_k",
+ "model": "claude-opus-5-5",
+ "variant": "k",
+ "prompt_sha256": "b9eec7f2d08d576b44e761f87765409f9210fa8dea6e12f4dc1cd9275e06325f",
+ "cid": "al_switched_capacitor_filter",
+ "response": "```json\n{\n  \"function\": \"Switched-capacitor fully differential telescopic OTA with correlated double sampling\",\n  \"rails\": {\n    \"supply\": [\"vdd\"],\n    \"ground\": [\"vss\", \"agnd\"]\n  },\n  \"port_roles\": {\n    \"vdd\": \"supply\",\n    \"vss\": \"ground\",\n    \"agnd\": \"ground\",\n    \"vinp\": \"signal_in\",\n    \"vinn\": \"signal_in\",\n    \"voutp\": \"signal_out\",\n    \"voutn\": \"signal_out\",\n    \"id\": \"bias\",\n    \"vbiasp1\": \"bias\",\n    \"vbiasp2\": \"bias\",\n    \"vbiasn\": \"bias\",\n    \"phi1\": \"clock\",\n    \"phi2\": \"clock\"\n  },\n  \"groups\": [\n    {\n      \"id\": \"G1\",\n      \"name\": \"input_sampling_p\",\n      \"devices\": [\"m6\", \"m12\", \"c4\"]\n    },\n    {\n      \"id\": \"G2\",\n      \"name\": \"input_sampling_n\",\n      \"devices\": [\"m4\", \"m8\", \"c0\"]\n    },\n    {\n      \"id\": \"G3\",\n      \"name\": \"input_caps_and_switches_p\",\n      \"devices\": [\"c5\", \"m10\", \"m9\"]\n    },\n    {\n      \"id\": \"G4\",\n      \"name\": \"input_caps_and_switches_n\",\n      \"devices\": [\"c2\", \"m7\", \"m5\"]\n    },\n    {\n      \"id\": \"G5\",\n      \"name\": \"ota_core\",\n      \"devices\": [\"xi0/m0\", \"xi0/m3\", \"xi0/m4\", \"xi0/m8\", \"xi0/m9\", \"xi0/m6\", \"xi0/m7\", \"xi0/m1\", \"xi0/m2\"]\n    },\n    {\n      \"id\": \"G6\",\n      \"name\": \"feedback_and_output_p\",\n      \"devices\": [\"c6\", \"m14\", \"m11\", \"c7\", \"c9\"]\n    },\n    {\n      \"id\": \"G7\",\n      \"name\": \"feedback_and_output_n\",\n      \"devices\": [\"c3\", \"m0\", \"m3\", \"c1\", \"c8\"]\n    },\n    {\n      \"id\": \"G8\",\n      \"name\": \"tail_current\",\n      \"devices\": [\"xi0/m5\"]\n    }\n  ],\n  \"pairs\": [\n    [\"m6\", \"m4\"],\n    [\"m12\", \"m8\"],\n    [\"m10\", \"m7\"],\n    [\"m9\", \"m5\"],\n    [\"xi0/m0\", \"xi0/m3\"],\n    [\"xi0/m8\", \"xi0/m9\"],\n    [\"xi0/m6\", \"xi0/m7\"],\n    [\"xi0/m1\", \"xi0/m2\"],\n    [\"m14\", \"m0\"],\n    [\"m11\", \"m3\"]\n  ],\n  \"axis_groups\": [\n    [\"G2\", \"G4\", \"G5\", \"G7\", \"G8\", \"G1\", \"G3\", \"G6\"]\n  ],\n  \"relations\": [\n    [\"G5\", \"above\", \"G8\"],\n    [\"G4\", \"above\", \"G5\"],\n    [\"G3\", \"above\", \"G5\"],\n    [\"G7\", \"above\", \"G4\"],\n    [\"G6\", \"above\", \"G3\"],\n    [\"G2\", \"left_of\", \"G4\"],\n    [\"G1\", \"right_of\", \"G3\"]\n  ],\n  \"port_sides\": {\n    \"vinp\": \"left\",\n    \"vinn\": \"left\",\n    \"voutp\": \"right\",\n    \"voutn\": \"right\"\n  },\n  \"label_nets\": [\n    \"phi1\",\n    \"phi2\",\n    \"vbiasp1\",\n    \"vbiasp2\",\n    \"vbiasn\",\n    \"id\"\n  ]\n}\n```",
+ "usage": {
+  "in": 5111,
+  "out": 1553
+ },
+ "response_model": "claude-opus-5-5",
+ "finish_reason": "stop",
+ "cached": false,
+ "raw": {
+  "function": "Switched-capacitor fully differential telescopic OTA with correlated double sampling",
+  "rails": {
+   "supply": [
+    "vdd"
+   ],
+   "ground": [
+    "vss",
+    "agnd"
+   ]
+  },
+  "port_roles": {
+   "vdd": "supply",
+   "vss": "ground",
+   "agnd": "ground",
+   "vinp": "signal_in",
+   "vinn": "signal_in",
+   "voutp": "signal_out",
+   "voutn": "signal_out",
+   "id": "bias",
+   "vbiasp1": "bias",
+   "vbiasp2": "bias",
+   "vbiasn": "bias",
+   "phi1": "clock",
+   "phi2": "clock"
+  },
+  "groups": [
+   {
+    "id": "G1",
+    "name": "input_sampling_p",
+    "devices": [
+     "m6",
+     "m12",
+     "c4"
+    ]
+   },
+   {
+    "id": "G2",
+    "name": "input_sampling_n",
+    "devices": [
+     "m4",
+     "m8",
+     "c0"
+    ]
+   },
+   {
+    "id": "G3",
+    "name": "input_caps_and_switches_p",
+    "devices": [
+     "c5",
+     "m10",
+     "m9"
+    ]
+   },
+   {
+    "id": "G4",
+    "name": "input_caps_and_switches_n",
+    "devices": [
+     "c2",
+     "m7",
+     "m5"
+    ]
+   },
+   {
+    "id": "G5",
+    "name": "ota_core",
+    "devices": [
+     "xi0/m0",
+     "xi0/m3",
+     "xi0/m4",
+     "xi0/m8",
+     "xi0/m9",
+     "xi0/m6",
+     "xi0/m7",
+     "xi0/m1",
+     "xi0/m2"
+    ]
+   },
+   {
+    "id": "G6",
+    "name": "feedback_and_output_p",
+    "devices": [
+     "c6",
+     "m14",
+     "m11",
+     "c7",
+     "c9"
+    ]
+   },
+   {
+    "id": "G7",
+    "name": "feedback_and_output_n",
+    "devices": [
+     "c3",
+     "m0",
+     "m3",
+     "c1",
+     "c8"
+    ]
+   },
+   {
+    "id": "G8",
+    "name": "tail_current",
+    "devices": [
+     "xi0/m5"
+    ]
+   }
+  ],
+  "pairs": [
+   [
+    "m6",
+    "m4"
+   ],
+   [
+    "m12",
+    "m8"
+   ],
+   [
+    "m10",
+    "m7"
+   ],
+   [
+    "m9",
+    "m5"
+   ],
+   [
+    "xi0/m0",
+    "xi0/m3"
+   ],
+   [
+    "xi0/m8",
+    "xi0/m9"
+   ],
+   [
+    "xi0/m6",
+    "xi0/m7"
+   ],
+   [
+    "xi0/m1",
+    "xi0/m2"
+   ],
+   [
+    "m14",
+    "m0"
+   ],
+   [
+    "m11",
+    "m3"
+   ]
+  ],
+  "axis_groups": [
+   [
+    "G2",
+    "G4",
+    "G5",
+    "G7",
+    "G8",
+    "G1",
+    "G3",
+    "G6"
+   ]
+  ],
+  "relations": [
+   [
+    "G5",
+    "above",
+    "G8"
+   ],
+   [
+    "G4",
+    "above",
+    "G5"
+   ],
+   [
+    "G3",
+    "above",
+    "G5"
+   ],
+   [
+    "G7",
+    "above",
+    "G4"
+   ],
+   [
+    "G6",
+    "above",
+    "G3"
+   ],
+   [
+    "G2",
+    "left_of",
+    "G4"
+   ],
+   [
+    "G1",
+    "right_of",
+    "G3"
+   ]
+  ],
+  "port_sides": {
+   "vinp": "left",
+   "vinn": "left",
+   "voutp": "right",
+   "voutn": "right"
+  },
+  "label_nets": [
+   "phi1",
+   "phi2",
+   "vbiasp1",
+   "vbiasp2",
+   "vbiasn",
+   "id"
+  ]
+ },
+ "intent": {
+  "axis_groups": [
+   [
+    "G2",
+    "G4",
+    "G5",
+    "G7",
+    "G8",
+    "G1",
+    "G3",
+    "G6"
+   ]
+  ],
+  "function": "Switched-capacitor fully differential telescopic OTA with correlated double sampling",
+  "ground": [
+   "agnd",
+   "vss"
+  ],
+  "groups": [
+   {
+    "devices": [
+     "m6",
+     "m12",
+     "c4"
+    ],
+    "id": "G1",
+    "name": "input_sampling_p"
+   },
+   {
+    "devices": [
+     "m4",
+     "m8",
+     "c0"
+    ],
+    "id": "G2",
+    "name": "input_sampling_n"
+   },
+   {
+    "devices": [
+     "c5",
+     "m10",
+     "m9"
+    ],
+    "id": "G3",
+    "name": "input_caps_and_switches_p"
+   },
+   {
+    "devices": [
+     "c2",
+     "m7",
+     "m5"
+    ],
+    "id": "G4",
+    "name": "input_caps_and_switches_n"
+   },
+   {
+    "devices": [
+     "xi0/m0",
+     "xi0/m3",
+     "xi0/m4",
+     "xi0/m8",
+     "xi0/m9",
+     "xi0/m6",
+     "xi0/m7",
+     "xi0/m1",
+     "xi0/m2"
+    ],
+    "id": "G5",
+    "name": "ota_core"
+   },
+   {
+    "devices": [
+     "c6",
+     "m14",
+     "m11",
+     "c7",
+     "c9"
+    ],
+    "id": "G6",
+    "name": "feedback_and_output_p"
+   },
+   {
+    "devices": [
+     "c3",
+     "m0",
+     "m3",
+     "c1",
+     "c8"
+    ],
+    "id": "G7",
+    "name": "feedback_and_output_n"
+   },
+   {
+    "devices": [
+     "xi0/m5"
+    ],
+    "id": "G8",
+    "name": "tail_current"
+   }
+  ],
+  "label_nets": [
+   "id",
+   "phi1",
+   "phi2",
+   "vbiasn",
+   "vbiasp1",
+   "vbiasp2"
+  ],
+  "pairs": [
+   [
+    "m4",
+    "m6"
+   ],
+   [
+    "m12",
+    "m8"
+   ],
+   [
+    "m10",
+    "m7"
+   ],
+   [
+    "m5",
+    "m9"
+   ],
+   [
+    "xi0/m0",
+    "xi0/m3"
+   ],
+   [
+    "xi0/m8",
+    "xi0/m9"
+   ],
+   [
+    "xi0/m6",
+    "xi0/m7"
+   ],
+   [
+    "xi0/m1",
+    "xi0/m2"
+   ],
+   [
+    "m0",
+    "m14"
+   ],
+   [
+    "m11",
+    "m3"
+   ]
+  ],
+  "port_roles": {
+   "agnd": "ground",
+   "id": "bias",
+   "phi1": "clock",
+   "phi2": "clock",
+   "vbiasn": "bias",
+   "vbiasp1": "bias",
+   "vbiasp2": "bias",
+   "vdd": "supply",
+   "vinn": "signal_in",
+   "vinp": "signal_in",
+   "voutn": "signal_out",
+   "voutp": "signal_out",
+   "vss": "ground"
+  },
+  "port_sides": {
+   "vinn": "left",
+   "vinp": "left",
+   "voutn": "right",
+   "voutp": "right"
+  },
+  "relations": [
+   [
+    "G5",
+    "above",
+    "G8"
+   ],
+   [
+    "G4",
+    "above",
+    "G5"
+   ],
+   [
+    "G3",
+    "above",
+    "G5"
+   ],
+   [
+    "G7",
+    "above",
+    "G4"
+   ],
+   [
+    "G6",
+    "above",
+    "G3"
+   ],
+   [
+    "G2",
+    "left_of",
+    "G4"
+   ],
+   [
+    "G1",
+    "right_of",
+    "G3"
+   ]
+  ],
+  "repairs": [],
+  "source": "llm_k",
+  "supply": [
+   "vdd"
+  ]
+ },
+ "repairs": [],
+ "status": "ok"
+}

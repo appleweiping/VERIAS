@@ -1,0 +1,399 @@
+{
+ "source": "llm_nok",
+ "model": "claude-opus-5-5",
+ "variant": "nok",
+ "prompt_sha256": "35f1124496f703cda10d9b182e2b524613b17c712a17b2e4dac8fb1d59319334",
+ "cid": "al_telescopic_ota_with_bias",
+ "response": "```json\n{\n  \"function\": \"Two-stage operational transconductance amplifier with folded-cascode topology and bias generation\",\n  \"rails\": {\n    \"supply\": [\"vdd\"],\n    \"ground\": [\"vss\"]\n  },\n  \"port_roles\": {\n    \"vdd\": \"supply\",\n    \"vss\": \"ground\",\n    \"vinp\": \"signal_in\",\n    \"vinn\": \"signal_in\",\n    \"vout\": \"signal_out\",\n    \"d1\": \"bias\"\n  },\n  \"groups\": [\n    {\n      \"id\": \"G1\",\n      \"name\": \"bias_gen\",\n      \"devices\": [\"m5\", \"m5s\", \"m12\", \"m12s\", \"m13\", \"m13s\", \"m14\", \"m14s\", \"m15\", \"m15s\", \"m16\", \"m16s\", \"m17\", \"m17s\"]\n    },\n    {\n      \"id\": \"G2\",\n      \"name\": \"input_pair\",\n      \"devices\": [\"m0\", \"m0s\", \"m3\", \"m3s\", \"m4\", \"m4s\"]\n    },\n    {\n      \"id\": \"G3\",\n      \"name\": \"cascode_tail\",\n      \"devices\": [\"m10\", \"m10s\", \"m11\", \"m11s\"]\n    },\n    {\n      \"id\": \"G4\",\n      \"name\": \"pmos_load\",\n      \"devices\": [\"m1\", \"m1s\", \"m2\", \"m2s\"]\n    },\n    {\n      \"id\": \"G5\",\n      \"name\": \"cascode_load_left\",\n      \"devices\": [\"m6\", \"m6s\", \"m9\", \"m9s\"]\n    },\n    {\n      \"id\": \"G6\",\n      \"name\": \"cascode_load_right\",\n      \"devices\": [\"m7\", \"m7s\", \"m8\", \"m8s\"]\n    }\n  ],\n  \"pairs\": [\n    [\"m0\", \"m3\"],\n    [\"m0s\", \"m3s\"],\n    [\"m1\", \"m2\"],\n    [\"m1s\", \"m2s\"],\n    [\"m6\", \"m7\"],\n    [\"m6s\", \"m7s\"],\n    [\"m8\", \"m9\"],\n    [\"m8s\", \"m9s\"],\n    [\"m10\", \"m10s\"],\n    [\"m11\", \"m11s\"],\n    [\"m13\", \"m13s\"],\n    [\"m16\", \"m16s\"]\n  ],\n  \"axis_groups\": [\n    [\"G2\", \"G3\", \"G4\", \"G5\", \"G6\"]\n  ],\n  \"relations\": [\n    [\"G4\", \"above\", \"G2\"],\n    [\"G5\", \"above\", \"G2\"],\n    [\"G6\", \"above\", \"G2\"],\n    [\"G3\", \"below\", \"G2\"],\n    [\"G1\", \"left_of\", \"G2\"]\n  ],\n  \"port_sides\": {\n    \"vinp\": \"left\",\n    \"vinn\": \"left\",\n    \"vout\": \"right\",\n    \"d1\": \"left\"\n  },\n  \"label_nets\": [\"vbiasp\", \"vbiasn\", \"vpgate\", \"d1\"]\n}\n```",
+ "usage": {
+  "in": 4307,
+  "out": 1262
+ },
+ "response_model": "claude-opus-5-5",
+ "finish_reason": "stop",
+ "cached": false,
+ "raw": {
+  "function": "Two-stage operational transconductance amplifier with folded-cascode topology and bias generation",
+  "rails": {
+   "supply": [
+    "vdd"
+   ],
+   "ground": [
+    "vss"
+   ]
+  },
+  "port_roles": {
+   "vdd": "supply",
+   "vss": "ground",
+   "vinp": "signal_in",
+   "vinn": "signal_in",
+   "vout": "signal_out",
+   "d1": "bias"
+  },
+  "groups": [
+   {
+    "id": "G1",
+    "name": "bias_gen",
+    "devices": [
+     "m5",
+     "m5s",
+     "m12",
+     "m12s",
+     "m13",
+     "m13s",
+     "m14",
+     "m14s",
+     "m15",
+     "m15s",
+     "m16",
+     "m16s",
+     "m17",
+     "m17s"
+    ]
+   },
+   {
+    "id": "G2",
+    "name": "input_pair",
+    "devices": [
+     "m0",
+     "m0s",
+     "m3",
+     "m3s",
+     "m4",
+     "m4s"
+    ]
+   },
+   {
+    "id": "G3",
+    "name": "cascode_tail",
+    "devices": [
+     "m10",
+     "m10s",
+     "m11",
+     "m11s"
+    ]
+   },
+   {
+    "id": "G4",
+    "name": "pmos_load",
+    "devices": [
+     "m1",
+     "m1s",
+     "m2",
+     "m2s"
+    ]
+   },
+   {
+    "id": "G5",
+    "name": "cascode_load_left",
+    "devices": [
+     "m6",
+     "m6s",
+     "m9",
+     "m9s"
+    ]
+   },
+   {
+    "id": "G6",
+    "name": "cascode_load_right",
+    "devices": [
+     "m7",
+     "m7s",
+     "m8",
+     "m8s"
+    ]
+   }
+  ],
+  "pairs": [
+   [
+    "m0",
+    "m3"
+   ],
+   [
+    "m0s",
+    "m3s"
+   ],
+   [
+    "m1",
+    "m2"
+   ],
+   [
+    "m1s",
+    "m2s"
+   ],
+   [
+    "m6",
+    "m7"
+   ],
+   [
+    "m6s",
+    "m7s"
+   ],
+   [
+    "m8",
+    "m9"
+   ],
+   [
+    "m8s",
+    "m9s"
+   ],
+   [
+    "m10",
+    "m10s"
+   ],
+   [
+    "m11",
+    "m11s"
+   ],
+   [
+    "m13",
+    "m13s"
+   ],
+   [
+    "m16",
+    "m16s"
+   ]
+  ],
+  "axis_groups": [
+   [
+    "G2",
+    "G3",
+    "G4",
+    "G5",
+    "G6"
+   ]
+  ],
+  "relations": [
+   [
+    "G4",
+    "above",
+    "G2"
+   ],
+   [
+    "G5",
+    "above",
+    "G2"
+   ],
+   [
+    "G6",
+    "above",
+    "G2"
+   ],
+   [
+    "G3",
+    "below",
+    "G2"
+   ],
+   [
+    "G1",
+    "left_of",
+    "G2"
+   ]
+  ],
+  "port_sides": {
+   "vinp": "left",
+   "vinn": "left",
+   "vout": "right",
+   "d1": "left"
+  },
+  "label_nets": [
+   "vbiasp",
+   "vbiasn",
+   "vpgate",
+   "d1"
+  ]
+ },
+ "intent": {
+  "axis_groups": [
+   [
+    "G2",
+    "G3",
+    "G4",
+    "G5",
+    "G6"
+   ]
+  ],
+  "function": "Two-stage operational transconductance amplifier with folded-cascode topology and bias generation",
+  "ground": [
+   "vss"
+  ],
+  "groups": [
+   {
+    "devices": [
+     "m5",
+     "m5s",
+     "m12",
+     "m12s",
+     "m13",
+     "m13s",
+     "m14",
+     "m14s",
+     "m15",
+     "m15s",
+     "m16",
+     "m16s",
+     "m17",
+     "m17s"
+    ],
+    "id": "G1",
+    "name": "bias_gen"
+   },
+   {
+    "devices": [
+     "m0",
+     "m0s",
+     "m3",
+     "m3s",
+     "m4",
+     "m4s"
+    ],
+    "id": "G2",
+    "name": "input_pair"
+   },
+   {
+    "devices": [
+     "m10",
+     "m10s",
+     "m11",
+     "m11s"
+    ],
+    "id": "G3",
+    "name": "cascode_tail"
+   },
+   {
+    "devices": [
+     "m1",
+     "m1s",
+     "m2",
+     "m2s"
+    ],
+    "id": "G4",
+    "name": "pmos_load"
+   },
+   {
+    "devices": [
+     "m6",
+     "m6s",
+     "m9",
+     "m9s"
+    ],
+    "id": "G5",
+    "name": "cascode_load_left"
+   },
+   {
+    "devices": [
+     "m7",
+     "m7s",
+     "m8",
+     "m8s"
+    ],
+    "id": "G6",
+    "name": "cascode_load_right"
+   }
+  ],
+  "label_nets": [
+   "d1",
+   "vbiasn",
+   "vbiasp",
+   "vpgate"
+  ],
+  "pairs": [
+   [
+    "m0",
+    "m3"
+   ],
+   [
+    "m0s",
+    "m3s"
+   ],
+   [
+    "m1",
+    "m2"
+   ],
+   [
+    "m1s",
+    "m2s"
+   ],
+   [
+    "m6",
+    "m7"
+   ],
+   [
+    "m6s",
+    "m7s"
+   ],
+   [
+    "m8",
+    "m9"
+   ],
+   [
+    "m8s",
+    "m9s"
+   ],
+   [
+    "m10",
+    "m10s"
+   ],
+   [
+    "m11",
+    "m11s"
+   ],
+   [
+    "m13",
+    "m13s"
+   ],
+   [
+    "m16",
+    "m16s"
+   ]
+  ],
+  "port_roles": {
+   "d1": "bias",
+   "vdd": "supply",
+   "vinn": "signal_in",
+   "vinp": "signal_in",
+   "vout": "signal_out",
+   "vss": "ground"
+  },
+  "port_sides": {
+   "d1": "left",
+   "vinn": "left",
+   "vinp": "left",
+   "vout": "right"
+  },
+  "relations": [
+   [
+    "G4",
+    "above",
+    "G2"
+   ],
+   [
+    "G5",
+    "above",
+    "G2"
+   ],
+   [
+    "G6",
+    "above",
+    "G2"
+   ],
+   [
+    "G3",
+    "below",
+    "G2"
+   ],
+   [
+    "G1",
+    "left_of",
+    "G2"
+   ]
+  ],
+  "repairs": [],
+  "source": "llm_nok",
+  "supply": [
+   "vdd"
+  ]
+ },
+ "repairs": [],
+ "status": "ok"
+}

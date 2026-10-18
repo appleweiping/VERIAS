@@ -1,0 +1,225 @@
+{
+ "source": "llm_k",
+ "model": "claude-opus-5-5",
+ "variant": "k",
+ "prompt_sha256": "f166bb3c2b511ccfe99b629316c96e827c0e41cca2332e90b6fecde44807c613",
+ "cid": "al_double_tail_sense_amplifier",
+ "response": "```json\n{\n  \"function\": \"StrongARM latch (dynamic comparator)\",\n  \"rails\": {\n    \"supply\": [\"VDD\"],\n    \"ground\": [\"VSS\"]\n  },\n  \"port_roles\": {\n    \"VDD\": \"supply\",\n    \"VSS\": \"ground\",\n    \"VIN\": \"signal_in\",\n    \"VIP\": \"signal_in\",\n    \"VON\": \"signal_out\",\n    \"VOP\": \"signal_out\",\n    \"DIN\": \"other\",\n    \"DIP\": \"other\",\n    \"CLK\": \"clock\",\n    \"CLK_B\": \"clock\"\n  },\n  \"groups\": [\n    {\n      \"id\": \"G1\",\n      \"name\": \"input_stage\",\n      \"devices\": [\"MTAIL_1\", \"MTAIL_2\", \"MIN_N\", \"MIN_P\", \"MLOAD_N\", \"MLOAD_P\"]\n    },\n    {\n      \"id\": \"G2\",\n      \"name\": \"latch_stage\",\n      \"devices\": [\"MINV_P_N\", \"MINV_P_P\", \"MINV_N_N\", \"MINV_N_P\", \"MRESET_N\", \"MRESET_P\", \"MTAIL_P_1\", \"MTAIL_P_2\"]\n    }\n  ],\n  \"pairs\": [\n    [\"MIN_P\", \"MIN_N\"],\n    [\"MLOAD_P\", \"MLOAD_N\"],\n    [\"MTAIL_1\", \"MTAIL_2\"],\n    [\"MINV_P_P\", \"MINV_P_N\"],\n    [\"MINV_N_P\", \"MINV_N_N\"],\n    [\"MRESET_P\", \"MRESET_N\"],\n    [\"MTAIL_P_1\", \"MTAIL_P_2\"]\n  ],\n  \"axis_groups\": [\n    [\"G1\", \"G2\"]\n  ],\n  \"relations\": [\n    [\"G2\", \"above\", \"G1\"]\n  ],\n  \"port_sides\": {\n    \"VIP\": \"left\",\n    \"VIN\": \"right\",\n    \"VOP\": \"left\",\n    \"VON\": \"right\"\n  },\n  \"label_nets\": [\"CLK\", \"CLK_B\"]\n}\n```",
+ "usage": {
+  "in": 4034,
+  "out": 855
+ },
+ "response_model": "claude-opus-5-5",
+ "finish_reason": "stop",
+ "cached": true,
+ "raw": {
+  "function": "StrongARM latch (dynamic comparator)",
+  "rails": {
+   "supply": [
+    "VDD"
+   ],
+   "ground": [
+    "VSS"
+   ]
+  },
+  "port_roles": {
+   "VDD": "supply",
+   "VSS": "ground",
+   "VIN": "signal_in",
+   "VIP": "signal_in",
+   "VON": "signal_out",
+   "VOP": "signal_out",
+   "DIN": "other",
+   "DIP": "other",
+   "CLK": "clock",
+   "CLK_B": "clock"
+  },
+  "groups": [
+   {
+    "id": "G1",
+    "name": "input_stage",
+    "devices": [
+     "MTAIL_1",
+     "MTAIL_2",
+     "MIN_N",
+     "MIN_P",
+     "MLOAD_N",
+     "MLOAD_P"
+    ]
+   },
+   {
+    "id": "G2",
+    "name": "latch_stage",
+    "devices": [
+     "MINV_P_N",
+     "MINV_P_P",
+     "MINV_N_N",
+     "MINV_N_P",
+     "MRESET_N",
+     "MRESET_P",
+     "MTAIL_P_1",
+     "MTAIL_P_2"
+    ]
+   }
+  ],
+  "pairs": [
+   [
+    "MIN_P",
+    "MIN_N"
+   ],
+   [
+    "MLOAD_P",
+    "MLOAD_N"
+   ],
+   [
+    "MTAIL_1",
+    "MTAIL_2"
+   ],
+   [
+    "MINV_P_P",
+    "MINV_P_N"
+   ],
+   [
+    "MINV_N_P",
+    "MINV_N_N"
+   ],
+   [
+    "MRESET_P",
+    "MRESET_N"
+   ],
+   [
+    "MTAIL_P_1",
+    "MTAIL_P_2"
+   ]
+  ],
+  "axis_groups": [
+   [
+    "G1",
+    "G2"
+   ]
+  ],
+  "relations": [
+   [
+    "G2",
+    "above",
+    "G1"
+   ]
+  ],
+  "port_sides": {
+   "VIP": "left",
+   "VIN": "right",
+   "VOP": "left",
+   "VON": "right"
+  },
+  "label_nets": [
+   "CLK",
+   "CLK_B"
+  ]
+ },
+ "intent": {
+  "axis_groups": [
+   [
+    "G1",
+    "G2"
+   ]
+  ],
+  "function": "StrongARM latch (dynamic comparator)",
+  "ground": [
+   "VSS"
+  ],
+  "groups": [
+   {
+    "devices": [
+     "MTAIL_1",
+     "MTAIL_2",
+     "MIN_N",
+     "MIN_P",
+     "MLOAD_N",
+     "MLOAD_P"
+    ],
+    "id": "G1",
+    "name": "input_stage"
+   },
+   {
+    "devices": [
+     "MINV_P_N",
+     "MINV_P_P",
+     "MINV_N_N",
+     "MINV_N_P",
+     "MRESET_N",
+     "MRESET_P",
+     "MTAIL_P_1",
+     "MTAIL_P_2"
+    ],
+    "id": "G2",
+    "name": "latch_stage"
+   }
+  ],
+  "label_nets": [
+   "CLK",
+   "CLK_B"
+  ],
+  "pairs": [
+   [
+    "MIN_N",
+    "MIN_P"
+   ],
+   [
+    "MLOAD_N",
+    "MLOAD_P"
+   ],
+   [
+    "MTAIL_1",
+    "MTAIL_2"
+   ],
+   [
+    "MINV_P_N",
+    "MINV_P_P"
+   ],
+   [
+    "MINV_N_N",
+    "MINV_N_P"
+   ],
+   [
+    "MRESET_N",
+    "MRESET_P"
+   ],
+   [
+    "MTAIL_P_1",
+    "MTAIL_P_2"
+   ]
+  ],
+  "port_roles": {
+   "CLK": "clock",
+   "CLK_B": "clock",
+   "DIN": "other",
+   "DIP": "other",
+   "VDD": "supply",
+   "VIN": "signal_in",
+   "VIP": "signal_in",
+   "VON": "signal_out",
+   "VOP": "signal_out",
+   "VSS": "ground"
+  },
+  "port_sides": {
+   "VIN": "right",
+   "VIP": "left",
+   "VON": "right",
+   "VOP": "left"
+  },
+  "relations": [
+   [
+    "G2",
+    "above",
+    "G1"
+   ]
+  ],
+  "repairs": [],
+  "source": "llm_k",
+  "supply": [
+   "VDD"
+  ]
+ },
+ "repairs": [],
+ "status": "ok"
+}

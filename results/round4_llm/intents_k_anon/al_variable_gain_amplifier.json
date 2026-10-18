@@ -1,0 +1,322 @@
+{
+ "source": "llm_k",
+ "model": "claude-opus-5-5",
+ "variant": "k",
+ "prompt_sha256": "0be0d855b476d29e5b39bfd2e0d80a9f0249b327d85afdf59d05f5d059c2202c",
+ "cid": "al_variable_gain_amplifier",
+ "experience_ids": [],
+ "response": "```json\n{\n  \"function\": \"Four-stage time-interleaved differential amplifier with switched-capacitor input sampling\",\n  \"rails\": {\n    \"supply\": [\"n10\"],\n    \"ground\": [\"vgnd\"]\n  },\n  \"port_roles\": {\n    \"n1\": \"bias\",\n    \"n2\": \"clock\",\n    \"n3\": \"clock\",\n    \"n4\": \"clock\",\n    \"n5\": \"clock\",\n    \"n6\": \"signal_in\",\n    \"n7\": \"signal_in\",\n    \"n8\": \"signal_out\",\n    \"n9\": \"signal_out\",\n    \"n10\": \"supply\",\n    \"vgnd\": \"ground\"\n  },\n  \"groups\": [\n    {\n      \"id\": \"G1\",\n      \"name\": \"bias_reference\",\n      \"devices\": [\"M1\"]\n    },\n    {\n      \"id\": \"G2\",\n      \"name\": \"stage1_diff_pair_tail\",\n      \"devices\": [\"M3\", \"M4\", \"M2\", \"M5\"]\n    },\n    {\n      \"id\": \"G3\",\n      \"name\": \"stage2_diff_pair_tail\",\n      \"devices\": [\"M8\", \"M9\", \"M7\", \"M6\"]\n    },\n    {\n      \"id\": \"G4\",\n      \"name\": \"stage3_diff_pair_tail\",\n      \"devices\": [\"M12\", \"M13\", \"M11\", \"M10\"]\n    },\n    {\n      \"id\": \"G5\",\n      \"name\": \"stage4_diff_pair_tail\",\n      \"devices\": [\"M16\", \"M17\", \"M15\", \"M14\"]\n    },\n    {\n      \"id\": \"G6\",\n      \"name\": \"resistive_loads\",\n      \"devices\": [\"R1\", \"R2\"]\n    }\n  ],\n  \"pairs\": [\n    [\"M3\", \"M4\"],\n    [\"M8\", \"M9\"],\n    [\"M12\", \"M13\"],\n    [\"M16\", \"M17\"],\n    [\"R1\", \"R2\"]\n  ],\n  \"axis_groups\": [\n    [\"G2\", \"G3\", \"G4\", \"G5\", \"G6\"]\n  ],\n  \"relations\": [\n    [\"G1\", \"left_of\", \"G2\"],\n    [\"G6\", \"above\", \"G4\"],\n    [\"G6\", \"above\", \"G5\"],\n    [\"G4\", \"above\", \"G2\"],\n    [\"G5\", \"above\", \"G3\"]\n  ],\n  \"port_sides\": {\n    \"n6\": \"left\",\n    \"n7\": \"left\",\n    \"n8\": \"right\",\n    \"n9\": \"right\"\n  },\n  \"label_nets\": [\"n1\", \"n2\", \"n3\", \"n4\", \"n5\"]\n}\n```",
+ "usage": {
+  "in": 3905,
+  "out": 1085
+ },
+ "response_model": "claude-opus-5-5",
+ "finish_reason": "stop",
+ "cached": false,
+ "raw": {
+  "function": "Four-stage time-interleaved differential amplifier with switched-capacitor input sampling",
+  "rails": {
+   "supply": [
+    "n10"
+   ],
+   "ground": [
+    "vgnd"
+   ]
+  },
+  "port_roles": {
+   "n1": "bias",
+   "n2": "clock",
+   "n3": "clock",
+   "n4": "clock",
+   "n5": "clock",
+   "n6": "signal_in",
+   "n7": "signal_in",
+   "n8": "signal_out",
+   "n9": "signal_out",
+   "n10": "supply",
+   "vgnd": "ground"
+  },
+  "groups": [
+   {
+    "id": "G1",
+    "name": "bias_reference",
+    "devices": [
+     "M1"
+    ]
+   },
+   {
+    "id": "G2",
+    "name": "stage1_diff_pair_tail",
+    "devices": [
+     "M3",
+     "M4",
+     "M2",
+     "M5"
+    ]
+   },
+   {
+    "id": "G3",
+    "name": "stage2_diff_pair_tail",
+    "devices": [
+     "M8",
+     "M9",
+     "M7",
+     "M6"
+    ]
+   },
+   {
+    "id": "G4",
+    "name": "stage3_diff_pair_tail",
+    "devices": [
+     "M12",
+     "M13",
+     "M11",
+     "M10"
+    ]
+   },
+   {
+    "id": "G5",
+    "name": "stage4_diff_pair_tail",
+    "devices": [
+     "M16",
+     "M17",
+     "M15",
+     "M14"
+    ]
+   },
+   {
+    "id": "G6",
+    "name": "resistive_loads",
+    "devices": [
+     "R1",
+     "R2"
+    ]
+   }
+  ],
+  "pairs": [
+   [
+    "M3",
+    "M4"
+   ],
+   [
+    "M8",
+    "M9"
+   ],
+   [
+    "M12",
+    "M13"
+   ],
+   [
+    "M16",
+    "M17"
+   ],
+   [
+    "R1",
+    "R2"
+   ]
+  ],
+  "axis_groups": [
+   [
+    "G2",
+    "G3",
+    "G4",
+    "G5",
+    "G6"
+   ]
+  ],
+  "relations": [
+   [
+    "G1",
+    "left_of",
+    "G2"
+   ],
+   [
+    "G6",
+    "above",
+    "G4"
+   ],
+   [
+    "G6",
+    "above",
+    "G5"
+   ],
+   [
+    "G4",
+    "above",
+    "G2"
+   ],
+   [
+    "G5",
+    "above",
+    "G3"
+   ]
+  ],
+  "port_sides": {
+   "n6": "left",
+   "n7": "left",
+   "n8": "right",
+   "n9": "right"
+  },
+  "label_nets": [
+   "n1",
+   "n2",
+   "n3",
+   "n4",
+   "n5"
+  ]
+ },
+ "intent": {
+  "axis_groups": [
+   [
+    "G2",
+    "G3",
+    "G4",
+    "G5",
+    "G6"
+   ]
+  ],
+  "function": "Four-stage time-interleaved differential amplifier with switched-capacitor input sampling",
+  "ground": [
+   "vgnd"
+  ],
+  "groups": [
+   {
+    "devices": [
+     "M1"
+    ],
+    "id": "G1",
+    "name": "bias_reference"
+   },
+   {
+    "devices": [
+     "M3",
+     "M4",
+     "M2",
+     "M5"
+    ],
+    "id": "G2",
+    "name": "stage1_diff_pair_tail"
+   },
+   {
+    "devices": [
+     "M8",
+     "M9",
+     "M7",
+     "M6"
+    ],
+    "id": "G3",
+    "name": "stage2_diff_pair_tail"
+   },
+   {
+    "devices": [
+     "M12",
+     "M13",
+     "M11",
+     "M10"
+    ],
+    "id": "G4",
+    "name": "stage3_diff_pair_tail"
+   },
+   {
+    "devices": [
+     "M16",
+     "M17",
+     "M15",
+     "M14"
+    ],
+    "id": "G5",
+    "name": "stage4_diff_pair_tail"
+   },
+   {
+    "devices": [
+     "R1",
+     "R2"
+    ],
+    "id": "G6",
+    "name": "resistive_loads"
+   }
+  ],
+  "label_nets": [
+   "n1",
+   "n2",
+   "n3",
+   "n4",
+   "n5"
+  ],
+  "pairs": [
+   [
+    "M3",
+    "M4"
+   ],
+   [
+    "M8",
+    "M9"
+   ],
+   [
+    "M12",
+    "M13"
+   ],
+   [
+    "M16",
+    "M17"
+   ],
+   [
+    "R1",
+    "R2"
+   ]
+  ],
+  "port_roles": {
+   "n1": "bias",
+   "n10": "supply",
+   "n2": "clock",
+   "n3": "clock",
+   "n4": "clock",
+   "n5": "clock",
+   "n6": "signal_in",
+   "n7": "signal_in",
+   "n8": "signal_out",
+   "n9": "signal_out",
+   "vgnd": "ground"
+  },
+  "port_sides": {
+   "n6": "left",
+   "n7": "left",
+   "n8": "right",
+   "n9": "right"
+  },
+  "relations": [
+   [
+    "G1",
+    "left_of",
+    "G2"
+   ],
+   [
+    "G6",
+    "above",
+    "G4"
+   ],
+   [
+    "G6",
+    "above",
+    "G5"
+   ],
+   [
+    "G4",
+    "above",
+    "G2"
+   ],
+   [
+    "G5",
+    "above",
+    "G3"
+   ]
+  ],
+  "repairs": [],
+  "source": "llm_k",
+  "supply": [
+   "n10"
+  ]
+ },
+ "repairs": [],
+ "status": "ok"
+}

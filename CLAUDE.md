@@ -1,6 +1,15 @@
 # Project: Netlist2Schematic (SPICE netlist → analog schematic), target DAC
 
-## Current work (2026-10-15)
+## Current goal (round 4, set 2026-10-18)
+
+The governing objective is the user's verbatim goal in `refine-logs/round4/GOAL.md`: understand the whole framework
+and recent literature, diagnose why LLM-free ≈ LLM-intent, ablate every component, investigate human-drawn
+ground truth and reference-based metrics, test expert knowledge / Designer–Reviewer feedback only where it gives a
+verifiable gain, run a bounded ALIGN-public/examples experiment, keep strict electrical verification, and sync
+local/server/GitHub. LLM calls in this round use `claude-opus-5-5`. Round-4 records live in `refine-logs/round4/`.
+The section below is the previous (R3b) request and is retained as history.
+
+## Previous work (2026-10-15)
 
 Read `PROJECT_STATUS.md` first. The current request is to integrate and accept the framework, then test actual
 DeepSeek calls on a representative subset of ALIGN-public/examples. The old schedules below are historical;

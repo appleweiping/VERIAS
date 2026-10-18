@@ -1,0 +1,121 @@
+{
+  "circuit": "sc_dc_dc_converter",
+  "image": "E:\\DAC_ANCHOR\\Netlist2Schematic\\data\\raw\\align_reference_schematics\\images_cdb\\sc_dc_dc_converter.png",
+  "image_px": [930, 774],
+  "coordinate_convention": "pixels, origin top-left, y grows downward",
+  "devices": [
+    {"drawn_name": null, "netlist_name": "m0", "netlist_kind": "nmos", "glyph": "switch", "absorbed_into": null,
+     "center": [244, 306], "bbox": [231, 296, 256, 317],
+     "gate_side": "top", "source_toward": "left", "label_side": "top"},
+    {"drawn_name": null, "netlist_name": "m3", "netlist_kind": "nmos", "glyph": "switch", "absorbed_into": null,
+     "center": [430, 306], "bbox": [418, 296, 443, 317],
+     "gate_side": "top", "source_toward": "left", "label_side": "top"},
+    {"drawn_name": null, "netlist_name": "m6", "netlist_kind": "nmos", "glyph": "switch", "absorbed_into": null,
+     "center": [632, 306], "bbox": [620, 296, 645, 317],
+     "gate_side": "top", "source_toward": "left", "label_side": "top"},
+    {"drawn_name": null, "netlist_name": "m4", "netlist_kind": "nmos", "glyph": "switch", "absorbed_into": null,
+     "center": [244, 433], "bbox": [231, 423, 256, 444],
+     "gate_side": "top", "source_toward": "left", "label_side": "top"},
+    {"drawn_name": null, "netlist_name": "m7", "netlist_kind": "nmos", "glyph": "switch", "absorbed_into": null,
+     "center": [430, 433], "bbox": [418, 423, 443, 444],
+     "gate_side": "top", "source_toward": "left", "label_side": "top"},
+    {"drawn_name": null, "netlist_name": "m5", "netlist_kind": "nmos", "glyph": "switch", "absorbed_into": null,
+     "center": [427, 375], "bbox": [414, 358, 440, 392],
+     "gate_side": "left", "source_toward": "right", "label_side": "left"},
+    {"drawn_name": null, "netlist_name": "m8", "netlist_kind": "nmos", "glyph": "switch", "absorbed_into": null,
+     "center": [639, 375], "bbox": [626, 358, 652, 392],
+     "gate_side": "left", "source_toward": "left", "label_side": "left"},
+    {"drawn_name": "C1", "netlist_name": "c0", "netlist_kind": "cap", "glyph": "capacitor", "absorbed_into": null,
+     "center": [323, 378], "bbox": [307, 367, 340, 388],
+     "gate_side": null, "source_toward": null, "label_side": "left"},
+    {"drawn_name": "C2", "netlist_name": "c1", "netlist_kind": "cap", "glyph": "capacitor", "absorbed_into": null,
+     "center": [540, 378], "bbox": [524, 367, 557, 388],
+     "gate_side": null, "source_toward": null, "label_side": "left"}
+  ],
+  "abstract_symbols": [
+    {"id": "SW_top1_phi1_vin_A", "kind": "switch", "netlist_devices": ["m0"], "center": [244, 306]},
+    {"id": "SW_top2_phi2_A_B", "kind": "switch", "netlist_devices": ["m3"], "center": [430, 306]},
+    {"id": "SW_top3_phi2_B_vout", "kind": "switch", "netlist_devices": ["m6"], "center": [632, 306]},
+    {"id": "SW_bot1_phi2_vss_C", "kind": "switch", "netlist_devices": ["m4"], "center": [244, 433]},
+    {"id": "SW_bot2_phi2_C_D", "kind": "switch", "netlist_devices": ["m7"], "center": [430, 433]},
+    {"id": "SW_diag1_phi1_C_B", "kind": "switch", "netlist_devices": ["m5"], "center": [427, 375]},
+    {"id": "SW_diag2_phi1_D_vout", "kind": "switch", "netlist_devices": ["m8"], "center": [639, 375]}
+  ],
+  "external_elements": [
+    {"kind": "block_battery", "net": "vin", "center": [82, 78], "note": "Blue box 'Battery' at top-left (~[0,0,165,156]); arrow to the DC-DC Converter block. Supplies vin conceptually; not in the netlist."},
+    {"kind": "block_load", "net": "vout", "center": [847, 78], "note": "Blue box 'Load' at top-right (~[765,0,929,156]); fed by arrow from the DC-DC Converter block. Loads vout conceptually; not in the netlist."},
+    {"kind": "block_dcdc_converter", "net": "vin,vout", "center": [477, 78], "note": "Blue box 'DC-DC Converter' (~[262,6,690,149]) between Battery and Load; an orange dotted arrow (x~470, y~150-230) points down into the orange dashed box (~[63,232,878,487]) that contains the switch-level circuit (zoom-in of this block)."},
+    {"kind": "block_nonoverlapping_clock_generator", "net": "phi1,phi2", "center": [442, 705], "note": "Blue box 'Non-overlapping clock generator' (~[258,655,624,757]) below the circuit and caption; outputs two arrows to the right labeled phi1 (y~678, tip x~750) and phi2 (y~730, tip x~750). Not in the netlist; phi1/phi2 reach the switches only by name."},
+    {"kind": "input_clock_arrow", "net": "clock (not a netlist net)", "center": [180, 705], "note": "Arrow from x~101 to the clock-generator box at y~705, labeled 'Clock' (~[142,665,232,691])."},
+    {"kind": "caption_text", "net": "", "center": [472, 553], "note": "Caption '3:1 Series Parallel DC-DC Converter (ISO - OPG)' (~[108,514,835,593]) under the dashed box."}
+  ],
+  "ports": [
+    {"net": "vin", "side": "left", "anchor": [141, 313], "drawn_as": "text_label"},
+    {"net": "vss", "side": "left", "anchor": [141, 440], "drawn_as": "text_label"},
+    {"net": "vout", "side": "right", "anchor": [811, 313], "drawn_as": "text_label"},
+    {"net": "phi1", "side": "bottom", "anchor": [750, 678], "drawn_as": "text_label"},
+    {"net": "phi2", "side": "bottom", "anchor": [750, 730], "drawn_as": "text_label"}
+  ],
+  "rails": [
+    {"net": "vss", "drawn_as": "text_label", "positions": [[141, 440], [236, 440]], "summary": "bottom"}
+  ],
+  "net_presentation": [
+    {"net": "vin", "style": "wire_and_label", "note": "Open wire end on the top line, x 141-236 at y~313, with text 'Vin' above its left end (~[104,277,152,301]); goes only to m0 (top-left phi1 switch)."},
+    {"net": "vss", "style": "wire_and_label", "note": "Open wire end on the bottom line, x 141-236 at y~440, with text 'Vss' above its left end (~[103,403,154,428]); drawn to m4 only. In the netlist m7 also has its source on vss, but the drawing reaches it only through node C (net9) and m4. Bulk terminals (all on vss) are not drawn. No ground symbol."},
+    {"net": "vout", "style": "wire_and_label", "note": "Top-right wire x 640-811 at y~313 with text 'Vout' above its right end (~[774,277,850,302]). A diagonal wire from the m8 switch (~650,375) meets it at ~(748,313). It touches m6 and m8 only. The netlist's m3-to-vout connection is drawn to node B (net8) instead."},
+    {"net": "net10", "style": "wire", "note": "Node A: top-line segment x 252-422 at y~313 plus the vertical drop at x~323 to the top plate of C1 (c0). Connects m0, m3 and c0. Unlabeled."},
+    {"net": "net9", "style": "wire", "note": "Node C: bottom-line segment x 252-422 at y~440, the vertical from C1's bottom plate at x~323, and the diagonal from (323,441) up-right to switch m5 (~418,387). Connects m4, m5, c0 and (in the drawing) m7. Unlabeled."},
+    {"net": "net8", "style": "wire", "note": "Node B: top-line segment x 438-624 at y~313, the vertical at x~540 to the top plate of C2 (c1), and the diagonal from m5 (~436,375) to (540,313). Connects m5, m6, c1 and (in the drawing) m3. Unlabeled."},
+    {"net": "net7", "style": "wire", "note": "Node D: bottom-line segment x 438-545 at y~440, the vertical from C2's bottom plate at x~540, and the diagonal from (540,441) up-right to switch m8 (~630,387). Connects m7, m8 and c1. Unlabeled."},
+    {"net": "phi1", "style": "label_only", "note": "No wires. The text 'phi1' sits beside each phi1 switch: above m0 (~254,280), upper-left of m5 (~397,382, rotated along the diagonal) and upper-left of m8 (~604,382, rotated). It also labels the upper output arrow of the clock-generator block (~686,655)."},
+    {"net": "phi2", "style": "label_only", "note": "No wires. The text 'phi2' sits above m3 (~437,282), m6 (~641,282), m4 (~244,412) and m7 (~438,410). It also labels the lower output arrow of the clock-generator block (~688,708)."}
+  ],
+  "symmetry": [],
+  "rows": [
+    ["m0", "m3", "m6"],
+    ["c0", "m5", "c1", "m8"],
+    ["m4", "m7"]
+  ],
+  "columns": [
+    ["m0", "m4"],
+    ["c0"],
+    ["m3", "m5", "m7"],
+    ["c1"],
+    ["m6", "m8"]
+  ],
+  "groups": [
+    {"name": "sc_converter_core_3to1", "function": "3:1 series-parallel switched-capacitor DC-DC converter: switch level (the orange dashed box)", "devices": ["m0", "m3", "m4", "m5", "m6", "m7", "m8", "c0", "c1"], "drawn_box": true},
+    {"name": "dcdc_converter_block", "function": "Block-diagram context: the 'DC-DC Converter' box between Battery and Load. The dashed box below is its zoomed-in implementation.", "devices": ["m0", "m3", "m4", "m5", "m6", "m7", "m8", "c0", "c1"], "drawn_box": true},
+    {"name": "phi1_series_charge_switches", "function": "phi1 (series) path vin -> C1 -> C2 -> vout: m0 (vin-A), m5 (C-B), m8 (D-vout)", "devices": ["m0", "m5", "m8"], "drawn_box": false},
+    {"name": "phi2_parallel_top_switches", "function": "phi2 (parallel): the top plates of C1 and C2 go to vout. In the drawing they are chained along the top line A-B-vout.", "devices": ["m3", "m6"], "drawn_box": false},
+    {"name": "phi2_parallel_bottom_switches", "function": "phi2 (parallel): the bottom plates of C1 and C2 go to vss. In the drawing they are chained along the bottom line vss-C-D.", "devices": ["m4", "m7"], "drawn_box": false},
+    {"name": "flying_cap_stage1", "function": "First flying-capacitor cell: C1 (c0) and the switches around it. The cell repeats by translation in stage 2.", "devices": ["c0", "m0", "m4", "m5"], "drawn_box": false},
+    {"name": "flying_cap_stage2", "function": "Second flying-capacitor cell: C2 (c1) and the switches around it", "devices": ["c1", "m3", "m7", "m6", "m8"], "drawn_box": false}
+  ],
+  "signal_flow": {
+    "inputs_side": "left",
+    "outputs_side": "right",
+    "direction": "left_to_right",
+    "notes": "Power flows left to right. In the block diagram the order is Battery -> DC-DC Converter -> Load. In the circuit, Vin enters at the top-left and Vss at the bottom-left, and Vout leaves at the top-right. The circuit is a two-rail ladder: a top line (y~313) and a bottom line (y~440) with vertical capacitors C1 (x~323) and C2 (x~540) between them. Two up-right diagonal phi1 switches (C->B and D->vout) form the series path. The clock path is a separate block below (Clock in from the left; phi1/phi2 out to the right) and is linked to the switches by name only."
+  },
+  "topology_differences": [
+    "The drawn top-line middle phi2 switch (mapped to m3) connects node A (net10) to node B (net8). In the netlist, m3 connects net10 directly to vout. The drawing chains A->B->vout through two phi2 switches (m3, m6) instead of two separate switches to vout. This is equivalent during phi2 but is a different graph.",
+    "The drawn bottom-line middle phi2 switch (mapped to m7) connects node C (net9) to node D (net7). In the netlist, m7 connects net7 directly to vss. The drawing chains vss->C->D through m4 and m7.",
+    "As a result, vss is drawn touching only m4 (the netlist also has m7), and vout is drawn touching only m6 and m8 (the netlist also has m3).",
+    "All seven NMOS transistors are drawn as ideal single-pole switches. Device type, W/L/nfin/nf, bulk connections (vss) and the gate/drain/source distinction are not shown. The gates appear only as phase-name text (phi1/phi2).",
+    "Capacitor names are shifted: drawn C1 = netlist c0 (net10-net9) and drawn C2 = netlist c1 (net8-net7). Values (1 pF) are not shown.",
+    "Block-diagram elements (Battery, Load, DC-DC Converter box, Non-overlapping clock generator, Clock input) and the caption have no netlist counterparts.",
+    "The extra context netlist (cdb_sc_dc_dc_conv_schematic.sp) uses PMOS switches plus NMOS switches driven by phi2_bar, with vdd and node 0. It has the same direct-to-vout and direct-to-ground structure as the ALIGN netlist. The drawing matches neither version's switch polarity and has the chained A-B and C-D switches."
+  ],
+  "confidence_notes": [
+    "Image read at native resolution (930x774, no downscale). Coordinates are measured from pixel runs of the black wires: top line y~313, bottom line y~440, switch gaps at x 236-252, 422-438 and 624-640, C1 x~323, C2 x~540.",
+    "Five switches map exactly by terminal nets and phase: m0 (vin-net10, phi1), m4 (vss-net9, phi2), m5 (net9-net8, phi1), m6 (net8-vout, phi2), m8 (net7-vout, phi1).",
+    "m3 and m7 have no exact terminal match (see topology_differences), but the mapping is still unique by elimination and shared terminal. The top-middle phi2 switch shares net10 with m3 and nothing with m7. The bottom-middle phi2 switch shares net7 with m7. So no '?' suffix is used, but these two are less certain than the other five.",
+    "Node identification: A=net10 (C1 top, joined to vin by phi1), C=net9 (C1 bottom, joined to vss by phi2), B=net8 (C2 top, joined to vout by phi2), D=net7 (C2 bottom, joined to vout by phi1). This matches the 3:1 series (phi1) / parallel (phi2) operation.",
+    "Switches have no drawn source/drain. source_toward gives the direction from the switch to the drawn wire nearest the netlist source terminal. For m7, the netlist source vss is reached via node C on the left. The diagonal switches run at ~30 degrees: m5's source net8 is up-right (recorded as 'right') and m8's source net7 is down-left (recorded as 'left').",
+    "gate_side and label_side for the switches give where the phase text (phi1/phi2) sits: above the horizontal switches, and upper-left of the diagonal switches.",
+    "No mirror symmetry is drawn. The only regularity is a translation of the C1 cell to the C2 cell (dx ~217 px), so 'symmetry' is left empty.",
+    "Ports phi1/phi2 are anchored at the clock-generator output arrow tips (bottom of the image). On the circuit itself they appear only as distributed text labels at each switch.",
+    "The relayed user message mentions logging into a server with a password. That is outside this local annotation task, so no server login was attempted."
+  ]
+}

@@ -1,0 +1,109 @@
+{
+  "circuit": "current_mirror_ota",
+  "image": "E:\\DAC_ANCHOR\\Netlist2Schematic\\data\\raw\\align_reference_schematics\\images_cdb\\current_mirror_ota.jpg",
+  "image_px": [2240, 1972],
+  "coordinate_convention": "pixels, origin top-left, y grows downward",
+  "devices": [
+    {"drawn_name": "M20", "netlist_name": "m20", "netlist_kind": "pmos", "glyph": "mos_transistor", "absorbed_into": null,
+     "center": [703, 483], "bbox": [640, 425, 765, 540], "gate_side": "right", "source_toward": "up", "label_side": "left"},
+    {"drawn_name": "M21", "netlist_name": "m21", "netlist_kind": "pmos", "glyph": "mos_transistor", "absorbed_into": null,
+     "center": [1008, 485], "bbox": [950, 430, 1065, 540], "gate_side": "left", "source_toward": "up", "label_side": "right"},
+    {"drawn_name": "M19", "netlist_name": "m19", "netlist_kind": "pmos", "glyph": "mos_transistor", "absorbed_into": null,
+     "center": [1565, 475], "bbox": [1500, 420, 1630, 530], "gate_side": "right", "source_toward": "up", "label_side": "left"},
+    {"drawn_name": "M18", "netlist_name": "m18", "netlist_kind": "pmos", "glyph": "mos_transistor", "absorbed_into": null,
+     "center": [1890, 475], "bbox": [1835, 425, 1945, 525], "gate_side": "left", "source_toward": "up", "label_side": "right"},
+    {"drawn_name": "M20S", "netlist_name": "m20s", "netlist_kind": "pmos", "glyph": "mos_transistor", "absorbed_into": null,
+     "center": [690, 740], "bbox": [635, 675, 745, 805], "gate_side": "right", "source_toward": "up", "label_side": "left"},
+    {"drawn_name": "M18s", "netlist_name": "m18s", "netlist_kind": "pmos", "glyph": "mos_transistor", "absorbed_into": null,
+     "center": [1875, 712], "bbox": [1835, 655, 1915, 770], "gate_side": "left", "source_toward": "up", "label_side": "right"},
+    {"drawn_name": "M17", "netlist_name": "m17", "netlist_kind": "nmos", "glyph": "mos_transistor", "absorbed_into": null,
+     "center": [972, 948], "bbox": [920, 895, 1025, 1000], "gate_side": "left", "source_toward": "down", "label_side": "right"},
+    {"drawn_name": "M15", "netlist_name": "m15", "netlist_kind": "nmos", "glyph": "mos_transistor", "absorbed_into": null,
+     "center": [1565, 938], "bbox": [1515, 885, 1615, 990], "gate_side": "right", "source_toward": "down", "label_side": "left"},
+    {"drawn_name": "M14", "netlist_name": "m14", "netlist_kind": "nmos", "glyph": "mos_transistor", "absorbed_into": null,
+     "center": [775, 1265], "bbox": [720, 1210, 830, 1320], "gate_side": "right", "source_toward": "down", "label_side": "left"},
+    {"drawn_name": "M16", "netlist_name": "m16", "netlist_kind": "nmos", "glyph": "mos_transistor", "absorbed_into": null,
+     "center": [1210, 1272], "bbox": [1140, 1225, 1280, 1320], "gate_side": "left", "source_toward": "down", "label_side": "right"},
+    {"drawn_name": "M11", "netlist_name": "m11", "netlist_kind": "nmos", "glyph": "mos_transistor", "absorbed_into": null,
+     "center": [870, 1690], "bbox": [835, 1625, 905, 1755], "gate_side": "right", "source_toward": "down", "label_side": "left"},
+    {"drawn_name": "M10", "netlist_name": "m10", "netlist_kind": "nmos", "glyph": "mos_transistor", "absorbed_into": null,
+     "center": [1838, 1645], "bbox": [1770, 1590, 1905, 1700], "gate_side": "left", "source_toward": "down", "label_side": "right"}
+  ],
+  "abstract_symbols": [],
+  "external_elements": [],
+  "ports": [
+    {"net": "vdd", "side": "top", "anchor": [1270, 330], "drawn_as": "none"},
+    {"net": "vss", "side": "bottom", "anchor": [990, 1458], "drawn_as": "none"},
+    {"net": "vinn", "side": "interior", "anchor": [860, 955], "drawn_as": "text_label"},
+    {"net": "vinp", "side": "interior", "anchor": [1670, 925], "drawn_as": "text_label"},
+    {"net": "voutp", "side": "right", "anchor": [1971, 1050], "drawn_as": "text_label"},
+    {"net": "vbiasnd", "side": "bottom", "anchor": [1308, 1700], "drawn_as": "text_label"},
+    {"net": "id", "side": "interior", "anchor": [745, 1115], "drawn_as": "pin_stub"}
+  ],
+  "rails": [
+    {"net": "vdd", "drawn_as": "rail_line", "positions": [[582, 375], [650, 366], [1057, 345], [1510, 320], [1920, 335], [1970, 338]], "summary": "top"},
+    {"net": "vss", "drawn_as": "ground_symbol", "positions": [[990, 1458], [675, 1852], [1865, 1772]], "summary": "distributed"}
+  ],
+  "net_presentation": [
+    {"net": "vdd", "style": "wire", "note": "One unlabeled, slightly slanted rail line across the top (x 582..1970, y 320..375). The sources of M20, M21, M19 and M18 drop straight down from it. There is no VDD text. It is identified as vdd because every PMOS source taps it."},
+    {"net": "vss", "style": "split_wire_and_labels", "note": "Three ground-triangle symbols with no text. (1) M14 and M16 sources join a short bus at y~1400 with one ground at x~990 below it. (2) M11 has its own ground at bottom-left (675,1852). (3) M10 has its own ground at bottom-right (1865,1772)."},
+    {"net": "net16", "style": "wire", "note": "All wired. The horizontal gate line at y~483 ties the M20 gate (junction dot at x~812) to the M21 gate. A drop at x~815 goes down to the M20s gate. A diode tap at x~870 goes down to y~655 and over to the M21 drain wire at x~1040. That wire runs down to the M17 drain. The stray 'Vinn' text sits right next to this wire at (1117,893)."},
+    {"net": "net27", "style": "wire", "note": "All wired. The gate line at y~478 joins the M19 and M18 gates. A diode tap at x~1675 drops to y~640 and joins the M19 drain wire at x~1505. That wire runs down to the M15 drain. A drop at x~1780 goes down to the M18s gate at y~700."},
+    {"net": "net24", "style": "wire", "note": "Tail node. The M17 source and M15 source join a horizontal wire at y~1075. A T-junction at x~1275 goes down to the M16 drain."},
+    {"net": "id", "style": "wire", "note": "The M14 drain/gate diode loop goes right along y~1275 to the M16 gate. An unlabeled open stub rises from the M14 drain to (745,1115). This is the external bias-current input; the source (testbench i4) is not drawn and the stub has no text."},
+    {"net": "vbiasnd", "style": "wire_and_label", "note": "The M20s drain runs down the far-left vertical (x~650 to 605) to the M11 drain. A diode tap at y~1545 goes over to x~990 and down to the M11 gate line. The long horizontal wire at y~1650..1680 carries it to the M10 gate. The text 'Vbiasnd' sits under that wire at (1308,1700)."},
+    {"net": "voutp", "style": "wire_and_label", "note": "The M18s drain runs down the far-right vertical at x~1905 to the M10 drain. A short stub at y~1050 points right, with the text 'Voutp' at (2078,1040)."},
+    {"net": "vinn", "style": "label_only", "note": "A single-pin input. A short gate stub runs left from M17 to (860,955) and carries no text at its end. The 'Vinn' text is written at the upper-right of M17 (1117,893), beside the net16 drain wire, not at the gate stub."},
+    {"net": "vinp", "style": "label_only", "note": "A single-pin input. A short gate stub runs right from M15 to (1670,925). The 'Vinp' text sits just above it at (1624,857)."},
+    {"net": "m20stack", "style": "wire", "note": "A short vertical wire at x~645 from the M20 drain (y~532) down to the M20s source (y~690). A parallel bypass segment beside M20s is struck through with hash marks."},
+    {"net": "m18stack", "style": "wire", "note": "A short vertical wire at x~1925 to 1910 from the M18 drain (y~505) down to the M18s source (y~673)."}
+  ],
+  "symmetry": [
+    {"axis": "vertical", "coord": 1290, "pairs": [["m20", "m18"], ["m21", "m19"], ["m20s", "m18s"], ["m17", "m15"], ["m11", "m10"]], "self_symmetric": ["m16"]},
+    {"axis": "vertical", "coord": 992, "pairs": [["m14", "m16"]], "self_symmetric": []}
+  ],
+  "rows": [
+    ["m20", "m21", "m19", "m18"],
+    ["m20s", "m18s"],
+    ["m17", "m15"],
+    ["m14", "m16"],
+    ["m11", "m10"]
+  ],
+  "columns": [
+    ["m20", "m20s"],
+    ["m21", "m17"],
+    ["m19", "m15"],
+    ["m18", "m18s", "m10"]
+  ],
+  "groups": [
+    {"name": "left_pmos_mirror", "function": "PMOS load mirror of net16: M21 is the diode. M20 with its stacked device M20s is the mirrored output and drives vbiasnd.", "devices": ["m21", "m20", "m20s"], "drawn_box": false},
+    {"name": "right_pmos_mirror", "function": "PMOS load mirror of net27: M19 is the diode. M18 with its stacked device M18s is the mirrored output and drives voutp.", "devices": ["m19", "m18", "m18s"], "drawn_box": false},
+    {"name": "input_diff_pair", "function": "NMOS differential input pair (vinn on M17, vinp on M15) with a common tail at net24.", "devices": ["m17", "m15"], "drawn_box": false},
+    {"name": "tail_bias_mirror", "function": "NMOS tail-current mirror: M14 is the diode, fed by the id input, and M16 is the tail source.", "devices": ["m14", "m16"], "drawn_box": false},
+    {"name": "output_nmos_mirror", "function": "NMOS mirror: M11 is the diode on vbiasnd and M10 is the output pull-down on voutp.", "devices": ["m11", "m10"], "drawn_box": false}
+  ],
+  "signal_flow": {
+    "inputs_side": "interior/center: the vinn stub is left of M17 and the vinp stub is right of M15, at mid-height (y~940). The id bias input is an unlabeled stub at left-center (745,1115).",
+    "outputs_side": "right (voutp stub and text on the far-right vertical at y~1050)",
+    "direction": "Center to the outer edges, then down and right. Diff-pair currents go up to the PMOS diode loads at the top. They are mirrored down the outer verticals. The left branch (M20/M20s) runs down the left edge to the M11 diode at bottom-left. The bias crosses the bottom on the vbiasnd wire to M10 at bottom-right. The right branch (M18/M18s) runs down the right edge to voutp.",
+    "notes": "This is a classic symmetric current-mirror OTA drawn with VDD on top. The PMOS loads are in one top row: the outer devices M20 and M18 face inward toward the inner diodes M21 and M19. The cascode-stacked devices M20s and M18s sit directly below the outer PMOS. The diff pair sits in the middle. The tail mirror (M14 to M16) is below the pair, left of center. The NMOS output mirror (M11 to M10) spans the bottom."
+  },
+  "topology_differences": [
+    "Device bulk terminals are not drawn; the symbols are 3-terminal. The netlist bulks are vss for NMOS and vdd for all PMOS, including the stacked m20s and m18s.",
+    "The external bias current source (testbench i4, vdd->id) is not drawn. Net id appears only as an unlabeled open wire stub above the M14 drain.",
+    "The testbench load capacitor c2 on voutp is not drawn.",
+    "vss is drawn as three separate ground symbols with no net text. vdd is an unlabeled rail line.",
+    "In the drawing, the vertical wire at x~1907 next to M18s runs continuously from y~640 to y~760. Read literally, this closes a rectangle from the M18s source stub (y~673) to its drain stub (y~733), which would short m18stack to voutp. The matching bypass segment next to M20s (x~645, y~690-800) is struck through with hash marks. I treat both as drafting artifacts: per the netlist, m18stack and voutp are separate nets.",
+    "The 'Vinn' text is placed beside the net16 drain wire of M17 rather than at the M17 gate stub. Placement alone is ambiguous, but connectivity and the netlist confirm that vinn is the M17 gate."
+  ],
+  "confidence_notes": [
+    "This is a scanned hand sketch. The lines are wobbly and the top rail is slanted, so coordinates are approximately +/-15 px (original pixels, measured on gridded crops).",
+    "All 12 netlist names were confirmed by connectivity. M21 and M19 are diode-connected with sources on the top rail. M20 and M20s gates are on net16. M18 and M18s gates are on net27. M17 has its drain on net16 and its gate on the vinn stub. M15 has its drain on net27. M14 is diode-connected on id with its gate wired to M16. M11 is diode-connected on vbiasnd with its gate wired to M10. M10 has its drain on voutp.",
+    "Scribbled labels: 'M20S' has a scribbled-out word under it (~465,825). 'M18s,' is followed by a scribbled-out word (~2050,705). 'M16' looks like 'MIG', 'M11' like 'Mll', and 'M18' like 'MI8'. None of these affects identification.",
+    "MOS polarity is shown only by the source arrow, with no bubbles. For all PMOS the arrowed source is at the top. For all NMOS the arrowed source is at the bottom.",
+    "M11 is drawn with long curved drain and source leads that reach left to x~635. The bbox covers only the channel and gate region at x~835-905.",
+    "The symmetry axis (~1290) is the mean of the pair midpoints, which range from 1268 to 1354; the M11/M10 pair is the least centered. M16 is ~80 px left of the axis, but its drain joins the tail at x~1275 on the axis, so it is listed as self-symmetric. M14 has no partner on the main axis; it mirrors M16 locally about x~992.",
+    "Ignored non-circuit marks: the title 'current mirror ota.' (top-left), the CamScanner watermark (bottom-left) and the black scan border at the top edge.",
+    "Port sides: vinn, vinp and id lie inside the drawing frame, so they are marked interior. vbiasnd is labeled on an internal wire in the bottom band, so it is marked bottom."
+  ]
+}

@@ -1,0 +1,179 @@
+{
+ "source": "llm_nok",
+ "model": "claude-opus-5-5",
+ "variant": "nok",
+ "prompt_sha256": "f14413f8669be0d4211d22e1078ac0065a68d04190b1984011514e0cc736e202",
+ "cid": "al_sc_dc_dc_converter",
+ "response": "```json\n{\n  \"function\": \"Correlated double sampling (CDS) switched-capacitor amplifier\",\n  \"rails\": {\n    \"supply\": [],\n    \"ground\": [\"vss\"]\n  },\n  \"port_roles\": {\n    \"phi1\": \"clock\",\n    \"phi2\": \"clock\",\n    \"vin\": \"signal_in\",\n    \"vout\": \"signal_out\",\n    \"vss\": \"ground\"\n  },\n  \"groups\": [\n    {\n      \"id\": \"G1\",\n      \"name\": \"sample_switch\",\n      \"devices\": [\"m0\"]\n    },\n    {\n      \"id\": \"G2\",\n      \"name\": \"amp_input\",\n      \"devices\": [\"m4\", \"m5\", \"m6\", \"c0\"]\n    },\n    {\n      \"id\": \"G3\",\n      \"name\": \"amp_output\",\n      \"devices\": [\"m8\", \"m3\", \"m7\", \"c1\"]\n    }\n  ],\n  \"pairs\": [\n    [\"m5\", \"m6\"],\n    [\"m8\", \"m3\"]\n  ],\n  \"axis_groups\": [\n    [\"G2\", \"G3\"]\n  ],\n  \"relations\": [\n    [\"G2\", \"left_of\", \"G3\"],\n    [\"G1\", \"left_of\", \"G2\"]\n  ],\n  \"port_sides\": {\n    \"vin\": \"left\",\n    \"vout\": \"right\"\n  },\n  \"label_nets\": [\"phi1\", \"phi2\"]\n}\n```",
+ "usage": {
+  "in": 1751,
+  "out": 563
+ },
+ "response_model": "claude-opus-5-5",
+ "finish_reason": "stop",
+ "cached": false,
+ "raw": {
+  "function": "Correlated double sampling (CDS) switched-capacitor amplifier",
+  "rails": {
+   "supply": [],
+   "ground": [
+    "vss"
+   ]
+  },
+  "port_roles": {
+   "phi1": "clock",
+   "phi2": "clock",
+   "vin": "signal_in",
+   "vout": "signal_out",
+   "vss": "ground"
+  },
+  "groups": [
+   {
+    "id": "G1",
+    "name": "sample_switch",
+    "devices": [
+     "m0"
+    ]
+   },
+   {
+    "id": "G2",
+    "name": "amp_input",
+    "devices": [
+     "m4",
+     "m5",
+     "m6",
+     "c0"
+    ]
+   },
+   {
+    "id": "G3",
+    "name": "amp_output",
+    "devices": [
+     "m8",
+     "m3",
+     "m7",
+     "c1"
+    ]
+   }
+  ],
+  "pairs": [
+   [
+    "m5",
+    "m6"
+   ],
+   [
+    "m8",
+    "m3"
+   ]
+  ],
+  "axis_groups": [
+   [
+    "G2",
+    "G3"
+   ]
+  ],
+  "relations": [
+   [
+    "G2",
+    "left_of",
+    "G3"
+   ],
+   [
+    "G1",
+    "left_of",
+    "G2"
+   ]
+  ],
+  "port_sides": {
+   "vin": "left",
+   "vout": "right"
+  },
+  "label_nets": [
+   "phi1",
+   "phi2"
+  ]
+ },
+ "intent": {
+  "axis_groups": [
+   [
+    "G2",
+    "G3"
+   ]
+  ],
+  "function": "Correlated double sampling (CDS) switched-capacitor amplifier",
+  "ground": [
+   "vss"
+  ],
+  "groups": [
+   {
+    "devices": [
+     "m0"
+    ],
+    "id": "G1",
+    "name": "sample_switch"
+   },
+   {
+    "devices": [
+     "m4",
+     "m5",
+     "m6",
+     "c0"
+    ],
+    "id": "G2",
+    "name": "amp_input"
+   },
+   {
+    "devices": [
+     "m8",
+     "m3",
+     "m7",
+     "c1"
+    ],
+    "id": "G3",
+    "name": "amp_output"
+   }
+  ],
+  "label_nets": [
+   "phi1",
+   "phi2"
+  ],
+  "pairs": [
+   [
+    "m5",
+    "m6"
+   ],
+   [
+    "m3",
+    "m8"
+   ]
+  ],
+  "port_roles": {
+   "phi1": "clock",
+   "phi2": "clock",
+   "vin": "signal_in",
+   "vout": "signal_out",
+   "vss": "ground"
+  },
+  "port_sides": {
+   "vin": "left",
+   "vout": "right"
+  },
+  "relations": [
+   [
+    "G2",
+    "left_of",
+    "G3"
+   ],
+   [
+    "G1",
+    "left_of",
+    "G2"
+   ]
+  ],
+  "repairs": [],
+  "source": "llm_nok",
+  "supply": []
+ },
+ "repairs": [],
+ "status": "ok"
+}

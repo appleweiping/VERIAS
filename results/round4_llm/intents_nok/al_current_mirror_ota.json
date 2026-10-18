@@ -1,0 +1,237 @@
+{
+ "source": "llm_nok",
+ "model": "claude-opus-5-5",
+ "variant": "nok",
+ "prompt_sha256": "452805d1f7788c97d2ab556388485634916f17ea9df8541dcd8e22073163d5af",
+ "cid": "al_current_mirror_ota",
+ "response": "```json\n{\n  \"function\": \"Folded cascode amplifier with diode-connected loads and current mirror bias\",\n  \"rails\": {\n    \"supply\": [\"vdd\"],\n    \"ground\": [\"vss\"]\n  },\n  \"port_roles\": {\n    \"vdd\": \"supply\",\n    \"vss\": \"ground\",\n    \"vinp\": \"signal_in\",\n    \"vinn\": \"signal_in\",\n    \"voutp\": \"signal_out\",\n    \"vbiasnd\": \"bias\",\n    \"id\": \"bias\"\n  },\n  \"groups\": [\n    {\n      \"id\": \"G1\",\n      \"name\": \"input_pair\",\n      \"devices\": [\"m15\", \"m17\", \"m16\"]\n    },\n    {\n      \"id\": \"G2\",\n      \"name\": \"cascode_and_loads\",\n      \"devices\": [\"m18s\", \"m18\", \"m20\", \"m20s\", \"m19\", \"m21\"]\n    },\n    {\n      \"id\": \"G3\",\n      \"name\": \"output_stage\",\n      \"devices\": [\"m10\", \"m11\"]\n    },\n    {\n      \"id\": \"G4\",\n      \"name\": \"bias_gen\",\n      \"devices\": [\"m14\"]\n    }\n  ],\n  \"pairs\": [\n    [\"m15\", \"m17\"],\n    [\"m18\", \"m20\"],\n    [\"m18s\", \"m20s\"],\n    [\"m19\", \"m21\"],\n    [\"m10\", \"m11\"]\n  ],\n  \"axis_groups\": [\n    [\"G1\", \"G2\"],\n    [\"G3\"]\n  ],\n  \"relations\": [\n    [\"G2\", \"above\", \"G1\"],\n    [\"G4\", \"left_of\", \"G1\"]\n  ],\n  \"port_sides\": {\n    \"vinp\": \"left\",\n    \"vinn\": \"left\",\n    \"voutp\": \"right\"\n  },\n  \"label_nets\": [\"id\", \"vbiasnd\"]\n}\n```",
+ "usage": {
+  "in": 2151,
+  "out": 750
+ },
+ "response_model": "claude-opus-5-5",
+ "finish_reason": "stop",
+ "cached": false,
+ "raw": {
+  "function": "Folded cascode amplifier with diode-connected loads and current mirror bias",
+  "rails": {
+   "supply": [
+    "vdd"
+   ],
+   "ground": [
+    "vss"
+   ]
+  },
+  "port_roles": {
+   "vdd": "supply",
+   "vss": "ground",
+   "vinp": "signal_in",
+   "vinn": "signal_in",
+   "voutp": "signal_out",
+   "vbiasnd": "bias",
+   "id": "bias"
+  },
+  "groups": [
+   {
+    "id": "G1",
+    "name": "input_pair",
+    "devices": [
+     "m15",
+     "m17",
+     "m16"
+    ]
+   },
+   {
+    "id": "G2",
+    "name": "cascode_and_loads",
+    "devices": [
+     "m18s",
+     "m18",
+     "m20",
+     "m20s",
+     "m19",
+     "m21"
+    ]
+   },
+   {
+    "id": "G3",
+    "name": "output_stage",
+    "devices": [
+     "m10",
+     "m11"
+    ]
+   },
+   {
+    "id": "G4",
+    "name": "bias_gen",
+    "devices": [
+     "m14"
+    ]
+   }
+  ],
+  "pairs": [
+   [
+    "m15",
+    "m17"
+   ],
+   [
+    "m18",
+    "m20"
+   ],
+   [
+    "m18s",
+    "m20s"
+   ],
+   [
+    "m19",
+    "m21"
+   ],
+   [
+    "m10",
+    "m11"
+   ]
+  ],
+  "axis_groups": [
+   [
+    "G1",
+    "G2"
+   ],
+   [
+    "G3"
+   ]
+  ],
+  "relations": [
+   [
+    "G2",
+    "above",
+    "G1"
+   ],
+   [
+    "G4",
+    "left_of",
+    "G1"
+   ]
+  ],
+  "port_sides": {
+   "vinp": "left",
+   "vinn": "left",
+   "voutp": "right"
+  },
+  "label_nets": [
+   "id",
+   "vbiasnd"
+  ]
+ },
+ "intent": {
+  "axis_groups": [
+   [
+    "G1",
+    "G2"
+   ],
+   [
+    "G3"
+   ]
+  ],
+  "function": "Folded cascode amplifier with diode-connected loads and current mirror bias",
+  "ground": [
+   "vss"
+  ],
+  "groups": [
+   {
+    "devices": [
+     "m15",
+     "m17",
+     "m16"
+    ],
+    "id": "G1",
+    "name": "input_pair"
+   },
+   {
+    "devices": [
+     "m18s",
+     "m18",
+     "m20",
+     "m20s",
+     "m19",
+     "m21"
+    ],
+    "id": "G2",
+    "name": "cascode_and_loads"
+   },
+   {
+    "devices": [
+     "m10",
+     "m11"
+    ],
+    "id": "G3",
+    "name": "output_stage"
+   },
+   {
+    "devices": [
+     "m14"
+    ],
+    "id": "G4",
+    "name": "bias_gen"
+   }
+  ],
+  "label_nets": [
+   "id",
+   "vbiasnd"
+  ],
+  "pairs": [
+   [
+    "m15",
+    "m17"
+   ],
+   [
+    "m18",
+    "m20"
+   ],
+   [
+    "m18s",
+    "m20s"
+   ],
+   [
+    "m19",
+    "m21"
+   ],
+   [
+    "m10",
+    "m11"
+   ]
+  ],
+  "port_roles": {
+   "id": "bias",
+   "vbiasnd": "bias",
+   "vdd": "supply",
+   "vinn": "signal_in",
+   "vinp": "signal_in",
+   "voutp": "signal_out",
+   "vss": "ground"
+  },
+  "port_sides": {
+   "vinn": "left",
+   "vinp": "left",
+   "voutp": "right"
+  },
+  "relations": [
+   [
+    "G2",
+    "above",
+    "G1"
+   ],
+   [
+    "G4",
+    "left_of",
+    "G1"
+   ]
+  ],
+  "repairs": [],
+  "source": "llm_nok",
+  "supply": [
+   "vdd"
+  ]
+ },
+ "repairs": [],
+ "status": "ok"
+}

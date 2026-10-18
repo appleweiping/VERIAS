@@ -1,0 +1,197 @@
+{
+ "source": "llm_k",
+ "model": "claude-opus-5-5",
+ "variant": "k",
+ "prompt_sha256": "fe2799845e19ba9454834e1cd8a1715c9a053083b4194453a55dc49bb2d323e0",
+ "cid": "al_ring_oscillator",
+ "response": "```json\n{\n  \"function\": \"Five-stage ring oscillator with PMOS current source load\",\n  \"rails\": {\n    \"supply\": [\"vccx\"],\n    \"ground\": [\"vssx\"]\n  },\n  \"port_roles\": {\n    \"vccx\": \"supply\",\n    \"vssx\": \"ground\",\n    \"vctl\": \"bias\",\n    \"vo\": \"signal_out\"\n  },\n  \"groups\": [\n    {\n      \"id\": \"G1\",\n      \"name\": \"stage1_inverter\",\n      \"devices\": [\"xi0/mn0\", \"xi0/mp0\"]\n    },\n    {\n      \"id\": \"G2\",\n      \"name\": \"stage2_inverter\",\n      \"devices\": [\"xi1/mn0\", \"xi1/mp0\"]\n    },\n    {\n      \"id\": \"G3\",\n      \"name\": \"stage3_inverter\",\n      \"devices\": [\"xi2/mn0\", \"xi2/mp0\"]\n    },\n    {\n      \"id\": \"G4\",\n      \"name\": \"stage4_inverter\",\n      \"devices\": [\"xi3/mn0\", \"xi3/mp0\"]\n    },\n    {\n      \"id\": \"G5\",\n      \"name\": \"stage5_inverter\",\n      \"devices\": [\"xi4/mn0\", \"xi4/mp0\"]\n    }\n  ],\n  \"pairs\": [],\n  \"axis_groups\": [],\n  \"relations\": [\n    [\"G2\", \"right_of\", \"G1\"],\n    [\"G3\", \"right_of\", \"G2\"],\n    [\"G4\", \"right_of\", \"G3\"],\n    [\"G5\", \"right_of\", \"G4\"]\n  ],\n  \"port_sides\": {\n    \"vo\": \"right\",\n    \"vctl\": \"top\"\n  },\n  \"label_nets\": [\"vctl\"]\n}\n```",
+ "usage": {
+  "in": 3418,
+  "out": 709
+ },
+ "response_model": "claude-opus-5-5",
+ "finish_reason": "stop",
+ "cached": false,
+ "raw": {
+  "function": "Five-stage ring oscillator with PMOS current source load",
+  "rails": {
+   "supply": [
+    "vccx"
+   ],
+   "ground": [
+    "vssx"
+   ]
+  },
+  "port_roles": {
+   "vccx": "supply",
+   "vssx": "ground",
+   "vctl": "bias",
+   "vo": "signal_out"
+  },
+  "groups": [
+   {
+    "id": "G1",
+    "name": "stage1_inverter",
+    "devices": [
+     "xi0/mn0",
+     "xi0/mp0"
+    ]
+   },
+   {
+    "id": "G2",
+    "name": "stage2_inverter",
+    "devices": [
+     "xi1/mn0",
+     "xi1/mp0"
+    ]
+   },
+   {
+    "id": "G3",
+    "name": "stage3_inverter",
+    "devices": [
+     "xi2/mn0",
+     "xi2/mp0"
+    ]
+   },
+   {
+    "id": "G4",
+    "name": "stage4_inverter",
+    "devices": [
+     "xi3/mn0",
+     "xi3/mp0"
+    ]
+   },
+   {
+    "id": "G5",
+    "name": "stage5_inverter",
+    "devices": [
+     "xi4/mn0",
+     "xi4/mp0"
+    ]
+   }
+  ],
+  "pairs": [],
+  "axis_groups": [],
+  "relations": [
+   [
+    "G2",
+    "right_of",
+    "G1"
+   ],
+   [
+    "G3",
+    "right_of",
+    "G2"
+   ],
+   [
+    "G4",
+    "right_of",
+    "G3"
+   ],
+   [
+    "G5",
+    "right_of",
+    "G4"
+   ]
+  ],
+  "port_sides": {
+   "vo": "right",
+   "vctl": "top"
+  },
+  "label_nets": [
+   "vctl"
+  ]
+ },
+ "intent": {
+  "axis_groups": [],
+  "function": "Five-stage ring oscillator with PMOS current source load",
+  "ground": [
+   "vssx"
+  ],
+  "groups": [
+   {
+    "devices": [
+     "xi0/mn0",
+     "xi0/mp0"
+    ],
+    "id": "G1",
+    "name": "stage1_inverter"
+   },
+   {
+    "devices": [
+     "xi1/mn0",
+     "xi1/mp0"
+    ],
+    "id": "G2",
+    "name": "stage2_inverter"
+   },
+   {
+    "devices": [
+     "xi2/mn0",
+     "xi2/mp0"
+    ],
+    "id": "G3",
+    "name": "stage3_inverter"
+   },
+   {
+    "devices": [
+     "xi3/mn0",
+     "xi3/mp0"
+    ],
+    "id": "G4",
+    "name": "stage4_inverter"
+   },
+   {
+    "devices": [
+     "xi4/mn0",
+     "xi4/mp0"
+    ],
+    "id": "G5",
+    "name": "stage5_inverter"
+   }
+  ],
+  "label_nets": [
+   "vctl"
+  ],
+  "pairs": [],
+  "port_roles": {
+   "vccx": "supply",
+   "vctl": "bias",
+   "vo": "signal_out",
+   "vssx": "ground"
+  },
+  "port_sides": {
+   "vctl": "top",
+   "vo": "right"
+  },
+  "relations": [
+   [
+    "G2",
+    "right_of",
+    "G1"
+   ],
+   [
+    "G3",
+    "right_of",
+    "G2"
+   ],
+   [
+    "G4",
+    "right_of",
+    "G3"
+   ],
+   [
+    "G5",
+    "right_of",
+    "G4"
+   ]
+  ],
+  "repairs": [],
+  "source": "llm_k",
+  "supply": [
+   "vccx"
+  ]
+ },
+ "repairs": [],
+ "status": "ok"
+}

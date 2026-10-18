@@ -1,0 +1,472 @@
+% ANCHOR round-4 bibliography (DAC 2027).
+% Every entry carries a "% verified:" line naming the round-4 survey note that verified it.
+% Tags as used in the notes: [V] primary source checked; [V-meta] bibliographic record checked;
+% [V-arXiv]/[A] arXiv record checked, no peer-reviewed venue confirmed. Tools and textbooks are
+% standard references; their versions come from refine-logs/round3/TOOLCHAIN.md and requirements.txt.
+% Survey notes live in refine-logs/round4/survey/. Entries the notes mark UNVERIFIED are omitted.
+
+% ---------------------------------------------------------------- netlist-to-schematic generation
+
+% verified: [V-meta] netlist_to_schematic.md Sec. 5 and Sec. 11 (Crossref, DOI 10.1109/DAC.1985.1585970)
+@inproceedings{arya85,
+  author    = {Anjali Arya and V. V. Swaminathan and Amit Misra and Anshul Kumar},
+  title     = {Automatic Generation of Digital System Schematic Diagrams},
+  booktitle = {Proc. 22nd ACM/IEEE Design Automation Conf. (DAC)},
+  year      = {1985},
+  pages     = {388--395},
+  doi       = {10.1109/DAC.1985.1585970}
+}
+
+% verified: [V-meta] netlist_to_schematic.md Sec. 5 and Sec. 11 (Crossref, DOI 10.1145/74382.74504)
+@inproceedings{stok89,
+  author    = {L. Stok and G. P. Koster},
+  title     = {From Network to Artwork},
+  booktitle = {Proc. 26th ACM/IEEE Design Automation Conf. (DAC)},
+  year      = {1989},
+  pages     = {686--689},
+  doi       = {10.1145/74382.74504}
+}
+
+% verified: [V-meta] netlist_to_schematic.md Sec. 5 and Sec. 11 (Crossref, DOI 10.1109/43.238032)
+@article{spar93,
+  author  = {S. T. Frezza and S. P. Levitan},
+  title   = {{SPAR}: A Schematic Place and Route System},
+  journal = {IEEE Trans. Comput.-Aided Design Integr. Circuits Syst.},
+  volume  = {12},
+  number  = {7},
+  pages   = {956--973},
+  year    = {1993},
+  doi     = {10.1109/43.238032}
+}
+
+% verified: [V-meta] netlist_to_schematic.md Sec. 1 and Sec. 5 (Crossref); Crossref lists surnames only,
+% initials taken from the authors' 1989 ICCAD paper as in the note (round-2 key leeschem kept)
+@inproceedings{leeschem,
+  author    = {T. D. Lee and L. P. McNamee},
+  title     = {Aesthetic Routing for Transistor Schematics},
+  booktitle = {Proc. IEEE/ACM Int. Conf. Computer-Aided Design (ICCAD)},
+  year      = {1992},
+  pages     = {35--38},
+  doi       = {10.1109/ICCAD.1992.279400}
+}
+
+% verified: [V] netlist_to_schematic.md Sec. 1 and Sec. 2.4 (Crossref; patent US 12,475,291 tables).
+% The same paper is also indexed under IEEE DOI 10.1109/MLCAD55463.2022.9900093 (gt_and_metrics.md Sec. 6).
+@inproceedings{hsulin,
+  author    = {Hung-Yun Hsu and Mark Po-Hung Lin},
+  title     = {Automatic Analog Schematic Diagram Generation based on Building Block Classification and Reinforcement Learning},
+  booktitle = {Proc. ACM/IEEE Workshop on Machine Learning for CAD (MLCAD)},
+  year      = {2022},
+  pages     = {43--48},
+  doi       = {10.1145/3551901.3556486}
+}
+
+% verified: [V] netlist_to_schematic.md Sec. 1 and Sec. 2.1 (Crossref + arXiv HTML); llm_analog_design.md Sec. 0
+@inproceedings{schemato,
+  author    = {Ryoga Matsuo and Stefan Uhlich and Arun Venkitaraman and Andrea Bonetti and Chia-Yu Hsieh and Ali Momeni and Lukas Mauch and Augusto Capone and Eisaku Ohbuchi and Lorenzo Servadei},
+  title     = {{Schemato} -- An {LLM} for Netlist-to-Schematic Conversion},
+  booktitle = {Proc. ACM/IEEE 7th Symp. Machine Learning for CAD (MLCAD)},
+  year      = {2025},
+  pages     = {1--7},
+  doi       = {10.1109/MLCAD65511.2025.11189059}
+}
+
+% verified: [V] netlist_to_schematic.md Sec. 1 and Sec. 2.2 (Crossref; repo github.com/eelab-dev/EEschematic read);
+% llm_analog_design.md Sec. 0
+@inproceedings{eeschematic,
+  author    = {Chang Liu and Danial Chitnis},
+  title     = {{EEschematic}: Multimodal-{LLM} Based {AI} Agent for Schematic Generation of Analog Circuit},
+  booktitle = {Proc. IEEE Int. Symp. Circuits and Systems (ISCAS)},
+  year      = {2026},
+  pages     = {822--826},
+  doi       = {10.1109/ISCAS66217.2026.11562002}
+}
+
+% verified: [V] netlist_to_schematic.md Sec. 1 and Sec. 2.3 (arXiv HTML v1 + repo); arXiv only ([A] in POSITIONING.md)
+@misc{weave,
+  author       = {Senol Gulgonul},
+  title        = {{Weave}: Verified Netlist-to-Schematic Conversion via Layered Graph Layout},
+  howpublished = {arXiv:2607.03835},
+  year         = {2026}
+}
+
+% verified: [V-meta] netlist_to_schematic.md Sec. 6.1 and Sec. 11 (DOI 10.1016/j.jvlc.2013.11.005); round-2 key elk kept
+@article{elk,
+  author  = {Christoph Daniel Schulze and Miro Sp{\"o}nemann and Reinhard {von Hanxleden}},
+  title   = {Drawing Layered Graphs with Port Constraints},
+  journal = {J. Visual Languages \& Computing},
+  volume  = {25},
+  number  = {2},
+  pages   = {89--106},
+  year    = {2014},
+  doi     = {10.1016/j.jvlc.2013.11.005}
+}
+
+% verified: [V] netlist_to_schematic.md Sec. 3 (arXiv + repo github.com/microsoft/SchGen); arXiv only
+@misc{schgen,
+  author       = {Qinpei Luo and Ruichun Ma and Xinyu Zhang and Lili Qiu},
+  title        = {{SchGen}: {PCB} Schematic Generation with Semantic-Grounded Code Representations},
+  howpublished = {arXiv:2605.30345},
+  year         = {2026}
+}
+
+% verified: [V] netlist_to_schematic.md Sec. 3 (arXiv v2 + repo); [V-arXiv] llm_analog_design.md Sec. 8; arXiv only
+@misc{pcbschemagen,
+  author       = {Huanghaohe Zou and Peng Han and Emad Nazerian and Mafu Zhang and Zhicheng Guo and Alex Q. Huang},
+  title        = {{PCBSchemaGen}: Reward-Guided {LLM} Code Synthesis for Printed Circuit Boards ({PCB}) Schematic Design with Structured Verification},
+  howpublished = {arXiv:2602.00510},
+  year         = {2026}
+}
+
+% verified: [V] netlist_to_schematic.md Sec. 3; [V-arXiv] llm_analog_design.md Sec. 8. ICLAD 2026 acceptance is stated
+% only in the arXiv comment ([A] in POSITIONING.md), so the entry cites the preprint.
+@misc{circuitlm,
+  author       = {Khandakar Shakib Al Hasan and Syed Rifat Raiyan and Hasin Mahtab Alvee and Wahid Sadik},
+  title        = {{CircuitLM}: A Multi-Agent {LLM}-Aided Design Framework for Generating Circuit Schematics from Natural Language Prompts},
+  howpublished = {arXiv:2601.04505},
+  year         = {2026}
+}
+
+% ---------------------------------------------------------------- tools (standard references)
+
+% verified: standard tool; official OR-Tools citation for CP-SAT; version pinned in requirements.txt (ortools==9.15.6755)
+@misc{cpsat,
+  author       = {Laurent Perron and Fr{\'e}d{\'e}ric Didier},
+  title        = {{CP-SAT}},
+  organization = {Google},
+  howpublished = {\url{https://developers.google.com/optimization/cp/cp_solver/}},
+  note         = {OR-Tools version 9.15}
+}
+
+% verified: standard tool; official OR-Tools citation (round-2 key ortools kept); version pinned in requirements.txt
+@misc{ortools,
+  author       = {Laurent Perron and Vincent Furnon},
+  title        = {{OR-Tools}},
+  organization = {Google},
+  howpublished = {\url{https://developers.google.com/optimization/}},
+  note         = {Version 9.15}
+}
+
+% verified: standard tool; version from refine-logs/round3/TOOLCHAIN.md Sec. 2 (conda build 3.4.4_558_g6405ac4c,
+% binary reports V3.4.5); GPL-2.0-or-later
+@misc{xschem,
+  author       = {Stefan Schippers},
+  title        = {{Xschem}},
+  howpublished = {\url{https://github.com/StefanSchippers/xschem}},
+  note         = {Version 3.4.4}
+}
+
+% verified: standard tool; version from refine-logs/round3/TOOLCHAIN.md Sec. 2 (netgen 1.5.272, opencircuitdesign.com)
+@misc{netgen,
+  author       = {{Open Circuit Design}},
+  title        = {{Netgen}: Netlist Comparison ({LVS}) Tool},
+  howpublished = {\url{http://opencircuitdesign.com/netgen/}},
+  note         = {Version 1.5.272}
+}
+
+% verified: standard tool; version from refine-logs/round3/TOOLCHAIN.md Sec. 2 (conda-forge ngspice 41); BSD-3-Clause
+@misc{ngspice,
+  author       = {{The ngspice developers}},
+  title        = {{ngspice}: Open-Source Circuit Simulator},
+  howpublished = {\url{https://ngspice.sourceforge.io/}},
+  note         = {Version 41}
+}
+
+% ---------------------------------------------------------------- LLMs for analog design
+
+% verified: [V] llm_analog_design.md Sec. 2.1 and Sec. 13 (AAAI proceedings; repo read)
+@inproceedings{analogcoder,
+  author    = {Yao Lai and Sungyoung Lee and Guojin Chen and Souradip Poddar and Mengkang Hu and David Z. Pan and Ping Luo},
+  title     = {{AnalogCoder}: Analog Circuit Design via Training-Free Code Generation},
+  booktitle = {Proc. AAAI Conf. Artificial Intelligence (AAAI)},
+  volume    = {39},
+  number    = {1},
+  pages     = {379--387},
+  year      = {2025},
+  doi       = {10.1609/aaai.v39i1.32016}
+}
+
+% verified: [V] llm_analog_design.md Sec. 0 and Sec. 2.2 (Crossref, early access; volume/issue not yet assigned)
+@article{analogcoderpro,
+  author  = {Yao Lai and Souradip Poddar and Sungyoung Lee and Guojin Chen and Mengkang Hu and Bei Yu and Ping Luo and David Z. Pan},
+  title   = {{AnalogCoder-Pro}: Unifying Analog Circuit Generation and Optimization via Multi-modal {LLMs}},
+  journal = {IEEE Trans. Comput.-Aided Design Integr. Circuits Syst.},
+  year    = {2026},
+  note    = {Early access},
+  doi     = {10.1109/TCAD.2026.3673493}
+}
+
+% verified: [V] llm_analog_design.md Sec. 3.2 and Sec. 13; [V-meta] gt_and_metrics.md Sec. 1.2 (repo github.com/xz-group/AnalogGenie read)
+@inproceedings{analoggenie,
+  author    = {Jian Gao and Weidong Cao and Junyi Yang and Xuan Zhang},
+  title     = {{AnalogGenie}: A Generative Engine for Automatic Discovery of Analog Circuit Topologies},
+  booktitle = {Proc. Int. Conf. Learning Representations (ICLR)},
+  year      = {2025}
+}
+
+% verified: [V] llm_analog_design.md Sec. 0 and Sec. 2.4 (Crossref)
+@inproceedings{analogxpert,
+  author    = {Haoyi Zhang and Shizhao Sun and Yibo Lin and Runsheng Wang and Jiang Bian},
+  title     = {{AnalogXpert}: Automating Analog Topology Synthesis by Incorporating Circuit Design Expertise into Large Language Models},
+  booktitle = {Proc. Int. Symp. Electronics Design Automation (ISEDA)},
+  pages     = {772--777},
+  year      = {2025},
+  doi       = {10.1109/ISEDA65950.2025.11100627}
+}
+
+% verified: [V] llm_analog_design.md Sec. 4.1 and Sec. 13
+@inproceedings{adollm,
+  author    = {Yuxuan Yin and Yu Wang and Boxun Xu and Peng Li},
+  title     = {{ADO-LLM}: Analog Design {B}ayesian Optimization with In-Context Learning of Large Language Models},
+  booktitle = {Proc. 43rd IEEE/ACM Int. Conf. Computer-Aided Design (ICCAD)},
+  pages     = {1--9},
+  year      = {2024},
+  doi       = {10.1145/3676536.3676816}
+}
+
+% verified: [V] llm_analog_design.md Sec. 4.6 and Sec. 13 (TCAD early access; arXiv HTML read)
+@article{toposizing,
+  author  = {Ziming Wei and Zichen Kong and Yuan Wang and David Z. Pan and Xiyuan Tang},
+  title   = {{TopoSizing}: An {LLM}-aided Framework of Topology-based Understanding and Sizing for {AMS} Circuits},
+  journal = {IEEE Trans. Comput.-Aided Design Integr. Circuits Syst.},
+  year    = {2026},
+  note    = {Early access},
+  doi     = {10.1109/TCAD.2026.3685525}
+}
+
+% verified: [V] llm_analog_design.md Sec. 7 and Sec. 13 (MLCAD 2025; arXiv 2508.19393)
+@inproceedings{genieasi,
+  author    = {Phuoc Pham and Arun Venkitaraman and Chia-Yu Hsieh and Andrea Bonetti and Stefan Uhlich and Markus Leibl and Simon Hofmann and Eisaku Ohbuchi and Lorenzo Servadei and Ulf Schlichtmann and Robert Wille},
+  title     = {{GENIE-ASI}: Generative Instruction and Executable Code for Analog Subcircuit Identification},
+  booktitle = {Proc. ACM/IEEE 7th Symp. Machine Learning for CAD (MLCAD)},
+  year      = {2025},
+  doi       = {10.1109/MLCAD65511.2025.11189126}
+}
+
+% verified: [V-arXiv] llm_analog_design.md Sec. 3.4 and Sec. 13 (arXiv HTML read); "Accepted for MLCAD 2026" is only
+% the arXiv comment ([A] in POSITIONING.md), so the entry cites the preprint
+@misc{spicemixer,
+  author       = {Stefan Uhlich and Ya{\u{g}}{\i}z Gen{\c{c}}er and Andrea Bonetti and Arun Venkitaraman and Chia-Yu Hsieh and Eisaku Ohbuchi and others},
+  title        = {Spicing up Genetic Netlist Generation with {LLMs}},
+  howpublished = {arXiv:2608.23317},
+  year         = {2026}
+}
+
+% ---------------------------------------------------------------- LLM self-correction, verifiers, judges
+
+% verified: [V] multiagent_feedback.md Sec. 3.4 and Sec. 6; llm_analog_design.md Sec. 9 (ICLR 2024; arXiv 2310.01798)
+@inproceedings{selfcorrect,
+  author    = {Jie Huang and Xinyun Chen and Swaroop Mishra and Huaixiu Steven Zheng and Adams Wei Yu and Xinying Song and Denny Zhou},
+  title     = {Large Language Models Cannot Self-Correct Reasoning Yet},
+  booktitle = {Proc. Int. Conf. Learning Representations (ICLR)},
+  year      = {2024}
+}
+
+% verified: [V] multiagent_feedback.md Sec. 3.4 and Sec. 6 (ICLR 2025; arXiv 2402.08115)
+@inproceedings{stechly25,
+  author    = {Kaya Stechly and Karthik Valmeekam and Subbarao Kambhampati},
+  title     = {On the Self-Verification Limitations of Large Language Models on Reasoning and Planning Tasks},
+  booktitle = {Proc. Int. Conf. Learning Representations (ICLR)},
+  year      = {2025}
+}
+
+% verified: [V] multiagent_feedback.md Sec. 3.7 and Sec. 6 (ICML 2024, PMLR 235; arXiv 2402.01817)
+@inproceedings{llmmodulo,
+  author    = {Subbarao Kambhampati and Karthik Valmeekam and Lin Guan and Mudit Verma and Kaya Stechly and Siddhant Bhambri and Lucas Saldyt and Anil Murthy},
+  title     = {{LLMs} Can't Plan, But Can Help Planning in {LLM}-Modulo Frameworks},
+  booktitle = {Proc. 41st Int. Conf. Machine Learning (ICML)},
+  series    = {PMLR},
+  volume    = {235},
+  year      = {2024}
+}
+
+% verified: [V] netlist_to_schematic.md Sec. 3 (arXiv read; surname spelled as on the arXiv listing, flagged [sic]
+% in the note); [V-arXiv] llm_analog_design.md Sec. 6; arXiv only
+@misc{multmodlm,
+  author       = {Dhruv Kulkarni and Sai Manoj {Pudukotai Dinkarrao}},
+  title        = {{MultModLM}: A Multi-Modal Benchmark for Large-Language Model based Hardware Schematic Generation},
+  howpublished = {arXiv:2606.27666},
+  year         = {2026}
+}
+
+% ---------------------------------------------------------------- image-to-netlist readers and data
+
+% verified: [V] netlist_to_schematic.md Sec. 1 (Crossref); llm_analog_design.md Sec. 0
+@inproceedings{amsnet,
+  author    = {Zhuofu Tao and Yichen Shi and Yiru Huo and Rui Ye and Zonghang Li and Li Huang and Chen Wu and Na Bai and Zhiping Yu and Ting-Jung Lin and Lei He},
+  title     = {{AMSNet}: Netlist Dataset for {AMS} Circuits},
+  booktitle = {Proc. IEEE LLM Aided Design Workshop (LAD)},
+  year      = {2024},
+  pages     = {1--5},
+  doi       = {10.1109/LAD62341.2024.10691781}
+}
+
+% verified: [V] netlist_to_schematic.md Sec. 1 and Sec. 4 (Crossref); dataset release status is UNVERIFIED and not claimed
+@inproceedings{amsnet2,
+  author    = {Yichen Shi and Zhuofu Tao and Yuhao Gao and Li Huang and Hongyang Wang and Zhiping Yu and Ting-Jung Lin and Lei He},
+  title     = {{AMSnet} 2.0: A Large {AMS} Database with {AI} Segmentation for Net Detection},
+  booktitle = {Proc. IEEE Int. Conf. LLM-Aided Design (ICLAD)},
+  year      = {2025},
+  pages     = {242--248},
+  doi       = {10.1109/ICLAD65226.2025.00014}
+}
+
+% verified: [V] netlist_to_schematic.md Sec. 1 and Sec. 4 (arXiv v5 + local repo clone); still arXiv only, no venue found
+@misc{masalachai,
+  author       = {Jitendra Bhandari and Vineet Bhat and Yuheng He and Hamed Rahmani and Siddharth Garg and Ramesh Karri},
+  title        = {{Masala-CHAI}: A Large-Scale {SPICE} Netlist Dataset for Analog Circuits by Harnessing {AI}},
+  howpublished = {arXiv:2411.14299},
+  year         = {2024}
+}
+
+% verified: [V] netlist_to_schematic.md Sec. 1 and Sec. 4 (Crossref + repo github.com/LAD021/ci2n_datasets)
+@inproceedings{image2net,
+  author    = {Haohang Xu and Chengjie Liu and Qihang Wang and Wenhao Huang and Yongjian Xu and Weiyu Chen and Anlan Peng and Zhijun Li and Bo Li and Lei Qi and Jun Yang and Yuan Du and Li Du},
+  title     = {{Image2Net}: Datasets, Benchmark and Hybrid Framework to Convert Analog Circuit Diagrams into Netlists},
+  booktitle = {Proc. Int. Symp. Electronics Design Automation (ISEDA)},
+  year      = {2025},
+  pages     = {807--816},
+  doi       = {10.1109/ISEDA65950.2025.11100581}
+}
+
+% verified: [V] netlist_to_schematic.md Sec. 1 and Sec. 4 (Crossref + NVIDIA page + repo)
+@inproceedings{netlistify,
+  author    = {Chun-Yen Huang and Hsuan-I Chen and Hao-Wen Ho and Pei-Hsin Kang and Mark Po-Hung Lin and Wen-Hao Liu and Haoxing Ren},
+  title     = {{Netlistify}: Transforming Circuit Schematics into Netlists with Deep Learning},
+  booktitle = {Proc. ACM/IEEE 7th Symp. Machine Learning for CAD (MLCAD)},
+  year      = {2025},
+  pages     = {1--8},
+  doi       = {10.1109/MLCAD65511.2025.11189145}
+}
+
+% verified: [V-meta] gt_and_metrics.md Sec. 1.2 and Sec. 4 (DOI); author list and pages reused from the round-2
+% paper/refs.bib entry (round-2 key align kept)
+@inproceedings{align,
+  author    = {Kishor Kunal and Meghna Madhusudan and Arvind K. Sharma and Wenbin Xu and Steven M. Burns and Ramesh Harjani and Jiang Hu and Desmond A. Kirkpatrick and Sachin S. Sapatnekar},
+  title     = {{ALIGN}: Open-Source Analog Layout Automation from the Ground Up},
+  booktitle = {Proc. 56th Annual Design Automation Conf. (DAC)},
+  year      = {2019},
+  pages     = {77:1--77:4},
+  doi       = {10.1145/3316781.3323471}
+}
+
+% verified: [V] gt_and_metrics.md Sec. 1.2 and Sec. 4 (text read; DOI). Volume/pages not in the note, so omitted
+@article{dhar21align,
+  author  = {Tonmoy Dhar and others},
+  title   = {{ALIGN}: A System for Automating Analog Layout},
+  journal = {IEEE Design \& Test},
+  year    = {2021},
+  doi     = {10.1109/MDAT.2020.3042177}
+}
+
+% ---------------------------------------------------------------- comparing drawings with references
+
+% verified: [V] netlist_to_schematic.md Sec. 6.2 (full text read) and Sec. 11; gt_and_metrics.md Sec. 6
+@article{hola,
+  author  = {Steve Kieffer and Tim Dwyer and Kim Marriott and Michael Wybrow},
+  title   = {{HOLA}: Human-like Orthogonal Network Layout},
+  journal = {IEEE Trans. Vis. Comput. Graphics},
+  volume  = {22},
+  number  = {1},
+  pages   = {349--358},
+  year    = {2016},
+  doi     = {10.1109/TVCG.2015.2467451}
+}
+
+% verified: [V] gt_and_metrics.md Sec. 2.1 (full text read) and Sec. 6
+@article{bridgeman02,
+  author  = {Stina Bridgeman and Roberto Tamassia},
+  title   = {A User Study in Similarity Measures for Graph Drawing},
+  journal = {J. Graph Algorithms Appl.},
+  volume  = {6},
+  number  = {3},
+  pages   = {225--254},
+  year    = {2002},
+  doi     = {10.7155/jgaa.00053}
+}
+
+% verified: [V-meta] gt_and_metrics.md Sec. 2.1 and Sec. 6 (issue number 2 from Sec. 2.1)
+@article{misue95,
+  author  = {Kazuo Misue and Peter Eades and Wei Lai and Kozo Sugiyama},
+  title   = {Layout Adjustment and the Mental Map},
+  journal = {J. Visual Languages \& Computing},
+  volume  = {6},
+  number  = {2},
+  pages   = {183--210},
+  year    = {1995},
+  doi     = {10.1006/jvlc.1995.1010}
+}
+
+% verified: [V-meta + abstract] gt_and_metrics.md Sec. 2.2 and Sec. 6; netlist_to_schematic.md Sec. 6.2 and Sec. 11
+@article{purchase12,
+  author  = {H. C. Purchase and C. Pilcher and B. Plimmer},
+  title   = {Graph Drawing Aesthetics---Created by Users, Not Algorithms},
+  journal = {IEEE Trans. Vis. Comput. Graphics},
+  volume  = {18},
+  number  = {1},
+  pages   = {81--92},
+  year    = {2012},
+  doi     = {10.1109/TVCG.2010.269}
+}
+
+% verified: listed in gt_and_metrics.md Sec. 6 (verified-entries BibTeX); pages from the round-2 paper/refs.bib entry
+% (round-2 key purchase97 kept)
+@inproceedings{purchase97,
+  author    = {Helen C. Purchase},
+  title     = {Which Aesthetic has the Greatest Effect on Human Understanding?},
+  booktitle = {Graph Drawing (GD 1997)},
+  series    = {LNCS},
+  volume    = {1353},
+  pages     = {248--261},
+  year      = {1997},
+  doi       = {10.1007/3-540-63938-1_67}
+}
+
+% verified: listed in gt_and_metrics.md Sec. 6 (verified-entries BibTeX, DOI); Sec. 2.4 calls it a classic not
+% re-read in that session; standard statistical reference (defines tau-b with ties)
+@article{kendall45,
+  author  = {M. G. Kendall},
+  title   = {The Treatment of Ties in Ranking Problems},
+  journal = {Biometrika},
+  volume  = {33},
+  number  = {3},
+  pages   = {239--251},
+  year    = {1945},
+  doi     = {10.1093/biomet/33.3.239}
+}
+
+% verified: listed in gt_and_metrics.md Sec. 6 (verified-entries BibTeX, DOI); Sec. 2.4 calls it a classic not
+% re-read in that session; standard statistical reference. Volume/number/pages are the standard record, not in the note.
+@article{hubert85,
+  author  = {Lawrence Hubert and Phipps Arabie},
+  title   = {Comparing Partitions},
+  journal = {J. Classification},
+  volume  = {2},
+  number  = {1},
+  pages   = {193--218},
+  year    = {1985},
+  doi     = {10.1007/BF01908075}
+}
+
+% ---------------------------------------------------------------- textbooks (standard references)
+
+% verified: standard textbook; 2nd edition named as the source of AnalogGenie ids 1-444 in gt_and_metrics.md Sec. 0.
+% Do not cite it as a source of explicit drawing rules (gt_and_metrics.md Sec. 2.3 marks that UNVERIFIED).
+@book{razavi,
+  author    = {Behzad Razavi},
+  title     = {Design of Analog {CMOS} Integrated Circuits},
+  edition   = {2nd},
+  publisher = {McGraw-Hill Education},
+  address   = {New York, NY},
+  year      = {2017}
+}
+
+% verified: standard textbook (successor of Johns & Martin, 1997); not discussed in the round-4 notes
+@book{carusone,
+  author    = {Tony {Chan Carusone} and David A. Johns and Kenneth W. Martin},
+  title     = {Analog Integrated Circuit Design},
+  edition   = {2nd},
+  publisher = {Wiley},
+  address   = {Hoboken, NJ},
+  year      = {2012}
+}

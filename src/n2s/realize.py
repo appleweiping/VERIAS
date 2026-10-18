@@ -546,14 +546,35 @@ def realize(c: Circuit, pl: Placement, st: Structures, label_nets=(), port_nets=
             continue
         snapshot = set(blocked)
         new = []
+        keep_port = net in port_nets and getattr(rep, "label_port", "drop") == "keep" and rep.ports != "label"
+        port_term = None
+        if keep_port:                       # round 4: one pin of a labelled port net takes the port terminal
+            ts = terms[k_net(net)]
+            cls = (port_classes or {}).get(net) or classify_port(net)
+            if cls == "out":
+                anchor = max(ts, key=lambda t: (t.escape == "R", t.cell[0]))
+            else:
+                anchor = min(ts, key=lambda t: (t.escape != "L", t.cell[0]))
+            side = anchor.escape if anchor.escape in ("L", "R") else ("R" if cls == "out" else "L")
+            pinst = _place_port(sch, anchor, net, side, blocked, avoid(net),
+                                sym=LIB[PORT_DIR.get(port_dir.get(net), "port")])
+            if pinst is not None:
+                if port_dir.get(net):
+                    pinst.attrs["n2s_dir"] = port_dir[net]
+                port_term = (anchor, pinst)
         for t in terms[k_net(net)]:
+            if port_term is not None and t is port_term[0]:
+                continue
             lab = _place_label(sch, t, net, blocked, avoid(net))
             if lab is None:
                 break
             new.append((t, lab))
-        if len(new) < len(terms[k_net(net)]):
+        need = len(terms[k_net(net)]) - (1 if port_term is not None else 0)
+        if len(new) < need:
             for _, lab in new:
                 sch.insts.pop(lab.id, None)
+            if port_term is not None:
+                sch.insts.pop(port_term[1].id, None)
             blocked.clear()
             blocked.update(snapshot)
             sch.meta.setdefault("label_rollbacks", []).append(net)
@@ -563,6 +584,11 @@ def realize(c: Circuit, pl: Placement, st: Structures, label_nets=(), port_nets=
         terms.pop(k_net(net))
         for i, (t, lab) in enumerate(new):
             terms[k_lab(net, i)] = [t, label_terminal(lab, t, k_lab(net, i))]
+        if port_term is not None:           # the anchor pin is wired to the port terminal; labels join by name
+            anchor, pinst = port_term
+            pt = Terminal(net, _cell(pinst.pin_xy("t")), "L" if pinst.flipH else "R", ("pin", pinst.id, "t"))
+            terms[k_lab(net, len(new))] = [anchor, pt]
+            sch.meta.setdefault("label_ports_kept", []).append(net)
 
     # ---------------------------------------------------------------- containers (boxes before routing)
     conts, regions = None, None

@@ -1,0 +1,179 @@
+{
+ "source": "llm_k",
+ "model": "claude-opus-5-5",
+ "variant": "k",
+ "prompt_sha256": "3b16c2a21a92930fcadb06c6d0939ae571a52295a431098e3f577b53fed0208e",
+ "cid": "al_five_transistor_ota",
+ "response": "```json\n{\n  \"function\": \"Differential pair with active PMOS current-mirror load\",\n  \"rails\": {\n    \"supply\": [\"vdd\"],\n    \"ground\": [\"vss\"]\n  },\n  \"port_roles\": {\n    \"vdd\": \"supply\",\n    \"vss\": \"ground\",\n    \"vin\": \"signal_in\",\n    \"vip\": \"signal_in\",\n    \"von\": \"signal_out\",\n    \"vbias\": \"bias\"\n  },\n  \"groups\": [\n    {\n      \"id\": \"G1\",\n      \"name\": \"differential_pair\",\n      \"devices\": [\"mn2\", \"mn3\"]\n    },\n    {\n      \"id\": \"G2\",\n      \"name\": \"tail_current\",\n      \"devices\": [\"mn1\"]\n    },\n    {\n      \"id\": \"G3\",\n      \"name\": \"pmos_load\",\n      \"devices\": [\"mp4\", \"mp5\"]\n    }\n  ],\n  \"pairs\": [\n    [\"mn2\", \"mn3\"],\n    [\"mp4\", \"mp5\"]\n  ],\n  \"axis_groups\": [\n    [\"G1\", \"G2\", \"G3\"]\n  ],\n  \"relations\": [\n    [\"G3\", \"above\", \"G1\"],\n    [\"G1\", \"above\", \"G2\"]\n  ],\n  \"port_sides\": {\n    \"vin\": \"left\",\n    \"vip\": \"right\",\n    \"von\": \"left\"\n  },\n  \"label_nets\": [\"vbias\"]\n}\n```",
+ "usage": {
+  "in": 3023,
+  "out": 564
+ },
+ "response_model": "claude-opus-5-5",
+ "finish_reason": "stop",
+ "cached": false,
+ "raw": {
+  "function": "Differential pair with active PMOS current-mirror load",
+  "rails": {
+   "supply": [
+    "vdd"
+   ],
+   "ground": [
+    "vss"
+   ]
+  },
+  "port_roles": {
+   "vdd": "supply",
+   "vss": "ground",
+   "vin": "signal_in",
+   "vip": "signal_in",
+   "von": "signal_out",
+   "vbias": "bias"
+  },
+  "groups": [
+   {
+    "id": "G1",
+    "name": "differential_pair",
+    "devices": [
+     "mn2",
+     "mn3"
+    ]
+   },
+   {
+    "id": "G2",
+    "name": "tail_current",
+    "devices": [
+     "mn1"
+    ]
+   },
+   {
+    "id": "G3",
+    "name": "pmos_load",
+    "devices": [
+     "mp4",
+     "mp5"
+    ]
+   }
+  ],
+  "pairs": [
+   [
+    "mn2",
+    "mn3"
+   ],
+   [
+    "mp4",
+    "mp5"
+   ]
+  ],
+  "axis_groups": [
+   [
+    "G1",
+    "G2",
+    "G3"
+   ]
+  ],
+  "relations": [
+   [
+    "G3",
+    "above",
+    "G1"
+   ],
+   [
+    "G1",
+    "above",
+    "G2"
+   ]
+  ],
+  "port_sides": {
+   "vin": "left",
+   "vip": "right",
+   "von": "left"
+  },
+  "label_nets": [
+   "vbias"
+  ]
+ },
+ "intent": {
+  "axis_groups": [
+   [
+    "G1",
+    "G2",
+    "G3"
+   ]
+  ],
+  "function": "Differential pair with active PMOS current-mirror load",
+  "ground": [
+   "vss"
+  ],
+  "groups": [
+   {
+    "devices": [
+     "mn2",
+     "mn3"
+    ],
+    "id": "G1",
+    "name": "differential_pair"
+   },
+   {
+    "devices": [
+     "mn1"
+    ],
+    "id": "G2",
+    "name": "tail_current"
+   },
+   {
+    "devices": [
+     "mp4",
+     "mp5"
+    ],
+    "id": "G3",
+    "name": "pmos_load"
+   }
+  ],
+  "label_nets": [
+   "vbias"
+  ],
+  "pairs": [
+   [
+    "mn2",
+    "mn3"
+   ],
+   [
+    "mp4",
+    "mp5"
+   ]
+  ],
+  "port_roles": {
+   "vbias": "bias",
+   "vdd": "supply",
+   "vin": "signal_in",
+   "vip": "signal_in",
+   "von": "signal_out",
+   "vss": "ground"
+  },
+  "port_sides": {
+   "vin": "left",
+   "vip": "right",
+   "von": "left"
+  },
+  "relations": [
+   [
+    "G3",
+    "above",
+    "G1"
+   ],
+   [
+    "G1",
+    "above",
+    "G2"
+   ]
+  ],
+  "repairs": [],
+  "source": "llm_k",
+  "supply": [
+   "vdd"
+  ]
+ },
+ "repairs": [],
+ "status": "ok"
+}

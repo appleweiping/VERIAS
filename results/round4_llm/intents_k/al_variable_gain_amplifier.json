@@ -1,0 +1,321 @@
+{
+ "source": "llm_k",
+ "model": "claude-opus-5-5",
+ "variant": "k",
+ "prompt_sha256": "3ede749a8feba3efd71346d23501d2a350136b03cd19fd70a3c755c5455bf3cd",
+ "cid": "al_variable_gain_amplifier",
+ "response": "```json\n{\n  \"function\": \"Variable-gain amplifier with four switchable differential pairs\",\n  \"rails\": {\n    \"supply\": [\"vps\"],\n    \"ground\": [\"vgnd\"]\n  },\n  \"port_roles\": {\n    \"vps\": \"supply\",\n    \"vgnd\": \"ground\",\n    \"vin1\": \"signal_in\",\n    \"vin2\": \"signal_in\",\n    \"vout_vga1\": \"signal_out\",\n    \"vout_vga2\": \"signal_out\",\n    \"vmirror_vga\": \"bias\",\n    \"s0\": \"clock\",\n    \"s1\": \"clock\",\n    \"s2\": \"clock\",\n    \"s3\": \"clock\"\n  },\n  \"groups\": [\n    {\n      \"id\": \"G1\",\n      \"name\": \"bias_reference\",\n      \"devices\": [\"M03\"]\n    },\n    {\n      \"id\": \"G2\",\n      \"name\": \"diff_pair_0\",\n      \"devices\": [\"M00\", \"M01\", \"M02\", \"Msw0\"]\n    },\n    {\n      \"id\": \"G3\",\n      \"name\": \"diff_pair_1\",\n      \"devices\": [\"M10\", \"M11\", \"M12\", \"Msw1\"]\n    },\n    {\n      \"id\": \"G4\",\n      \"name\": \"diff_pair_2\",\n      \"devices\": [\"M20\", \"M21\", \"M22\", \"Msw2\"]\n    },\n    {\n      \"id\": \"G5\",\n      \"name\": \"diff_pair_3\",\n      \"devices\": [\"M30\", \"M31\", \"M32\", \"Msw3\"]\n    },\n    {\n      \"id\": \"G6\",\n      \"name\": \"resistive_loads\",\n      \"devices\": [\"R5\", \"R6\"]\n    }\n  ],\n  \"pairs\": [\n    [\"M00\", \"M01\"],\n    [\"M10\", \"M11\"],\n    [\"M20\", \"M21\"],\n    [\"M30\", \"M31\"],\n    [\"R5\", \"R6\"]\n  ],\n  \"axis_groups\": [\n    [\"G2\", \"G3\", \"G4\", \"G5\", \"G6\"]\n  ],\n  \"relations\": [\n    [\"G6\", \"above\", \"G2\"],\n    [\"G3\", \"above\", \"G2\"],\n    [\"G4\", \"above\", \"G3\"],\n    [\"G5\", \"above\", \"G4\"],\n    [\"G1\", \"left_of\", \"G2\"]\n  ],\n  \"port_sides\": {\n    \"vin1\": \"left\",\n    \"vin2\": \"left\",\n    \"vout_vga1\": \"right\",\n    \"vout_vga2\": \"right\"\n  },\n  \"label_nets\": [\"vmirror_vga\", \"s0\", \"s1\", \"s2\", \"s3\"]\n}\n```",
+ "usage": {
+  "in": 4029,
+  "out": 1088
+ },
+ "response_model": "claude-opus-5-5",
+ "finish_reason": "stop",
+ "cached": false,
+ "raw": {
+  "function": "Variable-gain amplifier with four switchable differential pairs",
+  "rails": {
+   "supply": [
+    "vps"
+   ],
+   "ground": [
+    "vgnd"
+   ]
+  },
+  "port_roles": {
+   "vps": "supply",
+   "vgnd": "ground",
+   "vin1": "signal_in",
+   "vin2": "signal_in",
+   "vout_vga1": "signal_out",
+   "vout_vga2": "signal_out",
+   "vmirror_vga": "bias",
+   "s0": "clock",
+   "s1": "clock",
+   "s2": "clock",
+   "s3": "clock"
+  },
+  "groups": [
+   {
+    "id": "G1",
+    "name": "bias_reference",
+    "devices": [
+     "M03"
+    ]
+   },
+   {
+    "id": "G2",
+    "name": "diff_pair_0",
+    "devices": [
+     "M00",
+     "M01",
+     "M02",
+     "Msw0"
+    ]
+   },
+   {
+    "id": "G3",
+    "name": "diff_pair_1",
+    "devices": [
+     "M10",
+     "M11",
+     "M12",
+     "Msw1"
+    ]
+   },
+   {
+    "id": "G4",
+    "name": "diff_pair_2",
+    "devices": [
+     "M20",
+     "M21",
+     "M22",
+     "Msw2"
+    ]
+   },
+   {
+    "id": "G5",
+    "name": "diff_pair_3",
+    "devices": [
+     "M30",
+     "M31",
+     "M32",
+     "Msw3"
+    ]
+   },
+   {
+    "id": "G6",
+    "name": "resistive_loads",
+    "devices": [
+     "R5",
+     "R6"
+    ]
+   }
+  ],
+  "pairs": [
+   [
+    "M00",
+    "M01"
+   ],
+   [
+    "M10",
+    "M11"
+   ],
+   [
+    "M20",
+    "M21"
+   ],
+   [
+    "M30",
+    "M31"
+   ],
+   [
+    "R5",
+    "R6"
+   ]
+  ],
+  "axis_groups": [
+   [
+    "G2",
+    "G3",
+    "G4",
+    "G5",
+    "G6"
+   ]
+  ],
+  "relations": [
+   [
+    "G6",
+    "above",
+    "G2"
+   ],
+   [
+    "G3",
+    "above",
+    "G2"
+   ],
+   [
+    "G4",
+    "above",
+    "G3"
+   ],
+   [
+    "G5",
+    "above",
+    "G4"
+   ],
+   [
+    "G1",
+    "left_of",
+    "G2"
+   ]
+  ],
+  "port_sides": {
+   "vin1": "left",
+   "vin2": "left",
+   "vout_vga1": "right",
+   "vout_vga2": "right"
+  },
+  "label_nets": [
+   "vmirror_vga",
+   "s0",
+   "s1",
+   "s2",
+   "s3"
+  ]
+ },
+ "intent": {
+  "axis_groups": [
+   [
+    "G2",
+    "G3",
+    "G4",
+    "G5",
+    "G6"
+   ]
+  ],
+  "function": "Variable-gain amplifier with four switchable differential pairs",
+  "ground": [
+   "vgnd"
+  ],
+  "groups": [
+   {
+    "devices": [
+     "M03"
+    ],
+    "id": "G1",
+    "name": "bias_reference"
+   },
+   {
+    "devices": [
+     "M00",
+     "M01",
+     "M02",
+     "Msw0"
+    ],
+    "id": "G2",
+    "name": "diff_pair_0"
+   },
+   {
+    "devices": [
+     "M10",
+     "M11",
+     "M12",
+     "Msw1"
+    ],
+    "id": "G3",
+    "name": "diff_pair_1"
+   },
+   {
+    "devices": [
+     "M20",
+     "M21",
+     "M22",
+     "Msw2"
+    ],
+    "id": "G4",
+    "name": "diff_pair_2"
+   },
+   {
+    "devices": [
+     "M30",
+     "M31",
+     "M32",
+     "Msw3"
+    ],
+    "id": "G5",
+    "name": "diff_pair_3"
+   },
+   {
+    "devices": [
+     "R5",
+     "R6"
+    ],
+    "id": "G6",
+    "name": "resistive_loads"
+   }
+  ],
+  "label_nets": [
+   "s0",
+   "s1",
+   "s2",
+   "s3",
+   "vmirror_vga"
+  ],
+  "pairs": [
+   [
+    "M00",
+    "M01"
+   ],
+   [
+    "M10",
+    "M11"
+   ],
+   [
+    "M20",
+    "M21"
+   ],
+   [
+    "M30",
+    "M31"
+   ],
+   [
+    "R5",
+    "R6"
+   ]
+  ],
+  "port_roles": {
+   "s0": "clock",
+   "s1": "clock",
+   "s2": "clock",
+   "s3": "clock",
+   "vgnd": "ground",
+   "vin1": "signal_in",
+   "vin2": "signal_in",
+   "vmirror_vga": "bias",
+   "vout_vga1": "signal_out",
+   "vout_vga2": "signal_out",
+   "vps": "supply"
+  },
+  "port_sides": {
+   "vin1": "left",
+   "vin2": "left",
+   "vout_vga1": "right",
+   "vout_vga2": "right"
+  },
+  "relations": [
+   [
+    "G6",
+    "above",
+    "G2"
+   ],
+   [
+    "G3",
+    "above",
+    "G2"
+   ],
+   [
+    "G4",
+    "above",
+    "G3"
+   ],
+   [
+    "G5",
+    "above",
+    "G4"
+   ],
+   [
+    "G1",
+    "left_of",
+    "G2"
+   ]
+  ],
+  "repairs": [],
+  "source": "llm_k",
+  "supply": [
+   "vps"
+  ]
+ },
+ "repairs": [],
+ "status": "ok"
+}

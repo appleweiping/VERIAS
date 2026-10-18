@@ -80,6 +80,10 @@ class Repr:
     """Representation levels of one realization (I5 §5.3, §5.4.6)."""
     rails: str = "stub"             # stub (round 2) | routed | free
     ports: str = "terminal"         # terminal (round 2) | label
+    # a port net drawn by name labels: 'drop' (round 2/3: the net keeps only its labels, no port terminal) | 'keep'
+    # (round 4: one pin of the net takes the port terminal, the others take labels; connected by name, so a native
+    # netlister sees the subcircuit pin)
+    label_port: str = "drop"
     pitch_ladder: bool = True       # agent.PITCH_LADDER retries
     # Round 2 draws every signal net as labels in the last ladder rungs (agent._realize_intent); I5's factorial cells
     # switch it off explicitly to keep L controlled. Default True = round-2 behaviour (I5 §5.3 lists False as the

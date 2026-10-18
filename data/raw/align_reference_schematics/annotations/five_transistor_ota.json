@@ -1,0 +1,440 @@
+{
+  "circuit": "five_transistor_ota",
+  "image": "E:\\DAC_ANCHOR\\Netlist2Schematic\\data\\raw\\align_reference_schematics\\images_cdb\\five_transistor_ota.png",
+  "image_px": [
+    760,
+    743
+  ],
+  "coordinate_convention": "pixels, origin top-left, y grows downward",
+  "devices": [
+    {
+      "drawn_name": "M2",
+      "netlist_name": "mn1",
+      "netlist_kind": "nmos",
+      "glyph": "mos_transistor",
+      "absorbed_into": null,
+      "center": [
+        439,
+        546
+      ],
+      "bbox": [
+        417,
+        517,
+        461,
+        575
+      ],
+      "gate_side": "left",
+      "source_toward": "down",
+      "label_side": "right"
+    },
+    {
+      "drawn_name": "M4",
+      "netlist_name": "mn2",
+      "netlist_kind": "nmos",
+      "glyph": "mos_transistor",
+      "absorbed_into": null,
+      "center": [
+        590,
+        405
+      ],
+      "bbox": [
+        568,
+        376,
+        612,
+        434
+      ],
+      "gate_side": "right",
+      "source_toward": "down",
+      "label_side": "left"
+    },
+    {
+      "drawn_name": "M3",
+      "netlist_name": "mn3",
+      "netlist_kind": "nmos",
+      "glyph": "mos_transistor",
+      "absorbed_into": null,
+      "center": [
+        301,
+        405
+      ],
+      "bbox": [
+        280,
+        376,
+        323,
+        434
+      ],
+      "gate_side": "left",
+      "source_toward": "down",
+      "label_side": "right"
+    },
+    {
+      "drawn_name": "M6",
+      "netlist_name": "mp4",
+      "netlist_kind": "pmos",
+      "glyph": "mos_transistor",
+      "absorbed_into": null,
+      "center": [
+        549,
+        168
+      ],
+      "bbox": [
+        527,
+        138,
+        571,
+        197
+      ],
+      "gate_side": "left",
+      "source_toward": "up",
+      "label_side": "right"
+    },
+    {
+      "drawn_name": "M5",
+      "netlist_name": "mp5",
+      "netlist_kind": "pmos",
+      "glyph": "mos_transistor",
+      "absorbed_into": null,
+      "center": [
+        342,
+        168
+      ],
+      "bbox": [
+        321,
+        138,
+        364,
+        197
+      ],
+      "gate_side": "right",
+      "source_toward": "up",
+      "label_side": "left"
+    }
+  ],
+  "abstract_symbols": [],
+  "external_elements": [
+    {
+      "kind": "nmos_diode_bias_reference",
+      "net": "vbias",
+      "center": [
+        122,
+        546
+      ],
+      "note": "Drawn M1: the unmatched drawn device. It has no counterpart in the 5-device ALIGN netlist, where vbias is a subckt port; it corresponds to xn3 in images_cdb/cdb_five_transistor_OTA.sp. bbox [101,517,144,575], channel x~129, gate plate x~143 (gate on the right), label 'M1' to the left at ~(61,511). Diode-connected: drain lead y=518 -> x=102 up to the tie y=463 (x 101..199) -> x=198 down to the shared gate line y=546 (x 142..420) that also drives mn1's gate plate (x=418). Source lead y=573 -> x=102 down to the vss wire y=601. Same row as mn1 with gates facing each other (input side of the bias mirror)."
+    },
+    {
+      "kind": "current_source",
+      "net": "vbias",
+      "center": [
+        102,
+        202
+      ],
+      "note": "Ideal current source: circle bbox [76,176,128,228] with a downward arrow on the far-left vertical x=102. Top lead to the vdd rail (y=100); bottom lead down x=102 to M1's drain / vbias node (y=463..518). Reference current for the M1->mn1 mirror. In neither the ALIGN netlist nor the cdb netlist (cdb exposes id_ota as a port)."
+    },
+    {
+      "kind": "capacitor_load",
+      "net": "von",
+      "center": [
+        686,
+        297
+      ],
+      "note": "Load capacitor hung off the output branch y=271 (x 568..687) at node index '4'. Plates y~291 and y~302 (x 665..708); bottom lead x=686 down to its own ground symbol (bars y=367/374/381, centre (686,374)). Not in the ALIGN or cdb netlists."
+    }
+  ],
+  "ports": [
+    {
+      "net": "vip",
+      "side": "left",
+      "anchor": [
+        211,
+        405
+      ],
+      "drawn_as": "pin_stub"
+    },
+    {
+      "net": "vin",
+      "side": "right",
+      "anchor": [
+        680,
+        405
+      ],
+      "drawn_as": "pin_stub"
+    },
+    {
+      "net": "von",
+      "side": "right",
+      "anchor": [
+        686,
+        271
+      ],
+      "drawn_as": "pin_stub"
+    },
+    {
+      "net": "vdd",
+      "side": "top",
+      "anchor": [
+        446,
+        45
+      ],
+      "drawn_as": "none"
+    },
+    {
+      "net": "vss",
+      "side": "bottom",
+      "anchor": [
+        288,
+        663
+      ],
+      "drawn_as": "none"
+    },
+    {
+      "net": "vbias",
+      "side": "left",
+      "anchor": [
+        198,
+        546
+      ],
+      "drawn_as": "none"
+    }
+  ],
+  "rails": [
+    {
+      "net": "vdd",
+      "drawn_as": "tee_symbol",
+      "positions": [
+        [
+          446,
+          45
+        ]
+      ],
+      "summary": "top"
+    },
+    {
+      "net": "vss",
+      "drawn_as": "ground_symbol",
+      "positions": [
+        [
+          288,
+          670
+        ],
+        [
+          686,
+          374
+        ]
+      ],
+      "summary": "bottom"
+    }
+  ],
+  "net_presentation": [
+    {
+      "net": "vdd",
+      "style": "wire_and_label",
+      "note": "The label is the blue numeric node index '2' at (583,78), not a name. One continuous top rail y=100 (x 101..571) feeds the mp5/mp4 sources (x=322, x=569) and the external current source (x=102). A tee supply symbol (bar y~44, x 417..474) sits on stub x=446 (y 43..101) on the symmetry axis. No 'vdd' text."
+    },
+    {
+      "net": "vss",
+      "style": "wire_and_label",
+      "note": "The label is the blue node index '1' at (82,601), not a name. Bottom wire y=601 (x 101..461) joins mn1's source (x=459) and external M1's source (x=102). Ground symbol on stub x=288 (y 601..663), bars y=663/670/677. A second ground symbol at (686,374), not wired to this rail, serves only the external load capacitor. NMOS bulks are implicit (3-terminal symbols)."
+    },
+    {
+      "net": "tail",
+      "style": "wire_and_label",
+      "note": "The label is the blue node index '3' at (597,475). Horizontal wire y=477 (x 321..571) joins the mn3 (x=322) and mn2 (x=569) sources; mn1's drain lead rises at x=459 (y 476..520) to meet it."
+    },
+    {
+      "net": "vop",
+      "style": "wire_and_label",
+      "note": "The label is the blue node index '5' at (294,257). Left vertical x=322 runs from the mp5 drain (y~195) to the mn3 drain (y~377). Diode tie y=248 (x 321..419), then x=418 up to the PMOS gate line y=168 (x 362..530) that drives the mp5 and mp4 gates. Internal diode node despite the ALIGN name."
+    },
+    {
+      "net": "von",
+      "style": "wire_and_label",
+      "note": "The label is the blue node index '4' at (707,257). Right vertical x=569 runs from the mp4 drain (y~195) to the mn2 drain (y~377); output branch y=271 runs right to x=687, where the external load capacitor hangs."
+    },
+    {
+      "net": "vbias",
+      "style": "wire",
+      "note": "Unlabelled and fully wired: shared NMOS gate line y=546 (x 142..420) from external diode M1's gate to mn1's gate plate, plus the diode tie x=198 / y=463 (x 101..199) and the current-source lead on x=102. Not presented as a port."
+    },
+    {
+      "net": "vin",
+      "style": "wire",
+      "note": "Unlabelled open gate stub of mn2 (drawn M4) going right, y=405, x 610..680. Identity from connectivity: gate of the device whose drain is node 4 (von)."
+    },
+    {
+      "net": "vip",
+      "style": "wire",
+      "note": "Unlabelled open gate stub of mn3 (drawn M3) going left, y=405, x 211..282. Identity from connectivity: gate of the device whose drain is node 5 (vop)."
+    }
+  ],
+  "symmetry": [
+    {
+      "axis": "vertical",
+      "coord": 446,
+      "pairs": [
+        [
+          "mn3",
+          "mn2"
+        ],
+        [
+          "mp5",
+          "mp4"
+        ]
+      ],
+      "self_symmetric": [
+        "mn1"
+      ]
+    }
+  ],
+  "rows": [
+    [
+      "mp5",
+      "mp4"
+    ],
+    [
+      "mn3",
+      "mn2"
+    ],
+    [
+      "mn1"
+    ]
+  ],
+  "columns": [
+    [
+      "mp5",
+      "mn3"
+    ],
+    [
+      "mn1"
+    ],
+    [
+      "mp4",
+      "mn2"
+    ]
+  ],
+  "groups": [
+    {
+      "name": "pmos_mirror_load",
+      "function": "current-mirror active load: mp5 diode-connected (gate=drain=vop), mp4 mirror output driving von",
+      "devices": [
+        "mp5",
+        "mp4"
+      ],
+      "drawn_box": false
+    },
+    {
+      "name": "input_diff_pair",
+      "function": "NMOS differential input pair sharing the tail node; mn3 (vip) on the left/diode side, mn2 (vin) on the right/output side",
+      "devices": [
+        "mn3",
+        "mn2"
+      ],
+      "drawn_box": false
+    },
+    {
+      "name": "tail_current_source",
+      "function": "NMOS tail current sink; mirror output of the external diode M1, which is fed by the external ideal current source (bias column at far left)",
+      "devices": [
+        "mn1"
+      ],
+      "drawn_box": false
+    }
+  ],
+  "signal_flow": {
+    "inputs_side": "left and right at mid-height (vip stub from the left into mn3, vin stub from the right into mn2, both at y=405)",
+    "outputs_side": "right (von branch y=271 on the upper right, between the PMOS row and the input-pair row, running to the external load capacitor)",
+    "direction": "vertical supply-to-ground stack in three tiers (PMOS mirror on top, NMOS pair in the middle, tail at the bottom); inputs enter laterally from both sides toward the centre; output leaves to the right",
+    "notes": "Classic textbook 5T OTA. Device placement is mirror-symmetric about x~446 (through the vdd tee), but the nets are not (diode tie on the left only, output on the right). The bias reference (current source + diode M1) is an extra far-left column outside the symmetric core. It is tied to mn1 by a long straight gate line y=546, which pulls mn1 slightly off-axis."
+  },
+  "topology_differences": [
+    "The drawing has 6 transistors (M1..M6) vs 5 in the ALIGN netlist. Drawn M1 is an extra diode-connected NMOS bias reference (source vss, drain=gate=vbias) with no ALIGN counterpart, where vbias is a subckt port. It is listed under external_elements.",
+    "The drawing adds an ideal reference current source from vdd into the vbias node, and a load capacitor from von to a separate ground symbol. Neither is in the ALIGN netlist (nor in the cdb netlist).",
+    "Device names are renumbered. The drawn->ALIGN mapping comes strictly from connectivity. M2->mn1: the only NMOS with its source on vss and its drain on node 3, which joins both input-device sources; its gate is on M1's diode line (vbias). M5->mp5: the only PMOS whose gate line y=168 is tied to its own drain node 5 via x=418/y=248 ('mp5 vop vop vdd'). M6->mp4: PMOS with gate on node 5 and drain on output node 4 ('mp4 von vop vdd'). M3->mn3: NMOS input whose drain is the diode node 5 = vop ('mn3 vop vip tail'). M4->mn2: NMOS input whose drain is node 4 = von ('mn2 von vin tail'). The netlist graph has no automorphism (mn2/mn3 are distinguished by von vs the diode node vop, mp4/mp5 by the diode), so the mapping is unique.",
+    "Hence the drawn node indices are 1=vss, 2=vdd, 3=tail, 4=von, 5=vop. vip = left gate stub (mn3), vin = right gate stub (mn2), vbias = the unlabelled gate line y=546.",
+    "Nets are identified only by blue numeric node indices; vbias, vin and vip carry no text. Device sizes (ALIGN m=8 tail, m=16 pair, m=4 loads) are not shown.",
+    "MOS symbols are 3-terminal; netlist bulks (nmos->vss, pmos->vdd) are implicit.",
+    "The context netlist images_cdb/cdb_five_transistor_OTA.sp matches the drawing's 6-device core one-to-one (xn3=M1, xn2=M2, xn0=M3, xn1=M4, xp0=M5, xp1=M6; id_ota=vbias, net017=tail, net19=vop, vout_ota=von, vinp_ota=vip, vinn_ota=vin) and independently confirms the mapping."
+  ],
+  "confidence_notes": [
+    "The image was used at native 760x743. The adjudicator re-measured all coordinates from pixel stroke runs (wire centrelines, gate plates, symbol bars, blue-label bounding boxes); they are accurate to about +/-2 px.",
+    "Device bbox = channel bar + gate plate + drain/source leads (gate stubs and label text excluded); centres are bbox midpoints.",
+    "mn1 is listed as self-symmetric about x=446 only approximately. Its bbox centre is x=439 (7 px left of the axis; channel x~432, 14 px left), while its drain/source leads at x~459 are 13 px right. The offset lets mn1 share a straight gate line with external M1.",
+    "vdd and vss appear only as supply symbols (tee, ground) plus node indices '2'/'1', so their ports are drawn_as 'none' and the symbols are recorded in rails.",
+    "vbias is not presented as a port (the drawn bias branch generates it). Side 'left' and anchor (198,546) mark where the bias line enters mn1's gate from the left bias column. Not scored (drawn_as none).",
+    "The ground symbol at (686,374) is attributed to vss by symbol convention but is not wired to the main vss rail; it serves only the external load capacitor.",
+    "External M1 shares the bottom row (y~546) with mn1 but is excluded from rows, columns and symmetry because it is not a netlist device."
+  ],
+  "adjudication": {
+    "agreement_summary": "The two annotators agreed on every scored structural field. Both gave the same drawn->ALIGN mapping (5/5), the same device centres (max deviation 0 px), gate sides, source directions and label sides. Rows, columns, the symmetry axis (vertical, x=446), the pairs (mn3,mn2) and (mp5,mp4), the groups, the three external elements (drawn M1, ideal current source, load capacitor), the vip/vin/von pin-stub ports and the topology differences also matched. They disagreed only on how supply ports and blue node indices are encoded, on the side of the undrawn vbias port, on the direction of mn1's off-axis offset, and on 1-3 px coordinates.",
+    "decisions": [
+      {
+        "item": "name mapping",
+        "a1": "M2->mn1, M3->mn3, M4->mn2, M5->mp5, M6->mp4",
+        "a2": "same",
+        "decision": "Accepted after an independent check on the image. M2 is the only NMOS with its source on the vss wire y=601 and its drain (x=459) on the y=477 wire joining the M3/M4 sources (tail) -> mn1. M5's gate line y=168 is tapped by x=418 down to y=248 onto its own drain column x=322 (diode, node 5) -> mp5. M6's drain x=569 carries the output branch y=271 (node 4) -> mp4. M3's drain column x=322 = node 5 = vop -> mn3. M4's drain column x=569 = node 4 = von -> mn2. Drawn M1 (diode NMOS on vbias) is unmatched -> external_elements."
+      },
+      {
+        "item": "vin/vip identity",
+        "a1": "vip left stub, vin right stub (from drain connectivity)",
+        "a2": "same, but described as relying on the ALIGN naming convention",
+        "decision": "vip=left, vin=right. This follows strictly from the netlist (mn2: drain von, gate vin; mn3: drain vop, gate vip) plus the drain mapping; no naming or polarity convention is needed."
+      },
+      {
+        "item": "vdd/vss port drawn_as",
+        "a1": "pin_stub (enum lacks a supply-symbol option)",
+        "a2": "none (supply symbols recorded in rails)",
+        "decision": "none. The drawing shows only a tee symbol and a ground symbol, which are recorded in rails. This matches how every other round-4 annotation with tee/ground supplies encodes them, and it keeps supply rails out of the pin-stub ports scored by the port_side term."
+      },
+      {
+        "item": "vbias port side",
+        "a1": "interior",
+        "a2": "left",
+        "decision": "left (drawn_as none in both). The anchor (198,546) lies left of every netlist device, and the shared port-side rule (normalised device extent) classifies it as left; the bias branch occupies the far-left column. Not scored."
+      },
+      {
+        "item": "net_presentation style for numbered nets (vdd, vss, tail, vop, von)",
+        "a1": "wire_and_label",
+        "a2": "wire",
+        "decision": "wire_and_label, with notes stating that the label is a blue numeric node index, not a name. Each of these nets is fully wired and carries a visible text marker; vbias, vin and vip carry none and stay 'wire'. Neither style enters label_f1 (only label_only/split_wire_and_labels do), so the choice changes no score."
+      },
+      {
+        "item": "mn1 off-axis description",
+        "a1": "centre ~439, 7-13 px off axis",
+        "a2": "'7-14 px right of the axis'",
+        "decision": "Measured: the bbox centre x=439 is 7 px LEFT of the axis (channel 14 px left); only the drain/source leads (x~459) are 13 px right. A2's direction is corrected; mn1 stays approximately self-symmetric, as both annotators had it."
+      },
+      {
+        "item": "coordinates (bboxes, supply symbols, anchors)",
+        "a1": "bboxes from stroke extents; ground (288,670)/(687,374); vss anchor (288,664); vdd (446,45)",
+        "a2": "bboxes ~1 px larger; ground (288,667)/(686,371); vss anchor (288,666); vdd (446,44)",
+        "decision": "Re-measured. Device bboxes equal the stroke extents (A1 values). Ground symbols have bars at y=663/670/677 (x=288) and y=367/374/381 (x=686) -> centres (288,670) and (686,374). The vss stem meets the top bar at (288,663). The vdd tee bar is at y=43..46 -> (446,45). The vbias tie spans x=197..199 -> 198. The von branch meets the cap lead at x=686."
+      },
+      {
+        "item": "external element kinds / group name",
+        "a1": "'nmos_diode_bias_reference (drawn M1)', 'current_source (ideal reference)', 'capacitor (output load)'; 'tail_current_sink'",
+        "a2": "'nmos_diode_bias_reference', 'current_source', 'capacitor_load'; 'tail_current_source'",
+        "decision": "Plain kind tokens (A2 style), with the drawn name and geometry in the notes; the group is named tail_current_source. Cosmetic."
+      },
+      {
+        "item": "relative order, rows, columns, symmetry, vip/vin/von port sides, gate/source/label sides",
+        "a1": "as final",
+        "a2": "identical",
+        "decision": "No disagreement; verified on the image. Columns follow the shared drain wires x=322 and x=569, with mn1 on its own centre column."
+      }
+    ],
+    "residual_uncertainty": [
+      "Whether blue numeric node indices count as net labels (wire_and_label) or plain wires is a convention choice; it does not affect any current metric term.",
+      "mn1's self-symmetry is approximate (7 px centre offset); a strict-tolerance checker may treat it as off-axis.",
+      "The side of the undrawn vbias port (left vs interior) is a convention choice and is unscored (drawn_as none).",
+      "The load capacitor's ground symbol is assumed to be the vss net by symbol convention; it is not wired to the main vss rail."
+    ]
+  },
+  "inter_annotator": {
+    "order_agreement_x": 1.0,
+    "order_agreement_y": 1.0,
+    "mapping_agreement": 1.0,
+    "method": "Kendall tau-b per axis between the annotator 1 and annotator 2 device centres (n_common=5), n2s.wpi.designer_metrics.order_agreement_xy with 5 px quantization; mapping_agreement = fraction of drawn devices given the same netlist_name by both annotators.",
+    "order_agreement_tol1": {
+      "x": 1.0,
+      "y": 1.0
+    },
+    "max_centre_deviation_px": 0
+  }
+}

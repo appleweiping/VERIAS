@@ -1,0 +1,47 @@
+% Round-4 related work (DAC 2027). Claims about prior work are taken from
+% refine-logs/round4/survey/{POSITIONING,netlist_to_schematic,llm_analog_design,
+% multiagent_feedback,gt_and_metrics}.md; the source of each entry is recorded
+% in a "% verified:" line in ../refs.bib.
+\section{Related Work}
+\label{sec:related}
+
+\paragraph{Netlist-to-schematic generation.}
+Rule-based generators date back to the 1980s~\cite{arya85,stok89,spar93} and include aesthetic routing of transistor
+schematics~\cite{leeschem}. Hsu and Lin~\cite{hsulin} classify analog building blocks and place symbols by
+reinforcement learning, rewarding small area and few crossings, bends and wire length. Schemato~\cite{schemato}
+fine-tunes an LLM to emit LTspice files, and EEschematic~\cite{eeschematic} lets a multimodal LLM write device
+coordinates guided by substructure templates. Weave~\cite{weave} combines layered layout~\cite{elk} with placement
+patterns and verifies the net partition of its output by round trip, but reports no crossing, bend or
+visual-similarity metric. PCB-level text-to-schematic systems check their output with ERC or deterministic
+verifiers~\cite{schgen,pcbschemagen,circuitlm}. \sys{} places devices with CP-SAT~\cite{cpsat} under analog
+conventions stated as constraints, certifies the saved file for connectivity and device parameters, and cross-checks
+it against the original deck with xschem's netlister~\cite{xschem} and Netgen LVS~\cite{netgen}.
+
+\paragraph{LLMs for analog design and LLM-with-verifier loops.}
+Language models generate analog netlists and topologies~\cite{analogcoder,analogcoderpro,analoggenie,analogxpert} and
+guide sizing~\cite{adollm,toposizing}; ablations credit much of the gain to deterministic proofreading or structure
+extraction~\cite{analogxpert,toposizing}. AnalogCoder reuses only simulation-checked subcircuits~\cite{analogcoder},
+GENIE-ASI has the LLM write recognizer code that then runs without LLM calls~\cite{genieasi}, and LLM-SPICEMixer uses
+the LLM as one proposal operator inside a simulator-scored genetic search~\cite{spicemixer}. More broadly, intrinsic
+self-correction does not improve LLM reasoning~\cite{selfcorrect}, self-critique degrades reasoning and planning while
+a sound external verifier improves them~\cite{stechly25}, and LLM-Modulo frameworks pair LLM proposals with sound
+verifiers~\cite{llmmodulo}; LLM judges of hardware schematics show near-zero agreement with human
+raters~\cite{multmodlm}. \sys{} keeps this split, but we find that LLM guidance is invisible when its choices lie inside
+the solver's search space and the objective cannot see them. The LLM therefore writes a validated designer intent
+(functional groups, mirror pairs, symmetry axes, stacking/cascade relations, port sides, label nets), executable skills
+repair intents that violate textbook conventions, a compiler turns the intent into solver proposals and a
+reference-free designer objective, and a Reviewer's edits are kept only if the verifier accepts them.
+
+\paragraph{Evaluating drawings against references.}
+To our knowledge, Schemato is the only netlist-to-schematic work that scores its output against the human-drawn
+original, using BLEU on the file text and pixel MSSIM of screenshots, which is sensitive to canvas offset and
+scale~\cite{schemato}; Weave and Hsu and Lin do not compare with designer drawings~\cite{weave,hsulin}. Readers such as
+AMSNet, AMSnet~2.0, Masala-CHAI, Image2Net and Netlistify~\cite{amsnet,amsnet2,masalachai,image2net,netlistify} map
+images to netlists and are evaluated on the recovered netlist, not on arrangement. In graph drawing, HOLA was ranked on
+par with the best human layouts in a blinded study~\cite{hola}, and Bridgeman and Tamassia found relative-position and
+nearest-neighbor measures closer to human similarity judgments than Hausdorff distance or clustering
+measures~\cite{bridgeman02}, in line with orthogonal ordering as a model of the mental map~\cite{misue95}. Because a
+circuit has no unique correct drawing~\cite{multmodlm}, ALIGN-Ref scores placement relationally against nine
+double-annotated designer drawings of ALIGN-public circuits~\cite{align}, using Kendall $\tau_b$ on device
+order~\cite{kendall45}, row/column ARI~\cite{hubert85}, mirror-pair recall, port sides and label-net F1, each reported
+with chance and ceiling levels.

@@ -1,0 +1,121 @@
+"""Reference-free designer objective (round 4): how well a drawing realizes a designer intent (n2s.intent).
+
+No reference drawing is used; the intent defines what is expected, so each arm is scored against its own intent and
+the comparison between arms is made by the reference-based designer fidelity (n2s.designer_fidelity) only.
+
+cost = X                      crossings (as J)
+     + Lw_sig                 label symbols on nets the intent does not ask to label (as J's Lw, intent labels free)
+     + 2 * pair_miss          intent pairs not drawn as mirror images
+     + 2 * axis_excess        extra vertical symmetry axes inside one intent axis group
+     + 1 * side_miss          drawn ports not on their intended side
+     + 2 * rel_miss           violated group relations (above/below/left_of/right_of)
+     + 0.5 * label_wired      intent label nets drawn as wires only
+     + 0.05 * B               bends (20 bends = one crossing)
+     + 1 * max(0, aspect - 2.5)
+The weights are fixed before any round-4 run (a structural violation costs about two crossings) and never tuned.
+"""
+from __future__ import annotations
+
+from .designer_fidelity import Layout, _mirrored_pair, layout_from_schematic, pitch, port_sides
+
+W = {"X": 1.0, "Lw_sig": 1.0, "pair_miss": 2.0, "axis_excess": 2.0, "side_miss": 1.0, "rel_miss": 2.0,
+     "label_wired": 0.5, "B": 0.05, "aspect": 1.0}
+ASPECT_FREE = 2.5
+
+
+def _k(s):
+    return (s or "").lower()
+
+
+def designer_cost(sch, intent, readability: dict | None = None, c=None) -> dict:
+    """Terms and total cost of drawing `sch` (an n2s Schematic read back from the saved file) under `intent`; `c` (the
+    circuit) gives net membership for the port-side rule."""
+    from .metrics import readability as _readability
+    rd = readability or _readability(sch)
+    rails = {_k(n) for n in list(intent.supply) + list(intent.ground)}
+    lay = layout_from_schematic(sch, rails=rails)
+    nd = None
+    if c is not None:
+        nd = {}
+        for d in c.devices:
+            for n in d.pins.values():
+                nd.setdefault(_k(n), set()).add(_k(d.name))
+    return designer_cost_layout(lay, intent, rd, sch, nd)
+
+
+def designer_cost_layout(lay: Layout, intent, rd: dict, sch=None, net_devices=None) -> dict:
+    rails = {_k(n) for n in list(intent.supply) + list(intent.ground)}
+    want_labels = {_k(n) for n in intent.label_nets}
+    # label symbols per net (>= 2 symbols = a net drawn by labels)
+    counts = {}
+    if sch is not None:
+        for i in sch.insts.values():
+            if i.role == "netlabel" and i.net:
+                counts[_k(i.net)] = counts.get(_k(i.net), 0) + 1
+    det = {"signal_labels": sorted(n for n, k in counts.items() if k >= 2 and n not in rails and n not in want_labels
+                                    and n != "0"),
+           "wired_label_nets": sorted(n for n in want_labels if counts.get(n, 0) < 2), "unmirrored_pairs": [],
+           "split_axes": [], "side_violations": [], "relation_violations": []}
+    lw_sig = sum(counts[n] for n in det["signal_labels"])
+    label_wired = len(det["wired_label_nets"])
+    tol = max(5.0, 0.15 * pitch(lay.centers)) if lay.centers else 5.0
+    pair_miss, axes = 0, {}
+    gof = {_k(d): g for d, g in intent.group_of().items()}
+    for a, b in intent.pairs:
+        a, b = _k(a), _k(b)
+        if a not in lay.centers or b not in lay.centers:
+            continue
+        ok, ax = _mirrored_pair(lay, a, b, "vertical", tol)
+        if not ok:
+            pair_miss += 1
+            det["unmirrored_pairs"].append([a, b])
+            continue
+        for gi, ag in enumerate(intent.axis_groups):
+            ga, gb = gof.get(a), gof.get(b)
+            if ga in ag or gb in ag:
+                axes.setdefault(gi, []).append(ax)
+                break
+    axis_excess = 0
+    for gi, vals in axes.items():
+        vals = sorted(vals)
+        clusters = 1
+        for u, v in zip(vals, vals[1:]):
+            if v - u > 2 * tol:
+                clusters += 1
+        axis_excess += clusters - 1
+        if clusters > 1:
+            det["split_axes"].append({"axis_group": intent.axis_groups[gi], "n_axes": clusters})
+    sides = port_sides(Layout(centers=lay.centers, ports=lay.ports), net_devices)
+    for n, s in intent.port_sides.items():
+        if _k(n) in sides and s not in sides[_k(n)]:
+            det["side_violations"].append({"net": n, "want": s, "drawn": sorted(sides[_k(n)])})
+    side_miss = len(det["side_violations"])
+    cent = {}
+    for g in intent.groups:
+        pts = [lay.centers[_k(d)] for d in g["devices"] if _k(d) in lay.centers]
+        if pts:
+            ys = [p[1] for p in pts]
+            xs = [p[0] for p in pts]
+            cent[g["id"]] = (min(xs), max(xs), min(ys), max(ys), sum(xs) / len(xs), sum(ys) / len(ys))
+    rel_miss = 0
+    for a, rel, b in intent.relations:
+        if a not in cent or b not in cent:
+            continue
+        A, B = cent[a], cent[b]
+        ok = {"above": A[5] < B[5] - tol, "below": A[5] > B[5] + tol, "left_of": A[4] < B[4] - tol,
+              "right_of": A[4] > B[4] + tol}[rel]
+        if not ok:
+            rel_miss += 1
+            det["relation_violations"].append([a, rel, b])
+    xs = [p[0] for p in lay.centers.values()] or [0]
+    ys = [p[1] for p in lay.centers.values()] or [0]
+    w, h = max(xs) - min(xs) + 1.0, max(ys) - min(ys) + 1.0
+    aspect = max(w / h, h / w)
+    terms = {"X": rd.get("crossings", 0), "Lw_sig": lw_sig, "pair_miss": pair_miss, "axis_excess": axis_excess,
+             "side_miss": side_miss, "rel_miss": rel_miss, "label_wired": label_wired, "B": rd.get("bends", 0),
+             "aspect": max(0.0, aspect - ASPECT_FREE)}
+    total = sum(W[k] * v for k, v in terms.items())
+    return {**terms, "aspect_raw": round(aspect, 3), "DCO": round(total, 4), "details": det}
+
+
+__all__ = ["designer_cost", "designer_cost_layout", "W", "ASPECT_FREE"]

@@ -1,0 +1,429 @@
+{
+ "source": "llm_nok",
+ "model": "claude-opus-5-5",
+ "variant": "nok",
+ "prompt_sha256": "3b8b64c81cfbf25bbc41c40bef2fad5fe80118344be7f7ef2ce504c869a38d34",
+ "cid": "al_linear_equalizer",
+ "response": "```json\n{\n  \"function\": \"Differential CTLE (Continuous-Time Linear Equalizer) with source degeneration and switchable peaking\",\n  \"rails\": {\n    \"supply\": [\"vps\"],\n    \"ground\": [\"vgnd\"]\n  },\n  \"port_roles\": {\n    \"vps\": \"supply\",\n    \"vgnd\": \"ground\",\n    \"vin1\": \"signal_in\",\n    \"vin2\": \"signal_in\",\n    \"vout_ctle1\": \"signal_out\",\n    \"vout_ctle2\": \"signal_out\",\n    \"vmirror_ctle\": \"bias\",\n    \"s0_ctle\": \"control\",\n    \"s3_ctle\": \"control\"\n  },\n  \"groups\": [\n    {\n      \"id\": \"G1\",\n      \"name\": \"diff_pair_left\",\n      \"devices\": [\"xI1/MN0\", \"xI1/MN1\"]\n    },\n    {\n      \"id\": \"G2\",\n      \"name\": \"diff_pair_right\",\n      \"devices\": [\"xI0/MN0\", \"xI0/MN1\"]\n    },\n    {\n      \"id\": \"G3\",\n      \"name\": \"tail_left\",\n      \"devices\": [\"xI3/MN0\", \"xI3/MN1\"]\n    },\n    {\n      \"id\": \"G4\",\n      \"name\": \"tail_right\",\n      \"devices\": [\"xI2/MN0\", \"xI2/MN1\"]\n    },\n    {\n      \"id\": \"G5\",\n      \"name\": \"load_left\",\n      \"devices\": [\"R0\"]\n    },\n    {\n      \"id\": \"G6\",\n      \"name\": \"load_right\",\n      \"devices\": [\"R1\"]\n    },\n    {\n      \"id\": \"G7\",\n      \"name\": \"switch_s0_left\",\n      \"devices\": [\"MN6\", \"R3\"]\n    },\n    {\n      \"id\": \"G8\",\n      \"name\": \"switch_s3_right\",\n      \"devices\": [\"MN9\", \"R4\"]\n    },\n    {\n      \"id\": \"G9\",\n      \"name\": \"cap_s3_right\",\n      \"devices\": [\"C3\"]\n    },\n    {\n      \"id\": \"G10\",\n      \"name\": \"cap_s0_left\",\n      \"devices\": [\"C4\"]\n    },\n    {\n      \"id\": \"G11\",\n      \"name\": \"bias_mirror\",\n      \"devices\": [\"xI4/MN0\", \"xI4/MN1\"]\n    }\n  ],\n  \"pairs\": [\n    [\"xI1/MN0\", \"xI0/MN0\"],\n    [\"xI1/MN1\", \"xI0/MN1\"],\n    [\"xI3/MN0\", \"xI2/MN0\"],\n    [\"xI3/MN1\", \"xI2/MN1\"],\n    [\"R0\", \"R1\"]\n  ],\n  \"axis_groups\": [\n    [\"G1\", \"G2\"],\n    [\"G3\", \"G4\"],\n    [\"G5\", \"G6\"]\n  ],\n  \"relations\": [\n    [\"G5\", \"above\", \"G1\"],\n    [\"G6\", \"above\", \"G2\"],\n    [\"G3\", \"below\", \"G1\"],\n    [\"G4\", \"below\", \"G2\"],\n    [\"G7\", \"below\", \"G3\"],\n    [\"G8\", \"below\", \"G4\"],\n    [\"G9\", \"below\", \"G3\"],\n    [\"G10\", \"below\", \"G4\"],\n    [\"G11\", \"left_of\", \"G3\"]\n  ],\n  \"port_sides\": {\n    \"vin1\": \"left\",\n    \"vin2\": \"left\",\n    \"vout_ctle1\": \"right\",\n    \"vout_ctle2\": \"right\",\n    \"vps\": \"top\",\n    \"vgnd\": \"bottom\"\n  },\n  \"label_nets\": [\"vmirror_ctle\", \"s0_ctle\", \"s3_ctle\"]\n}\n```",
+ "usage": {
+  "in": 2446,
+  "out": 1545
+ },
+ "response_model": "claude-opus-5-5",
+ "finish_reason": "stop",
+ "cached": false,
+ "raw": {
+  "function": "Differential CTLE (Continuous-Time Linear Equalizer) with source degeneration and switchable peaking",
+  "rails": {
+   "supply": [
+    "vps"
+   ],
+   "ground": [
+    "vgnd"
+   ]
+  },
+  "port_roles": {
+   "vps": "supply",
+   "vgnd": "ground",
+   "vin1": "signal_in",
+   "vin2": "signal_in",
+   "vout_ctle1": "signal_out",
+   "vout_ctle2": "signal_out",
+   "vmirror_ctle": "bias",
+   "s0_ctle": "control",
+   "s3_ctle": "control"
+  },
+  "groups": [
+   {
+    "id": "G1",
+    "name": "diff_pair_left",
+    "devices": [
+     "xI1/MN0",
+     "xI1/MN1"
+    ]
+   },
+   {
+    "id": "G2",
+    "name": "diff_pair_right",
+    "devices": [
+     "xI0/MN0",
+     "xI0/MN1"
+    ]
+   },
+   {
+    "id": "G3",
+    "name": "tail_left",
+    "devices": [
+     "xI3/MN0",
+     "xI3/MN1"
+    ]
+   },
+   {
+    "id": "G4",
+    "name": "tail_right",
+    "devices": [
+     "xI2/MN0",
+     "xI2/MN1"
+    ]
+   },
+   {
+    "id": "G5",
+    "name": "load_left",
+    "devices": [
+     "R0"
+    ]
+   },
+   {
+    "id": "G6",
+    "name": "load_right",
+    "devices": [
+     "R1"
+    ]
+   },
+   {
+    "id": "G7",
+    "name": "switch_s0_left",
+    "devices": [
+     "MN6",
+     "R3"
+    ]
+   },
+   {
+    "id": "G8",
+    "name": "switch_s3_right",
+    "devices": [
+     "MN9",
+     "R4"
+    ]
+   },
+   {
+    "id": "G9",
+    "name": "cap_s3_right",
+    "devices": [
+     "C3"
+    ]
+   },
+   {
+    "id": "G10",
+    "name": "cap_s0_left",
+    "devices": [
+     "C4"
+    ]
+   },
+   {
+    "id": "G11",
+    "name": "bias_mirror",
+    "devices": [
+     "xI4/MN0",
+     "xI4/MN1"
+    ]
+   }
+  ],
+  "pairs": [
+   [
+    "xI1/MN0",
+    "xI0/MN0"
+   ],
+   [
+    "xI1/MN1",
+    "xI0/MN1"
+   ],
+   [
+    "xI3/MN0",
+    "xI2/MN0"
+   ],
+   [
+    "xI3/MN1",
+    "xI2/MN1"
+   ],
+   [
+    "R0",
+    "R1"
+   ]
+  ],
+  "axis_groups": [
+   [
+    "G1",
+    "G2"
+   ],
+   [
+    "G3",
+    "G4"
+   ],
+   [
+    "G5",
+    "G6"
+   ]
+  ],
+  "relations": [
+   [
+    "G5",
+    "above",
+    "G1"
+   ],
+   [
+    "G6",
+    "above",
+    "G2"
+   ],
+   [
+    "G3",
+    "below",
+    "G1"
+   ],
+   [
+    "G4",
+    "below",
+    "G2"
+   ],
+   [
+    "G7",
+    "below",
+    "G3"
+   ],
+   [
+    "G8",
+    "below",
+    "G4"
+   ],
+   [
+    "G9",
+    "below",
+    "G3"
+   ],
+   [
+    "G10",
+    "below",
+    "G4"
+   ],
+   [
+    "G11",
+    "left_of",
+    "G3"
+   ]
+  ],
+  "port_sides": {
+   "vin1": "left",
+   "vin2": "left",
+   "vout_ctle1": "right",
+   "vout_ctle2": "right",
+   "vps": "top",
+   "vgnd": "bottom"
+  },
+  "label_nets": [
+   "vmirror_ctle",
+   "s0_ctle",
+   "s3_ctle"
+  ]
+ },
+ "intent": {
+  "axis_groups": [
+   [
+    "G1",
+    "G2"
+   ],
+   [
+    "G3",
+    "G4"
+   ],
+   [
+    "G5",
+    "G6"
+   ]
+  ],
+  "function": "Differential CTLE (Continuous-Time Linear Equalizer) with source degeneration and switchable peaking",
+  "ground": [
+   "vgnd"
+  ],
+  "groups": [
+   {
+    "devices": [
+     "xI1/MN0",
+     "xI1/MN1"
+    ],
+    "id": "G1",
+    "name": "diff_pair_left"
+   },
+   {
+    "devices": [
+     "xI0/MN0",
+     "xI0/MN1"
+    ],
+    "id": "G2",
+    "name": "diff_pair_right"
+   },
+   {
+    "devices": [
+     "xI3/MN0",
+     "xI3/MN1"
+    ],
+    "id": "G3",
+    "name": "tail_left"
+   },
+   {
+    "devices": [
+     "xI2/MN0",
+     "xI2/MN1"
+    ],
+    "id": "G4",
+    "name": "tail_right"
+   },
+   {
+    "devices": [
+     "R0"
+    ],
+    "id": "G5",
+    "name": "load_left"
+   },
+   {
+    "devices": [
+     "R1"
+    ],
+    "id": "G6",
+    "name": "load_right"
+   },
+   {
+    "devices": [
+     "MN6",
+     "R3"
+    ],
+    "id": "G7",
+    "name": "switch_s0_left"
+   },
+   {
+    "devices": [
+     "MN9",
+     "R4"
+    ],
+    "id": "G8",
+    "name": "switch_s3_right"
+   },
+   {
+    "devices": [
+     "C3"
+    ],
+    "id": "G9",
+    "name": "cap_s3_right"
+   },
+   {
+    "devices": [
+     "C4"
+    ],
+    "id": "G10",
+    "name": "cap_s0_left"
+   },
+   {
+    "devices": [
+     "xI4/MN0",
+     "xI4/MN1"
+    ],
+    "id": "G11",
+    "name": "bias_mirror"
+   }
+  ],
+  "label_nets": [
+   "s0_ctle",
+   "s3_ctle",
+   "vmirror_ctle"
+  ],
+  "pairs": [
+   [
+    "xI0/MN0",
+    "xI1/MN0"
+   ],
+   [
+    "xI0/MN1",
+    "xI1/MN1"
+   ],
+   [
+    "xI2/MN0",
+    "xI3/MN0"
+   ],
+   [
+    "xI2/MN1",
+    "xI3/MN1"
+   ],
+   [
+    "R0",
+    "R1"
+   ]
+  ],
+  "port_roles": {
+   "vgnd": "ground",
+   "vin1": "signal_in",
+   "vin2": "signal_in",
+   "vmirror_ctle": "bias",
+   "vout_ctle1": "signal_out",
+   "vout_ctle2": "signal_out",
+   "vps": "supply"
+  },
+  "port_sides": {
+   "vgnd": "bottom",
+   "vin1": "left",
+   "vin2": "left",
+   "vout_ctle1": "right",
+   "vout_ctle2": "right",
+   "vps": "top"
+  },
+  "relations": [
+   [
+    "G5",
+    "above",
+    "G1"
+   ],
+   [
+    "G6",
+    "above",
+    "G2"
+   ],
+   [
+    "G3",
+    "below",
+    "G1"
+   ],
+   [
+    "G4",
+    "below",
+    "G2"
+   ],
+   [
+    "G7",
+    "below",
+    "G3"
+   ],
+   [
+    "G8",
+    "below",
+    "G4"
+   ],
+   [
+    "G9",
+    "below",
+    "G3"
+   ],
+   [
+    "G10",
+    "below",
+    "G4"
+   ],
+   [
+    "G11",
+    "left_of",
+    "G3"
+   ]
+  ],
+  "repairs": [
+   "bad role 'control' for s0_ctle",
+   "bad role 'control' for s3_ctle"
+  ],
+  "source": "llm_nok",
+  "supply": [
+   "vps"
+  ]
+ },
+ "repairs": [
+  "bad role 'control' for s0_ctle",
+  "bad role 'control' for s3_ctle"
+ ],
+ "status": "ok"
+}

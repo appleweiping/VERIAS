@@ -1,0 +1,246 @@
+{
+ "source": "llm_nok",
+ "model": "claude-opus-5-5",
+ "variant": "nok",
+ "prompt_sha256": "29b5519c8031e7c341d3ed15f80f2ac48c1a2fe96650c107b724ab721976381f",
+ "cid": "al_ring_oscillator",
+ "response": "```json\n{\n  \"function\": \"5-stage ring oscillator with PMOS source connected to control voltage\",\n  \"rails\": {\n    \"supply\": [\"vccx\"],\n    \"ground\": [\"vssx\"]\n  },\n  \"port_roles\": {\n    \"vctl\": \"bias\",\n    \"vo\": \"signal_out\",\n    \"vccx\": \"supply\",\n    \"vssx\": \"ground\"\n  },\n  \"groups\": [\n    {\n      \"id\": \"G1\",\n      \"name\": \"inv_stage_0\",\n      \"devices\": [\"xi0/mn0\", \"xi0/mp0\"]\n    },\n    {\n      \"id\": \"G2\",\n      \"name\": \"inv_stage_1\",\n      \"devices\": [\"xi1/mn0\", \"xi1/mp0\"]\n    },\n    {\n      \"id\": \"G3\",\n      \"name\": \"inv_stage_2\",\n      \"devices\": [\"xi2/mn0\", \"xi2/mp0\"]\n    },\n    {\n      \"id\": \"G4\",\n      \"name\": \"inv_stage_3\",\n      \"devices\": [\"xi3/mn0\", \"xi3/mp0\"]\n    },\n    {\n      \"id\": \"G5\",\n      \"name\": \"inv_stage_4\",\n      \"devices\": [\"xi4/mn0\", \"xi4/mp0\"]\n    }\n  ],\n  \"pairs\": [\n    [\"xi0/mn0\", \"xi0/mp0\"],\n    [\"xi1/mn0\", \"xi1/mp0\"],\n    [\"xi2/mn0\", \"xi2/mp0\"],\n    [\"xi3/mn0\", \"xi3/mp0\"],\n    [\"xi4/mn0\", \"xi4/mp0\"]\n  ],\n  \"axis_groups\": [\n    [\"G1\", \"G2\", \"G3\", \"G4\", \"G5\"]\n  ],\n  \"relations\": [\n    [\"G2\", \"right_of\", \"G1\"],\n    [\"G3\", \"right_of\", \"G2\"],\n    [\"G4\", \"right_of\", \"G3\"],\n    [\"G5\", \"right_of\", \"G4\"]\n  ],\n  \"port_sides\": {\n    \"vo\": \"right\",\n    \"vctl\": \"top\"\n  },\n  \"label_nets\": [\"vctl\"]\n}\n```",
+ "usage": {
+  "in": 1876,
+  "out": 877
+ },
+ "response_model": "claude-opus-5-5",
+ "finish_reason": "stop",
+ "cached": false,
+ "raw": {
+  "function": "5-stage ring oscillator with PMOS source connected to control voltage",
+  "rails": {
+   "supply": [
+    "vccx"
+   ],
+   "ground": [
+    "vssx"
+   ]
+  },
+  "port_roles": {
+   "vctl": "bias",
+   "vo": "signal_out",
+   "vccx": "supply",
+   "vssx": "ground"
+  },
+  "groups": [
+   {
+    "id": "G1",
+    "name": "inv_stage_0",
+    "devices": [
+     "xi0/mn0",
+     "xi0/mp0"
+    ]
+   },
+   {
+    "id": "G2",
+    "name": "inv_stage_1",
+    "devices": [
+     "xi1/mn0",
+     "xi1/mp0"
+    ]
+   },
+   {
+    "id": "G3",
+    "name": "inv_stage_2",
+    "devices": [
+     "xi2/mn0",
+     "xi2/mp0"
+    ]
+   },
+   {
+    "id": "G4",
+    "name": "inv_stage_3",
+    "devices": [
+     "xi3/mn0",
+     "xi3/mp0"
+    ]
+   },
+   {
+    "id": "G5",
+    "name": "inv_stage_4",
+    "devices": [
+     "xi4/mn0",
+     "xi4/mp0"
+    ]
+   }
+  ],
+  "pairs": [
+   [
+    "xi0/mn0",
+    "xi0/mp0"
+   ],
+   [
+    "xi1/mn0",
+    "xi1/mp0"
+   ],
+   [
+    "xi2/mn0",
+    "xi2/mp0"
+   ],
+   [
+    "xi3/mn0",
+    "xi3/mp0"
+   ],
+   [
+    "xi4/mn0",
+    "xi4/mp0"
+   ]
+  ],
+  "axis_groups": [
+   [
+    "G1",
+    "G2",
+    "G3",
+    "G4",
+    "G5"
+   ]
+  ],
+  "relations": [
+   [
+    "G2",
+    "right_of",
+    "G1"
+   ],
+   [
+    "G3",
+    "right_of",
+    "G2"
+   ],
+   [
+    "G4",
+    "right_of",
+    "G3"
+   ],
+   [
+    "G5",
+    "right_of",
+    "G4"
+   ]
+  ],
+  "port_sides": {
+   "vo": "right",
+   "vctl": "top"
+  },
+  "label_nets": [
+   "vctl"
+  ]
+ },
+ "intent": {
+  "axis_groups": [
+   [
+    "G1",
+    "G2",
+    "G3",
+    "G4",
+    "G5"
+   ]
+  ],
+  "function": "5-stage ring oscillator with PMOS source connected to control voltage",
+  "ground": [
+   "vssx"
+  ],
+  "groups": [
+   {
+    "devices": [
+     "xi0/mn0",
+     "xi0/mp0"
+    ],
+    "id": "G1",
+    "name": "inv_stage_0"
+   },
+   {
+    "devices": [
+     "xi1/mn0",
+     "xi1/mp0"
+    ],
+    "id": "G2",
+    "name": "inv_stage_1"
+   },
+   {
+    "devices": [
+     "xi2/mn0",
+     "xi2/mp0"
+    ],
+    "id": "G3",
+    "name": "inv_stage_2"
+   },
+   {
+    "devices": [
+     "xi3/mn0",
+     "xi3/mp0"
+    ],
+    "id": "G4",
+    "name": "inv_stage_3"
+   },
+   {
+    "devices": [
+     "xi4/mn0",
+     "xi4/mp0"
+    ],
+    "id": "G5",
+    "name": "inv_stage_4"
+   }
+  ],
+  "label_nets": [
+   "vctl"
+  ],
+  "pairs": [],
+  "port_roles": {
+   "vccx": "supply",
+   "vctl": "bias",
+   "vo": "signal_out",
+   "vssx": "ground"
+  },
+  "port_sides": {
+   "vctl": "top",
+   "vo": "right"
+  },
+  "relations": [
+   [
+    "G2",
+    "right_of",
+    "G1"
+   ],
+   [
+    "G3",
+    "right_of",
+    "G2"
+   ],
+   [
+    "G4",
+    "right_of",
+    "G3"
+   ],
+   [
+    "G5",
+    "right_of",
+    "G4"
+   ]
+  ],
+  "repairs": [
+   "pair of different kinds xi0/mn0,xi0/mp0",
+   "pair of different kinds xi1/mn0,xi1/mp0",
+   "pair of different kinds xi2/mn0,xi2/mp0",
+   "pair of different kinds xi3/mn0,xi3/mp0",
+   "pair of different kinds xi4/mn0,xi4/mp0"
+  ],
+  "source": "llm_nok",
+  "supply": [
+   "vccx"
+  ]
+ },
+ "repairs": [
+  "pair of different kinds xi0/mn0,xi0/mp0",
+  "pair of different kinds xi1/mn0,xi1/mp0",
+  "pair of different kinds xi2/mn0,xi2/mp0",
+  "pair of different kinds xi3/mn0,xi3/mp0",
+  "pair of different kinds xi4/mn0,xi4/mp0"
+ ],
+ "status": "ok"
+}

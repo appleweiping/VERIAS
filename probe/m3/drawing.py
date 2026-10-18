@@ -68,6 +68,8 @@ def draw(ctx, pl, labels=frozenset(), cfg=None):
     if getattr(cfg, "production", False):
         from n2s.config import profile
         ecfg = profile("r3").replace(containers="off")
+        if getattr(cfg, "label_port", "drop") != "drop":      # round 4: labelled port nets keep a port terminal
+            ecfg = ecfg.replace(representation={"label_port": cfg.label_port})
         realize_kw["cfg"] = ecfg
     with rail_context(ctx.rm.supply, ctx.rm.ground), _patched(cfg):
         ladder = PITCH_LADDER[:1] if getattr(cfg, "rung0", False) else PITCH_LADDER

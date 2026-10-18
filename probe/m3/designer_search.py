@@ -1,0 +1,299 @@
+"""Round-4 designer search: an intent (n2s.intent, from rules or an LLM) is compiled into proposals and into the
+selection objective; generation, routing and the saved-file gate are the unchanged production engine.
+
+Differences from the R3b unique search (`unique_search.run_unique_method`), each switchable for ablation:
+  * proposals   intent-compiled arrangements are ADDED to the control's proposals (R3b replaced them);
+  * labels      intent label nets (clocks, biases) seed the label set of intent proposals and are free in the
+                objective (R3b charged every label symbol);
+  * pairs       intent pairs that are recognizer candidates are soft-enforced (never against a hard pair);
+  * compose     band blocks share the host's symmetry axis (`ProbeConfig.coaxial`);
+  * selection   verified -> fewest hard defects -> fewest severe visual defects -> lowest designer cost (DCO,
+                n2s.designer_objective) -> S; moves/labels expand the best candidates under the same key.
+The candidate budget, refill grammar, attempt cap and time boundary are those of R3b.
+"""
+from __future__ import annotations
+
+import time
+from collections import deque
+from dataclasses import replace
+
+from . import hierarchy as H
+from .drawing import normalize
+from .place import apply_move, make_state
+from .roles import soft_edit
+from .search import Evaluator, _row
+from .unique_search import UniqueBudget, UniquePool, _arr_attempt, _common_proxy, common_grammar, common_pairsets
+
+
+# ----------------------------------------------------------------------------------------------- intent compiler
+def _block_of_groups(ctx, it):
+    """Stage -> intent group id by majority of member devices (stages are the engine's atomic units)."""
+    h = ctx.h
+    gof = {d.lower(): g for d, g in it.group_of().items()}
+    out = {}
+    for s in h.stage_ids:
+        votes = {}
+        for d in h.units[s].devices:
+            g = gof.get(d.lower())
+            if g is not None:
+                votes[g] = votes.get(g, 0) + 1
+        if votes:
+            out[s] = max(sorted(votes), key=lambda g: votes[g])
+    return out
+
+
+def _topo(nodes, edges):
+    """Stable topological order (edges a -> b means a before b); cycles broken by node order."""
+    indeg = {n: 0 for n in nodes}
+    for a, b in edges:
+        if a in indeg and b in indeg and a != b:
+            indeg[b] += 1
+    out, ready = [], [n for n in nodes if indeg[n] == 0]
+    seen = set()
+    while ready:
+        n = ready.pop(0)
+        if n in seen:
+            continue
+        seen.add(n)
+        out.append(n)
+        for a, b in edges:
+            if a == n and b in indeg:
+                indeg[b] -= 1
+                if indeg[b] == 0:
+                    ready.append(b)
+    out += [n for n in nodes if n not in seen]
+    return out
+
+
+def compile_intent(ctx, it, k_max=H.K_MAX):
+    """{arrangements, pairs, labels, direction, report} for an Intent. Arrangements (deduplicated, <= 3):
+    'stack'  intent groups as blocks; 'above'/'below' relations put blocks in the top/bottom bands of the tier that
+             holds the largest block; left_of/right_of order the main band;
+    'merge'  the groups of each axis group merged into one block when the union fits a leaf (one CP-SAT axis);
+    'flat'   all intent groups side by side in the main band, ordered by relations / Z-src level."""
+    h = ctx.h
+    lv = ctx.z.levels
+    sg = _block_of_groups(ctx, it)
+    gids = [g["id"] for g in it.groups]
+    blocks, bid = [], {}
+    for g in gids:
+        st = tuple(s for s in h.stage_ids if sg.get(s) == g)
+        if st:
+            bid[g] = len(blocks)
+            blocks.append(list(st))
+    for s in h.stage_ids:                                   # stages no intent group claims stay separate blocks
+        if s not in sg:
+            blocks.append([s])
+    rep = {"n_blocks": len(blocks), "unclaimed_stages": [s for s in h.stage_ids if s not in sg],
+           "dropped_relations": []}
+
+    def mean_level(b):
+        ds = h.devices_of(blocks[b])
+        return sum(lv.get(d, 0) for d in ds) / max(1, len(ds))
+    nb = list(range(len(blocks)))
+    hz = [(bid[a], bid[c]) if r == "left_of" else (bid[c], bid[a]) for a, r, c in it.relations
+          if r in ("left_of", "right_of") and a in bid and c in bid and bid[a] != bid[c]]
+    vt = [(bid[a], bid[c]) if r == "above" else (bid[c], bid[a]) for a, r, c in it.relations
+          if r in ("above", "below") and a in bid and c in bid and bid[a] != bid[c]]
+    rep["dropped_relations"] = [r for r in it.relations if r[0] not in bid or r[2] not in bid or bid[r[0]] == bid[r[2]]]
+    arrs = []
+    # stack: tiers from vertical relations; the tier of the largest block is the main band
+    if vt:
+        order_v = _topo(sorted(nb, key=lambda b: (mean_level(b), b)), vt)
+        tier = {}
+        for b in order_v:
+            preds = [a for a, c in vt if c == b and a in tier]
+            tier[b] = (max(tier[a] for a in preds) + 1) if preds else 0
+        main_t = tier[max(nb, key=lambda b: (h.n_core(blocks[b]), -b))]
+        main = [b for b in nb if tier.get(b, main_t) == main_t]
+        top = [b for b in nb if tier.get(b, main_t) < main_t]
+        bottom = [b for b in nb if tier.get(b, main_t) > main_t]
+        main = _topo(sorted(main, key=lambda b: (mean_level(b), b)), hz)
+        arrs.append(("stack", blocks, main, top, bottom))
+    # merge: one block per axis group when it fits a leaf
+    merged, used = [], set()
+    for ag in it.axis_groups:
+        bs = sorted({bid[g] for g in ag if g in bid})
+        if len(bs) >= 2 and h.n_core([s for b in bs for s in blocks[b]]) <= k_max:
+            merged.append([s for b in bs for s in blocks[b]])
+            used |= set(bs)
+    if merged:
+        mblocks = merged + [blocks[b] for b in nb if b not in used]
+        mb = list(range(len(mblocks)))
+        lvl = lambda b: sum(lv.get(d, 0) for d in h.devices_of(mblocks[b])) / max(1, len(h.devices_of(mblocks[b])))  # noqa: E731
+        arrs.append(("merge", mblocks, sorted(mb, key=lambda b: (lvl(b), b)), [], []))
+    arrs.append(("flat", blocks, _topo(sorted(nb, key=lambda b: (mean_level(b), b)), hz), [], []))
+    out, seen = [], set()
+    for name, part, order, top, bottom in arrs:
+        a = H.make_arr(h, part, order, top, bottom, source=f"intent_{name}")
+        k = (a.partition, a.order, a.top, a.bottom)
+        if k not in seen:
+            seen.add(k)
+            out.append(a)
+    # pairs: soft-enforce intent pairs that the recognizer offers as candidates; never touch hard pairs
+    want = {tuple(sorted(p)) for p in it.pairs}
+    verdicts = [(p, "mirror") for p in ctx.pc.unenforced if tuple(sorted(p)) in want]
+    pairs = soft_edit(ctx.pairs0, ctx.pc, verdicts, source=it.source) if verdicts else ctx.pairs0
+    elig_nets = {n for d in ctx.c.devices for n in d.pins.values()} - set(ctx.rm.rails)
+    labels = frozenset(n for n in it.label_nets if n in elig_nets)
+    seeds = tuple(sorted(d.name for d in ctx.c.devices
+                         if any(it.port_roles.get(n) == "signal_in" for n in d.pins.values())))
+    sinks = tuple(sorted(d.name for d in ctx.c.devices
+                         if any(it.port_roles.get(n) == "signal_out" for n in d.pins.values())))
+    direction = H.Direction(seeds=seeds, sinks=sinks, source=it.source) if seeds and sinks else ctx.z.direction
+    rep.update(arrangements=[a.source for a in out], pair_adds=[list(p) for p, _ in verdicts],
+               labels=sorted(labels), direction_source=direction.source)
+    return {"arrangements": out[:3], "pairs": pairs, "labels": labels, "direction": direction, "report": rep}
+
+
+class RefillState:
+    """Resumable state of the shared refill stream (grammar, soft-pair stream, move/label queues)."""
+
+    def __init__(self, ctx):
+        self.grammar = iter(common_grammar(ctx))
+        self.pair_stream = common_pairsets(ctx)
+        self.arr_pending = deque()
+        self.move_queues, self.label_queues = {}, {}
+        self.round_no = 0
+
+
+def refill(pool, ctx, cfg, st):
+    """R3b refill rounds (move, label, arrangement) until the pool's budget stops it; candidates are expanded in
+    designer-key order. Resumable through `st`."""
+    empty = 0
+    while pool.can_attempt():
+        kind = ("move", "label", "arr")[st.round_no % 3]
+        st.round_no += 1
+        proposal = None
+        if kind == "arr":
+            if not st.arr_pending:
+                a = next(st.grammar, None)
+                if a is not None:
+                    pp = next(st.pair_stream)
+                    st.arr_pending.extend((a, s, pp) for s in (ctx.seed_block, ctx.seed_block + 1))
+            if st.arr_pending:
+                a, seed, pp = st.arr_pending.popleft()
+                proposal = (lambda a=a, seed=seed, pp=pp: _arr_attempt(pool, a, pp, seed))
+        else:
+            for c in sorted(pool.cands, key=pool.key):
+                if kind == "move":
+                    q = st.move_queues.setdefault(c.idx, deque(pool._move_queue(c)))
+                    if not q:
+                        continue
+                    mv = q.popleft()
+                    key = ("move", c.ev.ph, tuple(sorted(c.labels)), c.state.pairs.hard_hash(),
+                           c.state.pairs.soft_hash(), repr(mv))
+                    proposal = (lambda c=c, mv=mv, key=key: pool.propose(lambda: apply_move(ctx, c.state, mv), key,
+                                                                         c.labels, "move:" + mv[0], "move", c.idx))
+                else:
+                    if c.idx not in st.label_queues:
+                        st.label_queues[c.idx] = deque(sorted(
+                            (n for n in ctx.eligible if n not in c.labels and c.ev.cross.get(n, 0) > 0),
+                            key=lambda n: (-c.ev.cross.get(n, 0), ctx.net_rank.get(n, 0))))
+                    q = st.label_queues[c.idx]
+                    if not q:
+                        continue
+                    n = q.popleft()
+                    labels = c.labels | {n}
+                    key = ("label", c.ev.ph, tuple(sorted(labels)), c.state.pairs.hard_hash(),
+                           c.state.pairs.soft_hash())
+                    proposal = (lambda c=c, labels=labels, key=key:
+                                pool.propose(lambda: c.state, key, labels, "label", "label", c.idx))
+                break
+        if proposal is None:
+            empty += 1
+            if empty >= 3:
+                pool.stop_reason = "space_exhausted"
+                break
+        else:
+            empty = 0
+            proposal()
+
+# ----------------------------------------------------------------------------------------------- designer pool
+class DesignerPool(UniquePool):
+    """UniquePool whose candidates carry a designer cost under one intent (direction-normalized as delivered)."""
+
+    def __init__(self, ctx, cfg, evaluator, arm, budget, intent, direction, progress=None):
+        super().__init__(ctx, cfg, evaluator, arm, budget, progress)
+        self.intent, self.direction = intent, direction
+        self.selection = "designer"          # 'designer' | 'j' (R3b (K, S) key, ablation)
+        self._dco = {}
+        self.nets = {}
+        for d in ctx.c.devices:
+            for n in d.pins.values():
+                self.nets.setdefault(n.lower(), set()).add(d.name.lower())
+
+    def dco(self, c) -> dict:
+        if c.idx not in self._dco:
+            from n2s.designer_fidelity import layout_from_schematic, mirror_layout
+            from n2s.designer_objective import designer_cost_layout
+            lay = layout_from_schematic(c.ev.sch)
+            d = self.direction
+            if d is not None:
+                xs = [lay.centers[x.lower()][0] for x in d.seeds if x.lower() in lay.centers]
+                xt = [lay.centers[x.lower()][0] for x in d.sinks if x.lower() in lay.centers]
+                if xs and xt and sum(xs) / len(xs) > sum(xt) / len(xt):
+                    lay = mirror_layout(lay)
+            rd = {"crossings": c.m.get("X", 0), "bends": c.m.get("B", 0)}
+            self._dco[c.idx] = designer_cost_layout(lay, self.intent, rd, c.ev.sch, self.nets)
+        return self._dco[c.idx]
+
+    def key(self, c):
+        m = c.m
+        if not m.get("verified"):
+            return (1, 0, 0, float("inf"), float("inf"), c.idx)
+        if self.selection == "j":
+            return (0, m.get("hard") or 0, m.get("visual_severe") or 0, m.get("K", 0), m.get("S", 0), c.idx)
+        return (0, m.get("hard") or 0, m.get("visual_severe") or 0, self.dco(c)["DCO"], m.get("S", 0), c.idx)
+
+    def select_designer(self):
+        return min(self.cands, key=self.key)
+
+
+def run_designer_method(ctx, cfg, intent, *, budget=None, tag="designer", control_proposals=True,
+                        intent_proposals=True, intent_labels=True, selection="designer", progress=None):
+    """Designer search under `intent` with the R3b unique budget. Returns the row (with '_pool')."""
+    budget = budget or UniqueBudget()
+    comp = compile_intent(ctx, intent)
+    pool = DesignerPool(ctx, cfg, Evaluator(), tag, budget, intent, comp["direction"], progress)
+    pool.selection = selection
+    zs = H.decorate(ctx.z.ZS, ctx, ctx.side_fn)
+    _arr_attempt(pool, zs, ctx.pairs0, ctx.seed_block, "zsrc")
+    if pool.can_attempt():
+        _arr_attempt(pool, zs, ctx.pairs0, ctx.seed_block + 1, "zsrc")
+    props = []
+    if intent_proposals:
+        props += [(a, comp["pairs"], comp["labels"] if intent_labels else frozenset()) for a in comp["arrangements"]]
+    if control_proposals and pool.can_attempt():
+        prox = _common_proxy(pool, ctx, cfg)
+        parts = H.gen_part(ctx, 3)
+        props += [(a, ctx.pairs0, frozenset()) for a in (([prox[0]] if prox else []) + parts[:1] + prox[1:2])]
+    from .unique_search import arrangement_input_key
+    for a, pp, labels in props:
+        for seed in (ctx.seed_block, ctx.seed_block + 1):
+            if not pool.can_attempt():
+                break
+            k = arrangement_input_key(a, pp, seed)
+            pool.propose(lambda a=a, pp=pp, seed=seed: make_state(ctx, a, pp, seed, ctx.cache, cfg),
+                         ("arr", k, tuple(sorted(labels))), labels=labels, source=a.source, stage="arr")
+    pool.refill_state = RefillState(ctx)
+    refill(pool, ctx, cfg, pool.refill_state)
+    if not pool.cands:
+        raise RuntimeError("Designer search produced no routed candidates: " + str(pool.stop_reason))
+    pool.can_attempt()
+    chosen = pool.select_designer()
+    sch, mirrored, norm_ok = chosen.ev.sch, False, True
+    if cfg.direction:
+        sch, _, mirrored, norm_ok = normalize(ctx, sch, comp["direction"], cfg)
+    row = _row(ctx, cfg, pool, chosen, sch, tag, "round4-designer", tag, {"tie_fired": False, "n_tied": 0},
+               mirrored, norm_ok)
+    row.update(unique_target=budget.target, n_unique=len(pool.cands), budget_status=pool.stop_reason,
+               n_attempts=len(pool.attempts), selected_idx=chosen.idx, selected_source=chosen.source,
+               wall=round(time.perf_counter() - pool.t0, 3), DCO=pool.dco(chosen), intent_source=intent.source,
+               compile_report=comp["report"],
+               n_intent_unique=sum(c.source.startswith("intent_") for c in pool.cands))
+    row["_pool"] = pool
+    return row
+
+
+__all__ = ["compile_intent", "DesignerPool", "run_designer_method", "RefillState", "refill"]
