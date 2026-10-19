@@ -266,3 +266,17 @@ Goal: `refine-logs/round4/GOAL.md`. Entries are dated facts; interpretations are
   0.595 (5/4/0), oracle 0.656; random plans 0.567 vs DeepSeek 0.551. E3: gate-side -0.128, pair symmetry -0.106,
   rail rows -0.048. Reviewer DF 0.580/0.577/0.573/0.577 (base/review/random/more). Ceiling unchanged (0.823).
 * Paper `paper/r4` updated to these numbers, audit disclosed (eval, limitations, abstract); 6 pages + references.
+
+## 2026-10-19 — server backup and shutdown; slide decks
+
+* Server data archived locally (`E:\DAC_ANCHOR\local_archive\round4_server_runs_2026-10-19.tar.gz`, 128 MB, sha256
+  76adba71…8669; see HANDOFF §8); the user then shut the server down. `seeta` is unreachable; pushes go to `origin` only.
+* `results/round4_final/designer_jobs.csv` added: copy of the server's `runs/r4_final/designer/analysis/jobs.csv`
+  (360 rows, one per designer job: arm, circuit, seed, selected DF, pool statistics); the slide generators read it.
+* TEST deck (`scripts/r4_make_slides.py`, 9 slides) and full talk (`scripts/r4_make_talk.py`, 37 slides, notes in
+  English then Chinese) built into `E:\DAC_ANCHOR\slides\`. Independent Opus 5.5 review of the talk against the result
+  files and the paper: 2 high, 12 medium, several low findings; all applied (HANDOFF §8 lists them). Facts re-derived
+  for the deck: primary arm vs R3b +0.030, Wilcoxon p = 0.46 (same statistics as `scripts/r4_summarize.py`); DTSA
+  seed 0: rule intent 0.44, LLM + knowledge + skills 0.59, R3b 0.30; DC-DC: rule intent and R3b 0.30, LLM intent arms
+  0.42 (seeds averaged); telescopic-with-bias display copy 28 of 29 internal nodes named (netm11s unplaced); E3
+  reference J on the nine circuits 8.4 (the no-op nodir/flat reruns reproduce the primary selections).

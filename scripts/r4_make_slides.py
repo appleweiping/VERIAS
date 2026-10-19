@@ -8,8 +8,9 @@ display copy with node names; results/round4_final/deliverables_rules_s0/). Netl
 printed once under the box. Facts (certificate, independent check, DF) come from MANIFEST.json, the analysis CSVs
 and summary.json; nothing is typed by hand.
 
-usage: python scripts/r4_make_slides.py --jobs DESIGNER_JOBS_CSV --out DECK.pptx
-       (DESIGNER_JOBS_CSV = runs/r4_final/designer/analysis/jobs.csv from the server)
+usage: python scripts/r4_make_slides.py --out DECK.pptx [--jobs results/round4_final/designer_jobs.csv]
+       [--img-dir results/round4_final/deliverables_rules_s0/png3000]
+       (designer_jobs.csv = copy of runs/r4_final/designer/analysis/jobs.csv from the server)
 """
 from __future__ import annotations
 
@@ -249,7 +250,8 @@ def detail_slide(prs, page, cid, name, tmp):
 
 def main():
     ap = argparse.ArgumentParser()
-    ap.add_argument("--jobs", required=True, help="runs/r4_final/designer/analysis/jobs.csv")
+    ap.add_argument("--jobs", default=str(R4 / "designer_jobs.csv"),
+                    help="copy of runs/r4_final/designer/analysis/jobs.csv")
     ap.add_argument("--out", required=True)
     ap.add_argument("--img-dir", default="", help="PNG renders of the same drawings (e.g. 3000 px from the .svg)")
     a = ap.parse_args()
@@ -370,7 +372,8 @@ def main():
                         r.font.color.rgb = rgb(INK)
         text(s, X0, 5.05, XR - X0, 0.6,
              "* Netgen reports the same connectivity but cannot evaluate the deck's parameter expressions; the "
-             "name-bound comparison and the internal certificate cover them.", 12, color=MUTED, name="table-note")
+             "name-bound comparison confirms connectivity and the internal certificate checks the parameter "
+             "expressions.", 12, color=MUTED, name="table-note")
         text(s, X0, 5.75, XR - X0, 0.9,
              [[("Over all nine references: ", {"bold": True}),
                (f"DF {r_all:.2f} \u2192 {s_all:.2f} at equal budget; most of the gain comes from selecting by the "

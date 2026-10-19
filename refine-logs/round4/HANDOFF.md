@@ -132,7 +132,8 @@ any key of `probe.m3.config.FLAGS`, applied before the context is built).
 * Tests: full suite on the post-freeze code = 144 failed / 1423 passed, identical failing set to the frozen code
   (144 failed / 1418 passed; all legacy/skeleton tests outside the curated acceptance selection); the 5 new
   node-name tests pass. Curated acceptance (`scripts/server/verify_round3b.sh`) on the changed code: see LOG.md.
-* `seeta` may be updated again (nothing reads the checkout now).
+* The server `n2s-seeta` was shut down by the user on 2026-10-19 after the local backup (§8); the `seeta` remote is
+  unreachable, so commits since then are on `origin` only. On a new server, clone from `origin` (§8, 2026-10-19).
 
 ## 6. Open tasks (in order)
 
@@ -207,4 +208,20 @@ display copy with node names (`junctions.write_presentation`). Use LLM intent wh
 * 2026-10-19 - slides of the five TEST circuits (netlist left, generated schematic right, detail slide for the
   36-device circuit, summary table): `scripts/r4_make_slides.py` -> `E:\DAC_ANCHOR\slides\Netlist2Schematic_R4_TEST_examples.pptx`
   (local slides folder; 3000 px renders in `results/round4_final/deliverables_rules_s0/png3000/`; rebuild with
-  `python scripts/r4_make_slides.py --jobs <designer analysis jobs.csv> --img-dir results/round4_final/deliverables_rules_s0/png3000 --out DECK.pptx`).
+  `python scripts/r4_make_slides.py --img-dir results/round4_final/deliverables_rules_s0/png3000 --out DECK.pptx`).
+* 2026-10-19 - **full research talk** (37 slides, user request: every component, flow, idea, contributions, data,
+  drawings, metric, baselines, ablations, examples; speaker notes for every slide, English then Chinese, written to be
+  read aloud): `scripts/r4_make_talk.py` -> `E:\DAC_ANCHOR\slides\Netlist2Schematic_R4_full_talk.pptx`. Rebuild:
+  `python scripts/r4_make_talk.py --out TALK.pptx` (defaults: `--jobs results/round4_final/designer_jobs.csv`, a copy of
+  the server's `runs/r4_final/designer/analysis/jobs.csv` now kept in git; `--img-dir .../png3000`). Every number is read
+  from `results/round4_final/` (summary, tables_data, e3/var/rulesabl summaries, robustness_rows, lvs, MANIFEST,
+  baselines) and the paper figures `paper/r4/figs/dtsa_*`; nothing typed by hand except quoted round-3 facts (slide 4)
+  and the 304/305 node-name count (LOG.md). An independent Opus 5.5 review (facts vs files and paper, notes, layout)
+  found 2 high and 12 medium issues, all fixed: E3 "direction mirror"/"flat" bars removed (those flags are inactive in
+  the designer search, LOG.md), the +0.064 result labelled the planned secondary comparison with the primary arm vs R3b
+  (+0.030, p = 0.46) beside it, "with rule intent" added wherever 0.55 -> 0.61 is stated, LLM arm labels state the
+  knowledge text, DC-DC notes (LLM arms 0.42), DTSA slide shows the rule-intent drawing (0.44) next to the LLM one,
+  names-removed caveats (one sample; +0.116 cost-shared vs +0.002 position), validator gap stated, readable detail crop
+  of the 36-device drawing; Chinese terms unified (面向设计师的搜索, 从图中重新提取网表, 按网名对应的比对). The TEST deck footnote
+  was corrected the same way (name-bound = connectivity; the certificate checks parameter expressions). Rendering for
+  checks: PowerPoint COM export (no window); `validate.py` of the pptx skill passes on both decks.
