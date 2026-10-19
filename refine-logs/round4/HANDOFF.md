@@ -121,8 +121,9 @@ any key of `probe.m3.config.FLAGS`, applied before the context is built).
 
 * DONE `runs/r4_final` (frozen): all phases, 0 failed jobs. Results copied to `results/round4_final/`
   (`summary.md/json`, `robustness.*`, `tables/`, `existing_all/`, `reselect_rules.csv`, `r4_pools_jobs.csv`); facts in
-  LOG.md "final evaluation results". Headline: rule intent 0.614 vs R3b 0.544 (+0.070, p = 0.023); primary LLM arm
-  0.575 (null vs rule intent); Reviewer null on DF; names removed: rules drop, LLM does not.
+  LOG.md "final evaluation results" and "human audit". Headline after the audit: rule intent 0.614 vs R3b 0.550
+  (+0.064, 6/2/1, p = 0.047); primary LLM arm 0.580 (null vs rule intent); Reviewer null on DF; names removed: rules
+  drop, LLM does not (n.s.). Pre-audit outputs: `results/round4_final/pre_audit/`.
 * DONE `r4_after.sh` (R3b seed 200) and `r4_after2.sh` (DC reselection, summary, Reviewer scoring, tables).
 * DONE (post-freeze, bounded; `dev2/` runner + frozen `repo/src`): E3 engine ablations (`runs/r4_e3`,
   `results/round4_final/e3_summary.md`), intent-sampling variance (`runs/r4_var`, `var_summary.md`), rule-intent
@@ -137,11 +138,10 @@ any key of `probe.m3.config.FLAGS`, applied before the context is built).
 
 1. DONE: final run, seed-200 replay, summaries/tables, robustness, E3, intent-sampling variance, rule-intent
    attribution, review verification, paper rewrite (no red tbd placeholders left), named deliverables (12/12 verified).
-2. Apply the findings of the last adversarial paper audit (numbers / claims / method-vs-code) and recompile; the paper
-   must stay 6 pages + references.
-3. Human audit of ALIGN-Ref (`data/raw/align_reference_schematics/overlays/*.png`) by the user before submission; the
-   paper states the audit is pending. If an annotation is wrong, fix it, re-freeze (new FREEZE.json hash) and re-run
-   only the scoring scripts (r4_analyze_pools, r4_summarize, r4_robustness, r4_make_tables): no search needs re-running.
+2. DONE: adversarial paper audit applied (6 pages + references).
+3. DONE: human audit of ALIGN-Ref by the user (4 corrections, `scripts/r4_apply_audit.py`, FREEZE.json re-frozen
+   with history); all scores recomputed by `scripts/server/r4_rescore.sh` (no search re-run). For any future
+   annotation change: same procedure (correct with a script, re-freeze, rescore, regenerate tables, update text).
 4. Optional, not started: drop the satellite/band decoration from the default configuration (E3: no measurable
    effect), with a regression run; a human readability study; a non-ALIGN source with designer drawings.
 
@@ -151,7 +151,8 @@ display copy with node names (`junctions.write_presentation`). Use LLM intent wh
 ## 7. Known limitations (do not hide them)
 
 * ALIGN-Ref annotations were produced by Claude Opus 5.5 agents (two annotators + adjudicator per drawing), the same
-  model family as the method's LLM; agreement measures LLM-to-LLM consistency. Needs a human spot check.
+  model family as the method's LLM; agreement measures LLM-to-LLM consistency. One human audit (2026-10-18) found and
+  corrected four errors; a broader human check would still be stronger.
 * Nine references, one independent second drawing (current-mirror OTA family); DEV circuits were seen in design.
 * The LLM intent cannot change rails, stages or hard pairs (they come from the recognizer); H3 remains open.
 * The intent validator does not check relation consistency (cycles) and silently drops rail label nets.
@@ -196,3 +197,5 @@ display copy with node names (`junctions.write_presentation`). Use LLM intent wh
 * 2026-10-18 - final paper audit (3 Opus 5.5 auditors) applied: headline framed as planned secondary comparison,
   unadjusted p, cost-shared vs position terms, H4 single-sample caveat, method text aligned with code; name-bound
   extra-instance guard (504/504 re-checked); launchers in scripts/server/; README/PROJECT_STATUS/CLAUDE.md wording.
+* 2026-10-18 - human audit of ALIGN-Ref applied (4 corrections; scripts/r4_apply_audit.py; re-frozen), all scores
+  recomputed (scripts/server/r4_rescore.sh), paper and status docs updated (rule intent vs R3b +0.064, p = 0.047).

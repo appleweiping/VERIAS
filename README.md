@@ -12,7 +12,7 @@ Masala-CHAI ([arXiv:2411.14299](https://arxiv.org/abs/2411.14299)). The work is 
 Track.
 
 > **Status (2026-10-18, round 4).** Designer-referenced evaluation (ALIGN-Ref, designer fidelity DF) and a
-> designer-aware search: at equal budget, DF rises from 0.54 (R3b) to 0.61 with every drawing certified and
+> designer-aware search: at equal budget, DF rises from 0.55 (R3b) to 0.61 with every drawing certified and
 > independently re-netlisted; an LLM intent does not beat a rule intent on named ALIGN decks (it does when names are
 > removed). The delivered display copies now name the internal nodes (a name that cannot be placed clear of other
 > objects is reported, not forced). See [`PROJECT_STATUS.md`](PROJECT_STATUS.md) and

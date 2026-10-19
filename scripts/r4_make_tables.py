@@ -260,7 +260,8 @@ def main():
         macros["QualRthreeb"] = f2(selected_df(Path(a.pools), q, "anchor_v3_twinE", 0))
         macros["QualLLM"] = f2(selected_df(Path(a.designer), q, "intents_k+skills", 0))
     for k, v in lvs.items():
-        tag = "".join(w.capitalize() for w in k.split("_"))
+        tag = "".join(w.capitalize() for w in k.split("_") if not w.isdigit())
+        tag = "".join(ch for ch in tag if not ch.isdigit())     # LaTeX macro names cannot hold digits
         macros[f"{tag}N"] = str(v.get("n", "--"))
         macros[f"{tag}Match"] = str(v.get("match", "--"))
         macros[f"{tag}NameBound"] = str(v.get("name_bound", "--"))

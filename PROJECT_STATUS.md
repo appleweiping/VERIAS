@@ -4,20 +4,22 @@
 `refine-logs/round4/GOAL.md`; plan and amendments: `refine-logs/round4/PLAN.md`; dated facts: `refine-logs/round4/LOG.md`.
 
 * **Evaluation.** ALIGN-Ref: nine ALIGN-public circuits with designer drawings, digitized and adjudicated by Claude
-  Opus 5.5 agents (not humans; overlays for a human audit in `data/raw/align_reference_schematics/overlays/`), frozen
+  Opus 5.5 agents and audited by the user (4 corrections, `scripts/r4_apply_audit.py`; overlays in
+  `data/raw/align_reference_schematics/overlays/`), re-frozen
   by hash; designer fidelity DF (`src/n2s/designer_fidelity.py`). Earlier exact outputs reach DF 0.50–0.56; a second
   designer drawing of one circuit 0.82; ELK/Weave < 0.1.
 * **Method.** Designer-aware search (`probe/m3/designer_search.py`): a designer intent (`src/n2s/intent.py`, rules or
   LLM) compiled into proposals + a reference-free designer cost (`src/n2s/designer_objective.py`); same budget and
   certificate as R3b. Frozen final run (`scripts/server/r4_final.sh`, commit `52910b8`, seeds 0/100/200): rule
-  intent (a planned secondary arm) DF 0.614 vs R3b 0.544 (+0.070, 7/1/1 circuits, unadjusted p = 0.023), robust to
-  12 alternative DF definitions but concentrated on the 3 terms the designer cost shares with DF; most of it comes
-  from designer-cost selection (rule intent with J selection 0.575, without intent proposals 0.597). The
-  pre-declared primary LLM arm (intent + knowledge + skills) 0.575: null vs rule intent, +0.03 over R3b (p = 0.38),
-  and the null holds for three independent intent samples (0.575/0.602/0.573). Knowledge text, skills, experience and
-  the verifier-gated Reviewer add no DF. With names removed rule intent drops to 0.558 (p = 0.055) while one LLM
-  intent sample does not (0.613; +0.056 over rules, p = 0.15, not significant). Engine ablations (E3): gate-side
-  heuristic and pair symmetry are essential (-0.12, -0.10), rail rows help (-0.05), row order and rip-up/reroute
+  intent (a planned secondary arm) DF 0.614 vs R3b 0.550 (+0.064, 6/2/1 circuits, unadjusted p = 0.047; after the
+  human audit of ALIGN-Ref), positive under 12 alternative DF definitions but larger on the 3 terms the designer cost
+  shares with DF; most of it comes from designer-cost selection (rule intent with J selection 0.581, without intent
+  proposals 0.597). The pre-declared primary LLM arm (intent + knowledge + skills) 0.580: null vs rule intent, +0.03
+  over R3b (p = 0.46), and the null holds for three independent intent samples (0.580/0.602/0.577). Knowledge text,
+  skills, experience and the verifier-gated Reviewer add no DF. With names removed rule intent drops to 0.564
+  (p = 0.11) while one LLM intent sample does not (0.613; +0.049 over rules, p = 0.22, not significant). Engine
+  ablations (E3): gate-side heuristic and pair symmetry are essential (-0.13, -0.11), rail rows help (-0.05), row
+  order and rip-up/reroute
   keep crossings/visibility, satellite/band decoration shows no effect. Results: `results/round4_final/`.
 * **Correctness.** All selected drawings certified; independent xschem + Netgen + name-bound check of 504 round-4
   drawings: 504/504 name-bound, Netgen MATCH 378 (rest: CTLE hierarchy, VGA identical cells, DC-DC expressions). Found
@@ -28,7 +30,7 @@
 * **Deliverables.** Rule-intent seed-0 drawings of all twelve circuits with node names:
   `results/round4_final/deliverables_rules_s0/` (12/12 verified, re-verified, independently name-bound).
 * **Paper.** `paper/r4/` (compiled `paper/r4/build/main.pdf`, 6 pages + references), audited against the results.
-* **Pending** (HANDOFF §6): human audit of ALIGN-Ref by the user; optional follow-ups listed there.
+* **Pending** (HANDOFF §6): optional follow-ups only. Pre-audit numbers are kept in `results/round4_final/pre_audit/`.
 
 # ANCHOR integration status — 2026-10-16 (R3b, historical)
 

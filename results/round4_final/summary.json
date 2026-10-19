@@ -5,7 +5,7 @@
    "cascode_current_mirror_ota": 0.49841237877414296,
    "current_mirror_ota": 0.6189746903180224,
    "double_tail_sense_amplifier": 0.34667152240443416,
-   "five_transistor_ota": 0.9444444444444445,
+   "five_transistor_ota": 1.0,
    "high_speed_comparator": 0.5957235201570553,
    "sc_dc_dc_converter": 0.2961114893989033,
    "switched_capacitor_filter": 0.2726278195626372,
@@ -13,8 +13,8 @@
    "telescopic_ota_with_bias": 0.5261840379058715
   },
   "DEV": 0.5022021988476209,
-  "TEST": 0.576825408168277,
-  "ALL": 0.5436595373590964,
+  "TEST": 0.5879365192793881,
+  "ALL": 0.5498323768652693,
   "verified": 1.0,
   "visible": 0.9722222222222222,
   "J": 4.916666666666667,
@@ -33,27 +33,27 @@
   },
   "vs_ref_TEST": {
    "n": 5,
-   "mean_diff": -0.07536948383807021,
+   "mean_diff": -0.06425837272695913,
    "ci95": [
-    -0.13564158208490296,
-    -0.015097385591237477
+    -0.12688983657277958,
+    -0.001993137240063192
    ],
-   "wilcoxon_p": 0.125,
+   "wilcoxon_p": 0.25,
    "wins": 0,
-   "ties": 1,
-   "losses": 4
+   "ties": 2,
+   "losses": 3
   },
   "vs_ref_ALL": {
    "n": 9,
-   "mean_diff": -0.07045220562327194,
+   "mean_diff": -0.06427936611709911,
    "ci95": [
-    -0.1114981146559056,
-    -0.03097340522203834
+    -0.10868659931813099,
+    -0.02269744042111208
    ],
-   "wilcoxon_p": 0.0234375,
+   "wilcoxon_p": 0.046875,
    "wins": 1,
-   "ties": 1,
-   "losses": 7
+   "ties": 2,
+   "losses": 6
   }
  },
  "R3b DeepSeek (J)": {
@@ -62,7 +62,7 @@
    "cascode_current_mirror_ota": 0.5123295515446576,
    "current_mirror_ota": 0.6189746903180224,
    "double_tail_sense_amplifier": 0.34667152240443416,
-   "five_transistor_ota": 0.9444444444444445,
+   "five_transistor_ota": 1.0,
    "high_speed_comparator": 0.5957235201570553,
    "sc_dc_dc_converter": 0.2961114893989033,
    "switched_capacitor_filter": 0.2726278195626372,
@@ -70,8 +70,8 @@
    "telescopic_ota_with_bias": 0.5261840379058715
   },
   "DEV": 0.5029220741034263,
-  "TEST": 0.57960884272238,
-  "ALL": 0.5455258344472894,
+  "TEST": 0.5907199538334911,
+  "ALL": 0.5516986739534623,
   "verified": 1.0,
   "visible": 0.9722222222222222,
   "J": 4.777777777777778,
@@ -90,27 +90,27 @@
   },
   "vs_ref_TEST": {
    "n": 5,
-   "mean_diff": -0.07258604928396728,
+   "mean_diff": -0.06147493817285619,
    "ci95": [
-    -0.13564158208490296,
-    -0.009530516483031604
+    -0.12688983657277958,
+    0.0015805946280794902
    ],
-   "wilcoxon_p": 0.25,
+   "wilcoxon_p": 0.5,
    "wins": 0,
-   "ties": 2,
-   "losses": 3
+   "ties": 3,
+   "losses": 2
   },
   "vs_ref_ALL": {
    "n": 9,
-   "mean_diff": -0.06858590853507901,
+   "mean_diff": -0.062413069028906185,
    "ci95": [
-    -0.11105906059255018,
-    -0.02743688202781957
+    -0.10794679248194135,
+    -0.01958075270498632
    ],
-   "wilcoxon_p": 0.0390625,
+   "wilcoxon_p": 0.078125,
    "wins": 1,
-   "ties": 2,
-   "losses": 6
+   "ties": 3,
+   "losses": 5
   }
  },
  "Rule intent": {
@@ -137,10 +137,10 @@
  "LLM intent": {
   "n_jobs": 36,
   "per_circuit": {
-   "cascode_current_mirror_ota": 0.3730865873644668,
+   "cascode_current_mirror_ota": 0.355229444507324,
    "current_mirror_ota": 0.6642809580757101,
    "double_tail_sense_amplifier": 0.5637863636660168,
-   "five_transistor_ota": 0.9444444444444445,
+   "five_transistor_ota": 1.0,
    "high_speed_comparator": 0.7710094832335791,
    "sc_dc_dc_converter": 0.4229292149330581,
    "switched_capacitor_filter": 0.3375664129448921,
@@ -148,8 +148,8 @@
    "telescopic_ota_with_bias": 0.614993300423698
   },
   "DEV": 0.6061070223040648,
-  "TEST": 0.6039469010482754,
-  "ALL": 0.6049069549397373,
+  "TEST": 0.611486583587958,
+  "ALL": 0.6090956674617832,
   "verified": 1.0,
   "visible": 1.0,
   "J": 7.638888888888889,
@@ -168,36 +168,36 @@
   },
   "vs_ref_TEST": {
    "n": 5,
-   "mean_diff": -0.04824799095807166,
+   "mean_diff": -0.04070830841838913,
    "ci95": [
-    -0.11553704466851067,
-    0.04172847721797747
+    -0.11995262461005136,
+    0.05170847043971526
    ],
-   "wilcoxon_p": 0.4375,
+   "wilcoxon_p": 0.625,
    "wins": 1,
-   "ties": 0,
-   "losses": 4
+   "ties": 1,
+   "losses": 3
   },
   "vs_ref_ALL": {
    "n": 9,
-   "mean_diff": -0.00920478804263106,
+   "mean_diff": -0.005016075520585207,
    "ci95": [
-    -0.06652678346714233,
-    0.050667505407076936
+    -0.06459139063771563,
+    0.05435014038589882
    ],
-   "wilcoxon_p": 0.734375,
+   "wilcoxon_p": 0.9453125,
    "wins": 3,
-   "ties": 1,
-   "losses": 5
+   "ties": 2,
+   "losses": 4
   }
  },
  "LLM intent + skills": {
   "n_jobs": 36,
   "per_circuit": {
-   "cascode_current_mirror_ota": 0.3730865873644668,
+   "cascode_current_mirror_ota": 0.355229444507324,
    "current_mirror_ota": 0.6233415879230852,
    "double_tail_sense_amplifier": 0.5637863636660168,
-   "five_transistor_ota": 0.9444444444444445,
+   "five_transistor_ota": 1.0,
    "high_speed_comparator": 0.7097959861416014,
    "sc_dc_dc_converter": 0.4229292149330581,
    "switched_capacitor_filter": 0.3448933376199474,
@@ -205,8 +205,8 @@
    "telescopic_ota_with_bias": 0.5262477740357547
   },
   "DEV": 0.5721961528871026,
-  "TEST": 0.5780099217401619,
-  "ALL": 0.5754260244721354,
+  "TEST": 0.5855496042798445,
+  "ALL": 0.5796147369941813,
   "verified": 1.0,
   "visible": 1.0,
   "J": 7.388888888888889,
@@ -225,27 +225,27 @@
   },
   "vs_ref_TEST": {
    "n": 5,
-   "mean_diff": -0.07418497026618529,
+   "mean_diff": -0.06664528772650276,
    "ci95": [
-    -0.14981651300181187,
-    0.0335406031874525
+    -0.15407747794868992,
+    0.04546091122706588
    ],
-   "wilcoxon_p": 0.1875,
+   "wilcoxon_p": 0.25,
    "wins": 1,
-   "ties": 0,
-   "losses": 4
+   "ties": 1,
+   "losses": 3
   },
   "vs_ref_ALL": {
    "n": 9,
-   "mean_diff": -0.038685718510232885,
+   "mean_diff": -0.03449700598818703,
    "ci95": [
-    -0.10375832056451649,
-    0.032130425878976805
+    -0.10144396461077149,
+    0.03768992965019766
    ],
-   "wilcoxon_p": 0.25,
+   "wilcoxon_p": 0.3125,
    "wins": 3,
-   "ties": 0,
-   "losses": 6
+   "ties": 1,
+   "losses": 5
   }
  },
  "LLM + skills, no knowledge text": {
@@ -254,7 +254,7 @@
    "cascode_current_mirror_ota": 0.41432851246595953,
    "current_mirror_ota": 0.692840546409008,
    "double_tail_sense_amplifier": 0.5636274957039699,
-   "five_transistor_ota": 0.9444444444444445,
+   "five_transistor_ota": 1.0,
    "high_speed_comparator": 0.7097959861416014,
    "sc_dc_dc_converter": 0.4005477182564284,
    "switched_capacitor_filter": 0.3585411709378339,
@@ -262,8 +262,8 @@
    "telescopic_ota_with_bias": 0.6800848933537337
   },
   "DEV": 0.6140703675831707,
-  "TEST": 0.6264492229859149,
-  "ALL": 0.620947509473584,
+  "TEST": 0.637560334097026,
+  "ALL": 0.6271203489797569,
   "verified": 1.0,
   "visible": 1.0,
   "J": 8.88888888888889,
@@ -282,27 +282,27 @@
   },
   "vs_ref_TEST": {
    "n": 5,
-   "mean_diff": -0.02574566902043234,
+   "mean_diff": -0.014634557909321244,
    "ci95": [
-    -0.08380919076400026,
-    0.04467906295843349
+    -0.07314162468422601,
+    0.04594984413538866
    ],
-   "wilcoxon_p": 0.8125,
+   "wilcoxon_p": 1.0,
    "wins": 1,
-   "ties": 1,
-   "losses": 3
+   "ties": 2,
+   "losses": 2
   },
   "vs_ref_ALL": {
    "n": 9,
-   "mean_diff": 0.006835766491215712,
+   "mean_diff": 0.013008605997388543,
    "ci95": [
-    -0.0402223537902471,
-    0.05655927332798208
+    -0.03329193215471016,
+    0.059446359578845795
    ],
-   "wilcoxon_p": 0.8203125,
+   "wilcoxon_p": 0.546875,
    "wins": 4,
-   "ties": 1,
-   "losses": 4
+   "ties": 2,
+   "losses": 3
   }
  },
  "LLM + skills + experience": {
@@ -311,7 +311,7 @@
    "cascode_current_mirror_ota": 0.5083780649744589,
    "current_mirror_ota": 0.692840546409008,
    "double_tail_sense_amplifier": 0.5336616986377801,
-   "five_transistor_ota": 0.9444444444444445,
+   "five_transistor_ota": 1.0,
    "high_speed_comparator": 0.6563432023356953,
    "sc_dc_dc_converter": 0.2961114893989033,
    "switched_capacitor_filter": 0.27804066244063136,
@@ -319,8 +319,8 @@
    "telescopic_ota_with_bias": 0.693260310064851
   },
   "DEV": 0.5345886218837379,
-  "TEST": 0.6270069710583333,
-  "ALL": 0.5859321492029576,
+  "TEST": 0.6381180821694443,
+  "ALL": 0.5921049887091303,
   "verified": 1.0,
   "visible": 1.0,
   "J": 8.277777777777779,
@@ -339,36 +339,36 @@
   },
   "vs_ref_TEST": {
    "n": 5,
-   "mean_diff": -0.02518792094801401,
+   "mean_diff": -0.014076809836902914,
    "ci95": [
-    -0.06372849908534521,
-    0.006924638975683584
+    -0.05261738797423412,
+    0.010386958463525376
    ],
-   "wilcoxon_p": 0.5,
+   "wilcoxon_p": 1.0,
    "wins": 1,
-   "ties": 2,
-   "losses": 2
+   "ties": 3,
+   "losses": 1
   },
   "vs_ref_ALL": {
    "n": 9,
-   "mean_diff": -0.028179593779410927,
+   "mean_diff": -0.0220067542732381,
    "ci95": [
-    -0.06525452337939172,
-    0.013551119950979055
+    -0.05917259944875464,
+    0.01889672505860039
    ],
-   "wilcoxon_p": 0.296875,
+   "wilcoxon_p": 0.4375,
    "wins": 2,
-   "ties": 2,
-   "losses": 5
+   "ties": 3,
+   "losses": 4
   }
  },
  "- intent proposals (objective only)": {
   "n_jobs": 36,
   "per_circuit": {
-   "cascode_current_mirror_ota": 0.4112599920720683,
+   "cascode_current_mirror_ota": 0.4053076111196872,
    "current_mirror_ota": 0.6233415879230852,
    "double_tail_sense_amplifier": 0.5462948109544367,
-   "five_transistor_ota": 0.9444444444444445,
+   "five_transistor_ota": 1.0,
    "high_speed_comparator": 0.7385806630141981,
    "sc_dc_dc_converter": 0.2961114893989033,
    "switched_capacitor_filter": 0.3050751324880338,
@@ -376,8 +376,8 @@
    "telescopic_ota_with_bias": 0.5262477740357547
   },
   "DEV": 0.5727570698396327,
-  "TEST": 0.5602810575748512,
-  "ALL": 0.565825951914754,
+  "TEST": 0.5702016924954861,
+  "ALL": 0.5713374157595513,
   "verified": 1.0,
   "visible": 1.0,
   "J": 6.722222222222222,
@@ -396,36 +396,36 @@
   },
   "vs_ref_TEST": {
    "n": 5,
-   "mean_diff": -0.09191383443149595,
+   "mean_diff": -0.08199319951086106,
    "ci95": [
-    -0.14218183206029159,
-    -0.041051298829088555
+    -0.1433723082507678,
+    -0.02061409077095434
    ],
-   "wilcoxon_p": 0.125,
+   "wilcoxon_p": 0.25,
    "wins": 0,
-   "ties": 1,
-   "losses": 4
+   "ties": 2,
+   "losses": 3
   },
   "vs_ref_ALL": {
    "n": 9,
-   "mean_diff": -0.0482857910676143,
+   "mean_diff": -0.04277432722281715,
    "ci95": [
-    -0.09808632978477043,
-    0.006264576285498282
+    -0.09420764805430845,
+    0.01146980076017742
    ],
-   "wilcoxon_p": 0.1484375,
+   "wilcoxon_p": 0.21875,
    "wins": 2,
-   "ties": 1,
-   "losses": 6
+   "ties": 2,
+   "losses": 5
   }
  },
  "- intent labels": {
   "n_jobs": 36,
   "per_circuit": {
-   "cascode_current_mirror_ota": 0.3730865873644668,
+   "cascode_current_mirror_ota": 0.355229444507324,
    "current_mirror_ota": 0.6233415879230852,
    "double_tail_sense_amplifier": 0.5462948109544367,
-   "five_transistor_ota": 0.9444444444444445,
+   "five_transistor_ota": 1.0,
    "high_speed_comparator": 0.7385806630141981,
    "sc_dc_dc_converter": 0.2961114893989033,
    "switched_capacitor_filter": 0.3569118284544209,
@@ -433,8 +433,8 @@
    "telescopic_ota_with_bias": 0.5262477740357547
   },
   "DEV": 0.5857162438312294,
-  "TEST": 0.5526463766333309,
-  "ALL": 0.5673440953879525,
+  "TEST": 0.5601860591730136,
+  "ALL": 0.5715328079099984,
   "verified": 1.0,
   "visible": 1.0,
   "J": 6.972222222222222,
@@ -453,36 +453,36 @@
   },
   "vs_ref_TEST": {
    "n": 5,
-   "mean_diff": -0.09954851537301625,
+   "mean_diff": -0.0920088328333337,
    "ci95": [
-    -0.14981651300181187,
-    -0.041051298829088555
+    -0.15407747794868992,
+    -0.029940187717977462
    ],
-   "wilcoxon_p": 0.125,
+   "wilcoxon_p": 0.25,
    "wins": 0,
-   "ties": 1,
-   "losses": 4
+   "ties": 2,
+   "losses": 3
   },
   "vs_ref_ALL": {
    "n": 9,
-   "mean_diff": -0.0467676475944159,
+   "mean_diff": -0.04257893507237005,
    "ci95": [
-    -0.10194703959923646,
-    0.010522024270600568
+    -0.09979802953525374,
+    0.01500262876407973
    ],
-   "wilcoxon_p": 0.1953125,
+   "wilcoxon_p": 0.296875,
    "wins": 3,
-   "ties": 1,
-   "losses": 5
+   "ties": 2,
+   "losses": 4
   }
  },
  "- control proposals": {
   "n_jobs": 36,
   "per_circuit": {
-   "cascode_current_mirror_ota": 0.3730865873644668,
+   "cascode_current_mirror_ota": 0.355229444507324,
    "current_mirror_ota": 0.6233415879230852,
    "double_tail_sense_amplifier": 0.5773918058428875,
-   "five_transistor_ota": 0.9444444444444445,
+   "five_transistor_ota": 1.0,
    "high_speed_comparator": 0.7097959861416014,
    "sc_dc_dc_converter": 0.4229292149330581,
    "switched_capacitor_filter": 0.3403581902276571,
@@ -490,8 +490,8 @@
    "telescopic_ota_with_bias": 0.6213233227854941
   },
   "DEV": 0.5744637265832477,
-  "TEST": 0.5970250314901098,
-  "ALL": 0.5869977848648378,
+  "TEST": 0.6045647140297923,
+  "ALL": 0.5911864973868836,
   "verified": 1.0,
   "visible": 1.0,
   "J": 7.277777777777778,
@@ -510,27 +510,27 @@
   },
   "vs_ref_TEST": {
    "n": 5,
-   "mean_diff": -0.05516986051623742,
+   "mean_diff": -0.04763017797655489,
    "ci95": [
-    -0.13230013655581582,
-    0.038107261830464846
+    -0.1350623681987421,
+    0.04546091122706588
    ],
-   "wilcoxon_p": 0.3125,
+   "wilcoxon_p": 0.375,
    "wins": 1,
-   "ties": 0,
-   "losses": 4
+   "ties": 1,
+   "losses": 3
   },
   "vs_ref_ALL": {
    "n": 9,
-   "mean_diff": -0.027113958117530684,
+   "mean_diff": -0.02292524559548483,
    "ci95": [
-    -0.09034257886467223,
-    0.04097030605639901
+    -0.0882375468453007,
+    0.04475229995453567
    ],
-   "wilcoxon_p": 0.42578125,
+   "wilcoxon_p": 0.4609375,
    "wins": 2,
-   "ties": 1,
-   "losses": 6
+   "ties": 2,
+   "losses": 5
   }
  },
  "- designer objective (J selection)": {
@@ -539,7 +539,7 @@
    "cascode_current_mirror_ota": 0.47314186809498066,
    "current_mirror_ota": 0.7805361930327316,
    "double_tail_sense_amplifier": 0.34667152240443416,
-   "five_transistor_ota": 0.9444444444444445,
+   "five_transistor_ota": 1.0,
    "high_speed_comparator": 0.5957235201570553,
    "sc_dc_dc_converter": 0.2961114893989033,
    "switched_capacitor_filter": 0.28747330733802184,
@@ -547,8 +547,8 @@
    "telescopic_ota_with_bias": 0.5261840379058715
   },
   "DEV": 0.5066334460472725,
-  "TEST": 0.6040836065753863,
-  "ALL": 0.5607724241184469,
+  "TEST": 0.6151947176864974,
+  "ALL": 0.5669452636246197,
   "verified": 1.0,
   "visible": 0.9722222222222222,
   "J": 4.388888888888889,
@@ -567,36 +567,36 @@
   },
   "vs_ref_TEST": {
    "n": 5,
-   "mean_diff": -0.04811128543096085,
+   "mean_diff": -0.037000174319849755,
    "ci95": [
-    -0.1009699159429734,
-    -0.007047239375895653
+    -0.09690604420775796,
+    0.0
    ],
-   "wilcoxon_p": 0.25,
+   "wilcoxon_p": 0.5,
    "wins": 0,
-   "ties": 2,
-   "losses": 3
+   "ties": 3,
+   "losses": 2
   },
   "vs_ref_ALL": {
    "n": 9,
-   "mean_diff": -0.0533393188639216,
+   "mean_diff": -0.04716647935774877,
    "ci95": [
-    -0.09049676342828021,
-    -0.01851851851851849
+    -0.08669474553027143,
+    -0.011903404257949994
    ],
-   "wilcoxon_p": 0.03125,
+   "wilcoxon_p": 0.0625,
    "wins": 1,
-   "ties": 2,
-   "losses": 6
+   "ties": 3,
+   "losses": 5
   }
  },
  "+ coaxial composition": {
   "n_jobs": 36,
   "per_circuit": {
-   "cascode_current_mirror_ota": 0.4461214057023762,
+   "cascode_current_mirror_ota": 0.4342166437976143,
    "current_mirror_ota": 0.6233415879230852,
    "double_tail_sense_amplifier": 0.5684750137961138,
-   "five_transistor_ota": 0.9444444444444445,
+   "five_transistor_ota": 1.0,
    "high_speed_comparator": 0.7097959861416014,
    "sc_dc_dc_converter": 0.4229292149330581,
    "switched_capacitor_filter": 0.30083480385057587,
@@ -604,8 +604,8 @@
    "telescopic_ota_with_bias": 0.5558630131781238
   },
   "DEV": 0.562353681977284,
-  "TEST": 0.5985399332362176,
-  "ALL": 0.5824571548989137,
+  "TEST": 0.6072700919663763,
+  "ALL": 0.5873072430823352,
   "verified": 1.0,
   "visible": 1.0,
   "J": 7.444444444444445,
@@ -624,27 +624,27 @@
   },
   "vs_ref_TEST": {
    "n": 5,
-   "mean_diff": -0.0536549587701296,
+   "mean_diff": -0.04492480003997088,
    "ci95": [
-    -0.12750748057994385,
-    0.04096238431987812
+    -0.12574440605823475,
+    0.05072709021366191
    ],
-   "wilcoxon_p": 0.4375,
+   "wilcoxon_p": 0.625,
    "wins": 1,
-   "ties": 0,
-   "losses": 4
+   "ties": 1,
+   "losses": 3
   },
   "vs_ref_ALL": {
    "n": 9,
-   "mean_diff": -0.03165458808345467,
+   "mean_diff": -0.026804499900033158,
    "ci95": [
-    -0.09019977763232462,
-    0.03484154318320565
+    -0.08657606770157594,
+    0.038585898462862624
    ],
-   "wilcoxon_p": 0.42578125,
+   "wilcoxon_p": 0.546875,
    "wins": 2,
-   "ties": 0,
-   "losses": 7
+   "ties": 1,
+   "losses": 6
   }
  },
  "H4 rule intent, names removed": {
@@ -653,7 +653,7 @@
    "cascode_current_mirror_ota": 0.49413125369813954,
    "current_mirror_ota": 0.7388695263660648,
    "double_tail_sense_amplifier": 0.3212511648289923,
-   "five_transistor_ota": 0.9444444444444445,
+   "five_transistor_ota": 1.0,
    "high_speed_comparator": 0.49723472529930285,
    "sc_dc_dc_converter": 0.2961114893989033,
    "switched_capacitor_filter": 0.3448883223068849,
@@ -661,8 +661,8 @@
    "telescopic_ota_with_bias": 0.5841217907353758
   },
   "DEV": 0.49000991168118957,
-  "TEST": 0.6115357009285856,
-  "ALL": 0.5575242390408541,
+  "TEST": 0.6226468120396967,
+  "ALL": 0.5636970785470269,
   "verified": 1.0,
   "visible": 1.0,
   "J": 5.055555555555555,
@@ -681,27 +681,27 @@
   },
   "vs_ref_TEST": {
    "n": 5,
-   "mean_diff": -0.04065919107776156,
+   "mean_diff": -0.029548079966650466,
    "ci95": [
-    -0.06905662650053469,
-    -0.01396047336637497
+    -0.06342948646749307,
+    -0.0028493622552638763
    ],
-   "wilcoxon_p": 0.125,
+   "wilcoxon_p": 0.25,
    "wins": 0,
-   "ties": 1,
-   "losses": 4
+   "ties": 2,
+   "losses": 3
   },
   "vs_ref_ALL": {
    "n": 9,
-   "mean_diff": -0.056587503941514364,
+   "mean_diff": -0.05041466443534153,
    "ci95": [
-    -0.10773308851691128,
-    -0.013591354719825588
+    -0.10399326223453158,
+    -0.007417786075715693
    ],
-   "wilcoxon_p": 0.0546875,
+   "wilcoxon_p": 0.109375,
    "wins": 2,
-   "ties": 1,
-   "losses": 6
+   "ties": 2,
+   "losses": 5
   }
  },
  "H4 LLM + skills, names removed": {

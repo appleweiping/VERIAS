@@ -243,3 +243,26 @@ Goal: `refine-logs/round4/GOAL.md`. Entries are dated facts; interpretations are
   longer claims passive-value comparison); re-check of all 504 round-4 drawings with it: 504/504 name-bound, Netgen
   unchanged (MATCH 378) (`results/round4_final/lvs/`). `r4_pool_dump.py --workers` default 6. Figure panels and
   `scripts/r4_figures.py` now name internal nodes. Server launchers committed under `scripts/server/`.
+
+## 2026-10-18 — human audit of ALIGN-Ref; rescoring
+
+* The user audited the overlays against the original drawings and reported four annotation errors and one overlay
+  display bug; each was re-checked against the image before applying (`scripts/r4_apply_audit.py`, `human_audit`
+  records in the files, FREEZE.json re-frozen with the old hashes under `history`):
+  cascode_current_mirror_ota port `id` anchor [420,1088] -> [404,1143] (handwritten circle vs pin wire end); local
+  mirror pair m14/m16 added (vertical axis x=650); ceiling_switched_capacitor_filter_cdb pairs m4/m5, m8/m9 added
+  (as in the examples copy); five_transistor_ota `von` drawn_as pin_stub -> none (wire corner, no pin end). Overlay
+  script now composites transparent drawings on white (DC-DC text was hidden). Confirmed as correct by the audit:
+  double_tail_sense_amplifier CLK_B vs drawn "clk" note; sc_dc_dc_converter m3/m7 chain-vs-star note.
+* Rescoring only (`scripts/server/r4_rescore.sh`; frozen search outputs, no regeneration). Pre-audit numbers kept in
+  `results/round4_final/pre_audit/`. Nine-circuit means moved by <= 0.006 (mainly the 5T OTA, where von no longer
+  counts as a pin-stub port). New headline: rule intent 0.614 vs R3b control 0.550, +0.064 [0.023, 0.109], 6/2/1,
+  p = 0.047 (was +0.070, 7/1/1, p = 0.023); TEST 0.652 vs 0.588 (3 better, 2 tied). Primary LLM arm 0.580 vs rules
+  -0.034 (3/1/5, p = 0.31), vs R3b +0.03 (p = 0.46). LLM no-knowledge 0.627 (+0.013, p = 0.55). Variance samples
+  0.580/0.602/0.577. Attribution: J selection 0.581, no intent proposals 0.597. H4: rule intent names removed 0.564
+  (-0.050, p = 0.11); LLM - rules under anonymization +0.049 [-0.010, +0.114], 4/2/3, p = 0.22 (cost-shared terms
+  +0.116, position +0.002). Robustness: rules - R3b +0.037..+0.096 over the 12 definitions (>= 4 circuits better);
+  cost-shared terms +0.072 (6/2/1), position terms +0.053 (4/2/3, p = 0.47). Diagnosis: J-sel 0.549, DC-reselect
+  0.595 (5/4/0), oracle 0.656; random plans 0.567 vs DeepSeek 0.551. E3: gate-side -0.128, pair symmetry -0.106,
+  rail rows -0.048. Reviewer DF 0.580/0.577/0.573/0.577 (base/review/random/more). Ceiling unchanged (0.823).
+* Paper `paper/r4` updated to these numbers, audit disclosed (eval, limitations, abstract); 6 pages + references.

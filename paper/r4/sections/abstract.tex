@@ -2,16 +2,16 @@
 Analog netlists produced by LLM generators, layout flows and schematic readers must be reviewed as schematics, so a
 netlist-to-schematic generator must be exact and must draw the circuit as a designer would. The second requirement
 has not been measured. From designer drawings that ship with ALIGN-public we build ALIGN-Ref, nine references
-digitized and adjudicated by LLM agents (a human audit is pending), and a placement-level designer-fidelity score
+digitized and adjudicated by LLM agents and audited by a human, and a placement-level designer-fidelity score
 (DF). Every earlier exact pipeline we test reaches DF 0.50--0.56 on the nine references; on the one circuit with a
 second designer drawing, that drawing scores 0.82 and our earlier system 0.62. A replay of that system shows why its
 LLM guidance was invisible: random plans did as well, and its crossing objective could not see the model's choices.
 We make designer decisions explicit: a designer intent (stage grouping and stacking, symmetry, port sides, label
 nets) is compiled into solver proposals and into a reference-free designer cost that selects among certified
-drawings. With a rule intent this raises DF from 0.54 to 0.61 at equal budget (7 of 9 circuits better, unadjusted
-$p=0.02$), mostly through designer-cost selection; all 504 drawings we re-netlisted with xschem pass a name-bound
+drawings. With a rule intent this raises DF from 0.55 to 0.61 at equal budget (6 of 9 circuits better, 2 tied,
+unadjusted $p=0.047$), mostly through designer-cost selection; all 504 drawings we re-netlisted with xschem pass a name-bound
 comparison with the source. The pre-declared primary arm, an LLM intent, reaches only 0.58: with informative net
 names, LLM intent, textbook knowledge, executable convention checks, retrieved experience and a verifier-gated
-Reviewer add no fidelity over a rule intent. With names removed, the rule intent drops by 0.06 and the LLM intent
+Reviewer add no fidelity over a rule intent. With names removed, the rule intent drops by 0.05 and the LLM intent
 does not, a difference that is not significant on nine circuits.
 \end{abstract}

@@ -1,11 +1,10 @@
 \section{Limitations and conclusion}\label{sec:conclusion}
 
 \paragraph{Limitations}
-ALIGN-Ref has nine circuits and one second drawing, its annotations were produced and adjudicated by LLM agents of
-the same family as the method's LLM (a human audit of the released overlays is pending), the DEV drawings were seen
-during development, and every circuit had been used in earlier work: the results are a controlled pilot on a familiar
-source, not a held-out benchmark. DF measures agreement with one designer's drawing, not readability; no human study
-was run. The LLM results come from one model; the frozen arms use one intent per circuit and configuration (three
+ALIGN-Ref has nine circuits and one second drawing, annotated by LLM agents of the method's model family and audited
+once by a human; DEV drawings were seen during development and every circuit was used in earlier work, so the results
+are a controlled pilot on a familiar source. DF measures agreement with one designer's drawing, not readability; no
+human study was run. The LLM results come from one model; the frozen arms use one intent per circuit and configuration (three
 samples for the primary one), and the names-removed comparison rests on a single sample. The intent cannot
 change the recognizer's rails, stages or hard pairs (H3 remains open), and the engine cannot draw several designer
 abstractions (switch glyphs, an op-amp triangle, a top/bottom mirror axis), which caps fidelity on the
@@ -19,5 +18,5 @@ crossing-based selection does not see the difference. Stating the designer's dec
 cost that sees them closes part of the gap at equal budget, with every drawing certified and re-netlisted outside the
 certificate. On named ALIGN decks these decisions are already recoverable by rules: an LLM intent did not beat them,
 and textbook knowledge, executable conventions, retrieved experience and a verifier-gated Reviewer added nothing
-measurable. A non-significant advantage appeared only when names stopped stating roles. We release ALIGN-Ref, the
+measurable; a non-significant advantage appeared only when names stopped stating roles. We release ALIGN-Ref, the
 fidelity score and the full experiment record.

@@ -23,10 +23,10 @@
  "LLM + skills (T=0, frozen)": {
   "n_jobs": 36,
   "per_circuit": {
-   "cascode_current_mirror_ota": 0.3730865873644668,
+   "cascode_current_mirror_ota": 0.355229444507324,
    "current_mirror_ota": 0.6233415879230852,
    "double_tail_sense_amplifier": 0.5637863636660168,
-   "five_transistor_ota": 0.9444444444444445,
+   "five_transistor_ota": 1.0,
    "high_speed_comparator": 0.7097959861416014,
    "sc_dc_dc_converter": 0.4229292149330581,
    "switched_capacitor_filter": 0.3448933376199474,
@@ -34,8 +34,8 @@
    "telescopic_ota_with_bias": 0.5262477740357547
   },
   "DEV": 0.5721961528871026,
-  "TEST": 0.5780099217401619,
-  "ALL": 0.5754260244721354,
+  "TEST": 0.5855496042798445,
+  "ALL": 0.5796147369941813,
   "verified": 1.0,
   "visible": 1.0,
   "J": 7.388888888888889,
@@ -54,33 +54,33 @@
   },
   "vs_ref_TEST": {
    "n": 5,
-   "mean_diff": -0.07418497026618529,
+   "mean_diff": -0.06664528772650276,
    "ci95": [
-    -0.14981651300181187,
-    0.0335406031874525
+    -0.15407747794868992,
+    0.04546091122706588
    ],
-   "wilcoxon_p": 0.1875,
+   "wilcoxon_p": 0.25,
    "wins": 1,
-   "ties": 0,
-   "losses": 4
+   "ties": 1,
+   "losses": 3
   },
   "vs_ref_ALL": {
    "n": 9,
-   "mean_diff": -0.038685718510232885,
+   "mean_diff": -0.03449700598818703,
    "ci95": [
-    -0.10375832056451649,
-    0.032130425878976805
+    -0.10144396461077149,
+    0.03768992965019766
    ],
-   "wilcoxon_p": 0.25,
+   "wilcoxon_p": 0.3125,
    "wins": 3,
-   "ties": 0,
-   "losses": 6
+   "ties": 1,
+   "losses": 5
   }
  },
  "LLM + skills (T=1, sample 1)": {
   "n_jobs": 36,
   "per_circuit": {
-   "cascode_current_mirror_ota": 0.49455694689081575,
+   "cascode_current_mirror_ota": 0.48860456593843477,
    "current_mirror_ota": 0.5413651508928027,
    "double_tail_sense_amplifier": 0.5752805110829781,
    "five_transistor_ota": 1.0,
@@ -91,8 +91,8 @@
    "telescopic_ota_with_bias": 0.6664794511768628
   },
   "DEV": 0.5738153431066659,
-  "TEST": 0.6250661527787078,
-  "ALL": 0.6022880151466892,
+  "TEST": 0.6238756765882316,
+  "ALL": 0.6016266394853136,
   "verified": 1.0,
   "visible": 1.0,
   "J": 9.11111111111111,
@@ -111,10 +111,10 @@
   },
   "vs_ref_TEST": {
    "n": 5,
-   "mean_diff": -0.02712873922763931,
+   "mean_diff": -0.028319215418115506,
    "ci95": [
-    -0.14626684890068598,
-    0.07143255941400838
+    -0.14729032986346904,
+    0.07024208322353218
    ],
    "wilcoxon_p": 0.625,
    "wins": 1,
@@ -123,12 +123,12 @@
   },
   "vs_ref_ALL": {
    "n": 9,
-   "mean_diff": -0.011823727835679186,
+   "mean_diff": -0.012485103497054851,
    "ci95": [
-    -0.08380605700135055,
-    0.05486480304241634
+    -0.08428572882148128,
+    0.05438794620333272
    ],
-   "wilcoxon_p": 0.84375,
+   "wilcoxon_p": 0.7421875,
    "wins": 3,
    "ties": 1,
    "losses": 5
@@ -137,10 +137,10 @@
  "LLM + skills (T=1, sample 2)": {
   "n_jobs": 36,
   "per_circuit": {
-   "cascode_current_mirror_ota": 0.3730865873644668,
+   "cascode_current_mirror_ota": 0.355229444507324,
    "current_mirror_ota": 0.6233415879230852,
    "double_tail_sense_amplifier": 0.5637863636660168,
-   "five_transistor_ota": 0.9444444444444445,
+   "five_transistor_ota": 1.0,
    "high_speed_comparator": 0.7097959861416014,
    "sc_dc_dc_converter": 0.2961114893989033,
    "switched_capacitor_filter": 0.3050751324880338,
@@ -148,8 +148,8 @@
    "telescopic_ota_with_bias": 0.6404471244218128
   },
   "DEV": 0.5699337887993786,
-  "TEST": 0.5754862467105426,
-  "ALL": 0.573018487638914,
+  "TEST": 0.5830259292502251,
+  "ALL": 0.5772072001609599,
   "verified": 1.0,
   "visible": 1.0,
   "J": 8.833333333333334,
@@ -168,27 +168,27 @@
   },
   "vs_ref_TEST": {
    "n": 5,
-   "mean_diff": -0.07670864529580462,
+   "mean_diff": -0.06916896275612208,
    "ci95": [
-    -0.12847537622855207,
-    -0.025311746392642775
+    -0.1312376078714783,
+    -0.007100317640765841
    ],
-   "wilcoxon_p": 0.125,
+   "wilcoxon_p": 0.25,
    "wins": 0,
-   "ties": 1,
-   "losses": 4
+   "ties": 2,
+   "losses": 3
   },
   "vs_ref_ALL": {
    "n": 9,
-   "mean_diff": -0.041093255343454295,
+   "mean_diff": -0.03690454282140845,
    "ci95": [
-    -0.0892601034518374,
-    0.012953707420967527
+    -0.08925896832653961,
+    0.01774740837571348
    ],
-   "wilcoxon_p": 0.109375,
+   "wilcoxon_p": 0.15625,
    "wins": 1,
-   "ties": 1,
-   "losses": 7
+   "ties": 2,
+   "losses": 6
   }
  }
 }

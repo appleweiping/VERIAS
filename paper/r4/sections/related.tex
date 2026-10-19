@@ -20,10 +20,9 @@ Language models generate analog netlists and topologies~\cite{analogcoder,analog
 guide sizing~\cite{adollm,toposizing}; ablations credit much of the gain to deterministic proofreading or structure
 extraction~\cite{analogxpert,toposizing}. AnalogCoder reuses only simulation-checked subcircuits~\cite{analogcoder},
 GENIE-ASI has the LLM write recognizer code that then runs without LLM calls~\cite{genieasi}, and LLM-SPICEMixer uses
-the LLM as one proposal operator inside a simulator-scored genetic search~\cite{spicemixer}. More broadly, intrinsic
-self-correction does not improve LLM reasoning~\cite{selfcorrect}, self-critique degrades reasoning and planning while
-a sound external verifier improves them~\cite{stechly25}, and LLM-Modulo frameworks pair LLM proposals with sound
-verifiers~\cite{llmmodulo}; LLM judges of hardware schematics show near-zero agreement with human
+the LLM as one proposal operator inside a simulator-scored genetic search~\cite{spicemixer}. More broadly,
+self-critique does not improve LLM reasoning or planning while sound external verifiers
+do~\cite{selfcorrect,stechly25,llmmodulo}; LLM judges of hardware schematics show near-zero agreement with human
 raters~\cite{multmodlm}. We keep this split (the LLM proposes, a verifier decides) and test, with matched non-LLM
 controls, what the proposals add.
 
