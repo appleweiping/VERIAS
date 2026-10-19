@@ -163,7 +163,7 @@ any key of `probe.m3.config.FLAGS`, applied before the context is built).
 * 2026-10-18 — **node names** (user/mentor request): `src/n2s/net_annotations.py` names every internal wired net
   (text cell, role `annot`, `n2s_annot=net`; never connectivity); draw.io writer and SVG renderer style them blue
   italic; `junctions.write_presentation` (the production display copy written by `run_arrangement`) adds them after
-  the existing ≥3-pin junction labels and checks them; on 36 real drawings 307/308 internal nets named, all still
+  the existing ≥3-pin junction labels and checks them; on 36 real drawings 304/305 internal nets named (rails excluded), all still
   verified and fully visible, DF inputs unchanged.
 * 2026-10-18 — `reverify` fixes: (a) `stored_device` now restores `n2s_kind_source` — before, every ALIGN deck with
   heuristic MOS kinds (models `n`/`p`) gave a false `VisibleTextMismatch` (30 of 36 tested files, including the

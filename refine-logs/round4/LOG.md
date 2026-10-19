@@ -148,8 +148,8 @@ Goal: `refine-logs/round4/GOAL.md`. Entries are dated facts; interpretations are
   `src/n2s/net_annotations.py` adds the netlist name of every internal wired net as a non-electrical text cell
   beside its own wire (blue italic). `junctions.write_presentation` now applies it after the junction labels and
   checks it with `reverify`.
-* Test on 36 real selected drawings (12 circuits x {rule intent, LLM intent + skills, R3b control}, seed 0): 307 of
-  308 internal nets named (1 without a clear position, reported), every file still verified and fully visible, no
+* Test on 36 real selected drawings (12 circuits x {rule intent, LLM intent + skills, R3b control}, seed 0): 304 of
+  305 internal nets named (1 without a clear position, reported), every file still verified and fully visible, no
   new issue, designer-fidelity inputs identical; a node name changed to another net fails (NetAnnotationMismatch),
   a node name moved away fails (NetAnnotationDetached).
 * Found while testing: `reverify` gave a false VisibleTextMismatch on 30 of the 36 files (and on the frozen R3b
@@ -197,3 +197,20 @@ Goal: `refine-logs/round4/GOAL.md`. Entries are dated facts; interpretations are
 * ALIGN-Ref overlays for a human audit: `scripts/r4_annotation_overlays.py` -> `data/raw/align_reference_schematics/
   overlays/*.png` (device centres/boxes/names, gate-side ticks, port anchors, mirror pairs).
 * E3 engine ablations finished (144 jobs, 0 failures); analysis pending.
+* Node names, correction: the ground net of an unnamed ground glyph ('0') was named like an internal node in 3 of
+  the 36 test drawings; `named_nets` now treats any net touching a rail glyph pin or with a supply/ground name as a
+  rail (regression test added). Re-run: 304 of 305 internal nets named, 36/36 still verified and visible.
+* Round-4 deliverables (`scripts/r4_export_deliverables.py`, rule-intent arm, seed 0, all twelve circuits, through
+  the production display copy): 12/12 presentation verified and fully visible, 12/12 reverified from the saved bytes
+  (node-name check included), 12/12 independently name-bound; Netgen MATCH 9 (CTLE, VGA, DC-DC as before); 53
+  node-name texts + 48 junction name labels; one net (netm11s, telescopic OTA with bias) without a clear position.
+  Files: `results/round4_final/deliverables_rules_s0/`.
+* E3 engine-component ablations of the primary arm (nine reference circuits, seeds 0/100; `results/round4_final/
+  e3_summary.md`, config `scripts/server/r4_e3_config.json`), delta DF to the primary arm on the same seeds:
+  gate_side=none -0.121 (0/0/9, p = 0.004; visible 0.83), nosym -0.101 (1/0/8, p = 0.012), norailrow -0.048 (2/2/5,
+  p = 0.11), noorder +0.013 (2/4/3; J 9.7 vs 8.4, visible 0.89), rrr0 +0.018 (3/5/1; J 9.8, visible 0.94), nodecorate
+  +0.010 (1/8/0), nodir 0.000 and m3_flat 0.000 (every selection identical: DF is mirror-invariant; `cfg.flat` is
+  read only by the earlier `search.run_method`, not by the designer search). Selected drawings of the m3_flat/nodir
+  reruns equal the frozen primary-arm selections in all 18 jobs (same index and J; file hashes differ only by the
+  embedded input-deck path), so the search reproduces run to run. Summary J of designer arms averages all twelve
+  circuits, of E3 the nine reference circuits.

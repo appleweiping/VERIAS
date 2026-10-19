@@ -68,7 +68,14 @@ roles, which is suggestive but not significant on nine circuits.
 
 The Reviewer (Table~\ref{tab:review}; 108 calls, 0.65\,M input tokens) adds on average 5.4 verified candidates per
 job. It lowers the designer cost more than random legal edits or more search, but not DF: $+0.004$ over random edits
-(2 circuits better, 2 worse) and $0.000$ over more search. \tbd{Engine components (E3): x.}
+(2 circuits better, 2 worse) and $0.000$ over more search.
+
+Engine components, removed one at a time from the primary arm (nine circuits, seeds 0/100), show where fidelity
+comes from: without the gate-side heuristic DF drops by 0.12 (all 9 circuits worse, $p=0.004$) and without hard pair
+symmetry by 0.10 (8 of 9, $p=0.012$); without rail rows by 0.05 (5 worse, 2 better). Row ordering and rip-up and
+reroute leave DF unchanged but keep crossings and hidden text down (without them $J$ rises from 8.4 to 9.7 and 9.8,
+and 89\% and 94\% of drawings stay fully visible instead of all). Removing the direction mirror changes no selection
+(DF is mirror-invariant), and the earlier search's flat-placer option is not reached by the designer search.
 
 \subsection{Residual risk}\label{sec:risk}
 Every selected drawing passes the internal certificate by construction. The independent check of \S\ref{sec:correct}
@@ -80,5 +87,5 @@ port terminal. The check also exposed an exporter bug (unnamed ground glyphs wri
 round-4 drawings we checked (the selected drawing of every designer-search job and every Reviewer variant), all pass
 the name-bound comparison and Netgen reports MATCH on 378; the others are the CTLE (a hierarchical original deck),
 the VGA (four identical gain cells Netgen cannot disambiguate) and the DC-DC converter (unresolved parameter
-expressions). Node naming, applied to 36 selected drawings, named 307 of 308 internal nets, and every named file still
+expressions). Node naming, applied to 36 selected drawings, named 304 of 305 internal nets, and every named file still
 verifies and is fully visible.

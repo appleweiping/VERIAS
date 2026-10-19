@@ -47,6 +47,16 @@ def test_every_internal_wired_net_is_named_once(tmp_path):
     assert all(i.role == "annot" and not i.sym.pins for i in notes)
 
 
+def test_rails_never_get_a_node_name(tmp_path):
+    """An unnamed ground glyph's net ('0') is a rail, not an internal node (regression: '0' was written next to the
+    ground wire of the telescopic OTA's bias device)."""
+    tel = FV4 / "primary/artifacts/al_telescopic_ota__anchor_v3_twinE__s0.drawio"
+    for path in (tel, HSC, OTA5):
+        sch, rec, _ = _annotated(path, tmp_path)
+        rails = {w.net for w in sch.wires if str(w.net).lower() in ("0", "gnd", "vss", "vdd", "vcc")}
+        assert not rails & set(rec["placed"]), (path.name, rails & set(rec["placed"]))
+
+
 def test_annotation_round_trips_and_is_idempotent(tmp_path):
     sch, rec, out = _annotated(HSC, tmp_path)
     back = read_drawio(out.read_text(encoding="utf-8"), "x")

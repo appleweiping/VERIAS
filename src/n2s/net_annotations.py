@@ -60,16 +60,26 @@ def _seg_dist(p, q, r) -> float:
 
 
 def named_nets(sch: Schematic) -> set:
-    """Nets whose name is already visible: rail, port and net-label glyphs, hierarchy ports."""
+    """Nets that get no node name: names already visible (rail, port and net-label glyphs, hierarchy ports) and rails
+    (a wire ending on a rail glyph's pin, even an unnamed ground glyph; supply/ground names). Designers never write
+    a node name on a rail."""
+    from .netlist import is_ground_by_name, is_supply_by_name
     out = set()
+    rail_pts = set()
     for i in sch.insts.values():
         if i.role in RAIL_ROLES or i.role in ("port", "netlabel"):
             if i.net is not None:
                 out.add(i.net)
             elif i.label:
                 out.add(i.label)
+        if i.role in RAIL_ROLES:
+            rail_pts |= {(round(x), round(y)) for x, y in (i.pin_xy(r) for r in i.sym.pins)}
     for h in (getattr(sch, "hports", None) or {}).values():
         out.add(h.net)
+    for w in sch.wires:
+        ends = {(round(p[0]), round(p[1])) for p in (w.pts[0], w.pts[-1])} if w.pts else set()
+        if ends & rail_pts or is_ground_by_name(str(w.net)) or is_supply_by_name(str(w.net)):
+            out.add(w.net)
     return out
 
 
