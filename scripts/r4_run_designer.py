@@ -70,7 +70,9 @@ def job(cid: str, arm: str, seed: int, out: str, inputs: str = "") -> dict:
             it = validate(rec["raw"], ctx.c, source=rec.get("source", "llm"))
         if "skills" in flags:
             it = apply_skills(it, ctx.c)
-        cfg = replace(ctx.cfg, coaxial="coax" in flags, label_port="drop" if "dropport" in flags else "keep")
+        # port_bar (2026-10-19, mentor): port terminals stay off gate bars; 'noportbar' reproduces the frozen r4_final run
+        cfg = replace(ctx.cfg, coaxial="coax" in flags, label_port="drop" if "dropport" in flags else "keep",
+                      port_bar="noportbar" not in flags)
         man = json.loads((FV4 / "manifest.json").read_text(encoding="utf-8"))
         row = run_designer_method(ctx, cfg, it, budget=UniqueBudget(**man["budget"]), tag=tag_of(arm),
                                   control_proposals="noctrl" not in flags, intent_proposals="noprop" not in flags,

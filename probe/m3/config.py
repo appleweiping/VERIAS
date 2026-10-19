@@ -48,6 +48,7 @@ class ProbeConfig:
     decorate_band: bool = True        # M17 redesign 'satellites only' = False
     coaxial: bool = False             # round 4: band blocks with pairs share the host block's symmetry axis
     label_port: str = "drop"          # round 4 'keep': a port net drawn by labels keeps one port terminal
+    port_bar: bool = False            # round 4 (mentor): port terminals stay off gate bars (realize._bar_corridors)
     bend_cap: int = 2
     # LLM components (§3.2): read by the ANCHOR arm only
     llm_dir: str = "llm"              # L2: 'llm' | 'zsrc'

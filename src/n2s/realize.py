@@ -17,7 +17,8 @@ call `realize(c, pl, st, ...)` under profile 'r2' produces the round-2 drawing b
                representation.rails 'stub' (round 2) | 'routed' (one labelled glyph per rail net, routed as a net) |
                'free' (glyph at the ring position, joined by the router; for external routers)
   ports        cfg.port_policy 'interface': declared signal ports (Interface), else classify_port without hier /
-               generated nets; declared directions drawn as direction glyphs; representation.ports 'label'
+               generated nets; declared directions drawn as direction glyphs; representation.ports 'label';
+               representation.port_bar (round 4) keeps a wired port's terminal off its gate bars (_bar_corridors)
   router       the router registry (routers.py): grid routers (anchor, anchor_rrr0, blind0, libavoid) or a
                drawing-level router (elk_ia) that re-draws from the placement; RouterConfig tuple keys / region cost
   orientation  _optimize_flips runs only for gate_side 'heuristic+local' (removed from the r3 profile, METHOD_V3 §3.3)
@@ -515,7 +516,10 @@ def realize(c: Circuit, pl: Placement, st: Structures, label_nets=(), port_nets=
             post_name.append(net)
             return
         psym = LIB[PORT_DIR.get(port_dir.get(net), "port")]
-        pinst = _place_port(sch, anchor, net, side, blocked, avoid(net), sym=psym)
+        pav = avoid(net)
+        if getattr(rep, "port_bar", False):         # round 4: keep the net's gate bars free of its port terminal
+            pav = pav | _bar_corridors(ts, blocked)
+        pinst = _place_port(sch, anchor, net, side, blocked, pav, sym=psym)
         if pinst is not None:
             if port_dir.get(net):
                 pinst.attrs["n2s_dir"] = port_dir[net]
@@ -1044,6 +1048,25 @@ def _commit_rail(sch, inst, lb, blocked, net, nid, sym):
     blocked.discard(_cell(rp))
     esc = "D" if sym.name == "vdd" else "U"
     return inst, Terminal(f"{net}#{nid}", _cell(rp), esc, ("pin", inst.id, "t"))
+
+
+def _bar_corridors(ts, blocked) -> set:
+    """Grid cells of the straight runs a net needs between two of its pins on one row that face each other (the left
+    pin exits right, the right pin exits left) when every cell in between is still free: the gate bar of a mirrored
+    pair is the typical case. A port terminal or its text placed there forces the wire to detour around it."""
+    rows = {}
+    for t in ts:
+        if t.escape in ("L", "R"):
+            rows.setdefault(t.cell[1], []).append(t)
+    cells = set()
+    for y, row in rows.items():
+        row.sort(key=lambda t: t.cell[0])
+        for a, b in zip(row, row[1:]):
+            if a.escape == "R" and b.escape == "L" and b.cell[0] - a.cell[0] > 1:
+                run = {(x, y) for x in range(a.cell[0] + 1, b.cell[0])}
+                if not run & blocked:
+                    cells |= run
+    return cells
 
 
 def _place_port(sch, anchor: Terminal, net, side, blocked, avoid, sym=None):

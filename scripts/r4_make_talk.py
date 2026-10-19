@@ -325,14 +325,14 @@ framework component by component, the experiments, and then real examples from o
 
     # 2 outline ---------------------------------------------------------------------------------------------------
     s = content(prs, "Outline", "", nxt())
-    items = [("1", "Problem and idea", "why exact is not enough; where round 3 left us; contributions"),
+    items = [("1", "Problem and idea", "why exact is not enough; what we change"),
              ("2", "Data and evaluation", "ALIGN-Ref designer drawings, the DF metric, baselines"),
              ("3", "Why LLM guidance was invisible", "a controlled replay of the earlier system"),
-             ("4", "Framework components", "engine, intent, skills, compiler, designer cost, Reviewer, node names, "
+             ("4", "Framework components", "intent, skills, compiler, engine, designer cost, Reviewer, node names, "
               "independent check"),
-             ("5", "Experiments", "results, where the gain comes from, the LLM study, ablations"),
-             ("6", "TEST examples", "how to read a drawing; netlist in, schematic out"),
-             ("7", "Limitations and conclusion", "")]
+             ("5", "Experiments", "main result, where the gain comes from, the LLM study, ablations, correctness"),
+             ("6", "TEST examples", "netlist in, schematic out, on held-out circuits"),
+             ("7", "Limitations and next steps", "")]
     for i, (num, head, sub) in enumerate(items):
         y = 1.6 + i * 0.74
         circ = s.shapes.add_shape(MSO_SHAPE.OVAL, Inches(X0), Inches(y), Inches(0.5), Inches(0.5))
@@ -349,55 +349,76 @@ framework component by component, the experiments, and then real examples from o
     notes(s, """
 Here is the plan for the talk. First the problem and our main idea. Then the data: we found designer drawings inside
 the ALIGN repository and turned them into a reference set with a fidelity metric. Third, a short diagnosis of why the
-LLM did not help in the previous round. The fourth part is the framework, component by component, so you can see
-exactly what each piece does. Then the experiments, including ablations, then examples on the test circuits, and
-finally limitations and the conclusion.
+LLM did not help in the previous round. The fourth part is the framework, one component per slide, so you can see
+exactly what each piece does. Then the experiments, including ablations and correctness checks, then examples on the
+test circuits, and finally limitations and next steps.
 """, """
 这是今天的提纲。先讲问题和核心想法；然后是数据：我们在 ALIGN 仓库里找到了设计师原图，把它们做成参考集，并设计了
-"设计师一致度"指标；第三部分简短诊断上一轮 LLM 为什么没有帮助；第四部分是框架，讲清楚每个模块具体做什么；
-然后是实验，包括消融；再看测试集电路的例子；最后是局限和总结。
+"设计师一致度"指标；第三部分简短诊断上一轮 LLM 为什么没有帮助；第四部分是框架，每个模块一页，讲清楚每一块具体做什么；
+然后是实验，包括消融和正确性检查；再看测试集电路的例子；最后是局限和下一步。
 """)
 
-    # 3 problem and starting point ---------------------------------------------------------------------------------
-    s = content(prs, "The problem, and where round 3 left us", "Round 3: results/round3b_final (formal_v4), 12 "
-                "circuits x 2 seeds, DeepSeek plans vs a matched rule-only control", nxt())
-    text(s, X0, 1.55, 5.9, 0.4, "Two requirements for a generated schematic", 18, bold=True, name="left-head")
-    card(s, X0, 2.05, 5.9, 1.3, "1  Exact", "every connection, device and parameter of the netlist; an error "
-         "carried into a layout is expensive", fill=GREEN, name="req1", body_size=15)
-    card(s, X0, 3.5, 5.9, 1.3, "2  Designer-like", "drawn the way an analog designer would: structure, symmetry, "
-         "signal flow, port and label placement", fill=TINT, name="req2", body_size=15)
-    text(s, X0, 5.0, 5.9, 0.9, [[("Existing tools meet one each: ", {"bold": True}),
-                                 ("ELK and Weave are exact but ignore analog conventions; LLM drawing follows them "
-                                  "loosely and is not verified.", {})]], 15, name="gap")
-    text(s, 6.85, 1.55, 5.9, 0.4, "Round 3: exact, but two open questions", 18, bold=True, name="right-head")
-    text(s, 6.85, 2.05, 5.9, 0.75, [[("Already worked: ", {"bold": True}),
-                                     ("strict parsing, CP-SAT placement, A* routing, a certificate on the saved file; "
-                                      "an LLM proposed arrangements", {})]], 14, color="333333", name="worked")
-    card(s, 6.85, 2.95, 5.9, 1.3, "Q1  Is the metric right?", "selection used J = crossings + wire-replacing "
-         "labels; never compared with what designers draw", fill=TINT, name="q1", body_size=15)
-    card(s, 6.85, 4.4, 5.9, 1.5, "Q2  Does the LLM help?", "vs a matched rule-only search: J 4 wins, 19 ties, 1 loss "
-         "over 24 pairs; 11 pairs gave byte-identical files", fill=ORANGE, name="q2", body_size=15)
-    text(s, X0, 6.15, XR - X0, 0.6, [[("This round: ", {"bold": True, "color": BLUE}),
-                                      ("a metric anchored in designers' own drawings answers Q1; a controlled replay "
-                                       "and a new search answer Q2.", {})]], 16, name="this-round")
+    # 3 problem ---------------------------------------------------------------------------------------------------
+    s = content(prs, "Two requirements for a generated schematic", "", nxt())
+    text(s, X0, 1.6, 5.4, 0.4, "Where netlists come from", 19, bold=True, name="left-head")
+    bullets(s, X0, 2.15, 5.4, 2.6, ["LLM circuit generators (AnalogCoder, AnalogGenie)",
+                                    "Layout flows that consume netlists (ALIGN)",
+                                    "Schematic readers that turn images into netlists (Masala-CHAI, AMSNet)",
+                                    "Designers still review, debug and hand over circuits as schematics"], 15,
+            name="sources")
+    card(s, 6.4, 1.6, 6.35, 1.55, "1  Exact", "every connection, device identity and parameter of the netlist; an "
+         "error copied into a layout is expensive", fill=GREEN, name="req1", body_size=16)
+    card(s, 6.4, 3.35, 6.35, 1.55, "2  Designer-like", "drawn the way an analog designer would draw it: structure, "
+         "symmetry, signal flow, where ports and labels go", fill=TINT, name="req2", body_size=16)
+    text(s, X0, 5.25, XR - X0, 1.2, [[("Existing tools meet one requirement each. ", {"bold": True}),
+                                      ("Graph-layout tools and verified converters (ELK, Weave) are exact but ignore "
+                                       "analog conventions; LLM-based drawing follows conventions loosely and is not "
+                                       "verified.", {})]], 16, name="gap")
     notes(s, """
 Why do we need schematics generated from netlists at all? More and more analog design data exists only as SPICE
-netlists: LLM circuit generators produce them, layout flows like ALIGN consume them, and schematic readers extract them
-from images. But engineers review schematics, not netlists. So a generator has to meet two requirements at once. It must
-be exact: every connection, device and parameter must match, because a mistake carried into a layout is expensive. And
-it should look like a designer drew it: structure, symmetry, signal flow, where ports and labels go. Existing tools
-solve one half each. On the right is where our own round three ended: the drawings were exact and certified, but two
-questions were open. First, our quality metric J only counted crossings and labels, and nobody had checked it against
-what designers draw. Second, the LLM made no measurable difference: against a matched rule-only search it won 4, tied
-19 and lost 1 of 24 paired searches, and 11 pairs produced byte-identical files. This round answers both questions.
+netlists: LLM-based circuit generators produce them, layout flows like ALIGN consume them, and schematic readers
+extract them from images. But engineers do not review netlists, they review schematics. So a generator has to meet two
+requirements at the same time. First, it must be exact: every connection, every device and every parameter must match,
+because a mistake that gets copied into a layout is very expensive. Second, it should look like a designer drew it:
+the structure, the symmetry, the signal flow, where ports and labels go. Today's tools each solve one half: graph
+layout tools are exact but ignore analog conventions, and LLM drawing looks plausible but is not verified.
 """, """
 为什么需要从网表自动生成原理图？现在越来越多的模拟电路数据只以 SPICE 网表的形式存在：LLM 电路生成器会产生网表，
 ALIGN 这样的版图流程使用网表，从图片识别电路的工具也输出网表。但工程师审查电路时看的是原理图，不是网表。
-所以生成器要同时满足两个要求：一是"完全正确"，每个连接、器件和参数都要和网表一致，因为错误一旦带进版图，代价会很大；
-二是"像设计师画的"，包括结构、对称、信号流向、端口和标签放在哪里。现有工具各自只解决了一半。右边是我们第三轮结束时的状态：
-图是正确的、通过了证书检查，但有两个问题没解决。第一，我们的质量指标 J 只数交叉和标签，从来没和设计师的画法对比过；
-第二，LLM 没有带来可测的差别：和同预算的纯规则搜索相比，24 组配对里赢 4、平 19、输 1，其中 11 组生成的文件甚至逐字节相同。
-这一轮就是要回答这两个问题。
+所以生成器要同时满足两个要求：第一是"完全正确"，每个连接、每个器件和参数都要和网表一致，因为错误一旦带进版图，代价会很大；
+第二是"像设计师画的"，包括结构、对称、信号流向、端口和标签放在哪里。现有工具各自只解决了一半：图布局工具能保证连接正确，
+但不懂模拟电路的画法习惯；用 LLM 直接画看起来像样，但没有验证。
+""")
+
+    # 4 starting point --------------------------------------------------------------------------------------------
+    s = content(prs, "Where round 3 left us", "results/round3b_final (formal_v4): 12 circuits x 2 seeds, "
+                "DeepSeek plans vs a matched rule-only control", nxt())
+    card(s, X0, 1.6, 5.6, 3.5, "What already worked",
+         ["Strict parsing; every card accounted for",
+          "CP-SAT placement under analog constraints, A* routing",
+          "Certificate on the saved file: devices, nets, parameters",
+          "An LLM proposed functional arrangements"], fill=GREEN, name="worked", body_size=17)
+    card(s, 6.75, 1.6, 6.0, 1.65, "Open question 1: is the metric right?",
+         "Selection used J = crossings + wire-replacing labels. It was never compared with what designers actually "
+         "draw.", fill=TINT, name="q1", body_size=16)
+    card(s, 6.75, 3.45, 6.0, 1.65, "Open question 2: does the LLM help?",
+         "Against a matched rule-only search: 4 wins, 19 ties, 1 loss in J over 24 paired searches; 11 pairs "
+         "produced byte-identical files.", fill=ORANGE, name="q2", body_size=16)
+    text(s, X0, 5.5, XR - X0, 0.8, [[("This round: ", {"bold": True, "color": BLUE}),
+                                     ("a metric anchored in designers' own drawings answers question 1; a controlled "
+                                      "replay and new search answer question 2.", {})]], 17, name="this-round")
+    notes(s, """
+Let me remind you where we were after round three. The good parts: strict parsing, CP-SAT placement under analog
+constraints, a router, and a certificate that re-reads the saved file and checks every device, net and parameter.
+An LLM could propose functional arrangements. But two questions were open. First, our quality metric J counted
+crossings and labels; nobody had checked whether it matches what designers draw. Second, the LLM made no measurable
+difference: against a matched rule-only search it won 4, tied 19 and lost 1 out of 24 paired searches, and in 11 pairs
+the files were byte-identical. This round answers both questions.
+""", """
+先回顾一下第三轮结束时的状态。做得好的部分有：严格的网表解析、在模拟约束下用 CP-SAT 做布局、布线器，
+以及一个会重新读取保存文件、逐个核对器件、网络和参数的证书检查。LLM 可以提出功能分组的布局方案。
+但有两个问题没解决：第一，我们的质量指标 J 只数交叉和标签，从来没和设计师真正的画法对比过；第二，LLM 没有带来可测的差别：
+和同预算的纯规则搜索相比，24 组配对里赢 4、平 19、输 1，其中 11 组生成的文件甚至逐字节相同。这一轮就是要回答这两个问题。
 """)
 
     # 5 idea and contributions ------------------------------------------------------------------------------------
@@ -435,10 +456,10 @@ significant.
 但不显著。
 """)
 
-    # 5 dataset and ALIGN-Ref ---------------------------------------------------------------------------------------
-    s = content(prs, "Data: ALIGN-Ref, 9 designer drawings in 12 circuits",
-                "Split frozen in data/raw/align_reference_schematics/FREEZE.json; overlay: red devices, blue gate "
-                "side, green ports, orange mirror pairs", nxt())
+    # 6 dataset ---------------------------------------------------------------------------------------------------
+    s = content(prs, "Data: 12 ALIGN-public circuits, 9 references",
+                "ALIGN-public examples at a fixed commit; sample fixed before any outcome was seen; split frozen in "
+                "data/raw/align_reference_schematics/FREEZE.json", nxt())
     pretty = {"telescopic_ota": "Telescopic OTA", "high_speed_comparator": "High-speed comparator",
               "double_tail_sense_amplifier": "Double-tail sense amplifier",
               "switched_capacitor_filter": "Switched-capacitor filter",
@@ -447,46 +468,64 @@ significant.
               "sc_dc_dc_converter": "SC DC-DC converter", "linear_equalizer": "Linear equalizer (CTLE)",
               "variable_gain_amplifier": "Variable-gain amplifier", "ring_oscillator": "Ring oscillator"}
     order = split["dev"] + split["test"] + ["linear_equalizer", "variable_gain_amplifier", "ring_oscillator"]
-    rows = [["Circuit", "Devices", "Role"]]
-    for c in order:
-        role = "DEV" if c in split["dev"] else "TEST" if c in split["test"] else "no reference"
-        rows.append([pretty[c], str(man[c]), role])
-    table(s, X0, 1.55, 5.6, [3.1, 1.0, 1.5], rows, size=12.5, row_h=0.37, name="data")
-    text(s, 6.5, 1.55, 6.25, 0.4, "How the references were built", 18, bold=True, name="ref-head")
-    steps = [("Find: ", "designer drawings in ALIGN-public, 4 in examples/, 5 in the circuit database"),
-             ("Digitize: ", "two independent annotators each: device centres, gate side, ports and side, wire vs "
-              "label nets, mirror pairs and axes, groups"),
-             ("Adjudicate: ", "a third agent resolves every disagreement on the image"),
-             ("Audit and freeze: ", "annotators were LLM agents; a human audit found and fixed 4 errors; frozen "
-              "by hash")]
-    bullets(s, 6.5, 2.05, 6.25, 2.3, [[(h, {"bold": True}), (b, {})] for h, b in steps], 13.5, name="ref-steps",
-            gap=4)
-    picture(s, ROOT / "data/raw/align_reference_schematics/overlays/double_tail_sense_amplifier.png", 6.5, 4.4,
-            w=3.3, h=2.45, name="overlay")
-    bullets(s, 9.95, 4.45, 2.8, 2.4,
-            [[("DEV 4: ", {"bold": True}), ("seen while designing", {})],
-             [("TEST 5: ", {"bold": True}), ("scored once, after freezing", {})],
-             [("No reference 3: ", {"bold": True}), ("reference-free checks only", {})]], 13, name="split", gap=5)
+    half = 6
+    for k, chunk in enumerate((order[:half], order[half:])):
+        rows = [["Circuit", "Devices", "Role"]]
+        for c in chunk:
+            role = "DEV" if c in split["dev"] else "TEST" if c in split["test"] else "no reference"
+            rows.append([pretty[c], str(man[c]), role])
+        table(s, X0 + k * 6.15, 1.65, 5.95, [3.55, 1.0, 1.4], rows, size=14, name=f"data{k + 1}")
+    bullets(s, X0, 4.85, XR - X0, 1.8,
+            ["DEV (4): could be inspected while designing the method.",
+             "TEST (5): designer drawings scored once, only after the configuration was frozen.",
+             "No reference (3): only reference-free checks (certificate, crossings, netlist re-extracted from the "
+             "drawing)."], 15,
+            name="split")
     notes(s, f"""
 Our data is the fixed sample of twelve ALIGN-public example circuits we already used in round three, from five to
-thirty-six devices. The key discovery is that nine of them come with the designer's own drawing inside the ALIGN
-repository: four in the examples folder and five in the circuit database. Each drawing was digitized by two
-independent annotators: where every device sits, which side its gate faces, where the ports are, which nets are drawn
-as wires or as labels, which pairs are mirrored, and how devices are grouped. A third agent resolved every
-disagreement by looking at the image. To be transparent: the annotators and the adjudicator were LLM agents, the same
-model family we use in the method, so we also did a human audit with overlays like the one shown, where red boxes are
-devices, blue ticks gate sides, green squares ports and orange dashes mirror pairs. The audit found four errors; we
-fixed them, re-froze the annotations and re-computed every score. Before running any new method we split the nine:
-four DEV circuits we could look at while designing, and five TEST circuits scored only once, after everything was
-frozen. The three circuits without a drawing get only reference-free checks.
+thirty-six devices: OTAs, comparators, a sense amplifier, switched-capacitor circuits, an equalizer, a VGA and a ring
+oscillator. The key discovery is that nine of them ship with the designer's own drawing inside the ALIGN repository.
+We split those nine before running any new method: four DEV circuits that we were allowed to look at while designing,
+and five TEST circuits whose references were scored only once, after everything was frozen. The other three circuits
+have no drawing, so for them we only report reference-free checks such as the certificate and the netlist that an
+independent tool re-extracts from the drawing.
 """, """
-数据是第三轮就在用的十二个 ALIGN-public 例子电路，规模从 5 个到 36 个器件。关键发现是：其中九个电路在 ALIGN 仓库里
-附带了设计师自己画的原理图，四张在 examples 目录，五张在电路数据库里。每张图由两个独立的标注者数字化：每个器件的位置、
-栅极朝哪边、端口在哪里、哪些网络画成导线哪些画成标签、哪些器件成镜像对称、器件怎么分组。然后再由第三个代理对照原图
-裁决所有分歧。这里要说明清楚：标注和裁决都是 LLM 代理做的，和方法里用的是同一家族的模型，所以我们又用叠加图做了人工审核，
-就像右下角这张：红框是器件，蓝色短线是栅极方向，绿色方块是端口，橙色虚线连接镜像对。审核发现了四处错误，我们改正后
-重新冻结标注，并重新计算了所有分数。在运行任何新方法之前，我们把这九个电路分成两组：四个 DEV 电路，设计方法时可以看；
-五个 TEST 电路，只在所有配置冻结之后打分一次。剩下三个没有原图的电路，只做不依赖参考图的检查。
+数据是第三轮就在用的十二个 ALIGN-public 例子电路，规模从 5 个到 36 个器件，包括各种 OTA、比较器、灵敏放大器、
+开关电容电路、均衡器、可变增益放大器和环形振荡器。关键发现是：其中九个电路在 ALIGN 仓库里附带了设计师自己画的原理图。
+在运行任何新方法之前，我们把这九个分成两组：四个 DEV 电路，设计方法时可以看；五个 TEST 电路，它们的参考图只在
+所有配置冻结之后打分一次。剩下三个电路没有原图，只报告不依赖参考图的检查，比如证书检查，以及用独立工具从图中重新提取网表的检查。
+""")
+
+    # 7 ALIGN-Ref ---------------------------------------------------------------------------------------------------
+    s = content(prs, "ALIGN-Ref: turning designer drawings into references",
+                "Overlay: data/raw/align_reference_schematics/overlays/double_tail_sense_amplifier.png "
+                "(red: devices, blue tick: gate side, green: ports, orange: mirror pairs)", nxt())
+    picture(s, ROOT / "data/raw/align_reference_schematics/overlays/double_tail_sense_amplifier.png", X0, 1.55,
+            w=6.2, h=5.2, name="overlay")
+    steps = [("Find", "designer drawings in ALIGN-public: 4 in examples/, 5 in the circuit database"),
+             ("Digitize", "two independent annotators: device centres, gate side, ports and their side, wire vs "
+              "label nets, mirror pairs and axes, groups"),
+             ("Adjudicate", "a third agent resolves every disagreement on the image"),
+             ("Audit and freeze", "annotators were LLM agents; a human audit found and fixed 4 errors; "
+              "annotations frozen by hash")]
+    for i, (h, b) in enumerate(steps):
+        card(s, 7.15, 1.55 + i * 1.32, 5.6, 1.2, f"{i + 1}  {h}", b, fill=TINT if i == 3 else BOX,
+             name=f"ref{i + 1}", body_size=13, head_size=15)
+    notes(s, """
+How did we turn drawings into references? We searched the ALIGN repository and found the designer drawings: four in
+the examples folder and five more in the circuit database. Each drawing was digitized by two independent annotators:
+where every device sits, which side its gate faces, where the ports are, which nets are drawn as wires and which as
+labels, which pairs are mirrored, and how devices are grouped. A third agent resolved every disagreement by looking at
+the image. I want to be transparent: the annotators and the adjudicator were LLM agents, the same model family we use in
+the method. That's why we did a human audit with these overlays. The audit found four errors, we fixed them, re-froze the annotations and
+re-computed every score. The overlay on the left shows what is annotated: red boxes are devices, blue ticks show gate
+sides, green squares are ports, and orange dashed lines connect mirror pairs.
+""", """
+怎么把设计师原图变成参考数据？我们在 ALIGN 仓库里找到了这些原图：四张在 examples 目录，另外五张在电路数据库里。
+每张图由两个独立的标注者数字化：每个器件的位置、栅极朝哪边、端口在哪里、哪些网络画成导线哪些画成标签、
+哪些器件成镜像对称、器件怎么分组。然后再由第三个代理对照原图裁决所有分歧。这里要说明清楚：标注和裁决都是 LLM 代理做的，
+和方法里用的是同一家族的模型，所以我们又用这些叠加图做了人工审核。审核发现了四处错误，我们改正后重新冻结标注，
+并重新计算了所有分数。左边的叠加图就是标注内容：红框是器件，蓝色短线表示栅极方向，绿色方块是端口，橙色虚线连接镜像对。
 """)
 
     # 8 metric ----------------------------------------------------------------------------------------------------
@@ -632,51 +671,37 @@ makes decisions, grey is the deterministic engine, and green are the checks.
 灰色是确定性的引擎，绿色是检查环节。
 """)
 
-    # 10 inherited engine: components 1, 2 and 6 --------------------------------------------------------------------
-    s = content(prs, "Components 1, 2, 6: the engine kept from round 3",
-                "Budget identical for every arm: 24 distinct routed drawings, at most 256 attempts, 900 s per job",
-                nxt())
-    card(s, X0, 1.6, 3.9, 3.05, "1–2  Front end, recognizer",
-         ["every card accounted for; unsupported statements rejected, not skipped",
-          "hierarchy flattened",
-          "rails, matched pairs, stages (groups placed as units)"], fill=BOX, name="front", body_size=14)
-    card(s, X0 + 4.1, 1.6, 3.9, 3.05, "6  CP-SAT placement, A* router",
-         ["supply up, ground down; hard mirror symmetry of matched pairs",
-          "stack alignment, short wires",
-          "rip-up and reroute; no four-way junctions; labels where a wire is worse"], fill=BOX, name="engine",
-         body_size=14)
-    card(s, X0 + 8.2, 1.6, 3.97, 3.05, "6  Certificate on the saved file",
-         ["write draw.io, read it back",
-          "devices and nets match the source under name binding",
-          "models, sizes, expressions preserved; every port name on its own net"], fill=GREEN, name="cert",
-         body_size=14)
-    bullets(s, X0, 4.95, XR - X0, 1.9,
-            [[("Example, five-transistor OTA: ", {"bold": True}),
-              ("rails vdd/vss; matched pairs mn2/mn3 (input) and mp4/mp5 (load mirror)", {})],
-             [("A drawing that fails the certificate is never selected. ", {"bold": True}),
-              ("Round 4 changes what is proposed and how certified drawings are ranked.", {})],
-             [("Open problem (H3): ", {"bold": True}),
-              ("the intent cannot change the recognizer's rails, stages or hard pairs.", {})]], 15, name="engine-notes")
+    # 12 parse + recognize -----------------------------------------------------------------------------------------
+    s = content(prs, "Components 1–2: strict front end and recognizer",
+                "Five-transistor OTA from ALIGN-public (shared MOS parameters omitted)", nxt())
+    lines, note = S.netlist_lines(S.DECKS / "five_transistor_ota.sp")
+    text(s, X0, 1.55, 6.0, 0.4, "Input netlist", 18, bold=True, name="in-head")
+    box_h = len(lines) * S.LINE_EM * 15 / 72 + 0.3
+    code_box(s, X0, 2.05, 6.0, box_h, lines, 15, name="ota-netlist")
+    text(s, X0, 2.05 + box_h + 0.15, 6.0, 0.35, [[("Every MOS device also has ", {}),
+                                                  (note, {"font": S.MONO, "size": 12})]], 13,
+         color=MUTED, name="shared")
+    text(s, 7.0, 1.55, 5.75, 0.4, "What the engine derives", 18, bold=True, name="out-head")
+    bullets(s, 7.0, 2.1, 5.75, 4.4,
+            [[("Parse: ", {"bold": True}), ("every card accounted for; unsupported statements are rejected, not "
+                                           "skipped; hierarchy is flattened", {})],
+             [("Rails: ", {"bold": True}), ("vdd, vss from names and declared ports", {})],
+             [("Matched pairs: ", {"bold": True}), ("input pair mn2/mn3, load mirror mp4/mp5", {})],
+             [("Stages: ", {"bold": True}), ("channel-connected groups the placer treats as units", {})],
+             [("Kept as is: ", {"bold": True}), ("this part is the round-3 engine; the intent cannot change it", {})]],
+            15, name="derive")
     notes(s, """
-Three components are inherited from round three, so I'll cover them on one slide. The front end parses the deck
-strictly: every line has to be accounted for, anything unsupported is rejected rather than silently skipped, and
-hierarchy is flattened. The recognizer then finds the rails, the matched pairs and the stages, which are groups of
-devices the placer moves as units; in the five-transistor OTA, for example, the input pair mn2 and mn3 and the load
-mirror mp4 and mp5. The engine places each block with a CP-SAT model whose constraints encode analog conventions:
-supply at the top, ground at the bottom, matched pairs as hard mirror images, aligned stacks and short wires. A grid
-A star router connects the pins with rip-up and reroute. The most important piece is the certificate: every candidate
-is written to a draw.io file, read back from that saved file, and compared with the source netlist device by device and
-net by net, including models, sizes and parameter expressions. A drawing that fails is never selected, and every
-method gets exactly the same budget of twenty-four distinct drawings. One limitation: the intent we add later cannot
-change the recognizer's results, so if it gets a rail wrong, it stays wrong.
+Components one and two are inherited from round three, so I'll be quick. The front end parses the deck strictly: every
+line has to be accounted for, and anything unsupported is rejected rather than silently skipped. Hierarchy is
+flattened. The recognizer then finds the rails, here vdd and vss, the matched pairs, here the input pair mn2 and mn3
+and the load mirror mp4 and mp5, and the stages, which are groups of devices that the placer moves as units. One
+important limitation: the intent we introduce later cannot change these results. If the recognizer gets a rail wrong,
+it stays wrong. We list that as an open problem.
 """, """
-有三个模块是第三轮留下来的，所以放在一页里讲。前端严格解析网表：每一行都必须被处理，不支持的语句会被拒绝，而不是悄悄跳过；
-层次结构会被展开。识别器接着找出电源轨、匹配对和"级"，也就是布局时作为整体移动的器件组；比如在五管 OTA 里，输入对是
-mn2、mn3，负载镜像是 mp4、mp5。引擎用 CP-SAT 模型给每个块布局，约束里写的就是模拟电路的画法习惯：电源在上、地在下，
-匹配对严格镜像，堆叠对齐，连线尽量短。网格 A 星布线器负责连线，支持拆线重布。最重要的是证书检查：每个候选都先写成
-draw.io 文件，再从保存的文件读回来，和源网表逐个器件、逐个网络比对，包括模型、尺寸和参数表达式。没通过的图永远不会被选中，
-而且每种方法的预算完全一样，都是二十四张不同的图。有一个局限：后面加入的设计意图不能修改识别器的结果，
-如果识别器把电源轨认错了，就会一直错下去。
+第一、二个模块是第三轮留下来的，我快速过一下。前端严格解析网表：每一行都必须被处理，不支持的语句会被拒绝，而不是悄悄跳过；
+层次结构会被展开。识别器接着找出电源轨，这里是 vdd 和 vss；找出匹配对，这里是输入对 mn2、mn3 和负载镜像 mp4、mp5；
+还有"级"，也就是布局时作为整体移动的器件组。有一个重要局限：后面引入的设计意图不能修改这些识别结果。
+如果识别器把电源轨认错了，就会一直错下去。这一点我们列为尚未解决的问题。
 """)
 
     # 13 designer intent ------------------------------------------------------------------------------------------
@@ -730,55 +755,104 @@ roles or reused pairs; it never guesses. One honest gap: it does not yet check t
 不认识的名字、不合法的角色、重复使用的器件对都直接丢掉，绝不猜测。坦白说还有一个缺口：它目前不检查各条关系之间是否自相矛盾。
 """)
 
-    # 12 repair and compile: components 4 and 5 ---------------------------------------------------------------------
-    s = content(prs, "Components 4–5: repairing and compiling the intent",
-                "src/n2s/intent.py (apply_skills), src/n2s/knowledge/analog_schematic_style.md, "
-                "scripts/r4_build_experience.py, probe/m3/designer_search.py (compile_intent)", nxt())
-    text(s, X0, 1.55, 5.9, 0.4, "4  Executable skills and knowledge", 18, bold=True, name="repair-head")
-    bullets(s, X0, 2.05, 5.9, 3.55,
-            [[("S1 gate bar: ", {"bold": True}), ("a net on exactly the gates of one pair is its gate bar, not a "
-                                                 "label net", {})],
-             [("S2 port sides: ", {"bold": True}), ("split the differential path into a left and a right half; each "
-                                                   "signal port goes to its half's side", {})],
-             [("S3 clock labels: ", {"bold": True}), ("a clock net with two or more pins is drawn by labels", {})],
-             [("Knowledge text: ", {"bold": True}), ("a one-page style guide (17 rules) in the LLM prompt", {})],
-             [("Experience: ", {"bold": True}), ("executed intents of earlier non-TEST circuits, retrieved by "
-                                                "topology", {})]], 14, name="repair", gap=5)
-    text(s, 6.85, 1.55, 5.9, 0.4, "5  The compiler", 18, bold=True, name="compile-head")
-    bullets(s, 6.85, 2.05, 5.9, 3.55,
-            [[("stack: ", {"bold": True}), ("groups related by above/below take the top and bottom bands", {})],
-             [("merge: ", {"bold": True}), ("an axis group becomes one CP-SAT block, hence one symmetry axis", {})],
-             [("flat: ", {"bold": True}), ("groups in order, no stacking (safe fallback)", {})],
-             [("Stages are never split, ", {"bold": True}), ("so hard symmetry constraints always hold", {})],
-             [("Intent proposals are added ", {"bold": True}), ("to the control's own, never replace them; label "
-                                                               "nets and port sides set labels and direction", {})]],
-            14, name="compile", gap=5)
-    text(s, X0, 5.85, XR - X0, 0.9, [[("Result: ", {"bold": True, "color": BLUE}),
-                                      ("skills, knowledge text and experience did not improve DF significantly. Skills "
-                                       "and knowledge are part of the pre-declared primary arm, but not of the "
-                                       "recommended configuration.", {})]], 15, name="skills-result")
+    # 14 skills -----------------------------------------------------------------------------------------------------
+    s = content(prs, "Component 4: executable skills, knowledge and experience",
+                "src/n2s/intent.py (apply_skills); src/n2s/knowledge/analog_schematic_style.md; "
+                "scripts/r4_build_experience.py", nxt())
+    sk = [("S1  Gate bar", "a net whose pins are exactly the gates of one pair is that pair's gate bar, not a "
+           "label net"),
+          ("S2  Port sides", "split the devices of the differential path into a left and a right half; each signal "
+           "port goes to the side of its half"),
+          ("S3  Clock labels", "a clock net with two or more pins is drawn by labels")]
+    for i, (h, b) in enumerate(sk):
+        card(s, X0 + i * 4.1, 1.6, 3.9, 2.35, h, b, fill=GREEN, name=f"skill{i + 1}", body_size=16)
+    card(s, X0, 4.25, 6.0, 1.75, "Knowledge text", "a one-page textbook style guide (17 rules) added to the "
+         "LLM prompt", fill=BOX, name="knowledge", body_size=16)
+    card(s, 6.75, 4.25, 6.0, 1.75, "Experience", "executed intents of earlier non-TEST circuits, retrieved by "
+         "topology signature", fill=BOX, name="experience", body_size=16)
+    text(s, X0, 6.35, XR - X0, 0.45, [[("Result: ", {"bold": True, "color": BLUE}),
+                                       ("none of the three improved DF significantly (slides 25–26). Skills and "
+                                        "knowledge are part of the pre-declared primary arm, but not of the "
+                                        "recommended configuration.", {})]],
+         15, name="skills-result")
     notes(s, """
-Component four is about giving the model expert knowledge. Prose rules are not reliably followed, so we wrote three
-conventions as executable code that repairs any intent. S1: if a net connects exactly the gates of one matched pair, it
-is that pair's gate bar and should be drawn as a wire, not a label. S2: split the devices of the differential path into
-a left half and a right half, and put each signal port on the side of its half. S3: a clock with several pins is drawn
-with labels. We also tried a one-page style guide in the prompt, and an experience library that retrieves the executed
-intents of similar earlier circuits. Component five, the compiler, turns the repaired intent into solver proposals. It
-builds up to three arrangements: stack puts related groups into the top and bottom bands, merge places an axis group in
-one CP-SAT block so it really shares one symmetry axis, and flat is a simple fallback. Two choices matter: the
-recognizer's stages are never split, so hard symmetry always holds; and intent proposals are added to the control's own
-proposals, never replacing them, which removes one part of problem H1. I'll give the result up front: none of the three
-knowledge mechanisms improved fidelity significantly. Skills and the knowledge text were part of the primary arm we
-declared in advance, so we report that arm honestly, but we do not recommend them in the final configuration.
+Component four: ways to give the model expert knowledge. Prose rules are not reliably followed, so we wrote three
+conventions as executable code that repairs any intent. S1: if a net connects exactly the gates of one matched pair,
+it is that pair's gate bar and should be drawn as a wire, not a label. S2: split the devices of the differential path
+into a left half and a right half, and put each signal port on the side of its half. S3: a clock with several pins is
+drawn with labels. We also tried a one-page style guide in the prompt, and an experience library that retrieves the
+executed intents of similar earlier circuits. I'll give the result up front: none of these three improved fidelity
+significantly. Skills and the knowledge text were part of the primary arm we declared in advance, so we report that
+arm honestly, but we do not recommend them in the final configuration.
 """, """
-第四个模块是给模型加专家知识。文字写的规则模型不一定遵守，所以我们把三条画法习惯写成可执行的代码，用来修正任何意图。
-S1：如果一个网络正好连着某一对匹配管的栅极，它就是这对管子的栅极连线，应该画导线而不是标签。S2：把差分通路上的器件
-分成左右两半，每个信号端口放在它那一半所在的一侧。S3：多个引脚的时钟网络用标签表示。我们还试了在提示里加一页画法指南，
-以及一个经验库，按拓扑相似度检索之前电路执行过的意图。第五个模块是编译器，它把修正后的意图变成求解器的候选方案，
-最多构造三种布局：stack 把有上下关系的组放进上下两个带里；merge 把一个轴组放进同一个 CP-SAT 块，所以它们真的共用一条对称轴；
-flat 是按顺序平铺的保底方案。这里有两个关键设计：识别器得到的"级"永远不会被拆开，所以硬性的对称约束一定成立；
-意图方案是加在对照组自己的方案之上，而不是替换它们，这解决了诊断里问题 H1 的一部分。结论我先说在前面：这三种加知识的
-方式都没有显著提高一致度。技能和知识文本属于我们事先声明的主方法，所以这个主方法的结果我们照实报告，但它们不放进最终推荐的配置里。
+第四个模块是给模型加专家知识的几种方式。文字写的规则模型不一定遵守，所以我们把三条画法习惯写成可执行的代码，
+用来修正任何意图。S1：如果一个网络正好连着某一对匹配管的栅极，它就是这对管子的栅极连线，应该画导线而不是标签。
+S2：把差分通路上的器件分成左右两半，每个信号端口放在它那一半所在的一侧。S3：多个引脚的时钟网络用标签表示。
+我们还试了在提示里加一页画法指南，以及一个经验库，按拓扑相似度检索之前电路执行过的意图。结论我先说在前面：
+这三样都没有显著提高一致度。技能和知识文本属于我们事先声明的主方法，所以这个主方法的结果我们照实报告，
+但它们不放进最终推荐的配置里。
+""")
+
+    # 15 compiler ----------------------------------------------------------------------------------------------------
+    s = content(prs, "Component 5: the intent compiler", "probe/m3/designer_search.py (compile_intent)", nxt())
+    kinds = [("stack", "groups related by above/below take the top and bottom bands; horizontal relations order "
+              "the main band"),
+             ("merge", "the groups of an axis group are placed in one CP-SAT block, hence on one symmetry axis"),
+             ("flat", "groups in order, no stacking: a safe fallback")]
+    for i, (h, b) in enumerate(kinds):
+        x = X0 + i * 4.1
+        card(s, x, 1.6, 3.9, 2.2, f"Arrangement: {h}", b, fill=TINT, name=f"arr{i + 1}", body_size=16)
+    text(s, X0, 4.1, XR - X0, 0.4, "Rules of the compiler", 18, bold=True, name="compile-head")
+    bullets(s, X0, 4.6, XR - X0, 2.2,
+            ["Each recognizer stage goes to the intent group that owns most of its devices; stages are never split",
+             "Intent proposals are added to the control's own proposals (two best proxy-ranked arrangements and its "
+             "first alternative partition), never replace them",
+             "Intent label nets seed the label sets; the intent's signal ports fix the drawing direction"], 16,
+            name="compile-rules")
+    notes(s, """
+Component five, the compiler, turns an intent into things the engine understands. It builds up to three arrangements.
+Stack: groups related by above or below go into the top and bottom bands. Merge: groups that should share one axis are
+placed in a single CP-SAT block, so they really end up on one symmetry axis. Flat: a simple ordered fallback. Two design
+choices matter here. First, stages from the recognizer are never split, so hard symmetry constraints can never be
+broken. Second, the intent proposals are added on top of the control's own proposals; they never replace them. That
+removes one part of problem H1 from the diagnosis: an intent can now only add options, it can no longer take away the
+control's good ones.
+""", """
+第五个模块是编译器，它把意图翻译成引擎能用的东西。它最多构造三种布局方案。stack：有上下关系的组放进上下两个带里；
+merge：应该共用一条轴的组放进同一个 CP-SAT 块，所以它们真的会落在同一条对称轴上；flat：按顺序平铺的保底方案。
+这里有两个关键设计。第一，识别器得到的"级"永远不会被拆开，所以硬性的对称约束不可能被破坏。第二，意图生成的方案是
+加在对照组自己的方案之上，而不是替换它们。这解决了诊断里问题 H1 的一部分：意图方案现在只会增加选项，不会再把对照组的好方案替换掉。
+""")
+
+    # 16 engine + certificate --------------------------------------------------------------------------------------
+    s = content(prs, "Component 6: placement, routing and the certificate",
+                "Budget identical for every arm: 24 distinct routed drawings, at most 256 attempts, 900 s", nxt())
+    card(s, X0, 1.6, 3.9, 3.5, "CP-SAT placement, per block",
+         ["current flow: supply up, ground down", "hard mirror symmetry of matched pairs", "stack alignment",
+          "wire length"], fill=BOX, name="place", body_size=16)
+    card(s, X0 + 4.1, 1.6, 3.9, 3.5, "Grid A* router",
+         ["rip-up and reroute", "no four-way junctions", "no crossing at a node",
+          "labels where a wire would be worse"], fill=BOX, name="route", body_size=16)
+    card(s, X0 + 8.2, 1.6, 3.97, 3.5, "Certificate on the saved file",
+         ["write draw.io, read it back", "devices and nets match the source under name binding",
+          "models, sizes, expressions preserved", "every port name shown on its own net"], fill=GREEN, name="cert",
+         body_size=16)
+    text(s, X0, 5.45, XR - X0, 0.9, [[("A drawing that fails the certificate is never selected. ", {"bold": True}),
+                                      ("This part is inherited from round 3; round 4 changes what is proposed and "
+                                       "how certified drawings are ranked.", {})]], 17, name="engine-takeaway")
+    notes(s, """
+Component six is the engine that actually draws. Each block is placed by a CP-SAT model whose constraints encode
+analog conventions: current flows from supply at the top to ground at the bottom, matched pairs are hard mirror
+images, stacks are aligned, and wire length is kept short. A grid A star router connects the pins with rip-up and
+reroute, never creating four-way junctions or crossings at a node. The most important piece is the certificate: every
+candidate is written to a draw.io file, read back from that saved file, and compared with the source netlist device by
+device and net by net, including models, sizes and parameter expressions. A drawing that fails is never selected. Every
+method in our comparisons gets exactly the same budget: twenty-four distinct routed drawings.
+""", """
+第六个模块是真正画图的引擎。每个块用 CP-SAT 模型来布局，约束里写的就是模拟电路的画法习惯：电流从上面的电源流到下面的地，
+匹配对必须严格镜像，堆叠要对齐，连线尽量短。网格 A 星布线器负责连线，支持拆线重布，不会产生四条线交汇的连接点，也不会在节点上交叉。
+最重要的是证书检查：每个候选都先写成 draw.io 文件，再从保存的文件读回来，和源网表逐个器件、逐个网络比对，
+包括模型、尺寸和参数表达式。没通过的图永远不会被选中。在所有对比实验里，每种方法的预算完全一样：二十四张不同的布线结果。
 """)
 
     # 17 designer cost -------------------------------------------------------------------------------------------------
@@ -861,76 +935,119 @@ contribution.
 但这没有转化为设计师一致度的提升，所以我们不把它算作贡献。
 """)
 
-    # 15 node names and the independent check: component 9 ----------------------------------------------------------
+    # 19 node names + independent check ---------------------------------------------------------------------------
     s = content(prs, "Component 9: node names and the independent check",
-                "src/n2s/net_annotations.py, src/n2s/reverify.py, scripts/r4_native_lvs.py; results/round4_final/lvs/; "
-                "R3b deliverables re-checked (LOG.md)", nxt())
-    text(s, X0, 1.55, 5.9, 0.4, "Every internal node gets a name", 18, bold=True, name="nn-head")
-    bullets(s, X0, 2.05, 5.9, 3.0,
+                "src/n2s/net_annotations.py, src/n2s/reverify.py, scripts/r4_native_lvs.py", nxt())
+    text(s, X0, 1.55, 6.0, 0.4, "Every internal node gets a name", 18, bold=True, name="nn-head")
+    bullets(s, X0, 2.05, 6.0, 2.6,
             ["Nodes with 3+ pins: a wired name label at a branch point",
              [("Other internal nodes: the netlist name in ", {}), ("blue italic", {"italic": True, "color": BLUE}),
               (" beside its own wire", {})],
              "Pure annotation: carries no connectivity",
-             "Re-verification fails if a name sits beside the wrong net or beside no wire"], 14, name="nn", gap=5)
-    text(s, 6.85, 1.55, 5.9, 0.4, "Checked by independent tools", 18, bold=True, name="ic-head")
-    chain = s.shapes.add_shape(MSO_SHAPE.ROUNDED_RECTANGLE, Inches(6.85), Inches(2.05), Inches(5.9), Inches(0.95))
-    plain(chain, GREEN)
-    chain.name = "chain"
-    text(s, 7.0, 2.13, 5.6, 0.8, "drawing → xschem schematic → xschem's own netlister → Netgen vs the "
-         "original ALIGN deck, plus a comparison that matches nets by name", 13.5, name="chain-text")
-    bullets(s, 6.85, 3.15, 5.9, 1.95,
-            [[("Found in the earlier system: ", {"bold": True}),
-              ("in 8 of 48 R3b deliverables a port drawn only by labels was not a pin of the drawn cell; the internal "
-               "certificate had accepted all 8 (fixed)", {})],
-             [("Also fixed: ", {"bold": True}), ("an xschem exporter bug, false alarms in re-verification", {})]],
-            13.5, name="found", gap=4)
+             "Re-verification fails if a name sits beside the wrong net or beside no wire"], 15, name="nn")
+    text(s, 6.9, 1.55, 5.85, 0.4, "Checked by independent tools", 18, bold=True, name="ic-head")
+    chain = ["drawing's own stored attributes", "xschem schematic (our exporter)", "xschem's own netlister",
+             "Netgen vs the original ALIGN deck", "+ name-bound comparison"]
+    for i, c in enumerate(chain):
+        y = 2.05 + i * 0.62
+        b = s.shapes.add_shape(MSO_SHAPE.ROUNDED_RECTANGLE, Inches(6.9), Inches(y), Inches(5.85), Inches(0.48))
+        plain(b, GREEN if i >= 3 else BOX)
+        b.name = f"chain{i + 1}"
+        text(s, 7.05, y + 0.08, 5.6, 0.35, c, 14, name=f"chain{i + 1}-text")
     stats = [(f"{F['lvs_nb']} / {F['lvs_n']}", "round-4 drawings pass the name-bound comparison"),
-             (f"{F['lvs_match']} / {F['lvs_n']}", "Netgen MATCH; the rest: hierarchical deck (CTLE), identical cells "
-                                                 "(VGA), parameter expressions (DC-DC)"),
+             (f"{F['lvs_match']} / {F['lvs_n']}", "Netgen MATCH; the rest are explained cases"),
              ("304 / 305", "internal nets named on 36 selected drawings (12 circuits × 3 methods), all still "
                            "verified")]
     for i, (big, small) in enumerate(stats):
         x = X0 + i * 4.1
-        text(s, x, 5.2, 3.9, 0.6, big, 28, bold=True, color=BLUE, name=f"istat{i + 1}")
-        text(s, x, 5.85, 3.9, 0.9, small, 12.5, color="333333", name=f"istat{i + 1}-label")
+        text(s, x, 5.3, 3.9, 0.65, big, 28, bold=True, color=BLUE, name=f"istat{i + 1}")
+        text(s, x, 5.95, 3.9, 0.6, small, 13, color="333333", name=f"istat{i + 1}-label")
     notes(s, f"""
 Component nine is about trust and readability at delivery. First, node names, which our mentor asked for. Earlier
 display copies named devices, ports, rails and the junctions of three or more pins; the new part is that the remaining
-internal nodes are named too: the netlist name in blue italic beside the node's own wire. These names carry no
-connectivity, and re-verification fails if a name is placed next to the wrong net. On thirty-six selected drawings,
-twelve circuits times three methods, 304 of 305 internal nets got a name and every drawing still verified. Second, the
-independent check. Our certificate shares code with the generator, so we also let xschem's own netlister re-extract a
-netlist from each drawing and compare it with the original ALIGN deck using Netgen, plus a comparison that matches
-nets by name. All {F['lvs_n']} round-four drawings pass the name-bound comparison; Netgen reports MATCH on
-{F['lvs_match']}, and the rest come from three circuits whose decks Netgen cannot fully interpret. More interesting is
-what the check found in the earlier system: in eight of forty-eight delivered files, a port drawn only with labels was
-not a pin of the drawn cell, so a native tool would build a subcircuit with a different interface. Our internal
-certificate had accepted all eight. We fixed it, and the lesson is to keep both checks.
+internal nodes are named too. Nodes with three or more pins keep a wired name label at a branch point; the others get
+the netlist name in blue italic beside their own wire. These names carry no connectivity, and re-verification fails if
+a name is placed next to the wrong net. Second, the independent check. Our certificate shares code with the generator,
+so we also let xschem's own netlister re-extract a netlist from each drawing and compare it with the original ALIGN
+deck using Netgen, plus a comparison that matches nets by name. All {F['lvs_n']} round-four
+drawings we checked pass the name-bound comparison; Netgen reports MATCH on {F['lvs_match']}, and the rest are cases we
+understand, like a hierarchical original deck. And on thirty-six selected drawings, twelve circuits times three
+methods, the node-naming pass named 304 of 305 internal nets, and every drawing still verified.
 """, f"""
-第九个模块关于交付时的可信度和可读性。第一是节点命名，这是导师提出的要求。以前的展示图只标器件、端口、电源，以及三个及以上
-引脚的连接点；新的部分是把其余内部节点也都标上名字：在节点自己的导线旁边用蓝色斜体写出网表名。这些名字不承载任何连接关系，
-而且如果名字被放在错误的网络旁边，重新验证就会失败。在 36 张选出的图上（12 个电路乘 3 种方法），305 个内部网络中有 304 个
-标上了名字，每张图仍然通过验证。第二是独立检查。我们自己的证书和生成器共用一部分代码，所以我们还用 xschem 自带的网表生成器
-从每张图中重新提取网表，再用 Netgen 和 ALIGN 原始网表比对，并做按网名对应的比对。第四轮的 {F['lvs_n']} 张图全部通过了
-按网名对应的比对；Netgen 报告 {F['lvs_match']} 张完全匹配，其余来自三个 Netgen 无法完全解析其网表的电路。更有意思的是它在旧系统里
-发现的问题：48 个交付文件中有 8 个，某个端口只用标签画出，所以不是这个电路单元的引脚，换成原生工具会生成接口不同的子电路。
-我们自己的证书当时把这 8 个全放过了。这个问题已经修复，教训是两种检查都要保留。
+第九个模块关于交付时的可信度和可读性。第一是节点命名，这是导师提出的要求。以前的展示图只标器件、端口、电源，
+以及三个及以上引脚的连接点；新的部分是把其余内部节点也都标上名字：三个及以上引脚的节点仍在分叉点放一个接在导线上的网名标签，
+其他节点在自己的导线旁边用蓝色斜体写出网表名。这些名字不承载任何连接关系，而且如果名字被放在错误的网络旁边，重新验证就会失败。
+第二是独立检查。我们自己的证书和生成器共用一部分代码，所以我们还用 xschem 自带的网表生成器从每张图中重新提取网表，
+再用 Netgen 和 ALIGN 原始网表比对，并做按网名对应的比对。
+我们检查的 {F['lvs_n']} 张第四轮的图全部通过了按网名对应的比对；Netgen 报告 {F['lvs_match']} 张完全匹配，其余都是原因明确的情况，
+比如原始网表是层次结构。另外在 36 张选出的图上（12 个电路乘 3 种方法），节点命名给 305 个内部网络中的 304 个标上了名字，
+而且每张图仍然通过验证。
 """)
 
-    # 16 setup and results ------------------------------------------------------------------------------------------
+    # 20 anatomy ---------------------------------------------------------------------------------------------------
+    s = content(prs, "Reading a generated drawing", "Current-mirror OTA, rule intent, seed 0, production display copy "
+                "(results/round4_final/deliverables_rules_s0/)", nxt())
+    picture(s, img_dir / "current_mirror_ota.png", X0, 1.55, w=7.9, h=5.2, name="anatomy")
+    bullets(s, 8.75, 1.65, 4.0, 5.1,
+            [[("Device: ", {"bold": True}), ("symbol, name, sizes that differ between devices", {})],
+             [("Legend box: ", {"bold": True}), ("parameters shared by a device family", {})],
+             [("Port: ", {"bold": True}), ("open circle with the port name", {})],
+             [("Rails: ", {"bold": True}), ("vdd bar on top, ground at the bottom", {})],
+             [("Dot: ", {"bold": True}), ("a real junction of three or more wires", {})],
+             [("Black name at a dot: ", {"bold": True}), ("node with 3+ pins", {})],
+             [("Blue italic name: ", {"bold": True}), ("other internal node", {})],
+             [("Short named stub: ", {"bold": True}), ("a label net joined by name", {})]], 14, name="anatomy-key",
+            gap=5)
+    notes(s, """
+Before the results, here is how to read one of our drawings. This is the current-mirror OTA from the test set. Each
+device has its symbol, its name and the sizes that differ between devices; parameters that every device of a family
+shares go into the legend box at the bottom, so the drawing stays readable. Ports are open circles with their names.
+Supply is on top and ground at the bottom. A dot is a real junction. Node names come in two styles: a black name at a
+dot for nodes with three or more pins, and a blue italic name next to the wire for the other internal nodes. When a net
+is drawn by labels instead of a long wire, you see short named stubs.
+""", """
+看结果之前，先说怎么读我们生成的图。这是测试集里的电流镜 OTA。每个器件有符号、名字，以及和其他器件不同的尺寸；
+同一类器件都相同的参数放在底部的图例框里，这样图更清爽。端口是带名字的空心圆。电源在上，地在下。黑点表示真正的连接点。
+节点名有两种样式：三个及以上引脚的节点在连接点处用黑色名字，其他内部节点在导线旁用蓝色斜体名字。如果某个网络用标签代替长导线，
+你会看到带名字的短线头。
+""")
+
+    # 21 setup ------------------------------------------------------------------------------------------------------
+    s = content(prs, "Experimental setup", "scripts/server/r4_final.sh (frozen configuration); "
+                "refine-logs/round4/PLAN.md", nxt())
+    rows = [["Item", "Setting"],
+            ["Circuits", "12 ALIGN-public decks; 9 with references (4 DEV, 5 TEST)"],
+            ["Budget", "24 distinct routed drawings, 256 attempts, 900 s, per job and arm"],
+            ["Seeds", "3 placement seeds per circuit (0, 100, 200), averaged per circuit"],
+            ["Model", "Claude Opus 5.5, temperature 0, one intent per circuit and configuration"],
+            ["Arms", "R3b (earlier system, replayed); rule intent; LLM intent variants"],
+            ["Primary arm", "LLM intent + knowledge + skills, declared before any TEST scoring"],
+            ["Statistics", "paired over the 9 circuits: bootstrap 95% CI, exact Wilcoxon (unadjusted)"]]
+    table(s, X0, 1.6, XR - X0, [2.4, XR - X0 - 2.4], rows, size=16, row_h=0.6, name="setup", left_cols=(0, 1))
+    notes(s, """
+The setup. Twelve circuits, nine with references. Every arm gets the same budget per job: twenty-four distinct routed
+drawings, at most 256 attempts, 900 seconds. We use three placement seeds per circuit and average them per circuit
+first, because seeds of one circuit are not independent. All LLM calls use Claude Opus 5.5 at temperature zero, with one
+intent per circuit and configuration. We compare the earlier system, replayed, with rule intent and several LLM intent
+variants. Importantly, we declared the primary arm, LLM intent with knowledge and skills, before scoring any TEST
+circuit. Statistics are paired over the nine circuits, with bootstrap confidence intervals and Wilcoxon tests; the
+p-values are not corrected for multiple comparisons, so please read them as indicative.
+""", """
+实验设置。十二个电路，其中九个有参考图。每种方法每个任务的预算相同：二十四张不同的布线结果、最多 256 次尝试、900 秒。
+每个电路用三个布局随机种子，先在电路内平均，因为同一电路的种子不是独立样本。所有 LLM 调用都用 Claude Opus 5.5，温度为 0，
+每个电路每种配置一个意图。比较对象是重放的旧系统、规则意图，以及几种 LLM 意图变体。很重要的一点是：在给任何 TEST 电路打分之前，
+我们就声明了主方法是"LLM 意图加知识加技能"。统计是在九个电路上做配对比较，给出 bootstrap 置信区间和 Wilcoxon 检验；
+p 值没有做多重比较校正，请把它们当作参考。
+""")
+
+    # 22 main result -----------------------------------------------------------------------------------------------
     s = content(prs, "Results: designer-aware search vs the earlier system",
-                "DF per arm, seeds averaged per circuit; DEV 4 circuits, TEST 5, ALL 9; scripts/r4_summarize.py; "
-                "frozen configuration scripts/server/r4_final.sh", nxt())
+                "DF per arm, seeds averaged per circuit; DEV 4 circuits, TEST 5, ALL 9; scripts/r4_summarize.py", nxt())
     arms_m = [("R3b (earlier)", R3B), ("Rule intent", RUL), ("LLM intent (+knowledge)", LLM),
               ("LLM + knowledge + skills*", PRI)]
     series = [(sp, [SU[a][sp] for _, a in arms_m]) for sp in ("DEV", "TEST", "ALL")]
-    bar_chart(s, X0, 1.5, 8.1, 4.15, [n for n, _ in arms_m], series, ["C9D3DE", "8FA5BC", BLUE], maxv=0.8,
+    bar_chart(s, X0, 1.5, 8.1, 5.3, [n for n, _ in arms_m], series, ["C9D3DE", "8FA5BC", BLUE], maxv=0.8,
               horizontal=False, legend=True, name="main-chart", label_size=12)
-    text(s, X0, 5.8, 8.1, 1.05, [[("Setup: ", {"bold": True}),
-                                  ("9 references; per job and arm 24 distinct routed drawings, at most 256 attempts, "
-                                   "900 s; seeds 0/100/200 averaged per circuit; Claude Opus 5.5 at T = 0, one intent "
-                                   "per circuit; paired over 9 circuits: bootstrap 95% CI, exact Wilcoxon, unadjusted",
-                                   {})]], 12.5, color="333333", name="setup")
     # primary arm vs R3b, with the same paired statistics as summary.json
     pp, pb = SU[PRI]["per_circuit"], SU[R3B]["per_circuit"]
     dpb = [pp[c] - pb[c] for c in SM.DEV + SM.TEST if c in pp and c in pb]
@@ -949,12 +1066,7 @@ certificate had accepted all eight. We fixed it, and the lesson is to keep both 
                                    f"certified, {ru['visible']:.0%} fully visible (R3b {SU[R3B]['visible']:.0%}).",
                                    "*primary arm, declared before TEST"], 13, color=MUTED, name="main-notes")
     notes(s, f"""
-First the setup, at the bottom of the slide. Every arm gets the same budget per job: twenty-four distinct routed
-drawings, at most 256 attempts, 900 seconds. We run three placement seeds per circuit and average them per circuit
-first, because seeds of one circuit are not independent. LLM calls use Claude Opus 5.5 at temperature zero, one intent
-per circuit. Statistics are paired over the nine circuits; the p-values are not corrected for multiple comparisons, so
-please read them as indicative.
-Now the results. The three shades, light to dark, are DEV, TEST and ALL. The earlier system scores {f2(r3b)} over
+Here are the results. The three shades, light to dark, are DEV, TEST and ALL. The earlier system scores {f2(r3b)} over
 all nine references. The designer-aware search with a rule intent scores {f2(rules)}: plus {gain:.3f}, better on
 {gain_w} circuits, tied on {gain_t}, worse on {gain_l}, with a p-value of {gain_p:.3f}, unadjusted. It also holds on the
 TEST circuits alone, {f2(arm(F, RUL, 'TEST'))} versus {f2(arm(F, R3B, 'TEST'))}. Every selected drawing passes the
@@ -964,10 +1076,7 @@ we declared as primary before TEST scoring was the LLM intent with knowledge and
 intent. So the improvement comes from the redesigned search itself, not from the language model. The next slide shows
 where exactly it comes from.
 """, f"""
-先看页面下方的实验设置。每种方法每个任务的预算相同：二十四张不同的布线结果、最多 256 次尝试、900 秒。每个电路跑三个布局随机种子，
-先在电路内平均，因为同一电路的种子不是独立样本。LLM 调用都用 Claude Opus 5.5，温度为 0，每个电路一个意图。统计是在九个电路上
-做配对比较；p 值没有做多重比较校正，请把它们当作参考。
-再看结果。柱子从浅到深分别是 DEV、TEST 和全部。旧系统在九个参考电路上是 {f2(r3b)}。面向设计师的搜索加规则意图是 {f2(rules)}：
+这是结果。柱子从浅到深分别是 DEV、TEST 和全部。旧系统在九个参考电路上是 {f2(r3b)}。面向设计师的搜索加规则意图是 {f2(rules)}：
 提高 {gain:.3f}，{gain_w} 个电路更好，{gain_t} 个持平，{gain_l} 个更差，p 值 {gain_p:.3f}，没有做校正。只看 TEST 电路也成立：
 {f2(arm(F, RUL, 'TEST'))} 对 {f2(arm(F, R3B, 'TEST'))}。所有选出来的图都通过了证书检查。这里要把实验协议说清楚：规则意图和旧系统的对比
 是事先计划的次要比较。我们在给 TEST 打分之前声明的主方法是"LLM 意图加知识加技能"，它只有 {f2(prim)}，比旧系统高 {sg(prim_gain)}，
@@ -1121,157 +1230,202 @@ decisions; an LLM may help when names do not tell you the roles, but we have not
 但我们还没有证明这一点。
 """)
 
-    # 20 ablations: method components and engine components ---------------------------------------------------------
+    # 26 ablation table (LLM arm components) --------------------------------------------------------------------------
     ab = F["tables"]["abl"]
-    e3 = F["e3"]
-    s = content(prs, "Ablations: method components and engine components",
-                "Left: one change at a time, 9 circuits, 3 seeds, 95% bootstrap CI. Right: one engine component "
-                "removed, 9 circuits, seeds 0/100 (e3_summary.md)", nxt())
+    s = content(prs, "Ablations: components of the full method", "Each row removes or adds one component of LLM "
+                "intent + knowledge + skills; paired over 9 circuits, 95% bootstrap CI", nxt())
     labels = [("− skills", "LLM intent"), ("− knowledge text", "LLM + skills, no knowledge text"),
               ("− intent proposals", "- intent proposals (objective only)"),
               ("− intent label nets", "- intent labels"), ("− control proposals", "- control proposals"),
               ("− designer cost (J selection)", "- designer objective (J selection)"),
-              ("+ coaxial composition", "+ coaxial composition"),
+              ("+ coaxial composition (stacked groups share one axis)", "+ coaxial composition"),
               ("+ experience", "LLM + skills + experience")]
-    rows = [["Change", "ΔDF [95% CI]", "better/tie/worse"]]
+    rows = [["Change", "DF", "Δ vs full [95% CI]", "better / tie / worse"]]
+    rows.append(["full method (LLM intent + knowledge + skills)", f2(prim), "--", "--"])
     for lab, key in labels:
         a = ab[key]
-        rows.append([lab, f"{sg(a['mean'])} [{sg(a['ci'][0], 2)}, {sg(a['ci'][1], 2)}]",
+        rows.append([lab, f2(arm(F, key)), f"{sg(a['mean'])} [{sg(a['ci'][0], 2)}, {sg(a['ci'][1], 2)}]",
                      f"{a['w']} / {a['t']} / {a['l']}"])
     min_p = min(ab[key]["p"] for _, key in labels if ab[key]["p"] is not None)
-    text(s, X0, 1.55, 6.55, 0.4, f"Method components (LLM + knowledge + skills: DF {f2(prim)})", 17, bold=True,
-         name="abl-head")
-    table(s, X0, 2.05, 6.55, [2.85, 1.95, 1.75], rows, size=12, row_h=0.4, name="abl-table")
-    text(s, X0, 5.8, 6.55, 0.9, f"None is significant (smallest Wilcoxon p = {min_p:.2f}); removing skills or the "
-         "knowledge text raises DF slightly.", 13, color=MUTED, name="abl-note")
+    table(s, X0, 1.55, XR - X0, [4.7, 1.5, 3.6, 2.37], rows, size=14, row_h=0.47, name="abl-table", bold_rows=(1,))
+    text(s, X0, 6.4, XR - X0, 0.45, f"No change is significant by the Wilcoxon test (smallest p = {min_p:.2f}); "
+         "dropping skills or knowledge raises DF slightly.", 14, color=MUTED, name="abl-note")
+    notes(s, """
+This table removes or adds one component at a time from the full LLM method. Removing the skills or the knowledge text
+slightly raises fidelity, by about three and five hundredths; their bootstrap intervals exclude zero, but the Wilcoxon
+test is not significant. Removing the intent proposals, the label nets or the control proposals changes almost
+nothing. Switching from the designer cost back to the old J selection costs a little inside this arm, and we saw on the
+previous slides that for the rule intent the designer cost is the main source of gain. Coaxial composition, which shifts
+a stacked block so that its symmetry axis lines up with the block below it, and experience retrieval are neutral.
+Following our pre-registered rule, mechanisms without a clear benefit are reported as null and are not part of the
+recommended configuration.
+""", """
+这张表从完整的 LLM 方法里每次去掉或加上一个组件。去掉技能或知识文本，一致度反而略微上升，大约 0.03 和 0.05；
+它们的 bootstrap 区间不包含零，但 Wilcoxon 检验不显著。去掉意图方案、标签网络或对照组方案，几乎没有变化。
+在这个方法内部，把设计师代价换回旧的 J 挑选会损失一点；前面几页已经看到，对规则意图来说，设计师代价是提升的主要来源。
+同轴组合，也就是把上下堆叠的块平移、让它的对称轴和主块对齐，以及经验检索，都是中性的。按照我们事先登记的规则，
+没有明确收益的机制都报告为无效，不放进推荐配置里。
+""")
+
+    # 27 engine ablations E3 -------------------------------------------------------------------------------------------
+    e3 = F["e3"]
+    s = content(prs, "Ablations: engine components", "Each engine component removed from the primary arm; nine "
+                "circuits, seeds 0/100 (results/round4_final/e3_summary.md)", nxt())
     eng = [("no gate-side heuristic", "E3: no gate-side heuristic"), ("no pair symmetry", "E3: no mirror symmetry"),
            ("no rail rows", "E3: no rail rows"), ("no row order", "E3: no row order"),
            ("no rip-up and reroute", "E3: no rip-up and reroute"), ("no satellites/bands", "E3: no satellites/bands")]
     vals = [e3[k]["vs_ref_ALL"]["mean_diff"] for _, k in eng]
-    text(s, 7.35, 1.55, 5.4, 0.4, "Engine components (ΔDF)", 17, bold=True, name="e3-head")
-    bar_chart(s, 7.35, 1.95, 5.4, 3.45, [n for n, _ in eng], [("ΔDF", vals)], ["8FA5BC"], minv=-0.15,
-              maxv=0.05, fmt='+0.00;"−"0.00;0.00',
-              point_colors=["C0504D", "C0504D", "E59B4F", None, None, None], name="e3-chart", major=0.05,
-              label_size=11)
+    bar_chart(s, X0, 1.5, 7.6, 5.3, [n for n, _ in eng], [("ΔDF", vals)], ["8FA5BC"], minv=-0.15, maxv=0.05,
+              fmt='+0.00;"−"0.00;0.00', point_colors=["C0504D", "C0504D", "E59B4F", None, None, None],
+              name="e3-chart", major=0.05)
     # J of the intact engine on the same 18 jobs (nine circuits): the 'no direction mirror' and 'flat' reruns turned out
     # to be no-ops in the designer search (LOG.md: every selection equals the frozen primary one, same index and J), so
     # their J is the intact engine's J on these jobs; the 'Primary' row covers 24 jobs (12 circuits).
     j_ref = e3["E3: no direction mirror"]["J"]
     j_ro, j_rr = e3["E3: no row order"]["J"], e3["E3: no rip-up and reroute"]["J"]
     v_ro, v_rr = e3["E3: no row order"]["visible"], e3["E3: no rip-up and reroute"]["visible"]
-    bullets(s, 7.35, 5.5, 5.4, 1.4,
-            [f"Row order, rip-up: DF unchanged, but J {j_ref:.1f} → {j_ro:.1f} / {j_rr:.1f}, fully visible "
-             f"{v_ro:.0%} / {v_rr:.0%}",
-             "Not tested: direction-mirror and flat-placer flags are inactive in the new search"], 12.5,
-            name="e3-notes", gap=3)
+    bullets(s, 8.5, 1.6, 4.25, 5.2,
+            ["Essential: gate-side heuristic, pair symmetry (all or 8 of 9 circuits worse)",
+             "Helpful: rail rows",
+             f"Row order, rip-up/reroute: DF unchanged, but J rises from {j_ref:.1f} to {j_ro:.1f} / {j_rr:.1f} "
+             f"(nine circuits) and fully visible drops to {v_ro:.0%} / {v_rr:.0%}",
+             "Satellites/bands (small blocks beside a host, blocks in top/bottom bands): no measurable effect",
+             "Not tested: the direction-mirror and flat-placer flags are inactive in the new search (identical "
+             "drawings)"], 14, name="e3-notes")
     notes(s, f"""
-Two kinds of ablation. On the left, we change one component at a time in the full LLM method, which scores {f2(prim)}.
-Removing the skills or the knowledge text slightly raises fidelity, by about three and five hundredths; their
-bootstrap intervals exclude zero, but the Wilcoxon test is not significant. Removing the intent proposals, the label
-nets or the control proposals changes almost nothing. Going back from the designer cost to the old J selection costs a
-little inside this arm; we saw earlier that for the rule intent the designer cost is the main source of the gain.
-Coaxial composition, which shifts a stacked block so that its symmetry axis lines up with the block below it, and
-experience retrieval are neutral. On the right, we removed engine components one at a time. Two are clearly
-essential: without the gate-side heuristic fidelity drops by about 0.13 and every circuit gets worse; without pair
-symmetry it drops by about 0.11. Rail rows help by about 0.05. Row ordering and rip-up-and-reroute do not change
-fidelity, which measures placement, but without them the crossing-and-label count J rises from {j_ref:.1f} to almost
-10 and some text gets hidden, so we keep them for readability. The satellite and band rule had no measurable effect.
-Two more flags, the direction mirror and the flat placer, turned out to be inactive in the new search, so we could not
-test them.
+We also ablated the engine itself, removing one component at a time from the primary arm, on the nine reference
+circuits with two seeds. Two components are clearly essential: without the gate-side heuristic fidelity drops by about
+0.13 and every circuit gets worse; without pair symmetry it drops by about 0.11. Rail rows help by about 0.05. Row
+ordering and rip-up-and-reroute do not change fidelity, because fidelity measures placement, but without them the
+crossing-and-label count J goes up from {j_ref:.1f} to almost 10 and some text gets hidden, so we keep them for
+readability. The satellite and band rule, which attaches small blocks beside a host block and moves some blocks into
+top or bottom bands, showed no measurable effect, so it is a candidate for removal. Two more flags, the direction mirror
+and the flat placer, turned out to have no effect at all in the new search, the drawings were identical, so we could
+not test them and we do not report them as results.
 """, f"""
-这里有两类消融。左边是在完整的 LLM 方法里每次改一个组件，完整方法是 {f2(prim)}。去掉技能或知识文本，一致度反而略微上升，
-大约 0.03 和 0.05；它们的 bootstrap 区间不包含零，但 Wilcoxon 检验不显著。去掉意图方案、标签网络或对照组方案，几乎没有变化。
-在这个方法内部，把设计师代价换回旧的 J 挑选会损失一点；前面已经看到，对规则意图来说，设计师代价是提升的主要来源。
-同轴组合，也就是把上下堆叠的块平移、让它的对称轴和下面的块对齐，以及经验检索，都是中性的。右边是每次去掉一个引擎组件。
-有两个组件明显是必需的：去掉栅极朝向规则，一致度下降约 0.13，而且每个电路都变差；去掉配对对称，下降约 0.11。
-电源行带来约 0.05 的提升。行排序和拆线重布不改变一致度，因为一致度只衡量布局，但去掉它们之后，交叉加标签的计数 J
-从 {j_ref:.1f} 升到接近 10，部分文字还会被遮挡，所以为了可读性保留。卫星和带状规则没有可测的效果。另外两个开关，
-方向镜像和平铺布局，在新搜索里根本没有起作用，所以我们没法测试它们。
+我们也对引擎本身做了消融，在九个参考电路、两个随机种子上，每次从主方法里去掉一个组件。有两个组件明显是必需的：
+去掉栅极朝向规则，一致度下降约 0.13，而且每个电路都变差；去掉配对对称，下降约 0.11。电源行带来约 0.05 的提升。
+行排序和拆线重布不改变一致度，因为一致度只衡量布局，但去掉它们之后，交叉加标签的计数 J 从 {j_ref:.1f} 升到接近 10，
+部分文字还会被遮挡，所以为了可读性保留。卫星和带状规则，也就是把小器件块挂在主块旁边、把一些块放进上下带的规则，
+没有可测的效果，可以考虑删掉。另外两个开关，方向镜像和平铺布局，在新搜索里根本没有起作用，生成的图完全一样，
+所以我们没法测试它们，也不把它们当作结果报告。
 """)
 
-    # 21 reading a generated drawing (TEST: current-mirror OTA) -----------------------------------------------------
-    fcm = ex_facts(F, "current_mirror_ota")
-    s = content(prs, "Reading a generated drawing (TEST: current-mirror OTA)", "Rule intent, seed 0, production "
-                "display copy (results/round4_final/deliverables_rules_s0/current_mirror_ota.drawio)", nxt())
-    picture(s, img_dir / "current_mirror_ota.png", X0, 1.55, w=7.9, h=5.2, name="anatomy")
-    bullets(s, 8.75, 1.6, 4.0, 3.9,
-            [[("Device: ", {"bold": True}), ("symbol, name, sizes that differ between devices", {})],
-             [("Legend box: ", {"bold": True}), ("parameters shared by a device family", {})],
-             [("Port: ", {"bold": True}), ("open circle with the port name", {})],
-             [("Rails: ", {"bold": True}), ("vdd bar on top, ground at the bottom", {})],
-             [("Dot: ", {"bold": True}), ("a real junction of three or more wires", {})],
-             [("Black name at a dot: ", {"bold": True}), ("node with 3+ pins", {})],
-             [("Blue italic name: ", {"bold": True}), ("other internal node", {})]], 13.5, name="anatomy-key",
-            gap=4)
-    text(s, 8.75, 5.6, 4.0, 1.2, [[("DF vs designer drawing ", {"bold": True}),
-                                   (f"{f2(fcm['df'])}", {"bold": True, "color": BLUE}),
-                                   (f" (earlier system {f2(fcm['df_r3b'])})", {"color": MUTED})],
-                                  [("Certified ✓  Netgen MATCH ✓", {})],
-                                  [(f"{fcm['names']} internal nodes named", {"italic": True, "color": BLUE})]], 13,
-         name="cm-facts")
+    # 28 correctness / residual risk ------------------------------------------------------------------------------------
+    s = content(prs, "Correctness: what the independent check found", "results/round4_final/lvs/, LOG.md "
+                "(R3b deliverables re-checked)", nxt())
+    cards3 = [("Round-4 drawings", [f"{F['lvs_nb']}/{F['lvs_n']} pass the name-bound comparison",
+                                    f"{F['lvs_match']}/{F['lvs_n']} Netgen MATCH",
+                                    "rest: hierarchical deck (CTLE), identical cells (VGA), parameter expressions "
+                                    "(DC-DC)"], GREEN),
+              ("Found in the earlier system", ["8 of 48 R3b deliverables: a port drawn only by labels was not "
+                                              "a pin of the drawn cell",
+                                                      "the internal certificate had accepted all 8",
+                                                      "fixed: a labelled port keeps its port terminal"], ORANGE),
+              ("Tool bugs found and fixed", ["xschem exporter wrote an unnamed ground as a stray label",
+                                             "re-verification raised false alarms on heuristic MOS kinds",
+                                             "node names are now checked by re-verification"], BOX)]
+    for i, (h, b, fill) in enumerate(cards3):
+        card(s, X0 + i * 4.1, 1.6, 3.9, 3.3, h, b, fill=fill, name=f"risk{i + 1}", body_size=15)
+    text(s, X0, 5.3, XR - X0, 0.8, [[("Lesson: ", {"bold": True, "color": BLUE}),
+                                      ("a certificate that shares code with the generator can share its blind spots; "
+                                       "we keep both checks.", {})]], 17, name="risk-lesson")
     notes(s, f"""
-Now some examples from the held-out TEST circuits, starting with how to read one of our drawings. This is the
-current-mirror OTA, twelve devices. Each device has its symbol, its name and the sizes that differ between devices;
-parameters that every device of a family shares go into the legend box at the bottom, so the drawing stays readable.
-Ports are open circles with their names. Supply is on top and ground at the bottom. A dot is a real junction. Node names
-come in two styles: a black name at a dot for nodes with three or more pins, and a blue italic name next to the wire for
-the other internal nodes. The structure is what a designer expects: the cascoded PMOS mirrors on top, the input pair in
-the middle, the NMOS mirrors at the bottom, the bias input on the left and the output on the right. Here the search
-clearly helps: fidelity {f2(fcm['df'])} against {f2(fcm['df_r3b'])} for the earlier system.
+Since correctness was the first requirement, here is what the independent check found. For the round-four drawings,
+all {F['lvs_n']} pass the name-bound comparison, and Netgen matches {F['lvs_match']} of them; the remaining verdicts
+come from three circuits whose decks Netgen cannot fully interpret, and the name-bound comparison confirms their
+connectivity. More interesting is what the check found in the earlier system's deliverables: in eight of forty-eight
+files, a port net was drawn only with labels, so it was not a pin of the drawn cell, and a native tool would produce a
+subcircuit with a different interface. Our internal certificate had accepted all eight. We fixed this. We also found
+and fixed a bug in the xschem exporter and false alarms in our re-verification tool.
 """, f"""
-现在看测试集电路的例子，先说怎么读我们生成的图。这是电流镜 OTA，十二个器件。每个器件有符号、名字，以及和其他器件不同的尺寸；
-同一类器件都相同的参数放在底部的图例框里，这样图更清爽。端口是带名字的空心圆。电源在上，地在下。黑点表示真正的连接点。
-节点名有两种样式：三个及以上引脚的节点在连接点处用黑色名字，其他内部节点在导线旁用蓝色斜体名字。整体结构就是设计师期望的样子：
-上面是共源共栅的 PMOS 镜像，中间是输入对，下面是 NMOS 镜像，偏置输入在左、输出在右。这里搜索的帮助很明显：
-一致度 {f2(fcm['df'])}，旧系统是 {f2(fcm['df_r3b'])}。
+既然正确性是第一要求，看看独立检查发现了什么。第四轮的图：全部 {F['lvs_n']} 张都通过了按网名对应的比对，Netgen 判定其中 {F['lvs_match']} 张完全匹配；
+其余的判定来自三个 Netgen 无法完全解析其网表的电路，按网名对应的比对确认了它们的连接是正确的。更有意思的是它在旧系统交付文件里发现的问题：
+48 个文件中有 8 个，某个端口网络只用标签画出，所以它不是这个电路单元的引脚，换成原生工具会生成接口不同的子电路。
+我们自己的证书检查当时把这 8 个全放过了。这个问题已经修复。我们还发现并修复了 xschem 导出器的一个 bug，以及重新验证工具的误报。
 """)
 
-    # 22 netlist in, schematic out (TEST: cascode current-mirror OTA) -----------------------------------------------
-    S.example_slide(prs, nxt(), "cascode_current_mirror_ota", "Cascode current-mirror OTA",
-                    ex_facts(F, "cascode_current_mirror_ota"), tmp)
-    fcc = ex_facts(F, "cascode_current_mirror_ota")
-    notes(prs.slides[-1], f"""
-This is the format of our deliverable: the ALIGN input netlist on the left, the generated schematic on the right.
-Parameters that every MOS device shares are printed once under the netlist. The cascode current-mirror OTA has twenty
-devices, including a separate bias network on the right. Fidelity is {f2(fcc['df'])} versus {f2(fcc['df_r3b'])}:
-almost no gain here, and I show it on purpose. Our drawing keeps the bias generator as separate columns, while the
-designer folds parts of it into the main structure. This is where more designer knowledge about bias networks could
-help. The drawing is certified, the independent check matches, and {fcc['names']} internal nodes are named.
+    # 29.. TEST examples ------------------------------------------------------------------------------------------------
+    ex_notes = {
+        "five_transistor_ota": ("""
+Now some held-out examples. Each slide shows the ALIGN input netlist on the left and our generated schematic on the
+right. The five-transistor OTA is the simplest: five devices. Parameters that every MOS device shares are printed once
+under the box. Our drawing puts the load mirror on top and the input pair below with the tail device at the bottom,
+exactly the textbook arrangement; its fidelity to the designer's drawing is 1.00, the same as the earlier system,
+since there is not much to get wrong. The drawing is certified and the independent check matches.
+""", """
+现在看几个测试集的例子。每页左边是 ALIGN 的输入网表，右边是我们生成的原理图。五管 OTA 最简单，只有五个器件。
+所有 MOS 共有的参数在框下面只写一次。我们的图把负载镜像放在上面、输入对在下面、尾管在最底下，正是教科书式的排布；
+和设计师原图的一致度是 1.00，和旧系统一样，因为这个电路没什么可出错的。这张图通过了证书检查，独立检查也完全匹配。
+"""),
+        "sc_dc_dc_converter": ("""
+The switched-capacitor DC-DC converter has seven switches and two capacitors. Fidelity is low here: 0.30 for both the
+rule intent and the earlier system; the LLM intents reach 0.42 on this circuit. The main reason is the reference
+itself: the designer drew a conceptual diagram with switch glyphs, and our engine draws transistors, so the arrangement
+is hard to match. Netgen cannot evaluate the deck's parameter expressions; the comparison that matches nets by name
+confirms the connectivity, and our certificate checks the parameter expressions.
+""", """
+开关电容 DC-DC 转换器有七个开关和两个电容。这里一致度很低：规则意图和旧系统都是 0.30，LLM 意图在这个电路上是 0.42。
+主要原因在参考图本身：设计师画的是概念示意图，用的是开关符号，而我们的引擎画的是晶体管，所以布局关系很难对上。
+Netgen 无法计算这个网表里的参数表达式；按网名对应的比对确认了连接是正确的，参数表达式则由我们的证书检查。
+"""),
+        "current_mirror_ota": ("""
+The current-mirror OTA has twelve devices. Here the designer-aware search clearly helps: fidelity 0.78 against 0.62
+for the earlier system. You can see the cascoded PMOS mirrors on top, the input pair in the middle and the NMOS mirrors
+at the bottom, with the bias input on the left and the output on the right. Two internal nodes get blue names and three
+junctions get name labels.
+""", """
+电流镜 OTA 有十二个器件。这里面向设计师的搜索帮助很明显：一致度 0.78，旧系统是 0.62。可以看到上面是共源共栅的 PMOS 镜像，
+中间是输入对，下面是 NMOS 镜像，偏置输入在左、输出在右。两个内部节点有蓝色名字，三个连接点有名字标签。
+"""),
+        "cascode_current_mirror_ota": ("""
+The cascode current-mirror OTA has twenty devices, including a separate bias network on the right. Fidelity is 0.51
+versus 0.50: almost no gain here. Our drawing keeps the bias generator as separate columns, while the designer folds
+parts of it into the main structure. This is a good example of where more designer knowledge about bias networks could
+help. Eleven internal nodes are named.
+""", """
+共源共栅电流镜 OTA 有二十个器件，右边还有一个独立的偏置网络。一致度 0.51 对 0.50，这里几乎没有提升。
+我们的图把偏置产生电路画成独立的几列，而设计师把其中一部分折进了主结构里。这是一个很好的例子，说明关于偏置网络的更多设计知识
+可能会有帮助。这张图上有十一个内部节点被标了名字。
+"""),
+        "telescopic_ota_with_bias": ("""
+The largest test circuit is the telescopic OTA with its bias network, thirty-six devices, because every transistor is
+split into a stacked pair. The netlist needs two columns. Fidelity improves from 0.47 to 0.68. The drawing is tall and
+hard to read at slide size, so the next slide zooms in.
+""", """
+最大的测试电路是带偏置网络的套筒式 OTA，三十六个器件，因为每个晶体管都被拆成了上下串联的一对。网表需要分两栏显示。
+一致度从 0.47 提高到 0.68。这张图很高，在幻灯片上不容易看清，所以下一页放大来看。
+"""),
+    }
+    for cid, name in S.TEST:
+        p = nxt()
+        S.example_slide(prs, p, cid, name, ex_facts(F, cid), tmp)
+        en, zh = ex_notes[cid]
+        notes(prs.slides[-1], en, zh)
+        if cid == "telescopic_ota_with_bias":
+            fx = ex_facts(F, cid)
+            # a region small enough that the drawing's own text is readable at slide size (about 140 px per inch)
+            core_detail_slide(prs, nxt(), cid, name, tmp, (0.48, 0.676, 0.905, 0.818),
+                              "Input pair m0/m3, each split into a stacked pair (m0s, m3s)")
+            notes(prs.slides[-1], f"""
+The full drawing is on the left; the small marked box is enlarged on the right, so you can read the drawing's own text.
+This is the input pair of the amplifier: m0 and m3, each split into a stacked pair with m0s and m3s. The inputs vinp
+and vinn come in from the outside, the drains go up to the cascodes through net8 and net014, and the sources meet at
+the tail node net10. The blue italic names, netm0s and netm3s, are the internal nodes between the stacked devices,
+exactly the nodes that had no name in earlier drawings. On this drawing {fx['names']} of
+{fx['names'] + len(fx['unplaced'])} internal nodes are named; one, {', '.join(fx['unplaced'])}, had no clear position,
+so it is reported instead of being placed somewhere misleading.
 """, f"""
-这就是我们交付物的形式：左边是 ALIGN 的输入网表，右边是生成的原理图。所有 MOS 共有的参数在网表下面只写一次。
-共源共栅电流镜 OTA 有二十个器件，右边还有一个独立的偏置网络。一致度 {f2(fcc['df'])} 对 {f2(fcc['df_r3b'])}，这里几乎没有提升，
-我是特意选它来展示的。我们的图把偏置产生电路画成独立的几列，而设计师把其中一部分折进了主结构里。这正是关于偏置网络的
-设计知识可能有帮助的地方。这张图通过了证书检查，独立检查也完全匹配，有 {fcc['names']} 个内部节点标了名字。
+左边是完整的图，右边把标出的小方框放大，这样能看清图上本身的文字。这是放大器的输入对：m0 和 m3，各自拆成和 m0s、m3s
+上下串联的一对。输入 vinp、vinn 从外侧接进来，漏极经过 net8、net014 往上接到共源共栅管，源极在尾节点 net10 汇合。
+蓝色斜体的 netm0s、netm3s 就是串联器件之间的内部节点，正是以前的图上没有名字的那些节点。这张图上 {fx['names'] + len(fx['unplaced'])} 个内部节点里有 {fx['names']} 个标了名字；
+剩下的 {'、'.join(fx['unplaced'])} 找不到清楚的位置，
+所以系统把它报告出来，而不是随便放在一个容易误导的地方。
 """)
 
-    # 23 the largest TEST circuit: whole drawing and a readable detail ----------------------------------------------
-    ftb = ex_facts(F, "telescopic_ota_with_bias")
-    # a region small enough that the drawing's own text is readable at slide size (about 140 px per inch)
-    core_detail_slide(prs, nxt(), "telescopic_ota_with_bias", "Telescopic OTA with bias network", tmp,
-                      (0.48, 0.676, 0.905, 0.818), "Detail: input pair m0/m3, each split into a stacked pair",
-                      title=f"Telescopic OTA with bias network (TEST, {man['telescopic_ota_with_bias']} devices)",
-                      facts=ftb)
-    notes(prs.slides[-1], f"""
-The largest TEST circuit is the telescopic OTA with its bias network: thirty-six devices, because every transistor is
-split into a stacked pair. Fidelity improves from {f2(ftb['df_r3b'])} to {f2(ftb['df'])}. The whole drawing is on the
-left; it is too tall to read at slide size, so the small marked box is enlarged on the right. This is the input pair:
-m0 and m3, each stacked with m0s and m3s. The inputs vinp and vinn come in from the outside, the drains go up to the
-cascodes through net8 and net014, and the sources meet at the tail node net10. The blue italic names, netm0s and
-netm3s, are exactly the nodes between stacked devices that had no name in earlier drawings. On this drawing
-{ftb['names']} of {ftb['names'] + len(ftb['unplaced'])} internal nodes are named; one, {', '.join(ftb['unplaced'])},
-had no clear position, so it is reported instead of being placed somewhere misleading.
-""", f"""
-最大的测试电路是带偏置网络的套筒式 OTA，三十六个器件，因为每个晶体管都被拆成了上下串联的一对。一致度从 {f2(ftb['df_r3b'])}
-提高到 {f2(ftb['df'])}。左边是完整的图，在幻灯片上太高、看不清，所以右边把标出的小方框放大。这是输入对：m0 和 m3，
-各自和 m0s、m3s 上下串联。输入 vinp、vinn 从外侧接进来，漏极经过 net8、net014 往上接到共源共栅管，源极在尾节点 net10 汇合。
-蓝色斜体的 netm0s、netm3s 正是串联器件之间、以前的图上没有名字的那些节点。这张图上
-{ftb['names'] + len(ftb['unplaced'])} 个内部节点里有 {ftb['names']} 个标了名字；剩下的 {'、'.join(ftb['unplaced'])}
-找不到清楚的位置，所以系统把它报告出来，而不是随便放在一个容易误导的地方。
-""")
-
-    # 24 summary table ------------------------------------------------------------------------------------------------
-    s = content(prs, "TEST circuits at a glance", "DF at seed 0 vs the designer drawing; earlier system = R3b control, "
-                "same seed; all five with their netlists in the TEST-examples deck", nxt())
+    # summary table -------------------------------------------------------------------------------------------------
+    s = content(prs, "TEST circuits at a glance", "DF at seed 0 against the ALIGN designer drawing; earlier system = R3b "
+                "control at the same seed", nxt())
     rows = [["Circuit", "Devices", "DF, this search", "DF, earlier system", "Certified", "Independent check"]]
     for cid, name in S.TEST:
         fx = ex_facts(F, cid)
@@ -1284,68 +1438,78 @@ had no clear position, so it is reported instead of being placed somewhere misle
     text(s, X0, 5.75, XR - X0, 0.9,
          [[("Over all nine references: ", {"bold": True}),
            (f"designer-aware search with rule intent: DF {f2(r3b)} → {f2(rules)} at equal budget; on TEST alone "
-            f"{f2(arm(F, R3B, 'TEST'))} → {f2(arm(F, RUL, 'TEST'))} (seeds averaged).", {})]], 16,
-         name="t-takeaway")
+            f"{f2(arm(F, R3B, 'TEST'))} → {f2(arm(F, RUL, 'TEST'))} (seeds averaged).", {})]], 16, name="t-takeaway")
     notes(s, """
-Here are all five test circuits side by side; the two I did not show, the five-transistor OTA and the DC-DC converter,
-are in the companion deck with their netlists. All drawings are certified and pass the independent name-bound check.
-Our search is clearly better than the earlier system on two circuits, the current-mirror OTA and the telescopic OTA with
-bias, and about equal on the other three: the five-transistor OTA is too simple to get wrong; the DC-DC converter's
-designer drew switch symbols our engine cannot draw yet, so every method stays low there, although the LLM intents reach
-0.42 on it; and in the cascode OTA the designer folds the bias network into the main structure, which our search does
-not do.
+Here are the five test circuits side by side. All drawings are certified and pass the independent name-bound check.
+Our search is better than the earlier system on two circuits by a clear margin, the current-mirror OTA and the
+telescopic OTA with bias, and about equal on the other three: the five-transistor OTA is too simple to get wrong, the
+DC-DC converter's designer used switch symbols our engine cannot draw yet, and in the cascode OTA the designer folds the
+bias network into the main structure, which our search does not do.
 """, """
-这是五个测试电路的汇总；没有单独展示的五管 OTA 和 DC-DC 转换器，连同网表都在配套的那份 PPT 里。所有图都通过了证书检查
-和独立的按网名对应的比对。我们的搜索在电流镜 OTA 和带偏置的套筒 OTA 这两个电路上明显好于旧系统，在另外三个上基本持平：
-五管 OTA 太简单，不会出错；DC-DC 转换器的设计师画的是开关符号，我们的引擎还画不出来，所以所有方法在这里都偏低，
-不过 LLM 意图能到 0.42；共源共栅 OTA 的设计师把偏置网络折进了主结构里，而我们的搜索不会这样画。
+这是五个测试电路的汇总。所有图都通过了证书检查和独立的按网名对应的比对。我们的搜索在电流镜 OTA 和带偏置的套筒 OTA
+这两个电路上明显好于旧系统，在另外三个上基本持平：五管 OTA 太简单，不会出错；DC-DC 转换器的设计师用了我们的引擎还画不出来的
+开关符号；共源共栅 OTA 的设计师把偏置网络折进了主结构里，而我们的搜索不会这样画。
 """)
 
-    # 25 limitations, conclusion and next steps ------------------------------------------------------------------------
-    s = content(prs, "Conclusion, limitations and next steps", "", nxt())
-    card(s, X0, 1.55, 5.9, 2.75, "Conclusion",
+    # limitations ------------------------------------------------------------------------------------------------------
+    s = content(prs, "Limitations", "", nxt())
+    bullets(s, X0, 1.6, XR - X0, 5.2,
+            ["Small reference set: 9 circuits and one second designer drawing; DEV drawings were seen during design",
+             "Annotations by LLM agents of the method's model family, audited once by a human",
+             "DF measures agreement with one designer's drawing, not readability; no human study yet",
+             "One LLM; one intent per configuration (three samples for the primary arm; the names-removed "
+             "comparison rests on one sample)",
+             "The intent cannot change the recognizer's rails, stages or hard pairs (H3 is still open)",
+             "The engine cannot draw switch glyphs, op-amp triangles or a top/bottom mirror axis",
+             "Independent check uses generic device classes; no real-PDK or Virtuoso sign-off"], 19,
+            name="limits", gap=14)
+    notes(s, """
+Let me be clear about the limitations. The reference set is small: nine circuits, and only one circuit has a second
+designer drawing. The DEV drawings were seen during development. The annotations were made by LLM agents and audited
+once by a human. DF measures agreement with one designer, not readability; we have not run a human study yet. All LLM
+results come from one model, and the names-removed comparison rests on a single sample. The intent still cannot fix
+the recognizer's mistakes about rails or stages. The engine
+cannot draw several designer abstractions, like switch symbols or an op-amp triangle, which caps fidelity on the
+switched-capacitor circuits. And our independent check uses generic devices, not a real PDK.
+""", """
+需要说清楚这些局限。参考集很小：九个电路，只有一个电路有第二位设计师的画法；DEV 的原图在开发时看过。标注由 LLM 代理完成，
+人工审核过一次。DF 衡量的是和一位设计师画法的一致程度，不是可读性，我们还没有请设计师做可读性评测。所有 LLM 结果都来自同一个模型，
+去掉名字的那组对比也只基于一次采样。
+意图还不能纠正识别器在电源轨或"级"上的错误。引擎画不出设计师常用的一些抽象符号，比如开关符号、运放三角形，
+这限制了开关电容电路的一致度。另外我们的独立检查用的是通用器件，不是真实工艺库。
+""")
+
+    # conclusion -------------------------------------------------------------------------------------------------------
+    s = content(prs, "Conclusion and next steps", "", nxt())
+    card(s, X0, 1.6, 6.0, 4.1, "Conclusion",
          ["Exactness is necessary but not sufficient",
           f"Designer-aware search with rule intent: DF {f2(r3b)} → {f2(rules)} at equal budget, every drawing "
-          "certified and independently checked",
+          "certified and checked by an independent re-extraction",
           "Most of the gain comes from selecting with a cost that sees designer decisions",
           "On named decks an LLM intent adds nothing measurable; it may help when names do not state roles"],
-         fill=TINT, name="concl", body_size=13.5)
-    card(s, X0, 4.45, 5.9, 2.4, "Next steps",
-         ["Readability study with designers; references beyond ALIGN",
+         fill=TINT, name="concl", body_size=17)
+    text(s, X0, 6.0, XR - X0, 0.6, "Thank you. Questions?", 22, bold=True, color=BLUE, name="thanks")
+    card(s, 6.75, 1.6, 6.0, 4.1, "Next steps",
+         ["Human readability study with designers",
+          "More references from other sources (beyond ALIGN)",
           "Let the intent correct rails and stages (H3)",
-          "Switch glyphs and op-amp symbols in the engine",
-          "Real-PDK / Virtuoso sign-off; DAC submission (paper/r4)"], fill=BOX, name="next", body_size=13.5)
-    card(s, 6.85, 1.55, 5.9, 4.55, "Limitations",
-         ["Small reference set: 9 circuits, one second designer drawing; DEV drawings seen during design",
-          "Annotations by LLM agents of the method's model family, audited once by a human",
-          "DF measures agreement with one designer, not readability; no human study yet",
-          "One LLM; the names-removed comparison rests on one sample",
-          "The intent cannot change the recognizer's rails, stages or hard pairs (H3)",
-          "No switch glyphs or op-amp triangles in the engine",
-          "Independent check uses generic devices; no real-PDK sign-off"], fill=BOX, name="limits", body_size=13.5)
-    text(s, 6.85, 6.3, 5.9, 0.5, "Thank you. Questions?", 22, bold=True, color=BLUE, name="thanks")
+          "Designer abstractions: switch glyphs, op-amp symbols",
+          "Real-PDK / Virtuoso sign-off",
+          "DAC submission: paper/r4 (6 + 1 pages)"], fill=BOX, name="next", body_size=17)
     notes(s, f"""
 To conclude. Exactness is necessary, but it is not sufficient for a usable analog schematic. Measured against
 designers' own drawings, our designer-aware search with a rule intent raises fidelity from {f2(r3b)} to {f2(rules)} at
-the same budget, with every drawing certified, checked by an independent tool, and with its internal nodes named. Most
-of the gain comes from selecting with a cost that can see designer decisions. On named decks an LLM intent adds nothing
-measurable, which is itself a useful finding; it may help when names don't reveal the roles. Let me be clear about the
-limitations on the right: the reference set is small, the annotations were made by LLM agents and audited once by a
-human, DF measures agreement with one designer rather than readability, all LLM results come from one model and the
-names-removed comparison from one sample, the intent still cannot fix the recognizer, the engine cannot draw some
-designer symbols, and our independent check uses generic devices, not a real PDK. Next, we want a readability study
-with designers, references from other sources, an intent that can correct the recognizer, more designer symbols in the
-engine, and real-PDK sign-off. The paper draft is written and ready for the DAC submission. Thank you, I'm happy to take
-questions.
+the same budget, with every drawing certified, checked by an independent tool, and with its internal nodes named. Most of the gain comes from
+selecting with a cost that can see designer decisions. On named decks, an LLM intent adds nothing measurable, which is
+itself a useful finding, and it may help when names don't reveal the roles. Next, we want a human readability study,
+more references from other sources, an intent that can correct the recognizer, more designer abstractions in the engine,
+and real-PDK sign-off. The paper draft is ready for the DAC submission. Thank you, I'm happy to take questions.
 """, f"""
 总结一下。正确性是必要条件，但对一张好用的模拟原理图来说还不够。以设计师自己的画法为标准，我们面向设计师的搜索用规则意图时，
 在同样预算下把一致度从 {f2(r3b)} 提到 {f2(rules)}，每张图都通过证书检查和独立工具的检查，内部节点也都标了名字。大部分提升来自
 用一个能看到设计师决策的代价函数来挑图。在有名字的网表上，LLM 意图没有可测的贡献，这本身就是一个有价值的发现；当名字不能说明
-器件作用时，它可能有帮助。右边是需要说清楚的局限：参考集很小；标注由 LLM 代理完成，人工审核过一次；DF 衡量的是和一位设计师
-画法的一致程度，不是可读性；所有 LLM 结果都来自同一个模型，去掉名字的那组对比只基于一次采样；意图还不能纠正识别器的错误；
-引擎画不出设计师常用的一些符号；独立检查用的是通用器件，不是真实工艺库。下一步，我们想请设计师做可读性评测，引入 ALIGN 之外的
-参考图，让意图能纠正识别器，在引擎里支持更多设计师常用的符号，以及做真实工艺库的签核。论文初稿已经写完，准备投 DAC。
-谢谢大家，欢迎提问。
+器件作用时，它可能有帮助。下一步，我们想做设计师参与的可读性评测，引入 ALIGN 之外的更多参考图，让意图能纠正识别器的错误，
+在引擎里支持更多设计师常用的抽象符号，以及做真实工艺库的签核。论文初稿已经写完，准备投 DAC。谢谢大家，欢迎提问。
 """)
 
 
@@ -1358,12 +1522,11 @@ def ex_facts(F, cid):
             "unplaced": m["node_names_unplaced"]}
 
 
-def core_detail_slide(prs, page, cid, name, tmp, region, label, title=None, facts=None):
-    """The whole drawing (left) with one marked region, and that region enlarged as far as the slide allows (right),
-    optionally with the drawing's facts (DF, checks, node names) under the crop. Nothing is redrawn: the crop is cut
-    from the same rendered file. region = (x0, y0, x1, y1) as fractions."""
-    s = content(prs, title or f"{name}: drawing detail", f"Whole drawing and a crop of a 3000 px render of "
-                f"results/round4_final/deliverables_rules_s0/{cid}.svg (no redrawing)", page)
+def core_detail_slide(prs, page, cid, name, tmp, region, label):
+    """The whole drawing (left) with one marked region, and that region enlarged as far as the slide allows (right).
+    Nothing is redrawn: the crop is cut from the same rendered file. region = (x0, y0, x1, y1) as fractions."""
+    s = content(prs, f"{name}: drawing detail", f"Crop of a 3000 px render of results/round4_final/"
+                f"deliverables_rules_s0/{cid}.svg (no redrawing)", page)
     img = S.trimmed(S.IMG / f"{cid}.png", tmp)
     full = Image.open(img)
     iw, ih = full.size
@@ -1382,18 +1545,10 @@ def core_detail_slide(prs, page, cid, name, tmp, region, label, title=None, fact
     path = Path(tmp) / f"{cid}_core.png"
     crop.save(path)
     xr = X0 + fw + 0.45
-    facts_h = 0.75 if facts else 0.0
     text(s, xr, top, XR - xr, 0.35, label, 15, bold=True, name="crop-label")
-    pic = picture(s, path, xr, top + 0.45, w=XR - xr, h=avail_h - 0.45 - facts_h, name="crop")
+    pic = picture(s, path, xr, top + 0.45, w=XR - xr, h=avail_h - 0.45, name="crop")
     pic.line.color.rgb = rgb(BLUE)
     pic.line.width = Pt(1.5)
-    if facts:
-        ng = "Netgen MATCH" if facts["netgen"] == "MATCH" else "name-bound check"
-        text(s, xr, top + avail_h - facts_h + 0.15, XR - xr, facts_h - 0.1,
-             [[("DF vs designer drawing ", {"bold": True}), (f2(facts["df"]), {"bold": True, "color": BLUE}),
-               (f" (earlier system {f2(facts['df_r3b'])})   ", {"color": MUTED}),
-               ("Certified ✓  ", {}), (f"{ng} ✓  ", {}),
-               (f"{facts['names']} internal nodes named", {"italic": True, "color": BLUE})]], 13, name="facts")
 
 
 def main():

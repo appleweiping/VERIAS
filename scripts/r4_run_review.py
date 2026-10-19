@@ -39,7 +39,7 @@ def _final(ctx, cfg, pool, c):
                                       "visible_full": c.m.get("visible_full")}
 
 
-def job(cid, intents, seed, out, knowledge, tag, max_evals, skills=False):
+def job(cid, intents, seed, out, knowledge, tag, max_evals, skills=False, port_bar=True):
     from n2s.intent import apply_skills, validate
     from n2s.search import arrangement_context
     from probe.m3.designer_search import run_designer_method
@@ -57,7 +57,8 @@ def job(cid, intents, seed, out, knowledge, tag, max_evals, skills=False):
         it = validate(raw, ctx.c, source=rec.get("source", "llm"))
         if skills:
             it = apply_skills(it, ctx.c)
-        cfg = replace(ctx.cfg, coaxial=False, label_port="keep")
+        # port_bar (2026-10-19, mentor): port terminals stay off gate bars; --legacy-ports = the frozen r4_final run
+        cfg = replace(ctx.cfg, coaxial=False, label_port="keep", port_bar=port_bar)
         man = json.loads((FV4 / "manifest.json").read_text(encoding="utf-8"))
         row = run_designer_method(ctx, cfg, it, budget=UniqueBudget(**man["budget"]), tag=tag)
         pool = row.pop("_pool")
@@ -101,6 +102,7 @@ def main():
     ap.add_argument("--seeds", default="0,100")
     ap.add_argument("--workers", type=int, default=4)
     ap.add_argument("--max_evals", type=int, default=12)
+    ap.add_argument("--legacy-ports", action="store_true", help="ports may sit on gate bars (frozen r4_final run)")
     a = ap.parse_args()
     man = json.loads((FV4 / "manifest.json").read_text(encoding="utf-8"))
     ids = [e["id"] for e in man["items"]]
@@ -110,7 +112,8 @@ def main():
     Path(a.out).mkdir(parents=True, exist_ok=True)
     jobs = [(cid, int(s)) for cid in ids for s in a.seeds.split(",")]
     with ProcessPoolExecutor(max_workers=a.workers) as ex:
-        futs = [ex.submit(job, cid, a.intents, s, a.out, a.knowledge, a.tag, a.max_evals, a.skills) for cid, s in jobs]
+        futs = [ex.submit(job, cid, a.intents, s, a.out, a.knowledge, a.tag, a.max_evals, a.skills,
+                          not a.legacy_ports) for cid, s in jobs]
         for f in as_completed(futs):
             r = f.result()
             with open(Path(a.out) / "jobs.jsonl", "a", encoding="utf-8") as fh:

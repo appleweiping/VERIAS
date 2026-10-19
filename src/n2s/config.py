@@ -84,6 +84,10 @@ class Repr:
     # (round 4: one pin of the net takes the port terminal, the others take labels; connected by name, so a native
     # netlister sees the subcircuit pin)
     label_port: str = "drop"
+    # round 4 (mentor, 2026-10-19): a port terminal of a wired net never sits on the straight run between two of the
+    # net's pins that face each other on one row (a gate bar), so that run stays one straight horizontal wire.
+    # False = rounds 2/3 and the frozen round-4 run (the terminal may land on the bar and the wire detours around it).
+    port_bar: bool = False
     pitch_ladder: bool = True       # agent.PITCH_LADDER retries
     # Round 2 draws every signal net as labels in the last ladder rungs (agent._realize_intent); I5's factorial cells
     # switch it off explicitly to keep L controlled. Default True = round-2 behaviour (I5 §5.3 lists False as the
