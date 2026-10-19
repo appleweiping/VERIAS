@@ -52,7 +52,16 @@ def main():
         src = jd / f"cand_{row['selected_idx']:03d}.drawio"
         sch = read_drawio(src.read_text(encoding="utf-8"), cid)
         dst = out / f"{name}.drawio"
-        rep = write_presentation(c, sch, dst)
+        try:
+            rep = write_presentation(c, sch, dst)
+        except ValueError as e:     # e.g. the selected drawing is not certified: no deliverable, recorded
+            rec = {"circuit": name, "arm": row["arm"], "seed": a.seed, "source_drawing": str(src),
+                   "n_devices": len(c.devices), "presentation_ok": False, "verified": False,
+                   "reverify_verified": False, "native_name_bound": False, "error": f"{type(e).__name__}: {e}",
+                   "selected_verified": row.get("verified")}
+            manifest.append(rec)
+            print(json.dumps(rec), flush=True)
+            continue
         rv = reverify(str(dst), source=str(deck))
         svg = dst.with_suffix(".svg")
         cairosvg.svg2png(url=str(svg), write_to=str(dst.with_suffix(".png")), output_width=1400,

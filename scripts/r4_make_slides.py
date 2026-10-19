@@ -36,6 +36,20 @@ TEST = [("five_transistor_ota", "Five-transistor OTA"), ("sc_dc_dc_converter", "
         # (titles are '<name> (TEST)'; keep names short enough for one 30 pt line)
         ("current_mirror_ota", "Current-mirror OTA"), ("cascode_current_mirror_ota", "Cascode current-mirror OTA"),
         ("telescopic_ota_with_bias", "Telescopic OTA with bias network")]
+# extra ALIGN-public examples (results/round4_extra; no designer drawing, so no DF), simplest first
+EXTRA_DIR = ROOT / "results/round4_extra"
+EXTRA = [("inverter_v1", "CMOS inverter"), ("common_source", "Common-source amplifier"),
+         ("inverter_v3", "Inverter with an extra NMOS"), ("block_spacing_bug", "Differential pair with tail"),
+         ("buffer", "Two-inverter buffer"), ("vga_stage", "VGA gain stage with switch"),
+         ("five_transistor_ota_Bulk", "Five-transistor OTA, bulk variant"),
+         ("five_transistor_ota_high_frequency", "Five-transistor OTA with bias mirror"),
+         ("inverter_current_starved", "Current-starved inverter"),
+         ("single_to_differential_converter", "Single-to-differential converter"),
+         ("telescopic_ota_multi_connection", "Telescopic OTA, multi-connection"),
+         ("telescopic_ota_guard_ring", "Telescopic OTA, guard-ring variant"),
+         ("adder", "Analog adder"), ("powertrain_thermo", "Thermometer-coded power train"),
+         ("fixed_height", "Logic chain (NAND, INV, BUF cells)"), ("VCO_type2_65", "Ring VCO, eight stages"),
+         ("powertrain", "Power-train cell")]
 SANS, MONO = "Arial", "Consolas"
 INK, RULE, MUTED, BOX, BLUE = "111111", "222222", "555555", "F4F4F4", "1F5FA8"
 W, H = 13.333, 7.5
@@ -139,17 +153,20 @@ def df_seed(rows, cid, arm, seed="0"):
     return v[0] if v else None
 
 
-def example_slide(prs, page, cid, name, facts, tmp):
+def example_slide(prs, page, cid, name, facts, tmp, deck_dir=None, img_dir=None, tag="TEST",
+                  out_rel="results/round4_final/deliverables_rules_s0"):
+    """Netlist left, drawing right, facts block. facts: netgen, names, df/df_r3b (None: no designer reference),
+    n_dev (optional: flattened device count; default = device lines of the deck)."""
+    decks, imgs = Path(deck_dir or DECKS), Path(img_dir or IMG)
     s = prs.slides.add_slide(prs.slide_layouts[6])
-    n_dev = len([1 for ln in (DECKS / f"{cid}.sp").read_text(encoding="utf-8").splitlines()
-                 if ln[:1].lower() in "mrcxlvi" and ln.strip()])
-    frame(s, f"{name} (TEST)",
-          f"Input: ALIGN-public deck ({cid}.sp, comments omitted)   Output: results/round4_final/deliverables_rules_s0/"
-          f"{cid}.drawio", page)
-    img = trimmed(IMG / f"{cid}.png", tmp)
+    n_dev = facts.get("n_dev") or len([1 for ln in (decks / f"{cid}.sp").read_text(encoding="utf-8").splitlines()
+                                       if ln[:1].lower() in "mrcxlvi" and ln.strip()])
+    frame(s, f"{name} ({tag})",
+          f"Input: ALIGN-public deck ({cid}.sp, comments omitted)   Output: {out_rel}/{cid}.drawio", page)
+    img = trimmed(imgs / f"{cid}.png", tmp)
     iw, ih = Image.open(img).size
     top, bottom, gap = 2.05, 6.75, 0.45
-    lines, note = netlist_lines(DECKS / f"{cid}.sp")
+    lines, note = netlist_lines(decks / f"{cid}.sp")
     # Wide drawings: the facts block sits under the drawing and the netlist gets the full height.
     # Tall drawings: the drawing gets the full height and the facts sit under the netlist.
     wide = iw / ih >= 1.2
@@ -188,9 +205,10 @@ def example_slide(prs, page, cid, name, facts, tmp):
     ng = {"MATCH": "Netgen MATCH", "MATCH_PROPERTY_ERRORS": "Netgen: connectivity matches, expressions not evaluated",
           "MISMATCH": "Netgen: see name-bound check"}.get(facts["netgen"], facts["netgen"])
     rows = [[("Certified ", {"bold": True}), ("from the saved file \u2713", {})],
-            [("Independent check ", {"bold": True}), (f"xschem + name-bound \u2713   {ng}", {})],
-            [("DF vs designer drawing ", {"bold": True}), (f"{facts['df']:.2f}", {"bold": True, "color": BLUE}),
-             (f"   (earlier system {facts['df_r3b']:.2f})", {"color": MUTED})]]
+            [("Independent check ", {"bold": True}), (f"xschem + name-bound \u2713   {ng}", {})]]
+    if facts.get("df") is not None:
+        rows.append([("DF vs designer drawing ", {"bold": True}), (f"{facts['df']:.2f}", {"bold": True, "color": BLUE}),
+                     (f"   (earlier system {facts['df_r3b']:.2f})", {"color": MUTED})])
     if facts["names"]:
         rows.append([("Node names ", {"bold": True}),
                      (f"{facts['names']} internal nodes named", {"color": BLUE, "italic": True})])
@@ -199,12 +217,17 @@ def example_slide(prs, page, cid, name, facts, tmp):
     else:                                       # under the netlist box and its note, never touching the note
         fx, fy, fw = X0, max(bottom - facts_h + 0.05, top + used_h + (0.55 if note else 0.15)), left_w
     text(s, fx, fy, fw, facts_h, rows, 12.5, name="facts")
-    s.notes_slide.notes_text_frame.text = (
-        f"{name} ({cid}), an ALIGN-Ref TEST circuit: its designer reference was scored only after the configuration "
-        f"was frozen. Left: the ALIGN-public input deck. Right: the selected drawing of the designer-aware search with "
-        f"rule intent, seed 0, as the production display copy (junction labels for nodes with three or more pins, "
-        f"blue italic names for the other internal nodes). DF {facts['df']:.2f} vs {facts['df_r3b']:.2f} for the "
-        f"earlier R3b control at the same seed.")
+    common = (f"Left: the ALIGN-public input deck. Right: the selected drawing of the designer-aware search with "
+              f"rule intent, seed 0, as the production display copy (junction labels for nodes with three or more "
+              f"pins, blue italic names for the other internal nodes).")
+    if facts.get("df") is not None:
+        s.notes_slide.notes_text_frame.text = (
+            f"{name} ({cid}), an ALIGN-Ref TEST circuit: its designer reference was scored only after the "
+            f"configuration was frozen. {common} DF {facts['df']:.2f} vs {facts['df_r3b']:.2f} for the earlier R3b "
+            f"control at the same seed.")
+    else:
+        s.notes_slide.notes_text_frame.text = (
+            f"{name} ({cid}), an extra ALIGN-public example with no designer drawing in ALIGN, so no DF. {common}")
 
 
 def detail_slide(prs, page, cid, name, tmp):
@@ -382,8 +405,78 @@ def main():
                (f"DF {r_all:.2f} \u2192 {s_all:.2f} at equal budget; most of the gain comes from selecting by the "
                 "designer cost. An LLM intent added no further fidelity on these named decks.", {})]],
              15, name="takeaway")
+        page += 1
+        if (EXTRA_DIR / "deliverables_rules_s0/MANIFEST.json").exists():
+            extra_section(prs, page, tmp)
     prs.save(a.out)
     print("wrote", a.out, len(prs.slides), "slides")
+
+
+def extra_section(prs, page, tmp):
+    """More ALIGN-public examples (simple circuits, no designer drawing): a divider, netlist + drawing per circuit,
+    and a table. Only drawings that pass the display copy, re-verification and the name-bound check are shown."""
+    deliv = EXTRA_DIR / "deliverables_rules_s0"
+    man = {m["circuit"]: m for m in json.loads((deliv / "MANIFEST.json").read_text(encoding="utf-8"))}
+    ok = [(cid, name) for cid, name in EXTRA if cid in man and man[cid]["presentation_ok"]
+          and man[cid]["reverify_verified"] and man[cid]["native_name_bound"]]
+    s = prs.slides.add_slide(prs.slide_layouts[6])
+    frame(s, "More ALIGN-public examples: simple circuits",
+          f"Inputs: {EXTRA_DIR.relative_to(ROOT).as_posix()}/inputs (ALIGN-public examples, same commit); outputs: "
+          f"{deliv.relative_to(ROOT).as_posix()}/", page)
+    text(s, X0, 1.7, XR - X0, 2.6,
+         [[("Why: ", {"bold": True}), ("small circuits are easier to read, so each drawing can be checked by eye "
+                                       "against its netlist.", {})],
+          [("How: ", {"bold": True}), ("the same framework and settings as the TEST drawings (designer-aware search, "
+                                       "rule intent, seed 0, 24 distinct drawings; no LLM call), then the display "
+                                       "copy with node names, re-verification and the independent xschem + Netgen "
+                                       "check.", {})],
+          [("Note: ", {"bold": True}), ("ALIGN-public has no designer drawing for these circuits, so there is no "
+                                        "designer-fidelity score.", {})]], 18, name="extra-intro")
+    text(s, X0, 4.6, 3.8, 0.8, f"{len(ok)}", 40, bold=True, color=BLUE, name="extra-n")
+    text(s, X0, 5.45, 3.8, 0.8, "circuits, from 1 to "
+         f"{max(man[c]['n_devices'] for c, _ in ok)} devices", 14, color="333333", name="extra-n-label")
+    s.notes_slide.notes_text_frame.text = (
+        "Extra ALIGN-public examples chosen for simplicity (requested for the mentor). Same framework configuration as "
+        "the TEST drawings; no designer reference exists for them, so only correctness checks and node names are "
+        "reported.")
+    for cid, name in ok:
+        page += 1
+        m = man[cid]
+        example_slide(prs, page, cid, name, {"netgen": m["native_netgen"], "n_dev": m["n_devices"],
+                                             "names": m["node_names"] + m["junction_names"], "df": None},
+                      tmp, deck_dir=EXTRA_DIR / "inputs", img_dir=deliv / "png3000", tag="ALIGN example",
+                      out_rel=deliv.relative_to(ROOT).as_posix())
+    page += 1
+    s = prs.slides.add_slide(prs.slide_layouts[6])
+    frame(s, "Extra examples at a glance", "Seed 0, rule intent; Netgen verdict against the original deck "
+          "(name-bound comparison for all)", page)
+    hdr = ["Circuit", "Devices", "Certified", "Netgen", "Name-bound", "Node names"]
+    rows = [hdr] + [[name, str(man[c]["n_devices"]), "✓",
+                     {"MATCH": "MATCH", "MATCH_PROPERTY_ERRORS": "match*", "MISMATCH": "see note"}.get(
+                         man[c]["native_netgen"], str(man[c]["native_netgen"])),
+                     "✓", str(man[c]["node_names"] + man[c]["junction_names"])] for c, name in ok]
+    rh = min(0.36, 4.9 / len(rows))
+    tbl = s.shapes.add_table(len(rows), len(hdr), Inches(X0), Inches(1.6), Inches(XR - X0),
+                             Inches(rh * len(rows))).table
+    for j, wd in enumerate([4.9, 1.3, 1.4, 1.6, 1.5, 1.47]):
+        tbl.columns[j].width = Inches(wd)
+    for i, row in enumerate(rows):
+        tbl.rows[i].height = Inches(rh)
+        for j, v in enumerate(row):
+            c = tbl.cell(i, j)
+            c.text = v
+            c.fill.solid()
+            c.fill.fore_color.rgb = rgb("FFFFFF" if i else "EAF0F7")
+            c.margin_left = c.margin_right = Inches(0.1)
+            c.margin_top = c.margin_bottom = Inches(0.02)
+            for p in c.text_frame.paragraphs:
+                p.alignment = PP_ALIGN.LEFT if j == 0 else PP_ALIGN.CENTER
+                for r in p.runs:
+                    r.font.name, r.font.size, r.font.bold = SANS, Pt(12.5), i == 0
+                    r.font.color.rgb = rgb(INK)
+    text(s, X0, 1.7 + rh * len(rows), XR - X0, 0.5, "* connectivity matches; Netgen cannot evaluate the deck's parameter "
+         "expressions (the certificate checks them). 'see note': Netgen cannot pair hierarchical or repeated cells; "
+         "the name-bound comparison confirms the connectivity.", 11, color=MUTED, name="extra-note")
 
 
 if __name__ == "__main__":
