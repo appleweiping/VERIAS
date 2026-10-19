@@ -38,7 +38,12 @@ restore_eda_seeta.sh, env_seeta.sh, r4_final.sh, r4_summary_config.json}`.
 * Local hub: `E:\DAC_ANCHOR\Netlist2Schematic` (Windows). Local Python can import `n2s` but has **no OR-Tools**, so
   placement, the full verifier and most tests run only on the server. Do not compile LaTeX locally (MiKTeX pops up
   installers); build on the server.
-* Experiment server (since 2026-10-18; the old `lenovo@8.133.245.52` rejects every key): AutoDL container, ssh alias
+* **Current server (since 2026-10-19): ssh alias `n2s-seeta2`** (`root@connect.westc.seetacloud.com -p 41116`, key
+  `~/.ssh/id_ed25519_seetacloud` installed by the user; git remote `seeta2`). Same layout and scripts as below; set up
+  with `setup_seeta.sh` + `restore_eda_seeta.sh` and the local archive unpacked into `/root/autodl-tmp/n2s` (frozen
+  runs, R3b pools, LLM cache). Same 16-CPU quota. No `~/.n2s_env` yet (needed only for new LLM calls: Reviewer re-runs,
+  new intents); the user creates it. The first server `n2s-seeta` (below) was shut down on 2026-10-19.
+* Experiment server (2026-10-18 to 2026-10-19; the old `lenovo@8.133.245.52` rejects every key): AutoDL container, ssh alias
   **`n2s-seeta`** (`root@connect.westb.seetacloud.com -p 22098`, key auth installed by the user). Work root
   `/root/autodl-tmp/n2s`: `repo/` (git remote `seeta`, `receive.denyCurrentBranch=updateInstead`), `runs/`, `logs/`,
   `tools/` (pinned xschem 3.4.5, Netgen 1.5.272, ngspice 41 restored by `restore_eda_seeta.sh`), `paper_build/`,
@@ -238,3 +243,17 @@ display copy with node names (`junctions.write_presentation`). Use LLM intent wh
   10 engine (C1/2/6), 11 intent (C3), 12 skills+compiler (C4/5), 13 designer cost (C7), 14 Reviewer (C8), 15 node names
   + independent check (C9), 16 setup+results, 17 gain attribution + robustness, 18 DTSA qualitative, 19 what the LLM
   adds, 20 ablations, 21 reading a drawing, 22 cascode example, 23 telescopic detail, 24 TEST table, 25 conclusion.
+  **Superseded the same day:** the user prefers the 37-slide talk; `scripts/r4_make_talk.py` is back to the 37-slide
+  version (commit 6a5d083) and `Netlist2Schematic_R4_full_talk.pptx` is the 37-slide deck again. Use that one.
+* 2026-10-19 - **gate bars drawn straight (mentor request, user screenshot of telescopic_ota_with_bias):** port `d1` sat
+  on the straight run between the facing gates of m15 and m12, so the router detoured m15's gate wire around it. Cause:
+  `realize.add_port` anchors an input port at the leftmost pin that exits left and `_place_port` tries the pin's own
+  row first. Fix: `Repr.port_bar` (default False = rounds 2/3 and the frozen run unchanged) makes a wired port's
+  terminal and text avoid `_bar_corridors` (the free straight runs between facing pins of its net on one row); if no
+  position off the bar exists the old position is kept (`sch.meta['port_on_bar']`) so the port pin is never lost.
+  On in `scripts/r4_run_designer.py` (flag `noportbar` = frozen) and `scripts/r4_run_review.py` (`--legacy-ports`).
+  Detector `scripts/r4_check_gate_bars.py` (reads saved .drawio only): 6 of 12 deliverables and 14-20 of 36 selected
+  drawings per arm of r4_final had a port on a gate bar. Tests: `tests/round4/test_port_bar.py` (5). Experiments are
+  re-run with the fix by `scripts/server/r4_portbar.sh` into `runs/r4_portbar` (configs `r4_portbar_*_config.json`;
+  phase 0 first checks that `rules+noportbar` reproduces two frozen jobs byte for byte). R3b pools and the Reviewer
+  (needs new LLM calls) are not re-run.
