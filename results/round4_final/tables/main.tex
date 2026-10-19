@@ -1,0 +1,21 @@
+\begin{table}[t]
+\centering
+\caption{Designer fidelity at equal solver budget (24 distinct routed drawings), seeds 0/100/200 averaged per
+circuit. $\Delta$: paired difference to rule intent over the nine circuits with circuit-bootstrap 95\% CI;
+W/T/L with $|\Delta|\le0.005$ as tie; Wilcoxon signed-rank $p$. $^\ast$Primary arm, fixed before TEST
+scoring. Every selected drawing passes the certificate.}
+\label{tab:main}
+\footnotesize\setlength{\tabcolsep}{2.2pt}
+\begin{tabular}{@{}lccccccc@{}}
+\toprule
+Method & DEV & TEST & ALL & $\Delta$ ALL [95\% CI] & W/T/L & $p$ \\
+\midrule
+R3b control ($J$) & 0.50 & 0.58 & 0.54 & $-$0.07 [$-$0.11, $-$0.03] & 1/1/7 & 0.02 \\
+R3b DeepSeek ($J$) & 0.50 & 0.58 & 0.55 & $-$0.07 [$-$0.11, $-$0.03] & 1/2/6 & 0.04 \\
+Rule intent & 0.57 & 0.65 & 0.61 & reference & -- & -- \\
+LLM intent & 0.61 & 0.60 & 0.60 & $-$0.01 [$-$0.07, +0.05] & 3/1/5 & 0.73 \\
+LLM intent + skills$^st$ & 0.57 & 0.58 & 0.58 & $-$0.04 [$-$0.10, +0.03] & 3/0/6 & 0.25 \\
+\quad + experience & 0.53 & 0.63 & 0.59 & $-$0.03 [$-$0.07, +0.01] & 2/2/5 & 0.30 \\
+\bottomrule
+\end{tabular}
+\end{table}

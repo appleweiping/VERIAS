@@ -1,94 +1,94 @@
-\section{Method}\label{sec:method}
+\section{Designer-aware search}\label{sec:method}
 
 \begin{figure}[t]
 \centering
 \resizebox{\columnwidth}{!}{\input{figs/flow}}
-\caption{Round-4 flow. Blue: decisions an LLM may make; grey: deterministic engine; green: checks every drawing must
-pass; orange: the designer reference, used only for evaluation.}
+\caption{Flow. Blue: decisions an LLM may make; grey: deterministic engine; green: checks every drawing must pass;
+orange: the designer reference, used only for evaluation.}
 \label{fig:flow}
 \end{figure}
 
-\sys{} keeps the division of labor that makes its output trustworthy: a deterministic engine places, routes, writes
-and certifies every drawing, and nothing an LLM emits can change connectivity. What changes in this work is
-\emph{what} the LLM decides and \emph{how} its decisions reach the drawing. Fig.~\ref{fig:flow} shows the flow.
+A deterministic engine places, routes, writes and certifies every drawing, and nothing an intent or an LLM emits can
+change connectivity (Fig.~\ref{fig:flow}). What is new is \emph{which} designer decisions are stated explicitly and
+\emph{how} they reach the drawing.
 
-\subsection{Engine and certificate (unchanged core)}
+\subsection{Engine and certificate}
 The SPICE front end parses the deck strictly (every card accounted for) and flattens hierarchy. A recognizer derives
-rails, matched pairs (differential, mirror, cross-coupled, cascode) and \emph{stages} (channel-connected groups that
-are atomic for the placer). A placement is an \emph{arrangement} of blocks (unions of stages): a main band ordered
-left to right, optional top/bottom bands and per-block mirrors. Each block is placed by a CP-SAT model whose
-constraints and weighted objectives encode current flow (supply up, ground down), matched-pair mirror symmetry
-(hard), stack alignment and wirelength; a grid A* router with rip-up and reroute connects pins, never creating a
-four-way junction or a crossing at a node. Every candidate is written to draw.io, \emph{read back from the saved
-file}, and certified: the extracted netlist must match the source device-by-device and net-by-net under fixed name
-bindings, with all models, sizes, parameter expressions and interface ports preserved~\cite{ortools}.
+rails, matched pairs and \emph{stages} (channel-connected groups, atomic for the placer). A placement is an
+\emph{arrangement} of blocks (unions of stages): a main band ordered left to right, optional top/bottom bands and
+per-block mirrors. Each block is placed by a CP-SAT model~\cite{ortools} encoding current flow (supply up, ground
+down), hard mirror symmetry of matched pairs, stack alignment and wirelength; a grid A* router with rip-up and
+reroute connects pins without four-way junctions. Every candidate is written to draw.io, \emph{read back from the
+saved file} and certified: the extracted netlist must match the source device by device and net by net under fixed
+name bindings, with models, sizes and parameter expressions preserved and every interface port name shown on its
+own net. A port glyph or a net label both satisfy the last condition; since a labelled port net used to lose its
+port glyph, which our independent check exposed (\S\ref{sec:risk}), one pin of such a net now keeps the port
+terminal.
 
 \subsection{Designer intent}\label{sec:intent}
-A \emph{designer intent} is the set of drawing decisions a designer makes before placing anything, in netlist
-names and never in coordinates: rail and port roles (signal input/output, bias, clock); functional groups;
-pairs to be drawn as mirror images; \emph{axis groups} (groups that share one vertical symmetry axis); relations
-between groups (\texttt{above}/\texttt{below} for stages stacked on one axis, \texttt{left\_of}/\texttt{right\_of}
-for cascades and bias columns); port sides; and \emph{label nets} drawn by name instead of wires. An intent is
-untrusted input: a validator matches every name case-insensitively to the netlist and drops, never guesses,
-anything unknown, conflicting or ill-typed, logging each repair.
+A \emph{designer intent} states, in netlist names and never in coordinates, the decisions a designer makes before
+placing: port roles (signal input/output, bias, clock); functional groups; pairs to be drawn as mirror images;
+\emph{axis groups} (groups sharing one vertical symmetry axis); relations between groups (\texttt{above}/
+\texttt{below} for stages stacked on one axis, \texttt{left\_of}/\texttt{right\_of} for cascades and bias columns);
+port sides; and \emph{label nets} drawn by name instead of wires. An intent is untrusted input: a validator resolves
+names case-insensitively against the netlist and drops, never guesses, unknown names, invalid roles or sides,
+mis-kinded or reused pairs, doubly grouped devices and rail conflicts, logging each repair; it does not check
+relations for consistency and rejects a malformed record whole. The engine keeps the recognizer's rails, stages and
+hard pairs: an intent arranges whole stages, can add soft symmetry only to pairs the recognizer offers, and its
+other pairs and its rails act only in the designer cost.
 
-Intents come from two sources that share this schema, so that their effect can be compared at equal engine budget.
-The \emph{rule intent} is derived deterministically: rails and pairs from the recognizer, port roles from net
-names, groups from stages, axis groups from stages that hold pairs and share nets, vertical relations from mean
-current-flow level, bias stages to the left, differential ports on opposite sides and clocks as labels. The
-\emph{LLM intent} is written by the model from the flattened netlist (each device with its pin nets, model and
-sizes) and the recognizer's analysis, which it may correct; optionally it also receives a one-page
-textbook style guide (knowledge) and the executed intents of earlier circuits (experience).
+The \emph{rule intent} is derived deterministically: pairs from the recognizer, port roles from net names, groups
+from stages, axis groups from stages that hold pairs and share nets, vertical relations from mean current-flow
+level, bias stages to the left, differential ports on opposite sides and clocks as labels. The \emph{LLM intent} is
+written by the model from the flattened netlist (each device with its pin nets, model and sizes) and the
+recognizer's analysis; optionally it also receives a one-page textbook style guide (knowledge) and the executed
+intents of earlier, non-TEST circuits retrieved by topology signature (experience). \emph{Executable skills} apply
+checkable conventions to any intent as code: (S1) a net whose pins are exactly the gates of one intent pair is that
+pair's gate bar, not a label net; (S2) the devices are two-colored into the halves of the differential path and each
+signal port goes to the side of its half (without consistent halves, the input pair's gates go to opposite sides);
+(S3) a clock with two or more pins is drawn by labels.
 
-\paragraph{Executable skills}
-Prose knowledge is not reliably followed (\S\ref{sec:results}). Conventions that can be checked on the netlist are
-therefore applied to every intent as code: (S1) a net whose pins are exactly the gates of one mirror pair is that
-pair's gate bar, not a label net; (S2) the two signal inputs (outputs) attached to the two halves of a pair go to
-opposite sides; (S3) a clock with two or more pins is drawn by labels. Each application is logged.
-
-\subsection{Intent compiler}
-The compiler turns an intent into engine inputs. Each stage is assigned to the intent group that owns most of its
-devices (stages are never split, so hard pair constraints are never broken), and up to three arrangements are
-built: \emph{stack} (groups related by \texttt{above}/\texttt{below} occupy the top/bottom bands of the tier holding
-the largest block; horizontal relations order the main band), \emph{merge} (the groups of an axis group placed in
-one CP-SAT block, hence on one axis, when they fit) and \emph{flat}. Two engine changes make the intent
-expressible. \emph{Coaxial composition}: a band block that holds mirror pairs is offset so that its symmetry axis
-coincides with the axis of the main-band block it shares most nets with, so a stacked differential circuit is drawn
-on one axis. \emph{Labelled ports}: a port net drawn by labels keeps one port terminal (the other pins take
-labels, joined by name); previously the port glyph was dropped, which our native check exposed as a lost
-subcircuit pin (\S\ref{sec:correct}). Intent pairs that the recognizer offers as candidates are soft-enforced;
-intent label nets seed the label set of intent proposals; the intent's signal ports fix the drawing direction.
-
-\subsection{Designer objective and search}\label{sec:dco}
-The search is the R3b unique-candidate search at its budget (24 distinct routed drawings): the rule default at two
-placement seeds, the intent proposals \emph{in addition to} the control's three proxy-ranked proposals, then shared
-move, label and arrangement-grammar refill. Candidates are ranked lexicographically by certificate (failures are
-never selected), hard geometric defects, severe text-visibility defects, and a reference-free \emph{designer cost}
+\subsection{Compiler, designer cost and search}\label{sec:dco}
+Each stage is assigned to the intent group that owns most of its devices, and up to three arrangements are built:
+\emph{stack} (groups related by \texttt{above}/\texttt{below} occupy the bands of the tier holding the largest
+block; horizontal relations order the main band), \emph{merge} (an axis group placed in one CP-SAT block, hence on
+one axis) and \emph{flat}. Intent label nets seed the label sets of these proposals, and the intent's signal ports
+fix the drawing direction. The search is the earlier unique-candidate search at its budget (24 distinct routed
+drawings): the rule default at two placement seeds, the intent proposals \emph{in addition to} the control's three
+proxy-ranked proposals, then shared move, label and grammar refill. Candidates are ranked lexicographically by
+certificate (failures are never selected), hard geometric defects, severe text-visibility defects and a
+reference-free \emph{designer cost}
 \begin{equation*}
 \begin{aligned}
-\mathrm{DC} ={}& X + L_{\mathrm{sig}} + 2\,P_{\mathrm{miss}} + 2\,A_{\mathrm{extra}} + S_{\mathrm{miss}}
-               + 2\,R_{\mathrm{miss}} \\ & + 0.5\,L_{\mathrm{wired}} + 0.05\,B + \max(0, \alpha - 2.5),
+\mathrm{DC} ={}& X + L_{\mathrm{sig}} + 2P_{\mathrm{miss}} + 2A_{\mathrm{extra}} + S_{\mathrm{miss}} \\
+ & + 2R_{\mathrm{miss}} + \tfrac12 L_{\mathrm{wired}} + \tfrac{1}{20}B + (\alpha - 2.5)^{+},
 \end{aligned}
 \end{equation*}
 where $X$ counts crossings, $L_{\mathrm{sig}}$ label symbols on nets the intent does not label, $P_{\mathrm{miss}}$
-intent pairs not drawn as mirror images, $A_{\mathrm{extra}}$ extra symmetry axes within an axis group,
+intent pairs not drawn as mirror images, $A_{\mathrm{extra}}$ extra symmetry axes in an axis group,
 $S_{\mathrm{miss}}$ ports off their side, $R_{\mathrm{miss}}$ violated relations, $L_{\mathrm{wired}}$ intent label
-nets drawn as wires, $B$ bends and $\alpha$ the aspect ratio. The weights were fixed before any experiment (a
-structural violation costs about two crossings) and never tuned. Each arm is scored against its own intent; arms are
-compared only by the reference-based score of \S\ref{sec:eval}, which the search never sees.
+nets drawn as wires, $B$ bends and $\alpha$ the aspect ratio. The weights were fixed before any experiment and
+never tuned. DC reuses DF's mirror-pair, port-side and two-label predicates, applied to the intent instead of the
+reference (vertical axes only, no mirror choice); it computes no order or grouping term, so we report DF separately
+for the terms DC acts on and for the position terms (\S\ref{sec:results}).
 
 \subsection{Reviewer}\label{sec:reviewer}
-After the search, an optional Reviewer sees the rendered drawing, its block/grid structure and a deterministic
-critic report (the violated terms of DC with the offending pairs, ports and relations, and the most-crossed nets),
-and proposes up to four edits per round from a closed vocabulary mapped onto the engine's own moves: mirror, swap or
-re-band a block; swap two devices of a row or two pairs of an axis; flip a gate; label or unlabel a net; or revise
-the intent, which is recompiled. Every edit is routed, saved and certified, and kept only if it improves the
-selection key; at most three rounds and twelve new candidates. The Reviewer never judges quality itself; the gate
-does. Two matched controls continue the same snapshot with exactly as many new candidates: random legal edits, and
-more of the same search.
+An optional Reviewer (an LLM) sees the rendered selected drawing, its block structure and a deterministic critic
+report (the violated DC terms with the offending pairs, ports and relations, and the most-crossed nets), and
+proposes up to four edits per round from a closed vocabulary of engine moves: mirror, swap or re-band a block; swap
+two devices of a row or two pairs of an axis; flip a gate; label or unlabel a net; or revise the intent, which is
+recompiled. Every edit is routed, saved and certified and kept only if it improves the selection key; at most three
+rounds and twelve new candidates. Two matched controls continue the same snapshot with exactly as many new
+candidates: random legal edits, and more of the same search.
 
-\subsection{Independent native check}\label{sec:correct}
-The certificate shares the parser and symbol layer with the generator. Every selected drawing is therefore also
-checked by tools that share none of the generator's semantics: the drawing's own stored attributes (never the
-source) are written to an xschem schematic, xschem's netlister derives connectivity from the geometry, and
-Netgen~\cite{netgen} compares the result with the \emph{original} ALIGN deck as Netgen parses it.
+\subsection{Node names and independent check}\label{sec:correct}
+Designers name a schematic's internal nodes. Rails, ports and label nets already show their names; every other
+internal net now gets its netlist name as a text beside one of its own wire segments, placed only where it keeps
+clear of every symbol, text and other net's wire. The text carries no connectivity, and re-verification of the saved
+file fails if the wires within 6\,px of a name do not form exactly the named source net under the device-name-pinned
+correspondence. The certificate shares the parser and symbol layer with the generator, so every selected drawing
+is also checked by tools that share none of its semantics: the drawing's own stored attributes (never the source)
+are written to an xschem~\cite{xschem} schematic, xschem's netlister derives connectivity from the geometry, and
+Netgen~\cite{netgen} compares the result with the \emph{original} ALIGN deck. A second, name-bound comparison of
+xschem's netlist with the source (one net bijection over all pins, MOS drain/source exchange allowed, every source
+port a pin of the drawn cell) resolves Netgen verdicts that are not connectivity errors.

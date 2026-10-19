@@ -139,6 +139,9 @@ def write_presentation(c, sch, output, *, straighten=True, names=True):
 
     Search scores and the selected raw file are not rewritten by this operation.
     Cleanup and node naming have separate reports and actual final measurements.
+    Node naming (names=True): >=3-pin nodes get a wired name label at an existing branch point (annotate_junctions);
+    every other internal node still unnamed gets a node-name text beside its wire (n2s.net_annotations, round 4),
+    checked on the saved bytes by reverify (NetAnnotation* errors make presentation_ok False).
     """
     import hashlib
     import json
@@ -158,16 +161,27 @@ def write_presentation(c, sch, output, *, straighten=True, names=True):
     else:
         routed, cleanup = sch, {'status': 'disabled'}
     out, annotation = annotate_junctions(c, routed, names=names)
+    node_names, node_check = {'status': 'disabled'}, None
+    if names:   # round 4: every internal node still unnamed gets its name as a node-name text (n2s.net_annotations)
+        from .net_annotations import annotate_net_names
+        node_names = annotate_net_names(out)
     path = Path(output)
     path.parent.mkdir(parents=True, exist_ok=True)
     path.write_text(to_drawio(out, cfg=cfg), encoding='utf-8')
     saved = read_drawio(path.read_text(encoding='utf-8'), scene=True)
     after = evaluate(c, saved, via_drawio=False, cfg=cfg)
     audit = junction_report(saved)
+    if names and node_names.get('placed'):
+        from .reverify import reverify
+        rv = reverify(str(path), source=c)
+        node_check = {'lint': rv.lint.get('net_annotations'),
+                      'errors': [[i.code, i.detail] for i in rv.issues if i.code.startswith('NetAnnotation')]}
     ok = (after['verified'] and audit['all_branches_marked']
-          and not (before['visible_full'] is True and after['visible_full'] is not True))
+          and not (before['visible_full'] is True and after['visible_full'] is not True)
+          and not (node_check and node_check['errors']))
     report = {'presentation_ok': bool(ok), 'before': before, 'after': after,
               'cleanup': cleanup, 'annotation': annotation, 'saved_junction_audit': audit,
+              'node_names': node_names, 'node_name_check': node_check,
               'output_sha256': hashlib.sha256(path.read_bytes()).hexdigest(),
               'metrics_population': 'separate display copy; never replaces frozen search scores'}
     path.with_suffix('.json').write_text(json.dumps(report, indent=2), encoding='utf-8')

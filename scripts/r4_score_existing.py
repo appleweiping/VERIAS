@@ -21,10 +21,15 @@ ROOT = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(ROOT / "src"))
 
 from n2s.designer_fidelity import (DF_TERMS, content_free, layout_from_annotation, layout_from_drawio,  # noqa: E402
-                                   load_reference, reference_paths, score)
+                                   load_reference, reference_paths, rename_layout, score)
 
 R3B = ROOT / "results/round3b_final/formal_v4_delivery.tar.gz"
 R2 = ROOT / "examples/all_outputs_round2"
+# Port names of the second designer drawing (Generalized_Testbenches cm_ota) -> the ALIGN deck's port names, derived
+# from connectivity after the device map (vn drives the gate of the device mapped to m17, which alone carries vinn;
+# likewise vp/vinp, the single output vout/voutp, the bias input ibias/id). Without it every port is "missing" and
+# the ceiling's port term is 0 (internal review, 2026-10-18).
+CEILING_PORTS = {"ceiling_cm_ota_testbench": {"vn": "vinn", "vp": "vinp", "vout": "voutp", "ibias": "id"}}
 KEEP = ("n_common", "coverage", "tau_x", "tau_x_inv", "tau_y", "ari_row", "ari_col", "pair_recall", "pair_precision",
         "pair_f1", "coaxial", "port_side", "label_f1", "group_tau", "group_contiguity", "abstraction", "DF_pos", "DF")
 
@@ -77,8 +82,13 @@ def main():
     for p in sorted(Path(a.refs).glob("ceiling_*.json")):
         target = "current_mirror_ota" if "cm_ota" in p.stem else "switched_capacitor_filter"
         if target in refs:
-            s = score(layout_from_annotation(p), refs[target], aligned=True)
+            lay = layout_from_annotation(p)
+            s = score(lay, refs[target], aligned=True)
             ceil[p.stem] = {"target": target, **{k: s.get(k) for k in KEEP}}
+            if p.stem in CEILING_PORTS:      # the annotation maps devices only; its port names are the testbench's
+                s = score(rename_layout(lay, {}, CEILING_PORTS[p.stem]), refs[target], aligned=True)
+                ceil[p.stem + "__ports_mapped"] = {"target": target, "port_map": CEILING_PORTS[p.stem],
+                                                   **{k: s.get(k) for k in KEEP}}
     with open(out / "scores.csv", "w", newline="", encoding="utf-8") as fh:
         w = csv.DictWriter(fh, fieldnames=list(rows[0]))
         w.writeheader()

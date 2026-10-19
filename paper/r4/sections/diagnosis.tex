@@ -1,34 +1,33 @@
 \section{Why LLM guidance was invisible}\label{sec:diag}
 
-The previous version of \sys{} let an LLM propose \emph{arrangements}: groupings of the recognizer's stages, their
-left-to-right order, top/bottom bands, block mirrors and a signal direction. A strong control without the model
-searched the same space at the same budget of 24 distinct routed drawings and selected by $J=X+L_w$ (crossings plus
-wire-replacing label symbols). The comparison was null: 4 wins, 19 ties and 1 loss in $J$ over 24 paired searches,
-with 11 of the 24 pairs producing byte-identical files. We replayed all pools with every candidate kept
-(\S\ref{sec:setup}) and tested four explanations.
+The earlier \sys{} let an LLM propose \emph{arrangements}: groupings of the recognizer's stages, their left-to-right
+order, top/bottom bands, block mirrors and a signal direction. A control without the model searched the same space
+at the same budget of 24 distinct routed drawings and selected by $J=X+L_w$ (crossings plus wire-replacing label
+symbols). In $J$ the model won 4, tied 19 and lost 1 of 24 paired searches, and 11 pairs produced byte-identical
+files. We replayed every search keeping all candidates (the replay reproduces the selected drawings' $J$, bends, wire
+length and area; 33 of 132 replay jobs first hit the 900\,s admission limit because the machine was oversubscribed,
+and were rerun at the protocol's load) and scored them on ALIGN-Ref (Table~\ref{tab:diag}).
 
-\emph{(H1) The model's action space lies inside the control's.} Every field the model could set is a field of the
-shared arrangement grammar, and the model's proposals \emph{replaced} the control's. Three random but valid plans,
-submitted through the same interface, reach the same designer fidelity as the model's plans
-(Table~\ref{tab:diag}): the plan content is not usable through this interface.
+\emph{(H1) The model's action space lies inside the control's.} Every field the model could set belongs to the
+shared arrangement grammar, and its proposals \emph{replaced} the control's. Three random valid plans submitted
+through the same interface reach the same fidelity as the model's plan (0.56 vs 0.54 over the nine references).
 
 \emph{(H2) The objective cannot see the model's decisions.} $J$ is invariant to mirroring and blind to order,
-grouping, port sides and symmetry, and it charges designer-style labels (clocks, biases) as cost; it is zero on
-three circuits in every arm. Within a pool, $J$ barely tracks designer fidelity (Kendall $\tau$ between $-0.45$ and
-$+0.19$ per pool), while the most designer-like candidate of a pool is often far better than the one $J$ selects
-(Table~\ref{tab:diag}). The reference-free designer cost of \S\ref{sec:dco}, computed from a \emph{rule} intent
-only, tracks fidelity better ($\tau$ mostly $-0.2$ to $-0.4$) and recovers part of that headroom without any new
-candidate.
+grouping, port sides and symmetry, it charges designer-style labels (clocks, biases) as cost, and it is zero on
+three circuits in every arm. Within a pool it correlates weakly and inconsistently with DF (Kendall $\tau$ from
+$-0.67$ to $+0.08$, median $-0.24$; a useful cost has $\tau<0$), and the best candidate of a pool is far better than
+the one $J$ selects (0.66 vs 0.54). Reselecting the same pools by the reference-free designer cost of
+\S\ref{sec:dco}, computed from a \emph{rule} intent, correlates about as weakly (median $-0.29$) but raises the
+selected DF to 0.59 without any new candidate (5 circuits better, 4 unchanged).
 
-\emph{(H3) The rules own structure and the model cannot correct it.} Rails, stages and pairs came from the
-recognizer, and the model's function, port-role and rail answers were discarded; in 4 of 12 prompts the computed
-rails were wrong (an output or a control input taken as a supply).
+\emph{(H3) The rules own structure.} Rails, stages and pairs come from the recognizer; in 4 of 12 prompts its rails
+were wrong (an output or a control input taken as a supply), and the model's answers on these were discarded.
 
 \emph{(H4) Names give the answers.} ALIGN nets are named \texttt{vinp}, \texttt{vbiasn}, \texttt{clk}; a rule that
-reads names can already place ports and labels. We test this in \S\ref{sec:results} by removing all names except
-the rails.
+reads names can already place ports and labels.
 
-H1 and H2 are each sufficient to produce the null: the experiment could not have revealed a benefit. The redesign of
-\S\ref{sec:method} therefore gives the model decisions the engine cannot enumerate or infer reliably (structure,
-stacking, sides, labels), compiles them into constraints \emph{and} into the selection objective, adds its
-proposals to the control's instead of replacing them, and judges the result with a reference the search never sees.
+H1 and H2 together make a null likely: under a non-exhaustive budget the model could only steer which options of
+the shared space were sampled, and $J$ could see few of its choices. The redesign therefore expresses decisions the
+control can neither enumerate nor score as constraints \emph{and} as part of the selection objective, adds them to
+the control's proposals instead of replacing them, and judges the result with a reference the search never sees.
+H3 is not addressed by the redesign (\S\ref{sec:intent}); H4 is tested in \S\ref{sec:results}.

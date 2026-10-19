@@ -1,35 +1,38 @@
 \section{Designer-referenced evaluation}\label{sec:eval}
 
 \paragraph{ALIGN-Ref}
-ALIGN-public~\cite{align} ships, besides its example netlists, designer drawings of several of them: four in its
-\texttt{examples} tree and further ones (with their sized netlists) in its circuit database, all at the commit our
-netlists come from. Nine of the twelve circuits of our fixed ALIGN sample have a usable drawing: a telescopic OTA,
-a high-speed (StrongARM-style) comparator, a double-tail sense amplifier, a fully differential switched-capacitor
-filter, a telescopic OTA with its bias network, a current-mirror OTA, a cascode current-mirror OTA, a 5-transistor
-OTA and a switched-capacitor DC-DC converter (5 to 36 devices). The drawings range from clean vector figures to
-scanned sketches and include designer abstractions (inverter gates, an op-amp triangle, switch glyphs) and two
-documented drawing errors. Two annotators independently digitized each drawing into netlist names (device centers,
-gate side and channel direction, port anchors, per-net presentation as wire or label, mirror pairs and axes,
-functional groups, abstract symbols), deriving name maps from connectivity where the drawing uses older names; an
-adjudicator resolved every disagreement on the image. Left/right and up/down order agreement between annotators was
-1.0 on every drawing except the conceptual DC-DC diagram (0.97/0.93), and name-map agreement was 1.0. The
-annotations were frozen by hash before any method output was scored. We fixed a split before any round-4 method run:
-four circuits (DEV) could be inspected during development; the other five (TEST) were scored once, on the frozen
-configuration. One circuit family has an independent second designer drawing (the current-mirror OTA in ALIGN's
-testbench collection), which estimates the human-to-human ceiling.
+ALIGN-public~\cite{align} ships, besides its example netlists, designer drawings of several of them, at the commit our
+netlists come from. Nine of the twelve circuits of our fixed sample have a usable drawing: a telescopic OTA, a
+StrongARM-style comparator, a double-tail sense amplifier, a fully differential switched-capacitor filter, a
+telescopic OTA with its bias network, a current-mirror OTA, a cascode current-mirror OTA, a 5-transistor OTA and a
+switched-capacitor DC-DC converter (5--36 devices). The drawings range from vector figures to scanned sketches and
+include designer abstractions (inverter gates, an op-amp triangle, switch glyphs). Each drawing was digitized into
+netlist names (device centers, gate side and channel direction, port anchors, per-net presentation as wire or label,
+mirror pairs and axes, groups) by two independent annotators and adjudicated on the image by a third. The annotators
+and the adjudicator were not human: they were Claude Opus 5.5 agents given the image, the netlist and the same
+instructions, neither annotator seeing the other's file; disputed coordinates were re-measured from pixel runs on
+seven drawings. Left/right and up/down order agreed exactly except on the conceptual DC-DC diagram (0.97/0.93), and
+the name maps agreed fully, at the adjudicator's tolerances. This measures model-to-model consistency, and the
+method's LLM is from the same family, so correlated errors are possible; we release image overlays of every
+annotation for inspection. The annotations were frozen by hash before any method output was scored, and a split was
+fixed: four circuits (DEV) could be inspected during development, the other five (TEST) were scored once, on the
+frozen configuration.
 
 \paragraph{Designer fidelity (DF)}
-A drawing and a reference are reduced to the same representation, in the reference's device vocabulary (flattened
-children of a subcircuit drawn as one symbol collapse to their centroid, as do devices drawn as one abstract gate).
-Each drawing is normalized by its own device pitch (median nearest-neighbor distance), and rows/columns are
-single-linkage clusters with a gap of 0.35 pitch. DF is the mean of seven terms: Kendall's $\tau_b$ of the column
-order (absolute value: a global left/right mirror is a presentation choice) and of the row order; the adjusted Rand
-index of row and of column membership; the share of the designer's mirror pairs drawn as mirror images about an axis
-of the designer's orientation; the share of the designer's pin-stub ports on the same side, judged relative to the
-devices each port's net connects; and the F1 of nets drawn by labels instead of wires. DF is evaluated on the
-drawing and on its global mirror image, and the better orientation is reported (strict values are kept). Order and
-grouping terms are zero in expectation under a random permutation of devices over the drawing's own slots. Two
-definitional changes were made on DEV before any TEST scoring and are recorded with the plan: pair recall replaced
-pair F1 (designer drawings contain incidental local mirror images of unrelated neighbors) and the mirror-invariant
-evaluation. A reference self-scores 1.0, and a random permutation of its own slots scores 0.0--0.1 on the order
-terms.
+A drawing and a reference are reduced to one representation in the reference's device vocabulary (children of a
+subcircuit drawn as one symbol, or of an abstract gate, collapse to their centroid). Each drawing is normalized by
+its own device pitch (median nearest-neighbor distance), and rows/columns are single-linkage clusters with a gap of
+0.35 pitch. DF is the mean of whichever of seven terms are defined: Kendall's $\tau_b$ of the column order (absolute
+value: a global left/right mirror is a presentation choice) and of the row order; the adjusted Rand index of row and
+of column membership; the share of the designer's mirror pairs drawn as mirror images about an axis of the
+designer's orientation; the share of the designer's pin-stub ports on the same side, relative to the devices each
+port's net connects; and the F1 of nets drawn by labels instead of wires. The DC-DC reference has no pairs or
+pin-stub ports (five terms); on the three references without label nets the label term is undefined when a drawing
+labels nothing and 0 when it labels any net. DF is evaluated on the drawing and on its global mirror image and the
+better value is kept; only the port term can change. Two definitional changes were made on DEV before any TEST
+scoring (pair recall instead of F1, since designer drawings contain incidental mirror images of unrelated
+neighbors; the mirror evaluation). Under random permutations of devices over a reference's own slots, $\tau_y$ and
+both ARIs are zero in expectation but $|\tau_x|$ is not (0.11--0.33 per circuit, mean 0.19); the mean of the four
+position terms is then 0.05. A second, independent designer drawing of the current-mirror OTA (ALIGN's testbench
+collection; 10 of its 12 devices) scores 0.82 once its port names are mapped by connectivity: a single-circuit
+human reference, not a ceiling for the nine-circuit mean.

@@ -11,6 +11,12 @@ The task is the inverse of schematic-image-to-netlist extraction such as
 Masala-CHAI ([arXiv:2411.14299](https://arxiv.org/abs/2411.14299)). The work is being prepared for the DAC 2027 Research
 Track.
 
+> **Status (2026-10-18, round 4).** Designer-referenced evaluation (ALIGN-Ref, designer fidelity DF) and a
+> designer-aware search: at equal budget, DF rises from 0.54 (R3b) to 0.61 with every drawing certified and
+> independently re-netlisted; an LLM intent does not beat a rule intent on named ALIGN decks (it does when names are
+> removed). Every internal node is now named in the drawings. See [`PROJECT_STATUS.md`](PROJECT_STATUS.md) and
+> [`refine-logs/round4/HANDOFF.md`](refine-logs/round4/HANDOFF.md); paper draft in `paper/r4/`.
+>
 > **Status (2026-10-16, R3b; engine `825cbc2`).** The production framework includes actual-unique candidate accounting,
 > bounded visibility selection, a verified 27-page ALIGN hierarchy and independent native xschem evidence.
 > The frozen implementation passed **1004 tests, with 2 legacy skips and 1 XPASS**; see
@@ -421,6 +427,19 @@ print(row["verified"], row["visible_full"], row["n_unique"], row["budget_status"
 ```
 
 This writes the raw drawing, actual-file certificate/candidate traces and separately verified display copy.
+The display copy names every internal node (round 4): nodes with three or more pins get a wired name label at a
+branch point, every other unnamed internal net gets its netlist name as a blue italic text beside its own wire
+(`n2s.net_annotations`). The names carry no connectivity, and `python -m n2s.cli reverify file.drawio --against
+deck.sp` fails if a node name sits beside a wire of another net (`NetAnnotationMismatch`) or beside no wire
+(`NetAnnotationDetached`). To name the nodes of any drawing:
+
+```python
+from n2s.drawio import read_drawio, to_drawio
+from n2s.net_annotations import annotate_net_names
+sch = read_drawio(Path("cell.drawio").read_text(), "cell")
+print(annotate_net_names(sch))            # {'placed': {net: cell}, 'unplaced': [...], 'skipped_named': n}
+Path("cell.named.drawio").write_text(to_drawio(sch), encoding="utf-8")
+```
 The API never silently calls a model. Use the frozen `prepare` → `plans` → `run` workflow in
 `scripts/run_align_final.py` for model comparisons; an explicit plan record is supplied to the model arm.
 

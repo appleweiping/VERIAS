@@ -3,39 +3,34 @@
 A growing share of analog design data exists only as SPICE netlists: LLM-based circuit generators emit
 them~\cite{analogcoder,analoggenie}, layout flows consume them~\cite{align}, and schematic readers extract them from
 images~\cite{masalachai,amsnet}. Designers, however, review, debug and hand over circuits as schematics. A generator
-of schematics from netlists must satisfy two requirements at once. The drawing must be \emph{exactly} the netlist
-(every connection, device identity and parameter), because an error that a designer copies into a layout is
-expensive; and it must look the way an experienced designer would draw the circuit, because that is what makes a
-schematic reviewable.
+of schematics from netlists must therefore satisfy two requirements. The drawing must be \emph{exactly} the netlist
+(every connection, device identity and parameter), because an error a designer copies into a layout is expensive;
+and it must look the way an experienced designer would draw the circuit, because that is what makes it reviewable.
 
-Existing generators address one requirement each. Graph-layout tools and verified converters such as Weave are
-exact but ignore analog conventions~\cite{weave,elk}; LLM-based drawing follows conventions only loosely and is not
-verified~\cite{eeschematic,schemato}. Our earlier system, \sys{}, certifies every saved drawing against its netlist
-and encodes conventions as solver constraints, and it let an LLM propose functional arrangements. Two questions
-remained open. First, its quality metric (crossings and wire-replacing labels) was never checked against what
-designers actually draw. Second, the LLM made no measurable difference: against a matched rule-only search it tied
-19 of 24 times.
+Graph-layout tools and verified converters such as Weave are exact but ignore analog conventions~\cite{weave,elk};
+LLM-based drawing follows conventions loosely and is not verified~\cite{eeschematic,schemato}. Our earlier system,
+\sys{}, certifies every saved drawing against its netlist, encodes conventions as solver constraints and lets an LLM
+propose functional arrangements. Two questions were open: its quality metric (crossings and wire-replacing labels)
+had never been checked against what designers draw, and the LLM made no measurable difference (against a matched
+rule-only search it tied 19 of 24 paired searches: 12 circuits, two seeds sharing one model response).
 
-This paper answers both questions on ALIGN-public circuits. We find that the netlists of nine of them come with
-the designer's own drawing, and we turn these into ALIGN-Ref, a double-annotated reference set with a placement-level
-\emph{designer-fidelity} score (DF). Every exact generator we tested, including ours with and without its LLM, scores
-about 0.55, against \tbd{0.70} for a second human drawing; graph-layout tools score below 0.1. Crossing-based
-selection barely tracks DF. We then show that the LLM null was built into the experiment: the model chose among
-options the solver already enumerated, and the objective could not see its choices (random plans did as well). We
-redesign the LLM's role. The model writes a validated \emph{designer intent}---structure corrections, stacking,
-symmetry, port sides, label nets---that is repaired by executable convention checks, compiled into solver proposals
-and into a reference-free designer objective, while the engine keeps every drawing certified.
+We answer both on ALIGN-public circuits, nine of which come with the designer's own drawing. On these references
+every exact generator we test scores well below a second designer, and crossing-based selection barely tracks
+fidelity. A replay shows that the earlier LLM null was built into the experiment. We then make the designer's
+decisions explicit and visible to the solver, which raises fidelity at equal budget with every drawing still
+certified, and we measure, with matched controls, how much of this an LLM contributes.
 
 \noindent Contributions:
 \begin{itemize}
-\item \textbf{ALIGN-Ref and DF}: the first designer-referenced, placement-level evaluation of netlist-to-schematic
-generation, with chance and human ceilings, showing that exact drawings are \tbd{far} from designer drawings and that
-crossing objectives do not measure the gap (\S\ref{sec:eval}).
-\item \textbf{A controlled diagnosis} of why LLM guidance was invisible, with replayed search pools, random-plan and
-reselection controls (\S\ref{sec:diag}).
-\item \textbf{Verified designer intent}: an LLM role compiled into constraints and objective, with executable skills
-and a verifier-gated Reviewer; at equal solver budget it raises DF over rule intent by \tbd{x} on held-out circuits
-with all outputs certified (\S\ref{sec:method}, \S\ref{sec:results}).
-\item \textbf{Measured residual risk}: every selected drawing re-netlisted by xschem and compared by Netgen with the
-original deck; this check exposed and fixed a lost-port defect the internal certificate accepted (\S\ref{sec:correct}).
+\item \textbf{ALIGN-Ref and DF} (\S\ref{sec:eval}): a designer-referenced, placement-level evaluation of
+netlist-to-schematic generation, with content-free chance levels, one second-designer reference and robustness to the
+metric's definition.
+\item \textbf{A controlled diagnosis} (\S\ref{sec:diag}) of the earlier null with replayed search pools, random plans
+and reselection.
+\item \textbf{Designer-aware search} (\S\ref{sec:method}): a designer intent compiled into solver proposals and a
+reference-free designer cost. At equal budget it raises DF from 0.54 to 0.61; all outputs are certified, and every
+internal node is named in the drawing under a verified naming rule.
+\item \textbf{What the LLM adds} (\S\ref{sec:results}): with informative names, LLM intent, knowledge text,
+executable skills, experience retrieval and a verifier-gated Reviewer add no fidelity over rule intent, against
+matched controls; without names, rule intent degrades and LLM intent does not.
 \end{itemize}

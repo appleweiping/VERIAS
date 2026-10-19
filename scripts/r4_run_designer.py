@@ -10,6 +10,7 @@ An arm is `<intent>[+flag...]`:
           nolabels               intent label nets not seeded
           jsel                   select by the R3b (K, S) key instead of the designer objective
           skills                 executable designer conventions applied to the intent (n2s.intent.apply_skills)
+          e:<flag>               engine-component ablation (E3): a probe.m3.config FLAGS entry, e.g. e:nosym
 Each job writes <out>/<cid>__<arm-tag>__s<seed>/{row.json, candidates.json, cand_<idx>.drawio, final.drawio}.
 
 usage: python scripts/r4_run_designer.py --out RUN --arms rules,rules+nocoax [--ids ...] [--seeds 0,100] [--workers 6]
@@ -51,7 +52,14 @@ def job(cid: str, arm: str, seed: int, out: str, inputs: str = "") -> dict:
     d.mkdir(parents=True, exist_ok=True)
     try:
         item = load_item(Path(inputs or FV4 / "inputs") / (cid.removeprefix("al_") + ".sp"))
-        ctx = arrangement_context(item, seed_block=seed)
+        eflags = [f[2:] for f in flags if f.startswith("e:")]
+        if eflags:  # E3 engine-component ablation: arrangement_context's config plus one probe flag per component,
+            from probe.m3.config import ProbeConfig, with_flags  # applied before the context is built
+            from probe.m3.context import build_ctx
+            ctx = build_ctx(item, with_flags(ProbeConfig(seed_block=seed, gate="verified", production=True,
+                                                         llm_pairs="on"), eflags))
+        else:
+            ctx = arrangement_context(item, seed_block=seed)
         if src == "rules":
             it = rule_intent(ctx)
         else:

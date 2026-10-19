@@ -72,6 +72,16 @@ E4 (RQ4): new pipeline arms on the twelve, 2 seeds: (i) R3b strong control; (ii)
    Anonymised-name variant of (ii)/(iii) for H4.
    Decision: an LLM mechanism is kept only if it improves DF on TEST over its matched non-LLM arm without any
    verification loss; otherwise it is reported as null and removed from the default configuration.
+   (amended 2026-10-18, after the freeze at 52910b8 and before any TEST scoring, prompted by an internal review:
+   the PRIMARY arm is fixed now as the frozen full configuration `LLM intent + skills` (intents_k+skills: knowledge
+   text, skills S1-S3, designer-objective selection, intent proposals added to the control's, intent labels,
+   coaxial off, label_port keep). The paper headlines this arm against rule intent; every other arm, including
+   experience and the Reviewer, is secondary. The decision rule above decides only which mechanisms the paper calls
+   helpful, never which arm is reported as the method. With n = 5 TEST circuits an exact Wilcoxon cannot reach
+   p < 0.05; TEST is reported by per-circuit signs, inference by the nine-circuit ALL comparison.)
+   (amended 2026-10-18, same time: E3 is run on the primary arm instead of the R3b control, because the R3b
+   selection is retired; one engine component per arm via probe flags m3_flat, gate_side=none, nosym, noorder,
+   norailrow, rrr0, nodir, nodecorate; nine reference circuits, seeds 0/100; same decision rule as below.)
 E5 (RQ5): native xschem + Netgen LVS of every saved output of E4 (attributes taken from the drawing); mutation test
    of the certificate on a sample of outputs with Clopper–Pearson bounds; 39-deck correctness sweep.
 

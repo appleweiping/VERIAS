@@ -1,0 +1,21 @@
+% Qualitative comparison on the double-tail sense amplifier (DEV circuit, seed 0); panels rendered from the saved
+% files by scripts/r4_figures.py; DF values from runs/r4_final/designer/analysis and runs/r4_pools/analysis.
+\begin{figure*}[t]
+\centering
+\begin{minipage}[b]{0.27\textwidth}\centering
+\includegraphics[height=3.9cm]{figs/dtsa_designer.png}\\[-1pt]{\scriptsize (a) designer (ALIGN-public)}
+\end{minipage}\hfill
+\begin{minipage}[b]{0.44\textwidth}\centering
+\includegraphics[width=\linewidth,height=3.9cm,keepaspectratio]{figs/dtsa_r3b.pdf}\\[-1pt]
+{\scriptsize (b) R3b control, $J$ selection: DF \rQualRthreeb}
+\end{minipage}\hfill
+\begin{minipage}[b]{0.22\textwidth}\centering
+\includegraphics[height=3.9cm]{figs/dtsa_llm.pdf}\\[-1pt]{\scriptsize (c) LLM intent + skills: DF \rQualLLM}
+\end{minipage}
+\caption{Double-tail sense amplifier (DEV, seed 0), the circuit on which LLM intent helps most (seed-averaged DF
+0.56 vs 0.43 for rule intent; Table~\ref{tab:main} gives all nine). Both generated drawings are certified. The R3b
+drawing (b) splits latch and pre-amplifier into two islands joined by long wires; with LLM intent (c) the latch is
+stacked above the pre-amplifier on one mirror axis as in the designer's drawing (a), while the reset devices remain
+beside the latch instead of between the stages.}
+\label{fig:qual}
+\end{figure*}

@@ -54,6 +54,11 @@ def to_svg(sch: Schematic, margin=30, stroke="#000") -> str:
             ty = py + 12 if inst.flipV else py - 3
             out.append(f'<text x="{px + dx}" y="{ty}" font-size="11" font-family="Arial" text-anchor="{anchor}">{escape(inst.label)}</text>')
             continue
+        if inst.role == "annot" and (inst.attrs or {}).get("n2s_annot") == "net":   # node name (n2s.net_annotations)
+            from .net_annotations import COLOR, FONT_PX
+            out.append(f'<text x="{inst.x}" y="{inst.y + 0.85 * 1.2 * FONT_PX:.1f}" font-size="{FONT_PX:g}" '
+                       f'font-family="Arial" font-style="italic" fill="{COLOR}">{escape(inst.label)}</text>')
+            continue
         if inst.role in TEXT_ROLES:
             out.append(f'<rect x="{inst.x}" y="{inst.y}" width="{inst.sym.w}" height="{inst.sym.h}" fill="none" '
                        f'stroke="#999" stroke-width="0.8"/>')

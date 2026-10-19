@@ -80,6 +80,9 @@ ISSUE_CODES: dict[str, IssueCode] = {c.code: c for c in (
     _c("ParamUnparseable", "L", "error", "I7"),
     _c("ExtraPageWithElectricalCells", "L", "error", "I7"),
     _c("FreeTextNearWire", "L", "warning", "I1 I2 I7"),
+    _c("NetAnnotationMismatch", "L", "error", "R4",
+       doc="a node-name text (n2s_annot=net) sits beside a wire of another net, or of several nets"),
+    _c("NetAnnotationDetached", "L", "error", "R4", doc="a node-name text is not beside any wire"),
     _c("NetRenamed", "L", "info", "I7", doc="edited file: net name not recoverable (error if referenced)"),
     # ---- Q. container quotient (I6 §4.13) ----------------------------------------------------------------------
     _c("QuotientMismatch", "Q", "error", "I6"),

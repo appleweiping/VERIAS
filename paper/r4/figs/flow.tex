@@ -7,14 +7,15 @@
 \node[eng, right=of net] (rec) {recognizer\\rails, pairs, stages};
 \node[llm, right=of rec] (int) {designer intent\\(rules \textbar{} LLM)};
 \node[chk, right=of int] (skl) {validator +\\skills};
-\node[eng, below=of skl] (cmp) {compiler\\proposals, labels,\\direction};
+\node[eng, below=6mm of skl] (cmp) {compiler\\proposals, labels,\\direction};
 \node[eng, left=of cmp] (srch) {verified search\\CP-SAT + router\\(24 drawings)};
 \node[chk, left=of srch] (sel) {certificate,\\designer cost};
 \node[llm, left=of sel] (rev) {Reviewer\\(edits, gated)};
-\node[chk, below=2.5mm of srch] (lvs) {xschem + Netgen vs original deck};
-\node[ref, below=2.5mm of sel] (df) {ALIGN-Ref: designer fidelity\\(evaluation only)};
+\coordinate (mid) at ($(skl.south)!0.5!(cmp.north)$);
+\node[chk, below=3mm of srch] (lvs) {xschem + Netgen\\vs original deck};
+\node[ref, anchor=north] (df) at (sel.south |- lvs.north) {ALIGN-Ref DF\\(evaluation only)};
 \draw[ar] (net) -- (rec); \draw[ar] (rec) -- (int); \draw[ar] (int) -- (skl); \draw[ar] (skl) -- (cmp);
 \draw[ar] (cmp) -- (srch); \draw[ar] (srch) -- (sel); \draw[ar] (sel) -- (rev);
-\draw[ar] (rev.north) |- ++(0,2.5mm) -| (srch.north);
+\draw[ar] (rev.north) -- (rev.north |- mid) -| (srch.north);
 \draw[ar] (srch) -- (lvs); \draw[ar, dashed] (sel) -- (df);
 \end{tikzpicture}

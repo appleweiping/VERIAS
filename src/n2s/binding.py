@@ -518,7 +518,12 @@ def _view_from_schematic(sch) -> _View:
         if role == "device" and inst.sym.pins:
             items.append(_Item(inst.id, "device", inst, text if text else (inst.dev or ""), attrs=attrs))
     for ft in meta.get("free_text", []) or []:
-        cid, txt = (ft[0], ft[1]) if isinstance(ft, (tuple, list)) and len(ft) >= 2 else (str(ft), "")
+        if isinstance(ft, dict):                 # the draw.io reader's record {id, text, box, dist, typed}
+            if ft.get("typed"):                  # a typed text cell is in sch.insts and typed above
+                continue
+            cid, txt = ft.get("id"), ft.get("text", "")
+        else:
+            cid, txt = (ft[0], ft[1]) if isinstance(ft, (tuple, list)) and len(ft) >= 2 else (str(ft), "")
         annot.append((cid, str(txt), True))
         issues.append(make_issue("UntypedText", severity="warning", cell=cid, detail=str(txt)[:60]))
     header = bool(meta.get("n2s_header") or meta.get("provenance") or meta.get("header"))

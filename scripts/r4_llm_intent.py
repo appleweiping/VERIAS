@@ -129,6 +129,8 @@ def main():
     ap.add_argument("--experience", default="", help="experience library JSON (scripts/r4_build_experience.py)")
     ap.add_argument("--exp_k", type=int, default=2)
     ap.add_argument("--inputs", default="", help="alternative input decks (e.g. anonymized copies)")
+    ap.add_argument("--temperature", type=float, default=0.0, help="sampling temperature (frozen arms: 0)")
+    ap.add_argument("--sample", type=int, default=0, help="sample index (part of the cache key; frozen arms: 0)")
     a = ap.parse_args()
     os.environ.setdefault("N2S_CACHE", str(ROOT / "results/round4_llm/cache"))
     os.environ.setdefault("N2S_LEDGER", str(ROOT / "results/round4_llm/llm_ledger.jsonl"))
@@ -154,9 +156,11 @@ def main():
         msgs = render(ctx, a.variant == "k", exp)
         psha = hashlib.sha256(json.dumps(msgs, ensure_ascii=False).encode()).hexdigest()
         rec = {"source": f"llm_{a.variant}" + ("_exp" if exp else ""), "model": a.model, "variant": a.variant,
-               "prompt_sha256": psha, "cid": cid, "experience_ids": exp_ids}
+               "prompt_sha256": psha, "cid": cid, "experience_ids": exp_ids, "temperature": a.temperature,
+               "sample": a.sample}
         try:
-            r = llm.chat(a.model, msgs, temperature=0.0, max_tokens=a.max_tokens, tag=f"r4_intent_{a.variant}:{cid}")
+            r = llm.chat(a.model, msgs, temperature=a.temperature, max_tokens=a.max_tokens, sample_id=a.sample,
+                         tag=f"r4_intent_{a.variant}:{cid}" + (f":s{a.sample}" if a.sample else ""))
             rec.update(response=r["text"], usage=r.get("usage"), response_model=r.get("response_model"),
                        finish_reason=(r.get("response_metadata") or {}).get("finish_reason"), cached=r.get("cached"))
             raw = llm.extract_json(r["text"])

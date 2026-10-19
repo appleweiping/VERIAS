@@ -301,7 +301,115 @@ def stored_device(cell: Cell, kind: str | None, name: str):
     d.refs = refs
     d.letter = a.get("n2s_letter", "")
     d.expr = a.get("n2s_expr") or None
+    if a.get("n2s_kind_source"):     # the display plan shows the model token on heuristic-kind devices (display.py);
+        d.kind_source = a["n2s_kind_source"]   # without it, every ALIGN 'n'/'p' device was a false VisibleTextMismatch
     return d
+
+
+NET_ANNOT_PX = 6.0     # a node-name text must lie within this distance of a wire of its net (net_annotations: 3 px)
+
+
+def _box_seg_dist(box, a, b) -> float:
+    """Distance between an axis-aligned box (x0, y0, x1, y1) and an axis-aligned segment a-b."""
+    dx = max(box[0] - max(a[0], b[0]), min(a[0], b[0]) - box[2], 0.0)
+    dy = max(box[1] - max(a[1], b[1]), min(a[1], b[1]) - box[3], 0.0)
+    return (dx * dx + dy * dy) ** 0.5
+
+
+def _abs_box(c: Cell, doc) -> tuple | None:
+    """Absolute (x0, y0, x1, y1) of a vertex cell (parent-relative draw.io geometry summed over vertex ancestors)."""
+    g = c.el.find("mxGeometry")
+    if g is None:
+        return None
+    try:
+        x, y = float(g.get("x", 0)), float(g.get("y", 0))
+        w, h = float(g.get("width", 0)), float(g.get("height", 0))
+    except ValueError:
+        return None
+    p, seen = doc.by_id.get(c.el.get("parent")), set()
+    while p is not None and p.vertex and p.id not in seen:
+        seen.add(p.id)
+        pg = p.el.find("mxGeometry")
+        if pg is not None:
+            x += float(pg.get("x", 0) or 0)
+            y += float(pg.get("y", 0) or 0)
+        p = doc.by_id.get(p.el.get("parent"))
+    return (x, y, x + w, y + h)
+
+
+def _check_net_annotations(doc, sch, src, ren, geo, issues, lint):
+    """Node names (n2s.net_annotations, cells with n2s_annot='net'): the wires within NET_ANNOT_PX of the text must all
+    belong to ONE drawn net, and that net must be the named SOURCE net under the correspondence that pins every device
+    to its visible name (_pinned_net_mapping: symmetric pins and MOS drain/source handled as in the verdict; the
+    wires' stored n2s_net is not trusted). A node name beside two drawn nets, beside another net, or beside no wire is
+    an error: a visible name must never mislead. The cells are read from the document (the bare-cell schematic of
+    this module drops the <object> attributes)."""
+    from .extract import wire_nets as _wire_nets
+    notes = []
+    for c in doc.by_id.values():
+        if c.vertex and c.attrs.get("n2s_annot") == "net":
+            box = _abs_box(c, doc)
+            text = " ".join(c.lines()).strip()
+            if box is not None and text:
+                notes.append((c.id, text, box))
+    if not notes:
+        return
+    drawn_of = {k: net for k, (net, _rail) in _wire_nets(sch).items()}
+    mapping = _pinned_net_mapping(src, ren) if src is not None else None
+    checked = 0
+    for cid, text, box in notes:
+        near = {drawn_of.get(wk[1]) for wk, a, b in geo["segs"] if _box_seg_dist(box, a, b) <= NET_ANNOT_PX}
+        if not near:
+            _issue(issues, "NetAnnotationDetached", text, cid, f"node name {text!r} is beside no wire")
+            continue
+        if len(near) > 1 or None in near:
+            _issue(issues, "NetAnnotationMismatch", text, cid,
+                   f"node name {text!r} sits beside {len(near)} drawn nets")
+            continue
+        drawn = near.pop()
+        named = mapping.get(drawn) if mapping is not None else drawn
+        if named is None or _fold(named) != _fold(text):
+            _issue(issues, "NetAnnotationMismatch", text, cid,
+                   f"node name {text!r} sits beside the drawn net that is source net {named!r}")
+            continue
+        checked += 1
+    lint["net_annotations"] = {"n": len(notes), "checked": checked}
+
+
+def _pinned_net_mapping(src, ren) -> dict | None:
+    """{drawn net: source net} under the isomorphism that pins every device to its visible name (the correspondence
+    of _name_pinned_verdict); None when the devices or the connectivity do not correspond."""
+    import networkx as nx
+    from networkx.algorithms import isomorphism as iso
+
+    from .graph import _role_label
+
+    def graph(c):
+        g = nx.Graph()
+        for d in c.devices:
+            if d.kind == "coupling":
+                continue
+            dnode = ("D", _fold(d.name))
+            g.add_node(dnode, label=("D", d.kind, _fold(d.name)))
+            for role, net in d.pins.items():
+                nn = ("N", net)
+                if nn not in g:
+                    g.add_node(nn, label=("N",))
+                lab = _role_label(d.kind, role)
+                if g.has_edge(dnode, nn):
+                    g[dnode][nn]["roles"] = tuple(sorted(g[dnode][nn]["roles"] + (lab,)))
+                else:
+                    g.add_edge(dnode, nn, roles=(lab,))
+        return g
+
+    ga, gb = graph(src), graph(ren)
+    if ga.number_of_nodes() != gb.number_of_nodes() or ga.number_of_edges() != gb.number_of_edges():
+        return None
+    gm = iso.GraphMatcher(gb, ga, node_match=lambda x, y: x["label"] == y["label"],
+                          edge_match=lambda x, y: x["roles"] == y["roles"])
+    if not gm.is_isomorphic():
+        return None
+    return {k[1]: v[1] for k, v in gm.mapping.items() if k[0] == "N"}
 
 
 def _src_copy(dev, name=None):
@@ -627,6 +735,7 @@ def _reverify_drawio(text: str, src, policy: str | None) -> Report:
         if x is not None and any(_on_seg(x, a, b, 30) for _wk, a, b in geo["segs"]):
             _issue(issues, "FreeTextNearWire", inst.label, inst.id,
                    f"free text {inst.label!r} near a wire: untyped text is never a net name")
+    _check_net_annotations(doc, sch, src, ren, geo, issues, lint)
 
     # ---- 5. references (by visible name: the drawing is the authority)
     vis_kind = {_fold(d.name): d.kind for d in ren.devices}

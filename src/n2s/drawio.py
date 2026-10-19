@@ -417,6 +417,10 @@ def _to_drawio_object(sch: Schematic, page_name: str | None = None) -> str:
             lines = inst.lines()
             style = (f"text;html=1;n2s={inst.role};align=left;verticalAlign=top;spacingLeft=4;spacingTop=2;"
                      "whiteSpace=nowrap;overflow=visible;fontSize=11;resizable=0;")
+            if (inst.attrs or {}).get("n2s_annot") == "net":     # node name (n2s.net_annotations): no pins, no name
+                from .net_annotations import COLOR, FONT_PX
+                style = (f"text;html=1;n2s=annot;align=left;verticalAlign=top;spacing=0;whiteSpace=nowrap;"
+                         f"overflow=visible;fontSize={FONT_PX:g};fontStyle=2;fontColor={COLOR};resizable=0;")
             attrs = {"n2s_role": inst.role}
             attrs.update(_text_attrs(inst, lines))
             attrs.update(inst.attrs or {})
@@ -1117,7 +1121,8 @@ def read_drawio(text: str, name="read", *, mode: str = "auto", scene: bool | Non
             meta["annotations"].append(text)
             issues.append(_issue("UntypedText", cell=cid, detail=text[:80]))
         meta["free_text"].append({"id": cid, "text": text, "box": box, "dist": dist, "typed": typed})
-        if dist is not None and dist <= NEAR_WIRE_PX:
+        node_name = cid in sch.insts and (sch.insts[cid].attrs or {}).get("n2s_annot") == "net"
+        if dist is not None and dist <= NEAR_WIRE_PX and not node_name:   # node names: reverify checks the net
             issues.append(_issue("FreeTextNearWire", cell=cid, detail=f"{text[:80]!r} at {dist:.1f} px of a wire"))
             tok = lines[0].strip() if len(lines) == 1 else ""
             if tok and (_fold(tok, dialect) in vis_names or _fold(tok, dialect) in hidden_names):

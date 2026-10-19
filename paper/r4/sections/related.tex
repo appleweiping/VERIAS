@@ -13,9 +13,7 @@ fine-tunes an LLM to emit LTspice files, and EEschematic~\cite{eeschematic} lets
 coordinates guided by substructure templates. Weave~\cite{weave} combines layered layout~\cite{elk} with placement
 patterns and verifies the net partition of its output by round trip, but reports no crossing, bend or
 visual-similarity metric. PCB-level text-to-schematic systems check their output with ERC or deterministic
-verifiers~\cite{schgen,pcbschemagen,circuitlm}. \sys{} places devices with CP-SAT~\cite{cpsat} under analog
-conventions stated as constraints, certifies the saved file for connectivity and device parameters, and cross-checks
-it against the original deck with xschem's netlister~\cite{xschem} and Netgen LVS~\cite{netgen}.
+verifiers~\cite{schgen,pcbschemagen,circuitlm}.
 
 \paragraph{LLMs for analog design and LLM-with-verifier loops.}
 Language models generate analog netlists and topologies~\cite{analogcoder,analogcoderpro,analoggenie,analogxpert} and
@@ -26,11 +24,8 @@ the LLM as one proposal operator inside a simulator-scored genetic search~\cite{
 self-correction does not improve LLM reasoning~\cite{selfcorrect}, self-critique degrades reasoning and planning while
 a sound external verifier improves them~\cite{stechly25}, and LLM-Modulo frameworks pair LLM proposals with sound
 verifiers~\cite{llmmodulo}; LLM judges of hardware schematics show near-zero agreement with human
-raters~\cite{multmodlm}. \sys{} keeps this split, but we find that LLM guidance is invisible when its choices lie inside
-the solver's search space and the objective cannot see them. The LLM therefore writes a validated designer intent
-(functional groups, mirror pairs, symmetry axes, stacking/cascade relations, port sides, label nets), executable skills
-repair intents that violate textbook conventions, a compiler turns the intent into solver proposals and a
-reference-free designer objective, and a Reviewer's edits are kept only if the verifier accepts them.
+raters~\cite{multmodlm}. We keep this split (the LLM proposes, a verifier decides) and test, with matched non-LLM
+controls, what the proposals add.
 
 \paragraph{Evaluating drawings against references.}
 To our knowledge, Schemato is the only netlist-to-schematic work that scores its output against the human-drawn
@@ -41,7 +36,6 @@ images to netlists and are evaluated on the recovered netlist, not on arrangemen
 par with the best human layouts in a blinded study~\cite{hola}, and Bridgeman and Tamassia found relative-position and
 nearest-neighbor measures closer to human similarity judgments than Hausdorff distance or clustering
 measures~\cite{bridgeman02}, in line with orthogonal ordering as a model of the mental map~\cite{misue95}. Because a
-circuit has no unique correct drawing~\cite{multmodlm}, ALIGN-Ref scores placement relationally against nine
-double-annotated designer drawings of ALIGN-public circuits~\cite{align}, using Kendall $\tau_b$ on device
-order~\cite{kendall45}, row/column ARI~\cite{hubert85}, mirror-pair recall, port sides and label-net F1, each reported
-with chance and ceiling levels.
+circuit has no unique correct drawing~\cite{multmodlm}, ALIGN-Ref scores placement relationally, with rank
+correlation~\cite{kendall45} and partition agreement~\cite{hubert85}, against designer drawings of ALIGN-public
+circuits~\cite{align}.

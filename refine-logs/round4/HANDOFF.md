@@ -1,0 +1,181 @@
+# Round 4 handoff record (read this first when taking over)
+
+Maintained by the round-4 executor (Claude Opus 5.5, Claude Code). Last update: 2026-10-18 (local time; the
+experiment server clock is ~13 h ahead). Every change of this round is listed in §8 with its reason; keep appending.
+
+**中文摘要（给用户）**：本轮（第 4 轮）目标见 `GOAL.md`。我们建立了设计师参考集 ALIGN-Ref（9 个电路的设计师原图，
+由 LLM 代理双标注+裁决，**不是人工标注**，需人工抽查）和设计师一致度指标 DF；诊断了旧版 LLM 无效的原因（H1/H2）；
+重新设计了 LLM 的角色（设计意图 → 校验 → 技能 → 编译成求解器提案 + 无参考设计师目标），并保持每张图都通过证书和
+独立的 xschem/Netgen 检查。2026-10-18 起新增：所有内部节点自动标注网络名（蓝色斜体，不参与连接，reverify 会检查
+标注是否标在正确的网络上）。最终实验在服务器上运行中；结果、论文表格和提交在 §6 的待办里。
+
+## 1. Where things are
+
+| What | Where |
+|---|---|
+| Goal (verbatim, governs the round) | `refine-logs/round4/GOAL.md` (also referenced from `CLAUDE.md`) |
+| Pre-registered plan, split, metric amendments | `refine-logs/round4/PLAN.md` |
+| Dated research log (facts; interpretations marked) | `refine-logs/round4/LOG.md` |
+| This handoff | `refine-logs/round4/HANDOFF.md` |
+| Code-reading notes (9 readers + synthesis) | `refine-logs/round4/understand/*.md`, `SYNTHESIS.md` |
+| Literature survey + positioning | `refine-logs/round4/survey/*.md`, `POSITIONING.md` |
+| Raw annotator / adjudicator files | `refine-logs/round4/gt_annotation/*.annotatorN.json` |
+| ALIGN-Ref references (frozen) | `data/raw/align_reference_schematics/` (`images/`, `images_cdb/` + `PROVENANCE.json`, `netlists/`, `annotations/*.json`, `FREEZE.json` sha256, `LICENSE` BSD-3) |
+| Paper draft (round 4) | `paper/r4/` (`main.tex`, `sections/*.tex`, `figs/`, `refs.bib`; build on the server, see §3) |
+| Round-4 LLM intents + ledgers | `results/round4_llm/` (`intents_k`, `intents_nok`, `intents_k_anon`, `anon_inputs/`, `cache/`, `llm_ledger*.jsonl`) |
+| E1 scores of earlier outputs | `results/round4_eval/existing_all/` (all 9 refs), `existing/` (DEV only) |
+| Round-4 tests | `tests/round4/test_r4_designer.py`, `tests/round4/test_net_annotations.py` |
+
+Key modules added this round: `src/n2s/designer_fidelity.py` (DF metric), `src/n2s/intent.py` (intent schema,
+validator, skills S1–S3, rule intent), `src/n2s/designer_objective.py` (reference-free designer cost DC),
+`src/n2s/knowledge/analog_schematic_style.md` (17 textbook rules), `probe/m3/designer_search.py` (intent compiler +
+designer search), `probe/m3/reviewer.py` (gated Reviewer + random/more controls), `src/n2s/net_annotations.py`
+(node names). Round-4 scripts are `scripts/r4_*.py`; server helpers `scripts/server/{setup_seeta.sh,
+restore_eda_seeta.sh, env_seeta.sh, r4_final.sh, r4_summary_config.json}`.
+
+## 2. Environment
+
+* Local hub: `E:\DAC_ANCHOR\Netlist2Schematic` (Windows). Local Python can import `n2s` but has **no OR-Tools**, so
+  placement, the full verifier and most tests run only on the server. Do not compile LaTeX locally (MiKTeX pops up
+  installers); build on the server.
+* Experiment server (since 2026-10-18; the old `lenovo@8.133.245.52` rejects every key): AutoDL container, ssh alias
+  **`n2s-seeta`** (`root@connect.westb.seetacloud.com -p 22098`, key auth installed by the user). Work root
+  `/root/autodl-tmp/n2s`: `repo/` (git remote `seeta`, `receive.denyCurrentBranch=updateInstead`), `runs/`, `logs/`,
+  `tools/` (pinned xschem 3.4.5, Netgen 1.5.272, ngspice 41 restored by `restore_eda_seeta.sh`), `paper_build/`,
+  `cache/llm`. Source `scripts/server/env_seeta.sh` (copied to `/root/autodl-tmp/n2s/env_seeta.sh`) before any run.
+* CPU quota is **16 CPUs** (the machine shows 128): never run more than 6 search jobs at once (2 CP-SAT workers each).
+  Oversubscription (48 workers) made R3b jobs hit their 900 s admission boundary and changed results (LOG.md).
+* LLM: every round-4 call uses `claude-opus-5-5` through the OpenAI-compatible endpoint in the server's
+  `~/.n2s_env` (chmod 600). Keys never go into git, logs, memory or chat. Ledgers record tokens per call.
+* Git remotes: `origin` (GitHub, private), `seeta` (server checkout). Commit only verified changes; push to both.
+  **Do not push to `seeta` while a frozen run is reading the checkout** unless the change is outside its code path
+  (see §4); scratch copies for testing live in `/root/autodl-tmp/n2s/dev*/` (not git).
+* Long jobs: `setsid nohup bash script.sh > logs/x.log 2>&1 < /dev/null &`. When launching over ssh, wrap the
+  background part in `( ... & )` and add a `timeout`, otherwise the ssh call hangs. `pgrep -f <name>` also matches
+  shells whose command line contains the name (this bit us once).
+
+## 3. How to run (commands)
+
+```bash
+# on the server
+source /root/autodl-tmp/n2s/env_seeta.sh && cd /root/autodl-tmp/n2s/repo
+python scripts/r4_score_existing.py --split all                     # E1: score earlier outputs on ALIGN-Ref
+python scripts/r4_pool_dump.py --out RUN --arms anchor_v3_twinE,anchor_v3 --seeds 0,100 --workers 6   # R3b replay
+python scripts/r4_analyze_pools.py --run RUN --split all            # per-candidate DF, oracle, tau, repro
+python scripts/r4_reselect.py --run RUN --intent rules --tag rules --split all   # DC reselection of R3b pools
+python scripts/r4_llm_intent.py --out DIR --variant k [--experience LIB]       # LLM intents (Opus 5.5)
+python scripts/r4_run_designer.py --out RUN --arms "rules,DIR+skills,DIR+skills+e:nosym" --seeds 0,100,200 --workers 6
+python scripts/r4_run_review.py --out RUN --intents DIR --knowledge --skills --workers 4 --seeds 0,100,200
+python scripts/r4_lvs_selected.py --run RUN --out OUT --workers 6     # xschem + Netgen + name-bound check
+python scripts/r4_summarize.py --config scripts/server/r4_summary_config.json --out OUT/summary
+python scripts/r4_score_review.py --run RUN/review --split all
+python scripts/r4_make_tables.py --summary OUT/summary.json --pools RUN_POOLS --designer RUN/designer \
+       --review RUN/review --lvs RUN/lvs_designer/lvs.jsonl RUN/lvs_review/lvs.jsonl --out paper/r4/tables
+OUT=/root/autodl-tmp/n2s/runs/r4_final bash scripts/server/r4_final.sh   # the frozen final evaluation (A..E)
+# paper: copy paper/r4 to /root/autodl-tmp/n2s/paper_build and run `latexmk -pdf main.tex` there
+```
+
+Arm syntax of `r4_run_designer.py`: `<intent>[+flag...]`, intent = `rules` or a folder of intent records; flags
+`skills`, `coax`, `noctrl`, `noprop`, `nolabels`, `jsel`, `dropport`, and `e:<probe flag>` (E3 engine ablation,
+any key of `probe.m3.config.FLAGS`, applied before the context is built).
+
+## 4. Conventions (keep them)
+
+* **Split**: DEV = telescopic_ota, high_speed_comparator, double_tail_sense_amplifier, switched_capacitor_filter
+  (may be inspected); TEST = telescopic_ota_with_bias, current_mirror_ota, cascode_current_mirror_ota,
+  five_transistor_ota, sc_dc_dc_converter (scored only by the frozen final run); no reference = linear_equalizer,
+  variable_gain_amplifier, ring_oscillator. Never tune on TEST; record every amendment in PLAN.md *before* scoring.
+* **Primary arm** (declared 2026-10-18, before any TEST scoring): `LLM intent + skills` (= `intents_k+skills`,
+  knowledge text on, designer-objective selection, intent proposals added to the control's, intent labels, coaxial
+  off, `label_port='keep'`). Every other arm is secondary/ablation.
+* **Frozen final run**: commit `52910b8`, launched with `scripts/server/r4_final.sh`, seeds 0/100/200, ≤ 6 jobs. The
+  server checkout was later moved to `8da878f` (exporter fix + name-bound LVS + paper only: phases A–D unaffected,
+  phase E uses the fixed exporter; documented in LOG.md). Post-freeze additions (E3 engine ablation arms, node
+  names, reverify fixes, analysis scripts) are separate and must not alter frozen arms.
+* **Statistics**: average seeds per circuit first; compare arms on per-circuit means; circuit bootstrap 95% CI and
+  exact Wilcoxon on the nine circuits only (n = 4 or 5 cannot reach p < 0.05; report signs there).
+* **Correctness claims**: "verified" = the project certificate (`pipeline.evaluate`, profile r3) on the saved
+  bytes; "independent check" = `scripts/r4_native_lvs.py` (drawing → own attributes → xschem → Netgen vs the
+  original deck + name-bound comparison). `n2s.reverify` is the file-level re-verification tool (now also checks
+  node names). Never relabel one as the other.
+* **Writing**: no number in the paper is typed by hand (use `r4_make_tables.py`); every claim must point to LOG.md,
+  a results file or code. Ultracode/ARIS: reviewer = Opus 5.5 subagent fed file paths only.
+
+## 5. State of the experiments (update as they finish)
+
+* DONE `runs/r4_final` (frozen): all phases, 0 failed jobs. Results copied to `results/round4_final/`
+  (`summary.md/json`, `robustness.*`, `tables/`, `existing_all/`, `reselect_rules.csv`, `r4_pools_jobs.csv`); facts in
+  LOG.md "final evaluation results". Headline: rule intent 0.614 vs R3b 0.544 (+0.070, p = 0.023); primary LLM arm
+  0.575 (null vs rule intent); Reviewer null on DF; names removed: rules drop, LLM does not.
+* DONE `r4_after.sh` (R3b seed 200) and `r4_after2.sh` (DC reselection, summary, Reviewer scoring, tables).
+* RUNNING/QUEUED (server, chained, post-freeze, use `dev2/` = runner with `e:` flags + frozen `repo/src`):
+  `r4_after3.sh` E3 engine ablations → `runs/r4_e3` (`AFTER3_DONE`); `r4_after4.sh` intent-sampling variance (two
+  temperature-1 Opus intents per circuit, primary arm) → `runs/r4_var` (`AFTER4_DONE`); `r4_after5.sh` rule-intent
+  attribution (`rules+jsel`, `rules+noprop`) → `runs/r4_rulesabl` (`AFTER5_DONE`). Logs in `/root/autodl-tmp/n2s/logs/`.
+  When done: `r4_analyze_pools.py --split all` is already run by each script; add the arms to a summary config
+  (labels vs the primary arm / rule intent), regenerate tables, replace the red `\tbd` text in
+  `paper/r4/sections/results.tex`.
+* Tests: full suite on the post-freeze code = 144 failed / 1423 passed, identical failing set to the frozen code
+  (144 failed / 1418 passed; all legacy/skeleton tests outside the curated acceptance selection); the 5 new
+  node-name tests pass. Curated acceptance (`scripts/server/verify_round3b.sh`) on the changed code: see LOG.md.
+* Do NOT push to `seeta` until `AFTER5_DONE`: the queued runs import `repo/src` through `dev2/src`.
+
+## 6. Open tasks (in order)
+
+1. DONE: final run, seed-200 replay, summary/tables, robustness, review verification, paper rewrite (paper now
+   headlines designer-aware search; LLM study reported as null with the H4 nuance).
+2. Wait for `AFTER3_DONE` / `AFTER4_DONE` / `AFTER5_DONE`; summarize E3 (delta of each engine flag vs the primary
+   arm), the intent-sampling spread and the rule-intent attribution; fill the three red `\tbd` sentences; recompile
+   (must stay 6 pages + references).
+3. Export the round-4 deliverables with node names through `junctions.write_presentation` (rule-intent arm, seed 0,
+   all twelve circuits) and check each with `reverify` + the native check; put them in `results/round4_final/
+   deliverables/` and point the README gallery to them.
+4. Update README/PROJECT_STATUS round-4 sections; commit; push origin, then seeta after AFTER5_DONE.
+5. Ask the user (a human) to audit the ALIGN-Ref overlays (`data/raw/align_reference_schematics/overlays/`) before
+   submission; the paper says the audit is pending.
+
+## 7. Known limitations (do not hide them)
+
+* ALIGN-Ref annotations were produced by Claude Opus 5.5 agents (two annotators + adjudicator per drawing), the same
+  model family as the method's LLM; agreement measures LLM-to-LLM consistency. Needs a human spot check.
+* Nine references, one independent second drawing (current-mirror OTA family); DEV circuits were seen in design.
+* The LLM intent cannot change rails, stages or hard pairs (they come from the recognizer); H3 remains open.
+* The intent validator does not check relation consistency (cycles) and silently drops rail label nets.
+* DF averages the defined terms only (label F1 undefined on 3 references when nothing is labelled; DC-DC has 5 terms).
+* No Virtuoso / real PDK; native check uses generic device classes.
+
+## 8. Changelog of this round (newest last)
+
+* 2026-10-18 — server replaced (`n2s-seeta`), environment restored, R3b baseline reproduced (LOG.md).
+* 2026-10-18 — ALIGN-Ref built, annotated, frozen; DF metric with two pre-TEST amendments (PLAN.md).
+* 2026-10-18 — E1/E2 diagnosis; intent / skills / compiler / designer objective / Reviewer implemented; E4 DEV pass.
+* 2026-10-18 — E5 native check: lost-port defect → `Repr.label_port='keep'`; xschem unnamed-ground export bug fixed.
+* 2026-10-18 — configuration frozen at `52910b8`; final run launched; R3b deliverables checked (8/48 interface defects:
+  SC filter 4/4 and telescopic-with-bias 2/4 outputs, VGA 2/4 inputs; connectivity correct in all 48).
+* 2026-10-18 — paper draft `paper/r4` (Fig. 1 layout fixed; Table I overflow fixed; method text aligned with the
+  frozen configuration: coaxial composition off, S2 two-colouring rule).
+* 2026-10-18 — `scripts/r4_make_tables.py` (tables and macros from the summary JSON), `scripts/r4_score_review.py`,
+  `scripts/server/r4_summary_config.json`; qualitative figure panels `paper/r4/figs/dtsa_*` + `figs/qual.tex`.
+* 2026-10-18 — primary arm declared before TEST scoring (§4; PLAN.md amendment).
+* 2026-10-18 — independent review of the draft (Opus 5.5 reviewer) and a 6-agent verification workflow of its claims;
+  verdicts recorded in LOG.md.
+* 2026-10-18 — `scripts/r4_run_designer.py`: `e:<flag>` engine-ablation arms (E3); existing arms unchanged.
+* 2026-10-18 — **node names** (user/mentor request): `src/n2s/net_annotations.py` names every internal wired net
+  (text cell, role `annot`, `n2s_annot=net`; never connectivity); draw.io writer and SVG renderer style them blue
+  italic; `junctions.write_presentation` (the production display copy written by `run_arrangement`) adds them after
+  the existing ≥3-pin junction labels and checks them; on 36 real drawings 307/308 internal nets named, all still
+  verified and fully visible, DF inputs unchanged.
+* 2026-10-18 — `reverify` fixes: (a) `stored_device` now restores `n2s_kind_source` — before, every ALIGN deck with
+  heuristic MOS kinds (models `n`/`p`) gave a false `VisibleTextMismatch` (30 of 36 tested files, including the
+  frozen R3b deliverables, which the certificate had correctly verified); (b) node-name check
+  (`NetAnnotationMismatch`, `NetAnnotationDetached`, new error codes in `verdict.py`) using the device-name-pinned
+  net correspondence; (c) `binding._view_from_schematic` no longer reports typed text cells as `UntypedText`.
+* 2026-10-18 — final evaluation finished; results in `results/round4_final/` (summary, robustness, tables); paper
+  `paper/r4` rewritten around the results (title "Designer-Aware Search"; ALIGN-Ref annotator disclosure; chance |tau_x|
+  0.19; ceiling 0.82 with the port map, one circuit; LLM reach, validator and diagnosis numbers corrected; Reviewer and
+  LLM nulls reported; residual risk 504/504 name-bound).
+* 2026-10-18 — `scripts/r4_robustness.py` (12 alternative DF definitions + targeted/position split),
+  `scripts/r4_score_existing.py` ceiling port map (`CEILING_PORTS`), `scripts/r4_llm_intent.py --temperature --sample`
+  (defaults reproduce the frozen cache keys), `scripts/r4_annotation_overlays.py` (human audit overlays),
+  `scripts/r4_make_tables.py` primary-arm label.
+* 2026-10-18 — post-freeze runs queued: E3 (done), intent-sampling variance, rule-intent attribution.

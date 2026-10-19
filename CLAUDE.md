@@ -7,6 +7,10 @@ and recent literature, diagnose why LLM-free ≈ LLM-intent, ablate every compon
 ground truth and reference-based metrics, test expert knowledge / Designer–Reviewer feedback only where it gives a
 verifiable gain, run a bounded ALIGN-public/examples experiment, keep strict electrical verification, and sync
 local/server/GitHub. LLM calls in this round use `claude-opus-5-5`. Round-4 records live in `refine-logs/round4/`.
+**Taking over? Read `refine-logs/round4/HANDOFF.md` first** (environment, server `n2s-seeta`, conventions, run state,
+open tasks, changelog). Keep its §5/§6/§8 current after every step; LOG.md holds the dated facts.
+Generated drawings name every internal node (`src/n2s/net_annotations.py`, checked by `n2s.reverify`); keep this
+in every new output path (the production display copy `junctions.write_presentation` already does it).
 The section below is the previous (R3b) request and is retained as history.
 
 ## Previous work (2026-10-15)

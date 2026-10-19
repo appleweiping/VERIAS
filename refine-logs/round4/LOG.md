@@ -109,3 +109,91 @@ Goal: `refine-logs/round4/GOAL.md`. Entries are dated facts; interpretations are
   telescopic OTA with bias); the internal certificate accepted these files; (c) Netgen-only verdicts without a
   connectivity error (CTLE against its hierarchical deck, VGA's four identical gain cells, SC DC-DC parameter
   expressions), resolved by the name-bound comparison.
+## 2026-10-18 — internal review of the draft and verification of its claims
+
+* An Opus 5.5 reviewer (file paths only) reviewed `paper/r4`; a 6-agent workflow then checked each claim against the
+  code, the logs and the server outputs. Confirmed (paper text being corrected; numbers are facts):
+  * ALIGN-Ref annotators and adjudicators were Claude Opus 5.5 agents (two workflow runs, 22 annotator + 11
+    adjudicator agents, files written 14:41-15:31, freeze 16:05), not humans; same prompt, netlist and circuit
+    notes per drawing; no annotator read the other's file. Agreement was computed by the adjudicator agent with
+    drawing-specific tolerances. Pixel re-measurement is recorded for 7 drawings. Must be disclosed; human spot
+    check pending.
+  * Chance level under random slots: tau_y and both ARIs ~0 (means -0.002, 0.002, -0.006), but |tau_x| is not
+    (0.11-0.33 per circuit, mean 0.19); DF_pos chance 0.045 (0.03-0.08).
+  * Ceiling (Generalized_Testbenches cm_ota vs ALIGN current-mirror OTA): 10/12 devices, label F1 undefined (6
+    terms), DF 0.698 with port_side 0.00 because port names (vn/vp/vout/ibias vs vinn/vinp/voutp/id) were not mapped;
+    with the connectivity-derived port map port_side 0.75 and DF 0.82. On this circuit R2 rules 0.67, R3b 0.62.
+    The CDB SC-filter "ceiling" is a relabelled copy (scores 1.00) and is not a ceiling.
+  * The LLM intent cannot change rails, stages or hard pairs: in the 324 frozen LLM-intent rows intent rails differ
+    from the recognizer's in 108 (all rows of 4 circuits) and never reach generation; of 1818 intent pairs 1188 are
+    recognizer pairs, 0 were added, 630 act only in the designer cost; the compiler drops 822/1269 relations; the
+    selected drawing descends from an intent-compiled arrangement in 120/324 rows. H3 remains open.
+  * R3b deliverables (E5): name-bound 40/48 pass; the 8 failures are interface-only: SC filter 4/4 (voutp/voutn,
+    outputs), telescopic OTA with bias 2/4 (vout), VGA 2/4 (twinE, inputs vin1/vin2); Netgen vs the original deck:
+    MATCH 30, PIN_MISMATCH 6, MISMATCH 8 (CTLE 4, VGA 4), MATCH_PROPERTY_ERRORS 4 (DC-DC). The certificate accepted
+    the 8 because it requires each port name on the right net (port glyph or label), not a port glyph.
+  * Diagnosis numbers (DEV, 40 pools): tau(J,DF) -0.52..+0.23 (circuit means +0.03, -0.15, -0.13, -0.46);
+    tau(DC,DF) -0.43..+0.21 (means -0.20, -0.20, -0.11, -0.29): DC does not correlate better on average; DC
+    reselection raises selected DF 0.517 -> 0.557 (oracle 0.640), on the comparator and sense amp only. Random plans
+    vs DeepSeek vs control (DEV, 2 seeds): 0.521 / 0.514 / 0.510.
+  * Intent validator: drops/logs unknown names, bad roles/sides, mis-kinded or reused pairs, double grouping,
+    rail conflicts; does NOT check relation consistency (cycles kept), drops rail label nets silently, accepts any
+    net in port_sides; a malformed container fails the whole record.
+* Primary arm declared and E3 re-scoped (PLAN.md amendment, before TEST scoring).
+
+## 2026-10-18 — node names in every drawing; reverify fixes
+
+* User/mentor request: internal nodes must be named in the drawings (before: devices, ports, rails, label nets only;
+  the production display copy named only >=3-pin nodes at junctions; round-4 outputs had no display copy).
+  `src/n2s/net_annotations.py` adds the netlist name of every internal wired net as a non-electrical text cell
+  beside its own wire (blue italic). `junctions.write_presentation` now applies it after the junction labels and
+  checks it with `reverify`.
+* Test on 36 real selected drawings (12 circuits x {rule intent, LLM intent + skills, R3b control}, seed 0): 307 of
+  308 internal nets named (1 without a clear position, reported), every file still verified and fully visible, no
+  new issue, designer-fidelity inputs identical; a node name changed to another net fails (NetAnnotationMismatch),
+  a node name moved away fails (NetAnnotationDetached).
+* Found while testing: `reverify` gave a false VisibleTextMismatch on 30 of the 36 files (and on the frozen R3b
+  deliverables) because `stored_device` dropped `n2s_kind_source`, so its display plan hid the model token that the
+  generator shows on heuristic-kind devices; fixed. The search certificate (`pipeline.evaluate`) was not affected.
+  Also fixed: typed text cells reported as UntypedText by `binding._view_from_schematic`.
+
+## 2026-10-18 — final evaluation results (frozen run r4_final, commit 52910b8; analysis results/round4_final/)
+
+* All phases finished (`FINAL_DONE`), 0 failed jobs: designer arms 360 jobs, Reviewer 36 jobs (108 Opus calls,
+  652k input / 41k output tokens), names removed 72 jobs; R3b replay extended to seed 200 (24 jobs, 0 failures).
+* DF over the nine references (seeds 0/100/200 averaged per circuit; `results/round4_final/summary.md`):
+  R3b control 0.544 (DEV 0.502, TEST 0.577), R3b DeepSeek 0.546; rule intent 0.614 (DEV 0.567, TEST 0.652);
+  LLM intent 0.605; LLM intent + skills (primary arm) 0.575 (DEV 0.572, TEST 0.578); LLM + skills without knowledge
+  0.621; + experience 0.586. Rule intent vs R3b control: +0.070 [0.031, 0.111], 7/1/1, Wilcoxon p = 0.023.
+  Primary arm vs rule intent: -0.039 [-0.104, +0.032], 3/0/6, p = 0.25 (pre-registered decision: the LLM mechanism
+  is not kept as "helpful"; reported as null). All selected drawings certified; 359/360 designer-arm selections fully
+  visible (one J-selection ablation job not).
+* Component ablations of the primary arm (delta to it): - skills +0.029, - knowledge +0.046, - intent proposals
+  -0.010, - intent labels -0.008, - control proposals +0.012, J selection -0.015, + coaxial +0.007, + experience
+  +0.011; none significant.
+* Names removed (H4): rule intent 0.558 (-0.057 vs named, p = 0.055); LLM + skills 0.613; LLM - rules under
+  anonymization +0.056 [-0.004, +0.119], 5/1/3, p = 0.15.
+* Reviewer (36 jobs, mean 5.4 new verified candidates): DF base 0.575, review 0.573, random edits 0.569, more search
+  0.573; review - random +0.004 (2 wins / 2 losses), review - more 0.000; designer cost (12 circuits) base 12.67,
+  review 12.08, random 12.37, more 12.38: the Reviewer optimizes the proxy, not DF.
+* Diagnosis replay on all nine references (seeds 0/100): J-selected 0.543 (control) / 0.545 (DeepSeek) / 0.561
+  (random plans), pool oracle 0.66, designer-cost reselection 0.589 (5 better, 4 equal, 0 worse); tau(J,DF) per pool
+  -0.67..+0.08 (median -0.24), tau(DC,DF) -0.51..-0.08 (median -0.29).
+* Metric robustness (`scripts/r4_robustness.py`, `results/round4_final/robustness.md`): rule intent > R3b under all
+  12 alternative definitions (+0.045..+0.091, >= 5 circuits better); decomposition: rule intent - R3b +0.091 on the
+  three terms the designer cost acts on, +0.053 on the four position terms; LLM + skills vs rule intent +0.042 on the
+  cost-targeted terms but -0.054 on position terms.
+* Independent check of round-4 outputs: 360 designer-arm selections + 144 Reviewer variants, name-bound 504/504,
+  Netgen MATCH 378/504; the rest are CTLE (hierarchical deck), VGA (identical cells), DC-DC (parameter expressions).
+* Ceiling rescored with the connectivity port map: 0.823 (port_side 0.75); same circuit: rule intent 0.781,
+  LLM + skills 0.623, R3b 0.619.
+* Follow-ups queued (post-freeze, bounded): E3 engine-component ablations (`runs/r4_e3`), intent-sampling variance
+  (`runs/r4_var`, two extra temperature-1 intents per circuit), rule-intent attribution (`runs/r4_rulesabl`: rules with
+  J selection; rules without intent proposals).
+* Tests of the post-freeze code (node names, reverify fixes): curated R3b acceptance selection
+  (`scripts/server/verify_round3b.sh`) 997 passed, 2 failed (the two sky130/IHP PDK-symbol tests: PDK xschem libraries
+  not installed, same as the frozen baseline on this server), 7 skipped, 1 xpassed; full `tests/` 1423 passed with the
+  same 146 legacy failures/errors as the frozen code (no new failure).
+* ALIGN-Ref overlays for a human audit: `scripts/r4_annotation_overlays.py` -> `data/raw/align_reference_schematics/
+  overlays/*.png` (device centres/boxes/names, gate-side ticks, port anchors, mirror pairs).
+* E3 engine ablations finished (144 jobs, 0 failures); analysis pending.

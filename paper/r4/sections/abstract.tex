@@ -1,0 +1,16 @@
+\begin{abstract}
+Analog netlists produced by LLM generators, layout flows and schematic readers must be reviewed as schematics, so a
+netlist-to-schematic generator must be exact and must draw the circuit as a designer would. The second requirement
+has not been measured. From designer drawings that ship with ALIGN-public we build ALIGN-Ref, nine digitized and
+adjudicated references, and a placement-level designer-fidelity score (DF). Every exact generator we test, including
+our earlier system with and without its LLM, reaches DF 0.50--0.56, against 0.82 for a second designer drawing of
+one circuit; graph-layout tools stay below 0.1. A replay of the earlier system shows why its LLM guidance was
+invisible: random plans did as well, and the crossing objective could not see the model's choices. We make designer
+decisions explicit: a designer intent (stage grouping and stacking, symmetry, port sides, label nets) is compiled into
+solver proposals and into a reference-free designer cost that selects among certified drawings. At equal budget this
+raises DF from 0.54 to 0.61 (better on 7 of 9 circuits, $p=0.02$); every selected drawing is certified, and all 504
+that we re-netlisted independently with xschem match their source decks under name binding. Whether the intent comes from an LLM matters less than expected: with informative
+net names, an LLM intent, textbook knowledge, executable convention checks, retrieved experience and a verifier-gated
+Reviewer add no fidelity over a rule intent; with names removed, the rule intent loses 0.06 while the LLM intent does
+not.
+\end{abstract}

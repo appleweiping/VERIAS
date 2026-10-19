@@ -1,4 +1,29 @@
-# ANCHOR integration status — 2026-10-16
+# ANCHOR status — round 4 (2026-10-18); the R3b record below is history
+
+**Read `refine-logs/round4/HANDOFF.md` first** (environment, conventions, run state, open tasks, changelog). Goal:
+`refine-logs/round4/GOAL.md`; plan and amendments: `refine-logs/round4/PLAN.md`; dated facts: `refine-logs/round4/LOG.md`.
+
+* **Evaluation.** ALIGN-Ref: nine ALIGN-public circuits with designer drawings, digitized and adjudicated by Claude
+  Opus 5.5 agents (not humans; overlays for a human audit in `data/raw/align_reference_schematics/overlays/`), frozen
+  by hash; designer fidelity DF (`src/n2s/designer_fidelity.py`). Earlier exact outputs reach DF 0.50–0.56; a second
+  designer drawing of one circuit 0.82; ELK/Weave < 0.1.
+* **Method.** Designer-aware search (`probe/m3/designer_search.py`): a designer intent (`src/n2s/intent.py`, rules or
+  LLM) compiled into proposals + a reference-free designer cost (`src/n2s/designer_objective.py`); same budget and
+  certificate as R3b. Frozen final run (`scripts/server/r4_final.sh`, commit `52910b8`, seeds 0/100/200): rule
+  intent DF 0.614 vs R3b 0.544 (+0.070, 7/1/1 circuits, p = 0.023), robust to 12 alternative DF definitions; the
+  pre-declared primary LLM arm (intent + knowledge + skills) 0.575 (null vs rule intent); knowledge, skills,
+  experience and the verifier-gated Reviewer add no DF; with names removed rule intent drops to 0.558 while LLM
+  intent stays at 0.61 (+0.056, p = 0.15). Results: `results/round4_final/`.
+* **Correctness.** All selected drawings certified; independent xschem + Netgen + name-bound check of 504 round-4
+  drawings: 504/504 name-bound, Netgen MATCH 378 (rest: CTLE hierarchy, VGA identical cells, DC-DC expressions). Found
+  and fixed: lost port glyph of labelled port nets (`Repr.label_port='keep'`), xschem unnamed-ground export bug,
+  reverify false VisibleTextMismatch on heuristic-kind decks.
+* **Node names.** Every internal node is named in the drawing (`src/n2s/net_annotations.py`; production display copy
+  `junctions.write_presentation`; checked by `n2s.reverify`: NetAnnotationMismatch / NetAnnotationDetached).
+* **Pending** (HANDOFF §6): E3 engine-ablation summary, intent-sampling variance, rule-intent attribution, named
+  deliverables export, paper `paper/r4` final numbers, human audit of ALIGN-Ref.
+
+# ANCHOR integration status — 2026-10-16 (R3b, historical)
 
 The current user request takes priority over the older research schedule: finish and verify the framework, test
 DeepSeek on a practical representative subset of ALIGN-public/examples, and synchronize local/GitHub/server.
