@@ -10,17 +10,20 @@
   designer drawing of one circuit 0.82; ELK/Weave < 0.1.
 * **Method.** Designer-aware search (`probe/m3/designer_search.py`): a designer intent (`src/n2s/intent.py`, rules or
   LLM) compiled into proposals + a reference-free designer cost (`src/n2s/designer_objective.py`); same budget and
-  certificate as R3b. Frozen final run (`scripts/server/r4_final.sh`, commit `52910b8`, seeds 0/100/200): rule
-  intent (a planned secondary arm) DF 0.614 vs R3b 0.550 (+0.064, 6/2/1 circuits, unadjusted p = 0.047; after the
-  human audit of ALIGN-Ref), positive under 12 alternative DF definitions but larger on the 3 terms the designer cost
-  shares with DF; most of it comes from designer-cost selection (rule intent with J selection 0.581, without intent
-  proposals 0.597). The pre-declared primary LLM arm (intent + knowledge + skills) 0.580: null vs rule intent, +0.03
-  over R3b (p = 0.46), and the null holds for three independent intent samples (0.580/0.602/0.577). Knowledge text,
-  skills, experience and the verifier-gated Reviewer add no DF. With names removed rule intent drops to 0.564
-  (p = 0.11) while one LLM intent sample does not (0.613; +0.049 over rules, p = 0.22, not significant). Engine
-  ablations (E3): gate-side heuristic and pair symmetry are essential (-0.13, -0.11), rail rows help (-0.05), row
-  order and rip-up/reroute
-  keep crossings/visibility, satellite/band decoration shows no effect. Results: `results/round4_final/`.
+  certificate as R3b. Final run (`scripts/server/r4_final.sh`, frozen commit `52910b8`), re-run on 2026-10-19 with
+  port glyphs kept off gate bars (mentor request; `scripts/server/r4_portbar.sh`; frozen results in
+  `results/round4_final/pre_portbar/`), seeds 0/100/200: rule intent (a planned secondary arm) DF 0.626 vs R3b 0.550
+  (+0.076 [0.030, 0.128], 7/2/0 circuits, unadjusted p = 0.016), positive under 12 alternative DF definitions
+  (+0.051..+0.107) but larger on the 3 terms the designer cost shares with DF; most of it comes from designer-cost
+  selection (rule intent with J selection 0.588, without intent proposals 0.609). The pre-declared primary LLM arm
+  (intent + knowledge + skills) 0.588: null vs rule intent (3/1/5, p = 0.31), +0.04 over R3b (p = 0.25), and the null
+  holds for three independent intent samples (0.588/0.601/0.582). Knowledge text, skills, experience and the
+  verifier-gated Reviewer (frozen run, not re-run) add no DF. With names removed rule intent drops to 0.570
+  (p = 0.031) while one LLM intent sample does not (0.617; +0.047 over rules, p = 0.22, not significant). Engine
+  ablations (E3): gate-side heuristic and pair symmetry are essential (-0.14, -0.12), rail rows help (-0.05), row
+  order and rip-up/reroute keep crossings/visibility, satellite/band decoration shows no effect. No selected or
+  candidate drawing of the re-run has a port on a gate bar (0 of 8640; frozen run: 13-15 of 36 selections per arm).
+  Results: `results/round4_final/`.
 * **Correctness.** All selected drawings certified; independent xschem + Netgen + name-bound check of 504 round-4
   drawings: 504/504 name-bound, Netgen MATCH 378 (rest: CTLE hierarchy, VGA identical cells, DC-DC expressions). Found
   and fixed: lost port glyph of labelled port nets (`Repr.label_port='keep'`), xschem unnamed-ground export bug,

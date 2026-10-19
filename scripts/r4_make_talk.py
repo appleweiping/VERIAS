@@ -902,7 +902,7 @@ its predicates are the same ones DF uses, so we report DF separately for those t
     # 18 reviewer -----------------------------------------------------------------------------------------------------
     rv = F["tables"]["review"]
     s = content(prs, "Component 8: the Reviewer (LLM edits, gated)", "probe/m3/reviewer.py; at most 3 rounds and 12 "
-                "new candidates per job", nxt())
+                "new candidates per job; measured on the frozen run (before the gate-bar rule; not re-run)", nxt())
     loop = [("Show", "rendered drawing, block structure, a critic report of violated DC terms"),
             ("Propose", "up to 4 edits per round from a closed vocabulary"),
             ("Gate", "each edit is routed, saved, certified; kept only if the selection key improves")]
@@ -1034,8 +1034,10 @@ is drawn by labels instead of a long wire, you see short named stubs.
             ["Model", "Claude Opus 5.5, temperature 0, one intent per circuit and configuration"],
             ["Arms", "R3b (earlier system, replayed); rule intent; LLM intent variants"],
             ["Primary arm", "LLM intent + knowledge + skills, declared before any TEST scoring"],
-            ["Statistics", "paired over the 9 circuits: bootstrap 95% CI, exact Wilcoxon (unadjusted)"]]
-    table(s, X0, 1.6, XR - X0, [2.4, XR - X0 - 2.4], rows, size=16, row_h=0.6, name="setup", left_cols=(0, 1))
+            ["Statistics", "paired over the 9 circuits: bootstrap 95% CI, exact Wilcoxon (unadjusted)"],
+            ["Re-run", "after the mentor's request (ports off gate bars) all search arms but the Reviewer; byte-identical "
+                       "with the rule off"]]
+    table(s, X0, 1.6, XR - X0, [2.4, XR - X0 - 2.4], rows, size=15, row_h=0.56, name="setup", left_cols=(0, 1))
     notes(s, """
 The setup. Twelve circuits, nine with references. Every arm gets the same budget per job: twenty-four distinct routed
 drawings, at most 256 attempts, 900 seconds. We use three placement seeds per circuit and average them per circuit
@@ -1115,7 +1117,8 @@ p 值 {prim_p:.2f}，不显著，也不比规则意图好。所以提升来自�
               point_colors=["C9D3DE", None, None, None, BLUE], name="attr-chart")
     bullets(s, X0, 5.55, 7.6, 1.3,
             ["Most of the gain: selecting by the designer cost (no new drawings needed)",
-             "Intent proposals add about 0.02"], 15, name="attr-notes")
+             f"Intent proposals add about {rules - at['Rule intent, no intent proposals']['ALL']:.2f}"], 15,
+            name="attr-notes")
     text(s, 8.5, 1.6, 4.25, 0.4, "Robustness of the gain", 18, bold=True, name="rob-head")
     bullets(s, 8.5, 2.1, 4.25, 4.6,
             [f"Positive under all {len(alt)} alternative DF definitions ({sg(min(alt_gain))} to "
@@ -1135,7 +1138,7 @@ than on the position terms, where it is smaller and less consistent. We report b
 """, f"""
 提升从哪里来？柱状图给出了答案。不画任何新图，只是用我们的设计师代价在旧系统 R3b 的候选池里重新挑，一致度就从 {f2(r3b)}
 升到 {f2(dctl['dco'])}。在新搜索内部，如果保留意图生成的方案、但用旧的 J 来挑，是 {f2(at['Rule intent, J selection']['ALL'])}；
-如果保留代价、去掉意图方案，是 {f2(at['Rule intent, no intent proposals']['ALL'])}。所以大部分提升来自代价函数，意图方案大约再加 0.02。
+如果保留代价、去掉意图方案，是 {f2(at['Rule intent, no intent proposals']['ALL'])}。所以大部分提升来自代价函数，意图方案大约再加 {rules - at['Rule intent, no intent proposals']['ALL']:.2f}。
 右边是鲁棒性：在十二种替代的 DF 定义下，提升都是正的。但要谨慎看待：在代价函数和 DF 共用的三项上提升更大，
 在位置相关的几项上提升较小，也不太稳定。论文里两个数都报告了。
 """)
@@ -1228,7 +1231,7 @@ unlucky sample: all three samples are below the rule intent. The knowledge text 
 bit. The interesting part is the orange bars: when we remove every net and instance name except the rails, the rule
 intent drops, because it relies on names like vinp and clk, while the LLM intent does not drop; it is ahead by
 {sg(h4['mean'])}. Two caveats: on nine circuits that is not significant, p equals {h4['p']:.2f}, and it rests on a
-single LLM sample. Also, the whole edge is on the terms the cost shares with DF, {sg(h4_cs)}, and essentially zero on
+single LLM sample. Also, almost all of the edge is on the terms the cost shares with DF, {sg(h4_cs)}, and essentially zero on
 the position terms, {sg(h4_ps)}. So our honest conclusion: on named ALIGN decks the rules already recover these
 decisions; an LLM may help when names do not tell you the roles, but we have not shown it yet.
 """, f"""
@@ -1237,7 +1240,7 @@ decisions; an LLM may help when names do not tell you the roles, but we have not
 对主方法多采样了两次：三次采样全都低于规则意图。知识文本和技能甚至让一致度略微下降。有意思的是橙色这两条：
 把所有网络名和器件名（除了电源）都换掉之后，规则意图会下降，因为它依赖 vinp、clk 这样的名字；而 LLM 意图没有下降，
 领先 {sg(h4['mean'])}。但有两点要注意：九个电路上这不显著，p 等于 {h4['p']:.2f}，而且只基于一次 LLM 采样；
-另外这点优势全部来自代价函数和 DF 共用的那几项，{sg(h4_cs)}，在位置相关的几项上基本为零，{sg(h4_ps)}。
+另外这点优势几乎全部来自代价函数和 DF 共用的那几项，{sg(h4_cs)}，在位置相关的几项上基本为零，{sg(h4_ps)}。
 所以我们如实的结论是：在有名字的 ALIGN 网表上，规则已经能恢复这些决策；当名字不能说明器件作用时，LLM 可能有帮助，
 但我们还没有证明这一点。
 """)
@@ -1262,17 +1265,18 @@ decisions; an LLM may help when names do not tell you the roles, but we have not
     table(s, X0, 1.55, XR - X0, [4.7, 1.5, 3.6, 2.37], rows, size=14, row_h=0.47, name="abl-table", bold_rows=(1,))
     text(s, X0, 6.4, XR - X0, 0.45, f"No change is significant by the Wilcoxon test (smallest p = {min_p:.2f}); "
          "dropping skills or knowledge raises DF slightly.", 14, color=MUTED, name="abl-note")
-    notes(s, """
+    d_sk, d_kn = ab["LLM intent"]["mean"], ab["LLM + skills, no knowledge text"]["mean"]
+    notes(s, f"""
 This table removes or adds one component at a time from the full LLM method. Removing the skills or the knowledge text
-slightly raises fidelity, by about three and five hundredths; their bootstrap intervals exclude zero, but the Wilcoxon
+slightly raises fidelity, by about {d_sk:.2f} and {d_kn:.2f}; their bootstrap intervals exclude zero, but the Wilcoxon
 test is not significant. Removing the intent proposals, the label nets or the control proposals changes almost
 nothing. Switching from the designer cost back to the old J selection costs a little inside this arm, and we saw on the
 previous slides that for the rule intent the designer cost is the main source of gain. Coaxial composition, which shifts
 a stacked block so that its symmetry axis lines up with the block below it, and experience retrieval are neutral.
 Following our pre-registered rule, mechanisms without a clear benefit are reported as null and are not part of the
 recommended configuration.
-""", """
-这张表从完整的 LLM 方法里每次去掉或加上一个组件。去掉技能或知识文本，一致度反而略微上升，大约 0.03 和 0.05；
+""", f"""
+这张表从完整的 LLM 方法里每次去掉或加上一个组件。去掉技能或知识文本，一致度反而略微上升，大约 {d_sk:.2f} 和 {d_kn:.2f}；
 它们的 bootstrap 区间不包含零，但 Wilcoxon 检验不显著。去掉意图方案、标签网络或对照组方案，几乎没有变化。
 在这个方法内部，把设计师代价换回旧的 J 挑选会损失一点；前面几页已经看到，对规则意图来说，设计师代价是提升的主要来源。
 同轴组合，也就是把上下堆叠的块平移、让它的对称轴和主块对齐，以及经验检索，都是中性的。按照我们事先登记的规则，
@@ -1290,12 +1294,16 @@ recommended configuration.
     bar_chart(s, X0, 1.5, 7.6, 5.3, [n for n, _ in eng], [("ΔDF", vals)], ["8FA5BC"], minv=-0.15, maxv=0.05,
               fmt='+0.00;"−"0.00;0.00', point_colors=["C0504D", "C0504D", "E59B4F", None, None, None],
               name="e3-chart", major=0.05)
-    # J of the intact engine on the same 18 jobs (nine circuits): the 'no direction mirror' and 'flat' reruns turned out
-    # to be no-ops in the designer search (LOG.md: every selection equals the frozen primary one, same index and J), so
-    # their J is the intact engine's J on these jobs; the 'Primary' row covers 24 jobs (12 circuits).
-    j_ref = e3["E3: no direction mirror"]["J"]
+    # J of the intact engine on the same 18 jobs as the E3 arms (primary arm, nine reference circuits, seeds 0/100);
+    # the summary's 'Primary' row covers 24 jobs (12 circuits)
+    ref = [float(r["J"]) for r in F["jobs"] if r["arm"].split("/")[-1] == "intents_k+skills" and r["seed"] in ("0", "100")
+           and r["cid"].removeprefix("al_") in SM.DEV + SM.TEST]
+    j_ref = statistics.mean(ref)
     j_ro, j_rr = e3["E3: no row order"]["J"], e3["E3: no rip-up and reroute"]["J"]
     v_ro, v_rr = e3["E3: no row order"]["visible"], e3["E3: no rip-up and reroute"]["visible"]
+    d_gate = -e3["E3: no gate-side heuristic"]["vs_ref_ALL"]["mean_diff"]
+    d_pair = -e3["E3: no mirror symmetry"]["vs_ref_ALL"]["mean_diff"]
+    d_rail = -e3["E3: no rail rows"]["vs_ref_ALL"]["mean_diff"]
     bullets(s, 8.5, 1.6, 4.25, 5.2,
             ["Essential: gate-side heuristic, pair symmetry (all or 8 of 9 circuits worse)",
              "Helpful: rail rows",
@@ -1307,17 +1315,19 @@ recommended configuration.
     notes(s, f"""
 We also ablated the engine itself, removing one component at a time from the primary arm, on the nine reference
 circuits with two seeds. Two components are clearly essential: without the gate-side heuristic fidelity drops by about
-0.13 and every circuit gets worse; without pair symmetry it drops by about 0.11. Rail rows help by about 0.05. Row
-ordering and rip-up-and-reroute do not change fidelity, because fidelity measures placement, but without them the
-crossing-and-label count J goes up from {j_ref:.1f} to almost 10 and some text gets hidden, so we keep them for
+{d_gate:.2f} and every circuit gets worse; without pair symmetry it drops by about {d_pair:.2f}. Rail rows help by
+about {d_rail:.2f}. Row ordering and rip-up-and-reroute do not change fidelity, because fidelity measures placement,
+but without them the crossing-and-label count J goes up from {j_ref:.1f} to {j_ro:.1f} and {j_rr:.1f}, and some text
+gets hidden, so we keep them for
 readability. The satellite and band rule, which attaches small blocks beside a host block and moves some blocks into
 top or bottom bands, showed no measurable effect, so it is a candidate for removal. Two more flags, the direction mirror
 and the flat placer, turned out to have no effect at all in the new search, the drawings were identical, so we could
 not test them and we do not report them as results.
 """, f"""
 我们也对引擎本身做了消融，在九个参考电路、两个随机种子上，每次从主方法里去掉一个组件。有两个组件明显是必需的：
-去掉栅极朝向规则，一致度下降约 0.13，而且每个电路都变差；去掉配对对称，下降约 0.11。电源行带来约 0.05 的提升。
-行排序和拆线重布不改变一致度，因为一致度只衡量布局，但去掉它们之后，交叉加标签的计数 J 从 {j_ref:.1f} 升到接近 10，
+去掉栅极朝向规则，一致度下降约 {d_gate:.2f}，而且每个电路都变差；去掉配对对称，下降约 {d_pair:.2f}。电源行带来约
+{d_rail:.2f} 的提升。行排序和拆线重布不改变一致度，因为一致度只衡量布局，但去掉它们之后，交叉加标签的计数 J 从 {j_ref:.1f}
+升到 {j_ro:.1f} 和 {j_rr:.1f}，
 部分文字还会被遮挡，所以为了可读性保留。卫星和带状规则，也就是把小器件块挂在主块旁边、把一些块放进上下带的规则，
 没有可测的效果，可以考虑删掉。另外两个开关，方向镜像和平铺布局，在新搜索里根本没有起作用，生成的图完全一样，
 所以我们没法测试它们，也不把它们当作结果报告。

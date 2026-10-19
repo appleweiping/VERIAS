@@ -284,3 +284,27 @@ Goal: `refine-logs/round4/GOAL.md`. Entries are dated facts; interpretations are
   the reviewed text and the same data sources. Checks: `validate.py` passes, every slide rendered and inspected, no
   stale cross-references in the notes. A second multi-agent review was started and stopped at the user's request for
   speed (no findings had been returned); the 37-slide build is kept beside it.
+* Later the same day the user preferred the 37-slide talk; the generator and deck were restored to it.
+
+## 2026-10-19 — gate bars drawn straight (mentor request); all search arms re-run
+
+* Request (user screenshot, telescopic_ota_with_bias): the circled gate connection between m15 and m12 must be one
+  straight horizontal wire. Cause: input port d1 was placed on that row between the facing gates (realize.add_port
+  anchors at the leftmost pin that exits left; _place_port tries the pin's own row first), so the router detoured m15's
+  gate wire. Frozen run: the pattern is common - with the refined detector 13-15 of 36 selected drawings per main arm
+  and 5 of 12 deliverables (11 bars: telescopic OTA x3, cascode OTA x4, CTLE x2, DTSA CLK_B, telescopic w/ bias d1).
+* Fix `Repr.port_bar` (realize._bar_corridors), on in the round-4 runners; off reproduces the frozen run. New server
+  `n2s-seeta2` (same 16-CPU quota, same pinned ortools 9.15.6755 / xschem 3.4.5 / Netgen 1.5.272): phase 0 REPRO_OK.
+* Re-run `runs/r4_portbar` (designer 10 arms x 36, anon 2 x 36, rulesabl 2 x 27, var 2 x 36, E3 6 x 18; Reviewer and
+  R3b not re-run): 0 of 8640 candidate drawings with a port on a gate bar. Telescopic OTA with bias, rule intent s0:
+  same selected candidate (13) and placement, the m15-m12 bar is straight and d1 joins it from above with a stub.
+* Numbers (nine references, seeds averaged): rule intent 0.626 (DEV 0.575, TEST 0.666) vs R3b 0.550, +0.076
+  [0.030, 0.128], 7/2/0, p = 0.016 (TEST 3/2/0); robustness +0.051..+0.107 over 12 definitions (>= 5 circuits better),
+  cost-shared terms +0.107 (6/3/0), position terms +0.053 (4/2/3, p = 0.47). Primary arm 0.588 (vs rule -0.038, 3/1/5,
+  p = 0.31; vs R3b +0.038, 4/3/2, p = 0.25); LLM intent 0.617; no knowledge 0.627; experience 0.592; samples
+  0.588/0.601/0.582. Attribution: J selection 0.588, no intent proposals 0.609. H4: rules 0.570 (vs named -0.055,
+  p = 0.031), LLM 0.617, LLM - rules +0.047 [-0.021, 0.115], 5/2/2, p = 0.22 (cost-shared +0.097, position +0.008).
+  Ablations within the primary arm: - skills +0.029, - knowledge +0.039 (Wilcoxon p 0.13, 0.16). E3: gate side
+  -0.136 (9/9 worse, p = 0.004), pair symmetry -0.117 (8/9, p = 0.012), rail rows -0.048; row order / rip-up J 8.5 ->
+  9.8 / 10.1 (nine circuits), fully visible 89% / 94%. Current-mirror OTA rule intent s0: different candidate, DF 0.85
+  (was 0.78). LVS 504/504 name-bound, Netgen MATCH 378; node names 304/305 on 36 drawings, 0 regressions.

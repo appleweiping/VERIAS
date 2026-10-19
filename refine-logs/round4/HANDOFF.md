@@ -129,6 +129,15 @@ any key of `probe.m3.config.FLAGS`, applied before the context is built).
   LOG.md "final evaluation results" and "human audit". Headline after the audit: rule intent 0.614 vs R3b 0.550
   (+0.064, 6/2/1, p = 0.047); primary LLM arm 0.580 (null vs rule intent); Reviewer null on DF; names removed: rules
   drop, LLM does not (n.s.). Pre-audit outputs: `results/round4_final/pre_audit/`.
+* **CURRENT RESULTS (2026-10-19): `runs/r4_portbar` (port glyphs off gate bars, mentor request) replaced the frozen
+  ones in `results/round4_final/`; the frozen ones are in `results/round4_final/pre_portbar/`.** Rule intent 0.626 vs
+  R3b 0.550 (+0.076 [0.030, 0.128], 7/2/0, p = 0.016); primary arm 0.588 (vs rule 3/1/5, p = 0.31; vs R3b +0.038,
+  p = 0.25); names removed: rules 0.570 (p = 0.031), LLM 0.617 (LLM - rules +0.047, p = 0.22). All 504 drawings
+  name-bound, Netgen MATCH 378; 304/305 node names; 0 of 8640 candidates with a port on a gate bar. The Reviewer and
+  R3b were not re-run. Paper, TEST deck and 37-slide talk use these numbers. Server data: `n2s-seeta2`
+  `/root/autodl-tmp/n2s/{runs/r4_portbar, results_r4_portbar}`, archived to
+  `E:\DAC_ANCHOR\local_archive\round4_portbar_runs_2026-10-19.tar.gz` (80 MB, sha256
+  0b6783aa9b0e8a78ba3278b83c2c486ad1ee5c5416241968503da06b983b111b; runs/r4_portbar, results_r4_portbar, logs).
 * DONE `r4_after.sh` (R3b seed 200) and `r4_after2.sh` (DC reselection, summary, Reviewer scoring, tables).
 * DONE (post-freeze, bounded; `dev2/` runner + frozen `repo/src`): E3 engine ablations (`runs/r4_e3`,
   `results/round4_final/e3_summary.md`), intent-sampling variance (`runs/r4_var`, `var_summary.md`), rule-intent
@@ -257,3 +266,10 @@ display copy with node names (`junctions.write_presentation`). Use LLM intent wh
   re-run with the fix by `scripts/server/r4_portbar.sh` into `runs/r4_portbar` (configs `r4_portbar_*_config.json`;
   phase 0 first checks that `rules+noportbar` reproduces two frozen jobs byte for byte). R3b pools and the Reviewer
   (needs new LLM calls) are not re-run.
+  **Done the same day:** phase 0 REPRO_OK (both jobs identical in all 24 candidate hashes and the selection); all
+  phases finished without errors; follow-up `scripts/server/r4_portbar_after.sh` (tables, node-name check) and
+  `scripts/server/r4_portbar_deliverables.sh` (12/12 deliverables verified, re-verified, name-bound; DTSA panels).
+  Detector refined (skips pairs with another device between them: no straight bar possible, e.g. current-mirror OTA
+  vbiasnd between m11 and m10). Results swapped into `results/round4_final/` (see §5), paper numbers/tables updated
+  (+ setup disclosure, method clause; still 6 pages + references, built on n2s-seeta2 with apt TeX Live), talk and TEST
+  deck regenerated with every example value read from files (talk router card and setup table mention the rule).
