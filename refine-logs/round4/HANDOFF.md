@@ -199,3 +199,12 @@ display copy with node names (`junctions.write_presentation`). Use LLM intent wh
   extra-instance guard (504/504 re-checked); launchers in scripts/server/; README/PROJECT_STATUS/CLAUDE.md wording.
 * 2026-10-18 - human audit of ALIGN-Ref applied (4 corrections; scripts/r4_apply_audit.py; re-frozen), all scores
   recomputed (scripts/server/r4_rescore.sh), paper and status docs updated (rule intent vs R3b +0.064, p = 0.047).
+* 2026-10-19 - server data backed up locally before shutdown: `E:\DAC_ANCHOR\local_archive\round4_server_runs_2026-10-19.tar.gz`
+  (128 MB, sha256 76adba71b99ca616476fe0e3b3560b283c06c5622c3d54983ce07487183a8669; runs/, logs/, cache/, results_r4/,
+  render folders, launcher copies; no key files). Everything else needed is in git. To resume on a new server:
+  clone the repo, `scripts/server/setup_seeta.sh` + `restore_eda_seeta.sh`, unpack the archive into the work root
+  (`/root/autodl-tmp/n2s`), recreate `~/.n2s_env` (API key, chmod 600) by hand.
+* 2026-10-19 - slides of the five TEST circuits (netlist left, generated schematic right, detail slide for the
+  36-device circuit, summary table): `scripts/r4_make_slides.py` -> `E:\DAC_ANCHOR\slides\Netlist2Schematic_R4_TEST_examples.pptx`
+  (local slides folder; 3000 px renders in `results/round4_final/deliverables_rules_s0/png3000/`; rebuild with
+  `python scripts/r4_make_slides.py --jobs <designer analysis jobs.csv> --img-dir results/round4_final/deliverables_rules_s0/png3000 --out DECK.pptx`).
