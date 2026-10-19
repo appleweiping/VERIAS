@@ -13,10 +13,11 @@ from n2s.reverify import reverify
 
 FV4 = "/root/autodl-tmp/n2s/repo/results/round3b_final/formal_v4/inputs"
 OUT = Path(sys.argv[1])
+RUN = sys.argv[2] if len(sys.argv) > 2 else "/root/autodl-tmp/n2s/runs/r4_final/designer"   # designer run to check
 OUT.mkdir(parents=True, exist_ok=True)
 jobs = []
-for pat in ("/root/autodl-tmp/n2s/runs/r4_final/designer/*__rules__s0",
-            "/root/autodl-tmp/n2s/runs/r4_final/designer/*intents_k+skills__s0",
+for pat in (f"{RUN}/*__rules__s0",
+            f"{RUN}/*intents_k+skills__s0",
             "/root/autodl-tmp/n2s/runs/r4_pools/*__anchor_v3_twinE__s0"):
     jobs += sorted(glob.glob(pat))
 

@@ -832,7 +832,9 @@ merge：应该共用一条轴的组放进同一个 CP-SAT 块，所以它们真�
           "wire length"], fill=BOX, name="place", body_size=16)
     card(s, X0 + 4.1, 1.6, 3.9, 3.5, "Grid A* router",
          ["rip-up and reroute", "no four-way junctions", "no crossing at a node",
-          "labels where a wire would be worse"], fill=BOX, name="route", body_size=16)
+          "labels where a wire would be worse",
+          "ports kept off gate bars: mirrored gates joined by one straight wire"], fill=BOX, name="route",
+         body_size=15)
     card(s, X0 + 8.2, 1.6, 3.97, 3.5, "Certificate on the saved file",
          ["write draw.io, read it back", "devices and nets match the source under name binding",
           "models, sizes, expressions preserved", "every port name shown on its own net"], fill=GREEN, name="cert",
@@ -844,13 +846,16 @@ merge：应该共用一条轴的组放进同一个 CP-SAT 块，所以它们真�
 Component six is the engine that actually draws. Each block is placed by a CP-SAT model whose constraints encode
 analog conventions: current flows from supply at the top to ground at the bottom, matched pairs are hard mirror
 images, stacks are aligned, and wire length is kept short. A grid A star router connects the pins with rip-up and
-reroute, never creating four-way junctions or crossings at a node. The most important piece is the certificate: every
+reroute, never creating four-way junctions or crossings at a node. Following our mentor's comment, a port terminal is
+never placed on a gate bar, so the gates of a mirrored pair are joined by one straight horizontal wire and the port
+joins it from above or below. The most important piece is the certificate: every
 candidate is written to a draw.io file, read back from that saved file, and compared with the source netlist device by
 device and net by net, including models, sizes and parameter expressions. A drawing that fails is never selected. Every
 method in our comparisons gets exactly the same budget: twenty-four distinct routed drawings.
 """, """
 第六个模块是真正画图的引擎。每个块用 CP-SAT 模型来布局，约束里写的就是模拟电路的画法习惯：电流从上面的电源流到下面的地，
 匹配对必须严格镜像，堆叠要对齐，连线尽量短。网格 A 星布线器负责连线，支持拆线重布，不会产生四条线交汇的连接点，也不会在节点上交叉。
+按照导师的意见，端口不会放在栅极连线上，所以镜像对的两个栅极由一条笔直的水平线相连，端口从上方或下方接到这条线上。
 最重要的是证书检查：每个候选都先写成 draw.io 文件，再从保存的文件读回来，和源网表逐个器件、逐个网络比对，
 包括模型、尺寸和参数表达式。没通过的图永远不会被选中。在所有对比实验里，每种方法的预算完全一样：二十四张不同的布线结果。
 """)
