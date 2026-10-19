@@ -56,6 +56,21 @@ def test_port_leaves_the_gate_bar_free():
     assert not _port_cells(new) & corridor
 
 
+def test_no_room_off_the_bar_still_places_the_port():
+    """When every position off the bar is taken, the port still gets its terminal (on the bar, as before): a port
+    drawn only as a label would drop the subcircuit pin (the R3b interface defect)."""
+    from n2s.realize import _bar_corridors, _place_port
+    from n2s.schematic import Schematic
+    ts = _terms()
+    corridor = _bar_corridors(ts, set())
+    old = _place_port(Schematic("old"), ts[1], "d1", "L", set(), set())
+    free = _port_cells(old) | corridor            # the only room left is the old spot on the bar
+    taken = {(x, y) for x in range(0, 80) for y in range(90, 140)} - free
+    assert _place_port(Schematic("off_bar"), ts[1], "d1", "L", set(), taken | corridor) is None
+    fallback = _place_port(Schematic("fallback"), ts[1], "d1", "L", set(), taken)
+    assert fallback is not None and (fallback.x, fallback.y) == (old.x, old.y)
+
+
 def test_default_keeps_rounds_2_and_3_unchanged():
     from n2s.config import Repr, profile
     assert Repr().port_bar is False

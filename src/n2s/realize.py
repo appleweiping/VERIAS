@@ -516,10 +516,14 @@ def realize(c: Circuit, pl: Placement, st: Structures, label_nets=(), port_nets=
             post_name.append(net)
             return
         psym = LIB[PORT_DIR.get(port_dir.get(net), "port")]
-        pav = avoid(net)
-        if getattr(rep, "port_bar", False):         # round 4: keep the net's gate bars free of its port terminal
-            pav = pav | _bar_corridors(ts, blocked)
-        pinst = _place_port(sch, anchor, net, side, blocked, pav, sym=psym)
+        bars = _bar_corridors(ts, blocked) if getattr(rep, "port_bar", False) else set()
+        pinst = None
+        if bars:                                    # round 4: keep the net's gate bars free of its port terminal
+            pinst = _place_port(sch, anchor, net, side, blocked, avoid(net) | bars, sym=psym)
+            if pinst is None:                       # no room off the bar: a terminal on it beats losing the port pin
+                sch.meta.setdefault("port_on_bar", []).append(net)
+        if pinst is None:
+            pinst = _place_port(sch, anchor, net, side, blocked, avoid(net), sym=psym)
         if pinst is not None:
             if port_dir.get(net):
                 pinst.attrs["n2s_dir"] = port_dir[net]
