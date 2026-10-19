@@ -36,6 +36,7 @@ def main():
     ap.add_argument("--arm-suffix", required=True)
     ap.add_argument("--seed", type=int, default=0)
     ap.add_argument("--out", required=True)
+    ap.add_argument("--inputs", default=str(FV4 / "inputs"), help="folder of the original decks (<circuit>.sp)")
     a = ap.parse_args()
     out = Path(a.out)
     out.mkdir(parents=True, exist_ok=True)
@@ -46,7 +47,7 @@ def main():
             continue
         cid = row["cid"]
         name = cid.removeprefix("al_")
-        deck = FV4 / "inputs" / f"{name}.sp"
+        deck = Path(a.inputs) / f"{name}.sp"
         c = load_item(deck)["circuit"]
         src = jd / f"cand_{row['selected_idx']:03d}.drawio"
         sch = read_drawio(src.read_text(encoding="utf-8"), cid)
@@ -57,10 +58,11 @@ def main():
         cairosvg.svg2png(url=str(svg), write_to=str(dst.with_suffix(".png")), output_width=1400,
                          background_color="white")
         try:
-            nat = check(str(dst), cid, out / "native")
+            nat = check(str(dst), cid, out / "native", deck=deck)
         except Exception as e:  # noqa: BLE001 - recorded, never hidden
             nat = {"xschem": "EXCEPTION", "error": f"{type(e).__name__}: {e}"}
         rec = {"circuit": name, "arm": row["arm"], "seed": a.seed, "source_drawing": str(src),
+               "n_devices": len(c.devices),
                "presentation_ok": rep["presentation_ok"], "verified": rep["after"]["verified"],
                "visible_full": rep["after"]["visible_full"],
                "node_names": len((rep.get("node_names") or {}).get("placed", {})),

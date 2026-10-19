@@ -128,14 +128,15 @@ def name_bound(c_src, xs_text: str) -> dict:
             "n_named_in_xschem": sum(nm.inst.get(d.name, N.emit_name(d, "xschem")).lower() in xs for d in c_src.devices)}
 
 
-def check(drawing: str, cid: str, out: Path) -> dict:
+def check(drawing: str, cid: str, out: Path, deck: str | Path | None = None) -> dict:
+    """deck: the original input deck (default: the fixed twelve's formal_v4 input of `cid`)."""
     from n2s.drawio import read_drawio
     from n2s.eda.xschem import run_xschem, write_bundle
     from n2s.extract import extract
     from oracles.netgen_lvs import lvs, setup_file, write_lvs_spice
     from run_align_deepseek import load_item
     rec = {"drawing": drawing, "cid": cid}
-    src = FV4 / "inputs" / (cid.removeprefix("al_") + ".sp")
+    src = Path(deck) if deck else FV4 / "inputs" / (cid.removeprefix("al_") + ".sp")
     item = load_item(src)
     c_src = item["circuit"]
     sch = read_drawio(Path(drawing).read_text(encoding="utf-8"), cid)

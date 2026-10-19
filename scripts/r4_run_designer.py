@@ -111,8 +111,9 @@ def main():
     man = json.loads((FV4 / "manifest.json").read_text(encoding="utf-8"))
     ids = [e["id"] for e in man["items"]]
     if a.ids:
-        want = {"al_" + s.removeprefix("al_") for s in a.ids.split(",")}
-        ids = [i for i in ids if i in want]
+        want = ["al_" + s.removeprefix("al_") for s in a.ids.split(",")]
+        # with --inputs, circuits outside the fixed twelve are allowed (e.g. extra ALIGN-public examples)
+        ids = want if a.inputs else [i for i in ids if i in set(want)]
     jobs = [(cid, arm, int(s)) for cid in ids for arm in a.arms.split(",") for s in a.seeds.split(",")]
     Path(a.out).mkdir(parents=True, exist_ok=True)
     with ProcessPoolExecutor(max_workers=a.workers) as ex:
