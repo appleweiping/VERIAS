@@ -10,6 +10,8 @@ request is archived with its token counts.
 \paragraph{Arms and statistics}
 \emph{R3b} is the earlier system (rule-only control and DeepSeek plans), replayed. \emph{Rule intent} and \emph{LLM
 intent} run the designer-aware search at identical budget. The primary arm, fixed before any TEST scoring, is LLM
-intent with knowledge and skills; all others are secondary. DF is averaged over seeds per circuit first; arms are
+intent with knowledge and skills; all others are secondary. After TEST scoring a designer asked for one drawing-only
+change (port glyphs off gate bars, \S\ref{sec:method}); every designer-search arm except the Reviewer was re-run
+once with it, and with it switched off the re-run reproduces the frozen jobs byte for byte. DF is averaged over seeds per circuit first; arms are
 compared on the nine per-circuit means with a circuit-bootstrap 95\% interval and an exact two-sided Wilcoxon test.
 DEV and TEST (four and five circuits) are reported by means and signs only.

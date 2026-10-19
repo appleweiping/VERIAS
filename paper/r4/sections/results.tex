@@ -37,52 +37,52 @@ their rule counterparts (R3b model vs control 0.551 vs 0.548; round-2 matched pa
 
 \subsection{Designer-aware search}
 Table~\ref{tab:main} compares the search arms at equal budget. The planned comparison of the new search with rule
-intent against R3b (a secondary arm; the primary arm is the LLM intent) gives DF 0.61 vs 0.55 (better on 6 of 9
-circuits, 2 tied, mean $+0.064$, 95\% CI $[+0.023,+0.109]$, unadjusted $p=0.047$), 0.57 vs 0.50 on DEV and 0.65 vs
-0.59 on TEST (3 of 5 better, 2 tied); on the current-mirror OTA it reaches 0.78. Reselecting the replayed R3b pools
-by the designer cost alone already gives 0.60 (Table~\ref{tab:diag}); within the new search, rule intent with $J$ selection
-reaches 0.58 and rule intent without intent proposals (and their label seeding) 0.60: selecting by the designer cost
-carries most of the gain. All selected drawings are certified and 359 of 360 are fully visible; crossings and bends
-rise slightly ($J$ 4.9 to 5.2, bends 34 to 37). The gain survives twelve alternative definitions of DF (each term
-left out, cluster gaps of 0.25 and 0.5 pitch, strict orientation, a centre-based pair test, label F1 = 1 for empty
-label sets; $+0.037$ to $+0.096$, at least 4 circuits better), but it is larger on the three terms the designer cost
-shares with DF ($+0.07$, 6 better, 1 worse); on the four position terms it is $+0.05$ and inconsistent (4 better, 3
-worse, $p=0.47$).
+intent against R3b (a secondary arm; the primary arm is the LLM intent) gives DF 0.63 vs 0.55 (better on 7 of 9
+circuits, 2 tied, none worse, mean $+0.076$, 95\% CI $[+0.030,+0.128]$, unadjusted $p=0.016$), 0.57 vs 0.50 on DEV and
+0.67 vs 0.59 on TEST (3 of 5 better, 2 tied); on the current-mirror OTA it reaches 0.85. Reselecting the replayed R3b
+pools by the designer cost alone already gives 0.60 (Table~\ref{tab:diag}); within the new search, rule intent with $J$
+selection reaches 0.59 and rule intent without intent proposals (and their label seeding) 0.61: selecting by the
+designer cost carries most of the gain. All selected drawings are certified and 359 of 360 are fully visible; crossings
+and bends rise slightly ($J$ 4.9 to 5.2, bends 34 to 35). The gain survives twelve alternative definitions of DF (each
+term left out, cluster gaps of 0.25 and 0.5 pitch, strict orientation, a centre-based pair test, label F1 = 1 for
+empty label sets; $+0.051$ to $+0.107$, at least 5 circuits better), but it is larger on the three terms the designer
+cost shares with DF ($+0.11$, 6 better, none worse); on the four position terms it is $+0.05$ and inconsistent (4
+better, 3 worse, $p=0.47$).
 
 \input{figs/qual}
 
 \input{tables/abl}
 
 \subsection{What the LLM adds}
-The primary arm, LLM intent with knowledge and skills, does \emph{not} improve on rule intent: DF 0.58 vs 0.61 (3
-circuits better, 5 worse, $p=0.31$), 0.59 vs 0.65 on TEST, and only $+0.03$ over R3b ($p=0.46$). LLM intents are lower
-on order and grouping (0.51 vs 0.57, 7 of 9 circuits), which they change through stacking and relations the
-compiler applies to whole stages, and higher on the cost-shared terms only on average (0.71 vs 0.65; 3 circuits
-higher, 4 lower). No LLM variant is significantly better than rule intent; the best, without knowledge text, reaches
-0.63 vs 0.61 ($+0.013$, $p=0.55$). Within the LLM arm (Table~\ref{tab:abl}) dropping the skills ($+0.03$) or the
-knowledge text ($+0.05$) raises DF (bootstrap intervals exclude zero; Wilcoxon $p=0.13$ and $0.11$), and retrieved
+The primary arm, LLM intent with knowledge and skills, does \emph{not} improve on rule intent: DF 0.59 vs 0.63 (3
+circuits better, 5 worse, $p=0.31$), 0.60 vs 0.67 on TEST, and only $+0.04$ over R3b ($p=0.25$). LLM intents are lower
+on order and grouping (0.53 vs 0.57, 7 of 9 circuits), which they change through stacking and relations the
+compiler applies to whole stages, and higher on the cost-shared terms only on average (0.71 vs 0.69; 3 circuits
+higher, 4 lower). No LLM variant is significantly better than rule intent; the best, without knowledge text, ties it
+(0.627 vs 0.626, $p=1.0$). Within the LLM arm (Table~\ref{tab:abl}) dropping the skills ($+0.03$) or the
+knowledge text ($+0.04$) raises DF (bootstrap intervals exclude zero; Wilcoxon $p=0.13$ and $0.16$), and retrieved
 experience is neutral. Two further intents per circuit, sampled at temperature 1 for the primary configuration, give
-DF 0.60 and 0.58 (the frozen sample: 0.58), all below rule intent: the null does not depend on one sample, and
+DF 0.60 and 0.58 (the frozen sample: 0.59), all below rule intent: the null does not depend on one sample, and
 differences of a few hundredths between LLM configurations are within intent-sampling variation.
 
 Names carry much of what the rules need (H4). With every net and instance renamed except the rails, rule intent
-drops from 0.61 to 0.56 ($p=0.11$), while one LLM intent sample does not drop (0.58 with names, 0.61 without) and is
-ahead of rule intent by $+0.049$ (4 of 9 circuits better, 3 worse, $p=0.22$), all of it on the cost-shared terms
-($+0.116$; position terms $+0.002$). An LLM intent may help where names do not state roles; on nine circuits this is not
-significant.
+drops from 0.63 to 0.57 ($p=0.031$), while one LLM intent sample does not drop (0.59 with names, 0.62 without) and is
+ahead of rule intent by $+0.047$ (5 of 9 circuits better, 2 worse, $p=0.22$), almost all of it on the cost-shared terms
+($+0.097$; position terms $+0.008$). An LLM intent may help where names do not state roles; on nine circuits this is
+not significant.
 
 \input{tables/review}
 
-The Reviewer (Table~\ref{tab:review}; 108 calls, 0.65\,M input tokens) adds on average 5.4 new routed candidates per
-job (the controls get the same count). It lowers the mean designer cost slightly more than the controls (12.08 vs
+The Reviewer (Table~\ref{tab:review}; 108 calls, 0.65\,M input tokens; run before port glyphs were kept off gate
+bars, not repeated) adds on average 5.4 new routed candidates per job (the controls get the same count). It lowers the mean designer cost slightly more than the controls (12.08 vs
 12.37/12.38, untested) but not DF: $-0.003$ against its snapshot, $+0.004$ against random edits (2 better, 2 worse),
 $0.000$ against more search.
 
 Engine components removed one at a time from the primary arm (nine circuits, seeds 0/100): without the gate-side
-heuristic DF drops by 0.13 (9 of 9 worse, $p=0.004$), without the recognizer's pair symmetry by 0.11 (8 of 9,
+heuristic DF drops by 0.14 (9 of 9 worse, $p=0.004$), without the recognizer's pair symmetry by 0.12 (8 of 9,
 $p=0.012$), without rail rows by 0.05. Row ordering and rip-up and reroute leave DF unchanged but keep crossings and
-hidden text down ($J$ 8.4 vs 9.7 and 9.8; 89\% and 94\% fully visible instead of all); the direction mirror changes
-no selection (DF is mirror-invariant).
+hidden text down ($J$ 8.5 vs 9.8 and 10.1; 89\% and 94\% fully visible instead of all); the direction-mirror and
+flat-placer switches are inactive in this search and were not tested.
 
 \subsection{Residual risk}\label{sec:risk}
 Every selected drawing passes the internal certificate by construction. In the 48 frozen R3b deliverables the check
