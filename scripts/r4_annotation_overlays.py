@@ -41,7 +41,13 @@ def overlay(path: Path, out: Path) -> str:
     img_path = find_image(rec)
     if img_path is None:
         return f"{path.stem}: image not found ({rec.get('image')})"
-    im = Image.open(img_path).convert("RGB")
+    src = Image.open(img_path)
+    if src.mode in ("RGBA", "LA", "P"):         # transparent drawings (e.g. the DC-DC diagram): composite on white,
+        src = src.convert("RGBA")              # otherwise transparency turns black and hides black text
+        im = Image.new("RGB", src.size, "white")
+        im.paste(src, mask=src.split()[-1])
+    else:
+        im = src.convert("RGB")
     dr = ImageDraw.Draw(im)
     font = ImageFont.load_default()
     centre = {}

@@ -466,8 +466,8 @@
       "net": "id",
       "side": "interior",
       "anchor": [
-        420,
-        1088
+        404,
+        1143
       ],
       "drawn_as": "pin_stub"
     },
@@ -718,6 +718,17 @@
       "self_symmetric": [
         "m16"
       ]
+    },
+    {
+      "axis": "vertical",
+      "coord": 650,
+      "pairs": [
+        [
+          "m14",
+          "m16"
+        ]
+      ],
+      "self_symmetric": []
     }
   ],
   "rows": [
@@ -1063,5 +1074,19 @@
       "Drawn-name case of cursive labels is ambiguous (cosmetic).",
       "Whether separate sub-drawings should contribute to global row/column clustering and tau is a metric-design question; their devices are kept at their true image positions."
     ]
-  }
+  },
+  "human_audit": [
+    {
+      "date": "2026-10-18",
+      "by": "user (human audit of the overlays)",
+      "change": "ports[id].anchor [420,1088] -> [404,1143]",
+      "reason": "the old anchor is the handwritten circle above the letter i; the pin wire's free end is at (404,1143)"
+    },
+    {
+      "date": "2026-10-18",
+      "by": "user (human audit of the overlays)",
+      "change": "symmetry += vertical axis x=650: [m14, m16]",
+      "reason": "m14/m16 drawn as a local mirror: gates facing, sources down, same height, identical sizes"
+    }
+  ]
 }

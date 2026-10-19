@@ -164,7 +164,7 @@
         686,
         271
       ],
-      "drawn_as": "pin_stub"
+      "drawn_as": "none"
     },
     {
       "net": "vdd",
@@ -436,5 +436,13 @@
       "y": 1.0
     },
     "max_centre_deviation_px": 0
-  }
+  },
+  "human_audit": [
+    {
+      "date": "2026-10-18",
+      "by": "user (human audit of the overlays)",
+      "change": "ports[von].drawn_as pin_stub -> none",
+      "reason": "(686,271) is a wire corner leading to the load capacitor; no open pin end is drawn"
+    }
+  ]
 }
