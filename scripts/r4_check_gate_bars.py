@@ -1,7 +1,8 @@
 """Round 4: find port terminals that sit on a gate bar (mentor request, 2026-10-19).
 
 A gate bar is the straight horizontal run a net needs between two of its pins on one row that face each other (the
-left pin exits to the right, the right pin exits to the left), e.g. the shared gate of a mirrored pair. A port symbol
+left pin exits to the right, the right pin exits to the left) with no other device in between, e.g. the shared gate of
+a mirrored pair; label nets have no bar and are skipped. A port symbol
 placed on that run forces the wire to detour around it (telescopic_ota_with_bias, port d1 between m15 and m12).
 For every drawing this reports each such port, and whether the two facing pins are joined by one straight segment.
 
@@ -75,6 +76,12 @@ def check(text: str) -> list:
             if net:
                 rows.setdefault(net, []).append((float(x), float(y), esc, inst.attrs.get("n2s_name", inst.id)))
     labelled = {i.net for i in sch.insts.values() if i.role == "netlabel" and i.net}
+    bodies = [(i.attrs.get("n2s_name", i.id), i.bbox()) for i in sch.insts.values() if i.role == "device"]
+
+    def device_between(y, x0, x1, ends):
+        """Another device body on the row between the two pins: no straight bar is possible there."""
+        return any(n not in ends and bx0 < x1 and bx1 > x0 and by0 <= y <= by1 for n, (bx0, by0, bx1, by1) in bodies)
+
     out = []
     for inst in sch.insts.values():
         if inst.role != "port" or not inst.net or inst.net in labelled:   # a label net has no bar to straighten
@@ -84,7 +91,8 @@ def check(text: str) -> list:
         for y in sorted({p[1] for p in pins}):
             row = sorted(p for p in pins if p[1] == y)
             for a, b in zip(row, row[1:]):
-                if a[2] == "R" and b[2] == "L" and a[0] < bx0 and bx1 < b[0] and by0 <= y <= by1:
+                if (a[2] == "R" and b[2] == "L" and a[0] < bx0 and bx1 < b[0] and by0 <= y <= by1
+                        and not device_between(y, a[0], b[0], (a[3], b[3]))):
                     out.append({"port": inst.net, "row_y": y, "between": [a[3], b[3]], "x": [a[0], b[0]],
                                 "straight": _straight(sch.wires, inst.net, y, a[0], b[0])})
     return out
