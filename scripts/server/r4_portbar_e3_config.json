@@ -1,0 +1,68 @@
+{
+ "reference": "Primary (LLM intent + skills)",
+ "arms": [
+  {
+   "label": "Primary (LLM intent + skills)",
+   "run": "/root/autodl-tmp/n2s/runs/r4_portbar/designer",
+   "arm_suffix": "intents_k+skills",
+   "seeds": [
+    0,
+    100
+   ]
+  },
+  {
+   "label": "E3: no gate-side heuristic",
+   "run": "/root/autodl-tmp/n2s/runs/r4_portbar/e3",
+   "arm_suffix": "intents_k+skills+e:gate_side=none",
+   "seeds": [
+    0,
+    100
+   ]
+  },
+  {
+   "label": "E3: no mirror symmetry",
+   "run": "/root/autodl-tmp/n2s/runs/r4_portbar/e3",
+   "arm_suffix": "intents_k+skills+e:nosym",
+   "seeds": [
+    0,
+    100
+   ]
+  },
+  {
+   "label": "E3: no row order",
+   "run": "/root/autodl-tmp/n2s/runs/r4_portbar/e3",
+   "arm_suffix": "intents_k+skills+e:noorder",
+   "seeds": [
+    0,
+    100
+   ]
+  },
+  {
+   "label": "E3: no rail rows",
+   "run": "/root/autodl-tmp/n2s/runs/r4_portbar/e3",
+   "arm_suffix": "intents_k+skills+e:norailrow",
+   "seeds": [
+    0,
+    100
+   ]
+  },
+  {
+   "label": "E3: no rip-up and reroute",
+   "run": "/root/autodl-tmp/n2s/runs/r4_portbar/e3",
+   "arm_suffix": "intents_k+skills+e:rrr0",
+   "seeds": [
+    0,
+    100
+   ]
+  },
+  {
+   "label": "E3: no satellites/bands",
+   "run": "/root/autodl-tmp/n2s/runs/r4_portbar/e3",
+   "arm_suffix": "intents_k+skills+e:nodecorate",
+   "seeds": [
+    0,
+    100
+   ]
+  }
+ ]
+}
