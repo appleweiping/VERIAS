@@ -138,6 +138,8 @@ any key of `probe.m3.config.FLAGS`, applied before the context is built).
   `/root/autodl-tmp/n2s/{runs/r4_portbar, results_r4_portbar}`, archived to
   `E:\DAC_ANCHOR\local_archive\round4_portbar_runs_2026-10-19.tar.gz` (80 MB, sha256
   0b6783aa9b0e8a78ba3278b83c2c486ad1ee5c5416241968503da06b983b111b; runs/r4_portbar, results_r4_portbar, logs).
+* DONE extra examples (2026-10-19): 17 simple ALIGN-public decks, rule intent seed 0, in `results/round4_extra/`;
+  15 shown in the TEST deck (§8). Server copy: `n2s-seeta2` `/root/autodl-tmp/n2s/{runs/r4_extra, results_r4_extra}`.
 * DONE `r4_after.sh` (R3b seed 200) and `r4_after2.sh` (DC reselection, summary, Reviewer scoring, tables).
 * DONE (post-freeze, bounded; `dev2/` runner + frozen `repo/src`): E3 engine ablations (`runs/r4_e3`,
   `results/round4_final/e3_summary.md`), intent-sampling variance (`runs/r4_var`, `var_summary.md`), rule-intent
@@ -173,6 +175,8 @@ display copy with node names (`junctions.write_presentation`). Use LLM intent wh
 * The intent validator does not check relation consistency (cycles) and silently drops rail label nets.
 * DF averages the defined terms only (label F1 undefined on 3 references when nothing is labelled; DC-DC has 5 terms).
 * No Virtuoso / real PDK; native check uses generic device classes.
+* The xschem export renames bracketed pin names (`on_d[7]` -> `on_d_7_`), so the name-bound comparison fails on such
+  decks although Netgen finds the circuits equal (powertrain_thermo, extra examples). Open: map the names back.
 
 ## 8. Changelog of this round (newest last)
 
@@ -273,3 +277,17 @@ display copy with node names (`junctions.write_presentation`). Use LLM intent wh
   vbiasnd between m11 and m10). Results swapped into `results/round4_final/` (see §5), paper numbers/tables updated
   (+ setup disclosure, method clause; still 6 pages + references, built on n2s-seeta2 with apt TeX Live), talk and TEST
   deck regenerated with every example value read from files (talk router card and setup table mention the rule).
+* 2026-10-19 - **extra simple ALIGN-public examples for the mentor** (user: about 15 simple ALIGN circuits, netlist
+  left, drawing right, added to the TEST-examples deck). 17 decks copied from ALIGN-public examples (same commit as
+  ALIGN-Ref; provenance `results/round4_extra/inputs_manifest.json`) into `results/round4_extra/inputs/`; run on
+  `n2s-seeta2` by `scripts/server/r4_extra_examples.sh` (designer-aware search, rule intent, seed 0, same budget; no
+  LLM call - the recommended configuration needs none), then `scripts/r4_export_deliverables.py --inputs ...` (display
+  copy with node names, `reverify`, xschem + Netgen + name-bound) and the gate-bar detector (0 ports on gate bars).
+  Outputs in `results/round4_extra/deliverables_rules_s0/` (+ `png3000/` renders). 14 of 17 pass every check;
+  powertrain_thermo (16 devices) is certified and re-verified, Netgen finds devices and nets equal, but the xschem export
+  renames the bracketed pins `on_d[7]` -> `on_d_7_`, so the name-bound comparison cannot pair pins (PIN_MISMATCH; shown
+  with a note); fixed_height (empty logic cells) and VCO_type2_65 (32 devices): selected drawing not certified, no
+  deliverable (the exporter now records this in MANIFEST.json instead of aborting). Netgen cannot pair the hierarchical
+  single_to_differential_converter and adder (MISMATCH; name-bound OK); guard-ring telescopic OTA: MATCH_PROPERTY_ERRORS
+  (expressions). TEST deck: `scripts/r4_make_slides.py` `extra_section` adds a divider, 15 example slides sorted by
+  device count (1 to 16 devices) and a summary table: 26 slides in all. Same rebuild command as above.

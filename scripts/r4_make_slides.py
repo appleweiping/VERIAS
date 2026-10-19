@@ -179,7 +179,8 @@ def example_slide(prs, page, cid, name, facts, tmp, deck_dir=None, img_dir=None,
         img_w = XR - X0 - left_w - gap
     img_h = img_w * ih / iw
     xr = X0 + left_w + gap
-    text(s, X0, 1.55, left_w, 0.4, f"SPICE netlist ({n_dev} devices)", 18, bold=True, name="input-label")
+    text(s, X0, 1.55, left_w, 0.4, f"SPICE netlist ({n_dev} device{'s' if n_dev != 1 else ''})", 18, bold=True,
+         name="input-label")
     box_h = (bottom - top - (0.4 if note else 0)) if wide else (bottom - top - facts_h - 0.15 - (0.55 if note else 0))
     size, cols = layout_netlist(lines, left_w, box_h)
     per = -(-len(lines) // cols)
@@ -199,13 +200,15 @@ def example_slide(prs, page, cid, name, facts, tmp, deck_dir=None, img_dir=None,
     if note:
         text(s, X0, top + used_h + 0.12, left_w, 0.3,
              [[("Every MOS device also has ", {}), (note, {"font": MONO, "size": 11})]], 12, color=MUTED, name="shared")
-    text(s, xr, 1.55, XR - xr, 0.4, "Generated schematic", 18, bold=True, name="output-label")
+    # a tall, narrow drawing leaves a narrow column: the long heading would wrap into the drawing
+    text(s, xr, 1.55, XR - xr, 0.4, "Generated schematic" if XR - xr >= 2.7 else "Schematic", 18, bold=True,
+         name="output-label")
     pic = s.shapes.add_picture(str(img), Inches(xr + (XR - xr - img_w) / 2), Inches(top), Inches(img_w), Inches(img_h))
     pic.name = "schematic"
     ng = {"MATCH": "Netgen MATCH", "MATCH_PROPERTY_ERRORS": "Netgen: connectivity matches, expressions not evaluated",
           "MISMATCH": "Netgen: see name-bound check"}.get(facts["netgen"], facts["netgen"])
     rows = [[("Certified ", {"bold": True}), ("from the saved file \u2713", {})],
-            [("Independent check ", {"bold": True}), (f"xschem + name-bound \u2713   {ng}", {})]]
+            [("Independent check ", {"bold": True}), (facts.get("indep") or f"xschem + name-bound \u2713   {ng}", {})]]
     if facts.get("df") is not None:
         rows.append([("DF vs designer drawing ", {"bold": True}), (f"{facts['df']:.2f}", {"bold": True, "color": BLUE}),
                      (f"   (earlier system {facts['df_r3b']:.2f})", {"color": MUTED})])
@@ -417,8 +420,21 @@ def extra_section(prs, page, tmp):
     and a table. Only drawings that pass the display copy, re-verification and the name-bound check are shown."""
     deliv = EXTRA_DIR / "deliverables_rules_s0"
     man = {m["circuit"]: m for m in json.loads((deliv / "MANIFEST.json").read_text(encoding="utf-8"))}
+
+    def indep(m):
+        """The independent check in words; PIN_MISMATCH with a failed name binding is reported, not ticked."""
+        if m["native_name_bound"]:
+            return None
+        if m["native_netgen"] == "PIN_MISMATCH":
+            return ("Netgen: devices and nets match; bracketed pin names are renamed by the xschem export "
+                    "(on_d[7] → on_d_7_), so pins cannot be paired by name")
+        return f"not passed ({m['native_netgen']})"
+
+    # certified and re-verified; the independent check must pass or fail only on renamed pin names
     ok = [(cid, name) for cid, name in EXTRA if cid in man and man[cid]["presentation_ok"]
-          and man[cid]["reverify_verified"] and man[cid]["native_name_bound"]]
+          and man[cid]["reverify_verified"] and (man[cid]["native_name_bound"]
+                                                 or man[cid]["native_netgen"] == "PIN_MISMATCH")]
+    ok.sort(key=lambda x: man[x[0]]["n_devices"])      # simplest first (stable for equal sizes)
     s = prs.slides.add_slide(prs.slide_layouts[6])
     frame(s, "More ALIGN-public examples: simple circuits",
           f"Inputs: {EXTRA_DIR.relative_to(ROOT).as_posix()}/inputs (ALIGN-public examples, same commit); outputs: "
@@ -443,7 +459,8 @@ def extra_section(prs, page, tmp):
         page += 1
         m = man[cid]
         example_slide(prs, page, cid, name, {"netgen": m["native_netgen"], "n_dev": m["n_devices"],
-                                             "names": m["node_names"] + m["junction_names"], "df": None},
+                                             "names": m["node_names"] + m["junction_names"], "df": None,
+                                             "indep": indep(m)},
                       tmp, deck_dir=EXTRA_DIR / "inputs", img_dir=deliv / "png3000", tag="ALIGN example",
                       out_rel=deliv.relative_to(ROOT).as_posix())
     page += 1
@@ -452,10 +469,11 @@ def extra_section(prs, page, tmp):
           "(name-bound comparison for all)", page)
     hdr = ["Circuit", "Devices", "Certified", "Netgen", "Name-bound", "Node names"]
     rows = [hdr] + [[name, str(man[c]["n_devices"]), "✓",
-                     {"MATCH": "MATCH", "MATCH_PROPERTY_ERRORS": "match*", "MISMATCH": "see note"}.get(
-                         man[c]["native_netgen"], str(man[c]["native_netgen"])),
-                     "✓", str(man[c]["node_names"] + man[c]["junction_names"])] for c, name in ok]
-    rh = min(0.36, 4.9 / len(rows))
+                     {"MATCH": "MATCH", "MATCH_PROPERTY_ERRORS": "match*", "MISMATCH": "see note",
+                      "PIN_MISMATCH": "nets match†"}.get(man[c]["native_netgen"], str(man[c]["native_netgen"])),
+                     "✓" if man[c]["native_name_bound"] else "–†",
+                     str(man[c]["node_names"] + man[c]["junction_names"])] for c, name in ok]
+    rh = min(0.36, 4.3 / len(rows))                    # leaves room for the footnote above the footer
     tbl = s.shapes.add_table(len(rows), len(hdr), Inches(X0), Inches(1.6), Inches(XR - X0),
                              Inches(rh * len(rows))).table
     for j, wd in enumerate([4.9, 1.3, 1.4, 1.6, 1.5, 1.47]):
@@ -472,11 +490,14 @@ def extra_section(prs, page, tmp):
             for p in c.text_frame.paragraphs:
                 p.alignment = PP_ALIGN.LEFT if j == 0 else PP_ALIGN.CENTER
                 for r in p.runs:
-                    r.font.name, r.font.size, r.font.bold = SANS, Pt(12.5), i == 0
+                    r.font.name, r.font.size, r.font.bold = SANS, Pt(12), i == 0
                     r.font.color.rgb = rgb(INK)
-    text(s, X0, 1.7 + rh * len(rows), XR - X0, 0.5, "* connectivity matches; Netgen cannot evaluate the deck's parameter "
+    text(s, X0, 1.68 + rh * len(rows), XR - X0, 0.75, "* connectivity matches; Netgen cannot evaluate the deck's parameter "
          "expressions (the certificate checks them). 'see note': Netgen cannot pair hierarchical or repeated cells; "
-         "the name-bound comparison confirms the connectivity.", 11, color=MUTED, name="extra-note")
+         "the name-bound comparison confirms the connectivity. † devices and nets match; bracketed pin names "
+         "(on_d[7]) are renamed by the xschem export, so the pins cannot be paired by name. Not shown: fixed_height "
+         "(empty logic cells) and VCO_type2_65 (32 devices), whose selected drawings were not certified.", 11,
+         color=MUTED, name="extra-note")
 
 
 if __name__ == "__main__":

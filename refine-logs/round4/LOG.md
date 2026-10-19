@@ -308,3 +308,15 @@ Goal: `refine-logs/round4/GOAL.md`. Entries are dated facts; interpretations are
   -0.136 (9/9 worse, p = 0.004), pair symmetry -0.117 (8/9, p = 0.012), rail rows -0.048; row order / rip-up J 8.5 ->
   9.8 / 10.1 (nine circuits), fully visible 89% / 94%. Current-mirror OTA rule intent s0: different candidate, DF 0.85
   (was 0.78). LVS 504/504 name-bound, Netgen MATCH 378; node names 304/305 on 36 drawings, 0 regressions.
+
+## 2026-10-19 — extra simple ALIGN-public examples (mentor request)
+
+* 17 small decks from ALIGN-public examples (1-32 devices; `results/round4_extra/inputs/`, provenance in
+  `inputs_manifest.json`), designer-aware search with rule intent, seed 0, standard budget, port_bar on; no LLM call.
+  All 17 jobs finished; 0 ports on gate bars.
+* Deliverables (`results/round4_extra/deliverables_rules_s0/MANIFEST.json`): 14 certified + re-verified + name-bound
+  (Netgen MATCH 11, MISMATCH on hierarchical single_to_differential_converter and adder, MATCH_PROPERTY_ERRORS on
+  telescopic_ota_guard_ring); powertrain_thermo certified + re-verified, Netgen PIN_MISMATCH only because the xschem
+  export renames `on_d[7]` to `on_d_7_` (devices and nets equal); fixed_height and VCO_type2_65 selected drawings not
+  certified (no deliverable). Node names on the 15 shown: 0-6 per drawing.
+* TEST-examples deck now 26 slides (9 earlier + divider + 15 examples + table).
