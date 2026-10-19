@@ -280,3 +280,7 @@ Goal: `refine-logs/round4/GOAL.md`. Entries are dated facts; interpretations are
   seed 0: rule intent 0.44, LLM + knowledge + skills 0.59, R3b 0.30; DC-DC: rule intent and R3b 0.30, LLM intent arms
   0.42 (seeds averaged); telescopic-with-bias display copy 28 of 29 internal nodes named (netm11s unplaced); E3
   reference J on the nine circuits 8.4 (the no-op nodir/flat reruns reproduce the primary selections).
+* Talk condensed to 25 slides at the user's request (structure in HANDOFF §8). No number changed; merged slides reuse
+  the reviewed text and the same data sources. Checks: `validate.py` passes, every slide rendered and inspected, no
+  stale cross-references in the notes. A second multi-agent review was started and stopped at the user's request for
+  speed (no findings had been returned); the 37-slide build is kept beside it.

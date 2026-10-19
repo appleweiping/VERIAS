@@ -225,3 +225,16 @@ display copy with node names (`junctions.write_presentation`). Use LLM intent wh
   of the 36-device drawing; Chinese terms unified (面向设计师的搜索, 从图中重新提取网表, 按网名对应的比对). The TEST deck footnote
   was corrected the same way (name-bound = connectivity; the certificate checks parameter expressions). Rendering for
   checks: PowerPoint COM export (no window); `validate.py` of the pptx skill passes on both decks.
+* 2026-10-19 - **talk condensed to 25 slides** (user: "控制在25页以内"). `scripts/r4_make_talk.py` now builds 25 slides
+  into the same file; the 37-slide build is kept as `E:\DAC_ANCHOR\slides\Netlist2Schematic_R4_full_talk_37slides.pptx`
+  (and is reproducible from commit a0ce161). Merges: problem + round-3 starting point; dataset + ALIGN-Ref annotation;
+  components 1, 2, 6 (the engine kept from round 3) on one slide; components 4-5 (skills/knowledge/experience +
+  compiler); component 9 (node names) + the independent check and its R3b findings (was the correctness slide); setup
+  folded into the results slide; method-component ablation table + engine ablation chart on one slide; conclusion +
+  limitations + next steps. TEST part: the drawing-reading slide (current-mirror OTA, with its facts), one netlist-in/
+  schematic-out example (cascode current-mirror OTA), the 36-device telescopic OTA as whole drawing + readable crop +
+  facts, and the five-circuit table; all five with netlists stay in the separate TEST-examples deck. Slide order:
+  1 title, 2 outline, 3 problem/start, 4 idea+contributions, 5 data, 6 DF metric, 7 baselines, 8 diagnosis, 9 flow,
+  10 engine (C1/2/6), 11 intent (C3), 12 skills+compiler (C4/5), 13 designer cost (C7), 14 Reviewer (C8), 15 node names
+  + independent check (C9), 16 setup+results, 17 gain attribution + robustness, 18 DTSA qualitative, 19 what the LLM
+  adds, 20 ablations, 21 reading a drawing, 22 cascode example, 23 telescopic detail, 24 TEST table, 25 conclusion.
