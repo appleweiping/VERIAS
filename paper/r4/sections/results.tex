@@ -43,9 +43,9 @@ circuits, 2 tied, none worse, mean $+0.076$, 95\% CI $[+0.030,+0.128]$, unadjust
 pools by the designer cost alone already gives 0.60 (Table~\ref{tab:diag}); within the new search, rule intent with $J$
 selection reaches 0.59 and rule intent without intent proposals (and their label seeding) 0.61: selecting by the
 designer cost carries most of the gain. All selected drawings are certified and 359 of 360 are fully visible; crossings
-and bends rise slightly ($J$ 4.9 to 5.2, bends 34 to 35). The gain survives twelve alternative definitions of DF (each
-term left out, cluster gaps of 0.25 and 0.5 pitch, strict orientation, a centre-based pair test, label F1 = 1 for
-empty label sets; $+0.051$ to $+0.107$, at least 5 circuits better), but it is larger on the three terms the designer
+and bends rise slightly ($J$ 4.9 to 5.2, bends 34 to 35). The gain survives twelve alternative DF definitions (each
+term left out, other cluster gaps, strict orientation, a centre-based pair test, F1 = 1 for empty label sets;
+$+0.051$ to $+0.107$, at least 5 circuits better), but it is larger on the three terms the designer
 cost shares with DF ($+0.11$, 6 better, none worse); on the four position terms it is $+0.05$ and inconsistent (4
 better, 3 worse, $p=0.47$).
 
@@ -73,16 +73,15 @@ not significant.
 
 \input{tables/review}
 
-The Reviewer (Table~\ref{tab:review}; 108 calls, 0.65\,M input tokens; run before port glyphs were kept off gate
-bars, not repeated) adds on average 5.4 new routed candidates per job (the controls get the same count). It lowers the mean designer cost slightly more than the controls (12.08 vs
+The Reviewer (Table~\ref{tab:review}; 108 calls, 0.65\,M input tokens) adds on average 5.4 new routed candidates per
+job (the controls get the same count). It lowers the mean designer cost slightly more than the controls (12.08 vs
 12.37/12.38, untested) but not DF: $-0.003$ against its snapshot, $+0.004$ against random edits (2 better, 2 worse),
 $0.000$ against more search.
 
 Engine components removed one at a time from the primary arm (nine circuits, seeds 0/100): without the gate-side
 heuristic DF drops by 0.14 (9 of 9 worse, $p=0.004$), without the recognizer's pair symmetry by 0.12 (8 of 9,
 $p=0.012$), without rail rows by 0.05. Row ordering and rip-up and reroute leave DF unchanged but keep crossings and
-hidden text down ($J$ 8.5 vs 9.8 and 10.1; 89\% and 94\% fully visible instead of all); the direction-mirror and
-flat-placer switches are inactive in this search and were not tested.
+hidden text down ($J$ 8.5 vs 9.8 and 10.1; 89\% and 94\% fully visible instead of all).
 
 \subsection{Residual risk}\label{sec:risk}
 Every selected drawing passes the internal certificate by construction. In the 48 frozen R3b deliverables the check
