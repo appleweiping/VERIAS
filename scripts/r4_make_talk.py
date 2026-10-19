@@ -70,6 +70,11 @@ def load_facts(jobs_csv):
     tj = [float(r["ktau_J_DF"]) for r in jb if r["arm"] == "anchor_v3_twinE" and r["seed"] in ("0", "100")
           and r.get("ktau_J_DF") not in ("", "None")]
     F["tauJ"] = (min(tj), max(tj), statistics.median(tj))
+    nn = json.loads((R4 / "node_names_summary.json").read_text(encoding="utf-8"))   # scripts/server/r4_test_node_names
+    F["nn_n"] = len(nn)
+    F["nn_placed"] = sum(r["placed"] for r in nn)
+    F["nn_total"] = F["nn_placed"] + sum(len(r["unplaced"]) for r in nn)
+    F["nn_ok"] = all(r["annot"]["verified"] == r["orig"]["verified"] and r["df_inputs_same"] for r in nn)
     rob = list(csv.DictReader(open(R4 / "robustness_rows.csv", encoding="utf-8")))
     F["rob"] = rob
     F["jobs"] = list(csv.DictReader(open(jobs_csv, encoding="utf-8")))
@@ -961,8 +966,8 @@ contribution.
         text(s, 7.05, y + 0.08, 5.6, 0.35, c, 14, name=f"chain{i + 1}-text")
     stats = [(f"{F['lvs_nb']} / {F['lvs_n']}", "round-4 drawings pass the name-bound comparison"),
              (f"{F['lvs_match']} / {F['lvs_n']}", "Netgen MATCH; the rest are explained cases"),
-             ("304 / 305", "internal nets named on 36 selected drawings (12 circuits × 3 methods), all still "
-                           "verified")]
+             (f"{F['nn_placed']} / {F['nn_total']}", f"internal nets named on {F['nn_n']} selected drawings (rule "
+                                                     f"intent, LLM + skills, R3b; seed 0), all still verified")]
     for i, (big, small) in enumerate(stats):
         x = X0 + i * 4.1
         text(s, x, 5.3, 3.9, 0.65, big, 28, bold=True, color=BLUE, name=f"istat{i + 1}")
@@ -976,8 +981,9 @@ a name is placed next to the wrong net. Second, the independent check. Our certi
 so we also let xschem's own netlister re-extract a netlist from each drawing and compare it with the original ALIGN
 deck using Netgen, plus a comparison that matches nets by name. All {F['lvs_n']} round-four
 drawings we checked pass the name-bound comparison; Netgen reports MATCH on {F['lvs_match']}, and the rest are cases we
-understand, like a hierarchical original deck. And on thirty-six selected drawings, twelve circuits times three
-methods, the node-naming pass named 304 of 305 internal nets, and every drawing still verified.
+understand, like a hierarchical original deck. And on {F['nn_n']} selected drawings, from the rule intent, the LLM
+intent and the earlier system, the node-naming pass named {F['nn_placed']} of {F['nn_total']} internal nets, and every
+drawing still verified.
 """, f"""
 第九个模块关于交付时的可信度和可读性。第一是节点命名，这是导师提出的要求。以前的展示图只标器件、端口、电源，
 以及三个及以上引脚的连接点；新的部分是把其余内部节点也都标上名字：三个及以上引脚的节点仍在分叉点放一个接在导线上的网名标签，
@@ -985,7 +991,8 @@ methods, the node-naming pass named 304 of 305 internal nets, and every drawing 
 第二是独立检查。我们自己的证书和生成器共用一部分代码，所以我们还用 xschem 自带的网表生成器从每张图中重新提取网表，
 再用 Netgen 和 ALIGN 原始网表比对，并做按网名对应的比对。
 我们检查的 {F['lvs_n']} 张第四轮的图全部通过了按网名对应的比对；Netgen 报告 {F['lvs_match']} 张完全匹配，其余都是原因明确的情况，
-比如原始网表是层次结构。另外在 36 张选出的图上（12 个电路乘 3 种方法），节点命名给 305 个内部网络中的 304 个标上了名字，
+比如原始网表是层次结构。另外在 {F['nn_n']} 张选出的图上（规则意图、LLM 意图和旧系统），节点命名给 {F['nn_total']} 个内部网络中的
+{F['nn_placed']} 个标上了名字，
 而且每张图仍然通过验证。
 """)
 
@@ -1351,55 +1358,68 @@ and fixed a bug in the xschem exporter and false alarms in our re-verification t
 """)
 
     # 29.. TEST examples ------------------------------------------------------------------------------------------------
+    fx5, fdc, fcm, fcc, ftb = (ex_facts(F, c) for c in ("five_transistor_ota", "sc_dc_dc_converter",
+                                                         "current_mirror_ota", "cascode_current_mirror_ota",
+                                                         "telescopic_ota_with_bias"))
+    dc_llm = SU[LLM]["per_circuit"]["sc_dc_dc_converter"]          # LLM intent, seeds averaged
+    same5 = abs(fx5["df"] - fx5["df_r3b"]) < 0.005
+    cc_gain = fcc["df"] - fcc["df_r3b"]
     ex_notes = {
-        "five_transistor_ota": ("""
+        "five_transistor_ota": (f"""
 Now some held-out examples. Each slide shows the ALIGN input netlist on the left and our generated schematic on the
 right. The five-transistor OTA is the simplest: five devices. Parameters that every MOS device shares are printed once
 under the box. Our drawing puts the load mirror on top and the input pair below with the tail device at the bottom,
-exactly the textbook arrangement; its fidelity to the designer's drawing is 1.00, the same as the earlier system,
-since there is not much to get wrong. The drawing is certified and the independent check matches.
-""", """
+exactly the textbook arrangement; its fidelity to the designer's drawing is {f2(fx5['df'])}, \
+{'the same as the earlier system, since there is not much to get wrong' if same5 else
+ f"against {f2(fx5['df_r3b'])} for the earlier system"}. The drawing is certified and the independent check matches.
+""", f"""
 现在看几个测试集的例子。每页左边是 ALIGN 的输入网表，右边是我们生成的原理图。五管 OTA 最简单，只有五个器件。
 所有 MOS 共有的参数在框下面只写一次。我们的图把负载镜像放在上面、输入对在下面、尾管在最底下，正是教科书式的排布；
-和设计师原图的一致度是 1.00，和旧系统一样，因为这个电路没什么可出错的。这张图通过了证书检查，独立检查也完全匹配。
+和设计师原图的一致度是 {f2(fx5['df'])}，{'和旧系统一样，因为这个电路没什么可出错的' if same5 else f"旧系统是 {f2(fx5['df_r3b'])}"}。\
+这张图通过了证书检查，独立检查也完全匹配。
 """),
-        "sc_dc_dc_converter": ("""
-The switched-capacitor DC-DC converter has seven switches and two capacitors. Fidelity is low here: 0.30 for both the
-rule intent and the earlier system; the LLM intents reach 0.42 on this circuit. The main reason is the reference
-itself: the designer drew a conceptual diagram with switch glyphs, and our engine draws transistors, so the arrangement
-is hard to match. Netgen cannot evaluate the deck's parameter expressions; the comparison that matches nets by name
-confirms the connectivity, and our certificate checks the parameter expressions.
-""", """
-开关电容 DC-DC 转换器有七个开关和两个电容。这里一致度很低：规则意图和旧系统都是 0.30，LLM 意图在这个电路上是 0.42。
-主要原因在参考图本身：设计师画的是概念示意图，用的是开关符号，而我们的引擎画的是晶体管，所以布局关系很难对上。
-Netgen 无法计算这个网表里的参数表达式；按网名对应的比对确认了连接是正确的，参数表达式则由我们的证书检查。
+        "sc_dc_dc_converter": (f"""
+The switched-capacitor DC-DC converter has seven switches and two capacitors. Fidelity is low here: {f2(fdc['df'])} for
+the rule intent and {f2(fdc['df_r3b'])} for the earlier system; the LLM intent reaches {f2(dc_llm)} on this circuit,
+averaged over seeds. The main reason is the reference itself: the designer drew a conceptual diagram with switch
+glyphs, and our engine draws transistors, so the arrangement is hard to match. Netgen cannot evaluate the deck's
+parameter expressions; the comparison that matches nets by name confirms the connectivity, and our certificate checks
+the parameter expressions.
+""", f"""
+开关电容 DC-DC 转换器有七个开关和两个电容。这里一致度很低：规则意图是 {f2(fdc['df'])}，旧系统是 {f2(fdc['df_r3b'])}，
+LLM 意图在这个电路上按种子平均是 {f2(dc_llm)}。主要原因在参考图本身：设计师画的是概念示意图，用的是开关符号，
+而我们的引擎画的是晶体管，所以布局关系很难对上。Netgen 无法计算这个网表里的参数表达式；按网名对应的比对确认了连接是正确的，
+参数表达式则由我们的证书检查。
 """),
-        "current_mirror_ota": ("""
-The current-mirror OTA has twelve devices. Here the designer-aware search clearly helps: fidelity 0.78 against 0.62
-for the earlier system. You can see the cascoded PMOS mirrors on top, the input pair in the middle and the NMOS mirrors
-at the bottom, with the bias input on the left and the output on the right. Two internal nodes get blue names and three
-junctions get name labels.
-""", """
-电流镜 OTA 有十二个器件。这里面向设计师的搜索帮助很明显：一致度 0.78，旧系统是 0.62。可以看到上面是共源共栅的 PMOS 镜像，
-中间是输入对，下面是 NMOS 镜像，偏置输入在左、输出在右。两个内部节点有蓝色名字，三个连接点有名字标签。
+        "current_mirror_ota": (f"""
+The current-mirror OTA has twelve devices. Here the designer-aware search clearly helps: fidelity {f2(fcm['df'])}
+against {f2(fcm['df_r3b'])} for the earlier system. You can see the cascoded PMOS mirrors on top, the input pair in the
+middle and the NMOS mirrors at the bottom, with the output on the right. {fcm['names']} internal nodes are named, either
+in blue italic beside their wire or with a name at a junction.
+""", f"""
+电流镜 OTA 有十二个器件。这里面向设计师的搜索帮助很明显：一致度 {f2(fcm['df'])}，旧系统是 {f2(fcm['df_r3b'])}。
+可以看到上面是共源共栅的 PMOS 镜像，中间是输入对，下面是 NMOS 镜像，输出在右边。有 {fcm['names']} 个内部节点标了名字，
+有的是导线旁的蓝色斜体，有的是连接点处的名字。
 """),
-        "cascode_current_mirror_ota": ("""
-The cascode current-mirror OTA has twenty devices, including a separate bias network on the right. Fidelity is 0.51
-versus 0.50: almost no gain here. Our drawing keeps the bias generator as separate columns, while the designer folds
-parts of it into the main structure. This is a good example of where more designer knowledge about bias networks could
-help. Eleven internal nodes are named.
-""", """
-共源共栅电流镜 OTA 有二十个器件，右边还有一个独立的偏置网络。一致度 0.51 对 0.50，这里几乎没有提升。
+        "cascode_current_mirror_ota": (f"""
+The cascode current-mirror OTA has twenty devices, including a separate bias network on the right. Fidelity is
+{f2(fcc['df'])} versus {f2(fcc['df_r3b'])}: \
+{'almost no gain here' if abs(cc_gain) < 0.03 else ('a gain here' if cc_gain > 0 else 'a loss here')}. Our drawing
+keeps the bias generator as separate columns, while the designer folds parts of it into the main structure. This is a
+good example of where more designer knowledge about bias networks could help. {fcc['names']} internal nodes are named.
+""", f"""
+共源共栅电流镜 OTA 有二十个器件，右边还有一个独立的偏置网络。一致度 {f2(fcc['df'])} 对 {f2(fcc['df_r3b'])}，\
+{'这里几乎没有提升' if abs(cc_gain) < 0.03 else ('这里有提升' if cc_gain > 0 else '这里反而下降了')}。
 我们的图把偏置产生电路画成独立的几列，而设计师把其中一部分折进了主结构里。这是一个很好的例子，说明关于偏置网络的更多设计知识
-可能会有帮助。这张图上有十一个内部节点被标了名字。
+可能会有帮助。这张图上有 {fcc['names']} 个内部节点标了名字。
 """),
-        "telescopic_ota_with_bias": ("""
+        "telescopic_ota_with_bias": (f"""
 The largest test circuit is the telescopic OTA with its bias network, thirty-six devices, because every transistor is
-split into a stacked pair. The netlist needs two columns. Fidelity improves from 0.47 to 0.68. The drawing is tall and
-hard to read at slide size, so the next slide zooms in.
-""", """
+split into a stacked pair. The netlist needs two columns. Fidelity improves from {f2(ftb['df_r3b'])} to
+{f2(ftb['df'])}. The drawing is tall and hard to read at slide size, so the next slide zooms in.
+""", f"""
 最大的测试电路是带偏置网络的套筒式 OTA，三十六个器件，因为每个晶体管都被拆成了上下串联的一对。网表需要分两栏显示。
-一致度从 0.47 提高到 0.68。这张图很高，在幻灯片上不容易看清，所以下一页放大来看。
+一致度从 {f2(ftb['df_r3b'])} 提高到 {f2(ftb['df'])}。这张图很高，在幻灯片上不容易看清，所以下一页放大来看。
 """),
     }
     for cid, name in S.TEST:

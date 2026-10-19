@@ -18,7 +18,8 @@ rails, matched pairs and \emph{stages} (channel-connected groups, atomic for the
 \emph{arrangement} of blocks (unions of stages): a main band ordered left to right, optional top/bottom bands and
 per-block mirrors. Each block is placed by a CP-SAT model~\cite{ortools} encoding current flow (supply up, ground
 down), hard mirror symmetry of matched pairs, stack alignment and wirelength; a grid A* router with rip-up and
-reroute connects pins without four-way junctions. Every candidate is written to draw.io, \emph{read back from the
+reroute connects pins without four-way junctions, and port glyphs stay off gate bars, so the gates of a mirrored
+pair are joined by one straight wire. Every candidate is written to draw.io, \emph{read back from the
 saved file} and certified: the extracted netlist must match the source device by device and net by net under fixed
 name bindings, with models, sizes and parameter expressions preserved and every interface port name shown on its
 own net. A port glyph or a net label both satisfy the last condition; since a labelled port net used to lose its

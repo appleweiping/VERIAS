@@ -282,8 +282,8 @@ def main():
              26, name="tagline")
         text(s, X0, 5.0, 6, 0.4, "Weiping Yan", 18, name="author")
         text(s, X0, 5.45, 6, 0.4, "Research meeting", 16, color=MUTED, name="occasion")
-        text(s, X0, 6.96, 11.4, 0.25, "Results: results/round4_final/ (main branch, October 18, 2026)", 10.5,
-             color=MUTED, name="source-footer")
+        text(s, X0, 6.96, 11.4, 0.25, "Results: results/round4_final/ (main branch, October 19, 2026; port terminals "
+             "kept off gate bars)", 10.5, color=MUTED, name="source-footer")
         text(s, 12.25, 6.93, 0.5, 0.29, "01", 12, color="444444", align=PP_ALIGN.RIGHT, name="page-number")
 
         # 2 what the drawings are
@@ -317,10 +317,13 @@ def main():
                 ar.name = f"arrow{i + 1}"
         s_all = summ["Rule intent"]["ALL"]
         r_all = summ["R3b control (J)"]["ALL"]
+        lvs = [json.loads(x) for f in sorted((R4 / "lvs").glob("*.jsonl")) for x in open(f, encoding="utf-8")
+               if x.strip()]
+        n_nb = sum(bool(r.get("name_bound_ok")) for r in lvs)
         stats = [(f"{r_all:.2f} \u2192 {s_all:.2f}", "designer fidelity over the nine ALIGN-Ref circuits, earlier system "
                   "vs this search (equal budget)"),
-                 ("504 / 504", "round-4 drawings re-netlisted by xschem that match their source decks under name "
-                  "binding"),
+                 (f"{n_nb} / {len(lvs)}", "round-4 drawings re-netlisted by xschem that match their source decks "
+                  "under name binding"),
                  ("5", "TEST circuits shown next: their designer drawings were scored only after the configuration "
                   "was frozen")]
         for i, (big, small) in enumerate(stats):
