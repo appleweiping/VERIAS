@@ -5,7 +5,8 @@ ALIGN-Ref has nine circuits and one second drawing, its annotations were produce
 the same family as the method's LLM (a human audit of the released overlays is pending), the DEV drawings were seen
 during development, and every circuit had been used in earlier work: the results are a controlled pilot on a familiar
 source, not a held-out benchmark. DF measures agreement with one designer's drawing, not readability; no human study
-was run. The LLM results come from one model with one intent per circuit and configuration. The intent cannot
+was run. The LLM results come from one model; the frozen arms use one intent per circuit and configuration (three
+samples for the primary one), and the names-removed comparison rests on a single sample. The intent cannot
 change the recognizer's rails, stages or hard pairs (H3 remains open), and the engine cannot draw several designer
 abstractions (switch glyphs, an op-amp triangle, a top/bottom mirror axis), which caps fidelity on the
 switched-capacitor circuits for every method. The independent check uses generic device classes; real-PDK and
@@ -13,10 +14,10 @@ Virtuoso sign-off are not claimed.
 
 \paragraph{Conclusion}
 Certified exactness is necessary but not sufficient for a usable analog schematic. Against designers' own drawings,
-exact generators score far below a second designer, and crossing-based selection does not see the difference.
-Stating the designer's decisions explicitly and making them visible to the solver's objective closes part of the
-gap at equal budget, with every drawing certified and independently re-netlisted. On named ALIGN decks these
-decisions are already recoverable by rules; an LLM intent matched but did not beat them, and textbook knowledge,
-executable conventions, retrieved experience and a verifier-gated Reviewer added nothing measurable. Its advantage
-appeared only when names stopped stating roles. We release ALIGN-Ref, the fidelity score and the full experiment
-record.
+earlier exact generators score well below a designer (0.62 vs 0.82 on the one circuit with a second drawing), and
+crossing-based selection does not see the difference. Stating the designer's decisions explicitly and selecting by a
+cost that sees them closes part of the gap at equal budget, with every drawing certified and re-netlisted outside the
+certificate. On named ALIGN decks these decisions are already recoverable by rules: an LLM intent did not beat them,
+and textbook knowledge, executable conventions, retrieved experience and a verifier-gated Reviewer added nothing
+measurable. A non-significant advantage appeared only when names stopped stating roles. We release ALIGN-Ref, the
+fidelity score and the full experiment record.

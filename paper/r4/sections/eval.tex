@@ -12,11 +12,13 @@ mirror pairs and axes, groups) by two independent annotators and adjudicated on 
 and the adjudicator were not human: they were Claude Opus 5.5 agents given the image, the netlist and the same
 instructions, neither annotator seeing the other's file; disputed coordinates were re-measured from pixel runs on
 seven drawings. Left/right and up/down order agreed exactly except on the conceptual DC-DC diagram (0.97/0.93), and
-the name maps agreed fully, at the adjudicator's tolerances. This measures model-to-model consistency, and the
-method's LLM is from the same family, so correlated errors are possible; we release image overlays of every
-annotation for inspection. The annotations were frozen by hash before any method output was scored, and a split was
-fixed: four circuits (DEV) could be inspected during development, the other five (TEST) were scored once, on the
-frozen configuration.
+the name maps agreed fully, at tolerances the adjudicator agent chose and computed itself. This measures
+model-to-model consistency, and the method's LLM is the same model, so correlated errors are possible; we release
+image overlays of every annotation for a human audit. The annotations were frozen by hash before any method output
+was scored, and a split was fixed: four circuits (DEV) could be inspected during development, the other five (TEST)
+were scored once, on the frozen configuration. Their references were never consulted, but generated drawings (not
+references) of two TEST circuits prompted one skill rule (the S2 fallback, \S\ref{sec:intent}), which affects only
+the skill arms.
 
 \paragraph{Designer fidelity (DF)}
 A drawing and a reference are reduced to one representation in the reference's device vocabulary (children of a

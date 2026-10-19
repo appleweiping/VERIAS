@@ -14,7 +14,8 @@ Track.
 > **Status (2026-10-18, round 4).** Designer-referenced evaluation (ALIGN-Ref, designer fidelity DF) and a
 > designer-aware search: at equal budget, DF rises from 0.54 (R3b) to 0.61 with every drawing certified and
 > independently re-netlisted; an LLM intent does not beat a rule intent on named ALIGN decks (it does when names are
-> removed). Every internal node is now named in the drawings. See [`PROJECT_STATUS.md`](PROJECT_STATUS.md) and
+> removed). The delivered display copies now name the internal nodes (a name that cannot be placed clear of other
+> objects is reported, not forced). See [`PROJECT_STATUS.md`](PROJECT_STATUS.md) and
 > [`refine-logs/round4/HANDOFF.md`](refine-logs/round4/HANDOFF.md); paper draft in `paper/r4/`.
 >
 > **Status (2026-10-16, R3b; engine `825cbc2`).** The production framework includes actual-unique candidate accounting,
@@ -427,7 +428,7 @@ print(row["verified"], row["visible_full"], row["n_unique"], row["budget_status"
 ```
 
 This writes the raw drawing, actual-file certificate/candidate traces and separately verified display copy.
-The display copy names every internal node (round 4): nodes with three or more pins get a wired name label at a
+The display copy names the internal nodes (round 4): nodes with three or more pins get a wired name label at a
 branch point, every other unnamed internal net gets its netlist name as a blue italic text beside its own wire
 (`n2s.net_annotations`). The names carry no connectivity, and `python -m n2s.cli reverify file.drawio --against
 deck.sp` fails if a node name sits beside a wire of another net (`NetAnnotationMismatch`) or beside no wire

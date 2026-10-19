@@ -75,6 +75,22 @@ OUT=/root/autodl-tmp/n2s/runs/r4_final bash scripts/server/r4_final.sh   # the f
 # paper: copy paper/r4 to /root/autodl-tmp/n2s/paper_build and run `latexmk -pdf main.tex` there
 ```
 
+Order actually used on the server (all launchers are in `scripts/server/`; they expect the layout of §2 and, for the
+post-freeze ones, the `dev2/` mirror = repo symlinks + the newer `scripts/r4_run_designer.py`/`r4_llm_intent.py`/
+`r4_robustness.py`/`r4_score_existing.py` as real files):
+1. before the freeze, `runs/r4_pools` was built with `r4_pool_dump.py` (arms anchor_v3_twinE, anchor_v3,
+   random_plan:0/1/2 at seeds 0/100, rule_default at seed 0; several invocations); 33 jobs first ran at 48 workers
+   and were rerun at 6 (LOG.md), so use `--workers 6`;
+2. `r4_final.sh` (frozen evaluation A–E; reads `runs/r4_pools` built in step 1);
+3. `r4_after.sh` (R3b seed 200) → `r4_after2.sh` (DC reselection, summary, Reviewer scoring, tables; uses `dev/`
+   copies of the analysis scripts) → `r4_after3.sh` (E3) → `r4_after4.sh` (intent-sampling variance) →
+   `r4_after5.sh` (rule-intent attribution); each waits for the previous `*_DONE` marker;
+4. summaries: `r4_summarize.py --config scripts/server/r4_{summary,e3,var,rulesabl}_config.json`; robustness:
+   `r4_robustness.py --config scripts/server/r4_summary_config.json --versus "Rule intent,R3b control (J),LLM intent"`;
+5. node names: `scripts/server/r4_test_node_names.py OUTDIR` (36-drawing check incl. negative tests);
+   deliverables: `scripts/r4_export_deliverables.py --run runs/r4_final/designer --arm-suffix rules --seed 0`;
+   independent re-check with the extra-instance guard: `scripts/server/r4_relvs.py designer|review`.
+
 Arm syntax of `r4_run_designer.py`: `<intent>[+flag...]`, intent = `rules` or a folder of intent records; flags
 `skills`, `coax`, `noctrl`, `noprop`, `nolabels`, `jsel`, `dropport`, and `e:<probe flag>` (E3 engine ablation,
 any key of `probe.m3.config.FLAGS`, applied before the context is built).
@@ -108,31 +124,29 @@ any key of `probe.m3.config.FLAGS`, applied before the context is built).
   LOG.md "final evaluation results". Headline: rule intent 0.614 vs R3b 0.544 (+0.070, p = 0.023); primary LLM arm
   0.575 (null vs rule intent); Reviewer null on DF; names removed: rules drop, LLM does not.
 * DONE `r4_after.sh` (R3b seed 200) and `r4_after2.sh` (DC reselection, summary, Reviewer scoring, tables).
-* RUNNING/QUEUED (server, chained, post-freeze, use `dev2/` = runner with `e:` flags + frozen `repo/src`):
-  `r4_after3.sh` E3 engine ablations → `runs/r4_e3` (`AFTER3_DONE`); `r4_after4.sh` intent-sampling variance (two
-  temperature-1 Opus intents per circuit, primary arm) → `runs/r4_var` (`AFTER4_DONE`); `r4_after5.sh` rule-intent
-  attribution (`rules+jsel`, `rules+noprop`) → `runs/r4_rulesabl` (`AFTER5_DONE`). Logs in `/root/autodl-tmp/n2s/logs/`.
-  When done: `r4_analyze_pools.py --split all` is already run by each script; add the arms to a summary config
-  (labels vs the primary arm / rule intent), regenerate tables, replace the red `\tbd` text in
-  `paper/r4/sections/results.tex`.
+* DONE (post-freeze, bounded; `dev2/` runner + frozen `repo/src`): E3 engine ablations (`runs/r4_e3`,
+  `results/round4_final/e3_summary.md`), intent-sampling variance (`runs/r4_var`, `var_summary.md`), rule-intent
+  attribution (`runs/r4_rulesabl`, `rulesabl_summary.md`); configs `scripts/server/r4_{e3,var,rulesabl}_config.json`.
+  Facts in LOG.md. No server job is running.
 * Tests: full suite on the post-freeze code = 144 failed / 1423 passed, identical failing set to the frozen code
   (144 failed / 1418 passed; all legacy/skeleton tests outside the curated acceptance selection); the 5 new
   node-name tests pass. Curated acceptance (`scripts/server/verify_round3b.sh`) on the changed code: see LOG.md.
-* Do NOT push to `seeta` until `AFTER5_DONE`: the queued runs import `repo/src` through `dev2/src`.
+* `seeta` may be updated again (nothing reads the checkout now).
 
 ## 6. Open tasks (in order)
 
-1. DONE: final run, seed-200 replay, summary/tables, robustness, review verification, paper rewrite (paper now
-   headlines designer-aware search; LLM study reported as null with the H4 nuance).
-2. Wait for `AFTER3_DONE` / `AFTER4_DONE` / `AFTER5_DONE`; summarize E3 (delta of each engine flag vs the primary
-   arm), the intent-sampling spread and the rule-intent attribution; fill the three red `\tbd` sentences; recompile
-   (must stay 6 pages + references).
-3. Export the round-4 deliverables with node names through `junctions.write_presentation` (rule-intent arm, seed 0,
-   all twelve circuits) and check each with `reverify` + the native check; put them in `results/round4_final/
-   deliverables/` and point the README gallery to them.
-4. Update README/PROJECT_STATUS round-4 sections; commit; push origin, then seeta after AFTER5_DONE.
-5. Ask the user (a human) to audit the ALIGN-Ref overlays (`data/raw/align_reference_schematics/overlays/`) before
-   submission; the paper says the audit is pending.
+1. DONE: final run, seed-200 replay, summaries/tables, robustness, E3, intent-sampling variance, rule-intent
+   attribution, review verification, paper rewrite (no red tbd placeholders left), named deliverables (12/12 verified).
+2. Apply the findings of the last adversarial paper audit (numbers / claims / method-vs-code) and recompile; the paper
+   must stay 6 pages + references.
+3. Human audit of ALIGN-Ref (`data/raw/align_reference_schematics/overlays/*.png`) by the user before submission; the
+   paper states the audit is pending. If an annotation is wrong, fix it, re-freeze (new FREEZE.json hash) and re-run
+   only the scoring scripts (r4_analyze_pools, r4_summarize, r4_robustness, r4_make_tables): no search needs re-running.
+4. Optional, not started: drop the satellite/band decoration from the default configuration (E3: no measurable
+   effect), with a regression run; a human readability study; a non-ALIGN source with designer drawings.
+
+Recommended configuration for new outputs: designer-aware search with rule intent (`r4_run_designer.py --arms rules`),
+display copy with node names (`junctions.write_presentation`). Use LLM intent when net names do not state roles.
 
 ## 7. Known limitations (do not hide them)
 
@@ -179,3 +193,6 @@ any key of `probe.m3.config.FLAGS`, applied before the context is built).
   (defaults reproduce the frozen cache keys), `scripts/r4_annotation_overlays.py` (human audit overlays),
   `scripts/r4_make_tables.py` primary-arm label.
 * 2026-10-18 — post-freeze runs queued: E3 (done), intent-sampling variance, rule-intent attribution.
+* 2026-10-18 - final paper audit (3 Opus 5.5 auditors) applied: headline framed as planned secondary comparison,
+  unadjusted p, cost-shared vs position terms, H4 single-sample caveat, method text aligned with code; name-bound
+  extra-instance guard (504/504 re-checked); launchers in scripts/server/; README/PROJECT_STATUS/CLAUDE.md wording.

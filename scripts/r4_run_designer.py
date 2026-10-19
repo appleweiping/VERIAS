@@ -6,12 +6,13 @@ An arm is `<intent>[+flag...]`:
   flags   coax                   coaxial band composition (off by default: no DEV benefit, kept as an ablation)
           dropport               labelled port nets lose their port terminal (round-3 behaviour)
           noctrl                 no control proposals (intent proposals + shared refill only)
-          noprop                 no intent proposals (objective only, with intent labels/direction)
+          noprop                 no intent proposals (objective only; intent label seeding rides on them, so it goes too)
           nolabels               intent label nets not seeded
           jsel                   select by the R3b (K, S) key instead of the designer objective
           skills                 executable designer conventions applied to the intent (n2s.intent.apply_skills)
           e:<flag>               engine-component ablation (E3): a probe.m3.config FLAGS entry, e.g. e:nosym
-Each job writes <out>/<cid>__<arm-tag>__s<seed>/{row.json, candidates.json, cand_<idx>.drawio, final.drawio}.
+Each job writes <out>/<cid>__<arm-tag>__s<seed>/{row.json, candidates.json, cand_<idx>.drawio}; the selected drawing is
+cand_<selected_idx> (before the final left/right direction mirror, which is not saved separately).
 
 usage: python scripts/r4_run_designer.py --out RUN --arms rules,rules+nocoax [--ids ...] [--seeds 0,100] [--workers 6]
 """

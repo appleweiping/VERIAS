@@ -15,10 +15,11 @@ had never been checked against what designers draw, and the LLM made no measurab
 rule-only search it tied 19 of 24 paired searches: 12 circuits, two seeds sharing one model response).
 
 We answer both on ALIGN-public circuits, nine of which come with the designer's own drawing. On these references
-every exact generator we test scores well below a second designer, and crossing-based selection barely tracks
+the earlier exact pipelines stay far from the designer's drawings, and crossing-based selection barely tracks
 fidelity. A replay shows that the earlier LLM null was built into the experiment. We then make the designer's
-decisions explicit and visible to the solver, which raises fidelity at equal budget with every drawing still
-certified, and we measure, with matched controls, how much of this an LLM contributes.
+decisions explicit and visible to the solver's selection, which raises fidelity at equal budget with every drawing
+still certified, and we measure, with matched controls, how much of this an LLM contributes: on named decks, nothing
+measurable.
 
 \noindent Contributions:
 \begin{itemize}
@@ -28,9 +29,10 @@ metric's definition.
 \item \textbf{A controlled diagnosis} (\S\ref{sec:diag}) of the earlier null with replayed search pools, random plans
 and reselection.
 \item \textbf{Designer-aware search} (\S\ref{sec:method}): a designer intent compiled into solver proposals and a
-reference-free designer cost. At equal budget it raises DF from 0.54 to 0.61; all outputs are certified, and every
-internal node is named in the drawing under a verified naming rule.
-\item \textbf{What the LLM adds} (\S\ref{sec:results}): with informative names, LLM intent, knowledge text,
-executable skills, experience retrieval and a verifier-gated Reviewer add no fidelity over rule intent, against
-matched controls; without names, rule intent degrades and LLM intent does not.
+reference-free designer cost. With a rule intent it raises DF from 0.54 to 0.61 at equal budget, mostly through
+the cost; all outputs are certified, and a verified naming pass labels the internal nodes of the delivered drawings.
+\item \textbf{What the LLM adds} (\S\ref{sec:results}): with informative names, LLM intent (the pre-declared primary
+arm), knowledge text, executable skills, experience retrieval and a verifier-gated Reviewer add no fidelity over
+rule intent, against matched controls and across intent samples; without names, rule intent degrades and LLM intent
+does not (not significant).
 \end{itemize}

@@ -7,7 +7,7 @@ drawing geometry, and Netgen compares that netlist with
   (b) the project's normalized LVS export of the parsed source (reported for diagnosis).
 Writes <out>/lvs.jsonl, one record per drawing.
 
-usage: python scripts/r4_native_lvs.py --out DIR DRAWING.drawio[:CID] ... | --glob 'RUN/*/final.drawio'
+usage: python scripts/r4_native_lvs.py --out DIR DRAWING.drawio[:CID] ... | --glob "RUN/*/cand_*.drawio"
 """
 from __future__ import annotations
 
@@ -50,7 +50,8 @@ def _num(v):
 def name_bound(c_src, xs_text: str) -> dict:
     """Name-bound comparison of xschem's own netlist with the parsed source: every source device must appear under its
     name with its kind letter; its pin nets must map through ONE injective net bijection (source -> xschem) shared by
-    all devices; declared ports and rails map to the same names; MOS sizes w/l/nf/nfin/m and passive values agree.
+    all devices; declared ports and rails map to the same names; MOS sizes w/l/nf/nfin/m agree (passive values and
+    unresolved expressions are compared by the certificate only); xschem's netlist has no instance the source lacks.
     Unlike graph matching it cannot be confused by symmetric or repeated cells, because instance names survive."""
     from n2s.eda import names as N
     nm = N.build_map(c_src, "xschem")
@@ -110,6 +111,10 @@ def name_bound(c_src, xs_text: str) -> dict:
         deferred = rest
     for d, dn, sn in deferred:
         bind(d.pins["d"], dn), bind(d.pins["s"], sn)
+    names = {nm.inst.get(d.name, N.emit_name(d, "xschem")).lower() for d in c_src.devices}
+    extra = sorted(k for k in xs if k not in names)
+    if extra:
+        issues.append(f"extra instances in the drawn cell: {extra[:5]}")
     head = next((l.split() for l in xs_text.splitlines() if l.lower().startswith(".subckt")), [])
     pins = {p.lower() for p in head[2:]}
     for p in getattr(c_src.interface, "ports", []) or []:

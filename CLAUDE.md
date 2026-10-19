@@ -9,8 +9,9 @@ verifiable gain, run a bounded ALIGN-public/examples experiment, keep strict ele
 local/server/GitHub. LLM calls in this round use `claude-opus-5-5`. Round-4 records live in `refine-logs/round4/`.
 **Taking over? Read `refine-logs/round4/HANDOFF.md` first** (environment, server `n2s-seeta`, conventions, run state,
 open tasks, changelog). Keep its §5/§6/§8 current after every step; LOG.md holds the dated facts.
-Generated drawings name every internal node (`src/n2s/net_annotations.py`, checked by `n2s.reverify`); keep this
-in every new output path (the production display copy `junctions.write_presentation` already does it).
+Delivered drawings name their internal nodes (`src/n2s/net_annotations.py`, checked by `n2s.reverify`; a name with
+no clear position is reported, not forced); keep this in every new output path (the production display copy
+`junctions.write_presentation` and `scripts/r4_figures.py` already do it). Scored search candidates carry no names.
 The section below is the previous (R3b) request and is retained as history.
 
 ## Previous work (2026-10-15)

@@ -32,8 +32,8 @@ placing: port roles (signal input/output, bias, clock); functional groups; pairs
 \texttt{below} for stages stacked on one axis, \texttt{left\_of}/\texttt{right\_of} for cascades and bias columns);
 port sides; and \emph{label nets} drawn by name instead of wires. An intent is untrusted input: a validator resolves
 names case-insensitively against the netlist and drops, never guesses, unknown names, invalid roles or sides,
-mis-kinded or reused pairs, doubly grouped devices and rail conflicts, logging each repair; it does not check
-relations for consistency and rejects a malformed record whole. The engine keeps the recognizer's rails, stages and
+mis-kinded or reused pairs, doubly grouped devices and rail conflicts, logging each repair except dropped rail label
+nets; it does not check relations for consistency and rejects a malformed record whole. The engine keeps the recognizer's rails, stages and
 hard pairs: an intent arranges whole stages, can add soft symmetry only to pairs the recognizer offers, and its
 other pairs and its rails act only in the designer cost.
 
@@ -42,11 +42,12 @@ from stages, axis groups from stages that hold pairs and share nets, vertical re
 level, bias stages to the left, differential ports on opposite sides and clocks as labels. The \emph{LLM intent} is
 written by the model from the flattened netlist (each device with its pin nets, model and sizes) and the
 recognizer's analysis; optionally it also receives a one-page textbook style guide (knowledge) and the executed
-intents of earlier, non-TEST circuits retrieved by topology signature (experience). \emph{Executable skills} apply
-checkable conventions to any intent as code: (S1) a net whose pins are exactly the gates of one intent pair is that
-pair's gate bar, not a label net; (S2) the devices are two-colored into the halves of the differential path and each
-signal port goes to the side of its half (without consistent halves, the input pair's gates go to opposite sides);
-(S3) a clock with two or more pins is drawn by labels.
+intents of earlier, non-TEST circuits retrieved by topology signature, with their designer cost and, for DEV
+circuits, their DF (experience). \emph{Executable skills} apply checkable conventions to any intent as code: (S1) a
+net whose pins are exactly the gates of one intent pair is that pair's gate bar, not a label net; (S2) the devices
+are two-colored into the halves of the differential path and each signal port goes to its half's side, anchored on
+an already-sided input; otherwise the input pair's gates go to opposite sides; (S3) a clock with two or more pins is
+drawn by labels.
 
 \subsection{Compiler, designer cost and search}\label{sec:dco}
 Each stage is assigned to the intent group that owns most of its devices, and up to three arrangements are built:
@@ -54,8 +55,8 @@ Each stage is assigned to the intent group that owns most of its devices, and up
 block; horizontal relations order the main band), \emph{merge} (an axis group placed in one CP-SAT block, hence on
 one axis) and \emph{flat}. Intent label nets seed the label sets of these proposals, and the intent's signal ports
 fix the drawing direction. The search is the earlier unique-candidate search at its budget (24 distinct routed
-drawings): the rule default at two placement seeds, the intent proposals \emph{in addition to} the control's three
-proxy-ranked proposals, then shared move, label and grammar refill. Candidates are ranked lexicographically by
+drawings): the rule default at two placement seeds, the intent proposals \emph{in addition to} the control's two
+best proxy-ranked arrangements and its first alternative partition, then shared move, label and grammar refill. Candidates are ranked lexicographically by
 certificate (failures are never selected), hard geometric defects, severe text-visibility defects and a
 reference-free \emph{designer cost}
 \begin{equation*}
@@ -69,8 +70,9 @@ intent pairs not drawn as mirror images, $A_{\mathrm{extra}}$ extra symmetry axe
 $S_{\mathrm{miss}}$ ports off their side, $R_{\mathrm{miss}}$ violated relations, $L_{\mathrm{wired}}$ intent label
 nets drawn as wires, $B$ bends and $\alpha$ the aspect ratio. The weights were fixed before any experiment and
 never tuned. DC reuses DF's mirror-pair, port-side and two-label predicates, applied to the intent instead of the
-reference (vertical axes only, no mirror choice); it computes no order or grouping term, so we report DF separately
-for the terms DC acts on and for the position terms (\S\ref{sec:results}).
+reference (vertical axes only, no mirror choice); its only positional terms compare group centroids and axes, with
+no device-level order or clustering term, so we report DF separately for the three terms DC shares and for the four
+position terms (\S\ref{sec:results}).
 
 \subsection{Reviewer}\label{sec:reviewer}
 An optional Reviewer (an LLM) sees the rendered selected drawing, its block structure and a deterministic critic
@@ -82,13 +84,14 @@ rounds and twelve new candidates. Two matched controls continue the same snapsho
 candidates: random legal edits, and more of the same search.
 
 \subsection{Node names and independent check}\label{sec:correct}
-Designers name a schematic's internal nodes. Rails, ports and label nets already show their names; every other
-internal net now gets its netlist name as a text beside one of its own wire segments, placed only where it keeps
-clear of every symbol, text and other net's wire. The text carries no connectivity, and re-verification of the saved
-file fails if the wires within 6\,px of a name do not form exactly the named source net under the device-name-pinned
-correspondence. The certificate shares the parser and symbol layer with the generator, so every selected drawing
-is also checked by tools that share none of its semantics: the drawing's own stored attributes (never the source)
-are written to an xschem~\cite{xschem} schematic, xschem's netlister derives connectivity from the geometry, and
-Netgen~\cite{netgen} compares the result with the \emph{original} ALIGN deck. A second, name-bound comparison of
-xschem's netlist with the source (one net bijection over all pins, MOS drain/source exchange allowed, every source
-port a pin of the drawn cell) resolves Netgen verdicts that are not connectivity errors.
+Designers name a schematic's internal nodes. In the delivered display copy, rails, ports and label nets show their
+names, nodes with three or more pins get a wired name label at a branch point, and every other internal net gets its
+netlist name as a text beside one of its own wire segments, placed only clear of every symbol, text and other net's
+wire (a name that cannot be placed is reported). The text carries no connectivity, and re-verification of the saved
+file fails if the wires within 6\,px of a name are not exactly the named source net under the device-name-pinned
+correspondence. The certificate shares the parser and symbol layer with the generator, so selected drawings are
+also re-netlisted outside it: our reader and exporter write the drawing's stored attributes (never the source) to an
+xschem~\cite{xschem} schematic, xschem's own netlister derives connectivity from the geometry, and
+Netgen~\cite{netgen} compares the result with the \emph{original} ALIGN deck. A name-bound comparison of xschem's
+netlist with our parse of the source (one net bijection over all pins, MOS drain/source exchange allowed, every
+source port a pin of the drawn cell) resolves Netgen verdicts that are not connectivity errors.

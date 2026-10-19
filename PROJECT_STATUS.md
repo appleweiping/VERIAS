@@ -10,18 +10,25 @@
 * **Method.** Designer-aware search (`probe/m3/designer_search.py`): a designer intent (`src/n2s/intent.py`, rules or
   LLM) compiled into proposals + a reference-free designer cost (`src/n2s/designer_objective.py`); same budget and
   certificate as R3b. Frozen final run (`scripts/server/r4_final.sh`, commit `52910b8`, seeds 0/100/200): rule
-  intent DF 0.614 vs R3b 0.544 (+0.070, 7/1/1 circuits, p = 0.023), robust to 12 alternative DF definitions; the
-  pre-declared primary LLM arm (intent + knowledge + skills) 0.575 (null vs rule intent); knowledge, skills,
-  experience and the verifier-gated Reviewer add no DF; with names removed rule intent drops to 0.558 while LLM
-  intent stays at 0.61 (+0.056, p = 0.15). Results: `results/round4_final/`.
+  intent (a planned secondary arm) DF 0.614 vs R3b 0.544 (+0.070, 7/1/1 circuits, unadjusted p = 0.023), robust to
+  12 alternative DF definitions but concentrated on the 3 terms the designer cost shares with DF; most of it comes
+  from designer-cost selection (rule intent with J selection 0.575, without intent proposals 0.597). The
+  pre-declared primary LLM arm (intent + knowledge + skills) 0.575: null vs rule intent, +0.03 over R3b (p = 0.38),
+  and the null holds for three independent intent samples (0.575/0.602/0.573). Knowledge text, skills, experience and
+  the verifier-gated Reviewer add no DF. With names removed rule intent drops to 0.558 (p = 0.055) while one LLM
+  intent sample does not (0.613; +0.056 over rules, p = 0.15, not significant). Engine ablations (E3): gate-side
+  heuristic and pair symmetry are essential (-0.12, -0.10), rail rows help (-0.05), row order and rip-up/reroute
+  keep crossings/visibility, satellite/band decoration shows no effect. Results: `results/round4_final/`.
 * **Correctness.** All selected drawings certified; independent xschem + Netgen + name-bound check of 504 round-4
   drawings: 504/504 name-bound, Netgen MATCH 378 (rest: CTLE hierarchy, VGA identical cells, DC-DC expressions). Found
   and fixed: lost port glyph of labelled port nets (`Repr.label_port='keep'`), xschem unnamed-ground export bug,
   reverify false VisibleTextMismatch on heuristic-kind decks.
-* **Node names.** Every internal node is named in the drawing (`src/n2s/net_annotations.py`; production display copy
+* **Node names.** Delivered display copies name the internal nodes (`src/n2s/net_annotations.py`; production display copy
   `junctions.write_presentation`; checked by `n2s.reverify`: NetAnnotationMismatch / NetAnnotationDetached).
-* **Pending** (HANDOFF §6): E3 engine-ablation summary, intent-sampling variance, rule-intent attribution, named
-  deliverables export, paper `paper/r4` final numbers, human audit of ALIGN-Ref.
+* **Deliverables.** Rule-intent seed-0 drawings of all twelve circuits with node names:
+  `results/round4_final/deliverables_rules_s0/` (12/12 verified, re-verified, independently name-bound).
+* **Paper.** `paper/r4/` (compiled `paper/r4/build/main.pdf`, 6 pages + references), audited against the results.
+* **Pending** (HANDOFF §6): human audit of ALIGN-Ref by the user; optional follow-ups listed there.
 
 # ANCHOR integration status — 2026-10-16 (R3b, historical)
 

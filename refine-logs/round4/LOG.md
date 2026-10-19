@@ -214,3 +214,32 @@ Goal: `refine-logs/round4/GOAL.md`. Entries are dated facts; interpretations are
   reruns equal the frozen primary-arm selections in all 18 jobs (same index and J; file hashes differ only by the
   embedded input-deck path), so the search reproduces run to run. Summary J of designer arms averages all twelve
   circuits, of E3 the nine reference circuits.
+* Intent-sampling variance (`runs/r4_var`, `results/round4_final/var_summary.md`, config
+  `scripts/server/r4_var_config.json`): two extra Opus 5.5 intents per circuit for the primary configuration (same
+  prompt hash as intents_k, temperature 1, samples 1/2; 24 calls, 0 failures), run through the primary arm with
+  seeds 0/100/200 (72 jobs, 0 failures): DF 0.602 and 0.573 vs the frozen T=0 sample 0.575 and rule intent 0.614
+  (deltas to rule intent -0.012 3/1/5, -0.041 1/1/7). The LLM-vs-rule null holds for every sample; the spread between
+  samples (~0.03) is as large as the differences between LLM configurations.
+* Rule-intent attribution (`runs/r4_rulesabl`, nine reference circuits, seeds 0/100/200, 54 jobs, 0 failures;
+  `results/round4_final/rulesabl_summary.md`): rule intent 0.614; with J selection 0.575 (-0.039, 1/3/5, p = 0.062);
+  without intent proposals 0.597 (-0.017, 2/5/2, p = 0.88); R3b 0.544. Most of the +0.070 comes from designer-cost
+  selection (consistent with DC reselection of the R3b pools, 0.589); intent proposals add ~0.02 (n.s.).
+* Post-freeze bounded follow-ups complete (AFTER3/4/5_DONE); no server job running.
+
+## 2026-10-18 — final adversarial audit of the paper and fixes
+
+* Three Opus 5.5 auditors (numbers vs results, claims vs evidence, method vs code). Confirmed and fixed in the paper:
+  the headline rule-intent comparison is a planned SECONDARY arm (primary LLM arm only +0.032 over R3b, 4/3/2,
+  p = 0.38; on TEST +0.001); p-values are unadjusted; the rule-intent gain over R3b is concentrated on the three
+  DF terms the designer cost shares (+0.091, 7/1/1) and inconsistent on position terms (+0.053, 4/2/3, p = 0.47);
+  LLM - rules is lower on position terms in 7/9 circuits and higher on cost-shared terms only on average (3 higher,
+  4 lower); dropping skills/knowledge raises DF with bootstrap CIs excluding 0 (Wilcoxon p = 0.13/0.11); H4 rests on
+  one LLM sample and its advantage is all on cost-shared terms (+0.135, 6/2/1) vs position +0.002; Table I DeepSeek
+  0.54 (not 0.55); tau(J,DF) up to +0.26 over all 90 pools; the experience block shows DEV DF to the model; S2,
+  control-proposal, DC-term, Reviewer-count, validator and independent-check descriptions aligned with the code;
+  annotators = the same model as the method's LLM, agreement computed by the adjudicator agent; generated (not
+  reference) TEST outputs prompted the S2 fallback. Paper still 6 pages + references.
+* Code: `r4_native_lvs.name_bound` now also flags instances in xschem's netlist that the source lacks (docstring no
+  longer claims passive-value comparison); re-check of all 504 round-4 drawings with it: 504/504 name-bound, Netgen
+  unchanged (MATCH 378) (`results/round4_final/lvs/`). `r4_pool_dump.py --workers` default 6. Figure panels and
+  `scripts/r4_figures.py` now name internal nodes. Server launchers committed under `scripts/server/`.

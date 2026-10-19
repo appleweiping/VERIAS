@@ -7,7 +7,7 @@ Arms: anchor_v3_twinE (strong no-model control), anchor_v3 (frozen DeepSeek plan
 Each job writes <out>/<cid>__<arm>__s<seed>/{row.json, candidates.json, cand_<idx>.drawio}.
 
 usage: python scripts/r4_pool_dump.py --out RUN [--ids a,b] [--arms anchor_v3_twinE,anchor_v3] [--seeds 0,100]
-                                      [--workers 24]
+                                      [--workers 6]
 """
 from __future__ import annotations
 
@@ -112,7 +112,7 @@ def main():
     ap.add_argument("--ids", default="")
     ap.add_argument("--arms", default="anchor_v3_twinE,anchor_v3,rule_default")
     ap.add_argument("--seeds", default="0,100")
-    ap.add_argument("--workers", type=int, default=24)
+    ap.add_argument("--workers", type=int, default=6)   # 16-CPU quota: 48 CP-SAT threads changed R3b results
     a = ap.parse_args()
     man = json.loads((FV4 / "manifest.json").read_text(encoding="utf-8"))
     ids = [e["id"] for e in man["items"]]

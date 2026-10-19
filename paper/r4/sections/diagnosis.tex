@@ -15,13 +15,14 @@ through the same interface reach the same fidelity as the model's plan (0.56 vs 
 \emph{(H2) The objective cannot see the model's decisions.} $J$ is invariant to mirroring and blind to order,
 grouping, port sides and symmetry, it charges designer-style labels (clocks, biases) as cost, and it is zero on
 three circuits in every arm. Within a pool it correlates weakly and inconsistently with DF (Kendall $\tau$ from
-$-0.67$ to $+0.08$, median $-0.24$; a useful cost has $\tau<0$), and the best candidate of a pool is far better than
-the one $J$ selects (0.66 vs 0.54). Reselecting the same pools by the reference-free designer cost of
-\S\ref{sec:dco}, computed from a \emph{rule} intent, correlates about as weakly (median $-0.29$) but raises the
-selected DF to 0.59 without any new candidate (5 circuits better, 4 unchanged).
+$-0.67$ to $+0.08$ over the control pools, median $-0.24$, and up to $+0.26$ over all pools; a useful cost has
+$\tau<0$), and the best candidate of a pool is far better than the one $J$ selects (0.66 vs 0.54). Reselecting the
+same pools by the reference-free designer cost of \S\ref{sec:dco}, computed from a \emph{rule} intent, correlates
+consistently but weakly ($\tau$ from $-0.51$ to $-0.08$, median $-0.29$) and raises the selected DF to 0.59 without
+any new candidate (5 circuits better, 4 unchanged).
 
 \emph{(H3) The rules own structure.} Rails, stages and pairs come from the recognizer; in 4 of 12 prompts its rails
-were wrong (an output or a control input taken as a supply), and the model's answers on these were discarded.
+were wrong (an output or a control input taken as a supply), and on these the model's signal direction was rejected.
 
 \emph{(H4) Names give the answers.} ALIGN nets are named \texttt{vinp}, \texttt{vbiasn}, \texttt{clk}; a rule that
 reads names can already place ports and labels.

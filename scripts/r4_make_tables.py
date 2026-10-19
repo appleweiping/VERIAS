@@ -112,7 +112,7 @@ def diag_table(pools: Path) -> tuple[str, dict]:
 
 def main_table(S: dict) -> tuple[str, dict]:
     rows = [("R3b control ($J$)", "R3b control (J)"), ("R3b DeepSeek ($J$)", "R3b DeepSeek (J)"),
-            ("Rule intent", RULES), ("LLM intent", "LLM intent"), ("LLM intent + skills$^\\ast$", FULL),
+            ("Rule intent", RULES), ("LLM intent (+ knowledge)", "LLM intent"), ("LLM intent + skills$^\\ast$", FULL),
             ("\\quad + experience", "LLM + skills + experience")]
     ref = S[RULES]["per_circuit"]
     lines, nums = [], {}
@@ -136,9 +136,10 @@ def main_table(S: dict) -> tuple[str, dict]:
         "W/T/L with $|\\Delta|\\le0.005$ as tie; Wilcoxon signed-rank $p$. $^\\ast$Primary arm, fixed before TEST",
         "scoring. Every selected drawing passes the certificate.}",
         "\\label{tab:main}", "\\footnotesize\\setlength{\\tabcolsep}{2.2pt}",
-        "\\begin{tabular}{@{}lccccccc@{}}", "\\toprule",
+        "\\resizebox{\\columnwidth}{!}{%",
+        "\\begin{tabular}{@{}lcccccc@{}}", "\\toprule",
         "Method & DEV & TEST & ALL & $\\Delta$ ALL [95\\% CI] & W/T/L & $p$ \\\\", "\\midrule",
-        *lines, "\\bottomrule", "\\end{tabular}", "\\end{table}"])
+        *lines, "\\bottomrule", "\\end{tabular}}", "\\end{table}"])
     return tex, nums
 
 
@@ -188,16 +189,17 @@ def review_table(R: dict) -> str:
     def g(k):
         return R.get(k)
     lines = []
-    names = {"base": "intent search (snapshot)", "review": "+ Reviewer edits", "random": "+ random legal edits",
+    names = {"base": "primary arm (snapshot)", "review": "+ Reviewer edits", "random": "+ random legal edits",
              "more": "+ more search"}
+    f3 = lambda v: "--" if v is None else f"{v:.3f}"  # noqa: E731 - DF differences here are thousandths
     for v in ("base", "review", "random", "more"):
-        lines.append(f"{names[v]} & {f2(g(f'DF_ALL_{v}'))} & {f2(g(f'DCO_all12_{v}'))} \\\\")
+        lines.append(f"{names[v]} & {f3(g(f'DF_ALL_{v}'))} & {f2(g(f'DCO_all12_{v}'))} \\\\")
     rr, rm = R.get("DF_review_minus_random", {}), R.get("DF_review_minus_more", {})
     tex = "\n".join([
         "\\begin{table}[t]", "\\centering",
-        "\\caption{Reviewer against matched controls: the same snapshot gains the same number of new verified",
-        f"candidates (mean {R.get('mean_new_candidates', 0):.1f}) from Reviewer edits, random legal edits or more search.",
-        "DF over the nine references, designer cost (DC, lower is better) over all twelve circuits.",
+        "\\caption{Reviewer against matched controls (seeds 0/100/200): the primary arm's snapshot gains the same number",
+        f"of new routed candidates (mean {R.get('mean_new_candidates', 0):.1f}) from Reviewer edits, random legal edits or",
+        "more search. DF over the nine references, designer cost (DC, lower is better) over all twelve circuits.",
         f"Reviewer $-$ random: DF W/L {rr.get('wins', 0)}/{rr.get('losses', 0)}; Reviewer $-$ more search: DF W/L",
         f"{rm.get('wins', 0)}/{rm.get('losses', 0)}.}}", "\\label{tab:review}", "\\footnotesize",
         "\\begin{tabular}{@{}lcc@{}}", "\\toprule", "Variant & DF & DC \\\\", "\\midrule",

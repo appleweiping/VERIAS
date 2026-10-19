@@ -13,13 +13,14 @@ Method & DF & $\tau_x$/$\tau_y$ & pairs & ports \\
 \midrule
 Second designer (cm-OTA only)$^\ddagger$ & 0.82 & 0.86/1.00 & 1.00 & 0.75 \\
 R2 rules / best R2 LLM & 0.55/0.56 & 0.59/0.73 & 0.68 & 0.71 \\
-R3b control / DeepSeek & 0.54/0.55 & 0.44/0.59 & 0.84 & 0.71 \\
+R3b control / DeepSeek & 0.54/0.54 & 0.44/0.59 & 0.84 & 0.71 \\
 LLM draws coordinates & 0.42 & 0.51/0.66 & 0.00 & 0.63 \\
 ELK / Weave & 0.07/0.02 & 0.20/0.33 & 0.00 & 0.00 \\
 Random slots (chance) & 0.05$^\dagger$ & 0.19/0.00 & -- & -- \\
 \bottomrule
 \end{tabular}\\[1pt]
-{\scriptsize $^\dagger$position terms only. $^\ddagger$one circuit, 10 of 12 devices, port names mapped by connectivity.}
+{\scriptsize For A/B rows the term columns give A. $^\dagger$position terms only. $^\ddagger$one circuit, 10 of 12
+devices, port names mapped by connectivity.}
 \end{table}
 
 \input{tables/main}
@@ -28,22 +29,25 @@ Random slots (chance) & 0.05$^\dagger$ & 0.19/0.00 & -- & -- \\
 Table~\ref{tab:existing} scores every earlier output on the nine references. All exact pipelines---rule-based,
 round-2 LLM variants (label choice, roles, full intent, a VLM critic loop) and R3b---reach DF 0.50--0.56; an LLM
 that writes coordinates reaches 0.42, and ELK and Weave stay below 0.1. On the current-mirror OTA, the one circuit
-with a second designer drawing, that drawing scores 0.82 while R3b scores 0.62. No LLM variant differs from its rule
-counterpart by more than 0.03, and the replay (Table~\ref{tab:diag}) shows why.
+with a second designer drawing, that drawing scores 0.82 while R3b scores 0.62. LLM variants do not separate from
+their rule counterparts (R3b model vs control 0.545 vs 0.542; round-2 matched pairs within 0.05), and the replay
+(Table~\ref{tab:diag}) shows why.
 
 \input{tables/diag}
 
 \subsection{Designer-aware search}
-Table~\ref{tab:main} compares the search arms at equal budget. With a rule intent, the designer-aware search raises
-DF from 0.54 to 0.61 over R3b (better on 7 of 9 circuits, mean $+0.070$, 95\% CI $[+0.031,+0.111]$, $p=0.023$), on
-DEV (0.50 to 0.57) and on TEST (0.58 to 0.65); on the current-mirror OTA it reaches 0.78. Reselecting the replayed
-R3b pools by the designer cost alone already gives 0.59 (Table~\ref{tab:diag}); \tbd{rule intent with $J$ selection /
-without intent proposals: x / y}. All selected drawings are certified and 359 of 360 are fully visible; crossings
-and bends rise slightly ($J$ 4.9 to 5.2, bends 34 to 37). The gain is not an artifact of DF's definition: rule
-intent beats R3b under each of twelve alternative definitions (each term left out, cluster gaps of 0.25 and 0.5
-pitch, strict orientation, a centre-based pair test, label F1 = 1 for empty label sets; $+0.045$ to $+0.091$, at
-least 5 circuits better), by $+0.09$ on the three terms the designer cost acts on and by $+0.05$ on the four position
-terms it does not compute.
+Table~\ref{tab:main} compares the search arms at equal budget. The planned comparison of the new search with rule
+intent against R3b (a secondary arm; the primary arm is the LLM intent) gives DF 0.61 vs 0.54 (better on 7 of 9
+circuits, mean $+0.070$, 95\% CI $[+0.031,+0.111]$, unadjusted $p=0.023$), 0.57 vs 0.50 on DEV and 0.65 vs 0.58 on
+TEST (4 of 5 better, 1 tie); on the current-mirror OTA it reaches 0.78. Reselecting the replayed R3b pools by the
+designer cost alone already gives 0.59 (Table~\ref{tab:diag}); within the new search, rule intent with $J$ selection
+reaches 0.58 and rule intent without intent proposals (and their label seeding) 0.60: selecting by the designer cost
+carries most of the gain. All selected drawings are certified and 359 of 360 are fully visible; crossings and bends
+rise slightly ($J$ 4.9 to 5.2, bends 34 to 37). The gain survives twelve alternative definitions of DF (each term
+left out, cluster gaps of 0.25 and 0.5 pitch, strict orientation, a centre-based pair test, label F1 = 1 for empty
+label sets; $+0.045$ to $+0.091$, at least 5 circuits better), but it is concentrated in the three terms the designer
+cost shares with DF ($+0.09$, 7 better, 1 worse); on the four position terms it is $+0.05$ and inconsistent (4 better,
+3 worse, $p=0.47$).
 
 \input{figs/qual}
 
@@ -51,40 +55,43 @@ terms it does not compute.
 
 \subsection{What the LLM adds}
 The primary arm, LLM intent with knowledge and skills, does \emph{not} improve on rule intent: DF 0.58 vs 0.61 (3
-circuits better, 6 worse, $p=0.25$), and 0.58 vs 0.65 on TEST. The decomposition shows a trade: LLM intents score
-higher on the terms the designer cost acts on (0.70 vs 0.66: pairs, sides, labels) and lower on order and grouping
-(0.51 vs 0.57), which they change through stacking and relations the compiler applies to whole stages. No LLM variant
-is better than rule intent (Table~\ref{tab:main}), and within the LLM arm (Table~\ref{tab:abl}) dropping the skills
-($+0.03$) or the knowledge text ($+0.05$) helps slightly, retrieved experience is neutral, and no component change is
-significant. \tbd{Sampling two further intents per circuit at temperature 1 gives DF x and y, so differences of this
-size between LLM configurations are within intent-sampling variation.}
+circuits better, 6 worse, $p=0.25$), 0.58 vs 0.65 on TEST, and only $+0.03$ over R3b ($p=0.38$). LLM intents are lower
+on order and grouping (0.51 vs 0.57, 7 of 9 circuits), which they change through stacking and relations the
+compiler applies to whole stages, and higher on the cost-shared terms only on average (0.70 vs 0.65; 3 circuits
+higher, 4 lower). No LLM variant is significantly better than rule intent; the best, without knowledge text, reaches
+0.62 vs 0.61 ($+0.007$, $p=0.82$). Within the LLM arm (Table~\ref{tab:abl}) dropping the skills ($+0.03$) or the
+knowledge text ($+0.05$) raises DF (bootstrap intervals exclude zero; Wilcoxon $p=0.13$ and $0.11$), and retrieved
+experience is neutral. Two further intents per circuit, sampled at temperature 1 for the primary configuration, give
+DF 0.60 and 0.57 (the frozen sample: 0.58), all below rule intent: the null does not depend on one sample, and
+differences of a few hundredths between LLM configurations are within intent-sampling variation.
 
 Names carry much of what the rules need (H4). With every net and instance renamed except the rails, rule intent
-drops from 0.61 to 0.56 ($p=0.055$), while LLM intent does not drop (0.58 with names, 0.61 without) and is ahead of
-rule intent by $+0.056$ (5 of 9 circuits better, $p=0.15$): an LLM intent is useful where the names do not state the
-roles, which is suggestive but not significant on nine circuits.
+drops from 0.61 to 0.56 ($p=0.055$), while one LLM intent sample does not drop (0.58 with names, 0.61 without) and is
+ahead of rule intent by $+0.056$ (5 of 9 circuits better, $p=0.15$), all of it on the cost-shared terms ($+0.135$;
+position terms $+0.002$). An LLM intent may help where names do not state roles; on nine circuits this is not
+significant.
 
 \input{tables/review}
 
-The Reviewer (Table~\ref{tab:review}; 108 calls, 0.65\,M input tokens) adds on average 5.4 verified candidates per
-job. It lowers the designer cost more than random legal edits or more search, but not DF: $+0.004$ over random edits
-(2 circuits better, 2 worse) and $0.000$ over more search.
+The Reviewer (Table~\ref{tab:review}; 108 calls, 0.65\,M input tokens) adds on average 5.4 new routed candidates per
+job, and the controls are given the same count. It lowers the mean designer cost slightly more than random edits or
+more search (12.08 vs 12.37 and 12.38, untested) but not DF: $-0.003$ against its own snapshot, $+0.004$ against
+random edits (2 circuits better, 2 worse) and $0.000$ against more search.
 
-Engine components, removed one at a time from the primary arm (nine circuits, seeds 0/100), show where fidelity
-comes from: without the gate-side heuristic DF drops by 0.12 (all 9 circuits worse, $p=0.004$) and without hard pair
-symmetry by 0.10 (8 of 9, $p=0.012$); without rail rows by 0.05 (5 worse, 2 better). Row ordering and rip-up and
-reroute leave DF unchanged but keep crossings and hidden text down (without them $J$ rises from 8.4 to 9.7 and 9.8,
-and 89\% and 94\% of drawings stay fully visible instead of all). Removing the direction mirror changes no selection
-(DF is mirror-invariant), and the earlier search's flat-placer option is not reached by the designer search.
+Engine components removed one at a time from the primary arm (nine circuits, seeds 0/100): without the gate-side
+heuristic DF drops by 0.12 (9 of 9 worse, $p=0.004$), without the recognizer's pair symmetry by 0.10 (8 of 9,
+$p=0.012$), without rail rows by 0.05. Row ordering and rip-up and reroute leave DF unchanged but keep crossings and
+hidden text down ($J$ 8.4 vs 9.7 and 9.8; 89\% and 94\% fully visible instead of all); the direction mirror changes
+no selection (DF is mirror-invariant).
 
 \subsection{Residual risk}\label{sec:risk}
-Every selected drawing passes the internal certificate by construction. The independent check of \S\ref{sec:correct}
-found, in the 48 frozen R3b deliverables, connectivity correct in all 48 but an interface defect in 8: a port net
-drawn only with labels had no port glyph, so it was not a pin of the drawn cell and xschem produced a subcircuit with
-a different interface (switched-capacitor filter 4/4 and telescopic OTA with bias 2/4, outputs; VGA 2/4, inputs). The
-certificate accepted all eight because it requires the port name on its net, not a glyph; the engine now keeps the
-port terminal. The check also exposed an exporter bug (unnamed ground glyphs written as a stray label). On the 504
-round-4 drawings we checked (the selected drawing of every designer-search job and every Reviewer variant), all pass
+Every selected drawing passes the internal certificate by construction. In the 48 frozen R3b deliverables the check
+of \S\ref{sec:correct} found connectivity correct in all 48 but 8 interface defects: port nets drawn only with labels
+were not pins of the drawn cell (switched-capacitor filter 4/4, telescopic OTA with bias 2/4, VGA 2/4), which the
+certificate accepted because it requires the port name on its net, not a glyph; the engine now keeps the port
+terminal. The check also exposed an exporter bug (unnamed ground glyphs written as a stray label). On the 504
+round-4 drawings we checked (the selected candidates, before the final left/right mirror, of the 360 jobs of the ten named-deck arms
+and the 144 Reviewer variants), all pass
 the name-bound comparison and Netgen reports MATCH on 378; the others are the CTLE (a hierarchical original deck),
 the VGA (four identical gain cells Netgen cannot disambiguate) and the DC-DC converter (unresolved parameter
 expressions). Node naming, applied to 36 selected drawings, named 304 of 305 internal nets, and every named file still

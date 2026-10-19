@@ -3,7 +3,8 @@
 Twelve ALIGN-public decks fixed before any outcome was seen (OTAs, comparators, a switched-capacitor filter and
 DC-DC converter, a CTLE, a VGA and a ring oscillator; nine with ALIGN-Ref drawings). Every arm runs the same search:
 24 distinct routed drawings, at most 256 attempts, a 900\,s admission bound and three placement seeds per circuit,
-with at most six concurrent jobs of two CP-SAT workers on a 16-CPU quota so that the time bound never binds. LLM
+with at most six concurrent jobs of two CP-SAT workers on a 16-CPU quota so that the time bound never binds (for
+the R3b replay see \S\ref{sec:diag}). LLM
 calls use Claude Opus 5.5 at temperature 0 with one intent per circuit and configuration, shared by the seeds; every
 request is archived with its token counts.
 \paragraph{Arms and statistics}
