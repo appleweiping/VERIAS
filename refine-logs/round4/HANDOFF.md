@@ -38,7 +38,10 @@ restore_eda_seeta.sh, env_seeta.sh, r4_final.sh, r4_summary_config.json}`.
 * Local hub: `E:\DAC_ANCHOR\Netlist2Schematic` (Windows). Local Python can import `n2s` but has **no OR-Tools**, so
   placement, the full verifier and most tests run only on the server. Do not compile LaTeX locally (MiKTeX pops up
   installers); build on the server.
-* **Current server (since 2026-10-19): ssh alias `n2s-seeta2`** (`root@connect.westc.seetacloud.com -p 41116`, key
+* **No server is running (2026-10-19, evening): the user shut `n2s-seeta2` down after the extra examples.** On a new
+  server: clone from `origin`, `setup_seeta.sh` + `restore_eda_seeta.sh`, unpack the local archives (§8), `apt` TeX Live
+  for paper builds, `~/.n2s_env` by hand only if new LLM calls are needed.
+* Last server (2026-10-19): ssh alias `n2s-seeta2` (`root@connect.westc.seetacloud.com -p 41116`, key
   `~/.ssh/id_ed25519_seetacloud` installed by the user; git remote `seeta2`). Same layout and scripts as below; set up
   with `setup_seeta.sh` + `restore_eda_seeta.sh` and the local archive unpacked into `/root/autodl-tmp/n2s` (frozen
   runs, R3b pools, LLM cache). Same 16-CPU quota. No `~/.n2s_env` yet (needed only for new LLM calls: Reviewer re-runs,
@@ -139,7 +142,9 @@ any key of `probe.m3.config.FLAGS`, applied before the context is built).
   `E:\DAC_ANCHOR\local_archive\round4_portbar_runs_2026-10-19.tar.gz` (80 MB, sha256
   0b6783aa9b0e8a78ba3278b83c2c486ad1ee5c5416241968503da06b983b111b; runs/r4_portbar, results_r4_portbar, logs).
 * DONE extra examples (2026-10-19): 17 simple ALIGN-public decks, rule intent seed 0, in `results/round4_extra/`;
-  15 shown in the TEST deck (§8). Server copy: `n2s-seeta2` `/root/autodl-tmp/n2s/{runs/r4_extra, results_r4_extra}`.
+  15 shown in the TEST deck (§8). In git: inputs, MANIFEST, drawings (drawio/svg/png/json, png3000). Gone with the
+  server (not archived): the raw search runs (`runs/r4_extra`, 24 candidates per circuit) and the xschem/Netgen work
+  files (`native/`); both are reproducible with `scripts/server/r4_extra_examples.sh` (seed 0, pinned OR-Tools).
 * DONE `r4_after.sh` (R3b seed 200) and `r4_after2.sh` (DC reselection, summary, Reviewer scoring, tables).
 * DONE (post-freeze, bounded; `dev2/` runner + frozen `repo/src`): E3 engine ablations (`runs/r4_e3`,
   `results/round4_final/e3_summary.md`), intent-sampling variance (`runs/r4_var`, `var_summary.md`), rule-intent
@@ -150,6 +155,8 @@ any key of `probe.m3.config.FLAGS`, applied before the context is built).
   node-name tests pass. Curated acceptance (`scripts/server/verify_round3b.sh`) on the changed code: see LOG.md.
 * The server `n2s-seeta` was shut down by the user on 2026-10-19 after the local backup (§8); the `seeta` remote is
   unreachable, so commits since then are on `origin` only. On a new server, clone from `origin` (§8, 2026-10-19).
+  `n2s-seeta2` was shut down the same evening; its last pushed commit was b8c8993, and the `seeta2` remote is now
+  unreachable too (push to `origin` only).
 
 ## 6. Open tasks (in order)
 
