@@ -1,6 +1,18 @@
 # Project: Netlist2Schematic (SPICE netlist → analog schematic), target DAC
 
-## Current goal (round 4, set 2026-10-18)
+## Current task (round 5, set 2026-10-31) — read `refine-logs/round5/HANDOFF.md` first
+
+The user's current request (verbatim in the round-5 handoff) has three parts:
+- Use the ALIGN dataset only: 39 "netlist + official schematic" pairs in `data/align_pairs/`.
+- Generate every schematic with our framework, compare it with the official drawing, and fix the framework by cause,
+  with a no-regression rule over all pairs.
+- Deliver a plain PPT with one slide per pair (netlist | our drawing | official drawing). Iterate with the user's
+  manual review until no problem remains.
+
+No new baselines and no paper work for now. Experiments run on the server `n2s-seeta3` (`/root/autodl-tmp/n2s`), not
+locally.
+
+## Previous goal (round 4, set 2026-10-18)
 
 The governing objective is the user's verbatim goal in `refine-logs/round4/GOAL.md`: understand the whole framework
 and recent literature, diagnose why LLM-free ≈ LLM-intent, ablate every component, investigate human-drawn
