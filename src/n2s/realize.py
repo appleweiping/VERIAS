@@ -536,12 +536,14 @@ def realize(c: Circuit, pl: Placement, st: Structures, label_nets=(), port_nets=
     label_nets = set(label_nets)
     rail_jobs = []
     reserved = {}          # pin exit cells (2 deep) -> owning net; keeps pins reachable
+    pin_terms = []         # round 7 (Repr.rail_runs): every device pin (terminal, net), for the bus runs
     for d in drawn:
         inst = sch.insts[f"dev_{d.name}"]
         for srole, drole in inst.pin_map.items():
             net = d.pins[drole]
             p = inst.pin_xy(srole)
             t = Terminal(net, _cell(p), _escape(inst, srole), ("pin", inst.id, srole))
+            pin_terms.append((t, net))
             ex, ey = DIRS[t.escape]
             for k in (1, 2):
                 cc = (t.cell[0] + ex * k, t.cell[1] + ey * k)
@@ -593,8 +595,10 @@ def realize(c: Circuit, pl: Placement, st: Structures, label_nets=(), port_nets=
             rinst, rterm = placed
             rterm.net = k_rail(net, nid)
             terms.setdefault(k_rail(net, nid), []).extend(list(ts) + [rterm])
-    if getattr(rep, "rail_bus", False) and not rail_labels and rep.rails == "stub":
-        rail_jobs, nid = _rail_buses(sch, rail_jobs, rs, blocked, avoid, rail_text, k_rail, bus_edges, nid)
+    if getattr(rep, "rail_bus", False) and not rail_labels and rep.rails == "stub" and \
+            not getattr(rep, "rail_tees", False):          # round 7: rail_tees = a local glyph per pin, no buses
+        rail_jobs, nid = _rail_buses(sch, rail_jobs, rs, blocked, avoid, rail_text, k_rail, bus_edges, nid,
+                                     others=pin_terms if getattr(rep, "rail_runs", False) else None)  # round 7
     for t, net in rail_jobs:
         nid += 1
         sym = LIB[rs.glyph_of[net]]
@@ -992,11 +996,29 @@ def _unused_pins(sch, c, rs, blocked):
 
 
 # ============================================================================================ rail buses (round 5)
-def _rail_buses(sch, rail_jobs, rs, blocked, avoid, rail_text, k_rail, bus_edges, nid):
+def _bus_runs(ts, net, esc, y, others):
+    """Round 7 (Repr.rail_runs): the pins `ts` of one bus group (sorted by x) cut into runs at every pin of another net
+    that leaves the same pin row y the same way (esc) between two of them. Such a pin's exit is reserved only 2 cells
+    deep, so a bus over it sits 3+ cells away and closes it in between the bus and the neighbouring stubs (the official
+    drawings give those rail pins their own tee). Returns [[Terminal, ...], ...] in x order."""
+    cut = sorted({t.cell[0] for t, n in others if n != net and t.escape == esc and t.cell[1] == y})
+    runs, cur = [], [ts[0]]
+    for a, b in zip(ts, ts[1:]):
+        if any(a.cell[0] < x < b.cell[0] for x in cut):
+            runs.append(cur)
+            cur = []
+        cur.append(b)
+    runs.append(cur)
+    return runs
+
+
+def _rail_buses(sch, rail_jobs, rs, blocked, avoid, rail_text, k_rail, bus_edges, nid, others=None):
     """Join the rail pins of one row into one bus (designer style). Pins of one rail net whose escape is the glyph's
     side (supply 'U', ground 'D') and whose cells share a row form a group; a group of >= 2 pins gets straight stubs to
     a horizontal bus k cells away (k = 2..6, the first with every cell free) and ONE glyph on the bus. Wires are drawn
     here (edges injected after routing, cells blocked before it); a group that does not fit keeps its local glyphs.
+    others (round 7, Repr.rail_runs): every device pin as (terminal, net); each group is then cut into runs
+    (`_bus_runs`), each run of >= 2 pins gets its own bus and a lone pin keeps its local glyph. None = round 5.
     Returns (remaining rail_jobs, nid)."""
     groups = {}
     for t, net in rail_jobs:
@@ -1007,8 +1029,12 @@ def _rail_buses(sch, rail_jobs, rs, blocked, avoid, rail_text, k_rail, bus_edges
             continue                 # review 2: a horizontal chain switch keeps a local bulk glyph (no bus under the chain)
         if want and t.escape == want:
             groups.setdefault((net, t.escape, t.cell[1]), []).append(t)
+    if others is not None:          # round 7 (rail_runs): each run of a group is a group of its own (key + run index)
+        groups = {(*key, i): run for key, ts in groups.items()
+                  for i, run in enumerate(_bus_runs(sorted(ts, key=lambda t: t.cell[0]), *key, others)
+                                          if len({t.cell[0] for t in ts}) == len(ts) else [ts])}
     used = set()
-    for (net, esc, y), ts in sorted(groups.items(), key=lambda kv: (str(kv[0][0]), kv[0][1], kv[0][2])):
+    for (net, esc, y, *_), ts in sorted(groups.items(), key=lambda kv: (str(kv[0][0]), *kv[0][1:])):  # round 7: *_
         if len(ts) < 2:
             continue
         ts = sorted(ts, key=lambda t: t.cell[0])

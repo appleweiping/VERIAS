@@ -57,9 +57,42 @@ def verify(ctx, sch, mode="strict"):
     return bool(equivalent(ctx.c, ext, mode)), text
 
 
+RUNG_TEES = len(PITCH_LADDER) + 3                     # round 7: rungs 7-10, the ladder with local rail glyphs
+RUNG_RAIL_LABELS = 2 * len(PITCH_LADDER) + 3           # round 7: rungs 11-14, rail pins as labels, signals wired
+
+
+def _rail_rungs(ctx, pl, labels, cfg, gate, route_kw, realize_kw, had_bus):
+    """Round 7 (rails-fallback, comparator rule C): a placement whose pitch ladder fails is not handed to the all-label
+    drawing while its signal nets can still be wired with the rails drawn differently. cfg.rail_tees: the ladder again
+    with a local rail glyph per pin instead of row buses (Repr.rail_tees; rungs 7-10; a pitch whose ladder drawing had
+    no bus is skipped - it would be the same drawing). cfg.rail_label_rungs: then rail pins as labels, the requested
+    label set unchanged (rungs 11-14). Returns (sch, rung, True, text) for the first verified drawing, else None (also
+    when both flags are off: draw() is then unchanged). Runs inside draw()'s rail context."""
+    from n2s.realize import realize
+    tees = getattr(cfg, "rail_tees", False) and "cfg" in realize_kw and \
+        getattr(realize_kw["cfg"].representation, "rail_bus", False)
+    for mode in (("tees",) if tees else ()) + (("labels",) if getattr(cfg, "rail_label_rungs", False) else ()):
+        kw = dict(realize_kw)
+        if mode == "tees":
+            kw["cfg"] = realize_kw["cfg"].replace(representation={"rail_tees": True})
+        for k, pitch in enumerate(PITCH_LADDER):
+            if mode == "tees" and not (k < len(had_bus) and had_bus[k]):
+                continue
+            sch = realize(ctx.c, pl, ctx.st, label_nets=set(labels), pitch=pitch, rail_labels=mode == "labels",
+                          route_kw=route_kw, **kw)
+            if getattr(cfg, "production", False):
+                sch.meta.update(writer="object", profile="r3")
+            ok, text = verify(ctx, sch, gate)
+            if ok:
+                return sch, (RUNG_TEES if mode == "tees" else RUNG_RAIL_LABELS) + k, True, text
+    return None
+
+
 def draw(ctx, pl, labels=frozenset(), cfg=None):
     """(sch, rung, verified, drawio_text). rung 0-3 = pitch ladder, 4 = every signal net as labels, 5 = also rail pins
-    as labels; cfg.rung0 (M14 ablation) stops after rung 0; cfg.rrr_iters sets the negotiated RRR iterations."""
+    as labels; cfg.rung0 (M14 ablation) stops after rung 0; cfg.rrr_iters sets the negotiated RRR iterations.
+    Round 7 (rails-fallback, `_rail_rungs`, flags off by default): rungs 7-10 = the ladder with a local rail glyph per
+    pin (no row buses), 11-14 = rail pins as labels with the signal nets wired; both tried before rung 4."""
     from n2s.netlist import is_ground, is_supply, rail_context
     from n2s.realize import realize
     gate = getattr(cfg, "gate", "strict")
@@ -84,6 +117,8 @@ def draw(ctx, pl, labels=frozenset(), cfg=None):
             rep["body_source"] = True
         if getattr(cfg, "port_axis", False):                  # round 7: port sides by the pins' own symmetry axis
             rep["port_axis"] = True
+        if getattr(cfg, "rail_runs", False):                  # round 7: a rail bus only over a run free of other pins
+            rep["rail_runs"] = True
         if getattr(cfg, "glyphs", False):                     # round 5: gate / amplifier / switch glyphs
             rep["cell_glyphs"] = True
             rep["switches"] = True
@@ -93,6 +128,7 @@ def draw(ctx, pl, labels=frozenset(), cfg=None):
     with rail_context(ctx.rm.supply, ctx.rm.ground), _patched(cfg):
         ladder = PITCH_LADDER[:1] if getattr(cfg, "rung0", False) else PITCH_LADDER
         sch = text = None
+        had_bus = []                                          # round 7: which ladder drawings had a rail bus
         for k, pitch in enumerate(ladder):
             sch = realize(ctx.c, pl, ctx.st, label_nets=set(labels), pitch=pitch, route_kw=route_kw, **realize_kw)
             if getattr(cfg, "production", False):
@@ -100,8 +136,12 @@ def draw(ctx, pl, labels=frozenset(), cfg=None):
             ok, text = verify(ctx, sch, gate)
             if ok:
                 return sch, k, True, text
+            had_bus.append(bool(sch.meta.get("rail_buses")))
         if getattr(cfg, "rung0", False):
             return sch, 0, False, text
+        found = _rail_rungs(ctx, pl, labels, cfg, gate, route_kw, realize_kw, had_bus)    # round 7 (rails-fallback)
+        if found is not None:
+            return found
         all_nets = {n for n in ctx.c.nets() if not (is_ground(n) or is_supply(n))}
         last = (sch, text)
         for k, rl in enumerate((False, True)):

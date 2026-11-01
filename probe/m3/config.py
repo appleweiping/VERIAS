@@ -64,6 +64,9 @@ class ProbeConfig:
     # (cmp-place: label_free / keep_halves / bridge_axis shape the leaves of intent proposals only - leaf_spec conv)
     keep_halves: bool = False         # round 7 (cmp-place B): mirror pairs keep their halves (leaf + compose)
     bridge_axis: bool = False         # round 7 (cmp-place E): a device bridging the two halves sits on the axis
+    rail_runs: bool = False           # round 7: a rail bus only over a run of rail pins with no other net's pin between
+    rail_tees: bool = False           # round 7: before the all-label fallback, the ladder with a local rail glyph per pin
+    rail_label_rungs: bool = False    # round 7: then rail pins as labels with the signal nets still wired
     glyphs: bool = False              # round 5: gate / amplifier glyphs for kept cells, switch glyphs for phase-gated MOS
     mirror_face: bool = False         # round 5 (review 2): a current mirror in one row is drawn as a facing pair
     bend_cap: int = 2

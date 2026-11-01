@@ -34,6 +34,9 @@ An arm is `<intent>[+flag...]`:
           bridgeaxis             round 7: intent proposals' leaves: an unpaired device on two mirror-image nets sits on the axis
                                  (the three: an intent proposal drawn by these conventions falls back to today's leaves when its
                                  drawing does not verify on the pitch ladder with the intent's label nets drawn as labels)
+          railrun                round 7: a rail bus only over a run of rail pins with no other net's pin between them
+          railtee                round 7: before the all-label fallback, the ladder with a local rail glyph per pin
+          raillab                round 7: then (before the all-label fallback) rail pins as labels, signals wired
 Each job writes <out>/<cid>__<arm-tag>__s<seed>/{row.json, candidates.json, cand_<idx>.drawio, selected.drawio}; the
 selected candidate is cand_<selected_idx>; selected.drawio (round 5) is the delivered drawing after the final left/right
 mirror decision (before round 5 that mirror was not saved and deliverables were exported from cand_<selected_idx>).
@@ -147,6 +150,9 @@ def job(cid: str, arm: str, seed: int, out: str, inputs: str = "") -> dict:
                       bridge_axis="bridgeaxis" in flags,      # round 7 (cmp-place E): candidate convention
                       port_tap=(r5 and "noporttap" not in flags) or "porttap" in flags,
                       body_source="bodysource" in flags)       # round 6: candidate convention (gate pending)
+        # round 7 (rails-fallback): rail buses cut at other nets' pins; rail-drawing rungs before the all-label fallback
+        cfg = replace(cfg, rail_runs="railrun" in flags, rail_tees="railtee" in flags,
+                      rail_label_rungs="raillab" in flags)
         man = json.loads((FV4 / "manifest.json").read_text(encoding="utf-8"))
         row = run_designer_method(ctx, cfg, it, budget=UniqueBudget(**man["budget"]), tag=tag_of(arm),
                                   control_proposals="noctrl" not in flags, intent_proposals="noprop" not in flags,

@@ -114,6 +114,13 @@ class Repr:
     # (not the centre of the whole drawing, which a bias block beside the core moves), and a port whose net is exactly
     # the two facing gates of one mirror pair (a bias gate bar) keeps its pin on the bar between the gates
     port_axis: bool = False
+    # round 7 (rails-fallback): rail_bus draws a row bus only over a run of rail pins with no pin of another net between
+    # two of them that leaves the same pin row the same way (pin exits are reserved only 2 cells deep, so a bus over such
+    # a pin sits 3+ cells away and closes it in); each run of >= 2 pins gets its own bus, a lone pin its local glyph
+    rail_runs: bool = False
+    # round 7 (rails-fallback): no row buses at all (a local rail glyph per pin); the tied-device rule of rail_bus stays.
+    # Set only by the fallback rung of probe.m3.drawing.draw (ProbeConfig.rail_tees)
+    rail_tees: bool = False
     pitch_ladder: bool = True       # agent.PITCH_LADDER retries
     # Round 2 draws every signal net as labels in the last ladder rungs (agent._realize_intent); I5's factorial cells
     # switch it off explicitly to keep L controlled. Default True = round-2 behaviour (I5 §5.3 lists False as the
