@@ -125,3 +125,6 @@ In plain terms:
   gates) by labels; gatenet - gate coupling / bias passives with their transistor's stage, inert devices in a bottom
   block): mixer 0.34 -> 0.66, oscillator 0.37 -> 0.69, LNA 0.21 -> 0.45, bandpass unchanged, 10 other touched pairs
   byte-identical, unclocked comparator -0.007. Gate g2 (running) was snapshotted before this merge.
+- 2026-11-01: package ladder merged (flag scladder: a switch / capacitor network without an amplifier drawn as a
+  two-rail ladder template; needs outnotrail): DC-DC 0.50 -> 1.00; SC filters byte-identical. R7_FLAGS += the rf
+  flags and scladder (gate g3 after the remaining packages).
