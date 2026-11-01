@@ -85,6 +85,9 @@ class ProbeConfig:
     severe_steps: bool = False
     # round 7 (latch-side): a side-out stage is joined to its driver by name (split nets, each piece wired, one name)
     side_split: bool = False
+    bias_names: bool = False          # round 7 (biasnames): in-netlist bias voltages drawn as two named wired pieces
+    branch_cols: bool = False         # round 7 (branchcols): a stacked band block's branches over their series partners
+    branch_rows: bool = False         # round 7 (branchrows): such a block right above (below) its partners when free
     glyphs: bool = False             # round 5: gate / amplifier glyphs for kept cells, switch glyphs for phase-gated MOS
     mirror_face: bool = False         # round 5 (review 2): a current mirror in one row is drawn as a facing pair
     bend_cap: int = 2

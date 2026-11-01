@@ -124,8 +124,11 @@ def designer_cost_layout(lay: Layout, intent, rd: dict, sch=None, net_devices=No
             if i.role == "netlabel" and i.net:
                 counts[_k(i.net)] = counts.get(_k(i.net), 0) + 1
         if port_labels:
+            # round 7 (flag biasnames): a split bias net's port terminal is its interface, not an extra name (each of
+            # its two wired pieces carries its own label)
+            named = {_k(n) for n in getattr(intent, "bias_nets", None) or ()}
             for i in sch.insts.values():
-                if i.role == "port" and i.net and counts.get(_k(i.net), 0) >= 1:
+                if i.role == "port" and i.net and counts.get(_k(i.net), 0) >= 1 and _k(i.net) not in named:
                     counts[_k(i.net)] += 1
     det = {"signal_labels": sorted(n for n, k in counts.items() if k >= 2 and n not in rails and n not in want_labels
                                     and n != "0" and not (n in split and k == 2)),

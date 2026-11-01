@@ -1039,7 +1039,94 @@ def _halves_mirror(ctx, state: PState) -> set:
     return mir
 
 
-def compose(ctx, state: PState, align_rows="flow_level", gap=1, coaxial=False, keep_halves=False):
+def _branch_cols(ctx, local, lrows, sign, pairs, row, col, main):
+    """Round 7 (flag branchcols, telescopic R2 b; official stacked telescopic OTA: the PMOS half drawn right on top of
+    the NMOS half, each branch one column from vdd to the tail). For a band block stacked on the main band (local
+    columns `local` = {device: column}, local rows `lrows`; sign -1 = top band, +1 = bottom band): ({device: column},
+    row offset). Every mirror pair of the block whose two channel nodes towards the main band are the facing nodes of
+    a main-band mirror pair (top band: the band pair's lower nets = the host pair's upper nets, m6 / m7 over m9 / m8 on
+    vpgate / vout) puts its columns over (under) the host pair's columns; the block's other columns keep their distance
+    to the nearest such column (between two of them: proportionally). The row offset puts the block right above
+    (below) those host devices. None when no pair has such partners or the columns would not stay in order."""
+    infos = ctx.infos
+
+    def end(d, which):
+        i = infos.get(d)
+        return getattr(i, which) if i is not None and i.vertical else None
+    near, far = ("lower", "upper") if sign < 0 else ("upper", "lower")
+    host = [p for p in pairs if p[0] in main and p[1] in main]
+    cmap, partners = {}, []
+    for p, q in pairs:
+        if p not in local or q not in local:
+            continue
+        hit = None
+        for hp, hq in host:
+            for u, v in ((hp, hq), (hq, hp)):
+                if end(p, near) is not None and end(p, near) == end(u, far) and end(q, near) == end(v, far) \
+                        and end(p, near) != end(q, near):
+                    hit = (u, v)
+                    break
+            if hit:
+                break
+        if hit is None:
+            continue
+        for d, hd in ((p, hit[0]), (q, hit[1])):
+            if cmap.get(local[d], col[hd]) != col[hd]:
+                return None
+            cmap[local[d]] = col[hd]
+            partners.append((d, hd))
+    if not cmap:
+        return None
+    ks = sorted(cmap)
+    if any(cmap[u] >= cmap[v] for u, v in zip(ks, ks[1:])):
+        return None
+
+    def target(c):
+        if c in cmap:
+            return cmap[c]
+        if c < ks[0]:
+            return cmap[ks[0]] - (ks[0] - c)
+        if c > ks[-1]:
+            return cmap[ks[-1]] + (c - ks[-1])
+        lo = max(k for k in ks if k < c)
+        hi = min(k for k in ks if k > c)
+        return cmap[lo] + int((c - lo) * (cmap[hi] - cmap[lo]) / (hi - lo) + 0.5)     # > 0: rounds half up
+    cols = sorted(set(local.values()))
+    tc = [target(c) for c in cols]
+    if any(u >= v for u, v in zip(tc, tc[1:])):
+        return None
+    tcol = {d: target(c) for d, c in local.items()}
+    if sign < 0:
+        off = min(row[hd] - 1 - lrows[d] for d, hd in partners)
+    else:
+        off = max(row[hd] + 1 - lrows[d] for d, hd in partners)
+    return tcol, off
+
+
+def _tight_cols(members, tcol, lrows, off, pairs, taken):
+    """Round 7 (flag branchrows): the columns of a branch-mapped band block (`_branch_cols`) placed at rows lrows + off,
+    right against its series partners, or None when a paired member's cell is taken. An unpaired member whose cell is
+    taken (a load capacitor on the output node) moves outward - away from the block's pairs - to the nearest free
+    column of its row (at most three columns)."""
+    paired = {x for p in pairs for x in p}
+    pc = [tcol[x] for x in members if x in paired]
+    ax = sum(pc) / len(pc) if pc else 0.0
+    out, used = dict(tcol), set(taken)
+    for d in sorted(members, key=lambda x: (x not in paired, x)):
+        r = lrows[d] + off
+        if (r, out[d]) in used and d not in paired:
+            step = 1 if out[d] >= ax else -1
+            free = [out[d] + step * k for k in range(1, 4) if (r, out[d] + step * k) not in used]
+            if free:
+                out[d] = free[0]
+        if (r, out[d]) in used:
+            return None
+        used.add((r, out[d]))
+    return out
+
+
+def compose(ctx, state: PState, align_rows="flow_level", gap=1, coaxial=False, keep_halves=False, branch_cols=False,
+            branch_rows=False):
     """Placement (round-2 `place.Placement`) for a state, plus the block geometry.
     Main band left to right with one gap column; mirrored blocks reflected in their slot; top/bottom band blocks
     above/below the x-centroid of the main-band blocks they connect to; relation devices in the gap column after the
@@ -1048,7 +1135,11 @@ def compose(ctx, state: PState, align_rows="flow_level", gap=1, coaxial=False, k
     top-aligned); empty rows removed globally.
     coaxial (round 4, off by default = R3b): a band block holding mirror pairs is shifted so that its symmetry axis
     falls on the axis of the paired main-band block it shares the most nets with (one drawing axis for a stacked
-    differential circuit); blocks without pairs keep the centroid rule."""
+    differential circuit); blocks without pairs keep the centroid rule.
+    branch_cols (round 7, with coaxial): a band block that the intent puts above (below) a main-band block
+    (ctx._r7_vrel, the stacked halves of one core) and whose pairs are in series with that block's pairs puts each
+    branch over (under) its partner's column (`_branch_cols`); branch_rows: such a block right against its partners
+    when those cells are free (`_tight_cols`), else in the band rows."""
     import n2s.place as P
     c, h = ctx.c, ctx.h
     row, col = {}, {}
@@ -1135,6 +1226,17 @@ def compose(ctx, state: PState, align_rows="flow_level", gap=1, coaxial=False, k
                 best = (k, ax_m)
         return (best[1] - ax_b) if best else None
 
+    main_devs = set(block_of)             # round 7 (flag branchcols): the main band's devices (series partners)
+    vrel = getattr(ctx, "_r7_vrel", None) or ()     # round 7 (flag branchcols): the intent's (upper, lower) stages
+
+    def stacked_on(b, sign):
+        """Round 7 (flag branchcols): the main-band devices of the blocks the intent puts band block b right above
+        (top band) or below (bottom band) - the stacked halves of one core; other band blocks keep the offset."""
+        ub = set(a.partition[b])
+        rel = {mb for mb in a.order
+               if any((U & ub and L & set(a.partition[mb])) if sign < 0 else (U & set(a.partition[mb]) and L & ub)
+                      for U, L in vrel)}
+        return {d for d in main_devs if block_of.get(d) in rel}
     for band, sign in (("top", -1), ("bottom", 1)):
         bl = list(getattr(a, band))
         if not bl:
@@ -1148,6 +1250,8 @@ def compose(ctx, state: PState, align_rows="flow_level", gap=1, coaxial=False, k
             want.append((off if off is not None else centroid_for(b) - (lf.w - 1) / 2.0, b))
         want.sort()
         cur = None
+        branch = {}                       # round 7 (flag branchcols): band block -> (columns, row offset, tight)
+        tight_cells = set()               # round 7 (flag branchrows): cells of this band's tight blocks so far
         for x0, b in want:
             lf = state.leaves[b]
             s = int(round(x0))
@@ -1156,10 +1260,45 @@ def compose(ctx, state: PState, align_rows="flow_level", gap=1, coaxial=False, k
             lrows = _local_rows(lf.row)
             hb = max(lrows.values()) + 1
             hmax = max(hmax, hb)
+            if branch_cols and coaxial:
+                # round 7 (flag branchcols): each branch of a stacked band block over (under) its series partners
+                local = {d: ((lf.w - 1 - cc) if b in mirror else cc) for d, cc in lf.col.items()}
+                host = stacked_on(b, sign)
+                bc = _branch_cols(ctx, local, lrows, sign, pairs_all, row, col, host) if host else None
+                if bc is not None and (cur is None or min(bc[0].values()) >= cur):
+                    tcol, off = bc
+                    tight = None
+                    if branch_rows:
+                        # round 7 (flag branchrows): the block right above (below) its series partners when those
+                        # cells are free (one stack from the rail to the tail); else in the band rows
+                        tight = _tight_cols(lf.col, tcol, lrows, off, pairs_all,
+                                            {(row[d], col[d]) for d in row} | tight_cells)
+                        if tight is not None and cur is not None and min(tight.values()) < cur:
+                            tight = None
+                    if tight is not None:
+                        tcol = tight
+                        tight_cells |= {(lrows[d] + off, tcol[d]) for d in lf.col}
+                    branch[b] = (tcol, off, tight is not None)
+                    placed.append((b, s, lrows, hb))
+                    cur = max(tcol.values()) + 1 + gap
+                    continue
             placed.append((b, s, lrows, hb))
             cur = s + lf.w + gap
         for b, s, lrows, hb in placed:
             lf = state.leaves[b]
+            if b in branch:
+                tcol, off, tight = branch[b]
+                for d in lf.col:
+                    col[d] = tcol[d]
+                    if tight:
+                        row[d] = lrows[d] + off
+                    elif sign < 0:
+                        row[d] = rmin - 1 - hmax + lrows[d]
+                    else:
+                        row[d] = rmax + 2 + lrows[d]
+                    block_of[d] = b
+                geom[b] = (min(tcol.values()), max(tcol.values()))
+                continue
             for d, cc in lf.col.items():
                 cc2 = (lf.w - 1 - cc) if b in mirror else cc
                 col[d] = s + cc2
@@ -1319,7 +1458,9 @@ def placement(ctx, state: PState, cfg):
         return pl, {"template": (0, pl.n_cols - 1)}, {d: "template" for d in pl.row}
     # round 7 (cmp-place B): the halves are kept in the composition of an intent proposal's state (conv)
     pl, geom, block_of = compose(ctx, state, align_rows=cfg.align_rows, coaxial=getattr(cfg, "coaxial", False),
-                                 keep_halves=getattr(cfg, "keep_halves", False) and getattr(state, "conv", False))
+                                 keep_halves=getattr(cfg, "keep_halves", False) and getattr(state, "conv", False),
+                                 branch_cols=getattr(cfg, "branch_cols", False),        # round 7 (flag branchcols)
+                                 branch_rows=getattr(cfg, "branch_rows", False))        # round 7 (flag branchrows)
     orient(ctx, pl, state, cfg.gate_side, mirror_face=getattr(cfg, "mirror_face", False),
            face_lock=getattr(cfg, "face_lock", False), split_stack=getattr(cfg, "split_stack", False),
            quad=getattr(cfg, "quad", False))
@@ -1345,6 +1486,10 @@ def placement(ctx, state: PState, cfg):
         if sp:
             pl.split_nets = {**(getattr(pl, "split_nets", None) or {}), **sp}
             pl.split_wired = frozenset(sp)
+    if getattr(cfg, "bias_names", False) and getattr(ctx, "_r7_bias_split", None):
+        # round 7 (flag biasnames): bias voltages joined by name (n2s.intent.bias_split_nets) - realize draws the
+        # generator's piece and the other blocks' gate bars as two wired pieces, each named once
+        pl.split_named = {n: frozenset(devs) for n, devs in sorted(ctx._r7_bias_split.items())}
     return pl, geom, block_of
 
 

@@ -966,6 +966,54 @@ def realize(c: Circuit, pl: Placement, st: Structures, label_nets=(), port_nets=
             split_toward[net] = (sum(t.cell[0] for t in far_ts) / len(far_ts), sum(t.cell[1] for t in far_ts) / len(far_ts))
             post_name.append(net)
         sch.meta.setdefault("split_nets", []).append(net)
+    # round 7 (flag biasnames): a bias voltage generated in one block and used as a gate bias in others (Placement.
+    # split_named = {net: devices of the generator block}) is drawn as two wired pieces - the generator's and the gate
+    # bar(s) of the other blocks - each named once by a label (after routing; a one-pin piece at its pin), as the
+    # official drawings join a bias generator to the cascode gates by name; a port terminal of the net stays with the
+    # piece of its nearest device pin
+    post_named = []
+    for net, far in sorted((getattr(pl, "split_named", None) or {}).items()):
+        key = k_net(net)
+        ts = terms.get(key)
+        if not ts or net in (getattr(pl, "split_nets", None) or {}):   # a split net of the loop above stays as it is
+            continue
+        dev_of = {id(t): sch.insts[t.owner[1]].dev for t in ts if isinstance(t.owner, tuple) and t.owner[0] == "pin"
+                  and t.owner[1] in sch.insts and sch.insts[t.owner[1]].role == "device"}
+        far_ts = [t for t in ts if dev_of.get(id(t)) in far]
+        near_ts = [t for t in ts if id(t) in dev_of and dev_of[id(t)] not in far]
+        if not far_ts or not near_ts:
+            continue
+        for t in ts:
+            if id(t) not in dev_of:
+                d_far = min(abs(u.cell[0] - t.cell[0]) + abs(u.cell[1] - t.cell[1]) for u in far_ts)
+                d_near = min(abs(u.cell[0] - t.cell[0]) + abs(u.cell[1] - t.cell[1]) for u in near_ts)
+                (far_ts if d_far < d_near else near_ts).append(t)
+        snapshot = set(blocked)
+        done, placed, ok = [], [], True
+        for pkey, piece, other in ((key, near_ts, far_ts), (k_lab(net, 2000), far_ts, near_ts)):
+            toward = (sum(t.cell[0] for t in other) / len(other), sum(t.cell[1] for t in other) / len(other))
+            if len(piece) == 1:
+                lab = _place_label(sch, piece[0], net, blocked, avoid(net))
+                if lab is None:
+                    ok = False
+                    break
+                placed.append(lab)
+                done.append((pkey, [piece[0], label_terminal(lab, piece[0], pkey)], None))
+            else:
+                done.append((pkey, list(piece), toward))
+        if not ok:
+            for lab in placed:
+                sch.insts.pop(lab.id, None)
+            blocked.clear()
+            blocked.update(snapshot)
+            sch.meta.setdefault("split_rollbacks", []).append(net)
+            continue
+        terms.pop(key)
+        for pkey, piece, toward in done:
+            terms[pkey] = piece
+            if toward is not None:
+                post_named.append((pkey, net, toward))
+        sch.meta.setdefault("split_named", []).append(net)
 
     # ---------------------------------------------------------------- lone pins (round 5)
     if getattr(rep, "lone_labels", False):
@@ -1058,6 +1106,17 @@ def realize(c: Circuit, pl: Placement, st: Structures, label_nets=(), port_nets=
                 continue
             sch.insts.pop(lab_inst.id, None)
         sch.meta.setdefault("unnamed_split_pieces", []).append(net)
+    for key, net, toward in post_named:     # round 7 (flag biasnames): each wired piece of a split bias net, one name
+        if key in res.failed or key not in terms:
+            continue
+        edges = res.net_edges.setdefault(key, set())
+        lab = _place_label_near(sch, terms[key], edges, net, blocked, avoid(net) | _wire_cells(res), toward=toward)
+        if lab is not None:
+            lt0, lab_inst = lab
+            if connect_to_tree(rt, key, lt0, edges, terms[key]):
+                continue
+            sch.insts.pop(lab_inst.id, None)
+        sch.meta.setdefault("unnamed_split", []).append(net)
     if unresolved:
         sch.meta["unresolved"] = sorted(set(unresolved))
 

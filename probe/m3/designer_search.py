@@ -42,6 +42,21 @@ def _block_of_groups(ctx, it):
     return out
 
 
+def vertical_stage_relations(ctx, it) -> list:
+    """Round 7 (flag branchcols): [(stages of the upper group, stages of the lower group), ...] from the intent's
+    above / below relations (the stacked halves of one core) - compose maps a band block's branches over its series
+    partners only in a main-band block the intent puts it above (below)."""
+    st = {}
+    for s, g in sorted(_block_of_groups(ctx, it).items()):
+        st.setdefault(g, set()).add(s)
+    out = []
+    for a, r, c in it.relations:
+        if r in ("above", "below") and a in st and c in st and a != c:
+            up, lo = (a, c) if r == "above" else (c, a)
+            out.append((frozenset(st[up]), frozenset(st[lo])))
+    return out
+
+
 def _topo(nodes, edges):
     """Stable topological order (edges a -> b means a before b); cycles broken by node order."""
     indeg = {n: 0 for n in nodes}
@@ -105,13 +120,21 @@ def compile_intent(ctx, it, k_max=H.K_MAX):
         arrs.append(("converge", blocks, _topo(sorted(nb, key=lambda b: (mean_level(b), b)), hz), [], [],
                      frozenset(conv), "level"))
     # stack: tiers from vertical relations; the tier of the largest block is the main band
+    bandfix = getattr(ctx, "_r7_bandfix", False)
     if vt:
         order_v = _topo(sorted(nb, key=lambda b: (mean_level(b), b)), vt)
         tier = {}
+        # round 7 (flag bandfix, telescopic R2): only blocks in a vertical relation get a tier, and the main band is
+        # the tier of the largest of them; every other block (left_of / right_of only, e.g. a bias generator beside
+        # the core) keeps the main tier - before, such a block got tier 0 and joined the TOP band when the main block
+        # sat below another one
+        in_vt = {x for e in vt for x in e} if bandfix else set(nb)
         for b in order_v:
+            if b not in in_vt:
+                continue
             preds = [a for a, c in vt if c == b and a in tier]
             tier[b] = (max(tier[a] for a in preds) + 1) if preds else 0
-        main_t = tier[max(nb, key=lambda b: (h.n_core(blocks[b]), -b))]
+        main_t = tier[max(sorted(in_vt), key=lambda b: (h.n_core(blocks[b]), -b))]
         main = [b for b in nb if tier.get(b, main_t) == main_t]
         top = [b for b in nb if tier.get(b, main_t) < main_t]
         bottom = [b for b in nb if tier.get(b, main_t) > main_t]
@@ -119,16 +142,31 @@ def compile_intent(ctx, it, k_max=H.K_MAX):
         arrs.append(("stack", blocks, main, top, bottom))
     # merge: one block per axis group when it fits a leaf
     merged, used = [], set()
+    merged_bs = []                                          # round 7 (bandfix): the blocks each merged block holds
     for ag in it.axis_groups:
         bs = sorted({bid[g] for g in ag if g in bid})
         if len(bs) >= 2 and h.n_core([s for b in bs for s in blocks[b]]) <= k_max:
             merged.append([s for b in bs for s in blocks[b]])
+            merged_bs.append(bs)
             used |= set(bs)
     if merged:
         mblocks = merged + [blocks[b] for b in nb if b not in used]
         mb = list(range(len(mblocks)))
         lvl = lambda b: sum(lv.get(d, 0) for d in h.devices_of(mblocks[b])) / max(1, len(h.devices_of(mblocks[b])))  # noqa: E731
-        arrs.append(("merge", mblocks, sorted(mb, key=lambda b: (lvl(b), b)), [], []))
+        mtop, mbot = [], []
+        if bandfix:
+            # round 7 (flag bandfix): a block outside the merged axis groups keeps its above / below relation to a
+            # merged block (top / bottom band); before, 'merge' put every block in the main band
+            new_of = {b: k for k, bs in enumerate(merged_bs) for b in bs}
+            new_of.update({b: len(merged) + j for j, b in enumerate(b for b in nb if b not in used)})
+            for a, c in vt:                                 # a above c
+                na, nc = new_of[a], new_of[c]
+                if na < len(merged) <= nc and nc not in mtop + mbot:
+                    mbot.append(nc)
+                elif nc < len(merged) <= na and na not in mtop + mbot:
+                    mtop.append(na)
+        arrs.append(("merge", mblocks, [b for b in sorted(mb, key=lambda b: (lvl(b), b)) if b not in mtop + mbot],
+                     mtop, mbot))
     arrs.append(("flat", blocks, _topo(sorted(nb, key=lambda b: (mean_level(b), b)), hz), [], []))
     # round 7 (rf R7, flag gatenet): the auxiliary block of inert devices goes to the bottom band, away from the core
     for k, (name, part, order, top, bottom, *mc) in enumerate(arrs):     # (*mc: the converge arrangement's extras)
@@ -574,6 +612,8 @@ def run_designer_method(ctx, cfg, intent, *, budget=None, tag="designer", contro
     """Designer search under `intent` with the R3b unique budget. Returns the row (with '_pool')."""
     budget = budget or UniqueBudget()
     comp = compile_intent(ctx, intent)
+    if getattr(cfg, "branch_cols", False):      # round 7 (flag branchcols): the intent's stacked halves (compose)
+        ctx._r7_vrel = vertical_stage_relations(ctx, intent)
     if getattr(cfg, "keep_halves", False):
         # round 7 (cmp-place B): the halves of the differential paths, half 0 = the left port's half (leaf_spec,
         # compose and the pair-swap move read them for the states of intent proposals)
@@ -663,4 +703,4 @@ def run_designer_method(ctx, cfg, intent, *, budget=None, tag="designer", contro
     return row
 
 
-__all__ = ["compile_intent", "DesignerPool", "run_designer_method", "RefillState", "refill"]
+__all__ = ["compile_intent", "vertical_stage_relations", "DesignerPool", "run_designer_method", "RefillState", "refill"]

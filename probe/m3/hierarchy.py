@@ -163,9 +163,78 @@ def _gate_net_blocks(c, rm, blocks, loose, kmax):
     return [b for b in blocks if b["devices"]], loose
 
 
-def build_hierarchy(c, rm, rank, kmax=K_MAX, tmin=T_MIN, gate_nets=False) -> Hierarchy:
+def bias_diode_chains(c, res) -> list:
+    """Round 7 (flag biaschain; official cascode current-mirror OTA: each bias generator m1nup / m1ndown, m1pup /
+    m1pdown is drawn as its own small sub-drawing): [sorted devices, ...] of the raw I6 bias stages that are exactly a
+    chain of >= 2 diode-connected MOS of one kind (every drain = its gate) in series from a rail - each device's lower
+    channel node is the next one's upper node and only chain devices touch it. Such a chain is a complete structure,
+    never merged into an amplifier stage as a tiny block."""
+    rails = set(res["rails"].supply) | set(res["rails"].ground)
+    by = {d.name: d for d in c.devices}
+    on = {}
+    for d in c.devices:
+        for n in d.pins.values():
+            on.setdefault(n, set()).add(d.name)
+
+    def up(d):
+        return d.pins.get("d") if d.kind == "nmos" else d.pins.get("s")
+
+    def lo(d):
+        return d.pins.get("s") if d.kind == "nmos" else d.pins.get("d")
+    out = []
+    for b in res["stages"]["blocks"]:
+        ds = sorted(b["devices"])
+        if b.get("role") != "bias" or len(ds) < 2 or any(x not in by for x in ds):
+            continue
+        devs = [by[x] for x in ds]
+        if len({d.kind for d in devs}) != 1 or devs[0].kind not in ("nmos", "pmos"):
+            continue
+        if any(d.pins.get("d") is None or d.pins.get("d") != d.pins.get("g") for d in devs):
+            continue
+        nxt = {x.name: [y.name for y in devs if y is not x and lo(x) == up(y)] for x in devs}
+        if any(len(v) > 1 for v in nxt.values()):
+            continue
+        heads = [x for x in devs if not any(x.name in v for v in nxt.values())]
+        if len(heads) != 1:
+            continue
+        chain, cur = [heads[0].name], heads[0].name
+        while nxt[cur] and nxt[cur][0] not in chain:
+            cur = nxt[cur][0]
+            chain.append(cur)
+        if len(chain) != len(devs):
+            continue
+        inner = [lo(by[x]) for x in chain[:-1]]
+        if any(n in rails or not on.get(n, set()) <= set(ds) for n in inner):
+            continue
+        if up(by[chain[0]]) not in rails and lo(by[chain[-1]]) not in rails:
+            continue
+        out.append(ds)
+    return out
+
+
+def _move_bias_copies(c, rm, blocks, kmax):
+    """Round 7 (flag biascopy): the mirror copies of `n2s.intent.bias_copies` join their reference's bias block (when
+    that block stays within kmax non-capacitor devices and the block they leave keeps a device)."""
+    from n2s.intent import bias_copies
+    blocks = [dict(b, devices=set(b["devices"])) for b in blocks]
+    kind = {d.name: d.kind for d in c.devices}
+    for names, src, dst in bias_copies(c, blocks, set(rm.supply) | set(rm.ground)):
+        size = sum(1 for x in blocks[dst]["devices"] if kind[x] != "cap")
+        if size + len(names) > kmax or not blocks[src]["devices"] - set(names):
+            continue
+        blocks[src]["devices"] -= set(names)
+        blocks[dst]["devices"] |= set(names)
+    return [b for b in blocks if b["devices"]]
+
+
+def build_hierarchy(c, rm, rank, kmax=K_MAX, tmin=T_MIN, gate_nets=False, bias_chains=False,
+                    bias_copies=False) -> Hierarchy:
     from ._vendor.common_I6r import refine_blocks
-    blocks, loose = refine_blocks(c, rm.res, kmax=kmax, tmin=tmin)
+    # round 7 (flag biaschain): bias diode chains are complete blocks (never merged into an amplifier stage)
+    keep = bias_diode_chains(c, rm.res) if bias_chains else ()
+    blocks, loose = refine_blocks(c, rm.res, kmax=kmax, tmin=tmin, keep=keep)
+    if bias_copies:                           # round 7 (flag biascopy): a bias mirror's copy feeding a diode generator
+        blocks = _move_bias_copies(c, rm, blocks, kmax)
     if gate_nets:                             # round 7 (rf R7, flag gatenet)
         blocks, loose = _gate_net_blocks(c, rm, blocks, loose, kmax)
     dk = rm.res["dk"]
@@ -844,6 +913,7 @@ def split_union(ctx, units, kmax=K_MAX):
 
 
 __all__ = ["K_MAX", "T_MIN", "ROLE_RANK", "Unit", "Hierarchy", "build_hierarchy", "Arrangement", "Direction",
+           "bias_diode_chains",
            "make_arr", "block_title", "undecorated", "Zsrc", "bfs_levels", "zsrc", "zsrc_seeds", "main_path",
            "decorate", "with_satellites", "gen_rand", "ReserveStream", "alt_partitions", "gen_part", "arrangement_neighbours",
            "prox_enumerate", "split_union", "agglomerate", "merge_alternatives"]

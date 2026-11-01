@@ -49,6 +49,7 @@ class Intent:
     aspect_glyph: bool = False                          # round 7 (R5): aspect of the composition (flip-free, no wires)
     quads: list = field(default_factory=list)           # round 7 (rf R4): [[P1, P2], ...] commutating quads (nested axes)
     flow_rtl: list = field(default_factory=list)        # round 7 (converge): groups whose signal flows right to left
+    bias_nets: list = field(default_factory=list)       # round 7 (biasnames): split bias nets, each piece named once
 
     def group_of(self) -> dict:
         return {d: g["id"] for g in self.groups for d in g["devices"]}
@@ -678,6 +679,10 @@ def rule_intent(ctx, conventions: str = "r4") -> Intent:
         _logic_block_conventions(c, it, rails)
         if getattr(ctx, "_r7_converge", False):         # round 7 (flag converge): candidate convention (gate pending)
             converging_paths(ctx, it, rails)
+        if getattr(ctx, "_r7_biasnames", False) and it.pair_axis != "horizontal":
+            # round 7 (flag biasnames): after the template conventions (a switched-capacitor template places the whole
+            # network; a logic block's split nets are kept)
+            _bias_name_conventions(ctx, it, rails, core)
     if side_out and getattr(ctx, "_r7_sidesplit", False):
         # round 7 (latch-side, flag sidesplit; the official unclocked comparator joins its output buffer to the latch
         # by the labels Vop / Von): a side-out stage (drawn right of its drivers on its own axis, above) is joined to
@@ -834,6 +839,148 @@ def _logic_block_conventions(c, it, rails):
     core_nets = {n for d in c.devices if d.name not in gates and d.pins for n in d.pins.values()}
     it.split_nets = sorted(gate_nets & core_nets - set(rails) - {"0"})
     it.repairs.append("r6: logic gates drawn as a block beside the core, joined by name: " + ", ".join(it.split_nets))
+
+
+def channel_terminals(c) -> dict:
+    """Round 7 (bias package): {net: [(device, pin role), ...]} without bulk pins."""
+    on = {}
+    for e in c.devices:
+        for r, m in e.pins.items():
+            if r != "b":
+                on.setdefault(m, []).append((e, r))
+    return on
+
+
+def split_chain(on, rails, d) -> list:
+    """Round 7 (bias package): d and the split-transistor partners below it - each next device has its drain on the
+    previous one's source, that node touches nothing else (bulk pins aside), same kind and gate (ALIGN's Mx / Mxs)."""
+    out, x = [d], d
+    while True:
+        sn = x.pins.get("s")
+        if sn is None or sn in rails:
+            return out
+        nxt = [e for e, r in on.get(sn, []) if e is not x and r == "d" and e.kind == x.kind
+               and e.pins.get("g") == x.pins.get("g") and e not in out]
+        if len(on.get(sn, [])) != 2 or len(nxt) != 1:
+            return out
+        x = nxt[0]
+        out.append(x)
+
+
+def eff_source(on, rails, d):
+    """Round 7 (bias package): the source net of d's split-transistor chain (`split_chain`): a current-mirror output
+    shares its reference's effective source even when both are drawn as split transistors."""
+    return split_chain(on, rails, d)[-1].pins.get("s")
+
+
+def bias_split_nets(ctx) -> dict:
+    """Round 7 (flag biasnames; official drawings: the stacked telescopic OTA's Vbiasp / Vbiasn, the cascode current-
+    mirror OTA's vbiasn / vbiasp): {net: (generator stage, its devices)} - a bias voltage generated inside the netlist
+    and distributed by name. (A) The net is the drain = gate node of a diode-connected MOS of a bias-role stage (not a
+    rail); every terminal on it outside that stage is a MOS gate - at least one - and none of them belongs to a current-
+    mirror output of the diode (same effective source through split-transistor partners). Mirror lines stay wired, as
+    every official drawing draws them. (B) The net is the drain of a bias-stage MOS that is no diode, and outside the
+    stage it feeds a diode-connected generator: the drain = gate of at least one MOS there, the gates of those diodes'
+    split partners, and other MOS gates that are no mirror output of those diodes."""
+    c, h = ctx.c, ctx.h
+    rails = set(ctx.rm.supply) | set(ctx.rm.ground) | {"0"}
+    on = channel_terminals(c)
+    mos = ("nmos", "pmos")
+    out = {}
+    for s in h.stage_ids:
+        u = h.units[s]
+        if u.role != "bias":
+            continue
+        mine = set(u.devices)
+        for x in u.devices:
+            d = ctx.by[x]
+            n = d.pins.get("d")
+            if d.kind not in mos or n is None or n in rails or n in out:
+                continue
+            outside = [(e, r) for e in c.devices if e.name not in mine for r, m in e.pins.items() if m == n]
+            if not outside:
+                continue
+            if n == d.pins.get("g"):                                      # (A) a diode of the bias stage
+                src = eff_source(on, rails, d)
+                if all(e.kind in mos and r == "g" and eff_source(on, rails, e) != src for e, r in outside):
+                    out[n] = (s, frozenset(mine))
+                continue
+            diodes = [e for e, r in outside if r == "d" and e.kind in mos and e.pins.get("g") == n]   # (B)
+            if not diodes:
+                continue
+            own = {y.name for e in diodes for y in split_chain(on, rails, e)}
+            srcs = {eff_source(on, rails, e) for e in diodes}
+            if all((e.name in own and r in ("d", "g")) or
+                   (e.kind in mos and r == "g" and e.name not in own and eff_source(on, rails, e) not in srcs)
+                   for e, r in outside):
+                out[n] = (s, frozenset(mine))
+    return out
+
+
+def bias_copies(c, blocks, rails) -> list:
+    """Round 7 (flag biascopy; official stacked telescopic OTA: m17 / m17s, the copy of the bias mirror m16 / m16s that
+    feeds the core's Vbiasn diode stack, is drawn beside m16 in the bias area): [(devices, from block, to block), ...]
+    over blocks = [{"role", "devices"}, ...]. A current-mirror output X of a bias block's diode reference R (same kind,
+    gate = R's drain = gate node, same effective source through split-transistor partners) that sits in another block
+    and whose drain node feeds a diode-connected generator there (every other terminal on the node is a MOS gate, at
+    least one MOS has its drain and gate on it) moves to R's block with its split-transistor partners."""
+    rails = set(rails) | {"0"}
+    on = channel_terminals(c)
+    mos = ("nmos", "pmos")
+    where = {d: i for i, b in enumerate(blocks) for d in b["devices"]}
+    by = {d.name: d for d in c.devices}
+    out, moved = [], set()
+    for i, b in enumerate(blocks):
+        if b.get("role") != "bias":
+            continue
+        for rn in sorted(b["devices"]):
+            R = by[rn]
+            n = R.pins.get("d")
+            if R.kind not in mos or n is None or n != R.pins.get("g") or n in rails:
+                continue
+            src = eff_source(on, rails, R)
+            for X in sorted((e for e in c.devices if e.kind == R.kind and e.pins.get("g") == n), key=lambda e: e.name):
+                if where.get(X.name) in (None, i) or X.name in moved or eff_source(on, rails, X) != src:
+                    continue
+                m = X.pins.get("d")
+                if m is None or m in rails or m == n:
+                    continue
+                others = [(e, r) for e, r in on.get(m, []) if e is not X]
+                if not any(r == "d" and e.kind in mos and e.pins.get("g") == m for e, r in others):
+                    continue
+                if not all(e.kind in mos and (r == "g" or (r == "d" and e.pins.get("g") == m)) for e, r in others):
+                    continue
+                chain = split_chain(on, rails, X)
+                if any(where.get(y.name) != where[X.name] for y in chain):
+                    continue
+                names = tuple(sorted(y.name for y in chain))
+                moved |= set(names)
+                out.append((names, where[X.name], i))
+    return out
+
+
+def _bias_name_conventions(ctx, it, rails, core):
+    """Round 7 (flag biasnames): the bias voltages of `bias_split_nets` are split nets drawn as two wired pieces - the
+    generator's and the gate bar(s) in the core - each named once (it.bias_nets; realize Placement.split_named). A
+    generator stage that shares no other non-rail net with the rest of the circuit is a detached sub-drawing: it is
+    drawn below the core (official cascode current-mirror OTA) instead of left of it. Sets ctx._r7_bias_split =
+    {net: devices of the generator stage} for the placement."""
+    split = bias_split_nets(ctx)
+    ctx._r7_bias_split = {n: devs for n, (_, devs) in split.items()}
+    if not split:
+        return
+    it.split_nets = sorted(set(it.split_nets) | set(split))
+    it.bias_nets = sorted(split)
+    rails = set(rails) | {"0"}
+    for s in sorted({st for st, _ in split.values()}):
+        mine = set(ctx.h.units[s].devices)
+        shared = {n for x in mine for n in ctx.by[x].pins.values() if n not in rails
+                  and any(e.name not in mine and n in e.pins.values() for e in ctx.c.devices)}
+        if core and shared and shared <= set(split) and s not in core:
+            it.relations = [r for r in it.relations if not (r[0] == s and r[1] == "left_of")]
+            it.relations.append([s, "below", core[0]])
+            it.repairs.append(f"r7: bias generator {s} joined to the core by name only: drawn below it")
+    it.repairs.append("r7: bias voltages joined by name: " + ", ".join(it.bias_nets))
 
 
 def _load_mirror_linked(ctx, da, db) -> bool:

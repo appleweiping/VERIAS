@@ -82,6 +82,22 @@ An arm is `<intent>[+flag...]`:
           sevstep                round 7 (latch-side): selection - when every verified candidate has severe text
                                  defects, severe counts within one device text of the pool minimum tie (steps of one
                                  device text above it), so the designer cost decides between them
+          bandfix                round 7 (telescopic R2): compile_intent's 'stack' gives tiers only to blocks in a vertical
+                                 relation (a left_of-only bias block stays in the main band, not the top band); 'merge'
+                                 keeps the above / below relations of blocks outside the merged axis groups (bands)
+          branchcols             round 7 (telescopic R2 b): a coaxial band block that the intent puts above (below) a main-band
+                                 block (stacked halves of one core) and whose pairs are in series with that block's pairs
+                                 has each branch column over its series partner's column (one column per branch)
+          branchrows             round 7 (telescopic R2 b, stage 2; with branchcols): such a block right above (below) its
+                                 series partners when those cells are free (one stack from the rail to the tail)
+          biaschain              round 7 (bias R6): a bias diode chain (diode-connected MOS of one kind in series from a
+                                 rail) is a complete block, never merged into an amplifier stage
+          biasnames              round 7 (bias R7 / telescopic R5): an in-netlist bias voltage (a bias stage's diode node
+                                 that only gates other stages' non-mirror devices, or a bias stage's current feeding a
+                                 diode generator elsewhere) is drawn as two wired pieces joined by name, one label each;
+                                 a generator joined only by such names is drawn below the core
+          biascopy               round 7 (telescopic R5): a current-mirror copy of a bias block's diode reference whose
+                                 drain feeds a diode-connected generator in the core joins the bias block (m17 beside m16)
 Each job writes <out>/<cid>__<arm-tag>__s<seed>/{row.json, candidates.json, cand_<idx>.drawio, selected.drawio}; the
 selected candidate is cand_<selected_idx>; selected.drawio (round 5) is the delivered drawing after the final left/right
 mirror decision (before round 5 that mirror was not saved and deliverables were exported from cand_<selected_idx>).
@@ -146,6 +162,10 @@ def job(cid: str, arm: str, seed: int, out: str, inputs: str = "") -> dict:
             item["gate_nets"] = True
         if "glyphio" in flags:                  # round 7: gate glyphs read their inputs, drive their output
             item["glyph_io"] = True
+        if "biaschain" in flags:                # round 7 (bias R6): bias diode chains are complete blocks
+            item["bias_chains"] = True
+        if "biascopy" in flags:                 # round 7 (telescopic R5): a bias mirror's copy feeding a core
+            item["bias_copies"] = True          # diode generator joins the bias block
         eflags = [f[2:] for f in flags if f.startswith("e:")]
         if eflags:  # E3 engine-component ablation: arrangement_context's config plus one probe flag per component,
             from probe.m3.config import ProbeConfig, with_flags  # applied before the context is built
@@ -157,6 +177,8 @@ def job(cid: str, arm: str, seed: int, out: str, inputs: str = "") -> dict:
         ctx._r7_glyphio = "glyphio" in flags    # round 7: glyph outputs drive (intent port roles)
         ctx._r7_logicloop = "logicloop" in flags   # round 7: latch-with-delay-chains logic diagram (template)
         ctx._r7_converge = "converge" in flags     # round 7: converging input paths (intent, compile, orient)
+        ctx._r7_bandfix = "bandfix" in flags       # round 7 (telescopic R2): compile_intent's bands (stack, merge)
+        ctx._r7_biasnames = "biasnames" in flags   # round 7 (bias R7): bias voltages joined by name (intent)
         if "r5" in flags:                      # round 5: mirror pairs the recognizer missed (n2s.mirror_pairs)
             from n2s.mirror_pairs import add_to_context
             ctx._r5_roles = rule_intent(ctx, "r5").port_roles
@@ -250,6 +272,9 @@ def job(cid: str, arm: str, seed: int, out: str, inputs: str = "") -> dict:
             cfg = replace(cfg, severe_steps=True)
         if "sidesplit" in flags:                # round 7 (latch-side): a side-out stage joined to its driver by name
             cfg = replace(cfg, side_split=True)
+        # round 7 (bias package): bias voltages drawn as two named pieces; stacked band branches over their partners
+        cfg = replace(cfg, bias_names="biasnames" in flags, branch_cols="branchcols" in flags,
+                      branch_rows="branchrows" in flags)
         man = json.loads((FV4 / "manifest.json").read_text(encoding="utf-8"))
         row = run_designer_method(ctx, cfg, it, budget=UniqueBudget(**man["budget"]), tag=tag_of(arm),
                                   control_proposals="noctrl" not in flags, intent_proposals="noprop" not in flags,

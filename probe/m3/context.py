@@ -134,7 +134,9 @@ def build_ctx(item, cfg: ProbeConfig = None, seed_block: int = None, craw: bool 
             chain = max(oriented) + 1
         ctx.R = max(1, min(chain, n)) + (1 if any(not i.vertical for i in ctx.infos.values()) else 0)
         ctx.h = build_hierarchy(c, ctx.rm, ctx.rank,     # round 7 (rf R7, flag gatenet): gate networks, aux block
-                                gate_nets=bool(item.get("gate_nets", False)))
+                                gate_nets=bool(item.get("gate_nets", False)),
+                                bias_chains=bool(item.get("bias_chains", False)),   # round 7 (flag biaschain)
+                                bias_copies=bool(item.get("bias_copies", False)))   # round 7 (flag biascopy)
         ctx.sroles = struct_roles(c, ctx.st, use_names=True)
         ctx.sroles_nl = struct_roles(c, ctx.st, use_names=False)
         ctx.z = zsrc(c, ctx.rm, ctx.st, ctx.groups, ctx.h, ctx.rank, ctx.sroles_nl, use_names=cfg.use_names)

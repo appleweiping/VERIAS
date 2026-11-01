@@ -1,6 +1,7 @@
 # Vendored from pw-server r3/I6/final2/common_I6r.py (sha256 a20f96c715b0697038a80f9d60eb6db159be3dafd2fc6f839a7249e407e5a9fa).
 # Vendoring edits (imports only): the sys.path line and the module-level run_bench import were removed, proto_I6 is
-# imported relatively, and sets() imports run_bench lazily. Every function body is unchanged.
+# imported relatively, and sets() imports run_bench lazily. Every function body is unchanged, except one round-7
+# edit behind a default-off parameter: refine_blocks(keep=...) (flag biaschain; empty keep = the vendored body).
 """I6 round-3 review-2 probes: shared helpers (read-only use of dev sources and of r3/I6/final/proto_I6.py).
 
 - sets(): benchmark sets as in sweep_I6.py
@@ -283,7 +284,7 @@ def _channel_nets(d, rl, gio=None):
     return {n for n in ch if n is not None and n not in rl}
 
 
-def refine_blocks(c, res, kmax=16, tmin=2, merge=True, split=True):
+def refine_blocks(c, res, kmax=16, tmin=2, merge=True, split=True, keep=()):
     """Stage blocks of the prototype (proto_I6.stage_hierarchy) + block-size control.
     merge: a block with <= tmin non-capacitor devices that is not a complete accepted pair / composite / mirror and is
            not the only bias block is merged into a consumer (a block gated by a net it drives), else a driver, else a
@@ -291,6 +292,8 @@ def refine_blocks(c, res, kmax=16, tmin=2, merge=True, split=True):
     split: a block with > kmax non-capacitor devices is bisected (Kernighan-Lin on the macro graph: accepted pairs and
            composites with their tails, mirrors and cascode stacks contracted; nodes inserted in WL order) until
            every part has <= kmax devices or is a single macro.
+    keep (round 7, flag biaschain): device sets of blocks that are complete structures of their own (a bias diode
+           chain) and are never merged as tiny blocks; empty = the vendored behaviour.
     Returns list of {"role", "devices", "part"} and the list of devices not in any block (compensation caps)."""
     rails = res["rails"]
     rl = rails.supply | rails.ground
@@ -337,8 +340,12 @@ def refine_blocks(c, res, kmax=16, tmin=2, merge=True, split=True):
     def nets(b):
         return {n for d in b["devices"] for n in by[d].pins.values() if n not in rl}
 
+    keep = {frozenset(k) for k in keep}          # round 7 (flag biaschain): kept whole, never merged as tiny
+
     def complete_structure(b):
         cs = core(b)
+        if keep and frozenset(cs) in keep:      # round 7 (flag biaschain)
+            return True
         return any(cs == a for a in atoms) or frozenset(cs) in pairset
 
     if merge:
