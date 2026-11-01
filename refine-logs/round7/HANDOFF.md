@@ -84,3 +84,13 @@ In plain terms:
   axispair; snapshot /tmp/claude-0/wt_g1, outputs /tmp/claude-0/r7/gate_g1/) running; workflow r7-implement-rules:
   six work packages in their own worktrees (cmp-place, rails-fallback, logic, ladder, latch-side, bias), each behind
   new flags with trials on its pairs and at-risk pairs.
+- 2026-11-01: gate g1 (BASE, 55 pairs, /tmp/claude-0/r7/gate_g1/): 55/55 certified, re-verified, name-bound;
+  ngspice 55/55 equivalent, 973/973 mutants as expected; mean DF 0.697 -> 0.723, 11 better, 2 worse: unclocked
+  comparator 0.47 -> 0.43 (package latch-side), LNA 0.49 -> 0.21 (bisected to portaxis: a small port change on the
+  first candidates sends the search to another arrangement; both far from the official sketch, which draws 10 of the
+  30 devices; the RF package's passive-chain rule targets it).
+- 2026-11-01: `railaware` (leaf solved in the role map's rail context: vps is a rail), metric fix (a two-terminal
+  passive pair reflected with swapped ends is a mirror image; DF always, objective with `endsfree`; only S2D's
+  round-6 score changes, 0.55 -> 0.75), port-axis narrowed to pairs drawn as mirror images. RF and wireline
+  diagnoses saved; workflow r7-implement-rules-b2: packages rf, wireline (worktrees reset to afa2adc first - the
+  isolation created them from main).
