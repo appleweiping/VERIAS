@@ -432,6 +432,7 @@ def realize(c: Circuit, pl: Placement, st: Structures, label_nets=(), port_nets=
 
     # ---------------------------------------------------------------- device instances
     port_vertical = bool(getattr(pl, "port_vertical", False))     # round 6: primitive cells (n2s.cell_template)
+    ladder_tpl = getattr(pl, "status", "") == "LADDER_TEMPLATE"   # round 7 (flag scladder): n2s.sc_template ladder
     glyphs = {}
     if getattr(rep, "cell_glyphs", False):        # round 5: kept standard cells -> their glyph
         from .cell_symbols import cell_function
@@ -458,6 +459,10 @@ def realize(c: Circuit, pl: Placement, st: Structures, label_nets=(), port_nets=
         flipH = bool(pl.flipH.get(d.name, False)) and glyph is None     # glyphs are never mirrored (inputs left)
         # review 2: a template may mirror a switch glyph vertically (the lower half of a switched-capacitor network)
         flipV = bool(pl.flipV.get(d.name, False)) and sym.name.startswith(("nmos_sw", "pmos_sw"))
+        if ladder_tpl and sym.name.startswith("sw_"):
+            # round 7 (flag scladder): a line switch of the ladder template may be mirrored vertically too (gate and
+            # bulk lead above the line, towards a supply glyph); only the ladder placement ever asks for it
+            flipV = bool(pl.flipV.get(d.name, False))
         if sym.name.startswith(("nmos", "pmos", "npn", "pnp")):
             x0 = xc if flipH else xc - sym.w
             y0 = top
@@ -489,6 +494,8 @@ def realize(c: Circuit, pl: Placement, st: Structures, label_nets=(), port_nets=
     for d in drawn:
         inst = sch.insts[f"dev_{d.name}"]
         if templ:
+            if ladder_tpl:
+                continue    # round 7 (flag scladder): mirror flags as the ladder placement gives them (no pin swaps)
             left_net = pl.info[d.name].upper if d.name in pl.info else None
             if inst.sym.name.endswith(("_h", "_h_k", "_h_plus")) and left_net is not None:
                 left = min(inst.pin_map, key=lambda r: (inst.sym.pins[r][0], list(inst.pin_map).index(r)))
@@ -1395,7 +1402,15 @@ def _multiline_box(inst: Inst, lines):
             return (inst.x - 2 - tw, cy - th / 2, inst.x - 2, cy + th / 2)
         return (inst.x + inst.sym.w + 2, cy - th / 2, inst.x + inst.sym.w + 2 + tw, cy + th / 2)
     cx = inst.x + inst.sym.w / 2
+    if _name_below(inst):                # round 7 (flag scladder): a vertically mirrored line switch, text below
+        return (cx - tw / 2, inst.y + inst.sym.h + 2, cx + tw / 2, inst.y + inst.sym.h + 2 + th)
     return (cx - tw / 2, inst.y - 2 - th, cx + tw / 2, inst.y - 2)
+
+
+def _name_below(inst: Inst) -> bool:
+    """Round 7 (flag scladder): a horizontal switch glyph mirrored vertically (only the ladder template asks for it:
+    its gate and bulk leads then point up) carries its device text BELOW the symbol, clear of the gate lead."""
+    return bool(inst.flipV) and str(inst.sym.name).startswith("sw_")
 
 
 def label_style(inst: Inst):
@@ -1412,6 +1427,8 @@ def label_style(inst: Inst):
     if nm.endswith(("_v", "_v_k", "_v_plus")) or nm in ("vsrc", "isrc", "vcvs", "vccs", "cccs", "ccvs"):
         side = "labelPosition=left;align=right;" if inst.flipH else "labelPosition=right;align=left;"
         return side + "verticalLabelPosition=middle;verticalAlign=middle;spacing=2;", (0, float(inst.attrs.get("n2s_label_dy", 0)))
+    if _name_below(inst):                # round 7 (flag scladder): text below a vertically mirrored line switch
+        return "labelPosition=center;align=center;verticalLabelPosition=bottom;verticalAlign=top;spacing=2;", (0, float(inst.attrs.get("n2s_label_dy", 0)))
     return "labelPosition=center;align=center;verticalLabelPosition=top;verticalAlign=bottom;spacing=2;", (0, float(inst.attrs.get("n2s_label_dy", 0)))
 
 
@@ -1438,6 +1455,8 @@ def _label_box(inst: Inst):
             return (inst.x + inst.sym.w + 2, inst.y + 22, inst.x + inst.sym.w + 4 + tw, inst.y + 38)
         if nm.endswith(("_h", "_h_k", "_h_plus")) or nm.startswith(("sub_", "gbox_")):
             cx = inst.x + inst.sym.w / 2
+            if _name_below(inst):        # round 7 (flag scladder): gate lead above -> the name below the symbol
+                return (cx - tw / 2, inst.y + inst.sym.h + 2, cx + tw / 2, inst.y + inst.sym.h + 16)
             return (cx - tw / 2, inst.y - 16, cx + tw / 2, inst.y - 2)
     if inst.role == "vdd":
         cx = inst.x + inst.sym.w / 2

@@ -353,4 +353,168 @@ def phase_label_nets(c):
     return frozenset(n for n, k in cnt.items() if is_phase_net(n) and k >= 2)
 
 
-__all__ = ["detect", "layout", "placement", "phase_label_nets"]
+# ----------------------------------------------------------------------------------------------- round 7: ladder
+# Round 7 (flag scladder; refine-logs/round7/diag_power_logic.json rule D b): a switched-capacitor network WITHOUT an
+# amplifier between one input and one output port (a switched-capacitor DC-DC converter) is drawn by designers as a
+# two-rail ladder read left to right: the flying capacitors are vertical rungs in the order of the series (charge)
+# path from the input to the output, the input switch sits on the top line at the left, each series switch runs from
+# the bottom plate of one rung up to the top plate of the next, the last one up to the output (right), switches from
+# a top plate to the output (or to the next top plate) sit on the top line right of their rung, switches from a bottom
+# plate to ground on the bottom line left of it (to the next bottom plate: right of it), and the clock phases are
+# named at every switch gate. Recognised from connectivity, the clock-phase test for switches and the input / output
+# port roles only.
+LADDER_MAX_PATHS = 2          # the series path must be unique: a second one means another kind of network
+
+
+def _phase_switch(d, is_phase):
+    """Round 7 (ladder): the channel ends (a, b) of a MOS gated by a clock phase (a switch), or None."""
+    if d.kind in SWITCH_KINDS and is_phase(d.pins.get("g")):
+        a, b = d.pins.get("d"), d.pins.get("s")
+        if a is not None and b is not None and a != b:
+            return a, b
+    return None
+
+
+def detect_ladder(c, supply, ground, port_roles=None):
+    """Round 7 (flag scladder): structure dict of a switch / capacitor ladder, or None.
+
+    Matches when every device is a capacitor (two pins) or a MOS switch gated by a clock phase (no amplifier, no other
+    element), there is at least one capacitor, the ports that are neither rails nor clock phases are exactly one input
+    and one output (`port_roles` {net: signal_in | signal_out | ...}, e.g. the r5 intent's; else the port-name classes),
+    and exactly one simple path input -> switch -> capacitor -> switch -> ... -> capacitor -> switch -> output exists
+    whose switches share one phase and which passes every capacitor (the series charge path). Every other switch must
+    join a top plate to the output or to the next top plate (top line), or a bottom plate to ground or to the next
+    bottom plate (bottom line); anything else, or two devices in one slot, is no ladder (None)."""
+    from .realize import is_phase_net
+    supply, ground = set(supply), set(ground)
+    rails = supply | ground
+    sw, caps, gate = {}, {}, {}
+    for d in c.devices:
+        if d.kind == "cap" and set(d.pins) == {"p", "n"} and d.pins["p"] != d.pins["n"]:
+            caps[d.name] = (d.pins["p"], d.pins["n"])
+            continue
+        e = _phase_switch(d, is_phase_net)
+        if e is None:
+            return None                       # an amplifier, a resistor, a plain transistor ...: not a ladder
+        sw[d.name], gate[d.name] = e, d.pins["g"]
+    if not caps or len(sw) < 2:
+        return None
+    ports = [p.name for p in (getattr(c.interface, "ports", None) or [])]
+    if port_roles is None:
+        from .recognize_legacy import classify_port
+        port_roles = {n: {"in": "signal_in", "out": "signal_out"}.get(classify_port(n), "other") for n in ports}
+    sig = [n for n in ports if n not in rails and not is_phase_net(n)]
+    ins = [n for n in sig if port_roles.get(n) == "signal_in"]
+    outs = [n for n in sig if port_roles.get(n) == "signal_out"]
+    if len(sig) != 2 or len(ins) != 1 or len(outs) != 1:
+        return None
+    vin, vout = ins[0], outs[0]
+    if any(vin in e or vout in e for e in caps.values()):
+        return None                           # a capacitor on a port (input / load capacitor): not in the template
+    adj_sw, adj_cap = {}, {}
+    for adj, elems in ((adj_sw, sw), (adj_cap, caps)):
+        for name in sorted(elems):
+            a, b = elems[name]
+            adj.setdefault(a, []).append((name, b))
+            adj.setdefault(b, []).append((name, a))
+    K = len(caps)
+    bad = rails | {vin, vout} | {g for g in gate.values()}
+    paths = []
+
+    def walk(net, nets, seq, phase):
+        if len(paths) >= LADDER_MAX_PATHS:
+            return
+        k = len(seq)                          # even: a switch comes next; odd: a capacitor
+        if k % 2 == 0:
+            for name, m in adj_sw.get(net, ()):
+                if phase is not None and gate[name] != phase:
+                    continue
+                if k == 2 * K:
+                    if m == vout:
+                        paths.append((seq + [name], nets + [m]))
+                    continue
+                if m not in nets and m not in bad:
+                    walk(m, nets + [m], seq + [name], gate[name])
+        else:
+            for name, m in adj_cap.get(net, ()):
+                if m not in nets and m not in bad:
+                    walk(m, nets + [m], seq + [name], phase)
+    walk(vin, [vin], [], None)
+    if len(paths) != 1:
+        return None
+    seq, nets = paths[0]
+    top = {k: nets[2 * k - 1] for k in range(1, K + 1)}       # the plate nearer the input on the series path
+    bot = {k: nets[2 * k] for k in range(1, K + 1)}
+    # slots: name -> (row, col, orientation, a, b); 'h': a = left net, b = right net; 'v': a = upper, b = lower
+    slots = {seq[0]: (0, 0, "h", vin, top[1])}
+    for k in range(1, K + 1):
+        slots[seq[2 * k - 1]] = (1, 2 * k - 1, "v", top[k], bot[k])
+        slots[seq[2 * k]] = (1, 2 * k, "v", top[k + 1] if k < K else vout, bot[k])
+    for name in sorted(set(sw) - set(seq)):
+        a, b = sw[name]
+        e = {a, b}
+        slot = None
+        for k in range(1, K + 1):
+            if e == {top[k], vout}:
+                slot = (0, 2 * k, "h", top[k], vout)
+            elif k < K and e == {top[k], top[k + 1]}:
+                slot = (0, 2 * k, "h", top[k], top[k + 1])
+            elif bot[k] in e and (e - {bot[k]}) <= ground:
+                slot = (2, 2 * k - 2, "h", next(iter(e - {bot[k]})), bot[k])
+            elif k < K and e == {bot[k], bot[k + 1]}:
+                slot = (2, 2 * k, "h", bot[k], bot[k + 1])
+            if slot is not None:
+                break
+        if slot is None:
+            return None                       # a switch the ladder has no place for
+        slots[name] = slot
+    used = {}
+    for name, (r, col, _, _, _) in slots.items():
+        if (r, col) in used:
+            return None                       # two devices in one slot
+        used[(r, col)] = name
+    return {"vin": vin, "vout": vout, "K": K, "path": list(seq), "nets": list(nets), "top": top, "bottom": bot,
+            "phase": gate[seq[0]], "slots": slots}
+
+
+def ladder_placement(ctx, struct=None):
+    """Round 7 (flag scladder): Placement of the ladder template for the analysis context `ctx` (probe.m3.context), or
+    None. Rows: 0 = top line, 1 = rungs and series switches, 2 = bottom line; rung k (1-based) in column 2k - 1."""
+    from .place import DevInfo, Placement
+    st = struct or detect_ladder(ctx.c, ctx.rm.supply, ctx.rm.ground, getattr(ctx, "_r5_roles", None))
+    if st is None:
+        return None
+    supply, ground = set(ctx.rm.supply), set(ctx.rm.ground)
+    row, col, info, flipH, flipV = {}, {}, {}, {}, {}
+    for name, (r, cc, orient, a, b) in st["slots"].items():
+        d = ctx.by[name]
+        row[name], col[name] = r, cc
+        if d.kind not in SWITCH_KINDS:
+            info[name] = DevInfo(name, d.kind, a, b, True, False)          # a rung: the top plate up
+            flipH[name] = flipV[name] = False
+            continue
+        # a switch keeps its own drain / source at the symbol's drain / source pins (no pin swap: a netlister that
+        # keeps MOS pins in order, e.g. Netgen with black-box MOS cells, sees the deck's terminals); the symbol is
+        # mirrored instead so that net `a` lands on the left (line switch) or on top (series switch, gate left)
+        tr = "d" if d.kind == "nmos" else "s"                 # the role realize.choose_symbol draws left / on top
+        mine, other = d.pins[tr], d.pins["s" if tr == "d" else "d"]
+        info[name] = DevInfo(name, d.kind, mine, other, orient == "v", orient == "v")
+        if orient == "v":
+            flipH[name], flipV[name] = False, mine != a
+            continue
+        flipH[name] = mine != a
+        # a line switch's gate and bulk leads hang below it; mirrored vertically they stand above it: when its bulk
+        # is a supply (the supply glyph then sits above the lead, its pin at the bottom) and, with no rail bulk, on
+        # the top line (the phase name above the line, outside the ladder, as drawn officially)
+        bulk = d.pins.get("b")
+        flipV[name] = bulk in supply or (bulk not in ground and r == 0)
+    if set(row) != {d.name for d in ctx.c.devices}:
+        return None
+    pl = Placement(row=row, col=col, flipH=flipH, flipV=flipV, info=info, n_rows=max(row.values()) + 1,
+                   n_cols=max(col.values()) + 1, status="LADDER_TEMPLATE")
+    pl.align = []
+    pl.auto_labels = set()
+    return pl
+
+
+__all__ = ["detect", "layout", "placement", "phase_label_nets", "detect_ladder", "ladder_placement"]

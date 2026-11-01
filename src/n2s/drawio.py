@@ -101,6 +101,8 @@ def _label_style(inst: Inst):
                    "verticalLabelPosition=middle;verticalAlign=middle;spacing=2;"
         if n.endswith("_v") or n in ("vsrc", "isrc", "vcvs", "vccs", "cccs", "ccvs"):
             return "labelPosition=right;align=left;verticalLabelPosition=middle;verticalAlign=middle;spacing=2;"
+        if inst.flipV and n.startswith("sw_"):    # round 7 (flag scladder): mirrored line switch, text below
+            return "labelPosition=center;align=center;verticalLabelPosition=bottom;verticalAlign=top;spacing=2;"
         return "labelPosition=center;align=center;verticalLabelPosition=top;verticalAlign=bottom;spacing=2;"
     if inst.role == "vdd":
         return "labelPosition=center;align=center;verticalLabelPosition=top;verticalAlign=bottom;spacing=-6;"
@@ -321,6 +323,8 @@ def _label_style_r3(inst: Inst, n_lines: int) -> str:
             side = "labelPosition=left;align=right;" if inst.flipH else "labelPosition=right;align=left;"
         elif cls == "vert":
             side = "labelPosition=right;align=left;"
+        elif inst.flipV and inst.sym.name.startswith("sw_"):   # round 7 (flag scladder): text below a mirrored
+            return "labelPosition=center;align=center;verticalLabelPosition=bottom;verticalAlign=top;spacing=2;"
         else:
             return "labelPosition=center;align=center;verticalLabelPosition=top;verticalAlign=bottom;spacing=2;"
         if n_lines > 1:

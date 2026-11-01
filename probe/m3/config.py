@@ -72,6 +72,7 @@ class ProbeConfig:
     rail_tees: bool = False           # round 7: before the all-label fallback, the ladder with a local rail glyph per pin
     rail_label_rungs: bool = False    # round 7: then rail pins as labels with the signal nets still wired
     rail_intent: bool = False         # round 7: those rail rungs only for intent-compiled arrangements (and their moves)
+    sc_ladder: bool = False           # round 7: switch / capacitor network without amplifier drawn as a ladder template
     glyphs: bool = False              # round 5: gate / amplifier glyphs for kept cells, switch glyphs for phase-gated MOS
     mirror_face: bool = False         # round 5 (review 2): a current mirror in one row is drawn as a facing pair
     bend_cap: int = 2

@@ -362,9 +362,15 @@ def _template_attempts(pool, ctx, comp):
     from .place import PState
     sc = sc_placement(ctx)
     cell = cell_placement(ctx)
+    extra_templates = ()
+    if getattr(pool.cfg, "sc_ladder", False):     # round 7 (flag scladder): a switch / capacitor network as a ladder
+        from n2s.sc_template import ladder_placement
+        lad = ladder_placement(ctx)
+        if lad is not None:
+            extra_templates = (("ladder", [lad], phase_label_nets(ctx.c)),)
     for name, pls, extra in (("sc", [sc] if sc is not None else [], phase_label_nets(ctx.c)),
                              ("logic", logic_placements(ctx), frozenset()),
-                             ("cell", [cell] if cell is not None else [], frozenset())):
+                             ("cell", [cell] if cell is not None else [], frozenset())) + extra_templates:
         labels = frozenset(comp["labels"]) | extra
         for k, pl in enumerate(pls):
             for lab in sorted({labels, frozenset(comp["labels"])}, key=lambda s: (-len(s), sorted(s))):

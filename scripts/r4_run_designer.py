@@ -55,6 +55,8 @@ An arm is `<intent>[+flag...]`:
           quad                   round 7 (rf R4): a commutating quad (Gilbert core) drawn as two local pairs side by side, nested axes
           chains                 round 7 (rf R5): a supply-to-node chain of passives through private nodes is one straight column
           gatenet                round 7 (rf R7): a gate's coupling / bias passives join its stage; inert devices form a bottom block
+          scladder               round 7: a switch / capacitor network without amplifier proposed as a ladder template
+                                 (needs the output port off the rails: outnotrail)
 Each job writes <out>/<cid>__<arm-tag>__s<seed>/{row.json, candidates.json, cand_<idx>.drawio, selected.drawio}; the
 selected candidate is cand_<selected_idx>; selected.drawio (round 5) is the delivered drawing after the final left/right
 mirror decision (before round 5 that mirror was not saved and deliverables were exported from cand_<selected_idx>).
@@ -198,6 +200,7 @@ def job(cid: str, arm: str, seed: int, out: str, inputs: str = "") -> dict:
                       bias_tee="biastee" in flags,            # round 7 (R4 c): candidate convention (gate pending)
                       stage_row="stagerow" in flags,          # round 7 (rf R2): candidate convention (gate pending)
                       quad="quad" in flags,                   # round 7 (rf R4): candidate convention (gate pending)
+                      sc_ladder="scladder" in flags,          # round 7: ladder template (rule D b; gate pending)
                       port_tap=(r5 and "noporttap" not in flags) or "porttap" in flags,
                       body_source="bodysource" in flags)       # round 6: candidate convention (gate pending)
         # round 7 (rails-fallback): rail buses cut at other nets' pins; rail-drawing rungs before the all-label fallback
