@@ -52,6 +52,7 @@ class ProbeConfig:
     rail_bus: bool = False            # round 5: rail pins of one row joined by one bus with one glyph (designer style)
     port_outward: bool = False        # round 5: port terminals leave their net away from the drawing's centre line
     inv_cols: bool = False            # round 5: CMOS inverters (complementary pair, shared drain and gate) in one column
+    glyphs: bool = False              # round 5: gate / amplifier glyphs for kept cells, switch glyphs for phase-gated MOS
     bend_cap: int = 2
     # LLM components (§3.2): read by the ANCHOR arm only
     llm_dir: str = "llm"              # L2: 'llm' | 'zsrc'

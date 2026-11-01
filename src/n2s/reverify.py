@@ -796,10 +796,12 @@ def _card_text_lines(c) -> list:
     """Normalized card/testbench lines of a circuit as the directives box carries them (cards, K lines, testbench)."""
     from . import semantics as S
     from .eda import names as N
-    from .eda.spice_out import _card_lines, _directive_lines, device_tokens
+    from .eda.spice_out import _card_lines, _directive_lines, _subckt_lines, device_tokens
     nm = N.NameMap("spice")
     lines = _card_lines(c, nm, "spice") + [" ".join(device_tokens(d, nm)) for d in c.devices if d.kind == "coupling"]
     lines += _directive_lines(c)
+    if any(d.kind == "subckt" for d in c.devices):    # round 5: undrawn definitions are C1 cards (as in the
+        lines += _subckt_lines(c, nm, "spice")          # certificate, semantics C1 'subckt'); none before round 5
     return sorted(S.norm_card_text(x) for x in lines if x.strip())
 
 

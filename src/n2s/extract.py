@@ -111,7 +111,8 @@ def sym_kind(name: str) -> str | None:
     for suf in ("_k", "_plus"):
         if name.endswith(suf) and name[: -len(suf)] in SYM_KIND:
             return SYM_KIND[name[: -len(suf)]]
-    return None
+    from .symbols import SHAPE_KIND          # round 5 glyphs (switch-drawn MOS)
+    return SHAPE_KIND.get(name)
 
 
 # ============================================================================================ spatial index
@@ -300,7 +301,10 @@ def _extract_r2(sch: Schematic, name="extracted"):
             order = PIN_ROLES[kind]
             if not all(r in pins_d for r in order):
                 continue
-            pins_d = {r: pins_d[r] for r in order}
+            from .symbols import OPTIONAL_PINS        # round 5: substrate / centre-tap pins of passives
+            pins_d = {r: pins_d[r] for r in tuple(order) + tuple(x for x in OPTIONAL_PINS.get(kind, ()) if x in pins_d)}
+        elif kind == "subckt" and all(re.fullmatch(r"p\d+", r) for r in pins_d):
+            pins_d = dict(sorted(pins_d.items(), key=lambda kv: int(kv[0][1:])))   # port order (positional writers)
         devices.append(Device(name=devname, kind=kind, pins=pins_d, model=model, params={"inst": inst.id}))
     return Circuit(name=name, devices=devices), stats
 
@@ -921,7 +925,8 @@ def extract(sch: Schematic, name="extracted", *, cfg=None, naming: str | None = 
             used[f] = 1
         pins = dict(dd.pins)
         if dd.kind in PIN_ROLES:
-            pins = {r: pins[r] for r in PIN_ROLES[dd.kind] if r in pins}
+            from .symbols import OPTIONAL_PINS        # round 5: substrate / centre-tap pins of passives
+            pins = {r: pins[r] for r in tuple(PIN_ROLES[dd.kind]) + OPTIONAL_PINS.get(dd.kind, ()) if r in pins}
         model = rec.pop("model")
         params = rec.pop("params")
         params["inst"] = dd.cell

@@ -77,7 +77,8 @@ def job(cid: str, arm: str, seed: int, out: str, inputs: str = "") -> dict:
         r5 = "r5" in flags                      # round 5 (ALIGN review): every round-5 drawing convention on
         cfg = replace(ctx.cfg, coaxial="coax" in flags, label_port="drop" if "dropport" in flags else "keep",
                       port_bar="noportbar" not in flags, rail_bus=r5 or "railbus" in flags,
-                      port_outward=r5 or "portout" in flags, inv_cols=r5 or "invcols" in flags)
+                      port_outward=r5 or "portout" in flags, inv_cols=r5 or "invcols" in flags,
+                      glyphs=r5 or "glyphs" in flags)
         man = json.loads((FV4 / "manifest.json").read_text(encoding="utf-8"))
         row = run_designer_method(ctx, cfg, it, budget=UniqueBudget(**man["budget"]), tag=tag_of(arm),
                                   control_proposals="noctrl" not in flags, intent_proposals="noprop" not in flags,

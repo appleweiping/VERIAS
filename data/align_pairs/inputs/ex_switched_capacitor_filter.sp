@@ -1,3 +1,5 @@
+*n2s:keep telescopic_ota
+* (n2s round 5: instances of these cells are drawn as ota symbols)
 ** Generated for: hspiceD
 ** Generated on: Jun 19 10:29:58 2019
 ** Design library name: ALIGN_circuits_ASAP7nm

@@ -62,6 +62,8 @@ def official_image(rec: dict):
             subprocess.run(["pdftoppm", "-png", "-r", "200", "-f", str(page), "-l", str(page), str(p),
                             str(Path(td) / "pg")], check=True)
             img = Image.open(next(Path(td).glob("pg*.png"))).copy()
+            m = max(8, int(0.02 * min(img.size)))          # PDF pages may carry a frame: trim it before cropping
+            img = img.crop((m, m, img.width - m, img.height - m))
     else:
         img = Image.open(p).copy()
     return autocrop(img)

@@ -170,16 +170,26 @@ def main():
     out = PAIRS / "inputs"
     out.mkdir(exist_ok=True)
     man, ok = [], 0
+    from n2s.cell_symbols import symbol_cells
+    from n2s.spice.spectre import looks_like_spectre, spectre_to_spice
     for rec in recipes["pairs"]:
         f = out / f"{rec['id']}.sp"
         if not a.check_only:
-            f.write_text(build(rec), encoding="utf-8")
+            text = build(rec)
+            # standard cells with a symbol (gates, amplifiers) stay blocks: '*n2s:keep' (n2s.netlist.keep_cells_of)
+            cells = symbol_cells(str(spectre_to_spice(text)) if looks_like_spectre(text) else text)
+            if cells:
+                text = (f"*n2s:keep {' '.join(sorted(cells))}\n"
+                        f"* (n2s round 5: instances of these cells are drawn as {', '.join(sorted({v['kind'] for v in cells.values()}))} symbols)\n" + text)
+            f.write_text(text, encoding="utf-8")
         entry = {"id": rec["id"], "file": f.name, "sha256": hashlib.sha256(f.read_bytes()).hexdigest(),
                  "recipe": rec["kind"]}
         try:
             c = load_item(f)["circuit"]
+            from n2s.netlist import keep_cells_of
             entry.update(n_dev=len(c.devices), kinds=sorted({d.kind for d in c.devices}),
-                         ports=[p.name for p in c.interface.ports])
+                         ports=[p.name for p in c.interface.ports],
+                         keep_cells=sorted(keep_cells_of(f.read_text(encoding="utf-8"))))
             ok += 1
         except Exception as e:  # noqa: BLE001 - reported
             entry["error"] = f"{type(e).__name__}: {str(e)[:400]}"

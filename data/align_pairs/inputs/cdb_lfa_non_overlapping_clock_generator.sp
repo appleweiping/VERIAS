@@ -1,3 +1,5 @@
+*n2s:keep INV1x INV_L2x NAND NOR
+* (n2s round 5: instances of these cells are drawn as inv, nand, nor symbols)
 // n2s round-5 generation input for cdb_lfa_non_overlapping_clock_generator
 // source: data/align_pairs/cdb_lfa_non_overlapping_clock_generator/Netlist (ALIGN-public 8d3cc2e, BSD-3-Clause)
 // recipe: wrap; top-level Spectre cell without declared pins: wrapped, pins = the drawing's input and four outputs plus the two supply pins

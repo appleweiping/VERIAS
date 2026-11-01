@@ -1,3 +1,5 @@
+*n2s:keep NOR
+* (n2s round 5: instances of these cells are drawn as nor symbols)
 // n2s round-5 generation input for cdb_lfa_comparator_clocked
 // source: data/align_pairs/cdb_lfa_comparator_clocked/Netlist_comparator (ALIGN-public 8d3cc2e, BSD-3-Clause)
 // recipe: wrap; top-level Spectre cell without declared pins: wrapped, pins = those of the official drawing

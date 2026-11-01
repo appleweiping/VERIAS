@@ -1,3 +1,5 @@
+*n2s:keep INV1x NAND NOR
+* (n2s round 5: instances of these cells are drawn as inv, nand, nor symbols)
 // n2s round-5 generation input for cdb_pm_charge_pump
 // source: data/align_pairs/cdb_pm_charge_pump/Netlist (ALIGN-public 8d3cc2e, BSD-3-Clause)
 // recipe: wrap; top-level Spectre cell without declared pins: wrapped, pins = those of the official drawing

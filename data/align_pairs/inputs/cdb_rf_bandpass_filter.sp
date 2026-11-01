@@ -1,3 +1,5 @@
+*n2s:keep capbank_gp_lowC_noLSB_9u_2BITS res_24K
+* (n2s round 5: instances of these cells are drawn as block symbols)
 * n2s round-5 generation input for cdb_rf_bandpass_filter
 * source: data/align_pairs/cdb_rf_bandpass_filter/BPF6_10G_2BITS.sp (ALIGN-public 8d3cc2e, BSD-3-Clause)
 * recipe: wrap; top-level deck without declared pins: wrapped; pins = inputs, outputs, capacitor-bank code, tuning, supplies

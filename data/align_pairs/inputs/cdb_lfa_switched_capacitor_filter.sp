@@ -1,3 +1,5 @@
+*n2s:keep telescopic_ota
+* (n2s round 5: instances of these cells are drawn as ota symbols)
 * n2s round-5 generation input for cdb_lfa_switched_capacitor_filter
 * source: data/align_pairs/cdb_lfa_switched_capacitor_filter/2019_06_19_SC_Filter_testbench.sp (ALIGN-public 8d3cc2e, BSD-3-Clause)
 * recipe: strip; the filter part of the testbench: clock generator xi3, CMFB xi13, bias i5 and all sources removed; OTA cell kept

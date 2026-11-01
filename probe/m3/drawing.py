@@ -77,6 +77,9 @@ def draw(ctx, pl, labels=frozenset(), cfg=None):
             rep["rail_bus"] = True
         if getattr(cfg, "port_outward", False):               # round 5: port terminals point away from the axis
             rep["port_outward"] = True
+        if getattr(cfg, "glyphs", False):                     # round 5: gate / amplifier / switch glyphs
+            rep["cell_glyphs"] = True
+            rep["switches"] = True
         if rep:
             ecfg = ecfg.replace(representation=rep)
         realize_kw["cfg"] = ecfg

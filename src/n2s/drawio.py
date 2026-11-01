@@ -168,7 +168,7 @@ def _to_drawio_r2(sch: Schematic, page_name: str | None = None) -> str:
             style += "fontSize=12;"
         val = escape(inst.label or "")
         off = ""
-        if inst.role == "device" and sym.name in ("nmos4", "pmos4"):
+        if inst.role == "device" and sym.name in ("nmos4", "pmos4", "nmos_sw4", "pmos_sw4"):
             from .realize import LABEL_DY_4T
             off = f'<mxPoint x="0" y="{LABEL_DY_4T}" as="offset"/>'
         cells.append(f'<mxCell id="{escape(inst.id)}" value="{val}" style="{style}" vertex="1" parent="1">'
@@ -449,7 +449,7 @@ def _to_drawio_object(sch: Schematic, page_name: str | None = None) -> str:
             style += "flipV=1;"
         style += "fontSize=11;" if inst.role in ("vdd", "gnd", "vneg", "body") else "fontSize=12;"
         off = ""
-        if inst.role == "device" and sym.name in ("nmos4", "pmos4"):
+        if inst.role == "device" and sym.name in ("nmos4", "pmos4", "nmos_sw4", "pmos_sw4"):
             from .realize import LABEL_DY_4T
             off = f'<mxPoint x="0" y="{LABEL_DY_4T}" as="offset"/>'
         if planned_label is not None:
@@ -622,7 +622,8 @@ def _symbol_from_style(sd: dict, w, h):
         if lib is not None and abs(lib.w - w) < 0.5 and abs(lib.h - h) < 0.5 and set(lib.pins) == set(pins) and \
                 all(abs(lib.pins[r][0] - pins[r][0]) < 0.6 and abs(lib.pins[r][1] - pins[r][1]) < 0.6 for r in pins):
             return lib
-        return Symbol(name or "stencil", w, h, pins, [])
+        from .symbols import prims_from_stencil      # round 5: custom symbols (boxes, glyphs) keep their drawing
+        return Symbol(name or "stencil", w, h, pins, prims_from_stencil(xml, w, h))
     if shp in BUILTIN_MAP:
         base = LIB[BUILTIN_MAP[shp]]
         sx, sy = w / base.w, h / base.h

@@ -157,7 +157,16 @@ def _device_text(d, c, cfg, plan=None) -> str:
 
 
 # ============================================================================================ symbols
-def choose_symbol(dev, info, rails, *, bulk_rule: str = "r2", planned=None, bulk_on_pin=True):
+_PHASE_RE = re.compile(r"^(phi|ph|phase)_?\d+(_?(b|bar|n))?$", re.I)
+
+
+def is_phase_net(net) -> bool:
+    """A non-overlapping clock phase (phi1, phi2_bar, ph2b ...): MOS gated by it are drawn as switches (round 5)."""
+    return bool(_PHASE_RE.match(str(net or "")))
+
+
+def choose_symbol(dev, info, rails, *, bulk_rule: str = "r2", planned=None, bulk_on_pin=True, switch=False,
+                  glyph=None):
     """(symbol, pin_map) of a device. bulk_rule 'r2' = round 2 (3-terminal iff the bulk is the only ground / supply
     rail of its polarity); 'implied_bulk' = I2 §3.6 (three_terminal_ok with the planned rail glyphs and the bulk on a
     non-bulk pin); 'bulk4' = always 4-terminal."""
@@ -174,6 +183,8 @@ def choose_symbol(dev, info, rails, *, bulk_rule: str = "r2", planned=None, bulk
         else:
             raise ValueError(f"unknown bulk_rule {bulk_rule!r}")
         sym = LIB[f"{k}3"] if implied else LIB[f"{k}4"]
+        if switch and is_phase_net(dev.pins.get("g")):       # round 5: phase-gated MOS drawn as a switch
+            sym = LIB[f"{k}_sw3"] if implied else LIB[f"{k}_sw4"]
         # drawn drain/source follow the (possibly swapped) orientation from place.analyze_devices;
         # MOS drain/source are interchangeable under our 'ds' role matching
         top_role = "d" if k == "nmos" else "s"
@@ -186,6 +197,10 @@ def choose_symbol(dev, info, rails, *, bulk_rule: str = "r2", planned=None, bulk
         return LIB[k], {"c": "c", "b": "b", "e": "e"}
     if k in ("res", "cap", "ind", "diode"):
         name = f"{k}_{'v' if info.vertical else 'h'}"
+        extra = [r for r in ("ct", "b") if r in dev.pins and k != "diode"]
+        if extra:                      # round 5: substrate / centre-tap pins drawn (3/4-terminal PDK passives); always
+            sym = LIB[k + "".join(f"_{r}" for r in extra) + "_v"]   # the vertical variant: extra pins exit sideways
+            return sym, {r: r for r in ("p", "n", *extra)}
         if getattr(dev, "oriented", False) and k != "diode":
             name += "_k" if k == "ind" else "_plus"
         sym = LIB[name]
@@ -198,6 +213,10 @@ def choose_symbol(dev, info, rails, *, bulk_rule: str = "r2", planned=None, bulk
         labels = list(dev.pin_names) if getattr(dev, "pin_names", None) and len(dev.pin_names) == len(roles) else roles
         sym = generic_symbol(re.sub(r"\W", "_", str(dev.model or getattr(dev, "letter", "") or k)), roles, labels)
         return sym, {r: r for r in roles}
+    if glyph is not None:                                    # round 5: gate / amplifier glyph of a kept cell
+        from .symbols import cell_glyph
+        cname, fn, ports = glyph
+        return cell_glyph(cname, fn, len(dev.pins), ports), {r: r for r in dev.pins}
     sym = subckt_symbol(dev.model or "X", len(dev.pins))
     return sym, {r: r for r in dev.pins}
 
@@ -366,18 +385,29 @@ def realize(c: Circuit, pl: Placement, st: Structures, label_nets=(), port_nets=
         sch.meta["text_pitch"] = (tpx, tpy)
 
     # ---------------------------------------------------------------- device instances
+    glyphs = {}
+    if getattr(rep, "cell_glyphs", False):        # round 5: kept standard cells -> their glyph
+        from .cell_symbols import cell_function
+        for cname, cell in (c.subckts or {}).items():
+            fn = cell_function(cell)
+            if fn:
+                glyphs[str(cname).lower()] = (cell.name, fn, tuple(cell.ports))
     for d in c.devices:
         if not d.pins:                      # K couplings and other pin-less records: drawn as text (directives)
             continue
         info = pl.info[d.name]
+        glyph = glyphs.get(str(d.model).lower()) if d.kind == "subckt" else None
+        if glyph is not None and len(glyph[2]) != len(d.pins):
+            glyph = None
         if cfg.bulk_rule == "r2":
             sym, pm = choose_symbol(d, info, rails)
         else:
             sym, pm = choose_symbol(d, info, rails, bulk_rule=cfg.bulk_rule, planned=planned,
-                                    bulk_on_pin=(d.pins.get("b") in on_pins) if on_pins is not None else True)
+                                    bulk_on_pin=(d.pins.get("b") in on_pins) if on_pins is not None else True,
+                                    switch=getattr(rep, "switches", False), glyph=glyph)
         xc = OX + pl.col[d.name] * px_
         top = OY + pl.row[d.name] * py_
-        flipH = bool(pl.flipH.get(d.name, False))
+        flipH = bool(pl.flipH.get(d.name, False)) and glyph is None     # glyphs are never mirrored (inputs left)
         flipV = False
         if sym.name.startswith(("nmos", "pmos", "npn", "pnp")):
             x0 = xc if flipH else xc - sym.w
@@ -413,6 +443,8 @@ def realize(c: Circuit, pl: Placement, st: Structures, label_nets=(), port_nets=
             if xs_other and sum(xs_other) / len(xs_other) > inst.x + inst.sym.w / 2:
                 inst.flipH = True
 
+    if getattr(rep, "cell_glyphs", False):           # round 5: a glyph wider / taller than its slot widens its column / row
+        _expand_for_glyphs(sch, pl, px_, py_)
     if cfg.profile == "r3":
         _expand_for_text(sch, pl, px_, py_)
 
@@ -898,6 +930,34 @@ def _g3():
     return float(getattr(display, "CHAR_W", 0.6)), float(getattr(display, "LINE_H", 1.2))
 
 
+def _expand_for_glyphs(sch, pl, px, py):
+    """Round 5: a symbol wider (taller) than its slot (a gate / amplifier glyph) widens its own column (row) only:
+    columns right of it move right by the excess, its own column by half of it (the symbol stays centred in the wider
+    slot); rows below a tall symbol move down. Order, rows and mirror axes of every other device are kept."""
+    devices = [i for i in sch.insts.values() if i.role == "device" and i.dev in pl.col]
+    ex_c, ex_r = {}, {}
+    for i in devices:
+        c, r = pl.col[i.dev], pl.row[i.dev]
+        over_w = i.sym.w - (px - 60)
+        over_h = i.sym.h - (py - 60)
+        if over_w > 0:
+            ex_c[c] = max(ex_c.get(c, 0), over_w)
+        if over_h > 0:
+            ex_r[r] = max(ex_r.get(r, 0), over_h)
+    if not ex_c and not ex_r:
+        return
+
+    def snap(v):
+        return int(math.ceil(v / (2 * G)) * 2 * G)
+    ex_c = {k: snap(v) for k, v in ex_c.items()}
+    ex_r = {k: snap(v) for k, v in ex_r.items()}
+    for i in devices:
+        c, r = pl.col[i.dev], pl.row[i.dev]
+        i.x += sum(v for k, v in ex_c.items() if k < c) + ex_c.get(c, 0) // 2
+        i.y += sum(v for k, v in ex_r.items() if k < r)
+    sch.meta["glyph_clearance"] = {"cols": ex_c, "rows": ex_r}
+
+
 def _expand_for_text(sch, pl, px, py):
     """Fit opposing text before routing, preserving rows, order and symmetry axes.
 
@@ -1008,7 +1068,7 @@ def _multiline_box(inst: Inst, lines):
     th = len(lines) * lh * DEVICE_FONT_PX
     nm = inst.sym.name
     if nm.startswith(("nmos", "pmos", "npn", "pnp")):
-        top = inst.y + 22 + (LABEL_DY_4T if nm in ("nmos4", "pmos4") else 0)
+        top = inst.y + 22 + (LABEL_DY_4T if nm in ("nmos4", "pmos4", "nmos_sw4", "pmos_sw4") else 0)
         if inst.flipH:
             return (inst.x - 2 - tw, top, inst.x - 2, top + th)
         return (inst.x + inst.sym.w + 2, top, inst.x + inst.sym.w + 2 + tw, top + th)
@@ -1030,7 +1090,7 @@ def label_style(inst: Inst):
     nm = inst.sym.name
     if nm.startswith(("nmos", "pmos", "npn", "pnp")):
         side = "labelPosition=left;align=right;" if inst.flipH else "labelPosition=right;align=left;"
-        dy = 20 + (LABEL_DY_4T if nm in ("nmos4", "pmos4") else 0)
+        dy = 20 + (LABEL_DY_4T if nm in ("nmos4", "pmos4", "nmos_sw4", "pmos_sw4") else 0)
         return side + "verticalLabelPosition=middle;verticalAlign=top;spacing=2;", (0, dy + float(inst.attrs.get("n2s_label_dy", 0)))
     if nm.endswith(("_v", "_v_k", "_v_plus")) or nm in ("vsrc", "isrc", "vcvs", "vccs", "cccs", "ccvs"):
         side = "labelPosition=left;align=right;" if inst.flipH else "labelPosition=right;align=left;"
@@ -1053,7 +1113,7 @@ def _label_box(inst: Inst):
         nm = inst.sym.name
         if nm.startswith(("nmos", "pmos", "npn", "pnp")):
             # opposite the gate; 4-terminal MOS: below the bulk pin so the bulk exit stays free
-            dy = LABEL_DY_4T if nm in ("nmos4", "pmos4") else 0
+            dy = LABEL_DY_4T if nm in ("nmos4", "pmos4", "nmos_sw4", "pmos_sw4") else 0
             if inst.flipH:
                 return (inst.x - 4 - tw, inst.y + 22 + dy, inst.x - 2, inst.y + 38 + dy)
             return (inst.x + inst.sym.w + 2, inst.y + 22 + dy, inst.x + inst.sym.w + 4 + tw, inst.y + 38 + dy)
@@ -1380,7 +1440,15 @@ def _directive_lines(c):
             out.append(f"{d.name} {ls} {_ctext(refs.get('k', ''))}".strip())
     for s in c.directives or []:
         raw = getattr(s, "raw", None)
-        out.append(raw.strip() if isinstance(raw, str) else str(s))
+        txt = raw.strip() if isinstance(raw, str) else str(s)
+        out.append(re.sub(r"\s*\n\s*\+\s*", " ", txt))    # round 5: a continued statement stays one card line
+    # round 5: definitions that the drawing does not expand (cells drawn as blocks / glyphs, '*n2s:keep') are C1
+    # cards: the drawing carries each one's content (the certificate compares it with the source definition), as a
+    # hierarchical schematic carries its cells. Same lines as the SPICE writer's (eda.spice_out._subckt_lines).
+    if any(d.kind == "subckt" for d in c.devices):
+        from .eda import names as _N
+        from .eda.spice_out import _subckt_lines
+        out += _subckt_lines(c, _N.NameMap("spice"), "spice")
     return [ln for ln in out if ln]
 
 

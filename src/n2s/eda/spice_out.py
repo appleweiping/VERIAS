@@ -147,6 +147,11 @@ def device_tokens(d, nm: N.NameMap, dialect: str = "spice") -> list:
         return [name] + nets + ([model] if model else []) + _kv(raw)
     val = _value_text(d, raw)
     keep_model = model and model.lower() not in _BARE.get(kind, ())
+    if kind in VALUE_FIRST and (getattr(d, "spiceprefix", "") == "X" or getattr(d, "letter", "") == "X"):
+        # round 5: an X-called primitive (ALIGN `xr0 a b vss resistor l=..`) keeps a model word (the parser does not
+        # store a bare kind word), or the line re-reads as a call of a subcircuit named by its last node
+        mdl = model or {"res": "resistor", "cap": "capacitor", "ind": "ind"}[kind]
+        return [name] + nets + ([val] if val else []) + [mdl] + _kv(raw)
     if kind in VALUE_FIRST:
         toks = [name] + nets + ([val] if val else []) + ([model] if keep_model else [])
         return toks + _kv(raw)

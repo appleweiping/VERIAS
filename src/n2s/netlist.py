@@ -672,13 +672,16 @@ def parse_netlist(text: str, name: str = "circuit", flatten: bool = False, stric
         return _parse_netlist_r2(text, name, flatten)
     if profile not in (None, "r3"):
         raise ValueError(f"unknown profile {profile!r} (None, 'r2' or 'r3')")
+    translated = False
     if dialect in ("auto", "spectre"):
         from .spice.spectre import looks_like_spectre, spectre_to_spice
         if looks_like_spectre(text):         # round 5: Cadence Spectre decks (ALIGN CircuitsDatabase), line for line
-            text, dialect = spectre_to_spice(text), "spice"
-    c = _Deck(text, name, strict=strict, title=title, dialect=dialect, base_dir=base_dir, search_path=search_path,
-              registry=registry, file=file or "<input>", restore_names=restore_names,
-              duplicates=duplicates).build()
+            text, dialect, translated = spectre_to_spice(text), "spice", True
+    deck = _Deck(text, name, strict=strict, title=title, dialect=dialect, base_dir=base_dir, search_path=search_path,
+                 registry=registry, file=file or "<input>", restore_names=restore_names, duplicates=duplicates)
+    if translated:
+        deck.ground_aliases = ()             # Spectre has no gnd == 0 alias: a net named GND stays GND
+    c = deck.build()
     if flatten and (c.subckts or any(d.kind == "subckt" for d in c.devices)):
         c = _flatten_r3(c, allow_blackbox=allow_blackbox, strict=strict, legacy_sep="_")
     if profile == "r3":
@@ -703,13 +706,16 @@ def parse_top(text: str, name: str, *, top: str | None = None, **kw) -> Circuit:
     allow_bb = kw.pop("allow_blackbox", False)
     strict = kw.get("strict", True)
     profile = kw.pop("profile", None)
+    keep = kw.pop("keep_cells", None)
+    keep = keep_cells_of(text) if keep is None else set(keep)
     c = parse_netlist(text, name, flatten=False, **kw)
     if top is None and c.devices:
-        flat = _flatten_r3(c, allow_blackbox=allow_bb, strict=strict, legacy_sep="_") if c.subckts else c
+        flat = _flatten_r3(c, allow_blackbox=allow_bb, strict=strict, legacy_sep="_", keep_cells=keep) \
+            if c.subckts else c
     else:
         cell = _choose_top(c, name, top)
         holder = _holder_for(c, cell, name)
-        flat = _flatten_r3(holder, allow_blackbox=allow_bb, strict=strict, legacy_sep="_")
+        flat = _flatten_r3(holder, allow_blackbox=allow_bb, strict=strict, legacy_sep="_", keep_cells=keep)
         flat.ports = list(cell.ports)
         flat.interface = _declared_interface(cell.ports, flat, c.meta.get("pin_dirs", {}), c.dialect)
         # Selecting a subcircuit as the top expands its body directly, without an X instance for expand() to mark.
@@ -1399,7 +1405,9 @@ class _Deck:
 
     # ------------------------------------------------------------------ nets, cards, interface
     def _canon_nets(self, top: Circuit):
-        aliases = _GROUND_ALIASES.get(self.dialect, ())
+        aliases = getattr(self, "ground_aliases", None)
+        if aliases is None:
+            aliases = _GROUND_ALIASES.get(self.dialect, ())
         applied = {}
         cs = self.dialect == "spectre"
 
@@ -1846,8 +1854,21 @@ class _FlattenError(Exception):
 _M_SEMANTICS = {"hspice": "product", "spectre": "product", "spectre_inst": "product", "ngspice": "ngspice"}
 
 
+_KEEP_RE = re.compile(r"(?im)^\s*\*\s*n2s:keep\s+(.+?)\s*$")
+
+
+def keep_cells_of(text: str) -> set:
+    """Cells whose instances stay unexpanded ('*n2s:keep CELL [CELL ...]' comment pragmas; round 5): the drawing shows
+    them as blocks / gate symbols, and every reader of the deck (generator, certificate, re-verification) builds the
+    same reference circuit from the same pragma."""
+    out = set()
+    for m in _KEEP_RE.finditer(text or ""):
+        out.update(m.group(1).split())
+    return out
+
+
 def _flatten_r3(c: Circuit, *, allow_blackbox: bool = False, strict: bool = True, legacy_sep: str = "_",
-                name_sep: str = "/") -> Circuit:
+                name_sep: str = "/", keep_cells=()) -> Circuit:
     from .spice import params as PR
     from .spice.ledger import UnsupportedNetlistError
     ctx = _deck_ctx(c)
@@ -2028,6 +2049,8 @@ def _flatten_r3(c: Circuit, *, allow_blackbox: bool = False, strict: bool = True
         legacy_net[new] = legacy_net_of(n, ipath)
         return new
 
+    keep = {key(k) for k in keep_cells}
+
     def expand(dev, ipath, netmap, scope, mchain, hparent, depth):
         if dev.kind != "subckt":
             leaf(dev, ipath, netmap, scope, mchain, hparent)
@@ -2035,6 +2058,11 @@ def _flatten_r3(c: Circuit, *, allow_blackbox: bool = False, strict: bool = True
         cell = cells.get(key(dev.model))
         path = ipath + (dev.name,)
         name = name_sep.join(path)
+        if cell is not None and key(dev.model) in keep and len(dev.pins) == len(cell.ports):
+            kd = leaf(dev, ipath, netmap, scope, mchain, hparent)     # kept unexpanded (*n2s:keep): one block device
+            kd.model = cell.name
+            kd.pin_names = tuple(cell.ports)
+            return
         if cell is None:
             if allow_blackbox:
                 bb = leaf(dev, ipath, netmap, scope, mchain, hparent)

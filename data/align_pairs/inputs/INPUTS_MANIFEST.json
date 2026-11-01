@@ -20,7 +20,8 @@
    "VON",
    "VOP",
    "VSS"
-  ]
+  ],
+  "keep_cells": []
  },
  {
   "id": "ex_high_speed_comparator",
@@ -40,7 +41,8 @@
    "von",
    "vop",
    "vss"
-  ]
+  ],
+  "keep_cells": []
  },
  {
   "id": "ex_high_speed_comparator_charge_flow",
@@ -60,18 +62,19 @@
    "von",
    "vop",
    "vss"
-  ]
+  ],
+  "keep_cells": []
  },
  {
   "id": "ex_switched_capacitor_filter",
   "file": "ex_switched_capacitor_filter.sp",
-  "sha256": "ad253a96ceaf5a9e46285bb6e6cc8a1330827b5e4735095d348b7d22bc51c65c",
+  "sha256": "5c4c29236ff536aa10c676f51cb6cd03db7efec9a49463a1b6e97d3041658c6e",
   "recipe": "as_is",
-  "n_dev": 32,
+  "n_dev": 23,
   "kinds": [
    "cap",
    "nmos",
-   "pmos"
+   "subckt"
   ],
   "ports": [
    "voutn",
@@ -82,6 +85,9 @@
    "agnd",
    "vss",
    "vdd"
+  ],
+  "keep_cells": [
+   "telescopic_ota"
   ]
  },
  {
@@ -105,7 +111,8 @@
    "id",
    "vdd",
    "0"
-  ]
+  ],
+  "keep_cells": []
  },
  {
   "id": "ex_telescopic_ota_guard_ring",
@@ -127,7 +134,8 @@
    "voutp",
    "vdd",
    "vss"
-  ]
+  ],
+  "keep_cells": []
  },
  {
   "id": "cdb_tb_single_ended_ota_testbench_2s_ota",
@@ -148,7 +156,8 @@
    "vdd",
    "vss",
    "ibias"
-  ]
+  ],
+  "keep_cells": []
  },
  {
   "id": "cdb_tb_single_ended_ota_testbench_5t_ota",
@@ -167,7 +176,8 @@
    "vdd",
    "vss",
    "ibias"
-  ]
+  ],
+  "keep_cells": []
  },
  {
   "id": "cdb_tb_single_ended_ota_testbench_cascode_ota",
@@ -187,7 +197,8 @@
    "vss",
    "ibias",
    "vb2"
-  ]
+  ],
+  "keep_cells": []
  },
  {
   "id": "cdb_tb_single_ended_ota_testbench_cm_ota",
@@ -206,7 +217,8 @@
    "vdd",
    "vss",
    "ibias"
-  ]
+  ],
+  "keep_cells": []
  },
  {
   "id": "cdb_tb_single_ended_ota_testbench_lv_cas_ota",
@@ -226,7 +238,8 @@
    "vss",
    "ibias",
    "vb2"
-  ]
+  ],
+  "keep_cells": []
  },
  {
   "id": "cdb_lfa_cascode_current_mirror_ota",
@@ -245,17 +258,19 @@
    "net17",
    "vbiasn",
    "vbiasp"
-  ]
+  ],
+  "keep_cells": []
  },
  {
   "id": "cdb_lfa_comparator_clocked",
   "file": "cdb_lfa_comparator_clocked.sp",
-  "sha256": "d65c2e2681e0e1002fa10f3c5ba617dc10fe30ba4b864ea0713dfc5814ebf4d4",
+  "sha256": "b6c4b4713db4b6874f269e39ade2eb727dbdfad30f8ab53f060cae7ba701e59c",
   "recipe": "wrap",
-  "n_dev": 20,
+  "n_dev": 14,
   "kinds": [
    "nmos",
-   "pmos"
+   "pmos",
+   "subckt"
   ],
   "ports": [
    "CLK",
@@ -264,7 +279,10 @@
    "Q",
    "QB",
    "VDD",
-   "0"
+   "GND"
+  ],
+  "keep_cells": [
+   "NOR"
   ]
  },
  {
@@ -283,7 +301,8 @@
    "Vout",
    "Vdd",
    "cgnd"
-  ]
+  ],
+  "keep_cells": []
  },
  {
   "id": "cdb_lfa_current_mirror_ota",
@@ -300,7 +319,8 @@
    "vinp",
    "voutp",
    "id"
-  ]
+  ],
+  "keep_cells": []
  },
  {
   "id": "cdb_lfa_five_transistor_ota",
@@ -321,7 +341,8 @@
    "id_ota",
    "vdd_ota",
    "vss_ota"
-  ]
+  ],
+  "keep_cells": []
  },
  {
   "id": "cdb_lfa_five_transistor_ota_stacked_single_ended",
@@ -340,7 +361,8 @@
    "net17",
    "net15",
    "vout"
-  ]
+  ],
+  "keep_cells": []
  },
  {
   "id": "cdb_lfa_five_transistor_ota_v2",
@@ -359,7 +381,8 @@
    "net17",
    "net15",
    "vout"
-  ]
+  ],
+  "keep_cells": []
  },
  {
   "id": "cdb_lfa_fully_differential_telescopic_ota",
@@ -379,17 +402,17 @@
    "voutn",
    "voutp",
    "D1"
-  ]
+  ],
+  "keep_cells": []
  },
  {
   "id": "cdb_lfa_non_overlapping_clock_generator",
   "file": "cdb_lfa_non_overlapping_clock_generator.sp",
-  "sha256": "8a5dace4f9c5644cb46b4bb84498e6d90e29cded6d1884068755c7624148d837",
+  "sha256": "fb8c3345463736eeb9aa1fb7e05e74176b02fc5faba6fd979e0939ac8b16c966",
   "recipe": "wrap",
-  "n_dev": 28,
+  "n_dev": 10,
   "kinds": [
-   "nmos",
-   "pmos"
+   "subckt"
   ],
   "ports": [
    "CLK",
@@ -398,19 +421,25 @@
    "C",
    "D",
    "VDD",
-   "0"
+   "GND"
+  ],
+  "keep_cells": [
+   "INV1x",
+   "INV_L2x",
+   "NAND",
+   "NOR"
   ]
  },
  {
   "id": "cdb_lfa_switched_capacitor_filter",
   "file": "cdb_lfa_switched_capacitor_filter.sp",
-  "sha256": "aec0a7acc3f00e64b40c72ed01e3a75377da0d222cf246a8c20b35da772d4f1e",
+  "sha256": "d1522b8b2fc68c02caaa07c25c9f3ae099d3e594419fbd435108731cecc48fe5",
   "recipe": "strip",
-  "n_dev": 32,
+  "n_dev": 23,
   "kinds": [
    "cap",
    "nmos",
-   "pmos"
+   "subckt"
   ],
   "ports": [
    "vinp",
@@ -426,6 +455,9 @@
    "vbiasp2",
    "vdd",
    "vss"
+  ],
+  "keep_cells": [
+   "telescopic_ota"
   ]
  },
  {
@@ -449,7 +481,8 @@
    "voutn",
    "voutp",
    "D1"
-  ]
+  ],
+  "keep_cells": []
  },
  {
   "id": "cdb_lfa_telescopic_ota_fully_differential_sc_cmfb",
@@ -474,7 +507,8 @@
    "D1",
    "vdd",
    "vss"
-  ]
+  ],
+  "keep_cells": []
  },
  {
   "id": "cdb_lfa_telescopic_ota_stacked_single_ended",
@@ -495,25 +529,32 @@
    "vinp",
    "vss",
    "vout"
-  ]
+  ],
+  "keep_cells": []
  },
  {
   "id": "cdb_pm_charge_pump",
   "file": "cdb_pm_charge_pump.sp",
-  "sha256": "a317812879a206ab747a55403a7e4bf124340211dc5ebcf9ddbc28fdee3975e6",
+  "sha256": "9a23d30d32f352d2f23bf71a290abca43f93fed433a678c52c497d7c7822ddeb",
   "recipe": "wrap",
-  "n_dev": 35,
+  "n_dev": 27,
   "kinds": [
    "cap",
    "nmos",
-   "pmos"
+   "pmos",
+   "subckt"
   ],
   "ports": [
    "PU",
    "PD",
    "VCTL",
    "VDD",
-   "0"
+   "GND"
+  ],
+  "keep_cells": [
+   "INV1x",
+   "NAND",
+   "NOR"
   ]
  },
  {
@@ -538,8 +579,9 @@
    "lres_nmos",
    "lres_pmos",
    "Vdd",
-   "0"
-  ]
+   "gnd"
+  ],
+  "keep_cells": []
  },
  {
   "id": "cdb_pm_sc_dc_dc_converter_3_1",
@@ -560,20 +602,20 @@
    "vin",
    "vss",
    "vdd"
-  ]
+  ],
+  "keep_cells": []
  },
  {
   "id": "cdb_rf_bandpass_filter",
   "file": "cdb_rf_bandpass_filter.sp",
-  "sha256": "814f8fe5c630b23d071c6f4e054ed9cdd28138506943dcba27e2261a4f57b750",
+  "sha256": "36d0e1cf170cd96d10dfe7f01cfee6b42bda4bfc53865c19fad9a9eb55066303",
   "recipe": "wrap",
-  "n_dev": 61,
+  "n_dev": 8,
   "kinds": [
    "cap",
    "ind",
    "nmos",
-   "pmos",
-   "res"
+   "subckt"
   ],
   "ports": [
    "inp",
@@ -588,6 +630,10 @@
    "vddsw",
    "vdd_bpf0p5",
    "vss"
+  ],
+  "keep_cells": [
+   "capbank_gp_lowC_noLSB_9u_2BITS",
+   "res_24K"
   ]
  },
  {
@@ -611,19 +657,21 @@
    "sf_bias",
    "vdd",
    "vss"
-  ]
+  ],
+  "keep_cells": []
  },
  {
   "id": "cdb_rf_mixer",
   "file": "cdb_rf_mixer.sp",
-  "sha256": "1b7b478c390c76bdf44fa259a3d1964436dcd86715d6d059fe10827625a0a935",
+  "sha256": "d76bf43970dc012a0cee5ec4a8854c5838af3df852c716fca526bf1fd6ac48bb",
   "recipe": "wrap",
-  "n_dev": 66,
+  "n_dev": 39,
   "kinds": [
    "cap",
    "nmos",
    "pmos",
-   "res"
+   "res",
+   "subckt"
   ],
   "ports": [
    "rfp",
@@ -634,20 +682,25 @@
    "mixer_tail_iin",
    "vdd",
    "vss"
+  ],
+  "keep_cells": [
+   "MIXER_LOAD_RES_HBW",
+   "MIXER_LOSWBIAS_RES",
+   "MIXER_RFBIAS_RES"
   ]
  },
  {
   "id": "cdb_rf_oscillator",
   "file": "cdb_rf_oscillator.sp",
-  "sha256": "6b8d1cd6635ded7de733288e7033f1fcbff3abca82d9a0925f5913366c9c058f",
+  "sha256": "245ade5dfffc9b86374e0bcc3308d26edf0ef9c2cf64d7bfcbe29175e1d77b24",
   "recipe": "wrap",
-  "n_dev": 71,
+  "n_dev": 18,
   "kinds": [
    "cap",
    "ind",
    "nmos",
-   "pmos",
-   "res"
+   "res",
+   "subckt"
   ],
   "ports": [
    "inp",
@@ -662,6 +715,10 @@
    "vddsw",
    "vdd_vco0p5",
    "vss"
+  ],
+  "keep_cells": [
+   "capbank_gp_lowC_noLSB_9u_2BITS",
+   "res_24K"
   ]
  },
  {
@@ -683,7 +740,8 @@
    "vbp",
    "vps",
    "vgnd"
-  ]
+  ],
+  "keep_cells": []
  },
  {
   "id": "cdb_wl_double_tail_sense_amplifier",
@@ -704,7 +762,8 @@
    "out2",
    "vps",
    "vgnd"
-  ]
+  ],
+  "keep_cells": []
  },
  {
   "id": "cdb_wl_linear_equalizer_2_switches",
@@ -727,7 +786,8 @@
    "vout2",
    "vps",
    "vgnd"
-  ]
+  ],
+  "keep_cells": []
  },
  {
   "id": "cdb_wl_linear_equalizer_4_switches",
@@ -752,7 +812,8 @@
    "vout2",
    "vps",
    "vgnd"
-  ]
+  ],
+  "keep_cells": []
  },
  {
   "id": "cdb_wl_single_to_differential_converter",
@@ -772,7 +833,8 @@
    "vs",
    "vps",
    "vgnd"
-  ]
+  ],
+  "keep_cells": []
  },
  {
   "id": "cdb_wl_transimpedance_amplifier",
@@ -790,7 +852,8 @@
    "vout",
    "vps",
    "vgnd"
-  ]
+  ],
+  "keep_cells": []
  },
  {
   "id": "cdb_wl_variable_gain_amplifier",
@@ -811,7 +874,8 @@
    "vout2",
    "vps",
    "vgnd"
-  ]
+  ],
+  "keep_cells": []
  },
  {
   "id": "cdb_wl_variable_gain_amplifier_4_level",
@@ -833,6 +897,7 @@
    "vout2",
    "vps",
    "vgnd"
-  ]
+  ],
+  "keep_cells": []
  }
 ]

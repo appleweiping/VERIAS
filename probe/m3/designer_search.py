@@ -210,6 +210,12 @@ def refill(pool, ctx, cfg, st):
             proposal()
 
 # ----------------------------------------------------------------------------------------------- side mirror (r5)
+def has_directional_glyphs(sch) -> bool:
+    """Gate / amplifier glyphs (round 5) carry their pin sides (inputs left); a global mirror would flip them, so a
+    drawing with one is never mirrored by the side rule."""
+    return any(i.role == "device" and str(i.sym.name).startswith("sub_") for i in sch.insts.values())
+
+
 def side_mirror_vote(lay, intent):
     """Round 5: +1 if the global left/right mirror image puts more of the intent's left/right ports on their side
     (port anchor left / right of the drawing's device centre), -1 if fewer, 0 on a tie. Ports with several anchors
@@ -253,6 +259,8 @@ class DesignerPool(UniquePool):
             lay = layout_from_schematic(c.ev.sch)
             d = self.direction
             vote = side_mirror_vote(lay, self.intent) if self.conventions == "r5" else 0
+            if vote and has_directional_glyphs(c.ev.sch):
+                vote = -1                     # delivered as drawn (glyphs are never mirrored)
             if vote > 0:
                 lay = mirror_layout(lay)
             elif vote < 0:
@@ -319,9 +327,13 @@ def run_designer_method(ctx, cfg, intent, *, budget=None, tag="designer", contro
     if conventions == "r5":
         from n2s.designer_fidelity import layout_from_schematic
         vote = side_mirror_vote(layout_from_schematic(sch), intent)
-        if vote != 0:          # mirror iff it puts more intended-side ports on their side (re-verified)
+        glyphs = has_directional_glyphs(sch)
+        if glyphs:
+            sch.meta["direction_normalization_report"] = {"requested": False, "applied": False,
+                                                          "reason": "directional_glyphs"}
+        elif vote != 0:          # mirror iff it puts more intended-side ports on their side (re-verified)
             sch, _, mirrored, norm_ok = normalize(ctx, sch, None, cfg, force=vote > 0)
-        elif cfg.direction:
+        elif cfg.direction and not glyphs:
             sch, _, mirrored, norm_ok = normalize(ctx, sch, comp["direction"], cfg)
     elif cfg.direction:
         sch, _, mirrored, norm_ok = normalize(ctx, sch, comp["direction"], cfg)

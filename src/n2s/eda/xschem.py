@@ -445,6 +445,8 @@ class _Writer:
         cx, cy = _sym_center(sym)
         # symbol pins named by DEVICE role, in netlist order (the IR's pin order)
         order = [r for r in dev.pins if r in abs_pins] if dev is not None else list(abs_pins)
+        if kind == "subckt" and all(re.fullmatch(r"p\d+", r) for r in order):
+            order = sorted(order, key=lambda r: int(r[1:]))   # round 5: block pins in the cell's port order
         rel = {}
         for sr, (px, py) in sym.pins.items():
             rel[inst.pin_map.get(sr, sr)] = (px - cx, py - cy)

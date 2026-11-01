@@ -146,7 +146,29 @@ text is the generation input for each pair. Write the decision per pair into `da
    that reads only the files, so it can be regenerated after every fix round.
 6. **Hand the PPT to the user.** Apply their per-pair findings by cause, with the §5.4 regression rule. Repeat.
 
+### 4b. Cloud session (2026-11-01): where the round-5 work actually runs
+
+- The cloud Claude session has no key for `n2s-seeta3`; the user agreed to shut that server down. Everything runs in the
+  session container (4 CPUs, 15 GB): Python 3.13 venv `/root/n2s_venv` (`pip install -r requirements.txt python-pptx`),
+  pinned EDA tools from `results/round3b_environment/tools/eda_explicit.txt` installed with micromamba into
+  `/root/eda/env` (xschem 3.4.5, Netgen 1.5.272, ngspice 41); wrapper scripts as in `restore_eda_seeta.sh`.
+- Session environment: `/tmp/claude-0/env.sh` (PYTHONPATH, `N2S_PROFILE=r3`, deterministic CP-SAT, EDA tool paths).
+  The container is ephemeral: everything worth keeping is committed to branch `claude/stoic-goodall-lxvczv`.
+- Run commands (all 39 pairs, seed 0, round-5 conventions):
+  `python scripts/align_pairs_inputs.py` (inputs), `python scripts/r4_run_designer.py --out RUN --arms rules+r5
+  --seeds 0 --workers 4 --inputs data/align_pairs/inputs --ids <ids>`, `python scripts/r4_export_deliverables.py
+  --run RUN --arm-suffix r5 --seed 0 --out DEL --inputs data/align_pairs/inputs`,
+  `python scripts/r5_make_review_deck.py --deliverables DEL --out DECK.pptx`.
+
 ## 6. Log (newest last)
 
 - 2026-10-31: Dataset built: `data/align_pairs/` (39 pairs, commit 3a3234a). Server `n2s-seeta3` set up (env, EDA
   tools, repo). Parse check script added. Pair verification started (results pending; see §2).
+- 2026-11-01 (cloud session): inputs for all 39 pairs (`data/align_pairs/inputs.json` recipes, `scripts/align_pairs_inputs.py`;
+  Spectre front end `src/n2s/spice/spectre.py`; ALIGN generic primitive registry). Baseline (round-4 configuration,
+  `--arms rules`) on 36 pairs: 35/36 certified, re-verified and name-bound; the failing one (SC-CMFB telescopic) exposed
+  the unused-pin gap (C11 in `REVIEW_1.md`).
+- 2026-11-01: framework fixes by cause C1-C13 (`refine-logs/round5/REVIEW_1.md`), all behind the `r5` arm flag; acceptance
+  suite unchanged (3 pre-existing failures). Glyphs: kept standard cells (`*n2s:keep`, `src/n2s/cell_symbols.py`) drawn
+  as NOR/NAND/INV/OTA symbols, phase-gated MOS as switches, passives with substrate / centre-tap pins.
+

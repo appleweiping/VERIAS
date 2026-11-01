@@ -706,7 +706,7 @@ def _role_label(kind, role, oriented=False) -> str:
     if kind in MOS and role in ("d", "s"):
         return "ds"
     if kind in SWAP_2T and not oriented:
-        return "t"
+        return "t" if role in ("p", "n") else role     # round 5: a substrate / centre-tap pin is not a swappable end
     return role
 
 
@@ -773,7 +773,8 @@ def _drawn_devices(view, uf, nets, policy, dialect):
                                          detail=f"{sname} lacks pins {[r for r in order if r not in pins_d]}"))
                 cnt["pin_mismatch"] += 1
                 continue
-            pins_d = {r: pins_d[r] for r in order}
+            from .symbols import OPTIONAL_PINS        # round 5: substrate / centre-tap pins of passives
+            pins_d = {r: pins_d[r] for r in tuple(order) + tuple(x for x in OPTIONAL_PINS.get(kind, ()) if x in pins_d)}
         out.append(Device(name=devname, kind=kind, pins=pins_d, model=model, params={"inst": it.id}))
     ename = {n.id: n.name for n in nets}
     return Circuit(name="drawn", devices=out), ename, issues, cnt

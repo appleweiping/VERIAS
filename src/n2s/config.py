@@ -96,6 +96,11 @@ class Repr:
     # the device centre gets its terminal on the left, and vice versa), as designers draw Voutn left and Voutp right.
     # False = rounds 2-4 (outputs exit right, everything else left, unless the anchor pin exits sideways).
     port_outward: bool = False
+    # round 5: standard-cell instances kept unexpanded ('*n2s:keep') are drawn with their gate / amplifier glyph
+    # (symbols.cell_glyph) instead of a pin box; MOS switches gated by a clock phase (phi1, phi2_bar, ...) are drawn as
+    # switches (symbols '<kind>_sw3/4'). Both keep the certificate's view unchanged (sub_<cell> pins, MOS pins).
+    cell_glyphs: bool = False
+    switches: bool = False
     pitch_ladder: bool = True       # agent.PITCH_LADDER retries
     # Round 2 draws every signal net as labels in the last ladder rungs (agent._realize_intent); I5's factorial cells
     # switch it off explicitly to keep L controlled. Default True = round-2 behaviour (I5 §5.3 lists False as the
