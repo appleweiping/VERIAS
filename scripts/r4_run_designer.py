@@ -37,6 +37,7 @@ An arm is `<intent>[+flag...]`:
           railrun                round 7: a rail bus only over a run of rail pins with no other net's pin between them
           railtee                round 7: before the all-label fallback, the ladder with a local rail glyph per pin
           raillab                round 7: then (before the all-label fallback) rail pins as labels, signals wired
+          railintent             round 7: railtee / raillab only for intent-compiled arrangements and their moves
 Each job writes <out>/<cid>__<arm-tag>__s<seed>/{row.json, candidates.json, cand_<idx>.drawio, selected.drawio}; the
 selected candidate is cand_<selected_idx>; selected.drawio (round 5) is the delivered drawing after the final left/right
 mirror decision (before round 5 that mirror was not saved and deliverables were exported from cand_<selected_idx>).
@@ -152,7 +153,7 @@ def job(cid: str, arm: str, seed: int, out: str, inputs: str = "") -> dict:
                       body_source="bodysource" in flags)       # round 6: candidate convention (gate pending)
         # round 7 (rails-fallback): rail buses cut at other nets' pins; rail-drawing rungs before the all-label fallback
         cfg = replace(cfg, rail_runs="railrun" in flags, rail_tees="railtee" in flags,
-                      rail_label_rungs="raillab" in flags)
+                      rail_label_rungs="raillab" in flags, rail_intent="railintent" in flags)
         man = json.loads((FV4 / "manifest.json").read_text(encoding="utf-8"))
         row = run_designer_method(ctx, cfg, it, budget=UniqueBudget(**man["budget"]), tag=tag_of(arm),
                                   control_proposals="noctrl" not in flags, intent_proposals="noprop" not in flags,

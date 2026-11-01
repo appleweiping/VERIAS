@@ -78,6 +78,9 @@ def test_flags_default_off():
     cfg = ProbeConfig()
     assert not (cfg.rail_runs or cfg.rail_tees or cfg.rail_label_rungs)
     assert _rail_rungs(None, None, frozenset(), cfg, "strict", {}, {}, [True]) is None     # nothing drawn when off
+    # railintent: a placement of a control proposal (no 'intent_*' arrangement source) never reaches the rail rungs
+    on = ProbeConfig(rail_tees=True, rail_label_rungs=True, rail_intent=True)
+    assert _rail_rungs(None, SimpleNamespace(arr_source="proxy0"), frozenset(), on, "strict", {}, {}, [True]) is None
 
 
 def _hsc_official_like():
@@ -124,5 +127,12 @@ def test_hsc_rails_mechanism():
     assert ok and RUNG_TEES <= rung < RUNG_RAIL_LABELS and not sch.meta.get("rail_buses")
     sch, rung, ok, _ = draw(ctx, pl, labels, replace(cfg, rail_label_rungs=True))
     assert ok and RUNG_RAIL_LABELS <= rung < RUNG_RAIL_LABELS + 4
+    # railintent: rescued as an intent arrangement, left to the all-label fallback as a control proposal
+    pl.arr_source = "intent_merge"
+    _, rung, ok, _ = draw(ctx, pl, labels, replace(cfg, rail_tees=True, rail_intent=True))
+    assert ok and RUNG_TEES <= rung < RUNG_RAIL_LABELS
+    pl.arr_source = "proxy0"
+    _, rung, _, text = draw(ctx, pl, labels, replace(cfg, rail_tees=True, rail_intent=True))
+    assert (rung, text) == (rung0, text0)
     _, rung1, _, text1 = draw(ctx, pl, labels, cfg)
     assert (rung1, text1) == (rung0, text0)

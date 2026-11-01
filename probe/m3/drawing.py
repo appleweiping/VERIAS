@@ -66,9 +66,14 @@ def _rail_rungs(ctx, pl, labels, cfg, gate, route_kw, realize_kw, had_bus):
     drawing while its signal nets can still be wired with the rails drawn differently. cfg.rail_tees: the ladder again
     with a local rail glyph per pin instead of row buses (Repr.rail_tees; rungs 7-10; a pitch whose ladder drawing had
     no bus is skipped - it would be the same drawing). cfg.rail_label_rungs: then rail pins as labels, the requested
-    label set unchanged (rungs 11-14). Returns (sch, rung, True, text) for the first verified drawing, else None (also
-    when both flags are off: draw() is then unchanged). Runs inside draw()'s rail context."""
+    label set unchanged (rungs 11-14). cfg.rail_intent: only for a placement of an intent-compiled arrangement or one of
+    its moves / labels (pl.arr_source 'intent_*', set by search.Evaluator) - the designer-convention proposals rule C is
+    about (the HSC's official-like 'intent_merge'); control proposals keep the all-label fallback. Returns (sch, rung,
+    True, text) for the first verified drawing, else None (also when the flags are off: draw() is then unchanged). Runs
+    inside draw()'s rail context."""
     from n2s.realize import realize
+    if getattr(cfg, "rail_intent", False) and not str(getattr(pl, "arr_source", "") or "").startswith("intent_"):
+        return None
     tees = getattr(cfg, "rail_tees", False) and "cfg" in realize_kw and \
         getattr(realize_kw["cfg"].representation, "rail_bus", False)
     for mode in (("tees",) if tees else ()) + (("labels",) if getattr(cfg, "rail_label_rungs", False) else ()):
