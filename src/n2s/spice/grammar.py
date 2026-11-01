@@ -167,6 +167,28 @@ _PDK_FALLBACK = (
 )
 
 
+# Generic model names of ALIGN-public decks (round 5): X-called primitives such as `xp1 d g s b pmos`, `xr0 a b vss
+# resistor`, `xc3 a b vss mimcap`, `xc4 a b vss moscap` (varactor, drawn as a capacitor), `xl0 a b vss ind`; and the
+# generic MOS model names of its Spectre decks (pch_hvt, nch_lvt, pch_25, nmos_rf ...). Consulted after the PDK registry.
+_ALIGN_GENERIC = (
+    _FallbackRule(r"(nmos|nfet|nch)(_?[a-z0-9]+)*", "nmos", ("d", "g", "s", "b")),
+    _FallbackRule(r"(pmos|pfet|pch)(_?[a-z0-9]+)*", "pmos", ("d", "g", "s", "b")),
+    _FallbackRule(r"resistor", "res", ("p", "n", "b"), 1),
+    _FallbackRule(r"(mimcap|momcap|capacitor|moscap)(_[a-z0-9]+)*", "cap", ("p", "n", "b"), 1),
+    _FallbackRule(r"(ind|inductor)", "ind", ("p", "n", "b", "ct"), 2),
+    _FallbackRule(r"spiral_sym_ct\w*", "ind", ("p", "n", "b", "ct")),
+)
+
+
+def align_generic_lookup(model: str):
+    """(kind, pin_order, n_optional) of an ALIGN-public generic primitive model name, or None."""
+    m = (model or "").lower()
+    for r in _ALIGN_GENERIC:
+        if re.fullmatch(r.pattern, m):
+            return r.kind, r.pins, r.optional
+    return None
+
+
 def fallback_lookup(model: str):
     """(kind, pin_order, n_optional) of an X-called PDK primitive under the interim WP-A rules, or None."""
     m = (model or "").lower()
@@ -191,8 +213,8 @@ def registry_lookup(model: str, registry=None):
     except Exception:  # noqa: BLE001 - a broken registry must not break parsing; fall back
         r = "fallback"
     if isinstance(r, str) and r == "fallback":
-        return fallback_lookup(model)
-    return _norm_reg(r)
+        return fallback_lookup(model) or align_generic_lookup(model)
+    return _norm_reg(r) if r is not None else align_generic_lookup(model)
 
 
 # minimum terminal count per kind when a registry returns (kind, pin_order) only: the first len(nodes) roles are
@@ -824,6 +846,10 @@ def _parse_x(name, letter, rest, ctx, scope, nd) -> Element:
     # An explicit design subcircuit is authoritative. Registry patterns include short names such as nfet*, which
     # otherwise mistake ALIGN's nfet2x (two series MOS devices) for a single PDK transistor and skip its body.
     reg = None if sub.text.lower() in ctx.subckts else registry_lookup(sub.text, ctx.registry)
+    if reg is not None and not (len(reg[1]) - reg[2] <= len(node_toks) <= len(reg[1])) and ctx.registry is None:
+        alt = align_generic_lookup(sub.text)       # round 5: ALIGN's generic primitives (e.g. 'ind' with a substrate
+        if alt is not None and len(alt[1]) - alt[2] <= len(node_toks) <= len(alt[1]):   # pin) when a PDK rule
+            reg = alt                                                                      # of the same name does not fit
     if reg is not None:
         kind, order, opt = reg
         if not (len(order) - opt <= len(node_toks) <= len(order)):

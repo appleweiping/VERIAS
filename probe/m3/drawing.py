@@ -73,6 +73,10 @@ def draw(ctx, pl, labels=frozenset(), cfg=None):
             rep["label_port"] = cfg.label_port
         if getattr(cfg, "port_bar", False):                   # round 4: port terminals stay off gate bars
             rep["port_bar"] = True
+        if getattr(cfg, "rail_bus", False):                   # round 5: one supply / ground bus per row
+            rep["rail_bus"] = True
+        if getattr(cfg, "port_outward", False):               # round 5: port terminals point away from the axis
+            rep["port_outward"] = True
         if rep:
             ecfg = ecfg.replace(representation=rep)
         realize_kw["cfg"] = ecfg
@@ -220,13 +224,14 @@ def _visibility_regressions(before, after):
     return changes
 
 
-def normalize(ctx, sch, direction, cfg=None):
+def normalize(ctx, sch, direction, cfg=None, force=None):
     """M16: mirror the routed drawing horizontally iff the mean x of the direction's seed devices exceeds that of its
     sinks; re-verified on the emitted file. Production also rejects any per-line
     visibility regression in the saved drawing. Returns (sch, text or None, mirrored, ok)."""
     from n2s.netlist import rail_context
     production = getattr(cfg, "production", False)
-    if direction is None or not needs_mirror(centres(sch), direction):
+    need = bool(force) if force is not None else (direction is not None and needs_mirror(centres(sch), direction))
+    if not need:   # force (round 5): the mirror decision is given (intent port sides), the gates below are unchanged
         if production:
             sch.meta["direction_normalization_report"] = {"requested": False, "applied": False,
                                                          "reason": "not_required"}

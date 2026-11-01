@@ -1,0 +1,672 @@
+{
+ "purpose": "round-5 generation input per ALIGN pair (what the official drawing shows); built by scripts/align_pairs_inputs.py",
+ "pairs": [
+  {
+   "id": "ex_double_tail_sense_amplifier",
+   "source": "double_tail_sense_amplifier.sp",
+   "kind": "as_is",
+   "official": "double_tail_sense_amplifier.pdf#1",
+   "official_kind": "transistor-level",
+   "why": "the design deck",
+   "notes": "PDF page 1 is the drawing; page 2 is a layout-pairing sketch"
+  },
+  {
+   "id": "ex_high_speed_comparator",
+   "source": "high_speed_comparator.sp",
+   "kind": "as_is",
+   "official": "high_speed_comparator.png",
+   "official_kind": "transistor-level + inverter symbols",
+   "why": "the design deck",
+   "notes": "drawing names (mp0..mp7, mn0..mn6, vx/vy/vxx/vyy) differ from the deck (mn0..mn14, mp5..mp12, vin_d/vip_d/vin_o/vip_o); output inverters drawn as inverter symbols"
+  },
+  {
+   "id": "ex_high_speed_comparator_charge_flow",
+   "source": "high_speed_comparator_charge_flow.sp",
+   "kind": "as_is",
+   "official": "high_speed_comparator.png",
+   "official_kind": "transistor-level + inverter symbols",
+   "why": "the design deck",
+   "notes": "same drawing as ex_high_speed_comparator"
+  },
+  {
+   "id": "ex_switched_capacitor_filter",
+   "source": "switched_capacitor_filter.sp",
+   "kind": "as_is",
+   "official": "switched_capacitor_filter.PNG",
+   "official_kind": "switches + OTA symbol + capacitors",
+   "why": "the design deck (telescopic_ota cell + filter)",
+   "notes": "MOS switches drawn as switches with phase labels; the OTA instance xi0 drawn as an amplifier symbol"
+  },
+  {
+   "id": "ex_telescopic_ota",
+   "source": "telescopic_ota.sp",
+   "kind": "as_is",
+   "official": "schematic.PNG",
+   "official_kind": "transistor-level",
+   "why": "the design deck",
+   "notes": "drawing shows an ideal current source Id into M1; the deck has a port id instead"
+  },
+  {
+   "id": "ex_telescopic_ota_guard_ring",
+   "source": "telescopic_ota_guard_ring.sp",
+   "kind": "as_is",
+   "official": "schematic.PNG",
+   "official_kind": "transistor-level",
+   "why": "the design deck",
+   "notes": "drawing shows Id; in this deck id is an internal net (no port, no source)"
+  },
+  {
+   "id": "cdb_tb_single_ended_ota_testbench_2s_ota",
+   "source": "2s_ota.sp",
+   "kind": "edit",
+   "official": "2s_ota.png",
+   "official_kind": "transistor-level",
+   "why": "the DUT deck; symbolic R/C values written as value parameters",
+   "notes": "",
+   "replace": [
+    [
+     "c0 net3 net2 c0",
+     "c0 net3 net2 c=c0",
+     "value is the (testbench-defined) parameter c0; positional form is ambiguous with a model name"
+    ],
+    [
+     "r0 net2 vout r0",
+     "r0 net2 vout r=r0",
+     "value is the (testbench-defined) parameter r0"
+    ]
+   ]
+  },
+  {
+   "id": "cdb_tb_single_ended_ota_testbench_5t_ota",
+   "source": "5t_ota.sp",
+   "kind": "as_is",
+   "official": "5t_ota.png",
+   "official_kind": "transistor-level",
+   "why": "the DUT deck",
+   "notes": ""
+  },
+  {
+   "id": "cdb_tb_single_ended_ota_testbench_cascode_ota",
+   "source": "cascode_ota.sp",
+   "kind": "as_is",
+   "official": "cascode_ota.png",
+   "official_kind": "transistor-level",
+   "why": "the DUT deck",
+   "notes": ""
+  },
+  {
+   "id": "cdb_tb_single_ended_ota_testbench_cm_ota",
+   "source": "cm_ota.sp",
+   "kind": "as_is",
+   "official": "cm_ota.png",
+   "official_kind": "transistor-level",
+   "why": "the DUT deck",
+   "notes": ""
+  },
+  {
+   "id": "cdb_tb_single_ended_ota_testbench_lv_cas_ota",
+   "source": "lv_cas_ota.sp",
+   "kind": "as_is",
+   "official": "lv_cas_ota.png",
+   "official_kind": "transistor-level",
+   "why": "the DUT deck",
+   "notes": ""
+  },
+  {
+   "id": "cdb_lfa_cascode_current_mirror_ota",
+   "source": "cascode_current_mirror_ota.sp",
+   "kind": "strip",
+   "official": "schematic.jpg",
+   "official_kind": "hand-drawn transistor-level",
+   "why": "testbench sources and load removed (drawing shows none of them); their nets become ports",
+   "notes": "net17 is drawn as 'id'; bias generators M1nup/M1ndown, M1pup/M1pdown drawn separately",
+   "name": "cascode_current_mirror_ota",
+   "drop": [
+    "i4",
+    "c2",
+    "v0",
+    "i1",
+    "i2",
+    "v3",
+    "v4"
+   ],
+   "ports": [
+    "vinn",
+    "vinp",
+    "voutp",
+    "net17",
+    "vbiasn",
+    "vbiasp"
+   ],
+   "globals": [
+    "vdd!"
+   ]
+  },
+  {
+   "id": "cdb_lfa_comparator_clocked",
+   "source": "Netlist_comparator",
+   "kind": "wrap",
+   "official": "Schematic.PNG",
+   "official_kind": "transistor-level + NOR gate symbols",
+   "why": "top-level Spectre cell without declared pins: wrapped, pins = those of the official drawing",
+   "notes": "the two NOR instances are drawn as NOR gate symbols",
+   "syntax": "spectre",
+   "name": "Comp",
+   "ports": [
+    "CLK",
+    "VINP",
+    "VINN",
+    "Q",
+    "QB",
+    "VDD",
+    "GND"
+   ]
+  },
+  {
+   "id": "cdb_lfa_comparator_not_clocked",
+   "source": "Netlist",
+   "kind": "wrap",
+   "official": "Schematic.png",
+   "official_kind": "transistor-level",
+   "why": "top-level Spectre cell without declared pins: wrapped, pins = those of the official drawing (drawn as cVdd, cgnd, Vn, Vp, Vout)",
+   "notes": "",
+   "syntax": "spectre",
+   "name": "comparator",
+   "ports": [
+    "Vp",
+    "Vn",
+    "Vout",
+    "Vdd",
+    "cgnd"
+   ]
+  },
+  {
+   "id": "cdb_lfa_current_mirror_ota",
+   "source": "current_mirror_ota.sp",
+   "kind": "strip",
+   "official": "schematic.jpg",
+   "official_kind": "hand-drawn transistor-level",
+   "why": "testbench sources and load removed (drawing shows none of them); their nets become ports",
+   "notes": "",
+   "name": "current_mirror_ota",
+   "drop": [
+    "i4",
+    "c2",
+    "v3",
+    "v4",
+    "v5"
+   ],
+   "ports": [
+    "vinn",
+    "vinp",
+    "voutp",
+    "id"
+   ],
+   "globals": [
+    "vdd!"
+   ]
+  },
+  {
+   "id": "cdb_lfa_five_transistor_ota",
+   "source": "five_transistor_OTA.sp",
+   "kind": "cell",
+   "official": "schematic.PNG",
+   "official_kind": "transistor-level + current source + load capacitor",
+   "why": "DUT cell plus the bias source i5 and load c1 of five_transistor_OTA_testbench.sp, which the drawing shows",
+   "notes": "c1's node 0 is vss_ota in the testbench (v3 is a 0 V source between them)",
+   "name": "five_transistor_OTA",
+   "cell": "five_transistor_OTA",
+   "ports": [
+    "vinn_ota",
+    "vinp_ota",
+    "vout_ota",
+    "id_ota",
+    "vdd_ota",
+    "vss_ota"
+   ],
+   "extra_lines": [
+    [
+     "i5 vdd_ota id_ota DC=40e-6",
+     "five_transistor_OTA_testbench.sp: i5"
+    ],
+    [
+     "c1 vout_ota vss_ota 350e-15",
+     "five_transistor_OTA_testbench.sp: c1 vout_ota 0 (0 = vss_ota through v3 = 0 V)"
+    ]
+   ]
+  },
+  {
+   "id": "cdb_lfa_five_transistor_ota_stacked_single_ended",
+   "source": "2019_10_01_5t_OTA.sp",
+   "kind": "strip",
+   "official": "schematic.PNG",
+   "official_kind": "transistor-level + current source + load capacitor",
+   "why": "stimulus sources v0-v2 removed; bias source i5 and load c1 kept (drawn)",
+   "notes": "",
+   "name": "five_transistor_ota",
+   "drop": [
+    "v0",
+    "v1",
+    "v2"
+   ],
+   "ports": [
+    "vdd",
+    "net17",
+    "net15",
+    "vout"
+   ]
+  },
+  {
+   "id": "cdb_lfa_five_transistor_ota_v2",
+   "source": "2019_10_01_5t_OTA.sp",
+   "kind": "strip",
+   "official": "schematic.PNG",
+   "official_kind": "transistor-level + current source + load capacitor",
+   "why": "stimulus sources v0-v2 removed; bias source i5 and load c1 kept (drawn)",
+   "notes": "",
+   "name": "five_transistor_ota",
+   "drop": [
+    "v0",
+    "v1",
+    "v2"
+   ],
+   "ports": [
+    "vdd",
+    "net17",
+    "net15",
+    "vout"
+   ]
+  },
+  {
+   "id": "cdb_lfa_fully_differential_telescopic_ota",
+   "source": "Netlist",
+   "kind": "cell",
+   "official": "Schematic.PNG",
+   "official_kind": "transistor-level + current source",
+   "why": "the DUT subcircuit only (deck also carries .PSS/.TRAN analyses)",
+   "notes": "generic telescopic drawing: m4 gate is vbiasnd (not the D1 mirror), vbiasn/vbiasp/vbiasp1 are not ports, c2/c3 not drawn",
+   "name": "DC_converter_2018_11_09_telescopic_ota_schematic",
+   "cell": "DC_converter_2018_11_09_telescopic_ota_schematic",
+   "ports": [
+    "vbiasnd",
+    "vinn",
+    "vinp",
+    "voutn",
+    "voutp",
+    "D1"
+   ],
+   "globals": [
+    "vdd!"
+   ]
+  },
+  {
+   "id": "cdb_lfa_non_overlapping_clock_generator",
+   "source": "Netlist",
+   "kind": "wrap",
+   "official": "Schematic.PNG",
+   "official_kind": "logic-gate symbols (NOR, INV, NAND)",
+   "why": "top-level Spectre cell without declared pins: wrapped, pins = the drawing's input and four outputs plus the two supply pins",
+   "notes": "every instance is a logic gate cell drawn as a gate symbol",
+   "syntax": "spectre",
+   "name": "NON_OVLP3",
+   "ports": [
+    "CLK",
+    "A",
+    "B",
+    "C",
+    "D",
+    "VDD",
+    "GND"
+   ]
+  },
+  {
+   "id": "cdb_lfa_switched_capacitor_filter",
+   "source": "2019_06_19_SC_Filter_testbench.sp",
+   "kind": "strip",
+   "official": "schematic.PNG",
+   "official_kind": "switches + OTA symbol + capacitors",
+   "why": "the filter part of the testbench: clock generator xi3, CMFB xi13, bias i5 and all sources removed; OTA cell kept",
+   "notes": "drawing is the examples/ SC-filter drawing relabelled (C1/C2/C3/CA/CL)",
+   "name": "switched_capacitor_filter",
+   "keep_defs": [
+    "telescopic_ota"
+   ],
+   "drop": [
+    "i5",
+    "xi3",
+    "v0",
+    "v11",
+    "v7",
+    "v6",
+    "v5",
+    "v2",
+    "v1",
+    "v3",
+    "v4",
+    "v10",
+    "v8",
+    "v9",
+    "xi13"
+   ],
+   "ports": [
+    "vinp",
+    "vinn",
+    "voutp",
+    "voutn",
+    "agnd",
+    "phi1",
+    "phi2",
+    "id",
+    "vbiasn",
+    "vbiasp1",
+    "vbiasp2",
+    "vdd",
+    "vss"
+   ]
+  },
+  {
+   "id": "cdb_lfa_telescopic_ota_fully_differential",
+   "source": "2019_05_19_continuous_time_CMFB.sp",
+   "kind": "cell",
+   "official": "schematic.PNG",
+   "official_kind": "transistor-level + current source",
+   "why": "the telescopic_ota DUT plus the bias source i5 (drawn); CMFB and sources removed",
+   "notes": "generic telescopic drawing: m4 gate is vbiasnd (the CMFB output), not the D1 mirror",
+   "name": "telescopic_ota",
+   "cell": "telescopic_ota",
+   "ports": [
+    "vbiasnd",
+    "vbiasn",
+    "vbiasp2",
+    "vbiasp1",
+    "vinn",
+    "vinp",
+    "voutn",
+    "voutp",
+    "D1"
+   ],
+   "globals": [
+    "vdd!"
+   ],
+   "extra_lines": [
+    [
+     "i5 vdd! D1 DC=40e-6",
+     "testbench i5 vdd! id; id is the instance's D1 port"
+    ]
+   ]
+  },
+  {
+   "id": "cdb_lfa_telescopic_ota_fully_differential_sc_cmfb",
+   "source": "2019_04_10_fully_differential_telescopic_OTA_single_devices_testbench.sp",
+   "kind": "cell",
+   "official": "schematic.PNG",
+   "official_kind": "transistor-level + current source",
+   "why": "the telescopic OTA DUT plus the bias source i5 (drawn); clock generator, SC-CMFB and sources removed",
+   "notes": "generic telescopic drawing: m4 gate is vbiasnd (the CMFB output)",
+   "name": "DC_converter_2018_11_09_telescopic_ota_schematic",
+   "cell": "DC_converter_2018_11_09_telescopic_ota_schematic",
+   "ports": [
+    "vbiasnd",
+    "vbiasn",
+    "vbiasp1",
+    "vbiasp2",
+    "vinn",
+    "vinp",
+    "voutn",
+    "voutp",
+    "D1",
+    "vdd",
+    "vss"
+   ],
+   "globals": [
+    "vdd!"
+   ],
+   "extra_lines": [
+    [
+     "i5 vdd! D1 DC=40e-6",
+     "testbench i5 vdd! id; id is the instance's D1 port"
+    ]
+   ]
+  },
+  {
+   "id": "cdb_lfa_telescopic_ota_stacked_single_ended",
+   "source": "2019_10_07_telescopic_OTA_with_bias.sp",
+   "kind": "cell",
+   "official": "schematic.PNG",
+   "official_kind": "transistor-level + current source + load capacitor",
+   "why": "the telescopic_ota DUT plus bias source i5 and load c1 (drawn); stimulus sources removed",
+   "notes": "",
+   "name": "telescopic_ota",
+   "cell": "telescopic_ota",
+   "ports": [
+    "d1",
+    "vdd",
+    "vinn",
+    "vinp",
+    "vss",
+    "vout"
+   ],
+   "extra": [
+    "i5",
+    "c1"
+   ]
+  },
+  {
+   "id": "cdb_pm_charge_pump",
+   "source": "Netlist",
+   "kind": "wrap",
+   "official": "Schematic.PNG",
+   "official_kind": "transistor-level + NAND/NOR/INV symbols",
+   "why": "top-level Spectre cell without declared pins: wrapped, pins = those of the official drawing",
+   "notes": "gate instances drawn as gate symbols",
+   "syntax": "spectre",
+   "name": "charge_pump",
+   "ports": [
+    "PU",
+    "PD",
+    "VCTL",
+    "VDD",
+    "GND"
+   ]
+  },
+  {
+   "id": "cdb_pm_gate_driver_dldo",
+   "source": "Netlist.txt",
+   "kind": "wrap",
+   "official": "Schematic.PNG",
+   "official_kind": "unlabelled transistor-level",
+   "why": "top-level Spectre cell without declared pins: wrapped; every gate-only net is an input pin (the drawing ends them as pin stubs)",
+   "notes": "Circuit_diagram_gate_driver.PNG is the conceptual diagram (resistors/switches); Schematic.PNG is the transistor drawing",
+   "syntax": "spectre",
+   "name": "gate_driver",
+   "ports": [
+    "Din",
+    "Dout",
+    "Vb",
+    "ss",
+    "ss_bar_sres_nmos",
+    "ss_bar_sres_pmos",
+    "sres_nmos",
+    "sres_pmos",
+    "lres_nmos",
+    "lres_pmos",
+    "Vdd",
+    "gnd"
+   ]
+  },
+  {
+   "id": "cdb_pm_sc_dc_dc_converter_3_1",
+   "source": "sc_dc_dc_conv_schematic.sp",
+   "kind": "as_is",
+   "official": "schematic.png",
+   "official_kind": "conceptual: switches + capacitors",
+   "why": "the DUT deck",
+   "notes": "drawing is a 3:1 series-parallel concept figure: MOS drawn as switches"
+  },
+  {
+   "id": "cdb_rf_bandpass_filter",
+   "source": "BPF6_10G_2BITS.sp",
+   "kind": "wrap",
+   "official": "Schematic.jpg",
+   "official_kind": "conceptual RF figure",
+   "why": "top-level deck without declared pins: wrapped; pins = inputs, outputs, capacitor-bank code, tuning, supplies",
+   "notes": "the official figure is a simplified concept drawing (capacitor bank, bias networks abstracted); it does not show every netlist device",
+   "syntax": "spice",
+   "name": "BPF6_10G_2BITS",
+   "ports": [
+    "inp",
+    "inm",
+    "outp",
+    "outm",
+    "dig_bpf<3>",
+    "dig_bpf<2>",
+    "dig_bpf<1>",
+    "dig_bpf<0>",
+    "vtune",
+    "vddsw",
+    "vdd_bpf0p5",
+    "vss"
+   ]
+  },
+  {
+   "id": "cdb_rf_lna",
+   "source": "LNA_QM.sp",
+   "kind": "wrap",
+   "official": "Schematic.jpg",
+   "official_kind": "conceptual RF figure",
+   "why": "top-level deck without declared pins: wrapped; pins = the nets with an external role (input, outputs, bias inputs, rails)",
+   "notes": "the official figure is a simplified concept drawing (capacitor bank, bias networks abstracted); it does not show every netlist device",
+   "syntax": "spice",
+   "name": "LNA_QM",
+   "ports": [
+    "in",
+    "voutp",
+    "voutn",
+    "vmain",
+    "vaux",
+    "sf_bias",
+    "vdd",
+    "vss"
+   ]
+  },
+  {
+   "id": "cdb_rf_mixer",
+   "source": "mixer.sp",
+   "kind": "wrap",
+   "official": "Schematic.jpg",
+   "official_kind": "conceptual RF figure",
+   "why": "top-level deck without declared pins: wrapped; pins = RF/LO inputs, IF outputs, tail bias current input, rails",
+   "notes": "the official figure is a simplified concept drawing (capacitor bank, bias networks abstracted); it does not show every netlist device",
+   "syntax": "spice",
+   "name": "mixer",
+   "ports": [
+    "rfp",
+    "lop",
+    "lom",
+    "outp",
+    "outm",
+    "mixer_tail_iin",
+    "vdd",
+    "vss"
+   ]
+  },
+  {
+   "id": "cdb_rf_oscillator",
+   "source": "ILO_10G_2BITS.sp",
+   "kind": "wrap",
+   "official": "Schematic.jpg",
+   "official_kind": "conceptual RF figure",
+   "why": "top-level deck without declared pins: wrapped; pins = injection inputs, outputs, capacitor-bank code, tuning, supplies",
+   "notes": "the official figure is a simplified concept drawing (capacitor bank, bias networks abstracted); it does not show every netlist device",
+   "syntax": "spice",
+   "name": "ILO_10G_2BITS",
+   "ports": [
+    "inp",
+    "inm",
+    "outp",
+    "outm",
+    "dig_vco<3>",
+    "dig_vco<2>",
+    "dig_vco<1>",
+    "dig_vco<0>",
+    "vtune",
+    "vddsw",
+    "vdd_vco0p5",
+    "vss"
+   ]
+  },
+  {
+   "id": "cdb_wl_adder",
+   "source": "adder.sp",
+   "kind": "as_is",
+   "official": "adder_schematic.png",
+   "official_kind": "transistor-level",
+   "why": "adder.sp: flat deck with the stacked pairs the drawing shows (Netlist.sp is the same circuit through nfet2x/pfet2x cells)",
+   "notes": "drawing has a load capacitor vout-vgnd and *_adder port names that neither deck has"
+  },
+  {
+   "id": "cdb_wl_double_tail_sense_amplifier",
+   "source": "double_tail_sense_amplifier.sp",
+   "kind": "as_is",
+   "official": "double_tail_sense_amplifier_schematic.png",
+   "official_kind": "unlabelled transistor-level",
+   "why": "the DUT deck (common-centroid cells flattened)",
+   "notes": ""
+  },
+  {
+   "id": "cdb_wl_linear_equalizer_2_switches",
+   "source": "linear_equalizer_2_switches.sp",
+   "kind": "as_is",
+   "official": "linear_equalizer_2_switches.png",
+   "official_kind": "unlabelled transistor-level",
+   "why": "Spectre-style DUT deck as shipped",
+   "notes": "deck: MN03 source n4 is used by no other device and MN06 drain is n3 (drawing: right mirror feeds the right input stack)"
+  },
+  {
+   "id": "cdb_wl_linear_equalizer_4_switches",
+   "source": "linear_equalizer_4_switches.sp",
+   "kind": "as_is",
+   "official": "linear_equalizer_4_switches_schematic.png",
+   "official_kind": "unlabelled transistor-level",
+   "why": "Spectre-style DUT deck as shipped",
+   "notes": ""
+  },
+  {
+   "id": "cdb_wl_single_to_differential_converter",
+   "source": "single_to_differential_converter.sp",
+   "kind": "as_is",
+   "official": "single_to_differential_converter_schematic.png",
+   "official_kind": "unlabelled transistor-level",
+   "why": "Spectre-style DUT deck as shipped",
+   "notes": ""
+  },
+  {
+   "id": "cdb_wl_transimpedance_amplifier",
+   "source": "transimpedance_amplifier.sp",
+   "kind": "as_is",
+   "official": "transimpedance_amplifier.png",
+   "official_kind": "unlabelled transistor-level",
+   "why": "Spectre-style DUT deck as shipped",
+   "notes": ""
+  },
+  {
+   "id": "cdb_wl_variable_gain_amplifier",
+   "source": "variable_gain_amplifier.sp",
+   "kind": "as_is",
+   "official": "variable_gain_amplifier.png",
+   "official_kind": "unlabelled transistor-level",
+   "why": "Spectre-style DUT deck as shipped",
+   "notes": "drawing shows multi-finger devices as arrays of transistors"
+  },
+  {
+   "id": "cdb_wl_variable_gain_amplifier_4_level",
+   "source": "variable_gain_amplifier_4_level.sp",
+   "kind": "spectre_cell",
+   "official": "variable_gain_amplifier_4_level.png",
+   "official_kind": "unlabelled transistor-level",
+   "why": "the DUT subckt of the Spectre testbench (sources, loads, analyses removed)",
+   "notes": "",
+   "cell": "variable_gain_amplifier"
+  }
+ ]
+}

@@ -672,6 +672,10 @@ def parse_netlist(text: str, name: str = "circuit", flatten: bool = False, stric
         return _parse_netlist_r2(text, name, flatten)
     if profile not in (None, "r3"):
         raise ValueError(f"unknown profile {profile!r} (None, 'r2' or 'r3')")
+    if dialect in ("auto", "spectre"):
+        from .spice.spectre import looks_like_spectre, spectre_to_spice
+        if looks_like_spectre(text):         # round 5: Cadence Spectre decks (ALIGN CircuitsDatabase), line for line
+            text, dialect = spectre_to_spice(text), "spice"
     c = _Deck(text, name, strict=strict, title=title, dialect=dialect, base_dir=base_dir, search_path=search_path,
               registry=registry, file=file or "<input>", restore_names=restore_names,
               duplicates=duplicates).build()
@@ -1555,6 +1559,9 @@ class _Deck:
         inst = {e: ir for ir, e in name_map.inst.items()}
         net = {e: ir for ir, e in name_map.net.items()}
         restore(top, name_map, fmt)
+        for sub in getattr(top, "subckts", {}).values():   # round 5: names inside definitions (Spectre decks whose
+            if isinstance(sub, Circuit) and sub is not top:  # instance names gained an element letter)
+                restore(sub, name_map, fmt)
         inverse = {fold(e, fmt): ir for e, ir in net.items()}
 
         def rn(n):

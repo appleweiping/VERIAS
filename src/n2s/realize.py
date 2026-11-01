@@ -462,6 +462,9 @@ def realize(c: Circuit, pl: Placement, st: Structures, label_nets=(), port_nets=
 
     # rails: a local power symbol per rail pin, along the pin's escape direction
     nid = 0
+    bus_edges = {}
+    if getattr(rep, "rail_bus", False) and not rail_labels and rep.rails == "stub":
+        rail_jobs, nid = _rail_buses(sch, rail_jobs, rs, blocked, avoid, rail_text, k_rail, bus_edges, nid)
     for t, net in rail_jobs:
         nid += 1
         sym = LIB[rs.glyph_of[net]]
@@ -494,6 +497,9 @@ def realize(c: Circuit, pl: Placement, st: Structures, label_nets=(), port_nets=
         nid = _place_routed_rails(sch, c, rs, terms, k_net, blocked, avoid, nid)
 
     # ports: one terminal symbol per port net, near its outermost pin, along that pin's exit
+    _dx = [(i.x + i.sym.w / 2) / G for i in sch.insts.values() if i.role == "device"]
+    dev_cx = (min(_dx) + max(_dx)) / 2 if _dx else None      # round 5 port_outward: the drawing's centre line
+
     def add_port(net):
         cls = (port_classes or {}).get(net) or classify_port(net)
         ts = terms[k_net(net)]
@@ -505,6 +511,12 @@ def realize(c: Circuit, pl: Placement, st: Structures, label_nets=(), port_nets=
             side = "L"
         if anchor.escape in ("L", "R"):
             side = anchor.escape
+        if getattr(rep, "port_outward", False) and dev_cx is not None:
+            mx = sum(t.cell[0] for t in ts) / len(ts)
+            if all(t.cell[0] < dev_cx for t in ts) or (mx < dev_cx - 2 and cls != "out"):
+                anchor, side = min(ts, key=lambda t: (t.cell[0], t.escape != "L")), "L"
+            elif all(t.cell[0] > dev_cx for t in ts) or mx > dev_cx + 2:
+                anchor, side = max(ts, key=lambda t: (t.cell[0], t.escape == "R")), "R"
         if rep.ports == "label":
             if len(ts) == 1:
                 lab = _place_label(sch, ts[0], net, blocked, avoid(net))
@@ -546,6 +558,7 @@ def realize(c: Circuit, pl: Placement, st: Structures, label_nets=(), port_nets=
         if k_net(net) not in terms or net in label_nets:
             continue
         add_port(net)
+    _unused_pins(sch, c, rs, blocked)
 
     # nets requested as labels: each pin gets its own label -- all-or-nothing, otherwise the
     # net stays a routed wire (a pin without its label would silently drop out of the net)
@@ -620,6 +633,10 @@ def realize(c: Circuit, pl: Placement, st: Structures, label_nets=(), port_nets=
         ctx["insts"] = sch.insts
     res = ROUTERS[rname](terms, blocked, bounds, reserved, cfg.router, **ctx)
     rt = res.router
+    for key, (edges, keep_cells) in bus_edges.items():      # pre-drawn rail buses (rail_bus)
+        res.net_edges[key] = set(edges)
+        terms.setdefault(key, [])
+        sch.meta.setdefault("_bus_keep", {})[key] = keep_cells
 
     # unroutable leftovers -> net labels on every disconnected piece (connectivity stays exact)
     unresolved = []
@@ -668,7 +685,7 @@ def realize(c: Circuit, pl: Placement, st: Structures, label_nets=(), port_nets=
     dot_id = 0
     for key, edges in res.net_edges.items():
         net = base_net(key)
-        keep = {t.cell for t in terms.get(key, [])}
+        keep = {t.cell for t in terms.get(key, [])} | set(sch.meta.get("_bus_keep", {}).get(key, ()))
         deg = {}
         for a, b in edges:
             deg[a] = deg.get(a, 0) + 1
@@ -681,6 +698,8 @@ def realize(c: Circuit, pl: Placement, st: Structures, label_nets=(), port_nets=
         for j in joins:
             dot_id += 1
             sch.dots[f"dot{dot_id}"] = (j[0] * G, j[1] * G, net)
+    if "_bus_keep" in sch.meta:
+        sch.meta["rail_buses"] = len(sch.meta.pop("_bus_keep"))
     sch.meta["route_failed_nets"] = sorted({base_net(k) for k in res.failed})
     sch.meta["label_nets"] = sorted(label_nets)
     sch.meta["placement"] = {"rows": pl.n_rows, "cols": pl.n_cols, "status": pl.status, "solve_time": pl.solve_time}
@@ -700,6 +719,112 @@ def realize(c: Circuit, pl: Placement, st: Structures, label_nets=(), port_nets=
     if cfg.profile == "r3":
         _refine_device_text(sch)
     return sch
+
+
+# ============================================================================================ unused pins (round 5)
+def _unused_pins(sch, c, rs, blocked):
+    """Declared pins that no device touches (a cell port the body never uses, e.g. a 'vdd' pin beside devices tied to
+    the global 'vdd!') still belong to the cell's interface; the certificate requires their names. Each gets its own
+    unconnected terminal (rail glyph with its name for a rail, port glyph otherwise) left of the drawing, one per row."""
+    used = {n for d in c.devices for n in d.pins.values()}
+    pins = [p.name for p in (c.interface.ports or []) if p.name not in used]
+    if not pins:
+        return
+    insts = [i for i in sch.insts.values() if i.role == "device"]
+    if not insts:
+        return
+    x_left = min(i.x for i in insts) - 4 * G
+    y = min(i.y for i in insts)
+    for k, net in enumerate(pins):
+        if rs.is_rail(net):
+            sym = LIB[rs.glyph_of[net]]
+            inst = Inst(id=f"unused_{k}", sym=sym, x=0, y=0, role=sym.name, net=net, label=net)
+        else:
+            sym = LIB["port"]
+            inst = Inst(id=f"port_{net}", sym=sym, x=0, y=0, role="port", net=net, label=net)
+        for step in range(0, 400):
+            yy = y + step * G
+            inst.x, inst.y = x_left - sym.w - (k % 2) * 6 * G, yy
+            box = inst.bbox()
+            lb = _label_box(inst)
+            if _free(box, blocked) and (not lb or _free(lb, blocked)):
+                break
+        sch.add(inst)
+        _block_inst(inst, blocked)
+        lb = _label_box(inst)
+        if lb:
+            _block_box(lb, blocked)
+        sch.meta.setdefault("unused_pins", []).append(net)
+
+
+# ============================================================================================ rail buses (round 5)
+def _rail_buses(sch, rail_jobs, rs, blocked, avoid, rail_text, k_rail, bus_edges, nid):
+    """Join the rail pins of one row into one bus (designer style). Pins of one rail net whose escape is the glyph's
+    side (supply 'U', ground 'D') and whose cells share a row form a group; a group of >= 2 pins gets straight stubs to
+    a horizontal bus k cells away (k = 2..6, the first with every cell free) and ONE glyph on the bus. Wires are drawn
+    here (edges injected after routing, cells blocked before it); a group that does not fit keeps its local glyphs.
+    Returns (remaining rail_jobs, nid)."""
+    groups = {}
+    for t, net in rail_jobs:
+        g = rs.glyph_of.get(net)
+        want = "U" if g == "vdd" else "D" if g in ("gnd", "vneg") else None
+        if want and t.escape == want:
+            groups.setdefault((net, t.escape, t.cell[1]), []).append(t)
+    used = set()
+    for (net, esc, y), ts in sorted(groups.items(), key=lambda kv: (str(kv[0][0]), kv[0][1], kv[0][2])):
+        if len(ts) < 2:
+            continue
+        ts = sorted(ts, key=lambda t: t.cell[0])
+        xs = [t.cell[0] for t in ts]
+        if len(set(xs)) != len(xs):
+            continue
+        ey = -1 if esc == "U" else 1
+        sym = LIB[rs.glyph_of[net]]
+        av = avoid(net)
+        done = False
+        for k in range(2, 7):
+            yb = y + ey * k
+            stubs = [(x, y + ey * j) for x in xs for j in range(1, k + 1)]
+            bus = [(x, yb) for x in range(xs[0], xs[-1] + 1)]
+            if any(cc in av for cc in stubs + bus):
+                continue
+            mid = (xs[0] + xs[-1]) / 2
+            for xg in sorted(range(xs[0], xs[-1] + 1), key=lambda x: (abs(x - mid), x)):
+                if sym.name == "vdd":
+                    x0, y0 = xg * G - 10, yb * G - sym.h
+                else:
+                    x0, y0 = xg * G - 10, yb * G
+                text = rail_text(net)
+                inst = Inst(id=f"rail{nid + 1}", sym=sym, x=x0, y=y0, role=sym.name, net=net,
+                            label=(net if text is None else text))
+                box = (x0, y0 + (0 if sym.name == "vdd" else G), x0 + sym.w, y0 + sym.h - (G if sym.name == "vdd" else 0))
+                lb = _label_box(inst)
+                if not _free(box, av) or (lb and not _free(lb, av)) or \
+                        (sch.meta.get("profile") == "r3" and not _rail_text_clear(inst, sch)):
+                    continue
+                nid += 1
+                if _cell(inst.pin_xy("t")) != (xg, yb):
+                    nid -= 1
+                    continue
+                sch.add(inst)
+                _block_inst(inst, blocked)
+                if lb:
+                    _block_box(lb, blocked)
+                edges = set()
+                for x in xs:
+                    for j in range(0, k):
+                        a, b = (x, y + ey * j), (x, y + ey * (j + 1))
+                        edges.add((min(a, b), max(a, b)))
+                for x in range(xs[0], xs[-1]):
+                    edges.add(((x, yb), (x + 1, yb)))
+                blocked.update(stubs + bus)
+                bus_edges[k_rail(net, nid)] = (edges, {t.cell for t in ts} | {(xg, yb)})
+                used.update(id(t) for t in ts)
+                done = True
+                break
+            if done:
+                break
+    return [(t, n) for t, n in rail_jobs if id(t) not in used], nid
 
 
 # ============================================================================================ routed / free rails

@@ -11,8 +11,11 @@ An arm is `<intent>[+flag...]`:
           jsel                   select by the R3b (K, S) key instead of the designer objective
           skills                 executable designer conventions applied to the intent (n2s.intent.apply_skills)
           e:<flag>               engine-component ablation (E3): a probe.m3.config FLAGS entry, e.g. e:nosym
-Each job writes <out>/<cid>__<arm-tag>__s<seed>/{row.json, candidates.json, cand_<idx>.drawio}; the selected drawing is
-cand_<selected_idx> (before the final left/right direction mirror, which is not saved separately).
+          r5                     round 5 (ALIGN review): every round-5 drawing convention (rail buses, ...)
+          railbus                round 5: rail pins of one row joined by one bus with one glyph
+Each job writes <out>/<cid>__<arm-tag>__s<seed>/{row.json, candidates.json, cand_<idx>.drawio, selected.drawio}; the
+selected candidate is cand_<selected_idx>; selected.drawio (round 5) is the delivered drawing after the final left/right
+mirror decision (before round 5 that mirror was not saved and deliverables were exported from cand_<selected_idx>).
 
 usage: python scripts/r4_run_designer.py --out RUN --arms rules,rules+nocoax [--ids ...] [--seeds 0,100] [--workers 6]
 """
@@ -62,7 +65,7 @@ def job(cid: str, arm: str, seed: int, out: str, inputs: str = "") -> dict:
         else:
             ctx = arrangement_context(item, seed_block=seed)
         if src == "rules":
-            it = rule_intent(ctx)
+            it = rule_intent(ctx, "r5" if "r5" in flags else "r4")
         else:
             rec = json.loads((Path(src) / f"{cid}.json").read_text(encoding="utf-8"))
             if rec.get("status", "ok") != "ok" or "raw" not in rec:
@@ -71,14 +74,19 @@ def job(cid: str, arm: str, seed: int, out: str, inputs: str = "") -> dict:
         if "skills" in flags:
             it = apply_skills(it, ctx.c)
         # port_bar (2026-10-19, mentor): port terminals stay off gate bars; 'noportbar' reproduces the frozen r4_final run
+        r5 = "r5" in flags                      # round 5 (ALIGN review): every round-5 drawing convention on
         cfg = replace(ctx.cfg, coaxial="coax" in flags, label_port="drop" if "dropport" in flags else "keep",
-                      port_bar="noportbar" not in flags)
+                      port_bar="noportbar" not in flags, rail_bus=r5 or "railbus" in flags,
+                      port_outward=r5 or "portout" in flags, inv_cols=r5 or "invcols" in flags)
         man = json.loads((FV4 / "manifest.json").read_text(encoding="utf-8"))
         row = run_designer_method(ctx, cfg, it, budget=UniqueBudget(**man["budget"]), tag=tag_of(arm),
                                   control_proposals="noctrl" not in flags, intent_proposals="noprop" not in flags,
                                   intent_labels="nolabels" not in flags,
-                                  selection="j" if "jsel" in flags else "designer")
+                                  selection="j" if "jsel" in flags else "designer", conventions="r5" if "r5" in flags else "r4")
         pool = row.pop("_pool")
+        final = row.pop("_final_sch", None)
+        if final is not None:      # round 5: the delivered drawing (after the mirror decision), not only cand_<idx>
+            (d / "selected.drawio").write_text(to_drawio(final), encoding="utf-8")
         cands = []
         for c in pool.cands:
             text = to_drawio(c.ev.sch)

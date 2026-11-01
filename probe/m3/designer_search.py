@@ -209,6 +209,28 @@ def refill(pool, ctx, cfg, st):
             empty = 0
             proposal()
 
+# ----------------------------------------------------------------------------------------------- side mirror (r5)
+def side_mirror_vote(lay, intent):
+    """Round 5: +1 if the global left/right mirror image puts more of the intent's left/right ports on their side
+    (port anchor left / right of the drawing's device centre), -1 if fewer, 0 on a tie. Ports with several anchors
+    count by their mean x."""
+    want = {k.lower(): v for k, v in (intent.port_sides or {}).items() if v in ("left", "right")}
+    if not want or not lay.centers:
+        return 0
+    cx = sum(p[0] for p in lay.centers.values()) / len(lay.centers)
+    score = 0
+    for net, anchors in lay.ports.items():
+        side = want.get(net.lower())
+        if not side or not anchors:
+            continue
+        x = sum(a[0] for a in anchors) / len(anchors)
+        if abs(x - cx) < 1e-6:
+            continue
+        here = "left" if x < cx else "right"
+        score += -1 if here == side else 1
+    return (score > 0) - (score < 0)
+
+
 # ----------------------------------------------------------------------------------------------- designer pool
 class DesignerPool(UniquePool):
     """UniquePool whose candidates carry a designer cost under one intent (direction-normalized as delivered)."""
@@ -217,6 +239,7 @@ class DesignerPool(UniquePool):
         super().__init__(ctx, cfg, evaluator, arm, budget, progress)
         self.intent, self.direction = intent, direction
         self.selection = "designer"          # 'designer' | 'j' (R3b (K, S) key, ablation)
+        self.conventions = "r4"              # 'r5': round-5 orientation and label accounting (run_designer_method)
         self._dco = {}
         self.nets = {}
         for d in ctx.c.devices:
@@ -229,13 +252,19 @@ class DesignerPool(UniquePool):
             from n2s.designer_objective import designer_cost_layout
             lay = layout_from_schematic(c.ev.sch)
             d = self.direction
-            if d is not None:
+            vote = side_mirror_vote(lay, self.intent) if self.conventions == "r5" else 0
+            if vote > 0:
+                lay = mirror_layout(lay)
+            elif vote < 0:
+                pass
+            elif d is not None:
                 xs = [lay.centers[x.lower()][0] for x in d.seeds if x.lower() in lay.centers]
                 xt = [lay.centers[x.lower()][0] for x in d.sinks if x.lower() in lay.centers]
                 if xs and xt and sum(xs) / len(xs) > sum(xt) / len(xt):
                     lay = mirror_layout(lay)
             rd = {"crossings": c.m.get("X", 0), "bends": c.m.get("B", 0)}
-            self._dco[c.idx] = designer_cost_layout(lay, self.intent, rd, c.ev.sch, self.nets)
+            self._dco[c.idx] = designer_cost_layout(lay, self.intent, rd, c.ev.sch, self.nets,
+                                                    port_labels=self.conventions == "r5")
         return self._dco[c.idx]
 
     def key(self, c):
@@ -251,12 +280,16 @@ class DesignerPool(UniquePool):
 
 
 def run_designer_method(ctx, cfg, intent, *, budget=None, tag="designer", control_proposals=True,
-                        intent_proposals=True, intent_labels=True, selection="designer", progress=None):
+                        intent_proposals=True, intent_labels=True, selection="designer", progress=None,
+                        conventions="r4"):
+    """conventions 'r5' (round 5, ALIGN review): the delivered left/right orientation follows the intent's port
+    sides (side_mirror_vote; ties: the direction rule) and the objective counts a port joined by name as a label."""
     """Designer search under `intent` with the R3b unique budget. Returns the row (with '_pool')."""
     budget = budget or UniqueBudget()
     comp = compile_intent(ctx, intent)
     pool = DesignerPool(ctx, cfg, Evaluator(), tag, budget, intent, comp["direction"], progress)
     pool.selection = selection
+    pool.conventions = conventions
     zs = H.decorate(ctx.z.ZS, ctx, ctx.side_fn)
     _arr_attempt(pool, zs, ctx.pairs0, ctx.seed_block, "zsrc")
     if pool.can_attempt():
@@ -283,7 +316,14 @@ def run_designer_method(ctx, cfg, intent, *, budget=None, tag="designer", contro
     pool.can_attempt()
     chosen = pool.select_designer()
     sch, mirrored, norm_ok = chosen.ev.sch, False, True
-    if cfg.direction:
+    if conventions == "r5":
+        from n2s.designer_fidelity import layout_from_schematic
+        vote = side_mirror_vote(layout_from_schematic(sch), intent)
+        if vote != 0:          # mirror iff it puts more intended-side ports on their side (re-verified)
+            sch, _, mirrored, norm_ok = normalize(ctx, sch, None, cfg, force=vote > 0)
+        elif cfg.direction:
+            sch, _, mirrored, norm_ok = normalize(ctx, sch, comp["direction"], cfg)
+    elif cfg.direction:
         sch, _, mirrored, norm_ok = normalize(ctx, sch, comp["direction"], cfg)
     row = _row(ctx, cfg, pool, chosen, sch, tag, "round4-designer", tag, {"tie_fired": False, "n_tied": 0},
                mirrored, norm_ok)
@@ -293,6 +333,7 @@ def run_designer_method(ctx, cfg, intent, *, budget=None, tag="designer", contro
                compile_report=comp["report"],
                n_intent_unique=sum(c.source.startswith("intent_") for c in pool.cands))
     row["_pool"] = pool
+    row["_final_sch"] = sch          # the delivered drawing (after the left/right mirror decision)
     return row
 
 

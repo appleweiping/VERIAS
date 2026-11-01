@@ -154,6 +154,9 @@ def check(drawing: str, cid: str, out: Path, deck: str | Path | None = None) -> 
         xs.write_text(net, encoding="utf-8")
         cell_x = _top_name(net, bundle.stem)
         deck = src.read_text(encoding="utf-8")
+        from n2s.spice.spectre import looks_like_spectre, spectre_to_spice
+        if looks_like_spectre(deck):          # round 5: Netgen reads SPICE; the same line-for-line translation
+            deck = "\n".join(l for l in str(spectre_to_spice(deck)).splitlines() if not l.startswith("*n2s:"))
         top = _top_name(deck, src.stem)
         orig = td / "orig.spice"
         orig.write_text("\n".join(l for l in deck.splitlines()

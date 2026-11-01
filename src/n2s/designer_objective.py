@@ -43,7 +43,9 @@ def designer_cost(sch, intent, readability: dict | None = None, c=None) -> dict:
     return designer_cost_layout(lay, intent, rd, sch, nd)
 
 
-def designer_cost_layout(lay: Layout, intent, rd: dict, sch=None, net_devices=None) -> dict:
+def designer_cost_layout(lay: Layout, intent, rd: dict, sch=None, net_devices=None, port_labels: bool = False) -> dict:
+    """port_labels (round 5): a port terminal of a net that is also drawn with name labels is one more name symbol
+    (the port joins the net by name, as a label does); before round 5 a net drawn as 'one label + one port' was free."""
     rails = {_k(n) for n in list(intent.supply) + list(intent.ground)}
     want_labels = {_k(n) for n in intent.label_nets}
     # label symbols per net (>= 2 symbols = a net drawn by labels)
@@ -52,6 +54,10 @@ def designer_cost_layout(lay: Layout, intent, rd: dict, sch=None, net_devices=No
         for i in sch.insts.values():
             if i.role == "netlabel" and i.net:
                 counts[_k(i.net)] = counts.get(_k(i.net), 0) + 1
+        if port_labels:
+            for i in sch.insts.values():
+                if i.role == "port" and i.net and counts.get(_k(i.net), 0) >= 1:
+                    counts[_k(i.net)] += 1
     det = {"signal_labels": sorted(n for n, k in counts.items() if k >= 2 and n not in rails and n not in want_labels
                                     and n != "0"),
            "wired_label_nets": sorted(n for n in want_labels if counts.get(n, 0) < 2), "unmirrored_pairs": [],

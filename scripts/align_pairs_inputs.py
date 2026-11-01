@@ -1,0 +1,193 @@
+"""Round 5: build the generation input of every ALIGN pair from its recipe in data/align_pairs/inputs.json.
+
+The input is the part of the shipped netlist that the official drawing shows (the DUT; testbench stimulus sources are
+removed and the nets they drove become ports; a bias current source or load capacitor stays when the official drawing
+draws it). Every edit is a recipe entry with its reason; nothing is typed by hand into a deck.
+
+Recipe kinds:
+  as_is        the primary netlist, byte for byte (Spectre decks are translated by the parser itself)
+  edit         the primary netlist with literal replacements [[old, new, why], ...]
+  cell         `.subckt <name> <ports>` whose body is the body of subckt `cell` of the source deck, plus the listed
+               top-level elements of the testbench (`extra`), plus the definitions of the cells it instantiates
+               (`keep_defs`, copied verbatim); `extra_lines` [[line, why], ...] are testbench elements whose nodes had
+               to be written in the DUT's names (each with its reason); `globals` are kept as a `.global` line
+  wrap         a top-level deck without pins: its top-level statements wrapped into a subckt whose ports are the
+               pins of the official drawing (`syntax`: spectre|spice)
+  spectre_cell one Spectre subckt definition (`cell`, plus `keep_defs`) copied verbatim
+  strip        the top-level statements of a testbench deck minus `drop` (sources, loads), wrapped in
+               `.subckt <name> <ports>`; `globals` kept
+
+Writes data/align_pairs/inputs/<id>.sp and data/align_pairs/inputs/INPUTS_MANIFEST.json (sha256 per file, recipe), then
+parses every input with the production loader and prints the device count.
+
+usage: python scripts/align_pairs_inputs.py [--check-only]
+"""
+from __future__ import annotations
+
+import argparse
+import hashlib
+import json
+import re
+import sys
+from pathlib import Path
+
+ROOT = Path(__file__).resolve().parents[1]
+for p in (ROOT, ROOT / "src", ROOT / "scripts"):
+    sys.path.insert(0, str(p))
+PAIRS = ROOT / "data/align_pairs"
+
+
+def logical(text: str) -> list:
+    """SPICE logical statements (continuations joined) as (first_line_no, text)."""
+    out = []
+    for i, line in enumerate(text.splitlines(), 1):
+        if line.startswith("+") and out:
+            out[-1] = (out[-1][0], out[-1][1] + " " + line[1:].strip())
+        else:
+            out.append((i, line))
+    return out
+
+
+def blocks(text: str):
+    """{subckt name (lower): [lines incl. .subckt/.ends]}, [top-level statements]"""
+    defs, top, cur, name = {}, [], None, None
+    for _, s in logical(text):
+        t = s.strip()
+        low = t.lower()
+        if low.startswith(".subckt"):
+            name = t.split()[1].lower()
+            cur = [s]
+            continue
+        if cur is not None:
+            cur.append(s)
+            if low.startswith(".ends"):
+                defs[name] = cur
+                cur = None
+            continue
+        top.append(s)
+    return defs, top
+
+
+def elem_name(s: str) -> str:
+    t = s.strip()
+    if not t or t.startswith(("*", ".", "$", "//")):
+        return ""
+    return t.split()[0].lower()
+
+
+def build(rec: dict) -> str:
+    src = PAIRS / rec["id"] / rec["source"]
+    text = src.read_text(encoding="utf-8", errors="replace")
+    kind = rec["kind"]
+    head = [f"* n2s round-5 generation input for {rec['id']}",
+            f"* source: data/align_pairs/{rec['id']}/{rec['source']} (ALIGN-public 8d3cc2e, BSD-3-Clause)",
+            f"* recipe: {kind}; " + rec.get("why", "")]
+    if kind == "as_is":
+        return text
+    if kind == "edit":
+        for old, new, _why in rec["replace"]:
+            assert text.count(old) == 1, (rec["id"], old)
+            text = text.replace(old, new)
+        return text
+    if kind == "wrap":
+        # a top-level (testbench-free) deck that declares no pins: its top-level statements are wrapped into
+        # `subckt <name> <ports>` (Spectre spelling for Spectre decks), the pins being those the official drawing shows
+        out, opened = [], False
+        spectre = rec.get("syntax") == "spectre"
+        depth = 0
+        for line in text.splitlines():
+            t = line.split("//", 1)[0].strip().lower()
+            w = t.split()[0] if t else ""
+            if w in ("subckt", ".subckt", "inline"):
+                depth += 1
+            elif w in ("ends", ".ends"):
+                depth -= 1
+            elif depth == 0 and t and not opened and not t.startswith(("*", ".", "+", "global", "simulator",
+                                                                          "parameters")):
+                out.append(("subckt " if spectre else ".subckt ") + rec["name"] + " " + " ".join(rec["ports"]))
+                opened = True
+            out.append(line)
+        end = [i for i, ln in enumerate(out) if ln.strip().lower() == ".end"]
+        close = ("ends " if spectre else ".ends ") + rec["name"]
+        if end:                                   # the subckt closes before a trailing .END
+            out.insert(end[-1], close)
+        else:
+            out.append(close)
+        return "\n".join((("// " if spectre else "* ") + h.lstrip("* ")) for h in head) + "\n" + "\n".join(out) + "\n"
+    if kind == "spectre_cell":     # one Spectre subckt definition (and the definitions it uses), verbatim
+        keep, cur = [], None
+        want = {d.lower() for d in rec.get("keep_defs", [])} | {rec["cell"].lower()}
+        for line in text.splitlines():
+            t = line.split("//", 1)[0].strip()
+            w = t.lower().split()
+            if w and w[0] == "subckt":
+                cur = w[1] if w[1] in want else None
+            if cur is not None:
+                keep.append(line)
+            if w and w[0] == "ends":
+                cur = None
+        return "\n".join(["simulator lang=spectre"] + ["// " + h.lstrip("* ") for h in head] + keep) + "\n"
+    defs, top = blocks(text)
+    lines = list(head)
+    if rec.get("globals"):
+        lines.append(".global " + " ".join(rec["globals"]))
+    for d in rec.get("keep_defs", []):
+        lines += defs[d.lower()] + [""]
+    lines.append(f".subckt {rec['name']} " + " ".join(rec["ports"]))
+    if kind == "cell":
+        body = defs[rec["cell"].lower()][1:-1]
+        lines += [s for s in body if not s.strip().lower().startswith(".param") or rec.get("keep_params")]
+        want = [e.lower() for e in rec.get("extra", [])]
+        got = {elem_name(s): s for s in top if elem_name(s)}
+        missing = [e for e in want if e not in got]
+        assert not missing, (rec["id"], missing)
+        lines += [got[e] for e in want]
+        lines += [ln for ln, _why in rec.get("extra_lines", [])]
+    elif kind == "strip":
+        drop = {e.lower() for e in rec["drop"]}
+        found = set()
+        for s in top:
+            n = elem_name(s)
+            if not n:
+                continue
+            if n in drop:
+                found.add(n)
+                continue
+            lines.append(s)
+        assert found == drop, (rec["id"], sorted(drop - found))
+    else:
+        raise ValueError(kind)
+    lines += [f".ends {rec['name']}", ""]
+    return "\n".join(lines)
+
+
+def main():
+    ap = argparse.ArgumentParser()
+    ap.add_argument("--check-only", action="store_true")
+    a = ap.parse_args()
+    from run_align_deepseek import load_item
+    recipes = json.loads((PAIRS / "inputs.json").read_text(encoding="utf-8"))
+    out = PAIRS / "inputs"
+    out.mkdir(exist_ok=True)
+    man, ok = [], 0
+    for rec in recipes["pairs"]:
+        f = out / f"{rec['id']}.sp"
+        if not a.check_only:
+            f.write_text(build(rec), encoding="utf-8")
+        entry = {"id": rec["id"], "file": f.name, "sha256": hashlib.sha256(f.read_bytes()).hexdigest(),
+                 "recipe": rec["kind"]}
+        try:
+            c = load_item(f)["circuit"]
+            entry.update(n_dev=len(c.devices), kinds=sorted({d.kind for d in c.devices}),
+                         ports=[p.name for p in c.interface.ports])
+            ok += 1
+        except Exception as e:  # noqa: BLE001 - reported
+            entry["error"] = f"{type(e).__name__}: {str(e)[:400]}"
+        man.append(entry)
+        print(json.dumps(entry), flush=True)
+    (out / "INPUTS_MANIFEST.json").write_text(json.dumps(man, indent=1), encoding="utf-8")
+    print(f"{ok}/{len(man)} inputs parse with the production loader")
+
+
+if __name__ == "__main__":
+    main()

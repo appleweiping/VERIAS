@@ -49,6 +49,9 @@ class ProbeConfig:
     coaxial: bool = False             # round 4: band blocks with pairs share the host block's symmetry axis
     label_port: str = "drop"          # round 4 'keep': a port net drawn by labels keeps one port terminal
     port_bar: bool = False            # round 4 (mentor): port terminals stay off gate bars (realize._bar_corridors)
+    rail_bus: bool = False            # round 5: rail pins of one row joined by one bus with one glyph (designer style)
+    port_outward: bool = False        # round 5: port terminals leave their net away from the drawing's centre line
+    inv_cols: bool = False            # round 5: CMOS inverters (complementary pair, shared drain and gate) in one column
     bend_cap: int = 2
     # LLM components (§3.2): read by the ANCHOR arm only
     llm_dir: str = "llm"              # L2: 'llm' | 'zsrc'

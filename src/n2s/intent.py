@@ -263,7 +263,138 @@ def apply_skills(it: Intent, c) -> Intent:
     return it
 
 
-def rule_intent(ctx) -> Intent:
+def _signal_distance(c, rails, src_dev, target_nets, block_nets=()):
+    """Fewest device hops from `src_dev`'s drain/collector side to a device touching one of `target_nets` (0: the
+    device itself touches one). Hops follow drain/source (series, cascode) and gate (next stage) connections over
+    non-rail nets; `block_nets` (e.g. the common source of a differential pair) are never crossed."""
+    by = {d.name: d for d in c.devices}
+    at = {}
+    for d in c.devices:
+        for r, n in d.pins.items():
+            if n not in rails and n not in block_nets:
+                at.setdefault(n, []).append((d.name, r))
+    targets = set(target_nets)
+
+    def outs(d):
+        if d.kind in ("nmos", "pmos"):
+            return [d.pins.get("d"), d.pins.get("s")]
+        if d.kind in ("npn", "pnp"):
+            return [d.pins.get("c"), d.pins.get("e")]
+        return list(d.pins.values())
+    d0 = by[src_dev]
+    if set(d0.pins.values()) & targets and any(n in targets for n in outs(d0)):
+        return 0
+    start = [d0.pins.get("d") or d0.pins.get("c")] if d0.kind in ("nmos", "pmos", "npn", "pnp") else outs(d0)
+    seen, frontier, k = {src_dev}, [n for n in start if n and n not in rails and n not in block_nets], 0
+    seen_n = set(frontier)
+    while frontier and k < 12:
+        k += 1
+        nxt = []
+        for n in frontier:
+            for dn, _r in at.get(n, ()):
+                if dn in seen:
+                    continue
+                seen.add(dn)
+                d = by[dn]
+                if any(x in targets for x in outs(d)) or (d.kind not in ("nmos", "pmos", "npn", "pnp")
+                                                           and set(d.pins.values()) & targets):
+                    return k
+                for m in outs(d):
+                    if m and m not in rails and m not in block_nets and m not in seen_n:
+                        seen_n.add(m)
+                        nxt.append(m)
+        frontier = nxt
+    return 99
+
+
+def _lr_rank(a: str, b: str):
+    """(left, right) of two differential names: the first differing character decides n/m/minus/1 before p/plus/2;
+    None when the names do not differ that way."""
+    la, lb = a.lower(), b.lower()
+    i = 0
+    while i < min(len(la), len(lb)) and la[i] == lb[i]:
+        i += 1
+    ca, cb = la[i:i + 1], lb[i:i + 1]
+    first = {"n": 0, "m": 0, "1": 0, "p": 1, "2": 1}
+    if ca in first and cb in first and first[ca] != first[cb]:
+        return (a, b) if first[ca] < first[cb] else (b, a)
+    return None
+
+
+def _refine_roles_r5(c, it, rails):
+    """Round-5 port roles from topology where names mislead: a 'signal_in' net that reaches a MOS drain/source (or a
+    BJT collector/emitter) is an internal node exposed as a pin (DTSA's DIN), not an input -> 'other'; when no port is
+    named as an output, ports driven by drains/sources that are neither rails, clocks nor biases are outputs
+    (comparator Q / QB)."""
+    ds = {}
+    for d in c.devices:
+        for r, n in d.pins.items():
+            if (d.kind in ("nmos", "pmos") and r in ("d", "s")) or (d.kind in ("npn", "pnp") and r in ("c", "e")):
+                ds[n] = ds.get(n, 0) + 1
+    for n, r in list(it.port_roles.items()):
+        if r == "signal_in" and ds.get(n):
+            it.port_roles[n] = "other"
+    if not any(r == "signal_out" for r in it.port_roles.values()):
+        for n, r in list(it.port_roles.items()):
+            if r == "other" and ds.get(n) and n not in rails:
+                it.port_roles[n] = "signal_out"
+
+
+def _port_sides_r5(c, it, rails):
+    """Round-5 port sides (ALIGN review: the official drawings): differential outputs n-left / p-right (1 left, 2
+    right); a single output (or a complementary pair such as Q / QB) on the right; each differential input on the side
+    of the output its signal path reaches first; single inputs left. Returns {net: side} or None (rule not applicable:
+    the round-4 rule stays)."""
+    sig_in = sorted(n for n, r in it.port_roles.items() if r == "signal_in")
+    sig_out = sorted(n for n, r in it.port_roles.items() if r == "signal_out")
+    if not sig_out or len(sig_out) > 2:
+        return None
+    gate_dist_cap = 2           # the side of an input follows its output only when the output is that close
+    sides = {}
+    pair = _lr_rank(*sig_out) if len(sig_out) == 2 else None
+    if pair:
+        sides[pair[0]], sides[pair[1]] = "left", "right"
+    else:
+        for n in sig_out:
+            sides[n] = "right"
+    if len(sig_in) == 2:
+        gate_of = {}
+        for d in c.devices:
+            g = d.pins.get("g") or d.pins.get("b") if d.kind in ("nmos", "pmos", "npn", "pnp") else None
+            if g in sig_in:
+                gate_of.setdefault(g, []).append(d.name)
+        if all(gate_of.get(n) for n in sig_in):
+            common = set()
+            srcs = [{(by_d.pins.get("s") or by_d.pins.get("e")) for by_d in c.devices if by_d.name in gate_of[n]}
+                    for n in sig_in]
+            common = srcs[0] & srcs[1]
+            dist = {n: {o: min(_signal_distance(c, rails, dv, [o], common) for dv in gate_of[n]) for o in sig_out}
+                    for n in sig_in}
+            a, b = sig_in
+            if pair:
+                ga = min(sig_out, key=lambda o: (dist[a][o], o))
+                gb = min(sig_out, key=lambda o: (dist[b][o], o))
+                if ga != gb and min(dist[a][ga], dist[b][gb]) <= gate_dist_cap + 2:
+                    sides[a], sides[b] = sides[ga], sides[gb]
+                    return sides
+            elif len(sig_out) == 1:
+                o = sig_out[0]
+                if dist[a][o] != dist[b][o] and min(dist[a][o], dist[b][o]) <= gate_dist_cap:
+                    near, far = (a, b) if dist[a][o] < dist[b][o] else (b, a)
+                    sides[near], sides[far] = "right", "left"
+                    return sides
+            lr = _lr_rank(a, b)
+            if lr is None:
+                return None
+            sides[lr[1]], sides[lr[0]] = "left", "right"   # tie: p (or 2) left, n (or 1) right
+            return sides
+        return None
+    for n in sig_in:
+        sides[n] = "left"
+    return sides
+
+
+def rule_intent(ctx, conventions: str = "r4") -> Intent:
     """LLM-free intent from the production analysis context (probe.m3.context.Ctx):
     rails = RoleMap; port roles from names (round-2 port regex); groups = I6 stages; pairs = the default PairSet;
     axis groups = stages holding pairs that share a non-rail net (union-find); vertical relations inside an axis group
@@ -320,8 +451,21 @@ def rule_intent(ctx) -> Intent:
         lv = [lvl[infos[d].upper] for d in h.units[s].devices
               if d in infos and infos[d].upper in lvl]
         return sum(lv) / len(lv) if lv else 0.0
+    flow_up = None
+    if conventions == "r5":
+        # round 5 (official drawings): stages that share a symmetry axis are stacked in signal-flow order; the flow
+        # runs away from the input pair's rail: NMOS input pair -> later stages above, PMOS input pair -> below
+        ins = [d for d in c.devices if d.kind in ("nmos", "pmos")
+               and classify_port(d.pins.get("g", "")) == "in" and d.pins.get("g") in it.port_roles]
+        pol = {d.kind for d in ins}
+        if len(pol) == 1:
+            flow_up = pol == {"nmos"}
+    rank = {"input": 0, "gain": 1, "output": 2}
     for ag in it.axis_groups:
         srt = sorted(ag, key=lambda s: (mean_row(s), s))
+        roles = [rank.get(h.units[s].role) for s in ag]
+        if flow_up is not None and None not in roles and len(set(roles)) == len(roles):
+            srt = sorted(ag, key=lambda s: rank[h.units[s].role], reverse=flow_up)
         for a, b in zip(srt, srt[1:]):
             it.relations.append([a, "above", b])
     core = [s for s in h.stage_ids if h.units[s].role not in ("bias", "reference")]
@@ -330,12 +474,18 @@ def rule_intent(ctx) -> Intent:
             it.relations.append([s, "left_of", core[0]])
     sig_in = sorted(n for n, r in it.port_roles.items() if r == "signal_in")
     sig_out = sorted(n for n, r in it.port_roles.items() if r == "signal_out")
-    for group, single in ((sig_in, "left"), (sig_out, "right")):
-        if len(group) == 2:
-            it.port_sides[group[0]], it.port_sides[group[1]] = "left", "right"
-        else:
-            for n in group:
-                it.port_sides[n] = single
+    if conventions == "r5":
+        _refine_roles_r5(c, it, rails)
+    r5 = _port_sides_r5(c, it, rails) if conventions == "r5" else None
+    if r5:
+        it.port_sides.update(r5)
+    else:
+        for group, single in ((sig_in, "left"), (sig_out, "right")):
+            if len(group) == 2:
+                it.port_sides[group[0]], it.port_sides[group[1]] = "left", "right"
+            else:
+                for n in group:
+                    it.port_sides[n] = single
     pins = {}
     for d in c.devices:
         for n in d.pins.values():

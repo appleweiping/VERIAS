@@ -49,7 +49,9 @@ def main():
         name = cid.removeprefix("al_")
         deck = Path(a.inputs) / f"{name}.sp"
         c = load_item(deck)["circuit"]
-        src = jd / f"cand_{row['selected_idx']:03d}.drawio"
+        src = jd / "selected.drawio"           # round 5: the drawing after the mirror decision, when the run saved it
+        if not src.exists():
+            src = jd / f"cand_{row['selected_idx']:03d}.drawio"
         sch = read_drawio(src.read_text(encoding="utf-8"), cid)
         dst = out / f"{name}.drawio"
         try:
@@ -83,8 +85,10 @@ def main():
         manifest.append(rec)
         print(json.dumps(rec), flush=True)
     (out / "MANIFEST.json").write_text(json.dumps(manifest, indent=1), encoding="utf-8")
-    ok = sum(r["presentation_ok"] and r["reverify_verified"] and r["native_name_bound"] for r in manifest)
-    print(f"{ok}/{len(manifest)} deliverables verified, reverified and independently name-bound")
+    ok = sum(bool(r["presentation_ok"] and r["reverify_verified"] and r["native_name_bound"]) for r in manifest)
+    ok2 = sum(bool(r["presentation_ok"] and r["reverify_verified"]) for r in manifest)
+    print(f"{ok2}/{len(manifest)} deliverables verified and reverified; {ok} also independently name-bound "
+          f"(the independent check needs xschem + Netgen)")
 
 
 if __name__ == "__main__":

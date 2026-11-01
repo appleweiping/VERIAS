@@ -88,6 +88,14 @@ class Repr:
     # net's pins that face each other on one row (a gate bar), so that run stays one straight horizontal wire.
     # False = rounds 2/3 and the frozen round-4 run (the terminal may land on the bar and the wire detours around it).
     port_bar: bool = False
+    # round 5 (ALIGN review): rail pins of one row that face the same way (supply pins up, ground pins down) are joined
+    # by one straight bus wire carrying one rail glyph, as designers draw a supply line, instead of a glyph per pin.
+    # False = rounds 2-4 (a local glyph per rail pin).
+    rail_bus: bool = False
+    # round 5: a port terminal leaves its net away from the drawing's centre line (a net whose pins all lie left of
+    # the device centre gets its terminal on the left, and vice versa), as designers draw Voutn left and Voutp right.
+    # False = rounds 2-4 (outputs exit right, everything else left, unless the anchor pin exits sideways).
+    port_outward: bool = False
     pitch_ladder: bool = True       # agent.PITCH_LADDER retries
     # Round 2 draws every signal net as labels in the last ladder rungs (agent._realize_intent); I5's factorial cells
     # switch it off explicitly to keep L controlled. Default True = round-2 behaviour (I5 §5.3 lists False as the

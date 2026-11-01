@@ -401,9 +401,13 @@ def _to_drawio_object(sch: Schematic, page_name: str | None = None) -> str:
         gx, gy = _n(inst.x - ox), _n(inst.y - oy)
         if inst.role == "netlabel":
             px, py = inst.pin_xy("t")
-            align = "right" if inst.flipH else "left"
-            valign = "top" if inst.flipV else "bottom"
-            fx, fy = (1 if inst.flipH else 0), (0 if inst.flipV else 1)
+            # anchor side from the actual pin position (round 5): a label read back from a file carries its anchor in
+            # the symbol (flipH False) and keeps it there when a drawing is mirrored; flipH alone does not say where
+            # the anchor is, and a wrong side drew a slanted wire from the old anchor to the route
+            fx = 1 if sym.w and (px - inst.x) > sym.w / 2 else 0
+            fy = 0 if sym.h and (py - inst.y) < sym.h / 2 else 1
+            align = "right" if fx else "left"
+            valign = "top" if fy == 0 else "bottom"
             style = (f"text;html=0;n2s=netlabel;align={align};verticalAlign={valign};fontSize=11;spacing=0;"
                      f"spacingLeft=3;spacingRight=3;resizable=0;points=[[{fx},{fy},0]];")
             attrs = {"n2s_role": "netlabel", "n2s_net": inst.net if inst.net is not None else inst.label}

@@ -56,9 +56,13 @@ class LeafSpec:
     budget: float = 0.3
     noorder: bool = False             # M4a
     norailrow: bool = False           # M4b
+    # round 5: a complementary pair sharing drain and gate (a CMOS inverter) is stacked in one column even when its
+    # output net has further devices on it (the plain stack term needs exactly one device above and one below)
+    inv_cols: bool = field(default=False, repr=False)
 
     def key(self, cid: str) -> str:
-        return hashlib.sha256(repr((cid, self)).encode()).hexdigest()[:20]
+        extra = ("inv_cols",) if self.inv_cols else ()      # keys of earlier rounds unchanged
+        return hashlib.sha256(repr((cid, self) + extra).encode()).hexdigest()[:20]
 
 
 @dataclass
@@ -150,6 +154,15 @@ def _build(ctx, spec: LeafSpec, R):
             dx = m.NewIntVar(0, C, "")
             m.AddAbsEquality(dx, x[t] - x[b])
             cost.append(W_STACK * dx)
+        elif spec.inv_cols and not (is_ground(net) or is_supply(net)):
+            for t in tops:
+                for b in bots:
+                    dt, db = by[t], by[b]
+                    if ({dt.kind, db.kind} == {"nmos", "pmos"} and dt.pins.get("g") == db.pins.get("g")
+                            and net in (dt.pins.get("d"), dt.pins.get("s")) and net in (db.pins.get("d"), db.pins.get("s"))):
+                        dx = m.NewIntVar(0, C, "")
+                        m.AddAbsEquality(dx, x[t] - x[b])
+                        cost.append(W_STACK * dx)
     hard = {tuple(sorted(p)) for p in spec.hard}
     axes = {}
     for gi, grp in enumerate(spec.groups):
@@ -389,7 +402,7 @@ def leaf_spec(ctx, members, pairs, seed, col_mode="free", prec=(), budget=None, 
     return LeafSpec(members=mem, hard=hard, soft=soft, groups=tuple(groups), selfs=tuple(selfs),
                     prec=tuple(prec), col_mode=col_mode, levels=lv, seed=seed,
                     budget=budget if budget is not None else leaf_budget(len(mem)), noorder=noorder,
-                    norailrow=norailrow)
+                    norailrow=norailrow, inv_cols=bool(cfg and getattr(cfg, "inv_cols", False)))
 
 
 # --------------------------------------------------------------------------------------------- placement state
