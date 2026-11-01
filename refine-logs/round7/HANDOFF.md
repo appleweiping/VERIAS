@@ -162,3 +162,9 @@ In plain terms:
   P4; the dev cells' ngspice gain comes from the checker patch. Workflow r7-generality-followup: remove unrouted tie
   glyphs, a general check that makes a drawing with an unattached rail glyph lose, P2 edge cases (.GLOBAL GND, two
   alias ports), sky130 Netgen simulation-only properties, check_craw alias, README corrections.
+- 2026-11-01: gate g3 (rules+r5+r7 at 321ed7c: g1 set + cmp-place, rails-fallback, wireline, rf, ladder, logic;
+  /tmp/claude-0/r7/gate_g3/): 55/55 certified, re-verified, name-bound; ngspice 55/55, 973/973 mutants; mean DF 0.701
+  -> 0.801 (both scored with the current metric), 25 better, 2 worse: 2-switch equaliser 0.54 -> 0.45 (rungs package),
+  unclocked comparator 0.47 -> 0.38 (latch-side package). Largest gains: DC-DC +0.62, TIA +0.50, clock generator
+  +0.40, VGA-4 +0.37, charge pump +0.34, oscillator +0.31, 5T OTA +0.26, mixer +0.25, a2019 visio / cdb FD telescopic
+  x2 / adder +0.21-0.22.
