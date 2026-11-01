@@ -59,3 +59,14 @@ In plain terms:
   facelock+portaxis on 18 OTA-family pairs: no pair lower; a2019 visio 0.71 -> 0.93, cdb FD telescopic x2 0.71 / 0.72
   -> 0.93, stacked SE telescopic 0.54 -> 0.61, tb 5T +0.06, tb lv-cascode +0.04, tb cascode +0.04, ex telescopic
   +0.03; 18/18 certified, ngspice-equivalent.
+- 2026-11-01: diagnosis, OTA / bias family (`refine-logs/round7/diag_ota_bias.json`): reference mirror placement (13
+  of 13 official reference mirrors: in the outputs' row, left of them, facing), mirror pairs missed when every device
+  has its own size parameters (the five cdb_tb netlists), current flow down series stacks, load-mirror-linked stages
+  interleaved not stacked, axis excess per pair, bias diode chains as complete blocks, in-netlist bias voltages joined
+  by name, load capacitor at its output node.
+- 2026-11-01: implemented and tried: `refmirror` (intent.references from `n2s.intent.reference_mirrors`; objective
+  terms ref_miss 1.0 / face_miss 0.5), `pairsizes` (`mirror_pairs.detect(r7=True)`: sizes compared with the device's
+  own name masked; partners across kinds on private drain nodes). Trials with facelock+portaxis: refmirror 13 pairs,
+  none lower, 5T OTA 0.55 -> 0.82; +pairsizes 7 pairs, none lower, tb cascode 0.66 -> 0.81, tb lv-cascode 0.78 ->
+  0.86, tb CM 0.70 -> 0.71. `splitstack` (W_SYM row/column terms): VGA +0.03, VGA-4 +0.04, equalisers +0.01/+0.02 but
+  stacked SE telescopic 0.61 -> 0.50 (the whole arrangement turns tall and narrow) - not kept as is.

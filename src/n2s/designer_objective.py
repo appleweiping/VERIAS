@@ -19,7 +19,7 @@ from __future__ import annotations
 from .designer_fidelity import Layout, _mirrored_pair, layout_from_schematic, pitch, port_sides
 
 W = {"X": 1.0, "Lw_sig": 1.0, "pair_miss": 2.0, "axis_excess": 2.0, "side_miss": 1.0, "rel_miss": 2.0,
-     "label_wired": 0.5, "B": 0.05, "aspect": 1.0}
+     "label_wired": 0.5, "B": 0.05, "aspect": 1.0, "ref_miss": 1.0, "face_miss": 0.5}
 ASPECT_FREE = 2.5
 
 
@@ -147,6 +147,24 @@ def designer_cost_layout(lay: Layout, intent, rd: dict, sch=None, net_devices=No
         if not ok:
             rel_miss += 1
             det["relation_violations"].append([a, rel, b])
+    # round 7: a current-mirror reference (intent.references) is drawn in the row of its outputs, left of them
+    # (ref_miss), and faces the nearest one across the gate line (face_miss)
+    ref_miss = face_miss = 0
+    det["reference_violations"] = []
+    for ref, outs in getattr(intent, "references", None) or ():
+        R = _k(ref)
+        os_ = [_k(o) for o in outs if _k(o) in lay.centers]
+        if R not in lay.centers or not os_:
+            continue
+        rx, ry = lay.centers[R]
+        o = min(os_, key=lambda q: (abs(lay.centers[q][1] - ry), abs(lay.centers[q][0] - rx), q))
+        ox, oy = lay.centers[o]
+        if abs(oy - ry) > tol or rx >= min(lay.centers[q][0] for q in os_) - tol:
+            ref_miss += 1
+            det["reference_violations"].append([ref, "row/left", o])
+        elif not (lay.gate_side.get(R) == "right" and lay.gate_side.get(o) == "left"):
+            face_miss += 1
+            det["reference_violations"].append([ref, "facing", o])
     w, h = _extent(None, lay)
     if extent and lay.centers and min(w, h) < 0.5 * pitch(lay.centers):
         w, h = _extent(sch, lay)        # one column / one row of centres: their spread says nothing about the shape
@@ -154,6 +172,8 @@ def designer_cost_layout(lay: Layout, intent, rd: dict, sch=None, net_devices=No
     terms = {"X": rd.get("crossings", 0), "Lw_sig": lw_sig, "pair_miss": pair_miss, "axis_excess": axis_excess,
              "side_miss": side_miss, "rel_miss": rel_miss, "label_wired": label_wired, "B": rd.get("bends", 0),
              "aspect": max(0.0, aspect - ASPECT_FREE)}
+    if getattr(intent, "references", None):
+        terms.update(ref_miss=ref_miss, face_miss=face_miss)
     total = sum(W[k] * v for k, v in terms.items())
     return {**terms, "aspect_raw": round(aspect, 3), "DCO": round(total, 4), "details": det}
 

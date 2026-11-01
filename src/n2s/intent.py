@@ -42,6 +42,7 @@ class Intent:
     repairs: list = field(default_factory=list)
     pair_axis: str = "vertical"                         # round 5 (review 2): 'horizontal' for switched-capacitor halves
     split_nets: list = field(default_factory=list)      # round 6: nets joining two drawn blocks by name (logic block)
+    references: list = field(default_factory=list)      # round 7: [[reference MOS, [its mirror outputs]], ...]
 
     def group_of(self) -> dict:
         return {d: g["id"] for g in self.groups for d in g["devices"]}
@@ -586,6 +587,50 @@ def _logic_block_conventions(c, it, rails):
     core_nets = {n for d in c.devices if d.name not in gates and d.pins for n in d.pins.values()}
     it.split_nets = sorted(gate_nets & core_nets - set(rails) - {"0"})
     it.repairs.append("r6: logic gates drawn as a block beside the core, joined by name: " + ", ".join(it.split_nets))
+
+
+def reference_mirrors(c, rails) -> list:
+    """Round 7 (official drawings: the reference of a current mirror is drawn in the row of the transistors it mirrors
+    into, left of them, gates facing): [[R, [outputs]], ...]. R is a diode-connected MOS (drain = gate = n, n not a
+    rail) whose node n gets its current only from outside the transistor network - every other terminal on n is a MOS
+    gate, a capacitor, or a two-terminal current source / resistor (no other MOS drain or source) - and n is a port or
+    is fed by such a source / resistor. Its outputs are the MOS of its kind with gate n and R's source net."""
+    rails = set(rails) | {"0"}
+    ports = {p.name for p in getattr(getattr(c, "interface", None), "ports", []) or []}
+    on = {}
+    for d in c.devices:
+        for role, net in d.pins.items():
+            if role != "b":
+                on.setdefault(net, []).append((d, role))
+    out = []
+    for r in sorted(c.devices, key=lambda d: d.name):
+        if r.kind not in ("nmos", "pmos"):
+            continue
+        n = r.pins.get("d")
+        if n is None or n != r.pins.get("g") or n in rails or r.pins.get("s") == n:
+            continue
+        fed, ok = n in ports, True
+        for d, role in on.get(n, []):
+            if d is r:
+                continue
+            if d.kind in ("nmos", "pmos"):
+                if role != "g":
+                    ok = False
+                    break
+            elif d.kind == "cap":
+                continue
+            elif d.kind in ("isrc", "res") and len([x for x in d.pins if x != "b"]) == 2:
+                fed = True
+            else:
+                ok = False
+                break
+        if not ok or not fed:
+            continue
+        outs = sorted(d.name for d in c.devices if d is not r and d.kind == r.kind and d.pins.get("g") == n
+                      and d.pins.get("s") == r.pins.get("s"))
+        if outs:
+            out.append([r.name, outs])
+    return out
 
 
 def _sc_conventions(c, it, rails):

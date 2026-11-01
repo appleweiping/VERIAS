@@ -20,6 +20,8 @@ An arm is `<intent>[+flag...]`:
           facelock               round 7: a facing current mirror is never flipped apart by a later flip move
           portaxis               round 7: port sides judged against the pins' own symmetry axis; bias gate bars keep their pin
           splitstack             round 7: a split transistor (two same-gate MOS in series, nothing else on the node) is one stack
+          refmirror              round 7: a current-mirror reference drawn in its outputs' row, left of them, facing (objective)
+          pairsizes              round 7: mirror pairs by canonical sizes (own-name size parameters), partners across kinds on drain nodes
 Each job writes <out>/<cid>__<arm-tag>__s<seed>/{row.json, candidates.json, cand_<idx>.drawio, selected.drawio}; the
 selected candidate is cand_<selected_idx>; selected.drawio (round 5) is the delivered drawing after the final left/right
 mirror decision (before round 5 that mirror was not saved and deliverables were exported from cand_<selected_idx>).
@@ -77,6 +79,7 @@ def job(cid: str, arm: str, seed: int, out: str, inputs: str = "") -> dict:
         if "r5" in flags:                      # round 5: mirror pairs the recognizer missed (n2s.mirror_pairs)
             from n2s.mirror_pairs import add_to_context
             ctx._r5_roles = rule_intent(ctx, "r5").port_roles
+            ctx._r7_pairs = "pairsizes" in flags   # round 7: canonical sizes, cross-kind drain-node partners
             add_to_context(ctx)
         if src == "rules":
             it = rule_intent(ctx, "r5" if "r5" in flags else "r4")
@@ -90,6 +93,9 @@ def job(cid: str, arm: str, seed: int, out: str, inputs: str = "") -> dict:
             it = validate(rec["raw"], ctx.c, source=rec.get("source", "llm"))
         if "skills" in flags:
             it = apply_skills(it, ctx.c)
+        if "refmirror" in flags:                # round 7: current-mirror references (candidate convention)
+            from n2s.intent import reference_mirrors
+            it.references = reference_mirrors(ctx.c, set(ctx.rm.supply) | set(ctx.rm.ground))
         # port_bar (2026-10-19, mentor): port terminals stay off gate bars; 'noportbar' reproduces the frozen r4_final run
         r5 = "r5" in flags                      # round 5 (ALIGN review): every round-5 drawing convention on
         # review 2: stacked differential stages share ONE symmetry axis (official drawings) -> coaxial on with r5

@@ -10,6 +10,7 @@ that maps to itself lies on the axis. Ambiguous candidates are never guessed (no
   detect(c, rails) -> {"pairs": [(a, b), ...], "axis": [d, ...], "sigma": {net: net}}
 """
 from __future__ import annotations
+import re
 
 from .intent import _lr_rank
 
@@ -17,9 +18,15 @@ MOS = ("nmos", "pmos")
 SWAP_ENDS = ("res", "cap", "ind")
 
 
-def _sig(d):
+def _sig(d, canon=False):
+    """Size signature of a device. canon (round 7): a value that names the device itself (w='m5_w*1', l=m5_l - a
+    netlist that gives every device its own size parameters) carries no matching information, so the device's own
+    name is replaced by '@' before comparing."""
     p = d.params or {}
     keys = sorted(k for k in p if k not in ("inst",))
+    if canon:
+        pat = re.compile(r"(?<![A-Za-z0-9_])" + re.escape(str(d.name)) + r"(?=_)", re.I)
+        return (d.kind, str(d.model or "").lower(), tuple((k, pat.sub("@", str(p[k]))) for k in keys))
     return (d.kind, str(d.model or "").lower(), tuple((k, str(p[k])) for k in keys))
 
 
@@ -43,8 +50,11 @@ def _port_pairs(c, fixed, roles=None):
     return out
 
 
-def detect(c, rails=(), roles=None) -> dict:
+def detect(c, rails=(), roles=None, r7=False) -> dict:
+    """r7 (round 7): sizes compared by canonical signature (`_sig(canon=True)`), and partnership also crosses to the
+    single transistor of ANY kind on each partner's private drain node (a cascode / load above an input pair)."""
     devs = [d for d in c.devices if d.pins]
+    sig = (lambda d: _sig(d, canon=True)) if r7 else _sig
     ports = {p.name for p in (getattr(c.interface, "ports", None) or [])}
     fixed = set(rails)
     seeds = _port_pairs(c, fixed, roles)
@@ -111,7 +121,7 @@ def detect(c, rails=(), roles=None) -> dict:
                 continue
             cands = []
             for e in devs:
-                if (e.name in paired) or _sig(e) != _sig(d):
+                if (e.name in paired) or sig(e) != sig(d):
                     continue
                 for new, known in options(d, e):
                     if known > 0:
@@ -153,10 +163,32 @@ def detect(c, rails=(), roles=None) -> dict:
         grown = False
         for a, b in sorted({tuple(sorted((a, b))) for a, b in paired.items() if a != b}):
             ma, mb = series_mates(a, b), series_mates(b, a)
-            if (len(ma) == 1 and len(mb) == 1 and ma[0] != mb[0] and _sig(by[ma[0]]) == _sig(by[mb[0]])
+            if (len(ma) == 1 and len(mb) == 1 and ma[0] != mb[0] and sig(by[ma[0]]) == sig(by[mb[0]])
                     and ma[0] not in paired and mb[0] not in paired):
                 paired[ma[0]], paired[mb[0]] = mb[0], ma[0]
                 grown = True
+    if r7:
+        # round 7: across kinds on private DRAIN nodes - the only transistor with a channel end on a partner's own
+        # drain node (no other device of the pair touches it) pairs with its counterpart when the sizes agree
+        def drain_mate(x, other):
+            dx = by[x]
+            n = dx.pins.get("d")
+            if n is None or n in rails_ or n in set(by[other].pins.values()):
+                return None
+            ms = sorted({e.name for e in devs if e.name not in (x, other) and e.kind in MOS
+                         and n in (e.pins.get("d"), e.pins.get("s"))})
+            return ms[0] if len(ms) == 1 else None
+        grown = True
+        while grown:
+            grown = False
+            for a, b in sorted({tuple(sorted((a, b))) for a, b in paired.items() if a != b}):
+                if by[a].kind not in MOS or by[b].kind not in MOS:
+                    continue
+                ma, mb = drain_mate(a, b), drain_mate(b, a)
+                if (ma and mb and ma != mb and ma not in paired and mb not in paired
+                        and by[ma].kind == by[mb].kind and sig(by[ma]) == sig(by[mb])):
+                    paired[ma], paired[mb] = mb, ma
+                    grown = True
     pairs = sorted({tuple(sorted((a, b))) for a, b in paired.items() if a != b})
     axis = sorted(a for a, b in paired.items() if a == b)
     return {"pairs": pairs, "axis": axis, "sigma": sigma, "seeds": seeds}
@@ -168,7 +200,7 @@ def add_to_context(ctx) -> list:
     pairs. Hard pairs and existing soft pairs are never changed."""
     from probe.m3.roles import PairSet
     roles = getattr(ctx, "_r5_roles", None)
-    det = detect(ctx.c, set(ctx.rm.supply) | set(ctx.rm.ground), roles)
+    det = detect(ctx.c, set(ctx.rm.supply) | set(ctx.rm.ground), roles, r7=getattr(ctx, "_r7_pairs", False))
     have = set(ctx.pairs0.hard) | set(ctx.pairs0.soft)
     by = {d.name: d for d in ctx.c.devices}
     rails = set(ctx.rm.supply) | set(ctx.rm.ground)
