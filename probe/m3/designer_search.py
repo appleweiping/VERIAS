@@ -515,6 +515,9 @@ def _block_attempts(pool, ctx, tag="arr"):
         if pl is None or not pool.can_attempt():
             rep.append([tag, c.idx, "no block placement" if pl is None else f"budget: {pool.stop_reason}"])
             continue
+        if getattr(pool.cfg, "block_side", False) and core_side_vote(ctx, pl, pool.intent) > 0:
+            mirror_core(ctx, pl)              # round 7 (flag blockside): see core_side_vote
+            rep.append([tag, c.idx, "core mirrored to the intent's port sides"])
         rep.append([tag, c.idx, "proposed"])
         # nets inside the logic block (gate to gate, e.g. the latch's Q / QB) are wired there, never labelled
         gates = glyph_gates(ctx.c)
@@ -524,6 +527,53 @@ def _block_attempts(pool, ctx, tag="arr"):
         pool.propose(lambda pl=pl: PState(None, {}, c.state.pairs, c.state.seed, fixed=pl),
                      ("block", tag, k, c.idx, tuple(sorted(labels))), labels=labels, source="block_logic",
                      stage="arr", parent=c.idx)    # round 7 (review record): provenance = the base candidate
+
+
+def core_side_vote(ctx, pl, intent) -> int:
+    """Round 7 (flag blockside; both official clocked comparators: VINP left, VINN right, the NOR latch right of the
+    core). A drawing with gate glyphs is never mirrored at the end (has_directional_glyphs), so a block-beside drawing
+    (n2s.logic_template.block_beside) keeps the left / right orientation of the engine placement it is built from -
+    for a symmetric core a tie of the leaf solver, unrelated to the ports. The core of the block placement (every
+    device but the gate glyphs) is judged by side_mirror_vote, each of the intent's sided ports anchored at the mean
+    column of the core devices on its net: +1 when the core's mirror image puts more of them on their side, -1 when
+    fewer, 0 on a tie (or no sided port on the core)."""
+    from n2s.designer_fidelity import Layout
+    from n2s.logic_template import glyph_gates
+    gates = set(glyph_gates(ctx.c) or ())
+    rails = set(ctx.rm.supply) | set(ctx.rm.ground)
+    core = [d for d in pl.col if d not in gates]
+    ports = {}
+    for n, s in sorted((intent.port_sides or {}).items()):
+        if s not in ("left", "right") or n in rails:
+            continue
+        cs = [pl.col[d] for d in core if n in ctx.by[d].pins.values()]
+        if cs:
+            ports[n.lower()] = [(sum(cs) / len(cs), 0.0)]
+    if not core or not ports:
+        return 0
+    return side_mirror_vote(Layout(centers={d.lower(): (float(pl.col[d]), float(pl.row[d])) for d in core},
+                                   ports=ports), intent)
+
+
+def mirror_core(ctx, pl) -> None:
+    """Round 7 (flag blockside): the core of a block-beside placement reflected left / right in its own columns -
+    columns mirrored, every core device's glyph flipped (gate sides, horizontal glyphs), a rung member's left / right
+    nets swapped (Placement.rung_dirs); the gate block keeps its place and orientation. In place."""
+    from n2s.logic_template import glyph_gates
+    gates = set(glyph_gates(ctx.c) or ())
+    core = [d for d in pl.col if d not in gates]
+    if not core:
+        return
+    lo, hi = min(pl.col[d] for d in core), max(pl.col[d] for d in core)
+    for d in core:
+        pl.col[d] = lo + hi - pl.col[d]
+        pl.flipH[d] = not bool(pl.flipH.get(d, False))
+    rd = getattr(pl, "rung_dirs", None)
+    if rd:
+        pl.rung_dirs = {d: (b, a) for d, (a, b) in rd.items()}
+    ps = getattr(pl, "rung_pin_side", None)
+    if ps:
+        pl.rung_pin_side = {d: {"L": "R", "R": "L"}.get(v, v) for d, v in ps.items()}
 
 
 def _block_final(pool, ctx):

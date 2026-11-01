@@ -94,6 +94,10 @@ class LeafSpec:
     # round 7 (rf R4, flag quad): commutating quads inside the leaf as ((P1, P2, main group index), ...): the two
     # source-coupled pairs are drawn side by side, each on its own side of the main axis (never interleaved)
     quads: tuple = field(default=(), repr=False)
+    # round 7 (rungs): ((upper, lower), ...) - a member of a rung's source pair whose channel ends on the rung's nodes
+    # and one whose channel starts there: a row is kept free between the two for the rung (place_rungs draws it
+    # there; soft, W_ORDER per missing row)
+    rung_gaps: tuple = field(default=(), repr=False)
 
     def key(self, cid: str) -> str:
         extra = (("inv_cols",) if self.inv_cols else ()) + (("series_cols",) if self.series_cols else ()) + \
@@ -108,6 +112,8 @@ class LeafSpec:
             extra = extra + (("rowties",) + self.rowties,)
         if self.quads:
             extra = extra + (("quads",) + self.quads,)
+        if self.rung_gaps:                    # round 7 (rungs): only when set
+            extra = extra + (("rung_gaps",) + self.rung_gaps,)
         return hashlib.sha256(repr((cid, self) + extra).encode()).hexdigest()[:20]
 
 
@@ -478,6 +484,11 @@ def _build(ctx, spec: LeafSpec, R):
             m.AddAbsEquality(dxs, x[u] - x[lo])
             cost.append(W_SYM * dr)
             cost.append(W_SYM * dxs)
+    for t, b in spec.rung_gaps:               # round 7 (rungs): a free row between for the rung (soft, W_ORDER)
+        if t in r and b in r:
+            s = m.NewIntVar(0, R + 1, "")
+            m.Add(r[t] + 2 <= r[b] + s)
+            cost.append(W_ORDER * s)
     for a, c2 in spec.rowties:                # round 7 (rf R2): one stage, one row (soft, W_SYM per row apart)
         if a in r and c2 in r:
             dr = m.NewIntVar(0, R, "")
@@ -890,7 +901,31 @@ def leaf_spec(ctx, members, pairs, seed, col_mode="free", prec=(), budget=None, 
                     rowties=stage_row_ties(ctx, hard + soft) if cfg and getattr(cfg, "stage_row", False) else (),
                     quads=tuple((p1, p2, lidx[g0]) for p1, p2, g0 in getattr(ctx, "_r7_quads", ())
                                 if g0 in lidx and all(d in ms for d in p1 + p2))
-                    if cfg and getattr(cfg, "quad", False) else ())
+                    if cfg and getattr(cfg, "quad", False) else (),
+                    rung_gaps=rung_gaps(ctx, ms) if cfg and getattr(cfg, "rungs", False) else ())
+
+
+def rung_gaps(ctx, members) -> tuple:
+    """Round 7 (rungs): ((upper, lower), ...) for LeafSpec.rung_gaps - for every rung (ctx._r7_rungs) and its source
+    pairs, a member whose channel ends on the rung's nodes (vertical, lower net u or v: the input pair above an
+    equalising switch) and one whose channel starts there (upper net u or v: the latch and reset devices under it),
+    both in the leaf: the rung's row lies between them, as the switch itself kept it in the leaf before."""
+    out = []
+    for g in getattr(ctx, "_r7_rungs", None) or ():
+        nodes = (g["u"], g["v"])
+        above, below = [], []
+        for p in g["srcs"]:
+            for x in p:
+                inf = ctx.infos.get(x)
+                if x not in members or inf is None or not inf.vertical:
+                    continue
+                if inf.lower in nodes:
+                    above.append(x)
+                elif inf.upper in nodes:
+                    below.append(x)
+        out += [(t, b) for t in sorted(above, key=lambda d: ctx.rank[d])
+                for b in sorted(below, key=lambda d: ctx.rank[d]) if (t, b) not in out]
+    return tuple(out)
 
 
 def stage_row_ties(ctx, pairs) -> tuple:
@@ -981,7 +1016,9 @@ def make_state(ctx, a, pairs, seed, cache: LeafCache, cfg=None, free=(), conv=Fa
 
 
 def make_flat_state(ctx, pairs, seed, cache: LeafCache, cfg=None) -> PState:
-    spec = leaf_spec(ctx, [d.name for d in ctx.c.devices], pairs, seed, "free", budget=FLAT_BUDGET, cfg=cfg)
+    skip = rung_members(ctx) if cfg is not None and getattr(cfg, "rungs", False) else set()   # round 7 (rungs)
+    spec = leaf_spec(ctx, [d.name for d in ctx.c.devices if d.name not in skip], pairs, seed, "free",
+                     budget=FLAT_BUDGET, cfg=cfg)
     leaf = cache.get(spec)
     cache.n_leafsets += 1
     return PState(None, {"flat": leaf}, pairs, seed, flat=True)
@@ -1140,9 +1177,9 @@ def compose(ctx, state: PState, align_rows="flow_level", gap=1, coaxial=False, k
     (ctx._r7_vrel, the stacked halves of one core) and whose pairs are in series with that block's pairs puts each
     branch over (under) its partner's column (`_branch_cols`); branch_rows: such a block right against its partners
     when those cells are free (`_tight_cols`), else in the band rows.
-    rungs (round 7, flag rungs): after everything is composed as before, place_rungs moves the members of the context's
-    rungs into a row of their own each, centred on their source pair's axis; Placement.rung_dirs records their left /
-    right nets and Placement.info their horizontal orientation."""
+    rungs (round 7, flag rungs): the members of the context's rungs, which no leaf holds (n2s.mirror_pairs.apply_rungs),
+    are drawn last by place_rungs, a row of their own each, centred on their source pair's axis; Placement.rung_dirs
+    records their left / right nets and Placement.info their horizontal orientation."""
     import n2s.place as P
     c, h = ctx.c, ctx.h
     row, col = {}, {}
@@ -1155,8 +1192,10 @@ def compose(ctx, state: PState, align_rows="flow_level", gap=1, coaxial=False, k
         geom["flat"] = (0, lf.w - 1)
         block_of = {d: "flat" for d in row}
         if rungs and getattr(ctx, "_r7_rungs", None):     # round 7 (rungs)
-            dirs = place_rungs(ctx, row, col, block_of, pairs=_mirror_pairs_of(ctx, state))
-            return _rung_finish(ctx, _finish(ctx, state, row, col, geom, block_of), dirs)
+            sides = {}
+            dirs = place_rungs(ctx, row, col, block_of, pairs=_mirror_pairs_of(ctx, state), sides=sides)
+            geom["flat"] = (min(col.values()), max(col.values()))      # after the columns place_rungs inserted
+            return _rung_finish(ctx, _finish(ctx, state, row, col, geom, block_of), dirs, sides)
         return _finish(ctx, state, row, col, geom, block_of)
     a = state.arr
     # round 7 (cmp-place B): a band block is reflected to its host's halves; otherwise the arrangement's mirror set
@@ -1319,6 +1358,9 @@ def compose(ctx, state: PState, align_rows="flow_level", gap=1, coaxial=False, k
     occupied = {(row[d], col[d]) for d in row}
     rel = [d for d in h.relations if d not in row]
     rel += [d.name for d in c.devices if d.name not in row and d.name not in rel]
+    if rungs:                                 # round 7 (rungs): rung members are drawn by place_rungs below
+        skip = rung_members(ctx)
+        rel = [d for d in rel if d not in skip]
     for d in rel:
         nets = {n for n in ctx.by[d].pins.values() if n not in ctx.rm.rails}
         joined = sorted({block_of[e.name] for e in c.devices if e.name in block_of
@@ -1343,21 +1385,24 @@ def compose(ctx, state: PState, align_rows="flow_level", gap=1, coaxial=False, k
         occupied.add((rr, cx))
         block_of[d] = "rel"
     if rungs and getattr(ctx, "_r7_rungs", None):     # round 7 (rungs): one row per rung, centred on its axis
-        dirs = place_rungs(ctx, row, col, block_of, pairs=_mirror_pairs_of(ctx, state))
+        sides = {}
+        dirs = place_rungs(ctx, row, col, block_of, pairs=_mirror_pairs_of(ctx, state), sides=sides)
         for b in list(geom):                  # block column ranges after the inserted columns
             cs = [col[d] for d, bb in block_of.items() if bb == b and d in col]
             if cs:
                 geom[b] = (min(cs), max(cs))
-        return _rung_finish(ctx, _finish(ctx, state, row, col, geom, block_of), dirs)
+        return _rung_finish(ctx, _finish(ctx, state, row, col, geom, block_of), dirs, sides)
     return _finish(ctx, state, row, col, geom, block_of)
 
 
-def _rung_finish(ctx, out, dirs):
-    """Round 7 (rungs): the placement's device orientations with the rung members horizontal (a copy of ctx.infos -
-    the leaves keep the members' own orientation) and their left / right nets (Placement.rung_dirs)."""
+def _rung_finish(ctx, out, dirs, sides=None):
+    """Round 7 (rungs): the placement's device orientations with the rung members horizontal (a copy of ctx.infos and
+    the rung orientations), their left / right nets (Placement.rung_dirs) and their control pins' sides
+    (Placement.rung_pin_side, see place_rungs)."""
     pl = out[0]
     pl.info = {**ctx.infos, **(getattr(ctx, "_r7_rung_infos", None) or {})}
     pl.rung_dirs = dirs
+    pl.rung_pin_side = dict(sides or {})
     return out
 
 
@@ -1412,13 +1457,13 @@ def _shrink_freed_columns(col, pairs, freed) -> None:
                 col[d] -= 1
 
 
-def place_rungs(ctx, row, col, block_of, pairs=()) -> dict:
+def place_rungs(ctx, row, col, block_of, pairs=(), sides=None) -> dict:
     """Round 7 (rungs; official drawings of both equalisers, both clocked comparators, the RF band-pass filter and
     oscillator): every rung of the context (n2s.mirror_pairs.bridge_rungs / apply_rungs) is drawn horizontally across
-    the symmetry axis of its source pair, centred on it, in a row of its own at the height of the nodes it joins. Its
-    members are taken out of the slots the leaves gave them (every other device keeps its slot; rows left empty are
-    dropped by _finish, runs of columns left empty outside the mirror pairs' spans shrink to one gap column) and
-    placed again. Applied to the composed slots (row / col / block_of are updated in place):
+    the symmetry axis of its source pair, centred on it, in a row of its own at the height of the nodes it joins. No
+    leaf holds its members (a member that has a slot leaves it: rows left empty are dropped by _finish, runs of
+    columns left empty outside the mirror pairs' spans shrink to one gap column); every other device keeps its row
+    and column order. Applied to the composed slots (row / col / block_of are updated in place):
       row     a new row is inserted where both nodes run: just below the lowest device above either node (lower net u
               or v; a node runs from there down to the lowest device hanging below it), else just above the topmost
               device below them (upper net u or v), else at the source pair's row; the rungs of one node pair keep
@@ -1428,10 +1473,15 @@ def place_rungs(ctx, row, col, block_of, pairs=()) -> dict:
               members do not fit strictly between the pair's columns where the nodes run on through the rung row
               (devices both above and below them) - devices right of the axis move right, devices on it by half
       side    the member at the u end goes on the side of the source pair's u member
+      pin     (sides, a dict filled when given) the side of each member's control pin: towards the half that holds
+              the intent's left port (n2s.intent.axis_halves half 0, ctx._r7_halves) - the delivered drawing's left
+              once the final mirror decision has put that port on its side (the official equalisers: s0 .. s3
+              above-left of their switches); 'L' without halves
     Returns {member: (left net, right net)} for the two-terminal members (orient_rungs, realize)."""
     rungs = getattr(ctx, "_r7_rungs", None) or ()
     infos = ctx.infos
     rinfos = getattr(ctx, "_r7_rung_infos", None) or {}
+    hv = getattr(ctx, "_r7_halves", None) or {}
     dirs = {}
     mem_all = rung_members(ctx)
     freed = {col[m] for m in mem_all if m in col}
@@ -1485,10 +1535,16 @@ def place_rungs(ctx, row, col, block_of, pairs=()) -> dict:
                 s = _rung_slots(A2, k)
             left_u = col[a] < col[b]
             host = block_of.get(a, "rung")
+            if a in hv or b in hv:            # half 0 drawn left here?
+                h0_left = (hv[a] == 0) == left_u if a in hv else (hv[b] == 0) != left_u
+            else:
+                h0_left = True
         else:                                 # no source pair drawn apart: next to the drawing, as a relation
             c0 = (max(col.values()) + 2) if col else 0
             s = [c0 + j for j in range(k)]
-            left_u, host = True, "rung"
+            left_u, host, h0_left = True, "rung", True
+        if sides is not None:
+            sides.update({d: "L" if h0_left else "R" for d in mem})
         for d, cc in zip(mem if left_u else mem[::-1], s):
             row[d], col[d] = r_ins, cc
             block_of[d] = host

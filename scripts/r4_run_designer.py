@@ -103,6 +103,9 @@ An arm is `<intent>[+flag...]`:
                                  switch, a tank inductor, a varactor pair, a capacitor-bank cell; n2s.mirror_pairs.
                                  bridge_rungs) - drawn horizontally across the symmetry axis, centred on it, one rung per
                                  row at the height of the nodes it joins (probe.m3.place.place_rungs; horizontal glyphs)
+          blockside              round 7 (rungs): the transistor core of a gate-block-beside proposal (n2s.logic_template.
+                                 block_beside) is mirrored when that puts more of the intent's left / right ports on
+                                 their side (side_mirror_vote on the core); such a drawing is never mirrored at the end
 Each job writes <out>/<cid>__<arm-tag>__s<seed>/{row.json, candidates.json, cand_<idx>.drawio, selected.drawio}; the
 selected candidate is cand_<selected_idx>; selected.drawio (round 5) is the delivered drawing after the final left/right
 mirror decision (before round 5 that mirror was not saved and deliverables were exported from cand_<selected_idx>).
@@ -271,6 +274,7 @@ def job(cid: str, arm: str, seed: int, out: str, inputs: str = "") -> dict:
                       size_text="sizetext" in flags,          # round 7 (generality): plain-number w / l as written
                       quiet_cards="quietcards" in flags,      # round 7 (generality): no box for type-only cards
                       rungs="rungs" in flags,                 # round 7 (rungs): candidate convention (gate pending)
+                      block_side="blockside" in flags,        # round 7 (rungs): candidate convention (gate pending)
                       port_tap=(r5 and "noporttap" not in flags) or "porttap" in flags,
                       body_source="bodysource" in flags,       # round 6: candidate convention (gate pending)
                       body_final="bodyfinal" in flags)         # round 7: body-tied glyph on the chosen placement

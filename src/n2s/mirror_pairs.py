@@ -467,15 +467,18 @@ def bridge_rungs(ctx, max_len: int = RUNG_MAX) -> list:
 
 
 def apply_rungs(ctx, rungs) -> dict:
-    """Round 7 (rungs): records the rungs (bridge_rungs) on the context (ctx._r7_rungs) and the horizontal orientation
-    of their two-terminal members (ctx._r7_rung_infos: upper = the net towards u, lower = the net towards v, vertical
-    False, not flippable). The stage hierarchy, the leaf model, the intent and every other device stay as they are:
-    each member is still placed by its leaf (it keeps the rows and columns of the others exactly as before), then
-    probe.m3.place.place_rungs (compose) moves it into its rung's row across the symmetry axis and realize draws it
-    with a horizontal glyph. Returns a report."""
+    """Round 7 (rungs): the rungs (bridge_rungs) leave the stage hierarchy - no leaf places them; probe.m3.place.
+    place_rungs (compose) draws each in a row of its own across the symmetry axis of its source pair, and the leaves
+    keep that row free between the source pairs above and below it (place.rung_gaps) - and their two-terminal
+    members become horizontal (ctx.infos and ctx._r7_rung_infos: upper = the net towards u, lower = the net towards
+    v, vertical False, not flippable). Stages left empty are dropped and Z-src is recomputed on the new stages (as
+    apply_replicas). Sets ctx._r7_rungs; returns a report."""
+    from probe.m3.hierarchy import Hierarchy, Unit, zsrc
+    from probe.m3.labels import label_space
     from .place import DevInfo
     if not rungs:
         return {}
+    mem = {m for g in rungs for m in g["members"]}
     infos = {}
     for g in rungs:
         cur = g["u"]
@@ -488,9 +491,41 @@ def apply_rungs(ctx, rungs) -> dict:
             nxt = d.pins[en[1] if r_in == en[0] else en[0]]
             infos[m] = DevInfo(m, d.kind, cur, nxt, False, False)
             cur = nxt
+    ctx.infos.update(infos)
+    h = ctx.h
+    dk = ctx.rm.res["dk"]
+    kind = {d.name: d.kind for d in ctx.c.devices}
+    raw = []
+    for s in h.stage_ids:
+        u = h.units[s]
+        devs = [d for d in u.devices if d not in mem]
+        if devs:
+            devs = sorted(devs, key=lambda d: ctx.rank[d])
+            raw.append((tuple(sorted(str(dk.get(d, "")) for d in devs)), ctx.rank[devs[0]], devs, u.role))
+    raw.sort(key=lambda t: (t[0], t[1]))
+    units, ids, stage_of = {}, [], {}
+    for i, (sig, _, devs, role) in enumerate(raw):
+        uid = f"S{i + 1}"
+        units[uid] = Unit(uid, tuple(devs), role, sig, sum(1 for d in devs if kind[d] != "cap"))
+        ids.append(uid)
+        for d in devs:
+            stage_of[d] = uid
+    ctx.h = Hierarchy(units=units, stage_ids=ids, relations=tuple(d for d in h.relations if d not in mem),
+                      stage_of=stage_of, kind_of=h.kind_of)
+    if getattr(ctx, "_r7_replicas", None):
+        # stage ids set before this step (apply_replicas) follow their devices to the renumbered stages
+        new_id = {s: stage_of[next(d for d in h.units[s].devices if d not in mem)] for s in h.stage_ids
+                  if any(d not in mem for d in h.units[s].devices)}
+        ctx._r7_replicas = [new_id[s] for s in ctx._r7_replicas if s in new_id]
+        ctx._r7_replica_devs = [tuple(d for d in rd if d not in mem) for rd in (ctx._r7_replica_devs or ())]
     ctx._r7_rungs = tuple({**g, "members": tuple(g["members"]), "srcs": tuple(g["srcs"])} for g in rungs)
     ctx._r7_rung_infos = infos
-    return {"rungs": [[list(g["members"]), g["u"], g["v"]] for g in rungs]}
+    with ctx.rails_ctx():
+        ctx.z = zsrc(ctx.c, ctx.rm, ctx.st, ctx.groups, ctx.h, ctx.rank, ctx.sroles_nl, use_names=ctx.cfg.use_names)
+        gfree = label_space(ctx.c, "g_free")
+        ctx.eligible = tuple(n for n in gfree if n not in ctx.z.main_path) if ctx.cfg.labels != "g_free_full" \
+            else tuple(gfree)
+    return {"rungs": [[list(g["members"]), g["u"], g["v"]] for g in rungs], "stages": len(ids)}
 
 
 def unify_axis_groups(ctx, axis_groups) -> list:

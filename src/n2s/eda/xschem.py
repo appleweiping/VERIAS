@@ -476,6 +476,15 @@ class _Writer:
         rel = {}
         for sr, (px, py) in sym.pins.items():
             rel[inst.pin_map.get(sr, sr)] = (px - cx, py - cy)
+        # round 7 (rungs): a MOS glyph that is no stock shape and leaves its bulk implied (the horizontal 3-terminal
+        # switch, sw_nmos3_h) gets a bulk pin in the middle of its channel line, joined to the bulk net by a label as
+        # the stock 3-terminal glyphs are (_bulk_label); the generated symbol used to have no bulk pin, so its netlist
+        # line lost the bulk (three nodes) while the drawing itself was certified with the implied bulk
+        implied_b = kind in ("nmos", "pmos") and dev is not None and "b" in dev.pins and "b" not in rel \
+            and "d" in rel and "s" in rel
+        if implied_b:
+            rel["b"] = ((rel["d"][0] + rel["s"][0]) / 2.0, (rel["d"][1] + rel["s"][1]) / 2.0)
+            order = [r for r in dev.pins if r in abs_pins or r == "b"]
         if oriented:
             stype, symfile, head = "inductor", "n2s_ind_dot.sym", "@name @pinlist @value"
         elif kind in ("subckt", "blackbox") or getattr(dev, "generic", False) or kind not in SYMBOL_TYPE or \
@@ -487,6 +496,8 @@ class _Writer:
             stype, symfile = SYMBOL_TYPE[kind], f"n2s_{kind}.sym"
             head = {"cccs": "@name @pinlist @vnam @value", "ccvs": "@name @pinlist @vnam @value"}.get(
                 kind, "@name @pinlist @model" if kind in ("nmos", "pmos", "npn", "pnp", "diode") else "@name @pinlist @value")
+        if implied_b:                             # round 7 (rungs): its own file - the pins differ from n2s_<kind>.sym's
+            symfile = "n2s_" + re.sub(r"[^A-Za-z0-9_]", "_", sym.name) + ".sym"
         missing = [r for r in dev.pins if r not in rel]
         prims = _shift_prims(sym.prims, -cx, -cy)
         if oriented:
@@ -509,6 +520,8 @@ class _Writer:
             self.stats["generated_list"].append(symfile)
         rot, flip, x0, y0 = xf
         self.place(symfile, rot, flip, x0, y0, props, symtext=symtext)
+        if implied_b:                             # round 7 (rungs): the implied bulk joined by name (see above)
+            self._bulk_label(dev, rel["b"], xf)
 
     # ---------------------------------------------------------------------------------------------- the rest
     def run(self, cell):

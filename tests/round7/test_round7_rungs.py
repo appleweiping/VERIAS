@@ -2,8 +2,10 @@
 device, or a series chain of two-terminal devices and MOS channels, joining two mirror-image nodes of one differential
 circuit - is drawn horizontally across the symmetry axis, centred on it, one rung per row at the height of the nodes
 it joins (n2s.mirror_pairs.bridge_rungs / apply_rungs, probe.m3.place.place_rungs / orient_rungs, horizontal glyphs in
-n2s.realize), behind the runner flag 'rungs' (default off). Run with N2S_PROFILE=r3 and PYTHONPATH=src:.:scripts (as
-the acceptance suite)."""
+n2s.realize), behind the runner flag 'rungs' (default off); a gate-block-beside drawing's core oriented by the intent's
+port sides (flag 'blockside', probe.m3.designer_search.core_side_vote / mirror_core); the xschem export of the horizontal
+3-terminal switch glyph with its implied bulk (n2s.eda.xschem). Run with N2S_PROFILE=r3 and PYTHONPATH=src:.:scripts
+(as the acceptance suite)."""
 from dataclasses import replace
 from pathlib import Path
 from types import SimpleNamespace
@@ -157,6 +159,26 @@ def test_place_rungs_row_and_columns():
     assert dirs == {"r1": ("x", "u"), "sw": ("y", "x"), "r2": ("v", "y")}
 
 
+def test_place_rungs_pin_side_follows_the_left_port_half():
+    """A rung's control pin goes towards the half that holds the intent's left port (half 0 of ctx._r7_halves): the
+    delivered drawing's left once the final mirror decision has put that port on its side; 'L' without halves."""
+    from probe.m3.place import place_rungs
+    ctx = _placed_ctx()
+    row = {"a1": 0, "b1": 0, "a2": 1, "b2": 1}
+    col = {"a1": 0, "b1": 6, "a2": 0, "b2": 6}
+    sides = {}
+    place_rungs(ctx, dict(row), dict(col), {d: 0 for d in row}, sides=sides)
+    assert sides == {"r1": "L", "sw": "L", "r2": "L"}             # no halves: left as composed
+    ctx._r7_halves = {"a1": 1, "a2": 1, "b1": 0, "b2": 0}          # the left port is on the b half, drawn right here
+    sides = {}
+    place_rungs(ctx, dict(row), dict(col), {d: 0 for d in row}, sides=sides)
+    assert sides == {"r1": "R", "sw": "R", "r2": "R"}
+    col = {"a1": 6, "b1": 0, "a2": 6, "b2": 0}                      # the b half drawn left: the pins go left
+    sides = {}
+    place_rungs(ctx, dict(row), dict(col), {d: 0 for d in row}, sides=sides)
+    assert sides == {"r1": "L", "sw": "L", "r2": "L"}
+
+
 def test_shrink_freed_columns():
     """Columns the rung members leave empty shrink to one gap column, but never inside a mirror pair's span (the pair
     would lose its axis)."""
@@ -200,20 +222,19 @@ def test_choose_symbol_rung_glyphs():
 
 @need
 def test_apply_rungs_and_draw():
-    """apply_rungs leaves the context's hierarchy and orientations alone (the leaves place every other device as
-    before) and records the members' horizontal orientation; with the flag the composition moves each rung into a
-    row of its own, centred between its source pair, and the drawing verifies with horizontal glyphs."""
+    """apply_rungs takes the members out of the stage hierarchy (their own stages dropped) and makes them horizontal;
+    with the flag the composition draws each rung in a row of its own, centred between its source pair, and the
+    drawing verifies with horizontal glyphs."""
     from probe.m3 import hierarchy as H
     from probe.m3.drawing import draw
     from probe.m3.place import make_state, placement
     plain = _r5("cdb_wl_linear_equalizer_2_switches")
     ctx = _r5("cdb_wl_linear_equalizer_2_switches", rungs=True)
     mem = {"Rs1", "MN10", "Rs2", "Cs1", "MN11", "Cs2"}
-    assert ctx.h.stage_of == plain.h.stage_of and ctx.h.relations == plain.h.relations
-    assert {d: (i.upper, i.lower, i.vertical) for d, i in ctx.infos.items()} == \
-        {d: (i.upper, i.lower, i.vertical) for d, i in plain.infos.items()}
+    assert not mem & set(ctx.h.stage_of) and not mem & set(ctx.h.relations)
+    assert set(plain.h.stage_of) - mem == set(ctx.h.stage_of) and len(ctx.h.stage_ids) == 2   # MN11's stage gone
     ri = ctx._r7_rung_infos
-    assert set(ri) == mem and all(not i.vertical and not i.flippable for i in ri.values())
+    assert set(ri) == mem and all(not i.vertical and not i.flippable and ctx.infos[m] is i for m, i in ri.items())
     assert (ri["Rs1"].upper, ri["MN10"].upper, ri["Rs2"].lower) == ("n2", "n21", "n3")
     cfg = replace(ctx.cfg, rungs=True, rail_bus=True, port_outward=True, glyphs=True, mirror_face=True,
                   coaxial=True, port_bar=True, label_port="keep", port_tap=True)
@@ -222,7 +243,7 @@ def test_apply_rungs_and_draw():
     assert {pl.row["Rs1"], pl.row["MN10"], pl.row["Rs2"]} == {pl.row["MN10"]}
     assert pl.row["MN01"] < pl.row["MN10"] < pl.row["MN11"] < pl.row["MN04"]
     assert pl.col["Rs1"] + pl.col["Rs2"] == 2 * pl.col["MN10"] == pl.col["MN04"] + pl.col["MN06"]
-    assert pl.info["MN10"] is ri["MN10"] and ctx.infos["MN10"].vertical
+    assert pl.info["MN10"] is ri["MN10"]
     sch, rung, ok, _ = draw(ctx, pl, frozenset(), cfg)
     assert ok and rung == 0
     syms = {i.dev: i.sym.name for i in sch.insts.values() if i.role == "device"}
@@ -234,22 +255,88 @@ def test_apply_rungs_and_draw():
     port = next(i for i in sch.insts.values() if i.role == "port" and i.net == "s0")
     px, py = port.pin_xy("t")
     assert px < gx and py < gy
-    # flag off: the same state composes as before - no rung row, the leaves' slots
+    # the leaves keep the rung's row free between the input stack and the tails (the source pairs below the nodes)
+    from probe.m3.place import rung_gaps
+    assert rung_gaps(ctx, set(pl.row)) == ()                     # no source pair above n2 / n3 here
+    cmp_ = _r5("cdb_lfa_comparator_clocked", rungs=True)
+    assert set(rung_gaps(cmp_, {d.name for d in cmp_.c.devices})) == {(t, b) for t in ("M0", "M1")
+                                                                     for b in ("M11", "M12", "M4", "M2")}
+    # flag off: no rung row (the context's rung members are then placed as relation devices)
     pl0, _, _ = placement(ctx, st, replace(cfg, rungs=False))
-    pl1, _, _ = placement(plain, make_state(plain, H.decorate(plain.z.ZS, plain, plain.side_fn), plain.pairs0,
-                                            plain.seed_block, plain.cache, cfg), replace(cfg, rungs=False))
-    assert not getattr(pl0, "rung_dirs", None) and (pl0.row, pl0.col) == (pl1.row, pl1.col)
+    assert not getattr(pl0, "rung_dirs", None)
 
-    def order(p, k):                          # the relative order (<, =, >) of two devices' rows / columns
-        return (p.row[k[0]] > p.row[k[1]]) - (p.row[k[0]] < p.row[k[1]]), \
-            (p.col[k[0]] > p.col[k[1]]) - (p.col[k[0]] < p.col[k[1]])
-    others = sorted(set(pl0.row) - mem)
-    keys = [(a, b) for i, a in enumerate(others) for b in others[i + 1:]]
-    assert all(order(pl, k) == order(pl0, k) for k in keys)     # every other device keeps its place
+
+@need
+def test_rung_switch_bulk_in_the_xschem_netlist():
+    """The horizontal 3-terminal switch glyph (sw_nmos3_h, implied bulk) is no stock xschem shape: its generated symbol
+    gets a bulk pin joined to the bulk net by a label (as the stock 3-terminal glyphs), so the xschem netlist line has
+    four nodes; before, the bulk was lost (Netgen MISMATCH, ngspice DIFFERENT on the rung drawings)."""
+    import os
+    import shutil
+    import tempfile
+
+    from n2s.eda.xschem import run_xschem, write_bundle, write_sch
+    from n2s.extract import extract
+    from probe.m3 import hierarchy as H
+    from probe.m3.drawing import draw
+    from probe.m3.place import make_state, placement
+    ctx = _r5("cdb_wl_linear_equalizer_2_switches", rungs=True)
+    cfg = replace(ctx.cfg, rungs=True, rail_bus=True, port_outward=True, glyphs=True, mirror_face=True,
+                  coaxial=True, port_bar=True, label_port="keep", port_tap=True)
+    st = make_state(ctx, H.decorate(ctx.z.ZS, ctx, ctx.side_fn), ctx.pairs0, ctx.seed_block, ctx.cache, cfg)
+    pl, _, _ = placement(ctx, st, cfg)
+    sch, _, ok, _ = draw(ctx, pl, frozenset(), cfg)
+    assert ok and {i.sym.name for i in sch.insts.values() if i.dev in ("MN10", "MN11")} == {"sw_nmos3_h"}
+    ext, _ = extract(sch)
+    text = write_sch(sch, ext)
+    import re
+    assert re.search(r"C \{n2s_sw_nmos3_h\.sym\} [^\n]*name=MN10", text)      # its own generated symbol
+    assert len(re.findall(r"C \{devices/lab_pin\.sym\} [^\n]*name=lb\d* lab=vgnd", text)) >= 2   # bulk labels
+    exe = os.environ.get("N2S_XSCHEM") or shutil.which("xschem")
+    if not exe or not os.path.exists(exe):
+        pytest.skip("xschem not installed")
+    with tempfile.TemporaryDirectory() as td:
+        net = run_xschem(write_bundle(sch, ext, os.path.join(td, "b")), lvs=True)
+    lines = {ln.split()[0]: ln.split() for ln in net.splitlines() if ln.startswith("MN1")}
+    assert (lines["MN10"][2], lines["MN10"][4], lines["MN10"][5]) == ("s0", "vgnd", "nmos")      # d g s b model
+    assert (lines["MN11"][2], lines["MN11"][4], lines["MN11"][5]) == ("s1", "vgnd", "nmos")
+
+
+@need
+def test_blockside_orients_the_core_of_a_block_beside_drawing():
+    """A block-beside drawing (gate glyphs right of the transistor core) is never mirrored at the end, so its core is
+    mirrored when that puts the intent's left / right ports on their sides (VINP left of VINN); the gates keep their
+    place and every core glyph flips with it."""
+    from n2s.intent import rule_intent
+    from n2s.logic_template import block_beside
+    from probe.m3 import hierarchy as H
+    from probe.m3.designer_search import core_side_vote, mirror_core
+    from probe.m3.place import make_state, placement
+    ctx = _r5("cdb_lfa_comparator_clocked", rungs=True)
+    it = rule_intent(ctx, "r5")
+    cfg = replace(ctx.cfg, rungs=True, rail_bus=True, port_outward=True, glyphs=True, mirror_face=True,
+                  coaxial=True, port_bar=True, label_port="keep", port_tap=True)
+    st = make_state(ctx, H.decorate(ctx.z.ZS, ctx, ctx.side_fn), ctx.pairs0, ctx.seed_block, ctx.cache, cfg)
+    pl0, _, _ = placement(ctx, st, cfg)
+    pl = block_beside(ctx, pl0)
+    v = core_side_vote(ctx, pl, it)
+    lp = next(n for n in ("VINP", "VINN") if it.port_sides.get(n) == "left")
+    dl, dr = ("M0", "M1") if lp == "VINP" else ("M1", "M0")         # the device of the left port should be left
+    want = 1 if pl.col[dl] > pl.col[dr] else -1
+    assert v == want
+    before = (dict(pl.col), dict(pl.flipH), dict(pl.rung_dirs))
+    mirror_core(ctx, pl)
+    assert core_side_vote(ctx, pl, it) == -want
+    core = [d for d in before[0] if d not in ("I0", "I1")]
+    lo, hi = min(before[0][d] for d in core), max(before[0][d] for d in core)
+    assert all(pl.col[d] == lo + hi - before[0][d] and bool(pl.flipH.get(d)) != bool(before[1].get(d)) for d in core)
+    assert all(pl.col[g] == before[0][g] and pl.flipH.get(g) == before[1].get(g) for g in ("I0", "I1"))
+    assert pl.rung_dirs == {d: (b, a) for d, (a, b) in before[2].items()}
 
 
 def test_runner_flag_plumbing():
     import r4_run_designer as R
     from probe.m3.config import ProbeConfig
-    assert ProbeConfig().rungs is False
-    assert "rungs" not in R.R7_FLAGS                 # a candidate flag (gate pending)
+    assert ProbeConfig().rungs is False and ProbeConfig().block_side is False
+    assert "rungs" not in R.R7_FLAGS and "blockside" not in R.R7_FLAGS     # candidate flags (gate pending)
+    assert "rungs" in R.__doc__ and "blockside" in R.__doc__

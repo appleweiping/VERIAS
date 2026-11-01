@@ -741,10 +741,12 @@ def realize(c: Circuit, pl: Placement, st: Structures, label_nets=(), port_nets=
         if rg and len(rg) == len(ts) and rep.ports != "label":
             # round 7 (rungs): the control pin of a switch across the axis stands above-left of its gate (the official
             # equalisers: s0 / s1 above-left of their switches, a wire right and down to the gate), else right above
-            # it - never beside the gate on the channel's line
+            # it - never beside the gate on the channel's line. 'Left' is the side that the final mirror decision
+            # turns left (Placement.rung_pin_side: the half of the intent's left port)
             anchor = min(rg, key=lambda t: (t.cell[0], t.cell[1]))
             psym = LIB[PORT_DIR.get(port_dir.get(net), "port")]
-            pinst = _place_port(sch, anchor, net, "L", blocked, avoid(net), sym=psym, dys=(-40, -60, -80))
+            pside = (getattr(pl, "rung_pin_side", None) or {}).get(str(anchor.owner[1])[4:], "L")
+            pinst = _place_port(sch, anchor, net, pside, blocked, avoid(net), sym=psym, dys=(-40, -60, -80))
             if pinst is None:
                 pinst = _place_port(sch, anchor, net, "U", blocked, avoid(net), sym=LIB["port_up"])
             if pinst is not None:
