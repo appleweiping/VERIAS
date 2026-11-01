@@ -66,7 +66,9 @@ Not added: the cascode pair (CP) row - no ALIGN revision has a template with two
   frequency analog/OTA_topologies/generator/OTA/` (auCdl): `fully_differential_pmos` (5 MOS, exact), `single_ended`
   (5 MOS, exact), `single_ended_cascode_pmos` (11 MOS, exact); six more cells near (unwired bulk loops, swapped output
   labels) or mismatched. Slides 17 and 23 also draw the current mirror and the differential pair (second drawings of
-  prim_cm / prim_dp). Re-traced by a second agent (workflow r6-verify-critic-pairs). Not copied into the repository
+  prim_cm / prim_dp). Re-traced by a second agent (workflow r6-verify-critic-pairs): all five exact (the slide
+  pairs differ only in pin names / size marks; extraction `pdfimages -f 15 -l 15 -png doc.pdf`, images i-007, i-016,
+  i-028; doc.pdf blob 2d4579fb). Not copied into the repository
   because the Website repository carries no license (ALIGN-public and 2019-01-ALIGN are BSD-3-Clause); to be added on
   the user's decision. Note for building them: auCdl writes `*.GLOBAL gnd!` followed by an uncommented `+ vdd!`
   continuation, which a SPICE reader joins to the preceding `.PARAM`; the recipe must comment that continuation out.

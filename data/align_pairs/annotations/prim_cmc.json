@@ -1,0 +1,208 @@
+{
+ "circuit": "prim_cmc",
+ "image": "data/align_pairs/prim_cmc/official.png",
+ "netlist": "data/align_pairs/inputs/prim_cmc.sp",
+ "image_px": [
+  195,
+  103
+ ],
+ "coordinate_convention": "pixels, origin top-left, y grows downward",
+ "devices": [
+  {
+   "drawn_name": null,
+   "netlist_name": "M1",
+   "netlist_kind": "nmos",
+   "glyph": "mos_transistor",
+   "absorbed_into": null,
+   "center": [
+    40.7,
+    56.3
+   ],
+   "bbox": [
+    3.2,
+    34.1,
+    49.3,
+    78.6
+   ],
+   "gate_side": "right",
+   "source_toward": "down",
+   "label_side": null,
+   "note": "Left symbol: the 3-terminal MOS glyph of the table mirrored left/right, without polarity mark, arrow or bubble (gate plate x=47.7, y 34.4-77.3, right of the channel line x=33.7, y 34.0-78.7). Drain elbow y=35.7 from the channel top left to the outer lead line x=4.8, then up to the free end (4.8,2.3) = DA stub (33.4 px above the elbow); source elbow y=76.9 from the channel bottom left to the lead line, then down to the free end (4.8,98.3) = SA stub (21.4 px below the elbow). The lead line is interrupted between the two elbows (no stroke for y 38-74), so the drain and source leads are separate. Gate: the right side of the plate is the left end of the common gate line y=56.3, which runs straight right to the M2 gate plate (net G, no pin). Mapped to M1 (d=DA, g=G, s=SA, b=SA): side A of the pair by the reading order of the template (left half = A, see topology_differences); top lead = drain by the drain-up convention of the table (both leads end free, so connectivity cannot tell drain from source here). Bulk not drawn (netlist bulk = SA)."
+  },
+  {
+   "drawn_name": null,
+   "netlist_name": "M2",
+   "netlist_kind": "nmos",
+   "glyph": "mos_transistor",
+   "absorbed_into": null,
+   "center": [
+    153.9,
+    56.3
+   ],
+   "bbox": [
+    144.9,
+    34.1,
+    191.0,
+    78.6
+   ],
+   "gate_side": "left",
+   "source_toward": "down",
+   "label_side": null,
+   "note": "Right symbol: the unmirrored 3-terminal MOS glyph of the table (gate plate x=146.5, y 34.4-77.3, left of the channel line x=161.3, y 33.9-78.9), mirror image of M1 about x~97.1-97.5. Drain elbow y=35.7 from the channel top right to the outer lead line x=189.4, then up to the free end (189.4,2.3) = DB stub; source elbow y=76.9 to the lead line, then down to the free end (189.4,98.3) = SB stub; the lead line is interrupted between the elbows (no stroke for y 38-74). Gate: the left side of the plate is the right end of the common gate line y=56.3 from M1 (only a ~0.3 px cap nub of the gate line shows right of the plate at x~148.4, nothing beyond). Mapped to M2 (d=DB, g=G, s=SB, b=SB): side B of the pair, drain up as for M1. Bulk not drawn (netlist bulk = SB)."
+  }
+ ],
+ "abstract_symbols": [],
+ "external_elements": [],
+ "ports": [
+  {
+   "net": "DA",
+   "side": "top",
+   "anchor": [
+    4.8,
+    2.3
+   ],
+   "drawn_as": "pin_stub",
+   "declared_port": true,
+   "text_center": null,
+   "stub_points": "up",
+   "note": "Free upper end (round cap) of the M1 drain lead x=4.8 (y 2.3-35.7, 33.4 px above the drain-elbow corner (4.8,35.7)) at the top-left corner of the drawing. Declared port DA of CMC_S_NMOS (drain of side A). Same height as DB (mirror image). Unlabelled. The tip lies 4 px below the table rule (primitives.png y 58.3 vs rule centre 54.2) with a white pixel row in between: a drawn lead end, not a crop clip."
+  },
+  {
+   "net": "DB",
+   "side": "top",
+   "anchor": [
+    189.4,
+    2.3
+   ],
+   "drawn_as": "pin_stub",
+   "declared_port": true,
+   "text_center": null,
+   "stub_points": "up",
+   "note": "Free upper end (round cap) of the M2 drain lead x=189.4 (y 2.3-35.7) at the top-right corner; mirror of DA (lead lines 4.84/189.35 about x~97.1) at the same height. Declared port DB (drain of side B). Unlabelled."
+  },
+  {
+   "net": "SA",
+   "side": "bottom",
+   "anchor": [
+    4.8,
+    98.3
+   ],
+   "drawn_as": "pin_stub",
+   "declared_port": true,
+   "text_center": null,
+   "stub_points": "down",
+   "note": "Free lower end (round cap) of the M1 source lead x=4.8 (y 76.9-98.3, 21.4 px below the source-elbow corner (4.8,76.9)) at the bottom-left corner, directly below DA on the same lead line. Declared port SA (source of side A; the netlist also ties the M1 bulk to SA, not drawn). Unlabelled. The source stubs are 12 px shorter than the drain stubs, so the cell is top/bottom symmetric only in its symbol core (elbows 35.7/76.9 about the gate line 56.3), not in its stubs."
+  },
+  {
+   "net": "SB",
+   "side": "bottom",
+   "anchor": [
+    189.4,
+    98.3
+   ],
+   "drawn_as": "pin_stub",
+   "declared_port": true,
+   "text_center": null,
+   "stub_points": "down",
+   "note": "Free lower end (round cap) of the M2 source lead x=189.4 (y 76.9-98.3) at the bottom-right corner, directly below DB; mirror of SA at the same height. Declared port SB (source of side B; M2 bulk tied to SB, not drawn). Unlabelled."
+  },
+  {
+   "net": "G",
+   "side": "interior",
+   "anchor": [
+    97.1,
+    56.3
+   ],
+   "drawn_as": "none",
+   "declared_port": true,
+   "text_center": null,
+   "stub_points": null,
+   "note": "Declared port G without a drawn pin: the common gate is the straight gate line y=56.3 between the two gate plates (visible x 49.3-144.9), with no free end, stub, tee, junction dot, label or glyph. Anchor = midpoint of the visible gate line, on the symmetry axis at the centre of the drawing (for the overlay only). drawn_as none, so load_reference does not read it as a pin-stub port. Same convention as the undrawn common source S of the DP, CM and CMC_S cells of the table."
+  }
+ ],
+ "rails": [],
+ "net_presentation": [
+  {
+   "net": "DA",
+   "style": "wire",
+   "note": "M1 drain elbow y=35.7 from the channel top (33.7,35.7) left to the corner (4.8,35.7), then up the outer lead line x=4.8 to the free end (4.8,2.3). Unlabelled, no junction dot."
+  },
+  {
+   "net": "DB",
+   "style": "wire",
+   "note": "M2 drain elbow y=35.7 from the channel top (161.3,35.7) right to the corner (189.4,35.7), then up x=189.4 to the free end (189.4,2.3). Unlabelled; mirror of DA."
+  },
+  {
+   "net": "SA",
+   "style": "wire",
+   "note": "M1 source elbow y=76.9 from the channel bottom (33.7,76.9) left to the corner (4.8,76.9), then down x=4.8 to the free end (4.8,98.3). Unlabelled; the body tie (b=SA) is not drawn. The lead line x=4.8 has no stroke between the two elbows (y 38-74), so DA and SA are separate leads."
+  },
+  {
+   "net": "SB",
+   "style": "wire",
+   "note": "M2 source elbow y=76.9 from the channel bottom (161.3,76.9) right to the corner (189.4,76.9), then down x=189.4 to the free end (189.4,98.3). Unlabelled; mirror of SA (body tie b=SB not drawn)."
+  },
+  {
+   "net": "G",
+   "style": "wire",
+   "note": "One straight gate line y=56.3 joining the M1 gate plate (x=47.7) and the M2 gate plate (x=146.5) across the symmetry axis (visible x 49.3-144.9 between the plates); no free end, stub, tee, junction dot or label. The two plates and the gate line form one stroke component (x 46-149, y 34-78), separate from the two S/D components (x 3-36 and 159-191, y 2-99)."
+  }
+ ],
+ "symmetry": [
+  {
+   "axis": "vertical",
+   "coord": 97.3,
+   "pairs": [
+    [
+     "M1",
+     "M2"
+    ]
+   ],
+   "self_symmetric": [],
+   "note": "The cell is a left/right mirror image about x~97.1-97.5: S/D lead lines 4.84/189.35 and gate plates 47.69/146.52 reflect about 97.10, channels 33.68/161.34 about 97.51, centres 40.7/153.9 about 97.3 (coord). The M1 glyph is 0.8 px narrower between plate and channel (14.0 vs 14.8 px) and 0.8 px wider between channel and lead line (28.8 vs 28.0 px), a drawing imperfection. Drain elbows y=35.7, source elbows y=76.9, stub tips y=2.3 (top) and 98.3 (bottom) and the gate line y=56.3 are shared by both halves. Gates face the axis (M1 right, M2 left) and are joined by one straight gate line across it; the S/D lead lines are outermost; drains up and sources down on both. Nets map DA<->DB and SA<->SB, G onto itself, as the template constraints of the generation input state (SymmetricBlocks [[M1, M2]], SymmetricNets DA/DB and SA/SB, all direction 'V'). The gate line (net G) is self-symmetric but is a wire, so self_symmetric is empty."
+  }
+ ],
+ "rows": [
+  [
+   "M1",
+   "M2"
+  ]
+ ],
+ "columns": [
+  [
+   "M1"
+  ],
+  [
+   "M2"
+  ]
+ ],
+ "groups": [
+  {
+   "name": "Differential load (common-gate pair)",
+   "function": "Two matched NMOS with a common gate G and separate drains DA/DB and sources SA/SB (template CMC_S_NMOS, the figure's 'Differential load (CMC)'): one device per half of a differential path, both biased by the shared gate G. Drawn side by side as mirror images with the gates facing each other on one horizontal gate line, the drain leads rising to the top corners and the source leads dropping to the bottom corners.",
+   "devices": [
+    "M1",
+    "M2"
+   ],
+   "drawn_box": false
+  }
+ ],
+ "signal_flow": {
+  "inputs_side": "none drawn: the common gate G (bias) has no pin; it is the gate line y=56.3 between the two devices at mid-height, crossing the symmetry axis.",
+  "outputs_side": "corners: the drains DA (4.8,2.3) and DB (189.4,2.3) leave upward at the top-left and top-right corners, the sources SA (4.8,98.3) and SB (189.4,98.3) downward at the bottom corners, all on the outer lead lines (x 4.8 and 189.4).",
+  "direction": "top-to-bottom per half (drain stub up, source stub down); left half = side A (M1), right half = side B (M2), joined only by the gate line",
+  "notes": "Two mirror-image MOS glyphs side by side on one row (M1 left, M2 right, centres y=56.3, 113.2 px apart), gates facing the axis x~97.3 and joined by the straight gate line y=56.3, S/D lead lines at the outer edges (x 4.8 and 189.4). Each lead line carries two free stubs: the drain up to the top corner (33.4 px) and the source down to the bottom corner (21.4 px), with no stroke between the elbows. Unlike the CMC_S cell of the next row, the bottom leads are not joined (separate sources). Drawing extent x 3.2-191.0, y 0.7-99.9 (stroke edges); no rails, labels, junction dots or wire crossings."
+ },
+ "topology_differences": [
+  "No connectivity mismatch: both devices of the generation input CMC_S_NMOS are drawn once; traced terminals: M1 g=G (common gate line), d=DA (top-left stub), s=SA (bottom-left stub); M2 g=G, d=DB (top-right stub), s=SB (bottom-right stub). No wire crossings, tees or dots.",
+  "Template naming: the figure's row label is 'Differential load (CMC)' and the drawn connectivity (separate sources, five ports DA DB SA SB G) is that of today's CMC_S_NMOS (8d3cc2e), our input. The figure uses the pre-2021 template names (refine-logs/round6/PAIRS.md: 2020 CMC_NMOS = today's CMC_S_NMOS); today's CMC_NMOS (common source S, ports DA DB G S) is the next row 'Current mirror load (CMC_S)', drawn with the two bottom leads joined (pair prim_cmc_s).",
+  "Bulk not drawn (3-terminal glyphs): CMC_S_NMOS ties each bulk to its own source (M1 b=SA, M2 b=SB), the variant that matches a 3-terminal drawing; CMC_S_NMOS_B of the same template file adds a bulk port B that the drawing does not show.",
+  "Polarity not drawn (no arrow, bubble or mark): the row stands for the NMOS and PMOS templates alike. Our input uses the NMOS template (kind nmos): consistent, but not checkable from the drawing.",
+  "Drain and source are not identified by connectivity in this cell: both leads of each device end free (DA/SA and DB/SB are all ports) and the symbol core is top/bottom symmetric about the gate line. Drain up / source down (source_toward down) follows the convention of the table: the next row (CMC_S, the same glyph pair) joins the two bottom leads as the common source, and the DP, CM, DCL and Switch cells also put the drain on top. A drawing with SA/SB on top is electrically identical.",
+  "A/B assignment: the drawing is unlabelled and mirror-symmetric, so mapping M1/DA/SA to the left half and M2/DB/SB to the right half follows the reading order of the template (ports DA DB SA SB G, pair [M1, M2]); the swapped assignment is equally consistent with the drawing (DF scores a drawing and its mirror image).",
+  "The declared port G has no pin end: the common gate appears only as the closed gate line between the two gate plates (ports: drawn_as none). The other four declared ports are free lead ends: DA and DB top, SA and SB bottom.",
+  "Fully unlabelled: no instance names, net or pin names, and no parameters (w=w, l=90n)."
+ ],
+ "confidence_notes": [],
+ "provenance": "round 6: new annotation (single annotator, Claude subagent, from pixel scans and grid crops; no second annotator / adjudication); image data/align_pairs/prim_cmc/official.png = crop of primitives.png row 'Differential load (CMC)', Schematic column (ALIGN-public 8d3cc2e, docs/sphinx_docs/source/images/primitives.png, crop box [926,56,1121,159])."
+}
