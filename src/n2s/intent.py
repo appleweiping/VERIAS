@@ -47,6 +47,7 @@ class Intent:
     axis_per_pair: bool = False                         # round 7: axis_excess counted per pair off the main axis
     ends_free: bool = False                             # round 7: a passive pair mirrored with swapped ends counts
     aspect_glyph: bool = False                          # round 7 (R5): aspect of the composition (flip-free, no wires)
+    quads: list = field(default_factory=list)           # round 7 (rf R4): [[P1, P2], ...] commutating quads (nested axes)
 
     def group_of(self) -> dict:
         return {d: g["id"] for g in self.groups for d in g["devices"]}
@@ -604,7 +605,8 @@ def rule_intent(ctx, conventions: str = "r4") -> Intent:
             it.relations.append([a, "above", b])
     for a, b in zip(reps, reps[1:]):             # round 7 (R2): replica cells left to right in drawing order
         it.relations.append([a, "left_of", b])
-    core = [s for s in h.stage_ids if h.units[s].role not in ("bias", "reference")]
+    # round 7 (rf R7): the auxiliary block of inert devices (role 'aux', flag gatenet only) is no core stage
+    core = [s for s in h.stage_ids if h.units[s].role not in ("bias", "reference", "aux")]
     if reps:                                    # round 7 (R2): the bias / reference block left of the first replica
         core = reps[:1] + [s for s in core if s != reps[0]]
     for s in h.stage_ids:
@@ -692,6 +694,38 @@ def series_stacks(ctx) -> list:
         t, b = above[net], below.get(net, [])
         if len(t) == 1 and len(b) == 1 and t[0] != b[0]:
             out.append([t[0], b[0]])
+    return out
+
+
+def cross_half_gate_nets(ctx) -> list:
+    """Round 7 (rf R6, flag splitlabels; official drawings: an LO phase of a commutating quad, an injection gate split
+    across the two tank halves are drawn as open labelled gate stubs): [net, ...] - a non-rail gate net that no
+    transistor channel drives, on the gates of exactly two MOS that are not mirror partners of each other, each a
+    member of a mirror pair of the context, whose drains are the two nodes of one differential pair (detect's net
+    map swaps them)."""
+    from .mirror_pairs import context_refuse, detect
+    rails = set(ctx.rm.supply) | set(ctx.rm.ground)
+    det = detect(ctx.c, rails, getattr(ctx, "_r5_roles", None), r7=getattr(ctx, "_r7_pairs", False),
+                 refuse=context_refuse(ctx))
+    sigma = det["sigma"]
+    pairs = {tuple(sorted(p)) for p in ctx.pairs0.all_pairs()}
+    paired = {d for p in pairs for d in p}
+    driven = {n for d in ctx.c.devices for r, n in d.pins.items()
+              if (d.kind in ("nmos", "pmos") and r in ("d", "s")) or (d.kind in ("npn", "pnp") and r in ("c", "e"))}
+    gates = {}
+    for d in ctx.c.devices:
+        if d.kind in ("nmos", "pmos") and d.pins.get("g") is not None:
+            gates.setdefault(d.pins["g"], []).append(d)
+    out = []
+    for g, ds in sorted(gates.items()):
+        if len(ds) != 2 or g in rails or g in driven or g == "0":
+            continue
+        x, y = ds
+        if tuple(sorted((x.name, y.name))) in pairs or x.name not in paired or y.name not in paired:
+            continue
+        dx, dy = x.pins.get("d"), y.pins.get("d")
+        if dx is not None and dy is not None and dx != dy and sigma.get(dx) == dy:
+            out.append(g)
     return out
 
 

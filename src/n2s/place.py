@@ -164,12 +164,14 @@ def _net_levels(c: Circuit, oriented, roles=None):
     return lvl
 
 
-def analyze_devices(c: Circuit, roles=None, order=None):
+def analyze_devices(c: Circuit, roles=None, order=None, extra_edges=()):
     """DevInfo per device and net levels. `roles` (RoleMap) replaces the name-based rail test; `order` (device names)
-    fixes the iteration order (canonical order in profile 'r3'); both None = round 2."""
+    fixes the iteration order (canonical order in profile 'r3'); both None = round 2.
+    extra_edges (round 7, rf R5): further (upper net, lower net) current-flow edges - a supply-to-node passive chain
+    (n2s.mirror_pairs.chain_edges) - so its members get levels and stand vertical along the chain; () = as before."""
     devs = c.devices if order is None else [d for d in sorted(c.devices, key=_order_key(order))]
     infos = {}
-    oriented = []
+    oriented = list(extra_edges)
     for d in devs:
         ul = upper_lower(d)
         if ul is not None:

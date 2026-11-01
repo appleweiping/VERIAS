@@ -50,9 +50,13 @@ def _port_pairs(c, fixed, roles=None):
     return out
 
 
-def detect(c, rails=(), roles=None, r7=False) -> dict:
+def detect(c, rails=(), roles=None, r7=False, seed=None, refuse=None) -> dict:
     """r7 (round 7): sizes compared by canonical signature (`_sig(canon=True)`), and partnership also crosses to the
-    single transistor of ANY kind on each partner's private drain node (a cascode / load above an input pair)."""
+    single transistor of ANY kind on each partner's private drain node (a cascode / load above an input pair).
+    seed (round 7, rf R4): {"sigma": {net: net}, "pairs": [(a, b)]} known before propagation (a commutating quad's
+    main-axis map: tails swapped, outputs swapped, gate nets fixed, same-gate switches paired); None = as before.
+    refuse (round 7, rf R5): a predicate (d, e) -> True for device pairs that are never partners (passive chains of
+    different length); None = as before."""
     devs = [d for d in c.devices if d.pins]
     sig = (lambda d: _sig(d, canon=True)) if r7 else _sig
     ports = {p.name for p in (getattr(c.interface, "ports", None) or [])}
@@ -61,6 +65,9 @@ def detect(c, rails=(), roles=None, r7=False) -> dict:
     sigma = {n: n for n in fixed}
     for a, b in seeds:
         sigma[a], sigma[b] = b, a
+    if seed:                 # round 7 (rf R4): the quad's map (a fixed net is its own image, no evidence)
+        for x, y in (seed.get("sigma") or {}).items():
+            sigma[x], sigma[y] = y, x
     roles = roles or {}
     for n in ports:          # clock / bias / rail ports are their own image; other pins are learned by propagation
         if roles.get(n) in ("clock", "bias", "supply", "ground") or (not roles and n not in {x for ab in seeds for x in ab}):
@@ -114,6 +121,8 @@ def detect(c, rails=(), roles=None, r7=False) -> dict:
         return out
 
     paired = {}
+    for a, b in (seed or {}).get("pairs", ()):     # round 7 (rf R4): partners known from the quad
+        paired[a], paired[b] = b, a
     while True:
         best = None
         for d in devs:
@@ -121,7 +130,7 @@ def detect(c, rails=(), roles=None, r7=False) -> dict:
                 continue
             cands = []
             for e in devs:
-                if (e.name in paired) or sig(e) != sig(d):
+                if (e.name in paired) or sig(e) != sig(d) or (refuse is not None and refuse(d, e)):
                     continue
                 for new, known in options(d, e):
                     if known > 0:
@@ -164,7 +173,8 @@ def detect(c, rails=(), roles=None, r7=False) -> dict:
         for a, b in sorted({tuple(sorted((a, b))) for a, b in paired.items() if a != b}):
             ma, mb = series_mates(a, b), series_mates(b, a)
             if (len(ma) == 1 and len(mb) == 1 and ma[0] != mb[0] and sig(by[ma[0]]) == sig(by[mb[0]])
-                    and ma[0] not in paired and mb[0] not in paired):
+                    and ma[0] not in paired and mb[0] not in paired
+                    and not (refuse is not None and refuse(by[ma[0]], by[mb[0]]))):    # round 7 (rf R5)
                 paired[ma[0]], paired[mb[0]] = mb[0], ma[0]
                 grown = True
     if r7:
@@ -194,13 +204,20 @@ def detect(c, rails=(), roles=None, r7=False) -> dict:
     return {"pairs": pairs, "axis": axis, "sigma": sigma, "seeds": seeds}
 
 
+def context_refuse(ctx):
+    """Round 7 (rf R5): the partner refusal of the context's passive chains (flag chains), else None."""
+    chains = getattr(ctx, "_r7_chains", None)
+    return chain_refuse(chains, ctx.c) if chains else None
+
+
 def add_to_context(ctx) -> list:
     """Round 5: add detected mirror pairs that the recognizer did not accept as soft pairs of the context's default
     PairSet, each joining the axis group that shares the most nets with it (one axis per group). Returns the added
     pairs. Hard pairs and existing soft pairs are never changed."""
     from probe.m3.roles import PairSet
     roles = getattr(ctx, "_r5_roles", None)
-    det = detect(ctx.c, set(ctx.rm.supply) | set(ctx.rm.ground), roles, r7=getattr(ctx, "_r7_pairs", False))
+    det = detect(ctx.c, set(ctx.rm.supply) | set(ctx.rm.ground), roles, r7=getattr(ctx, "_r7_pairs", False),
+                 refuse=context_refuse(ctx))
     have = set(ctx.pairs0.hard) | set(ctx.pairs0.soft)
     by = {d.name: d for d in ctx.c.devices}
     rails = set(ctx.rm.supply) | set(ctx.rm.ground)
@@ -503,4 +520,213 @@ def apply_replicas(ctx, cells) -> dict:
             "stages": ctx._r7_replicas, "groups": first}
 
 
-__all__ = ["detect", "add_to_context", "unify_axis_groups", "replica_cells", "apply_replicas"]
+def passive_chains(c, rails=(), ports=None) -> list:
+    """Round 7 (rf R5): supply-to-node passive chains - two or more two-terminal passives in series through private
+    nodes (a non-rail, non-port node whose only terminals, substrate / centre-tap pins aside, are the ends of two
+    chain members) with exactly one rail end. Returns [{"members": [...], "nodes": [rail, n1, ..., end], "rail":
+    rail, "end": end}, ...], members and nodes ordered from the rail end (empty when there is none)."""
+    from .netlist import is_ground, is_supply
+    rails = set(rails) | {"0"}
+    if ports is None:
+        ports = {p.name for p in (getattr(c.interface, "ports", None) or [])}
+
+    def rail(n):
+        return n in rails or is_ground(n) or is_supply(n)
+    two = {d.name: d for d in c.devices if d.kind in SWAP_ENDS and d.pins.get("p") is not None
+           and d.pins.get("n") is not None and d.pins["p"] != d.pins["n"]}
+    terms = {}
+    for d in c.devices:
+        for r, n in d.pins.items():
+            if r not in ("b", "ct"):
+                terms.setdefault(n, []).append((d.name, r))
+    private = {}
+    for n, ts in terms.items():
+        if rail(n) or n in ports or len(ts) != 2:
+            continue
+        (a, ra), (b, rb) = ts
+        if a != b and a in two and b in two and ra in ("p", "n") and rb in ("p", "n"):
+            private[n] = (a, b)
+    adj = {}
+    for n, (a, b) in private.items():
+        adj.setdefault(a, []).append((b, n))
+        adj.setdefault(b, []).append((a, n))
+    out, seen = [], set()
+    for start in sorted(adj):
+        if start in seen:
+            continue
+        comp, stack = set(), [start]
+        while stack:
+            x = stack.pop()
+            if x not in comp:
+                comp.add(x)
+                stack.extend(y for y, _ in adj[x])
+        seen |= comp
+        if any(len(adj[x]) > 2 for x in comp) or sum(len(adj[x]) for x in comp) != 2 * (len(comp) - 1):
+            continue                          # not a simple path
+        ends = [x for x in comp if len(adj[x]) == 1]
+        if len(ends) != 2:
+            continue
+
+        def outer(x):                         # the net of an end member that is not a private node
+            inner = {n for _, n in adj[x]}
+            return next(n for n in (two[x].pins["p"], two[x].pins["n"]) if n not in inner)
+        e0, e1 = outer(ends[0]), outer(ends[1])
+        if rail(e0) == rail(e1):
+            continue                          # exactly one rail end
+        first = ends[0] if rail(e0) else ends[1]
+        members, nodes, prev = [first], [e0 if rail(e0) else e1], None
+        while True:
+            x = members[-1]
+            nxt = [(y, n) for y, n in adj[x] if y != prev]
+            if not nxt:
+                break
+            y, n = nxt[0]
+            nodes.append(n)
+            prev = x
+            members.append(y)
+        nodes.append(e1 if rail(e0) else e0)
+        out.append({"members": members, "nodes": nodes, "rail": nodes[0], "end": nodes[-1]})
+    return out
+
+
+def chain_edges(chains, ground=()) -> list:
+    """Round 7 (rf R5): current-flow edges (upper net, lower net) along each passive chain: from a supply end down to
+    its signal node, from the signal node down to a ground end."""
+    from .netlist import is_ground
+    out = []
+    for ch in chains:
+        ns = ch["nodes"]
+        if ch["rail"] in set(ground) or is_ground(ch["rail"]) or ch["rail"] == "0":
+            ns = ns[::-1]
+        out += list(zip(ns, ns[1:]))
+    return out
+
+
+def chain_refuse(chains, c):
+    """Round 7 (rf R5): predicate (d, e) -> True when two passives are never mirror partners member by member: a chain
+    member and a passive that is not one, or members of chains whose signature sequences differ, or members at
+    different positions of their chains."""
+    by = {d.name: d for d in c.devices}
+    key = {}
+    for ch in chains:
+        sigs = tuple(_sig(by[m], canon=True) for m in ch["members"])
+        for i, m in enumerate(ch["members"]):
+            key[m] = (sigs, i)
+
+    def refuse(d, e):
+        if d.kind not in SWAP_ENDS or e.kind not in SWAP_ENDS or (d.name not in key and e.name not in key):
+            return False
+        return key.get(d.name) != key.get(e.name)
+    return refuse
+
+
+def quads(c, rails=()) -> list:
+    """Round 7 (rf R4): commutating quads (a Gilbert cell's switching core) as [((a1, b1), (a2, b2)), ...] - two
+    source-coupled pairs of one MOS kind and one size (each on its own non-rail tail, different gates, different
+    drains) whose drains are the same two nodes and whose gates are the same two nets, cross-connected: the
+    same-gate device of the second pair has the other drain (parallel pairs are not a quad)."""
+    from .netlist import is_ground, is_supply
+    rails = set(rails) | {"0"}
+
+    def rail(n):
+        return n is None or n in rails or is_ground(n) or is_supply(n)
+    ms = [d for d in c.devices if d.kind in MOS]
+    sc = []
+    for i, a in enumerate(ms):
+        for b in ms[i + 1:]:
+            s = a.pins.get("s")
+            if (a.kind == b.kind and s == b.pins.get("s") and not rail(s) and a.pins.get("g") != b.pins.get("g")
+                    and a.pins.get("d") != b.pins.get("d") and not rail(a.pins.get("d")) and not rail(b.pins.get("d"))
+                    and _sig(a, canon=True)[1:] == _sig(b, canon=True)[1:]):
+                sc.append((a, b))
+    out = []
+    for i, (a1, b1) in enumerate(sc):
+        for a2, b2 in sc[i + 1:]:
+            if (a1.kind != a2.kind or a1.pins["s"] == a2.pins["s"] or {a1.name, b1.name} & {a2.name, b2.name}
+                    or _sig(a1, canon=True)[1:] != _sig(a2, canon=True)[1:]):
+                continue
+            if {a1.pins["d"], b1.pins["d"]} != {a2.pins["d"], b2.pins["d"]}:
+                continue
+            if {a1.pins["g"], b1.pins["g"]} != {a2.pins["g"], b2.pins["g"]}:
+                continue
+            m = a2 if a2.pins["g"] == a1.pins["g"] else b2
+            if m.pins["d"] == a1.pins["d"]:
+                continue                      # parallel pairs, not commutating
+            out.append(((a1.name, b1.name), (a2.name, b2.name)))
+    return out
+
+
+def nest_quads(ctx, it=None) -> list:
+    """Round 7 (rf R4, flag quad; official drawings: a Gilbert cell's two source-coupled pairs side by side in one row,
+    each mirrored about its own local axis with its tail on that axis, the two pairs mirror images of each other about
+    the main axis). For every commutating quad whose two pairs are pairs of the context: the main-axis map (tails
+    swapped, outputs swapped, gate nets fixed, same-gate switches paired) is propagated by `detect(seed=...)`; the
+    pair group holding the quad becomes three groups - G1 = [P1] with P1's tail as its axis device, G2 = [P2] with
+    P2's tail, G0 = the group's other pairs plus the main-axis pairs (soft) - and the main pairs join the context's
+    soft pairs and the intent's pairs. Records ctx._r7_quads [(P1, P2, G0 index)] for the leaf model and
+    it.quads [[P1, P2]] for the objective. Must run after `unify_axis_groups` (which would merge the groups again).
+    Returns the quads nested."""
+    from probe.m3.roles import PairSet
+    rails = set(ctx.rm.supply) | set(ctx.rm.ground)
+    by = {d.name: d for d in ctx.c.devices}
+    norm = lambda p: tuple(sorted(p))   # noqa: E731
+    have = {norm(p) for p in set(ctx.pairs0.hard) | set(ctx.pairs0.soft)}
+    groups = [list(g) for g in (ctx.groups or [])]
+    selfs = {gi: list(v) for gi, v in (ctx.selfs or {}).items()}
+    done, add, quad_rec = [], [], []
+    for P1, P2 in quads(ctx.c, rails):
+        if norm(P1) not in have or norm(P2) not in have:
+            continue
+        gi = next((k for k, g in enumerate(groups) if norm(P1) in {norm(p) for p in g}
+                   and norm(P2) in {norm(p) for p in g}), None)
+        if gi is None:
+            continue
+        a1, b1 = P1
+        g = {by[x].pins["g"]: x for x in P2}
+        ma1, mb1 = g[by[a1].pins["g"]], g[by[b1].pins["g"]]
+        t1, t2 = by[a1].pins["s"], by[P2[0]].pins["s"]
+        seed = {"sigma": {t1: t2, by[a1].pins["d"]: by[b1].pins["d"], by[a1].pins["g"]: by[a1].pins["g"],
+                          by[b1].pins["g"]: by[b1].pins["g"]}, "pairs": [(a1, ma1), (b1, mb1)]}
+        det = detect(ctx.c, rails, getattr(ctx, "_r5_roles", None), r7=getattr(ctx, "_r7_pairs", False), seed=seed,
+                     refuse=context_refuse(ctx))
+        main = [norm(p) for p in det["pairs"]
+                if not any(by[x].kind == "blackbox" or (by[x].kind == "subckt" and len(by[x].pins) > 2) for x in p)]
+        old = [norm(p) for p in groups[gi]]
+        local = {norm(P1), norm(P2)}
+        g0 = [p for p in old if p not in local] + [p for p in main if p not in old and p not in local]
+        tails = []
+        for P, t in ((P1, t1), (P2, t2)):
+            ts = [d.name for d in ctx.c.devices if d.kind in MOS and d.name not in P and d.pins.get("d") == t]
+            tails.append(ts[0] if len(ts) == 1 else None)
+        k1, k2 = len(groups), len(groups) + 1
+        groups[gi] = g0
+        groups += [[norm(P1)], [norm(P2)]]
+        s0 = [d for d in selfs.get(gi, []) if d not in tails and not any(d in p for p in g0)]
+        selfs[gi] = s0
+        if not s0:
+            selfs.pop(gi)
+        for k, t in ((k1, tails[0]), (k2, tails[1])):     # each tail on its pair's local axis
+            if t is not None:
+                selfs[k] = [t]
+        add += [p for p in main if p not in have and p not in add]
+        quad_rec.append((norm(P1), norm(P2), gi))
+        done.append((P1, P2))
+        ctx._r7_quad_sigma = dict(det["sigma"])     # the main-axis net map (for axis devices of other rules)
+    if not done:
+        return []
+    ctx.groups = groups
+    ctx.selfs = selfs
+    if add:
+        ctx.pairs0 = PairSet(ctx.pairs0.hard, frozenset(set(ctx.pairs0.soft) | set(add)),
+                             tuple(ctx.pairs0.edits) + tuple((p, "add", "quad_main") for p in add))
+    ctx._r7_quads = tuple(quad_rec)
+    if it is not None:
+        cur = {norm(p) for p in it.pairs}
+        it.pairs = [list(p) for p in sorted(cur | set(add))]
+        it.quads = [[list(p1), list(p2)] for p1, p2, _ in quad_rec]
+        it.repairs.append("r7: commutating quad(s) nested: " + "; ".join(f"{p1}|{p2}" for p1, p2 in done))
+    return done
+
+
+__all__ = ["detect", "add_to_context", "unify_axis_groups", "replica_cells", "apply_replicas",
+           "passive_chains", "chain_edges", "chain_refuse", "quads", "nest_quads"]

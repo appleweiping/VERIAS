@@ -50,6 +50,11 @@ An arm is `<intent>[+flag...]`:
                                  input pin on that line
           biastee                round 7 (R4 c): a bias-tee resistor of such a column (probe.m3.place.bias_tees) vertical,
                                  its bias pin above (gates above / both sides) or below it, at the drawing's edge
+          stagerow               round 7 (rf R2): same-kind mirror pairs whose drains are the same two nodes drawn in one row
+          splitlabels            round 7 (rf R6): a gate net no channel drives, on two non-partner MOS of the two halves, by labels
+          quad                   round 7 (rf R4): a commutating quad (Gilbert core) drawn as two local pairs side by side, nested axes
+          chains                 round 7 (rf R5): a supply-to-node chain of passives through private nodes is one straight column
+          gatenet                round 7 (rf R7): a gate's coupling / bias passives join its stage; inert devices form a bottom block
 Each job writes <out>/<cid>__<arm-tag>__s<seed>/{row.json, candidates.json, cand_<idx>.drawio, selected.drawio}; the
 selected candidate is cand_<selected_idx>; selected.drawio (round 5) is the delivered drawing after the final left/right
 mirror decision (before round 5 that mirror was not saved and deliverables were exported from cand_<selected_idx>).
@@ -106,6 +111,10 @@ def job(cid: str, arm: str, seed: int, out: str, inputs: str = "") -> dict:
             item["declared_supply"] = topology_supplies(item["circuit"])
         if "outnotrail" in flags:               # round 7: an output port is never inferred as a rail
             item["out_not_rail"] = True
+        if "chains" in flags:                   # round 7 (rf R5): supply-to-node passive chains as straight columns
+            item["passive_chains"] = True
+        if "gatenet" in flags:                  # round 7 (rf R7): gate networks with their stage, inert devices apart
+            item["gate_nets"] = True
         eflags = [f[2:] for f in flags if f.startswith("e:")]
         if eflags:  # E3 engine-component ablation: arrangement_context's config plus one probe flag per component,
             from probe.m3.config import ProbeConfig, with_flags  # applied before the context is built
@@ -159,6 +168,15 @@ def job(cid: str, arm: str, seed: int, out: str, inputs: str = "") -> dict:
             it.aspect_glyph = True
         for _, (where, bias) in sorted(tees.items()):   # round 7 (R4 c): the bias pin's intended side
             it.port_sides[bias] = where
+        if "splitlabels" in flags:              # round 7 (rf R6): cross-half gate nets drawn by labels
+            from n2s.intent import cross_half_gate_nets
+            split = [n for n in cross_half_gate_nets(ctx) if n not in it.label_nets]
+            if split:
+                it.label_nets = sorted(set(it.label_nets) | set(split))
+                it.repairs.append("r7: cross-half gate nets by labels: " + ", ".join(split))
+        if "quad" in flags and "r5" in flags:   # round 7 (rf R4): commutating quads nested (after unify_axis_groups;
+            from n2s.mirror_pairs import nest_quads   # after the split labels, whose partners are the recognizer's)
+            nest_quads(ctx, it)
         # port_bar (2026-10-19, mentor): port terminals stay off gate bars; 'noportbar' reproduces the frozen r4_final run
         r5 = "r5" in flags                      # round 5 (ALIGN review): every round-5 drawing convention on
         # review 2: stacked differential stages share ONE symmetry axis (official drawings) -> coaxial on with r5
@@ -178,6 +196,8 @@ def job(cid: str, arm: str, seed: int, out: str, inputs: str = "") -> dict:
                       bridge_axis="bridgeaxis" in flags,      # round 7 (cmp-place E): candidate convention
                       inv_column="invcolumn" in flags,        # round 7 (R4): candidate convention (gate pending)
                       bias_tee="biastee" in flags,            # round 7 (R4 c): candidate convention (gate pending)
+                      stage_row="stagerow" in flags,          # round 7 (rf R2): candidate convention (gate pending)
+                      quad="quad" in flags,                   # round 7 (rf R4): candidate convention (gate pending)
                       port_tap=(r5 and "noporttap" not in flags) or "porttap" in flags,
                       body_source="bodysource" in flags)       # round 6: candidate convention (gate pending)
         # round 7 (rails-fallback): rail buses cut at other nets' pins; rail-drawing rungs before the all-label fallback

@@ -59,6 +59,8 @@ class ProbeConfig:
     rail_aware: bool = False          # round 7: leaf placement sees the role map's rails (vps), not names only
     inv_column: bool = False          # round 7 (R4): inverter-like column drawn about the line through input and output
     bias_tee: bool = False            # round 7 (R4 c): a bias-tee resistor vertical, its bias pin at the top / bottom
+    stage_row: bool = False           # round 7 (rf R2): same-kind mirror pairs on one differential drain pair, one row
+    quad: bool = False                # round 7 (rf R4): a commutating quad's two local pairs side by side, nested axes
     port_tap: bool = False            # round 6: a pin between two stacked devices tapped from the middle of their wire
     body_source: bool = False         # round 6: bulk tied to the device's own source drawn by the body-tied glyph
     port_axis: bool = False           # round 7: port sides judged against the pins' own symmetry axis; bias bars kept

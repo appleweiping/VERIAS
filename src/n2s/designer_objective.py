@@ -136,6 +136,13 @@ def designer_cost_layout(lay: Layout, intent, rd: dict, sch=None, net_devices=No
     tol = max(5.0, 0.15 * pitch(lay.centers)) if lay.centers else 5.0
     pair_miss, axes = 0, {}
     gof = {_k(d): g for d, g in intent.group_of().items()}
+    # round 7 (rf R4): the two local pairs of a commutating quad (intent.quads) have their own axes; they count as
+    # extra axes only when they do not mirror each other about the group's main axis (A1 + A2 = 2 A0)
+    qloc = {}
+    for qi, (p1, p2) in enumerate(getattr(intent, "quads", None) or ()):
+        qloc[tuple(sorted(map(_k, p1)))] = (qi, 0)
+        qloc[tuple(sorted(map(_k, p2)))] = (qi, 1)
+    qax = {}
     for a, b in intent.pairs:
         a, b = _k(a), _k(b)
         if a not in lay.centers or b not in lay.centers:
@@ -149,8 +156,27 @@ def designer_cost_layout(lay: Layout, intent, rd: dict, sch=None, net_devices=No
         for gi, ag in enumerate(intent.axis_groups):
             ga, gb = gof.get(a), gof.get(b)
             if ga in ag or gb in ag:
-                axes.setdefault(gi, []).append(ax)
+                if tuple(sorted((a, b))) in qloc:
+                    qi, side = qloc[tuple(sorted((a, b)))]
+                    qax.setdefault((gi, qi), [None, None])[side] = ax
+                else:
+                    axes.setdefault(gi, []).append(ax)
                 break
+    for (gi, qi), (ax1, ax2) in sorted(qax.items()):
+        main = sorted(axes.get(gi, []))
+        if ax1 is not None and ax2 is not None and main:
+            runs, cur = [], [main[0]]          # the group's main axis: its largest cluster of pair axes
+            for u, v in zip(main, main[1:]):
+                if v - u > 2 * tol:
+                    runs.append(cur)
+                    cur = []
+                cur.append(v)
+            runs.append(cur)
+            big = max(runs, key=len)
+            if abs(ax1 + ax2 - 2 * sum(big) / len(big)) <= 2 * tol:
+                det.setdefault("nested_quads", []).append(qi)
+                continue
+        axes.setdefault(gi, []).extend(v for v in (ax1, ax2) if v is not None)
     axis_excess = 0
     for gi, vals in axes.items():
         vals = sorted(vals)

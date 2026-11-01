@@ -120,13 +120,20 @@ def build_ctx(item, cfg: ProbeConfig = None, seed_block: int = None, craw: bool 
     ctx.cache = LeafCache(ctx)
     with ctx.rails_ctx():
         ctx.infos, lvl = P.analyze_devices(c)
+        if item.get("passive_chains"):     # round 7 (rf R5, flag chains): supply-to-node passive chains as columns
+            from n2s.mirror_pairs import chain_edges, passive_chains
+            chains = passive_chains(c, set(ctx.rm.supply) | set(ctx.rm.ground))
+            if chains:
+                ctx._r7_chains = chains
+                ctx.infos, lvl = P.analyze_devices(c, extra_edges=chain_edges(chains, ctx.rm.ground))
         n = len(c.devices)
         chain = 1
         oriented = [v for k, v in lvl.items() if not is_ground(k)]
         if oriented:
             chain = max(oriented) + 1
         ctx.R = max(1, min(chain, n)) + (1 if any(not i.vertical for i in ctx.infos.values()) else 0)
-        ctx.h = build_hierarchy(c, ctx.rm, ctx.rank)
+        ctx.h = build_hierarchy(c, ctx.rm, ctx.rank,     # round 7 (rf R7, flag gatenet): gate networks, aux block
+                                gate_nets=bool(item.get("gate_nets", False)))
         ctx.sroles = struct_roles(c, ctx.st, use_names=True)
         ctx.sroles_nl = struct_roles(c, ctx.st, use_names=False)
         ctx.z = zsrc(c, ctx.rm, ctx.st, ctx.groups, ctx.h, ctx.rank, ctx.sroles_nl, use_names=cfg.use_names)

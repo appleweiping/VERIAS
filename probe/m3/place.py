@@ -88,6 +88,12 @@ class LeafSpec:
     loads: tuple = field(default=(), repr=False)
     # round 7 (R4, flag biastee): a bias-tee resistor towards the top (or bottom) row, as ((resistor, 'top'), ...)
     tees: tuple = field(default=(), repr=False)
+    # round 7 (rf R2, flag stagerow): one stage, one row - ((a, c), ...) members of two same-kind mirror pairs whose
+    # drains sit on the same two differential nodes are drawn in one row (W_SYM per row apart)
+    rowties: tuple = field(default=(), repr=False)
+    # round 7 (rf R4, flag quad): commutating quads inside the leaf as ((P1, P2, main group index), ...): the two
+    # source-coupled pairs are drawn side by side, each on its own side of the main axis (never interleaved)
+    quads: tuple = field(default=(), repr=False)
 
     def key(self, cid: str) -> str:
         extra = (("inv_cols",) if self.inv_cols else ()) + (("series_cols",) if self.series_cols else ()) + \
@@ -98,6 +104,10 @@ class LeafSpec:
                 ((("columns",) + self.columns + ("feedback",) + self.feedback + ("loads",) + self.loads)
                  if self.columns or self.feedback or self.loads else ()) + \
                 ((("tees",) + self.tees) if self.tees else ())
+        if self.rowties:                      # round 7 (rf): only when set, so every other key is unchanged
+            extra = extra + (("rowties",) + self.rowties,)
+        if self.quads:
+            extra = extra + (("quads",) + self.quads,)
         return hashlib.sha256(repr((cid, self) + extra).encode()).hexdigest()[:20]
 
 
@@ -468,6 +478,23 @@ def _build(ctx, spec: LeafSpec, R):
             m.AddAbsEquality(dxs, x[u] - x[lo])
             cost.append(W_SYM * dr)
             cost.append(W_SYM * dxs)
+    for a, c2 in spec.rowties:                # round 7 (rf R2): one stage, one row (soft, W_SYM per row apart)
+        if a in r and c2 in r:
+            dr = m.NewIntVar(0, R, "")
+            m.AddAbsEquality(dr, r[a] - r[c2])
+            cost.append(W_SYM * dr)
+    for p1, p2, g0 in spec.quads:             # round 7 (rf R4): the quad's pairs side by side about the main axis
+        A0 = axes.get(g0)
+        if A0 is None or not all(d in x for d in p1 + p2):
+            continue
+        left = m.NewBoolVar("")               # P1 left of the main axis (then P2, its mirror image, right)
+        for mine in (p1, p2):
+            lit = left if mine is p1 else left.Not()
+            for d in mine:                    # 2x <= A0 - 1 on its side, 2x >= A0 + 1 on the other (soft)
+                s1 = m.NewIntVar(0, 4 * C, "")
+                m.Add(2 * x[d] + 1 <= A0 + s1).OnlyEnforceIf(lit)
+                m.Add(2 * x[d] >= A0 + 1 - s1).OnlyEnforceIf(lit.Not())
+                cost.append(W_SYM * s1)
     if spec.xc_inner:
         for grp in spec.groups:
             for a, b in grp:
@@ -689,6 +716,21 @@ def _keep_halves(ctx, spec: LeafSpec, R, sol, obj):
 
 
 def solve_leaf(ctx, spec: LeafSpec) -> Leaf:
+    if spec.rowties:
+        # round 7 (rf R2): the leaf changes only where the rule applies - the leaf without the row ties is solved
+        # first and kept when its rows already satisfy them (a zero-cost term would still move CP-SAT among equal
+        # optima); otherwise the leaf is solved again with the ties
+        from dataclasses import replace
+        free = _solve_leaf_rails(ctx, replace(spec, rowties=()))
+        if all(free.row.get(a) == free.row.get(c) for a, c in spec.rowties):
+            return free
+        tied = _solve_leaf_rails(ctx, spec)
+        tied.det, tied.n_solves = round(tied.det + free.det, 4), tied.n_solves + free.n_solves
+        return tied
+    return _solve_leaf_rails(ctx, spec)
+
+
+def _solve_leaf_rails(ctx, spec: LeafSpec) -> Leaf:
     if spec.rail_aware and hasattr(ctx, "rails_ctx"):
         with ctx.rails_ctx():
             return _solve_leaf(ctx, spec)
@@ -794,10 +836,12 @@ def leaf_spec(ctx, members, pairs, seed, col_mode="free", prec=(), budget=None, 
     if conv and cfg and getattr(cfg, "bridge_axis", False):
         for gi, d in getattr(ctx, "_r7_bridges", None) or ():
             bridges.setdefault(gi, []).append(d)
+    lidx = {}                                         # round 7 (rf R4): context group index -> leaf group index
     for gi, grp in enumerate(ctx.groups):
         g = tuple(sorted(tuple(sorted(p)) for p in grp if tuple(sorted(p)) in inleaf))
         if g:
             groups.append(g)
+            lidx[gi] = len(groups) - 1
             seen.update(g)
             for t in list(ctx.selfs.get(gi, [])) + bridges.get(gi, []):
                 if t in ms:
@@ -842,7 +886,29 @@ def leaf_spec(ctx, members, pairs, seed, col_mode="free", prec=(), budget=None, 
                     loads=tuple((ld, u, lo) for _, u, lo, _, _, _, lds in cols for ld in lds
                                 if ld in ms and u in ms and lo in ms),
                     tees=tuple((t, w) for t, (w, _) in sorted(bias_tees(ctx).items()) if t in ms)
-                    if cfg and getattr(cfg, "bias_tee", False) else ())
+                    if cfg and getattr(cfg, "bias_tee", False) else (),
+                    rowties=stage_row_ties(ctx, hard + soft) if cfg and getattr(cfg, "stage_row", False) else (),
+                    quads=tuple((p1, p2, lidx[g0]) for p1, p2, g0 in getattr(ctx, "_r7_quads", ())
+                                if g0 in lidx and all(d in ms for d in p1 + p2))
+                    if cfg and getattr(cfg, "quad", False) else ())
+
+
+def stage_row_ties(ctx, pairs) -> tuple:
+    """Round 7 (rf R2, one stage, one row): ((a, c), ...) - mirror pairs of one MOS kind whose drains are the same two
+    (non-rail) nodes form one stage; the first member of each further pair is tied to the first pair's row."""
+    from n2s.netlist import is_ground, is_supply
+    rails = set(getattr(ctx.rm, "rails", ()) or ())
+    by_key = defaultdict(list)
+    for a, b in sorted(tuple(sorted(p)) for p in pairs):
+        da, db = ctx.by[a], ctx.by[b]
+        if da.kind not in ("nmos", "pmos") or da.kind != db.kind:
+            continue
+        dn = (da.pins.get("d"), db.pins.get("d"))
+        if None in dn or dn[0] == dn[1] or any(n in rails or is_ground(n) or is_supply(n) for n in dn):
+            continue
+        by_key[(da.kind, frozenset(dn))].append((a, b))
+    return tuple((ps[0][0], q[0]) for _, ps in sorted(by_key.items(), key=lambda kv: kv[1][0]) for q in ps[1:]
+                 if q[0] != ps[0][0])
 
 
 # --------------------------------------------------------------------------------------------- placement state
@@ -1127,11 +1193,14 @@ def _finish(ctx, state, row, col, geom, block_of):
     return pl, geom, block_of
 
 
-def orient(ctx, pl, state: PState, gate_side="heuristic", mirror_face=False, face_lock=False, split_stack=False):
+def orient(ctx, pl, state: PState, gate_side="heuristic", mirror_face=False, face_lock=False, split_stack=False,
+           quad=False):
     """PORT 4: gate side by the round-2 heuristic (`place._choose_orientations`) on the composed placement; pairs of
     the state's PairSet are mirrored. 'none' (M5 ablation): every gate faces left. Overrides from flip moves last.
     face_lock (round 7): a current mirror faced by `_face_mirrors` keeps its facing gates (no flip override; the
-    flip moves skip it, see device_moves)."""
+    flip moves skip it, see device_moves).
+    quad (round 7, rf R4): a commutating quad drawn side by side in one row has its outer gates outward and its inner
+    gates inward (the inner pair shares one gate net in the middle), so every local and main pair is mirrored."""
     import n2s.place as P
     groups = [[p] for p in state.pairs.all_pairs() if p[0] in pl.col and p[1] in pl.col]
     faced = set()
@@ -1141,6 +1210,14 @@ def orient(ctx, pl, state: PState, gate_side="heuristic", mirror_face=False, fac
             pl.flipV[d] = False
     else:
         P._choose_orientations(ctx.c, pl, ctx.st, groups)
+        for p1, p2, _ in (getattr(ctx, "_r7_quads", ()) if quad else ()):
+            devs = list(p1) + list(p2)
+            if not all(d in pl.col for d in devs) or len({pl.row[d] for d in devs}) != 1:
+                continue
+            xs = sorted(devs, key=lambda d: (pl.col[d], d))
+            if {xs[0], xs[1]} not in (set(p1), set(p2)):
+                continue                      # interleaved: the pair heuristic stays
+            pl.flipH[xs[0]], pl.flipH[xs[1]], pl.flipH[xs[2]], pl.flipH[xs[3]] = False, True, False, True
         if mirror_face:
             faced = _face_mirrors(ctx, pl, {d for g in groups for p in g for d in p})
     if split_stack:                           # round 7: a split transistor's two halves share one gate side
@@ -1197,7 +1274,8 @@ def placement(ctx, state: PState, cfg):
     pl, geom, block_of = compose(ctx, state, align_rows=cfg.align_rows, coaxial=getattr(cfg, "coaxial", False),
                                  keep_halves=getattr(cfg, "keep_halves", False) and getattr(state, "conv", False))
     orient(ctx, pl, state, cfg.gate_side, mirror_face=getattr(cfg, "mirror_face", False),
-           face_lock=getattr(cfg, "face_lock", False), split_stack=getattr(cfg, "split_stack", False))
+           face_lock=getattr(cfg, "face_lock", False), split_stack=getattr(cfg, "split_stack", False),
+           quad=getattr(cfg, "quad", False))
     if getattr(cfg, "inv_column", False):
         # round 7 (R4): for realize - a feedback element's end on the column's middle node faces the column
         # (Placement.toward), and the column's input port enters at the free end of the two-terminal element(s) on

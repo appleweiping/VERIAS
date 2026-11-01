@@ -24,7 +24,8 @@ from dataclasses import dataclass, field, replace
 K_MAX = 16
 T_MIN = 2
 ROLE_RANK = {"bias": 0, "reference": 0, "input": 1, "gain": 2, "output": 3, "other": 4}
-BAND_ROLES = ("bias", "reference")
+# round 7 (rf R7): 'aux' = the auxiliary block of inert devices (only built with flag gatenet), drawn in the bottom band
+BAND_ROLES = ("bias", "reference", "aux")
 PROX_MAX = 256
 
 
@@ -59,9 +60,114 @@ class Hierarchy:
         return tuple(sorted(self.units[u].sig for u in block))
 
 
-def build_hierarchy(c, rm, rank, kmax=K_MAX, tmin=T_MIN) -> Hierarchy:
+def _passive_cell(c, d) -> bool:
+    """Round 7 (rf R7): a kept subcircuit instance whose definition holds only resistors, capacitors and inductors
+    (or such cells): a resistor / capacitor network drawn as one block."""
+    if d.kind != "subckt":
+        return d.kind in ("res", "cap", "ind")
+    name = str(getattr(d.model, "text", d.model)).lower()
+    sub = next((v for k, v in (c.subckts or {}).items() if str(k).lower() == name), None)
+    if sub is None or not sub.devices:
+        return False
+    return all(x.kind in ("res", "cap", "ind") or (x.kind == "subckt" and _passive_cell(c, x)) for x in sub.devices)
+
+
+def gate_network_owners(c, rails, stage_of) -> dict:
+    """Round 7 (rf R7): {device: owner stage} - a passive (or passive cell) whose non-rail nets are only gate nets that
+    nothing but transistor gates and passives touch (no channel, source or active cell drives them) plus ports - an
+    input coupling capacitor, a gate-bias resistor network - belongs to the stage of the transistors whose gates it
+    drives (all in one stage). Only devices whose current stage (stage_of, None = loose) differs are returned."""
+    from n2s.netlist import is_ground, is_supply
+    rails = set(rails) | {"0"}
+    ports = {p.name for p in (getattr(getattr(c, "interface", None), "ports", None) or [])}
+    on = {}
+    for d in c.devices:
+        for r, n in d.pins.items():
+            on.setdefault(n, []).append((d, r))
+
+    def ctrl(d, r):
+        return (d.kind in ("nmos", "pmos") and r == "g") or (d.kind in ("npn", "pnp") and r == "b")
+
+    def is_gate_net(n):
+        if n in rails or is_ground(n) or is_supply(n):
+            return False
+        ts = on.get(n, [])
+        if not any(ctrl(d, r) for d, r in ts):
+            return False
+        return all(ctrl(d, r) or (d.kind in ("res", "cap", "ind") and r in ("p", "n"))
+                   or (d.kind == "subckt" and _passive_cell(c, d)) for d, r in ts)
+    out = {}
+    for d in c.devices:
+        if not d.pins or not _passive_cell(c, d):
+            continue
+        nets = {n for r, n in d.pins.items() if r not in ("b", "ct")} - rails
+        nets = {n for n in nets if not (is_ground(n) or is_supply(n))}
+        gates = {n for n in nets if is_gate_net(n)}
+        if not gates or any(n not in gates and n not in ports for n in nets):
+            continue
+        owners = {stage_of.get(t.name) for n in gates for t, r in on.get(n, []) if ctrl(t, r)}
+        if len(owners) != 1 or None in owners:
+            continue
+        o = owners.pop()
+        if stage_of.get(d.name) != o:
+            out[d.name] = o
+    return out
+
+
+def inert_devices(c, rails) -> list:
+    """Round 7 (rf R7): devices that carry no signal - every pin on a rail or on a non-port net that no other device
+    touches (dummies, shorted decaps, dangling resistors). Empty when every device is inert (no core to keep apart)."""
+    from n2s.netlist import is_ground, is_supply
+    rails = set(rails) | {"0"}
+    ports = {p.name for p in (getattr(getattr(c, "interface", None), "ports", None) or [])}
+    count = {}
+    for d in c.devices:
+        for n in set(d.pins.values()):
+            count[n] = count.get(n, 0) + 1
+    out = [d.name for d in c.devices if d.pins and all(
+        n in rails or is_ground(n) or is_supply(n) or (count.get(n, 0) == 1 and n not in ports)
+        for n in d.pins.values())]
+    return out if len(out) < len([d for d in c.devices if d.pins]) else []
+
+
+def _gate_net_blocks(c, rm, blocks, loose, kmax):
+    """Round 7 (rf R7, flag gatenet): stage blocks after (a) each gate-network passive joined its gate owner's stage
+    (`gate_network_owners`, when the owner stays within kmax) and (b) the inert devices (`inert_devices`) were taken
+    out of their stages into one auxiliary stage (role 'aux': the bottom band, away from the core)."""
+    rails = set(rm.supply) | set(rm.ground)
+    kind = {d.name: d.kind for d in c.devices}
+    blocks = [dict(b, devices=set(b["devices"])) for b in blocks]
+    loose = list(loose)
+    where = {d: i for i, b in enumerate(blocks) for d in b["devices"]}
+    for d, o in sorted(gate_network_owners(c, rails, where).items()):
+        tgt = blocks[o]
+        if sum(1 for x in tgt["devices"] if kind[x] != "cap") + (kind[d] != "cap") > kmax:
+            continue
+        if d in where:
+            blocks[where[d]]["devices"].discard(d)
+        elif d in loose:
+            loose.remove(d)
+        tgt["devices"].add(d)
+        where[d] = o
+    inert = set(inert_devices(c, rails))
+    if inert:
+        for b in blocks:
+            b["devices"] -= inert
+        loose = [d for d in loose if d not in inert]
+        aux = sorted(inert)
+        core = [d for d in aux if kind[d] != "cap"]
+        k = max(1, -(-len(core) // kmax))        # chunks of at most kmax non-capacitor devices
+        for i in range(k):
+            part = aux[i::k]
+            blocks.append({"role": "aux", "devices": set(part), "part": ""})
+    return [b for b in blocks if b["devices"]], loose
+
+
+def build_hierarchy(c, rm, rank, kmax=K_MAX, tmin=T_MIN, gate_nets=False) -> Hierarchy:
     from ._vendor.common_I6r import refine_blocks
     blocks, loose = refine_blocks(c, rm.res, kmax=kmax, tmin=tmin)
+    if gate_nets:                             # round 7 (rf R7, flag gatenet)
+        blocks, loose = _gate_net_blocks(c, rm, blocks, loose, kmax)
     dk = rm.res["dk"]
     kind = {d.name: d.kind for d in c.devices}
     raw = []
