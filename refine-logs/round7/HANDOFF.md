@@ -119,3 +119,9 @@ In plain terms:
   outnotrail: DC-DC 0.38 -> 0.50 (outnotrail), bandpass 0.63 -> 0.41 (endsfree in the objective) - endsfree NOT kept
   (the metric fix stays). Gate g2 = rules+r5+r7 with R7_FLAGS = the g1 set + labelfree, halves, outnotrail, railtee,
   railintent, railaware, chainrows, replicas, invcolumn, biastee, aspectglyph.
+- 2026-11-01: package rf merged (08ea85e; flags stagerow - same-kind pairs on one differential drain pair in one row,
+  re-solved only when violated; quad - the Gilbert cell's two source-coupled pairs side by side with nested axes;
+  chains - supply-to-node passive chains as one column; splitlabels - cross-half gate nets (LO phases, injection
+  gates) by labels; gatenet - gate coupling / bias passives with their transistor's stage, inert devices in a bottom
+  block): mixer 0.34 -> 0.66, oscillator 0.37 -> 0.69, LNA 0.21 -> 0.45, bandpass unchanged, 10 other touched pairs
+  byte-identical, unclocked comparator -0.007. Gate g2 (running) was snapshotted before this merge.
