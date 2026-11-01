@@ -489,6 +489,13 @@ def _score_once(g: Layout, ref: Reference) -> dict:
 
     # label nets (designer label-only nets vs generated label nets)
     rl, gl = ref.layout.label_nets, g.label_nets - ref.rails
+    if ref.net_devices:
+        # round 7 (metric fix): a net that touches no device the reference draws (an official drawing that omits part
+        # of the netlist) has no presentation to compare with: it is left out, as positions are compared only on the
+        # devices both drawings show (an abstract symbol stands for the devices it merges)
+        drawn = set(ref.layout.centers) | {m for v, ms in (ref.merges or {}).items() if v in ref.layout.centers
+                                           for m in ms}
+        gl = {n for n in gl if set(ref.net_devices.get(n, ())) & drawn}
     if rl or gl:
         tp = len(rl & gl)
         p = tp / len(gl) if gl else 1.0

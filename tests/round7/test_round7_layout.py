@@ -124,3 +124,16 @@ def test_objective_flow_and_axis_per_pair():
                  axis_groups=[["S1"]])
     assert designer_cost_layout(lay4, _intent(**base4), {})["axis_excess"] == 1      # one extra axis
     assert designer_cost_layout(lay4, _intent(axis_per_pair=True, **base4), {})["axis_excess"] == 2   # two pairs off
+
+
+def test_label_f1_ignores_nets_the_reference_does_not_draw():
+    """Round 7 metric fix: a label on a net that touches only devices the official drawing omits is not scored."""
+    from n2s.designer_fidelity import Layout, Reference, score
+    ref_lay = Layout(centers={"m1": (0, 0), "m2": (100, 0)}, kinds={"m1": "nmos", "m2": "nmos"})
+    ref = Reference(circuit="t", layout=ref_lay, pairs=[], groups=[], merges={}, subckts=set(), rails=set(),
+                    port_sides={}, abstract_kinds={}, net_devices={"a": {"m1"}, "hidden": {"m9"}})
+    gen = Layout(centers={"m1": (0, 0), "m2": (100, 0), "m9": (200, 0)}, kinds={"m1": "nmos", "m2": "nmos"},
+                 label_nets={"hidden"})
+    assert score(gen, ref)["label_f1"] is None          # only an undrawn net is labelled: nothing to compare
+    gen.label_nets = {"hidden", "a"}
+    assert score(gen, ref)["label_f1"] == 0.0           # a drawn net labelled where the reference wires it

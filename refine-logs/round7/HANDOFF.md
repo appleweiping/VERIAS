@@ -128,3 +128,11 @@ In plain terms:
 - 2026-11-01: package ladder merged (flag scladder: a switch / capacitor network without an amplifier drawn as a
   two-rail ladder template; needs outnotrail): DC-DC 0.50 -> 1.00; SC filters byte-identical. R7_FLAGS += the rf
   flags and scladder (gate g3 after the remaining packages).
+- 2026-11-01: gate g2 (rules+r5+r7 before the rf / ladder merges; /tmp/claude-0/r7/gate_g2/): 55/55 certified,
+  re-verified, name-bound; ngspice 55/55, 973/973 mutants; mean DF 0.701 -> 0.762 (round 6 re-scored with the passive
+  metric fix), 21 better, 2 worse: LNA (fixed by the rf merge: chains) and 2-switch equaliser 0.54 -> 0.45 (a label on
+  n2 after railaware; the real gap is the switched-degeneration rungs - package rungs launched).
+- 2026-11-01: metric fix 2: label_f1 scores only nets that touch a device the reference draws (an official drawing
+  that omits part of the netlist has nothing to compare a label on an undrawn net with; positions were already
+  compared on common devices only). No round-6 / g1 / g2 drawing changes score; the rf trial's LNA scores 0.53 (was
+  0.45 because of a label on net063, which touches only undrawn source-follower devices).
