@@ -73,10 +73,17 @@ value took a fixed default; an undefined cell named n... / p... could be read as
 driven; distinct ports could collide after name sanitising. The check now also compares every parameter as written
 (expressions by their value in each side's scope), drives global nets, and simulates both netlists in one canonical
 device order (equivalent netlists give identical ngspice decks, so an ill-conditioned latch cannot differ by pivoting).
-Deferred (no effect on the delivered drawings): the objective of a primitive-cell candidate is computed on its
-left/right mirror image when the side vote says so although cells are never mirrored (selection is unaffected: the
-cell is preferred by rule); block candidates made after the search are recorded with stage 'arr' and no parent; the
-split-net objective allows exactly two names (true for every split net today).
+Deferred - records only, no drawing, selection or verdict changes (12 findings in all, 8 confirmed, 4 refuted; the
+ngspice and provenance ones are fixed):
+- the designer cost recorded for a primitive-cell candidate can belong to its left/right mirror image (the side vote or,
+  when the vote is 0, the direction rule mirrors it in `DesignerPool.dco`, but cells are never mirrored when
+  delivered). The cell is selected by rule (verified / hard / severe only), so only the recorded number is wrong; it
+  hits prim_cmfb, whose row.json records DCO 4.25 for a delivered drawing that scores 2.25. Fix: no mirroring of a
+  template_cell in dco();
+- block candidates (logic block beside the core) are recorded with stage 'arr' and no parent; the delivered
+  comparator drawing (#24) comes from the refined candidate #10 (move:bmirror). Fix: record parent=base idx;
+- the split-net objective allows exactly two names per split net (true for both split nets today; a net feeding two
+  gate pins of the block would be charged one extra name).
 
 ## Known remaining differences (for the user's review)
 
