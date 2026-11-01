@@ -15,7 +15,7 @@
    "glyph": "mos_transistor",
    "absorbed_into": null,
    "center": [
-    62.0,
+    62.2,
     54.2
    ],
    "bbox": [
@@ -27,7 +27,7 @@
    "gate_side": "left",
    "source_toward": "down",
    "label_side": null,
-   "note": "The only symbol of the drawing: a 3-terminal MOS glyph without polarity mark, bulk lead or text. Gate lead y=54.7 from its free end (6.5,54.7) to the gate plate x=54.9 (y 32.5-75.8); channel line x=69.2 (y 32.1-76.0), 14.3 px right of the plate; drain elbow y=34.0 from the channel top right to the lead line, then up x=97.2 to the top edge; source elbow y=74.4 to x~100.5, then down x=98.9 to the free end (98.9,109.5). Mapped to M1, the only device of the template NMOS_S (d=D, g=G, s=S, b=S): left lead = gate G, top lead = drain D, bottom lead = source S (drain up by the convention of the whole primitives table, see topology_differences). Centre = midpoint of the plate and channel centre lines at mid-channel; bbox = symbol core (plate, channel and both elbows up to the lead line); the long leads outside it (gate x 6.5-53, drain y 0-32, source y 76-109.5) are the pin stubs. Full stroke extent [6,0,101,110]."
+   "note": "The only symbol of the drawing: a 3-terminal MOS glyph without polarity mark, bulk lead or text. Gate lead y=54.7 from its free end (6.5,54.7) to the gate plate x=55.2 (y 32.5-75.8); channel line x=69.2 (y 32.1-76.0), 14.3 px right of the plate; drain elbow y=34.0 from the channel top right to the lead line, then up x=97.2 to the top edge; source elbow y=74.4 to x~100.5, then down x=98.9 to the free end (98.9,109.5). Mapped to M1, the only device of the template NMOS_S (d=D, g=G, s=S, b=S): left lead = gate G, top lead = drain D, bottom lead = source S (drain up by the convention of the whole primitives table, see topology_differences). Centre = midpoint of the plate and channel centre lines at mid-channel; bbox = symbol core (plate, channel and both elbows up to the lead line); the long leads outside it (gate x 6.5-53, drain y 0-32, source y 76-109.5) are the pin stubs. Full stroke extent [6,0,101,110]."
   }
  ],
  "abstract_symbols": [],
@@ -110,7 +110,7 @@
   "inputs_side": "left: the gate (control) lead enters horizontally from the left, free end (6.5,54.7), the leftmost point of the drawing, and meets the gate plate at mid-height.",
   "outputs_side": "top and bottom on the right-hand lead line (x 97-99): the switched terminals leave vertically, D upward to the top edge (97.2,0) and S downward to (98.9,109.5). A switch is bidirectional; D on top and S at the bottom follow the drain-up convention of the table.",
   "direction": "top-to-bottom (switched path D -> S on the lead line x~98); control left-to-right (gate lead)",
-  "notes": "One MOS glyph filling the table cell (stroke extent x 6-101, y 0-110): a long gate lead from the left, gate plate x=54.9 and channel x=69.2 in the middle, drain and source elbows (y=34.0 / 74.4) to a common lead line on the right (x=97.2 upward, x=98.9 downward; the 1.7 px offset is a drawing imperfection) and equally long vertical leads (~35 px) to the top and bottom. The figure is mirror-symmetric about its horizontal centre line y~54.2 (elbows 34.0/74.4, plate and channel mid-heights 54.15/54.05, lead ends ~-2/109.5 in the uncropped figure; gate lead at 54.7). Pins are bare lead ends: G left, D top, S bottom. No supply, no rail, no label."
+  "notes": "One MOS glyph filling the table cell (stroke extent x 6-101, y 0-110): a long gate lead from the left, gate plate x=55.2 and channel x=69.2 in the middle, drain and source elbows (y=34.0 / 74.4) to a common lead line on the right (x=97.2 upward, x=98.9 downward; the 1.7 px offset is a drawing imperfection) and equally long vertical leads (~35 px) to the top and bottom. The figure is mirror-symmetric about its horizontal centre line y~54.2 (elbows 34.0/74.4, plate and channel mid-heights 54.15/54.05, lead ends ~-2/109.5 in the uncropped figure; gate lead at 54.7). Pins are bare lead ends: G left, D top, S bottom. No supply, no rail, no label."
  },
  "topology_differences": [
   "No connectivity mismatch: the only netlist device M1 (template NMOS_S: d=D, g=G, s=S, b=S) is drawn once, and its gate, drain and source each end as a free lead (pin): G left, D top, S bottom. Nothing else is drawn; the cell has no supply nets, so there are no rails.",
@@ -121,12 +121,13 @@
  ],
  "confidence_notes": [
   "Frame: 107x115 RGBA crop (box [299,56,406,171]) of ALIGN-public docs/sphinx_docs/source/images/primitives.png (1318x890, commit 8d3cc2e), row 'Switch', column 'Schematic'; black anti-aliased strokes ~3.3 px wide on white, no colour classes, no text. Coordinates are intensity-weighted stroke centre lines and end profiles (pixel centre = index + 0.5), checked on zoomed grid crops (scripts/r5_annotation/grid.py); accuracy about +/-0.5 px.",
-  "Centre = midpoint between the gate-plate (x=54.9) and channel (x=69.2) centre lines at mid-channel (midpoint of the drain/source elbows, y=54.2; the gate lead is at y=54.7), the convention of the round-5 annotations. Bbox = symbol core (plate left edge x~53 to the lead line's right edge x~100.5, drain elbow top y~32 to source elbow / channel bottom y~76); the long leads outside it are treated as pin stubs. Full stroke extent [6,0,101,110].",
+  "Centre = midpoint between the gate-plate (x=55.2) and channel (x=69.2) centre lines at mid-channel (midpoint of the drain/source elbows, y=54.2; the gate lead is at y=54.7), the convention of the round-5 annotations. Bbox = symbol core (plate left edge x~53 to the lead line's right edge x~100.5, drain elbow top y~32 to source elbow / channel bottom y~76); the long leads outside it are treated as pin stubs. Full stroke extent [6,0,101,110].",
   "Ports are pin_stub (anchor = free lead end, stub_points = direction from the device to the end). The drain lead is clipped by the crop at y=0 (in the full figure it reaches the table rule above), so its anchor is the topmost visible point (97.2,0); the true end is ~2 px higher.",
   "source_toward 'down' rests on the table's convention (see topology_differences), not on a mark in the drawing; a drawing with S on top is electrically identical but against the convention of the figure.",
   "Scorer caveat: with a single device, designer_fidelity._score_once returns no DF term (it needs >= 2 common devices) and port_sides() returns {} (it needs >= 2 device centres), so this pair is not scored by DF; the annotation still fixes the orientation (gate_side left, source_toward down) and the pin sides (G left, D top, S bottom) for checks outside DF. load_reference without a netlist argument looks for data/align_pairs/netlists/prim_switch.sp (absent); scripts/r5_layout_fidelity.py passes data/align_pairs/inputs/prim_switch.sp.",
   "Rows/columns: one device, one row and one column; no mirror pairs, so symmetry is empty (the glyph's own top/bottom symmetry is described in signal_flow.notes).",
-  "Ignored: nothing besides the strokes. The faint parallel lines visible on zoomed grid crops are resampling (Lanczos) ringing of the zoom, not image content: the PNG holds only the black strokes and their 1-px anti-aliasing fringe."
+  "Ignored: nothing besides the strokes. The faint parallel lines visible on zoomed grid crops are resampling (Lanczos) ringing of the zoom, not image content: the PNG holds only the black strokes and their 1-px anti-aliasing fringe.",
+  "Round-6 adversarial check: re-traced on the pixels; mapping (single device M1), gate_side left, source_toward down, port anchors/sides, bbox, rows/columns and empty symmetry confirmed. Corrected the gate-plate centre line from x=54.9 to x=55.2 (intensity-weighted on rows 38/45/62/70), so the centre moved from (62.0,54.2) to (62.2,54.2)."
  ],
  "provenance": "round 6: new annotation; image data/align_pairs/prim_switch/official.png (crop of primitives.png row Switch: ALIGN-public docs/sphinx_docs/source/images/primitives.png, commit 8d3cc2e, crop box [299,56,406,171], column 'Schematic'); single annotator (Claude subagent), pixel-measured; no second annotator / adjudication."
 }

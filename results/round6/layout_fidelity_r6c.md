@@ -51,7 +51,9 @@
 | prim_ls | 1.00 | 1.00 | - | 1.00 | 1.00 | 1.00 | 1.00 | - | - |  |
 | prim_dummy | - | - | - | - | - | - | - | - | - |  |
 | prim_dummy1 | - | - | - | - | - | - | - | - | - |  |
+| prim_decap | - | - | - | - | - | - | - | - | - |  |
+| cdb_lfa_comparator_clocked_alt | 0.59 | 0.11 | 0.60 | 0.59 | -0.03 | 0.83 | 1.00 | 1.00 | - |  |
 | a2019_telescopic_ota_visio | 0.71 | 0.55 | 0.65 | 0.70 | 0.56 | 0.80 | 1.00 | - | - |  |
 | a2019_telescopic_ota_virtuoso | 0.80 | 0.94 | 1.00 | 1.00 | 0.64 | 1.00 | 1.00 | 0.00 | - |  |
 
-49 pairs scored; mean DF 0.699 (baseline 0.630)
+50 pairs scored; mean DF 0.697 (baseline 0.630)

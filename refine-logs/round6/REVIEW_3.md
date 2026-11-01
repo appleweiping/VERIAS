@@ -55,8 +55,9 @@ ngspice `results/round6/ngspice_r6c/NGSPICE.md`.
 - **Layout fidelity (the 39)**: mean 0.630 -> 0.637; better: clocked comparator 0.50 -> 0.71 (C38), RF LNA 0.42 -> 0.49,
   two-switch equaliser 0.50 -> 0.54 (C39); one exception: adder 0.72 -> 0.66 (see below). Every other pair unchanged.
 - **Layout fidelity (new pairs, annotations by two agents)**: two-device primitives 1.00 (prim_dp 0.90), telescopic OTA
-  Visio 0.71 / Virtuoso 0.80; single-device primitives have no DF (the metric needs two devices); the comparator
-  redraw's annotation is still being checked.
+  Visio 0.71 / Virtuoso 0.80; clocked-comparator redraw 0.59 (that drawing puts the NOR latch BELOW the core, the
+  other official drawing to its right, as we do: 0.71 against that one); single-device primitives have no DF (the
+  metric needs two devices). All 16 annotations were written by one agent and re-traced by a second.
 
 **Gate exception (recorded)**: cdb_wl_adder 0.72 -> 0.66. The output tap (C39) is right for this circuit - the official
 drawing takes vout from the middle of the transistor stack - but with it a candidate that puts the load resistor R2

@@ -1,0 +1,120 @@
+{
+ "circuit": "prim_decap",
+ "image": "data/align_pairs/prim_decap/official.png",
+ "netlist": "data/align_pairs/inputs/prim_decap.sp",
+ "image_px": [
+  131,
+  101
+ ],
+ "coordinate_convention": "pixels, origin top-left, y grows downward",
+ "devices": [
+  {
+   "drawn_name": null,
+   "netlist_name": "M1",
+   "netlist_kind": "nmos",
+   "glyph": "mos_transistor",
+   "absorbed_into": null,
+   "center": [
+    58.8,
+    50.6
+   ],
+   "bbox": [
+    49.7,
+    28.7,
+    97.5,
+    72.4
+   ],
+   "gate_side": "left",
+   "source_toward": "down",
+   "label_side": null,
+   "note": "The only symbol of the drawing: an upright 3-terminal MOS without polarity mark, arrow, bubble, bulk lead or text (gate plate x=51.37, y 28.9-72.3; channel line x=66.20, y 28.9-72.2, 14.8 px right of the plate). Gate lead y=50.14 from the free end (3.9,50.1) to the plate. Drain elbow y=30.35 from the channel top to the drain lead x=92.57, which runs up to the top-left corner (92.6,5.6) of the tie loop. Source elbow y=70.77 from the channel bottom to the source lead x=95.87, which runs down to the bottom-left corner (95.9,96.3) of the loop. The loop (top line y=5.63, right side x=126.33, bottom line y=96.31) closes drain and source on the RIGHT of the symbol and never meets the gate lead. Mapped to M1, the only device of the template DCAP_NMOS (M1 S G S S: d=s=b=S, g=G): the lead with the free left end is the gate G, both elbows are on S. Top lead = drain and bottom lead = source by the drain-up convention of the table; this is immaterial here because d=s=S. Centre = midpoint of the plate and channel centre lines at mid-channel (midpoint of the elbows, y=50.56); the gate lead is 0.4 px higher. Bbox = symbol core: plate left edge to the source lead's outer edge, and drain-elbow / plate top to source-elbow bottom. The gate lead, the drain/source leads beyond the elbows and the tie loop lie outside it."
+  }
+ ],
+ "abstract_symbols": [],
+ "external_elements": [],
+ "ports": [
+  {
+   "net": "G",
+   "side": "left",
+   "anchor": [
+    3.9,
+    50.1
+   ],
+   "drawn_as": "pin_stub",
+   "declared_port": true,
+   "text_center": null,
+   "stub_points": "left",
+   "note": "Free left end of the gate lead y=50.14 (round cap tip at x~3.9, 50 % darkness crossing; the lead is ~46 px long, x 3.9-49.7). It is the leftmost point of the drawing and the ONLY free lead end in the cell: the drain and source leads both end on the closed tie loop. Declared port G of DCAP_NMOS (the gate, i.e. the gate-side plate of the MOS capacitor). No glyph, no name. The tip lies 7.8 px right of the centre of the table's column rule (primitives.png x~915.1, crop x -3.9); crop columns 0-2 are white and no ink of the cell lies outside the crop except the rule fringe, so it is a drawn end, not a crop clip."
+  },
+  {
+   "net": "S",
+   "side": "right",
+   "anchor": [
+    126.3,
+    51.0
+   ],
+   "drawn_as": "none",
+   "declared_port": true,
+   "text_center": null,
+   "stub_points": null,
+   "note": "No pin: the declared port S of DCAP_NMOS has no free lead end anywhere. Its net is the closed rectangular tie loop on the right of the symbol (drain lead x=92.57 up to the top line y=5.63, right side x=126.33, bottom line y=96.31, source lead x=95.87 up to the source elbow); all four loop corners are closed square corners, so the drawing shows the net S but not where it leaves the cell. Anchor = midpoint of the loop's right side (126.3,51.0), the point of net S farthest from M1, level with its centre; side 'right' = where net S is drawn relative to M1, not the side of a drawn pin. drawn_as none: unscored (load_reference reads pin_stub ports only)."
+  }
+ ],
+ "rails": [],
+ "net_presentation": [
+  {
+   "net": "G",
+   "style": "wire",
+   "note": "One straight lead y=50.14 from the free end (3.9,50.1) right to the gate plate (plate stroke x 49.7-53.0; the lead's round cap ends flush with the plate's right edge, a plain T join). Unlabelled."
+  },
+  {
+   "net": "S",
+   "style": "wire",
+   "note": "One closed loop with no labels, no junction dots and no free end. From the channel top (66.2,30.35): drain elbow y=30.35 right to the drain lead x=92.57 (with a 1.6 px round-cap knob beyond the lead, to x~95.9); drain lead up to the top-left corner (92.57,5.63); top line y=5.63 right to the top-right corner (126.33,5.63); right side down x=126.33 to the bottom-right corner (126.33,96.31); bottom line y=96.31 left to the bottom-left corner (95.87,96.31); source lead up x=95.87 to the source elbow (with a 0.8 px round-cap knob above it, to y~68.4); source elbow y=70.77 left to the channel bottom (66.2,70.77). The loop lies entirely right of the channel (x 64.7-128.0) and never meets the gate lead. The bulk tie (b=S) is not drawn."
+  }
+ ],
+ "symmetry": [],
+ "rows": [
+  [
+   "M1"
+  ]
+ ],
+ "columns": [
+  [
+   "M1"
+  ]
+ ],
+ "groups": [
+  {
+   "name": "Decoupling capacitor (MOS capacitor)",
+   "function": "NMOS M1 used as a capacitor (ALIGN primitive 'Decoupling cap (decap)', template DCAP_NMOS): drain and source tied together by the drawn loop, and the bulk implicitly, all on S; the gate capacitance between G (gate lead, left) and S (the loop, right) decouples G to S. No conduction path and no signal path.",
+   "devices": [
+    "M1"
+   ],
+   "drawn_box": false
+  }
+ ],
+ "signal_flow": {
+  "inputs_side": "left: the only free lead end of the drawing is the G pin (3.9,50.1), the left end of the gate lead at mid-height and the leftmost point of the drawing. A decap has no signal input; G is the node it decouples.",
+  "outputs_side": "none: the second terminal S (drain = source) is drawn as a closed rectangular loop on the right (x 91.0-128.0, y 4.0-97.9) with no free end, so it has no pin.",
+  "direction": "none (two-terminal capacitor between G and S, no signal path); the G pin leaves to the left, the S loop closes on the right",
+  "notes": "This is the table's generic MOS glyph: a ~46 px gate lead (Switch ~46.5, Dummy ~46.7), a plate-channel gap of 14.8 px (Switch 14.3, Dummy 14.0), elbow spacing 40.4 px (Switch 40.4, Dummy 41.2) and a 3.3 px x-offset between the drain and source leads (Switch 1.7, Dummy 1.6). Its drain and source leads are shortened (24.7 / 25.5 px beyond the elbows) and closed by a rectangular tie loop on the RIGHT of the symbol: top line y=5.63 (x 91.0-128.0), right side x=126.33 (y 4.0-97.9), bottom line y=96.31 (x 94.3-128.0); the loop is 33.8 px wide at the top (from the drain lead) and 30.5 px at the bottom (from the source lead). The gate lead stays outside the loop. The figure is nearly mirror-symmetric about its horizontal centre line: elbows 30.35/70.77 (axis 50.56), plate and channel ends 28.9/72.3 (50.57), loop top/bottom 5.63/96.31 (50.97), gate lead 50.14. Drawing extent x 3.9-128.0, y 4.0-97.9, in the left part of the table cell (full-res cell x 916-1130; the drawing spans x 922.9-1047.0). No rails, labels, junction dots or text."
+ },
+ "topology_differences": [
+  "No connectivity mismatch: the single drawn MOS is M1, the only device of the generation input DCAP_NMOS (M1 S G S S: d=S, g=G, s=S, b=S). Traced terminals: gate = G (the lead with the free left end), drain = source = S (joined by the closed loop on the right). Every join is a plain corner or tee (gate lead on the plate, elbows on the leads, four loop corners) and no wire crosses another, so this cell has no junction ambiguity. (The 'Dummy' row of the same table, prim_dummy, draws its drain-source loop around the LEFT of the symbol across the gate lead without a dot; read as a non-connection that drawing would equal this decap topology. Here the loop runs on the right and never meets the gate lead, so G and S are unambiguously separate nets.)",
+  "Declared port S has no pin in the drawing: the drain-source loop is closed and has no free lead end, so the figure shows the net S (the loop) but no terminal where S leaves the cell; only G is drawn as a pin (free end of the gate lead). A generated drawing with an S pin on any side is consistent with the figure as far as pins go; the annotation lists S with drawn_as none (unscored), anchored on the loop's right side.",
+  "Bulk not drawn (3-terminal symbol). The generation input ties the bulk to S (b=S, the body-tied template DCAP_NMOS), so the body tie is implicit; the 4-terminal templates DCAP_NMOS_B / DCAP_PMOS_B (separate port B) would differ only in the undrawn bulk.",
+  "Polarity is not drawn (no arrow, circle or bubble), so the glyph stands for both DCAP_NMOS and DCAP_PMOS. Our input uses the NMOS template (kind nmos): consistent, but not checkable from the drawing.",
+  "Drain and source cannot be told apart, in the drawing or the netlist (d = s = S). Top lead = drain and bottom lead = source follow the table's drain-up convention only.",
+  "Fully unlabelled: no instance name, no pin or net names, no parameters (w=w, l=90n in the template)."
+ ],
+ "confidence_notes": [
+  "Frame: 131x101 RGBA PNG (opaque, alpha 255 everywhere) with black anti-aliased strokes about 3.3 px wide (integrated darkness 3.27-3.32 px) on white. It is an exact crop (zero pixel difference) of ALIGN-public docs/sphinx_docs/source/images/primitives.png (1318x890, commit 8d3cc2e, sha256 ae1841ec...) at the crop box [919,768,1050,869] of data/align_pairs/manifest.json, row 'Decoupling cap (decap)', column 'Schematic'. The table cell lies between the rules at full-res x~915.1 / ~1131.6 and y~766.6 / ~885.6 (crop x -3.9 / 212.6, y -1.4 / 117.6); the only ink of the cell outside the crop is the 1-px anti-aliasing fringe of the two column rules (full-res x 916 and 1130), so no stroke is clipped: the strokes stay 3.0 px or more inside every crop edge, and crop columns 0-2 / 129-130 and rows 0-2 / 99-100 are white. Coordinates are in the continuous pixel frame of grid.py / overlay.py (pixel i spans [i, i+1)). Centre lines are darkness-weighted and least-squares fitted (all ten strokes are exactly axis-aligned, rms 0.00 px); ends are 50 % darkness crossings. Accuracy about +/-0.5 px for centre lines and +/-1 px for ends.",
+  "MOS centre = midpoint of the gate plate (x=51.37) and channel (x=66.20) centre lines at mid-channel between the drain elbow (y=30.35) and the source elbow (y=70.77): (58.8,50.6), the round-5/6 convention. There are no pin squares, so the bbox is the symbol core [49.7,28.7,97.5,72.4]: plate left edge to the source lead's outer edge, and drain-elbow / plate top to source-elbow bottom. The full stroke extent including the gate lead and the tie loop is [3.9,4.0,128.0,97.9].",
+  "Ports: the drawing has exactly one free lead end, the gate-lead tip (3.9,50.1), recorded as the pin_stub of G (anchor = visible tip of the round cap, the 50 % crossing on the lead centre line; stub_points left). S has no free end: the four loop corners are closed square corners, and the drain and source leads end flush in the top / bottom lines (within 0.1 px). S is listed with drawn_as none at the loop's right side; filter drawn_as pin_stub (as load_reference does) to keep G only.",
+  "Scorer caveats (designer_fidelity): with a single device, port_sides() returns {} (it needs >= 2 device centres) and _score_once leaves every DF term undefined (it needs >= 2 common devices), so DF does not score this pair. The annotation still fixes the orientation (gate_side left; source_toward down only by convention, since d = s = S) and the G pin side (left) for checks outside DF. load_reference without a netlist argument looks for data/align_pairs/netlists/prim_decap.sp (absent); scripts/r5_layout_fidelity.py passes data/align_pairs/inputs/prim_decap.sp, which gives net_devices {g: {m1}, s: {m1}}. symmetry is empty: one device and no mirror pair. The figure's own top/bottom symmetry is described in signal_flow.notes.",
+  "Drawing imperfections (no effect on the reading): the drain and source leads are 3.30 px apart in x (92.57 / 95.87), so the loop's top line starts at x 91.0 and its bottom line at x 94.3. Two round-cap knobs at the elbow joins: the drain elbow overshoots the drain lead by 1.6 px (to x~95.9) and the source lead overshoots the source elbow by 0.8 px (to y~68.4). The loop is centred 0.4 px lower than the elbows (axis 50.97 vs 50.56), and the gate lead lies 0.4 px above mid-channel (50.14).",
+  "Ignored marks: none. All 1848 non-white pixels of the crop lie within 2.65 px of the 10 modelled stroke centre lines (gate lead, plate, channel, two elbows, two leads, top line, right side, bottom line); every pixel darker than 50 % lies within 1.64 px of one of them, and the total darkness divided by the centre-line length (1283.9 / 389.3) equals the 3.3 px stroke width. No junction dots: the darkness within radius 6 px of each loop corner (39.5-40.3) equals that of a plain square L join of 3.3-px strokes (40.0, synthetic), the gate tee (54.3) that of a plain T (54.3), and the elbow joins (41.5-42.8) that of an L plus its round-cap knob. No text. The faint parallel lines beside strokes on zoomed grid crops are Lanczos ringing of the zoom, not image content."
+ ],
+ "provenance": "round 6: new annotation; image data/align_pairs/prim_decap/official.png (crop of primitives.png row Decoupling cap: ALIGN-public docs/sphinx_docs/source/images/primitives.png, commit 8d3cc2e, crop box [919,768,1050,869], column 'Schematic'); single annotator (Claude subagent), pixel-measured from scans and grid crops; no second annotator / adjudication."
+}

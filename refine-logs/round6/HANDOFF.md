@@ -33,9 +33,6 @@ stacking tried and not kept (C40). ngspice equivalence check `scripts/r6_ngspice
   re-verified, name-bound; ngspice 55/55 equivalent, 973/973 mutants as expected), deck
   `results/round6/ALIGN_review_round6.pptx` (59 slides: title, three part dividers, 55 pairs). REVIEW_3.md has the gate,
   the one recorded exception (adder) and the known remaining differences.
-- Annotation checks of the new drawings (second agent) may still be finishing; rerun
-  `scripts/r5_layout_fidelity.py --drawings results/round6/deliverables_r6c_s0 --baseline results/round5/deliverables_r5c_s0`
-  and the deck command (REVIEW_3) after they land.
 - Waiting for the user's manual review of the round-6 deck.
 
 ## 5. Log (newest last)
@@ -48,3 +45,7 @@ stacking tried and not kept (C40). ngspice equivalence check `scripts/r6_ngspice
   canonical order): 55/55 equivalent, 973/973 mutants as expected. Deck `results/round6/ALIGN_review_round6.pptx`.
   Not added: Website-repository OTA screenshots (exact, but the repository has no license; user to decide), the 2021
   testbench drawings (next iteration).
+- 2026-11-01: annotations of all 16 new official drawings finished (each re-traced by a second agent; DF in
+  `results/round6/layout_fidelity_r6c.md`); deck rebuilt with them. Acceptance suite (`scripts/server/verify_round3b.sh`):
+  the same 3 pre-existing failures as before (PDK symbol tests for sky130 / IHP without the PDK libraries, the extractor
+  differential test), 996 passed; tests/round4 + round5 + round6 pass.
