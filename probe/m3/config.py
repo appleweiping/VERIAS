@@ -89,6 +89,7 @@ class ProbeConfig:
     branch_cols: bool = False         # round 7 (branchcols): a stacked band block's branches over their series partners
     branch_rows: bool = False         # round 7 (branchrows): such a block right above (below) its partners when free
     glyphs: bool = False             # round 5: gate / amplifier glyphs for kept cells, switch glyphs for phase-gated MOS
+    rungs: bool = False               # round 7 (rungs): a rung across the halves drawn in its own row, centred on the axis
     mirror_face: bool = False         # round 5 (review 2): a current mirror in one row is drawn as a facing pair
     bend_cap: int = 2
     # LLM components (§3.2): read by the ANCHOR arm only

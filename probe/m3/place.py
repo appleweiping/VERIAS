@@ -1126,7 +1126,7 @@ def _tight_cols(members, tcol, lrows, off, pairs, taken):
 
 
 def compose(ctx, state: PState, align_rows="flow_level", gap=1, coaxial=False, keep_halves=False, branch_cols=False,
-            branch_rows=False):
+            branch_rows=False, rungs=False):
     """Placement (round-2 `place.Placement`) for a state, plus the block geometry.
     Main band left to right with one gap column; mirrored blocks reflected in their slot; top/bottom band blocks
     above/below the x-centroid of the main-band blocks they connect to; relation devices in the gap column after the
@@ -1139,7 +1139,10 @@ def compose(ctx, state: PState, align_rows="flow_level", gap=1, coaxial=False, k
     branch_cols (round 7, with coaxial): a band block that the intent puts above (below) a main-band block
     (ctx._r7_vrel, the stacked halves of one core) and whose pairs are in series with that block's pairs puts each
     branch over (under) its partner's column (`_branch_cols`); branch_rows: such a block right against its partners
-    when those cells are free (`_tight_cols`), else in the band rows."""
+    when those cells are free (`_tight_cols`), else in the band rows.
+    rungs (round 7, flag rungs): after everything is composed as before, place_rungs moves the members of the context's
+    rungs into a row of their own each, centred on their source pair's axis; Placement.rung_dirs records their left /
+    right nets and Placement.info their horizontal orientation."""
     import n2s.place as P
     c, h = ctx.c, ctx.h
     row, col = {}, {}
@@ -1150,7 +1153,11 @@ def compose(ctx, state: PState, align_rows="flow_level", gap=1, coaxial=False, k
         for d in lf.col:
             row[d], col[d] = rows[d], lf.col[d]
         geom["flat"] = (0, lf.w - 1)
-        return _finish(ctx, state, row, col, geom, {d: "flat" for d in row})
+        block_of = {d: "flat" for d in row}
+        if rungs and getattr(ctx, "_r7_rungs", None):     # round 7 (rungs)
+            dirs = place_rungs(ctx, row, col, block_of, pairs=_mirror_pairs_of(ctx, state))
+            return _rung_finish(ctx, _finish(ctx, state, row, col, geom, block_of), dirs)
+        return _finish(ctx, state, row, col, geom, block_of)
     a = state.arr
     # round 7 (cmp-place B): a band block is reflected to its host's halves; otherwise the arrangement's mirror set
     mirror = _halves_mirror(ctx, state) if keep_halves else a.mirror
@@ -1335,7 +1342,175 @@ def compose(ctx, state: PState, align_rows="flow_level", gap=1, coaxial=False, k
         row[d], col[d] = rr, cx
         occupied.add((rr, cx))
         block_of[d] = "rel"
+    if rungs and getattr(ctx, "_r7_rungs", None):     # round 7 (rungs): one row per rung, centred on its axis
+        dirs = place_rungs(ctx, row, col, block_of, pairs=_mirror_pairs_of(ctx, state))
+        for b in list(geom):                  # block column ranges after the inserted columns
+            cs = [col[d] for d, bb in block_of.items() if bb == b and d in col]
+            if cs:
+                geom[b] = (min(cs), max(cs))
+        return _rung_finish(ctx, _finish(ctx, state, row, col, geom, block_of), dirs)
     return _finish(ctx, state, row, col, geom, block_of)
+
+
+def _rung_finish(ctx, out, dirs):
+    """Round 7 (rungs): the placement's device orientations with the rung members horizontal (a copy of ctx.infos -
+    the leaves keep the members' own orientation) and their left / right nets (Placement.rung_dirs)."""
+    pl = out[0]
+    pl.info = {**ctx.infos, **(getattr(ctx, "_r7_rung_infos", None) or {})}
+    pl.rung_dirs = dirs
+    return out
+
+
+def rung_members(ctx) -> set:
+    """Round 7 (rungs): the devices of the context's rungs (n2s.mirror_pairs.apply_rungs); empty without the flag."""
+    return {m for g in (getattr(ctx, "_r7_rungs", None) or ()) for m in g["members"]}
+
+
+def _mirror_pairs_of(ctx, state) -> list:
+    """Round 7 (rungs): the mirror pairs a composition keeps symmetric - the state's pair set and the context's axis
+    groups - for _shrink_freed_columns."""
+    out = {tuple(sorted(p)) for p in state.pairs.all_pairs()}
+    out |= {tuple(sorted(p)) for g in (ctx.groups or ()) for p in g}
+    return sorted(out)
+
+
+def _rung_slots(A2, k):
+    """Round 7 (rungs): columns of a rung of k members centred on the doubled axis A2 (axis column = A2 / 2): k
+    consecutive columns when A2 - (k - 1) is even; k even on an axis column: the axis column stays free (the members
+    sit on both sides of it, as the varactor pair round its control node); None when A2 is odd and k odd."""
+    if (A2 - (k - 1)) % 2 == 0:
+        c0 = (A2 - (k - 1)) // 2
+        return [c0 + j for j in range(k)]
+    if A2 % 2 == 0:
+        h = A2 // 2
+        return [h - k // 2 + j for j in range(k // 2)] + [h + 1 + j for j in range(k // 2)]
+    return None
+
+
+def _shrink_freed_columns(col, pairs, freed) -> None:
+    """Round 7 (rungs): a run of empty columns that the rung members left (freed) and that lies inside no mirror pair's
+    span shrinks to one gap column (the composition's gap between blocks); the columns right of it move left, so every
+    pair keeps its own axis and the pairs of one axis keep it shared (their spans all contain it)."""
+    if not col:
+        return
+    used = set(col.values())
+    spans = [(min(col[a], col[b]), max(col[a], col[b])) for a, b in pairs if a in col and b in col]
+    drop, c, hi_c = [], min(used), max(used)
+    while c <= hi_c:
+        if c in used:
+            c += 1
+            continue
+        run = []
+        while c <= hi_c and c not in used:
+            run.append(c)
+            c += 1
+        if freed & set(run) and not any(lo < run[0] < hi for lo, hi in spans):
+            drop += run[1:]
+    for c in sorted(drop, reverse=True):
+        for d in col:
+            if col[d] > c:
+                col[d] -= 1
+
+
+def place_rungs(ctx, row, col, block_of, pairs=()) -> dict:
+    """Round 7 (rungs; official drawings of both equalisers, both clocked comparators, the RF band-pass filter and
+    oscillator): every rung of the context (n2s.mirror_pairs.bridge_rungs / apply_rungs) is drawn horizontally across
+    the symmetry axis of its source pair, centred on it, in a row of its own at the height of the nodes it joins. Its
+    members are taken out of the slots the leaves gave them (every other device keeps its slot; rows left empty are
+    dropped by _finish, runs of columns left empty outside the mirror pairs' spans shrink to one gap column) and
+    placed again. Applied to the composed slots (row / col / block_of are updated in place):
+      row     a new row is inserted where both nodes run: just below the lowest device above either node (lower net u
+              or v; a node runs from there down to the lowest device hanging below it), else just above the topmost
+              device below them (upper net u or v), else at the source pair's row; the rungs of one node pair keep
+              their drawing order from the top (each later rung goes under the one before)
+      columns the members in consecutive columns centred on the source pair's axis (its innermost pair with distinct
+              columns); a column is inserted at the axis when the parity needs it, and two more at a time while the
+              members do not fit strictly between the pair's columns where the nodes run on through the rung row
+              (devices both above and below them) - devices right of the axis move right, devices on it by half
+      side    the member at the u end goes on the side of the source pair's u member
+    Returns {member: (left net, right net)} for the two-terminal members (orient_rungs, realize)."""
+    rungs = getattr(ctx, "_r7_rungs", None) or ()
+    infos = ctx.infos
+    rinfos = getattr(ctx, "_r7_rung_infos", None) or {}
+    dirs = {}
+    mem_all = rung_members(ctx)
+    freed = {col[m] for m in mem_all if m in col}
+    for m in mem_all:                         # out of their leaf slots
+        row.pop(m, None)
+        col.pop(m, None)
+        block_of.pop(m, None)
+    _shrink_freed_columns(col, [p for p in pairs if not set(p) & mem_all], freed)
+
+    def shift(t, A2):
+        for d in col:
+            if 2 * col[d] > A2:
+                col[d] += t
+            elif 2 * col[d] == A2:
+                col[d] += t // 2
+    prev = {}                                 # node pair -> the members of its last rung drawn
+    for g in rungs:
+        mem = list(g["members"])
+        u, v = g["u"], g["v"]
+        srcs = [(a, b) for a, b in g["srcs"] if a in col and b in col and col[a] != col[b]]
+        others = [d for d in row if d not in mem_all]
+        above = [d for d in others if infos.get(d) is not None and infos[d].vertical and infos[d].lower in (u, v)]
+        below = [d for d in others if infos.get(d) is not None and infos[d].vertical and infos[d].upper in (u, v)]
+        if above:
+            r_ins = max(row[d] for d in above) + 1
+        elif below:
+            r_ins = min(row[d] for d in below)
+        elif srcs:
+            r_ins = min(row[srcs[0][0]], row[srcs[0][1]])
+        else:
+            r_ins = max(row.values()) + 1 if row else 0
+        if (u, v) in prev:                    # under the rung of this node pair drawn before
+            r_ins = max(r_ins, row[prev[(u, v)][0]] + 1)
+        prev[(u, v)] = mem
+        for d in row:
+            if row[d] >= r_ins:
+                row[d] += 1
+        k = len(mem)
+        if srcs:
+            a, b = min(srcs, key=lambda p: (abs(col[p[0]] - col[p[1]]), min(col[p[0]], col[p[1]])))
+            A2 = col[a] + col[b]
+            s = _rung_slots(A2, k)
+            if s is None:                     # A2 odd, k odd: one column at the axis (nothing sits on it)
+                shift(1, A2)
+                A2 = col[a] + col[b]
+                s = _rung_slots(A2, k)
+            strict = bool(above) and bool(below)
+            while strict and (s[0] <= min(col[a], col[b]) or s[-1] >= max(col[a], col[b])):
+                shift(2, A2)
+                A2 = col[a] + col[b]
+                s = _rung_slots(A2, k)
+            left_u = col[a] < col[b]
+            host = block_of.get(a, "rung")
+        else:                                 # no source pair drawn apart: next to the drawing, as a relation
+            c0 = (max(col.values()) + 2) if col else 0
+            s = [c0 + j for j in range(k)]
+            left_u, host = True, "rung"
+        for d, cc in zip(mem if left_u else mem[::-1], s):
+            row[d], col[d] = r_ins, cc
+            block_of[d] = host
+        for d in mem:
+            inf = rinfos.get(d)
+            if inf is not None:
+                dirs[d] = (inf.upper, inf.lower) if left_u else (inf.lower, inf.upper)
+    return dirs
+
+
+def orient_rungs(ctx, pl) -> None:
+    """Round 7 (rungs): a rung member's left pin on the net towards its left neighbour (Placement.rung_dirs): a passive
+    is mirrored when its 'p' pin is not that net; a switch (drawn by realize with the horizontal switch glyph, whose
+    left pin is the device's info.upper net) when info.upper is not; a switch's gate stands above it (flipV)."""
+    for d, (left, _) in (getattr(pl, "rung_dirs", None) or {}).items():
+        dev = ctx.by[d]
+        if dev.kind in ("nmos", "pmos"):
+            pl.flipH[d] = pl.info[d].upper != left
+            pl.flipV[d] = True
+        else:
+            pl.flipH[d] = dev.pins.get("p") != left
+            pl.flipV[d] = False
 
 
 def _finish(ctx, state, row, col, geom, block_of):
@@ -1460,10 +1635,13 @@ def placement(ctx, state: PState, cfg):
     pl, geom, block_of = compose(ctx, state, align_rows=cfg.align_rows, coaxial=getattr(cfg, "coaxial", False),
                                  keep_halves=getattr(cfg, "keep_halves", False) and getattr(state, "conv", False),
                                  branch_cols=getattr(cfg, "branch_cols", False),        # round 7 (flag branchcols)
-                                 branch_rows=getattr(cfg, "branch_rows", False))        # round 7 (flag branchrows)
+                                 branch_rows=getattr(cfg, "branch_rows", False),        # round 7 (flag branchrows)
+                                 rungs=getattr(cfg, "rungs", False))
     orient(ctx, pl, state, cfg.gate_side, mirror_face=getattr(cfg, "mirror_face", False),
            face_lock=getattr(cfg, "face_lock", False), split_stack=getattr(cfg, "split_stack", False),
            quad=getattr(cfg, "quad", False))
+    if getattr(pl, "rung_dirs", None):        # round 7 (rungs): each member's left pin towards its left neighbour
+        orient_rungs(ctx, pl)
     if getattr(cfg, "inv_column", False):
         # round 7 (R4): for realize - a feedback element's end on the column's middle node faces the column
         # (Placement.toward), and the column's input port enters at the free end of the two-terminal element(s) on
@@ -1637,9 +1815,10 @@ def pin_positions(ctx, pl):
     rails = {"gnd": sorted({n for n in ctx.c.nets() if n in ctx.rm.ground}),
              "vdd": sorted({n for n in ctx.c.nets() if n in ctx.rm.supply})}
     out = defaultdict(list)
+    rung = getattr(pl, "rung_dirs", None) or {}       # round 7 (rungs): rung members in their horizontal glyphs
     for d in ctx.c.devices:
         info = pl.info[d.name]
-        sym, pm = choose_symbol(d, info, rails)
+        sym, pm = choose_symbol(d, info, rails, rung=d.name in rung)
         xc = OX + pl.col[d.name] * PX
         top = OY + pl.row[d.name] * PY
         fh = bool(pl.flipH.get(d.name, False))
@@ -1653,6 +1832,8 @@ def pin_positions(ctx, pl):
                 fv = True
         elif sym.name.endswith("_h"):
             x0, y0 = xc - sym.w // 2, top + 20
+            if d.name in rung and sym.name.startswith("sw_") and pl.flipV.get(d.name):
+                x0, y0, fv = xc - sym.w // 2, top, True
         else:
             x0, y0 = xc - sym.w // 2, top
         for srole, drole in pm.items():

@@ -297,6 +297,202 @@ def axis_bridges(ctx) -> list:
     return out
 
 
+# round 7 (rungs): drawing order of the rungs on one node pair, top to bottom (outermost from the node's devices
+# first): by the kind of the rung's end member - inductor, resistor, cell, capacitor, switch - then netlist order
+# (the official drawings: tank inductor, capacitor bank, varactors; resistive rungs above capacitive ones)
+RUNG_KIND_RANK = {"ind": 0, "res": 1, "subckt": 2, "blackbox": 2, "cap": 3, "nmos": 4, "pmos": 4}
+RUNG_MAX = 5
+
+
+def bridge_rungs(ctx, max_len: int = RUNG_MAX) -> list:
+    """Round 7 (rungs; refine-logs/round7 diag_wireline R1, diag_rf R3, diag_comparators E - every official drawing
+    with such a structure: both equalisers, both clocked comparators, the RF band-pass filter and oscillator). A RUNG
+    is a device, or a series chain of two-terminal devices and MOS channels, that connects two mirror-image nodes of
+    one differential circuit: switched degeneration R - switch - R, an equalising switch, a tank inductor, a varactor
+    pair, a capacitor-bank cell. The designers draw it horizontally across the symmetry axis, centred on it, one rung
+    per row between the two branches, at the height of the nodes it joins.
+
+    Mirror-image nodes (u, v): the two channel nets of one role (drain / drain, source / source) of a MOS mirror pair
+    of the context (ctx.pairs0), both off the rails, and the non-rail ends of a passive pair whose other ends are
+    rails. A rung on (u, v) is a simple path u -> v of at most `max_len` members, each either
+      - a two-terminal device (resistor / capacitor / inductor ends) or a MOS channel (drain - source), its other pins
+        (gate, bulk, substrate, centre tap) off u, v and the path's inner nodes, or
+      - (a path of one) a cell instance (subckt / blackbox) with one pin on u, one on v and every other pin on a rail
+        or on a port that nothing else touches (a capacitor bank with its own code pins),
+    whose inner nodes are private: no terminal other than the two path members' ends touches them (a port may be one:
+    vtune between a varactor pair). The members mirror about the middle (member i and member k-1-i of one kind and
+    canonical size); a member in a mirror pair is paired with its mirror position only, a middle member with nobody.
+    A device is in at most one rung (shorter rungs first).
+
+    Returns [{"members": (m0, ..., mk-1) from u to v, "u": u, "v": v, "srcs": ((a, b), ...) the mirror pairs that
+    give (u, v), a's net on u}, ...] in drawing order: per node pair, by RUNG_KIND_RANK of the end member, then by
+    the members' first netlist position."""
+    from .netlist import is_ground, is_supply
+    c = ctx.c
+    rails = set(ctx.rm.supply) | set(ctx.rm.ground) | {"0"}
+
+    def rail(n):
+        return n is None or n in rails or is_ground(n) or is_supply(n)
+    ports = {p.name for p in (getattr(c.interface, "ports", None) or [])}
+    by = {d.name: d for d in c.devices}
+    rank = {d.name: i for i, d in enumerate(c.devices)}
+    pairs = [tuple(p) for p in ctx.pairs0.all_pairs()]
+    partner = {}
+    for a, b in pairs:
+        partner[a], partner[b] = b, a
+    terms = {}
+    for d in c.devices:
+        for r, n in d.pins.items():
+            terms.setdefault(n, []).append((d.name, r))
+
+    def ends(d):
+        if d.kind in MOS:
+            return ("d", "s")
+        if d.kind in SWAP_ENDS:
+            return ("p", "n")
+        return None
+    # mirror-image node pairs and the pairs that give them
+    nodes = {}
+    for a, b in pairs:
+        da, db = by.get(a), by.get(b)
+        if da is None or db is None or da.kind != db.kind:
+            continue
+        if da.kind in MOS:
+            cand = [(da.pins.get(r), db.pins.get(r)) for r in ("d", "s")]
+        elif da.kind in SWAP_ENDS:
+            xa = [n for n in (da.pins.get("p"), da.pins.get("n")) if not rail(n)]
+            xb = [n for n in (db.pins.get("p"), db.pins.get("n")) if not rail(n)]
+            cand = [(xa[0], xb[0])] if len(xa) == 1 and len(xb) == 1 else []
+        else:
+            continue
+        for x, y in cand:
+            if x is None or y is None or x == y or rail(x) or rail(y):
+                continue
+            key = tuple(sorted((x, y)))
+            src = (a, b) if x == key[0] else (b, a)
+            nodes.setdefault(key, [])
+            if src not in nodes[key]:
+                nodes[key].append(src)
+
+    def private(n, e1, r1, e2, r2):
+        """n is an inner node of a path: only the two members' ends touch it (no gate, no other device)."""
+        return not rail(n) and sorted(terms.get(n, [])) == sorted([(e1, r1), (e2, r2)])
+
+    def cell_ok(d, u, v):
+        pins = list(d.pins.values())
+        if pins.count(u) != 1 or pins.count(v) != 1:
+            return False
+        for n in pins:
+            if n in (u, v) or rail(n):
+                continue
+            if n not in ports or any(e != d.name for e, _ in terms.get(n, [])):
+                return False
+        return True
+    found = []
+    for (u, v), srcs in sorted(nodes.items(), key=lambda kv: min(rank.get(x, 0) for p in kv[1] for x in p)):
+        paths = []
+
+        def walk(n, path, used_nets):
+            if len(path) >= max_len:
+                return
+            for e, r in sorted(terms.get(n, []), key=lambda t: (rank.get(t[0], 0), t[1])):
+                d = by[e]
+                if e in path:
+                    continue
+                en = ends(d)
+                if en is None or r not in en:
+                    continue
+                m = d.pins.get(en[1] if r == en[0] else en[0])
+                if m is None or m == n or rail(m):
+                    continue
+                side = [x for rr, x in d.pins.items() if rr not in en]
+                if any(x in (u, v) or x in used_nets for x in side):
+                    continue
+                if m == v:
+                    paths.append(path + [e])
+                    continue
+                if m in used_nets or m == u:
+                    continue
+                walk(m, path + [e], used_nets | {m})
+        walk(u, [], {u})
+        # inner nodes private (checked on the complete path: both neighbours known)
+        good = []
+        for p in paths:
+            nets, ok, cur = [], True, u
+            for i, e in enumerate(p):
+                d = by[e]
+                en = ends(d)
+                r_in = next(rr for rr in en if d.pins.get(rr) == cur)
+                r_out = en[1] if r_in == en[0] else en[0]
+                nxt = d.pins[r_out]
+                if i < len(p) - 1:
+                    d2 = by[p[i + 1]]
+                    r2 = next((rr for rr in ends(d2) if d2.pins.get(rr) == nxt), None)
+                    if r2 is None or not private(nxt, e, r_out, p[i + 1], r2):
+                        ok = False
+                        break
+                cur = nxt
+            if ok:
+                good.append(p)
+        for d in c.devices:                   # a cell bridging the two nodes (a path of one)
+            if d.kind in ("subckt", "blackbox") and d.name not in partner and cell_ok(d, u, v):
+                good.append([d.name])
+        for p in good:
+            k = len(p)
+            ok = True
+            for i in range(k // 2):
+                x, y = by[p[i]], by[p[k - 1 - i]]
+                if x.kind != y.kind or _sig(x, canon=True)[1:] != _sig(y, canon=True)[1:]:
+                    ok = False
+                    break
+                if (p[i] in partner or p[k - 1 - i] in partner) and partner.get(p[i]) != p[k - 1 - i]:
+                    ok = False
+                    break
+            if ok and k % 2 == 1 and p[k // 2] in partner:
+                ok = False
+            if ok:
+                found.append((u, v, tuple(p), tuple(srcs)))
+    out, taken = [], set()
+    for u, v, p, srcs in sorted(found, key=lambda t: (len(t[2]), min(rank[x] for x in t[2]))):
+        if taken & set(p):
+            continue
+        taken |= set(p)
+        out.append({"members": p, "u": u, "v": v, "srcs": srcs})
+    keyof = {}
+    for g in out:
+        keyof.setdefault((g["u"], g["v"]), len(keyof))
+    out.sort(key=lambda g: (keyof[(g["u"], g["v"])], RUNG_KIND_RANK.get(by[g["members"][0]].kind, 5),
+                            min(rank[x] for x in g["members"])))
+    return out
+
+
+def apply_rungs(ctx, rungs) -> dict:
+    """Round 7 (rungs): records the rungs (bridge_rungs) on the context (ctx._r7_rungs) and the horizontal orientation
+    of their two-terminal members (ctx._r7_rung_infos: upper = the net towards u, lower = the net towards v, vertical
+    False, not flippable). The stage hierarchy, the leaf model, the intent and every other device stay as they are:
+    each member is still placed by its leaf (it keeps the rows and columns of the others exactly as before), then
+    probe.m3.place.place_rungs (compose) moves it into its rung's row across the symmetry axis and realize draws it
+    with a horizontal glyph. Returns a report."""
+    from .place import DevInfo
+    if not rungs:
+        return {}
+    infos = {}
+    for g in rungs:
+        cur = g["u"]
+        for m in g["members"]:
+            d = ctx.by[m]
+            en = ("d", "s") if d.kind in MOS else ("p", "n") if d.kind in SWAP_ENDS else None
+            if en is None:
+                continue                          # a cell: drawn as its block symbol, centred on the axis
+            r_in = next(r for r in en if d.pins.get(r) == cur)
+            nxt = d.pins[en[1] if r_in == en[0] else en[0]]
+            infos[m] = DevInfo(m, d.kind, cur, nxt, False, False)
+            cur = nxt
+    ctx._r7_rungs = tuple({**g, "members": tuple(g["members"]), "srcs": tuple(g["srcs"])} for g in rungs)
+    ctx._r7_rung_infos = infos
+    return {"rungs": [[list(g["members"]), g["u"], g["v"]] for g in rungs]}
+
+
 def unify_axis_groups(ctx, axis_groups) -> list:
     """Round 5 (review 2): the pair groups of the placement model (one symmetry axis per group and leaf) that belong
     to stages of ONE intent axis group (stages joined by nets: one differential signal path) are merged into one group,

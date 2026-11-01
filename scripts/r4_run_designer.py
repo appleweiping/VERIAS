@@ -98,6 +98,11 @@ An arm is `<intent>[+flag...]`:
                                  a generator joined only by such names is drawn below the core
           biascopy               round 7 (telescopic R5): a current-mirror copy of a bias block's diode reference whose
                                  drain feeds a diode-connected generator in the core joins the bias block (m17 beside m16)
+          rungs                  round 7 (rungs): a rung - a device or series chain of two-terminal devices / MOS channels
+                                 joining two mirror-image nodes (switched degeneration R - switch - R, an equalising
+                                 switch, a tank inductor, a varactor pair, a capacitor-bank cell; n2s.mirror_pairs.
+                                 bridge_rungs) - drawn horizontally across the symmetry axis, centred on it, one rung per
+                                 row at the height of the nodes it joins (probe.m3.place.place_rungs; horizontal glyphs)
 Each job writes <out>/<cid>__<arm-tag>__s<seed>/{row.json, candidates.json, cand_<idx>.drawio, selected.drawio}; the
 selected candidate is cand_<selected_idx>; selected.drawio (round 5) is the delivered drawing after the final left/right
 mirror decision (before round 5 that mirror was not saved and deliverables were exported from cand_<selected_idx>).
@@ -197,6 +202,9 @@ def job(cid: str, arm: str, seed: int, out: str, inputs: str = "") -> dict:
         if "biastee" in flags:                  # round 7 (R4 c): bias-tee resistors vertical, bias pin at the edge
             from probe.m3.place import apply_bias_tees
             tees = apply_bias_tees(ctx)
+        if "rungs" in flags:                    # round 7 (rungs): rungs across the halves, a row of their own each
+            from n2s.mirror_pairs import apply_rungs, bridge_rungs
+            ctx._r7_rung_report = apply_rungs(ctx, bridge_rungs(ctx))
         if src == "rules":
             it = rule_intent(ctx, "r5" if "r5" in flags else "r4")
             if "r5" in flags and "nounify" not in flags:   # review 2: one axis per differential signal path
@@ -262,6 +270,7 @@ def job(cid: str, arm: str, seed: int, out: str, inputs: str = "") -> dict:
                       ds_rail="dsrail" in flags,              # round 7 (generality): D = S rail tie as a rung repair
                       size_text="sizetext" in flags,          # round 7 (generality): plain-number w / l as written
                       quiet_cards="quietcards" in flags,      # round 7 (generality): no box for type-only cards
+                      rungs="rungs" in flags,                 # round 7 (rungs): candidate convention (gate pending)
                       port_tap=(r5 and "noporttap" not in flags) or "porttap" in flags,
                       body_source="bodysource" in flags,       # round 6: candidate convention (gate pending)
                       body_final="bodyfinal" in flags)         # round 7: body-tied glyph on the chosen placement
@@ -297,6 +306,8 @@ def job(cid: str, arm: str, seed: int, out: str, inputs: str = "") -> dict:
         keep.update(arm=arm, cid=cid, seed=seed, wall_job=round(time.perf_counter() - t0, 2), intent=json.loads(it.to_json()))
         if getattr(ctx, "_r7_replica_report", None):     # round 7 (R2): the replica cells found (record only)
             keep["r7_replicas"] = ctx._r7_replica_report
+        if getattr(ctx, "_r7_rung_report", None):        # round 7 (rungs): the rungs found (record only)
+            keep["r7_rungs"] = ctx._r7_rung_report
         (d / "candidates.json").write_text(json.dumps(cands, indent=1, default=repr), encoding="utf-8")
         (d / "row.json").write_text(json.dumps(keep, indent=1, default=repr), encoding="utf-8")
         return {"cid": cid, "arm": arm, "seed": seed, "ok": True, "n": len(cands), "selected": row.get("selected_idx"),

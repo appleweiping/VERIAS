@@ -172,10 +172,13 @@ def is_phase_net(net) -> bool:
 
 
 def choose_symbol(dev, info, rails, *, bulk_rule: str = "r2", planned=None, bulk_on_pin=True, switch=False,
-                  glyph=None, body_source=False):
+                  glyph=None, body_source=False, rung=False):
     """(symbol, pin_map) of a device. bulk_rule 'r2' = round 2 (3-terminal iff the bulk is the only ground / supply
     rail of its polarity); 'implied_bulk' = I2 §3.6 (three_terminal_ok with the planned rail glyphs and the bulk on a
-    non-bulk pin); 'bulk4' = always 4-terminal."""
+    non-bulk pin); 'bulk4' = always 4-terminal.
+    rung (round 7, flag rungs): a rung member drawn across the symmetry axis (Placement.rung_dirs): a MOS gets the
+    horizontal switch glyph (its left pin = info.upper), a passive with substrate / centre-tap pins its horizontal
+    variant."""
     k = dev.kind
     if k in ("nmos", "pmos"):
         b = dev.pins["b"]
@@ -193,6 +196,8 @@ def choose_symbol(dev, info, rails, *, bulk_rule: str = "r2", planned=None, bulk
             sym = LIB[f"{k}_sw3"] if implied else LIB[f"{k}_sw4"]
             if info is not None and not info.vertical:      # review 2: in a horizontal chain (upper = left net)
                 sym = LIB[f"sw_{k}{3 if implied else 4}_h"]
+        if rung and info is not None and not info.vertical:     # round 7 (rungs): a switch across the axis
+            sym = LIB[f"sw_{k}{3 if implied else 4}_h"]
         # drawn drain/source follow the (possibly swapped) orientation from place.analyze_devices;
         # MOS drain/source are interchangeable under our 'ds' role matching
         top_role = "d" if k == "nmos" else "s"
@@ -212,7 +217,9 @@ def choose_symbol(dev, info, rails, *, bulk_rule: str = "r2", planned=None, bulk
         name = f"{k}_{'v' if info.vertical else 'h'}"
         extra = [r for r in ("ct", "b") if r in dev.pins and k != "diode"]
         if extra:                      # round 5: substrate / centre-tap pins drawn (3/4-terminal PDK passives); always
-            sym = LIB[k + "".join(f"_{r}" for r in extra) + "_v"]   # the vertical variant: extra pins exit sideways
+            # the vertical variant: extra pins exit sideways (round 7, rungs: a rung member's horizontal variant)
+            hz = rung and not info.vertical
+            sym = LIB[k + "".join(f"_{r}" for r in extra) + ("_h" if hz else "_v")]
             return sym, {r: r for r in ("p", "n", *extra)}
         if getattr(dev, "oriented", False) and k != "diode":
             name += "_k" if k == "ind" else "_plus"
@@ -446,6 +453,7 @@ def realize(c: Circuit, pl: Placement, st: Structures, label_nets=(), port_nets=
             fn = cell_function(cell)
             if fn:
                 glyphs[str(cname).lower()] = (cell.name, fn, tuple(cell.ports))
+    rung_dirs = getattr(pl, "rung_dirs", None) or {}              # round 7 (rungs): rung members across the axis
     for d in c.devices:
         if not d.pins:                      # K couplings and other pin-less records: drawn as text (directives)
             continue
@@ -454,12 +462,13 @@ def realize(c: Circuit, pl: Placement, st: Structures, label_nets=(), port_nets=
         if glyph is not None and len(glyph[2]) != len(d.pins):
             glyph = None
         if cfg.bulk_rule == "r2":
-            sym, pm = choose_symbol(d, info, rails)
+            sym, pm = choose_symbol(d, info, rails, rung=d.name in rung_dirs)
         else:
             sym, pm = choose_symbol(d, info, rails, bulk_rule=cfg.bulk_rule, planned=planned,
                                     bulk_on_pin=(d.pins.get("b") in on_pins) if on_pins is not None else True,
                                     switch=getattr(rep, "switches", False), glyph=glyph,
-                                    body_source=getattr(rep, "body_source", False) or port_vertical)
+                                    body_source=getattr(rep, "body_source", False) or port_vertical,
+                                    rung=d.name in rung_dirs)
         xc = OX + pl.col[d.name] * px_
         top = OY + pl.row[d.name] * py_
         flipH = bool(pl.flipH.get(d.name, False)) and glyph is None     # glyphs are never mirrored (inputs left)
@@ -475,6 +484,8 @@ def realize(c: Circuit, pl: Placement, st: Structures, label_nets=(), port_nets=
             # (Symbol.pin), amplifier and block glyphs never do
             flipH = bool(pl.flipH.get(d.name, False))
             flipV = bool(pl.flipV.get(d.name, False))
+        if d.name in rung_dirs and sym.name.startswith("sw_"):
+            flipV = bool(pl.flipV.get(d.name, False))   # round 7 (rungs): the switch's gate above its channel
         if sym.name.startswith(("nmos", "pmos", "npn", "pnp")):
             x0 = xc if flipH else xc - sym.w
             y0 = top
@@ -486,6 +497,8 @@ def realize(c: Circuit, pl: Placement, st: Structures, label_nets=(), port_nets=
                 flipV = True
         elif sym.name.endswith("_h") or sym.name.endswith(("_h_k", "_h_plus")):
             x0, y0 = xc - sym.w // 2, top + 20
+            if d.name in rung_dirs and flipV and sym.name.startswith("sw_"):
+                y0 = top                    # round 7 (rungs): gate above, channel leads level with the passives' pins
         elif sym.name.startswith(("sub_", "gbox_")):
             x0, y0 = xc - sym.w // 2, top
             x0 -= x0 % G
@@ -513,7 +526,8 @@ def realize(c: Circuit, pl: Placement, st: Structures, label_nets=(), port_nets=
                 left = min(inst.pin_map, key=lambda r: (inst.sym.pins[r][0], list(inst.pin_map).index(r)))
                 inst.flipH = d.pins[inst.pin_map[left]] != left_net and left_net in d.pins.values()
             continue
-        if inst.sym.name.endswith(("_h", "_h_k", "_h_plus")):
+        if inst.sym.name.endswith(("_h", "_h_k", "_h_plus")) and d.name not in rung_dirs:
+            # (round 7, rungs: a rung member is already turned towards its neighbours, place.orient_rungs)
             # the symbol's left pin (smallest x) and its DEVICE role (pin_map: symbol role -> device role; identity
             # for passives, d/s may be swapped for a horizontal switch; equals the first role for every passive)
             left = min(inst.pin_map, key=lambda r: (inst.sym.pins[r][0], list(inst.pin_map).index(r)))
@@ -720,6 +734,41 @@ def realize(c: Circuit, pl: Placement, st: Structures, label_nets=(), port_nets=
                 pinst = _place_port(sch, anchor, net, anchor.escape, blocked, avoid(net), sym=LIB["port"])
                 if pinst is not None:
                     ts.append(Terminal(net, _cell(pinst.pin_xy("t")), "L" if pinst.flipH else "R",
+                                       ("pin", pinst.id, "t")))
+                    return
+        rg = [t for t in ts if t.escape == "U" and isinstance(t.owner, tuple) and len(t.owner) > 2
+              and str(t.owner[1]).startswith("dev_") and str(t.owner[1])[4:] in rung_dirs and t.owner[2] == "g"]
+        if rg and len(rg) == len(ts) and rep.ports != "label":
+            # round 7 (rungs): the control pin of a switch across the axis stands above-left of its gate (the official
+            # equalisers: s0 / s1 above-left of their switches, a wire right and down to the gate), else right above
+            # it - never beside the gate on the channel's line
+            anchor = min(rg, key=lambda t: (t.cell[0], t.cell[1]))
+            psym = LIB[PORT_DIR.get(port_dir.get(net), "port")]
+            pinst = _place_port(sch, anchor, net, "L", blocked, avoid(net), sym=psym, dys=(-40, -60, -80))
+            if pinst is None:
+                pinst = _place_port(sch, anchor, net, "U", blocked, avoid(net), sym=LIB["port_up"])
+            if pinst is not None:
+                if port_dir.get(net):
+                    pinst.attrs["n2s_dir"] = port_dir[net]
+                sch.meta.setdefault("port_rungs", []).append(net)
+                esc = "D" if pinst.sym.name == "port_up" else ("L" if pinst.flipH else "R")
+                ts.append(Terminal(net, _cell(pinst.pin_xy("t")), esc, ("pin", pinst.id, "t")))
+                return
+        rn = [t for t in ts if t.escape in ("L", "R") and isinstance(t.owner, tuple) and len(t.owner) > 2
+              and str(t.owner[1]).startswith("dev_") and str(t.owner[1])[4:] in rung_dirs]
+        if len(rn) == len(ts) == 2 and rn[0].cell[1] == rn[1].cell[1] and rep.ports != "label":
+            # round 7 (rungs): the node between a rung's two members (vtune between the varactors) takes its pin
+            # right above (else below) the middle of their wire, on the axis
+            xs = sorted(t.cell[0] for t in rn)
+            for side in ("U", "D"):
+                anchor = Terminal(net, ((xs[0] + xs[1]) // 2, rn[0].cell[1]), side, ("virtual", net, "mid"))
+                pinst = _place_port(sch, anchor, net, side, blocked, avoid(net),
+                                    sym=LIB["port_up" if side == "U" else "port_down"])
+                if pinst is not None:
+                    if port_dir.get(net):
+                        pinst.attrs["n2s_dir"] = port_dir[net]
+                    sch.meta.setdefault("port_rungs", []).append(net)
+                    ts.append(Terminal(net, _cell(pinst.pin_xy("t")), "D" if side == "U" else "U",
                                        ("pin", pinst.id, "t")))
                     return
         ud = (getattr(pl, "port_updown", None) or {}).get(net)
@@ -1764,7 +1813,8 @@ def _glyph_port_anchor(sch, net, ts, owner):
     return Terminal(net, (int(x), go[0].cell[1]), side, ("virtual", net, "glyph_out"))
 
 
-def _place_port(sch, anchor: Terminal, net, side, blocked, avoid, sym=None):
+def _place_port(sch, anchor: Terminal, net, side, blocked, avoid, sym=None, dys=(0, -20, 20, -40, 40, -60, 60)):
+    """dys (round 7, rungs): the vertical offsets tried for a left / right terminal, in order (default as before)."""
     sym = sym or LIB["port"]
     px, py = anchor.cell[0] * G, anchor.cell[1] * G
     if side in ("U", "D"):          # round 6: a vertical pin (port_up above a top pin, port_down below a bottom pin)
@@ -1784,7 +1834,7 @@ def _place_port(sch, anchor: Terminal, net, side, blocked, avoid, sym=None):
                     return inst
         return None
     for dist in (40, 60, 80, 100, 140, 180):
-        for dy in (0, -20, 20, -40, 40, -60, 60):
+        for dy in dys:
             if side == "L":
                 inst = Inst(id=f"port_{net}", sym=sym, x=px - dist - sym.w, y=py + dy - 5, role="port", net=net, label=net)
             else:
