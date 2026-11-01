@@ -50,3 +50,12 @@ In plain terms:
   halves swapped: HPWL cannot tell a cross-coupled pair's two orders apart), oscillator -0.11. Neither kept yet.
 - 2026-11-01: record-only fixes from the round-6 review: a primitive-cell candidate's designer cost is never computed
   on its mirror image (`DesignerPool.dco`), block candidates record their base candidate as parent.
+- 2026-11-01: diagnosis workflow, telescopic family (findings `/tmp/claude-0/r7/diag_telescopic.json`, to be copied
+  into `refine-logs/round7/`): R1 port side judged against the drawing centre (moved by a bias block) wraps the bias
+  pins and makes the official bias-left candidates lose; R4 a later flip move undoes the facing current mirror; R3 split
+  transistors (Mx/Mxs) not one stack; R2 relation-free blocks put into the top band by compile_intent's stack branch.
+- 2026-11-01: implemented behind flags: `facelock` (R4: faced mirrors are not flipped by moves), `portaxis` (R1: port
+  side by the pins' own mirror axis; a bias gate bar keeps its pin between the gates), `splitstack` (R3). Trial
+  facelock+portaxis on 18 OTA-family pairs: no pair lower; a2019 visio 0.71 -> 0.93, cdb FD telescopic x2 0.71 / 0.72
+  -> 0.93, stacked SE telescopic 0.54 -> 0.61, tb 5T +0.06, tb lv-cascode +0.04, tb cascode +0.04, ex telescopic
+  +0.03; 18/18 certified, ngspice-equivalent.

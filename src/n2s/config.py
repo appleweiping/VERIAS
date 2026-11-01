@@ -110,6 +110,10 @@ class Repr:
     # round 6: a MOS whose bulk is tied to its own source (and not implied by a rail glyph) is drawn with the 3-terminal
     # body-tied glyph '*_lt3' (bulk = source to every reader) instead of a bulk wire; primitive cells always do this
     body_source: bool = False
+    # round 7: port_outward judges a port's side against the symmetry axis of the mirror pairs its pins belong to
+    # (not the centre of the whole drawing, which a bias block beside the core moves), and a port whose net is exactly
+    # the two facing gates of one mirror pair (a bias gate bar) keeps its pin on the bar between the gates
+    port_axis: bool = False
     pitch_ladder: bool = True       # agent.PITCH_LADDER retries
     # Round 2 draws every signal net as labels in the last ladder rungs (agent._realize_intent); I5's factorial cells
     # switch it off explicitly to keep L controlled. Default True = round-2 behaviour (I5 §5.3 lists False as the

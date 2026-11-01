@@ -65,10 +65,13 @@ class LeafSpec:
     # round 7: a cross-coupled pair (each gate on the other's drain / source node) of an axis group is pulled towards
     # the axis (the latch of a comparator / sense amplifier drawn innermost, its cross wires short)
     xc_inner: bool = field(default=False, repr=False)
+    # round 7: split transistors (two MOS of one kind in series through a node nothing else touches, one gate net:
+    # ALIGN's Mx / Mxs) inside the leaf, as (upper, lower): drawn as one stack (same column, adjacent rows)
+    splits: tuple = field(default=(), repr=False)
 
     def key(self, cid: str) -> str:
         extra = (("inv_cols",) if self.inv_cols else ()) + (("series_cols",) if self.series_cols else ()) + \
-                (("xc_inner",) if self.xc_inner else ())
+                (("xc_inner",) if self.xc_inner else ()) + ((("splits",) + self.splits) if self.splits else ())
         return hashlib.sha256(repr((cid, self) + extra).encode()).hexdigest()[:20]
 
 
@@ -113,6 +116,44 @@ def witness(spec: LeafSpec):
             col[d] = k
             k += 1
     return {d: 0 for d in spec.members}, col
+
+
+def split_stacks(ctx) -> tuple:
+    """Round 7: ((upper, lower), ...) - two MOS of one kind in series through a non-rail node whose only non-bulk
+    terminals are the lower pin of one and the upper pin of the other (flow analysis), with the same gate net: one
+    transistor split in two (ALIGN's Mx / Mxs; chains give consecutive pairs). Cached on the context."""
+    got = getattr(ctx, "_split_stacks", None)
+    if got is not None:
+        return got
+    from n2s.netlist import is_ground, is_supply
+    terms = defaultdict(list)
+    for d in ctx.c.devices:
+        for role, net in d.pins.items():
+            if role != "b":
+                terms[net].append((d.name, role))
+    out = []
+    for net, ts in sorted(terms.items()):
+        if len(ts) != 2 or is_ground(net) or is_supply(net):
+            continue
+        (a, _), (b, _) = ts
+        da, db = ctx.by.get(a), ctx.by.get(b)
+        if da is None or db is None or a == b or da.kind not in ("nmos", "pmos") or da.kind != db.kind:
+            continue
+        if da.pins.get("g") is None or da.pins.get("g") != db.pins.get("g"):
+            continue
+        ia, ib = ctx.infos.get(a), ctx.infos.get(b)
+        if ia is None or ib is None or not (ia.vertical and ib.vertical):
+            continue
+        if ia.lower == net and ib.upper == net:
+            out.append((a, b))
+        elif ib.lower == net and ia.upper == net:
+            out.append((b, a))
+    got = tuple(sorted(out))
+    try:
+        ctx._split_stacks = got
+    except Exception:  # noqa: BLE001 - a frozen context just recomputes
+        pass
+    return got
 
 
 def cross_coupled(da, db) -> bool:
@@ -219,6 +260,14 @@ def _build(ctx, spec: LeafSpec, R):
                 m.AddAbsEquality(ds, x[a] + x[b] - A)
                 cost.append(W_SYM * dr)
                 cost.append(W_SYM * ds)
+    for u, lo in spec.splits:                 # round 7: a split transistor is one stack (column, adjacent rows)
+        if u in x and lo in x:
+            dr = m.NewIntVar(0, R, "")
+            m.AddAbsEquality(dr, r[lo] - r[u] - 1)
+            dxs = m.NewIntVar(0, C, "")
+            m.AddAbsEquality(dxs, x[u] - x[lo])
+            cost.append(W_SYM * dr)
+            cost.append(W_SYM * dxs)
     if spec.xc_inner:
         for grp in spec.groups:
             for a, b in grp:
@@ -462,7 +511,9 @@ def leaf_spec(ctx, members, pairs, seed, col_mode="free", prec=(), budget=None, 
                     budget=budget if budget is not None else leaf_budget(len(mem)), noorder=noorder,
                     norailrow=norailrow, inv_cols=bool(cfg and getattr(cfg, "inv_cols", False)),
                     series_cols=bool(cfg and getattr(cfg, "series_cols", False)),
-                    xc_inner=bool(cfg and getattr(cfg, "xc_inner", False)))
+                    xc_inner=bool(cfg and getattr(cfg, "xc_inner", False)),
+                    splits=tuple(p for p in split_stacks(ctx) if p[0] in ms and p[1] in ms)
+                    if cfg and getattr(cfg, "split_stack", False) else ())
 
 
 # --------------------------------------------------------------------------------------------- placement state
@@ -681,11 +732,14 @@ def _finish(ctx, state, row, col, geom, block_of):
     return pl, geom, block_of
 
 
-def orient(ctx, pl, state: PState, gate_side="heuristic", mirror_face=False):
+def orient(ctx, pl, state: PState, gate_side="heuristic", mirror_face=False, face_lock=False, split_stack=False):
     """PORT 4: gate side by the round-2 heuristic (`place._choose_orientations`) on the composed placement; pairs of
-    the state's PairSet are mirrored. 'none' (M5 ablation): every gate faces left. Overrides from flip moves last."""
+    the state's PairSet are mirrored. 'none' (M5 ablation): every gate faces left. Overrides from flip moves last.
+    face_lock (round 7): a current mirror faced by `_face_mirrors` keeps its facing gates (no flip override; the
+    flip moves skip it, see device_moves)."""
     import n2s.place as P
     groups = [[p] for p in state.pairs.all_pairs() if p[0] in pl.col and p[1] in pl.col]
+    faced = set()
     if gate_side == "none":
         for d in pl.info:
             pl.flipH[d] = False
@@ -693,8 +747,25 @@ def orient(ctx, pl, state: PState, gate_side="heuristic", mirror_face=False):
     else:
         P._choose_orientations(ctx.c, pl, ctx.st, groups)
         if mirror_face:
-            _face_mirrors(ctx, pl, {d for g in groups for p in g for d in p})
+            faced = _face_mirrors(ctx, pl, {d for g in groups for p in g for d in p})
+    if split_stack:                           # round 7: a split transistor's two halves share one gate side
+        paired = {d for g in groups for p in g for d in p}
+        for u, lo in split_stacks(ctx):
+            if u in pl.col and lo in pl.col and pl.col[u] == pl.col[lo]:
+                if lo in paired and u not in paired:
+                    pl.flipH[u] = bool(pl.flipH.get(lo, False))
+                elif lo not in paired:
+                    pl.flipH[lo] = bool(pl.flipH.get(u, False))
+        pl.split_locked = frozenset(d for p in split_stacks(ctx) for d in p)
+    if face_lock:
+        pl.faced = frozenset(faced)
+    # round 7: the placed mirror partners, for realize's port sides (Repr.port_axis); template placements have none
+    pl.mirror_partner = {**{a: b for a, b in (p for g in groups for p in g)},
+                         **{b: a for a, b in (p for g in groups for p in g)}}
+    locked = set(getattr(pl, "split_locked", ()))
     for d, v in state.flips.items():
+        if (face_lock and d in faced) or d in locked:
+            continue
         pl.flipH[d] = v
     return pl
 
@@ -720,6 +791,7 @@ def _face_mirrors(ctx, pl, paired):
             continue
         pl.flipH[left.name], pl.flipH[right.name] = True, False
         done.update((left.name, right.name))
+    return done
 
 
 def placement(ctx, state: PState, cfg):
@@ -727,7 +799,8 @@ def placement(ctx, state: PState, cfg):
         pl = copy.deepcopy(state.fixed)
         return pl, {"template": (0, pl.n_cols - 1)}, {d: "template" for d in pl.row}
     pl, geom, block_of = compose(ctx, state, align_rows=cfg.align_rows, coaxial=getattr(cfg, "coaxial", False))
-    orient(ctx, pl, state, cfg.gate_side, mirror_face=getattr(cfg, "mirror_face", False))
+    orient(ctx, pl, state, cfg.gate_side, mirror_face=getattr(cfg, "mirror_face", False),
+           face_lock=getattr(cfg, "face_lock", False), split_stack=getattr(cfg, "split_stack", False))
     return pl, geom, block_of
 
 
@@ -771,8 +844,10 @@ def device_moves(ctx, state: PState, pl, block_of, dscore):
                     continue
                 sc = sum(dscore.get(d, 0) for d in p + q)
                 moves.append((sc, ("pairswap", b, p, q)))
+    faced = getattr(pl, "faced", ())          # round 7 (face_lock): a facing current mirror is never flipped apart
+    faced = set(faced) | set(getattr(pl, "split_locked", ()))   # round 7 (split_stack): nor a split transistor
     for d in sorted(pl.info, key=lambda d: rank[d]):
-        if d in paired or not pl.info[d].flippable:
+        if d in paired or d in faced or not pl.info[d].flippable:
             continue
         moves.append((dscore.get(d, 0), ("flip", d, bool(pl.flipH.get(d, False)))))
     return moves

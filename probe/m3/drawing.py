@@ -82,6 +82,8 @@ def draw(ctx, pl, labels=frozenset(), cfg=None):
             rep["port_tap"] = True
         if getattr(cfg, "body_source", False):                # round 6: bulk on its own source -> body-tied glyph
             rep["body_source"] = True
+        if getattr(cfg, "port_axis", False):                  # round 7: port sides by the pins' own symmetry axis
+            rep["port_axis"] = True
         if getattr(cfg, "glyphs", False):                     # round 5: gate / amplifier / switch glyphs
             rep["cell_glyphs"] = True
             rep["switches"] = True

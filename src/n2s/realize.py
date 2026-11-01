@@ -228,6 +228,41 @@ def choose_symbol(dev, info, rails, *, bulk_rule: str = "r2", planned=None, bulk
     return sym, {r: r for r in dev.pins}
 
 
+def _port_axis(sch, pl, ts, dev_cx):
+    """Round 7 (Repr.port_axis): (reference x for port_outward, is_bias_bar). A port net whose only pins are the two
+    facing gates of one mirror pair in one row (a bias gate bar) keeps the default pin on the bar (is_bias_bar). A net
+    whose pins all sit on devices with placed mirror partners is judged against those pairs' own axis (the mean of the
+    partners' midpoints), not against the centre of the whole drawing."""
+    mp = getattr(pl, "mirror_partner", None) or {}
+    if not mp:
+        return dev_cx, False
+
+    def dev(t):
+        o = t.owner
+        if o and o[0] == "pin" and str(o[1]).startswith("dev_"):
+            return str(o[1])[4:], o[2]
+        return None, None
+    owned = [dev(t) for t in ts]
+    if len(ts) == 2 and all(d is not None and r == "g" for d, r in owned) and mp.get(owned[0][0]) == owned[1][0] \
+            and ts[0].cell[1] == ts[1].cell[1]:
+        lt, rt = sorted(ts, key=lambda t: t.cell[0])
+        if lt.escape == "R" and rt.escape == "L":
+            return dev_cx, True
+
+    def cx(name):
+        i = sch.insts.get(f"dev_{name}")
+        return None if i is None else (i.x + i.sym.w / 2) / G
+    mids = []
+    for d, _ in owned:
+        if d is None or d not in mp:
+            return dev_cx, False
+        a, b = cx(d), cx(mp[d])
+        if a is None or b is None:
+            return dev_cx, False
+        mids.append((a + b) / 2)
+    return (sum(mids) / len(mids) if mids else dev_cx), False
+
+
 def _escape(inst: Inst, role):
     lx, ly = inst.sym.pins[role]
     if inst.flipH:
@@ -634,11 +669,14 @@ def realize(c: Circuit, pl: Placement, st: Structures, label_nets=(), port_nets=
             side = "L"
         if anchor.escape in ("L", "R"):
             side = anchor.escape
-        if getattr(rep, "port_outward", False) and dev_cx is not None:
+        ref_cx, bar = dev_cx, False
+        if getattr(rep, "port_axis", False) and dev_cx is not None:
+            ref_cx, bar = _port_axis(sch, pl, ts, dev_cx)
+        if getattr(rep, "port_outward", False) and ref_cx is not None and not bar:
             mx = sum(t.cell[0] for t in ts) / len(ts)
-            if all(t.cell[0] < dev_cx for t in ts) or (mx < dev_cx - 2 and cls != "out"):
+            if all(t.cell[0] < ref_cx for t in ts) or (mx < ref_cx - 2 and cls != "out"):
                 anchor, side = min(ts, key=lambda t: (t.cell[0], t.escape != "L")), "L"
-            elif all(t.cell[0] > dev_cx for t in ts) or mx > dev_cx + 2:
+            elif all(t.cell[0] > ref_cx for t in ts) or mx > ref_cx + 2:
                 anchor, side = max(ts, key=lambda t: (t.cell[0], t.escape == "R")), "R"
         if rep.ports == "label":
             if len(ts) == 1:

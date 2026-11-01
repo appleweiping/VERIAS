@@ -54,8 +54,11 @@ class ProbeConfig:
     inv_cols: bool = False            # round 5: CMOS inverters (complementary pair, shared drain and gate) in one column
     series_cols: bool = False         # round 6: a lone device stacked over / under its only same-kind series partner
     xc_inner: bool = False            # round 7: a cross-coupled mirror pair drawn nearest its symmetry axis
+    face_lock: bool = False           # round 7: a facing current mirror is not flipped apart by a flip move
+    split_stack: bool = False         # round 7: a split transistor (Mx / Mxs) drawn as one stack, one gate side
     port_tap: bool = False            # round 6: a pin between two stacked devices tapped from the middle of their wire
     body_source: bool = False         # round 6: bulk tied to the device's own source drawn by the body-tied glyph
+    port_axis: bool = False           # round 7: port sides judged against the pins' own symmetry axis; bias bars kept
     glyphs: bool = False              # round 5: gate / amplifier glyphs for kept cells, switch glyphs for phase-gated MOS
     mirror_face: bool = False         # round 5 (review 2): a current mirror in one row is drawn as a facing pair
     bend_cap: int = 2
