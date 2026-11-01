@@ -104,6 +104,12 @@ class Repr:
     # round 5: a net (or rail connection) left with a single pin after glyph / label placement (a dummy device tied
     # to a rail, a resistor whose other end is a one-pin net) gets a name label at that pin instead of no connection
     lone_labels: bool = False
+    # round 6: a port of a net joining two stacked devices (a bottom pin straight above a top pin) is tapped from the
+    # middle of the wire between them (the official drawings' output taps), not hung off one of the two pins
+    port_tap: bool = False
+    # round 6: a MOS whose bulk is tied to its own source (and not implied by a rail glyph) is drawn with the 3-terminal
+    # body-tied glyph '*_lt3' (bulk = source to every reader) instead of a bulk wire; primitive cells always do this
+    body_source: bool = False
     pitch_ladder: bool = True       # agent.PITCH_LADDER retries
     # Round 2 draws every signal net as labels in the last ladder rungs (agent._realize_intent); I5's factorial cells
     # switch it off explicitly to keep L controlled. Default True = round-2 behaviour (I5 §5.3 lists False as the

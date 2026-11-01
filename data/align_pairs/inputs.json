@@ -667,6 +667,223 @@
    "why": "the DUT subckt of the Spectre testbench (sources, loads, analyses removed)",
    "notes": "",
    "cell": "variable_gain_amplifier"
+  },
+  {
+   "id": "prim_switch",
+   "tier": "simple",
+   "source": "basic_template.sp",
+   "kind": "template",
+   "cell": "NMOS_S",
+   "official": "official.png",
+   "official_kind": "transistor-level (primitive)",
+   "why": "one cell of the ALIGN primitives table (docs/sphinx_docs/source/images/primitives.png, referenced by docs/sphinx_docs/source/notes/adding_pdk.rst); netlist = the primitive's official template",
+   "notes": "figure row 'Switch'; single NMOS, bulk tied to its source; the figure draws a three-terminal symbol without a polarity mark"
+  },
+  {
+   "id": "prim_dcl",
+   "tier": "simple",
+   "source": "basic_template.sp",
+   "kind": "template",
+   "cell": "DCL_NMOS_S",
+   "official": "official.png",
+   "official_kind": "transistor-level (primitive)",
+   "why": "one cell of the ALIGN primitives table (docs/sphinx_docs/source/images/primitives.png, referenced by docs/sphinx_docs/source/notes/adding_pdk.rst); netlist = the primitive's official template",
+   "notes": "figure row 'Diode-connected load (DCL)'; gate tied to drain, bulk to source"
+  },
+  {
+   "id": "prim_dp",
+   "tier": "simple",
+   "source": "basic_template.sp",
+   "kind": "template",
+   "cell": "DP_NMOS",
+   "official": "official.png",
+   "official_kind": "transistor-level (primitive)",
+   "why": "one cell of the ALIGN primitives table (docs/sphinx_docs/source/images/primitives.png, referenced by docs/sphinx_docs/source/notes/adding_pdk.rst); netlist = the primitive's official template",
+   "notes": "figure row 'Differential pair (DP)'; common source S is the bottom wire (no outgoing lead in the figure)"
+  },
+  {
+   "id": "prim_ccp_s",
+   "tier": "simple",
+   "source": "basic_template.sp",
+   "kind": "template",
+   "cell": "CCP_NMOS",
+   "official": "official.png",
+   "official_kind": "transistor-level (primitive)",
+   "why": "one cell of the ALIGN primitives table (docs/sphinx_docs/source/images/primitives.png, referenced by docs/sphinx_docs/source/notes/adding_pdk.rst); netlist = the primitive's official template",
+   "notes": "figure row 'Cross-coupled pair (CCP_S)'; joined sources; the figure uses the pre-2021 template names (_S = shared source: 2020 CCP_NMOS_S = today's CCP_NMOS)"
+  },
+  {
+   "id": "prim_ccp",
+   "tier": "simple",
+   "source": "basic_template_b143b125.sp",
+   "kind": "template",
+   "cell": "CCP_NMOS",
+   "official": "official.png",
+   "official_kind": "transistor-level (primitive)",
+   "why": "one cell of the ALIGN primitives table (docs/sphinx_docs/source/images/primitives.png, referenced by docs/sphinx_docs/source/notes/adding_pdk.rst); netlist = the primitive's official template",
+   "notes": "figure row 'Cross-coupled pair1 (CCP)'; separate sources, each bulk on its own source: the 2020 template CCP_NMOS, named as the figure names it (today's only separate-source variant, CCP_S_NMOS_B, adds a bulk pin the figure does not draw)"
+  },
+  {
+   "id": "prim_cm",
+   "tier": "simple",
+   "source": "basic_template.sp",
+   "kind": "template",
+   "cell": "SCM_NMOS",
+   "official": "official.png",
+   "official_kind": "transistor-level (primitive)",
+   "why": "one cell of the ALIGN primitives table (docs/sphinx_docs/source/images/primitives.png, referenced by docs/sphinx_docs/source/notes/adding_pdk.rst); netlist = the primitive's official template",
+   "notes": "figure row 'Current mirror (CM)'"
+  },
+  {
+   "id": "prim_cmfb",
+   "tier": "simple",
+   "source": "cascode_current_mirror_ota.v",
+   "kind": "verilog_module",
+   "cell": "CMFB_NMOS",
+   "official": "official.png",
+   "official_kind": "transistor-level (primitive)",
+   "why": "one cell of the ALIGN primitives table (docs/sphinx_docs/source/images/primitives.png, referenced by docs/sphinx_docs/source/notes/adding_pdk.rst); netlist = the primitive's official template",
+   "notes": "figure row 'Current mirror1 (CMFB)'; no active SPICE template exists (a commented-out one with a floating bulk is in the 2020-2021 history); the official definition used is the structural Verilog module CMFB_NMOS of the cascode current-mirror OTA example, its primitives (DCL_NMOS, Switch_NMOS = today's DCL_NMOS_S, NMOS_S) expanded with their official template bodies",
+   "templates": "basic_template.sp",
+   "rename": {
+    "DCL_NMOS": "DCL_NMOS_S",
+    "Switch_NMOS": "NMOS_S"
+   }
+  },
+  {
+   "id": "prim_cmc",
+   "tier": "simple",
+   "source": "basic_template.sp",
+   "kind": "template",
+   "cell": "CMC_S_NMOS",
+   "official": "official.png",
+   "official_kind": "transistor-level (primitive)",
+   "why": "one cell of the ALIGN primitives table (docs/sphinx_docs/source/images/primitives.png, referenced by docs/sphinx_docs/source/notes/adding_pdk.rst); netlist = the primitive's official template",
+   "notes": "figure row 'Differential load (CMC)'; separate sources; the figure uses the pre-2021 template names (2020 CMC_NMOS = today's CMC_S_NMOS)"
+  },
+  {
+   "id": "prim_cmc_s",
+   "tier": "simple",
+   "source": "basic_template.sp",
+   "kind": "template",
+   "cell": "CMC_NMOS",
+   "official": "official.png",
+   "official_kind": "transistor-level (primitive)",
+   "why": "one cell of the ALIGN primitives table (docs/sphinx_docs/source/images/primitives.png, referenced by docs/sphinx_docs/source/notes/adding_pdk.rst); netlist = the primitive's official template",
+   "notes": "figure row 'Current mirror load (CMC_S)'; joined sources; the figure uses the pre-2021 template names (_S = shared source: 2020 CMC_NMOS_S = today's CMC_NMOS)"
+  },
+  {
+   "id": "prim_ls",
+   "tier": "simple",
+   "source": "basic_template_b143b125.sp",
+   "kind": "template",
+   "cell": "LS_NMOS",
+   "official": "official.png",
+   "official_kind": "transistor-level (primitive)",
+   "why": "one cell of the ALIGN primitives table (docs/sphinx_docs/source/images/primitives.png, referenced by docs/sphinx_docs/source/notes/adding_pdk.rst); netlist = the primitive's official template",
+   "notes": "figure row 'Level shifter (LS)'; the 2020 template LS_NMOS, named as the figure names it (today's LS_S_NMOS_B adds a bulk pin the figure does not draw)"
+  },
+  {
+   "id": "prim_dummy",
+   "tier": "simple",
+   "source": "basic_template.sp",
+   "kind": "template",
+   "cell": "DUMMY1_NMOS_S",
+   "official": "official.png",
+   "official_kind": "transistor-level (primitive)",
+   "why": "one cell of the ALIGN primitives table (docs/sphinx_docs/source/images/primitives.png, referenced by docs/sphinx_docs/source/notes/adding_pdk.rst); netlist = the primitive's official template",
+   "notes": "figure row 'Dummy'; every terminal on one net; the figure joins the gate lead to the drain-source loop by a crossing WITHOUT a junction dot (the figure draws no junction dots at all; read as a non-connection the drawing equals the decap row): an ambiguity of the official drawing. The rows Dummy / Dummy1 correspond to DUMMY1_NMOS_S / DUMMY_NMOS_S"
+  },
+  {
+   "id": "prim_dummy1",
+   "tier": "simple",
+   "source": "basic_template.sp",
+   "kind": "template",
+   "cell": "DUMMY_NMOS_S",
+   "official": "official.png",
+   "official_kind": "transistor-level (primitive)",
+   "why": "one cell of the ALIGN primitives table (docs/sphinx_docs/source/images/primitives.png, referenced by docs/sphinx_docs/source/notes/adding_pdk.rst); netlist = the primitive's official template",
+   "notes": "figure row 'Dummy1'; gate tied to source, drain free (row Dummy1 = template DUMMY_NMOS_S)"
+  },
+  {
+   "id": "prim_decap",
+   "tier": "simple",
+   "source": "basic_template.sp",
+   "kind": "template",
+   "cell": "DCAP_NMOS",
+   "official": "official.png",
+   "official_kind": "transistor-level (primitive)",
+   "why": "one cell of the ALIGN primitives table (docs/sphinx_docs/source/images/primitives.png, referenced by docs/sphinx_docs/source/notes/adding_pdk.rst); netlist = the primitive's official template",
+   "notes": "figure row 'Decoupling cap (decap)'; drain and source joined, gate free"
+  },
+  {
+   "id": "cdb_lfa_comparator_clocked_alt",
+   "source": "Netlist_comparator",
+   "kind": "wrap",
+   "official": "image.PNG",
+   "official_kind": "transistor-level + NOR gate symbols",
+   "why": "top-level Spectre cell without declared pins: wrapped, pins = those of the official drawing",
+   "notes": "the two NOR instances are drawn as NOR gate symbols; the folder's README illustration: a clean redraw of the same 12 MOS + 2 NOR cell (the other official drawing, Schematic.PNG, is a Virtuoso screenshot)",
+   "syntax": "spectre",
+   "name": "Comp",
+   "ports": [
+    "CLK",
+    "VINP",
+    "VINN",
+    "Q",
+    "QB",
+    "VDD",
+    "GND"
+   ],
+   "tier": "medium"
+  },
+  {
+   "kind": "cell",
+   "cell": "cascode_current_mirror_ota",
+   "name": "cascode_current_mirror_ota",
+   "ports": [
+    "vbiasn",
+    "vbiasp1",
+    "vbiasp2",
+    "vinn",
+    "vinp",
+    "voutn",
+    "voutp"
+   ],
+   "globals": [
+    "vdd!"
+   ],
+   "official_kind": "transistor-level",
+   "why": "the OTA subckt of the testcase netlist (the testbench around it is not drawn); vdd! global, node 0 ground; the bias current I3 = idc (a testbench .PARAM, kept as written)",
+   "id": "a2019_telescopic_ota_visio",
+   "tier": "medium",
+   "source": "netlist",
+   "official": "official.png",
+   "notes": "the Visio figure of the testcase description (rendered from the PDF crop box). The same drawing is the official drawing of pair cdb_lfa_fully_differential_telescopic_ota, whose ALIGN-public netlist differs from it (tail gate, extra c2 / c3, no current source); this netlist matches it exactly"
+  },
+  {
+   "kind": "cell",
+   "cell": "cascode_current_mirror_ota",
+   "name": "cascode_current_mirror_ota",
+   "ports": [
+    "vbiasn",
+    "vbiasp1",
+    "vbiasp2",
+    "vinn",
+    "vinp",
+    "voutn",
+    "voutp"
+   ],
+   "globals": [
+    "vdd!"
+   ],
+   "official_kind": "transistor-level",
+   "why": "the OTA subckt of the testcase netlist (the testbench around it is not drawn); vdd! global, node 0 ground; the bias current I3 = idc (a testbench .PARAM, kept as written)",
+   "id": "a2019_telescopic_ota_virtuoso",
+   "tier": "medium",
+   "source": "netlist",
+   "official": "schematic_ota.PNG",
+   "notes": "a Virtuoso screenshot (4-terminal symbols, explicit bulk ties; the M2 bulk-to-ground connection is drawn only as a flight line)"
   }
  ]
 }

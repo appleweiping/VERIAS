@@ -264,6 +264,32 @@ SHAPE_KIND = {"nmos_sw3": "nmos", "nmos_sw4": "nmos", "pmos_sw3": "pmos", "pmos_
               "sw_nmos3_h": "nmos", "sw_nmos4_h": "nmos", "sw_pmos3_h": "pmos", "sw_pmos4_h": "pmos"}
 
 
+
+# --- round 6: ALIGN primitive cells (docs/sphinx_docs/source/images/primitives.png) ---------------------------------
+def _mos_lt3(kind: str) -> Symbol:
+    """A MOS whose bulk is tied to its own source, drawn 3-terminal as ALIGN draws its primitives: the 3-terminal
+    symbol plus the body line from the channel joined to the source lead inside the symbol. The shape name ends in
+    '_lt3', which the readers (extract, binding) take as 'bulk = source' (the LTspice 3-terminal semantics), so the
+    drawing stays complete without a bulk wire."""
+    base = LIB[f"{kind}3"]
+    if kind == "nmos":      # source lead at the bottom (y 42); the arrow occupies x 29..36
+        tie = [L((22, 30), (26, 30), (26, 42))]
+    else:                   # source lead at the top (y 18); the arrow occupies x 24..31
+        tie = [L((22, 30), (35, 30), (35, 18))]
+    return Symbol(f"{kind}_lt3", base.w, base.h, dict(base.pins), list(base.prims) + tie, base.label_xy,
+                  base.label_align)
+
+
+for _k in ("nmos", "pmos"):
+    _s = _mos_lt3(_k)
+    LIB[_s.name] = _s
+    SHAPE_KIND[_s.name] = _k
+# vertical pin terminals: a pin hanging at the end of a drain lead (above it) or a source lead (below it); the name
+# is written right of the circle (realize places them mirrored, as a right-side port)
+PORT_UP = Symbol("port_up", 10, 10, {"t": (5, 10)}, [C(5, 5, 4)], label_xy=(-2, 5), label_align="right")
+PORT_DOWN = Symbol("port_down", 10, 10, {"t": (5, 0)}, [C(5, 5, 4)], label_xy=(-2, 5), label_align="right")
+LIB["port_up"], LIB["port_down"] = PORT_UP, PORT_DOWN
+
 def _passive_pins(kind: str, vertical: bool, body: bool, ct: bool) -> Symbol:
     """Round 5 (ALIGN RF decks): a resistor / capacitor / inductor with a substrate pin 'b' (3-terminal PDK
     primitives) and, for an inductor, a centre tap 'ct'. Same body as the 2-terminal symbol; vertical: ct on the left

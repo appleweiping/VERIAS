@@ -1,0 +1,10 @@
+Each slide: the netlist given to the framework (left), the framework's drawing (middle), the official drawing (right).
+Part 1 (simple): the 13 ALIGN primitives that have an official netlist - one cell of ALIGN's primitives table each.
+Part 2 (medium): three further official drawings of medium netlists (a clocked comparator redraw; a telescopic OTA as a
+Visio figure and as a Virtuoso screenshot, from the 2019 ALIGN design database).
+Part 3: the 39 pairs of round 5, kept.
+Status line: device count; certificate of the saved drawing; re-verification from the saved file; Netgen LVS against the
+raw deck; ngspice: the drawing's own xschem netlist simulated against the original netlist (DC and AC at several port
+vectors, every device terminal compared); layout agreement DF with the official drawing (0..1).
+Our drawings are shown without their legend / directive text boxes (present in the delivered files).
+Sources and every pairing decision: refine-logs/round6/PAIRS.md.

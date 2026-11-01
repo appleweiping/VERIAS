@@ -1,0 +1,131 @@
+{
+ "circuit": "prim_dcl",
+ "image": "data/align_pairs/prim_dcl/official.png",
+ "netlist": "data/align_pairs/inputs/prim_dcl.sp",
+ "image_px": [
+  107,
+  115
+ ],
+ "coordinate_convention": "pixels, origin top-left, y grows downward",
+ "devices": [
+  {
+   "drawn_name": null,
+   "netlist_name": "M1",
+   "netlist_kind": "nmos",
+   "glyph": "mos_transistor",
+   "absorbed_into": null,
+   "center": [
+    62.2,
+    58.1
+   ],
+   "bbox": [
+    53.5,
+    36.0,
+    100.5,
+    80.0
+   ],
+   "gate_side": "left",
+   "source_toward": "down",
+   "label_side": null,
+   "note": "The only symbol of the drawing: an upright 3-terminal MOS without polarity mark, arrow or bubble (gate plate x=55.2, channel line x=69.2, both y 36-80). Gate lead y=59.3 from the plate left to the free end (6.7,59.3), with the diode-wire tee at (23.4,59.3). Top lead: drain lead y=37.9 from the channel top right to the corner (97.2,37.9), then up x=97.2 to the D stub end (97.2,4.2). Bottom lead: source lead y=78.3 from the channel bottom right to the corner (98.9,78.3), then down x=98.9 to the S stub end (98.9,113.6). The top lead is the drain because the diode wire ties it to the gate (netlist M1 D D S S); the bottom lead is the source, so source_toward down. Bulk not drawn (netlist bulk = S)."
+  }
+ ],
+ "abstract_symbols": [],
+ "external_elements": [],
+ "ports": [
+  {
+   "net": "D",
+   "side": "top",
+   "anchor": [
+    97.2,
+    4.2
+   ],
+   "drawn_as": "pin_stub",
+   "declared_port": true,
+   "text_center": null,
+   "stub_points": "up",
+   "note": "Free upper end of the drain-side vertical x=97.2 (y 4-38), the topmost point of the drawing; declared port D of DCL_NMOS_S (drain terminal). The diode wire tees into this vertical from the left at (97.2,19.2) without a dot. Unlabelled."
+  },
+  {
+   "net": "S",
+   "side": "bottom",
+   "anchor": [
+    98.9,
+    113.6
+   ],
+   "drawn_as": "pin_stub",
+   "declared_port": true,
+   "text_center": null,
+   "stub_points": "down",
+   "note": "Free lower end of the source-side vertical x=98.9 (y 78-114), the lowest point of the drawing, almost directly below the D stub (1.7 px further right); declared port S (source, also the bulk in the netlist). Unlabelled."
+  },
+  {
+   "net": "D",
+   "side": "left",
+   "anchor": [
+    6.7,
+    59.3
+   ],
+   "drawn_as": "pin_stub",
+   "declared_port": false,
+   "text_center": null,
+   "stub_points": "left",
+   "note": "Free left end of the gate lead y=59.3 (x 7-55), 16.7 px beyond the diode-wire tee (23.4,59.3); the leftmost point of the drawing. By the figure's convention (a pin is the free end of a lead) it is a pin, electrically on net D (gate tied to drain), but DCL_NMOS_S declares no gate port: it is the gate lead of the generic MOS symbol (same length as in the 'Switch' cell of the table, where it is the G pin), kept when the diode wire was added. declared_port false: drop this entry to score the declared ports only."
+  }
+ ],
+ "rails": [],
+ "net_presentation": [
+  {
+   "net": "D",
+   "style": "wire",
+   "note": "One wire tree, no labels, no junction dots: D stub end (97.2,4.2) down x=97.2 to the drain-lead corner (97.2,37.9) and along the drain lead y=37.9 to the channel top (69.2,37.9); the diode wire tees into the vertical at (97.2,19.2), runs left along y=19.2 over the top of the symbol to the corner (23.4,19.2), then down x=23.4 to the tee (23.4,59.3) on the gate lead, which runs right to the gate plate (55.2,59.3) and left to the free end (6.7,59.3)."
+  },
+  {
+   "net": "S",
+   "style": "wire",
+   "note": "Source lead y=78.3 from the channel bottom (69.2,78.3) right to the corner (98.9,78.3), then down x=98.9 to the S stub end (98.9,113.6). Unlabelled; the bulk tie to S is not drawn."
+  }
+ ],
+ "symmetry": [],
+ "rows": [
+  [
+   "M1"
+  ]
+ ],
+ "columns": [
+  [
+   "M1"
+  ]
+ ],
+ "groups": [
+  {
+   "name": "Diode-connected load",
+   "function": "NMOS M1 with the gate tied to the drain D by the diode wire (and the bulk tied to the source S, not drawn): a two-terminal load between D (top stub) and S (bottom stub).",
+   "devices": [
+    "M1"
+   ],
+   "drawn_box": false
+  }
+ ],
+ "signal_flow": {
+  "inputs_side": "top: no signal input; the current enters at the D stub (97.2,4.2) at the top of the S/D lead line. A second free end of net D is the left end of the gate lead (6.7,59.3).",
+  "outputs_side": "bottom: the S stub (98.9,113.6) at the bottom of the S/D lead line, below D.",
+  "direction": "top-to-bottom",
+  "notes": "Single upright NMOS (gate on the left, drain up, source down) with the diode wire looping from the gate lead up and over the top of the symbol to the drain-side vertical. Both declared ports leave on the S/D lead line at the right of the symbol (x 97.2/98.9), D up and S down; the gate lead runs to the left edge. Drawing extent x 6.7-100.5, y 4.2-113.6; no rails, labels or junction dots."
+ },
+ "topology_differences": [
+  "No connectivity mismatch: the single drawn MOS is M1, the only device of the generation input; traced terminals: gate = D (diode wire from the gate-lead tee (23.4,59.3) to the drain-side vertical tee (97.2,19.2)), drain = D (top lead to the D stub), source = S (bottom lead to the S stub).",
+  "Bulk not drawn (3-terminal symbol). The generation input DCL_NMOS_S ties the bulk to S (M1 D D S S), the body-tied variant that matches a 3-terminal drawing; the 4-terminal template DCL_NMOS (port B) of the same table row would differ only in the undrawn bulk.",
+  "Polarity is not drawn (no arrow, bubble or mark), so the figure row stands for both DCL_NMOS* and DCL_PMOS*. The generation input uses the NMOS template, so the drawing is read as an NMOS with its source down; drain and source are identified by the diode wire (gate tied to the top lead), not by a mark.",
+  "Three free lead ends for two declared ports: besides the D (top) and S (bottom) stubs, the left end of the gate lead is a second pin stub of net D that is not a subckt port (see ports, declared_port false).",
+  "Fully unlabelled: no instance name, net or pin names and no parameters (w, l=90n)."
+ ],
+ "confidence_notes": [
+  "Frame: 107x115 RGBA PNG (opaque), black anti-aliased strokes about 3.5 px wide with round caps on white; an exact crop (zero pixel difference) of ALIGN-public docs/sphinx_docs/source/images/primitives.png at the crop box [299,175,406,290] of data/align_pairs/manifest.json. Coordinates are darkness-weighted stroke centre lines in the continuous pixel frame of grid.py / overlay.py (pixel i spans [i, i+1), i.e. pixel index + 0.5), checked on grid crops; about +/-0.5 px for centre lines and +/-1 px for stroke ends.",
+  "MOS centre = midpoint between the gate plate (x=55.2) and the channel line (x=69.2) at mid-channel between the drain lead (y=37.9) and the source lead (y=78.3): (62.2,58.1); the gate lead (y=59.3) is 1.2 px lower. There are no pin squares, so the bbox is the symbol body: gate plate left edge to the S/D lead corners (x 53.5-100.5), channel top to source-lead bottom (y 36-80); the long gate lead, the diode wire and the vertical stubs lie outside it.",
+  "Ports: each free lead end is a pin_stub (anchor = visible tip of the round cap). The top and bottom stubs are the declared ports D and S. The left gate-lead end is listed too (net D, declared_port false), because the drawing shows a free lead end there; with the set-intersection port_side rule it adds 'left' to the reference sides of D, so filter declared_port false to keep D = top only.",
+  "Scorer caveats: with one device, designer_fidelity.port_sides returns {} and _score_once leaves every DF term undefined (fewer than 2 common devices), so this pair is informative only through the device orientation (gate_side left, source_toward down) and the drawn port sides. A single-device side rule relative to the MOS centre would call both declared stubs 'right' (they lie on the S/D lead line 35.0-36.7 px right of the centre and the left/right test comes first), although they are drawn as vertical stubs pointing up (D) and down (S); the 'side' fields give the drawn sides.",
+  "Ignored: the bottom pixel row (y 114-115) is a full-width row of value 254, the faint top fringe of the table rule just below the crop box (primitives.png y~290); the other near-white (254) pixels are the outer 1-px halo of the strokes. The faint parallel lines seen on zoomed grid crops are Lanczos ringing of the zoom, not image content (the raw pixels there are 255). No text anywhere in the crop."
+ ],
+ "provenance": "round 6: new annotation (single annotator, Claude subagent, from pixel scans and grid crops); image data/align_pairs/prim_dcl/official.png = crop of primitives.png row 'Diode-connected load (DCL)', Schematic column (ALIGN-public 8d3cc2e, docs/sphinx_docs/source/images/primitives.png, crop box [299,175,406,290])."
+}

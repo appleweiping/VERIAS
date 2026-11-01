@@ -145,7 +145,7 @@ def netlist_block(slide, lines, x, y, w, h):
         add_text(slide, x + k * (colw + 0.08), y, colw, h, part, round(size, 1))
 
 
-def status_of(m: dict | None, df: dict | None = None) -> str:
+def status_of(m: dict | None, df: dict | None = None, ng: dict | None = None) -> str:
     if m is None:
         return "no drawing"
     if not m.get("presentation_ok", True) or m.get("error"):
@@ -155,6 +155,8 @@ def status_of(m: dict | None, df: dict | None = None) -> str:
             "re-verified from file" if m.get("reverify_verified") else "re-verify FAILED"]
     if m.get("native_netgen") is not None:
         bits.append(f"Netgen {m['native_netgen']}")
+    if ng is not None:                            # round 6: electrical equivalence with the netlist (ngspice)
+        bits.append(f"ngspice {ng.get('verdict', '?')}")
     if df and df.get("current") is not None:      # review 2: layout agreement with the official drawing (DF, 0..1)
         b = df.get("baseline")
         bits.append(f"layout DF {df['current']:.2f}" + (f" (round 1: {b:.2f})" if b is not None else ""))
@@ -170,7 +172,17 @@ def main():
     ap.add_argument("--title", default="ALIGN netlist -> schematic: our framework vs. the official drawing")
     ap.add_argument("--ids", default="")
     ap.add_argument("--df", default="", help="JSON of scripts/r5_layout_fidelity.py --json (current / baseline DF)")
+    ap.add_argument("--ngspice", default="", help="round 6: ngspice.jsonl of scripts/r6_ngspice_check.py")
+    ap.add_argument("--tiers", action="store_true",
+                    help="round 6: simple pairs first, then medium, then the rest, each part after a divider slide")
+    ap.add_argument("--intro", default="", help="round 6: text file whose lines replace the title-slide text")
     a = ap.parse_args()
+    ngs = {}
+    if a.ngspice:
+        for line in Path(a.ngspice).read_text(encoding="utf-8").splitlines():
+            if line.strip():
+                r = json.loads(line)
+                ngs[r["id"]] = r
     dfs = {}
     if a.df:
         dj = json.loads(Path(a.df).read_text(encoding="utf-8"))
@@ -186,26 +198,40 @@ def main():
     if a.ids:
         want = a.ids.split(",")
         recipes = [r for r in recipes if r["id"] in want]
+    if a.tiers:
+        rank = {"simple": 0, "medium": 1}
+        recipes = sorted(recipes, key=lambda r: rank.get(r.get("tier"), 2))     # stable: file order inside a tier
     prs = Presentation()
     prs.slide_width, prs.slide_height = Inches(SLIDE_W), Inches(SLIDE_H)
     blank = prs.slide_layouts[6]
     s = prs.slides.add_slide(blank)
     add_text(s, 0.6, 2.6, 12, 0.6, [a.title], 24, font="Arial", bold=True)
-    add_text(s, 0.6, 3.4, 12, 1.6, [
+    intro = (Path(a.intro).read_text(encoding="utf-8").splitlines() if a.intro else [
         f"{len(recipes)} pairs from ALIGN-public (commit 8d3cc2e). Each slide: netlist given to the framework (left),",
         "the framework's drawing (middle), the official drawing shipped with ALIGN (right).",
         "Status line: device count, project certificate on the saved drawing, re-verification from the saved file,",
         "and (review 2) layout agreement DF with the official drawing (0..1, from an annotation of the official drawing).",
-        "Our drawings are shown without their legend / directive text boxes (present in the delivered files)."],
-        14, font="Arial")
+        "Our drawings are shown without their legend / directive text boxes (present in the delivered files)."])
+    add_text(s, 0.6, 3.4, 12, 3.6, intro, 14, font="Arial")
+    parts = {"simple": "Part 1 - simple: the ALIGN primitives (one cell of the primitives table each)",
+             "medium": "Part 2 - medium: a second official drawing of a medium netlist",
+             None: "Part 3 - the 39 pairs of round 5 (kept)"}
+    last_tier = object()
     img_w = (SLIDE_W - 2 * MARGIN - NET_W - 2 * GAP) / 2
     body_h = SLIDE_H - TOP - 0.45
     for k, rec in enumerate(recipes, 1):
         cid = rec["id"]
+        tier = rec.get("tier") if rec.get("tier") in ("simple", "medium") else None
+        if a.tiers and tier != last_tier:
+            last_tier = tier
+            d = prs.slides.add_slide(blank)
+            n = sum(1 for r in recipes if (r.get("tier") if r.get("tier") in ("simple", "medium") else None) == tier)
+            add_text(d, 0.6, 3.0, 12, 0.6, [parts[tier]], 24, font="Arial", bold=True)
+            add_text(d, 0.6, 3.8, 12, 0.6, [f"{n} slides"], 16, font="Arial")
         s = prs.slides.add_slide(blank)
         add_text(s, MARGIN, 0.08, 7.2, 0.3, [f"{k}. {cid}"], 15, font="Arial", bold=True)
-        add_text(s, 7.4, 0.12, SLIDE_W - 7.4 - MARGIN, 0.3, [status_of(man.get(cid), dfs.get(cid))], 9, font="Arial",
-                 color=(0x33, 0x33, 0x33))
+        add_text(s, 7.4, 0.12, SLIDE_W - 7.4 - MARGIN, 0.3, [status_of(man.get(cid), dfs.get(cid), ngs.get(cid))], 9,
+                 font="Arial", color=(0x33, 0x33, 0x33))
         xs = [MARGIN, MARGIN + NET_W + GAP, MARGIN + NET_W + GAP + img_w + GAP]
         for x, wd, cap in ((xs[0], NET_W, "Netlist (framework input)"), (xs[1], img_w, "Our framework"),
                            (xs[2], img_w, "Official drawing (ALIGN)")):
@@ -216,13 +242,18 @@ def main():
             add_picture_fit(s, ours, xs[1], TOP + 0.05, img_w, body_h)
         else:
             add_text(s, xs[1], TOP + 1, img_w, 0.5, ["(no drawing produced)"], 14, font="Arial")
-        add_picture_fit(s, official_image(rec), xs[2], TOP + 0.05, img_w, body_h)
+        off = official_image(rec)
+        if off.width < 500:                         # round 6: a primitive-table cell is ~100 px wide: enlarge for display
+            from PIL import Image
+            f = max(2, 900 // max(1, off.width))
+            off = off.resize((off.width * f, off.height * f), Image.LANCZOS)
+        add_picture_fit(s, off, xs[2], TOP + 0.05, img_w, body_h)
         foot = rec.get("notes") or ""
         if foot:
             add_text(s, MARGIN, SLIDE_H - 0.33, SLIDE_W - 2 * MARGIN, 0.25, ["Note: " + foot[:230]], 8,
                      font="Arial", color=(0x55, 0x55, 0x55))
     prs.save(a.out)
-    print(f"wrote {a.out}: {len(recipes) + 1} slides")
+    print(f"wrote {a.out}: {len(prs.slides)} slides")
 
 
 if __name__ == "__main__":

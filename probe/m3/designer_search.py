@@ -299,20 +299,32 @@ class DesignerPool(UniquePool):
         return (0, m.get("hard") or 0, m.get("visual_severe") or 0, self.dco(c)["DCO"], m.get("S", 0), c.idx)
 
     def select_designer(self):
-        return min(self.cands, key=self.key)
+        best = min(self.cands, key=self.key)
+        if self.conventions == "r5":
+            # round 6: a recognized primitive cell is drawn by its convention (n2s.cell_template), as ALIGN's library
+            # draws its primitives, whenever that drawing is as sound (verified, hard, severe visual) as the best one
+            cells = [c for c in self.cands if c.source == "template_cell"]
+            if cells:
+                t = min(cells, key=self.key)
+                if self.key(t)[:3] <= self.key(best)[:3]:
+                    return t
+        return best
 
 
 def _template_attempts(pool, ctx, comp):
     """Round 5 (review 2): drawing templates of designer conventions that the block arrangements cannot express,
     proposed as ordinary candidates (routed, verified and scored like every other one). Today: the switched-capacitor
     template (n2s.sc_template), clock phases drawn by labels."""
+    from n2s.cell_template import placement as cell_placement
     from n2s.logic_template import placements as logic_placements
     from n2s.sc_template import phase_label_nets
     from n2s.sc_template import placement as sc_placement
     from .place import PState
     sc = sc_placement(ctx)
+    cell = cell_placement(ctx)
     for name, pls, extra in (("sc", [sc] if sc is not None else [], phase_label_nets(ctx.c)),
-                             ("logic", logic_placements(ctx), frozenset())):
+                             ("logic", logic_placements(ctx), frozenset()),
+                             ("cell", [cell] if cell is not None else [], frozenset())):
         labels = frozenset(comp["labels"]) | extra
         for k, pl in enumerate(pls):
             for lab in sorted({labels, frozenset(comp["labels"])}, key=lambda s: (-len(s), sorted(s))):
@@ -321,6 +333,56 @@ def _template_attempts(pool, ctx, comp):
                 pool.propose(lambda pl=pl: PState(None, {}, ctx.pairs0, ctx.seed_block, fixed=pl),
                              ("template", name, k, tuple(sorted(lab))), labels=lab, source=f"template_{name}",
                              stage="arr")
+
+
+def _block_attempts(pool, ctx, tag="arr"):
+    """Round 6: a gate-glyph network beside its transistor core (n2s.logic_template.block_beside), built from the
+    placements of the best routed candidates so far, proposed as fixed placements (routed, verified, scored like
+    every other candidate)."""
+    from n2s.logic_template import block_beside, glyph_gates
+    from .place import PState, placement
+    if glyph_gates(ctx.c) is None:
+        return
+    base = sorted((c for c in pool.cands if c.m.get("verified")), key=pool.key)[:2]
+    rep = pool.__dict__.setdefault("block_report", [])
+    for k, c in enumerate(base):
+        try:
+            pl0, _, _ = placement(ctx, c.state, pool.cfg)
+        except Exception as e:  # noqa: BLE001 - a base that cannot be re-placed is skipped (recorded)
+            rep.append([tag, c.idx, f"placement failed: {type(e).__name__}: {str(e)[:120]}"])
+            continue
+        pl = block_beside(ctx, pl0)
+        if pl is None or not pool.can_attempt():
+            rep.append([tag, c.idx, "no block placement" if pl is None else f"budget: {pool.stop_reason}"])
+            continue
+        rep.append([tag, c.idx, "proposed"])
+        # nets inside the logic block (gate to gate, e.g. the latch's Q / QB) are wired there, never labelled
+        gates = glyph_gates(ctx.c)
+        inner = {n for n in (x for g in gates for x in ctx.by[g].pins.values())
+                 if all(d.name in gates for d in ctx.c.devices if n in d.pins.values())}
+        labels = frozenset(n for n in c.labels if n not in inner)
+        pool.propose(lambda pl=pl: PState(None, {}, c.state.pairs, c.state.seed, fixed=pl),
+                     ("block", tag, k, c.idx, tuple(sorted(labels))), labels=labels, source="block_logic",
+                     stage="arr")
+
+
+def _block_final(pool, ctx):
+    """Round 6: after the search, the logic-block variant of the two best candidates (their refined placements), so
+    the block convention competes with the final drawings, not only with the first arrangements. At most two more
+    candidates beyond the budget; scored like every other one."""
+    from n2s.logic_template import glyph_gates
+    if glyph_gates(ctx.c) is None:
+        return
+    from dataclasses import replace as _replace
+    import time as _time
+    old = (pool.budget, pool.stop_reason, pool.t0)
+    pool.budget = _replace(pool.budget, target=len(pool.cands) + 2, max_attempts=len(pool.attempts) + 4,
+                           max_seconds=max(pool.budget.max_seconds, 120.0))
+    pool.stop_reason, pool.t0 = None, _time.perf_counter()
+    try:
+        _block_attempts(pool, ctx, tag="final")
+    finally:
+        pool.budget, pool.stop_reason, pool.t0 = old
 
 
 def run_designer_method(ctx, cfg, intent, *, budget=None, tag="designer", control_proposals=True,
@@ -340,6 +402,8 @@ def run_designer_method(ctx, cfg, intent, *, budget=None, tag="designer", contro
         _arr_attempt(pool, zs, ctx.pairs0, ctx.seed_block + 1, "zsrc")
     if conventions == "r5" and pool.can_attempt():
         _template_attempts(pool, ctx, comp)
+    if conventions == "r5" and pool.can_attempt():
+        _block_attempts(pool, ctx)
     props = []
     if intent_proposals:
         props += [(a, comp["pairs"], comp["labels"] if intent_labels else frozenset()) for a in comp["arrangements"]]
@@ -359,6 +423,8 @@ def run_designer_method(ctx, cfg, intent, *, budget=None, tag="designer", contro
     refill(pool, ctx, cfg, pool.refill_state)
     if not pool.cands:
         raise RuntimeError("Designer search produced no routed candidates: " + str(pool.stop_reason))
+    if conventions == "r5":
+        _block_final(pool, ctx)
     pool.can_attempt()
     chosen = pool.select_designer()
     sch, mirrored, norm_ok = chosen.ev.sch, False, True
@@ -366,7 +432,11 @@ def run_designer_method(ctx, cfg, intent, *, budget=None, tag="designer", contro
         from n2s.designer_fidelity import layout_from_schematic
         vote = side_mirror_vote(layout_from_schematic(sch), intent)
         glyphs = has_directional_glyphs(sch)
-        if glyphs:
+        if chosen.source == "template_cell":
+            # round 6: a primitive cell keeps its convention (the lower-numbered device on the left)
+            sch.meta["direction_normalization_report"] = {"requested": False, "applied": False,
+                                                          "reason": "cell_template"}
+        elif glyphs:
             sch.meta["direction_normalization_report"] = {"requested": False, "applied": False,
                                                           "reason": "directional_glyphs"}
         elif vote != 0:          # mirror iff it puts more intended-side ports on their side (re-verified)
@@ -382,6 +452,7 @@ def run_designer_method(ctx, cfg, intent, *, budget=None, tag="designer", contro
                wall=round(time.perf_counter() - pool.t0, 3), DCO=pool.dco(chosen), intent_source=intent.source,
                compile_report=comp["report"],
                n_intent_unique=sum(c.source.startswith("intent_") for c in pool.cands))
+    row["block_report"] = getattr(pool, "block_report", [])
     row["_pool"] = pool
     row["_final_sch"] = sch          # the delivered drawing (after the left/right mirror decision)
     return row

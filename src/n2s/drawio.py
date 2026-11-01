@@ -107,8 +107,9 @@ def _label_style(inst: Inst):
     if inst.role == "gnd":
         return "labelPosition=center;align=center;verticalLabelPosition=bottom;verticalAlign=top;spacing=0;"
     if inst.role == "port":
+        sp = 8 if inst.sym.name in ("port_up", "port_down") else 2     # round 6: vertical pins (realize._label_box)
         return ("labelPosition=right;align=left;" if inst.flipH else "labelPosition=left;align=right;") + \
-               "verticalLabelPosition=middle;verticalAlign=middle;spacing=2;"
+               f"verticalLabelPosition=middle;verticalAlign=middle;spacing={sp};"
     return ""
 
 
@@ -330,8 +331,9 @@ def _label_style_r3(inst: Inst, n_lines: int) -> str:
     if inst.role in ("gnd", "vneg", "body"):
         return "labelPosition=center;align=center;verticalLabelPosition=bottom;verticalAlign=top;spacing=0;"
     if inst.role == "port":
+        sp = 8 if inst.sym.name in ("port_up", "port_down") else 2     # round 6: vertical pins (realize._label_box)
         return ("labelPosition=right;align=left;" if inst.flipH else "labelPosition=left;align=right;") + \
-               "verticalLabelPosition=middle;verticalAlign=middle;spacing=2;"
+               f"verticalLabelPosition=middle;verticalAlign=middle;spacing={sp};"
     return ""
 
 

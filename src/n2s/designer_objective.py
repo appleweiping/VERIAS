@@ -79,6 +79,9 @@ def designer_cost_layout(lay: Layout, intent, rd: dict, sch=None, net_devices=No
     circuit's extent (`_extent`) instead of the centres' spread (degenerate there: ~0 wide)."""
     rails = {_k(n) for n in list(intent.supply) + list(intent.ground)}
     want_labels = {_k(n) for n in intent.label_nets}
+    # round 6: a net joining two drawn blocks by name (intent.split_nets) is meant to carry exactly two names, one per
+    # block; drawn as one wire it misses its split, drawn by more labels the extra ones cost as usual
+    split = {_k(n) for n in getattr(intent, "split_nets", None) or ()} - want_labels
     # label symbols per net (>= 2 symbols = a net drawn by labels)
     counts = {}
     if sch is not None:
@@ -90,10 +93,10 @@ def designer_cost_layout(lay: Layout, intent, rd: dict, sch=None, net_devices=No
                 if i.role == "port" and i.net and counts.get(_k(i.net), 0) >= 1:
                     counts[_k(i.net)] += 1
     det = {"signal_labels": sorted(n for n, k in counts.items() if k >= 2 and n not in rails and n not in want_labels
-                                    and n != "0"),
-           "wired_label_nets": sorted(n for n in want_labels if counts.get(n, 0) < 2), "unmirrored_pairs": [],
+                                    and n != "0" and not (n in split and k == 2)),
+           "wired_label_nets": sorted(n for n in want_labels | split if counts.get(n, 0) < 2), "unmirrored_pairs": [],
            "split_axes": [], "side_violations": [], "relation_violations": []}
-    lw_sig = sum(counts[n] for n in det["signal_labels"])
+    lw_sig = sum(counts[n] - (2 if n in split else 0) for n in det["signal_labels"])
     label_wired = len(det["wired_label_nets"])
     tol = max(5.0, 0.15 * pitch(lay.centers)) if lay.centers else 5.0
     pair_miss, axes = 0, {}

@@ -238,4 +238,99 @@ def placement(ctx, feeders=False):
     return pl
 
 
-__all__ = ["detect", "layout", "placement", "placements"]
+__all__ = ["detect", "layout", "placement", "placements", "glyph_gates", "block_beside"]
+
+
+# ---------------------------------------------------------------------------------- round 6: logic block beside a core
+def glyph_gates(c):
+    """{gate: (input nets, output net)} of the gate-glyph cell instances of a circuit that ALSO has transistor-level
+    devices, when there are >= 2 of them, they form one connected network and no transistor-level device uses a gate
+    output (the gates are a sink of the core: the comparator's SR latch), else None (n2s.logic_template.detect covers
+    circuits made of gates only)."""
+    from .cell_symbols import cell_function
+    fns = {str(k).lower(): cell_function(v) for k, v in (c.subckts or {}).items()}
+    gates, other = {}, 0
+    for d in c.devices:
+        fn = fns.get(str(d.model).lower()) if d.kind == "subckt" else None
+        if not fn or fn.get("kind") not in GATES:
+            other += 1 if d.pins else 0
+            continue
+        names = list(getattr(d, "pin_names", None) or [])
+        if len(names) != len(d.pins):
+            return None
+        role = {nm: f"p{i}" for i, nm in enumerate(names)}
+        try:
+            ins = [d.pins[role[n]] for n in fn["in"]]
+            outn = [d.pins[role[n]] for n in fn["out"]]
+        except KeyError:
+            return None
+        if len(outn) != 1:
+            return None
+        gates[d.name] = (ins, outn[0])
+    if len(gates) < 2 or not other:
+        return None
+    # a sink of the core: no transistor-level device uses a gate output (gates that drive the core - input inverters,
+    # NAND / NOR switch drivers as in the charge pump - are drawn next to the devices they drive, not as a block)
+    outs = {o for _, o in gates.values()}
+    if any(n in outs for d in c.devices if d.name not in gates and d.pins for n in d.pins.values()):
+        return None
+    # one connected network of gates (through their signal nets)
+    names = sorted(gates)
+    seen, todo = {names[0]}, [names[0]]
+    while todo:
+        g = todo.pop()
+        nets = set(gates[g][0]) | {gates[g][1]}
+        for h in names:
+            if h not in seen and (nets & (set(gates[h][0]) | {gates[h][1]})):
+                seen.add(h)
+                todo.append(h)
+    return gates if len(seen) == len(gates) else None
+
+
+def block_beside(ctx, pl):
+    """Round 6 (the official ALIGN clocked comparator, both drawings): a gate-glyph network driven by a transistor
+    core is drawn as its own block beside the core - laid out as a logic diagram (layout(), feeders off), right of
+    the core's columns and centred on its rows - and every net joining the block to the core is drawn by name: the
+    core keeps its wire, each block pin gets a label (Placement.split_nets, realize). Returns a new Placement built
+    from the engine placement `pl` (the core keeps its arrangement), or None."""
+    import copy as _copy
+    gates = glyph_gates(ctx.c)
+    if gates is None or not all(g in pl.row for g in gates):
+        return None
+    core = [d for d in pl.row if d not in gates]
+    if not core:
+        return None
+    order = [d.name for d in ctx.c.devices]
+    pos = layout(gates, order, feeders=False)
+    if set(pos) != set(gates):
+        return None
+    out = _copy.deepcopy(pl)
+    for g in gates:
+        out.row.pop(g, None)
+        out.col.pop(g, None)
+    # close the rows / columns the glyphs leave empty
+    rows = sorted({out.row[d] for d in core})
+    cols = sorted({out.col[d] for d in core})
+    rmap = {r: i for i, r in enumerate(rows)}
+    cmap = {c_: i for i, c_ in enumerate(cols)}
+    for d in core:
+        out.row[d] = rmap[out.row[d]]
+        out.col[d] = cmap[out.col[d]]
+    n_core_rows = len(rows)
+    grow = {g: 2 * r for g, (r, c_) in pos.items()}          # a free row between gate rows (rail pins)
+    span = max(grow.values()) + 1
+    r0 = max(0, (n_core_rows - span) // 2)
+    c0 = len(cols) + 1                                          # one empty column between core and block
+    for g, (r, c_) in pos.items():
+        out.row[g] = r0 + grow[g]
+        out.col[g] = c0 + c_
+        out.flipH[g] = False
+        out.info[g] = _copy.copy(ctx.infos[g])
+    out.n_rows = max(out.row.values()) + 1
+    out.n_cols = max(out.col.values()) + 1
+    rails = set(ctx.rm.supply) | set(ctx.rm.ground)
+    gate_nets = {n for g in gates for n in ctx.by[g].pins.values()}
+    core_nets = {n for d in core for n in ctx.by[d].pins.values()}
+    out.split_nets = {n: frozenset(gates) for n in sorted(gate_nets & core_nets - rails)}
+    out.status = (pl.status or "") + "+LOGIC_BLOCK"
+    return out

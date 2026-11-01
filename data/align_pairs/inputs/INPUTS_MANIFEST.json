@@ -899,5 +899,284 @@
    "vgnd"
   ],
   "keep_cells": []
+ },
+ {
+  "id": "prim_switch",
+  "file": "prim_switch.sp",
+  "sha256": "b81c0dd578ba20c1e30fc293c154ebf0640c565ab01471516777262c9fde6a92",
+  "recipe": "template",
+  "n_dev": 1,
+  "kinds": [
+   "nmos"
+  ],
+  "ports": [
+   "D",
+   "G",
+   "S"
+  ],
+  "keep_cells": []
+ },
+ {
+  "id": "prim_dcl",
+  "file": "prim_dcl.sp",
+  "sha256": "fb331474d92b1d7e185d38ff2fdb91a719a6398c3639949f77833c62a0b93bfb",
+  "recipe": "template",
+  "n_dev": 1,
+  "kinds": [
+   "nmos"
+  ],
+  "ports": [
+   "D",
+   "S"
+  ],
+  "keep_cells": []
+ },
+ {
+  "id": "prim_dp",
+  "file": "prim_dp.sp",
+  "sha256": "a55031f169eb791c321df72d7a29033d73de53908c9eaebbfe2108869767ecee",
+  "recipe": "template",
+  "n_dev": 2,
+  "kinds": [
+   "nmos"
+  ],
+  "ports": [
+   "DA",
+   "DB",
+   "GA",
+   "GB",
+   "S"
+  ],
+  "keep_cells": []
+ },
+ {
+  "id": "prim_ccp_s",
+  "file": "prim_ccp_s.sp",
+  "sha256": "b523350128b1616ccc612a75e3f3a22c1f42c70cf4f97046a5117997e07bc5a7",
+  "recipe": "template",
+  "n_dev": 2,
+  "kinds": [
+   "nmos"
+  ],
+  "ports": [
+   "DA",
+   "DB",
+   "S"
+  ],
+  "keep_cells": []
+ },
+ {
+  "id": "prim_ccp",
+  "file": "prim_ccp.sp",
+  "sha256": "7b9d585c391aa7b47eacb68f7b73b0e9cc71904ba83e3f74183c6e509282e3a8",
+  "recipe": "template",
+  "n_dev": 2,
+  "kinds": [
+   "nmos"
+  ],
+  "ports": [
+   "DA",
+   "DB",
+   "SA",
+   "SB"
+  ],
+  "keep_cells": []
+ },
+ {
+  "id": "prim_cm",
+  "file": "prim_cm.sp",
+  "sha256": "1edaf4805029fceeb0df83ead32587a12f2ca27384a7b508433c48e8c734247c",
+  "recipe": "template",
+  "n_dev": 2,
+  "kinds": [
+   "nmos"
+  ],
+  "ports": [
+   "DA",
+   "DB",
+   "S"
+  ],
+  "keep_cells": []
+ },
+ {
+  "id": "prim_cmfb",
+  "file": "prim_cmfb.sp",
+  "sha256": "93e1acf918a0ec3f81fd453d719d6056e43aded5f6383efb9bc63992310afded",
+  "recipe": "verilog_module",
+  "n_dev": 2,
+  "kinds": [
+   "nmos"
+  ],
+  "ports": [
+   "DA",
+   "S",
+   "DB",
+   "GB"
+  ],
+  "keep_cells": []
+ },
+ {
+  "id": "prim_cmc",
+  "file": "prim_cmc.sp",
+  "sha256": "13c7900cab5fdae47308cd05f374b0e599edfd814d27900502850dda7deb8fc6",
+  "recipe": "template",
+  "n_dev": 2,
+  "kinds": [
+   "nmos"
+  ],
+  "ports": [
+   "DA",
+   "DB",
+   "SA",
+   "SB",
+   "G"
+  ],
+  "keep_cells": []
+ },
+ {
+  "id": "prim_cmc_s",
+  "file": "prim_cmc_s.sp",
+  "sha256": "c8bb1c7054091f95ad9a0b6e5f83ea3deeca9ff6675661c9999ccb413231e2ea",
+  "recipe": "template",
+  "n_dev": 2,
+  "kinds": [
+   "nmos"
+  ],
+  "ports": [
+   "DA",
+   "DB",
+   "G",
+   "S"
+  ],
+  "keep_cells": []
+ },
+ {
+  "id": "prim_ls",
+  "file": "prim_ls.sp",
+  "sha256": "a9efa0c0a0d2a0106cdba1e993a0f123a1e0ececcd8d0de35228480824b3ce76",
+  "recipe": "template",
+  "n_dev": 2,
+  "kinds": [
+   "nmos"
+  ],
+  "ports": [
+   "DA",
+   "DB",
+   "SA",
+   "SB"
+  ],
+  "keep_cells": []
+ },
+ {
+  "id": "prim_dummy",
+  "file": "prim_dummy.sp",
+  "sha256": "ff37a09fb6a8a8f867ea1d1d2072ca2bda915e4343ce09939ad0b8239ebebb16",
+  "recipe": "template",
+  "n_dev": 1,
+  "kinds": [
+   "nmos"
+  ],
+  "ports": [
+   "S"
+  ],
+  "keep_cells": []
+ },
+ {
+  "id": "prim_dummy1",
+  "file": "prim_dummy1.sp",
+  "sha256": "760e6b72b42b3ad426cdc6003ede2368116b67185601dd250e1e9b908ffe1403",
+  "recipe": "template",
+  "n_dev": 1,
+  "kinds": [
+   "nmos"
+  ],
+  "ports": [
+   "D",
+   "S"
+  ],
+  "keep_cells": []
+ },
+ {
+  "id": "prim_decap",
+  "file": "prim_decap.sp",
+  "sha256": "ed9f693db7904df9f41fd6250f94878dc045fd5e44dc38efb8181b101cc9e87c",
+  "recipe": "template",
+  "n_dev": 1,
+  "kinds": [
+   "nmos"
+  ],
+  "ports": [
+   "G",
+   "S"
+  ],
+  "keep_cells": []
+ },
+ {
+  "id": "cdb_lfa_comparator_clocked_alt",
+  "file": "cdb_lfa_comparator_clocked_alt.sp",
+  "sha256": "07f9cf115bfc0cbd8f5cd22e04c0028c2d77b146e0c9bb93534f3396fa75ac73",
+  "recipe": "wrap",
+  "n_dev": 14,
+  "kinds": [
+   "nmos",
+   "pmos",
+   "subckt"
+  ],
+  "ports": [
+   "CLK",
+   "VINP",
+   "VINN",
+   "Q",
+   "QB",
+   "VDD",
+   "GND"
+  ],
+  "keep_cells": [
+   "NOR"
+  ]
+ },
+ {
+  "id": "a2019_telescopic_ota_visio",
+  "file": "a2019_telescopic_ota_visio.sp",
+  "sha256": "7ac08d2cb6af2ebee4aba32646a5f65a72c9800542cddd9538ece8e4eca363d1",
+  "recipe": "cell",
+  "n_dev": 11,
+  "kinds": [
+   "isrc",
+   "nmos",
+   "pmos"
+  ],
+  "ports": [
+   "vbiasn",
+   "vbiasp1",
+   "vbiasp2",
+   "vinn",
+   "vinp",
+   "voutn",
+   "voutp"
+  ],
+  "keep_cells": []
+ },
+ {
+  "id": "a2019_telescopic_ota_virtuoso",
+  "file": "a2019_telescopic_ota_virtuoso.sp",
+  "sha256": "25bd70a03a0fd9c94a33473cb90276a594ed4dd07b3394d84e3c5e3645bb1a4d",
+  "recipe": "cell",
+  "n_dev": 11,
+  "kinds": [
+   "isrc",
+   "nmos",
+   "pmos"
+  ],
+  "ports": [
+   "vbiasn",
+   "vbiasp1",
+   "vbiasp2",
+   "vinn",
+   "vinp",
+   "voutn",
+   "voutp"
+  ],
+  "keep_cells": []
  }
 ]

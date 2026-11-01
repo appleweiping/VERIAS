@@ -16,6 +16,11 @@ Recipe kinds:
   spectre_cell one Spectre subckt definition (`cell`, plus `keep_defs`) copied verbatim
   strip        the top-level statements of a testbench deck minus `drop` (sources, loads), wrapped in
                `.subckt <name> <ports>`; `globals` kept
+  template     (round 6) one `.subckt <cell>` block of a template file, verbatim; a closing `.ends` that names another
+               subckt (an ALIGN slip) is corrected to `.ends <cell>`, and the header says so
+  verilog_module (round 6) a structural Verilog module (`cell`) of primitive instances, each expanded with the body of
+               its official template (file `templates`; module primitive names mapped by `rename`, the layout-generator
+               size suffix _n<k>_X<k>_Y<k> dropped); single-device primitives keep the module's instance name
 
 Writes data/align_pairs/inputs/<id>.sp and data/align_pairs/inputs/INPUTS_MANIFEST.json (sha256 per file, recipe), then
 parses every input with the production loader and prints the device count.
@@ -75,15 +80,89 @@ def elem_name(s: str) -> str:
     return t.split()[0].lower()
 
 
+def _commit_of(rec: dict) -> str:
+    """Commit of the pair's source file (round 6 records it per file in manifest.json; round 5: 8d3cc2e)."""
+    try:
+        man = json.loads((PAIRS / "manifest.json").read_text(encoding="utf-8"))
+        for p in man["pairs"]:
+            if p["id"] == rec["id"]:
+                for n in p.get("netlists", []):
+                    if n.get("file") == rec["source"] and n.get("commit"):
+                        repo = "2019-01-ALIGN" if "2019-01-ALIGN" in str(n.get("repo", "")) else "ALIGN-public"
+                        return f"{repo} {n['commit'][:7]}"
+    except (OSError, KeyError, ValueError):
+        pass
+    return "ALIGN-public 8d3cc2e"
+
+
+def _template_block(text: str, cell: str):
+    """(lines of the `.subckt <cell>` block up to its `.ends`, the original .ends line)"""
+    lines = text.splitlines()
+    for i, ln in enumerate(lines):
+        t = ln.split()
+        if len(t) >= 2 and t[0].lower() == ".subckt" and t[1] == cell:
+            for j in range(i + 1, len(lines)):
+                if lines[j].strip().lower().startswith(".ends"):
+                    return lines[i:j], lines[j]
+    raise KeyError(f"no .subckt {cell}")
+
+
+def _template(rec: dict, text: str) -> str:
+    cell = rec["cell"]
+    body, ends = _template_block(text, cell)
+    head = [f"* n2s round-6 generation input for {rec['id']}",
+            f"* source: data/align_pairs/{rec['id']}/{rec['source']} ({_commit_of(rec)}, BSD-3-Clause)",
+            f"* recipe: template {cell}; " + rec.get("why", "")]
+    t = ends.split()
+    if len(t) >= 2 and t[1] != cell:
+        head.append(f"* (the template closes with '{ends.strip()}', the name of another subckt: corrected to "
+                    f"'.ends {cell}')")
+    return "\n".join(head + body + [f".ends {cell}", ""])
+
+
+def _verilog_module(rec: dict, text: str) -> str:
+    cell = rec["cell"]
+    m = re.search(r"module\s+" + re.escape(cell) + r"\s*\(([^)]*)\)\s*;(.*?)endmodule", text, re.S)
+    if not m:
+        raise KeyError(f"no module {cell}")
+    ports = [p.strip() for p in m.group(1).split(",") if p.strip()]
+    tpl = (PAIRS / rec["id"] / rec["templates"]).read_text(encoding="utf-8", errors="replace")
+    lines = [f"* n2s round-6 generation input for {rec['id']}",
+             f"* source: data/align_pairs/{rec['id']}/{rec['source']} module {cell} ({_commit_of(rec)}, "
+             "BSD-3-Clause)",
+             f"* recipe: verilog_module; " + rec.get("why", ""),
+             "* primitives expanded with their official template bodies (data/align_pairs/"
+             f"{rec['id']}/{rec['templates']}): " + ", ".join(f"{k} = {v}" for k, v in rec.get("rename", {}).items()),
+             f".subckt {cell} " + " ".join(ports)]
+    for prim, inst, conns in re.findall(r"^\s*(\w+)\s+(\w+)\s*\((.*?)\)\s*;", m.group(2), re.M):
+        base = re.sub(r"_n\d+_X\d+_Y\d+$", "", prim)
+        tname = rec.get("rename", {}).get(base, base)
+        body, _ = _template_block(tpl, tname)
+        tports = body[0].split()[2:]
+        bind = dict(re.findall(r"\.(\w+)\s*\(\s*([^)\s]+)\s*\)", conns))
+        devs = [ln for ln in body[1:] if ln.strip() and not ln.strip().startswith(("*", "."))]
+        for k, ln in enumerate(devs):
+            t = ln.split()
+            name = inst if len(devs) == 1 else f"{inst}_{t[0]}"
+            nodes = [bind.get(x, x) if x in tports else x for x in t[1:5]]
+            lines.append(" ".join([name] + nodes + t[5:]))
+    lines += [f".ends {cell}", ""]
+    return "\n".join(lines)
+
+
 def build(rec: dict) -> str:
     src = PAIRS / rec["id"] / rec["source"]
     text = src.read_text(encoding="utf-8", errors="replace")
     kind = rec["kind"]
-    head = [f"* n2s round-5 generation input for {rec['id']}",
-            f"* source: data/align_pairs/{rec['id']}/{rec['source']} (ALIGN-public 8d3cc2e, BSD-3-Clause)",
+    head = [f"* n2s round-{6 if rec.get('tier') else 5} generation input for {rec['id']}",
+            f"* source: data/align_pairs/{rec['id']}/{rec['source']} ({_commit_of(rec)}, BSD-3-Clause)",
             f"* recipe: {kind}; " + rec.get("why", "")]
     if kind == "as_is":
         return text
+    if kind == "template":
+        return _template(rec, text)
+    if kind == "verilog_module":
+        return _verilog_module(rec, text)
     if kind == "edit":
         for old, new, _why in rec["replace"]:
             assert text.count(old) == 1, (rec["id"], old)

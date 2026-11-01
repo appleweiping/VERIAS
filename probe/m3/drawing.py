@@ -78,6 +78,10 @@ def draw(ctx, pl, labels=frozenset(), cfg=None):
             rep["lone_labels"] = True                         # round 5: lone pins named (see Repr.lone_labels)
         if getattr(cfg, "port_outward", False):               # round 5: port terminals point away from the axis
             rep["port_outward"] = True
+        if getattr(cfg, "port_tap", False):                   # round 6: stacked outputs tapped mid-wire
+            rep["port_tap"] = True
+        if getattr(cfg, "body_source", False):                # round 6: bulk on its own source -> body-tied glyph
+            rep["body_source"] = True
         if getattr(cfg, "glyphs", False):                     # round 5: gate / amplifier / switch glyphs
             rep["cell_glyphs"] = True
             rep["switches"] = True

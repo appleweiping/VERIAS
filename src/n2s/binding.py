@@ -58,7 +58,8 @@ CANON_GROUND = "0"
 
 # ---- the shape registry (I2 §3.2 item 1): visible conventions with registered semantics ------------------------------
 RAIL_SHAPES = {"gnd": "gnd", "vdd": "vdd", "vneg": "vneg", "body": "body", "gnd_ee": "gnd", "vdd_ee": "vdd"}
-PORT_SHAPES = {"port": None, "port_in": "in", "port_out": "out", "port_inout": "inout"}
+PORT_SHAPES = {"port": None, "port_in": "in", "port_out": "out", "port_inout": "inout",
+               "port_up": None, "port_down": None}      # round 6: a plain pin at the end of a vertical lead
 GLYPH_CLASS = {"gnd": LOW, "vneg": LOW, "vdd": HIGH}        # implied-bulk classes; a body glyph is never a candidate
 NONELECTRICAL_ROLES = frozenset({"alias", "legend", "directives", "header", "annot", "container", "wire", "dot"})
 NAME_ROLES = frozenset({"netlabel", "port", "gnd", "vdd", "vneg", "body"})

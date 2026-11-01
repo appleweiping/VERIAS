@@ -41,6 +41,7 @@ class Intent:
     function: str = ""
     repairs: list = field(default_factory=list)
     pair_axis: str = "vertical"                         # round 5 (review 2): 'horizontal' for switched-capacitor halves
+    split_nets: list = field(default_factory=list)      # round 6: nets joining two drawn blocks by name (logic block)
 
     def group_of(self) -> dict:
         return {d: g["id"] for g in self.groups for d in g["devices"]}
@@ -569,7 +570,22 @@ def rule_intent(ctx, conventions: str = "r4") -> Intent:
     it.label_nets = sorted(n for n, r in it.port_roles.items() if r == "clock" and pins.get(n, 0) >= 2)
     if conventions == "r5":
         _sc_conventions(c, it, rails)
+        _logic_block_conventions(c, it, rails)
     return it
+
+
+def _logic_block_conventions(c, it, rails):
+    """Round 6 (the official ALIGN clocked comparator, both drawings; n2s.logic_template.block_beside): a network of
+    gate glyphs driven by a transistor core is drawn as its own block beside the core, joined to it by name - the nets
+    between the block and the core are 'split nets' (wired inside each block, a label on each side)."""
+    from .logic_template import glyph_gates
+    gates = glyph_gates(c)
+    if gates is None:
+        return
+    gate_nets = {n for d in c.devices if d.name in gates for n in d.pins.values()}
+    core_nets = {n for d in c.devices if d.name not in gates and d.pins for n in d.pins.values()}
+    it.split_nets = sorted(gate_nets & core_nets - set(rails) - {"0"})
+    it.repairs.append("r6: logic gates drawn as a block beside the core, joined by name: " + ", ".join(it.split_nets))
 
 
 def _sc_conventions(c, it, rails):

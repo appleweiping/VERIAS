@@ -59,9 +59,12 @@ class LeafSpec:
     # round 5: a complementary pair sharing drain and gate (a CMOS inverter) is stacked in one column even when its
     # output net has further devices on it (the plain stack term needs exactly one device above and one below)
     inv_cols: bool = field(default=False, repr=False)
+    # round 6: a device alone on one side of a net is stacked in one column with its ONLY same-kind series partner on
+    # the other side (an input transistor above its latch transistor, even with reset switches on the same node)
+    series_cols: bool = field(default=False, repr=False)
 
     def key(self, cid: str) -> str:
-        extra = ("inv_cols",) if self.inv_cols else ()      # keys of earlier rounds unchanged
+        extra = (("inv_cols",) if self.inv_cols else ()) + (("series_cols",) if self.series_cols else ())
         return hashlib.sha256(repr((cid, self) + extra).encode()).hexdigest()[:20]
 
 
@@ -154,6 +157,27 @@ def _build(ctx, spec: LeafSpec, R):
             dx = m.NewIntVar(0, C, "")
             m.AddAbsEquality(dx, x[t] - x[b])
             cost.append(W_STACK * dx)
+        elif spec.series_cols and not (is_ground(net) or is_supply(net)) and \
+                any(len(one) == 1 and sum(by[d].kind == by[one[0]].kind for d in many) == 1
+                    for one, many in ((tops, bots), (bots, tops))):
+            for one, many in ((tops, bots), (bots, tops)):
+                if len(one) != 1:
+                    continue
+                same = [d for d in many if by[d].kind == by[one[0]].kind and d != one[0]]
+                if len(same) == 1:
+                    dx = m.NewIntVar(0, C, "")
+                    m.AddAbsEquality(dx, x[one[0]] - x[same[0]])
+                    cost.append(W_STACK * dx)
+            if spec.inv_cols:
+                for t in tops:
+                    for b in bots:
+                        dt, db = by[t], by[b]
+                        if ({dt.kind, db.kind} == {"nmos", "pmos"} and dt.pins.get("g") == db.pins.get("g")
+                                and net in (dt.pins.get("d"), dt.pins.get("s"))
+                                and net in (db.pins.get("d"), db.pins.get("s"))):
+                            dx = m.NewIntVar(0, C, "")
+                            m.AddAbsEquality(dx, x[t] - x[b])
+                            cost.append(W_STACK * dx)
         elif spec.inv_cols and not (is_ground(net) or is_supply(net)):
             for t in tops:
                 for b in bots:
@@ -402,7 +426,8 @@ def leaf_spec(ctx, members, pairs, seed, col_mode="free", prec=(), budget=None, 
     return LeafSpec(members=mem, hard=hard, soft=soft, groups=tuple(groups), selfs=tuple(selfs),
                     prec=tuple(prec), col_mode=col_mode, levels=lv, seed=seed,
                     budget=budget if budget is not None else leaf_budget(len(mem)), noorder=noorder,
-                    norailrow=norailrow, inv_cols=bool(cfg and getattr(cfg, "inv_cols", False)))
+                    norailrow=norailrow, inv_cols=bool(cfg and getattr(cfg, "inv_cols", False)),
+                    series_cols=bool(cfg and getattr(cfg, "series_cols", False)))
 
 
 # --------------------------------------------------------------------------------------------- placement state
@@ -673,9 +698,11 @@ def placement(ctx, state: PState, cfg):
 
 def placement_hash(pl) -> str:
     items = sorted((d, pl.row[d], pl.col[d], bool(pl.flipH.get(d))) for d in pl.row)
-    if getattr(pl, "align", None):    # template placements (round 5, review 2); engine placements hash as before
+    if getattr(pl, "align", None) or getattr(pl, "port_vertical", False) or getattr(pl, "split_nets", None):
+        # template placements (round 5, review 2; round 6 primitive cells); engine placements hash as before
         items = [items, pl.status, sorted((d, i.upper, i.lower, i.vertical) for d, i in pl.info.items()),
-                 [repr(r) for r in pl.align]]
+                 [repr(r) for r in (pl.align or [])], bool(getattr(pl, "port_vertical", False)),
+                 sorted(getattr(pl, "split_nets", None) or {})]
     return hashlib.sha256(repr(items).encode()).hexdigest()[:16]
 
 

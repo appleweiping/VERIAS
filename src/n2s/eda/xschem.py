@@ -38,7 +38,7 @@ import tempfile
 from pathlib import Path
 
 from . import names as N
-from .spice_out import _ctrl_of, _model_text, _raw_params, _txt, _value_text, RAW_TEXT_KEYS
+from .spice_out import _BARE, _ctrl_of, _model_text, _raw_params, _txt, _value_text, RAW_TEXT_KEYS
 
 STOCK_SYMBOLS = ("res", "capa", "ind", "diode", "vsource", "isource", "vcvs", "vccs", "cccs", "ccvs", "nmos4",
                  "pmos4", "npn", "pnp", "lab_pin", "ipin", "opin", "iopin", "gnd", "vdd", "code_shown", "k")
@@ -275,6 +275,14 @@ def _pdk_of(c, dev) -> tuple | None:
     return None
 
 
+
+def _keeps_model(dev, kind: str, model: str) -> bool:
+    """A two-pin passive written with its model word: an X-called primitive, or a model that is not a bare kind
+    word (spice_out.device_tokens writes the same lines)."""
+    if N.dev_letter(dev) == "X" or (getattr(dev, "spiceprefix", "") or "").upper() == "X":
+        return True
+    return bool(model) and model.lower() not in _BARE.get(kind, ())
+
 class _Writer:
     def __init__(self, sch, c, embed: bool, pdk: str | None):
         self.sch, self.c, self.embed, self.pdk = sch, c, embed, pdk
@@ -356,6 +364,11 @@ class _Writer:
         elif kind in ("res", "cap", "ind") and any(r in dev.pins for r in ("b", "ct")):
             # round 5: an X-called 3/4-pin passive is written as the deck writes it (model word after the pins)
             props["model"] = model or {"res": "resistor", "cap": "capacitor", "ind": "ind"}[kind]
+        elif kind in ("res", "cap", "ind") and _keeps_model(dev, kind, model):
+            # round 6: so does a two-pin one (ALIGN `xr0 a b resistor l=..`, Spectre `C0 (a b) mimcap lt=..`) and a
+            # passive with a model card; without the word the line reads as a call of a subcircuit named by its last
+            # node (the rule of spice_out.device_tokens)
+            props["model"] = model or {"res": "resistor", "cap": "capacitor", "ind": "ind"}[kind]
         val = _value_text(dev, _raw_params(dev))
         if kind in ("res", "cap", "ind", "vsrc", "isrc", "vcvs", "vccs", "cccs", "ccvs"):
             props["value"] = val
@@ -368,6 +381,8 @@ class _Writer:
 
     def _head(self, spec_head, props):
         h = spec_head
+        if props.get("model") and "@value" in h and "@model" not in h:
+            h = h.replace(" @value", " @value @model")      # round 6: a two-pin passive's model word
         if not props.get("value"):
             h = h.replace(" @value", "")
         if "vnam" not in props:
@@ -394,6 +409,7 @@ class _Writer:
         props = self._common_attrs(dev, kind, name)
         always = spec["always"]
         fits = (not tail and set(always) <= set(keyed) and (spec["extra"] or set(keyed) <= set(always))
+                and (kind not in ("res", "cap", "ind") or not props.get("model"))
                 and (kind not in ("vsrc", "isrc", "res", "cap", "ind", "vcvs", "vccs") or props.get("value"))
                 and (kind not in ("cccs", "ccvs") or "vnam" in props))
         if fits:
