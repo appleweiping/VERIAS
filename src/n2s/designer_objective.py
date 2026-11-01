@@ -19,7 +19,7 @@ from __future__ import annotations
 from .designer_fidelity import Layout, _mirrored_pair, layout_from_schematic, pitch, port_sides
 
 W = {"X": 1.0, "Lw_sig": 1.0, "pair_miss": 2.0, "axis_excess": 2.0, "side_miss": 1.0, "rel_miss": 2.0,
-     "label_wired": 0.5, "B": 0.05, "aspect": 1.0, "ref_miss": 1.0, "face_miss": 0.5}
+     "label_wired": 0.5, "B": 0.05, "aspect": 1.0, "ref_miss": 1.0, "face_miss": 0.5, "flow_miss": 1.0}
 ASPECT_FREE = 2.5
 
 
@@ -72,7 +72,7 @@ def designer_cost(sch, intent, readability: dict | None = None, c=None) -> dict:
 
 
 def designer_cost_layout(lay: Layout, intent, rd: dict, sch=None, net_devices=None, port_labels: bool = False,
-                         extent: bool = False) -> dict:
+                         extent: bool = False, flow: bool = True) -> dict:
     """port_labels (round 5): a port terminal of a net that is also drawn with name labels is one more name symbol
     (the port joins the net by name, as a label does); before round 5 a net drawn as 'one label + one port' was free.
     extent (round 5, review 2): when the device centres form one column or one row, the aspect term uses the drawn
@@ -119,10 +119,21 @@ def designer_cost_layout(lay: Layout, intent, rd: dict, sch=None, net_devices=No
     for gi, vals in axes.items():
         vals = sorted(vals)
         clusters = 1
+        sizes, run = [], 1
         for u, v in zip(vals, vals[1:]):
             if v - u > 2 * tol:
                 clusters += 1
-        axis_excess += clusters - 1
+                sizes.append(run)
+                run = 1
+            else:
+                run += 1
+        sizes.append(run)
+        if getattr(intent, "axis_per_pair", False):
+            # round 7: every pair off the main axis costs (a pair mirrored about a second axis is not symmetric to
+            # the reviewer); before, a second axis cost the same however many pairs left the shared one
+            axis_excess += len(vals) - max(sizes)
+        else:
+            axis_excess += clusters - 1
         if clusters > 1:
             det["split_axes"].append({"axis_group": intent.axis_groups[gi], "n_axes": clusters})
     sides = port_sides(Layout(centers=lay.centers, ports=lay.ports), net_devices)
@@ -165,6 +176,14 @@ def designer_cost_layout(lay: Layout, intent, rd: dict, sch=None, net_devices=No
         elif not (lay.gate_side.get(R) == "right" and lay.gate_side.get(o) == "left"):
             face_miss += 1
             det["reference_violations"].append([ref, "facing", o])
+    # round 7: current flows down a private series stack - the upper device of such a stack is drawn above the lower
+    flow_miss = 0
+    if flow:
+        for t, b in getattr(intent, "stacks", None) or ():
+            T, B_ = _k(t), _k(b)
+            if T in lay.centers and B_ in lay.centers and lay.centers[T][1] >= lay.centers[B_][1] - tol:
+                flow_miss += 1
+                det.setdefault("flow_violations", []).append([t, b])
     w, h = _extent(None, lay)
     if extent and lay.centers and min(w, h) < 0.5 * pitch(lay.centers):
         w, h = _extent(sch, lay)        # one column / one row of centres: their spread says nothing about the shape
@@ -174,6 +193,8 @@ def designer_cost_layout(lay: Layout, intent, rd: dict, sch=None, net_devices=No
              "aspect": max(0.0, aspect - ASPECT_FREE)}
     if getattr(intent, "references", None):
         terms.update(ref_miss=ref_miss, face_miss=face_miss)
+    if getattr(intent, "stacks", None):
+        terms.update(flow_miss=flow_miss)
     total = sum(W[k] * v for k, v in terms.items())
     return {**terms, "aspect_raw": round(aspect, 3), "DCO": round(total, 4), "details": det}
 

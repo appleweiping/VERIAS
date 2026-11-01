@@ -70,3 +70,8 @@ In plain terms:
   none lower, 5T OTA 0.55 -> 0.82; +pairsizes 7 pairs, none lower, tb cascode 0.66 -> 0.81, tb lv-cascode 0.78 ->
   0.86, tb CM 0.70 -> 0.71. `splitstack` (W_SYM row/column terms): VGA +0.03, VGA-4 +0.04, equalisers +0.01/+0.02 but
   stacked SE telescopic 0.61 -> 0.50 (the whole arrangement turns tall and narrow) - not kept as is.
+- 2026-11-01: implemented and tried `loadmirror` (stages joined by a load current mirror get no above/below relation),
+  `flowmiss` (objective: the upper device of a private series stack above the lower; templates exempt), `axispair`
+  (objective: axis_excess per pair off the main axis). With facelock+portaxis+refmirror+pairsizes on 12 pairs:
+  current-mirror OTA 0.70 -> 0.81, tb CM OTA 0.71 -> 0.88; unclocked comparator 0.47 -> 0.44 (its stack proposals
+  go away with loadmirror) - to be resolved with the comparator family.

@@ -22,6 +22,9 @@ An arm is `<intent>[+flag...]`:
           splitstack             round 7: a split transistor (two same-gate MOS in series, nothing else on the node) is one stack
           refmirror              round 7: a current-mirror reference drawn in its outputs' row, left of them, facing (objective)
           pairsizes              round 7: mirror pairs by canonical sizes (own-name size parameters), partners across kinds on drain nodes
+          loadmirror             round 7: two stages joined by a load current mirror get no above/below relation (side by side)
+          flowmiss               round 7: objective term - the upper device of a private series stack is drawn above the lower
+          axispair               round 7: objective - axis_excess counts every pair off the main axis of its group
 Each job writes <out>/<cid>__<arm-tag>__s<seed>/{row.json, candidates.json, cand_<idx>.drawio, selected.drawio}; the
 selected candidate is cand_<selected_idx>; selected.drawio (round 5) is the delivered drawing after the final left/right
 mirror decision (before round 5 that mirror was not saved and deliverables were exported from cand_<selected_idx>).
@@ -80,6 +83,7 @@ def job(cid: str, arm: str, seed: int, out: str, inputs: str = "") -> dict:
             from n2s.mirror_pairs import add_to_context
             ctx._r5_roles = rule_intent(ctx, "r5").port_roles
             ctx._r7_pairs = "pairsizes" in flags   # round 7: canonical sizes, cross-kind drain-node partners
+            ctx._r7_loadmirror = "loadmirror" in flags   # round 7: load-mirror-linked stages not stacked
             add_to_context(ctx)
         if src == "rules":
             it = rule_intent(ctx, "r5" if "r5" in flags else "r4")
@@ -96,6 +100,11 @@ def job(cid: str, arm: str, seed: int, out: str, inputs: str = "") -> dict:
         if "refmirror" in flags:                # round 7: current-mirror references (candidate convention)
             from n2s.intent import reference_mirrors
             it.references = reference_mirrors(ctx.c, set(ctx.rm.supply) | set(ctx.rm.ground))
+        if "flowmiss" in flags:                 # round 7: private series stacks drawn top-down (objective)
+            from n2s.intent import series_stacks
+            it.stacks = series_stacks(ctx)
+        if "axispair" in flags:                 # round 7: axis excess counted per pair (objective)
+            it.axis_per_pair = True
         # port_bar (2026-10-19, mentor): port terminals stay off gate bars; 'noportbar' reproduces the frozen r4_final run
         r5 = "r5" in flags                      # round 5 (ALIGN review): every round-5 drawing convention on
         # review 2: stacked differential stages share ONE symmetry axis (official drawings) -> coaxial on with r5

@@ -43,6 +43,8 @@ class Intent:
     pair_axis: str = "vertical"                         # round 5 (review 2): 'horizontal' for switched-capacitor halves
     split_nets: list = field(default_factory=list)      # round 6: nets joining two drawn blocks by name (logic block)
     references: list = field(default_factory=list)      # round 7: [[reference MOS, [its mirror outputs]], ...]
+    stacks: list = field(default_factory=list)          # round 7: [[upper, lower], ...] private series stacks
+    axis_per_pair: bool = False                         # round 7: axis_excess counted per pair off the main axis
 
     def group_of(self) -> dict:
         return {d: g["id"] for g in self.groups for d in g["devices"]}
@@ -540,6 +542,10 @@ def rule_intent(ctx, conventions: str = "r4") -> Intent:
         if conventions == "r5":
             srt = [s for s in srt if not buffer_stage(s)]
         for a, b in zip(srt, srt[1:]):
+            if getattr(ctx, "_r7_loadmirror", False) and _load_mirror_linked(ctx, h.units[a].devices,
+                                                                              h.units[b].devices):
+                it.repairs.append(f"r7: {a} / {b} joined by a load mirror: side by side, not stacked")
+                continue
             it.relations.append([a, "above", b])
     core = [s for s in h.stage_ids if h.units[s].role not in ("bias", "reference")]
     for s in h.stage_ids:
@@ -587,6 +593,47 @@ def _logic_block_conventions(c, it, rails):
     core_nets = {n for d in c.devices if d.name not in gates and d.pins for n in d.pins.values()}
     it.split_nets = sorted(gate_nets & core_nets - set(rails) - {"0"})
     it.repairs.append("r6: logic gates drawn as a block beside the core, joined by name: " + ", ".join(it.split_nets))
+
+
+def _load_mirror_linked(ctx, da, db) -> bool:
+    """Round 7 (official drawings: two stages of one differential path joined by a load current mirror are drawn side
+    by side at the same heights, output branches outside the reference branches): x in one stage, y in the other, one
+    MOS kind, same gate and source nets, and x or y a reference - diode-connected, or a cascoded diode (its gate is the
+    drain of a same-kind device whose source is its own drain)."""
+    by = ctx.by
+
+    def is_ref(d):
+        if d.pins.get("d") == d.pins.get("g"):
+            return True
+        return any(e is not d and e.kind == d.kind and e.pins.get("d") == d.pins.get("g")
+                   and e.pins.get("s") == d.pins.get("d") for e in ctx.c.devices)
+    A = [by[x] for x in da if by[x].kind in ("nmos", "pmos")]
+    B = [by[y] for y in db if by[y].kind in ("nmos", "pmos")]
+    for x in A:
+        for y in B:
+            if (x.kind == y.kind and x.pins.get("g") == y.pins.get("g") and x.pins.get("s") == y.pins.get("s")
+                    and (is_ref(x) or is_ref(y))):
+                return True
+    return False
+
+
+def series_stacks(ctx) -> list:
+    """Round 7: [[upper, lower], ...] - two devices sharing a private series node (exactly one has its lower terminal
+    there and exactly one other its upper terminal; the condition of the leaf placement's stack term)."""
+    from n2s.netlist import is_ground, is_supply
+    above, below = {}, {}
+    for nm, inf in ctx.infos.items():
+        if inf.upper is not None and inf.vertical:
+            below.setdefault(inf.upper, []).append(nm)
+            above.setdefault(inf.lower, []).append(nm)
+    out = []
+    for net in sorted(above):
+        if is_ground(net) or is_supply(net):
+            continue
+        t, b = above[net], below.get(net, [])
+        if len(t) == 1 and len(b) == 1 and t[0] != b[0]:
+            out.append([t[0], b[0]])
+    return out
 
 
 def reference_mirrors(c, rails) -> list:

@@ -289,7 +289,8 @@ class DesignerPool(UniquePool):
             rd = {"crossings": c.m.get("X", 0), "bends": c.m.get("B", 0)}
             self._dco[c.idx] = designer_cost_layout(lay, self.intent, rd, c.ev.sch, self.nets,
                                                     port_labels=self.conventions == "r5",
-                                                    extent=self.conventions == "r5")
+                                                    extent=self.conventions == "r5",
+                                                    flow=not str(getattr(c, "source", "")).startswith("template"))
         return self._dco[c.idx]
 
     def key(self, c):
