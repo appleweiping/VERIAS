@@ -969,7 +969,7 @@ def block_leaf_specs(ctx, a, pairs, seed, cfg=None, free=(), conv=False):
                     or (ctx.by[x].kind == "subckt" and net in ctx.by[x].pins.values()))), key=lambda d: ctx.rank[d]))
                 if loads:
                     prec.append(((g,), loads))
-                out[b] = leaf_spec(ctx, devs, pairs, seed, a.col_mode, prec=tuple(prec), cfg=cfg, free=free, conv=conv)
+        out[b] = leaf_spec(ctx, devs, pairs, seed, a.col_mode, prec=tuple(prec), cfg=cfg, free=free, conv=conv)
     return out
 
 

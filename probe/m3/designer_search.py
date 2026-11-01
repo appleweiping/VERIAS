@@ -131,11 +131,12 @@ def compile_intent(ctx, it, k_max=H.K_MAX):
         arrs.append(("merge", mblocks, sorted(mb, key=lambda b: (lvl(b), b)), [], []))
     arrs.append(("flat", blocks, _topo(sorted(nb, key=lambda b: (mean_level(b), b)), hz), [], []))
     # round 7 (rf R7, flag gatenet): the auxiliary block of inert devices goes to the bottom band, away from the core
-    for k, (name, part, order, top, bottom) in enumerate(arrs):
+    for k, (name, part, order, top, bottom, *mc) in enumerate(arrs):     # (*mc: the converge arrangement's extras)
         aux = [b for b in range(len(part)) if part[b] and all(h.units[s].role == "aux" for s in part[b])]
         if aux and len(aux) < len(part):
             arrs[k] = (name, part, [b for b in order if b not in aux], [b for b in top if b not in aux],
-                       [b for b in bottom if b not in aux] + [b for b in aux if b in order or b in top or b in bottom])
+                       [b for b in bottom if b not in aux] + [b for b in aux if b in order or b in top or b in bottom],
+                       *mc)
     out, seen = [], set()
     for name, part, order, top, bottom, *mc in arrs:
         if mc:          # round 7 (converge): mirrored blocks and column mode

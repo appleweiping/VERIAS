@@ -136,3 +136,10 @@ In plain terms:
   that omits part of the netlist has nothing to compare a label on an undrawn net with; positions were already
   compared on common devices only). No round-6 / g1 / g2 drawing changes score; the rf trial's LNA scores 0.53 (was
   0.45 because of a label on net063, which touches only undrawn source-follower devices).
+- 2026-11-01: package logic merged (c4c9e85 + merge fixes; flags glyphio - gate glyph cells are gates in the
+  recognizer (inputs read, output drives, top / bottom pins rails), logicloop - a latch with delay chains drawn as the
+  official logic diagram (anchors in one column, chains running back between them, mirrored gate glyphs), converge -
+  two input paths converging on one output stage from opposite edges): clock generator 0.49 -> 0.89, charge pump
+  0.30 -> 0.64 (package trial, before the rails-fallback merge), clocked comparators unchanged. Merge fixes: the
+  leaf_spec call's indentation in block_leaf_specs, the gatenet aux-block loop over the converge arrangement's
+  6-tuples. 127 round-5/6/7 tests pass. R7_FLAGS += glyphio, logicloop, converge.
