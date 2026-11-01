@@ -111,3 +111,11 @@ In plain terms:
   pairs byte-identical. Applied to every proposal (the diagnosis' variant) the rules broke the clocked comparator
   (0.71 -> 0.57) and the bandpass (0.63 -> 0.41): kept only for intent proposals with a fallback. R7_FLAGS now holds
   the g1 set + labelfree + halves; railaware, outnotrail, endsfree in trial.
+- 2026-11-01: packages rails-fallback (flags railtee + railintent: the pitch ladder retried with a local rail glyph per
+  pin before the all-label fallback, for intent arrangements; HSC +0.02, charge pump 0.30 -> 0.43; railrun alone not
+  kept) and wireline (replicas + chainrows: VGA gain cells side by side; invcolumn + biastee: an inverter-like column
+  about its horizontal line, feedback left, load right, bias tees vertical; aspectglyph: the aspect term ignores gate
+  flips / wires; TIA 0.50 -> 1.00, adder 0.66 -> 0.87, VGA 0.78 -> 0.94, VGA-4 0.59 -> 0.95) merged. Trial endsfree +
+  outnotrail: DC-DC 0.38 -> 0.50 (outnotrail), bandpass 0.63 -> 0.41 (endsfree in the objective) - endsfree NOT kept
+  (the metric fix stays). Gate g2 = rules+r5+r7 with R7_FLAGS = the g1 set + labelfree, halves, outnotrail, railtee,
+  railintent, railaware, chainrows, replicas, invcolumn, biastee, aspectglyph.
