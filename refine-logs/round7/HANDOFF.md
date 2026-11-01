@@ -143,3 +143,14 @@ In plain terms:
   0.30 -> 0.64 (package trial, before the rails-fallback merge), clocked comparators unchanged. Merge fixes: the
   leaf_spec call's indentation in block_leaf_specs, the gatenet aux-block loop over the converge arrangement's
   6-tuples. 127 round-5/6/7 tests pass. R7_FLAGS += glyphio, logicloop, converge.
+- 2026-11-01: package generality merged (fixes of the defects found on the NSX-dev cells): P1 PDK passive .model
+  cards written by the converter (no flag: a valid netlist was rejected), P2 a declared top-cell port spelled gnd /
+  GND keeps its name and direction, node 0 joins it (no flag: a port was dropped), P3 IHP LVS instance names (no flag),
+  P4 dsrail (a MOS with drain = source on one rail tied to one rail glyph, as a repair after a failed rung only), P5
+  the ngspice checker patch (sky130 simulation-only parameters, gnd = node 0, zero-valued mutants moved off zero), P7
+  sizetext (plain-number w / l shown as written), P8 quietcards (type-only model cards carried by their devices, no
+  card box; legend lines without keys lose the colon). Dev cells: ingest 6/6, certified 6/6, name-bound 1/6 -> 6/6,
+  Netgen 5 MATCH + 1 MATCH_PROPERTY_ERRORS (sky130: simulation vs LVS parameter sets), ngspice 6/6 (108/108
+  mutants), all-label fallback 2/6 -> 0/6, runtime 928 / 951 s -> 86 / 835 s; DF 0.56 -> 0.55. ALIGN: byte-identical
+  under BASE; patched checker 55/55, 973/973. P6 (PDK symbols / X-form in the drawing's own netlist) not done.
+  R7_FLAGS += dsrail, sizetext, quietcards. 140 round-5/6/7 tests pass.

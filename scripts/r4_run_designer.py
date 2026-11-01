@@ -103,7 +103,7 @@ def tag_of(arm: str) -> str:
 R7_FLAGS = ("facelock", "portaxis", "refmirror", "pairsizes", "loadmirror", "flowmiss", "axispair", "labelfree",
             "halves", "outnotrail", "railtee", "railintent", "railaware", "chainrows", "replicas", "invcolumn",
             "biastee", "aspectglyph", "stagerow", "quad", "chains", "splitlabels", "gatenet", "scladder", "glyphio",
-            "logicloop", "converge")
+            "logicloop", "converge", "dsrail", "sizetext", "quietcards")
 
 
 def job(cid: str, arm: str, seed: int, out: str, inputs: str = "") -> dict:
