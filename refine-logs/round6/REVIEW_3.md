@@ -39,6 +39,50 @@ and the structure (each net described by the terminals it touches, so a dangling
 also seen). Mutation test per drawing: twelve terminal moves, a gate / drain swap and a value scaled by 1.1 must be
 detected; a drain / source swap and a reshuffled, renamed netlist must not.
 
-## Results
+## Results (final run)
 
-(filled after the final run: gate, DF, ngspice)
+Run `results/round6/run_r6c_s0/` (seed 0, `--arms rules+r5`, all 55 pairs; code = this commit), deliverables
+`results/round6/deliverables_r6c_s0/`, deck `results/round6/ALIGN_review_round6.pptx` (simple pairs first, then
+medium, then the 39), layout fidelity `results/round6/layout_fidelity_r6c.md`, gate `results/round6/gate_r6c.md`,
+ngspice `results/round6/ngspice_r6c/NGSPICE.md`.
+
+- **Certification**: 55/55 drawings certified, re-verified from the saved file and independently name-bound (xschem +
+  Netgen); Netgen against the raw deck 40 MATCH (charge pump and mixer now MATCH after C34; the others are the naming /
+  parse artefacts of round 5 and the parenthesised 2020 templates of prim_ccp / prim_ls).
+- **ngspice**: 55/55 electrically and structurally equivalent to their original netlists; 973/973 mutants as expected
+  (12 terminal moves, a gate / drain swap, a value scaled by 1.1, a size parameter doubled as written and a model
+  flavour swap - all detected; a drain / source swap and a reshuffled renamed netlist - not detected).
+- **Layout fidelity (the 39)**: mean 0.630 -> 0.637; better: clocked comparator 0.50 -> 0.71 (C38), RF LNA 0.42 -> 0.49,
+  two-switch equaliser 0.50 -> 0.54 (C39); one exception: adder 0.72 -> 0.66 (see below). Every other pair unchanged.
+- **Layout fidelity (new pairs, annotations by two agents)**: two-device primitives 1.00 (prim_dp 0.90), telescopic OTA
+  Visio 0.71 / Virtuoso 0.80; single-device primitives have no DF (the metric needs two devices); the comparator
+  redraw's annotation is still being checked.
+
+**Gate exception (recorded)**: cdb_wl_adder 0.72 -> 0.66. The output tap (C39) is right for this circuit - the official
+drawing takes vout from the middle of the transistor stack - but with it a candidate that puts the load resistor R2
+(vps to vout) into the stack scores best; the official draws R2 in a column beside the stack. Neither drawing has the
+official arrangement; the missing convention is "a load from a supply to a stack's output node drawn beside the stack"
+(next iteration).
+
+## Code review (workflow r6-review-changes) and what was done
+
+Confirmed weaknesses of the ngspice check, all fixed before the final check: a MOS with both w and nfin ignored nfin;
+model / master names were not compared; an instance multiplier m= on a cell was not applied; an unresolved positional
+value took a fixed default; an undefined cell named n... / p... could be read as a MOS; global supplies (vdd!) were not
+driven; distinct ports could collide after name sanitising. The check now also compares every parameter as written
+(expressions by their value in each side's scope), drives global nets, and simulates both netlists in one canonical
+device order (equivalent netlists give identical ngspice decks, so an ill-conditioned latch cannot differ by pivoting).
+Deferred (no effect on the delivered drawings): the objective of a primitive-cell candidate is computed on its
+left/right mirror image when the side vote says so although cells are never mirrored (selection is unaffected: the
+cell is preferred by rule); block candidates made after the search are recorded with stage 'arr' and no parent; the
+split-net objective allows exactly two names (true for every split net today).
+
+## Known remaining differences (for the user's review)
+
+- Clocked comparator core: the cross-coupled latch pairs sit outermost and the reset switches inside; the official puts
+  the latch pairs innermost (shorter cross wires). Candidate rule: cross-coupled pairs nearest the axis.
+- 2019 telescopic OTA: the bias reference (I3 and the diode m4) is drawn above the core; the official puts it at the
+  left with the mirror at the bottom (the round-5 bias-left rule was mixed and is still not kept).
+- Adder: load resistor beside the stack (above).
+- The 39: as in REVIEW_2 (RF mixer / oscillator, DC-DC switch ladder, charge pump, equaliser bridges, clock generator
+  height).

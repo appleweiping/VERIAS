@@ -1,6 +1,13 @@
 # Project: Netlist2Schematic (SPICE netlist → analog schematic), target DAC
 
-## Current task (round 5, set 2026-10-31) — read `refine-logs/round5/HANDOFF.md` first
+## Current task (round 6, set 2026-11-01) — read `refine-logs/round6/HANDOFF.md` first
+
+Round 6 (user request verbatim in `refine-logs/round6/HANDOFF.md`): 16 easier ALIGN pairs added beside the 39 (13 primitive
+cells, 3 medium; `refine-logs/round6/PAIRS.md`), framework fixes by cause C34-C40 with the no-regression gate
+(`refine-logs/round6/REVIEW_3.md`), ngspice equivalence check `scripts/r6_ngspice_check.py`, deck
+`results/round6/ALIGN_review_round6.pptx`. Next: the user's manual review of that deck, then fixes by cause.
+
+## Previous task (round 5, set 2026-10-31) — `refine-logs/round5/HANDOFF.md`
 
 The user's current request (verbatim in the round-5 handoff) has three parts:
 - Use the ALIGN dataset only: 39 "netlist + official schematic" pairs in `data/align_pairs/`.

@@ -418,6 +418,9 @@ class Prim:
     raw: dict               # parameter texts as written (lower-case keys)
     pol: str = ""           # n / p for MOS
     text: str = ""
+    model: str = ""         # model / master word (lower case), compared as written
+    dialect: str = "spice"  # number syntax of the parameter texts
+    rawval: dict = field(default_factory=dict)   # each parameter evaluated in the device's scope (None: unresolved)
 
 
 def mos_polarity(master: str, models: dict) -> str | None:
@@ -482,7 +485,8 @@ def classify(card: Card, deck: Deck, scope: dict, unresolved: list):
         elif ml in ("isource",):
             kind = "isrc"
     if kind is None:
-        if c0 == "m" or (c0 in "xinp" and master and mos_polarity(master, deck.models) and passive_kind(master) is None):
+        if c0 == "m" or (c0 in "xinp" and master and mos_polarity(master, deck.models) and passive_kind(master) is None
+                         and len(card.nodes) in (3, 4)):
             kind = "mos"
         elif c0 in "rcl" and not (master and ml in deck.subs):
             kind = {"r": "res", "c": "cap", "l": "ind"}[c0]
@@ -507,7 +511,8 @@ def classify(card: Card, deck: Deck, scope: dict, unresolved: list):
         lv = _val(raw, ("l", "lr"), scope, d, L_DEF, unresolved, tag)
         mm = _val(raw, ("m",), scope, d, 1.0, unresolved, tag) or 1.0
         mf = _val(raw, ("mf",), scope, d, 1.0, unresolved, tag) or 1.0
-        weff = (w if w is not None else (nfin * FIN_W if nfin is not None else W_DEF)) * nf
+        base = w if w is not None else (FIN_W if nfin is not None else W_DEF)
+        weff = base * (nfin if nfin is not None else 1.0) * nf        # every size parameter counts
         vals = {"W": weff, "L": lv if lv is not None else L_DEF, "M": mm * mf}
         return kind, nodes[:4], vals, pol
     mm = _val(raw, ("m",), scope, d, 1.0, unresolved, tag) or 1.0
@@ -524,7 +529,8 @@ def classify(card: Card, deck: Deck, scope: dict, unresolved: list):
             continue
         if re.match(r"^[A-Za-z_'{]", t) and t.lower() not in ("ac", "pulse", "sin", "pwl", "exp", "sffm"):
             unresolved.append(f"{tag}{t}")
-            pos_val = None
+            pos_val = {"res": R_DEF, "cap": C_DEF, "ind": L_IND_DEF, "isrc": I_DEF, "vsrc": 0.5}.get(kind, 1.0) \
+                * text_factor(t)
             break
     if kind == "res":
         r = _val(raw, ("r", "value", "res"), scope, d, R_DEF, unresolved, tag)
@@ -582,7 +588,7 @@ def flatten(deck: Deck, top: str):
     glob = {norm_name(g, cs) for g in deck.globals} | {"0"}
     prims, unsupported, unresolved = [], [], []
 
-    def expand(s: Sub, path: str, netmap: dict, scope: dict, depth: int):
+    def expand(s: Sub, path: str, netmap: dict, scope: dict, depth: int, mult: float = 1.0):
         if depth > 30:
             unsupported.append(f"recursion at {path}")
             return
@@ -612,12 +618,25 @@ def flatten(deck: Deck, top: str):
                 for k, v in card.params.items():          # instance overrides, evaluated in the parent scope
                     ev = evaluate(v, local, card.dialect)
                     cscope[k] = ev if ev is not None else v
-                expand(child, full, cmap, cscope, depth + 1)
+                im = 1.0                                  # an instance multiplier m= multiplies the whole cell
+                if "m" in card.params and "m" not in {k.lower() for k in child.params}:
+                    im = evaluate(card.params["m"], local, card.dialect)
+                    if im is None:
+                        unresolved.append(f"{full}:m={card.params['m']}")
+                        im = text_factor(card.params["m"]) * 2
+                expand(child, full, cmap, cscope, depth + 1, mult * im)
                 continue
             if kind is None:
                 unsupported.append(f"{full}: {card.text[:80]}")
                 continue
-            prims.append(Prim(full, kind, [net(n) for n in nodes], vals, dict(card.params), pol, card.text))
+            if mult != 1.0:                               # parallel copies of the cell
+                for key, f in (("M", mult), ("C", mult), ("DC", mult if kind == "isrc" else 1.0),
+                               ("R", 1.0 / mult), ("L", 1.0 / mult)):
+                    if key in vals:
+                        vals[key] *= f
+            rawval = {k.lower(): evaluate(v, local, card.dialect) for k, v in card.params.items()}
+            prims.append(Prim(full, kind, [net(n) for n in nodes], vals, dict(card.params), pol, card.text,
+                              (card.master or "").lower(), card.dialect, rawval))
     scope = dict(deck.params)
     scope.update(sub.params)
     ports = list(sub.ports)
@@ -838,6 +857,65 @@ def match_devices(pa, pb):
     return out
 
 
+def port_map(ports_a, ports_b) -> dict:
+    """{port of B: port of A}: equal names (case-insensitive) first; then the netlister's spelling (sanitize_port,
+    'vin<1>' -> 'vin_1_') where it is unique on both sides (distinct ports such as vin+ / vin- never merge)."""
+    out = {}
+    la = {p.lower(): p for p in ports_a}
+    for p in ports_b:
+        if p.lower() in la:
+            out[p] = la[p.lower()]
+    rest_a = [p for p in ports_a if p not in out.values()]
+    rest_b = [p for p in ports_b if p not in out]
+    sa, sb = {}, {}
+    for p in rest_a:
+        sa.setdefault(sanitize_port(p), []).append(p)
+    for p in rest_b:
+        sb.setdefault(sanitize_port(p), []).append(p)
+    for k, bs in sb.items():
+        if len(bs) == 1 and len(sa.get(k, [])) == 1:
+            out[bs[0]] = sa[k][0]
+    return out
+
+
+BARE_MASTERS = {"resistor", "capacitor", "inductor", "vsource", "isource", "r", "c", "l"}
+NEUTRAL = {"m": 1.0, "nf": 1.0, "mf": 1.0}        # a parameter at its default may be written or left out
+
+
+def _norm_text(v) -> str:
+    return re.sub(r"[\s'\"{}]", "", str(v)).lower()
+
+
+def param_issues(a, b) -> list:
+    """Static comparison of two matched devices as written: the model / master word and every parameter (numbers by
+    value in each side's dialect, expressions by text)."""
+    out = []
+    ma = "" if a.model in BARE_MASTERS else a.model
+    mb = "" if b.model in BARE_MASTERS else b.model
+    if ma != mb:
+        out.append(f"{a.name}: model {a.model or '-'} vs {b.model or '-'}")
+    ra = {k.lower(): v for k, v in a.raw.items()}
+    rb = {k.lower(): v for k, v in b.raw.items()}
+    for k in sorted(set(ra) | set(rb)):
+        if k in ra and k in rb:
+            # by value where each side's own scope resolves the text (an expression of a .param and its value are
+            # the same parameter), else as written
+            x = number(ra[k], a.dialect)
+            x = a.rawval.get(k) if x is None else x          # an expression: its value in the device's own scope
+            y = number(rb[k], b.dialect)
+            y = b.rawval.get(k) if y is None else y
+            if x is not None and y is not None:
+                if not _close(x, y, 0.0, 1e-9):
+                    out.append(f"{a.name}.{k} {ra[k]} vs {rb[k]}")
+            elif _norm_text(ra[k]) != _norm_text(rb[k]):
+                out.append(f"{a.name}.{k} {ra[k]} vs {rb[k]}")
+        else:
+            v, dial = (ra[k], a.dialect) if k in ra else (rb[k], b.dialect)
+            if not (k in NEUTRAL and number(v, dial) == NEUTRAL[k]):
+                out.append(f"{a.name}.{k} only on {'the original' if k in ra else 'the drawing'} ({v})")
+    return out
+
+
 def _close(a, b, abs_tol, rel=TOL_REL):
     return abs(a - b) <= abs_tol + rel * max(abs(a), abs(b))
 
@@ -871,8 +949,9 @@ def topology_issues(pa, pb, mp, ports_a, ports_b):
         return sorted(tuple(sorted(v)) for k, v in inc.items() if k != "0") + \
             [("ground",) + tuple(sorted(inc.get("0", [])))]
     names_a = set(mp.values())
-    sa = sig(pa, lambda n: n if n in names_a else None, [(sanitize_port(p), p) for p in ports_a])
-    sb = sig(pb, lambda n: mp.get(n), [(sanitize_port(p), p) for p in ports_b])
+    pm = port_map(ports_a, ports_b)
+    sa = sig(pa, lambda n: n if n in names_a else None, [(p.lower(), p) for p in ports_a])
+    sb = sig(pb, lambda n: mp.get(n), [(pm.get(p, "?" + p).lower(), p) for p in ports_b])
     if sa == sb:
         return []
     ca, cb = {}, {}
@@ -897,11 +976,7 @@ def compare(pa, pb, ports_a, ports_b, sim_a, sim_b):
         issues.append(f"devices of the original missing in the drawing: {missing[:8]}")
     if extra:
         issues.append(f"devices in the drawing not in the original: {extra[:8]}")
-    pmap = {}
-    sa = {sanitize_port(p): p for p in ports_a}
-    for p in ports_b:
-        if sanitize_port(p) in sa:
-            pmap[p] = sa[sanitize_port(p)]
+    pmap = port_map(ports_a, ports_b)
     if len(pmap) != len(ports_a) or len(pmap) != len(ports_b):
         issues.append(f"ports differ: original {ports_a} drawing {ports_b}")
     worst = {"dc_v": 0.0, "dc_i": 0.0, "ac": 0.0}
@@ -915,6 +990,7 @@ def compare(pa, pb, ports_a, ports_b, sim_a, sim_b):
         if len(a.nodes) != len(b.nodes):
             issues.append(f"{na}: {len(a.nodes)} vs {len(b.nodes)} terminals")
             continue
+        value_issues += param_issues(a, b)
         for k in a.values:
             va, vb = a.values[k], b.values.get(k)
             if vb is None or not _close(va, vb, 0.0, 1e-9):
@@ -972,7 +1048,8 @@ def side_original(deck_path: Path):
     if top is None:
         raise RuntimeError("no subckt in the original deck")
     ports, prims, unsup, unres = flatten(dk, top)
-    return {"top": top, "ports": ports, "prims": prims, "unsupported": unsup, "unresolved": unres}
+    return {"top": top, "ports": ports, "prims": prims, "unsupported": unsup, "unresolved": unres,
+            "globals": sorted({g.lower() for g in dk.globals} - {"0"})}
 
 
 def drawing_netlist(drawing: Path, deck_path: Path) -> str:
@@ -1000,7 +1077,8 @@ def side_netlist(text: str):
     m = re.search(r"(?im)^\s*\.subckt\s+(\S+)", text)
     top = m.group(1).lower() if m else top_subckt(dk)
     ports, prims, unsup, unres = flatten(dk, top)
-    return {"top": top, "ports": ports, "prims": prims, "unsupported": unsup, "unresolved": unres}
+    return {"top": top, "ports": ports, "prims": prims, "unsupported": unsup, "unresolved": unres,
+            "globals": sorted({g.lower() for g in dk.globals} - {"0"})}
 
 
 # ===================================================================================================== mutations
@@ -1045,6 +1123,20 @@ def mutants(side, n: int, seed: int):
     key = next(iter(p.values))
     p.values[key] *= 1.1
     out.append((f"scale {p.name}.{key} by 1.1", True, {**side, "prims": q}))
+    # a size parameter changed as written (nfin, w, l, r, c, ...), and a model flavour swapped (nch -> nch_hvt)
+    sized = [j for j, x in enumerate(prims) if any(number(v, x.dialect) for v in x.raw.values())]
+    if sized:
+        q = copy.deepcopy(prims)
+        p = q[rng.choice(sized)]
+        k = next(k for k, v in p.raw.items() if number(v, p.dialect))
+        p.raw[k] = repr(2 * number(p.raw[k], p.dialect))
+        out.append((f"parameter {p.name}.{k} doubled as written", True, {**side, "prims": q}))
+    mos = [j for j, x in enumerate(prims) if x.kind == "mos"]
+    if mos:
+        q = copy.deepcopy(prims)
+        p = q[rng.choice(mos)]
+        p.model = (p.model or p.pol + "mos") + "_hvt"
+        out.append((f"model of {p.name} swapped to {p.model}", True, {**side, "prims": q}))
     q = copy.deepcopy(prims)
     rng.shuffle(q)
     ren = {x: (x if x in side["ports"] or x == "0" else f"zz_{j}") for j, x in enumerate(nets)}
@@ -1068,16 +1160,28 @@ def check_pair(cid: str, drawing: Path, deck: Path, work: Path, n_mut: int = 0, 
     if a["unsupported"] or b["unsupported"]:
         rec.update(ok=False, verdict="UNSUPPORTED")
         return rec
-    pmap = {sanitize_port(p): p for p in a["ports"]}
-    ports_b_as_a = [pmap.get(sanitize_port(p), p) for p in b["ports"]]
-    vecs, ac = vectors(a["ports"], seed)
-    sim_a = simulate(a["ports"], a["prims"], vecs, ac, work, "original")
-    vecs_b = [{pb: v[pmap.get(sanitize_port(pb), pb)] for pb in b["ports"] if pmap.get(sanitize_port(pb), pb) in v}
-              for v in vecs]
-    ac_b = {pb: ac[pmap[sanitize_port(pb)]] for pb in b["ports"] if sanitize_port(pb) in pmap}
-    if len(ac_b) != len(b["ports"]):
+    # global nets (vdd!, gnd!) are driven like ports: a supply that no port declares must not float
+    nets_a = {n for q in a["prims"] for n in q.nodes}
+    nets_b = {n.lower() for q in b["prims"] for n in q.nodes}
+    for g in sorted(set(a.get("globals", [])) | set(b.get("globals", []))):
+        if g in nets_a and g in nets_b and g not in [p.lower() for p in a["ports"]]:
+            a["ports"] = a["ports"] + [g]
+            b["ports"] = b["ports"] + [g]
+            rec.setdefault("driven_globals", []).append(g)
+    pm = port_map(a["ports"], b["ports"])
+    if len(pm) != len(a["ports"]) or len(pm) != len(b["ports"]):
         rec.update(ok=False, verdict="PORTS", issues=[f"ports differ: {a['ports']} vs {b['ports']}"])
         return rec
+    # one canonical order for both decks (devices by name, B's devices by their match in A): equivalent netlists then
+    # produce identical ngspice decks, so an ill-conditioned circuit (a latch) cannot differ by pivoting alone
+    a["prims"] = sorted(a["prims"], key=lambda q: q.name)
+    mtch = match_devices(a["prims"], b["prims"])
+    rank = {q.name: i for i, q in enumerate(a["prims"])}
+    b["prims"] = sorted(b["prims"], key=lambda q: (rank.get(mtch.get(q.name), len(rank)), q.name))
+    vecs, ac = vectors(a["ports"], seed)
+    sim_a = simulate(a["ports"], a["prims"], vecs, ac, work, "original")
+    vecs_b = [{pb: v[pm[pb]] for pb in b["ports"]} for v in vecs]
+    ac_b = {pb: ac[pm[pb]] for pb in b["ports"]}
     sim_b = simulate(b["ports"], b["prims"], vecs_b, ac_b, work, "drawing")
     cmp = compare(a["prims"], b["prims"], a["ports"], b["ports"], sim_a, sim_b)
     rec.update(cmp)

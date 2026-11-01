@@ -214,3 +214,26 @@ def test_logic_block_only_for_a_sink_network():
     for text, want in ((sink, True), (drives, False)):
         c = parse_top("*n2s:keep NOR\n" + text, "t", profile="r3", title=False)
         assert (glyph_gates(c) is not None) == want
+
+
+def test_ngspice_static_checks_models_sizes_and_multipliers():
+    """review findings: a model flavour swap, an nfin change next to w, and a cell multiplier are all seen"""
+    import copy
+    import r6_ngspice_check as N
+    deck = ".subckt t a b g s\nm1 a g s s nch_lvt w=1u l=0.1u nfin=4\nm2 b g s s nch_lvt w=1u l=0.1u nfin=4\n.ends t\n"
+    side = N.side_netlist(deck)
+    A = side["prims"]
+    B = copy.deepcopy(A)
+    B[0].model = "nch_hvt"
+    assert N.param_issues(A[0], B[0])
+    B = copy.deepcopy(A)
+    B[1].raw["nfin"] = "8"
+    assert N.param_issues(A[1], B[1])
+    B = copy.deepcopy(A)
+    B[0].raw["m"] = "1"                                  # a default written out is not a difference
+    assert not N.param_issues(A[0], B[0])
+    hier = ".subckt t a y vdd vss\nx1 a y vdd vss inv m=4\n.ends t\n" \
+           ".subckt inv a y vdd vss\nm1 y a vss vss nmos w=1u l=0.1u\n.ends inv\n"   # xschem order: top cell first
+    p = N.side_netlist(hier)["prims"][0]
+    assert p.values["M"] == 4.0
+    assert N.port_map(["vin+", "vin-"], ["vin+", "vin-"]) == {"vin+": "vin+", "vin-": "vin-"}

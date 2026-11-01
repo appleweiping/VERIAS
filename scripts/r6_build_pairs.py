@@ -186,7 +186,7 @@ def main():
                  "primary_reason": f"the netlist of pair {base}", "alt_of": base,
                  "images": [{"file": Path(img_path).name, "source": img_path, "commit": HEAD, "blob": i_oid,
                              "sha256": sha(img_bytes)}],
-                 "netlists": [dict(n0, commit=HEAD)]}
+                 "netlists": [dict(n0, commit=HEAD, sha256=sha(data))]}      # the git blob as written here
         recipe = dict(b_rec, id=cid, tier="medium", official=Path(img_path).name,
                       notes=(b_rec.get("notes", "") + "; " if b_rec.get("notes") else "") + notes)
         print(cid, base, img_path, i_oid[:8])

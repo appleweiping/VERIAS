@@ -29,13 +29,22 @@ stacking tried and not kept (C40). ngspice equivalence check `scripts/r6_ngspice
 
 ## 4. State
 
-- In progress (2026-11-01): final run of all 55 pairs on the kept changes (scratch `/tmp/claude-0/runs/r6c`, code
-  snapshot `/tmp/claude-0/wt8`), then gate, ngspice, deck; annotations of the 16 new official drawings being written
-  and checked by two agents each (files appear in `data/align_pairs/annotations/` as they finish).
-- Final run: `results/round6/` (see §5 log); deck `results/round6/ALIGN_review_round6.pptx`.
+- Final run `results/round6/run_r6c_s0/`, deliverables `results/round6/deliverables_r6c_s0/` (55/55 certified,
+  re-verified, name-bound; ngspice 55/55 equivalent, 973/973 mutants as expected), deck
+  `results/round6/ALIGN_review_round6.pptx` (59 slides: title, three part dividers, 55 pairs). REVIEW_3.md has the gate,
+  the one recorded exception (adder) and the known remaining differences.
+- Annotation checks of the new drawings (second agent) may still be finishing; rerun
+  `scripts/r5_layout_fidelity.py --drawings results/round6/deliverables_r6c_s0 --baseline results/round5/deliverables_r5c_s0`
+  and the deck command (REVIEW_3) after they land.
+- Waiting for the user's manual review of the round-6 deck.
 
 ## 5. Log (newest last)
 
 - 2026-11-01: discovery (workflow r6-discover-easy-pairs), 16 pairs added; ngspice harness written and validated on the
   39 round-5 drawings (found C34: two drawings whose own xschem netlist lacked passive model words; after the fix 39/39
   equivalent, every mutant as expected).
+- 2026-11-01: final run r6c (55 pairs) on C34-C39; gate vs round 5: 39-pair mean DF 0.630 -> 0.637, one recorded
+  exception (adder); ngspice check hardened after a code review (models, every parameter, multipliers, globals,
+  canonical order): 55/55 equivalent, 973/973 mutants as expected. Deck `results/round6/ALIGN_review_round6.pptx`.
+  Not added: Website-repository OTA screenshots (exact, but the repository has no license; user to decide), the 2021
+  testbench drawings (next iteration).
