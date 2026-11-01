@@ -398,6 +398,7 @@ def replica_cells(ctx) -> list:
         if len(reps) != 1:
             continue
         selfs = list((ctx.selfs or {}).get(gi, []))
+        paired = {x for p in prs for x in p}
         cells, used = [], set()
         for comp in reps[0]:
             cn = set().union(*(internal(d) for p in comp for d in p))
@@ -406,7 +407,7 @@ def replica_cells(ctx) -> list:
                 cells = []
                 break
             chain = chain_from(heads[0]) if heads else []
-            if used & set(chain) or any(d in by and d in {x for p in prs for x in p} for d in chain):
+            if used & set(chain) or paired & set(chain):     # chains private to their cell, never paired devices
                 cells = []
                 break
             used.update(chain)
