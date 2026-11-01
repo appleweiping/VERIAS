@@ -113,12 +113,18 @@ def test_replicas_in_order_selection_check():
     from n2s.designer_fidelity import Layout
     from probe.m3.designer_search import DesignerPool
 
-    class Pool:                                       # the two attributes the check reads
-        def __init__(self, lay):
+    class Ctx:
+        _r7_replicas = ["S2", "S3"]
+
+    class Pool:                                       # the attributes the check reads
+        ctx = Ctx()
+
+        def __init__(self, lay, violations=()):
             self._lay = {0: lay}
+            self.violations = list(violations)
 
         def dco(self, c):
-            return {}
+            return {"details": {"relation_violations": self.violations}}
 
     class Cand:
         idx = 0
@@ -129,6 +135,9 @@ def test_replicas_in_order_selection_check():
     assert DesignerPool.replicas_in_order(Pool(side_by_side), Cand(), reps)
     assert not DesignerPool.replicas_in_order(Pool(interleaved), Cand(), reps)
     assert not DesignerPool.replicas_in_order(Pool(reversed_), Cand(), reps)
+    # the bias block right of the first cell (a violated relation that involves a replica stage)
+    assert not DesignerPool.replicas_in_order(Pool(side_by_side, [["S1", "left_of", "S2"]]), Cand(), reps)
+    assert DesignerPool.replicas_in_order(Pool(side_by_side, [["S1", "above", "S9"]]), Cand(), reps)
 
 
 @need

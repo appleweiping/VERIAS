@@ -315,8 +315,9 @@ class DesignerPool(UniquePool):
             reps = getattr(self.ctx, "_r7_replica_devs", None)
             if reps:
                 # round 7 (R2, flag replicas): as for primitive cells - replica cells drawn by their convention (side
-                # by side, in drawing order, as delivered) win whenever that drawing is as sound as the best one; the
-                # bus crossings of the side-by-side order otherwise lose to interleaved or reordered cells
+                # by side, in drawing order, as delivered, their intent relations kept) win whenever that drawing is as
+                # sound as the best one; the bus crossings of the side-by-side order otherwise lose to interleaved or
+                # reordered cells
                 conv = [c for c in self.cands if c.m.get("verified") and self.replicas_in_order(c, reps)]
                 if conv:
                     t = min(conv, key=self.key)
@@ -326,8 +327,12 @@ class DesignerPool(UniquePool):
 
     def replicas_in_order(self, c, reps) -> bool:
         """Round 7 (R2): every replica cell's devices lie in their own x-range, the ranges left to right in drawing
-        order, in the layout as delivered (after the left / right decision the designer cost uses)."""
-        self.dco(c)
+        order, in the layout as delivered (after the left / right decision the designer cost uses), and no intent
+        relation that involves a replica stage is violated (the bias block left of the first cell)."""
+        d = self.dco(c)
+        stages = set(getattr(self.ctx, "_r7_replicas", None) or ())
+        if any(r[0] in stages or r[2] in stages for r in (d.get("details") or {}).get("relation_violations", [])):
+            return False
         lay = self.__dict__.get("_lay", {}).get(c.idx)
         if lay is None:
             return False
