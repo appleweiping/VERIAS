@@ -64,7 +64,9 @@ class UniquePool(Pool):
         if self.progress is not None:
             self.progress(record)
 
-    def propose(self, factory, key, labels=(), source='', stage='arr', parent=None, proxy=False):
+    def propose(self, factory, key, labels=(), source='', stage='arr', parent=None, proxy=False, accept=None):
+        # accept (round 7, cmp-place A): optional test of the evaluation; a routed outcome it rejects is recorded as
+        # an attempt ('not_accepted') and never becomes a candidate (None: every outcome is accepted, as before)
         if not self.can_attempt():
             return None
         t0 = time.perf_counter()
@@ -102,6 +104,9 @@ class UniquePool(Pool):
             actual=(e.ph,frozenset(effective));dh=e.m['draw_hash']
             rec.update(draw_hash=dh,verified=e.m['verified'],J=e.m['J'],effective_labels=sorted(effective),
                        visual_severe=e.m.get('visual_severe'),visual_warnings=e.m.get('visual_warnings'))
+            if accept is not None and not accept(e):     # round 7 (cmp-place A)
+                rec['status']='not_accepted'
+                return None
             if actual in self.actual_keys or dh in self.draw_hashes:
                 rec['status']='duplicate_routed_output'
                 return None

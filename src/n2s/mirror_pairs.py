@@ -233,6 +233,53 @@ def add_to_context(ctx) -> list:
     return add
 
 
+def axis_bridges(ctx) -> list:
+    """Round 7 (cmp-place E, official drawings: the equaliser switch between the input-pair drains, the tank inductor
+    between outp and outm - all four official drawings with such a device centre it on the axis): a device in no
+    mirror pair whose two channel nets (MOS drain / source; resistor, capacitor, inductor ends) are mirror images of
+    each other under its axis group's net map - built from the group's pairs, pin by pin - bridges the two halves and
+    is self-symmetric. Returns [(group index of ctx.groups, device), ...]; the leaves of an intent proposal add them to
+    the group's tails (probe.m3.place.leaf_spec, the W_SYM pull onto the axis). Nets that two pairs map to different
+    images are ambiguous and never used."""
+    from .netlist import is_ground, is_supply
+    rails = set(ctx.rm.supply) | set(ctx.rm.ground)
+
+    def rail(n):
+        return n in rails or is_ground(n) or is_supply(n)
+    by = {d.name: d for d in ctx.c.devices}
+    paired = {d for p in list(ctx.pairs0.hard) + list(ctx.pairs0.soft) for d in p}
+    taken = {d for v in (ctx.selfs or {}).values() for d in v}
+    ends = {"nmos": ("d", "s"), "pmos": ("d", "s"), "res": ("p", "n"), "cap": ("p", "n"), "ind": ("p", "n")}
+    out = []
+    for gi, grp in enumerate(ctx.groups or []):
+        sigma, bad = {}, set()
+        for a, b in grp:
+            da, db = by.get(a), by.get(b)
+            if da is None or db is None or da.kind != db.kind:
+                continue
+            for role in da.pins:
+                if role == "b":
+                    continue
+                x, y = da.pins.get(role), db.pins.get(role)
+                if x is None or y is None or x == y or rail(x) or rail(y):
+                    continue
+                for u, v in ((x, y), (y, x)):
+                    if sigma.get(u, v) != v:
+                        bad.add(u)
+                    sigma[u] = v
+        sigma = {u: v for u, v in sigma.items() if u not in bad and v not in bad}
+        for d in ctx.c.devices:
+            if d.name in paired or d.name in taken or d.kind not in ends:
+                continue
+            u, v = (d.pins.get(r) for r in ends[d.kind])
+            if u is None or v is None or u == v or rail(u) or rail(v):
+                continue
+            if sigma.get(u) == v and sigma.get(v) == u:
+                taken.add(d.name)
+                out.append((gi, d.name))
+    return out
+
+
 def unify_axis_groups(ctx, axis_groups) -> list:
     """Round 5 (review 2): the pair groups of the placement model (one symmetry axis per group and leaf) that belong
     to stages of ONE intent axis group (stages joined by nets: one differential signal path) are merged into one group,

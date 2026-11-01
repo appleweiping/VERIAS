@@ -71,11 +71,20 @@ class LeafSpec:
     # round 7: the leaf model sees the circuit's rails as the role map declares them (a topology supply such as the
     # wireline circuits' vps is a rail: top-row pull, no wire length), not by name only
     rail_aware: bool = field(default=False, repr=False)
+    # round 7 (cmp-place A): nets of the leaf that the drawing shows by name labels only (the intent's label nets:
+    # clock / phase nets) - they pull no devices together (no wire-length / vertical-span term)
+    free_nets: tuple = field(default=(), repr=False)
+    # round 7 (cmp-place B): ((device, half), ...) - the two-colouring of the paired members into the halves of their
+    # differential path (n2s.intent.axis_halves, half 0 = the left port's half); solve_leaf keeps each pair's half-0
+    # member on one side when that costs nothing
+    halves: tuple = field(default=(), repr=False)
 
     def key(self, cid: str) -> str:
         extra = (("inv_cols",) if self.inv_cols else ()) + (("series_cols",) if self.series_cols else ()) + \
                 (("xc_inner",) if self.xc_inner else ()) + ((("splits",) + self.splits) if self.splits else ()) + \
-                (("rail_aware",) if self.rail_aware else ())
+                (("rail_aware",) if self.rail_aware else ()) + \
+                ((("free_nets",) + self.free_nets) if self.free_nets else ()) + \
+                ((("halves",) + self.halves) if self.halves else ())      # round 7 (cmp-place A, B)
         return hashlib.sha256(repr((cid, self) + extra).encode()).hexdigest()[:20]
 
 
@@ -302,7 +311,10 @@ def _build(ctx, spec: LeafSpec, R):
             if is_ground(net) or is_supply(net):
                 continue
             nets[net].add(d)
+    free = set(spec.free_nets)            # round 7 (cmp-place A): label-only nets carry no wire length
     for net in sorted(nets):
+        if net in free:
+            continue
         ds = [d for d in names if d in nets[net]]
         if len(ds) < 2:
             continue
@@ -358,6 +370,7 @@ def _build(ctx, spec: LeafSpec, R):
             m.Add(hi_ + 1 <= lo_ + s)
             cost.append(W_LVL * s)
     m.Minimize(sum(cost))
+    m._n2s_cost = cost                    # round 7 (cmp-place B): the cost terms, for the halves re-solve
     return m, r, x
 
 
@@ -411,6 +424,83 @@ def _compact(row, col, spec: LeafSpec):
     return cols
 
 
+def half_pairs(spec: LeafSpec) -> list:
+    """Round 7 (cmp-place B): [(half-0 member, half-1 member), ...] for the leaf's grouped pairs whose two members lie
+    in different halves of `spec.halves`."""
+    hv = dict(spec.halves)
+    out = []
+    for grp in spec.groups:
+        for a, b in grp:
+            if a in hv and b in hv and hv[a] != hv[b]:
+                out.append((a, b) if hv[a] == 0 else (b, a))
+    return out
+
+
+def halves_mixed(col: dict, hp) -> bool:
+    """Round 7 (cmp-place B): True when the half-0 members of the pairs `hp` are not all on one side of their
+    partners (a pair drawn in one column says nothing)."""
+    sides = {col[h0] < col[h1] for h0, h1 in hp if h0 in col and h1 in col and col[h0] != col[h1]}
+    return len(sides) > 1
+
+
+def half_misses(col: dict, hp) -> int:
+    """Round 7 (cmp-place B): pairs off the majority side - min over the two orientations of the number of pairs whose
+    half-0 member is not strictly on that side of its partner."""
+    left = sum(1 for h0, h1 in hp if col[h0] < col[h1])
+    right = sum(1 for h0, h1 in hp if col[h0] > col[h1])
+    return len(hp) - max(left, right)
+
+
+def _keep_halves(ctx, spec: LeafSpec, R, sol, obj):
+    """Round 7 (cmp-place B, official drawings: 24 of 25 keep every mirror pair on its own half): stage 2 of the leaf
+    solve. A hard pair only fixes x_a + x_b = A, so which member goes left is often a free tie. When the stage-1
+    solution mixes the halves, the same model is solved again under 'cost <= the stage-1 objective', minimising the
+    number of pairs whose half-0 member is off the leaf's common side (either side; cost as the second key); the hint
+    is the stage-1 solution with the minority pairs' members swapped. None when the leaf's halves are consistent (the
+    stage-1 leaf is kept bit-identical); otherwise (status, sol, obj, det, n_solves) - status None and the stage-1
+    solution when stage 2 finds nothing better."""
+    hp = half_pairs(spec)
+    rows, cols = sol
+    if not halves_mixed(cols, hp):
+        return None
+    m, r, x = _build(ctx, spec, R)
+    cost = m._n2s_cost
+    total = sum(cost)
+    bound = int(round(obj))
+    m.Add(total <= bound)
+    o = m.NewBoolVar("")                  # True: half-0 members left of their partners
+    miss = []
+    for h0, h1 in hp:
+        mk = m.NewBoolVar("")
+        m.Add(x[h0] + 1 <= x[h1]).OnlyEnforceIf([mk.Not(), o])
+        m.Add(x[h1] + 1 <= x[h0]).OnlyEnforceIf([mk.Not(), o.Not()])
+        miss.append(mk)
+    m.Minimize((bound + 1) * sum(miss) + total)
+    left = sum(1 for h0, h1 in hp if cols[h0] < cols[h1]) >= sum(1 for h0, h1 in hp if cols[h0] > cols[h1])
+    hr, hc = dict(rows), dict(cols)
+    for h0, h1 in hp:                     # hint: the stage-1 leaf with the minority pairs' members swapped
+        if (hc[h0] > hc[h1]) if left else (hc[h0] < hc[h1]):
+            hr[h0], hr[h1] = hr[h1], hr[h0]
+            hc[h0], hc[h1] = hc[h1], hc[h0]
+    m.AddHint(o, left)
+    for d in spec.members:
+        m.AddHint(r[d], min(hr[d], R - 1))
+        m.AddHint(x[d], hc[d])
+    det, n = 0.0, 0
+    for budget in (spec.budget, 4 * spec.budget):
+        solver = cp_model.CpSolver()
+        _solver_params(solver, spec.seed, budget)
+        st = solver.Solve(m)
+        n += 1
+        det += solver.ResponseProto().deterministic_time
+        if st in (cp_model.OPTIMAL, cp_model.FEASIBLE):
+            new = ({d: solver.Value(r[d]) for d in spec.members}, {d: solver.Value(x[d]) for d in spec.members})
+            if half_misses(new[1], hp) < half_misses(cols, hp):
+                return solver.StatusName(st), new, float(solver.Value(total)), det, n
+            break
+    return None, sol, obj, det, n
+
+
 def solve_leaf(ctx, spec: LeafSpec) -> Leaf:
     if spec.rail_aware and hasattr(ctx, "rails_ctx"):
         with ctx.rails_ctx():
@@ -455,6 +545,13 @@ def _solve_leaf(ctx, spec: LeafSpec) -> Leaf:
     exhausted = False
     if sol is None:
         status, sol, exhausted = "CONSTRUCTIVE", W, True
+    elif spec.halves:                         # round 7 (cmp-place B): stage 2 only for a leaf whose halves are mixed
+        got = _keep_halves(ctx, spec, R, sol, obj)
+        if got is not None:
+            st2, sol, obj, det2, n2 = got
+            status = st2 or status
+            det += det2
+            n_solves += n2
     row, col = sol
     col = _compact(row, col, spec)
     # gaps that survive compaction lie inside a hard pair's span and are kept; only the offset is normalized
@@ -491,9 +588,13 @@ class LeafCache:
         return leaf
 
 
-def leaf_spec(ctx, members, pairs, seed, col_mode="free", prec=(), budget=None, cfg=None) -> LeafSpec:
+def leaf_spec(ctx, members, pairs, seed, col_mode="free", prec=(), budget=None, cfg=None, free=(),
+              conv=False) -> LeafSpec:
     """LeafSpec for a set of devices under a PairSet: axis groups restricted to the leaf (one axis per (group, leaf)),
-    pairs that cross the leaf boundary are dropped from the model (hard pairs never cross a stage union)."""
+    pairs that cross the leaf boundary are dropped from the model (hard pairs never cross a stage union).
+    Round 7 (cmp-place), the leaves of an intent proposal drawn by the designer conventions (conv): free = the
+    proposal's label nets, which carry no wire length (cfg.label_free, rule A); the halves of the mirror pairs
+    (cfg.keep_halves, rule B); the bridges across the halves pulled onto the axis (cfg.bridge_axis, rule E)."""
     rank = ctx.rank
     mem = tuple(sorted(set(members), key=lambda d: rank[d]))
     ms = set(mem)
@@ -502,12 +603,16 @@ def leaf_spec(ctx, members, pairs, seed, col_mode="free", prec=(), budget=None, 
     inleaf = set(hard) | set(soft)
     groups, selfs = [], []
     seen = set()
+    bridges = {}                                      # round 7 (cmp-place E): bridges join their group's tails
+    if conv and cfg and getattr(cfg, "bridge_axis", False):
+        for gi, d in getattr(ctx, "_r7_bridges", None) or ():
+            bridges.setdefault(gi, []).append(d)
     for gi, grp in enumerate(ctx.groups):
         g = tuple(sorted(tuple(sorted(p)) for p in grp if tuple(sorted(p)) in inleaf))
         if g:
             groups.append(g)
             seen.update(g)
-            for t in ctx.selfs.get(gi, []):
+            for t in list(ctx.selfs.get(gi, [])) + bridges.get(gi, []):
                 if t in ms:
                     selfs.append((len(groups) - 1, t))
     for p in sorted(inleaf - seen):                   # added soft pairs (verdicts / matched edits): own axis
@@ -517,6 +622,14 @@ def leaf_spec(ctx, members, pairs, seed, col_mode="free", prec=(), budget=None, 
         lv = tuple((d, ctx.z.levels[d]) for d in mem)
     noorder = bool(cfg and getattr(cfg, "noorder", False))
     norailrow = bool(cfg and getattr(cfg, "norailrow", False))
+    free_nets, halves = (), ()
+    if conv and free and cfg and getattr(cfg, "label_free", False):   # round 7 (cmp-place A): label nets of the leaf
+        own = {n for d in mem for n in ctx.by[d].pins.values()}
+        free_nets = tuple(sorted(set(free) & own))
+    if conv and cfg and getattr(cfg, "keep_halves", False):    # round 7 (cmp-place B): halves of the grouped pairs
+        hv = getattr(ctx, "_r7_halves", None) or {}
+        inpair = {d for g in groups for p in g for d in p}
+        halves = tuple((d, hv[d]) for d in mem if d in hv and d in inpair)
     return LeafSpec(members=mem, hard=hard, soft=soft, groups=tuple(groups), selfs=tuple(selfs),
                     prec=tuple(prec), col_mode=col_mode, levels=lv, seed=seed,
                     budget=budget if budget is not None else leaf_budget(len(mem)), noorder=noorder,
@@ -525,7 +638,8 @@ def leaf_spec(ctx, members, pairs, seed, col_mode="free", prec=(), budget=None, 
                     xc_inner=bool(cfg and getattr(cfg, "xc_inner", False)),
                     splits=tuple(p for p in split_stacks(ctx) if p[0] in ms and p[1] in ms)
                     if cfg and getattr(cfg, "split_stack", False) else (),
-                    rail_aware=bool(cfg and getattr(cfg, "rail_aware", False)))
+                    rail_aware=bool(cfg and getattr(cfg, "rail_aware", False)),
+                    free_nets=free_nets, halves=halves)
 
 
 # --------------------------------------------------------------------------------------------- placement state
@@ -541,15 +655,18 @@ class PState:
     edited: frozenset = frozenset()   # blocks whose leaf was edited by a device-level move
     flat: bool = False
     fixed: object = None              # round 5 (review 2): a template Placement (n2s.sc_template) used as is
+    # round 7 (cmp-place): the leaves follow the intent's drawing conventions (leaf_spec conv); compose and the moves
+    # keep the mirror pairs' halves for such a state and its descendants
+    conv: bool = False
 
     def clone(self):
         return PState(self.arr, {k: v for k, v in self.leaves.items()}, self.pairs, self.seed, dict(self.flips),
-                      self.edited, self.flat, self.fixed)
+                      self.edited, self.flat, self.fixed, self.conv)
 
 
-def block_leaf_specs(ctx, a, pairs, seed, cfg=None):
+def block_leaf_specs(ctx, a, pairs, seed, cfg=None, free=(), conv=False):
     """{host block index: LeafSpec} for every non-satellite block of arrangement a (satellites merged into their host
-    with a heavy precedence that keeps their side)."""
+    with a heavy precedence that keeps their side). free, conv: round 7 (cmp-place), see leaf_spec."""
     h = ctx.h
     sats = defaultdict(list)
     for b, hst, side in a.satellites:
@@ -563,15 +680,15 @@ def block_leaf_specs(ctx, a, pairs, seed, cfg=None):
             hdevs = tuple(sorted(devs, key=lambda d: ctx.rank[d]))
             prec.append((sdevs, hdevs) if side == "L" else (hdevs, sdevs))
             devs = devs + list(sdevs)
-        out[b] = leaf_spec(ctx, devs, pairs, seed, a.col_mode, prec=tuple(prec), cfg=cfg)
+        out[b] = leaf_spec(ctx, devs, pairs, seed, a.col_mode, prec=tuple(prec), cfg=cfg, free=free, conv=conv)
     return out
 
 
-def make_state(ctx, a, pairs, seed, cache: LeafCache, cfg=None) -> PState:
-    specs = block_leaf_specs(ctx, a, pairs, seed, cfg)
+def make_state(ctx, a, pairs, seed, cache: LeafCache, cfg=None, free=(), conv=False) -> PState:
+    specs = block_leaf_specs(ctx, a, pairs, seed, cfg, free=free, conv=conv)   # round 7 (cmp-place): conv leaves
     leaves = {b: cache.get(s) for b, s in specs.items()}
     cache.n_leafsets += 1
-    return PState(a, leaves, pairs, seed)
+    return PState(a, leaves, pairs, seed, conv=conv)
 
 
 def make_flat_state(ctx, pairs, seed, cache: LeafCache, cfg=None) -> PState:
@@ -588,7 +705,52 @@ def _local_rows(rows: dict):
     return {d: rr[v] for d, v in rows.items()}
 
 
-def compose(ctx, state: PState, align_rows="flow_level", gap=1, coaxial=False):
+def _leaf_half_sign(ctx, lf, hv) -> int:
+    """Round 7 (cmp-place B): +1 when most mirror pairs of leaf `lf` have their half-0 member (hv) left of the partner,
+    -1 when most have it right, 0 without such pairs (or a tie)."""
+    s = 0
+    for grp in ctx.groups or ():
+        for u, v in grp:
+            if u in lf.col and v in lf.col and u in hv and v in hv and hv[u] != hv[v] and lf.col[u] != lf.col[v]:
+                h0, h1 = (u, v) if hv[u] == 0 else (v, u)
+                s += 1 if lf.col[h0] < lf.col[h1] else -1
+    return (s > 0) - (s < 0)
+
+
+def _halves_mirror(ctx, state: PState) -> set:
+    """Round 7 (cmp-place B): the arrangement's mirror set, with every top/bottom band block reflected whose halves
+    (ctx._r7_halves) run the other way round than those of its host - the main-band block with halves that shares the
+    most non-rail nets with it (the block it is stacked on, cf. coaxial_offset) - so a block stacked on its
+    differential path is never mirrored against it. Main-band blocks keep the arrangement's mirror."""
+    a = state.arr
+    mir = set(a.mirror)
+    hv = getattr(ctx, "_r7_halves", None) or {}
+    if not hv:
+        return mir
+
+    def eff(b):
+        s = _leaf_half_sign(ctx, state.leaves[b], hv)
+        return -s if b in mir else s
+
+    def nets(b):
+        return {n for d in state.leaves[b].col for n in ctx.by[d].pins.values() if n not in ctx.rm.rails}
+    main = [(mb, eff(mb), nets(mb)) for mb in a.order]
+    for b in list(a.top) + list(a.bottom):
+        e = eff(b)
+        if not e:
+            continue
+        nb = nets(b)
+        best = None
+        for mb, em, nm in main:
+            k = len(nm & nb)
+            if em and k and (best is None or k > best[0]):
+                best = (k, em)
+        if best is not None and best[1] != e:
+            mir ^= {b}
+    return mir
+
+
+def compose(ctx, state: PState, align_rows="flow_level", gap=1, coaxial=False, keep_halves=False):
     """Placement (round-2 `place.Placement`) for a state, plus the block geometry.
     Main band left to right with one gap column; mirrored blocks reflected in their slot; top/bottom band blocks
     above/below the x-centroid of the main-band blocks they connect to; relation devices in the gap column after the
@@ -610,6 +772,8 @@ def compose(ctx, state: PState, align_rows="flow_level", gap=1, coaxial=False):
         geom["flat"] = (0, lf.w - 1)
         return _finish(ctx, state, row, col, geom, {d: "flat" for d in row})
     a = state.arr
+    # round 7 (cmp-place B): a band block is reflected to its host's halves; otherwise the arrangement's mirror set
+    mirror = _halves_mirror(ctx, state) if keep_halves else a.mirror
     block_of = {}
     off = 0
     xr = {}
@@ -617,7 +781,7 @@ def compose(ctx, state: PState, align_rows="flow_level", gap=1, coaxial=False):
         lf = state.leaves[b]
         rows = lf.row if align_rows == "flow_level" else _local_rows(lf.row)
         for d, cc in lf.col.items():
-            cc2 = (lf.w - 1 - cc) if b in a.mirror else cc
+            cc2 = (lf.w - 1 - cc) if b in mirror else cc
             row[d], col[d] = rows[d], off + cc2
             block_of[d] = b
         xr[b] = (off, off + lf.w - 1)
@@ -650,7 +814,7 @@ def compose(ctx, state: PState, align_rows="flow_level", gap=1, coaxial=False):
     def coaxial_offset(b):
         """Left column for band block b that puts its pair axis on its host's axis, or None."""
         lf = state.leaves[b]
-        local = {d: ((lf.w - 1 - cc) if b in a.mirror else cc) for d, cc in lf.col.items()}
+        local = {d: ((lf.w - 1 - cc) if b in mirror else cc) for d, cc in lf.col.items()}
         ax_b = _axis(local)
         if ax_b is None:
             return None
@@ -692,7 +856,7 @@ def compose(ctx, state: PState, align_rows="flow_level", gap=1, coaxial=False):
         for b, s, lrows, hb in placed:
             lf = state.leaves[b]
             for d, cc in lf.col.items():
-                cc2 = (lf.w - 1 - cc) if b in a.mirror else cc
+                cc2 = (lf.w - 1 - cc) if b in mirror else cc
                 col[d] = s + cc2
                 if sign < 0:
                     row[d] = rmin - 1 - hmax + lrows[d]
@@ -810,7 +974,9 @@ def placement(ctx, state: PState, cfg):
     if state.fixed is not None:       # a template placement: rows, columns, orientations and alignment as given
         pl = copy.deepcopy(state.fixed)
         return pl, {"template": (0, pl.n_cols - 1)}, {d: "template" for d in pl.row}
-    pl, geom, block_of = compose(ctx, state, align_rows=cfg.align_rows, coaxial=getattr(cfg, "coaxial", False))
+    # round 7 (cmp-place B): the halves are kept in the composition of an intent proposal's state (conv)
+    pl, geom, block_of = compose(ctx, state, align_rows=cfg.align_rows, coaxial=getattr(cfg, "coaxial", False),
+                                 keep_halves=getattr(cfg, "keep_halves", False) and getattr(state, "conv", False))
     orient(ctx, pl, state, cfg.gate_side, mirror_face=getattr(cfg, "mirror_face", False),
            face_lock=getattr(cfg, "face_lock", False), split_stack=getattr(cfg, "split_stack", False))
     return pl, geom, block_of
@@ -827,6 +993,13 @@ def placement_hash(pl) -> str:
 
 
 # --------------------------------------------------------------------------------------------- moves (M10)
+def _half0_first(p, hv):
+    """Round 7 (cmp-place B): pair p with its half-0 member first when both halves are known (else as given)."""
+    if p[0] in hv and p[1] in hv and hv[p[0]] == 1 and hv[p[1]] == 0:
+        return (p[1], p[0])
+    return p
+
+
 def device_moves(ctx, state: PState, pl, block_of, dscore):
     """Device-level moves of the language: swap two same-kind non-paired devices in one leaf row; swap two
     symmetric pairs (same leaf, same axis group) as units; flip a non-paired device's gate side. Ordered by crossing
@@ -838,6 +1011,8 @@ def device_moves(ctx, state: PState, pl, block_of, dscore):
     for k, grp in enumerate(ctx.groups):
         for p in grp:
             gi[tuple(sorted(p))] = k
+    # round 7 (cmp-place B): halves (set only under the keep_halves flag) kept by the moves of a conv state
+    hv = (getattr(ctx, "_r7_halves", None) or {}) if getattr(state, "conv", False) else {}
     for b, lf in sorted(state.leaves.items(), key=lambda kv: str(kv[0])):
         devs = sorted(lf.col, key=lambda d: rank[d])
         for i, a in enumerate(devs):
@@ -855,7 +1030,8 @@ def device_moves(ctx, state: PState, pl, block_of, dscore):
                 if lf.col[p[0]] + lf.col[p[1]] != lf.col[q[0]] + lf.col[q[1]]:
                     continue
                 sc = sum(dscore.get(d, 0) for d in p + q)
-                moves.append((sc, ("pairswap", b, p, q)))
+                # round 7 (cmp-place B): two pairs trade places half by half (half-0 member with half-0 member)
+                moves.append((sc, ("pairswap", b, _half0_first(p, hv), _half0_first(q, hv))))
     faced = getattr(pl, "faced", ())          # round 7 (face_lock): a facing current mirror is never flipped apart
     faced = set(faced) | set(getattr(pl, "split_locked", ()))   # round 7 (split_stack): nor a split transistor
     for d in sorted(pl.info, key=lambda d: rank[d]):

@@ -29,6 +29,11 @@ An arm is `<intent>[+flag...]`:
           railaware              round 7: the leaf placement sees the role map's rails (a topology supply like vps), not names only
           endsfree               round 7: objective - a two-terminal passive pair mirrored with swapped ends counts as mirrored
           r7                     round 7: every accepted round-7 flag (R7_FLAGS); 'no<flag>' leaves one out
+          labelfree              round 7: intent proposals' leaves: the intent's label nets (clocks, phases) carry no wire length
+          halves                 round 7: intent proposals' leaves: mirror pairs keep their halves (equal-cost re-solve, band blocks)
+          bridgeaxis             round 7: intent proposals' leaves: an unpaired device on two mirror-image nets sits on the axis
+                                 (the three: an intent proposal drawn by these conventions falls back to today's leaves when its
+                                 drawing does not verify on the pitch ladder with the intent's label nets drawn as labels)
 Each job writes <out>/<cid>__<arm-tag>__s<seed>/{row.json, candidates.json, cand_<idx>.drawio, selected.drawio}; the
 selected candidate is cand_<selected_idx>; selected.drawio (round 5) is the delivered drawing after the final left/right
 mirror decision (before round 5 that mirror was not saved and deliverables were exported from cand_<selected_idx>).
@@ -108,6 +113,9 @@ def job(cid: str, arm: str, seed: int, out: str, inputs: str = "") -> dict:
             if rec.get("status", "ok") != "ok" or "raw" not in rec:
                 raise RuntimeError(f"intent record unusable: {rec.get('status')} {rec.get('error', '')}")
             it = validate(rec["raw"], ctx.c, source=rec.get("source", "llm"))
+        if "bridgeaxis" in flags:               # round 7 (cmp-place E): bridges across the halves on the axis
+            from n2s.mirror_pairs import axis_bridges
+            ctx._r7_bridges = axis_bridges(ctx)
         if "skills" in flags:
             it = apply_skills(it, ctx.c)
         if "refmirror" in flags:                # round 7: current-mirror references (candidate convention)
@@ -134,6 +142,9 @@ def job(cid: str, arm: str, seed: int, out: str, inputs: str = "") -> dict:
                       port_axis="portaxis" in flags,          # round 7: candidate convention (gate pending)
                       split_stack="splitstack" in flags,      # round 7: candidate convention (gate pending)
                       rail_aware="railaware" in flags,        # round 7: candidate fix (gate pending)
+                      label_free="labelfree" in flags,        # round 7 (cmp-place A): candidate convention
+                      keep_halves="halves" in flags,          # round 7 (cmp-place B): candidate convention
+                      bridge_axis="bridgeaxis" in flags,      # round 7 (cmp-place E): candidate convention
                       port_tap=(r5 and "noporttap" not in flags) or "porttap" in flags,
                       body_source="bodysource" in flags)       # round 6: candidate convention (gate pending)
         man = json.loads((FV4 / "manifest.json").read_text(encoding="utf-8"))

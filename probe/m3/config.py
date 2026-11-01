@@ -60,6 +60,10 @@ class ProbeConfig:
     port_tap: bool = False            # round 6: a pin between two stacked devices tapped from the middle of their wire
     body_source: bool = False         # round 6: bulk tied to the device's own source drawn by the body-tied glyph
     port_axis: bool = False           # round 7: port sides judged against the pins' own symmetry axis; bias bars kept
+    label_free: bool = False          # round 7 (cmp-place A): intent label nets carry no wire length in the leaf model
+    # (cmp-place: label_free / keep_halves / bridge_axis shape the leaves of intent proposals only - leaf_spec conv)
+    keep_halves: bool = False         # round 7 (cmp-place B): mirror pairs keep their halves (leaf + compose)
+    bridge_axis: bool = False         # round 7 (cmp-place E): a device bridging the two halves sits on the axis
     glyphs: bool = False              # round 5: gate / amplifier glyphs for kept cells, switch glyphs for phase-gated MOS
     mirror_face: bool = False         # round 5 (review 2): a current mirror in one row is drawn as a facing pair
     bend_cap: int = 2

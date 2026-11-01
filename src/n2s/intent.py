@@ -160,10 +160,12 @@ def validate(raw: dict, c, source: str = "llm") -> Intent:
     return it
 
 
-def _halves(it: Intent, c) -> dict:
+def _halves(it: Intent, c, comps: dict | None = None) -> dict:
     """Two-colouring of the paired devices into the two halves of a differential path: the members of a pair are in
     opposite halves; two paired devices joined by a non-rail net that does not also reach their partners are in the
-    same half (a private series or drive connection). Returns {device: 0|1} for a consistent colouring, else {}."""
+    same half (a private series or drive connection). Returns {device: 0|1} for a consistent colouring, else {}.
+    comps (round 7, cmp-place B): a dict filled with {device: index of its connected component} (each component's
+    colouring is fixed only up to swapping its two halves)."""
     from .netlist import is_ground, is_supply
     partner = {}
     for a, b in it.pairs:
@@ -189,10 +191,12 @@ def _halves(it: Intent, c) -> dict:
                 adj[x].append((y, 0))
                 adj[y].append((x, 0))
     col = {}
-    for s in names:
+    for k, s in enumerate(names):
         if s in col:
             continue
         col[s] = 0
+        if comps is not None:
+            comps[s] = k
         stack = [s]
         while stack:
             x = stack.pop()
@@ -200,10 +204,44 @@ def _halves(it: Intent, c) -> dict:
                 want = col[x] ^ diff
                 if y not in col:
                     col[y] = want
+                    if comps is not None:
+                        comps[y] = k
                     stack.append(y)
                 elif col[y] != want:
                     return {}
     return col
+
+
+def axis_halves(it: Intent, c) -> dict:
+    """Round 7 (cmp-place B, official drawings: 24 of 25 draw every mirror pair of a differential path on its own
+    half): {device: 0|1} - the two-colouring of `_halves`, each connected component oriented so that half 0 holds the
+    LEFT port (it.port_sides; signal inputs decide first, then outputs, then any sided port). A component that no
+    sided port touches is dropped when there are several (its orientation relative to the others is unknown). {} when
+    the colouring is inconsistent (single-ended folds), which switches the convention off."""
+    comps = {}
+    col = _halves(it, c, comps)
+    if not col:
+        return {}
+    sided = {n: s for n, s in (it.port_sides or {}).items() if s in ("left", "right")}
+    order = [n for n in sorted(sided) if it.port_roles.get(n) == "signal_in"] + \
+            [n for n in sorted(sided) if it.port_roles.get(n) == "signal_out"] + \
+            [n for n in sorted(sided) if it.port_roles.get(n) not in ("signal_in", "signal_out")]
+    out = {}
+    ks = sorted(set(comps.values()))
+    for k in ks:
+        mem = sorted(d for d, kk in comps.items() if kk == k)
+        flip = None
+        for n in order:
+            hs = {col[d.name] for d in c.devices if d.name in mem and n in d.pins.values()}
+            if len(hs) == 1:
+                h = hs.pop()
+                flip = (h == 1) if sided[n] == "left" else (h == 0)
+                break
+        if flip is None and len(ks) > 1:
+            continue
+        for d in mem:
+            out[d] = col[d] ^ int(bool(flip))
+    return out
 
 
 def apply_skills(it: Intent, c) -> Intent:

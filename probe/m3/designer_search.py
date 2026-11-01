@@ -388,6 +388,15 @@ def _block_final(pool, ctx):
         pool.budget, pool.stop_reason, pool.t0 = old
 
 
+def _free_ok(e, free) -> bool:
+    """Round 7 (cmp-place): an intent proposal drawn by the intent's conventions is kept when its drawing verifies on
+    the pitch ladder (a wired drawing, not the all-label fallback) with every intent label net drawn by labels."""
+    from .drawing import PITCH_LADDER
+    m = e.m
+    return bool(m.get("verified")) and (m.get("rung") or 0) < len(PITCH_LADDER) and \
+        not (set(free) & set(m.get("label_rollbacks", ())))
+
+
 def run_designer_method(ctx, cfg, intent, *, budget=None, tag="designer", control_proposals=True,
                         intent_proposals=True, intent_labels=True, selection="designer", progress=None,
                         conventions="r4"):
@@ -396,6 +405,11 @@ def run_designer_method(ctx, cfg, intent, *, budget=None, tag="designer", contro
     """Designer search under `intent` with the R3b unique budget. Returns the row (with '_pool')."""
     budget = budget or UniqueBudget()
     comp = compile_intent(ctx, intent)
+    if getattr(cfg, "keep_halves", False):
+        # round 7 (cmp-place B): the halves of the differential paths, half 0 = the left port's half (leaf_spec,
+        # compose and the pair-swap move read them for the states of intent proposals)
+        from n2s.intent import axis_halves
+        ctx._r7_halves = axis_halves(intent, ctx.c)
     pool = DesignerPool(ctx, cfg, Evaluator(), tag, budget, intent, comp["direction"], progress)
     pool.selection = selection
     pool.conventions = conventions
@@ -415,11 +429,25 @@ def run_designer_method(ctx, cfg, intent, *, budget=None, tag="designer", contro
         parts = H.gen_part(ctx, 3)
         props += [(a, ctx.pairs0, frozenset()) for a in (([prox[0]] if prox else []) + parts[:1] + prox[1:2])]
     from .unique_search import arrangement_input_key
+    # round 7 (cmp-place): the leaves of an intent proposal follow the intent's drawing conventions - its label nets
+    # (clocks, phases) carry no wire length (labelfree), mirror pairs keep their halves (halves), bridges across the
+    # halves sit on the axis (bridgeaxis); control proposals keep today's leaves
+    conv = any(getattr(cfg, f, False) for f in ("label_free", "keep_halves", "bridge_axis"))
     for a, pp, labels in props:
         for seed in (ctx.seed_block, ctx.seed_block + 1):
             if not pool.can_attempt():
                 break
             k = arrangement_input_key(a, pp, seed)
+            if conv and str(a.source).startswith("intent_"):
+                # when that drawing does not verify on the pitch ladder with the intent's label nets drawn as labels
+                # (a label rolled back to wires, or only the all-label fallback verifies), or repeats a candidate,
+                # the proposal falls back to today's leaves
+                got = pool.propose(lambda a=a, pp=pp, seed=seed, fr=labels: make_state(ctx, a, pp, seed, ctx.cache,
+                                                                                    cfg, free=fr, conv=True),
+                                   ("arr", k, tuple(sorted(labels)), "r7conv"), labels=labels, source=a.source,
+                                   stage="arr", accept=lambda e, fr=labels: _free_ok(e, fr))
+                if got is not None or not pool.can_attempt():
+                    continue
             pool.propose(lambda a=a, pp=pp, seed=seed: make_state(ctx, a, pp, seed, ctx.cache, cfg),
                          ("arr", k, tuple(sorted(labels))), labels=labels, source=a.source, stage="arr")
     pool.refill_state = RefillState(ctx)
