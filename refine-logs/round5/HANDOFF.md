@@ -183,7 +183,10 @@ text is the generation input for each pair. Write the decision per pair into `da
   template, mirror-pair evidence, aspect of single-column drawings, tied dummies, single-ended output stage beside,
   facing current mirrors). Iteration 1: `results/round5/run_r5b_s0/`, `deliverables_r5b_s0/` (39/39 certified,
   re-verified, name-bound), deck `results/round5/ALIGN_review_round5_v2.pptx`, mean DF 0.562 -> 0.602.
-- NEXT: iteration 2 on the pairs still far (REVIEW_2 "Still far"): one axis per differential path
-  (`unify_axis_groups`), coaxial stacked stages, stack-propagated mirror partners (prepared), bias columns, switch
-  ladder, compact gate rows; then the user's proofreading.
+- 2026-11-01: review 2 iteration 2 (causes C30-C33: supplies by topology, one axis per differential path + coaxial
+  stacking, per-half buffer stages, stack-propagated partners): `results/round5/run_r5c_s0/`, `deliverables_r5c_s0/`
+  (39/39 certified, re-verified, name-bound), deck `results/round5/ALIGN_review_round5_v3.pptx`, mean DF 0.630 (round 1
+  0.562). A bias-left precedence was tried and not kept (mixed).
+- NEXT: still far (REVIEW_2): charge pump, RF mixer / oscillator / LNA, DC-DC (switch ladder), equaliser bridges,
+  clock generator compactness, bias placement (narrower rule); then the user's proofreading.
 

@@ -56,6 +56,9 @@ def job(cid: str, arm: str, seed: int, out: str, inputs: str = "") -> dict:
     d.mkdir(parents=True, exist_ok=True)
     try:
         item = load_item(Path(inputs or FV4 / "inputs") / (cid.removeprefix("al_") + ".sp"))
+        if "r5" in flags and "notoposupply" not in flags:   # review 2: supplies that no name declares (vps)
+            from n2s.intent import topology_supplies
+            item["declared_supply"] = topology_supplies(item["circuit"])
         eflags = [f[2:] for f in flags if f.startswith("e:")]
         if eflags:  # E3 engine-component ablation: arrangement_context's config plus one probe flag per component,
             from probe.m3.config import ProbeConfig, with_flags  # applied before the context is built
@@ -70,6 +73,9 @@ def job(cid: str, arm: str, seed: int, out: str, inputs: str = "") -> dict:
             add_to_context(ctx)
         if src == "rules":
             it = rule_intent(ctx, "r5" if "r5" in flags else "r4")
+            if "r5" in flags and "nounify" not in flags:   # review 2: one axis per differential signal path
+                from n2s.mirror_pairs import unify_axis_groups
+                unify_axis_groups(ctx, it.axis_groups)
         else:
             rec = json.loads((Path(src) / f"{cid}.json").read_text(encoding="utf-8"))
             if rec.get("status", "ok") != "ok" or "raw" not in rec:
@@ -79,7 +85,9 @@ def job(cid: str, arm: str, seed: int, out: str, inputs: str = "") -> dict:
             it = apply_skills(it, ctx.c)
         # port_bar (2026-10-19, mentor): port terminals stay off gate bars; 'noportbar' reproduces the frozen r4_final run
         r5 = "r5" in flags                      # round 5 (ALIGN review): every round-5 drawing convention on
-        cfg = replace(ctx.cfg, coaxial="coax" in flags, label_port="drop" if "dropport" in flags else "keep",
+        # review 2: stacked differential stages share ONE symmetry axis (official drawings) -> coaxial on with r5
+        cfg = replace(ctx.cfg, coaxial=("coax" in flags) or (r5 and "nocoax" not in flags),
+                      label_port="drop" if "dropport" in flags else "keep",
                       port_bar="noportbar" not in flags, rail_bus=r5 or "railbus" in flags,
                       port_outward=r5 or "portout" in flags, inv_cols=r5 or "invcols" in flags,
                       glyphs=r5 or "glyphs" in flags, mirror_face=r5 or "mirrorface" in flags)

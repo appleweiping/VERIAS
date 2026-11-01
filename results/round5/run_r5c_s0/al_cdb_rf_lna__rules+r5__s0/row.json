@@ -1,0 +1,246 @@
+{
+ "id": "al_cdb_rf_lna",
+ "n": 30,
+ "tier": "L",
+ "method": "rules+r5",
+ "mix": "round4-designer",
+ "arm": "rules+r5",
+ "seed_block": 0,
+ "n_stages": 3,
+ "J": 9,
+ "Jp": 9,
+ "G_nr": 0,
+ "X": 6,
+ "Lw": 3,
+ "B": 115,
+ "WL": 13530.0,
+ "area": 2279400,
+ "hard": 0,
+ "K": 9,
+ "S": 47.809400000000004,
+ "verified": true,
+ "rung": 0,
+ "draw_hash": "490ada3d2bdd390c",
+ "label_rollbacks": [],
+ "arr_source": "proxy0",
+ "arr_key": "0ec923bfe462c659",
+ "n_blocks": 3,
+ "stage": "move",
+ "pl_hash": "90bd03fa567db239",
+ "labels": [
+  "net033"
+ ],
+ "n_arr": 21,
+ "n_eval": 24,
+ "n_leafsets": 13,
+ "n_leafspecs": 12,
+ "det_sum": 15.073,
+ "det_max": 2.687,
+ "t_eval_sum": 49.95,
+ "n_computed_engine": 24,
+ "tie_fired": false,
+ "n_tied": 0,
+ "n_tie_set": null,
+ "dir_mirrored": true,
+ "dir_ok": true,
+ "n_refill_dup": 0,
+ "direction_normalization_report": {
+  "requested": true,
+  "applied": true,
+  "electrical_verified": true,
+  "before": {
+   "visual_severe": 0,
+   "visual_warnings": 0,
+   "visual_details": []
+  },
+  "after": {
+   "visual_severe": 0,
+   "visual_warnings": 0,
+   "visual_details": []
+  },
+  "regressions": [],
+  "before_sha256": "490ada3d2bdd390cb314e26f5cf275d7baacb072d07624e82de96f13149230f5",
+  "after_sha256": "6eb193c15b8f44092efbe388199593afc11a58dcd1dd8e44c6dd7660b23d7538",
+  "reason": "accepted"
+ },
+ "n_refill_short": 0,
+ "n_dup_eval": 0,
+ "pairs_hard_hash": "4f53cda18c2b",
+ "pairs_soft_hash": "fabc9a9eb6da",
+ "n_soft_edits": 6,
+ "t_first_verified": 6.068,
+ "constructive_leaves": 0,
+ "unique_target": 24,
+ "n_unique": 24,
+ "budget_status": "target_reached",
+ "n_attempts": 42,
+ "selected_idx": 20,
+ "selected_source": "move:bmirror",
+ "wall": 73.364,
+ "DCO": {
+  "X": 6,
+  "Lw_sig": 3,
+  "pair_miss": 3,
+  "axis_excess": 0,
+  "side_miss": 0,
+  "rel_miss": 0,
+  "label_wired": 0,
+  "B": 115,
+  "aspect": 0.0,
+  "aspect_raw": 1.568,
+  "DCO": 20.75,
+  "details": {
+   "signal_labels": [
+    "net033"
+   ],
+   "wired_label_nets": [],
+   "unmirrored_pairs": [
+    [
+     "xc5",
+     "xc6"
+    ],
+    [
+     "xr32",
+     "xr41"
+    ],
+    [
+     "xr33",
+     "xr40"
+    ]
+   ],
+   "split_axes": [],
+   "side_violations": [],
+   "relation_violations": []
+  }
+ },
+ "intent_source": "rules",
+ "compile_report": {
+  "n_blocks": 3,
+  "unclaimed_stages": [],
+  "dropped_relations": [],
+  "arrangements": [
+   "intent_flat"
+  ],
+  "pair_adds": [],
+  "labels": [],
+  "direction_source": "rules"
+ },
+ "n_intent_unique": 0,
+ "cid": "al_cdb_rf_lna",
+ "seed": 0,
+ "wall_job": 73.47,
+ "intent": {
+  "axis_groups": [
+   [
+    "S1"
+   ],
+   [
+    "S2"
+   ],
+   [
+    "S3"
+   ]
+  ],
+  "function": "",
+  "ground": [
+   "vss"
+  ],
+  "groups": [
+   {
+    "devices": [
+     "xr32",
+     "xc8",
+     "xc12",
+     "xc9",
+     "xr33",
+     "xr34",
+     "xr35",
+     "xr36",
+     "xr37",
+     "xr38",
+     "xr39",
+     "xm13",
+     "xl7",
+     "xl8",
+     "xr10"
+    ],
+    "id": "S1",
+    "name": "other"
+   },
+   {
+    "devices": [
+     "xc11",
+     "xr5",
+     "xm4",
+     "xr40",
+     "xl9",
+     "xr41"
+    ],
+    "id": "S2",
+    "name": "other"
+   },
+   {
+    "devices": [
+     "xr0",
+     "xr1",
+     "xm10",
+     "xm12",
+     "xr3",
+     "xr4"
+    ],
+    "id": "S3",
+    "name": "other"
+   }
+  ],
+  "label_nets": [],
+  "pair_axis": "vertical",
+  "pairs": [
+   [
+    "xc5",
+    "xc6"
+   ],
+   [
+    "xm10",
+    "xm12"
+   ],
+   [
+    "xr0",
+    "xr1"
+   ],
+   [
+    "xr3",
+    "xr4"
+   ],
+   [
+    "xr32",
+    "xr41"
+   ],
+   [
+    "xr33",
+    "xr40"
+   ]
+  ],
+  "port_roles": {
+   "in": "signal_in",
+   "sf_bias": "bias",
+   "vaux": "other",
+   "vdd": "supply",
+   "vmain": "signal_in",
+   "voutn": "signal_out",
+   "voutp": "signal_out",
+   "vss": "ground"
+  },
+  "port_sides": {
+   "in": "left",
+   "vmain": "right",
+   "voutn": "left",
+   "voutp": "right"
+  },
+  "relations": [],
+  "repairs": [],
+  "source": "rules",
+  "supply": [
+   "vdd"
+  ]
+ }
+}

@@ -95,3 +95,30 @@ def test_single_ended_output_stage_beside():
     it2 = rule_intent(_ctx("cdb_lfa_cascode_current_mirror_ota"), "r5")
     assert not any(r[1] == "right_of" for r in it2.relations)       # a mirror output branch stays on the axis
 
+
+@need
+def test_mirror_partners_propagate_along_stacks():
+    """partners of a mirror pair's private series neighbours are partners too, also where a single-ended branch breaks
+    the strict net map further down (cascode current-mirror OTA m10/m11; equaliser tail stacks)"""
+    from n2s.intent import rule_intent
+    from n2s.mirror_pairs import detect
+    for name, want in (("cdb_lfa_cascode_current_mirror_ota", ("m10", "m11")),
+                       ("cdb_wl_linear_equalizer_2_switches", ("MN04", "MN06"))):
+        ctx = _ctx(name)
+        det = detect(ctx.c, set(ctx.rm.supply) | set(ctx.rm.ground), rule_intent(ctx, "r5").port_roles)
+        assert want in det["pairs"], (name, det["pairs"])
+
+
+@need
+def test_topology_supply_and_buffer_stage():
+    """vps (reached only through load resistors) is the positive supply of the wireline circuits, so the loaded
+    outputs are no longer taken for supplies; a stage of per-half inverters is not stacked above the core"""
+    from n2s.intent import rule_intent, topology_supplies
+    from n2s.search import arrangement_context
+    from run_align_deepseek import load_item
+    it = load_item(INPUTS / "cdb_wl_variable_gain_amplifier.sp")
+    assert topology_supplies(it["circuit"]) == ["vps"]
+    it["declared_supply"] = ["vps"]
+    ctx = arrangement_context(it, seed_block=0)
+    assert "vps" in ctx.rm.supply and not {"vout1", "vout2"} & set(ctx.rm.supply)
+    assert rule_intent(_ctx("ex_high_speed_comparator"), "r5").relations == []

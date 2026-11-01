@@ -100,13 +100,14 @@ def build_ctx(item, cfg: ProbeConfig = None, seed_block: int = None, craw: bool 
     # downstream (I6 analysis, leaf models, the round-2 realize/router iterating c.devices) depends on line order
     port_dirs = {p.name: p.direction for p in getattr(c_in.interface, "ports", []) or []
                  if getattr(p, "direction", None)}
-    rm0 = rolemap(c_in, protect_matched=cfg.production)
+    xs = tuple(item.get("declared_supply", ()) or ())   # round 5 (review 2): supplies declared by topology
+    rm0 = rolemap(c_in, protect_matched=cfg.production, extra_supply=xs)
     rank0 = canonical_rank(c_in, rm0.supply, rm0.ground, port_dirs)
     from n2s.netlist import Circuit
     c = copy.copy(c_in)
     c.devices = sorted(c_in.devices, key=lambda d: rank0[d.name])
     ctx = Ctx(cid=item["id"], c=c, cfg=cfg, seed_block=sb, item=item, ref=item.get("ref_schematic"))
-    ctx.rm = rolemap(c, protect_matched=cfg.production)
+    ctx.rm = rolemap(c, protect_matched=cfg.production, extra_supply=xs)
     ctx.st, ctx.groups, ctx.selfs = structures(c, ctx.rm)
     ctx.pc = classify_pairs(ctx.rm.res)
     ctx.pairs0 = default_pairset(ctx.pc, cfg.sym)

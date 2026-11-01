@@ -131,6 +131,32 @@ def detect(c, rails=(), roles=None) -> dict:
             sigma.setdefault(x, y)
         paired[d.name] = e.name
         paired[e.name] = d.name
+    # review 2: partnership propagates along series stacks - the same-kind, same-size device that a partner shares a
+    # PRIVATE series node with (a node no other device of the pair touches) is a partner of the corresponding device
+    # of the other half, even where the strict net map breaks further down (a single-ended output branch)
+    by = {d.name: d for d in devs}
+    rails_ = set(rails)
+
+    def series_mates(x, other):
+        dx = by[x]
+        nodes = {dx.pins.get(r) for r in ends(dx)} - rails_ - set(by[other].pins.values())
+        out = []
+        for n in nodes:
+            for e in devs:
+                if e.name in (x, other) or e.kind != dx.kind or e.name in paired:
+                    continue
+                if n in {e.pins.get(r) for r in ends(e)}:
+                    out.append(e.name)
+        return sorted(set(out))
+    grown = True
+    while grown:
+        grown = False
+        for a, b in sorted({tuple(sorted((a, b))) for a, b in paired.items() if a != b}):
+            ma, mb = series_mates(a, b), series_mates(b, a)
+            if (len(ma) == 1 and len(mb) == 1 and ma[0] != mb[0] and _sig(by[ma[0]]) == _sig(by[mb[0]])
+                    and ma[0] not in paired and mb[0] not in paired):
+                paired[ma[0]], paired[mb[0]] = mb[0], ma[0]
+                grown = True
     pairs = sorted({tuple(sorted((a, b))) for a, b in paired.items() if a != b})
     axis = sorted(a for a, b in paired.items() if a == b)
     return {"pairs": pairs, "axis": axis, "sigma": sigma, "seeds": seeds}
@@ -175,4 +201,51 @@ def add_to_context(ctx) -> list:
     return add
 
 
-__all__ = ["detect", "add_to_context"]
+def unify_axis_groups(ctx, axis_groups) -> list:
+    """Round 5 (review 2): the pair groups of the placement model (one symmetry axis per group and leaf) that belong
+    to stages of ONE intent axis group (stages joined by nets: one differential signal path) are merged into one group,
+    so that every mirror pair of the path shares one axis, as in the official drawings (the recognizer may split a
+    comparator's input pair and its latch into two groups). Self-symmetric devices follow their group. Returns the
+    merges made ([(old group indices) ...])."""
+    stage_of = ctx.h.stage_of
+    groups = [list(g) for g in (ctx.groups or [])]
+    if len(groups) < 2:
+        return []
+    owner = {}
+    for ai, ag in enumerate(axis_groups):
+        for st in ag:
+            owner[st] = ai
+    gk = []
+    for g in groups:
+        ks = {owner.get(stage_of.get(d)) for p in g for d in p} - {None}
+        gk.append(ks.pop() if len(ks) == 1 else None)
+    merged, done = [], []
+    by_key = {}
+    for gi, k in enumerate(gk):
+        if k is None:
+            merged.append(gi)
+            continue
+        by_key.setdefault(k, []).append(gi)
+    new_groups, remap = [], {}
+    for gi in range(len(groups)):
+        k = gk[gi]
+        if k is not None and by_key[k][0] != gi:
+            continue
+        idx = len(new_groups)
+        members = by_key[k] if k is not None else [gi]
+        new_groups.append([p for m in members for p in groups[m]])
+        for m in members:
+            remap[m] = idx
+        if len(members) > 1:
+            done.append(tuple(members))
+    if not done:
+        return []
+    selfs = {}
+    for gi, devs in (ctx.selfs or {}).items():
+        selfs.setdefault(remap.get(gi, gi), []).extend(d for d in devs if d not in selfs.get(remap.get(gi, gi), []))
+    ctx.groups = new_groups
+    ctx.selfs = selfs
+    return done
+
+
+__all__ = ["detect", "add_to_context", "unify_axis_groups"]

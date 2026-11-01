@@ -39,10 +39,14 @@ class RoleMap:
         return self.supply | self.ground
 
 
-def rolemap(c, mode: str = "declared", *, protect_matched=False) -> RoleMap:
+def rolemap(c, mode: str = "declared", *, protect_matched=False, extra_supply=()) -> RoleMap:
+    """extra_supply (round 5, review 2): supply nets declared by topology (n2s.intent.topology_supplies) in addition
+    to the name-listed ones; empty for every earlier configuration."""
     if mode != "declared":
         raise ValueError(f"RoleMap mode {mode!r}: the probe engine implements I6 'declared' rails only")
     g, s = declared(c)
+    nets = set(c.nets())
+    s = tuple(sorted(set(s) | {n for n in extra_supply if n in nets and n not in g}))
     res = analyze(c, g, s)
     rails = res["rails"]
     if protect_matched:

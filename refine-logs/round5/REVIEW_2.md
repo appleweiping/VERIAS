@@ -110,3 +110,67 @@ Planned from the per-pair diagnoses: bias-generator stacks as their own column b
 current-mirror OTAs, telescopic with bias), per-half output buffers on their own side of the axis (high-speed
 comparator), precharge switches at the height of the node they reset, a switch-ladder drawing for SC converters
 (DC-DC), compact gate rows (clock generator).
+
+## Iteration 2 (causes C30-C33)
+
+| # | Cause | Pairs | Fix |
+|---|---|---|---|
+| C30 | Rails were declared by name only: `vps` (the wireline circuits' positive supply, reached only through load resistors) was never a supply, and the inference then took the loaded outputs `vout1/vout2` of the VGAs for supplies | VGA x2, equalisers, single-to-differential, adder | `n2s.intent.topology_supplies`: a non-signal port reached only through loads (and PMOS sources) whose other ends are drains is the supply; declared to the role map (round-5 runs) |
+| C31 | The recognizer split one differential path into two pair groups (input pair vs latch), so the placement used two symmetry axes | DTSA x2, comparators, high-speed comparator, FD telescopic OTAs | `mirror_pairs.unify_axis_groups`: one pair group per intent axis group; stacked blocks share the host's axis (coaxial composition on for round 5) |
+| C32 | A stage made only of per-half output inverters was stacked above the core | high-speed comparator x2 | such a stage keeps the shared axis but gets no vertical relation (the solver puts each inverter beside its half) |
+| C33 | Mirror partnership stopped where a single-ended branch breaks the strict net map | cascode CM OTA (m10/m11), equalisers (tail stacks) | partners propagate along private series nodes |
+
+Run `results/round5/run_r5c_s0/`, deliverables `results/round5/deliverables_r5c_s0/` (39/39 certified, re-verified,
+independently name-bound), deck `results/round5/ALIGN_review_round5_v3.pptx`, DF table
+`results/round5/layout_fidelity_r5c.md`. Gate against iteration 1: 5 pairs better (VGA 0.40 -> 0.77, VGA 4-level
+0.22 -> 0.59, cdb DTSA 0.43 -> 0.71, equaliser 0.41 -> 0.50, unclocked comparator 0.40 -> 0.46), two small trade-offs
+accepted (clocked comparator 0.53 -> 0.50: the core is now one symmetric block with the NOR latch centred instead of on
+the right; FD telescopic 0.92 -> 0.89: same structure, one axis), none less certified.
+
+Tried and NOT kept: a bias reference (diode whose gate net only biases) forced left of the paired core as a soft
+precedence - one large gain (cdb 5T OTA 0.55 -> 0.83) but five losses of 0.03-0.07 (testbench OTAs, telescopic OTAs);
+it needs a narrower rule (height of the biased devices, mirror-copy adjacency).
+
+| # | pair | DF round 1 | iteration 1 | iteration 2 |
+|---|---|---|---|---|
+| 1 | ex_double_tail_sense_amplifier | 0.53 | 0.53 | 0.53 |
+| 2 | ex_high_speed_comparator | 0.77 | 0.77 | 0.75 |
+| 3 | ex_high_speed_comparator_charge_flow | 0.77 | 0.77 | 0.75 |
+| 4 | ex_switched_capacitor_filter | 0.26 | 0.83 | 0.83 |
+| 5 | ex_telescopic_ota | 0.85 | 0.85 | 0.85 |
+| 6 | ex_telescopic_ota_guard_ring | 0.88 | 0.88 | 0.88 |
+| 7 | cdb_tb_single_ended_ota_testbench_2s_ota | 0.74 | 0.74 | 0.74 |
+| 8 | cdb_tb_single_ended_ota_testbench_5t_ota | 0.74 | 0.74 | 0.74 |
+| 9 | cdb_tb_single_ended_ota_testbench_cascode_ota | 0.66 | 0.66 | 0.66 |
+| 10 | cdb_tb_single_ended_ota_testbench_cm_ota | 0.70 | 0.70 | 0.70 |
+| 11 | cdb_tb_single_ended_ota_testbench_lv_cas_ota | 0.78 | 0.78 | 0.78 |
+| 12 | cdb_lfa_cascode_current_mirror_ota | 0.44 | 0.47 | 0.47 |
+| 13 | cdb_lfa_comparator_clocked | 0.53 | 0.53 | 0.50 |
+| 14 | cdb_lfa_comparator_not_clocked | 0.40 | 0.40 | 0.46 |
+| 15 | cdb_lfa_current_mirror_ota | 0.70 | 0.70 | 0.70 |
+| 16 | cdb_lfa_five_transistor_ota | 0.55 | 0.55 | 0.55 |
+| 17 | cdb_lfa_five_transistor_ota_stacked_single_ended | 0.86 | 0.86 | 0.86 |
+| 18 | cdb_lfa_five_transistor_ota_v2 | 0.82 | 0.82 | 0.82 |
+| 19 | cdb_lfa_fully_differential_telescopic_ota | 0.92 | 0.92 | 0.89 |
+| 20 | cdb_lfa_non_overlapping_clock_generator | 0.10 | 0.49 | 0.49 |
+| 21 | cdb_lfa_switched_capacitor_filter | 0.18 | 0.83 | 0.83 |
+| 22 | cdb_lfa_telescopic_ota_fully_differential | 0.71 | 0.71 | 0.71 |
+| 23 | cdb_lfa_telescopic_ota_fully_differential_sc_cmfb | 0.72 | 0.72 | 0.72 |
+| 24 | cdb_lfa_telescopic_ota_stacked_single_ended | 0.54 | 0.54 | 0.54 |
+| 25 | cdb_pm_charge_pump | 0.30 | 0.30 | 0.30 |
+| 26 | cdb_pm_gate_driver_dldo | 0.60 | 0.60 | 0.60 |
+| 27 | cdb_pm_sc_dc_dc_converter_3_1 | 0.40 | 0.38 | 0.38 |
+| 28 | cdb_rf_bandpass_filter | 0.63 | 0.63 | 0.63 |
+| 29 | cdb_rf_lna | 0.42 | 0.42 | 0.42 |
+| 30 | cdb_rf_mixer | 0.42 | 0.34 | 0.34 |
+| 31 | cdb_rf_oscillator | 0.37 | 0.37 | 0.37 |
+| 32 | cdb_wl_adder | 0.72 | 0.72 | 0.72 |
+| 33 | cdb_wl_double_tail_sense_amplifier | 0.43 | 0.43 | 0.71 |
+| 34 | cdb_wl_linear_equalizer_2_switches | 0.43 | 0.41 | 0.50 |
+| 35 | cdb_wl_linear_equalizer_4_switches | 0.38 | 0.41 | 0.43 |
+| 36 | cdb_wl_single_to_differential_converter | 0.55 | 0.55 | 0.55 |
+| 37 | cdb_wl_transimpedance_amplifier | 0.50 | 0.50 | 0.50 |
+| 38 | cdb_wl_variable_gain_amplifier | 0.40 | 0.40 | 0.77 |
+| 39 | cdb_wl_variable_gain_amplifier_4_level | 0.22 | 0.22 | 0.59 |
+
+Mean DF: round 1 0.562, iteration 1 0.602, iteration 2 0.630.

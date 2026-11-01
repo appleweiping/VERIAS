@@ -398,6 +398,33 @@ def _port_sides_r5(c, it, rails):
     return sides
 
 
+def topology_supplies(c) -> list:
+    """Round 5 (review 2): positive supplies that no name declares. A port net that is not a signal port by name, is not
+    a ground by name, and whose every terminal is a two-terminal load (resistor, inductor, current source) or a PMOS
+    source / bulk - with at least one load whose other end carries a transistor drain - is the positive supply
+    (the 'vps' of the ALIGN wireline circuits: NMOS stages with resistor loads). The official drawings put it at the
+    top as the supply; without it the rail inference can even take the loaded output nodes for supplies."""
+    from n2s.recognize_legacy import classify_port
+    from .netlist import is_ground_by_name, is_supply_by_name
+    ports = [p.name for p in (getattr(c.interface, "ports", None) or [])]
+    drains = {d.pins.get("d") for d in c.devices if d.kind in ("nmos", "pmos")}
+    out = []
+    for n in ports:
+        if is_supply_by_name(n) or is_ground_by_name(n) or classify_port(n) in ("in", "out", "clk", "bias"):
+            continue
+        terms = [(d, r) for d in c.devices for r, x in d.pins.items() if x == n]
+        if not terms:
+            continue
+        loads = [(d, r) for d, r in terms if d.kind in ("res", "ind", "isrc") and r in ("p", "n")]
+        pmos = [(d, r) for d, r in terms if d.kind == "pmos" and r in ("s", "b")]
+        if len(loads) + len(pmos) != len(terms) or not loads:
+            continue
+        other = [d.pins.get("n" if r == "p" else "p") for d, r in loads]
+        if any(o in drains for o in other):
+            out.append(n)
+    return sorted(out)
+
+
 def rule_intent(ctx, conventions: str = "r4") -> Intent:
     """LLM-free intent from the production analysis context (probe.m3.context.Ctx):
     rails = RoleMap; port roles from names (round-2 port regex); groups = I6 stages; pairs = the default PairSet;
@@ -491,11 +518,25 @@ def rule_intent(ctx, conventions: str = "r4") -> Intent:
                     ag.remove(so[0])
                     side_out.append(so[0])
             it.axis_groups = [ag for ag in it.axis_groups if ag] + [[x] for x in side_out]
+    def buffer_stage(st):
+        """round 5 (review 2): a stage made only of CMOS inverters (complementary MOS sharing gate and drain), two or
+        more: per-half output buffers. The official drawings put each beside its half (left / right edge, at the
+        height of the node it buffers), never stacked above the core."""
+        devs = [ctx.by[d] for d in h.units[st].devices]
+        if len(devs) < 4 or any(d.kind not in ("nmos", "pmos") for d in devs):
+            return False
+        for d in devs:
+            if not any(e is not d and {e.kind, d.kind} == {"nmos", "pmos"} and e.pins.get("g") == d.pins.get("g")
+                       and e.pins.get("d") == d.pins.get("d") for e in devs):
+                return False
+        return True
     for ag in it.axis_groups:
         srt = sorted(ag, key=lambda s: (mean_row(s), s))
         roles = [rank.get(h.units[s].role) for s in ag]
         if flow_up is not None and None not in roles and len(set(roles)) == len(roles):
             srt = sorted(ag, key=lambda s: rank[h.units[s].role], reverse=flow_up)
+        if conventions == "r5":
+            srt = [s for s in srt if not buffer_stage(s)]
         for a, b in zip(srt, srt[1:]):
             it.relations.append([a, "above", b])
     core = [s for s in h.stage_ids if h.units[s].role not in ("bias", "reference")]
@@ -555,4 +596,4 @@ def _sc_conventions(c, it, rails):
     it.repairs.append("r5: switched-capacitor conventions (horizontal mirror axis, inputs left, outputs right)")
 
 
-__all__ = ["Intent", "validate", "apply_skills", "rule_intent", "ROLES", "RELS", "SIDES"]
+__all__ = ["Intent", "validate", "apply_skills", "rule_intent", "topology_supplies", "ROLES", "RELS", "SIDES"]

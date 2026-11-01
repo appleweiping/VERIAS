@@ -1,0 +1,252 @@
+{
+ "id": "al_cdb_lfa_cascode_current_mirror_ota",
+ "n": 20,
+ "tier": "M",
+ "method": "rules+r5",
+ "mix": "round4-designer",
+ "arm": "rules+r5",
+ "seed_block": 0,
+ "n_stages": 3,
+ "J": 6,
+ "Jp": 6,
+ "G_nr": 0,
+ "X": 6,
+ "Lw": 0,
+ "B": 53,
+ "WL": 10870.0,
+ "area": 1248000,
+ "hard": 0,
+ "K": 6,
+ "S": 28.718000000000004,
+ "verified": true,
+ "rung": 0,
+ "draw_hash": "283ee0a449f17456",
+ "label_rollbacks": [],
+ "arr_source": "proxy1",
+ "arr_key": "d4b4051f0ff8ea7b",
+ "n_blocks": 2,
+ "stage": "arr",
+ "pl_hash": "309a195bd350c3f7",
+ "labels": [],
+ "n_arr": 20,
+ "n_eval": 24,
+ "n_leafsets": 16,
+ "n_leafspecs": 14,
+ "det_sum": 7.907,
+ "det_max": 1.276,
+ "t_eval_sum": 33.2,
+ "n_computed_engine": 28,
+ "tie_fired": false,
+ "n_tied": 0,
+ "n_tie_set": null,
+ "dir_mirrored": true,
+ "dir_ok": true,
+ "n_refill_dup": 0,
+ "direction_normalization_report": {
+  "requested": true,
+  "applied": true,
+  "electrical_verified": true,
+  "before": {
+   "visual_severe": 0,
+   "visual_warnings": 0,
+   "visual_details": []
+  },
+  "after": {
+   "visual_severe": 0,
+   "visual_warnings": 0,
+   "visual_details": []
+  },
+  "regressions": [],
+  "before_sha256": "283ee0a449f174563bba73b5051ea7884b36565fb2949e812ef5dddeffbb1b0c",
+  "after_sha256": "b753588df51d960199b53ebe3e1ceb5fa6f6e391050a974f72a64d36a5a94b07",
+  "reason": "accepted"
+ },
+ "n_refill_short": 0,
+ "n_dup_eval": 0,
+ "pairs_hard_hash": "159ebf02daf3",
+ "pairs_soft_hash": "368939abcce2",
+ "n_soft_edits": 4,
+ "t_first_verified": 4.778,
+ "constructive_leaves": 0,
+ "unique_target": 24,
+ "n_unique": 24,
+ "budget_status": "target_reached",
+ "n_attempts": 50,
+ "selected_idx": 9,
+ "selected_source": "proxy1",
+ "wall": 51.936,
+ "DCO": {
+  "X": 6,
+  "Lw_sig": 0,
+  "pair_miss": 0,
+  "axis_excess": 1,
+  "side_miss": 1,
+  "rel_miss": 1,
+  "label_wired": 0,
+  "B": 53,
+  "aspect": 0.49584199584199595,
+  "aspect_raw": 2.996,
+  "DCO": 14.1458,
+  "details": {
+   "signal_labels": [],
+   "wired_label_nets": [],
+   "unmirrored_pairs": [],
+   "split_axes": [
+    {
+     "axis_group": [
+      "S1",
+      "S2"
+     ],
+     "n_axes": 2
+    }
+   ],
+   "side_violations": [
+    {
+     "net": "vinp",
+     "want": "right",
+     "drawn": [
+      "left"
+     ]
+    }
+   ],
+   "relation_violations": [
+    [
+     "S1",
+     "above",
+     "S2"
+    ]
+   ]
+  }
+ },
+ "intent_source": "rules",
+ "compile_report": {
+  "n_blocks": 3,
+  "unclaimed_stages": [],
+  "dropped_relations": [],
+  "arrangements": [
+   "intent_stack",
+   "intent_flat"
+  ],
+  "pair_adds": [],
+  "labels": [],
+  "direction_source": "rules"
+ },
+ "n_intent_unique": 4,
+ "cid": "al_cdb_lfa_cascode_current_mirror_ota",
+ "seed": 0,
+ "wall_job": 52.01,
+ "intent": {
+  "axis_groups": [
+   [
+    "S1",
+    "S2"
+   ]
+  ],
+  "function": "",
+  "ground": [
+   "0"
+  ],
+  "groups": [
+   {
+    "devices": [
+     "m22",
+     "m1ndown",
+     "m23",
+     "m25",
+     "m18",
+     "m20",
+     "m1nup",
+     "m24",
+     "m10",
+     "m11"
+    ],
+    "id": "S1",
+    "name": "output"
+   },
+   {
+    "devices": [
+     "m14",
+     "m15",
+     "m17",
+     "m26",
+     "m27",
+     "m19",
+     "m21",
+     "m16"
+    ],
+    "id": "S2",
+    "name": "input"
+   },
+   {
+    "devices": [
+     "m1pup",
+     "m1pdown"
+    ],
+    "id": "S3",
+    "name": "bias"
+   }
+  ],
+  "label_nets": [],
+  "pair_axis": "vertical",
+  "pairs": [
+   [
+    "m10",
+    "m11"
+   ],
+   [
+    "m15",
+    "m17"
+   ],
+   [
+    "m18",
+    "m20"
+   ],
+   [
+    "m19",
+    "m21"
+   ],
+   [
+    "m22",
+    "m23"
+   ],
+   [
+    "m24",
+    "m25"
+   ],
+   [
+    "m26",
+    "m27"
+   ]
+  ],
+  "port_roles": {
+   "net17": "other",
+   "vbiasn": "bias",
+   "vbiasp": "bias",
+   "vinn": "signal_in",
+   "vinp": "signal_in",
+   "voutp": "signal_out"
+  },
+  "port_sides": {
+   "vinn": "left",
+   "vinp": "right",
+   "voutp": "right"
+  },
+  "relations": [
+   [
+    "S1",
+    "above",
+    "S2"
+   ],
+   [
+    "S3",
+    "left_of",
+    "S1"
+   ]
+  ],
+  "repairs": [],
+  "source": "rules",
+  "supply": [
+   "vdd!"
+  ]
+ }
+}
