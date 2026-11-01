@@ -182,3 +182,9 @@ In plain terms:
   (`designer_search._body_tie_final`, row['body_tie_final']). Trial on 5 pairs: applied 5/5 (18 devices), DF identical,
   certified 5/5, ngspice 5/5 (60/60 mutants). R7_FLAGS += bodyfinal. bias, rungs and the generality follow-up were cut
   off by the usage limit (partial work committed as WIP in their worktrees) and resumed (workflow r7-resume-packages).
+- 2026-11-01: package bias merged (e7ef467; flags biaschain - a diode-connected bias chain stays its own block;
+  bandfix - compile_intent's stack branch keeps a relation-free block in the main band, merge keeps the other blocks'
+  vertical relations; branchcols + branchrows - the intent's stacked halves of one core, each branch over its series
+  partner; biasnames - an in-netlist bias voltage joined by name, generator below the core; biascopy - a bias mirror's
+  copy feeding a core diode generator joins the bias block): cascode CM OTA 0.47 -> 0.82, stacked telescopic 0.61 ->
+  0.89; only 4 pairs touchable (scan of all 55), the two DTSAs byte-identical. R7_FLAGS += the six.
