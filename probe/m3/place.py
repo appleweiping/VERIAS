@@ -78,13 +78,26 @@ class LeafSpec:
     # differential path (n2s.intent.axis_halves, half 0 = the left port's half); solve_leaf keeps each pair's half-0
     # member on one side when that costs nothing
     halves: tuple = field(default=(), repr=False)
+    # round 7 (R4): an inverter-like column (inverter_columns) inside the leaf: its MOS right above / below the middle
+    # node in one column, as ((up, lo), ...), and each feedback element from the input to the middle node left of the
+    # column in a row between its halves, as ((element, up, lo), ...)
+    columns: tuple = field(default=(), repr=False)
+    feedback: tuple = field(default=(), repr=False)
+    # round 7 (R4): a load from a rail to the column's middle node right of the column (the output side, opposite the
+    # input elements), as ((load, up, lo), ...)
+    loads: tuple = field(default=(), repr=False)
+    # round 7 (R4, flag biastee): a bias-tee resistor towards the top (or bottom) row, as ((resistor, 'top'), ...)
+    tees: tuple = field(default=(), repr=False)
 
     def key(self, cid: str) -> str:
         extra = (("inv_cols",) if self.inv_cols else ()) + (("series_cols",) if self.series_cols else ()) + \
                 (("xc_inner",) if self.xc_inner else ()) + ((("splits",) + self.splits) if self.splits else ()) + \
                 (("rail_aware",) if self.rail_aware else ()) + \
                 ((("free_nets",) + self.free_nets) if self.free_nets else ()) + \
-                ((("halves",) + self.halves) if self.halves else ())      # round 7 (cmp-place A, B)
+                ((("halves",) + self.halves) if self.halves else ()) + \
+                ((("columns",) + self.columns + ("feedback",) + self.feedback + ("loads",) + self.loads)
+                 if self.columns or self.feedback or self.loads else ()) + \
+                ((("tees",) + self.tees) if self.tees else ())
         return hashlib.sha256(repr((cid, self) + extra).encode()).hexdigest()[:20]
 
 
@@ -167,6 +180,151 @@ def split_stacks(ctx) -> tuple:
     except Exception:  # noqa: BLE001 - a frozen context just recomputes
         pass
     return got
+
+
+def inverter_columns(ctx) -> tuple:
+    """Round 7 (R4, flag invcolumn; official wireline TIA / adder / single-to-differential converter): an inverter-like
+    column - one series column of vertical devices from a supply to a ground whose input drives gates in both halves -
+    is drawn mirror-symmetric about a horizontal line through its input and its middle node. Returns
+    ((X, up, lo, chain, inp, feedback, loads), ...):
+      X         the middle node: a non-rail net with exactly one MOS right above it (`up`, its lower net is X) and one
+                right below it (`lo`); other devices on X (a load from a rail, a feedback element) are allowed
+      chain     the column top to bottom: from `up` through private series nodes (two non-bulk terminals) to a supply,
+                from `lo` likewise to a ground
+      inp       the one input port (a signal input by name when several qualify; never a bias / clock / output name)
+                that reaches a gate above X and a gate below X, directly or through one two-terminal element per half,
+                and carries only gate and two-terminal pins (no MOS channel: switched-capacitor inputs are excluded)
+      feedback  the two-terminal devices between inp and X (the TIA's R0)
+      loads     the two-terminal devices between a rail and X, in parallel with one half (the adder's R2)
+    Cached on the context."""
+    got = getattr(ctx, "_inv_columns", None)
+    if got is not None:
+        return got
+    from n2s.netlist import is_ground, is_supply
+    from n2s.recognize_legacy import classify_port
+    c, infos, by = ctx.c, ctx.infos, ctx.by
+    two = ("res", "cap", "ind")
+    mos = ("nmos", "pmos")
+    ports = [p.name for p in (getattr(c.interface, "ports", None) or [])]
+    sup = set(ctx.rm.supply)
+    gnd = set(ctx.rm.ground)
+
+    def is_sup(n):
+        return n in sup or is_supply(n)
+
+    def is_gnd(n):
+        return n in gnd or is_ground(n)
+    terms = defaultdict(list)
+    for d in c.devices:
+        for role, net in d.pins.items():
+            if role != "b":
+                terms[net].append((d.name, role))
+
+    def vert(d):
+        i = infos.get(d)
+        return i is not None and i.vertical and i.upper is not None and i.lower is not None
+
+    def walk(start, up):
+        out, cur = [], start
+        while True:
+            out.append(cur)
+            n = infos[cur].upper if up else infos[cur].lower
+            if is_sup(n) if up else is_gnd(n):
+                return out
+            if is_sup(n) or is_gnd(n):
+                return None
+            nxt = [e for e, _ in terms[n] if e != cur and vert(e) and (infos[e].lower if up else infos[e].upper) == n]
+            if len(terms[n]) != 2 or len(nxt) != 1 or nxt[0] in out:
+                return None
+            cur = nxt[0]
+
+    def reach(n):
+        """gate nets reached from net n: n itself and the far end of every two-terminal device on it"""
+        out = {n}
+        for e, role in terms[n]:
+            if by[e].kind in two:
+                out |= {m for r, m in by[e].pins.items() if r != role}
+        return out
+    res = []
+    for X in sorted(terms):
+        if is_sup(X) or is_gnd(X):
+            continue
+        ups = [d for d, _ in terms[X] if vert(d) and infos[d].lower == X and by[d].kind in mos]
+        los = [d for d, _ in terms[X] if vert(d) and infos[d].upper == X and by[d].kind in mos]
+        if len(ups) != 1 or len(los) != 1 or ups[0] == los[0]:
+            continue
+        cu, cl = walk(ups[0], True), walk(los[0], False)
+        if cu is None or cl is None:
+            continue
+        g_up = {by[d].pins.get("g") for d in cu if by[d].kind in mos}
+        g_lo = {by[d].pins.get("g") for d in cl if by[d].kind in mos}
+        cands = [p for p in ports if p != X and not (is_sup(p) or is_gnd(p))
+                 and classify_port(p) not in ("bias", "clk", "out")
+                 and reach(p) & g_up and reach(p) & g_lo
+                 and not any(by[e].kind in mos and role != "g" for e, role in terms[p])]
+        named = [p for p in cands if classify_port(p) == "in"]
+        pick = named if len(named) == 1 else cands
+        if len(pick) != 1:
+            continue
+        inp = pick[0]
+        fb = tuple(sorted(e for e, _ in terms[inp] if by[e].kind in two and X in by[e].pins.values()))
+        loads = tuple(sorted(e for e, _ in terms[X] if by[e].kind in two
+                             and any(is_sup(m) or is_gnd(m) for m in by[e].pins.values())))
+        res.append((X, ups[0], los[0], tuple(cu[::-1] + cl), inp, fb, loads))
+    got = tuple(res)
+    try:
+        ctx._inv_columns = got
+    except Exception:  # noqa: BLE001 - a frozen context just recomputes
+        pass
+    return got
+
+
+def bias_tees(ctx) -> dict:
+    """Round 7 (R4 part c, flag biastee; official adder / single-to-differential converter): {resistor: (where, port)}
+    - a resistor from a bias port (by name) to a gate node of an inverter-like column (inverter_columns) that also
+    carries a capacitor from the column's input port: an AC-coupled gate biased through a resistor. The designers draw
+    the resistor vertical with the bias pin at the drawing's edge: 'bottom' when every column gate on the node lies below
+    the middle node, else 'top' (gates above it, or on both sides). Cached on the context."""
+    got = getattr(ctx, "_bias_tees", None)
+    if got is not None:
+        return got
+    from n2s.recognize_legacy import classify_port
+    ports = {p.name for p in (getattr(ctx.c.interface, "ports", None) or [])}
+    out = {}
+    for X, up, lo, chain, inp, fb, loads in inverter_columns(ctx):
+        below = set(chain[chain.index(up) + 1:])
+        for d in ctx.c.devices:
+            if d.kind != "res" or sorted(d.pins) != ["n", "p"] or d.name in out:
+                continue
+            for bias, node in ((d.pins["p"], d.pins["n"]), (d.pins["n"], d.pins["p"])):
+                if bias not in ports or classify_port(bias) != "bias" or node == bias:
+                    continue
+                gated = {e.name for e in ctx.c.devices if e.kind in ("nmos", "pmos") and e.pins.get("g") == node}
+                coupled = any(e.kind == "cap" and node in e.pins.values() and inp in e.pins.values()
+                              for e in ctx.c.devices)
+                if not (gated & set(chain)) or not coupled:
+                    continue
+                out[d.name] = ("bottom" if gated & set(chain) <= below else "top", bias)
+                break
+    try:
+        ctx._bias_tees = out
+    except Exception:  # noqa: BLE001 - a frozen context just recomputes
+        pass
+    return out
+
+
+def apply_bias_tees(ctx) -> dict:
+    """Round 7 (R4 part c): every bias-tee resistor is drawn vertical, its bias pin at the top (or bottom) end -
+    ctx.infos gets upper / lower accordingly (n2s.place.DevInfo; the leaf, orientation and realize read it).
+    Returns bias_tees(ctx)."""
+    from n2s.place import DevInfo
+    tees = bias_tees(ctx)
+    for t, (where, bias) in tees.items():
+        d = ctx.by[t]
+        node = d.pins["n"] if d.pins["p"] == bias else d.pins["p"]
+        up, lo = (bias, node) if where == "top" else (node, bias)
+        ctx.infos[t] = DevInfo(t, d.kind, up, lo, True)
+    return tees
 
 
 def cross_coupled(da, db) -> bool:
@@ -273,6 +431,35 @@ def _build(ctx, spec: LeafSpec, R):
                 m.AddAbsEquality(ds, x[a] + x[b] - A)
                 cost.append(W_SYM * dr)
                 cost.append(W_SYM * ds)
+    for u, lo in spec.columns:                # round 7 (R4): an inverter-like column's two halves in one column
+        if u in x and lo in x:
+            dxc = m.NewIntVar(0, C, "")
+            m.AddAbsEquality(dxc, x[u] - x[lo])
+            cost.append(W_STACK * dxc)
+    for f, u, lo in spec.feedback:            # round 7 (R4): a feedback element left of its column, between its halves
+        if f in x and u in x and lo in x:
+            for d in (u, lo):
+                s = m.NewIntVar(0, C + 1, "")
+                m.Add(x[f] + 1 <= x[d] + s)
+                cost.append(W_PREC * s)
+            s1, s2 = m.NewIntVar(0, R, ""), m.NewIntVar(0, R, "")
+            m.Add(r[u] + 1 <= r[f] + s1)
+            m.Add(r[f] + 1 <= r[lo] + s2)
+            cost.append(W_ORDER * (s1 + s2))
+    for ld, u, lo in spec.loads:              # round 7 (R4): a parallel load right of its column (the output side)
+        if ld in x and u in x and lo in x:
+            for d in (u, lo):
+                s = m.NewIntVar(0, C + 1, "")
+                m.Add(x[d] + 1 <= x[ld] + s)
+                cost.append(W_PREC * s)
+    for t, where in spec.tees:                # round 7 (R4, biastee): a bias-tee resistor towards its pin's edge row
+        if t in r:
+            if where == "top":
+                cost.append(W_RAIL * r[t])
+            else:
+                dv = m.NewIntVar(0, R, "")
+                m.Add(dv == (R - 1) - r[t])
+                cost.append(W_RAIL * dv)
     for u, lo in spec.splits:                 # round 7: a split transistor is one stack (column, adjacent rows)
         if u in x and lo in x:
             dr = m.NewIntVar(0, R, "")
@@ -630,6 +817,15 @@ def leaf_spec(ctx, members, pairs, seed, col_mode="free", prec=(), budget=None, 
         hv = getattr(ctx, "_r7_halves", None) or {}
         inpair = {d for g in groups for p in g for d in p}
         halves = tuple((d, hv[d]) for d in mem if d in hv and d in inpair)
+    cols = inverter_columns(ctx) if cfg and getattr(cfg, "inv_column", False) else ()   # round 7 (R4)
+    reps = getattr(ctx, "_r7_replica_devs", None)
+    if reps:
+        # round 7 (R2, flag replicas): replica cells that share a leaf stay side by side in drawing order (a heavy
+        # precedence, as for satellites); interleaved about two axes they cost fewer crossings but are not the
+        # convention, so no arrangement may interleave them
+        present = [tuple(d for d in mem if d in set(rd)) for rd in reps]
+        present = [p for p in present if p]
+        prec = tuple(prec) + tuple(zip(present, present[1:]))
     return LeafSpec(members=mem, hard=hard, soft=soft, groups=tuple(groups), selfs=tuple(selfs),
                     prec=tuple(prec), col_mode=col_mode, levels=lv, seed=seed,
                     budget=budget if budget is not None else leaf_budget(len(mem)), noorder=noorder,
@@ -639,7 +835,14 @@ def leaf_spec(ctx, members, pairs, seed, col_mode="free", prec=(), budget=None, 
                     splits=tuple(p for p in split_stacks(ctx) if p[0] in ms and p[1] in ms)
                     if cfg and getattr(cfg, "split_stack", False) else (),
                     rail_aware=bool(cfg and getattr(cfg, "rail_aware", False)),
-                    free_nets=free_nets, halves=halves)
+                    free_nets=free_nets, halves=halves,
+                    columns=tuple((u, lo) for _, u, lo, _, _, _, _ in cols if u in ms and lo in ms),
+                    feedback=tuple((f, u, lo) for _, u, lo, _, _, fb, _ in cols for f in fb
+                                   if f in ms and u in ms and lo in ms),
+                    loads=tuple((ld, u, lo) for _, u, lo, _, _, _, lds in cols for ld in lds
+                                if ld in ms and u in ms and lo in ms),
+                    tees=tuple((t, w) for t, (w, _) in sorted(bias_tees(ctx).items()) if t in ms)
+                    if cfg and getattr(cfg, "bias_tee", False) else ())
 
 
 # --------------------------------------------------------------------------------------------- placement state
@@ -777,7 +980,23 @@ def compose(ctx, state: PState, align_rows="flow_level", gap=1, coaxial=False, k
     block_of = {}
     off = 0
     xr = {}
-    for b in a.order:
+    order = list(a.order)
+    reps = getattr(ctx, "_r7_replica_devs", None)
+    if reps:
+        # round 7 (R2, flag replicas): replica cells in the main band keep their drawing order (the always-on cell
+        # first, then the switched cells by control port): the blocks that hold replicas take their slots in the
+        # order of their first replica (a block swap or a generator order never puts a later gain step left of an
+        # earlier one; inside a block the leaf's precedence keeps the order)
+        rep_of = {}
+        for b in order:
+            devs = set(h.devices_of(a.partition[b]))
+            hit = [j for j, rd in enumerate(reps) if devs & set(rd)]
+            if hit:
+                rep_of[b] = min(hit)
+        slots = [i for i, b in enumerate(order) if b in rep_of]
+        for i, b in zip(slots, sorted(rep_of, key=lambda b: (rep_of[b], b))):
+            order[i] = b
+    for b in order:
         lf = state.leaves[b]
         rows = lf.row if align_rows == "flow_level" else _local_rows(lf.row)
         for d, cc in lf.col.items():
@@ -979,6 +1198,20 @@ def placement(ctx, state: PState, cfg):
                                  keep_halves=getattr(cfg, "keep_halves", False) and getattr(state, "conv", False))
     orient(ctx, pl, state, cfg.gate_side, mirror_face=getattr(cfg, "mirror_face", False),
            face_lock=getattr(cfg, "face_lock", False), split_stack=getattr(cfg, "split_stack", False))
+    if getattr(cfg, "inv_column", False):
+        # round 7 (R4): for realize - a feedback element's end on the column's middle node faces the column
+        # (Placement.toward), and the column's input port enters at the free end of the two-terminal element(s) on
+        # its net (Placement.port_ends: one element - in line with it; two in one column - midway between them)
+        cols = inverter_columns(ctx)
+        pl.toward = {f: X for X, _, _, _, _, fb, _ in cols for f in fb if f in pl.col}
+        pl.port_ends = {inp: tuple(sorted(d.name for d in ctx.c.devices if d.kind in ("res", "cap", "ind")
+                                          and inp in d.pins.values() and d.name in pl.col))
+                        for _, _, _, _, inp, _, _ in cols}
+        pl.port_ends = {n: e for n, e in pl.port_ends.items() if e}
+    if getattr(cfg, "bias_tee", False):
+        # round 7 (R4, biastee): a bias-tee port is a vertical pin above (below) its resistor (Placement.port_updown)
+        pl.port_updown = {bias: ("U" if w == "top" else "D") for t, (w, bias) in bias_tees(ctx).items()
+                          if t in pl.col}
     return pl, geom, block_of
 
 

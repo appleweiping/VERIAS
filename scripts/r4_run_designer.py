@@ -38,6 +38,18 @@ An arm is `<intent>[+flag...]`:
           railtee                round 7: before the all-label fallback, the ladder with a local rail glyph per pin
           raillab                round 7: then (before the all-label fallback) rail pins as labels, signals wired
           railintent             round 7: railtee / raillab only for intent-compiled arrangements and their moves
+          aspectglyph            round 7 (R5): objective - the aspect term judges the composition (transistors at their leads,
+                                 so a gate flip moves nothing; one column / row: glyph extent without wires)
+          chainrows              round 7 (R2 prerequisite): the leaves get at least as many rows as the longest chain of
+                                 vertical devices, two-terminal loads included
+          replicas               round 7 (R2): parallel replica cells (a VGA's gain steps) drawn side by side, one axis each,
+                                 tail chain under its axis (n2s.mirror_pairs.replica_cells / apply_replicas)
+          invcolumn              round 7 (R4): an inverter-like column (probe.m3.place.inverter_columns) drawn about the line
+                                 through its input and middle node: its halves in one column, a feedback element left of it
+                                 between the halves (middle-node end towards the column), a parallel load right of it, the
+                                 input pin on that line
+          biastee                round 7 (R4 c): a bias-tee resistor of such a column (probe.m3.place.bias_tees) vertical,
+                                 its bias pin above (gates above / both sides) or below it, at the drawing's edge
 Each job writes <out>/<cid>__<arm-tag>__s<seed>/{row.json, candidates.json, cand_<idx>.drawio, selected.drawio}; the
 selected candidate is cand_<selected_idx>; selected.drawio (round 5) is the delivered drawing after the final left/right
 mirror decision (before round 5 that mirror was not saved and deliverables were exported from cand_<selected_idx>).
@@ -107,6 +119,16 @@ def job(cid: str, arm: str, seed: int, out: str, inputs: str = "") -> dict:
             ctx._r7_pairs = "pairsizes" in flags   # round 7: canonical sizes, cross-kind drain-node partners
             ctx._r7_loadmirror = "loadmirror" in flags   # round 7: load-mirror-linked stages not stacked
             add_to_context(ctx)
+        if "chainrows" in flags:                # round 7 (R2 prerequisite): rows for the longest vertical chain
+            from probe.m3.context import vertical_chain_rows
+            ctx.R = vertical_chain_rows(ctx)
+        if "replicas" in flags:                 # round 7 (R2): parallel replica cells side by side, one axis each
+            from n2s.mirror_pairs import apply_replicas, replica_cells
+            ctx._r7_replica_report = apply_replicas(ctx, replica_cells(ctx))
+        tees = {}
+        if "biastee" in flags:                  # round 7 (R4 c): bias-tee resistors vertical, bias pin at the edge
+            from probe.m3.place import apply_bias_tees
+            tees = apply_bias_tees(ctx)
         if src == "rules":
             it = rule_intent(ctx, "r5" if "r5" in flags else "r4")
             if "r5" in flags and "nounify" not in flags:   # review 2: one axis per differential signal path
@@ -132,6 +154,10 @@ def job(cid: str, arm: str, seed: int, out: str, inputs: str = "") -> dict:
             it.axis_per_pair = True
         if "endsfree" in flags:                 # round 7: a passive pair mirrored with swapped ends is mirrored
             it.ends_free = True
+        if "aspectglyph" in flags:              # round 7 (R5): aspect of the composition, not of flips / wires
+            it.aspect_glyph = True
+        for _, (where, bias) in sorted(tees.items()):   # round 7 (R4 c): the bias pin's intended side
+            it.port_sides[bias] = where
         # port_bar (2026-10-19, mentor): port terminals stay off gate bars; 'noportbar' reproduces the frozen r4_final run
         r5 = "r5" in flags                      # round 5 (ALIGN review): every round-5 drawing convention on
         # review 2: stacked differential stages share ONE symmetry axis (official drawings) -> coaxial on with r5
@@ -149,6 +175,8 @@ def job(cid: str, arm: str, seed: int, out: str, inputs: str = "") -> dict:
                       label_free="labelfree" in flags,        # round 7 (cmp-place A): candidate convention
                       keep_halves="halves" in flags,          # round 7 (cmp-place B): candidate convention
                       bridge_axis="bridgeaxis" in flags,      # round 7 (cmp-place E): candidate convention
+                      inv_column="invcolumn" in flags,        # round 7 (R4): candidate convention (gate pending)
+                      bias_tee="biastee" in flags,            # round 7 (R4 c): candidate convention (gate pending)
                       port_tap=(r5 and "noporttap" not in flags) or "porttap" in flags,
                       body_source="bodysource" in flags)       # round 6: candidate convention (gate pending)
         # round 7 (rails-fallback): rail buses cut at other nets' pins; rail-drawing rungs before the all-label fallback
@@ -174,6 +202,8 @@ def job(cid: str, arm: str, seed: int, out: str, inputs: str = "") -> dict:
                           "DCO": dco, **m})
         keep = {k: v for k, v in row.items() if isinstance(v, (int, float, str, bool, type(None), list, dict))}
         keep.update(arm=arm, cid=cid, seed=seed, wall_job=round(time.perf_counter() - t0, 2), intent=json.loads(it.to_json()))
+        if getattr(ctx, "_r7_replica_report", None):     # round 7 (R2): the replica cells found (record only)
+            keep["r7_replicas"] = ctx._r7_replica_report
         (d / "candidates.json").write_text(json.dumps(cands, indent=1, default=repr), encoding="utf-8")
         (d / "row.json").write_text(json.dumps(keep, indent=1, default=repr), encoding="utf-8")
         return {"cid": cid, "arm": arm, "seed": seed, "ok": True, "n": len(cands), "selected": row.get("selected_idx"),

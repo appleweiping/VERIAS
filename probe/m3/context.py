@@ -138,4 +138,26 @@ def build_ctx(item, cfg: ProbeConfig = None, seed_block: int = None, craw: bool 
     return ctx
 
 
-__all__ = ["Ctx", "build_ctx", "craw_view"]
+def vertical_chain_rows(ctx) -> int:
+    """Round 7 (R2 prerequisite, flag chainrows): the global row count the leaves need is at least the longest
+    top-down chain of VERTICAL devices (every device with an upper and a lower net, two-terminal loads included).
+    ctx.R counts current-flow levels over channel edges only (n2s.place._net_levels), so a resistive load on top of a
+    series chain (the VGAs: R1 -> MN08 -> MN09 -> MN12 -> MN13 -> MN14 -> MN15, seven devices on six levels) leaves
+    the leaf one row short and it breaks a current-flow order instead (MN12 beside MN13). Cycles are broken as in
+    _net_levels. Returns max(ctx.R, that chain length), capped at the device count."""
+    import networkx as nx
+    g = nx.DiGraph()
+    for inf in (ctx.infos or {}).values():
+        if inf.vertical and inf.upper is not None and inf.lower is not None and inf.upper != inf.lower:
+            g.add_edge(inf.upper, inf.lower)
+    while True:
+        try:
+            cyc = nx.find_cycle(g)
+        except nx.NetworkXNoCycle:
+            break
+        g.remove_edge(*cyc[-1][:2])
+    longest = nx.dag_longest_path_length(g) if g.number_of_edges() else 1
+    return max(ctx.R, min(max(1, longest), len(ctx.c.devices)))
+
+
+__all__ = ["Ctx", "build_ctx", "craw_view", "vertical_chain_rows"]

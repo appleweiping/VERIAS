@@ -499,6 +499,17 @@ def realize(c: Circuit, pl: Placement, st: Structures, label_nets=(), port_nets=
             # for passives, d/s may be swapped for a horizontal switch; equals the first role for every passive)
             left = min(inst.pin_map, key=lambda r: (inst.sym.pins[r][0], list(inst.pin_map).index(r)))
             net0 = d.pins[inst.pin_map[left]]
+            tw = (getattr(pl, "toward", None) or {}).get(d.name)
+            if tw is not None and tw in d.pins.values():
+                # round 7 (R4, flag invcolumn): a feedback element's end on the column's middle node faces the column
+                # (its input end faces away, in line with the input pin); the mean-x rule cannot tell when both of its
+                # nets continue on the same side
+                xs_tw = [sch.insts[f"dev_{o.name}"].x + sch.insts[f"dev_{o.name}"].sym.w / 2 for o in drawn
+                         if o.name != d.name and tw in o.pins.values()]
+                if xs_tw:
+                    right = sum(xs_tw) / len(xs_tw) > inst.x + inst.sym.w / 2
+                    inst.flipH = (net0 == tw) == right
+                    continue
             xs_other = [sch.insts[f"dev_{o.name}"].x for o in drawn if o.name != d.name and net0 in o.pins.values()]
             if xs_other and sum(xs_other) / len(xs_other) > inst.x + inst.sym.w / 2:
                 inst.flipH = True
@@ -666,6 +677,45 @@ def realize(c: Circuit, pl: Placement, st: Structures, label_nets=(), port_nets=
                 anchor = min(outward, key=lambda t: (t.escape != "L", t.cell[0]))
                 pinst = _place_port(sch, anchor, net, anchor.escape, blocked, avoid(net), sym=LIB["port"])
                 if pinst is not None:
+                    ts.append(Terminal(net, _cell(pinst.pin_xy("t")), "L" if pinst.flipH else "R",
+                                       ("pin", pinst.id, "t")))
+                    return
+        ud = (getattr(pl, "port_updown", None) or {}).get(net)
+        if ud and rep.ports != "label":
+            # round 7 (R4 part c, flag biastee): a bias-tee pin stands above (below) its vertical resistor, at the
+            # drawing's edge, not beside it
+            vt = [t for t in ts if t.escape == ud]
+            if vt:
+                anchor = min(vt, key=lambda t: ((t.cell[1] if ud == "U" else -t.cell[1]), t.cell[0]))
+                pinst = _place_port(sch, anchor, net, ud, blocked, avoid(net),
+                                    sym=LIB["port_up" if ud == "U" else "port_down"])
+                if pinst is not None:
+                    if port_dir.get(net):
+                        pinst.attrs["n2s_dir"] = port_dir[net]
+                    sch.meta.setdefault("port_updown", []).append(net)
+                    ts.append(Terminal(net, _cell(pinst.pin_xy("t")), "D" if ud == "U" else "U",
+                                       ("pin", pinst.id, "t")))
+                    return
+        ends = (getattr(pl, "port_ends", None) or {}).get(net)
+        if ends and rep.ports != "label":
+            # round 7 (R4, flag invcolumn): the input of an inverter-like column enters on the column's horizontal
+            # line - in line with the one two-terminal element on its net (the TIA's feedback resistor), or midway
+            # between two such elements stacked in one column (the adder's coupling capacitors)
+            own = [t for t in ts if isinstance(t.owner, tuple) and len(t.owner) > 2
+                   and t.owner[1] in {f"dev_{e}" for e in ends} and t.escape in ("L", "R")]
+            anchor = None
+            if len(own) == 1:
+                anchor = own[0]
+            elif len(own) >= 2 and len({(t.cell[0], t.escape) for t in own}) == 1:
+                ys = sorted(t.cell[1] for t in own)
+                anchor = Terminal(net, (own[0].cell[0], (ys[0] + ys[-1]) // 2), own[0].escape, ("virtual", net, "mid"))
+            if anchor is not None:
+                pinst = _place_port(sch, anchor, net, anchor.escape, blocked, avoid(net),
+                                    sym=LIB[PORT_DIR.get(port_dir.get(net), "port")])
+                if pinst is not None:
+                    if port_dir.get(net):
+                        pinst.attrs["n2s_dir"] = port_dir[net]
+                    sch.meta.setdefault("port_lines", []).append(net)
                     ts.append(Terminal(net, _cell(pinst.pin_xy("t")), "L" if pinst.flipH else "R",
                                        ("pin", pinst.id, "t")))
                     return

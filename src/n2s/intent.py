@@ -46,6 +46,7 @@ class Intent:
     stacks: list = field(default_factory=list)          # round 7: [[upper, lower], ...] private series stacks
     axis_per_pair: bool = False                         # round 7: axis_excess counted per pair off the main axis
     ends_free: bool = False                             # round 7: a passive pair mirrored with swapped ends counts
+    aspect_glyph: bool = False                          # round 7 (R5): aspect of the composition (flip-free, no wires)
 
     def group_of(self) -> dict:
         return {d: g["id"] for g in self.groups for d in g["devices"]}
@@ -516,6 +517,21 @@ def rule_intent(ctx, conventions: str = "r4") -> Intent:
     for s in ss:
         comps.setdefault(find(s), []).append(s)
     it.axis_groups = [sorted(v) for v in comps.values()]
+    # round 7 (R2, flag replicas): parallel replica cells (n2s.mirror_pairs.replica_cells) share their port nets but are
+    # drawn side by side, one axis each: every replica but the first leaves its axis group (the first keeps the group's
+    # other stages, e.g. the shared loads above it)
+    reps = [s for s in (getattr(ctx, "_r7_replicas", None) or []) if s in h.units]
+    if reps:
+        new_ag = []
+        for ag in it.axis_groups:
+            rs = [s for s in reps if s in ag]
+            if not rs:
+                new_ag.append(ag)
+                continue
+            new_ag.append(sorted([s for s in ag if s not in rs] + [rs[0]]))
+            new_ag += [[s] for s in rs[1:]]
+        it.axis_groups = new_ag
+        it.repairs.append("r7: replica cells side by side, one axis each: " + ", ".join(reps))
     from n2s.place import analyze_devices
     with ctx.rails_ctx():
         infos, lvl = analyze_devices(c)
@@ -586,7 +602,11 @@ def rule_intent(ctx, conventions: str = "r4") -> Intent:
                 it.repairs.append(f"r7: {a} / {b} joined by a load mirror: side by side, not stacked")
                 continue
             it.relations.append([a, "above", b])
+    for a, b in zip(reps, reps[1:]):             # round 7 (R2): replica cells left to right in drawing order
+        it.relations.append([a, "left_of", b])
     core = [s for s in h.stage_ids if h.units[s].role not in ("bias", "reference")]
+    if reps:                                    # round 7 (R2): the bias / reference block left of the first replica
+        core = reps[:1] + [s for s in core if s != reps[0]]
     for s in h.stage_ids:
         if h.units[s].role in ("bias", "reference") and core:
             it.relations.append([s, "left_of", core[0]])

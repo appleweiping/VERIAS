@@ -327,4 +327,179 @@ def unify_axis_groups(ctx, axis_groups) -> list:
     return done
 
 
-__all__ = ["detect", "add_to_context", "unify_axis_groups"]
+def replica_cells(ctx) -> list:
+    """Round 7 (R2, flag replicas; official wireline VGAs): parallel copies of one differential cell inside one pair
+    group - the gain steps of a variable-gain amplifier: same devices and sizes, gates on the same input nets, drains on
+    the same output nets, their own internal nodes and their own tail chain to the rail. The designers draw them side by
+    side in one row, each mirrored about its own axis with its tail chain under that axis.
+
+    Within a pair group, two pairs are linked only through a shared internal net (neither port nor rail); linked pairs
+    form a cell. Cells with one signature - the multiset of (kind, size, the device's pins on ports / rails) - are
+    replicas (their internal nets are disjoint by construction). A replica's tail chain is the group's self device on
+    one of its internal nodes plus its private series successors down to a rail. A replica whose chain holds a device
+    gated by a net nothing outside that chain uses is switched (its switch: that net). Returns
+    [{"group", "pairs", "chain", "switch"}, ...] in drawing order - always-on cells first, then switched cells by switch
+    net, ties canonical - or [] (no group with exactly one replicated cell type of two or more copies)."""
+    c = ctx.c
+    by = {d.name: d for d in c.devices}
+    rails = set(ctx.rm.supply) | set(ctx.rm.ground)
+    ports = {p.name for p in (getattr(c.interface, "ports", None) or [])}
+    rank = getattr(ctx, "rank", None) or {d.name: i for i, d in enumerate(c.devices)}
+
+    def internal(d):
+        return {n for r, n in by[d].pins.items() if r != "b" and n not in rails and n not in ports}
+
+    def outer(d):
+        return tuple(sorted((r, n) for r, n in by[d].pins.items() if n in rails or n in ports))
+
+    terms = {}
+    for d in c.devices:
+        for r, n in d.pins.items():
+            if r != "b":
+                terms.setdefault(n, []).append(d.name)
+    infos = ctx.infos or {}
+
+    def chain_from(head):
+        out, cur = [], head
+        while cur is not None and cur not in out:
+            out.append(cur)
+            inf = infos.get(cur)
+            if inf is None or not inf.vertical or inf.lower is None or inf.lower in rails:
+                break
+            n = inf.lower
+            nxt = [e for e in terms.get(n, []) if e != cur and infos.get(e) is not None and infos[e].upper == n]
+            cur = nxt[0] if len(terms.get(n, [])) == 2 and len(nxt) == 1 else None
+        return out
+
+    for gi, grp in enumerate(ctx.groups or []):
+        prs = sorted({tuple(sorted(p)) for p in grp})
+        if len(prs) < 2:
+            continue
+        parent = list(range(len(prs)))
+
+        def find(i):
+            while parent[i] != i:
+                parent[i] = parent[parent[i]]
+                i = parent[i]
+            return i
+        nets = [set().union(*(internal(d) for d in p)) for p in prs]
+        for i in range(len(prs)):
+            for j in range(i + 1, len(prs)):
+                if nets[i] & nets[j]:
+                    parent[find(i)] = find(j)
+        comps = {}
+        for i, p in enumerate(prs):
+            comps.setdefault(find(i), []).append(p)
+        by_sig = {}
+        for comp in comps.values():
+            s = tuple(sorted((by[d].kind, _sig(by[d], canon=True), outer(d)) for p in comp for d in p))
+            by_sig.setdefault(s, []).append(comp)
+        reps = [cs for cs in by_sig.values() if len(cs) >= 2]
+        if len(reps) != 1:
+            continue
+        selfs = list((ctx.selfs or {}).get(gi, []))
+        cells, used = [], set()
+        for comp in reps[0]:
+            cn = set().union(*(internal(d) for p in comp for d in p))
+            heads = [s for s in selfs if internal(s) & cn]
+            if len(heads) > 1 or used & set(heads):
+                cells = []
+                break
+            chain = chain_from(heads[0]) if heads else []
+            if used & set(chain) or any(d in by and d in {x for p in prs for x in p} for d in chain):
+                cells = []
+                break
+            used.update(chain)
+            inside = {d for p in comp for d in p} | set(chain)
+            sw = sorted({by[d].pins.get("g") for d in chain if by[d].kind in MOS
+                         and by[d].pins.get("g") not in rails
+                         and all(e.name in chain for e in c.devices if e.pins.get("g") == by[d].pins.get("g"))})
+            cells.append({"group": gi, "pairs": sorted(comp), "chain": chain, "switch": sw[0] if sw else None,
+                          "devices": sorted(inside, key=lambda d: rank.get(d, 0))})
+        if len(cells) < 2:
+            continue
+        cells.sort(key=lambda r: (r["switch"] is not None, str(r["switch"] or ""), min(rank.get(d, 0)
+                                                                                     for d in r["devices"])))
+        return cells
+    return []
+
+
+def apply_replicas(ctx, cells) -> dict:
+    """Round 7 (R2): draw replica cells side by side, one axis each. (1) The pair group that holds them is split into
+    one group per cell (the group's other pairs - the shared loads - go with the first cell, under which the designers
+    draw them), each with its chain as self-symmetric devices; (2) the stages are re-cut so that each cell plus its
+    chain (the first one also with the loads) is one stage, every other device keeping its stage; (3) Z-src is
+    recomputed on the new stages (analysis only). Sets ctx._r7_replicas = the cells' stage ids in drawing order (read
+    by n2s.intent.rule_intent). Returns a report."""
+    from probe.m3.hierarchy import Hierarchy, Unit, zsrc
+    from probe.m3.labels import label_space
+    if not cells:
+        return {}
+    gi = cells[0]["group"]
+    groups = [list(g) for g in (ctx.groups or [])]
+    selfs = {k: list(v) for k, v in (ctx.selfs or {}).items()}
+    cell_pairs = {tuple(sorted(p)) for r in cells for p in r["pairs"]}
+    rest = [tuple(sorted(p)) for p in groups[gi] if tuple(sorted(p)) not in cell_pairs]
+    new_groups, new_selfs = [], {}
+    for k, g in enumerate(groups):
+        if k == gi:
+            continue
+        if k in selfs:
+            new_selfs[len(new_groups)] = selfs[k]
+        new_groups.append(g)
+    chained = {d for r in cells for d in r["chain"]}
+    others = [d for d in selfs.get(gi, []) if d not in chained]
+    first = len(new_groups)
+    for j, r in enumerate(cells):
+        new_selfs[len(new_groups)] = list(r["chain"]) + (others if j == 0 else [])
+        new_groups.append(list(r["pairs"]) + (rest if j == 0 else []))
+    ctx.groups, ctx.selfs = new_groups, new_selfs
+    # stages
+    h = ctx.h
+    owner = {d: j for j, r in enumerate(cells) for d in r["devices"]}
+    for p in rest:
+        for d in p:
+            owner.setdefault(d, 0)
+    parts, cellparts, role_of = [], {j: [] for j in range(len(cells))}, {}
+    for s in h.stage_ids:
+        u = h.units[s]
+        mine = [d for d in u.devices if d not in owner]
+        for d in u.devices:
+            if d in owner:
+                cellparts[owner[d]].append(d)
+                role_of.setdefault(owner[d], u.role)
+        if mine:
+            parts.append((mine, u.role, None))
+    for j in range(len(cells)):
+        if cellparts[j]:
+            parts.append((cellparts[j], role_of.get(j, "other"), j))
+    dk = ctx.rm.res["dk"]
+    kind = {d.name: d.kind for d in ctx.c.devices}
+    raw = []
+    for devs, role, j in parts:
+        devs = sorted(devs, key=lambda d: ctx.rank[d])
+        raw.append((tuple(sorted(str(dk.get(d, "")) for d in devs)), ctx.rank[devs[0]], devs, role, j))
+    raw.sort(key=lambda t: (t[0], t[1]))
+    units, ids, stage_of, rep_ids = {}, [], {}, {}
+    for i, (sig, _, devs, role, j) in enumerate(raw):
+        uid = f"S{i + 1}"
+        units[uid] = Unit(uid, tuple(devs), role, sig, sum(1 for d in devs if kind[d] != "cap"))
+        ids.append(uid)
+        for d in devs:
+            stage_of[d] = uid
+        if j is not None:
+            rep_ids[j] = uid
+    ctx.h = Hierarchy(units=units, stage_ids=ids, relations=h.relations, stage_of=stage_of, kind_of=h.kind_of)
+    ctx._r7_replicas = [rep_ids[j] for j in range(len(cells)) if j in rep_ids]
+    # the cells' devices in drawing order: a leaf holding two of them keeps them side by side (probe.m3.place.leaf_spec)
+    ctx._r7_replica_devs = [tuple(units[rep_ids[j]].devices) for j in range(len(cells)) if j in rep_ids]
+    with ctx.rails_ctx():
+        ctx.z = zsrc(ctx.c, ctx.rm, ctx.st, ctx.groups, ctx.h, ctx.rank, ctx.sroles_nl, use_names=ctx.cfg.use_names)
+        gfree = label_space(ctx.c, "g_free")
+        ctx.eligible = tuple(n for n in gfree if n not in ctx.z.main_path) if ctx.cfg.labels != "g_free_full" \
+            else tuple(gfree)
+    return {"cells": [{k: r[k] for k in ("pairs", "chain", "switch")} for r in cells],
+            "stages": ctx._r7_replicas, "groups": first}
+
+
+__all__ = ["detect", "add_to_context", "unify_axis_groups", "replica_cells", "apply_replicas"]

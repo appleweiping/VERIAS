@@ -55,6 +55,41 @@ def _extent(sch, lay):
     return max(xs) - min(xs) + 1.0, max(ys) - min(ys) + 1.0
 
 
+MOS_LIKE = ("nmos", "pmos", "npn", "pnp")
+
+
+def _composition_centres(lay):
+    """Round 7 (R5, flag aspectglyph): device positions that a gate flip does not move - a transistor at its channel
+    lead (the mean x of its drain / source or collector / emitter pins: the column line), every other device at its
+    centre. A flipped gate moves a transistor's glyph centre by one glyph width, so the centre spread rewarded a flip
+    that widens a tall drawing (the adder's MN1, with a wire loop round the drawing)."""
+    out = {}
+    for d, c in lay.centers.items():
+        p = lay.pins.get(d) or {}
+        lead = [p[r][0] for r in ("d", "s", "c", "e") if r in p]
+        out[d] = (sum(lead) / len(lead), c[1]) if lay.kinds.get(d) in MOS_LIKE and len(lead) >= 2 else c
+    return out
+
+
+def _glyph_extent(sch):
+    """Round 7 (R5): (width, height) of the drawn composition - device, port, label and rail glyphs, every transistor
+    counted with its glyph on both sides of its channel lead (flip-invariant) - without wires (a wire detour never
+    makes a drawing better proportioned) and without the text blocks below it."""
+    xs, ys = [], []
+    for i in sch.insts.values():
+        if i.role in TEXT_ROLES or str(i.role).startswith("text"):
+            continue
+        x0, y0, x1, y1 = i.bbox()
+        if i.role == "device" and str(i.sym.name).lower().startswith(MOS_LIKE):
+            lead = x0 if i.flipH else x1            # the glyph hangs left of its lead unless flipped
+            x0, x1 = lead - (x1 - x0), lead + (x1 - x0)
+        xs += [x0, x1]
+        ys += [y0, y1]
+    if not xs:
+        return 1.0, 1.0
+    return max(xs) - min(xs) + 1.0, max(ys) - min(ys) + 1.0
+
+
 def designer_cost(sch, intent, readability: dict | None = None, c=None) -> dict:
     """Terms and total cost of drawing `sch` (an n2s Schematic read back from the saved file) under `intent`; `c` (the
     circuit) gives net membership for the port-side rule."""
@@ -185,9 +220,17 @@ def designer_cost_layout(lay: Layout, intent, rd: dict, sch=None, net_devices=No
             if T in lay.centers and B_ in lay.centers and lay.centers[T][1] >= lay.centers[B_][1] - tol:
                 flow_miss += 1
                 det.setdefault("flow_violations", []).append([t, b])
-    w, h = _extent(None, lay)
-    if extent and lay.centers and min(w, h) < 0.5 * pitch(lay.centers):
-        w, h = _extent(sch, lay)        # one column / one row of centres: their spread says nothing about the shape
+    if getattr(intent, "aspect_glyph", False):
+        # round 7 (R5): the shape term judges how the devices and pins are composed - transistors at their channel
+        # leads (a gate flip moves nothing) and, for one column / row, the glyph extent without wires
+        cc = _composition_centres(lay)
+        w, h = _extent(None, Layout(centers=cc))
+        if extent and cc and sch is not None and min(w, h) < 0.5 * pitch(cc):
+            w, h = _glyph_extent(sch)
+    else:
+        w, h = _extent(None, lay)
+        if extent and lay.centers and min(w, h) < 0.5 * pitch(lay.centers):
+            w, h = _extent(sch, lay)    # one column / one row of centres: their spread says nothing about the shape
     aspect = max(w / h, h / w)
     terms = {"X": rd.get("crossings", 0), "Lw_sig": lw_sig, "pair_miss": pair_miss, "axis_excess": axis_excess,
              "side_miss": side_miss, "rel_miss": rel_miss, "label_wired": label_wired, "B": rd.get("bends", 0),
