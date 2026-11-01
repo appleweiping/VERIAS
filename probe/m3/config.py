@@ -78,7 +78,13 @@ class ProbeConfig:
     ds_rail: bool = False             # round 7 (generality): failed routed rung redrawn with Repr.ds_rail (D = S tie)
     size_text: bool = False           # round 7 (generality): w / l written as plain numbers shown as written
     quiet_cards: bool = False         # round 7 (generality): type-only .model cards carried by their devices, no box
-    glyphs: bool = False              # round 5: gate / amplifier glyphs for kept cells, switch glyphs for phase-gated MOS
+    # round 7 (latch-side): when every verified candidate has severe text defects, the designer key compares severe
+    # counts in steps of one device text above the pool minimum (the first step includes it), so the designer cost
+    # decides between drawings with similar counts
+    severe_steps: bool = False
+    # round 7 (latch-side): a side-out stage is joined to its driver by name (split nets, each piece wired, one name)
+    side_split: bool = False
+    glyphs: bool = False             # round 5: gate / amplifier glyphs for kept cells, switch glyphs for phase-gated MOS
     mirror_face: bool = False         # round 5 (review 2): a current mirror in one row is drawn as a facing pair
     bend_cap: int = 2
     # LLM components (§3.2): read by the ANCHOR arm only

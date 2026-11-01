@@ -57,7 +57,7 @@ An arm is `<intent>[+flag...]`:
           gatenet                round 7 (rf R7): a gate's coupling / bias passives join its stage; inert devices form a bottom block
           scladder               round 7: a switch / capacitor network without amplifier proposed as a ladder template
                                  (needs the output port off the rails: outnotrail)
-          glyphio                round 7: inverter / NAND / NOR glyphs are gates in the recognizer (inputs read, output
+          glyphio               round 7: inverter / NAND / NOR glyphs are gates in the recognizer (inputs read, output
                                  drives); ports driven by a glyph are outputs, their pin beyond the net on the output side
           logicloop              round 7: gate-only circuits - a latch with delay chains drawn with the chains between its
                                  gates pointing back, the latch halves mirror images (feedback inputs inner), feeders on a
@@ -69,6 +69,17 @@ An arm is `<intent>[+flag...]`:
           sizetext               round 7 (generality): a w / l written as a plain number (sky130 micrometres) shown as written
           quietcards             round 7 (generality): type-only .model cards (PDK polarity cards) carried by their devices, no card box;
                                  legend lines without keys read '<model> (<kind>)'
+          latchside             round 7 (latch-side, comparator rule D): a stage holding a cross-coupled pair and fed by
+                                 another stage only through mirror copies of its diode loads is drawn right of that
+                                 stage on its own axis (not above it by the flow rule); rows stay aligned by flow level;
+                                 the drawing that keeps it (and the side-out stage) beside the driver in one band is
+                                 selected whenever it is as sound as the best one (as replica cells)
+          sidesplit              round 7 (latch-side): a side-out stage (C28: its own input pair, right of its drivers)
+                                 is joined to its driving stage by name - the nets between them are split nets, each
+                                 block's piece wired and named once
+          sevstep                round 7 (latch-side): selection - when every verified candidate has severe text
+                                 defects, severe counts within one device text of the pool minimum tie (steps of one
+                                 device text above it), so the designer cost decides between them
 Each job writes <out>/<cid>__<arm-tag>__s<seed>/{row.json, candidates.json, cand_<idx>.drawio, selected.drawio}; the
 selected candidate is cand_<selected_idx>; selected.drawio (round 5) is the delivered drawing after the final left/right
 mirror decision (before round 5 that mirror was not saved and deliverables were exported from cand_<selected_idx>).
@@ -148,6 +159,8 @@ def job(cid: str, arm: str, seed: int, out: str, inputs: str = "") -> dict:
             ctx._r5_roles = rule_intent(ctx, "r5").port_roles
             ctx._r7_pairs = "pairsizes" in flags   # round 7: canonical sizes, cross-kind drain-node partners
             ctx._r7_loadmirror = "loadmirror" in flags   # round 7: load-mirror-linked stages not stacked
+            ctx._r7_latchside = "latchside" in flags     # round 7 (latch-side): mirror-fed latch right, own axis
+            ctx._r7_sidesplit = "sidesplit" in flags     # round 7 (latch-side): side-out stage joined by name
             add_to_context(ctx)
         if "chainrows" in flags:                # round 7 (R2 prerequisite): rows for the longest vertical chain
             from probe.m3.context import vertical_chain_rows
@@ -229,6 +242,10 @@ def job(cid: str, arm: str, seed: int, out: str, inputs: str = "") -> dict:
         # round 7 (rails-fallback): rail buses cut at other nets' pins; rail-drawing rungs before the all-label fallback
         cfg = replace(cfg, rail_runs="railrun" in flags, rail_tees="railtee" in flags,
                       rail_label_rungs="raillab" in flags, rail_intent="railintent" in flags)
+        if "sevstep" in flags:                  # round 7 (latch-side): severe text counts in steps of one device text
+            cfg = replace(cfg, severe_steps=True)
+        if "sidesplit" in flags:                # round 7 (latch-side): a side-out stage joined to its driver by name
+            cfg = replace(cfg, side_split=True)
         man = json.loads((FV4 / "manifest.json").read_text(encoding="utf-8"))
         row = run_designer_method(ctx, cfg, it, budget=UniqueBudget(**man["budget"]), tag=tag_of(arm),
                                   control_proposals="noctrl" not in flags, intent_proposals="noprop" not in flags,

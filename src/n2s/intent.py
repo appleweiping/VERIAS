@@ -599,6 +599,7 @@ def rule_intent(ctx, conventions: str = "r4") -> Intent:
                        and e.pins.get("d") == d.pins.get("d") for e in devs):
                 return False
         return True
+    latch_side = []                             # round 7 (latch-side, flag latchside): [(latch stage, driver stage)]
     for ag in it.axis_groups:
         srt = sorted(ag, key=lambda s: (mean_row(s), s))
         roles = [rank.get(h.units[s].role) for s in ag]
@@ -607,11 +608,26 @@ def rule_intent(ctx, conventions: str = "r4") -> Intent:
         if conventions == "r5":
             srt = [s for s in srt if not buffer_stage(s)]
         for a, b in zip(srt, srt[1:]):
+            # round 7 (latch-side, comparator rule D): a latch fed only through mirror copies of the other stage's
+            # diode loads is drawn right of that stage on its own axis (below), never above it by the flow rule
+            ld = latch_fed_by_mirrors(ctx, a, b, rails) if getattr(ctx, "_r7_latchside", False) else None
+            if ld is not None:
+                latch_side.append(ld)
+                continue
             if getattr(ctx, "_r7_loadmirror", False) and _load_mirror_linked(ctx, h.units[a].devices,
                                                                               h.units[b].devices):
                 it.repairs.append(f"r7: {a} / {b} joined by a load mirror: side by side, not stacked")
                 continue
             it.relations.append([a, "above", b])
+    for latch, drv in latch_side:               # round 7 (latch-side): own axis group, right of its driver
+        for ag in it.axis_groups:
+            if latch in ag and len(ag) > 1:
+                ag.remove(latch)
+                it.axis_groups.append([latch])
+                break
+        it.relations.append([latch, "right_of", drv])
+        it.repairs.append(f"r7: {latch} (a latch fed through mirror copies of {drv}'s diode loads) right of {drv}, "
+                          f"own axis")
     for a, b in zip(reps, reps[1:]):             # round 7 (R2): replica cells left to right in drawing order
         it.relations.append([a, "left_of", b])
     # round 7 (rf R7): the auxiliary block of inert devices (role 'aux', flag gatenet only) is no core stage
@@ -626,6 +642,11 @@ def rule_intent(ctx, conventions: str = "r4") -> Intent:
         for s in h.stage_ids:
             if s != so and s in core and nets_so & {n for d in h.units[s].devices for n in ctx.by[d].pins.values()}:
                 it.relations.append([so, "right_of", s])
+    if latch_side:
+        # round 7 (latch-side): the stages drawn beside their drivers, as (right, left) - the mirror-fed latch and the
+        # side-out stages - for the selection of the convention drawing (DesignerPool.stages_beside)
+        ctx._r7_side_stages = list(latch_side) + [(r[0], r[2]) for r in it.relations
+                                                  if r[1] == "right_of" and r[0] in side_out]
     sig_in = sorted(n for n, r in it.port_roles.items() if r == "signal_in")
     sig_out = sorted(n for n, r in it.port_roles.items() if r == "signal_out")
     if conventions == "r5":
@@ -657,6 +678,24 @@ def rule_intent(ctx, conventions: str = "r4") -> Intent:
         _logic_block_conventions(c, it, rails)
         if getattr(ctx, "_r7_converge", False):         # round 7 (flag converge): candidate convention (gate pending)
             converging_paths(ctx, it, rails)
+    if side_out and getattr(ctx, "_r7_sidesplit", False):
+        # round 7 (latch-side, flag sidesplit; the official unclocked comparator joins its output buffer to the latch
+        # by the labels Vop / Von): a side-out stage (drawn right of its drivers on its own axis, above) is joined to
+        # them by name - the non-port, non-rail nets it shares with a driving core stage are split nets (each block
+        # wired inside and named once). ctx._r7_split_far = {net: the side-out stage's devices} for the placement.
+        joins = {}
+        for so in side_out:
+            far = frozenset(h.units[so].devices)
+            nets_so = {n for d in far for n in ctx.by[d].pins.values() if n not in rails}
+            for s in h.stage_ids:
+                if s != so and s in core:
+                    for n in nets_so & {n for d in h.units[s].devices for n in ctx.by[d].pins.values()}:
+                        if n not in it.port_roles and n not in it.label_nets:
+                            joins[n] = far
+        if joins:
+            it.split_nets = sorted(set(it.split_nets) | set(joins))
+            ctx._r7_split_far = joins
+            it.repairs.append("r7: side-out stage joined to its driver by name: " + ", ".join(sorted(joins)))
     return it
 
 
@@ -817,6 +856,53 @@ def _load_mirror_linked(ctx, da, db) -> bool:
                     and (is_ref(x) or is_ref(y))):
                 return True
     return False
+
+
+def _mirror_ref(c, d) -> bool:
+    """Round 7: a current-mirror reference - diode-connected, or a cascoded diode (its gate is the drain of a same-kind
+    device whose source is its own drain), as in `_load_mirror_linked`."""
+    if d.pins.get("d") == d.pins.get("g"):
+        return True
+    return any(e is not d and e.kind == d.kind and e.pins.get("d") == d.pins.get("g")
+               and e.pins.get("s") == d.pins.get("d") for e in c.devices)
+
+
+def latch_fed_by_mirrors(ctx, a, b, rails):
+    """Round 7 (latch-side, comparator rule D; the official unclocked comparator draws its decision latch right of the
+    preamplifier, on its own axis, the mirror copies face to face with their diodes): (latch, driver) when one of the
+    two stages holds a cross-coupled pair (two MOS, each gate on the other's drain / source node, not a rail) and gets
+    its inputs from the other stage only through current-mirror copies of that stage's loads - every non-rail net the
+    two stages share is the gate net of a mirror whose reference (`_mirror_ref`) lies in the driver and whose copy
+    (same kind, gate and source) lies in the latch stage. Else None. From the netlist and the stage partition only."""
+    h, by = ctx.h, ctx.by
+
+    def nets(s):
+        return {n for d in h.units[s].devices for n in by[d].pins.values() if n not in rails}
+
+    def mos(s):
+        return [by[d] for d in h.units[s].devices if by[d].kind in ("nmos", "pmos")]
+
+    def latch_pair(s):
+        ms = mos(s)
+        for i, x in enumerate(ms):
+            for y in ms[i + 1:]:
+                gx, gy = x.pins.get("g"), y.pins.get("g")
+                if (gx is not None and gy is not None and gx not in rails and gy not in rails
+                        and gx in (y.pins.get("d"), y.pins.get("s")) and gy in (x.pins.get("d"), x.pins.get("s"))):
+                    return True
+        return False
+    shared = nets(a) & nets(b)
+    if not shared:
+        return None
+    for latch, drv in ((a, b), (b, a)):
+        if not latch_pair(latch):
+            continue
+        gates = {x.pins.get("g") for x in mos(latch) for r in mos(drv)
+                 if x.kind == r.kind and x.pins.get("g") == r.pins.get("g") and x.pins.get("s") == r.pins.get("s")
+                 and _mirror_ref(ctx.c, r) and not _mirror_ref(ctx.c, x)}
+        if shared <= gates:
+            return latch, drv
+    return None
 
 
 def series_stacks(ctx) -> list:

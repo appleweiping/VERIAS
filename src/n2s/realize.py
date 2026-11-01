@@ -913,6 +913,8 @@ def realize(c: Circuit, pl: Placement, st: Structures, label_nets=(), port_nets=
 
     # ---------------------------------------------------------------- split nets (round 6)
     split_toward = {}
+    split_wired = set(getattr(pl, "split_wired", None) or ())     # round 7 (latch-side): see below
+    post_far = []
     # a net joining two drawn blocks (Placement.split_nets = {net: devices of the far block}, n2s.logic_template.
     # block_beside): each far-block pin is named by a label at the pin, the near piece is wired as usual and named
     # once after routing - two pieces joined by name, as the official ALIGN comparator joins its NOR latch to its core
@@ -925,6 +927,21 @@ def realize(c: Circuit, pl: Placement, st: Structures, label_nets=(), port_nets=
                   and t.owner[1] in sch.insts and sch.insts[t.owner[1]].dev in far]
         near_ts = [t for t in ts if t not in far_ts]
         if not far_ts or not near_ts:
+            continue
+        if net in split_wired and len(far_ts) >= 2:
+            # round 7 (latch-side, flag sidesplit; Placement.split_wired): the far block's pins on the net are wired
+            # as one piece of their own and, like the near piece, named once after routing - one name per block, as
+            # the official unclocked comparator joins its output buffer to the latch by Vop / Von - not a label per pin
+            fkey = k_lab(net, 2000)
+            terms[key] = near_ts
+            terms[fkey] = far_ts
+            post_far.append((net, fkey, (sum(t.cell[0] for t in near_ts) / len(near_ts),
+                                         sum(t.cell[1] for t in near_ts) / len(near_ts))))
+            if net not in port_nets:
+                split_toward[net] = (sum(t.cell[0] for t in far_ts) / len(far_ts),
+                                     sum(t.cell[1] for t in far_ts) / len(far_ts))
+                post_name.append(net)
+            sch.meta.setdefault("split_nets", []).append(net)
             continue
         snapshot = set(blocked)
         new = []
@@ -1030,6 +1047,17 @@ def realize(c: Circuit, pl: Placement, st: Structures, label_nets=(), port_nets=
                 continue
             sch.insts.pop(lab_inst.id, None)
         sch.meta.setdefault("unnamed_ports", []).append(net)
+    for net, fkey, toward in post_far:          # round 7 (latch-side): each wired far piece named once, near side
+        if fkey in res.failed or fkey not in terms:
+            continue                            # a failed piece is already named piece by piece above
+        edges = res.net_edges.setdefault(fkey, set())
+        lab = _place_label_near(sch, terms[fkey], edges, net, blocked, avoid(net) | _wire_cells(res), toward=toward)
+        if lab is not None:
+            lt0, lab_inst = lab
+            if connect_to_tree(rt, fkey, lt0, edges, terms[fkey]):
+                continue
+            sch.insts.pop(lab_inst.id, None)
+        sch.meta.setdefault("unnamed_split_pieces", []).append(net)
     if unresolved:
         sch.meta["unresolved"] = sorted(set(unresolved))
 

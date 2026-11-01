@@ -317,7 +317,37 @@ class DesignerPool(UniquePool):
             return (1, 0, 0, float("inf"), float("inf"), c.idx)
         if self.selection == "j":
             return (0, m.get("hard") or 0, m.get("visual_severe") or 0, m.get("K", 0), m.get("S", 0), c.idx)
-        return (0, m.get("hard") or 0, m.get("visual_severe") or 0, self.dco(c)["DCO"], m.get("S", 0), c.idx)
+        sev = m.get("visual_severe") or 0
+        if getattr(self.cfg, "severe_steps", False):     # round 7 (latch-side, flag sevstep)
+            sev = self.severe_step(sev)
+        return (0, m.get("hard") or 0, sev, self.dco(c)["DCO"], m.get("S", 0), c.idx)
+
+    def severe_step(self, sev):
+        """Round 7 (latch-side, flag sevstep; the unclocked comparator: every candidate has 3-18 severe text lines and
+        a 3-line difference - one device's text - outranked every layout difference): when every verified candidate
+        has severe text defects, a count within one device text of the pool minimum ranks as the minimum, larger
+        counts in further steps of one device text. One device text = the most common number of lines of a device's
+        text in the pool's drawings. While some verified candidate is clean the count is returned unchanged."""
+        ver = [x for x in self.cands if x.m.get("verified")]
+        lo = min(((x.m.get("visual_severe") or 0) for x in ver), default=0)
+        if lo <= 0:
+            return sev
+        if sev <= lo:
+            return 0
+        return (sev - lo - 1) // self.device_text_lines(ver)
+
+    def device_text_lines(self, cands) -> int:
+        """Round 7 (latch-side): the most common line count of a device text (name and parameter lines) over the
+        device symbols of the first candidate's drawing (one circuit: the same texts in every candidate); at least 1."""
+        if getattr(self, "_dev_lines", None) is None:
+            cnt = {}
+            for x in cands[:1]:
+                for i in x.ev.sch.insts.values():
+                    if i.role == "device" and i.label:
+                        k = len(str(i.label).split("\n"))
+                        cnt[k] = cnt.get(k, 0) + 1
+            self._dev_lines = max(1, max(sorted(cnt), key=lambda k: cnt[k]) if cnt else 1)
+        return self._dev_lines
 
     def select_designer(self):
         best = min(self.cands, key=self.key)
@@ -340,7 +370,42 @@ class DesignerPool(UniquePool):
                     t = min(conv, key=self.key)
                     if self.key(t)[:3] <= self.key(best)[:3]:
                         return t
+            sides = getattr(self.ctx, "_r7_side_stages", None)
+            if sides:
+                # round 7 (latch-side, flag latchside): as for replica cells - the drawing that keeps a mirror-fed latch
+                # and the side-out stage beside their drivers (same rows, left to right, the intent relations of these
+                # stages kept) wins whenever it is as sound as the best one; a refinement that moves the side-out stage
+                # into a band below keeps 'right_of' by its centroid but costs fewer crossings
+                conv = [c for c in self.cands if c.m.get("verified") and self.stages_beside(c, sides)]
+                if conv:
+                    t = min(conv, key=self.key)
+                    if self.key(t)[:3] <= self.key(best)[:3]:
+                        return t
         return best
+
+    def stages_beside(self, c, pairs) -> bool:
+        """Round 7 (latch-side): for every (right stage, left stage) of `pairs`, in the layout as delivered (as the
+        designer cost sees it), the right stage's devices lie strictly right of the left stage's devices and the two
+        stages share rows (their vertical extents overlap: one band, not stacked); and no intent relation that
+        involves one of these stages is violated."""
+        d = self.dco(c)
+        stages = {s for p in pairs for s in p}
+        if any(r[0] in stages or r[2] in stages for r in (d.get("details") or {}).get("relation_violations", [])):
+            return False
+        lay = self.__dict__.get("_lay", {}).get(c.idx)
+        if lay is None:
+            return False
+        h = self.ctx.h
+        for right, left in pairs:
+            pr = [lay.centers[x.lower()] for x in h.units[right].devices if x.lower() in lay.centers]
+            pl = [lay.centers[x.lower()] for x in h.units[left].devices if x.lower() in lay.centers]
+            if not pr or not pl:
+                return False
+            if not max(p[0] for p in pl) < min(p[0] for p in pr):
+                return False
+            if not (min(p[1] for p in pr) <= max(p[1] for p in pl) and min(p[1] for p in pl) <= max(p[1] for p in pr)):
+                return False
+        return True
 
     def replicas_in_order(self, c, reps) -> bool:
         """Round 7 (R2): every replica cell's devices lie in their own x-range, the ranges left to right in drawing

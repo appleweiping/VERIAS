@@ -1337,6 +1337,14 @@ def placement(ctx, state: PState, cfg):
         # round 7 (R4, biastee): a bias-tee port is a vertical pin above (below) its resistor (Placement.port_updown)
         pl.port_updown = {bias: ("U" if w == "top" else "D") for t, (w, bias) in bias_tees(ctx).items()
                           if t in pl.col}
+    far = getattr(ctx, "_r7_split_far", None) if getattr(cfg, "side_split", False) else None
+    if far:
+        # round 7 (latch-side, flag sidesplit): a side-out stage is joined to its driver by name (n2s.intent: the
+        # nets it shares with its driving stages); realize wires each block's piece and names it once (split_wired)
+        sp = {n: f for n, f in sorted(far.items()) if any(d in pl.col for d in f)}
+        if sp:
+            pl.split_nets = {**(getattr(pl, "split_nets", None) or {}), **sp}
+            pl.split_wired = frozenset(sp)
     return pl, geom, block_of
 
 
