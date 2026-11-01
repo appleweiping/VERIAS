@@ -1,0 +1,220 @@
+"""Round 7 (NSX generality test): the dev-pool pipeline helpers of scripts/r7_nsx/ (no network, no EDA tool needed
+except where marked). Run with N2S_PROFILE=r3 and PYTHONPATH=src:.:scripts (as the acceptance suite)."""
+import json
+import sys
+from pathlib import Path
+
+import pytest
+
+ROOT = Path(__file__).resolve().parents[2]
+R7 = ROOT / "scripts" / "r7_nsx"
+for p in (ROOT / "src", ROOT, ROOT / "scripts", R7):
+    if str(p) not in sys.path:
+        sys.path.insert(0, str(p))
+LOCK = ROOT / "data" / "locked" / "nsx_v1"
+XSCHEM_DEVICES = Path("/root/eda/envs/eda/share/xschem/xschem_library/devices")
+
+P0_ANALOG = "c_e55725e64f16"     # IHP-AnalogAcademy dynamic comparator (NSX-dev P0)
+
+
+def test_blinding_guard_refuses_frame_and_unknown_ids():
+    import r7common as R
+    frame = json.loads((LOCK / "candidates.json").read_text(encoding="utf-8"))["candidates"]
+    with pytest.raises(SystemExit):
+        R.require_p0([frame[0]["id"]])              # a frame cell: refused before anything is read or fetched
+    with pytest.raises(SystemExit):
+        R.require_p0(["c_000000000000"])
+    got = R.require_p0([P0_ANALOG])
+    assert got[P0_ANALOG]["repo"] == "IHP-GmbH/IHP-AnalogAcademy"
+
+
+def test_blinding_guard_refuses_p0_cells_listed_in_the_frame_file():
+    """A P0 drawing that candidates.json lists (as a partner of a human-human ceiling pair) is a listed cell: the
+    task rule forbids opening it, so the guard refuses it although it is in nsx_dev_pool.json."""
+    import re
+    import r7common as R
+    p0 = R.p0_cells()
+    listed = set(re.findall(r"\bc_[0-9a-f]{12}\b", (LOCK / "candidates.json").read_text(encoding="utf-8")))
+    listed_p0 = sorted(listed & set(p0))
+    assert listed_p0                                  # four ceiling partners at the time of writing
+    refused = R.blinding_refusal(listed_p0)
+    assert set(refused) == set(listed_p0)
+    for i in listed_p0:
+        with pytest.raises(SystemExit):
+            R.require_p0([i])
+
+
+def test_p0_and_frame_are_disjoint():
+    import r7common as R
+    listed_ids, listed_files, listed_shas, _ = R._frame_keys()
+    p0 = R.p0_cells()
+    frame = {c["id"] for c in json.loads((LOCK / "candidates.json").read_text(encoding="utf-8"))["candidates"]}
+    assert not set(p0) & frame
+    allowed = {i: c for i, c in p0.items() if i not in listed_ids}
+    own = [(c["repo"], f) for c in allowed.values() for f in c["closure"] if not R.is_pdk_lib_file(c, f["path"])]
+    assert not {(r, f["path"]) for r, f in own} & listed_files
+    assert not {f.get("sha256") for _, f in own} & listed_shas
+    assert not R.blinding_refusal(sorted(allowed))     # the guard refuses exactly the listed P0 cells
+
+
+def test_tcl_hook_scan(tmp_path):
+    import r7common as R
+    cell = {"repo": "o/r", "closure": [{"path": "a/x.sch"}, {"path": "sky130_fd_pr/nfet_01v8.sym"}]}
+    base = tmp_path / "o__r"
+    (base / "a").mkdir(parents=True)
+    (base / "sky130_fd_pr").mkdir(parents=True)
+    (base / "a" / "x.sch").write_text("v {xschem version=3.4.5}\nC {devices/res.sym} 0 0 0 0 {name=R1}\n")
+    (base / "sky130_fd_pr" / "nfet_01v8.sym").write_text("T {tcleval(gm=[ngspice::get_node x])} 0 0 0 0 0.1 0.1 {}\n")
+    s = R.tcl_scan(cell, tmp_path)
+    assert not s["hook"] and len(s["hits"]) == 1 and s["hits"][0]["pdk"]       # PDK-library hook only: allowed
+    (base / "a" / "x.sch").write_text('C {devices/launcher.sym} 0 0 0 0 {tclcommand="exec rm -rf /"}\n')
+    assert R.tcl_scan(cell, tmp_path)["hook"]
+
+
+def test_passive_cards_wrapper_adds_model_cards():
+    from make_inputs import passive_cards_wrapper
+    from n2s.pdk import to_primitive_spice
+    text = ("** sch_path: /x/ota.sch\n**.subckt ota a b vss\n*.iopin a\n"
+            "XM1 a b vss vss sg13_lv_nmos w=1u l=0.13u ng=1 m=1\nXC2 a b cap_cmim w=1e-6 l=1e-6 m=1\n"
+            "XR3 a b vss rppd w=0.5e-6 l=1e-6 m=1 b=0\n**.ends\n.end\n")
+    conv, rep = to_primitive_spice(text)
+    assert ".model cap_cmim" not in conv          # the frozen converter writes MOS polarity cards only (finding F1)
+    conv2, rep2 = passive_cards_wrapper(to_primitive_spice)(text)
+    assert ".model cap_cmim c" in conv2 and ".model rppd r" in conv2
+    assert rep2["diag_passive_cards"] == [".model cap_cmim c", ".model rppd r"]
+
+
+def test_craw_deck_round_trip(tmp_path):
+    """C-raw item -> deck -> load_item gives the same devices, ports (with directions) and rails."""
+    import n2s.datasets as D
+    from make_inputs import deck_text, diff_sig, signature
+    from run_align_deepseek import load_item
+    text = ("** sch_path: /x/ota.sch\n**.subckt ota vdd vin vout vss\n*.iopin vdd\n*.ipin vin\n*.opin vout\n"
+            "*.iopin vss\nXM1 vout vin vss vss sg13_lv_nmos w=1u l=0.13u ng=1 m=1\n"
+            "XM2 vout vout vdd vdd sg13_lv_pmos w=2u l=0.13u ng=1 m=1\nXM3 n1 vin vss vss sg13_lv_nmos w=1u l=1u ng=2 m=1\n"
+            "XM4 n1 n1 vdd vdd sg13_lv_pmos w=2u l=1u ng=1 m=2\n**.ends\n.end\n")
+    from n2s.pdk import to_primitive_spice
+    conv, rep = to_primitive_spice(text, "sg13g2")
+    c = D.load_spice_top(conv, "ota")
+    ports = D.spice_ports(text, top="ota")
+    c.interface.ports = ports
+    item = {"id": "t", "circuit": c, "top_ports": ports, "title": "ota"}
+    cr = D.make_condition(item, "raw", seed=0)
+    deck = tmp_path / "t.sp"
+    deck.write_text(deck_text(cr["circuit"], cr["top_ports"]))
+    back = load_item(deck)["circuit"]
+    assert diff_sig(signature(cr["circuit"]), signature(back)) == []
+    assert [(p.name, p.direction) for p in back.interface.ports] == [("vdd", "inout"), ("vin", "in"),
+                                                                       ("vout", "out"), ("vss", "inout")]
+    assert "* top" == deck.read_text().splitlines()[0] and "ota" not in deck.read_text()   # no title / path leaks
+
+
+def test_ngspice_checker_reads_craw_deck(tmp_path):
+    """scripts/r6_ngspice_check.py side A reads a C-raw deck: one subckt, PDK MOS by model card, PDK passives."""
+    import r6_ngspice_check as R6
+    deck = tmp_path / "t.sp"
+    deck.write_text("* top\n*n2s:version 1\n*.ipin a\n.model sg13_lv_nmos nmos\n.model cap_cmim c\n"
+                    ".subckt top a b vss\nM1 a b vss vss sg13_lv_nmos w=1u l=0.13u ng=1 m=1\n"
+                    "C2 a b cap_cmim w=1e-6 l=2e-6 m=1\n.ends top\n.end\n")
+    s = R6.side_original(deck)
+    kinds = {p.name: (p.kind, p.pol) for p in s["prims"]}
+    assert kinds == {"m1": ("mos", "n"), "c2": ("cap", "")} and not s["unsupported"]
+
+
+@pytest.mark.skipif(not XSCHEM_DEVICES.is_dir(), reason="xschem device library not installed")
+def test_net_islands_label_split(tmp_path):
+    """A net drawn as two wire islands joined only by equal-name labels is a label net; a single island is not."""
+    from annotate_from_sch import net_islands
+    from n2s.eda.xschem_read import read_sch
+    sch = tmp_path / "t.sch"
+    sch.write_text("v {xschem version=3.4.5 file_version=1.2}\nG {}\nK {}\nV {}\nS {}\nE {}\n"
+                   "N 0 -30 0 -60 {lab=a}\nN 100 -30 100 -60 {lab=a}\n"
+                   "C {res.sym} 0 0 0 0 {name=R1 value=1k}\nC {res.sym} 100 0 0 0 {name=R2 value=1k}\n"
+                   "C {lab_pin.sym} 0 -60 0 0 {name=l1 lab=a}\nC {lab_pin.sym} 100 -60 0 0 {name=l2 lab=a}\n"
+                   "N 0 30 100 30 {lab=b}\n")
+    s = read_sch(str(sch), [str(XSCHEM_DEVICES.parent), str(XSCHEM_DEVICES)])
+    isl = net_islands(s)
+    assert isl["a"]["islands"] == 2 and isl["a"]["labels"] == 2
+    pins = s.meta["xschem"]["devices"]["R1"]["pins"]
+    other = next(n for n in pins.values() if n != "a")        # the bottom wire joins R1 and R2 directly
+    assert other == s.meta["xschem"]["devices"]["R2"]["pins"][next(r for r, n in pins.items() if n == other)]
+    assert isl[other]["islands"] == 1 and isl[other]["labels"] == 0
+
+
+def test_ngspice_diag_ignores_only_sky130_lvs_keys():
+    """The diagnostic wrapper drops 'only on the original' issues for the sky130 LVS-dropped keys only."""
+    from types import SimpleNamespace as NS
+    from ngspice_diag import wrap_param_issues
+    issues = ["m1.ad only on the original ('x')", "m1.w 1 vs 2", "m1.foo only on the original (3)",
+              "m1.mult only on the original (4)"]
+    f = wrap_param_issues(lambda a, b: list(issues))
+    sky = NS(model="sky130_fd_pr__nfet_01v8")
+    assert f(sky, sky) == ["m1.w 1 vs 2", "m1.foo only on the original (3)"]
+    ihp = NS(model="sg13_lv_nmos")
+    assert f(ihp, ihp) == issues
+
+
+def test_supply_ports_are_kept_out_of_the_port_side_term(tmp_path):
+    """ALIGN convention: supply / ground pins are not scored by port_side (load_reference reads only pin_stub)."""
+    from n2s.designer_fidelity import load_reference
+    ann = {"circuit": "t", "devices": [{"netlist_name": "M1", "netlist_kind": "nmos", "center": [0, 0]},
+                                       {"netlist_name": "M2", "netlist_kind": "nmos", "center": [100, 0]}],
+           "ports": [{"net": "vin", "anchor": [-50, 0], "drawn_as": "pin_stub"},
+                     {"net": "vdd", "anchor": [50, -80], "drawn_as": "supply_pin_stub"}],
+           "rails": [{"net": "vdd"}], "net_presentation": [], "symmetry": []}
+    deck = tmp_path / "t.sp"
+    deck.write_text("* t\n.model n nmos\n.subckt top vin vdd\nM1 vdd vin 0 0 n\nM2 vdd vdd 0 0 n\n.ends top\n.end\n")
+    p = tmp_path / "t.json"
+    p.write_text(json.dumps(ann))
+    ref = load_reference(p, netlist=deck)
+    assert set(ref.layout.ports) == {"vin"} and set(ref.port_sides) == {"vin"}
+
+
+@pytest.mark.skipif(not Path("/tmp/claude-0/r7/nsx/annotations/c_e55725e64f16.json").exists(),
+                    reason="dev-cell annotations not built on this machine")
+def test_dev_annotation_marks_rail_ports_unscored():
+    a = json.loads(Path("/tmp/claude-0/r7/nsx/annotations/c_e55725e64f16.json").read_text(encoding="utf-8"))
+    rails = {r["net"] for r in a["rails"]}
+    for p in a["ports"]:
+        assert (p["drawn_as"] == "supply_pin_stub") == (p["net"] in rails), p
+        assert p["side"] in ("left", "right", "top", "bottom", "interior")
+
+
+def test_orientation_terms_use_gate_side_and_source_direction():
+    """gate_side / source_toward of the annotation are scored (outside DF); drain / source are matched by net."""
+    from types import SimpleNamespace as NS
+    from layout_fidelity import orientation_terms
+    ref = NS(layout=NS(gate_side={"m1": "left", "m2": "left"}, source_toward={"m1": "down", "m2": "down"}))
+    gen = NS(centers={"m1": (0, 0), "m2": (100, 0)},
+             pins={"m1": {"g": (-20, 0), "d": (20, -30), "s": (20, 30)},       # gate left, source down
+                   "m2": {"g": (120, 0), "d": (120, 30), "s": (120, -30)}})    # gate right, drawn d/s swapped
+    t = orientation_terms(gen, ref, False, drawn_nets={"m1": ("a", "0"), "m2": ("0", "b")},
+                          input_nets={"m1": ("a", "0"), "m2": ("b", "0")})
+    assert t["gate_side_agree"] == 0.5 and t["source_dir_agree"] == 1.0      # m2's source (net 0) is drawn below
+    t = orientation_terms(gen, ref, True, drawn_nets={"m1": ("a", "0"), "m2": ("0", "b")},
+                          input_nets={"m1": ("a", "0"), "m2": ("b", "0")})
+    assert t["gate_side_agree"] == 0.5                                          # mirrored: m2 agrees, m1 not
+    t = orientation_terms(gen, ref, False, drawn_nets={"m1": ("x", "x")}, input_nets={"m1": ("x", "x")})
+    assert t["n_source_dir_skipped"] == 2 and t["source_dir_agree"] is None    # d = s (MOS cap) / unknown: skipped
+
+
+def test_check_craw_finds_conversion_errors():
+    """The independent designer -> C-raw check accepts a faithful conversion and reports injected errors."""
+    from check_craw import check_input
+    sim = ("** sch_path: /x/t.sch\n**.subckt t vin vout gnd\n*.ipin vin\n*.opin vout\n*.iopin gnd\n"
+           "XM3 vout vin gnd gnd sg13_lv_nmos w=1u l=0.13u ng=1 m=1\n"
+           "XR1 vout net1 gnd rppd w=0.5e-6 l=1e-6 m=1 b=0\n**.ends\n.end\n")
+    deck = ("* top\n*n2s:version 1\n*.ipin vin\n*.opin vout\n*.iopin gnd\n.model sg13_lv_nmos nmos\n"
+            ".subckt top vin vout gnd\nM1 vout vin 0 0 sg13_lv_nmos w=1u l=0.13u ng=1 m=1\n"
+            "R2 vout net1 rppd w=0.5e-6 l=1e-6 m=1 b=0 n2s_b=gnd\n.ends top\n.end\n")
+    ren = {"dev": {"M1": "M3", "R2": "R1"}, "net": {"vin": "vin", "vout": "vout", "gnd": "0", "net1": "net1"}}
+    r = check_input(ren, deck, sim)
+    assert r["ok"], r["issues"]
+    assert r["spice_ground_alias"] == ["gnd"]
+    bad = [deck.replace("M1 vout vin 0 0", "M1 vin vout 0 0"),                 # drain / gate exchanged
+           deck.replace("ng=1 m=1\nR2", "ng=2 m=1\nR2"),                        # a parameter changed
+           deck.replace("M1 vout vin 0 0 sg13_lv_nmos", "M1 vout vin 0 0 sg13_lv_pmos"),   # polarity
+           deck.replace("n2s_b=gnd", "n2s_b=vout"),                             # body pin lost / moved
+           deck.replace("*.opin vout", "*.ipin vout")]                          # port direction
+    for b in bad:
+        assert not check_input(ren, b, sim)["ok"], b

@@ -94,3 +94,14 @@ In plain terms:
   round-6 score changes, 0.55 -> 0.75), port-axis narrowed to pairs drawn as mirror images. RF and wireline
   diagnoses saved; workflow r7-implement-rules-b2: packages rf, wireline (worktrees reset to afa2adc first - the
   isolation created them from main).
+- 2026-11-01: NSX pipeline built and reviewed (workflow r7-nsx-tooling; `scripts/r7_nsx/README.md`): pinned PDK
+  symbols fetched and verified, closure files verified against the locked hashes (23/23), xschem netlists equal the
+  locked stage-2 hashes once the local path in line 1 is normalised (7/7 sim, 7/7 LVS), C-raw inputs, references from
+  the designers' .sch (frozen reader, accept screen), designer pictures, an independent C-raw check
+  (`check_craw.py`). On 6 NSX-dev P0 cells (development data): 6/6 certified and re-verified, but framework defects:
+  P1 PDK passives rejected at ingest (76/274 frame cells have one), P2 a port named gnd merged into node 0 (dropped
+  from the drawing), P3 IHP name binding (MM1 vs M1), P4 a MOS with drain = source on a rail breaks routing (all-label
+  fallback, 900 s), P7 sky130 sizes shown as 'w=515m', P8 model cards / empty legend lines as clutter, P5 checker gaps
+  (patch prepared). DF on the dev cells 0.56 (ALIGN 0.70). Blinding: one P0 cell is also the partner of a ceiling pair
+  listed in candidates.json; the guard now refuses every listed id, the cell's outputs are quarantined (not a frame or
+  sample cell; disclosed in GENERALITY_RESULTS.md). Workflow r7-generality-fixes: P1-P5, P7, P8 in the framework.

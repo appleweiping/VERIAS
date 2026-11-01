@@ -1,0 +1,122 @@
+--- a/scripts/r6_ngspice_check.py
++++ b/scripts/r6_ngspice_check.py
+@@ -577,15 +577,17 @@
+     return kind, nodes, vals, ""
+ 
+ 
+-def norm_name(name: str, case_sensitive: bool) -> str:
++def norm_name(name: str, case_sensitive: bool, gnd_alias: bool = False) -> str:
++    if gnd_alias and not case_sensitive and name.lower() == "gnd":
++        return "0"                                   # ngspice reads the SPICE node name gnd as node 0
+     return name if case_sensitive else name.lower()
+ 
+ 
+-def flatten(deck: Deck, top: str):
++def flatten(deck: Deck, top: str, gnd_alias: bool = False):
+     """(ports, [Prim]) of subckt `top`, flattened; nets of instance path p are 'p/net', globals and '0' kept."""
+     sub = deck.subs[top.lower()]
+     cs = deck.case_sensitive
+-    glob = {norm_name(g, cs) for g in deck.globals} | {"0"}
++    glob = {norm_name(g, cs, gnd_alias) for g in deck.globals} | {"0"}
+     prims, unsupported, unresolved = [], [], []
+ 
+     def expand(s: Sub, path: str, netmap: dict, scope: dict, depth: int, mult: float = 1.0):
+@@ -596,7 +598,7 @@
+         local.update({k: v for k, v in s.local_params.items()})
+ 
+         def net(n):
+-            k = norm_name(n, cs)
++            k = norm_name(n, cs, gnd_alias)
+             if k in netmap:
+                 return netmap[k]
+             if k in glob or k.lower() in ("gnd!",):
+@@ -611,7 +613,7 @@
+                 if len(nodes) != len(child.ports):
+                     unsupported.append(f"{full}: {len(nodes)} nodes for {child.name} with {len(child.ports)} ports")
+                     continue
+-                cmap = {norm_name(p, cs): net(n) for p, n in zip(child.ports, nodes)}
++                cmap = {norm_name(p, cs, gnd_alias): net(n) for p, n in zip(child.ports, nodes)}
+                 cscope = dict(deck.params)
+                 for k, v in child.params.items():         # defaults, evaluated in the child's own scope
+                     cscope[k] = v
+@@ -640,8 +642,8 @@
+     scope = dict(deck.params)
+     scope.update(sub.params)
+     ports = list(sub.ports)
+-    expand(sub, "", {norm_name(p, cs): norm_name(p, cs) for p in ports}, scope, 0)
+-    return [norm_name(p, cs) for p in ports], prims, unsupported, unresolved
++    expand(sub, "", {norm_name(p, cs, gnd_alias): norm_name(p, cs, gnd_alias) for p in ports}, scope, 0)
++    return [norm_name(p, cs, gnd_alias) for p in ports], prims, unsupported, unresolved
+ 
+ 
+ def top_subckt(deck: Deck, prefer: str | None = None) -> str | None:
+@@ -879,6 +881,10 @@
+ 
+ 
+ BARE_MASTERS = {"resistor", "capacitor", "inductor", "vsource", "isource", "r", "c", "l"}
++# sky130 MOS symbols: the simulation-mode template parameters that their LVS-mode lvs_format does not write
++# (refine-logs/round3/TOOLCHAIN.md 6.9); the drawing is netlisted in LVS mode, the original deck is a simulation netlist
++SKY130_LVS_DROPPED = {"ad", "as", "pd", "ps", "nrd", "nrs", "sa", "sb", "sd", "mult"}
++SKY130_MOS = re.compile(r"^sky130_fd_pr__[np]fet", re.I)
+ NEUTRAL = {"m": 1.0, "nf": 1.0, "mf": 1.0}        # a parameter at its default may be written or left out
+ 
+ 
+@@ -911,6 +917,8 @@
+                 out.append(f"{a.name}.{k} {ra[k]} vs {rb[k]}")
+         else:
+             v, dial = (ra[k], a.dialect) if k in ra else (rb[k], b.dialect)
++            if k in ra and k in SKY130_LVS_DROPPED and SKY130_MOS.match(a.model) and SKY130_MOS.match(b.model):
++                continue
+             if not (k in NEUTRAL and number(v, dial) == NEUTRAL[k]):
+                 out.append(f"{a.name}.{k} only on {'the original' if k in ra else 'the drawing'} ({v})")
+     return out
+@@ -1047,9 +1055,9 @@
+     top = top_subckt(dk, deck_path.stem)
+     if top is None:
+         raise RuntimeError("no subckt in the original deck")
+-    ports, prims, unsup, unres = flatten(dk, top)
++    ports, prims, unsup, unres = flatten(dk, top, gnd_alias=not dk.case_sensitive)
+     return {"top": top, "ports": ports, "prims": prims, "unsupported": unsup, "unresolved": unres,
+-            "globals": sorted({g.lower() for g in dk.globals} - {"0"})}
++            "globals": sorted({g.lower() for g in dk.globals} - {"0"}), "spice": not dk.case_sensitive}
+ 
+ 
+ def drawing_netlist(drawing: Path, deck_path: Path) -> str:
+@@ -1072,11 +1080,11 @@
+         return _hoist_definitions(run_xschem(bundle, lvs=True))
+ 
+ 
+-def side_netlist(text: str):
++def side_netlist(text: str, gnd_alias: bool = False):
+     dk = read_deck(text)
+     m = re.search(r"(?im)^\s*\.subckt\s+(\S+)", text)
+     top = m.group(1).lower() if m else top_subckt(dk)
+-    ports, prims, unsup, unres = flatten(dk, top)
++    ports, prims, unsup, unres = flatten(dk, top, gnd_alias)
+     return {"top": top, "ports": ports, "prims": prims, "unsupported": unsup, "unresolved": unres,
+             "globals": sorted({g.lower() for g in dk.globals} - {"0"})}
+ 
+@@ -1121,8 +1129,12 @@
+     q = copy.deepcopy(prims)
+     p = rng.choice(q)
+     key = next(iter(p.values))
+-    p.values[key] *= 1.1
+-    out.append((f"scale {p.name}.{key} by 1.1", True, {**side, "prims": q}))
++    if p.values[key]:
++        p.values[key] *= 1.1
++        out.append((f"scale {p.name}.{key} by 1.1", True, {**side, "prims": q}))
++    else:                       # a zero value (a 0 V ammeter) cannot be scaled: move it off zero (same RNG draws)
++        p.values[key] = 0.05
++        out.append((f"set {p.name}.{key} from 0 to 0.05", True, {**side, "prims": q}))
+     # a size parameter changed as written (nfin, w, l, r, c, ...), and a model flavour swapped (nch -> nch_hvt)
+     sized = [j for j, x in enumerate(prims) if any(number(v, x.dialect) for v in x.raw.values())]
+     if sized:
+@@ -1153,7 +1165,7 @@
+     a = side_original(deck)
+     net_b = drawing_netlist(drawing, deck)
+     (work / "drawing_xschem.spice").write_text(net_b, encoding="utf-8")
+-    b = side_netlist(net_b)
++    b = side_netlist(net_b, gnd_alias=a["spice"])    # the alias follows the original deck's dialect
+     rec.update(top_original=a["top"], ports=a["ports"], n_devices=len(a["prims"]),
+                unsupported_original=a["unsupported"], unsupported_drawing=b["unsupported"],
+                unresolved_original=len(a["unresolved"]), unresolved_drawing=len(b["unresolved"]))
