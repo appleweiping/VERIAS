@@ -1,0 +1,141 @@
+{
+ "id": "al_cdb_wl_single_to_differential_converter",
+ "n": 6,
+ "tier": "S",
+ "method": "rules+r5",
+ "mix": "round4-designer",
+ "arm": "rules+r5",
+ "seed_block": 0,
+ "n_stages": 1,
+ "J": 0,
+ "Jp": 0,
+ "G_nr": 0,
+ "X": 0,
+ "Lw": 0,
+ "B": 6,
+ "WL": 1010.0,
+ "area": 224000,
+ "hard": 0,
+ "K": 0,
+ "S": 2.434,
+ "verified": true,
+ "rung": 0,
+ "draw_hash": "1348355c6f9258fc",
+ "label_rollbacks": [],
+ "arr_source": "zsrc",
+ "arr_key": "26b3a13f1668fe9d",
+ "n_blocks": 1,
+ "stage": "arr",
+ "pl_hash": "c2f3cf213a8cc2aa",
+ "labels": [],
+ "n_arr": 3,
+ "n_eval": 16,
+ "n_leafsets": 2,
+ "n_leafspecs": 2,
+ "det_sum": 0.14,
+ "det_max": 0.072,
+ "t_eval_sum": 0.95,
+ "n_computed_engine": 16,
+ "tie_fired": false,
+ "n_tied": 0,
+ "n_tie_set": null,
+ "dir_mirrored": false,
+ "dir_ok": true,
+ "n_refill_dup": 0,
+ "direction_normalization_report": {
+  "requested": false,
+  "applied": false,
+  "reason": "not_required"
+ },
+ "n_refill_short": 0,
+ "n_dup_eval": 0,
+ "pairs_hard_hash": "4f53cda18c2b",
+ "pairs_soft_hash": "4f53cda18c2b",
+ "n_soft_edits": 0,
+ "t_first_verified": 0.271,
+ "constructive_leaves": 0,
+ "unique_target": 24,
+ "n_unique": 16,
+ "budget_status": "attempt_limit",
+ "n_attempts": 256,
+ "selected_idx": 0,
+ "selected_source": "zsrc",
+ "wall": 1.387,
+ "DCO": {
+  "X": 0,
+  "Lw_sig": 0,
+  "pair_miss": 0,
+  "axis_excess": 0,
+  "side_miss": 0,
+  "rel_miss": 0,
+  "label_wired": 0,
+  "B": 6,
+  "aspect": 0.487577639751553,
+  "aspect_raw": 2.988,
+  "DCO": 0.7876,
+  "details": {
+   "signal_labels": [],
+   "wired_label_nets": [],
+   "unmirrored_pairs": [],
+   "split_axes": [],
+   "side_violations": [],
+   "relation_violations": []
+  }
+ },
+ "intent_source": "rules",
+ "compile_report": {
+  "n_blocks": 1,
+  "unclaimed_stages": [],
+  "dropped_relations": [],
+  "arrangements": [
+   "intent_flat"
+  ],
+  "pair_adds": [],
+  "labels": [],
+  "direction_source": "rules"
+ },
+ "n_intent_unique": 0,
+ "cid": "al_cdb_wl_single_to_differential_converter",
+ "seed": 0,
+ "wall_job": 1.41,
+ "intent": {
+  "axis_groups": [],
+  "function": "",
+  "ground": [
+   "vgnd"
+  ],
+  "groups": [
+   {
+    "devices": [
+     "R1",
+     "R0",
+     "R2",
+     "MN0",
+     "MN1",
+     "C0"
+    ],
+    "id": "S1",
+    "name": "other"
+   }
+  ],
+  "label_nets": [],
+  "pairs": [],
+  "port_roles": {
+   "vb": "bias",
+   "vd": "signal_out",
+   "vgnd": "ground",
+   "vin": "signal_in",
+   "vps": "other",
+   "vs": "signal_out"
+  },
+  "port_sides": {
+   "vd": "right",
+   "vin": "left",
+   "vs": "right"
+  },
+  "relations": [],
+  "repairs": [],
+  "source": "rules",
+  "supply": []
+ }
+}

@@ -537,7 +537,14 @@ class _Writer:
                 px, py = inst.pin_xy("t")
                 net = inst.net or inst.label
                 named.add(net)
-                self.label(net, px, py, prefix="ln")
+                if net in required_ports and net not in emitted_ports and not any(
+                        i.role in ("gnd", "vdd", "port") and (i.net or i.label) == net for i in sch.insts.values()):
+                    # round 5: a cell pin drawn only by name labels (no glyph, no port terminal) is still a pin
+                    sym = {"in": "devices/ipin.sym", "out": "devices/opin.sym"}.get(port_dir.get(net), "devices/iopin.sym")
+                    self.label(net, px, py, sym, prefix="p", pin_index=port_order.setdefault(net, len(port_order)))
+                    emitted_ports.add(net)
+                else:
+                    self.label(net, px, py, prefix="ln")
         for hp in (getattr(sch, "hports", None) or {}).values():
             named.add(hp.net)
             self.label(hp.net, hp.x, hp.y, prefix="lh")

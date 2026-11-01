@@ -171,4 +171,10 @@ text is the generation input for each pair. Write the decision per pair into `da
 - 2026-11-01: framework fixes by cause C1-C13 (`refine-logs/round5/REVIEW_1.md`), all behind the `r5` arm flag; acceptance
   suite unchanged (3 pre-existing failures). Glyphs: kept standard cells (`*n2s:keep`, `src/n2s/cell_symbols.py`) drawn
   as NOR/NAND/INV/OTA symbols, phase-gated MOS as switches, passives with substrate / centre-tap pins.
+- 2026-11-01: causes C14-C20 fixed (`REVIEW_1.md`). Final round-5 run on all 39 pairs (`results/round5/run_r5_s0/`):
+  39/39 certified, re-verified from the saved file and independently name-bound (xschem + Netgen; 27 Netgen MATCH, the
+  rest naming-level). Deck for the user's review: `results/round5/ALIGN_review_round5_v1.pptx` (`scripts/r5_make_review_deck.py`).
+  Acceptance suite: the same 3 pre-existing failures; `tests/round4` 24 passed; `tests/round5` 5 passed.
+- NEXT: the user's per-pair review of the deck; then fixes by cause with the same gate (all 39 certified, re-verified,
+  name-bound; no pair worse). Open items in `REVIEW_1.md`.
 

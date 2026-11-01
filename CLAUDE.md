@@ -9,8 +9,9 @@ The user's current request (verbatim in the round-5 handoff) has three parts:
 - Deliver a plain PPT with one slide per pair (netlist | our drawing | official drawing). Iterate with the user's
   manual review until no problem remains.
 
-No new baselines and no paper work for now. Experiments run on the server `n2s-seeta3` (`/root/autodl-tmp/n2s`), not
-locally.
+No new baselines and no paper work for now. Experiments run in the cloud session container (the user shut `n2s-seeta3`
+down on 2026-11-01; setup in `refine-logs/round5/HANDOFF.md` §4b), not on the slow local machine. State of round 5:
+`refine-logs/round5/REVIEW_1.md` (causes fixed, per-pair status), deck `results/round5/ALIGN_review_round5_v1.pptx`.
 
 ## Previous goal (round 4, set 2026-10-18)
 

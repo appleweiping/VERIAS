@@ -1,0 +1,180 @@
+{
+ "id": "al_cdb_lfa_five_transistor_ota_v2",
+ "n": 8,
+ "tier": "S",
+ "method": "rules+r5",
+ "mix": "round4-designer",
+ "arm": "rules+r5",
+ "seed_block": 0,
+ "n_stages": 2,
+ "J": 1,
+ "Jp": 1,
+ "G_nr": 0,
+ "X": 1,
+ "Lw": 0,
+ "B": 11,
+ "WL": 3060.0,
+ "area": 345600,
+ "hard": 0,
+ "K": 1,
+ "S": 6.6056,
+ "verified": true,
+ "rung": 0,
+ "draw_hash": "0235f1f69cd6f7e2",
+ "label_rollbacks": [],
+ "arr_source": "proxy1",
+ "arr_key": "fded0540c8c049f9",
+ "n_blocks": 1,
+ "stage": "move",
+ "pl_hash": "146867d507cf3ffa",
+ "labels": [],
+ "n_arr": 14,
+ "n_eval": 24,
+ "n_leafsets": 6,
+ "n_leafspecs": 10,
+ "det_sum": 0.562,
+ "det_max": 0.085,
+ "t_eval_sum": 3.14,
+ "n_computed_engine": 24,
+ "tie_fired": false,
+ "n_tied": 0,
+ "n_tie_set": null,
+ "dir_mirrored": true,
+ "dir_ok": true,
+ "n_refill_dup": 0,
+ "direction_normalization_report": {
+  "requested": true,
+  "applied": true,
+  "electrical_verified": true,
+  "before": {
+   "visual_severe": 0,
+   "visual_warnings": 0,
+   "visual_details": []
+  },
+  "after": {
+   "visual_severe": 0,
+   "visual_warnings": 0,
+   "visual_details": []
+  },
+  "regressions": [],
+  "before_sha256": "0235f1f69cd6f7e2ef7d8764c7ee0f3912c1c1d6ad06712a8ff7035d0558355c",
+  "after_sha256": "8528db844b9107e1a44ec96928445152463f9700ef86be1812500ce20b4e27a9",
+  "reason": "accepted"
+ },
+ "n_refill_short": 0,
+ "n_dup_eval": 0,
+ "pairs_hard_hash": "8b403228954d",
+ "pairs_soft_hash": "4f53cda18c2b",
+ "n_soft_edits": 0,
+ "t_first_verified": 0.537,
+ "constructive_leaves": 0,
+ "unique_target": 24,
+ "n_unique": 24,
+ "budget_status": "target_reached",
+ "n_attempts": 52,
+ "selected_idx": 4,
+ "selected_source": "move:bmirror",
+ "wall": 4.557,
+ "DCO": {
+  "X": 1,
+  "Lw_sig": 0,
+  "pair_miss": 0,
+  "axis_excess": 0,
+  "side_miss": 0,
+  "rel_miss": 0,
+  "label_wired": 0,
+  "B": 11,
+  "aspect": 0.0,
+  "aspect_raw": 1.561,
+  "DCO": 1.55,
+  "details": {
+   "signal_labels": [],
+   "wired_label_nets": [],
+   "unmirrored_pairs": [],
+   "split_axes": [],
+   "side_violations": [],
+   "relation_violations": []
+  }
+ },
+ "intent_source": "rules",
+ "compile_report": {
+  "n_blocks": 2,
+  "unclaimed_stages": [],
+  "dropped_relations": [],
+  "arrangements": [
+   "intent_flat"
+  ],
+  "pair_adds": [],
+  "labels": [],
+  "direction_source": "zsrc"
+ },
+ "n_intent_unique": 1,
+ "cid": "al_cdb_lfa_five_transistor_ota_v2",
+ "seed": 0,
+ "wall_job": 4.6,
+ "intent": {
+  "axis_groups": [
+   [
+    "S1"
+   ]
+  ],
+  "function": "",
+  "ground": [
+   "0"
+  ],
+  "groups": [
+   {
+    "devices": [
+     "m2",
+     "m3",
+     "c1",
+     "m4",
+     "m0",
+     "m1"
+    ],
+    "id": "S1",
+    "name": "input"
+   },
+   {
+    "devices": [
+     "m5",
+     "i5"
+    ],
+    "id": "S2",
+    "name": "bias"
+   }
+  ],
+  "label_nets": [],
+  "pairs": [
+   [
+    "m0",
+    "m3"
+   ],
+   [
+    "m1",
+    "m2"
+   ]
+  ],
+  "port_roles": {
+   "net15": "other",
+   "net17": "other",
+   "vdd": "supply",
+   "vout": "signal_out"
+  },
+  "port_sides": {
+   "vout": "right"
+  },
+  "relations": [
+   [
+    "S2",
+    "left_of",
+    "S1"
+   ]
+  ],
+  "repairs": [],
+  "source": "rules",
+  "supply": [
+   "vdd"
+  ]
+ }
+}
