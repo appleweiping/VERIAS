@@ -287,6 +287,7 @@ class DesignerPool(UniquePool):
                 if xs and xt and sum(xs) / len(xs) > sum(xt) / len(xt):
                     lay = mirror_layout(lay)
             rd = {"crossings": c.m.get("X", 0), "bends": c.m.get("B", 0)}
+            self.__dict__.setdefault("_lay", {})[c.idx] = lay      # round 7 (R2): the layout as delivered
             self._dco[c.idx] = designer_cost_layout(lay, self.intent, rd, c.ev.sch, self.nets,
                                                     port_labels=self.conventions == "r5",
                                                     extent=self.conventions == "r5",
@@ -311,7 +312,32 @@ class DesignerPool(UniquePool):
                 t = min(cells, key=self.key)
                 if self.key(t)[:3] <= self.key(best)[:3]:
                     return t
+            reps = getattr(self.ctx, "_r7_replica_devs", None)
+            if reps:
+                # round 7 (R2, flag replicas): as for primitive cells - replica cells drawn by their convention (side
+                # by side, in drawing order, as delivered) win whenever that drawing is as sound as the best one; the
+                # bus crossings of the side-by-side order otherwise lose to interleaved or reordered cells
+                conv = [c for c in self.cands if c.m.get("verified") and self.replicas_in_order(c, reps)]
+                if conv:
+                    t = min(conv, key=self.key)
+                    if self.key(t)[:3] <= self.key(best)[:3]:
+                        return t
         return best
+
+    def replicas_in_order(self, c, reps) -> bool:
+        """Round 7 (R2): every replica cell's devices lie in their own x-range, the ranges left to right in drawing
+        order, in the layout as delivered (after the left / right decision the designer cost uses)."""
+        self.dco(c)
+        lay = self.__dict__.get("_lay", {}).get(c.idx)
+        if lay is None:
+            return False
+        spans = []
+        for rd in reps:
+            xs = [lay.centers[d.lower()][0] for d in rd if d.lower() in lay.centers]
+            if not xs:
+                return False
+            spans.append((min(xs), max(xs)))
+        return all(a[1] < b[0] for a, b in zip(spans, spans[1:]))
 
 
 def _template_attempts(pool, ctx, comp):

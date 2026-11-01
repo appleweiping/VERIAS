@@ -108,6 +108,29 @@ def test_compose_keeps_replica_order_after_a_block_swap():
         assert xs == sorted(xs), (a.order, xs)
 
 
+def test_replicas_in_order_selection_check():
+    """The selection rule's convention check: replica cells in their own x-ranges, left to right in drawing order."""
+    from n2s.designer_fidelity import Layout
+    from probe.m3.designer_search import DesignerPool
+
+    class Pool:                                       # the two attributes the check reads
+        def __init__(self, lay):
+            self._lay = {0: lay}
+
+        def dco(self, c):
+            return {}
+
+    class Cand:
+        idx = 0
+    reps = [("A1", "A2"), ("B1", "B2")]
+    side_by_side = Layout(centers={"a1": (0, 0), "a2": (100, 0), "b1": (200, 0), "b2": (300, 0)})
+    interleaved = Layout(centers={"a1": (0, 0), "a2": (250, 0), "b1": (200, 0), "b2": (300, 0)})
+    reversed_ = Layout(centers={"a1": (200, 0), "a2": (300, 0), "b1": (0, 0), "b2": (100, 0)})
+    assert DesignerPool.replicas_in_order(Pool(side_by_side), Cand(), reps)
+    assert not DesignerPool.replicas_in_order(Pool(interleaved), Cand(), reps)
+    assert not DesignerPool.replicas_in_order(Pool(reversed_), Cand(), reps)
+
+
 @need
 def test_vertical_chain_rows_only_on_the_vgas():
     from probe.m3.context import vertical_chain_rows
