@@ -150,7 +150,10 @@ def detect_pdk(models):
 
 # ----------------------------------------------------------------------------------------------- converter (probe engine)
 _LETTER = {"nmos": "M", "pmos": "M", "res": "R", "cap": "C", "diode": "D", "npn": "Q", "pnp": "Q", "ind": "L"}
-_MODEL_CARD = {"nmos": "nmos", "pmos": "pmos", "npn": "npn", "pnp": "pnp"}
+# round 7 (generality): converted PDK resistors / capacitors / inductors get a `.model <m> r|c|l` card too. Their
+# lines keep the PDK model word (`C2 a b cap_cmim w=.. l=..`), which SPICE (and the strict front end) reads only as a
+# defined model; without the card every NSX cell with a PDK passive was rejected at ingest (76/274 frame cells).
+_MODEL_CARD = {"nmos": "nmos", "pmos": "pmos", "npn": "npn", "pnp": "pnp", "res": "r", "cap": "c", "ind": "l"}
 _NCORE = {"nmos": 4, "pmos": 4, "res": 2, "cap": 2, "diode": 2, "npn": 3, "pnp": 3, "ind": 2}
 
 
@@ -217,7 +220,9 @@ def to_primitive_spice(text: str, pdk: str | None = None) -> tuple:
     round-2 parser reads (METHOD_V3 §6.1 probe engine). Returns (spice_text, report).
 
     - `XM1 d g s b sky130_fd_pr__nfet_01v8 L=.. W=..` -> `M1 d g s b sky130_fd_pr__nfet_01v8 L=.. W=..` plus one
-      `.model <name> nmos|pmos|npn|pnp` card per primitive model, so polarity never depends on a name heuristic;
+      `.model <name> nmos|pmos|npn|pnp` card per primitive model, so polarity never depends on a name heuristic
+      (round 7: and `.model <name> r|c|l` for resistors / capacitors / inductors, whose PDK model word SPICE reads
+      only as a defined model);
     - the instance name is the drawing's name (spiceprefix removed); a name that does not start with the primitive's
       letter gets it prepended, and `report['name_map']` maps every converted name back to the drawing name;
     - pins beyond the primitive's core terminals (resistor/capacitor/diode body, BJT substrate) are not connectivity

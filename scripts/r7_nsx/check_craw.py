@@ -240,18 +240,21 @@ def check_drawing(ren: dict, sim_text: str, draw_lvs: str, draw_sim: str) -> dic
     missing = sorted(set(S["devices"]) - seen)
     if missing:
         issues.append(f"designer instances missing from the drawing: {missing}")
-    dports = [p.lower() for p in L["ports"]]
+    # round 7 (generality): the SPICE ground alias on the drawing's port names too (a drawing keeps the port 'gnd')
+    dports = {spice_net(p): p.lower() for p in L["ports"]}
+    qdirs = {k.lower(): v for k, v in Q["dirs"].items()}
     port_issues = []
     for p in S["ports"]:
         f = spice_net((ren.get("net") or {}).get(p, p))
         if f not in dports:
             port_issues.append(f"designer port {p} is not a port of the drawing (framework net {f})")
             continue
-        if nm.fwd.get(spice_net(p), f) != f:
-            port_issues.append(f"designer port {p} binds to {nm.fwd.get(spice_net(p))}, drawing port is {f}")
-        dq = Q["dirs"].get(f) or Q["dirs"].get(f.upper())
+        g = dports[f]
+        if nm.fwd.get(spice_net(p), g) != g:
+            port_issues.append(f"designer port {p} binds to {nm.fwd.get(spice_net(p))}, drawing port is {g}")
+        dq = qdirs.get(g)
         if dq and S["dirs"].get(p) and dq != S["dirs"][p]:
-            port_issues.append(f"port {p}: designer direction {S['dirs'][p]} vs drawing {dq} (as {f})")
+            port_issues.append(f"port {p}: designer direction {S['dirs'][p]} vs drawing {dq} (as {g})")
     return {"ok": not issues and not port_issues, "connectivity_ok": not issues, "issues": issues,
             "port_issues": port_issues, "n_instances": len(L["devices"]), "nets_bound": len(nm.fwd)}
 

@@ -105,13 +105,55 @@ class Plan:
     group: dict = field(default_factory=dict)       # dev -> (kind, model label | None)
     legend: dict = field(default_factory=dict)      # (kind, model label | None) -> {key: Canon}
     legend_model: dict = field(default_factory=dict)  # (kind, model label | None) -> Canon | None
+    size_text: bool = False                         # round 7 (generality): plain-number w / l shown as written
+    bare_colon: bool = True                         # round 7 (generality): False = a key-less legend line has no ':'
 
 
-def display_plan(c, policy: str = "dl", dialect: str | None = None) -> Plan:
+# round 7 (generality): w / l written as a plain number carry the deck's own length unit (sky130 decks give W=0.515
+# in micrometres, the PDK models scale by 1e-6); SPICE units would show 'w=515m', which reads as millimetres
+SIZE_TEXT_KEYS = frozenset({"w", "l"})
+_PLAIN_NUMBER = re.compile(r"[+-]?(?:\d+\.\d*|\.\d+|\d+)")
+
+
+# round 7 (generality, Repr.quiet_cards): `.model` type word -> the device kind it declares
+CARD_KIND = {"nmos": "nmos", "pmos": "pmos", "npn": "npn", "pnp": "pnp", "r": "res", "res": "res", "c": "cap",
+             "cap": "cap", "l": "ind", "ind": "ind", "d": "diode"}
+
+
+def type_only_cards(c) -> dict:
+    """{model name: type} of the circuit's type-only `.model` cards (no parameter, no level: `.model sg13_lv_nmos nmos`,
+    the PDK converter's polarity cards) whose type declares the kind of every device of that model (>= 1 device).
+    Such a card says nothing the drawing does not show: each of those devices shows its model (on the device or as its
+    legend line's header) and its kind (the symbol). Round 7 (generality, Repr.quiet_cards): such cards are carried
+    by the devices (attribute n2s_model_type) instead of a directives box line."""
+    out = {}
+    for name, m in (getattr(c, "models", None) or {}).items():
+        if getattr(m, "params_raw", None) or getattr(m, "params", None) or getattr(m, "level", None) is not None:
+            continue
+        kind = CARD_KIND.get(str(getattr(m, "type", "") or "").lower())
+        users = [d for d in c.devices if str(getattr(d.model, "text", d.model) or "").strip().lower()
+                 == str(name).lower()]
+        if kind and users and all(d.kind == kind for d in users):
+            out[str(name)] = str(m.type)
+    return out
+
+
+def shown_value(key, val: Canon, size_text: bool = False) -> str:
+    """One value as the drawing shows it: S.display_value, except (size_text) a w / l written as a plain number,
+    which is shown as written (the display grammar reads both spellings as the same number)."""
+    if size_text and key in SIZE_TEXT_KEYS and val.kind == "num" and val.value is not None:
+        t = (val.text or "").strip()
+        if _PLAIN_NUMBER.fullmatch(t):
+            return t
+    return S.display_value(val)
+
+
+def display_plan(c, policy: str = "dl", dialect: str | None = None, *, size_text: bool = False,
+                 bare_colon: bool = True) -> Plan:
     if policy not in TEXT_POLICIES:
         raise ValueError(f"unknown text policy {policy!r}; known {TEXT_POLICIES}")
     d0 = _dialect(c, dialect)
-    p = Plan(policy, d0)
+    p = Plan(policy, d0, size_text=size_text, bare_colon=bare_colon)
     for dev in c.devices:
         d = getattr(dev, "dialect", None) or d0
         prm = S.canon_params(dev, d, c=c)
@@ -178,8 +220,8 @@ def shown_keys(c, policy: str = "dl", dialect: str | None = None) -> dict:
 
 
 # ================================================================================================ rendering
-def _token(key, val: Canon, kind: str, refs: dict) -> str:
-    v = S.display_value(val)
+def _token(key, val: Canon, kind: str, refs: dict, size_text: bool = False) -> str:
+    v = shown_value(key, val, size_text)
     if key == "model":
         return f"model={val.text.strip()}" if kind in VALUE_KINDS else val.text.strip()
     if key == "value" and kind in VALUE_KINDS:
@@ -213,7 +255,7 @@ def _device_tokens(name: str, p: Plan) -> list:
         if key == "model":
             toks.append(_token("model", p.model[name], kind, refs))
         else:
-            toks.append(_token(key, p.params[name][key], kind, refs))
+            toks.append(_token(key, p.params[name][key], kind, refs, p.size_text))
     if kind in ("cccs", "ccvs") and refs.get("ctrl") and "value" not in p.shown.get(name, []):
         toks.append(f"I({refs['ctrl']})")
     if kind == "coupling" and refs.get("l"):
@@ -245,14 +287,17 @@ def legend_lines(c, plan: Plan | None = None, dialect: str | None = None) -> lis
     out = []
     for g in sorted(p.legend, key=lambda g: (g[0], g[1] or "")):
         m = p.legend_model.get(g)
-        toks = [f"{k}={S.display_value(p.legend[g][k])}" for k in _order(p.legend[g])]
-        out.append(((m.text.strip() + " ") if m is not None else "") + f"({g[0]}):" + ("" if not toks else " " + " ".join(toks)))
+        toks = [f"{k}={shown_value(k, p.legend[g][k], p.size_text)}" for k in _order(p.legend[g])]
+        # round 7 (generality): without keys the line names the model only ('sg13_lv_nmos (nmos)'), no bare colon
+        colon = ":" if toks or p.bare_colon else ""
+        out.append(((m.text.strip() + " ") if m is not None else "") + f"({g[0]}){colon}" + ("" if not toks else " " + " ".join(toks)))
     return out + [LEGEND_FOOTER] if out else []
 
 
 # ================================================================================================ parsing (display grammar)
 _F_RE = re.compile(r"^(.*?)[" + DOT + r"*]?I\(([^)]+)\)$")
-_LEG_RE = re.compile(r"^(?:(\S+)\s+)?\(([A-Za-z][\w:]*)\):\s*(.*)$")
+# round 7 (generality): a legend line without keys may omit the colon ('sg13_lv_nmos (nmos)'; Repr.quiet_cards)
+_LEG_RE = re.compile(r"^(?:(\S+)\s+)?\(([A-Za-z][\w:]*)\)(?::\s*(.*)|\s*)$")
 _HIDDEN_RE = re.compile(r"^\(\+(\d+)\)$")
 
 
@@ -341,7 +386,7 @@ def parse_legend(lines: list, dialect: str = "spice") -> dict:
             continue
         model = _fold(m.group(1), dialect) if m.group(1) else None
         prm = {}
-        for tok in m.group(3).split():
+        for tok in (m.group(3) or "").split():
             if "=" in tok:
                 k, v = tok.split("=", 1)
                 prm[k.lower()] = _dcanon(v, dialect)
@@ -846,6 +891,8 @@ def visibility_report(c, scene: Scene, policy: str = "dl", dialect: str | None =
             if key in p.shown[n]:
                 tok = _token(key, p.params[n][key], kind, refs).split(" ")[0]
                 li = _line_of(cell.lines, tok)
+                if li is None:                              # round 7 (generality): a size shown as written
+                    li = _line_of(cell.lines, _token(key, p.params[n][key], kind, refs, True).split(" ")[0])
                 if li is None:                              # wrapped differently: the line of any rendered part
                     li = next((i for i, ln in enumerate(cell.lines) if tok in ln), None)
                 items.append(lc[li] if li is not None and li < len(lc) else None)

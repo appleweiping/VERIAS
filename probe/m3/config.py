@@ -75,6 +75,9 @@ class ProbeConfig:
     sc_ladder: bool = False           # round 7: switch / capacitor network without amplifier drawn as a ladder template
     glyph_ports: bool = False         # round 7 (glyphio): a port driven only by a gate glyph leaves beyond its net
     gate_flip: bool = False           # round 7 (logicloop / converge): gate glyphs follow the placement's flips
+    ds_rail: bool = False             # round 7 (generality): failed routed rung redrawn with Repr.ds_rail (D = S tie)
+    size_text: bool = False           # round 7 (generality): w / l written as plain numbers shown as written
+    quiet_cards: bool = False         # round 7 (generality): type-only .model cards carried by their devices, no box
     glyphs: bool = False              # round 5: gate / amplifier glyphs for kept cells, switch glyphs for phase-gated MOS
     mirror_face: bool = False         # round 5 (review 2): a current mirror in one row is drawn as a facing pair
     bend_cap: int = 2

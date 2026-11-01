@@ -772,6 +772,30 @@ def parse_directive_lines(lines: list, dialect: str = "spice", typed: bool = Fal
     return out
 
 
+def _carried_cards(carried: list, models: dict, issues: list):
+    """Round 7 (generality, Repr.quiet_cards): type-only `.model <m> <type>` cards that the drawn devices of model m
+    carry (attribute n2s_model_type) instead of a directives-box line. The card is what the drawing shows: every such
+    device shows its model and its symbol shows the kind the type declares. A type that contradicts a device's drawn
+    kind, or two types for one model, is a VisibleTextMismatch; a card the box defines itself is kept from the box.
+    carried: [(model, type, drawn kind, cell)]; adds to `models` in place."""
+    from .display import CARD_KIND
+    from .netlist import ModelCard
+    have = {str(k).lower() for k in models}
+    by = {}
+    for m, t, kind, cell in carried:
+        by.setdefault(m, []).append((t, kind, cell))
+    for m, lst in sorted(by.items()):
+        types = {t.lower() for t, _, _ in lst}
+        bad = [cell for t, kind, cell in lst if CARD_KIND.get(t.lower()) != kind]
+        if not m or len(types) != 1 or bad:
+            issues.append(_issue("VisibleTextMismatch", ref=f"model {m}", cell=(bad or [lst[0][2]])[0],
+                                 detail=f"devices carry the card types {sorted(types)} for model {m!r}, drawn as "
+                                        f"{sorted({k for _, k, _ in lst})}"))
+            continue
+        if m.lower() not in have:
+            models[m] = ModelCard(name=m, type=lst[0][0], level=None, params_raw={})
+
+
 # ============================================================================================ round-3 extractor
 _P_RE = re.compile(r"^n2s_p_(.+)$")
 _V_RE = re.compile(r"^n2s_v_(.+)$")
@@ -916,6 +940,7 @@ def extract(sch: Schematic, name="extracted", *, cfg=None, naming: str | None = 
 
     devices, vis_text, cells = [], {}, {}
     used = {}
+    carried = []
     for dd in dc.devices:
         rec = _record(dd, dd.cell, env, dialect, typed, issues)
         nm = dd.name or dd.cell
@@ -944,6 +969,10 @@ def extract(sch: Schematic, name="extracted", *, cfg=None, naming: str | None = 
         devices.append(d)
         vis_text[nm] = list(dd.text_lines)
         cells[nm] = dd.cell
+        if dd.hidden.get("n2s_model_type"):          # round 7 (generality): a type-only card carried by the device
+            carried.append((str(dd.hidden.get("n2s_model") or dd.model or "").strip(),
+                            str(dd.hidden["n2s_model_type"]), dd.kind, dd.cell))
+    _carried_cards(carried, cards["models"], issues)
     for kname, ls, kval in cards["couplings"]:
         if typed:
             from .semantics import canon_value

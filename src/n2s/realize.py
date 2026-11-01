@@ -118,14 +118,20 @@ def device_attrs(d, c=None) -> dict:
     return a
 
 
-def text_plan(c, cfg):
+def text_plan(c, cfg, rep=None):
     """One display plan per circuit (display.display_plan, WP-B/FE1) under text_policy 'dl'; None otherwise or when the
-    display module has no plans."""
+    display module has no plans. rep (round 7, generality): the representation in force (Repr.size_text,
+    Repr.quiet_cards change spellings only; the display grammar reads them back to the same data)."""
     if cfg.text_policy != "dl":
         return None
     from . import display
     fn = getattr(display, "display_plan", None)
-    return fn(c, "dl") if fn is not None else None
+    if fn is None:
+        return None
+    if getattr(rep, "size_text", False) or getattr(rep, "quiet_cards", False):
+        return fn(c, "dl", size_text=bool(getattr(rep, "size_text", False)),
+                  bare_colon=not getattr(rep, "quiet_cards", False))
+    return fn(c, "dl")
 
 
 def text_pitch(texts):
@@ -421,7 +427,7 @@ def realize(c: Circuit, pl: Placement, st: Structures, label_nets=(), port_nets=
         sch.meta.update(writer=cfg.writer, profile="r3")
     rs = _Rails(c, cfg)
     rails = rs.r2
-    plan = text_plan(c, cfg)
+    plan = text_plan(c, cfg, rep)
     planned = rs.planned(c, rail_labels) if cfg.bulk_rule == "implied_bulk" else None
     on_pins = _bulk_on_pins(c) if cfg.bulk_rule == "implied_bulk" else None
     texts = {d.name: _device_text(d, c, cfg, plan) for d in c.devices if d.pins}
@@ -595,9 +601,21 @@ def realize(c: Circuit, pl: Placement, st: Structures, label_nets=(), port_nets=
     for t, net in rail_jobs:
         own = t.owner[1] if isinstance(t.owner, tuple) and len(t.owner) > 2 else None
         tied.setdefault((own, net), []).append(t)
+    kind_of = {d.name: d.kind for d in drawn}
+
+    def _ds_on_rail(iid, ts):
+        # round 7 (generality, Repr.ds_rail): a MOS whose drain AND source sit on this rail (a dummy 'M9 0 0 0 sub',
+        # a MOS decoupling capacitor d = s = b = vdd) is tied too, with its gate / bulk wired elsewhere as usual: its
+        # drain glyph rarely fits beside the source's, and the pin left without one fell to an unconnected wire piece,
+        # so every routed rung failed and the whole drawing became the all-label fallback
+        inst = sch.insts[iid]
+        roles = {inst.pin_map.get(t.owner[2], t.owner[2]) for t in ts}
+        return kind_of.get(inst.dev) in ("nmos", "pmos") and {"d", "s"} <= roles
+
     tied = {k: ts for k, ts in tied.items()
             if k[0] is not None and len(ts) >= 2 and sch.insts[k[0]].role == "device"
-            and len(ts) == len(sch.insts[k[0]].pin_map)}
+            and (len(ts) == len(sch.insts[k[0]].pin_map)
+                 or (getattr(rep, "ds_rail", False) and _ds_on_rail(k[0], ts)))}
     if tied and getattr(rep, "rail_bus", False):
         ids = {id(t) for ts in tied.values() for t in ts}
         rail_jobs = [(t, n) for t, n in rail_jobs if id(t) not in ids]
@@ -1049,7 +1067,7 @@ def realize(c: Circuit, pl: Placement, st: Structures, label_nets=(), port_nets=
 
     # ---------------------------------------------------------------- text blocks outside the routed area
     if cfg.text_policy == "dl" or rs.legend:
-        _text_blocks(sch, c, cfg, rs, plan)
+        _text_blocks(sch, c, cfg, rs, plan, rep)
     if cfg.profile == "r3":
         _refine_device_text(sch)
     return sch
@@ -1838,13 +1856,16 @@ def _legend_lines(c, plan=None):
     return out
 
 
-def _directive_lines(c):
+def _directive_lines(c, skip_models=()):
     """C1 / C2 cards as SPICE statements (re-parsed by the front end): .param, .model, .global, .option / .temp,
-    K couplings, then the kept-verbatim statements in file order."""
+    K couplings, then the kept-verbatim statements in file order. skip_models (round 7, generality): models whose
+    type-only card the devices carry (Repr.quiet_cards)."""
     out = []
     for name, v in (c.params or {}).items():
         out.append(f".param {name}={_ctext(v)}")
     for name, m in (c.models or {}).items():
+        if name in skip_models:
+            continue
         raw = getattr(m, "params_raw", None) or {}
         body = " ".join(f"{k}={v}" for k, v in raw.items())
         typ = getattr(m, "type", "") or ""
@@ -1886,9 +1907,21 @@ def _text_box_inst(iid, role, lines, x, y):
     return Inst(id=iid, sym=Symbol(f"text_{role}", w, h, {}, []), x=x, y=y, label="\n".join(lines), role=role)
 
 
-def _text_blocks(sch, c, cfg, rs, plan=None):
+def _text_blocks(sch, c, cfg, rs, plan=None, rep=None):
     """Legend, railspec alias cells and the directives box, stacked below the routed drawing (outside every routing
-    and label cell, so they never change the routing)."""
+    and label cell, so they never change the routing). rep.quiet_cards (round 7, generality): type-only `.model`
+    cards (display.type_only_cards) leave the directives box; every device of such a model carries the card's type
+    (attribute n2s_model_type, read back by extract)."""
+    quiet = {}
+    if cfg.text_policy == "dl" and getattr(rep, "quiet_cards", False):
+        from .display import type_only_cards
+        quiet = type_only_cards(c)
+        low = {k.lower(): t for k, t in quiet.items()}
+        for d in c.devices:
+            t = low.get(str(getattr(d.model, "text", d.model) or "").strip().lower())
+            inst = sch.insts.get(f"dev_{d.name}")
+            if t is not None and inst is not None:
+                inst.attrs["n2s_model_type"] = t
     x0, y0, x1, y1 = sch.bounds()
     for inst in sch.insts.values():
         lb = _label_box(inst)
@@ -1908,7 +1941,7 @@ def _text_blocks(sch, c, cfg, rs, plan=None):
     for i, leg in enumerate(rs.legend):
         blocks.append((f"alias{i + 1}", "alias", [str(leg)]))
     if cfg.text_policy == "dl":
-        lines = _directive_lines(c)
+        lines = _directive_lines(c, quiet)
         if lines:
             blocks.append(("directives", "directives", lines))
     for iid, role, lines in blocks:

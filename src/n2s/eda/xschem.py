@@ -103,7 +103,7 @@ PDK_LIBS = {
     "sky130A": dict(prefix="sky130_fd_pr__", symdir="sky130_fd_pr", head="@spiceprefix@name @pinlist sky130_fd_pr__@model",
                     spiceprefix="X", attr_case={"l": "L", "w": "W"}),
     "ihp-sg13g2": dict(prefix="", symdir="sg13g2_pr", head="@spiceprefix@name @pinlist @model", spiceprefix="X",
-                       attr_case={}),
+                       attr_case={}, lvs_as_format=True),     # round 7 (generality): see _Writer._pdk_device
 }
 PDK_MOS_PINS = {"d": (20, -30), "g": (-20, 0), "s": (20, 30), "b": (20, 0)}
 PDK_PMOS_PINS = {"d": (20, 30), "g": (-20, 0), "s": (20, -30), "b": (20, 0)}
@@ -454,6 +454,12 @@ class _Writer:
             props[an] = v
             fmt += f" {k}=@{an}"
         props["format"] = fmt
+        if info.get("lvs_as_format"):
+            # round 7 (generality): IHP's own lvs_format is 'M@name @pinlist @model w=@w l=@l ng=@ng m=@m', so the LVS
+            # netlist named the drawn M1 'MM1' and the name-bound check failed on every IHP drawing (Netgen MATCH);
+            # the LVS line is the drawn device's own line (its name, pins, model, keys). sky130's lvs_format names the
+            # device as drawn (@spiceprefix@name) and is kept.
+            props["lvs_format"] = fmt
         self.stats["pdk"] += 1
         self.stats["pdk_used"] = lib
         self.place(symfile, rot, flip, x0, y0, props)

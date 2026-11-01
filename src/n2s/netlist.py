@@ -712,15 +712,28 @@ def parse_top(text: str, name: str, *, top: str | None = None, **kw) -> Circuit:
     keep = kw.pop("keep_cells", None)
     keep = keep_cells_of(text) if keep is None else set(keep)
     c = parse_netlist(text, name, flatten=False, **kw)
+    aliases = dict(getattr(c.interface, "aliases", None) or {})
+    pin_dirs = c.meta.get("pin_dirs", {})
     if top is None and c.devices:
         flat = _flatten_r3(c, allow_blackbox=allow_bb, strict=strict, legacy_sep="_", keep_cells=keep) \
             if c.subckts else c
+        # round 7 (generality): top-level devices with ports declared by xschem's '**.subckt' comment / pin directives
+        dt = (c.meta.get("declared_top") or {}).get("ports")
+        written = list(dt) if dt else list(pin_dirs)
+        kept = _keep_ground_port(flat, written, aliases)
+        if kept is not None:
+            ports = written if dt else [p for p in written if p in set(flat.nets())]
+            flat.interface = _declared_interface(ports, flat, pin_dirs, c.dialect)
+            _kept_ground_iface(flat.interface, kept, aliases)
     else:
         cell = _choose_top(c, name, top)
         holder = _holder_for(c, cell, name)
         flat = _flatten_r3(holder, allow_blackbox=allow_bb, strict=strict, legacy_sep="_", keep_cells=keep)
         flat.ports = list(cell.ports)
-        flat.interface = _declared_interface(cell.ports, flat, c.meta.get("pin_dirs", {}), c.dialect)
+        kept = _keep_ground_port(flat, cell.__dict__.get("_ports_written") or flat.ports, aliases)
+        flat.interface = _declared_interface(flat.ports, flat, pin_dirs, c.dialect)
+        if kept is not None:
+            _kept_ground_iface(flat.interface, kept, aliases)
         # Selecting a subcircuit as the top expands its body directly, without an X instance for expand() to mark.
         # Keep the original definition for hierarchy/source provenance, but classify it as already represented by
         # the flattened devices. Undrawn/blackbox definitions still participate in the circuit-card contract.
@@ -728,6 +741,33 @@ def parse_top(text: str, name: str, *, top: str | None = None, **kw) -> Circuit:
     if profile == "r3":
         to_canon(flat)
     return flat
+
+
+def _keep_ground_port(flat: Circuit, written, aliases: dict) -> str | None:
+    """Round 7 (generality): a declared port of the top cell spelled as the dialect's ground alias (xschem's `gnd`
+    port, `GND`) keeps its name. SPICE still reads it as node 0 - every pin on 0 or on another alias spelling joins
+    it, as in ngspice - but the net is named, drawn and netlisted as the declared port (typed ground by its name,
+    with its direction). Before, the alias turned the port into node 0: it vanished from the drawing and lost its
+    direction (Netgen PIN_MISMATCH 'gnd' vs '0'). Renames node 0 of the flattened top in place; returns the kept
+    name (the first such port in declared order) or None. Decks without such a port are unchanged."""
+    kept = next((p for p in written or () if aliases.get(p) == "0"), None)
+    if kept is None:
+        return None
+    for d in flat.devices:
+        d.pins = {r: (kept if n == "0" else n) for r, n in d.pins.items()}
+        if (d.refs or {}).get("v_nodes"):
+            d.refs["v_nodes"] = [kept if n == "0" else n for n in d.refs["v_nodes"]]
+    flat.ports = [kept if p == "0" else p for p in flat.ports]
+    if isinstance(getattr(flat, "net_origin", None), dict) and "0" in flat.net_origin:
+        flat.net_origin[kept] = flat.net_origin.pop("0")
+    return kept
+
+
+def _kept_ground_iface(iface: Interface, kept: str, aliases: dict):
+    """The interface of a top whose ground port kept its name (_keep_ground_port): ground = that net, the parser's
+    alias record points to it."""
+    iface.ground = kept
+    iface.aliases = {a: kept for a, t in aliases.items() if t == "0" and a != kept}
 
 
 def _choose_top(c: Circuit, name: str, top: str | None):
@@ -1433,6 +1473,7 @@ class _Deck:
 
         top.ports, canon_top = scope_canon(top.ports, top.devices)
         for cell in self.cells.values():
+            cell.__dict__["_ports_written"] = list(cell.ports)     # round 7 (generality): see parse_top
             cell.ports, _ = scope_canon(cell.ports, cell.devices)
         gl = set()
         for g in self.globals_:

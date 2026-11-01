@@ -805,6 +805,25 @@ def _card_text_lines(c) -> list:
     return sorted(S.norm_card_text(x) for x in lines if x.strip())
 
 
+def _without_carried_cards(src, doc):
+    """Round 7 (generality, Repr.quiet_cards): the source without the type-only `.model` cards that the drawing's
+    devices carry (n2s_model_type, see extract._carried_cards): those cards are not lines of the directives box.
+    Unchanged (the same object) when no device carries one."""
+    import copy
+
+    from .display import type_only_cards
+    carried = {}
+    for c in doc.cells:
+        if c.page == 0 and c.attrs.get("n2s_model_type") and c.attrs.get("n2s_model"):
+            carried[str(c.attrs["n2s_model"]).strip().lower()] = str(c.attrs["n2s_model_type"]).lower()
+    if not carried:
+        return src
+    drop = {m for m, t in type_only_cards(src).items() if carried.get(m.lower()) == t.lower()}
+    out = copy.copy(src)
+    out.models = {k: v for k, v in (src.models or {}).items() if k not in drop}
+    return out
+
+
 def _check_legend_and_directives(doc, d_circ, src, policy, issues):
     """S == D for the legend cell (I1 'distinguish + legend') and part C for the directives box (its statements
     against the source's cards and testbench, as normalized text)."""
@@ -825,7 +844,7 @@ def _check_legend_and_directives(doc, d_circ, src, policy, issues):
         elif role == "directives" and src is not None:
             text = c.attrs.get("n2s_text") or "\n".join(c.lines())
             got = sorted(S.norm_card_text(x) for x in text.splitlines() if x.strip() and not x.strip().startswith("*"))
-            want = _card_text_lines(src)
+            want = _card_text_lines(_without_carried_cards(src, doc))
             if got != want:
                 missing = sorted(set(want) - set(got))
                 extra = sorted(set(got) - set(want))

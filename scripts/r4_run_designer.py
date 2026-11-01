@@ -64,6 +64,11 @@ An arm is `<intent>[+flag...]`:
                                  spine, gate supply pins as named stubs (n2s.logic_template.layout_loops)
           converge               round 7: two input paths converging on one output stage - output stage in the centre,
                                  the second path mirrored (right to left), gate glyphs facing their load (needs glyphio)
+          dsrail                 round 7 (generality): a routed rung that fails is redrawn with every MOS whose drain and source sit on one rail
+                                 (dummy, MOS capacitor) tied to one rail glyph, before the next rung (a repair: verified drawings unchanged)
+          sizetext               round 7 (generality): a w / l written as a plain number (sky130 micrometres) shown as written
+          quietcards             round 7 (generality): type-only .model cards (PDK polarity cards) carried by their devices, no card box;
+                                 legend lines without keys read '<model> (<kind>)'
 Each job writes <out>/<cid>__<arm-tag>__s<seed>/{row.json, candidates.json, cand_<idx>.drawio, selected.drawio}; the
 selected candidate is cand_<selected_idx>; selected.drawio (round 5) is the delivered drawing after the final left/right
 mirror decision (before round 5 that mirror was not saved and deliverables were exported from cand_<selected_idx>).
@@ -216,6 +221,9 @@ def job(cid: str, arm: str, seed: int, out: str, inputs: str = "") -> dict:
                       stage_row="stagerow" in flags,          # round 7 (rf R2): candidate convention (gate pending)
                       quad="quad" in flags,                   # round 7 (rf R4): candidate convention (gate pending)
                       sc_ladder="scladder" in flags,          # round 7: ladder template (rule D b; gate pending)
+                      ds_rail="dsrail" in flags,              # round 7 (generality): D = S rail tie as a rung repair
+                      size_text="sizetext" in flags,          # round 7 (generality): plain-number w / l as written
+                      quiet_cards="quietcards" in flags,      # round 7 (generality): no box for type-only cards
                       port_tap=(r5 and "noporttap" not in flags) or "porttap" in flags,
                       body_source="bodysource" in flags)       # round 6: candidate convention (gate pending)
         # round 7 (rails-fallback): rail buses cut at other nets' pins; rail-drawing rungs before the all-label fallback

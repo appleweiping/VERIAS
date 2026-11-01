@@ -127,6 +127,17 @@ class Repr:
     # round 7 (flags logicloop / converge): an inverter / NAND / NOR glyph follows the placement's flipH / flipV (a
     # gate pointing left towards the gate it drives, the lower gate of a latch upside down); False = never mirrored
     gate_flip: bool = False
+    # round 7 (generality): a MOS whose drain and source sit on one rail net (a dummy, a MOS decoupling capacitor) is
+    # tied to ONE rail glyph like a device whose every pin is on the rail (round 5); gate / bulk elsewhere stay wired.
+    # The probe engine uses it to repair a routed rung that failed without it (probe.m3.drawing.draw, flag dsrail)
+    ds_rail: bool = False
+    # round 7 (generality): a w / l written as a plain number (sky130 micrometres, 'W=0.515') is shown as written, not
+    # in SPICE units ('w=515m' reads as millimetres); every other value keeps its SPICE-unit spelling
+    size_text: bool = False
+    # round 7 (generality): a type-only `.model <m> nmos|pmos|r|c|...` card (the PDK converter's polarity cards) is not
+    # repeated in the directives box: the drawn devices of that model carry it (each shows the model, its symbol the
+    # kind); a legend line of a model without family-constant keys reads '<model> (<kind>)', without a bare colon
+    quiet_cards: bool = False
     pitch_ladder: bool = True       # agent.PITCH_LADDER retries
     # Round 2 draws every signal net as labels in the last ladder rungs (agent._realize_intent); I5's factorial cells
     # switch it off explicitly to keep L controlled. Default True = round-2 behaviour (I5 §5.3 lists False as the

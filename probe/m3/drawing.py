@@ -103,6 +103,7 @@ def draw(ctx, pl, labels=frozenset(), cfg=None):
     gate = getattr(cfg, "gate", "strict")
     route_kw = {"rrr_iters": int(getattr(cfg, "rrr_iters", 4))}
     realize_kw = {}
+    ds_kw = None
     if getattr(cfg, "production", False):
         from n2s.config import profile
         ecfg = profile("r3").replace(containers="off")
@@ -128,12 +129,20 @@ def draw(ctx, pl, labels=frozenset(), cfg=None):
             rep["glyph_ports"] = True
         if getattr(cfg, "gate_flip", False):                  # round 7 (logicloop / converge): gate glyph flips
             rep["gate_flip"] = True
+        for k in ("size_text", "quiet_cards"):                # round 7 (generality): see n2s.config.Repr
+            if getattr(cfg, k, False):
+                rep[k] = True
         if getattr(cfg, "glyphs", False):                     # round 5: gate / amplifier / switch glyphs
             rep["cell_glyphs"] = True
             rep["switches"] = True
         if rep:
             ecfg = ecfg.replace(representation=rep)
         realize_kw["cfg"] = ecfg
+        # round 7 (generality, flag dsrail): a routed rung that fails is realized once more with Repr.ds_rail (a MOS
+        # whose drain and source sit on one rail tied to ONE rail glyph) before the next rung. A repair, not a
+        # convention: every drawing that verifies without the tie stays as it was (the ALIGN mixer's dummies)
+        if getattr(cfg, "ds_rail", False) and has_ds_rail(ctx):
+            ds_kw = {**realize_kw, "cfg": ecfg.replace(representation={**rep, "ds_rail": True})}
     with rail_context(ctx.rm.supply, ctx.rm.ground), _patched(cfg):
         ladder = PITCH_LADDER[:1] if getattr(cfg, "rung0", False) else PITCH_LADDER
         sch = text = None
@@ -146,6 +155,12 @@ def draw(ctx, pl, labels=frozenset(), cfg=None):
             if ok:
                 return sch, k, True, text
             had_bus.append(bool(sch.meta.get("rail_buses")))
+            if ds_kw is not None:
+                sch_t = realize(ctx.c, pl, ctx.st, label_nets=set(labels), pitch=pitch, route_kw=route_kw, **ds_kw)
+                sch_t.meta.update(writer="object", profile="r3")
+                ok, text_t = verify(ctx, sch_t, gate)
+                if ok:
+                    return sch_t, k, True, text_t
         if getattr(cfg, "rung0", False):
             return sch, 0, False, text
         found = _rail_rungs(ctx, pl, labels, cfg, gate, route_kw, realize_kw, had_bus)    # round 7 (rails-fallback)
@@ -162,6 +177,14 @@ def draw(ctx, pl, labels=frozenset(), cfg=None):
             if ok:
                 return sch2, len(PITCH_LADDER) + k, True, text2
         return last[0], len(PITCH_LADDER) + 2, False, last[1]
+
+
+def has_ds_rail(ctx) -> bool:
+    """Round 7 (generality): the circuit has a MOS whose drain and source sit on one rail net of the role map (a dummy
+    'M9 0 0 0 sub', a MOS decoupling capacitor d = s = b = vdd), the case Repr.ds_rail ties to one rail glyph."""
+    rails = set(ctx.rm.supply) | set(ctx.rm.ground)
+    return any(d.kind in ("nmos", "pmos") and d.pins.get("d") == d.pins.get("s") and d.pins.get("d") in rails
+               for d in ctx.c.devices)
 
 
 def g_nr(ctx, sch) -> int:

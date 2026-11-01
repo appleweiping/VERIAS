@@ -367,3 +367,46 @@ was changed, no commit.
   designer_fidelity were not among the changed files).
 - Not part of this pipeline: `scripts/r7_nsx/draw_r7.py` (the lead's sampler for the test sample).
 - Disk: `/tmp/claude-0/r7/nsx` holds about 32 MB.
+
+## Round 7 (generality): the framework fixes for P1-P8 (2026-11-01, after this review)
+
+Fixed in the framework by cause, never per cell (code comments `round 7 (generality)`; tests
+`tests/round7/test_round7_generality.py`). No flag where the old behaviour was simply wrong (a rejected valid netlist,
+a dropped port, a wrong instance name); the presentation fixes are flags of `scripts/r4_run_designer.py`.
+
+| problem | fix | where | flag |
+|---|---|---|---|
+| P1 PDK R/C/L rejected at ingest | the converter writes `.model <m> r\|c\|l` for converted passives (as `nmos\|pmos` for MOS) | `src/n2s/wpi/pdk.py` `_MODEL_CARD` | none |
+| P2 declared port `gnd` became node 0 | a declared port of the top cell spelled as the dialect's ground alias keeps its name; every pin on 0 / another alias spelling joins it (one node, as in ngspice), typed ground by name, direction kept; sub-cell ports and undeclared `gnd` nets keep the alias | `src/n2s/netlist.py` `parse_top`, `_keep_ground_port` | none |
+| P3 IHP drawings not name-bound (`MM1`) | IHP MOS instances get `lvs_format` = their own `format` (drawn name, pins, model, keys); sky130's `lvs_format` already names the device as drawn and is kept | `src/n2s/eda/xschem.py` `_pdk_device` | none |
+| P4 D = S on one rail -> all-label fallback | a MOS whose drain and source sit on one rail is tied to ONE rail glyph (round-5 C26 rule extended; gate / bulk elsewhere wired as usual), used as a repair: a routed rung that fails is redrawn with the tie before the next rung, so a drawing that verifies without it is unchanged | `src/n2s/realize.py` (tied rail jobs, `Repr.ds_rail`), `probe/m3/drawing.py` (`draw`, `has_ds_rail`) | `dsrail` |
+| P5 checker | `r6_ngspice_check.proposed.patch` applied to `scripts/r6_ngspice_check.py`; ALIGN 55/55 EQUIVALENT, 973/973 mutants as expected (identical mutant lists) | `scripts/r6_ngspice_check.py` | - |
+| P7 sky130 `w=515m` | a w / l written as a plain number is shown as written (`w=0.515`); exponent / suffix forms and all other values keep SPICE units; the visibility check finds either spelling | `src/n2s/display.py` `shown_value`, `Repr.size_text` | `sizetext` |
+| P8 card box, `model (kind):` lines | type-only `.model` cards whose type is the kind of every device of the model leave the directives box; those devices carry the type (`n2s_model_type`, read back by `extract._carried_cards`, checked against the drawn kind; `reverify` compares the box with the source minus the carried cards); a key-less legend line reads `<model> (<kind>)` | `display.type_only_cards`, `realize._text_blocks`, `extract`, `reverify` | `quietcards` |
+
+Not fixed (report): P6 (PDK passives drawn with generic symbols and the body pin as `n2s_b=` text; PDK MOS drawn as
+M-cards with polarity cards, so the drawing's own netlist simulates with generic models only) - the converter turns
+X-called PDK primitives into SPICE primitives by design; a fix means keeping the X form through the strict front end's
+PDK registry (body pins as real pins). P9 (the frozen reader's greedy mirror-pair rule) is a reference caveat. Netgen
+on a sky130 drawing now reports MATCH_PROPERTY_ERRORS instead of PIN_MISMATCH: the original deck is a simulation
+netlist (ad as pd ps nrd nrs sa sb sd mult), the drawing is netlisted in LVS mode by sky130's own `lvs_format` - the
+Netgen counterpart of P5a, in the generic Netgen setup of `scripts/oracles/netgen_lvs.py` (not changed).
+
+Checks (2026-11-01, one generator worker on a loaded 4-CPU container; outputs in `/tmp/claude-0/r7/gen_f59/`):
+- NSX-dev P0, 6 cells, the README pipeline. Before = afa2adc, arm BASE (`rules+r5+facelock+portaxis+refmirror+
+  pairsizes+loadmirror+flowmiss+axispair`), the inputs above; after = this commit, BASE+`dsrail+sizetext+quietcards`,
+  inputs and annotations rebuilt (`gen_f59/nsx/`). Ingest by the frozen loader 4/6 -> 6/6 (no diagnostic input);
+  certified + re-verified 6/6 -> 6/6; name-bound 1/6 -> 6/6; Netgen MATCH 3/6 -> 5/6 (the sky130 cell:
+  MATCH_PROPERTY_ERRORS, see above; before: 3 x PIN_MISMATCH); ngspice EQUIVALENT 3/6 (r6 as it was) -> 6/6, mutants
+  108/108 (patched r6; the patched r6 on the before drawings: 6/6, 108/108); C-raw = designer 6/6, drawing maps back
+  6/6 with ports 5/6 -> 6/6; rung 5 (all-label fallback, 900 s budget) 2/6 -> 0/6 (928 s -> 86 s, 951 s -> 835 s
+  under load, 24 unique candidates instead of 5-6); DF mean 0.560 -> 0.552 (c_e55725e64f16 0.61 -> 0.45: the same
+  BASE arm on the rebuilt input gives the same drawing, i.e. the gnd naming changed the search's tie-breaks;
+  c_797634c4047f 0.48 -> 0.53, c_e93952bb6c34 0.49 -> 0.55; the others unchanged).
+- ALIGN, arm BASE on the 18 pairs with a touched feature (PDK-style passives with model words; key-less legend lines;
+  plain-number values; the mixer's D = S dummies; no ALIGN deck has a declared ground-alias port, a type-only card or
+  a PDK MOS) + 8 others: 26/26 deliverables byte-identical to `gate_g1` after normalizing `n2s_src` (the input path),
+  26/26 certified, DF identical, ngspice 26/26, 454/454. The parser reads all 55 ALIGN decks identically (devices,
+  pins, models, parameters, ports, rails). BASE + the three flags on the 12 pairs where a flag can act: 12/12
+  certified, ngspice 12/12, 216/216, DF identical; the 11 legend pairs differ only by the legend's colons, the mixer is
+  byte-identical (the dsrail repair is not triggered: its drawing verifies without the tie).

@@ -78,10 +78,11 @@ def test_passive_cards_wrapper_adds_model_cards():
             "XM1 a b vss vss sg13_lv_nmos w=1u l=0.13u ng=1 m=1\nXC2 a b cap_cmim w=1e-6 l=1e-6 m=1\n"
             "XR3 a b vss rppd w=0.5e-6 l=1e-6 m=1 b=0\n**.ends\n.end\n")
     conv, rep = to_primitive_spice(text)
-    assert ".model cap_cmim" not in conv          # the frozen converter writes MOS polarity cards only (finding F1)
+    # round 7 (generality, P1 fixed in n2s.wpi.pdk): the converter itself writes the passive cards, so the diagnostic
+    # wrapper finds nothing left to add (before the fix: MOS polarity cards only, finding F1)
+    assert ".model cap_cmim c" in conv and ".model rppd r" in conv
     conv2, rep2 = passive_cards_wrapper(to_primitive_spice)(text)
-    assert ".model cap_cmim c" in conv2 and ".model rppd r" in conv2
-    assert rep2["diag_passive_cards"] == [".model cap_cmim c", ".model rppd r"]
+    assert conv2 == conv and "diag_passive_cards" not in rep2
 
 
 def test_craw_deck_round_trip(tmp_path):

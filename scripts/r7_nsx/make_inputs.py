@@ -157,7 +157,8 @@ def net_map(back_c, dev: dict, sim_text: str, pdk: str, ports_designer: list) ->
             return
         prev = bwd.setdefault(b, a)
         if prev != a:
-            if b == "0" and {prev.lower(), a.lower()} <= {"gnd", "0"}:
+            # round 7 (generality): the framework keeps a declared ground port's name (gnd), not only node 0
+            if b.lower() in ("0", "gnd") and {prev.lower(), a.lower()} <= {"gnd", "0"}:
                 merged.update((prev, a))
             else:
                 issues.append(f"{why}: designer {a} -> {b} conflicts with {a}->{fwd.get(a)} / {bwd.get(b)}<-{b}")
