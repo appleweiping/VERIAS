@@ -154,3 +154,11 @@ In plain terms:
   mutants), all-label fallback 2/6 -> 0/6, runtime 928 / 951 s -> 86 / 835 s; DF 0.56 -> 0.55. ALIGN: byte-identical
   under BASE; patched checker 55/55, 973/973. P6 (PDK symbols / X-form in the drawing's own netlist) not done.
   R7_FLAGS += dsrail, sizetext, quietcards. 140 round-5/6/7 tests pass.
+- 2026-11-01: independent review of the generality fixes: P1, P3, P5, P7, P8 ok; P2 ok as code (gnd drawn as a named
+  ground glyph; its direction is not drawn - the "ports map back" check takes directions from the input deck; the
+  c_e55725e64f16 DF drop 0.61 -> 0.45 is a P2 effect: the gnd glyphs need room for their text); P4 dsrail defect: a
+  tie glyph the router could not reach stays in the drawing unattached (c_e93952bb6c34; the ALIGN mixer's round-5 tie
+  has the same failure in two unselected candidates); the 2/6 -> 0/6 fallback gain is one cell from P2 and one from
+  P4; the dev cells' ngspice gain comes from the checker patch. Workflow r7-generality-followup: remove unrouted tie
+  glyphs, a general check that makes a drawing with an unattached rail glyph lose, P2 edge cases (.GLOBAL GND, two
+  alias ports), sky130 Netgen simulation-only properties, check_craw alias, README corrections.
