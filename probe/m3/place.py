@@ -62,9 +62,13 @@ class LeafSpec:
     # round 6: a device alone on one side of a net is stacked in one column with its ONLY same-kind series partner on
     # the other side (an input transistor above its latch transistor, even with reset switches on the same node)
     series_cols: bool = field(default=False, repr=False)
+    # round 7: a cross-coupled pair (each gate on the other's drain / source node) of an axis group is pulled towards
+    # the axis (the latch of a comparator / sense amplifier drawn innermost, its cross wires short)
+    xc_inner: bool = field(default=False, repr=False)
 
     def key(self, cid: str) -> str:
-        extra = (("inv_cols",) if self.inv_cols else ()) + (("series_cols",) if self.series_cols else ())
+        extra = (("inv_cols",) if self.inv_cols else ()) + (("series_cols",) if self.series_cols else ()) + \
+                (("xc_inner",) if self.xc_inner else ())
         return hashlib.sha256(repr((cid, self) + extra).encode()).hexdigest()[:20]
 
 
@@ -109,6 +113,17 @@ def witness(spec: LeafSpec):
             col[d] = k
             k += 1
     return {d: 0 for d in spec.members}, col
+
+
+def cross_coupled(da, db) -> bool:
+    """Two MOS whose gates sit on each other's drain / source node (not a rail): a latch pair."""
+    from n2s.netlist import is_ground, is_supply
+    if da.kind not in ("nmos", "pmos") or db.kind not in ("nmos", "pmos"):
+        return False
+
+    def on(g, dev):
+        return g is not None and not (is_ground(g) or is_supply(g)) and g in (dev.pins.get("d"), dev.pins.get("s"))
+    return on(da.pins.get("g"), db) and on(db.pins.get("g"), da)
 
 
 def _build(ctx, spec: LeafSpec, R):
@@ -204,6 +219,25 @@ def _build(ctx, spec: LeafSpec, R):
                 m.AddAbsEquality(ds, x[a] + x[b] - A)
                 cost.append(W_SYM * dr)
                 cost.append(W_SYM * ds)
+    if spec.xc_inner:
+        for grp in spec.groups:
+            for a, b in grp:
+                if cross_coupled(by[a], by[b]):
+                    dd = m.NewIntVar(0, C, "")
+                    m.AddAbsEquality(dd, x[a] - x[b])
+                    cost.append(W_STACK * dd)
+                    # the two orders of a cross-coupled pair cost the same wire length (each member touches both
+                    # nodes); designers put each member on the side of its own drain node: a light pull towards the
+                    # other devices whose drain / source is on that node decides the tie
+                    for u in (a, b):
+                        dn = by[u].pins.get("d")
+                        if dn is None or is_ground(dn) or is_supply(dn):
+                            continue
+                        for v in names:
+                            if v not in (a, b) and dn in (by[v].pins.get("d"), by[v].pins.get("s")):
+                                t = m.NewIntVar(0, C, "")
+                                m.AddAbsEquality(t, x[u] - x[v])
+                                cost.append(t)
     for gi, d in spec.selfs:
         if gi in axes and d in x:
             dv = m.NewIntVar(0, 4 * C, "")
@@ -427,7 +461,8 @@ def leaf_spec(ctx, members, pairs, seed, col_mode="free", prec=(), budget=None, 
                     prec=tuple(prec), col_mode=col_mode, levels=lv, seed=seed,
                     budget=budget if budget is not None else leaf_budget(len(mem)), noorder=noorder,
                     norailrow=norailrow, inv_cols=bool(cfg and getattr(cfg, "inv_cols", False)),
-                    series_cols=bool(cfg and getattr(cfg, "series_cols", False)))
+                    series_cols=bool(cfg and getattr(cfg, "series_cols", False)),
+                    xc_inner=bool(cfg and getattr(cfg, "xc_inner", False)))
 
 
 # --------------------------------------------------------------------------------------------- placement state

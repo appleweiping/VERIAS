@@ -275,6 +275,8 @@ class DesignerPool(UniquePool):
             vote = side_mirror_vote(lay, self.intent) if self.conventions == "r5" else 0
             if vote and has_directional_glyphs(c.ev.sch):
                 vote = -1                     # delivered as drawn (glyphs are never mirrored)
+            if getattr(c, "source", "") == "template_cell":
+                vote = -1                     # round 7 (review record): a primitive cell is delivered as drawn
             if vote > 0:
                 lay = mirror_layout(lay)
             elif vote < 0:
@@ -363,7 +365,7 @@ def _block_attempts(pool, ctx, tag="arr"):
         labels = frozenset(n for n in c.labels if n not in inner)
         pool.propose(lambda pl=pl: PState(None, {}, c.state.pairs, c.state.seed, fixed=pl),
                      ("block", tag, k, c.idx, tuple(sorted(labels))), labels=labels, source="block_logic",
-                     stage="arr")
+                     stage="arr", parent=c.idx)    # round 7 (review record): provenance = the base candidate
 
 
 def _block_final(pool, ctx):

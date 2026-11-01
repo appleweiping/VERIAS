@@ -1,0 +1,52 @@
+# Round 7 handoff: layout fixes by cause, then a generality test on unseen circuits (read this first)
+
+Continues round 6 (`refine-logs/round6/HANDOFF.md`; same environment: cloud container, `/tmp/claude-0/env.sh`).
+Keep §4 and §5 current after every step.
+
+## 1. The user's request (verbatim, 2026-11-01; governs round 7)
+
+> 为啥小电路里，我绿色圈里标的这个线，他是该有的吗，但是我看到大电路里就没这个线，我不确定，问下你。我采纳你的建议，改好布局方面的问题，然后再验证通用性，需要一批没见过的电路测试。最后仍然我们的framework要好，确认足够好才行，开始吧
+
+(The question before it: "既然都可以用我们的图在逆转成netlist，在ngspice里等价了，你觉得还需要再改我们的framework吗，他是不是已经足够好了其实，还是说可能也有瑕疵" - answered: electrically the drawings are right; the layout still differs from the official drawings on about a third of the pairs.)
+
+In plain terms:
+1. The green-circled line in the small primitive drawings is the body-to-source tie inside the `nmos_lt3` / `pmos_lt3`
+   symbol (bulk = own source). In the large drawings a MOS whose bulk is its own source at a non-rail node is drawn as a
+   4-terminal symbol with a separate bulk wire (e.g. the 5T OTA input pair: one wire from m0's body to m2's body across
+   the gate line). Make this consistent.
+2. Fix the layout problems (by cause, general rules, the no-regression rule over all 55 pairs).
+3. Then test generality on a batch of circuits the framework has never seen.
+4. Confirm that the framework is good enough.
+
+## 2. Plan
+
+- Phase A (layout, ALIGN pairs only): body-tied glyph everywhere (flag `bodysource`), latch pairs innermost (flag
+  `xcinner`), load beside the stack, bias reference placement, the far pairs by cause (diagnosis workflows
+  r7-layout-diagnose / -b; per-family findings in `refine-logs/round7/`). Gate: every pair certified, re-verified,
+  name-bound, ngspice-equivalent, DF not lower than round 6 beyond 0.02 unless justified and recorded.
+- Phase B (generality): the round-3 locked new-source frame NSX-v1 (`data/locked/nsx_v1/`, 274 human-drawn open-PDK
+  xschem cells from 55 repositories, hash `d2f8706f...` committed 2026-10-14, never opened by the method developers).
+  Protocol in `refine-logs/round7/GENERALITY_PROTOCOL.md` (method frozen and pushed BEFORE the sample is computed;
+  one-shot run; fixes after it reported as separate re-runs and confirmed on a second fresh sample). Pipeline
+  `scripts/r7_nsx/` (PDK symbols, mirroring at pinned SHAs with hash checks, xschem netlisting as stage 2, C-raw
+  inputs, reference annotations from the designer's .sch geometry, designer drawing renders), developed on the NSX-dev
+  pool P0 only.
+
+## 3. State
+
+(see §5)
+
+## 4. Open decisions for the user
+
+- Website-repository OTA screenshots (exact, but no licence) - from round 6.
+- The 2021 testbench drawings - from round 6.
+
+## 5. Log (newest last)
+
+- 2026-11-01: body-tied glyph trial (flag bodysource, 15 affected pairs): drawings right (5T OTA input pair: no bulk
+  wire across the gate line), but the objective then picks other arrangements on 4 pairs (LNA 0.49 -> 0.36, oscillator
+  0.37 -> 0.31, cascode CM OTA 0.47 -> 0.43; cascode OTA testbench 0.66 -> 0.77). Latch-innermost trial (flag xcinner,
+  8 latch pairs): HSC x2 +0.05, clocked comparators +0.00 / +0.03, unclocked comparator -0.13, cdb DTSA -0.11 (latch
+  halves swapped: HPWL cannot tell a cross-coupled pair's two orders apart), oscillator -0.11. Neither kept yet.
+- 2026-11-01: record-only fixes from the round-6 review: a primitive-cell candidate's designer cost is never computed
+  on its mirror image (`DesignerPool.dco`), block candidates record their base candidate as parent.

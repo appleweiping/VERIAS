@@ -16,6 +16,7 @@ An arm is `<intent>[+flag...]`:
           seriescols             round 6 (ablation, off): a lone device stacked over its only same-kind series partner
           noporttap              round 6: output pins between stacked devices hung off a pin, not tapped mid-wire
           bodysource             round 6: every bulk tied to its own source drawn with the body-tied 3-terminal glyph
+          xcinner                round 7: a cross-coupled pair of an axis group drawn nearest the axis (latch innermost)
 Each job writes <out>/<cid>__<arm-tag>__s<seed>/{row.json, candidates.json, cand_<idx>.drawio, selected.drawio}; the
 selected candidate is cand_<selected_idx>; selected.drawio (round 5) is the delivered drawing after the final left/right
 mirror decision (before round 5 that mirror was not saved and deliverables were exported from cand_<selected_idx>).
@@ -95,6 +96,7 @@ def job(cid: str, arm: str, seed: int, out: str, inputs: str = "") -> dict:
                       port_outward=r5 or "portout" in flags, inv_cols=r5 or "invcols" in flags,
                       glyphs=r5 or "glyphs" in flags, mirror_face=r5 or "mirrorface" in flags,
                       series_cols="seriescols" in flags,      # round 6: tried, not kept (gate: HSC -0.04 x2)
+                      xc_inner="xcinner" in flags,            # round 7: candidate convention (gate pending)
                       port_tap=(r5 and "noporttap" not in flags) or "porttap" in flags,
                       body_source="bodysource" in flags)       # round 6: candidate convention (gate pending)
         man = json.loads((FV4 / "manifest.json").read_text(encoding="utf-8"))

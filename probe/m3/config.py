@@ -53,6 +53,7 @@ class ProbeConfig:
     port_outward: bool = False        # round 5: port terminals leave their net away from the drawing's centre line
     inv_cols: bool = False            # round 5: CMOS inverters (complementary pair, shared drain and gate) in one column
     series_cols: bool = False         # round 6: a lone device stacked over / under its only same-kind series partner
+    xc_inner: bool = False            # round 7: a cross-coupled mirror pair drawn nearest its symmetry axis
     port_tap: bool = False            # round 6: a pin between two stacked devices tapped from the middle of their wire
     body_source: bool = False         # round 6: bulk tied to the device's own source drawn by the body-tied glyph
     glyphs: bool = False              # round 5: gate / amplifier glyphs for kept cells, switch glyphs for phase-gated MOS
