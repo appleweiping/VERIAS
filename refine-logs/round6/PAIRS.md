@@ -58,3 +58,21 @@ Not added: the cascode pair (CP) row - no ALIGN revision has a template with two
   differ from the netlists); 2019 SC-filter Virtuoso testbench (a source terminal joined only by a flight line; 29
   instances) and the 16-switch Visio SC filter (clock generator, CMFB and sources not drawn): near, not exact.
 - Website, hierarchical-symmetry, PnR-testcases: no transistor-level drawings.
+
+## Found by the completeness critic, not added in this iteration
+
+- **ALIGN Website repository (`ALIGN-analoglayout/Website` c36e48d, `doc.pdf`), no license file**: Virtuoso screenshots
+  of the OTA_class cells on slide 15 whose netlists are in ALIGN-public `CircuitsDatabase/Unsized_Netlists/Low
+  frequency analog/OTA_topologies/generator/OTA/` (auCdl): `fully_differential_pmos` (5 MOS, exact), `single_ended`
+  (5 MOS, exact), `single_ended_cascode_pmos` (11 MOS, exact); six more cells near (unwired bulk loops, swapped output
+  labels) or mismatched. Slides 17 and 23 also draw the current mirror and the differential pair (second drawings of
+  prim_cm / prim_dp). Re-traced by a second agent (workflow r6-verify-critic-pairs). Not copied into the repository
+  because the Website repository carries no license (ALIGN-public and 2019-01-ALIGN are BSD-3-Clause); to be added on
+  the user's decision. Note for building them: auCdl writes `*.GLOBAL gnd!` followed by an uncommented `+ vdd!`
+  continuation, which a SPICE reader joins to the preceding `.PARAM`; the recipe must comment that continuation out.
+- **ALIGN-public history, commit 4963d05 (BSD-3-Clause; deleted in the next commit)**: `Single_ended_OTA_testbench.pdf`
+  draws eight testbenches of the telescopic OTA; five correspond exactly to their netlists (ac_1..ac_4, tran_1; 6-8
+  elements each: sources, load, the OTA drawn as an amplifier symbol), dc_1 / dc_2 are near (load capacitor not
+  drawn), noise_1 differs. Not added yet: they need the OTA cell kept as an amplifier glyph and source conventions -
+  next iteration.
+- ALIGN-public history `examples/ldo_error_amp` (25 MOS; two dummy devices not drawn): complex, not easier.
