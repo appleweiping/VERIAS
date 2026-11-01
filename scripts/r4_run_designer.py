@@ -26,6 +26,8 @@ An arm is `<intent>[+flag...]`:
           flowmiss               round 7: objective term - the upper device of a private series stack is drawn above the lower
           axispair               round 7: objective - axis_excess counts every pair off the main axis of its group
           outnotrail             round 7: a port named as an output is never inferred as a rail by topology
+          railaware              round 7: the leaf placement sees the role map's rails (a topology supply like vps), not names only
+          endsfree               round 7: objective - a two-terminal passive pair mirrored with swapped ends counts as mirrored
 Each job writes <out>/<cid>__<arm-tag>__s<seed>/{row.json, candidates.json, cand_<idx>.drawio, selected.drawio}; the
 selected candidate is cand_<selected_idx>; selected.drawio (round 5) is the delivered drawing after the final left/right
 mirror decision (before round 5 that mirror was not saved and deliverables were exported from cand_<selected_idx>).
@@ -108,6 +110,8 @@ def job(cid: str, arm: str, seed: int, out: str, inputs: str = "") -> dict:
             it.stacks = series_stacks(ctx)
         if "axispair" in flags:                 # round 7: axis excess counted per pair (objective)
             it.axis_per_pair = True
+        if "endsfree" in flags:                 # round 7: a passive pair mirrored with swapped ends is mirrored
+            it.ends_free = True
         # port_bar (2026-10-19, mentor): port terminals stay off gate bars; 'noportbar' reproduces the frozen r4_final run
         r5 = "r5" in flags                      # round 5 (ALIGN review): every round-5 drawing convention on
         # review 2: stacked differential stages share ONE symmetry axis (official drawings) -> coaxial on with r5
@@ -121,6 +125,7 @@ def job(cid: str, arm: str, seed: int, out: str, inputs: str = "") -> dict:
                       face_lock="facelock" in flags,          # round 7: candidate convention (gate pending)
                       port_axis="portaxis" in flags,          # round 7: candidate convention (gate pending)
                       split_stack="splitstack" in flags,      # round 7: candidate convention (gate pending)
+                      rail_aware="railaware" in flags,        # round 7: candidate fix (gate pending)
                       port_tap=(r5 and "noporttap" not in flags) or "porttap" in flags,
                       body_source="bodysource" in flags)       # round 6: candidate convention (gate pending)
         man = json.loads((FV4 / "manifest.json").read_text(encoding="utf-8"))

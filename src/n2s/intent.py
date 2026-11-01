@@ -45,6 +45,7 @@ class Intent:
     references: list = field(default_factory=list)      # round 7: [[reference MOS, [its mirror outputs]], ...]
     stacks: list = field(default_factory=list)          # round 7: [[upper, lower], ...] private series stacks
     axis_per_pair: bool = False                         # round 7: axis_excess counted per pair off the main axis
+    ends_free: bool = False                             # round 7: a passive pair mirrored with swapped ends counts
 
     def group_of(self) -> dict:
         return {d: g["id"] for g in self.groups for d in g["devices"]}

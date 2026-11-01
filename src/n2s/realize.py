@@ -256,11 +256,15 @@ def _port_axis(sch, pl, ts, dev_cx):
     for d, _ in owned:
         if d is None or d not in mp:
             return dev_cx, False
-        a, b = cx(d), cx(mp[d])
-        if a is None or b is None:
+        ia, ib = sch.insts.get(f"dev_{d}"), sch.insts.get(f"dev_{mp[d]}")
+        # only a pair drawn as a mirror image (one row, opposite flips) defines an axis; a soft pair the placement
+        # did not mirror says nothing about which side is outward
+        if ia is None or ib is None or ia.y != ib.y or bool(ia.flipH) == bool(ib.flipH):
             return dev_cx, False
-        mids.append((a + b) / 2)
-    return (sum(mids) / len(mids) if mids else dev_cx), False
+        mids.append((cx(d) + cx(mp[d])) / 2)
+    if not mids or max(mids) - min(mids) > 1:      # the pins' pairs must share one axis
+        return dev_cx, False
+    return sum(mids) / len(mids), False
 
 
 def _escape(inst: Inst, role):

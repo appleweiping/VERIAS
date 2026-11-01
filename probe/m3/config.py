@@ -56,6 +56,7 @@ class ProbeConfig:
     xc_inner: bool = False            # round 7: a cross-coupled mirror pair drawn nearest its symmetry axis
     face_lock: bool = False           # round 7: a facing current mirror is not flipped apart by a flip move
     split_stack: bool = False         # round 7: a split transistor (Mx / Mxs) drawn as one stack, one gate side
+    rail_aware: bool = False          # round 7: leaf placement sees the role map's rails (vps), not names only
     port_tap: bool = False            # round 6: a pin between two stacked devices tapped from the middle of their wire
     body_source: bool = False         # round 6: bulk tied to the device's own source drawn by the body-tied glyph
     port_axis: bool = False           # round 7: port sides judged against the pins' own symmetry axis; bias bars kept

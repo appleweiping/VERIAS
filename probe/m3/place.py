@@ -68,10 +68,14 @@ class LeafSpec:
     # round 7: split transistors (two MOS of one kind in series through a node nothing else touches, one gate net:
     # ALIGN's Mx / Mxs) inside the leaf, as (upper, lower): drawn as one stack (same column, adjacent rows)
     splits: tuple = field(default=(), repr=False)
+    # round 7: the leaf model sees the circuit's rails as the role map declares them (a topology supply such as the
+    # wireline circuits' vps is a rail: top-row pull, no wire length), not by name only
+    rail_aware: bool = field(default=False, repr=False)
 
     def key(self, cid: str) -> str:
         extra = (("inv_cols",) if self.inv_cols else ()) + (("series_cols",) if self.series_cols else ()) + \
-                (("xc_inner",) if self.xc_inner else ()) + ((("splits",) + self.splits) if self.splits else ())
+                (("xc_inner",) if self.xc_inner else ()) + ((("splits",) + self.splits) if self.splits else ()) + \
+                (("rail_aware",) if self.rail_aware else ())
         return hashlib.sha256(repr((cid, self) + extra).encode()).hexdigest()[:20]
 
 
@@ -408,6 +412,13 @@ def _compact(row, col, spec: LeafSpec):
 
 
 def solve_leaf(ctx, spec: LeafSpec) -> Leaf:
+    if spec.rail_aware and hasattr(ctx, "rails_ctx"):
+        with ctx.rails_ctx():
+            return _solve_leaf(ctx, spec)
+    return _solve_leaf(ctx, spec)
+
+
+def _solve_leaf(ctx, spec: LeafSpec) -> Leaf:
     R = ctx.R
     t0 = time.perf_counter()
     det, n_solves = 0.0, 0
@@ -513,7 +524,8 @@ def leaf_spec(ctx, members, pairs, seed, col_mode="free", prec=(), budget=None, 
                     series_cols=bool(cfg and getattr(cfg, "series_cols", False)),
                     xc_inner=bool(cfg and getattr(cfg, "xc_inner", False)),
                     splits=tuple(p for p in split_stacks(ctx) if p[0] in ms and p[1] in ms)
-                    if cfg and getattr(cfg, "split_stack", False) else ())
+                    if cfg and getattr(cfg, "split_stack", False) else (),
+                    rail_aware=bool(cfg and getattr(cfg, "rail_aware", False)))
 
 
 # --------------------------------------------------------------------------------------------- placement state

@@ -105,7 +105,8 @@ def designer_cost_layout(lay: Layout, intent, rd: dict, sch=None, net_devices=No
         a, b = _k(a), _k(b)
         if a not in lay.centers or b not in lay.centers:
             continue
-        ok, ax = _mirrored_pair(lay, a, b, getattr(intent, "pair_axis", "vertical") or "vertical", tol)
+        ok, ax = _mirrored_pair(lay, a, b, getattr(intent, "pair_axis", "vertical") or "vertical", tol,
+                                ends_free=getattr(intent, "ends_free", False))
         if not ok:
             pair_miss += 1
             det["unmirrored_pairs"].append([a, b])
