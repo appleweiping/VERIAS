@@ -273,6 +273,6 @@ def test_runner_documents_and_plumbs_the_flags():
         assert f"          {f} " in text, f
     assert 'item["bias_chains"] = True' in text and 'item["bias_copies"] = True' in text
     assert "ctx._r7_bandfix" in text and "ctx._r7_biasnames" in text
-    # none of them is in the production set yet (gate pending)
+    # accepted into the production set after the package trial (refine-logs/round7/HANDOFF.md)
     from r4_run_designer import R7_FLAGS
-    assert not {"bandfix", "branchcols", "branchrows", "biaschain", "biasnames", "biascopy"} & set(R7_FLAGS)
+    assert {"bandfix", "branchcols", "branchrows", "biaschain", "biasnames", "biascopy"} <= set(R7_FLAGS)
