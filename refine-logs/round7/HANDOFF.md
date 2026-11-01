@@ -174,3 +174,11 @@ In plain terms:
   candidate has severe text, counts within one device text count as equal): unclocked comparator 0.385 -> 0.660 on
   the r7 set (round 6: 0.467); the four other touched pairs byte-identical. R7_FLAGS += latchside, sidesplit, sevstep.
   155 round-5/6/7 tests pass.
+- 2026-11-01: the body-tie line (the user's question). bodysource in the candidate drawings changes the objective's
+  view and thereby the selected arrangement (on the full r7 set: cdb DTSA -0.22, lv-cascode -0.04, cascode CM OTA
+  -0.05, unclocked comparator +0.23): the glyph is a symbol choice, not a layout choice. New flag bodyfinal: the
+  CHOSEN placement is redrawn with the body-tied glyph for every MOS whose bulk is its own source (mirrored as the
+  selected drawing), kept only if it verifies at no higher rung with no more hard / severe defects
+  (`designer_search._body_tie_final`, row['body_tie_final']). Trial on 5 pairs: applied 5/5 (18 devices), DF identical,
+  certified 5/5, ngspice 5/5 (60/60 mutants). R7_FLAGS += bodyfinal. bias, rungs and the generality follow-up were cut
+  off by the usage limit (partial work committed as WIP in their worktrees) and resumed (workflow r7-resume-packages).

@@ -525,6 +525,47 @@ def _conv_wanted(cfg, ctx, comp) -> bool:
                 or (getattr(cfg, "bridge_axis", False) and getattr(ctx, "_r7_bridges", None)))
 
 
+def _body_tie_final(ctx, cfg, chosen, sch, mirrored):
+    """Round 7 (flag bodyfinal; the user's question about the body-tie line): every MOS whose bulk is its own source is
+    drawn with the body-tied 3-terminal glyph (as the primitive cells are), in every drawing. The glyph is a symbol
+    choice, not a layout choice, so it is applied to the CHOSEN placement after selection: the selected candidate is
+    redrawn with the same placement and labels and the body-tied glyph, mirrored as the selected drawing was, and the
+    redrawing replaces it only if it verifies at no higher rung with no more hard / severe visual defects. Returns
+    (delivered sch, report)."""
+    import copy
+    from dataclasses import replace
+    from .drawing import draw, measure
+    rep = {"applied": False}
+    try:
+        cfg2 = replace(cfg, body_source=True)
+        pl = copy.deepcopy(chosen.ev.pl)
+        sch2, rung2, ok2, text2 = draw(ctx, pl, chosen.labels, cfg2)
+        m0 = chosen.ev.m
+        if not ok2:
+            rep["reason"] = "redrawing_not_verified"
+            return sch, rep
+        m2 = measure(ctx, sch2, text2, ok2, rung2, chosen.labels, cfg2)
+        worse = [k for k in ("rung", "hard", "visual_severe") if (m2.get(k) or 0) > (m0.get(k) or 0)]
+        if worse:
+            rep.update(reason="redrawing_worse", worse=worse)
+            return sch, rep
+        n_lt3 = sum(1 for i in sch2.insts.values() if str(getattr(i.sym, "name", "")).endswith("_lt3"))
+        if not n_lt3:
+            rep["reason"] = "no_body_tied_device"
+            return sch, rep
+        if mirrored:
+            sch3, _, mir, ok3 = normalize(ctx, sch2, None, cfg, force=True)
+            if not (mir and ok3):
+                rep["reason"] = "mirror_of_redrawing_failed"
+                return sch, rep
+            sch2 = sch3
+        rep.update(applied=True, n_body_tied=n_lt3, rung=rung2)
+        return sch2, rep
+    except Exception as e:  # noqa: BLE001 - the selected drawing stays the deliverable; the failure is recorded
+        rep["reason"] = f"error: {type(e).__name__}: {str(e)[:160]}"
+        return sch, rep
+
+
 def run_designer_method(ctx, cfg, intent, *, budget=None, tag="designer", control_proposals=True,
                         intent_proposals=True, intent_labels=True, selection="designer", progress=None,
                         conventions="r4"):
@@ -604,8 +645,13 @@ def run_designer_method(ctx, cfg, intent, *, budget=None, tag="designer", contro
             sch, _, mirrored, norm_ok = normalize(ctx, sch, comp["direction"], cfg)
     elif cfg.direction:
         sch, _, mirrored, norm_ok = normalize(ctx, sch, comp["direction"], cfg)
+    body_final = None
+    if getattr(cfg, "body_final", False):
+        sch, body_final = _body_tie_final(ctx, cfg, chosen, sch, mirrored)
     row = _row(ctx, cfg, pool, chosen, sch, tag, "round4-designer", tag, {"tie_fired": False, "n_tied": 0},
                mirrored, norm_ok)
+    if body_final is not None:
+        row["body_tie_final"] = body_final
     row.update(unique_target=budget.target, n_unique=len(pool.cands), budget_status=pool.stop_reason,
                n_attempts=len(pool.attempts), selected_idx=chosen.idx, selected_source=chosen.source,
                wall=round(time.perf_counter() - pool.t0, 3), DCO=pool.dco(chosen), intent_source=intent.source,

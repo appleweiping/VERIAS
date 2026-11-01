@@ -29,6 +29,8 @@ An arm is `<intent>[+flag...]`:
           railaware              round 7: the leaf placement sees the role map's rails (a topology supply like vps), not names only
           endsfree               round 7: objective - a two-terminal passive pair mirrored with swapped ends counts as mirrored
           r7                     round 7: every accepted round-7 flag (R7_FLAGS); 'no<flag>' leaves one out
+          bodyfinal              round 7: every MOS whose bulk is its own source drawn with the body-tied glyph, applied to the
+                                 chosen placement after selection (redrawn, kept only if it verifies as soundly)
           labelfree              round 7: intent proposals' leaves: the intent's label nets (clocks, phases) carry no wire length
           halves                 round 7: intent proposals' leaves: mirror pairs keep their halves (equal-cost re-solve, band blocks)
           bridgeaxis             round 7: intent proposals' leaves: an unpaired device on two mirror-image nets sits on the axis
@@ -114,7 +116,8 @@ def tag_of(arm: str) -> str:
 R7_FLAGS = ("facelock", "portaxis", "refmirror", "pairsizes", "loadmirror", "flowmiss", "axispair", "labelfree",
             "halves", "outnotrail", "railtee", "railintent", "railaware", "chainrows", "replicas", "invcolumn",
             "biastee", "aspectglyph", "stagerow", "quad", "chains", "splitlabels", "gatenet", "scladder", "glyphio",
-            "logicloop", "converge", "dsrail", "sizetext", "quietcards", "latchside", "sidesplit", "sevstep")
+            "logicloop", "converge", "dsrail", "sizetext", "quietcards", "latchside", "sidesplit", "sevstep",
+            "bodyfinal")
 
 
 def job(cid: str, arm: str, seed: int, out: str, inputs: str = "") -> dict:
@@ -238,7 +241,8 @@ def job(cid: str, arm: str, seed: int, out: str, inputs: str = "") -> dict:
                       size_text="sizetext" in flags,          # round 7 (generality): plain-number w / l as written
                       quiet_cards="quietcards" in flags,      # round 7 (generality): no box for type-only cards
                       port_tap=(r5 and "noporttap" not in flags) or "porttap" in flags,
-                      body_source="bodysource" in flags)       # round 6: candidate convention (gate pending)
+                      body_source="bodysource" in flags,       # round 6: candidate convention (gate pending)
+                      body_final="bodyfinal" in flags)         # round 7: body-tied glyph on the chosen placement
         # round 7 (rails-fallback): rail buses cut at other nets' pins; rail-drawing rungs before the all-label fallback
         cfg = replace(cfg, rail_runs="railrun" in flags, rail_tees="railtee" in flags,
                       rail_label_rungs="raillab" in flags, rail_intent="railintent" in flags)
