@@ -168,3 +168,9 @@ In plain terms:
   unclocked comparator 0.47 -> 0.38 (latch-side package). Largest gains: DC-DC +0.62, TIA +0.50, clock generator
   +0.40, VGA-4 +0.37, charge pump +0.34, oscillator +0.31, 5T OTA +0.26, mixer +0.25, a2019 visio / cdb FD telescopic
   x2 / adder +0.21-0.22.
+- 2026-11-01: package latch-side merged (21c91f1; flags latchside - a latch fed through mirror copies of the
+  preamplifier's diode loads drawn right of it on its own axis, the beside drawing selected when as sound as the best;
+  sidesplit - the side output stage joined to its driver by name, one label per block; sevstep - when every verified
+  candidate has severe text, counts within one device text count as equal): unclocked comparator 0.385 -> 0.660 on
+  the r7 set (round 6: 0.467); the four other touched pairs byte-identical. R7_FLAGS += latchside, sidesplit, sevstep.
+  155 round-5/6/7 tests pass.
