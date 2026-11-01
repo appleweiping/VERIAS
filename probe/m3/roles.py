@@ -39,15 +39,22 @@ class RoleMap:
         return self.supply | self.ground
 
 
-def rolemap(c, mode: str = "declared", *, protect_matched=False, extra_supply=()) -> RoleMap:
+def rolemap(c, mode: str = "declared", *, protect_matched=False, extra_supply=(), out_not_rail=False) -> RoleMap:
     """extra_supply (round 5, review 2): supply nets declared by topology (n2s.intent.topology_supplies) in addition
-    to the name-listed ones; empty for every earlier configuration."""
+    to the name-listed ones; empty for every earlier configuration. out_not_rail (round 7): a port whose name says
+    output (vout, out1 ...) is never inferred as a rail (three phase-gated switches with their source on the SC
+    converter's vout made it a supply)."""
     if mode != "declared":
         raise ValueError(f"RoleMap mode {mode!r}: the probe engine implements I6 'declared' rails only")
     g, s = declared(c)
     nets = set(c.nets())
     s = tuple(sorted(set(s) | {n for n in extra_supply if n in nets and n not in g}))
-    res = analyze(c, g, s)
+    excl = ()
+    if out_not_rail:
+        from n2s.recognize_legacy import classify_port
+        excl = tuple(sorted(p.name for p in (getattr(c.interface, "ports", None) or [])
+                            if classify_port(p.name) == "out" and p.name not in g and p.name not in s))
+    res = analyze(c, g, s, exclude=excl)
     rails = res["rails"]
     if protect_matched:
         from n2s.symmetry import matched_branches

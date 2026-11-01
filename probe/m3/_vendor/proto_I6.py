@@ -93,7 +93,7 @@ class RailInfo:
     ambiguous: dict = field(default_factory=dict)     # net -> description (switched local supply vs tail, ...)
 
 
-def infer_rails(c, named_ground=("0",), named_supply=()):
+def infer_rails(c, named_ground=("0",), named_supply=(), exclude=()):
     """Rules (fixed order; side S in {P (supply), N (ground)}; 'opp' the other side):
        R0 body   : a net that only ties bulks is a body/well net (not a rail; drawn as an ordinary named net)
        R1 well   : >=2 S-bulks of devices whose channel is elsewhere (or 1 + an S-source), no S-drain  -> rail (gates allowed)
@@ -109,7 +109,8 @@ def infer_rails(c, named_ground=("0",), named_supply=()):
     sup = {n for n in named_supply if n in cn}
     info = RailInfo(set(sup), set(gnd))
     info.body = set()
-    nets = [n for n in cn if n not in sup and n not in gnd]
+    # exclude (round 7, n2s): nets never inferred as rails (output ports - a rail is never a circuit's output)
+    nets = [n for n in cn if n not in sup and n not in gnd and n not in set(exclude)]
     cnts = {n: Counter(term_class(d, r) for d, r in cn[n]) for n in cn}
 
     def anchors(side):
@@ -594,8 +595,8 @@ def composites(c, seeds, derived, node_devs, alt, pid):
     return out, banks
 
 # ----------------------------------------------------------------------------------------------------------- full
-def analyze(c, named_ground=("0",), named_supply=(), extend=False):
-    rails = infer_rails(c, named_ground, named_supply)
+def analyze(c, named_ground=("0",), named_supply=(), extend=False, exclude=()):
+    rails = infer_rails(c, named_ground, named_supply, exclude)
     rl = rails.supply | rails.ground
     dk, nk = wl_keys(c, rails)
     mirrors = find_mirrors(c, rails)

@@ -25,6 +25,7 @@ An arm is `<intent>[+flag...]`:
           loadmirror             round 7: two stages joined by a load current mirror get no above/below relation (side by side)
           flowmiss               round 7: objective term - the upper device of a private series stack is drawn above the lower
           axispair               round 7: objective - axis_excess counts every pair off the main axis of its group
+          outnotrail             round 7: a port named as an output is never inferred as a rail by topology
 Each job writes <out>/<cid>__<arm-tag>__s<seed>/{row.json, candidates.json, cand_<idx>.drawio, selected.drawio}; the
 selected candidate is cand_<selected_idx>; selected.drawio (round 5) is the delivered drawing after the final left/right
 mirror decision (before round 5 that mirror was not saved and deliverables were exported from cand_<selected_idx>).
@@ -71,6 +72,8 @@ def job(cid: str, arm: str, seed: int, out: str, inputs: str = "") -> dict:
         if "r5" in flags and "notoposupply" not in flags:   # review 2: supplies that no name declares (vps)
             from n2s.intent import topology_supplies
             item["declared_supply"] = topology_supplies(item["circuit"])
+        if "outnotrail" in flags:               # round 7: an output port is never inferred as a rail
+            item["out_not_rail"] = True
         eflags = [f[2:] for f in flags if f.startswith("e:")]
         if eflags:  # E3 engine-component ablation: arrangement_context's config plus one probe flag per component,
             from probe.m3.config import ProbeConfig, with_flags  # applied before the context is built

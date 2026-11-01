@@ -1,0 +1,251 @@
+{
+ "cluster": "Power management and mixed logic: charge pump, SC DC-DC converter 3:1, non-overlapping clock generator, DLDO gate driver. The SC filters (cdb_lfa_switched_capacitor_filter, ex_switched_capacitor_filter) are protected. DF estimates for each proposed rule come from hypothetical layouts scored with n2s.designer_fidelity.score against the official annotations. Scripts are in /tmp/claude-0/-home-user-Netlist2Schematic/33b47d42-fd19-51bb-8d8a-d5cfc59503c7/scratchpad/ (hypo_cp.py, hypo_clk.py, hypo_dcdc.py, hypo_gd.py; survey.py = port directions and cross-stage mirrors over all 55 pairs; cones.py = the converging-path recognizer over all 55 pairs). No generator or solver was run.",
+ "pairs": [
+  {
+   "id": "cdb_pm_charge_pump",
+   "df": 0.3,
+   "attainable": "Yes. The official draws all 27 devices (18 MOS, 5 caps, 4 gate glyphs) with exactly our connectivity and names. Its main structure is reachable with general rules: one band, two paths converging on the central output column, mirrors facing in the rail rows, gates beside their switches, inputs at the outer edges. Hypothetical layouts of that structure score 0.57-0.64 (hypo_cp.py variants A/B/D/E). Not targets: (1) the 180-degree point-symmetric staggering of the halves (PU stack low, PD stack high), which keeps ari_row at about 0.25; (2) the PU/PDB label islands (+0.14 more).",
+   "differences": [
+    {
+     "what": "Overall arrangement: one band vs two stacked bands",
+     "official": "One band between one VDD rail (y~44) and one GND bus (y~388). The five rail-to-rail chains M2-M1-M0 | M5..M8 | M3-M4 with M9-M12 | M19..M16 | M15-M14-M13 stand side by side. Landscape, about 2:1.",
+     "ours": "Two bands, each with its own rails. Upper band: PD stack M19..M16 (x 270-310), NOR I10, INV I11 and C5 at the left, output column M3/M4/M9/M12 (x 610-650), C0. Lower band: M15/M14/M13 (x 270-310), PU stack M5..M8 (x 820), I1/I0, M2/M1/M0 (x 1290), C4/C1 in an extra row. Five nets cross between the bands. tau_y 0.43, ari_row 0.02.",
+     "cause_in_code": "Recognizer miss in probe/m3/_vendor/proto_I6.py. term_class returns 'X' for every subckt pin (l.66-67), so control_roles (l.686) counts PU and PD as 'driven' (role internal), although only MOS gates and gate-glyph inputs read them. With no signal_in or control_in net, stage_hierarchy finds no input stage: S2/S3/S4 get role 'other' in row.json. Every stage that holds a diode driving gates becomes 'bias' (l.765): S1 {M15,M14,M13,C3} through M13 and S5 {M1,M0,M2,C1} through M2. Consequences: (a) rule_intent (src/n2s/intent.py l.550-553) adds 'S1 left_of S2' and 'S5 left_of S2', where core[0] is an arbitrary first non-bias stage; the delivered candidate has rel_miss 2. (b) The zero-LLM generator arrangements are decorated with the bias band rule (probe/m3/hierarchy.py decorate l.461), and arrangement_neighbours move blocks between bands. The selected proxy0 (#4, DCO 32.7: X 24, B 74, rel 2, side 1) is two-band. The only single-band candidate, intent_flat #2 (rung 0, DCO 38.1: X 25, 4 signal-label nets = 9 label symbols, aspect 3.3 -> +0.77), followed the bias-left order and lost on labels and aspect. 5 of the 9 candidates fell to rung 4 (19 signal labels, DCO ~64). The job stopped at its time limit (25 attempts, 1108 s) before any move or label refinement.",
+     "severity": "large"
+    },
+    {
+     "what": "Left-right order: two input paths converging on a central output column",
+     "official": "PU path on the left, flowing right: I1 (x 131) -> M1/M0 (215) with M2 on top -> C1 -> stack M5..M8 (295) -> C4 -> NAND I0 (311, high) -> M3/M4 (390). PD path on the right, flowing left: I11 (690) -> M15/M14 (632) with M13 at the bottom -> C3 -> stack M19..M16 (542) -> C5 -> NOR I10 (532, low) -> M9/M12 (457). The VCTL column is in the centre and spans the full height.",
+     "ours": "PD path in the upper band, from the left edge (I11 x 115, stack x 270-310) to the output column (x 610-650). PU path in the lower band, from the middle (stack x 820) to M2/M1/M0 at the far right (x 1290). The output column is at the right of the upper band only. ari_col 0.38. tau_x_inv 0.78 only after the scorer's global mirror (DF_strict 0.23).",
+     "cause_in_code": "Search-family limit: no arrangement puts the stage holding the single output in the centre with the two input paths approaching from opposite edges. compile_intent (probe/m3/designer_search.py l.68-140, 'stack'/'merge'/'flat') orders blocks by relations or by mean Z-src level. zsrc/proxy/part order by level or proxy score. All of them give one left-to-right flow, and intent arrangements never use the Arrangement 'mirror' field, so a block flowing right-to-left is not possible. A hypothetical single band with both paths flowing left-to-right scores only 0.40 (variant C), against 0.64 for the converging layout.",
+     "severity": "large"
+    },
+    {
+     "what": "Current mirrors M2/M3 and M13/M12 (reference placement)",
+     "official": "Facing pairs in the rail rows. M2 (diode, gate right) and M3 (gate left) at y 76 under VDD. M12 (gate right) and M13 (diode, gate left) at y 346 over GND. Each diode ends its step-inverter column, which spans the full height.",
+     "ours": "M2 (1290,910) is at the far right of the lower band; M3 (650,110) is at the top of the upper band. M13 (310,1310) and M12 (610,710) are likewise apart. net8 and net036 run as long multi-bend wires between the bands. pair_recall 0.",
+     "cause_in_code": "The diode and its copy sit in different stages (S5/S4 and S1/S4). The I6 PairSet (probe/m3/roles.py classify_pairs) holds only differential/cross-coupled seeds and derived loads, so intent.pairs = [] and nothing aligns the two devices. probe/m3/place.py _face_mirrors (mirror_face, now with face_lock) only faces a diode and copy that already share a row, and the two bands separate them. In a one-band arrangement both pairs fall into their rail rows through the leaf terms W_RAIL (top) and W_GND (bottom), and _face_mirrors then faces them: pair_recall 1.0 in the hypothetical, 0.5 if M13 misses M12's bottom row.",
+     "severity": "large"
+    },
+    {
+     "what": "Logic gates beside the switch they drive",
+     "official": "NAND I0 sits directly left of M4 at its height ((311,129) vs (390,129)), and NOR I10 directly right of M9 ((532,299) vs (457,299)), each with a 10-20 px output stub. The input inverters I1 and I11 sit at the outer edges.",
+     "ours": "I0 (970,1110) is in the lower band right of the PU stack, and VPULSEU climbs the right edge to M4 (650,310). I10 (120,310) is at the far left, and VPULSED crosses the PD stack to M9 (610,510). I1 sits between the PU stack and M2/M1/M0 instead of at the PU edge.",
+     "cause_in_code": "proto_I6.stage_hierarchy treats every subckt pin as a channel net (l.717). So I1 and I0 join the M5..M8 stack through PU and net058 (S3), and I11 and I10 join M19..M16 through PDB and net027 (S2), while their outputs (PUB to M1/M0, VPULSEU/VPULSED to the M4/M9 gates) do not count. If the glyph output is the only channel net, each glyph is a tiny block, and refine_blocks (probe/m3/_vendor/common_I6r.py, merge into the consumer first) puts I0 and I10 into the output stage with M4/M9 and I1 with M1/M0. logic_template.glyph_gates correctly refuses the 'block beside the core' convention here, because these gates drive the core.",
+     "severity": "medium"
+    },
+    {
+     "what": "Input and output pin sides",
+     "official": "PU pin at the far left (35,289), PD at the far right (792,230). VCTL is an interior output pin on a stub off the output column (428,209).",
+     "ours": "PU is interior (975,940), between I1 and I0. PD is at the left edge (35,500). VCTL is interior, left of the M4-M9 wire (585,410). port_side 0.5 (0.0 strict).",
+     "cause_in_code": "Port roles come from names (recognize_legacy.classify_port): PU/PD are 'other', so they get no intended side. VCTL is promoted to signal_out by _refine_roles_r5 and receives the single-output 'right' side (intent.py _port_sides_r5 l.366-367; side_miss 1). That side contradicts the converging convention, where the official output is interior.",
+     "severity": "medium"
+    },
+    {
+     "what": "Direction of the gate glyphs",
+     "official": "I1 and NAND I0 point right; I11 and NOR I10 point left. Every output faces its load and the centre.",
+     "ours": "All four glyphs point right. I0's output leaves away from M4.",
+     "cause_in_code": "src/n2s/realize.py l.454 ('glyphs are never mirrored'): pl.flipH is ignored for cell glyphs. probe/m3/place.py orient()/_choose_orientations only orients MOS/BJT control pins, and subckt DevInfo is not flippable.",
+     "severity": "medium"
+    },
+    {
+     "what": "Wires vs name labels",
+     "official": "The M5/M8 gate wire of PU and the M19/M16 gate wire of PDB are name-label islands. Cell supplies are VDD/GND text. About 5 crossings.",
+     "ours": "Everything is wired: 24 crossings, 74 bends, label_f1 0.",
+     "cause_in_code": "No convention covers this case. The refill 'label' rounds would try labels on crossing nets, but the job hit its time limit with 9 first-stage candidates (budget_status time_limit). No rule is proposed for this: it is too specific.",
+     "severity": "small"
+    },
+    {
+     "what": "Compactness and aspect",
+     "official": "Landscape (~2:1), 15 distinct rows, stack pitch about 1.2 symbol heights, no empty region.",
+     "ours": "Portrait two-band drawing (device extent about 1200x1400 units). The right 40% of the upper band holds only long wires.",
+     "cause_in_code": "Follows from the two-band arrangement (first two differences).",
+     "severity": "small"
+    }
+   ]
+  },
+  {
+   "id": "cdb_pm_sc_dc_dc_converter_3_1",
+   "df": 0.38,
+   "attainable": "Partly. The official is a concept figure (ideal switches with phase text, no bulks, Battery/Load/clock-generator blocks) of a different wiring. Its middle phase-2 switches are chained along the rails (drawn xp3 net4->net2 and xn0 net03->net1), while our netlist connects xp3 to vout and xn0 to ground (annotation topology_differences). The ladder arrangement itself is attainable with the netlist's own wiring: rows and columns, Vin left and Vout right, caps as rungs, phases by name. Hypothetical ladder layouts score 0.88-1.0 (hypo_dcdc.py). Do not chase the chained wiring.",
+   "differences": [
+    {
+     "what": "Switch ladder vs scattered grid",
+     "official": "Two-rail ladder read left to right. Top line: Vin -xp0- net4 -xp3- net2 -xp5- Vout. Bottom line: 0 ('Vss') -xp4- net03 -xn0- net1. Flying caps c0/c1 are vertical rungs (x 323/540). The series phi1 switches xp1/xp2 are diagonals from a bottom plate up to the next top plate. Columns: [xp0,xp4] [c0] [xp3,xp1,xn0] [c1] [xp5,xp2]; rows: top / rung / bottom.",
+     "ours": "Vertical switch glyphs in two irregular columns: xp3 (100,110), xp0 (100,280), xp2 (140,450), xn0 (140,620) | xp5 (300,110), xp1 (340,450), xp4 (300,620). Both caps sit in a third column, c0 (520,450) and c1 (520,620). Long wires, no visible charge path. tau_x_inv 0.0, ari_col -0.06.",
+     "cause_in_code": "Search-family limit: there is no template for a switch/capacitor network without an amplifier. src/n2s/sc_template.py detect requires exactly one OTA glyph (l.43). The engine sees one stage (S1 'input' = the 7 switches; the caps are relation devices) and places the switches as vertical devices on current-flow rows. All 24 candidates are variants of that one block: zsrc, intent_flat, part0 and their flip/swap/label refinements. The selected #23 (move:flip of #17, DCO 3.7: X 2, B 34) is the best of them; no candidate comes closer to a ladder.",
+     "severity": "large"
+    },
+    {
+     "what": "Output side of vout",
+     "official": "Vout leaves at the right end of the top line (811,314); Vin enters at the left (141,314).",
+     "ours": "The vout pin is at the top-left (75,60); vin is at the left (75,330). port_side 0.5.",
+     "cause_in_code": "proto_I6.infer_rails rule R3 'multi' (l.151-164: at least 3 same-side sources, no drain) makes vout a supply rail, because three phase-gated PMOS switches (xp3, xp5, xp2) have their netlist 'source' pin on it. The intent then has supply = [vdd, vout] and vout role 'supply': no output side, and zsrc sinks exclude it. A switch's channel ends are interchangeable and are no evidence for a rail. Moving only the pin: DF 0.38 -> 0.46.",
+     "severity": "medium"
+    },
+    {
+     "what": "Clock phases: labels vs pins",
+     "official": "Phase text at every switch (phi1 x3; 'phi2' x4, including the NMOS phi2_bar switches). No phase pins in the core.",
+     "ours": "phi1, phi2 and phi2_bar each have a port pin at the left wired to one switch, plus labels at the other switches. label_f1 0.5: only phi1 has two or more labels.",
+     "cause_in_code": "realize keeps one port terminal per port net and wires it to its nearest switch gate. The intent's label_nets (phi1/phi2/phi2_bar) are already correct.",
+     "severity": "small"
+    },
+    {
+     "what": "Bulk connections",
+     "official": "No bulks drawn.",
+     "ours": "A vdd/vss rail tee on every switch.",
+     "cause_in_code": "The bulk pins are real connections (the vdd/vss ports only tie bulks). Hiding them would need an implicit-bulk switch glyph, which is not a layout question.",
+     "severity": "small"
+    }
+   ]
+  },
+  {
+   "id": "cdb_lfa_non_overlapping_clock_generator",
+   "df": 0.49,
+   "attainable": "Yes. All 10 gate cells are drawn with exact connectivity. The official has no text, so only geometry matters. Hypothetical layouts (hypo_clk.py): 0.59 with the outputs on the right only; about 0.72 when the delay chains also sit between the NORs pointing back, the NAND order is fixed and the CLK inverter is on the spine; 0.89 if the lower gate of each latch pair is also drawn vertically mirrored.",
+   "differences": [
+    {
+     "what": "Output pins A, B, C, D",
+     "official": "A (501,136), B (497,349), C (412,448), D (412,562): each output leaves to the right of its driver, at the right edge.",
+     "ours": "A (355,420) and B (355,1060) sit between the NOR output and the first delay inverter. C (195,1680) and D (195,2020) are LEFT of the NAND latch, at the input of the gate that reads them. port_side 0.4 (0.2 strict).",
+     "cause_in_code": "src/n2s/realize.py add_port (l.629-690): without a declared direction the port class comes from the name (classify_port('A') = 'other'), so the pin hangs at the leftmost left-escaping terminal, which is the consumer's input. port_outward (l.675) then moves C/D further left, because the NAND latch lies left of the drawing's centre line. src/n2s/intent.py _refine_roles_r5 (l.341) promotes driven ports to outputs only through MOS/BJT drains/sources. So the glyph-driven A-D stay 'other', and so do the comparators' Q/QB, which its docstring names as the intended case. Outputs on the right alone: DF 0.49 -> 0.59.",
+     "severity": "large"
+    },
+    {
+     "what": "Delay chains: between the latch gates pointing back vs outside pointing forward",
+     "official": "Both delay rows sit BETWEEN the two NORs (rows at y 202 and 282; NORs at 136 and 349) and point left: I38 (388) is right of I39 (284), and I40 (388) right of I41 (284). A and B run right, drop at x~450 into the rows and return to the other NOR's inner input. The lower row is the vertical mirror of the upper.",
+     "ours": "Each chain is in the row below its own NOR and points right, outward: I38 (435,420) -> I39 (595,420) under I36, and I40 (435,1060) -> I41 (595,1060) under I1. The feedback wires run around the outside.",
+     "cause_in_code": "In src/n2s/logic_template.py layout(), the chains leaving an anchor 'run in the rows below it', in columns 1..k in chain order (l.~124-150), so a feedback chain is drawn as a forward chain. Gate glyphs also cannot be mirrored (realize.py l.454), so no right-to-left chain is possible. Candidates: the template's other variant (#1, feeders off: DCO 14.0, 8 label symbols) is further from the official (estimated DF ~0.43). The engine candidates (zsrc, proxy) are rung 5 with 22 labels, DCO ~48. The selected #4 (#2 plus labels C/CLK, DCO 5.14) is the best of the family; the template convention itself is the limit.",
+     "severity": "large"
+    },
+    {
+     "what": "NAND latch order and the clock spine",
+     "official": "I44 above I45 (y 448 / 562), with I43 between them on the left spine (162,504). I37 is on the spine between the NORs (162,231), just under the CLK junction. CLK pin at the top-left.",
+     "ours": "I45 (280,1710) above I44 (280,2030). I37 sits alone in a row between the NOR block and the NAND latch (115,1380), with the CLK pin at its height (35,1380).",
+     "cause_in_code": "layout() takes the anchors in canonical device order (l.121), not by where their external inputs come from: I44 is fed directly by the spine net010, I45 only through I43. A feeder is placed at the mean row of ALL gates it drives (l.~186). For I37 these are I1 in the NOR block and I44 in the NAND latch, so it lands between the blocks.",
+     "severity": "medium"
+    },
+    {
+     "what": "Compactness",
+     "official": "About 1:1 (gates within 400x450 px, rows about 1.3 gate heights apart).",
+     "ours": "1:4 portrait: gate rows 310-330 units apart over about 2100 units. DCO aspect_raw 3.99, aspect cost 1.49.",
+     "cause_in_code": "placement() doubles every row (l.232: 'every gate row is followed by a free row' for the glyph supply/ground pins), and each gate gets its own VDD/GND rail symbols above and below. The feeder rows and the separately stacked latch add more rows.",
+     "severity": "medium"
+    },
+    {
+     "what": "Latch pairs drawn as top/bottom mirror images",
+     "official": "Both latches are mirrored about horizontal axes: I36/I1, I39/I41, I38/I40, I44/I45. Clock inputs are on the outer pins, feedback on the inner pins.",
+     "ours": "The gates share a column but are not flipped, so their pins (asymmetric supply pins) do not reflect. pair_recall 0.",
+     "cause_in_code": "The template never flips glyphs vertically; realize.py also allows a vertical flip only for switch glyphs.",
+     "severity": "small"
+    }
+   ]
+  },
+  {
+   "id": "cdb_pm_gate_driver_dldo",
+   "df": 0.6,
+   "attainable": "Partly. The official is an unlabelled Virtuoso screenshot: no names, no pins, no rails, only open stubs. The annotation itself records that which NMOS 2-stack continues the inverter column (M4/M12 vs M11/M9) is a judgement call. Our DF moves from 0.83 to 0.55 with that choice alone (hypo_gd.py). No dedicated rule is recommended, and none of the rules below touches this pair.",
+   "differences": [
+    {
+     "what": "Which branch continues the inverter column",
+     "official": "Columns [M13] | [M5,M14,M4,M12] | [M15,M6] | [M11,M9] | [M17]. The inverter column continues into a 2-stack, the single long-channel pull-down M13 is at the far left (170,706), and M17 is alone at the far right (802,180).",
+     "ours": "Columns [M5,M14,M13] (x 100) | [M15,M6,M4,M12] (x 310) | [M17,M11,M9] (x 520-560). M13 is directly under the inverter. ari_col 0.09.",
+     "cause_in_code": "In the leaf model (probe/m3/place.py _build), net32 has one top device (M14) and three bottom branches (M13; M4/M12; M11/M9). W_STACK only ties a 1-to-1 series net, so HPWL puts the single M13 under M14. The official choice between the two equal 2-stacks cannot be recovered from connectivity; the annotator used M9's odd glyph and the concept diagram. All 24 candidates are flips/swaps of the one-stage block; the selected #15 (DCO 1.25) is fine by the objective. Moving only M13 off the column: +0.02.",
+     "severity": "medium"
+    },
+    {
+     "what": "Height of the pull-up devices",
+     "official": "M5 at the Dout level (y 300, next to M6 at 290); M15 (149) and M17 (180) are higher.",
+     "ours": "M5, M15 and M17 all in the top row (y 110). ari_row 0.34.",
+     "cause_in_code": "Flow-level rows with W_RAIL pull every rail-sourced device to the top row, while the official aligns the devices that drive Dout. Aligning the pull-ups at Dout: +0.03.",
+     "severity": "small"
+    },
+    {
+     "what": "Pin and rail presentation",
+     "official": "Open stubs, no text, no Vdd/gnd rails, no Dout pin.",
+     "ours": "Named pin glyphs, Vdd/gnd rail symbols, Dout pin at the right. port_side 0.89.",
+     "cause_in_code": "Not attainable and not desirable: our drawings name every pin and rail.",
+     "severity": "small"
+    }
+   ]
+  },
+  {
+   "id": "cdb_lfa_switched_capacitor_filter",
+   "df": 0.83,
+   "attainable": "Already good (template_sc) and protected. None of the four rules matches it: it has an OTA glyph, so it is neither a ladder nor a logic-gate circuit, and Rule A covers only inv/nand/nor cells. Its rails vdd/agnd/vss are named, so the clocked-switch rail change in Rule D leaves them unchanged.",
+   "differences": []
+  },
+  {
+   "id": "ex_switched_capacitor_filter",
+   "df": 0.83,
+   "attainable": "Already good (template_sc) and protected, for the same reasons as cdb_lfa_switched_capacitor_filter.",
+   "differences": []
+  }
+ ],
+ "rules": [
+  {
+   "name": "A. Logic-gate cells are gates: their inputs read, their output drives",
+   "statement": "A kept standard cell drawn as an inverter/NAND/NOR glyph has known input and output pins. Every analysis that decides who drives and who reads a net treats its inputs like transistor gates (senses), its output like a drain (driver), and its top/bottom pins as rails. Three consequences follow. (i) A port read only by gates and glyph inputs is an input (control_in); the stages it gates are input stages, and a stage is a bias generator only if no signal reaches it. (ii) A channel-connected stage breaks at a glyph: a glyph joins the stage it drives. (iii) A port driven only by a glyph output is an output: its pin leaves at that glyph's output side, not at the reading gate's input, and the centre-line rule of port_outward does not move it.",
+   "recognizer": "A device of kind 'subckt' whose cell has n2s.cell_symbols.cell_function kind inv/nand/nor and whose pin_names match its pins (the test used by logic_template.detect and glyph_gates). fn['in'] pins read, fn['out'] drives, fn['top']/fn['bottom'] are rails. Present in the charge pump, the clock generator and both clocked comparators; OTA and block glyphs are excluded.",
+   "pairs_helped": [
+    "cdb_pm_charge_pump",
+    "cdb_lfa_non_overlapping_clock_generator",
+    "cdb_lfa_comparator_clocked",
+    "cdb_lfa_comparator_clocked_alt"
+   ],
+   "pairs_at_risk": [
+    "cdb_lfa_comparator_clocked",
+    "cdb_lfa_comparator_clocked_alt",
+    "cdb_lfa_non_overlapping_clock_generator"
+   ],
+   "implementation": "probe/m3/_vendor/proto_I6.py: add a helper glyph_io(c) -> {device: (input pins, output pin)}, built from cell_function on c.subckts and cached. term_class (l.53-69): glyph input pins -> 'g'; output and supply pins stay 'X'. control_roles (l.662-700): glyph inputs count as senses, so PU/PD become control_in. stage_hierarchy (l.703+): for a glyph ch = [output net] instead of all pins (l.717), and gated_by/stage_in include its inputs. probe/m3/_vendor/common_I6r.py refine_blocks: gates(b) includes glyph inputs and drives(b) only the output (_channel_nets l.274), so a lone glyph merges into its consumer: I1 -> stage of M1/M0, I0 and I10 -> stage of M4/M9, I11 -> a stage gated by PDB. src/n2s/intent.py _refine_roles_r5 (l.341): count glyph output pins in ds. src/n2s/realize.py add_port (l.629-690): if a terminal of the port net is a gate-glyph output (owner ('pin','dev_X',role) with role = fn['out']), use cls 'out', anchor = that terminal, side = its escape, and skip the port_outward move (l.675). Put it behind an arm flag (e.g. 'glyphio') for the gate.",
+   "expected_effect": "Clock generator: port_side 0.4 -> 1.0, DF 0.49 -> 0.59 (up to ~0.72 with Rule C). Charge pump: removes the bias band and the bias-left relations and groups I0/I10 with M4/M9; on its own it gives a single band in level order, about 0.40 in the hypothetical (variant C). The full effect needs Rule B. Clocked comparators: Q/QB become outputs, as _refine_roles_r5 intends, so _port_sides_r5 sets VINP left / VINN right, which matches both the official and the current drawing. The delivered block_logic candidate's side_miss drops from 2 to 0 (DCO -2), while the runner-ups #21/#9 (side_miss 0) are unchanged and the other side_miss-2 candidates also lose 2 (#10 stays 3.05 behind). Selection and drawing are expected to stay the same, and the Q/QB pins stay at the right. Other pairs have no gate glyphs.",
+   "confidence": "high"
+  },
+  {
+   "name": "B. Two input paths converging on one output stage (with glyphs facing their load)",
+   "statement": "When exactly two input ports drive disjoint chains of stages that meet only at the stage holding the single output, the output stage goes in the centre column. The two paths approach it from opposite edges: each input at its outer edge, each path ordered by depth from its input, and the second path mirrored so that its signal flows right to left. The output pin stays on the central column, so the 'single output on the right' rule does not apply. Directional glyphs (inverter/NAND/NOR) are mirrored when needed so their output faces the element they drive. A diode reference in a path stage and its copy in the output stage then fall into the same rail row and are faced by the existing mirror_face rule.",
+   "recognizer": "After Rule A. Input ports = non-rail ports whose role is not clock or bias and that are only read (MOS gates or glyph inputs, no driver). There must be exactly two, plus exactly one signal_out port driven by one stage (the sink). Stage DAG: s -> t when s drives a net that t reads. cone(p) = the stages reachable from the stages that read p. Matches when cone(p1) minus the sink and cone(p2) minus the sink are both non-empty and disjoint and both cones reach the sink. Checked over all 55 pairs on the current stages (cones.py): only cdb_pm_charge_pump matches (PU {S3,S5} | S4 | PD {S1,S2}). Differential circuits fail (both inputs in one stage, or shared cones), and the equalisers, VGAs and gate driver have more than two inputs.",
+   "pairs_helped": [
+    "cdb_pm_charge_pump"
+   ],
+   "pairs_at_risk": [
+    "cdb_lfa_comparator_clocked",
+    "cdb_lfa_comparator_clocked_alt"
+   ],
+   "implementation": "src/n2s/intent.py rule_intent (conventions 'r5'): add _converging_paths(ctx, it, rails) after the stage groups. It adds relations a0 left_of a1 ... left_of sink left_of ... b1 left_of b0, using the longest-path depth from each input. It removes the bias-left and side-out relations of these groups, sets port_sides {inA: left, inB: right} and drops the output's side, and stores the cone-B group ids in a new Intent field flow_rtl (also accepted by validate). probe/m3/designer_search.py compile_intent (l.68-140): when flow_rtl is set, emit first an arrangement 'converge' = H.make_arr(h, blocks, order from the relations, mirror={bid[g] for g in flow_rtl}, col_mode='level'), so each leaf follows the signal flow and cone B reads right to left. probe/m3/place.py block_leaf_specs: give the sink block a precedence (devices reading cone-A nets) before (devices reading cone-B nets), which puts M3/M4 and I0 left of M9/M12 and I10. Glyph direction, also needed by Rule C: src/n2s/realize.py l.454, allow flipH for inv/nand/nor glyphs (Symbol.pin already mirrors pin positions; OTA and block glyphs stay fixed); probe/m3/place.py orient(), flip a gate glyph when the mean column of the devices that read its output lies left of it. The delivered comparator candidate is unaffected because block_beside resets its glyph flips. Mirrors need no new pair machinery: in one band, W_RAIL/W_GND put M2/M3 in the top row and M13/M12 in the bottom row, and _face_mirrors (with face_lock) faces them. Survey note (survey.py): 17 diode/copy mirrors are split across stages in 14 of the 55 pairs and are official vertical pairs, and 7 more are not official pairs. A general 'diode faces its copy' rule belongs to the bias-reference work and is not needed here.",
+   "expected_effect": "Charge pump DF 0.30 -> about 0.57-0.64 (hypo_cp.py variants A/B/D/E). Expected terms: tau_x_inv 0.78 -> ~0.95, pair_recall 0 -> 1.0 (0.5 if M13 misses the bottom row), port_side 0.5 -> 1.0, ari_col 0.38 -> ~0.6, tau_y 0.43 -> ~0.62. ari_row stays ~0.25 because the official staggers the two halves. Adding the official PU/PDB label islands would give ~0.78, but that is not proposed. No other pair changes, since the recognizer matches only the charge pump. The DCO should prefer this layout: the relations and sides are consistent, and fewer crossings are expected (official ~5, ours 24). Routing time is tight: the job ran out of time with 9 candidates, so 'converge' must be proposed early.",
+   "confidence": "medium"
+  },
+  {
+   "name": "C. Logic diagram of a latch with delay chains (non-overlapping clock generator)",
+   "statement": "In a circuit made only of gates: (1) A loop of two multi-input gates coupled through two delay chains is drawn with the two gates in one column and both chains between them. Each chain runs back from the column right of the gates: its first gate is rightmost and the glyphs point left. The lower chain and gate are the vertical mirror image of the upper ones. (2) An inverter that feeds the loops sits on a spine column left of the gates, at the height of the first gate it drives. (3) The gates of a latch are ordered top to bottom by the depth of their external inputs: the gate fed earlier on the spine goes on top. (4) Outputs leave to the right (Rule A iii). (5) Gate rows are adjacent, with no empty row between them, when the gates' supply pins are drawn as name stubs.",
+   "recognizer": "logic_template.detect (every device is a gate glyph). Part (1) applies to a strongly connected component with exactly two multi-input anchors a, b and two single-gate chains a->..->b and b->..->a. Part (2) applies to feeders (single-input gates outside loops), part (3) to anchors with external inputs. A plain SR latch (no chains) and a ring oscillator do not match (1).",
+   "pairs_helped": [
+    "cdb_lfa_non_overlapping_clock_generator"
+   ],
+   "pairs_at_risk": [
+    "cdb_lfa_comparator_clocked",
+    "cdb_lfa_comparator_clocked_alt"
+   ],
+   "implementation": "src/n2s/logic_template.py layout(): (1) new branch for a two-anchor loop with two chains: rows a, chain(a->b), chain(b->a), b. Each chain is placed right to left (first gate in the last column) and recorded in a flip map (flipH=True). Optionally set flipV for b and the second chain, which gives pair_recall when the supply pins are name stubs. (2) Feeder placement (l.~170-205): row = the free row just above the topmost gate the feeder reaches, instead of the mean of all reached gates (l.~186); column = the spine column left of the layer. (3) Anchors (l.121): sort by the row/depth of the gate that drives their external input, then canonical order. placement() (l.220-240): apply the layout's flip maps; use row = r instead of 2*r (l.232) when glyph supply pins are drawn as rail-name stubs (a new Repr option for gate glyphs), otherwise keep the free rows. Left-pointing chains need the glyph flipH of Rule B; outputs on the right come from Rule A. Keep block_beside (l.~300, feeders=False, explicit flipH=False) on its current path, so the comparators' NOR latch (two anchors, no chains) is unchanged.",
+   "expected_effect": "Clock generator, on top of Rule A (0.59): chains between the NORs pointing back plus the NAND order give ~0.66; the CLK inverter on the spine gives ~0.72 (tau_x_inv 0.67 -> 0.89, tau_y 0.66 -> 1.0, ari_row 0.79 -> 1.0). With the lower latch gates drawn vertically mirrored (pair_recall 0 -> 1) it reaches ~0.89. Aspect ~4 -> ~1.5, so the DCO aspect cost goes from 1.49 to 0. No other pair is a gate-only circuit.",
+   "confidence": "medium"
+  },
+  {
+   "name": "D. Ladder template for switched-capacitor power converters, and clocked switches as no evidence for rails",
+   "statement": "A network made only of clock-phase switches and capacitors (no amplifier) between one input and one output port is drawn as a two-rail ladder. The capacitors are vertical rungs, in the order of the series (charge) path from input to output. Each series switch between consecutive rungs runs from the bottom plate of rung k to the top plate of rung k+1. The input switch sits on the top line at the left and the output switch at the right. A switch from a top plate to the output sits on the top line right of its rung; a switch from a bottom plate to ground sits on the bottom line left of its rung. Phases are named at every switch; the input is on the left, the output on the right. A phase-gated MOS is a switch: its channel ends are not source/drain evidence when inferring rails.",
+   "recognizer": "No amplifier glyph. Every device is either a MOS whose gate is a clock phase (n2s.realize.is_phase_net) or a capacitor, with at least 2 capacitors. There is one non-rail, non-clock input port and one output port, and a simple input->output path alternating switch/capacitor whose switches share one phase and which visits every capacitor (the series charge path). The rail part applies to any MOS gated by a phase net.",
+   "pairs_helped": [
+    "cdb_pm_sc_dc_dc_converter_3_1"
+   ],
+   "pairs_at_risk": [
+    "cdb_lfa_switched_capacitor_filter",
+    "ex_switched_capacitor_filter"
+   ],
+   "implementation": "(a) probe/m3/_vendor/proto_I6.py infer_rails (l.96+): count the d/s terminals of a MOS gated by a phase net as neutral two-terminal ends (not Ps/Ns), so rule R3 'multi' (l.151-164) can no longer make vout a supply. The intent then gives vout role signal_out and side right. An equivalent, narrower fix: never infer a rail by topology for a port whose classify_port is 'out', as intent.topology_supplies already does. (b) src/n2s/sc_template.py: add detect_ladder(c, rails, port_roles) and ladder_placement(ctx). Rows: 0 = top line, 1 = rung row, 2 = bottom line. Rung k at column 2k-1 (DevInfo vertical; top plate = the node nearer the input on the series path). Input switch at column 0, row 0, horizontal (DevInfo vertical=False, like the SC template's chain switches). Series switch between rungs k and k+1 at column 2k, row 1, vertical; output series switch at column 2K, row 1. Top-plate->output switches at column 2k, row 0; bottom-plate->ground switches at column 2k-2, row 2. Use pin_to_pin alignment for the line switches. Propose it from probe/m3/designer_search.py _template_attempts as ('ladder', ...), with phase_label_nets(c) as labels. Detail: the ladder slots reproduce the official's columns exactly; xp3's other end is wired to vout and xn0's to ground, as in the netlist.",
+   "expected_effect": "DC-DC: 0.38 -> 0.46 with the rail fix alone (vout on the right). With the ladder: ~0.88-1.0 (tau_x_inv 0 -> 0.92-1.0, tau_y 0.87 -> 1.0, ari_row 0.47 -> 1.0, ari_col -0.06 -> 0.37-1.0, port_side 0.5 -> 1.0, and label_f1 0.5 -> 1.0 when every switch gate carries its phase label). No other pair is a switch/cap-only network. The rail change cannot alter the SC filters, whose rails are named (agnd matches is_ground_by_name).",
+   "confidence": "medium"
+  }
+ ]
+}
