@@ -75,3 +75,12 @@ In plain terms:
   (objective: axis_excess per pair off the main axis). With facelock+portaxis+refmirror+pairsizes on 12 pairs:
   current-mirror OTA 0.70 -> 0.81, tb CM OTA 0.71 -> 0.88; unclocked comparator 0.47 -> 0.44 (its stack proposals
   go away with loadmirror) - to be resolved with the comparator family.
+- 2026-11-01: `outnotrail` (an output-named port is never inferred as a rail; DC-DC vout). Diagnoses saved:
+  `diag_power_logic.json` (glyph cells as gates in the recognizer, converging input paths for the charge pump, the
+  clock generator's latch-with-delay-chains diagram, a ladder template for SC converters), `diag_comparators.json`
+  (clock label nets carry no wire length in the leaf, mirror pairs keep their halves, rails redrawn before the
+  all-label fallback, the unclocked comparator's latch beside the preamplifier, bridges on the axis).
+- 2026-11-01: full gate g1 (55 pairs, BASE = rules+r5+facelock+portaxis+refmirror+pairsizes+loadmirror+flowmiss+
+  axispair; snapshot /tmp/claude-0/wt_g1, outputs /tmp/claude-0/r7/gate_g1/) running; workflow r7-implement-rules:
+  six work packages in their own worktrees (cmp-place, rails-fallback, logic, ladder, latch-side, bias), each behind
+  new flags with trials on its pairs and at-risk pairs.
