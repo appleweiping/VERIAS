@@ -463,6 +463,12 @@ def realize(c: Circuit, pl: Placement, st: Structures, label_nets=(), port_nets=
             # round 7 (flag scladder): a line switch of the ladder template may be mirrored vertically too (gate and
             # bulk lead above the line, towards a supply glyph); only the ladder placement ever asks for it
             flipV = bool(pl.flipV.get(d.name, False))
+        if glyph is not None and getattr(rep, "gate_flip", False) and glyph[1].get("kind") in ("inv", "nand", "nor"):
+            # round 7 (flags logicloop / converge): an inverter / NAND / NOR glyph may point left (its output facing the
+            # gate it drives) and be drawn upside down (the lower gate of a latch); its pins mirror with it
+            # (Symbol.pin), amplifier and block glyphs never do
+            flipH = bool(pl.flipH.get(d.name, False))
+            flipV = bool(pl.flipV.get(d.name, False))
         if sym.name.startswith(("nmos", "pmos", "npn", "pnp")):
             x0 = xc if flipH else xc - sym.w
             y0 = top
@@ -613,14 +619,24 @@ def realize(c: Circuit, pl: Placement, st: Structures, label_nets=(), port_nets=
             rinst, rterm = placed
             rterm.net = k_rail(net, nid)
             terms.setdefault(k_rail(net, nid), []).extend(list(ts) + [rterm])
+    # round 7 (flag logicloop): the supply pins of a template's gate glyphs are named stubs (rail-name labels at the
+    # pins, the official logic diagrams' style): kept out of the row buses, labelled first (a rail glyph only when no
+    # label fits); a vertically mirrored gate's supply pin points down, where a supply glyph cannot sit on its stub
+    named_rail = {f"dev_{d}" for d in (getattr(pl, "rail_names", None) or ())}
+    named_ids = {id(t) for t, n in rail_jobs if isinstance(t.owner, tuple) and len(t.owner) > 2
+                 and t.owner[1] in named_rail}
+    named_jobs = [(t, n) for t, n in rail_jobs if id(t) in named_ids]
+    if named_jobs:
+        rail_jobs = [(t, n) for t, n in rail_jobs if id(t) not in named_ids]
     if getattr(rep, "rail_bus", False) and not rail_labels and rep.rails == "stub" and \
             not getattr(rep, "rail_tees", False):          # round 7: rail_tees = a local glyph per pin, no buses
         rail_jobs, nid = _rail_buses(sch, rail_jobs, rs, blocked, avoid, rail_text, k_rail, bus_edges, nid,
                                      others=pin_terms if getattr(rep, "rail_runs", False) else None)  # round 7
+    rail_jobs = named_jobs + rail_jobs
     for t, net in rail_jobs:
         nid += 1
         sym = LIB[rs.glyph_of[net]]
-        if rail_labels:
+        if rail_labels or id(t) in named_ids:
             lab = _place_label(sch, t, net, blocked, avoid(net))
             if lab is not None:
                 terms[k_raillab(net, nid)] = [t, label_terminal(lab, t, k_raillab(net, nid))]
@@ -651,6 +667,7 @@ def realize(c: Circuit, pl: Placement, st: Structures, label_nets=(), port_nets=
     # ports: one terminal symbol per port net, near its outermost pin, along that pin's exit
     _dx = [(i.x + i.sym.w / 2) / G for i in sch.insts.values() if i.role == "device"]
     dev_cx = (min(_dx) + max(_dx)) / 2 if _dx else None      # round 5 port_outward: the drawing's centre line
+    glyph_drv = _glyph_driven(c, sch) if getattr(rep, "glyph_ports", False) else {}   # round 7 (flag glyphio)
 
     def add_port(net):
         cls = (port_classes or {}).get(net) or classify_port(net)
@@ -723,6 +740,24 @@ def realize(c: Circuit, pl: Placement, st: Structures, label_nets=(), port_nets=
                     if port_dir.get(net):
                         pinst.attrs["n2s_dir"] = port_dir[net]
                     sch.meta.setdefault("port_lines", []).append(net)
+                    ts.append(Terminal(net, _cell(pinst.pin_xy("t")), "L" if pinst.flipH else "R",
+                                       ("pin", pinst.id, "t")))
+                    return
+        if net in glyph_drv and rep.ports != "label":
+            # round 7 (flag glyphio): a port driven only by a gate glyph's output is an output: its pin leaves on the
+            # side the output points to, beyond every device of the net (official clock generator: A-D right of the
+            # gates they come from and of the delay chains they feed), at the output's height; port_outward and the
+            # port axis do not move it
+            anchor = _glyph_port_anchor(sch, net, ts, glyph_drv[net])
+            if anchor is not None:
+                side = anchor.escape
+                bars = _bar_corridors(ts, blocked) if getattr(rep, "port_bar", False) else set()
+                pinst = _place_port(sch, anchor, net, side, blocked, avoid(net) | bars,
+                                    sym=LIB[PORT_DIR.get(port_dir.get(net), "port")])
+                if pinst is not None:
+                    if port_dir.get(net):
+                        pinst.attrs["n2s_dir"] = port_dir[net]
+                    sch.meta.setdefault("glyph_ports", []).append(net)
                     ts.append(Terminal(net, _cell(pinst.pin_xy("t")), "L" if pinst.flipH else "R",
                                        ("pin", pinst.id, "t")))
                     return
@@ -819,6 +854,10 @@ def realize(c: Circuit, pl: Placement, st: Structures, label_nets=(), port_nets=
                 anchor = max(ts, key=lambda t: (t.escape == "R", t.cell[0]))
             else:
                 anchor = min(ts, key=lambda t: (t.escape != "L", t.cell[0]))
+            go = [t for t in ts if net in glyph_drv and t.owner[0] == "pin"
+                  and (t.owner[1], t.owner[2]) == glyph_drv[net]]
+            if go and go[0].escape in ("L", "R"):
+                anchor = go[0]              # round 7 (flag glyphio): the port terminal at the driving glyph's output
             side = anchor.escape if anchor.escape in ("L", "R") else ("R" if cls == "out" else "L")
             pinst = _place_port(sch, anchor, net, side, blocked, avoid(net),
                                 sym=LIB[PORT_DIR.get(port_dir.get(net), "port")])
@@ -1595,6 +1634,29 @@ def _bar_corridors(ts, blocked) -> set:
                 if not run & blocked:
                     cells |= run
     return cells
+
+
+def _glyph_driven(c, sch) -> dict:
+    """Round 7 (flag glyphio): {net: (instance id, output pin role)} of the nets driven by exactly one drawn inverter /
+    NAND / NOR glyph output and by nothing else (n2s.cell_symbols.glyph_driven)."""
+    from .cell_symbols import glyph_driven
+    return {n: (f"dev_{d}", r) for n, (d, r) in glyph_driven(c).items() if f"dev_{d}" in sch.insts}
+
+
+def _glyph_port_anchor(sch, net, ts, owner):
+    """Round 7 (flag glyphio): virtual anchor for the port of a glyph-driven net - at the driving output's row, just
+    beyond the extent of every device with a pin on the net, on the side the output points to; None when the output
+    pin is not among the net's terminals or does not point sideways."""
+    go = [t for t in ts if t.owner[0] == "pin" and (t.owner[1], t.owner[2]) == owner]
+    if not go or go[0].escape not in ("L", "R"):
+        return None
+    side = go[0].escape
+    boxes = [sch.insts[t.owner[1]].bbox() for t in ts if t.owner[0] == "pin" and t.owner[1] in sch.insts]
+    if side == "R":
+        x = max([t.cell[0] for t in ts] + [-(-b[2] // G) for b in boxes])
+    else:
+        x = min([t.cell[0] for t in ts] + [b[0] // G for b in boxes])
+    return Terminal(net, (int(x), go[0].cell[1]), side, ("virtual", net, "glyph_out"))
 
 
 def _place_port(sch, anchor: Terminal, net, side, blocked, avoid, sym=None):

@@ -208,8 +208,13 @@ def layout(gates, order, feeders=True):
 
 
 def placements(ctx):
-    """Variants of the template (stacking only; feeders moved beside the gates they drive), as candidates."""
+    """Variants of the template (stacking only; feeders moved beside the gates they drive), as candidates. Round 7
+    (flag logicloop, ctx._r7_logicloop): the latch-with-delay-chains diagram (layout_loops) is proposed first."""
     out = []
+    if getattr(ctx, "_r7_logicloop", False):          # round 7: candidate convention (gate pending)
+        pl = placement(ctx, loops=True)
+        if pl is not None:
+            out.append(pl)
     for feeders in (False, True):
         pl = placement(ctx, feeders)
         if pl is not None and all(pl.row != o.row or pl.col != o.col for o in out):
@@ -217,25 +222,220 @@ def placements(ctx):
     return out
 
 
-def placement(ctx, feeders=False):
-    """Placement of the template for the analysis context `ctx` (probe.m3.context), or None."""
+def placement(ctx, feeders=False, loops=False):
+    """Placement of the template for the analysis context `ctx` (probe.m3.context), or None. loops (round 7): the
+    layout of layout_loops, its left-pointing chains and mirrored lower halves as glyph flips (drawn when the
+    representation allows gate-glyph flips, n2s.config.Repr.gate_flip)."""
     from .place import Placement
     gates = detect(ctx.c)
     if gates is None:
         return None
     order = [d.name for d in ctx.c.devices]
-    pos = layout(gates, order, feeders)
+    fh, fv = set(), set()
+    if loops:                                          # round 7 (flag logicloop)
+        pos, fh, fv = layout_loops(gates, order)
+    else:
+        pos = layout(gates, order, feeders)
     if set(pos) != set(gates) or len(set(pos.values())) != len(pos):
         return None
     # every gate row is followed by a free row: the glyphs' supply (top) and ground (bottom) pins of two adjacent
     # gate rows would otherwise compete for one wiring channel
     row = {g: 2 * r for g, (r, c) in pos.items()}
     col = {g: c for g, (r, c) in pos.items()}
+    if loops:
+        # round 7: the supply pins are named stubs (pl.rail_names), so gate rows are adjacent (no free row); a spine
+        # inverter at a half row (between two gate rows) takes a row of its own there
+        rv = sorted({r for r, _ in pos.values()})
+        row = {g: rv.index(r) for g, (r, c) in pos.items()}
+        if len(set(zip(row.values(), col.values()))) != len(pos):
+            return None
     info = {g: copy.copy(ctx.infos[g]) for g in pos}
-    pl = Placement(row=row, col=col, flipH={g: False for g in pos}, flipV={g: False for g in pos}, info=info,
+    pl = Placement(row=row, col=col, flipH={g: g in fh for g in pos}, flipV={g: g in fv for g in pos}, info=info,
                    n_rows=max(row.values()) + 1, n_cols=max(col.values()) + 1, status="LOGIC_TEMPLATE")
     pl.auto_labels = set()
+    if loops:
+        pl.glyph_flips = (tuple(sorted(fh)), tuple(sorted(fv)))   # round 7: part of the placement hash
+        pl.rail_names = frozenset(pos)              # round 7: gate supply pins drawn as named stubs (realize)
     return pl
+
+
+# ------------------------------------------------------------------------- round 7: latch with delay chains (logicloop)
+def _net_depth(gates, nodes):
+    """{net: shortest gate distance from a primary input} (primary inputs 0; a gate's output 1 + its nearest input)."""
+    outs = {gates[g][1] for g in nodes}
+    depth = {n: 0 for g in nodes for n in gates[g][0] if n not in outs}
+    changed = True
+    while changed:
+        changed = False
+        for g in nodes:
+            ds = [depth[n] for n in gates[g][0] if n in depth]
+            if ds and depth.get(gates[g][1], 10 ** 6) > 1 + min(ds):
+                depth[gates[g][1]] = 1 + min(ds)
+                changed = True
+    return depth
+
+
+def layout_loops(gates, order):
+    """Round 7 (official ALIGN non-overlapping clock generator): (pos {gate: (row, col)}, flipH set, flipV set).
+
+    Components are the strongly connected components of the gate graph; single-input gates outside loops are feeders.
+    A component with exactly two multi-input gates (a latch) draws them in one column, ordered top to bottom by the
+    depth of their external inputs (the gate fed earlier from the primary inputs on top); when the two gates are
+    coupled through two delay chains (a -> ... -> b and b -> ... -> a), both chains run BETWEEN them, each from the
+    column right of the gates back towards them (first gate rightmost, glyphs pointing left): rows a, chain(a -> b),
+    chain(b -> a), b. The lower chain is the vertical mirror image of the upper one, and so are the two gates: one of
+    them is drawn upside down, the one that puts the feedback inputs on the inner pins (the lower one when the cell's
+    input order already does). Every other
+    component keeps the layout() rule (anchors stacked, chains below their anchor). Components of one layer are
+    stacked by the depth of their external inputs, without a gap row. A feeder sits on the spine column left of the
+    gates, at the centre row of the component of the topmost gate it reaches (rows x.5 fall in the free row between
+    two gate rows); a feeder of nothing sits right of its driver. Rows may be halves: placement() doubles them."""
+    nodes = [g for g in order if g in gates]
+    succ = {g: [h for h in nodes if h != g and gates[g][1] in gates[h][0]] for g in nodes}
+    pred = {g: [h for h in nodes if g in succ[h]] for g in nodes}
+    comps = _sccs(nodes, succ)
+    comp_of = {g: i for i, cmp in enumerate(comps) for g in cmp}
+    feeder = {i for i, cmp in enumerate(comps) if len(cmp) == 1 and len(gates[cmp[0]][0]) == 1}
+    core = [i for i in range(len(comps)) if i not in feeder]
+    depth = _net_depth(gates, nodes)
+
+    def ext_depth(g):
+        """depth of the gate's inputs that come from outside its component (primary inputs 0)"""
+        own = {gates[h][1] for h in comps[comp_of[g]]}
+        ds = [depth.get(n, 10 ** 6) for n in gates[g][0] if n not in own]
+        return min(ds) if ds else 10 ** 6
+
+    def core_preds(i, seen=None):
+        seen = set() if seen is None else seen
+        out = set()
+        for g in comps[i]:
+            for h in pred[g]:
+                j = comp_of[h]
+                if j == i or j in seen:
+                    continue
+                seen.add(j)
+                out |= core_preds(j, seen) if j in feeder else {j}
+        return out
+    cpred = {i: sorted(core_preds(i)) for i in core}
+    layer = {}
+
+    def lay(i):
+        if i not in layer:
+            layer[i] = 0
+            layer[i] = 0 if not cpred[i] else 1 + max(lay(j) for j in cpred[i])
+        return layer[i]
+    for i in core:
+        lay(i)
+    fh, fv = set(), set()
+    local = {}
+    for i in core:
+        cmp = comps[i]
+        if len(cmp) == 1:
+            local[i] = ({cmp[0]: (0, 0)}, 1, 1)
+            continue
+        anchors = [g for g in cmp if len(gates[g][0]) >= 2]
+        chains = {}
+        if len(anchors) == 2:
+            for a in anchors:
+                for s_ in succ[a]:
+                    if comp_of[s_] != i or s_ in anchors:
+                        continue
+                    chain, cur, ok = [], s_, True
+                    while cur not in anchors:
+                        nxt = [h for h in succ[cur] if comp_of[h] == i]
+                        if len(gates[cur][0]) != 1 or len(nxt) != 1 or cur in chain:
+                            ok = False
+                            break
+                        chain.append(cur)
+                        cur = nxt[0]
+                    if ok and cur != a:
+                        chains.setdefault(a, []).append(chain)
+        two = (len(anchors) == 2 and set(anchors) | {g for cs in chains.values() for c_ in cs for g in c_} == set(cmp)
+               and all(len(chains.get(a, [])) == 1 for a in anchors)) or \
+            (len(anchors) == 2 and len(cmp) == 2)
+        if not two:                                     # not a latch: the layout() rule for this component
+            sub = layout({g: gates[g] for g in cmp}, cmp, feeders=False)
+            h_ = 1 + max(r for r, _ in sub.values())
+            local[i] = (sub, h_, 1 + max(c_ for _, c_ in sub.values()))
+            continue
+        a, b = sorted(anchors, key=lambda g: (ext_depth(g), nodes.index(g)))
+        ca, cb = (chains.get(a) or [[]])[0], (chains.get(b) or [[]])[0]
+        w = max(len(ca), len(cb))
+        pos = {a: (0, 0)}
+        row = 1
+        for ch, lower in ((ca, False), (cb, True)):
+            if not ch:
+                continue
+            for j, g in enumerate(ch):                 # first gate rightmost, pointing back to the anchors
+                pos[g] = (row, w - j)
+                fh.add(g)
+                if lower:
+                    fv.add(g)
+            row += 1
+        pos[b] = (row, 0)
+        # one gate of the latch upside down (a mirror pair), chosen so that the feedback inputs sit on the inner pins
+        # and the external inputs on the outer ones (official: clock inputs outside, cross-coupling inside); a glyph
+        # draws its inputs top to bottom in cell order, so a gate whose feedback input comes first has it on top
+        own = {gates[g][1] for g in cmp}
+
+        def fb_first(g):
+            fb = [k for k, n in enumerate(gates[g][0]) if n in own]
+            return None if len(fb) != 1 or len(gates[g][0]) != 2 else fb[0] == 0
+        fv.add(a if fb_first(a) else b)
+        local[i] = (pos, row + 1, 1 + w)
+    n_layers = 1 + max(layer.values()) if layer else 1
+    lw = [max([local[i][2] for i in core if layer[i] == L] or [1]) for L in range(n_layers)]
+    fcol = 1 if feeder else 0
+    x0 = [sum(lw[:L]) + fcol * (L + 1) for L in range(n_layers)]
+    place = {}
+    comp_rows = {}
+    for L in range(n_layers):
+        cs = sorted((i for i in core if layer[i] == L),
+                    key=lambda i: (min(ext_depth(g) for g in comps[i]), nodes.index(comps[i][0])))
+        r = 0
+        for i in cs:
+            pos, h_, _ = local[i]
+            for g, (rr, cc) in pos.items():
+                place[g] = (r + rr, x0[L] + cc)
+            comp_rows[i] = (r, r + h_ - 1)
+            r += h_
+
+    def reach(g, seen=()):
+        out = []
+        for h in succ[g]:
+            if h in seen:
+                continue
+            out += [h] if comp_of[h] not in feeder else reach(h, seen + (g,))
+        return out
+    taken = set()
+    for g, (rr, cc) in place.items():
+        taken.add((rr, cc))
+    for i in sorted(feeder, key=lambda i: nodes.index(comps[i][0])):
+        g = comps[i][0]
+        tg = [h for h in reach(g) if h in place]
+        if tg:
+            c_ = min(place[h][1] for h in tg) - 1
+            top = min(tg, key=lambda h: (place[h][0], place[h][1]))
+            lo, hi = comp_rows.get(comp_of[top], (place[top][0], place[top][0]))
+            want = (lo + hi) / 2.0
+        else:
+            src = [place[h] for h in pred[g] if h in place]
+            if not src:
+                continue
+            c_, want = src[0][1] + 1, src[0][0]
+        r = want
+        for k in range(0, 128):
+            cand = [want + k / 2.0, want - k / 2.0]
+            free = [x for x in cand if x >= 0 and (x, c_) not in taken]
+            if free:
+                r = free[0]
+                break
+        place[g] = (r, c_)
+        taken.add((r, c_))
+    for g in nodes:
+        if g not in place:
+            place[g] = (1 + max([r for r, _ in place.values()] or [0]), 0)
+    return place, fh, fv
 
 
 __all__ = ["detect", "layout", "placement", "placements", "glyph_gates", "block_beside"]

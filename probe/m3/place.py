@@ -940,6 +940,9 @@ def block_leaf_specs(ctx, a, pairs, seed, cfg=None, free=(), conv=False):
     sats = defaultdict(list)
     for b, hst, side in a.satellites:
         sats[hst].append((b, side))
+    # round 7 (flag converge): in the 'converge' arrangement the output stage's devices fed by the left path sit left
+    # of those fed by the right path (n2s.intent.converging_paths)
+    sink = getattr(ctx, "_r7_converge_sink", None) if getattr(a, "source", "") == "intent_converge" else None
     out = {}
     for b in a.blocks_in_band():
         devs = h.devices_of(a.partition[b])
@@ -949,7 +952,24 @@ def block_leaf_specs(ctx, a, pairs, seed, cfg=None, free=(), conv=False):
             hdevs = tuple(sorted(devs, key=lambda d: ctx.rank[d]))
             prec.append((sdevs, hdevs) if side == "L" else (hdevs, sdevs))
             devs = devs + list(sdevs)
-        out[b] = leaf_spec(ctx, devs, pairs, seed, a.col_mode, prec=tuple(prec), cfg=cfg, free=free, conv=conv)
+        if sink is not None and set(sink[0]) <= set(devs):
+            lft = tuple(sorted(sink[1], key=lambda d: ctx.rank[d]))
+            rgt = tuple(sorted(sink[2], key=lambda d: ctx.rank[d]))
+            prec.append((rgt, lft) if b in a.mirror else (lft, rgt))
+        if sink is not None:
+            # a gate glyph sits beside the devices it drives, on its input side (left in the leaf; a mirrored block
+            # reflects it), never inside their column (a glyph between two stacked transistors blocks their wire)
+            from n2s.cell_symbols import gate_pins
+            for g, (_, gout, _) in sorted(gate_pins(ctx.c).items()):
+                if g not in devs:
+                    continue
+                net = ctx.by[g].pins.get(gout[0])
+                loads = tuple(sorted((x for x in devs if x != g and (
+                    (ctx.by[x].kind in ("nmos", "pmos") and ctx.by[x].pins.get("g") == net)
+                    or (ctx.by[x].kind == "subckt" and net in ctx.by[x].pins.values()))), key=lambda d: ctx.rank[d]))
+                if loads:
+                    prec.append(((g,), loads))
+                out[b] = leaf_spec(ctx, devs, pairs, seed, a.col_mode, prec=tuple(prec), cfg=cfg, free=free, conv=conv)
     return out
 
 
@@ -1239,7 +1259,34 @@ def orient(ctx, pl, state: PState, gate_side="heuristic", mirror_face=False, fac
         if (face_lock and d in faced) or d in locked:
             continue
         pl.flipH[d] = v
+    if getattr(ctx, "_r7_glyph_face", False):  # round 7 (flag converge): gate glyphs face the devices they drive
+        _face_glyphs(ctx, pl)
     return pl
+
+
+def _face_glyphs(ctx, pl):
+    """Round 7 (official ALIGN charge pump): an inverter / NAND / NOR glyph points towards the devices that read its
+    output - mirrored (output on its left) when their mean column lies left of it. Drawn by realize when the
+    representation allows gate-glyph flips (n2s.config.Repr.gate_flip)."""
+    from n2s.cell_symbols import gate_pins
+    gio = gate_pins(ctx.c)
+    # their supply pins are named stubs (the official drawings' gate symbols; realize's Placement.rail_names), not a
+    # supply bus drawn around every glyph of a row
+    pl.rail_names = frozenset(g for g in gio if g in pl.col)
+    for g, (_, outs, _) in gio.items():
+        if g not in pl.col:
+            continue
+        net = ctx.by[g].pins.get(outs[0])
+        cols = []
+        for d in ctx.c.devices:
+            if d.name == g or d.name not in pl.col:
+                continue
+            reads = ({d.pins.get("g")} if d.kind in ("nmos", "pmos") else {d.pins.get("b")} if d.kind in ("npn", "pnp")
+                     else {d.pins.get(r) for r in gio[d.name][0]} if d.name in gio else set())
+            if net in reads:
+                cols.append(pl.col[d.name])
+        if cols:
+            pl.flipH[g] = sum(cols) / len(cols) < pl.col[g]
 
 
 def _face_mirrors(ctx, pl, paired):
@@ -1300,6 +1347,8 @@ def placement_hash(pl) -> str:
         items = [items, pl.status, sorted((d, i.upper, i.lower, i.vertical) for d, i in pl.info.items()),
                  [repr(r) for r in (pl.align or [])], bool(getattr(pl, "port_vertical", False)),
                  sorted(getattr(pl, "split_nets", None) or {})]
+    if getattr(pl, "glyph_flips", None):          # round 7 (logicloop / converge): gate-glyph flips (incl. vertical)
+        items = [items, pl.glyph_flips]
     return hashlib.sha256(repr(items).encode()).hexdigest()[:16]
 
 

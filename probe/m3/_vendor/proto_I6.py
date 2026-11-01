@@ -595,7 +595,7 @@ def composites(c, seeds, derived, node_devs, alt, pid):
     return out, banks
 
 # ----------------------------------------------------------------------------------------------------------- full
-def analyze(c, named_ground=("0",), named_supply=(), extend=False, exclude=()):
+def analyze(c, named_ground=("0",), named_supply=(), extend=False, exclude=(), glyph_io=None):
     rails = infer_rails(c, named_ground, named_supply, exclude)
     rl = rails.supply | rails.ground
     dk, nk = wl_keys(c, rails)
@@ -651,21 +651,36 @@ def analyze(c, named_ground=("0",), named_supply=(), extend=False, exclude=()):
     groups = defaultdict(list)
     for k in acc:
         groups[find(k.key)].append(k.key)
-    roles = control_roles(c, rails, pairs, seeds, tails, mirrors, cascodes, banks)
-    stages = stage_hierarchy(c, rails, mirrors, pairs, roles)
-    return {"rails": rails, "mirrors": mirrors, "seeds": seeds, "derived": derived, "pairs": pairs,
-            "composites": comps, "banks": banks, "tails": sorted(tails), "cascodes": cascodes,
-            "groups": sorted(sorted(g) for g in groups.values()), "roles": roles, "stages": stages,
-            "dk": dk}
+    roles = control_roles(c, rails, pairs, seeds, tails, mirrors, cascodes, banks, glyph_io=glyph_io)
+    stages = stage_hierarchy(c, rails, mirrors, pairs, roles, glyph_io=glyph_io)
+    res = {"rails": rails, "mirrors": mirrors, "seeds": seeds, "derived": derived, "pairs": pairs,
+           "composites": comps, "banks": banks, "tails": sorted(tails), "cascodes": cascodes,
+           "groups": sorted(sorted(g) for g in groups.values()), "roles": roles, "stages": stages,
+           "dk": dk}
+    if glyph_io:                # round 7 (n2s, flag glyphio): read by common_I6r.refine_blocks
+        res["glyph_io"] = glyph_io
+    return res
 
 
 # ----------------------------------------------------------------------------------------------------------- C
-def control_roles(c, rails, pairs, seeds, tails, mirrors, cascodes, banks=()):
+def _glyph_term(glyph_io):
+    """round 7 (n2s, flag glyphio): term_class with gate-glyph inputs as senses ('g'); outputs and supplies stay 'X'
+    (drivers). glyph_io = {device: (input roles, output roles, rail roles)} (n2s.cell_symbols.gate_pins)."""
+    def tc(d, r):
+        if d.name in glyph_io and r in glyph_io[d.name][0]:
+            return "g"
+        return term_class(d, r)
+    return tc
+
+
+def control_roles(c, rails, pairs, seeds, tails, mirrors, cascodes, banks=(), glyph_io=None):
     """Roles of undriven (gate-only) nets, from accepted structures only:
        signal_in : gates a device of an accepted differential seed or a bank
        bias      : every gated device is a tail, a mirror member, a cascode upper, or a member of an accepted pair
                    whose two devices share this gate net (matched current sources / cascodes)
-       control_in: anything else (switch gates, clocks, single-ended inputs: no structural evidence either way)"""
+       control_in: anything else (switch gates, clocks, single-ended inputs: no structural evidence either way)
+       glyph_io (round 7, n2s): gate-glyph inputs read their nets like transistor gates (None: every subckt pin drives)"""
+    tclass = _glyph_term(glyph_io) if glyph_io else term_class      # round 7 (flag glyphio)
     cn = conns_of(c)
     by = {d.name: d for d in c.devices}
     rl = rails.supply | rails.ground
@@ -683,8 +698,8 @@ def control_roles(c, rails, pairs, seeds, tails, mirrors, cascodes, banks=()):
         if n in getattr(rails, "body", ()):
             roles[n] = "body"
             continue
-        senses = [d for d, r in cs if term_class(d, r) == "g"]
-        driven = [d for d, r in cs if term_class(d, r) != "g" and d.kind != "cap"]
+        senses = [d for d, r in cs if tclass(d, r) == "g"]
+        driven = [d for d, r in cs if tclass(d, r) != "g" and d.kind != "cap"]
         if driven:
             roles[n] = "internal"
             continue
@@ -701,9 +716,16 @@ def control_roles(c, rails, pairs, seeds, tails, mirrors, cascodes, banks=()):
     return roles
 
 # ----------------------------------------------------------------------------------------------------------- H
-def stage_hierarchy(c, rails, mirrors, pairs, roles):
+def stage_hierarchy(c, rails, mirrors, pairs, roles, glyph_io=None):
+    """glyph_io (round 7, n2s, flag glyphio): {device: (input roles, output roles, rail roles)} of gate glyphs - a
+    glyph's channel is its output (a stage breaks at a glyph: it joins the stage it drives), its inputs gate it like
+    transistor gates (stage inputs, signal reach, DAG edges). None: every subckt pin is a channel net."""
+    gio = glyph_io or {}
     rl = rails.supply | rails.ground
     by = {d.name: d for d in c.devices}
+
+    def gin(d):          # round 7: the nets a gate glyph reads (empty for every other device)
+        return [d.pins[r] for r in gio[d.name][0] if d.pins.get(r) is not None] if d.name in gio else []
     g = nx.Graph()
     g.add_nodes_from(d.name for d in c.devices if d.kind != "cap")
     bynet = defaultdict(list)
@@ -714,6 +736,8 @@ def stage_hierarchy(c, rails, mirrors, pairs, roles):
             ch = [drn(d), src(d)]
         elif d.kind in ("vcvs", "vccs"):
             ch = [d.pins.get("p"), d.pins.get("n")]
+        elif d.name in gio:                     # round 7 (flag glyphio): a gate glyph drives its output only
+            ch = [d.pins.get(r) for r in gio[d.name][1]]
         else:
             ch = list(d.pins.values())
         for n in ch:
@@ -739,6 +763,9 @@ def stage_hierarchy(c, rails, mirrors, pairs, roles):
             for r in ("cp", "cn"):
                 if d.pins.get(r) not in rl and d.name in where:
                     gated_by[d.pins[r]].add(where[d.name])
+        for n in gin(d):                        # round 7 (flag glyphio): glyph inputs gate their stage
+            if n not in rl and d.name in where:
+                gated_by[n].add(where[d.name])
     mir_dev = {x for m in mirrors for x in m["devices"]}
     # bias-only stage: every net it drives only gates mirror/tail-type devices (or nothing), and no signal input gates it
     sig_in = {n for n, r in roles.items() if r == "signal_in"} or {n for n, r in roles.items() if r == "control_in"}
@@ -746,6 +773,8 @@ def stage_hierarchy(c, rails, mirrors, pairs, roles):
     for d in c.devices:
         if d.kind in TR and d.name in where:
             stage_in[where[d.name]].add(ctrl(d))
+        if gio and d.name in where:             # round 7 (flag glyphio)
+            stage_in[where[d.name]].update(gin(d))
 
     # signal-reachable stages: gated by a signal_in net, closed forward under 'drives a net that gates'
     reach = {i for i in range(len(comps)) if stage_in[i] & sig_in}
@@ -806,12 +835,15 @@ def stage_hierarchy(c, rails, mirrors, pairs, roles):
                 continue
             for d in c.devices:
                 if d.name in bidx and bidx[d.name] != bi and blocks[bidx[d.name]]["role"] != "bias":
-                    if (d.kind in TR and ctrl(d) == n) or (d.kind in ("vcvs", "vccs") and n in (d.pins.get("cp"), d.pins.get("cn"))):
+                    if (d.kind in TR and ctrl(d) == n) or (d.kind in ("vcvs", "vccs") and n in (d.pins.get("cp"), d.pins.get("cn"))) \
+                            or n in gin(d):     # round 7 (flag glyphio): a glyph input is a gate
                         dag.add_edge(bi, bidx[d.name])
-    inputs = [bi for bi in sigb if any(ctrl(by[d]) in sig_in for d in blocks[bi]["devices"] if by[d].kind in TR)]
+    inputs = [bi for bi in sigb if any(ctrl(by[d]) in sig_in for d in blocks[bi]["devices"] if by[d].kind in TR)
+              or any(n in sig_in for d in blocks[bi]["devices"] for n in gin(by[d]))]     # round 7: glyph inputs
     if not inputs:      # no differential input: single-ended inputs (undriven control_in nets) start the signal flow
         ctl_in = {n for n, r in roles.items() if r == "control_in"}
-        inputs = [bi for bi in sigb if any(ctrl(by[d]) in ctl_in for d in blocks[bi]["devices"] if by[d].kind in TR)]
+        inputs = [bi for bi in sigb if any(ctrl(by[d]) in ctl_in for d in blocks[bi]["devices"] if by[d].kind in TR)
+                  or any(n in ctl_in for d in blocks[bi]["devices"] for n in gin(by[d]))]   # round 7: glyph inputs
     # canonical (order-free) signal flow: multi-source BFS distance from the input stages; an edge u->v is a
     # feedback edge iff dist[v] <= dist[u]; roles follow from the forward graph
     dist = {s: 0 for s in inputs}

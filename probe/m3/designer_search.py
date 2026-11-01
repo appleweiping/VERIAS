@@ -97,6 +97,13 @@ def compile_intent(ctx, it, k_max=H.K_MAX):
           if r in ("above", "below") and a in bid and c in bid and bid[a] != bid[c]]
     rep["dropped_relations"] = [r for r in it.relations if r[0] not in bid or r[2] not in bid or bid[r[0]] == bid[r[2]]]
     arrs = []
+    conv = [bid[g] for g in getattr(it, "flow_rtl", None) or () if g in bid]
+    if conv:
+        # round 7 (flag converge): two input paths converging on the output stage - one band in the relations'
+        # order, the second path's blocks mirrored (its signal runs right to left), leaf columns by signal level;
+        # proposed first (the search may stop on its time limit after a few candidates)
+        arrs.append(("converge", blocks, _topo(sorted(nb, key=lambda b: (mean_level(b), b)), hz), [], [],
+                     frozenset(conv), "level"))
     # stack: tiers from vertical relations; the tier of the largest block is the main band
     if vt:
         order_v = _topo(sorted(nb, key=lambda b: (mean_level(b), b)), vt)
@@ -130,9 +137,12 @@ def compile_intent(ctx, it, k_max=H.K_MAX):
             arrs[k] = (name, part, [b for b in order if b not in aux], [b for b in top if b not in aux],
                        [b for b in bottom if b not in aux] + [b for b in aux if b in order or b in top or b in bottom])
     out, seen = [], set()
-    for name, part, order, top, bottom in arrs:
-        a = H.make_arr(h, part, order, top, bottom, source=f"intent_{name}")
-        k = (a.partition, a.order, a.top, a.bottom)
+    for name, part, order, top, bottom, *mc in arrs:
+        if mc:          # round 7 (converge): mirrored blocks and column mode
+            a = H.make_arr(h, part, order, top, bottom, mirror=mc[0], col_mode=mc[1], source=f"intent_{name}")
+        else:
+            a = H.make_arr(h, part, order, top, bottom, source=f"intent_{name}")
+        k = (a.partition, a.order, a.top, a.bottom) + ((a.mirror, a.col_mode) if conv else ())
         if k not in seen:
             seen.add(k)
             out.append(a)

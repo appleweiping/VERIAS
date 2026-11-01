@@ -48,6 +48,7 @@ class Intent:
     ends_free: bool = False                             # round 7: a passive pair mirrored with swapped ends counts
     aspect_glyph: bool = False                          # round 7 (R5): aspect of the composition (flip-free, no wires)
     quads: list = field(default_factory=list)           # round 7 (rf R4): [[P1, P2], ...] commutating quads (nested axes)
+    flow_rtl: list = field(default_factory=list)        # round 7 (converge): groups whose signal flows right to left
 
     def group_of(self) -> dict:
         return {d: g["id"] for g in self.groups for d in g["devices"]}
@@ -367,11 +368,12 @@ def _lr_rank(a: str, b: str):
     return None
 
 
-def _refine_roles_r5(c, it, rails):
+def _refine_roles_r5(c, it, rails, glyph_out=False):
     """Round-5 port roles from topology where names mislead: a 'signal_in' net that reaches a MOS drain/source (or a
     BJT collector/emitter) is an internal node exposed as a pin (DTSA's DIN), not an input -> 'other'; when no port is
     named as an output, ports driven by drains/sources that are neither rails, clocks nor biases are outputs
-    (comparator Q / QB)."""
+    (comparator Q / QB). glyph_out (round 7, flag glyphio): the output pin of an inverter / NAND / NOR glyph drives
+    its net like a drain (the comparator's Q / QB come from its NOR latch, the clock generator's A-D from gates)."""
     from .realize import is_phase_net
     ds = {}
     for d in c.devices:
@@ -379,6 +381,13 @@ def _refine_roles_r5(c, it, rails):
             continue                  # review 2: a clocked switch passes its input on; it does not drive it
         for r, n in d.pins.items():
             if (d.kind in ("nmos", "pmos") and r in ("d", "s")) or (d.kind in ("npn", "pnp") and r in ("c", "e")):
+                ds[n] = ds.get(n, 0) + 1
+    if glyph_out:                     # round 7 (flag glyphio): gate-glyph outputs drive
+        from .cell_symbols import gate_pins
+        by = {d.name: d for d in c.devices}
+        for g, (_, outs, _) in gate_pins(c).items():
+            for r in outs:
+                n = by[g].pins.get(r)
                 ds[n] = ds.get(n, 0) + 1
     for n, r in list(it.port_roles.items()):
         if r == "signal_in" and ds.get(n):
@@ -620,7 +629,7 @@ def rule_intent(ctx, conventions: str = "r4") -> Intent:
     sig_in = sorted(n for n, r in it.port_roles.items() if r == "signal_in")
     sig_out = sorted(n for n, r in it.port_roles.items() if r == "signal_out")
     if conventions == "r5":
-        _refine_roles_r5(c, it, rails)
+        _refine_roles_r5(c, it, rails, glyph_out=getattr(ctx, "_r7_glyphio", False))   # round 7 (flag glyphio)
     r5 = _port_sides_r5(c, it, rails) if conventions == "r5" else None
     if r5:
         it.port_sides.update(r5)
@@ -631,6 +640,13 @@ def rule_intent(ctx, conventions: str = "r4") -> Intent:
             else:
                 for n in group:
                     it.port_sides[n] = single
+    if conventions == "r5" and getattr(ctx, "_r7_glyphio", False):
+        # round 7 (flag glyphio): an output driven only by a gate glyph leaves on its side (right) when no other rule
+        # gave it one (the clock generator's four outputs A-D, beyond the two-output rule of _port_sides_r5)
+        from .cell_symbols import glyph_driven
+        for n in sorted(glyph_driven(c)):
+            if it.port_roles.get(n) == "signal_out" and n not in it.port_sides:
+                it.port_sides[n] = "right"
     pins = {}
     for d in c.devices:
         for n in d.pins.values():
@@ -639,7 +655,132 @@ def rule_intent(ctx, conventions: str = "r4") -> Intent:
     if conventions == "r5":
         _sc_conventions(c, it, rails)
         _logic_block_conventions(c, it, rails)
+        if getattr(ctx, "_r7_converge", False):         # round 7 (flag converge): candidate convention (gate pending)
+            converging_paths(ctx, it, rails)
     return it
+
+
+def _reads_drives(d, gio):
+    """Round 7: (nets the device reads, nets it drives) - a transistor reads its gate / base and drives its channel
+    ends, a gate glyph reads its inputs and drives its output (n2s.cell_symbols.gate_pins); other devices neither."""
+    if d.kind in ("nmos", "pmos"):
+        return {d.pins.get("g")} - {None}, {d.pins.get("d"), d.pins.get("s")} - {None}
+    if d.kind in ("npn", "pnp"):
+        return {d.pins.get("b")} - {None}, {d.pins.get("c"), d.pins.get("e")} - {None}
+    if d.name in gio:
+        ins, outs, _ = gio[d.name]
+        return {d.pins.get(r) for r in ins} - {None}, {d.pins.get(r) for r in outs} - {None}
+    return set(), set()
+
+
+def converging_paths(ctx, it, rails):
+    """Round 7 (official ALIGN charge pump): two input paths converging on one output stage. Exactly two input ports
+    (not rails, clocks or biases; every pin on the net only reads it - transistor gates, gate-glyph inputs) and one
+    signal output driven by one stage (the sink); stage s -> t when s drives a net t reads; cone(p) = the stages
+    reachable from the stages reading p. When both cones reach the sink and, without it, are non-empty and disjoint,
+    the sink is drawn in the centre: the first declared input's path from the left edge, ordered by depth, the second
+    path from the right edge, mirrored so that its signal runs right to left (it.flow_rtl); the inputs get the left /
+    right sides, the output loses its 'single output right' side. Relations among these stages are replaced by the
+    left-to-right chain. Also records, on ctx, the sink's device sides (devices reading path A / path B nets) for the
+    leaf precedence of the 'converge' arrangement, and that gate glyphs face the devices they drive (place.orient).
+    Returns True when the convention applies (no change otherwise)."""
+    from .cell_symbols import gate_pins
+    c, h = ctx.c, ctx.h
+    ctx._r7_converge_sink, ctx._r7_glyph_face = None, False      # set again below when the convention applies
+    gio = gate_pins(c)
+    rd = {d.name: _reads_drives(d, gio) for d in c.devices}
+    readers, drivers = {}, {}
+    for d in c.devices:
+        r_, w_ = rd[d.name]
+        for n in r_:
+            readers.setdefault(n, set()).add(d.name)
+        for n in w_:
+            drivers.setdefault(n, set()).add(d.name)
+    ports = [p.name for p in getattr(c.interface, "ports", []) or []]
+    ins = []
+    for n in ports:
+        if n in rails or it.port_roles.get(n) in ("supply", "ground", "clock", "bias", "signal_out"):
+            continue
+        pins = [(d, r) for d in c.devices for r, x in d.pins.items() if x == n]
+        if pins and n in readers and n not in drivers and len(readers[n]) == len(pins):
+            ins.append(n)
+    outs = [n for n in ports if it.port_roles.get(n) == "signal_out"]
+    if len(ins) != 2 or len(outs) != 1:
+        return False
+    stage = h.stage_of
+    sink = {stage.get(x) for x in drivers.get(outs[0], ())} - {None}
+    if len(sink) != 1:
+        return False
+    sink = sink.pop()
+    succ = {s: set() for s in h.stage_ids}
+    for n, ws in drivers.items():
+        if n in rails:
+            continue
+        for w in ws:
+            for r in readers.get(n, ()):
+                a, b = stage.get(w), stage.get(r)
+                if a is not None and b is not None and a != b:
+                    succ[a].add(b)
+
+    def cone(p):
+        start = {stage.get(r) for r in readers.get(p, ())} - {None}
+        seen, todo = set(start), list(start)
+        while todo:
+            s = todo.pop()
+            for t in succ[s]:
+                if t not in seen:
+                    seen.add(t)
+                    todo.append(t)
+        return seen
+    ca, cb = cone(ins[0]), cone(ins[1])
+    if sink not in ca or sink not in cb:
+        return False
+    pa, pb = ca - {sink}, cb - {sink}
+    if not pa or not pb or pa & pb:
+        return False
+
+    def depth(path):
+        """stages of a path by their longest distance from the input inside the path (a stage that reads the input
+        and is also fed by another stage of the path comes after it; cycles cut by the iteration cap)"""
+        dep = {s: 0 for s in path}
+        for _ in range(len(path)):
+            for s in sorted(path, key=h.stage_ids.index):
+                for t in succ[s]:
+                    if t in path and dep[t] < dep[s] + 1 and dep[s] + 1 < len(path):
+                        dep[t] = dep[s] + 1
+        return sorted(path, key=lambda s: (dep[s], h.stage_ids.index(s)))
+    oa, ob = depth(pa), depth(pb)
+    chain = oa + [sink] + ob[::-1]
+    members = set(chain)
+    it.relations = [r for r in it.relations if not (r[0] in members and r[2] in members)]
+    it.relations += [[x, "left_of", y] for x, y in zip(chain, chain[1:])]
+    it.flow_rtl = list(ob)
+    it.port_sides[ins[0]], it.port_sides[ins[1]] = "left", "right"
+    it.port_sides.pop(outs[0], None)
+    # the sink's devices: those reading nets of path A (or, through the sink, A-side devices) left of those of path B
+    da = {x for s in pa for x in h.units[s].devices}
+    db = {x for s in pb for x in h.units[s].devices}
+    sdev = [x for x in h.units[sink].devices]
+    side = {}
+    for x in sdev:
+        reads = rd[x][0]
+        fa = ins[0] in reads or any(drivers.get(n, set()) & da for n in reads)
+        fb = ins[1] in reads or any(drivers.get(n, set()) & db for n in reads)
+        if fa != fb:
+            side[x] = "A" if fa else "B"
+    for _ in range(len(sdev)):
+        for x in sdev:
+            if x in side:
+                continue
+            via = {side[y] for n in rd[x][0] for y in drivers.get(n, ()) if y in side}
+            if len(via) == 1:
+                side[x] = via.pop()
+    left = tuple(sorted(x for x, v in side.items() if v == "A"))
+    right = tuple(sorted(x for x, v in side.items() if v == "B"))
+    ctx._r7_converge_sink = (tuple(sorted(sdev)), left, right) if left and right else None
+    ctx._r7_glyph_face = True
+    it.repairs.append(f"r7: converging paths {ins[0]} -> {' / '.join(oa)} | {sink} | {' / '.join(ob[::-1])} <- {ins[1]}")
+    return True
 
 
 def _logic_block_conventions(c, it, rails):

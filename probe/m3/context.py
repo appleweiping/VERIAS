@@ -108,7 +108,8 @@ def build_ctx(item, cfg: ProbeConfig = None, seed_block: int = None, craw: bool 
     c.devices = sorted(c_in.devices, key=lambda d: rank0[d.name])
     ctx = Ctx(cid=item["id"], c=c, cfg=cfg, seed_block=sb, item=item, ref=item.get("ref_schematic"))
     ctx.rm = rolemap(c, protect_matched=cfg.production, extra_supply=xs,
-                     out_not_rail=bool(item.get("out_not_rail", False)))     # round 7 (flag outnotrail)
+                     out_not_rail=bool(item.get("out_not_rail", False)),     # round 7 (flag outnotrail)
+                     glyph_io=bool(item.get("glyph_io", False)))             # round 7 (flag glyphio)
     ctx.st, ctx.groups, ctx.selfs = structures(c, ctx.rm)
     ctx.pc = classify_pairs(ctx.rm.res)
     ctx.pairs0 = default_pairset(ctx.pc, cfg.sym)

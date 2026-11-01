@@ -121,6 +121,12 @@ class Repr:
     # round 7 (rails-fallback): no row buses at all (a local rail glyph per pin); the tied-device rule of rail_bus stays.
     # Set only by the fallback rung of probe.m3.drawing.draw (ProbeConfig.rail_tees)
     rail_tees: bool = False
+    # round 7 (flag glyphio): a port net driven only by an inverter / NAND / NOR glyph output gets its pin on the side
+    # that output points to, beyond the net's other pins, at the output's height (realize._glyph_driven)
+    glyph_ports: bool = False
+    # round 7 (flags logicloop / converge): an inverter / NAND / NOR glyph follows the placement's flipH / flipV (a
+    # gate pointing left towards the gate it drives, the lower gate of a latch upside down); False = never mirrored
+    gate_flip: bool = False
     pitch_ladder: bool = True       # agent.PITCH_LADDER retries
     # Round 2 draws every signal net as labels in the last ladder rungs (agent._realize_intent); I5's factorial cells
     # switch it off explicitly to keep L controlled. Default True = round-2 behaviour (I5 §5.3 lists False as the

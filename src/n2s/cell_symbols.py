@@ -161,6 +161,56 @@ def block_function(cell):
     return None
 
 
+def gate_pins(c) -> dict:
+    """Round 7 (flag glyphio): {instance: (input roles, output roles, rail roles)} of the instances of `c` whose cell is
+    drawn as an inverter / NAND / NOR glyph (cell_function kind inv / nand / nor, pin names matching the instance's
+    pins - the test of n2s.logic_template.detect). Roles are the instance's pin roles 'p<i>' (port order). A glyph's
+    inputs read their nets like transistor gates, its output drives its net like a drain, its top / bottom pins are
+    its supplies. Amplifier and block glyphs are not gates and are left out."""
+    fns = {str(k).lower(): cell_function(v) for k, v in (getattr(c, "subckts", None) or {}).items()}
+    out = {}
+    for d in c.devices:
+        fn = fns.get(str(d.model).lower()) if d.kind == "subckt" else None
+        if not fn or fn.get("kind") not in ("inv", "nand", "nor"):
+            continue
+        names = list(getattr(d, "pin_names", None) or [])
+        if len(names) != len(d.pins):
+            continue
+        role = {nm: f"p{i}" for i, nm in enumerate(names)}
+        try:
+            ins = tuple(role[n] for n in fn["in"])
+            outs = tuple(role[n] for n in fn["out"])
+            rails = tuple(role[n] for n in list(fn["top"]) + list(fn["bottom"]))
+        except KeyError:
+            continue
+        if len(outs) != 1 or not all(r in d.pins for r in ins + outs + rails):
+            continue
+        out[d.name] = (ins, outs, rails)
+    return out
+
+
+def glyph_driven(c) -> dict:
+    """Round 7 (flag glyphio): {net: (instance, output role)} of the nets driven by exactly one inverter / NAND / NOR
+    glyph output and by nothing else - every other pin on the net only reads it (a glyph input, a transistor gate /
+    base) or is a capacitor terminal (the clock generator's A-D, the comparator's Q / QB)."""
+    gp = gate_pins(c)
+    if not gp:
+        return {}
+    drv, other = {}, set()
+    for d in c.devices:
+        g = gp.get(d.name)
+        for r, n in d.pins.items():
+            if g is not None and r in g[1]:
+                drv.setdefault(n, []).append((d.name, r))
+            elif g is not None and r in g[0]:
+                continue
+            elif (d.kind in ("nmos", "pmos") and r == "g") or (d.kind in ("npn", "pnp") and r == "b") or d.kind == "cap":
+                continue
+            else:
+                other.add(n)
+    return {n: v[0] for n, v in drv.items() if len(v) == 1 and n not in other}
+
+
 def symbol_cells(text: str, name: str = "deck") -> dict:
     """{cell: function} for every subcircuit the deck defines and instantiates that has a symbol (round 5)."""
     from .netlist import parse_netlist
@@ -179,5 +229,5 @@ def symbol_cells(text: str, name: str = "deck") -> dict:
     return out
 
 
-__all__ = ["cell_function", "block_function", "symbol_cells"]
+__all__ = ["cell_function", "block_function", "symbol_cells", "gate_pins", "glyph_driven"]
 _ = re

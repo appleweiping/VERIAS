@@ -57,6 +57,13 @@ An arm is `<intent>[+flag...]`:
           gatenet                round 7 (rf R7): a gate's coupling / bias passives join its stage; inert devices form a bottom block
           scladder               round 7: a switch / capacitor network without amplifier proposed as a ladder template
                                  (needs the output port off the rails: outnotrail)
+          glyphio                round 7: inverter / NAND / NOR glyphs are gates in the recognizer (inputs read, output
+                                 drives); ports driven by a glyph are outputs, their pin beyond the net on the output side
+          logicloop              round 7: gate-only circuits - a latch with delay chains drawn with the chains between its
+                                 gates pointing back, the latch halves mirror images (feedback inputs inner), feeders on a
+                                 spine, gate supply pins as named stubs (n2s.logic_template.layout_loops)
+          converge               round 7: two input paths converging on one output stage - output stage in the centre,
+                                 the second path mirrored (right to left), gate glyphs facing their load (needs glyphio)
 Each job writes <out>/<cid>__<arm-tag>__s<seed>/{row.json, candidates.json, cand_<idx>.drawio, selected.drawio}; the
 selected candidate is cand_<selected_idx>; selected.drawio (round 5) is the delivered drawing after the final left/right
 mirror decision (before round 5 that mirror was not saved and deliverables were exported from cand_<selected_idx>).
@@ -117,6 +124,8 @@ def job(cid: str, arm: str, seed: int, out: str, inputs: str = "") -> dict:
             item["passive_chains"] = True
         if "gatenet" in flags:                  # round 7 (rf R7): gate networks with their stage, inert devices apart
             item["gate_nets"] = True
+        if "glyphio" in flags:                  # round 7: gate glyphs read their inputs, drive their output
+            item["glyph_io"] = True
         eflags = [f[2:] for f in flags if f.startswith("e:")]
         if eflags:  # E3 engine-component ablation: arrangement_context's config plus one probe flag per component,
             from probe.m3.config import ProbeConfig, with_flags  # applied before the context is built
@@ -125,6 +134,9 @@ def job(cid: str, arm: str, seed: int, out: str, inputs: str = "") -> dict:
                                                          llm_pairs="on"), eflags))
         else:
             ctx = arrangement_context(item, seed_block=seed)
+        ctx._r7_glyphio = "glyphio" in flags    # round 7: glyph outputs drive (intent port roles)
+        ctx._r7_logicloop = "logicloop" in flags   # round 7: latch-with-delay-chains logic diagram (template)
+        ctx._r7_converge = "converge" in flags     # round 7: converging input paths (intent, compile, orient)
         if "r5" in flags:                      # round 5: mirror pairs the recognizer missed (n2s.mirror_pairs)
             from n2s.mirror_pairs import add_to_context
             ctx._r5_roles = rule_intent(ctx, "r5").port_roles
@@ -191,6 +203,8 @@ def job(cid: str, arm: str, seed: int, out: str, inputs: str = "") -> dict:
                       xc_inner="xcinner" in flags,            # round 7: candidate convention (gate pending)
                       face_lock="facelock" in flags,          # round 7: candidate convention (gate pending)
                       port_axis="portaxis" in flags,          # round 7: candidate convention (gate pending)
+                      glyph_ports="glyphio" in flags,         # round 7: candidate convention (gate pending)
+                      gate_flip="logicloop" in flags or "converge" in flags,   # round 7: candidate convention
                       split_stack="splitstack" in flags,      # round 7: candidate convention (gate pending)
                       rail_aware="railaware" in flags,        # round 7: candidate fix (gate pending)
                       label_free="labelfree" in flags,        # round 7 (cmp-place A): candidate convention

@@ -39,11 +39,14 @@ class RoleMap:
         return self.supply | self.ground
 
 
-def rolemap(c, mode: str = "declared", *, protect_matched=False, extra_supply=(), out_not_rail=False) -> RoleMap:
+def rolemap(c, mode: str = "declared", *, protect_matched=False, extra_supply=(), out_not_rail=False,
+            glyph_io=False) -> RoleMap:
     """extra_supply (round 5, review 2): supply nets declared by topology (n2s.intent.topology_supplies) in addition
     to the name-listed ones; empty for every earlier configuration. out_not_rail (round 7): a port whose name says
     output (vout, out1 ...) is never inferred as a rail (three phase-gated switches with their source on the SC
-    converter's vout made it a supply)."""
+    converter's vout made it a supply). glyph_io (round 7, flag glyphio): kept cells drawn as inverter / NAND / NOR
+    glyphs are gates in the recognizer - their inputs read, their output drives (n2s.cell_symbols.gate_pins); a
+    circuit without such glyphs is analysed exactly as before."""
     if mode != "declared":
         raise ValueError(f"RoleMap mode {mode!r}: the probe engine implements I6 'declared' rails only")
     g, s = declared(c)
@@ -54,7 +57,11 @@ def rolemap(c, mode: str = "declared", *, protect_matched=False, extra_supply=()
         from n2s.recognize_legacy import classify_port
         excl = tuple(sorted(p.name for p in (getattr(c.interface, "ports", None) or [])
                             if classify_port(p.name) == "out" and p.name not in g and p.name not in s))
-    res = analyze(c, g, s, exclude=excl)
+    gio = None
+    if glyph_io:                       # round 7 (flag glyphio)
+        from n2s.cell_symbols import gate_pins
+        gio = gate_pins(c) or None
+    res = analyze(c, g, s, exclude=excl, glyph_io=gio)
     rails = res["rails"]
     if protect_matched:
         from n2s.symmetry import matched_branches
@@ -66,7 +73,7 @@ def rolemap(c, mode: str = "declared", *, protect_matched=False, extra_supply=()
         res["protected_pairs"], res["symmetry_evidence"] = mb.pairs, mb.evidence
         res["pairs"] = sorted(set(map(tuple, res["pairs"])) | set(mb.pairs))
         res["groups"] = mb.groups
-        res["stages"] = stage_hierarchy(c, rails, res["mirrors"], res["pairs"], res["roles"])
+        res["stages"] = stage_hierarchy(c, rails, res["mirrors"], res["pairs"], res["roles"], glyph_io=gio)
     return RoleMap(mode=mode, declared_ground=tuple(g), declared_supply=tuple(s), supply=frozenset(rails.supply),
                    ground=frozenset(rails.ground), body=frozenset(getattr(rails, "body", set()) or ()),
                    control=dict(res["roles"]), res=res)

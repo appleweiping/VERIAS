@@ -271,11 +271,13 @@ def solve_model(c, st, groups, selfs, time_limit=10.0, seed=0, hint=None, fix=Fa
 
 
 # --------------------------------------------------------------------------------------------- block refinement
-def _channel_nets(d, rl):
+def _channel_nets(d, rl, gio=None):
     if d.kind in TR:
         ch = [drn(d), src(d)]
     elif d.kind in ("vcvs", "vccs"):
         ch = [d.pins.get("p"), d.pins.get("n")]
+    elif gio and d.name in gio:            # round 7 (n2s, flag glyphio): a gate glyph drives its output only
+        ch = [d.pins.get(r) for r in gio[d.name][1]]
     else:
         ch = list(d.pins.values())
     return {n for n in ch if n is not None and n not in rl}
@@ -294,6 +296,7 @@ def refine_blocks(c, res, kmax=16, tmin=2, merge=True, split=True):
     rl = rails.supply | rails.ground
     by = {d.name: d for d in c.devices}
     dk = res["dk"]
+    gio = res.get("glyph_io") or {}        # round 7 (n2s, flag glyphio): gate glyphs read inputs, drive outputs
     blocks = [{"role": b["role"], "devices": set(b["devices"]), "part": ""} for b in res["stages"]["blocks"]]
     inblk = {d for b in blocks for d in b["devices"]}
     loose = sorted(d.name for d in c.devices if d.name not in inblk)
@@ -317,7 +320,7 @@ def refine_blocks(c, res, kmax=16, tmin=2, merge=True, split=True):
         return tuple(sorted(str(dk.get(d, "")) for d in b["devices"]))
 
     def drives(b):
-        return set().union(*[_channel_nets(by[d], rl) for d in b["devices"]]) if b["devices"] else set()
+        return set().union(*[_channel_nets(by[d], rl, gio) for d in b["devices"]]) if b["devices"] else set()
 
     def gates(b):
         out = set()
@@ -327,6 +330,8 @@ def refine_blocks(c, res, kmax=16, tmin=2, merge=True, split=True):
                 out.add(ctrl(dv))
             if dv.kind in ("vcvs", "vccs"):
                 out |= {dv.pins.get("cp"), dv.pins.get("cn")} - rl - {None}
+            if d in gio:                   # round 7 (flag glyphio): glyph inputs gate like transistor gates
+                out |= {dv.pins.get(r) for r in gio[d][0]} - rl - {None}
         return out
 
     def nets(b):

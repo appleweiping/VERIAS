@@ -124,6 +124,10 @@ def draw(ctx, pl, labels=frozenset(), cfg=None):
             rep["port_axis"] = True
         if getattr(cfg, "rail_runs", False):                  # round 7: a rail bus only over a run free of other pins
             rep["rail_runs"] = True
+        if getattr(cfg, "glyph_ports", False):                # round 7 (glyphio): ports driven by a gate glyph
+            rep["glyph_ports"] = True
+        if getattr(cfg, "gate_flip", False):                  # round 7 (logicloop / converge): gate glyph flips
+            rep["gate_flip"] = True
         if getattr(cfg, "glyphs", False):                     # round 5: gate / amplifier / switch glyphs
             rep["cell_glyphs"] = True
             rep["switches"] = True
