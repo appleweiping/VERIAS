@@ -340,7 +340,8 @@ class _Writer:
             return
         spec = STOCK.get(kind)
         oriented = kind == "ind" and bool(getattr(dev, "oriented", False))
-        if spec is not None and not oriented:
+        multi = kind in ("res", "cap", "ind") and any(r in dev.pins for r in ("b", "ct"))   # round 5: keep every pin
+        if spec is not None and not oriented and not multi:
             xf = solve_transform(spec["pins"], abs_pins)
             if xf is not None:
                 self._stock_device(inst, dev, kind, spec, xf, name, keyed, tail)
@@ -352,6 +353,9 @@ class _Writer:
         model = _model_text(dev)
         if kind in ("nmos", "pmos", "npn", "pnp", "diode", "subckt", "blackbox") or getattr(dev, "generic", False):
             props["model"] = model or {"nmos": "nmos", "pmos": "pmos", "npn": "npn", "pnp": "pnp", "diode": "D"}.get(kind, "")
+        elif kind in ("res", "cap", "ind") and any(r in dev.pins for r in ("b", "ct")):
+            # round 5: an X-called 3/4-pin passive is written as the deck writes it (model word after the pins)
+            props["model"] = model or {"res": "resistor", "cap": "capacitor", "ind": "ind"}[kind]
         val = _value_text(dev, _raw_params(dev))
         if kind in ("res", "cap", "ind", "vsrc", "isrc", "vcvs", "vccs", "cccs", "ccvs"):
             props["value"] = val
@@ -452,7 +456,9 @@ class _Writer:
             rel[inst.pin_map.get(sr, sr)] = (px - cx, py - cy)
         if oriented:
             stype, symfile, head = "inductor", "n2s_ind_dot.sym", "@name @pinlist @value"
-        elif kind in ("subckt", "blackbox") or getattr(dev, "generic", False) or kind not in SYMBOL_TYPE:
+        elif kind in ("subckt", "blackbox") or getattr(dev, "generic", False) or kind not in SYMBOL_TYPE or \
+                (kind in ("res", "cap", "ind") and any(r in dev.pins for r in ("b", "ct"))):
+            # round 5: a 3/4-pin passive (substrate / centre tap; ALIGN X-called primitive) keeps every pin
             safe = re.sub(r"[^A-Za-z0-9_]", "_", sym.name)
             stype, symfile, head = "primitive", f"n2s_{safe}.sym", "@name @pinlist @model"
         else:

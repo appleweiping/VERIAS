@@ -101,6 +101,9 @@ class Repr:
     # switches (symbols '<kind>_sw3/4'). Both keep the certificate's view unchanged (sub_<cell> pins, MOS pins).
     cell_glyphs: bool = False
     switches: bool = False
+    # round 5: a net (or rail connection) left with a single pin after glyph / label placement (a dummy device tied
+    # to a rail, a resistor whose other end is a one-pin net) gets a name label at that pin instead of no connection
+    lone_labels: bool = False
     pitch_ladder: bool = True       # agent.PITCH_LADDER retries
     # Round 2 draws every signal net as labels in the last ladder rungs (agent._realize_intent); I5's factorial cells
     # switch it off explicitly to keep L controlled. Default True = round-2 behaviour (I5 §5.3 lists False as the

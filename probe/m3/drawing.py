@@ -75,6 +75,7 @@ def draw(ctx, pl, labels=frozenset(), cfg=None):
             rep["port_bar"] = True
         if getattr(cfg, "rail_bus", False):                   # round 5: one supply / ground bus per row
             rep["rail_bus"] = True
+            rep["lone_labels"] = True                         # round 5: lone pins named (see Repr.lone_labels)
         if getattr(cfg, "port_outward", False):               # round 5: port terminals point away from the axis
             rep["port_outward"] = True
         if getattr(cfg, "glyphs", False):                     # round 5: gate / amplifier / switch glyphs

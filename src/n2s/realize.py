@@ -643,6 +643,18 @@ def realize(c: Circuit, pl: Placement, st: Structures, label_nets=(), port_nets=
             terms[k_lab(net, len(new))] = [anchor, pt]
             sch.meta.setdefault("label_ports_kept", []).append(net)
 
+    # ---------------------------------------------------------------- lone pins (round 5)
+    if getattr(rep, "lone_labels", False):
+        for key in sorted(terms, key=str):
+            ts = terms[key]
+            if len(ts) != 1 or not (isinstance(ts[0].owner, tuple) and ts[0].owner[0] == "pin"):
+                continue
+            net = base_net(key)
+            lab = _place_label(sch, ts[0], net, blocked, avoid(net))
+            if lab is not None:
+                terms[key] = [ts[0], label_terminal(lab, ts[0], key)]
+                sch.meta.setdefault("lone_pin_labels", []).append(net)
+
     # ---------------------------------------------------------------- containers (boxes before routing)
     conts, regions = None, None
     if cfg.containers != "off" and (blocks or hierarchy is not None):

@@ -644,7 +644,7 @@ _PARSE_DEFAULTS = {"strict": True, "title": None, "dialect": "auto", "base_dir":
 def parse_netlist(text: str, name: str = "circuit", flatten: bool = False, strict: bool = True, title=None,
                   dialect: str = "auto", base_dir=None, search_path=(), allow_blackbox: bool = False,
                   restore_names: bool = True, *, profile: str | None = None, registry=None,
-                  file: str | None = None, duplicates: str = "reject") -> Circuit:
+                  file: str | None = None, duplicates: str = "reject", ground_aliases: bool = True) -> Circuit:
     """Parse a SPICE deck (or fragment) into a Circuit (I7 §4.2 API).
 
     strict        True: every unsupported statement is rejected and ONE UnsupportedNetlistError lists them all
@@ -681,8 +681,9 @@ def parse_netlist(text: str, name: str = "circuit", flatten: bool = False, stric
             text, dialect, translated = spectre_to_spice(text), "spice", True
     deck = _Deck(text, name, strict=strict, title=title, dialect=dialect, base_dir=base_dir, search_path=search_path,
                  registry=registry, file=file or "<input>", restore_names=restore_names, duplicates=duplicates)
-    if translated:
-        deck.ground_aliases = ()             # Spectre has no gnd == 0 alias: a net named GND stays GND
+    if translated or not ground_aliases:
+        deck.ground_aliases = ()             # Spectre has no gnd == 0 alias: a net named GND stays GND; cards written
+                                             # from a circuit carry its canonical names (ground_aliases=False)
     c = deck.build()
     if flatten and (c.subckts or any(d.kind == "subckt" for d in c.devices)):
         c = _flatten_r3(c, allow_blackbox=allow_blackbox, strict=strict, legacy_sep="_")

@@ -692,7 +692,9 @@ def parse_directive_lines(lines: list, dialect: str = "spice", typed: bool = Fal
                 else:
                     try:
                         from .netlist import parse_netlist
-                        sub = parse_netlist("\n".join(block[1]) + "\n.end", "box")
+                        # a drawn definition card carries the circuit's canonical net names (round 5): no gnd
+                        # alias on re-read, or a cell port literally named GND (Spectre source) would become node 0
+                        sub = parse_netlist("\n".join(block[1]) + "\n.end", "box", ground_aliases=False)
                         out["subckts"].update(sub.subckts)
                     except Exception:
                         out["unparsed"].append("\n".join(block[1]))

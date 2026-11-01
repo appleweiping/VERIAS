@@ -251,6 +251,10 @@ def _device_label(inst: Inst) -> tuple:
     a = inst.attrs or {}
     if not lines or any("%" in ln for ln in lines) or any("%" in str(v) for v in a.values()):
         return _html_lines(lines), False
+    if any(ch in str(v) for v in a.values() for ch in "<>&"):
+        # round 5: a placeholder value is substituted into the HTML label unescaped, so a bus-indexed name such as
+        # 'xm44<1>' would lose '<1>' as a tag; such labels are written literally (escaped)
+        return _html_lines(lines), False
 
     def ph(key):
         nm = attr_name(key)
