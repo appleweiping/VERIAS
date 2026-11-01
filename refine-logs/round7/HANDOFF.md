@@ -105,3 +105,9 @@ In plain terms:
   (patch prepared). DF on the dev cells 0.56 (ALIGN 0.70). Blinding: one P0 cell is also the partner of a ceiling pair
   listed in candidates.json; the guard now refuses every listed id, the cell's outputs are quarantined (not a frame or
   sample cell; disclosed in GENERALITY_RESULTS.md). Workflow r7-generality-fixes: P1-P5, P7, P8 in the framework.
+- 2026-11-01: package cmp-place merged (commits a587f9a, e8d3ebc; flags `labelfree` - clock / phase label nets
+  carry no wire length in intent proposals' leaves, `halves` - mirror pairs keep their halves, `bridgeaxis` - no
+  effect yet): HSC x2 0.754 -> 0.874, unclocked comparator 0.435 -> 0.483 (above round 6's 0.467); 24 other touched
+  pairs byte-identical. Applied to every proposal (the diagnosis' variant) the rules broke the clocked comparator
+  (0.71 -> 0.57) and the bandpass (0.63 -> 0.41): kept only for intent proposals with a fallback. R7_FLAGS now holds
+  the g1 set + labelfree + halves; railaware, outnotrail, endsfree in trial.

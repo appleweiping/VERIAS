@@ -65,8 +65,8 @@ def tag_of(arm: str) -> str:
 
 
 # round 7: the conventions and fixes accepted by the round-7 gate (refine-logs/round7/REVIEW_4.md); arm 'rules+r5+r7'
-R7_FLAGS = ("facelock", "portaxis", "refmirror", "pairsizes", "loadmirror", "flowmiss", "axispair", "outnotrail",
-            "railaware", "endsfree")
+R7_FLAGS = ("facelock", "portaxis", "refmirror", "pairsizes", "loadmirror", "flowmiss", "axispair", "labelfree",
+            "halves")
 
 
 def job(cid: str, arm: str, seed: int, out: str, inputs: str = "") -> dict:
