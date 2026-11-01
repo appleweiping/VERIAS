@@ -141,7 +141,8 @@ R7_FLAGS = ("facelock", "portaxis", "refmirror", "pairsizes", "loadmirror", "flo
             "halves", "outnotrail", "railtee", "railintent", "railaware", "chainrows", "replicas", "invcolumn",
             "biastee", "aspectglyph", "stagerow", "quad", "chains", "splitlabels", "gatenet", "scladder", "glyphio",
             "logicloop", "converge", "dsrail", "sizetext", "quietcards", "latchside", "sidesplit", "sevstep",
-            "bodyfinal", "biaschain", "bandfix", "biasnames", "biascopy", "branchcols", "branchrows")
+            "bodyfinal", "biaschain", "bandfix", "biasnames", "biascopy", "branchcols", "branchrows", "rungs",
+            "blockside")
 
 
 def job(cid: str, arm: str, seed: int, out: str, inputs: str = "") -> dict:

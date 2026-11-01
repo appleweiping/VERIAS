@@ -188,3 +188,10 @@ In plain terms:
   partner; biasnames - an in-netlist bias voltage joined by name, generator below the core; biascopy - a bias mirror's
   copy feeding a core diode generator joins the bias block): cascode CM OTA 0.47 -> 0.82, stacked telescopic 0.61 ->
   0.89; only 4 pairs touchable (scan of all 55), the two DTSAs byte-identical. R7_FLAGS += the six.
+- 2026-11-01: package rungs merged (28da6c7, 46ae92f; flags rungs - a device or series chain joining two mirror-image
+  nodes (switched degeneration R - switch - R, equalising switch, tank inductor, varactor pair, capacitor-bank cell)
+  drawn horizontally across the axis, one row each; blockside - a core drawn beside a gate-glyph block is mirrored to
+  the intent's port sides; no flag: the horizontal 3-terminal switch glyph's implied bulk in the xschem export):
+  2-switch equaliser 0.45 -> 0.95, 4-switch 0.45 -> 0.97, bandpass 0.77 -> 1.00, oscillator 0.69 -> 0.74, clocked
+  comparators 0.71 -> 0.77 / 0.59 -> 0.70; the seven at-risk pairs byte-identical. R7_FLAGS += rungs, blockside.
+  186 round-5/6/7 tests pass. Gate g4 (all packages but the generality follow-up) launched.
