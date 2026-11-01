@@ -175,6 +175,15 @@ text is the generation input for each pair. Write the decision per pair into `da
   39/39 certified, re-verified from the saved file and independently name-bound (xschem + Netgen; 27 Netgen MATCH, the
   rest naming-level). Deck for the user's review: `results/round5/ALIGN_review_round5_v1.pptx` (`scripts/r5_make_review_deck.py`).
   Acceptance suite: the same 3 pre-existing failures; `tests/round4` 24 passed; `tests/round5` 5 passed.
-- NEXT: the user's per-pair review of the deck; then fixes by cause with the same gate (all 39 certified, re-verified,
-  name-bound; no pair worse). Open items in `REVIEW_1.md`.
+- 2026-11-01: the user's answer to deck v1: "原件对了，布局也要一致，差得很远的地方要修正。ppt更新。再来一轮，直到这些没问题了，我再来人工校对"
+  (components right; layouts must agree with the official drawings; fix the large gaps; update the deck; iterate before
+  their proofreading). Review 2 (`REVIEW_2.md`): annotations of all 39 official drawings (`data/align_pairs/annotations/`,
+  ALIGN-Ref format, evaluation only), layout fidelity DF per pair (`scripts/r5_layout_fidelity.py`), the gate
+  `scripts/r5_gate.py` (certified + re-verified + name-bound + DF not lower), causes C21-C29 fixed (SC template, gate
+  template, mirror-pair evidence, aspect of single-column drawings, tied dummies, single-ended output stage beside,
+  facing current mirrors). Iteration 1: `results/round5/run_r5b_s0/`, `deliverables_r5b_s0/` (39/39 certified,
+  re-verified, name-bound), deck `results/round5/ALIGN_review_round5_v2.pptx`, mean DF 0.562 -> 0.602.
+- NEXT: iteration 2 on the pairs still far (REVIEW_2 "Still far"): one axis per differential path
+  (`unify_axis_groups`), coaxial stacked stages, stack-propagated mirror partners (prepared), bias columns, switch
+  ladder, compact gate rows; then the user's proofreading.
 

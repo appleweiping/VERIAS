@@ -1,0 +1,1207 @@
+{
+ "circuit": "cdb_wl_variable_gain_amplifier",
+ "image": "data/align_pairs/cdb_wl_variable_gain_amplifier/variable_gain_amplifier.png",
+ "image_px": [
+  1212,
+  980
+ ],
+ "coordinate_convention": "pixels, origin top-left, y grows downward",
+ "devices": [
+  {
+   "drawn_name": null,
+   "netlist_name": "R1",
+   "netlist_kind": "res",
+   "glyph": "resistor",
+   "absorbed_into": null,
+   "center": [
+    518.5,
+    124.5
+   ],
+   "bbox": [
+    513,
+    105,
+    524,
+    144
+   ],
+   "label_side": null,
+   "note": "left load resistor: vertical zigzag on the lead line x~519 between the vps bus (y~72) and the vout1 node (left output pin stub y~177, MN00 drain bus y~194)"
+  },
+  {
+   "drawn_name": null,
+   "netlist_name": "R0",
+   "netlist_kind": "res",
+   "glyph": "resistor",
+   "absorbed_into": null,
+   "center": [
+    716.5,
+    124.5
+   ],
+   "bbox": [
+    711,
+    105,
+    722,
+    144
+   ],
+   "label_side": null,
+   "note": "right load resistor: vertical zigzag on the lead line x~716 between the vps bus and the vout2 node (right output pin stub y~177, MN02 drain bus y~194)"
+  },
+  {
+   "drawn_name": null,
+   "netlist_name": "MN00",
+   "netlist_kind": "nmos",
+   "glyph": "mos_transistor",
+   "absorbed_into": null,
+   "center": [
+    544.5,
+    229.0
+   ],
+   "bbox": [
+    494,
+    209,
+    584,
+    249
+   ],
+   "gate_side": "right",
+   "source_toward": "down",
+   "label_side": null,
+   "drawn_symbols": 3,
+   "finger_centers": [
+    [
+     511.5,
+     229.0
+    ],
+    [
+     546.5,
+     229.0
+    ],
+    [
+     575.5,
+     229.0
+    ]
+   ],
+   "note": "vin1 input device on vout1 (drains on the R1 node bus y~194); drawn as a row of 3 parallel 4-terminal NMOS symbols (upper-left block B1, top row); centre = mean of the 3 finger centres (gate plate/channel midpoint at mid-channel), bbox = union of the finger glyphs incl. terminal squares"
+  },
+  {
+   "drawn_name": null,
+   "netlist_name": "MN01",
+   "netlist_kind": "nmos",
+   "glyph": "mos_transistor",
+   "absorbed_into": null,
+   "center": [
+    544.5,
+    322.0
+   ],
+   "bbox": [
+    494,
+    301,
+    584,
+    343
+   ],
+   "gate_side": "right",
+   "source_toward": "down",
+   "label_side": null,
+   "drawn_symbols": 3,
+   "finger_centers": [
+    [
+     511.5,
+     322.0
+    ],
+    [
+     546.5,
+     322.0
+    ],
+    [
+     575.5,
+     322.0
+    ]
+   ],
+   "note": "vin1 stacked device, sources on the vcm bus y~362; drawn as a row of 3 parallel 4-terminal NMOS symbols (upper-left block B1, bottom row); centre = mean of the 3 finger centres (gate plate/channel midpoint at mid-channel), bbox = union of the finger glyphs incl. terminal squares"
+  },
+  {
+   "drawn_name": null,
+   "netlist_name": "MN02",
+   "netlist_kind": "nmos",
+   "glyph": "mos_transistor",
+   "absorbed_into": null,
+   "center": [
+    695.8,
+    229.0
+   ],
+   "bbox": [
+    656,
+    209,
+    747,
+    249
+   ],
+   "gate_side": "left",
+   "source_toward": "down",
+   "label_side": null,
+   "drawn_symbols": 3,
+   "finger_centers": [
+    [
+     665.5,
+     229.0
+    ],
+    [
+     693.5,
+     229.0
+    ],
+    [
+     728.5,
+     229.0
+    ]
+   ],
+   "note": "vin2 input device on vout2 (drains on the R0 node bus y~194); drawn as a row of 3 parallel 4-terminal NMOS symbols (block B2 right of B1, top row); centre = mean of the 3 finger centres (gate plate/channel midpoint at mid-channel), bbox = union of the finger glyphs incl. terminal squares"
+  },
+  {
+   "drawn_name": null,
+   "netlist_name": "MN03",
+   "netlist_kind": "nmos",
+   "glyph": "mos_transistor",
+   "absorbed_into": null,
+   "center": [
+    695.8,
+    322.0
+   ],
+   "bbox": [
+    656,
+    301,
+    747,
+    343
+   ],
+   "gate_side": "left",
+   "source_toward": "down",
+   "label_side": null,
+   "drawn_symbols": 3,
+   "finger_centers": [
+    [
+     665.5,
+     322.0
+    ],
+    [
+     693.5,
+     322.0
+    ],
+    [
+     728.5,
+     322.0
+    ]
+   ],
+   "note": "vin2 stacked device, sources on the vcm bus y~362; drawn as a row of 3 parallel 4-terminal NMOS symbols (block B2, bottom row); centre = mean of the 3 finger centres (gate plate/channel midpoint at mid-channel), bbox = union of the finger glyphs incl. terminal squares"
+  },
+  {
+   "drawn_name": null,
+   "netlist_name": "MN08",
+   "netlist_kind": "nmos",
+   "glyph": "mos_transistor",
+   "absorbed_into": null,
+   "center": [
+    909.5,
+    235.0
+   ],
+   "bbox": [
+    860,
+    215,
+    949,
+    255
+   ],
+   "gate_side": "right",
+   "source_toward": "down",
+   "label_side": null,
+   "drawn_symbols": 3,
+   "finger_centers": [
+    [
+     876.5,
+     235.0
+    ],
+    [
+     911.5,
+     235.0
+    ],
+    [
+     940.5,
+     235.0
+    ]
+   ],
+   "note": "vin1 device of the s0-switched pair, drains on vout1 via y~159/x~895; drawn as a row of 3 parallel 4-terminal NMOS symbols (upper-right block B3, top row); centre = mean of the 3 finger centres (gate plate/channel midpoint at mid-channel), bbox = union of the finger glyphs incl. terminal squares"
+  },
+  {
+   "drawn_name": null,
+   "netlist_name": "MN09",
+   "netlist_kind": "nmos",
+   "glyph": "mos_transistor",
+   "absorbed_into": null,
+   "center": [
+    909.5,
+    327.0
+   ],
+   "bbox": [
+    860,
+    307,
+    949,
+    347
+   ],
+   "gate_side": "right",
+   "source_toward": "down",
+   "label_side": null,
+   "drawn_symbols": 3,
+   "finger_centers": [
+    [
+     876.5,
+     327.0
+    ],
+    [
+     911.5,
+     327.0
+    ],
+    [
+     940.5,
+     327.0
+    ]
+   ],
+   "note": "vin1 stacked device of the switched pair, sources on n7 (bus y~368); drawn as a row of 3 parallel 4-terminal NMOS symbols (block B3, bottom row); centre = mean of the 3 finger centres (gate plate/channel midpoint at mid-channel), bbox = union of the finger glyphs incl. terminal squares"
+  },
+  {
+   "drawn_name": null,
+   "netlist_name": "MN10",
+   "netlist_kind": "nmos",
+   "glyph": "mos_transistor",
+   "absorbed_into": null,
+   "center": [
+    1066.5,
+    235.0
+   ],
+   "bbox": [
+    1028,
+    215,
+    1117,
+    255
+   ],
+   "gate_side": "left",
+   "source_toward": "down",
+   "label_side": null,
+   "drawn_symbols": 3,
+   "finger_centers": [
+    [
+     1035.5,
+     235.0
+    ],
+    [
+     1064.5,
+     235.0
+    ],
+    [
+     1099.5,
+     235.0
+    ]
+   ],
+   "note": "vin2 device of the switched pair, drains on vout2 via y~171/x~1053; drawn as a row of 3 parallel 4-terminal NMOS symbols (far upper-right block B4, top row); centre = mean of the 3 finger centres (gate plate/channel midpoint at mid-channel), bbox = union of the finger glyphs incl. terminal squares"
+  },
+  {
+   "drawn_name": null,
+   "netlist_name": "MN11",
+   "netlist_kind": "nmos",
+   "glyph": "mos_transistor",
+   "absorbed_into": null,
+   "center": [
+    1066.5,
+    327.0
+   ],
+   "bbox": [
+    1028,
+    307,
+    1117,
+    347
+   ],
+   "gate_side": "left",
+   "source_toward": "down",
+   "label_side": null,
+   "drawn_symbols": 3,
+   "finger_centers": [
+    [
+     1035.5,
+     327.0
+    ],
+    [
+     1064.5,
+     327.0
+    ],
+    [
+     1099.5,
+     327.0
+    ]
+   ],
+   "note": "vin2 stacked device of the switched pair, sources on n7 (bus y~368); drawn as a row of 3 parallel 4-terminal NMOS symbols (block B4, bottom row); centre = mean of the 3 finger centres (gate plate/channel midpoint at mid-channel), bbox = union of the finger glyphs incl. terminal squares"
+  },
+  {
+   "drawn_name": null,
+   "netlist_name": "MN12",
+   "netlist_kind": "nmos",
+   "glyph": "mos_transistor",
+   "absorbed_into": null,
+   "center": [
+    985.5,
+    484.0
+   ],
+   "bbox": [
+    946,
+    463,
+    1035,
+    505
+   ],
+   "gate_side": "left",
+   "source_toward": "down",
+   "label_side": null,
+   "drawn_symbols": 3,
+   "finger_centers": [
+    [
+     954.5,
+     484.0
+    ],
+    [
+     983.5,
+     484.0
+    ],
+    [
+     1018.5,
+     484.0
+    ]
+   ],
+   "note": "s0 switch, drains on n7 (bus y~448); drawn as a row of 3 parallel 4-terminal NMOS symbols (middle-right block B5, top row); centre = mean of the 3 finger centres (gate plate/channel midpoint at mid-channel), bbox = union of the finger glyphs incl. terminal squares"
+  },
+  {
+   "drawn_name": null,
+   "netlist_name": "MN13",
+   "netlist_kind": "nmos",
+   "glyph": "mos_transistor",
+   "absorbed_into": null,
+   "center": [
+    985.5,
+    577.0
+   ],
+   "bbox": [
+    945,
+    557,
+    1036,
+    597
+   ],
+   "gate_side": "left",
+   "source_toward": "down",
+   "label_side": null,
+   "drawn_symbols": 3,
+   "finger_centers": [
+    [
+     954.5,
+     577.0
+    ],
+    [
+     983.5,
+     577.0
+    ],
+    [
+     1018.5,
+     577.0
+    ]
+   ],
+   "note": "s0 switch, sources on n9 (bus y~617); drawn as a row of 3 parallel 4-terminal NMOS symbols (block B5, bottom row); centre = mean of the 3 finger centres (gate plate/channel midpoint at mid-channel), bbox = union of the finger glyphs incl. terminal squares"
+  },
+  {
+   "drawn_name": null,
+   "netlist_name": "MN06",
+   "netlist_kind": "nmos",
+   "glyph": "mos_transistor",
+   "absorbed_into": null,
+   "center": [
+    241.6,
+    681.0
+   ],
+   "bbox": [
+    106,
+    661,
+    364,
+    701
+   ],
+   "gate_side": "right",
+   "source_toward": "down",
+   "label_side": null,
+   "drawn_symbols": 8,
+   "finger_centers": [
+    [
+     123.5,
+     681.0
+    ],
+    [
+     158.5,
+     681.0
+    ],
+    [
+     193.5,
+     681.0
+    ],
+    [
+     227.5,
+     681.0
+    ],
+    [
+     256.5,
+     681.0
+    ],
+    [
+     291.5,
+     681.0
+    ],
+    [
+     326.5,
+     681.0
+    ],
+    [
+     355.5,
+     681.0
+    ]
+   ],
+   "note": "diode-connected vmirror reference (drains on the vmirror bus y~647); drawn as a row of 8 parallel 4-terminal NMOS symbols (bottom-left block B6, top row); centre = mean of the 8 finger centres (gate plate/channel midpoint at mid-channel), bbox = union of the finger glyphs incl. terminal squares"
+  },
+  {
+   "drawn_name": null,
+   "netlist_name": "MN07",
+   "netlist_kind": "nmos",
+   "glyph": "mos_transistor",
+   "absorbed_into": null,
+   "center": [
+    241.6,
+    773.0
+   ],
+   "bbox": [
+    106,
+    753,
+    364,
+    793
+   ],
+   "gate_side": "right",
+   "source_toward": "down",
+   "label_side": null,
+   "drawn_symbols": 8,
+   "finger_centers": [
+    [
+     123.5,
+     773.0
+    ],
+    [
+     158.5,
+     773.0
+    ],
+    [
+     193.5,
+     773.0
+    ],
+    [
+     227.5,
+     773.0
+    ],
+    [
+     256.5,
+     773.0
+    ],
+    [
+     291.5,
+     773.0
+    ],
+    [
+     326.5,
+     773.0
+    ],
+    [
+     355.5,
+     773.0
+    ]
+   ],
+   "note": "reference stack lower device, sources on the vgnd bus y~815; drawn as a row of 8 parallel 4-terminal NMOS symbols (block B6, bottom row); centre = mean of the 8 finger centres (gate plate/channel midpoint at mid-channel), bbox = union of the finger glyphs incl. terminal squares"
+  },
+  {
+   "drawn_name": null,
+   "netlist_name": "MN04",
+   "netlist_kind": "nmos",
+   "glyph": "mos_transistor",
+   "absorbed_into": null,
+   "center": [
+    593.4,
+    675.0
+   ],
+   "bbox": [
+    472,
+    655,
+    729,
+    695
+   ],
+   "gate_side": "left",
+   "source_toward": "down",
+   "label_side": null,
+   "drawn_symbols": 8,
+   "finger_centers": [
+    [
+     479.5,
+     675.0
+    ],
+    [
+     508.5,
+     675.0
+    ],
+    [
+     543.5,
+     675.0
+    ],
+    [
+     578.5,
+     675.0
+    ],
+    [
+     607.5,
+     675.0
+    ],
+    [
+     641.5,
+     675.0
+    ],
+    [
+     676.5,
+     675.0
+    ],
+    [
+     711.5,
+     675.0
+    ]
+   ],
+   "note": "main tail source, drains on vcm (bus y~640); drawn as a row of 8 parallel 4-terminal NMOS symbols (bottom-middle block B7, top row); centre = mean of the 8 finger centres (gate plate/channel midpoint at mid-channel), bbox = union of the finger glyphs incl. terminal squares"
+  },
+  {
+   "drawn_name": null,
+   "netlist_name": "MN05",
+   "netlist_kind": "nmos",
+   "glyph": "mos_transistor",
+   "absorbed_into": null,
+   "center": [
+    593.4,
+    768.0
+   ],
+   "bbox": [
+    472,
+    747,
+    729,
+    789
+   ],
+   "gate_side": "left",
+   "source_toward": "down",
+   "label_side": null,
+   "drawn_symbols": 8,
+   "finger_centers": [
+    [
+     479.5,
+     768.0
+    ],
+    [
+     508.5,
+     768.0
+    ],
+    [
+     543.5,
+     768.0
+    ],
+    [
+     578.5,
+     768.0
+    ],
+    [
+     607.5,
+     768.0
+    ],
+    [
+     641.5,
+     768.0
+    ],
+    [
+     676.5,
+     768.0
+    ],
+    [
+     711.5,
+     768.0
+    ]
+   ],
+   "note": "main tail lower device, sources on the vgnd bus y~808; drawn as a row of 8 parallel 4-terminal NMOS symbols (block B7, bottom row); centre = mean of the 8 finger centres (gate plate/channel midpoint at mid-channel), bbox = union of the finger glyphs incl. terminal squares"
+  },
+  {
+   "drawn_name": null,
+   "netlist_name": "MN14",
+   "netlist_kind": "nmos",
+   "glyph": "mos_transistor",
+   "absorbed_into": null,
+   "center": [
+    940.9,
+    681.0
+   ],
+   "bbox": [
+    818,
+    661,
+    1077,
+    701
+   ],
+   "gate_side": "left",
+   "source_toward": "down",
+   "label_side": null,
+   "drawn_symbols": 8,
+   "finger_centers": [
+    [
+     827.5,
+     681.0
+    ],
+    [
+     856.5,
+     681.0
+    ],
+    [
+     890.5,
+     681.0
+    ],
+    [
+     925.5,
+     681.0
+    ],
+    [
+     954.5,
+     681.0
+    ],
+    [
+     989.5,
+     681.0
+    ],
+    [
+     1024.5,
+     681.0
+    ],
+    [
+     1058.5,
+     681.0
+    ]
+   ],
+   "note": "switched-pair tail source, drains on n9 (bus y~646); drawn as a row of 8 parallel 4-terminal NMOS symbols (bottom-right block B8, top row); centre = mean of the 8 finger centres (gate plate/channel midpoint at mid-channel), bbox = union of the finger glyphs incl. terminal squares"
+  },
+  {
+   "drawn_name": null,
+   "netlist_name": "MN15",
+   "netlist_kind": "nmos",
+   "glyph": "mos_transistor",
+   "absorbed_into": null,
+   "center": [
+    940.9,
+    773.0
+   ],
+   "bbox": [
+    818,
+    753,
+    1077,
+    793
+   ],
+   "gate_side": "left",
+   "source_toward": "down",
+   "label_side": null,
+   "drawn_symbols": 8,
+   "finger_centers": [
+    [
+     827.5,
+     773.0
+    ],
+    [
+     856.5,
+     773.0
+    ],
+    [
+     890.5,
+     773.0
+    ],
+    [
+     925.5,
+     773.0
+    ],
+    [
+     954.5,
+     773.0
+    ],
+    [
+     989.5,
+     773.0
+    ],
+    [
+     1024.5,
+     773.0
+    ],
+    [
+     1058.5,
+     773.0
+    ]
+   ],
+   "note": "switched-pair tail lower device, sources on the vgnd bus y~815; drawn as a row of 8 parallel 4-terminal NMOS symbols (block B8, bottom row); centre = mean of the 8 finger centres (gate plate/channel midpoint at mid-channel), bbox = union of the finger glyphs incl. terminal squares"
+  }
+ ],
+ "abstract_symbols": [],
+ "external_elements": [],
+ "ports": [
+  {
+   "net": "vps",
+   "side": "top",
+   "anchor": [
+    616.5,
+    29.5
+   ],
+   "drawn_as": "pin_glyph",
+   "stub_points": "up",
+   "note": "Virtuoso pin glyph (red, name hidden) at the top end of the stub x~617 (y 35-72) rising from the centre of the short vps bus y~72 that feeds R1 and R0."
+  },
+  {
+   "net": "vout1",
+   "side": "top",
+   "anchor": [
+    480.5,
+    176.5
+   ],
+   "drawn_as": "pin_glyph",
+   "stub_points": "left",
+   "note": "Pin glyph at the left end of the stub y~177 (x 487-519) leaving the R1 lower lead x~519 (vout1 node) just above the MN00 drain bus; upper band of the drawing, left of the left half."
+  },
+  {
+   "net": "vout2",
+   "side": "top",
+   "anchor": [
+    746.5,
+    176.5
+   ],
+   "drawn_as": "pin_glyph",
+   "stub_points": "right",
+   "note": "Pin glyph at the right end of the stub y~177 (x 716-740) leaving the R0 lower lead x~716; mirror image of the vout1 pin about x~614."
+  },
+  {
+   "net": "vmirror",
+   "side": "left",
+   "anchor": [
+    228.5,
+    405.5
+   ],
+   "drawn_as": "pin_glyph",
+   "stub_points": "up",
+   "note": "Pin glyph at the top of the vertical x~229 (y 411-647) that drops to the MN06 drain bus y~647 (diode node); left part of the drawing, above the bias block."
+  },
+  {
+   "net": "vin1",
+   "side": "interior",
+   "anchor": [
+    598.5,
+    405.5
+   ],
+   "drawn_as": "pin_glyph",
+   "stub_points": "down",
+   "note": "Pin glyph at the bottom of the vertical x~600 (y 228-400) that joins the MN00/MN01 gate buses (y~275/293); centre of the drawing, just left of the mirror axis x~620."
+  },
+  {
+   "net": "vin2",
+   "side": "interior",
+   "anchor": [
+    633.5,
+    405.5
+   ],
+   "drawn_as": "pin_glyph",
+   "stub_points": "down",
+   "note": "Pin glyph at the bottom of the vertical x~634 (y 320-400) from the MN02/MN03 gate wiring; side by side with the vin1 pin (35 px apart) just right of the axis."
+  },
+  {
+   "net": "s0",
+   "side": "interior",
+   "anchor": [
+    902.5,
+    563.5
+   ],
+   "drawn_as": "pin_glyph",
+   "stub_points": "left",
+   "note": "Pin glyph at the left end of the stub y~564 (x 912-930) to the MN12/MN13 gate column x~930; right-centre of the drawing, left of the switch block."
+  },
+  {
+   "net": "vgnd",
+   "side": "bottom",
+   "anchor": [
+    413.5,
+    938.5
+   ],
+   "drawn_as": "pin_glyph",
+   "stub_points": "down",
+   "note": "Pin glyph at the bottom end of the stub x~414 (y 910-931) hanging from the bottom ground bus y~912."
+  }
+ ],
+ "rails": [
+  {
+   "net": "vps",
+   "drawn_as": "rail_line",
+   "positions": [
+    [
+     616.5,
+     29.5
+    ],
+    [
+     518.5,
+     72.0
+    ],
+    [
+     616.5,
+     72.0
+    ],
+    [
+     716.5,
+     72.0
+    ]
+   ],
+   "summary": "top: short horizontal bus y~72 (x 519-717) above the two load resistors, fed at x~617 by the top pin glyph; drops x~519/x~716 to the R1/R0 upper terminals. No text."
+  },
+  {
+   "net": "vgnd",
+   "drawn_as": "rail_line",
+   "positions": [
+    [
+     413.5,
+     938.5
+    ],
+    [
+     304.5,
+     912.5
+    ],
+    [
+     664.5,
+     912.5
+    ],
+    [
+     912.5,
+     918.5
+    ],
+    [
+     304.5,
+     814.5
+    ],
+    [
+     542.5,
+     808.5
+    ],
+    [
+     912.5,
+     814.5
+    ],
+    [
+     484.5,
+     500.5
+    ],
+    [
+     848.5,
+     500.5
+    ],
+    [
+     750.5,
+     598.5
+    ],
+    [
+     1046.5,
+     598.5
+    ]
+   ],
+   "summary": "bottom: pin glyph (413.5,938.5) under a bottom bus y~912 (x 304-665) / y~918 (x 664-913) with drops x~305, x~542 and x~913 to the source buses of MN07 (y~815), MN05 (y~808) and MN15 (y~815). Every bulk pin is wired to vgnd too, through bulk buses inside each block and a bulk network (y~500 bus x 484-849, y~598 bus x 750-1047, verticals x~485, 750, 757, 848, 1046, 1126; B6 through its own frame x~85/y~705/y~803). No text, no ground symbols."
+  }
+ ],
+ "net_presentation": [
+  {
+   "net": "n1",
+   "style": "split_wire",
+   "note": "Not one wire: drawn as 3 separate unlabeled vertical wires, one per finger column, each joining the source of one MN00 finger to the drain of the MN01 finger directly below it; the 3 pieces are never joined to each other (the netlist has one net n1). No labels, so not a label net."
+  },
+  {
+   "net": "n2",
+   "style": "split_wire",
+   "note": "Not one wire: drawn as 3 separate unlabeled vertical wires, one per finger column, each joining the source of one MN02 finger to the drain of the MN03 finger directly below it; the 3 pieces are never joined to each other (the netlist has one net n2). No labels, so not a label net."
+  },
+  {
+   "net": "n5",
+   "style": "split_wire",
+   "note": "Not one wire: drawn as 3 separate unlabeled vertical wires, one per finger column, each joining the source of one MN08 finger to the drain of the MN09 finger directly below it; the 3 pieces are never joined to each other (the netlist has one net n5). No labels, so not a label net."
+  },
+  {
+   "net": "n6",
+   "style": "split_wire",
+   "note": "Not one wire: drawn as 3 separate unlabeled vertical wires, one per finger column, each joining the source of one MN10 finger to the drain of the MN11 finger directly below it; the 3 pieces are never joined to each other (the netlist has one net n6). No labels, so not a label net."
+  },
+  {
+   "net": "n8",
+   "style": "split_wire",
+   "note": "Not one wire: drawn as 3 separate unlabeled vertical wires, one per finger column, each joining the source of one MN12 finger to the drain of the MN13 finger directly below it; the 3 pieces are never joined to each other (the netlist has one net n8). No labels, so not a label net."
+  },
+  {
+   "net": "n3",
+   "style": "split_wire",
+   "note": "Not one wire: drawn as 8 separate unlabeled vertical wires, one per finger column, each joining the source of one MN04 finger to the drain of the MN05 finger directly below it; the 8 pieces are never joined to each other (the netlist has one net n3). No labels, so not a label net."
+  },
+  {
+   "net": "n4",
+   "style": "split_wire",
+   "note": "Not one wire: drawn as 8 separate unlabeled vertical wires, one per finger column, each joining the source of one MN06 finger to the drain of the MN07 finger directly below it; the 8 pieces are never joined to each other (the netlist has one net n4). No labels, so not a label net."
+  },
+  {
+   "net": "n10",
+   "style": "split_wire",
+   "note": "Not one wire: drawn as 8 separate unlabeled vertical wires, one per finger column, each joining the source of one MN14 finger to the drain of the MN15 finger directly below it; the 8 pieces are never joined to each other (the netlist has one net n10). No labels, so not a label net."
+  },
+  {
+   "net": "vcm",
+   "style": "wire",
+   "note": "One wire: MN01/MN03 source buses y~362 drop at x~519/x~716 to the bus y~420 (x 518-717), from which x~571 runs down to the MN04 drain bus y~640. Unlabelled."
+  },
+  {
+   "net": "n7",
+   "style": "wire",
+   "note": "One wire: MN09/MN11 source buses y~368 drop at x~888/x~1086 to the bus y~426 (x 888-1087); x~1004 runs down to the MN12 drain bus y~448. Unlabelled."
+  },
+  {
+   "net": "n9",
+   "style": "wire",
+   "note": "One wire: MN13 source bus y~617 (x 964-1029), drop x~1004 to the MN14 drain bus y~646 (x 836-1069). Unlabelled."
+  },
+  {
+   "net": "vin1",
+   "style": "wire",
+   "note": "One wire: MN00/MN01 gate buses y~275/293 (x 518-601) join x~600, which runs down to the vin1 pin; the long horizontal y~374 (x 598-965) and x~964 carry vin1 to the MN08/MN09 gate buses y~281/299. Unlabelled."
+  },
+  {
+   "net": "vin2",
+   "style": "wire",
+   "note": "One wire: MN02/MN03 gate buses y~275/293 (x 638-723) join x~640/634 down to the vin2 pin; the horizontal y~390 (x 634-1011) and x~1010 carry vin2 to the MN10/MN11 gate buses y~281/299. Crosses vin1/bulk wires without junctions. Unlabelled."
+  },
+  {
+   "net": "vout1",
+   "style": "wire",
+   "note": "One wire: R1 lower lead x~519 to the MN00 drain bus y~194 (x 500-565), pin stub y~177, and the long horizontal y~159 (x 519-895) with drop x~895 to the MN08 drain bus y~200. Unlabelled."
+  },
+  {
+   "net": "vout2",
+   "style": "wire",
+   "note": "One wire: R0 lower lead x~716 to the MN02 drain bus y~194 (x 674-739), pin stub y~177, and the horizontal y~171 (x 716-1053) with drop x~1053 to the MN10 drain bus y~200 (crosses the vout1 drop x~895 without a junction). Unlabelled."
+  },
+  {
+   "net": "vmirror",
+   "style": "wire",
+   "note": "One wire tree: pin stub x~229 down to the MN06 drain bus y~647 (diode node); y~605 (x 229-380) and x~380 to the MN06/MN07 gate buses (y~727/745); y~705 (x 380-455) to the MN04/MN05 gate buses (y~720/738) and y~720 (x 454-803) to the MN14/MN15 gate buses (y~727/745). Unlabelled."
+  },
+  {
+   "net": "s0",
+   "style": "wire",
+   "note": "One wire: pin stub y~564 to the column x~930, which feeds the MN12/MN13 gates (buses y~484/530/546/577, columns x~976/1010). Unlabelled."
+  }
+ ],
+ "symmetry": [
+  {
+   "axis": "vertical",
+   "coord": 620,
+   "pairs": [
+    [
+     "R1",
+     "R0"
+    ],
+    [
+     "MN00",
+     "MN02"
+    ],
+    [
+     "MN01",
+     "MN03"
+    ]
+   ],
+   "self_symmetric": [
+    "MN04",
+    "MN05"
+   ]
+  },
+  {
+   "axis": "vertical",
+   "coord": 988,
+   "pairs": [
+    [
+     "MN08",
+     "MN10"
+    ],
+    [
+     "MN09",
+     "MN11"
+    ]
+   ],
+   "self_symmetric": [
+    "MN12",
+    "MN13"
+   ]
+  }
+ ],
+ "rows": [
+  [
+   "R1",
+   "R0"
+  ],
+  [
+   "MN00",
+   "MN02",
+   "MN08",
+   "MN10"
+  ],
+  [
+   "MN01",
+   "MN03",
+   "MN09",
+   "MN11"
+  ],
+  [
+   "MN12"
+  ],
+  [
+   "MN13"
+  ],
+  [
+   "MN06",
+   "MN04",
+   "MN14"
+  ],
+  [
+   "MN07",
+   "MN05",
+   "MN15"
+  ]
+ ],
+ "columns": [
+  [
+   "MN06",
+   "MN07"
+  ],
+  [
+   "R1",
+   "MN00",
+   "MN01"
+  ],
+  [
+   "MN04",
+   "MN05"
+  ],
+  [
+   "R0",
+   "MN02",
+   "MN03"
+  ],
+  [
+   "MN08",
+   "MN09"
+  ],
+  [
+   "MN14",
+   "MN15"
+  ],
+  [
+   "MN12",
+   "MN13"
+  ],
+  [
+   "MN10",
+   "MN11"
+  ]
+ ],
+ "groups": [
+  {
+   "name": "Load resistors",
+   "function": "Resistive loads R1 (vps-vout1) and R0 (vps-vout2) side by side at the top, hanging from the short vps bus; mirror pair about x~618.",
+   "devices": [
+    "R1",
+    "R0"
+   ],
+   "drawn_box": false
+  },
+  {
+   "name": "Main input pair (always on)",
+   "function": "Differential pair of the main gain cell: each side a series stack of two equal NMOS with a common gate (MN00 over MN01 on vin1, MN02 over MN03 on vin2), drains on vout1/vout2, joined at vcm. Two 3-finger x 2-row blocks mirrored about x~620 (gates facing the axis).",
+   "devices": [
+    "MN00",
+    "MN01",
+    "MN02",
+    "MN03"
+   ],
+   "drawn_box": false
+  },
+  {
+   "name": "Main tail current source",
+   "function": "MN04 over MN05 (gates on vmirror), drain on vcm, source on vgnd; 8-finger x 2-row block in the bottom row under the main pair (centre ~27 px left of its axis).",
+   "devices": [
+    "MN04",
+    "MN05"
+   ],
+   "drawn_box": false
+  },
+  {
+   "name": "Bias reference",
+   "function": "Diode-connected stack MN06 over MN07 on vmirror (drain = gate = vmirror), the current-mirror reference; 8-finger x 2-row block at the bottom left with the vmirror pin above it.",
+   "devices": [
+    "MN06",
+    "MN07"
+   ],
+   "drawn_box": false
+  },
+  {
+   "name": "Switched input pair (s0 cell)",
+   "function": "Second differential pair with the same structure (MN08 over MN09 on vin1, MN10 over MN11 on vin2), drains on vout1/vout2, joined at n7; two 3-finger blocks mirrored about x~988 at the upper right, in the same rows as the main pair.",
+   "devices": [
+    "MN08",
+    "MN09",
+    "MN10",
+    "MN11"
+   ],
+   "drawn_box": false
+  },
+  {
+   "name": "s0 switch",
+   "function": "Series switch MN12 over MN13 gated by s0 between n7 and n9; 3-finger x 2-row block centred under the switched pair's axis.",
+   "devices": [
+    "MN12",
+    "MN13"
+   ],
+   "drawn_box": false
+  },
+  {
+   "name": "Switched-pair tail current source",
+   "function": "MN14 over MN15 (gates on vmirror) between n9 and vgnd; 8-finger x 2-row block at the bottom right, below the switch block (centre ~47 px left of the x~988 axis).",
+   "devices": [
+    "MN14",
+    "MN15"
+   ],
+   "drawn_box": false
+  }
+ ],
+ "signal_flow": {
+  "inputs_side": "interior centre: the vin1/vin2 pin glyphs sit side by side at (598.5,405.5)/(633.5,405.5), just below the main input pair and astride its mirror axis, stubs pointing down; long horizontals (y~374 vin1, y~390 vin2) carry the inputs right to the switched pair.",
+  "outputs_side": "top: vout1/vout2 pin glyphs leave the R1/R0 lower leads at y~177 (vout1 stub to the left at x~480, vout2 stub to the right at x~747), just under the load resistors; long horizontals y~159/y~171 carry the outputs right to the MN08/MN10 drains.",
+  "direction": "bottom-to-top",
+  "notes": "Supply pin vps at the very top (bus over the two load resistors), ground pin vgnd at the very bottom. Two gain cells side by side in the same rows: the always-on cell (R1/R0 loads, MN00-MN03 mirrored about x~620) on the left-centre and the s0-switched cell (MN08-MN11 mirrored about x~988, switch MN12/MN13 below it) on the right. All current sources are 8-finger blocks in one bottom row: bias reference MN06/MN07 at the far left (vmirror pin above it), main tail MN04/MN05 in the middle, switched tail MN14/MN15 at the right; vmirror runs along y~605-720 to all three. Within each cell the signal goes from the gates (input pins in the centre) up to the drains, the resistor loads and the output pins at the top. The control pin s0 enters from the left of the switch block."
+ },
+ "topology_differences": [
+  "Multi-finger devices are drawn as arrays of separate transistor symbols: each nf=3 device (MN00-MN03, MN08-MN13) as 3 parallel NMOS symbols in one row, each nf=8 device (MN04-MN07, MN14, MN15) as 8; 78 transistor glyphs for 16 netlist NMOS. Each device is annotated once (centre = mean of its finger centres, bbox = the whole finger row); fingers of one device share drain, gate and bulk wiring, and the upper/lower devices of every stack form one 2-row block.",
+  "Stack (series) nodes are drawn per finger and never joined across fingers: n1, n2, n5, n6, n8 each appear as 3 separate unlabeled wires (source of finger k of the upper device to the drain of finger k of the lower device) and n3, n4, n10 as 8 separate wires, whereas the netlist has one net each. Read literally the drawing has 3 or 8 parallel series stacks per device pair instead of two nf-finger devices sharing one middle node (electrically equivalent only by symmetry).",
+  "Otherwise no connectivity mismatch: every finger's drain/gate/source/bulk was traced and agrees with the netlist (78 fingers + 2 resistors, 0 mismatches) under the left-half = '1' assignment below: MN00/MN01/MN08/MN09 gates on the vin1 pin net, MN02/MN03/MN10/MN11 on vin2; MN00/MN08 drains with R1 on vout1, MN02/MN10 with R0 on vout2; MN01/MN03 sources on vcm = MN04 drain; MN09/MN11 sources on n7 = MN12 drain; MN13 source on n9 = MN14 drain; MN12/MN13 gates on s0; MN04-MN07, MN14, MN15 gates on vmirror with MN06 diode-connected; MN05/MN07/MN15 sources and all 78 bulks on vgnd; R1/R0 tops on vps.",
+  "The drawing is fully unlabelled: no device names, no net names, pin names hidden, no device parameters (nf, nfin, l, r) shown; ports identified by connectivity only.",
+  "Left/right assignment is not decidable from the unlabelled drawing because the netlist is invariant under the half swap {vin1, vout1, R1, MN00, MN01, MN08, MN09} <-> {vin2, vout2, R0, MN02, MN03, MN10, MN11}. Chosen: the '1' side is the left column of each cell, the left vin pin and the left vout pin (ascending index left to right, same convention as the sibling annotation cdb_wl_variable_gain_amplifier_4_level). The mirrored assignment is connectivity-equivalent.",
+  "MOS symbols are 4-terminal with the bulk pin wired explicitly to vgnd (consistent with the netlist bulks).",
+  "Three T-junctions are drawn with the wire end overshooting the bus by ~4-5 px and no junction mark (other T-junctions overshoot 1-3 px or carry a small junction square): the vgnd drop x~305 over the MN07 source bus y~815, the gate drop x~918 of the middle MN09 finger over its gate bus y~299, and the gate drop x~918 of the 4th MN15 finger over the vmirror gate bus y~745. They are read as connections; read as plain crossings, the whole MN06/MN07 source and bulk network would be cut off from vgnd and those two finger gates would float.",
+  "Testbench elements of the source deck (V0-V3, I5, E0/E2, Cload1/Cload2) are not drawn, consistent with our generation input (DUT subckt only)."
+ ],
+ "confidence_notes": [
+  "Connectivity was extracted from the pixels: blue wire mask -> horizontal/vertical thick-line segments; segment ends that run into a red terminal square were extended to the square centre; two segments are joined when the end of one lies within 3 px of the other (T/L junction); crossings with no segment end nearby are unconnected. Terminals = red 4-5 px squares; each transistor glyph = a drain/source terminal pair 34-36 px apart in one column with the gate terminal ~18 px to the channel side and the bulk ~5 px to the other side; source = the lead carrying the filled arrow (always the lower one). The three overshooting T-junctions (see topology_differences) were checked on 12x grid crops and joined by hand. Result: 0 terminal mismatches against the netlist; the 39 per-finger stack-node wires are the only nets that differ.",
+  "Coordinates: finger centre = midpoint of the green channel and gate-plate lines at the gate-pin height (+-1 px); device centre = mean of its finger centres; bbox = union of the finger glyphs including the four terminal squares (+-2 px). Resistor centre = middle of the zigzag body on its lead line.",
+  "Gate sides: left column of each cell (MN00/MN01, MN08/MN09) and the bias block MN06/MN07 have the gate on the right; right column of each cell (MN02/MN03, MN10/MN11), the switch MN12/MN13 and the tail blocks MN04/MN05, MN14/MN15 have the gate on the left. All sources point down.",
+  "Ports are Virtuoso pin glyphs (red, names hidden), each at the free end of a short wire stub; recorded as drawn_as 'pin_glyph' with the glyph centre as anchor and stub_points = direction away from the circuit (same convention as the sibling annotation). Note: n2s.designer_fidelity.load_reference reads only 'pin_stub' ports, so the port_side term is undefined for this annotation unless 'pin_glyph' is accepted there.",
+  "Symmetry: pair midpoints MN00/MN02 and MN01/MN03 = 620.2, R1/R0 = 617.5 (axis 620); MN08/MN10 and MN09/MN11 = 988.0. MN12/MN13 (centre x 985.5) sit on the second axis; MN04/MN05 (centre x 593.4, bbox centre 600.5) are listed as self-symmetric under the first axis although ~20-27 px left of it; MN14/MN15 (centre x 940.9) are ~47 px left of the second axis and not listed.",
+  "Rows: MN08/MN10 (y 235) and MN00/MN02 (y 229) differ by 6 px, MN09/MN11 (327) vs MN01/MN03 (322) by 5 px, MN04 (675) vs MN06/MN14 (681) by 6 px, MN05 (768) vs MN07/MN15 (773) by 5 px, all well under 1/4 of the 34-36 px finger height. Columns: R1/R0 centres are 26/21 px from the centres of the 3-finger blocks under them (they sit over the outer finger, on the drain lead line), listed in those columns; MN14/MN15 (940.9) are 31 px from MN08/MN09 (909.5) and 45 px from MN12/MN13 (985.5), kept as their own column.",
+  "Non-circuit marks ignored: the white '+' grid dots of the Virtuoso canvas."
+ ],
+ "provenance": "round 5, review 2: new single-annotator annotation of the official Virtuoso screenshot (pixel-traced connectivity, grid-crop checks); not adjudicated"
+}

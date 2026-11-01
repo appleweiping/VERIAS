@@ -1,0 +1,770 @@
+{
+ "circuit": "ex_high_speed_comparator",
+ "image": "data/raw/align_reference_schematics/images/high_speed_comparator.png",
+ "image_px": [
+  1021,
+  629
+ ],
+ "coordinate_convention": "pixels, origin top-left, y grows downward",
+ "devices": [
+  {
+   "drawn_name": "mn2",
+   "netlist_name": "mn0",
+   "netlist_kind": "nmos",
+   "glyph": "mos_transistor",
+   "absorbed_into": null,
+   "center": [
+    513.5,
+    547.5
+   ],
+   "bbox": [
+    498,
+    513,
+    527,
+    582
+   ],
+   "gate_side": "left",
+   "source_toward": "down",
+   "label_side": "left"
+  },
+  {
+   "drawn_name": "mn0",
+   "netlist_name": "mn1",
+   "netlist_kind": "nmos",
+   "glyph": "mos_transistor",
+   "absorbed_into": null,
+   "center": [
+    410.5,
+    396.5
+   ],
+   "bbox": [
+    397,
+    361,
+    425,
+    432
+   ],
+   "gate_side": "left",
+   "source_toward": "down",
+   "label_side": "left"
+  },
+  {
+   "drawn_name": "mn1",
+   "netlist_name": "mn2",
+   "netlist_kind": "nmos",
+   "glyph": "mos_transistor",
+   "absorbed_into": null,
+   "center": [
+    615.5,
+    397.0
+   ],
+   "bbox": [
+    602,
+    361,
+    631,
+    432
+   ],
+   "gate_side": "right",
+   "source_toward": "down",
+   "label_side": "right"
+  },
+  {
+   "drawn_name": "mn4",
+   "netlist_name": "mn3",
+   "netlist_kind": "nmos",
+   "glyph": "mos_transistor",
+   "absorbed_into": null,
+   "center": [
+    437.5,
+    244.5
+   ],
+   "bbox": [
+    424,
+    209,
+    453,
+    279
+   ],
+   "gate_side": "right",
+   "source_toward": "down",
+   "label_side": "left"
+  },
+  {
+   "drawn_name": "mn3",
+   "netlist_name": "mn4",
+   "netlist_kind": "nmos",
+   "glyph": "mos_transistor",
+   "absorbed_into": null,
+   "center": [
+    589.5,
+    245.0
+   ],
+   "bbox": [
+    574,
+    209,
+    603,
+    280
+   ],
+   "gate_side": "left",
+   "source_toward": "down",
+   "label_side": "right"
+  },
+  {
+   "drawn_name": "mp1",
+   "netlist_name": "mp5",
+   "netlist_kind": "pmos",
+   "glyph": "mos_transistor",
+   "absorbed_into": null,
+   "center": [
+    437.5,
+    79.5
+   ],
+   "bbox": [
+    424,
+    45,
+    467,
+    115
+   ],
+   "gate_side": "right",
+   "source_toward": "up",
+   "label_side": "right"
+  },
+  {
+   "drawn_name": "mp0",
+   "netlist_name": "mp6",
+   "netlist_kind": "pmos",
+   "glyph": "mos_transistor",
+   "absorbed_into": null,
+   "center": [
+    589.5,
+    80.5
+   ],
+   "bbox": [
+    560,
+    45,
+    603,
+    115
+   ],
+   "gate_side": "left",
+   "source_toward": "up",
+   "label_side": "left"
+  },
+  {
+   "drawn_name": "mp3",
+   "netlist_name": "mp7",
+   "netlist_kind": "pmos",
+   "glyph": "mos_transistor",
+   "absorbed_into": null,
+   "center": [
+    231.5,
+    258.0
+   ],
+   "bbox": [
+    203,
+    223,
+    247,
+    293
+   ],
+   "gate_side": "left",
+   "source_toward": "up",
+   "label_side": "right"
+  },
+  {
+   "drawn_name": "mp5",
+   "netlist_name": "mp8",
+   "netlist_kind": "pmos",
+   "glyph": "mos_transistor",
+   "absorbed_into": null,
+   "center": [
+    794.5,
+    260.0
+   ],
+   "bbox": [
+    779,
+    225,
+    822,
+    294
+   ],
+   "gate_side": "right",
+   "source_toward": "up",
+   "label_side": "left"
+  },
+  {
+   "drawn_name": "mp2",
+   "netlist_name": "mp9",
+   "netlist_kind": "pmos",
+   "glyph": "mos_transistor",
+   "absorbed_into": null,
+   "center": [
+    328.5,
+    80.0
+   ],
+   "bbox": [
+    300,
+    45,
+    343,
+    115
+   ],
+   "gate_side": "left",
+   "source_toward": "up",
+   "label_side": "left"
+  },
+  {
+   "drawn_name": "mp4",
+   "netlist_name": "mp10",
+   "netlist_kind": "pmos",
+   "glyph": "mos_transistor",
+   "absorbed_into": null,
+   "center": [
+    697.5,
+    79.5
+   ],
+   "bbox": [
+    684,
+    45,
+    727,
+    114
+   ],
+   "gate_side": "right",
+   "source_toward": "up",
+   "label_side": "right"
+  },
+  {
+   "drawn_name": "mp7",
+   "netlist_name": "mp11",
+   "netlist_kind": "pmos",
+   "glyph": "inverter_symbol",
+   "absorbed_into": "INV_OUT_P",
+   "center": [
+    879.5,
+    171.5
+   ],
+   "bbox": [
+    845,
+    141,
+    914,
+    204
+   ],
+   "gate_side": null,
+   "source_toward": null,
+   "label_side": "top"
+  },
+  {
+   "drawn_name": "mn6",
+   "netlist_name": "mn13",
+   "netlist_kind": "nmos",
+   "glyph": "inverter_symbol",
+   "absorbed_into": "INV_OUT_P",
+   "center": [
+    879.5,
+    171.5
+   ],
+   "bbox": [
+    845,
+    141,
+    914,
+    204
+   ],
+   "gate_side": null,
+   "source_toward": null,
+   "label_side": "bottom"
+  },
+  {
+   "drawn_name": "mp6",
+   "netlist_name": "mp12",
+   "netlist_kind": "pmos",
+   "glyph": "inverter_symbol",
+   "absorbed_into": "INV_OUT_N",
+   "center": [
+    141.5,
+    171.5
+   ],
+   "bbox": [
+    107,
+    141,
+    176,
+    204
+   ],
+   "gate_side": null,
+   "source_toward": null,
+   "label_side": "top"
+  },
+  {
+   "drawn_name": "mn5",
+   "netlist_name": "mn14",
+   "netlist_kind": "nmos",
+   "glyph": "inverter_symbol",
+   "absorbed_into": "INV_OUT_N",
+   "center": [
+    141.5,
+    171.5
+   ],
+   "bbox": [
+    107,
+    141,
+    176,
+    204
+   ],
+   "gate_side": null,
+   "source_toward": null,
+   "label_side": "bottom"
+  }
+ ],
+ "abstract_symbols": [
+  {
+   "id": "INV_OUT_N",
+   "kind": "inverter",
+   "netlist_devices": [
+    "mp12",
+    "mn14"
+   ],
+   "center": [
+    141.5,
+    171.5
+   ]
+  },
+  {
+   "id": "INV_OUT_P",
+   "kind": "inverter",
+   "netlist_devices": [
+    "mp11",
+    "mn13"
+   ],
+   "center": [
+    879.5,
+    171.5
+   ]
+  }
+ ],
+ "external_elements": [
+  {
+   "kind": "text_annotation",
+   "net": "n/a",
+   "center": [
+    515,
+    282
+   ],
+   "note": "Layout-matching note 'MD: Net Matching / Min Parasitic' between the cross-coupled NMOS mn3/mn4 (drawn mn4/mn3), below the vin_o/vip_o cross-coupling wires; designer layout intent (matched, low-parasitic routing of the regenerative nodes). No netlist counterpart."
+  },
+  {
+   "kind": "text_annotation",
+   "net": "n/a",
+   "center": [
+    519,
+    400
+   ],
+   "note": "Layout-matching note 'MD: CC Matching' (common-centroid) between the input pair mn1/mn2 (drawn mn0/mn1). No netlist counterpart."
+  }
+ ],
+ "ports": [
+  {
+   "net": "von",
+   "side": "left",
+   "anchor": [
+    60,
+    170
+   ],
+   "drawn_as": "pin_stub"
+  },
+  {
+   "net": "vop",
+   "side": "right",
+   "anchor": [
+    961,
+    170
+   ],
+   "drawn_as": "pin_stub"
+  },
+  {
+   "net": "vin",
+   "side": "interior",
+   "anchor": [
+    370,
+    396
+   ],
+   "drawn_as": "pin_stub"
+  },
+  {
+   "net": "vip",
+   "side": "interior",
+   "anchor": [
+    657,
+    396
+   ],
+   "drawn_as": "pin_stub"
+  },
+  {
+   "net": "clk",
+   "side": "interior",
+   "anchor": [
+    472,
+    548
+   ],
+   "drawn_as": "text_label"
+  },
+  {
+   "net": "vcc",
+   "side": "top",
+   "anchor": [
+    425,
+    18
+   ],
+   "drawn_as": "none"
+  },
+  {
+   "net": "vss",
+   "side": "bottom",
+   "anchor": [
+    527,
+    616
+   ],
+   "drawn_as": "none"
+  }
+ ],
+ "rails": [
+  {
+   "net": "vcc",
+   "drawn_as": "tee_symbol",
+   "positions": [
+    [
+     342,
+     18
+    ],
+    [
+     425,
+     18
+    ],
+    [
+     603,
+     18
+    ],
+    [
+     684,
+     18
+    ],
+    [
+     246,
+     196
+    ],
+    [
+     781,
+     198
+    ]
+   ],
+   "summary": "distributed"
+  },
+  {
+   "net": "vss",
+   "drawn_as": "ground_symbol",
+   "positions": [
+    [
+     527,
+     616
+    ]
+   ],
+   "summary": "bottom"
+  }
+ ],
+ "net_presentation": [
+  {
+   "net": "clk",
+   "style": "label_only",
+   "note": "No clk wire. Five separate 'clk' text labels on short gate stubs: mp9 (text ~273,80; stub points left), mp7 (~177,259; left), mp10 (~756,80; right), mp8 (~852,260; right), tail mn0 (~456,548; left)."
+  },
+  {
+   "net": "vcc",
+   "style": "label_only",
+   "note": "No vcc wire or text. Six per-device tee symbols above the PMOS sources: four on the top edge y=18 (mp9, mp5, mp6, mp10) and two at y~196-198 (mp7, mp8). Inverter supplies are implicit in the inverter symbols."
+  },
+  {
+   "net": "vss",
+   "style": "label_only",
+   "note": "One ground symbol under the tail mn0 source at (527,616). Inverter NMOS sources (mn13/mn14) and all NMOS bulks are implicit."
+  },
+  {
+   "net": "vin",
+   "style": "wire_and_label",
+   "note": "Short horizontal gate stub y=396, x 370-398, into the mn1 gate; text 'vin' (~348,399) at the free end, left of the input pair."
+  },
+  {
+   "net": "vip",
+   "style": "wire_and_label",
+   "note": "Short horizontal gate stub y=396, x 629-656, into the mn2 gate; text 'vip' (~680,400) at the free end, right of the input pair."
+  },
+  {
+   "net": "von",
+   "style": "wire_and_label",
+   "note": "Wire y~169.5, x 60-107, from the INV_OUT_N output bubble to text 'von' (~39,170) at the left edge."
+  },
+  {
+   "net": "vop",
+   "style": "wire_and_label",
+   "note": "Wire y~169.5, x 913-961, from the INV_OUT_P output bubble to text 'vop' (~988,172) at the right edge."
+  },
+  {
+   "net": "vcom",
+   "style": "wire_and_label",
+   "note": "Horizontal wire y~471.5, x 424-603, joining the mn1/mn2 sources, with a vertical stem x~526.5 (y 471-514) to the tail mn0 drain; text 'vcom' (~535,463). The stem is ~13 px right of the symmetry axis."
+  },
+  {
+   "net": "vin_d",
+   "style": "wire_and_label",
+   "note": "Drawn name 'vx' (~438,330). Spine x~424.5 (y 279-362) from the mn3 source to the mn1 drain, plus horizontal y~321 (x 246-425) carrying the mp7 drain (x~245.5, y 293-321)."
+  },
+  {
+   "net": "vip_d",
+   "style": "wire_and_label",
+   "note": "Drawn name 'vy' (~588,330). Spine x~602.5 (y 279-362) from the mn4 source to the mn2 drain, plus horizontal y~320.5 (x 602-780) carrying the mp8 drain (x~780, y 294-321)."
+  },
+  {
+   "net": "vin_o",
+   "style": "wire_and_label",
+   "note": "Drawn name 'vxx' (~364,161). Spine x~424.5 (y 114-210) from the mp5 drain to the mn3 drain; horizontal y~169.5 (x 175-425) to the INV_OUT_N input, with the mp9 drain dropping in at x~342.5 (y 114-170); cross-coupling wire y~155.5 (x 424-549) to vertical x~548.5 (y 80-246), feeding the mp6 gate bubble (y 80) and the mn4 gate (y~245.5). It crosses the vip_o vertical x~479.5 at (479,155) with no junction dot."
+  },
+  {
+   "net": "vip_o",
+   "style": "wire_and_label",
+   "note": "Drawn name 'vyy' (~710,161). Spine x~602.5 (y 114-210) from the mp6 drain to the mn4 drain; horizontal y~169.5 (x 602-846) to the INV_OUT_P input, with the mp10 drain dropping in at x~684.5 (y 113-170); cross-coupling wire y~182.5 (x 479-603) to vertical x~479.5 (y 80-245), feeding the mp5 gate bubble (y 80) and the mn3 gate (y~244.5). It crosses the vin_o vertical x~548.5 at (548,182) with no junction dot."
+  }
+ ],
+ "symmetry": [
+  {
+   "axis": "vertical",
+   "coord": 513.25,
+   "pairs": [
+    [
+     "mp9",
+     "mp10"
+    ],
+    [
+     "mp5",
+     "mp6"
+    ],
+    [
+     "mn3",
+     "mn4"
+    ],
+    [
+     "mn1",
+     "mn2"
+    ],
+    [
+     "mp7",
+     "mp8"
+    ],
+    [
+     "mp12",
+     "mp11"
+    ],
+    [
+     "mn14",
+     "mn13"
+    ]
+   ],
+   "self_symmetric": [
+    "mn0"
+   ]
+  }
+ ],
+ "rows": [
+  [
+   "mp9",
+   "mp5",
+   "mp6",
+   "mp10"
+  ],
+  [
+   "mp12",
+   "mn14",
+   "mp11",
+   "mn13"
+  ],
+  [
+   "mp7",
+   "mn3",
+   "mn4",
+   "mp8"
+  ],
+  [
+   "mn1",
+   "mn2"
+  ],
+  [
+   "mn0"
+  ]
+ ],
+ "columns": [
+  [
+   "mp12",
+   "mn14"
+  ],
+  [
+   "mp7"
+  ],
+  [
+   "mp9"
+  ],
+  [
+   "mp5",
+   "mn3",
+   "mn1"
+  ],
+  [
+   "mn0"
+  ],
+  [
+   "mp6",
+   "mn4",
+   "mn2"
+  ],
+  [
+   "mp10"
+  ],
+  [
+   "mp8"
+  ],
+  [
+   "mp11",
+   "mn13"
+  ]
+ ],
+ "groups": [
+  {
+   "name": "tail",
+   "function": "clocked tail switch: drain vcom, gate clk, source vss",
+   "devices": [
+    "mn0"
+   ],
+   "drawn_box": false
+  },
+  {
+   "name": "input_pair",
+   "function": "differential input pair vin/vip -> vin_d/vip_d, sources on vcom ('MD: CC Matching' note)",
+   "devices": [
+    "mn1",
+    "mn2"
+   ],
+   "drawn_box": false
+  },
+  {
+   "name": "nmos_latch",
+   "function": "cross-coupled NMOS regenerative pair, drains vin_o/vip_o, sources vin_d/vip_d ('MD: Net Matching / Min Parasitic' note)",
+   "devices": [
+    "mn3",
+    "mn4"
+   ],
+   "drawn_box": false
+  },
+  {
+   "name": "pmos_latch",
+   "function": "cross-coupled PMOS regenerative pair, drains vin_o/vip_o, sources vcc",
+   "devices": [
+    "mp5",
+    "mp6"
+   ],
+   "drawn_box": false
+  },
+  {
+   "name": "output_precharge",
+   "function": "clk-gated PMOS reset of the latch outputs vin_o/vip_o",
+   "devices": [
+    "mp9",
+    "mp10"
+   ],
+   "drawn_box": false
+  },
+  {
+   "name": "internal_precharge",
+   "function": "clk-gated PMOS reset of the internal nodes vin_d/vip_d",
+   "devices": [
+    "mp7",
+    "mp8"
+   ],
+   "drawn_box": false
+  },
+  {
+   "name": "output_buffer_n",
+   "function": "output inverter vin_o -> von (drawn as one inverter symbol)",
+   "devices": [
+    "mp12",
+    "mn14"
+   ],
+   "drawn_box": false
+  },
+  {
+   "name": "output_buffer_p",
+   "function": "output inverter vip_o -> vop (drawn as one inverter symbol)",
+   "devices": [
+    "mp11",
+    "mn13"
+   ],
+   "drawn_box": false
+  }
+ ],
+ "signal_flow": {
+  "inputs_side": "interior, lower centre: the vin stub faces left of the input pair and the vip stub faces right, y~396, just above the tail",
+  "outputs_side": "left and right edges at y~170: von at the far left, vop at the far right",
+  "direction": "bottom-to-top through the stack (tail -> input pair -> NMOS latch -> PMOS latch), then from the centre outward along y~170 through the two output inverters",
+  "notes": "Mirror-symmetric StrongARM-style latch about x~513. The left half carries vin/vin_d/vin_o/von and the right half vip/vip_d/vip_o/vop. vcc appears only as per-PMOS tee symbols, and vss as one ground symbol below the tail. clk is label-only at five gate stubs: the outboard precharge PMOS gates point outward and the tail gate points left. The latch cross-coupling uses two horizontal wires (y~155 from vin_o, y~182 from vip_o), each with one non-dotted crossing. The internal-node precharge PMOS mp7/mp8 sit outboard at x~232/795, slightly below the NMOS latch, and feed vin_d/vip_d through horizontal wires at y~321. The output-node precharge PMOS mp9/mp10 sit outboard on the top row. The vcom stem (x~526.5) is ~13 px right of the axis."
+ },
+ "topology_differences": [
+  "No connectivity difference: all 15 netlist devices map one-to-one to drawn transistors or inverter-symbol halves, and every drawn drain/gate/source connection matches the netlist under the net renaming vxx->vin_o, vyy->vip_o, vx->vin_d, vy->vip_d (vcom, vin, vip, von, vop, clk are the same names). The adjudicator re-traced every wire from the blue-pixel runs.",
+  "Instance names differ (older netlist version): drawn mn2/mn0/mn1/mn4/mn3 = netlist mn0/mn1/mn2/mn3/mn4; drawn mp1/mp0/mp3/mp5/mp2/mp4 = netlist mp5/mp6/mp7/mp8/mp9/mp10; drawn inverter 'mp6/mn5' = netlist mp12/mn14 and drawn inverter 'mp7/mn6' = netlist mp11/mn13. Several drawn names (mn0..mn4, mp5..mp7) collide with different netlist devices.",
+  "The output inverters (mp12+mn14 -> von, mp11+mn13 -> vop) are drawn as two inverter gate symbols. Their vcc/vss connections are implicit.",
+  "MOS bulk terminals are not drawn (3-terminal glyphs). The netlist bulks are NMOS->vss and PMOS->vcc, so no information is lost.",
+  "Drawn sizes are total finger counts, nf = netlist nf*m: mn0 2*8=16, mn1/mn2 2*16=32, mn3/mn4 2*8=16, mp5/mp6 2*4=8, mp7-mp10 2*1=2, inverters 2*1=2. The drawing omits m, nfin and l.",
+  "The 'MD:' notes (Net Matching / Min Parasitic; CC Matching) are layout-matching annotations with no netlist counterpart.",
+  "vcc and vss carry no pin or text label: vcc appears as six tee symbols and vss as one ground symbol."
+ ],
+ "confidence_notes": [
+  "MAP drawn mn2 -> netlist mn0: the only NMOS whose gate is a 'clk' stub, whose source goes to the ground symbol (vss) and whose drain goes to the vcom wire. Netlist mn0 is vcom/clk/vss.",
+  "MAP drawn mn0 -> netlist mn1: gate stub labelled 'vin', source on the vcom wire, drain on the x~424.5 spine labelled 'vx'. Netlist mn1 is vin_d/vin/vcom, so vx = vin_d.",
+  "MAP drawn mn1 -> netlist mn2: gate stub labelled 'vip', source on vcom, drain on the spine labelled 'vy'. Netlist mn2 is vip_d/vip/vcom, so vy = vip_d.",
+  "MAP drawn mn4 -> netlist mn3: drain on the x~424.5 spine ('vxx'), source on 'vx' (vin_d), gate via y~244.5 -> x~479.5 -> y~182.5 -> the x~602.5 spine ('vyy'). Netlist mn3 is vin_o/vip_o/vin_d, so vxx = vin_o and vyy = vip_o.",
+  "MAP drawn mn3 -> netlist mn4: drain on the x~602.5 spine ('vyy' = vip_o), source on 'vy' (vip_d), gate via y~245.5 -> x~548.5 -> y~155.5 -> the x~424.5 spine (vin_o). Netlist mn4 is vip_o/vin_o/vip_d.",
+  "MAP drawn mp1 -> netlist mp5: PMOS with source on a vcc tee, drain on the vin_o spine, and gate bubble on the x~479.5 vertical (vip_o). Netlist mp5 is vin_o/vip_o/vcc.",
+  "MAP drawn mp0 -> netlist mp6: PMOS with source on a vcc tee, drain on the vip_o spine, and gate bubble on the x~548.5 vertical (vin_o). Netlist mp6 is vip_o/vin_o/vcc.",
+  "MAP drawn mp3 -> netlist mp7: clk-gated PMOS whose drain joins 'vx' (vin_d) through y~321. Netlist mp7 is vin_d/clk/vcc.",
+  "MAP drawn mp5 -> netlist mp8: clk-gated PMOS whose drain joins 'vy' (vip_d) through y~320.5. Netlist mp8 is vip_d/clk/vcc.",
+  "MAP drawn mp2 -> netlist mp9: clk-gated PMOS whose drain drops at x~342.5 onto the 'vxx' (vin_o) line. Netlist mp9 is vin_o/clk/vcc.",
+  "MAP drawn mp4 -> netlist mp10: clk-gated PMOS whose drain drops at x~684.5 onto the 'vyy' (vip_o) line. Netlist mp10 is vip_o/clk/vcc.",
+  "MAP drawn left inverter 'mp6 nf=2 / mn5 nf=2' -> netlist mp12/mn14: the input is 'vxx' (vin_o) and the output is 'von'. Netlist mp12/mn14 have gate vin_o and drain von. The PMOS/NMOS split follows device kind (mp6 -> mp12, mn5 -> mn14).",
+  "MAP drawn right inverter 'mp7 nf=2 / mn6 nf=2' -> netlist mp11/mn13: the input is 'vyy' (vip_o) and the output is 'vop'. Netlist mp11/mn13 have gate vip_o and drain vop (mp7 -> mp11, mn6 -> mn13).",
+  "Uniqueness: the netlist is symmetric under the swap vin<->vip (with the matching swap of every device and net). The drawing fixes that swap because the gate labels 'vin'/'vip' and the output labels 'von'/'vop' are explicit. Within each inverter, kind fixes which device is which. The map is therefore unique, and the drawn nf totals confirm it for every device.",
+  "Centres are pixel-measured midpoints of each MOS channel line, from blue-pixel runs about 2 px wide (+-1 px). For the inverters the centre is the bbox midpoint of triangle plus bubble (+-2 px). Bboxes are the union of the two annotators' boxes.",
+  "No junction dots appear anywhere. Connections are T-joins and corners. The two four-way crossings, (479,155) and (548,182), do not connect; the netlist confirms this reading.",
+  "The symmetry axis is x~513.25: the pair midpoints are 513.0 (mp9/mp10, mp7/mp8, mn1/mn2) and 513.5 (mp5/mp6, mn3/mn4), and the tail channel is at x=513.5. The inverter symbols mirror about x~510.5, a 3 px offset.",
+  "Row 3 groups the NMOS latch (y~245) with the internal-node precharge PMOS mp7/mp8 (y~258-260). The bodies overlap vertically (NMOS y 210-280, PMOS y 223-294), but the PMOS sit 13-15 px lower.",
+  "In columns 4 and 6 the devices share one drain/source spine (x~424.5 and x~602.5). The input-pair centres (x 410.5/615.5) are 27 px outboard of the latch centres (437.5/589.5) because the input gates face outward and the latch gates face inward.",
+  "label_side is the side of the instance-name text. For mp5/mp6 (drawn mp1/mp0) the 'nf=8' text is on the opposite side. For the inverters the PMOS name is above the symbol and the NMOS name below."
+ ],
+ "inter_annotator": {
+  "order_agreement_x": 1.0,
+  "order_agreement_y": 1.0,
+  "mapping_agreement": 1.0,
+  "method": "15 netlist devices, 105 pairs, using each annotator's own centres. A pair is ignored when |dx| <= 2% of width (20.4 px) or |dy| <= 2% of height (12.6 px) in either annotation. x: 101/101 agree (4 ignored: co-located inverter halves and the shared-x latch pairs mp5/mn3, mp6/mn4); y: 90/90 agree (15 ignored). mapping: 15/15 drawn names map to the same netlist name. Largest centre difference between annotators: 1 px."
+ },
+ "adjudication": {
+  "agreement_summary": "The annotators agree on every semantic field: the drawn-to-netlist map (15/15) and the net renaming vxx/vyy/vx/vy -> vin_o/vip_o/vin_d/vip_d; glyph, gate_side, source_toward and label_side for all devices; the abstract inverter symbols; port sides; rails; the style of all 12 nets; the symmetry axis orientation with 7 pairs and the self-symmetric tail; row membership; and 'no connectivity difference'. Left/right and up/down device order agree on 100% of non-tied pairs, and centres differ by at most 1 px. The disagreements are representational: the port drawn_as for vin/vip/von/vop, the order inside one row, singleton columns, the contents of external_elements, group names, the axis coordinate (513.5 vs 513), and 1 px coordinate offsets.",
+  "decisions": [
+   "Netlist mapping: kept the unanimous map. The adjudicator re-traced every wire from blue-pixel runs and checked it against the netlist (drain/gate/source of all 15 devices, scripted assertion). It is unique because the vin/vip/von/vop labels fix the L/R mirror.",
+   "Device centres: replaced both annotators' integer centres (which differ by up to 1 px) with pixel-measured channel-line midpoints (e.g. mn4 589.5 where A1=590 and A2=589; mp9 328.5; mp8 794.5; tail mn0 513.5). Inverter centres are [141.5,171.5] and [879.5,171.5], the means of A1 (y 171) and A2 (y 172). No device order changes.",
+   "bboxes: used the union of the two annotators' boxes. They differ by 1-2 px and the metrics do not use them.",
+   "Ports drawn_as: vin/vip/von/vop = 'pin_stub' (A2) rather than 'text_label' (A1). Each is a free-ended wire stub carrying the I/O name, which is how the other ALIGN-Ref annotations encode designer I/O. The designer_fidelity loader also reads only pin_stub ports for port-side scoring. clk stays 'text_label' (both annotators) because it is a repeated gate label net, not one I/O location. Anchors are the measured free stub ends (vin 370, vip 657, von 60, vop 961).",
+   "external_elements: kept only the two 'MD:' layout notes (A1). The six vcc tees and the ground symbol that A2 listed here are already fully recorded in 'rails' and 'net_presentation'; other ALIGN-Ref files reserve external_elements for drawn non-netlist content.",
+   "Symmetry: one vertical axis at x=513.25 (the measured mean of the pair midpoints, 513.0-513.5, between A1 513.5 and A2 513). Both annotators list the same 7 pairs and mn0 as self-symmetric. The inverter pairs mirror about 510.5 (3 px off), which is noted but tolerated.",
+   "Rows: both annotators have the same membership. Row 3 is ordered left-to-right [mp7, mn3, mn4, mp8] (A1), not A2's [mn3, mn4, mp7, mp8], which broke the left-to-right ordering used in every other row. mp7/mp8 stay in the NMOS-latch row because their bodies overlap vertically; the 13-15 px offset is recorded as residual.",
+   "Columns: used A1's complete left-to-right list including singleton columns (mp7, mp9, mn0, mp10, mp8), so that every device appears once, as in 'rows'. A2's four multi-device columns are a subset and agree.",
+   "Groups: same 8 groups with identical membership. Used A2's names (nmos_latch, pmos_latch, output_precharge, internal_precharge, output_buffer_n/p) and merged both function texts.",
+   "Net presentation: all 12 styles are unanimous (clk/vcc/vss label_only, the other nets wire_and_label). The notes are merged and the coordinates re-measured (vin_o/vip_o horizontal at y~169.5, spines at x~424.5/602.5, crossings at (479,155) and (548,182)).",
+   "Topology differences: none in connectivity (both annotators, confirmed). The merged list records the renaming, inverter abstraction, omitted bulks, nf = nf*m sizing, the MD notes and the unlabelled supplies."
+  ],
+  "residual_uncertainty": [
+   "Whether a 3-terminal gate-stub I/O with a text name counts as 'pin_stub' or 'text_label' is a convention choice. A1 read all ports as text_label. Only von/vop affect the port-side metric (vin/vip are interior).",
+   "Row 3 merges devices 13-15 px apart (2.1-2.4% of height). A finer row tolerance would split mp7/mp8 from mn3/mn4.",
+   "Columns 4/6 group devices whose centres differ by 27 px (shared drain/source spine, gates facing opposite ways). A centre-based column clustering with a tight tolerance would split the input pair from the latch.",
+   "The symmetry pairs mp12/mp11 and mn14/mn13 refer to devices absorbed into the inverter symbols. Pair scoring needs the abstract-symbol merge (INV_OUT_N <-> INV_OUT_P).",
+   "The inverter centres and bboxes are less precise (+-2-3 px) than the MOS centres (+-1 px) because of the bubble and triangle tips.",
+   "The drawing was made for an older netlist version (per gt_local.md section 1.2B). The map is topology-derived (Tier B) rather than name-matched."
+  ]
+ },
+ "provenance": "round-4 ALIGN-Ref annotation data/raw/align_reference_schematics/annotations/high_speed_comparator.json (two annotators + adjudication) of the same image; reused unchanged except circuit/image fields (round 5, review 2)"
+}

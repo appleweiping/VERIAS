@@ -1,0 +1,694 @@
+{
+ "circuit": "cdb_rf_mixer",
+ "image": "data/align_pairs/cdb_rf_mixer/Schematic.jpg",
+ "image_px": [
+  522,
+  440
+ ],
+ "coordinate_convention": "pixels, origin top-left, y grows downward",
+ "devices": [
+  {
+   "drawn_name": null,
+   "netlist_name": "xm23",
+   "netlist_kind": "pmos",
+   "glyph": "mos_transistor",
+   "absorbed_into": null,
+   "center": [
+    148,
+    68.5
+   ],
+   "bbox": [
+    145,
+    52,
+    164,
+    82
+   ],
+   "gate_side": "left",
+   "source_toward": "up",
+   "label_side": null
+  },
+  {
+   "drawn_name": null,
+   "netlist_name": "xi17",
+   "netlist_kind": "subckt",
+   "glyph": "resistor",
+   "absorbed_into": null,
+   "center": [
+    225,
+    70
+   ],
+   "bbox": [
+    220,
+    53,
+    230,
+    87
+   ],
+   "label_side": null
+  },
+  {
+   "drawn_name": null,
+   "netlist_name": "xi33",
+   "netlist_kind": "subckt",
+   "glyph": "resistor",
+   "absorbed_into": null,
+   "center": [
+    302.5,
+    70
+   ],
+   "bbox": [
+    297,
+    53,
+    308,
+    87
+   ],
+   "label_side": null
+  },
+  {
+   "drawn_name": null,
+   "netlist_name": "xm24",
+   "netlist_kind": "pmos",
+   "glyph": "mos_transistor",
+   "absorbed_into": null,
+   "center": [
+    373,
+    68.5
+   ],
+   "bbox": [
+    357,
+    52,
+    376,
+    82
+   ],
+   "gate_side": "right",
+   "source_toward": "up",
+   "label_side": null
+  },
+  {
+   "drawn_name": null,
+   "netlist_name": "xm7",
+   "netlist_kind": "nmos",
+   "glyph": "mos_transistor",
+   "absorbed_into": null,
+   "center": [
+    122.25,
+    245.5
+   ],
+   "bbox": [
+    119,
+    232,
+    139,
+    262
+   ],
+   "gate_side": "left",
+   "source_toward": "down",
+   "label_side": null
+  },
+  {
+   "drawn_name": null,
+   "netlist_name": "xm11",
+   "netlist_kind": "nmos",
+   "glyph": "mos_transistor",
+   "absorbed_into": null,
+   "center": [
+    225.5,
+    245.5
+   ],
+   "bbox": [
+    210,
+    232,
+    229,
+    262
+   ],
+   "gate_side": "right",
+   "source_toward": "down",
+   "label_side": null
+  },
+  {
+   "drawn_name": null,
+   "netlist_name": "xm12",
+   "netlist_kind": "nmos",
+   "glyph": "mos_transistor",
+   "absorbed_into": null,
+   "center": [
+    300,
+    245.5
+   ],
+   "bbox": [
+    297,
+    232,
+    316,
+    262
+   ],
+   "gate_side": "left",
+   "source_toward": "down",
+   "label_side": null
+  },
+  {
+   "drawn_name": null,
+   "netlist_name": "xm13",
+   "netlist_kind": "nmos",
+   "glyph": "mos_transistor",
+   "absorbed_into": null,
+   "center": [
+    403.5,
+    245.5
+   ],
+   "bbox": [
+    388,
+    232,
+    407,
+    262
+   ],
+   "gate_side": "right",
+   "source_toward": "down",
+   "label_side": null
+  },
+  {
+   "drawn_name": null,
+   "netlist_name": "xc7",
+   "netlist_kind": "cap",
+   "glyph": "capacitor",
+   "absorbed_into": null,
+   "center": [
+    91,
+    324.5
+   ],
+   "bbox": [
+    88,
+    314,
+    94,
+    335
+   ],
+   "label_side": null
+  },
+  {
+   "drawn_name": null,
+   "netlist_name": "xm34",
+   "netlist_kind": "nmos",
+   "glyph": "mos_transistor",
+   "absorbed_into": null,
+   "center": [
+    161.5,
+    324.5
+   ],
+   "bbox": [
+    158,
+    311,
+    178,
+    341
+   ],
+   "gate_side": "left",
+   "source_toward": "down",
+   "label_side": null
+  },
+  {
+   "drawn_name": null,
+   "netlist_name": "xm35",
+   "netlist_kind": "nmos",
+   "glyph": "mos_transistor",
+   "absorbed_into": null,
+   "center": [
+    363.75,
+    324.5
+   ],
+   "bbox": [
+    348,
+    311,
+    367,
+    341
+   ],
+   "gate_side": "right",
+   "source_toward": "down",
+   "label_side": null
+  },
+  {
+   "drawn_name": null,
+   "netlist_name": "xi29",
+   "netlist_kind": "subckt",
+   "glyph": "resistor",
+   "absorbed_into": null,
+   "center": [
+    263,
+    354
+   ],
+   "bbox": [
+    122,
+    337,
+    404,
+    371
+   ],
+   "label_side": null,
+   "drawn_parts": [
+    {
+     "part": "tailp - mixer_tail_iin chain (xi29/xr3 + xi29/xr0)",
+     "glyph": "resistor",
+     "center": [
+      127,
+      354
+     ],
+     "bbox": [
+      122,
+      337,
+      132,
+      371
+     ],
+     "note": "single zigzag hanging from the tailp node T (127,324.5) under the xm34 gate wire; lower lead x 126-127 ends free at y 409 above 'VBIAS2'"
+    },
+    {
+     "part": "mixer_tail_iin - tailm chain (xi29/xr1 + xi29/xr2)",
+     "glyph": "resistor",
+     "center": [
+      399,
+      354
+     ],
+     "bbox": [
+      394,
+      337,
+      404,
+      371
+     ],
+     "note": "single zigzag hanging from the tailm node T (399,324.5) under the xm35 gate wire; lower lead x 399 ends free at y 409 above 'VBIAS2'"
+    }
+   ],
+   "note": "One netlist instance (MIXER_RFBIAS_RES: tailp-r-r-tail_bias-r-r-tailm) drawn as TWO separate resistor glyphs, one under each RF gate node, mirror images about the main axis. center = centroid of the two drawn parts (the scorer's own convention for a subckt shown as several symbols); bbox = union of the two glyphs. The name therefore sits between its two halves, not on one glyph."
+  }
+ ],
+ "abstract_symbols": [],
+ "external_elements": [
+  {
+   "kind": "capacitor",
+   "net": "tailm",
+   "center": [
+    435,
+    324.5
+   ],
+   "note": "RF- AC-coupling capacitor (plates x 432-433 / 436-438, y 314-335; bbox [432,314,438,335]) between the VRF- input stub and the xm35 gate node tailm (T at x 399). Mirror image of xc7. Not a device of our netlist: mixer.sp (our generation source) has no RF- input; the ALIGN testbench copy MIXER_TB.scs has it as C6 (RFM tailm VSS)."
+  },
+  {
+   "kind": "input_pin",
+   "net": "n/a (RF- input, no netlist net)",
+   "center": [
+    474,
+    324.5
+   ],
+   "note": "VRF- input: stub y 324-325 from the right cap plate (x 438) to its free end x 474; text 'VRF-' (x 486-512, y 317-333, centre (499,325)). Mirror of the VRF+ port (rfp). No netlist port (RFM exists only in MIXER_TB.scs), so it is not listed under ports."
+  }
+ ],
+ "ports": [
+  {
+   "net": "rfp",
+   "side": "left",
+   "anchor": [
+    52,
+    324.5
+   ],
+   "drawn_as": "pin_stub"
+  },
+  {
+   "net": "lop",
+   "side": "left",
+   "anchor": [
+    113,
+    245.5
+   ],
+   "drawn_as": "pin_stub"
+  },
+  {
+   "net": "lop",
+   "side": "right",
+   "anchor": [
+    412,
+    245.5
+   ],
+   "drawn_as": "pin_stub"
+  },
+  {
+   "net": "lom",
+   "side": "interior",
+   "anchor": [
+    234,
+    245.5
+   ],
+   "drawn_as": "pin_stub"
+  },
+  {
+   "net": "lom",
+   "side": "interior",
+   "anchor": [
+    291,
+    245.5
+   ],
+   "drawn_as": "pin_stub"
+  },
+  {
+   "net": "outm",
+   "side": "top",
+   "anchor": [
+    243,
+    107.5
+   ],
+   "drawn_as": "pin_stub"
+  },
+  {
+   "net": "outp",
+   "side": "top",
+   "anchor": [
+    284,
+    107.5
+   ],
+   "drawn_as": "pin_stub"
+  },
+  {
+   "net": "mixer_tail_iin",
+   "side": "bottom",
+   "anchor": [
+    126.5,
+    409
+   ],
+   "drawn_as": "pin_stub"
+  },
+  {
+   "net": "mixer_tail_iin",
+   "side": "bottom",
+   "anchor": [
+    399,
+    409
+   ],
+   "drawn_as": "pin_stub"
+  },
+  {
+   "net": "vdd",
+   "side": "top",
+   "anchor": [
+    263.5,
+    3.5
+   ],
+   "drawn_as": "none"
+  },
+  {
+   "net": "vss",
+   "side": "bottom",
+   "anchor": [
+    177,
+    388
+   ],
+   "drawn_as": "none"
+  },
+  {
+   "net": "vss",
+   "side": "bottom",
+   "anchor": [
+    349,
+    388
+   ],
+   "drawn_as": "none"
+  }
+ ],
+ "rails": [
+  {
+   "net": "vdd",
+   "drawn_as": "tee_symbol",
+   "positions": [
+    [
+     263.5,
+     3.5
+    ]
+   ],
+   "summary": "top: one unlabeled tee (bar y 3-4, x 250-277; stem x 263-264, y 5-29) on the main axis"
+  },
+  {
+   "net": "vdd",
+   "drawn_as": "rail_line",
+   "positions": [
+    [
+     163,
+     29.5
+    ],
+    [
+     358,
+     29.5
+    ]
+   ],
+   "summary": "top: rail y 29-30 from x 163 to x 358 feeding xm23, xi17, xi33, xm24"
+  },
+  {
+   "net": "vss",
+   "drawn_as": "ground_symbol",
+   "positions": [
+    [
+     177,
+     388
+    ],
+    [
+     349,
+     388
+    ]
+   ],
+   "summary": "bottom: two unlabeled ground triangles, one under each RF transistor source (xm34, xm35)"
+  }
+ ],
+ "net_presentation": [
+  {
+   "net": "vdd",
+   "style": "wire",
+   "note": "Unlabeled tee at (263.5,3.5) feeding one top rail y 29-30 (x 163-358); the rail reaches the xm23 source lead (x 163-164), the xi17 top lead (x 225), the xi33 top lead (x 302) and the xm24 source lead (x 357-358). No 'VDD' text."
+  },
+  {
+   "net": "vss",
+   "style": "split_wire_and_labels",
+   "note": "Rail. Two unlabeled ground triangles not joined by a wire: xm34 source lead x 177 (y 337-383) to the triangle x 171-183 / y 383-393, and xm35 source lead x 348-349 to the triangle x 343-355 / y 383-393. No text. (Excluded from label scoring as a rail.)"
+  },
+  {
+   "net": "ifm",
+   "style": "wire",
+   "note": "Left output node, unlabeled except for the shared 'VIF' output text. xi17 lower lead x 225 (y 87-147) to the apex (225,147); diagonals from the apex down-left to the xm7 drain stub end (138,232) and down-right to the xm12 drain stub end (315,232) (this diagonal crosses the xm11-ifp diagonal at ~(265,184), no connection). The xm23 drain lead x 163-164 (y 82-108) turns right along y 107-108 (x 164-243), crosses x 225 at (225,108) and ends free at x 243 beside 'VIF' (left IF output stub). The drawing has no junction dots: the 4-way intersection (225,108) is read as a connection (the only electrically meaningful reading)."
+  },
+  {
+   "net": "ifp",
+   "style": "wire",
+   "note": "Right output node, mirror of ifm: xi33 lower lead x 302 (y 87-150) to the apex (302,150); diagonals down-left to the xm11 drain stub end (210,232) and down-right to the xm13 drain stub end (388,232). The xm24 drain lead x 357-358 turns left along y 107-108 (x 284-357), crosses x 302 at (302,108) (read as a connection) and ends free at x 284 beside 'VIF' (right IF output stub)."
+  },
+  {
+   "net": "outm",
+   "style": "wire",
+   "note": "Not a separate net in the drawing: the series resistor xr0 (outm-ifm) is not drawn; the IF output is taken straight off the ifm wire (left 'VIF' stub end (243,107.5), recorded as port outm)."
+  },
+  {
+   "net": "outp",
+   "style": "wire",
+   "note": "Not a separate net in the drawing: xr2 (ifp-outp) is not drawn; the right 'VIF' stub end (284,107.5) on the ifp wire is recorded as port outp. One 'VIF' text (x 254-273, y 105-120) between the two stub ends names the differential IF output."
+  },
+  {
+   "net": "oscp",
+   "style": "label_only",
+   "note": "Two 'VLO+' labels, no wire between them: xm7 gate stub (x 113-119, y 245-246) with 'VLO+' text (x 64-92, y 240-255) on the far left, and xm13 gate stub (x 406-412) with 'VLO+' (x 435-463) on the far right. The text names the LO+ input (port lop): the coupling cap xc15 (lop-oscp) and the LO bias divider xi12 are not drawn, so the labels sit on the gate net oscp."
+  },
+  {
+   "net": "oscm",
+   "style": "label_only",
+   "note": "One 'VLO-' label (x 255-281, y 244-260) shared by the xm11 gate stub (x 228-234, 21 px left of the text) and the xm12 gate stub (x 291-297, 10 px right of the text); the two gates are not wired together. The text names port lom; xc14 (lom-oscm) and xi21 are not drawn."
+  },
+  {
+   "net": "lop",
+   "style": "not_drawn",
+   "note": "Not drawn as a separate net (xc15 omitted); its 'VLO+' labels are on oscp (see oscp). Port anchors are the two labelled gate-stub ends."
+  },
+  {
+   "net": "lom",
+   "style": "not_drawn",
+   "note": "Not drawn as a separate net (xc14 omitted); its 'VLO-' label is on oscm (see oscm)."
+  },
+  {
+   "net": "pbias",
+   "style": "split_wire_and_labels",
+   "note": "Not drawn as a wire: only two open, UNLABELED gate stubs on the outer sides of the loads (xm23 x 139-145 and xm24 x 376-382, y 68-69); the pbias generator (xm16 diode, xm39) is not drawn. 'split_wire_and_labels' is the closest allowed style (split; the pieces carry no labels)."
+  },
+  {
+   "net": "mixer_tail_iin",
+   "style": "label_only",
+   "note": "Two 'VBIAS2' labelled stubs, not joined: lower lead of the left xi29 half x 126-127 (y 371-409) with text x 103-141 / y 403-424, and of the right half x 399 (y 372-409) with text x 384-422. The drawing treats it as an applied bias voltage; in our netlist it is the tail-bias current input (diode xm38, gates of xm39 and xm44<1..8>), none of which are drawn."
+  },
+  {
+   "net": "tailp",
+   "style": "wire",
+   "note": "Gate wire y 324-325 from the xc7 right plate (x 93-94) to the xm34 gate plate (x 158-159), T at x 127 down to the left xi29 resistor. Unlabeled."
+  },
+  {
+   "net": "tailm",
+   "style": "wire",
+   "note": "Gate wire y 324-325 from the xm35 gate plate (x 367) to the left plate (x 432-433) of the non-netlist RF- cap, T at x 399 down to the right xi29 resistor. Unlabeled."
+  },
+  {
+   "net": "rfp",
+   "style": "wire_and_label",
+   "note": "VRF+ stub y 324-325 from its free end x 52 to the xc7 left plate (x 88-89); text 'VRF+' (x 13-40, y 317-333) left of the stub end."
+  },
+  {
+   "net": "net039",
+   "style": "wire",
+   "note": "Source bus y 288 (x 138-210) joining the xm7 source lead (x 137-138, y 259-288) and the xm11 source lead (x 210-211); drop x 177 (y 288-311) to the xm34 drain stub. Unlabeled."
+  },
+  {
+   "net": "net051",
+   "style": "wire",
+   "note": "Source bus y 288 (x 315-388) joining the xm12 source lead (x 315-316) and the xm13 source lead (x 388); drop x 348-349 (y 288-311) to the xm35 drain stub. Unlabeled."
+  }
+ ],
+ "symmetry": [
+  {
+   "axis": "vertical",
+   "coord": 262.5,
+   "pairs": [
+    [
+     "xm23",
+     "xm24"
+    ],
+    [
+     "xi17",
+     "xi33"
+    ],
+    [
+     "xm7",
+     "xm13"
+    ],
+    [
+     "xm11",
+     "xm12"
+    ],
+    [
+     "xm34",
+     "xm35"
+    ]
+   ],
+   "self_symmetric": [
+    "xi29"
+   ],
+   "note": "Main axis of the whole Gilbert cell. Pair midpoints: xm23/xm24 260.5, xi17/xi33 263.75, xm7/xm13 262.9, xm11/xm12 262.75, xm34/xm35 262.6; vdd tee stem x 263-264; xi29 halves 127/399 (midpoint 263). The non-netlist RF- cap (435) mirrors xc7 (91)."
+  },
+  {
+   "axis": "vertical",
+   "coord": 173.9,
+   "pairs": [
+    [
+     "xm7",
+     "xm11"
+    ]
+   ],
+   "self_symmetric": [],
+   "note": "Left switching pair (common source net039) drawn as a mirror pair: xm7 gate left, xm11 gate right, source stubs meet on the bus y 288; RF drop at x 177."
+  },
+  {
+   "axis": "vertical",
+   "coord": 351.75,
+   "pairs": [
+    [
+     "xm12",
+     "xm13"
+    ]
+   ],
+   "self_symmetric": [],
+   "note": "Right switching pair (common source net051): xm12 gate left, xm13 gate right; RF drop at x 348-349."
+  }
+ ],
+ "rows": [
+  [
+   "xm23",
+   "xi17",
+   "xi33",
+   "xm24"
+  ],
+  [
+   "xm7",
+   "xm11",
+   "xm12",
+   "xm13"
+  ],
+  [
+   "xc7",
+   "xm34",
+   "xm35"
+  ]
+ ],
+ "columns": [
+  [
+   "xi17",
+   "xm11"
+  ],
+  [
+   "xi33",
+   "xm12"
+  ]
+ ],
+ "groups": [
+  {
+   "name": "IF loads",
+   "function": "PMOS current-source loads xm23 (ifm) / xm24 (ifp), gates on pbias drawn as open stubs, in parallel with the resistor loads xi17 (ifm) / xi33 (ifp) (MIXER_LOAD_RES_HBW, one zigzag each); one row under the vdd rail, PMOS outside, resistors inside.",
+   "devices": [
+    "xm23",
+    "xi17",
+    "xi33",
+    "xm24"
+   ],
+   "drawn_box": false
+  },
+  {
+   "name": "LO switching quad",
+   "function": "Gilbert-cell commutating switches: left pair xm7 (VLO+ = oscp, drain ifm) / xm11 (VLO- = oscm, drain ifp) on tail net039; right pair xm12 (oscm, ifm) / xm13 (oscp, ifp) on tail net051; drains cross-coupled to the ifm/ifp apexes by four diagonal wires.",
+   "devices": [
+    "xm7",
+    "xm11",
+    "xm12",
+    "xm13"
+   ],
+   "drawn_box": false
+  },
+  {
+   "name": "RF transconductors",
+   "function": "RF input pair xm34 (gate tailp, RF+) / xm35 (gate tailm, RF-), sources to two ground symbols, drains feeding the switching-pair tails net039 / net051.",
+   "devices": [
+    "xm34",
+    "xm35"
+   ],
+   "drawn_box": false
+  },
+  {
+   "name": "RF input coupling and gate bias",
+   "function": "AC-coupling cap xc7 (rfp -> tailp) left of xm34 and the gate-bias network xi29 (tailp / tailm to VBIAS2 = mixer_tail_iin), drawn as one resistor under each RF gate node. The mirror RF- cap on the right is not in our netlist.",
+   "devices": [
+    "xc7",
+    "xi29"
+   ],
+   "drawn_box": false
+  }
+ ],
+ "signal_flow": {
+  "inputs_side": "RF at the bottom row from the left (VRF+ -> xc7 -> xm34 gate) and from the right (VRF- -> non-netlist cap -> xm35 gate); LO at the switching-quad row: VLO+ at the far left (xm7) and far right (xm13), VLO- in the centre between xm11 and xm12; bias VBIAS2 enters from the bottom under each RF gate node",
+  "outputs_side": "top centre: differential IF output 'VIF' between two stubs taken off the ifm (left) and ifp (right) wires just below the load row",
+  "direction": "bottom-to-top (RF transconductors -> LO switching quad -> loads / IF output); vdd rail at the top, ground symbols at the bottom; mirror-symmetric about x ~262.5",
+  "notes": "Textbook double-balanced Gilbert-cell concept figure. Four device rows: loads (y ~69), LO quad (y 245.5), RF pair with coupling caps (y 324.5), bias resistors (y ~354). The quad drains reach the output apexes through four 45-degree diagonals that cross once at ~(265,184). No device names, no junction dots; net names VRF+/-, VLO+/-, VIF, VBIAS2 are text labels at open stubs."
+ },
+ "topology_differences": [
+  "The official figure is a simplified concept drawing: 27 of the 39 devices of our netlist are not drawn. Bias generator: xm38 (diode on mixer_tail_iin), xm39 (pbias sink), xm16 (pbias PMOS diode). Decoupling/dummy MOS: xm44<1..8> (gate mixer_tail_iin, drain = source = vss), xm43 (all terminals vss), xm29 (all terminals vdd). LO network: coupling caps xc15 (lop-oscp), xc14 (lom-oscm) and bias dividers xi12 (oscp) / xi21 (oscm) (MIXER_LOSWBIAS_RES). Output series resistors xr2 (ifp-outp), xr0 (outm-ifm). Dummy resistors xr1<1..4> (vss to floating net040<0..3>) and xr5<1..4> (vss to floating net043<0..3>).",
+  "RF- input: the drawing has a second AC-coupling capacitor and a 'VRF-' input on the xm35 gate (tailm), mirroring xc7/VRF+. Our netlist (mixer.sp) has neither (no RF- port, single-ended RF drive into tailp; tailm is only biased through xi29). The ALIGN testbench copy MIXER_TB.scs contains it as C6 (RFM tailm VSS). Recorded under external_elements.",
+  "LO inputs 'VLO+' / 'VLO-' are drawn directly at the switch gates, i.e. on our nets oscp / oscm; our ports lop / lom reach those gates only through xc15 / xc14 (not drawn). The ports are recorded at the labelled gate stubs.",
+  "IF output: one differential label 'VIF' between two stubs taken directly off ifm (left) and ifp (right); our ports outm / outp sit behind xr0 / xr2 (not drawn). Left stub recorded as outm, right stub as outp.",
+  "'VBIAS2' (two labels) = our port mixer_tail_iin (pin tail_bias of xi29). The drawing shows an applied bias voltage; in our netlist (and MIXER_TB.scs, ideal current source I1) it is a bias current input into the diode xm38.",
+  "xi29 (one MIXER_RFBIAS_RES instance: tailp-r3-r0-tail_bias-r1-r2-tailm) is drawn as two separate single resistors, one hanging from each RF gate node to its own 'VBIAS2' stub. xi17 / xi33 (MIXER_LOAD_RES_HBW: three series resistors plus one resistor shorted on its b pin) are each drawn as one resistor.",
+  "PMOS loads xm23 / xm24: gates drawn as open unlabeled stubs (pbias and its generator xm16 / xm39 absent).",
+  "Body terminals and the mimcap bulk (xc7 pin b = vss) are not drawn (3-terminal MOS symbols with source arrows); the switching quad's bodies are tied to their sources (net039 / net051) in the netlist, consistent with the symbols.",
+  "Rails: vdd only as an unlabeled tee + top rail line; vss as two unlabeled ground symbols (one per RF source), not joined by a wire.",
+  "No device names are drawn; drawn net names differ from the netlist (VRF+ = rfp, VLO+ = lop/oscp, VLO- = lom/oscm, VIF = outp/outm on ifp/ifm, VBIAS2 = mixer_tail_iin).",
+  "No drain/gate/source contradiction for the 12 drawn devices: xm34 (g tailp from xc7/rfp, d net039), xm35 (g tailm, d net051), xm7 (g oscp, s net039, d ifm), xm11 (g oscm, s net039, d ifp), xm12 (g oscm, s net051, d ifm), xm13 (g oscp, s net051, d ifp), xm23 / xi17 on ifm, xm24 / xi33 on ifp all match."
+ ],
+ "confidence_notes": [
+  "Frame: data/align_pairs/cdb_rf_mixer/Schematic.jpg, 522x440 px, with a 2 px black border. Coordinates from dark-pixel runs (grey < 200) and 4x grid crops; accuracy about +/-1 px.",
+  "MOS centre = midpoint between the gate plate and the channel line at mid-channel: e.g. xm7 gate plate x 119, channel x 125-126, channel y 232-259 -> (122.25,245.5). bbox spans gate plate to the lead line and drain stub to source stub including the source arrowheads (no gate leads). Source arrows: PMOS arrows point into the channel at the top (sources up to the vdd rail), NMOS arrows point out at the bottom.",
+  "Mapping is by connectivity (no device names drawn): left RF device = xm34 because its gate is fed from VRF+ through the only netlist coupling cap xc7 (rfp-tailp); its drain bus feeds the left switching pair, so that pair is {xm7, xm11} (net039) and the right pair {xm12, xm13} (net051). Within each pair the VLO+ gate is oscp (xm7 left, xm13 right) and the VLO- gate oscm (xm11, xm12). The diagonals then put ifm on the left apex (xm7 and xm12 drains) and ifp on the right apex (xm11 and xm13 drains), which fixes xi17 / xm23 on the left and xi33 / xm24 on the right; every drawn connection agrees.",
+  "No junction dots are drawn. The diagonal crossing at ~(265,184) is a non-connection; the 4-way intersections (225,108) and (302,108) of the PMOS drain / VIF wires with the resistor leads are read as connections (otherwise the PMOS loads and the IF output would float).",
+  "xi29 is one netlist device drawn as two mirror-image resistor glyphs (127,354) and (399,354); its centre is their centroid (263,354) on the main axis and its bbox the union of both glyphs, so the overlay name sits between the two halves (the glyph positions are kept in devices[xi29].drawn_parts). Taking one half instead would misplace the instance, which connects both RF gates.",
+  "The single 'VLO-' text is 21 px from the xm11 gate stub and 10 px from the xm12 gate stub; it is read as shared by both inner gates (consistent with the netlist: both on oscm). VLO+ texts are ~21-23 px outside the outer gate stubs.",
+  "Port anchors: free ends of the stubs (VRF+ x 52; LO gate stubs x 113 / 234 / 291 / 412 at y 245.5; VIF stub ends x 243 / 284 at y 107.5; VBIAS2 lead ends y 409 / 409 (both leads end at y 409, pixel scan)). vdd / vss anchors are the tee / ground symbol centres (drawn_as 'none', no text). The scorer computes port sides itself; with the drawn devices only, the fallback rule gives rfp left, lop left+right, lom interior, outm/outp top; mixer_tail_iin is judged relative to the xi29 centroid.",
+  "Rows / columns list only multi-device alignments; xi29 (y 354) forms its own row below the RF row (y 324.5). The PMOS loads sit ~2 px off the main axis (pair midpoint 260.5 vs ~262.8 for the other pairs)."
+ ],
+ "provenance": "round-5 review-2 annotation of the official ALIGN concept figure (single annotator, connectivity-based mapping to data/align_pairs/inputs/cdb_rf_mixer.sp)"
+}

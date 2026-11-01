@@ -185,6 +185,8 @@ def choose_symbol(dev, info, rails, *, bulk_rule: str = "r2", planned=None, bulk
         sym = LIB[f"{k}3"] if implied else LIB[f"{k}4"]
         if switch and is_phase_net(dev.pins.get("g")):       # round 5: phase-gated MOS drawn as a switch
             sym = LIB[f"{k}_sw3"] if implied else LIB[f"{k}_sw4"]
+            if info is not None and not info.vertical:      # review 2: in a horizontal chain (upper = left net)
+                sym = LIB[f"sw_{k}{3 if implied else 4}_h"]
         # drawn drain/source follow the (possibly swapped) orientation from place.analyze_devices;
         # MOS drain/source are interchangeable under our 'ds' role matching
         top_role = "d" if k == "nmos" else "s"
@@ -408,7 +410,8 @@ def realize(c: Circuit, pl: Placement, st: Structures, label_nets=(), port_nets=
         xc = OX + pl.col[d.name] * px_
         top = OY + pl.row[d.name] * py_
         flipH = bool(pl.flipH.get(d.name, False)) and glyph is None     # glyphs are never mirrored (inputs left)
-        flipV = False
+        # review 2: a template may mirror a switch glyph vertically (the lower half of a switched-capacitor network)
+        flipV = bool(pl.flipV.get(d.name, False)) and sym.name.startswith(("nmos_sw", "pmos_sw"))
         if sym.name.startswith(("nmos", "pmos", "npn", "pnp")):
             x0 = xc if flipH else xc - sym.w
             y0 = top
@@ -434,12 +437,23 @@ def realize(c: Circuit, pl: Placement, st: Structures, label_nets=(), port_nets=
     if cfg.gate_side == "heuristic+local":
         _optimize_flips(sch, c, st)
 
-    # horizontal passives: put pin 'p' toward the side of its other connections
+    # horizontal passives: put pin 'p' toward the side of its other connections (not in a template placement, whose
+    # info already says which net is left: n2s.sc_template)
+    templ = str(getattr(pl, "status", "")).endswith("_TEMPLATE")
     for d in drawn:
         inst = sch.insts[f"dev_{d.name}"]
+        if templ:
+            left_net = pl.info[d.name].upper if d.name in pl.info else None
+            if inst.sym.name.endswith(("_h", "_h_k", "_h_plus")) and left_net is not None:
+                left = min(inst.pin_map, key=lambda r: (inst.sym.pins[r][0], list(inst.pin_map).index(r)))
+                inst.flipH = d.pins[inst.pin_map[left]] != left_net and left_net in d.pins.values()
+            continue
         if inst.sym.name.endswith(("_h", "_h_k", "_h_plus")):
-            roles_ = list(inst.pin_map)
-            xs_other = [sch.insts[f"dev_{o.name}"].x for o in drawn if o.name != d.name and d.pins[roles_[0]] in o.pins.values()]
+            # the symbol's left pin (smallest x) and its DEVICE role (pin_map: symbol role -> device role; identity
+            # for passives, d/s may be swapped for a horizontal switch; equals the first role for every passive)
+            left = min(inst.pin_map, key=lambda r: (inst.sym.pins[r][0], list(inst.pin_map).index(r)))
+            net0 = d.pins[inst.pin_map[left]]
+            xs_other = [sch.insts[f"dev_{o.name}"].x for o in drawn if o.name != d.name and net0 in o.pins.values()]
             if xs_other and sum(xs_other) / len(xs_other) > inst.x + inst.sym.w / 2:
                 inst.flipH = True
 
@@ -447,6 +461,8 @@ def realize(c: Circuit, pl: Placement, st: Structures, label_nets=(), port_nets=
         _expand_for_glyphs(sch, pl, px_, py_)
     if cfg.profile == "r3":
         _expand_for_text(sch, pl, px_, py_)
+    if getattr(pl, "align", None):                   # round 5 (review 2): template alignment (n2s.sc_template)
+        _apply_align(sch, pl)
 
     # ---------------------------------------------------------------- blocked cells (bodies + labels)
     blocked = set()
@@ -454,7 +470,12 @@ def realize(c: Circuit, pl: Placement, st: Structures, label_nets=(), port_nets=
         _block_inst(inst, blocked)
         lb = _label_box(inst)
         if lb:
-            _block_box(lb, blocked, lattice=cfg.profile == "r3")
+            # glyph names (round 5) sit in a pin-free band above the glyph: block every cell they touch, so a port or
+            # label text placed next to the glyph cannot graze them (review 2: cdb SC filter, OTA name vs vbiasp1)
+            # (amplifier glyphs only: 160 px tall; gate glyphs are <= 80 px and keep their corner rail pins reachable)
+            glyph = (inst.role == "device" and str(inst.sym.name).startswith("sub_") and inst.sym.h >= 120
+                     and getattr(rep, "cell_glyphs", False))
+            _block_box(lb, blocked, lattice=cfg.profile == "r3" and not glyph)
 
     # ---------------------------------------------------------------- terminals per net
     terms = {}
@@ -495,6 +516,37 @@ def realize(c: Circuit, pl: Placement, st: Structures, label_nets=(), port_nets=
     # rails: a local power symbol per rail pin, along the pin's escape direction
     nid = 0
     bus_edges = {}
+    # review 2: a device whose EVERY pin is on one rail net (a dummy / tie device) is drawn tied: its pins are wired
+    # together to ONE rail glyph (four local glyphs around one small symbol rarely fit; a pin left without one used to
+    # push the whole drawing to the all-label fallback)
+    tied = {}
+    for t, net in rail_jobs:
+        own = t.owner[1] if isinstance(t.owner, tuple) and len(t.owner) > 2 else None
+        tied.setdefault((own, net), []).append(t)
+    tied = {k: ts for k, ts in tied.items()
+            if k[0] is not None and len(ts) >= 2 and sch.insts[k[0]].role == "device"
+            and len(ts) == len(sch.insts[k[0]].pin_map)}
+    if tied and getattr(rep, "rail_bus", False):
+        ids = {id(t) for ts in tied.values() for t in ts}
+        rail_jobs = [(t, n) for t, n in rail_jobs if id(t) not in ids]
+        for (own, net), ts in sorted(tied.items(), key=lambda kv: (str(kv[0][0]), str(kv[0][1]))):
+            sym = LIB[rs.glyph_of[net]]
+            placed = None
+            for ring in (False, True):
+                for t in sorted(ts, key=lambda t: (t.escape not in ("U", "D"), t.cell)):
+                    placed = _place_rail(sch, t, sym, net, nid + 1, blocked, rails, avoid(net), ring=ring,
+                                         text=rail_text(net))
+                    if placed is not None:
+                        break
+                if placed is not None:
+                    break
+            if placed is None:                     # no glyph fits: the pins go back to the per-pin rule
+                rail_jobs.extend((t, net) for t in ts)
+                continue
+            nid += 1
+            rinst, rterm = placed
+            rterm.net = k_rail(net, nid)
+            terms.setdefault(k_rail(net, nid), []).extend(list(ts) + [rterm])
     if getattr(rep, "rail_bus", False) and not rail_labels and rep.rails == "stub":
         rail_jobs, nid = _rail_buses(sch, rail_jobs, rs, blocked, avoid, rail_text, k_rail, bus_edges, nid)
     for t, net in rail_jobs:
@@ -812,6 +864,9 @@ def _rail_buses(sch, rail_jobs, rs, blocked, avoid, rail_text, k_rail, bus_edges
     for t, net in rail_jobs:
         g = rs.glyph_of.get(net)
         want = "U" if g == "vdd" else "D" if g in ("gnd", "vneg") else None
+        own = sch.insts.get(t.owner[1]) if isinstance(t.owner, tuple) and len(t.owner) > 2 else None
+        if own is not None and str(own.sym.name).startswith("sw_") and t.owner[2] == "b":
+            continue                 # review 2: a horizontal chain switch keeps a local bulk glyph (no bus under the chain)
         if want and t.escape == want:
             groups.setdefault((net, t.escape, t.cell[1]), []).append(t)
     used = set()
@@ -968,6 +1023,42 @@ def _expand_for_glyphs(sch, pl, px, py):
         i.x += sum(v for k, v in ex_c.items() if k < c) + ex_c.get(c, 0) // 2
         i.y += sum(v for k, v in ex_r.items() if k < r)
     sch.meta["glyph_clearance"] = {"cols": ex_c, "rows": ex_r}
+
+
+def _apply_align(sch, pl):
+    """Vertical alignment rules of a template placement (Placement.align), after the glyph / text clearances and
+    before any cell is blocked: 'center_between' puts a symbol's centre halfway between two pins (an amplifier on
+    the mirror axis of its two halves), 'pin_to_pin' moves a symbol so that one of its pins is level with an anchor
+    pin (a capacitor on the amplifier input line). Only y changes; columns and the left/right order are kept."""
+    def inst(d):
+        return sch.insts.get(f"dev_{d}")
+
+    def pin_y(d, role):
+        i = inst(d)
+        if i is None:
+            return None
+        for srole, drole in (i.pin_map or {}).items():
+            if drole == role:
+                return i.pin_xy(srole)[1]
+        return None
+    done = []
+    for rule in pl.align:
+        if rule[0] == "center_between":
+            _, dev, (a, ra), (b, rb) = rule
+            i, ya, yb = inst(dev), pin_y(a, ra), pin_y(b, rb)
+            if i is None or ya is None or yb is None:
+                continue
+            i.y = int(round(((ya + yb) / 2 - i.sym.h / 2) / G)) * G
+        elif rule[0] == "pin_to_pin":
+            _, dev, role, anchor, arole = rule
+            i, ya, yb = inst(dev), pin_y(anchor, arole), pin_y(dev, role)
+            if i is None or ya is None or yb is None:
+                continue
+            i.y += ya - yb
+        else:
+            continue
+        done.append(rule[0] + ":" + str(rule[1]))
+    sch.meta["template_align"] = done
 
 
 def _expand_for_text(sch, pl, px, py):

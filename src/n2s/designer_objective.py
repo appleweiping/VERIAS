@@ -27,6 +27,34 @@ def _k(s):
     return (s or "").lower()
 
 
+TEXT_ROLES = ("legend", "alias", "directives", "header", "annot")
+
+
+def _extent(sch, lay):
+    """(width, height) of the drawing for the aspect term. Round 5 (review 2): the extent of the drawn circuit -
+    device, port, label and rail symbols and wires, without the text blocks below it. Before, the term used the
+    spread of device CENTRES, which is ~0 wide for a single column: flipping one transistor (gate to the other side)
+    moved its centre and halved the 'aspect', so the objective preferred flipped gates in stacked drawings."""
+    if sch is None:
+        xs = [p[0] for p in lay.centers.values()] or [0]
+        ys = [p[1] for p in lay.centers.values()] or [0]
+        return max(xs) - min(xs) + 1.0, max(ys) - min(ys) + 1.0
+    xs, ys = [], []
+    for i in sch.insts.values():
+        if i.role in TEXT_ROLES or str(i.role).startswith("text"):
+            continue
+        x0, y0, x1, y1 = i.bbox()
+        xs += [x0, x1]
+        ys += [y0, y1]
+    for w in sch.wires:
+        for x, y in w.pts:
+            xs.append(x)
+            ys.append(y)
+    if not xs:
+        return 1.0, 1.0
+    return max(xs) - min(xs) + 1.0, max(ys) - min(ys) + 1.0
+
+
 def designer_cost(sch, intent, readability: dict | None = None, c=None) -> dict:
     """Terms and total cost of drawing `sch` (an n2s Schematic read back from the saved file) under `intent`; `c` (the
     circuit) gives net membership for the port-side rule."""
@@ -43,9 +71,12 @@ def designer_cost(sch, intent, readability: dict | None = None, c=None) -> dict:
     return designer_cost_layout(lay, intent, rd, sch, nd)
 
 
-def designer_cost_layout(lay: Layout, intent, rd: dict, sch=None, net_devices=None, port_labels: bool = False) -> dict:
+def designer_cost_layout(lay: Layout, intent, rd: dict, sch=None, net_devices=None, port_labels: bool = False,
+                         extent: bool = False) -> dict:
     """port_labels (round 5): a port terminal of a net that is also drawn with name labels is one more name symbol
-    (the port joins the net by name, as a label does); before round 5 a net drawn as 'one label + one port' was free."""
+    (the port joins the net by name, as a label does); before round 5 a net drawn as 'one label + one port' was free.
+    extent (round 5, review 2): when the device centres form one column or one row, the aspect term uses the drawn
+    circuit's extent (`_extent`) instead of the centres' spread (degenerate there: ~0 wide)."""
     rails = {_k(n) for n in list(intent.supply) + list(intent.ground)}
     want_labels = {_k(n) for n in intent.label_nets}
     # label symbols per net (>= 2 symbols = a net drawn by labels)
@@ -71,7 +102,7 @@ def designer_cost_layout(lay: Layout, intent, rd: dict, sch=None, net_devices=No
         a, b = _k(a), _k(b)
         if a not in lay.centers or b not in lay.centers:
             continue
-        ok, ax = _mirrored_pair(lay, a, b, "vertical", tol)
+        ok, ax = _mirrored_pair(lay, a, b, getattr(intent, "pair_axis", "vertical") or "vertical", tol)
         if not ok:
             pair_miss += 1
             det["unmirrored_pairs"].append([a, b])
@@ -113,9 +144,9 @@ def designer_cost_layout(lay: Layout, intent, rd: dict, sch=None, net_devices=No
         if not ok:
             rel_miss += 1
             det["relation_violations"].append([a, rel, b])
-    xs = [p[0] for p in lay.centers.values()] or [0]
-    ys = [p[1] for p in lay.centers.values()] or [0]
-    w, h = max(xs) - min(xs) + 1.0, max(ys) - min(ys) + 1.0
+    w, h = _extent(None, lay)
+    if extent and lay.centers and min(w, h) < 0.5 * pitch(lay.centers):
+        w, h = _extent(sch, lay)        # one column / one row of centres: their spread says nothing about the shape
     aspect = max(w / h, h / w)
     terms = {"X": rd.get("crossings", 0), "Lw_sig": lw_sig, "pair_miss": pair_miss, "axis_excess": axis_excess,
              "side_miss": side_miss, "rel_miss": rel_miss, "label_wired": label_wired, "B": rd.get("bends", 0),

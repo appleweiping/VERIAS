@@ -233,12 +233,35 @@ def _switch(kind: str, bulk: bool) -> Symbol:
     return Symbol(name, 40, 60, pins, prims, label_xy=(-4, 6), label_align="right")
 
 
+def _switch_h(kind: str, bulk: bool) -> Symbol:
+    """Round 5 (review 2): a switch in a horizontal signal chain (switched-capacitor drawings: the official ALIGN SC
+    filters draw series switches horizontally). Leads at the height of the horizontal two-terminals (cap_h / res_h:
+    pins at y 10, so a chain of switches and capacitors is one straight line); drain left, source right (the drawing
+    may mirror it); gate at the bottom centre (its phase label hangs below), bulk at the bottom right; the device
+    name sits above the body. The device stays a MOS (n2s_kind) and is certified like any transistor."""
+    prims = [L((0, 10), (20, 10)), L((40, 10), (60, 10)), L((20, 10), (39, 21)),
+             C(20, 10, 2, True), C(40, 10, 2, True), L((30, 40), (30, 36)), L((30, 32), (30, 28))]
+    if kind == "pmos":
+        prims.append(C(30, 24, 3, False))
+    else:
+        prims.append(L((30, 24), (30, 20)))
+    pins = {"d": (0, 10), "s": (60, 10), "g": (30, 40)} if kind == "nmos" else {"s": (0, 10), "d": (60, 10), "g": (30, 40)}
+    if bulk:
+        pins["b"] = (60, 40)         # bottom-right corner, clear of the gate's phase label; the name text above
+        prims.append(L((60, 40), (60, 30), (56, 30)))
+    name = f"sw_{kind}{4 if bulk else 3}_h"
+    return Symbol(name, 60, 40, pins, prims, label_xy=(30, -4), label_align="center")
+
+
 for _k in ("nmos", "pmos"):
     for _b in (False, True):
         _s = _switch(_k, _b)
         LIB[_s.name] = _s
+        _s = _switch_h(_k, _b)
+        LIB[_s.name] = _s
 # device kind of every round-5 shape (binding.shape_kind / extract.sym_kind consult this registry)
-SHAPE_KIND = {"nmos_sw3": "nmos", "nmos_sw4": "nmos", "pmos_sw3": "pmos", "pmos_sw4": "pmos"}
+SHAPE_KIND = {"nmos_sw3": "nmos", "nmos_sw4": "nmos", "pmos_sw3": "pmos", "pmos_sw4": "pmos",
+              "sw_nmos3_h": "nmos", "sw_nmos4_h": "nmos", "sw_pmos3_h": "pmos", "sw_pmos4_h": "pmos"}
 
 
 def _passive_pins(kind: str, vertical: bool, body: bool, ct: bool) -> Symbol:
@@ -350,14 +373,14 @@ def cell_glyph(cell: str, fn: dict, n_pins: int, pin_names) -> Symbol:
         x0 = 20
         w = x0 + 20 * n_l + band + 20 * n_r + 60
         w += (-w) % 20
-        h = 120
+        h = 160            # review 2: inputs 80 apart, outputs 60 apart (room for a capacitor on each line)
         x1, cy = w - 20, h // 2
         lab_l, lab_r = w / 2 - band / 2, w / 2 + band / 2
         prims.append(L((x0, 10), (x0, h - 10), (x1, cy), (x0, 10)))
-        for nm, y, mark in zip(ins[:2], (cy - 20, cy + 20), ("+", "-")):
+        for nm, y, mark in zip(ins[:2], (cy - 40, cy + 40), ("+", "-")):
             put(nm, (0, y))
             prims += [L((0, y), (x0, y)), T(x0 + 8, y, mark, 12)]
-        oys = [cy] if len(outs) == 1 else [cy - 10, cy + 10]
+        oys = [cy] if len(outs) == 1 else [cy - 30, cy + 30]
         for nm, y in zip(outs[:2], oys):
             xe = x0 + (x1 - x0) * (1 - abs(y - cy) / (cy - 10))
             put(nm, (w, y))
@@ -379,7 +402,7 @@ def cell_glyph(cell: str, fn: dict, n_pins: int, pin_names) -> Symbol:
             pins[f"p{idx[nm]}"] = (20 * (k + 1), hh)
     # pins in port order p0..p<n-1> (writers that list pins positionally, e.g. the xschem export, rely on it)
     pins = {f"p{i}": pins[f"p{i}"] for i in range(n_pins) if f"p{i}" in pins}
-    return Symbol(f"sub_{cell}_{n_pins}", int(w), int(h if kind != "ota" else 120), pins, prims,
+    return Symbol(f"sub_{cell}_{n_pins}", int(w), int(h if kind != "ota" else 160), pins, prims,
                   label_xy=(int(w) // 2, -4), label_align="center")
 
 

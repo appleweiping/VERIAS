@@ -1,0 +1,971 @@
+{
+ "circuit": "cdb_lfa_comparator_clocked",
+ "image": "data/align_pairs/cdb_lfa_comparator_clocked/Schematic.PNG",
+ "image_px": [
+  957,
+  433
+ ],
+ "coordinate_convention": "pixels, origin top-left, y grows downward",
+ "devices": [
+  {
+   "drawn_name": "M3",
+   "netlist_name": "M3",
+   "netlist_kind": "pmos",
+   "glyph": "mos_transistor",
+   "absorbed_into": null,
+   "center": [
+    312.5,
+    79.5
+   ],
+   "bbox": [
+    301,
+    57,
+    334,
+    102
+   ],
+   "gate_side": "left",
+   "source_toward": "up",
+   "label_side": "right"
+  },
+  {
+   "drawn_name": "M0",
+   "netlist_name": "M0",
+   "netlist_kind": "pmos",
+   "glyph": "mos_transistor",
+   "absorbed_into": null,
+   "center": [
+    230.5,
+    162.0
+   ],
+   "bbox": [
+    219,
+    140,
+    251,
+    185
+   ],
+   "gate_side": "left",
+   "source_toward": "up",
+   "label_side": "right"
+  },
+  {
+   "drawn_name": "M1",
+   "netlist_name": "M1",
+   "netlist_kind": "pmos",
+   "glyph": "mos_transistor",
+   "absorbed_into": null,
+   "center": [
+    446.0,
+    162.0
+   ],
+   "bbox": [
+    425,
+    140,
+    457,
+    185
+   ],
+   "gate_side": "right",
+   "source_toward": "up",
+   "label_side": "left"
+  },
+  {
+   "drawn_name": "M10",
+   "netlist_name": "M10",
+   "netlist_kind": "nmos",
+   "glyph": "mos_transistor",
+   "absorbed_into": null,
+   "center": [
+    333.5,
+    178.5
+   ],
+   "bbox": [
+    310,
+    168,
+    356,
+    199
+   ],
+   "gate_side": "top",
+   "source_toward": "right",
+   "label_side": "bottom"
+  },
+  {
+   "drawn_name": "M11",
+   "netlist_name": "M11",
+   "netlist_kind": "nmos",
+   "glyph": "mos_transistor",
+   "absorbed_into": null,
+   "center": [
+    119.25,
+    245.0
+   ],
+   "bbox": [
+    108,
+    223,
+    141,
+    268
+   ],
+   "gate_side": "left",
+   "source_toward": "down",
+   "label_side": "right"
+  },
+  {
+   "drawn_name": "M4",
+   "netlist_name": "M4",
+   "netlist_kind": "pmos",
+   "glyph": "mos_transistor",
+   "absorbed_into": null,
+   "center": [
+    271.5,
+    245.0
+   ],
+   "bbox": [
+    250,
+    223,
+    282,
+    268
+   ],
+   "gate_side": "right",
+   "source_toward": "up",
+   "label_side": "left"
+  },
+  {
+   "drawn_name": "M2",
+   "netlist_name": "M2",
+   "netlist_kind": "pmos",
+   "glyph": "mos_transistor",
+   "absorbed_into": null,
+   "center": [
+    404.75,
+    245.0
+   ],
+   "bbox": [
+    393,
+    223,
+    426,
+    268
+   ],
+   "gate_side": "left",
+   "source_toward": "up",
+   "label_side": "right"
+  },
+  {
+   "drawn_name": "M12",
+   "netlist_name": "M12",
+   "netlist_kind": "nmos",
+   "glyph": "mos_transistor",
+   "absorbed_into": null,
+   "center": [
+    556.75,
+    245.0
+   ],
+   "bbox": [
+    536,
+    223,
+    567,
+    268
+   ],
+   "gate_side": "right",
+   "source_toward": "down",
+   "label_side": "left"
+  },
+  {
+   "drawn_name": "M8",
+   "netlist_name": "M8",
+   "netlist_kind": "nmos",
+   "glyph": "mos_transistor",
+   "absorbed_into": null,
+   "center": [
+    202.25,
+    347.0
+   ],
+   "bbox": [
+    191,
+    324,
+    223,
+    369
+   ],
+   "gate_side": "left",
+   "source_toward": "down",
+   "label_side": "right"
+  },
+  {
+   "drawn_name": "M7",
+   "netlist_name": "M7",
+   "netlist_kind": "nmos",
+   "glyph": "mos_transistor",
+   "absorbed_into": null,
+   "center": [
+    298.75,
+    347.0
+   ],
+   "bbox": [
+    278,
+    324,
+    310,
+    369
+   ],
+   "gate_side": "right",
+   "source_toward": "down",
+   "label_side": "left"
+  },
+  {
+   "drawn_name": "M6",
+   "netlist_name": "M6",
+   "netlist_kind": "nmos",
+   "glyph": "mos_transistor",
+   "absorbed_into": null,
+   "center": [
+    377.0,
+    347.0
+   ],
+   "bbox": [
+    366,
+    324,
+    398,
+    369
+   ],
+   "gate_side": "left",
+   "source_toward": "down",
+   "label_side": "right"
+  },
+  {
+   "drawn_name": "M9",
+   "netlist_name": "M9",
+   "netlist_kind": "nmos",
+   "glyph": "mos_transistor",
+   "absorbed_into": null,
+   "center": [
+    473.75,
+    347.0
+   ],
+   "bbox": [
+    453,
+    324,
+    485,
+    369
+   ],
+   "gate_side": "right",
+   "source_toward": "down",
+   "label_side": "left"
+  },
+  {
+   "drawn_name": "I0",
+   "netlist_name": "I0",
+   "netlist_kind": "subckt",
+   "glyph": "nor_gate",
+   "absorbed_into": null,
+   "center": [
+    716.5,
+    153.5
+   ],
+   "bbox": [
+    642,
+    117,
+    797,
+    190
+   ],
+   "gate_side": null,
+   "source_toward": null,
+   "label_side": "top"
+  },
+  {
+   "drawn_name": "I1",
+   "netlist_name": "I1",
+   "netlist_kind": "subckt",
+   "glyph": "nor_gate",
+   "absorbed_into": null,
+   "center": [
+    716.5,
+    310.0
+   ],
+   "bbox": [
+    642,
+    273,
+    797,
+    347
+   ],
+   "gate_side": null,
+   "source_toward": null,
+   "label_side": "bottom"
+  }
+ ],
+ "abstract_symbols": [],
+ "external_elements": [],
+ "ports": [
+  {
+   "net": "VINP",
+   "side": "left",
+   "anchor": [
+    195,
+    162.5
+   ],
+   "drawn_as": "pin_stub",
+   "stub_points": "left",
+   "note": "Free left end of the M0 gate stub (y~162.5, x 195-209, into the gate pin (213.5,162.5)); red label 'VINP' (202,151) above it. Enters the input pair from the left; joined to the unwired legend pin 'VINP' by name only."
+  },
+  {
+   "net": "VINN",
+   "side": "interior",
+   "anchor": [
+    481,
+    162.5
+   ],
+   "drawn_as": "pin_stub",
+   "stub_points": "right",
+   "note": "Free right end of the M1 gate stub (y~162.5, x 468-481, from the gate pin (462,162.5)); red label 'VINN' (470.5,151) above it. Mirror of VINP: enters the input pair from the right, but lies in the interior of the whole drawing (the NOR block and the Q/QB pins extend to x~919). Joined to the legend pin 'VINN' by name only."
+  },
+  {
+   "net": "Q",
+   "side": "right",
+   "anchor": [
+    886,
+    153.5
+   ],
+   "drawn_as": "pin_stub",
+   "stub_points": "right",
+   "glyph": "cadence_pin",
+   "note": "Cadence pin glyph (x 876-896, y 144-163) at the free right end of the I0 output wire y~153.5 (I0 VOUT pin (803,153) -> dot (821.5,153.5) -> glyph); cyan name 'Q' (904.5,153.5) right of it. Encoded as pin_stub (glyph at the stub end) so the DF port-side term keeps it."
+  },
+  {
+   "net": "QB",
+   "side": "right",
+   "anchor": [
+    886,
+    309.5
+   ],
+   "drawn_as": "pin_stub",
+   "stub_points": "right",
+   "glyph": "cadence_pin",
+   "note": "Cadence pin glyph (x 876-896, y 300-319) at the free right end of the I1 output wire y~310 (I1 VOUT pin (803,310) -> dot (812.5,309.5) -> glyph); cyan name 'QB' (909,310). Encoded as pin_stub like Q."
+  },
+  {
+   "net": "VDD",
+   "side": "left",
+   "anchor": [
+    61.5,
+    33.5
+   ],
+   "drawn_as": "pin_glyph",
+   "note": "Pin legend at the top-left corner: inout hexagon (x 47-76, y 24-43) with cyan name 'VDD' (28.5,33.5) left of it; no wire, joined to the circuit by name only. Supply pin: kept out of the port-side term (rail in 'rails')."
+  },
+  {
+   "net": "GND",
+   "side": "left",
+   "anchor": [
+    61.5,
+    80
+   ],
+   "drawn_as": "pin_glyph",
+   "note": "Pin legend: inout hexagon (x 47-76, y 71-89), name 'GND' (29,79.5); not wired."
+  },
+  {
+   "net": "CLK",
+   "side": "left",
+   "anchor": [
+    57,
+    181
+   ],
+   "drawn_as": "pin_glyph",
+   "note": "Pin legend: input pentagon (x 47-67, y 172-190), name 'CLK' (24.5,181); not wired (CLK reaches the gates through six labelled stubs)."
+  },
+  {
+   "net": "VINP",
+   "side": "left",
+   "anchor": [
+    57,
+    218
+   ],
+   "drawn_as": "pin_glyph",
+   "note": "Pin legend: input pentagon (x 47-67, y 209-227), name 'VINP' (22,218); not wired."
+  },
+  {
+   "net": "VINN",
+   "side": "left",
+   "anchor": [
+    57,
+    254.5
+   ],
+   "drawn_as": "pin_glyph",
+   "note": "Pin legend: input pentagon (x 47-67, y 246-263), name 'VINN' (22,254.5); not wired."
+  },
+  {
+   "net": "CLK",
+   "side": "top",
+   "anchor": [
+    277.5,
+    67.5
+   ],
+   "drawn_as": "text_label",
+   "note": "Red 'CLK' label above the M3 gate stub (y~80, x 260-291; free end (260,80), pointing left)."
+  },
+  {
+   "net": "CLK",
+   "side": "interior",
+   "anchor": [
+    321,
+    154
+   ],
+   "drawn_as": "text_label",
+   "note": "Rotated red 'CLK' label left of the M10 gate stub (x~333, y 144-158; free end (333,144), pointing up)."
+  },
+  {
+   "net": "CLK",
+   "side": "left",
+   "anchor": [
+    93.5,
+    234
+   ],
+   "drawn_as": "text_label",
+   "note": "Red 'CLK' label above the M11 gate stub (y~245, x 85-98; free end (85,245), pointing left) - leftmost circuit element."
+  },
+  {
+   "net": "CLK",
+   "side": "interior",
+   "anchor": [
+    581.5,
+    233
+   ],
+   "drawn_as": "text_label",
+   "note": "Red 'CLK' label above the M12 gate stub (y~245, x 579-591; free end (591,245), pointing right) - rightmost element of the comparator core."
+  },
+  {
+   "net": "CLK",
+   "side": "left",
+   "anchor": [
+    167,
+    336
+   ],
+   "drawn_as": "text_label",
+   "note": "Red 'CLK' label above the M8 gate stub (y~347, x 158-181; free end (158,347), pointing left)."
+  },
+  {
+   "net": "CLK",
+   "side": "interior",
+   "anchor": [
+    507.5,
+    336
+   ],
+   "drawn_as": "text_label",
+   "note": "Red 'CLK' label above the M9 gate stub (y~347, x 496-517; free end (517,347), pointing right)."
+  },
+  {
+   "net": "VDD",
+   "side": "top",
+   "anchor": [
+    321,
+    44
+   ],
+   "drawn_as": "text_label",
+   "note": "Rotated red 'VDD' label on the M3 source stub that rises from the source pin (333,52) to a free end (333,24) - topmost wire of the drawing."
+  },
+  {
+   "net": "VDD",
+   "side": "top",
+   "anchor": [
+    344.5,
+    68.5
+   ],
+   "drawn_as": "text_label",
+   "note": "Bulk label: red 'VDD' above the M3 bulk stub (y~80, x 338-343)."
+  },
+  {
+   "net": "VDD",
+   "side": "interior",
+   "anchor": [
+    264.5,
+    151
+   ],
+   "drawn_as": "text_label",
+   "note": "Bulk label: red 'VDD' above the M0 bulk stub (y~162.5, x 256-260)."
+  },
+  {
+   "net": "VDD",
+   "side": "interior",
+   "anchor": [
+    415,
+    151
+   ],
+   "drawn_as": "text_label",
+   "note": "Bulk label: red 'VDD' above the M1 bulk stub (y~162.5, x 414-420)."
+  },
+  {
+   "net": "VDD",
+   "side": "interior",
+   "anchor": [
+    241.5,
+    232.5
+   ],
+   "drawn_as": "text_label",
+   "note": "Bulk label: red 'VDD' above the M4 bulk stub (y~245, x 233-246)."
+  },
+  {
+   "net": "VDD",
+   "side": "interior",
+   "anchor": [
+    433,
+    233
+   ],
+   "drawn_as": "text_label",
+   "note": "Bulk label: red 'VDD' above the M2 bulk stub (y~245, x 431-445)."
+  },
+  {
+   "net": "VDD",
+   "side": "top",
+   "anchor": [
+    652.5,
+    108.5
+   ],
+   "drawn_as": "text_label",
+   "note": "Rotated red 'VDD' label on the I0 VDD pin stub rising from (665,116) to a free end (665,103)."
+  },
+  {
+   "net": "VDD",
+   "side": "bottom",
+   "anchor": [
+    652.5,
+    357
+   ],
+   "drawn_as": "text_label",
+   "note": "Rotated red 'VDD' label on the I1 VDD pin stub (I1 is flipped) descending from (665,347) to a free end (665,365)."
+  },
+  {
+   "net": "GND",
+   "side": "bottom",
+   "anchor": [
+    342,
+    381
+   ],
+   "drawn_as": "text_label",
+   "note": "Red 'GND' label on the bottom bus y~392.5 (x 222-453) under M8/M7/M6/M9 - lowest wire of the drawing."
+  },
+  {
+   "net": "GND",
+   "side": "left",
+   "anchor": [
+    131,
+    291
+   ],
+   "drawn_as": "text_label",
+   "note": "Rotated red 'GND' label on the M11 source stub (x~140, from the dot (140,282) down to a free end (140,300))."
+  },
+  {
+   "net": "GND",
+   "side": "interior",
+   "anchor": [
+    525,
+    291.5
+   ],
+   "drawn_as": "text_label",
+   "note": "Rotated red 'GND' label on the M12 source stub (x~536, from the dot (535.5,282.5) down to a free end (536,300))."
+  },
+  {
+   "net": "GND",
+   "side": "interior",
+   "anchor": [
+    321,
+    212
+   ],
+   "drawn_as": "text_label",
+   "note": "Bulk label: rotated red 'GND' on the M10 bulk stub (x~333, y 205-217, free end (333,217))."
+  },
+  {
+   "net": "GND",
+   "side": "interior",
+   "anchor": [
+    652.5,
+    199.5
+   ],
+   "drawn_as": "text_label",
+   "note": "Rotated red 'GND' label on the I0 GND pin stub descending from (665,190) to a free end (665,208)."
+  },
+  {
+   "net": "GND",
+   "side": "interior",
+   "anchor": [
+    654,
+    264
+   ],
+   "drawn_as": "text_label",
+   "note": "Rotated red 'GND' label on the I1 GND pin stub rising from (665,273) to a free end (665,255)."
+  }
+ ],
+ "rails": [
+  {
+   "net": "VDD",
+   "drawn_as": "text_label",
+   "positions": [
+    [
+     333,
+     24
+    ],
+    [
+     321,
+     44
+    ],
+    [
+     344.5,
+     68.5
+    ],
+    [
+     264.5,
+     151
+    ],
+    [
+     415,
+     151
+    ],
+    [
+     241.5,
+     232.5
+    ],
+    [
+     433,
+     233
+    ],
+    [
+     652.5,
+     108.5
+    ],
+    [
+     652.5,
+     357
+    ],
+    [
+     61.5,
+     33.5
+    ]
+   ],
+   "summary": "top (label-only): no VDD wire or rail line. The only supply entry of the core is the M3 source stub rising to a free end at (333,24) with the rotated label 'VDD' (321,44); every PMOS bulk (M3, M0, M1, M4, M2) has a short stub with a 'VDD' label; the NOR supply pins have labelled stubs (I0 up from the top-left corner, I1 down from the bottom-left corner, since I1 is flipped). Legend pin 'VDD' at (61.5,33.5), unwired."
+  },
+  {
+   "net": "GND",
+   "drawn_as": "rail_line",
+   "positions": [
+    [
+     222,
+     392.5
+    ],
+    [
+     453,
+     392.5
+    ],
+    [
+     342,
+     381
+    ],
+    [
+     140,
+     300
+    ],
+    [
+     131,
+     291
+    ],
+    [
+     536,
+     300
+    ],
+    [
+     525,
+     291.5
+    ],
+    [
+     333,
+     217
+    ],
+    [
+     321,
+     212
+    ],
+    [
+     665,
+     208
+    ],
+    [
+     652.5,
+     199.5
+    ],
+    [
+     665,
+     255
+    ],
+    [
+     654,
+     264
+    ],
+    [
+     61.5,
+     80
+    ]
+   ],
+   "summary": "bottom (split): one bus y~392.5 (x 222-453) under the bottom row collects the sources of M8, M7, M6, M9 (and their bulk loops, junction dots (222.5,383.5), (277.5,383.5), (398,383.5), (452.5,383.5); bus dots (278.5,393), (398,392.5)), labelled 'GND' (342,381). Elsewhere GND is label-connected: downward source stubs of M11 (free end (140,300)) and M12 ((536,300)) with rotated 'GND' labels, the M10 bulk stub (free end (333,217)), and the NOR GND pin stubs (I0 (665,208), I1 (665,255)). NMOS bulks of M11, M12, M8, M7, M6, M9 are wired to their sources. Legend pin 'GND' at (61.5,80), unwired."
+  }
+ ],
+ "net_presentation": [
+  {
+   "net": "CLK",
+   "style": "label_only",
+   "note": "No CLK wire joins two terminals. Six red 'CLK' labels on short single-gate stubs: M3 (y~80, x 260-291, free end left; text (277.5,67.5)), M10 (vertical x~333, y 144-158, free end up; rotated text (321,154)), M11 (y~245, x 85-98, left; (93.5,234)), M12 (y~245, x 579-591, right; (581.5,233)), M8 (y~347, x 158-181, left; (167,336)), M9 (y~347, x 496-517, right; (507.5,336)). The legend pin 'CLK' (57,181) is not wired."
+  },
+  {
+   "net": "VINP",
+   "style": "label_only",
+   "note": "One wire piece: the M0 gate stub y~162.5 (x 195-209) with the red label 'VINP' (202,151) at its free end; the legend pin 'VINP' (57,218) at the left edge is a bare pin glyph without wire or label, joined to the stub by name only. Note for scoring: the net carries only ONE wire label (the legend pins are bare glyphs), so a generated drawing copying this style would show one label per net, below the scorer's >=2-label rule for label nets. Style label_only (review): like CLK, no wire joins two terminals - the only wire piece is a single-gate labelled stub; the legend pin is unwired."
+  },
+  {
+   "net": "VINN",
+   "style": "label_only",
+   "note": "Mirror of VINP: M1 gate stub y~162.5 (x 468-481) with the label 'VINN' (470.5,151); legend pin 'VINN' (57,254.5) unwired, joined by name only (one wire label, as for VINP). Style label_only (review): like CLK, no wire joins two terminals - the only wire piece is a single-gate labelled stub; the legend pin is unwired."
+  },
+  {
+   "net": "OUTP",
+   "style": "split_wire_and_labels",
+   "note": "(1) Latch piece: horizontal y~300.5 (x 222-352) joining the M8 drain (x~222.5, down to its pin y~319), the M4 drain column x~250.5 (dot (250.5,300.5)), the M7 drain (dot (278,300.5)) and the dot (351.5,300.5) on the vertical x~352 (y 245-347) that feeds the M2 gate (y~245, x 352-383) and the M6 gate (y~347, x 352-355); label 'OUTP' (308,288.5) just above y~300.5. The x~352 vertical crosses the OUT wire y~291.5 without a dot. (2) NOR piece: stub y~144.5 (x 582-632) into I0 VIN1 (637,144.5), labelled 'OUTP' (610,133); joined to (1) by name only."
+  },
+  {
+   "net": "OUT",
+   "style": "split_wire_and_labels",
+   "note": "(1) Latch piece: M2 drain column x~425.5 from the pin (425.5,273) down through the dots (425.5,291.5) and (425.5,300.5); y~291.5 (x 324-425) to the dot (323.5,291.5) on the vertical x~324 (y 245-347) that feeds the M4 gate (y~245, x 293-324) and the M7 gate (y~347, x 321-324); y~300.5 (x 398-453) carrying the M6 (x~398) and M9 (x~453) drains; label 'OUT' (379,280) above y~291.5. The x~324 vertical crosses the OUTP wire y~300.5 without a dot. (2) NOR piece: stub y~319 (x 592-632) into I1 VIN1 (637,319), labelled 'OUT' (609,308); joined to (1) by name only."
+  },
+  {
+   "net": "Q",
+   "style": "wire",
+   "note": "One wire, no label: I0 VOUT (803,153) -> y~153.5 -> dot (821.5,153.5) -> Q pin glyph (886,153.5); from the dot down x~822 to y~247, left to x~609, down to y~300.5 and right into I1 VIN2 (637,300.5). Crosses the QB vertical x~813 at (813,247) without a dot."
+  },
+  {
+   "net": "QB",
+   "style": "wire",
+   "note": "One wire, no label: I1 VOUT (803,310) -> y~310 -> dot (812.5,309.5) -> QB pin glyph (886,309.5); from the dot up x~813 to y~218, left to x~609, up to y~162.5 and right into I0 VIN2 (637,162.5)."
+  },
+  {
+   "net": "net020",
+   "style": "wire",
+   "note": "Unlabelled. Column x~250.5 from the M0 drain pin (250.5,190) to the M4 source pin (250.5,218) with two dots: (250,199) -> y~198.5 right to the M10 drain pin (305.5,199); (250.5,208.5) -> y~208.5 left to x~140 and down to the M11 drain pin (140,218)."
+  },
+  {
+   "net": "net021",
+   "style": "wire",
+   "note": "Unlabelled mirror of net020 on the column x~425.5 (M1 drain pin (425.5,190) to M2 source pin (425.5,218)): dot (425.5,199.5) -> y~198.5 left to the M10 source pin (361,199); dot (425.5,208.5) -> y~208.5 right to x~536 and down to the M12 drain pin (536,218)."
+  },
+  {
+   "net": "net023",
+   "style": "wire",
+   "note": "Unlabelled. Horizontal y~116.5 (x 250-426) between the M0 and M1 source columns, dot (333,116) under the M3 drain pin (333,107)."
+  },
+  {
+   "net": "VDD",
+   "style": "label_only",
+   "note": "Rail: no VDD wire joins two terminals; labelled M3 source stub, five labelled PMOS bulk stubs, two labelled NOR supply stubs and the unwired legend pin; see rails."
+  },
+  {
+   "net": "GND",
+   "style": "split_wire_and_labels",
+   "note": "Rail: bottom bus under M8/M7/M6/M9 plus labelled stubs (M11/M12 sources, M10 bulk, both NOR GND pins) and the unwired legend pin; see rails."
+  }
+ ],
+ "symmetry": [
+  {
+   "axis": "vertical",
+   "coord": 338.0,
+   "pairs": [
+    [
+     "M0",
+     "M1"
+    ],
+    [
+     "M11",
+     "M12"
+    ],
+    [
+     "M4",
+     "M2"
+    ],
+    [
+     "M8",
+     "M9"
+    ],
+    [
+     "M7",
+     "M6"
+    ]
+   ],
+   "self_symmetric": [
+    "M10"
+   ],
+   "note": "Whole comparator core mirrored about x~338 (pair midpoints 338.25, 338.0, 338.1, 338.0, 337.9; S/D pin columns 250.5/425.5, 140/536, 222.5/453, 278/398 all reflect about 338). Gates: input pair M0/M1 outward (VINP left, VINN right), PMOS latch M4/M2 inward, reset switches M11/M12 outward, NMOS latch M7/M6 inward, output resets M8/M9 outward. M10 (rotated, gate up) is centred at x~333.5, 4.5 px left of the axis, its drain to the left half (net020) and source to the right half (net021). The tail M3 has its S/D column at x~333 (5 px left of the axis) but, with its gate facing left, its symbol centre is 25.5 px left of the axis, so it is not listed as self-symmetric."
+  },
+  {
+   "axis": "horizontal",
+   "coord": 231.6,
+   "pairs": [
+    [
+     "I0",
+     "I1"
+    ]
+   ],
+   "self_symmetric": [],
+   "note": "Cross-coupled NOR SR latch drawn as a top/bottom mirror image about y~231.6: I1 is I0 flipped vertically (GND pin at the top, VDD at the bottom, VIN2 above VIN1); every pin reflects exactly (VDD 116/347, GND 190/273, VIN1 144.5/319, VIN2 162.5/300.5, VOUT 153/310, all at the same x)."
+  }
+ ],
+ "rows": [
+  [
+   "M3"
+  ],
+  [
+   "M0",
+   "M1",
+   "I0"
+  ],
+  [
+   "M10"
+  ],
+  [
+   "M11",
+   "M4",
+   "M2",
+   "M12"
+  ],
+  [
+   "I1"
+  ],
+  [
+   "M8",
+   "M7",
+   "M6",
+   "M9"
+  ]
+ ],
+ "columns": [
+  [
+   "M11"
+  ],
+  [
+   "M8"
+  ],
+  [
+   "M0"
+  ],
+  [
+   "M4"
+  ],
+  [
+   "M7"
+  ],
+  [
+   "M3"
+  ],
+  [
+   "M10"
+  ],
+  [
+   "M6"
+  ],
+  [
+   "M2"
+  ],
+  [
+   "M1"
+  ],
+  [
+   "M9"
+  ],
+  [
+   "M12"
+  ],
+  [
+   "I0",
+   "I1"
+  ]
+ ],
+ "groups": [
+  {
+   "name": "clocked_tail",
+   "function": "Clocked PMOS tail switch M3 (gate CLK, source VDD) feeding the input-pair common source net023; top centre, S/D column x~333 near the axis.",
+   "devices": [
+    "M3"
+   ],
+   "drawn_box": false
+  },
+  {
+   "name": "input_pair",
+   "function": "Thick-oxide PMOS (pch_25) differential pair: VINP on M0 (left, drain net020), VINN on M1 (right, drain net021), common source net023 (y~116.5).",
+   "devices": [
+    "M0",
+    "M1"
+   ],
+   "drawn_box": false
+  },
+  {
+   "name": "first_stage_reset",
+   "function": "Clocked NMOS reset/equalise switches on the input-pair drains: M11 pulls net020 and M12 pulls net021 to GND (outermost devices of the M4/M2 row), M10 (drawn rotated, gate up) shorts net020 to net021 just below the input pair on the axis.",
+   "devices": [
+    "M11",
+    "M10",
+    "M12"
+   ],
+   "drawn_box": false
+  },
+  {
+   "name": "pmos_latch",
+   "function": "Cross-coupled PMOS M4 (s net020, d OUTP, g OUT) and M2 (s net021, d OUT, g OUTP), stacked directly under M0/M1 on their S/D columns x~250.5/425.5, gates facing inward.",
+   "devices": [
+    "M4",
+    "M2"
+   ],
+   "drawn_box": false
+  },
+  {
+   "name": "nmos_latch",
+   "function": "Cross-coupled NMOS M7 (d OUTP, g OUT) and M6 (d OUT, g OUTP), inner pair of the bottom row, gates facing inward, sources on the GND bus.",
+   "devices": [
+    "M7",
+    "M6"
+   ],
+   "drawn_box": false
+  },
+  {
+   "name": "output_reset",
+   "function": "Clocked NMOS reset switches pulling OUTP (M8) and OUT (M9) to GND, outer pair of the bottom row, gates facing outward.",
+   "devices": [
+    "M8",
+    "M9"
+   ],
+   "drawn_box": false
+  },
+  {
+   "name": "sr_latch",
+   "function": "Cross-coupled NOR SR latch at the right: I0 (VIN1 OUTP, VIN2 QB, out Q) above I1 (VIN1 OUT, VIN2 Q, out QB); joined to the core only through the OUTP/OUT labels, outputs to the Q/QB pins at the right edge.",
+   "devices": [
+    "I0",
+    "I1"
+   ],
+   "drawn_box": false
+  }
+ ],
+ "signal_flow": {
+  "inputs_side": "Upper interior: VINP enters the M0 gate from the left (stub end (195,162.5)) and VINN the M1 gate from the right (stub end (481,162.5)) on the input-pair row y~162; CLK reaches six gates through labelled stubs (M3 top centre, M10 centre, M11/M12 outer left/right, M8/M9 outer bottom). The five input/supply pins also form an unwired pin legend at the far left edge (x~57-62, y 33-255).",
+  "outputs_side": "Right edge: Q (886,153.5) and QB (886,309.5) output pins at the ends of the NOR outputs.",
+  "direction": "top-to-bottom, then left-to-right",
+  "notes": "PMOS-input clocked latch comparator (StrongARM-type, inverted: PMOS tail and input pair on top, NMOS latch and resets at the bottom) followed by a NOR SR latch. Core (x 85-591): M3 at the top centre, the input pair M0/M1 below it (net023 wire y~116.5), M10 between their drains, the row M11 | M4 M2 | M12 (resets outermost, PMOS latch on the input-pair drain columns), and the bottom row M8 M7 | M6 M9 on the GND bus; mirror-symmetric about x~338 with the left half carrying VINP/net020/OUTP and the right half VINN/net021/OUT. The latch cross-coupling uses the verticals x~324 (OUT) and x~352 (OUTP) near the axis and the horizontals y~291.5 (OUT) and y~300.5 (OUTP), each crossing the other net once without a dot. OUTP/OUT leave the core only by labels and re-enter at the NOR inputs (x~582-632) of the SR latch block (x 642-797), which is drawn mirror-symmetric about y~231.6 with its cross-coupling wires routed through the gap between the gates (x 609-822, y 218/247). Supplies: VDD only by labels (M3 source stub at the top, bulk labels), GND by the bottom bus plus labels."
+ },
+ "topology_differences": [
+  "No connectivity difference: all 14 devices of our netlist (M0-M4, M6-M12, I0, I1) are drawn, with identical instance names, and every gate/drain/source/bulk and NOR pin connection traced from wires, junction dots and labels matches the netlist (OUTP/OUT/CLK/VINP/VINN/VDD/GND partly by name). No device is drawn that is not in the netlist (there is no M5 in either).",
+  "Ports: the source Spectre cell 'Comp' has no declared pins (our input wraps it with the drawing's pins). The drawing shows VDD, GND, CLK, VINP and VINN as an unwired pin legend at the far left edge, joined to the circuit by name only; Q and QB are Cadence pins wired at the right end of the NOR outputs.",
+  "The two NOR instances are drawn as NOR gate symbols with explicit VDD/GND pins on labelled stubs (I1 flipped vertically); their pin order (GND VDD VIN1 VIN2 VOUT) and nets agree with the netlist.",
+  "Bulk terminals are drawn (4-terminal symbols): PMOS bulks on short stubs labelled 'VDD'; NMOS bulks wired to their sources (M11, M12, M8, M7, M6, M9) or, for M10, on a stub labelled 'GND'. All agree with the netlist.",
+  "M0/M1 are drawn with the thick-gate (pch_25, thick-oxide) PMOS symbol; our netlist has kind pmos with model pch_25 - consistent. The drawing shows no device parameters, so sizes cannot be compared.",
+  "OUTP and OUT are each drawn as two pieces (latch core and NOR input stub) joined only by labels; CLK is label-only on six gate stubs."
+ ],
+ "confidence_notes": [
+  "Frame: 957x433 Cadence Virtuoso screenshot (anti-aliased, slightly scaled): pink symbol strokes (~255,130,190), cyan pin squares, instance names and pin glyphs, red wires/labels (255,1,1), blue NOR instance names. Coordinates come from 1-px pixel classification of these colour classes (connected components, long-run detection), cross-checked on grid crops (session-scratch/cdb_lfa_comparator_clocked_z_*.png).",
+  "MOS centres: x = midpoint between the gate plate and the channel line found as the two long vertical (M10: horizontal) pink runs of each symbol (e.g. M3 plate x=310, channel x=315; M0 thick plate x 227-230, channel x=232; M11 plate 116.5, channel 122), y = middle of the channel run (equals the gate-pin y within 1 px: 79.5, 162.5, 245, 347). M10 is rotated: plate y=176, channel y=181, x 320-347. Bboxes = extent of the pink symbol strokes (gate lead/bubble to the S/D leads), without the cyan pin squares. Estimated error <= 1 px.",
+  "NOR centres = centre of the gate body including the output bubble (back line x~666 to bubble x~767; top/bottom curve y 117-190 for I0, 273-347 for I1), equal to the VOUT pin y within 0.5 px; bboxes include the pink input leads (from x 642) and the output lead (to x 797).",
+  "Mapping by connectivity, names identical to ours: M3 gate CLK, source on the VDD-labelled stub, drain -> dot (333,116) on net023. M0 gate VINP, source net023, drain column x~250.5 (net020). M1 gate VINN, source net023, drain x~425.5 (net021). M10 (rotated): arrow on the right lead, so source = right pin (361,199) -> net021, drain = left pin (305.5,199) -> net020, gate CLK, bulk GND label. M11 drain via y~208.5 to net020, M12 to net021, both gate CLK, source GND label. M4: source net020 (pin (250.5,218)), drain OUTP (y~300.5), gate on the x~324 OUT vertical. M2: source net021, drain OUT (x~425.5 -> y~291.5), gate on the x~352 OUTP vertical. Bottom row left to right: M8 (gate CLK, drain OUTP), M7 (gate OUT via x~324, drain OUTP), M6 (gate OUTP via x~352, drain OUT), M9 (gate CLK, drain OUT). The cyan names M8/M7 and M6/M9 sit side by side between their symbols (unmirrored symbols carry the name top-right, mirrored ones top-left), consistent with this mapping.",
+  "Source direction from the arrow position (checked for all 12 MOS): PMOS sources up (arrow into the channel on the top lead), NMOS sources down (arrow out of the channel on the bottom lead); M10's arrow points down on its right lead, so its source leaves to the right.",
+  "Crossings without dots: OUT vertical x~324 over OUTP y~300.5; OUTP vertical x~352 over OUT y~291.5; QB vertical x~813 over the Q wire y~247. All junctions carry dots (19 found by pixel analysis plus the two at x~398 below).",
+  "Rows use ~1/4 MOS height (~11 px): I0 (y 153.5) is grouped with M0/M1 (y 162, 8.5 px apart); M10 (178.5) is 16.5 px below them and kept separate; I1 (310) is separate from the bottom row (347). Columns: no two MOS centres share an x within 8 px; devices stacked on shared pin columns but facing opposite ways (M0/M4 on x~250.5, M1/M2 on x~425.5, the M3 S/D column x~333 over the M10 gate) are not columns by centre.",
+  "Ports: VINP/VINN gate stubs and the wired Q/QB pin glyphs are pin_stub (anchor = free stub end / glyph centre); CLK, VDD and GND occurrences are text labels (anchor = text centre); the five legend pins are pin_glyph. Text anchors are red-text blob centres (+-2 px).",
+  "Ignored: the Cadence grid dots, the pink cell name 'NOR' and the cyan NOR pin names (VDD, GND, VIN1, VIN2, VOUT) inside the gate symbols, a small blue square artifact at (100-106,68-74), and a 1-px purple vertical mark at x~398 (y 381-395) over the M6 source/bulk dot (398,383.5) and the bus dot (398,392.5).",
+  "Adversarial review (round 5): mapping of all 14 devices re-traced by connectivity (input pair, PMOS/NMOS latch cross-coupling via x~324 OUT / x~352 OUTP, reset switches, M10 drain/source, NOR inputs/outputs and Q/QB cross wires) and confirmed; centres re-measured on grid crops and pixel runs (e.g. M1 channel x=444, thick plate 447-449 -> 446; VINN stub x 468-479 on y~163) within 2 px. Only change: VINP/VINN net_presentation style split_wire_and_labels -> label_only for consistency with CLK (no scoring effect)."
+ ],
+ "provenance": "round-5 review-2 annotation of the official ALIGN drawing (single annotator, pixel-measured), evaluation data only"
+}

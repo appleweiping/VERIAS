@@ -1,0 +1,545 @@
+{
+ "circuit": "cdb_pm_gate_driver_dldo",
+ "image": "data/align_pairs/cdb_pm_gate_driver_dldo/Schematic.PNG",
+ "image_px": [
+  893,
+  958
+ ],
+ "coordinate_convention": "pixels, origin top-left, y grows downward",
+ "devices": [
+  {
+   "drawn_name": null,
+   "netlist_name": "M15",
+   "netlist_kind": "pmos",
+   "glyph": "mos_transistor",
+   "absorbed_into": null,
+   "center": [
+    568.0,
+    149.0
+   ],
+   "bbox": [
+    544,
+    112,
+    595,
+    183
+   ],
+   "gate_side": "left",
+   "source_toward": "up",
+   "label_side": null,
+   "evidence": "Upper device of the centre-right pull-up stack. PMOS (gate bubble x~555..564, source arrow pointing into the channel on the top lead). Gate plate x 565..566, channel x 570..571, channel y 133..165. Source (top pin (590,118)) rises on x~591 to the open end (591,76) = Vdd; bulk pin (590,147.5) wired to the source pin by x~591 (y 125..142); gate pin (548.5,147.5) on the open stub y~149 to (457,149) = sres_pmos; drain (bottom pin (590,178.5)) down x~591 to the M6 source = net31. Netlist M15 (d=net31, g=sres_pmos, s=b=Vdd)."
+  },
+  {
+   "drawn_name": null,
+   "netlist_name": "M17",
+   "netlist_kind": "pmos",
+   "glyph": "mos_transistor",
+   "absorbed_into": null,
+   "center": [
+    802.0,
+    180.0
+   ],
+   "bbox": [
+    778,
+    143,
+    828,
+    214
+   ],
+   "gate_side": "left",
+   "source_toward": "up",
+   "label_side": null,
+   "evidence": "Single device at the far right. PMOS (gate bubble, inward source arrow on the top lead). Gate plate x 799..800, channel x 804..805, channel y 164..196. Source (top pin (823.5,147.5)) rises on x~823 to the open end (823,97) = Vdd; bulk pin (823.5,178.5) wired to the source by x~823 (y 154..173); gate pin (782.5,178.5) on the open stub y~180 to (660,180) = lres_pmos; drain (bottom pin (823.5,209.5)) down x~823 to the right end of the Dout bus y~383. Netlist M17 (d=Dout, g=lres_pmos, s=b=Vdd; l=4.8u, the '200K' pull-up of the concept diagram)."
+  },
+  {
+   "drawn_name": null,
+   "netlist_name": "M6",
+   "netlist_kind": "pmos",
+   "glyph": "mos_transistor",
+   "absorbed_into": null,
+   "center": [
+    568.0,
+    290.5
+   ],
+   "bbox": [
+    544,
+    256,
+    595,
+    327
+   ],
+   "gate_side": "left",
+   "source_toward": "up",
+   "label_side": null,
+   "evidence": "Lower device of the centre-right pull-up stack, directly under M15. PMOS (gate bubble, inward source arrow on the top lead). Gate plate x 565..566, channel x 570..571, channel y 275..306. Source (top pin (590,260.5)) = net31 from the M15 drain; drain (bottom pin (590,322.5)) down x~591 to the dot (590.5,382.5) on the Dout bus; bulk pin (590,291.5) on the open stub y~290.5 to (672,290.5) = Vdd; gate pin (548.5,291.5) on a short L-shaped open stub (y~290.5 to x~540, then down to (540,301)) = ss_bar_sres_pmos. Netlist M6 (d=Dout, g=ss_bar_sres_pmos, s=net31, b=Vdd; RF-type lr/wr/nr device, drawn with the same glyph as the others)."
+  },
+  {
+   "drawn_name": null,
+   "netlist_name": "M5",
+   "netlist_kind": "pmos",
+   "glyph": "mos_transistor",
+   "absorbed_into": null,
+   "center": [
+    334.25,
+    300.5
+   ],
+   "bbox": [
+    310,
+    266,
+    361,
+    337
+   ],
+   "gate_side": "left",
+   "source_toward": "up",
+   "label_side": null,
+   "evidence": "Inverter PMOS on the main column x~357. PMOS (gate bubble x~321..330, inward source arrow on the top lead). Gate plate x 331..332, channel x 337, channel y 285..316. Source (top pin (356.5,271)) rises on x~357 to the open end (357.5,138) = Vdd; bulk pin (356.5,302) wired to the source by x~357 (y 277..296); gate pin (315,302) on the Din line y~300.5 (dot (244.5,300.5), open end (223,300.5)); drain (bottom pin (356.5,331.5)) down to the Dout dot (357.5,382.5). Netlist M5 (d=Dout, g=Din, s=b=Vdd; pch_hvt m=5)."
+  },
+  {
+   "drawn_name": null,
+   "netlist_name": "M14",
+   "netlist_kind": "nmos",
+   "glyph": "mos_transistor",
+   "absorbed_into": null,
+   "center": [
+    334.25,
+    434.0
+   ],
+   "bbox": [
+    310,
+    397,
+    361,
+    468
+   ],
+   "gate_side": "left",
+   "source_toward": "down",
+   "label_side": null,
+   "evidence": "Inverter NMOS on the main column under M5. NMOS (source arrow pointing out of the channel on the bottom lead). Gate plate x 331..332, channel x 337, channel y 418..450. Drain (top pin (356.5,402)) from the Dout dot (357.5,382.5); gate pin (315,433) on y~434 from the Din riser x~244.5 (y 295..435); bulk pin (356.5,433) on the open stub y~434 to (438,434) = gnd; source (bottom pin (356.5,463.5)) down x~357 to the net32 dots (357.5,493.5) and (357.5,524.5). Netlist M14 (d=Dout, g=Din, s=net32, b=gnd)."
+  },
+  {
+   "drawn_name": null,
+   "netlist_name": "M11",
+   "netlist_kind": "nmos",
+   "glyph": "mos_transistor",
+   "absorbed_into": null,
+   "center": [
+    583.75,
+    534.5
+   ],
+   "bbox": [
+    555,
+    500,
+    605,
+    571
+   ],
+   "gate_side": "right",
+   "source_toward": "down",
+   "label_side": null,
+   "evidence": "Upper device of the lower-right stack; drawn mirrored (gate on the right, S/D column x~560 on the left). NMOS (outward source arrow on the bottom lead). Channel x 580..582, gate plate x 586..587, channel y 519..550. Drain (top pin (559.5,504.5)) up x~560 to the branch y~493 from the net32 dot (357.5,493.5); gate pin (600.5,535.5) on the open stub y~534.5 to (692,534.5) = ss; bulk pin (559.5,535.5) on the open stub y~534.5 to (477,534.5) = gnd; source (bottom pin (559.5,565)) down x~560 to y~737, jog right to the M9 drain = net33. Netlist M11 (d=net32, g=ss, s=net33, b=gnd; m=2). Stack identity by the concept diagram, see topology_differences."
+  },
+  {
+   "drawn_name": null,
+   "netlist_name": "M4",
+   "netlist_kind": "nmos",
+   "glyph": "mos_transistor",
+   "absorbed_into": null,
+   "center": [
+    334.25,
+    616.5
+   ],
+   "bbox": [
+    310,
+    580,
+    361,
+    651
+   ],
+   "gate_side": "left",
+   "source_toward": "down",
+   "label_side": null,
+   "evidence": "Upper device of the main-column pull-down stack, under M14. NMOS (outward source arrow on the bottom lead). Gate plate x 331..332, channel x 337, channel y 601..632. Drain (top pin (356.5,584.5)) on the net32 column x~357 (y 470..579); gate pin (315,615.5) on the open stub y~616.5 to (285,616.5) = ss_bar_sres_nmos; bulk pin (356.5,615.5) on the open stub y~616.5 to (428,616.5) = gnd; source (bottom pin (356.5,646.5)) down x~357 to the M12 drain = net017. Netlist M4 (d=net32, g=ss_bar_sres_nmos, s=net017, b=gnd; RF-type lr/wr/nr). Stack identity by the concept diagram, see topology_differences."
+  },
+  {
+   "drawn_name": null,
+   "netlist_name": "M13",
+   "netlist_kind": "nmos",
+   "glyph": "mos_transistor",
+   "absorbed_into": null,
+   "center": [
+    170.0,
+    706.5
+   ],
+   "bbox": [
+    149,
+    672,
+    199,
+    743
+   ],
+   "gate_side": "left",
+   "source_toward": "down",
+   "label_side": null,
+   "evidence": "Single device at the far left. NMOS (outward source arrow on the bottom lead). Gate plate x 167..168, channel x 172..173, channel y 691..722. Drain (top pin (194.5,677)) up x~193 to y~524, then right along y~524 to the net32 dot (357.5,524.5); gate pin (153.5,707.5) on the open stub y~706.5 to (51,706.5) = lres_nmos; bulk pin (194.5,707.5) wired to the source by x~193 (y 714..733); source (bottom pin (194.5,738.5)) down x~193 to the open end (193,800) = gnd. Netlist M13 (d=net32, g=lres_nmos, s=b=gnd; l=4.8u, the '50K' pull-down)."
+  },
+  {
+   "drawn_name": null,
+   "netlist_name": "M9",
+   "netlist_kind": "nmos",
+   "glyph": "mos_transistor",
+   "absorbed_into": null,
+   "center": [
+    592.5,
+    768.0
+   ],
+   "bbox": [
+    565,
+    734,
+    615,
+    805
+   ],
+   "gate_side": "right",
+   "source_toward": "down",
+   "label_side": null,
+   "evidence": "Lower device of the lower-right stack, gate on the right (S/D column x~570). Different glyph: channel and gate plate merged into one solid 4-px bar x 591..594 (y 752..784); outward source arrow on the bottom lead (NMOS). Drain (top pin (569.5,738.5)) = net33 from the M11 source (jog y~737, x 560..565); gate pin (610.5,769.5) on the open stub y~768 to (723,768) = Vb; bulk pin (569.5,769.5) on the open stub y~768 to (498,768) = gnd; source (bottom pin (569.5,799)) down x~571 to the open end (571,862) = gnd. Netlist M9 (d=net33, g=Vb, s=b=gnd; m=2). Stack identity by the concept diagram, see topology_differences."
+  },
+  {
+   "drawn_name": null,
+   "netlist_name": "M12",
+   "netlist_kind": "nmos",
+   "glyph": "mos_transistor",
+   "absorbed_into": null,
+   "center": [
+    334.25,
+    789.0
+   ],
+   "bbox": [
+    310,
+    755,
+    361,
+    823
+   ],
+   "gate_side": "left",
+   "source_toward": "down",
+   "label_side": null,
+   "evidence": "Lower device of the main-column pull-down stack, under M4 at the bottom of the main column. NMOS (outward source arrow on the bottom lead). Gate plate x 331..332, channel x 337, channel y 773..805. Drain (top pin (356.5,759.5)) = net017 from the M4 source; gate pin (315,789) on the open stub y~789 to (244,789) = sres_nmos; bulk pin (356.5,789) wired to the source by x~357 (y 796..812); source (bottom pin (356.5,818.5)) down x~357 to the open end (357.5,882) = gnd. Netlist M12 (d=net017, g=sres_nmos, s=b=gnd; w=240n). Stack identity by the concept diagram, see topology_differences."
+  }
+ ],
+ "abstract_symbols": [],
+ "external_elements": [],
+ "ports": [
+  {
+   "net": "Din",
+   "side": "left",
+   "anchor": [
+    223,
+    300.5
+   ],
+   "drawn_as": "pin_stub",
+   "stub_points": "left",
+   "note": "Open wire end, no pin glyph or text: y~300.5 (x 223..309) into the M5 gate; dot (244.5,300.5) with the riser x~244.5 (y 295..435) to the M14 gate. Leftmost element at this height."
+  },
+  {
+   "net": "sres_pmos",
+   "side": "top",
+   "anchor": [
+    457,
+    149
+   ],
+   "drawn_as": "pin_stub",
+   "stub_points": "left",
+   "note": "Open end of the M15 gate stub y~149 (x 457..543); top band of the drawing, between the M5 source column x~357 and M15."
+  },
+  {
+   "net": "lres_pmos",
+   "side": "top",
+   "anchor": [
+    660,
+    180
+   ],
+   "drawn_as": "pin_stub",
+   "stub_points": "left",
+   "note": "Open end of the M17 gate stub y~180 (x 660..777); top band, between the M15/M6 column x~591 and M17."
+  },
+  {
+   "net": "ss_bar_sres_pmos",
+   "side": "interior",
+   "anchor": [
+    540,
+    301
+   ],
+   "drawn_as": "pin_stub",
+   "stub_points": "down",
+   "note": "Short L-shaped open stub from the M6 gate pin: y~290.5 left to x~540, then down x~540 to the end (540,301). Lies between the Din/M5 column and M6."
+  },
+  {
+   "net": "lres_nmos",
+   "side": "left",
+   "anchor": [
+    51,
+    706.5
+   ],
+   "drawn_as": "pin_stub",
+   "stub_points": "left",
+   "note": "Open end of the M13 gate stub y~706.5 (x 51..147); leftmost point of the drawing."
+  },
+  {
+   "net": "ss_bar_sres_nmos",
+   "side": "interior",
+   "anchor": [
+    285,
+    616.5
+   ],
+   "drawn_as": "pin_stub",
+   "stub_points": "left",
+   "note": "Open end of the M4 gate stub y~616.5 (x 285..309); between the M13 drain riser x~193 and the main column."
+  },
+  {
+   "net": "sres_nmos",
+   "side": "interior",
+   "anchor": [
+    244,
+    789
+   ],
+   "drawn_as": "pin_stub",
+   "stub_points": "left",
+   "note": "Open end of the M12 gate stub y~789 (x 244..309); between the M13 source lead x~193 and the main column."
+  },
+  {
+   "net": "ss",
+   "side": "right",
+   "anchor": [
+    692,
+    534.5
+   ],
+   "drawn_as": "pin_stub",
+   "stub_points": "right",
+   "note": "Open end of the M11 gate stub y~534.5 (x 606..692), pointing right; nothing to its right at this height."
+  },
+  {
+   "net": "Vb",
+   "side": "right",
+   "anchor": [
+    723,
+    768
+   ],
+   "drawn_as": "pin_stub",
+   "stub_points": "right",
+   "note": "Open end of the M9 gate stub y~768 (x 616..723), pointing right; nothing to its right at this height."
+  },
+  {
+   "net": "Dout",
+   "side": "interior",
+   "anchor": [
+    357.5,
+    382.5
+   ],
+   "drawn_as": "none",
+   "note": "No pin, stub or text for the output. The Dout node is the main column x~357 between the M5 drain (356.5,331.5) and the M14 drain (356.5,402) with the dot (357.5,382.5), from which the bus y~383 runs right through the dot (590.5,382.5) (M6 drain) to the M17 drain column x~823. Anchor = the column dot."
+  },
+  {
+   "net": "Vdd",
+   "side": "top",
+   "anchor": [
+    357.5,
+    138
+   ],
+   "drawn_as": "none",
+   "note": "Supply: no pin glyph, rail, symbol or text. Three upward open source leads (M5 x~357 to y 138, M15 x~591 to y 76, M17 x~823 to y 97) and the open M6 bulk stub (672,290.5); anchor = the M5 one. Kept out of the port-side term like the supply entries of the other annotations (details in 'rails')."
+  },
+  {
+   "net": "gnd",
+   "side": "bottom",
+   "anchor": [
+    357.5,
+    882
+   ],
+   "drawn_as": "none",
+   "note": "Supply: no pin glyph, rail, symbol or text. Three downward open source leads (M13 x~193 to y 800, M12 x~357 to y 882, M9 x~571 to y 862) and four open bulk stubs (M14 (438,434), M4 (428,616.5), M11 (477,534.5), M9 (498,768)); anchor = the M12 one. Kept out of the port-side term (details in 'rails')."
+  }
+ ],
+ "rails": [
+  {
+   "net": "Vdd",
+   "drawn_as": "open_stub",
+   "positions": [
+    [
+     357.5,
+     138
+    ],
+    [
+     591,
+     76
+    ],
+    [
+     822.5,
+     97
+    ],
+    [
+     672,
+     290.5
+    ]
+   ],
+   "summary": "top (distributed, unconnected): no rail line, no supply symbol, no text",
+   "note": "Each PMOS source rises to its own open wire end: M5 (x~357, y 138..265), M15 (x~591, y 76..111), M17 (x~823, y 97..142); the three ends are at different heights and are not joined. The bulks of M5, M15 and M17 are wired to their own sources; the M6 bulk has its own open stub to the right (y~290.5, x 596..672)."
+  },
+  {
+   "net": "gnd",
+   "drawn_as": "open_stub",
+   "positions": [
+    [
+     193,
+     800
+    ],
+    [
+     357.5,
+     882
+    ],
+    [
+     571,
+     862
+    ],
+    [
+     438,
+     434
+    ],
+    [
+     428,
+     616.5
+    ],
+    [
+     477,
+     534.5
+    ],
+    [
+     498,
+     768
+    ]
+   ],
+   "summary": "bottom (distributed, unconnected): no rail line, no ground symbol, no text",
+   "note": "Each bottom NMOS source drops to its own open wire end: M13 (x~193, y 745..800), M12 (x~357, y 824..882), M9 (x~571, y 806..862). Bulks: M13 and M12 wired to their own sources; M14 (y~434, x 362..438), M4 (y~616.5, x 362..428), M11 (y~534.5, x 477..553) and M9 (y~768, x 498..564) on separate open stubs."
+  }
+ ],
+ "net_presentation": [],
+ "symmetry": [],
+ "rows": [
+  [
+   "M15"
+  ],
+  [
+   "M17"
+  ],
+  [
+   "M6",
+   "M5"
+  ],
+  [
+   "M14"
+  ],
+  [
+   "M11"
+  ],
+  [
+   "M4"
+  ],
+  [
+   "M13"
+  ],
+  [
+   "M9"
+  ],
+  [
+   "M12"
+  ]
+ ],
+ "columns": [
+  [
+   "M13"
+  ],
+  [
+   "M5",
+   "M14",
+   "M4",
+   "M12"
+  ],
+  [
+   "M15",
+   "M6"
+  ],
+  [
+   "M11",
+   "M9"
+  ],
+  [
+   "M17"
+  ]
+ ],
+ "groups": [
+  {
+   "name": "cmos_inverter",
+   "function": "Din -> Dout inverter on the main column x~357: M5 (PMOS, pch_hvt m=5) over M14 (NMOS, source on net32); shared gate line from the Din stub (riser x~244.5)",
+   "devices": [
+    "M5",
+    "M14"
+   ],
+   "drawn_box": false
+  },
+  {
+   "name": "pullup_switched_resistor",
+   "function": "R_TUP + SS_bar switch of the concept diagram: M15 (sres_pmos, Vdd side) over M6 (ss_bar_sres_pmos switch, Dout side), column x~591 right of the inverter",
+   "devices": [
+    "M15",
+    "M6"
+   ],
+   "drawn_box": false
+  },
+  {
+   "name": "pullup_weak_resistor",
+   "function": "'200K' always-on pull-up: long-channel M17 (lres_pmos, l=4.8u) from Vdd to Dout, far right column x~823",
+   "devices": [
+    "M17"
+   ],
+   "drawn_box": false
+  },
+  {
+   "name": "pulldown_weak_resistor",
+   "function": "'50K' always-on pull-down: long-channel M13 (lres_nmos, l=4.8u) from net32 to gnd, far left column x~193 (fed by the y~524 branch)",
+   "devices": [
+    "M13"
+   ],
+   "drawn_box": false
+  },
+  {
+   "name": "pulldown_switched_resistor",
+   "function": "SS_bar switch + R_TDN of the concept diagram: M4 (ss_bar_sres_nmos switch, net32 side) over M12 (sres_nmos, gnd side), continuing the main column under M14",
+   "devices": [
+    "M4",
+    "M12"
+   ],
+   "drawn_box": false
+  },
+  {
+   "name": "softstart_current_sink",
+   "function": "SS switch + Vb current source of the concept diagram: M11 (ss, net32 side) over M9 (Vb bias, gnd side), lower-right stack x~560..570 with both gates on the right",
+   "devices": [
+    "M11",
+    "M9"
+   ],
+   "drawn_box": false
+  }
+ ],
+ "signal_flow": {
+  "inputs_side": "left: Din enters at (223,300.5) and feeds the M5/M14 gates (riser x~244.5). Control gates end in open stubs: from the left sres_pmos (457,149), lres_pmos (660,180), ss_bar_sres_pmos (540,301), lres_nmos (51,706.5), ss_bar_sres_nmos (285,616.5), sres_nmos (244,789); from the right ss (692,534.5) and Vb (723,768).",
+  "outputs_side": "no output pin: Dout is the main-column node x~357 between M5 and M14 (dot (357.5,382.5)); the bus y~383 carries it right to M6 (x~591) and M17 (x~823)",
+  "direction": "left-to-right",
+  "notes": "Supply stack read top to bottom: Vdd open ends at the top, pull-up devices (M5 on the main column, M15/M6 stack at x~591, M17 at x~823, all gates left), the Dout bus y~383 in the upper middle, M14 under M5, net32 at y~493..524, and the pull-down devices fanning out below it (M13 far left x~193, M4/M12 continuing the main column, M11/M9 at the lower right with gates on the right), gnd open ends at the bottom. The three pull-up branches are ordered left to right inverter, switched resistor, weak resistor and the three pull-down branches weak resistor, switched resistor, soft-start sink, as in the concept diagram Circuit_diagram_gate_driver.PNG except that the 50K pull-down moved from under the inverter to the far left. No mirror symmetry."
+ },
+ "topology_differences": [
+  "The drawing carries no text at all (no instance names, net labels, pin names, sizes or models) and no pin glyphs: ports and supplies are only open wire ends. Every device was mapped by connectivity and polarity (PMOS: gate bubble and inward source arrow; NMOS: outward source arrow), and every open end was given the netlist net of the terminals it reaches (PMOS sources at the top ends = Vdd, NMOS sources at the bottom ends = gnd, gate-only nets = the wrapper's input pins). With that reading every drawn gate/drain/source/bulk connection matches the netlist: 10 drawn MOS = 10 netlist devices (4 PMOS, 6 NMOS); no extra or missing device.",
+  "Unresolvable by connectivity: the two two-high NMOS stacks from net32 to gnd (main column under M14, and lower right with gates on the right) are electrically interchangeable in an unlabelled drawing (both: drain on net32, inner node, source and bulks on gnd, two gate-only open stubs). Assigned main column = M4 (top)/M12 (bottom) and lower right = M11 (top)/M9 (bottom) because (a) the concept diagram orders the pull-down branches 50K, SS_bar+R_TDN, SS+Vb from left to right, (b) every resistor-path control (lres/sres/ss_bar) then enters from the left like the pull-up controls, only ss and Vb from the right, (c) the one odd glyph then falls on the Vb current source, the only device without a pull-up counterpart. The alternative (main column = M11/M9, lower right = M4/M12) would only swap the names of the four gate stubs. Within each stack the order is fixed by connectivity (switch drain on net32 at the top, source on gnd at the bottom).",
+  "Output and supplies are not drawn as ports: Dout has no stub, pin or label (it is the inverter drain node with a bus to M6 and M17); Vdd is three separate upward open source leads plus the open M6 bulk stub; gnd is three separate downward open source leads plus four open bulk stubs. No rail lines, supply or ground symbols.",
+  "Glyph difference not explained by the netlist: M9 is drawn with a different cell whose gate plate and channel are one solid 4-px bar (all other NMOS show a separate gate plate and channel), and its S/D column (x~570) is offset 10 px from the M11 column (x~560), joined by a jog. Our netlist gives M9 as plain 'nmos' (l=60n, w=120n, m=2) like the other NMOS. Conversely the RF-type devices M4/M6 (lr/wr/nr) and the pch_hvt M5 use the standard glyphs.",
+  "Bulks are drawn (4-terminal symbols) and agree with the netlist: M5, M15, M17, M13, M12 bulks wired to their own sources; M6 bulk on an open stub (Vdd); M14, M4, M11, M9 bulks on open stubs (gnd)."
+ ],
+ "confidence_notes": [
+  "Frame 893x958 px (a Cadence-style screen capture: pink symbols, red wires, cyan instance-terminal squares, black grid crosses every ~162 px). Coordinates from pixel classification (solid pink 255,51,153; red wires; cyan squares) and grid crops session-scratch/gdd_z_*.png. MOS centre = midpoint between the gate plate and the channel line (2-px lines 5 px apart; M9: centre of its merged bar), y = middle of the 32-px channel (= gate wire y within 1.5 px). bbox = gate-pin square to S/D-pin squares, top to bottom pin square. Error <= 1.5 px.",
+  "Mapping certainty: M5/M14 (shared Din gate line, polarity), M15/M6 (series pull-up, M15 on the top open end, M6 drain on the Dout bus), M17 (single PMOS Vdd->Dout bus), M13 (single NMOS net32->gnd) are certain under the reading of the open ends. M4/M12 vs M11/M9 is a judgement (see topology_differences): wrong with some probability; swapping the two stacks exchanges their x positions (main column x~334 vs lower right x~584..593) and their gate sides.",
+  "Rows: M6/M5 differ by 10 px (loose row); M15/M17 by 31 px (one pin pitch) and M9/M12 by 21 px are listed as separate rows (more than 1/4 of the 71-px symbol height), although each pair forms a visual tier. Columns: M15/M6 (x 568) and M11/M9 (x 584/592.5) overlap in extent but their S/D columns differ (591 vs 560/570).",
+  "Port sides: the stub direction is in 'stub_points'; 'side' places the open end in the whole drawing (left edge, right edge, top band, or interior between device columns). DF recomputes sides from the anchors.",
+  "net_presentation is empty: every non-rail net is one connected wire (dots at (244.5,300.5), (357.5,382.5), (590.5,382.5), (357.5,493.5), (357.5,524.5)); no dotless crossings occur."
+ ],
+ "provenance": "round 5 review 2: single annotator (Claude subagent) on the official ALIGN-public drawing data/align_pairs/cdb_pm_gate_driver_dldo/Schematic.PNG (the transistor drawing; Circuit_diagram_gate_driver.PNG, the conceptual resistor/switch diagram, was used only as evidence for the stack assignment); device names and kinds from session-scratch/dev/cdb_pm_gate_driver_dldo.json; no second annotator or adjudication"
+}

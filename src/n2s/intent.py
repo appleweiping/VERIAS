@@ -40,6 +40,7 @@ class Intent:
     label_nets: list = field(default_factory=list)
     function: str = ""
     repairs: list = field(default_factory=list)
+    pair_axis: str = "vertical"                         # round 5 (review 2): 'horizontal' for switched-capacitor halves
 
     def group_of(self) -> dict:
         return {d: g["id"] for g in self.groups for d in g["devices"]}
@@ -326,8 +327,11 @@ def _refine_roles_r5(c, it, rails):
     BJT collector/emitter) is an internal node exposed as a pin (DTSA's DIN), not an input -> 'other'; when no port is
     named as an output, ports driven by drains/sources that are neither rails, clocks nor biases are outputs
     (comparator Q / QB)."""
+    from .realize import is_phase_net
     ds = {}
     for d in c.devices:
+        if d.kind in ("nmos", "pmos") and is_phase_net(d.pins.get("g")):
+            continue                  # review 2: a clocked switch passes its input on; it does not drive it
         for r, n in d.pins.items():
             if (d.kind in ("nmos", "pmos") and r in ("d", "s")) or (d.kind in ("npn", "pnp") and r in ("c", "e")):
                 ds[n] = ds.get(n, 0) + 1
@@ -461,6 +465,32 @@ def rule_intent(ctx, conventions: str = "r4") -> Intent:
         if len(pol) == 1:
             flow_up = pol == {"nmos"}
     rank = {"input": 0, "gain": 1, "output": 2}
+    side_out = []
+    if conventions == "r5":
+        # review 2 (official drawings): a stage that ends in the ONE single-ended output is drawn to the right of the
+        # differential stages that drive it (two-stage amplifiers, the unclocked comparator), not stacked on their
+        # axis; a stage with differential outputs (a latch) stays on the shared axis (DTSA, high-speed comparator)
+        outs = [n for n in ports if classify_port(n) == "out" and n not in rails]
+        if len(outs) == 1:
+            drv = {h.stage_of.get(d.name) for d in c.devices if outs[0] in (d.pins.get("d"), d.pins.get("s"))} - {None}
+            def own_input_pair(st, others):
+                """the stage holds a differential input pair of its own: two MOS of one kind with a common non-rail
+                source (tail) whose gates are two different nets driven by the other stages' drains / sources"""
+                driven = {ctx.by[d].pins.get(r) for o in others for d in h.units[o].devices for r in ("d", "s")}
+                mos = [ctx.by[d] for d in h.units[st].devices if ctx.by[d].kind in ("nmos", "pmos")]
+                for i, a in enumerate(mos):
+                    for b in mos[i + 1:]:
+                        if (a.kind == b.kind and a.pins.get("s") == b.pins.get("s") and a.pins.get("s") not in rails
+                                and a.pins.get("g") != b.pins.get("g") and {a.pins.get("g"), b.pins.get("g")} <= driven):
+                            return True
+                return False
+            for ag in it.axis_groups:
+                so = [x for x in ag if x in drv]
+                if (len(so) == 1 and len(ag) >= 2 and h.units[so[0]].role != "input"
+                        and own_input_pair(so[0], [x for x in ag if x != so[0]])):
+                    ag.remove(so[0])
+                    side_out.append(so[0])
+            it.axis_groups = [ag for ag in it.axis_groups if ag] + [[x] for x in side_out]
     for ag in it.axis_groups:
         srt = sorted(ag, key=lambda s: (mean_row(s), s))
         roles = [rank.get(h.units[s].role) for s in ag]
@@ -472,6 +502,11 @@ def rule_intent(ctx, conventions: str = "r4") -> Intent:
     for s in h.stage_ids:
         if h.units[s].role in ("bias", "reference") and core:
             it.relations.append([s, "left_of", core[0]])
+    for so in side_out:                 # the single-ended output stage right of the stages driving it
+        nets_so = {n for d in h.units[so].devices for n in ctx.by[d].pins.values() if n not in rails}
+        for s in h.stage_ids:
+            if s != so and s in core and nets_so & {n for d in h.units[s].devices for n in ctx.by[d].pins.values()}:
+                it.relations.append([so, "right_of", s])
     sig_in = sorted(n for n, r in it.port_roles.items() if r == "signal_in")
     sig_out = sorted(n for n, r in it.port_roles.items() if r == "signal_out")
     if conventions == "r5":
@@ -491,7 +526,33 @@ def rule_intent(ctx, conventions: str = "r4") -> Intent:
         for n in d.pins.values():
             pins[n] = pins.get(n, 0) + 1
     it.label_nets = sorted(n for n, r in it.port_roles.items() if r == "clock" and pins.get(n, 0) >= 2)
+    if conventions == "r5":
+        _sc_conventions(c, it, rails)
     return it
+
+
+def _sc_conventions(c, it, rails):
+    """Round 5 (review 2): a switched-capacitor network around one amplifier glyph (n2s.sc_template) is drawn with its
+    halves mirrored about the HORIZONTAL axis through the amplifier, every signal input entering from the left and
+    every output leaving to the right, clock phases by labels at the switch gates; the stage relations of the
+    transistor-level rules do not apply (the template places the network)."""
+    from .sc_template import detect, phase_label_nets
+    if detect(c, rails, it.port_roles) is None:
+        return
+    it.pair_axis = "horizontal"
+    it.relations = []
+    it.axis_groups = []
+    from .mirror_pairs import detect as mirror_detect
+    by = {d.name: d for d in c.devices}
+    it.pairs = [list(p) for p in mirror_detect(c, rails, it.port_roles)["pairs"]
+                if not any(by[x].kind in ("subckt", "blackbox") for x in p)]   # the halves' mirror partners
+    for n, r in it.port_roles.items():
+        if r == "signal_in":
+            it.port_sides[n] = "left"
+        elif r == "signal_out":
+            it.port_sides[n] = "right"
+    it.label_nets = sorted(set(it.label_nets) | set(phase_label_nets(c)))
+    it.repairs.append("r5: switched-capacitor conventions (horizontal mirror axis, inputs left, outputs right)")
 
 
 __all__ = ["Intent", "validate", "apply_skills", "rule_intent", "ROLES", "RELS", "SIDES"]

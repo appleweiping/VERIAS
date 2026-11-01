@@ -53,6 +53,7 @@ class ProbeConfig:
     port_outward: bool = False        # round 5: port terminals leave their net away from the drawing's centre line
     inv_cols: bool = False            # round 5: CMOS inverters (complementary pair, shared drain and gate) in one column
     glyphs: bool = False              # round 5: gate / amplifier glyphs for kept cells, switch glyphs for phase-gated MOS
+    mirror_face: bool = False         # round 5 (review 2): a current mirror in one row is drawn as a facing pair
     bend_cap: int = 2
     # LLM components (§3.2): read by the ANCHOR arm only
     llm_dir: str = "llm"              # L2: 'llm' | 'zsrc'

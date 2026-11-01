@@ -79,12 +79,19 @@ def detect(c, rails=(), roles=None) -> dict:
                 if y is None:
                     ok = False
                     break
-                s = sigma.get(x, new.get(x))
+                s = sigma.get(x)
+                if s is None and x in new:          # consistent with this option's own new entries: no evidence
+                    if new[x] != y:
+                        ok = False
+                        break
+                    continue
                 if s is not None:
                     if s != y:
                         ok = False
                         break
-                    if x not in weak:
+                    # review 2: only nets mapped BEFORE this option count, and identities learned on the way
+                    # (a clock net mapped to itself) are no evidence of a mirror
+                    if x not in weak and s != x:
                         known += 1
                     continue
                 r = sigma.get(y, new.get(y))

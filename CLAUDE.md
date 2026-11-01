@@ -11,7 +11,10 @@ The user's current request (verbatim in the round-5 handoff) has three parts:
 
 No new baselines and no paper work for now. Experiments run in the cloud session container (the user shut `n2s-seeta3`
 down on 2026-11-01; setup in `refine-logs/round5/HANDOFF.md` §4b), not on the slow local machine. State of round 5:
-`refine-logs/round5/REVIEW_1.md` (causes fixed, per-pair status), deck `results/round5/ALIGN_review_round5_v1.pptx`.
+`refine-logs/round5/REVIEW_1.md` (review 1: components right), `refine-logs/round5/REVIEW_2.md` (review 2, user: "the
+layout must also agree with the official drawings"; annotations of all 39 official drawings in
+`data/align_pairs/annotations/`, layout fidelity DF + gate `scripts/r5_gate.py`), latest deck
+`results/round5/ALIGN_review_round5_v2.pptx`.
 
 ## Previous goal (round 4, set 2026-10-18)
 

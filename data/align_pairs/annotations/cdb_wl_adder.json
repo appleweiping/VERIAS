@@ -1,0 +1,516 @@
+{
+ "circuit": "cdb_wl_adder",
+ "image": "data/align_pairs/cdb_wl_adder/adder_schematic.png",
+ "image_px": [
+  912,
+  958
+ ],
+ "coordinate_convention": "pixels, origin top-left, y grows downward",
+ "devices": [
+  {
+   "drawn_name": null,
+   "netlist_name": "R1",
+   "netlist_kind": "res",
+   "glyph": "resistor",
+   "absorbed_into": null,
+   "center": [
+    414.5,
+    294.5
+   ],
+   "bbox": [
+    404,
+    260,
+    425,
+    329
+   ],
+   "label_side": null,
+   "note": "PMOS gate bias resistor: vertical zigzag (y 276-313) on the column x~414.5; top terminal (414.5,264.5) wired up to the vb_pfet_adder pin (= vbp), bottom terminal (414.5,324.5) on the PMOS gate node n3"
+  },
+  {
+   "drawn_name": null,
+   "netlist_name": "MP1",
+   "netlist_kind": "pmos",
+   "glyph": "mos_transistor",
+   "absorbed_into": null,
+   "center": [
+    466.5,
+    365.5
+   ],
+   "bbox": [
+    452,
+    332,
+    487,
+    397
+   ],
+   "gate_side": "left",
+   "source_toward": "up",
+   "label_side": null,
+   "note": "upper PMOS of the centre column: source (arrow, upper terminal (484.5,334.5)) on the vps pin stub, gate (454.5,364.5, with bubble) on n3 via the stub y~364.5, drain (484.5,394.5) to the MP0 source (n4)"
+  },
+  {
+   "drawn_name": null,
+   "netlist_name": "MP0",
+   "netlist_kind": "pmos",
+   "glyph": "mos_transistor",
+   "absorbed_into": null,
+   "center": [
+    466.5,
+    445.5
+   ],
+   "bbox": [
+    452,
+    412,
+    487,
+    479
+   ],
+   "gate_side": "left",
+   "source_toward": "up",
+   "label_side": null,
+   "note": "lower PMOS: source (arrow, (484.5,414.5)) on n4 from the MP1 drain, gate (454.5,444.5) on n3 (wire y~444.5 from the C1 right terminal), drain (484.5,476.5) down the lead x~484.5 to the vout node y~506.5"
+  },
+  {
+   "drawn_name": null,
+   "netlist_name": "R2",
+   "netlist_kind": "res",
+   "glyph": "resistor",
+   "absorbed_into": null,
+   "center": [
+    594.5,
+    374.5
+   ],
+   "bbox": [
+    584,
+    340,
+    605,
+    409
+   ],
+   "label_side": null,
+   "note": "load resistor: vertical zigzag (y 356-393) on the right column x~594.5; top terminal (594.5,344.5) on the vps bus y~304.5, bottom terminal (594.5,404.5) down to the 4-way vout junction (595.5,505.5)"
+  },
+  {
+   "drawn_name": null,
+   "netlist_name": "C1",
+   "netlist_kind": "cap",
+   "glyph": "capacitor",
+   "absorbed_into": null,
+   "center": [
+    351.5,
+    445.5
+   ],
+   "bbox": [
+    320,
+    434,
+    389,
+    457
+   ],
+   "label_side": null,
+   "note": "upper AC-coupling capacitor, horizontal (straight plate x 346-347 on the vin side, curved plate x 350-357): left terminal (324.5,444.5) on the vin split x~294.5, right terminal (384.5,444.5) on the PMOS gate node n3 (wire y~444.5 to the MP0 gate)"
+  },
+  {
+   "drawn_name": null,
+   "netlist_name": "C0",
+   "netlist_kind": "cap",
+   "glyph": "capacitor",
+   "absorbed_into": null,
+   "center": [
+    351.5,
+    556.5
+   ],
+   "bbox": [
+    320,
+    546,
+    389,
+    567
+   ],
+   "label_side": null,
+   "note": "lower AC-coupling capacitor, same orientation as C1: left terminal (324.5,556.5) on the vin split, right terminal (384.5,556.5) on the NMOS gate node n1 (wire y~556.5 to the MN0 gate)"
+  },
+  {
+   "drawn_name": null,
+   "netlist_name": "MN0",
+   "netlist_kind": "nmos",
+   "glyph": "mos_transistor",
+   "absorbed_into": null,
+   "center": [
+    466.5,
+    555.5
+   ],
+   "bbox": [
+    452,
+    524,
+    487,
+    589
+   ],
+   "gate_side": "left",
+   "source_toward": "down",
+   "label_side": null,
+   "note": "upper NMOS: drain (484.5,526.5) up the lead x~484.5 to the vout node, gate (454.5,556.5) on n1 (wire y~556.5 from the C0 right terminal), source (arrow, (484.5,586.5)) to the MN1 drain (n2)"
+  },
+  {
+   "drawn_name": null,
+   "netlist_name": "MN1",
+   "netlist_kind": "nmos",
+   "glyph": "mos_transistor",
+   "absorbed_into": null,
+   "center": [
+    466.5,
+    635.5
+   ],
+   "bbox": [
+    452,
+    604,
+    487,
+    669
+   ],
+   "gate_side": "left",
+   "source_toward": "down",
+   "label_side": null,
+   "note": "lower NMOS: drain (484.5,606.5) on n2, gate (454.5,636.5) on n1 via the stub y~636.5, source (arrow, (484.5,666.5)) down to the vgnd bus y~706.5 and the vgnd pin"
+  },
+  {
+   "drawn_name": null,
+   "netlist_name": "R0",
+   "netlist_kind": "res",
+   "glyph": "resistor",
+   "absorbed_into": null,
+   "center": [
+    414.5,
+    696.5
+   ],
+   "bbox": [
+    404,
+    662,
+    425,
+    731
+   ],
+   "label_side": null,
+   "note": "NMOS gate bias resistor: vertical zigzag (y 678-715) on the column x~414.5; top terminal (414.5,666.5) on the NMOS gate node n1, bottom terminal (414.5,726.5) wired down to the vb_nfet_adder pin (= vbn)"
+  }
+ ],
+ "abstract_symbols": [],
+ "external_elements": [
+  {
+   "kind": "capacitor",
+   "net": "vout",
+   "nets": [
+    "vout",
+    "vgnd"
+   ],
+   "center": [
+    594.5,
+    594.0
+   ],
+   "bbox": [
+    584,
+    562,
+    605,
+    631
+   ],
+   "note": "Load capacitor drawn inside the cell on the right column x~594.5: top terminal (594.5,566.5) joined by x~594.5 to the 4-way vout junction (595.5,505.5), bottom terminal (594.5,626.5) down to the vgnd bus y~706.5; flat plate y 588-589, curved plate y 594-599. Not a device of adder.sp; corresponds to the testbench Cload1 (vout1-0, c=cload=10f; Netlist.sp parameter cload_adder=10f)."
+  }
+ ],
+ "ports": [
+  {
+   "net": "vin",
+   "side": "left",
+   "anchor": [
+    191.5,
+    505.5
+   ],
+   "drawn_as": "pin_stub",
+   "stub_points": "left",
+   "glyph": "virtuoso_input_pin",
+   "drawn_name": "vin_adder",
+   "note": "Virtuoso input-pin glyph (x 182-201, y 496-515, pointing right into the circuit) at the free left end of the stub y~506.5 (x 202-297) that reaches the vin split junction (294.5,506.5); red text 'vin_adder' at (136.5,506.5) left of the glyph. On the horizontal axis line of the drawing."
+  },
+  {
+   "net": "vout",
+   "side": "right",
+   "anchor": [
+    776.5,
+    505.5
+   ],
+   "drawn_as": "pin_stub",
+   "stub_points": "right",
+   "glyph": "virtuoso_output_pin",
+   "drawn_name": "vout_adder",
+   "note": "Virtuoso output-pin glyph (x 766-787, y 496-515, pointing right, away from the circuit) at the free right end of the wire y~506.5 (x 602-765) from the 4-way vout junction (595.5,505.5); red text 'vout_adder' at (832.5,506.5) right of the glyph. Same horizontal line as the vin pin."
+  },
+  {
+   "net": "vout",
+   "side": "interior",
+   "anchor": [
+    513.5,
+    493.5
+   ],
+   "drawn_as": "text_label",
+   "drawn_name": "vout",
+   "note": "Blue wire-name label 'vout' (x 498-529, y 488-499) just above the output wire y~506.5, right of the stack lead x~484.5: a second, label occurrence of the same port net."
+  },
+  {
+   "net": "vbp",
+   "side": "top",
+   "anchor": [
+    413.5,
+    153.5
+   ],
+   "drawn_as": "pin_stub",
+   "stub_points": "up",
+   "glyph": "virtuoso_input_pin",
+   "drawn_name": "vb_pfet_adder",
+   "note": "Input-pin glyph (x 404-423, y 144-163, pointing down) at the top end of the vertical x~414.5 (y 164-259) into the R1 top terminal; vertical red text 'vb_pfet_adder' (x 404-419, y 28-133) above it. Highest element of the drawing."
+  },
+  {
+   "net": "vbn",
+   "side": "bottom",
+   "anchor": [
+    413.5,
+    817.5
+   ],
+   "drawn_as": "pin_stub",
+   "stub_points": "down",
+   "glyph": "virtuoso_input_pin",
+   "drawn_name": "vb_nfet_adder",
+   "note": "Input-pin glyph (x 404-423, y 808-827, pointing up) at the bottom end of the vertical x~414.5 (y 732-807) from the R0 bottom terminal; vertical red text 'vb_nfet_adder' (x 408-421, y 838-945) below it. Lowest element of the drawing; mirror image of the vbp pin."
+  },
+  {
+   "net": "vps",
+   "side": "top",
+   "anchor": [
+    484.5,
+    273.5
+   ],
+   "drawn_as": "pin_glyph",
+   "stub_points": "up",
+   "glyph": "virtuoso_input_pin",
+   "drawn_name": "vps",
+   "note": "Supply pin: input-pin glyph (x 474-495, y 264-283, pointing down) above the PMOS stack, stub x~484.5 (y 284-331) to the MP1 source terminal with the vps bus junction at y~304.5; vertical red text 'vps' (x 478-489, y 230-255) above it. Drawn like the signal pins; encoded pin_glyph so that, as for the supply entries of the other annotations, the supply is described by 'rails' and kept out of the signal port-side term."
+  },
+  {
+   "net": "vgnd",
+   "side": "bottom",
+   "anchor": [
+    484.5,
+    737.5
+   ],
+   "drawn_as": "pin_glyph",
+   "stub_points": "down",
+   "glyph": "virtuoso_input_pin",
+   "drawn_name": "vgnd",
+   "note": "Ground pin: input-pin glyph (x 474-495, y 728-747, pointing up) below the NMOS stack at the bottom of the lead x~484.5 (y 670-727) from the MN1 source, through the vgnd bus junction y~706.5; vertical red text 'vgnd' (x 478-493, y 760-793) below it. Mirror image of the vps pin about the horizontal axis; encoded pin_glyph like vps."
+  }
+ ],
+ "rails": [
+  {
+   "net": "vps",
+   "drawn_as": "rail_line",
+   "positions": [
+    [
+     484.5,
+     273.5
+    ],
+    [
+     484.5,
+     304.5
+    ],
+    [
+     594.5,
+     304.5
+    ]
+   ],
+   "summary": "top: 'vps' pin glyph above the PMOS stack; its stub x~484.5 runs down to the MP1 source terminal (484.5,334.5) with a junction (484.5,304.5) on a short horizontal bus y~304.5 (x 480-595) that drops at x~594.5 to the R2 top terminal (594.5,344.5). No supply symbol."
+  },
+  {
+   "net": "vgnd",
+   "drawn_as": "rail_line",
+   "positions": [
+    [
+     484.5,
+     737.5
+    ],
+    [
+     484.5,
+     706.5
+    ],
+    [
+     594.5,
+     706.5
+    ]
+   ],
+   "summary": "bottom: MN1 source (484.5,666.5) down the lead x~484.5 to a junction (484.5,706.5) on a short horizontal bus y~706.5 (x 480-595) that rises at x~594.5 to the load-capacitor bottom terminal (594.5,626.5); the lead continues to the 'vgnd' pin glyph (484.5,737.5). Mirror image of the vps bus. No ground symbol."
+  }
+ ],
+ "net_presentation": [
+  {
+   "net": "vin",
+   "style": "wire",
+   "note": "One wire: pin stub y~506.5 (x 202-297) to the split junction (294.5,506.5); vertical x~294.5 (y 444-557) with horizontals y~444.5 and y~556.5 (x 294-319) into the C1 and C0 left terminals. Named only by the pin text 'vin_adder'."
+  },
+  {
+   "net": "vout",
+   "style": "wire_and_label",
+   "note": "One wire: lead x~484.5 (y 480-523) joining the MP0 and MN0 drains; horizontal y~506.5 (x 480-589) to the 4-way junction (595.5,505.5) where R2 comes in from above (x~594.5, y 410-499) and the load capacitor hangs below (y 512-561), then on (x 602-765) to the vout_adder pin. Wire label 'vout' at (513.5,493.5)."
+  },
+  {
+   "net": "n3",
+   "style": "wire",
+   "note": "PMOS gate node: vertical x~414.5 (y 330-449) from the R1 bottom terminal, junction y~364.5 with the stub to the MP1 gate (x 410-451), junction y~444.5 on the wire from the C1 right terminal to the MP0 gate (x 390-451). Unlabelled."
+  },
+  {
+   "net": "n1",
+   "style": "wire",
+   "note": "NMOS gate node: wire y~556.5 (x 390-451) from the C0 right terminal to the MN0 gate, vertical x~414.5 (y 552-661) with a junction y~636.5 (stub to the MN1 gate) down to the R0 top terminal. Unlabelled; mirror image of n3."
+  },
+  {
+   "net": "n4",
+   "style": "wire",
+   "note": "Short lead x~484.5 (y 398-411): MP1 drain to MP0 source. Unlabelled."
+  },
+  {
+   "net": "n2",
+   "style": "wire",
+   "note": "Short lead x~484.5 (y 590-603): MN0 source to MN1 drain. Unlabelled."
+  },
+  {
+   "net": "vbp",
+   "style": "wire",
+   "note": "Vertical x~414.5 (y 164-259) from the vb_pfet_adder pin to the R1 top terminal."
+  },
+  {
+   "net": "vbn",
+   "style": "wire",
+   "note": "Vertical x~414.5 (y 732-807) from the R0 bottom terminal to the vb_nfet_adder pin."
+  }
+ ],
+ "symmetry": [
+  {
+   "axis": "horizontal",
+   "coord": 500.5,
+   "pairs": [
+    [
+     "C1",
+     "C0"
+    ],
+    [
+     "R1",
+     "R0"
+    ]
+   ],
+   "self_symmetric": [],
+   "note": "Complementary mirror: the PMOS half (vbp pin, R1, C1, MP1 over MP0, vps pin and bus) is drawn as the mirror image of the NMOS half (vbn pin, R0, C0, MN1 under MN0, vgnd pin and bus) about the horizontal line through the vin/vout wire. Listed pairs are same-kind matched devices: C1/C0 (cc=48f, midpoint 501.0) and R1/R0 (rb=20K, midpoint 495.5). The P/N partners MP1<->MN1 and MP0<->MN0 (midpoints 500.5, same column, sources pointing away from the axis, gates all left) are complementary devices, not matched pairs, so they are not listed as mirror pairs (same practice as cdb_wl_transimpedance_amplifier and the inverter stacks of the other annotations). Pin pairs vps/vgnd 505.5, vbp/vbn 485.5."
+  }
+ ],
+ "rows": [
+  [
+   "R1"
+  ],
+  [
+   "MP1",
+   "R2"
+  ],
+  [
+   "C1",
+   "MP0"
+  ],
+  [
+   "C0",
+   "MN0"
+  ],
+  [
+   "MN1"
+  ],
+  [
+   "R0"
+  ]
+ ],
+ "columns": [
+  [
+   "C1",
+   "C0"
+  ],
+  [
+   "R1",
+   "R0"
+  ],
+  [
+   "MP1",
+   "MP0",
+   "MN0",
+   "MN1"
+  ],
+  [
+   "R2"
+  ]
+ ],
+ "groups": [
+  {
+   "name": "PMOS stack",
+   "function": "Pull-up half of the complementary amplifier: two series PMOS with a common gate on n3 (the pfet2x cell xI1 of Netlist.sp), MP1 (source vps) over MP0 (drain vout), joined at n4; upper half of the centre column x~466.5.",
+   "devices": [
+    "MP1",
+    "MP0"
+   ],
+   "drawn_box": false
+  },
+  {
+   "name": "NMOS stack",
+   "function": "Pull-down half: two series NMOS with a common gate on n1 (the nfet2x cell xI0), MN0 (drain vout) over MN1 (source vgnd), joined at n2; lower half of the centre column.",
+   "devices": [
+    "MN0",
+    "MN1"
+   ],
+   "drawn_box": false
+  },
+  {
+   "name": "Input coupling capacitors",
+   "function": "C1 and C0 (parameter cc=48f) couple vin onto the PMOS gate node n3 and the NMOS gate node n1; one column x~351.5 right of the vin split, each in the row of the gate it drives (MP0 / MN0).",
+   "devices": [
+    "C1",
+    "C0"
+   ],
+   "drawn_box": false
+  },
+  {
+   "name": "Gate bias resistors",
+   "function": "R1 (vbp to n3) and R0 (vbn to n1), parameter rb=20K, bias the PMOS and NMOS gates from the vb_pfet_adder / vb_nfet_adder pins; one column x~414.5, R1 above the PMOS gate node, R0 below the NMOS gate node.",
+   "devices": [
+    "R1",
+    "R0"
+   ],
+   "drawn_box": false
+  },
+  {
+   "name": "Load resistor",
+   "function": "R2 (rl=500) from vps to vout on the right column x~594.5, beside MP1, above the vout junction (the external load capacitor sits below the junction on the same column).",
+   "devices": [
+    "R2"
+   ],
+   "drawn_box": false
+  }
+ ],
+ "signal_flow": {
+  "inputs_side": "left: the vin_adder pin (191.5,505.5) on the horizontal axis line y~506.5; its stub runs right to the split x~294.5 that feeds C1 (up, y~444.5) and C0 (down, y~556.5)",
+  "outputs_side": "right: the vout_adder pin (776.5,505.5) at the right end of the same horizontal line, fed from the stack output node (484.5,506.5) through the 4-way junction (595.5,505.5) of R2 and the load capacitor",
+  "direction": "left-to-right",
+  "notes": "Complementary (inverter-like) push-pull amplifier drawn as two halves mirrored about the horizontal axis y~500 through the vin/vout line: PMOS half above (vb_pfet_adder pin at the very top, R1, C1, MP1 over MP0, vps pin and bus), NMOS half below (vb_nfet_adder pin at the very bottom, R0, C0, MN0 over MN1, vgnd pin and bus). Columns left to right: vin pin, vin split x~294.5, coupling caps x~351.5, bias-resistor / gate-node column x~414.5, transistor column x~466.5 (leads x~484.5), R2 / load-cap column x~594.5, vout pin. Bias pins enter vertically from the top (vbp) and bottom (vbn), supply from the top (vps) and ground from the bottom (vgnd); signal goes left to right along the axis."
+ },
+ "topology_differences": [
+  "A load capacitor between the output node vout and the vgnd bus (vertical capacitor on the x~594.5 column below the vout junction) is drawn but is not a device of the input netlist (adder.sp); it corresponds to the testbench Cload1 (vout1-0, cload=10f; Netlist.sp parameter cload_adder=10f). Recorded under external_elements.",
+  "Port names differ: drawn pins vin_adder, vout_adder, vb_pfet_adder, vb_nfet_adder vs netlist ports vin, vout, vbp, vbn (vps and vgnd agree). Mapped by connectivity: vb_pfet_adder feeds the resistor on the PMOS gate node (R1, vbp), vb_nfet_adder the resistor on the NMOS gate node (R0, vbn).",
+  "The output node carries two names in the drawing: the wire label 'vout' on the stack-to-junction wire and the pin name 'vout_adder' (one port net vout in the netlist).",
+  "MOS symbols are 3-terminal: bulk connections are not drawn (netlist: MN0/MN1 bulk vgnd, MP0/MP1 bulk vps), so the non-source bulk ties of MN0 (source n2) and MP0 (source n4) are not visible.",
+  "No instance names, no device parameters (l, nfin, nf, r, c) and no internal net names (n1-n4) are shown; all 9 devices were mapped by connectivity. The stacked pairs are drawn as 4 separate transistors (as in adder.sp), not as the nfet2x/pfet2x cells of Netlist.sp.",
+  "No connectivity mismatch: MP1 (S vps, G n3, D n4), MP0 (S n4, G n3, D vout), MN0 (D vout, G n1, S n2), MN1 (D n2, G n1, S vgnd), R1 (vbp-n3), C1 (vin-n3), C0 (vin-n1), R0 (vbn-n1) and R2 (vps-vout) all agree with adder.sp."
+ ],
+ "confidence_notes": [
+  "Coordinates measured from colour masks of the PNG (wires blue (49,166,222), symbols green (0,178,89), terminal squares / pin glyphs / pin names red) and checked on 4x grid crops; lines are 2 px wide, so wire and terminal centres sit at .5 positions; accuracy about +-1 px.",
+  "MOS centre = midpoint between the gate plate (x 464-465) and the channel line (x 468-469), i.e. x 466.5, at the vertical middle of the channel (MP1 y 350-381, MP0 430-461, MN0 540-571, MN1 620-651). bbox = from the gate terminal square (x 452) to the drain/source terminal squares (x 487) and from the upper to the lower terminal square; the PMOS gate bubbles (x 456-465) lie inside. Source = the lead with the arrowhead: upper lead on both PMOS, lower lead on both NMOS. All four gates face left.",
+  "Resistor centre = middle of the zigzag (R1 y 276-313, R2 356-393, R0 678-715, all 22 px wide); capacitor centre = middle of the two plates (horizontal C1/C0: straight plate x 346-347, curved plate x 350-357); bboxes include the red terminal squares.",
+  "Ports are Virtuoso pin glyphs (red pentagons with a green outline) at the free ends of wire stubs, each with its name in red text beside it. The four signal pins are encoded as pin_stub (anchor = glyph centre at the stub end) so the DF port-side term uses them, as in cdb_pm_charge_pump; vps and vgnd, drawn the same way, are encoded as pin_glyph and described in 'rails' (supply/ground kept out of the signal port-side term). Re-encode them as pin_stub if supply pins should count.",
+  "The blue text 'vout' at (513.5,493.5) has the wire colour and sits on the output wire: a wire-name label, recorded as a text_label occurrence of port vout (interior).",
+  "Symmetry: the halves mirror about y~500.5 (transistor columns exactly, C1/C0 at 501.0, R1/R0 at 495.5 because R0 sits 10 px higher than the exact mirror of R1). Only the same-kind pairs C1/C0 and R1/R0 are listed; the complementary MP*/MN* partners are described in the symmetry note but not listed (review 2 adversarial check: removed for consistency with cdb_wl_transimpedance_amplifier).",
+  "Rows use a tolerance of about 1/4 of the 65 px MOS height: MP1 (365.5) with R2 (374.5), C1 (445.5) with MP0 (445.5), C0 (556.5) with MN0 (555.5); R1, MN1 and R0 are alone. Columns: C1/C0 x 351.5, R1/R0 x 414.5, all MOS x 466.5, R2 x 594.5.",
+  "The 4-way junction at (595.5,505.5) is drawn with an olive outline (probably a selection highlight in the screenshot), the other junctions as plain blue squares. The larger white '+' dots every 160 px (e.g. (495,84), (495,244), (175,566)) are major grid markers, not drawing content."
+ ],
+ "provenance": "round 5, review 2: single annotator (Claude subagent), pixel-measured on the official Virtuoso screenshot data/align_pairs/cdb_wl_adder/adder_schematic.png; device names and kinds from session-scratch/dev/cdb_wl_adder.json (input data/align_pairs/inputs/cdb_wl_adder.sp); not adjudicated; adversarial check (round 5 review 2): connectivity mapping, centres, ports re-traced; symmetry pairs reduced to same-kind C1/C0, R1/R0"
+}

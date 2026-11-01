@@ -1,0 +1,508 @@
+{
+ "circuit": "cdb_rf_bandpass_filter",
+ "image": "data/align_pairs/cdb_rf_bandpass_filter/Schematic.jpg",
+ "netlist": "data/align_pairs/inputs/cdb_rf_bandpass_filter.sp",
+ "image_px": [
+  255,
+  274
+ ],
+ "coordinate_convention": "pixels, origin top-left, y grows downward",
+ "devices": [
+  {
+   "drawn_name": null,
+   "netlist_name": "xl4",
+   "netlist_kind": "ind",
+   "glyph": "inductor",
+   "absorbed_into": null,
+   "center": [
+    127,
+    35
+   ],
+   "bbox": [
+    108,
+    29,
+    146,
+    41
+   ],
+   "gate_side": null,
+   "source_toward": null,
+   "label_side": null,
+   "evidence": "Horizontal 3-loop coil at the top centre (loops x 108..146, y 29..41) on the tank's top wire y=35: the left end joins the left tank column x=31 (outp), the right end the right tank column x=223 (outm); its centre tap is the stem x=127 (y 3..28) rising to the tee supply symbol (bar y 1..2, x 112..142) = vdd_bpf0p5. Matches xl4 (p outm, n outp, ct vdd_bpf0p5); its substrate pin b (vss) is not drawn."
+  },
+  {
+   "drawn_name": null,
+   "netlist_name": "xi5",
+   "netlist_kind": "subckt",
+   "glyph": "capacitor",
+   "absorbed_into": "CAPBANK_xi5",
+   "center": [
+    127,
+    60.5
+   ],
+   "bbox": [
+    84,
+    49,
+    170,
+    72
+   ],
+   "gate_side": null,
+   "source_toward": null,
+   "label_side": null,
+   "evidence": "Member of CAPBANK_xi5: the pair of fixed capacitors in series on the wire y=61 between the tank columns (left cap x 84..95 = curved plate x 84..89 bulging right + straight plate x 93..95; right cap x 159..170 = straight plate x 159..161 + curved plate x 165..170; plates y 49..72). The wire is broken at both plate gaps; the mid wire x 95..159 is a floating node. Kept cell capbank_gp_lowC_noLSB_9u_2BITS (pins left=outm, right=outp); switches, code inputs, buffers and bias resistors are abstracted away. Centre = midpoint of the pair (on the axis x=127)."
+  },
+  {
+   "drawn_name": null,
+   "netlist_name": "xc0",
+   "netlist_kind": "cap",
+   "glyph": "varactor",
+   "absorbed_into": null,
+   "center": [
+    91.25,
+    105.5
+   ],
+   "bbox": [
+    77,
+    94,
+    103,
+    117
+   ],
+   "gate_side": null,
+   "source_toward": null,
+   "label_side": null,
+   "evidence": "Left variable capacitor: plates x 88..89 and x 93..95 (y 94..117), diagonal tuning arrow from the filled head (77,94) down-right to (103,117), on the wire y=105.5 between the left tank column (outp) and the unlabelled varactor mid wire x 95..161 (vtune). The dark pixels between the plates at y=106 belong to the arrow, not to the wire (the varactor is not shorted). Matches xc0 (p outp, n vtune); pin b (vss) not drawn."
+  },
+  {
+   "drawn_name": null,
+   "netlist_name": "xc4",
+   "netlist_kind": "cap",
+   "glyph": "varactor",
+   "absorbed_into": null,
+   "center": [
+    164.75,
+    105.5
+   ],
+   "bbox": [
+    150,
+    94,
+    177,
+    117
+   ],
+   "gate_side": null,
+   "source_toward": null,
+   "label_side": null,
+   "evidence": "Right variable capacitor: plates x 161..163 and x 167..168 (y 94..117), tuning arrow (150,94)-(177,117) with the same orientation as the left one (translated copy, head up-left), between the vtune mid wire and the right tank column (outm). Matches xc4 (p outm, n vtune); pin b (vss) not drawn."
+  },
+  {
+   "drawn_name": null,
+   "netlist_name": "xm2",
+   "netlist_kind": "nmos",
+   "glyph": "mos_transistor",
+   "absorbed_into": null,
+   "center": [
+    12.25,
+    190.5
+   ],
+   "bbox": [
+    8,
+    175,
+    31,
+    209
+   ],
+   "gate_side": "left",
+   "source_toward": "down",
+   "label_side": null,
+   "evidence": "Far-left NMOS: gate plate x 8..9 (y 176..205) with an open, unlabelled gate stub y 190..191 x 2..9 ending at the left image edge; channel bar x=16 (y 175..205); S/D column = the left tank column x=31. Upper stub y 175..176 joins the tank column (which ends there): drain = left column. Lower stub y=205 carries the filled source arrow (x 23..31, pointing right, away from the channel) -> x=31 down (y 205..242) to the ground bus: source = vss. x=31 is not drawn between the stubs (y 177..204). Left column + open gate = input device; with left column = outp this is xm2 (d outp, g inm, s vss); its gate stub is the inm input."
+  },
+  {
+   "drawn_name": null,
+   "netlist_name": "xm20",
+   "netlist_kind": "nmos",
+   "glyph": "mos_transistor",
+   "absorbed_into": null,
+   "center": [
+    93.75,
+    190.5
+   ],
+   "bbox": [
+    75,
+    175,
+    98,
+    209
+   ],
+   "gate_side": "right",
+   "source_toward": "down",
+   "label_side": null,
+   "evidence": "Left cross-coupled NMOS: S/D column x=75, channel bar x=90 (y 176..205), gate plate x 97..98 (gate on the right). Upper stub y 175..176 -> x=75 up to y=154 -> horizontal y=154 (x 74..98) whose left end receives the diagonal (74,153)-(31,128) from the left tank column: drain = outp. Gate lead y=190.5 x 97..106 <- diagonal from (156,155) = the node y=154 x 156..180 of the right side (xm19 drain column x=179, diagonal to the right tank column): gate = outm. Source arrow on the lower stub (x 75..83, pointing left, away from the channel) -> x=75 down to the ground bus: source = vss. Unique match xm20 (d outp, g outm, s vss)."
+  },
+  {
+   "drawn_name": null,
+   "netlist_name": "xm19",
+   "netlist_kind": "nmos",
+   "glyph": "mos_transistor",
+   "absorbed_into": null,
+   "center": [
+    160.25,
+    190.5
+   ],
+   "bbox": [
+    156,
+    175,
+    179,
+    209
+   ],
+   "gate_side": "left",
+   "source_toward": "down",
+   "label_side": null,
+   "evidence": "Right cross-coupled NMOS: gate plate x 156..157 (gate on the left), channel bar x=164 (y 175..205), S/D column x=179. Upper stub -> x=179 up to y=154 -> node y=154 x 156..180 -> diagonal (180,153)-(222,128) to the right tank column: drain = outm. Gate lead y=190.5 x 148..157 <- diagonal from (98,155) = left node y=154 (outp): gate = outp. Source arrow on the lower stub (x 171..179, pointing right) -> x=179 down to the ground bus: source = vss. Unique match xm19 (d outm, g outp, s vss). The two cross-coupling diagonals cross at ~(127,174.5) without a junction dot."
+  },
+  {
+   "drawn_name": null,
+   "netlist_name": "xm8",
+   "netlist_kind": "nmos",
+   "glyph": "mos_transistor",
+   "absorbed_into": null,
+   "center": [
+    241.75,
+    190.5
+   ],
+   "bbox": [
+    223,
+    175,
+    246,
+    209
+   ],
+   "gate_side": "right",
+   "source_toward": "down",
+   "label_side": null,
+   "evidence": "Far-right NMOS: S/D column = right tank column x=223, channel bar x=238 (y 175..205), gate plate x 245..246 (gate on the right) with an open, unlabelled gate stub y 190..191 x 245..253 ending at the right image edge. Upper stub joins the right tank column: drain = outm. Source arrow on the lower stub (x 223..231, pointing left) -> x=223 down to the ground bus: source = vss. Mirror of xm2: xm8 (d outm, g inp, s vss); its gate stub is the inp input."
+  }
+ ],
+ "abstract_symbols": [
+  {
+   "id": "CAPBANK_xi5",
+   "kind": "other",
+   "drawn_glyph": "two fixed capacitors in series",
+   "netlist_devices": [
+    "xi5"
+   ],
+   "center": [
+    127,
+    60.5
+   ],
+   "bbox": [
+    84,
+    49,
+    170,
+    72
+   ],
+   "note": "The kept cell instance xi5 (capbank_gp_lowC_noLSB_9u_2BITS: MIM caps xc0..xc3, switches xm0/xm1, bit buffers/inverters m4..m44, res_24K bias resistors xi16..xi19) is drawn as a series pair of fixed capacitors between the tank columns with a floating mid node (switch omitted). Kind 'other' = capacitor bank; single-member abstract symbol as in the sibling annotation cdb_rf_oscillator (CAPBANK_xi11/xi10). The id contains the instance name so that a generator that keeps the cell as one symbol is credited by the abstraction term."
+  }
+ ],
+ "external_elements": [],
+ "ports": [
+  {
+   "net": "inm",
+   "side": "left",
+   "anchor": [
+    2,
+    190.5
+   ],
+   "drawn_as": "pin_stub",
+   "note": "Open, unlabelled gate lead of xm2 (y 190..191, x 2..9), free end at the left image edge. No text; the net identity follows from the left = outp convention (xm2 is the outp-side input device)."
+  },
+  {
+   "net": "inp",
+   "side": "right",
+   "anchor": [
+    253,
+    190.5
+   ],
+   "drawn_as": "pin_stub",
+   "note": "Open, unlabelled gate lead of xm8 (y 190..191, x 245..253), free end at the right image edge. No text."
+  },
+  {
+   "net": "vdd_bpf0p5",
+   "side": "top",
+   "anchor": [
+    127,
+    1.5
+   ],
+   "drawn_as": "none",
+   "note": "Tee supply symbol at the top centre (bar y 1..2, x 112..142) whose stem x=127 (y 3..28) is the inductor centre tap. No text."
+  },
+  {
+   "net": "vss",
+   "side": "bottom",
+   "anchor": [
+    127,
+    266.5
+   ],
+   "drawn_as": "none",
+   "note": "Ground triangle (top bar y=261 x 120..134, apex (127,272)) hanging from the middle of the bottom bus by the stem x=127 (y 243..260). No text."
+  }
+ ],
+ "ports_not_drawn": [
+  {
+   "net": "outp",
+   "note": "The net is drawn (left tank column x=31) but no pin, stub or text marks it as an output."
+  },
+  {
+   "net": "outm",
+   "note": "The net is drawn (right tank column x=223) but no pin, stub or text marks it as an output."
+  },
+  {
+   "net": "vtune",
+   "note": "Drawn only as the unlabelled wire between the two varactors (y=105.5, x 95..161); no pin, no text."
+  },
+  {
+   "net": "vddsw",
+   "note": "Supply pin of the cap-bank buffers; hidden by the fixed-cap abstraction."
+  },
+  {
+   "net": "dig_bpf<3>",
+   "note": "Cap-bank code input; the cap bank is drawn as two fixed caps, no code pins."
+  },
+  {
+   "net": "dig_bpf<2>",
+   "note": "Cap-bank code input; not drawn."
+  },
+  {
+   "net": "dig_bpf<1>",
+   "note": "Cap-bank code input; not drawn."
+  },
+  {
+   "net": "dig_bpf<0>",
+   "note": "Cap-bank code input; not drawn."
+  }
+ ],
+ "rails": [
+  {
+   "net": "vdd_bpf0p5",
+   "drawn_as": "symbol",
+   "glyph": "tee",
+   "positions": [
+    [
+     127,
+     1.5
+    ]
+   ],
+   "summary": "top centre: one tee whose stem (x=127) is the centre tap of the tank inductor; no rail line, no text"
+  },
+  {
+   "net": "vss",
+   "drawn_as": "rail_line",
+   "positions": [
+    [
+     31,
+     242
+    ],
+    [
+     223,
+     242
+    ]
+   ],
+   "summary": "bottom bus y=242 from x=31 to x=223 collecting the sources of all four NMOS (columns x=31, 75, 179, 223); no text"
+  },
+  {
+   "net": "vss",
+   "drawn_as": "symbol",
+   "glyph": "ground_triangle",
+   "positions": [
+    [
+     127,
+     266.5
+    ]
+   ],
+   "summary": "one ground triangle under the middle of the bottom bus (stem x=127)"
+  }
+ ],
+ "net_presentation": [
+  {
+   "net": "outp",
+   "style": "wire",
+   "note": "Left tank column x=31 (y 35..176) joins the inductor left end (wire y=35), the left cap of the cap bank (y=61), the left varactor (y=105.5), the xm2 drain (upper stub y=175.5), the diagonal (31,128)-(74,153) to the node y=154 x 74..98 (xm20 drain column x=75) and from its right end the diagonal (98,155)-(148,190) to the xm19 gate lead. Unlabelled."
+  },
+  {
+   "net": "outm",
+   "style": "wire",
+   "note": "Mirror of outp on the right column x=223: inductor right end, right cap, right varactor, xm8 drain, diagonal (223,128)-(180,153) to the node y=154 x 156..180 (xm19 drain column x=179), diagonal (156,155)-(106,190) to the xm20 gate lead. The two cross-coupling diagonals cross at ~(127,174.5) without a junction. Unlabelled."
+  },
+  {
+   "net": "vtune",
+   "style": "wire",
+   "note": "Only the short wire between the two varactors (y=105.5, x 95..161); not pinned or labelled."
+  },
+  {
+   "net": "inm",
+   "style": "wire",
+   "note": "One open gate stub of xm2 at the left edge (pin stub, unlabelled)."
+  },
+  {
+   "net": "inp",
+   "style": "wire",
+   "note": "One open gate stub of xm8 at the right edge (pin stub, unlabelled)."
+  },
+  {
+   "net": "vddsw",
+   "style": "not_drawn",
+   "note": "Cap-bank supply hidden by the fixed-cap abstraction."
+  },
+  {
+   "net": "dig_bpf<3>",
+   "style": "not_drawn",
+   "note": "Cap-bank code input hidden by the fixed-cap abstraction."
+  },
+  {
+   "net": "dig_bpf<2>",
+   "style": "not_drawn",
+   "note": "Cap-bank code input hidden by the fixed-cap abstraction."
+  },
+  {
+   "net": "dig_bpf<1>",
+   "style": "not_drawn",
+   "note": "Cap-bank code input hidden by the fixed-cap abstraction."
+  },
+  {
+   "net": "dig_bpf<0>",
+   "style": "not_drawn",
+   "note": "Cap-bank code input hidden by the fixed-cap abstraction."
+  }
+ ],
+ "symmetry": [
+  {
+   "axis": "vertical",
+   "coord": 127,
+   "pairs": [
+    [
+     "xm2",
+     "xm8"
+    ],
+    [
+     "xm20",
+     "xm19"
+    ],
+    [
+     "xc0",
+     "xc4"
+    ]
+   ],
+   "self_symmetric": [
+    "xl4",
+    "xi5"
+   ],
+   "pair_axis_px": {
+    "xm2|xm8": 127.0,
+    "xm20|xm19": 127.0,
+    "xc0|xc4": 128.0
+   },
+   "note": "The whole drawing is a left/right mirror image about x=127 (tee stem, inductor, cap-bank pair centre, ground stem and both MOS pairs exactly on it). MOS pairs are on one row (y=190.5) with opposite gate sides: input pair gates outward (xm2 left / xm8 right), cross-coupled pair gates inward (xm20 right / xm19 left). Varactor glyphs are translated copies (both arrows point up-left) but their positions mirror (axis 128); the two fixed caps of the cap bank are mirrored glyphs (curved plates outward)."
+  }
+ ],
+ "rows": [
+  [
+   "xl4"
+  ],
+  [
+   "xi5"
+  ],
+  [
+   "xc0",
+   "xc4"
+  ],
+  [
+   "xm2",
+   "xm20",
+   "xm19",
+   "xm8"
+  ]
+ ],
+ "columns": [
+  [
+   "xm2"
+  ],
+  [
+   "xc0",
+   "xm20"
+  ],
+  [
+   "xl4",
+   "xi5"
+  ],
+  [
+   "xc4",
+   "xm19"
+  ],
+  [
+   "xm8"
+  ]
+ ],
+ "groups": [
+  {
+   "name": "tank_inductor",
+   "devices": [
+    "xl4"
+   ],
+   "drawn_box": false,
+   "function": "centre-tapped LC-tank inductor between outp and outm, centre tap to the vdd_bpf0p5 supply tee; top centre"
+  },
+  {
+   "name": "coarse_tuning_cap_bank",
+   "devices": [
+    "xi5"
+   ],
+   "drawn_box": false,
+   "function": "digitally switched capacitor bank (dig_bpf<3:0>) across the tank, drawn as two fixed series caps; below the inductor"
+  },
+  {
+   "name": "fine_tuning_varactors",
+   "devices": [
+    "xc0",
+    "xc4"
+   ],
+   "drawn_box": false,
+   "function": "MOS varactor pair outp - vtune - outm across the tank; below the cap bank"
+  },
+  {
+   "name": "cross_coupled_pair",
+   "devices": [
+    "xm20",
+    "xm19"
+   ],
+   "drawn_box": false,
+   "function": "negative-gm (Q-enhancement) NMOS cross-coupled pair, gates crossed to the opposite tank node, sources on the ground bus; centre of the transistor row"
+  },
+  {
+   "name": "input_transconductors",
+   "devices": [
+    "xm2",
+    "xm8"
+   ],
+   "drawn_box": false,
+   "function": "differential input gm pair (inm -> outp, inp -> outm), drains on the tank columns, sources on the ground bus; at the two outer ends of the transistor row with the gates facing outward"
+  }
+ ],
+ "signal_flow": {
+  "inputs_side": "left and right edges at transistor height: unlabelled open gate stubs at y=190.5 facing outward (inm at x=2 on the left, inp at x=253 on the right)",
+  "outputs_side": "not marked: the outputs outp/outm are the unlabelled tank columns x=31 (left) and x=223 (right), no pin or text",
+  "direction": "bottom-to-top",
+  "notes": "Symmetric differential LC band-pass (Q-enhanced tank) drawn as a vertical stack between the supply tee (top) and the ground bus (bottom): centre-tapped inductor (y=35) -> cap bank (y=60.5) -> varactors (y=105.5) spanning the two tank columns x=31 / x=223 -> one row of four NMOS (y=190.5): outer input devices, cross-coupled pair in the middle -> ground bus y=242 with one ground symbol. The inputs enter horizontally from both outer edges (outside-in) at the gates; the drain currents go up the tank columns into the LC tank, hence bottom-to-top."
+ },
+ "topology_differences": [
+  "No text anywhere in the drawing (no net, port, instance or value names). Net identities follow from connectivity; the left/right assignment of the differential nets (left tank column = outp, right = outm, hence left input stub = inm, right = inp) is not determined by the drawing and is taken from the sibling figure cdb_rf_oscillator (same figure set and glyphs, VOUT+ on the left tank column). The mirror assignment is equally consistent with the drawing.",
+  "Capacitor bank xi5 (kept cell capbank_gp_lowC_noLSB_9u_2BITS: MIM caps xc0..xc3, switches xm0/xm1, bit buffers/inverters m4..m44, res_24K bias resistors xi16..xi19) is drawn as two fixed capacitors in series between the tank nodes with a floating mid node; switches, buffers and bias resistors are omitted, and the code ports dig_bpf<3:0> and its supply pin vddsw (cell pin vdd) are not drawn (abstract symbol CAPBANK_xi5). The cell's pin 'left' is outm and 'right' is outp, i.e. the drawn left cap (on the outp column) stands for the cell's 'right' half.",
+  "Varactors xc0 (outp-vtune) and xc4 (outm-vtune) are drawn as two variable capacitors in series between the tank nodes; their common node vtune (a port) appears only as the unlabelled wire between them, with no pin. Their third terminal b (vss) is not drawn.",
+  "Tank inductor xl4 is drawn as a centre-tapped coil between outp and outm whose centre tap goes to an unlabelled tee supply symbol (= vdd_bpf0p5); its substrate terminal b (vss) is not drawn.",
+  "MOS symbols are 3-terminal (no bulk); all four NMOS have bulk = vss = source in the netlist, so nothing is lost.",
+  "Ports: inputs inp/inm are unlabelled open gate stubs at the outer edges; outputs outp/outm have no pin or text (only the tank columns); vtune has no pin; the supply vdd_bpf0p5 (tee) and vss (ground triangle) carry no text; vddsw and dig_bpf<3:0> are not drawn.",
+  "No drawn connection contradicts the netlist: xm2 (d outp, g inm stub, s vss), xm20 (d outp, g outm, s vss), xm19 (d outm, g outp, s vss), xm8 (d outm, g inp stub, s vss), xl4 (outp-outm, ct vdd_bpf0p5), varactors (outp/outm - vtune), cap bank (outp-outm) all match under the abstractions above."
+ ],
+ "confidence_notes": [
+  "Frame = native 255x274 JPEG without a border. Coordinates from dark-pixel runs (gray < 160) per row/column, checked on 8x grid crops; error +-1 px.",
+  "MOS centre = midpoint between gate plate and channel bar at the channel middle: channel bars y 175..205, gate plates y 176..205, gate leads y 190..191 -> y=190.5 for all four. bbox spans the S/D column to the gate plate, y 175..209 including the source arrow; the open gate stubs of xm2/xm8 are not included. All four NMOS have the filled arrow on the lower stub pointing away from the channel (source down); the S/D column is not drawn between the two stubs.",
+  "Passive centres = glyph body centres: coil loop extent (inductor), plate midpoint at the wire height (varactors; the bbox includes the tuning arrow), midpoint of the two capacitors (cap-bank symbol).",
+  "Mapping: the drawing has no text and is mirror-symmetric, so outp/outm (and inp/inm) could be swapped without contradicting it. Chosen: left tank column = outp, following the sibling official figure cdb_rf_oscillator (identical glyph set; its left column carries VOUT+ and its left outer device is driven from inm, as xm2 is here). Under this convention every device is unique by connectivity: left column drain + open gate = xm2; left column drain with the gate crossed to the right column = xm20; mirror on the right = xm19, xm8; left varactor = xc0 (outp-vtune), right = xc4. The DF scorer evaluates both global mirror orientations, so the choice only affects DF_strict / port_side_strict.",
+  "Modelling choices (as in cdb_rf_oscillator): (a) the series fixed-cap pair is the kept cell xi5 (single-member abstract symbol, kind 'other'); (b) the tee and ground symbols are listed as ports with drawn_as 'none' and as rails (drawn_as 'symbol'); (c) the open gate stubs are the input ports themselves (xm2/xm8 gates are inm/inp directly, no coupling caps), so they are recorded as pin_stub ports; (d) outp, outm and vtune have no port glyph and are listed under ports_not_drawn.",
+  "Symmetry: both MOS pairs are exactly mirrored about x=127; the varactor pair is mirrored in position (axis 128) but its glyphs are translated copies."
+ ],
+ "provenance": "round-5 review-2 annotation of the official ALIGN figure (single annotator, Claude Opus 5.5 subagent), 2026-11-01; netlist names from data/align_pairs/inputs/cdb_rf_bandpass_filter.sp"
+}

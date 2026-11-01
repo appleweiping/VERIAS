@@ -105,6 +105,10 @@ class Placement:
     placer: str = ""                        # WP-F placer registry name (placers.py sets it)
     fidelity: dict | None = None            # placers.from_drawing slot-mapping fidelity (I5 §5.3)
     src_flips: dict | None = None           # source drawing flips of a mapped foreign drawing
+    # round 5 (review 2): vertical alignment rules of a template placement, applied by realize after the glyph / text
+    # clearances: ("center_between", dev, (a, role), (b, role)) centres dev between two pins; ("pin_to_pin", dev,
+    # role, anchor, anchor_role) puts dev's pin on the anchor pin's height. Empty for every engine placement.
+    align: list = field(default_factory=list)
 
 
 class PlacementBug(RuntimeError):

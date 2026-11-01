@@ -1,0 +1,234 @@
+{
+ "id": "al_cdb_wl_variable_gain_amplifier",
+ "n": 18,
+ "tier": "M",
+ "method": "rules+r5",
+ "mix": "round4-designer",
+ "arm": "rules+r5",
+ "seed_block": 0,
+ "n_stages": 4,
+ "J": 5,
+ "Jp": 5,
+ "G_nr": 0,
+ "X": 5,
+ "Lw": 0,
+ "B": 45,
+ "WL": 10170.0,
+ "area": 1636600,
+ "hard": 0,
+ "K": 5,
+ "S": 25.806600000000003,
+ "verified": true,
+ "rung": 0,
+ "draw_hash": "eea58f75e6700d28",
+ "label_rollbacks": [],
+ "arr_source": "intent_stack",
+ "arr_key": "4d899ac69763093b",
+ "n_blocks": 4,
+ "stage": "move",
+ "pl_hash": "4cef885ff3c0fffc",
+ "labels": [],
+ "n_arr": 25,
+ "n_eval": 24,
+ "n_leafsets": 16,
+ "n_leafspecs": 17,
+ "det_sum": 11.866,
+ "det_max": 1.901,
+ "t_eval_sum": 30.51,
+ "n_computed_engine": 24,
+ "tie_fired": false,
+ "n_tied": 0,
+ "n_tie_set": null,
+ "dir_mirrored": true,
+ "dir_ok": true,
+ "n_refill_dup": 0,
+ "direction_normalization_report": {
+  "requested": true,
+  "applied": true,
+  "electrical_verified": true,
+  "before": {
+   "visual_severe": 0,
+   "visual_warnings": 0,
+   "visual_details": []
+  },
+  "after": {
+   "visual_severe": 0,
+   "visual_warnings": 0,
+   "visual_details": []
+  },
+  "regressions": [],
+  "before_sha256": "eea58f75e6700d28f5ac4632a5b8a74c152b6774e79463a9c48c235fbf187be7",
+  "after_sha256": "706a6e43c38d850aba1ebbe4e053918fc85efe3ae0f8d5122a3860b9eb5de5e8",
+  "reason": "accepted"
+ },
+ "n_refill_short": 0,
+ "n_dup_eval": 0,
+ "pairs_hard_hash": "02f8f2bbadd7",
+ "pairs_soft_hash": "4f53cda18c2b",
+ "n_soft_edits": 0,
+ "t_first_verified": 3.153,
+ "constructive_leaves": 0,
+ "unique_target": 24,
+ "n_unique": 24,
+ "budget_status": "target_reached",
+ "n_attempts": 42,
+ "selected_idx": 21,
+ "selected_source": "move:band",
+ "wall": 56.903,
+ "DCO": {
+  "X": 5,
+  "Lw_sig": 0,
+  "pair_miss": 0,
+  "axis_excess": 1,
+  "side_miss": 1,
+  "rel_miss": 0,
+  "label_wired": 0,
+  "B": 45,
+  "aspect": 0.0,
+  "aspect_raw": 1.755,
+  "DCO": 10.25,
+  "details": {
+   "signal_labels": [],
+   "wired_label_nets": [],
+   "unmirrored_pairs": [],
+   "split_axes": [
+    {
+     "axis_group": [
+      "S1",
+      "S2"
+     ],
+     "n_axes": 2
+    }
+   ],
+   "side_violations": [
+    {
+     "net": "vmirror",
+     "want": "right",
+     "drawn": [
+      "left"
+     ]
+    }
+   ],
+   "relation_violations": []
+  }
+ },
+ "intent_source": "rules",
+ "compile_report": {
+  "n_blocks": 4,
+  "unclaimed_stages": [],
+  "dropped_relations": [],
+  "arrangements": [
+   "intent_stack",
+   "intent_merge",
+   "intent_flat"
+  ],
+  "pair_adds": [],
+  "labels": [],
+  "direction_source": "rules"
+ },
+ "n_intent_unique": 5,
+ "cid": "al_cdb_wl_variable_gain_amplifier",
+ "seed": 0,
+ "wall_job": 56.96,
+ "intent": {
+  "axis_groups": [
+   [
+    "S1",
+    "S2"
+   ]
+  ],
+  "function": "",
+  "ground": [
+   "vgnd"
+  ],
+  "groups": [
+   {
+    "devices": [
+     "MN00",
+     "MN02",
+     "MN04",
+     "MN01",
+     "MN03",
+     "MN05"
+    ],
+    "id": "S1",
+    "name": "input"
+   },
+   {
+    "devices": [
+     "MN14",
+     "MN08",
+     "MN10",
+     "MN09",
+     "MN11",
+     "MN13",
+     "MN15",
+     "MN12"
+    ],
+    "id": "S2",
+    "name": "input"
+   },
+   {
+    "devices": [
+     "MN07",
+     "MN06"
+    ],
+    "id": "S3",
+    "name": "bias"
+   },
+   {
+    "devices": [
+     "R0",
+     "R1"
+    ],
+    "id": "S4",
+    "name": "other"
+   }
+  ],
+  "label_nets": [],
+  "pair_axis": "vertical",
+  "pairs": [
+   [
+    "MN01",
+    "MN03"
+   ],
+   [
+    "MN09",
+    "MN11"
+   ]
+  ],
+  "port_roles": {
+   "s0": "other",
+   "vgnd": "ground",
+   "vin1": "signal_in",
+   "vin2": "signal_in",
+   "vmirror": "signal_out",
+   "vout1": "supply",
+   "vout2": "supply",
+   "vps": "other"
+  },
+  "port_sides": {
+   "vin1": "right",
+   "vin2": "left",
+   "vmirror": "right"
+  },
+  "relations": [
+   [
+    "S1",
+    "above",
+    "S2"
+   ],
+   [
+    "S3",
+    "left_of",
+    "S1"
+   ]
+  ],
+  "repairs": [],
+  "source": "rules",
+  "supply": [
+   "vout1",
+   "vout2"
+  ]
+ }
+}

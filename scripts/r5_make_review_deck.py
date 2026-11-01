@@ -69,8 +69,26 @@ def official_image(rec: dict):
     return autocrop(img)
 
 
-def ours_image(deliv: Path, cid: str):
+TEXT_ROLES = ("legend", "alias", "directives", "header")
+
+
+def ours_image(deliv: Path, cid: str, text_boxes: bool = False):
+    """Our drawing as an image: the delivered drawing re-rendered without its legend / directive text boxes (they stay in
+    the delivered files; on a slide they only shrink the circuit), or the delivered SVG as is (text_boxes=True)."""
     from PIL import Image
+    dr = deliv / f"{cid}.drawio"
+    if dr.exists() and not text_boxes:
+        import cairosvg
+        sys.path[:0] = [str(ROOT / "src")]
+        from n2s.drawio import read_drawio
+        from n2s.render import to_svg
+        sch = read_drawio(dr.read_text(encoding="utf-8"), cid)
+        for k in [k for k, i in sch.insts.items() if i.role in TEXT_ROLES]:
+            del sch.insts[k]
+        import re
+        svg = re.sub(r'stroke-width="([\d.]+)"', lambda m: f'stroke-width="{float(m.group(1)) * 1.7:.2f}"', to_svg(sch))
+        png = cairosvg.svg2png(bytestring=svg.encode(), output_width=2400, background_color="white")   # slide-weight lines
+        return autocrop(Image.open(io.BytesIO(png)))
     svg = deliv / f"{cid}.svg"
     if svg.exists():
         import cairosvg
@@ -127,7 +145,7 @@ def netlist_block(slide, lines, x, y, w, h):
         add_text(slide, x + k * (colw + 0.08), y, colw, h, part, round(size, 1))
 
 
-def status_of(m: dict | None) -> str:
+def status_of(m: dict | None, df: dict | None = None) -> str:
     if m is None:
         return "no drawing"
     if not m.get("presentation_ok", True) or m.get("error"):
@@ -137,6 +155,9 @@ def status_of(m: dict | None) -> str:
             "re-verified from file" if m.get("reverify_verified") else "re-verify FAILED"]
     if m.get("native_netgen") is not None:
         bits.append(f"Netgen {m['native_netgen']}")
+    if df and df.get("current") is not None:      # review 2: layout agreement with the official drawing (DF, 0..1)
+        b = df.get("baseline")
+        bits.append(f"layout DF {df['current']:.2f}" + (f" (round 1: {b:.2f})" if b is not None else ""))
     return " | ".join(bits)
 
 
@@ -148,7 +169,13 @@ def main():
     ap.add_argument("--out", required=True)
     ap.add_argument("--title", default="ALIGN netlist -> schematic: our framework vs. the official drawing")
     ap.add_argument("--ids", default="")
+    ap.add_argument("--df", default="", help="JSON of scripts/r5_layout_fidelity.py --json (current / baseline DF)")
     a = ap.parse_args()
+    dfs = {}
+    if a.df:
+        dj = json.loads(Path(a.df).read_text(encoding="utf-8"))
+        for cid, v in (dj.get("current") or {}).items():
+            dfs[cid] = {"current": (v or {}).get("DF"), "baseline": ((dj.get("baseline") or {}).get(cid) or {}).get("DF")}
     deliv = Path(a.deliverables)
     man = {}
     mp = deliv / "MANIFEST.json"
@@ -167,15 +194,17 @@ def main():
     add_text(s, 0.6, 3.4, 12, 1.6, [
         f"{len(recipes)} pairs from ALIGN-public (commit 8d3cc2e). Each slide: netlist given to the framework (left),",
         "the framework's drawing (middle), the official drawing shipped with ALIGN (right).",
-        "Status line: device count, project certificate on the saved drawing, re-verification from the saved file."],
+        "Status line: device count, project certificate on the saved drawing, re-verification from the saved file,",
+        "and (review 2) layout agreement DF with the official drawing (0..1, from an annotation of the official drawing).",
+        "Our drawings are shown without their legend / directive text boxes (present in the delivered files)."],
         14, font="Arial")
     img_w = (SLIDE_W - 2 * MARGIN - NET_W - 2 * GAP) / 2
     body_h = SLIDE_H - TOP - 0.45
     for k, rec in enumerate(recipes, 1):
         cid = rec["id"]
         s = prs.slides.add_slide(blank)
-        add_text(s, MARGIN, 0.08, 9.0, 0.3, [f"{k}. {cid}"], 15, font="Arial", bold=True)
-        add_text(s, 9.2, 0.12, SLIDE_W - 9.2 - MARGIN, 0.3, [status_of(man.get(cid))], 9, font="Arial",
+        add_text(s, MARGIN, 0.08, 7.2, 0.3, [f"{k}. {cid}"], 15, font="Arial", bold=True)
+        add_text(s, 7.4, 0.12, SLIDE_W - 7.4 - MARGIN, 0.3, [status_of(man.get(cid), dfs.get(cid))], 9, font="Arial",
                  color=(0x33, 0x33, 0x33))
         xs = [MARGIN, MARGIN + NET_W + GAP, MARGIN + NET_W + GAP + img_w + GAP]
         for x, wd, cap in ((xs[0], NET_W, "Netlist (framework input)"), (xs[1], img_w, "Our framework"),

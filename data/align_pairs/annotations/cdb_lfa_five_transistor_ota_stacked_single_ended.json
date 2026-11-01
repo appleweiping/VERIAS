@@ -1,0 +1,673 @@
+{
+ "circuit": "cdb_lfa_five_transistor_ota_stacked_single_ended",
+ "image": "data/align_pairs/cdb_lfa_five_transistor_ota_stacked_single_ended/schematic.PNG",
+ "image_px": [
+  591,
+  721
+ ],
+ "coordinate_convention": "pixels, origin top-left, y grows downward",
+ "devices": [
+  {
+   "drawn_name": "M1",
+   "netlist_name": "m1s",
+   "netlist_kind": "pmos",
+   "glyph": "mos_transistor",
+   "absorbed_into": null,
+   "center": [
+    259,
+    122.5
+   ],
+   "bbox": [
+    233,
+    97,
+    265,
+    144
+   ],
+   "gate_side": "right",
+   "source_toward": "up",
+   "label_side": "left",
+   "label_bbox": [
+    188,
+    93,
+    219,
+    109
+   ],
+   "evidence": "Top-left PMOS: source lead y=102 (arrow into the channel) rises on x=234 to the vdd rail; drain lead y=143 drops on x=234 to the lower PMOS source (net1s); gate plate x=264 on the gate line y=123 (net8). Terminals = netlist m1s (d=net1s, g=net8, s=vdd); the drawn text 'M1' sits beside it (names swapped, see topology_differences)."
+  },
+  {
+   "drawn_name": "M1s",
+   "netlist_name": "m1",
+   "netlist_kind": "pmos",
+   "glyph": "mos_transistor",
+   "absorbed_into": null,
+   "center": [
+    259,
+    193.5
+   ],
+   "bbox": [
+    233,
+    168,
+    265,
+    215
+   ],
+   "gate_side": "right",
+   "source_toward": "up",
+   "label_side": "left",
+   "label_bbox": [
+    177,
+    184,
+    220,
+    200
+   ],
+   "evidence": "Lower-left PMOS: source lead y=173 (arrow) from the stack node x=234 (net1s); drain lead y=214 to x=234, which joins the y=241 jumper to the gate riser x=299 (diode) and continues to the m0 drain; gate wire y=194 to x=299. Terminals = netlist m1 (d=net8, g=net8, s=net1s); drawn text 'M1s'."
+  },
+  {
+   "drawn_name": "M2",
+   "netlist_name": "m2s",
+   "netlist_kind": "pmos",
+   "glyph": "mos_transistor",
+   "absorbed_into": null,
+   "center": [
+    391,
+    122.5
+   ],
+   "bbox": [
+    385,
+    97,
+    417,
+    144
+   ],
+   "gate_side": "left",
+   "source_toward": "up",
+   "label_side": "right",
+   "label_bbox": [
+    436,
+    93,
+    467,
+    109
+   ],
+   "evidence": "Top-right PMOS: source lead y=102 (arrow) rises on x=416 to the vdd rail; drain lead y=143 drops on x=416 to the lower PMOS source (net2s); gate plate x=386 on the gate line y=123. Terminals = netlist m2s (d=net2s, g=net8, s=vdd); drawn text 'M2'."
+  },
+  {
+   "drawn_name": "M2s",
+   "netlist_name": "m2",
+   "netlist_kind": "pmos",
+   "glyph": "mos_transistor",
+   "absorbed_into": null,
+   "center": [
+    391,
+    193.5
+   ],
+   "bbox": [
+    385,
+    168,
+    417,
+    215
+   ],
+   "gate_side": "left",
+   "source_toward": "up",
+   "label_side": "right",
+   "label_bbox": [
+    425,
+    184,
+    468,
+    200
+   ],
+   "evidence": "Lower-right PMOS: source lead y=173 (arrow) from the stack node x=416 (net2s); drain lead y=214 to x=416.5, the vout node (tap y=249 to c1) that continues down to the m3 drain; gate wire y=194 to riser x=360 from the gate line. Terminals = netlist m2 (d=vout, g=net8, s=net2s); drawn text 'M2s'."
+  },
+  {
+   "drawn_name": "M0",
+   "netlist_name": "m0",
+   "netlist_kind": "nmos",
+   "glyph": "mos_transistor",
+   "absorbed_into": null,
+   "center": [
+    209,
+    307
+   ],
+   "bbox": [
+    203,
+    286,
+    236,
+    333
+   ],
+   "gate_side": "left",
+   "source_toward": "down",
+   "label_side": "right",
+   "label_bbox": [
+    253,
+    282,
+    286,
+    298
+   ],
+   "evidence": "Upper-left NMOS: drain lead y=287 to the left branch x=234 (net8); source lead y=327 (arrow out) to x=234 down to the m0s drain (net0s); gate wire y=307 to the riser x=178 of the net17 stub."
+  },
+  {
+   "drawn_name": "M0s",
+   "netlist_name": "m0s",
+   "netlist_kind": "nmos",
+   "glyph": "mos_transistor",
+   "absorbed_into": null,
+   "center": [
+    209,
+    388
+   ],
+   "bbox": [
+    203,
+    367,
+    236,
+    414
+   ],
+   "gate_side": "left",
+   "source_toward": "down",
+   "label_side": "right",
+   "label_bbox": [
+    243,
+    373,
+    286,
+    389
+   ],
+   "evidence": "Lower-left NMOS: drain lead y=368 (net0s); source lead y=408 (arrow) to x=234 down to the tail wire y=441 (net10); gate on the net17 stub y=388."
+  },
+  {
+   "drawn_name": "M3",
+   "netlist_name": "m3",
+   "netlist_kind": "nmos",
+   "glyph": "mos_transistor",
+   "absorbed_into": null,
+   "center": [
+    442,
+    307
+   ],
+   "bbox": [
+    416,
+    286,
+    448,
+    333
+   ],
+   "gate_side": "right",
+   "source_toward": "down",
+   "label_side": "left",
+   "label_bbox": [
+    370,
+    282,
+    401,
+    298
+   ],
+   "evidence": "Upper-right NMOS: drain lead y=287 to the right branch x=416.5 (vout); source lead y=327 (arrow) to x=417 down to the m3s drain (net3s); gate wire y=307 to the riser x=472 of the net15 stub."
+  },
+  {
+   "drawn_name": "M3s",
+   "netlist_name": "m3s",
+   "netlist_kind": "nmos",
+   "glyph": "mos_transistor",
+   "absorbed_into": null,
+   "center": [
+    442,
+    388
+   ],
+   "bbox": [
+    416,
+    367,
+    448,
+    414
+   ],
+   "gate_side": "right",
+   "source_toward": "down",
+   "label_side": "left",
+   "label_bbox": [
+    359,
+    373,
+    402,
+    389
+   ],
+   "evidence": "Lower-right NMOS: drain lead y=368 (net3s); source lead y=408 (arrow) to x=417 down to the tail wire y=441 (net10); gate on the net15 stub y=388."
+  },
+  {
+   "drawn_name": "M4",
+   "netlist_name": "m4",
+   "netlist_kind": "nmos",
+   "glyph": "mos_transistor",
+   "absorbed_into": null,
+   "center": [
+    310,
+    492
+   ],
+   "bbox": [
+    304,
+    471,
+    338,
+    518
+   ],
+   "gate_side": "left",
+   "source_toward": "down",
+   "label_side": "right",
+   "label_bbox": [
+    360,
+    464,
+    392,
+    480
+   ],
+   "evidence": "Tail NMOS: drain lead y=471.5 to x=336 up to the tail wire y=441 (net10); source lead y=512 (arrow) to x=336 down to the m4s drain (net4s); gate plate x=305 on the gate line y=492 (net2)."
+  },
+  {
+   "drawn_name": "M4s",
+   "netlist_name": "m4s",
+   "netlist_kind": "nmos",
+   "glyph": "mos_transistor",
+   "absorbed_into": null,
+   "center": [
+    310,
+    578.5
+   ],
+   "bbox": [
+    304,
+    557,
+    338,
+    605
+   ],
+   "gate_side": "left",
+   "source_toward": "down",
+   "label_side": "right",
+   "label_bbox": [
+    349,
+    555,
+    392,
+    571
+   ],
+   "evidence": "Lower tail NMOS: drain lead y=558 (net4s); source lead y=599 (arrow) to x=337 down to the ground rail y=619; gate wire y=578.5 to the riser x=284 from the gate line y=492 (net2)."
+  },
+  {
+   "drawn_name": "M5",
+   "netlist_name": "m5",
+   "netlist_kind": "nmos",
+   "glyph": "mos_transistor",
+   "absorbed_into": null,
+   "center": [
+    98,
+    492
+   ],
+   "bbox": [
+    71,
+    471,
+    104,
+    518
+   ],
+   "gate_side": "right",
+   "source_toward": "down",
+   "label_side": "left",
+   "label_bbox": [
+    27,
+    458,
+    58,
+    474
+   ],
+   "evidence": "Reference NMOS: drain lead y=471.5 to the far-left wire x=72 from the i5 bottom terminal (net2); source lead y=512 (arrow out, pointing left) to x=72 down to the m5s drain (net5s); gate plate x=103 on the gate line y=492, tied to net2 through the dotless crossing with the riser x=143 (diode)."
+  },
+  {
+   "drawn_name": "M5s",
+   "netlist_name": "m5s",
+   "netlist_kind": "nmos",
+   "glyph": "mos_transistor",
+   "absorbed_into": null,
+   "center": [
+    98,
+    578.5
+   ],
+   "bbox": [
+    71,
+    557,
+    104,
+    605
+   ],
+   "gate_side": "right",
+   "source_toward": "down",
+   "label_side": "left",
+   "label_bbox": [
+    16,
+    549,
+    59,
+    565
+   ],
+   "evidence": "Lower reference NMOS: drain lead y=558 (net5s); source lead y=599 (arrow) to x=72 down to the ground rail; gate wire y=578.5 to the riser x=143 that comes down from the net2 tap y=431."
+  },
+  {
+   "drawn_name": null,
+   "netlist_name": "i5",
+   "netlist_kind": "isrc",
+   "glyph": "current_source",
+   "absorbed_into": null,
+   "center": [
+    72,
+    148
+   ],
+   "bbox": [
+    52,
+    128,
+    93,
+    169
+   ],
+   "gate_side": null,
+   "source_toward": null,
+   "label_side": null,
+   "evidence": "Circle (r~20) with a downward arrow on the far-left wire x=72: top terminal to the vdd rail corner (72,72), bottom terminal down x=72 to the m5 drain (net2). Arrow down = current vdd -> net2, as netlist 'i5 vdd net2'. No name or value text."
+  },
+  {
+   "drawn_name": null,
+   "netlist_name": "c1",
+   "netlist_kind": "cap",
+   "glyph": "capacitor",
+   "absorbed_into": null,
+   "center": [
+    547,
+    268
+   ],
+   "bbox": [
+    531,
+    263,
+    563,
+    273
+   ],
+   "gate_side": null,
+   "source_toward": null,
+   "label_side": null,
+   "evidence": "Horizontal-plate capacitor at the right end of the vout wire y=249 (top plate y=263-265, bottom plate y=271-273, x 531..563); bottom lead x=547 down to its own ground symbol (bars y 319-331). Matches 'c1 vout 0'. No name or value text."
+  }
+ ],
+ "abstract_symbols": [],
+ "external_elements": [],
+ "ports": [
+  {
+   "net": "net17",
+   "side": "left",
+   "anchor": [
+    153,
+    388
+   ],
+   "drawn_as": "pin_stub",
+   "stub_points": "left",
+   "note": "Unlabelled open stub y=387-389 from the m0s gate plate (x=205) left past the gate riser x=178 to its free end x=153. No text."
+  },
+  {
+   "net": "net15",
+   "side": "right",
+   "anchor": [
+    499,
+    388
+   ],
+   "drawn_as": "pin_stub",
+   "stub_points": "right",
+   "note": "Unlabelled open stub y=387-389 from the m3s gate plate (x=446) right past the gate riser x=472 to its free end x=499. No text."
+  },
+  {
+   "net": "vout",
+   "side": "right",
+   "anchor": [
+    547,
+    249
+   ],
+   "drawn_as": "none",
+   "note": "No pin or label. The right-branch node (x=416.5, between the m2 drain and the m3 drain) taps right along y=248-250 to the c1 top-plate lead (x=547); anchor = that end of the wire."
+  },
+  {
+   "net": "vdd",
+   "side": "top",
+   "anchor": [
+    325,
+    32
+   ],
+   "drawn_as": "none",
+   "note": "Tee supply symbol (bar y=31-33, x 304..346; stem x=324-326 down to the rail y=72). No text."
+  }
+ ],
+ "rails": [
+  {
+   "net": "vdd",
+   "drawn_as": "rail_line",
+   "positions": [
+    [
+     71,
+     72
+    ],
+    [
+     417,
+     72
+    ]
+   ],
+   "summary": "top",
+   "note": "One horizontal rail y=71-73, x 71..417. Taps: i5 top terminal (x=72, corner), m1s source (x=234), tee stem (x=325), m2s source (x=416, corner)."
+  },
+  {
+   "net": "vdd",
+   "drawn_as": "symbol",
+   "positions": [
+    [
+     325,
+     32
+    ]
+   ],
+   "summary": "top",
+   "note": "Tee supply symbol on the symmetry axis x=325; no 'vdd' text anywhere."
+  },
+  {
+   "net": "0",
+   "drawn_as": "rail_line",
+   "positions": [
+    [
+     71,
+     619
+    ],
+    [
+     338,
+     619
+    ]
+   ],
+   "summary": "bottom",
+   "note": "One horizontal rail y=618-620, x 71..338. Taps: m5s source (x=72, corner), ground stem (x=205.5), m4s source (x=337, corner)."
+  },
+  {
+   "net": "0",
+   "drawn_as": "symbol",
+   "positions": [
+    [
+     205.5,
+     670
+    ],
+    [
+     547,
+     325
+    ]
+   ],
+   "summary": "bottom; plus one at the right under c1",
+   "note": "Two 3-bar ground symbols, no text: (1) below the rail (stem x=205-206, y 618..666; bars y 664-676); (2) a separate one at the c1 bottom lead (bars y 319-331, x 531..563), not wired to the rail."
+  }
+ ],
+ "net_presentation": [
+  {
+   "net": "net2",
+   "style": "wire",
+   "note": "Fully wired, never labelled (listed only because one crossing must be read as a junction). i5 bottom terminal -> x=72 down to the m5 drain lead (y=471.5); tap (72,431) -> y=431 right to x=143 -> riser x=143 down to the m5s gate (y=578.5). The m5/m4 gate line y=492 (x 102..306) crosses that riser at the dotless 4-way crossing (143,492), which must be a junction (m5 diode connection, gates of m5/m4/m4s on net2); riser x=284 (y 492..579) ties the m4s gate."
+  }
+ ],
+ "symmetry": [
+  {
+   "axis": "vertical",
+   "coord": 325,
+   "pairs": [
+    [
+     "m1s",
+     "m2s"
+    ],
+    [
+     "m1",
+     "m2"
+    ],
+    [
+     "m0",
+     "m3"
+    ],
+    [
+     "m0s",
+     "m3s"
+    ]
+   ],
+   "self_symmetric": [
+    "m4",
+    "m4s"
+   ],
+   "note": "Axis from the vdd tee stem (x=324-326), the branch wires x=234 / x=416.5 (mid 325.25) and the pair centre midpoints (259/391 -> 325, 209/442 -> 325.5). Gate sides are opposite in every pair (PMOS gates face inward, NMOS input gates face outward). m4/m4s (tail) are not mirrored (gate left): the glyph spans x 304..338 across the axis (bbox centre 321), the MOS centre is 15 px left of it."
+  },
+  {
+   "axis": "vertical",
+   "coord": 204,
+   "pairs": [
+    [
+     "m5",
+     "m4"
+    ],
+    [
+     "m5s",
+     "m4s"
+    ]
+   ],
+   "self_symmetric": [],
+   "note": "NMOS current mirror drawn facing itself: m5/m5s gates right, m4/m4s gates left on the shared gate line y=492 / gate wires y=578.5; S/D columns x=72 and x=336.5 (mid 204.25); centres 98/310 (mid 204); the ground stem x=205.5 sits on this axis."
+  }
+ ],
+ "rows": [
+  [
+   "m1s",
+   "m2s"
+  ],
+  [
+   "i5"
+  ],
+  [
+   "m1",
+   "m2"
+  ],
+  [
+   "c1"
+  ],
+  [
+   "m0",
+   "m3"
+  ],
+  [
+   "m0s",
+   "m3s"
+  ],
+  [
+   "m5",
+   "m4"
+  ],
+  [
+   "m5s",
+   "m4s"
+  ]
+ ],
+ "columns": [
+  [
+   "i5"
+  ],
+  [
+   "m5",
+   "m5s"
+  ],
+  [
+   "m0",
+   "m0s"
+  ],
+  [
+   "m1s",
+   "m1"
+  ],
+  [
+   "m4",
+   "m4s"
+  ],
+  [
+   "m2s",
+   "m2"
+  ],
+  [
+   "m3",
+   "m3s"
+  ],
+  [
+   "c1"
+  ]
+ ],
+ "groups": [
+  {
+   "name": "pmos_load_mirror",
+   "function": "Stacked PMOS current-mirror load: diode stack m1s/m1 (m1 drain = net8 = all four gates) mirrored to the output stack m2s/m2 that drives vout.",
+   "devices": [
+    "m1s",
+    "m1",
+    "m2s",
+    "m2"
+   ],
+   "drawn_box": false
+  },
+  {
+   "name": "input_pair",
+   "function": "Stacked NMOS differential input pair: m0/m0s gated by net17 (left branch, drain net8) and m3/m3s gated by net15 (right branch, drain vout), sources on the tail net10.",
+   "devices": [
+    "m0",
+    "m0s",
+    "m3",
+    "m3s"
+   ],
+   "drawn_box": false
+  },
+  {
+   "name": "tail_current_source",
+   "function": "Stacked NMOS tail source on net2, sinking net10.",
+   "devices": [
+    "m4",
+    "m4s"
+   ],
+   "drawn_box": false
+  },
+  {
+   "name": "bias_reference",
+   "function": "Reference current i5 (vdd -> net2) into the diode-connected NMOS stack m5/m5s that sets net2 for the tail mirror.",
+   "devices": [
+    "i5",
+    "m5",
+    "m5s"
+   ],
+   "drawn_box": false
+  },
+  {
+   "name": "output_load",
+   "function": "Load capacitor c1 from vout to ground.",
+   "devices": [
+    "c1"
+   ],
+   "drawn_box": false
+  }
+ ],
+ "signal_flow": {
+  "inputs_side": "left and right flanks at mid-height: net17 enters m0/m0s from the left (stub free end (153,388)), net15 enters m3/m3s from the right (stub free end (499,388)); the i5 reference hangs from the vdd rail at the far left (x=72)",
+  "outputs_side": "right: vout leaves the right branch (x=416.5) at y=249 and runs right to the load capacitor c1 (x=547), which has its own ground symbol",
+  "direction": "bottom_to_top for the OTA core (tail at the bottom, input pair in the middle, PMOS mirror load on top, vdd rail above, ground rail below); bias left_to_right (i5/m5 reference at the bottom-left, gate line y=492 to the tail m4/m4s)",
+  "notes": "Mirror-symmetric OTA core about x=325 (tee on the axis): left branch x=234 (m1s, m1, m0, m0s), right branch x=416.5 (m2s, m2, m3, m3s), tail wire y=441 to m4/m4s just left of the axis. Bias generation in the left strip (i5 on x=72 above m5/m5s); m5/m4 face each other about x=204 on the bottom two rows. No net or port names are drawn; only device names."
+ },
+ "topology_differences": [
+  "Drawn PMOS names are swapped relative to the netlist roles: the top-left PMOS labelled 'M1' has its source (arrow) on the vdd rail and its drain on the stack node, i.e. netlist m1s (d=net1s, g=net8, s=vdd); the PMOS below it labelled 'M1s' has its drain on net8 (diode), i.e. netlist m1 (d=net8, s=net1s). Likewise 'M2' (top-right, source on vdd) = m2s and 'M2s' (drain on vout) = m2. The designer names the lower device of every stack 's' (also for PMOS), the ALIGN netlist names the rail-side device 's'. Mapped by connectivity (m1/m1s and m2/m2s have equal size, nfin=100, so the swap is electrically neutral). NMOS labels M0/M0s, M3/M3s, M4/M4s, M5/M5s match the netlist roles.",
+  "Bulk terminals are not drawn (3-terminal glyphs, polarity from the source arrow); netlist bulks are 0 for all NMOS and vdd for all PMOS.",
+  "No net or port names are drawn: vdd only as a tee symbol over the top rail, ground '0' as two ground symbols (main rail, and a separate one under c1), net17/net15 as unlabelled open gate stubs, vout as an unlabelled wire to c1. Internal nets net2, net8, net10, net0s/net1s/net2s/net3s/net4s/net5s are plain wires.",
+  "Testbench stimulus sources v0 (vdd supply), v1 (net17) and v2 (net15) of the source netlist are not drawn (also removed from our input); the bias source i5 and load capacitor c1 are drawn (no name or value text) and are devices of our input.",
+  "The drawing joins the m5 gate line (y=492) and the net2 riser (x=143) at a 4-way crossing without a junction dot; it must be a junction for the m5 diode connection of the netlist (d=g=net2)."
+ ],
+ "confidence_notes": [
+  "Frame = native 591x721 RGBA PNG (transparent background, composited on white). Coordinates measured from dark-pixel runs (gray < 128) and connected components, checked on 4x grid crops (session-scratch/cdb_lfa_five_transistor_ota_stacked_single_ended_z1..z5.png); estimated error <= 1 px on centres, <= 2 px on bbox edges.",
+  "MOS centre = midpoint between the gate plate and the channel bar (e.g. m1s plate x=263-265, bar x=253-255 -> 259), y = channel midpoint (bars span 42-44 px). bbox spans gate plate to the S/D column (leads end on the branch wire) and includes the source-arrow wings. i5 centre = circle centre (circle x 52..92, y 128..168); c1 centre = midpoint of its two plates.",
+  "Device mapping is unique by connectivity (all 14 devices drawn once): left PMOS stack on the diode node net8 (gate riser x=299 joins the y=241 jumper to the left branch), right PMOS stack and m3 drain on the vout node (tap y=249 to c1), m0/m0s gates on the left stub (net17), m3/m3s on the right stub (net15), m4 drain on the tail wire y=441, m5 drain on the i5 wire x=72. Only the PMOS drawn names disagree with the netlist roles (see topology_differences).",
+  "Columns follow the centre rule: the left branch wire x=234 is shared by the PMOS stack m1s/m1 (centre x=259, gate right) and the input devices m0/m0s (x=209, gate left) - centres 50 px apart, so separate columns; same for x=416.5 (m2s/m2 at 391, m3/m3s at 442). i5 sits on the m5/m5s S/D wire x=72 (m5 centre x=98). Rows are exact (pair members share y to the pixel).",
+  "m4/m4s are listed as self-symmetric on the x=325 axis because the tail glyph straddles it (bbox x 304..338) under the centred tail wire; by the MOS-centre convention they lie 15 px left of the axis (not mirrored)."
+ ],
+ "provenance": "round-5 review-2 annotation of the official ALIGN figure (single annotator, Claude Opus 5.5 subagent), 2026-11-01; netlist names from data/align_pairs/inputs/cdb_lfa_five_transistor_ota_stacked_single_ended.sp; no second annotator or adjudication"
+}

@@ -1,0 +1,1073 @@
+{
+ "circuit": "cdb_wl_double_tail_sense_amplifier",
+ "image": "data/align_pairs/cdb_wl_double_tail_sense_amplifier/double_tail_sense_amplifier_schematic.png",
+ "image_px": [
+  756,
+  978
+ ],
+ "coordinate_convention": "pixels, origin top-left, y grows downward",
+ "devices": [
+  {
+   "drawn_name": null,
+   "netlist_name": "MP1",
+   "netlist_kind": "pmos",
+   "glyph": "mos_transistor",
+   "absorbed_into": null,
+   "center": [
+    381.5,
+    109.0
+   ],
+   "bbox": [
+    372,
+    62,
+    399,
+    155
+   ],
+   "gate_side": "left",
+   "source_toward": "up",
+   "label_side": null,
+   "drawn_symbols": 2,
+   "drawn_parts": [
+    {
+     "center": [
+      381.5,
+      82.5
+     ],
+     "bbox": [
+      372,
+      62,
+      399,
+      101
+     ],
+     "terminals": {
+      "top": "vps",
+      "bottom": "mid_MP1 (drawn-only stack node)",
+      "gate": "clkb",
+      "bulk": "vps"
+     },
+     "arrow_terminal": "top"
+    },
+    {
+     "center": [
+      381.5,
+      135.5
+     ],
+     "bbox": [
+      372,
+      116,
+      399,
+      155
+     ],
+     "terminals": {
+      "top": "mid_MP1 (drawn-only stack node)",
+      "bottom": "net8",
+      "gate": "clkb",
+      "bulk": "vps"
+     },
+     "arrow_terminal": "top"
+    }
+   ],
+   "note": "Drawn as TWO series PMOS symbols (4-terminal, gate pin left, bulk pin on the D/S-lead side) with common gate and common bulk; centre = midpoint of the two halves (gate-plate/channel midpoint at the gate-pin height), bbox = union of both symbols incl. terminal squares. Second-stage clocked PMOS header at the very top centre: upper half source pin (391.5,64.5) on the vps pin stub, lower half drain pin (391.5,153.5) down x~390.5 to the net8 wire y~170.5; both gate pins on the clkb pin wire (y~82.5, branch x~350.5 to y~136.5); both bulk pins on x~414.5 to the vps wire y~52.5. D/S lead line x=391.5 lies on the mirror axis, the symbol body 10 px left of it (gate faces left)."
+  },
+  {
+   "drawn_name": null,
+   "netlist_name": "xI2/xI1/MP1",
+   "netlist_kind": "pmos",
+   "glyph": "mos_transistor",
+   "absorbed_into": null,
+   "center": [
+    336.5,
+    225.0
+   ],
+   "bbox": [
+    318,
+    182,
+    345,
+    269
+   ],
+   "gate_side": "right",
+   "source_toward": "up",
+   "label_side": null,
+   "drawn_symbols": 2,
+   "drawn_parts": [
+    {
+     "center": [
+      336.5,
+      201.5
+     ],
+     "bbox": [
+      318,
+      182,
+      345,
+      221
+     ],
+     "terminals": {
+      "top": "net8",
+      "bottom": "mid_xI2/xI1/MP1 (drawn-only stack node)",
+      "gate": "out2",
+      "bulk": "net8"
+     },
+     "arrow_terminal": "top"
+    },
+    {
+     "center": [
+      336.5,
+      248.5
+     ],
+     "bbox": [
+      318,
+      230,
+      345,
+      269
+     ],
+     "terminals": {
+      "top": "mid_xI2/xI1/MP1 (drawn-only stack node)",
+      "bottom": "out1",
+      "gate": "out2",
+      "bulk": "net8"
+     },
+     "arrow_terminal": "top"
+    }
+   ],
+   "note": "Drawn as TWO series PMOS symbols (4-terminal, gate pin right, bulk pin on the D/S-lead side) with common gate and common bulk; centre = midpoint of the two halves (gate-plate/channel midpoint at the gate-pin height), bbox = union of both symbols incl. terminal squares. Left cross-coupled PMOS of the latch (xI2/xI1): upper half source pin (325.5,183.5) on net8 (wire y~170.5), lower half drain pin (325.5,266.5) on the out1 lead x~326.5; both gates (343.5,201.5)/(343.5,248.5) on x~356.5, which runs to y~266.5 and over x~420.5 to the out2 line y~290.5; bulks (319.5,201.5)/(319.5,248.5) on x~302.5 to net8."
+  },
+  {
+   "drawn_name": null,
+   "netlist_name": "xI2/xI1/MP0",
+   "netlist_kind": "pmos",
+   "glyph": "mos_transistor",
+   "absorbed_into": null,
+   "center": [
+    446.5,
+    225.0
+   ],
+   "bbox": [
+    438,
+    182,
+    465,
+    269
+   ],
+   "gate_side": "left",
+   "source_toward": "up",
+   "label_side": null,
+   "drawn_symbols": 2,
+   "drawn_parts": [
+    {
+     "center": [
+      446.5,
+      201.5
+     ],
+     "bbox": [
+      438,
+      182,
+      465,
+      221
+     ],
+     "terminals": {
+      "top": "net8",
+      "bottom": "mid_xI2/xI1/MP0 (drawn-only stack node)",
+      "gate": "out1",
+      "bulk": "net8"
+     },
+     "arrow_terminal": "top"
+    },
+    {
+     "center": [
+      446.5,
+      248.5
+     ],
+     "bbox": [
+      438,
+      230,
+      465,
+      269
+     ],
+     "terminals": {
+      "top": "mid_xI2/xI1/MP0 (drawn-only stack node)",
+      "bottom": "out2",
+      "gate": "out1",
+      "bulk": "net8"
+     },
+     "arrow_terminal": "top"
+    }
+   ],
+   "note": "Drawn as TWO series PMOS symbols (4-terminal, gate pin left, bulk pin on the D/S-lead side) with common gate and common bulk; centre = midpoint of the two halves (gate-plate/channel midpoint at the gate-pin height), bbox = union of both symbols incl. terminal squares. Right cross-coupled PMOS of the latch (mirror of xI2/xI1/MP1): source net8, drain pin (457.5,266.5) on the out2 lead x~456.5; gates (439.5,201.5)/(439.5,248.5) on x~420.5 / y~248.5 to x~374.5 down to the out1 line y~290.5; bulks on x~480.5 to net8."
+  },
+  {
+   "drawn_name": null,
+   "netlist_name": "MN1",
+   "netlist_kind": "nmos",
+   "glyph": "mos_transistor",
+   "absorbed_into": null,
+   "center": [
+    268.5,
+    367.5
+   ],
+   "bbox": [
+    260,
+    318,
+    287,
+    417
+   ],
+   "gate_side": "left",
+   "source_toward": "down",
+   "label_side": null,
+   "drawn_symbols": 2,
+   "drawn_parts": [
+    {
+     "center": [
+      268.5,
+      337.5
+     ],
+     "bbox": [
+      260,
+      318,
+      287,
+      357
+     ],
+     "terminals": {
+      "top": "out1",
+      "bottom": "mid_MN1 (drawn-only stack node)",
+      "gate": "n1",
+      "bulk": "vgnd"
+     },
+     "arrow_terminal": "bottom"
+    },
+    {
+     "center": [
+      268.5,
+      397.5
+     ],
+     "bbox": [
+      260,
+      378,
+      287,
+      417
+     ],
+     "terminals": {
+      "top": "mid_MN1 (drawn-only stack node)",
+      "bottom": "vgnd",
+      "gate": "n1",
+      "bulk": "vgnd"
+     },
+     "arrow_terminal": "bottom"
+    }
+   ],
+   "note": "Drawn as TWO series NMOS symbols (4-terminal, gate pin left, bulk pin on the D/S-lead side) with common gate and common bulk; centre = midpoint of the two halves (gate-plate/channel midpoint at the gate-pin height), bbox = union of both symbols incl. terminal squares. Left outer NMOS of the second-stage row (n1-gated pull-down on out1): upper half drain pin (278.5,319.5) on x~278.5 up to the out1 line y~290.5; lower half source pin (278.5,415.5) on the vgnd wire y~450.5; gates (261.5,337.5)/(261.5,397.5) on the n1 vertical x~230.5; bulks (284.5,337.5)/(284.5,397.5) on the short wires y~338.5 / y~396.5 shared with the xI2/xI0/MN1 bulks, joined by x~302.5 and dropped by x~296.5 to the vgnd wire y~450.5."
+  },
+  {
+   "drawn_name": null,
+   "netlist_name": "xI2/xI0/MN1",
+   "netlist_kind": "nmos",
+   "glyph": "mos_transistor",
+   "absorbed_into": null,
+   "center": [
+    336.5,
+    367.5
+   ],
+   "bbox": [
+    318,
+    318,
+    345,
+    417
+   ],
+   "gate_side": "right",
+   "source_toward": "down",
+   "label_side": null,
+   "drawn_symbols": 2,
+   "drawn_parts": [
+    {
+     "center": [
+      336.5,
+      337.5
+     ],
+     "bbox": [
+      318,
+      318,
+      345,
+      357
+     ],
+     "terminals": {
+      "top": "out1",
+      "bottom": "mid_xI2/xI0/MN1 (drawn-only stack node)",
+      "gate": "out2",
+      "bulk": "vgnd"
+     },
+     "arrow_terminal": "bottom"
+    },
+    {
+     "center": [
+      336.5,
+      397.5
+     ],
+     "bbox": [
+      318,
+      378,
+      345,
+      417
+     ],
+     "terminals": {
+      "top": "mid_xI2/xI0/MN1 (drawn-only stack node)",
+      "bottom": "vgnd",
+      "gate": "out2",
+      "bulk": "vgnd"
+     },
+     "arrow_terminal": "bottom"
+    }
+   ],
+   "note": "Drawn as TWO series NMOS symbols (4-terminal, gate pin right, bulk pin on the D/S-lead side) with common gate and common bulk; centre = midpoint of the two halves (gate-plate/channel midpoint at the gate-pin height), bbox = union of both symbols incl. terminal squares. Left cross-coupled NMOS of the latch (xI2/xI0): drain pin (325.5,319.5) on the out1 lead x~326.5 (below the junction marker (325.5,289.5)); source pin (325.5,415.5) on y~450.5 (vgnd); gates (343.5,337.5)/(343.5,397.5) via y~338.5 / x~368.5 / x~408.5 / y~308.5 to the out2 lead x~456.5; bulks (319.5,337.5)/(319.5,397.5) on y~338.5 / y~396.5 (shared with MN1), x~302.5 and x~296.5 to y~450.5."
+  },
+  {
+   "drawn_name": null,
+   "netlist_name": "xI2/xI0/MN0",
+   "netlist_kind": "nmos",
+   "glyph": "mos_transistor",
+   "absorbed_into": null,
+   "center": [
+    446.5,
+    367.5
+   ],
+   "bbox": [
+    438,
+    318,
+    465,
+    417
+   ],
+   "gate_side": "left",
+   "source_toward": "down",
+   "label_side": null,
+   "drawn_symbols": 2,
+   "drawn_parts": [
+    {
+     "center": [
+      446.5,
+      337.5
+     ],
+     "bbox": [
+      438,
+      318,
+      465,
+      357
+     ],
+     "terminals": {
+      "top": "out2",
+      "bottom": "mid_xI2/xI0/MN0 (drawn-only stack node)",
+      "gate": "out1",
+      "bulk": "vgnd"
+     },
+     "arrow_terminal": "bottom"
+    },
+    {
+     "center": [
+      446.5,
+      397.5
+     ],
+     "bbox": [
+      438,
+      378,
+      465,
+      417
+     ],
+     "terminals": {
+      "top": "mid_xI2/xI0/MN0 (drawn-only stack node)",
+      "bottom": "vgnd",
+      "gate": "out1",
+      "bulk": "vgnd"
+     },
+     "arrow_terminal": "bottom"
+    }
+   ],
+   "note": "Drawn as TWO series NMOS symbols (4-terminal, gate pin left, bulk pin on the D/S-lead side) with common gate and common bulk; centre = midpoint of the two halves (gate-plate/channel midpoint at the gate-pin height), bbox = union of both symbols incl. terminal squares. Right cross-coupled NMOS of the latch: drain pin (457.5,319.5) on the out2 lead x~456.5; source to vgnd (y~450.5); gates (439.5,337.5)/(439.5,397.5) via x~426.5 / x~414.5 / y~320.5 / x~362.5 / y~302.5 to the out1 lead x~326.5; bulks (463.5,337.5)/(463.5,397.5) on y~338.5 / y~396.5 (shared with MN2), x~474.5 and x~492.5 to y~450.5."
+  },
+  {
+   "drawn_name": null,
+   "netlist_name": "MN2",
+   "netlist_kind": "nmos",
+   "glyph": "mos_transistor",
+   "absorbed_into": null,
+   "center": [
+    520.5,
+    367.5
+   ],
+   "bbox": [
+    502,
+    318,
+    529,
+    417
+   ],
+   "gate_side": "right",
+   "source_toward": "down",
+   "label_side": null,
+   "drawn_symbols": 2,
+   "drawn_parts": [
+    {
+     "center": [
+      520.5,
+      337.5
+     ],
+     "bbox": [
+      502,
+      318,
+      529,
+      357
+     ],
+     "terminals": {
+      "top": "out2",
+      "bottom": "mid_MN2 (drawn-only stack node)",
+      "gate": "n2",
+      "bulk": "vgnd"
+     },
+     "arrow_terminal": "bottom"
+    },
+    {
+     "center": [
+      520.5,
+      397.5
+     ],
+     "bbox": [
+      502,
+      378,
+      529,
+      417
+     ],
+     "terminals": {
+      "top": "mid_MN2 (drawn-only stack node)",
+      "bottom": "vgnd",
+      "gate": "n2",
+      "bulk": "vgnd"
+     },
+     "arrow_terminal": "bottom"
+    }
+   ],
+   "note": "Drawn as TWO series NMOS symbols (4-terminal, gate pin right, bulk pin on the D/S-lead side) with common gate and common bulk; centre = midpoint of the two halves (gate-plate/channel midpoint at the gate-pin height), bbox = union of both symbols incl. terminal squares. Right outer NMOS of the second-stage row (n2-gated pull-down on out2): drain pin (509.5,319.5) on x~510.5 up to the out2 line y~290.5; source on y~450.5 (vgnd); gates (527.5,337.5)/(527.5,397.5) on the n2 vertical x~552.5; bulks (503.5,337.5)/(503.5,397.5) on y~338.5 / y~396.5 (shared with xI2/xI0/MN0), x~474.5 and x~492.5 to the vgnd wire y~450.5."
+  },
+  {
+   "drawn_name": null,
+   "netlist_name": "MP2",
+   "netlist_kind": "pmos",
+   "glyph": "mos_transistor",
+   "absorbed_into": null,
+   "center": [
+    336.5,
+    614.0
+   ],
+   "bbox": [
+    318,
+    568,
+    345,
+    661
+   ],
+   "gate_side": "right",
+   "source_toward": "up",
+   "label_side": null,
+   "drawn_symbols": 2,
+   "drawn_parts": [
+    {
+     "center": [
+      336.5,
+      587.5
+     ],
+     "bbox": [
+      318,
+      568,
+      345,
+      607
+     ],
+     "terminals": {
+      "top": "vps",
+      "bottom": "mid_MP2 (drawn-only stack node)",
+      "gate": "clk",
+      "bulk": "vps"
+     },
+     "arrow_terminal": "top"
+    },
+    {
+     "center": [
+      336.5,
+      640.5
+     ],
+     "bbox": [
+      318,
+      622,
+      345,
+      661
+     ],
+     "terminals": {
+      "top": "mid_MP2 (drawn-only stack node)",
+      "bottom": "n1",
+      "gate": "clk",
+      "bulk": "vps"
+     },
+     "arrow_terminal": "top"
+    }
+   ],
+   "note": "Drawn as TWO series PMOS symbols (4-terminal, gate pin right, bulk pin on the D/S-lead side) with common gate and common bulk; centre = midpoint of the two halves (gate-plate/channel midpoint at the gate-pin height), bbox = union of both symbols incl. terminal squares. Left first-stage clocked PMOS (precharge/load of n1): source pin (325.5,569.5) on the vps wire y~556.5 (fed by the right-edge loop x~676.5 from the top vps wire); drain pin (325.5,658.5) on x~326.5 to the n1 junction wire y~676.5; gates (343.5,587.5)/(343.5,640.5) on the clk lines y~586.5 / y~640.5; bulks on x~302.5 to vps."
+  },
+  {
+   "drawn_name": null,
+   "netlist_name": "MP3",
+   "netlist_kind": "pmos",
+   "glyph": "mos_transistor",
+   "absorbed_into": null,
+   "center": [
+    446.5,
+    614.0
+   ],
+   "bbox": [
+    438,
+    568,
+    465,
+    661
+   ],
+   "gate_side": "left",
+   "source_toward": "up",
+   "label_side": null,
+   "drawn_symbols": 2,
+   "drawn_parts": [
+    {
+     "center": [
+      446.5,
+      587.5
+     ],
+     "bbox": [
+      438,
+      568,
+      465,
+      607
+     ],
+     "terminals": {
+      "top": "vps",
+      "bottom": "mid_MP3 (drawn-only stack node)",
+      "gate": "clk",
+      "bulk": "vps"
+     },
+     "arrow_terminal": "top"
+    },
+    {
+     "center": [
+      446.5,
+      640.5
+     ],
+     "bbox": [
+      438,
+      622,
+      465,
+      661
+     ],
+     "terminals": {
+      "top": "mid_MP3 (drawn-only stack node)",
+      "bottom": "n2",
+      "gate": "clk",
+      "bulk": "vps"
+     },
+     "arrow_terminal": "top"
+    }
+   ],
+   "note": "Drawn as TWO series PMOS symbols (4-terminal, gate pin left, bulk pin on the D/S-lead side) with common gate and common bulk; centre = midpoint of the two halves (gate-plate/channel midpoint at the gate-pin height), bbox = union of both symbols incl. terminal squares. Right first-stage clocked PMOS (precharge/load of n2), mirror of MP2: drain pin (457.5,658.5) to the n2 wire y~676.5; gates (439.5,587.5)/(439.5,640.5) on the clk lines (fed at x~386.5/x~408.5 from the clk pin via x~362.5); bulks on x~480.5 to vps."
+  },
+  {
+   "drawn_name": null,
+   "netlist_name": "MN3",
+   "netlist_kind": "nmos",
+   "glyph": "mos_transistor",
+   "absorbed_into": null,
+   "center": [
+    315.5,
+    738.5
+   ],
+   "bbox": [
+    306,
+    692,
+    333,
+    785
+   ],
+   "gate_side": "left",
+   "source_toward": "down",
+   "label_side": null,
+   "drawn_symbols": 2,
+   "drawn_parts": [
+    {
+     "center": [
+      315.5,
+      711.5
+     ],
+     "bbox": [
+      306,
+      692,
+      333,
+      731
+     ],
+     "terminals": {
+      "top": "n1",
+      "bottom": "mid_MN3 (drawn-only stack node)",
+      "gate": "in1",
+      "bulk": "vgnd"
+     },
+     "arrow_terminal": "bottom"
+    },
+    {
+     "center": [
+      315.5,
+      765.5
+     ],
+     "bbox": [
+      306,
+      746,
+      333,
+      785
+     ],
+     "terminals": {
+      "top": "mid_MN3 (drawn-only stack node)",
+      "bottom": "net6",
+      "gate": "in1",
+      "bulk": "vgnd"
+     },
+     "arrow_terminal": "bottom"
+    }
+   ],
+   "note": "Drawn as TWO series NMOS symbols (4-terminal, gate pin left, bulk pin on the D/S-lead side) with common gate and common bulk; centre = midpoint of the two halves (gate-plate/channel midpoint at the gate-pin height), bbox = union of both symbols incl. terminal squares. Left input NMOS: drain pin (325.5,693.5) on x~326.5 up to the n1 wire y~676.5; source pin (325.5,783.5) on the net6 wire y~806.5; gates (308.5,711.5)/(308.5,765.5) on the in1 pin wire y~764.5 (branch x~278.5 to y~712.5); bulks (331.5,711.5)/(331.5,765.5) on y~712.5 / x~356.5 / y~764.5 to x~414.5, i.e. vgnd (netlist: net6)."
+  },
+  {
+   "drawn_name": null,
+   "netlist_name": "MN4",
+   "netlist_kind": "nmos",
+   "glyph": "mos_transistor",
+   "absorbed_into": null,
+   "center": [
+    467.5,
+    738.5
+   ],
+   "bbox": [
+    450,
+    692,
+    477,
+    785
+   ],
+   "gate_side": "right",
+   "source_toward": "down",
+   "label_side": null,
+   "drawn_symbols": 2,
+   "drawn_parts": [
+    {
+     "center": [
+      467.5,
+      711.5
+     ],
+     "bbox": [
+      450,
+      692,
+      477,
+      731
+     ],
+     "terminals": {
+      "top": "n2",
+      "bottom": "mid_MN4 (drawn-only stack node)",
+      "gate": "in2",
+      "bulk": "vgnd"
+     },
+     "arrow_terminal": "bottom"
+    },
+    {
+     "center": [
+      467.5,
+      765.5
+     ],
+     "bbox": [
+      450,
+      746,
+      477,
+      785
+     ],
+     "terminals": {
+      "top": "mid_MN4 (drawn-only stack node)",
+      "bottom": "net6",
+      "gate": "in2",
+      "bulk": "vgnd"
+     },
+     "arrow_terminal": "bottom"
+    }
+   ],
+   "note": "Drawn as TWO series NMOS symbols (4-terminal, gate pin right, bulk pin on the D/S-lead side) with common gate and common bulk; centre = midpoint of the two halves (gate-plate/channel midpoint at the gate-pin height), bbox = union of both symbols incl. terminal squares. Right input NMOS, mirror of MN3: drain pin (457.5,693.5) to the n2 wire y~676.5; source pin (457.5,783.5) on net6 (y~806.5); gates (474.5,711.5)/(474.5,765.5) on the in2 pin wire y~764.5 (branch x~504.5); bulks (451.5,711.5)/(451.5,765.5) on y~712.5 / x~426.5 / y~764.5 to x~414.5, i.e. vgnd (netlist: net6)."
+  },
+  {
+   "drawn_name": null,
+   "netlist_name": "MN5",
+   "netlist_kind": "nmos",
+   "glyph": "mos_transistor",
+   "absorbed_into": null,
+   "center": [
+    381.5,
+    866.0
+   ],
+   "bbox": [
+    372,
+    822,
+    399,
+    909
+   ],
+   "gate_side": "left",
+   "source_toward": "down",
+   "label_side": null,
+   "drawn_symbols": 2,
+   "drawn_parts": [
+    {
+     "center": [
+      381.5,
+      842.5
+     ],
+     "bbox": [
+      372,
+      822,
+      399,
+      861
+     ],
+     "terminals": {
+      "top": "net6",
+      "bottom": "mid_MN5 (drawn-only stack node)",
+      "gate": "clk",
+      "bulk": "vgnd"
+     },
+     "arrow_terminal": "bottom"
+    },
+    {
+     "center": [
+      381.5,
+      889.5
+     ],
+     "bbox": [
+      372,
+      870,
+      399,
+      909
+     ],
+     "terminals": {
+      "top": "mid_MN5 (drawn-only stack node)",
+      "bottom": "vgnd",
+      "gate": "clk",
+      "bulk": "vgnd"
+     },
+     "arrow_terminal": "bottom"
+    }
+   ],
+   "note": "Drawn as TWO series NMOS symbols (4-terminal, gate pin left, bulk pin on the D/S-lead side) with common gate and common bulk; centre = midpoint of the two halves (gate-plate/channel midpoint at the gate-pin height), bbox = union of both symbols incl. terminal squares. First-stage clocked NMOS tail at the bottom centre: drain pin (391.5,824.5) up x~390.5 to the net6 wire y~806.5; source pin (391.5,907.5) on the vgnd pin stub; gates (373.5,842.5)/(373.5,889.5) on the clk pin wire y~842.5 (branch x~332.5 to y~890.5); bulks on x~414.5 (vgnd). Lead line x=391.5 on the mirror axis, body 10 px left of it."
+  }
+ ],
+ "abstract_symbols": [],
+ "external_elements": [],
+ "ports": [
+  {
+   "net": "vps",
+   "side": "top",
+   "anchor": [
+    390.5,
+    37.5
+   ],
+   "drawn_as": "pin_stub",
+   "stub_points": "up",
+   "note": "Unlabelled Virtuoso pin glyph (red, x 386-395, y 30-45) at the top end of the stub x~390.5 (y 46-61) down to the MP1 upper-half source pin (391.5,64.5); the top wire y~52.5 (x 390-677) branches off the stub."
+  },
+  {
+   "net": "clkb",
+   "side": "left",
+   "anchor": [
+    280.5,
+    82.0
+   ],
+   "drawn_as": "pin_stub",
+   "stub_points": "left",
+   "note": "Pin glyph (x 272-289, y 76-87) at the left end of the stub y~82.5 (x 290-371) to the MP1 upper gate; branch x~350.5 down to y~136.5 for the lower gate. Top band of the drawing, left of the header."
+  },
+  {
+   "net": "out1",
+   "side": "left",
+   "anchor": [
+    186.2,
+    289.8
+   ],
+   "drawn_as": "pin_stub",
+   "stub_points": "left",
+   "note": "Pin glyph (x 178-193, y 284-295) at the left end of the out1 line y~290.5 (x 194-321), which ends at the junction marker (325.5,289.5) on the left latch lead x~326.5; x~278.5 drops from it to the MN1 drain."
+  },
+  {
+   "net": "out2",
+   "side": "right",
+   "anchor": [
+    595.3,
+    289.9
+   ],
+   "drawn_as": "pin_stub",
+   "stub_points": "right",
+   "note": "Mirror of out1: pin glyph (x 586-603, y 284-295) at the right end of the out2 line y~290.5 (x 462-585) from the junction marker (457.5,289.5) on the right latch lead x~456.5; x~510.5 drops to the MN2 drain."
+  },
+  {
+   "net": "in1",
+   "side": "left",
+   "anchor": [
+    197.9,
+    764.7
+   ],
+   "drawn_as": "pin_stub",
+   "stub_points": "left",
+   "note": "Pin glyph (x 190-205, y 760-769) at the left end of the wire y~764.5 (x 206-305) to the MN3 lower gate; branch x~278.5 up to y~712.5 for the upper gate."
+  },
+  {
+   "net": "in2",
+   "side": "right",
+   "anchor": [
+    583.9,
+    764.7
+   ],
+   "drawn_as": "pin_stub",
+   "stub_points": "right",
+   "note": "Mirror of in1: pin glyph (x 576-591, y 760-769), wire y~764.5 (x 478-575) to the MN4 lower gate, branch x~504.5 to y~712.5."
+  },
+  {
+   "net": "clk",
+   "side": "left",
+   "anchor": [
+    250.5,
+    842.0
+   ],
+   "drawn_as": "pin_stub",
+   "stub_points": "left",
+   "note": "Pin glyph (x 242-259, y 836-847) at the left end of the wire y~842.5 (x 260-371) to the MN5 upper gate; branches x~332.5 to the MN5 lower gate (y~890.5) and x~362.5 up (crossing y~806.5 and y~764.5 without junctions) to y~700.5, then x~386.5 to the MP2/MP3 gate line y~640.5 and x~408.5 to the gate line y~586.5. Lower-left; not at the drawing's left edge."
+  },
+  {
+   "net": "vgnd",
+   "side": "bottom",
+   "anchor": [
+    390.5,
+    934.5
+   ],
+   "drawn_as": "pin_stub",
+   "stub_points": "down",
+   "note": "Pin glyph (x 386-395, y 928-941) at the bottom end of the stub x~390.5 (y 910-927) from the MN5 lower-half source pin (391.5,907.5); branches y~914.5 (to the left-edge loop x~118.5) and y~920.5 (to the bulk line x~414.5)."
+  }
+ ],
+ "rails": [
+  {
+   "net": "vps",
+   "drawn_as": "symbol",
+   "positions": [
+    [
+     390.5,
+     37.5
+    ]
+   ],
+   "summary": "top: one unlabelled Virtuoso pin glyph at the top centre; no rail line, supply symbol or text. Routed wires: the stub to the MP1 source, the top wire y~52.5 (x 390-677) with the MP1 bulk tap x~414.5, and a loop down the right edge x~676.5 to y~540.5 and back left to x~390.5, which feeds the first-stage PMOS wire y~556.5 (MP2/MP3 sources; bulk verticals x~302.5 / x~480.5)."
+  },
+  {
+   "net": "vgnd",
+   "drawn_as": "symbol",
+   "positions": [
+    [
+     390.5,
+     934.5
+    ]
+   ],
+   "summary": "bottom: one unlabelled pin glyph at the bottom centre; no ground symbol or text. Routed wires: the stub to the MN5 source, y~920.5 to the bulk line x~414.5 (MN5 bulks and, via y~764.5, the MN3/MN4 bulks), and y~914.5 to a loop up the left edge x~118.5 to y~474.5 and right to x~390.5, which feeds the second-stage NMOS source wire y~450.5 (MN1, MN2, latch NMOS sources; bulk drops x~296.5 / x~492.5)."
+  }
+ ],
+ "net_presentation": [
+  {
+   "net": "clk",
+   "style": "wire",
+   "note": "One connected unlabelled wire tree: pin (250.5,842) -> y~842.5 -> MN5 gates (branch x~332.5 -> y~890.5); x~362.5 up to y~700.5 -> x~386.5 -> MP2/MP3 lower gate line y~640.5 -> x~408.5 -> upper gate line y~586.5. Crosses net6 (y~806.5) and the vgnd bulk wire (y~764.5) without junctions."
+  },
+  {
+   "net": "clkb",
+   "style": "wire",
+   "note": "Pin stub y~82.5 to the MP1 upper gate, branch x~350.5 to the lower gate (y~136.5). Unlabelled."
+  },
+  {
+   "net": "in1",
+   "style": "wire",
+   "note": "Pin stub y~764.5 to the MN3 lower gate, branch x~278.5 / y~712.5 to the upper gate. Unlabelled."
+  },
+  {
+   "net": "in2",
+   "style": "wire",
+   "note": "Mirror of in1: y~764.5, branch x~504.5 / y~712.5."
+  },
+  {
+   "net": "out1",
+   "style": "wire",
+   "note": "Left latch lead x~326.5 from the xI2/xI1/MP1 drain pin (y~266.5) to the xI2/xI0/MN1 drain pin (y~319.5) with a marked 4-way junction (325.5,289.5) on the out1 line y~290.5 (pin at its left end, x~278.5 to the MN1 drain). Cross-coupling: y~290.5 -> x~374.5 -> y~248.5 -> right PMOS gates (x~420.5 up to y~200.5); y~302.5 -> x~362.5 -> y~320.5 -> x~426.5 / x~414.5 -> right NMOS gates. Crosses out2 wires at (374.5,266.5) and (408.5,320.5) without junctions. Unlabelled."
+  },
+  {
+   "net": "out2",
+   "style": "wire",
+   "note": "Mirror of out1: right latch lead x~456.5 with the marked junction (457.5,289.5) on the out2 line y~290.5 (pin at its right end, x~510.5 to the MN2 drain). Cross-coupling: x~420.5 (y 266-291) -> y~266.5 -> x~356.5 -> left PMOS gates; y~308.5 -> x~408.5 -> y~338.5 -> left NMOS gates (x~368.5 to y~396.5). Unlabelled."
+  },
+  {
+   "net": "n1",
+   "style": "wire",
+   "note": "MP2 drain / MN3 drain joint on x~326.5 (y 662-691) -> y~676.5 left to the outer vertical x~230.5 -> up to y~338.5 / y~396.5 -> MN1 gates. Crosses the vgnd loop wire y~474.5 at x~230.5 without a junction. Unlabelled."
+  },
+  {
+   "net": "n2",
+   "style": "wire",
+   "note": "Mirror of n1 via y~676.5 and the outer vertical x~552.5 to the MN2 gates; crosses the vps loop wire y~540.5 at x~552.5 without a junction. Unlabelled."
+  },
+  {
+   "net": "net6",
+   "style": "wire",
+   "note": "Wire y~806.5 (x 326-457) joining the MN3/MN4 sources (x~326.5 / x~456.5) and, via x~390.5, the MN5 drain; crossed by x~362.5 (clk) and x~414.5 (vgnd bulk line) without junctions. The MN3/MN4 bulks are NOT on it (see topology_differences). Unlabelled."
+  },
+  {
+   "net": "net8",
+   "style": "wire",
+   "note": "MP1 drain x~390.5 (y 156-173) -> y~170.5 (x 302-481) -> latch PMOS sources (x~326.5 / x~456.5) and bulks (x~302.5 / x~480.5). Unlabelled."
+  }
+ ],
+ "symmetry": [
+  {
+   "axis": "vertical",
+   "coord": 392,
+   "pairs": [
+    [
+     "xI2/xI1/MP1",
+     "xI2/xI1/MP0"
+    ],
+    [
+     "MN1",
+     "MN2"
+    ],
+    [
+     "xI2/xI0/MN1",
+     "xI2/xI0/MN0"
+    ],
+    [
+     "MP2",
+     "MP3"
+    ],
+    [
+     "MN3",
+     "MN4"
+    ]
+   ],
+   "self_symmetric": [
+    "MP1",
+    "MN5"
+   ]
+  }
+ ],
+ "rows": [
+  [
+   "xI2/xI1/MP1",
+   "xI2/xI1/MP0"
+  ],
+  [
+   "MN1",
+   "xI2/xI0/MN1",
+   "xI2/xI0/MN0",
+   "MN2"
+  ],
+  [
+   "MP2",
+   "MP3"
+  ],
+  [
+   "MN3",
+   "MN4"
+  ]
+ ],
+ "columns": [
+  [
+   "MP1",
+   "MN5"
+  ],
+  [
+   "xI2/xI1/MP1",
+   "xI2/xI0/MN1",
+   "MP2"
+  ],
+  [
+   "xI2/xI1/MP0",
+   "xI2/xI0/MN0",
+   "MP3"
+  ]
+ ],
+ "groups": [
+  {
+   "name": "latch_header",
+   "function": "Second-stage clocked PMOS header (vps -> net8, gate clkb) at the very top centre, on the vps pin stub",
+   "devices": [
+    "MP1"
+   ],
+   "drawn_box": false
+  },
+  {
+   "name": "cross_coupled_latch",
+   "function": "Second-stage regenerative latch = instance xI2 (common_centroid_np): cross-coupled PMOS pair xI2/xI1/MP1, MP0 (row y~225, gates facing inward) directly below the header and cross-coupled NMOS pair xI2/xI0/MN1, MN0 (inner positions of the row y~367.5); out1/out2 leads x~326.5 / x~456.5",
+   "devices": [
+    "xI2/xI1/MP1",
+    "xI2/xI1/MP0",
+    "xI2/xI0/MN1",
+    "xI2/xI0/MN0"
+   ],
+   "drawn_box": false
+  },
+  {
+   "name": "output_pulldowns",
+   "function": "n1/n2-gated NMOS pull-downs of out1/out2 (first-to-second-stage coupling), drawn at the outer ends of the latch NMOS row with gates facing outward to the n1/n2 verticals",
+   "devices": [
+    "MN1",
+    "MN2"
+   ],
+   "drawn_box": false
+  },
+  {
+   "name": "preamp_precharge",
+   "function": "First-stage clocked PMOS precharge/loads (vps -> n1/n2, gate clk), a mirrored pair with gates facing inward on two shared clk gate lines",
+   "devices": [
+    "MP2",
+    "MP3"
+   ],
+   "drawn_box": false
+  },
+  {
+   "name": "input_pair",
+   "function": "First-stage differential input pair (in1 -> n1, in2 -> n2) sharing net6, gates facing outward to the input pins",
+   "devices": [
+    "MN3",
+    "MN4"
+   ],
+   "drawn_box": false
+  },
+  {
+   "name": "preamp_tail",
+   "function": "First-stage clocked NMOS tail (net6 -> vgnd, gate clk) at the bottom centre on the vgnd pin stub",
+   "devices": [
+    "MN5"
+   ],
+   "drawn_box": false
+  }
+ ],
+ "signal_flow": {
+  "inputs_side": "left and right edges of the lower part: in1 pin at the left (197.9,764.7) and in2 pin at the right (583.9,764.7) on the input-pair row; clk enters at the lower left (250.5,842) for MN5 and, via x~362.5, the MP2/MP3 gates; clkb at the upper left (280.5,82) for MP1",
+  "outputs_side": "left and right edges of the upper part: out1 (186.2,289.8) and out2 (595.3,289.9) on one horizontal line y~290 between the latch PMOS row (y~225) and the latch NMOS row (y~367.5)",
+  "direction": "bottom-to-top",
+  "notes": "Two stages stacked on one vertical axis x~392. First stage (bottom half): tail MN5 at the bottom (y~866), input pair MN3/MN4 (y~738.5), precharge PMOS MP2/MP3 (y~614); the first-stage outputs n1/n2 leave the MP2-MN3 / MP3-MN4 joints at y~676.5 and run up the outer verticals x~230.5 / x~552.5 to the gates of MN1/MN2 at the outer ends of the NMOS row (y~367.5). Second stage (top half): PMOS header MP1 at the very top (y~109) on the vps pin, cross-coupled PMOS (y~225), the out1/out2 line (y~290, pins at both edges) and the NMOS row (latch NMOS inside, MN1/MN2 outside) with sources on the y~450.5 wire. vps enters at the top and loops around the right edge (x~676.5) down to the precharge PMOS; vgnd enters at the bottom and loops around the left edge (x~118.5) up to the NMOS row. Left half = in1/n1/out1 (convention, see topology_differences). Every device is drawn as a two-transistor series stack."
+ },
+ "topology_differences": [
+  "Each of the 12 netlist MOS (one device each, l=14n, nfin=12) is drawn as TWO series-connected 4-terminal MOS symbols with a common gate and a common bulk: 24 transistor symbols for 12 devices. The 12 stack mid-nodes (short unlabelled wires between the lower lead of the upper half and the upper lead of the lower half, e.g. x~390.5, y 102-115 in MP1) do not exist in our netlist; electrically each pair is a two-high stack (about one device of doubled length), not the single device of the netlist. Annotated as one device per stack (centre = midpoint of the halves, bbox = union, halves in drawn_parts). In every stack both halves carry the source arrow on the same side (PMOS top, NMOS bottom).",
+  "Input-pair bulks differ: the four bulk pins of MN3/MN4 ((331.5,711.5), (331.5,765.5), (451.5,711.5), (451.5,765.5)) are wired through y~712.5, x~356.5 / x~426.5 and y~764.5 to the vertical x~414.5 (T-junction at (414.5,764.5)), which reaches the vgnd pin stub through y~920.5; the netlist ties them to their source net6 ('MN3 n1 in1 net6 net6', 'MN4 n2 in2 net6 net6').",
+  "Otherwise no connectivity difference: every drain/gate/source/bulk terminal of all 24 halves was traced and agrees with the netlist (MP1 vps->net8, gate clkb, bulk vps; xI2/xI1/MP1, MP0 net8->out1/out2 with cross-coupled gates and bulks on net8; xI2/xI0/MN1, MN0 out1/out2->vgnd with cross-coupled gates; MN1/MN2 out1/out2->vgnd, gates n1/n2; MP2/MP3 vps->n1/n2, gate clk, bulk vps; MN3/MN4 n1/n2->net6, gates in1/in2; MN5 net6->vgnd, gate clk; NMOS bulks vgnd).",
+  "xI2 (common_centroid_np = xI0 common_centroid_n + xI1 common_centroid_p) is not drawn as a block or cell symbol; its four transistors appear individually as the cross-coupled latch, and no common-centroid arrangement is indicated.",
+  "The drawing is fully unlabelled: no device names, net names, pin names or parameters (pin names hidden). Port identities follow from connectivity: vps = top pin on the MP1 source (and, by the right-edge loop, the MP2/MP3 sources); vgnd = bottom pin on the MN5 source and the NMOS-row sources; clkb = the pin reaching only the MP1 gates; clk = the pin reaching the MN5 and MP2/MP3 gates; in1/in2 = input-pair gate pins; out1/out2 = pins on the latch nodes.",
+  "Left/right ('1'/'2') assignment is a convention: the netlist is invariant under the half swap {in1, n1, out1, MN1, MN3, MP2, xI2/xI0/MN1, xI2/xI1/MP1} <-> {in2, n2, out2, MN2, MN4, MP3, xI2/xI0/MN0, xI2/xI1/MP0}, and the drawing names nothing. Chosen: left = '1'. The drawing is consistent with it on every terminal (left input pin -> left first-stage node -> left outer pull-down -> left output pin).",
+  "Only the DUT subckt is drawn (no stimulus sources or loads), matching our generation input."
+ ],
+ "confidence_notes": [
+  "Coordinates from pixel analysis of the 756x978 RGBA PNG (Virtuoso screenshot on black: wires blue (49,166,222) 2 px wide, symbols green, terminal squares red 4x4/4x6, pin glyphs red 10-18 px; the white '+' grid dots are ignored), checked on grid crops (4x-12x). MOS symbols are 4-terminal: D/S leads on one vertical line (pins 35-36 px apart), gate pin 18 px to one side, bulk pin 6 px to the other side; PMOS have a gate bubble (split gate lead) and the source arrow at the top lead, NMOS a plain gate lead and the arrow at the bottom lead. Device kinds read this way agree with the netlist for all 24 halves.",
+  "Half centres: two symbol styles. Latch, MN1/MN2 and MP2/MP3 halves draw the channel line and gate plate 4 px apart (e.g. xI2/xI1/MP1 upper half: channel x 334-335, plate x 338-339 -> x 336.5); MP1, MN5 and MN3/MN4 halves draw them as one 4-px bar (e.g. x 380-383 -> 381.5). Centre y = gate/bulk pin height (= channel middle within 1 px). Device centre = midpoint of its two halves (both halves share x), bbox = union of both halves' green body and terminal squares (+-1 px).",
+  "Connectivity was extracted automatically and spot-checked on zooms: horizontal/vertical blue runs (>= 6 px) merged into 2-px segments; a segment end on another segment = T/L junction (connected; Virtuoso draws a small nub there), a crossing where both segments run through = not connected, segment ends in a red terminal square or pin glyph = connected. Result: 24 nets = the 12 nets of the netlist plus 12 two-terminal stack mid-nodes; per-terminal comparison with the netlist differs only on the MN3/MN4 bulks.",
+  "Plain crossings without junction (7): (374.5,266.5) and (408.5,320.5) out1 x out2 cross-coupling wires, (230.5,474.5) n1 x vgnd loop, (552.5,540.5) n2 x vps loop, (362.5,764.5) clk x vgnd bulk wire, (362.5,806.5) clk x net6, (414.5,806.5) vgnd bulk line x net6. The two olive 8x8 squares at (325.5,289.5) and (457.5,289.5) sit on 4-way junctions where segments of both directions end; they are treated as connections, which the netlist confirms (out1/out2 lines to the latch leads).",
+  "Ports are unlabelled Virtuoso pin glyphs at the free end of short wire stubs; recorded as drawn_as 'pin_stub' with anchor = glyph centre (so that n2s.designer_fidelity reads them for port_side) and stub_points = direction away from the circuit. 'side' is where the pin lies relative to the devices of its net (the scorer's rule): clkb (280.5,82) and clk (250.5,842) are left of their devices but not at the drawing's left edge (the leftmost wire is the vgnd loop at x~118.5).",
+  "Symmetry axis x=392 = mean of the five pair midpoints (391.5 for the latch PMOS, latch NMOS, MP2/MP3 and MN3/MN4 pairs; 394.5 for MN1/MN2, whose lead lines 278.5 / 509.5 are 3 px off-mirror). MP1 and MN5 have their D/S lead line on the axis (x=391.5) but their bodies 10 px left of it (gates face the left-hand clkb/clk pins); listed as self_symmetric.",
+  "Rows are exact (members share the gate-pin heights 201.5/248.5, 337.5/397.5, 587.5/640.5, 711.5/765.5). Columns use the centre rule (+-7 px): MN3/MN4 centres (315.5 / 467.5) are 21 px outside the latch/precharge columns (336.5 / 446.5) because their gates face outward, although all four left stacks share the D/S lead line x=325.5 (right: 457.5), so the drawn left and right halves are each one vertical column of stacks; MN3/MN4 are not listed in those columns. Singleton columns (MN1, MN2) and rows (MP1, MN5) are omitted.",
+  "Mapping certainty: unique by connectivity up to the left/right convention; within each stack the halves are distinguished by position only (they are electrically one device)."
+ ],
+ "provenance": "round-5 review-2 annotation (single annotator, Claude Opus 5.5 subagent) of the official ALIGN CircuitsDatabase figure, from automatic pixel extraction (wire segments, terminal squares, pin glyphs) checked on grid crops"
+}

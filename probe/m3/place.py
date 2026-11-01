@@ -417,10 +417,11 @@ class PState:
     flips: dict = field(default_factory=dict)
     edited: frozenset = frozenset()   # blocks whose leaf was edited by a device-level move
     flat: bool = False
+    fixed: object = None              # round 5 (review 2): a template Placement (n2s.sc_template) used as is
 
     def clone(self):
         return PState(self.arr, {k: v for k, v in self.leaves.items()}, self.pairs, self.seed, dict(self.flips),
-                      self.edited, self.flat)
+                      self.edited, self.flat, self.fixed)
 
 
 def block_leaf_specs(ctx, a, pairs, seed, cfg=None):
@@ -620,7 +621,7 @@ def _finish(ctx, state, row, col, geom, block_of):
     return pl, geom, block_of
 
 
-def orient(ctx, pl, state: PState, gate_side="heuristic"):
+def orient(ctx, pl, state: PState, gate_side="heuristic", mirror_face=False):
     """PORT 4: gate side by the round-2 heuristic (`place._choose_orientations`) on the composed placement; pairs of
     the state's PairSet are mirrored. 'none' (M5 ablation): every gate faces left. Overrides from flip moves last."""
     import n2s.place as P
@@ -631,19 +632,50 @@ def orient(ctx, pl, state: PState, gate_side="heuristic"):
             pl.flipV[d] = False
     else:
         P._choose_orientations(ctx.c, pl, ctx.st, groups)
+        if mirror_face:
+            _face_mirrors(ctx, pl, {d for g in groups for p in g for d in p})
     for d, v in state.flips.items():
         pl.flipH[d] = v
     return pl
 
 
+def _face_mirrors(ctx, pl, paired):
+    """Round 5 (review 2, official drawings): a current mirror - two MOS of one kind sharing gate and source nets, one
+    of them diode-connected - that sits in one row is drawn as a facing pair: the left device's gate on its right, the
+    right device's gate on its left, the gate bar between them. Devices of symmetric pairs keep the pair rule; a
+    reference that mirrors into several devices of its row faces the nearest one."""
+    devs = [d for d in ctx.c.devices if d.kind in ("nmos", "pmos") and d.name in pl.col and d.name not in paired]
+    done = set()
+    for r in sorted(devs, key=lambda d: (pl.row[d.name], pl.col[d.name])):
+        if r.name in done or r.pins.get("d") != r.pins.get("g"):
+            continue
+        outs = [o for o in devs if o is not r and o.name not in done and o.kind == r.kind
+                and o.pins.get("g") == r.pins.get("g") and o.pins.get("s") == r.pins.get("s")
+                and pl.row[o.name] == pl.row[r.name] and pl.col[o.name] != pl.col[r.name]]
+        if not outs:
+            continue
+        o = min(outs, key=lambda o: (abs(pl.col[o.name] - pl.col[r.name]), pl.col[o.name]))
+        left, right = (r, o) if pl.col[r.name] < pl.col[o.name] else (o, r)
+        if not (pl.info[left.name].flippable and pl.info[right.name].flippable):
+            continue
+        pl.flipH[left.name], pl.flipH[right.name] = True, False
+        done.update((left.name, right.name))
+
+
 def placement(ctx, state: PState, cfg):
+    if state.fixed is not None:       # a template placement: rows, columns, orientations and alignment as given
+        pl = copy.deepcopy(state.fixed)
+        return pl, {"template": (0, pl.n_cols - 1)}, {d: "template" for d in pl.row}
     pl, geom, block_of = compose(ctx, state, align_rows=cfg.align_rows, coaxial=getattr(cfg, "coaxial", False))
-    orient(ctx, pl, state, cfg.gate_side)
+    orient(ctx, pl, state, cfg.gate_side, mirror_face=getattr(cfg, "mirror_face", False))
     return pl, geom, block_of
 
 
 def placement_hash(pl) -> str:
     items = sorted((d, pl.row[d], pl.col[d], bool(pl.flipH.get(d))) for d in pl.row)
+    if getattr(pl, "align", None):    # template placements (round 5, review 2); engine placements hash as before
+        items = [items, pl.status, sorted((d, i.upper, i.lower, i.vertical) for d, i in pl.info.items()),
+                 [repr(r) for r in pl.align]]
     return hashlib.sha256(repr(items).encode()).hexdigest()[:16]
 
 

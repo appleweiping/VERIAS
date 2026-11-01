@@ -286,7 +286,8 @@ class DesignerPool(UniquePool):
                     lay = mirror_layout(lay)
             rd = {"crossings": c.m.get("X", 0), "bends": c.m.get("B", 0)}
             self._dco[c.idx] = designer_cost_layout(lay, self.intent, rd, c.ev.sch, self.nets,
-                                                    port_labels=self.conventions == "r5")
+                                                    port_labels=self.conventions == "r5",
+                                                    extent=self.conventions == "r5")
         return self._dco[c.idx]
 
     def key(self, c):
@@ -299,6 +300,27 @@ class DesignerPool(UniquePool):
 
     def select_designer(self):
         return min(self.cands, key=self.key)
+
+
+def _template_attempts(pool, ctx, comp):
+    """Round 5 (review 2): drawing templates of designer conventions that the block arrangements cannot express,
+    proposed as ordinary candidates (routed, verified and scored like every other one). Today: the switched-capacitor
+    template (n2s.sc_template), clock phases drawn by labels."""
+    from n2s.logic_template import placements as logic_placements
+    from n2s.sc_template import phase_label_nets
+    from n2s.sc_template import placement as sc_placement
+    from .place import PState
+    sc = sc_placement(ctx)
+    for name, pls, extra in (("sc", [sc] if sc is not None else [], phase_label_nets(ctx.c)),
+                             ("logic", logic_placements(ctx), frozenset())):
+        labels = frozenset(comp["labels"]) | extra
+        for k, pl in enumerate(pls):
+            for lab in sorted({labels, frozenset(comp["labels"])}, key=lambda s: (-len(s), sorted(s))):
+                if not pool.can_attempt():
+                    return
+                pool.propose(lambda pl=pl: PState(None, {}, ctx.pairs0, ctx.seed_block, fixed=pl),
+                             ("template", name, k, tuple(sorted(lab))), labels=lab, source=f"template_{name}",
+                             stage="arr")
 
 
 def run_designer_method(ctx, cfg, intent, *, budget=None, tag="designer", control_proposals=True,
@@ -316,6 +338,8 @@ def run_designer_method(ctx, cfg, intent, *, budget=None, tag="designer", contro
     _arr_attempt(pool, zs, ctx.pairs0, ctx.seed_block, "zsrc")
     if pool.can_attempt():
         _arr_attempt(pool, zs, ctx.pairs0, ctx.seed_block + 1, "zsrc")
+    if conventions == "r5" and pool.can_attempt():
+        _template_attempts(pool, ctx, comp)
     props = []
     if intent_proposals:
         props += [(a, comp["pairs"], comp["labels"] if intent_labels else frozenset()) for a in comp["arrangements"]]

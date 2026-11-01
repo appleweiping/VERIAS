@@ -1,0 +1,700 @@
+{
+ "circuit": "cdb_rf_oscillator",
+ "image": "data/align_pairs/cdb_rf_oscillator/Schematic.jpg",
+ "netlist": "data/align_pairs/inputs/cdb_rf_oscillator.sp",
+ "image_px": [
+  422,
+  324
+ ],
+ "coordinate_convention": "pixels, origin top-left, y grows downward",
+ "devices": [
+  {
+   "drawn_name": null,
+   "netlist_name": "xi11/xl0",
+   "netlist_kind": "ind",
+   "glyph": "inductor",
+   "absorbed_into": null,
+   "center": [
+    215,
+    35.5
+   ],
+   "bbox": [
+    196,
+    29,
+    235,
+    42
+   ],
+   "gate_side": null,
+   "source_toward": null,
+   "label_side": null,
+   "evidence": "Horizontal 4-loop coil at the top centre (loops x 196..235, y 29..42) on the tank's top wire y=36: left end joins the left tank column x=118.5 (outp), right end the right column x=311.5 (outm); its centre tap is the stem x=215 (y 3..29) rising to the tee supply symbol (vdd_vco0p5). Matches xl0 (p outp, n outm, ct vdd_vco0p5)."
+  },
+  {
+   "drawn_name": null,
+   "netlist_name": "xi11/xi10",
+   "netlist_kind": "subckt",
+   "glyph": "capacitor",
+   "absorbed_into": "CAPBANK_xi11/xi10",
+   "center": [
+    215,
+    61.5
+   ],
+   "bbox": [
+    172,
+    50,
+    258,
+    73
+   ],
+   "gate_side": null,
+   "source_toward": null,
+   "label_side": null,
+   "evidence": "Member of CAPBANK_xi11/xi10: the pair of fixed capacitors in series on the wire y=62 between the tank columns (left cap x 172..182 = curved plate x~172-176 + straight plate x=181.5; right cap x 248..258 = straight plate x=248.5 + curved plate x~254-258; plates y 50..73; mid node = unconnected wire x 183..247). Kept cell capbank_gp_lowC_noLSB_9u_2BITS (outm/outp between its 'left'/'right' pins); the switch, code inputs and buffers are abstracted away. Centre = midpoint of the pair (on the axis)."
+  },
+  {
+   "drawn_name": null,
+   "netlist_name": "xi11/xc0",
+   "netlist_kind": "cap",
+   "glyph": "varactor",
+   "absorbed_into": null,
+   "center": [
+    178.75,
+    106
+   ],
+   "bbox": [
+    164,
+    94,
+    191,
+    118
+   ],
+   "gate_side": null,
+   "source_toward": null,
+   "label_side": null,
+   "evidence": "Left variable capacitor (plates x~176 and x~181.5, y 94..118, diagonal tuning arrow x 164..191) on the wire y=106 between the left tank column (outp) and the varactor mid node (vtune, unlabelled wire x 183..248). Matches xc0 (p outp, n vtune)."
+  },
+  {
+   "drawn_name": null,
+   "netlist_name": "xi11/xc4",
+   "netlist_kind": "cap",
+   "glyph": "varactor",
+   "absorbed_into": null,
+   "center": [
+    253.25,
+    106
+   ],
+   "bbox": [
+    239,
+    94,
+    265,
+    118
+   ],
+   "gate_side": null,
+   "source_toward": null,
+   "label_side": null,
+   "evidence": "Right variable capacitor (plates x~250.5 and x~256, y 94..117, tuning arrow x 239..265) between the vtune mid wire and the right tank column (outm). Matches xc4 (p outm, n vtune)."
+  },
+  {
+   "drawn_name": null,
+   "netlist_name": "xi11/xm0",
+   "netlist_kind": "nmos",
+   "glyph": "mos_transistor",
+   "absorbed_into": null,
+   "center": [
+    181.5,
+    191.5
+   ],
+   "bbox": [
+    162,
+    176,
+    186,
+    210
+   ],
+   "gate_side": "right",
+   "source_toward": "down",
+   "label_side": null,
+   "evidence": "Left cross-coupled NMOS: S/D column x=163, channel bar x=178 (y 177..206), gate plate x=185 (gate on the right). Upper stub y=176.5 -> x=163 up to y=155 -> diagonal (162,155)-(119,129) to the left tank column: drain = outp. Gate lead y=191 x 185..194 -> diagonal up to (244,155) = the drain node of the right cross-coupled device: gate = outm. Lower stub y=206 carries the source arrow (x 165..171, pointing left, away from the channel) -> x=163 down to the ground bus y=291.5: source = vss. Unique match xm0 (d outp, g outm, s vss)."
+  },
+  {
+   "drawn_name": null,
+   "netlist_name": "xi11/xm1",
+   "netlist_kind": "nmos",
+   "glyph": "mos_transistor",
+   "absorbed_into": null,
+   "center": [
+    248.5,
+    191.5
+   ],
+   "bbox": [
+    244,
+    176,
+    268,
+    210
+   ],
+   "gate_side": "left",
+   "source_toward": "down",
+   "label_side": null,
+   "evidence": "Right cross-coupled NMOS: gate plate x=245 (gate on the left), channel bar x=252, S/D column x=267. Upper stub -> x=267 up to y=155 -> diagonal (268,155)-(312,129) to the right tank column: drain = outm. Gate lead y=191 x 236..245 <- diagonal from (186,155) = left cross-coupled drain node: gate = outp. Source arrow on the lower stub (x 259..265, pointing right) -> x=267 down to the ground bus: source = vss. Unique match xm1 (d outm, g outp, s vss)."
+  },
+  {
+   "drawn_name": null,
+   "netlist_name": "xi13/xm3",
+   "netlist_kind": "nmos",
+   "glyph": "mos_transistor",
+   "absorbed_into": null,
+   "center": [
+    35.5,
+    191.5
+   ],
+   "bbox": [
+    31,
+    176,
+    66,
+    210
+   ],
+   "gate_side": "left",
+   "source_toward": "down",
+   "label_side": null,
+   "evidence": "Far-left NMOS: gate plate x=32 with an open, unlabelled gate stub y=191 x 25..32; channel bar x=39; S/D column x=65. Upper stub y=176.5 -> x=65 up to y=151 -> horizontal y=151 to the left tank column: drain = outp. Source arrow on the lower stub (x 46..55, pointing right) -> x=65 straight down to the ground bus (left end of the bus): source = vss. Among non-cross-coupled devices the only one with d=outp, s=vss is xi13/xm3 (d out=outp, g xi13/net3, s vss)."
+  },
+  {
+   "drawn_name": null,
+   "netlist_name": "xi12/xm0",
+   "netlist_kind": "nmos",
+   "glyph": "mos_transistor",
+   "absorbed_into": null,
+   "center": [
+    99.75,
+    191.5
+   ],
+   "bbox": [
+    95,
+    176,
+    120,
+    210
+   ],
+   "gate_side": "left",
+   "source_toward": "down",
+   "label_side": null,
+   "evidence": "Left inner NMOS: gate plate x=96 with an open, unlabelled gate stub y=191 x 90..96; channel bar x=103.5; S/D column = the left tank column x=118.5. Upper stub y=176.5 joins the tank column (which ends there): drain = outp. Source arrow on the lower stub (x 110..117, pointing right) -> x=119 down (y 206..225) into the zigzag resistor and on to the ground bus: source = degenerated node. Unique match xi12/xm0 (d out_aux=outp, g xi12/net3, s xi12/net08; bulk tied to net08)."
+  },
+  {
+   "drawn_name": null,
+   "netlist_name": "xi12/xr4",
+   "netlist_kind": "res",
+   "glyph": "resistor",
+   "absorbed_into": null,
+   "center": [
+    119,
+    240
+   ],
+   "bbox": [
+    115,
+    225,
+    123,
+    255
+   ],
+   "gate_side": null,
+   "source_toward": null,
+   "label_side": null,
+   "evidence": "Vertical zigzag on the column x=119 (zig x 115..123, y 225..255) between the xi12/xm0 source stub (y=206) and the ground bus y=291.5. Matches xi12/xr4 (vss - xi12/net08): source degeneration of the left inner injection device."
+  },
+  {
+   "drawn_name": null,
+   "netlist_name": "xi13/xm0",
+   "netlist_kind": "nmos",
+   "glyph": "mos_transistor",
+   "absorbed_into": null,
+   "center": [
+    330.25,
+    191.5
+   ],
+   "bbox": [
+    311,
+    176,
+    335,
+    210
+   ],
+   "gate_side": "right",
+   "source_toward": "down",
+   "label_side": null,
+   "evidence": "Right inner NMOS: S/D column = right tank column x=311.5, channel bar x=326.5, gate plate x=334 (gate on the right) with an open, unlabelled gate stub y=191 x 334..340. Upper stub joins the right tank column: drain = outm. Source arrow on the lower stub (x 314..320, pointing left) -> x=312 down into the zigzag resistor and on to the ground bus. Unique match xi13/xm0 (d out_aux=outm, g xi13/net3, s xi13/net08)."
+  },
+  {
+   "drawn_name": null,
+   "netlist_name": "xi13/xr4",
+   "netlist_kind": "res",
+   "glyph": "resistor",
+   "absorbed_into": null,
+   "center": [
+    312,
+    240
+   ],
+   "bbox": [
+    308,
+    225,
+    316,
+    255
+   ],
+   "gate_side": null,
+   "source_toward": null,
+   "label_side": null,
+   "evidence": "Vertical zigzag on the column x=312 (zig x 308..316, y 225..255) between the xi13/xm0 source stub and the ground bus. Matches xi13/xr4 (vss - xi13/net08)."
+  },
+  {
+   "drawn_name": null,
+   "netlist_name": "xi12/xm3",
+   "netlist_kind": "nmos",
+   "glyph": "mos_transistor",
+   "absorbed_into": null,
+   "center": [
+    387.5,
+    191.5
+   ],
+   "bbox": [
+    357,
+    176,
+    392,
+    210
+   ],
+   "gate_side": "right",
+   "source_toward": "down",
+   "label_side": null,
+   "evidence": "Far-right NMOS: S/D column x=358, channel bar x=384, gate plate x=391 (gate on the right) with an open, unlabelled gate stub y=191 x 391..398. Upper stub -> x=358 up to y=151 -> horizontal y=151 to the right tank column: drain = outm. Source arrow on the lower stub (x 369..378, pointing left) -> x=358 down to the ground bus (right end of the bus): source = vss. Unique match xi12/xm3 (d out=outm, g xi12/net3, s vss)."
+  }
+ ],
+ "abstract_symbols": [
+  {
+   "id": "CAPBANK_xi11/xi10",
+   "kind": "other",
+   "drawn_glyph": "two fixed capacitors in series",
+   "netlist_devices": [
+    "xi11/xi10"
+   ],
+   "center": [
+    215,
+    61.5
+   ],
+   "bbox": [
+    172,
+    50,
+    258,
+    73
+   ],
+   "note": "The kept cell instance xi11/xi10 (capbank_gp_lowC_noLSB_9u_2BITS: MIM caps xc0..xc3, switches xm0/xm1, bit buffers/inverters, res_24K bias resistors xi16..xi19) is drawn as a series pair of fixed capacitors between the tank nodes with a floating mid node (the switch is omitted). Kind 'other' = capacitor bank; single-member abstract symbol as for a kept cell drawn as a glyph (precedent OPAMP_xi0 in ex_switched_capacitor_filter). The id contains the instance name so that a generator that keeps the cell as one symbol is credited by the abstraction term."
+  }
+ ],
+ "external_elements": [],
+ "ports": [
+  {
+   "net": "outp",
+   "side": "left",
+   "anchor": [
+    66,
+    84
+   ],
+   "drawn_as": "pin_stub",
+   "note": "Horizontal stub y=84 from the left tank column (x=119) out to its free end x=66; text 'VOUT+' bbox [12,77,51,93] (centre ~(31.5,85)) left of it. Whole-drawing side = left. Relative to the devices on outp the scorer's rule gives 'interior', because xi13/xm3 (x=35.5) also hangs on outp and lies left of the stub end."
+  },
+  {
+   "net": "outm",
+   "side": "right",
+   "anchor": [
+    364,
+    84
+   ],
+   "drawn_as": "pin_stub",
+   "note": "Horizontal stub y=84 from the right tank column (x=311) out to its free end x=364; text 'VOUT-' bbox [375,77,412,93] (centre ~(393.5,85)). Whole-drawing side = right (net-relative: interior, xi12/xm3 at x=387.5 lies right of it)."
+  },
+  {
+   "net": "vdd_vco0p5",
+   "side": "top",
+   "anchor": [
+    215,
+    2.5
+   ],
+   "drawn_as": "none",
+   "note": "Tee supply symbol at the top centre (bar y 2..3, x 200..230, directly under the figure frame) whose stem x=215 is the inductor centre tap. No text."
+  },
+  {
+   "net": "vss",
+   "side": "bottom",
+   "anchor": [
+    215,
+    315
+   ],
+   "drawn_as": "none",
+   "note": "Ground triangle (top bar y=310 x 208..222, apex ~(215,321)) hanging from the middle of the bottom bus by the stem x=215 (y 292..309). No text."
+  }
+ ],
+ "open_gate_stubs": [
+  {
+   "net": "xi13/net3",
+   "device": "xi13/xm3",
+   "anchor": [
+    25,
+    191
+   ],
+   "faces": "left",
+   "drawn_text": null
+  },
+  {
+   "net": "xi12/net3",
+   "device": "xi12/xm0",
+   "anchor": [
+    90,
+    191
+   ],
+   "faces": "left",
+   "drawn_text": null
+  },
+  {
+   "net": "xi13/net3",
+   "device": "xi13/xm0",
+   "anchor": [
+    340,
+    191
+   ],
+   "faces": "right",
+   "drawn_text": null
+  },
+  {
+   "net": "xi12/net3",
+   "device": "xi12/xm3",
+   "anchor": [
+    398,
+    191
+   ],
+   "faces": "right",
+   "drawn_text": null
+  }
+ ],
+ "ports_not_drawn": [
+  {
+   "net": "inp",
+   "note": "Injection input of xi12; reaches the gate net xi12/net3 only through the coupling cap xi12/xc2, which is not drawn. The two xi12 gates (xi12/xm0 left inner, xi12/xm3 right outer) are open, unlabelled stubs (see open_gate_stubs)."
+  },
+  {
+   "net": "inm",
+   "note": "Injection input of xi13 (via xi13/xc2, not drawn); xi13 gates (xi13/xm3 left outer, xi13/xm0 right inner) are open, unlabelled stubs."
+  },
+  {
+   "net": "vtune",
+   "note": "Drawn only as the unlabelled wire between the two varactors (y=106, x 183..248); no pin, no text."
+  },
+  {
+   "net": "vddsw",
+   "note": "Supply of the cap-bank buffers and of the injection gate-bias dividers xr2; nothing of it is drawn."
+  },
+  {
+   "net": "dig_vco<3>",
+   "note": "Cap-bank code input; the cap bank is drawn as two fixed caps, no code pins."
+  },
+  {
+   "net": "dig_vco<2>",
+   "note": "Cap-bank code input; not drawn."
+  },
+  {
+   "net": "dig_vco<1>",
+   "note": "Cap-bank code input; not drawn."
+  },
+  {
+   "net": "dig_vco<0>",
+   "note": "Cap-bank code input; not drawn."
+  }
+ ],
+ "rails": [
+  {
+   "net": "vdd_vco0p5",
+   "drawn_as": "tee_symbol",
+   "positions": [
+    [
+     215,
+     2.5
+    ]
+   ],
+   "summary": "top centre: one tee whose stem (x=215) is the centre tap of the tank inductor; no rail line, no text"
+  },
+  {
+   "net": "vss",
+   "drawn_as": "rail_line",
+   "positions": [
+    [
+     65,
+     291.5
+    ],
+    [
+     358,
+     291.5
+    ]
+   ],
+   "summary": "bottom bus y=291.5 from x=65 to x=358 collecting the sources of all six transistors (the two inner injection devices through their degeneration resistors); no text"
+  },
+  {
+   "net": "vss",
+   "drawn_as": "ground_symbol",
+   "positions": [
+    [
+     215,
+     315
+    ]
+   ],
+   "summary": "one ground triangle under the middle of the bottom bus (stem x=215)"
+  }
+ ],
+ "net_presentation": [
+  {
+   "net": "outp",
+   "style": "wire",
+   "note": "Left tank column x=118.5 (y 36..177) joins the inductor left end (wire y=36), the left cap of the cap bank (y=62), the VOUT+ stub (y=84), the left varactor (y=106), the xi11/xm0 drain (diagonal (119,129)-(162,155)), the xi11/xm1 gate (diagonal (186,155)-(236,191)), the xi13/xm3 drain (y=151 to x=65) and the xi12/xm0 drain (stub y=176.5). Unlabelled except the VOUT+ pin."
+  },
+  {
+   "net": "outm",
+   "style": "wire",
+   "note": "Mirror of outp on the right column x=311.5: inductor right end, right cap, VOUT- stub, right varactor, xi11/xm1 drain (diagonal (268,155)-(312,129)), xi11/xm0 gate (diagonal (244,155)-(194,191)), xi12/xm3 drain (y=151 to x=358), xi13/xm0 drain. The two cross-coupling diagonals cross at ~(215,173) without a junction."
+  },
+  {
+   "net": "vtune",
+   "style": "wire",
+   "note": "Only the short wire between the two varactors (y=106, x 183..248); not pinned or labelled."
+  },
+  {
+   "net": "xi12/net08",
+   "style": "wire",
+   "note": "xi12/xm0 source stub y=206 -> x=119 (y 206..225) -> xi12/xr4."
+  },
+  {
+   "net": "xi13/net08",
+   "style": "wire",
+   "note": "xi13/xm0 source stub -> x=312 (y 206..225) -> xi13/xr4."
+  },
+  {
+   "net": "xi12/net3",
+   "style": "split_wire_and_labels",
+   "note": "Not drawn as one connected wire: two unconnected, unlabelled open gate stubs (xi12/xm0 gate y=191 x 90..96 facing left; xi12/xm3 gate y=191 x 391..398 facing right). No text label exists; the common net is only implied (its coupling cap xc2 and bias divider xr2/xr3 are not drawn). Style chosen after the round-4 adjudicated precedent ex_switched_capacitor_filter (unconnected unlabelled input stubs = split_wire_and_labels)."
+  },
+  {
+   "net": "xi13/net3",
+   "style": "split_wire_and_labels",
+   "note": "Same as xi12/net3: open, unlabelled gate stubs of xi13/xm3 (y=191 x 25..32, facing left) and xi13/xm0 (y=191 x 334..340, facing right), not connected to each other."
+  },
+  {
+   "net": "inp",
+   "style": "not_drawn",
+   "note": "Coupling cap xi12/xc2 not drawn."
+  },
+  {
+   "net": "inm",
+   "style": "not_drawn",
+   "note": "Coupling cap xi13/xc2 not drawn."
+  },
+  {
+   "net": "vddsw",
+   "style": "not_drawn",
+   "note": "Bias dividers and cap-bank supply not drawn."
+  },
+  {
+   "net": "dig_vco<3>",
+   "style": "not_drawn",
+   "note": "Cap-bank code input hidden by the fixed-cap abstraction."
+  },
+  {
+   "net": "dig_vco<2>",
+   "style": "not_drawn",
+   "note": "Cap-bank code input hidden by the fixed-cap abstraction."
+  },
+  {
+   "net": "dig_vco<1>",
+   "style": "not_drawn",
+   "note": "Cap-bank code input hidden by the fixed-cap abstraction."
+  },
+  {
+   "net": "dig_vco<0>",
+   "style": "not_drawn",
+   "note": "Cap-bank code input hidden by the fixed-cap abstraction."
+  }
+ ],
+ "symmetry": [
+  {
+   "axis": "vertical",
+   "coord": 215,
+   "pairs": [
+    [
+     "xi11/xm0",
+     "xi11/xm1"
+    ],
+    [
+     "xi12/xm0",
+     "xi13/xm0"
+    ],
+    [
+     "xi13/xm3",
+     "xi12/xm3"
+    ],
+    [
+     "xi11/xc0",
+     "xi11/xc4"
+    ],
+    [
+     "xi12/xr4",
+     "xi13/xr4"
+    ]
+   ],
+   "self_symmetric": [
+    "xi11/xl0",
+    "xi11/xi10"
+   ],
+   "pair_axis_px": {
+    "xi11/xm0|xi11/xm1": 215.0,
+    "xi12/xm0|xi13/xm0": 215.0,
+    "xi13/xm3|xi12/xm3": 211.5,
+    "xi11/xc0|xi11/xc4": 216.0,
+    "xi12/xr4|xi13/xr4": 215.5
+   },
+   "note": "The whole drawing is a left/right mirror image about x~215 (inductor tap, cap-bank pair centre and ground stem all at x=215). MOS pairs are on one row (y=191.5) with opposite gate sides: cross-coupled pair gates inward (xm0 right / xm1 left), inner injection pair gates outward (xi12/xm0 left / xi13/xm0 right), outer injection pair gates outward (xi13/xm3 left / xi12/xm3 right). The outer pair is ~7 px off the exact mirror (xi12/xm3 drawn slightly left), axis 211.5. Varactor glyphs are translated copies (both arrows point down-right) but their positions mirror; the two fixed caps of the cap bank are mirrored glyphs (curved plates outward)."
+  }
+ ],
+ "rows": [
+  [
+   "xi11/xl0"
+  ],
+  [
+   "xi11/xi10"
+  ],
+  [
+   "xi11/xc0",
+   "xi11/xc4"
+  ],
+  [
+   "xi13/xm3",
+   "xi12/xm0",
+   "xi11/xm0",
+   "xi11/xm1",
+   "xi13/xm0",
+   "xi12/xm3"
+  ],
+  [
+   "xi12/xr4",
+   "xi13/xr4"
+  ]
+ ],
+ "columns": [
+  [
+   "xi13/xm3"
+  ],
+  [
+   "xi12/xm0"
+  ],
+  [
+   "xi12/xr4"
+  ],
+  [
+   "xi11/xc0",
+   "xi11/xm0"
+  ],
+  [
+   "xi11/xl0",
+   "xi11/xi10"
+  ],
+  [
+   "xi11/xm1",
+   "xi11/xc4"
+  ],
+  [
+   "xi13/xr4"
+  ],
+  [
+   "xi13/xm0"
+  ],
+  [
+   "xi12/xm3"
+  ]
+ ],
+ "groups": [
+  {
+   "name": "tank_inductor",
+   "devices": [
+    "xi11/xl0"
+   ],
+   "drawn_box": false,
+   "function": "centre-tapped LC-tank inductor between outp and outm, centre tap to the vdd_vco0p5 supply tee; top centre"
+  },
+  {
+   "name": "coarse_tuning_cap_bank",
+   "devices": [
+    "xi11/xi10"
+   ],
+   "drawn_box": false,
+   "function": "digitally switched capacitor bank (dig_vco<3:0>) across the tank, drawn as two fixed series caps; below the inductor"
+  },
+  {
+   "name": "fine_tuning_varactors",
+   "devices": [
+    "xi11/xc0",
+    "xi11/xc4"
+   ],
+   "drawn_box": false,
+   "function": "MOS varactor pair outp - vtune - outm across the tank; below the cap bank"
+  },
+  {
+   "name": "cross_coupled_pair",
+   "devices": [
+    "xi11/xm0",
+    "xi11/xm1"
+   ],
+   "drawn_box": false,
+   "function": "negative-gm NMOS cross-coupled pair, gates crossed to the opposite tank node, sources on the ground bus; centre of the transistor row"
+  },
+  {
+   "name": "injection_outp_side",
+   "devices": [
+    "xi13/xm3",
+    "xi12/xm0",
+    "xi12/xr4"
+   ],
+   "drawn_box": false,
+   "function": "injection transistors driving outp (VOUT+): xi13/xm3 (outer, source to ground) and xi12/xm0 with its degeneration resistor xi12/xr4 (inner); left of the core. Grouped by driven node, not by hierarchy instance"
+  },
+  {
+   "name": "injection_outm_side",
+   "devices": [
+    "xi13/xm0",
+    "xi13/xr4",
+    "xi12/xm3"
+   ],
+   "drawn_box": false,
+   "function": "injection transistors driving outm (VOUT-): xi13/xm0 with degeneration xi13/xr4 (inner) and xi12/xm3 (outer); right of the core"
+  }
+ ],
+ "signal_flow": {
+  "inputs_side": "left and right edges at transistor height: the four injection gates are open, unlabelled stubs at y=191 facing outward (xi13/xm3 x=25 and xi12/xm0 x=90 on the left, xi13/xm0 x=340 and xi12/xm3 x=398 on the right); the netlist inputs inp/inm are not drawn",
+  "outputs_side": "left and right at mid height of the tank columns: VOUT+ (outp) stub y=84 to x=66 on the left, VOUT- (outm) stub y=84 to x=364 on the right",
+  "direction": "bottom-to-top",
+  "notes": "Symmetric differential LC oscillator drawn as a vertical stack between the supply tee (top) and the ground bus (bottom): centre-tapped inductor (y~36) -> cap bank (y~62) -> varactors (y~106) spanning the two tank columns x=118.5 / x=311.5 -> one row of six NMOS (y=191.5): outer injection, inner degenerated injection, cross-coupled pair in the middle -> degeneration resistors (y=240) -> ground bus y=291.5 with one ground symbol. Outputs leave the tank columns horizontally outward; injection enters at the gates (below the outputs), hence bottom-to-top."
+ },
+ "topology_differences": [
+  "Capacitor bank xi11/xi10 (kept cell capbank_gp_lowC_noLSB_9u_2BITS: MIM caps xc0..xc3, switches xm0/xm1, bit buffers/inverters m4..m44, res_24K bias resistors xi16..xi19) is drawn as two fixed capacitors in series between the tank nodes with a floating mid node; switches, buffers and bias resistors are omitted, and the code ports dig_vco<3:0> and its supply pin vddsw are not drawn (abstract symbol CAPBANK_xi11/xi10). The cell's pin 'left' is outm and 'right' is outp, i.e. the drawn left cap stands for the cell's 'right' half.",
+  "Varactors xi11/xc0 (outp-vtune) and xi11/xc4 (outm-vtune) are drawn as two variable capacitors in series between the tank nodes; their common node vtune (a port) appears only as the unlabelled wire between them, with no pin. Their third terminal b (vss) is not drawn.",
+  "Tank inductor xi11/xl0 is drawn as a centre-tapped coil between outp and outm whose centre tap goes to an unlabelled tee supply symbol (= vdd_vco0p5); its substrate terminal b (vss) is not drawn.",
+  "Injection cells xi12 (in=inp, out=outm, out_aux=outp) and xi13 (in=inm, out=outp, out_aux=outm): coupling caps xi12/xc2 (inp->xi12/net3) and xi13/xc2 (inm->xi13/net3) and gate-bias dividers xi12/xr2, xi13/xr2 (net3-vddsw) and xi12/xr3, xi13/xr3 (vss-net3) are not drawn. The four injection gates are open, unlabelled stubs, so the shared gate nets xi12/net3 (xi12/xm0 left inner + xi12/xm3 right outer) and xi13/net3 (xi13/xm3 left outer + xi13/xm0 right inner) are not shown as connections. Ports inp, inm and vddsw do not appear.",
+  "Placement follows the driven tank node, not the hierarchy: each injection instance is split across both sides (xi12/xm0 left inner, xi12/xm3 right outer; xi13/xm3 left outer, xi13/xm0 right inner).",
+  "Degeneration resistors xi12/xr4 and xi13/xr4 (vss - net08) are drawn between the inner injection sources and the ground bus; the bulks of xi12/xm0 and xi13/xm0 are tied to their sources (net08) in the netlist and all MOS bulks of the other devices are vss, so the 3-terminal symbols lose nothing. Resistor substrate terminals (b = vss) are not drawn.",
+  "Net naming: VOUT+ = outp, VOUT- = outm; supply tee = vdd_vco0p5, ground = vss. No instance names or values are drawn.",
+  "No drawn connection contradicts the netlist: xi11/xm0 (d outp, g outm, s vss), xi11/xm1 (d outm, g outp, s vss), xi13/xm3 (d outp, s vss), xi12/xm0 (d outp, s xi12/net08 -> xi12/xr4 -> vss), xi13/xm0 (d outm, s xi13/net08 -> xi13/xr4 -> vss), xi12/xm3 (d outm, s vss), xi11/xl0 (outp-outm, ct vdd_vco0p5), varactors (outp/outm - vtune), cap bank (outp-outm) all match under the abstractions above."
+ ],
+ "not_drawn_devices": {
+  "xi12/xc2": "injection coupling cap inp -> xi12/net3",
+  "xi12/xr2": "gate-bias divider xi12/net3 - vddsw",
+  "xi12/xr3": "gate-bias divider vss - xi12/net3",
+  "xi13/xc2": "injection coupling cap inm -> xi13/net3",
+  "xi13/xr2": "gate-bias divider xi13/net3 - vddsw",
+  "xi13/xr3": "gate-bias divider vss - xi13/net3"
+ },
+ "confidence_notes": [
+  "Frame = native 422x324 JPEG; the black border rectangle (x 0-1 / 420-421, y 0-1 / 322-323) is the figure frame, not a circuit element. Coordinates from dark-pixel runs (gray < 150) and checked on 4x grid crops; error +-1 px.",
+  "MOS centre = midpoint between gate plate and channel bar, at the channel middle (all channels y 177..206 -> 191.5). bbox spans the S/D column to the gate plate, y 176..210 including the source arrow. All six NMOS have the arrow on the lower stub pointing away from the channel (source down).",
+  "Passive centres = glyph body centres (coil loop extent, zigzag extent, plate midpoint). The cap-bank symbol centre is the midpoint of its two capacitors (215, 61.5).",
+  "Mapping: the text VOUT+ identifies the left tank column as outp (VOUT- = outm). Then every device is unique by drain/source connectivity: left node + source on the bus directly = xi13/xm3 (outer); left node + source through a resistor = xi12/xm0 with xi12/xr4; left node drain with gate crossed to the right node = xi11/xm0; mirror on the right. Gate nets of the injection devices cannot be cross-checked (the gates are open stubs), but drain/source connectivity already makes the mapping unique.",
+  "Modelling choices: (a) the series fixed-cap pair is the kept cell xi11/xi10 (single-member abstract symbol, kind 'other'); (b) vtune has no pin and is listed under ports_not_drawn; (c) the open gate stubs are not ports (inp/inm are behind the undrawn coupling caps) and are documented in open_gate_stubs; their nets xi12/net3 and xi13/net3 are marked split_wire_and_labels after the round-4 precedent although no text labels exist; (d) VOUT+/VOUT- sides are recorded in whole-drawing terms (left/right); the scorer's net-relative rule sees them as interior because the outer injection devices lie further out on the same nets, so port_side may be undefined for this pair.",
+  "Symmetry: the outer injection pair (xi13/xm3, xi12/xm3) is ~3.5 px off the main axis x=215; all other pairs are within 1 px."
+ ],
+ "provenance": "round-5 review-2 annotation of the official ALIGN figure (single annotator, Claude Opus 5.5 subagent), 2026-11-01; netlist names from data/align_pairs/inputs/cdb_rf_oscillator.sp"
+}

@@ -1,0 +1,522 @@
+{
+ "circuit": "cdb_tb_single_ended_ota_testbench_2s_ota",
+ "image": "data/align_pairs/cdb_tb_single_ended_ota_testbench_2s_ota/2s_ota.png",
+ "image_px": [
+  717,
+  479
+ ],
+ "coordinate_convention": "pixels, origin top-left, y grows downward",
+ "devices": [
+  {
+   "drawn_name": "m2",
+   "netlist_name": "m2",
+   "netlist_kind": "pmos",
+   "glyph": "mos_transistor",
+   "absorbed_into": null,
+   "center": [
+    204,
+    105
+   ],
+   "bbox": [
+    176,
+    79,
+    207,
+    126
+   ],
+   "gate_side": "right",
+   "source_toward": "up",
+   "label_side": "left"
+  },
+  {
+   "drawn_name": "m3",
+   "netlist_name": "m3",
+   "netlist_kind": "pmos",
+   "glyph": "mos_transistor",
+   "absorbed_into": null,
+   "center": [
+    292.5,
+    105
+   ],
+   "bbox": [
+    290,
+    79,
+    321,
+    126
+   ],
+   "gate_side": "left",
+   "source_toward": "up",
+   "label_side": "right"
+  },
+  {
+   "drawn_name": "m7",
+   "netlist_name": "m7",
+   "netlist_kind": "pmos",
+   "glyph": "mos_transistor",
+   "absorbed_into": null,
+   "center": [
+    566.25,
+    105
+   ],
+   "bbox": [
+    563,
+    79,
+    594,
+    126
+   ],
+   "gate_side": "left",
+   "source_toward": "up",
+   "label_side": "right"
+  },
+  {
+   "drawn_name": "m0",
+   "netlist_name": "m0",
+   "netlist_kind": "nmos",
+   "glyph": "mos_transistor",
+   "absorbed_into": null,
+   "center": [
+    148.5,
+    213
+   ],
+   "bbox": [
+    146,
+    192,
+    177,
+    239
+   ],
+   "gate_side": "left",
+   "source_toward": "down",
+   "label_side": "right"
+  },
+  {
+   "drawn_name": "m1",
+   "netlist_name": "m1",
+   "netlist_kind": "nmos",
+   "glyph": "mos_transistor",
+   "absorbed_into": null,
+   "center": [
+    348,
+    213
+   ],
+   "bbox": [
+    319,
+    192,
+    351,
+    239
+   ],
+   "gate_side": "right",
+   "source_toward": "down",
+   "label_side": "left"
+  },
+  {
+   "drawn_name": "m4",
+   "netlist_name": "m4",
+   "netlist_kind": "nmos",
+   "glyph": "mos_transistor",
+   "absorbed_into": null,
+   "center": [
+    96,
+    353
+   ],
+   "bbox": [
+    67,
+    332,
+    99,
+    379
+   ],
+   "gate_side": "right",
+   "source_toward": "down",
+   "label_side": "left"
+  },
+  {
+   "drawn_name": "m5",
+   "netlist_name": "m5",
+   "netlist_kind": "nmos",
+   "glyph": "mos_transistor",
+   "absorbed_into": null,
+   "center": [
+    220.5,
+    353
+   ],
+   "bbox": [
+    218,
+    332,
+    250,
+    380
+   ],
+   "gate_side": "left",
+   "source_toward": "down",
+   "label_side": "right"
+  },
+  {
+   "drawn_name": "m6",
+   "netlist_name": "m6",
+   "netlist_kind": "nmos",
+   "glyph": "mos_transistor",
+   "absorbed_into": null,
+   "center": [
+    566.25,
+    353
+   ],
+   "bbox": [
+    563,
+    332,
+    595,
+    380
+   ],
+   "gate_side": "left",
+   "source_toward": "down",
+   "label_side": "right"
+  },
+  {
+   "drawn_name": "Cc",
+   "netlist_name": "c0",
+   "netlist_kind": "cap",
+   "glyph": "capacitor",
+   "absorbed_into": null,
+   "center": [
+    464.5,
+    156.5
+   ],
+   "bbox": [
+    461,
+    139,
+    468,
+    174
+   ],
+   "label_side": "bottom"
+  },
+  {
+   "drawn_name": "Rc",
+   "netlist_name": "r0",
+   "netlist_kind": "res",
+   "glyph": "resistor",
+   "absorbed_into": null,
+   "center": [
+    536.5,
+    156
+   ],
+   "bbox": [
+    510,
+    141,
+    563,
+    171
+   ],
+   "label_side": "bottom"
+  }
+ ],
+ "abstract_symbols": [],
+ "external_elements": [],
+ "ports": [
+  {
+   "net": "vn",
+   "side": "left",
+   "anchor": [
+    98.5,
+    212.5
+   ],
+   "drawn_as": "pin_stub"
+  },
+  {
+   "net": "vp",
+   "side": "interior",
+   "anchor": [
+    398,
+    212.5
+   ],
+   "drawn_as": "pin_stub"
+  },
+  {
+   "net": "ibias",
+   "side": "left",
+   "anchor": [
+    68.5,
+    291
+   ],
+   "drawn_as": "pin_stub"
+  },
+  {
+   "net": "vout",
+   "side": "right",
+   "anchor": [
+    644,
+    212.5
+   ],
+   "drawn_as": "pin_stub"
+  },
+  {
+   "net": "vdd",
+   "side": "top",
+   "anchor": [
+    398,
+    29
+   ],
+   "drawn_as": "text_label"
+  },
+  {
+   "net": "vss",
+   "side": "bottom",
+   "anchor": [
+    327.5,
+    453
+   ],
+   "drawn_as": "text_label"
+  }
+ ],
+ "rails": [
+  {
+   "net": "vdd",
+   "drawn_as": "tee_symbol",
+   "positions": [
+    [
+     398,
+     29
+    ]
+   ],
+   "summary": "top"
+  },
+  {
+   "net": "vdd",
+   "drawn_as": "rail_line",
+   "positions": [
+    [
+     152,
+     44.5
+    ],
+    [
+     657,
+     44.5
+    ]
+   ],
+   "summary": "top"
+  },
+  {
+   "net": "vss",
+   "drawn_as": "ground_symbol",
+   "positions": [
+    [
+     327.5,
+     453
+    ]
+   ],
+   "summary": "bottom"
+  },
+  {
+   "net": "vss",
+   "drawn_as": "rail_line",
+   "positions": [
+    [
+     68,
+     416.5
+    ],
+    [
+     594,
+     416.5
+    ]
+   ],
+   "summary": "bottom"
+  }
+ ],
+ "net_presentation": [
+  {
+   "net": "vdd",
+   "style": "wire_and_label",
+   "note": "One continuous top rail y~44.5 (x 152..657) fed by a single tee (bar y 28-30, x 375..422; stem x~398, y 31..43) with the text 'Vdd' above it (centre (398,17)). The tee sits right of the first-stage axis (x~248), over the gap between m3 and m7. Source leads drop from the rail at x 176.5 (m2), 320.5 (m3) and 593.5 (m7); the PMOS bulks are tied to the rail by separate verticals at x 152.5 (m2, then y~105 right to its channel), 344.5 (m3) and 656.5 (m7)."
+  },
+  {
+   "net": "vss",
+   "style": "wire_and_label",
+   "note": "One continuous bottom rail y~416.5 (x 68..594) under the m4/m5/m6 row; source leads x 68.5 (m4), 248.5 (m5), 593.5 (m6). Ground stem x~327.5 (y 418..440) to a large downward triangle (x 299..356, y 441..466); text 'Vss' left of the stem at (308,430). NMOS bulk loops of m4 (x 44.5), m5 (x 272.5) and m6 (x 617.5) return to their own source leads at y~405."
+  },
+  {
+   "net": "vn",
+   "style": "wire_and_label",
+   "note": "Open-circle pin at (98.5,212.5) with text 'Vn' to its left (centre (72,212)); horizontal stub y~212.5 (x 104..145) into the m0 gate plate (x 146-147)."
+  },
+  {
+   "net": "vp",
+   "style": "wire_and_label",
+   "note": "Open-circle pin at (398,212.5) with text 'Vp' to its right (centre (423.5,214.5)); horizontal stub y~212.5 (x 352..392) from the m1 gate plate (x 349-351). Mirror image of Vn about x~248."
+  },
+  {
+   "net": "vout",
+   "style": "wire_and_label",
+   "note": "Right column x~593.5 from the m7 drain stub (y~125.5) down to the m6 drain stub (y~332.5); the Rc right lead joins it at y~156.5; tap y~212.5 (x 594..638) to an open-circle pin at (644,212.5) labelled 'Vout' (text centre (674.5,212))."
+  },
+  {
+   "net": "ibias",
+   "style": "wire_and_label",
+   "note": "Open-circle pin at (68.5,291) with text 'Ibias' above (centre (68,271)); lead x~68.5 down to the m4 drain stub (y~332.5). Diode strap y~312.5 (x 68..141) then down x~140.5 to the gate line y~353 (x 97..219) joining the m4 and m5 gate plates. From that gate line a vertical x~176.5 rises to y~308.5, a horizontal y~308.5 (x 176..389) hops over the tail drop x~248.5 (arc x 242..255, top y~302), then x~388.5 drops to a second gate line y~353 (x 388..565) into the m6 gate plate. One connected wire, no internal label."
+  },
+  {
+   "net": "net1",
+   "style": "wire",
+   "note": "Unlabelled. Left branch lead x~176.5 from the m2 drain stub (y~125.5) down to the m0 drain stub (y~192.5); diode strap y~152.5 (x 176..225) and riser x~224.5 up to the gate line y~105 (x 205..291) that joins the m2 and m3 gate plates."
+  },
+  {
+   "net": "net3",
+   "style": "wire",
+   "note": "Unlabelled first-stage output. Right branch lead x~320.5 from the m3 drain stub (y~125.5) down to the m1 drain stub (y~192.5); horizontal y~156.5 (x 319..462) to the Cc left plate; at x~410.5 a riser up to y~105 and the m7 gate line (x 410..565)."
+  },
+  {
+   "net": "net2",
+   "style": "wire",
+   "note": "Unlabelled short horizontal y~156.5 (x 467..510) between the Cc right plate (x 467-468) and the left end of the Rc zigzag."
+  },
+  {
+   "net": "net4",
+   "style": "wire",
+   "note": "Unlabelled tail node: source leads x~176.5 (m0) and x~320.5 (m1) drop to a tail bus y~293.5 (x 176..321); the drop x~248.5 (on the first-stage axis) runs down to the m5 drain stub (y~332.5), crossing the ibias horizontal y~308.5 without connection (that wire hops over it). The m0/m1 bulk loops (x 200.5 / 296.5, bottom y~260.5) return to their source leads."
+  }
+ ],
+ "symmetry": [
+  {
+   "axis": "vertical",
+   "coord": 248.25,
+   "pairs": [
+    [
+     "m0",
+     "m1"
+    ],
+    [
+     "m2",
+     "m3"
+    ]
+   ],
+   "self_symmetric": [],
+   "note": "First-stage axis. m0/m1 centres 148.5/348 and m2/m3 centres 204/292.5 both reflect about x 248.25; shared lead lines x 176.5/320.5, bulk loops 200.5/296.5 (m0/m1), gate plates 146.5/350 and 206/290.5, Vn/Vp pins 98.5/398 all reflect about x~248.3. The tail drop x 248.5 and the m5 drain lead lie on this axis, but no device is centred on it (m5 body centre x 220.5, 28 px left), so self_symmetric is empty. The input pair faces outward (gates on the outside), the PMOS load pair inward (gates on the axis side)."
+  },
+  {
+   "axis": "vertical",
+   "coord": 158.25,
+   "pairs": [
+    [
+     "m4",
+     "m5"
+    ]
+   ],
+   "self_symmetric": [],
+   "note": "Local mirror of the bias/tail pair in the bottom row: centres 96/220.5, gate plates 98/218.5, S/D lead lines 68.5/248.5, bulk loops 44.5/272.5 all reflect about x~158.3; the shared gate line y~353 runs between them."
+  }
+ ],
+ "rows": [
+  [
+   "m2",
+   "m3",
+   "m7"
+  ],
+  [
+   "c0",
+   "r0"
+  ],
+  [
+   "m0",
+   "m1"
+  ],
+  [
+   "m4",
+   "m5",
+   "m6"
+  ]
+ ],
+ "columns": [
+  [
+   "m4"
+  ],
+  [
+   "m0"
+  ],
+  [
+   "m2"
+  ],
+  [
+   "m5"
+  ],
+  [
+   "m3"
+  ],
+  [
+   "m1"
+  ],
+  [
+   "c0"
+  ],
+  [
+   "r0"
+  ],
+  [
+   "m7",
+   "m6"
+  ]
+ ],
+ "groups": [
+  {
+   "name": "input_pair",
+   "function": "NMOS differential input pair: m0 (gate vn, left) and m1 (gate vp, right), common source net4 on the tail bus y~293.5; bulks tied to net4; drains feed the PMOS mirror load above them.",
+   "devices": [
+    "m0",
+    "m1"
+   ],
+   "drawn_box": false
+  },
+  {
+   "name": "pmos_mirror_load",
+   "function": "First-stage PMOS current-mirror load on the vdd rail: m2 diode-connected on net1 (left, over m0), m3 output on net3 (right, over m1).",
+   "devices": [
+    "m2",
+    "m3"
+   ],
+   "drawn_box": false
+  },
+  {
+   "name": "bias_tail_mirror",
+   "function": "NMOS bias mirror in the bottom-left: m4 diode-connected on ibias (fed by the Ibias pin above it) and m5 tail current source of the input pair (drain on net4).",
+   "devices": [
+    "m4",
+    "m5"
+   ],
+   "drawn_box": false
+  },
+  {
+   "name": "second_stage",
+   "function": "Output stage on the right column x~593.5: m7 PMOS common-source amplifier (gate net3, top row) over m6 NMOS current-sink load (gate ibias mirrored from m4, bottom row); drains joined on vout.",
+   "devices": [
+    "m7",
+    "m6"
+   ],
+   "drawn_box": false
+  },
+  {
+   "name": "miller_compensation",
+   "function": "Miller compensation with nulling resistor: Cc (c0, net3-net2) in series with Rc (r0, net2-vout), drawn horizontally at y~156.5 between the first-stage output wire and the vout column.",
+   "devices": [
+    "c0",
+    "r0"
+   ],
+   "drawn_box": false
+  }
+ ],
+ "signal_flow": {
+  "inputs_side": "left and interior: Vn pin at the far left (98.5,212.5) and Vp pin right of the input pair (398,212.5), both on the input-pair row y~213 and mirror-symmetric about the first-stage axis x~248; Ibias pin at the far left (68.5,291), above the m4 diode in the bottom row",
+  "outputs_side": "right: Vout pin at (644,212.5), tapped off the right column x~593.5 that joins the m7 and m6 drains",
+  "direction": "left-to-right: first stage (input pair, mirror load, tail) on the left half, the Cc-Rc compensation branch across the upper middle, the second stage on the right column; vdd rail at the top, vss rail and ground at the bottom",
+  "notes": "Classic two-stage Miller OTA. Four rows: PMOS row y~105 (m2, m3 and, far right, m7) on the vdd rail; compensation row y~156.5 (Cc, Rc); input-pair row y~213 (m0, m1); NMOS bias row y~353 (m4, m5, m6) on the vss rail. The first stage is a symmetric block about x~248 (m2 over m0, m3 over m1 on shared lead lines x 176.5/320.5). Net3 leaves the first stage to the right along y~156.5 into Cc and, via a riser at x~410.5, into the m7 gate line. The ibias gate net runs from the m4/m5 gate line over a hop at the tail drop to the m6 gate line. Every MOS is drawn with an explicit 4th (bulk) terminal."
+ },
+ "topology_differences": [
+  "No connectivity differences: all 10 netlist devices are drawn and every D/G/S/B terminal matches the input netlist (m0 d=net1 g=vn s=b=net4; m1 d=net3 g=vp s=b=net4; m2 d=g=net1, m3 d=net3 g=net1, m7 d=vout g=net3, PMOS s=b=vdd; m4 d=g=ibias, m5 d=net4 g=ibias, m6 d=vout g=ibias, s=b=vss; Cc net3-net2; Rc net2-vout).",
+  "Drawn names differ for the passives: 'Cc' is netlist c0 and 'Rc' is netlist r0 (mapped by connectivity: Cc's left plate is on the net3 wire, Rc's right end on the vout column). Transistor names m0..m7 match the netlist names.",
+  "Port/rail names are capitalised in the drawing (Vn, Vp, Vout, Ibias, Vdd, Vss) versus lowercase netlist names; internal nets net1..net4 carry no labels.",
+  "No device sizes or values are annotated in the drawing; the netlist uses symbolic parameters (m*_w/m*_l, c=c0, r=r0). Our input rewrites the source deck's positional values 'c0 net3 net2 c0' / 'r0 net2 vout r0' as c=c0 / r=r0 (inputs.json replace), with no connectivity effect.",
+  "Although the pair id says 'testbench', only the DUT subckt is drawn: no stimulus sources, bias current source or load capacitor appear."
+ ],
+ "confidence_notes": [
+  "Coordinates measured from dark-pixel runs of the native 717x479 PNG (alpha 255 everywhere, threshold 128), cross-checked on grid crops; accuracy about +/-1 px.",
+  "MOS centre: x = midpoint between the gate-plate centre and the channel-bar centre (e.g. m2 channel x 201-203, gate plate x 205-207 -> 204), y = midpoint of the channel bar (PMOS channel y 84-126 -> 105; input pair y 192-234 -> 213; bottom row y 332-374 -> 353). bbox = gate plate to the S/D lead line, top/bottom stub incl. the source arrow; bulk loops and gate wires excluded.",
+  "Gate side read from which of the two parallel bars carries the S/D stubs (channel) and which carries the gate wire (plate). Source read from the arrow: PMOS arrows point into the channel on the upper (vdd) stub, NMOS arrows point out of the channel on the lower stub. All bulks are drawn as a line from the channel middle (PMOS to the vdd rail, NMOS looped back to their own source lead); lead lines are broken between the drain and source stubs, so the bulk line crossing them is not a short.",
+  "Wire crossing: the ibias horizontal y~308.5 hops over the tail drop x~248.5 (semicircle, x 242..255); no junction dots are drawn anywhere.",
+  "Passive centres: Cc = centre of its two plates (x 461-462 / 467-468, y 139..174); Rc = centre of the zigzag body (x 510..563, y 141..171). Labels 'Cc' (464,185) and 'Rc' (542,183) sit below them.",
+  "Port anchors: open-circle pin centres for vn, vp, ibias, vout (recorded as pin_stub, like the sibling cdb_tb_single_ended_ota_testbench_cm_ota annotation); vdd/vss anchors are the tee-bar centre (398,29) and the ground-triangle centre (327.5,453); their text labels are at (398,17) and (308,430).",
+  "Port sides are the human judgement relative to the whole drawing: Vp is 'interior' (its pin lies between the input pair and the second stage). Relative to its own device m1 it exits right, mirroring Vn on the left; the scorer derives sides from the anchors and will classify vp as 'right'.",
+  "Scorer caveat: designer_fidelity clusters columns with TIE = 0.35 x pitch (pitch ~121 px -> ~42 px). That merges m2 (x 204) with m5 (x 220.5) and r0 (x 536.5) with the m7/m6 column (x 566.25), whereas this annotation lists them as separate columns (gaps 16.5 and 30 px exceed 1/4 of a device width). Rows are unaffected.",
+  "m4 and m6 are also geometric mirror images about x~331 (gate plates 98/564, leads 68.5/593.5, bulk loops 44.5/617.5; the ground stem is at x~327.5), but m5 sits between them unpaired and the composition is not symmetric about that line, so this is treated as incidental and not listed as a designer pair."
+ ]
+}
