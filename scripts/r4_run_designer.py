@@ -28,6 +28,7 @@ An arm is `<intent>[+flag...]`:
           outnotrail             round 7: a port named as an output is never inferred as a rail by topology
           railaware              round 7: the leaf placement sees the role map's rails (a topology supply like vps), not names only
           endsfree               round 7: objective - a two-terminal passive pair mirrored with swapped ends counts as mirrored
+          r7                     round 7: every accepted round-7 flag (R7_FLAGS); 'no<flag>' leaves one out
 Each job writes <out>/<cid>__<arm-tag>__s<seed>/{row.json, candidates.json, cand_<idx>.drawio, selected.drawio}; the
 selected candidate is cand_<selected_idx>; selected.drawio (round 5) is the delivered drawing after the final left/right
 mirror decision (before round 5 that mirror was not saved and deliverables were exported from cand_<selected_idx>).
@@ -58,6 +59,11 @@ def tag_of(arm: str) -> str:
     return re.sub(r"[^A-Za-z0-9_+.-]", "_", arm.replace("/", "_").replace("\\", "_"))[-60:]
 
 
+# round 7: the conventions and fixes accepted by the round-7 gate (refine-logs/round7/REVIEW_4.md); arm 'rules+r5+r7'
+R7_FLAGS = ("facelock", "portaxis", "refmirror", "pairsizes", "loadmirror", "flowmiss", "axispair", "outnotrail",
+            "railaware", "endsfree")
+
+
 def job(cid: str, arm: str, seed: int, out: str, inputs: str = "") -> dict:
     from n2s.drawio import to_drawio
     from n2s.intent import apply_skills, rule_intent, validate
@@ -67,6 +73,8 @@ def job(cid: str, arm: str, seed: int, out: str, inputs: str = "") -> dict:
     from run_align_deepseek import load_item
     t0 = time.perf_counter()
     src, *flags = arm.split("+")
+    if "r7" in flags:                   # round 7: every accepted round-7 convention ('no<flag>' switches one off)
+        flags += [f for f in R7_FLAGS if f not in flags and "no" + f not in flags]
     d = Path(out) / f"{cid}__{tag_of(arm)}__s{seed}"
     d.mkdir(parents=True, exist_ok=True)
     try:
