@@ -178,6 +178,20 @@ def test_halves_mirror_reflects_band_block_to_its_host():
     assert _halves_mirror(ctx, st) == set()
 
 
+def test_conv_wanted_only_with_something_to_do():
+    """The conventions' proposal path is taken only when a flag has material in the circuit."""
+    from types import SimpleNamespace
+    from probe.m3.designer_search import _conv_wanted
+    off = SimpleNamespace(label_free=False, keep_halves=False, bridge_axis=False)
+    on = SimpleNamespace(label_free=True, keep_halves=True, bridge_axis=True)
+    bare = SimpleNamespace()
+    assert not _conv_wanted(off, SimpleNamespace(_r7_halves={"a": 0}, _r7_bridges=[(0, "m")]), {"labels": {"clk"}})
+    assert not _conv_wanted(on, bare, {"labels": frozenset()})
+    assert _conv_wanted(on, bare, {"labels": frozenset({"clk"})})
+    assert _conv_wanted(on, SimpleNamespace(_r7_halves={"a": 0, "b": 1}), {"labels": frozenset()})
+    assert _conv_wanted(on, SimpleNamespace(_r7_bridges=[(0, "m10")]), {"labels": frozenset()})
+
+
 def test_free_ok():
     """Rule A's acceptance of a label-free proposal: verified on the pitch ladder with its free labels placed."""
     from types import SimpleNamespace

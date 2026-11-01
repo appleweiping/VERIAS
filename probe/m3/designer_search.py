@@ -397,6 +397,15 @@ def _free_ok(e, free) -> bool:
         not (set(free) & set(m.get("label_rollbacks", ())))
 
 
+def _conv_wanted(cfg, ctx, comp) -> bool:
+    """Round 7 (cmp-place): intent proposals are drawn by the conventions only when the circuit gives one of them
+    something to do - intent label nets (labelfree), halves of mirror pairs (halves), bridges (bridgeaxis); any other
+    circuit runs today's search unchanged (no extra attempt)."""
+    return bool((getattr(cfg, "label_free", False) and comp.get("labels"))
+                or (getattr(cfg, "keep_halves", False) and getattr(ctx, "_r7_halves", None))
+                or (getattr(cfg, "bridge_axis", False) and getattr(ctx, "_r7_bridges", None)))
+
+
 def run_designer_method(ctx, cfg, intent, *, budget=None, tag="designer", control_proposals=True,
                         intent_proposals=True, intent_labels=True, selection="designer", progress=None,
                         conventions="r4"):
@@ -432,7 +441,7 @@ def run_designer_method(ctx, cfg, intent, *, budget=None, tag="designer", contro
     # round 7 (cmp-place): the leaves of an intent proposal follow the intent's drawing conventions - its label nets
     # (clocks, phases) carry no wire length (labelfree), mirror pairs keep their halves (halves), bridges across the
     # halves sit on the axis (bridgeaxis); control proposals keep today's leaves
-    conv = any(getattr(cfg, f, False) for f in ("label_free", "keep_halves", "bridge_axis"))
+    conv = _conv_wanted(cfg, ctx, comp)
     for a, pp, labels in props:
         for seed in (ctx.seed_block, ctx.seed_block + 1):
             if not pool.can_attempt():
