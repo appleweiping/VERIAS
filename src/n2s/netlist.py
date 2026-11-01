@@ -347,7 +347,9 @@ def current_rails():
 
 
 def is_ground_by_name(net: str) -> bool:
-    return net.lower() in GROUND_NAMES
+    # round 5: grounds match by pattern like supplies do (vss_ota, gnd_core next to vdd_ota); was the exact list only
+    n = net.lower()
+    return n in GROUND_NAMES or bool(re.fullmatch(r"(a|d)?(vss|gnd)[a-z0-9_]*!?", n))
 
 
 def is_supply_by_name(net: str) -> bool:

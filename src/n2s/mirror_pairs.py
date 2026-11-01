@@ -1,0 +1,171 @@
+"""Mirror-pair detection by net-involution propagation (round 5, ALIGN review).
+
+A differential circuit is drawn around one vertical axis: every device on one half has a mirror partner on the other
+half. Starting from the differential port pairs (vin/vip, von/vop, din/dip, voutn/voutp, in1/in2 ...: names that differ
+only by n/p or 1/2) and with rails and every other port fixed, the swap sigma of the two halves is extended device by
+device: a device d is paired with the unique device e of the same kind and model whose pins are sigma(d)'s pins (MOS
+drain/source and two-terminal ends interchangeable); each accepted pair extends sigma with the nets it binds. A device
+that maps to itself lies on the axis. Ambiguous candidates are never guessed (no pair).
+
+  detect(c, rails) -> {"pairs": [(a, b), ...], "axis": [d, ...], "sigma": {net: net}}
+"""
+from __future__ import annotations
+
+from .intent import _lr_rank
+
+MOS = ("nmos", "pmos")
+SWAP_ENDS = ("res", "cap", "ind")
+
+
+def _sig(d):
+    p = d.params or {}
+    keys = sorted(k for k in p if k not in ("inst",))
+    return (d.kind, str(d.model or "").lower(), tuple((k, str(p[k])) for k in keys))
+
+
+def _port_pairs(c, fixed, roles=None):
+    """Differential port pairs: signal ports (when roles are given) whose names differ in one character, n/p or 1/2."""
+    ports = [p.name for p in (getattr(c.interface, "ports", None) or [])] or []
+    roles = roles or {}
+    out, used = [], set()
+    for i, a in enumerate(ports):
+        for b in ports[i + 1:]:
+            if a in used or b in used or a in fixed or b in fixed or len(a) != len(b):
+                continue
+            diff = [k for k in range(len(a)) if a[k].lower() != b[k].lower()]
+            if len(diff) != 1 or not _lr_rank(a, b):
+                continue
+            if roles and not (roles.get(a) in ("signal_in", "signal_out")
+                              and roles.get(b) in ("signal_in", "signal_out")):
+                continue                  # bias pins (vbiasn / vbiasp, vbiasp1 / vbiasp2) are not a differential pair
+            out.append((a, b))
+            used.update((a, b))
+    return out
+
+
+def detect(c, rails=(), roles=None) -> dict:
+    devs = [d for d in c.devices if d.pins]
+    ports = {p.name for p in (getattr(c.interface, "ports", None) or [])}
+    fixed = set(rails)
+    seeds = _port_pairs(c, fixed, roles)
+    sigma = {n: n for n in fixed}
+    for a, b in seeds:
+        sigma[a], sigma[b] = b, a
+    roles = roles or {}
+    for n in ports:          # clock / bias / rail ports are their own image; other pins are learned by propagation
+        if roles.get(n) in ("clock", "bias", "supply", "ground") or (not roles and n not in {x for ab in seeds for x in ab}):
+            sigma.setdefault(n, n)
+    weak = {n for n, m in sigma.items() if n == m}          # identity nets: no evidence of a mirror
+
+    def ends(d):
+        if d.kind in MOS:
+            return ("d", "s")
+        if d.kind in SWAP_ENDS:
+            return ("p", "n")
+        return ()
+
+    def options(d, e):
+        """[(new sigma entries, evidence)] for each way e can be sigma(d) (straight / swapped ends); evidence = number
+        of already-known non-identity nets the mapping agrees with."""
+        out = []
+        sw = ends(d)
+        variants = [None] if not sw else [(sw[0], sw[1]), (sw[1], sw[0])]
+        for var in variants:
+            new, known, ok = {}, 0, True
+            pairs = [(d.pins[r], e.pins.get(r)) for r in d.pins if r not in sw]
+            if var:
+                pairs += [(d.pins[sw[0]], e.pins.get(var[0])), (d.pins[sw[1]], e.pins.get(var[1]))]
+            for x, y in pairs:
+                if y is None:
+                    ok = False
+                    break
+                s = sigma.get(x, new.get(x))
+                if s is not None:
+                    if s != y:
+                        ok = False
+                        break
+                    if x not in weak:
+                        known += 1
+                    continue
+                r = sigma.get(y, new.get(y))
+                if r is not None and r != x:
+                    ok = False
+                    break
+                new[x], new[y] = y, x
+            if ok:
+                out.append((new, known))
+        return out
+
+    paired = {}
+    while True:
+        best = None
+        for d in devs:
+            if d.name in paired:
+                continue
+            cands = []
+            for e in devs:
+                if (e.name in paired) or _sig(e) != _sig(d):
+                    continue
+                for new, known in options(d, e):
+                    if known > 0:
+                        cands.append((known, e, new))
+            if not cands:
+                continue
+            top = max(k for k, _, _ in cands)
+            tops = [x for x in cands if x[0] == top]
+            if len(tops) != 1:
+                continue                      # ambiguous: never guessed
+            if best is None or top > best[0]:
+                best = (top, d, tops[0][1], tops[0][2])
+        if best is None:
+            break
+        _, d, e, new = best
+        for x, y in new.items():
+            sigma.setdefault(x, y)
+        paired[d.name] = e.name
+        paired[e.name] = d.name
+    pairs = sorted({tuple(sorted((a, b))) for a, b in paired.items() if a != b})
+    axis = sorted(a for a, b in paired.items() if a == b)
+    return {"pairs": pairs, "axis": axis, "sigma": sigma, "seeds": seeds}
+
+
+def add_to_context(ctx) -> list:
+    """Round 5: add detected mirror pairs that the recognizer did not accept as soft pairs of the context's default
+    PairSet, each joining the axis group that shares the most nets with it (one axis per group). Returns the added
+    pairs. Hard pairs and existing soft pairs are never changed."""
+    from probe.m3.roles import PairSet
+    roles = getattr(ctx, "_r5_roles", None)
+    det = detect(ctx.c, set(ctx.rm.supply) | set(ctx.rm.ground), roles)
+    have = set(ctx.pairs0.hard) | set(ctx.pairs0.soft)
+    by = {d.name: d for d in ctx.c.devices}
+    rails = set(ctx.rm.supply) | set(ctx.rm.ground)
+    add = []
+    for p in det["pairs"]:
+        if tuple(sorted(p)) in {tuple(sorted(x)) for x in have}:
+            continue
+        if any(by[d].kind in ("subckt", "blackbox") for d in p):
+            continue                 # blocks (gate glyphs) are drawn as a stack beside the core, not mirrored
+        add.append(tuple(sorted(p)))
+    if not add:
+        return []
+    ctx.pairs0 = PairSet(ctx.pairs0.hard, frozenset(set(ctx.pairs0.soft) | set(add)),
+                         tuple(ctx.pairs0.edits) + tuple((p, "add", "mirror_detect") for p in add))
+
+    def nets(pair):
+        return {n for d in pair for n in by[d].pins.values() if n not in rails}
+    groups = [list(g) for g in (ctx.groups or [])]
+    for p in add:
+        best, score = None, 0
+        for gi, g in enumerate(groups):
+            s = len(nets(p) & set().union(*(nets(q) for q in g))) if g else 0
+            if s > score:
+                best, score = gi, s
+        if best is None:
+            groups.append([p])
+        else:
+            groups[best].append(p)
+    ctx.groups = groups
+    return add
+
+
+__all__ = ["detect", "add_to_context"]

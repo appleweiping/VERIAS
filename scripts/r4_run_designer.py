@@ -64,6 +64,10 @@ def job(cid: str, arm: str, seed: int, out: str, inputs: str = "") -> dict:
                                                          llm_pairs="on"), eflags))
         else:
             ctx = arrangement_context(item, seed_block=seed)
+        if "r5" in flags:                      # round 5: mirror pairs the recognizer missed (n2s.mirror_pairs)
+            from n2s.mirror_pairs import add_to_context
+            ctx._r5_roles = rule_intent(ctx, "r5").port_roles
+            add_to_context(ctx)
         if src == "rules":
             it = rule_intent(ctx, "r5" if "r5" in flags else "r4")
         else:

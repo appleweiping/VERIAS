@@ -223,17 +223,31 @@ def side_mirror_vote(lay, intent):
     want = {k.lower(): v for k, v in (intent.port_sides or {}).items() if v in ("left", "right")}
     if not want or not lay.centers:
         return 0
-    cx = sum(p[0] for p in lay.centers.values()) / len(lay.centers)
-    score = 0
+    roles = {k.lower(): v for k, v in (intent.port_roles or {}).items()}
+    xs = {}
     for net, anchors in lay.ports.items():
-        side = want.get(net.lower())
-        if not side or not anchors:
-            continue
-        x = sum(a[0] for a in anchors) / len(anchors)
-        if abs(x - cx) < 1e-6:
-            continue
-        here = "left" if x < cx else "right"
-        score += -1 if here == side else 1
+        if net.lower() in want and anchors:
+            xs[net.lower()] = sum(a[0] for a in anchors) / len(anchors)
+
+    def vote(nets):
+        """per net: +1 if the mirror image puts it on its side, -1 if it already is. A pair with one port intended
+        left and one right is judged against each other (left one left of the right one) - robust when the pair is
+        not centred in the drawing - and the remaining ports against the device centre."""
+        score = 0
+        lefts = [n for n in nets if want[n] == "left"]
+        rights = [n for n in nets if want[n] == "right"]
+        if len(lefts) == 1 and len(rights) == 1:
+            return (-1 if xs[lefts[0]] < xs[rights[0]] else 1 if xs[lefts[0]] > xs[rights[0]] else 0) * 2
+        cx = sum(p[0] for p in lay.centers.values()) / len(lay.centers)
+        for n in nets:
+            if abs(xs[n] - cx) < 1e-6:
+                continue
+            here = "left" if xs[n] < cx else "right"
+            score += -1 if here == want[n] else 1
+        return score
+    ins = [n for n in xs if roles.get(n) == "signal_in"]
+    outs = [n for n in xs if roles.get(n) != "signal_in"]
+    score = 2 * vote(ins) + vote(outs)          # the input pair anchors the symmetry axis: it counts double
     return (score > 0) - (score < 0)
 
 
