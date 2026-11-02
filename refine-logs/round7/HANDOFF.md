@@ -195,3 +195,7 @@ In plain terms:
   2-switch equaliser 0.45 -> 0.95, 4-switch 0.45 -> 0.97, bandpass 0.77 -> 1.00, oscillator 0.69 -> 0.74, clocked
   comparators 0.71 -> 0.77 / 0.59 -> 0.70; the seven at-risk pairs byte-identical. R7_FLAGS += rungs, blockside.
   186 round-5/6/7 tests pass. Gate g4 (all packages but the generality follow-up) launched.
+- 2026-11-02: gate g4 (rules+r5+r7 at 6eab278: every package but the generality follow-up; /tmp/claude-0/r7/gate_g4/):
+  55/55 certified, re-verified, independently name-bound; ngspice 55/55 equivalent, 973/973 mutants as expected;
+  mean DF 0.701 -> 0.849 (round 6 and round 7 scored with the same metric), 30 pairs better, 0 worse, no gate
+  failure. No pair below 0.50 (round 6: 13), 3 below 0.60, 36 at or above 0.80 (round 6: 15).
