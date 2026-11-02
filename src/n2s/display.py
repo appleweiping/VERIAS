@@ -63,6 +63,23 @@ MIN_CONTRAST = 3.0
 MAX_LINE_CHARS = 16
 DEFAULT_FONT_PX = 11.0                      # draw.io mxConstants.DEFAULT_FONTSIZE
 CHAR_W = 0.6                                # G3 estimator: width = chars x 0.6 x font size
+# round 7 (generality review): Arial / Helvetica advance widths (1/1000 em, the standard AFM metrics) for ASCII 32-126.
+# The per-line checks (check_lines: G4-G6) take a line's width as the larger of the pre-registered estimate
+# (chars x 0.6) and this sum, so a box never shrinks: capitals are wider than 0.6 em (M 0.83, W 0.94, D 0.72) and a wire
+# through 'M7_DUMMY' passed the G5 check unseen. text_box / the G3 estimator itself stay as pre-registered (the
+# writer's label boxes, realize._label_box, are equal to it).
+_ARIAL_W = dict(zip(
+    " !\"#$%&'()*+,-./0123456789:;<=>?@ABCDEFGHIJKLMNOPQRSTUVWXYZ[\\]^_`abcdefghijklmnopqrstuvwxyz{|}~",
+    (278, 278, 355, 556, 556, 889, 667, 191, 333, 333, 389, 584, 278, 333, 278, 278, 556, 556, 556, 556, 556, 556,
+     556, 556, 556, 556, 278, 278, 584, 584, 584, 556, 1015, 667, 667, 722, 722, 667, 611, 778, 722, 278, 500, 667,
+     556, 833, 722, 778, 667, 778, 722, 667, 611, 722, 667, 944, 667, 667, 611, 278, 278, 278, 469, 556, 333, 556,
+     556, 500, 556, 556, 278, 556, 556, 222, 222, 500, 222, 833, 556, 556, 556, 556, 333, 500, 278, 556, 500, 722,
+     500, 500, 500, 334, 260, 334, 584)))
+
+
+def text_width_em(line: str) -> float:
+    """Width of one line in em: max(chars x CHAR_W, the Arial advance widths) (unknown characters: 0.6 em)."""
+    return max(len(line) * CHAR_W, sum(_ARIAL_W.get(ch, 600) for ch in line) / 1000.0)
 LINE_H = 1.2                                #               height = lines x 1.2 x font size
 COLLISION_TOL_PX = 1.0                      # G5
 LEGEND_FOOTER = "values: SPICE units (m = 1e-3, Meg = 1e6)"
@@ -549,8 +566,10 @@ def text_box(cell, style: dict | None = None, geometry=None) -> tuple | None:
     return (min(b[0] for b in boxes), min(b[1] for b in boxes), max(b[2] for b in boxes), max(b[3] for b in boxes))
 
 
-def line_boxes(cell, style: dict | None = None, geometry=None) -> list | None:
-    """Per-line boxes [(x0, y0, x1, y1)] of a TextCell (G3 estimator), or None when not assessable."""
+def line_boxes(cell, style: dict | None = None, geometry=None, glyphs: bool = False) -> list | None:
+    """Per-line boxes [(x0, y0, x1, y1)] of a TextCell (G3 estimator), or None when not assessable. glyphs=True
+    (the per-line checks): each width at least the Arial advance widths of its characters (text_width_em)."""
+    width = text_width_em if glyphs else (lambda ln: len(ln) * CHAR_W)
     st = style if style is not None else _style_of(cell)
     x, y, w, h = geometry if geometry is not None else cell.geom
     lines = list(cell.lines)
@@ -563,7 +582,7 @@ def line_boxes(cell, style: dict | None = None, geometry=None) -> list | None:
     lp, vlp = st.get("labelPosition", "center"), st.get("verticalLabelPosition", "middle")
     bx = x + {"left": -w, "right": w}.get(lp, 0.0)
     by = y + {"top": -h, "bottom": h}.get(vlp, 0.0)
-    tw = max(len(ln) for ln in lines) * CHAR_W * fs
+    tw = max(width(ln) for ln in lines) * fs
     th = len(lines) * LINE_H * fs
     al, va = st.get("align", "center"), st.get("verticalAlign", "middle")
     tx = bx + sl if al == "left" else (bx + w - sr - tw if al == "right" else bx + (w - tw) / 2.0)
@@ -572,7 +591,7 @@ def line_boxes(cell, style: dict | None = None, geometry=None) -> list | None:
     tx, ty = tx + ox, ty + oy
     boxes = []
     for i, ln in enumerate(lines):
-        lw = len(ln) * CHAR_W * fs
+        lw = width(ln) * fs
         lx = tx if al == "left" else (tx + tw - lw if al == "right" else tx + (tw - lw) / 2.0)
         ly = ty + i * LINE_H * fs
         boxes.append((lx, ly, lx + lw, ly + LINE_H * fs))
@@ -729,7 +748,7 @@ def check_lines(scene: Scene) -> dict:
     per_cell = {}
     gtext, gseg, gbody = _Grid(), _Grid(), _Grid()
     for t in scene.texts:
-        bxs = line_boxes(t)
+        bxs = line_boxes(t, glyphs=True)
         per_cell[t.id] = bxs
         for b in bxs or ():
             gtext.add(b, (t.id, b))

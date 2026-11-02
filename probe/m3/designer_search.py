@@ -366,7 +366,7 @@ class DesignerPool(UniquePool):
             # floating_rail_glyphs) is a severe visual defect, weighted above any count of text defects: such a
             # candidate loses to every verified one without it (also in the primitive-cell / replica / side-stage
             # preferences, which compare key[:3])
-            sev += FLOAT_RAIL_SEVERITY * (m.get("float_rails") or 0)
+            sev += FLOAT_RAIL_SEVERITY * ((m.get("float_rails") or 0) + (m.get("float_ports") or 0))
         return (0, m.get("hard") or 0, sev, self.dco(c)["DCO"], m.get("S", 0), c.idx)
 
     def severe_step(self, sev):

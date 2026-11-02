@@ -180,8 +180,20 @@ def floating_rail_glyphs(sch: Schematic, c: Circuit | None = None) -> list:
     the router could not reach, NSX-dev c_e93952bb6c34). Exempt: a glyph whose net no device of `c` touches - a
     declared rail pin the body never uses is drawn unconnected on purpose (realize._unused_pins). Works on the
     in-memory drawing and on a read-back file alike (the net from `n2s_net`, else the glyph's net / name)."""
-    from .extract import UF, _geom_unions
     from .schematic import RAIL_ROLES
+    return floating_glyphs(sch, c, RAIL_ROLES)
+
+
+def floating_port_glyphs(sch: Schematic, c: Circuit | None = None) -> list:
+    """Round 7 (generality review, NSX sample): ids of the port glyphs attached to no device pin by drawn geometry - a
+    port joined to its net only by name, the glyph left standing alone (c_a36c3164c9df: the CM port beside R10,
+    whose lead carried its own 'CM' label). Same test and exemption as floating_rail_glyphs."""
+    return floating_glyphs(sch, c, ("port",))
+
+
+def floating_glyphs(sch: Schematic, c: Circuit | None, roles) -> list:
+    """Ids of the glyphs of `roles` whose pins reach no device pin through drawn geometry (floating_rail_glyphs)."""
+    from .extract import UF, _geom_unions
     uf = UF()
     pins = [(("pin", i.id, r), i.pin_xy(r)) for i in sch.insts.values() if not i.is_text for r in i.sym.pins]
     for k, _ in pins:
@@ -192,7 +204,7 @@ def floating_rail_glyphs(sch: Schematic, c: Circuit | None = None) -> list:
     used = None if c is None else {str(n).lower() for d in c.devices for n in d.pins.values()}
     out = []
     for inst in sch.insts.values():
-        if inst.role not in RAIL_ROLES or not inst.sym.pins:
+        if inst.role not in roles or not inst.sym.pins:
             continue
         if any(uf.find(("pin", inst.id, r)) in dev for r in inst.sym.pins):
             continue

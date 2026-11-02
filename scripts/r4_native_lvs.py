@@ -148,6 +148,21 @@ def name_bound(c_src, xs_text: str) -> dict:
             "n_named_in_xschem": sum(nm.inst.get(d.name, N.emit_name(d, "xschem")).lower() in xs for d in c_src.devices)}
 
 
+def xschem_spelled_ports(deck: str, ports) -> str:
+    """Round 7 (generality): the original deck with each port written as xschem spells the drawn cell's pins
+    (n2s.eda.names.emit_name, the map name_bound applies: ctl[0] -> ctl_0_), by whole-token text substitution outside
+    comments (no project parser on this side), so Netgen matches pins by name; a port whose xschem spelling already
+    occurs as a token of the deck keeps its name."""
+    from n2s.eda import names as N
+    toks = set(re.findall(r"\S+", deck))
+    ren = {p: N.emit_name(p, "xschem") for p in ports}
+    ren = {p: e for p, e in ren.items() if e != p and e not in toks}
+    if not ren:
+        return deck
+    return "\n".join(l if l.lstrip().startswith("*") else re.sub(r"\S+", lambda m: ren.get(m.group(0), m.group(0)), l)
+                     for l in deck.splitlines()) + "\n"
+
+
 def _hoist_definitions(net: str) -> str:
     """Round 5: a drawing that keeps cells as blocks carries their definitions as cards, which xschem emits as user
     code inside the top cell; nested `.subckt` blocks are moved after the top cell's `.ends` (SPICE scoping)."""
@@ -204,6 +219,7 @@ def check(drawing: str, cid: str, out: Path, deck: str | Path | None = None) -> 
         if looks_like_spectre(deck):          # round 5: Netgen reads SPICE; the same line-for-line translation
             deck = "\n".join(l for l in str(spectre_to_spice(deck)).splitlines() if not l.startswith("*n2s:"))
         top = _top_name(deck, src.stem)
+        deck = xschem_spelled_ports(deck, [p.name for p in c_src.interface.ports])
         orig = td / "orig.spice"
         orig.write_text("\n".join(l for l in deck.splitlines()
                                   if not re.match(r"(?i)^\s*\.(option|temp)\b", l)) + "\n", encoding="utf-8")

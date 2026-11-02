@@ -934,9 +934,27 @@ def _norm_text(v) -> str:
     return re.sub(r"[\s'\"{}]", "", str(v)).lower()
 
 
-def param_issues(a, b) -> list:
+# round 7 (generality): the per-terminal MOS parameters (drain ad pd nrd, source as ps nrs) belong to their terminal
+# (n2s.semantics.PIN_ATTACHED); a drawing that shows a MOS with drain and source exchanged keeps them with the terminal
+# (n2s.realize.swap_ds_attrs), so the static comparison pairs them by terminal, not by key
+DS_KEYS = {"ad": "as", "as": "ad", "pd": "ps", "ps": "pd", "nrd": "nrs", "nrs": "nrd"}
+
+
+def ds_exchanged(p):
+    """the device's parameter texts and values with the drain and source keys exchanged"""
+    return ({DS_KEYS.get(k.lower(), k.lower()): v for k, v in p.raw.items()},
+            {DS_KEYS.get(k.lower(), k.lower()): v for k, v in p.rawval.items()})
+
+
+def param_issues(a, b, ds_swapped=False) -> list:
     """Static comparison of two matched devices as written: the model / master word and every parameter (numbers by
-    value in each side's dialect, expressions by text)."""
+    value in each side's dialect, expressions by text). ds_swapped (MOS): True when the drawing's device has drain and
+    source exchanged against the original (its per-terminal parameters are compared with the original's other
+    terminal); None when the correspondence is not established (drain and source on one net, or nets that the
+    incidence signatures do not tell apart): either pairing is accepted and the one with fewer issues reported."""
+    if a.kind == "mos" and ds_swapped is None:
+        direct, crossed = param_issues(a, b, False), param_issues(a, b, True)
+        return direct if len(direct) <= len(crossed) else crossed
     out = []
     ma = "" if a.model in BARE_MASTERS else a.model
     mb = "" if b.model in BARE_MASTERS else b.model
@@ -944,6 +962,9 @@ def param_issues(a, b) -> list:
         out.append(f"{a.name}: model {a.model or '-'} vs {b.model or '-'}")
     ra = {k.lower(): v for k, v in a.raw.items()}
     rb = {k.lower(): v for k, v in b.raw.items()}
+    bval = b.rawval
+    if a.kind == "mos" and ds_swapped:
+        rb, bval = ds_exchanged(b)
     for k in sorted(set(ra) | set(rb)):
         if k in ra and k in rb:
             # by value where each side's own scope resolves the text (an expression of a .param and its value are
@@ -951,7 +972,7 @@ def param_issues(a, b) -> list:
             x = number(ra[k], a.dialect)
             x = a.rawval.get(k) if x is None else x          # an expression: its value in the device's own scope
             y = number(rb[k], b.dialect)
-            y = b.rawval.get(k) if y is None else y
+            y = bval.get(k) if y is None else y
             if x is not None and y is not None:
                 if not _close(x, y, 0.0, 1e-9):
                     out.append(f"{a.name}.{k} {ra[k]} vs {rb[k]}")
@@ -980,28 +1001,89 @@ def terminal_groups(p: Prim):
     return [[i] for i in range(len(p.nodes))]
 
 
+def incidences(prims, rename, ports) -> dict:
+    """{net: sorted tuple of the (device, terminal class) incidences and port names on it}; devices by their matched
+    name (rename -> None: left out)"""
+    inc = {}
+    for p in prims:
+        nm = rename(p.name)
+        if nm is None:
+            continue
+        for grp_i, grp in enumerate(terminal_groups(p)):
+            for i in grp:
+                inc.setdefault(p.nodes[i], []).append(f"{nm}#{grp_i}")
+    for q in ports:
+        inc.setdefault(q[1], []).append(f"port:{q[0]}")
+    return {k: tuple(sorted(v)) for k, v in inc.items()}
+
+
+def _sides(pa, pb, mp, ports_a, ports_b):
+    names_a = set(mp.values())
+    pm = port_map(ports_a, ports_b)
+    return (incidences(pa, lambda n: n if n in names_a else None, [(p.lower(), p) for p in ports_a]),
+            incidences(pb, lambda n: mp.get(n), [(pm.get(p, "?" + p).lower(), p) for p in ports_b]))
+
+
+def net_correspondence(pa, pb, mp, ports_a, ports_b) -> dict:
+    """{drawing net: original net} for the nets whose incidence signature occurs once on each side (ground: 0)"""
+    ia, ib = _sides(pa, pb, mp, ports_a, ports_b)
+    by_a, by_b = {}, {}
+    for k, v in ia.items():
+        by_a.setdefault(v, []).append(k)
+    for k, v in ib.items():
+        by_b.setdefault(v, []).append(k)
+    out = {"0": "0"}
+    for v, nets in by_b.items():
+        if len(nets) == 1 and len(by_a.get(v, [])) == 1:
+            out[nets[0]] = by_a[v][0]
+    return out
+
+
+def ds_swap_of(a, b, nm) -> bool | None:
+    """True / False: the drawing's MOS b has drain and source exchanged / kept against the original a; None: not
+    established (drain and source of a on one net, or a net without a unique correspondence)"""
+    if a.kind != "mos" or len(a.nodes) < 3 or len(b.nodes) < 3 or a.nodes[0] == a.nodes[2]:
+        return None
+    d, s = nm.get(b.nodes[0]), nm.get(b.nodes[2])
+    if d == a.nodes[0] and s == a.nodes[2]:
+        return False
+    if d == a.nodes[2] and s == a.nodes[0]:
+        return True
+    return None
+
+
+def sim_view(prims, a_prims, ports_a, ports):
+    """round 7 (generality): a side as simulated. Each MOS takes the orientation of its match in the original where
+    the net correspondence establishes a drain / source exchange (the same device: n2s_nmos / n2s_pmos are symmetric
+    and the per-terminal parameters move with their terminal), and the devices take the original's order. Equivalent
+    netlists then give identical ngspice decks, so the DC solution of a multistable circuit (a latch, a comparator
+    with hysteresis) cannot differ by the solver's path alone (the controls 'swap drain / source' and 'devices
+    shuffled' of such cells did). The comparison itself still reads the side as written."""
+    import copy
+    mt = match_devices(a_prims, prims)
+    A = {q.name: q for q in a_prims}
+    nm = net_correspondence(a_prims, prims, mt, ports_a, ports)
+    out = []
+    for q in prims:
+        a = A.get(mt.get(q.name))
+        if a is not None and q.kind == "mos" and ds_swap_of(a, q, nm):
+            q = copy.copy(q)
+            q.nodes = [q.nodes[2], q.nodes[1], q.nodes[0]] + list(q.nodes[3:])
+            q.raw, q.rawval = ds_exchanged(q)
+        out.append(q)
+    rank = {q.name: i for i, q in enumerate(a_prims)}
+    return sorted(out, key=lambda q: (rank.get(mt.get(q.name), len(rank)), q.name))
+
+
 def topology_issues(pa, pb, mp, ports_a, ports_b):
     """Structural check by instance names (a dangling dummy can be moved without any electrical effect): every net
     is described by the multiset of (device, terminal class) it touches, plus its port name; the two netlists must
     have the same multiset of such descriptions. Terminal classes: MOS drain / source one class, gate, bulk; the two
     ends of a passive one class, a third / fourth pin its own."""
-    def sig(prims, rename, ports):
-        inc = {}
-        for p in prims:
-            nm = rename(p.name)
-            if nm is None:
-                continue
-            for grp_i, grp in enumerate(terminal_groups(p)):
-                for i in grp:
-                    inc.setdefault(p.nodes[i], []).append(f"{nm}#{grp_i}")
-        for q in ports:
-            inc.setdefault(q[1], []).append(f"port:{q[0]}")
-        return sorted(tuple(sorted(v)) for k, v in inc.items() if k != "0") + \
-            [("ground",) + tuple(sorted(inc.get("0", [])))]
-    names_a = set(mp.values())
-    pm = port_map(ports_a, ports_b)
-    sa = sig(pa, lambda n: n if n in names_a else None, [(p.lower(), p) for p in ports_a])
-    sb = sig(pb, lambda n: mp.get(n), [(pm.get(p, "?" + p).lower(), p) for p in ports_b])
+    def sig(inc):
+        return sorted(v for k, v in inc.items() if k != "0") + [("ground",) + tuple(inc.get("0", ()))]
+    ia, ib = _sides(pa, pb, mp, ports_a, ports_b)
+    sa, sb = sig(ia), sig(ib)
     if sa == sb:
         return []
     ca, cb = {}, {}
@@ -1032,6 +1114,7 @@ def compare(pa, pb, ports_a, ports_b, sim_a, sim_b):
     worst = {"dc_v": 0.0, "dc_i": 0.0, "ac": 0.0}
     n_terms = 0
     value_issues = []
+    nm = net_correspondence(pa, pb, mp, ports_a, ports_b)
     for nb, na in mp.items():
         a, b = A[na], B[nb]
         if a.kind != b.kind or a.pol != b.pol:
@@ -1040,7 +1123,7 @@ def compare(pa, pb, ports_a, ports_b, sim_a, sim_b):
         if len(a.nodes) != len(b.nodes):
             issues.append(f"{na}: {len(a.nodes)} vs {len(b.nodes)} terminals")
             continue
-        value_issues += param_issues(a, b)
+        value_issues += param_issues(a, b, ds_swap_of(a, b, nm))
         for k in a.values:
             va, vb = a.values[k], b.values.get(k)
             if vb is None or not _close(va, vb, 0.0, 1e-9):
@@ -1167,6 +1250,7 @@ def mutants(side, n: int, seed: int):
         q = copy.deepcopy(prims)
         p = q[rng.choice(mos)]
         p.nodes[0], p.nodes[2] = p.nodes[2], p.nodes[0]
+        p.raw, p.rawval = ds_exchanged(p)       # the same device: its per-terminal parameters stay with the terminal
         out.append((f"control: swap drain/source of {p.name}", False, {**side, "prims": q}))
     q = copy.deepcopy(prims)
     p = rng.choice(q)
@@ -1236,7 +1320,8 @@ def check_pair(cid: str, drawing: Path, deck: Path, work: Path, n_mut: int = 0, 
     sim_a = simulate(a["ports"], a["prims"], vecs, ac, work, "original")
     vecs_b = [{pb: v[pm[pb]] for pb in b["ports"]} for v in vecs]
     ac_b = {pb: ac[pm[pb]] for pb in b["ports"]}
-    sim_b = simulate(b["ports"], b["prims"], vecs_b, ac_b, work, "drawing")
+    sim_b = simulate(b["ports"], sim_view(b["prims"], a["prims"], a["ports"], b["ports"]), vecs_b, ac_b, work,
+                     "drawing")
     cmp = compare(a["prims"], b["prims"], a["ports"], b["ports"], sim_a, sim_b)
     rec.update(cmp)
     rec["verdict"] = "EQUIVALENT" if cmp["ok"] else "DIFFERENT"
@@ -1244,7 +1329,8 @@ def check_pair(cid: str, drawing: Path, deck: Path, work: Path, n_mut: int = 0, 
         res = []
         for j, (label, expect, side) in enumerate(mutants(b, n_mut, seed + 1)):
             try:
-                sm = simulate(side["ports"], side["prims"], vecs_b, ac_b, work, f"mut{j}")
+                sm = simulate(side["ports"], sim_view(side["prims"], a["prims"], a["ports"], side["ports"]), vecs_b,
+                              ac_b, work, f"mut{j}")
                 c2 = compare(a["prims"], side["prims"], a["ports"], side["ports"], sim_a, sm)
                 detected = not c2["ok"]
             except RuntimeError as e:

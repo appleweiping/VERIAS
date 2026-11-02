@@ -413,3 +413,98 @@ def test_check_craw_evaluates_subcell_expressions():
     assert abs(K.evaluate("L_N/2", {"l_n": "20u"}) - 1e-5) < 1e-18 and K.evaluate("foo(1)", {}) is None
     P = K.parse("**.subckt top a b\nx1 a b inv L_N=20u\n**.ends\n.subckt inv a b L_N=1u\nXM1 a b b b nm l=L_N/2\n.ends\n")
     assert abs(float(P["devices"]["x1/XM1"]["params"]["l"]) - 1e-5) < 1e-18
+
+
+def test_ngspice_check_pairs_per_terminal_params_by_terminal():
+    """F7 (checker): a drawn MOS with drain and source exchanged carries ad / as with their terminals (F1); the static
+    comparison pairs them by terminal through the net correspondence, and a genuine area change is still reported."""
+    import r6_ngspice_check as G
+    orig = (".model nm nmos\n.subckt top a b c\nM1 a c b 0 nm w=1u l=1u ad=X1 as=X2\n"
+            "M2 a c 0 0 nm w=1u l=1u\nR1 b c 1k\n.ends top\n")
+    drawn = (".model nm nmos\n.subckt top a b c\nM1 b c a 0 nm w=1u l=1u ad=X2 as=X1\n"
+             "M2 a c 0 0 nm w=1u l=1u\nR1 b c 1k\n.ends top\n")
+    wrong = drawn.replace("ad=X2 as=X1", "ad=X1 as=X2")
+    A, B, W = (G.side_netlist(t) for t in (orig, drawn, wrong))
+    mp = G.match_devices(A["prims"], B["prims"])
+    nm = G.net_correspondence(A["prims"], B["prims"], mp, A["ports"], B["ports"])
+    a1 = next(p for p in A["prims"] if p.name == "m1")
+    b1 = next(p for p in B["prims"] if p.name == "m1")
+    w1 = next(p for p in W["prims"] if p.name == "m1")
+    assert G.ds_swap_of(a1, b1, nm) is True
+    assert G.param_issues(a1, b1, True) == [] and G.param_issues(a1, b1, False)
+    assert G.param_issues(a1, w1, True)                      # the drain area moved to the other net: reported
+    a2 = next(p for p in A["prims"] if p.name == "m2")
+    assert G.ds_swap_of(a2, next(p for p in B["prims"] if p.name == "m2"), nm) is False
+
+
+def test_ngspice_check_simulates_sides_in_the_original_order():
+    """F7 (checker): a drawn side is simulated with each MOS in its original orientation and the devices in the
+    original's order, so equivalent netlists give the same ngspice deck (a multistable cell cannot flip state)."""
+    import r6_ngspice_check as G
+    orig = ".model nm nmos\n.subckt top a b c\nM1 a c b 0 nm w=1u l=1u ad=X1 as=X2\nR1 b c 1k\nR2 a c 2k\n.ends top\n"
+    drawn = ".model nm nmos\n.subckt top a b c\nR2 a c 2k\nR1 b c 1k\nM1 b c a 0 nm w=1u l=1u ad=X2 as=X1\n.ends top\n"
+    A, B = G.side_netlist(orig), G.side_netlist(drawn)
+    v = G.sim_view(B["prims"], A["prims"], A["ports"], B["ports"])
+    assert [p.name for p in v] == [p.name for p in A["prims"]]
+    m1 = next(p for p in v if p.name == "m1")
+    assert m1.nodes == next(p for p in A["prims"] if p.name == "m1").nodes and m1.raw["ad"] == "X1"
+    assert next(p for p in B["prims"] if p.name == "m1").nodes[0] == "b"    # the side itself is not changed
+
+
+def test_text_width_uses_arial_widths_never_narrower():
+    """Round 7 (NSX visual review): capitals are wider than the 0.6 em estimate; a wire through 'M7_DUMMY' passed G5."""
+    from n2s.display import CHAR_W, text_width_em
+    assert text_width_em("M7_DUMMY") > 8 * CHAR_W + 0.5
+    assert text_width_em("ill") == 3 * CHAR_W            # narrow text keeps the pre-registered estimate
+
+
+def test_floating_port_glyph_detected():
+    from n2s.metrics import floating_port_glyphs
+    from n2s.netlist import parse_top
+    from n2s.schematic import Inst, Schematic, Wire
+    from n2s.symbols import LIB
+    c = parse_top(".subckt top a b\nR1 a b 1k\n.ends top\n", "top", profile="r3", title=False)
+    sch = Schematic(name="t")
+    r = Inst(id="dev_R1", sym=LIB["res_v"], x=100, y=100, role="device", dev="R1", pin_map={"p": "p", "n": "n"})
+    sch.add(r)
+    port = LIB.get("port_in") or LIB.get("port")
+    if port is None:
+        pytest.skip("no port symbol in LIB")
+    sch.add(Inst(id="port_a", sym=port, x=0, y=0, role="port", net="a", label="a"))
+    assert floating_port_glyphs(sch, c) == ["port_a"]
+    px, py = sch.insts["port_a"].pin_xy(next(iter(port.pins)))
+    sch.wires.append(Wire(net="a", pts=[(px, py), (px, r.pin_xy("p")[1]), r.pin_xy("p")]))
+    assert floating_port_glyphs(sch, c) == []
+
+
+def test_spice_ports_bus_on_the_commented_subckt_line():
+    """F3b: xschem writes a bus pin comma-joined on its `**.subckt` line too (vbiasSF); one port per bit, in order."""
+    from n2s.datasets import spice_ports
+    t = ("**.subckt vbiasSF VPWR VGND bias[2],bias[1],bias[0] Vbias\n*.iopin VPWR\n*.iopin VGND\n"
+         "*.ipin bias[2],bias[1],bias[0]\n*.opin Vbias\nXM1 net1 bias[2] VPWR VPWR pfet L=1 W=0.5\n**.ends\n")
+    assert [p.name for p in spice_ports(t, top="vbiasSF")] == ["VPWR", "VGND", "bias[2]", "bias[1]", "bias[0]", "Vbias"]
+
+
+def test_netgen_original_deck_uses_the_xschem_pin_spelling():
+    """F8 (checker): Netgen compares pins by name; the original deck's bus-bit ports take xschem's spelling of the
+    drawn cell's pins (ctl[0] -> ctl_0_), comments untouched, a spelling already used in the deck left alone."""
+    import r4_native_lvs as L
+    deck = "* ctl[0] note\n.subckt top a ctl[0] ctl[1]\nR1 a ctl[0] 1k\nR2 a ctl[1] 1k w=ctl[1]\n.ends top\n"
+    out = L.xschem_spelled_ports(deck, ["a", "ctl[0]", "ctl[1]"])
+    assert ".subckt top a ctl_0_ ctl_1_" in out and "R1 a ctl_0_ 1k" in out and "w=ctl[1]" in out
+    assert out.startswith("* ctl[0] note")
+    assert L.xschem_spelled_ports("R1 a ctl_0_ 1k\nR2 a ctl[0] 1k\n", ["ctl[0]"]).count("ctl[0]") == 1
+
+
+def test_g5_sees_a_wire_through_wide_capitals():
+    """V4: a wire 5 px left of where the 0.6 em estimate ends 'M7_DUMMY' (left aligned at x=100, 12 px font: estimate
+    57.6 px, Arial 69.4 px) crosses the drawn text; G5 reports it, the G3 text box stays as pre-registered."""
+    import n2s.display as V
+    cell = V.TextCell("dev_M7", role="device", lines=["M7_DUMMY"], style="align=left;fontSize=12;",
+                      geom=(100, 100, 120, 20))
+    x = 100 + 2 + 57.6 + 5
+    sc = V.Scene(texts=[cell], wires=[[(x, 80), (x, 140)]])
+    (lc,) = V.check_lines(sc)["dev_M7"]
+    assert any(r.startswith("G5") for r in lc.reasons)
+    b = V.text_box(cell)
+    assert abs((b[2] - b[0]) - 8 * V.CHAR_W * 12) < 1e-9

@@ -427,7 +427,9 @@ def spice_ports(text: str, top: str | None = None) -> list:
             continue
         m = sub_re.match(s) or re.match(r"^\.subckt\s+(\S+)\s*(.*)$", s, re.I)
         if m and (s.startswith("*") or (top is not None and m.group(1).lower() == str(top).lower())):
-            names = [t for t in m.group(2).split() if "=" not in t and t.lower() != "params:"]
+            # round 7 (generality, sample-1 re-run): a bus pin on xschem's `**.subckt` line is one comma-joined list as in
+            # the pin comments (vbiasSF: VPWR VGND bias[2],bias[1],bias[0] Vbias): one port per bit, never the joined name
+            names = [n for t in m.group(2).split() if "=" not in t and t.lower() != "params:" for n in t.split(",") if n]
             # round 7 (generality): a net the designer declared as several pins (track_hold: nCLK nCLK nCLK) is one port
             names = list(dict.fromkeys(names))
             order = names + [n for n in order if n not in names]
