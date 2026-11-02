@@ -86,6 +86,7 @@ def parse_cells(text: str) -> dict:
         else:
             lines.append(ln)
     top = {"devices": {}, "ports": [], "dirs": {}}
+    pin_names = []
     cells, glob, cur, seen_top = {}, set(), None, False
     for ln in lines:
         s = ln.strip()
@@ -98,7 +99,9 @@ def parse_cells(text: str) -> dict:
         m = re.match(r"^\*\.(ipin|opin|iopin)\s+(\S+)", s)
         if m:
             if cur is None:
-                top["dirs"][m.group(2)] = {"ipin": "in", "opin": "out", "iopin": "inout"}[m.group(1)]
+                for n in m.group(2).split(","):                 # a bus pin: ctl[15],ctl[14],...
+                    top["dirs"][n] = {"ipin": "in", "opin": "out", "iopin": "inout"}[m.group(1)]
+                    pin_names.append(n)
             continue
         m = re.match(r"^\*\.PININFO\s+(.*)$", s, re.I)
         if m:
@@ -110,9 +113,9 @@ def parse_cells(text: str) -> dict:
         m = re.match(r"(?i)^(\*{0,2})\.subckt\s+(\S+)\s*(.*)$", s)
         if m:
             toks = m.group(3).split()
-            if not seen_top:
-                seen_top, cur = True, None
-                top["ports"] = [x for x in toks if "=" not in x]
+            if not seen_top:          # the declared order: this line's names (a bus list split), then the pins
+                seen_top, cur = True, None  # declared only by pin comments (the loader's rule, n2s.datasets)
+                top["ports"] = [n for x in toks if "=" not in x for n in x.split(",") if n]
             elif not m.group(1):
                 cur = m.group(2).lower()
                 cells[cur] = {"pins": [x for x in toks if "=" not in x], "devices": {},
@@ -125,6 +128,8 @@ def parse_cells(text: str) -> dict:
             continue
         name, rec = _device(s)
         (top if cur is None else cells[cur])["devices"][name] = rec
+    # ports: the .subckt line's names, then pins declared only by pin comments (xschem may leave them off that line)
+    top["ports"] = top["ports"] + [n for n in dict.fromkeys(pin_names) if n not in top["ports"]]
     return {"top": top, "cells": cells, "globals": glob}
 
 
@@ -248,6 +253,13 @@ class NetMap:
         a, b = spice_net(a), b.lower()
         if self.fwd.setdefault(a, b) != b or self.bwd.setdefault(b, a) != a:
             self.issues.append(f"{why}: designer net {a} -> {self.fwd[a]} vs {b} (<- {self.bwd.get(b)})")
+
+
+def xs_net(n: str) -> str:
+    """Round 7 (generality): a net as xschem's netlist of the drawing spells it. The writer replaces the characters
+    xschem reads as bus notation or attribute syntax (whitespace = ( ) , ; { } ' \" [ ] < > : \\ $) by '_'
+    (ctl[15] -> ctl_15_); re-implemented here from that documented rule, independent of n2s."""
+    return re.sub(r"[\s=(),;{}'\"\[\]<>:\\$]", "_", str(n)) or "_"
 
 
 def _letter(name: str) -> str:
@@ -398,7 +410,7 @@ def check_drawing(ren: dict, sim_text: str, draw_lvs: str, draw_sim: str) -> dic
     qdirs = {k.lower(): v for k, v in Q["dirs"].items()}
     port_issues = []
     for p in S["ports"]:
-        f = ((ren.get("net") or {}).get(p, p)).lower()
+        f = xs_net((ren.get("net") or {}).get(p, p)).lower()     # as the drawing's xschem netlist spells it
         g = f if f in dports else None
         if spice_net(p) == "0" and (g is None or g == "0"):          # declared gnd: the kept port, as declared
             g = next((q for q in (p.lower(), "gnd") if q in dports), g)
