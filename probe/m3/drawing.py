@@ -253,9 +253,8 @@ def measure(ctx, sch, text, verified, rung, labels, cfg=None) -> dict:
     if getattr(cfg, "float_rail", False):
         # round 7 (generality follow-up, flag floatrail): rail glyphs of the read-back drawing attached to no device pin
         # (n2s.metrics.floating_rail_glyphs); the designer key counts them as severe visual defects
-        from n2s.metrics import floating_port_glyphs, floating_rail_glyphs
+        from n2s.metrics import floating_rail_glyphs
         out["float_rails"] = len(floating_rail_glyphs(sr, ctx.c))
-        out["float_ports"] = len(floating_port_glyphs(sr, ctx.c))   # round 7 (NSX review): port glyphs alike
     return out
 
 

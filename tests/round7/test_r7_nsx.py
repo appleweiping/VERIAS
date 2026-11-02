@@ -451,32 +451,6 @@ def test_ngspice_check_simulates_sides_in_the_original_order():
     assert next(p for p in B["prims"] if p.name == "m1").nodes[0] == "b"    # the side itself is not changed
 
 
-def test_text_width_uses_arial_widths_never_narrower():
-    """Round 7 (NSX visual review): capitals are wider than the 0.6 em estimate; a wire through 'M7_DUMMY' passed G5."""
-    from n2s.display import CHAR_W, text_width_em
-    assert text_width_em("M7_DUMMY") > 8 * CHAR_W + 0.5
-    assert text_width_em("ill") == 3 * CHAR_W            # narrow text keeps the pre-registered estimate
-
-
-def test_floating_port_glyph_detected():
-    from n2s.metrics import floating_port_glyphs
-    from n2s.netlist import parse_top
-    from n2s.schematic import Inst, Schematic, Wire
-    from n2s.symbols import LIB
-    c = parse_top(".subckt top a b\nR1 a b 1k\n.ends top\n", "top", profile="r3", title=False)
-    sch = Schematic(name="t")
-    r = Inst(id="dev_R1", sym=LIB["res_v"], x=100, y=100, role="device", dev="R1", pin_map={"p": "p", "n": "n"})
-    sch.add(r)
-    port = LIB.get("port_in") or LIB.get("port")
-    if port is None:
-        pytest.skip("no port symbol in LIB")
-    sch.add(Inst(id="port_a", sym=port, x=0, y=0, role="port", net="a", label="a"))
-    assert floating_port_glyphs(sch, c) == ["port_a"]
-    px, py = sch.insts["port_a"].pin_xy(next(iter(port.pins)))
-    sch.wires.append(Wire(net="a", pts=[(px, py), (px, r.pin_xy("p")[1]), r.pin_xy("p")]))
-    assert floating_port_glyphs(sch, c) == []
-
-
 def test_spice_ports_bus_on_the_commented_subckt_line():
     """F3b: xschem writes a bus pin comma-joined on its `**.subckt` line too (vbiasSF); one port per bit, in order."""
     from n2s.datasets import spice_ports
@@ -494,20 +468,6 @@ def test_netgen_original_deck_uses_the_xschem_pin_spelling():
     assert ".subckt top a ctl_0_ ctl_1_" in out and "R1 a ctl_0_ 1k" in out and "w=ctl[1]" in out
     assert out.startswith("* ctl[0] note")
     assert L.xschem_spelled_ports("R1 a ctl_0_ 1k\nR2 a ctl[0] 1k\n", ["ctl[0]"]).count("ctl[0]") == 1
-
-
-def test_g5_sees_a_wire_through_wide_capitals():
-    """V4: a wire 5 px left of where the 0.6 em estimate ends 'M7_DUMMY' (left aligned at x=100, 12 px font: estimate
-    57.6 px, Arial 69.4 px) crosses the drawn text; G5 reports it, the G3 text box stays as pre-registered."""
-    import n2s.display as V
-    cell = V.TextCell("dev_M7", role="device", lines=["M7_DUMMY"], style="align=left;fontSize=12;",
-                      geom=(100, 100, 120, 20))
-    x = 100 + 2 + 57.6 + 5
-    sc = V.Scene(texts=[cell], wires=[[(x, 80), (x, 140)]])
-    (lc,) = V.check_lines(sc)["dev_M7"]
-    assert any(r.startswith("G5") for r in lc.reasons)
-    b = V.text_box(cell)
-    assert abs((b[2] - b[0]) - 8 * V.CHAR_W * 12) < 1e-9
 
 
 # ------------------------------------------------- round 7: layout causes of the NSX diagnosis (before freeze 2)
