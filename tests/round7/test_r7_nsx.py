@@ -308,3 +308,23 @@ def test_check_craw_reads_bjt_lines():
     P = K.parse(".subckt top a b c\nQ2 a b c pnpMPA a=2e-12 m=2\nXQ1 a b c pnpMPA a=2e-12\n.ends\n")
     assert P["devices"]["Q2"]["pins"] == ["a", "b", "c"] and P["devices"]["Q2"]["model"] == "pnpMPA"
     assert P["devices"]["XQ1"]["pins"] == ["a", "b", "c"] and P["devices"]["XQ1"]["model"] == "pnpMPA"
+
+
+def test_ngspice_check_supports_bjts():
+    """Round 7 (generality): Q-lines (and X-called BJT masters with an npn / pnp card) are BJT primitives with a
+    generic Gummel-Poon model by polarity, so a bandgap is checked instead of reported UNSUPPORTED."""
+    import r6_ngspice_check as G
+    deck = (".model pnpMPA pnp\n.subckt top a b\nQ1 0 0 a pnpMPA a=2e-12 m=2\nR1 a b 1k\n.ends top\n")
+    side = G.side_netlist(deck)
+    assert not side["unsupported"]
+    q = next(p for p in side["prims"] if p.kind == "bjt")
+    assert q.pol == "pnp" and q.values["M"] == 2 and abs(q.values["AREA"] - 2.0) < 1e-9
+
+
+def test_check_craw_binds_bjt_pins_by_position():
+    import check_craw as K
+    ren = {"dev": {"Q1": "Q1"}, "net": {"a": "a", "b": "b", "c": "c"}}
+    sim = "**.subckt top a b c\nXQ1 a b c pnpMPA a=1\n**.ends\n"
+    draw = ".subckt top a b c\nQ1 a b c pnpMPA a=1\n.ends\n"
+    r = K.check_drawing(ren, sim, draw, draw)
+    assert r.get("connectivity_ok") is not False and not any("body" in i for i in r.get("issues", []))

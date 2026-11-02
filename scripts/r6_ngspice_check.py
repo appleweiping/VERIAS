@@ -423,6 +423,19 @@ class Prim:
     rawval: dict = field(default_factory=dict)   # each parameter evaluated in the device's scope (None: unresolved)
 
 
+def bjt_polarity(master: str, models: dict) -> str | None:
+    """round 7 (generality): npn / pnp of a BJT master, from its .model card, else from its name."""
+    m = (master or "").lower()
+    t = models.get(m, "")
+    if t in ("npn", "pnp"):
+        return t
+    if "pnp" in m:
+        return "pnp"
+    if "npn" in m:
+        return "npn"
+    return None
+
+
 def mos_polarity(master: str, models: dict) -> str | None:
     m = (master or "").lower()
     t = models.get(m, "")
@@ -484,6 +497,9 @@ def classify(card: Card, deck: Deck, scope: dict, unresolved: list):
             kind = "vsrc"
         elif ml in ("isource",):
             kind = "isrc"
+    if kind is None and master and len(card.nodes) in (3, 4, 5) and bjt_polarity(master, deck.models) and \
+            (c0 == "q" or (c0 == "x" and deck.models.get(ml, "") in ("npn", "pnp"))):
+        kind = "bjt"                              # round 7 (generality): c b e [s [t]]
     if kind is None:
         if c0 == "m" or (c0 in "xinp" and master and mos_polarity(master, deck.models) and passive_kind(master) is None
                          and len(card.nodes) in (3, 4)):
@@ -515,6 +531,12 @@ def classify(card: Card, deck: Deck, scope: dict, unresolved: list):
         weff = base * (nfin if nfin is not None else 1.0) * nf        # every size parameter counts
         vals = {"W": weff, "L": lv if lv is not None else L_DEF, "M": mm * mf}
         return kind, nodes[:4], vals, pol
+    if kind == "bjt":                             # round 7: generic Gummel-Poon by polarity; emitter area scales
+        mm = _val(raw, ("m", "mult"), scope, d, 1.0, unresolved, tag) or 1.0
+        ar = _val(raw, ("area",), scope, d, None, unresolved, tag)
+        ae = _val(raw, ("a", "ae"), scope, d, None, unresolved, tag)
+        area = ar if ar is not None else (ae / BJT_A0 if ae is not None else 1.0)
+        return kind, nodes[:3], {"AREA": area, "M": mm}, bjt_polarity(master, deck.models)
     mm = _val(raw, ("m",), scope, d, 1.0, unresolved, tag) or 1.0
     mf = _val(raw, ("mf",), scope, d, 1.0, unresolved, tag) or 1.0
     pos_val = None
@@ -657,7 +679,10 @@ def top_subckt(deck: Deck, prefer: str | None = None) -> str | None:
 # ===================================================================================================== ngspice
 MODELS = """.model n2s_n nmos level=1 vto=0.35 kp=200u gamma=0.45 phi=0.7 lambda=0.08 tox=3n cgso=3e-10 cgdo=3e-10 cgbo=1e-11
 .model n2s_p pmos level=1 vto=-0.35 kp=80u gamma=0.4 phi=0.7 lambda=0.1 tox=3n cgso=3e-10 cgdo=3e-10 cgbo=1e-11
+.model n2s_npn npn is=1e-16 bf=100 br=2 vaf=50 cje=1e-14 cjc=5e-15 tf=1e-11
+.model n2s_pnp pnp is=5e-17 bf=50 br=2 vaf=40 cje=1e-14 cjc=5e-15 tf=2e-11
 """
+BJT_A0 = 1e-12          # round 7: an emitter area a= in m^2 counts as area / 1 um^2 for the generic model
 
 
 def sanitize_port(p: str) -> str:
@@ -727,6 +752,8 @@ def write_deck(ports, prims, vec, ac, path: Path, title: str):
             for x in t[2:3]:
                 lines.append(f"CS{tag}a {t[0]} {x} {C_SUB:.3e}")
                 lines.append(f"CS{tag}b {t[1]} {x} {2 * C_SUB:.3e}")
+        elif p.kind == "bjt":
+            lines.append(f"Q{tag} {t[0]} {t[1]} {t[2]} n2s_{p.pol} area={p.values['AREA']:.9g} m={p.values['M']:.9g}")
         elif p.kind == "isrc":
             lines.append(f"I{tag} {t[0]} {t[1]} DC {p.values['DC']:.12e}")
         elif p.kind == "vsrc":

@@ -304,6 +304,12 @@ def check_drawing(ren: dict, sim_text: str, draw_lvs: str, draw_sim: str) -> dic
             nm.bind(sp[3], dp[3], f"{xn}.b")
             deferred.append((xn, sp[0], sp[2], dp[0], dp[2]))
             keys = SIZE_KEYS
+        elif _letter(xn) == "Q":                  # round 7: a BJT binds c b e [s] by position (no body parameter)
+            for k in range(min(len(sp), len(dp))):
+                nm.bind(sp[k], dp[k], f"{xn}.p{k + 1}")
+            if len(sp) != len(dp):
+                issues.append(f"{xn}: {len(dp)} pins vs designer {len(sp)}")
+            keys = tuple(s["params"])
         else:
             for k in range(2):
                 nm.bind(sp[k], dp[k], f"{xn}.p{k + 1}")
