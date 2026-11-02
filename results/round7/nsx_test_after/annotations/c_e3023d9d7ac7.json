@@ -1,0 +1,283 @@
+{
+ "circuit": "c_e3023d9d7ac7",
+ "image": "/tmp/claude-0/r7/nsx_test_after/designer/c_e3023d9d7ac7.png",
+ "netlist": "/tmp/claude-0/r7/nsx_test_after/inputs/c_e3023d9d7ac7.sp",
+ "image_px": null,
+ "coordinate_convention": "xschem schematic units, y grows downward",
+ "devices": [],
+ "abstract_symbols": [],
+ "ports": [
+  {
+   "net": "out",
+   "designer_net": "out",
+   "anchor": [
+    518.125,
+    -30.0
+   ],
+   "side": null,
+   "drawn_as": "pin_stub",
+   "declared_port": true,
+   "xschem_symbol": "devices/opin.sym"
+  },
+  {
+   "net": "ena",
+   "designer_net": "ena",
+   "anchor": [
+    -708.125,
+    20.0
+   ],
+   "side": null,
+   "drawn_as": "pin_stub",
+   "declared_port": true,
+   "xschem_symbol": "devices/ipin.sym"
+  },
+  {
+   "net": "dvdd",
+   "designer_net": "dvdd",
+   "anchor": [
+    -808.125,
+    -190.0
+   ],
+   "side": null,
+   "drawn_as": "supply_pin_stub",
+   "declared_port": true,
+   "xschem_symbol": "devices/ipin.sym",
+   "note": "supply / ground pin: kept out of the port-side term, as in the ALIGN annotations (our drawings show rails as rail symbols, not as port pins)"
+  },
+  {
+   "net": "dvss",
+   "designer_net": "dvss",
+   "anchor": [
+    -808.125,
+    250.0
+   ],
+   "side": null,
+   "drawn_as": "supply_pin_stub",
+   "declared_port": true,
+   "xschem_symbol": "devices/ipin.sym",
+   "note": "supply / ground pin: kept out of the port-side term, as in the ALIGN annotations (our drawings show rails as rail symbols, not as port pins)"
+  }
+ ],
+ "rails": [
+  {
+   "net": "dvdd",
+   "kind": "supply",
+   "drawn_as": "named_net"
+  },
+  {
+   "net": "dvss",
+   "kind": "ground",
+   "drawn_as": "named_net"
+  }
+ ],
+ "net_presentation": [
+  {
+   "net": "dvdd",
+   "designer_net": "dvdd",
+   "style": "wire_and_label",
+   "islands": 1,
+   "labels": 12,
+   "wires": 19,
+   "ports": 1
+  },
+  {
+   "net": "dvss",
+   "designer_net": "dvss",
+   "style": "wire_and_label",
+   "islands": 1,
+   "labels": 13,
+   "wires": 19,
+   "ports": 1
+  },
+  {
+   "net": "ena",
+   "designer_net": "ena",
+   "style": "wire_and_label",
+   "islands": 1,
+   "labels": 2,
+   "wires": 3,
+   "ports": 1
+  },
+  {
+   "net": "ena_b",
+   "designer_net": "ena_b",
+   "style": "wire_and_label",
+   "islands": 0,
+   "labels": 3,
+   "wires": 3,
+   "ports": 0
+  },
+  {
+   "net": "in",
+   "designer_net": "in",
+   "style": "wire_and_label",
+   "islands": 0,
+   "labels": 1,
+   "wires": 6,
+   "ports": 0
+  },
+  {
+   "net": "m",
+   "designer_net": "m",
+   "style": "wire_and_label",
+   "islands": 0,
+   "labels": 3,
+   "wires": 5,
+   "ports": 0
+  },
+  {
+   "net": "n",
+   "designer_net": "n",
+   "style": "wire_and_label",
+   "islands": 0,
+   "labels": 3,
+   "wires": 5,
+   "ports": 0
+  },
+  {
+   "net": "out",
+   "designer_net": "out",
+   "style": "wire_and_label",
+   "islands": 1,
+   "labels": 2,
+   "wires": 3,
+   "ports": 1
+  },
+  {
+   "net": "vr",
+   "designer_net": "vr",
+   "style": "wire_and_label",
+   "islands": 0,
+   "labels": 3,
+   "wires": 5,
+   "ports": 0
+  }
+ ],
+ "symmetry": [],
+ "groups": [],
+ "reference_acceptance": {
+  "accepted": false,
+  "two_way": false,
+  "pin_match": false,
+  "wired_pin_share": 0.0,
+  "n_devices": 0,
+  "issues": [
+   "netlist device XC1 not read from the drawing",
+   "netlist device XM1 not read from the drawing",
+   "netlist device XM10 not read from the drawing",
+   "netlist device XM11 not read from the drawing",
+   "netlist device XM12 not read from the drawing",
+   "netlist device XM13 not read from the drawing",
+   "netlist device XM2 not read from the drawing",
+   "netlist device XM3 not read from the drawing",
+   "netlist device XM4 not read from the drawing",
+   "netlist device XM5 not read from the drawing",
+   "netlist device XM6 not read from the drawing",
+   "netlist device XM7 not read from the drawing",
+   "netlist device XM8 not read from the drawing",
+   "netlist device XM9 not read from the drawing",
+   "netlist device XMdum0 not read from the drawing",
+   "netlist device XMdum1 not read from the drawing",
+   "netlist device XMdum2 not read from the drawing",
+   "netlist device XMdum3 not read from the drawing",
+   "netlist device XMdum4 not read from the drawing",
+   "netlist device XMdum5 not read from the drawing",
+   "netlist device XMdum6 not read from the drawing",
+   "netlist device XMdum7 not read from the drawing",
+   "netlist device XR1 not read from the drawing",
+   "netlist device XR10 not read from the drawing",
+   "netlist device XR2 not read from the drawing",
+   "netlist device XR3 not read from the drawing",
+   "netlist device XR4 not read from the drawing",
+   "netlist device XR5 not read from the drawing",
+   "netlist device XR6 not read from the drawing",
+   "netlist device XR7 not read from the drawing",
+   "netlist device XR8 not read from the drawing",
+   "netlist device XR9 not read from the drawing",
+   "unresolved symbols: ['xschem/sky130_fd_pr/cap_mim_m3_1.sym', 'xschem/sky130_fd_pr/nfet_01v8.sym', 'xschem/sky130_fd_pr/pfet_01v8.sym', 'xschem/sky130_fd_pr/res_xhigh_po_1p41.sym']",
+   "wired_pin_share 0.00 < 0.5"
+  ],
+  "dangling_pins": []
+ },
+ "unmapped_designer_devices": [],
+ "provenance": {
+  "sch": "/tmp/claude-0/r7/nsx_test_after/n2s_data/stage1/efabless__sky130_ajc_ip__por/xschem/rc_osc.sch",
+  "repo": "efabless/sky130_ajc_ip__por",
+  "sha": "5f10226e7a46a25ae28aa23b915154b9b32a377e",
+  "path": "xschem/rc_osc.sch",
+  "license": [
+   "Apache-2.0"
+  ],
+  "reader": "n2s.eda.xschem_read (frozen) via scripts/r7_nsx/annotate_from_sch.py",
+  "sym_dirs": [
+   "/tmp/claude-0/r7/nsx_test_after/n2s_data/stage1/efabless__sky130_ajc_ip__por/xschem",
+   "/tmp/claude-0/r7/nsx_test_after/n2s_data/stage1/efabless__sky130_ajc_ip__por/xschem",
+   "/tmp/claude-0/r7/nsx_test_after/n2s_data/stage1/efabless__sky130_ajc_ip__por",
+   "/tmp/claude-0/r7/nsx_test_after/pdk/sky130A/libs.tech/xschem",
+   "/tmp/claude-0/r7/nsx_test_after/pdk/ihp-sg13g2/libs.tech/xschem",
+   "/tmp/claude-0/r7/nsx_test_after/pdk/ihp-sg13g2/libs.tech/xschem/sg13g2_pr",
+   "/root/eda/envs/eda/share/xschem/xschem_library",
+   "/root/eda/envs/eda/share/xschem/xschem_library/devices"
+  ],
+  "designer_to_craw": {
+   "C1": "C1",
+   "M2": "M1",
+   "M9": "M10",
+   "M12": "M11",
+   "M10": "M12",
+   "M3": "M13",
+   "M1": "M2",
+   "M4": "M3",
+   "M5": "M4",
+   "M8": "M5",
+   "M6": "M6",
+   "M7": "M7",
+   "M11": "M8",
+   "M13": "M9",
+   "Mdum7": "Mdum0",
+   "Mdum1": "Mdum1",
+   "Mdum0": "Mdum2",
+   "Mdum5": "Mdum3",
+   "Mdum2": "Mdum4",
+   "Mdum6": "Mdum5",
+   "Mdum4": "Mdum6",
+   "Mdum3": "Mdum7",
+   "R4": "R1",
+   "R9": "R10",
+   "R7": "R2",
+   "R1": "R3",
+   "R5": "R4",
+   "R10": "R5",
+   "R6": "R6",
+   "R2": "R7",
+   "R3": "R8",
+   "R8": "R9"
+  },
+  "designer_net_to_framework": {
+   "dvdd": "dvdd",
+   "dvss": "dvss",
+   "ena": "ena",
+   "ena_b": "ena_b",
+   "in": "in",
+   "m": "m",
+   "n": "n",
+   "net1": "net1",
+   "net2": "net2",
+   "net3": "net3",
+   "net4": "net4",
+   "net5": "net5",
+   "net6": "net6",
+   "net7": "net7",
+   "net8": "net8",
+   "net9": "net9",
+   "out": "out",
+   "vr": "vr"
+  },
+  "reader_net_to_xschem": {}
+ },
+ "conventions": {
+  "port_side_scored": "drawn_as == pin_stub only (signal ports); supply / ground ports are supply_pin_stub, kept out of the port-side term (ALIGN convention)",
+  "side": "as DF computes it (port_sides with the deck's net membership); informational",
+  "orientation": "gate_side / source_toward are not DF terms; scripts/r7_nsx/layout_fidelity.py reports them as a separate orientation agreement"
+ }
+}

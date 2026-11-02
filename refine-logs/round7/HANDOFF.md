@@ -268,3 +268,16 @@ In plain terms:
   fixes (/tmp/claude-0/r7/nsx_test_after), the two visual reviewers (workflows whyaf0bym, whkxozjbg), a layout-gap
   diagnosis on the 13 lowest-DF cells (w16xg6415). Next: freeze 2 (r7-generality-freeze-2, marker r7_freeze2.json),
   draw sample 2 with --exclude-sample, one-shot run on it.
+- 2026-11-02: SAMPLE-1 RE-RUN after F1-F6 (a68c19e; /tmp/claude-0/r7/nsx_test_after -> results/round7/nsx_test_after/):
+  46/51 ingested, 46 certified + re-verified + name-bound, ngspice 44/46 as run -> 46/46 and 827/827 mutants with
+  the F7 checker (two dummies drawn D/S-exchanged compared by key; two multistable controls), Netgen MATCH 44 (bus
+  pin spelling, F8), C-raw 45 (joined bus port, F3b), DF 0.432 on 42 cells (0.439 on the 35 cells of the one-shot,
+  unchanged), median 46.5 s, 7 cells at the 900 s budget. Visual review of the one-shot drawings (two reviewers +
+  verifier): 13 distinct confirmed severe defects, all net labels drawn into devices by the preview renderer (V1
+  fix). Layout-gap diagnosis (w16xg6415, 15 cells): ~20 small causes (+0.002..+0.011 each on the mean) plus metric
+  artefacts (hierarchical references, identical dummies matched by name, pin-list drawings); taken: L1 (TG /
+  channel-free MOS never inverter-column halves or seeds), L2 (LC-tank supply). Gate g10 (3abe62b: V1 V4 V5 F3b F7
+  F8) FAILED on 2 pairs through V4 / V5 (DTSA 0.53 -> 0.37, SC filter 0.83 -> 0.30): both reverted (8958a10).
+  Gate g11 (8958a10): drawio byte-identical to g9 on all 55, 55/55 certified, ngspice 55/55, 973/973, DF 0.849,
+  0 worse (previews differ on 27: renderer fix). FREEZE 2 = the commit adding data/locked/nsx_v1/r7_freeze2.json
+  (protocol §8); next: push, T_push, draw sample 2 at R_test, run sample 2, then sample 1 again on the same code.

@@ -1,0 +1,101 @@
+{
+ "condition": "raw",
+ "convert_report": {
+  "by_kind": {
+   "pmos": 8
+  },
+  "control_blocks": 0,
+  "converted": 8,
+  "extra_pins": {},
+  "kept_x": [],
+  "ok": true,
+  "pdk": "sg13g2",
+  "pin_count_errors": [],
+  "unknown_models": []
+ },
+ "deck": "/tmp/claude-0/r7/nsx_test_after/inputs/c_de85829562a7.sp",
+ "deck_sha256": "4d01b45f895dd4c66ff484d53f09484e37f4ca773fc2e07484bb78969ae41f67",
+ "dev": {
+  "M1": "M6",
+  "M2": "M4",
+  "M3": "M1",
+  "M4": "M7",
+  "M5": "M5",
+  "M6": "M8",
+  "M7": "M3",
+  "M8": "M2"
+ },
+ "dev_converted": {
+  "M1": "M6",
+  "M2": "M4",
+  "M3": "M1",
+  "M4": "M7",
+  "M5": "M5",
+  "M6": "M8",
+  "M7": "M3",
+  "M8": "M2"
+ },
+ "diagnostic_workaround": null,
+ "id": "c_de85829562a7",
+ "ingest_ok": true,
+ "license": [
+  "Apache-2.0"
+ ],
+ "n_devices": 8,
+ "net": {
+  "B": "B",
+  "D": "D",
+  "G": "G",
+  "S": "S",
+  "net1": "net1",
+  "net2": "net2",
+  "net3": "net3",
+  "net4": "net4",
+  "net5": "net5",
+  "net6": "net6",
+  "net7": "net7"
+ },
+ "net_map_issues": [],
+ "opaque_id": "nsx005",
+ "path": "SG13G2_ATBS-ADC-main/xschem/stacked_transistors/sg13g2_lv_pmos_stacked/sg13g2_lv_pmos_stacked_x8.sch",
+ "pdk": "sg13g2",
+ "ports": [
+  {
+   "direction": "inout",
+   "name": "D",
+   "role": "signal"
+  },
+  {
+   "direction": "inout",
+   "name": "G",
+   "role": "signal"
+  },
+  {
+   "direction": "inout",
+   "name": "B",
+   "role": "signal"
+  },
+  {
+   "direction": "inout",
+   "name": "S",
+   "role": "signal"
+  }
+ ],
+ "rails_seen_by_framework": {},
+ "repo": "iic-jku/SG13G2_ATBS-ADC",
+ "roundtrip_issues": [],
+ "roundtrip_ok": true,
+ "sch": "/tmp/claude-0/r7/nsx_test_after/n2s_data/stage1/iic-jku__SG13G2_ATBS-ADC/SG13G2_ATBS-ADC-main/xschem/stacked_transistors/sg13g2_lv_pmos_stacked/sg13g2_lv_pmos_stacked_x8.sch",
+ "seed": 0,
+ "sha": "bef41583a665d53833e674ebb0206b5c25b39ab9",
+ "sim_netlist": "/tmp/claude-0/r7/nsx_test_after/n2s_data/netlists/sim/c_de85829562a7.spice",
+ "sim_sha256": "3cbe1b9e3c94d183a499f4a25a949ceebb6161f2d12d471416eca2ab656c5f72",
+ "spice_ground_merge": [],
+ "sym_dirs": [
+  "/tmp/claude-0/r7/nsx_test_after/n2s_data/stage1/iic-jku__SG13G2_ATBS-ADC/SG13G2_ATBS-ADC-main/xschem/stacked_transistors/sg13g2_lv_pmos_stacked",
+  "/tmp/claude-0/r7/nsx_test_after/n2s_data/stage1/iic-jku__SG13G2_ATBS-ADC/SG13G2_ATBS-ADC-main/xschem/stacked_transistors/sg13g2_lv_pmos_stacked",
+  "/tmp/claude-0/r7/nsx_test_after/n2s_data/stage1/iic-jku__SG13G2_ATBS-ADC"
+ ],
+ "tier": "S",
+ "unresolved_cells": []
+}

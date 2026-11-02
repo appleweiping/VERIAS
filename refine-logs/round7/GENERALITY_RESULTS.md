@@ -127,7 +127,7 @@ reported "netlists match uniquely" but PIN_MISMATCH on two bus cells (pins spell
 one cell's C-raw input carried the designer's comma-joined bus pin (`bias[2],bias[1],bias[0]`) as an extra,
 unconnected port (`spice_ports` split bus lists in pin comments but not on the `**.subckt` line).
 
-### 5.3 Fixes after the re-run and the visual review (before freeze 2; commit `3abe62b` and the next one)
+### 5.3 Fixes after the re-run and the visual review (before freeze 2; commits `3abe62b`, `0f63346`, `8958a10`)
 
 | # | cause | fix | check |
 |---|---|---|---|
@@ -135,8 +135,8 @@ unconnected port (`spice_ports` split bus lists in pin comments but not on the `
 | F8 | checker: Netgen compared bus-bit pins by spelling | `r4_native_lvs`: the original deck's ports take xschem's spelling of the drawn pins (`emit_name`, the map `name_bound` applies) | unit test; sample 2 |
 | F3b | framework (ingest): a bus pin on xschem's `**.subckt` line kept as one joined port | `datasets.spice_ports` splits it like the pin comments | unit test; sample 1 re-run 2 |
 | V1 | preview renderer: a label read back from a file has no flip flags, so `render.to_svg` drew right-aligned net labels from their anchor into the device (the deck and the review images use this renderer; the draw.io file was right) | the text side follows the anchor's position in the label box, as the draw.io writer encodes it | renders before / after |
-| V4 | visual check: capitals wider than the 0.6 em estimate, so a wire through `M7_DUMMY` passed G5 | `display.check_lines` (G4-G6) takes each line at least as wide as its Arial advance widths; the G3 text box stays as pre-registered | unit tests |
-| V5 | a port glyph attached to no wire (joined by name only) was not a defect for the search | `metrics.floating_port_glyphs`; the designer key weighs it like a floating rail glyph | unit test |
+| V4 | visual check: capitals wider than the 0.6 em estimate, so a wire through `M7_DUMMY` passed G5 | tried: `display.check_lines` (G4-G6) with each line at least as wide as its Arial advance widths. **Reverted** after gate g10: on ALIGN it saw a real but minor wire through the 'M' of `MRESET_N` (ex_double_tail_sense_amplifier), and the search took a worse candidate (DF 0.53 -> 0.37); the NSX defect behind it was rated minor | g10 fail, reverted (`8958a10`) |
+| V5 | a port glyph attached to no wire (joined by name only) was not a defect for the search | tried: `metrics.floating_port_glyphs` weighed like a floating rail glyph. **Reverted** after gate g10: the clock port `phi1` of cdb_lfa_switched_capacitor_filter, drawn beside its own label (the ALIGN convention), counted as floating (DF 0.83 -> 0.30); the NSX claims behind it were rated minor and the bus-port glyphs are removed at their cause by F3b | g10 fail, reverted (`8958a10`) |
 | L1 | layout (diagnosis cause 2): the inverter-column term paired the halves of two transmission gates and a gate's dummies; a drain = source MOS seeded differential pairs | `place.no_inverter_half` (TG members and channel-free MOS are never inverter-column halves); `proto_I6.seeds_and_trees` skips channel-free MOS off the rails | unit tests; ALIGN has no TG (scan) |
 | L2 | layout (diagnosis cause 1): an LC-tank supply (`VDC`) not inferred because a tank capacitor was not a load | `intent.topology_supplies`: a capacitor whose other end is an R / L load's other end is a load | unit test; scan: only this cell changes |
 
@@ -153,6 +153,6 @@ draw.io file, and a label read back from a file has no flip flags, so the render
 from its anchor into the device; the draw.io file places it on the other side (V1, §5.3). Checked by rendering two
 of the cells before and after the fix: c_0414b71c268e 'dvdd' over MD4's 'w=0.5 l=1' becomes a clear label at the
 drain stub's end; c_5685a425ebe4 'bias[2]' across M1's gate becomes a label left of the gate stub
-(`/tmp/claude-0/r7/rcheck/`). The real defects behind the minor claims are fixed by V4 / V5 / F3b. The visual
+(`/tmp/claude-0/r7/rcheck/`). Of the real defects behind the minor claims, the unwired bus-port glyphs are removed at their cause (F3b); V4 / V5 were tried and reverted (§5.3). The visual
 measure of the method is therefore the review of the drawings made after freeze 2, rendered by the fixed renderer
 (§6).

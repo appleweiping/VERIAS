@@ -110,3 +110,24 @@ after the push of the fixed framework (`r7-generality-freeze-2`).
   rounds are skipped and the all-label fallback is drawn; no ALIGN job reaches the budget). An input-side check of
   all 101 usable P0 cells (mirror, netlist, ingest, reference, C-raw) ran before the freeze: 97 ingested, all 97
   C-raw checks pass, 95 references accepted.
+
+## 8. Freeze 2 (protocol §6; written before the second sample is drawn, 2026-11-02)
+
+- Method under test: the framework at the commit that adds `data/locked/nsx_v1/r7_freeze2.json` (local tag
+  `r7-generality-freeze-2`, published like freeze 1 by deviation 5), production arm `rules+r5+r7`, seed 0,
+  LLM-free. It differs from freeze 1 by the fixes of `GENERALITY_RESULTS.md` §5.1 and §5.3: F1 (per-terminal MOS
+  parameters travel with a drain / source exchange), F2 (unresolved multiplicity), F3 / F3b / F4 (ports: bus lists,
+  repeated pins), F5 (IHP RF devices), V1 (preview renderer: net-label side), L1 (transmission gates and
+  channel-free MOS are never inverter-column halves or seed members), L2 (LC-tank supply). V4 and V5 were tried and
+  reverted (gate g10). Gate before the freeze: all 55 ALIGN pairs (g11).
+- Measures as in §4, with the checker changes made before the draw: F3' / F6 (name binding reads continued
+  `.subckt` lines; C-raw check: sub-cell expressions, the loader's port rule, xschem spelling), F7 (ngspice: per-
+  terminal parameters compared by terminal; each side simulated in the original's device order and orientation, so
+  a multistable cell cannot flip state between equivalent decks), F8 (Netgen: the original deck's ports in xschem's
+  pin spelling).
+- The second sample: `scripts/r7_nsx/draw_r7.py --freeze-tag r7-generality-freeze-2 --marker
+  data/locked/nsx_v1/r7_freeze2.json --exclude-sample data/locked/nsx_v1/r7_sample.json`: the locked rules of §3
+  applied to the frame without the first sample's 51 cells, R_dev as before (the dev split depends only on T1),
+  R_test = the first quicknet round at or after T_push(freeze 2) + 600 s. One run (`run_sample.sh`, 3 workers),
+  the visual review of §7 on its drawings, all numbers reported as the second sample's one-shot result. The first
+  sample is re-run on the same code afterwards (labelled "after fixes, freeze 2").

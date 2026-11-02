@@ -1,0 +1,106 @@
+{
+ "condition": "raw",
+ "convert_report": {
+  "by_kind": {
+   "nmos": 2,
+   "pmos": 2
+  },
+  "control_blocks": 0,
+  "converted": 4,
+  "extra_pins": {},
+  "kept_x": [],
+  "ok": true,
+  "pdk": "sky130",
+  "pin_count_errors": [],
+  "unknown_models": []
+ },
+ "deck": "/tmp/claude-0/r7/nsx_test_after/inputs/c_59777bbdab4e.sp",
+ "deck_sha256": "7daa0ab6636d5a1b5ae437373d9034081cff9b664b3d6cb795657d3983e1f5e7",
+ "dev": {
+  "C2": "C2",
+  "C3": "C4",
+  "C4": "C5",
+  "C5": "C3",
+  "L7": "L7",
+  "M1": "M3",
+  "M2": "M2",
+  "M3": "M4",
+  "M4": "M1",
+  "R2": "R2",
+  "R3": "R3"
+ },
+ "dev_converted": {
+  "C2": "C2",
+  "C3": "C4",
+  "C4": "C5",
+  "C5": "C3",
+  "L7": "L7",
+  "M1": "M3",
+  "M2": "M2",
+  "M3": "M4",
+  "M4": "M1",
+  "R2": "R2",
+  "R3": "R3"
+ },
+ "diagnostic_workaround": null,
+ "id": "c_59777bbdab4e",
+ "ingest_ok": true,
+ "license": [
+  "Apache-2.0"
+ ],
+ "n_devices": 11,
+ "net": {
+  "VAPWR": "VAPWR",
+  "VGND": "VGND",
+  "mod": "mod",
+  "net1": "net1",
+  "net2": "net2",
+  "net3": "net3",
+  "pin": "pin"
+ },
+ "net_map_issues": [],
+ "opaque_id": "nsx011",
+ "path": "xschem/tt_pin_model.sch",
+ "pdk": "sky130",
+ "ports": [
+  {
+   "direction": "inout",
+   "name": "VGND",
+   "role": "ground"
+  },
+  {
+   "direction": "inout",
+   "name": "VAPWR",
+   "role": "signal"
+  },
+  {
+   "direction": "inout",
+   "name": "mod",
+   "role": "signal"
+  },
+  {
+   "direction": "inout",
+   "name": "pin",
+   "role": "signal"
+  }
+ ],
+ "rails_seen_by_framework": {
+  "VGND": "ground"
+ },
+ "repo": "algofoogle/ttsky25b-analog-vga-dacs",
+ "roundtrip_issues": [],
+ "roundtrip_ok": true,
+ "sch": "/tmp/claude-0/r7/nsx_test_after/n2s_data/stage1/algofoogle__ttsky25b-analog-vga-dacs/xschem/tt_pin_model.sch",
+ "seed": 0,
+ "sha": "990343102136a498985bc3dfd48aa086a8ee417b",
+ "sim_netlist": "/tmp/claude-0/r7/nsx_test_after/n2s_data/netlists/sim/c_59777bbdab4e.spice",
+ "sim_sha256": "3dce78c8cca7f58f488b0dfaab60cff3bcb98e1c6655e1caf75b983ad41ee976",
+ "spice_ground_merge": [],
+ "sym_dirs": [
+  "/tmp/claude-0/r7/nsx_test_after/n2s_data/stage1/algofoogle__ttsky25b-analog-vga-dacs/xschem",
+  "/tmp/claude-0/r7/nsx_test_after/n2s_data/stage1/algofoogle__ttsky25b-analog-vga-dacs/xschem",
+  "/tmp/claude-0/r7/nsx_test_after/n2s_data/stage1/algofoogle__ttsky25b-analog-vga-dacs"
+ ],
+ "tier": "M",
+ "unresolved_cells": []
+}

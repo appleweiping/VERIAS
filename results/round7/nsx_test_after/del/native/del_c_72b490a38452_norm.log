@@ -1,0 +1,71 @@
+Netgen 1.5.272 compiled on Tue Mar  5 23:16:53 UTC 2024
+Warning: netgen command 'format' use fully-qualified name '::netgen::format'
+Warning: netgen command 'global' use fully-qualified name '::netgen::global'
+Generating JSON file result
+Reading netlist file /tmp/r4lvs_t4yi8_p4/norm.spice
+Reading netlist file /tmp/r4lvs_t4yi8_p4/xschem.spice
+
+Reading setup file /tmp/n2s_netgen_setup/generic_bound.tcl
+
+No property w found for device r
+No property l found for device r
+No property as found for device sg13_hv_pmos
+No property ad found for device sg13_hv_pmos
+No property ps found for device sg13_hv_pmos
+No property pd found for device sg13_hv_pmos
+No property as found for device sg13_hv_pmos
+No property ad found for device sg13_hv_pmos
+No property ps found for device sg13_hv_pmos
+No property pd found for device sg13_hv_pmos
+No property as found for device sg13_hv_nmos
+No property ad found for device sg13_hv_nmos
+No property ps found for device sg13_hv_nmos
+No property pd found for device sg13_hv_nmos
+No property as found for device sg13_hv_nmos
+No property ad found for device sg13_hv_nmos
+No property ps found for device sg13_hv_nmos
+No property pd found for device sg13_hv_nmos
+Comparison output logged to file /tmp/claude-0/r7/nsx_test_after/del/native/del_c_72b490a38452_norm.txt
+Logging to file "/tmp/claude-0/r7/nsx_test_after/del/native/del_c_72b490a38452_norm.txt" enabled
+
+Contents of circuit 1:  Circuit: 'extracted'
+Circuit extracted contains 53 device instances.
+  Class: r                     instances:  30
+  Class: sg13_hv_pmos          instances:  13
+  Class: pnpmpa                instances:   3
+  Class: sg13_hv_nmos          instances:   7
+Circuit contains 40 nets.
+Contents of circuit 2:  Circuit: 'extracted'
+Circuit extracted contains 53 device instances.
+  Class: sg13_hv_pmos          instances:  13
+  Class: rhigh                 instances:  30
+  Class: pnpMPA                instances:   3
+  Class: sg13_hv_nmos          instances:   7
+Circuit contains 40 nets.
+
+Circuit was modified by parallel/series device merging.
+New circuit summary:
+
+Contents of circuit 1:  Circuit: 'extracted'
+Circuit extracted contains 26 device instances.
+  Class: r                     instances:   3
+  Class: sg13_hv_pmos          instances:  13
+  Class: pnpmpa                instances:   3
+  Class: sg13_hv_nmos          instances:   7
+Circuit contains 13 nets.
+Contents of circuit 2:  Circuit: 'extracted'
+Circuit extracted contains 26 device instances.
+  Class: sg13_hv_pmos          instances:  13
+  Class: rhigh                 instances:   3
+  Class: pnpMPA                instances:   3
+  Class: sg13_hv_nmos          instances:   7
+Circuit contains 13 nets.
+
+Circuit 1 contains 26 devices, Circuit 2 contains 26 devices.
+Circuit 1 contains 13 nets,    Circuit 2 contains 13 nets.
+
+
+Final result: 
+Netlists do not match.
+Logging to file "/tmp/claude-0/r7/nsx_test_after/del/native/del_c_72b490a38452_norm.txt" disabled
+LVS Done.

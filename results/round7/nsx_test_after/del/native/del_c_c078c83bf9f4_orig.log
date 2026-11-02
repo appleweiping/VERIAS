@@ -1,0 +1,70 @@
+Netgen 1.5.272 compiled on Tue Mar  5 23:16:53 UTC 2024
+Warning: netgen command 'format' use fully-qualified name '::netgen::format'
+Warning: netgen command 'global' use fully-qualified name '::netgen::global'
+Generating JSON file result
+Reading netlist file /tmp/r4lvs_sxpr15b5/orig.spice
+Reading netlist file /tmp/r4lvs_sxpr15b5/xschem.spice
+
+Reading setup file /tmp/n2s_netgen_setup/generic_bound.tcl
+
+No property area found for device c
+No property area found for device c
+No property w found for device r
+No property l found for device r
+No property w found for device r
+No property l found for device r
+No property as found for device sg13_hv_pmos
+No property ad found for device sg13_hv_pmos
+No property ps found for device sg13_hv_pmos
+No property pd found for device sg13_hv_pmos
+No property as found for device sg13_hv_pmos
+No property ad found for device sg13_hv_pmos
+No property ps found for device sg13_hv_pmos
+No property pd found for device sg13_hv_pmos
+No property as found for device sg13_lv_pmos
+No property ad found for device sg13_lv_pmos
+No property ps found for device sg13_lv_pmos
+No property pd found for device sg13_lv_pmos
+No property as found for device sg13_lv_pmos
+No property ad found for device sg13_lv_pmos
+No property ps found for device sg13_lv_pmos
+No property pd found for device sg13_lv_pmos
+No property as found for device sg13_lv_nmos
+No property ad found for device sg13_lv_nmos
+No property ps found for device sg13_lv_nmos
+No property pd found for device sg13_lv_nmos
+No property as found for device sg13_lv_nmos
+No property ad found for device sg13_lv_nmos
+No property ps found for device sg13_lv_nmos
+No property pd found for device sg13_lv_nmos
+Comparison output logged to file /tmp/claude-0/r7/nsx_test_after/del/native/del_c_c078c83bf9f4_orig.txt
+Logging to file "/tmp/claude-0/r7/nsx_test_after/del/native/del_c_c078c83bf9f4_orig.txt" enabled
+
+Contents of circuit 1:  Circuit: 'top'
+Circuit top contains 46 device instances.
+  Class: c                     instances:   2
+  Class: r                     instances:   2
+  Class: sg13_hv_pmos          instances:   4
+  Class: sg13_lv_pmos          instances:  16
+  Class: vsrc                  instances:   6
+  Class: sg13_lv_nmos          instances:  16
+Circuit contains 44 nets.
+Contents of circuit 2:  Circuit: 'extracted'
+Circuit extracted contains 46 device instances.
+  Class: c                     instances:   2
+  Class: r                     instances:   2
+  Class: sg13_hv_pmos          instances:   4
+  Class: sg13_lv_pmos          instances:  16
+  Class: vsrc                  instances:   6
+  Class: sg13_lv_nmos          instances:  16
+Circuit contains 44 nets.
+
+Circuit 1 contains 46 devices, Circuit 2 contains 46 devices.
+Circuit 1 contains 44 nets,    Circuit 2 contains 44 nets.
+
+
+Final result: 
+Circuits match uniquely.
+.
+Logging to file "/tmp/claude-0/r7/nsx_test_after/del/native/del_c_c078c83bf9f4_orig.txt" disabled
+LVS Done.

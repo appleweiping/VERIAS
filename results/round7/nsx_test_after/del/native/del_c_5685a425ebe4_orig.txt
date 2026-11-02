@@ -1,0 +1,31 @@
+
+Cell top (0) disconnected node: bias[2]_bias[1]_bias[0]
+Cell extracted (1) disconnected node: bias_2__bias_1__bias_0_
+Subcircuit summary:
+Circuit 1: top                             |Circuit 2: extracted                       
+-------------------------------------------|-------------------------------------------
+sky130_fd_pr__nfet_g5v0d10v5 (2)           |sky130_fd_pr__nfet_g5v0d10v5 (2)           
+sky130_fd_pr__res_xhigh_po_5p73 (1)        |sky130_fd_pr__res_xhigh_po_5p73 (1)        
+sky130_fd_pr__pfet_01v8 (4)                |sky130_fd_pr__pfet_01v8 (4)                
+Number of devices: 7                       |Number of devices: 7                       
+Number of nets: 7                          |Number of nets: 7                          
+---------------------------------------------------------------------------------------
+Resolving symmetries by property value.
+Netlists match uniquely.
+
+Subcircuit pins:
+Circuit 1: top                             |Circuit 2: extracted                       
+-------------------------------------------|-------------------------------------------
+bias[1]                                    |bias_1_ **Mismatch**                       
+bias[2]                                    |bias_2_ **Mismatch**                       
+bias[0]                                    |bias_0_ **Mismatch**                       
+VGND                                       |VGND                                       
+Vbias                                      |Vbias                                      
+VPWR                                       |VPWR                                       
+(no matching pin)                          |bias_2__bias_1__bias_0_                    
+bias[2]_bias[1]_bias[0]                    |(no matching pin)                          
+---------------------------------------------------------------------------------------
+Cell pin lists for top and extracted altered to match.
+Device classes top and extracted are equivalent.
+
+Final result: Top level cell failed pin matching.

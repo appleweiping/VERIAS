@@ -1,0 +1,156 @@
+{
+ "condition": "raw",
+ "convert_report": {
+  "by_kind": {
+   "nmos": 5,
+   "res": 7
+  },
+  "control_blocks": 0,
+  "converted": 12,
+  "extra_pins": {
+   "Rbase": {
+    "b": "sub!"
+   },
+   "Rt0": {
+    "b": "sub!"
+   },
+   "Rt1": {
+    "b": "sub!"
+   },
+   "Rt2": {
+    "b": "sub!"
+   },
+   "Rt3": {
+    "b": "sub!"
+   },
+   "Rt4": {
+    "b": "sub!"
+   },
+   "Rtop": {
+    "b": "sub!"
+   }
+  },
+  "kept_x": [],
+  "ok": true,
+  "pdk": "sg13g2",
+  "pin_count_errors": [],
+  "unknown_models": []
+ },
+ "deck": "/tmp/claude-0/r7/nsx_test_after/inputs/c_b8d9eda9d49f.sp",
+ "deck_sha256": "07fbf0e8d4dc7914c4058ac2d3f9e874a87c4e535ddab5c2ecf911300addb1a0",
+ "dev": {
+  "Msw0": "Msw2",
+  "Msw1": "Msw3",
+  "Msw2": "Msw1",
+  "Msw3": "Msw0",
+  "Msw4": "Msw4",
+  "Rbase": "Rbase",
+  "Rt0": "Rt3",
+  "Rt1": "Rt2",
+  "Rt2": "Rt1",
+  "Rt3": "Rt4",
+  "Rt4": "Rt0",
+  "Rtop": "Rtop"
+ },
+ "dev_converted": {
+  "Msw0": "Msw2",
+  "Msw1": "Msw3",
+  "Msw2": "Msw1",
+  "Msw3": "Msw0",
+  "Msw4": "Msw4",
+  "Rbase": "Rbase",
+  "Rt0": "Rt3",
+  "Rt1": "Rt2",
+  "Rt2": "Rt1",
+  "Rt3": "Rt4",
+  "Rt4": "Rt0",
+  "Rtop": "Rtop"
+ },
+ "diagnostic_workaround": null,
+ "id": "c_b8d9eda9d49f",
+ "ingest_ok": true,
+ "license": [
+  "Apache-2.0"
+ ],
+ "n_devices": 12,
+ "net": {
+  "t0": "t0",
+  "t1": "t1",
+  "t2": "t2",
+  "t3": "t3",
+  "t4": "t4",
+  "vfb": "vfb",
+  "vout": "vout",
+  "vss": "vss",
+  "vtrim0": "vtrim0",
+  "vtrim1": "vtrim1",
+  "vtrim2": "vtrim2",
+  "vtrim3": "vtrim3",
+  "vtrim4": "vtrim4"
+ },
+ "net_map_issues": [],
+ "opaque_id": "nsx043",
+ "path": "xschem/ldo_fbtrim.sch",
+ "pdk": "sg13g2",
+ "ports": [
+  {
+   "direction": "in",
+   "name": "vtrim0",
+   "role": "signal"
+  },
+  {
+   "direction": "in",
+   "name": "vtrim1",
+   "role": "signal"
+  },
+  {
+   "direction": "in",
+   "name": "vtrim2",
+   "role": "signal"
+  },
+  {
+   "direction": "in",
+   "name": "vtrim3",
+   "role": "signal"
+  },
+  {
+   "direction": "in",
+   "name": "vtrim4",
+   "role": "signal"
+  },
+  {
+   "direction": "out",
+   "name": "vfb",
+   "role": "signal"
+  },
+  {
+   "direction": "inout",
+   "name": "vout",
+   "role": "signal"
+  },
+  {
+   "direction": "inout",
+   "name": "vss",
+   "role": "ground"
+  }
+ ],
+ "rails_seen_by_framework": {
+  "vss": "ground"
+ },
+ "repo": "vyges/sg13cmos5l_vyges_ip__ldo_capless",
+ "roundtrip_issues": [],
+ "roundtrip_ok": true,
+ "sch": "/tmp/claude-0/r7/nsx_test_after/n2s_data/stage1/vyges__sg13cmos5l_vyges_ip__ldo_capless/xschem/ldo_fbtrim.sch",
+ "seed": 0,
+ "sha": "271cd8a732d48ab681a072c2ca2bcc1697b69909",
+ "sim_netlist": "/tmp/claude-0/r7/nsx_test_after/n2s_data/netlists/sim/c_b8d9eda9d49f.spice",
+ "sim_sha256": "fb0a01c992fe6873881fc6db9b3c137270a2470853bfb1b5db1a200fe0dc4ebf",
+ "spice_ground_merge": [],
+ "sym_dirs": [
+  "/tmp/claude-0/r7/nsx_test_after/n2s_data/stage1/vyges__sg13cmos5l_vyges_ip__ldo_capless/xschem",
+  "/tmp/claude-0/r7/nsx_test_after/n2s_data/stage1/vyges__sg13cmos5l_vyges_ip__ldo_capless/xschem",
+  "/tmp/claude-0/r7/nsx_test_after/n2s_data/stage1/vyges__sg13cmos5l_vyges_ip__ldo_capless"
+ ],
+ "tier": "M",
+ "unresolved_cells": []
+}

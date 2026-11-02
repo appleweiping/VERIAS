@@ -1,0 +1,8 @@
+{
+ "freeze_tag": "r7-generality-freeze-2",
+ "what": "Round 7 generality test, second sample (protocol §6): the method under test is the framework at the commit that adds this file (the local annotated tag r7-generality-freeze-2 points at it), with every fix made after the one-shot run (F1-F8, F3b, V1, V4, V5, L1, L2; refine-logs/round7/GENERALITY_RESULTS.md §5). Production arm rules+r5+r7, seed 0, LLM-free, scripts/r4_run_designer.py; driver scripts/r7_nsx/run_sample.sh.",
+ "gated": "ALIGN gate g11 at 8958a10 (framework and scripts identical to this commit): 55/55 certified, re-verified, name-bound; ngspice 55/55, 973/973 mutants; drawio deliverables byte-identical to g9 (results/round7/deliverables_r7_s0; only the previews change, renderer fix V1); mean DF 0.849, no pair lower.",
+ "sample": "Drawn by scripts/r7_nsx/draw_r7.py --freeze-tag r7-generality-freeze-2 --marker data/locked/nsx_v1/r7_freeze2.json --exclude-sample data/locked/nsx_v1/r7_sample.json: the locked rules applied to the frame cells not in the first sample, R_test = the first quicknet round at or after T_push + 600 s.",
+ "why_a_marker": "Protocol deviation 5: this session's git proxy refuses tag pushes, so the freeze is published by pushing this commit on the working branch claude/stoic-goodall-lxvczv; the push completion time is T_push. draw_r7.py checks that the tagged commit is on origin's branch and carries this file naming the tag.",
+ "protocol": "refine-logs/round7/GENERALITY_PROTOCOL.md"
+}

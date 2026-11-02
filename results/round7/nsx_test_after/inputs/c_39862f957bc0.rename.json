@@ -1,0 +1,573 @@
+{
+ "condition": "raw",
+ "convert_report": {
+  "by_kind": {
+   "nmos": 15,
+   "pmos": 15
+  },
+  "control_blocks": 0,
+  "converted": 30,
+  "extra_pins": {},
+  "kept_x": [],
+  "ok": true,
+  "pdk": "sg13g2",
+  "pin_count_errors": [],
+  "unknown_models": []
+ },
+ "deck": "/tmp/claude-0/r7/nsx_test_after/inputs/c_39862f957bc0.sp",
+ "deck_sha256": "8e6c4990a10a4255c8a1c189a669dd7f91951af4488c19bf10d4a414804124af",
+ "dev": {
+  "M1": "M17",
+  "M10": "M28",
+  "M11": "M22",
+  "M12": "M23",
+  "M13": "M18",
+  "M14": "M5",
+  "M15": "M11",
+  "M16": "M26",
+  "M17": "M25",
+  "M18": "M21",
+  "M19": "M19",
+  "M2": "M29",
+  "M20": "M10",
+  "M21": "M3",
+  "M22": "M1",
+  "M23": "M15",
+  "M24": "M30",
+  "M25": "M16",
+  "M26": "M13",
+  "M27": "M14",
+  "M28": "M7",
+  "M29": "M27",
+  "M3": "M20",
+  "M30": "M6",
+  "M4": "M9",
+  "M5": "M24",
+  "M6": "M2",
+  "M7": "M4",
+  "M8": "M12",
+  "M9": "M8"
+ },
+ "dev_converted": {
+  "M1": "M17",
+  "M10": "M28",
+  "M11": "M22",
+  "M12": "M23",
+  "M13": "M18",
+  "M14": "M5",
+  "M15": "M11",
+  "M16": "M26",
+  "M17": "M25",
+  "M18": "M21",
+  "M19": "M19",
+  "M2": "M29",
+  "M20": "M10",
+  "M21": "M3",
+  "M22": "M1",
+  "M23": "M15",
+  "M24": "M30",
+  "M25": "M16",
+  "M26": "M13",
+  "M27": "M14",
+  "M28": "M7",
+  "M29": "M27",
+  "M3": "M20",
+  "M30": "M6",
+  "M4": "M9",
+  "M5": "M24",
+  "M6": "M2",
+  "M7": "M4",
+  "M8": "M12",
+  "M9": "M8"
+ },
+ "diagnostic_workaround": null,
+ "id": "c_39862f957bc0",
+ "ingest_ok": true,
+ "license": [
+  "Apache-2.0"
+ ],
+ "n_devices": 30,
+ "net": {
+  "BN": "BN",
+  "BP": "BP",
+  "BP1": "BP1",
+  "BP2": "BP2",
+  "BP3": "BP3",
+  "BP4": "BP4",
+  "BP5": "BP5",
+  "BP6": "BP6",
+  "BP7": "BP7",
+  "BP8": "BP8",
+  "DN1": "DN1",
+  "DN2": "DN2",
+  "DN3": "DN3",
+  "DN4": "DN4",
+  "DN5": "DN5",
+  "DN6": "DN6",
+  "DN7": "DN7",
+  "DN8": "DN8",
+  "DP1": "DP1",
+  "DP2": "DP2",
+  "DP3": "DP3",
+  "DP4": "DP4",
+  "DP5": "DP5",
+  "DP6": "DP6",
+  "DP7": "DP7",
+  "DP8": "DP8",
+  "GN1": "GN1",
+  "GN2": "GN2",
+  "GN3": "GN3",
+  "GN4": "GN4",
+  "GN5": "GN5",
+  "GN6": "GN6",
+  "GN7": "GN7",
+  "GN8": "GN8",
+  "GP1": "GP1",
+  "GP2": "GP2",
+  "GP3": "GP3",
+  "GP4": "GP4",
+  "GP5": "GP5",
+  "GP6": "GP6",
+  "GP7": "GP7",
+  "GP8": "GP8",
+  "GPN": "GPN",
+  "IN": "IN",
+  "OUT": "OUT",
+  "SDN0": "SDN0",
+  "SDN1": "SDN1",
+  "SDN2": "SDN2",
+  "SDN3": "SDN3",
+  "SDN4": "SDN4",
+  "SDN5": "SDN5",
+  "SDN6": "SDN6",
+  "SDP0": "SDP0",
+  "SDP1": "SDP1",
+  "SDP2": "SDP2",
+  "SDP3": "SDP3",
+  "SDP4": "SDP4",
+  "SDP5": "SDP5",
+  "SDP6": "SDP6",
+  "SN1": "SN1",
+  "SN2": "SN2",
+  "SN3": "SN3",
+  "SN4": "SN4",
+  "SN5": "SN5",
+  "SN6": "SN6",
+  "SN7": "SN7",
+  "SN8": "SN8",
+  "SP1": "SP1",
+  "SP2": "SP2",
+  "SP3": "SP3",
+  "SP4": "SP4",
+  "SP5": "SP5",
+  "SP6": "SP6",
+  "SP7": "SP7",
+  "SP8": "SP8",
+  "VDD": "VDD"
+ },
+ "net_map_issues": [],
+ "opaque_id": "nsx046",
+ "path": "CryoChip/design_data/xschem/CryoChip.sch",
+ "pdk": "sg13g2",
+ "ports": [
+  {
+   "direction": "inout",
+   "name": "SN1",
+   "role": "signal"
+  },
+  {
+   "direction": "inout",
+   "name": "DN1",
+   "role": "signal"
+  },
+  {
+   "direction": "inout",
+   "name": "GN1",
+   "role": "signal"
+  },
+  {
+   "direction": "inout",
+   "name": "SN2",
+   "role": "signal"
+  },
+  {
+   "direction": "inout",
+   "name": "DN2",
+   "role": "signal"
+  },
+  {
+   "direction": "inout",
+   "name": "GN2",
+   "role": "signal"
+  },
+  {
+   "direction": "inout",
+   "name": "SN3",
+   "role": "signal"
+  },
+  {
+   "direction": "inout",
+   "name": "DN3",
+   "role": "signal"
+  },
+  {
+   "direction": "inout",
+   "name": "GN3",
+   "role": "signal"
+  },
+  {
+   "direction": "inout",
+   "name": "SN4",
+   "role": "signal"
+  },
+  {
+   "direction": "inout",
+   "name": "DN4",
+   "role": "signal"
+  },
+  {
+   "direction": "inout",
+   "name": "GN4",
+   "role": "signal"
+  },
+  {
+   "direction": "inout",
+   "name": "SN5",
+   "role": "signal"
+  },
+  {
+   "direction": "inout",
+   "name": "DN5",
+   "role": "signal"
+  },
+  {
+   "direction": "inout",
+   "name": "GN5",
+   "role": "signal"
+  },
+  {
+   "direction": "inout",
+   "name": "SN6",
+   "role": "signal"
+  },
+  {
+   "direction": "inout",
+   "name": "DN6",
+   "role": "signal"
+  },
+  {
+   "direction": "inout",
+   "name": "GN6",
+   "role": "signal"
+  },
+  {
+   "direction": "inout",
+   "name": "SN7",
+   "role": "signal"
+  },
+  {
+   "direction": "inout",
+   "name": "DN7",
+   "role": "signal"
+  },
+  {
+   "direction": "inout",
+   "name": "GN7",
+   "role": "signal"
+  },
+  {
+   "direction": "inout",
+   "name": "SN8",
+   "role": "signal"
+  },
+  {
+   "direction": "inout",
+   "name": "DN8",
+   "role": "signal"
+  },
+  {
+   "direction": "inout",
+   "name": "GN8",
+   "role": "signal"
+  },
+  {
+   "direction": "inout",
+   "name": "OUT",
+   "role": "signal"
+  },
+  {
+   "direction": "inout",
+   "name": "IN",
+   "role": "signal"
+  },
+  {
+   "direction": "inout",
+   "name": "VDD",
+   "role": "supply"
+  },
+  {
+   "direction": "inout",
+   "name": "BP1",
+   "role": "signal"
+  },
+  {
+   "direction": "inout",
+   "name": "SP1",
+   "role": "signal"
+  },
+  {
+   "direction": "inout",
+   "name": "DP1",
+   "role": "signal"
+  },
+  {
+   "direction": "inout",
+   "name": "GP1",
+   "role": "signal"
+  },
+  {
+   "direction": "inout",
+   "name": "BP2",
+   "role": "signal"
+  },
+  {
+   "direction": "inout",
+   "name": "SP2",
+   "role": "signal"
+  },
+  {
+   "direction": "inout",
+   "name": "DP2",
+   "role": "signal"
+  },
+  {
+   "direction": "inout",
+   "name": "GP2",
+   "role": "signal"
+  },
+  {
+   "direction": "inout",
+   "name": "BP3",
+   "role": "signal"
+  },
+  {
+   "direction": "inout",
+   "name": "SP3",
+   "role": "signal"
+  },
+  {
+   "direction": "inout",
+   "name": "DP3",
+   "role": "signal"
+  },
+  {
+   "direction": "inout",
+   "name": "GP3",
+   "role": "signal"
+  },
+  {
+   "direction": "inout",
+   "name": "BP4",
+   "role": "signal"
+  },
+  {
+   "direction": "inout",
+   "name": "SP4",
+   "role": "signal"
+  },
+  {
+   "direction": "inout",
+   "name": "DP4",
+   "role": "signal"
+  },
+  {
+   "direction": "inout",
+   "name": "GP4",
+   "role": "signal"
+  },
+  {
+   "direction": "inout",
+   "name": "BP5",
+   "role": "signal"
+  },
+  {
+   "direction": "inout",
+   "name": "SP5",
+   "role": "signal"
+  },
+  {
+   "direction": "inout",
+   "name": "DP5",
+   "role": "signal"
+  },
+  {
+   "direction": "inout",
+   "name": "GP5",
+   "role": "signal"
+  },
+  {
+   "direction": "inout",
+   "name": "BP6",
+   "role": "signal"
+  },
+  {
+   "direction": "inout",
+   "name": "SP6",
+   "role": "signal"
+  },
+  {
+   "direction": "inout",
+   "name": "DP6",
+   "role": "signal"
+  },
+  {
+   "direction": "inout",
+   "name": "GP6",
+   "role": "signal"
+  },
+  {
+   "direction": "inout",
+   "name": "BP7",
+   "role": "signal"
+  },
+  {
+   "direction": "inout",
+   "name": "SP7",
+   "role": "signal"
+  },
+  {
+   "direction": "inout",
+   "name": "DP7",
+   "role": "signal"
+  },
+  {
+   "direction": "inout",
+   "name": "GP7",
+   "role": "signal"
+  },
+  {
+   "direction": "inout",
+   "name": "BP8",
+   "role": "signal"
+  },
+  {
+   "direction": "inout",
+   "name": "SP8",
+   "role": "signal"
+  },
+  {
+   "direction": "inout",
+   "name": "DP8",
+   "role": "signal"
+  },
+  {
+   "direction": "inout",
+   "name": "GP8",
+   "role": "signal"
+  },
+  {
+   "direction": "inout",
+   "name": "GPN",
+   "role": "signal"
+  },
+  {
+   "direction": "inout",
+   "name": "SDP1",
+   "role": "signal"
+  },
+  {
+   "direction": "inout",
+   "name": "SDP2",
+   "role": "signal"
+  },
+  {
+   "direction": "inout",
+   "name": "SDP3",
+   "role": "signal"
+  },
+  {
+   "direction": "inout",
+   "name": "SDP4",
+   "role": "signal"
+  },
+  {
+   "direction": "inout",
+   "name": "SDP5",
+   "role": "signal"
+  },
+  {
+   "direction": "inout",
+   "name": "SDN5",
+   "role": "signal"
+  },
+  {
+   "direction": "inout",
+   "name": "SDN4",
+   "role": "signal"
+  },
+  {
+   "direction": "inout",
+   "name": "SDN3",
+   "role": "signal"
+  },
+  {
+   "direction": "inout",
+   "name": "SDN2",
+   "role": "signal"
+  },
+  {
+   "direction": "inout",
+   "name": "SDN1",
+   "role": "signal"
+  },
+  {
+   "direction": "inout",
+   "name": "SDN0",
+   "role": "signal"
+  },
+  {
+   "direction": "inout",
+   "name": "SDP6",
+   "role": "signal"
+  },
+  {
+   "direction": "inout",
+   "name": "SDP0",
+   "role": "signal"
+  },
+  {
+   "direction": "inout",
+   "name": "SDN6",
+   "role": "signal"
+  },
+  {
+   "direction": "inout",
+   "name": "BP",
+   "role": "signal"
+  },
+  {
+   "direction": "inout",
+   "name": "BN",
+   "role": "signal"
+  }
+ ],
+ "rails_seen_by_framework": {
+  "VDD": "supply"
+ },
+ "repo": "IHP-GmbH/TO_Nov2024",
+ "roundtrip_issues": [],
+ "roundtrip_ok": true,
+ "sch": "/tmp/claude-0/r7/nsx_test_after/n2s_data/stage1/IHP-GmbH__TO_Nov2024/CryoChip/design_data/xschem/CryoChip.sch",
+ "seed": 0,
+ "sha": "a0f364b8e40458e480f079547ea8846b1db8da41",
+ "sim_netlist": "/tmp/claude-0/r7/nsx_test_after/n2s_data/netlists/sim/c_39862f957bc0.spice",
+ "sim_sha256": "f15c26a46c875c2dcac56149e811a059bcde0fd7f5bc5707910bdff64304e114",
+ "spice_ground_merge": [],
+ "sym_dirs": [
+  "/tmp/claude-0/r7/nsx_test_after/n2s_data/stage1/IHP-GmbH__TO_Nov2024/CryoChip/design_data/xschem",
+  "/tmp/claude-0/r7/nsx_test_after/n2s_data/stage1/IHP-GmbH__TO_Nov2024/CryoChip/design_data/xschem",
+  "/tmp/claude-0/r7/nsx_test_after/n2s_data/stage1/IHP-GmbH__TO_Nov2024"
+ ],
+ "tier": "L",
+ "unresolved_cells": []
+}

@@ -1,0 +1,247 @@
+{
+ "id": "al_c_e3023d9d7ac7",
+ "n": 32,
+ "tier": "L",
+ "method": "rules+r5+r7",
+ "mix": "round4-designer",
+ "arm": "rules+r5+r7",
+ "seed_block": 0,
+ "n_stages": 4,
+ "J": 11,
+ "Jp": 11,
+ "G_nr": 0,
+ "X": 11,
+ "Lw": 0,
+ "B": 96,
+ "WL": 29930.0,
+ "area": 6881700,
+ "hard": 0,
+ "K": 11,
+ "S": 67.0117,
+ "verified": true,
+ "rung": 0,
+ "draw_hash": "20b7c4c87ca76a7a",
+ "label_rollbacks": [],
+ "arr_source": "common0",
+ "arr_key": "33648b436a067189",
+ "n_blocks": 3,
+ "stage": "move",
+ "pl_hash": "f07a817247f69344",
+ "labels": [],
+ "n_arr": 18,
+ "n_eval": 16,
+ "n_leafsets": 10,
+ "n_leafspecs": 16,
+ "det_sum": 15.744,
+ "det_max": 2.391,
+ "t_eval_sum": 876.88,
+ "n_computed_engine": 16,
+ "tie_fired": false,
+ "n_tied": 0,
+ "n_tie_set": null,
+ "dir_mirrored": true,
+ "dir_ok": true,
+ "n_refill_dup": 0,
+ "direction_normalization_report": {
+  "requested": true,
+  "applied": true,
+  "electrical_verified": true,
+  "before": {
+   "visual_severe": 0,
+   "visual_warnings": 0,
+   "visual_details": []
+  },
+  "after": {
+   "visual_severe": 0,
+   "visual_warnings": 0,
+   "visual_details": []
+  },
+  "regressions": [],
+  "before_sha256": "20b7c4c87ca76a7aed1b7feb96aa529916cf8b54b4ab747ff9d73280480b8aa1",
+  "after_sha256": "f1a1df535ac0aee538645ec5420ea6c03bf05f4448800c9354facddf13f41982",
+  "reason": "accepted"
+ },
+ "n_refill_short": 0,
+ "n_dup_eval": 0,
+ "pairs_hard_hash": "a670a15240a0",
+ "pairs_soft_hash": "e003c5e1e909",
+ "n_soft_edits": 0,
+ "t_first_verified": 44.256,
+ "constructive_leaves": 0,
+ "body_tie_final": {
+  "applied": false,
+  "reason": "no_body_tied_device"
+ },
+ "unique_target": 24,
+ "n_unique": 16,
+ "budget_status": "time_limit",
+ "n_attempts": 36,
+ "selected_idx": 14,
+ "selected_source": "move:bmirror",
+ "wall": 907.208,
+ "DCO": {
+  "X": 11,
+  "Lw_sig": 0,
+  "pair_miss": 0,
+  "axis_excess": 0,
+  "side_miss": 0,
+  "rel_miss": 0,
+  "label_wired": 0,
+  "B": 96,
+  "aspect": 0.0,
+  "flow_miss": 0,
+  "aspect_raw": 1.733,
+  "DCO": 15.8,
+  "details": {
+   "signal_labels": [],
+   "wired_label_nets": [],
+   "unmirrored_pairs": [],
+   "split_axes": [],
+   "side_violations": [],
+   "relation_violations": [],
+   "reference_violations": []
+  }
+ },
+ "intent_source": "rules",
+ "compile_report": {
+  "n_blocks": 4,
+  "unclaimed_stages": [],
+  "dropped_relations": [],
+  "arrangements": [
+   "intent_flat"
+  ],
+  "pair_adds": [],
+  "labels": [],
+  "direction_source": "zsrc"
+ },
+ "n_intent_unique": 0,
+ "block_report": [],
+ "cid": "al_c_e3023d9d7ac7",
+ "seed": 0,
+ "wall_job": 907.44,
+ "intent": {
+  "aspect_glyph": true,
+  "axis_groups": [
+   [
+    "S1"
+   ]
+  ],
+  "axis_per_pair": true,
+  "bias_nets": [],
+  "ends_free": false,
+  "flow_rtl": [],
+  "function": "",
+  "ground": [
+   "dvss"
+  ],
+  "groups": [
+   {
+    "devices": [
+     "M3",
+     "Mdum7",
+     "M6",
+     "M2",
+     "M13",
+     "M1",
+     "Mdum4",
+     "M4"
+    ],
+    "id": "S1",
+    "name": "output"
+   },
+   {
+    "devices": [
+     "M5",
+     "M9",
+     "Mdum0",
+     "Mdum1",
+     "M12",
+     "Mdum5",
+     "R5",
+     "M7",
+     "M8",
+     "Mdum2",
+     "M10"
+    ],
+    "id": "S2",
+    "name": "input"
+   },
+   {
+    "devices": [
+     "R10",
+     "R7",
+     "R8",
+     "R9",
+     "R1",
+     "R2",
+     "R4",
+     "R6",
+     "R3",
+     "M11",
+     "C1"
+    ],
+    "id": "S3",
+    "name": "input"
+   },
+   {
+    "devices": [
+     "Mdum3"
+    ],
+    "id": "S4",
+    "name": "aux"
+   }
+  ],
+  "label_nets": [],
+  "pair_axis": "vertical",
+  "pairs": [
+   [
+    "M1",
+    "M4"
+   ],
+   [
+    "M3",
+    "M6"
+   ],
+   [
+    "Mdum4",
+    "Mdum7"
+   ]
+  ],
+  "port_roles": {
+   "dvdd": "supply",
+   "dvss": "ground",
+   "ena": "other",
+   "out": "signal_out"
+  },
+  "port_sides": {
+   "out": "right"
+  },
+  "quads": [],
+  "references": [],
+  "relations": [],
+  "repairs": [],
+  "source": "rules",
+  "split_nets": [],
+  "stacks": [
+   [
+    "M11",
+    "C1"
+   ]
+  ],
+  "supply": [
+   "dvdd"
+  ]
+ },
+ "r7_rungs": {
+  "rungs": [
+   [
+    [
+     "Mdum6"
+    ],
+    "m",
+    "n"
+   ]
+  ],
+  "stages": 4
+ }
+}

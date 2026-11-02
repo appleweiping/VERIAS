@@ -1,0 +1,138 @@
+{
+ "condition": "raw",
+ "convert_report": {
+  "by_kind": {
+   "nmos": 10,
+   "pmos": 8
+  },
+  "control_blocks": 0,
+  "converted": 18,
+  "extra_pins": {},
+  "kept_x": [],
+  "ok": true,
+  "pdk": "sg13g2",
+  "pin_count_errors": [],
+  "unknown_models": []
+ },
+ "deck": "/tmp/claude-0/r7/nsx_test_after/inputs/c_f12e3b7f4b71.sp",
+ "deck_sha256": "7da60e8c29bc57ee1d7eb49543759521f261d3a82cc467e35598d2440f6408c4",
+ "dev": {
+  "M1": "M11",
+  "M10": "M10",
+  "M11": "M18",
+  "M12": "M16",
+  "M13": "M6",
+  "M14": "M1",
+  "M15": "M3",
+  "M16": "M8",
+  "M17": "M7",
+  "M18": "M4",
+  "M19": "M13",
+  "M3": "M14",
+  "M4": "M9",
+  "M5": "M15",
+  "M6": "M12",
+  "M7": "M19",
+  "M8": "M17",
+  "M9": "M5"
+ },
+ "dev_converted": {
+  "M1": "M11",
+  "M10": "M10",
+  "M11": "M18",
+  "M12": "M16",
+  "M13": "M6",
+  "M14": "M1",
+  "M15": "M3",
+  "M16": "M8",
+  "M17": "M7",
+  "M18": "M4",
+  "M19": "M13",
+  "M3": "M14",
+  "M4": "M9",
+  "M5": "M15",
+  "M6": "M12",
+  "M7": "M19",
+  "M8": "M17",
+  "M9": "M5"
+ },
+ "diagnostic_workaround": null,
+ "id": "c_f12e3b7f4b71",
+ "ingest_ok": true,
+ "license": [
+  "Apache-2.0"
+ ],
+ "n_devices": 18,
+ "net": {
+  "down": "down",
+  "net1": "net1",
+  "net2": "net2",
+  "net3": "net3",
+  "net4": "net4",
+  "net5": "net5",
+  "net6": "net6",
+  "net7": "net7",
+  "net8": "net8",
+  "ref_clk": "ref_clk",
+  "up": "up",
+  "vco_clk": "vco_clk",
+  "vdd": "vdd",
+  "vss": "vss"
+ },
+ "net_map_issues": [],
+ "opaque_id": "nsx041",
+ "path": "30_MHz_Fractional_N_PLL/design_data/xschem/PFD.sch",
+ "pdk": "sg13g2",
+ "ports": [
+  {
+   "direction": "inout",
+   "name": "vdd",
+   "role": "supply"
+  },
+  {
+   "direction": "out",
+   "name": "up",
+   "role": "signal"
+  },
+  {
+   "direction": "inout",
+   "name": "vss",
+   "role": "ground"
+  },
+  {
+   "direction": "out",
+   "name": "down",
+   "role": "signal"
+  },
+  {
+   "direction": "in",
+   "name": "ref_clk",
+   "role": "signal"
+  },
+  {
+   "direction": "in",
+   "name": "vco_clk",
+   "role": "signal"
+  }
+ ],
+ "rails_seen_by_framework": {
+  "vdd": "supply",
+  "vss": "ground"
+ },
+ "repo": "IHP-GmbH/TO_July2025",
+ "roundtrip_issues": [],
+ "roundtrip_ok": true,
+ "sch": "/tmp/claude-0/r7/nsx_test_after/n2s_data/stage1/IHP-GmbH__TO_July2025/30_MHz_Fractional_N_PLL/design_data/xschem/PFD.sch",
+ "seed": 0,
+ "sha": "b71d2682daecf6e06c23972a4dca91696153e7f0",
+ "sim_netlist": "/tmp/claude-0/r7/nsx_test_after/n2s_data/netlists/sim/c_f12e3b7f4b71.spice",
+ "sim_sha256": "8d9e40dbb37888124736305289de99905da40a581d42e34fa27563c9cd154d11",
+ "spice_ground_merge": [],
+ "sym_dirs": [
+  "/tmp/claude-0/r7/nsx_test_after/n2s_data/stage1/IHP-GmbH__TO_July2025/30_MHz_Fractional_N_PLL/design_data/xschem",
+  "/tmp/claude-0/r7/nsx_test_after/n2s_data/stage1/IHP-GmbH__TO_July2025/30_MHz_Fractional_N_PLL/design_data/xschem",
+  "/tmp/claude-0/r7/nsx_test_after/n2s_data/stage1/IHP-GmbH__TO_July2025"
+ ],
+ "tier": "M",
+ "unresolved_cells": []
+}

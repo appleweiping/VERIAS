@@ -1,0 +1,107 @@
+[
+  {
+   "name": [
+      "extracted",
+      "extracted"
+   ],
+   "devices": [
+       [
+         ["sky130_fd_pr__pfet_g5v0d10v5", 10],
+         ["sky130_fd_pr__nfet_g5v0d10v5", 10],
+         ["sky130_fd_pr__diode_pw2nd_05v5", 2],
+         ["r", 1],
+         ["sky130_fd_pr__nfet_05v0_nvt", 2],
+         ["(no matching element)", 0 ]
+       ], [
+         ["sky130_fd_pr__pfet_g5v0d10v5", 10 ],
+         ["sky130_fd_pr__nfet_g5v0d10v5", 10 ],
+         ["sky130_fd_pr__diode_pw2nd_05v5", 2 ],
+         ["(no matching element)", 0 ],
+         ["sky130_fd_pr__nfet_05v0_nvt", 2 ],
+         ["sky130_fd_pr__res_xhigh_po_0p35", 1 ]
+       ]
+   ],
+   "nets": [
+    17,
+    17
+   ],
+   "badnets": [
+      [
+        [
+          [
+            "net4",
+            [
+              [ "r", "end_a|end_b", 1 ],
+              [ "sky130_fd_pr__nfet_g5v0d10v5", "drain|source", 1 ]
+            ]
+          ]
+        ], [
+          [
+            "net4",
+            [
+              [ "sky130_fd_pr__res_xhigh_po_0p35", "end_a|end_b", 1 ],
+              [ "sky130_fd_pr__nfet_g5v0d10v5", "drain|source", 1 ]
+            ]
+          ]
+        ]
+      ],
+      [
+        [
+          [
+            "vdd",
+            [
+              [ "sky130_fd_pr__pfet_g5v0d10v5", "drain|source", 8 ],
+              [ "sky130_fd_pr__pfet_g5v0d10v5", "bulk", 10 ],
+              [ "r", "end_a|end_b", 1 ]
+            ]
+          ]
+        ], [
+          [
+            "vdd",
+            [
+              [ "sky130_fd_pr__res_xhigh_po_0p35", "end_a|end_b", 1 ],
+              [ "sky130_fd_pr__pfet_g5v0d10v5", "drain|source", 8 ],
+              [ "sky130_fd_pr__pfet_g5v0d10v5", "bulk", 10 ]
+            ]
+          ]
+        ]
+      ]
+   ],
+   "badelements": [
+      [
+        [
+          [
+            "r:2",
+            [
+              [ "end_a", 19 ]
+            ]
+          ]
+        ], [
+          [
+            "sky130_fd_pr__res_xhigh_po_0p35:2",
+            [
+              [ "end_a", 19 ]
+            ]
+          ]
+        ]
+      ]
+   ],
+   "pins": [
+      [
+        "ena",
+        "vss",
+        "out",
+        "vdd",
+        "in",
+        "(no pin)"
+      ], [
+        "ena",
+        "vss",
+        "out",
+        "vdd",
+        "in",
+        "vsub"
+      ]
+   ]
+  }
+]

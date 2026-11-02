@@ -1,0 +1,92 @@
+
+Subcircuit summary:
+Circuit 1: extracted                       |Circuit 2: extracted                       
+-------------------------------------------|-------------------------------------------
+c (2)                                      |(no matching element)                      
+sg13_lv_pmos (3)                           |sg13_lv_pmos (3)                           
+r (1)                                      |(no matching element)                      
+sg13_lv_nmos (5)                           |sg13_lv_nmos (5)                           
+(no matching element)                      |rppd (1)                                   
+(no matching element)                      |cap_cmim (2)                               
+Number of devices: 11                      |Number of devices: 11                      
+Number of nets: 12                         |Number of nets: 12                         
+---------------------------------------------------------------------------------------
+NET mismatches: Class fragments follow (with fanout counts):
+Circuit 1: extracted                       |Circuit 2: extracted                       
+
+---------------------------------------------------------------------------------------
+Net: net2                                  |Net: net2                                  
+  c/top = 1                                |  cap_cmim/top = 1                         
+  sg13_lv_nmos/(drain|source) = 1          |  sg13_lv_nmos/(drain|source) = 1          
+  sg13_lv_nmos/gate = 1                    |  sg13_lv_nmos/gate = 1                    
+  sg13_lv_pmos/(drain|source) = 1          |  sg13_lv_pmos/(drain|source) = 1          
+---------------------------------------------------------------------------------------
+
+---------------------------------------------------------------------------------------
+Net: in                                    |Net: in                                    
+  c/bottom = 1                             |  cap_cmim/bottom = 1                      
+---------------------------------------------------------------------------------------
+
+---------------------------------------------------------------------------------------
+Net: net4                                  |Net: net4                                  
+  r/(end_a|end_b) = 1                      |  rppd/(end_a|end_b) = 1                   
+  sg13_lv_pmos/(drain|source) = 1          |  sg13_lv_pmos/(drain|source) = 1          
+---------------------------------------------------------------------------------------
+
+---------------------------------------------------------------------------------------
+Net: out                                   |Net: out                                   
+  c/bottom = 1                             |  cap_cmim/bottom = 1                      
+  sg13_lv_nmos/(drain|source) = 4          |  sg13_lv_nmos/(drain|source) = 4          
+---------------------------------------------------------------------------------------
+
+---------------------------------------------------------------------------------------
+Net: vdd                                   |Net: VDD                                   
+  c/top = 1                                |  rppd/(end_a|end_b) = 1                   
+  sg13_lv_pmos/(drain|source) = 2          |  sg13_lv_pmos/(drain|source) = 2          
+  sg13_lv_pmos/bulk = 3                    |  sg13_lv_pmos/bulk = 3                    
+  r/(end_a|end_b) = 1                      |  cap_cmim/top = 1                         
+---------------------------------------------------------------------------------------
+DEVICE mismatches: Class fragments follow (with node fanout counts):
+Circuit 1: extracted                       |Circuit 2: extracted                       
+
+---------------------------------------------------------------------------------------
+Instance: r:1                              |Instance: rppd:1                           
+  (end_a,end_b) = (7,2)                    |  (end_a,end_b) = (7,2)                    
+---------------------------------------------------------------------------------------
+
+---------------------------------------------------------------------------------------
+(no matching instance)                     |Instance: cap_cmim:1                       
+                                           |  top = 4                                  
+                                           |  bottom = 1                               
+                                           |                                           
+(no matching instance)                     |Instance: cap_cmim:2                       
+                                           |  top = 7                                  
+                                           |  bottom = 5                               
+---------------------------------------------------------------------------------------
+
+---------------------------------------------------------------------------------------
+Instance: c:1                              |(no matching instance)                     
+  top = 4                                  |                                           
+  bottom = 1                               |                                           
+                                           |                                           
+Instance: c:2                              |(no matching instance)                     
+  top = 7                                  |                                           
+  bottom = 5                               |                                           
+---------------------------------------------------------------------------------------
+Netlists do not match.
+
+Subcircuit pins:
+Circuit 1: extracted                       |Circuit 2: extracted                       
+-------------------------------------------|-------------------------------------------
+in                                         |in                                         
+clk                                        |CLK                                        
+iref                                       |IREF                                       
+nclk                                       |nCLK                                       
+out                                        |out                                        
+vss                                        |VSS                                        
+vdd                                        |VDD                                        
+---------------------------------------------------------------------------------------
+Cell pin lists are equivalent.
+Device classes extracted and extracted are equivalent.
+
+Final result: Netlists do not match.

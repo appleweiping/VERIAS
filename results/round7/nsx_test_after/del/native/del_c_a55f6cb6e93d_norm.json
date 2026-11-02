@@ -1,0 +1,232 @@
+[
+  {
+   "name": [
+      "extracted",
+      "extracted"
+   ],
+   "devices": [
+       [
+         ["c", 2],
+         ["sg13_lv_pmos", 3],
+         ["r", 1],
+         ["sg13_lv_nmos", 5],
+         ["(no matching element)", 0],
+         ["(no matching element)", 0 ]
+       ], [
+         ["(no matching element)", 0 ],
+         ["sg13_lv_pmos", 3 ],
+         ["(no matching element)", 0 ],
+         ["sg13_lv_nmos", 5 ],
+         ["rppd", 1 ],
+         ["cap_cmim", 2 ]
+       ]
+   ],
+   "nets": [
+    12,
+    12
+   ],
+   "badnets": [
+      [
+        [
+          [
+            "net2",
+            [
+              [ "c", "top", 1 ],
+              [ "sg13_lv_nmos", "drain|source", 1 ],
+              [ "sg13_lv_nmos", "gate", 1 ],
+              [ "sg13_lv_pmos", "drain|source", 1 ]
+            ]
+          ]
+        ], [
+          [
+            "net2",
+            [
+              [ "cap_cmim", "top", 1 ],
+              [ "sg13_lv_pmos", "drain|source", 1 ],
+              [ "sg13_lv_nmos", "gate", 1 ],
+              [ "sg13_lv_nmos", "drain|source", 1 ]
+            ]
+          ]
+        ]
+      ],
+      [
+        [
+          [
+            "in",
+            [
+              [ "c", "bottom", 1 ]
+            ]
+          ]
+        ], [
+          [
+            "in",
+            [
+              [ "cap_cmim", "bottom", 1 ]
+            ]
+          ]
+        ]
+      ],
+      [
+        [
+          [
+            "net4",
+            [
+              [ "r", "end_a|end_b", 1 ],
+              [ "sg13_lv_pmos", "drain|source", 1 ]
+            ]
+          ]
+        ], [
+          [
+            "net4",
+            [
+              [ "rppd", "end_a|end_b", 1 ],
+              [ "sg13_lv_pmos", "drain|source", 1 ]
+            ]
+          ]
+        ]
+      ],
+      [
+        [
+          [
+            "out",
+            [
+              [ "c", "bottom", 1 ],
+              [ "sg13_lv_nmos", "drain|source", 4 ]
+            ]
+          ]
+        ], [
+          [
+            "out",
+            [
+              [ "cap_cmim", "bottom", 1 ],
+              [ "sg13_lv_nmos", "drain|source", 4 ]
+            ]
+          ]
+        ]
+      ],
+      [
+        [
+          [
+            "vdd",
+            [
+              [ "c", "top", 1 ],
+              [ "sg13_lv_pmos", "drain|source", 2 ],
+              [ "sg13_lv_pmos", "bulk", 3 ],
+              [ "r", "end_a|end_b", 1 ]
+            ]
+          ]
+        ], [
+          [
+            "VDD",
+            [
+              [ "sg13_lv_pmos", "drain|source", 2 ],
+              [ "sg13_lv_pmos", "bulk", 3 ],
+              [ "rppd", "end_a|end_b", 1 ],
+              [ "cap_cmim", "top", 1 ]
+            ]
+          ]
+        ]
+      ]
+   ],
+   "badelements": [
+      [
+        [
+          [
+            "r:1",
+            [
+              [ "end_a", 7 ]
+            ]
+          ]
+        ], [
+          [
+            "rppd:1",
+            [
+              [ "end_a", 7 ]
+            ]
+          ]
+        ]
+      ],
+      [
+        [
+          [
+            "(no matching instance)",
+            [
+              [ "", 0 ]
+            ]
+          ],
+          [
+            "(no matching instance)",
+            [
+              [ "", 0 ]
+            ]
+          ]
+        ], [
+          [
+            "cap_cmim:1",
+            [
+              [ "top", 4 ],
+              [ "bottom", 1 ]
+            ]
+          ],
+          [
+            "cap_cmim:2",
+            [
+              [ "top", 7 ],
+              [ "bottom", 5 ]
+            ]
+          ]
+        ]
+      ],
+      [
+        [
+          [
+            "c:1",
+            [
+              [ "top", 4 ],
+              [ "bottom", 1 ]
+            ]
+          ],
+          [
+            "c:2",
+            [
+              [ "top", 7 ],
+              [ "bottom", 5 ]
+            ]
+          ]
+        ], [
+          [
+            "(no matching instance)",
+            [
+              [ "", 0 ]
+            ]
+          ],
+          [
+            "(no matching instance)",
+            [
+              [ "", 0 ]
+            ]
+          ]
+        ]
+      ]
+   ],
+   "pins": [
+      [
+        "in",
+        "clk",
+        "iref",
+        "nclk",
+        "out",
+        "vss",
+        "vdd"
+      ], [
+        "in",
+        "CLK",
+        "IREF",
+        "nCLK",
+        "out",
+        "VSS",
+        "VDD"
+      ]
+   ]
+  }
+]

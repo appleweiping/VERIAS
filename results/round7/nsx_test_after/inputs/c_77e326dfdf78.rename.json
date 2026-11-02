@@ -1,0 +1,95 @@
+{
+ "condition": "raw",
+ "convert_report": {
+  "by_kind": {
+   "nmos": 3
+  },
+  "control_blocks": 0,
+  "converted": 3,
+  "extra_pins": {},
+  "kept_x": [],
+  "ok": true,
+  "pdk": "sky130",
+  "pin_count_errors": [],
+  "unknown_models": []
+ },
+ "deck": "/tmp/claude-0/r7/nsx_test_after/inputs/c_77e326dfdf78.sp",
+ "deck_sha256": "03a14aaca275b1291a110df55f0db611c313e3335071d94849c9cedd0559398b",
+ "dev": {
+  "D1": "D1",
+  "M12": "M12",
+  "M3": "M3",
+  "M6": "M6"
+ },
+ "dev_converted": {
+  "D1": "D1",
+  "M12": "M12",
+  "M3": "M3",
+  "M6": "M6"
+ },
+ "diagnostic_workaround": null,
+ "id": "c_77e326dfdf78",
+ "ingest_ok": true,
+ "license": [
+  "Apache-2.0"
+ ],
+ "n_devices": 4,
+ "net": {
+  "avss": "avss",
+  "ena": "ena",
+  "itail": "itail",
+  "nbias": "nbias",
+  "net1": "net1",
+  "vcasc": "vcasc"
+ },
+ "net_map_issues": [],
+ "opaque_id": "nsx027",
+ "path": "xschem/bias_nstack.sch",
+ "pdk": "sky130",
+ "ports": [
+  {
+   "direction": "inout",
+   "name": "itail",
+   "role": "signal"
+  },
+  {
+   "direction": "in",
+   "name": "ena",
+   "role": "signal"
+  },
+  {
+   "direction": "inout",
+   "name": "vcasc",
+   "role": "signal"
+  },
+  {
+   "direction": "in",
+   "name": "nbias",
+   "role": "signal"
+  },
+  {
+   "direction": "inout",
+   "name": "avss",
+   "role": "ground"
+  }
+ ],
+ "rails_seen_by_framework": {
+  "avss": "ground"
+ },
+ "repo": "RTimothyEdwards/chipalooza_projects_1",
+ "roundtrip_issues": [],
+ "roundtrip_ok": true,
+ "sch": "/tmp/claude-0/r7/nsx_test_after/n2s_data/stage1/RTimothyEdwards__chipalooza_projects_1/xschem/bias_nstack.sch",
+ "seed": 0,
+ "sha": "a1866c4139e43a524d2e5eb4e2d6c899ad1edb47",
+ "sim_netlist": "/tmp/claude-0/r7/nsx_test_after/n2s_data/netlists/sim/c_77e326dfdf78.spice",
+ "sim_sha256": "29dbbb648dad75a8b409580bf2a061151e0e9a25f285e98ed3fa2fc169ceb0d3",
+ "spice_ground_merge": [],
+ "sym_dirs": [
+  "/tmp/claude-0/r7/nsx_test_after/n2s_data/stage1/RTimothyEdwards__chipalooza_projects_1/xschem",
+  "/tmp/claude-0/r7/nsx_test_after/n2s_data/stage1/RTimothyEdwards__chipalooza_projects_1/xschem",
+  "/tmp/claude-0/r7/nsx_test_after/n2s_data/stage1/RTimothyEdwards__chipalooza_projects_1"
+ ],
+ "tier": "S",
+ "unresolved_cells": []
+}

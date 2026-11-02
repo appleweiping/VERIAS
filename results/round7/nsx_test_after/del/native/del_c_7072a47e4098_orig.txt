@@ -1,0 +1,38 @@
+
+Subcircuit summary:
+Circuit 1: top                             |Circuit 2: extracted                       
+-------------------------------------------|-------------------------------------------
+sky130_fd_pr__nfet_01v8 (16)               |sky130_fd_pr__nfet_01v8 (16)               
+sky130_fd_pr__res_high_po_1p41 (16)        |sky130_fd_pr__res_high_po_1p41 (16)        
+Number of devices: 32                      |Number of devices: 32                      
+Number of nets: 34                         |Number of nets: 34                         
+---------------------------------------------------------------------------------------
+Netlists match uniquely.
+
+Subcircuit pins:
+Circuit 1: top                             |Circuit 2: extracted                       
+-------------------------------------------|-------------------------------------------
+top                                        |top                                        
+vss                                        |vss                                        
+bot                                        |bot                                        
+ctl[0]                                     |ctl_0_ **Mismatch**                        
+ctl[14]                                    |ctl_14_ **Mismatch**                       
+ctl[1]                                     |ctl_1_ **Mismatch**                        
+ctl[13]                                    |ctl_13_ **Mismatch**                       
+ctl[2]                                     |ctl_2_ **Mismatch**                        
+ctl[12]                                    |ctl_12_ **Mismatch**                       
+ctl[3]                                     |ctl_3_ **Mismatch**                        
+ctl[11]                                    |ctl_11_ **Mismatch**                       
+ctl[10]                                    |ctl_10_ **Mismatch**                       
+ctl[4]                                     |ctl_4_ **Mismatch**                        
+ctl[9]                                     |ctl_9_ **Mismatch**                        
+ctl[5]                                     |ctl_5_ **Mismatch**                        
+ctl[6]                                     |ctl_6_ **Mismatch**                        
+ctl[7]                                     |ctl_7_ **Mismatch**                        
+ctl[8]                                     |ctl_8_ **Mismatch**                        
+ctl[15]                                    |ctl_15_ **Mismatch**                       
+---------------------------------------------------------------------------------------
+Cell pin lists for top and extracted altered to match.
+Device classes top and extracted are equivalent.
+
+Final result: Top level cell failed pin matching.

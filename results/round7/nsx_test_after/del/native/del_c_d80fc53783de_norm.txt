@@ -1,0 +1,51 @@
+
+Subcircuit summary:
+Circuit 1: extracted                       |Circuit 2: extracted                       
+-------------------------------------------|-------------------------------------------
+sg13_lv_pmos (6)                           |sg13_lv_pmos (6)                           
+sg13_lv_nmos (6)                           |sg13_lv_nmos (6)                           
+r (2)                                      |(no matching element)                      
+(no matching element)                      |rhigh (2)                                  
+Number of devices: 14                      |Number of devices: 14                      
+Number of nets: 13                         |Number of nets: 13                         
+---------------------------------------------------------------------------------------
+NET mismatches: Class fragments follow (with fanout counts):
+Circuit 1: extracted                       |Circuit 2: extracted                       
+
+---------------------------------------------------------------------------------------
+Net: res_bot                               |Net: net2                                  
+  sg13_lv_pmos/(drain|source) = 1          |  sg13_lv_nmos/(drain|source) = 1          
+  r/(end_a|end_b) = 1                      |  rhigh/(end_a|end_b) = 1                  
+                                           |                                           
+Net: net1                                  |Net: net3                                  
+  sg13_lv_nmos/(drain|source) = 1          |  rhigh/(end_a|end_b) = 1                  
+  r/(end_a|end_b) = 1                      |  sg13_lv_pmos/(drain|source) = 1          
+---------------------------------------------------------------------------------------
+
+---------------------------------------------------------------------------------------
+Net: vgnd                                  |Net: VGND                                  
+  sg13_lv_nmos/(drain|source) = 4          |  sg13_lv_nmos/(drain|source) = 4          
+  r/(end_a|end_b) = 1                      |  rhigh/(end_a|end_b) = 1                  
+                                           |                                           
+Net: vpwr                                  |Net: VPWR                                  
+  sg13_lv_pmos/(drain|source) = 4          |  sg13_lv_pmos/(drain|source) = 4          
+  r/(end_a|end_b) = 1                      |  rhigh/(end_a|end_b) = 1                  
+---------------------------------------------------------------------------------------
+Netlists do not match.
+
+Subcircuit pins:
+Circuit 1: extracted                       |Circuit 2: extracted                       
+-------------------------------------------|-------------------------------------------
+enb                                        |enb                                        
+bias_p                                     |bias_p                                     
+vpb                                        |VPB                                        
+vnb                                        |VNB                                        
+bias_n                                     |bias_n                                     
+vgnd                                       |VGND                                       
+vpwr                                       |VPWR                                       
+en                                         |en                                         
+---------------------------------------------------------------------------------------
+Cell pin lists are equivalent.
+Device classes extracted and extracted are equivalent.
+
+Final result: Netlists do not match.

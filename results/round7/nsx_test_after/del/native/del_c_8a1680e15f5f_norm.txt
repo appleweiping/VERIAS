@@ -1,0 +1,53 @@
+
+Subcircuit summary:
+Circuit 1: extracted                       |Circuit 2: extracted                       
+-------------------------------------------|-------------------------------------------
+sg13_lv_pmos (1)                           |sg13_lv_pmos (1)                           
+sg13_lv_nmos (1)                           |sg13_lv_nmos (1)                           
+r (2)                                      |(no matching element)                      
+(no matching element)                      |ntap1 (1)                                  
+(no matching element)                      |ptap1 (1)                                  
+Number of devices: 4                       |Number of devices: 4                       
+Number of nets: 8                          |Number of nets: 8                          
+---------------------------------------------------------------------------------------
+NET mismatches: Class fragments follow (with fanout counts):
+Circuit 1: extracted                       |Circuit 2: extracted                       
+
+---------------------------------------------------------------------------------------
+(no matching net)                          |Net: vss                                   
+                                           |  ptap1/(end_a|end_b) = 1                  
+                                           |                                           
+(no matching net)                          |Net: vdd                                   
+                                           |  ntap1/(end_a|end_b) = 1                  
+---------------------------------------------------------------------------------------
+
+---------------------------------------------------------------------------------------
+Net: net1                                  |Net: net1                                  
+  sg13_lv_nmos/bulk = 1                    |  sg13_lv_nmos/bulk = 1                    
+  r/(end_a|end_b) = 1                      |  ptap1/(end_a|end_b) = 1                  
+                                           |                                           
+Net: net2                                  |Net: net2                                  
+  sg13_lv_pmos/bulk = 1                    |  sg13_lv_pmos/bulk = 1                    
+  r/(end_a|end_b) = 1                      |  ntap1/(end_a|end_b) = 1                  
+---------------------------------------------------------------------------------------
+DEVICE mismatches: Class fragments follow (with node fanout counts):
+Circuit 1: extracted                       |Circuit 2: extracted                       
+
+---------------------------------------------------------------------------------------
+(no matching instance)                     |Instance: ntap1:2                          
+                                           |  (end_a,end_b) = (2,1)                    
+                                           |                                           
+                                           |                                           
+(no matching instance)                     |Instance: ptap1:1                          
+                                           |  (end_a,end_b) = (2,1)                    
+                                           |                                           
+---------------------------------------------------------------------------------------
+Netlists do not match.
+
+Subcircuit pins:
+Circuit 1: extracted                       |Circuit 2: extracted                       
+-------------------------------------------|-------------------------------------------
+Cell pin lists are equivalent.
+Device classes extracted and extracted are equivalent.
+
+Final result: Netlists do not match.

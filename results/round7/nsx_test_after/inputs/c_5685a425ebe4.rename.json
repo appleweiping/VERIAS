@@ -1,0 +1,120 @@
+{
+ "condition": "raw",
+ "convert_report": {
+  "by_kind": {
+   "nmos": 2,
+   "pmos": 4,
+   "res": 1
+  },
+  "control_blocks": 0,
+  "converted": 7,
+  "extra_pins": {
+   "R1": {
+    "b": "VGND"
+   }
+  },
+  "kept_x": [],
+  "ok": true,
+  "pdk": "sky130",
+  "pin_count_errors": [],
+  "unknown_models": []
+ },
+ "deck": "/tmp/claude-0/r7/nsx_test_after/inputs/c_5685a425ebe4.sp",
+ "deck_sha256": "36c2ef4c3bfa5eed8d6ce9bd689e7df3a7d260504cba5c766d03f05f1b9e07b9",
+ "dev": {
+  "M1": "M1",
+  "M2": "M2",
+  "M3": "M4",
+  "M4": "M3",
+  "Mmirror": "Mmirror",
+  "Mmirror2": "Mmirror2",
+  "R1": "R1"
+ },
+ "dev_converted": {
+  "M1": "M1",
+  "M2": "M2",
+  "M3": "M4",
+  "M4": "M3",
+  "Mmirror": "Mmirror",
+  "Mmirror2": "Mmirror2",
+  "R1": "R1"
+ },
+ "diagnostic_workaround": null,
+ "id": "c_5685a425ebe4",
+ "ingest_ok": true,
+ "license": [
+  "Apache-2.0"
+ ],
+ "n_devices": 7,
+ "net": {
+  "VGND": "VGND",
+  "VPWR": "VPWR",
+  "Vbias": "Vbias",
+  "bias[0]": "bias[0]",
+  "bias[1]": "bias[1]",
+  "bias[2]": "bias[2]",
+  "bias[2],bias[1],bias[0]": "bias[2],bias[1],bias[0]",
+  "net1": "net1"
+ },
+ "net_map_issues": [],
+ "opaque_id": "nsx008",
+ "path": "xschem/vbiasSF.sch",
+ "pdk": "sky130",
+ "ports": [
+  {
+   "direction": "inout",
+   "name": "VPWR",
+   "role": "supply"
+  },
+  {
+   "direction": "inout",
+   "name": "VGND",
+   "role": "ground"
+  },
+  {
+   "direction": null,
+   "name": "bias[2],bias[1],bias[0]",
+   "role": "signal"
+  },
+  {
+   "direction": "out",
+   "name": "Vbias",
+   "role": "signal"
+  },
+  {
+   "direction": "in",
+   "name": "bias[2]",
+   "role": "signal"
+  },
+  {
+   "direction": "in",
+   "name": "bias[1]",
+   "role": "signal"
+  },
+  {
+   "direction": "in",
+   "name": "bias[0]",
+   "role": "signal"
+  }
+ ],
+ "rails_seen_by_framework": {
+  "VGND": "ground",
+  "VPWR": "supply"
+ },
+ "repo": "algofoogle/ttsky25b-analog-vga-dacs",
+ "roundtrip_issues": [],
+ "roundtrip_ok": true,
+ "sch": "/tmp/claude-0/r7/nsx_test_after/n2s_data/stage1/algofoogle__ttsky25b-analog-vga-dacs/xschem/vbiasSF.sch",
+ "seed": 0,
+ "sha": "990343102136a498985bc3dfd48aa086a8ee417b",
+ "sim_netlist": "/tmp/claude-0/r7/nsx_test_after/n2s_data/netlists/sim/c_5685a425ebe4.spice",
+ "sim_sha256": "b3ace73e96041a24282f0bc3fc610b872e68630030506a73f1398db24a5e260b",
+ "spice_ground_merge": [],
+ "sym_dirs": [
+  "/tmp/claude-0/r7/nsx_test_after/n2s_data/stage1/algofoogle__ttsky25b-analog-vga-dacs/xschem",
+  "/tmp/claude-0/r7/nsx_test_after/n2s_data/stage1/algofoogle__ttsky25b-analog-vga-dacs/xschem",
+  "/tmp/claude-0/r7/nsx_test_after/n2s_data/stage1/algofoogle__ttsky25b-analog-vga-dacs"
+ ],
+ "tier": "S",
+ "unresolved_cells": []
+}

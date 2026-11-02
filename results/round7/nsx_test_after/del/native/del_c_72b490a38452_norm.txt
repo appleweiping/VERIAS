@@ -1,0 +1,79 @@
+
+Class extracted (0):  Merged 27 series devices.
+Class extracted (1):  Merged 27 series devices.
+Subcircuit summary:
+Circuit 1: extracted                       |Circuit 2: extracted                       
+-------------------------------------------|-------------------------------------------
+r (30->3)                                  |(no matching element)                      
+sg13_hv_pmos (43->13)                      |sg13_hv_pmos (43->13)                      
+sg13_hv_nmos (28->7)                       |sg13_hv_nmos (28->7)                       
+pnpmpa (11->3)                             |pnpMPA (11->3)                             
+(no matching element)                      |rhigh (38->3)                              
+Number of devices: 26                      |Number of devices: 26                      
+Number of nets: 13                         |Number of nets: 13                         
+---------------------------------------------------------------------------------------
+NET mismatches: Class fragments follow (with fanout counts):
+Circuit 1: extracted                       |Circuit 2: extracted                       
+
+---------------------------------------------------------------------------------------
+Net: avss                                  |Net: AVSS                                  
+  sg13_hv_nmos/bulk = 7                    |  sg13_hv_nmos/bulk = 7                    
+  r/(end_a|end_b) = 2                      |  rhigh/(end_a|end_b) = 2                  
+  sg13_hv_nmos/gate = 3                    |  sg13_hv_nmos/gate = 3                    
+  sg13_hv_nmos/(drain|source) = 5          |  sg13_hv_nmos/(drain|source) = 5          
+  pnpmpa/collector = 3                     |  pnpMPA/collector = 3                     
+  pnpmpa/base = 3                          |  pnpMPA/base = 3                          
+  pnpmpa/emitter = 1                       |  pnpMPA/emitter = 1                       
+---------------------------------------------------------------------------------------
+
+---------------------------------------------------------------------------------------
+Net: vref                                  |Net: VREF                                  
+  sg13_hv_pmos/gate = 4                    |  sg13_hv_pmos/gate = 4                    
+  sg13_hv_pmos/(drain|source) = 2          |  sg13_hv_pmos/(drain|source) = 2          
+  r/(end_a|end_b) = 1                      |  rhigh/(end_a|end_b) = 1                  
+  sg13_hv_nmos/gate = 1                    |  sg13_hv_nmos/gate = 1                    
+---------------------------------------------------------------------------------------
+
+---------------------------------------------------------------------------------------
+Net: vbe2                                  |Net: Vbe2                                  
+  r/(end_a|end_b) = 1                      |  rhigh/(end_a|end_b) = 1                  
+  pnpmpa/emitter = 1                       |  pnpMPA/emitter = 1                       
+  sg13_hv_nmos/(drain|source) = 1          |  sg13_hv_nmos/(drain|source) = 1          
+---------------------------------------------------------------------------------------
+
+---------------------------------------------------------------------------------------
+Net: vbe1                                  |Net: net6                                  
+  r/(end_a|end_b) = 1                      |  rhigh/(end_a|end_b) = 1                  
+  pnpmpa/emitter = 1                       |  pnpMPA/emitter = 1                       
+                                           |                                           
+Net: vbe2mr                                |Net: net31                                 
+  r/(end_a|end_b) = 1                      |  sg13_hv_nmos/(drain|source) = 1          
+  sg13_hv_nmos/(drain|source) = 1          |  rhigh/(end_a|end_b) = 1                  
+---------------------------------------------------------------------------------------
+DEVICE mismatches: Class fragments follow (with node fanout counts):
+Circuit 1: extracted                       |Circuit 2: extracted                       
+
+---------------------------------------------------------------------------------------
+Instance: r:xbgrres/R3                     |Instance: rhigh:.xbgrres.R3                
+  (end_a,end_b) = (2,2)                    |  (end_a,end_b) = (2,2)                    
+                                           |                                           
+Instance: r:xbgrres/R30                    |Instance: rhigh:.xbgrres.R15               
+  (end_a,end_b) = (24,24)                  |  (end_a,end_b) = (8,3)                    
+                                           |                                           
+Instance: r:xbgrres/R10                    |Instance: rhigh:.xbgrres.R30               
+  (end_a,end_b) = (8,3)                    |  (end_a,end_b) = (24,24)                  
+---------------------------------------------------------------------------------------
+Netlists do not match.
+
+Subcircuit pins:
+Circuit 1: extracted                       |Circuit 2: extracted                       
+-------------------------------------------|-------------------------------------------
+avss                                       |AVSS                                       
+avdd                                       |AVDD                                       
+vref                                       |VREF                                       
+iout1                                      |IOUT1                                      
+---------------------------------------------------------------------------------------
+Cell pin lists are equivalent.
+Device classes extracted and extracted are equivalent.
+
+Final result: Netlists do not match.

@@ -1,0 +1,65 @@
+
+Class extracted (0):  Merged 9 series devices.
+Class extracted (1):  Merged 9 series devices.
+Subcircuit summary:
+Circuit 1: extracted                       |Circuit 2: extracted                       
+-------------------------------------------|-------------------------------------------
+sky130_fd_pr__pfet_01v8 (22->11)           |sky130_fd_pr__pfet_01v8 (22->11)           
+sky130_fd_pr__nfet_01v8 (11->10)           |sky130_fd_pr__nfet_01v8 (11->10)           
+c (1)                                      |(no matching element)                      
+r (10->1)                                  |(no matching element)                      
+(no matching element)                      |sky130_fd_pr__res_xhigh_po_1p41 (10->1)    
+(no matching element)                      |sky130_fd_pr__cap_mim_m3_2 (6->1)          
+Number of devices: 23                      |Number of devices: 23                      
+Number of nets: 9                          |Number of nets: 9                          
+---------------------------------------------------------------------------------------
+NET mismatches: Class fragments follow (with fanout counts):
+Circuit 1: extracted                       |Circuit 2: extracted                       
+
+---------------------------------------------------------------------------------------
+Net: in                                    |Net: in                                    
+  sky130_fd_pr__pfet_01v8/(drain|source) = |  sky130_fd_pr__pfet_01v8/(drain|source) = 
+  sky130_fd_pr__pfet_01v8/gate = 1         |  sky130_fd_pr__pfet_01v8/gate = 1         
+  c/top = 1                                |  sky130_fd_pr__res_xhigh_po_1p41/(end_a|e 
+  r/(end_a|end_b) = 1                      |  sky130_fd_pr__cap_mim_m3_2/top = 1       
+  sky130_fd_pr__nfet_01v8/gate = 1         |  sky130_fd_pr__nfet_01v8/gate = 1         
+                                           |                                           
+Net: vr                                    |Net: vr                                    
+  sky130_fd_pr__nfet_01v8/(drain|source) = |  sky130_fd_pr__nfet_01v8/(drain|source) = 
+  sky130_fd_pr__pfet_01v8/(drain|source) = |  sky130_fd_pr__pfet_01v8/(drain|source) = 
+  r/(end_a|end_b) = 1                      |  sky130_fd_pr__res_xhigh_po_1p41/(end_a|e 
+---------------------------------------------------------------------------------------
+
+---------------------------------------------------------------------------------------
+Net: dvss                                  |Net: dvss                                  
+  sky130_fd_pr__nfet_01v8/(drain|source) = |  sky130_fd_pr__nfet_01v8/(drain|source) = 
+  sky130_fd_pr__nfet_01v8/bulk = 10        |  sky130_fd_pr__nfet_01v8/bulk = 10        
+  sky130_fd_pr__nfet_01v8/gate = 4         |  sky130_fd_pr__nfet_01v8/gate = 4         
+  c/bottom = 1                             |  sky130_fd_pr__cap_mim_m3_2/bottom = 1    
+---------------------------------------------------------------------------------------
+DEVICE mismatches: Class fragments follow (with node fanout counts):
+Circuit 1: extracted                       |Circuit 2: extracted                       
+
+---------------------------------------------------------------------------------------
+Instance: c:1                              |Instance: sky130_fd_pr__res_xhigh_po_1p41: 
+  top = 5                                  |  (end_a,end_b) = (5,5)                    
+  bottom = 24                              |                                           
+                                           |                                           
+Instance: r:9                              |Instance: sky130_fd_pr__cap_mim_m3_2:1     
+  (end_a,end_b) = (5,5)                    |  top = 5                                  
+                                           |  bottom = 24                              
+---------------------------------------------------------------------------------------
+Netlists do not match.
+
+Subcircuit pins:
+Circuit 1: extracted                       |Circuit 2: extracted                       
+-------------------------------------------|-------------------------------------------
+out                                        |out                                        
+ena                                        |ena                                        
+dvss                                       |dvss                                       
+dvdd                                       |dvdd                                       
+---------------------------------------------------------------------------------------
+Cell pin lists are equivalent.
+Device classes extracted and extracted are equivalent.
+
+Final result: Netlists do not match.
