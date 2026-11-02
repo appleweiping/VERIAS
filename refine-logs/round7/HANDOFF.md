@@ -257,3 +257,14 @@ In plain terms:
   (04:57:00Z); sample data/locked/nsx_v1/r7_sample.json: 51 cells (sky130 S10 M11 L7 H4, sg13g2 S6 M6 L3 H4; 39
   projects, 34 authors; 4-53 devices). One-shot run started 04:57 (scripts/r7_nsx/run_sample.sh, 3 workers,
   /tmp/claude-0/r7/nsx_test). GENERALITY_RESULTS.md §1-2 written.
+- 2026-11-02: ONE-SHOT RESULT (frozen dae82b5, attempt 3 after two harness restarts recorded in GENERALITY_RESULTS
+  §3): 44/51 ingested, 35/51 certified + name-bound + ngspice equivalent (629/630 mutants), DF 0.438 on 35 cells
+  (ALIGN 0.849), no timeout. The hard requirement FAILS. Causes and fixes (db7e8ed, 7c469e5, 69d598d): F1 D/S swap
+  keeps per-terminal params (6 cells), F2 unresolved m (1), F3 bus pin lists + name_bound continuation lines (2), F4
+  repeated ports (2), F5 IHP rfnmos/rfcmim (2), F6 check_craw (expressions, port rule, xschem spelling). Each cell
+  re-run after its fix: certified, name-bound, ngspice equivalent, C-raw ok. Not fixable: 3 Tcl-hook cells, 1
+  incomplete netlist, 1 malformed netlist. Gate g9 (7c469e5): byte-identical to g8, 55/55, 973/973. Results in
+  results/round7/nsx_test/, deck results/round7/NSX_generality_oneshot.pptx. Running: the sample-1 re-run after
+  fixes (/tmp/claude-0/r7/nsx_test_after), the two visual reviewers (workflows whyaf0bym, whkxozjbg), a layout-gap
+  diagnosis on the 13 lowest-DF cells (w16xg6415). Next: freeze 2 (r7-generality-freeze-2, marker r7_freeze2.json),
+  draw sample 2 with --exclude-sample, one-shot run on it.
