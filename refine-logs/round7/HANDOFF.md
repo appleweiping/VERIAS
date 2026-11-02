@@ -234,3 +234,17 @@ In plain terms:
   designer draws them as symbols - a layout limitation, not fixed before the freeze). Flat dev cells unchanged.
   Gate g6 (reader fix only) stopped; gate g7 (all fixes, 1294768) and a six-cell dev run (4 hierarchical, 2 flat)
   running.
+- 2026-11-02: gate g7 (all hierarchical fixes, 1294768): 55/55 certified / re-verified / name-bound, ngspice
+  55/55, 973/973, deliverables byte-identical to g5. Six-cell dev run (4 hierarchical + 2 flat): bootstrap switch,
+  inverter_top, flat cells certified and equivalent; bandgap (56 devices, BJTs) certified but ngspice UNSUPPORTED
+  and C-raw drawing check NO (BJT emitter read as a passive body); switch array (42 MOS, 21 sub-cell instances)
+  TIMEOUT at 1800 s (profile: ~100% in the router; one candidate's ten failing routed rungs; the 900 s budget is
+  checked only between attempts). Fixes (a429bad, 9401683, ac82903): BJT and diode primitives in the ngspice check
+  (generic models by polarity; ALIGN re-check 55/55, 973/973), BJT pins by position in check_craw, and the search
+  budget now bounds a drawing in progress (ctx._draw_deadline: remaining routed rungs and rip-up rounds skipped,
+  all-label fallback; also the body-tie redraw). Re-run on the final code (3 workers): switch array 956 s (rung 5,
+  all-label), bandgap 912 s (rung 0), inverter_top 781 s; all three certified, name-bound, Netgen MATCH, ngspice
+  equivalent 18/18, C-raw ok; DF 0.20 / 0.64 / 0.16 (sub-cells drawn at transistor level vs the designer's symbols).
+  Input-side check of all 101 usable P0 cells: mirror 101, netlist 99 (gf180 not attempted, one Tcl hook), ingest
+  97 (2 IHP testbench cells: duplicate instance names, RF-port sources), C-raw 97/97 (after the XX-name fixes),
+  references accepted 95/97. Gate g8 (ac82903, the code to be frozen) running.
