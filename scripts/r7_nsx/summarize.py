@@ -64,6 +64,12 @@ def main():
             if ln.strip():
                 r = json.loads(ln)
                 ngd[r["id"]] = r
+    rcs = {}                     # run_sample.sh: per-cell runner exit codes (124 / 137 = the 1800 s timeout)
+    if (nsx / "logs" / "run_rc.txt").exists():
+        for ln in (nsx / "logs" / "run_rc.txt").read_text(encoding="utf-8").split("\n"):
+            if " rc=" in ln:
+                k, v = ln.split(" rc=", 1)
+                rcs[k.strip()] = int(v)
     rows, out = [], {}
     hdr = ("| cell | source / file | pdk, tier | devices | stage-2 netlist (sim) | ingest (frozen loader) | "
            "reference accepted | search verified (wall s) | certified + re-verified | native name-bound / Netgen | "
@@ -104,6 +110,7 @@ def main():
                "diagnostic": bool((ren or {}).get("diagnostic_workaround")),
                "reference_accepted": acc.get("accepted"), "wired_pin_share": acc.get("wired_pin_share"),
                "search_verified": (row or {}).get("verified"), "search_error": bool(err),
+               "runner_rc": rcs.get(cid), "timeout": rcs.get(cid) in (124, 137),
                "certified": d.get("presentation_ok") and d.get("verified"), "reverified": d.get("reverify_verified"),
                "name_bound": d.get("native_name_bound"), "netgen": d.get("native_netgen"),
                "deliverable_error": d.get("error"), "ngspice": g.get("verdict"),
@@ -127,7 +134,8 @@ def main():
         rows.append(f"| {cid}{' (diag.)' if rec['diagnostic'] else ''} | {name} | {c['pdk']}, {c['tier']} | "
                     f"{rec['n_devices'] or '-'} | {net} | {ing} | "
                     f"{'-' if acc.get('accepted') is None else ('yes' if acc['accepted'] else 'no')} | "
-                    f"{'-' if row is None else ('yes' if row.get('verified') else 'no')}{' (error)' if err else ''}"
+                    f"{'TIMEOUT' if rec['timeout'] else '-' if row is None else ('yes' if row.get('verified') else 'no')}"
+                    f"{' (error)' if err else ''}"
                     f"{'' if row is None else ' (%.0f%s)' % (row.get('wall_job') or 0, ', rung %s' % row.get('rung') if row.get('rung') else '')} | "
                     f"{'-' if not d else ('yes' if rec['certified'] and rec['reverified'] else 'NO')} | "
                     f"{'-' if not d else ('yes' if rec['name_bound'] else 'NO')} / {rec['netgen'] or '-'} | "

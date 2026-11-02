@@ -45,8 +45,17 @@ import os
 ids='$IDS'.split(',')
 print(','.join(i for i in ids if os.path.exists('$NSX/inputs/'+i+'.sp')))")
 echo "built: $BUILT" >> "$NSX/logs/STEPS"
-step run      python scripts/r4_run_designer.py --out "$NSX/run" --arms "$ARM" --seeds 0 --workers "$W" \
-                  --inputs "$NSX/inputs" --ids "$BUILT"
+# protocol §2: 1800 s per cell; each cell in its own runner (timeout kills its whole process group); a timeout
+# (rc 124 / 137) or an exception (error.txt, no row.json) is a failure of that cell
+TO=${N2S_R7_TIMEOUT:-1800}
+echo "timeout per cell: $TO s" >> "$NSX/logs/STEPS"
+run_one() {
+    timeout -k 30 "$TO" python scripts/r4_run_designer.py --out "$NSX/run" --arms "$ARM" --seeds 0 --workers 1 \
+        --inputs "$NSX/inputs" --ids "$1" > "$NSX/logs/run_$1.log" 2>&1
+    echo "$1 rc=$?" >> "$NSX/logs/run_rc.txt"
+}
+export -f run_one; export NSX ARM TO
+step run      bash -c 'echo "$0" | tr , "\n" | xargs -P "$1" -I{} bash -c "run_one {}"' "$BUILT" "$W"
 step export   python scripts/r4_export_deliverables.py --run "$NSX/run" --arm-suffix "${ARM##*+}" --seed 0 \
                   --out "$NSX/del" --inputs "$NSX/inputs"
 step ngspice  python scripts/r6_ngspice_check.py --deliverables "$NSX/del" --inputs "$NSX/inputs" --out "$NSX/ng" \
