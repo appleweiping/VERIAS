@@ -497,6 +497,9 @@ def classify(card: Card, deck: Deck, scope: dict, unresolved: list):
             kind = "vsrc"
         elif ml in ("isource",):
             kind = "isrc"
+    if kind is None and master and len(card.nodes) == 2 and \
+            (c0 == "d" or (c0 == "x" and deck.models.get(ml, "") == "d")):
+        kind = "dio"                              # round 7 (generality): anode cathode
     if kind is None and master and len(card.nodes) in (3, 4, 5) and bjt_polarity(master, deck.models) and \
             (c0 == "q" or (c0 == "x" and deck.models.get(ml, "") in ("npn", "pnp"))):
         kind = "bjt"                              # round 7 (generality): c b e [s [t]]
@@ -531,6 +534,12 @@ def classify(card: Card, deck: Deck, scope: dict, unresolved: list):
         weff = base * (nfin if nfin is not None else 1.0) * nf        # every size parameter counts
         vals = {"W": weff, "L": lv if lv is not None else L_DEF, "M": mm * mf}
         return kind, nodes[:4], vals, pol
+    if kind == "dio":                             # round 7: generic junction diode; area from area= or a= / pj=
+        mm = _val(raw, ("m", "mult"), scope, d, 1.0, unresolved, tag) or 1.0
+        ar = _val(raw, ("area",), scope, d, None, unresolved, tag)
+        ae = _val(raw, ("a",), scope, d, None, unresolved, tag)
+        area = ar if ar is not None else (ae / BJT_A0 if ae is not None else 1.0)
+        return kind, nodes[:2], {"AREA": area, "M": mm}, ""
     if kind == "bjt":                             # round 7: generic Gummel-Poon by polarity; emitter area scales
         mm = _val(raw, ("m", "mult"), scope, d, 1.0, unresolved, tag) or 1.0
         ar = _val(raw, ("area",), scope, d, None, unresolved, tag)
@@ -681,6 +690,7 @@ MODELS = """.model n2s_n nmos level=1 vto=0.35 kp=200u gamma=0.45 phi=0.7 lambda
 .model n2s_p pmos level=1 vto=-0.35 kp=80u gamma=0.4 phi=0.7 lambda=0.1 tox=3n cgso=3e-10 cgdo=3e-10 cgbo=1e-11
 .model n2s_npn npn is=1e-16 bf=100 br=2 vaf=50 cje=1e-14 cjc=5e-15 tf=1e-11
 .model n2s_pnp pnp is=5e-17 bf=50 br=2 vaf=40 cje=1e-14 cjc=5e-15 tf=2e-11
+.model n2s_d d is=1e-14 n=1.05 cjo=5e-15 rs=10
 """
 BJT_A0 = 1e-12          # round 7: an emitter area a= in m^2 counts as area / 1 um^2 for the generic model
 
@@ -752,6 +762,8 @@ def write_deck(ports, prims, vec, ac, path: Path, title: str):
             for x in t[2:3]:
                 lines.append(f"CS{tag}a {t[0]} {x} {C_SUB:.3e}")
                 lines.append(f"CS{tag}b {t[1]} {x} {2 * C_SUB:.3e}")
+        elif p.kind == "dio":
+            lines.append(f"D{tag} {t[0]} {t[1]} n2s_d area={p.values['AREA']:.9g} m={p.values['M']:.9g}")
         elif p.kind == "bjt":
             lines.append(f"Q{tag} {t[0]} {t[1]} {t[2]} n2s_{p.pol} area={p.values['AREA']:.9g} m={p.values['M']:.9g}")
         elif p.kind == "isrc":

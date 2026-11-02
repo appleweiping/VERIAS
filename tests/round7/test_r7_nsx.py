@@ -355,3 +355,11 @@ def test_draw_deadline_skips_routed_rungs(monkeypatch):
     sch, rung, ok, _ = Dr.draw(mk(None), None, frozenset(), None)
     assert ok and rung == len(Dr.PITCH_LADDER) and len(calls) == len(Dr.PITCH_LADDER) + 1
     assert not sch.meta.get("deadline_skip")
+
+
+def test_ngspice_check_supports_diodes():
+    import r6_ngspice_check as G
+    side = G.side_netlist(".model dio1 d\n.subckt top a b\nD1 a b dio1 area=2\nR1 a b 1k\n.ends top\n")
+    assert not side["unsupported"]
+    d = next(p for p in side["prims"] if p.kind == "dio")
+    assert d.nodes == ["a", "b"] and d.values["AREA"] == 2
