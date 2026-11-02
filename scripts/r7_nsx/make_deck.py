@@ -24,6 +24,38 @@ ROOT = Path(__file__).resolve().parents[2]
 sys.path[:0] = [str(ROOT / "scripts"), str(ROOT / "src")]
 import r5_make_review_deck as D  # noqa: E402  (the plain round-5 deck: same layout and helpers)
 
+# PDK layout-geometry instance parameters (diffusion areas / perimeters, contact counts, stress distances): they do not
+# change the circuit drawn and make every MOS line ~240 characters, so the slide shows them as one "..." (display only;
+# a comment line on the slide says so). Long lines are then wrapped as SPICE continuation lines.
+GEOM = {"ad", "as", "pd", "ps", "nrd", "nrs", "sa", "sb", "sd"}
+WRAP = 62
+
+
+def display_lines(path):
+    import re
+    tok = re.compile(r"\S+='[^']*'|\S+=\"[^\"]*\"|\S+")
+    out, elided = [], False
+    for line in D.netlist_lines(path):
+        toks = tok.findall(line)
+        keep, gap = [], False
+        for t in toks:
+            if "=" in t and t.split("=", 1)[0].lower() in GEOM:
+                if not gap:
+                    keep.append("...")
+                gap = elided = True
+                continue
+            keep.append(t)
+            gap = False
+        cur = ""
+        for t in keep:
+            if cur and len(cur) + 1 + len(t) > WRAP:
+                out.append(cur)
+                cur = "+ " + t
+            else:
+                cur = f"{cur} {t}" if cur else t
+        out.append(cur)
+    return (["* ... = layout parameters ad/as/pd/ps/nrd/nrs/sa/sb/sd (not shown)"] if elided else []) + out
+
 
 def main():
     from PIL import Image
@@ -84,7 +116,7 @@ def main():
             D.add_text(s, x, D.TOP - 0.2, wd, 0.2, [cap], 10, font="Arial", bold=True, color=(0x44, 0x44, 0x44))
         sp = Path(a.inputs) / f"{cid}.sp"
         if sp.exists():
-            D.netlist_block(s, D.netlist_lines(sp), xs[0], D.TOP + 0.05, D.NET_W, body_h)
+            D.netlist_block(s, display_lines(sp), xs[0], D.TOP + 0.05, D.NET_W, body_h)
         ours = D.ours_image(deliv, cid)
         if ours is not None:
             D.add_picture_fit(s, ours, xs[1], D.TOP + 0.05, img_w, body_h)

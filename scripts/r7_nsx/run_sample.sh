@@ -9,6 +9,10 @@
 MAN=$(readlink -f "$1"); NSX=$2; W=${3:-3}; ARM=${4:-rules+r5+r7}
 REPO=$(cd "$(dirname "$0")/../.." && pwd)
 cd "$REPO" || exit 1
+# the solver environment of the ALIGN gates (source the session's env.sh first); refuse anything else
+[ "$N2S_PROFILE" = r3 ] && [ "$PYTHONHASHSEED" = 0 ] && [ "$N2S_CPSAT_DET" = 1 ] && [ "$N2S_CPSAT_WORKERS" = 2 ] \
+    && [ -x "$N2S_XSCHEM" ] && [ -x "$N2S_NETGEN" ] && [ -x "$N2S_NGSPICE" ] \
+    && [ "$N2S_REPO" = "$REPO" ] || { echo "environment not set (source env.sh with N2S_REPO=$REPO)"; exit 2; }
 mkdir -p "$NSX/logs"
 NSX=$(readlink -f "$NSX")
 [ -e "$NSX/pdk" ] || ln -s /tmp/claude-0/r7/nsx/pdk "$NSX/pdk"
