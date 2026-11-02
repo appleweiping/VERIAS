@@ -241,8 +241,8 @@ def check_input(ren: dict, deck_text: str, sim_text: str) -> dict:
             continue
         seen.add(sn)
         s = S["devices"][sn]
-        if _letter(cn) != _letter(dev[cn]):
-            issues.append(f"{cn}: letter class differs from designer {dev[cn]}")
+        if _letter(cn) != _letter(dev[cn]) and _letter(dev[cn]) != "X":   # a designer may name a PDK device XX1
+            issues.append(f"{cn}: letter class differs from designer {dev[cn]}")   # (its model is compared below)
         sp, cp = list(s["pins"]), list(rec["pins"])
         if _letter(cn) in "RC" and len(sp) == 3:                # PDK 3-terminal passive: body moved to n2s_b=
             if not same_value(spice_net(sp[2]), spice_net(rec["params"].get("n2s_b", "?"))):

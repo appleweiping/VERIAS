@@ -118,6 +118,9 @@ def score_dir(d: Path, ann_dir: Path, inputs: Path) -> dict:
                                           mos_terminal_nets(inp)))
         raw = json.loads(a.read_text(encoding="utf-8"))
         out[cid]["n_ports_unscored_supply"] = sum(1 for q in raw.get("ports", []) if q.get("drawn_as") != "pin_stub")
+        # round 7: a reference the frozen accept screen rejected (e.g. a label-only drawing) is scored but kept out of
+        # the mean: it is not a layout the designer drew
+        out[cid]["reference_accepted"] = (raw.get("reference_acceptance") or {}).get("accepted")
         out[cid]["drawing"] = str(p)
     return out
 
@@ -138,16 +141,20 @@ def main():
         if s is None:
             lines.append(f"| {cid} | no drawing |" + " |" * (len(TERMS) + 2))
             continue
-        vals.append(s["DF"])
+        if s.get("reference_accepted") is not False:
+            vals.append(s["DF"])
         for k in ORIENT:
             if s.get(k) is not None:
                 orient[k].append(s[k])
-        lines.append(f"| {cid} | {fmt(s['DF'])} | " + " | ".join(fmt(s[k]) for k in TERMS[1:]) +
+        rej = " (reference not accepted: not in the mean)" if s.get("reference_accepted") is False else ""
+        lines.append(f"| {cid}{rej} | {fmt(s['DF'])} | " + " | ".join(fmt(s[k]) for k in TERMS[1:]) +
                      f" | {s['n_common']}/{s['n_ref']} | {fmt(s['gate_side_agree'])} | {fmt(s['source_dir_agree'])} |")
     n = len([v for v in vals if v is not None])
     mean = sum(v for v in vals if v is not None) / max(1, n)
     om = {k: (sum(v) / len(v) if v else None) for k, v in orient.items()}
-    lines.append(f"\n{n} cells scored; mean DF {mean:.3f}; outside DF: mean gate-side agreement "
+    n_rej = sum(1 for s in cur.values() if s and s.get("reference_accepted") is False)
+    lines.append(f"\n{n} cells scored ({n_rej} more with a rejected reference, not in the mean); mean DF {mean:.3f}; "
+                 f"outside DF: mean gate-side agreement "
                  f"{fmt(om['gate_side_agree'])}, mean drain->source agreement {fmt(om['source_dir_agree'])}")
     lines.append("port_side scores signal ports only (drawn_as pin_stub); supply / ground ports are kept out, as in "
                  "the ALIGN annotations.")

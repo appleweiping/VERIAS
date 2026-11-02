@@ -205,9 +205,11 @@ def annotate(cid: str, nsx: Path) -> dict:
             sub_of.setdefault(dn.split("/", 1)[0], set()).add(craw.split("/", 1)[0])
 
     def ref_name(dn):
-        """C-raw name of a designer symbol: its device, or the instance path of the sub-cell it draws."""
+        """C-raw name of a designer symbol: its device (the rename map holds the netlist spelling, which xschem may
+        prefix with X: .sch instance X0 -> netlist XX0), or the instance path of the sub-cell it draws."""
         subs = sub_of.get(dn) or set()
-        return craw_of.get(dn) or (next(iter(subs)) if len(subs) == 1 else None)
+        return (craw_of.get(dn) or craw_of.get("X" + dn) or craw_of.get("x" + dn)
+                or (next(iter(subs)) if len(subs) == 1 else None))
     netmap = ren["net"]
     dirs = list(ren["sym_dirs"]) + default_sym_dirs(str(nsx / "pdk"), XSCHEM_LIB)
     sch = read_sch(ren["sch"], dirs)
@@ -233,7 +235,8 @@ def annotate(cid: str, nsx: Path) -> dict:
         c = ((x0 + x1) / 2, (y0 + y1) / 2)
         cent[dn] = c
         p = pins.get(dn, {})
-        rec = {"designer_name": dn, "netlist_name": craw_of.get(dn), "netlist_kind": info["kind"],
+        rec = {"designer_name": dn, "netlist_name": ref_name(dn) if info["kind"] != "subckt" else craw_of.get(dn),
+               "netlist_kind": info["kind"],
                "center": [round(c[0], 3), round(c[1], 3)], "bbox": [x0, y0, x1, y1],
                "xschem_symbol": info["sym"], "rot_flip": [inst.attrs.get("rot"), inst.attrs.get("flip")]}
         if info["kind"] in MOS and "g" in p:
