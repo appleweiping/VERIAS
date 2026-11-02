@@ -199,3 +199,10 @@ In plain terms:
   55/55 certified, re-verified, independently name-bound; ngspice 55/55 equivalent, 973/973 mutants as expected;
   mean DF 0.701 -> 0.849 (round 6 and round 7 scored with the same metric), 30 pairs better, 0 worse, no gate
   failure. No pair below 0.50 (round 6: 13), 3 below 0.60, 36 at or above 0.80 (round 6: 15).
+- 2026-11-02: generality follow-up merged (3823bae; railprune - a rail glyph the router could not join is removed and
+  the pins named by a label; floatrail - a floating rail glyph makes a candidate lose; no flag: .GLOBAL GND and two
+  ground spellings with a kept gnd port, Netgen ignores one-sided simulation-only MOS properties (sky130 dev cell now
+  MATCH), check_craw flags a port renamed to node 0, the dsrail test asserts a wired, verified tie; README
+  corrections). No delivered drawing changed on the 6 dev cells and the 55 ALIGN pairs (railprune acted only in
+  undelivered candidates; 8 base candidates had a floating glyph, 0 with the flags). R7_FLAGS += railprune,
+  floatrail. 196 round-5/6/7 tests pass. Final gate g5 on the complete round-7 code next.

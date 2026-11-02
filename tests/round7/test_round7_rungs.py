@@ -338,5 +338,5 @@ def test_runner_flag_plumbing():
     import r4_run_designer as R
     from probe.m3.config import ProbeConfig
     assert ProbeConfig().rungs is False and ProbeConfig().block_side is False
-    assert "rungs" not in R.R7_FLAGS and "blockside" not in R.R7_FLAGS     # candidate flags (gate pending)
+    assert "rungs" in R.R7_FLAGS and "blockside" in R.R7_FLAGS     # accepted into the production set (gate g4)
     assert "rungs" in R.__doc__ and "blockside" in R.__doc__
