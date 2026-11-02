@@ -486,3 +486,26 @@ Checks (2026-11-02, one generator worker; outputs in `/tmp/claude-0/r7/wp_genera
   leave the 3-terminal MOS of that rail without an implied bulk; that drawing then fails the certificate and the
   ladder moves on (seen only in a diagnostic setting where every rail glyph was made unreachable). The quarantined
   cell's two blobs remain in the git store (`git/IHP-GmbH__IHP-AnalogAcademy.git`; not part of this item).
+
+## The one-shot run on the drawn sample (2026-11-02)
+
+After the freeze and the draw (`refine-logs/round7/GENERALITY_PROTOCOL.md` §2-3), one command runs every step on the
+sampled cells, in the gates' solver environment (the script refuses another one):
+
+```bash
+source /tmp/claude-0/env.sh
+bash scripts/r7_nsx/run_sample.sh data/locked/nsx_v1/r7_sample.json /tmp/claude-0/r7/nsx_test 3
+```
+
+Steps (each logs to `<dir>/logs/<step>.log`, exit code and seconds in `<dir>/logs/STEPS`; a failing step never stops
+the run, a cell that fails a step is a failure of that cell): mirror (pinned commits, closure hashes, `python -I`),
+netlist (xschem stage 2 vs the locked hashes), inputs (C-raw), annotate (`--check`), render (designer drawings), run
+(`r4_run_designer.py --arms rules+r5+r7 --seeds 0`, one runner per cell under `timeout 1800`, exit codes in
+`logs/run_rc.txt`; 124 / 137 = timeout), export (certificate, re-verification, xschem + Netgen), ngspice (12
+mutations), DF (`layout_fidelity.py`), C-raw check, summary (`SUMMARY.md`, `SUMMARY.json`). The deck:
+`python scripts/r7_nsx/make_deck.py --sample <manifest> --inputs <dir>/inputs --deliverables <dir>/del --designer
+<dir>/designer --df <dir>/df.json --ngspice <dir>/ng/ngspice.jsonl --out <deck>.pptx` (the netlist panel shows the PDK
+layout-geometry parameters ad / as / pd / ps / nrd / nrs / sa / sb / sd as one marked `...`, display only).
+
+Dry runs on P0 cells only: two cells, every step rc 0, certified, Netgen MATCH, ngspice 18/18 mutants each, DF 0.74 /
+0.79; the timeout path tested with a 40 s limit (rc 124, reported as TIMEOUT, no runner left behind).
