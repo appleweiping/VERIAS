@@ -3,7 +3,8 @@
 The rules are those of the locked `scripts/nsx_tools/draw.py` (`dev_split`, `draw_test`, RULES), imported unchanged.
 Differences from `draw.py`'s own entry point, recorded in the protocol (§3) before the draw:
   - the freeze is the tag `r7-generality-freeze` (the v3 freeze tags were never made), and it must be pushed:
-    the tag must exist locally and on `origin`;
+    the tag must exist locally and on `origin`, or (deviation 5: this session cannot push tags) the tagged commit
+    must be on the pushed working branch and carry the marker file data/locked/nsx_v1/r7_freeze.json;
   - R_dev = round(T1 + 86400) with T1 = the committer time of 65b62d4 (the candidate-hash commit);
   - R_test = the first quicknet round at or after the freeze push time + 600 s (`--freeze-push-utc`, the time
     printed by the push); the round must already exist (its randomness is fetched and verified here).
@@ -30,6 +31,8 @@ sys.path.insert(0, os.path.join(REPO, "scripts", "nsx_tools"))
 import draw as D  # noqa: E402  (the locked round-3 sampling rules)
 
 FREEZE_TAG = "r7-generality-freeze"
+BRANCH = "claude/stoic-goodall-lxvczv"                  # the session's working branch (protocol deviation 5)
+MARKER = "data/locked/nsx_v1/r7_freeze.json"
 T1_COMMIT = "65b62d41a6d19137935009c8e554038d4152169a"
 DELAY_S = 600
 DRAND = "https://api.drand.sh/" + D.QUICKNET["chain"] + "/public/{}"
@@ -61,10 +64,20 @@ def main():
     # the freeze must exist and be pushed
     if git("rev-parse", "-q", "--verify", f"refs/tags/{FREEZE_TAG}").returncode != 0:
         raise SystemExit(f"tag {FREEZE_TAG} missing: the sample is drawn only after the freeze")
-    remote = git("ls-remote", "--tags", "origin", FREEZE_TAG).stdout.strip()
-    if not remote:
-        raise SystemExit(f"tag {FREEZE_TAG} is not on origin: push it first")
     freeze_commit = git("rev-list", "-n", "1", FREEZE_TAG).stdout.strip()
+    remote = git("ls-remote", "--tags", "origin", FREEZE_TAG).stdout.strip()
+    pushed_via = "tag"
+    if not remote:
+        # protocol deviation 5 (recorded before the draw): this session's git proxy refuses tag pushes; the freeze
+        # commit must then be on the pushed working branch (fetched here), with the marker file naming the tag
+        git("fetch", "-q", "origin", BRANCH)
+        if git("merge-base", "--is-ancestor", freeze_commit, f"origin/{BRANCH}").returncode != 0:
+            raise SystemExit(f"tag {FREEZE_TAG} is not on origin and {freeze_commit[:10]} is not on origin/{BRANCH}: "
+                             "push it first")
+        marker = git("show", f"{freeze_commit}:{MARKER}")
+        if marker.returncode != 0 or FREEZE_TAG not in marker.stdout:
+            raise SystemExit(f"the freeze commit has no {MARKER} naming {FREEZE_TAG}")
+        pushed_via = f"branch {BRANCH} (marker {MARKER})"
     t1 = int(git("show", "-s", "--format=%ct", T1_COMMIT).stdout.strip())
     r_dev = D.beacon_round(t1 + 86400)
     t_push = utc(a.freeze_push_utc)
@@ -89,6 +102,7 @@ def main():
     r = D.draw_test(cells, cand_sha, b_test["randomness"], test)
     out = dict(schema="nsx-v1-draw-r7/1", rules=D.RULES, protocol="refine-logs/round7/GENERALITY_PROTOCOL.md",
                freeze_tag=FREEZE_TAG, freeze_commit=freeze_commit, freeze_push_utc=a.freeze_push_utc,
+               freeze_pushed_via=pushed_via,
                delay_s=DELAY_S, t1_commit=T1_COMMIT, t1_unix=t1, candidates_sha256=cand_sha,
                round_dev=r_dev, beacon_dev=b_dev, round_test=r_test, beacon_test=b_test,
                dev_projects=dev, **r)

@@ -42,6 +42,12 @@ Deviations from the round-3 registration, recorded here before the draw:
    moves R_test after a late freeze in the same way, with 24 h; 10 minutes is enough for a beacon that did not exist at
    the push). The push time and both rounds are written to `refine-logs/round7/GENERALITY_RESULTS.md`.
 4. Conditions: C-raw only (no LLM in the method, so the LLM hypotheses of the v3 study do not apply).
+5. (2026-11-02, before the draw) This session's git proxy refuses tag pushes (four attempts: "remote end hung
+   up"; branch pushes work). The freeze is therefore published as a commit on the working branch
+   `claude/stoic-goodall-lxvczv` that adds the marker file `data/locked/nsx_v1/r7_freeze.json` (naming the tag);
+   the local annotated tag `r7-generality-freeze` points at that commit; T_push is the completion time of that
+   branch push, checked against origin. `draw_r7.py` accepts this form (the tagged commit must be on origin's
+   branch and carry the marker) and records it in the manifest (`freeze_pushed_via`).
 
 ## 4. Measures (all computed for every sampled cell)
 
