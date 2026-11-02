@@ -213,12 +213,22 @@ def main():
     from run_align_deepseek import load_item
     D.NSX_DIR = data                       # the loader's own paths, on this machine's mirror
     order = {c["id"]: k for k, c in enumerate(sorted(R.load_json(R.P0_LIST)["cells"], key=lambda c: c["id"]), 1)}
+    # round 7 (generality test, after the draw): a sampled cell is numbered as the registered NSX-v1 loader numbers
+    # it (n2s.datasets.nsx_v1: pool 'v1', opaque id nsx<k>, k = its position in the manifest). The C-raw input does not
+    # depend on it (make_condition seeds by the cell id); only the opaque id recorded in rename.json does
+    man = R.sample_manifest()
+    sorder = {c["id"]: k for k, c in enumerate((man or {}).get("sample", []), 1)}
+
+    def nsx_item(cell, cid):
+        if cid in sorder:
+            return D._nsx_item(cell, sorder[cid], "v1", "nsx", True)
+        return D._nsx_item(cell, order[cid], "P0", "nsd", D._r3_default())
     out = nsx / "inputs"
     out.mkdir(parents=True, exist_ok=True)
     summary = []
     for cid in ids:
         cell = cells[cid]
-        item, rej = D._nsx_item(cell, order[cid], "P0", "nsd", D._r3_default())
+        item, rej = nsx_item(cell, cid)
         diag = None
         if item is None:
             print(f"{cid}: REJECTED by the NSX loader (frozen path): {rej['reason'][:300]}")
@@ -229,7 +239,7 @@ def main():
             orig = P.to_primitive_spice
             P.to_primitive_spice = passive_cards_wrapper(orig)
             try:
-                item, rej2 = D._nsx_item(cell, order[cid], "P0", "nsd", D._r3_default())
+                item, rej2 = nsx_item(cell, cid)
             finally:
                 P.to_primitive_spice = orig
             if item is None:
