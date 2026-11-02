@@ -281,3 +281,30 @@ def test_ngspice_match_keeps_letter_of_flattened_names():
     a = [P("m.x1.m5_"), P("m3")]
     b = [P("m.x1.m5_"), P("m3")]
     assert G.match_devices(a, b) == {"m.x1.m5_": "m.x1.m5_", "m3": "m3"}
+
+
+def test_spice_ports_ignore_subcell_pin_comments():
+    """xschem writes each sub-cell's definition, with its own *.ipin lines, after the top cell: those are not ports."""
+    from n2s.datasets import spice_ports
+    text = ("**.subckt top a b vss\n*.ipin a\n*.opin b\nM1 b a vss vss nch\nx1 b vss inv\n**.ends\n"
+            ".subckt inv vin vout\n*.ipin vin\n*.opin vout\nM2 vout vin 0 0 nch\n.ends\n.end\n")
+    assert [(p.name, p.direction) for p in spice_ports(text, top="top")] == [("a", "in"), ("b", "out"), ("vss", None)]
+
+
+def test_defined_subckt_name_that_reads_like_an_expression():
+    """xschem cell names such as 'ota-5t' are subcircuit names when the deck defines them; PDK body nets of
+    flattened passives (n2s_b=<net>) are mapped through the instance's pins."""
+    from n2s.netlist import parse_top
+    deck = (".subckt top a b vss\nx1 a b vss res-13k\n.ends top\n"
+            ".subckt res-13k rp rn bn\nR1 rp rn rmod r=1k n2s_b=bn\n.ends\n.model rmod r\n")
+    c = parse_top(deck, "top", profile="r3", title=False)
+    (d,) = c.devices
+    assert d.name == "x1/R1" and d.path == ("x1", "R1") and dict(d.pins).get("p", list(d.pins.values())[0]) == "a"
+    assert str(d.params_raw.get("n2s_b")) == "vss"
+
+
+def test_check_craw_reads_bjt_lines():
+    import check_craw as K
+    P = K.parse(".subckt top a b c\nQ2 a b c pnpMPA a=2e-12 m=2\nXQ1 a b c pnpMPA a=2e-12\n.ends\n")
+    assert P["devices"]["Q2"]["pins"] == ["a", "b", "c"] and P["devices"]["Q2"]["model"] == "pnpMPA"
+    assert P["devices"]["XQ1"]["pins"] == ["a", "b", "c"] and P["devices"]["XQ1"]["model"] == "pnpMPA"

@@ -67,6 +67,9 @@ def _device(s: str):
         pins, model = pos[:4], pos[4] if len(pos) > 4 else None
     elif c0 in "RCL":
         pins, model = pos[:2], pos[2] if len(pos) > 2 else None
+    elif c0 == "Q":                         # BJT: c b e [s] [t] model (the converter writes the area as a=...)
+        k = max((j for j, x in enumerate(pos) if num(x) is None), default=len(pos) - 1)
+        pins, model = pos[:k], pos[k] if pos else None
     else:
         pins, model = pos[:2], " ".join(pos[2:]) or None
     return t[0], {"pins": pins, "model": model, "params": params}

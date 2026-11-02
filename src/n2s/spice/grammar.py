@@ -840,7 +840,10 @@ def _parse_x(name, letter, rest, ctx, scope, nd) -> Element:
         raise GrammarError(f"{name}: no subcircuit name (nodes... subname [params:] [k=v ...])")
     sub = pos[-1]
     node_toks = pos[:-1]
-    if value_kind(sub.text, nd) in ("num", "expr", "ambiguous") or not _node_ok(sub):
+    # round 7 (hierarchical cells): a name the deck defines as a subcircuit is one, even when it reads like an
+    # expression (xschem cell names such as 'ota-5t' or 'res-13k'); only an undefined token is judged by its form
+    defined = sub.text.lower() in (ctx.subckts or {})
+    if not defined and (value_kind(sub.text, nd) in ("num", "expr", "ambiguous") or not _node_ok(sub)):
         raise GrammarError(f"{name}: {sub.text!r} is not a subcircuit name")
     sub.role = "model"
     # An explicit design subcircuit is authoritative. Registry patterns include short names such as nfet*, which

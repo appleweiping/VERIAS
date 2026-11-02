@@ -392,8 +392,22 @@ def spice_ports(text: str, top: str | None = None) -> list:
     `.subckt` line of the top cell (`top`, else the only uninstantiated one). Directions only where declared."""
     order, dirs = [], {}
     sub_re = re.compile(r"^\*{1,2}\s*\.subckt\s+(\S+)\s*(.*)$", re.I)
+    # round 7 (hierarchical cells): xschem writes each sub-cell's definition after the top cell, with its own pin
+    # comments; a real `.subckt` that is not the top (named `top`, or after xschem's commented top line) opens such a
+    # definition, whose pin comments up to its `.ends` are the sub-cell's pins, not the top cell's ports
+    in_def, seen_commented_top = False, False
     for ln in text.splitlines():
         s = ln.strip()
+        md = re.match(r"^\.subckt\s+(\S+)", s, re.I)
+        if md and (md.group(1).lower() != str(top).lower() if top is not None else seen_commented_top):
+            in_def = True
+        elif in_def and re.match(r"^\.ends\b", s, re.I):
+            in_def = False
+            continue
+        if sub_re.match(s):
+            seen_commented_top = True
+        if in_def:
+            continue
         m = re.match(r"^\*\s*\.(ipin|opin|iopin)\s+(.+)$", s, re.I)
         if m:
             for n in m.group(2).split():

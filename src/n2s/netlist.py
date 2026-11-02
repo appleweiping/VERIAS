@@ -2078,6 +2078,13 @@ def _flatten_r3(c: Circuit, *, allow_blackbox: bool = False, strict: bool = True
                   "generic", "oriented"):
             setattr(d, f, getattr(dev, f))
         d.params_raw = dict(dev.params_raw)
+        if ipath:   # round 7 (hierarchical cells): a PDK passive's body / substrate net, kept by the converter as the
+            for k in [k for k in d.params_raw if str(k).lower().startswith("n2s_")]:   # parameter n2s_<role>=<net>
+                net = str(d.params_raw[k]).strip()                                    # (n2s.wpi.pdk), is a net of
+                if net and not re.search(r"[\s=(){}'\"]", net):                        # this sub-cell: mapped as a pin
+                    d.params_raw[k] = mapnet(net, ipath, netmap)
+                    if k in d.params:
+                        d.params[k] = d.params_raw[k]
         d.param_scope = pscope
         global_scope = PR.Scope(path="<top>", local=glob_params)
         for k in pscope:
