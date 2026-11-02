@@ -1,0 +1,116 @@
+{
+ "condition": "raw",
+ "convert_report": {
+  "by_kind": {
+   "cap": 3,
+   "nmos": 7,
+   "pmos": 4
+  },
+  "control_blocks": 0,
+  "converted": 14,
+  "extra_pins": {},
+  "kept_x": [],
+  "ok": true,
+  "pdk": "sky130",
+  "pin_count_errors": [],
+  "unknown_models": []
+ },
+ "deck": "/tmp/claude-0/r7/nsx_test/inputs/c_fbde71095911.sp",
+ "deck_sha256": "cd51b09c249d13439603fb1f967a4bea4a5cb17c61ec2a06f9bd84fabca9c5bc",
+ "dev": {
+  "C1": "C1",
+  "C2": "C2",
+  "C3": "C3",
+  "M1": "M8",
+  "M10": "M11",
+  "M11": "M7",
+  "M2": "M10",
+  "M3": "M6",
+  "M4": "M3",
+  "M5": "M1",
+  "M6": "M4",
+  "M7": "M2",
+  "M8": "M9",
+  "M9": "M5"
+ },
+ "dev_converted": {
+  "C1": "C1",
+  "C2": "C2",
+  "C3": "C3",
+  "M1": "M8",
+  "M10": "M11",
+  "M11": "M7",
+  "M2": "M10",
+  "M3": "M6",
+  "M4": "M3",
+  "M5": "M1",
+  "M6": "M4",
+  "M7": "M2",
+  "M8": "M9",
+  "M9": "M5"
+ },
+ "diagnostic_workaround": null,
+ "id": "c_fbde71095911",
+ "ingest_ok": true,
+ "license": [
+  "Apache-2.0"
+ ],
+ "n_devices": 14,
+ "net": {
+  "VAPWR": "VAPWR",
+  "VGND": "VGND",
+  "VOUT": "VOUT",
+  "clk": "clk",
+  "clka": "clka",
+  "clkb": "clkb",
+  "clkina": "clkina",
+  "clkinb": "clkinb",
+  "stage1": "stage1",
+  "stage2": "stage2"
+ },
+ "net_map_issues": [],
+ "opaque_id": "nsx023",
+ "path": "xschem/charge_pump_neg_nmos.sch",
+ "pdk": "sky130",
+ "ports": [
+  {
+   "direction": "in",
+   "name": "clk",
+   "role": "signal"
+  },
+  {
+   "direction": "out",
+   "name": "VOUT",
+   "role": "signal"
+  },
+  {
+   "direction": "in",
+   "name": "VAPWR",
+   "role": "signal"
+  },
+  {
+   "direction": "in",
+   "name": "VGND",
+   "role": "ground"
+  }
+ ],
+ "rails_seen_by_framework": {
+  "VGND": "ground"
+ },
+ "repo": "urish/tt10-sonos-flash-party",
+ "roundtrip_issues": [],
+ "roundtrip_ok": true,
+ "sch": "/tmp/claude-0/r7/nsx_test/n2s_data/stage1/urish__tt10-sonos-flash-party/xschem/charge_pump_neg_nmos.sch",
+ "seed": 0,
+ "sha": "3544726219ae4fa892aa1ae136ef807201ea5e6f",
+ "sim_netlist": "/tmp/claude-0/r7/nsx_test/n2s_data/netlists/sim/c_fbde71095911.spice",
+ "sim_sha256": "1b29e9f72b4818040c25fa7c8b60af3e10afe59670151fe107c7ac5dc1652ffb",
+ "spice_ground_merge": [],
+ "sym_dirs": [
+  "/tmp/claude-0/r7/nsx_test/n2s_data/stage1/urish__tt10-sonos-flash-party/xschem",
+  "/tmp/claude-0/r7/nsx_test/n2s_data/stage1/urish__tt10-sonos-flash-party/xschem",
+  "/tmp/claude-0/r7/nsx_test/n2s_data/stage1/urish__tt10-sonos-flash-party"
+ ],
+ "tier": "M",
+ "unresolved_cells": []
+}

@@ -1,0 +1,199 @@
+{
+ "condition": "raw",
+ "convert_report": {
+  "by_kind": {
+   "cap": 2,
+   "nmos": 15,
+   "pmos": 14
+  },
+  "control_blocks": 0,
+  "converted": 31,
+  "extra_pins": {
+   "C2": {
+    "b": "pwell"
+   }
+  },
+  "kept_x": [
+   "x1",
+   "x2",
+   "x3",
+   "x4"
+  ],
+  "ok": true,
+  "pdk": "sky130",
+  "pin_count_errors": [],
+  "unknown_models": []
+ },
+ "deck": "/tmp/claude-0/r7/nsx_test/inputs/c_3699f7bafebd.sp",
+ "deck_sha256": "ced62edc952cf924923c73b88437453d89b0c3311e72d1ee6cd69329d3454b14",
+ "dev": {
+  "M1": "M8",
+  "M10": "M13",
+  "M11": "M7",
+  "M11_DUMMY": "M11_DUMMY",
+  "M12": "M12",
+  "M12_DUMMY": "M12_DUMMY",
+  "M13": "M3",
+  "M1_DUMMY": "M1_DUMMY",
+  "M2": "M11",
+  "M2_DUMMY": "M2_DUMMY",
+  "M3": "M4",
+  "M3_DUMMY": "M3_DUMMY",
+  "M4": "M10",
+  "M4_DUMMY": "M4_DUMMY",
+  "M5": "M2",
+  "M5_DUMMY1": "M5_DUMMY1",
+  "M5_DUMMY2": "M5_DUMMY2",
+  "M6": "M9",
+  "M6_DUMMY": "M6_DUMMY",
+  "M7": "M1",
+  "M7_DUMMY": "M7_DUMMY",
+  "M8": "M6",
+  "M8_DUMMY": "M8_DUMMY",
+  "M9": "M5",
+  "M9_DUMMY": "M9_DUMMY",
+  "x1/M1_": "x1/M1",
+  "x1/M2_": "x1/M2",
+  "x1/M5_": "x1/M5",
+  "x1/M6_": "x1/M6",
+  "x2/M1_": "x2/M1",
+  "x2/M2_": "x2/M2",
+  "x2/M5_": "x2/M5",
+  "x2/M6_": "x2/M6",
+  "x3/C1": "x3/C1",
+  "x3/C2": "x3/C2",
+  "x4/C1": "x4/C1",
+  "x4/C2": "x4/C2"
+ },
+ "dev_converted": {
+  "M1": "M8",
+  "M10": "M13",
+  "M11": "M7",
+  "M11_DUMMY": "M11_DUMMY",
+  "M12": "M12",
+  "M12_DUMMY": "M12_DUMMY",
+  "M13": "M3",
+  "M1_DUMMY": "M1_DUMMY",
+  "M2": "M11",
+  "M2_DUMMY": "M2_DUMMY",
+  "M3": "M4",
+  "M3_DUMMY": "M3_DUMMY",
+  "M4": "M10",
+  "M4_DUMMY": "M4_DUMMY",
+  "M5": "M2",
+  "M5_DUMMY1": "M5_DUMMY1",
+  "M5_DUMMY2": "M5_DUMMY2",
+  "M6": "M9",
+  "M6_DUMMY": "M6_DUMMY",
+  "M7": "M1",
+  "M7_DUMMY": "M7_DUMMY",
+  "M8": "M6",
+  "M8_DUMMY": "M8_DUMMY",
+  "M9": "M5",
+  "M9_DUMMY": "M9_DUMMY",
+  "x1/M1_": "x1/M1_",
+  "x1/M2_": "x1/M2_",
+  "x1/M5_": "x1/M5_",
+  "x1/M6_": "x1/M6_",
+  "x2/M1_": "x2/M1_",
+  "x2/M2_": "x2/M2_",
+  "x2/M5_": "x2/M5_",
+  "x2/M6_": "x2/M6_",
+  "x3/C1": "x3/C1",
+  "x3/C2": "x3/C2",
+  "x4/C1": "x4/C1",
+  "x4/C2": "x4/C2"
+ },
+ "diagnostic_workaround": null,
+ "id": "c_3699f7bafebd",
+ "ingest_ok": true,
+ "license": [
+  "Apache-2.0"
+ ],
+ "n_devices": 37,
+ "net": {
+  "VGND": "VGND",
+  "VPWR": "VPWR",
+  "bn": "bn",
+  "bp": "bp",
+  "clk": "clk",
+  "in_stage_net1": "in_stage_net1",
+  "in_stage_net2": "in_stage_net2",
+  "in_stage_net3": "in_stage_net3",
+  "inn": "inn",
+  "inp": "inp",
+  "nclk": "nclk",
+  "on": "on",
+  "op": "op",
+  "outn": "outn",
+  "outp": "outp",
+  "x1/buf_mid": "x1/buf_mid",
+  "x2/buf_mid": "x2/buf_mid"
+ },
+ "net_map_issues": [],
+ "opaque_id": "nsx010",
+ "path": "xschem/adc_comp_circuit.sch",
+ "pdk": "sky130",
+ "ports": [
+  {
+   "direction": "inout",
+   "name": "VPWR",
+   "role": "supply"
+  },
+  {
+   "direction": "inout",
+   "name": "VGND",
+   "role": "ground"
+  },
+  {
+   "direction": "in",
+   "name": "clk",
+   "role": "signal"
+  },
+  {
+   "direction": "in",
+   "name": "nclk",
+   "role": "signal"
+  },
+  {
+   "direction": "in",
+   "name": "inp",
+   "role": "signal"
+  },
+  {
+   "direction": "in",
+   "name": "inn",
+   "role": "signal"
+  },
+  {
+   "direction": "out",
+   "name": "outp",
+   "role": "signal"
+  },
+  {
+   "direction": "out",
+   "name": "outn",
+   "role": "signal"
+  }
+ ],
+ "rails_seen_by_framework": {
+  "VGND": "ground",
+  "VPWR": "supply"
+ },
+ "repo": "efabless/sky130_iic_ip__sar_adc1",
+ "roundtrip_issues": [],
+ "roundtrip_ok": true,
+ "sch": "/tmp/claude-0/r7/nsx_test/n2s_data/stage1/efabless__sky130_iic_ip__sar_adc1/xschem/adc_comp_circuit.sch",
+ "seed": 0,
+ "sha": "240e9f26b03df74b0b5336d45b992717ead8cb15",
+ "sim_netlist": "/tmp/claude-0/r7/nsx_test/n2s_data/netlists/sim/c_3699f7bafebd.spice",
+ "sim_sha256": "7fd4fdfc0ca8ccaa1542a00c949cb8bb30bc27284e9144b7f62865db1fcf5679",
+ "spice_ground_merge": [],
+ "sym_dirs": [
+  "/tmp/claude-0/r7/nsx_test/n2s_data/stage1/efabless__sky130_iic_ip__sar_adc1/xschem",
+  "/tmp/claude-0/r7/nsx_test/n2s_data/stage1/efabless__sky130_iic_ip__sar_adc1/xschem",
+  "/tmp/claude-0/r7/nsx_test/n2s_data/stage1/efabless__sky130_iic_ip__sar_adc1"
+ ],
+ "tier": "L",
+ "unresolved_cells": []
+}

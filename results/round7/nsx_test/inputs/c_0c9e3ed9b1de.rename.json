@@ -1,0 +1,110 @@
+{
+ "condition": "raw",
+ "convert_report": {
+  "by_kind": {
+   "nmos": 2,
+   "pmos": 4,
+   "pnp": 1
+  },
+  "control_blocks": 0,
+  "converted": 7,
+  "extra_pins": {},
+  "kept_x": [],
+  "ok": true,
+  "pdk": "sky130",
+  "pin_count_errors": [],
+  "unknown_models": []
+ },
+ "deck": "/tmp/claude-0/r7/nsx_test/inputs/c_0c9e3ed9b1de.sp",
+ "deck_sha256": "79fde3712fe3c894534a5819c2e946b7fd7120a0e6b732bf780ffc7204cdc2d6",
+ "dev": {
+  "M1": "M6",
+  "M10": "M1",
+  "M4": "M10",
+  "M6": "M4",
+  "M7": "M7",
+  "M8": "M8",
+  "Q1": "Q1",
+  "r0": "r0",
+  "viamp": "viamp",
+  "vibg": "vibg"
+ },
+ "dev_converted": {
+  "M1": "M6",
+  "M10": "M1",
+  "M4": "M10",
+  "M6": "M4",
+  "M7": "M7",
+  "M8": "M8",
+  "Q1": "Q1",
+  "r0": "r0",
+  "viamp": "viamp",
+  "vibg": "vibg"
+ },
+ "diagnostic_workaround": null,
+ "id": "c_0c9e3ed9b1de",
+ "ingest_ok": true,
+ "license": [
+  "Apache-2.0"
+ ],
+ "n_devices": 10,
+ "net": {
+  "ibias_bg": "ibias_bg",
+  "ibias_curr": "ibias_curr",
+  "net1": "net1",
+  "net2": "net2",
+  "vb": "vb",
+  "vbe": "vbe",
+  "vbn": "vbn",
+  "vdd": "vdd",
+  "vres": "vres",
+  "vss": "vss"
+ },
+ "net_map_issues": [],
+ "opaque_id": "nsx029",
+ "path": "xschem/bias/bias_base_p.sch",
+ "pdk": "sky130",
+ "ports": [
+  {
+   "direction": "inout",
+   "name": "vdd",
+   "role": "supply"
+  },
+  {
+   "direction": "inout",
+   "name": "vss",
+   "role": "ground"
+  },
+  {
+   "direction": "inout",
+   "name": "ibias_curr",
+   "role": "signal"
+  },
+  {
+   "direction": "inout",
+   "name": "ibias_bg",
+   "role": "signal"
+  }
+ ],
+ "rails_seen_by_framework": {
+  "vdd": "supply",
+  "vss": "ground"
+ },
+ "repo": "efabless/sky130_cw_ip",
+ "roundtrip_issues": [],
+ "roundtrip_ok": true,
+ "sch": "/tmp/claude-0/r7/nsx_test/n2s_data/stage1/efabless__sky130_cw_ip/xschem/bias/bias_base_p.sch",
+ "seed": 0,
+ "sha": "9f21b1c5f3ec63a3006bba63fbe757b25f3bd55b",
+ "sim_netlist": "/tmp/claude-0/r7/nsx_test/n2s_data/netlists/sim/c_0c9e3ed9b1de.spice",
+ "sim_sha256": "bb66d291eda2490742cb0a14cc06fb59221598ecfd0bc40405f7b682814e4fe9",
+ "spice_ground_merge": [],
+ "sym_dirs": [
+  "/tmp/claude-0/r7/nsx_test/n2s_data/stage1/efabless__sky130_cw_ip/xschem/bias",
+  "/tmp/claude-0/r7/nsx_test/n2s_data/stage1/efabless__sky130_cw_ip/xschem/bias",
+  "/tmp/claude-0/r7/nsx_test/n2s_data/stage1/efabless__sky130_cw_ip/xschem/xschem/symbols/devices",
+  "/tmp/claude-0/r7/nsx_test/n2s_data/stage1/efabless__sky130_cw_ip"
+ ],
+ "tier": "S",
+ "unresolved_cells": []
+}

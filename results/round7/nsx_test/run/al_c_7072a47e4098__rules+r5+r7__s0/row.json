@@ -1,0 +1,247 @@
+{
+ "id": "al_c_7072a47e4098",
+ "n": 32,
+ "tier": "L",
+ "method": "rules+r5+r7",
+ "mix": "round4-designer",
+ "arm": "rules+r5+r7",
+ "seed_block": 0,
+ "n_stages": 4,
+ "J": 36,
+ "Jp": 36,
+ "G_nr": 0,
+ "X": 33,
+ "Lw": 3,
+ "B": 136,
+ "WL": 44870.0,
+ "area": 4384500,
+ "hard": 0,
+ "K": 36,
+ "S": 112.4545,
+ "verified": true,
+ "rung": 0,
+ "draw_hash": "075202634deb617b",
+ "label_rollbacks": [],
+ "arr_source": "part0",
+ "arr_key": "aaf0dfe4394f6406",
+ "n_blocks": 2,
+ "stage": "move",
+ "pl_hash": "01ba8e4e0a5e245a",
+ "labels": [
+  "net1",
+  "top"
+ ],
+ "n_arr": 18,
+ "n_eval": 13,
+ "n_leafsets": 6,
+ "n_leafspecs": 16,
+ "det_sum": 0.55,
+ "det_max": 0.101,
+ "t_eval_sum": 913.74,
+ "n_computed_engine": 13,
+ "tie_fired": false,
+ "n_tied": 0,
+ "n_tie_set": null,
+ "dir_mirrored": true,
+ "dir_ok": true,
+ "n_refill_dup": 0,
+ "direction_normalization_report": {
+  "requested": true,
+  "applied": true,
+  "electrical_verified": true,
+  "before": {
+   "visual_severe": 0,
+   "visual_warnings": 0,
+   "visual_details": []
+  },
+  "after": {
+   "visual_severe": 0,
+   "visual_warnings": 0,
+   "visual_details": []
+  },
+  "regressions": [],
+  "before_sha256": "075202634deb617b3a268881fd04d7d453629edfbf8f9ad19e959cc8570d920d",
+  "after_sha256": "5c0b50aa68514dfde2030de4135a3e014f4ce0ef2d6f9bd9992f14df75abe06a",
+  "reason": "accepted"
+ },
+ "n_refill_short": 0,
+ "n_dup_eval": 0,
+ "pairs_hard_hash": "4f53cda18c2b",
+ "pairs_soft_hash": "4f53cda18c2b",
+ "n_soft_edits": 0,
+ "t_first_verified": 183.091,
+ "constructive_leaves": 0,
+ "body_tie_final": {
+  "applied": false,
+  "reason": "no_body_tied_device"
+ },
+ "unique_target": 24,
+ "n_unique": 13,
+ "budget_status": "time_limit",
+ "n_attempts": 41,
+ "selected_idx": 11,
+ "selected_source": "move:band",
+ "wall": 919.726,
+ "DCO": {
+  "X": 33,
+  "Lw_sig": 5,
+  "pair_miss": 0,
+  "axis_excess": 0,
+  "side_miss": 1,
+  "rel_miss": 0,
+  "label_wired": 0,
+  "B": 136,
+  "aspect": 6.041589648798521,
+  "flow_miss": 0,
+  "aspect_raw": 8.542,
+  "DCO": 51.8416,
+  "details": {
+   "signal_labels": [
+    "net1",
+    "top"
+   ],
+   "wired_label_nets": [],
+   "unmirrored_pairs": [],
+   "split_axes": [],
+   "side_violations": [
+    {
+     "net": "top",
+     "want": "right",
+     "drawn": [
+      "interior"
+     ]
+    }
+   ],
+   "relation_violations": [],
+   "reference_violations": []
+  }
+ },
+ "intent_source": "rules",
+ "compile_report": {
+  "n_blocks": 4,
+  "unclaimed_stages": [],
+  "dropped_relations": [],
+  "arrangements": [
+   "intent_flat"
+  ],
+  "pair_adds": [],
+  "labels": [],
+  "direction_source": "zsrc"
+ },
+ "n_intent_unique": 0,
+ "block_report": [],
+ "cid": "al_c_7072a47e4098",
+ "seed": 0,
+ "wall_job": 919.93,
+ "intent": {
+  "aspect_glyph": true,
+  "axis_groups": [],
+  "axis_per_pair": true,
+  "bias_nets": [],
+  "ends_free": false,
+  "flow_rtl": [],
+  "function": "",
+  "ground": [
+   "bot",
+   "vss"
+  ],
+  "groups": [
+   {
+    "devices": [
+     "R6",
+     "M1",
+     "M11",
+     "M13",
+     "M15",
+     "M5",
+     "M7",
+     "M9",
+     "R10",
+     "R12",
+     "R14",
+     "R16",
+     "R3"
+    ],
+    "id": "S1",
+    "name": "aux"
+   },
+   {
+    "devices": [
+     "R1",
+     "M6",
+     "M0",
+     "M12",
+     "M14",
+     "M2",
+     "M8",
+     "R11",
+     "R13",
+     "R15",
+     "R2",
+     "R5",
+     "R9",
+     "M10"
+    ],
+    "id": "S2",
+    "name": "aux"
+   },
+   {
+    "devices": [
+     "M4",
+     "R8"
+    ],
+    "id": "S3",
+    "name": "input"
+   },
+   {
+    "devices": [
+     "R7",
+     "M3",
+     "R4"
+    ],
+    "id": "S4",
+    "name": "input"
+   }
+  ],
+  "label_nets": [],
+  "pair_axis": "vertical",
+  "pairs": [],
+  "port_roles": {
+   "bot": "ground",
+   "ctl[15],ctl[14],ctl[13],ctl[12],ctl[11],ctl[10],ctl[9],ctl[8],ctl[7],ctl[6],ctl[5],ctl[4],ctl[3],ctl[2],ctl[1],ctl[0]": "other",
+   "top": "signal_out",
+   "vss": "ground"
+  },
+  "port_sides": {
+   "top": "right"
+  },
+  "quads": [],
+  "references": [],
+  "relations": [],
+  "repairs": [],
+  "source": "rules",
+  "split_nets": [],
+  "stacks": [
+   [
+    "R8",
+    "M4"
+   ]
+  ],
+  "supply": [
+   "net10",
+   "net11",
+   "net12",
+   "net13",
+   "net14",
+   "net15",
+   "net2",
+   "net3",
+   "net4",
+   "net5",
+   "net6",
+   "net7",
+   "net8",
+   "net9"
+  ]
+ }
+}

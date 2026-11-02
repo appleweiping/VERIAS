@@ -1,0 +1,193 @@
+{
+ "condition": "raw",
+ "convert_report": {
+  "by_kind": {
+   "cap": 1,
+   "nmos": 10,
+   "pmos": 11,
+   "res": 10
+  },
+  "control_blocks": 0,
+  "converted": 32,
+  "extra_pins": {
+   "R1": {
+    "b": "dvss"
+   },
+   "R10": {
+    "b": "dvss"
+   },
+   "R2": {
+    "b": "dvss"
+   },
+   "R3": {
+    "b": "dvss"
+   },
+   "R4": {
+    "b": "dvss"
+   },
+   "R5": {
+    "b": "dvss"
+   },
+   "R6": {
+    "b": "dvss"
+   },
+   "R7": {
+    "b": "dvss"
+   },
+   "R8": {
+    "b": "dvss"
+   },
+   "R9": {
+    "b": "dvss"
+   }
+  },
+  "kept_x": [],
+  "ok": true,
+  "pdk": "sky130",
+  "pin_count_errors": [],
+  "unknown_models": []
+ },
+ "deck": "/tmp/claude-0/r7/nsx_test/inputs/c_e3023d9d7ac7.sp",
+ "deck_sha256": "3fd59b4507a0ce7f8e870ec85770eab954cd999c8c7858f6a7ddfda15fc77db3",
+ "dev": {
+  "C1": "C1",
+  "M1": "M2",
+  "M10": "M9",
+  "M11": "M12",
+  "M12": "M10",
+  "M13": "M3",
+  "M2": "M1",
+  "M3": "M4",
+  "M4": "M5",
+  "M5": "M8",
+  "M6": "M6",
+  "M7": "M7",
+  "M8": "M11",
+  "M9": "M13",
+  "Mdum0": "Mdum7",
+  "Mdum1": "Mdum1",
+  "Mdum2": "Mdum0",
+  "Mdum3": "Mdum5",
+  "Mdum4": "Mdum2",
+  "Mdum5": "Mdum6",
+  "Mdum6": "Mdum4",
+  "Mdum7": "Mdum3",
+  "R1": "R4",
+  "R10": "R9",
+  "R2": "R7",
+  "R3": "R1",
+  "R4": "R5",
+  "R5": "R10",
+  "R6": "R6",
+  "R7": "R2",
+  "R8": "R3",
+  "R9": "R8"
+ },
+ "dev_converted": {
+  "C1": "C1",
+  "M1": "M2",
+  "M10": "M9",
+  "M11": "M12",
+  "M12": "M10",
+  "M13": "M3",
+  "M2": "M1",
+  "M3": "M4",
+  "M4": "M5",
+  "M5": "M8",
+  "M6": "M6",
+  "M7": "M7",
+  "M8": "M11",
+  "M9": "M13",
+  "Mdum0": "Mdum7",
+  "Mdum1": "Mdum1",
+  "Mdum2": "Mdum0",
+  "Mdum3": "Mdum5",
+  "Mdum4": "Mdum2",
+  "Mdum5": "Mdum6",
+  "Mdum6": "Mdum4",
+  "Mdum7": "Mdum3",
+  "R1": "R4",
+  "R10": "R9",
+  "R2": "R7",
+  "R3": "R1",
+  "R4": "R5",
+  "R5": "R10",
+  "R6": "R6",
+  "R7": "R2",
+  "R8": "R3",
+  "R9": "R8"
+ },
+ "diagnostic_workaround": null,
+ "id": "c_e3023d9d7ac7",
+ "ingest_ok": true,
+ "license": [
+  "Apache-2.0"
+ ],
+ "n_devices": 32,
+ "net": {
+  "dvdd": "dvdd",
+  "dvss": "dvss",
+  "ena": "ena",
+  "ena_b": "ena_b",
+  "in": "in",
+  "m": "m",
+  "n": "n",
+  "net1": "net1",
+  "net2": "net2",
+  "net3": "net3",
+  "net4": "net4",
+  "net5": "net5",
+  "net6": "net6",
+  "net7": "net7",
+  "net8": "net8",
+  "net9": "net9",
+  "out": "out",
+  "vr": "vr"
+ },
+ "net_map_issues": [],
+ "opaque_id": "nsx015",
+ "path": "xschem/rc_osc.sch",
+ "pdk": "sky130",
+ "ports": [
+  {
+   "direction": "in",
+   "name": "dvdd",
+   "role": "supply"
+  },
+  {
+   "direction": "out",
+   "name": "out",
+   "role": "signal"
+  },
+  {
+   "direction": "in",
+   "name": "ena",
+   "role": "signal"
+  },
+  {
+   "direction": "in",
+   "name": "dvss",
+   "role": "ground"
+  }
+ ],
+ "rails_seen_by_framework": {
+  "dvdd": "supply",
+  "dvss": "ground"
+ },
+ "repo": "efabless/sky130_ajc_ip__por",
+ "roundtrip_issues": [],
+ "roundtrip_ok": true,
+ "sch": "/tmp/claude-0/r7/nsx_test/n2s_data/stage1/efabless__sky130_ajc_ip__por/xschem/rc_osc.sch",
+ "seed": 0,
+ "sha": "5f10226e7a46a25ae28aa23b915154b9b32a377e",
+ "sim_netlist": "/tmp/claude-0/r7/nsx_test/n2s_data/netlists/sim/c_e3023d9d7ac7.spice",
+ "sim_sha256": "3546ee0d147a7207b20aebb8488db6362b4cb87084bf7a4b3ebf11ed1fa6aaf2",
+ "spice_ground_merge": [],
+ "sym_dirs": [
+  "/tmp/claude-0/r7/nsx_test/n2s_data/stage1/efabless__sky130_ajc_ip__por/xschem",
+  "/tmp/claude-0/r7/nsx_test/n2s_data/stage1/efabless__sky130_ajc_ip__por/xschem",
+  "/tmp/claude-0/r7/nsx_test/n2s_data/stage1/efabless__sky130_ajc_ip__por"
+ ],
+ "tier": "L",
+ "unresolved_cells": []
+}

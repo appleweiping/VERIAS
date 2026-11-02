@@ -1,0 +1,52 @@
+Netgen 1.5.272 compiled on Tue Mar  5 23:16:53 UTC 2024
+Warning: netgen command 'format' use fully-qualified name '::netgen::format'
+Warning: netgen command 'global' use fully-qualified name '::netgen::global'
+Generating JSON file result
+Reading netlist file /tmp/r4lvs_zw4asnca/norm.spice
+Reading netlist file /tmp/r4lvs_zw4asnca/xschem.spice
+
+Reading setup file /tmp/n2s_netgen_setup/generic_bound.tcl
+
+No property as found for device sg13_hv_pmos
+No property ad found for device sg13_hv_pmos
+No property ps found for device sg13_hv_pmos
+No property pd found for device sg13_hv_pmos
+No property as found for device sg13_hv_pmos
+No property ad found for device sg13_hv_pmos
+No property ps found for device sg13_hv_pmos
+No property pd found for device sg13_hv_pmos
+No property as found for device sg13_hv_nmos
+No property ad found for device sg13_hv_nmos
+No property ps found for device sg13_hv_nmos
+No property pd found for device sg13_hv_nmos
+No property as found for device sg13_hv_nmos
+No property ad found for device sg13_hv_nmos
+No property ps found for device sg13_hv_nmos
+No property pd found for device sg13_hv_nmos
+Comparison output logged to file /tmp/claude-0/r7/nsx_test/del/native/del_c_9acb77dd685f_norm.txt
+Logging to file "/tmp/claude-0/r7/nsx_test/del/native/del_c_9acb77dd685f_norm.txt" enabled
+
+Contents of circuit 1:  Circuit: 'extracted'
+Circuit extracted contains 37 device instances.
+  Class: sg13_hv_pmos          instances:   8
+  Class: sg13_hv_nmos          instances:  29
+Circuit contains 11 nets.
+Contents of circuit 2:  Circuit: 'extracted'
+Circuit extracted contains 37 device instances.
+  Class: sg13_hv_pmos          instances:   8
+  Class: sg13_hv_nmos          instances:  29
+Circuit contains 11 nets.
+
+Circuit 1 contains 37 devices, Circuit 2 contains 37 devices.
+Circuit 1 contains 11 nets,    Circuit 2 contains 11 nets.
+
+
+Final result: 
+Circuits match uniquely.
+Property errors were found.
+
+The following cells had property errors:
+ extracted
+
+Logging to file "/tmp/claude-0/r7/nsx_test/del/native/del_c_9acb77dd685f_norm.txt" disabled
+LVS Done.

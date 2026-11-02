@@ -1,0 +1,430 @@
+{
+ "id": "al_c_39862f957bc0",
+ "n": 30,
+ "tier": "L",
+ "method": "rules+r5+r7",
+ "mix": "round4-designer",
+ "arm": "rules+r5+r7",
+ "seed_block": 0,
+ "n_stages": 19,
+ "J": 0,
+ "Jp": 0,
+ "G_nr": 0,
+ "X": 0,
+ "Lw": 0,
+ "B": 182,
+ "WL": 15880.0,
+ "area": 1124200,
+ "hard": 0,
+ "K": 0,
+ "S": 53.4042,
+ "verified": true,
+ "rung": 0,
+ "draw_hash": "fba03b088f1df079",
+ "label_rollbacks": [],
+ "arr_source": "proxy0",
+ "arr_key": "875d23159109764c",
+ "n_blocks": 2,
+ "stage": "move",
+ "pl_hash": "5a158f817e9433bd",
+ "labels": [],
+ "n_arr": 14,
+ "n_eval": 24,
+ "n_leafsets": 13,
+ "n_leafspecs": 67,
+ "det_sum": 9.502,
+ "det_max": 3.035,
+ "t_eval_sum": 43.81,
+ "n_computed_engine": 27,
+ "tie_fired": false,
+ "n_tied": 0,
+ "n_tie_set": null,
+ "dir_mirrored": true,
+ "dir_ok": true,
+ "n_refill_dup": 0,
+ "direction_normalization_report": {
+  "requested": true,
+  "applied": true,
+  "electrical_verified": true,
+  "before": {
+   "visual_severe": 0,
+   "visual_warnings": 0,
+   "visual_details": []
+  },
+  "after": {
+   "visual_severe": 0,
+   "visual_warnings": 0,
+   "visual_details": []
+  },
+  "regressions": [],
+  "before_sha256": "b25664d3582a7bdd46687abba4682685e8b0010daa288aed1a525fba9ad102a4",
+  "after_sha256": "f091ccf3fbe51d0205c9e09837c66390adaf18ba85f37dad0089785f609b114b",
+  "reason": "accepted"
+ },
+ "n_refill_short": 0,
+ "n_dup_eval": 0,
+ "pairs_hard_hash": "4f53cda18c2b",
+ "pairs_soft_hash": "4f53cda18c2b",
+ "n_soft_edits": 0,
+ "t_first_verified": 1.755,
+ "constructive_leaves": 0,
+ "body_tie_final": {
+  "applied": true,
+  "n_body_tied": 1,
+  "rung": 0
+ },
+ "unique_target": 24,
+ "n_unique": 24,
+ "budget_status": "target_reached",
+ "n_attempts": 49,
+ "selected_idx": 15,
+ "selected_source": "move:flip",
+ "wall": 69.241,
+ "DCO": {
+  "X": 0,
+  "Lw_sig": 0,
+  "pair_miss": 0,
+  "axis_excess": 0,
+  "side_miss": 1,
+  "rel_miss": 0,
+  "label_wired": 0,
+  "B": 182,
+  "aspect": 0.1632016632016633,
+  "flow_miss": 0,
+  "aspect_raw": 2.663,
+  "DCO": 10.2632,
+  "details": {
+   "signal_labels": [],
+   "wired_label_nets": [],
+   "unmirrored_pairs": [],
+   "split_axes": [],
+   "side_violations": [
+    {
+     "net": "OUT",
+     "want": "right",
+     "drawn": [
+      "left"
+     ]
+    }
+   ],
+   "relation_violations": [],
+   "reference_violations": []
+  }
+ },
+ "intent_source": "rules",
+ "compile_report": {
+  "n_blocks": 19,
+  "unclaimed_stages": [],
+  "dropped_relations": [],
+  "arrangements": [
+   "intent_flat"
+  ],
+  "pair_adds": [],
+  "labels": [],
+  "direction_source": "rules"
+ },
+ "n_intent_unique": 0,
+ "block_report": [],
+ "cid": "al_c_39862f957bc0",
+ "seed": 0,
+ "wall_job": 69.45,
+ "intent": {
+  "aspect_glyph": true,
+  "axis_groups": [],
+  "axis_per_pair": true,
+  "bias_nets": [],
+  "ends_free": false,
+  "flow_rtl": [],
+  "function": "",
+  "ground": [
+   "BN"
+  ],
+  "groups": [
+   {
+    "devices": [
+     "M15",
+     "M14",
+     "M21",
+     "M28",
+     "M4",
+     "M22"
+    ],
+    "id": "S1",
+    "name": "input"
+   },
+   {
+    "devices": [
+     "M24",
+     "M2"
+    ],
+    "id": "S2",
+    "name": "input"
+   },
+   {
+    "devices": [
+     "M1"
+    ],
+    "id": "S3",
+    "name": "input"
+   },
+   {
+    "devices": [
+     "M13"
+    ],
+    "id": "S4",
+    "name": "input"
+   },
+   {
+    "devices": [
+     "M19"
+    ],
+    "id": "S5",
+    "name": "input"
+   },
+   {
+    "devices": [
+     "M23"
+    ],
+    "id": "S6",
+    "name": "input"
+   },
+   {
+    "devices": [
+     "M25"
+    ],
+    "id": "S7",
+    "name": "input"
+   },
+   {
+    "devices": [
+     "M26"
+    ],
+    "id": "S8",
+    "name": "input"
+   },
+   {
+    "devices": [
+     "M27"
+    ],
+    "id": "S9",
+    "name": "input"
+   },
+   {
+    "devices": [
+     "M3"
+    ],
+    "id": "S10",
+    "name": "input"
+   },
+   {
+    "devices": [
+     "M8",
+     "M20",
+     "M30",
+     "M7",
+     "M9",
+     "M6"
+    ],
+    "id": "S11",
+    "name": "input"
+   },
+   {
+    "devices": [
+     "M10"
+    ],
+    "id": "S12",
+    "name": "input"
+   },
+   {
+    "devices": [
+     "M11"
+    ],
+    "id": "S13",
+    "name": "input"
+   },
+   {
+    "devices": [
+     "M12"
+    ],
+    "id": "S14",
+    "name": "input"
+   },
+   {
+    "devices": [
+     "M16"
+    ],
+    "id": "S15",
+    "name": "input"
+   },
+   {
+    "devices": [
+     "M17"
+    ],
+    "id": "S16",
+    "name": "input"
+   },
+   {
+    "devices": [
+     "M18"
+    ],
+    "id": "S17",
+    "name": "input"
+   },
+   {
+    "devices": [
+     "M29"
+    ],
+    "id": "S18",
+    "name": "input"
+   },
+   {
+    "devices": [
+     "M5"
+    ],
+    "id": "S19",
+    "name": "input"
+   }
+  ],
+  "label_nets": [],
+  "pair_axis": "vertical",
+  "pairs": [],
+  "port_roles": {
+   "BN": "ground",
+   "BP": "supply",
+   "BP1": "other",
+   "BP2": "other",
+   "BP3": "other",
+   "BP4": "other",
+   "BP5": "other",
+   "BP6": "other",
+   "BP7": "other",
+   "BP8": "other",
+   "DN1": "other",
+   "DN2": "other",
+   "DN3": "other",
+   "DN4": "other",
+   "DN5": "other",
+   "DN6": "other",
+   "DN7": "other",
+   "DN8": "other",
+   "DP1": "other",
+   "DP2": "other",
+   "DP3": "other",
+   "DP4": "other",
+   "DP5": "other",
+   "DP6": "other",
+   "DP7": "other",
+   "DP8": "other",
+   "GN1": "other",
+   "GN2": "other",
+   "GN3": "other",
+   "GN4": "other",
+   "GN5": "other",
+   "GN6": "other",
+   "GN7": "other",
+   "GN8": "other",
+   "GP1": "other",
+   "GP2": "other",
+   "GP3": "other",
+   "GP4": "other",
+   "GP5": "other",
+   "GP6": "other",
+   "GP7": "other",
+   "GP8": "other",
+   "GPN": "other",
+   "IN": "signal_in",
+   "OUT": "signal_out",
+   "SDN0": "other",
+   "SDN1": "other",
+   "SDN2": "other",
+   "SDN3": "other",
+   "SDN4": "other",
+   "SDN5": "other",
+   "SDN6": "other",
+   "SDP0": "other",
+   "SDP1": "other",
+   "SDP2": "other",
+   "SDP3": "other",
+   "SDP4": "other",
+   "SDP5": "other",
+   "SDP6": "other",
+   "SN1": "other",
+   "SN2": "other",
+   "SN3": "other",
+   "SN4": "other",
+   "SN5": "other",
+   "SN6": "other",
+   "SN7": "other",
+   "SN8": "other",
+   "SP1": "other",
+   "SP2": "other",
+   "SP3": "other",
+   "SP4": "other",
+   "SP5": "other",
+   "SP6": "other",
+   "SP7": "other",
+   "SP8": "other",
+   "VDD": "supply"
+  },
+  "port_sides": {
+   "IN": "left",
+   "OUT": "right"
+  },
+  "quads": [],
+  "references": [],
+  "relations": [],
+  "repairs": [],
+  "source": "rules",
+  "split_nets": [],
+  "stacks": [
+   [
+    "M24",
+    "M2"
+   ],
+   [
+    "M21",
+    "M22"
+   ],
+   [
+    "M14",
+    "M21"
+   ],
+   [
+    "M28",
+    "M14"
+   ],
+   [
+    "M4",
+    "M28"
+   ],
+   [
+    "M15",
+    "M4"
+   ],
+   [
+    "M6",
+    "M7"
+   ],
+   [
+    "M7",
+    "M30"
+   ],
+   [
+    "M30",
+    "M9"
+   ],
+   [
+    "M9",
+    "M20"
+   ],
+   [
+    "M20",
+    "M8"
+   ]
+  ],
+  "supply": [
+   "BP",
+   "VDD"
+  ]
+ }
+}

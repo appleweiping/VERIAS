@@ -1,0 +1,117 @@
+[
+  {
+   "name": [
+      "extracted",
+      "extracted"
+   ],
+   "devices": [
+       [
+         ["sky130_fd_pr__nfet_g5v0d10v5", 11],
+         ["sky130_fd_pr__nfet_01v8", 4],
+         ["sky130_fd_pr__pfet_g5v0d10v5", 12],
+         ["vsrc", 1],
+         ["r", 1],
+         ["(no matching element)", 0 ]
+       ], [
+         ["sky130_fd_pr__nfet_g5v0d10v5", 11 ],
+         ["sky130_fd_pr__nfet_01v8", 4 ],
+         ["sky130_fd_pr__pfet_g5v0d10v5", 12 ],
+         ["vsrc", 1 ],
+         ["(no matching element)", 0 ],
+         ["sky130_fd_pr__res_xhigh_po_0p35", 1 ]
+       ]
+   ],
+   "nets": [
+    23,
+    23
+   ],
+   "badnets": [
+      [
+        [
+          [
+            "vss",
+            [
+              [ "sky130_fd_pr__nfet_g5v0d10v5", "bulk", 11 ],
+              [ "sky130_fd_pr__nfet_01v8", "drain|source", 3 ],
+              [ "sky130_fd_pr__nfet_01v8", "gate", 1 ],
+              [ "sky130_fd_pr__nfet_01v8", "bulk", 4 ],
+              [ "sky130_fd_pr__nfet_g5v0d10v5", "drain|source", 7 ],
+              [ "r", "end_a|end_b", 1 ]
+            ]
+          ]
+        ], [
+          [
+            "VSS",
+            [
+              [ "sky130_fd_pr__nfet_g5v0d10v5", "bulk", 11 ],
+              [ "sky130_fd_pr__nfet_01v8", "bulk", 4 ],
+              [ "sky130_fd_pr__nfet_g5v0d10v5", "drain|source", 7 ],
+              [ "sky130_fd_pr__nfet_01v8", "drain|source", 3 ],
+              [ "sky130_fd_pr__nfet_01v8", "gate", 1 ],
+              [ "sky130_fd_pr__res_xhigh_po_0p35", "end_a|end_b", 1 ]
+            ]
+          ]
+        ]
+      ],
+      [
+        [
+          [
+            "net6",
+            [
+              [ "sky130_fd_pr__nfet_g5v0d10v5", "drain|source", 1 ],
+              [ "r", "end_a|end_b", 1 ]
+            ]
+          ]
+        ], [
+          [
+            "net10",
+            [
+              [ "sky130_fd_pr__nfet_g5v0d10v5", "drain|source", 1 ],
+              [ "sky130_fd_pr__res_xhigh_po_0p35", "end_a|end_b", 1 ]
+            ]
+          ]
+        ]
+      ]
+   ],
+   "badelements": [
+      [
+        [
+          [
+            "r:12",
+            [
+              [ "end_a", 27 ]
+            ]
+          ]
+        ], [
+          [
+            "sky130_fd_pr__res_xhigh_po_0p35:12",
+            [
+              [ "end_a", 27 ]
+            ]
+          ]
+        ]
+      ]
+   ],
+   "pins": [
+      [
+        "vinn",
+        "vinp",
+        "ibn180n",
+        "vss",
+        "rst",
+        "avdd",
+        "dvdd",
+        "vo"
+      ], [
+        "Vinn",
+        "Vinp",
+        "ibn180n",
+        "VSS",
+        "RST",
+        "AVDD",
+        "DVDD",
+        "vo"
+      ]
+   ]
+  }
+]

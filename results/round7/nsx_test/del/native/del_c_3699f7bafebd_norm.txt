@@ -1,0 +1,60 @@
+
+Subcircuit summary:
+Circuit 1: extracted                       |Circuit 2: extracted                       
+-------------------------------------------|-------------------------------------------
+sky130_fd_pr__pfet_01v8 (16)               |sky130_fd_pr__pfet_01v8 (16)               
+sky130_fd_pr__nfet_01v8 (13)               |sky130_fd_pr__nfet_01v8 (13)               
+sky130_fd_pr__nfet_01v8_lvt (4)            |sky130_fd_pr__nfet_01v8_lvt (4)            
+c (4)                                      |(no matching element)                      
+(no matching element)                      |sky130_fd_pr__cap_var_lvt (2)              
+(no matching element)                      |sky130_fd_pr__cap_mim_m3_1 (2)             
+Number of devices: 37                      |Number of devices: 37                      
+Number of nets: 17                         |Number of nets: 17                         
+---------------------------------------------------------------------------------------
+NET mismatches: Class fragments follow (with fanout counts):
+Circuit 1: extracted                       |Circuit 2: extracted                       
+
+---------------------------------------------------------------------------------------
+Net: clk                                   |Net: clk                                   
+  sky130_fd_pr__pfet_01v8/gate = 4         |  sky130_fd_pr__pfet_01v8/gate = 4         
+  sky130_fd_pr__nfet_01v8/gate = 3         |  sky130_fd_pr__nfet_01v8/gate = 3         
+---------------------------------------------------------------------------------------
+
+---------------------------------------------------------------------------------------
+Net: in_stage_net1                         |Net: in_stage_net1                         
+  sky130_fd_pr__nfet_01v8_lvt/(drain|sourc |  sky130_fd_pr__nfet_01v8_lvt/(drain|sourc 
+  sky130_fd_pr__nfet_01v8/(drain|source) = |  sky130_fd_pr__nfet_01v8/(drain|source) = 
+---------------------------------------------------------------------------------------
+
+---------------------------------------------------------------------------------------
+Net: vgnd                                  |Net: VGND                                  
+  sky130_fd_pr__nfet_01v8/(drain|source) = |  sky130_fd_pr__nfet_01v8/(drain|source) = 
+  sky130_fd_pr__nfet_01v8/bulk = 13        |  sky130_fd_pr__nfet_01v8/bulk = 13        
+  sky130_fd_pr__nfet_01v8_lvt/bulk = 4     |  sky130_fd_pr__nfet_01v8_lvt/bulk = 4     
+  c/bottom = 4                             |  sky130_fd_pr__cap_var_lvt/bottom = 2     
+  sky130_fd_pr__nfet_01v8/gate = 2         |  sky130_fd_pr__nfet_01v8/gate = 2         
+  c/top = 2                                |  sky130_fd_pr__cap_mim_m3_1/top = 2       
+                                           |  sky130_fd_pr__cap_mim_m3_1/bottom = 2    
+---------------------------------------------------------------------------------------
+
+---------------------------------------------------------------------------------------
+Net: nclk                                  |Net: nclk                                  
+  sky130_fd_pr__nfet_01v8/gate = 2         |  sky130_fd_pr__nfet_01v8/gate = 2         
+---------------------------------------------------------------------------------------
+
+---------------------------------------------------------------------------------------
+Net: vpwr                                  |Net: VPWR                                  
+  sky130_fd_pr__pfet_01v8/bulk = 16        |  sky130_fd_pr__pfet_01v8/bulk = 16        
+  sky130_fd_pr__pfet_01v8/(drain|source) = |  sky130_fd_pr__pfet_01v8/(drain|source) = 
+---------------------------------------------------------------------------------------
+Netlists do not match.
+
+Subcircuit pins:
+Circuit 1: extracted                       |Circuit 2: extracted                       
+-------------------------------------------|-------------------------------------------
+clk                                        |clk                                        
+vgnd                                       |VGND                                       
+Cell pin lists are equivalent.
+Device classes extracted and extracted are equivalent.
+
+Final result: Netlists do not match.

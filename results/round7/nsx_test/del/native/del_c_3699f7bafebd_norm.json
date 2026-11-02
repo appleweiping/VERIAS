@@ -1,0 +1,144 @@
+[
+  {
+   "name": [
+      "extracted",
+      "extracted"
+   ],
+   "devices": [
+       [
+         ["sky130_fd_pr__pfet_01v8", 16],
+         ["sky130_fd_pr__nfet_01v8", 13],
+         ["sky130_fd_pr__nfet_01v8_lvt", 4],
+         ["c", 4],
+         ["(no matching element)", 0],
+         ["(no matching element)", 0 ]
+       ], [
+         ["sky130_fd_pr__pfet_01v8", 16 ],
+         ["sky130_fd_pr__nfet_01v8", 13 ],
+         ["sky130_fd_pr__nfet_01v8_lvt", 4 ],
+         ["(no matching element)", 0 ],
+         ["sky130_fd_pr__cap_var_lvt", 2 ],
+         ["sky130_fd_pr__cap_mim_m3_1", 2 ]
+       ]
+   ],
+   "nets": [
+    17,
+    17
+   ],
+   "badnets": [
+      [
+        [
+          [
+            "clk",
+            [
+              [ "sky130_fd_pr__pfet_01v8", "gate", 4 ],
+              [ "sky130_fd_pr__nfet_01v8", "gate", 3 ]
+            ]
+          ]
+        ], [
+          [
+            "clk",
+            [
+              [ "sky130_fd_pr__pfet_01v8", "gate", 4 ],
+              [ "sky130_fd_pr__nfet_01v8", "gate", 3 ]
+            ]
+          ]
+        ]
+      ],
+      [
+        [
+          [
+            "in_stage_net1",
+            [
+              [ "sky130_fd_pr__nfet_01v8_lvt", "drain|source", 6 ],
+              [ "sky130_fd_pr__nfet_01v8", "drain|source", 5 ]
+            ]
+          ]
+        ], [
+          [
+            "in_stage_net1",
+            [
+              [ "sky130_fd_pr__nfet_01v8_lvt", "drain|source", 6 ],
+              [ "sky130_fd_pr__nfet_01v8", "drain|source", 5 ]
+            ]
+          ]
+        ]
+      ],
+      [
+        [
+          [
+            "vgnd",
+            [
+              [ "sky130_fd_pr__nfet_01v8", "drain|source", 13 ],
+              [ "sky130_fd_pr__nfet_01v8", "bulk", 13 ],
+              [ "sky130_fd_pr__nfet_01v8_lvt", "bulk", 4 ],
+              [ "c", "bottom", 4 ],
+              [ "sky130_fd_pr__nfet_01v8", "gate", 2 ],
+              [ "c", "top", 2 ]
+            ]
+          ]
+        ], [
+          [
+            "VGND",
+            [
+              [ "sky130_fd_pr__nfet_01v8_lvt", "bulk", 4 ],
+              [ "sky130_fd_pr__nfet_01v8", "bulk", 13 ],
+              [ "sky130_fd_pr__cap_var_lvt", "bottom", 2 ],
+              [ "sky130_fd_pr__nfet_01v8", "drain|source", 13 ],
+              [ "sky130_fd_pr__nfet_01v8", "gate", 2 ],
+              [ "sky130_fd_pr__cap_mim_m3_1", "top", 2 ],
+              [ "sky130_fd_pr__cap_mim_m3_1", "bottom", 2 ]
+            ]
+          ]
+        ]
+      ],
+      [
+        [
+          [
+            "nclk",
+            [
+              [ "sky130_fd_pr__nfet_01v8", "gate", 2 ]
+            ]
+          ]
+        ], [
+          [
+            "nclk",
+            [
+              [ "sky130_fd_pr__nfet_01v8", "gate", 2 ]
+            ]
+          ]
+        ]
+      ],
+      [
+        [
+          [
+            "vpwr",
+            [
+              [ "sky130_fd_pr__pfet_01v8", "bulk", 16 ],
+              [ "sky130_fd_pr__pfet_01v8", "drain|source", 12 ]
+            ]
+          ]
+        ], [
+          [
+            "VPWR",
+            [
+              [ "sky130_fd_pr__pfet_01v8", "drain|source", 12 ],
+              [ "sky130_fd_pr__pfet_01v8", "bulk", 16 ]
+            ]
+          ]
+        ]
+      ]
+   ],
+   "badelements": [
+   ],
+   "pins": [
+      [
+        "clk",
+        "vgnd"
+      ], [
+        "clk",
+        "VGND"
+      ]
+   ]
+  }
+]

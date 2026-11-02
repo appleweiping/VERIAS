@@ -1,0 +1,103 @@
+[
+  {
+   "name": [
+      "extracted",
+      "extracted"
+   ],
+   "devices": [
+       [
+         ["sky130_fd_pr__nfet_g5v0d10v5", 2],
+         ["r", 1],
+         ["sky130_fd_pr__pfet_01v8", 4],
+         ["(no matching element)", 0 ]
+       ], [
+         ["sky130_fd_pr__nfet_g5v0d10v5", 2 ],
+         ["(no matching element)", 0 ],
+         ["sky130_fd_pr__pfet_01v8", 4 ],
+         ["sky130_fd_pr__res_xhigh_po_5p73", 1 ]
+       ]
+   ],
+   "nets": [
+    7,
+    7
+   ],
+   "badnets": [
+      [
+        [
+          [
+            "vgnd",
+            [
+              [ "sky130_fd_pr__nfet_g5v0d10v5", "drain|source", 1 ],
+              [ "sky130_fd_pr__nfet_g5v0d10v5", "bulk", 1 ],
+              [ "r", "end_a|end_b", 1 ],
+              [ "sky130_fd_pr__pfet_01v8", "gate", 1 ]
+            ]
+          ]
+        ], [
+          [
+            "VGND",
+            [
+              [ "sky130_fd_pr__pfet_01v8", "gate", 1 ],
+              [ "sky130_fd_pr__nfet_g5v0d10v5", "drain|source", 1 ],
+              [ "sky130_fd_pr__nfet_g5v0d10v5", "bulk", 1 ],
+              [ "sky130_fd_pr__res_xhigh_po_5p73", "end_a|end_b", 1 ]
+            ]
+          ]
+        ]
+      ],
+      [
+        [
+          [
+            "vbias",
+            [
+              [ "sky130_fd_pr__nfet_g5v0d10v5", "drain|source", 1 ],
+              [ "sky130_fd_pr__nfet_g5v0d10v5", "bulk", 1 ],
+              [ "r", "end_a|end_b", 1 ]
+            ]
+          ]
+        ], [
+          [
+            "Vbias",
+            [
+              [ "sky130_fd_pr__nfet_g5v0d10v5", "drain|source", 1 ],
+              [ "sky130_fd_pr__nfet_g5v0d10v5", "bulk", 1 ],
+              [ "sky130_fd_pr__res_xhigh_po_5p73", "end_a|end_b", 1 ]
+            ]
+          ]
+        ]
+      ]
+   ],
+   "badelements": [
+      [
+        [
+          [
+            "r:1",
+            [
+              [ "end_a", 4 ]
+            ]
+          ]
+        ], [
+          [
+            "sky130_fd_pr__res_xhigh_po_5p73:1",
+            [
+              [ "end_a", 4 ]
+            ]
+          ]
+        ]
+      ]
+   ],
+   "pins": [
+      [
+        "vgnd",
+        "vbias",
+        "vpwr",
+        "(no pin)"
+      ], [
+        "VGND",
+        "Vbias",
+        "VPWR",
+        "bias_2__bias_1__bias_0_"
+      ]
+   ]
+  }
+]

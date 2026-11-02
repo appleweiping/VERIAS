@@ -1,0 +1,146 @@
+{
+ "condition": "raw",
+ "convert_report": {
+  "by_kind": {
+   "nmos": 10,
+   "pmos": 11
+  },
+  "control_blocks": 0,
+  "converted": 21,
+  "extra_pins": {},
+  "kept_x": [],
+  "ok": true,
+  "pdk": "sky130",
+  "pin_count_errors": [],
+  "unknown_models": []
+ },
+ "deck": "/tmp/claude-0/r7/nsx_test/inputs/c_a24faa9187ac.sp",
+ "deck_sha256": "ad1ff7a2f3345dc91f893cd8810edb72aeb1203a6143da804efd4e3433e6a109",
+ "dev": {
+  "M1": "M12",
+  "M10": "M17",
+  "M11": "M6",
+  "M12": "M2",
+  "M13": "M7",
+  "M14": "M9",
+  "M15": "M20",
+  "M16": "M16",
+  "M17": "M13",
+  "M18": "M3",
+  "M19": "M21",
+  "M2": "M11",
+  "M20": "M18",
+  "M21": "M10",
+  "M3": "M19",
+  "M4": "M4",
+  "M5": "M5",
+  "M6": "M15",
+  "M7": "M1",
+  "M8": "M8",
+  "M9": "M14"
+ },
+ "dev_converted": {
+  "M1": "M12",
+  "M10": "M17",
+  "M11": "M6",
+  "M12": "M2",
+  "M13": "M7",
+  "M14": "M9",
+  "M15": "M20",
+  "M16": "M16",
+  "M17": "M13",
+  "M18": "M3",
+  "M19": "M21",
+  "M2": "M11",
+  "M20": "M18",
+  "M21": "M10",
+  "M3": "M19",
+  "M4": "M4",
+  "M5": "M5",
+  "M6": "M15",
+  "M7": "M1",
+  "M8": "M8",
+  "M9": "M14"
+ },
+ "diagnostic_workaround": null,
+ "id": "c_a24faa9187ac",
+ "ingest_ok": true,
+ "license": [
+  "Apache-2.0"
+ ],
+ "n_devices": 21,
+ "net": {
+  "dcon": "dcon",
+  "g1": "g1",
+  "g2": "g2",
+  "i_n": "i_n",
+  "in": "in",
+  "net1": "net1",
+  "out": "out",
+  "out1": "out1",
+  "out2": "out2",
+  "out3": "out3",
+  "vdd": "vdd",
+  "vgb": "vgb",
+  "vgf": "vgf",
+  "vm": "vm",
+  "vref": "vref",
+  "vss": "vss"
+ },
+ "net_map_issues": [],
+ "opaque_id": "nsx022",
+ "path": "xschem/CurrentTrigger.sch",
+ "pdk": "sky130",
+ "ports": [
+  {
+   "direction": "inout",
+   "name": "vdd",
+   "role": "supply"
+  },
+  {
+   "direction": "inout",
+   "name": "vss",
+   "role": "ground"
+  },
+  {
+   "direction": "in",
+   "name": "vref",
+   "role": "signal"
+  },
+  {
+   "direction": "in",
+   "name": "vgf",
+   "role": "signal"
+  },
+  {
+   "direction": "out",
+   "name": "out",
+   "role": "signal"
+  },
+  {
+   "direction": "in",
+   "name": "in",
+   "role": "signal"
+  }
+ ],
+ "rails_seen_by_framework": {
+  "vdd": "supply",
+  "vss": "ground"
+ },
+ "repo": "alfiero88/tt07-current-mode-trigger",
+ "roundtrip_issues": [],
+ "roundtrip_ok": true,
+ "sch": "/tmp/claude-0/r7/nsx_test/n2s_data/stage1/alfiero88__tt07-current-mode-trigger/xschem/CurrentTrigger.sch",
+ "seed": 0,
+ "sha": "5fb701988c41269a0a3a03beeb73d6e7eea7e79f",
+ "sim_netlist": "/tmp/claude-0/r7/nsx_test/n2s_data/netlists/sim/c_a24faa9187ac.spice",
+ "sim_sha256": "78100f0e79d0f437f69f242d422a0820cdc0824ca978155ef06820d3410d3ec3",
+ "spice_ground_merge": [],
+ "sym_dirs": [
+  "/tmp/claude-0/r7/nsx_test/n2s_data/stage1/alfiero88__tt07-current-mode-trigger/xschem",
+  "/tmp/claude-0/r7/nsx_test/n2s_data/stage1/alfiero88__tt07-current-mode-trigger/xschem",
+  "/tmp/claude-0/r7/nsx_test/n2s_data/stage1/alfiero88__tt07-current-mode-trigger"
+ ],
+ "tier": "M",
+ "unresolved_cells": []
+}

@@ -47,3 +47,35 @@ Harness restarts (the method was not changed; recorded before any result was loo
   (unknown models, unresolved sub-cells) gets no deck - an ingest failure, never a black-box input.
 - Attempt 3 (05:04): the one-shot run reported below (all 51 cells through every step).
 
+
+### 3.1 Measures (intention to treat over all 51 sampled cells; `results/round7/nsx_test/STATS.json`, `SUMMARY.md`)
+
+| measure (protocol §4) | one-shot result |
+|---|---|
+| 1. ingest (C-raw input built) | 44 / 51 |
+| 2. certified, re-verified and independently name-bound | 35 / 51 (Netgen MATCH 35) |
+| 3. ngspice equivalent | 35 / 51; mutants as expected 629 / 630 |
+| C-raw = designer netlist, drawing maps back (independent check) | 34 / 51 |
+| 4. DF vs the designer's drawing (35 cells with an accepted reference and a certified drawing) | mean 0.438, median 0.383; 13 / 35 below 0.30 (ALIGN, same framework: 0.849) |
+| 6. runtime per cell | median 65 s, max 943 s; no timeout; 9 cells reached the 900 s search budget |
+| 5. visual review | two independent reviewers + verification (§3.3) |
+
+Rungs of the 44 drawn cells: 35 at rung 0, 1 at rung 1, 1 at rung 3, 7 unverified (rung 6: no drawing verified,
+not even the all-label fallback).
+
+### 3.2 Failures by cause (16 of 51 cells fail a hard requirement)
+
+| cause | cells | kind |
+|---|---|---|
+| D/S-swapped MOS keeps its per-terminal parameters (sky130 `ad/as`, `pd/ps`, `nrd/nrs` differ by terminal): the drawn drain carries the source's area, every candidate fails the certificate | 6 (c_055d009cee01, c_30f9107d3caf, c_59777bbdab4e, c_9167c4c8cfe8, c_e2f79f8eee41, c_e3023d9d7ac7) | framework |
+| unresolved multiplicity (`m=M_P`: a designer's parameterized cell without values) compared as a value on one side and as text on the other | 1 (c_de85829562a7) | framework |
+| certified but not independently name-bound | 2 (c_39862f957bc0 Netgen MATCH; c_7072a47e4098 Netgen PIN_MISMATCH) | to diagnose |
+| one net declared as several ports (`nclk` x3, `GND` x2): the ngspice check compares port lists | 2 (c_a55f6cb6e93d, c_38cb3f49a61c) | checker / input |
+| IHP RF devices (`rfnmos`, `rfcmim`) unknown to the PDK converter | 2 (c_435b7018b84e, c_a277ddafe7e2) | framework (ingest) |
+| repository Tcl hook needed to netlist the cell (never executed: safety rule) | 3 (c_01f5b7f8b8af, c_4274e02010c4, c_78541b2770e9) | policy |
+| sub-cells referenced but not defined in the cell's netlist (`sky130_cm_levelshifter`, ...) | 1 (c_47e661beb675) | input incomplete |
+| the designer's netlist line is malformed (parameters without separating spaces) | 1 (c_337a95e4165d) | input error |
+
+Checker limits found (no drawing at fault): the C-raw check does not evaluate sub-cell parameter expressions
+(`l=L_N/2` vs the framework's 10 um, c_c078c83bf9f4, connectivity reported NO); the ngspice control mutant "swap
+drain / source" of a latch moved the bistable DC operating point (c_00d9dfa3546b, the drawing itself equivalent).

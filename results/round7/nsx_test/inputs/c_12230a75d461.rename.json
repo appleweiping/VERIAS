@@ -1,0 +1,140 @@
+{
+ "condition": "raw",
+ "convert_report": {
+  "by_kind": {
+   "nmos": 4,
+   "pmos": 7
+  },
+  "control_blocks": 0,
+  "converted": 11,
+  "extra_pins": {},
+  "kept_x": [],
+  "ok": true,
+  "pdk": "sky130",
+  "pin_count_errors": [],
+  "unknown_models": []
+ },
+ "deck": "/tmp/claude-0/r7/nsx_test/inputs/c_12230a75d461.sp",
+ "deck_sha256": "47f92971bc4c68f747112d8646b4b3437c8d9b78879091638332e3f1fa69e6f1",
+ "dev": {
+  "M1A": "M1A",
+  "M1B": "M1B",
+  "M2A": "M2A",
+  "M3A": "M3A",
+  "M3B": "M3B",
+  "M4A": "M4A",
+  "M4B": "M4B",
+  "M5A": "M5A",
+  "M5B": "M5B",
+  "M6A": "M6A",
+  "M6B": "M6B"
+ },
+ "dev_converted": {
+  "M1A": "M1A",
+  "M1B": "M1B",
+  "M2A": "M2A",
+  "M3A": "M3A",
+  "M3B": "M3B",
+  "M4A": "M4A",
+  "M4B": "M4B",
+  "M5A": "M5A",
+  "M5B": "M5B",
+  "M6A": "M6A",
+  "M6B": "M6B"
+ },
+ "diagnostic_workaround": null,
+ "id": "c_12230a75d461",
+ "ingest_ok": true,
+ "license": [
+  "Apache-2.0"
+ ],
+ "n_devices": 11,
+ "net": {
+  "VBIAS_N": "VBIAS_N",
+  "VBIAS_P": "VBIAS_P",
+  "VCASC_N": "VCASC_N",
+  "VCASC_P": "VCASC_P",
+  "VDD": "VDD",
+  "VI_N": "VI_N",
+  "VI_P": "VI_P",
+  "VO": "VO",
+  "VSS": "VSS",
+  "net1": "net1",
+  "net2": "net2",
+  "net3": "net3",
+  "net4": "net4",
+  "net5": "net5",
+  "net6": "net6"
+ },
+ "net_map_issues": [],
+ "opaque_id": "nsx016",
+ "path": "circuit-level/xschem/aux-amp/amp_gm_boost.sch",
+ "pdk": "sky130",
+ "ports": [
+  {
+   "direction": "in",
+   "name": "VDD",
+   "role": "supply"
+  },
+  {
+   "direction": "out",
+   "name": "VO",
+   "role": "signal"
+  },
+  {
+   "direction": "in",
+   "name": "VI_N",
+   "role": "signal"
+  },
+  {
+   "direction": "in",
+   "name": "VI_P",
+   "role": "signal"
+  },
+  {
+   "direction": "in",
+   "name": "VBIAS_P",
+   "role": "signal"
+  },
+  {
+   "direction": "in",
+   "name": "VCASC_P",
+   "role": "signal"
+  },
+  {
+   "direction": "in",
+   "name": "VCASC_N",
+   "role": "signal"
+  },
+  {
+   "direction": "in",
+   "name": "VBIAS_N",
+   "role": "signal"
+  },
+  {
+   "direction": "in",
+   "name": "VSS",
+   "role": "ground"
+  }
+ ],
+ "rails_seen_by_framework": {
+  "VDD": "supply",
+  "VSS": "ground"
+ },
+ "repo": "iic-jku/SKY130_CT-DSM",
+ "roundtrip_issues": [],
+ "roundtrip_ok": true,
+ "sch": "/tmp/claude-0/r7/nsx_test/n2s_data/stage1/iic-jku__SKY130_CT-DSM/circuit-level/xschem/aux-amp/amp_gm_boost.sch",
+ "seed": 0,
+ "sha": "36f75a9bba309dfc8e43882e1b9e66a4e9083b5b",
+ "sim_netlist": "/tmp/claude-0/r7/nsx_test/n2s_data/netlists/sim/c_12230a75d461.spice",
+ "sim_sha256": "341d047923d60d3a6e2209dc399c7b34d0880f6aa4fb08eb8a111450a749a8c5",
+ "spice_ground_merge": [],
+ "sym_dirs": [
+  "/tmp/claude-0/r7/nsx_test/n2s_data/stage1/iic-jku__SKY130_CT-DSM/circuit-level/xschem/aux-amp",
+  "/tmp/claude-0/r7/nsx_test/n2s_data/stage1/iic-jku__SKY130_CT-DSM/circuit-level/xschem/aux-amp",
+  "/tmp/claude-0/r7/nsx_test/n2s_data/stage1/iic-jku__SKY130_CT-DSM"
+ ],
+ "tier": "M",
+ "unresolved_cells": []
+}

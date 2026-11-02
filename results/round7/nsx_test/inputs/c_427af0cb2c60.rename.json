@@ -1,0 +1,150 @@
+{
+ "condition": "raw",
+ "convert_report": {
+  "by_kind": {
+   "nmos": 9,
+   "pmos": 9
+  },
+  "control_blocks": 0,
+  "converted": 18,
+  "extra_pins": {},
+  "kept_x": [],
+  "ok": true,
+  "pdk": "sky130",
+  "pin_count_errors": [],
+  "unknown_models": []
+ },
+ "deck": "/tmp/claude-0/r7/nsx_test/inputs/c_427af0cb2c60.sp",
+ "deck_sha256": "6886c56c99444ab1bba757cbc04b1f10f9957170dbeb0b41591b2067f1e1cbe0",
+ "dev": {
+  "M1": "M18",
+  "M10": "M7",
+  "M11": "M12",
+  "M12": "M16",
+  "M13": "M2",
+  "M14": "M3",
+  "M15": "M4",
+  "M16": "M17",
+  "M17": "M14",
+  "M18": "M9",
+  "M2": "M5",
+  "M3": "M8",
+  "M4": "M6",
+  "M5": "M1",
+  "M6": "M11",
+  "M7": "M13",
+  "M8": "M15",
+  "M9": "M10"
+ },
+ "dev_converted": {
+  "M1": "M18",
+  "M10": "M7",
+  "M11": "M12",
+  "M12": "M16",
+  "M13": "M2",
+  "M14": "M3",
+  "M15": "M4",
+  "M16": "M17",
+  "M17": "M14",
+  "M18": "M9",
+  "M2": "M5",
+  "M3": "M8",
+  "M4": "M6",
+  "M5": "M1",
+  "M6": "M11",
+  "M7": "M13",
+  "M8": "M15",
+  "M9": "M10"
+ },
+ "diagnostic_workaround": null,
+ "id": "c_427af0cb2c60",
+ "ingest_ok": true,
+ "license": [
+  "Apache-2.0"
+ ],
+ "n_devices": 18,
+ "net": {
+  "VDPWR": "VDPWR",
+  "VDPWR1": "VDPWR1",
+  "VGND": "VGND",
+  "VOUT": "VOUT",
+  "VPRGNEG": "VPRGNEG",
+  "VPRGPOS": "VPRGPOS",
+  "neg_en": "neg_en",
+  "neg_en_b": "neg_en_b",
+  "neg_mid_b": "neg_mid_b",
+  "net1": "net1",
+  "net2": "net2",
+  "net3": "net3",
+  "pos_en": "pos_en",
+  "pos_en_b": "pos_en_b",
+  "pos_mid_b": "pos_mid_b",
+  "vintn": "vintn",
+  "vintp": "vintp"
+ },
+ "net_map_issues": [],
+ "opaque_id": "nsx050",
+ "path": "xschem/vprog_controller.sch",
+ "pdk": "sky130",
+ "ports": [
+  {
+   "direction": "in",
+   "name": "pos_en",
+   "role": "signal"
+  },
+  {
+   "direction": "in",
+   "name": "neg_en",
+   "role": "signal"
+  },
+  {
+   "direction": "out",
+   "name": "VOUT",
+   "role": "signal"
+  },
+  {
+   "direction": "inout",
+   "name": "VDPWR",
+   "role": "signal"
+  },
+  {
+   "direction": "inout",
+   "name": "VGND",
+   "role": "ground"
+  },
+  {
+   "direction": "inout",
+   "name": "VPRGPOS",
+   "role": "signal"
+  },
+  {
+   "direction": "inout",
+   "name": "VPRGNEG",
+   "role": "signal"
+  },
+  {
+   "direction": "inout",
+   "name": "VDPWR1",
+   "role": "signal"
+  }
+ ],
+ "rails_seen_by_framework": {
+  "VGND": "ground"
+ },
+ "repo": "urish/tt10-sonos-flash-party",
+ "roundtrip_issues": [],
+ "roundtrip_ok": true,
+ "sch": "/tmp/claude-0/r7/nsx_test/n2s_data/stage1/urish__tt10-sonos-flash-party/xschem/vprog_controller.sch",
+ "seed": 0,
+ "sha": "3544726219ae4fa892aa1ae136ef807201ea5e6f",
+ "sim_netlist": "/tmp/claude-0/r7/nsx_test/n2s_data/netlists/sim/c_427af0cb2c60.spice",
+ "sim_sha256": "a3d04dfc2119345283399d6c0101855491d9703f8fb5dea934b9754864c3dd0b",
+ "spice_ground_merge": [],
+ "sym_dirs": [
+  "/tmp/claude-0/r7/nsx_test/n2s_data/stage1/urish__tt10-sonos-flash-party/xschem",
+  "/tmp/claude-0/r7/nsx_test/n2s_data/stage1/urish__tt10-sonos-flash-party/xschem",
+  "/tmp/claude-0/r7/nsx_test/n2s_data/stage1/urish__tt10-sonos-flash-party"
+ ],
+ "tier": "M",
+ "unresolved_cells": []
+}

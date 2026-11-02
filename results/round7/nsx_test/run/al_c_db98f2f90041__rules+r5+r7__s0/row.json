@@ -1,0 +1,227 @@
+{
+ "id": "al_c_db98f2f90041",
+ "n": 15,
+ "tier": "M",
+ "method": "rules+r5+r7",
+ "mix": "round4-designer",
+ "arm": "rules+r5+r7",
+ "seed_block": 0,
+ "n_stages": 2,
+ "J": 2,
+ "Jp": 2,
+ "G_nr": 0,
+ "X": 2,
+ "Lw": 0,
+ "B": 45,
+ "WL": 6700.0,
+ "area": 555900,
+ "hard": 0,
+ "K": 2,
+ "S": 18.2559,
+ "verified": true,
+ "rung": 0,
+ "draw_hash": "fe1380d6238924ec",
+ "label_rollbacks": [],
+ "arr_source": "zsrc",
+ "arr_key": "92a98d1e63fcdd12",
+ "n_blocks": 2,
+ "stage": "move",
+ "pl_hash": "8afca840a45c7693",
+ "labels": [],
+ "n_arr": 11,
+ "n_eval": 24,
+ "n_leafsets": 8,
+ "n_leafspecs": 18,
+ "det_sum": 39.947,
+ "det_max": 2.644,
+ "t_eval_sum": 62.87,
+ "n_computed_engine": 24,
+ "tie_fired": false,
+ "n_tied": 0,
+ "n_tie_set": null,
+ "dir_mirrored": true,
+ "dir_ok": true,
+ "n_refill_dup": 0,
+ "direction_normalization_report": {
+  "requested": true,
+  "applied": true,
+  "electrical_verified": true,
+  "before": {
+   "visual_severe": 0,
+   "visual_warnings": 0,
+   "visual_details": []
+  },
+  "after": {
+   "visual_severe": 0,
+   "visual_warnings": 0,
+   "visual_details": []
+  },
+  "regressions": [],
+  "before_sha256": "10deb4c81d3c29f98ef0bb2c88a9b0f6fb4c2fb7194ca14a8aef0707c7e0a59f",
+  "after_sha256": "656bfebd9b273b0e99811bb15f89427e7feb87684f2f7f89c4de69b88f06d901",
+  "reason": "accepted"
+ },
+ "n_refill_short": 0,
+ "n_dup_eval": 0,
+ "pairs_hard_hash": "76f2a1975e79",
+ "pairs_soft_hash": "2ddfb92296a3",
+ "n_soft_edits": 0,
+ "t_first_verified": 2.739,
+ "constructive_leaves": 0,
+ "body_tie_final": {
+  "applied": true,
+  "n_body_tied": 7,
+  "rung": 0
+ },
+ "unique_target": 24,
+ "n_unique": 24,
+ "budget_status": "target_reached",
+ "n_attempts": 50,
+ "selected_idx": 9,
+ "selected_source": "move:swap",
+ "wall": 100.238,
+ "DCO": {
+  "X": 2,
+  "Lw_sig": 0,
+  "pair_miss": 0,
+  "axis_excess": 0,
+  "side_miss": 0,
+  "rel_miss": 0,
+  "label_wired": 0,
+  "B": 45,
+  "aspect": 0.49376947040498465,
+  "flow_miss": 0,
+  "aspect_raw": 2.994,
+  "DCO": 4.7438,
+  "details": {
+   "signal_labels": [],
+   "wired_label_nets": [],
+   "unmirrored_pairs": [],
+   "split_axes": [],
+   "side_violations": [],
+   "relation_violations": [],
+   "reference_violations": []
+  }
+ },
+ "intent_source": "rules",
+ "compile_report": {
+  "n_blocks": 2,
+  "unclaimed_stages": [],
+  "dropped_relations": [],
+  "arrangements": [
+   "intent_flat"
+  ],
+  "pair_adds": [],
+  "labels": [],
+  "direction_source": "zsrc"
+ },
+ "n_intent_unique": 0,
+ "block_report": [],
+ "cid": "al_c_db98f2f90041",
+ "seed": 0,
+ "wall_job": 100.41,
+ "intent": {
+  "aspect_glyph": true,
+  "axis_groups": [
+   [
+    "S1"
+   ]
+  ],
+  "axis_per_pair": true,
+  "bias_nets": [],
+  "ends_free": false,
+  "flow_rtl": [],
+  "function": "",
+  "ground": [
+   "VSS"
+  ],
+  "groups": [
+   {
+    "devices": [
+     "M3",
+     "MD8",
+     "MD7",
+     "MD11",
+     "MD3",
+     "MD4",
+     "MD5",
+     "MD10",
+     "MD6",
+     "MD2",
+     "MD1",
+     "MD9",
+     "M2",
+     "MD12"
+    ],
+    "id": "S1",
+    "name": "input"
+   },
+   {
+    "devices": [
+     "M1"
+    ],
+    "id": "S2",
+    "name": "aux"
+   }
+  ],
+  "label_nets": [],
+  "pair_axis": "vertical",
+  "pairs": [
+   [
+    "MD10",
+    "MD11"
+   ],
+   [
+    "MD2",
+    "MD4"
+   ],
+   [
+    "MD5",
+    "MD7"
+   ],
+   [
+    "MD6",
+    "MD9"
+   ]
+  ],
+  "port_roles": {
+   "VDIG": "signal_out",
+   "VSS": "ground",
+   "Vg": "signal_out",
+   "Vs": "other"
+  },
+  "port_sides": {
+   "VDIG": "right",
+   "Vg": "right"
+  },
+  "quads": [],
+  "references": [],
+  "relations": [],
+  "repairs": [],
+  "source": "rules",
+  "split_nets": [],
+  "stacks": [
+   [
+    "MD2",
+    "MD6"
+   ],
+   [
+    "MD5",
+    "MD10"
+   ],
+   [
+    "MD4",
+    "MD9"
+   ],
+   [
+    "MD3",
+    "MD1"
+   ],
+   [
+    "MD7",
+    "MD11"
+   ]
+  ],
+  "supply": []
+ }
+}
