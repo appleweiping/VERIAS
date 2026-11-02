@@ -113,7 +113,9 @@ def main():
     ap.add_argument("--list", default=str(R.P0_LIST))
     ap.add_argument("--nsx", default=str(R.NSX))
     a = ap.parse_args()
-    if Path(a.list).resolve() != R.P0_LIST.resolve():
+    sample_mode = bool(R.sample_cells())     # round 7: after the draw, the frame list for the sampled cells
+    allowed = {R.P0_LIST.resolve()} | ({(R.LOCK / "candidates.json").resolve()} if sample_mode else set())
+    if Path(a.list).resolve() not in allowed:
         raise SystemExit("refused: only the NSX-dev pool list (nsx_dev_pool.json) may be mirrored (blinding rule)")
     ids = R.parse_ids(a.ids)
     cells = R.require_p0(ids)

@@ -112,9 +112,55 @@ def _frame_keys():
     return ids, files, shas, tops
 
 
+SAMPLE_ENV = "N2S_R7_SAMPLE"
+
+
+def sample_manifest():
+    """Round 7 generality test (refine-logs/round7/GENERALITY_PROTOCOL.md): after the draw, the cells of the drawn
+    sample may be processed. The manifest (written by scripts/r7_nsx/draw_r7.py) is named by $N2S_R7_SAMPLE and
+    accepted only if the freeze tag it names exists and points at the freeze commit it records, and its
+    candidates_sha256 equals the locked list's hash. Returns the manifest, or None (no sample mode)."""
+    import subprocess
+    path = os.environ.get(SAMPLE_ENV)
+    if not path:
+        return None
+    m = json.loads(Path(path).read_text(encoding="utf-8"))
+    tag, commit = m.get("freeze_tag"), m.get("freeze_commit")
+    got = subprocess.run(["git", "rev-list", "-n", "1", str(tag)], cwd=ROOT, capture_output=True, text=True)
+    if got.returncode != 0 or got.stdout.strip() != commit:
+        raise SystemExit(f"sample manifest refused: freeze tag {tag!r} missing or not at {commit}")
+    cand = LOCK / "candidates.json"
+    if hashlib.sha256(cand.read_bytes()).hexdigest() != m.get("candidates_sha256"):
+        raise SystemExit("sample manifest refused: candidates.json does not match its candidates_sha256")
+    return m
+
+
+def sample_cells() -> dict:
+    """{id: candidates.json record} for the cells of the accepted sample manifest ({} outside sample mode)."""
+    m = sample_manifest()
+    if m is None:
+        return {}
+    want = {c["id"] for c in m.get("sample", [])}
+    recs = {c["id"]: c for c in load_json(LOCK / "candidates.json")["candidates"] if c["id"] in want}
+    missing = want - set(recs)
+    if missing:
+        raise SystemExit(f"sample manifest refused: {len(missing)} sampled id(s) are not frame candidates")
+    return recs
+
+
 def blinding_refusal(ids) -> dict:
     """{id: reason} for every requested id the blinding rule refuses (empty dict: all allowed). Never names a listed
-    cell other than the requested id itself."""
+    cell other than the requested id itself. In sample mode (an accepted $N2S_R7_SAMPLE manifest, after the draw) the
+    sampled cells are allowed too."""
+    samp = sample_cells()
+    if samp:
+        rest = [i for i in ids if i not in samp]
+        return blinding_refusal_p0(rest) if rest else {}
+    return blinding_refusal_p0(ids)
+
+
+def blinding_refusal_p0(ids) -> dict:
+    """The P0-only rule (before the draw)."""
     p0 = p0_cells()
     listed_ids, listed_files, listed_shas, listed_tops = _frame_keys()
     out = {}
@@ -146,8 +192,8 @@ def require_p0(ids) -> dict:
     if bad:
         raise SystemExit(f"refused (blinding rule): {len(bad)} id(s): " +
                          "; ".join(f"{i}: {why}" for i, why in bad.items()))
-    p0 = p0_cells()
-    return {i: p0[i] for i in ids}
+    recs = {**p0_cells(), **sample_cells()}        # sample cells only in sample mode (after the draw)
+    return {i: recs[i] for i in ids}
 
 
 def parse_ids(s) -> list:

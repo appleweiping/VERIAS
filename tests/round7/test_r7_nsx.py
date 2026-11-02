@@ -219,3 +219,22 @@ def test_check_craw_finds_conversion_errors():
            deck.replace("*.opin vout", "*.ipin vout")]                          # port direction
     for b in bad:
         assert not check_input(ren, b, sim)["ok"], b
+
+
+def test_sample_mode_needs_the_freeze_tag(tmp_path, monkeypatch):
+    """Round 7: the drawn sample's cells are allowed only with a manifest whose freeze tag exists at its commit."""
+    import json
+    import pytest
+    sys_path = str(ROOT / "scripts" / "r7_nsx")
+    import sys
+    if sys_path not in sys.path:
+        sys.path.insert(0, sys_path)
+    import r7common as R
+    man = tmp_path / "sample.json"
+    man.write_text(json.dumps({"freeze_tag": "r7-no-such-tag", "freeze_commit": "0" * 40,
+                               "candidates_sha256": "x", "sample": [{"id": "c_000000000000"}]}))
+    monkeypatch.setenv(R.SAMPLE_ENV, str(man))
+    with pytest.raises(SystemExit):
+        R.sample_cells()
+    monkeypatch.delenv(R.SAMPLE_ENV)
+    assert R.sample_cells() == {}
