@@ -249,6 +249,33 @@ def main():
             diag = {"workaround": "passive .model cards (to_primitive_spice wrapped at run time)",
                     "frozen_path_reject": rej["reason"], "cards": item["convert_report"].get("diag_passive_cards")}
             print(f"{cid}: DIAGNOSTIC input with {diag['cards']}")
+        if not item.get("ingest_ok"):
+            # round 7 (generality test): the frozen loader's own verdict (unknown device models, unresolved sub-cells,
+            # no devices) is an ingest failure of the cell: no deck is written, the framework never sees a black box
+            why = {"unknown_models": item["convert_report"].get("unknown_models"),
+                   "unresolved_cells": item.get("unresolved_cells"),
+                   "pin_count_errors": item["convert_report"].get("pin_count_errors")}
+            print(f"{cid}: INGEST FAILED (frozen loader: ingest_ok=False) {why}")
+            summary.append({"id": cid, "ok": False, "ingest_ok": False, "reject": why})
+            continue
+        try:
+            rec, line, srec = one_cell(a, out, cid, cell, item, diag)
+        except Exception as e:  # noqa: BLE001 - one cell's failure is that cell's ingest failure (intention to treat)
+            (out / f"{cid}.sp").unlink(missing_ok=True)
+            print(f"{cid}: INGEST FAILED ({type(e).__name__}: {str(e)[:300]})")
+            summary.append({"id": cid, "ok": False, "error": f"{type(e).__name__}: {str(e)[:300]}"})
+            continue
+        (out / f"{cid}.rename.json").write_text(json.dumps(rec, indent=1, sort_keys=True) + "\n", encoding="utf-8")
+        summary.append(srec)
+        print(line, flush=True)
+    (out / "INPUTS.json").write_text(json.dumps(summary, indent=1) + "\n", encoding="utf-8")
+
+
+def one_cell(a, out, cid, cell, item, diag):
+    """The C-raw deck of one ingested cell, its rename map and round-trip check."""
+    import n2s.datasets as D
+    from run_align_deepseek import load_item
+    if True:
         cr = D.make_condition(item, "raw", seed=a.seed)
         c = cr["circuit"]
         ports = list(cr["top_ports"])
@@ -287,14 +314,13 @@ def main():
                "sch": item["sch_path"], "sym_dirs": item["sym_dirs"],
                "deck": str(deck), "deck_sha256": hashlib.sha256(text.encode()).hexdigest(),
                "n_devices": len(c.devices), "roundtrip_issues": rt, "roundtrip_ok": not rt}
-        (out / f"{cid}.rename.json").write_text(json.dumps(rec, indent=1, sort_keys=True) + "\n", encoding="utf-8")
-        summary.append({"id": cid, "ok": not rt, "diagnostic_workaround": bool(diag), "n_devices": len(c.devices),
-                        "ports": [p.name for p in ports], "roundtrip_issues": rt,
-                        "ingest_ok": item.get("ingest_ok"), "extra_pins": item["convert_report"].get("extra_pins")})
-        print(f"{cid} ({cell['pdk']}, {cell['tier']}, {len(c.devices)} devices, ports {[p.name for p in ports]}): "
-              f"ingest_ok={item.get('ingest_ok')} round-trip {'ok' if not rt else 'ISSUES ' + str(rt[:4])}; "
-              f"rails seen {rec['rails_seen_by_framework']}", flush=True)
-    (out / "INPUTS.json").write_text(json.dumps(summary, indent=1) + "\n", encoding="utf-8")
+        srec = {"id": cid, "ok": not rt, "diagnostic_workaround": bool(diag), "n_devices": len(c.devices),
+                "ports": [p.name for p in ports], "roundtrip_issues": rt,
+                "ingest_ok": item.get("ingest_ok"), "extra_pins": item["convert_report"].get("extra_pins")}
+        line = (f"{cid} ({cell['pdk']}, {cell['tier']}, {len(c.devices)} devices, ports {[p.name for p in ports]}): "
+                f"ingest_ok={item.get('ingest_ok')} round-trip {'ok' if not rt else 'ISSUES ' + str(rt[:4])}; "
+                f"rails seen {rec['rails_seen_by_framework']}")
+        return rec, line, srec
 
 
 if __name__ == "__main__":
