@@ -73,3 +73,29 @@ Failures and defects are diagnosed by cause and fixed by general rules (never pe
 on all 55 ALIGN pairs AND the sampled cells. The fixed framework is then re-run on the sample (labelled "after fixes")
 and confirmed on a second, fresh sample: the same rules applied to the remaining frame cells with a new beacon round
 after the push of the fixed framework (`r7-generality-freeze-2`).
+
+## 7. Implementation details fixed before the freeze (2026-11-02)
+
+- One command runs §4.1-4.4 and 4.6 on the drawn sample: `scripts/r7_nsx/run_sample.sh <manifest> <dir> 3` (README
+  "The one-shot run"), in the ALIGN gates' solver environment (refused otherwise), 3 runner processes on the
+  container's 4 cores. The 1800 s timeout is enforced per cell (one runner per cell under `timeout`, exit codes in
+  `logs/run_rc.txt`). The framework's own search budget is 900 s of wall time per cell
+  (`results/round3b_final/formal_v4/manifest.json`); a cell that reaches it (`budget_status: time_limit`) returns the
+  best verified drawing found so far, so its result can depend on machine load - such cells are listed.
+- §4.5, visual review: `scripts/r7_nsx/review_tiles.py` renders every drawing (full view plus overlapping zoom tiles
+  at 1.6 px per drawing unit) and the designer's drawing. Two reviewer agents (A, B; separate workflows, neither sees
+  the other's output; cells in batches of 5, B in reverse order) open every image of every cell and list the
+  defects of OUR drawing. Severe: two symbols overlap; text overlaps text, a symbol or a wire so that it cannot be
+  read; a wire runs through a symbol body; text cut off or unreadable in the zoom tiles; a pin or wire end visibly
+  left unconnected, or a floating rail / ground glyph. Minor: a net drawn as labels where a short wire would be
+  clearer; crossings that make a path hard to follow; long detours or crowding; odd orientation; internal-looking
+  text (e.g. `n2s_b=...`, a PDK resistor's body net). Arrangement differences from the designer's drawing are not
+  defects (one sentence per cell). Every severe claim is then checked against its image by a verifier agent
+  (confirmed / refuted, or downgraded to minor). Reported: per cell the confirmed severe defects, the minor ones,
+  and the two reviewers' readability grades (1-5).
+- Development on NSX-dev P0 only, before the freeze: the generality fixes P1-P8 and the follow-up (REVIEW_4 G1-G7),
+  and the hierarchical-cell fixes found on the four hierarchical P0 cells (bootstrap switch, inverter_top, switch
+  array, bandgap): pragma-restored hierarchical paths (reader), sub-cell pin comments read as ports, defined
+  subcircuit names that read like expressions, PDK passive body nets through sub-cell pins (framework, commits
+  3788988 and 1294768, ALIGN gate g7), and the evaluation scripts' sub-cell handling (C-raw check, rename map,
+  reference annotation, ngspice name match, BJT lines).
