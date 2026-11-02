@@ -79,3 +79,21 @@ not even the all-label fallback).
 Checker limits found (no drawing at fault): the C-raw check does not evaluate sub-cell parameter expressions
 (`l=L_N/2` vs the framework's 10 um, c_c078c83bf9f4, connectivity reported NO); the ngspice control mutant "swap
 drain / source" of a latch moved the bistable DC operating point (c_00d9dfa3546b, the drawing itself equivalent).
+
+## 5. After the one-shot run (protocol §6; separately labelled, the one-shot numbers above stand)
+
+### 5.1 Fixes by cause (general rules; each first confirmed on the cells that showed the cause)
+
+| # | cause (one-shot cells) | fix | single-cell re-run after the fix |
+|---|---|---|---|
+| F1 | a MOS drawn with drain / source exchanged left `ad/as`, `pd/ps`, `nrd/nrs` on the drawn roles (6 sky130 cells: every candidate unverified) | `n2s.realize.swap_ds_attrs`: the per-terminal parameters travel with their terminal (as `n2s.semantics` intends) | c_59777bbdab4e: 24/24 candidates verified at rung 0; certified, name-bound, ngspice 18/18, C-raw ok |
+| F2 | an unresolved multiplicity (`m=M_P`) got the counting fallback 1 as its value on the input side only (1 cell) | flatten: an unresolved m stays unresolved | c_de85829562a7: certified, name-bound, ngspice 17/17, C-raw ok |
+| F3 | a bus pin list `ctl[15],...,ctl[0]` read as one port (1 cell, Netgen PIN_MISMATCH) | `n2s.datasets.spice_ports` splits bus lists | c_7072a47e4098: certified, name-bound, ngspice 18/18, C-raw ok |
+| F3' | the name-binding check read only the first line of the drawn cell's `.subckt` (1 cell) | `scripts/r4_native_lvs.name_bound` joins continuation lines (checker) | c_39862f957bc0: name-bound, ngspice 18/18, C-raw ok |
+| F4 | a net declared as several pins (`nCLK nCLK nCLK`, `GND GND`) kept as repeated ports (2 cells, ngspice port lists differ) | `spice_ports`: one port per net | c_a55f6cb6e93d, c_38cb3f49a61c: certified, name-bound, ngspice 18/18, C-raw ok |
+| F5 | IHP RF devices `rfnmos` / `rfcmim` unknown to the PDK converter (2 cells not ingested) | PDK registry aliases (rfnmos, rfpmos -> MOS; rfcmim -> capacitor with body) | c_435b7018b84e, c_a277ddafe7e2: ingested, certified, name-bound, ngspice 18/18, C-raw ok |
+| F6 | the C-raw check did not evaluate sub-cell parameter expressions, read ports differently from the loader and compared bus ports in the wrong spelling (checker only) | `check_craw`: expression evaluation, the loader's port rule, xschem spelling | c_c078c83bf9f4 C-raw ok |
+
+Not fixed (not framework faults): 3 cells need a repository Tcl hook to be netlisted (the pipeline never runs
+repository code), 1 cell's netlist references sub-cells it does not define, 1 cell's netlist line is malformed by
+the designer's own quoting. They stay ingest failures in every count.
