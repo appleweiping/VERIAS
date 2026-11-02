@@ -222,7 +222,8 @@ def parse(text: str) -> dict:
         devs = {inst.get(k, k): dict(v, pins=[rn(n) for n in v["pins"]]) for k, v in devs.items()}
         P["top"]["ports"] = [rn(p) for p in P["top"]["ports"]]
         P["top"]["dirs"] = {rn(p): d for p, d in P["top"]["dirs"].items()}
-    return {"devices": devs, "ports": P["top"]["ports"], "dirs": P["top"]["dirs"]}
+    # round 7 (generality): a net the designer declared as several pins (nCLK nCLK nCLK) is one port
+    return {"devices": devs, "ports": list(dict.fromkeys(P["top"]["ports"])), "dirs": P["top"]["dirs"]}
 
 
 def spice_net(n: str) -> str:
