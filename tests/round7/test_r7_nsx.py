@@ -328,3 +328,30 @@ def test_check_craw_binds_bjt_pins_by_position():
     draw = ".subckt top a b c\nQ1 a b c pnpMPA a=1\n.ends\n"
     r = K.check_drawing(ren, sim, draw, draw)
     assert r.get("connectivity_ok") is not False and not any("body" in i for i in r.get("issues", []))
+
+
+def test_draw_deadline_skips_routed_rungs(monkeypatch):
+    """Round 7 (generality): past the search budget (ctx._draw_deadline) an attempt in progress skips its remaining
+    routed rungs and draws the all-label fallback; without a deadline the whole ladder runs as before."""
+    import types
+    import n2s.realize as Rz
+    import probe.m3.drawing as Dr
+    calls = []
+
+    class S:
+        def __init__(self, lab):
+            self.meta, self.lab = {}, lab
+
+    def fake_realize(c, pl, st, label_nets=(), pitch=None, rail_labels=False, **kw):
+        calls.append(pitch)
+        return S(label_nets)
+    monkeypatch.setattr(Rz, "realize", fake_realize)
+    monkeypatch.setattr(Dr, "verify", lambda ctx, sch, gate: (len(sch.lab) > 1, "t"))   # only all-label verifies
+    mk = lambda dl: types.SimpleNamespace(c=types.SimpleNamespace(nets=lambda: ["a", "b", "vdd"]), st=None,  # noqa: E731
+                                          rm=types.SimpleNamespace(supply=["vdd"], ground=["gnd"]), _draw_deadline=dl)
+    sch, rung, ok, _ = Dr.draw(mk(0.0), None, frozenset(), None)
+    assert ok and rung == len(Dr.PITCH_LADDER) and len(calls) == 2 and sch.meta.get("deadline_skip")
+    calls.clear()
+    sch, rung, ok, _ = Dr.draw(mk(None), None, frozenset(), None)
+    assert ok and rung == len(Dr.PITCH_LADDER) and len(calls) == len(Dr.PITCH_LADDER) + 1
+    assert not sch.meta.get("deadline_skip")

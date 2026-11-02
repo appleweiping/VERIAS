@@ -12,6 +12,8 @@
 """
 from __future__ import annotations
 
+import time
+
 import contextlib
 import hashlib
 import math
@@ -145,11 +147,23 @@ def draw(ctx, pl, labels=frozenset(), cfg=None):
         # convention: every drawing that verifies without the tie stays as it was (the ALIGN mixer's dummies)
         if getattr(cfg, "ds_rail", False) and has_ds_rail(ctx):
             ds_kw = {**realize_kw, "cfg": ecfg.replace(representation={**rep, "ds_rail": True})}
+    # round 7 (generality): the search's own time budget also bounds an attempt in progress. Past ctx._draw_deadline
+    # (set by the designer search: start + its time budget), the remaining routed rungs are skipped and the
+    # all-label fallback is drawn: one large drawing whose rungs all fail to route (a 42-transistor switch array: ten
+    # full routings) cannot run the job past its budget. No ALIGN job reaches the budget (slowest about half of it).
+    deadline = getattr(ctx, "_draw_deadline", None)
+    if deadline is not None:                    # and a rung in progress stops its rip-up rounds (n2s.route.route_all)
+        route_kw["deadline"] = deadline
+
+    def late():
+        return deadline is not None and time.perf_counter() > deadline
     with rail_context(ctx.rm.supply, ctx.rm.ground), _patched(cfg):
         ladder = PITCH_LADDER[:1] if getattr(cfg, "rung0", False) else PITCH_LADDER
         sch = text = None
         had_bus = []                                          # round 7: which ladder drawings had a rail bus
         for k, pitch in enumerate(ladder):
+            if k > 0 and late():
+                break
             sch = realize(ctx.c, pl, ctx.st, label_nets=set(labels), pitch=pitch, route_kw=route_kw, **realize_kw)
             if getattr(cfg, "production", False):
                 sch.meta.update(writer="object", profile="r3")
@@ -165,8 +179,9 @@ def draw(ctx, pl, labels=frozenset(), cfg=None):
                     return sch_t, k, True, text_t
         if getattr(cfg, "rung0", False):
             return sch, 0, False, text
-        found = _rail_rungs(ctx, pl, labels, cfg, gate, route_kw, realize_kw, had_bus)    # round 7 (rails-fallback)
-        if found is not None:
+        skipped = late()
+        found = None if skipped else _rail_rungs(ctx, pl, labels, cfg, gate, route_kw, realize_kw, had_bus)
+        if found is not None:                                                     # round 7 (rails-fallback)
             return found
         all_nets = {n for n in ctx.c.nets() if not (is_ground(n) or is_supply(n))}
         last = (sch, text)
@@ -175,6 +190,8 @@ def draw(ctx, pl, labels=frozenset(), cfg=None):
                            route_kw=route_kw, **realize_kw)
             if getattr(cfg, "production", False):
                 sch2.meta.update(writer="object", profile="r3")
+            if skipped:
+                sch2.meta["deadline_skip"] = True                  # round 7: routed rungs skipped past the budget
             ok, text2 = verify(ctx, sch2, gate)
             if ok:
                 return sch2, len(PITCH_LADDER) + k, True, text2

@@ -681,6 +681,8 @@ def run_designer_method(ctx, cfg, intent, *, budget=None, tag="designer", contro
     pool = DesignerPool(ctx, cfg, Evaluator(), tag, budget, intent, comp["direction"], progress)
     pool.selection = selection
     pool.conventions = conventions
+    # round 7 (generality): the budget also bounds a drawing in progress (probe.m3.drawing.draw)
+    ctx._draw_deadline = pool.t0 + budget.max_seconds
     zs = H.decorate(ctx.z.ZS, ctx, ctx.side_fn)
     _arr_attempt(pool, zs, ctx.pairs0, ctx.seed_block, "zsrc")
     if pool.can_attempt():
@@ -724,6 +726,8 @@ def run_designer_method(ctx, cfg, intent, *, budget=None, tag="designer", contro
         raise RuntimeError("Designer search produced no routed candidates: " + str(pool.stop_reason))
     if conventions == "r5":
         _block_final(pool, ctx)
+    # round 7: the deadline stays for the body-tie redraw of the chosen placement (bodyfinal): past the budget it tries
+    # rung 0 and the all-label fallback only, and replaces the chosen drawing only at no higher rung (as always)
     pool.can_attempt()
     chosen = pool.select_designer()
     sch, mirrored, norm_ok = chosen.ev.sch, False, True

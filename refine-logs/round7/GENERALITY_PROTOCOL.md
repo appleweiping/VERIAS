@@ -98,4 +98,9 @@ after the push of the fixed framework (`r7-generality-freeze-2`).
   array, bandgap): pragma-restored hierarchical paths (reader), sub-cell pin comments read as ports, defined
   subcircuit names that read like expressions, PDK passive body nets through sub-cell pins (framework, commits
   3788988 and 1294768, ALIGN gate g7), and the evaluation scripts' sub-cell handling (C-raw check, rename map,
-  reference annotation, ngspice name match, BJT lines).
+  reference annotation, ngspice name match, BJT lines); BJT support in the ngspice check (the bandgap: UNSUPPORTED
+  -> equivalent); the search's 900 s budget also bounds a drawing in progress (a 42-transistor switch array timed
+  out at 1800 s: one candidate's ten failing routed rungs; past the budget the remaining routed rungs and rip-up
+  rounds are skipped and the all-label fallback is drawn; no ALIGN job reaches the budget). An input-side check of
+  all 101 usable P0 cells (mirror, netlist, ingest, reference, C-raw) ran before the freeze: 97 ingested, all 97
+  C-raw checks pass, 95 references accepted.
