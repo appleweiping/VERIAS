@@ -238,3 +238,46 @@ def test_sample_mode_needs_the_freeze_tag(tmp_path, monkeypatch):
         R.sample_cells()
     monkeypatch.delenv(R.SAMPLE_ENV)
     assert R.sample_cells() == {}
+
+
+# ------------------------------------------------------------------ round 7: hierarchical cells (found before the freeze)
+def test_pragma_restored_hierarchical_path():
+    """A flattened hierarchical device restored from a '*n2s:map' pragma keeps the path ('x1', 'M2'), so every writer
+    and checker spells it as the deck does ('M.x1.M2'), not 'Mx1/M2' (reader: _flatten_r3 leaf)."""
+    import sys
+    sys.path[:0] = [str(ROOT / "src")]
+    from n2s.eda import names as N
+    from n2s.netlist import parse_top
+    deck = ("* top\n*n2s:version 1\n*n2s:map inst M.x1.M2 x1/M2\n.model nch nmos\n"
+            ".subckt top a b vss\nM.x1.M2 a b vss vss nch w=1u l=1u\nM3 b a vss vss nch w=1u l=1u\n.ends top\n.end\n")
+    c = parse_top(deck, "t", profile="r3", title=False)
+    by = {d.name: d for d in c.devices}
+    assert by["x1/M2"].path == ("x1", "M2") and by["M3"].path == ("M3",)
+    nm = N.build_map(c, "xschem")
+    assert nm.inst["x1/M2"] == "M.x1.M2" and nm.inst["M3"] == "M3"
+
+
+def test_check_craw_flattens_designer_hierarchy():
+    import check_craw as K
+    text = ("**.subckt top vdd vi vo gnd\n*.ipin vi\n*.opin vo\nXM5 vo vi gnd gnd nm w=3u\n"
+            "x1 vdd vi vo gnd inv\n**.ends\n.subckt inv vdd vi vo gnd\n*.ipin vo\nXM5 vo vi vdd vdd pm w=800n\n"
+            "XM7 vo vi n1 gnd nm w=400n\n.ends\n.end\n")
+    P = K.parse(text)
+    assert P["devices"]["XM5"]["model"] == "nm" and P["devices"]["x1/XM5"]["model"] == "pm"
+    assert P["devices"]["x1/XM7"]["pins"] == ["vo", "vi", "x1/n1", "gnd"]
+    assert P["ports"] == ["vdd", "vi", "vo", "gnd"] and P["dirs"] == {"vi": "in", "vo": "out"}
+    assert K.designer_instance(P["devices"], "x1/M5") == "x1/XM5"
+    assert K.craw_name({"x1/m5_": "x1/M5_"}, "M.x1.M5_") == "x1/M5_"
+    d = K.parse("*n2s:map inst M.x1.M5_ x1/M5_\n.subckt top a\nM.x1.M5_ a a a a nm\n.ends top\n")
+    assert list(d["devices"]) == ["x1/M5_"]
+
+
+def test_ngspice_match_keeps_letter_of_flattened_names():
+    import r6_ngspice_check as G
+
+    class P:
+        def __init__(self, n):
+            self.name = n
+    a = [P("m.x1.m5_"), P("m3")]
+    b = [P("m.x1.m5_"), P("m3")]
+    assert G.match_devices(a, b) == {"m.x1.m5_": "m.x1.m5_", "m3": "m3"}

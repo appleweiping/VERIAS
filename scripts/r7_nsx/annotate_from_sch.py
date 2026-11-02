@@ -196,6 +196,18 @@ def annotate(cid: str, nsx: Path) -> dict:
     craw_of = {}
     for craw, dn in ren["dev"].items():
         craw_of.setdefault(dn, craw)
+    # round 7 (hierarchical cells): a sub-cell instance the designer draws as one symbol ('x1') stands for the C-raw
+    # devices flattened under it ('x1/M5_'); it is named by their common C-raw instance path, which the metric
+    # (n2s.designer_fidelity: ref.subckts, net_devices_from_netlist) maps every flattened child to
+    sub_of = {}
+    for craw, dn in ren["dev"].items():
+        if "/" in dn and "/" in craw:
+            sub_of.setdefault(dn.split("/", 1)[0], set()).add(craw.split("/", 1)[0])
+
+    def ref_name(dn):
+        """C-raw name of a designer symbol: its device, or the instance path of the sub-cell it draws."""
+        subs = sub_of.get(dn) or set()
+        return craw_of.get(dn) or (next(iter(subs)) if len(subs) == 1 else None)
     netmap = ren["net"]
     dirs = list(ren["sym_dirs"]) + default_sym_dirs(str(nsx / "pdk"), XSCHEM_LIB)
     sch = read_sch(ren["sch"], dirs)
@@ -228,6 +240,9 @@ def annotate(cid: str, nsx: Path) -> dict:
             rec["gate_side"] = _side(p["g"][0] - c[0], p["g"][1] - c[1])
         if info["kind"] in MOS and "s" in p and "d" in p:
             rec["source_toward"] = _dir(p["s"][0] - p["d"][0], p["s"][1] - p["d"][1])
+        if rec["netlist_name"] is None and info["kind"] == "subckt" and ref_name(dn):
+            rec["netlist_name"] = ref_name(dn)
+            rec["netlist_devices"] = sorted(c for c, x in ren["dev"].items() if "/" in x and x.split("/", 1)[0] == dn)
         if rec["netlist_name"] is None:
             unmapped.append(dn)
             rec["netlist_name"] = _unmapped(dn)
@@ -268,7 +283,7 @@ def annotate(cid: str, nsx: Path) -> dict:
             a, b = pr
             k = 0 if axis == "vertical" else 1
             coord = round((cent[a][k] + cent[b][k]) / 2, 1)
-            groups.setdefault(coord, []).append([craw_of.get(a, _unmapped(a)), craw_of.get(b, _unmapped(b))])
+            groups.setdefault(coord, []).append([ref_name(a) or _unmapped(a), ref_name(b) or _unmapped(b)])
         for coord, prs in sorted(groups.items()):
             sym.append({"axis": axis, "coord": coord, "pairs": prs, "source": src})
     ann = {"circuit": cid, "image": str(nsx / "designer" / f"{cid}.png"), "netlist": ren["deck"],

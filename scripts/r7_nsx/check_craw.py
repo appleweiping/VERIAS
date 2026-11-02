@@ -52,55 +52,125 @@ def same_value(a, b) -> bool:
     return x is not None and y is not None and abs(x - y) <= 1e-12 * max(abs(x), abs(y), 1e-30)
 
 
-def parse(text: str) -> dict:
-    """{'devices': {name: {pins, model, params}}, 'ports': [...], 'dirs': {port: in|out|inout}} of a flat netlist
-    (xschem simulation or LVS mode, or a C-raw deck). X-lines: pins = tokens before the model word (the last token
-    before the first key=value); M-lines: 4 pins; R/C/L: 2 pins (+ model word); V/I: 2 pins."""
+def _device(s: str):
+    t = re.findall(r"(?:[^\s']+|'[^']*')+", s)
+    k = next((j for j, x in enumerate(t) if "=" in x), len(t))
+    pos, kv = t[1:k], t[k:]
+    params = {}
+    for x in kv:
+        a, _, b = x.partition("=")
+        params[a.lower()] = b
+    c0 = t[0][0].upper()
+    if c0 == "X":
+        pins, model = pos[:-1], pos[-1] if pos else None
+    elif c0 == "M":
+        pins, model = pos[:4], pos[4] if len(pos) > 4 else None
+    elif c0 in "RCL":
+        pins, model = pos[:2], pos[2] if len(pos) > 2 else None
+    else:
+        pins, model = pos[:2], " ".join(pos[2:]) or None
+    return t[0], {"pins": pins, "model": model, "params": params}
+
+
+def parse_cells(text: str) -> dict:
+    """Top cell and sub-cell definitions of a netlist. The first .subckt line (xschem's commented '**.subckt' of the
+    top, or a real one) opens the top cell; every later real '.subckt' line opens a definition until its '.ends'.
+    Port directions (*.ipin / *.opin / *.iopin / *.PININFO) are taken from the top cell only."""
     lines = []
     for ln in text.splitlines():
         if ln.startswith("+") and lines:
             lines[-1] += " " + ln[1:]
         else:
             lines.append(ln)
-    devs, ports, dirs = {}, [], {}
+    top = {"devices": {}, "ports": [], "dirs": {}}
+    cells, glob, cur, seen_top = {}, set(), None, False
     for ln in lines:
         s = ln.strip()
         if not s:
             continue
+        m = re.match(r"(?i)^\.global\s+(.*)$", s)
+        if m:
+            glob |= set(m.group(1).split())
+            continue
         m = re.match(r"^\*\.(ipin|opin|iopin)\s+(\S+)", s)
         if m:
-            dirs[m.group(2)] = {"ipin": "in", "opin": "out", "iopin": "inout"}[m.group(1)]
+            if cur is None:
+                top["dirs"][m.group(2)] = {"ipin": "in", "opin": "out", "iopin": "inout"}[m.group(1)]
             continue
         m = re.match(r"^\*\.PININFO\s+(.*)$", s, re.I)
         if m:
-            for tok in m.group(1).split():
-                n, _, d = tok.rpartition(":")
-                dirs.setdefault(n, {"I": "in", "O": "out", "B": "inout"}.get(d.upper(), d))
+            if cur is None:
+                for tok in m.group(1).split():
+                    n, _, d = tok.rpartition(":")
+                    top["dirs"].setdefault(n, {"I": "in", "O": "out", "B": "inout"}.get(d.upper(), d))
             continue
-        if re.match(r"(?i)^\*{0,2}\.subckt\s", s):
-            if not ports:
-                ports = s.split()[2:]
+        m = re.match(r"(?i)^(\*{0,2})\.subckt\s+(\S+)\s*(.*)$", s)
+        if m:
+            toks = m.group(3).split()
+            if not seen_top:
+                seen_top, cur = True, None
+                top["ports"] = [x for x in toks if "=" not in x]
+            elif not m.group(1):
+                cur = m.group(2).lower()
+                cells[cur] = {"pins": [x for x in toks if "=" not in x], "devices": {},
+                              "params": {a.lower(): b for a, _, b in (x.partition("=") for x in toks if "=" in x)}}
             continue
-        if s[0] in "*." or s.lower().startswith(".ends"):
+        if re.match(r"(?i)^\*{0,2}\.ends\b", s):
+            cur = None
             continue
-        t = re.findall(r"(?:[^\s']+|'[^']*')+", s)
-        k = next((j for j, x in enumerate(t) if "=" in x), len(t))
-        pos, kv = t[1:k], t[k:]
-        params = {}
-        for x in kv:
-            a, _, b = x.partition("=")
-            params[a.lower()] = b
-        c0 = t[0][0].upper()
-        if c0 == "X":
-            pins, model = pos[:-1], pos[-1] if pos else None
-        elif c0 == "M":
-            pins, model = pos[:4], pos[4] if len(pos) > 4 else None
-        elif c0 in "RCL":
-            pins, model = pos[:2], pos[2] if len(pos) > 2 else None
-        else:
-            pins, model = pos[:2], " ".join(pos[2:]) or None
-        devs[t[0]] = {"pins": pins, "model": model, "params": params}
-    return {"devices": devs, "ports": ports, "dirs": dirs}
+        if s[0] in "*.":
+            continue
+        name, rec = _device(s)
+        (top if cur is None else cells[cur])["devices"][name] = rec
+    return {"top": top, "cells": cells, "globals": glob}
+
+
+def flatten(P: dict) -> dict:
+    """The top cell with every X-instance of a sub-cell defined in the same netlist expanded (round 7, hierarchical
+    cells): device '<inst>/<name>' (e.g. x1/XM5), formal pins replaced by the instance's nets, other nets of the
+    sub-cell named '<inst>/<net>' (global nets and node 0 kept). A device parameter that is exactly a sub-cell
+    parameter's name takes the instance's value (or the default); other expressions are kept as written."""
+    out = {}
+
+    def expand(devs, prefix, netmap, env, depth):
+        for name, rec in devs.items():
+            cell = P["cells"].get((rec["model"] or "").lower()) if name[:1].upper() == "X" else None
+            if cell is not None and depth < 32:
+                fm = dict(zip(cell["pins"], [netmap(n) for n in rec["pins"]]))
+                inst = prefix + name
+                penv = {**cell["params"], **{k: env.get(v.lower(), v) for k, v in rec["params"].items()}}
+
+                def sub(n, fm=fm, inst=inst):
+                    if n in fm:
+                        return fm[n]
+                    return n if n in P["globals"] or n == "0" else f"{inst}/{n}"
+                expand(cell["devices"], inst + "/", sub, {k.lower(): v for k, v in penv.items()}, depth + 1)
+            else:
+                params = {k: env.get(str(v).lower(), v) for k, v in rec["params"].items()}
+                out[prefix + name] = dict(rec, pins=[netmap(n) for n in rec["pins"]], params=params)
+    expand(P["top"]["devices"], "", lambda n: n, {}, 0)
+    return out
+
+
+def parse(text: str) -> dict:
+    """{'devices': {name: {pins, model, params}}, 'ports': [...], 'dirs': {port: in|out|inout}} of a netlist (xschem
+    simulation or LVS mode, or a C-raw deck), hierarchy flattened (`flatten`). X-lines: pins = tokens before the model
+    word (the last token before the first key=value); M-lines: 4 pins; R/C/L: 2 pins (+ model word); V/I: 2 pins.
+    A C-raw deck's '*n2s:map inst|net <emitted> <ir>' pragmas are applied: devices, pins and ports by IR name."""
+    from urllib.parse import unquote
+    P = parse_cells(text)
+    devs = flatten(P)
+    inst, net = {}, {}
+    for ln in text.splitlines():
+        m = re.match(r"^\*n2s:map\s+(inst|net)\s+(\S+)\s+(\S+)\s*$", ln.strip(), re.I)
+        if m:
+            (inst if m.group(1).lower() == "inst" else net)[m.group(2)] = unquote(m.group(3))
+    if inst or net:
+        rn = lambda n: net.get(n, n)   # noqa: E731
+        devs = {inst.get(k, k): dict(v, pins=[rn(n) for n in v["pins"]]) for k, v in devs.items()}
+        P["top"]["ports"] = [rn(p) for p in P["top"]["ports"]]
+        P["top"]["dirs"] = {rn(p): d for p, d in P["top"]["dirs"].items()}
+    return {"devices": devs, "ports": P["top"]["ports"], "dirs": P["top"]["dirs"]}
 
 
 def spice_net(n: str) -> str:
@@ -127,11 +197,30 @@ class NetMap:
             self.issues.append(f"{why}: designer net {a} -> {self.fwd[a]} vs {b} (<- {self.bwd.get(b)})")
 
 
+def _letter(name: str) -> str:
+    """Element letter of a (possibly flattened, 'x1/M5') device name."""
+    return name.rpartition("/")[2][:1].upper()
+
+
 def designer_instance(S: dict, dn: str):
-    for cand in (dn, "X" + dn, "x" + dn):
-        if cand in S:
-            return cand
+    """The designer netlist's instance for a designer drawing name; a flattened name 'x1/M5' is looked up as the
+    sub-cell instance path + the leaf (xschem netlists a PDK device M5 as XM5)."""
+    path, _, leaf = dn.rpartition("/")
+    for cand in (leaf, "X" + leaf, "x" + leaf):
+        key = f"{path}/{cand}" if path else cand
+        if key in S:
+            return key
     return None
+
+
+def craw_name(craw: dict, xn: str):
+    """C-raw (IR) name of a drawing netlist instance: as written, without IHP's lvs_format letter (MM1 = M1), and a
+    flattened name in xschem's spelling 'M.x1.M5_' read back as 'x1/M5_' (n2s.eda.names: letter + '.' + path)."""
+    cands = [xn, xn[1:]]
+    for s in (xn, xn[1:]):
+        if len(s) > 2 and s[1] == ".":
+            cands.append(s[2:].replace(".", "/"))
+    return next((craw[c.lower()] for c in cands if c.lower() in craw), None)
 
 
 def check_input(ren: dict, deck_text: str, sim_text: str) -> dict:
@@ -149,10 +238,10 @@ def check_input(ren: dict, deck_text: str, sim_text: str) -> dict:
             continue
         seen.add(sn)
         s = S["devices"][sn]
-        if cn[0].upper() != dev[cn][0].upper():
+        if _letter(cn) != _letter(dev[cn]):
             issues.append(f"{cn}: letter class differs from designer {dev[cn]}")
         sp, cp = list(s["pins"]), list(rec["pins"])
-        if cn[0].upper() in "RC" and len(sp) == 3:              # PDK 3-terminal passive: body moved to n2s_b=
+        if _letter(cn) in "RC" and len(sp) == 3:                # PDK 3-terminal passive: body moved to n2s_b=
             if not same_value(spice_net(sp[2]), spice_net(rec["params"].get("n2s_b", "?"))):
                 issues.append(f"{cn}: body {sp[2]} vs n2s_b={rec['params'].get('n2s_b')}")
             sp = sp[:2]
@@ -173,7 +262,9 @@ def check_input(ren: dict, deck_text: str, sim_text: str) -> dict:
         issues.append(f"designer instances without a C-raw device: {missing}")
     issues += nm.issues
     ren_net = {spice_net(k): v.lower() for k, v in (ren.get("net") or {}).items()}
-    diff = {k: (v, ren_net.get(k)) for k, v in nm.fwd.items() if ren_net.get(k) != v}
+    # round 7 (hierarchical cells): a sub-cell's internal net ('x1/net3', named here) need not be in rename.json,
+    # which maps the nets the designer's top cell shows; every top-cell net must be there and agree
+    diff = {k: (v, ren_net.get(k)) for k, v in nm.fwd.items() if (k in ren_net or "/" not in k) and ren_net.get(k) != v}
     if diff:
         issues.append(f"derived net map differs from rename.json: {sorted(diff.items())[:5]}")
     if D["ports"] != S["ports"]:
@@ -194,7 +285,7 @@ def check_drawing(ren: dict, sim_text: str, draw_lvs: str, draw_sim: str) -> dic
     craw = {c.lower(): c for c in ren["dev"]}
     issues, nm, seen, deferred = [], NetMap(), set(), []
     for xn, rec in L["devices"].items():
-        cn = craw.get(xn.lower()) or craw.get(xn[1:].lower())          # IHP lvs_format: M@name -> MM1
+        cn = craw_name(craw, xn)                                        # IHP lvs_format: M@name -> MM1
         if cn is None:
             issues.append(f"drawing instance {xn} has no C-raw name")
             continue

@@ -162,10 +162,24 @@ def net_map(back_c, dev: dict, sim_text: str, pdk: str, ports_designer: list) ->
                 merged.update((prev, a))
             else:
                 issues.append(f"{why}: designer {a} -> {b} conflicts with {a}->{fwd.get(a)} / {bwd.get(b)}<-{b}")
+    flat = None
     for d in back_c.devices:
-        x = nd.get(dev.get(d.name, d.name))
+        dn = dev.get(d.name, d.name)
+        if "/" in dn:                # round 7 (hierarchical cells): a device inside a sub-cell instance, bound by
+            if flat is None:         # position through the flattened designer netlist (check_craw's own reader)
+                import check_craw as K
+                flat = K.parse(sim_text)["devices"]
+                inst = K.designer_instance
+            k = inst(flat, dn)
+            if k is None:
+                issues.append(f"{d.name}: designer device {dn} not in the flattened xschem netlist")
+                continue
+            for n0, net in zip(flat[k]["pins"], d.pins.values()):
+                bind(n0, net, f"{d.name}")
+            continue
+        x = nd.get(dn)
         if x is None:
-            issues.append(f"{d.name}: designer device {dev.get(d.name)} not in the xschem netlist")
+            issues.append(f"{d.name}: designer device {dn} not in the xschem netlist")
             continue
         for role, net in d.pins.items():
             if role in x["pins"]:
@@ -234,7 +248,16 @@ def main():
         # C-raw name -> converted name (make_condition) -> designer's .sch instance name (converter name_map)
         conv_of = cr["dev_name_map"]
         draw_of = item["dev_name_map"]
-        dev = {n: draw_of.get(conv_of.get(n, n), conv_of.get(n, n)) for n in (d.name for d in c.devices)}
+        leaf_of = (item.get("convert_report") or {}).get("name_map") or {}
+
+        def designer_name(conv):
+            # round 7 (hierarchical cells): a flattened device 'x1/M5_' is the sub-cell instance path + the converted
+            # leaf, whose drawing name is in the converter's own name map (its dedup suffix: 'M5_' -> 'M5')
+            if "/" in conv and draw_of.get(conv, conv) == conv:
+                path, _, leaf = conv.rpartition("/")
+                return f"{path}/{leaf_of.get(leaf, leaf)}"
+            return draw_of.get(conv, conv)
+        dev = {n: designer_name(conv_of.get(n, n)) for n in (d.name for d in c.devices)}
         back = load_item(deck)
         rt = diff_sig(signature(c), signature(back["circuit"]))
         sim_text = Path(item["sim_path"]).read_text(encoding="utf-8", errors="replace")

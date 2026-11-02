@@ -836,6 +836,9 @@ def match_devices(pa, pb):
         if n in a_names and n not in used:
             out[p.name] = n
             used.add(n)
+        elif p.name in a_names and p.name not in used:   # round 7: a flattened hierarchical name that both sides
+            out[p.name] = p.name                         # spell with its letter ('m.x1.m5_', n2s.eda.names)
+            used.add(p.name)
         else:
             rest.append((p, n))
 

@@ -2062,7 +2062,11 @@ def _flatten_r3(c: Circuit, *, allow_blackbox: bool = False, strict: bool = True
         return params, pscope, values, mult
 
     def leaf(dev, ipath, netmap, scope, mchain, hparent):
-        path = ipath + (dev.name,)
+        # round 7 (generality, hierarchical cells): a top-level device whose name a '*n2s:map' pragma restored to a
+        # flattened hierarchical name ('x1/M2' from 'M.x1.M2') keeps the path the restore gave it, ('x1', 'M2'), so that
+        # every writer and checker spells it as the deck does (n2s.eda.names.dev_path); the name is unchanged
+        own = tuple(getattr(dev, "path", ()) or ())
+        path = ipath + (own if not ipath and len(own) > 1 and name_sep.join(own) == dev.name else (dev.name,))
         name = name_sep.join(path)
         params, pscope, values, mult = bind_params(dev, scope, ipath, mchain)
         pins = {}
