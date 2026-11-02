@@ -91,6 +91,16 @@ def main():
         for line in Path(a.ngspice).read_text(encoding="utf-8").splitlines():
             r = json.loads(line)
             ngs[r.get("pair") or r.get("id") or r.get("circuit")] = r
+    fail = {}
+    ip = Path(a.inputs) / "INPUTS.json"
+    if ip.exists():
+        for r in json.loads(ip.read_text(encoding="utf-8")):
+            if not r.get("ok", True) and r.get("id"):
+                rej = r.get("reject") or {}
+                why = r.get("error") or (rej.get("reason") if isinstance(rej, dict) and rej.get("reason") else None)
+                if why is None and isinstance(rej, dict):
+                    why = "; ".join(f"{k}: {v}" for k, v in rej.items() if v)
+                fail[r["id"]] = "ingest failed - " + str(why)[:110]
     prs = Presentation()
     prs.slide_width, prs.slide_height = Inches(D.SLIDE_W), Inches(D.SLIDE_H)
     blank = prs.slide_layouts[6]
@@ -108,8 +118,16 @@ def main():
         c = info.get(cid, {})
         s = prs.slides.add_slide(blank)
         D.add_text(s, D.MARGIN, 0.08, 7.2, 0.3, [f"{k}. {cid}  ({stratum.get(cid, '')})"], 15, font="Arial", bold=True)
-        D.add_text(s, 7.4, 0.12, D.SLIDE_W - 7.4 - D.MARGIN, 0.3,
-                   [D.status_of(man.get(cid), dfs.get(cid), ngs.get(cid))], 9, font="Arial", color=(0x33, 0x33, 0x33))
+        status = D.status_of(man.get(cid), dfs.get(cid), ngs.get(cid))
+        if man.get(cid) is None:                   # round 7: why there is no drawing (ingest / verification)
+            why = fail.get(cid)
+            if why is None and Path(a.deliverables, "..", "run").exists():
+                rows = list(Path(a.deliverables, "..", "run").glob(f"al_{cid}__*__s0/row.json"))
+                if rows and not json.loads(rows[0].read_text(encoding="utf-8")).get("verified"):
+                    why = "no drawing verified (every candidate failed the certificate)"
+            status = "no drawing" + (f": {why}" if why else "")
+        D.add_text(s, 7.4, 0.12, D.SLIDE_W - 7.4 - D.MARGIN, 0.3, [status[:150]], 9, font="Arial",
+                   color=(0x33, 0x33, 0x33))
         xs = [D.MARGIN, D.MARGIN + D.NET_W + D.GAP, D.MARGIN + D.NET_W + D.GAP + img_w + D.GAP]
         for x, wd, cap in ((xs[0], D.NET_W, "Netlist (framework input, C-raw)"), (xs[1], img_w, "Our framework"),
                            (xs[2], img_w, "Designer's drawing (xschem)")):
