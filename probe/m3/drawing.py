@@ -132,6 +132,8 @@ def draw(ctx, pl, labels=frozenset(), cfg=None):
         for k in ("size_text", "quiet_cards"):                # round 7 (generality): see n2s.config.Repr
             if getattr(cfg, k, False):
                 rep[k] = True
+        if getattr(cfg, "rail_prune", False):                 # round 7 (generality follow-up): unrouted rail glyphs
+            rep["rail_prune"] = True                          # removed (n2s.config.Repr.rail_prune)
         if getattr(cfg, "glyphs", False):                     # round 5: gate / amplifier / switch glyphs
             rep["cell_glyphs"] = True
             rep["switches"] = True
@@ -224,13 +226,19 @@ def measure(ctx, sch, text, verified, rung, labels, cfg=None) -> dict:
     K = (J + 5 * hard) if verified else math.inf
     S = (K + 0.2 * B + 0.001 * WL + 1e-6 * area) if verified else math.inf
     visual = sch.meta.get("production_verdict", {})
-    return {"X": X, "Lw": Lw, "J": J, "Jp": J + gnr, "G_nr": gnr, "B": B, "WL": round(WL, 1), "area": round(area),
-            "hard": hard, "sym_overlap": rd["symbol_overlaps"], "wire_through": rd["wire_through_symbol"],
-            "K": K, "S": S, "verified": bool(verified), "rung": rung, "n_labels": rd["n_labels"],
-            "label_nets": sorted(labels), "label_rollbacks": sorted(sch.meta.get("label_rollbacks", [])),
-            "visible_full": visual.get("visible_full"), "visual_severe": visual.get("visual_severe"),
-            "visual_warnings": visual.get("visual_warnings"),
-            "draw_hash": hashlib.sha256(text.encode()).hexdigest()[:16]}
+    out = {"X": X, "Lw": Lw, "J": J, "Jp": J + gnr, "G_nr": gnr, "B": B, "WL": round(WL, 1), "area": round(area),
+           "hard": hard, "sym_overlap": rd["symbol_overlaps"], "wire_through": rd["wire_through_symbol"],
+           "K": K, "S": S, "verified": bool(verified), "rung": rung, "n_labels": rd["n_labels"],
+           "label_nets": sorted(labels), "label_rollbacks": sorted(sch.meta.get("label_rollbacks", [])),
+           "visible_full": visual.get("visible_full"), "visual_severe": visual.get("visual_severe"),
+           "visual_warnings": visual.get("visual_warnings"),
+           "draw_hash": hashlib.sha256(text.encode()).hexdigest()[:16]}
+    if getattr(cfg, "float_rail", False):
+        # round 7 (generality follow-up, flag floatrail): rail glyphs of the read-back drawing attached to no device pin
+        # (n2s.metrics.floating_rail_glyphs); the designer key counts them as severe visual defects
+        from n2s.metrics import floating_rail_glyphs
+        out["float_rails"] = len(floating_rail_glyphs(sr, ctx.c))
+    return out
 
 
 def centres(sch) -> dict:

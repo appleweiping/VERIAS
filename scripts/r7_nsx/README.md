@@ -377,7 +377,7 @@ a dropped port, a wrong instance name); the presentation fixes are flags of `scr
 | problem | fix | where | flag |
 |---|---|---|---|
 | P1 PDK R/C/L rejected at ingest | the converter writes `.model <m> r\|c\|l` for converted passives (as `nmos\|pmos` for MOS) | `src/n2s/wpi/pdk.py` `_MODEL_CARD` | none |
-| P2 declared port `gnd` became node 0 | a declared port of the top cell spelled as the dialect's ground alias keeps its name; every pin on 0 / another alias spelling joins it (one node, as in ngspice), typed ground by name, direction kept; sub-cell ports and undeclared `gnd` nets keep the alias | `src/n2s/netlist.py` `parse_top`, `_keep_ground_port` | none |
+| P2 declared port `gnd` became node 0 | a declared port of the top cell spelled as the dialect's ground alias keeps its name; every pin on 0 / another alias spelling joins it (one node, as in ngspice), typed ground by name, direction kept in the circuit's interface (the drawing shows the port as a named ground glyph, which carries no direction; the "ports map back" check takes the direction from the input deck); sub-cell ports and undeclared `gnd` nets keep the alias | `src/n2s/netlist.py` `parse_top`, `_keep_ground_port` | none |
 | P3 IHP drawings not name-bound (`MM1`) | IHP MOS instances get `lvs_format` = their own `format` (drawn name, pins, model, keys); sky130's `lvs_format` already names the device as drawn and is kept | `src/n2s/eda/xschem.py` `_pdk_device` | none |
 | P4 D = S on one rail -> all-label fallback | a MOS whose drain and source sit on one rail is tied to ONE rail glyph (round-5 C26 rule extended; gate / bulk elsewhere wired as usual), used as a repair: a routed rung that fails is redrawn with the tie before the next rung, so a drawing that verifies without it is unchanged | `src/n2s/realize.py` (tied rail jobs, `Repr.ds_rail`), `probe/m3/drawing.py` (`draw`, `has_ds_rail`) | `dsrail` |
 | P5 checker | `r6_ngspice_check.proposed.patch` applied to `scripts/r6_ngspice_check.py`; ALIGN 55/55 EQUIVALENT, 973/973 mutants as expected (identical mutant lists) | `scripts/r6_ngspice_check.py` | - |
@@ -390,7 +390,8 @@ X-called PDK primitives into SPICE primitives by design; a fix means keeping the
 PDK registry (body pins as real pins). P9 (the frozen reader's greedy mirror-pair rule) is a reference caveat. Netgen
 on a sky130 drawing now reports MATCH_PROPERTY_ERRORS instead of PIN_MISMATCH: the original deck is a simulation
 netlist (ad as pd ps nrd nrs sa sb sd mult), the drawing is netlisted in LVS mode by sky130's own `lvs_format` - the
-Netgen counterpart of P5a, in the generic Netgen setup of `scripts/oracles/netgen_lvs.py` (not changed).
+Netgen counterpart of P5a, in the generic Netgen setup of `scripts/oracles/netgen_lvs.py` (changed in the follow-up
+below: one-sided simulation-only MOS properties are no longer compared; the cell gives MATCH).
 
 Checks (2026-11-01, one generator worker on a loaded 4-CPU container; outputs in `/tmp/claude-0/r7/gen_f59/`):
 - NSX-dev P0, 6 cells, the README pipeline. Before = afa2adc, arm BASE (`rules+r5+facelock+portaxis+refmirror+
@@ -403,6 +404,14 @@ Checks (2026-11-01, one generator worker on a loaded 4-CPU container; outputs in
   under load, 24 unique candidates instead of 5-6); DF mean 0.560 -> 0.552 (c_e55725e64f16 0.61 -> 0.45: the same
   BASE arm on the rebuilt input gives the same drawing, i.e. the gnd naming changed the search's tie-breaks;
   c_797634c4047f 0.48 -> 0.53, c_e93952bb6c34 0.49 -> 0.55; the others unchanged).
+- Corrections (independent review of these fixes, 2026-11-01; see the follow-up section below): the fallback gain 2/6 ->
+  0/6 is one cell from P2 and one from P4 - c_797634c4047f from P2 (its kept `gnd` port; the dummy `M9 0 0 0 sub` is
+  still drawn with a glyph per pin, no tie) and c_e93952bb6c34 from P4 (the dsrail tie of Mdecoup3, whose glyph the
+  router could not reach - the defect fixed below). The c_e55725e64f16 DF drop (0.61 -> 0.45) is a P2 effect: the
+  ground glyphs of the kept port carry the text `gnd` (node 0's glyphs carry none) and need room for it, so other
+  arrangements win. The kept `gnd` port's direction is kept in the circuit's interface, not drawn (see the P2 row).
+  The dev cells' ngspice gain (3/6 -> 6/6) comes from the checker patch P5 (the patched r6 gives 6/6 on the drawings
+  made before the fixes too), not from the framework fixes.
 - ALIGN, arm BASE on the 18 pairs with a touched feature (PDK-style passives with model words; key-less legend lines;
   plain-number values; the mixer's D = S dummies; no ALIGN deck has a declared ground-alias port, a type-only card or
   a PDK MOS) + 8 others: 26/26 deliverables byte-identical to `gate_g1` after normalizing `n2s_src` (the input path),
@@ -410,3 +419,70 @@ Checks (2026-11-01, one generator worker on a loaded 4-CPU container; outputs in
   pins, models, parameters, ports, rails). BASE + the three flags on the 12 pairs where a flag can act: 12/12
   certified, ngspice 12/12, 216/216, DF identical; the 11 legend pairs differ only by the legend's colons, the mixer is
   byte-identical (the dsrail repair is not triggered: its drawing verifies without the tie).
+
+## Round 7 (generality follow-up): the review's items (2026-11-02)
+
+The independent review of the fixes above (refine-logs/round7/HANDOFF.md, "independent review of the generality
+fixes") found one real defect and five smaller items. Fixed by cause; new behaviour of the drawing engine behind flags
+of `scripts/r4_run_designer.py` (default off), parser / checker defects without a flag. Code comments `round 7
+(generality follow-up)`; tests `tests/round7/test_round7_generality_followup.py` (9) and the dsrail test of
+`tests/round7/test_round7_generality.py`.
+
+| item | fix | where | flag |
+|---|---|---|---|
+| 1a floating tie glyph (real defect): with dsrail, Mdecoup3's `vss` tie glyph in c_e93952bb6c34 could not be reached by the router; the tied pins' piece was named by a label and the glyph stayed in the drawing attached to nothing (17 of 24 candidates); the same failure hits per-pin glyphs (ALIGN mixer, unselected candidates: a `vdd` glyph beside a kept load block) | a rail glyph the router could not join to its pins is removed instead of being named on its own (before: a glyph with a label of its own, or with nothing when no label fit); the pins' piece takes the rail name by a label like every failed piece; connectivity unchanged | `src/n2s/realize.py` (failed-net loop), `Repr.rail_prune` | `railprune` |
+| 1b general check | `n2s.metrics.floating_rail_glyphs`: a rail glyph (gnd / vdd / vneg / body) attached to no device pin - nothing touches its pin (no wire end or wire point, no pin, no dot, so no bus), or what touches it reaches no device pin (its own label, another glyph); geometric pieces as `extract` forms them, no join by name; exempt: a glyph whose net no device touches (an unused declared rail pin, drawn unconnected on purpose). Counted per candidate (`drawing.measure` `float_rails`) and added to the severe visual count of the designer key with weight 1000 per glyph (`DesignerPool.key`, also in the primitive-cell / replica / side-stage preferences that compare key[:3]): a candidate with one loses to every verified candidate without one | `src/n2s/metrics.py`, `probe/m3/drawing.py`, `probe/m3/designer_search.py` | `floatrail` |
+| 2 dsrail unit test | asserts that the repaired drawing verifies (certificate on the saved file, at the ladder's second pitch; at the first pitch the gate net finds no room with or without the tie) and that the tie glyph is wired to the tied device, no rail glyph unattached | `tests/round7/test_round7_generality.py` | - |
+| 3 P2 edge cases | `.GLOBAL GND` with a kept ground port: the global list names the kept net instead of node 0 (read from the statement ledger; without such a card the implicit `0` stays, so no `.global` card is invented); two declared spellings of node 0 (`gnd` and `GND`, or `gnd` and `0`): one port at the first one's place, directions joined (equal ones stay, different ones give `inout`) - before, a duplicate port and the second direction lost | `src/n2s/netlist.py` `parse_top`, `_keep_ground_port`, `_global_ground`, `_kept_ground_ports` | none |
+| 4 sky130 Netgen | the native LVS check no longer compares simulation-only MOS properties (ad as pd ps nrd nrs sa sb sd mult) that one netlist carries and the other does not (a sky130 simulation netlist vs the drawing's LVS netlist): a setup that sources the given one deletes them per model and side; W, L, nf, m (and these keys when both sides carry them) are compared as before | `scripts/oracles/netgen_lvs.py` (`one_sided_sim_props`, `lvs(sim_one_sided=True)`) | none |
+| 5 check_craw | drawing port names compared as drawn; the gnd / 0 alias only for a designer port declared gnd (its map entry may be node 0, the drawing keeps the declared name); a designer port drawn as node 0 is flagged (the first fix folded every drawing port through the alias, so a port `0` passed as `gnd`) | `scripts/r7_nsx/check_craw.py` | none |
+| 6 records | this README (corrections above); the quarantined cell's two closure files removed from `tree/` (`quarantine/README.md`) | - | - |
+
+Checks (2026-11-02, one generator worker; outputs in `/tmp/claude-0/r7/wp_generality-followup/`; the runner
+`run_designer_probe.py` there is `scripts/r4_run_designer.py` plus a recorder of every realization that pruned a glyph):
+- Scan with the new check: the 55 gate-g3 deliverables (`/tmp/claude-0/r7/gate_g3/del`) hold no floating rail glyph;
+  of the g3 run's 1108 candidates 5 do, all verified and not selected (cdb_rf_mixer 1, 5, 9: a `vdd` glyph beside the
+  kept load block xi17; cdb_pm_sc_dc_dc_converter_3_1 17, 21). The review's dev deliverable c_e93952bb6c34
+  (`gen_f59/del_dev_after`) is found (`rail2`), and 17 of the 24 candidates of that run.
+- NSX-dev P0, the 6 cells end to end (inputs and annotations rebuilt with this code in `nsx/`: decks byte-identical to
+  `gen_f59/nsx/inputs`, annotations equal up to paths), arm `rules+r5+r7` (base) vs `rules+r5+r7+railprune+floatrail`:
+  the 6 deliverables byte-identical; certified + re-verified 6/6, name-bound 6/6, Netgen MATCH 6/6 (the sky130 cell
+  too, item 4), ngspice EQUIVALENT 6/6 with 60/60 mutants as expected (`--mutations 4`), C-raw = designer 6/6, drawing
+  maps back 6/6 with ports (the new check_craw rule), DF mean 0.630 in both (0.74, 0.59, 0.73, 0.47, 0.79, 0.46);
+  floating glyphs: deliverables 0/6 in both, candidates 1/140 (base: c_e93952bb6c34 candidate 5) -> 0/139 (21 of the
+  cell's 40 realizations pruned a glyph). Under the full round-7 flag set the delivered c_e93952bb6c34 drawing has no
+  floating glyph already (another arrangement wins than in the generality run).
+- Parser: the 55 ALIGN decks and the 6 dev decks give the same circuits as before (devices, pins, models, parameter
+  texts, ports with directions, rails, globals, ground, aliases).
+- Netgen (item 4): the sky130 dev cell c_5688aaf6f1ac gives MATCH (MATCH_PROPERTY_ERRORS before: one-sided mult sa sb sd
+  nrd nrs). On the 55 g3 deliverables no netlist pair has a one-sided simulation-only property (no setup was
+  augmented), so the change cannot act there; name binding 55/55 and the topology verdicts (8 MISMATCH, 3
+  PIN_MISMATCH) are unchanged. The MATCH / MATCH_PROPERTY_ERRORS split on decks with expression-valued sizes (`w=w`,
+  `l=l1`) is not stable in Netgen itself: prim_decap (MATCH_PROPERTY_ERRORS in the g3 manifest) gives MATCH in every
+  re-run (4 with the g3 code itself, 2 with the f0aa9d6 code, 4 with this code); prim_cmfb and the CM-OTA testbench
+  gave MATCH_PROPERTY_ERRORS once in a run with the f0aa9d6 code and MATCH in all other runs (12 and 8). Only
+  ex_telescopic_ota_guard_ring (`nfin=no_of_fin` vs 5) keeps it every time.
+- Tests: round 5/6/7 164 pass (155 + 9 new); round 3 the same 132 failures as f0aa9d6 (pre-existing), round 4 and
+  the round-2 fixes the same as f0aa9d6.
+- ALIGN, all 55 pairs with `rules+r5+r7+railprune+floatrail` (recorder on): the flags act on 4 pairs only - glyphs
+  pruned in 62 of 86 realizations of the clock generator (all `GND` glyphs), 5 of the mixer, 4 of the cdb SC filter, 2
+  of the DC-DC converter (none of them in a delivered drawing, see below); no candidate of any pair has a floating
+  glyph (1120 candidates; floatrail never had to act). On those 4 pairs the base arm `rules+r5+r7` (this code, flags
+  off) delivers byte-identical drawings (the mixer selects candidate 13 in both runs; the g3 run selected 2 before the
+  later merges), and the base candidates hold 7 floating glyphs (DC-DC 17, 21; mixer 1, 5, 9, 15, 19), the trial's
+  none. On the other 51 pairs neither flag acted, so the run is the base run. The 4 trial deliverables: certified,
+  re-verified, name-bound 4/4, ngspice EQUIVALENT 4/4 with 40/40 mutants, DF equal to g3 (0.89, 0.83, 1.00, 0.59).
+  The 55 delivered drawings of the trial hold no floating rail glyph.
+- The review's case itself: c_e93952bb6c34 under the generality run's arm (`rules+r5+facelock+portaxis+refmirror+
+  pairsizes+loadmirror+flowmiss+axispair+dsrail+sizetext+quietcards`, this code) reproduces it - selected candidate 21,
+  DCO 22.08, the delivered drawing with the unattached `vss` glyph between M6 and Mdecoup3, 17 of 24 candidates with a
+  floating glyph. With `+railprune+floatrail`: the same candidate 21 and DCO, 41 realizations pruned, 0 of 24
+  candidates with a floating glyph, the delivered drawing the same arrangement without the stray glyph (6 -> 5 rail
+  glyphs); both certified, re-verified, name-bound, ngspice EQUIVALENT (10/10 mutants), C-raw / maps back OK, DF 0.55
+  both (crops: `/tmp/claude-0/r7/wp_generality-followup/e939_old_decap.png`, `e939_oldfix_decap.png`).
+- Not done / limits: the dsrail tie still wires the drain and the source of a PMOS decoupling capacitor to its glyph
+  only when the router finds the way (the unit-test circuit: glyph wired to the source, drain joined by a label);
+  railprune guarantees no stray glyph, not a single wired piece. A pruned glyph that was the only glyph of its rail can
+  leave the 3-terminal MOS of that rail without an implied bulk; that drawing then fails the certificate and the
+  ladder moves on (seen only in a diagnostic setting where every rail glyph was made unreachable). The quarantined
+  cell's two blobs remain in the git store (`git/IHP-GmbH__IHP-AnalogAcademy.git`; not part of this item).

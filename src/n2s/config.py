@@ -138,6 +138,10 @@ class Repr:
     # repeated in the directives box: the drawn devices of that model carry it (each shows the model, its symbol the
     # kind); a legend line of a model without family-constant keys reads '<model> (<kind>)', without a bare colon
     quiet_cards: bool = False
+    # round 7 (generality follow-up, flag railprune): a rail glyph the router could not join to its pins (a tie glyph
+    # of a D = S / all-rail device, a per-pin glyph) is removed instead of being named on its own: the pins' piece takes
+    # the rail name by a label like every failed piece; False = the glyph stays, unattached or with its own label
+    rail_prune: bool = False
     pitch_ladder: bool = True       # agent.PITCH_LADDER retries
     # Round 2 draws every signal net as labels in the last ladder rungs (agent._realize_intent); I5's factorial cells
     # switch it off explicitly to keep L controlled. Default True = round-2 behaviour (I5 §5.3 lists False as the

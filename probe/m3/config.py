@@ -79,6 +79,11 @@ class ProbeConfig:
     ds_rail: bool = False             # round 7 (generality): failed routed rung redrawn with Repr.ds_rail (D = S tie)
     size_text: bool = False           # round 7 (generality): w / l written as plain numbers shown as written
     quiet_cards: bool = False         # round 7 (generality): type-only .model cards carried by their devices, no box
+    rail_prune: bool = False          # round 7 (generality follow-up): a rail glyph the router could not join is removed
+    # round 7 (generality follow-up): a rail glyph attached to no device pin (no wire, pin or bus attached, or only a
+    # label of its own) counts as a severe visual defect in the designer key (drawing.measure 'float_rails',
+    # DesignerPool.key), weighted so that such a candidate loses
+    float_rail: bool = False
     # round 7 (latch-side): when every verified candidate has severe text defects, the designer key compares severe
     # counts in steps of one device text above the pool minimum (the first step includes it), so the designer cost
     # decides between drawings with similar counts

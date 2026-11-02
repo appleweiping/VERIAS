@@ -1107,10 +1107,30 @@ def realize(c: Circuit, pl: Placement, st: Structures, label_nets=(), port_nets=
 
     # unroutable leftovers -> net labels on every disconnected piece (connectivity stays exact)
     unresolved = []
+    prune = getattr(rep, "rail_prune", False)       # round 7 (generality follow-up), see below
+
+    def _glyph_term(t):
+        from .schematic import RAIL_ROLES
+        own = t.owner
+        return (isinstance(own, tuple) and len(own) > 2 and own[0] == "pin" and own[1] in sch.insts
+                and sch.insts[own[1]].role in RAIL_ROLES)
     for key, leftovers in res.failed.items():
         net = base_net(key)
         edges = res.net_edges.setdefault(key, set())
         connected = [t for t in terms[key] if t not in leftovers]
+        if prune:
+            # round 7 (generality follow-up, Repr.rail_prune): a rail glyph the router could not join to its pins (the
+            # D = S tie glyph of NSX-dev c_e93952bb6c34; a per-pin glyph beside a kept block in some ALIGN mixer
+            # candidates) is removed, not named: the pins' piece takes the rail name by a label like every failed
+            # piece, and a glyph attached to nothing, or only to a label of its own, reads as a connection not drawn
+            alone = bool(connected) and not edges and all(_glyph_term(t) for t in connected)
+            gone = [t for t in leftovers if _glyph_term(t)] + (connected if alone else [])
+            leftovers = [t for t in leftovers if not _glyph_term(t)]
+            if alone:
+                connected = []
+            for t in gone:
+                sch.insts.pop(t.owner[1], None)
+                sch.meta.setdefault("pruned_rail_glyphs", []).append(net)
         wire_cells = _wire_cells(res)
         # label the routed piece (attached anywhere on its tree)
         if connected:

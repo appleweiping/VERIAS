@@ -307,6 +307,9 @@ def side_mirror_vote(lay, intent):
 
 
 # ----------------------------------------------------------------------------------------------- designer pool
+FLOAT_RAIL_SEVERITY = 1000        # round 7 (generality follow-up): one floating rail glyph outweighs any text defect count
+
+
 class DesignerPool(UniquePool):
     """UniquePool whose candidates carry a designer cost under one intent (direction-normalized as delivered)."""
 
@@ -358,6 +361,12 @@ class DesignerPool(UniquePool):
         sev = m.get("visual_severe") or 0
         if getattr(self.cfg, "severe_steps", False):     # round 7 (latch-side, flag sevstep)
             sev = self.severe_step(sev)
+        if getattr(self.cfg, "float_rail", False):
+            # round 7 (generality follow-up, flag floatrail): a rail glyph attached to no device pin (n2s.metrics.
+            # floating_rail_glyphs) is a severe visual defect, weighted above any count of text defects: such a
+            # candidate loses to every verified one without it (also in the primitive-cell / replica / side-stage
+            # preferences, which compare key[:3])
+            sev += FLOAT_RAIL_SEVERITY * (m.get("float_rails") or 0)
         return (0, m.get("hard") or 0, sev, self.dco(c)["DCO"], m.get("S", 0), c.idx)
 
     def severe_step(self, sev):

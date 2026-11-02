@@ -720,18 +720,21 @@ def parse_top(text: str, name: str, *, top: str | None = None, **kw) -> Circuit:
         # round 7 (generality): top-level devices with ports declared by xschem's '**.subckt' comment / pin directives
         dt = (c.meta.get("declared_top") or {}).get("ports")
         written = list(dt) if dt else list(pin_dirs)
-        kept = _keep_ground_port(flat, written, aliases)
+        kept = _keep_ground_port(flat, written, aliases, _global_ground(c, aliases))
         if kept is not None:
-            ports = written if dt else [p for p in written if p in set(flat.nets())]
-            flat.interface = _declared_interface(ports, flat, pin_dirs, c.dialect)
+            ports, dirs = _kept_ground_ports(written, kept, aliases, pin_dirs)     # round 7 (generality follow-up)
+            ports = ports if dt else [p for p in ports if p in set(flat.nets())]
+            flat.interface = _declared_interface(ports, flat, dirs, c.dialect)
             _kept_ground_iface(flat.interface, kept, aliases)
     else:
         cell = _choose_top(c, name, top)
         holder = _holder_for(c, cell, name)
         flat = _flatten_r3(holder, allow_blackbox=allow_bb, strict=strict, legacy_sep="_", keep_cells=keep)
         flat.ports = list(cell.ports)
-        kept = _keep_ground_port(flat, cell.__dict__.get("_ports_written") or flat.ports, aliases)
-        flat.interface = _declared_interface(flat.ports, flat, pin_dirs, c.dialect)
+        written = cell.__dict__.get("_ports_written") or flat.ports
+        kept = _keep_ground_port(flat, written, aliases, _global_ground(c, aliases))
+        dirs = pin_dirs if kept is None else _kept_ground_ports(written, kept, aliases, pin_dirs)[1]
+        flat.interface = _declared_interface(flat.ports, flat, dirs, c.dialect)
         if kept is not None:
             _kept_ground_iface(flat.interface, kept, aliases)
         # Selecting a subcircuit as the top expands its body directly, without an X instance for expand() to mark.
@@ -743,13 +746,17 @@ def parse_top(text: str, name: str, *, top: str | None = None, **kw) -> Circuit:
     return flat
 
 
-def _keep_ground_port(flat: Circuit, written, aliases: dict) -> str | None:
+def _keep_ground_port(flat: Circuit, written, aliases: dict, global_ground: bool = False) -> str | None:
     """Round 7 (generality): a declared port of the top cell spelled as the dialect's ground alias (xschem's `gnd`
     port, `GND`) keeps its name. SPICE still reads it as node 0 - every pin on 0 or on another alias spelling joins
     it, as in ngspice - but the net is named, drawn and netlisted as the declared port (typed ground by its name,
     with its direction). Before, the alias turned the port into node 0: it vanished from the drawing and lost its
     direction (Netgen PIN_MISMATCH 'gnd' vs '0'). Renames node 0 of the flattened top in place; returns the kept
-    name (the first such port in declared order) or None. Decks without such a port are unchanged."""
+    name (the first such port in declared order) or None. Decks without such a port are unchanged.
+    Round 7 (generality follow-up): a second declared spelling of node 0 (GND beside gnd, a literal 0) is the same
+    node, hence the same port - listed once, not twice; global_ground (the deck declares an alias of node 0 global,
+    `.GLOBAL GND`): the global list names the kept net instead of node 0, which no longer exists. Without such a card
+    the list keeps its implicit '0' (as every deck has it), so no `.global` card is invented."""
     kept = next((p for p in written or () if aliases.get(p) == "0"), None)
     if kept is None:
         return None
@@ -757,10 +764,37 @@ def _keep_ground_port(flat: Circuit, written, aliases: dict) -> str | None:
         d.pins = {r: (kept if n == "0" else n) for r, n in d.pins.items()}
         if (d.refs or {}).get("v_nodes"):
             d.refs["v_nodes"] = [kept if n == "0" else n for n in d.refs["v_nodes"]]
-    flat.ports = [kept if p == "0" else p for p in flat.ports]
+    flat.ports = list(dict.fromkeys(kept if p == "0" else p for p in flat.ports))
+    if global_ground and "0" in (flat.globals or ()):
+        flat.globals = {kept if g == "0" else g for g in flat.globals}
     if isinstance(getattr(flat, "net_origin", None), dict) and "0" in flat.net_origin:
         flat.net_origin[kept] = flat.net_origin.pop("0")
     return kept
+
+
+def _global_ground(c: Circuit, aliases: dict) -> bool:
+    """Round 7 (generality follow-up): the deck declares a spelling of node 0 global (`.GLOBAL GND`, xschem's ground
+    symbol); read from the statement ledger, as the parser folds that spelling into node 0."""
+    dia = _GROUND_ALIASES.get(getattr(c, "dialect", None) or "spice", ())
+    for s in getattr(getattr(c, "ledger", None), "statements", None) or ():
+        if s.cls == "global" and any(aliases.get(t.text) == "0" or t.text.lower() in dia for t in s.tokens[1:]):
+            return True
+    return False
+
+
+def _kept_ground_ports(written, kept: str, aliases: dict, pin_dirs: dict):
+    """Round 7 (generality follow-up): (ports, pin directions) of a top whose ground port kept its name
+    (_keep_ground_port). Every declared spelling of node 0 (gnd beside GND, a literal 0) is that one port: listed once,
+    at the first one's place, with the directions of all of them joined - equal directions stay, different ones give
+    'inout' - so a second spelling neither duplicates the port nor loses its direction. Other ports are unchanged."""
+    def ground(p):
+        return p == "0" or aliases.get(p) == "0"
+    ports = list(dict.fromkeys(kept if ground(p) else p for p in written or ()))
+    dirs = {pin_dirs.get(p) for p in written or () if ground(p)} - {None}
+    out = dict(pin_dirs)
+    if dirs:
+        out[kept] = dirs.pop() if len(dirs) == 1 else "inout"
+    return ports, out
 
 
 def _kept_ground_iface(iface: Interface, kept: str, aliases: dict):

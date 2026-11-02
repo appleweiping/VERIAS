@@ -106,6 +106,13 @@ An arm is `<intent>[+flag...]`:
           blockside              round 7 (rungs): the transistor core of a gate-block-beside proposal (n2s.logic_template.
                                  block_beside) is mirrored when that puts more of the intent's left / right ports on
                                  their side (side_mirror_vote on the core); such a drawing is never mirrored at the end
+          railprune              round 7 (generality follow-up): a rail glyph the router could not join to its pins (the
+                                 tie glyph of a D = S / all-rail device, a per-pin glyph) is removed; the pins' piece is
+                                 named by a label like every failed piece (no glyph left unattached or on a label of its own)
+          floatrail              round 7 (generality follow-up): selection - a rail glyph attached to no device pin (no wire,
+                                 pin or bus, or only a label of its own; n2s.metrics.floating_rail_glyphs) counts as a severe
+                                 visual defect weighted above any text defect count, so a candidate with one loses to
+                                 every verified one without it
 Each job writes <out>/<cid>__<arm-tag>__s<seed>/{row.json, candidates.json, cand_<idx>.drawio, selected.drawio}; the
 selected candidate is cand_<selected_idx>; selected.drawio (round 5) is the delivered drawing after the final left/right
 mirror decision (before round 5 that mirror was not saved and deliverables were exported from cand_<selected_idx>).
@@ -289,6 +296,10 @@ def job(cid: str, arm: str, seed: int, out: str, inputs: str = "") -> dict:
         # round 7 (bias package): bias voltages drawn as two named pieces; stacked band branches over their partners
         cfg = replace(cfg, bias_names="biasnames" in flags, branch_cols="branchcols" in flags,
                       branch_rows="branchrows" in flags)
+        if "railprune" in flags:                # round 7 (generality follow-up): unrouted rail glyphs removed
+            cfg = replace(cfg, rail_prune=True)
+        if "floatrail" in flags:                # round 7 (generality follow-up): a floating rail glyph makes a candidate lose
+            cfg = replace(cfg, float_rail=True)
         man = json.loads((FV4 / "manifest.json").read_text(encoding="utf-8"))
         row = run_designer_method(ctx, cfg, it, budget=UniqueBudget(**man["budget"]), tag=tag_of(arm),
                                   control_proposals="noctrl" not in flags, intent_proposals="noprop" not in flags,

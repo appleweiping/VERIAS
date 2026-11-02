@@ -127,10 +127,15 @@ def test_ihp_lvs_format_names_the_device_as_drawn():
 DECAP = "* top\n.subckt top a o vdd vss\nM1 o a vss vss nmos\nM2 o a vdd vdd pmos\nM3 vdd a vdd vdd pmos\n.ends top\n.end\n"
 
 
-def _drawn_rail_pieces(ds_rail: bool):
+def _drawn_rail_pieces(ds_rail: bool, pitch=(200, 170)):
+    """DECAP realized as the engine's pitch ladder draws it at `pitch` (round 7, generality follow-up: the second rung;
+    at the first one the gate net 'a' finds no room with or without the tie, so that drawing never verifies).
+    Returns (M3's drawn pins, the drawing, the circuit, verified) - verified by the certificate on the saved file."""
     from n2s.config import profile
+    from n2s.drawio import read_drawio, to_drawio
     from n2s.extract import extract_drawn
     from n2s.netlist import rail_context
+    from n2s.pipeline import evaluate
     from n2s.place import place
     from n2s.realize import realize
     from n2s.recognize import recognize
@@ -140,18 +145,38 @@ def _drawn_rail_pieces(ds_rail: bool):
         pl = place(c, st, time_limit=5.0, seed=0)
         cfg = profile("r3").replace(containers="off").replace(representation={
             "rail_bus": True, "lone_labels": True, "ds_rail": ds_rail})
-        sch = realize(c, pl, st, cfg=cfg)
+        sch = realize(c, pl, st, cfg=cfg, pitch=pitch)
+        ev = evaluate(c, read_drawio(to_drawio(sch, cfg=cfg), scene=True), cfg=profile("r3"))
     dc = extract_drawn(sch)
     m3 = next(d for d in dc.devices if (d.name or "").lower() == "m3")
-    return m3.pins, sch
+    return m3.pins, sch, c, bool(ev["verified"])
+
+
+def _glyphs_wired_to(sch, dev: str) -> list:
+    """Rail glyphs on one geometric piece (wires, pins; no name joins) with a pin of device `dev`."""
+    from n2s.extract import UF, _geom_unions
+    uf = UF()
+    pins = [(("pin", i.id, r), i.pin_xy(r)) for i in sch.insts.values() if not i.is_text for r in i.sym.pins]
+    for k, _ in pins:
+        uf.find(k)
+    dots = [(("dot", d), (x, y)) for d, (x, y, _) in sch.dots.items()]
+    _geom_unions(uf, pins, dots, sch.wires, {"dangling_ends": 0, "unattached_pins": 0})
+    own = {uf.find(k) for k, _ in pins if k[1] == f"dev_{dev}"}
+    return [i.id for i in sch.insts.values() if i.is_rail and uf.find(("pin", i.id, "t")) in own]
 
 
 def test_ds_rail_ties_drain_and_source_to_one_glyph():
-    pins, sch = _drawn_rail_pieces(False)                    # the defect: the drain glyph does not fit beside the
+    from n2s.metrics import floating_rail_glyphs
+    pins, sch, c, ok = _drawn_rail_pieces(False)             # the defect: the drain glyph does not fit beside the
     assert pins["d"] != pins["s"] and pins["d"].startswith("_u"), pins   # source's, the drain is left on its own piece
-    pins, sch = _drawn_rail_pieces(True)
-    assert pins["d"] == pins["s"] == "vdd", pins            # one wired piece, one glyph
-    assert any(getattr(i, "role", "") == "vdd" for i in sch.insts.values())
+    assert not ok
+    pins, sch, c, ok = _drawn_rail_pieces(True)
+    assert pins["d"] == pins["s"] == "vdd", pins             # the tie: both pins on the rail
+    # round 7 (generality follow-up, review): the repaired drawing verifies, and the tie glyph is wired - to a pin of
+    # the tied device - while no rail glyph of the drawing is left unattached (NSX-dev c_e93952bb6c34's tie glyph was)
+    assert ok
+    assert _glyphs_wired_to(sch, "M3")
+    assert floating_rail_glyphs(sch, c) == []
 
 
 def test_ds_rail_flag_reaches_the_drawing_engine():
