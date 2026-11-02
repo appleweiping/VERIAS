@@ -218,3 +218,19 @@ In plain terms:
   step rc 0, certified, Netgen MATCH, ngspice 18/18 each, DF 0.74 / 0.79; timeout path tested at 40 s; 2 hierarchical
   cells (bootstrap switch, inverter_top): ingest ok (flattened 21 / 16 devices), references accepted (sub-block
   symbols scored against the centroid of their flattened devices); bootstrap switch verified in 117 s.
+- 2026-11-02: hierarchical cells (before the freeze; NSX-dev P0 only). The dry run on two hierarchical dev cells
+  (bootstrap switch, inverter_top) was certified by the framework, but independent name binding failed, ngspice
+  DIFFERENT, C-raw check failed, DF undefined on inverter_top. Causes and fixes (commits 3788988, 1294768):
+  (1) reader: _flatten_r3's leaf reset a pragma-restored path to one element ('x1/M2',) -> the run's IR spelled
+  'Mx1/M2', the deck and the drawing 'M.x1.M2'; (2) spice_ports read the pin comments of sub-cell definitions as
+  top ports (switch array 23 for 17; inverter_top drew the inverter's vin / vout as two dangling port pins);
+  (3) grammar: a defined subcircuit named like an expression ('ota-5t', 'res-13k') was rejected (bandgap: ingest
+  failure); (4) flatten: a PDK passive's body net n2s_b=<net> was not mapped through the instance's pins;
+  evaluation: check_craw flattens the designer's hierarchy (a sub-cell's XM5 overwrote the top's XM5), applies the
+  deck's name pragmas, reads BJT lines; make_inputs names flattened devices by the converter's leaf map; the
+  annotator names a sub-cell symbol by its devices' instance path (was '?x1'); the ngspice check matches a
+  flattened name spelled with its letter on both sides. Bootstrap switch after (1) and the evaluation fixes:
+  name-bound, ngspice 21/21 devices, 18/18 mutants, C-raw ok, DF 0.38 (sub-cells drawn at transistor level; the
+  designer draws them as symbols - a layout limitation, not fixed before the freeze). Flat dev cells unchanged.
+  Gate g6 (reader fix only) stopped; gate g7 (all fixes, 1294768) and a six-cell dev run (4 hierarchical, 2 flat)
+  running.
