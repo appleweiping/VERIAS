@@ -281,3 +281,10 @@ In plain terms:
   Gate g11 (8958a10): drawio byte-identical to g9 on all 55, 55/55 certified, ngspice 55/55, 973/973, DF 0.849,
   0 worse (previews differ on 27: renderer fix). FREEZE 2 = the commit adding data/locked/nsx_v1/r7_freeze2.json
   (protocol §8); next: push, T_push, draw sample 2 at R_test, run sample 2, then sample 1 again on the same code.
+- 2026-11-02: FREEZE 2 pushed: commit c5f16e7 (marker data/locked/nsx_v1/r7_freeze2.json, local annotated tag
+  r7-generality-freeze-2), origin head checked equal, T_push 2026-11-02T09:21:18Z. Drawn at 09:31:44Z: R_test
+  33602838 (randomness 8dd2f703...), manifest data/locked/nsx_v1/r7_sample2.json (sha256 6d181fb8...): 49 cells, none
+  of the first sample's (sky130 S15 M19 L1 H4, sg13g2 S4 M1 L1 H4; the L strata are nearly exhausted after sample 1,
+  so the locked moves fill 7 sky130 L slots from M). Run started 09:31:52Z (/tmp/claude-0/r7/nsx_test2, 3 workers),
+  then sample 1 on the same code (/tmp/claude-0/r7/nsx_test_after2). ALIGN previews and deck re-rendered with the
+  fixed renderer (drawio byte-identical to g9/g11; deck texts identical, 59 slides).
