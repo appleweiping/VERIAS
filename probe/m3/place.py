@@ -354,6 +354,31 @@ def cross_coupled(da, db) -> bool:
     return on(da.pins.get("g"), db) and on(db.pins.get("g"), da)
 
 
+def no_inverter_half(devs, rails=()) -> set:
+    """Round 7 (generality, NSX layout diagnosis cause 2): names of the MOS that are never half of a CMOS inverter
+    column (spec.inv_cols): a channel-free MOS (drain = source: a MOS capacitor or a charge-injection / matching
+    dummy carries no channel current) and the members of a transmission gate (an nmos and a pmos whose channel nets
+    are the same two non-rail nets). Without it the column term paired the halves of two different transmission gates
+    on their shared node, and a gate's dummies with its switches."""
+    from n2s.netlist import is_ground, is_supply
+    rails = set(rails)
+    out, chan = set(), {}
+    for d in devs:
+        if d.kind not in ("nmos", "pmos"):
+            continue
+        dn, sn = d.pins.get("d"), d.pins.get("s")
+        if dn == sn:
+            out.add(d.name)
+            continue
+        if any(n in rails or is_ground(n) or is_supply(n) for n in (dn, sn)):
+            continue
+        chan.setdefault(frozenset((dn, sn)), {}).setdefault(d.kind, []).append(d.name)
+    for k in chan.values():
+        if "nmos" in k and "pmos" in k:
+            out.update(k["nmos"] + k["pmos"])
+    return out
+
+
 def _build(ctx, spec: LeafSpec, R):
     infos = ctx.infos
     names = list(spec.members)
@@ -392,6 +417,7 @@ def _build(ctx, spec: LeafSpec, R):
                     dv = m.NewIntVar(0, R, "")
                     m.Add(dv == (R - 1) - r[nm])
                     cost.append(W_GND * dv)
+    nocol = no_inverter_half(by.values(), getattr(ctx.rm, "rails", ()) or ()) if spec.inv_cols else set()
     for net in sorted(above):
         bots = below.get(net, [])
         tops = above[net]
@@ -415,6 +441,8 @@ def _build(ctx, spec: LeafSpec, R):
                 for t in tops:
                     for b in bots:
                         dt, db = by[t], by[b]
+                        if t in nocol or b in nocol:
+                            continue
                         if ({dt.kind, db.kind} == {"nmos", "pmos"} and dt.pins.get("g") == db.pins.get("g")
                                 and net in (dt.pins.get("d"), dt.pins.get("s"))
                                 and net in (db.pins.get("d"), db.pins.get("s"))):
@@ -425,6 +453,8 @@ def _build(ctx, spec: LeafSpec, R):
             for t in tops:
                 for b in bots:
                     dt, db = by[t], by[b]
+                    if t in nocol or b in nocol:
+                        continue
                     if ({dt.kind, db.kind} == {"nmos", "pmos"} and dt.pins.get("g") == db.pins.get("g")
                             and net in (dt.pins.get("d"), dt.pins.get("s")) and net in (db.pins.get("d"), db.pins.get("s"))):
                         dx = m.NewIntVar(0, C, "")

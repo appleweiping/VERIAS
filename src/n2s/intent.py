@@ -455,8 +455,9 @@ def _port_sides_r5(c, it, rails):
 
 def topology_supplies(c) -> list:
     """Round 5 (review 2): positive supplies that no name declares. A port net that is not a signal port by name, is not
-    a ground by name, and whose every terminal is a two-terminal load (resistor, inductor, current source) or a PMOS
-    source / bulk - with at least one load whose other end carries a transistor drain - is the positive supply
+    a ground by name, and whose every terminal is a two-terminal load (resistor, inductor, current source; a capacitor
+    of a tank, round 7) or a PMOS source / bulk - with at least one load whose other end carries a transistor drain -
+    is the positive supply
     (the 'vps' of the ALIGN wireline circuits: NMOS stages with resistor loads). The official drawings put it at the
     top as the supply; without it the rail inference can even take the loaded output nodes for supplies."""
     from n2s.recognize_legacy import classify_port
@@ -472,7 +473,12 @@ def topology_supplies(c) -> list:
             continue
         loads = [(d, r) for d, r in terms if d.kind in ("res", "ind", "isrc") and r in ("p", "n")]
         pmos = [(d, r) for d, r in terms if d.kind == "pmos" and r in ("s", "b")]
-        if len(loads) + len(pmos) != len(terms) or not loads:
+        # round 7 (generality, NSX diagnosis cause 1): a capacitor is a load when it is part of a tank - its other end
+        # is also the other end of a resistor or inductor load from this net (an LC-tank supply such as 'VDC')
+        rl_ends = {d.pins.get("n" if r == "p" else "p") for d, r in loads if d.kind in ("res", "ind")}
+        tank = [(d, r) for d, r in terms if d.kind == "cap" and r in ("p", "n")
+                and d.pins.get("n" if r == "p" else "p") in rl_ends]
+        if len(loads) + len(pmos) + len(tank) != len(terms) or not loads:
             continue
         other = [d.pins.get("n" if r == "p" else "p") for d, r in loads]
         if any(o in drains for o in other):

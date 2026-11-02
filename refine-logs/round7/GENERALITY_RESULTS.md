@@ -97,3 +97,62 @@ drain / source" of a latch moved the bistable DC operating point (c_00d9dfa3546b
 Not fixed (not framework faults): 3 cells need a repository Tcl hook to be netlisted (the pipeline never runs
 repository code), 1 cell's netlist references sub-cells it does not define, 1 cell's netlist line is malformed by
 the designer's own quoting. They stay ingest failures in every count.
+
+### 5.2 Sample 1 re-run after F1-F6 (framework `a68c19e`; run `/tmp/claude-0/r7/nsx_test_after`, copied to `results/round7/nsx_test_after/`)
+
+Same 51 cells, same harness, every step (intention to treat). Two checker defects found in this re-run were fixed
+(F7, F8 below) and applied to the same drawings; both readings are kept (`STATS_asrun.json`, `STATS.json`).
+
+| measure | one-shot (§3.1) | after F1-F6, checkers as run | same drawings, checkers F7 |
+|---|---|---|---|
+| 1. ingest | 44 / 51 | 46 / 51 | 46 / 51 |
+| 2. certified, re-verified, name-bound | 35 / 51 | 46 / 51 (Netgen MATCH 44) | 46 / 51 |
+| 3. ngspice equivalent | 35 / 51 | 44 / 51 | 46 / 51 |
+| mutants as expected | 629 / 630 | 821 / 827 | 827 / 827 |
+| C-raw = designer netlist, drawing maps back | 34 / 51 | 45 / 51 | 45 / 51 |
+| 4. DF (cells with an accepted reference) | 0.438 (35 cells), 13 below 0.30 | 0.432 (42 cells), 16 below 0.30 | (unchanged) |
+| 6. runtime | median 65 s, max 943 s | median 46.5 s, max 973 s; no timeout; 7 at the 900 s budget | |
+
+- Every ingested cell is drawn at rung 0 (44), 1 (1) or 3 (1); no all-label fallback, no unverified cell.
+- The 5 cells not ingested are input problems, not framework faults: 3 need a repository Tcl hook to be netlisted
+  (never executed), 1 references sub-cells it does not define, 1 has a malformed designer netlist line.
+- DF on the 35 cells drawn in both runs: 0.438 -> 0.439 (F1-F6 do not touch the layout). The 7 newly drawn cells
+  score 1.00, 0.41, 0.43, 0.07, 0.29, 0.33, 0.28. ALIGN mean of the same framework: 0.849.
+
+Defects found in this re-run (fixed after it, §5.3): two drawn cells that ngspice simulates identically (worst
+deviation 0 and 1e-16) were reported DIFFERENT because the static parameter comparison read `ad/as` by key on a
+dummy drawn with drain and source exchanged (F1 keeps them with their terminal); the controls of two multistable
+cells flipped state (a latch under the drain/source control, a comparator under the shuffled control); Netgen
+reported "netlists match uniquely" but PIN_MISMATCH on two bus cells (pins spelled `ctl[0]` vs xschem's `ctl_0_`);
+one cell's C-raw input carried the designer's comma-joined bus pin (`bias[2],bias[1],bias[0]`) as an extra,
+unconnected port (`spice_ports` split bus lists in pin comments but not on the `**.subckt` line).
+
+### 5.3 Fixes after the re-run and the visual review (before freeze 2; commit `3abe62b` and the next one)
+
+| # | cause | fix | check |
+|---|---|---|---|
+| F7 | checker: per-terminal MOS parameters compared by key; equivalent decks simulated in different device order / orientation (multistable cells flip) | `r6_ngspice_check`: `ad/as`, `pd/ps`, `nrd/nrs` paired by terminal through the net correspondence (unique incidence signatures); each side simulated in the original's order and orientation; the drain/source control carries its parameters | sample-1 drawings 46/46, 827/827; ALIGN 55/55, 973/973, no outcome changed |
+| F8 | checker: Netgen compared bus-bit pins by spelling | `r4_native_lvs`: the original deck's ports take xschem's spelling of the drawn pins (`emit_name`, the map `name_bound` applies) | unit test; sample 2 |
+| F3b | framework (ingest): a bus pin on xschem's `**.subckt` line kept as one joined port | `datasets.spice_ports` splits it like the pin comments | unit test; sample 1 re-run 2 |
+| V1 | preview renderer: a label read back from a file has no flip flags, so `render.to_svg` drew right-aligned net labels from their anchor into the device (the deck and the review images use this renderer; the draw.io file was right) | the text side follows the anchor's position in the label box, as the draw.io writer encodes it | renders before / after |
+| V4 | visual check: capitals wider than the 0.6 em estimate, so a wire through `M7_DUMMY` passed G5 | `display.check_lines` (G4-G6) takes each line at least as wide as its Arial advance widths; the G3 text box stays as pre-registered | unit tests |
+| V5 | a port glyph attached to no wire (joined by name only) was not a defect for the search | `metrics.floating_port_glyphs`; the designer key weighs it like a floating rail glyph | unit test |
+| L1 | layout (diagnosis cause 2): the inverter-column term paired the halves of two transmission gates and a gate's dummies; a drain = source MOS seeded differential pairs | `place.no_inverter_half` (TG members and channel-free MOS are never inverter-column halves); `proto_I6.seeds_and_trees` skips channel-free MOS off the rails | unit tests; ALIGN has no TG (scan) |
+| L2 | layout (diagnosis cause 1): an LC-tank supply (`VDC`) not inferred because a tank capacitor was not a load | `intent.topology_supplies`: a capacitor whose other end is an R / L load's other end is a load | unit test; scan: only this cell changes |
+
+### 5.4 Visual review of the one-shot drawings (protocol measure 5)
+
+Two independent reviewers (agents) listed the defects a reader would notice on full and tiled images of the 37
+drawn cells; a skeptical verifier then checked every claimed severe defect against its image. Result: 43 severe claims
+on 14 cells; 25 confirmed severe, 18 confirmed but minor (a stroke crossing one letter, an unwired bus port glyph,
+a knot of wires). The 25 confirmed severe claims are 13 distinct defects on 9 cells (the reviewers overlap), and
+all 13 are net-label texts (gate / drain stub labels) printed over a symbol or over parameter text.
+
+Cause: the images (and the review deck) are drawn by the preview renderer `render.to_svg` from the delivered
+draw.io file, and a label read back from a file has no flip flags, so the renderer drew every right-aligned label
+from its anchor into the device; the draw.io file places it on the other side (V1, §5.3). Checked by rendering two
+of the cells before and after the fix: c_0414b71c268e 'dvdd' over MD4's 'w=0.5 l=1' becomes a clear label at the
+drain stub's end; c_5685a425ebe4 'bias[2]' across M1's gate becomes a label left of the gate stub
+(`/tmp/claude-0/r7/rcheck/`). The real defects behind the minor claims are fixed by V4 / V5 / F3b. The visual
+measure of the method is therefore the review of the drawings made after freeze 2, rendered by the fixed renderer
+(§6).

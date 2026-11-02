@@ -310,6 +310,11 @@ def seeds_and_trees(c, rails, mirrors, dk, nk, extend=True):
             for b in ds[i + 1:]:
                 if a.kind != b.kind:
                     continue
+                # round 7 (generality, NSX diagnosis cause 2): a channel-free MOS (drain = source on a non-rail net: a MOS
+                # capacitor or charge-injection dummy) carries no current and is never half of a diff or cc seed;
+                # rail-tied dummies keep their handling
+                if any(d.kind in MOS and drn(d) == src(d) and drn(d) not in rl for d in (a, b)):
+                    continue
                 cc = ctrl(a) == drn(b) and ctrl(b) == drn(a)
                 if not cc:
                     if s in rl:

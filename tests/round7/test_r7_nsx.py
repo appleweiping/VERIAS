@@ -508,3 +508,36 @@ def test_g5_sees_a_wire_through_wide_capitals():
     assert any(r.startswith("G5") for r in lc.reasons)
     b = V.text_box(cell)
     assert abs((b[2] - b[0]) - 8 * V.CHAR_W * 12) < 1e-9
+
+
+# ------------------------------------------------- round 7: layout causes of the NSX diagnosis (before freeze 2)
+def test_transmission_gate_and_channel_free_mos_are_no_inverter_halves():
+    """Cause 2: a TG's nmos / pmos and a drain = source MOS never form a CMOS inverter column; a real inverter does."""
+    from n2s.netlist import parse_top
+    from probe.m3.place import no_inverter_half
+    c = parse_top(".subckt top a b ctl ctlb vdd vss out\nMN a ctl b vss nch\nMP a ctlb b vdd pch\n"
+                  "MD b ctl b vss nch\nMI1 out a vdd vdd pch\nMI2 out a vss vss nch\n.ends top\n"
+                  ".model nch nmos\n.model pch pmos\n", "top", profile="r3", title=False)
+    assert no_inverter_half(c.devices, {"vdd", "vss"}) == {"MN", "MP", "MD"}
+
+
+def test_channel_free_mos_is_no_diff_seed():
+    """Cause 2: a MOS with drain = source on a non-rail net is never half of a differential seed."""
+    from types import SimpleNamespace
+    from n2s.netlist import parse_top
+    from probe.m3._vendor import proto_I6 as P
+    deck = (".subckt top x y in z vss\nM1 x in tail vss nch\nM2 y z tail vss nch\nM3 tail y tail vss nch\n"
+            "I1 tail vss 1u\n.ends top\n.model nch nmos\n")
+    c = parse_top(deck, "top", profile="r3", title=False)
+    rails = SimpleNamespace(supply=set(), ground={"vss"})
+    seeds, _, _ = P.seeds_and_trees(c, rails, [], {d.name: 0 for d in c.devices}, {}, extend=False)
+    assert ("M1", "M2") in seeds and not any("M3" in k for k in seeds)
+
+
+def test_lc_tank_port_is_a_topology_supply():
+    """Cause 1: a capacitor of a tank (its other end is an inductor load's other end) counts as a supply load."""
+    from n2s.intent import topology_supplies
+    from n2s.netlist import parse_top
+    deck = (".subckt top VDC outp outn inp inn vss\nL1 VDC outp 1n\nC1 VDC outp 1p\nL2 VDC outn 1n\nC2 VDC outn 1p\n"
+            "M1 outp inp t vss nch\nM2 outn inn t vss nch\nI1 t vss 1m\n.ends top\n.model nch nmos\n")
+    assert topology_supplies(parse_top(deck, "top", profile="r3", title=False)) == ["VDC"]
