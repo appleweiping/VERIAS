@@ -251,3 +251,9 @@ In plain terms:
 - 2026-11-02: gate g8 (ac82903 = the code to be frozen): 55/55 certified / re-verified / name-bound, ngspice 55/55,
   973/973 mutants, deliverables byte-identical to g5 (results/round7/ stays the round-7 ALIGN result), slowest job
   507 s. Next: freeze (tag r7-generality-freeze), draw after push + 600 s, one-shot run.
+- 2026-11-02: FREEZE and draw. Tag pushes are refused by the session's git proxy (deviation 5, recorded before the
+  draw): the freeze is commit dae82b5 on the working branch with marker data/locked/nsx_v1/r7_freeze.json and the
+  local annotated tag r7-generality-freeze; T_push 2026-11-02T04:46:59Z (origin head checked); R_test 33597352
+  (04:57:00Z); sample data/locked/nsx_v1/r7_sample.json: 51 cells (sky130 S10 M11 L7 H4, sg13g2 S6 M6 L3 H4; 39
+  projects, 34 authors; 4-53 devices). One-shot run started 04:57 (scripts/r7_nsx/run_sample.sh, 3 workers,
+  /tmp/claude-0/r7/nsx_test). GENERALITY_RESULTS.md §1-2 written.
