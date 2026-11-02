@@ -36,4 +36,14 @@ after them (labelled separately).
 
 ## 3. One-shot results (frozen code; run directory `/tmp/claude-0/r7/nsx_test`, copied to `results/round7/nsx_test/`)
 
-(filled in after the run)
+Harness restarts (the method was not changed; recorded before any result was looked at):
+- Attempt 1 (04:57): the input builder (`make_inputs.py`) numbered items over the dev pool only and raised KeyError
+  on the first sampled cell; no input was built and the framework ran on no cell. Fix 4cf2a0e: sampled cells are
+  numbered as the registered loader does (`nsx_v1`: pool v1, nsx<k>); the C-raw input depends only on the cell id.
+- Attempt 2 (05:00): the input builder raised on one cell (its C-raw deck kept an unflattened sub-cell instance and
+  could not be read back) and left the 19 cells after it unbuilt; the run was stopped about 5 minutes into the run
+  step (6 jobs had finished; their outputs were not opened; kept as `/tmp/claude-0/r7/nsx_test_attempt2`). Fix
+  94824fc: one cell's failure is that cell's ingest failure, and a cell the frozen loader marks ingest_ok=False
+  (unknown models, unresolved sub-cells) gets no deck - an ingest failure, never a black-box input.
+- Attempt 3 (05:04): the one-shot run reported below (all 51 cells through every step).
+
