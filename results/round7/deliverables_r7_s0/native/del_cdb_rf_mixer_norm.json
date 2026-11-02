@@ -1,0 +1,2179 @@
+[
+  {
+   "pins": [
+      [
+        "(no matching pin)",
+        "(no matching pin)",
+        "(no matching pin)"
+      ], [
+        "m",
+        "p",
+        "tail_bias"
+      ]
+   ]
+  },
+  {
+   "pins": [
+      [
+        "(no matching pin)",
+        "(no matching pin)",
+        "(no matching pin)"
+      ], [
+        "mixer_lobias",
+        "vdd",
+        "vss"
+      ]
+   ]
+  },
+  {
+   "pins": [
+      [
+        "(no matching pin)",
+        "(no matching pin)"
+      ], [
+        "a",
+        "b"
+      ]
+   ]
+  },
+  {
+   "pins": [
+      [
+        ""
+      ], [
+        ""
+      ]
+   ]
+  },
+  {
+   "pins": [
+      [
+        ""
+      ], [
+        ""
+      ]
+   ]
+  },
+  {
+   "name": [
+      "extracted",
+      "extracted"
+   ],
+   "devices": [
+       [
+         ["nmos", 17],
+         ["pmos", 4],
+         ["MIXER_RFBIAS_RES", 1],
+         ["MIXER_LOSWBIAS_RES", 2],
+         ["MIXER_LOAD_RES_HBW", 2],
+         ["r", 10],
+         ["vss", 3],
+         ["(no matching element)", 0],
+         ["(no matching element)", 0 ]
+       ], [
+         ["nmos", 17 ],
+         ["pmos", 4 ],
+         ["MIXER_RFBIAS_RES", 1 ],
+         ["MIXER_LOSWBIAS_RES", 2 ],
+         ["MIXER_LOAD_RES_HBW", 2 ],
+         ["(no matching element)", 0 ],
+         ["(no matching element)", 0 ],
+         ["mimcap", 3 ],
+         ["resistor", 10 ]
+       ]
+   ],
+   "nets": [
+    122,
+    122
+   ],
+   "badnets": [
+      [
+        [
+          [
+            "vss",
+            [
+              [ "nmos", "drain|source", 22 ],
+              [ "nmos", "bulk", 13 ],
+              [ "nmos", "gate", 1 ],
+              [ "MIXER_LOSWBIAS_RES", "3", 2 ],
+              [ "r", "end_a|end_b", 8 ]
+            ]
+          ]
+        ], [
+          [
+            "vss",
+            [
+              [ "nmos", "1", 9 ],
+              [ "nmos", "3", 13 ],
+              [ "nmos", "4", 13 ],
+              [ "mimcap", "3", 3 ],
+              [ "MIXER_LOSWBIAS_RES", "vss", 2 ],
+              [ "nmos", "2", 1 ],
+              [ "resistor", "1", 8 ]
+            ]
+          ]
+        ]
+      ],
+      [
+        [
+          [
+            "dummy_122",
+            [
+              [ "nmos", "proxy4", 1 ]
+            ]
+          ],
+          [
+            "dummy_118",
+            [
+              [ "nmos", "proxy4", 1 ]
+            ]
+          ],
+          [
+            "dummy_114",
+            [
+              [ "nmos", "proxy4", 1 ]
+            ]
+          ],
+          [
+            "dummy_110",
+            [
+              [ "nmos", "proxy4", 1 ]
+            ]
+          ],
+          [
+            "dummy_121",
+            [
+              [ "nmos", "proxy3", 1 ]
+            ]
+          ],
+          [
+            "dummy_117",
+            [
+              [ "nmos", "proxy3", 1 ]
+            ]
+          ],
+          [
+            "dummy_113",
+            [
+              [ "nmos", "proxy3", 1 ]
+            ]
+          ],
+          [
+            "dummy_109",
+            [
+              [ "nmos", "proxy3", 1 ]
+            ]
+          ],
+          [
+            "dummy_120",
+            [
+              [ "nmos", "proxy2", 1 ]
+            ]
+          ],
+          [
+            "dummy_116",
+            [
+              [ "nmos", "proxy2", 1 ]
+            ]
+          ],
+          [
+            "dummy_112",
+            [
+              [ "nmos", "proxy2", 1 ]
+            ]
+          ],
+          [
+            "dummy_108",
+            [
+              [ "nmos", "proxy2", 1 ]
+            ]
+          ],
+          [
+            "dummy_119",
+            [
+              [ "nmos", "proxy1", 1 ]
+            ]
+          ],
+          [
+            "dummy_115",
+            [
+              [ "nmos", "proxy1", 1 ]
+            ]
+          ],
+          [
+            "dummy_111",
+            [
+              [ "nmos", "proxy1", 1 ]
+            ]
+          ],
+          [
+            "dummy_107",
+            [
+              [ "nmos", "proxy1", 1 ]
+            ]
+          ],
+          [
+            "dummy_106",
+            [
+              [ "nmos", "proxy4", 1 ]
+            ]
+          ],
+          [
+            "dummy_105",
+            [
+              [ "nmos", "proxy3", 1 ]
+            ]
+          ],
+          [
+            "dummy_104",
+            [
+              [ "nmos", "proxy2", 1 ]
+            ]
+          ],
+          [
+            "dummy_103",
+            [
+              [ "nmos", "proxy1", 1 ]
+            ]
+          ],
+          [
+            "dummy_102",
+            [
+              [ "nmos", "proxy4", 1 ]
+            ]
+          ],
+          [
+            "dummy_101",
+            [
+              [ "nmos", "proxy3", 1 ]
+            ]
+          ],
+          [
+            "dummy_100",
+            [
+              [ "nmos", "proxy2", 1 ]
+            ]
+          ],
+          [
+            "dummy_99",
+            [
+              [ "nmos", "proxy1", 1 ]
+            ]
+          ],
+          [
+            "dummy_98",
+            [
+              [ "nmos", "proxy4", 1 ]
+            ]
+          ],
+          [
+            "dummy_97",
+            [
+              [ "nmos", "proxy3", 1 ]
+            ]
+          ],
+          [
+            "dummy_96",
+            [
+              [ "nmos", "proxy2", 1 ]
+            ]
+          ],
+          [
+            "dummy_95",
+            [
+              [ "nmos", "proxy1", 1 ]
+            ]
+          ],
+          [
+            "dummy_94",
+            [
+              [ "nmos", "proxy4", 1 ]
+            ]
+          ],
+          [
+            "dummy_90",
+            [
+              [ "nmos", "proxy4", 1 ]
+            ]
+          ],
+          [
+            "dummy_86",
+            [
+              [ "nmos", "proxy4", 1 ]
+            ]
+          ],
+          [
+            "dummy_82",
+            [
+              [ "nmos", "proxy4", 1 ]
+            ]
+          ],
+          [
+            "dummy_78",
+            [
+              [ "nmos", "proxy4", 1 ]
+            ]
+          ],
+          [
+            "dummy_74",
+            [
+              [ "nmos", "proxy4", 1 ]
+            ]
+          ],
+          [
+            "dummy_70",
+            [
+              [ "nmos", "proxy4", 1 ]
+            ]
+          ],
+          [
+            "dummy_66",
+            [
+              [ "nmos", "proxy4", 1 ]
+            ]
+          ],
+          [
+            "dummy_93",
+            [
+              [ "nmos", "proxy3", 1 ]
+            ]
+          ],
+          [
+            "dummy_89",
+            [
+              [ "nmos", "proxy3", 1 ]
+            ]
+          ],
+          [
+            "dummy_85",
+            [
+              [ "nmos", "proxy3", 1 ]
+            ]
+          ],
+          [
+            "dummy_81",
+            [
+              [ "nmos", "proxy3", 1 ]
+            ]
+          ],
+          [
+            "dummy_77",
+            [
+              [ "nmos", "proxy3", 1 ]
+            ]
+          ],
+          [
+            "dummy_73",
+            [
+              [ "nmos", "proxy3", 1 ]
+            ]
+          ],
+          [
+            "dummy_69",
+            [
+              [ "nmos", "proxy3", 1 ]
+            ]
+          ],
+          [
+            "dummy_65",
+            [
+              [ "nmos", "proxy3", 1 ]
+            ]
+          ],
+          [
+            "dummy_92",
+            [
+              [ "nmos", "proxy2", 1 ]
+            ]
+          ],
+          [
+            "dummy_88",
+            [
+              [ "nmos", "proxy2", 1 ]
+            ]
+          ],
+          [
+            "dummy_84",
+            [
+              [ "nmos", "proxy2", 1 ]
+            ]
+          ],
+          [
+            "dummy_80",
+            [
+              [ "nmos", "proxy2", 1 ]
+            ]
+          ],
+          [
+            "dummy_76",
+            [
+              [ "nmos", "proxy2", 1 ]
+            ]
+          ],
+          [
+            "dummy_72",
+            [
+              [ "nmos", "proxy2", 1 ]
+            ]
+          ],
+          [
+            "dummy_68",
+            [
+              [ "nmos", "proxy2", 1 ]
+            ]
+          ],
+          [
+            "dummy_64",
+            [
+              [ "nmos", "proxy2", 1 ]
+            ]
+          ],
+          [
+            "dummy_91",
+            [
+              [ "nmos", "proxy1", 1 ]
+            ]
+          ],
+          [
+            "dummy_87",
+            [
+              [ "nmos", "proxy1", 1 ]
+            ]
+          ],
+          [
+            "dummy_83",
+            [
+              [ "nmos", "proxy1", 1 ]
+            ]
+          ],
+          [
+            "dummy_79",
+            [
+              [ "nmos", "proxy1", 1 ]
+            ]
+          ],
+          [
+            "dummy_75",
+            [
+              [ "nmos", "proxy1", 1 ]
+            ]
+          ],
+          [
+            "dummy_71",
+            [
+              [ "nmos", "proxy1", 1 ]
+            ]
+          ],
+          [
+            "dummy_67",
+            [
+              [ "nmos", "proxy1", 1 ]
+            ]
+          ],
+          [
+            "dummy_63",
+            [
+              [ "nmos", "proxy1", 1 ]
+            ]
+          ],
+          [
+            "dummy_62",
+            [
+              [ "nmos", "proxy4", 1 ]
+            ]
+          ],
+          [
+            "dummy_61",
+            [
+              [ "nmos", "proxy3", 1 ]
+            ]
+          ],
+          [
+            "dummy_60",
+            [
+              [ "nmos", "proxy2", 1 ]
+            ]
+          ],
+          [
+            "dummy_59",
+            [
+              [ "nmos", "proxy1", 1 ]
+            ]
+          ],
+          [
+            "dummy_58",
+            [
+              [ "nmos", "proxy4", 1 ]
+            ]
+          ],
+          [
+            "dummy_57",
+            [
+              [ "nmos", "proxy3", 1 ]
+            ]
+          ],
+          [
+            "dummy_56",
+            [
+              [ "nmos", "proxy2", 1 ]
+            ]
+          ],
+          [
+            "dummy_55",
+            [
+              [ "nmos", "proxy1", 1 ]
+            ]
+          ],
+          [
+            "dummy_46",
+            [
+              [ "pmos", "proxy4", 1 ]
+            ]
+          ],
+          [
+            "dummy_45",
+            [
+              [ "pmos", "proxy3", 1 ]
+            ]
+          ],
+          [
+            "dummy_44",
+            [
+              [ "pmos", "proxy2", 1 ]
+            ]
+          ],
+          [
+            "dummy_43",
+            [
+              [ "pmos", "proxy1", 1 ]
+            ]
+          ],
+          [
+            "dummy_42",
+            [
+              [ "pmos", "proxy4", 1 ]
+            ]
+          ],
+          [
+            "dummy_41",
+            [
+              [ "pmos", "proxy3", 1 ]
+            ]
+          ],
+          [
+            "dummy_40",
+            [
+              [ "pmos", "proxy2", 1 ]
+            ]
+          ],
+          [
+            "dummy_39",
+            [
+              [ "pmos", "proxy1", 1 ]
+            ]
+          ],
+          [
+            "dummy_28",
+            [
+              [ "MIXER_RFBIAS_RES", "proxytail_bias", 1 ]
+            ]
+          ],
+          [
+            "dummy_27",
+            [
+              [ "MIXER_RFBIAS_RES", "proxyp", 1 ]
+            ]
+          ],
+          [
+            "dummy_26",
+            [
+              [ "MIXER_RFBIAS_RES", "proxym", 1 ]
+            ]
+          ],
+          [
+            "net043<3>",
+            [
+              [ "r", "end_a|end_b", 1 ]
+            ]
+          ],
+          [
+            "net043<2>",
+            [
+              [ "r", "end_a|end_b", 1 ]
+            ]
+          ],
+          [
+            "net043<1>",
+            [
+              [ "r", "end_a|end_b", 1 ]
+            ]
+          ],
+          [
+            "net043<0>",
+            [
+              [ "r", "end_a|end_b", 1 ]
+            ]
+          ],
+          [
+            "net040<3>",
+            [
+              [ "r", "end_a|end_b", 1 ]
+            ]
+          ],
+          [
+            "net040<2>",
+            [
+              [ "r", "end_a|end_b", 1 ]
+            ]
+          ],
+          [
+            "net040<1>",
+            [
+              [ "r", "end_a|end_b", 1 ]
+            ]
+          ],
+          [
+            "net040<0>",
+            [
+              [ "r", "end_a|end_b", 1 ]
+            ]
+          ],
+          [
+            "rfp",
+            [
+              [ "vss", "top", 1 ]
+            ]
+          ],
+          [
+            "(no matching net)",
+            [
+              [ "", "", 0 ]
+            ]
+          ],
+          [
+            "(no matching net)",
+            [
+              [ "", "", 0 ]
+            ]
+          ],
+          [
+            "(no matching net)",
+            [
+              [ "", "", 0 ]
+            ]
+          ],
+          [
+            "(no matching net)",
+            [
+              [ "", "", 0 ]
+            ]
+          ],
+          [
+            "(no matching net)",
+            [
+              [ "", "", 0 ]
+            ]
+          ],
+          [
+            "(no matching net)",
+            [
+              [ "", "", 0 ]
+            ]
+          ],
+          [
+            "(no matching net)",
+            [
+              [ "", "", 0 ]
+            ]
+          ],
+          [
+            "(no matching net)",
+            [
+              [ "", "", 0 ]
+            ]
+          ],
+          [
+            "(no matching net)",
+            [
+              [ "", "", 0 ]
+            ]
+          ],
+          [
+            "(no matching net)",
+            [
+              [ "", "", 0 ]
+            ]
+          ]
+        ], [
+          [
+            "dummy_122",
+            [
+              [ "nmos", "proxybulk", 1 ]
+            ]
+          ],
+          [
+            "dummy_121",
+            [
+              [ "nmos", "proxysource", 1 ]
+            ]
+          ],
+          [
+            "dummy_120",
+            [
+              [ "nmos", "proxygate", 1 ]
+            ]
+          ],
+          [
+            "dummy_119",
+            [
+              [ "nmos", "proxydrain", 1 ]
+            ]
+          ],
+          [
+            "dummy_118",
+            [
+              [ "nmos", "proxybulk", 1 ]
+            ]
+          ],
+          [
+            "dummy_117",
+            [
+              [ "nmos", "proxysource", 1 ]
+            ]
+          ],
+          [
+            "dummy_116",
+            [
+              [ "nmos", "proxygate", 1 ]
+            ]
+          ],
+          [
+            "dummy_115",
+            [
+              [ "nmos", "proxydrain", 1 ]
+            ]
+          ],
+          [
+            "dummy_114",
+            [
+              [ "nmos", "proxybulk", 1 ]
+            ]
+          ],
+          [
+            "dummy_110",
+            [
+              [ "nmos", "proxybulk", 1 ]
+            ]
+          ],
+          [
+            "dummy_106",
+            [
+              [ "nmos", "proxybulk", 1 ]
+            ]
+          ],
+          [
+            "dummy_102",
+            [
+              [ "nmos", "proxybulk", 1 ]
+            ]
+          ],
+          [
+            "dummy_113",
+            [
+              [ "nmos", "proxysource", 1 ]
+            ]
+          ],
+          [
+            "dummy_109",
+            [
+              [ "nmos", "proxysource", 1 ]
+            ]
+          ],
+          [
+            "dummy_105",
+            [
+              [ "nmos", "proxysource", 1 ]
+            ]
+          ],
+          [
+            "dummy_101",
+            [
+              [ "nmos", "proxysource", 1 ]
+            ]
+          ],
+          [
+            "dummy_112",
+            [
+              [ "nmos", "proxygate", 1 ]
+            ]
+          ],
+          [
+            "dummy_108",
+            [
+              [ "nmos", "proxygate", 1 ]
+            ]
+          ],
+          [
+            "dummy_104",
+            [
+              [ "nmos", "proxygate", 1 ]
+            ]
+          ],
+          [
+            "dummy_100",
+            [
+              [ "nmos", "proxygate", 1 ]
+            ]
+          ],
+          [
+            "dummy_111",
+            [
+              [ "nmos", "proxydrain", 1 ]
+            ]
+          ],
+          [
+            "dummy_107",
+            [
+              [ "nmos", "proxydrain", 1 ]
+            ]
+          ],
+          [
+            "dummy_103",
+            [
+              [ "nmos", "proxydrain", 1 ]
+            ]
+          ],
+          [
+            "dummy_99",
+            [
+              [ "nmos", "proxydrain", 1 ]
+            ]
+          ],
+          [
+            "dummy_98",
+            [
+              [ "nmos", "proxybulk", 1 ]
+            ]
+          ],
+          [
+            "dummy_97",
+            [
+              [ "nmos", "proxysource", 1 ]
+            ]
+          ],
+          [
+            "dummy_96",
+            [
+              [ "nmos", "proxygate", 1 ]
+            ]
+          ],
+          [
+            "dummy_95",
+            [
+              [ "nmos", "proxydrain", 1 ]
+            ]
+          ],
+          [
+            "dummy_94",
+            [
+              [ "nmos", "proxybulk", 1 ]
+            ]
+          ],
+          [
+            "dummy_86",
+            [
+              [ "nmos", "proxybulk", 1 ]
+            ]
+          ],
+          [
+            "dummy_82",
+            [
+              [ "nmos", "proxybulk", 1 ]
+            ]
+          ],
+          [
+            "dummy_78",
+            [
+              [ "nmos", "proxybulk", 1 ]
+            ]
+          ],
+          [
+            "dummy_70",
+            [
+              [ "nmos", "proxybulk", 1 ]
+            ]
+          ],
+          [
+            "dummy_66",
+            [
+              [ "nmos", "proxybulk", 1 ]
+            ]
+          ],
+          [
+            "dummy_62",
+            [
+              [ "nmos", "proxybulk", 1 ]
+            ]
+          ],
+          [
+            "dummy_58",
+            [
+              [ "nmos", "proxybulk", 1 ]
+            ]
+          ],
+          [
+            "dummy_93",
+            [
+              [ "nmos", "proxysource", 1 ]
+            ]
+          ],
+          [
+            "dummy_85",
+            [
+              [ "nmos", "proxysource", 1 ]
+            ]
+          ],
+          [
+            "dummy_81",
+            [
+              [ "nmos", "proxysource", 1 ]
+            ]
+          ],
+          [
+            "dummy_77",
+            [
+              [ "nmos", "proxysource", 1 ]
+            ]
+          ],
+          [
+            "dummy_69",
+            [
+              [ "nmos", "proxysource", 1 ]
+            ]
+          ],
+          [
+            "dummy_65",
+            [
+              [ "nmos", "proxysource", 1 ]
+            ]
+          ],
+          [
+            "dummy_61",
+            [
+              [ "nmos", "proxysource", 1 ]
+            ]
+          ],
+          [
+            "dummy_57",
+            [
+              [ "nmos", "proxysource", 1 ]
+            ]
+          ],
+          [
+            "dummy_92",
+            [
+              [ "nmos", "proxygate", 1 ]
+            ]
+          ],
+          [
+            "dummy_84",
+            [
+              [ "nmos", "proxygate", 1 ]
+            ]
+          ],
+          [
+            "dummy_80",
+            [
+              [ "nmos", "proxygate", 1 ]
+            ]
+          ],
+          [
+            "dummy_76",
+            [
+              [ "nmos", "proxygate", 1 ]
+            ]
+          ],
+          [
+            "dummy_68",
+            [
+              [ "nmos", "proxygate", 1 ]
+            ]
+          ],
+          [
+            "dummy_64",
+            [
+              [ "nmos", "proxygate", 1 ]
+            ]
+          ],
+          [
+            "dummy_60",
+            [
+              [ "nmos", "proxygate", 1 ]
+            ]
+          ],
+          [
+            "dummy_56",
+            [
+              [ "nmos", "proxygate", 1 ]
+            ]
+          ],
+          [
+            "dummy_91",
+            [
+              [ "nmos", "proxydrain", 1 ]
+            ]
+          ],
+          [
+            "dummy_83",
+            [
+              [ "nmos", "proxydrain", 1 ]
+            ]
+          ],
+          [
+            "dummy_79",
+            [
+              [ "nmos", "proxydrain", 1 ]
+            ]
+          ],
+          [
+            "dummy_75",
+            [
+              [ "nmos", "proxydrain", 1 ]
+            ]
+          ],
+          [
+            "dummy_67",
+            [
+              [ "nmos", "proxydrain", 1 ]
+            ]
+          ],
+          [
+            "dummy_63",
+            [
+              [ "nmos", "proxydrain", 1 ]
+            ]
+          ],
+          [
+            "dummy_59",
+            [
+              [ "nmos", "proxydrain", 1 ]
+            ]
+          ],
+          [
+            "dummy_55",
+            [
+              [ "nmos", "proxydrain", 1 ]
+            ]
+          ],
+          [
+            "dummy_90",
+            [
+              [ "nmos", "proxybulk", 1 ]
+            ]
+          ],
+          [
+            "dummy_89",
+            [
+              [ "nmos", "proxysource", 1 ]
+            ]
+          ],
+          [
+            "dummy_88",
+            [
+              [ "nmos", "proxygate", 1 ]
+            ]
+          ],
+          [
+            "dummy_87",
+            [
+              [ "nmos", "proxydrain", 1 ]
+            ]
+          ],
+          [
+            "dummy_74",
+            [
+              [ "nmos", "proxybulk", 1 ]
+            ]
+          ],
+          [
+            "dummy_73",
+            [
+              [ "nmos", "proxysource", 1 ]
+            ]
+          ],
+          [
+            "dummy_72",
+            [
+              [ "nmos", "proxygate", 1 ]
+            ]
+          ],
+          [
+            "dummy_71",
+            [
+              [ "nmos", "proxydrain", 1 ]
+            ]
+          ],
+          [
+            "dummy_54",
+            [
+              [ "pmos", "proxybulk", 1 ]
+            ]
+          ],
+          [
+            "dummy_50",
+            [
+              [ "pmos", "proxybulk", 1 ]
+            ]
+          ],
+          [
+            "dummy_42",
+            [
+              [ "pmos", "proxybulk", 1 ]
+            ]
+          ],
+          [
+            "dummy_53",
+            [
+              [ "pmos", "proxysource", 1 ]
+            ]
+          ],
+          [
+            "dummy_49",
+            [
+              [ "pmos", "proxysource", 1 ]
+            ]
+          ],
+          [
+            "dummy_41",
+            [
+              [ "pmos", "proxysource", 1 ]
+            ]
+          ],
+          [
+            "dummy_52",
+            [
+              [ "pmos", "proxygate", 1 ]
+            ]
+          ],
+          [
+            "dummy_48",
+            [
+              [ "pmos", "proxygate", 1 ]
+            ]
+          ],
+          [
+            "dummy_40",
+            [
+              [ "pmos", "proxygate", 1 ]
+            ]
+          ],
+          [
+            "dummy_51",
+            [
+              [ "pmos", "proxydrain", 1 ]
+            ]
+          ],
+          [
+            "dummy_47",
+            [
+              [ "pmos", "proxydrain", 1 ]
+            ]
+          ],
+          [
+            "dummy_39",
+            [
+              [ "pmos", "proxydrain", 1 ]
+            ]
+          ],
+          [
+            "dummy_46",
+            [
+              [ "pmos", "proxybulk", 1 ]
+            ]
+          ],
+          [
+            "dummy_45",
+            [
+              [ "pmos", "proxysource", 1 ]
+            ]
+          ],
+          [
+            "dummy_44",
+            [
+              [ "pmos", "proxygate", 1 ]
+            ]
+          ],
+          [
+            "dummy_43",
+            [
+              [ "pmos", "proxydrain", 1 ]
+            ]
+          ],
+          [
+            "dummy_28",
+            [
+              [ "MIXER_RFBIAS_RES", "proxy3", 1 ]
+            ]
+          ],
+          [
+            "dummy_27",
+            [
+              [ "MIXER_RFBIAS_RES", "proxy2", 1 ]
+            ]
+          ],
+          [
+            "dummy_26",
+            [
+              [ "MIXER_RFBIAS_RES", "proxy1", 1 ]
+            ]
+          ],
+          [
+            "rfp",
+            [
+              [ "mimcap", "1", 1 ]
+            ]
+          ],
+          [
+            "net043_3_",
+            [
+              [ "resistor", "2", 1 ]
+            ]
+          ],
+          [
+            "net043_2_",
+            [
+              [ "resistor", "2", 1 ]
+            ]
+          ],
+          [
+            "net043_1_",
+            [
+              [ "resistor", "2", 1 ]
+            ]
+          ],
+          [
+            "net043_0_",
+            [
+              [ "resistor", "2", 1 ]
+            ]
+          ],
+          [
+            "net040_3_",
+            [
+              [ "resistor", "2", 1 ]
+            ]
+          ],
+          [
+            "net040_2_",
+            [
+              [ "resistor", "2", 1 ]
+            ]
+          ],
+          [
+            "net040_1_",
+            [
+              [ "resistor", "2", 1 ]
+            ]
+          ],
+          [
+            "net040_0_",
+            [
+              [ "resistor", "2", 1 ]
+            ]
+          ],
+          [
+            "outp",
+            [
+              [ "resistor", "2", 1 ]
+            ]
+          ],
+          [
+            "outm",
+            [
+              [ "resistor", "1", 1 ]
+            ]
+          ]
+        ]
+      ],
+      [
+        [
+          [
+            "vdd",
+            [
+              [ "pmos", "drain|source", 5 ],
+              [ "pmos", "gate", 1 ],
+              [ "pmos", "bulk", 4 ],
+              [ "MIXER_LOSWBIAS_RES", "2", 2 ],
+              [ "MIXER_LOAD_RES_HBW", "2", 2 ]
+            ]
+          ]
+        ], [
+          [
+            "vdd",
+            [
+              [ "pmos", "3", 4 ],
+              [ "pmos", "4", 4 ],
+              [ "pmos", "1", 1 ],
+              [ "pmos", "2", 1 ],
+              [ "MIXER_LOSWBIAS_RES", "vdd", 2 ],
+              [ "MIXER_LOAD_RES_HBW", "b", 2 ]
+            ]
+          ]
+        ]
+      ],
+      [
+        [
+          [
+            "mixer_tail_iin",
+            [
+              [ "nmos", "gate", 10 ],
+              [ "nmos", "drain|source", 1 ],
+              [ "MIXER_RFBIAS_RES", "3", 1 ]
+            ]
+          ]
+        ], [
+          [
+            "mixer_tail_iin",
+            [
+              [ "nmos", "2", 10 ],
+              [ "nmos", "1", 1 ],
+              [ "MIXER_RFBIAS_RES", "tail_bias", 1 ]
+            ]
+          ]
+        ]
+      ],
+      [
+        [
+          [
+            "tailp",
+            [
+              [ "nmos", "gate", 1 ],
+              [ "MIXER_RFBIAS_RES", "2", 1 ],
+              [ "vss", "bottom", 1 ]
+            ]
+          ]
+        ], [
+          [
+            "tailp",
+            [
+              [ "nmos", "2", 1 ],
+              [ "mimcap", "2", 1 ],
+              [ "MIXER_RFBIAS_RES", "p", 1 ]
+            ]
+          ]
+        ]
+      ],
+      [
+        [
+          [
+            "tailm",
+            [
+              [ "nmos", "gate", 1 ],
+              [ "MIXER_RFBIAS_RES", "1", 1 ]
+            ]
+          ]
+        ], [
+          [
+            "net1",
+            [
+              [ "MIXER_RFBIAS_RES", "m", 1 ],
+              [ "nmos", "2", 1 ]
+            ]
+          ]
+        ]
+      ],
+      [
+        [
+          [
+            "pbias",
+            [
+              [ "nmos", "drain|source", 1 ],
+              [ "pmos", "drain|source", 1 ],
+              [ "pmos", "gate", 3 ]
+            ]
+          ],
+          [
+            "net039",
+            [
+              [ "nmos", "drain|source", 3 ],
+              [ "nmos", "bulk", 2 ]
+            ]
+          ],
+          [
+            "net051",
+            [
+              [ "nmos", "drain|source", 3 ],
+              [ "nmos", "bulk", 2 ]
+            ]
+          ],
+          [
+            "(no matching net)",
+            [
+              [ "", "", 0 ]
+            ]
+          ],
+          [
+            "(no matching net)",
+            [
+              [ "", "", 0 ]
+            ]
+          ]
+        ], [
+          [
+            "net051",
+            [
+              [ "nmos", "3", 2 ],
+              [ "nmos", "4", 2 ],
+              [ "nmos", "1", 1 ]
+            ]
+          ],
+          [
+            "net039",
+            [
+              [ "nmos", "3", 2 ],
+              [ "nmos", "4", 2 ],
+              [ "nmos", "1", 1 ]
+            ]
+          ],
+          [
+            "ifp",
+            [
+              [ "pmos", "1", 1 ],
+              [ "resistor", "1", 1 ],
+              [ "nmos", "1", 2 ],
+              [ "MIXER_LOAD_RES_HBW", "a", 1 ]
+            ]
+          ],
+          [
+            "ifm",
+            [
+              [ "resistor", "2", 1 ],
+              [ "pmos", "1", 1 ],
+              [ "nmos", "1", 2 ],
+              [ "MIXER_LOAD_RES_HBW", "a", 1 ]
+            ]
+          ],
+          [
+            "pbias",
+            [
+              [ "pmos", "1", 1 ],
+              [ "pmos", "2", 3 ],
+              [ "nmos", "1", 1 ]
+            ]
+          ]
+        ]
+      ]
+   ],
+   "badelements": [
+      [
+        [
+          [
+            "r:xr1<1>",
+            [
+              [ "end_a", 46 ]
+            ]
+          ],
+          [
+            "r:xr1<2>",
+            [
+              [ "end_a", 46 ]
+            ]
+          ],
+          [
+            "r:xr1<3>",
+            [
+              [ "end_a", 46 ]
+            ]
+          ],
+          [
+            "r:xr1<4>",
+            [
+              [ "end_a", 46 ]
+            ]
+          ],
+          [
+            "r:xr5<1>",
+            [
+              [ "end_a", 46 ]
+            ]
+          ],
+          [
+            "r:xr5<2>",
+            [
+              [ "end_a", 46 ]
+            ]
+          ],
+          [
+            "r:xr5<3>",
+            [
+              [ "end_a", 46 ]
+            ]
+          ],
+          [
+            "r:xr5<4>",
+            [
+              [ "end_a", 46 ]
+            ]
+          ],
+          [
+            "vss:xc7",
+            [
+              [ "top", 1 ],
+              [ "bottom", 3 ]
+            ]
+          ],
+          [
+            "(no matching instance)",
+            [
+              [ "", 0 ]
+            ]
+          ],
+          [
+            "(no matching instance)",
+            [
+              [ "", 0 ]
+            ]
+          ]
+        ], [
+          [
+            "mimcap:c7",
+            [
+              [ "1", 1 ],
+              [ "2", 3 ],
+              [ "3", 49 ]
+            ]
+          ],
+          [
+            "resistor:r0",
+            [
+              [ "1", 1 ],
+              [ "2", 5 ]
+            ]
+          ],
+          [
+            "resistor:r2",
+            [
+              [ "1", 5 ],
+              [ "2", 1 ]
+            ]
+          ],
+          [
+            "resistor:r1_1_",
+            [
+              [ "1", 49 ],
+              [ "2", 1 ]
+            ]
+          ],
+          [
+            "resistor:r1_2_",
+            [
+              [ "1", 49 ],
+              [ "2", 1 ]
+            ]
+          ],
+          [
+            "resistor:r1_3_",
+            [
+              [ "1", 49 ],
+              [ "2", 1 ]
+            ]
+          ],
+          [
+            "resistor:r1_4_",
+            [
+              [ "1", 49 ],
+              [ "2", 1 ]
+            ]
+          ],
+          [
+            "resistor:r5_1_",
+            [
+              [ "1", 49 ],
+              [ "2", 1 ]
+            ]
+          ],
+          [
+            "resistor:r5_2_",
+            [
+              [ "1", 49 ],
+              [ "2", 1 ]
+            ]
+          ],
+          [
+            "resistor:r5_3_",
+            [
+              [ "1", 49 ],
+              [ "2", 1 ]
+            ]
+          ],
+          [
+            "resistor:r5_4_",
+            [
+              [ "1", 49 ],
+              [ "2", 1 ]
+            ]
+          ]
+        ]
+      ],
+      [
+        [
+          [
+            "MIXER_RFBIAS_RES:i29",
+            [
+              [ "1", 2 ],
+              [ "2", 3 ],
+              [ "3", 12 ],
+              [ "proxym", 1 ],
+              [ "proxyp", 1 ],
+              [ "proxytail_bias", 1 ]
+            ]
+          ]
+        ], [
+          [
+            "MIXER_RFBIAS_RES:i29",
+            [
+              [ "proxy1", 1 ],
+              [ "proxy2", 1 ],
+              [ "proxy3", 1 ],
+              [ "m", 2 ],
+              [ "p", 3 ],
+              [ "tail_bias", 12 ]
+            ]
+          ]
+        ]
+      ],
+      [
+        [
+          [
+            "pmos:xm16",
+            [
+              [ "drain", 14 ],
+              [ "gate", 5 ],
+              [ "bulk", 14 ],
+              [ "proxy1", 1 ],
+              [ "proxy2", 1 ],
+              [ "proxy3", 1 ],
+              [ "proxy4", 1 ]
+            ]
+          ],
+          [
+            "pmos:xm29",
+            [
+              [ "drain", 14 ],
+              [ "gate", 14 ],
+              [ "bulk", 14 ],
+              [ "proxy1", 1 ],
+              [ "proxy2", 1 ],
+              [ "proxy3", 1 ],
+              [ "proxy4", 1 ]
+            ]
+          ],
+          [
+            "(no matching instance)",
+            [
+              [ "", 0 ]
+            ]
+          ],
+          [
+            "(no matching instance)",
+            [
+              [ "", 0 ]
+            ]
+          ]
+        ], [
+          [
+            "pmos:m24",
+            [
+              [ "proxydrain", 1 ],
+              [ "proxygate", 1 ],
+              [ "proxysource", 1 ],
+              [ "proxybulk", 1 ],
+              [ "1", 5 ],
+              [ "2", 5 ],
+              [ "3", 14 ],
+              [ "4", 14 ]
+            ]
+          ],
+          [
+            "pmos:m23",
+            [
+              [ "proxydrain", 1 ],
+              [ "proxygate", 1 ],
+              [ "proxysource", 1 ],
+              [ "proxybulk", 1 ],
+              [ "1", 5 ],
+              [ "2", 5 ],
+              [ "3", 14 ],
+              [ "4", 14 ]
+            ]
+          ],
+          [
+            "pmos:m16",
+            [
+              [ "proxydrain", 1 ],
+              [ "proxygate", 1 ],
+              [ "proxysource", 1 ],
+              [ "proxybulk", 1 ],
+              [ "1", 5 ],
+              [ "2", 5 ],
+              [ "3", 14 ],
+              [ "4", 14 ]
+            ]
+          ],
+          [
+            "pmos:m29",
+            [
+              [ "proxydrain", 1 ],
+              [ "proxygate", 1 ],
+              [ "proxysource", 1 ],
+              [ "proxybulk", 1 ],
+              [ "1", 14 ],
+              [ "2", 14 ],
+              [ "3", 14 ],
+              [ "4", 14 ]
+            ]
+          ]
+        ]
+      ],
+      [
+        [
+          [
+            "nmos:xm11",
+            [
+              [ "drain", 5 ],
+              [ "gate", 4 ],
+              [ "bulk", 5 ],
+              [ "proxy1", 1 ],
+              [ "proxy2", 1 ],
+              [ "proxy3", 1 ],
+              [ "proxy4", 1 ]
+            ]
+          ],
+          [
+            "nmos:xm12",
+            [
+              [ "drain", 5 ],
+              [ "gate", 4 ],
+              [ "bulk", 5 ],
+              [ "proxy1", 1 ],
+              [ "proxy2", 1 ],
+              [ "proxy3", 1 ],
+              [ "proxy4", 1 ]
+            ]
+          ],
+          [
+            "nmos:xm13",
+            [
+              [ "drain", 5 ],
+              [ "gate", 4 ],
+              [ "bulk", 5 ],
+              [ "proxy1", 1 ],
+              [ "proxy2", 1 ],
+              [ "proxy3", 1 ],
+              [ "proxy4", 1 ]
+            ]
+          ],
+          [
+            "nmos:xm7",
+            [
+              [ "drain", 5 ],
+              [ "gate", 4 ],
+              [ "bulk", 5 ],
+              [ "proxy1", 1 ],
+              [ "proxy2", 1 ],
+              [ "proxy3", 1 ],
+              [ "proxy4", 1 ]
+            ]
+          ],
+          [
+            "nmos:xm39",
+            [
+              [ "drain", 46 ],
+              [ "gate", 12 ],
+              [ "bulk", 46 ],
+              [ "proxy1", 1 ],
+              [ "proxy2", 1 ],
+              [ "proxy3", 1 ],
+              [ "proxy4", 1 ]
+            ]
+          ],
+          [
+            "nmos:xm38",
+            [
+              [ "drain", 46 ],
+              [ "gate", 12 ],
+              [ "bulk", 46 ],
+              [ "proxy1", 1 ],
+              [ "proxy2", 1 ],
+              [ "proxy3", 1 ],
+              [ "proxy4", 1 ]
+            ]
+          ],
+          [
+            "nmos:xm43",
+            [
+              [ "drain", 46 ],
+              [ "gate", 46 ],
+              [ "bulk", 46 ],
+              [ "proxy1", 1 ],
+              [ "proxy2", 1 ],
+              [ "proxy3", 1 ],
+              [ "proxy4", 1 ]
+            ]
+          ],
+          [
+            "nmos:xm44<8>",
+            [
+              [ "drain", 46 ],
+              [ "gate", 12 ],
+              [ "bulk", 46 ],
+              [ "proxy1", 1 ],
+              [ "proxy2", 1 ],
+              [ "proxy3", 1 ],
+              [ "proxy4", 1 ]
+            ]
+          ],
+          [
+            "nmos:xm44<7>",
+            [
+              [ "drain", 46 ],
+              [ "gate", 12 ],
+              [ "bulk", 46 ],
+              [ "proxy1", 1 ],
+              [ "proxy2", 1 ],
+              [ "proxy3", 1 ],
+              [ "proxy4", 1 ]
+            ]
+          ],
+          [
+            "nmos:xm44<6>",
+            [
+              [ "drain", 46 ],
+              [ "gate", 12 ],
+              [ "bulk", 46 ],
+              [ "proxy1", 1 ],
+              [ "proxy2", 1 ],
+              [ "proxy3", 1 ],
+              [ "proxy4", 1 ]
+            ]
+          ],
+          [
+            "nmos:xm44<5>",
+            [
+              [ "drain", 46 ],
+              [ "gate", 12 ],
+              [ "bulk", 46 ],
+              [ "proxy1", 1 ],
+              [ "proxy2", 1 ],
+              [ "proxy3", 1 ],
+              [ "proxy4", 1 ]
+            ]
+          ],
+          [
+            "nmos:xm44<4>",
+            [
+              [ "drain", 46 ],
+              [ "gate", 12 ],
+              [ "bulk", 46 ],
+              [ "proxy1", 1 ],
+              [ "proxy2", 1 ],
+              [ "proxy3", 1 ],
+              [ "proxy4", 1 ]
+            ]
+          ],
+          [
+            "nmos:xm44<3>",
+            [
+              [ "drain", 46 ],
+              [ "gate", 12 ],
+              [ "bulk", 46 ],
+              [ "proxy1", 1 ],
+              [ "proxy2", 1 ],
+              [ "proxy3", 1 ],
+              [ "proxy4", 1 ]
+            ]
+          ],
+          [
+            "nmos:xm44<2>",
+            [
+              [ "drain", 46 ],
+              [ "gate", 12 ],
+              [ "bulk", 46 ],
+              [ "proxy1", 1 ],
+              [ "proxy2", 1 ],
+              [ "proxy3", 1 ],
+              [ "proxy4", 1 ]
+            ]
+          ],
+          [
+            "nmos:xm44<1>",
+            [
+              [ "drain", 46 ],
+              [ "gate", 12 ],
+              [ "bulk", 46 ],
+              [ "proxy1", 1 ],
+              [ "proxy2", 1 ],
+              [ "proxy3", 1 ],
+              [ "proxy4", 1 ]
+            ]
+          ],
+          [
+            "nmos:xm34",
+            [
+              [ "drain", 46 ],
+              [ "gate", 3 ],
+              [ "bulk", 46 ],
+              [ "proxy1", 1 ],
+              [ "proxy2", 1 ],
+              [ "proxy3", 1 ],
+              [ "proxy4", 1 ]
+            ]
+          ],
+          [
+            "nmos:xm35",
+            [
+              [ "drain", 46 ],
+              [ "gate", 2 ],
+              [ "bulk", 46 ],
+              [ "proxy1", 1 ],
+              [ "proxy2", 1 ],
+              [ "proxy3", 1 ],
+              [ "proxy4", 1 ]
+            ]
+          ]
+        ], [
+          [
+            "nmos:m35",
+            [
+              [ "proxydrain", 1 ],
+              [ "proxygate", 1 ],
+              [ "proxysource", 1 ],
+              [ "proxybulk", 1 ],
+              [ "1", 5 ],
+              [ "2", 2 ],
+              [ "3", 49 ],
+              [ "4", 49 ]
+            ]
+          ],
+          [
+            "nmos:m34",
+            [
+              [ "proxydrain", 1 ],
+              [ "proxygate", 1 ],
+              [ "proxysource", 1 ],
+              [ "proxybulk", 1 ],
+              [ "1", 5 ],
+              [ "2", 3 ],
+              [ "3", 49 ],
+              [ "4", 49 ]
+            ]
+          ],
+          [
+            "nmos:m13",
+            [
+              [ "proxydrain", 1 ],
+              [ "proxygate", 1 ],
+              [ "proxysource", 1 ],
+              [ "proxybulk", 1 ],
+              [ "1", 5 ],
+              [ "2", 4 ],
+              [ "3", 5 ],
+              [ "4", 5 ]
+            ]
+          ],
+          [
+            "nmos:m12",
+            [
+              [ "proxydrain", 1 ],
+              [ "proxygate", 1 ],
+              [ "proxysource", 1 ],
+              [ "proxybulk", 1 ],
+              [ "1", 5 ],
+              [ "2", 4 ],
+              [ "3", 5 ],
+              [ "4", 5 ]
+            ]
+          ],
+          [
+            "nmos:m11",
+            [
+              [ "proxydrain", 1 ],
+              [ "proxygate", 1 ],
+              [ "proxysource", 1 ],
+              [ "proxybulk", 1 ],
+              [ "1", 5 ],
+              [ "2", 4 ],
+              [ "3", 5 ],
+              [ "4", 5 ]
+            ]
+          ],
+          [
+            "nmos:m7",
+            [
+              [ "proxydrain", 1 ],
+              [ "proxygate", 1 ],
+              [ "proxysource", 1 ],
+              [ "proxybulk", 1 ],
+              [ "1", 5 ],
+              [ "2", 4 ],
+              [ "3", 5 ],
+              [ "4", 5 ]
+            ]
+          ],
+          [
+            "nmos:m43",
+            [
+              [ "proxydrain", 1 ],
+              [ "proxygate", 1 ],
+              [ "proxysource", 1 ],
+              [ "proxybulk", 1 ],
+              [ "1", 49 ],
+              [ "2", 49 ],
+              [ "3", 49 ],
+              [ "4", 49 ]
+            ]
+          ],
+          [
+            "nmos:m44_5_",
+            [
+              [ "proxydrain", 1 ],
+              [ "proxygate", 1 ],
+              [ "proxysource", 1 ],
+              [ "proxybulk", 1 ],
+              [ "1", 49 ],
+              [ "2", 12 ],
+              [ "3", 49 ],
+              [ "4", 49 ]
+            ]
+          ],
+          [
+            "nmos:m44_8_",
+            [
+              [ "proxydrain", 1 ],
+              [ "proxygate", 1 ],
+              [ "proxysource", 1 ],
+              [ "proxybulk", 1 ],
+              [ "1", 49 ],
+              [ "2", 12 ],
+              [ "3", 49 ],
+              [ "4", 49 ]
+            ]
+          ],
+          [
+            "nmos:m44_7_",
+            [
+              [ "proxydrain", 1 ],
+              [ "proxygate", 1 ],
+              [ "proxysource", 1 ],
+              [ "proxybulk", 1 ],
+              [ "1", 49 ],
+              [ "2", 12 ],
+              [ "3", 49 ],
+              [ "4", 49 ]
+            ]
+          ],
+          [
+            "nmos:m44_6_",
+            [
+              [ "proxydrain", 1 ],
+              [ "proxygate", 1 ],
+              [ "proxysource", 1 ],
+              [ "proxybulk", 1 ],
+              [ "1", 49 ],
+              [ "2", 12 ],
+              [ "3", 49 ],
+              [ "4", 49 ]
+            ]
+          ],
+          [
+            "nmos:m44_4_",
+            [
+              [ "proxydrain", 1 ],
+              [ "proxygate", 1 ],
+              [ "proxysource", 1 ],
+              [ "proxybulk", 1 ],
+              [ "1", 49 ],
+              [ "2", 12 ],
+              [ "3", 49 ],
+              [ "4", 49 ]
+            ]
+          ],
+          [
+            "nmos:m44_3_",
+            [
+              [ "proxydrain", 1 ],
+              [ "proxygate", 1 ],
+              [ "proxysource", 1 ],
+              [ "proxybulk", 1 ],
+              [ "1", 49 ],
+              [ "2", 12 ],
+              [ "3", 49 ],
+              [ "4", 49 ]
+            ]
+          ],
+          [
+            "nmos:m44_2_",
+            [
+              [ "proxydrain", 1 ],
+              [ "proxygate", 1 ],
+              [ "proxysource", 1 ],
+              [ "proxybulk", 1 ],
+              [ "1", 49 ],
+              [ "2", 12 ],
+              [ "3", 49 ],
+              [ "4", 49 ]
+            ]
+          ],
+          [
+            "nmos:m44_1_",
+            [
+              [ "proxydrain", 1 ],
+              [ "proxygate", 1 ],
+              [ "proxysource", 1 ],
+              [ "proxybulk", 1 ],
+              [ "1", 49 ],
+              [ "2", 12 ],
+              [ "3", 49 ],
+              [ "4", 49 ]
+            ]
+          ],
+          [
+            "nmos:m38",
+            [
+              [ "proxydrain", 1 ],
+              [ "proxygate", 1 ],
+              [ "proxysource", 1 ],
+              [ "proxybulk", 1 ],
+              [ "1", 12 ],
+              [ "2", 12 ],
+              [ "3", 49 ],
+              [ "4", 49 ]
+            ]
+          ],
+          [
+            "nmos:m39",
+            [
+              [ "proxydrain", 1 ],
+              [ "proxygate", 1 ],
+              [ "proxysource", 1 ],
+              [ "proxybulk", 1 ],
+              [ "1", 5 ],
+              [ "2", 12 ],
+              [ "3", 49 ],
+              [ "4", 49 ]
+            ]
+          ]
+        ]
+      ]
+   ],
+   "pins": [
+      [
+        "vss",
+        "rfp"
+      ], [
+        "vss",
+        "rfp"
+      ]
+   ]
+  }
+]

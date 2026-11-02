@@ -1,0 +1,58 @@
+
+Circuit 1 cell pmos and Circuit 2 cell pmos are black boxes.
+Warning: Equate pins:  cell pmos is a placeholder, treated as a black box.
+Warning: Equate pins:  cell pmos is a placeholder, treated as a black box.
+
+Subcircuit pins:
+Circuit 1: pmos                            |Circuit 2: pmos                            
+-------------------------------------------|-------------------------------------------
+1                                          |1                                          
+2                                          |2                                          
+3                                          |3                                          
+4                                          |4                                          
+---------------------------------------------------------------------------------------
+Cell pin lists are equivalent.
+Device classes pmos and pmos are equivalent.
+
+Circuit 1 cell nmos and Circuit 2 cell nmos are black boxes.
+Warning: Equate pins:  cell nmos is a placeholder, treated as a black box.
+Warning: Equate pins:  cell nmos is a placeholder, treated as a black box.
+
+Subcircuit pins:
+Circuit 1: nmos                            |Circuit 2: nmos                            
+-------------------------------------------|-------------------------------------------
+1                                          |1                                          
+2                                          |2                                          
+3                                          |3                                          
+4                                          |4                                          
+---------------------------------------------------------------------------------------
+Cell pin lists are equivalent.
+Device classes nmos and nmos are equivalent.
+
+Subcircuit summary:
+Circuit 1: five_transistor_OTA             |Circuit 2: extracted                       
+-------------------------------------------|-------------------------------------------
+pmos (10->2)                               |pmos (10->2)                               
+nmos (16->4)                               |nmos (16->4)                               
+isrc (1)                                   |isrc (1)                                   
+c (1)                                      |c (1)                                      
+Number of devices: 8                       |Number of devices: 8                       
+Number of nets: 8                          |Number of nets: 8                          
+---------------------------------------------------------------------------------------
+Netlists match uniquely.
+
+Subcircuit pins:
+Circuit 1: five_transistor_OTA             |Circuit 2: extracted                       
+-------------------------------------------|-------------------------------------------
+vinp_ota                                   |vinp_ota                                   
+vinn_ota                                   |vinn_ota                                   
+vss_ota                                    |vss_ota                                    
+vdd_ota                                    |vdd_ota                                    
+id_ota                                     |id_ota                                     
+vout_ota                                   |vout_ota                                   
+---------------------------------------------------------------------------------------
+Cell pin lists are equivalent.
+Device classes five_transistor_OTA and extracted are equivalent.
+
+Final result: Circuits match uniquely.
+.

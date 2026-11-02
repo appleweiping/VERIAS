@@ -206,3 +206,15 @@ In plain terms:
   corrections). No delivered drawing changed on the 6 dev cells and the 55 ALIGN pairs (railprune acted only in
   undelivered candidates; 8 base candidates had a floating glyph, 0 with the flags). R7_FLAGS += railprune,
   floatrail. 196 round-5/6/7 tests pass. Final gate g5 on the complete round-7 code next.
+- 2026-11-02: final gate g5 (rules+r5+r7 at 246b68a, the complete round-7 code; /tmp/claude-0/r7/gate_g5/, copied to
+  results/round7/): 55/55 certified, re-verified, independently name-bound; ngspice 55/55, 973/973 mutants; mean DF
+  0.701 -> 0.849 (median 0.874), 30 better, 0 worse, 0 gate failures; below 0.50: 9 -> 0 (the g4 entry's "round 6:
+  13" counted the pairs below 0.55), below 0.60: 16 -> 3, at or above 0.80: 15 -> 36. Deliverables byte-identical to
+  g4. Deck results/round7/ALIGN_review_round7.pptx (59 slides, DF with the round-6 value in brackets). REVIEW_4 §5.
+- 2026-11-02: generality-test tooling finished on NSX-dev P0 cells only: one-shot driver scripts/r7_nsx/run_sample.sh
+  (refuses another solver environment; protocol timeout 1800 s per cell enforced by `timeout` on one runner per cell,
+  exit codes in logs/run_rc.txt, the summary marks TIMEOUT), review_tiles.py (visual-review images), NSX deck netlist
+  panel with the PDK layout-geometry parameters shown as one marked "..." (display only). Dry runs: 2 flat cells every
+  step rc 0, certified, Netgen MATCH, ngspice 18/18 each, DF 0.74 / 0.79; timeout path tested at 40 s; 2 hierarchical
+  cells (bootstrap switch, inverter_top): ingest ok (flattened 21 / 16 devices), references accepted (sub-block
+  symbols scored against the centroid of their flattened devices); bootstrap switch verified in 117 s.

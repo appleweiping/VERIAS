@@ -72,9 +72,31 @@ round-6 score except the single-to-differential converter (0.55 -> 0.75, its res
 - The comparator conventions on every proposal (instead of intent proposals with a fallback): clocked comparator and
   bandpass much lower.
 
-## 5. Results
+## 5. Results (final gate g5, 2026-11-02, code 246b68a; `results/round7/`)
 
-(final gate: see `GATE_FINAL` below - filled in after the last run)
+All 55 pairs, production arm `rules+r5+r7`, seed 0 (`results/round7/run_r7_s0`, deliverables
+`results/round7/deliverables_r7_s0`, deck `results/round7/ALIGN_review_round7.pptx`):
+
+- 55/55 certified, re-verified from the saved file, independently name-bound (xschem + Netgen MATCH).
+- ngspice: 55/55 equivalent; 973/973 mutants as expected (`results/round7/ngspice_r7`).
+- Layout fidelity DF (50 scored pairs; the 5 single-device / dummy primitive cells have no layout terms), both rounds
+  scored with the round-7 metric (`results/round7/layout_fidelity_r7.md`, gate `results/round7/gate_r7.md`):
+
+| | round 6 | round 7 |
+|---|---|---|
+| mean DF | 0.701 | 0.849 |
+| median DF | - | 0.874 |
+| pairs below 0.50 | 9 | 0 |
+| pairs below 0.60 | 16 | 3 |
+| pairs at or above 0.80 | 15 | 36 |
+| pairs at or above 0.90 | - | 18 |
+
+- 30 pairs better than round 6 (by more than 0.02), none worse; the largest change down is the wireline DTSA, 0.707 ->
+  0.689 (-0.018, within the 0.02 tolerance: the latch halves now kept by `halves`, one position term lower).
+- The lowest pairs: LNA 0.53 (the official sketch draws 10 of 30 devices), ex DTSA 0.53, mixer 0.59, DLDO gate driver
+  0.60, charge pump 0.64, unclocked comparator 0.66.
+- The deliverables of g5 are byte-identical to those of g4 (6eab278): the generality follow-up changed no ALIGN
+  drawing.
 
 ## 6. Generality test
 

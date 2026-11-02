@@ -1,0 +1,54 @@
+Netgen 1.5.272 compiled on Tue Mar  5 23:16:53 UTC 2024
+Warning: netgen command 'format' use fully-qualified name '::netgen::format'
+Warning: netgen command 'global' use fully-qualified name '::netgen::global'
+Generating JSON file result
+Reading netlist file /tmp/r4lvs_ci1k9uop/orig.spice
+Reading netlist file /tmp/r4lvs_ci1k9uop/xschem.spice
+
+Reading setup file /tmp/n2s_netgen_setup/generic_bound.tcl
+
+No property as found for device pmos
+No property ad found for device pmos
+No property ps found for device pmos
+No property pd found for device pmos
+No property as found for device pmos
+No property ad found for device pmos
+No property ps found for device pmos
+No property pd found for device pmos
+No property area found for device c
+No property area found for device c
+No property as found for device nmos
+No property ad found for device nmos
+No property ps found for device nmos
+No property pd found for device nmos
+No property as found for device nmos
+No property ad found for device nmos
+No property ps found for device nmos
+No property pd found for device nmos
+Comparison output logged to file /tmp/claude-0/r7/gate_g5/del/native/del_cdb_lfa_telescopic_ota_stacked_single_ended_orig.txt
+Logging to file "/tmp/claude-0/r7/gate_g5/del/native/del_cdb_lfa_telescopic_ota_stacked_single_ended_orig.txt" enabled
+
+Contents of circuit 1:  Circuit: 'telescopic_ota'
+Circuit telescopic_ota contains 38 device instances.
+  Class: pmos                  instances:  16
+  Class: c                     instances:   1
+  Class: nmos                  instances:  20
+  Class: isrc                  instances:   1
+Circuit contains 35 nets.
+Contents of circuit 2:  Circuit: 'extracted'
+Circuit extracted contains 38 device instances.
+  Class: pmos                  instances:  16
+  Class: c                     instances:   1
+  Class: nmos                  instances:  20
+  Class: isrc                  instances:   1
+Circuit contains 35 nets.
+
+Circuit 1 contains 38 devices, Circuit 2 contains 38 devices.
+Circuit 1 contains 35 nets,    Circuit 2 contains 35 nets.
+
+
+Final result: 
+Circuits match uniquely.
+.
+Logging to file "/tmp/claude-0/r7/gate_g5/del/native/del_cdb_lfa_telescopic_ota_stacked_single_ended_orig.txt" disabled
+LVS Done.

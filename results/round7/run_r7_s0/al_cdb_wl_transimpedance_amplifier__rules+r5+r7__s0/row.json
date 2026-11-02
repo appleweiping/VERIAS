@@ -1,0 +1,166 @@
+{
+ "id": "al_cdb_wl_transimpedance_amplifier",
+ "n": 5,
+ "tier": "S",
+ "method": "rules+r5+r7",
+ "mix": "round4-designer",
+ "arm": "rules+r5+r7",
+ "seed_block": 0,
+ "n_stages": 1,
+ "J": 0,
+ "Jp": 0,
+ "G_nr": 0,
+ "X": 0,
+ "Lw": 0,
+ "B": 9,
+ "WL": 1990.0,
+ "area": 268800,
+ "hard": 0,
+ "K": 0,
+ "S": 4.0588,
+ "verified": true,
+ "rung": 0,
+ "draw_hash": "2b3e6e74baba87bc",
+ "label_rollbacks": [],
+ "arr_source": "zsrc",
+ "arr_key": "c42689e775877df4",
+ "n_blocks": 1,
+ "stage": "arr",
+ "pl_hash": "529124ba33b4fd3b",
+ "labels": [],
+ "n_arr": 3,
+ "n_eval": 24,
+ "n_leafsets": 1,
+ "n_leafspecs": 2,
+ "det_sum": 0.07,
+ "det_max": 0.035,
+ "t_eval_sum": 7.23,
+ "n_computed_engine": 24,
+ "tie_fired": false,
+ "n_tied": 0,
+ "n_tie_set": null,
+ "dir_mirrored": false,
+ "dir_ok": true,
+ "n_refill_dup": 0,
+ "direction_normalization_report": null,
+ "n_refill_short": 0,
+ "n_dup_eval": 0,
+ "pairs_hard_hash": "4f53cda18c2b",
+ "pairs_soft_hash": "4f53cda18c2b",
+ "n_soft_edits": 0,
+ "t_first_verified": 0.25,
+ "constructive_leaves": 0,
+ "body_tie_final": {
+  "applied": true,
+  "n_body_tied": 1,
+  "rung": 0
+ },
+ "unique_target": 24,
+ "n_unique": 24,
+ "budget_status": "target_reached",
+ "n_attempts": 52,
+ "selected_idx": 0,
+ "selected_source": "zsrc",
+ "wall": 7.712,
+ "DCO": {
+  "X": 0,
+  "Lw_sig": 0,
+  "pair_miss": 0,
+  "axis_excess": 0,
+  "side_miss": 0,
+  "rel_miss": 0,
+  "label_wired": 0,
+  "B": 9,
+  "aspect": 1.481366459627329,
+  "flow_miss": 0,
+  "aspect_raw": 3.981,
+  "DCO": 1.9314,
+  "details": {
+   "signal_labels": [],
+   "wired_label_nets": [],
+   "unmirrored_pairs": [],
+   "split_axes": [],
+   "side_violations": [],
+   "relation_violations": [],
+   "reference_violations": []
+  }
+ },
+ "intent_source": "rules",
+ "compile_report": {
+  "n_blocks": 1,
+  "unclaimed_stages": [],
+  "dropped_relations": [],
+  "arrangements": [
+   "intent_flat"
+  ],
+  "pair_adds": [],
+  "labels": [],
+  "direction_source": "rules"
+ },
+ "n_intent_unique": 0,
+ "block_report": [],
+ "cid": "al_cdb_wl_transimpedance_amplifier",
+ "seed": 0,
+ "wall_job": 7.76,
+ "intent": {
+  "aspect_glyph": true,
+  "axis_groups": [],
+  "axis_per_pair": true,
+  "bias_nets": [],
+  "ends_free": false,
+  "flow_rtl": [],
+  "function": "",
+  "ground": [
+   "vgnd"
+  ],
+  "groups": [
+   {
+    "devices": [
+     "N1",
+     "P0",
+     "N0",
+     "R0",
+     "P1"
+    ],
+    "id": "S1",
+    "name": "other"
+   }
+  ],
+  "label_nets": [],
+  "pair_axis": "vertical",
+  "pairs": [],
+  "port_roles": {
+   "vgnd": "ground",
+   "vin": "signal_in",
+   "vout": "signal_out",
+   "vps": "supply"
+  },
+  "port_sides": {
+   "vin": "left",
+   "vout": "right"
+  },
+  "quads": [],
+  "references": [],
+  "relations": [],
+  "repairs": [],
+  "source": "rules",
+  "split_nets": [],
+  "stacks": [
+   [
+    "N0",
+    "N1"
+   ],
+   [
+    "P1",
+    "P0"
+   ],
+   [
+    "P0",
+    "N0"
+   ]
+  ],
+  "supply": [
+   "vps"
+  ]
+ }
+}

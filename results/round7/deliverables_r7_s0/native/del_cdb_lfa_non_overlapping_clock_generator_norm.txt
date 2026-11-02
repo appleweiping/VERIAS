@@ -1,0 +1,326 @@
+
+Circuit 1 cell NOR is a black box; will not flatten Circuit 2
+Warning: Equate pins:  cell NOR is a placeholder, treated as a black box.
+
+Subcircuit pins:
+Circuit 1: NOR                             |Circuit 2: NOR                             
+-------------------------------------------|-------------------------------------------
+(no matching pin)                          |GND                                        
+(no matching pin)                          |VDD                                        
+(no matching pin)                          |VIN1                                       
+(no matching pin)                          |VIN2                                       
+(no matching pin)                          |VOUT                                       
+1                                          |(no matching pin)                          
+2                                          |(no matching pin)                          
+3                                          |(no matching pin)                          
+4                                          |(no matching pin)                          
+5                                          |(no matching pin)                          
+---------------------------------------------------------------------------------------
+Cell pin lists for NOR and NOR altered to match.
+Device classes NOR and NOR are equivalent.
+
+Circuit 1 cell INV1x is a black box; will not flatten Circuit 2
+Warning: Equate pins:  cell INV1x is a placeholder, treated as a black box.
+
+Subcircuit pins:
+Circuit 1: INV1x                           |Circuit 2: INV1x                           
+-------------------------------------------|-------------------------------------------
+(no matching pin)                          |GND                                        
+(no matching pin)                          |VDD                                        
+(no matching pin)                          |VIN                                        
+(no matching pin)                          |VOUT                                       
+1                                          |(no matching pin)                          
+2                                          |(no matching pin)                          
+3                                          |(no matching pin)                          
+4                                          |(no matching pin)                          
+---------------------------------------------------------------------------------------
+Cell pin lists for INV1x and INV1x altered to match.
+Device classes INV1x and INV1x are equivalent.
+
+Circuit 1 cell INV_L2x is a black box; will not flatten Circuit 2
+Warning: Equate pins:  cell INV_L2x is a placeholder, treated as a black box.
+
+Subcircuit pins:
+Circuit 1: INV_L2x                         |Circuit 2: INV_L2x                         
+-------------------------------------------|-------------------------------------------
+(no matching pin)                          |GND                                        
+(no matching pin)                          |VDD                                        
+(no matching pin)                          |VIN                                        
+(no matching pin)                          |VOUT                                       
+1                                          |(no matching pin)                          
+2                                          |(no matching pin)                          
+3                                          |(no matching pin)                          
+4                                          |(no matching pin)                          
+---------------------------------------------------------------------------------------
+Cell pin lists for INV_L2x and INV_L2x altered to match.
+Device classes INV_L2x and INV_L2x are equivalent.
+
+Circuit 1 cell NAND is a black box; will not flatten Circuit 2
+Warning: Equate pins:  cell NAND is a placeholder, treated as a black box.
+
+Subcircuit pins:
+Circuit 1: NAND                            |Circuit 2: NAND                            
+-------------------------------------------|-------------------------------------------
+(no matching pin)                          |GND                                        
+(no matching pin)                          |VDD                                        
+(no matching pin)                          |VIN1                                       
+(no matching pin)                          |VIN2                                       
+(no matching pin)                          |VOUT                                       
+1                                          |(no matching pin)                          
+2                                          |(no matching pin)                          
+3                                          |(no matching pin)                          
+4                                          |(no matching pin)                          
+5                                          |(no matching pin)                          
+---------------------------------------------------------------------------------------
+Cell pin lists for NAND and NAND altered to match.
+Device classes NAND and NAND are equivalent.
+
+Subcircuit summary:
+Circuit 1: extracted                       |Circuit 2: extracted                       
+-------------------------------------------|-------------------------------------------
+NOR (2)                                    |NOR (2)                                    
+INV1x (2)                                  |INV1x (2)                                  
+INV_L2x (4)                                |INV_L2x (4)                                
+NAND (2)                                   |NAND (2)                                   
+Number of devices: 10                      |Number of devices: 10                      
+Number of nets: 57                         |Number of nets: 57                         
+---------------------------------------------------------------------------------------
+NET mismatches: Class fragments follow (with fanout counts):
+Circuit 1: extracted                       |Circuit 2: extracted                       
+
+---------------------------------------------------------------------------------------
+Net: dummy_57                              |Net: dummy_57                              
+  NAND/proxyVOUT = 1                       |  NAND/proxy5 = 1                          
+                                           |                                           
+Net: dummy_56                              |Net: dummy_56                              
+  NAND/proxyVIN2 = 1                       |  NAND/proxy4 = 1                          
+                                           |                                           
+Net: dummy_55                              |Net: dummy_55                              
+  NAND/proxyVIN1 = 1                       |  NAND/proxy3 = 1                          
+                                           |                                           
+Net: dummy_54                              |Net: dummy_54                              
+  NAND/proxyVDD = 1                        |  NAND/proxy2 = 1                          
+                                           |                                           
+Net: dummy_53                              |Net: dummy_53                              
+  NAND/proxyGND = 1                        |  NAND/proxy1 = 1                          
+                                           |                                           
+Net: dummy_52                              |Net: dummy_52                              
+  NAND/proxyVOUT = 1                       |  NAND/proxy5 = 1                          
+                                           |                                           
+Net: dummy_51                              |Net: dummy_51                              
+  NAND/proxyVIN2 = 1                       |  NAND/proxy4 = 1                          
+                                           |                                           
+Net: dummy_50                              |Net: dummy_50                              
+  NAND/proxyVIN1 = 1                       |  NAND/proxy3 = 1                          
+                                           |                                           
+Net: dummy_49                              |Net: dummy_49                              
+  NAND/proxyVDD = 1                        |  NAND/proxy2 = 1                          
+                                           |                                           
+Net: dummy_48                              |Net: dummy_48                              
+  NAND/proxyGND = 1                        |  NAND/proxy1 = 1                          
+                                           |                                           
+Net: dummy_31                              |Net: dummy_31                              
+  INV1x/proxyVOUT = 1                      |  INV1x/proxy4 = 1                         
+                                           |                                           
+Net: dummy_30                              |Net: dummy_30                              
+  INV1x/proxyVIN = 1                       |  INV1x/proxy3 = 1                         
+                                           |                                           
+Net: dummy_29                              |Net: dummy_29                              
+  INV1x/proxyVDD = 1                       |  INV1x/proxy2 = 1                         
+                                           |                                           
+Net: dummy_28                              |Net: dummy_28                              
+  INV1x/proxyGND = 1                       |  INV1x/proxy1 = 1                         
+                                           |                                           
+Net: dummy_27                              |Net: dummy_27                              
+  INV1x/proxyVOUT = 1                      |  INV1x/proxy4 = 1                         
+                                           |                                           
+Net: dummy_26                              |Net: dummy_26                              
+  INV1x/proxyVIN = 1                       |  INV1x/proxy3 = 1                         
+                                           |                                           
+Net: dummy_25                              |Net: dummy_25                              
+  INV1x/proxyVDD = 1                       |  INV1x/proxy2 = 1                         
+                                           |                                           
+Net: dummy_24                              |Net: dummy_24                              
+  INV1x/proxyGND = 1                       |  INV1x/proxy1 = 1                         
+                                           |                                           
+Net: dummy_23                              |Net: dummy_23                              
+  NOR/proxyVOUT = 1                        |  NOR/proxy5 = 1                           
+                                           |                                           
+Net: dummy_22                              |Net: dummy_22                              
+  NOR/proxyVIN2 = 1                        |  NOR/proxy4 = 1                           
+                                           |                                           
+Net: dummy_21                              |Net: dummy_21                              
+  NOR/proxyVIN1 = 1                        |  NOR/proxy3 = 1                           
+                                           |                                           
+Net: dummy_20                              |Net: dummy_20                              
+  NOR/proxyVDD = 1                         |  NOR/proxy2 = 1                           
+                                           |                                           
+Net: dummy_19                              |Net: dummy_19                              
+  NOR/proxyGND = 1                         |  NOR/proxy1 = 1                           
+                                           |                                           
+Net: dummy_18                              |Net: dummy_18                              
+  NOR/proxyVOUT = 1                        |  NOR/proxy5 = 1                           
+                                           |                                           
+Net: dummy_17                              |Net: dummy_17                              
+  NOR/proxyVIN2 = 1                        |  NOR/proxy4 = 1                           
+                                           |                                           
+Net: dummy_16                              |Net: dummy_16                              
+  NOR/proxyVIN1 = 1                        |  NOR/proxy3 = 1                           
+                                           |                                           
+Net: dummy_15                              |Net: dummy_15                              
+  NOR/proxyVDD = 1                         |  NOR/proxy2 = 1                           
+                                           |                                           
+Net: dummy_14                              |Net: dummy_14                              
+  NOR/proxyGND = 1                         |  NOR/proxy1 = 1                           
+---------------------------------------------------------------------------------------
+
+---------------------------------------------------------------------------------------
+Net: net010                                |Net: net010                                
+  NOR/4 = 1                                |  INV1x/VOUT = 1                           
+  INV1x/4 = 1                              |  NOR/VIN2 = 1                             
+  INV1x/3 = 1                              |  NAND/VIN2 = 1                            
+  NAND/4 = 1                               |  INV1x/VIN = 1                            
+---------------------------------------------------------------------------------------
+
+---------------------------------------------------------------------------------------
+Net: net012                                |Net: net3                                  
+  INV1x/4 = 1                              |  INV1x/VOUT = 1                           
+  NAND/4 = 1                               |  NAND/VIN2 = 1                            
+                                           |                                           
+Net: c                                     |Net: C                                     
+  NAND/5 = 1                               |  NAND/VOUT = 1                            
+  NAND/3 = 1                               |  NAND/VIN1 = 1                            
+                                           |                                           
+Net: d                                     |Net: D                                     
+  NAND/3 = 1                               |  NAND/VIN1 = 1                            
+  NAND/5 = 1                               |  NAND/VOUT = 1                            
+                                           |                                           
+Net: b                                     |Net: B                                     
+  NOR/5 = 1                                |  INV_L2x/VIN = 1                          
+  INV_L2x/3 = 1                            |  NOR/VOUT = 1                             
+                                           |                                           
+Net: net011                                |Net: net5                                  
+  NOR/3 = 1                                |  INV_L2x/VOUT = 1                         
+  INV_L2x/4 = 1                            |  NOR/VIN1 = 1                             
+                                           |                                           
+Net: a                                     |Net: A                                     
+  NOR/5 = 1                                |  NOR/VOUT = 1                             
+  INV_L2x/3 = 1                            |  INV_L2x/VIN = 1                          
+                                           |                                           
+Net: clk                                   |Net: CLK                                   
+  NOR/4 = 1                                |  NOR/VIN2 = 1                             
+  INV1x/3 = 1                              |  INV1x/VIN = 1                            
+                                           |                                           
+Net: net06                                 |Net: net4                                  
+  NOR/3 = 1                                |  NOR/VIN1 = 1                             
+  INV_L2x/4 = 1                            |  INV_L2x/VOUT = 1                         
+---------------------------------------------------------------------------------------
+
+---------------------------------------------------------------------------------------
+Net: vdd                                   |Net: VDD                                   
+  NOR/2 = 2                                |  NOR/VDD = 2                              
+  INV1x/2 = 2                              |  INV_L2x/VDD = 4                          
+  INV_L2x/2 = 4                            |  INV1x/VDD = 2                            
+  NAND/2 = 2                               |  NAND/VDD = 2                             
+                                           |                                           
+Net: gnd                                   |Net: GND                                   
+  NOR/1 = 2                                |  NOR/GND = 2                              
+  INV1x/1 = 2                              |  INV_L2x/GND = 4                          
+  INV_L2x/1 = 4                            |  INV1x/GND = 2                            
+  NAND/1 = 2                               |  NAND/GND = 2                             
+---------------------------------------------------------------------------------------
+DEVICE mismatches: Class fragments follow (with node fanout counts):
+Circuit 1: extracted                       |Circuit 2: extracted                       
+
+---------------------------------------------------------------------------------------
+Instance: NAND:I45                         |Instance: NAND:I45                         
+  1 = 10                                   |  proxy1 = 1                               
+  2 = 10                                   |  proxy2 = 1                               
+  3 = 2                                    |  proxy3 = 1                               
+  4 = 2                                    |  proxy4 = 1                               
+  5 = 2                                    |  proxy5 = 1                               
+  proxyGND = 1                             |  GND = 10                                 
+  proxyVDD = 1                             |  VDD = 10                                 
+  proxyVIN1 = 1                            |  VIN1 = 2                                 
+  proxyVIN2 = 1                            |  VIN2 = 2                                 
+  proxyVOUT = 1                            |  VOUT = 2                                 
+                                           |                                           
+Instance: NAND:I44                         |Instance: NAND:I44                         
+  1 = 10                                   |  proxy1 = 1                               
+  2 = 10                                   |  proxy2 = 1                               
+  3 = 2                                    |  proxy3 = 1                               
+  4 = 4                                    |  proxy4 = 1                               
+  5 = 2                                    |  proxy5 = 1                               
+  proxyGND = 1                             |  GND = 10                                 
+  proxyVDD = 1                             |  VDD = 10                                 
+  proxyVIN1 = 1                            |  VIN1 = 2                                 
+  proxyVIN2 = 1                            |  VIN2 = 4                                 
+  proxyVOUT = 1                            |  VOUT = 2                                 
+---------------------------------------------------------------------------------------
+
+---------------------------------------------------------------------------------------
+Instance: INV1x:I43                        |Instance: INV1x:I43                        
+  1 = 10                                   |  proxy1 = 1                               
+  2 = 10                                   |  proxy2 = 1                               
+  3 = 4                                    |  proxy3 = 1                               
+  4 = 2                                    |  proxy4 = 1                               
+  proxyGND = 1                             |  GND = 10                                 
+  proxyVDD = 1                             |  VDD = 10                                 
+  proxyVIN = 1                             |  VIN = 4                                  
+  proxyVOUT = 1                            |  VOUT = 2                                 
+                                           |                                           
+Instance: INV1x:I37                        |Instance: INV1x:I37                        
+  1 = 10                                   |  proxy1 = 1                               
+  2 = 10                                   |  proxy2 = 1                               
+  3 = 2                                    |  proxy3 = 1                               
+  4 = 4                                    |  proxy4 = 1                               
+  proxyGND = 1                             |  GND = 10                                 
+  proxyVDD = 1                             |  VDD = 10                                 
+  proxyVIN = 1                             |  VIN = 2                                  
+  proxyVOUT = 1                            |  VOUT = 4                                 
+---------------------------------------------------------------------------------------
+
+---------------------------------------------------------------------------------------
+Instance: NOR:I1                           |Instance: NOR:I1                           
+  1 = 10                                   |  proxy1 = 1                               
+  2 = 10                                   |  proxy2 = 1                               
+  3 = 2                                    |  proxy3 = 1                               
+  4 = 4                                    |  proxy4 = 1                               
+  5 = 2                                    |  proxy5 = 1                               
+  proxyGND = 1                             |  GND = 10                                 
+  proxyVDD = 1                             |  VDD = 10                                 
+  proxyVIN1 = 1                            |  VIN1 = 2                                 
+  proxyVIN2 = 1                            |  VIN2 = 4                                 
+  proxyVOUT = 1                            |  VOUT = 2                                 
+                                           |                                           
+Instance: NOR:I36                          |Instance: NOR:I36                          
+  1 = 10                                   |  proxy1 = 1                               
+  2 = 10                                   |  proxy2 = 1                               
+  3 = 2                                    |  proxy3 = 1                               
+  4 = 2                                    |  proxy4 = 1                               
+  5 = 2                                    |  proxy5 = 1                               
+  proxyGND = 1                             |  GND = 10                                 
+  proxyVDD = 1                             |  VDD = 10                                 
+  proxyVIN1 = 1                            |  VIN1 = 2                                 
+  proxyVIN2 = 1                            |  VIN2 = 2                                 
+  proxyVOUT = 1                            |  VOUT = 2                                 
+---------------------------------------------------------------------------------------
+Netlists do not match.
+
+Subcircuit pins:
+Circuit 1: extracted                       |Circuit 2: extracted                       
+-------------------------------------------|-------------------------------------------
+c                                          |(no matching pin)                          
+d                                          |C **Mismatch**                             
+b                                          |B                                          
+a                                          |A                                          
+clk                                        |CLK                                        
+vdd                                        |VDD                                        
+gnd                                        |GND                                        
+(no matching pin)                          |D                                          
+c                                          |(no matching pin)                          
+---------------------------------------------------------------------------------------
+Cell pin lists for extracted and extracted altered to match.
+Device classes extracted and extracted are equivalent.
+
+Final result: Top level cell failed pin matching.

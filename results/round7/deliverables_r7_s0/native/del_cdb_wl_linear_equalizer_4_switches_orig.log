@@ -1,0 +1,47 @@
+Netgen 1.5.272 compiled on Tue Mar  5 23:16:53 UTC 2024
+Warning: netgen command 'format' use fully-qualified name '::netgen::format'
+Warning: netgen command 'global' use fully-qualified name '::netgen::global'
+Generating JSON file result
+Reading netlist file /tmp/r4lvs_p0esze3p/orig.spice
+Reading netlist file /tmp/r4lvs_p0esze3p/xschem.spice
+
+Reading setup file /tmp/n2s_netgen_setup/generic_bound.tcl
+
+No property area found for device c
+No property w found for device r
+No property l found for device r
+No property as found for device nmos
+No property ad found for device nmos
+No property ps found for device nmos
+No property pd found for device nmos
+No property as found for device nmos
+No property ad found for device nmos
+No property ps found for device nmos
+No property pd found for device nmos
+No property area found for device capacitor
+No property w found for device resistor
+No property l found for device resistor
+Comparison output logged to file /tmp/claude-0/r7/gate_g5/del/native/del_cdb_wl_linear_equalizer_4_switches_orig.txt
+Logging to file "/tmp/claude-0/r7/gate_g5/del/native/del_cdb_wl_linear_equalizer_4_switches_orig.txt" enabled
+
+Contents of circuit 1:  Circuit: 'linear_equalizer_4_switches'
+Circuit linear_equalizer_4_switches contains 24 device instances.
+  Class: nmos                  instances:  14
+  Class: capacitor             instances:   4
+  Class: resistor              instances:   6
+Circuit contains 26 nets.
+Contents of circuit 2:  Circuit: 'extracted'
+Circuit extracted contains 24 device instances.
+  Class: c                     instances:   4
+  Class: r                     instances:   6
+  Class: nmos                  instances:  14
+Circuit contains 26 nets.
+
+Circuit 1 contains 24 devices, Circuit 2 contains 24 devices.
+Circuit 1 contains 26 nets,    Circuit 2 contains 26 nets.
+
+
+Final result: 
+Netlists do not match.
+Logging to file "/tmp/claude-0/r7/gate_g5/del/native/del_cdb_wl_linear_equalizer_4_switches_orig.txt" disabled
+LVS Done.

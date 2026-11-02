@@ -1,0 +1,60 @@
+
+Subcircuit summary:
+Circuit 1: adder                           |Circuit 2: extracted                       
+-------------------------------------------|-------------------------------------------
+nmos (2)                                   |nmos (2)                                   
+pmos (2)                                   |pmos (2)                                   
+resistor (3)                               |(no matching element)                      
+capacitor (2)                              |(no matching element)                      
+(no matching element)                      |r (3)                                      
+(no matching element)                      |c (2)                                      
+Number of devices: 9                       |Number of devices: 9                       
+Number of nets: 10                         |Number of nets: 10                         
+---------------------------------------------------------------------------------------
+NET mismatches: Class fragments follow (with fanout counts):
+Circuit 1: adder                           |Circuit 2: extracted                       
+
+---------------------------------------------------------------------------------------
+Net: vin                                   |Net: vin                                   
+  capacitor/top = 2                        |  c/top = 2                                
+---------------------------------------------------------------------------------------
+
+---------------------------------------------------------------------------------------
+Net: n1                                    |Net: n1                                    
+  nmos/gate = 2                            |  nmos/gate = 2                            
+  resistor/(end_a|end_b) = 1               |  c/bottom = 1                             
+  capacitor/bottom = 1                     |  r/(end_a|end_b) = 1                      
+                                           |                                           
+Net: vps                                   |Net: vps                                   
+  pmos/bulk = 2                            |  pmos/bulk = 2                            
+  pmos/(drain|source) = 1                  |  pmos/(drain|source) = 1                  
+  resistor/(end_a|end_b) = 1               |  r/(end_a|end_b) = 1                      
+                                           |                                           
+Net: n3                                    |Net: n3                                    
+  pmos/gate = 2                            |  pmos/gate = 2                            
+  resistor/(end_a|end_b) = 1               |  r/(end_a|end_b) = 1                      
+  capacitor/bottom = 1                     |  c/bottom = 1                             
+---------------------------------------------------------------------------------------
+
+---------------------------------------------------------------------------------------
+Net: vout                                  |Net: vout                                  
+  nmos/(drain|source) = 1                  |  nmos/(drain|source) = 1                  
+  pmos/(drain|source) = 1                  |  pmos/(drain|source) = 1                  
+  resistor/(end_a|end_b) = 1               |  r/(end_a|end_b) = 1                      
+---------------------------------------------------------------------------------------
+DEVICE mismatches: Class fragments follow (with node fanout counts):
+Circuit 1: adder                           |Circuit 2: extracted                       
+
+---------------------------------------------------------------------------------------
+Instance: resistor:2                       |Instance: r:2                              
+  (end_a,end_b) = (4,3)                    |  (end_a,end_b) = (4,3)                    
+---------------------------------------------------------------------------------------
+Netlists do not match.
+
+Subcircuit pins:
+Circuit 1: adder                           |Circuit 2: extracted                       
+-------------------------------------------|-------------------------------------------
+Cell pin lists are equivalent.
+Device classes adder and extracted are equivalent.
+
+Final result: Netlists do not match.

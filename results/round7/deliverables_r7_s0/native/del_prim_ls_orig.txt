@@ -1,0 +1,39 @@
+
+Cell LS_NMOS (0) disconnected node: DB
+Subcircuit summary:
+Circuit 1: LS_NMOS                         |Circuit 2: extracted                       
+-------------------------------------------|-------------------------------------------
+NMOS (2)                                   |nmos (2)                                   
+Number of devices: 2                       |Number of devices: 2                       
+Number of nets: 7 **Mismatch**             |Number of nets: 4 **Mismatch**             
+---------------------------------------------------------------------------------------
+NET mismatches: Class fragments follow (with fanout counts):
+Circuit 1: LS_NMOS                         |Circuit 2: extracted                       
+
+---------------------------------------------------------------------------------------
+Net: (DA                                   |Net: DB                                    
+  NMOS/(drain|source) = 1                  |  nmos/(drain|source) = 1                  
+                                           |                                           
+Net: DA                                    |Net: DA                                    
+  NMOS/gate = 2                            |  nmos/gate = 2                            
+                                           |  nmos/(drain|source) = 1                  
+                                           |                                           
+Net: (DB                                   |(no matching net)                          
+  NMOS/(drain|source) = 1                  |                                           
+                                           |                                           
+Net: SB                                    |(no matching net)                          
+  NMOS/(drain|source) = 1                  |                                           
+                                           |                                           
+Net: SA                                    |(no matching net)                          
+  NMOS/(drain|source) = 1                  |                                           
+---------------------------------------------------------------------------------------
+Netlists do not match.
+
+Subcircuit pins:
+Circuit 1: LS_NMOS                         |Circuit 2: extracted                       
+-------------------------------------------|-------------------------------------------
+SA                                         |DA **Mismatch**                            
+Cell pin lists are equivalent.
+Device classes LS_NMOS and extracted are equivalent.
+
+Final result: Netlists do not match.

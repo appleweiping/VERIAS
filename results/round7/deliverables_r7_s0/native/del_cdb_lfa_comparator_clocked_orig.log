@@ -1,0 +1,77 @@
+Netgen 1.5.272 compiled on Tue Mar  5 23:16:53 UTC 2024
+Warning: netgen command 'format' use fully-qualified name '::netgen::format'
+Warning: netgen command 'global' use fully-qualified name '::netgen::global'
+Generating JSON file result
+Reading netlist file /tmp/r4lvs_wx__e8cu/orig.spice
+Reading netlist file /tmp/r4lvs_wx__e8cu/xschem.spice
+Call to undefined subcircuit NOR
+Creating placeholder cell definition.
+
+Reading setup file /tmp/n2s_netgen_setup/generic_bound.tcl
+
+No property as found for device pmos
+No property ad found for device pmos
+No property ps found for device pmos
+No property pd found for device pmos
+No property as found for device pmos
+No property ad found for device pmos
+No property ps found for device pmos
+No property pd found for device pmos
+No property as found for device nmos
+No property ad found for device nmos
+No property ps found for device nmos
+No property pd found for device nmos
+No property as found for device nmos
+No property ad found for device nmos
+No property ps found for device nmos
+No property pd found for device nmos
+No property as found for device pch_25
+No property ad found for device pch_25
+No property ps found for device pch_25
+No property pd found for device pch_25
+No property as found for device pch_25
+No property ad found for device pch_25
+No property ps found for device pch_25
+No property pd found for device pch_25
+Comparison output logged to file /tmp/claude-0/r7/gate_g5/del/native/del_cdb_lfa_comparator_clocked_orig.txt
+Logging to file "/tmp/claude-0/r7/gate_g5/del/native/del_cdb_lfa_comparator_clocked_orig.txt" enabled
+
+Contents of circuit 1:  Circuit: 'NOR'
+Circuit NOR contains 4 device instances.
+  Class: pmos                  instances:   2
+  Class: nmos                  instances:   2
+Circuit contains 6 nets.
+Contents of circuit 2:  Circuit: 'NOR'
+Circuit NOR contains 4 device instances.
+  Class: pmos                  instances:   2
+  Class: nmos                  instances:   2
+Circuit contains 6 nets.
+
+Circuit 1 contains 4 devices, Circuit 2 contains 4 devices.
+Circuit 1 contains 6 nets,    Circuit 2 contains 6 nets.
+
+
+Contents of circuit 1:  Circuit: 'Comp'
+Circuit Comp contains 14 device instances.
+  Class: pmos                  instances:   3
+  Class: nmos                  instances:   7
+  Class: pch_25                instances:   2
+  Class: NOR                   instances:   2
+Circuit contains 12 nets.
+Contents of circuit 2:  Circuit: 'extracted'
+Circuit extracted contains 14 device instances.
+  Class: pmos                  instances:   3
+  Class: nmos                  instances:   7
+  Class: pch_25                instances:   2
+  Class: NOR                   instances:   2
+Circuit contains 12 nets.
+
+Circuit 1 contains 14 devices, Circuit 2 contains 14 devices.
+Circuit 1 contains 12 nets,    Circuit 2 contains 12 nets.
+
+
+Final result: 
+Circuits match uniquely.
+.
+Logging to file "/tmp/claude-0/r7/gate_g5/del/native/del_cdb_lfa_comparator_clocked_orig.txt" disabled
+LVS Done.

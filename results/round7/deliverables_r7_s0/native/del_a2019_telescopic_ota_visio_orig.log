@@ -1,0 +1,51 @@
+Netgen 1.5.272 compiled on Tue Mar  5 23:16:53 UTC 2024
+Warning: netgen command 'format' use fully-qualified name '::netgen::format'
+Warning: netgen command 'global' use fully-qualified name '::netgen::global'
+Generating JSON file result
+Reading netlist file /tmp/r4lvs_o9pq6vp1/orig.spice
+Reading netlist file /tmp/r4lvs_o9pq6vp1/xschem.spice
+Cell extracted:  Net vdd! changed to global
+
+Reading setup file /tmp/n2s_netgen_setup/generic_bound.tcl
+
+No property as found for device nmos_rvt
+No property ad found for device nmos_rvt
+No property ps found for device nmos_rvt
+No property pd found for device nmos_rvt
+No property as found for device nmos_rvt
+No property ad found for device nmos_rvt
+No property ps found for device nmos_rvt
+No property pd found for device nmos_rvt
+No property as found for device pmos_rvt
+No property ad found for device pmos_rvt
+No property ps found for device pmos_rvt
+No property pd found for device pmos_rvt
+No property as found for device pmos_rvt
+No property ad found for device pmos_rvt
+No property ps found for device pmos_rvt
+No property pd found for device pmos_rvt
+Comparison output logged to file /tmp/claude-0/r7/gate_g5/del/native/del_a2019_telescopic_ota_visio_orig.txt
+Logging to file "/tmp/claude-0/r7/gate_g5/del/native/del_a2019_telescopic_ota_visio_orig.txt" enabled
+
+Contents of circuit 1:  Circuit: 'cascode_current_mirror_ota'
+Circuit cascode_current_mirror_ota contains 11 device instances.
+  Class: nmos_rvt              instances:   6
+  Class: pmos_rvt              instances:   4
+  Class: isrc                  instances:   1
+Circuit contains 15 nets.
+Contents of circuit 2:  Circuit: 'extracted'
+Circuit extracted contains 11 device instances.
+  Class: nmos_rvt              instances:   6
+  Class: pmos_rvt              instances:   4
+  Class: isrc                  instances:   1
+Circuit contains 15 nets.
+
+Circuit 1 contains 11 devices, Circuit 2 contains 11 devices.
+Circuit 1 contains 15 nets,    Circuit 2 contains 15 nets.
+
+
+Final result: 
+Circuits match uniquely.
+.
+Logging to file "/tmp/claude-0/r7/gate_g5/del/native/del_a2019_telescopic_ota_visio_orig.txt" disabled
+LVS Done.

@@ -1,0 +1,69 @@
+Netgen 1.5.272 compiled on Tue Mar  5 23:16:53 UTC 2024
+Warning: netgen command 'format' use fully-qualified name '::netgen::format'
+Warning: netgen command 'global' use fully-qualified name '::netgen::global'
+Generating JSON file result
+Reading netlist file /tmp/r4lvs_y_zi3enq/orig.spice
+Reading netlist file /tmp/r4lvs_y_zi3enq/xschem.spice
+Call to undefined subcircuit telescopic_ota
+Creating placeholder cell definition.
+
+Reading setup file /tmp/n2s_netgen_setup/generic_bound.tcl
+
+No property as found for device pmos
+No property ad found for device pmos
+No property ps found for device pmos
+No property pd found for device pmos
+No property as found for device pmos
+No property ad found for device pmos
+No property ps found for device pmos
+No property pd found for device pmos
+No property area found for device c
+No property area found for device c
+No property as found for device nmos
+No property ad found for device nmos
+No property ps found for device nmos
+No property pd found for device nmos
+No property as found for device nmos
+No property ad found for device nmos
+No property ps found for device nmos
+No property pd found for device nmos
+Comparison output logged to file /tmp/claude-0/r7/gate_g5/del/native/del_cdb_lfa_switched_capacitor_filter_orig.txt
+Logging to file "/tmp/claude-0/r7/gate_g5/del/native/del_cdb_lfa_switched_capacitor_filter_orig.txt" enabled
+
+Contents of circuit 1:  Circuit: 'telescopic_ota'
+Circuit telescopic_ota contains 10 device instances.
+  Class: pmos                  instances:   4
+  Class: nmos                  instances:   6
+Circuit contains 16 nets.
+Contents of circuit 2:  Circuit: 'telescopic_ota'
+Circuit telescopic_ota contains 10 device instances.
+  Class: pmos                  instances:   4
+  Class: nmos                  instances:   6
+Circuit contains 16 nets.
+
+Circuit 1 contains 10 devices, Circuit 2 contains 10 devices.
+Circuit 1 contains 16 nets,    Circuit 2 contains 16 nets.
+
+
+Contents of circuit 1:  Circuit: 'switched_capacitor_filter'
+Circuit switched_capacitor_filter contains 23 device instances.
+  Class: c                     instances:  10
+  Class: nmos                  instances:  12
+  Class: telescopic_ota        instances:   1
+Circuit contains 21 nets.
+Contents of circuit 2:  Circuit: 'extracted'
+Circuit extracted contains 23 device instances.
+  Class: c                     instances:  10
+  Class: nmos                  instances:  12
+  Class: telescopic_ota        instances:   1
+Circuit contains 21 nets.
+
+Circuit 1 contains 23 devices, Circuit 2 contains 23 devices.
+Circuit 1 contains 21 nets,    Circuit 2 contains 21 nets.
+
+
+Final result: 
+Circuits match uniquely.
+.
+Logging to file "/tmp/claude-0/r7/gate_g5/del/native/del_cdb_lfa_switched_capacitor_filter_orig.txt" disabled
+LVS Done.

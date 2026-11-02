@@ -1,0 +1,100 @@
+Netgen 1.5.272 compiled on Tue Mar  5 23:16:53 UTC 2024
+Warning: netgen command 'format' use fully-qualified name '::netgen::format'
+Warning: netgen command 'global' use fully-qualified name '::netgen::global'
+Generating JSON file result
+Reading netlist file /tmp/r4lvs_7xj24dpy/norm.spice
+Call to undefined subcircuit MIXER_RFBIAS_RES
+Creating placeholder cell definition.
+Call to undefined subcircuit MIXER_LOSWBIAS_RES
+Creating placeholder cell definition.
+Call to undefined subcircuit MIXER_LOAD_RES_HBW
+Creating placeholder cell definition.
+Reading netlist file /tmp/r4lvs_7xj24dpy/xschem.spice
+Call to undefined subcircuit pmos
+Creating placeholder cell definition.
+Call to undefined subcircuit nmos
+Creating placeholder cell definition.
+Call to undefined subcircuit mimcap
+Creating placeholder cell definition.
+Call to undefined subcircuit resistor
+Creating placeholder cell definition.
+Call to undefined subcircuit MIXER_LOSWBIAS_RES
+Creating placeholder cell definition.
+Call to undefined subcircuit MIXER_LOAD_RES_HBW
+Creating placeholder cell definition.
+Call to undefined subcircuit MIXER_RFBIAS_RES
+Creating placeholder cell definition.
+Ignoring line starting with token: .option
+line number 45 = '.option parhier=local'
+Ignoring line starting with token: .temp
+line number 46 = '.temp 25.0'
+Ignoring line starting with token: .OPTION
+line number 49 = '.OPTION ARTIST=2 INGOLD=2 PARHIER=LOCAL PSF=2'
+File /tmp/r4lvs_7xj24dpy/xschem.spice read with 3 warnings.
+
+Reading setup file /tmp/n2s_netgen_setup/generic_bound.tcl
+
+No property as found for device pmos
+No property ad found for device pmos
+No property ps found for device pmos
+No property pd found for device pmos
+No property w found for device r
+No property l found for device r
+No property as found for device nmos
+No property ad found for device nmos
+No property ps found for device nmos
+No property pd found for device nmos
+No property area found for device vss
+Comparison output logged to file /tmp/claude-0/r7/gate_g5/del/native/del_cdb_rf_mixer_norm.txt
+Logging to file "/tmp/claude-0/r7/gate_g5/del/native/del_cdb_rf_mixer_norm.txt" enabled
+Circuit MIXER_RFBIAS_RES contains no devices.
+Circuit MIXER_LOSWBIAS_RES contains no devices.
+Circuit MIXER_LOAD_RES_HBW contains no devices.
+
+Contents of circuit 1:  Circuit: 'pmos'
+Circuit pmos contains 0 device instances.
+Circuit contains 0 nets, and 4 disconnected pins.
+Contents of circuit 2:  Circuit: 'pmos'
+Circuit pmos contains 0 device instances.
+Circuit contains 0 nets.
+
+Circuit pmos contains no devices.
+
+Contents of circuit 1:  Circuit: 'nmos'
+Circuit nmos contains 0 device instances.
+Circuit contains 0 nets, and 4 disconnected pins.
+Contents of circuit 2:  Circuit: 'nmos'
+Circuit nmos contains 0 device instances.
+Circuit contains 0 nets.
+
+Circuit nmos contains no devices.
+
+Contents of circuit 1:  Circuit: 'extracted'
+Circuit extracted contains 39 device instances.
+  Class: pmos                  instances:   4
+  Class: r                     instances:  10
+  Class: MIXER_LOSWBIAS_RES    instances:   2
+  Class: MIXER_LOAD_RES_HBW    instances:   2
+  Class: nmos                  instances:  17
+  Class: MIXER_RFBIAS_RES      instances:   1
+  Class: vss                   instances:   3
+Circuit contains 122 nets.
+Contents of circuit 2:  Circuit: 'extracted'
+Circuit extracted contains 39 device instances.
+  Class: pmos                  instances:   4
+  Class: mimcap                instances:   3
+  Class: MIXER_LOSWBIAS_RES    instances:   2
+  Class: MIXER_LOAD_RES_HBW    instances:   2
+  Class: nmos                  instances:  17
+  Class: MIXER_RFBIAS_RES      instances:   1
+  Class: resistor              instances:  10
+Circuit contains 122 nets.
+
+Circuit 1 contains 39 devices, Circuit 2 contains 39 devices.
+Circuit 1 contains 122 nets,    Circuit 2 contains 122 nets.
+
+
+Final result: 
+Netlists do not match.
+Logging to file "/tmp/claude-0/r7/gate_g5/del/native/del_cdb_rf_mixer_norm.txt" disabled
+LVS Done.

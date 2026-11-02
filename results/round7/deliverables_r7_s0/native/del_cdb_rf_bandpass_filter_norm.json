@@ -1,0 +1,400 @@
+[
+  {
+   "pins": [
+      [
+        ""
+      ], [
+        ""
+      ]
+   ]
+  },
+  {
+   "pins": [
+      [
+        "(no matching pin)",
+        "(no matching pin)",
+        "(no matching pin)",
+        "(no matching pin)",
+        "(no matching pin)",
+        "(no matching pin)",
+        "(no matching pin)",
+        "(no matching pin)"
+      ], [
+        "b<3>",
+        "b<2>",
+        "b<1>",
+        "b<0>",
+        "left",
+        "right",
+        "vdd",
+        "vss"
+      ]
+   ]
+  },
+  {
+   "name": [
+      "extracted",
+      "extracted"
+   ],
+   "devices": [
+       [
+         ["vss", 3],
+         ["nmos", 4],
+         ["capbank_gp_lowC_noLSB_9u_2BITS", 1],
+         ["(no matching element)", 0],
+         ["(no matching element)", 0 ]
+       ], [
+         ["(no matching element)", 0 ],
+         ["nmos", 4 ],
+         ["capbank_gp_lowC_noLSB_9u_2BITS", 1 ],
+         ["spiral_sym_ct_mu_z", 1 ],
+         ["moscap", 2 ]
+       ]
+   ],
+   "nets": [
+    35,
+    36
+   ],
+   "badnets": [
+      [
+        [
+          [
+            "vss",
+            [
+              [ "nmos", "drain|source", 4 ],
+              [ "nmos", "bulk", 4 ],
+              [ "capbank_gp_lowC_noLSB_9u_2BITS", "8", 1 ]
+            ]
+          ],
+          [
+            "dig_bpf<3>",
+            [
+              [ "capbank_gp_lowC_noLSB_9u_2BITS", "1", 1 ]
+            ]
+          ],
+          [
+            "dig_bpf<2>",
+            [
+              [ "capbank_gp_lowC_noLSB_9u_2BITS", "2", 1 ]
+            ]
+          ],
+          [
+            "dig_bpf<1>",
+            [
+              [ "capbank_gp_lowC_noLSB_9u_2BITS", "3", 1 ]
+            ]
+          ],
+          [
+            "dig_bpf<0>",
+            [
+              [ "capbank_gp_lowC_noLSB_9u_2BITS", "4", 1 ]
+            ]
+          ],
+          [
+            "vddsw",
+            [
+              [ "capbank_gp_lowC_noLSB_9u_2BITS", "7", 1 ]
+            ]
+          ],
+          [
+            "dummy_28",
+            [
+              [ "capbank_gp_lowC_noLSB_9u_2BITS", "proxyb<3>", 1 ]
+            ]
+          ],
+          [
+            "dummy_29",
+            [
+              [ "capbank_gp_lowC_noLSB_9u_2BITS", "proxyb<2>", 1 ]
+            ]
+          ],
+          [
+            "dummy_30",
+            [
+              [ "capbank_gp_lowC_noLSB_9u_2BITS", "proxyb<1>", 1 ]
+            ]
+          ],
+          [
+            "dummy_31",
+            [
+              [ "capbank_gp_lowC_noLSB_9u_2BITS", "proxyb<0>", 1 ]
+            ]
+          ],
+          [
+            "dummy_32",
+            [
+              [ "capbank_gp_lowC_noLSB_9u_2BITS", "proxyleft", 1 ]
+            ]
+          ],
+          [
+            "dummy_33",
+            [
+              [ "capbank_gp_lowC_noLSB_9u_2BITS", "proxyright", 1 ]
+            ]
+          ],
+          [
+            "dummy_34",
+            [
+              [ "capbank_gp_lowC_noLSB_9u_2BITS", "proxyvdd", 1 ]
+            ]
+          ],
+          [
+            "dummy_35",
+            [
+              [ "capbank_gp_lowC_noLSB_9u_2BITS", "proxyvss", 1 ]
+            ]
+          ],
+          [
+            "(no matching net)",
+            [
+              [ "", "", 0 ]
+            ]
+          ]
+        ], [
+          [
+            "vdd_bpf0p5",
+            [
+              [ "spiral_sym_ct_mu_z", "4", 1 ]
+            ]
+          ],
+          [
+            "dig_bpf_3_",
+            [
+              [ "capbank_gp_lowC_noLSB_9u_2BITS", "b<3>", 1 ]
+            ]
+          ],
+          [
+            "dig_bpf_2_",
+            [
+              [ "capbank_gp_lowC_noLSB_9u_2BITS", "b<2>", 1 ]
+            ]
+          ],
+          [
+            "dig_bpf_1_",
+            [
+              [ "capbank_gp_lowC_noLSB_9u_2BITS", "b<1>", 1 ]
+            ]
+          ],
+          [
+            "dig_bpf_0_",
+            [
+              [ "capbank_gp_lowC_noLSB_9u_2BITS", "b<0>", 1 ]
+            ]
+          ],
+          [
+            "vddsw",
+            [
+              [ "capbank_gp_lowC_noLSB_9u_2BITS", "vdd", 1 ]
+            ]
+          ],
+          [
+            "dummy_29",
+            [
+              [ "capbank_gp_lowC_noLSB_9u_2BITS", "proxy1", 1 ]
+            ]
+          ],
+          [
+            "dummy_30",
+            [
+              [ "capbank_gp_lowC_noLSB_9u_2BITS", "proxy2", 1 ]
+            ]
+          ],
+          [
+            "dummy_31",
+            [
+              [ "capbank_gp_lowC_noLSB_9u_2BITS", "proxy3", 1 ]
+            ]
+          ],
+          [
+            "dummy_32",
+            [
+              [ "capbank_gp_lowC_noLSB_9u_2BITS", "proxy4", 1 ]
+            ]
+          ],
+          [
+            "dummy_33",
+            [
+              [ "capbank_gp_lowC_noLSB_9u_2BITS", "proxy5", 1 ]
+            ]
+          ],
+          [
+            "dummy_34",
+            [
+              [ "capbank_gp_lowC_noLSB_9u_2BITS", "proxy6", 1 ]
+            ]
+          ],
+          [
+            "dummy_35",
+            [
+              [ "capbank_gp_lowC_noLSB_9u_2BITS", "proxy7", 1 ]
+            ]
+          ],
+          [
+            "dummy_36",
+            [
+              [ "capbank_gp_lowC_noLSB_9u_2BITS", "proxy8", 1 ]
+            ]
+          ],
+          [
+            "vss",
+            [
+              [ "spiral_sym_ct_mu_z", "3", 1 ],
+              [ "capbank_gp_lowC_noLSB_9u_2BITS", "vss", 1 ],
+              [ "moscap", "3", 2 ],
+              [ "nmos", "3", 4 ],
+              [ "nmos", "4", 4 ]
+            ]
+          ]
+        ]
+      ],
+      [
+        [
+          [
+            "vtune",
+            [
+              [ "vss", "bottom", 2 ]
+            ]
+          ]
+        ], [
+          [
+            "vtune",
+            [
+              [ "moscap", "2", 2 ]
+            ]
+          ]
+        ]
+      ],
+      [
+        [
+          [
+            "outp",
+            [
+              [ "vss", "top", 1 ],
+              [ "nmos", "drain|source", 2 ],
+              [ "nmos", "gate", 1 ],
+              [ "capbank_gp_lowC_noLSB_9u_2BITS", "6", 1 ],
+              [ "vss", "bottom", 1 ]
+            ]
+          ],
+          [
+            "outm",
+            [
+              [ "vss", "top", 2 ],
+              [ "nmos", "gate", 1 ],
+              [ "nmos", "drain|source", 2 ],
+              [ "capbank_gp_lowC_noLSB_9u_2BITS", "5", 1 ]
+            ]
+          ]
+        ], [
+          [
+            "outp",
+            [
+              [ "spiral_sym_ct_mu_z", "2", 1 ],
+              [ "capbank_gp_lowC_noLSB_9u_2BITS", "right", 1 ],
+              [ "moscap", "1", 1 ],
+              [ "nmos", "2", 1 ],
+              [ "nmos", "1", 2 ]
+            ]
+          ],
+          [
+            "outm",
+            [
+              [ "spiral_sym_ct_mu_z", "1", 1 ],
+              [ "capbank_gp_lowC_noLSB_9u_2BITS", "left", 1 ],
+              [ "moscap", "1", 1 ],
+              [ "nmos", "1", 2 ],
+              [ "nmos", "2", 1 ]
+            ]
+          ]
+        ]
+      ]
+   ],
+   "badelements": [
+      [
+        [
+          [
+            "vss:xl4",
+            [
+              [ "top", 6 ],
+              [ "bottom", 6 ]
+            ]
+          ]
+        ], [
+          [
+            "spiral_sym_ct_mu_z:l4",
+            [
+              [ "1", 6 ],
+              [ "2", 6 ],
+              [ "3", 12 ],
+              [ "4", 1 ]
+            ]
+          ]
+        ]
+      ],
+      [
+        [
+          [
+            "capbank_gp_lowC_noLSB_9u_2BITS:i5",
+            [
+              [ "1", 1 ],
+              [ "2", 1 ],
+              [ "3", 1 ],
+              [ "4", 1 ],
+              [ "5", 6 ],
+              [ "6", 6 ],
+              [ "7", 1 ],
+              [ "8", 9 ],
+              [ "proxyb<3>", 1 ],
+              [ "proxyb<2>", 1 ],
+              [ "proxyb<1>", 1 ],
+              [ "proxyb<0>", 1 ],
+              [ "proxyleft", 1 ],
+              [ "proxyright", 1 ],
+              [ "proxyvdd", 1 ],
+              [ "proxyvss", 1 ]
+            ]
+          ]
+        ], [
+          [
+            "capbank_gp_lowC_noLSB_9u_2BITS:i5",
+            [
+              [ "proxy1", 1 ],
+              [ "proxy2", 1 ],
+              [ "proxy3", 1 ],
+              [ "proxy4", 1 ],
+              [ "proxy5", 1 ],
+              [ "proxy6", 1 ],
+              [ "proxy7", 1 ],
+              [ "proxy8", 1 ],
+              [ "b<3>", 1 ],
+              [ "b<2>", 1 ],
+              [ "b<1>", 1 ],
+              [ "b<0>", 1 ],
+              [ "left", 6 ],
+              [ "right", 6 ],
+              [ "vdd", 1 ],
+              [ "vss", 12 ]
+            ]
+          ]
+        ]
+      ]
+   ],
+   "pins": [
+      [
+        "vss",
+        "dig_bpf<3>",
+        "dig_bpf<2>",
+        "dig_bpf<1>",
+        "dig_bpf<0>",
+        "vddsw"
+      ], [
+        "(no matching pin)",
+        "(no matching pin)",
+        "(no matching pin)",
+        "(no matching pin)",
+        "(no matching pin)",
+        "vddsw"
+      ]
+   ]
+  }
+]

@@ -1,0 +1,196 @@
+[
+  {
+   "name": [
+      "NOR",
+      "NOR"
+   ],
+   "devices": [
+       [
+         ["nmos", 2],
+         ["pmos", 2 ]
+       ], [
+         ["nmos", 2 ],
+         ["pmos", 2 ]
+       ]
+   ],
+   "nets": [
+    6,
+    6
+   ],
+   "badnets": [
+   ],
+   "badelements": [
+   ],
+   "pins": [
+      [
+        "GND",
+        "VIN2",
+        "VIN1",
+        "VOUT",
+        "VDD"
+      ], [
+        "GND",
+        "VIN2",
+        "VIN1",
+        "VOUT",
+        "VDD"
+      ]
+   ]
+  },
+  {
+   "name": [
+      "INV1x",
+      "INV1x"
+   ],
+   "devices": [
+       [
+         ["nmos", 1],
+         ["pmos", 1 ]
+       ], [
+         ["nmos", 1 ],
+         ["pmos", 1 ]
+       ]
+   ],
+   "nets": [
+    4,
+    4
+   ],
+   "badnets": [
+   ],
+   "badelements": [
+   ],
+   "pins": [
+      [
+        "VOUT",
+        "VIN",
+        "GND",
+        "VDD"
+      ], [
+        "VOUT",
+        "VIN",
+        "GND",
+        "VDD"
+      ]
+   ]
+  },
+  {
+   "name": [
+      "INV_L2x",
+      "INV_L2x"
+   ],
+   "devices": [
+       [
+         ["nmos", 1],
+         ["pmos", 1 ]
+       ], [
+         ["nmos", 1 ],
+         ["pmos", 1 ]
+       ]
+   ],
+   "nets": [
+    4,
+    4
+   ],
+   "badnets": [
+   ],
+   "badelements": [
+   ],
+   "pins": [
+      [
+        "VOUT",
+        "VIN",
+        "GND",
+        "VDD"
+      ], [
+        "VOUT",
+        "VIN",
+        "GND",
+        "VDD"
+      ]
+   ]
+  },
+  {
+   "name": [
+      "NAND",
+      "NAND"
+   ],
+   "devices": [
+       [
+         ["nmos", 2],
+         ["pmos", 2 ]
+       ], [
+         ["nmos", 2 ],
+         ["pmos", 2 ]
+       ]
+   ],
+   "nets": [
+    6,
+    6
+   ],
+   "badnets": [
+   ],
+   "badelements": [
+   ],
+   "pins": [
+      [
+        "VDD",
+        "VIN2",
+        "VIN1",
+        "VOUT",
+        "GND"
+      ], [
+        "VDD",
+        "VIN2",
+        "VIN1",
+        "VOUT",
+        "GND"
+      ]
+   ]
+  },
+  {
+   "name": [
+      "NON_OVLP3",
+      "extracted"
+   ],
+   "devices": [
+       [
+         ["NOR", 2],
+         ["INV1x", 2],
+         ["INV_L2x", 4],
+         ["NAND", 2 ]
+       ], [
+         ["NOR", 2 ],
+         ["INV1x", 2 ],
+         ["INV_L2x", 4 ],
+         ["NAND", 2 ]
+       ]
+   ],
+   "nets": [
+    13,
+    13
+   ],
+   "badnets": [
+   ],
+   "badelements": [
+   ],
+   "pins": [
+      [
+        "CLK",
+        "A",
+        "B",
+        "D",
+        "C",
+        "GND",
+        "VDD"
+      ], [
+        "CLK",
+        "A",
+        "B",
+        "D",
+        "C",
+        "GND",
+        "VDD"
+      ]
+   ]
+  }
+]

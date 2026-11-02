@@ -1,0 +1,1293 @@
+{
+  "presentation_ok": true,
+  "before": {
+    "schema": 3,
+    "n_dev": 27,
+    "n_net": 21,
+    "input_complete": true,
+    "input_audit": "ledger",
+    "exact_topo": true,
+    "exact_topo_nobulk": true,
+    "exact_bound": true,
+    "interface_complete": true,
+    "interface_complete_native": true,
+    "verify_undecided": false,
+    "verify_path": "fast",
+    "verify_ms": 30.3,
+    "ports_source": "declared",
+    "ports_total": 3,
+    "ports_shown": 3,
+    "ports_bound": 3,
+    "ports_native": 3,
+    "ports_misbound": 0,
+    "ports_missing": "",
+    "rails_total": 2,
+    "rails_shown": 2,
+    "rails_bound": 2,
+    "rails_missing": "",
+    "devices_bound": true,
+    "exact_bound_nets_only": true,
+    "hidden_mismatch": 0,
+    "typed_by_rule": 0,
+    "orbit_size": 1,
+    "orbit_capped": false,
+    "dangling_ends": 0,
+    "unattached_pins": 0,
+    "attr_total": 68,
+    "attr_preserved": 68,
+    "ref_total": 0,
+    "ref_preserved": 0,
+    "ctx_total": 3,
+    "ctx_preserved": 3,
+    "tb_total": 0,
+    "tb_preserved": 0,
+    "expr_total": 0,
+    "expr_preserved": 0,
+    "attr_mismatches": [],
+    "attr_precision": 1.0,
+    "attr_recall": 1.0,
+    "exact_attr": true,
+    "attr_shown": 68,
+    "attr_visible": 68,
+    "text_collisions": 0,
+    "own_violations": 0,
+    "hidden_text": 0,
+    "n_text_lines": 112,
+    "legend_entries": 0,
+    "text_block_area": 71089.9,
+    "visual_severe": 0,
+    "visual_warnings": 0,
+    "visual_details": [],
+    "visible_consistent": true,
+    "lint_clean": true,
+    "refs_resolved": true,
+    "verified": true,
+    "exact_full": true,
+    "visible_full": true,
+    "verify_level": "full",
+    "issues": "",
+    "issue_details": [],
+    "crossings": 9,
+    "collinear_overlaps": 0,
+    "bends": 53,
+    "oblique_segments": 0,
+    "wirelength": 16650.000000000033,
+    "wirelength_per_dev": 616.6666666666679,
+    "area_per_dev": 153855.55555555556,
+    "aspect": 1.2404371584699454,
+    "symbol_overlaps": 0,
+    "wire_through_symbol": 0,
+    "n_labels": 13,
+    "n_dots": 29,
+    "crossings_diffnet": 9,
+    "crossings_same_net": 0,
+    "crossings_rail": 0,
+    "netless_wires": 0,
+    "label_wire_nets": 2,
+    "label_wire_syms": 5,
+    "ged_sim": 100.0,
+    "conn_f1": 1.0,
+    "convention_score": 0.9807692307692308,
+    "convention_score_max": 0.9807692307692308,
+    "conv_name_coverage": 1.0,
+    "conv_flow_down": 1.0,
+    "conv_pmos_above_nmos": 1.0,
+    "conv_rail_orientation": 1.0,
+    "conv_symmetry": null,
+    "conv_axis_spread_px": 0.0,
+    "conv_stack_aligned": 0.9230769230769231,
+    "conv_signal_flow": null,
+    "convention_score_internal": 0.9807692307692308,
+    "quotient_ok": null,
+    "transit_crossings": 0,
+    "unported_crossings": 0,
+    "view_ok": null
+  },
+  "after": {
+    "schema": 3,
+    "n_dev": 27,
+    "n_net": 21,
+    "input_complete": true,
+    "input_audit": "ledger",
+    "exact_topo": true,
+    "exact_topo_nobulk": true,
+    "exact_bound": true,
+    "interface_complete": true,
+    "interface_complete_native": true,
+    "verify_undecided": false,
+    "verify_path": "fast",
+    "verify_ms": 9.46,
+    "ports_source": "declared",
+    "ports_total": 3,
+    "ports_shown": 3,
+    "ports_bound": 3,
+    "ports_native": 3,
+    "ports_misbound": 0,
+    "ports_missing": "",
+    "rails_total": 2,
+    "rails_shown": 2,
+    "rails_bound": 2,
+    "rails_missing": "",
+    "devices_bound": true,
+    "exact_bound_nets_only": true,
+    "hidden_mismatch": 0,
+    "typed_by_rule": 0,
+    "orbit_size": 1,
+    "orbit_capped": false,
+    "dangling_ends": 0,
+    "unattached_pins": 0,
+    "attr_total": 68,
+    "attr_preserved": 68,
+    "ref_total": 0,
+    "ref_preserved": 0,
+    "ctx_total": 3,
+    "ctx_preserved": 3,
+    "tb_total": 0,
+    "tb_preserved": 0,
+    "expr_total": 0,
+    "expr_preserved": 0,
+    "attr_mismatches": [],
+    "attr_precision": 1.0,
+    "attr_recall": 1.0,
+    "exact_attr": true,
+    "attr_shown": 68,
+    "attr_visible": 68,
+    "text_collisions": 0,
+    "own_violations": 0,
+    "hidden_text": 0,
+    "n_text_lines": 127,
+    "legend_entries": 0,
+    "text_block_area": 71089.9,
+    "visual_severe": 0,
+    "visual_warnings": 0,
+    "visual_details": [],
+    "visible_consistent": true,
+    "lint_clean": true,
+    "refs_resolved": true,
+    "verified": true,
+    "exact_full": true,
+    "visible_full": true,
+    "verify_level": "full",
+    "issues": "",
+    "issue_details": [],
+    "crossings": 9,
+    "collinear_overlaps": 0,
+    "bends": 53,
+    "oblique_segments": 0,
+    "wirelength": 16650.000000000033,
+    "wirelength_per_dev": 616.6666666666679,
+    "area_per_dev": 153855.55555555556,
+    "aspect": 1.2404371584699454,
+    "symbol_overlaps": 0,
+    "wire_through_symbol": 0,
+    "n_labels": 21,
+    "n_dots": 29,
+    "crossings_diffnet": 9,
+    "crossings_same_net": 0,
+    "crossings_rail": 0,
+    "netless_wires": 0,
+    "label_wire_nets": 2,
+    "label_wire_syms": 5,
+    "ged_sim": 100.0,
+    "conn_f1": 1.0,
+    "convention_score": 0.9807692307692308,
+    "convention_score_max": 0.9807692307692308,
+    "conv_name_coverage": 1.0,
+    "conv_flow_down": 1.0,
+    "conv_pmos_above_nmos": 1.0,
+    "conv_rail_orientation": 1.0,
+    "conv_symmetry": null,
+    "conv_axis_spread_px": 0.0,
+    "conv_stack_aligned": 0.9230769230769231,
+    "conv_signal_flow": null,
+    "convention_score_internal": 0.9807692307692308,
+    "quotient_ok": null,
+    "transit_crossings": 0,
+    "unported_crossings": 0,
+    "view_ok": null
+  },
+  "cleanup": {
+    "changed": [],
+    "skipped": [],
+    "max_jog": 10.0,
+    "policy": "same-row matched common-source pair, existing pin-to-T polylines, geometric connectivity preserved",
+    "n_changed": 0
+  },
+  "annotation": {
+    "before": {
+      "branches": [
+        {
+          "point": [
+            240.0,
+            510.0
+          ],
+          "degree": 3,
+          "nets": [
+            "PUB"
+          ],
+          "marked": true
+        },
+        {
+          "point": [
+            290.0,
+            160.0
+          ],
+          "degree": 3,
+          "nets": [
+            "net8"
+          ],
+          "marked": true
+        },
+        {
+          "point": [
+            290.0,
+            550.0
+          ],
+          "degree": 3,
+          "nets": [
+            "VSTEPU"
+          ],
+          "marked": true
+        },
+        {
+          "point": [
+            290.0,
+            650.0
+          ],
+          "degree": 3,
+          "nets": [
+            "VSTEPU"
+          ],
+          "marked": true
+        },
+        {
+          "point": [
+            290.0,
+            760.0
+          ],
+          "degree": 3,
+          "nets": [
+            "GND"
+          ],
+          "marked": true
+        },
+        {
+          "point": [
+            340.0,
+            160.0
+          ],
+          "degree": 3,
+          "nets": [
+            "net8"
+          ],
+          "marked": true
+        },
+        {
+          "point": [
+            570.0,
+            510.0
+          ],
+          "degree": 3,
+          "nets": [
+            "VSTEPU"
+          ],
+          "marked": true
+        },
+        {
+          "point": [
+            630.0,
+            60.0
+          ],
+          "degree": 3,
+          "nets": [
+            "VDD"
+          ],
+          "marked": true
+        },
+        {
+          "point": [
+            630.0,
+            470.0
+          ],
+          "degree": 3,
+          "nets": [
+            "net058"
+          ],
+          "marked": true
+        },
+        {
+          "point": [
+            630.0,
+            760.0
+          ],
+          "degree": 3,
+          "nets": [
+            "GND"
+          ],
+          "marked": true
+        },
+        {
+          "point": [
+            800.0,
+            470.0
+          ],
+          "degree": 3,
+          "nets": [
+            "net058"
+          ],
+          "marked": true
+        },
+        {
+          "point": [
+            800.0,
+            760.0
+          ],
+          "degree": 3,
+          "nets": [
+            "GND"
+          ],
+          "marked": true
+        },
+        {
+          "point": [
+            1310.0,
+            60.0
+          ],
+          "degree": 3,
+          "nets": [
+            "VDD"
+          ],
+          "marked": true
+        },
+        {
+          "point": [
+            1480.0,
+            470.0
+          ],
+          "degree": 3,
+          "nets": [
+            "VCTL"
+          ],
+          "marked": true
+        },
+        {
+          "point": [
+            1480.0,
+            760.0
+          ],
+          "degree": 3,
+          "nets": [
+            "GND"
+          ],
+          "marked": true
+        },
+        {
+          "point": [
+            1650.0,
+            660.0
+          ],
+          "degree": 3,
+          "nets": [
+            "VCTL"
+          ],
+          "marked": true
+        },
+        {
+          "point": [
+            1650.0,
+            760.0
+          ],
+          "degree": 3,
+          "nets": [
+            "GND"
+          ],
+          "marked": true
+        },
+        {
+          "point": [
+            1730.0,
+            1100.0
+          ],
+          "degree": 3,
+          "nets": [
+            "net027"
+          ],
+          "marked": true
+        },
+        {
+          "point": [
+            1770.0,
+            980.0
+          ],
+          "degree": 3,
+          "nets": [
+            "PDB"
+          ],
+          "marked": true
+        },
+        {
+          "point": [
+            1820.0,
+            1150.0
+          ],
+          "degree": 3,
+          "nets": [
+            "net027"
+          ],
+          "marked": true
+        },
+        {
+          "point": [
+            1880.0,
+            1110.0
+          ],
+          "degree": 3,
+          "nets": [
+            "VSTEPD"
+          ],
+          "marked": true
+        },
+        {
+          "point": [
+            1920.0,
+            980.0
+          ],
+          "degree": 3,
+          "nets": [
+            "PDB"
+          ],
+          "marked": true
+        },
+        {
+          "point": [
+            1990.0,
+            60.0
+          ],
+          "degree": 3,
+          "nets": [
+            "VDD"
+          ],
+          "marked": true
+        },
+        {
+          "point": [
+            2110.0,
+            180.0
+          ],
+          "degree": 3,
+          "nets": [
+            "PD"
+          ],
+          "marked": true
+        },
+        {
+          "point": [
+            2160.0,
+            210.0
+          ],
+          "degree": 3,
+          "nets": [
+            "VSTEPD"
+          ],
+          "marked": true
+        },
+        {
+          "point": [
+            2160.0,
+            270.0
+          ],
+          "degree": 3,
+          "nets": [
+            "VSTEPD"
+          ],
+          "marked": true
+        },
+        {
+          "point": [
+            2160.0,
+            630.0
+          ],
+          "degree": 3,
+          "nets": [
+            "net036"
+          ],
+          "marked": true
+        },
+        {
+          "point": [
+            2160.0,
+            660.0
+          ],
+          "degree": 3,
+          "nets": [
+            "net036"
+          ],
+          "marked": true
+        },
+        {
+          "point": [
+            2250.0,
+            180.0
+          ],
+          "degree": 3,
+          "nets": [
+            "PD"
+          ],
+          "marked": true
+        }
+      ],
+      "missing": [],
+      "conflicting_contacts": [],
+      "n_branches": 29,
+      "n_dots": 29,
+      "all_branches_marked": true
+    },
+    "after": {
+      "branches": [
+        {
+          "point": [
+            240.0,
+            510.0
+          ],
+          "degree": 3,
+          "nets": [
+            "PUB"
+          ],
+          "marked": true
+        },
+        {
+          "point": [
+            290.0,
+            160.0
+          ],
+          "degree": 3,
+          "nets": [
+            "net8"
+          ],
+          "marked": true
+        },
+        {
+          "point": [
+            290.0,
+            550.0
+          ],
+          "degree": 3,
+          "nets": [
+            "VSTEPU"
+          ],
+          "marked": true
+        },
+        {
+          "point": [
+            290.0,
+            650.0
+          ],
+          "degree": 3,
+          "nets": [
+            "VSTEPU"
+          ],
+          "marked": true
+        },
+        {
+          "point": [
+            290.0,
+            760.0
+          ],
+          "degree": 3,
+          "nets": [
+            "GND"
+          ],
+          "marked": true
+        },
+        {
+          "point": [
+            340.0,
+            160.0
+          ],
+          "degree": 3,
+          "nets": [
+            "net8"
+          ],
+          "marked": true
+        },
+        {
+          "point": [
+            570.0,
+            510.0
+          ],
+          "degree": 3,
+          "nets": [
+            "VSTEPU"
+          ],
+          "marked": true
+        },
+        {
+          "point": [
+            630.0,
+            60.0
+          ],
+          "degree": 3,
+          "nets": [
+            "VDD"
+          ],
+          "marked": true
+        },
+        {
+          "point": [
+            630.0,
+            470.0
+          ],
+          "degree": 3,
+          "nets": [
+            "net058"
+          ],
+          "marked": true
+        },
+        {
+          "point": [
+            630.0,
+            760.0
+          ],
+          "degree": 3,
+          "nets": [
+            "GND"
+          ],
+          "marked": true
+        },
+        {
+          "point": [
+            800.0,
+            470.0
+          ],
+          "degree": 3,
+          "nets": [
+            "net058"
+          ],
+          "marked": true
+        },
+        {
+          "point": [
+            800.0,
+            760.0
+          ],
+          "degree": 3,
+          "nets": [
+            "GND"
+          ],
+          "marked": true
+        },
+        {
+          "point": [
+            1310.0,
+            60.0
+          ],
+          "degree": 3,
+          "nets": [
+            "VDD"
+          ],
+          "marked": true
+        },
+        {
+          "point": [
+            1480.0,
+            470.0
+          ],
+          "degree": 3,
+          "nets": [
+            "VCTL"
+          ],
+          "marked": true
+        },
+        {
+          "point": [
+            1480.0,
+            760.0
+          ],
+          "degree": 3,
+          "nets": [
+            "GND"
+          ],
+          "marked": true
+        },
+        {
+          "point": [
+            1650.0,
+            660.0
+          ],
+          "degree": 3,
+          "nets": [
+            "VCTL"
+          ],
+          "marked": true
+        },
+        {
+          "point": [
+            1650.0,
+            760.0
+          ],
+          "degree": 3,
+          "nets": [
+            "GND"
+          ],
+          "marked": true
+        },
+        {
+          "point": [
+            1730.0,
+            1100.0
+          ],
+          "degree": 3,
+          "nets": [
+            "net027"
+          ],
+          "marked": true
+        },
+        {
+          "point": [
+            1770.0,
+            980.0
+          ],
+          "degree": 3,
+          "nets": [
+            "PDB"
+          ],
+          "marked": true
+        },
+        {
+          "point": [
+            1820.0,
+            1150.0
+          ],
+          "degree": 3,
+          "nets": [
+            "net027"
+          ],
+          "marked": true
+        },
+        {
+          "point": [
+            1880.0,
+            1110.0
+          ],
+          "degree": 3,
+          "nets": [
+            "VSTEPD"
+          ],
+          "marked": true
+        },
+        {
+          "point": [
+            1920.0,
+            980.0
+          ],
+          "degree": 3,
+          "nets": [
+            "PDB"
+          ],
+          "marked": true
+        },
+        {
+          "point": [
+            1990.0,
+            60.0
+          ],
+          "degree": 3,
+          "nets": [
+            "VDD"
+          ],
+          "marked": true
+        },
+        {
+          "point": [
+            2110.0,
+            180.0
+          ],
+          "degree": 3,
+          "nets": [
+            "PD"
+          ],
+          "marked": true
+        },
+        {
+          "point": [
+            2160.0,
+            210.0
+          ],
+          "degree": 3,
+          "nets": [
+            "VSTEPD"
+          ],
+          "marked": true
+        },
+        {
+          "point": [
+            2160.0,
+            270.0
+          ],
+          "degree": 3,
+          "nets": [
+            "VSTEPD"
+          ],
+          "marked": true
+        },
+        {
+          "point": [
+            2160.0,
+            630.0
+          ],
+          "degree": 3,
+          "nets": [
+            "net036"
+          ],
+          "marked": true
+        },
+        {
+          "point": [
+            2160.0,
+            660.0
+          ],
+          "degree": 3,
+          "nets": [
+            "net036"
+          ],
+          "marked": true
+        },
+        {
+          "point": [
+            2250.0,
+            180.0
+          ],
+          "degree": 3,
+          "nets": [
+            "PD"
+          ],
+          "marked": true
+        }
+      ],
+      "missing": [],
+      "conflicting_contacts": [],
+      "n_branches": 29,
+      "n_dots": 29,
+      "all_branches_marked": true
+    },
+    "added_dots": [],
+    "added_names": [
+      {
+        "net": "VSTEPD",
+        "point": [
+          2160.0,
+          210.0
+        ],
+        "cell": "jname49"
+      },
+      {
+        "net": "VSTEPU",
+        "point": [
+          290.0,
+          550.0
+        ],
+        "cell": "jname50"
+      },
+      {
+        "net": "PDB",
+        "point": [
+          1770.0,
+          980.0
+        ],
+        "cell": "jname51"
+      },
+      {
+        "net": "net027",
+        "point": [
+          1820.0,
+          1150.0
+        ],
+        "cell": "jname52"
+      },
+      {
+        "net": "net036",
+        "point": [
+          2160.0,
+          630.0
+        ],
+        "cell": "jname53"
+      },
+      {
+        "net": "net058",
+        "point": [
+          630.0,
+          470.0
+        ],
+        "cell": "jname54"
+      },
+      {
+        "net": "net8",
+        "point": [
+          290.0,
+          160.0
+        ],
+        "cell": "jname55"
+      },
+      {
+        "net": "PUB",
+        "point": [
+          240.0,
+          510.0
+        ],
+        "cell": "jname56"
+      }
+    ],
+    "skipped_names": [],
+    "policy": "one existing-name label per unnamed source node with >=3 pins; wires unchanged"
+  },
+  "saved_junction_audit": {
+    "branches": [
+      {
+        "point": [
+          240.0,
+          510.0
+        ],
+        "degree": 3,
+        "nets": [
+          "PUB"
+        ],
+        "marked": true
+      },
+      {
+        "point": [
+          290.0,
+          160.0
+        ],
+        "degree": 3,
+        "nets": [
+          "net8"
+        ],
+        "marked": true
+      },
+      {
+        "point": [
+          290.0,
+          550.0
+        ],
+        "degree": 3,
+        "nets": [
+          "VSTEPU"
+        ],
+        "marked": true
+      },
+      {
+        "point": [
+          290.0,
+          650.0
+        ],
+        "degree": 3,
+        "nets": [
+          "VSTEPU"
+        ],
+        "marked": true
+      },
+      {
+        "point": [
+          290.0,
+          760.0
+        ],
+        "degree": 3,
+        "nets": [
+          "GND"
+        ],
+        "marked": true
+      },
+      {
+        "point": [
+          340.0,
+          160.0
+        ],
+        "degree": 3,
+        "nets": [
+          "net8"
+        ],
+        "marked": true
+      },
+      {
+        "point": [
+          570.0,
+          510.0
+        ],
+        "degree": 3,
+        "nets": [
+          "VSTEPU"
+        ],
+        "marked": true
+      },
+      {
+        "point": [
+          630.0,
+          60.0
+        ],
+        "degree": 3,
+        "nets": [
+          "VDD"
+        ],
+        "marked": true
+      },
+      {
+        "point": [
+          630.0,
+          470.0
+        ],
+        "degree": 3,
+        "nets": [
+          "net058"
+        ],
+        "marked": true
+      },
+      {
+        "point": [
+          630.0,
+          760.0
+        ],
+        "degree": 3,
+        "nets": [
+          "GND"
+        ],
+        "marked": true
+      },
+      {
+        "point": [
+          800.0,
+          470.0
+        ],
+        "degree": 3,
+        "nets": [
+          "net058"
+        ],
+        "marked": true
+      },
+      {
+        "point": [
+          800.0,
+          760.0
+        ],
+        "degree": 3,
+        "nets": [
+          "GND"
+        ],
+        "marked": true
+      },
+      {
+        "point": [
+          1310.0,
+          60.0
+        ],
+        "degree": 3,
+        "nets": [
+          "VDD"
+        ],
+        "marked": true
+      },
+      {
+        "point": [
+          1480.0,
+          470.0
+        ],
+        "degree": 3,
+        "nets": [
+          "VCTL"
+        ],
+        "marked": true
+      },
+      {
+        "point": [
+          1480.0,
+          760.0
+        ],
+        "degree": 3,
+        "nets": [
+          "GND"
+        ],
+        "marked": true
+      },
+      {
+        "point": [
+          1650.0,
+          660.0
+        ],
+        "degree": 3,
+        "nets": [
+          "VCTL"
+        ],
+        "marked": true
+      },
+      {
+        "point": [
+          1650.0,
+          760.0
+        ],
+        "degree": 3,
+        "nets": [
+          "GND"
+        ],
+        "marked": true
+      },
+      {
+        "point": [
+          1730.0,
+          1100.0
+        ],
+        "degree": 3,
+        "nets": [
+          "net027"
+        ],
+        "marked": true
+      },
+      {
+        "point": [
+          1770.0,
+          980.0
+        ],
+        "degree": 3,
+        "nets": [
+          "PDB"
+        ],
+        "marked": true
+      },
+      {
+        "point": [
+          1820.0,
+          1150.0
+        ],
+        "degree": 3,
+        "nets": [
+          "net027"
+        ],
+        "marked": true
+      },
+      {
+        "point": [
+          1880.0,
+          1110.0
+        ],
+        "degree": 3,
+        "nets": [
+          "VSTEPD"
+        ],
+        "marked": true
+      },
+      {
+        "point": [
+          1920.0,
+          980.0
+        ],
+        "degree": 3,
+        "nets": [
+          "PDB"
+        ],
+        "marked": true
+      },
+      {
+        "point": [
+          1990.0,
+          60.0
+        ],
+        "degree": 3,
+        "nets": [
+          "VDD"
+        ],
+        "marked": true
+      },
+      {
+        "point": [
+          2110.0,
+          180.0
+        ],
+        "degree": 3,
+        "nets": [
+          "PD"
+        ],
+        "marked": true
+      },
+      {
+        "point": [
+          2160.0,
+          210.0
+        ],
+        "degree": 3,
+        "nets": [
+          "VSTEPD"
+        ],
+        "marked": true
+      },
+      {
+        "point": [
+          2160.0,
+          270.0
+        ],
+        "degree": 3,
+        "nets": [
+          "VSTEPD"
+        ],
+        "marked": true
+      },
+      {
+        "point": [
+          2160.0,
+          630.0
+        ],
+        "degree": 3,
+        "nets": [
+          "net036"
+        ],
+        "marked": true
+      },
+      {
+        "point": [
+          2160.0,
+          660.0
+        ],
+        "degree": 3,
+        "nets": [
+          "net036"
+        ],
+        "marked": true
+      },
+      {
+        "point": [
+          2250.0,
+          180.0
+        ],
+        "degree": 3,
+        "nets": [
+          "PD"
+        ],
+        "marked": true
+      }
+    ],
+    "missing": [],
+    "conflicting_contacts": [],
+    "n_branches": 29,
+    "n_dots": 29,
+    "all_branches_marked": true
+  },
+  "node_names": {
+    "placed": {
+      "net026": "netname_0",
+      "net043": "netname_1",
+      "net044": "netname_2",
+      "net21": "netname_3",
+      "net22": "netname_4",
+      "net27": "netname_5",
+      "VPULSEU": "netname_6"
+    },
+    "unplaced": [],
+    "skipped_named": 14
+  },
+  "node_name_check": {
+    "lint": {
+      "n": 7,
+      "checked": 7
+    },
+    "errors": []
+  },
+  "output_sha256": "45ac65ace4a1a2d92c7b9ee91d57484911f447b2559a9425678c189c55e3b7bf",
+  "metrics_population": "separate display copy; never replaces frozen search scores"
+}

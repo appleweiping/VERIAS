@@ -1,0 +1,273 @@
+{
+ "id": "al_cdb_wl_linear_equalizer_2_switches",
+ "n": 18,
+ "tier": "M",
+ "method": "rules+r5+r7",
+ "mix": "round4-designer",
+ "arm": "rules+r5+r7",
+ "seed_block": 0,
+ "n_stages": 2,
+ "J": 1,
+ "Jp": 1,
+ "G_nr": 0,
+ "X": 1,
+ "Lw": 0,
+ "B": 21,
+ "WL": 6340.0,
+ "area": 1183200,
+ "hard": 0,
+ "K": 1,
+ "S": 12.723199999999999,
+ "verified": true,
+ "rung": 0,
+ "draw_hash": "49fb467ab401858f",
+ "label_rollbacks": [],
+ "arr_source": "zsrc",
+ "arr_key": "ce487dd682e18edb",
+ "n_blocks": 1,
+ "stage": "move",
+ "pl_hash": "a2ec841ef88a5224",
+ "labels": [],
+ "n_arr": 11,
+ "n_eval": 24,
+ "n_leafsets": 8,
+ "n_leafspecs": 13,
+ "det_sum": 10.234,
+ "det_max": 2.502,
+ "t_eval_sum": 13.02,
+ "n_computed_engine": 24,
+ "tie_fired": false,
+ "n_tied": 0,
+ "n_tie_set": null,
+ "dir_mirrored": true,
+ "dir_ok": true,
+ "n_refill_dup": 0,
+ "direction_normalization_report": {
+  "requested": true,
+  "applied": true,
+  "electrical_verified": true,
+  "before": {
+   "visual_severe": 0,
+   "visual_warnings": 0,
+   "visual_details": []
+  },
+  "after": {
+   "visual_severe": 0,
+   "visual_warnings": 0,
+   "visual_details": []
+  },
+  "regressions": [],
+  "before_sha256": "49fb467ab401858f6ea508d7a7f0511ef0eb1445f8df1f95477e3d3e875e9eb4",
+  "after_sha256": "6e9f1401317ce82ed86202a6db983a86e5215f856ead9d00606ba52cae3a5301",
+  "reason": "accepted"
+ },
+ "n_refill_short": 0,
+ "n_dup_eval": 0,
+ "pairs_hard_hash": "4f53cda18c2b",
+ "pairs_soft_hash": "0f7b9baebaa8",
+ "n_soft_edits": 5,
+ "t_first_verified": 4.038,
+ "constructive_leaves": 0,
+ "body_tie_final": {
+  "applied": false,
+  "reason": "no_body_tied_device"
+ },
+ "unique_target": 24,
+ "n_unique": 24,
+ "budget_status": "target_reached",
+ "n_attempts": 45,
+ "selected_idx": 23,
+ "selected_source": "move:flip",
+ "wall": 36.525,
+ "DCO": {
+  "X": 1,
+  "Lw_sig": 0,
+  "pair_miss": 0,
+  "axis_excess": 0,
+  "side_miss": 0,
+  "rel_miss": 0,
+  "label_wired": 0,
+  "B": 21,
+  "aspect": 0.0,
+  "flow_miss": 0,
+  "aspect_raw": 1.2,
+  "DCO": 2.05,
+  "details": {
+   "signal_labels": [],
+   "wired_label_nets": [],
+   "unmirrored_pairs": [],
+   "split_axes": [],
+   "side_violations": [],
+   "relation_violations": [],
+   "reference_violations": []
+  }
+ },
+ "intent_source": "rules",
+ "compile_report": {
+  "n_blocks": 2,
+  "unclaimed_stages": [],
+  "dropped_relations": [],
+  "arrangements": [
+   "intent_flat"
+  ],
+  "pair_adds": [],
+  "labels": [],
+  "direction_source": "rules"
+ },
+ "n_intent_unique": 2,
+ "block_report": [],
+ "cid": "al_cdb_wl_linear_equalizer_2_switches",
+ "seed": 0,
+ "wall_job": 36.6,
+ "intent": {
+  "aspect_glyph": true,
+  "axis_groups": [
+   [
+    "S1"
+   ]
+  ],
+  "axis_per_pair": true,
+  "bias_nets": [],
+  "ends_free": false,
+  "flow_rtl": [],
+  "function": "",
+  "ground": [
+   "vgnd"
+  ],
+  "groups": [
+   {
+    "devices": [
+     "MN02",
+     "MN03",
+     "MN06",
+     "MN05",
+     "MN07",
+     "MN04",
+     "MN01",
+     "R0",
+     "R1",
+     "MN00"
+    ],
+    "id": "S1",
+    "name": "input"
+   },
+   {
+    "devices": [
+     "MN08",
+     "MN09"
+    ],
+    "id": "S2",
+    "name": "bias"
+   }
+  ],
+  "label_nets": [],
+  "pair_axis": "vertical",
+  "pairs": [
+   [
+    "MN00",
+    "MN02"
+   ],
+   [
+    "MN01",
+    "MN03"
+   ],
+   [
+    "MN04",
+    "MN06"
+   ],
+   [
+    "MN05",
+    "MN07"
+   ],
+   [
+    "R0",
+    "R1"
+   ]
+  ],
+  "port_roles": {
+   "s0": "other",
+   "s1": "other",
+   "vgnd": "ground",
+   "vin1": "signal_in",
+   "vin2": "signal_in",
+   "vmirror": "other",
+   "vout1": "signal_out",
+   "vout2": "signal_out",
+   "vps": "supply"
+  },
+  "port_sides": {
+   "vin1": "left",
+   "vin2": "right",
+   "vout1": "left",
+   "vout2": "right"
+  },
+  "quads": [],
+  "references": [],
+  "relations": [
+   [
+    "S2",
+    "left_of",
+    "S1"
+   ]
+  ],
+  "repairs": [],
+  "source": "rules",
+  "split_nets": [],
+  "stacks": [
+   [
+    "MN00",
+    "MN01"
+   ],
+   [
+    "MN01",
+    "MN04"
+   ],
+   [
+    "MN04",
+    "MN05"
+   ],
+   [
+    "MN06",
+    "MN07"
+   ],
+   [
+    "MN08",
+    "MN09"
+   ],
+   [
+    "R1",
+    "MN00"
+   ],
+   [
+    "R0",
+    "MN02"
+   ]
+  ],
+  "supply": [
+   "vps"
+  ]
+ },
+ "r7_rungs": {
+  "rungs": [
+   [
+    [
+     "Rs1",
+     "MN10",
+     "Rs2"
+    ],
+    "n2",
+    "n3"
+   ],
+   [
+    [
+     "Cs1",
+     "MN11",
+     "Cs2"
+    ],
+    "n2",
+    "n3"
+   ]
+  ],
+  "stages": 2
+ }
+}

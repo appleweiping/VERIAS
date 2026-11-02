@@ -1,0 +1,49 @@
+Netgen 1.5.272 compiled on Tue Mar  5 23:16:53 UTC 2024
+Warning: netgen command 'format' use fully-qualified name '::netgen::format'
+Warning: netgen command 'global' use fully-qualified name '::netgen::global'
+Generating JSON file result
+Reading netlist file /tmp/r4lvs_qt1uydq9/orig.spice
+Reading netlist file /tmp/r4lvs_qt1uydq9/xschem.spice
+Cell extracted:  Net vdd! changed to global
+
+Reading setup file /tmp/n2s_netgen_setup/generic_bound.tcl
+
+No property as found for device pmos
+No property ad found for device pmos
+No property ps found for device pmos
+No property pd found for device pmos
+No property as found for device pmos
+No property ad found for device pmos
+No property ps found for device pmos
+No property pd found for device pmos
+No property as found for device nmos
+No property ad found for device nmos
+No property ps found for device nmos
+No property pd found for device nmos
+No property as found for device nmos
+No property ad found for device nmos
+No property ps found for device nmos
+No property pd found for device nmos
+Comparison output logged to file /tmp/claude-0/r7/gate_g5/del/native/del_cdb_lfa_cascode_current_mirror_ota_orig.txt
+Logging to file "/tmp/claude-0/r7/gate_g5/del/native/del_cdb_lfa_cascode_current_mirror_ota_orig.txt" enabled
+
+Contents of circuit 1:  Circuit: 'cascode_current_mirror_ota'
+Circuit cascode_current_mirror_ota contains 20 device instances.
+  Class: pmos                  instances:  10
+  Class: nmos                  instances:  10
+Circuit contains 20 nets.
+Contents of circuit 2:  Circuit: 'extracted'
+Circuit extracted contains 20 device instances.
+  Class: pmos                  instances:  10
+  Class: nmos                  instances:  10
+Circuit contains 20 nets.
+
+Circuit 1 contains 20 devices, Circuit 2 contains 20 devices.
+Circuit 1 contains 20 nets,    Circuit 2 contains 20 nets.
+
+
+Final result: 
+Circuits match uniquely.
+.
+Logging to file "/tmp/claude-0/r7/gate_g5/del/native/del_cdb_lfa_cascode_current_mirror_ota_orig.txt" disabled
+LVS Done.

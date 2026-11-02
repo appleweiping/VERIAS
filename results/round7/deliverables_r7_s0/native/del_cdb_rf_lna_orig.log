@@ -1,0 +1,66 @@
+Netgen 1.5.272 compiled on Tue Mar  5 23:16:53 UTC 2024
+Warning: netgen command 'format' use fully-qualified name '::netgen::format'
+Warning: netgen command 'global' use fully-qualified name '::netgen::global'
+Generating JSON file result
+Reading netlist file /tmp/r4lvs_0gu0uznv/orig.spice
+Ignoring line starting with token: +
+line number 11 = '+    ARTIST=2'
+Call to undefined subcircuit resistor
+Creating placeholder cell definition.
+Call to undefined subcircuit mimcap
+Creating placeholder cell definition.
+Call to undefined subcircuit nmos
+Creating placeholder cell definition.
+Call to undefined subcircuit ind
+Creating placeholder cell definition.
+File /tmp/r4lvs_0gu0uznv/orig.spice read with 1 warning.
+Reading netlist file /tmp/r4lvs_0gu0uznv/xschem.spice
+Call to undefined subcircuit mimcap
+Creating placeholder cell definition.
+Call to undefined subcircuit resistor
+Creating placeholder cell definition.
+Call to undefined subcircuit nmos
+Creating placeholder cell definition.
+Call to undefined subcircuit ind
+Creating placeholder cell definition.
+Ignoring line starting with token: .option
+line number 36 = '.option parhier=local'
+Ignoring line starting with token: .temp
+line number 37 = '.temp 25.0'
+Ignoring line starting with token: .OPTION
+line number 40 = '.OPTION ARTIST=2 INGOLD=2 PARHIER=LOCAL PSF=2'
+File /tmp/r4lvs_0gu0uznv/xschem.spice read with 3 warnings.
+
+Reading setup file /tmp/n2s_netgen_setup/generic_bound.tcl
+
+Comparison output logged to file /tmp/claude-0/r7/gate_g5/del/native/del_cdb_rf_lna_orig.txt
+Logging to file "/tmp/claude-0/r7/gate_g5/del/native/del_cdb_rf_lna_orig.txt" enabled
+Circuit resistor contains no devices.
+Circuit mimcap contains no devices.
+Circuit nmos contains no devices.
+Circuit ind contains no devices.
+
+Contents of circuit 1:  Circuit: 'LNA_QM'
+Circuit LNA_QM contains 30 device instances.
+  Class: mimcap                instances:   7
+  Class: ind                   instances:   3
+  Class: nmos                  instances:   4
+  Class: resistor              instances:  16
+Circuit contains 25 nets.
+Contents of circuit 2:  Circuit: 'extracted'
+Circuit extracted contains 30 device instances.
+  Class: mimcap                instances:   7
+  Class: ind                   instances:   3
+  Class: nmos                  instances:   4
+  Class: resistor              instances:  16
+Circuit contains 25 nets.
+
+Circuit 1 contains 30 devices, Circuit 2 contains 30 devices.
+Circuit 1 contains 25 nets,    Circuit 2 contains 25 nets.
+
+
+Final result: 
+Circuits match uniquely.
+.
+Logging to file "/tmp/claude-0/r7/gate_g5/del/native/del_cdb_rf_lna_orig.txt" disabled
+LVS Done.

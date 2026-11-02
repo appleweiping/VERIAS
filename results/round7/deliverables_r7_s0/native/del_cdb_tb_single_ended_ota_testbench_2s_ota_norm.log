@@ -1,0 +1,62 @@
+Netgen 1.5.272 compiled on Tue Mar  5 23:16:53 UTC 2024
+Warning: netgen command 'format' use fully-qualified name '::netgen::format'
+Warning: netgen command 'global' use fully-qualified name '::netgen::global'
+Generating JSON file result
+Reading netlist file /tmp/r4lvs_mb1foruo/norm.spice
+Reading netlist file /tmp/r4lvs_mb1foruo/xschem.spice
+
+Reading setup file /tmp/n2s_netgen_setup/generic_bound.tcl
+
+No property area found for device c
+No property area found for device c
+No property w found for device r
+No property l found for device r
+No property w found for device r
+No property l found for device r
+No property as found for device pch_lvt
+No property ad found for device pch_lvt
+No property ps found for device pch_lvt
+No property pd found for device pch_lvt
+No property as found for device pch_lvt
+No property ad found for device pch_lvt
+No property ps found for device pch_lvt
+No property pd found for device pch_lvt
+No property as found for device nch_lvt
+No property ad found for device nch_lvt
+No property ps found for device nch_lvt
+No property pd found for device nch_lvt
+No property as found for device nch_lvt
+No property ad found for device nch_lvt
+No property ps found for device nch_lvt
+No property pd found for device nch_lvt
+Comparison output logged to file /tmp/claude-0/r7/gate_g5/del/native/del_cdb_tb_single_ended_ota_testbench_2s_ota_norm.txt
+Logging to file "/tmp/claude-0/r7/gate_g5/del/native/del_cdb_tb_single_ended_ota_testbench_2s_ota_norm.txt" enabled
+
+Contents of circuit 1:  Circuit: 'extracted'
+Circuit extracted contains 10 device instances.
+  Class: c                     instances:   1
+  Class: r                     instances:   1
+  Class: pch_lvt               instances:   3
+  Class: nch_lvt               instances:   5
+Circuit contains 10 nets.
+Contents of circuit 2:  Circuit: 'extracted'
+Circuit extracted contains 10 device instances.
+  Class: c                     instances:   1
+  Class: r                     instances:   1
+  Class: pch_lvt               instances:   3
+  Class: nch_lvt               instances:   5
+Circuit contains 10 nets.
+
+Circuit 1 contains 10 devices, Circuit 2 contains 10 devices.
+Circuit 1 contains 10 nets,    Circuit 2 contains 10 nets.
+
+
+Final result: 
+Circuits match uniquely.
+Property errors were found.
+
+The following cells had property errors:
+ extracted
+
+Logging to file "/tmp/claude-0/r7/gate_g5/del/native/del_cdb_tb_single_ended_ota_testbench_2s_ota_norm.txt" disabled
+LVS Done.

@@ -1,0 +1,76 @@
+Netgen 1.5.272 compiled on Tue Mar  5 23:16:53 UTC 2024
+Warning: netgen command 'format' use fully-qualified name '::netgen::format'
+Warning: netgen command 'global' use fully-qualified name '::netgen::global'
+Generating JSON file result
+Reading netlist file /tmp/r4lvs_tb8b26a8/orig.spice
+Reading netlist file /tmp/r4lvs_tb8b26a8/xschem.spice
+Call to undefined subcircuit telescopic_ota
+Creating placeholder cell definition.
+Ignoring line starting with token: .option
+line number 29 = '.option parhier=local'
+Ignoring line starting with token: .temp
+line number 30 = '.temp 25.0'
+Ignoring line starting with token: .OPTION
+line number 33 = '.OPTION INGOLD=2 ARTIST=2 PSF=2 MEASOUT=1 PARHIER=LOCAL PROBE=0 MARCH=2 ACCURACY=1 POST'
+File /tmp/r4lvs_tb8b26a8/xschem.spice read with 3 warnings.
+
+Reading setup file /tmp/n2s_netgen_setup/generic_bound.tcl
+
+No property area found for device c
+No property area found for device c
+No property as found for device nmos_rvt
+No property ad found for device nmos_rvt
+No property ps found for device nmos_rvt
+No property pd found for device nmos_rvt
+No property as found for device nmos_rvt
+No property ad found for device nmos_rvt
+No property ps found for device nmos_rvt
+No property pd found for device nmos_rvt
+No property as found for device pmos_rvt
+No property ad found for device pmos_rvt
+No property ps found for device pmos_rvt
+No property pd found for device pmos_rvt
+No property as found for device pmos_rvt
+No property ad found for device pmos_rvt
+No property ps found for device pmos_rvt
+No property pd found for device pmos_rvt
+Comparison output logged to file /tmp/claude-0/r7/gate_g5/del/native/del_ex_switched_capacitor_filter_orig.txt
+Logging to file "/tmp/claude-0/r7/gate_g5/del/native/del_ex_switched_capacitor_filter_orig.txt" enabled
+
+Contents of circuit 1:  Circuit: 'telescopic_ota'
+Circuit telescopic_ota contains 10 device instances.
+  Class: nmos_rvt              instances:   6
+  Class: pmos_rvt              instances:   4
+Circuit contains 15 nets.
+Contents of circuit 2:  Circuit: 'telescopic_ota'
+Circuit telescopic_ota contains 10 device instances.
+  Class: nmos_rvt              instances:   6
+  Class: pmos_rvt              instances:   4
+Circuit contains 15 nets.
+
+Circuit 1 contains 10 devices, Circuit 2 contains 10 devices.
+Circuit 1 contains 15 nets,    Circuit 2 contains 15 nets.
+
+
+Contents of circuit 1:  Circuit: 'switched_capacitor_filter'
+Circuit switched_capacitor_filter contains 23 device instances.
+  Class: c                     instances:  10
+  Class: telescopic_ota        instances:   1
+  Class: nmos_rvt              instances:  12
+Circuit contains 21 nets.
+Contents of circuit 2:  Circuit: 'extracted'
+Circuit extracted contains 23 device instances.
+  Class: c                     instances:  10
+  Class: telescopic_ota        instances:   1
+  Class: nmos_rvt              instances:  12
+Circuit contains 21 nets.
+
+Circuit 1 contains 23 devices, Circuit 2 contains 23 devices.
+Circuit 1 contains 21 nets,    Circuit 2 contains 21 nets.
+
+
+Final result: 
+Circuits match uniquely.
+.
+Logging to file "/tmp/claude-0/r7/gate_g5/del/native/del_ex_switched_capacitor_filter_orig.txt" disabled
+LVS Done.

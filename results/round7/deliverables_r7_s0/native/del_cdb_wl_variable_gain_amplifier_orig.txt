@@ -1,0 +1,46 @@
+
+Subcircuit summary:
+Circuit 1: variable_gain_amplifier         |Circuit 2: extracted                       
+-------------------------------------------|-------------------------------------------
+nmos (16)                                  |nmos (16)                                  
+resistor (2)                               |(no matching element)                      
+(no matching element)                      |r (2)                                      
+Number of devices: 18                      |Number of devices: 18                      
+Number of nets: 19                         |Number of nets: 19                         
+---------------------------------------------------------------------------------------
+NET mismatches: Class fragments follow (with fanout counts):
+Circuit 1: variable_gain_amplifier         |Circuit 2: extracted                       
+
+---------------------------------------------------------------------------------------
+Net: vgnd                                  |Net: vgnd                                  
+  nmos/bulk = 16                           |  nmos/bulk = 16                           
+  nmos/(drain|source) = 3                  |  nmos/(drain|source) = 3                  
+---------------------------------------------------------------------------------------
+
+---------------------------------------------------------------------------------------
+Net: vps                                   |Net: vps                                   
+  resistor/(end_a|end_b) = 2               |  r/(end_a|end_b) = 2                      
+---------------------------------------------------------------------------------------
+
+---------------------------------------------------------------------------------------
+Net: n7                                    |Net: n7                                    
+  nmos/(drain|source) = 3                  |  nmos/(drain|source) = 3                  
+---------------------------------------------------------------------------------------
+
+---------------------------------------------------------------------------------------
+Net: vcm                                   |Net: vcm                                   
+  nmos/(drain|source) = 3                  |  nmos/(drain|source) = 3                  
+---------------------------------------------------------------------------------------
+Netlists do not match.
+
+Subcircuit pins:
+Circuit 1: variable_gain_amplifier         |Circuit 2: extracted                       
+-------------------------------------------|-------------------------------------------
+vmirror                                    |vmirror                                    
+vgnd                                       |vgnd                                       
+vps                                        |vps                                        
+s0                                         |s0                                         
+Cell pin lists are equivalent.
+Device classes variable_gain_amplifier and extracted are equivalent.
+
+Final result: Netlists do not match.

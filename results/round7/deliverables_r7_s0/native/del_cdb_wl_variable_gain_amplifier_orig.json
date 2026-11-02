@@ -1,0 +1,110 @@
+[
+  {
+   "name": [
+      "variable_gain_amplifier",
+      "extracted"
+   ],
+   "devices": [
+       [
+         ["nmos", 16],
+         ["resistor", 2],
+         ["(no matching element)", 0 ]
+       ], [
+         ["nmos", 16 ],
+         ["(no matching element)", 0 ],
+         ["r", 2 ]
+       ]
+   ],
+   "nets": [
+    19,
+    19
+   ],
+   "badnets": [
+      [
+        [
+          [
+            "vgnd",
+            [
+              [ "nmos", "bulk", 16 ],
+              [ "nmos", "drain|source", 3 ]
+            ]
+          ]
+        ], [
+          [
+            "vgnd",
+            [
+              [ "nmos", "bulk", 16 ],
+              [ "nmos", "drain|source", 3 ]
+            ]
+          ]
+        ]
+      ],
+      [
+        [
+          [
+            "vps",
+            [
+              [ "resistor", "end_a|end_b", 2 ]
+            ]
+          ]
+        ], [
+          [
+            "vps",
+            [
+              [ "r", "end_a|end_b", 2 ]
+            ]
+          ]
+        ]
+      ],
+      [
+        [
+          [
+            "n7",
+            [
+              [ "nmos", "drain|source", 3 ]
+            ]
+          ]
+        ], [
+          [
+            "n7",
+            [
+              [ "nmos", "drain|source", 3 ]
+            ]
+          ]
+        ]
+      ],
+      [
+        [
+          [
+            "vcm",
+            [
+              [ "nmos", "drain|source", 3 ]
+            ]
+          ]
+        ], [
+          [
+            "vcm",
+            [
+              [ "nmos", "drain|source", 3 ]
+            ]
+          ]
+        ]
+      ]
+   ],
+   "badelements": [
+   ],
+   "pins": [
+      [
+        "vmirror",
+        "vgnd",
+        "vps",
+        "s0"
+      ], [
+        "vmirror",
+        "vgnd",
+        "vps",
+        "s0"
+      ]
+   ]
+  }
+]

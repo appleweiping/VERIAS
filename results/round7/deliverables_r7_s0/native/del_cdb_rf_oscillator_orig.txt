@@ -1,0 +1,159 @@
+
+Circuit 1 cell resistor and Circuit 2 cell resistor are black boxes.
+Warning: Equate pins:  cell resistor is a placeholder, treated as a black box.
+Warning: Equate pins:  cell resistor is a placeholder, treated as a black box.
+
+Subcircuit pins:
+Circuit 1: resistor                        |Circuit 2: resistor                        
+-------------------------------------------|-------------------------------------------
+1                                          |1                                          
+2                                          |2                                          
+3                                          |3                                          
+---------------------------------------------------------------------------------------
+Cell pin lists are equivalent.
+Device classes resistor and resistor are equivalent.
+
+Circuit 1 cell mimcap and Circuit 2 cell mimcap are black boxes.
+Warning: Equate pins:  cell mimcap is a placeholder, treated as a black box.
+Warning: Equate pins:  cell mimcap is a placeholder, treated as a black box.
+
+Subcircuit pins:
+Circuit 1: mimcap                          |Circuit 2: mimcap                          
+-------------------------------------------|-------------------------------------------
+1                                          |1                                          
+2                                          |2                                          
+3                                          |3                                          
+---------------------------------------------------------------------------------------
+Cell pin lists are equivalent.
+Device classes mimcap and mimcap are equivalent.
+
+Circuit 1 cell nmos and Circuit 2 cell nmos are black boxes.
+Warning: Equate pins:  cell nmos is a placeholder, treated as a black box.
+Warning: Equate pins:  cell nmos is a placeholder, treated as a black box.
+
+Subcircuit pins:
+Circuit 1: nmos                            |Circuit 2: nmos                            
+-------------------------------------------|-------------------------------------------
+1                                          |1                                          
+2                                          |2                                          
+3                                          |3                                          
+4                                          |4                                          
+---------------------------------------------------------------------------------------
+Cell pin lists are equivalent.
+Device classes nmos and nmos are equivalent.
+
+Subcircuit summary:
+Circuit 1: res_24K                         |Circuit 2: res_24K                         
+-------------------------------------------|-------------------------------------------
+resistor (4)                               |resistor (4)                               
+Number of devices: 4                       |Number of devices: 4                       
+Number of nets: 6                          |Number of nets: 6                          
+---------------------------------------------------------------------------------------
+Resolving symmetries by property value.
+Resolving symmetries by pin name.
+Netlists match uniquely.
+
+Subcircuit pins:
+Circuit 1: res_24K                         |Circuit 2: res_24K                         
+-------------------------------------------|-------------------------------------------
+vss                                        |vss                                        
+t1                                         |t1                                         
+t2                                         |t2                                         
+---------------------------------------------------------------------------------------
+Cell pin lists are equivalent.
+Device classes res_24K and res_24K are equivalent.
+
+Circuit 1 cell moscap_rf_nw and Circuit 2 cell moscap_rf_nw are black boxes.
+Warning: Equate pins:  cell moscap_rf_nw is a placeholder, treated as a black box.
+Warning: Equate pins:  cell moscap_rf_nw is a placeholder, treated as a black box.
+
+Subcircuit pins:
+Circuit 1: moscap_rf_nw                    |Circuit 2: moscap_rf_nw                    
+-------------------------------------------|-------------------------------------------
+1                                          |1                                          
+2                                          |2                                          
+3                                          |3                                          
+---------------------------------------------------------------------------------------
+Cell pin lists are equivalent.
+Device classes moscap_rf_nw and moscap_rf_nw are equivalent.
+
+Subcircuit summary:
+Circuit 1: capbank_gp_lowC_noLSB_9u_2BITS  |Circuit 2: capbank_gp_lowC_noLSB_9u_2BITS  
+-------------------------------------------|-------------------------------------------
+mimcap (4)                                 |mimcap (4)                                 
+nmos (19->18)                              |nmos (19->18)                              
+pmos (16)                                  |pmos (16)                                  
+res_24K (4)                                |res_24K (4)                                
+Number of devices: 42                      |Number of devices: 42                      
+Number of nets: 28                         |Number of nets: 28                         
+---------------------------------------------------------------------------------------
+Resolving symmetries by property value.
+Resolving symmetries by pin name.
+Netlists match uniquely.
+
+Subcircuit pins:
+Circuit 1: capbank_gp_lowC_noLSB_9u_2BITS  |Circuit 2: capbank_gp_lowC_noLSB_9u_2BITS  
+-------------------------------------------|-------------------------------------------
+vdd                                        |vdd                                        
+b<3>                                       |b<3>                                       
+b<2>                                       |b<2>                                       
+b<1>                                       |b<1>                                       
+b<0>                                       |b<0>                                       
+vss                                        |vss                                        
+left                                       |left                                       
+right                                      |right                                      
+---------------------------------------------------------------------------------------
+Cell pin lists are equivalent.
+Device classes capbank_gp_lowC_noLSB_9u_2BITS and capbank_gp_lowC_noLSB_9u_2BITS are equivalent.
+
+Circuit 1 cell ind and Circuit 2 cell ind are black boxes.
+Warning: Equate pins:  cell ind is a placeholder, treated as a black box.
+Warning: Equate pins:  cell ind is a placeholder, treated as a black box.
+
+Subcircuit pins:
+Circuit 1: ind                             |Circuit 2: ind                             
+-------------------------------------------|-------------------------------------------
+1                                          |1                                          
+2                                          |2                                          
+3                                          |3                                          
+4                                          |4                                          
+---------------------------------------------------------------------------------------
+Cell pin lists are equivalent.
+Device classes ind and ind are equivalent.
+Flattening unmatched subcell VCO_10G_2BITS in circuit ILO_10G_2BITS (0)(1 instance)
+Flattening unmatched subcell ILO_IN_V5_CROSS in circuit ILO_10G_2BITS (0)(2 instances)
+
+Subcircuit summary:
+Circuit 1: ILO_10G_2BITS                   |Circuit 2: extracted                       
+-------------------------------------------|-------------------------------------------
+moscap_rf_nw (2)                           |moscap_rf_nw (2)                           
+nmos (8->6)                                |nmos (8->6)                                
+capbank_gp_lowC_noLSB_9u_2BITS (1)         |capbank_gp_lowC_noLSB_9u_2BITS (1)         
+ind (1)                                    |ind (1)                                    
+mimcap (2)                                 |mimcap (2)                                 
+resistor (6)                               |resistor (6)                               
+Number of devices: 18                      |Number of devices: 18                      
+Number of nets: 16                         |Number of nets: 16                         
+---------------------------------------------------------------------------------------
+Netlists match uniquely.
+
+Subcircuit pins:
+Circuit 1: ILO_10G_2BITS                   |Circuit 2: extracted                       
+-------------------------------------------|-------------------------------------------
+vtune                                      |vtune                                      
+vss                                        |vss                                        
+vddsw                                      |vddsw                                      
+outp                                       |outp                                       
+outm                                       |outm                                       
+inm                                        |inm                                        
+inp                                        |inp                                        
+vdd_vco0p5                                 |vdd_vco0p5                                 
+dig_vco<3>                                 |dig_vco_3_ **Mismatch**                    
+dig_vco<2>                                 |dig_vco_2_ **Mismatch**                    
+dig_vco<1>                                 |dig_vco_1_ **Mismatch**                    
+dig_vco<0>                                 |dig_vco_0_ **Mismatch**                    
+---------------------------------------------------------------------------------------
+Cell pin lists for ILO_10G_2BITS and extracted altered to match.
+Device classes ILO_10G_2BITS and extracted are equivalent.
+
+Final result: Top level cell failed pin matching.

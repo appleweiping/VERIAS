@@ -1,0 +1,319 @@
+[
+  {
+   "pins": [
+      [
+        ""
+      ], [
+        ""
+      ]
+   ]
+  },
+  {
+   "pins": [
+      [
+        ""
+      ], [
+        ""
+      ]
+   ]
+  },
+  {
+   "name": [
+      "extracted",
+      "extracted"
+   ],
+   "devices": [
+       [
+         ["pmos", 5],
+         ["c", 2],
+         ["nmos", 2 ]
+       ], [
+         ["pmos", 5 ],
+         ["c", 2 ],
+         ["nmos", 2 ]
+       ]
+   ],
+   "nets": [
+    40,
+    40
+   ],
+   "badnets": [
+      [
+        [
+          [
+            "dummy_32",
+            [
+              [ "pmos", "proxy4", 1 ]
+            ]
+          ],
+          [
+            "dummy_31",
+            [
+              [ "pmos", "proxy3", 1 ]
+            ]
+          ],
+          [
+            "dummy_30",
+            [
+              [ "pmos", "proxy2", 1 ]
+            ]
+          ],
+          [
+            "dummy_29",
+            [
+              [ "pmos", "proxy1", 1 ]
+            ]
+          ],
+          [
+            "vin",
+            [
+              [ "pmos", "drain|source", 1 ]
+            ]
+          ]
+        ], [
+          [
+            "dummy_16",
+            [
+              [ "pmos", "proxybulk", 1 ]
+            ]
+          ],
+          [
+            "dummy_15",
+            [
+              [ "pmos", "proxysource", 1 ]
+            ]
+          ],
+          [
+            "dummy_14",
+            [
+              [ "pmos", "proxygate", 1 ]
+            ]
+          ],
+          [
+            "dummy_13",
+            [
+              [ "pmos", "proxydrain", 1 ]
+            ]
+          ],
+          [
+            "vin",
+            [
+              [ "pmos", "1", 1 ]
+            ]
+          ]
+        ]
+      ],
+      [
+        [
+          [
+            "vdd",
+            [
+              [ "pmos", "bulk", 5 ]
+            ]
+          ]
+        ], [
+          [
+            "vdd",
+            [
+              [ "pmos", "4", 5 ]
+            ]
+          ]
+        ]
+      ],
+      [
+        [
+          [
+            "vss",
+            [
+              [ "nmos", "bulk", 2 ]
+            ]
+          ],
+          [
+            "0",
+            [
+              [ "nmos", "drain|source", 2 ]
+            ]
+          ],
+          [
+            "phi2_bar",
+            [
+              [ "nmos", "gate", 2 ]
+            ]
+          ],
+          [
+            "phi2",
+            [
+              [ "pmos", "gate", 2 ]
+            ]
+          ]
+        ], [
+          [
+            "vss",
+            [
+              [ "nmos", "4", 2 ]
+            ]
+          ],
+          [
+            "0",
+            [
+              [ "nmos", "3", 2 ]
+            ]
+          ],
+          [
+            "phi2_bar",
+            [
+              [ "nmos", "2", 2 ]
+            ]
+          ],
+          [
+            "phi2",
+            [
+              [ "pmos", "2", 2 ]
+            ]
+          ]
+        ]
+      ],
+      [
+        [
+          [
+            "phi1",
+            [
+              [ "pmos", "gate", 3 ]
+            ]
+          ],
+          [
+            "net4",
+            [
+              [ "pmos", "drain|source", 2 ],
+              [ "c", "top", 1 ]
+            ]
+          ],
+          [
+            "vout",
+            [
+              [ "pmos", "drain|source", 3 ]
+            ]
+          ],
+          [
+            "net2",
+            [
+              [ "pmos", "drain|source", 2 ],
+              [ "c", "top", 1 ]
+            ]
+          ],
+          [
+            "(no matching net)",
+            [
+              [ "", "", 0 ]
+            ]
+          ],
+          [
+            "(no matching net)",
+            [
+              [ "", "", 0 ]
+            ]
+          ]
+        ], [
+          [
+            "net1",
+            [
+              [ "c", "bottom", 1 ],
+              [ "pmos", "1", 1 ],
+              [ "nmos", "1", 1 ]
+            ]
+          ],
+          [
+            "net03",
+            [
+              [ "c", "bottom", 1 ],
+              [ "pmos", "3", 1 ],
+              [ "nmos", "1", 1 ]
+            ]
+          ],
+          [
+            "net2",
+            [
+              [ "pmos", "1", 2 ],
+              [ "c", "top", 1 ]
+            ]
+          ],
+          [
+            "vout",
+            [
+              [ "pmos", "3", 3 ]
+            ]
+          ],
+          [
+            "net4",
+            [
+              [ "pmos", "3", 1 ],
+              [ "pmos", "1", 1 ],
+              [ "c", "top", 1 ]
+            ]
+          ],
+          [
+            "phi1",
+            [
+              [ "pmos", "2", 3 ]
+            ]
+          ]
+        ]
+      ]
+   ],
+   "badelements": [
+      [
+        [
+          [
+            "pmos:xp0",
+            [
+              [ "drain", 3 ],
+              [ "gate", 3 ],
+              [ "bulk", 5 ],
+              [ "proxy1", 1 ],
+              [ "proxy2", 1 ],
+              [ "proxy3", 1 ],
+              [ "proxy4", 1 ]
+            ]
+          ]
+        ], [
+          [
+            "pmos:p0",
+            [
+              [ "proxydrain", 1 ],
+              [ "proxygate", 1 ],
+              [ "proxysource", 1 ],
+              [ "proxybulk", 1 ],
+              [ "1", 1 ],
+              [ "2", 3 ],
+              [ "3", 3 ],
+              [ "4", 5 ]
+            ]
+          ]
+        ]
+      ]
+   ],
+   "pins": [
+      [
+        "vin",
+        "vdd",
+        "vss",
+        "phi2_bar",
+        "phi2",
+        "phi1",
+        "vout",
+        "(no matching pin)",
+        "(no matching pin)"
+      ], [
+        "vin",
+        "vdd",
+        "vss",
+        "phi2_bar",
+        "phi2",
+        "(no matching pin)",
+        "(no matching pin)",
+        "phi1",
+        "vout"
+      ]
+   ]
+  }
+]

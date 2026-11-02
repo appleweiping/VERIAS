@@ -1,0 +1,76 @@
+Netgen 1.5.272 compiled on Tue Mar  5 23:16:53 UTC 2024
+Warning: netgen command 'format' use fully-qualified name '::netgen::format'
+Warning: netgen command 'global' use fully-qualified name '::netgen::global'
+Generating JSON file result
+Reading netlist file /tmp/r4lvs_aaquzx3h/norm.spice
+Call to undefined subcircuit capbank_gp_lowC_noLSB_9u_2BITS
+Creating placeholder cell definition.
+Reading netlist file /tmp/r4lvs_aaquzx3h/xschem.spice
+Call to undefined subcircuit mimcap
+Creating placeholder cell definition.
+Call to undefined subcircuit resistor
+Creating placeholder cell definition.
+Call to undefined subcircuit ind
+Creating placeholder cell definition.
+Call to undefined subcircuit capbank_gp_lowC_noLSB_9u_2BITS
+Creating placeholder cell definition.
+Call to undefined subcircuit moscap_rf_nw
+Creating placeholder cell definition.
+Call to undefined subcircuit nmos
+Creating placeholder cell definition.
+Ignoring line starting with token: .option
+line number 24 = '.option parhier=local'
+Ignoring line starting with token: .temp
+line number 25 = '.temp 25.0'
+Ignoring line starting with token: .OPTION
+line number 28 = '.OPTION ARTIST=2 INGOLD=2 PARHIER=LOCAL PSF=2'
+File /tmp/r4lvs_aaquzx3h/xschem.spice read with 3 warnings.
+
+Reading setup file /tmp/n2s_netgen_setup/generic_bound.tcl
+
+No property as found for device pmos
+No property ad found for device pmos
+No property ps found for device pmos
+No property pd found for device pmos
+No property as found for device nmos
+No property ad found for device nmos
+No property ps found for device nmos
+No property pd found for device nmos
+No property area found for device vss
+Comparison output logged to file /tmp/claude-0/r7/gate_g5/del/native/del_cdb_rf_oscillator_norm.txt
+Logging to file "/tmp/claude-0/r7/gate_g5/del/native/del_cdb_rf_oscillator_norm.txt" enabled
+
+Contents of circuit 1:  Circuit: 'nmos'
+Circuit nmos contains 0 device instances.
+Circuit contains 0 nets, and 4 disconnected pins.
+Contents of circuit 2:  Circuit: 'nmos'
+Circuit nmos contains 0 device instances.
+Circuit contains 0 nets.
+
+Circuit nmos contains no devices.
+Circuit capbank_gp_lowC_noLSB_9u_2BITS contains no devices.
+
+Contents of circuit 1:  Circuit: 'extracted'
+Circuit extracted contains 18 device instances.
+  Class: nmos                  instances:   6
+  Class: vss                   instances:  11
+  Class: capbank_gp_lowC_noLSB_9u_2BITS instances:   1
+Circuit contains 47 nets, and 1 disconnected pin.
+Contents of circuit 2:  Circuit: 'extracted'
+Circuit extracted contains 18 device instances.
+  Class: mimcap                instances:   2
+  Class: ind                   instances:   1
+  Class: moscap_rf_nw          instances:   2
+  Class: nmos                  instances:   6
+  Class: capbank_gp_lowC_noLSB_9u_2BITS instances:   1
+  Class: resistor              instances:   6
+Circuit contains 48 nets.
+
+Circuit 1 contains 18 devices, Circuit 2 contains 18 devices.
+Circuit 1 contains 47 nets,    Circuit 2 contains 48 nets. *** MISMATCH ***
+
+
+Final result: 
+Netlists do not match.
+Logging to file "/tmp/claude-0/r7/gate_g5/del/native/del_cdb_rf_oscillator_norm.txt" disabled
+LVS Done.

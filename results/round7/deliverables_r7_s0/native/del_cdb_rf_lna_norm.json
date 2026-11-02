@@ -1,0 +1,724 @@
+[
+  {
+   "pins": [
+      [
+        ""
+      ], [
+        ""
+      ]
+   ]
+  },
+  {
+   "name": [
+      "extracted",
+      "extracted"
+   ],
+   "devices": [
+       [
+         ["vdd", 13],
+         ["vss", 5],
+         ["nmos", 4],
+         ["(no matching element)", 0],
+         ["(no matching element)", 0],
+         ["(no matching element)", 0 ]
+       ], [
+         ["(no matching element)", 0 ],
+         ["(no matching element)", 0 ],
+         ["nmos", 4 ],
+         ["mimcap", 7 ],
+         ["resistor", 16 ],
+         ["ind", 3 ]
+       ]
+   ],
+   "nets": [
+    33,
+    41
+   ],
+   "badnets": [
+      [
+        [
+          [
+            "sf_bias",
+            [
+              [ "vdd", "end_a|end_b", 2 ]
+            ]
+          ],
+          [
+            "(no matching net)",
+            [
+              [ "", "", 0 ]
+            ]
+          ],
+          [
+            "(no matching net)",
+            [
+              [ "", "", 0 ]
+            ]
+          ],
+          [
+            "(no matching net)",
+            [
+              [ "", "", 0 ]
+            ]
+          ],
+          [
+            "(no matching net)",
+            [
+              [ "", "", 0 ]
+            ]
+          ],
+          [
+            "(no matching net)",
+            [
+              [ "", "", 0 ]
+            ]
+          ],
+          [
+            "(no matching net)",
+            [
+              [ "", "", 0 ]
+            ]
+          ],
+          [
+            "(no matching net)",
+            [
+              [ "", "", 0 ]
+            ]
+          ],
+          [
+            "(no matching net)",
+            [
+              [ "", "", 0 ]
+            ]
+          ],
+          [
+            "(no matching net)",
+            [
+              [ "", "", 0 ]
+            ]
+          ],
+          [
+            "(no matching net)",
+            [
+              [ "", "", 0 ]
+            ]
+          ]
+        ], [
+          [
+            "net1",
+            [
+              [ "resistor", "1", 1 ],
+              [ "resistor", "2", 1 ]
+            ]
+          ],
+          [
+            "net8",
+            [
+              [ "resistor", "2", 1 ],
+              [ "resistor", "1", 1 ]
+            ]
+          ],
+          [
+            "net7",
+            [
+              [ "resistor", "2", 1 ],
+              [ "resistor", "1", 1 ]
+            ]
+          ],
+          [
+            "net2",
+            [
+              [ "resistor", "2", 1 ],
+              [ "resistor", "1", 1 ]
+            ]
+          ],
+          [
+            "net6",
+            [
+              [ "resistor", "2", 1 ],
+              [ "resistor", "1", 1 ]
+            ]
+          ],
+          [
+            "net5",
+            [
+              [ "resistor", "2", 1 ],
+              [ "resistor", "1", 1 ]
+            ]
+          ],
+          [
+            "net4",
+            [
+              [ "resistor", "2", 1 ],
+              [ "resistor", "1", 1 ]
+            ]
+          ],
+          [
+            "sf_bias",
+            [
+              [ "resistor", "2", 2 ]
+            ]
+          ],
+          [
+            "net10",
+            [
+              [ "resistor", "2", 1 ],
+              [ "resistor", "1", 1 ]
+            ]
+          ],
+          [
+            "vdd",
+            [
+              [ "mimcap", "2", 2 ],
+              [ "mimcap", "3", 5 ],
+              [ "resistor", "2", 1 ],
+              [ "resistor", "3", 16 ],
+              [ "resistor", "1", 1 ],
+              [ "nmos", "1", 2 ]
+            ]
+          ],
+          [
+            "vss",
+            [
+              [ "ind", "3", 3 ],
+              [ "nmos", "3", 1 ],
+              [ "nmos", "4", 1 ],
+              [ "mimcap", "2", 2 ],
+              [ "mimcap", "3", 2 ],
+              [ "resistor", "2", 2 ]
+            ]
+          ]
+        ]
+      ],
+      [
+        [
+          [
+            "vdd",
+            [
+              [ "vdd", "end_a|end_b", 4 ],
+              [ "nmos", "drain|source", 2 ]
+            ]
+          ],
+          [
+            "vss",
+            [
+              [ "vss", "bottom", 2 ],
+              [ "nmos", "drain|source", 1 ],
+              [ "nmos", "bulk", 1 ],
+              [ "vdd", "end_a|end_b", 2 ]
+            ]
+          ]
+        ], [
+          [
+            "(no matching net)",
+            [
+              [ "", "", 0 ]
+            ]
+          ],
+          [
+            "(no matching net)",
+            [
+              [ "", "", 0 ]
+            ]
+          ]
+        ]
+      ],
+      [
+        [
+          [
+            "outp",
+            [
+              [ "vdd", "end_a|end_b", 2 ],
+              [ "nmos", "drain|source", 1 ],
+              [ "vss", "bottom", 1 ]
+            ]
+          ],
+          [
+            "in_int",
+            [
+              [ "vdd", "end_a|end_b", 1 ],
+              [ "nmos", "drain|source", 1 ],
+              [ "nmos", "bulk", 1 ],
+              [ "vss", "bottom", 1 ]
+            ]
+          ],
+          [
+            "outn",
+            [
+              [ "vdd", "end_a|end_b", 2 ],
+              [ "nmos", "drain|source", 1 ],
+              [ "vss", "bottom", 1 ]
+            ]
+          ],
+          [
+            "net0252",
+            [
+              [ "vdd", "end_a|end_b", 1 ],
+              [ "vss", "top", 2 ],
+              [ "nmos", "gate", 1 ]
+            ]
+          ]
+        ], [
+          [
+            "in_int",
+            [
+              [ "nmos", "3", 1 ],
+              [ "nmos", "4", 1 ],
+              [ "mimcap", "1", 1 ],
+              [ "ind", "2", 1 ]
+            ]
+          ],
+          [
+            "net0252",
+            [
+              [ "nmos", "2", 1 ],
+              [ "resistor", "1", 1 ],
+              [ "mimcap", "1", 2 ]
+            ]
+          ],
+          [
+            "outp",
+            [
+              [ "ind", "2", 1 ],
+              [ "mimcap", "1", 1 ],
+              [ "resistor", "2", 1 ],
+              [ "nmos", "1", 1 ]
+            ]
+          ],
+          [
+            "outn",
+            [
+              [ "ind", "2", 1 ],
+              [ "resistor", "1", 1 ],
+              [ "mimcap", "1", 1 ],
+              [ "nmos", "1", 1 ]
+            ]
+          ]
+        ]
+      ],
+      [
+        [
+          [
+            "dummy_41",
+            [
+              [ "nmos", "proxy4", 1 ]
+            ]
+          ],
+          [
+            "dummy_40",
+            [
+              [ "nmos", "proxy3", 1 ]
+            ]
+          ],
+          [
+            "dummy_39",
+            [
+              [ "nmos", "proxy2", 1 ]
+            ]
+          ],
+          [
+            "dummy_38",
+            [
+              [ "nmos", "proxy1", 1 ]
+            ]
+          ],
+          [
+            "dummy_37",
+            [
+              [ "nmos", "proxy4", 1 ]
+            ]
+          ],
+          [
+            "dummy_36",
+            [
+              [ "nmos", "proxy3", 1 ]
+            ]
+          ],
+          [
+            "dummy_35",
+            [
+              [ "nmos", "proxy2", 1 ]
+            ]
+          ],
+          [
+            "dummy_34",
+            [
+              [ "nmos", "proxy1", 1 ]
+            ]
+          ],
+          [
+            "in",
+            [
+              [ "vss", "top", 1 ]
+            ]
+          ],
+          [
+            "vmain",
+            [
+              [ "vdd", "end_a|end_b", 1 ]
+            ]
+          ],
+          [
+            "vaux",
+            [
+              [ "vdd", "end_a|end_b", 1 ]
+            ]
+          ]
+        ], [
+          [
+            "dummy_41",
+            [
+              [ "nmos", "proxybulk", 1 ]
+            ]
+          ],
+          [
+            "dummy_40",
+            [
+              [ "nmos", "proxysource", 1 ]
+            ]
+          ],
+          [
+            "dummy_39",
+            [
+              [ "nmos", "proxygate", 1 ]
+            ]
+          ],
+          [
+            "dummy_38",
+            [
+              [ "nmos", "proxydrain", 1 ]
+            ]
+          ],
+          [
+            "dummy_37",
+            [
+              [ "nmos", "proxybulk", 1 ]
+            ]
+          ],
+          [
+            "dummy_36",
+            [
+              [ "nmos", "proxysource", 1 ]
+            ]
+          ],
+          [
+            "dummy_35",
+            [
+              [ "nmos", "proxygate", 1 ]
+            ]
+          ],
+          [
+            "dummy_34",
+            [
+              [ "nmos", "proxydrain", 1 ]
+            ]
+          ],
+          [
+            "in",
+            [
+              [ "ind", "1", 1 ]
+            ]
+          ],
+          [
+            "vaux",
+            [
+              [ "resistor", "2", 1 ]
+            ]
+          ],
+          [
+            "vmain",
+            [
+              [ "resistor", "2", 1 ]
+            ]
+          ]
+        ]
+      ],
+      [
+        [
+          [
+            "net011",
+            [
+              [ "vdd", "end_a|end_b", 2 ],
+              [ "nmos", "gate", 1 ]
+            ]
+          ]
+        ], [
+          [
+            "net011",
+            [
+              [ "resistor", "1", 1 ],
+              [ "mimcap", "2", 1 ],
+              [ "nmos", "2", 1 ]
+            ]
+          ]
+        ]
+      ]
+   ],
+   "badelements": [
+      [
+        [
+          [
+            "vdd:xr5",
+            [
+              [ "end_a", 3 ]
+            ]
+          ],
+          [
+            "vdd:xr10",
+            [
+              [ "end_a", 4 ]
+            ]
+          ],
+          [
+            "vdd:xc43",
+            [
+              [ "end_a", 4 ]
+            ]
+          ],
+          [
+            "vss:xl7",
+            [
+              [ "top", 1 ],
+              [ "bottom", 4 ]
+            ]
+          ],
+          [
+            "(no matching instance)",
+            [
+              [ "", 0 ]
+            ]
+          ],
+          [
+            "(no matching instance)",
+            [
+              [ "", 0 ]
+            ]
+          ],
+          [
+            "(no matching instance)",
+            [
+              [ "", 0 ]
+            ]
+          ],
+          [
+            "(no matching instance)",
+            [
+              [ "", 0 ]
+            ]
+          ],
+          [
+            "(no matching instance)",
+            [
+              [ "", 0 ]
+            ]
+          ],
+          [
+            "(no matching instance)",
+            [
+              [ "", 0 ]
+            ]
+          ],
+          [
+            "(no matching instance)",
+            [
+              [ "", 0 ]
+            ]
+          ],
+          [
+            "(no matching instance)",
+            [
+              [ "", 0 ]
+            ]
+          ],
+          [
+            "(no matching instance)",
+            [
+              [ "", 0 ]
+            ]
+          ],
+          [
+            "(no matching instance)",
+            [
+              [ "", 0 ]
+            ]
+          ]
+        ], [
+          [
+            "mimcap:c43",
+            [
+              [ "1", 4 ],
+              [ "2", 3 ],
+              [ "3", 27 ]
+            ]
+          ],
+          [
+            "resistor:r40",
+            [
+              [ "1", 2 ],
+              [ "2", 27 ],
+              [ "3", 27 ]
+            ]
+          ],
+          [
+            "resistor:r39",
+            [
+              [ "1", 27 ],
+              [ "2", 2 ],
+              [ "3", 27 ]
+            ]
+          ],
+          [
+            "resistor:r38",
+            [
+              [ "1", 2 ],
+              [ "2", 2 ],
+              [ "3", 27 ]
+            ]
+          ],
+          [
+            "resistor:r37",
+            [
+              [ "1", 2 ],
+              [ "2", 2 ],
+              [ "3", 27 ]
+            ]
+          ],
+          [
+            "resistor:r36",
+            [
+              [ "1", 2 ],
+              [ "2", 2 ],
+              [ "3", 27 ]
+            ]
+          ],
+          [
+            "resistor:r35",
+            [
+              [ "1", 2 ],
+              [ "2", 2 ],
+              [ "3", 27 ]
+            ]
+          ],
+          [
+            "resistor:r34",
+            [
+              [ "1", 2 ],
+              [ "2", 2 ],
+              [ "3", 27 ]
+            ]
+          ],
+          [
+            "resistor:r33",
+            [
+              [ "1", 2 ],
+              [ "2", 2 ],
+              [ "3", 27 ]
+            ]
+          ],
+          [
+            "resistor:r41",
+            [
+              [ "1", 4 ],
+              [ "2", 2 ],
+              [ "3", 27 ]
+            ]
+          ],
+          [
+            "resistor:r32",
+            [
+              [ "1", 2 ],
+              [ "2", 4 ],
+              [ "3", 27 ]
+            ]
+          ],
+          [
+            "resistor:r10",
+            [
+              [ "1", 4 ],
+              [ "2", 1 ],
+              [ "3", 27 ]
+            ]
+          ],
+          [
+            "resistor:r5",
+            [
+              [ "1", 3 ],
+              [ "2", 1 ],
+              [ "3", 27 ]
+            ]
+          ],
+          [
+            "ind:l7",
+            [
+              [ "1", 1 ],
+              [ "2", 4 ],
+              [ "3", 11 ]
+            ]
+          ]
+        ]
+      ],
+      [
+        [
+          [
+            "nmos:xm13",
+            [
+              [ "drain", 4 ],
+              [ "gate", 4 ],
+              [ "bulk", 4 ],
+              [ "proxy1", 1 ],
+              [ "proxy2", 1 ],
+              [ "proxy3", 1 ],
+              [ "proxy4", 1 ]
+            ]
+          ],
+          [
+            "nmos:xm4",
+            [
+              [ "drain", 6 ],
+              [ "gate", 3 ],
+              [ "bulk", 6 ],
+              [ "proxy1", 1 ],
+              [ "proxy2", 1 ],
+              [ "proxy3", 1 ],
+              [ "proxy4", 1 ]
+            ]
+          ]
+        ], [
+          [
+            "nmos:m4",
+            [
+              [ "proxydrain", 1 ],
+              [ "proxygate", 1 ],
+              [ "proxysource", 1 ],
+              [ "proxybulk", 1 ],
+              [ "1", 4 ],
+              [ "2", 3 ],
+              [ "3", 11 ],
+              [ "4", 11 ]
+            ]
+          ],
+          [
+            "nmos:m13",
+            [
+              [ "proxydrain", 1 ],
+              [ "proxygate", 1 ],
+              [ "proxysource", 1 ],
+              [ "proxybulk", 1 ],
+              [ "1", 4 ],
+              [ "2", 4 ],
+              [ "3", 4 ],
+              [ "4", 4 ]
+            ]
+          ]
+        ]
+      ]
+   ],
+   "pins": [
+      [
+        "sf_bias"
+      ], [
+        "(no matching pin)"
+      ]
+   ]
+  }
+]

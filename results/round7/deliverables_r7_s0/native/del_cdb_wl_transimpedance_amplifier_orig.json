@@ -1,0 +1,101 @@
+[
+  {
+   "name": [
+      "transimpedance_amplifier",
+      "extracted"
+   ],
+   "devices": [
+       [
+         ["nmos", 2],
+         ["pmos", 2],
+         ["resistor", 1],
+         ["(no matching element)", 0 ]
+       ], [
+         ["nmos", 2 ],
+         ["pmos", 2 ],
+         ["(no matching element)", 0 ],
+         ["r", 1 ]
+       ]
+   ],
+   "nets": [
+    6,
+    6
+   ],
+   "badnets": [
+      [
+        [
+          [
+            "vout",
+            [
+              [ "nmos", "drain|source", 1 ],
+              [ "pmos", "drain|source", 1 ],
+              [ "resistor", "end_a|end_b", 1 ]
+            ]
+          ]
+        ], [
+          [
+            "vout",
+            [
+              [ "pmos", "drain|source", 1 ],
+              [ "r", "end_a|end_b", 1 ],
+              [ "nmos", "drain|source", 1 ]
+            ]
+          ]
+        ]
+      ],
+      [
+        [
+          [
+            "vin",
+            [
+              [ "nmos", "gate", 2 ],
+              [ "pmos", "gate", 2 ],
+              [ "resistor", "end_a|end_b", 1 ]
+            ]
+          ]
+        ], [
+          [
+            "vin",
+            [
+              [ "pmos", "gate", 2 ],
+              [ "r", "end_a|end_b", 1 ],
+              [ "nmos", "gate", 2 ]
+            ]
+          ]
+        ]
+      ]
+   ],
+   "badelements": [
+      [
+        [
+          [
+            "resistor:0",
+            [
+              [ "end_a", 5 ]
+            ]
+          ]
+        ], [
+          [
+            "r:0",
+            [
+              [ "end_a", 5 ]
+            ]
+          ]
+        ]
+      ]
+   ],
+   "pins": [
+      [
+        "vout",
+        "vps",
+        "vgnd",
+        "vin"
+      ], [
+        "vout",
+        "vps",
+        "vgnd",
+        "vin"
+      ]
+   ]
+  }
+]

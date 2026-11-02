@@ -1,11 +1,20 @@
 # Project: Netlist2Schematic (SPICE netlist → analog schematic), target DAC
 
-## Current task (round 6, set 2026-11-01) — read `refine-logs/round6/HANDOFF.md` first
+## Current task (round 7, set 2026-11-01) — read `refine-logs/round7/HANDOFF.md` first
+
+Round 7 (user request verbatim in `refine-logs/round7/HANDOFF.md` §1): explain the body-tie line, fix the layout by
+cause on the 55 ALIGN pairs (`refine-logs/round7/REVIEW_4.md`: causes C41-C66, production arm `rules+r5+r7`, flag set
+`R7_FLAGS` in `scripts/r4_run_designer.py`; final gate on all 55 pairs, deck `results/round7/ALIGN_review_round7.pptx`),
+then test generality on unseen circuits: a one-shot run on a sample of the locked NSX-v1 frame drawn after the method
+freeze (`refine-logs/round7/GENERALITY_PROTOCOL.md`, results `refine-logs/round7/GENERALITY_RESULTS.md`, pipeline
+`scripts/r7_nsx/`; never open, netlist, render or run a frame cell outside that protocol).
+
+## Previous task (round 6, set 2026-11-01) — `refine-logs/round6/HANDOFF.md`
 
 Round 6 (user request verbatim in `refine-logs/round6/HANDOFF.md`): 16 easier ALIGN pairs added beside the 39 (13 primitive
 cells, 3 medium; `refine-logs/round6/PAIRS.md`), framework fixes by cause C34-C40 with the no-regression gate
 (`refine-logs/round6/REVIEW_3.md`), ngspice equivalence check `scripts/r6_ngspice_check.py`, deck
-`results/round6/ALIGN_review_round6.pptx`. Next: the user's manual review of that deck, then fixes by cause.
+`results/round6/ALIGN_review_round6.pptx`.
 
 ## Previous task (round 5, set 2026-10-31) — `refine-logs/round5/HANDOFF.md`
 
