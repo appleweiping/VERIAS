@@ -248,3 +248,6 @@ In plain terms:
   Input-side check of all 101 usable P0 cells: mirror 101, netlist 99 (gf180 not attempted, one Tcl hook), ingest
   97 (2 IHP testbench cells: duplicate instance names, RF-port sources), C-raw 97/97 (after the XX-name fixes),
   references accepted 95/97. Gate g8 (ac82903, the code to be frozen) running.
+- 2026-11-02: gate g8 (ac82903 = the code to be frozen): 55/55 certified / re-verified / name-bound, ngspice 55/55,
+  973/973 mutants, deliverables byte-identical to g5 (results/round7/ stays the round-7 ALIGN result), slowest job
+  507 s. Next: freeze (tag r7-generality-freeze), draw after push + 600 s, one-shot run.

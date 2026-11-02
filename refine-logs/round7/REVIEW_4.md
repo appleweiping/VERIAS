@@ -96,7 +96,10 @@ All 55 pairs, production arm `rules+r5+r7`, seed 0 (`results/round7/run_r7_s0`, 
 - The lowest pairs: LNA 0.53 (the official sketch draws 10 of 30 devices), ex DTSA 0.53, mixer 0.59, DLDO gate driver
   0.60, charge pump 0.64, unclocked comparator 0.66.
 - The deliverables of g5 are byte-identical to those of g4 (6eab278): the generality follow-up changed no ALIGN
-  drawing.
+  drawing. The pre-freeze fixes found on NSX-dev cells (hierarchical cells, BJT / diode checks, the time budget
+  bounding a drawing in progress; HANDOFF 2026-11-02) were gated again: g7 (1294768) and g8 (ac82903, the frozen
+  code) are byte-identical to g5, 55/55 certified and name-bound, ngspice 973/973; slowest ALIGN job 507 s (budget
+  900 s).
 
 ## 6. Generality test
 
