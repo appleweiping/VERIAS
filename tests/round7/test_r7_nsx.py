@@ -363,3 +363,53 @@ def test_ngspice_check_supports_diodes():
     assert not side["unsupported"]
     d = next(p for p in side["prims"] if p.kind == "dio")
     assert d.nodes == ["a", "b"] and d.values["AREA"] == 2
+
+
+# ------------------------------------------------------------- round 7: fixes after the one-shot run (protocol §6)
+def test_ds_swap_carries_per_terminal_params():
+    """A MOS drawn with drain and source exchanged keeps each per-terminal parameter with its terminal."""
+    from n2s.realize import swap_ds_attrs
+    a = {"n2s_p_ad": "A1", "n2s_p_as": "A2", "n2s_p_PD": "P1", "n2s_p_PS": "P2", "n2s_v_nrd": "1", "n2s_p_w": "1u"}
+    b = swap_ds_attrs(a)
+    assert b == {"n2s_p_as": "A1", "n2s_p_ad": "A2", "n2s_p_PS": "P1", "n2s_p_PD": "P2", "n2s_v_nrs": "1",
+                 "n2s_p_w": "1u"}
+
+
+def test_unresolved_multiplicity_stays_unresolved():
+    from n2s.netlist import parse_top
+    from n2s.semantics import canon_params
+    c = parse_top(".subckt top d g s b\nM1 d g s b pch w=W_P l=1u m=M_P\n.ends top\n.model pch pmos\n", "top",
+                  profile="r3", title=False)
+    (d,) = c.devices
+    cp = canon_params(d)
+    assert "m" in cp and cp["m"].value is None and cp["m"].text == "M_P"
+
+
+def test_spice_ports_bus_lists_and_repeated_ports():
+    from n2s.datasets import spice_ports
+    t = "**.subckt cell top bot\n*.iopin vss\n*.ipin ctl[1],ctl[0]\n*.iopin bot\n*.iopin top\n**.ends\n"
+    assert [p.name for p in spice_ports(t, top="cell")] == ["top", "bot", "vss", "ctl[1]", "ctl[0]"]
+    t2 = "**.subckt th IREF out nCLK nCLK in\n**.ends\n"
+    assert [p.name for p in spice_ports(t2, top="th")] == ["IREF", "out", "nCLK", "in"]
+
+
+def test_ihp_rf_device_names():
+    from n2s.pdk import rule_for
+    assert rule_for("rfnmos", "sg13g2").prim == "nmos" and rule_for("rfcmim", "sg13g2").prim == "cap"
+    assert rule_for("rfpmos", "sg13g2").prim == "pmos"
+
+
+def test_name_bound_reads_continued_subckt_line():
+    import r4_native_lvs as L
+    from n2s.netlist import parse_top
+    c = parse_top("*.iopin a\n*.iopin b\n.subckt top a b\nR1 a b 1k\n.ends top\n", "top", profile="r3", title=False)
+    xs = ".subckt extracted a\n+ b\nR1 a b 1k\n.ends\n"
+    r = L.name_bound(c, xs)
+    assert not any("is not a pin" in i for i in r["issues"])
+
+
+def test_check_craw_evaluates_subcell_expressions():
+    import check_craw as K
+    assert abs(K.evaluate("L_N/2", {"l_n": "20u"}) - 1e-5) < 1e-18 and K.evaluate("foo(1)", {}) is None
+    P = K.parse("**.subckt top a b\nx1 a b inv L_N=20u\n**.ends\n.subckt inv a b L_N=1u\nXM1 a b b b nm l=L_N/2\n.ends\n")
+    assert abs(float(P["devices"]["x1/XM1"]["params"]["l"]) - 1e-5) < 1e-18

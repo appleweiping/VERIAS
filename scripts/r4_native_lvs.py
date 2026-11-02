@@ -55,6 +55,13 @@ def name_bound(c_src, xs_text: str) -> dict:
     Unlike graph matching it cannot be confused by symmetric or repeated cells, because instance names survive."""
     from n2s.eda import names as N
     nm = N.build_map(c_src, "xschem")
+    joined = []                                  # round 7 (generality): '+' continuation lines joined (a long .subckt
+    for l in xs_text.splitlines():               # pin list or parameter list continues on the next lines)
+        if l.startswith("+") and joined:
+            joined[-1] += " " + l[1:]
+        else:
+            joined.append(l)
+    xs_text = "\n".join(joined)
     body, inside = [], False                     # round 5: the top cell only (kept cells' definitions follow it)
     for l in xs_text.splitlines():
         if l.lower().startswith(".subckt"):

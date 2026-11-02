@@ -2035,6 +2035,7 @@ def _flatten_r3(c: Circuit, *, allow_blackbox: bool = False, strict: bool = True
             pscope[k] = f"{t}@{where}"
             values[k] = (str(t), v, where)
         m_dev = Decimal(1)
+        m_unresolved = False
         if "m" in raw:
             mv = values.get("m", (None, None, None))[1]
             if mv is None:
@@ -2042,6 +2043,7 @@ def _flatten_r3(c: Circuit, *, allow_blackbox: bool = False, strict: bool = True
                 mv = st[1] if st[0] == "num" else None
             if mv is not None:
                 m_dev = mv
+            m_unresolved = mv is None
         mult = m_dev * mult_path
         ng = mchain[0] if mchain else m_dev        # ngspice-41: the outermost instance m replaces the device m
         if mult != ng:
@@ -2058,7 +2060,10 @@ def _flatten_r3(c: Circuit, *, allow_blackbox: bool = False, strict: bool = True
                 params["m"] = _fmt_value(mult, nd)
                 if mult_path != 1:
                     pscope["m"] = f"{raw.get('m', '1')}*{_fmt_value(mult_path, nd)}@{where}"
-            values["m"] = (raw.get("m", "1"), mult, where)
+            # round 7 (generality): an m the scope cannot resolve (a designer's parameterized cell: m=M_P) stays
+            # unresolved - recording the counting fallback 1 as its value made it equal the default m=1 on the input
+            # side only, and the certificate rejected every drawing ('expected None, got M_P')
+            values["m"] = (raw.get("m", "1"), None if m_unresolved else mult, where)
         return params, pscope, values, mult
 
     def leaf(dev, ipath, netmap, scope, mchain, hparent):

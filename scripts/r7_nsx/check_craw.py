@@ -128,6 +128,48 @@ def parse_cells(text: str) -> dict:
     return {"top": top, "cells": cells, "globals": glob}
 
 
+def evaluate(text, env: dict):
+    """Round 7 (generality): the numeric value of a parameter expression (numbers with SI suffixes, names bound in
+    `env`, + - * / ** and parentheses only; quotes and braces stripped), else None. Independent of n2s."""
+    import ast
+    t = re.sub(r"[\s'\"{}]", "", str(text))
+    if not t:
+        return None
+    t = re.sub(r"(?<![\w.])(\d+\.?\d*|\.\d+)(?:e([-+]?\d+))?(meg|[tgkmunpf])[a-z]*",
+               lambda m: repr(float(m.group(1) + (f"e{m.group(2)}" if m.group(2) else "")) * _SUF[m.group(3).lower()]),
+               t, flags=re.I)
+    try:
+        tree = ast.parse(t, mode="eval")
+    except SyntaxError:
+        return None
+
+    def ev(n, depth=0):
+        if isinstance(n, ast.Expression):
+            return ev(n.body, depth)
+        if isinstance(n, ast.Constant) and isinstance(n.value, (int, float)):
+            return float(n.value)
+        if isinstance(n, ast.Name):
+            v = env.get(n.id.lower())
+            if v is None or depth > 16:
+                raise ValueError(n.id)
+            x = v if isinstance(v, float) else evaluate(v, {k: e for k, e in env.items() if k != n.id.lower()})
+            if x is None:
+                raise ValueError(n.id)
+            return x
+        if isinstance(n, ast.UnaryOp) and isinstance(n.op, (ast.USub, ast.UAdd)):
+            x = ev(n.operand, depth)
+            return -x if isinstance(n.op, ast.USub) else x
+        if isinstance(n, ast.BinOp) and isinstance(n.op, (ast.Add, ast.Sub, ast.Mult, ast.Div, ast.Pow)):
+            a, b = ev(n.left, depth), ev(n.right, depth)
+            return {ast.Add: a + b, ast.Sub: a - b, ast.Mult: a * b,
+                    ast.Div: a / b if b else float("nan"), ast.Pow: a ** b}[type(n.op)]
+        raise ValueError(type(n).__name__)
+    try:
+        return ev(tree)
+    except (ValueError, OverflowError, ZeroDivisionError):
+        return None
+
+
 def flatten(P: dict) -> dict:
     """The top cell with every X-instance of a sub-cell defined in the same netlist expanded (round 7, hierarchical
     cells): device '<inst>/<name>' (e.g. x1/XM5), formal pins replaced by the instance's nets, other nets of the
@@ -149,7 +191,14 @@ def flatten(P: dict) -> dict:
                     return n if n in P["globals"] or n == "0" else f"{inst}/{n}"
                 expand(cell["devices"], inst + "/", sub, {k.lower(): v for k, v in penv.items()}, depth + 1)
             else:
-                params = {k: env.get(str(v).lower(), v) for k, v in rec["params"].items()}
+                params = {}
+                for k, v in rec["params"].items():
+                    v = env.get(str(v).lower(), v)
+                    if env and num(v) is None:         # round 7: an expression of the sub-cell's parameters
+                        x = evaluate(v, env)
+                        if x is not None:
+                            v = repr(x)
+                    params[k] = v
                 out[prefix + name] = dict(rec, pins=[netmap(n) for n in rec["pins"]], params=params)
     expand(P["top"]["devices"], "", lambda n: n, {}, 0)
     return out

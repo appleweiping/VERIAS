@@ -68,6 +68,13 @@ PDK_MAPS: dict = {
         DeviceRule(r"cap_cmim", "cap", ("p", "n"), ("w", "l"), ("m",), symbol="cap_cmim.sym"),
         DeviceRule(r"cap_rfcmim", "cap", ("p", "n", "b"), ("w", "l", "wfeed"), (), min_pins=2,
                    symbol="cap_rfcmim.sym"),
+        # round 7 (generality): the RF device names of newer IHP releases (rfnmos.sym / rfpmos.sym / rfcmim.sym)
+        DeviceRule(r"rfnmos(?:hv)?", "nmos", ("d", "g", "s", "b"), ("w", "l", "ng", "m"), ("m",),
+                   symbol="sg13_lv_nmos.sym"),
+        DeviceRule(r"rfpmos(?:hv)?", "pmos", ("d", "g", "s", "b"), ("w", "l", "ng", "m"), ("m",),
+                   symbol="sg13_hv_pmos.sym"),
+        DeviceRule(r"rfcmim", "cap", ("p", "n", "b"), ("w", "l", "wfeed"), (), min_pins=2,
+                   symbol="cap_rfcmim.sym"),
         DeviceRule(r"npn13g2[lv]?_5t", "npn", ("c", "b", "e", "s", "t"), ("nx",), ("nx",), min_pins=3,
                    symbol="npn13G2_5t.sym"),
         DeviceRule(r"npn13g2[lv]?", "npn", ("c", "b", "e", "s"), ("nx",), ("nx",), min_pins=3, symbol="npn13G2.sym"),
@@ -91,7 +98,7 @@ PDK_MAPS: dict = {
 _COMPILED = {pdk: [(re.compile(r.pattern, re.I), r) for r in rules] for pdk, rules in PDK_MAPS.items()}
 
 _PDK_HINTS = (("sky130", re.compile(r"^sky130_", re.I)),
-              ("sg13g2", re.compile(r"^(sg13_|npn13g2|pnpmpa|rhigh$|rppd$|rsil$|cap_cmim$|cap_rfcmim$|dantenna$|"
+              ("sg13g2", re.compile(r"^(sg13_|npn13g2|pnpmpa|rhigh$|rppd$|rsil$|cap_cmim$|cap_rfcmim$|rfcmim$|rfnmos|rfpmos|dantenna$|"
                                     r"dpantenna$|schottky_nbl1$|ntap1$|ptap1$)", re.I)),
               ("gf180", re.compile(r"^gf180mcu_", re.I)))
 

@@ -410,7 +410,8 @@ def spice_ports(text: str, top: str | None = None) -> list:
             continue
         m = re.match(r"^\*\s*\.(ipin|opin|iopin)\s+(.+)$", s, re.I)
         if m:
-            for n in m.group(2).split():
+            # round 7 (generality): xschem writes a bus pin as one comma-joined list (ctl[15],ctl[14],...,ctl[0])
+            for n in m.group(2).replace(",", " ").split():
                 dirs.setdefault(n, _PIN_DIR[m.group(1).lower()])
                 if n not in order:
                     order.append(n)
@@ -427,6 +428,8 @@ def spice_ports(text: str, top: str | None = None) -> list:
         m = sub_re.match(s) or re.match(r"^\.subckt\s+(\S+)\s*(.*)$", s, re.I)
         if m and (s.startswith("*") or (top is not None and m.group(1).lower() == str(top).lower())):
             names = [t for t in m.group(2).split() if "=" not in t and t.lower() != "params:"]
+            # round 7 (generality): a net the designer declared as several pins (track_hold: nCLK nCLK nCLK) is one port
+            names = list(dict.fromkeys(names))
             order = names + [n for n in order if n not in names]
     if not order:
         defs, used = {}, set()

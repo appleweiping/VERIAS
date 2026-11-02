@@ -118,6 +118,25 @@ def device_attrs(d, c=None) -> dict:
     return a
 
 
+def swap_ds_attrs(a: dict) -> dict:
+    """Round 7 (generality): a MOS drawn with its drain and source exchanged (pin_map d -> s, realize's 'swap')
+    keeps each per-terminal parameter with its terminal (n2s.semantics.PIN_ATTACHED: 'pin-attached keys travel with
+    their terminal'): the stored ad <-> as, pd <-> ps, nrd <-> nrs (raw, evaluated and scope attributes). Without it
+    the drawn drain carried the source's diffusion area and the certificate rejected every candidate (sky130 cells,
+    whose ad / as differ by terminal: nf+1 vs nf+2)."""
+    pairs = {"ad": "as", "as": "ad", "pd": "ps", "ps": "pd", "nrd": "nrs", "nrs": "nrd"}
+    out = {}
+    for k, v in a.items():
+        for pre in ("n2s_p_", "n2s_v_", "n2s_x_"):
+            if k.startswith(pre) and k[len(pre):].lower() in pairs:
+                key = k[len(pre):]
+                other = pairs[key.lower()]
+                k = pre + (other.upper() if key.isupper() else other)
+                break
+        out[k] = v
+    return out
+
+
 def text_plan(c, cfg, rep=None):
     """One display plan per circuit (display.display_plan, WP-B/FE1) under text_policy 'dl'; None otherwise or when the
     display module has no plans. rep (round 7, generality): the representation in force (Repr.size_text,
@@ -507,6 +526,8 @@ def realize(c: Circuit, pl: Placement, st: Structures, label_nets=(), port_nets=
         inst = Inst(id=f"dev_{d.name}", sym=sym, x=x0, y=y0, flipH=flipH, flipV=flipV,
                     label=texts[d.name], role="device", dev=d.name, pin_map=pm)
         inst.attrs = device_attrs(d, c)
+        if d.kind in ("nmos", "pmos") and pm.get("d") == "s":      # round 7: drawn with drain / source exchanged
+            inst.attrs = swap_ds_attrs(inst.attrs)
         sch.add(inst)
     drawn = [d for d in c.devices if d.pins]
 
