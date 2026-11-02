@@ -1,0 +1,9 @@
+Round 7: the 55 ALIGN pairs drawn by the round-7 framework (simple pairs first, then medium, then the 39).
+Each slide: the netlist given to the framework (left), our drawing (middle), the official drawing (right).
+Status line: certificate, re-verification from the saved file, Netgen against the input, ngspice equivalence,
+and layout agreement DF with the official drawing (0..1; in brackets the round-6 value).
+What changed since round 6 (refine-logs/round7/REVIEW_4.md): 26 layout conventions found by cause (current-mirror
+references, port sides by the symmetry axis, latch halves, rungs across the axis, replica cells, inverter columns,
+bias generators, logic diagrams, the SC ladder, ...); every MOS whose bulk is its own source now has the body-tied
+3-terminal symbol in every drawing. All 55 drawings are certified and ngspice-equivalent; mean DF 0.70 -> 0.85,
+no pair lower than in round 6.

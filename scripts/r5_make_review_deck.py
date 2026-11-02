@@ -145,6 +145,9 @@ def netlist_block(slide, lines, x, y, w, h):
         add_text(slide, x + k * (colw + 0.08), y, colw, h, part, round(size, 1))
 
 
+BASELINE_LABEL = "round 1"                  # round 7: --baseline-label (the DF value shown in brackets)
+
+
 def status_of(m: dict | None, df: dict | None = None, ng: dict | None = None) -> str:
     if m is None:
         return "no drawing"
@@ -159,7 +162,7 @@ def status_of(m: dict | None, df: dict | None = None, ng: dict | None = None) ->
         bits.append(f"ngspice {ng.get('verdict', '?')}")
     if df and df.get("current") is not None:      # review 2: layout agreement with the official drawing (DF, 0..1)
         b = df.get("baseline")
-        bits.append(f"layout DF {df['current']:.2f}" + (f" (round 1: {b:.2f})" if b is not None else ""))
+        bits.append(f"layout DF {df['current']:.2f}" + (f" ({BASELINE_LABEL}: {b:.2f})" if b is not None else ""))
     return " | ".join(bits)
 
 
@@ -176,7 +179,10 @@ def main():
     ap.add_argument("--tiers", action="store_true",
                     help="round 6: simple pairs first, then medium, then the rest, each part after a divider slide")
     ap.add_argument("--intro", default="", help="round 6: text file whose lines replace the title-slide text")
+    ap.add_argument("--baseline-label", default="round 1", help="round 7: name of the DF baseline in the status line")
     a = ap.parse_args()
+    global BASELINE_LABEL
+    BASELINE_LABEL = a.baseline_label
     ngs = {}
     if a.ngspice:
         for line in Path(a.ngspice).read_text(encoding="utf-8").splitlines():
