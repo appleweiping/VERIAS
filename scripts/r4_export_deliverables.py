@@ -24,9 +24,56 @@ for p in (ROOT, ROOT / "src", ROOT / "scripts"):
 FV4 = ROOT / "results/round3b_final/formal_v4"
 
 
+def read_selected(jd: Path, row: dict, circuit):
+    """Read the final drawing, or explicitly reconstruct and recheck a legacy selection.
+
+    Electrical equivalence alone cannot establish which of two reflected drawings was selected. Check the saved
+    final geometry against the candidate and the recorded normalization decision as well.
+    """
+    from n2s.config import profile
+    from n2s.drawio import read_drawio, to_drawio
+    from n2s.pipeline import evaluate
+    from probe.m3.drawing import _visibility_regressions, mirror_schematic
+
+    if type(row.get("dir_mirrored")) is not bool or type(row.get("dir_ok")) is not bool:
+        raise ValueError("Selection lacks an explicit direction-normalization decision")
+    mirrored = row["dir_mirrored"]
+    if mirrored and not row["dir_ok"]:
+        raise ValueError("Selection records a mirror without successful direction normalization")
+    candidate_path = jd / f"cand_{row['selected_idx']:03d}.drawio"
+    candidate = read_drawio(candidate_path.read_text(encoding="utf-8"), row["cid"])
+    expected = mirror_schematic(candidate) if mirrored else candidate
+    # The writer keeps annotation text upright, so compare the actual emitted representation of the transform.
+    expected = read_drawio(to_drawio(expected, cfg=profile("r3")), row["cid"])
+    artifact = row.get("selected_artifact")
+    if "selected_artifact" in row:
+        if not isinstance(artifact, dict) or artifact != {
+                "file": "selected.drawio", "candidate_idx": row["selected_idx"],
+                "candidate_file": candidate_path.name, "direction_mirrored": mirrored}:
+            raise ValueError("Selected-artifact provenance disagrees with the selected candidate or direction")
+        src = jd / artifact["file"]
+        sch = read_drawio(src.read_text(encoding="utf-8"), row["cid"])
+        if any(getattr(sch, field) != getattr(expected, field)
+               for field in ("insts", "wires", "dots", "containers", "hports", "header")):
+            raise ValueError("Saved final drawing does not match the selected candidate and direction decision")
+        origin = "saved_final"
+    else:
+        src, sch = candidate_path, expected
+        origin = "legacy_mirror_reconstruction" if mirrored else "legacy_candidate"
+    actual = evaluate(circuit, sch, cfg=profile("r3"))
+    if not actual["verified"]:
+        raise ValueError("Final selected drawing failed saved-file electrical verification")
+    if mirrored:
+        before = evaluate(circuit, candidate, cfg=profile("r3"))
+        if _visibility_regressions(before, actual):
+            raise ValueError("Final selected mirror introduces a saved-file visibility regression")
+    return sch, {"source_drawing": str(src), "source_candidate_drawing": str(candidate_path),
+                 "source_selection": origin, "selected_idx": row["selected_idx"],
+                 "direction_mirrored": mirrored}
+
+
 def main():
     import cairosvg
-    from n2s.drawio import read_drawio
     from n2s.junctions import write_presentation
     from n2s.reverify import reverify
     from r4_native_lvs import check
@@ -49,13 +96,15 @@ def main():
         name = cid.removeprefix("al_")
         deck = Path(a.inputs) / f"{name}.sp"
         c = load_item(deck)["circuit"]
-        src = jd / f"cand_{row['selected_idx']:03d}.drawio"
-        sch = read_drawio(src.read_text(encoding="utf-8"), cid)
+        provenance = {"source_drawing": str(jd / "selected.drawio" if "selected_artifact" in row else
+                                           jd / f"cand_{row['selected_idx']:03d}.drawio"),
+                      "selected_idx": row["selected_idx"]}
         dst = out / f"{name}.drawio"
         try:
+            sch, provenance = read_selected(jd, row, c)
             rep = write_presentation(c, sch, dst)
-        except ValueError as e:     # e.g. the selected drawing is not certified: no deliverable, recorded
-            rec = {"circuit": name, "arm": row["arm"], "seed": a.seed, "source_drawing": str(src),
+        except (ValueError, OSError) as e:  # missing/inconsistent/uncertified selection: no deliverable, recorded
+            rec = {"circuit": name, "arm": row["arm"], "seed": a.seed, **provenance,
                    "n_devices": len(c.devices), "presentation_ok": False, "verified": False,
                    "reverify_verified": False, "native_name_bound": False, "error": f"{type(e).__name__}: {e}",
                    "selected_verified": row.get("verified")}
@@ -70,7 +119,7 @@ def main():
             nat = check(str(dst), cid, out / "native", deck=deck)
         except Exception as e:  # noqa: BLE001 - recorded, never hidden
             nat = {"xschem": "EXCEPTION", "error": f"{type(e).__name__}: {e}"}
-        rec = {"circuit": name, "arm": row["arm"], "seed": a.seed, "source_drawing": str(src),
+        rec = {"circuit": name, "arm": row["arm"], "seed": a.seed, **provenance,
                "n_devices": len(c.devices),
                "presentation_ok": rep["presentation_ok"], "verified": rep["after"]["verified"],
                "visible_full": rep["after"]["visible_full"],

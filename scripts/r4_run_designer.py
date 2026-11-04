@@ -11,8 +11,9 @@ An arm is `<intent>[+flag...]`:
           jsel                   select by the R3b (K, S) key instead of the designer objective
           skills                 executable designer conventions applied to the intent (n2s.intent.apply_skills)
           e:<flag>               engine-component ablation (E3): a probe.m3.config FLAGS entry, e.g. e:nosym
-Each job writes <out>/<cid>__<arm-tag>__s<seed>/{row.json, candidates.json, cand_<idx>.drawio}; the selected drawing is
-cand_<selected_idx> (before the final left/right direction mirror, which is not saved separately).
+Each job writes <out>/<cid>__<arm-tag>__s<seed>/{row.json, candidates.json, cand_<idx>.drawio, selected.drawio}.
+Candidate files retain their pre-normalization geometry; selected.drawio is the actual final drawing, including any
+accepted left/right direction mirror. row.selected_artifact records both files and the applied transform.
 
 usage: python scripts/r4_run_designer.py --out RUN --arms rules,rules+nocoax [--ids ...] [--seeds 0,100] [--workers 6]
 """
@@ -79,6 +80,11 @@ def job(cid: str, arm: str, seed: int, out: str, inputs: str = "") -> dict:
                                   intent_labels="nolabels" not in flags,
                                   selection="j" if "jsel" in flags else "designer")
         pool = row.pop("_pool")
+        selected = row.pop("_sch")
+        (d / "selected.drawio").write_text(to_drawio(selected), encoding="utf-8")
+        row["selected_artifact"] = {"file": "selected.drawio", "candidate_idx": row["selected_idx"],
+                                    "candidate_file": f"cand_{row['selected_idx']:03d}.drawio",
+                                    "direction_mirrored": row["dir_mirrored"]}
         cands = []
         for c in pool.cands:
             text = to_drawio(c.ev.sch)

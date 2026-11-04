@@ -252,7 +252,8 @@ class DesignerPool(UniquePool):
 
 def run_designer_method(ctx, cfg, intent, *, budget=None, tag="designer", control_proposals=True,
                         intent_proposals=True, intent_labels=True, selection="designer", progress=None):
-    """Designer search under `intent` with the R3b unique budget. Returns the row (with '_pool')."""
+    """Designer search under `intent` with the R3b unique budget. Returns the row with process-local '_pool' and
+    '_sch' (the final drawing after the direction-normalization decision)."""
     budget = budget or UniqueBudget()
     comp = compile_intent(ctx, intent)
     pool = DesignerPool(ctx, cfg, Evaluator(), tag, budget, intent, comp["direction"], progress)
@@ -293,6 +294,7 @@ def run_designer_method(ctx, cfg, intent, *, budget=None, tag="designer", contro
                compile_report=comp["report"],
                n_intent_unique=sum(c.source.startswith("intent_") for c in pool.cands))
     row["_pool"] = pool
+    row["_sch"] = sch
     return row
 
 
