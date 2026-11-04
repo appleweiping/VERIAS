@@ -23,7 +23,8 @@ def _dump(path, value):
     Path(path).write_text(json.dumps(value, indent=2, default=str) + "\n", encoding="utf-8")
 
 
-def generate_pair(meta, output, target=24, max_seconds=900, seed=0, tree_heuristic="bbox"):
+def generate_pair(meta, output, target=24, max_seconds=900, seed=0, tree_heuristic="bbox",
+                  selection_profile="review_wired"):
     from n2s.align_inputs import align_registry, load_prepared
     from n2s.config import profile
     from n2s.drawio import read_drawio, to_drawio
@@ -32,7 +33,7 @@ def generate_pair(meta, output, target=24, max_seconds=900, seed=0, tree_heurist
     from n2s.pipeline import evaluate
     from n2s.reverify import reverify
     from n2s.search import arrangement_context
-    from probe.m3.designer_search import run_designer_method
+    from probe.m3.designer_search import run_designer_method, selection_policy
     from probe.m3.unique_search import UniqueBudget
     import cairosvg
     from PIL import Image
@@ -44,7 +45,7 @@ def generate_pair(meta, output, target=24, max_seconds=900, seed=0, tree_heurist
         "id": meta["id"], "source_preparation": meta,
         "required_profile": "saved_structure_and_native_fidelity",
         "pipeline_status": "blocked",
-        "generation": {"status": "blocked"},
+        "generation": {"status": "blocked", "selection_profile": selection_profile},
         "saved_structure": {"status": "not_run"},
         "presentation": {"status": "not_run"},
         "official_reference": {"status": meta.get("official_match_status", "unreviewed"),
@@ -63,7 +64,7 @@ def generate_pair(meta, output, target=24, max_seconds=900, seed=0, tree_heurist
         ctx = arrangement_context(item, seed_block=seed)
         cfg = replace(ctx.cfg, label_port="keep", port_bar=True, tree_heuristic=tree_heuristic)
         budget = UniqueBudget(target=target, max_attempts=256, max_seconds=max_seconds)
-        row = run_designer_method(ctx, cfg, rule_intent(ctx), budget=budget, tag="rules")
+        row = run_designer_method(ctx, cfg, rule_intent(ctx), budget=budget, tag="rules", selection=selection_profile)
         final = row.pop("_sch")
         pool = row.pop("_pool")
         for cand in pool.cands:
@@ -77,6 +78,9 @@ def generate_pair(meta, output, target=24, max_seconds=900, seed=0, tree_heurist
         record["generation"] = {
             "status": "completed", "method": "rules", "seed": seed,
             "tree_heuristic": tree_heuristic,
+            "selection_profile": selection_profile, "selection_policy": selection_policy(selection_profile),
+            "requested_budget": {"target": target, "max_attempts": budget.max_attempts, "max_seconds": max_seconds},
+            "search_wall_seconds": row.get("wall"),
             "target": target, "n_unique": row.get("n_unique"),
             "budget_status": row.get("budget_status"), "selected_idx": row.get("selected_idx"),
             "direction_mirrored": row.get("dir_mirrored"), "direction_ok": row.get("dir_ok"),
@@ -152,6 +156,8 @@ def main():
     ap.add_argument("--seed", type=int, default=0)
     ap.add_argument("--tree-heuristic", choices=("bbox", "tree_l1"), default="bbox",
                     help="explicit routing profile; default retains historical bounding-box heuristic")
+    ap.add_argument("--selection-profile", choices=("review_wired", "designer", "j"), default="review_wired",
+                    help="review_wired prefers known normal realizations after verification and hard/severe defects")
     args = ap.parse_args()
     if args.workers < 1 or args.target < 1 or args.max_seconds <= 0:
         ap.error("workers, target and max-seconds must be positive")
@@ -168,7 +174,7 @@ def main():
     records = []
     with ProcessPoolExecutor(max_workers=args.workers) as ex:
         futures = {ex.submit(generate_pair, p, str(args.out), args.target, args.max_seconds, args.seed,
-                             args.tree_heuristic): p
+                             args.tree_heuristic, args.selection_profile): p
                    for p in selected}
         for future in as_completed(futures):
             meta = futures[future]
@@ -188,6 +194,7 @@ def main():
             _dump(args.out / "RUN_MANIFEST.json", {
                 "source_manifest": str(args.inputs.resolve()), "requested_ids": [p["id"] for p in selected],
                 "completed": len(ordered), "summary": summary, "pairs": ordered,
+                "selection_profile": args.selection_profile,
                 "required_profile": "saved_structure_and_native_fidelity; simulation and official layout remain separate",
             })
     if len(records) != len(selected):

@@ -1,0 +1,61 @@
+{
+  "schema": 1,
+  "meaning": "Actual archived selected metrics; no rescoring, new search or claim that these runs used review_wired.",
+  "candidates": [
+    {
+      "source_run": "run-10-ground-semantics-filter",
+      "source_search": "/workspace/n2s-cloud/round5/run-10-ground-semantics-filter/cdb_lfa_switched_capacitor_filter/search.json",
+      "source_search_sha256": "80a8c30bc7f979b9b07b22c368c8326a5f1ae9cfb975c47c211f870d5ba48c81",
+      "candidate_artifact": "/workspace/n2s-cloud/round5/run-10-ground-semantics-filter/cdb_lfa_switched_capacitor_filter/cand_002.drawio",
+      "candidate_artifact_sha256": "98f9d035d6d2f69a5196de0fe494eb888f626bfee95d9153005c2a618606dfee",
+      "idx": 2,
+      "metrics": {
+        "verified": true,
+        "hard": 0,
+        "rung": 4,
+        "fallback_kind": "all_signal_labels",
+        "X": 0,
+        "Lw": 140,
+        "K": 140,
+        "S": 188.2484
+      },
+      "DCO": 148.0864
+    },
+    {
+      "source_run": "run-11-single-candidate-filter",
+      "source_search": "/workspace/n2s-cloud/round5/run-11-single-candidate-filter/cdb_lfa_switched_capacitor_filter/search.json",
+      "source_search_sha256": "8ff98d937ad7a0437f56eb8c8b218528be2d1b3b0ead95d1d01146fca3b34af1",
+      "candidate_artifact": "/workspace/n2s-cloud/round5/run-11-single-candidate-filter/cdb_lfa_switched_capacitor_filter/cand_000.drawio",
+      "candidate_artifact_sha256": "8a6db184259695cf25d95d90266239c5828fcbb00fc00d0f0e23ad3ecae196f0",
+      "idx": 0,
+      "metrics": {
+        "verified": true,
+        "hard": 0,
+        "rung": 0,
+        "fallback_kind": "wire_routing",
+        "X": 120,
+        "Lw": 0,
+        "K": 120,
+        "S": 300.4864
+      },
+      "DCO": 178.4275
+    }
+  ],
+  "run10_initial_two_candidates": [
+    {
+      "idx": 0,
+      "artifact": "/workspace/n2s-cloud/round5/run-10-ground-semantics-filter/cdb_lfa_switched_capacitor_filter/cand_000.drawio",
+      "sha256": "c11acb9ae840a9de5042a949f359cc556266ca2cd1a447093ff8b41448aa9446",
+      "device_count": 76,
+      "device_geometry_sha256": "519c3ef570e15887050b006af1b0e65cbc02babf69bd8251f4cb5337b108fc42"
+    },
+    {
+      "idx": 1,
+      "artifact": "/workspace/n2s-cloud/round5/run-10-ground-semantics-filter/cdb_lfa_switched_capacitor_filter/cand_001.drawio",
+      "sha256": "232d8393d5ff5e2be1813610ad3b645129692bd1f0413bb99cdb32f14498690e",
+      "device_count": 76,
+      "device_geometry_sha256": "a63807f3ead1059f1bde9ae6980e3688d22a87bd8e82146bad7af6c068901f66"
+    }
+  ],
+  "raw_hash_note": "Run10 cand000 and run11 cand000 have identical device geometry, wire paths and readability, but distinct raw hashes due to changed n2s_src provenance paths. The wired metrics and hash are bound to run11, not silently attached to run10 bytes."
+}

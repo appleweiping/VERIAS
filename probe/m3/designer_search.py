@@ -25,6 +25,38 @@ from .search import Evaluator, _row
 from .unique_search import UniqueBudget, UniquePool, _arr_attempt, _common_proxy, common_grammar, common_pairsets
 
 
+def review_fallback_penalty(metrics):
+    """Known normal realization = 0; full-label or untrusted provenance = 1.
+
+    This is a representation preference, not a count of physical label cuts.
+    Historical numeric rungs are accepted when no explicit mode was recorded.
+    """
+    kind, rung = metrics.get("fallback_kind"), metrics.get("rung")
+    normal_rung = type(rung) is int and 0 <= rung <= 3
+    fallback_rung = type(rung) is int and rung in (4, 5)
+    if kind in ("all_signal_labels", "all_signal_and_rail_labels") or fallback_rung:
+        return 1
+    if kind == "wire_routing" and (rung is None or normal_rung):
+        return 0
+    if kind is None and normal_rung:
+        return 0
+    return 1
+
+
+def selection_policy(selection):
+    """JSON-ready description of the explicit selection profile; no score changes."""
+    terms = ["unverified", "hard", "visual_severe"]
+    if selection == "review_wired":
+        terms.append("full_label_or_unknown_realization")
+    terms += ["K" if selection == "j" else "DCO", "S", "idx"]
+    policy = {"profile": selection, "lexicographic_order": terms}
+    if selection == "review_wired":
+        policy["representation_rule"] = (
+            "Known wire_routing or historical rung 0..3: 0; all-signal-label modes/rung 4..5, "
+            "missing or conflicting provenance: 1. Verification and hard/severe defects precede this preference.")
+    return policy
+
+
 # ----------------------------------------------------------------------------------------------- intent compiler
 def _block_of_groups(ctx, it):
     """Stage -> intent group id by majority of member devices (stages are the engine's atomic units)."""
@@ -216,7 +248,7 @@ class DesignerPool(UniquePool):
     def __init__(self, ctx, cfg, evaluator, arm, budget, intent, direction, progress=None):
         super().__init__(ctx, cfg, evaluator, arm, budget, progress)
         self.intent, self.direction = intent, direction
-        self.selection = "designer"          # 'designer' | 'j' (R3b (K, S) key, ablation)
+        self.selection = "designer"          # designer | j (legacy) | review_wired (explicit review profile)
         self._dco = {}
         self.nets = {}
         for d in ctx.c.devices:
@@ -240,6 +272,11 @@ class DesignerPool(UniquePool):
 
     def key(self, c):
         m = c.m
+        if self.selection == "review_wired":
+            if not m.get("verified"):
+                return (1, 0, 0, 1, float("inf"), float("inf"), c.idx)
+            return (0, m.get("hard") or 0, m.get("visual_severe") or 0, review_fallback_penalty(m),
+                    self.dco(c)["DCO"], m.get("S", 0), c.idx)
         if not m.get("verified"):
             return (1, 0, 0, float("inf"), float("inf"), c.idx)
         if self.selection == "j":
@@ -293,6 +330,9 @@ def run_designer_method(ctx, cfg, intent, *, budget=None, tag="designer", contro
                wall=round(time.perf_counter() - pool.t0, 3), DCO=pool.dco(chosen), intent_source=intent.source,
                compile_report=comp["report"],
                n_intent_unique=sum(c.source.startswith("intent_") for c in pool.cands))
+    if selection == "review_wired":
+        row.update(selection_profile=selection, selection_policy=selection_policy(selection),
+                   selected_fallback_penalty=review_fallback_penalty(chosen.m))
     row["_pool"] = pool
     row["_sch"] = sch
     return row
