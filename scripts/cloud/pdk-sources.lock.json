@@ -1,0 +1,79 @@
+{
+  "scope": "symbols-only Xschem netlisting; no PDK models, physical verification, GDS or PDK simulation validation",
+  "sources": [
+    {
+      "pdk": "sky130A",
+      "repository": "https://github.com/StefanSchippers/xschem_sky130",
+      "commit": "2bfd7d654e12492d47986b78e68bb770e633b5da",
+      "revision_resolution": "git ls-remote HTTPS HEAD; fixed before file downloads"
+    },
+    {
+      "pdk": "ihp-sg13g2",
+      "repository": "https://github.com/IHP-GmbH/IHP-Open-PDK",
+      "commit": "5e6d592e4002946a4616f798c357f0f3c06cf3b6",
+      "revision_resolution": "git ls-remote HTTPS HEAD; fixed before file downloads"
+    }
+  ],
+  "files": [
+    {
+      "path": "sky130A/libs.tech/xschem/xschemrc",
+      "url": "https://raw.githubusercontent.com/StefanSchippers/xschem_sky130/2bfd7d654e12492d47986b78e68bb770e633b5da/xschemrc",
+      "bytes": 31626,
+      "sha256": "04f1948b86eaa6a77300d1f1303ccfed5d29cf631a28dc81ecda110259fbf35a"
+    },
+    {
+      "path": "sky130A/libs.tech/xschem/sky130_fd_pr/nfet_01v8.sym",
+      "url": "https://raw.githubusercontent.com/StefanSchippers/xschem_sky130/2bfd7d654e12492d47986b78e68bb770e633b5da/sky130_fd_pr/nfet_01v8.sym",
+      "bytes": 2530,
+      "sha256": "b54043812f570e711a9bbd2ab9b6c10fc40f52fd25604f90a47b5bb34da49186"
+    },
+    {
+      "path": "sky130A/libs.tech/xschem/sky130_fd_pr/pfet_01v8.sym",
+      "url": "https://raw.githubusercontent.com/StefanSchippers/xschem_sky130/2bfd7d654e12492d47986b78e68bb770e633b5da/sky130_fd_pr/pfet_01v8.sym",
+      "bytes": 2566,
+      "sha256": "c340f1c03641fb9ff7e2289084a6bac42ceaee2bd4adc985f4ac6225b224b090"
+    },
+    {
+      "path": "sky130A/LICENSE",
+      "url": "https://raw.githubusercontent.com/StefanSchippers/xschem_sky130/2bfd7d654e12492d47986b78e68bb770e633b5da/LICENSE",
+      "bytes": 11355,
+      "sha256": "cce5dea3ff2bf1730e2dfb96c2170f7ec25ec15ef4b51ddfb691acf556072141"
+    },
+    {
+      "path": "ihp-sg13g2/libs.tech/xschem/xschemrc",
+      "url": "https://raw.githubusercontent.com/IHP-GmbH/IHP-Open-PDK/5e6d592e4002946a4616f798c357f0f3c06cf3b6/ihp-sg13g2/libs.tech/xschem/xschemrc",
+      "bytes": 22126,
+      "sha256": "c80bd3f128079b44d54afb965a16a8c2f4ba90694e9f176bcd50025c9b76765b"
+    },
+    {
+      "path": "ihp-sg13g2/libs.tech/xschem/xschem-drc",
+      "url": "https://raw.githubusercontent.com/IHP-GmbH/IHP-Open-PDK/5e6d592e4002946a4616f798c357f0f3c06cf3b6/ihp-sg13g2/libs.tech/xschem/xschem-drc",
+      "bytes": 10913,
+      "sha256": "f50645a0ae83fae90185353c535f6beffd8b50411a03fab2fd95df3b50dc53cb"
+    },
+    {
+      "path": "ihp-sg13g2/libs.tech/xschem/xschem-menu",
+      "url": "https://raw.githubusercontent.com/IHP-GmbH/IHP-Open-PDK/5e6d592e4002946a4616f798c357f0f3c06cf3b6/ihp-sg13g2/libs.tech/xschem/xschem-menu",
+      "bytes": 13147,
+      "sha256": "6253332738f567dcec9aeee56735851386b7b2bf6b3dcd4e64a28d602fe06c31"
+    },
+    {
+      "path": "ihp-sg13g2/libs.tech/xschem/sg13g2_pr/sg13_lv_nmos.sym",
+      "url": "https://raw.githubusercontent.com/IHP-GmbH/IHP-Open-PDK/5e6d592e4002946a4616f798c357f0f3c06cf3b6/ihp-sg13g2/libs.tech/xschem/sg13g2_pr/sg13_lv_nmos.sym",
+      "bytes": 1774,
+      "sha256": "4c65869259c7aea7ff30d8612c5017419423d55e27dbb0aea28323e7da49ba7d"
+    },
+    {
+      "path": "ihp-sg13g2/libs.tech/xschem/sg13g2_pr/sg13_lv_pmos.sym",
+      "url": "https://raw.githubusercontent.com/IHP-GmbH/IHP-Open-PDK/5e6d592e4002946a4616f798c357f0f3c06cf3b6/ihp-sg13g2/libs.tech/xschem/sg13g2_pr/sg13_lv_pmos.sym",
+      "bytes": 1786,
+      "sha256": "bc03331b71de250641ba1eb34c3b13bd3bb21a53ed7c329ecf6b0b1a7c53a6c1"
+    },
+    {
+      "path": "ihp-sg13g2/LICENSE",
+      "url": "https://raw.githubusercontent.com/IHP-GmbH/IHP-Open-PDK/5e6d592e4002946a4616f798c357f0f3c06cf3b6/LICENSE",
+      "bytes": 11357,
+      "sha256": "c71d239df91726fc519c6eb72d318ec65820627232b2f796219e87dcf35d0ab4"
+    }
+  ]
+}
