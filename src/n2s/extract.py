@@ -669,7 +669,9 @@ _PARAM_RE = re.compile(r"([A-Za-z_][\w.$]*)\s*=\s*(\{[^}]*\}|'[^']*'|\"[^\"]*\"|
 def parse_directive_lines(lines: list, dialect: str = "spice", typed: bool = False) -> dict:
     """Circuit cards from the directives box (interim reader until WP-A's front end parses the box with its own
     ledger): {'params', 'models', 'globals', 'options', 'sim_context', 'directives', 'couplings', 'subckts',
-    'unparsed'}. .param values are evaluated in order (later ones may use earlier ones)."""
+    'unparsed'}. Parameter declarations share the drawing-header scope, across
+    all directives boxes. Collect that complete environment before evaluating
+    expressions, preserving text and the existing last-declaration precedence."""
     from .netlist import ModelCard
     out = {"params": {}, "models": {}, "globals": set(), "options": {}, "sim_context": {}, "directives": [],
            "couplings": [], "subckts": {}, "unparsed": []}
@@ -712,18 +714,7 @@ def parse_directive_lines(lines: list, dialect: str = "spice", typed: bool = Fal
             if not pairs:
                 out["unparsed"].append(ln)
             for k, v in pairs:
-                if typed:
-                    from .semantics import canon_value
-                    cv = canon_value(v, dialect, None, env, strict=False)
-                    out["params"][k] = cv
-                    env[k] = cv
-                else:
-                    out["params"][k] = v
-                    try:
-                        from .semantics import canon_value
-                        env[k] = canon_value(v, dialect, None, env, strict=False)
-                    except Exception:
-                        pass
+                out["params"][k] = v
         elif tok == ".model":
             t = ln.split(None, 2)
             if len(t) < 3:
@@ -762,6 +753,29 @@ def parse_directive_lines(lines: list, dialect: str = "spice", typed: bool = Fal
                 out["unparsed"].append(ln)
         else:
             out["directives"].append(ln)
+    # The source frontend resolves a parameter against its complete same-scope
+    # declarations. Eager evaluation used to freeze forward references as None,
+    # even after their definitions appeared later in this box or another box.
+    from .semantics import Canon, canon_value
+    from .spice.params import Scope, ParamError, evaluate_param
+    raw_params = dict(out["params"])
+    scope = Scope(local=raw_params)
+    for k, v in raw_params.items():
+        if dialect in CASE_SENSITIVE:
+            # Preserve the existing case-sensitive evaluator. Scope/resolve in
+            # the SPICE frontend folds names; it must not merge Spectre A/a.
+            cv = canon_value(v, dialect, None, raw_params, strict=False)
+        else:
+            try:
+                resolved = evaluate_param(v, scope, raw_params, dialect, out["options"])
+                cv = Canon(resolved.kind, v, resolved.value, resolved.scope, resolved.dialect)
+            except ParamError:
+                # Missing/cyclic/unsupported expressions stay unresolved; never
+                # substitute a cached source value or guess a missing binding.
+                cv = canon_value(v, dialect, None, None, strict=False)
+        env[k] = cv
+    if typed:
+        out["params"] = dict(env)
     out["env"] = env
     return out
 
