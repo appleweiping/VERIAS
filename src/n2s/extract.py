@@ -359,6 +359,58 @@ def _fold(s: str, dialect: str | None) -> str:
     return s if (dialect or "spice") in CASE_SENSITIVE else s.lower()
 
 
+def _net_alias_keys(aliases, dialect):
+    """Validated net-only identity keys; no names or source fields are inferred."""
+    from collections.abc import Mapping
+    from .spice.grammar import _node_ok
+    from .spice.lexer import lex
+
+    if aliases is None:
+        aliases = {}
+    if not isinstance(aliases, Mapping):
+        raise ValueError("net_aliases must be a mapping of explicit net names")
+    edges, spellings = {}, {}
+    for name, target in aliases.items():
+        for token in (name, target):
+            if not isinstance(token, str) or not token or token.strip() != token or any(c.isspace() for c in token):
+                raise ValueError(f"invalid net alias name {token!r}")
+            statements = lex(token, dialect="spice", title=False)
+            tokens = [t for statement in statements for t in statement.tokens]
+            if len(tokens) != 1 or tokens[0].text != token or not _node_ok(tokens[0]):
+                raise ValueError(f"invalid net alias name {token!r}")
+        key, value = _fold(name, dialect), _fold(target, dialect)
+        edges.setdefault(key, set())
+        if key != value:  # Self maps are explicit no-ops, not cycles.
+            edges[key].add(value)
+        spellings.setdefault(value, set()).add(target)
+        spellings.setdefault(key, set()).add(name)
+    resolved = {}
+
+    def terminal(key, active):
+        if key in active:
+            raise ValueError(f"cyclic net_aliases involving {key!r}")
+        if key not in resolved:
+            endpoints = {terminal(value, active | {key}) for value in sorted(edges.get(key, ()))}
+            if len(endpoints) > 1:
+                raise ValueError(f"conflicting folded net alias {key!r}: {sorted(endpoints)!r}")
+            resolved[key] = next(iter(endpoints)) if endpoints else key
+        return resolved[key]
+
+    for key in sorted(edges):
+        terminal(key, set())
+
+    def net_key(name):
+        key = _fold(name, dialect)
+        return resolved.get(key, key)
+
+    def canonical_name(name):
+        key = _fold(name, dialect)
+        end = resolved.get(key, key)
+        return sorted(spellings[end])[0] if end != key else name
+
+    return net_key, canonical_name
+
+
 def _issue(code, **kw):
     from .verdict import make_issue
     return make_issue(code, **kw)
@@ -376,14 +428,28 @@ def _implied_bulk(kind: str, drawn_rails: dict):
         return cands[0] if len(cands) == 1 else None
 
 
-def extract_drawn(sch: Schematic, dialect: str | None = None, mode: str | None = None) -> DrawnCircuit:
-    """The drawn nets and devices of a drawing (round-3 naming; module docstring)."""
+def extract_drawn(sch: Schematic, dialect: str | None = None, mode: str | None = None, *,
+                  net_aliases=None, net_alias_dialect: str | None = None) -> DrawnCircuit:
+    """The drawn nets/devices; optional parser-established aliases affect net identity only."""
     header = dict(getattr(sch, "header", None) or {})
     meta = getattr(sch, "meta", None) or {}
     dialect = dialect or header.get("n2s_dialect") or "spice"
     mode = mode or meta.get("mode") or "n2s"
     has_header = bool(header)
     dc = DrawnCircuit(mode=mode, header=header, dialect=dialect, free_text=list(meta.get("free_text") or []))
+    # Retain the exact old naming path for absent/empty context. A nonempty map
+    # uses the source's net dialect, without changing instance/model/param folds.
+    if net_aliases is not None and not isinstance(net_aliases, dict):
+        from collections.abc import Mapping
+        if not isinstance(net_aliases, Mapping):
+            raise ValueError("net_aliases must be a mapping of explicit net names")
+    alias_context = bool(net_aliases)
+    if alias_context:
+        net_key, canonical_name = _net_alias_keys(net_aliases, net_alias_dialect or dialect)
+        dc.net_alias_context = {"aliases": dict(net_aliases), "dialect": net_alias_dialect or dialect}
+    else:
+        net_key = lambda name: _fold(name, dialect)
+        canonical_name = lambda name: name
     issues = dc.issues
     issues.extend(meta.get("issues") or [])
     hid_code = "HiddenVisibleMismatch" if has_header else "HiddenMismatchLegacy"
@@ -397,7 +463,9 @@ def extract_drawn(sch: Schematic, dialect: str | None = None, mode: str | None =
             if m:
                 dc.alias_cells[m.group(1).lower()] = m.group(2)
         a = inst.attrs or {}
-        if a.get("n2s_alias") and a.get("n2s_net") and dc.alias_cells.get(a["n2s_alias"]) not in (None, a["n2s_net"]):
+        shown = dc.alias_cells.get(a.get("n2s_alias"))
+        different = (shown is not None and net_key(shown) != net_key(a["n2s_net"])) if alias_context and a.get("n2s_net") else shown not in (None, a.get("n2s_net"))
+        if a.get("n2s_alias") and a.get("n2s_net") and different:
             issues.append(_issue(hid_code, cell=inst.id, detail=f"alias cell shows {inst.label!r}, data "
                                                                 f"{a['n2s_alias']} = {a['n2s_net']}"))
 
@@ -417,7 +485,7 @@ def extract_drawn(sch: Schematic, dialect: str | None = None, mode: str | None =
         key = ("pin", inst.id, "t")
         lab = (inst.label or "").strip()
         if inst.role in ("netlabel", "port") and lab:
-            nk = ("name", _fold(lab, dialect))
+            nk = ("name", net_key(lab))
             uf.union(key, nk)
             spell.setdefault(nk, set()).add(lab)
             name_cells.setdefault(nk, []).append(inst.id)
@@ -426,25 +494,25 @@ def extract_drawn(sch: Schematic, dialect: str | None = None, mode: str | None =
         elif inst.role in RAIL_ROLES and "t" in inst.sym.pins:
             glyph_of.append((key, inst.id, inst.role))
             if lab:
-                nk = ("name", _fold(lab, dialect))
+                nk = ("name", net_key(lab))
                 uf.union(key, nk)
                 spell.setdefault(nk, set()).add(lab)
                 name_cells.setdefault(nk, []).append(inst.id)
             elif inst.role == "gnd":
                 g = dc.alias_cells.get("ground") or "0"
-                nk = ("name", _fold(g, dialect))
+                nk = ("name", net_key(g))
                 uf.union(key, nk)
                 spell.setdefault(nk, set()).add(g)
                 textless.append((key, "ground"))
                 hn = (inst.attrs or {}).get("n2s_net")
-                if hn is not None and _fold(str(hn), dialect) != _fold(g, dialect):
+                if hn is not None and net_key(str(hn)) != net_key(g):
                     issues.append(_issue(hid_code, ref=str(hn), cell=inst.id,
                                          detail=f"text-less ground glyph denotes {g!r} but n2s_net={hn!r}"))
             elif inst.role == "vdd":
                 textless.append((key, "supply"))
                 s = dc.alias_cells.get("supply")
                 if s:
-                    nk = ("name", _fold(s, dialect))
+                    nk = ("name", net_key(s))
                     uf.union(key, nk)
                     spell.setdefault(nk, set()).add(s)
             else:
@@ -522,23 +590,26 @@ def extract_drawn(sch: Schematic, dialect: str | None = None, mode: str | None =
         if not dn.names:
             continue
         f = sorted(dn.names)[0]
-        sp = sorted(s for s in dn.display if _fold(s, dialect) == f)
-        hid = sorted(h for h in dn.hidden if _fold(h, dialect) == f)
+        sp = sorted(s for s in dn.display if net_key(s) == f)
+        hid = sorted(h for h in dn.hidden if net_key(h) == f)
         dn.id = hid[0] if hid else (sp[0] if sp else f)
+        affected = sorted(name for name in dn.display | dn.hidden | dn.hports if canonical_name(name) != name)
+        if affected:
+            dn.id = canonical_name(affected[0])
         dn.source = "visible" if dn.cells else "ground"
         taken.add(f)
         if len(dn.names) > 1:
             stats["label_conflicts"] = stats.get("label_conflicts", 0) + 1
             issues.append(_issue("LabelConflict", ref=dn.id, cell=",".join(sorted(dn.cells)) or None,
                                  detail=f"names {sorted(dn.display)} on one drawn net"))
-        bad = sorted(h for h in dn.hidden if _fold(h, dialect) not in dn.names)
+        bad = sorted(h for h in dn.hidden if net_key(h) not in dn.names)
         if bad and dn.names:
             issues.append(_issue(hid_code, ref=dn.id, cell=",".join(sorted(dn.cells)) or None,
                                  detail=f"visible {sorted(dn.display)} but n2s_net {bad}"))
     hidden_owner = {}
     for r in order:
         dn = comp[r]
-        hs = sorted({_fold(h, dialect) for h in dn.hidden})
+        hs = sorted({net_key(h) for h in dn.hidden})
         if len(hs) > 1:
             issues.append(_issue("NetNameConflict", ref=",".join(sorted(dn.hidden)),
                                  detail=f"one drawn net carries n2s_net {sorted(dn.hidden)} (two source nets merged)"))
@@ -552,13 +623,15 @@ def extract_drawn(sch: Schematic, dialect: str | None = None, mode: str | None =
         if dn.id:
             continue
         for src, pool in (("hidden", dn.hidden), ("hport", dn.hports)):
-            cand = [x for x in sorted(pool) if _fold(x, dialect) not in taken]
+            cand = [x for x in sorted(pool) if net_key(x) not in taken]
             if cand:
-                dn.id, dn.source = cand[0], src
-                taken.add(_fold(cand[0], dialect))
+                dn.id, dn.source = canonical_name(cand[0]), src
+                taken.add(net_key(cand[0]))
                 break
     counter = 0
-    all_names = taken | {_fold(h, dialect) for dn in comp.values() for h in dn.hidden | dn.hports}
+    all_names = taken | {net_key(h) for dn in comp.values() for h in dn.hidden | dn.hports}
+    if alias_context:
+        all_names |= {net_key(name) for name in list(net_aliases) + list(net_aliases.values())}
     for r in order:
         dn = comp[r]
         if dn.id:
@@ -566,11 +639,11 @@ def extract_drawn(sch: Schematic, dialect: str | None = None, mode: str | None =
         while True:
             counter += 1
             nm = f"_u{counter}"
-            if _fold(nm, dialect) not in all_names:
+            if net_key(nm) not in all_names:
                 break
         dn.id, dn.source = nm, "synthetic"
-        all_names.add(_fold(nm, dialect))
-        taken.add(_fold(nm, dialect))
+        all_names.add(net_key(nm))
+        taken.add(net_key(nm))
     for r in order:
         dc.nets[comp[r].id] = comp[r]
     dc.ports = [(comp[uf.find(nk)].id, cid, d) for nk, cid, d in dc.ports]
@@ -631,7 +704,7 @@ def extract_drawn(sch: Schematic, dialect: str | None = None, mode: str | None =
                 else:
                     pins_d["b"] = b
         if a.get("n2s_bulk") is not None and pins_d.get("b") is not None and \
-                _fold(str(a["n2s_bulk"]), dialect) != _fold(pins_d["b"], dialect):
+                net_key(str(a["n2s_bulk"])) != net_key(pins_d["b"]):
             issues.append(_issue(hid_code, ref=nm or inst.id, cell=inst.id,
                                  detail=f"bulk drawn on {pins_d['b']!r} but n2s_bulk={a['n2s_bulk']!r}"))
         if a.get("n2s_kind") and a["n2s_kind"] != kind:
@@ -891,7 +964,8 @@ def _naming(sch, cfg) -> str:
     return "r3" if w == "object" else "r2"
 
 
-def extract(sch: Schematic, name="extracted", *, cfg=None, naming: str | None = None, ir: str | None = None):
+def extract(sch: Schematic, name="extracted", *, cfg=None, naming: str | None = None, ir: str | None = None,
+            net_aliases=None, net_alias_dialect: str | None = None):
     """(Circuit, stats) of a drawing. naming 'r2' | 'r3' (default: module docstring); ir 'str' | 'canon' (r3 only;
     default from the provenance `n2s_ir`, else 'str')."""
     naming = naming or _naming(sch, cfg)
@@ -899,7 +973,7 @@ def extract(sch: Schematic, name="extracted", *, cfg=None, naming: str | None = 
         return _extract_r2(sch, name)
     if naming != "r3":
         raise ValueError(f"unknown extraction naming {naming!r}")
-    dc = extract_drawn(sch)
+    dc = extract_drawn(sch, net_aliases=net_aliases, net_alias_dialect=net_alias_dialect)
     header = dc.header
     typed = (ir or header.get("n2s_ir") or "str") == "canon"
     dialect = dc.dialect
@@ -972,6 +1046,8 @@ def extract(sch: Schematic, name="extracted", *, cfg=None, naming: str | None = 
         c.dialect = dialect
     c.meta = {"issues": issues, "drawn": dc, "visible_text": vis_text, "cells": cells, "mode": dc.mode,
               "naming": "r3", "header": dict(header)}
+    if hasattr(dc, "net_alias_context"):
+        c.meta["net_alias_context"] = dict(dc.net_alias_context)
     return c, dc.stats
 
 

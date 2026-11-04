@@ -140,7 +140,10 @@ def _evaluate_r3(c, sch, st, via_drawio, cfg, policy, gt):
     xml = to_drawio(sch, cfg=cfg) if via_drawio else None
     sch_eval = read_drawio(xml, name=c.name, scene=True) if xml is not None else sch
     # Always use the attribute-aware extractor on the r3 path, including foreign files.
-    ext, xstats = extract(sch_eval, name=c.name, cfg=cfg, naming="r3", ir="canon")
+    net_aliases = getattr(ref.interface, "aliases", None)
+    ext, xstats = extract(sch_eval, name=c.name, cfg=cfg, naming="r3", ir="canon",
+                          net_aliases=net_aliases,
+                          net_alias_dialect=(ref.dialect if net_aliases else None))
     v = verify_file(ref, xml if xml is not None else sch_eval, policy)
     # File binding independently checks visible names. The extracted circuit names
     # already bind devices; leave internal nets free for semantic comparison.

@@ -1734,7 +1734,7 @@ def _fill_rails(iface: Interface, nets, globals_):
 
 
 def _declared_interface(ports, c: Circuit, pin_dirs: dict, dialect) -> Interface:
-    iface = Interface(dialect=dialect or "spice", source="declared")
+    iface = Interface(dialect=dialect or "spice", source="declared", aliases=dict(getattr(c.interface, "aliases", {}) or {}))
     decls = []
     for i, p in enumerate(ports):
         k = rail_kind(p)

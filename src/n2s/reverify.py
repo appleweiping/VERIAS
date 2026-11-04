@@ -456,9 +456,15 @@ def _near(p, q, tol=TOL):
     return abs(p[0] - q[0]) <= tol and abs(p[1] - q[1]) <= tol
 
 
-def _components(sch):
+def _components(sch, iface=None):
     """Geometric components of a drawing: pins, wire segments, dots, plus labels joined by name. Returns
-    (uf, info) with info = {'pins': [(key, xy)], 'segs': [...], 'ends': [...], 'names': {key: (name, cell)}}."""
+    Resolved rail glyphs use the same names as explicit labels; only declared aliases that are actually shown
+    may change a text-less glyph's meaning. Returns (uf, info) with info = {'pins': [(key, xy)], 'segs': [...],
+    'ends': [...], 'names': {key: (name, cell)}}."""
+    from . import railspec
+    from .binding import _read_view
+    view = _read_view(sch)
+    aliases = view.alias_cells if not any(i.code == "AliasConflict" for i in view.issues) else {}
     uf = _UF()
     pins, names = [], {}
     for inst in sch.insts.values():
@@ -469,14 +475,12 @@ def _components(sch):
         if inst.role in ("netlabel", "port") and (inst.label or inst.net):
             nm = (inst.label or inst.net).strip()
             names[("pin", inst.id, "t")] = (nm, inst.id)
-            uf.union(("pin", inst.id, "t"), ("name", nm.lower()))
-        elif inst.role in ("gnd", "vdd"):
-            nm = (inst.label or "").strip() or (inst.net if inst.role == "vdd" and inst.net else "")
-            if nm:
+            uf.union(("pin", inst.id, "t"), ("name", railspec.key(nm, iface)))
+        elif inst.role in ("gnd", "vdd", "vneg", "body"):
+            nm = railspec.resolve(inst.role, (inst.label or "").strip(), iface, aliases)
+            if isinstance(nm, str) and nm:
                 names[("pin", inst.id, "t")] = (nm, inst.id)
-                uf.union(("pin", inst.id, "t"), ("name", nm.lower()))
-            elif inst.role == "gnd":
-                uf.union(("pin", inst.id, "t"), ("rail", "gnd"))
+                uf.union(("pin", inst.id, "t"), ("name", railspec.key(nm, iface)))
     dots = [(("dot", did), (x, y)) for did, (x, y, _n) in sch.dots.items()]
     segs, ends = [], []
     for k, w in enumerate(sch.wires):
@@ -662,7 +666,11 @@ def _reverify_drawio(text: str, src, policy: str | None) -> Report:
     _check_legend_and_directives(doc, d_circ, src, policy, issues)
 
     # ---- 4. re-netlist (geometry -> connectivity; device names = visible names) and attributes into the devices
-    ren, stats = extract(sch, name=(src.name if src is not None else "reverify"))
+    ren, stats = extract(
+        sch, name=(src.name if src is not None else "reverify"),
+        net_aliases=getattr(getattr(src, "interface", None), "aliases", None),
+        net_alias_dialect=(getattr(src, "dialect", None)
+                           if getattr(getattr(src, "interface", None), "aliases", None) else None))
     by_inst = {}
     for d in ren.devices:
         iid = (d.params or {}).get("inst")
@@ -685,11 +693,14 @@ def _reverify_drawio(text: str, src, policy: str | None) -> Report:
     lint["extract"] = dict(stats)
 
     # ---- lint from the geometry
-    uf, geo = _components(sch)
+    from .railspec import key as rail_key
+    iface = getattr(src, "interface", None)
+    canonical_net = lambda name: rail_key(name, iface)
+    uf, geo = _components(sch, iface)
     comp_names, comp_cells = {}, {}
     for key, (nm, cid) in geo["names"].items():
         r = uf.find(key)
-        comp_names.setdefault(r, {})[nm.lower()] = nm
+        comp_names.setdefault(r, {})[canonical_net(nm)] = nm
         comp_cells.setdefault(r, []).append(cid)
     for r, names in comp_names.items():
         if len(names) > 1:
@@ -701,13 +712,13 @@ def _reverify_drawio(text: str, src, policy: str | None) -> Report:
         if w.net:
             wire_nets.setdefault(uf.find(("w", k)), set()).add(w.net)
     for r, nets in wire_nets.items():
-        if len({n.lower() for n in nets}) > 1:
+        if len({canonical_net(n) for n in nets}) > 1:
             _issue(issues, "NetNameConflict", "+".join(sorted(nets)), None,
                    f"wires of one drawn net carry the source names {sorted(nets)}: the edit merged two source nets")
     by_name = {}
     for r, nets in wire_nets.items():
         for n in nets:
-            by_name.setdefault(n.lower(), set()).add(r)
+            by_name.setdefault(canonical_net(n), set()).add(r)
     for n, roots in by_name.items():
         if len(roots) > 1:
             _issue(issues, "NetNameSplit", n, None, f"source net {n} is drawn as {len(roots)} disconnected pieces")

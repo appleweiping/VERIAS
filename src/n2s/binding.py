@@ -559,13 +559,13 @@ class _Net:
     name: str | None = None
 
 
-def _build(view: _View, keyfn, textless_name):
+def _build(view: _View, keyfn, textless_name, *, unify_resolved_names=True):
     """Union-find over the visible geometry. Returns (uf, nets in a deterministic order, touched pins, issues of the
     text-less resolution). Equal visible names are one net; all text-less glyphs of one shape are one net, which
-    takes the name `textless_name(glyph)` resolves to (railspec.resolve under the policy). As in the I2 v3 prototype
-    (regression gate R-2), that net is not merged with a separate cell that shows the same name explicitly: such a
-    drawing then has two drawn nets of one name and fails to correspond (a conservative false alarm, never a false
-    accept; it occurs in none of the 3,693 published drawings)."""
+    takes the name `textless_name(glyph)` resolves to (railspec.resolve under the policy). A successfully resolved
+    glyph and an explicit label of that same canonical name denote one net. Unresolved glyphs supply no name.
+    The frozen round-2 single-ground comparison keeps its old separate components: its resolver may guess a name
+    from the source rather than derive it from the actual glyph and a declared, visible alias."""
     uf = _UF()
     pins = []
     issues = []
@@ -590,6 +590,8 @@ def _build(view: _View, keyfn, textless_name):
             issues.append(r)
         elif r:
             resolved[g] = keyfn(r)
+            if unify_resolved_names:
+                uf.union(("textless", g), ("name", resolved[g]))
     junctions = [(("dot", did), (x, y)) for did, (x, y, *_r) in view.dots.items()]
     hport_names = {}                     # hports (I6 §4.13) are junctions whose visible name anchors their own net;
     for hp in view.hports:               # they never connect by name (the quotient check binds them per container)
@@ -1133,7 +1135,8 @@ def verify_file(ref, file_or_sch, policy: VerifyPolicy | None = None) -> Verdict
             return None
         return railspec.resolve(glyph, "", iface, view.alias_cells)
 
-    uf, nets, touched, tl_issues = _build(view, keyfn, textless_name)
+    uf, nets, touched, tl_issues = _build(
+        view, keyfn, textless_name, unify_resolved_names=policy.ground_glyph != "single_ground")
     textless_supply = 0
     if tl_issues:
         bad_glyphs = {g for g in ("vdd", "vneg", "body") if isinstance(textless_name(g), Issue)}
@@ -1148,7 +1151,8 @@ def verify_file(ref, file_or_sch, policy: VerifyPolicy | None = None) -> Verdict
         drop = {it.id for it in floating}
         view.annot += [(it.id, it.text, True) for it in floating]
         view.items = [it for it in view.items if it.id not in drop]
-        uf, nets, touched, _tl = _build(view, keyfn, textless_name)
+        uf, nets, touched, _tl = _build(
+            view, keyfn, textless_name, unify_resolved_names=policy.ground_glyph != "single_ground")
         floating = []
     typed_by_rule = sum(1 for it in view.items if it.by_rule)
     for it in floating:
