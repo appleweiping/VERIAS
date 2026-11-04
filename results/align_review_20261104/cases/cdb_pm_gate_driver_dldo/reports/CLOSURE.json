@@ -1,0 +1,131 @@
+{
+  "schema": "n2s.gate_driver.layout_native_closure.v1",
+  "timestamp_utc": "2026-11-04T20:02:49.516301+00:00",
+  "status": "saved_visible_native_passed_with_scoped_pixel_review",
+  "meaning": "official-MockPDK-schema-supported, image-corroborated structural supplement",
+  "strict_source_status": "blocked; default47admitted/8blocked unchanged",
+  "source_devices": 10,
+  "source_ordered_roles": 40,
+  "full_attributes": "preserved includingM5m5 andM4M6lr/wr/nr",
+  "all10physicalB_native_gate": "passed",
+  "saved_drawing": {
+    "path": "/workspace/n2s-cloud/continuation/gate-driver-layout-pilot-02/schematic.drawio",
+    "sha256": "d6da6a8f5d5a03078871df60bfc86832a280e3c94142c02d4ad5ef381a235393"
+  },
+  "selection_report": {
+    "path": "/workspace/n2s-cloud/continuation/gate-driver-layout-pilot-02/REPORT.json",
+    "sha256": "bf566d7f1d0f1544a37dfcc5daf4fc8f1b14f348673f33f907cecc3d3799c913"
+  },
+  "search": {
+    "path": "/workspace/n2s-cloud/continuation/gate-driver-layout-pilot-02/search.json",
+    "sha256": "8b3095a129cfbb147dbdaf52f18287feaf98522102666ad0adf496d788e67054"
+  },
+  "process": {
+    "path": "/workspace/n2s-cloud/continuation/gate-driver-layout-pilot-02-process/PROCESS.json",
+    "sha256": "70cda1c4cfa89614e2772b652f4590079e5bc42e761211ecb65417106b31df59"
+  },
+  "pixel_review": {
+    "path": "/workspace/n2s-cloud/continuation/gate-driver-layout-pilot-02/PIXEL_REVIEW.json",
+    "sha256": "865d7df5f15eb2cbe0398b576011cee5a5e64f40a32dc468ac28ba2d3ceb74e5"
+  },
+  "physical_geometry_delta": {
+    "path": "/workspace/n2s-cloud/continuation/gate-driver-layout-pilot-02/ACTUAL_GEOMETRY_DELTA.json",
+    "sha256": "0504d90bcdf75ad3c4393114d42d6c4557f576a9cc634fdea1db0b0769129f39"
+  },
+  "native_owner_delivery": {
+    "path": "/workspace/n2s-cloud/continuation/gate-driver-final-delivery-01/DELIVERY.json",
+    "sha256": "52f7b7967791da25fa720c62cf293cbbf5e23a9ddf9ba7f70a20a12bd94d6000"
+  },
+  "native_positive": {
+    "path": "/workspace/n2s-cloud/continuation/gate-driver-final-delivery-01/positive/supplemental_report.json",
+    "sha256": "ac2bf99b53d764d817367e67b992d3c802af09fd2951973db7d5d4bd916552e5"
+  },
+  "artifact_binding": {
+    "drawing_sha256": "d6da6a8f5d5a03078871df60bfc86832a280e3c94142c02d4ad5ef381a235393",
+    "normalized_source_sha256": "db509856851bdfa323e54238eb7adee8cf17191392fe972f36748cc543f8e933",
+    "raw_source_sha256": "4622b6bbbb02d259ac2cead20bf5b6b6bdc5ad7eeec62a37206d1ef47c27e07d",
+    "descriptor_sha256": "133cf9de7a7de2aee5a44b6accfbfcb007c0c7fa8e0194d37b50af302b304f4d",
+    "source_parse_policy_version": "original_source_ground_v1",
+    "source_parse_policy_sha256": "0ddc1d50e1eb34ec5db6843eabb5df5bc5c33831bc1b20dad949629e3f07a702"
+  },
+  "drawing_full_named_fidelity": {
+    "status": "passed",
+    "pins_status": "passed",
+    "attributes_status": "passed",
+    "policy": "named device identities; every ordered pin role and complete canonical electrical attributes; no terminal permutation",
+    "devices_compared": 10,
+    "pins_compared": 40,
+    "issues": []
+  },
+  "native_full_named_fidelity": {
+    "status": "passed",
+    "pins_status": "passed",
+    "attributes_status": "passed",
+    "policy": "named device identities; every ordered pin role and complete canonical electrical attributes; no terminal permutation",
+    "devices_compared": 10,
+    "pins_compared": 40,
+    "issues": []
+  },
+  "source_formal_axis": {
+    "status": "not_declared",
+    "expected": null,
+    "actual": [
+      "Dout",
+      "Vb"
+    ],
+    "policy": "source whole deck has no declared formal interface; N/A, not a pass"
+  },
+  "actual_typed_native_boundary": {
+    "status": "passed",
+    "expected": [
+      "Dout",
+      "Vb"
+    ],
+    "actual": [
+      "Dout",
+      "Vb"
+    ],
+    "unknown_source_nets": [],
+    "drawing": "/workspace/Netlist2Schematic/tests/round7/fixtures/gate_driver_bulk4.drawio",
+    "provenance": "actual_saved_drawio_read_in_this_call",
+    "policy": "actual typed-terminal export boundary and order; every terminal names a source-existing net"
+  },
+  "numerical_state": "not_simulatable/original_model_unavailable; no numerical campaign",
+  "regression_counts": {
+    "tests": 315,
+    "errors": 0,
+    "failures": 0,
+    "skipped": 0
+  },
+  "regression_scope": "315 focused preparation/native/mutation/applicable regression tests; 315 is not a negative-control count",
+  "current_budget": {
+    "requested": {
+      "target": 4,
+      "max_attempts": 64,
+      "max_seconds": 180
+    },
+    "n_attempts": 9,
+    "n_unique": 4,
+    "selected_idx": 2,
+    "status": "target_reached",
+    "search_wall_seconds": 5.791881457000272,
+    "total_worker_wall_seconds": 8.236990621000587,
+    "normal_wired_rung": 2
+  },
+  "corrective_lineage": {
+    "prior_run": "gate-driver-layout-pilot-01",
+    "prior_search": "4unique/9attempts/5.103s, all4visuallyfailedM6G4",
+    "prior_exporter_failure": "missingcid, continuedsamebytes inexport01",
+    "current_run": "freshsame4/64/180afterboundedgenericproducertextrepair; notbestof4overall"
+  },
+  "design": {
+    "path": "/workspace/n2s-cloud/GATE_DRIVER_SUPPLEMENTAL_DESIGN.md",
+    "sha256": "abfebb4ce38d959357d19d3fda4b5bb856aceec4862a1bdfccf2b5668ca4058e"
+  },
+  "text_amendment": {
+    "path": "/workspace/n2s-cloud/DEVICE_TEXT_ANCHOR_FALLBACK_DESIGN.md",
+    "sha256": "99f9e4dab6d9fbe51f9580f110f3e192ab231604ea08e8ca331a77cfceb6419b"
+  },
+  "presentation_state": "Selected_export_fix refreshing main57/twozoom134\u2013135/M1to136; finalPDFpixelreview pending; prior134checkpoint preserved",
+  "source_or_production_PPT_edits_by_layout_owner": false
+}

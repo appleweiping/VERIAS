@@ -1,0 +1,89 @@
+{
+  "schema": "n2s.delivery-manifest.v2",
+  "scope": "Every delivered regular file except the top-level SHA256SUMS.json and explicit runtime caches",
+  "runtime_exclusions": {
+    "directory_names": [
+      ".mypy_cache",
+      ".pytest_cache",
+      ".ruff_cache",
+      "__pycache__"
+    ],
+    "suffixes": [
+      ".pyc",
+      ".pyo"
+    ]
+  },
+  "symlinks_or_nonregular_nodes": "rejected, including inside runtime cache directories",
+  "files": [
+    {
+      "path": "ARCHIVES.json",
+      "bytes": 921,
+      "sha256": "85b1a54b28a6393a94f05e3bae3ca9161e6d5193f4910586a3ba8ffd02d194ca"
+    },
+    {
+      "path": "INDEX.json",
+      "bytes": 7496,
+      "sha256": "88cdd854ccdddfbb11912080af6227f3b98bf9b1704cb13e6e00818c8ef76b1a"
+    },
+    {
+      "path": "MEMBERS.json",
+      "bytes": 496285,
+      "sha256": "28f0051c846ab2b8bbcb7ab6b277f717bb437c717a8c232411ccd710493f03dd"
+    },
+    {
+      "path": "README.md",
+      "bytes": 4909,
+      "sha256": "642de4642a67a2624be3cce95b092ca4ab4633af30684d1db0a442429f9462d2"
+    },
+    {
+      "path": "SECRET_SCAN.json",
+      "bytes": 167,
+      "sha256": "be10c113a3ace92f249e65a6b17652f1a68cd85dd1d802c0bd23c61d73204f7c"
+    },
+    {
+      "path": "SOURCE_SELECTION.json",
+      "bytes": 3552,
+      "sha256": "a18a86a436ebe60a40bdceb5a630efa84981a743afbfec38d8385d18762bcc8c"
+    },
+    {
+      "path": "accepted_and_native_controls.tar.gz",
+      "bytes": 523408,
+      "sha256": "33a21078d1c93061f5e5fc5ab7bca4e90bea650c5aef2f25eefaf0fbe49f7306"
+    },
+    {
+      "path": "check_portable_export.py",
+      "bytes": 3384,
+      "sha256": "bee49a1c3e7a0a041c1c89b58c86b03d9ff54104ae09647379faf6b790ac7ed2"
+    },
+    {
+      "path": "delivery_manifest.py",
+      "bytes": 4901,
+      "sha256": "1462b0bddcf6ea4a489e92efb3e05ed76bb703ff06dbfb89abe5e50349b1b8e7"
+    },
+    {
+      "path": "final_regression06.tar.gz",
+      "bytes": 81175,
+      "sha256": "f552b02da96e38e142e60052a03c97f05ea76b0f51f9920276927ec7bac33213"
+    },
+    {
+      "path": "independent_review.tar.gz",
+      "bytes": 431473,
+      "sha256": "cef446414ee57c0fb59db82551f82964b06cb9e505806afffe62ba2d85b1ba72"
+    },
+    {
+      "path": "package_evidence.py",
+      "bytes": 20185,
+      "sha256": "fb07e1834f305618113c8254dc2210a994cc71698b8f9e7ea8458d700e52f6cf"
+    },
+    {
+      "path": "source_context_and_failed_attempt.tar.gz",
+      "bytes": 966716,
+      "sha256": "0447ec9dee56eab4b61724ee0fee1088ba6a195a28b5a47da871a22f4fe4f405"
+    },
+    {
+      "path": "verify_package.py",
+      "bytes": 1813,
+      "sha256": "fb57e451c641951262e4792c42e5ea285ea3dae5de6faf415ea81ea552d40997"
+    }
+  ]
+}

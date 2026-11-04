@@ -1,0 +1,61 @@
+{
+  "schema": "n2s.gate-driver-supplement-owner-delivery.v1",
+  "at_utc": "2026-11-04T19:56:55.357944+00:00",
+  "meaning": "Official-MockPDK-schema-supported, image-corroborated structural supplement; original technology/library binding not recovered",
+  "strict_source": "47admitted/8blocked unchanged; gate-driver strict row blocked",
+  "artifact": "/workspace/n2s-cloud/continuation/gate-driver-layout-pilot-02/schematic.drawio",
+  "artifact_sha256": "d6da6a8f5d5a03078871df60bfc86832a280e3c94142c02d4ad5ef381a235393",
+  "regression_fixture": "/workspace/Netlist2Schematic/tests/round7/fixtures/gate_driver_bulk4.drawio",
+  "fixture_sha256": "d6da6a8f5d5a03078871df60bfc86832a280e3c94142c02d4ad5ef381a235393",
+  "prepared": "/workspace/n2s-cloud/continuation/gate-driver-final-delivery-01/manifest.json",
+  "positive": "/workspace/n2s-cloud/continuation/gate-driver-final-delivery-01/positive/supplemental_report.json",
+  "positive_sha256": "ac2bf99b53d764d817367e67b992d3c802af09fd2951973db7d5d4bd916552e5",
+  "named_devices": 10,
+  "ordered_roles": 40,
+  "actual_physical_bulk_instances": 10,
+  "full_parameters": "preserved including M5m5 and M4M6lrwrnr",
+  "source_parse_policy": {
+    "policy_version": "original_source_ground_v1",
+    "source_sha256": "4622b6bbbb02d259ac2cead20bf5b6b6bdc5ad7eeec62a37206d1ef47c27e07d",
+    "authority": "original_source_language_or_declarations_not_parenthesized_instances",
+    "original_language": "spectre",
+    "parser_kwargs": {
+      "dialect": "spice",
+      "ground_aliases": false
+    }
+  },
+  "native_source_port_axis": "not_declared",
+  "actual_typed_native_boundary": "passed",
+  "simulation": "not_simulatable/original_model_unavailable; no numeric campaign",
+  "regression_command": [
+    "/workspace/Netlist2Schematic/.venv/bin/python",
+    "-m",
+    "pytest",
+    "-q",
+    "tests/round7/test_gate_driver_supplement.py",
+    "tests/round7/test_comparator_supplement.py",
+    "tests/round7/test_source_ground_context.py",
+    "tests/round7/test_native_ground_context.py",
+    "tests/round7/test_open_pdk_review.py",
+    "tests/round7/test_native_bjt_substrate.py",
+    "tests/round7/test_native_artifact_guard.py",
+    "tests/round7/test_flat_native_artifact_guard.py",
+    "tests/round5/test_extraction_alias_context.py",
+    "--basetemp=/workspace/n2s-cloud/continuation/gate-driver-final-delivery-01/pytest-tmp",
+    "--junitxml=/workspace/n2s-cloud/continuation/gate-driver-final-delivery-01/tests.xml"
+  ],
+  "regression_returncode": 0,
+  "junit_counts": {
+    "tests": 315,
+    "errors": 0,
+    "failures": 0,
+    "skipped": 0
+  },
+  "source_changes_during_checks": {},
+  "limitations": [
+    "Same-family/provisional independent review separate",
+    "Unlabelled official-image lower-stack instance assignment ambiguous; no full named-image pin proof",
+    "Pixel/layout acceptance is a separate owner/reviewer receipt",
+    "Initial failed driver/export/text receipts are retained, not overwritten"
+  ]
+}

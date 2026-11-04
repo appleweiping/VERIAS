@@ -5,7 +5,10 @@ ap=argparse.ArgumentParser();ap.add_argument('--repo',type=Path,required=True);a
 def metadata(row,supplement=False):
  path=package/'cases'/row['id']/'source'/('supplemental_prepared_metadata.original.json' if supplement else 'prepared_metadata.original.json');m=json.loads(path.read_text());m['source_path']=str(package/row['original_source']);m['normalized_path']=str(package/row['normalized_source']) if row.get('normalized_source') else m.get('normalized_path')
  if m.get('registry_context'):
-  m['registry_context']=dict(m['registry_context'],descriptor_path=str(package/'inputs/context/clocked_comparator_official_schema_v1.json'),authority_image_path=str(package/'inputs/cdb_lfa_comparator_clocked/Schematic.PNG'))
+  profile=m['registry_context'].get('profile');gate=profile=='align_gate_driver_official_schema_v1'
+  descriptor='gate_driver_official_schema_v1.json' if gate else 'clocked_comparator_official_schema_v1.json'
+  image='cdb_pm_gate_driver_dldo' if gate else 'cdb_lfa_comparator_clocked'
+  m['registry_context']=dict(m['registry_context'],descriptor_path=str(package/'inputs/context'/descriptor),authority_image_path=str(package/'inputs'/image/'Schematic.PNG'),authority_root=str(package/'inputs'))
  return m
 if a.action=='verify-files':
  errors=[]

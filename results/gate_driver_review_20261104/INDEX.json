@@ -1,0 +1,208 @@
+{
+  "schema": "n2s.gate-driver-checkpoint.v1",
+  "status": "complete",
+  "case_id": "cdb_pm_gate_driver_dldo",
+  "meaning": "Official-MockPDK-schema-supported, image-corroborated structural supplement; original technology/library binding not recovered",
+  "source_commit_scope": "A096/A097 gate-driver checkpoint before future charge-pump work",
+  "strict_source": "Default47admitted/8blocked unchanged; gate-driver admitted only by explicit structural supplemental profile",
+  "oracle": {
+    "raw_source_sha256": "4622b6bbbb02d259ac2cead20bf5b6b6bdc5ad7eeec62a37206d1ef47c27e07d",
+    "source_parse_policy": {
+      "policy_version": "original_source_ground_v1",
+      "source_sha256": "4622b6bbbb02d259ac2cead20bf5b6b6bdc5ad7eeec62a37206d1ef47c27e07d",
+      "authority": "original_source_language_or_declarations_not_parenthesized_instances",
+      "original_language": "spectre",
+      "parser_kwargs": {
+        "dialect": "spice",
+        "ground_aliases": false
+      }
+    },
+    "artifact_sha256": "d6da6a8f5d5a03078871df60bfc86832a280e3c94142c02d4ad5ef381a235393",
+    "devices": 10,
+    "ordered_roles": 40,
+    "physical_B": 10,
+    "ports": "source formals not_declared; actual observed typed native boundary checked"
+  },
+  "budget": {
+    "requested": {
+      "target": 4,
+      "max_attempts": 64,
+      "max_seconds": 180
+    },
+    "search": {
+      "n_attempts": 9,
+      "n_unique": 4,
+      "selected_idx": 2,
+      "budget_status": "target_reached",
+      "wall": 5.791
+    },
+    "normal_wired_rung": 2,
+    "first_failed_attempt_preserved": true
+  },
+  "checks": {
+    "owner": {
+      "passed": 315,
+      "skipped": 0,
+      "scope": "Owner shared supplemental/native/source guard group; includes other case contracts"
+    },
+    "producer": {
+      "groups_passed": [
+        40,
+        51
+      ],
+      "scope": "91 bounded text/serialization/native checks; overlaps owner scope"
+    },
+    "independent": {
+      "passed": 84,
+      "scope": "40text+44gate; overlaps producer/owner",
+      "review_independence": "same-family",
+      "acceptance_status": "provisional",
+      "verdict": "accepted_provisionally"
+    },
+    "totals_are_not_unique_and_must_not_be_added": true
+  },
+  "final06": {
+    "raw_final": {
+      "ended_utc": "2026-11-04T20:10:07.084569+00:00",
+      "stages": [
+        {
+          "stage": "core",
+          "command": [
+            "bash",
+            "scripts/server/verify_round3b.sh",
+            "/workspace/Netlist2Schematic",
+            "/workspace/n2s-cloud/continuation/final-regression-06/core"
+          ],
+          "started_utc": "2026-11-04T19:58:14.158326+00:00",
+          "returncode": 0,
+          "wall_seconds": 331.1593415889947,
+          "ended_utc": "2026-11-04T20:03:45.317756+00:00",
+          "tests": {
+            "collected": 1007,
+            "failures": 0,
+            "errors": 0,
+            "skips": 7
+          }
+        },
+        {
+          "stage": "extended",
+          "command": [
+            "/workspace/Netlist2Schematic/.venv/bin/python",
+            "-m",
+            "pytest",
+            "-q",
+            "tests/round4",
+            "tests/round5",
+            "tests/round6",
+            "tests/round7",
+            "tests/round3/test_I1_contract_r3.py",
+            "tests/round3/test_I1_final_contract.py",
+            "tests/round3/test_I1_param_equivalence.py",
+            "tests/round3/test_I2_contract_r3.py",
+            "tests/round3/test_I2_final_r3b.py",
+            "tests/round3/test_I2_port_binding.py",
+            "tests/round3/test_I5_component_attribution.py",
+            "tests/round3/test_I5_final_contract.py",
+            "tests/round3/test_I6_final_contract.py",
+            "tests/round3/test_I6_hierarchy_recognition.py",
+            "tests/round3/test_I6_review2_contract.py",
+            "tests/round3/test_I7_identity_and_names.py",
+            "tests/round3/test_I7_input_completeness.py",
+            "tests/round3/test_I7_output_fidelity.py",
+            "tests/round3/test_I7_tiers.py",
+            "tests/round3/test_DATA_conditions.py",
+            "tests/round3/test_DATA_designer_gold.py",
+            "tests/round3/test_DATA_designer_metrics.py",
+            "tests/round3/test_DATA_pdk_nsx.py",
+            "tests/round3/test_EVALA_oracles.py",
+            "tests/round3/test_I4_readback_scoring.py",
+            "tests/round3/test_I8_final_contract.py",
+            "tests/round3/test_I8_pdk_hierarchy_inputs.py",
+            "tests/round3/test_I8_revised_acceptance.py",
+            "--junitxml=/workspace/n2s-cloud/continuation/final-regression-06/extended.xml",
+            "--basetemp=/workspace/n2s-cloud/continuation/final-regression-06/pytest-tmp"
+          ],
+          "started_utc": "2026-11-04T20:03:45.336416+00:00",
+          "returncode": 0,
+          "wall_seconds": 381.6777633800011,
+          "ended_utc": "2026-11-04T20:10:07.014366+00:00",
+          "tests": {
+            "collected": 1659,
+            "failures": 0,
+            "errors": 0,
+            "skips": 30
+          }
+        }
+      ],
+      "source_changes_during_run": {},
+      "same_source_snapshot": true,
+      "status": "passed"
+    },
+    "archive": "final_regression06.tar.gz",
+    "counts_from_actual_process_logs": {
+      "core": {
+        "passed": 999,
+        "skipped": 7,
+        "xpassed": 1
+      },
+      "extended": {
+        "passed": 1629,
+        "skipped": 30,
+        "xpassed": 0
+      }
+    },
+    "scopes_overlap_do_not_add": true
+  },
+  "direction_review": {
+    "archive": "final_regression06.tar.gz",
+    "json_member": "independent_direction/FINAL_DIRECTION_REVIEW.json"
+  },
+  "archives": [
+    {
+      "path": "source_context_and_failed_attempt.tar.gz",
+      "files": 354,
+      "uncompressed_bytes": 6984945,
+      "bytes": 966716,
+      "sha256": "0447ec9dee56eab4b61724ee0fee1088ba6a195a28b5a47da871a22f4fe4f405"
+    },
+    {
+      "path": "accepted_and_native_controls.tar.gz",
+      "files": 221,
+      "uncompressed_bytes": 2950432,
+      "bytes": 523408,
+      "sha256": "33a21078d1c93061f5e5fc5ab7bca4e90bea650c5aef2f25eefaf0fbe49f7306"
+    },
+    {
+      "path": "independent_review.tar.gz",
+      "files": 313,
+      "uncompressed_bytes": 5865916,
+      "bytes": 431473,
+      "sha256": "cef446414ee57c0fb59db82551f82964b06cb9e505806afffe62ba2d85b1ba72"
+    },
+    {
+      "path": "final_regression06.tar.gz",
+      "files": 12,
+      "uncompressed_bytes": 468802,
+      "bytes": 81175,
+      "sha256": "f552b02da96e38e142e60052a03c97f05ea76b0f51f9920276927ec7bac33213"
+    }
+  ],
+  "selected_payload": {
+    "files": 900,
+    "bytes": 16270095
+  },
+  "mapping": "MEMBERS.json maps original absolute source paths to archive/member paths; raw receipt paths are preserved",
+  "integrity": {
+    "delivery_manifest": "SHA256SUMS.json",
+    "helper_reused_from": "results/continuation_validation_20261104/delivery_manifest.py",
+    "runtime_caches_excluded": true,
+    "symlinks_dereferenced": false,
+    "archive_member_bytes_verified": true
+  },
+  "limits": [
+    "No original PDK/HVT model binding, voltage/technology or numerical-simulation claim.",
+    "Official unlabelled lower-stack instance assignment is ambiguous; no full named-image pin proof.",
+    "Five no-drawing cases at this gate checkpoint are not all proved externally unavailable; future charge-pump admission is a separate design.",
+    "Historical failed/withdrawn controls and soft/hard budget scopes remain separate from accepted pilot02."
+  ]
+}

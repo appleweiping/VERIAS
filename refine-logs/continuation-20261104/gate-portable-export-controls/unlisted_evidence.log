@@ -1,0 +1,13 @@
+$ /opt/codex/runtimes/codex-primary-runtime/dependencies/python/bin/python -B /workspace/n2s-cloud/continuation/root-staged-gate-portable-controls-01/cache-free-export/verify_package.py
+Traceback (most recent call last):
+  File "/workspace/n2s-cloud/continuation/root-staged-gate-portable-controls-01/cache-free-export/verify_package.py", line 37, in <module>
+    if __name__=='__main__':main()
+                            ^^^^^^
+  File "/workspace/n2s-cloud/continuation/root-staged-gate-portable-controls-01/cache-free-export/verify_package.py", line 14, in main
+    manifest=verify_manifest(root)
+             ^^^^^^^^^^^^^^^^^^^^^
+  File "/workspace/n2s-cloud/continuation/root-staged-gate-portable-controls-01/cache-free-export/delivery_manifest.py", line 100, in verify_manifest
+    raise ValueError(f'Delivery file-set mismatch: missing={missing}; unlisted={unlisted}')
+ValueError: Delivery file-set mismatch: missing=[]; unlisted=['unlisted-evidence.json']
+
+returncode=1

@@ -7,9 +7,9 @@ acceptance of the new integration. See `refine-logs/continuation-20261104/`.
 | Rung | Required result | State |
 |---|---|---|
 | I0 | Complete remote history and authoritative dataset audit, preserve93 source files | Verified99 Claude commits /16 GPT;55 records with old39 unchanged |
-| I1 | Resolve semantic merge conflicts and both branches regression contracts | Final regression05: core999 passed/7 skipped/1 historical XPASS; extended1569 passed/30 skipped; zero failures/errors, identical source snapshot throughout. Historical whole-collection failures remain separately classified and retained |
+| I1 | Resolve semantic merge conflicts and both branches regression contracts | Gate-driver regression06: core999 passed/7 skipped/1 historical XPASS; extended1629 passed/30 skipped; zero failures/errors, identical source snapshot throughout. Historical whole-collection failures remain separately classified and retained |
 | I2 | Real open-PDK source-to-saved-native numerical witness with mutations | Portable saved/native SKY130 witness passed1907 full-vector comparisons on latest source;12 actual negative controls retained; source and saved drawing unchanged. Not original ALIGN foundry-model validation |
-| I3 | All55 actual saved-file/source/layout review and plain comparison deck | 47 strict inputs/8 source blockers;49 final artifacts including2 supplemental comparators;48 current native structural passes/1 external-context block,6 no drawing. New134-page PPT/PDF with55 comparisons, source continuations, hierarchy/detail pages and separate PDK witness |
+| I3 | All55 actual saved-file/source/layout review and plain comparison deck | 47 strict inputs/8 source blockers;50 final artifacts including2 supplemental comparators and1 explicitly adopted gate-driver schema;49 current native structural passes/1 external-context block,5 no drawing. New136-page PPT/PDF with55 comparisons, source continuations, hierarchy/detail pages and separate PDK witness |
 | I4 | Frozen second-sample reconstruction, separate merged engineering evidence and independent review | Completed new execution of existing49 sample:48 built,47 drawings;46 diagnostic equivalents/1ERROR; all failures retained in results/nsx_freeze2_reconstruction_20261104; historical outputs unchanged |
 
 Post05 display follow-up: one recognized-OTA caption overlap was repaired by
@@ -21,12 +21,22 @@ the original artifact and full-suite snapshot preserved.
 The current [delivery index](../results/align_review_20261104/README.md) and
 [validation archive](../results/continuation_validation_20261104/README.md) bind
 the actual saved artifacts and source hashes. Original39 records,93 source/image
-files and old39 deck assets are preserved. The48 structural passes include43 flat,
-three original-source hierarchies and two explicitly supplemental comparators.
+files and old39 deck assets are preserved. The49 structural passes include43 flat,
+three original-source hierarchies and three explicit structural supplements. The
+gate-driver supplement preserves10 devices/40 ordered roles and all source attributes;
+its original numerical model and unlabelled-image instance ambiguity remain unresolved.
 The complete SC testbench retains76 leaf devices/254 ordered roles over14 pages;
 28 actual-file negative controls are rejected. Full-page/partial/detail scopes
 remain explicit. Image agreement, saved/native structure and numerical validation
 are separate checks; this delivery makes no universal correctness claim.
+
+The subsequent A096/A097 gate-driver follow-up uses a finite, provenance-bound
+schema and generic body-relative caption fallback. Final actual-file/native checks
+and315 related tests pass without skips;22 actual mutations are rejected. The
+first visually failed drawing and all raw controls remain preserved. See the
+[gate-driver and latest regression package](../results/gate_driver_review_20261104/README.md)
+for current source hashes, independent review and regression06. Earlier regression05
+and its separate caption correction remain historical evidence.
 
 ## Historical round-5 build note
 

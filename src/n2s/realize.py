@@ -1704,7 +1704,7 @@ def _refine_device_text(sch):
     counting all scene text so a repair cannot transfer a collision to a port.
     """
     from dataclasses import replace
-    from .display import check_lines, scene_from_drawio, visual_diagnostics
+    from .display import check_lines, scene_from_drawio, visual_diagnostics, text_box
     from .drawio import to_drawio
     scene = scene_from_drawio(to_drawio(sch, writer="object"))
     checks = check_lines(scene)
@@ -1740,8 +1740,86 @@ def _refine_device_text(sch):
             inst.attrs["n2s_label_dy"] = str(float(inst.attrs.get("n2s_label_dy", 0)) + best[1])
             changes.append({"cell": iid, "dy": best[1], "before": current, "after": best[0]})
             current, _, scene, checks = best
+    fallback = []
+    if sch.meta.get("profile") != "r2":
+        for iid in sorted(sch.insts):
+            inst = sch.insts[iid]
+            own = checks.get(iid, [])
+            if inst.role != "device" or "\n" not in inst.label or not any(
+                    reason.startswith("G4:") for line in own for reason in line.reasons):
+                continue
+            cell = next((t for t in scene.texts if t.id == iid), None)
+            body = scene.bodies.get(iid)
+            box = text_box(cell) if cell is not None else None
+            if body is None or box is None:
+                continue
+            before = current
+            original_attrs = dict(inst.attrs)
+            best = None
+            tried = 0
+
+            def acceptable(cs, bound):
+                if not cs.get(iid) or any(line.reasons for line in cs[iid]) or score(cs) >= bound:
+                    return False
+                return all(cid in checks and line.index < len(checks[cid]) and
+                           set(line.reasons).issubset(checks[cid][line.index].reasons)
+                           for cid, lines in cs.items() if cid != iid for line in lines)
+
+            for anchor, dx, dy in _body_text_anchors(body, box):
+                tried += 1
+                trial_cell = replace(cell, offset=(cell.offset[0] + dx, cell.offset[1] + dy))
+                trial = replace(scene, texts=[trial_cell if t.id == iid else t for t in scene.texts])
+                checked = check_lines(trial)
+                bound = best[0] if best is not None else current
+                if not acceptable(checked, bound):
+                    continue
+                # A scene-only alternative is not accepted until the actual
+                # writer offsets have been serialized and checked again.
+                if dx:
+                    inst.attrs["n2s_label_dx"] = str(float(original_attrs.get("n2s_label_dx", 0)) + dx)
+                if dy:
+                    inst.attrs["n2s_label_dy"] = str(float(original_attrs.get("n2s_label_dy", 0)) + dy)
+                try:
+                    actual_scene = scene_from_drawio(to_drawio(sch, writer="object"))
+                    actual_checks = check_lines(actual_scene)
+                    if acceptable(actual_checks, bound):
+                        best = (score(actual_checks), anchor, dx, dy, actual_scene, actual_checks, dict(inst.attrs))
+                finally:
+                    inst.attrs.clear()
+                    inst.attrs.update(original_attrs)
+                if best is not None and best[0] == (0, 0):
+                    break
+            record = {"cell": iid, "proposals_checked": tried, "accepted": best is not None,
+                      "before": before, "before_issues": [
+                          {"line": line.index, "reasons": list(line.reasons)} for line in own if line.reasons]}
+            if best is not None:
+                current, anchor, dx, dy, scene, checks, accepted_attrs = best
+                inst.attrs.clear()
+                inst.attrs.update(accepted_attrs)
+                record.update(anchor=anchor, dx=dx, dy=dy, after=current, after_issues=[],
+                              actual_serialized_scene_checked=True)
+            fallback.append(record)
+            if current == (0, 0):
+                break
     sch.meta["text_refinement"] = {"max_shift": 12, "changes": changes, "final_score": current,
                                     "wire_geometry_changed": False}
+    if fallback:
+        sch.meta["text_refinement"]["local_max_shift"] = sch.meta["text_refinement"].pop("max_shift")
+        sch.meta["text_refinement"]["body_relative_fallback"] = {
+            "mode": "finite_body_relative", "max_proposals_per_cell": 24, "cells": fallback}
+
+
+def _body_text_anchors(body, box):
+    """At most 24 deterministic anchors derived only from actual body/text boxes."""
+    x0, y0, x1, y1 = body
+    width, height = box[2] - box[0], box[3] - box[1]
+    for gap in (2, 6):
+        for align, x in (("left", x0), ("center", (x0 + x1 - width) / 2), ("right", x1 - width)):
+            for side, y in (("above", y0 - gap - height), ("below", y1 + gap)):
+                yield f"{side}_{align}_{gap}", x - box[0], y - box[1]
+        for align, y in (("top", y0), ("center", (y0 + y1 - height) / 2), ("bottom", y1 - height)):
+            for side, x in (("left", x0 - gap - width), ("right", x1 + gap)):
+                yield f"{side}_{align}_{gap}", x - box[0], y - box[1]
 
 
 def _multiline_box(inst: Inst, lines):
@@ -1780,17 +1858,18 @@ def label_style(inst: Inst):
     <object> writer (WP-D)."""
     if inst.role != "device" or not inst.label or "\n" not in inst.label:
         return None
+    dx = float(inst.attrs["n2s_label_dx"]) if "n2s_label_dx" in inst.attrs else 0
     nm = inst.sym.name
     if nm.startswith(("nmos", "pmos", "npn", "pnp")):
         side = "labelPosition=left;align=right;" if inst.flipH else "labelPosition=right;align=left;"
         dy = 20 + (LABEL_DY_4T if nm in ("nmos4", "pmos4", "nmos_sw4", "pmos_sw4", "npn4", "pnp4") else 0)
-        return side + "verticalLabelPosition=middle;verticalAlign=top;spacing=2;", (0, dy + float(inst.attrs.get("n2s_label_dy", 0)))
+        return side + "verticalLabelPosition=middle;verticalAlign=top;spacing=2;", (dx, dy + float(inst.attrs.get("n2s_label_dy", 0)))
     if nm.endswith(("_v", "_v_k", "_v_plus")) or nm in ("vsrc", "isrc", "vcvs", "vccs", "cccs", "ccvs"):
         side = "labelPosition=left;align=right;" if inst.flipH else "labelPosition=right;align=left;"
-        return side + "verticalLabelPosition=middle;verticalAlign=middle;spacing=2;", (0, float(inst.attrs.get("n2s_label_dy", 0)))
+        return side + "verticalLabelPosition=middle;verticalAlign=middle;spacing=2;", (dx, float(inst.attrs.get("n2s_label_dy", 0)))
     if _name_below(inst):                # round 7 (flag scladder): text below a vertically mirrored line switch
-        return "labelPosition=center;align=center;verticalLabelPosition=bottom;verticalAlign=top;spacing=2;", (0, float(inst.attrs.get("n2s_label_dy", 0)))
-    return "labelPosition=center;align=center;verticalLabelPosition=top;verticalAlign=bottom;spacing=2;", (0, float(inst.attrs.get("n2s_label_dy", 0)))
+        return "labelPosition=center;align=center;verticalLabelPosition=bottom;verticalAlign=top;spacing=2;", (dx, float(inst.attrs.get("n2s_label_dy", 0)))
+    return "labelPosition=center;align=center;verticalLabelPosition=top;verticalAlign=bottom;spacing=2;", (dx, float(inst.attrs.get("n2s_label_dy", 0)))
 
 
 def _label_box(inst: Inst):
@@ -1801,8 +1880,9 @@ def _label_box(inst: Inst):
     lines = inst.label.split("\n")
     if len(lines) > 1 and inst.role == "device":
         b = _multiline_box(inst, lines)
+        dx = float(inst.attrs.get("n2s_label_dx", 0))
         dy = float(inst.attrs.get("n2s_label_dy", 0))
-        return b[0], b[1]+dy, b[2], b[3]+dy
+        return b[0]+dx, b[1]+dy, b[2]+dx, b[3]+dy
     tw = CHAR_W * max(len(s) for s in lines) + 4
     if inst.role == "device":
         nm = inst.sym.name

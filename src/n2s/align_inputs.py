@@ -36,6 +36,27 @@ COMPARATOR_SUPPLEMENT = "align_official_image_schema_v1"
 COMPARATOR_DESCRIPTOR = (Path(__file__).resolve().parents[2] /
                          "data/align_pairs/context/clocked_comparator_official_schema_v1.json")
 COMPARATOR_DESCRIPTOR_SHA256 = "3aa23a0048850bf59f31c4b5f5fb55192983a46a9ef019394e80df332f98adc4"
+GATE_DRIVER_SUPPLEMENT = "align_gate_driver_official_schema_v1"
+GATE_DRIVER_DESCRIPTOR = (Path(__file__).resolve().parents[2] /
+                          "data/align_pairs/context/gate_driver_official_schema_v1.json")
+GATE_DRIVER_DESCRIPTOR_SHA256 = "133cf9de7a7de2aee5a44b6accfbfcb007c0c7fa8e0194d37b50af302b304f4d"
+
+
+def supplemental_profile(profile):
+    """Finite adopted structural contexts; no generic registry extension."""
+    if profile == COMPARATOR_SUPPLEMENT:
+        return COMPARATOR_DESCRIPTOR, COMPARATOR_DESCRIPTOR_SHA256
+    if profile == GATE_DRIVER_SUPPLEMENT:
+        return GATE_DRIVER_DESCRIPTOR, GATE_DRIVER_DESCRIPTOR_SHA256
+    raise InputPreparationError("unsupported supplemental preparation profile")
+
+
+def _supplemental_descriptor(profile, value):
+    _, expected = supplemental_profile(profile)
+    digest = hashlib.sha256(json.dumps(value, sort_keys=True, separators=(",", ":")).encode()).hexdigest()
+    if digest != expected:
+        raise InputPreparationError("supplemental descriptor differs from the approved immutable schema")
+    return value
 
 
 class InputPreparationError(ValueError):
@@ -538,10 +559,7 @@ def _normalize_cmfb(text, *, source, pair_dir):
 
 
 def _comparator_descriptor(value):
-    digest = hashlib.sha256(json.dumps(value, sort_keys=True, separators=(",", ":")).encode()).hexdigest()
-    if digest != COMPARATOR_DESCRIPTOR_SHA256:
-        raise InputPreparationError("supplemental comparator descriptor differs from the approved immutable schema")
-    return value
+    return _supplemental_descriptor(COMPARATOR_SUPPLEMENT, value)
 
 
 def registry_for(metadata):
@@ -556,23 +574,28 @@ def registry_for(metadata):
         if metadata.get("preparation_profile") not in (None, "strict_source_v1"):
             raise InputPreparationError("unsupported preparation profile without explicit schema context")
         return align_registry if metadata.get("requires_registry") else None
-    if (not isinstance(context, dict) or metadata.get("preparation_profile") != COMPARATOR_SUPPLEMENT or
-            context.get("profile") != COMPARATOR_SUPPLEMENT):
+    if (not isinstance(context, dict) or
+            metadata.get("preparation_profile") != context.get("profile")):
         raise InputPreparationError("unsupported supplemental preparation profile")
     try:
-        descriptor = _comparator_descriptor(json.loads(Path(context["descriptor_path"]).read_text()))
+        descriptor = _supplemental_descriptor(context["profile"],
+                                               json.loads(Path(context["descriptor_path"]).read_text()))
         ident = metadata["id"]
         expected = descriptor["approved_sources"].get(ident)
         source_path = Path(metadata["source_path"])
         source_hash = hashlib.sha256(source_path.read_bytes()).hexdigest()
         if expected is None or source_hash != expected or metadata["source_sha256"] != expected:
-            raise InputPreparationError("supplemental comparator source hash/case is not approved")
+            raise InputPreparationError("supplemental source hash/case is not approved")
         image_path = Path(context["authority_image_path"])
         image_hash = hashlib.sha256(image_path.read_bytes()).hexdigest()
         if image_hash != descriptor["authority_image"]["sha256"]:
-            raise InputPreparationError("supplemental comparator official image hash mismatch")
+            raise InputPreparationError("supplemental official image hash mismatch")
+        for authority in descriptor.get("authority_files", []):
+            authority_path = Path(context["authority_root"]) / authority["relative_path"]
+            if hashlib.sha256(authority_path.read_bytes()).hexdigest() != authority["sha256"]:
+                raise InputPreparationError("supplemental official declaration hash mismatch")
         if metadata.get("top") is not None or metadata.get("scope") != "whole_deck":
-            raise InputPreparationError("supplemental comparator must preserve the undeclared whole-deck scope")
+            raise InputPreparationError("supplemental must preserve the undeclared whole-deck scope")
         # The approved raw source, not mutable metadata or a display-derived
         # netlist, remains the authority for the source circuit being compared.
         expected_text = normalize_source(source_path.read_text(encoding="utf-8-sig"),
@@ -580,7 +603,7 @@ def registry_for(metadata):
         if Path(metadata["normalized_path"]).read_text(encoding="utf-8") != expected_text:
             raise InputPreparationError("supplemental normalized input differs from the approved original source")
     except (OSError, KeyError, TypeError, json.JSONDecodeError) as exc:
-        raise InputPreparationError(f"invalid supplemental comparator binding: {exc}") from exc
+        raise InputPreparationError(f"invalid supplemental binding: {exc}") from exc
     master = descriptor["primitive"]["master"]
     kind = descriptor["primitive"]["kind"]
     roles = tuple(descriptor["primitive"]["ordered_roles"])
@@ -637,10 +660,17 @@ def prepare_pair(pair_dir, record, output_dir, *, decision=None, parameter_conte
         "Custom named models are never substituted by this adapter and must remain explicit or block parsing."
     )
     if registry_context is not None:
-        metadata.update(preparation_profile=COMPARATOR_SUPPLEMENT, registry_context=dict(registry_context),
-                        registry=COMPARATOR_SUPPLEMENT,
+        profile = registry_context.get("profile")
+        supplemental_profile(profile)
+        limitation = ("Official-image-supported structural schema only; original pch_25 numerical model unavailable. "
+                      "No foundry identity, voltage rating or numerical defaults supplied."
+                      if profile == COMPARATOR_SUPPLEMENT else
+                      "Explicit adopted structural schema only; original numerical model unavailable. "
+                      "No recovered original library, foundry identity, voltage rating or numerical defaults supplied.")
+        metadata.update(preparation_profile=profile, registry_context=dict(registry_context),
+                        registry=profile,
                         simulation_status="not_simulatable", simulation_blocker="original_model_unavailable",
-                        simulation_limitation="Official-image-supported structural schema only; original pch_25 numerical model unavailable. No foundry identity, voltage rating or numerical defaults supplied.")
+                        simulation_limitation=limitation)
     try:
         metadata["source_parse_policy"] = source_parse_policy(metadata)
         metadata["source_parse_policy_sha256"] = source_parse_policy_sha256(metadata)
@@ -738,6 +768,42 @@ def prepare_comparator_supplement(pairs_dir, output_dir, *, descriptor=None):
             "source_repo": manifest["source_repo"], "source_commit": manifest["commit"],
             "meaning": "Supplemental structural preparation only; strict-source blocked and original numerical model unavailable.",
             "summary": dict(Counter(x["input_status"] for x in items)), "unexpected_failures": [], "pairs": items}
+
+
+def prepare_gate_driver_supplement(pairs_dir, output_dir, *, descriptor=None):
+    """Prepare only the source-bound gate-driver structural supplement.
+
+    Official MockPDK type evidence is explicitly adopted, image corroborated,
+    and never claimed as the original source's technology/model binding.
+    """
+    pairs_dir, output_dir = Path(pairs_dir), Path(output_dir)
+    descriptor = _supplemental_descriptor(
+        GATE_DRIVER_SUPPLEMENT, descriptor if descriptor is not None else
+        json.loads(GATE_DRIVER_DESCRIPTOR.read_text()))
+    manifest = json.loads((pairs_dir / "manifest.json").read_text(encoding="utf-8-sig"))
+    selected = [r for r in manifest["pairs"] if r["id"] in descriptor["approved_sources"]]
+    if len(selected) != 1 or {r["id"] for r in selected} != set(descriptor["approved_sources"]):
+        raise InputPreparationError("the exact approved gate-driver source record must be available")
+    output_dir.mkdir(parents=True, exist_ok=True)
+    descriptor_path = output_dir / "schema.json"
+    descriptor_path.write_text(json.dumps(descriptor, indent=2) + "\n", encoding="utf-8")
+    context = {"profile": GATE_DRIVER_SUPPLEMENT, "descriptor_path": str(descriptor_path.resolve()),
+               "authority_image_path": str((pairs_dir / descriptor["authority_image"]["relative_path"]).resolve()),
+               "authority_root": str(pairs_dir.resolve()), "authority": descriptor["authority"]}
+    record = selected[0]
+    strict = prepare_pair(pairs_dir / record["id"], record, output_dir / "strict_source")
+    if strict["input_status"] != "blocked":
+        raise InputPreparationError("gate-driver strict source profile unexpectedly no longer blocked")
+    item = prepare_pair(pairs_dir / record["id"], record, output_dir / "prepared", registry_context=context)
+    item.update(strict_source_input_status=strict["input_status"], strict_source_record=strict)
+    item["official_match_notes"] += [
+        "Official-MockPDK-schema-supported, image-corroborated structural supplement only; "
+        "strict source remains blocked. Unlabelled image has ambiguous lower-stack name assignment. "
+        "No recovered original PDK binding, full named-image pin proof or numerical validation."]
+    return {"schema": SCHEMA, "preparation_profile": GATE_DRIVER_SUPPLEMENT,
+            "source_repo": manifest["source_repo"], "source_commit": manifest["commit"],
+            "meaning": "Explicitly adopted structural context; original library binding and numerical model unavailable.",
+            "summary": {item["input_status"]: 1}, "unexpected_failures": [], "pairs": [item]}
 
 
 def prepare_all(pairs_dir, output_dir, *, context_dir=None, manifest_path=None):

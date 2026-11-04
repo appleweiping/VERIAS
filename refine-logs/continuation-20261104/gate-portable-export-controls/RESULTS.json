@@ -1,0 +1,97 @@
+{
+  "scope": "Exact cache-free regular-file package copy; actual staged Git-export inclusion is root preflight",
+  "original_package_unchanged": true,
+  "package": "/workspace/n2s-cloud/continuation/root-staged-gate-checkpoint-01/export/results/gate_driver_review_20261104",
+  "manifest_sha256": "058220fdf5098d7e1049e2bc7d065845162379018725504ff4a6b0e6e0bcae64",
+  "cases": [
+    {
+      "case": "clean_export",
+      "command": [
+        "/opt/codex/runtimes/codex-primary-runtime/dependencies/python/bin/python",
+        "-B",
+        "/workspace/n2s-cloud/continuation/root-staged-gate-portable-controls-01/cache-free-export/verify_package.py"
+      ],
+      "returncode": 0,
+      "expected_success": true,
+      "expected_error": null
+    },
+    {
+      "case": "benign_cache",
+      "command": [
+        "/opt/codex/runtimes/codex-primary-runtime/dependencies/python/bin/python",
+        "-B",
+        "/workspace/n2s-cloud/continuation/root-staged-gate-portable-controls-01/cache-free-export/verify_package.py"
+      ],
+      "returncode": 0,
+      "expected_success": true,
+      "expected_error": null
+    },
+    {
+      "case": "unlisted_evidence",
+      "command": [
+        "/opt/codex/runtimes/codex-primary-runtime/dependencies/python/bin/python",
+        "-B",
+        "/workspace/n2s-cloud/continuation/root-staged-gate-portable-controls-01/cache-free-export/verify_package.py"
+      ],
+      "returncode": 1,
+      "expected_success": false,
+      "expected_error": "unlisted-evidence.json"
+    },
+    {
+      "case": "tampered_actual_archive",
+      "command": [
+        "/opt/codex/runtimes/codex-primary-runtime/dependencies/python/bin/python",
+        "-B",
+        "/workspace/n2s-cloud/continuation/root-staged-gate-portable-controls-01/cache-free-export/verify_package.py"
+      ],
+      "returncode": 1,
+      "expected_success": false,
+      "expected_error": "Delivery hash mismatch: accepted_and_native_controls.tar.gz"
+    },
+    {
+      "case": "missing_actual_archive",
+      "command": [
+        "/opt/codex/runtimes/codex-primary-runtime/dependencies/python/bin/python",
+        "-B",
+        "/workspace/n2s-cloud/continuation/root-staged-gate-portable-controls-01/cache-free-export/verify_package.py"
+      ],
+      "returncode": 1,
+      "expected_success": false,
+      "expected_error": "accepted_and_native_controls.tar.gz"
+    },
+    {
+      "case": "manifest_expects_cache",
+      "command": [
+        "/opt/codex/runtimes/codex-primary-runtime/dependencies/python/bin/python",
+        "-B",
+        "/workspace/n2s-cloud/continuation/root-staged-gate-portable-controls-01/cache-free-export/verify_package.py"
+      ],
+      "returncode": 1,
+      "expected_success": false,
+      "expected_error": "Delivery manifest expects runtime cache"
+    },
+    {
+      "case": "symlink",
+      "command": [
+        "/opt/codex/runtimes/codex-primary-runtime/dependencies/python/bin/python",
+        "-B",
+        "/workspace/n2s-cloud/continuation/root-staged-gate-portable-controls-01/cache-free-export/verify_package.py"
+      ],
+      "returncode": 1,
+      "expected_success": false,
+      "expected_error": "Symlink delivery path"
+    },
+    {
+      "case": "restored_export",
+      "command": [
+        "/opt/codex/runtimes/codex-primary-runtime/dependencies/python/bin/python",
+        "-B",
+        "/workspace/n2s-cloud/continuation/root-staged-gate-portable-controls-01/cache-free-export/verify_package.py"
+      ],
+      "returncode": 0,
+      "expected_success": true,
+      "expected_error": null
+    }
+  ],
+  "all_expected_outcomes_observed": true
+}

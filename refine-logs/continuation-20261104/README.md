@@ -8,10 +8,10 @@ Main and Claude branch refs are preserved. Paper writing is paused.
 
 ## Current review delivery
 
-- [134-page PPT](../../results/align_review_20261104/ALIGN_55_Review.pptx) and
+- [136-page PPT](../../results/align_review_20261104/ALIGN_55_Review.pptx) and
   [PDF](../../results/align_review_20261104/ALIGN_55_Review.pdf):55 three-column
   comparisons,12 source continuations,2 partial core/context views,24 child pages,
-  40 enlarged details and1 separate synthetic PDK witness.
+  42 enlarged details and1 separate synthetic PDK witness.
 - [55-case package](../../results/align_review_20261104/README.md):original raw
   source, normalized source, saved editable drawing, official reference, actual
   native artifacts, per-case statuses, provenance and relative reproduction helpers.
@@ -29,23 +29,30 @@ These55 records are not55 independent topologies. See the
 
 ## Acceptance and limits
 
-Strict preparation admits47 records and blocks8. Two blocked comparator records
-have explicitly separate, image-supported supplemental source profiles; this does
-not change strict admission. The final package contains49 selected artifacts:
-43 flat native structural passes,3 original-source hierarchy passes,2 supplemental
-comparator passes, and1 matched drawing with unresolved external native context.
-Six records have no admitted generated artifact. Original-model numerical validation
-is unavailable for these ALIGN cases. Structural, image and numerical verdicts
-remain distinct.
+Strict preparation admits47 records and blocks8. Three blocked records have
+explicitly separate supplemental source profiles: two image-supported comparators
+and one official-MockPDK-schema-supported, image-corroborated gate-driver. This
+does not change strict admission or establish original library bindings. The
+final package contains50 selected artifacts:43 flat native structural passes,
+3 original-source hierarchy passes,3 supplemental passes, and1 matched drawing
+with unresolved external native context. Five records have no admitted generated
+artifact. Original-model numerical validation is unavailable for these ALIGN cases.
+Structural, image and numerical verdicts remain distinct.
 
-The6 source blockers are charge pump, gate-driver DLDO, RF bandpass, LNA, mixer
-and oscillator: their primitive roles or definitions are not sufficiently bound.
-The additional ASAP7 case preserves the actual original include, whose r1p3 binding
-is unresolved. A public r1p7 same-name candidate exists, but it is not an established
-replacement; the earlier ngspice41 trial also rejected its level72/version107 model.
-See [the disposition](ASAP7_INCLUDE_DISPOSITION.md) and
-[open-PDK source audit](OPEN_PDK_SOURCE_AUDIT.md). No guessed PDK or omitted include
-is used to turn a block into a pass.
+At the gate-driver checkpoint, charge pump, RF bandpass, LNA, mixer and oscillator
+still have no admitted drawing. Further review found a finite image-supported
+charge-pump structural supplement worth implementing. The four RF cases retain
+unbound multiterminal primitive roles or geometry semantics.
+The gate-driver supplement preserves10 devices/40 ordered roles and all source
+parameters, including M4/M6 lr/wr/nr. Its unlabelled official image leaves lower-stack
+instance assignments ambiguous; it is not full named-image pin proof. The additional
+ASAP7 case preserves the actual original include, whose r1p3 binding is unresolved.
+A public r1p7 same-name candidate exists, but it is not an established replacement;
+the ngspice41 trial rejected its level72/version107 model. See
+[the disposition](ASAP7_INCLUDE_DISPOSITION.md),
+[open-PDK source audit](OPEN_PDK_SOURCE_AUDIT.md) and
+[gate-driver evidence](../../results/gate_driver_review_20261104/README.md).
+No guessed PDK or omitted include is used to turn a block into a pass.
 
 The SC source hierarchy preserves32 devices/108 ordered roles; the clock hierarchy
 preserves28/112; the complete SC testbench preserves76/254 across14 source pages.
@@ -64,10 +71,10 @@ extraction cannot backfill source pins. The native guard rejects pasted element
 bodies, comment-only pin lists, hidden/hardcoded node substitutions and unsupported
 external context. Four-terminal BJT substrate, physical MOS bulk, unused boundaries,
 source attributes and hierarchical formals are checked explicitly. Rail-pocket and
-long gate-label repairs retain frozen R2 behavior. See the assumption ledger A046–A095
+long gate-label repairs retain frozen R2 behavior. See the assumption ledger A046–A097
 and the linked design/review receipts in this directory.
 
-Final regression05 uses one unchanged source snapshot:
+Historical integration regression05 used one unchanged source snapshot:
 
 | Suite | Result |
 |---|---|
@@ -80,6 +87,19 @@ tests and a fresh complete SC76 saved/native check (76 devices/254 roles); only
 one text anchor changes, with all14 pages' physical pins, body, wires and attributes
 unchanged. The original artifact and regression05 source remain preserved. The
 validation archive separately records this post05 source delta and review.
+
+The gate-driver follow-up adds a bounded, generic body-relative text fallback after
+the existing local text repair. It retains physical device, pin, wire and junction
+geometry, requires all target-caption issues to clear without introducing issues
+elsewhere, and checks the actual serialized drawing before accepting an anchor.
+Its first failed drawing remains archived. The final corrective drawing has zero
+reported severe/warning visual issues and passes actual native extraction of all
+10 physical bulk terminals,10 devices and40 ordered roles. The owner suite passed
+315 checks with no skips, including22 rejected actual mutations. Independent review passed84 checks without skips and reproduced all22 rejected
+actual mutations. Full regression06 passed999 core checks (7 skips,1 historical
+XPASS) and1629 extended checks (30 skips), with zero failures/errors and no
+source changes during execution. Raw evidence is in the separate gate-driver package.
+Test scopes overlap and must not be summed as unique tests.
 
 The whole historical collection was also audited; its retired proposal contracts,
 missing historical assets and optional baselines are classified separately. Its

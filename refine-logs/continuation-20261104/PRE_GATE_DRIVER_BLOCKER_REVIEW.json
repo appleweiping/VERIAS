@@ -1,0 +1,1266 @@
+{
+  "schema": "n2s.post-reconnect-remaining-blocker-audit.v1",
+  "at_utc": "2026-11-04T19:29:10.926198+00:00",
+  "scope": "Read-only local evidence re-audit; no source/test/artifact/status changes, network fetch, parser/native/numeric campaign or new blind sample",
+  "source_revision": "57dad6c072b001481aea057f120eed857d13c0f8",
+  "repo_status_before": "",
+  "repo_status_after": "",
+  "case_index": {
+    "file": "/workspace/Netlist2Schematic/results/align_review_20261104/CASE_INDEX.json",
+    "sha256": "f00096a4c693e2548e278d857df9a4390f6a003a8b7e3aa529d680c89b9a1d42",
+    "bytes": 1066980
+  },
+  "summary": {
+    "source_admission": {
+      "parsed": 47,
+      "blocked": 8
+    },
+    "raw_strict_summary": {
+      "passed": 46,
+      "failed": 1,
+      "blocked": 8
+    },
+    "native_passed": 48,
+    "native_external_context_blocked": 1,
+    "pending_final_selected_artifact": 0,
+    "source_blocked_no_generated_artifact": 6
+  },
+  "conclusion": {
+    "newly_missed_original_binding_or_compatible_library_found": false,
+    "safe_automatic_producer_fix_proven": false,
+    "explicit_structural_supplement_opportunity": "Gate-driver pch_hvt is strongest bounded candidate; previously documented official type evidence, not newly recovered original binding. Charge-pump needs independent additional MIM schema/trace.",
+    "strict_source_status_changes": false,
+    "global_model_unavailability_claim": false
+  },
+  "official_declaration_recheck": {
+    "source_manifest": {
+      "file": "/workspace/n2s-cloud/remaining-primitives-sources/sources.json",
+      "sha256": "1d1a9d2bb120932f6346718578d3d14a8e4f3b7bb760578c8c38dcac14b38562",
+      "bytes": 129926
+    },
+    "commit": "8d3cc2e9aa5511315203eb5cbfd00d2c88fdbd18",
+    "files_reopened_and_sha256_gitblob_verified": 286,
+    "bytes": 1156582,
+    "declaration_hits": {
+      "pch_hvt": [
+        {
+          "file": "pdks/Bulk45nm_Mock_PDK/models.sp",
+          "line": 23,
+          "text": ".model PCH_HVT pmos l=1 w=1 nf=1 m=1  stack=1 parallel=1"
+        },
+        {
+          "file": "pdks/Bulk65nm_Mock_PDK/models.sp",
+          "line": 25,
+          "text": ".model PCH_HVT pmos l=1 w=1 nf=1 m=1  stack=1 parallel=1"
+        },
+        {
+          "file": "pdks/FinFET14nm_Mock_PDK/models.sp",
+          "line": 23,
+          "text": ".model PCH_HVT pmos l=1 w=1 nf=1 m=1  stack=1 parallel=1"
+        },
+        {
+          "file": "tests/files/models.sp",
+          "line": 23,
+          "text": ".model PCH_HVT pmos l=1 w=1 nf=1 m=1  stack=1 parallel=1"
+        },
+        {
+          "file": "benchmarks/testbenches/buffer/tb.sp",
+          "line": 28,
+          "text": ".model PCH_HVT pmos l=1 w=1 nf=1 m=1  stack=1 parallel=1"
+        },
+        {
+          "file": "benchmarks/testbenches/current_mirror_ota/tb.sp",
+          "line": 28,
+          "text": ".model PCH_HVT pmos l=1 w=1 nf=1 m=1  stack=1 parallel=1 vt0=-0.1"
+        },
+        {
+          "file": "benchmarks/testbenches/five_transistor_ota/tb.sp",
+          "line": 28,
+          "text": ".model PCH_HVT pmos l=1 w=1 nf=1 m=1  stack=1 parallel=1 vt0=-0.1"
+        },
+        {
+          "file": "benchmarks/testbenches/high_speed_comparator/tb.sp",
+          "line": 28,
+          "text": ".model PCH_HVT pmos l=1 w=1 nf=1 m=1  stack=1 parallel=1"
+        },
+        {
+          "file": "benchmarks/testbenches/switched_capacitor_filter/tb.sp",
+          "line": 28,
+          "text": ".model PCH_HVT pmos l=1 w=1 nf=1 m=1  stack=1 parallel=1"
+        },
+        {
+          "file": "benchmarks/testbenches/variable_gain_amplifier/tb.sp",
+          "line": 28,
+          "text": ".model PCH_HVT pmos l=1 w=1 nf=1 m=1  stack=1 parallel=1"
+        }
+      ],
+      "nch_hvt": [
+        {
+          "file": "pdks/Bulk45nm_Mock_PDK/models.sp",
+          "line": 24,
+          "text": ".model NCH_HVT nmos l=1 w=1 nf=1 m=1  stack=1 parallel=1"
+        },
+        {
+          "file": "pdks/Bulk65nm_Mock_PDK/models.sp",
+          "line": 26,
+          "text": ".model NCH_HVT nmos l=1 w=1 nf=1 m=1  stack=1 parallel=1"
+        },
+        {
+          "file": "pdks/FinFET14nm_Mock_PDK/models.sp",
+          "line": 24,
+          "text": ".model NCH_HVT nmos l=1 w=1 nf=1 m=1  stack=1 parallel=1"
+        },
+        {
+          "file": "tests/files/models.sp",
+          "line": 24,
+          "text": ".model NCH_HVT nmos l=1 w=1 nf=1 m=1  stack=1 parallel=1"
+        },
+        {
+          "file": "benchmarks/testbenches/buffer/tb.sp",
+          "line": 29,
+          "text": ".model NCH_HVT nmos l=1 w=1 nf=1 m=1  stack=1 parallel=1"
+        },
+        {
+          "file": "benchmarks/testbenches/current_mirror_ota/tb.sp",
+          "line": 29,
+          "text": ".model NCH_HVT nmos l=1 w=1 nf=1 m=1  stack=1 parallel=1 vt0=0.1"
+        },
+        {
+          "file": "benchmarks/testbenches/five_transistor_ota/tb.sp",
+          "line": 29,
+          "text": ".model NCH_HVT nmos l=1 w=1 nf=1 m=1  stack=1 parallel=1 vt0=0.1"
+        },
+        {
+          "file": "benchmarks/testbenches/high_speed_comparator/tb.sp",
+          "line": 29,
+          "text": ".model NCH_HVT nmos l=1 w=1 nf=1 m=1  stack=1 parallel=1"
+        },
+        {
+          "file": "benchmarks/testbenches/switched_capacitor_filter/tb.sp",
+          "line": 29,
+          "text": ".model NCH_HVT nmos l=1 w=1 nf=1 m=1  stack=1 parallel=1"
+        },
+        {
+          "file": "benchmarks/testbenches/variable_gain_amplifier/tb.sp",
+          "line": 29,
+          "text": ".model NCH_HVT nmos l=1 w=1 nf=1 m=1  stack=1 parallel=1"
+        }
+      ],
+      "pch_25": [],
+      "resistor": [
+        {
+          "file": "pdks/Bulk45nm_Mock_PDK/models.sp",
+          "line": 7,
+          "text": ".model resistor res r=1"
+        },
+        {
+          "file": "pdks/Bulk65nm_Mock_PDK/models.sp",
+          "line": 9,
+          "text": ".model resistor res r=1"
+        },
+        {
+          "file": "pdks/FinFET14nm_Mock_PDK/models.sp",
+          "line": 7,
+          "text": ".model resistor res r=1"
+        },
+        {
+          "file": "tests/files/models.sp",
+          "line": 7,
+          "text": ".model resistor res r=1"
+        },
+        {
+          "file": "benchmarks/testbenches/buffer/tb.sp",
+          "line": 12,
+          "text": ".model resistor res r=1"
+        },
+        {
+          "file": "benchmarks/testbenches/current_mirror_ota/tb.sp",
+          "line": 12,
+          "text": ".model resistor res r=1"
+        },
+        {
+          "file": "benchmarks/testbenches/five_transistor_ota/tb.sp",
+          "line": 12,
+          "text": ".model resistor res r=1"
+        },
+        {
+          "file": "benchmarks/testbenches/high_speed_comparator/tb.sp",
+          "line": 12,
+          "text": ".model resistor res r=1"
+        },
+        {
+          "file": "benchmarks/testbenches/switched_capacitor_filter/tb.sp",
+          "line": 12,
+          "text": ".model resistor res r=1"
+        },
+        {
+          "file": "benchmarks/testbenches/variable_gain_amplifier/tb.sp",
+          "line": 12,
+          "text": ".model resistor res r=1"
+        }
+      ],
+      "mimcap": [],
+      "moscap": [],
+      "moscap_rf_nw": [],
+      "ind": []
+    },
+    "scope_limit": "286 previously fetched official text files, including all141 non-Unsized model/netlist decks and relevant Python/JSON definitions. Not a fresh network/worldwide absence proof; no complete scan of every Unsized generated fragment.",
+    "key_chain_refs": [
+      "pdks/Bulk65nm_Mock_PDK/models.sp:9,25-26",
+      "align/schema/library.py:32,47,74-75,86-87",
+      "align/schema/model.py:55-65",
+      "align/compiler/read_library.py:15-29"
+    ]
+  },
+  "cases": [
+    {
+      "id": "cdb_pm_gate_driver_dldo",
+      "current_status": "source_blocked_no_generated_artifact",
+      "generated": null,
+      "native_status": "not_run",
+      "classification": "original_binding_missing_but_explicit_structural_supplement_feasible",
+      "missing": [
+        "Source-authorized pch_hvt model/type binding; original file has no model/subckt declaration or include selecting a library.",
+        "Original numerical HVT model and executable bench/operating conditions remain a separate missing obligation."
+      ],
+      "available": [
+        "Official Bulk65nm_Mock_PDK/models.sp:25 defines PCH_HVT as PMOS; library.py:47 supplies D/G/S/B and model.py:55-65 inheritance. Other MockPDKs share this spelling, so it does not uniquely identify an original technology.",
+        "Actual Schematic.PNG shows shared-input PMOS inverter branch with distinct physical gate/drain and source/body tie; reviewed as corroboration, not a whole named-image pin proof."
+      ],
+      "unblock": "Strict original admission needs an authoritative original declaration/binding. Alternatively, a separately reviewed source-hash-scoped structural-only profile may supply pch_hvt=(pmos,D,G,S,B), preserve original literal model, attributes and actual nodes, add no mock defaults, and require saved/native positives plus mutations. That is an explicit new context, not an automatic bug fix or original-PDK simulation.",
+      "producer_bug_supported": false,
+      "bounded_supplement_candidate": true,
+      "actual_source_unknown_master_arities": [
+        {
+          "master": "pch_hvt",
+          "nodes": 4,
+          "statements_in_source_definitions": 1
+        }
+      ],
+      "original_files": [
+        {
+          "file": "/workspace/Netlist2Schematic/results/align_review_20261104/inputs/cdb_pm_gate_driver_dldo/Netlist.txt",
+          "sha256": "4622b6bbbb02d259ac2cead20bf5b6b6bdc5ad7eeec62a37206d1ef47c27e07d",
+          "bytes": 885
+        }
+      ],
+      "actual_line_witnesses": [
+        {
+          "file": "inputs/cdb_pm_gate_driver_dldo/Netlist.txt",
+          "line": 20,
+          "text": "M5 (Dout Din Vdd Vdd) pch_hvt l=60n w=120.0n m=5 nf=1 "
+        }
+      ],
+      "existing_strict_diagnostic": "unresolved flat primitive/subcircuit: M5: master Canon(kind='id', text='pch_hvt', value=None, scope=None, dialect='spectre'), pins {'p0': 'Dout', 'p1': 'Din', 'p2': 'Vdd', 'p3': 'Vdd'}"
+    },
+    {
+      "id": "cdb_pm_charge_pump",
+      "current_status": "source_blocked_no_generated_artifact",
+      "generated": null,
+      "native_status": "not_run",
+      "classification": "hvt_partial_evidence_plus_unresolved_mimcap_schema",
+      "missing": [
+        "Ordered/model semantics for the exact 2-terminal mimcap used by C0/C1/C3/C4/C5 and its lt/wt/mimflag/mf/mismatchflag attributes.",
+        "Original pch_hvt/nch_hvt source-library binding and all original numerical model definitions."
+      ],
+      "available": [
+        "Official MockPDK HVT types exist, but source selects none.",
+        "Actual Schematic.PNG shows five named two-terminal capacitor glyphs and M4/M9, making an explicit image-supported structural supplement a future review candidate. No image value or model declaration supplies capacitance from geometry."
+      ],
+      "unblock": "Recover the original 2-terminal mimcap definition plus HVT binding, or separately adjudicate all seven unknown instances under a named structural-only schema with faithful model/parameter/native preservation. Do not reuse that 2-terminal context for RF 3-terminal mimcap; numerical C still requires real model geometry semantics.",
+      "producer_bug_supported": false,
+      "bounded_supplement_candidate": "partial; more schema/image adjudication required",
+      "actual_source_unknown_master_arities": [
+        {
+          "master": "mimcap",
+          "nodes": 2,
+          "statements_in_source_definitions": 5
+        },
+        {
+          "master": "pch_hvt",
+          "nodes": 4,
+          "statements_in_source_definitions": 1
+        },
+        {
+          "master": "nch_hvt",
+          "nodes": 4,
+          "statements_in_source_definitions": 1
+        }
+      ],
+      "original_files": [
+        {
+          "file": "/workspace/Netlist2Schematic/results/align_review_20261104/inputs/cdb_pm_charge_pump/Netlist",
+          "sha256": "8320abfea2feb2574c29c19a07ddbf72083c73025f79c512ad67f5670bad0dc7",
+          "bytes": 2801
+        }
+      ],
+      "actual_line_witnesses": [
+        {
+          "file": "inputs/cdb_pm_charge_pump/Netlist",
+          "line": 59,
+          "text": "C3 (VDD VSTEPD) mimcap lt=5u wt=5u mimflag=3 mf=1 mismatchflag=0"
+        },
+        {
+          "file": "inputs/cdb_pm_charge_pump/Netlist",
+          "line": 60,
+          "text": "C1 (GND VSTEPU) mimcap lt=5u wt=5u mimflag=3 mf=1 mismatchflag=0"
+        },
+        {
+          "file": "inputs/cdb_pm_charge_pump/Netlist",
+          "line": 61,
+          "text": "C4 (GND net058) mimcap lt=5u wt=5u mimflag=3 mf=1 mismatchflag=0"
+        },
+        {
+          "file": "inputs/cdb_pm_charge_pump/Netlist",
+          "line": 62,
+          "text": "C5 (VDD net027) mimcap lt=5u wt=5u mimflag=3 mf=1 mismatchflag=0"
+        },
+        {
+          "file": "inputs/cdb_pm_charge_pump/Netlist",
+          "line": 63,
+          "text": "C0 (GND VCTL) mimcap lt=40u wt=40u mimflag=3 mf=1 mismatchflag=0"
+        },
+        {
+          "file": "inputs/cdb_pm_charge_pump/Netlist",
+          "line": 67,
+          "text": "M4 (VCTL VPULSEU net27 VDD) pch_hvt l=60n w=400n m=1 nf=1 "
+        },
+        {
+          "file": "inputs/cdb_pm_charge_pump/Netlist",
+          "line": 68,
+          "text": "M9 (VCTL VPULSED net026 GND) nch_hvt l=60n w=200n m=1 nf=1 "
+        }
+      ],
+      "existing_strict_diagnostic": "7 problem(s) flattening cdb_pm_charge_pump:\n  /workspace/n2s-cloud/round7/strict-input-preparation-55-final/cdb_pm_charge_pump.sp:59: C3: subckt 'mimcap' is not defined (flatten; allow_blackbox=True keeps it as a black box)\n  /workspace/n2s-cloud/round7/strict-input-preparation-55-final/cdb_pm_charge_pump.sp:60: C1: subckt 'mimcap' is not defined (flatten; allow_blackbox=True keeps it as a black box)\n  /workspace/n2s-cloud/round7/strict-input-preparation-55-final/cdb_pm_charge_pump.sp:61: C4: subckt 'mimcap' is not defined (flatten; allow_blackbox=True keeps it as a black box)\n  /workspace/n2s-cloud/round7/strict-input-preparation-55-final/cdb_pm_charge_pump.sp:62: C5: subckt 'mimcap' is not defined (flatten; allow_blackbox=True keeps it as a black box)\n  /workspace/n2s-cloud/round7/strict-input-preparation-55-final/cdb_pm_charge_pump.sp:63: C0: subckt 'mimcap' is not defined (flatten; allow_blackbox=True keeps it as a black box)\n  /workspace/n2s-cloud/round7/strict-input-preparation-55-final/cdb_pm_charge_pump.sp:67: M4: subckt 'pch_hvt' is not defined (flatten; allow_blackbox=True keeps it as a black box)\n  /workspace/n2s-cloud/round7/strict-input-preparation-55-final/cdb_pm_charge_pump.sp:68: M9: subckt 'nch_hvt' is not defined (flatten; allow_blackbox=True keeps it as a black box)"
+    },
+    {
+      "id": "cdb_rf_bandpass_filter",
+      "current_status": "source_blocked_no_generated_artifact",
+      "generated": null,
+      "native_status": "not_run",
+      "classification": "external_multi_terminal_primitive_definitions_missing",
+      "missing": [
+        "Exact 3-terminal resistor, mimcap and moscap ordered-role/interface declarations and geometry parameter meanings.",
+        "Real model library replacing the bench MODEL_PATH placeholder."
+      ],
+      "available": [
+        "Official ordinary RES and IND are two-terminal; CAP_MIM_wt32_lt32 is a different exact model name and two-terminal.",
+        "Original bank subcircuits are present; their child primitive calls remain unresolved, so flattening the bank cannot supply the missing external schemas."
+      ],
+      "unblock": "Authoritative original library/symbol declarations for each exact master/arity with parameter semantics and provenance; then preserve all source terminals and verify actual export. Numeric reproduction additionally needs actual models and complete compatible bench dependencies; BPF_TB.scs also references ./IdealDAC.va.",
+      "producer_bug_supported": false,
+      "bounded_supplement_candidate": false,
+      "actual_source_unknown_master_arities": [
+        {
+          "master": "resistor",
+          "nodes": 3,
+          "statements_in_source_definitions": 4
+        },
+        {
+          "master": "mimcap",
+          "nodes": 3,
+          "statements_in_source_definitions": 4
+        },
+        {
+          "master": "moscap",
+          "nodes": 3,
+          "statements_in_source_definitions": 2
+        }
+      ],
+      "original_files": [
+        {
+          "file": "/workspace/Netlist2Schematic/results/align_review_20261104/inputs/cdb_rf_bandpass_filter/BPF6_10G_2BITS.sp",
+          "sha256": "aecd29d38185ad9117d670747e2288f381f4d5989d2c0e8baa10e0e8764212ae",
+          "bytes": 3828
+        },
+        {
+          "file": "/workspace/Netlist2Schematic/results/align_review_20261104/inputs/cdb_rf_bandpass_filter/BPF_TB.scs",
+          "sha256": "91e86d0d5cdc8e5f7675bcd9b2a00d4f451f5e4a9bf886c561e13a3e7fda4a6f",
+          "bytes": 10939
+        }
+      ],
+      "actual_line_witnesses": [
+        {
+          "file": "inputs/cdb_rf_bandpass_filter/BPF6_10G_2BITS.sp",
+          "line": 20,
+          "text": "xr4 t2 net05 vss resistor l=8e-6 w=500e-9 m=1 "
+        },
+        {
+          "file": "inputs/cdb_rf_bandpass_filter/BPF6_10G_2BITS.sp",
+          "line": 21,
+          "text": "xr2 net06 net05 vss resistor l=8e-6 w=500e-9 m=1 "
+        },
+        {
+          "file": "inputs/cdb_rf_bandpass_filter/BPF6_10G_2BITS.sp",
+          "line": 22,
+          "text": "xr1 net06 net6 vss resistor l=8e-6 w=500e-9 m=1 "
+        },
+        {
+          "file": "inputs/cdb_rf_bandpass_filter/BPF6_10G_2BITS.sp",
+          "line": 23,
+          "text": "xr0 t1 net6 vss resistor l=8e-6 w=500e-9 m=1 "
+        },
+        {
+          "file": "inputs/cdb_rf_bandpass_filter/BPF6_10G_2BITS.sp",
+          "line": 31,
+          "text": "xc3 right net3 vss mimcap lt=9e-6 wt=9e-6 lay=7 m=2 "
+        },
+        {
+          "file": "inputs/cdb_rf_bandpass_filter/BPF6_10G_2BITS.sp",
+          "line": 32,
+          "text": "xc2 left net1 vss mimcap lt=9e-6 wt=9e-6 lay=7 m=2 "
+        },
+        {
+          "file": "inputs/cdb_rf_bandpass_filter/BPF6_10G_2BITS.sp",
+          "line": 33,
+          "text": "xc1 right net4 vss mimcap lt=9e-6 wt=9e-6 lay=7 m=1 "
+        },
+        {
+          "file": "inputs/cdb_rf_bandpass_filter/BPF6_10G_2BITS.sp",
+          "line": 34,
+          "text": "xc0 left net2 vss mimcap lt=9e-6 wt=9e-6 lay=7 m=1 "
+        },
+        {
+          "file": "inputs/cdb_rf_bandpass_filter/BPF6_10G_2BITS.sp",
+          "line": 79,
+          "text": "xc4 outm vtune vss moscap wr=2e-6 lr=500e-9 br=4 gr=4 m=1"
+        },
+        {
+          "file": "inputs/cdb_rf_bandpass_filter/BPF6_10G_2BITS.sp",
+          "line": 80,
+          "text": "xc0 outp vtune vss moscap wr=2e-6 lr=500e-9 br=4 gr=4 m=1"
+        },
+        {
+          "file": "inputs/cdb_rf_bandpass_filter/BPF_TB.scs",
+          "line": 11,
+          "text": "// INCLUDE YOUR MODEL PATH HERE"
+        },
+        {
+          "file": "inputs/cdb_rf_bandpass_filter/BPF_TB.scs",
+          "line": 12,
+          "text": "include \"MODEL_PATH\""
+        },
+        {
+          "file": "inputs/cdb_rf_bandpass_filter/BPF_TB.scs",
+          "line": 30,
+          "text": "    C3 (RIGHT net3 VSS) mimcap lt=9u wt=9u lay=7 m=2   \\"
+        },
+        {
+          "file": "inputs/cdb_rf_bandpass_filter/BPF_TB.scs",
+          "line": 32,
+          "text": "    C2 (LEFT net1 VSS) mimcap lt=9u wt=9u lay=7 m=2   \\"
+        },
+        {
+          "file": "inputs/cdb_rf_bandpass_filter/BPF_TB.scs",
+          "line": 34,
+          "text": "    C1 (RIGHT net4 VSS) mimcap lt=9u wt=9u lay=7 m=1   \\"
+        },
+        {
+          "file": "inputs/cdb_rf_bandpass_filter/BPF_TB.scs",
+          "line": 36,
+          "text": "    C0 (LEFT net2 VSS) mimcap lt=9u wt=9u lay=7 m=1   \\"
+        },
+        {
+          "file": "inputs/cdb_rf_bandpass_filter/BPF_TB.scs",
+          "line": 86,
+          "text": "    C4 (OUTM VTUNE VSS) MOSCAP wr=2u lr=500n br=4 gr=4 m=1"
+        },
+        {
+          "file": "inputs/cdb_rf_bandpass_filter/BPF_TB.scs",
+          "line": 87,
+          "text": "    C0 (OUTP VTUNE VSS) MOSCAP wr=2u lr=500n br=4 gr=4 m=1"
+        },
+        {
+          "file": "inputs/cdb_rf_bandpass_filter/BPF_TB.scs",
+          "line": 149,
+          "text": "    C0 (IN net7 VSS) mimcap lt=40u wt=10u lay=7 m=1   \\"
+        },
+        {
+          "file": "inputs/cdb_rf_bandpass_filter/BPF_TB.scs",
+          "line": 151,
+          "text": "    C1 (net023 net11 VSS) mimcap lt=40u wt=10u lay=7 m=1 \\"
+        },
+        {
+          "file": "inputs/cdb_rf_bandpass_filter/BPF_TB.scs",
+          "line": 162,
+          "text": "    C4 (OUTM VTUNE VSS) MOSCAP wr=2u lr=500n br=4 gr=4 m=1"
+        },
+        {
+          "file": "inputs/cdb_rf_bandpass_filter/BPF_TB.scs",
+          "line": 163,
+          "text": "    C0 (OUTP VTUNE VSS) MOSCAP wr=2u lr=500n br=4 gr=4 m=1"
+        },
+        {
+          "file": "inputs/cdb_rf_bandpass_filter/BPF_TB.scs",
+          "line": 179,
+          "text": "    C2 (IN net3 VSS) mimcap lt=20u wt=20u lay=7 m=1   \\"
+        },
+        {
+          "file": "inputs/cdb_rf_bandpass_filter/BPF_TB.scs",
+          "line": 254,
+          "text": "ahdl_include \"./IdealDAC.va\""
+        }
+      ],
+      "existing_strict_diagnostic": "23 problem(s) flattening cdb_rf_bandpass_filter:\n  /workspace/n2s-cloud/round7/strict-input-preparation-55-final/cdb_rf_bandpass_filter.sp:75: xc4: subckt 'moscap' is not defined (flatten; allow_blackbox=True keeps it as a black box)\n  /workspace/n2s-cloud/round7/strict-input-preparation-55-final/cdb_rf_bandpass_filter.sp:76: xc0: subckt 'moscap' is not defined (flatten; allow_blackbox=True keeps it as a black box)\n  /workspace/n2s-cloud/round7/strict-input-preparation-55-final/cdb_rf_bandpass_filter.sp:27: xi5/xc3: subckt 'mimcap' is not defined (flatten; allow_blackbox=True keeps it as a black box)\n  /workspace/n2s-cloud/round7/strict-input-preparation-55-final/cdb_rf_bandpass_filter.sp:28: xi5/xc2: subckt 'mimcap' is not defined (flatten; allow_blackbox=True keeps it as a black box)\n  /workspace/n2s-cloud/round7/strict-input-preparation-55-final/cdb_rf_bandpass_filter.sp:29: xi5/xc1: subckt 'mimcap' is not defined (flatten; allow_blackbox=True keeps it as a black box)\n  /workspace/n2s-cloud/round7/strict-input-preparation-55-final/cdb_rf_bandpass_filter.sp:30: xi5/xc0: subckt 'mimcap' is not defined (flatten; allow_blackbox=True keeps it as a black box)\n  /workspace/n2s-cloud/round7/strict-input-preparation-55-final/cdb_rf_bandpass_filter.sp:16: xi5/xi16/xr4: subckt 'resistor' is not defined (flatten; allow_blackbox=True keeps it as a black box)\n  /workspace/n2s-cloud/round7/strict-input-preparation-55-final/cdb_rf_bandpass_filter.sp:17: xi5/xi16/xr2: subckt 'resistor' is not defined (flatten; allow_blackbox=True keeps it as a black box)\n  /workspace/n2s-cloud/round7/strict-input-preparation-55-final/cdb_rf_bandpass_filter.sp:18: xi5/xi16/xr1: subckt 'resistor' is not defined (flatten; allow_blackbox=True keeps it as a black box)\n  /workspace/n2s-cloud/round7/strict-input-preparation-55-final/cdb_rf_bandpass_filter.sp:19: xi5/xi16/xr0: subckt 'resistor' is not defined (flatten; allow_blackbox=True keeps it as a black box)\n  /workspace/n2s-cloud/round7/strict-input-preparation-55-final/cdb_rf_bandpass_filter.sp:16: xi5/xi17/xr4: subckt 'resistor' is not defined (flatten; allow_blackbox=True keeps it as a black box)\n  /workspace/n2s-cloud/round7/strict-input-preparation-55-final/cdb_rf_bandpass_filter.sp:17: xi5/xi17/xr2: subckt 'resistor' is not defined (flatten; allow_blackbox=True keeps it as a black box)\n  /workspace/n2s-cloud/round7/strict-input-preparation-55-final/cdb_rf_bandpass_filter.sp:18: xi5/xi17/xr1: subckt 'resistor' is not defined (flatten; allow_blackbox=True keeps it as a black box)\n  /workspace/n2s-cloud/round7/strict-input-preparation-55-final/cdb_rf_bandpass_filter.sp:19: xi5/xi17/xr0: subckt 'resistor' is not defined (flatten; allow_blackbox=True keeps it as a black box)\n  /workspace/n2s-cloud/round7/strict-input-preparation-55-final/cdb_rf_bandpass_filter.sp:16: xi5/xi18/xr4: subckt 'resistor' is not defined (flatten; allow_blackbox=True keeps it as a black box)\n  /workspace/n2s-cloud/round7/strict-input-preparation-55-final/cdb_rf_bandpass_filter.sp:17: xi5/xi18/xr2: subckt 'resistor' is not defined (flatten; allow_blackbox=True keeps it as a black box)\n  /workspace/n2s-cloud/round7/strict-input-preparation-55-final/cdb_rf_bandpass_filter.sp:18: xi5/xi18/xr1: subckt 'resistor' is not defined (flatten; allow_blackbox=True keeps it as a black box)\n  /workspace/n2s-cloud/round7/strict-input-preparation-55-final/cdb_rf_bandpass_filter.sp:19: xi5/xi18/xr0: subckt 'resistor' is not defined (flatten; allow_blackbox=True keeps it as a black box)\n  /workspace/n2s-cloud/round7/strict-input-preparation-55-final/cdb_rf_bandpass_filter.sp:16: xi5/xi19/xr4: subckt 'resistor' is not defined (flatten; allow_blackbox=True keeps it as a black box)\n  /workspace/n2s-cloud/round7/strict-input-preparation-55-final/cdb_rf_bandpass_filter.sp:17: xi5/xi19/xr2: subckt 'resistor' is not defined (flatten; allow_blackbox=True keeps it as a black box)\n  /workspace/n2s-cloud/round7/strict-input-preparation-55-final/cdb_rf_bandpass_filter.sp:18: xi5/xi19/xr1: subckt 'resistor' is not defined (flatten; allow_blackbox=True keeps it as a black box)\n  /workspace/n2s-cloud/round7/strict-input-preparation-55-final/cdb_rf_bandpass_filter.sp:19: xi5/xi19/xr0: subckt 'resistor' is not defined (flatten; allow_blackbox=True keeps it as a black box)\n  /workspace/n2s-cloud/round7/strict-input-preparation-55-final/cdb_rf_bandpass_filter.sp:82: xl4: subckt 'spiral_sym_ct_mu_z' is not defined (flatten; allow_blackbox=True keeps it as a black box)"
+    },
+    {
+      "id": "cdb_rf_lna",
+      "current_status": "source_blocked_no_generated_artifact",
+      "generated": null,
+      "native_status": "not_run",
+      "classification": "external_multi_terminal_primitive_definitions_missing",
+      "missing": [
+        "Exact 3-terminal ind/resistor/mimcap declarations; parser first reports 3-node ind but other missing definitions remain.",
+        "Real original library replacing MODEL_PATH."
+      ],
+      "available": [
+        "Official IND is exactly PLUS/MINUS; a third source node tied vss does not prove substrate role.",
+        "Existing concept-image scope omits extra/body pins and source-follower/output/input-inductor details; prior annotations are not a replacement library."
+      ],
+      "unblock": "Recover exact 3-terminal library/schema and geometry semantics; do not discard third pins or convert geometry into guessed L/R/C. Full numerical reproduction requires model/tool/bench compatibility beyond source interface recovery.",
+      "producer_bug_supported": false,
+      "bounded_supplement_candidate": false,
+      "actual_source_unknown_master_arities": [
+        {
+          "master": "resistor",
+          "nodes": 3,
+          "statements_in_source_definitions": 16
+        },
+        {
+          "master": "mimcap",
+          "nodes": 3,
+          "statements_in_source_definitions": 7
+        },
+        {
+          "master": "ind",
+          "nodes": 3,
+          "statements_in_source_definitions": 3
+        }
+      ],
+      "original_files": [
+        {
+          "file": "/workspace/Netlist2Schematic/results/align_review_20261104/inputs/cdb_rf_lna/LNA_QM.sp",
+          "sha256": "e416b469b72ceebd0d1c605746f1330007e86731eadb5e8b67de725af8b0cf76",
+          "bytes": 2037
+        },
+        {
+          "file": "/workspace/Netlist2Schematic/results/align_review_20261104/inputs/cdb_rf_lna/LNA_TB.scs",
+          "sha256": "4076c64f585b7c2cca794193c7195fd8cd3f0f5ece6e57d1784de4a7b93395cb",
+          "bytes": 2550
+        }
+      ],
+      "actual_line_witnesses": [
+        {
+          "file": "inputs/cdb_rf_lna/LNA_QM.sp",
+          "line": 19,
+          "text": "xr5 net011 vaux vdd resistor l=6e-6 w=500e-9 m=1 "
+        },
+        {
+          "file": "inputs/cdb_rf_lna/LNA_QM.sp",
+          "line": 20,
+          "text": "xr4 net063 sf_bias vdd resistor l=6e-6 w=500e-9 m=1 "
+        },
+        {
+          "file": "inputs/cdb_rf_lna/LNA_QM.sp",
+          "line": 21,
+          "text": "xr10 net0252 vmain vdd resistor l=6e-6 w=500e-9 m=1 "
+        },
+        {
+          "file": "inputs/cdb_rf_lna/LNA_QM.sp",
+          "line": 22,
+          "text": "xr3 net033 sf_bias vdd resistor l=6e-6 w=500e-9 m=1 "
+        },
+        {
+          "file": "inputs/cdb_rf_lna/LNA_QM.sp",
+          "line": 23,
+          "text": "xc12 net0252 vss vss mimcap lt=16e-6 wt=16e-6 m=1 "
+        },
+        {
+          "file": "inputs/cdb_rf_lna/LNA_QM.sp",
+          "line": 24,
+          "text": "xc9 net0252 vss vss mimcap lt=16e-6 wt=16e-6 m=1 "
+        },
+        {
+          "file": "inputs/cdb_rf_lna/LNA_QM.sp",
+          "line": 25,
+          "text": "xc6 outn net063 vdd mimcap lt=20e-6 wt=20e-6 m=1 "
+        },
+        {
+          "file": "inputs/cdb_rf_lna/LNA_QM.sp",
+          "line": 26,
+          "text": "xc43 in_int net011 vdd mimcap lt=16e-6 wt=16e-6 m=1 "
+        },
+        {
+          "file": "inputs/cdb_rf_lna/LNA_QM.sp",
+          "line": 27,
+          "text": "xc5 outp net033 vdd mimcap lt=20e-6 wt=20e-6 m=1 "
+        },
+        {
+          "file": "inputs/cdb_rf_lna/LNA_QM.sp",
+          "line": 28,
+          "text": "xc11 net059 vdd vdd mimcap lt=100e-6 wt=50e-6 m=1 "
+        },
+        {
+          "file": "inputs/cdb_rf_lna/LNA_QM.sp",
+          "line": 29,
+          "text": "xc8 net047 vdd vdd mimcap lt=100e-6 wt=50e-6 m=1 "
+        },
+        {
+          "file": "inputs/cdb_rf_lna/LNA_QM.sp",
+          "line": 34,
+          "text": "xr38 net058 net057 vdd resistor l=24e-6 w=3e-6 m=1 "
+        },
+        {
+          "file": "inputs/cdb_rf_lna/LNA_QM.sp",
+          "line": 35,
+          "text": "xr0 voutp vss vdd resistor l=20e-6 w=1e-6 m=1 "
+        },
+        {
+          "file": "inputs/cdb_rf_lna/LNA_QM.sp",
+          "line": 36,
+          "text": "xr36 net042 net056 vdd resistor l=24e-6 w=3e-6 m=1 "
+        },
+        {
+          "file": "inputs/cdb_rf_lna/LNA_QM.sp",
+          "line": 37,
+          "text": "xr35 net056 net055 vdd resistor l=24e-6 w=3e-6 m=1 "
+        },
+        {
+          "file": "inputs/cdb_rf_lna/LNA_QM.sp",
+          "line": 38,
+          "text": "xr34 net055 net054 vdd resistor l=24e-6 w=3e-6 m=1 "
+        },
+        {
+          "file": "inputs/cdb_rf_lna/LNA_QM.sp",
+          "line": 39,
+          "text": "xr33 net054 net060 vdd resistor l=24e-6 w=3e-6 m=1 "
+        },
+        {
+          "file": "inputs/cdb_rf_lna/LNA_QM.sp",
+          "line": 40,
+          "text": "xr41 outn net032 vdd resistor l=24e-6 w=3e-6 m=1 "
+        },
+        {
+          "file": "inputs/cdb_rf_lna/LNA_QM.sp",
+          "line": 41,
+          "text": "xr32 net060 outp vdd resistor l=24e-6 w=3e-6 m=1 "
+        },
+        {
+          "file": "inputs/cdb_rf_lna/LNA_QM.sp",
+          "line": 42,
+          "text": "xr1 voutn vss vdd resistor l=20e-6 w=1e-6 m=1 "
+        },
+        {
+          "file": "inputs/cdb_rf_lna/LNA_QM.sp",
+          "line": 43,
+          "text": "xr40 net032 vdd vdd resistor l=24e-6 w=3e-6 m=1 "
+        },
+        {
+          "file": "inputs/cdb_rf_lna/LNA_QM.sp",
+          "line": 44,
+          "text": "xr37 net057 net042 vdd resistor l=24e-6 w=3e-6 m=1 "
+        },
+        {
+          "file": "inputs/cdb_rf_lna/LNA_QM.sp",
+          "line": 45,
+          "text": "xr39 vdd net058 vdd resistor l=24e-6 w=3e-6 m=1 "
+        },
+        {
+          "file": "inputs/cdb_rf_lna/LNA_QM.sp",
+          "line": 46,
+          "text": "xl8 net047 outp vss ind w=3e-6 rad=45.5e-6 nr=3.75 "
+        },
+        {
+          "file": "inputs/cdb_rf_lna/LNA_QM.sp",
+          "line": 47,
+          "text": "xl9 net059 outn vss ind w=3e-6 rad=42.4e-6 nr=3.75 "
+        },
+        {
+          "file": "inputs/cdb_rf_lna/LNA_QM.sp",
+          "line": 48,
+          "text": "xl7 in in_int vss ind w=3e-6 rad=30e-6 nr=3.5 "
+        },
+        {
+          "file": "inputs/cdb_rf_lna/LNA_TB.scs",
+          "line": 7,
+          "text": "// INCLUDE YOUR MODEL PATH HERE"
+        },
+        {
+          "file": "inputs/cdb_rf_lna/LNA_TB.scs",
+          "line": 8,
+          "text": "include \"MODEL_PATH\" "
+        },
+        {
+          "file": "inputs/cdb_rf_lna/LNA_TB.scs",
+          "line": 40,
+          "text": "    L0 (net049 net048 VSS) ind 925pH"
+        }
+      ],
+      "existing_strict_diagnostic": "3 unsupported statement(s) in /workspace/n2s-cloud/round7/strict-input-preparation-55-final/cdb_rf_lna.sp:\n  /workspace/n2s-cloud/round7/strict-input-preparation-55-final/cdb_rf_lna.sp:42: xl8: 3 nodes for the PDK primitive ind (p n): xl8 net047 outp vss ind w=3e-6 rad=45.5e-6 nr=3.75\n  /workspace/n2s-cloud/round7/strict-input-preparation-55-final/cdb_rf_lna.sp:43: xl9: 3 nodes for the PDK primitive ind (p n): xl9 net059 outn vss ind w=3e-6 rad=42.4e-6 nr=3.75\n  /workspace/n2s-cloud/round7/strict-input-preparation-55-final/cdb_rf_lna.sp:44: xl7: 3 nodes for the PDK primitive ind (p n): xl7 in in_int vss ind w=3e-6 rad=30e-6 nr=3.5"
+    },
+    {
+      "id": "cdb_rf_mixer",
+      "current_status": "source_blocked_no_generated_artifact",
+      "generated": null,
+      "native_status": "not_run",
+      "classification": "partial_two_terminal_resistor_schema_available_but_mimcap_unresolved",
+      "missing": [
+        "Exact 3-terminal mimcap signature/roles and geometry semantics.",
+        "Source binding and true resistance model for 2-terminal resistor geometry l/w/m/mf; source provides no sheet resistance.",
+        "Real model library replacing Model_path section=tt."
+      ],
+      "available": [
+        "Official MockPDK resistor=res is two-terminal and can support a separately explicit type context only, not the source resistance values.",
+        "MIXER_TB.scs:170 uses native Spectre resistor r=50; it does not define the geometric X-called resistor master or the MIM third terminal."
+      ],
+      "unblock": "Recover source-authorized resistor geometry model plus 3-terminal mimcap declaration, or separately scoped structural contexts backed by sufficient evidence. Two-terminal R alone cannot unblock the case. Do not replace unknown X calls with ideal resistor/card defaults.",
+      "producer_bug_supported": false,
+      "bounded_supplement_candidate": "resistor-only partial; not full case",
+      "actual_source_unknown_master_arities": [
+        {
+          "master": "resistor",
+          "nodes": 2,
+          "statements_in_source_definitions": 28
+        },
+        {
+          "master": "mimcap",
+          "nodes": 3,
+          "statements_in_source_definitions": 3
+        }
+      ],
+      "original_files": [
+        {
+          "file": "/workspace/Netlist2Schematic/results/align_review_20261104/inputs/cdb_rf_mixer/MIXER_TB.scs",
+          "sha256": "7b9b8cb5113c2088a8da74294de447fc6d59e7a2465fd401953bc69a25e94fe8",
+          "bytes": 6430
+        },
+        {
+          "file": "/workspace/Netlist2Schematic/results/align_review_20261104/inputs/cdb_rf_mixer/mixer.sp",
+          "sha256": "69a59951a7a6b2959dc93a88277af2e7eee147ba3e2c29709ec36f8aac374626",
+          "bytes": 4395
+        }
+      ],
+      "actual_line_witnesses": [
+        {
+          "file": "inputs/cdb_rf_mixer/MIXER_TB.scs",
+          "line": 7,
+          "text": "// INCLUDE YOUR MODELS HERE"
+        },
+        {
+          "file": "inputs/cdb_rf_mixer/MIXER_TB.scs",
+          "line": 8,
+          "text": "include \"Model_path\" section=tt"
+        },
+        {
+          "file": "inputs/cdb_rf_mixer/MIXER_TB.scs",
+          "line": 170,
+          "text": "R3 (0 0) resistor r=50 isnoisy=no"
+        },
+        {
+          "file": "inputs/cdb_rf_mixer/mixer.sp",
+          "line": 20,
+          "text": "xr3  p net9   resistor l=6e-6 w=1e-6 m=1 mf=1 "
+        },
+        {
+          "file": "inputs/cdb_rf_mixer/mixer.sp",
+          "line": 22,
+          "text": "xr0  net9 tail_bias   resistor l=6e-6 w=1e-6 m=1 mf=1 "
+        },
+        {
+          "file": "inputs/cdb_rf_mixer/mixer.sp",
+          "line": 24,
+          "text": "xr1  tail_bias net05   resistor l=6e-6 w=1e-6 m=1 mf=1 "
+        },
+        {
+          "file": "inputs/cdb_rf_mixer/mixer.sp",
+          "line": 26,
+          "text": "xr2  net05 m   resistor l=6e-6 w=1e-6 m=1 mf=1 "
+        },
+        {
+          "file": "inputs/cdb_rf_mixer/mixer.sp",
+          "line": 35,
+          "text": "xr5  vdd net050   resistor l=4e-6 w=1e-6 m=1 mf=1 "
+        },
+        {
+          "file": "inputs/cdb_rf_mixer/mixer.sp",
+          "line": 37,
+          "text": "xr4  net031 net034   resistor l=4e-6 w=1e-6 m=1 mf=1 "
+        },
+        {
+          "file": "inputs/cdb_rf_mixer/mixer.sp",
+          "line": 39,
+          "text": "xr9  net049 net031   resistor l=4e-6 w=1e-6 m=1 mf=1 "
+        },
+        {
+          "file": "inputs/cdb_rf_mixer/mixer.sp",
+          "line": 41,
+          "text": "xr6  net050 net051   resistor l=4e-6 w=1e-6 m=1 mf=1 "
+        },
+        {
+          "file": "inputs/cdb_rf_mixer/mixer.sp",
+          "line": 43,
+          "text": "xr7  net051 mixer_lobias   resistor l=4e-6 w=1e-6 m=1 mf=1 "
+        },
+        {
+          "file": "inputs/cdb_rf_mixer/mixer.sp",
+          "line": 45,
+          "text": "xr8  mixer_lobias net049   resistor l=4e-6 w=1e-6 m=1 mf=1 "
+        },
+        {
+          "file": "inputs/cdb_rf_mixer/mixer.sp",
+          "line": 47,
+          "text": "xr0  net039 vss   resistor l=4e-6 w=1e-6 m=1 mf=1 "
+        },
+        {
+          "file": "inputs/cdb_rf_mixer/mixer.sp",
+          "line": 49,
+          "text": "xr1  net033 net039   resistor l=4e-6 w=1e-6 m=1 mf=1 "
+        },
+        {
+          "file": "inputs/cdb_rf_mixer/mixer.sp",
+          "line": 51,
+          "text": "xr3  net034 net036   resistor l=4e-6 w=1e-6 m=1 mf=1 "
+        },
+        {
+          "file": "inputs/cdb_rf_mixer/mixer.sp",
+          "line": 53,
+          "text": "xr2  net036 net033   resistor l=4e-6 w=1e-6 m=1 mf=1 "
+        },
+        {
+          "file": "inputs/cdb_rf_mixer/mixer.sp",
+          "line": 62,
+          "text": "xr4  b b   resistor l=13e-6 w=1e-6 m=1 mf=1 "
+        },
+        {
+          "file": "inputs/cdb_rf_mixer/mixer.sp",
+          "line": 64,
+          "text": "xr0  a net06   resistor l=13e-6 w=1e-6 m=1 mf=1 "
+        },
+        {
+          "file": "inputs/cdb_rf_mixer/mixer.sp",
+          "line": 66,
+          "text": "xr1  net06 net05   resistor l=13e-6 w=1e-6 m=1 mf=1 "
+        },
+        {
+          "file": "inputs/cdb_rf_mixer/mixer.sp",
+          "line": 68,
+          "text": "xr3  net05 b   resistor l=13e-6 w=1e-6 m=1 mf=1 "
+        },
+        {
+          "file": "inputs/cdb_rf_mixer/mixer.sp",
+          "line": 102,
+          "text": "xr1<1>  vss net040<0>   resistor l=13e-6 w=1e-6 m=1 mf=1 "
+        },
+        {
+          "file": "inputs/cdb_rf_mixer/mixer.sp",
+          "line": 104,
+          "text": "xr1<2>  vss net040<1>   resistor l=13e-6 w=1e-6 m=1 mf=1 "
+        },
+        {
+          "file": "inputs/cdb_rf_mixer/mixer.sp",
+          "line": 106,
+          "text": "xr1<3>  vss net040<2>   resistor l=13e-6 w=1e-6 m=1 mf=1 "
+        },
+        {
+          "file": "inputs/cdb_rf_mixer/mixer.sp",
+          "line": 108,
+          "text": "xr1<4>  vss net040<3>   resistor l=13e-6 w=1e-6 m=1 mf=1 "
+        },
+        {
+          "file": "inputs/cdb_rf_mixer/mixer.sp",
+          "line": 110,
+          "text": "xc15 lop oscp vss mimcap lt=32e-6 wt=16e-6 "
+        },
+        {
+          "file": "inputs/cdb_rf_mixer/mixer.sp",
+          "line": 111,
+          "text": "xc7 rfp tailp vss mimcap lt=22e-6 wt=22e-6 "
+        },
+        {
+          "file": "inputs/cdb_rf_mixer/mixer.sp",
+          "line": 112,
+          "text": "xc14 lom oscm vss mimcap lt=32e-6 wt=16e-6 "
+        },
+        {
+          "file": "inputs/cdb_rf_mixer/mixer.sp",
+          "line": 113,
+          "text": "xr2  ifp outp   resistor l=6e-6 w=1e-6 m=1 mf=1 "
+        },
+        {
+          "file": "inputs/cdb_rf_mixer/mixer.sp",
+          "line": 115,
+          "text": "xr5<1>  vss net043<0>   resistor l=6e-6 w=1e-6 m=1 mf=1 "
+        },
+        {
+          "file": "inputs/cdb_rf_mixer/mixer.sp",
+          "line": 117,
+          "text": "xr5<2>  vss net043<1>   resistor l=6e-6 w=1e-6 m=1 mf=1 "
+        },
+        {
+          "file": "inputs/cdb_rf_mixer/mixer.sp",
+          "line": 119,
+          "text": "xr5<3>  vss net043<2>   resistor l=6e-6 w=1e-6 m=1 mf=1 "
+        },
+        {
+          "file": "inputs/cdb_rf_mixer/mixer.sp",
+          "line": 121,
+          "text": "xr5<4>  vss net043<3>   resistor l=6e-6 w=1e-6 m=1 mf=1 "
+        },
+        {
+          "file": "inputs/cdb_rf_mixer/mixer.sp",
+          "line": 123,
+          "text": "xr0  outm ifm   resistor l=6e-6 w=1e-6 m=1 mf=1 "
+        }
+      ],
+      "existing_strict_diagnostic": "45 problem(s) flattening cdb_rf_mixer:\n  /workspace/n2s-cloud/round7/strict-input-preparation-55-final/cdb_rf_mixer.sp:16: xi29/xr3: subckt 'resistor' is not defined (flatten; allow_blackbox=True keeps it as a black box)\n  /workspace/n2s-cloud/round7/strict-input-preparation-55-final/cdb_rf_mixer.sp:18: xi29/xr0: subckt 'resistor' is not defined (flatten; allow_blackbox=True keeps it as a black box)\n  /workspace/n2s-cloud/round7/strict-input-preparation-55-final/cdb_rf_mixer.sp:20: xi29/xr1: subckt 'resistor' is not defined (flatten; allow_blackbox=True keeps it as a black box)\n  /workspace/n2s-cloud/round7/strict-input-preparation-55-final/cdb_rf_mixer.sp:22: xi29/xr2: subckt 'resistor' is not defined (flatten; allow_blackbox=True keeps it as a black box)\n  /workspace/n2s-cloud/round7/strict-input-preparation-55-final/cdb_rf_mixer.sp:31: xi12/xr5: subckt 'resistor' is not defined (flatten; allow_blackbox=True keeps it as a black box)\n  /workspace/n2s-cloud/round7/strict-input-preparation-55-final/cdb_rf_mixer.sp:33: xi12/xr4: subckt 'resistor' is not defined (flatten; allow_blackbox=True keeps it as a black box)\n  /workspace/n2s-cloud/round7/strict-input-preparation-55-final/cdb_rf_mixer.sp:35: xi12/xr9: subckt 'resistor' is not defined (flatten; allow_blackbox=True keeps it as a black box)\n  /workspace/n2s-cloud/round7/strict-input-preparation-55-final/cdb_rf_mixer.sp:37: xi12/xr6: subckt 'resistor' is not defined (flatten; allow_blackbox=True keeps it as a black box)\n  /workspace/n2s-cloud/round7/strict-input-preparation-55-final/cdb_rf_mixer.sp:39: xi12/xr7: subckt 'resistor' is not defined (flatten; allow_blackbox=True keeps it as a black box)\n  /workspace/n2s-cloud/round7/strict-input-preparation-55-final/cdb_rf_mixer.sp:41: xi12/xr8: subckt 'resistor' is not defined (flatten; allow_blackbox=True keeps it as a black box)\n  /workspace/n2s-cloud/round7/strict-input-preparation-55-final/cdb_rf_mixer.sp:43: xi12/xr0: subckt 'resistor' is not defined (flatten; allow_blackbox=True keeps it as a black box)\n  /workspace/n2s-cloud/round7/strict-input-preparation-55-final/cdb_rf_mixer.sp:45: xi12/xr1: subckt 'resistor' is not defined (flatten; allow_blackbox=True keeps it as a black box)\n  /workspace/n2s-cloud/round7/strict-input-preparation-55-final/cdb_rf_mixer.sp:47: xi12/xr3: subckt 'resistor' is not defined (flatten; allow_blackbox=True keeps it as a black box)\n  /workspace/n2s-cloud/round7/strict-input-preparation-55-final/cdb_rf_mixer.sp:49: xi12/xr2: subckt 'resistor' is not defined (flatten; allow_blackbox=True keeps it as a black box)\n  /workspace/n2s-cloud/round7/strict-input-preparation-55-final/cdb_rf_mixer.sp:31: xi21/xr5: subckt 'resistor' is not defined (flatten; allow_blackbox=True keeps it as a black box)\n  /workspace/n2s-cloud/round7/strict-input-preparation-55-final/cdb_rf_mixer.sp:33: xi21/xr4: subckt 'resistor' is not defined (flatten; allow_blackbox=True keeps it as a black box)\n  /workspace/n2s-cloud/round7/strict-input-preparation-55-final/cdb_rf_mixer.sp:35: xi21/xr9: subckt 'resistor' is not defined (flatten; allow_blackbox=True keeps it as a black box)\n  /workspace/n2s-cloud/round7/strict-input-preparation-55-final/cdb_rf_mixer.sp:37: xi21/xr6: subckt 'resistor' is not defined (flatten; allow_blackbox=True keeps it as a black box)\n  /workspace/n2s-cloud/round7/strict-input-preparation-55-final/cdb_rf_mixer.sp:39: xi21/xr7: subckt 'resistor' is not defined (flatten; allow_blackbox=True keeps it as a black box)\n  /workspace/n2s-cloud/round7/strict-input-preparation-55-final/cdb_rf_mixer.sp:41: xi21/xr8: subckt 'resistor' is not defined (flatten; allow_blackbox=True keeps it as a black box)\n  /workspace/n2s-cloud/round7/strict-input-preparation-55-final/cdb_rf_mixer.sp:43: xi21/xr0: subckt 'resistor' is not defined (flatten; allow_blackbox=True keeps it as a black box)\n  /workspace/n2s-cloud/round7/strict-input-preparation-55-final/cdb_rf_mixer.sp:45: xi21/xr1: subckt 'resistor' is not defined (flatten; allow_blackbox=True keeps it as a black box)\n  /workspace/n2s-cloud/round7/strict-input-preparation-55-final/cdb_rf_mixer.sp:47: xi21/xr3: subckt 'resistor' is not defined (flatten; allow_blackbox=True keeps it as a black box)\n  /workspace/n2s-cloud/round7/strict-input-preparation-55-final/cdb_rf_mixer.sp:49: xi21/xr2: subckt 'resistor' is not defined (flatten; allow_blackbox=True keeps it as a black box)\n  /workspace/n2s-cloud/round7/strict-input-preparation-55-final/cdb_rf_mixer.sp:58: xi33/xr4: subckt 'resistor' is not defined (flatten; allow_blackbox=True keeps it as a black box)\n  /workspace/n2s-cloud/round7/strict-input-preparation-55-final/cdb_rf_mixer.sp:60: xi33/xr0: subckt 'resistor' is not defined (flatten; allow_blackbox=True keeps it as a black box)\n  /workspace/n2s-cloud/round7/strict-input-preparation-55-final/cdb_rf_mixer.sp:62: xi33/xr1: subckt 'resistor' is not defined (flatten; allow_blackbox=True keeps it as a black box)\n  /workspace/n2s-cloud/round7/strict-input-preparation-55-final/cdb_rf_mixer.sp:64: xi33/xr3: subckt 'resistor' is not defined (flatten; allow_blackbox=True keeps it as a black box)\n  /workspace/n2s-cloud/round7/strict-input-preparation-55-final/cdb_rf_mixer.sp:58: xi17/xr4: subckt 'resistor' is not defined (flatten; allow_blackbox=True keeps it as a black box)\n  /workspace/n2s-cloud/round7/strict-input-preparation-55-final/cdb_rf_mixer.sp:60: xi17/xr0: subckt 'resistor' is not defined (flatten; allow_blackbox=True keeps it as a black box)\n  /workspace/n2s-cloud/round7/strict-input-preparation-55-final/cdb_rf_mixer.sp:62: xi17/xr1: subckt 'resistor' is not defined (flatten; allow_blackbox=True keeps it as a black box)\n  /workspace/n2s-cloud/round7/strict-input-preparation-55-final/cdb_rf_mixer.sp:64: xi17/xr3: subckt 'resistor' is not defined (flatten; allow_blackbox=True keeps it as a black box)\n  /workspace/n2s-cloud/round7/strict-input-preparation-55-final/cdb_rf_mixer.sp:98: xr1<1>: subckt 'resistor' is not defined (flatten; allow_blackbox=True keeps it as a black box)\n  /workspace/n2s-cloud/round7/strict-input-preparation-55-final/cdb_rf_mixer.sp:100: xr1<2>: subckt 'resistor' is not defined (flatten; allow_blackbox=True keeps it as a black box)\n  /workspace/n2s-cloud/round7/strict-input-preparation-55-final/cdb_rf_mixer.sp:102: xr1<3>: subckt 'resistor' is not defined (flatten; allow_blackbox=True keeps it as a black box)\n  /workspace/n2s-cloud/round7/strict-input-preparation-55-final/cdb_rf_mixer.sp:104: xr1<4>: subckt 'resistor' is not defined (flatten; allow_blackbox=True keeps it as a black box)\n  /workspace/n2s-cloud/round7/strict-input-preparation-55-final/cdb_rf_mixer.sp:106: xc15: subckt 'mimcap' is not defined (flatten; allow_blackbox=True keeps it as a black box)\n  /workspace/n2s-cloud/round7/strict-input-preparation-55-final/cdb_rf_mixer.sp:107: xc7: subckt 'mimcap' is not defined (flatten; allow_blackbox=True keeps it as a black box)\n  /workspace/n2s-cloud/round7/strict-input-preparation-55-final/cdb_rf_mixer.sp:108: xc14: subckt 'mimcap' is not defined (flatten; allow_blackbox=True keeps it as a black box)\n  /workspace/n2s-cloud/round7/strict-input-preparation-55-final/cdb_rf_mixer.sp:109: xr2: subckt 'resistor' is not defined (flatten; allow_blackbox=True keeps it as a black box)\n  /workspace/n2s-cloud/round7/strict-input-preparation-55-final/cdb_rf_mixer.sp:111: xr5<1>: subckt 'resistor' is not defined (flatten; allow_blackbox=True keeps it as a black box)\n  /workspace/n2s-cloud/round7/strict-input-preparation-55-final/cdb_rf_mixer.sp:113: xr5<2>: subckt 'resistor' is not defined (flatten; allow_blackbox=True keeps it as a black box)\n  /workspace/n2s-cloud/round7/strict-input-preparation-55-final/cdb_rf_mixer.sp:115: xr5<3>: subckt 'resistor' is not defined (flatten; allow_blackbox=True keeps it as a black box)\n  /workspace/n2s-cloud/round7/strict-input-preparation-55-final/cdb_rf_mixer.sp:117: xr5<4>: subckt 'resistor' is not defined (flatten; allow_blackbox=True keeps it as a black box)\n  /workspace/n2s-cloud/round7/strict-input-preparation-55-final/cdb_rf_mixer.sp:119: xr0: subckt 'resistor' is not defined (flatten; allow_blackbox=True keeps it as a black box)"
+    },
+    {
+      "id": "cdb_rf_oscillator",
+      "current_status": "source_blocked_no_generated_artifact",
+      "generated": null,
+      "native_status": "not_run",
+      "classification": "external_multi_terminal_primitive_definitions_missing",
+      "missing": [
+        "Exact 4-terminal ind ordered-role definition plus 3-terminal resistor/mimcap/moscap_rf_nw definitions.",
+        "Actual model library replacing MODEL_PATH."
+      ],
+      "available": [
+        "Original xl0 has four actual nodes outp/outm/vss/vdd_vco0p5; official two-terminal IND does not match.",
+        "Concept drawing may show a center tap supply, but this does not prove the other unseen terminal or all remaining passive roles."
+      ],
+      "unblock": "Recover exact multi-terminal declarations and geometry models, with provenance binding to these source calls. Do not infer ct/body roles from rail names or drop two terminals. Numerical reproduction also needs complete compatible bench/AHDL dependencies; ILO_TB.scs references ./IdealDAC.va.",
+      "producer_bug_supported": false,
+      "bounded_supplement_candidate": false,
+      "actual_source_unknown_master_arities": [
+        {
+          "master": "resistor",
+          "nodes": 3,
+          "statements_in_source_definitions": 7
+        },
+        {
+          "master": "mimcap",
+          "nodes": 3,
+          "statements_in_source_definitions": 5
+        },
+        {
+          "master": "moscap_rf_nw",
+          "nodes": 3,
+          "statements_in_source_definitions": 2
+        },
+        {
+          "master": "ind",
+          "nodes": 4,
+          "statements_in_source_definitions": 1
+        }
+      ],
+      "original_files": [
+        {
+          "file": "/workspace/Netlist2Schematic/results/align_review_20261104/inputs/cdb_rf_oscillator/ILO_10G_2BITS.sp",
+          "sha256": "37978600f1821a118641419f4a72999f16c3bfd1d0df04be450e55f95ad94b17",
+          "bytes": 4615
+        },
+        {
+          "file": "/workspace/Netlist2Schematic/results/align_review_20261104/inputs/cdb_rf_oscillator/ILO_TB.scs",
+          "sha256": "830619f05545549ea4a83bc2d3d8660e99b6d290e1058c26ef6fbd544bd581db",
+          "bytes": 12044
+        }
+      ],
+      "actual_line_witnesses": [
+        {
+          "file": "inputs/cdb_rf_oscillator/ILO_10G_2BITS.sp",
+          "line": 20,
+          "text": "xr4 t2 net05 vss resistor l=8e-6 w=500e-9 m=1 "
+        },
+        {
+          "file": "inputs/cdb_rf_oscillator/ILO_10G_2BITS.sp",
+          "line": 21,
+          "text": "xr2 net06 net05 vss resistor l=8e-6 w=500e-9 m=1 "
+        },
+        {
+          "file": "inputs/cdb_rf_oscillator/ILO_10G_2BITS.sp",
+          "line": 22,
+          "text": "xr1 net06 net6 vss resistor l=8e-6 w=500e-9 m=1 "
+        },
+        {
+          "file": "inputs/cdb_rf_oscillator/ILO_10G_2BITS.sp",
+          "line": 23,
+          "text": "xr0 t1 net6 vss resistor l=8e-6 w=500e-9 m=1 "
+        },
+        {
+          "file": "inputs/cdb_rf_oscillator/ILO_10G_2BITS.sp",
+          "line": 31,
+          "text": "xc3 right net3 vss mimcap lt=9e-6 wt=9e-6 "
+        },
+        {
+          "file": "inputs/cdb_rf_oscillator/ILO_10G_2BITS.sp",
+          "line": 32,
+          "text": "xc2 left net1 vss mimcap lt=9e-6 wt=9e-6 "
+        },
+        {
+          "file": "inputs/cdb_rf_oscillator/ILO_10G_2BITS.sp",
+          "line": 33,
+          "text": "xc1 right net4 vss mimcap lt=9e-6 wt=9e-6 "
+        },
+        {
+          "file": "inputs/cdb_rf_oscillator/ILO_10G_2BITS.sp",
+          "line": 34,
+          "text": "xc0 left net2 vss mimcap lt=9e-6 wt=9e-6 "
+        },
+        {
+          "file": "inputs/cdb_rf_oscillator/ILO_10G_2BITS.sp",
+          "line": 80,
+          "text": "xc4 outm vtune vss moscap_rf_nw wr=2e-6 lr=500e-9 br=4 gr=4 m=1"
+        },
+        {
+          "file": "inputs/cdb_rf_oscillator/ILO_10G_2BITS.sp",
+          "line": 81,
+          "text": "xc0 outp vtune vss moscap_rf_nw wr=2e-6 lr=500e-9 br=4 gr=4 m=1"
+        },
+        {
+          "file": "inputs/cdb_rf_oscillator/ILO_10G_2BITS.sp",
+          "line": 85,
+          "text": "xl0 outp outm vss vdd_vco0p5 ind w=9e-6 nr=2 rad=35.5e-6 "
+        },
+        {
+          "file": "inputs/cdb_rf_oscillator/ILO_10G_2BITS.sp",
+          "line": 93,
+          "text": "xc2 in net3 vss mimcap lt=20e-6 wt=20e-6 "
+        },
+        {
+          "file": "inputs/cdb_rf_oscillator/ILO_10G_2BITS.sp",
+          "line": 94,
+          "text": "xr4 vss net08 vss resistor l=6e-6 w=1e-6 m=1 "
+        },
+        {
+          "file": "inputs/cdb_rf_oscillator/ILO_10G_2BITS.sp",
+          "line": 95,
+          "text": "xr3 vss net3 vss resistor l=12e-6 w=1e-6 m=1 "
+        },
+        {
+          "file": "inputs/cdb_rf_oscillator/ILO_10G_2BITS.sp",
+          "line": 96,
+          "text": "xr2 net3 vddsw vss resistor l=12e-6 w=1e-6 m=1 "
+        },
+        {
+          "file": "inputs/cdb_rf_oscillator/ILO_TB.scs",
+          "line": 8,
+          "text": "// INCLUDE YOUR MODEL PATH HERE"
+        },
+        {
+          "file": "inputs/cdb_rf_oscillator/ILO_TB.scs",
+          "line": 9,
+          "text": "include \"MODEL_PATH\""
+        },
+        {
+          "file": "inputs/cdb_rf_oscillator/ILO_TB.scs",
+          "line": 70,
+          "text": "    C0 (in net7 vss) mimcap lt=20u wt=20u lay=7 m=1"
+        },
+        {
+          "file": "inputs/cdb_rf_oscillator/ILO_TB.scs",
+          "line": 72,
+          "text": "    C1 (net023 net11 vss) mimcap lt=32.5u wt=32.5u lay=7 m=1  "
+        },
+        {
+          "file": "inputs/cdb_rf_oscillator/ILO_TB.scs",
+          "line": 92,
+          "text": "    C15 (vss vss vss) mimcap lt=14.15u wt=14.15u lay=7 m=1  "
+        },
+        {
+          "file": "inputs/cdb_rf_oscillator/ILO_TB.scs",
+          "line": 93,
+          "text": "    C14 (vss vss vss) mimcap lt=14.15u wt=14.15u lay=7 m=1   "
+        },
+        {
+          "file": "inputs/cdb_rf_oscillator/ILO_TB.scs",
+          "line": 94,
+          "text": "    C13 (vss vss vss) mimcap lt=14.15u wt=14.15u lay=7 m=1  "
+        },
+        {
+          "file": "inputs/cdb_rf_oscillator/ILO_TB.scs",
+          "line": 95,
+          "text": "    C12 (vss vss vss) mimcap lt=14.15u wt=14.15u lay=7 m=1   "
+        },
+        {
+          "file": "inputs/cdb_rf_oscillator/ILO_TB.scs",
+          "line": 96,
+          "text": "    C11 (right net016 vss) mimcap lt=10u wt=10u lay=7 m=1   "
+        },
+        {
+          "file": "inputs/cdb_rf_oscillator/ILO_TB.scs",
+          "line": 97,
+          "text": "    C10 (left net011 vss) mimcap lt=10u wt=10u lay=7 m=1   "
+        },
+        {
+          "file": "inputs/cdb_rf_oscillator/ILO_TB.scs",
+          "line": 98,
+          "text": "    C9 (left net02 vss) mimcap lt=27.8u wt=27.8u lay=7 m=2   "
+        },
+        {
+          "file": "inputs/cdb_rf_oscillator/ILO_TB.scs",
+          "line": 99,
+          "text": "    C8 (right net06 vss) mimcap lt=27.8u wt=27.8u lay=7 m=2   "
+        },
+        {
+          "file": "inputs/cdb_rf_oscillator/ILO_TB.scs",
+          "line": 100,
+          "text": "    C5 (right net07 vss) mimcap lt=27.8u wt=27.8u lay=7 m=1   "
+        },
+        {
+          "file": "inputs/cdb_rf_oscillator/ILO_TB.scs",
+          "line": 101,
+          "text": "    C4 (left net010 vss) mimcap lt=27.8u wt=27.8u lay=7 m=1   "
+        },
+        {
+          "file": "inputs/cdb_rf_oscillator/ILO_TB.scs",
+          "line": 102,
+          "text": "    C3 (right net3 vss) mimcap lt=14.15u wt=14.15u lay=7 m=2   "
+        },
+        {
+          "file": "inputs/cdb_rf_oscillator/ILO_TB.scs",
+          "line": 103,
+          "text": "    C2 (left net1 vss) mimcap lt=14.15u wt=14.15u lay=7 m=2   "
+        },
+        {
+          "file": "inputs/cdb_rf_oscillator/ILO_TB.scs",
+          "line": 104,
+          "text": "    C1 (right net4 vss) mimcap lt=14.15u wt=14.15u lay=7 m=1   "
+        },
+        {
+          "file": "inputs/cdb_rf_oscillator/ILO_TB.scs",
+          "line": 105,
+          "text": "    C0 (left net2 vss) mimcap lt=14.15u wt=14.15u lay=7 m=1   "
+        },
+        {
+          "file": "inputs/cdb_rf_oscillator/ILO_TB.scs",
+          "line": 212,
+          "text": "    C0 (out90 net5 vss) mimcap lt=20u wt=5u lay=7 m=1 \\"
+        },
+        {
+          "file": "inputs/cdb_rf_oscillator/ILO_TB.scs",
+          "line": 214,
+          "text": "    C5 (out180 net10 vss) mimcap lt=20u wt=5u lay=7 m=1 \\"
+        },
+        {
+          "file": "inputs/cdb_rf_oscillator/ILO_TB.scs",
+          "line": 216,
+          "text": "    C4 (out0 net6 vss) mimcap lt=20u wt=5u lay=7 m=1 mimflag=3 \\"
+        },
+        {
+          "file": "inputs/cdb_rf_oscillator/ILO_TB.scs",
+          "line": 218,
+          "text": "    C12 (out270 net1 vss) mimcap lt=20u wt=5u lay=7 m=1 \\"
+        },
+        {
+          "file": "inputs/cdb_rf_oscillator/ILO_TB.scs",
+          "line": 283,
+          "text": "ahdl_include \"./IdealDAC.va\""
+        }
+      ],
+      "existing_strict_diagnostic": "1 unsupported statement(s) in /workspace/n2s-cloud/round7/strict-input-preparation-55-final/cdb_rf_oscillator.sp:\n  /workspace/n2s-cloud/round7/strict-input-preparation-55-final/cdb_rf_oscillator.sp:81: xl0: 4 nodes for the PDK primitive ind (p n): xl0 outp outm vss vdd_vco0p5 ind w=9e-6 nr=2 rad=35.5e-6"
+    },
+    {
+      "id": "cdb_lfa_five_transistor_ota_v2",
+      "current_status": "drawing_matched_native_external_context_blocked",
+      "native_status": "external_context_blocked",
+      "classification": "original_include_bytes_unbound_and_unaudited_context",
+      "explicit_device_fidelity": {
+        "status": "passed",
+        "devices": 11,
+        "ordered_roles": 34,
+        "full_attributes": "passed"
+      },
+      "full_native_artifact_status": "failed/unsupported context; no overall pass",
+      "actual_include_witnesses": [
+        {
+          "file": "inputs/cdb_lfa_five_transistor_ota_v2/2019_10_01_5t_OTA.sp",
+          "line": 13,
+          "text": ".INCLUDE /project/design-kits/OpenSource_PDKs/ASAP_7nm/asap7PDK_r1p3/models/hspice/7nm_TT_160803.pm"
+        },
+        {
+          "file": "cases/cdb_lfa_five_transistor_ota_v2/native/current-saved-export/bundle/cdb_lfa_five_transistor_ota_v2.sch",
+          "line": 94,
+          "text": ".INCLUDE /project/design-kits/OpenSource_PDKs/ASAP_7nm/asap7PDK_r1p3/models/hspice/7nm_TT_160803.pm"
+        },
+        {
+          "file": "cases/cdb_lfa_five_transistor_ota_v2/native/current-saved-export/xschem_actual.sp",
+          "line": 23,
+          "text": ".INCLUDE /project/design-kits/OpenSource_PDKs/ASAP_7nm/asap7PDK_r1p3/models/hspice/7nm_TT_160803.pm"
+        }
+      ],
+      "missing": [
+        "Authoritative byte binding for the original r1p3 absolute include and recursive dependencies; original basename/path is not proof of content.",
+        "Audited finite include/model context path, ensuring recovered files do not add topology or unsupported directives.",
+        "Compatible numerical engine or approved separately validated implementation for the actual model; no level/model substitution."
+      ],
+      "available_official_candidate": {
+        "repo": "The-OpenROAD-Project/asap7_pdk_r1p7",
+        "commit": "58d72c9d291e186a77468586ab0c43d8a21eda6a",
+        "file": {
+          "file": "/workspace/n2s-cloud/open-pdk/asap7_pdk/models/hspice/7nm_TT_160803.pm",
+          "sha256": "684708eec0f7d5960be1df6a045de811c8dd2d6b0e1ed7d0f805a3f697f262fc",
+          "bytes": 41629
+        },
+        "model": "HSPICE BSIM-CMG level72/version107",
+        "license": "BSD-3-Clause",
+        "original_r1p3_identity_established": false
+      },
+      "archived_actual_probe": {
+        "process": {
+          "file": "/workspace/n2s-cloud/open-pdk/smoke/asap7-native-level72/process.json",
+          "sha256": "27a8d281d51a137f29ac533d901ad0b9e3793d4551ebfe2931a52decb19a47ce",
+          "bytes": 210
+        },
+        "stderr": {
+          "file": "/workspace/n2s-cloud/open-pdk/smoke/asap7-native-level72/stderr.log",
+          "sha256": "511d0abf369f42d59f597a1390d3dd32e8140fa3079819742b05279d75237400",
+          "bytes": 409
+        },
+        "returncode": 1,
+        "raw_plot_present": false,
+        "result": "ngspice41 rejects level72; no fresh numeric run"
+      },
+      "unblock": "First recover authoritative original include bytes/version binding and audit the whole recursive context, then use supported explicit model/context handling and actual native tools. Original numerical equivalence independently requires a compatible engine and complete source bench. Public r1p7 is available but not automatically authorized as r1p3.",
+      "producer_bug_supported": false,
+      "report": {
+        "file": "/workspace/Netlist2Schematic/results/align_review_20261104/cases/cdb_lfa_five_transistor_ota_v2/reports/current-saved-native.json",
+        "sha256": "be81d4965925caf0706c9019695f49b60e80556f6f8c5a529bb4aa336c169420",
+        "bytes": 4699
+      }
+    }
+  ],
+  "comparator_profile_note": {
+    "ids": [
+      "cdb_lfa_comparator_clocked",
+      "cdb_lfa_comparator_clocked_alt"
+    ],
+    "strict_status": "still blocked, included in original8 source blockers",
+    "delivery_status": "two separate supplemental structural/native passes based on explicit source+official-primary-image-supported pch_25 D/G/S/B schema",
+    "not_counted_among_no_drawing_six": true,
+    "no_original_model_simulation_or_full_named_image_pin_proof": true,
+    "profile": "original_source_ground_v1_official_type_context_explicit_physical_bulk"
+  },
+  "evidence": [
+    {
+      "file": "/workspace/Netlist2Schematic/refine-logs/continuation-20261104/BLOCKED_SOURCE_SUPPLEMENTAL_DESIGN.md",
+      "sha256": "ae7b68e2df5ed2663b6bfcb68a7d487a4c0c2689bc28ad7cbbdfe704642c55a3",
+      "bytes": 19958
+    },
+    {
+      "file": "/workspace/Netlist2Schematic/refine-logs/continuation-20261104/OPEN_PDK_SOURCE_AUDIT.md",
+      "sha256": "0a9dafe772b3b833b059b9a46a29d1323c67c956e90b57efb0362f9373de8e31",
+      "bytes": 10086
+    },
+    {
+      "file": "/workspace/Netlist2Schematic/refine-logs/continuation-20261104/OPEN_PDK_CASE_COMPATIBILITY.md",
+      "sha256": "80b61ba53c49462d4ebfdd228e3d6e817c51485f5f8cce5f61a0dc5c914cbe0e",
+      "bytes": 8533
+    },
+    {
+      "file": "/workspace/Netlist2Schematic/refine-logs/continuation-20261104/ASAP7_AVAILABILITY_NOTE.json",
+      "sha256": "ab6b398cd33eb1588bf4e0b70a8d52744d27df37814521907127c4a56a60e783",
+      "bytes": 2396
+    }
+  ],
+  "review_independence": "Fresh read-only same-family agent recheck; provisional semantic assessment; all original statements and retained official source bytes actually reopened"
+}

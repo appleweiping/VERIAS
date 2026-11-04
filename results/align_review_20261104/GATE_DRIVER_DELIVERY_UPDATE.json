@@ -1,0 +1,281 @@
+{
+  "old_pages": 134,
+  "new_page_count": 136,
+  "accepted": {
+    "status": "passed",
+    "profile": "align_gate_driver_official_schema_v1",
+    "drawing_sha256": "d6da6a8f5d5a03078871df60bfc86832a280e3c94142c02d4ad5ef381a235393",
+    "artifact_binding": {
+      "drawing_sha256": "d6da6a8f5d5a03078871df60bfc86832a280e3c94142c02d4ad5ef381a235393",
+      "normalized_source_sha256": "db509856851bdfa323e54238eb7adee8cf17191392fe972f36748cc543f8e933",
+      "raw_source_sha256": "4622b6bbbb02d259ac2cead20bf5b6b6bdc5ad7eeec62a37206d1ef47c27e07d",
+      "descriptor_sha256": "133cf9de7a7de2aee5a44b6accfbfcb007c0c7fa8e0194d37b50af302b304f4d",
+      "source_parse_policy_version": "original_source_ground_v1",
+      "source_parse_policy_sha256": "0ddc1d50e1eb34ec5db6843eabb5df5bc5c33831bc1b20dad949629e3f07a702"
+    },
+    "supplemental_report": "cases/cdb_pm_gate_driver_dldo/reports/supplemental_report.json",
+    "positive_sha256": "ac2bf99b53d764d817367e67b992d3c802af09fd2951973db7d5d4bd916552e5",
+    "delivery_sha256": "52f7b7967791da25fa720c62cf293cbbf5e23a9ddf9ba7f70a20a12bd94d6000",
+    "source_role_count": 40,
+    "source_device_count": 10,
+    "actual_physical_B": 10,
+    "tests315_passed": true
+  },
+  "candidate_scope": {
+    "status": "passed",
+    "method": "rules+r5+r7+e:bulk4",
+    "arm": "rules+r5+r7+e:bulk4",
+    "selection_profile": "review_wired",
+    "target": 4,
+    "n_unique": 4,
+    "n_attempts": 9,
+    "selected_idx": 2,
+    "budget_status": "target_reached",
+    "requested_budget": {
+      "target": 4,
+      "max_attempts": 64,
+      "max_seconds": 180
+    },
+    "search_wall_seconds": 5.791881457000272,
+    "final_artifact_metrics": {
+      "X": 0,
+      "Lw": 0,
+      "J": 0,
+      "Jp": 0,
+      "G_nr": 0,
+      "B": 12,
+      "WL": 4180.0,
+      "area": 611000,
+      "hard": 0,
+      "sym_overlap": 0,
+      "wire_through": 0,
+      "K": 0,
+      "S": 7.191,
+      "verified": true,
+      "rung": 2,
+      "n_labels": 15,
+      "label_nets": [],
+      "label_rollbacks": [],
+      "visible_full": true,
+      "visual_severe": 0,
+      "visual_warnings": 0,
+      "draw_hash": "2f223bb9db35fbe5",
+      "requested_label_nets": [],
+      "realization_label_nets": [],
+      "singleton_named_nets": [
+        "lres_nmos",
+        "lres_pmos",
+        "sres_nmos",
+        "sres_pmos",
+        "ss",
+        "ss_bar_sres_nmos",
+        "ss_bar_sres_pmos"
+      ],
+      "realization_attempts": [
+        {
+          "attempt_index": 0,
+          "rung": 0,
+          "pitch": [
+            160,
+            140
+          ],
+          "rail_labels": false,
+          "verified": false,
+          "fallback_kind": "wire_routing",
+          "repair_kind": null,
+          "requested_label_nets": [],
+          "attempt_label_nets": [],
+          "realization_label_nets": [],
+          "singleton_named_nets": [
+            "lres_nmos",
+            "lres_pmos",
+            "sres_nmos",
+            "sres_pmos",
+            "ss",
+            "ss_bar_sres_pmos"
+          ],
+          "rejection_issues": [
+            {
+              "code": "UnattachedPin",
+              "severity": "error",
+              "ref": "M4.g",
+              "cell": "dev_M4",
+              "detail": null
+            }
+          ],
+          "route_failed_nets": [],
+          "route_stats": {
+            "n_nets": 23,
+            "initial_crossings": 0,
+            "initial_failed": 0,
+            "round_crossings": [],
+            "round_failed": [],
+            "best_round": 0,
+            "final_crossings": 0,
+            "final_failed": 0
+          }
+        },
+        {
+          "attempt_index": 1,
+          "rung": 1,
+          "pitch": [
+            200,
+            170
+          ],
+          "rail_labels": false,
+          "verified": false,
+          "fallback_kind": "wire_routing",
+          "repair_kind": null,
+          "requested_label_nets": [],
+          "attempt_label_nets": [],
+          "realization_label_nets": [],
+          "singleton_named_nets": [
+            "lres_nmos",
+            "lres_pmos",
+            "sres_nmos",
+            "sres_pmos",
+            "ss",
+            "ss_bar_sres_pmos"
+          ],
+          "rejection_issues": [
+            {
+              "code": "UnattachedPin",
+              "severity": "error",
+              "ref": "M4.g",
+              "cell": "dev_M4",
+              "detail": null
+            }
+          ],
+          "route_failed_nets": [],
+          "route_stats": {
+            "n_nets": 23,
+            "initial_crossings": 0,
+            "initial_failed": 0,
+            "round_crossings": [],
+            "round_failed": [],
+            "best_round": 0,
+            "final_crossings": 0,
+            "final_failed": 0
+          }
+        },
+        {
+          "attempt_index": 2,
+          "rung": 2,
+          "pitch": [
+            240,
+            200
+          ],
+          "rail_labels": false,
+          "verified": true,
+          "fallback_kind": "wire_routing",
+          "repair_kind": null,
+          "requested_label_nets": [],
+          "attempt_label_nets": [],
+          "realization_label_nets": [],
+          "singleton_named_nets": [
+            "lres_nmos",
+            "lres_pmos",
+            "sres_nmos",
+            "sres_pmos",
+            "ss",
+            "ss_bar_sres_nmos",
+            "ss_bar_sres_pmos"
+          ],
+          "rejection_issues": [],
+          "route_failed_nets": [],
+          "route_stats": {
+            "n_nets": 24,
+            "initial_crossings": 0,
+            "initial_failed": 0,
+            "round_crossings": [],
+            "round_failed": [],
+            "best_round": 0,
+            "final_crossings": 0,
+            "final_failed": 0
+          }
+        }
+      ],
+      "selected_realization_attempt": 2,
+      "fallback_kind": "wire_routing",
+      "readback_emitted_label_counts": {
+        "Vdd": 2,
+        "gnd": 6,
+        "lres_nmos": 1,
+        "lres_pmos": 1,
+        "sres_nmos": 1,
+        "sres_pmos": 1,
+        "ss": 1,
+        "ss_bar_sres_nmos": 1,
+        "ss_bar_sres_pmos": 1
+      },
+      "float_rails": 0
+    },
+    "realization": {
+      "fallback_kind": "wire_routing",
+      "rung": 2
+    },
+    "corrective_lineage": {
+      "prior_run": "gate-driver-layout-pilot-01",
+      "prior_search": "4unique/9attempts/5.103s, all4visuallyfailedM6G4",
+      "prior_exporter_failure": "missingcid, continuedsamebytes inexport01",
+      "current_run": "freshsame4/64/180afterboundedgenericproducertextrepair; notbestof4overall"
+    },
+    "scope": "Fresh corrective pilot02 after retained pilot01; four current candidates, not best-of-four across all attempts."
+  },
+  "changed_old_pages": [
+    57
+  ],
+  "new_pages": [
+    134,
+    135
+  ],
+  "old134_to_new136": true,
+  "detail_viewports": [
+    {
+      "detail_image": "results/align_review_20261104/slide-assets/generated_schematic_0364d6d3e8_detail_r1_c1.png",
+      "source_svg": "results/align_review_20261104/cases/cdb_pm_gate_driver_dldo/generated/schematic.svg",
+      "viewport": [
+        0.0,
+        0.0,
+        756.0,
+        578.0
+      ],
+      "grid": [
+        1,
+        1,
+        2,
+        1
+      ],
+      "minimum_font_px_at_1600": 10.813148788927336,
+      "overview_minimum_font_px_at_1600": 5.836575875486382,
+      "overlap_policy": "128 SVG units; actual M14 body and full caption contained in first tile",
+      "source_svg_sha256": "28712a23ebcf6f8be3f357861d0dc92818ac55217ca872df239cf76968a1898c"
+    },
+    {
+      "detail_image": "results/align_review_20261104/slide-assets/generated_schematic_0364d6d3e8_detail_r2_c1.png",
+      "source_svg": "results/align_review_20261104/cases/cdb_pm_gate_driver_dldo/generated/schematic.svg",
+      "viewport": [
+        0.0,
+        450.0,
+        756.0,
+        578.0
+      ],
+      "grid": [
+        2,
+        1,
+        2,
+        1
+      ],
+      "minimum_font_px_at_1600": 10.813148788927336,
+      "overview_minimum_font_px_at_1600": 5.836575875486382,
+      "overlap_policy": "128 SVG units; actual M14 body and full caption contained in first tile",
+      "source_svg_sha256": "28712a23ebcf6f8be3f357861d0dc92818ac55217ca872df239cf76968a1898c"
+    }
+  ],
+  "strict_admission_unchanged": {
+    "parsed": 47,
+    "blocked": 8
+  },
+  "source_parameter_scope": "lr/wr/nr and M5m5 retained; originalPDK/HVT/numericalbindingunavailable",
+  "source_geometry_or_electrical_changes": false
+}

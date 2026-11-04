@@ -1,0 +1,67 @@
+{
+  "schema": "n2s.gate_driver.actual_saved_pixel_review.v1",
+  "timestamp_utc": "2026-11-04T20:02:49.514933+00:00",
+  "status": "passed_with_explicit_reference_scope",
+  "drawing": {
+    "path": "/workspace/n2s-cloud/continuation/gate-driver-layout-pilot-02/schematic.drawio",
+    "sha256": "d6da6a8f5d5a03078871df60bfc86832a280e3c94142c02d4ad5ef381a235393"
+  },
+  "svg": {
+    "path": "/workspace/n2s-cloud/continuation/gate-driver-layout-pilot-02/schematic.svg",
+    "sha256": "28712a23ebcf6f8be3f357861d0dc92818ac55217ca872df239cf76968a1898c"
+  },
+  "png": {
+    "path": "/workspace/n2s-cloud/continuation/gate-driver-layout-pilot-02/schematic.png",
+    "sha256": "aebd43c59275edefa1dc7ea945c1afbe07999ab354be244f36765797857ce343"
+  },
+  "reviewed_actual_full_delivered_png": true,
+  "primary_official": {
+    "path": "/workspace/Netlist2Schematic/data/align_pairs/cdb_pm_gate_driver_dldo/Schematic.PNG",
+    "sha256": "4a3d0d63d550387e26272c5b6dee24f26fc97a9439726e7f7885513d7725fd47"
+  },
+  "auxiliary_concept": {
+    "path": "/workspace/Netlist2Schematic/data/align_pairs/cdb_pm_gate_driver_dldo/Circuit_diagram_gate_driver.PNG",
+    "sha256": "cf73a6e7e4c467ea5cef3efc08fae3ff237ba7f7af7688bc4e78efda78e51d55"
+  },
+  "primary_choice": "Actual10MOS transistor image. The auxiliary resistor/switch abstraction cannot be a ten-transistor proof. Original manifest and source images remain unchanged.",
+  "observations": [
+    "All10 sourceMOS and explicitbody endpoints are visible. M5 literalpch_hvt, m5 and its source dimensions are readable; M4/M6 keep lr/wr/nr rather than inventedW/L or resistance.",
+    "M5/M14 sharedDin wire, threeupperpullupbranches, net32 fanout and threedownwardbranches are recognizable relative to primaryofficialtopology.",
+    "M6 three-line caption is clear above its symbol; currentG1\u2013G6 severe/warnings0/0,26/26 visibleattributes.",
+    "Din,net31,net32,net33,net017 ordinaryannotations appear on actual existing wires; this is not a declared formal interface or backfilled connection.",
+    "The two lower two-deviceNMOSstacks have swapped relative naming/order compared with the historicalannotation; their actual sourceconnections remain correct, while the unlabelled reference cannot uniquely identify the two stacks."
+  ],
+  "limits": [
+    "Pixel review does not prove full named-image pin equality, originaltechnology/library recovery, HVTnumericalbehavior or PDKsignoff.",
+    "Same-family semantic review remains provisional; independent artifact review has separate receipts.",
+    "Full portrait overview may require SVG zoom or presentation detail views for small parameters; finalPPT/PDF readability is reviewed separately."
+  ],
+  "saved_caption_geometry": {
+    "mode": "observed body-relative saved caption placement",
+    "anchor": "above_right_gap2",
+    "body": [
+      320.0,
+      280.0,
+      360.0,
+      340.0
+    ],
+    "caption_box": [
+      280.8,
+      234.8,
+      360.0,
+      278.0
+    ],
+    "n2s_label_dx": "-81.19999999999999",
+    "n2s_label_dy": "-89.19999999999999",
+    "right_edge_matches_body": true,
+    "bottom_gap": 2.0,
+    "trial_count": "not serialized by existing selection persistence; not claimed here; source policy finite24 max"
+  },
+  "physical_geometry_delta": {
+    "path": "/workspace/n2s-cloud/continuation/gate-driver-layout-pilot-02/ACTUAL_GEOMETRY_DELTA.json",
+    "sha256": "0504d90bcdf75ad3c4393114d42d6c4557f576a9cc634fdea1db0b0769129f39"
+  },
+  "allphysical_geometry_unchanged_from_prior_candidate": true,
+  "prior_legibility_failure": "/workspace/n2s-cloud/continuation/gate-driver-layout-pilot-01-export-01/PIXEL_REVIEW_FAILED.json",
+  "sourcegeneration_used_reference_coordinates": false
+}

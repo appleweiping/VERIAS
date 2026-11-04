@@ -1,0 +1,46 @@
+{
+  "schema": 1,
+  "reviewed_at_utc": "2026-11-04T19:44:25.299536+00:00",
+  "actual_model": "gpt-6.1-sol",
+  "review_independence": "same-family",
+  "acceptance_status": "provisional",
+  "verdict": "source_changes_accepted_provisionally_artifact_pending",
+  "findings": [],
+  "scope": "Fresh read-only review of bounded gate-driver adopted structural profile and its supplemental verifier delta; no producer/layout, new search or final-artifact acceptance.",
+  "reviewed_hashes": {
+    "src/n2s/align_inputs.py": "113be89925749f3ecc0a38e1075c671d0a909a8a5f7a3115cead055dc07c5457",
+    "scripts/verify_align_supplement.py": "5736a3778c2a95b5a1bdbec076ad8ee446ab66efcc9c5bce1595315408d82d94",
+    "tests/round7/test_gate_driver_supplement.py": "a33a756a27d21b25d08f6ad8cdc5466585df77c15fe936d47e641223e9ec1ee2",
+    "tests/round7/test_comparator_supplement.py": "7e25a8ec95a4275ca3c420db76ef0b4cfc72febe025f8bd81ec501bd5f299ad3",
+    "data/align_pairs/context/gate_driver_official_schema_v1.json": "fd0de43b31ebb2e3b8c09c4615d73fe217ce5869d99e5440ccb5536b02ff20f0",
+    "refine-logs/continuation-20261104/GATE_DRIVER_SUPPLEMENTAL_DESIGN.md": "abfebb4ce38d959357d19d3fda4b5bb856aceec4862a1bdfccf2b5668ca4058e"
+  },
+  "evidence": {
+    "focused_tests": {
+      "command": "python -m pytest -q tests/round7/test_gate_driver_supplement.py tests/round7/test_comparator_supplement.py",
+      "passed": 70,
+      "skipped": 0,
+      "elapsed_seconds": 26.7,
+      "log": "/workspace/n2s-cloud/continuation/gate-driver-independent-source-01/focused.log",
+      "junit": "/workspace/n2s-cloud/continuation/gate-driver-independent-source-01/focused.xml"
+    },
+    "independent_probe": "/workspace/n2s-cloud/continuation/gate-driver-independent-source-01/independent-raw-policy-probe.json",
+    "actual_official_image_viewed": "data/align_pairs/cdb_pm_gate_driver_dldo/Schematic.PNG",
+    "diagnostic_owner_native_report_read": "/workspace/n2s-cloud/continuation/gate-driver-supplement-01/diagnostic-initial-export-native/supplemental_report.json"
+  },
+  "confirmed": [
+    "Opt-in profile authorizes exactly one case, source bytes, official image bytes and pinned declaration bytes; descriptor is immutable by canonical SHA. No global pch_hvt/pch_* registration.",
+    "Strict preparation remains 47 parsed/8 blocked; original gate-driver remains blocked. Existing comparator module including actual native positives/physical mutations and cache controls passes independently.",
+    "Independent raw-source scan matches every one of 40 ordered D/G/S/B roles and all ten raw attribute maps; M5 model/l/w/m=5/nf and M4/M6 lr/wr/nr survive, no model/default cards are injected.",
+    "Raw-source-derived ground policy rejects recorded-policy/dialect/hash overrides; gnd remains distinct from 0. Source declares no formal interface; observed actual boundary remains separately gated.",
+    "Verifier requires every one of the finite ten MOS instances to possess a real B symbol endpoint with conductor/named-terminal contact and expected extracted net; complete pin/attribute/native gates still apply.",
+    "Existing actual native report reuse remains bound to drawing/raw/normalized/descriptor/source-policy identities and rereads actual native files.",
+    "Official unlabelled ten-MOS image corroborates structure only; ambiguous lower-stack name assignment and absent original PDK binding are explicit limitations. Numerical result remains not_simulatable/original_model_unavailable."
+  ],
+  "limitations": [
+    "Same-family review remains provisional, not cross-family scientific acceptance.",
+    "No final gate-driver artifact accepted: first diagnostic reports electrical gates passed but producer owner reports M6 caption overlap; final corrected artifact and meaningful actual native mutations require separate follow-up.",
+    "The diagnostic native report was inspected, not independently regenerated in this source-review phase. No new routing/campaign was run.",
+    "No numerical MockPDK/foundry/technology/voltage validation or full named-image pin equivalence is claimed."
+  ]
+}

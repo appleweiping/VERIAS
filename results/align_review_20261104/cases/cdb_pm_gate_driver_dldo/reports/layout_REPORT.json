@@ -1,0 +1,2072 @@
+{
+  "schema": "n2s.gate_driver.layout_pilot.v1",
+  "status": "saved_structure_passed_native_and_pixel_review_pending",
+  "scope": "official-MockPDK-schema-supported, image-corroborated structural supplement; layout/source-saved checks only in this report",
+  "strict_source_status": "blocked",
+  "corrective_lineage": {
+    "prior_run": "gate-driver-layout-pilot-01",
+    "prior_search": "4unique/9attempts/5.103s, all4visuallyfailedM6G4",
+    "prior_exporter_failure": "missingcid, continuedsamebytes inexport01",
+    "current_run": "freshsame4/64/180afterboundedgenericproducertextrepair; notbestof4overall"
+  },
+  "generation_reference_images": [],
+  "layout_reference_coordinates_used": false,
+  "budget": {
+    "target": 4,
+    "max_attempts": 64,
+    "max_seconds": 180
+  },
+  "numerical_state": "not_simulatable/original_model_unavailable",
+  "started_utc": "2026-11-04T19:54:52.495296+00:00",
+  "source_preparation": {
+    "schema": 1,
+    "id": "cdb_pm_gate_driver_dldo",
+    "source_file": "Netlist.txt",
+    "top": null,
+    "scope": "whole_deck",
+    "reference_image": "Schematic.PNG",
+    "reference_page": 1,
+    "auxiliary_images": [
+      "Circuit_diagram_gate_driver.PNG"
+    ],
+    "official_match_status": "scope_review_required",
+    "official_match_notes": [
+      "Two source images retained; diagram abstraction/device multiplicity still requires manual matching.",
+      "Selected Schematic.PNG: transistor-level image shows approximately 10 MOS, matching Netlist.txt scope; Circuit_diagram_gate_driver.PNG is an auxiliary 3-MOS/resistor/switch abstraction, not the primary comparison. Pin matching remains unreviewed.",
+      "Official-MockPDK-schema-supported, image-corroborated structural supplement only; strict source remains blocked. Unlabelled image has ambiguous lower-stack name assignment. No recovered original PDK binding, full named-image pin proof or numerical validation."
+    ],
+    "source_path": "/workspace/Netlist2Schematic/data/align_pairs/cdb_pm_gate_driver_dldo/Netlist.txt",
+    "source_sha256": "4622b6bbbb02d259ac2cead20bf5b6b6bdc5ad7eeec62a37206d1ef47c27e07d",
+    "source_relative_path": "cdb_pm_gate_driver_dldo/Netlist.txt",
+    "normalized_path": "/workspace/n2s-cloud/continuation/gate-driver-supplement-01/inputs/prepared/cdb_pm_gate_driver_dldo.sp",
+    "trace_path": "/workspace/n2s-cloud/continuation/gate-driver-supplement-01/inputs/prepared/cdb_pm_gate_driver_dldo.trace.json",
+    "registry": "align_gate_driver_official_schema_v1",
+    "input_status": "parsed",
+    "blocked_reason": null,
+    "simulation_ready": false,
+    "simulation_limitation": "Explicit adopted structural schema only; original numerical model unavailable. No recovered original library, foundry identity, voltage rating or numerical defaults supplied.",
+    "parameter_authority": "source_symbolic_or_literal",
+    "images": [
+      {
+        "file": "Circuit_diagram_gate_driver.PNG",
+        "source": "CircuitsDatabase/Sized_Netlists/Power_management/Gate_driver_DLDO/Circuit_diagram_gate_driver.PNG",
+        "blob": "ce8340594cc7c4dc90aec7fce455610897bbbe6a",
+        "sha256": "cf73a6e7e4c467ea5cef3efc08fae3ff237ba7f7af7688bc4e78efda78e51d55"
+      },
+      {
+        "file": "Schematic.PNG",
+        "source": "CircuitsDatabase/Sized_Netlists/Power_management/Gate_driver_DLDO/Schematic.PNG",
+        "blob": "df5729c1544dd0d271ebd8d52776fbc39ac37d92",
+        "sha256": "4a3d0d63d550387e26272c5b6dee24f26fc97a9439726e7f7885513d7725fd47"
+      }
+    ],
+    "path_portability": "source_relative_path is relative to the pair dataset; normalized_path/trace_path/source_path are runtime-local generated locations. Rerun prepare_align_review on each checkout/host.",
+    "primitive_canonicalization": "Existing strict parser canonicalizes bare Spectre nmos/pmos keyword masters into device kind; Device.model may therefore be None. Literal masters remain in normalized source and trace.original_fields. Custom named models are never substituted by this adapter and must remain explicit or block parsing.",
+    "preparation_profile": "align_gate_driver_official_schema_v1",
+    "registry_context": {
+      "profile": "align_gate_driver_official_schema_v1",
+      "descriptor_path": "/workspace/n2s-cloud/continuation/gate-driver-supplement-01/inputs/schema.json",
+      "authority_image_path": "/workspace/Netlist2Schematic/data/align_pairs/cdb_pm_gate_driver_dldo/Schematic.PNG",
+      "authority_root": "/workspace/Netlist2Schematic/data/align_pairs",
+      "authority": "official_mockpdk_schema_supported_image_corroborated"
+    },
+    "simulation_status": "not_simulatable",
+    "simulation_blocker": "original_model_unavailable",
+    "source_parse_policy": {
+      "policy_version": "original_source_ground_v1",
+      "source_sha256": "4622b6bbbb02d259ac2cead20bf5b6b6bdc5ad7eeec62a37206d1ef47c27e07d",
+      "authority": "original_source_language_or_declarations_not_parenthesized_instances",
+      "original_language": "spectre",
+      "parser_kwargs": {
+        "dialect": "spice",
+        "ground_aliases": false
+      }
+    },
+    "source_parse_policy_sha256": "0ddc1d50e1eb34ec5db6843eabb5df5bc5c33831bc1b20dad949629e3f07a702",
+    "requires_registry": true,
+    "source_dialect": "spectre_or_mixed",
+    "selected_definitions": [],
+    "excluded_statement_count": 0,
+    "n_devices": 10,
+    "kinds": {
+      "nmos": 6,
+      "pmos": 4
+    },
+    "ports": [],
+    "name_map": {
+      "adapter_devices": [
+        {
+          "scope": null,
+          "source_name": "M13",
+          "normalized_name": "M13"
+        },
+        {
+          "scope": null,
+          "source_name": "M12",
+          "normalized_name": "M12"
+        },
+        {
+          "scope": null,
+          "source_name": "M11",
+          "normalized_name": "M11"
+        },
+        {
+          "scope": null,
+          "source_name": "M9",
+          "normalized_name": "M9"
+        },
+        {
+          "scope": null,
+          "source_name": "M14",
+          "normalized_name": "M14"
+        },
+        {
+          "scope": null,
+          "source_name": "M17",
+          "normalized_name": "M17"
+        },
+        {
+          "scope": null,
+          "source_name": "M15",
+          "normalized_name": "M15"
+        },
+        {
+          "scope": null,
+          "source_name": "M4",
+          "normalized_name": "M4"
+        },
+        {
+          "scope": null,
+          "source_name": "M6",
+          "normalized_name": "M6"
+        },
+        {
+          "scope": null,
+          "source_name": "M5",
+          "normalized_name": "M5"
+        }
+      ],
+      "flattened_devices": [
+        {
+          "source_instance_path": [
+            "M13"
+          ],
+          "normalized_name": "M13",
+          "parsed_pins": {
+            "d": "net32",
+            "g": "lres_nmos",
+            "s": "gnd",
+            "b": "gnd"
+          }
+        },
+        {
+          "source_instance_path": [
+            "M12"
+          ],
+          "normalized_name": "M12",
+          "parsed_pins": {
+            "d": "net017",
+            "g": "sres_nmos",
+            "s": "gnd",
+            "b": "gnd"
+          }
+        },
+        {
+          "source_instance_path": [
+            "M11"
+          ],
+          "normalized_name": "M11",
+          "parsed_pins": {
+            "d": "net32",
+            "g": "ss",
+            "s": "net33",
+            "b": "gnd"
+          }
+        },
+        {
+          "source_instance_path": [
+            "M9"
+          ],
+          "normalized_name": "M9",
+          "parsed_pins": {
+            "d": "net33",
+            "g": "Vb",
+            "s": "gnd",
+            "b": "gnd"
+          }
+        },
+        {
+          "source_instance_path": [
+            "M14"
+          ],
+          "normalized_name": "M14",
+          "parsed_pins": {
+            "d": "Dout",
+            "g": "Din",
+            "s": "net32",
+            "b": "gnd"
+          }
+        },
+        {
+          "source_instance_path": [
+            "M17"
+          ],
+          "normalized_name": "M17",
+          "parsed_pins": {
+            "d": "Dout",
+            "g": "lres_pmos",
+            "s": "Vdd",
+            "b": "Vdd"
+          }
+        },
+        {
+          "source_instance_path": [
+            "M15"
+          ],
+          "normalized_name": "M15",
+          "parsed_pins": {
+            "d": "net31",
+            "g": "sres_pmos",
+            "s": "Vdd",
+            "b": "Vdd"
+          }
+        },
+        {
+          "source_instance_path": [
+            "M4"
+          ],
+          "normalized_name": "M4",
+          "parsed_pins": {
+            "d": "net32",
+            "g": "ss_bar_sres_nmos",
+            "s": "net017",
+            "b": "gnd"
+          }
+        },
+        {
+          "source_instance_path": [
+            "M6"
+          ],
+          "normalized_name": "M6",
+          "parsed_pins": {
+            "d": "Dout",
+            "g": "ss_bar_sres_pmos",
+            "s": "net31",
+            "b": "Vdd"
+          }
+        },
+        {
+          "source_instance_path": [
+            "M5"
+          ],
+          "normalized_name": "M5",
+          "parsed_pins": {
+            "d": "Dout",
+            "g": "Din",
+            "s": "Vdd",
+            "b": "Vdd"
+          }
+        }
+      ],
+      "source_nets": [
+        {
+          "scope": null,
+          "source_name": "net32",
+          "normalized_source_name": "net32"
+        },
+        {
+          "scope": null,
+          "source_name": "lres_nmos",
+          "normalized_source_name": "lres_nmos"
+        },
+        {
+          "scope": null,
+          "source_name": "gnd",
+          "normalized_source_name": "gnd"
+        },
+        {
+          "scope": null,
+          "source_name": "gnd",
+          "normalized_source_name": "gnd"
+        },
+        {
+          "scope": null,
+          "source_name": "net017",
+          "normalized_source_name": "net017"
+        },
+        {
+          "scope": null,
+          "source_name": "sres_nmos",
+          "normalized_source_name": "sres_nmos"
+        },
+        {
+          "scope": null,
+          "source_name": "gnd",
+          "normalized_source_name": "gnd"
+        },
+        {
+          "scope": null,
+          "source_name": "gnd",
+          "normalized_source_name": "gnd"
+        },
+        {
+          "scope": null,
+          "source_name": "net32",
+          "normalized_source_name": "net32"
+        },
+        {
+          "scope": null,
+          "source_name": "ss",
+          "normalized_source_name": "ss"
+        },
+        {
+          "scope": null,
+          "source_name": "net33",
+          "normalized_source_name": "net33"
+        },
+        {
+          "scope": null,
+          "source_name": "gnd",
+          "normalized_source_name": "gnd"
+        },
+        {
+          "scope": null,
+          "source_name": "net33",
+          "normalized_source_name": "net33"
+        },
+        {
+          "scope": null,
+          "source_name": "Vb",
+          "normalized_source_name": "Vb"
+        },
+        {
+          "scope": null,
+          "source_name": "gnd",
+          "normalized_source_name": "gnd"
+        },
+        {
+          "scope": null,
+          "source_name": "gnd",
+          "normalized_source_name": "gnd"
+        },
+        {
+          "scope": null,
+          "source_name": "Dout",
+          "normalized_source_name": "Dout"
+        },
+        {
+          "scope": null,
+          "source_name": "Din",
+          "normalized_source_name": "Din"
+        },
+        {
+          "scope": null,
+          "source_name": "net32",
+          "normalized_source_name": "net32"
+        },
+        {
+          "scope": null,
+          "source_name": "gnd",
+          "normalized_source_name": "gnd"
+        },
+        {
+          "scope": null,
+          "source_name": "Dout",
+          "normalized_source_name": "Dout"
+        },
+        {
+          "scope": null,
+          "source_name": "lres_pmos",
+          "normalized_source_name": "lres_pmos"
+        },
+        {
+          "scope": null,
+          "source_name": "Vdd",
+          "normalized_source_name": "Vdd"
+        },
+        {
+          "scope": null,
+          "source_name": "Vdd",
+          "normalized_source_name": "Vdd"
+        },
+        {
+          "scope": null,
+          "source_name": "net31",
+          "normalized_source_name": "net31"
+        },
+        {
+          "scope": null,
+          "source_name": "sres_pmos",
+          "normalized_source_name": "sres_pmos"
+        },
+        {
+          "scope": null,
+          "source_name": "Vdd",
+          "normalized_source_name": "Vdd"
+        },
+        {
+          "scope": null,
+          "source_name": "Vdd",
+          "normalized_source_name": "Vdd"
+        },
+        {
+          "scope": null,
+          "source_name": "net32",
+          "normalized_source_name": "net32"
+        },
+        {
+          "scope": null,
+          "source_name": "ss_bar_sres_nmos",
+          "normalized_source_name": "ss_bar_sres_nmos"
+        },
+        {
+          "scope": null,
+          "source_name": "net017",
+          "normalized_source_name": "net017"
+        },
+        {
+          "scope": null,
+          "source_name": "gnd",
+          "normalized_source_name": "gnd"
+        },
+        {
+          "scope": null,
+          "source_name": "Dout",
+          "normalized_source_name": "Dout"
+        },
+        {
+          "scope": null,
+          "source_name": "ss_bar_sres_pmos",
+          "normalized_source_name": "ss_bar_sres_pmos"
+        },
+        {
+          "scope": null,
+          "source_name": "net31",
+          "normalized_source_name": "net31"
+        },
+        {
+          "scope": null,
+          "source_name": "Vdd",
+          "normalized_source_name": "Vdd"
+        },
+        {
+          "scope": null,
+          "source_name": "Dout",
+          "normalized_source_name": "Dout"
+        },
+        {
+          "scope": null,
+          "source_name": "Din",
+          "normalized_source_name": "Din"
+        },
+        {
+          "scope": null,
+          "source_name": "Vdd",
+          "normalized_source_name": "Vdd"
+        },
+        {
+          "scope": null,
+          "source_name": "Vdd",
+          "normalized_source_name": "Vdd"
+        }
+      ],
+      "normalized_nets": [
+        "Din",
+        "Dout",
+        "Vb",
+        "Vdd",
+        "gnd",
+        "lres_nmos",
+        "lres_pmos",
+        "net017",
+        "net31",
+        "net32",
+        "net33",
+        "sres_nmos",
+        "sres_pmos",
+        "ss",
+        "ss_bar_sres_nmos",
+        "ss_bar_sres_pmos"
+      ],
+      "note": "Adapter preserves source spelling in normalized text. Flattened instance paths, parsed pin nets and net-origin classification record parser canonicalization separately.",
+      "net_origin": {
+        "Din": "user",
+        "net31": "user",
+        "ss_bar_sres_nmos": "user",
+        "net33": "user",
+        "ss": "user",
+        "Vb": "user",
+        "sres_pmos": "user",
+        "lres_nmos": "user",
+        "ss_bar_sres_pmos": "user",
+        "Dout": "user",
+        "Vdd": "user",
+        "net32": "user",
+        "gnd": "user",
+        "net017": "user",
+        "lres_pmos": "user",
+        "sres_nmos": "user"
+      }
+    },
+    "strict_source_input_status": "blocked",
+    "strict_source_record": {
+      "schema": 1,
+      "id": "cdb_pm_gate_driver_dldo",
+      "source_file": "Netlist.txt",
+      "top": null,
+      "scope": "whole_deck",
+      "reference_image": "Schematic.PNG",
+      "reference_page": 1,
+      "auxiliary_images": [
+        "Circuit_diagram_gate_driver.PNG"
+      ],
+      "official_match_status": "scope_review_required",
+      "official_match_notes": [
+        "Two source images retained; diagram abstraction/device multiplicity still requires manual matching.",
+        "Selected Schematic.PNG: transistor-level image shows approximately 10 MOS, matching Netlist.txt scope; Circuit_diagram_gate_driver.PNG is an auxiliary 3-MOS/resistor/switch abstraction, not the primary comparison. Pin matching remains unreviewed."
+      ],
+      "source_path": "/workspace/Netlist2Schematic/data/align_pairs/cdb_pm_gate_driver_dldo/Netlist.txt",
+      "source_sha256": "4622b6bbbb02d259ac2cead20bf5b6b6bdc5ad7eeec62a37206d1ef47c27e07d",
+      "source_relative_path": "cdb_pm_gate_driver_dldo/Netlist.txt",
+      "normalized_path": "/workspace/n2s-cloud/continuation/gate-driver-supplement-01/inputs/strict_source/cdb_pm_gate_driver_dldo.sp",
+      "trace_path": "/workspace/n2s-cloud/continuation/gate-driver-supplement-01/inputs/strict_source/cdb_pm_gate_driver_dldo.trace.json",
+      "registry": "align_bare_mos_4pin_v1",
+      "input_status": "blocked",
+      "blocked_reason": "unresolved flat primitive/subcircuit: M5: master Canon(kind='id', text='pch_hvt', value=None, scope=None, dialect='spectre'), pins {'p0': 'Dout', 'p1': 'Din', 'p2': 'Vdd', 'p3': 'Vdd'}",
+      "simulation_ready": false,
+      "simulation_limitation": "Structural preparation only; no model/testbench/numerical validation performed.",
+      "parameter_authority": "source_symbolic_or_literal",
+      "images": [
+        {
+          "file": "Circuit_diagram_gate_driver.PNG",
+          "source": "CircuitsDatabase/Sized_Netlists/Power_management/Gate_driver_DLDO/Circuit_diagram_gate_driver.PNG",
+          "blob": "ce8340594cc7c4dc90aec7fce455610897bbbe6a",
+          "sha256": "cf73a6e7e4c467ea5cef3efc08fae3ff237ba7f7af7688bc4e78efda78e51d55"
+        },
+        {
+          "file": "Schematic.PNG",
+          "source": "CircuitsDatabase/Sized_Netlists/Power_management/Gate_driver_DLDO/Schematic.PNG",
+          "blob": "df5729c1544dd0d271ebd8d52776fbc39ac37d92",
+          "sha256": "4a3d0d63d550387e26272c5b6dee24f26fc97a9439726e7f7885513d7725fd47"
+        }
+      ],
+      "path_portability": "source_relative_path is relative to the pair dataset; normalized_path/trace_path/source_path are runtime-local generated locations. Rerun prepare_align_review on each checkout/host.",
+      "primitive_canonicalization": "Existing strict parser canonicalizes bare Spectre nmos/pmos keyword masters into device kind; Device.model may therefore be None. Literal masters remain in normalized source and trace.original_fields. Custom named models are never substituted by this adapter and must remain explicit or block parsing.",
+      "source_parse_policy": {
+        "policy_version": "original_source_ground_v1",
+        "source_sha256": "4622b6bbbb02d259ac2cead20bf5b6b6bdc5ad7eeec62a37206d1ef47c27e07d",
+        "authority": "original_source_language_or_declarations_not_parenthesized_instances",
+        "original_language": "spectre",
+        "parser_kwargs": {
+          "dialect": "spice",
+          "ground_aliases": false
+        }
+      },
+      "source_parse_policy_sha256": "0ddc1d50e1eb34ec5db6843eabb5df5bc5c33831bc1b20dad949629e3f07a702",
+      "requires_registry": false,
+      "source_dialect": "spectre_or_mixed",
+      "selected_definitions": [],
+      "excluded_statement_count": 0,
+      "blocker_class": "strict_parser_or_unknown_primitive"
+    }
+  },
+  "source_parse_policy": {
+    "policy_version": "original_source_ground_v1",
+    "source_sha256": "4622b6bbbb02d259ac2cead20bf5b6b6bdc5ad7eeec62a37206d1ef47c27e07d",
+    "authority": "original_source_language_or_declarations_not_parenthesized_instances",
+    "original_language": "spectre",
+    "parser_kwargs": {
+      "dialect": "spice",
+      "ground_aliases": false
+    }
+  },
+  "source_parse_policy_sha256": "0ddc1d50e1eb34ec5db6843eabb5df5bc5c33831bc1b20dad949629e3f07a702",
+  "manifest_sha256": "6c2b207f2360935e2ed0e15c27e7699d8269503e39fec357a2795daee02505fd",
+  "normalized_source_sha256": "db509856851bdfa323e54238eb7adee8cf17191392fe972f36748cc543f8e933",
+  "source_device_count": 10,
+  "source_role_count": 40,
+  "source_interface": {
+    "declared": "inferred",
+    "ports": [],
+    "interface_ports": []
+  },
+  "generation_source_snapshot": [
+    {
+      "path": "/workspace/Netlist2Schematic/src/n2s/align_inputs.py",
+      "sha256": "113be89925749f3ecc0a38e1075c671d0a909a8a5f7a3115cead055dc07c5457"
+    },
+    {
+      "path": "/workspace/Netlist2Schematic/src/n2s/realize.py",
+      "sha256": "7bd414125e6a7533fd956fe35d15629638b2992de03ba431136d37f8b4eb61ee"
+    },
+    {
+      "path": "/workspace/Netlist2Schematic/src/n2s/cell_symbols.py",
+      "sha256": "04007dbacd2193cd3734d2fe07775f899da2bc711334287ff269a165bca7d18c"
+    },
+    {
+      "path": "/workspace/Netlist2Schematic/src/n2s/junctions.py",
+      "sha256": "1d671d5fa63de5c34f89ac902311572e40fb580ca4864c048fef96766792e653"
+    },
+    {
+      "path": "/workspace/Netlist2Schematic/probe/m3/designer_search.py",
+      "sha256": "831a72b8799ee7adeeca599b55bfa0ef1d56725fb69ea6b85d2dcb84c1434c4c"
+    },
+    {
+      "path": "/workspace/Netlist2Schematic/probe/m3/drawing.py",
+      "sha256": "acb9de773350f0b30c9fcdca6b1ab39cc224211076427f4ad4a72db5fffa3d07"
+    },
+    {
+      "path": "/workspace/Netlist2Schematic/scripts/r4_run_designer.py",
+      "sha256": "358ce7bd92403fe102e3e53b90b965d2e3fa7c824bc816475c3fcb7e2651f7a1"
+    }
+  ],
+  "base_configuration": {
+    "n_slots": 3,
+    "seeds_per_slot": 2,
+    "E_move": 12,
+    "E_lab": 8,
+    "snapshot_at": 12,
+    "bonus": "none",
+    "twin_mix": "prox+beam+part",
+    "flat": false,
+    "align_rows": "flow_level",
+    "noorder": false,
+    "norailrow": false,
+    "gate_side": "heuristic",
+    "bulk4": false,
+    "sym": "hard_soft",
+    "arrangements": true,
+    "zs_slot": true,
+    "moves": "on",
+    "rrr_iters": 4,
+    "labels": "on",
+    "score": "xl",
+    "rung0": false,
+    "gate": "verified",
+    "tie": "post",
+    "direction": true,
+    "decorate": true,
+    "decorate_band": true,
+    "coaxial": true,
+    "label_port": "keep",
+    "port_bar": true,
+    "rail_bus": true,
+    "port_outward": true,
+    "inv_cols": true,
+    "series_cols": false,
+    "xc_inner": false,
+    "face_lock": true,
+    "split_stack": false,
+    "rail_aware": true,
+    "inv_column": true,
+    "bias_tee": true,
+    "stage_row": true,
+    "quad": true,
+    "port_tap": true,
+    "body_source": false,
+    "port_axis": true,
+    "body_final": true,
+    "label_free": true,
+    "keep_halves": true,
+    "bridge_axis": false,
+    "rail_runs": false,
+    "rail_tees": true,
+    "rail_label_rungs": false,
+    "rail_intent": true,
+    "sc_ladder": true,
+    "glyph_ports": true,
+    "gate_flip": true,
+    "ds_rail": true,
+    "size_text": true,
+    "quiet_cards": true,
+    "rail_prune": true,
+    "float_rail": true,
+    "severe_steps": true,
+    "side_split": true,
+    "bias_names": true,
+    "branch_cols": true,
+    "branch_rows": true,
+    "glyphs": true,
+    "rungs": true,
+    "block_side": true,
+    "mirror_face": true,
+    "bend_cap": 2,
+    "llm_dir": "llm",
+    "llm_pairs": "on",
+    "llm_tie": "llm",
+    "use_names": true,
+    "seed_block": 0,
+    "production": true,
+    "tree_heuristic": "bbox"
+  },
+  "effective_configuration": {
+    "n_slots": 3,
+    "seeds_per_slot": 2,
+    "E_move": 12,
+    "E_lab": 8,
+    "snapshot_at": 12,
+    "bonus": "none",
+    "twin_mix": "prox+beam+part",
+    "flat": false,
+    "align_rows": "flow_level",
+    "noorder": false,
+    "norailrow": false,
+    "gate_side": "heuristic",
+    "bulk4": true,
+    "sym": "hard_soft",
+    "arrangements": true,
+    "zs_slot": true,
+    "moves": "on",
+    "rrr_iters": 4,
+    "labels": "on",
+    "score": "xl",
+    "rung0": false,
+    "gate": "verified",
+    "tie": "post",
+    "direction": true,
+    "decorate": true,
+    "decorate_band": true,
+    "coaxial": true,
+    "label_port": "keep",
+    "port_bar": true,
+    "rail_bus": true,
+    "port_outward": true,
+    "inv_cols": true,
+    "series_cols": false,
+    "xc_inner": false,
+    "face_lock": true,
+    "split_stack": false,
+    "rail_aware": true,
+    "inv_column": true,
+    "bias_tee": true,
+    "stage_row": true,
+    "quad": true,
+    "port_tap": true,
+    "body_source": false,
+    "port_axis": true,
+    "body_final": false,
+    "label_free": true,
+    "keep_halves": true,
+    "bridge_axis": false,
+    "rail_runs": false,
+    "rail_tees": true,
+    "rail_label_rungs": false,
+    "rail_intent": true,
+    "sc_ladder": true,
+    "glyph_ports": true,
+    "gate_flip": true,
+    "ds_rail": true,
+    "size_text": true,
+    "quiet_cards": true,
+    "rail_prune": true,
+    "float_rail": true,
+    "severe_steps": true,
+    "side_split": true,
+    "bias_names": true,
+    "branch_cols": true,
+    "branch_rows": true,
+    "glyphs": true,
+    "rungs": true,
+    "block_side": true,
+    "mirror_face": true,
+    "bend_cap": 2,
+    "llm_dir": "llm",
+    "llm_pairs": "on",
+    "llm_tie": "llm",
+    "use_names": true,
+    "seed_block": 0,
+    "production": true,
+    "tree_heuristic": "bbox"
+  },
+  "effective_options": {
+    "control_proposals": true,
+    "intent_proposals": true,
+    "intent_labels": true,
+    "selection": "review_wired",
+    "conventions": "r5"
+  },
+  "selection_policy": {
+    "profile": "review_wired",
+    "lexicographic_order": [
+      "unverified",
+      "hard",
+      "visual_severe",
+      "full_label_or_unknown_realization",
+      "DCO",
+      "S",
+      "idx"
+    ],
+    "representation_rule": "Explicit wire_routing at rungs 0..3/7..14 or historical rung 0..3: 0; all-signal-label modes/rung 4..5, missing or conflicting provenance: 1. Verification and hard/severe defects precede this preference."
+  },
+  "explicit_overrides": {
+    "bulk4": true,
+    "body_final": false,
+    "reason": "all10sourceMOS require physicalB; do not collapse body endpoints after selection"
+  },
+  "intent": {
+    "aspect_glyph": true,
+    "axis_groups": [],
+    "axis_per_pair": true,
+    "bias_nets": [],
+    "ends_free": false,
+    "flow_rtl": [],
+    "function": "",
+    "ground": [
+      "gnd"
+    ],
+    "groups": [
+      {
+        "devices": [
+          "M17",
+          "M15",
+          "M6",
+          "M12",
+          "M9",
+          "M11",
+          "M4",
+          "M5",
+          "M13",
+          "M14"
+        ],
+        "id": "S1",
+        "name": "input"
+      }
+    ],
+    "label_nets": [],
+    "pair_axis": "vertical",
+    "pairs": [],
+    "port_roles": {
+      "Din": "signal_in",
+      "Dout": "signal_out",
+      "Vb": "bias",
+      "Vdd": "supply",
+      "gnd": "ground",
+      "lres_nmos": "other",
+      "lres_pmos": "other",
+      "net017": "other",
+      "net31": "other",
+      "net32": "other",
+      "net33": "other",
+      "sres_nmos": "other",
+      "sres_pmos": "other",
+      "ss": "other",
+      "ss_bar_sres_nmos": "other",
+      "ss_bar_sres_pmos": "other"
+    },
+    "port_sides": {
+      "Din": "left",
+      "Dout": "right"
+    },
+    "quads": [],
+    "references": [],
+    "relations": [],
+    "repairs": [],
+    "source": "rules",
+    "split_nets": [],
+    "stacks": [
+      [
+        "M4",
+        "M12"
+      ],
+      [
+        "M15",
+        "M6"
+      ],
+      [
+        "M11",
+        "M9"
+      ]
+    ],
+    "supply": [
+      "Vdd"
+    ]
+  },
+  "search_wall_seconds": 5.791881457000272,
+  "selection_binding": {
+    "source_drawing": "/workspace/n2s-cloud/continuation/gate-driver-layout-pilot-02/selected.drawio",
+    "source_candidate_drawing": "/workspace/n2s-cloud/continuation/gate-driver-layout-pilot-02/cand_002.drawio",
+    "source_selection": "saved_final",
+    "selected_idx": 2,
+    "direction_mirrored": false
+  },
+  "search": {
+    "n_attempts": 9,
+    "n_unique": 4,
+    "selected_idx": 2,
+    "budget_status": "target_reached",
+    "stop_reason": null,
+    "wall": 5.791,
+    "final_artifact_metrics": {
+      "X": 0,
+      "Lw": 0,
+      "J": 0,
+      "Jp": 0,
+      "G_nr": 0,
+      "B": 12,
+      "WL": 4180.0,
+      "area": 611000,
+      "hard": 0,
+      "sym_overlap": 0,
+      "wire_through": 0,
+      "K": 0,
+      "S": 7.191,
+      "verified": true,
+      "rung": 2,
+      "n_labels": 15,
+      "label_nets": [],
+      "label_rollbacks": [],
+      "visible_full": true,
+      "visual_severe": 0,
+      "visual_warnings": 0,
+      "draw_hash": "2f223bb9db35fbe5",
+      "requested_label_nets": [],
+      "realization_label_nets": [],
+      "singleton_named_nets": [
+        "lres_nmos",
+        "lres_pmos",
+        "sres_nmos",
+        "sres_pmos",
+        "ss",
+        "ss_bar_sres_nmos",
+        "ss_bar_sres_pmos"
+      ],
+      "realization_attempts": [
+        {
+          "attempt_index": 0,
+          "rung": 0,
+          "pitch": [
+            160,
+            140
+          ],
+          "rail_labels": false,
+          "verified": false,
+          "fallback_kind": "wire_routing",
+          "repair_kind": null,
+          "requested_label_nets": [],
+          "attempt_label_nets": [],
+          "realization_label_nets": [],
+          "singleton_named_nets": [
+            "lres_nmos",
+            "lres_pmos",
+            "sres_nmos",
+            "sres_pmos",
+            "ss",
+            "ss_bar_sres_pmos"
+          ],
+          "rejection_issues": [
+            {
+              "code": "UnattachedPin",
+              "severity": "error",
+              "ref": "M4.g",
+              "cell": "dev_M4",
+              "detail": null
+            }
+          ],
+          "route_failed_nets": [],
+          "route_stats": {
+            "n_nets": 23,
+            "initial_crossings": 0,
+            "initial_failed": 0,
+            "round_crossings": [],
+            "round_failed": [],
+            "best_round": 0,
+            "final_crossings": 0,
+            "final_failed": 0
+          }
+        },
+        {
+          "attempt_index": 1,
+          "rung": 1,
+          "pitch": [
+            200,
+            170
+          ],
+          "rail_labels": false,
+          "verified": false,
+          "fallback_kind": "wire_routing",
+          "repair_kind": null,
+          "requested_label_nets": [],
+          "attempt_label_nets": [],
+          "realization_label_nets": [],
+          "singleton_named_nets": [
+            "lres_nmos",
+            "lres_pmos",
+            "sres_nmos",
+            "sres_pmos",
+            "ss",
+            "ss_bar_sres_pmos"
+          ],
+          "rejection_issues": [
+            {
+              "code": "UnattachedPin",
+              "severity": "error",
+              "ref": "M4.g",
+              "cell": "dev_M4",
+              "detail": null
+            }
+          ],
+          "route_failed_nets": [],
+          "route_stats": {
+            "n_nets": 23,
+            "initial_crossings": 0,
+            "initial_failed": 0,
+            "round_crossings": [],
+            "round_failed": [],
+            "best_round": 0,
+            "final_crossings": 0,
+            "final_failed": 0
+          }
+        },
+        {
+          "attempt_index": 2,
+          "rung": 2,
+          "pitch": [
+            240,
+            200
+          ],
+          "rail_labels": false,
+          "verified": true,
+          "fallback_kind": "wire_routing",
+          "repair_kind": null,
+          "requested_label_nets": [],
+          "attempt_label_nets": [],
+          "realization_label_nets": [],
+          "singleton_named_nets": [
+            "lres_nmos",
+            "lres_pmos",
+            "sres_nmos",
+            "sres_pmos",
+            "ss",
+            "ss_bar_sres_nmos",
+            "ss_bar_sres_pmos"
+          ],
+          "rejection_issues": [],
+          "route_failed_nets": [],
+          "route_stats": {
+            "n_nets": 24,
+            "initial_crossings": 0,
+            "initial_failed": 0,
+            "round_crossings": [],
+            "round_failed": [],
+            "best_round": 0,
+            "final_crossings": 0,
+            "final_failed": 0
+          }
+        }
+      ],
+      "selected_realization_attempt": 2,
+      "fallback_kind": "wire_routing",
+      "readback_emitted_label_counts": {
+        "Vdd": 2,
+        "gnd": 6,
+        "lres_nmos": 1,
+        "lres_pmos": 1,
+        "sres_nmos": 1,
+        "sres_pmos": 1,
+        "ss": 1,
+        "ss_bar_sres_nmos": 1,
+        "ss_bar_sres_pmos": 1
+      },
+      "float_rails": 0
+    },
+    "final_artifact_metrics_scope": "actual final schematic readback; historical candidate scores/DCO unchanged",
+    "selected_artifact": {
+      "file": "selected.drawio",
+      "candidate_idx": 2,
+      "candidate_file": "cand_002.drawio",
+      "direction_mirrored": false,
+      "normalized_file": "selected_normalized.drawio",
+      "normalized_sha256": "2f223bb9db35fbe5bf52b09907253c2aeae9684d2a7c1f8b5fd44ecb88578b53"
+    },
+    "requested_label_nets": [],
+    "realization_label_nets": [],
+    "singleton_named_nets": [
+      "lres_nmos",
+      "lres_pmos",
+      "sres_nmos",
+      "sres_pmos",
+      "ss",
+      "ss_bar_sres_nmos",
+      "ss_bar_sres_pmos"
+    ],
+    "realization_attempts": [
+      {
+        "attempt_index": 0,
+        "rung": 0,
+        "pitch": [
+          160,
+          140
+        ],
+        "rail_labels": false,
+        "verified": false,
+        "fallback_kind": "wire_routing",
+        "repair_kind": null,
+        "requested_label_nets": [],
+        "attempt_label_nets": [],
+        "realization_label_nets": [],
+        "singleton_named_nets": [
+          "lres_nmos",
+          "lres_pmos",
+          "sres_nmos",
+          "sres_pmos",
+          "ss",
+          "ss_bar_sres_pmos"
+        ],
+        "rejection_issues": [
+          {
+            "code": "UnattachedPin",
+            "severity": "error",
+            "ref": "M4.g",
+            "cell": "dev_M4",
+            "detail": null
+          }
+        ],
+        "route_failed_nets": [],
+        "route_stats": {
+          "n_nets": 23,
+          "initial_crossings": 0,
+          "initial_failed": 0,
+          "round_crossings": [],
+          "round_failed": [],
+          "best_round": 0,
+          "final_crossings": 0,
+          "final_failed": 0
+        }
+      },
+      {
+        "attempt_index": 1,
+        "rung": 1,
+        "pitch": [
+          200,
+          170
+        ],
+        "rail_labels": false,
+        "verified": false,
+        "fallback_kind": "wire_routing",
+        "repair_kind": null,
+        "requested_label_nets": [],
+        "attempt_label_nets": [],
+        "realization_label_nets": [],
+        "singleton_named_nets": [
+          "lres_nmos",
+          "lres_pmos",
+          "sres_nmos",
+          "sres_pmos",
+          "ss",
+          "ss_bar_sres_pmos"
+        ],
+        "rejection_issues": [
+          {
+            "code": "UnattachedPin",
+            "severity": "error",
+            "ref": "M4.g",
+            "cell": "dev_M4",
+            "detail": null
+          }
+        ],
+        "route_failed_nets": [],
+        "route_stats": {
+          "n_nets": 23,
+          "initial_crossings": 0,
+          "initial_failed": 0,
+          "round_crossings": [],
+          "round_failed": [],
+          "best_round": 0,
+          "final_crossings": 0,
+          "final_failed": 0
+        }
+      },
+      {
+        "attempt_index": 2,
+        "rung": 2,
+        "pitch": [
+          240,
+          200
+        ],
+        "rail_labels": false,
+        "verified": true,
+        "fallback_kind": "wire_routing",
+        "repair_kind": null,
+        "requested_label_nets": [],
+        "attempt_label_nets": [],
+        "realization_label_nets": [],
+        "singleton_named_nets": [
+          "lres_nmos",
+          "lres_pmos",
+          "sres_nmos",
+          "sres_pmos",
+          "ss",
+          "ss_bar_sres_nmos",
+          "ss_bar_sres_pmos"
+        ],
+        "rejection_issues": [],
+        "route_failed_nets": [],
+        "route_stats": {
+          "n_nets": 24,
+          "initial_crossings": 0,
+          "initial_failed": 0,
+          "round_crossings": [],
+          "round_failed": [],
+          "best_round": 0,
+          "final_crossings": 0,
+          "final_failed": 0
+        }
+      }
+    ],
+    "selected_realization_attempt": 2,
+    "fallback_kind": "wire_routing",
+    "body_tie_final": null
+  },
+  "selected_certificate": {
+    "schema": 3,
+    "n_dev": 10,
+    "n_net": 16,
+    "input_complete": true,
+    "input_audit": "ledger",
+    "exact_topo": true,
+    "exact_topo_nobulk": true,
+    "exact_bound": true,
+    "interface_complete": true,
+    "interface_complete_native": true,
+    "verify_undecided": false,
+    "verify_path": "fast",
+    "verify_ms": 3.59,
+    "ports_source": "inferred",
+    "ports_total": 2,
+    "ports_shown": 2,
+    "ports_bound": 2,
+    "ports_native": 2,
+    "ports_misbound": 0,
+    "ports_missing": "",
+    "rails_total": 2,
+    "rails_shown": 2,
+    "rails_bound": 2,
+    "rails_missing": "",
+    "devices_bound": true,
+    "exact_bound_nets_only": true,
+    "hidden_mismatch": 0,
+    "typed_by_rule": 0,
+    "orbit_size": 1,
+    "orbit_capped": false,
+    "dangling_ends": 0,
+    "unattached_pins": 0,
+    "attr_total": 26,
+    "attr_preserved": 26,
+    "ref_total": 0,
+    "ref_preserved": 0,
+    "ctx_total": 0,
+    "ctx_preserved": 0,
+    "tb_total": 0,
+    "tb_preserved": 0,
+    "expr_total": 0,
+    "expr_preserved": 0,
+    "attr_mismatches": [],
+    "attr_precision": 1.0,
+    "attr_recall": 1.0,
+    "exact_attr": true,
+    "attr_shown": 26,
+    "attr_visible": 26,
+    "text_collisions": 0,
+    "own_violations": 0,
+    "hidden_text": 0,
+    "n_text_lines": 44,
+    "legend_entries": 0,
+    "text_block_area": 0.0,
+    "visual_severe": 0,
+    "visual_warnings": 0,
+    "visual_details": [],
+    "visible_consistent": true,
+    "lint_clean": true,
+    "refs_resolved": true,
+    "verified": true,
+    "exact_full": true,
+    "visible_full": true,
+    "verify_level": "full",
+    "issues": "",
+    "issue_details": [],
+    "crossings": 0,
+    "collinear_overlaps": 0,
+    "bends": 12,
+    "oblique_segments": 0,
+    "wirelength": 4180.0,
+    "wirelength_per_dev": 418.0,
+    "area_per_dev": 61100.0,
+    "aspect": 0.6914893617021277,
+    "symbol_overlaps": 0,
+    "wire_through_symbol": 0,
+    "n_labels": 15,
+    "n_dots": 7,
+    "crossings_diffnet": 0,
+    "crossings_same_net": 0,
+    "crossings_rail": 0,
+    "netless_wires": 0,
+    "label_wire_nets": 0,
+    "label_wire_syms": 0,
+    "ged_sim": 100.0,
+    "conn_f1": 1.0,
+    "convention_score": 1.0,
+    "convention_score_max": 1.0,
+    "conv_name_coverage": 1.0,
+    "conv_flow_down": 1.0,
+    "conv_pmos_above_nmos": 1.0,
+    "conv_rail_orientation": 1.0,
+    "conv_symmetry": null,
+    "conv_axis_spread_px": 0.0,
+    "conv_stack_aligned": 1.0,
+    "conv_signal_flow": null,
+    "convention_score_internal": 1.0,
+    "quotient_ok": null,
+    "transit_crossings": 0,
+    "unported_crossings": 0,
+    "view_ok": null
+  },
+  "selected_reverify": {
+    "verified": true,
+    "issues": []
+  },
+  "wired_policy_no_full_label_fallback": true,
+  "presentation": {
+    "presentation_ok": true,
+    "before": {
+      "schema": 3,
+      "n_dev": 10,
+      "n_net": 16,
+      "input_complete": true,
+      "input_audit": "ledger",
+      "exact_topo": true,
+      "exact_topo_nobulk": true,
+      "exact_bound": true,
+      "interface_complete": true,
+      "interface_complete_native": true,
+      "verify_undecided": false,
+      "verify_path": "fast",
+      "verify_ms": 12.19,
+      "ports_source": "inferred",
+      "ports_total": 2,
+      "ports_shown": 2,
+      "ports_bound": 2,
+      "ports_native": 2,
+      "ports_misbound": 0,
+      "ports_missing": "",
+      "rails_total": 2,
+      "rails_shown": 2,
+      "rails_bound": 2,
+      "rails_missing": "",
+      "devices_bound": true,
+      "exact_bound_nets_only": true,
+      "hidden_mismatch": 0,
+      "typed_by_rule": 0,
+      "orbit_size": 1,
+      "orbit_capped": false,
+      "dangling_ends": 0,
+      "unattached_pins": 0,
+      "attr_total": 26,
+      "attr_preserved": 26,
+      "ref_total": 0,
+      "ref_preserved": 0,
+      "ctx_total": 0,
+      "ctx_preserved": 0,
+      "tb_total": 0,
+      "tb_preserved": 0,
+      "expr_total": 0,
+      "expr_preserved": 0,
+      "attr_mismatches": [],
+      "attr_precision": 1.0,
+      "attr_recall": 1.0,
+      "exact_attr": true,
+      "attr_shown": 26,
+      "attr_visible": 26,
+      "text_collisions": 0,
+      "own_violations": 0,
+      "hidden_text": 0,
+      "n_text_lines": 44,
+      "legend_entries": 0,
+      "text_block_area": 0.0,
+      "visual_severe": 0,
+      "visual_warnings": 0,
+      "visual_details": [],
+      "visible_consistent": true,
+      "lint_clean": true,
+      "refs_resolved": true,
+      "verified": true,
+      "exact_full": true,
+      "visible_full": true,
+      "verify_level": "full",
+      "issues": "",
+      "issue_details": [],
+      "crossings": 0,
+      "collinear_overlaps": 0,
+      "bends": 12,
+      "oblique_segments": 0,
+      "wirelength": 4180.0,
+      "wirelength_per_dev": 418.0,
+      "area_per_dev": 61100.0,
+      "aspect": 0.6914893617021277,
+      "symbol_overlaps": 0,
+      "wire_through_symbol": 0,
+      "n_labels": 15,
+      "n_dots": 7,
+      "crossings_diffnet": 0,
+      "crossings_same_net": 0,
+      "crossings_rail": 0,
+      "netless_wires": 0,
+      "label_wire_nets": 0,
+      "label_wire_syms": 0,
+      "ged_sim": 100.0,
+      "conn_f1": 1.0,
+      "convention_score": 1.0,
+      "convention_score_max": 1.0,
+      "conv_name_coverage": 1.0,
+      "conv_flow_down": 1.0,
+      "conv_pmos_above_nmos": 1.0,
+      "conv_rail_orientation": 1.0,
+      "conv_symmetry": null,
+      "conv_axis_spread_px": 0.0,
+      "conv_stack_aligned": 1.0,
+      "conv_signal_flow": null,
+      "convention_score_internal": 1.0,
+      "quotient_ok": null,
+      "transit_crossings": 0,
+      "unported_crossings": 0,
+      "view_ok": null
+    },
+    "after": {
+      "schema": 3,
+      "n_dev": 10,
+      "n_net": 16,
+      "input_complete": true,
+      "input_audit": "ledger",
+      "exact_topo": true,
+      "exact_topo_nobulk": true,
+      "exact_bound": true,
+      "interface_complete": true,
+      "interface_complete_native": true,
+      "verify_undecided": false,
+      "verify_path": "fast",
+      "verify_ms": 5.73,
+      "ports_source": "inferred",
+      "ports_total": 2,
+      "ports_shown": 2,
+      "ports_bound": 2,
+      "ports_native": 2,
+      "ports_misbound": 0,
+      "ports_missing": "",
+      "rails_total": 2,
+      "rails_shown": 2,
+      "rails_bound": 2,
+      "rails_missing": "",
+      "devices_bound": true,
+      "exact_bound_nets_only": true,
+      "hidden_mismatch": 0,
+      "typed_by_rule": 0,
+      "orbit_size": 1,
+      "orbit_capped": false,
+      "dangling_ends": 0,
+      "unattached_pins": 0,
+      "attr_total": 26,
+      "attr_preserved": 26,
+      "ref_total": 0,
+      "ref_preserved": 0,
+      "ctx_total": 0,
+      "ctx_preserved": 0,
+      "tb_total": 0,
+      "tb_preserved": 0,
+      "expr_total": 0,
+      "expr_preserved": 0,
+      "attr_mismatches": [],
+      "attr_precision": 1.0,
+      "attr_recall": 1.0,
+      "exact_attr": true,
+      "attr_shown": 26,
+      "attr_visible": 26,
+      "text_collisions": 0,
+      "own_violations": 0,
+      "hidden_text": 0,
+      "n_text_lines": 49,
+      "legend_entries": 0,
+      "text_block_area": 0.0,
+      "visual_severe": 0,
+      "visual_warnings": 0,
+      "visual_details": [],
+      "visible_consistent": true,
+      "lint_clean": true,
+      "refs_resolved": true,
+      "verified": true,
+      "exact_full": true,
+      "visible_full": true,
+      "verify_level": "full",
+      "issues": "",
+      "issue_details": [],
+      "crossings": 0,
+      "collinear_overlaps": 0,
+      "bends": 12,
+      "oblique_segments": 0,
+      "wirelength": 4180.0,
+      "wirelength_per_dev": 418.0,
+      "area_per_dev": 61100.0,
+      "aspect": 0.6914893617021277,
+      "symbol_overlaps": 0,
+      "wire_through_symbol": 0,
+      "n_labels": 16,
+      "n_dots": 7,
+      "crossings_diffnet": 0,
+      "crossings_same_net": 0,
+      "crossings_rail": 0,
+      "netless_wires": 0,
+      "label_wire_nets": 0,
+      "label_wire_syms": 0,
+      "ged_sim": 100.0,
+      "conn_f1": 1.0,
+      "convention_score": 1.0,
+      "convention_score_max": 1.0,
+      "conv_name_coverage": 1.0,
+      "conv_flow_down": 1.0,
+      "conv_pmos_above_nmos": 1.0,
+      "conv_rail_orientation": 1.0,
+      "conv_symmetry": null,
+      "conv_axis_spread_px": 0.0,
+      "conv_stack_aligned": 1.0,
+      "conv_signal_flow": null,
+      "convention_score_internal": 1.0,
+      "quotient_ok": null,
+      "transit_crossings": 0,
+      "unported_crossings": 0,
+      "view_ok": null
+    },
+    "cleanup": {
+      "changed": [],
+      "skipped": [],
+      "max_jog": 10.0,
+      "policy": "same-row matched common-source pair, existing pin-to-T polylines, geometric connectivity preserved",
+      "n_changed": 0
+    },
+    "annotation": {
+      "before": {
+        "branches": [
+          {
+            "point": [
+              120.0,
+              350.0
+            ],
+            "degree": 3,
+            "nets": [
+              "Dout"
+            ],
+            "marked": true
+          },
+          {
+            "point": [
+              120.0,
+              660.0
+            ],
+            "degree": 3,
+            "nets": [
+              "net32"
+            ],
+            "marked": true
+          },
+          {
+            "point": [
+              360.0,
+              60.0
+            ],
+            "degree": 3,
+            "nets": [
+              "Vdd"
+            ],
+            "marked": true
+          },
+          {
+            "point": [
+              360.0,
+              350.0
+            ],
+            "degree": 3,
+            "nets": [
+              "Dout"
+            ],
+            "marked": true
+          },
+          {
+            "point": [
+              360.0,
+              670.0
+            ],
+            "degree": 3,
+            "nets": [
+              "net32"
+            ],
+            "marked": true
+          },
+          {
+            "point": [
+              360.0,
+              960.0
+            ],
+            "degree": 3,
+            "nets": [
+              "gnd"
+            ],
+            "marked": true
+          },
+          {
+            "point": [
+              600.0,
+              180.0
+            ],
+            "degree": 3,
+            "nets": [
+              "Dout"
+            ],
+            "marked": true
+          }
+        ],
+        "missing": [],
+        "conflicting_contacts": [],
+        "n_branches": 7,
+        "n_dots": 7,
+        "all_branches_marked": true
+      },
+      "after": {
+        "branches": [
+          {
+            "point": [
+              120.0,
+              350.0
+            ],
+            "degree": 3,
+            "nets": [
+              "Dout"
+            ],
+            "marked": true
+          },
+          {
+            "point": [
+              120.0,
+              660.0
+            ],
+            "degree": 3,
+            "nets": [
+              "net32"
+            ],
+            "marked": true
+          },
+          {
+            "point": [
+              360.0,
+              60.0
+            ],
+            "degree": 3,
+            "nets": [
+              "Vdd"
+            ],
+            "marked": true
+          },
+          {
+            "point": [
+              360.0,
+              350.0
+            ],
+            "degree": 3,
+            "nets": [
+              "Dout"
+            ],
+            "marked": true
+          },
+          {
+            "point": [
+              360.0,
+              670.0
+            ],
+            "degree": 3,
+            "nets": [
+              "net32"
+            ],
+            "marked": true
+          },
+          {
+            "point": [
+              360.0,
+              960.0
+            ],
+            "degree": 3,
+            "nets": [
+              "gnd"
+            ],
+            "marked": true
+          },
+          {
+            "point": [
+              600.0,
+              180.0
+            ],
+            "degree": 3,
+            "nets": [
+              "Dout"
+            ],
+            "marked": true
+          }
+        ],
+        "missing": [],
+        "conflicting_contacts": [],
+        "n_branches": 7,
+        "n_dots": 7,
+        "all_branches_marked": true
+      },
+      "added_dots": [],
+      "added_names": [
+        {
+          "net": "net32",
+          "point": [
+            120.0,
+            660.0
+          ],
+          "cell": "jname32"
+        }
+      ],
+      "skipped_names": [],
+      "policy": "one existing-name label per unnamed source node with >=3 pins; wires unchanged"
+    },
+    "saved_junction_audit": {
+      "branches": [
+        {
+          "point": [
+            120.0,
+            350.0
+          ],
+          "degree": 3,
+          "nets": [
+            "Dout"
+          ],
+          "marked": true
+        },
+        {
+          "point": [
+            120.0,
+            660.0
+          ],
+          "degree": 3,
+          "nets": [
+            "net32"
+          ],
+          "marked": true
+        },
+        {
+          "point": [
+            360.0,
+            60.0
+          ],
+          "degree": 3,
+          "nets": [
+            "Vdd"
+          ],
+          "marked": true
+        },
+        {
+          "point": [
+            360.0,
+            350.0
+          ],
+          "degree": 3,
+          "nets": [
+            "Dout"
+          ],
+          "marked": true
+        },
+        {
+          "point": [
+            360.0,
+            670.0
+          ],
+          "degree": 3,
+          "nets": [
+            "net32"
+          ],
+          "marked": true
+        },
+        {
+          "point": [
+            360.0,
+            960.0
+          ],
+          "degree": 3,
+          "nets": [
+            "gnd"
+          ],
+          "marked": true
+        },
+        {
+          "point": [
+            600.0,
+            180.0
+          ],
+          "degree": 3,
+          "nets": [
+            "Dout"
+          ],
+          "marked": true
+        }
+      ],
+      "missing": [],
+      "conflicting_contacts": [],
+      "n_branches": 7,
+      "n_dots": 7,
+      "all_branches_marked": true
+    },
+    "node_names": {
+      "placed": {
+        "Din": "netname_0",
+        "net017": "netname_1",
+        "net31": "netname_2",
+        "net33": "netname_3"
+      },
+      "unplaced": [],
+      "skipped_named": 12
+    },
+    "node_name_check": {
+      "lint": {
+        "n": 4,
+        "checked": 4
+      },
+      "errors": []
+    },
+    "output_sha256": "d6da6a8f5d5a03078871df60bfc86832a280e3c94142c02d4ad5ef381a235393",
+    "metrics_population": "separate display copy; never replaces frozen search scores"
+  },
+  "delivered_certificate": {
+    "schema": 3,
+    "n_dev": 10,
+    "n_net": 16,
+    "input_complete": true,
+    "input_audit": "ledger",
+    "exact_topo": true,
+    "exact_topo_nobulk": true,
+    "exact_bound": true,
+    "interface_complete": true,
+    "interface_complete_native": true,
+    "verify_undecided": false,
+    "verify_path": "fast",
+    "verify_ms": 3.55,
+    "ports_source": "inferred",
+    "ports_total": 2,
+    "ports_shown": 2,
+    "ports_bound": 2,
+    "ports_native": 2,
+    "ports_misbound": 0,
+    "ports_missing": "",
+    "rails_total": 2,
+    "rails_shown": 2,
+    "rails_bound": 2,
+    "rails_missing": "",
+    "devices_bound": true,
+    "exact_bound_nets_only": true,
+    "hidden_mismatch": 0,
+    "typed_by_rule": 0,
+    "orbit_size": 1,
+    "orbit_capped": false,
+    "dangling_ends": 0,
+    "unattached_pins": 0,
+    "attr_total": 26,
+    "attr_preserved": 26,
+    "ref_total": 0,
+    "ref_preserved": 0,
+    "ctx_total": 0,
+    "ctx_preserved": 0,
+    "tb_total": 0,
+    "tb_preserved": 0,
+    "expr_total": 0,
+    "expr_preserved": 0,
+    "attr_mismatches": [],
+    "attr_precision": 1.0,
+    "attr_recall": 1.0,
+    "exact_attr": true,
+    "attr_shown": 26,
+    "attr_visible": 26,
+    "text_collisions": 0,
+    "own_violations": 0,
+    "hidden_text": 0,
+    "n_text_lines": 49,
+    "legend_entries": 0,
+    "text_block_area": 0.0,
+    "visual_severe": 0,
+    "visual_warnings": 0,
+    "visual_details": [],
+    "visible_consistent": true,
+    "lint_clean": true,
+    "refs_resolved": true,
+    "verified": true,
+    "exact_full": true,
+    "visible_full": true,
+    "verify_level": "full",
+    "issues": "",
+    "issue_details": [],
+    "crossings": 0,
+    "collinear_overlaps": 0,
+    "bends": 12,
+    "oblique_segments": 0,
+    "wirelength": 4180.0,
+    "wirelength_per_dev": 418.0,
+    "area_per_dev": 61100.0,
+    "aspect": 0.6914893617021277,
+    "symbol_overlaps": 0,
+    "wire_through_symbol": 0,
+    "n_labels": 16,
+    "n_dots": 7,
+    "crossings_diffnet": 0,
+    "crossings_same_net": 0,
+    "crossings_rail": 0,
+    "netless_wires": 0,
+    "label_wire_nets": 0,
+    "label_wire_syms": 0,
+    "ged_sim": 100.0,
+    "conn_f1": 1.0,
+    "convention_score": 1.0,
+    "convention_score_max": 1.0,
+    "conv_name_coverage": 1.0,
+    "conv_flow_down": 1.0,
+    "conv_pmos_above_nmos": 1.0,
+    "conv_rail_orientation": 1.0,
+    "conv_symmetry": null,
+    "conv_axis_spread_px": 0.0,
+    "conv_stack_aligned": 1.0,
+    "conv_signal_flow": null,
+    "convention_score_internal": 1.0,
+    "quotient_ok": null,
+    "transit_crossings": 0,
+    "unported_crossings": 0,
+    "view_ok": null
+  },
+  "delivered_reverify": {
+    "verified": true,
+    "issues": []
+  },
+  "full_named_source_fidelity": {
+    "status": "passed",
+    "pins_status": "passed",
+    "attributes_status": "passed",
+    "policy": "named device identities; every ordered pin role and complete canonical electrical attributes; no terminal permutation",
+    "devices_compared": 10,
+    "pins_compared": 40,
+    "issues": []
+  },
+  "physical_B_inventory": [
+    {
+      "device": "M5",
+      "symbol": "pmos4",
+      "has_physical_b": true,
+      "b_xy": [
+        120.0,
+        110.0
+      ]
+    },
+    {
+      "device": "M15",
+      "symbol": "pmos4",
+      "has_physical_b": true,
+      "b_xy": [
+        360.0,
+        110.0
+      ]
+    },
+    {
+      "device": "M17",
+      "symbol": "pmos4",
+      "has_physical_b": true,
+      "b_xy": [
+        600.0,
+        110.0
+      ]
+    },
+    {
+      "device": "M6",
+      "symbol": "pmos4",
+      "has_physical_b": true,
+      "b_xy": [
+        360.0,
+        310.0
+      ]
+    },
+    {
+      "device": "M14",
+      "symbol": "nmos4",
+      "has_physical_b": true,
+      "b_xy": [
+        120.0,
+        510.0
+      ]
+    },
+    {
+      "device": "M11",
+      "symbol": "nmos4",
+      "has_physical_b": true,
+      "b_xy": [
+        360.0,
+        710.0
+      ]
+    },
+    {
+      "device": "M4",
+      "symbol": "nmos4",
+      "has_physical_b": true,
+      "b_xy": [
+        600.0,
+        710.0
+      ]
+    },
+    {
+      "device": "M13",
+      "symbol": "nmos4",
+      "has_physical_b": true,
+      "b_xy": [
+        120.0,
+        910.0
+      ]
+    },
+    {
+      "device": "M9",
+      "symbol": "nmos4",
+      "has_physical_b": true,
+      "b_xy": [
+        360.0,
+        910.0
+      ]
+    },
+    {
+      "device": "M12",
+      "symbol": "nmos4",
+      "has_physical_b": true,
+      "b_xy": [
+        600.0,
+        910.0
+      ]
+    }
+  ],
+  "artifacts": {
+    "selected_drawio": {
+      "path": "/workspace/n2s-cloud/continuation/gate-driver-layout-pilot-02/selected.drawio",
+      "sha256": "2f223bb9db35fbe5bf52b09907253c2aeae9684d2a7c1f8b5fd44ecb88578b53"
+    },
+    "drawio": {
+      "path": "/workspace/n2s-cloud/continuation/gate-driver-layout-pilot-02/schematic.drawio",
+      "sha256": "d6da6a8f5d5a03078871df60bfc86832a280e3c94142c02d4ad5ef381a235393"
+    },
+    "svg": {
+      "path": "/workspace/n2s-cloud/continuation/gate-driver-layout-pilot-02/schematic.svg",
+      "sha256": "28712a23ebcf6f8be3f357861d0dc92818ac55217ca872df239cf76968a1898c"
+    },
+    "png": {
+      "path": "/workspace/n2s-cloud/continuation/gate-driver-layout-pilot-02/schematic.png",
+      "sha256": "aebd43c59275edefa1dc7ea945c1afbe07999ab354be244f36765797857ce343"
+    },
+    "search": {
+      "path": "/workspace/n2s-cloud/continuation/gate-driver-layout-pilot-02/search.json",
+      "sha256": "8b3095a129cfbb147dbdaf52f18287feaf98522102666ad0adf496d788e67054"
+    },
+    "candidates": {
+      "path": "/workspace/n2s-cloud/continuation/gate-driver-layout-pilot-02/candidates.json",
+      "sha256": "a7668d7bac4c0c7d827d6da83acae3e50edc50bdb0f7dbe96b8d796947d380e2"
+    }
+  },
+  "wall_seconds": 8.236990621000587,
+  "ended_utc": "2026-11-04T19:55:00.732496+00:00"
+}

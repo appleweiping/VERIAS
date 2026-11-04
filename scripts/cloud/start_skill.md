@@ -13,6 +13,12 @@ paused. Historical server paths are not this cloud environment's paths.
 This cloud task is already isolated; do not create an extra Git worktree for
 onboarding unless the user explicitly requests one. The detached frozen-sample
 replay directory is a retained experiment fixture, not an active development checkout.
+The review package is `results/align_review_20261104`; latest gate-driver source,
+caption and regression evidence is `results/gate_driver_review_20261104`. Strict
+admission remains47/8; three explicit structural supplements give50 drawings,
+49 native passes,1 external-context block and5 cases without admitted drawings.
+Do not reinterpret those supplements or the separate SKY130 witness as recovered
+original ALIGN PDK validation. All source/reference ambiguities remain recorded.
 
 ARIS is pinned by `.aris/aris-version.json` to commit
 `f76ec8d6b77792e2242cca049e08d0cbb7d54e19`. The current source checkout is

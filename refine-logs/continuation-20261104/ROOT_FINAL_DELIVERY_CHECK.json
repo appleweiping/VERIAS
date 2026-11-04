@@ -1,5 +1,5 @@
 {
-  "checked_utc": "2026-11-04T19:14:46.427176+00:00",
+  "checked_utc": "2026-11-04T20:15:32.299934+00:00",
   "branch": "gpt/align-review-open-pdk-20261104",
   "parents": [
     "09d4ca21e6f19c2f122e9ee874fced20f59b2e36",
@@ -10,37 +10,36 @@
     "origin/claude/stoic-goodall-lxvczv": "6500929526dac6924d11de2425cdc0eb2f6342cd"
   },
   "presentation": {
-    "pptx_sha256": "6131bb965a131657c61d7a892ab1f02e912cf0b6400560dda4da40117897c27a",
-    "pdf_sha256": "039290024b07d4fcf0337509a93d379cf6adf70edee2b083f8434eacc85414f9",
-    "pages": 134,
+    "pptx_sha256": "1cea5dfc89ed32f101532adf88f81e53219786c1d277b76ca9489998ee7637da",
+    "pdf_sha256": "509e3d544481d843f8bc5045f54b0bc1a28c93ddc5d5091ed4b0f6ce68945686",
+    "pages": 136,
     "source_lines": 1263,
     "source_bbox_overflows": 0,
     "root_independent_actual_pdf_spotcheck_pages": [
-      108,
-      125,
-      134
+      57,
+      134,
+      135,
+      136
     ],
-    "spotcheck_actual_raster_bytes_equal_final_package": true,
-    "observations": [
-      "108: adjacent OTA captions separated; physical geometry preserved by independent source/native proof.",
-      "125: full xi7 NAND symbol and complete instance/master caption visible in one overlapping detail tile.",
-      "134: synthetic SKY130 scope and historical negative-control label explicit."
-    ],
-    "whole_deck_pixel_review": "Three independently recorded ranges cover001\u2013134; root does not claim to have individually viewed every page."
+    "root_review": "ROOT_GATE_PRESENTATION_REVIEW.json",
+    "whole_deck_pixel_review": "132 previously reviewed pages remain byte-identical; actual new pages57/134/135/136 independently viewed; witness differs only in footer page number.",
+    "independent_receipt": "../../results/align_review_20261104/evidence/independent_gate_driver_presentation_review_136.json"
   },
   "case_accounting": {
     "cases": 55,
-    "actual_selected_copies_checked": 49,
+    "actual_selected_copies_checked": 50,
     "source_admission": {
       "parsed": 47,
       "blocked": 8
     },
-    "current_native_passed": 48,
+    "current_native_passed": 49,
     "native_external_context_blocked": 1,
-    "sourceblocked_no_drawing": 6,
-    "pending": 0
+    "sourceblocked_no_drawing": 5,
+    "pending": 0,
+    "supplemental_records": 3,
+    "supplemental_profile_types": 2
   },
-  "regression": "Final05 core999/7skip/1XPASS and extended1569/30skip, zero fail/error; unchanged recorded source. Separate post05 display delta64 targeted plus8 independent tests and fresh76/254native proof. Scopes overlap, not a combined unique total.",
+  "regression": "Final06 core999/7skip/1historicalXPASS and extended1629/30skip, zero fail/error; unchanged source snapshot. All425 tested Python source files equal staged checkpoint Git bytes; GATE_REGRESSION_STAGED_SOURCE_CHECK.json. Source/test scopes overlap, not a combined unique total.",
   "original_source_preservation_receipt": "FINAL_SOURCE_PRESERVATION.json",
   "other_packages_root_verified": {
     "open_pdk": {
@@ -59,7 +58,8 @@
     "align_final": {
       "files_checked": 2546,
       "manifest_sha256": "fe0047ed965671ecc7e625a01a91e22430550e6df26f3ac13ddf3e49be1fb929",
-      "review_receipt_hashes_checked": 3
+      "review_receipt_hashes_checked": 3,
+      "scope": "Historical134-page package; superseded current136verification in gate checkpoint staged-export receipt."
     },
     "continuation_validation_57dad6c0_workspace_check": {
       "delivery_files_checked": 83,
@@ -77,24 +77,54 @@
       "manifest_sha256": "5ab5d7d3ca9b6dc2333e05d294914c9f35d8df78f6bc01946578402d1859e852",
       "root_review": "PACKAGE_INTEGRITY_ROOT_REVIEW.json",
       "raw_archives_unchanged": true
+    },
+    "gate_checkpoint": {
+      "receipt": "ROOT_GATE_STAGED_DELIVERY_REVIEW.json",
+      "status": "all five actual staged Git-export package file inventories and hashes passed",
+      "manifest_files": 5426
     }
   },
   "publication_preflight": {
     "changed_text_files_credential_pattern_check": 7860,
     "high_confidence_matches": 0,
     "large_text_omitted": 0,
-    "oversize_local_history_blobs_over_99MB": 0
+    "oversize_local_history_blobs_over_99MB": 0,
+    "scope": "Historical57dad6c0 preflight; current checkpoint has separate staged Git verification."
   },
   "claim_review_closure": {
     "review": "FINAL_CLAIM_REVIEW.md",
     "validation_links_exist": true,
     "historical_readme_buildnote_scopes_corrected": true,
     "latest_pdk_positive_separate_from_retained_controls": true,
-    "final_page_count_and_pixel_binding": 134
+    "final_page_count_and_pixel_binding": 136,
+    "gate_driver_direction": "../../results/gate_driver_review_20261104/README.md: preserved direction checkpoint distinguishes executable charge-pump followup from four unresolved RF primitive schemas and ASAP7 original include context."
   },
   "limits": [
     "Same-family semantic review remains provisional.",
     "No universal defect-free, original ALIGN PDK simulation or all55-layout equality claim.",
     "Whole historical test audit retains142failures/2errors; final acceptance is the explicitly recorded current contract scope."
-  ]
+  ],
+  "checkpoint": "A096/A097 gate-driver; charge-pump implementation follows separately",
+  "gate_driver": {
+    "actual_artifact_sha256": "d6da6a8f5d5a03078871df60bfc86832a280e3c94142c02d4ad5ef381a235393",
+    "devices": 10,
+    "ordered_roles": 40,
+    "physical_B": 10,
+    "source_attributes": "all preserved including M5m5/pch_hvt and M4M6lrwrnr",
+    "owner_checks": "315passed/0skip",
+    "independent_checks": "84passed/0skip",
+    "actual_negative_controls": 22,
+    "numerical_state": "not_simulatable/original_model_unavailable",
+    "evidence": "../../results/gate_driver_review_20261104/README.md"
+  },
+  "prior_delivery_receipt": "ROOT_PRE_GATE_DRIVER_DELIVERY_CHECK.json",
+  "current_staged_git_integrity_receipt": "ROOT_GATE_STAGED_DELIVERY_REVIEW.json",
+  "current_staged_git_source_receipt": "GATE_REGRESSION_STAGED_SOURCE_CHECK.json",
+  "current_publication_preflight": {
+    "checked_utc": "2026-11-04T20:18:01.097752+00:00",
+    "changed_text_files_scanned": 96,
+    "high_confidence_credential_matches": 0,
+    "new_oversize_blobs": []
+  },
+  "current_staged_git_portable_controls": "gate-portable-export-controls/RESULTS.json"
 }

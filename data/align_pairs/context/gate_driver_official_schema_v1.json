@@ -1,0 +1,100 @@
+{
+  "profile": "align_gate_driver_official_schema_v1",
+  "scope": "structural_only",
+  "authority": "official_mockpdk_schema_supported_image_corroborated",
+  "source_repo": "https://github.com/ALIGN-analoglayout/ALIGN-public",
+  "source_commit": "8d3cc2e9aa5511315203eb5cbfd00d2c88fdbd18",
+  "source_path": "CircuitsDatabase/Sized_Netlists/Power_management/Gate_driver_DLDO/Netlist.txt",
+  "source_blob": "b82fb66761361150331235d8d799929e635ed2b0",
+  "approved_sources": {
+    "cdb_pm_gate_driver_dldo": "4622b6bbbb02d259ac2cead20bf5b6b6bdc5ad7eeec62a37206d1ef47c27e07d"
+  },
+  "authority_image": {
+    "relative_path": "cdb_pm_gate_driver_dldo/Schematic.PNG",
+    "source_path": "CircuitsDatabase/Sized_Netlists/Power_management/Gate_driver_DLDO/Schematic.PNG",
+    "blob": "df5729c1544dd0d271ebd8d52776fbc39ac37d92",
+    "sha256": "4a3d0d63d550387e26272c5b6dee24f26fc97a9439726e7f7885513d7725fd47",
+    "size": [
+      893,
+      958
+    ]
+  },
+  "authority_files": [
+    {
+      "relative_path": "context/gate_driver_official_schema_v1/pdks/Bulk65nm_Mock_PDK/models.sp",
+      "source_path": "pdks/Bulk65nm_Mock_PDK/models.sp",
+      "sha256": "605331a582edb3473921580fef162b381c56d6ba20a6ceddd2664ad8ebf0f748",
+      "blob": "3bab584d8bb1a658d07944ac12f8d03219a3fe7a",
+      "source_commit": "8d3cc2e9aa5511315203eb5cbfd00d2c88fdbd18"
+    },
+    {
+      "relative_path": "context/gate_driver_official_schema_v1/align/schema/library.py",
+      "source_path": "align/schema/library.py",
+      "sha256": "cd786ffd553595385a2817da170496aece1f1c883dadabf717012a95d5c02635",
+      "blob": "82cc9c29a27964b173d90f37b6c3b5dafca56a20",
+      "source_commit": "8d3cc2e9aa5511315203eb5cbfd00d2c88fdbd18"
+    },
+    {
+      "relative_path": "context/gate_driver_official_schema_v1/align/schema/model.py",
+      "source_path": "align/schema/model.py",
+      "sha256": "8406c91b4f6e52d0f366ae3fc8fb362be0d9cf9bf820117d5f5d095f4b8e3511",
+      "blob": "401f5cd5fbc61238fa21c0e60fdab229dc263770",
+      "source_commit": "8d3cc2e9aa5511315203eb5cbfd00d2c88fdbd18"
+    },
+    {
+      "relative_path": "context/gate_driver_official_schema_v1/align/compiler/read_library.py",
+      "source_path": "align/compiler/read_library.py",
+      "sha256": "3b531885cba26309c68aa371ea16b21ea0d22811206cb4d4d33d4718f046a13c",
+      "blob": "dde04fd9170db755bd6ff06bc21751372102217b",
+      "source_commit": "8d3cc2e9aa5511315203eb5cbfd00d2c88fdbd18"
+    },
+    {
+      "relative_path": "context/gate_driver_official_schema_v1/LICENSE",
+      "source_path": "LICENSE",
+      "sha256": "6df94b63a936c95832182598d85a93f5966dc3cb8fe45072c42e89ebdcf1499e",
+      "blob": "7d88e10b9245018c96222f6d08e6f7a264573142",
+      "source_commit": "8d3cc2e9aa5511315203eb5cbfd00d2c88fdbd18"
+    }
+  ],
+  "primitive": {
+    "master": "pch_hvt",
+    "kind": "pmos",
+    "arity": 4,
+    "ordered_roles": [
+      "d",
+      "g",
+      "s",
+      "b"
+    ]
+  },
+  "typed_instances": [
+    "M5"
+  ],
+  "physical_bulk_instances": [
+    "M13",
+    "M12",
+    "M11",
+    "M9",
+    "M14",
+    "M17",
+    "M15",
+    "M4",
+    "M6",
+    "M5"
+  ],
+  "review_only_evidence": {
+    "M5": {
+      "source_line": 20,
+      "ordered_nodes": [
+        "Dout",
+        "Din",
+        "Vdd",
+        "Vdd"
+      ]
+    },
+    "schema_chain": "models.sp:25 -> library.py:47 PMOS D/G/S/B; model.py:55-65 inheritance; read_library.py:15-29 caller must choose PDK. Only the signature is adopted; no model defaults or original technology binding.",
+    "image_trace": "Unlabelled shared-input PMOS/NMOS branch corroborates unique M5/M14 pattern; PMOS gate bubble, lower drain, upper source and separate body/source contact are visible. Lower NMOS stack name assignment remains ambiguous. These are review evidence only, never generator inputs."
+  },
+  "numerical_model": "original_model_unavailable",
+  "limitations": "Explicitly adopted structural context; original source selects no MockPDK. No original PDK restoration, voltage/technology/numerical claim, mock defaults, full named-image pin equivalence, or authorization for another case/master. Preserve M5 m=5/l=60n/w=120.0n/nf=1 and M4/M6 lr/wr/nr. Strict source remains blocked."
+}

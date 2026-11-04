@@ -1,4 +1,4 @@
-"""Fresh actual-artifact gate for the opt-in clocked-comparator supplement."""
+"""Fresh actual-artifact gate for the finite explicitly adopted structural supplements."""
 from __future__ import annotations
 
 import argparse
@@ -12,7 +12,7 @@ for path in (ROOT, ROOT / "src", ROOT / "scripts"):
     sys.path.insert(0, str(path))
 
 
-def _physical_bulk(source, drawing, master):
+def _physical_bulk(source, drawing, master, *, expected_instances=None):
     from n2s.extract import extract, extract_drawn, _near, _on_segment, _net_alias_keys
     from n2s.schematic import NAME_ROLES
     from n2s.spice.numbers import CASE_SENSITIVE
@@ -23,7 +23,13 @@ def _physical_bulk(source, drawing, master):
     kwargs = {"net_aliases": aliases, "net_alias_dialect": source.dialect if aliases else None}
     drawn = extract_drawn(drawing, **kwargs)
     actual, _ = extract(drawing, naming="r3", ir="canon", **kwargs)
-    wanted = [d for d in source.devices if str(d.model).lower() == master]
+    if expected_instances is None:
+        expected_instances = ("M0", "M1")  # Existing comparator contract.
+        wanted = [d for d in source.devices if str(d.model).lower() == master]
+    else:
+        # Gate-driver additionally requires every explicitly four-terminal MOS.
+        wanted = [d for d in source.devices if d.kind in ("nmos", "pmos")]
+    expected = [fold(name) for name in expected_instances]
     rows, issues = [], []
     for device in wanted:
         visible = [d for d in drawn.devices if d.name is not None and fold(d.name) == fold(device.name)]
@@ -39,7 +45,8 @@ def _physical_bulk(source, drawing, master):
         row.update(cell=instance.id, symbol=instance.sym.name, actual_master=str(got.model),
                    actual_body_net=got.pins.get("b"), physical_bulk_role="b" in instance.sym.pins,
                    literal_role_mapping=instance.pin_map.get("b", "b") == "b")
-        if str(got.model).lower() != master or got.kind != device.kind:
+        if ((device.model is not None and str(got.model).lower() != str(device.model).lower()) or
+                got.kind != device.kind):
             issues.append({"code": "SupplementLiteralMaster", "device": device.name})
         if "b" not in instance.sym.pins or instance.pin_map.get("b", "b") != "b":
             issues.append({"code": "SupplementPhysicalBulkMissing", "device": device.name,
@@ -58,8 +65,11 @@ def _physical_bulk(source, drawing, master):
         if got.pins.get("b") is None or net_key(got.pins["b"]) != net_key(device.pins["b"]):
             issues.append({"code": "SupplementBulkNetMismatch", "device": device.name,
                            "expected": device.pins["b"], "actual": got.pins.get("b")})
-    if len(wanted) != 2:
-        issues.append({"code": "SupplementSourceIdentity", "detail": "Approved source must contain both literal-master instances."})
+    if (len(expected) != len(set(expected)) or len(wanted) != len(expected) or
+            {fold(d.name) for d in wanted} != set(expected)):
+        issues.append({"code": "SupplementSourceIdentity",
+                       "detail": "Actual source MOS set must equal the finite approved instance set.",
+                       "expected": list(expected_instances), "actual": [d.name for d in wanted]})
     return {"status": "passed" if not issues else "failed", "instances": rows, "issues": issues,
             "policy": "Actual symbol B role, literal identity/model and geometry contact; hidden bulk text is not a terminal."}
 
@@ -72,7 +82,7 @@ def verify_supplemental_artifact(metadata, drawing_path, *, out_dir, native_repo
     rather than overwriting it from drawio. Review coordinates never enter here.
     """
     from n2s.align_inputs import (
-        COMPARATOR_DESCRIPTOR_SHA256, COMPARATOR_SUPPLEMENT, load_prepared, registry_for,
+        load_prepared, registry_for, supplemental_profile,
         source_parse_policy, source_parse_policy_sha256,
     )
     from n2s.drawio import read_drawio
@@ -84,7 +94,8 @@ def verify_supplemental_artifact(metadata, drawing_path, *, out_dir, native_repo
 
     out, drawing_path = Path(out_dir), Path(drawing_path)
     out.mkdir(parents=True, exist_ok=True)
-    result = {"profile": COMPARATOR_SUPPLEMENT, "status": "failed",
+    profile = metadata.get("preparation_profile")
+    result = {"profile": profile, "status": "failed",
               "strict_source_status": metadata.get("strict_source_input_status"),
               "drawing": str(drawing_path.resolve()), "context": {"status": "not_run"},
               "explicit_bulk": {"status": "not_run"}, "drawing_pin_fidelity": {"status": "not_run"},
@@ -92,8 +103,7 @@ def verify_supplemental_artifact(metadata, drawing_path, *, out_dir, native_repo
               "simulation": {"status": "not_simulatable", "blockers": ["original_model_unavailable"]},
               "meaning": "Supplemental structure only; strict source remains blocked; no original-model simulation or full official-image pin proof."}
     try:
-        if metadata.get("preparation_profile") != COMPARATOR_SUPPLEMENT:
-            raise ValueError("this gate requires the explicit approved supplemental preparation profile")
+        _, descriptor_sha256 = supplemental_profile(profile)
         registry = registry_for(metadata)
         source = load_prepared(metadata)
         descriptor = json.loads(Path(metadata["registry_context"]["descriptor_path"]).read_text())
@@ -104,12 +114,14 @@ def verify_supplemental_artifact(metadata, drawing_path, *, out_dir, native_repo
         binding = {"drawing_sha256": result["drawing_sha256"],
                    "normalized_source_sha256": hashlib.sha256(Path(metadata["normalized_path"]).read_bytes()).hexdigest(),
                    "raw_source_sha256": metadata["source_sha256"],
-                   "descriptor_sha256": COMPARATOR_DESCRIPTOR_SHA256,
+                   "descriptor_sha256": descriptor_sha256,
                    "source_parse_policy_version": source_parse_policy(metadata)["policy_version"],
                    "source_parse_policy_sha256": source_parse_policy_sha256(metadata)}
         result["artifact_binding"] = binding
         drawing = read_drawio(raw.decode("utf-8-sig"), source.name, scene=True)
-        result["explicit_bulk"] = _physical_bulk(source, drawing, descriptor["primitive"]["master"])
+        result["explicit_bulk"] = _physical_bulk(
+            source, drawing, descriptor["primitive"]["master"],
+            expected_instances=descriptor.get("physical_bulk_instances"))
         aliases = getattr(source.interface, "aliases", None)
         extracted, _ = extract(drawing, source.name, naming="r3", ir="canon", net_aliases=aliases,
                                net_alias_dialect=source.dialect if aliases else None)

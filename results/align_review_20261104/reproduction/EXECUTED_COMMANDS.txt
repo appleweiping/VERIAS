@@ -8,3 +8,10 @@ soffice -env:UserInstallation=file:///tmp/n2s-final134-caption-profile --headles
 # Successful134PDF retained; following compaction preserves all420visualslide/media entries byte-for-byte.
 python /workspace/n2s-cloud/continuation/align55-review-01/compact_presentation_notes.py results/align_review_20261104/ALIGN_55_Review.pptx --run /workspace/n2s-cloud/continuation/align55-review-01/FINAL_REVIEW_MANIFEST.json
 pdftoppm -scale-to 1600 -png results/align_review_20261104/ALIGN_55_Review.pdf results/align_review_20261104/rendered-pages-final/page
+
+# Accepted gate-driver data-only update; no framework source edits or new search.
+python -B results/align_review_20261104/reproduction/gate_driver_delivery_update.py --package results/align_review_20261104 --pilot /workspace/n2s-cloud/continuation/gate-driver-layout-pilot-02 --delivery /workspace/n2s-cloud/continuation/gate-driver-final-delivery-01
+soffice -env:UserInstallation=file:///tmp/align136-lo-profile --headless --convert-to pdf --outdir /tmp/align136-export results/align_review_20261104/ALIGN_55_Review.pptx
+# Successful136-page PDF copied from /tmp/align136-export; all136pages rasterized fresh.
+pdftoppm -scale-to 1600 -png results/align_review_20261104/ALIGN_55_Review.pdf results/align_review_20261104/rendered-pages-gate-final/page
+python -B results/align_review_20261104/reproduction/check_render_no_cache.py results/align_review_20261104/ALIGN_55_Review.pptx

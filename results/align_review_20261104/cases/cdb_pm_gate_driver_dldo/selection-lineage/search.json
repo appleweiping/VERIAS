@@ -1,0 +1,453 @@
+{
+  "id": "cdb_pm_gate_driver_dldo",
+  "n": 10,
+  "tier": "S",
+  "method": "gate_driver_existing_R7_bulk4",
+  "mix": "round4-designer",
+  "arm": "gate_driver_existing_R7_bulk4",
+  "seed_block": 0,
+  "n_stages": 1,
+  "J": 0,
+  "Jp": 0,
+  "G_nr": 0,
+  "X": 0,
+  "Lw": 0,
+  "B": 12,
+  "WL": 4180.0,
+  "area": 611000,
+  "hard": 0,
+  "K": 0,
+  "S": 7.191,
+  "verified": true,
+  "rung": 2,
+  "draw_hash": "2f223bb9db35fbe5",
+  "label_rollbacks": [],
+  "arr_source": "proxy0",
+  "arr_key": "988e57361116a8ce",
+  "n_blocks": 1,
+  "stage": "arr",
+  "pl_hash": "7f4943ed551d5118",
+  "labels": [],
+  "n_arr": 3,
+  "n_eval": 4,
+  "n_leafsets": 4,
+  "n_leafspecs": 2,
+  "det_sum": 1.048,
+  "det_max": 0.525,
+  "t_eval_sum": 2.75,
+  "n_computed_engine": 4,
+  "tie_fired": false,
+  "n_tied": 0,
+  "n_tie_set": null,
+  "dir_mirrored": false,
+  "dir_ok": true,
+  "n_refill_dup": 0,
+  "direction_normalization_report": {
+    "requested": false,
+    "applied": false,
+    "reason": "not_required"
+  },
+  "n_refill_short": 0,
+  "n_dup_eval": 0,
+  "pairs_hard_hash": "4f53cda18c2b",
+  "pairs_soft_hash": "4f53cda18c2b",
+  "n_soft_edits": 0,
+  "t_first_verified": 2.501,
+  "constructive_leaves": 0,
+  "requested_label_nets": [],
+  "realization_label_nets": [],
+  "singleton_named_nets": [
+    "lres_nmos",
+    "lres_pmos",
+    "sres_nmos",
+    "sres_pmos",
+    "ss",
+    "ss_bar_sres_nmos",
+    "ss_bar_sres_pmos"
+  ],
+  "readback_emitted_label_counts": {
+    "Vdd": 2,
+    "gnd": 6,
+    "lres_nmos": 1,
+    "lres_pmos": 1,
+    "sres_nmos": 1,
+    "sres_pmos": 1,
+    "ss": 1,
+    "ss_bar_sres_nmos": 1,
+    "ss_bar_sres_pmos": 1
+  },
+  "realization_attempts": [
+    {
+      "attempt_index": 0,
+      "rung": 0,
+      "pitch": [
+        160,
+        140
+      ],
+      "rail_labels": false,
+      "verified": false,
+      "fallback_kind": "wire_routing",
+      "repair_kind": null,
+      "requested_label_nets": [],
+      "attempt_label_nets": [],
+      "realization_label_nets": [],
+      "singleton_named_nets": [
+        "lres_nmos",
+        "lres_pmos",
+        "sres_nmos",
+        "sres_pmos",
+        "ss",
+        "ss_bar_sres_pmos"
+      ],
+      "rejection_issues": [
+        {
+          "code": "UnattachedPin",
+          "severity": "error",
+          "ref": "M4.g",
+          "cell": "dev_M4",
+          "detail": null
+        }
+      ],
+      "route_failed_nets": [],
+      "route_stats": {
+        "n_nets": 23,
+        "initial_crossings": 0,
+        "initial_failed": 0,
+        "round_crossings": [],
+        "round_failed": [],
+        "best_round": 0,
+        "final_crossings": 0,
+        "final_failed": 0
+      }
+    },
+    {
+      "attempt_index": 1,
+      "rung": 1,
+      "pitch": [
+        200,
+        170
+      ],
+      "rail_labels": false,
+      "verified": false,
+      "fallback_kind": "wire_routing",
+      "repair_kind": null,
+      "requested_label_nets": [],
+      "attempt_label_nets": [],
+      "realization_label_nets": [],
+      "singleton_named_nets": [
+        "lres_nmos",
+        "lres_pmos",
+        "sres_nmos",
+        "sres_pmos",
+        "ss",
+        "ss_bar_sres_pmos"
+      ],
+      "rejection_issues": [
+        {
+          "code": "UnattachedPin",
+          "severity": "error",
+          "ref": "M4.g",
+          "cell": "dev_M4",
+          "detail": null
+        }
+      ],
+      "route_failed_nets": [],
+      "route_stats": {
+        "n_nets": 23,
+        "initial_crossings": 0,
+        "initial_failed": 0,
+        "round_crossings": [],
+        "round_failed": [],
+        "best_round": 0,
+        "final_crossings": 0,
+        "final_failed": 0
+      }
+    },
+    {
+      "attempt_index": 2,
+      "rung": 2,
+      "pitch": [
+        240,
+        200
+      ],
+      "rail_labels": false,
+      "verified": true,
+      "fallback_kind": "wire_routing",
+      "repair_kind": null,
+      "requested_label_nets": [],
+      "attempt_label_nets": [],
+      "realization_label_nets": [],
+      "singleton_named_nets": [
+        "lres_nmos",
+        "lres_pmos",
+        "sres_nmos",
+        "sres_pmos",
+        "ss",
+        "ss_bar_sres_nmos",
+        "ss_bar_sres_pmos"
+      ],
+      "rejection_issues": [],
+      "route_failed_nets": [],
+      "route_stats": {
+        "n_nets": 24,
+        "initial_crossings": 0,
+        "initial_failed": 0,
+        "round_crossings": [],
+        "round_failed": [],
+        "best_round": 0,
+        "final_crossings": 0,
+        "final_failed": 0
+      }
+    }
+  ],
+  "selected_realization_attempt": 2,
+  "fallback_kind": "wire_routing",
+  "final_artifact_metrics": {
+    "X": 0,
+    "Lw": 0,
+    "J": 0,
+    "Jp": 0,
+    "G_nr": 0,
+    "B": 12,
+    "WL": 4180.0,
+    "area": 611000,
+    "hard": 0,
+    "sym_overlap": 0,
+    "wire_through": 0,
+    "K": 0,
+    "S": 7.191,
+    "verified": true,
+    "rung": 2,
+    "n_labels": 15,
+    "label_nets": [],
+    "label_rollbacks": [],
+    "visible_full": true,
+    "visual_severe": 0,
+    "visual_warnings": 0,
+    "draw_hash": "2f223bb9db35fbe5",
+    "requested_label_nets": [],
+    "realization_label_nets": [],
+    "singleton_named_nets": [
+      "lres_nmos",
+      "lres_pmos",
+      "sres_nmos",
+      "sres_pmos",
+      "ss",
+      "ss_bar_sres_nmos",
+      "ss_bar_sres_pmos"
+    ],
+    "realization_attempts": [
+      {
+        "attempt_index": 0,
+        "rung": 0,
+        "pitch": [
+          160,
+          140
+        ],
+        "rail_labels": false,
+        "verified": false,
+        "fallback_kind": "wire_routing",
+        "repair_kind": null,
+        "requested_label_nets": [],
+        "attempt_label_nets": [],
+        "realization_label_nets": [],
+        "singleton_named_nets": [
+          "lres_nmos",
+          "lres_pmos",
+          "sres_nmos",
+          "sres_pmos",
+          "ss",
+          "ss_bar_sres_pmos"
+        ],
+        "rejection_issues": [
+          {
+            "code": "UnattachedPin",
+            "severity": "error",
+            "ref": "M4.g",
+            "cell": "dev_M4",
+            "detail": null
+          }
+        ],
+        "route_failed_nets": [],
+        "route_stats": {
+          "n_nets": 23,
+          "initial_crossings": 0,
+          "initial_failed": 0,
+          "round_crossings": [],
+          "round_failed": [],
+          "best_round": 0,
+          "final_crossings": 0,
+          "final_failed": 0
+        }
+      },
+      {
+        "attempt_index": 1,
+        "rung": 1,
+        "pitch": [
+          200,
+          170
+        ],
+        "rail_labels": false,
+        "verified": false,
+        "fallback_kind": "wire_routing",
+        "repair_kind": null,
+        "requested_label_nets": [],
+        "attempt_label_nets": [],
+        "realization_label_nets": [],
+        "singleton_named_nets": [
+          "lres_nmos",
+          "lres_pmos",
+          "sres_nmos",
+          "sres_pmos",
+          "ss",
+          "ss_bar_sres_pmos"
+        ],
+        "rejection_issues": [
+          {
+            "code": "UnattachedPin",
+            "severity": "error",
+            "ref": "M4.g",
+            "cell": "dev_M4",
+            "detail": null
+          }
+        ],
+        "route_failed_nets": [],
+        "route_stats": {
+          "n_nets": 23,
+          "initial_crossings": 0,
+          "initial_failed": 0,
+          "round_crossings": [],
+          "round_failed": [],
+          "best_round": 0,
+          "final_crossings": 0,
+          "final_failed": 0
+        }
+      },
+      {
+        "attempt_index": 2,
+        "rung": 2,
+        "pitch": [
+          240,
+          200
+        ],
+        "rail_labels": false,
+        "verified": true,
+        "fallback_kind": "wire_routing",
+        "repair_kind": null,
+        "requested_label_nets": [],
+        "attempt_label_nets": [],
+        "realization_label_nets": [],
+        "singleton_named_nets": [
+          "lres_nmos",
+          "lres_pmos",
+          "sres_nmos",
+          "sres_pmos",
+          "ss",
+          "ss_bar_sres_nmos",
+          "ss_bar_sres_pmos"
+        ],
+        "rejection_issues": [],
+        "route_failed_nets": [],
+        "route_stats": {
+          "n_nets": 24,
+          "initial_crossings": 0,
+          "initial_failed": 0,
+          "round_crossings": [],
+          "round_failed": [],
+          "best_round": 0,
+          "final_crossings": 0,
+          "final_failed": 0
+        }
+      }
+    ],
+    "selected_realization_attempt": 2,
+    "fallback_kind": "wire_routing",
+    "readback_emitted_label_counts": {
+      "Vdd": 2,
+      "gnd": 6,
+      "lres_nmos": 1,
+      "lres_pmos": 1,
+      "sres_nmos": 1,
+      "sres_pmos": 1,
+      "ss": 1,
+      "ss_bar_sres_nmos": 1,
+      "ss_bar_sres_pmos": 1
+    },
+    "float_rails": 0
+  },
+  "final_artifact_metrics_scope": "actual final schematic readback; historical candidate scores/DCO unchanged",
+  "unique_target": 4,
+  "n_unique": 4,
+  "budget_status": "target_reached",
+  "n_attempts": 9,
+  "n_routed_requests": 4,
+  "n_eval_unique": 4,
+  "n_unique_drawings": 4,
+  "budget_complete": true,
+  "max_attempts": 64,
+  "max_seconds": 180,
+  "selected_idx": 2,
+  "selected_source": "proxy0",
+  "wall": 5.791,
+  "DCO": {
+    "X": 0,
+    "Lw_sig": 0,
+    "pair_miss": 0,
+    "axis_excess": 0,
+    "side_miss": 0,
+    "rel_miss": 0,
+    "label_wired": 0,
+    "B": 12,
+    "aspect": 0.0,
+    "flow_miss": 0,
+    "aspect_raw": 1.665,
+    "DCO": 0.6,
+    "details": {
+      "signal_labels": [],
+      "wired_label_nets": [],
+      "unmirrored_pairs": [],
+      "split_axes": [],
+      "side_violations": [],
+      "relation_violations": [],
+      "reference_violations": []
+    }
+  },
+  "intent_source": "rules",
+  "compile_report": {
+    "n_blocks": 1,
+    "unclaimed_stages": [],
+    "dropped_relations": [],
+    "arrangements": [
+      "intent_flat"
+    ],
+    "pair_adds": [],
+    "labels": [],
+    "direction_source": "rules"
+  },
+  "n_intent_unique": 0,
+  "selection_profile": "review_wired",
+  "selection_policy": {
+    "profile": "review_wired",
+    "lexicographic_order": [
+      "unverified",
+      "hard",
+      "visual_severe",
+      "full_label_or_unknown_realization",
+      "DCO",
+      "S",
+      "idx"
+    ],
+    "representation_rule": "Explicit wire_routing at rungs 0..3/7..14 or historical rung 0..3: 0; all-signal-label modes/rung 4..5, missing or conflicting provenance: 1. Verification and hard/severe defects precede this preference."
+  },
+  "selected_fallback_penalty": 0,
+  "block_report": [],
+  "selected_artifact": {
+    "file": "selected.drawio",
+    "candidate_idx": 2,
+    "candidate_file": "cand_002.drawio",
+    "direction_mirrored": false,
+    "normalized_file": "selected_normalized.drawio",
+    "normalized_sha256": "2f223bb9db35fbe5bf52b09907253c2aeae9684d2a7c1f8b5fd44ecb88578b53"
+  },
+  "cid": "cdb_pm_gate_driver_dldo"
+}

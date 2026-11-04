@@ -35814,12 +35814,16 @@
       "source": "data/align_pairs/cdb_pm_gate_driver_dldo/Netlist.txt",
       "reference": "data/align_pairs/cdb_pm_gate_driver_dldo/Schematic.PNG",
       "reference_page": 1,
-      "reference_review": "scope_review_required",
-      "generated": null,
+      "reference_review": "core_only_unlabelled_assignment_limited",
+      "generated": "/workspace/Netlist2Schematic/results/align_review_20261104/cases/cdb_pm_gate_driver_dldo/generated/schematic.png",
       "generation_status": "blocked",
       "candidate_scope": {
-        "selection_profile": "review_wired",
-        "arm": "rules+r5+r7"
+        "target": 4,
+        "n_unique": 4,
+        "n_attempts": 9,
+        "selected_idx": 2,
+        "budget_status": "target_reached",
+        "arm": "rules+r5+r7+e:bulk4"
       },
       "provenance": {
         "source": {
@@ -35854,17 +35858,25 @@
         }
       },
       "layout_audit": {
-        "status": "no_generated_layout_source_blocked",
+        "status": "full_actual_canvas_viewed_requires_zoom",
         "notes": [
-          "Actual official image inspected on contact sheet; source is blocked, so no generated-layout comparison is available."
+          "Actual10MOS deliveredPNG and both officialimages inspected. Two lowerNMOSstack instance-name assignments in unlabelled image remain ambiguous.",
+          "All10physicalB, source lr/wr/nr and M5 multiplicity preserved. No full named-image pin or numerical proof."
         ]
       },
       "designer_fidelity": {
-        "status": "not_assessed"
+        "status": "not_scored_unlabelled_name_mapping_ambiguous"
       },
       "pin_proof_scope": "layout/DF evidence does not establish full pin correspondence",
       "display_stage": null,
-      "supplemental_display": null,
+      "supplemental_display": {
+        "status": "passed",
+        "profile": "align_gate_driver_official_schema_v1",
+        "strict_source_status": "blocked",
+        "original_model_simulation": "unavailable",
+        "drawing_sha256": "d6da6a8f5d5a03078871df60bfc86832a280e3c94142c02d4ad5ef381a235393",
+        "source_authority": "adopted upstream MockPDK structural schema, corroborated by official10MOS image; no recovered originalPDK/HVT model"
+      },
       "slide": 57,
       "part": 1,
       "parts": 1,
@@ -35875,7 +35887,26 @@
       "original_selected_source": "/workspace/Netlist2Schematic/data/align_pairs/cdb_pm_gate_driver_dldo/Netlist.txt",
       "original_source_sha256": "4622b6bbbb02d259ac2cead20bf5b6b6bdc5ad7eeec62a37206d1ef47c27e07d",
       "selected_source_scope": "whole_deck",
-      "current_artifact_validation": null
+      "current_artifact_validation": {
+        "status": "passed",
+        "profile": "align_gate_driver_official_schema_v1",
+        "drawing_sha256": "d6da6a8f5d5a03078871df60bfc86832a280e3c94142c02d4ad5ef381a235393",
+        "artifact_binding": {
+          "drawing_sha256": "d6da6a8f5d5a03078871df60bfc86832a280e3c94142c02d4ad5ef381a235393",
+          "normalized_source_sha256": "db509856851bdfa323e54238eb7adee8cf17191392fe972f36748cc543f8e933",
+          "raw_source_sha256": "4622b6bbbb02d259ac2cead20bf5b6b6bdc5ad7eeec62a37206d1ef47c27e07d",
+          "descriptor_sha256": "133cf9de7a7de2aee5a44b6accfbfcb007c0c7fa8e0194d37b50af302b304f4d",
+          "source_parse_policy_version": "original_source_ground_v1",
+          "source_parse_policy_sha256": "0ddc1d50e1eb34ec5db6843eabb5df5bc5c33831bc1b20dad949629e3f07a702"
+        },
+        "supplemental_report": "cases/cdb_pm_gate_driver_dldo/reports/supplemental_report.json",
+        "positive_sha256": "ac2bf99b53d764d817367e67b992d3c802af09fd2951973db7d5d4bd916552e5",
+        "delivery_sha256": "52f7b7967791da25fa720c62cf293cbbf5e23a9ddf9ba7f70a20a12bd94d6000",
+        "source_role_count": 40,
+        "source_device_count": 10,
+        "actual_physical_B": 10,
+        "tests315_passed": true
+      }
     },
     {
       "pair_id": "cdb_rf_bandpass_filter",
@@ -58090,7 +58121,247 @@
       }
     },
     {
+      "pair_id": "cdb_pm_gate_driver_dldo",
+      "source": "data/align_pairs/cdb_pm_gate_driver_dldo/Netlist.txt",
+      "reference": "data/align_pairs/cdb_pm_gate_driver_dldo/Schematic.PNG",
+      "reference_page": 1,
+      "reference_review": "core_only_unlabelled_assignment_limited",
+      "generated": "/workspace/Netlist2Schematic/results/align_review_20261104/cases/cdb_pm_gate_driver_dldo/generated/schematic.png",
+      "generation_status": "blocked",
+      "candidate_scope": {
+        "target": 4,
+        "n_unique": 4,
+        "n_attempts": 9,
+        "selected_idx": 2,
+        "budget_status": "target_reached",
+        "arm": "rules+r5+r7+e:bulk4"
+      },
+      "provenance": {
+        "source": {
+          "file": "Netlist.txt",
+          "source": "CircuitsDatabase/Sized_Netlists/Power_management/Gate_driver_DLDO/Netlist.txt",
+          "blob": "b82fb66761361150331235d8d799929e635ed2b0",
+          "sha256": "4622b6bbbb02d259ac2cead20bf5b6b6bdc5ad7eeec62a37206d1ef47c27e07d",
+          "repo": "https://github.com/ALIGN-analoglayout/ALIGN-public",
+          "commit": "8d3cc2e9aa5511315203eb5cbfd00d2c88fdbd18"
+        },
+        "source_context": [
+          {
+            "file": "Netlist.txt",
+            "source": "CircuitsDatabase/Sized_Netlists/Power_management/Gate_driver_DLDO/Netlist.txt",
+            "blob": "b82fb66761361150331235d8d799929e635ed2b0",
+            "sha256": "4622b6bbbb02d259ac2cead20bf5b6b6bdc5ad7eeec62a37206d1ef47c27e07d",
+            "repo": "https://github.com/ALIGN-analoglayout/ALIGN-public",
+            "commit": "8d3cc2e9aa5511315203eb5cbfd00d2c88fdbd18"
+          }
+        ],
+        "reference": {
+          "file": "Schematic.PNG",
+          "source": "CircuitsDatabase/Sized_Netlists/Power_management/Gate_driver_DLDO/Schematic.PNG",
+          "blob": "df5729c1544dd0d271ebd8d52776fbc39ac37d92",
+          "sha256": "4a3d0d63d550387e26272c5b6dee24f26fc97a9439726e7f7885513d7725fd47",
+          "repo": "https://github.com/ALIGN-analoglayout/ALIGN-public",
+          "commit": "8d3cc2e9aa5511315203eb5cbfd00d2c88fdbd18",
+          "local_sha256": "4a3d0d63d550387e26272c5b6dee24f26fc97a9439726e7f7885513d7725fd47",
+          "crop_status": "full_reference",
+          "displayed_page": 1,
+          "rendered_image": "results/align_review_20261104/slide-assets/cdb_pm_gate_driver_dldo_Schematic_trim.png"
+        }
+      },
+      "layout_audit": {
+        "status": "full_actual_canvas_viewed_requires_zoom",
+        "notes": [
+          "Actual10MOS deliveredPNG and both officialimages inspected. Two lowerNMOSstack instance-name assignments in unlabelled image remain ambiguous.",
+          "All10physicalB, source lr/wr/nr and M5 multiplicity preserved. No full named-image pin or numerical proof."
+        ]
+      },
+      "designer_fidelity": {
+        "status": "not_scored_unlabelled_name_mapping_ambiguous"
+      },
+      "pin_proof_scope": "layout/DF evidence does not establish full pin correspondence",
+      "display_stage": null,
+      "supplemental_display": {
+        "status": "passed",
+        "profile": "align_gate_driver_official_schema_v1",
+        "strict_source_status": "blocked",
+        "original_model_simulation": "unavailable",
+        "drawing_sha256": "d6da6a8f5d5a03078871df60bfc86832a280e3c94142c02d4ad5ef381a235393",
+        "source_authority": "adopted upstream MockPDK structural schema, corroborated by official10MOS image; no recovered originalPDK/HVT model"
+      },
       "slide": 134,
+      "part": null,
+      "parts": null,
+      "page_kind": "generated_detail",
+      "source_lines": 14,
+      "source_line_spacing_pt": 11.5,
+      "source_display_kind": "original_raw",
+      "original_selected_source": "/workspace/Netlist2Schematic/data/align_pairs/cdb_pm_gate_driver_dldo/Netlist.txt",
+      "original_source_sha256": "4622b6bbbb02d259ac2cead20bf5b6b6bdc5ad7eeec62a37206d1ef47c27e07d",
+      "selected_source_scope": "whole_deck",
+      "current_artifact_validation": {
+        "status": "passed",
+        "profile": "align_gate_driver_official_schema_v1",
+        "drawing_sha256": "d6da6a8f5d5a03078871df60bfc86832a280e3c94142c02d4ad5ef381a235393",
+        "artifact_binding": {
+          "drawing_sha256": "d6da6a8f5d5a03078871df60bfc86832a280e3c94142c02d4ad5ef381a235393",
+          "normalized_source_sha256": "db509856851bdfa323e54238eb7adee8cf17191392fe972f36748cc543f8e933",
+          "raw_source_sha256": "4622b6bbbb02d259ac2cead20bf5b6b6bdc5ad7eeec62a37206d1ef47c27e07d",
+          "descriptor_sha256": "133cf9de7a7de2aee5a44b6accfbfcb007c0c7fa8e0194d37b50af302b304f4d",
+          "source_parse_policy_version": "original_source_ground_v1",
+          "source_parse_policy_sha256": "0ddc1d50e1eb34ec5db6843eabb5df5bc5c33831bc1b20dad949629e3f07a702"
+        },
+        "supplemental_report": "cases/cdb_pm_gate_driver_dldo/reports/supplemental_report.json",
+        "positive_sha256": "ac2bf99b53d764d817367e67b992d3c802af09fd2951973db7d5d4bd916552e5",
+        "delivery_sha256": "52f7b7967791da25fa720c62cf293cbbf5e23a9ddf9ba7f70a20a12bd94d6000",
+        "source_role_count": 40,
+        "source_device_count": 10,
+        "actual_physical_B": 10,
+        "tests315_passed": true
+      },
+      "detail_image": "results/align_review_20261104/slide-assets/generated_schematic_0364d6d3e8_detail_r1_c1.png",
+      "source_svg": "results/align_review_20261104/cases/cdb_pm_gate_driver_dldo/generated/schematic.svg",
+      "viewport": [
+        0.0,
+        0.0,
+        756.0,
+        578.0
+      ],
+      "grid": [
+        1,
+        1,
+        2,
+        1
+      ],
+      "minimum_font_px_at_1600": 10.813148788927336,
+      "overview_minimum_font_px_at_1600": 5.836575875486382,
+      "overlap_policy": "128 SVG units; actual M14 body and full caption contained in first tile",
+      "source_svg_sha256": "28712a23ebcf6f8be3f357861d0dc92818ac55217ca872df239cf76968a1898c",
+      "detail_part": 1,
+      "detail_parts": 2,
+      "gate_driver_supplement": true
+    },
+    {
+      "pair_id": "cdb_pm_gate_driver_dldo",
+      "source": "data/align_pairs/cdb_pm_gate_driver_dldo/Netlist.txt",
+      "reference": "data/align_pairs/cdb_pm_gate_driver_dldo/Schematic.PNG",
+      "reference_page": 1,
+      "reference_review": "core_only_unlabelled_assignment_limited",
+      "generated": "/workspace/Netlist2Schematic/results/align_review_20261104/cases/cdb_pm_gate_driver_dldo/generated/schematic.png",
+      "generation_status": "blocked",
+      "candidate_scope": {
+        "target": 4,
+        "n_unique": 4,
+        "n_attempts": 9,
+        "selected_idx": 2,
+        "budget_status": "target_reached",
+        "arm": "rules+r5+r7+e:bulk4"
+      },
+      "provenance": {
+        "source": {
+          "file": "Netlist.txt",
+          "source": "CircuitsDatabase/Sized_Netlists/Power_management/Gate_driver_DLDO/Netlist.txt",
+          "blob": "b82fb66761361150331235d8d799929e635ed2b0",
+          "sha256": "4622b6bbbb02d259ac2cead20bf5b6b6bdc5ad7eeec62a37206d1ef47c27e07d",
+          "repo": "https://github.com/ALIGN-analoglayout/ALIGN-public",
+          "commit": "8d3cc2e9aa5511315203eb5cbfd00d2c88fdbd18"
+        },
+        "source_context": [
+          {
+            "file": "Netlist.txt",
+            "source": "CircuitsDatabase/Sized_Netlists/Power_management/Gate_driver_DLDO/Netlist.txt",
+            "blob": "b82fb66761361150331235d8d799929e635ed2b0",
+            "sha256": "4622b6bbbb02d259ac2cead20bf5b6b6bdc5ad7eeec62a37206d1ef47c27e07d",
+            "repo": "https://github.com/ALIGN-analoglayout/ALIGN-public",
+            "commit": "8d3cc2e9aa5511315203eb5cbfd00d2c88fdbd18"
+          }
+        ],
+        "reference": {
+          "file": "Schematic.PNG",
+          "source": "CircuitsDatabase/Sized_Netlists/Power_management/Gate_driver_DLDO/Schematic.PNG",
+          "blob": "df5729c1544dd0d271ebd8d52776fbc39ac37d92",
+          "sha256": "4a3d0d63d550387e26272c5b6dee24f26fc97a9439726e7f7885513d7725fd47",
+          "repo": "https://github.com/ALIGN-analoglayout/ALIGN-public",
+          "commit": "8d3cc2e9aa5511315203eb5cbfd00d2c88fdbd18",
+          "local_sha256": "4a3d0d63d550387e26272c5b6dee24f26fc97a9439726e7f7885513d7725fd47",
+          "crop_status": "full_reference",
+          "displayed_page": 1,
+          "rendered_image": "results/align_review_20261104/slide-assets/cdb_pm_gate_driver_dldo_Schematic_trim.png"
+        }
+      },
+      "layout_audit": {
+        "status": "full_actual_canvas_viewed_requires_zoom",
+        "notes": [
+          "Actual10MOS deliveredPNG and both officialimages inspected. Two lowerNMOSstack instance-name assignments in unlabelled image remain ambiguous.",
+          "All10physicalB, source lr/wr/nr and M5 multiplicity preserved. No full named-image pin or numerical proof."
+        ]
+      },
+      "designer_fidelity": {
+        "status": "not_scored_unlabelled_name_mapping_ambiguous"
+      },
+      "pin_proof_scope": "layout/DF evidence does not establish full pin correspondence",
+      "display_stage": null,
+      "supplemental_display": {
+        "status": "passed",
+        "profile": "align_gate_driver_official_schema_v1",
+        "strict_source_status": "blocked",
+        "original_model_simulation": "unavailable",
+        "drawing_sha256": "d6da6a8f5d5a03078871df60bfc86832a280e3c94142c02d4ad5ef381a235393",
+        "source_authority": "adopted upstream MockPDK structural schema, corroborated by official10MOS image; no recovered originalPDK/HVT model"
+      },
+      "slide": 135,
+      "part": null,
+      "parts": null,
+      "page_kind": "generated_detail",
+      "source_lines": 14,
+      "source_line_spacing_pt": 11.5,
+      "source_display_kind": "original_raw",
+      "original_selected_source": "/workspace/Netlist2Schematic/data/align_pairs/cdb_pm_gate_driver_dldo/Netlist.txt",
+      "original_source_sha256": "4622b6bbbb02d259ac2cead20bf5b6b6bdc5ad7eeec62a37206d1ef47c27e07d",
+      "selected_source_scope": "whole_deck",
+      "current_artifact_validation": {
+        "status": "passed",
+        "profile": "align_gate_driver_official_schema_v1",
+        "drawing_sha256": "d6da6a8f5d5a03078871df60bfc86832a280e3c94142c02d4ad5ef381a235393",
+        "artifact_binding": {
+          "drawing_sha256": "d6da6a8f5d5a03078871df60bfc86832a280e3c94142c02d4ad5ef381a235393",
+          "normalized_source_sha256": "db509856851bdfa323e54238eb7adee8cf17191392fe972f36748cc543f8e933",
+          "raw_source_sha256": "4622b6bbbb02d259ac2cead20bf5b6b6bdc5ad7eeec62a37206d1ef47c27e07d",
+          "descriptor_sha256": "133cf9de7a7de2aee5a44b6accfbfcb007c0c7fa8e0194d37b50af302b304f4d",
+          "source_parse_policy_version": "original_source_ground_v1",
+          "source_parse_policy_sha256": "0ddc1d50e1eb34ec5db6843eabb5df5bc5c33831bc1b20dad949629e3f07a702"
+        },
+        "supplemental_report": "cases/cdb_pm_gate_driver_dldo/reports/supplemental_report.json",
+        "positive_sha256": "ac2bf99b53d764d817367e67b992d3c802af09fd2951973db7d5d4bd916552e5",
+        "delivery_sha256": "52f7b7967791da25fa720c62cf293cbbf5e23a9ddf9ba7f70a20a12bd94d6000",
+        "source_role_count": 40,
+        "source_device_count": 10,
+        "actual_physical_B": 10,
+        "tests315_passed": true
+      },
+      "detail_image": "results/align_review_20261104/slide-assets/generated_schematic_0364d6d3e8_detail_r2_c1.png",
+      "source_svg": "results/align_review_20261104/cases/cdb_pm_gate_driver_dldo/generated/schematic.svg",
+      "viewport": [
+        0.0,
+        450.0,
+        756.0,
+        578.0
+      ],
+      "grid": [
+        2,
+        1,
+        2,
+        1
+      ],
+      "minimum_font_px_at_1600": 10.813148788927336,
+      "overview_minimum_font_px_at_1600": 5.836575875486382,
+      "overlap_policy": "128 SVG units; actual M14 body and full caption contained in first tile",
+      "source_svg_sha256": "28712a23ebcf6f8be3f357861d0dc92818ac55217ca872df239cf76968a1898c",
+      "detail_part": 2,
+      "detail_parts": 2,
+      "gate_driver_supplement": true
+    },
+    {
+      "slide": 136,
       "page_kind": "validation_appendix",
       "pair_id": null,
       "scope": "open_pdk_synthetic",
@@ -58278,5 +58549,17 @@
         "replacement_sha256": "8634e9685398ca3c55c5e21b7650a48b6a86ecb178b43fb621e161992f879263"
       }
     ]
+  },
+  "gate_driver_delivery_update": {
+    "artifact_sha256": "d6da6a8f5d5a03078871df60bfc86832a280e3c94142c02d4ad5ef381a235393",
+    "native_positive_sha256": "ac2bf99b53d764d817367e67b992d3c802af09fd2951973db7d5d4bd916552e5",
+    "delivery_sha256": "52f7b7967791da25fa720c62cf293cbbf5e23a9ddf9ba7f70a20a12bd94d6000",
+    "comparison_page": 57,
+    "detail_pages": [
+      134,
+      135
+    ],
+    "old_M1_page134_to136": true,
+    "framework_source_modified": false
   }
 }
