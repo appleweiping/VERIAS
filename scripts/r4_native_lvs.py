@@ -47,13 +47,30 @@ def _num(v):
         return str(v).lower()
 
 
-def name_bound(c_src, xs_text: str) -> dict:
+def name_bound(c_src, xs_text: str, *, actual_interface=None) -> dict:
     """Name-bound comparison of xschem's own netlist with the parsed source: every source device must appear under its
     name with its kind letter; its pin nets must map through ONE injective net bijection (source -> xschem) shared by
     all devices; declared ports and rails map to the same names; MOS sizes w/l/nf/nfin/m agree (passive values and
     unresolved expressions are compared by the certificate only); xschem's netlist has no instance the source lacks.
-    Unlike graph matching it cannot be confused by symmetric or repeated cells, because instance names survive."""
+    Unlike graph matching it cannot be confused by symmetric or repeated cells, because instance names survive.
+    Net aliases come only from each circuit's own parser context; no source fields are supplied to the native reader.
+    """
     from n2s.eda import names as N
+    from n2s.extract import _net_alias_keys
+    if actual_interface is None:
+        from n2s.eda.xschem import parse_xschem_netlist
+        try:
+            actual_interface = parse_xschem_netlist(xs_text).interface
+        except Exception:  # The legacy comparator also accepts text outside the reader's supported grammar.
+            actual_interface = None
+
+    def net_key(interface, dialect):
+        aliases = getattr(interface, "aliases", None)
+        # Preserve the original name-bound folding when there is no context.
+        return _net_alias_keys(aliases, dialect)[0] if aliases else str.lower
+
+    source_key = net_key(c_src.interface, c_src.dialect)
+    actual_key = net_key(actual_interface, getattr(actual_interface, "dialect", "ngspice"))
     nm = N.build_map(c_src, "xschem")
     lines = [l for l in xs_text.splitlines() if l and not l.startswith(("*", "**", ".", "+"))]
     xs = {}
@@ -64,11 +81,11 @@ def name_bound(c_src, xs_text: str) -> dict:
     unresolved = 0
 
     def ok(a, b):
-        a, b = a.lower(), b.lower()
+        a, b = source_key(a), actual_key(b)
         return fwd.get(a, b) == b and bwd.get(b, a) == a
 
     def bind(a, b):
-        a, b = a.lower(), b.lower()
+        a, b = source_key(a), actual_key(b)
         if fwd.setdefault(a, b) != b or bwd.setdefault(b, a) != a:
             issues.append(f"net {a}->{fwd[a]} vs {b}")
     order = sorted(c_src.devices, key=lambda d: d.kind not in ("nmos", "pmos"))
@@ -118,9 +135,9 @@ def name_bound(c_src, xs_text: str) -> dict:
     head = next((l.split() for l in xs_text.splitlines() if l.lower().startswith(".subckt")), [])
     pins = {p.lower() for p in head[2:]}
     for p in getattr(c_src.interface, "ports", []) or []:
-        k = p.name.lower()
+        k = source_key(p.name)
         want = nm.net.get(p.name, N.emit_name(p.name, "xschem")).lower()
-        if k in fwd and fwd[k] != want:
+        if k in fwd and fwd[k] != actual_key(want):
             issues.append(f"port {p.name} bound to {fwd[k]}")
         if want not in pins:
             issues.append(f"port {p.name} is not a pin of the drawn cell")

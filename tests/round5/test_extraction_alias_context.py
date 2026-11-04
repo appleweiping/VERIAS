@@ -207,6 +207,84 @@ def test_declared_interface_and_flatten_keep_only_existing_parser_alias_context(
     assert empty.interface.aliases == {}
 
 
+@pytest.mark.parametrize("source_alias", (False, True))
+def test_name_bound_uses_each_actual_parser_alias_map_without_mutating_fields(source_alias):
+    from n2s.eda.xschem import parse_xschem_netlist
+    from scripts.r4_native_lvs import name_bound
+
+    body = FLAT_SOURCE if source_alias else FLAT_SOURCE.replace(" gnd ", " 0 ")
+    source = parse_netlist(body, "source", profile="r3", dialect="ngspice", title=False)
+    native = ".subckt actual vin vout\n" + FLAT_SOURCE + ".ends actual\n"
+    actual = parse_xschem_netlist(native)
+    assert source.interface.aliases == ({"gnd": "0"} if source_alias else {})
+    assert actual.interface.aliases == {"gnd": "0"}
+    before = repr(source), repr(actual)
+    assert name_bound(source, native, actual_interface=actual.interface)["ok"]
+    assert name_bound(source, native)["ok"]  # Standalone caller parses only actual text.
+    assert (repr(source), repr(actual)) == before
+    wrong = native.replace("R2 vout gnd", "R2 vout vout")
+    assert not name_bound(source, wrong)["ok"]
+
+
+def test_name_bound_empty_context_keeps_legacy_result_and_formal_port_checks():
+    from n2s.eda.xschem import parse_xschem_netlist
+    from scripts.r4_native_lvs import name_bound
+
+    source_deck = DECK.replace(" gnd ", " 0 ")
+    source = parse_top(source_deck, "source", top="alias_divider", profile="r3", title=False)
+    native = source_deck.replace("alias_divider", "actual")
+    actual = parse_xschem_netlist(native)
+    assert source.interface.aliases == actual.interface.aliases == {}
+    expected = {"ok": True, "issues": [], "n_devices": 3,
+                "unresolved_params": 0, "n_named_in_xschem": 3}
+    assert name_bound(source, native, actual_interface=actual.interface) == expected
+    assert name_bound(source, native) == expected
+    missing = native.replace(".subckt actual vin vout", ".subckt actual vin")
+    assert name_bound(source, missing)["issues"] == ["port vout is not a pin of the drawn cell"]
+
+
+def test_name_bound_legacy_fallback_does_not_infer_aliases(monkeypatch):
+    from n2s.eda import xschem
+    from scripts.r4_native_lvs import name_bound
+
+    source = parse_netlist(FLAT_SOURCE, "source", profile="r3", dialect="ngspice", title=False)
+    native = ".subckt actual vin vout\n" + FLAT_SOURCE + ".ends actual\n"
+
+    def unavailable(*args, **kwargs):
+        raise NotImplementedError("unsupported native reader grammar")
+
+    monkeypatch.setattr(xschem, "parse_xschem_netlist", unavailable)
+    # No actual parser context exists: gnd/0 stay distinct rather than using the source map on both sides.
+    assert not name_bound(source, native)["ok"]
+    literal = native.replace(" gnd ", " 0 ")
+    assert name_bound(source, literal)["ok"]
+
+
+def test_name_bound_aliases_do_not_supply_a_missing_literal_formal_port():
+    from scripts.r4_native_lvs import name_bound
+
+    deck = DECK.replace("vin vout\n", "vin vout 0\n", 1)
+    source = parse_top(deck, "source", top="alias_divider", profile="r3",
+                       dialect="ngspice", title=False)
+    native = deck.replace(".subckt alias_divider vin vout 0", ".subckt alias_divider vin vout gnd")
+    result = name_bound(source, native)
+    assert result["issues"] == ["port 0 is not a pin of the drawn cell"]
+
+
+@pytest.mark.parametrize("side", ("source", "actual"))
+def test_name_bound_rejects_invalid_alias_context_instead_of_ignoring_it(side):
+    from n2s.eda.xschem import parse_xschem_netlist
+    from scripts.r4_native_lvs import name_bound
+
+    source = parse_netlist(FLAT_SOURCE, "source", profile="r3", dialect="ngspice", title=False)
+    native = ".subckt actual vin vout\n" + FLAT_SOURCE + ".ends actual\n"
+    actual = parse_xschem_netlist(native)
+    circuit = source if side == "source" else actual
+    circuit.interface.aliases = {"gnd": "0", "0": "gnd"}
+    with pytest.raises(ValueError, match="cyclic"):
+        name_bound(source, native, actual_interface=actual.interface)
+
+
 @pytest.mark.skipif(not (XSCHEM and NGSPICE), reason="actual xschem/ngspice are required")
 def test_actual_native_and_numeric_mixed_alias_drawing(mixed_case, tmp_path):
     from scripts import verify_align_ngspice as H
@@ -220,13 +298,14 @@ def test_actual_native_and_numeric_mixed_alias_drawing(mixed_case, tmp_path):
         analyses=("op", "ac", "tran"), scope="diagnostic_generic")
     report = H.verify_saved_drawing(source, path, source_deck=DECK, top="alias_divider",
                                     out_dir=tmp_path / "native", testbench=bench)
-    for field in ("drawing", "native", "structure", "pin_fidelity"):
+    for field in ("drawing", "native", "legacy_graph", "structure", "pin_fidelity", "name_bound"):
         assert report[field]["status"] == "passed", (field, report[field])
     if source.interface.source == "inferred":
         assert report["ports"]["status"] == "not_declared"
         assert report["inferred_native_boundary"]["status"] == "passed"
     else:
         assert report["ports"]["status"] == "passed"
+    assert H.required_structural_checks_passed(report), report
     assert report["simulation"]["status"] == "passed", report["simulation"]
     assert report["simulation"]["comparison"]["compared"] > 0
     wrong = deepcopy(drawing)
@@ -238,5 +317,7 @@ def test_actual_native_and_numeric_mixed_alias_drawing(mixed_case, tmp_path):
                                       out_dir=tmp_path / "wrong_native", testbench=bench)
     assert rejected["drawing"]["status"] == "failed"
     assert rejected["pin_fidelity"]["status"] == "failed"
+    assert rejected["name_bound"]["status"] == "failed"
+    assert not H.required_structural_checks_passed(rejected), rejected
     assert rejected["simulation"]["status"] == "failed"
     assert rejected["simulation"]["comparison"]["agree"] is False

@@ -297,7 +297,7 @@ def verify_native_bundle(source, native_path: str | Path, *, source_deck: str, t
                             "policy": "legacy_graph AND named ordered pin/complete attribute fidelity",
                             "issues": report["legacy_graph"]["issues"] + fidelity["issues"]}
     try:
-        nb = name_bound(source, native_text)
+        nb = name_bound(source, native_text, actual_interface=actual.interface)
         report["name_bound"] = dict(nb, status="passed" if nb["ok"] else "failed")
     except Exception as exc:
         report["name_bound"] = {"status": "failed", "issues": [f"{type(exc).__name__}: {exc}"]}
