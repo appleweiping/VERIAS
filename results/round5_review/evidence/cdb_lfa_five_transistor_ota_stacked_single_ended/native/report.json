@@ -1,0 +1,88 @@
+{
+  "schema": "n2s.native-review.v1",
+  "source": {
+    "name": "cdb_lfa_five_transistor_ota_stacked_single_ended",
+    "top": "cdb_lfa_five_transistor_ota_stacked_single_ended",
+    "devices": 17,
+    "deck": "/workspace/n2s-cloud/round5/final-evidence-v2/cdb_lfa_five_transistor_ota_stacked_single_ended/native/source_dut.sp",
+    "provenance": "caller_supplied_audited_DUT_text"
+  },
+  "drawing": {
+    "status": "passed",
+    "path": "/workspace/n2s-cloud/round5/final-evidence-v2/cdb_lfa_five_transistor_ota_stacked_single_ended/schematic.drawio",
+    "issues": [],
+    "extraction_stats": {
+      "dangling_ends": 0,
+      "unattached_pins": 0
+    },
+    "port_annotation": "source order only for actual typed port/supply terminals"
+  },
+  "native": {
+    "status": "passed",
+    "supported": true,
+    "blockers": [],
+    "bundle": "/workspace/n2s-cloud/round5/final-evidence-v2/cdb_lfa_five_transistor_ota_stacked_single_ended/native/bundle",
+    "netlist": "/workspace/n2s-cloud/round5/final-evidence-v2/cdb_lfa_five_transistor_ota_stacked_single_ended/native/xschem_actual.sp",
+    "provenance": "actual_xschem_netlister_from_saved_native_files"
+  },
+  "structure": {
+    "status": "passed",
+    "exact_attr": true,
+    "policy": "legacy_graph AND named ordered pin/complete attribute fidelity",
+    "issues": []
+  },
+  "name_bound": {
+    "ok": true,
+    "issues": [],
+    "n_devices": 17,
+    "unresolved_params": 36,
+    "n_named_in_xschem": 17,
+    "status": "passed"
+  },
+  "legacy_graph": {
+    "status": "passed",
+    "exact_attr": true,
+    "issues": [],
+    "policy": "existing graph electrical equivalence, including permitted terminal symmetries"
+  },
+  "pin_fidelity": {
+    "status": "passed",
+    "pins_status": "passed",
+    "attributes_status": "passed",
+    "policy": "named device identities; every ordered pin role and complete canonical electrical attributes; no terminal permutation",
+    "devices_compared": 17,
+    "pins_compared": 58,
+    "issues": []
+  },
+  "ports": {
+    "status": "not_declared",
+    "expected": null,
+    "actual": [
+      "vout"
+    ],
+    "policy": "source whole deck has no declared formal interface; N/A, not a pass"
+  },
+  "inferred_native_boundary": {
+    "status": "passed",
+    "expected": [
+      "vout"
+    ],
+    "actual": [
+      "vout"
+    ],
+    "unknown_source_nets": [],
+    "drawing": "/workspace/n2s-cloud/round5/final-evidence-v2/cdb_lfa_five_transistor_ota_stacked_single_ended/schematic.drawio",
+    "provenance": "actual_saved_drawio_read_in_this_call",
+    "policy": "actual typed-terminal export boundary and order; every terminal names a source-existing net"
+  },
+  "simulation": {
+    "status": "not_simulatable",
+    "supported": false,
+    "blockers": [
+      "explicit_models_and_testbench_required"
+    ],
+    "analyses": [],
+    "pdk_signoff": false
+  },
+  "claim": "Saved-drawing electrical consistency under the recorded bench; no PDK/Virtuoso signoff"
+}

@@ -1,0 +1,80 @@
+{
+  "schema": "n2s.native-review.v1",
+  "source": {
+    "name": "divider",
+    "top": "divider",
+    "devices": 3,
+    "deck": "/workspace/n2s-cloud/native-harness/divider_numeric/source_dut.sp",
+    "provenance": "caller_supplied_audited_DUT_text"
+  },
+  "drawing": {
+    "status": "passed",
+    "path": "/workspace/n2s-cloud/native-harness/divider_numeric/diagnostic.drawio",
+    "issues": [],
+    "extraction_stats": {
+      "dangling_ends": 0,
+      "unattached_pins": 0
+    },
+    "port_annotation": "source order only for actual typed port/supply terminals"
+  },
+  "native": {
+    "status": "passed",
+    "supported": true,
+    "blockers": [],
+    "bundle": "/workspace/n2s-cloud/native-harness/divider_numeric/bundle",
+    "netlist": "/workspace/n2s-cloud/native-harness/divider_numeric/xschem_actual.sp",
+    "provenance": "actual_xschem_netlister_from_saved_native_files"
+  },
+  "structure": {
+    "status": "passed",
+    "exact_attr": true,
+    "issues": []
+  },
+  "name_bound": {
+    "ok": true,
+    "issues": [],
+    "n_devices": 3,
+    "unresolved_params": 0,
+    "n_named_in_xschem": 3,
+    "status": "passed"
+  },
+  "ports": {
+    "status": "passed",
+    "expected": [
+      "vin",
+      "vout",
+      "vss"
+    ],
+    "actual": [
+      "vin",
+      "vout",
+      "vss"
+    ],
+    "policy": "actual native header, ordered; no sidecar port substitution"
+  },
+  "simulation": {
+    "status": "passed",
+    "supported": true,
+    "blockers": [],
+    "analyses": [
+      "op",
+      "ac",
+      "tran"
+    ],
+    "pdk_signoff": false,
+    "scope": "diagnostic_generic",
+    "label": "Diagnostic RC divider, explicit component values and 1.8V excitation",
+    "comparison": {
+      "agree": true,
+      "compared": 631,
+      "missing": [],
+      "worst": null,
+      "errors": [],
+      "surrogates": [],
+      "max_ratio": 0.0
+    },
+    "source_deck": "/workspace/n2s-cloud/native-harness/divider_numeric/source_bench.sp",
+    "native_deck": "/workspace/n2s-cloud/native-harness/divider_numeric/native_bench.sp"
+  },
+  "claim": "Saved-drawing electrical consistency under the recorded bench; no PDK/Virtuoso signoff"
+}

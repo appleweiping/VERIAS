@@ -1,0 +1,73 @@
+{
+  "id": "cdb_rf_lna",
+  "source_preparation": {
+    "schema": 1,
+    "id": "cdb_rf_lna",
+    "source_file": "LNA_QM.sp",
+    "top": null,
+    "scope": "whole_deck",
+    "reference_image": "Schematic.jpg",
+    "reference_page": 1,
+    "auxiliary_images": [],
+    "official_match_status": "unreviewed",
+    "official_match_notes": [],
+    "source_path": "/workspace/Netlist2Schematic/data/align_pairs/cdb_rf_lna/LNA_QM.sp",
+    "source_sha256": "e416b469b72ceebd0d1c605746f1330007e86731eadb5e8b67de725af8b0cf76",
+    "source_relative_path": "cdb_rf_lna/LNA_QM.sp",
+    "normalized_path": "/workspace/n2s-cloud/round5/final-inputs/cdb_rf_lna.sp",
+    "trace_path": "/workspace/n2s-cloud/round5/final-inputs/cdb_rf_lna.trace.json",
+    "registry": "align_bare_mos_4pin_v1",
+    "input_status": "blocked",
+    "blocked_reason": "3 unsupported statement(s) in /workspace/n2s-cloud/round5/final-inputs/cdb_rf_lna.sp:\n  /workspace/n2s-cloud/round5/final-inputs/cdb_rf_lna.sp:42: xl8: 3 nodes for the PDK primitive ind (p n): xl8 net047 outp vss ind w=3e-6 rad=45.5e-6 nr=3.75\n  /workspace/n2s-cloud/round5/final-inputs/cdb_rf_lna.sp:43: xl9: 3 nodes for the PDK primitive ind (p n): xl9 net059 outn vss ind w=3e-6 rad=42.4e-6 nr=3.75\n  /workspace/n2s-cloud/round5/final-inputs/cdb_rf_lna.sp:44: xl7: 3 nodes for the PDK primitive ind (p n): xl7 in in_int vss ind w=3e-6 rad=30e-6 nr=3.5",
+    "simulation_ready": false,
+    "simulation_limitation": "Structural preparation only; no model/testbench/numerical validation performed.",
+    "parameter_authority": "source_symbolic_or_literal",
+    "images": [
+      {
+        "file": "Schematic.jpg",
+        "source": "CircuitsDatabase/Sized_Netlists/Wireless-Radio_frequency/LNA/Schematic.jpg",
+        "blob": "886187e411a536482aee070ee52aee12795c4870",
+        "sha256": "fe270db71f505698fc0eb27dfaec1bd03a6d5f14c02af23216b456f18112a86d"
+      }
+    ],
+    "path_portability": "source_relative_path is relative to the pair dataset; normalized_path/trace_path/source_path are runtime-local generated locations. Rerun prepare_align_review on each checkout/host.",
+    "primitive_canonicalization": "Existing strict parser canonicalizes bare Spectre nmos/pmos keyword masters into device kind; Device.model may therefore be None. Literal masters remain in normalized source and trace.original_fields. Custom named models are never substituted by this adapter and must remain explicit or block parsing.",
+    "requires_registry": true,
+    "source_dialect": "spice_or_hspice",
+    "selected_definitions": [],
+    "excluded_statement_count": 0,
+    "blocker_class": "strict_parser_or_unknown_primitive"
+  },
+  "required_profile": "saved_structure_and_native_fidelity",
+  "pipeline_status": "blocked",
+  "generation": {
+    "status": "blocked",
+    "reason": "3 unsupported statement(s) in /workspace/n2s-cloud/round5/input-preparation/normalized/cdb_rf_lna.sp:\n  /workspace/n2s-cloud/round5/input-preparation/normalized/cdb_rf_lna.sp:42: xl8: 3 nodes for the PDK primitive ind (p n): xl8 net047 outp vss ind w=3e-6 rad=45.5e-6 nr=3.75\n  /workspace/n2s-cloud/round5/input-preparation/normalized/cdb_rf_lna.sp:43: xl9: 3 nodes for the PDK primitive ind (p n): xl9 net059 outn vss ind w=3e-6 rad=42.4e-6 nr=3.75\n  /workspace/n2s-cloud/round5/input-preparation/normalized/cdb_rf_lna.sp:44: xl7: 3 nodes for the PDK primitive ind (p n): xl7 in in_int vss ind w=3e-6 rad=30e-6 nr=3.5"
+  },
+  "saved_structure": {
+    "status": "not_run"
+  },
+  "presentation": {
+    "status": "not_run"
+  },
+  "official_reference": {
+    "status": "core_only",
+    "scope": "Primary common-gate/common-source RF core; source-follower output stages, input inductor and detailed bias/load realization are outside the drawing.",
+    "full_pin_verified": false,
+    "acceptance_status": "provisional",
+    "audit": "/workspace/Netlist2Schematic/data/align_pairs/pair_check.json"
+  },
+  "native_extraction": {
+    "status": "not_run"
+  },
+  "simulation": {
+    "status": "not_run"
+  },
+  "artifacts": {},
+  "revalidation": {
+    "source_run": "/workspace/n2s-cloud/round5/run-01/RUN_MANIFEST.json",
+    "code_commit": "e1d5f405eb7dc749cd0a98811e9f0ba0a89b62d8",
+    "search_repeated": false,
+    "meaning": "fresh checks of the chosen actual saved artifact"
+  }
+}

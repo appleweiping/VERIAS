@@ -1,0 +1,12 @@
+{
+  "tool": "collaboration.spawn_agent",
+  "task_name": "novelty_review",
+  "fork_turns": "none",
+  "model": "gpt-6.1-sol",
+  "reasoning_effort": "xhigh",
+  "message": "Conduct the required fresh, same-family provisional novelty-check Phase C for an existing research continuation. Read /workspace/n2s-cloud/literature-refresh/novelty-review-request.md completely; that file is the full task briefing, source paths, claim list, required coverage, and verbatim NOVELTY VERDICT LIMITS. Follow that briefing, reading raw evidence and primary paper sections before the executor report. Read-only, max_turns: 8, recursion: false, do not spawn agents, alter project files, or perform remote calls. Return your complete review as final text with factual corrections if any, calibrated novelty score/verdict, per-claim closest prior/delta, coverage limits, and requested-versus-reported identity caveat. Do not conflate proceeding with reliability fixes and novel scientific contributions.",
+  "included_full_briefing_path": "/workspace/n2s-cloud/literature-refresh/novelty-review-request.md",
+  "spawn_result": {
+    "task_name": "/root/aris_process/novelty_review"
+  }
+}

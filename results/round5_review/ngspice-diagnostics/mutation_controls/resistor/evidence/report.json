@@ -1,0 +1,85 @@
+{
+  "schema": "n2s.native-review.v1",
+  "source": {
+    "name": "divider",
+    "top": "divider",
+    "devices": 3,
+    "deck": "/workspace/n2s-cloud/native-harness/mutation_controls/resistor/evidence/source_dut.sp",
+    "provenance": "caller_supplied_audited_DUT_text"
+  },
+  "drawing": {
+    "status": "not_requested"
+  },
+  "native": {
+    "status": "passed",
+    "supported": true,
+    "blockers": [],
+    "bundle": "/workspace/n2s-cloud/native-harness/mutation_controls/resistor/bundle",
+    "netlist": "/workspace/n2s-cloud/native-harness/mutation_controls/resistor/evidence/xschem_actual.sp",
+    "provenance": "actual_xschem_netlister_from_saved_native_files"
+  },
+  "structure": {
+    "status": "failed",
+    "exact_attr": false,
+    "issues": [
+      {
+        "code": "AttrMismatch",
+        "severity": "error",
+        "ref": "R2.value",
+        "detail": "A: expected 2k, got 2.1k"
+      }
+    ]
+  },
+  "name_bound": {
+    "ok": true,
+    "issues": [],
+    "n_devices": 3,
+    "unresolved_params": 0,
+    "n_named_in_xschem": 3,
+    "status": "passed"
+  },
+  "ports": {
+    "status": "passed",
+    "expected": [
+      "vin",
+      "vout",
+      "vss"
+    ],
+    "actual": [
+      "vin",
+      "vout",
+      "vss"
+    ],
+    "policy": "actual native header, ordered; no sidecar port substitution"
+  },
+  "simulation": {
+    "status": "failed",
+    "supported": true,
+    "blockers": [],
+    "analyses": [
+      "op",
+      "ac",
+      "tran"
+    ],
+    "pdk_signoff": false,
+    "scope": "diagnostic_generic",
+    "label": "Diagnostic RC divider, explicit component values and 1.8V excitation",
+    "comparison": {
+      "agree": false,
+      "compared": 631,
+      "missing": [],
+      "worst": [
+        "tran",
+        "v(vout)",
+        0.006421955324079576,
+        0.005710972271934898
+      ],
+      "errors": [],
+      "surrogates": [],
+      "max_ratio": 95794.57448874488
+    },
+    "source_deck": "/workspace/n2s-cloud/native-harness/mutation_controls/resistor/evidence/source_bench.sp",
+    "native_deck": "/workspace/n2s-cloud/native-harness/mutation_controls/resistor/evidence/native_bench.sp"
+  },
+  "claim": "Saved-drawing electrical consistency under the recorded bench; no PDK/Virtuoso signoff"
+}

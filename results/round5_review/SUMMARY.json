@@ -1,0 +1,923 @@
+{
+  "created_at": "2026-11-04T12:18:42.608573+00:00",
+  "code_commit": "e1d5f405eb7dc749cd0a98811e9f0ba0a89b62d8",
+  "github_base": "3e9bdd54d6757851122bb9365990a87f4333b502",
+  "align_commit": "8d3cc2e9aa5511315203eb5cbfd00d2c88fdbd18",
+  "aris_commit": "f76ec8d6b77792e2242cca049e08d0cbb7d54e19",
+  "cases": 39,
+  "saved_native_profile": {
+    "passed": 32,
+    "blocked": 7
+  },
+  "source_port_checks": {
+    "passed": 25,
+    "not_declared": 7,
+    "not_run": 7
+  },
+  "official_reference": {
+    "mismatch": 10,
+    "core_only": 16,
+    "visible_topology_match": 5,
+    "unresolved": 8
+  },
+  "all_original_image_pins_verified": false,
+  "numerical_status": {
+    "original_cases": "32 not_simulatable; 7 not_run. No compatible original PDK models/testbenches supplied.",
+    "diagnostics": {
+      "divider_numeric": {
+        "status": "passed",
+        "supported": true,
+        "blockers": [],
+        "analyses": [
+          "op",
+          "ac",
+          "tran"
+        ],
+        "pdk_signoff": false,
+        "scope": "diagnostic_generic",
+        "label": "Diagnostic RC divider, explicit component values and 1.8V excitation",
+        "comparison": {
+          "agree": true,
+          "compared": 631,
+          "missing": [],
+          "worst": null,
+          "errors": [],
+          "surrogates": [],
+          "max_ratio": 0.0
+        },
+        "source_deck": "/workspace/n2s-cloud/native-harness/divider_numeric/source_bench.sp",
+        "native_deck": "/workspace/n2s-cloud/native-harness/divider_numeric/native_bench.sp"
+      },
+      "five_transistor_numeric": {
+        "status": "passed",
+        "supported": true,
+        "blockers": [],
+        "analyses": [
+          "op",
+          "ac"
+        ],
+        "pdk_signoff": false,
+        "scope": "diagnostic_generic",
+        "label": "Diagnostic long-channel five-transistor OTA; selected sizes/models/biases, no PDK",
+        "comparison": {
+          "agree": true,
+          "compared": 239,
+          "missing": [],
+          "worst": null,
+          "errors": [],
+          "surrogates": [],
+          "max_ratio": 1.2169075362404682e-07
+        },
+        "source_deck": "/workspace/n2s-cloud/native-harness/five_transistor_numeric/source_bench.sp",
+        "native_deck": "/workspace/n2s-cloud/native-harness/five_transistor_numeric/native_bench.sp"
+      }
+    }
+  },
+  "regression": {
+    "curated": {
+      "xml": "/workspace/n2s-cloud/round5/final-verification-v2/acceptance/acceptance.xml",
+      "attributes": {
+        "name": "pytest",
+        "errors": "0",
+        "failures": "0",
+        "skipped": "7",
+        "tests": "1007",
+        "time": "464.564",
+        "timestamp": "2026-11-04T12:06:38.201413+00:00",
+        "hostname": "1906856ff9b4"
+      },
+      "summary": "...........s............................................................ [ 92%]\n.......................................................................  [100%]\n999 passed, 7 skipped, 1 xpassed in 464.58s (0:07:44)"
+    },
+    "extended": {
+      "xml": "/workspace/n2s-cloud/round5/final-verification-v2/round45.xml",
+      "attributes": {
+        "name": "pytest",
+        "errors": "0",
+        "failures": "0",
+        "skipped": "0",
+        "tests": "397",
+        "time": "52.026",
+        "timestamp": "2026-11-04T12:14:23.636809+00:00",
+        "hostname": "1906856ff9b4"
+      },
+      "summary": "........................................................................ [ 90%]\n.....................................                                    [100%]\n397 passed in 52.04s"
+    }
+  },
+  "limits": [
+    "Semantic reviews are GPT same-family/provisional.",
+    "Official image association and visible topology are not full pin-by-pin image proof.",
+    "The filter uses explicit review_wired selection and a two-candidate engineering run, not best-of-24.",
+    "Source examples retain their real achieved candidate counts and exhausted budgets.",
+    "The very wide filter needs scalable SVG/detail views and manual layout review."
+  ],
+  "cases_detail": [
+    {
+      "id": "ex_double_tail_sense_amplifier",
+      "devices": 14,
+      "status": "passed",
+      "scope": "declared_dut",
+      "official": {
+        "status": "mismatch",
+        "scope": "PDF page 1: complete fourteen-MOS double-tail amplifier. Page 2: incomplete four-device scratch, not the reference DUT.",
+        "full_pin_verified": false,
+        "acceptance_status": "provisional",
+        "audit": "/workspace/Netlist2Schematic/data/align_pairs/pair_check.json"
+      },
+      "target": 24,
+      "unique": 24,
+      "budget_status": "target_reached",
+      "selection_profile": "historical designer",
+      "blocker": null,
+      "drawing": "evidence/ex_double_tail_sense_amplifier/schematic.drawio",
+      "svg": "evidence/ex_double_tail_sense_amplifier/schematic.svg"
+    },
+    {
+      "id": "ex_high_speed_comparator",
+      "devices": 15,
+      "status": "passed",
+      "scope": "declared_dut",
+      "official": {
+        "status": "core_only",
+        "scope": "Functional comparator topology: eleven explicit MOS symbols plus two abstract output inverters (four additional source MOS), with matching annotations rather than full transistor detail.",
+        "full_pin_verified": false,
+        "acceptance_status": "provisional",
+        "audit": "/workspace/Netlist2Schematic/data/align_pairs/pair_check.json"
+      },
+      "target": 24,
+      "unique": 24,
+      "budget_status": "target_reached",
+      "selection_profile": "historical designer",
+      "blocker": null,
+      "drawing": "evidence/ex_high_speed_comparator/schematic.drawio",
+      "svg": "evidence/ex_high_speed_comparator/schematic.svg"
+    },
+    {
+      "id": "ex_high_speed_comparator_charge_flow",
+      "devices": 15,
+      "status": "passed",
+      "scope": "declared_dut",
+      "official": {
+        "status": "core_only",
+        "scope": "Functional comparator topology: eleven explicit MOS symbols plus two abstract output inverters (four additional source MOS), with matching annotations rather than full transistor detail.",
+        "full_pin_verified": false,
+        "acceptance_status": "provisional",
+        "audit": "/workspace/Netlist2Schematic/data/align_pairs/pair_check.json"
+      },
+      "target": 24,
+      "unique": 24,
+      "budget_status": "target_reached",
+      "selection_profile": "historical designer",
+      "blocker": null,
+      "drawing": "evidence/ex_high_speed_comparator_charge_flow/schematic.drawio",
+      "svg": "evidence/ex_high_speed_comparator_charge_flow/schematic.svg"
+    },
+    {
+      "id": "ex_switched_capacitor_filter",
+      "devices": 32,
+      "status": "passed",
+      "scope": "declared_dut",
+      "official": {
+        "status": "core_only",
+        "scope": "System-level switched-capacitor network with twelve idealized MOS switches, ten labelled capacitors and one abstract differential OTA triangle; the OTA ten-MOS implementation is not drawn.",
+        "full_pin_verified": false,
+        "acceptance_status": "provisional",
+        "audit": "/workspace/Netlist2Schematic/data/align_pairs/pair_check.json"
+      },
+      "target": 24,
+      "unique": 24,
+      "budget_status": "target_reached",
+      "selection_profile": "historical designer",
+      "blocker": null,
+      "drawing": "evidence/ex_switched_capacitor_filter/schematic.drawio",
+      "svg": "evidence/ex_switched_capacitor_filter/schematic.svg"
+    },
+    {
+      "id": "ex_telescopic_ota",
+      "devices": 10,
+      "status": "passed",
+      "scope": "declared_dut",
+      "official": {
+        "status": "core_only",
+        "scope": "Ten-MOS telescopic OTA core plus an external current-source symbol labelled Id feeding the left M1 bias diode.",
+        "full_pin_verified": false,
+        "acceptance_status": "provisional",
+        "audit": "/workspace/Netlist2Schematic/data/align_pairs/pair_check.json"
+      },
+      "target": 24,
+      "unique": 24,
+      "budget_status": "target_reached",
+      "selection_profile": "historical designer",
+      "blocker": null,
+      "drawing": "evidence/ex_telescopic_ota/schematic.drawio",
+      "svg": "evidence/ex_telescopic_ota/schematic.svg"
+    },
+    {
+      "id": "ex_telescopic_ota_guard_ring",
+      "devices": 10,
+      "status": "passed",
+      "scope": "declared_dut",
+      "official": {
+        "status": "core_only",
+        "scope": "Ten-MOS telescopic OTA core plus an external current-source symbol labelled Id feeding the left M1 bias diode.",
+        "full_pin_verified": false,
+        "acceptance_status": "provisional",
+        "audit": "/workspace/Netlist2Schematic/data/align_pairs/pair_check.json"
+      },
+      "target": 24,
+      "unique": 24,
+      "budget_status": "target_reached",
+      "selection_profile": "historical designer",
+      "blocker": null,
+      "drawing": "evidence/ex_telescopic_ota_guard_ring/schematic.drawio",
+      "svg": "evidence/ex_telescopic_ota_guard_ring/schematic.svg"
+    },
+    {
+      "id": "cdb_tb_single_ended_ota_testbench_2s_ota",
+      "devices": 10,
+      "status": "passed",
+      "scope": "declared_dut",
+      "official": {
+        "status": "visible_topology_match",
+        "scope": "Complete single-ended two-stage OTA DUT: eight explicit MOS plus series Cc/Rc compensation; no testbench voltage/current sources shown.",
+        "full_pin_verified": false,
+        "acceptance_status": "provisional",
+        "audit": "/workspace/Netlist2Schematic/data/align_pairs/pair_check.json"
+      },
+      "target": 24,
+      "unique": 24,
+      "budget_status": "target_reached",
+      "selection_profile": "historical designer",
+      "blocker": null,
+      "drawing": "evidence/cdb_tb_single_ended_ota_testbench_2s_ota/schematic.drawio",
+      "svg": "evidence/cdb_tb_single_ended_ota_testbench_2s_ota/schematic.svg"
+    },
+    {
+      "id": "cdb_tb_single_ended_ota_testbench_5t_ota",
+      "devices": 6,
+      "status": "passed",
+      "scope": "declared_dut",
+      "official": {
+        "status": "visible_topology_match",
+        "scope": "Complete six-MOS DUT, including bias diode m5; the name 5t counts the amplifier core, not the entire biased DUT.",
+        "full_pin_verified": false,
+        "acceptance_status": "provisional",
+        "audit": "/workspace/Netlist2Schematic/data/align_pairs/pair_check.json"
+      },
+      "target": 24,
+      "unique": 24,
+      "budget_status": "target_reached",
+      "selection_profile": "historical designer",
+      "blocker": null,
+      "drawing": "evidence/cdb_tb_single_ended_ota_testbench_5t_ota/schematic.drawio",
+      "svg": "evidence/cdb_tb_single_ended_ota_testbench_5t_ota/schematic.svg"
+    },
+    {
+      "id": "cdb_tb_single_ended_ota_testbench_cascode_ota",
+      "devices": 10,
+      "status": "passed",
+      "scope": "declared_dut",
+      "official": {
+        "status": "visible_topology_match",
+        "scope": "Complete ten-MOS single-ended cascoded OTA DUT with a PMOS cascoded mirror, NMOS input cascodes and lower bias mirror.",
+        "full_pin_verified": false,
+        "acceptance_status": "provisional",
+        "audit": "/workspace/Netlist2Schematic/data/align_pairs/pair_check.json"
+      },
+      "target": 24,
+      "unique": 24,
+      "budget_status": "target_reached",
+      "selection_profile": "historical designer",
+      "blocker": null,
+      "drawing": "evidence/cdb_tb_single_ended_ota_testbench_cascode_ota/schematic.drawio",
+      "svg": "evidence/cdb_tb_single_ended_ota_testbench_cascode_ota/schematic.svg"
+    },
+    {
+      "id": "cdb_tb_single_ended_ota_testbench_cm_ota",
+      "devices": 10,
+      "status": "passed",
+      "scope": "declared_dut",
+      "official": {
+        "status": "visible_topology_match",
+        "scope": "Complete ten-MOS current-mirror OTA DUT, including lower-left bias branch and lower wide output mirror.",
+        "full_pin_verified": false,
+        "acceptance_status": "provisional",
+        "audit": "/workspace/Netlist2Schematic/data/align_pairs/pair_check.json"
+      },
+      "target": 24,
+      "unique": 24,
+      "budget_status": "target_reached",
+      "selection_profile": "historical designer",
+      "blocker": null,
+      "drawing": "evidence/cdb_tb_single_ended_ota_testbench_cm_ota/schematic.drawio",
+      "svg": "evidence/cdb_tb_single_ended_ota_testbench_cm_ota/schematic.svg"
+    },
+    {
+      "id": "cdb_tb_single_ended_ota_testbench_lv_cas_ota",
+      "devices": 8,
+      "status": "passed",
+      "scope": "declared_dut",
+      "official": {
+        "status": "mismatch",
+        "scope": "Eight-MOS low-voltage cascoded-mirror OTA DUT, with explicit input labels and right-side Vout.",
+        "full_pin_verified": false,
+        "acceptance_status": "provisional",
+        "audit": "/workspace/Netlist2Schematic/data/align_pairs/pair_check.json"
+      },
+      "target": 24,
+      "unique": 24,
+      "budget_status": "target_reached",
+      "selection_profile": "historical designer",
+      "blocker": null,
+      "drawing": "evidence/cdb_tb_single_ended_ota_testbench_lv_cas_ota/schematic.drawio",
+      "svg": "evidence/cdb_tb_single_ended_ota_testbench_lv_cas_ota/schematic.svg"
+    },
+    {
+      "id": "cdb_lfa_cascode_current_mirror_ota",
+      "devices": 27,
+      "status": "passed",
+      "scope": "whole_deck",
+      "official": {
+        "status": "core_only",
+        "scope": "Hand-drawn sixteen-MOS cascoded current-mirror amplifier core plus four MOS bias-generator stacks below; full source includes additional stimuli and load.",
+        "full_pin_verified": false,
+        "acceptance_status": "provisional",
+        "audit": "/workspace/Netlist2Schematic/data/align_pairs/pair_check.json"
+      },
+      "target": 24,
+      "unique": 24,
+      "budget_status": "target_reached",
+      "selection_profile": "historical designer",
+      "blocker": null,
+      "drawing": "evidence/cdb_lfa_cascode_current_mirror_ota/schematic.drawio",
+      "svg": "evidence/cdb_lfa_cascode_current_mirror_ota/schematic.svg"
+    },
+    {
+      "id": "cdb_lfa_comparator_clocked",
+      "devices": null,
+      "status": "blocked",
+      "scope": "whole_deck",
+      "official": {
+        "status": "unresolved",
+        "scope": "Clocked comparator core with thirteen visible MOS plus two NOR block symbols forming a cross-coupled output latch; NOR transistor interiors are not visible.",
+        "full_pin_verified": false,
+        "acceptance_status": "provisional",
+        "audit": "/workspace/Netlist2Schematic/data/align_pairs/pair_check.json"
+      },
+      "target": null,
+      "unique": null,
+      "budget_status": null,
+      "selection_profile": "historical designer",
+      "blocker": "2 problem(s) flattening cdb_lfa_comparator_clocked:\n  /workspace/n2s-cloud/round5/input-preparation/normalized/cdb_lfa_comparator_clocked.sp:27: M0: subckt 'pch_25' is not defined (flatten; allow_blackbox=True keeps it as a black box)\n  /workspace/n2s-cloud/round5/input-preparation/normalized/cdb_lfa_comparator_clocked.sp:28: M1: subckt 'pch_25' is not defined (flatten; allow_blackbox=True keeps it as a black box)",
+      "drawing": null,
+      "svg": null
+    },
+    {
+      "id": "cdb_lfa_comparator_not_clocked",
+      "devices": 22,
+      "status": "passed",
+      "scope": "whole_deck",
+      "official": {
+        "status": "unresolved",
+        "scope": "22-MOS comparator, preamplifier/latch/output inverter and five visible terminals",
+        "full_pin_verified": false,
+        "acceptance_status": "provisional",
+        "audit": "/workspace/Netlist2Schematic/data/align_pairs/pair_check.json"
+      },
+      "target": 24,
+      "unique": 24,
+      "budget_status": "target_reached",
+      "selection_profile": "historical designer",
+      "blocker": null,
+      "drawing": "evidence/cdb_lfa_comparator_not_clocked/schematic.drawio",
+      "svg": "evidence/cdb_lfa_comparator_not_clocked/schematic.svg"
+    },
+    {
+      "id": "cdb_lfa_current_mirror_ota",
+      "devices": 17,
+      "status": "passed",
+      "scope": "whole_deck",
+      "official": {
+        "status": "core_only",
+        "scope": "12-MOS current-mirror OTA core",
+        "full_pin_verified": false,
+        "acceptance_status": "provisional",
+        "audit": "/workspace/Netlist2Schematic/data/align_pairs/pair_check.json"
+      },
+      "target": 24,
+      "unique": 24,
+      "budget_status": "target_reached",
+      "selection_profile": "historical designer",
+      "blocker": null,
+      "drawing": "evidence/cdb_lfa_current_mirror_ota/schematic.drawio",
+      "svg": "evidence/cdb_lfa_current_mirror_ota/schematic.svg"
+    },
+    {
+      "id": "cdb_lfa_five_transistor_ota",
+      "devices": 6,
+      "status": "passed",
+      "scope": "declared_dut",
+      "official": {
+        "status": "core_only",
+        "scope": "6 MOS OTA including diode bias device, plus external current-source/load context",
+        "full_pin_verified": false,
+        "acceptance_status": "provisional",
+        "audit": "/workspace/Netlist2Schematic/data/align_pairs/pair_check.json"
+      },
+      "target": 24,
+      "unique": 24,
+      "budget_status": "target_reached",
+      "selection_profile": "historical designer",
+      "blocker": null,
+      "drawing": "evidence/cdb_lfa_five_transistor_ota/schematic.drawio",
+      "svg": "evidence/cdb_lfa_five_transistor_ota/schematic.svg"
+    },
+    {
+      "id": "cdb_lfa_five_transistor_ota_stacked_single_ended",
+      "devices": 17,
+      "status": "passed",
+      "scope": "whole_deck",
+      "official": {
+        "status": "mismatch",
+        "scope": "12 MOS stacked OTA core plus bias current and output capacitor",
+        "full_pin_verified": false,
+        "acceptance_status": "provisional",
+        "audit": "/workspace/Netlist2Schematic/data/align_pairs/pair_check.json"
+      },
+      "target": 24,
+      "unique": 24,
+      "budget_status": "target_reached",
+      "selection_profile": "historical designer",
+      "blocker": null,
+      "drawing": "evidence/cdb_lfa_five_transistor_ota_stacked_single_ended/schematic.drawio",
+      "svg": "evidence/cdb_lfa_five_transistor_ota_stacked_single_ended/schematic.svg"
+    },
+    {
+      "id": "cdb_lfa_five_transistor_ota_v2",
+      "devices": 11,
+      "status": "passed",
+      "scope": "whole_deck",
+      "official": {
+        "status": "core_only",
+        "scope": "6-MOS OTA plus external current/load",
+        "full_pin_verified": false,
+        "acceptance_status": "provisional",
+        "audit": "/workspace/Netlist2Schematic/data/align_pairs/pair_check.json"
+      },
+      "target": 24,
+      "unique": 24,
+      "budget_status": "target_reached",
+      "selection_profile": "historical designer",
+      "blocker": null,
+      "drawing": "evidence/cdb_lfa_five_transistor_ota_v2/schematic.drawio",
+      "svg": "evidence/cdb_lfa_five_transistor_ota_v2/schematic.svg"
+    },
+    {
+      "id": "cdb_lfa_fully_differential_telescopic_ota",
+      "devices": 12,
+      "status": "passed",
+      "scope": "declared_dut",
+      "official": {
+        "status": "mismatch",
+        "scope": "10-MOS telescopic OTA, external bias current; no drawn load capacitors",
+        "full_pin_verified": false,
+        "acceptance_status": "provisional",
+        "audit": "/workspace/Netlist2Schematic/data/align_pairs/pair_check.json"
+      },
+      "target": 24,
+      "unique": 24,
+      "budget_status": "target_reached",
+      "selection_profile": "historical designer",
+      "blocker": null,
+      "drawing": "evidence/cdb_lfa_fully_differential_telescopic_ota/schematic.drawio",
+      "svg": "evidence/cdb_lfa_fully_differential_telescopic_ota/schematic.svg"
+    },
+    {
+      "id": "cdb_lfa_non_overlapping_clock_generator",
+      "devices": 28,
+      "status": "passed",
+      "scope": "whole_deck",
+      "official": {
+        "status": "unresolved",
+        "scope": "hierarchical gate-level clock generator, not transistor-level GT",
+        "full_pin_verified": false,
+        "acceptance_status": "provisional",
+        "audit": "/workspace/Netlist2Schematic/data/align_pairs/pair_check.json"
+      },
+      "target": 24,
+      "unique": 24,
+      "budget_status": "target_reached",
+      "selection_profile": "historical designer",
+      "blocker": null,
+      "drawing": "evidence/cdb_lfa_non_overlapping_clock_generator/schematic.drawio",
+      "svg": "evidence/cdb_lfa_non_overlapping_clock_generator/schematic.svg"
+    },
+    {
+      "id": "cdb_lfa_switched_capacitor_filter",
+      "devices": 76,
+      "status": "passed",
+      "scope": "whole_deck",
+      "official": {
+        "status": "core_only",
+        "scope": "ideal switches, capacitors and differential amplifier abstraction",
+        "full_pin_verified": false,
+        "acceptance_status": "provisional",
+        "audit": "/workspace/Netlist2Schematic/data/align_pairs/pair_check.json"
+      },
+      "target": 2,
+      "unique": 2,
+      "budget_status": "target_reached",
+      "selection_profile": "review_wired",
+      "blocker": null,
+      "drawing": "evidence/cdb_lfa_switched_capacitor_filter/schematic.drawio",
+      "svg": "evidence/cdb_lfa_switched_capacitor_filter/schematic.svg"
+    },
+    {
+      "id": "cdb_lfa_telescopic_ota_fully_differential",
+      "devices": 10,
+      "status": "passed",
+      "scope": "declared_dut",
+      "official": {
+        "status": "mismatch",
+        "scope": "10-MOS OTA core with external current-source context, excluding continuous-time CMFB and bench",
+        "full_pin_verified": false,
+        "acceptance_status": "provisional",
+        "audit": "/workspace/Netlist2Schematic/data/align_pairs/pair_check.json"
+      },
+      "target": 24,
+      "unique": 24,
+      "budget_status": "target_reached",
+      "selection_profile": "historical designer",
+      "blocker": null,
+      "drawing": "evidence/cdb_lfa_telescopic_ota_fully_differential/schematic.drawio",
+      "svg": "evidence/cdb_lfa_telescopic_ota_fully_differential/schematic.svg"
+    },
+    {
+      "id": "cdb_lfa_telescopic_ota_fully_differential_sc_cmfb",
+      "devices": 10,
+      "status": "passed",
+      "scope": "declared_dut",
+      "official": {
+        "status": "mismatch",
+        "scope": "10-MOS OTA core; excludes switched-capacitor CMFB, nonoverlap clock generator and testbench",
+        "full_pin_verified": false,
+        "acceptance_status": "provisional",
+        "audit": "/workspace/Netlist2Schematic/data/align_pairs/pair_check.json"
+      },
+      "target": 24,
+      "unique": 24,
+      "budget_status": "target_reached",
+      "selection_profile": "historical designer",
+      "blocker": null,
+      "drawing": "evidence/cdb_lfa_telescopic_ota_fully_differential_sc_cmfb/schematic.drawio",
+      "svg": "evidence/cdb_lfa_telescopic_ota_fully_differential_sc_cmfb/schematic.svg"
+    },
+    {
+      "id": "cdb_lfa_telescopic_ota_stacked_single_ended",
+      "devices": 36,
+      "status": "passed",
+      "scope": "declared_dut",
+      "official": {
+        "status": "core_only",
+        "scope": "36-MOS stacked single-ended telescopic OTA plus external bias current and output capacitor",
+        "full_pin_verified": false,
+        "acceptance_status": "provisional",
+        "audit": "/workspace/Netlist2Schematic/data/align_pairs/pair_check.json"
+      },
+      "target": 24,
+      "unique": 24,
+      "budget_status": "target_reached",
+      "selection_profile": "historical designer",
+      "blocker": null,
+      "drawing": "evidence/cdb_lfa_telescopic_ota_stacked_single_ended/schematic.drawio",
+      "svg": "evidence/cdb_lfa_telescopic_ota_stacked_single_ended/schematic.svg"
+    },
+    {
+      "id": "cdb_pm_charge_pump",
+      "devices": null,
+      "status": "blocked",
+      "scope": "whole_deck",
+      "official": {
+        "status": "unresolved",
+        "scope": "charge-pump core including logic gates and capacitors",
+        "full_pin_verified": false,
+        "acceptance_status": "provisional",
+        "audit": "/workspace/Netlist2Schematic/data/align_pairs/pair_check.json"
+      },
+      "target": null,
+      "unique": null,
+      "budget_status": null,
+      "selection_profile": "historical designer",
+      "blocker": "7 problem(s) flattening cdb_pm_charge_pump:\n  /workspace/n2s-cloud/round5/input-preparation/normalized/cdb_pm_charge_pump.sp:59: C3: subckt 'mimcap' is not defined (flatten; allow_blackbox=True keeps it as a black box)\n  /workspace/n2s-cloud/round5/input-preparation/normalized/cdb_pm_charge_pump.sp:60: C1: subckt 'mimcap' is not defined (flatten; allow_blackbox=True keeps it as a black box)\n  /workspace/n2s-cloud/round5/input-preparation/normalized/cdb_pm_charge_pump.sp:61: C4: subckt 'mimcap' is not defined (flatten; allow_blackbox=True keeps it as a black box)\n  /workspace/n2s-cloud/round5/input-preparation/normalized/cdb_pm_charge_pump.sp:62: C5: subckt 'mimcap' is not defined (flatten; allow_blackbox=True keeps it as a black box)\n  /workspace/n2s-cloud/round5/input-preparation/normalized/cdb_pm_charge_pump.sp:63: C0: subckt 'mimcap' is not defined (flatten; allow_blackbox=True keeps it as a black box)\n  /workspace/n2s-cloud/round5/input-preparation/normalized/cdb_pm_charge_pump.sp:67: M4: subckt 'pch_hvt' is not defined (flatten; allow_blackbox=True keeps it as a black box)\n  /workspace/n2s-cloud/round5/input-preparation/normalized/cdb_pm_charge_pump.sp:68: M9: subckt 'nch_hvt' is not defined (flatten; allow_blackbox=True keeps it as a black box)",
+      "drawing": null,
+      "svg": null
+    },
+    {
+      "id": "cdb_pm_gate_driver_dldo",
+      "devices": null,
+      "status": "blocked",
+      "scope": "whole_deck",
+      "official": {
+        "status": "unresolved",
+        "scope": "10 MOS gate-driver circuit; use Schematic.PNG as primary, not the simplified resistor/switch drawing",
+        "full_pin_verified": false,
+        "acceptance_status": "provisional",
+        "audit": "/workspace/Netlist2Schematic/data/align_pairs/pair_check.json"
+      },
+      "target": null,
+      "unique": null,
+      "budget_status": null,
+      "selection_profile": "historical designer",
+      "blocker": "unresolved flat primitive/subcircuit: M5: master Canon(kind='id', text='pch_hvt', value=None, scope=None, dialect='spectre'), pins {'p0': 'Dout', 'p1': 'Din', 'p2': 'Vdd', 'p3': 'Vdd'}",
+      "drawing": null,
+      "svg": null
+    },
+    {
+      "id": "cdb_pm_sc_dc_dc_converter_3_1",
+      "devices": 9,
+      "status": "passed",
+      "scope": "declared_dut",
+      "official": {
+        "status": "core_only",
+        "scope": "Only the white inset is a switch-level 3:1 switched-capacitor conversion core; the surrounding blocks are not transistor-level ground truth.",
+        "full_pin_verified": false,
+        "acceptance_status": "provisional",
+        "audit": "/workspace/Netlist2Schematic/data/align_pairs/pair_check.json"
+      },
+      "target": 24,
+      "unique": 24,
+      "budget_status": "target_reached",
+      "selection_profile": "historical designer",
+      "blocker": null,
+      "drawing": "evidence/cdb_pm_sc_dc_dc_converter_3_1/schematic.drawio",
+      "svg": "evidence/cdb_pm_sc_dc_dc_converter_3_1/schematic.svg"
+    },
+    {
+      "id": "cdb_rf_bandpass_filter",
+      "devices": null,
+      "status": "blocked",
+      "scope": "whole_deck",
+      "official": {
+        "status": "core_only",
+        "scope": "Bandpass-filter analog core only: four lower MOS, center-tapped inductor and fixed/variable capacitor branches; digital cap-bank implementation and bias are omitted.",
+        "full_pin_verified": false,
+        "acceptance_status": "provisional",
+        "audit": "/workspace/Netlist2Schematic/data/align_pairs/pair_check.json"
+      },
+      "target": null,
+      "unique": null,
+      "budget_status": null,
+      "selection_profile": "historical designer",
+      "blocker": "23 problem(s) flattening cdb_rf_bandpass_filter:\n  /workspace/n2s-cloud/round5/input-preparation/normalized/cdb_rf_bandpass_filter.sp:75: xc4: subckt 'moscap' is not defined (flatten; allow_blackbox=True keeps it as a black box)\n  /workspace/n2s-cloud/round5/input-preparation/normalized/cdb_rf_bandpass_filter.sp:76: xc0: subckt 'moscap' is not defined (flatten; allow_blackbox=True keeps it as a black box)\n  /workspace/n2s-cloud/round5/input-preparation/normalized/cdb_rf_bandpass_filter.sp:27: xi5/xc3: subckt 'mimcap' is not defined (flatten; allow_blackbox=True keeps it as a black box)\n  /workspace/n2s-cloud/round5/input-preparation/normalized/cdb_rf_bandpass_filter.sp:28: xi5/xc2: subckt 'mimcap' is not defined (flatten; allow_blackbox=True keeps it as a black box)\n  /workspace/n2s-cloud/round5/input-preparation/normalized/cdb_rf_bandpass_filter.sp:29: xi5/xc1: subckt 'mimcap' is not defined (flatten; allow_blackbox=True keeps it as a black box)\n  /workspace/n2s-cloud/round5/input-preparation/normalized/cdb_rf_bandpass_filter.sp:30: xi5/xc0: subckt 'mimcap' is not defined (flatten; allow_blackbox=True keeps it as a black box)\n  /workspace/n2s-cloud/round5/input-preparation/normalized/cdb_rf_bandpass_filter.sp:16: xi5/xi16/xr4: subckt 'resistor' is not defined (flatten; allow_blackbox=True keeps it as a black box)\n  /workspace/n2s-cloud/round5/input-preparation/normalized/cdb_rf_bandpass_filter.sp:17: xi5/xi16/xr2: subckt 'resistor' is not defined (flatten; allow_blackbox=True keeps it as a black box)\n  /workspace/n2s-cloud/round5/input-preparation/normalized/cdb_rf_bandpass_filter.sp:18: xi5/xi16/xr1: subckt 'resistor' is not defined (flatten; allow_blackbox=True keeps it as a black box)\n  /workspace/n2s-cloud/round5/input-preparation/normalized/cdb_rf_bandpass_filter.sp:19: xi5/xi16/xr0: subckt 'resistor' is not defined (flatten; allow_blackbox=True keeps it as a black box)\n  /workspace/n2s-cloud/round5/input-preparation/normalized/cdb_rf_bandpass_filter.sp:16: xi5/xi17/xr4: subckt 'resistor' is not defined (flatten; allow_blackbox=True keeps it as a black box)\n  /workspace/n2s-cloud/round5/input-preparation/normalized/cdb_rf_bandpass_filter.sp:17: xi5/xi17/xr2: subckt 'resistor' is not defined (flatten; allow_blackbox=True keeps it as a black box)\n  /workspace/n2s-cloud/round5/input-preparation/normalized/cdb_rf_bandpass_filter.sp:18: xi5/xi17/xr1: subckt 'resistor' is not defined (flatten; allow_blackbox=True keeps it as a black box)\n  /workspace/n2s-cloud/round5/input-preparation/normalized/cdb_rf_bandpass_filter.sp:19: xi5/xi17/xr0: subckt 'resistor' is not defined (flatten; allow_blackbox=True keeps it as a black box)\n  /workspace/n2s-cloud/round5/input-preparation/normalized/cdb_rf_bandpass_filter.sp:16: xi5/xi18/xr4: subckt 'resistor' is not defined (flatten; allow_blackbox=True keeps it as a black box)\n  /workspace/n2s-cloud/round5/input-preparation/normalized/cdb_rf_bandpass_filter.sp:17: xi5/xi18/xr2: subckt 'resistor' is not defined (flatten; allow_blackbox=True keeps it as a black box)\n  /workspace/n2s-cloud/round5/input-preparation/normalized/cdb_rf_bandpass_filter.sp:18: xi5/xi18/xr1: subckt 'resistor' is not defined (flatten; allow_blackbox=True keeps it as a black box)\n  /workspace/n2s-cloud/round5/input-preparation/normalized/cdb_rf_bandpass_filter.sp:19: xi5/xi18/xr0: subckt 'resistor' is not defined (flatten; allow_blackbox=True keeps it as a black box)\n  /workspace/n2s-cloud/round5/input-preparation/normalized/cdb_rf_bandpass_filter.sp:16: xi5/xi19/xr4: subckt 'resistor' is not defined (flatten; allow_blackbox=True keeps it as a black box)\n  /workspace/n2s-cloud/round5/input-preparation/normalized/cdb_rf_bandpass_filter.sp:17: xi5/xi19/xr2: subckt 'resistor' is not defined (flatten; allow_blackbox=True keeps it as a black box)\n  /workspace/n2s-cloud/round5/input-preparation/normalized/cdb_rf_bandpass_filter.sp:18: xi5/xi19/xr1: subckt 'resistor' is not defined (flatten; allow_blackbox=True keeps it as a black box)\n  /workspace/n2s-cloud/round5/input-preparation/normalized/cdb_rf_bandpass_filter.sp:19: xi5/xi19/xr0: subckt 'resistor' is not defined (flatten; allow_blackbox=True keeps it as a black box)\n  /workspace/n2s-cloud/round5/input-preparation/normalized/cdb_rf_bandpass_filter.sp:82: xl4: subckt 'spiral_sym_ct_mu_z' is not defined (flatten; allow_blackbox=True keeps it as a black box)",
+      "drawing": null,
+      "svg": null
+    },
+    {
+      "id": "cdb_rf_lna",
+      "devices": null,
+      "status": "blocked",
+      "scope": "whole_deck",
+      "official": {
+        "status": "core_only",
+        "scope": "Primary common-gate/common-source RF core; source-follower output stages, input inductor and detailed bias/load realization are outside the drawing.",
+        "full_pin_verified": false,
+        "acceptance_status": "provisional",
+        "audit": "/workspace/Netlist2Schematic/data/align_pairs/pair_check.json"
+      },
+      "target": null,
+      "unique": null,
+      "budget_status": null,
+      "selection_profile": "historical designer",
+      "blocker": "3 unsupported statement(s) in /workspace/n2s-cloud/round5/input-preparation/normalized/cdb_rf_lna.sp:\n  /workspace/n2s-cloud/round5/input-preparation/normalized/cdb_rf_lna.sp:42: xl8: 3 nodes for the PDK primitive ind (p n): xl8 net047 outp vss ind w=3e-6 rad=45.5e-6 nr=3.75\n  /workspace/n2s-cloud/round5/input-preparation/normalized/cdb_rf_lna.sp:43: xl9: 3 nodes for the PDK primitive ind (p n): xl9 net059 outn vss ind w=3e-6 rad=42.4e-6 nr=3.75\n  /workspace/n2s-cloud/round5/input-preparation/normalized/cdb_rf_lna.sp:44: xl7: 3 nodes for the PDK primitive ind (p n): xl7 in in_int vss ind w=3e-6 rad=30e-6 nr=3.5",
+      "drawing": null,
+      "svg": null
+    },
+    {
+      "id": "cdb_rf_mixer",
+      "devices": null,
+      "status": "blocked",
+      "scope": "whole_deck",
+      "official": {
+        "status": "mismatch",
+        "scope": "RF input pair, LO commutating quad, PMOS/resistive IF load core; bias/dummy/output series networks omitted.",
+        "full_pin_verified": false,
+        "acceptance_status": "provisional",
+        "audit": "/workspace/Netlist2Schematic/data/align_pairs/pair_check.json"
+      },
+      "target": null,
+      "unique": null,
+      "budget_status": null,
+      "selection_profile": "historical designer",
+      "blocker": "45 problem(s) flattening cdb_rf_mixer:\n  /workspace/n2s-cloud/round5/input-preparation/normalized/cdb_rf_mixer.sp:16: xi29/xr3: subckt 'resistor' is not defined (flatten; allow_blackbox=True keeps it as a black box)\n  /workspace/n2s-cloud/round5/input-preparation/normalized/cdb_rf_mixer.sp:18: xi29/xr0: subckt 'resistor' is not defined (flatten; allow_blackbox=True keeps it as a black box)\n  /workspace/n2s-cloud/round5/input-preparation/normalized/cdb_rf_mixer.sp:20: xi29/xr1: subckt 'resistor' is not defined (flatten; allow_blackbox=True keeps it as a black box)\n  /workspace/n2s-cloud/round5/input-preparation/normalized/cdb_rf_mixer.sp:22: xi29/xr2: subckt 'resistor' is not defined (flatten; allow_blackbox=True keeps it as a black box)\n  /workspace/n2s-cloud/round5/input-preparation/normalized/cdb_rf_mixer.sp:31: xi12/xr5: subckt 'resistor' is not defined (flatten; allow_blackbox=True keeps it as a black box)\n  /workspace/n2s-cloud/round5/input-preparation/normalized/cdb_rf_mixer.sp:33: xi12/xr4: subckt 'resistor' is not defined (flatten; allow_blackbox=True keeps it as a black box)\n  /workspace/n2s-cloud/round5/input-preparation/normalized/cdb_rf_mixer.sp:35: xi12/xr9: subckt 'resistor' is not defined (flatten; allow_blackbox=True keeps it as a black box)\n  /workspace/n2s-cloud/round5/input-preparation/normalized/cdb_rf_mixer.sp:37: xi12/xr6: subckt 'resistor' is not defined (flatten; allow_blackbox=True keeps it as a black box)\n  /workspace/n2s-cloud/round5/input-preparation/normalized/cdb_rf_mixer.sp:39: xi12/xr7: subckt 'resistor' is not defined (flatten; allow_blackbox=True keeps it as a black box)\n  /workspace/n2s-cloud/round5/input-preparation/normalized/cdb_rf_mixer.sp:41: xi12/xr8: subckt 'resistor' is not defined (flatten; allow_blackbox=True keeps it as a black box)\n  /workspace/n2s-cloud/round5/input-preparation/normalized/cdb_rf_mixer.sp:43: xi12/xr0: subckt 'resistor' is not defined (flatten; allow_blackbox=True keeps it as a black box)\n  /workspace/n2s-cloud/round5/input-preparation/normalized/cdb_rf_mixer.sp:45: xi12/xr1: subckt 'resistor' is not defined (flatten; allow_blackbox=True keeps it as a black box)\n  /workspace/n2s-cloud/round5/input-preparation/normalized/cdb_rf_mixer.sp:47: xi12/xr3: subckt 'resistor' is not defined (flatten; allow_blackbox=True keeps it as a black box)\n  /workspace/n2s-cloud/round5/input-preparation/normalized/cdb_rf_mixer.sp:49: xi12/xr2: subckt 'resistor' is not defined (flatten; allow_blackbox=True keeps it as a black box)\n  /workspace/n2s-cloud/round5/input-preparation/normalized/cdb_rf_mixer.sp:31: xi21/xr5: subckt 'resistor' is not defined (flatten; allow_blackbox=True keeps it as a black box)\n  /workspace/n2s-cloud/round5/input-preparation/normalized/cdb_rf_mixer.sp:33: xi21/xr4: subckt 'resistor' is not defined (flatten; allow_blackbox=True keeps it as a black box)\n  /workspace/n2s-cloud/round5/input-preparation/normalized/cdb_rf_mixer.sp:35: xi21/xr9: subckt 'resistor' is not defined (flatten; allow_blackbox=True keeps it as a black box)\n  /workspace/n2s-cloud/round5/input-preparation/normalized/cdb_rf_mixer.sp:37: xi21/xr6: subckt 'resistor' is not defined (flatten; allow_blackbox=True keeps it as a black box)\n  /workspace/n2s-cloud/round5/input-preparation/normalized/cdb_rf_mixer.sp:39: xi21/xr7: subckt 'resistor' is not defined (flatten; allow_blackbox=True keeps it as a black box)\n  /workspace/n2s-cloud/round5/input-preparation/normalized/cdb_rf_mixer.sp:41: xi21/xr8: subckt 'resistor' is not defined (flatten; allow_blackbox=True keeps it as a black box)\n  /workspace/n2s-cloud/round5/input-preparation/normalized/cdb_rf_mixer.sp:43: xi21/xr0: subckt 'resistor' is not defined (flatten; allow_blackbox=True keeps it as a black box)\n  /workspace/n2s-cloud/round5/input-preparation/normalized/cdb_rf_mixer.sp:45: xi21/xr1: subckt 'resistor' is not defined (flatten; allow_blackbox=True keeps it as a black box)\n  /workspace/n2s-cloud/round5/input-preparation/normalized/cdb_rf_mixer.sp:47: xi21/xr3: subckt 'resistor' is not defined (flatten; allow_blackbox=True keeps it as a black box)\n  /workspace/n2s-cloud/round5/input-preparation/normalized/cdb_rf_mixer.sp:49: xi21/xr2: subckt 'resistor' is not defined (flatten; allow_blackbox=True keeps it as a black box)\n  /workspace/n2s-cloud/round5/input-preparation/normalized/cdb_rf_mixer.sp:58: xi33/xr4: subckt 'resistor' is not defined (flatten; allow_blackbox=True keeps it as a black box)\n  /workspace/n2s-cloud/round5/input-preparation/normalized/cdb_rf_mixer.sp:60: xi33/xr0: subckt 'resistor' is not defined (flatten; allow_blackbox=True keeps it as a black box)\n  /workspace/n2s-cloud/round5/input-preparation/normalized/cdb_rf_mixer.sp:62: xi33/xr1: subckt 'resistor' is not defined (flatten; allow_blackbox=True keeps it as a black box)\n  /workspace/n2s-cloud/round5/input-preparation/normalized/cdb_rf_mixer.sp:64: xi33/xr3: subckt 'resistor' is not defined (flatten; allow_blackbox=True keeps it as a black box)\n  /workspace/n2s-cloud/round5/input-preparation/normalized/cdb_rf_mixer.sp:58: xi17/xr4: subckt 'resistor' is not defined (flatten; allow_blackbox=True keeps it as a black box)\n  /workspace/n2s-cloud/round5/input-preparation/normalized/cdb_rf_mixer.sp:60: xi17/xr0: subckt 'resistor' is not defined (flatten; allow_blackbox=True keeps it as a black box)\n  /workspace/n2s-cloud/round5/input-preparation/normalized/cdb_rf_mixer.sp:62: xi17/xr1: subckt 'resistor' is not defined (flatten; allow_blackbox=True keeps it as a black box)\n  /workspace/n2s-cloud/round5/input-preparation/normalized/cdb_rf_mixer.sp:64: xi17/xr3: subckt 'resistor' is not defined (flatten; allow_blackbox=True keeps it as a black box)\n  /workspace/n2s-cloud/round5/input-preparation/normalized/cdb_rf_mixer.sp:98: xr1<1>: subckt 'resistor' is not defined (flatten; allow_blackbox=True keeps it as a black box)\n  /workspace/n2s-cloud/round5/input-preparation/normalized/cdb_rf_mixer.sp:100: xr1<2>: subckt 'resistor' is not defined (flatten; allow_blackbox=True keeps it as a black box)\n  /workspace/n2s-cloud/round5/input-preparation/normalized/cdb_rf_mixer.sp:102: xr1<3>: subckt 'resistor' is not defined (flatten; allow_blackbox=True keeps it as a black box)\n  /workspace/n2s-cloud/round5/input-preparation/normalized/cdb_rf_mixer.sp:104: xr1<4>: subckt 'resistor' is not defined (flatten; allow_blackbox=True keeps it as a black box)\n  /workspace/n2s-cloud/round5/input-preparation/normalized/cdb_rf_mixer.sp:106: xc15: subckt 'mimcap' is not defined (flatten; allow_blackbox=True keeps it as a black box)\n  /workspace/n2s-cloud/round5/input-preparation/normalized/cdb_rf_mixer.sp:107: xc7: subckt 'mimcap' is not defined (flatten; allow_blackbox=True keeps it as a black box)\n  /workspace/n2s-cloud/round5/input-preparation/normalized/cdb_rf_mixer.sp:108: xc14: subckt 'mimcap' is not defined (flatten; allow_blackbox=True keeps it as a black box)\n  /workspace/n2s-cloud/round5/input-preparation/normalized/cdb_rf_mixer.sp:109: xr2: subckt 'resistor' is not defined (flatten; allow_blackbox=True keeps it as a black box)\n  /workspace/n2s-cloud/round5/input-preparation/normalized/cdb_rf_mixer.sp:111: xr5<1>: subckt 'resistor' is not defined (flatten; allow_blackbox=True keeps it as a black box)\n  /workspace/n2s-cloud/round5/input-preparation/normalized/cdb_rf_mixer.sp:113: xr5<2>: subckt 'resistor' is not defined (flatten; allow_blackbox=True keeps it as a black box)\n  /workspace/n2s-cloud/round5/input-preparation/normalized/cdb_rf_mixer.sp:115: xr5<3>: subckt 'resistor' is not defined (flatten; allow_blackbox=True keeps it as a black box)\n  /workspace/n2s-cloud/round5/input-preparation/normalized/cdb_rf_mixer.sp:117: xr5<4>: subckt 'resistor' is not defined (flatten; allow_blackbox=True keeps it as a black box)\n  /workspace/n2s-cloud/round5/input-preparation/normalized/cdb_rf_mixer.sp:119: xr0: subckt 'resistor' is not defined (flatten; allow_blackbox=True keeps it as a black box)",
+      "drawing": null,
+      "svg": null
+    },
+    {
+      "id": "cdb_rf_oscillator",
+      "devices": null,
+      "status": "blocked",
+      "scope": "whole_deck",
+      "official": {
+        "status": "core_only",
+        "scope": "Cross-coupled LC VCO plus two input injection branches; digital capacitor-control buffers, bias RC implementation and PDK passives are abstracted.",
+        "full_pin_verified": false,
+        "acceptance_status": "provisional",
+        "audit": "/workspace/Netlist2Schematic/data/align_pairs/pair_check.json"
+      },
+      "target": null,
+      "unique": null,
+      "budget_status": null,
+      "selection_profile": "historical designer",
+      "blocker": "1 unsupported statement(s) in /workspace/n2s-cloud/round5/input-preparation/normalized/cdb_rf_oscillator.sp:\n  /workspace/n2s-cloud/round5/input-preparation/normalized/cdb_rf_oscillator.sp:81: xl0: 4 nodes for the PDK primitive ind (p n): xl0 outp outm vss vdd_vco0p5 ind w=9e-6 nr=2 rad=35.5e-6",
+      "drawing": null,
+      "svg": null
+    },
+    {
+      "id": "cdb_wl_adder",
+      "devices": 9,
+      "status": "passed",
+      "scope": "declared_dut",
+      "official": {
+        "status": "core_only",
+        "scope": "Stacked CMOS adder core plus visible output loading; the two source candidates share the core but do not both encode the entire shown wrapper/load.",
+        "full_pin_verified": false,
+        "acceptance_status": "provisional",
+        "audit": "/workspace/Netlist2Schematic/data/align_pairs/pair_check.json"
+      },
+      "target": 24,
+      "unique": 24,
+      "budget_status": "target_reached",
+      "selection_profile": "historical designer",
+      "blocker": null,
+      "drawing": "evidence/cdb_wl_adder/schematic.drawio",
+      "svg": "evidence/cdb_wl_adder/schematic.svg"
+    },
+    {
+      "id": "cdb_wl_double_tail_sense_amplifier",
+      "devices": 12,
+      "status": "passed",
+      "scope": "declared_dut",
+      "official": {
+        "status": "mismatch",
+        "scope": "Complete visibly stacked/doubled transistor implementation; source exposes a smaller primitive-level realization and common-centroid latch hierarchy.",
+        "full_pin_verified": false,
+        "acceptance_status": "provisional",
+        "audit": "/workspace/Netlist2Schematic/data/align_pairs/pair_check.json"
+      },
+      "target": 24,
+      "unique": 24,
+      "budget_status": "target_reached",
+      "selection_profile": "historical designer",
+      "blocker": null,
+      "drawing": "evidence/cdb_wl_double_tail_sense_amplifier/schematic.drawio",
+      "svg": "evidence/cdb_wl_double_tail_sense_amplifier/schematic.svg"
+    },
+    {
+      "id": "cdb_wl_linear_equalizer_2_switches",
+      "devices": 18,
+      "status": "passed",
+      "scope": "declared_dut",
+      "official": {
+        "status": "mismatch",
+        "scope": "Full visible stacked input pair, mirrored sinks and resistor/capacitor degeneration branches; each visible control branch uses two series switch symbols.",
+        "full_pin_verified": false,
+        "acceptance_status": "provisional",
+        "audit": "/workspace/Netlist2Schematic/data/align_pairs/pair_check.json"
+      },
+      "target": 24,
+      "unique": 24,
+      "budget_status": "target_reached",
+      "selection_profile": "historical designer",
+      "blocker": null,
+      "drawing": "evidence/cdb_wl_linear_equalizer_2_switches/schematic.drawio",
+      "svg": "evidence/cdb_wl_linear_equalizer_2_switches/schematic.svg"
+    },
+    {
+      "id": "cdb_wl_linear_equalizer_4_switches",
+      "devices": 24,
+      "status": "passed",
+      "scope": "declared_dut",
+      "official": {
+        "status": "mismatch",
+        "scope": "Four horizontal degeneration branches (two R paths and two C paths), bilateral stacked inputs and shared bias/sink stacks.",
+        "full_pin_verified": false,
+        "acceptance_status": "provisional",
+        "audit": "/workspace/Netlist2Schematic/data/align_pairs/pair_check.json"
+      },
+      "target": 24,
+      "unique": 24,
+      "budget_status": "target_reached",
+      "selection_profile": "historical designer",
+      "blocker": null,
+      "drawing": "evidence/cdb_wl_linear_equalizer_4_switches/schematic.drawio",
+      "svg": "evidence/cdb_wl_linear_equalizer_4_switches/schematic.svg"
+    },
+    {
+      "id": "cdb_wl_single_to_differential_converter",
+      "devices": 6,
+      "status": "passed",
+      "scope": "declared_dut",
+      "official": {
+        "status": "unresolved",
+        "scope": "Visible AC-coupled common-gate stack with one gate bias resistor and upper/lower load resistors.",
+        "full_pin_verified": false,
+        "acceptance_status": "provisional",
+        "audit": "/workspace/Netlist2Schematic/data/align_pairs/pair_check.json"
+      },
+      "target": 24,
+      "unique": 16,
+      "budget_status": "attempt_limit",
+      "selection_profile": "historical designer",
+      "blocker": null,
+      "drawing": "evidence/cdb_wl_single_to_differential_converter/schematic.drawio",
+      "svg": "evidence/cdb_wl_single_to_differential_converter/schematic.svg"
+    },
+    {
+      "id": "cdb_wl_transimpedance_amplifier",
+      "devices": 5,
+      "status": "passed",
+      "scope": "declared_dut",
+      "official": {
+        "status": "visible_topology_match",
+        "scope": "Visible complete four-MOS complementary stack and feedback resistor core; no explicit external testbench load in this raster.",
+        "full_pin_verified": false,
+        "acceptance_status": "provisional",
+        "audit": "/workspace/Netlist2Schematic/data/align_pairs/pair_check.json"
+      },
+      "target": 24,
+      "unique": 24,
+      "budget_status": "target_reached",
+      "selection_profile": "historical designer",
+      "blocker": null,
+      "drawing": "evidence/cdb_wl_transimpedance_amplifier/schematic.drawio",
+      "svg": "evidence/cdb_wl_transimpedance_amplifier/schematic.svg"
+    },
+    {
+      "id": "cdb_wl_variable_gain_amplifier",
+      "devices": 18,
+      "status": "passed",
+      "scope": "declared_dut",
+      "official": {
+        "status": "unresolved",
+        "scope": "Base and switched differential branches, two shared resistive loads, mirror bias and replicated sink/switch groups.",
+        "full_pin_verified": false,
+        "acceptance_status": "provisional",
+        "audit": "/workspace/Netlist2Schematic/data/align_pairs/pair_check.json"
+      },
+      "target": 24,
+      "unique": 24,
+      "budget_status": "target_reached",
+      "selection_profile": "historical designer",
+      "blocker": null,
+      "drawing": "evidence/cdb_wl_variable_gain_amplifier/schematic.drawio",
+      "svg": "evidence/cdb_wl_variable_gain_amplifier/schematic.svg"
+    },
+    {
+      "id": "cdb_wl_variable_gain_amplifier_4_level",
+      "devices": 26,
+      "status": "passed",
+      "scope": "declared_dut",
+      "official": {
+        "status": "unresolved",
+        "scope": "Selected variable_gain_amplifier subcircuit only; source primary also contains external bias, controlled sources, two output loads and analyses that are not in the image.",
+        "full_pin_verified": false,
+        "acceptance_status": "provisional",
+        "audit": "/workspace/Netlist2Schematic/data/align_pairs/pair_check.json"
+      },
+      "target": 24,
+      "unique": 16,
+      "budget_status": "time_limit",
+      "selection_profile": "historical designer",
+      "blocker": null,
+      "drawing": "evidence/cdb_wl_variable_gain_amplifier_4_level/schematic.drawio",
+      "svg": "evidence/cdb_wl_variable_gain_amplifier_4_level/schematic.svg"
+    }
+  ],
+  "presentation": {
+    "pages": 76,
+    "page_kinds": {
+      "comparison": 39,
+      "source_continuation": 11,
+      "generated_detail": 26
+    },
+    "sha256": {
+      "ALIGN_39_Review.pptx": "b4d3fa6c5e8ab61dc0a9d52056ad600f68ae28888d3497a7b031ef717ed65b49",
+      "ALIGN_39_Review.pdf": "0c4bec665d9221c93bcd5a06bcb6d3f4b436fc0f05d2277478c51050c71f8929",
+      "SLIDE_MANIFEST.json": "5751b839e5d00f5883a471628f2cbef00fe60b184be40a0a207dd4f63b2c8816"
+    },
+    "review": "../../refine-logs/round5/reviews/FINAL_PRESENTATION_REVIEW.json"
+  },
+  "presentation_code_commit": "9b65500",
+  "source_preservation": {
+    "original_files": 93,
+    "matched": 93,
+    "mismatched": 0
+  },
+  "final_review": {
+    "round": 14,
+    "decision": "final_v2_structural_and_presentation_scoped_pass_same_family_provisional",
+    "source_report": "../../refine-logs/round5/reviews/CAMPAIGN_CODE_REVIEW.json",
+    "same_family": true,
+    "acceptance_status": "provisional"
+  },
+  "validation_scope": "32 actual saved/native structural profiles; 7 source blockers. Original PDK numerical simulation and full-pin official-image proof unavailable."
+}

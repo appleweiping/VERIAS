@@ -1,0 +1,815 @@
+{
+  "trace": [
+    {
+      "source": "/workspace/Netlist2Schematic/data/align_pairs/cdb_tb_single_ended_ota_testbench_cascode_ota/cascode_ota.sp",
+      "source_lines": [
+        1
+      ],
+      "raw": "** Library name: MyProjects",
+      "code": "",
+      "tokens": [],
+      "scope": null,
+      "keyword": "",
+      "block": "comment",
+      "disposition": "excluded_by_scope",
+      "normalized": null,
+      "reason": "outside selected DUT and its definition/parameter context",
+      "transformations": []
+    },
+    {
+      "source": "/workspace/Netlist2Schematic/data/align_pairs/cdb_tb_single_ended_ota_testbench_cascode_ota/cascode_ota.sp",
+      "source_lines": [
+        2
+      ],
+      "raw": "** Cell name: cascode_ota",
+      "code": "",
+      "tokens": [],
+      "scope": null,
+      "keyword": "",
+      "block": "comment",
+      "disposition": "excluded_by_scope",
+      "normalized": null,
+      "reason": "outside selected DUT and its definition/parameter context",
+      "transformations": []
+    },
+    {
+      "source": "/workspace/Netlist2Schematic/data/align_pairs/cdb_tb_single_ended_ota_testbench_cascode_ota/cascode_ota.sp",
+      "source_lines": [
+        3
+      ],
+      "raw": ".subckt DUT vp vn vout vdd vss ibias vb2",
+      "code": ".subckt DUT vp vn vout vdd vss ibias vb2",
+      "tokens": [
+        ".subckt",
+        "DUT",
+        "vp",
+        "vn",
+        "vout",
+        "vdd",
+        "vss",
+        "ibias",
+        "vb2"
+      ],
+      "scope": "DUT",
+      "keyword": ".subckt",
+      "block": null,
+      "disposition": "included",
+      "normalized": ".subckt DUT vp vn vout vdd vss ibias vb2",
+      "transformations": [],
+      "normalized_line": 1,
+      "original_fields": null
+    },
+    {
+      "source": "/workspace/Netlist2Schematic/data/align_pairs/cdb_tb_single_ended_ota_testbench_cascode_ota/cascode_ota.sp",
+      "source_lines": [
+        4
+      ],
+      "raw": "m7 net2 net2 vdd vdd pch_lvt l=m7_l w='m7_w*1' m=1 nf=1",
+      "code": "m7 net2 net2 vdd vdd pch_lvt l=m7_l w='m7_w*1' m=1 nf=1",
+      "tokens": [
+        "m7",
+        "net2",
+        "net2",
+        "vdd",
+        "vdd",
+        "pch_lvt",
+        "l=m7_l",
+        "w='m7_w*1'",
+        "m=1",
+        "nf=1"
+      ],
+      "scope": "DUT",
+      "keyword": "m7",
+      "block": null,
+      "disposition": "included",
+      "normalized": "m7 net2 net2 vdd vdd pch_lvt l=m7_l w='m7_w*1' m=1 nf=1",
+      "transformations": [],
+      "normalized_line": 2,
+      "original_fields": {
+        "name": "m7",
+        "nodes": [
+          "net2",
+          "net2",
+          "vdd",
+          "vdd"
+        ],
+        "master": "pch_lvt",
+        "parameters": [
+          "l=m7_l",
+          "w='m7_w*1'",
+          "m=1",
+          "nf=1"
+        ],
+        "parenthesized": false,
+        "scope": "DUT",
+        "source_lines": [
+          4
+        ]
+      }
+    },
+    {
+      "source": "/workspace/Netlist2Schematic/data/align_pairs/cdb_tb_single_ended_ota_testbench_cascode_ota/cascode_ota.sp",
+      "source_lines": [
+        5
+      ],
+      "raw": "m5 net6 net6 net2 net2 pch_lvt l=m5_l w='m5_w*1' m=1 nf=1",
+      "code": "m5 net6 net6 net2 net2 pch_lvt l=m5_l w='m5_w*1' m=1 nf=1",
+      "tokens": [
+        "m5",
+        "net6",
+        "net6",
+        "net2",
+        "net2",
+        "pch_lvt",
+        "l=m5_l",
+        "w='m5_w*1'",
+        "m=1",
+        "nf=1"
+      ],
+      "scope": "DUT",
+      "keyword": "m5",
+      "block": null,
+      "disposition": "included",
+      "normalized": "m5 net6 net6 net2 net2 pch_lvt l=m5_l w='m5_w*1' m=1 nf=1",
+      "transformations": [],
+      "normalized_line": 3,
+      "original_fields": {
+        "name": "m5",
+        "nodes": [
+          "net6",
+          "net6",
+          "net2",
+          "net2"
+        ],
+        "master": "pch_lvt",
+        "parameters": [
+          "l=m5_l",
+          "w='m5_w*1'",
+          "m=1",
+          "nf=1"
+        ],
+        "parenthesized": false,
+        "scope": "DUT",
+        "source_lines": [
+          5
+        ]
+      }
+    },
+    {
+      "source": "/workspace/Netlist2Schematic/data/align_pairs/cdb_tb_single_ended_ota_testbench_cascode_ota/cascode_ota.sp",
+      "source_lines": [
+        6
+      ],
+      "raw": "m6 vout net6 net4 net4 pch_lvt l=m6_l w='m6_w*1' m=1 nf=1",
+      "code": "m6 vout net6 net4 net4 pch_lvt l=m6_l w='m6_w*1' m=1 nf=1",
+      "tokens": [
+        "m6",
+        "vout",
+        "net6",
+        "net4",
+        "net4",
+        "pch_lvt",
+        "l=m6_l",
+        "w='m6_w*1'",
+        "m=1",
+        "nf=1"
+      ],
+      "scope": "DUT",
+      "keyword": "m6",
+      "block": null,
+      "disposition": "included",
+      "normalized": "m6 vout net6 net4 net4 pch_lvt l=m6_l w='m6_w*1' m=1 nf=1",
+      "transformations": [],
+      "normalized_line": 4,
+      "original_fields": {
+        "name": "m6",
+        "nodes": [
+          "vout",
+          "net6",
+          "net4",
+          "net4"
+        ],
+        "master": "pch_lvt",
+        "parameters": [
+          "l=m6_l",
+          "w='m6_w*1'",
+          "m=1",
+          "nf=1"
+        ],
+        "parenthesized": false,
+        "scope": "DUT",
+        "source_lines": [
+          6
+        ]
+      }
+    },
+    {
+      "source": "/workspace/Netlist2Schematic/data/align_pairs/cdb_tb_single_ended_ota_testbench_cascode_ota/cascode_ota.sp",
+      "source_lines": [
+        7
+      ],
+      "raw": "m8 net4 net2 vdd vdd pch_lvt l=m8_l w='m8_w*1' m=1 nf=1",
+      "code": "m8 net4 net2 vdd vdd pch_lvt l=m8_l w='m8_w*1' m=1 nf=1",
+      "tokens": [
+        "m8",
+        "net4",
+        "net2",
+        "vdd",
+        "vdd",
+        "pch_lvt",
+        "l=m8_l",
+        "w='m8_w*1'",
+        "m=1",
+        "nf=1"
+      ],
+      "scope": "DUT",
+      "keyword": "m8",
+      "block": null,
+      "disposition": "included",
+      "normalized": "m8 net4 net2 vdd vdd pch_lvt l=m8_l w='m8_w*1' m=1 nf=1",
+      "transformations": [],
+      "normalized_line": 5,
+      "original_fields": {
+        "name": "m8",
+        "nodes": [
+          "net4",
+          "net2",
+          "vdd",
+          "vdd"
+        ],
+        "master": "pch_lvt",
+        "parameters": [
+          "l=m8_l",
+          "w='m8_w*1'",
+          "m=1",
+          "nf=1"
+        ],
+        "parenthesized": false,
+        "scope": "DUT",
+        "source_lines": [
+          7
+        ]
+      }
+    },
+    {
+      "source": "/workspace/Netlist2Schematic/data/align_pairs/cdb_tb_single_ended_ota_testbench_cascode_ota/cascode_ota.sp",
+      "source_lines": [
+        8
+      ],
+      "raw": "m10 ibias ibias vss vss nch_lvt l=m10_l w='m10_w*1' m=1 nf=1",
+      "code": "m10 ibias ibias vss vss nch_lvt l=m10_l w='m10_w*1' m=1 nf=1",
+      "tokens": [
+        "m10",
+        "ibias",
+        "ibias",
+        "vss",
+        "vss",
+        "nch_lvt",
+        "l=m10_l",
+        "w='m10_w*1'",
+        "m=1",
+        "nf=1"
+      ],
+      "scope": "DUT",
+      "keyword": "m10",
+      "block": null,
+      "disposition": "included",
+      "normalized": "m10 ibias ibias vss vss nch_lvt l=m10_l w='m10_w*1' m=1 nf=1",
+      "transformations": [],
+      "normalized_line": 6,
+      "original_fields": {
+        "name": "m10",
+        "nodes": [
+          "ibias",
+          "ibias",
+          "vss",
+          "vss"
+        ],
+        "master": "nch_lvt",
+        "parameters": [
+          "l=m10_l",
+          "w='m10_w*1'",
+          "m=1",
+          "nf=1"
+        ],
+        "parenthesized": false,
+        "scope": "DUT",
+        "source_lines": [
+          8
+        ]
+      }
+    },
+    {
+      "source": "/workspace/Netlist2Schematic/data/align_pairs/cdb_tb_single_ended_ota_testbench_cascode_ota/cascode_ota.sp",
+      "source_lines": [
+        9
+      ],
+      "raw": "m9 net10 ibias vss vss nch_lvt l=m9_l w='m9_w*1' m=1 nf=1",
+      "code": "m9 net10 ibias vss vss nch_lvt l=m9_l w='m9_w*1' m=1 nf=1",
+      "tokens": [
+        "m9",
+        "net10",
+        "ibias",
+        "vss",
+        "vss",
+        "nch_lvt",
+        "l=m9_l",
+        "w='m9_w*1'",
+        "m=1",
+        "nf=1"
+      ],
+      "scope": "DUT",
+      "keyword": "m9",
+      "block": null,
+      "disposition": "included",
+      "normalized": "m9 net10 ibias vss vss nch_lvt l=m9_l w='m9_w*1' m=1 nf=1",
+      "transformations": [],
+      "normalized_line": 7,
+      "original_fields": {
+        "name": "m9",
+        "nodes": [
+          "net10",
+          "ibias",
+          "vss",
+          "vss"
+        ],
+        "master": "nch_lvt",
+        "parameters": [
+          "l=m9_l",
+          "w='m9_w*1'",
+          "m=1",
+          "nf=1"
+        ],
+        "parenthesized": false,
+        "scope": "DUT",
+        "source_lines": [
+          9
+        ]
+      }
+    },
+    {
+      "source": "/workspace/Netlist2Schematic/data/align_pairs/cdb_tb_single_ended_ota_testbench_cascode_ota/cascode_ota.sp",
+      "source_lines": [
+        10
+      ],
+      "raw": "m2 net1 vp net10 net10 nch_lvt l=m2_l w='m2_w*1' m=1 nf=1",
+      "code": "m2 net1 vp net10 net10 nch_lvt l=m2_l w='m2_w*1' m=1 nf=1",
+      "tokens": [
+        "m2",
+        "net1",
+        "vp",
+        "net10",
+        "net10",
+        "nch_lvt",
+        "l=m2_l",
+        "w='m2_w*1'",
+        "m=1",
+        "nf=1"
+      ],
+      "scope": "DUT",
+      "keyword": "m2",
+      "block": null,
+      "disposition": "included",
+      "normalized": "m2 net1 vp net10 net10 nch_lvt l=m2_l w='m2_w*1' m=1 nf=1",
+      "transformations": [],
+      "normalized_line": 8,
+      "original_fields": {
+        "name": "m2",
+        "nodes": [
+          "net1",
+          "vp",
+          "net10",
+          "net10"
+        ],
+        "master": "nch_lvt",
+        "parameters": [
+          "l=m2_l",
+          "w='m2_w*1'",
+          "m=1",
+          "nf=1"
+        ],
+        "parenthesized": false,
+        "scope": "DUT",
+        "source_lines": [
+          10
+        ]
+      }
+    },
+    {
+      "source": "/workspace/Netlist2Schematic/data/align_pairs/cdb_tb_single_ended_ota_testbench_cascode_ota/cascode_ota.sp",
+      "source_lines": [
+        11
+      ],
+      "raw": "m1 net13 vn net10 net10 nch_lvt l=m1_l w='m1_w*1' m=1 nf=1",
+      "code": "m1 net13 vn net10 net10 nch_lvt l=m1_l w='m1_w*1' m=1 nf=1",
+      "tokens": [
+        "m1",
+        "net13",
+        "vn",
+        "net10",
+        "net10",
+        "nch_lvt",
+        "l=m1_l",
+        "w='m1_w*1'",
+        "m=1",
+        "nf=1"
+      ],
+      "scope": "DUT",
+      "keyword": "m1",
+      "block": null,
+      "disposition": "included",
+      "normalized": "m1 net13 vn net10 net10 nch_lvt l=m1_l w='m1_w*1' m=1 nf=1",
+      "transformations": [],
+      "normalized_line": 9,
+      "original_fields": {
+        "name": "m1",
+        "nodes": [
+          "net13",
+          "vn",
+          "net10",
+          "net10"
+        ],
+        "master": "nch_lvt",
+        "parameters": [
+          "l=m1_l",
+          "w='m1_w*1'",
+          "m=1",
+          "nf=1"
+        ],
+        "parenthesized": false,
+        "scope": "DUT",
+        "source_lines": [
+          11
+        ]
+      }
+    },
+    {
+      "source": "/workspace/Netlist2Schematic/data/align_pairs/cdb_tb_single_ended_ota_testbench_cascode_ota/cascode_ota.sp",
+      "source_lines": [
+        12
+      ],
+      "raw": "m3 net6 vb2 net13 net13 nch_lvt l=m3_l w='m3_w*1' m=1 nf=1",
+      "code": "m3 net6 vb2 net13 net13 nch_lvt l=m3_l w='m3_w*1' m=1 nf=1",
+      "tokens": [
+        "m3",
+        "net6",
+        "vb2",
+        "net13",
+        "net13",
+        "nch_lvt",
+        "l=m3_l",
+        "w='m3_w*1'",
+        "m=1",
+        "nf=1"
+      ],
+      "scope": "DUT",
+      "keyword": "m3",
+      "block": null,
+      "disposition": "included",
+      "normalized": "m3 net6 vb2 net13 net13 nch_lvt l=m3_l w='m3_w*1' m=1 nf=1",
+      "transformations": [],
+      "normalized_line": 10,
+      "original_fields": {
+        "name": "m3",
+        "nodes": [
+          "net6",
+          "vb2",
+          "net13",
+          "net13"
+        ],
+        "master": "nch_lvt",
+        "parameters": [
+          "l=m3_l",
+          "w='m3_w*1'",
+          "m=1",
+          "nf=1"
+        ],
+        "parenthesized": false,
+        "scope": "DUT",
+        "source_lines": [
+          12
+        ]
+      }
+    },
+    {
+      "source": "/workspace/Netlist2Schematic/data/align_pairs/cdb_tb_single_ended_ota_testbench_cascode_ota/cascode_ota.sp",
+      "source_lines": [
+        13
+      ],
+      "raw": "m4 vout vb2 net1 net1 nch_lvt l=m4_l w='m4_w*1' m=1 nf=1",
+      "code": "m4 vout vb2 net1 net1 nch_lvt l=m4_l w='m4_w*1' m=1 nf=1",
+      "tokens": [
+        "m4",
+        "vout",
+        "vb2",
+        "net1",
+        "net1",
+        "nch_lvt",
+        "l=m4_l",
+        "w='m4_w*1'",
+        "m=1",
+        "nf=1"
+      ],
+      "scope": "DUT",
+      "keyword": "m4",
+      "block": null,
+      "disposition": "included",
+      "normalized": "m4 vout vb2 net1 net1 nch_lvt l=m4_l w='m4_w*1' m=1 nf=1",
+      "transformations": [],
+      "normalized_line": 11,
+      "original_fields": {
+        "name": "m4",
+        "nodes": [
+          "vout",
+          "vb2",
+          "net1",
+          "net1"
+        ],
+        "master": "nch_lvt",
+        "parameters": [
+          "l=m4_l",
+          "w='m4_w*1'",
+          "m=1",
+          "nf=1"
+        ],
+        "parenthesized": false,
+        "scope": "DUT",
+        "source_lines": [
+          13
+        ]
+      }
+    },
+    {
+      "source": "/workspace/Netlist2Schematic/data/align_pairs/cdb_tb_single_ended_ota_testbench_cascode_ota/cascode_ota.sp",
+      "source_lines": [
+        14
+      ],
+      "raw": ".ends DUT",
+      "code": ".ends DUT",
+      "tokens": [
+        ".ends",
+        "DUT"
+      ],
+      "scope": "DUT",
+      "keyword": ".ends",
+      "block": null,
+      "disposition": "included",
+      "normalized": ".ends DUT",
+      "transformations": [],
+      "normalized_line": 12,
+      "original_fields": null
+    },
+    {
+      "source": "/workspace/Netlist2Schematic/data/align_pairs/cdb_tb_single_ended_ota_testbench_cascode_ota/cascode_ota.sp",
+      "source_lines": [
+        15
+      ],
+      "raw": "",
+      "code": "",
+      "tokens": [],
+      "scope": null,
+      "keyword": "",
+      "block": "blank",
+      "disposition": "excluded_by_scope",
+      "normalized": null,
+      "reason": "outside selected DUT and its definition/parameter context",
+      "transformations": []
+    },
+    {
+      "source": "/workspace/Netlist2Schematic/data/align_pairs/cdb_tb_single_ended_ota_testbench_cascode_ota/cascode_ota.sp",
+      "source_lines": [
+        16
+      ],
+      "raw": "",
+      "code": "",
+      "tokens": [],
+      "scope": null,
+      "keyword": "",
+      "block": "blank",
+      "disposition": "excluded_by_scope",
+      "normalized": null,
+      "reason": "outside selected DUT and its definition/parameter context",
+      "transformations": []
+    }
+  ],
+  "context_trace": [],
+  "original_fields": [
+    {
+      "name": "m7",
+      "nodes": [
+        "net2",
+        "net2",
+        "vdd",
+        "vdd"
+      ],
+      "master": "pch_lvt",
+      "parameters": [
+        "l=m7_l",
+        "w='m7_w*1'",
+        "m=1",
+        "nf=1"
+      ],
+      "parenthesized": false,
+      "scope": "DUT",
+      "source_lines": [
+        4
+      ]
+    },
+    {
+      "name": "m5",
+      "nodes": [
+        "net6",
+        "net6",
+        "net2",
+        "net2"
+      ],
+      "master": "pch_lvt",
+      "parameters": [
+        "l=m5_l",
+        "w='m5_w*1'",
+        "m=1",
+        "nf=1"
+      ],
+      "parenthesized": false,
+      "scope": "DUT",
+      "source_lines": [
+        5
+      ]
+    },
+    {
+      "name": "m6",
+      "nodes": [
+        "vout",
+        "net6",
+        "net4",
+        "net4"
+      ],
+      "master": "pch_lvt",
+      "parameters": [
+        "l=m6_l",
+        "w='m6_w*1'",
+        "m=1",
+        "nf=1"
+      ],
+      "parenthesized": false,
+      "scope": "DUT",
+      "source_lines": [
+        6
+      ]
+    },
+    {
+      "name": "m8",
+      "nodes": [
+        "net4",
+        "net2",
+        "vdd",
+        "vdd"
+      ],
+      "master": "pch_lvt",
+      "parameters": [
+        "l=m8_l",
+        "w='m8_w*1'",
+        "m=1",
+        "nf=1"
+      ],
+      "parenthesized": false,
+      "scope": "DUT",
+      "source_lines": [
+        7
+      ]
+    },
+    {
+      "name": "m10",
+      "nodes": [
+        "ibias",
+        "ibias",
+        "vss",
+        "vss"
+      ],
+      "master": "nch_lvt",
+      "parameters": [
+        "l=m10_l",
+        "w='m10_w*1'",
+        "m=1",
+        "nf=1"
+      ],
+      "parenthesized": false,
+      "scope": "DUT",
+      "source_lines": [
+        8
+      ]
+    },
+    {
+      "name": "m9",
+      "nodes": [
+        "net10",
+        "ibias",
+        "vss",
+        "vss"
+      ],
+      "master": "nch_lvt",
+      "parameters": [
+        "l=m9_l",
+        "w='m9_w*1'",
+        "m=1",
+        "nf=1"
+      ],
+      "parenthesized": false,
+      "scope": "DUT",
+      "source_lines": [
+        9
+      ]
+    },
+    {
+      "name": "m2",
+      "nodes": [
+        "net1",
+        "vp",
+        "net10",
+        "net10"
+      ],
+      "master": "nch_lvt",
+      "parameters": [
+        "l=m2_l",
+        "w='m2_w*1'",
+        "m=1",
+        "nf=1"
+      ],
+      "parenthesized": false,
+      "scope": "DUT",
+      "source_lines": [
+        10
+      ]
+    },
+    {
+      "name": "m1",
+      "nodes": [
+        "net13",
+        "vn",
+        "net10",
+        "net10"
+      ],
+      "master": "nch_lvt",
+      "parameters": [
+        "l=m1_l",
+        "w='m1_w*1'",
+        "m=1",
+        "nf=1"
+      ],
+      "parenthesized": false,
+      "scope": "DUT",
+      "source_lines": [
+        11
+      ]
+    },
+    {
+      "name": "m3",
+      "nodes": [
+        "net6",
+        "vb2",
+        "net13",
+        "net13"
+      ],
+      "master": "nch_lvt",
+      "parameters": [
+        "l=m3_l",
+        "w='m3_w*1'",
+        "m=1",
+        "nf=1"
+      ],
+      "parenthesized": false,
+      "scope": "DUT",
+      "source_lines": [
+        12
+      ]
+    },
+    {
+      "name": "m4",
+      "nodes": [
+        "vout",
+        "vb2",
+        "net1",
+        "net1"
+      ],
+      "master": "nch_lvt",
+      "parameters": [
+        "l=m4_l",
+        "w='m4_w*1'",
+        "m=1",
+        "nf=1"
+      ],
+      "parenthesized": false,
+      "scope": "DUT",
+      "source_lines": [
+        13
+      ]
+    }
+  ],
+  "case_collisions": [],
+  "semantic_blockers": [],
+  "source_dialect": "spice_or_hspice",
+  "requires_registry": false,
+  "selected_definitions": [
+    "DUT"
+  ]
+}

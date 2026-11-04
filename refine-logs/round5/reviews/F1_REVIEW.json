@@ -1,0 +1,102 @@
+{
+  "review": "F1 fail-closed simulator checks and reverify integration",
+  "actual_model": "gpt-6.1-sol",
+  "review_independence": "same-family",
+  "acceptance_status": "provisional",
+  "verdict": "changes_requested",
+  "independently_read": [
+    "/workspace/refs/ARIS/skills/skills-codex/research-review/SKILL.md",
+    "/workspace/refs/ARIS/skills/shared-references/reviewer-independence.md",
+    "/workspace/Netlist2Schematic/implement-stage/SPEC.md",
+    "/workspace/Netlist2Schematic/implement-stage/ASSUMPTIONS.md",
+    "/workspace/Netlist2Schematic/implement-stage/BUILD_NOTE.md",
+    "git diff -- src/n2s/simcheck.py src/n2s/reverify.py",
+    "/workspace/Netlist2Schematic/tests/round5/test_simcheck_contract.py",
+    "/workspace/Netlist2Schematic/tests/round3/test_EDA_simcheck.py",
+    "/workspace/Netlist2Schematic/src/n2s/simcheck.py",
+    "/workspace/Netlist2Schematic/src/n2s/reverify.py"
+  ],
+  "findings": [
+    {
+      "id": "F1-R1",
+      "title": "An aborted transient with a valid finite partial plot still reports agreement",
+      "severity": "P1",
+      "paths": [
+        {
+          "path": "/workspace/Netlist2Schematic/src/n2s/simcheck.py",
+          "lines": [
+            209,
+            210,
+            211,
+            212,
+            213,
+            214,
+            215,
+            216,
+            217,
+            218,
+            219,
+            220,
+            221
+          ]
+        },
+        {
+          "path": "/workspace/Netlist2Schematic/src/n2s/simcheck.py",
+          "lines": [
+            104,
+            107,
+            108,
+            109,
+            110
+          ]
+        }
+      ],
+      "description": "The new validation treats a correctly named, nonempty finite raw plot as evidence that its requested analysis completed. ngspice can abort after producing finite transient points; the generated 'quit 0' leaves a zero process status and 'write tran.raw all' writes those partial points. The returned log is ignored. Thus failure partway through the requested time span is still agree=True, directly violating A-006/A-010 and the F1 fail-closed goal.",
+      "evidence": {
+        "tool": "real ngspice 41 from /workspace/n2s-cloud/eda/bin/ngspice",
+        "source": "* failed transient\nB1 out 0 v={sqrt(50n-time)}\nR1 out 0 1k\n.end",
+        "other": "* failed transient\nB1 out 0 v={sqrt(50n-time)+(time>60n?1:0)}\nR1 out 0 1k\n.end",
+        "requested": "tran 1n 100n",
+        "observed": "ngspice log says 'doAnalyses: TRAN: Timestep too small; time = 5e-08' and 'tran simulation(s) aborted'; tran.raw contains 88 finite points ending at 4.999999999999209e-08.",
+        "returned_tran_only": {
+          "agree": true,
+          "compared": 264,
+          "missing": [],
+          "worst": null,
+          "errors": [],
+          "max_ratio": 0
+        },
+        "returned_default_analyses": {
+          "agree": true,
+          "compared": 323,
+          "missing": [],
+          "worst": null,
+          "errors": [],
+          "max_ratio": 0
+        },
+        "reproduction": "source /workspace/n2s-cloud/env.sh; source /workspace/n2s-cloud/eda-env.sh; python /workspace/n2s-cloud/F1_REVIEW_repro.py",
+        "artifacts": [
+          "/workspace/n2s-cloud/F1_REVIEW_repro.py",
+          "/workspace/n2s-cloud/F1_REVIEW_repro_result.json",
+          "/workspace/n2s-cloud/F1_REVIEW_ngspice.log",
+          "/workspace/n2s-cloud/F1_REVIEW_partial_tran.raw"
+        ]
+      },
+      "test_gap": "The native failure test exercises a wrong plot type after an invalid AC command and a fatal model failure, but no test exercises a correctly typed finite raw plot after a mid-analysis abort. All 45 focused tests pass despite this false positive.",
+      "requested_fix": "Verify successful completion of each requested analysis, rejecting simulator abort/error outcomes and incomplete requested ranges. Preserve support for successful listing-only controls. Add a real-ngspice regression for this finite partial transient, including the mutation that differs after the aborted interval."
+    }
+  ],
+  "verified_correct": [
+    "Invalid/empty analysis requests and invalid tolerances are rejected.",
+    "Missing, wrong-type, truncated raw records and nonfinite vectors fail closed in the exercised paths.",
+    "Vector-set comparison is symmetric and rename collisions cannot silently overwrite vectors.",
+    "Zero tolerances require exact equality.",
+    "The reverify exception path now adds an error issue and failed sim result."
+  ],
+  "validation": {
+    "command": "source /workspace/n2s-cloud/env.sh; source /workspace/n2s-cloud/eda-env.sh; python -m pytest -q tests/round5/test_simcheck_contract.py tests/round3/test_EDA_simcheck.py",
+    "result": "45 passed in 23.85s",
+    "source_files_modified": false
+  },
+  "semantic_interface_assessment": "The declared analysis, tolerance, missing-tool, and reverify failure assumptions cover the intended contract. The failure found is an implementation gap in the declared completion requirement, not an undeclared policy preference. No unsupported claim of cross-family acceptance is made."
+}

@@ -1,0 +1,1353 @@
+{
+  "trace": [
+    {
+      "source": "/workspace/Netlist2Schematic/data/align_pairs/cdb_tb_single_ended_ota_testbench_2s_ota/2s_ota.sp",
+      "source_lines": [
+        1
+      ],
+      "raw": "** Library name: MyProjects",
+      "code": "",
+      "tokens": [],
+      "scope": null,
+      "keyword": "",
+      "block": "comment",
+      "disposition": "excluded_by_scope",
+      "normalized": null,
+      "reason": "outside selected DUT and its definition/parameter context",
+      "transformations": []
+    },
+    {
+      "source": "/workspace/Netlist2Schematic/data/align_pairs/cdb_tb_single_ended_ota_testbench_2s_ota/2s_ota.sp",
+      "source_lines": [
+        2
+      ],
+      "raw": "** Cell name: 2S_OTA",
+      "code": "",
+      "tokens": [],
+      "scope": null,
+      "keyword": "",
+      "block": "comment",
+      "disposition": "excluded_by_scope",
+      "normalized": null,
+      "reason": "outside selected DUT and its definition/parameter context",
+      "transformations": []
+    },
+    {
+      "source": "/workspace/Netlist2Schematic/data/align_pairs/cdb_tb_single_ended_ota_testbench_2s_ota/2s_ota.sp",
+      "source_lines": [
+        3
+      ],
+      "raw": ".subckt DUT vp vn vout vdd vss ibias",
+      "code": ".subckt DUT vp vn vout vdd vss ibias",
+      "tokens": [
+        ".subckt",
+        "DUT",
+        "vp",
+        "vn",
+        "vout",
+        "vdd",
+        "vss",
+        "ibias"
+      ],
+      "scope": "DUT",
+      "keyword": ".subckt",
+      "block": null,
+      "disposition": "included",
+      "normalized": ".subckt DUT vp vn vout vdd vss ibias",
+      "transformations": [],
+      "normalized_line": 32,
+      "original_fields": null
+    },
+    {
+      "source": "/workspace/Netlist2Schematic/data/align_pairs/cdb_tb_single_ended_ota_testbench_2s_ota/2s_ota.sp",
+      "source_lines": [
+        4
+      ],
+      "raw": "m6 vout ibias vss vss nch_lvt l=m6_l w='m6_w*1' m=1 nf=1",
+      "code": "m6 vout ibias vss vss nch_lvt l=m6_l w='m6_w*1' m=1 nf=1",
+      "tokens": [
+        "m6",
+        "vout",
+        "ibias",
+        "vss",
+        "vss",
+        "nch_lvt",
+        "l=m6_l",
+        "w='m6_w*1'",
+        "m=1",
+        "nf=1"
+      ],
+      "scope": "DUT",
+      "keyword": "m6",
+      "block": null,
+      "disposition": "included",
+      "normalized": "m6 vout ibias vss vss nch_lvt l=m6_l w='m6_w*1' m=1 nf=1",
+      "transformations": [],
+      "normalized_line": 33,
+      "original_fields": {
+        "name": "m6",
+        "nodes": [
+          "vout",
+          "ibias",
+          "vss",
+          "vss"
+        ],
+        "master": "nch_lvt",
+        "parameters": [
+          "l=m6_l",
+          "w='m6_w*1'",
+          "m=1",
+          "nf=1"
+        ],
+        "parenthesized": false,
+        "scope": "DUT",
+        "source_lines": [
+          4
+        ]
+      }
+    },
+    {
+      "source": "/workspace/Netlist2Schematic/data/align_pairs/cdb_tb_single_ended_ota_testbench_2s_ota/2s_ota.sp",
+      "source_lines": [
+        5
+      ],
+      "raw": "m4 ibias ibias vss vss nch_lvt l=m4_l w='m4_w*1' m=1 nf=1",
+      "code": "m4 ibias ibias vss vss nch_lvt l=m4_l w='m4_w*1' m=1 nf=1",
+      "tokens": [
+        "m4",
+        "ibias",
+        "ibias",
+        "vss",
+        "vss",
+        "nch_lvt",
+        "l=m4_l",
+        "w='m4_w*1'",
+        "m=1",
+        "nf=1"
+      ],
+      "scope": "DUT",
+      "keyword": "m4",
+      "block": null,
+      "disposition": "included",
+      "normalized": "m4 ibias ibias vss vss nch_lvt l=m4_l w='m4_w*1' m=1 nf=1",
+      "transformations": [],
+      "normalized_line": 34,
+      "original_fields": {
+        "name": "m4",
+        "nodes": [
+          "ibias",
+          "ibias",
+          "vss",
+          "vss"
+        ],
+        "master": "nch_lvt",
+        "parameters": [
+          "l=m4_l",
+          "w='m4_w*1'",
+          "m=1",
+          "nf=1"
+        ],
+        "parenthesized": false,
+        "scope": "DUT",
+        "source_lines": [
+          5
+        ]
+      }
+    },
+    {
+      "source": "/workspace/Netlist2Schematic/data/align_pairs/cdb_tb_single_ended_ota_testbench_2s_ota/2s_ota.sp",
+      "source_lines": [
+        6
+      ],
+      "raw": "m5 net4 ibias vss vss nch_lvt l=m5_l w='m5_w*1' m=1 nf=1",
+      "code": "m5 net4 ibias vss vss nch_lvt l=m5_l w='m5_w*1' m=1 nf=1",
+      "tokens": [
+        "m5",
+        "net4",
+        "ibias",
+        "vss",
+        "vss",
+        "nch_lvt",
+        "l=m5_l",
+        "w='m5_w*1'",
+        "m=1",
+        "nf=1"
+      ],
+      "scope": "DUT",
+      "keyword": "m5",
+      "block": null,
+      "disposition": "included",
+      "normalized": "m5 net4 ibias vss vss nch_lvt l=m5_l w='m5_w*1' m=1 nf=1",
+      "transformations": [],
+      "normalized_line": 35,
+      "original_fields": {
+        "name": "m5",
+        "nodes": [
+          "net4",
+          "ibias",
+          "vss",
+          "vss"
+        ],
+        "master": "nch_lvt",
+        "parameters": [
+          "l=m5_l",
+          "w='m5_w*1'",
+          "m=1",
+          "nf=1"
+        ],
+        "parenthesized": false,
+        "scope": "DUT",
+        "source_lines": [
+          6
+        ]
+      }
+    },
+    {
+      "source": "/workspace/Netlist2Schematic/data/align_pairs/cdb_tb_single_ended_ota_testbench_2s_ota/2s_ota.sp",
+      "source_lines": [
+        7
+      ],
+      "raw": "m1 net3 vp net4 net4 nch_lvt l=m1_l w='m1_w*1' m=1 nf=1",
+      "code": "m1 net3 vp net4 net4 nch_lvt l=m1_l w='m1_w*1' m=1 nf=1",
+      "tokens": [
+        "m1",
+        "net3",
+        "vp",
+        "net4",
+        "net4",
+        "nch_lvt",
+        "l=m1_l",
+        "w='m1_w*1'",
+        "m=1",
+        "nf=1"
+      ],
+      "scope": "DUT",
+      "keyword": "m1",
+      "block": null,
+      "disposition": "included",
+      "normalized": "m1 net3 vp net4 net4 nch_lvt l=m1_l w='m1_w*1' m=1 nf=1",
+      "transformations": [],
+      "normalized_line": 36,
+      "original_fields": {
+        "name": "m1",
+        "nodes": [
+          "net3",
+          "vp",
+          "net4",
+          "net4"
+        ],
+        "master": "nch_lvt",
+        "parameters": [
+          "l=m1_l",
+          "w='m1_w*1'",
+          "m=1",
+          "nf=1"
+        ],
+        "parenthesized": false,
+        "scope": "DUT",
+        "source_lines": [
+          7
+        ]
+      }
+    },
+    {
+      "source": "/workspace/Netlist2Schematic/data/align_pairs/cdb_tb_single_ended_ota_testbench_2s_ota/2s_ota.sp",
+      "source_lines": [
+        8
+      ],
+      "raw": "m0 net1 vn net4 net4 nch_lvt l=m0_l w='m0_w*1' m=1 nf=1",
+      "code": "m0 net1 vn net4 net4 nch_lvt l=m0_l w='m0_w*1' m=1 nf=1",
+      "tokens": [
+        "m0",
+        "net1",
+        "vn",
+        "net4",
+        "net4",
+        "nch_lvt",
+        "l=m0_l",
+        "w='m0_w*1'",
+        "m=1",
+        "nf=1"
+      ],
+      "scope": "DUT",
+      "keyword": "m0",
+      "block": null,
+      "disposition": "included",
+      "normalized": "m0 net1 vn net4 net4 nch_lvt l=m0_l w='m0_w*1' m=1 nf=1",
+      "transformations": [],
+      "normalized_line": 37,
+      "original_fields": {
+        "name": "m0",
+        "nodes": [
+          "net1",
+          "vn",
+          "net4",
+          "net4"
+        ],
+        "master": "nch_lvt",
+        "parameters": [
+          "l=m0_l",
+          "w='m0_w*1'",
+          "m=1",
+          "nf=1"
+        ],
+        "parenthesized": false,
+        "scope": "DUT",
+        "source_lines": [
+          8
+        ]
+      }
+    },
+    {
+      "source": "/workspace/Netlist2Schematic/data/align_pairs/cdb_tb_single_ended_ota_testbench_2s_ota/2s_ota.sp",
+      "source_lines": [
+        9
+      ],
+      "raw": "m7 vout net3 vdd vdd pch_lvt l=m7_l w='m7_w*1' m=1 nf=1",
+      "code": "m7 vout net3 vdd vdd pch_lvt l=m7_l w='m7_w*1' m=1 nf=1",
+      "tokens": [
+        "m7",
+        "vout",
+        "net3",
+        "vdd",
+        "vdd",
+        "pch_lvt",
+        "l=m7_l",
+        "w='m7_w*1'",
+        "m=1",
+        "nf=1"
+      ],
+      "scope": "DUT",
+      "keyword": "m7",
+      "block": null,
+      "disposition": "included",
+      "normalized": "m7 vout net3 vdd vdd pch_lvt l=m7_l w='m7_w*1' m=1 nf=1",
+      "transformations": [],
+      "normalized_line": 38,
+      "original_fields": {
+        "name": "m7",
+        "nodes": [
+          "vout",
+          "net3",
+          "vdd",
+          "vdd"
+        ],
+        "master": "pch_lvt",
+        "parameters": [
+          "l=m7_l",
+          "w='m7_w*1'",
+          "m=1",
+          "nf=1"
+        ],
+        "parenthesized": false,
+        "scope": "DUT",
+        "source_lines": [
+          9
+        ]
+      }
+    },
+    {
+      "source": "/workspace/Netlist2Schematic/data/align_pairs/cdb_tb_single_ended_ota_testbench_2s_ota/2s_ota.sp",
+      "source_lines": [
+        10
+      ],
+      "raw": "m3 net3 net1 vdd vdd pch_lvt l=m3_l w='m3_w*1' m=1 nf=1",
+      "code": "m3 net3 net1 vdd vdd pch_lvt l=m3_l w='m3_w*1' m=1 nf=1",
+      "tokens": [
+        "m3",
+        "net3",
+        "net1",
+        "vdd",
+        "vdd",
+        "pch_lvt",
+        "l=m3_l",
+        "w='m3_w*1'",
+        "m=1",
+        "nf=1"
+      ],
+      "scope": "DUT",
+      "keyword": "m3",
+      "block": null,
+      "disposition": "included",
+      "normalized": "m3 net3 net1 vdd vdd pch_lvt l=m3_l w='m3_w*1' m=1 nf=1",
+      "transformations": [],
+      "normalized_line": 39,
+      "original_fields": {
+        "name": "m3",
+        "nodes": [
+          "net3",
+          "net1",
+          "vdd",
+          "vdd"
+        ],
+        "master": "pch_lvt",
+        "parameters": [
+          "l=m3_l",
+          "w='m3_w*1'",
+          "m=1",
+          "nf=1"
+        ],
+        "parenthesized": false,
+        "scope": "DUT",
+        "source_lines": [
+          10
+        ]
+      }
+    },
+    {
+      "source": "/workspace/Netlist2Schematic/data/align_pairs/cdb_tb_single_ended_ota_testbench_2s_ota/2s_ota.sp",
+      "source_lines": [
+        11
+      ],
+      "raw": "m2 net1 net1 vdd vdd pch_lvt l=m2_l w='m2_w*1' m=1 nf=1",
+      "code": "m2 net1 net1 vdd vdd pch_lvt l=m2_l w='m2_w*1' m=1 nf=1",
+      "tokens": [
+        "m2",
+        "net1",
+        "net1",
+        "vdd",
+        "vdd",
+        "pch_lvt",
+        "l=m2_l",
+        "w='m2_w*1'",
+        "m=1",
+        "nf=1"
+      ],
+      "scope": "DUT",
+      "keyword": "m2",
+      "block": null,
+      "disposition": "included",
+      "normalized": "m2 net1 net1 vdd vdd pch_lvt l=m2_l w='m2_w*1' m=1 nf=1",
+      "transformations": [],
+      "normalized_line": 40,
+      "original_fields": {
+        "name": "m2",
+        "nodes": [
+          "net1",
+          "net1",
+          "vdd",
+          "vdd"
+        ],
+        "master": "pch_lvt",
+        "parameters": [
+          "l=m2_l",
+          "w='m2_w*1'",
+          "m=1",
+          "nf=1"
+        ],
+        "parenthesized": false,
+        "scope": "DUT",
+        "source_lines": [
+          11
+        ]
+      }
+    },
+    {
+      "source": "/workspace/Netlist2Schematic/data/align_pairs/cdb_tb_single_ended_ota_testbench_2s_ota/2s_ota.sp",
+      "source_lines": [
+        12
+      ],
+      "raw": "c0 net3 net2 c0",
+      "code": "c0 net3 net2 c0",
+      "tokens": [
+        "c0",
+        "net3",
+        "net2",
+        "c0"
+      ],
+      "scope": "DUT",
+      "keyword": "c0",
+      "block": null,
+      "disposition": "included",
+      "normalized": "c0 net3 net2 c0",
+      "transformations": [],
+      "normalized_line": 41,
+      "original_fields": {
+        "name": "c0",
+        "nodes": [
+          "net3",
+          "net2"
+        ],
+        "master": "c0",
+        "parameters": [],
+        "parenthesized": false,
+        "scope": "DUT",
+        "source_lines": [
+          12
+        ]
+      }
+    },
+    {
+      "source": "/workspace/Netlist2Schematic/data/align_pairs/cdb_tb_single_ended_ota_testbench_2s_ota/2s_ota.sp",
+      "source_lines": [
+        13
+      ],
+      "raw": "r0 net2 vout r0",
+      "code": "r0 net2 vout r0",
+      "tokens": [
+        "r0",
+        "net2",
+        "vout",
+        "r0"
+      ],
+      "scope": "DUT",
+      "keyword": "r0",
+      "block": null,
+      "disposition": "included",
+      "normalized": "r0 net2 vout r0",
+      "transformations": [],
+      "normalized_line": 42,
+      "original_fields": {
+        "name": "r0",
+        "nodes": [
+          "net2",
+          "vout"
+        ],
+        "master": "r0",
+        "parameters": [],
+        "parenthesized": false,
+        "scope": "DUT",
+        "source_lines": [
+          13
+        ]
+      }
+    },
+    {
+      "source": "/workspace/Netlist2Schematic/data/align_pairs/cdb_tb_single_ended_ota_testbench_2s_ota/2s_ota.sp",
+      "source_lines": [
+        14
+      ],
+      "raw": ".ends DUT",
+      "code": ".ends DUT",
+      "tokens": [
+        ".ends",
+        "DUT"
+      ],
+      "scope": "DUT",
+      "keyword": ".ends",
+      "block": null,
+      "disposition": "included",
+      "normalized": ".ends DUT",
+      "transformations": [],
+      "normalized_line": 43,
+      "original_fields": null
+    }
+  ],
+  "context_trace": [
+    {
+      "source": "CircuitsDatabase/Generalized_Testbenches/Low_frequency_analog/Single_ended_OTA_Testbench/design_params.sp",
+      "source_lines": [
+        1
+      ],
+      "raw": "*******************************************************",
+      "normalized": null,
+      "disposition": "excluded_context_nonparameter",
+      "authority": "upstream_placeholder_context"
+    },
+    {
+      "source": "CircuitsDatabase/Generalized_Testbenches/Low_frequency_analog/Single_ended_OTA_Testbench/design_params.sp",
+      "source_lines": [
+        2
+      ],
+      "raw": "* design_params.sp -- Global Circuit Parameters",
+      "normalized": null,
+      "disposition": "excluded_context_nonparameter",
+      "authority": "upstream_placeholder_context"
+    },
+    {
+      "source": "CircuitsDatabase/Generalized_Testbenches/Low_frequency_analog/Single_ended_OTA_Testbench/design_params.sp",
+      "source_lines": [
+        3
+      ],
+      "raw": "*******************************************************",
+      "normalized": null,
+      "disposition": "excluded_context_nonparameter",
+      "authority": "upstream_placeholder_context"
+    },
+    {
+      "source": "CircuitsDatabase/Generalized_Testbenches/Low_frequency_analog/Single_ended_OTA_Testbench/design_params.sp",
+      "source_lines": [
+        4
+      ],
+      "raw": "",
+      "normalized": null,
+      "disposition": "excluded_context_nonparameter",
+      "authority": "upstream_placeholder_context"
+    },
+    {
+      "source": "CircuitsDatabase/Generalized_Testbenches/Low_frequency_analog/Single_ended_OTA_Testbench/design_params.sp",
+      "source_lines": [
+        5
+      ],
+      "raw": "* --- Power Supplies ---",
+      "normalized": null,
+      "disposition": "excluded_context_nonparameter",
+      "authority": "upstream_placeholder_context"
+    },
+    {
+      "source": "CircuitsDatabase/Generalized_Testbenches/Low_frequency_analog/Single_ended_OTA_Testbench/design_params.sp",
+      "source_lines": [
+        6
+      ],
+      "raw": ".param VDD = 1.0",
+      "normalized": ".param VDD = 1.0",
+      "disposition": "parameter_context",
+      "authority": "upstream_placeholder_context"
+    },
+    {
+      "source": "CircuitsDatabase/Generalized_Testbenches/Low_frequency_analog/Single_ended_OTA_Testbench/design_params.sp",
+      "source_lines": [
+        7
+      ],
+      "raw": ".param VSS = 0.0",
+      "normalized": ".param VSS = 0.0",
+      "disposition": "parameter_context",
+      "authority": "upstream_placeholder_context"
+    },
+    {
+      "source": "CircuitsDatabase/Generalized_Testbenches/Low_frequency_analog/Single_ended_OTA_Testbench/design_params.sp",
+      "source_lines": [
+        8
+      ],
+      "raw": "",
+      "normalized": null,
+      "disposition": "excluded_context_nonparameter",
+      "authority": "upstream_placeholder_context"
+    },
+    {
+      "source": "CircuitsDatabase/Generalized_Testbenches/Low_frequency_analog/Single_ended_OTA_Testbench/design_params.sp",
+      "source_lines": [
+        9
+      ],
+      "raw": "* --- Biasing ---",
+      "normalized": null,
+      "disposition": "excluded_context_nonparameter",
+      "authority": "upstream_placeholder_context"
+    },
+    {
+      "source": "CircuitsDatabase/Generalized_Testbenches/Low_frequency_analog/Single_ended_OTA_Testbench/design_params.sp",
+      "source_lines": [
+        10
+      ],
+      "raw": "* This is your reference tail current. ",
+      "normalized": null,
+      "disposition": "excluded_context_nonparameter",
+      "authority": "upstream_placeholder_context"
+    },
+    {
+      "source": "CircuitsDatabase/Generalized_Testbenches/Low_frequency_analog/Single_ended_OTA_Testbench/design_params.sp",
+      "source_lines": [
+        11
+      ],
+      "raw": "* Ensure this matches your dut.sp biasing requirements.",
+      "normalized": null,
+      "disposition": "excluded_context_nonparameter",
+      "authority": "upstream_placeholder_context"
+    },
+    {
+      "source": "CircuitsDatabase/Generalized_Testbenches/Low_frequency_analog/Single_ended_OTA_Testbench/design_params.sp",
+      "source_lines": [
+        12
+      ],
+      "raw": ".param IBIAS = 5u",
+      "normalized": ".param IBIAS = 5u",
+      "disposition": "parameter_context",
+      "authority": "upstream_placeholder_context"
+    },
+    {
+      "source": "CircuitsDatabase/Generalized_Testbenches/Low_frequency_analog/Single_ended_OTA_Testbench/design_params.sp",
+      "source_lines": [
+        13
+      ],
+      "raw": ".param DUT_HAS_VB2 = 0 $ Change to 1 for LV Cas and Cascode (telescopic) OTAs",
+      "normalized": ".param DUT_HAS_VB2 = 0 ",
+      "disposition": "parameter_context",
+      "authority": "upstream_placeholder_context"
+    },
+    {
+      "source": "CircuitsDatabase/Generalized_Testbenches/Low_frequency_analog/Single_ended_OTA_Testbench/design_params.sp",
+      "source_lines": [
+        14
+      ],
+      "raw": "* --- Loading ---",
+      "normalized": null,
+      "disposition": "excluded_context_nonparameter",
+      "authority": "upstream_placeholder_context"
+    },
+    {
+      "source": "CircuitsDatabase/Generalized_Testbenches/Low_frequency_analog/Single_ended_OTA_Testbench/design_params.sp",
+      "source_lines": [
+        15
+      ],
+      "raw": "* Standard load for area/speed trade-offs",
+      "normalized": null,
+      "disposition": "excluded_context_nonparameter",
+      "authority": "upstream_placeholder_context"
+    },
+    {
+      "source": "CircuitsDatabase/Generalized_Testbenches/Low_frequency_analog/Single_ended_OTA_Testbench/design_params.sp",
+      "source_lines": [
+        16
+      ],
+      "raw": ".param CL = 500f",
+      "normalized": ".param CL = 500f",
+      "disposition": "parameter_context",
+      "authority": "upstream_placeholder_context"
+    },
+    {
+      "source": "CircuitsDatabase/Generalized_Testbenches/Low_frequency_analog/Single_ended_OTA_Testbench/design_params.sp",
+      "source_lines": [
+        17
+      ],
+      "raw": ".param c0 = 0.5p",
+      "normalized": ".param c0 = 0.5p",
+      "disposition": "parameter_context",
+      "authority": "upstream_placeholder_context"
+    },
+    {
+      "source": "CircuitsDatabase/Generalized_Testbenches/Low_frequency_analog/Single_ended_OTA_Testbench/design_params.sp",
+      "source_lines": [
+        18
+      ],
+      "raw": ".param r0 = 2.5k",
+      "normalized": ".param r0 = 2.5k",
+      "disposition": "parameter_context",
+      "authority": "upstream_placeholder_context"
+    },
+    {
+      "source": "CircuitsDatabase/Generalized_Testbenches/Low_frequency_analog/Single_ended_OTA_Testbench/design_params.sp",
+      "source_lines": [
+        19
+      ],
+      "raw": "* --- Leakage/Safety ---",
+      "normalized": null,
+      "disposition": "excluded_context_nonparameter",
+      "authority": "upstream_placeholder_context"
+    },
+    {
+      "source": "CircuitsDatabase/Generalized_Testbenches/Low_frequency_analog/Single_ended_OTA_Testbench/design_params.sp",
+      "source_lines": [
+        20
+      ],
+      "raw": "* High resistance to prevent floating nodes during DC convergence",
+      "normalized": null,
+      "disposition": "excluded_context_nonparameter",
+      "authority": "upstream_placeholder_context"
+    },
+    {
+      "source": "CircuitsDatabase/Generalized_Testbenches/Low_frequency_analog/Single_ended_OTA_Testbench/design_params.sp",
+      "source_lines": [
+        21
+      ],
+      "raw": ".param RLEAK = 100Meg",
+      "normalized": ".param RLEAK = 100Meg",
+      "disposition": "parameter_context",
+      "authority": "upstream_placeholder_context"
+    },
+    {
+      "source": "CircuitsDatabase/Generalized_Testbenches/Low_frequency_analog/Single_ended_OTA_Testbench/design_params.sp",
+      "source_lines": [
+        22
+      ],
+      "raw": "",
+      "normalized": null,
+      "disposition": "excluded_context_nonparameter",
+      "authority": "upstream_placeholder_context"
+    },
+    {
+      "source": "CircuitsDatabase/Generalized_Testbenches/Low_frequency_analog/Single_ended_OTA_Testbench/design_params.sp",
+      "source_lines": [
+        23
+      ],
+      "raw": "* --- Timing Constants ---",
+      "normalized": null,
+      "disposition": "excluded_context_nonparameter",
+      "authority": "upstream_placeholder_context"
+    },
+    {
+      "source": "CircuitsDatabase/Generalized_Testbenches/Low_frequency_analog/Single_ended_OTA_Testbench/design_params.sp",
+      "source_lines": [
+        24
+      ],
+      "raw": "* Default UGF used as a fallback if the AC sim hasn't run yet",
+      "normalized": null,
+      "disposition": "excluded_context_nonparameter",
+      "authority": "upstream_placeholder_context"
+    },
+    {
+      "source": "CircuitsDatabase/Generalized_Testbenches/Low_frequency_analog/Single_ended_OTA_Testbench/design_params.sp",
+      "source_lines": [
+        25
+      ],
+      "raw": ".param UGF_DEFAULT = 50Meg",
+      "normalized": ".param UGF_DEFAULT = 50Meg",
+      "disposition": "parameter_context",
+      "authority": "upstream_placeholder_context"
+    },
+    {
+      "source": "CircuitsDatabase/Generalized_Testbenches/Low_frequency_analog/Single_ended_OTA_Testbench/design_params.sp",
+      "source_lines": [
+        26
+      ],
+      "raw": "",
+      "normalized": null,
+      "disposition": "excluded_context_nonparameter",
+      "authority": "upstream_placeholder_context"
+    },
+    {
+      "source": "CircuitsDatabase/Generalized_Testbenches/Low_frequency_analog/Single_ended_OTA_Testbench/design_params.sp",
+      "source_lines": [
+        27
+      ],
+      "raw": "*******************************************************",
+      "normalized": null,
+      "disposition": "excluded_context_nonparameter",
+      "authority": "upstream_placeholder_context"
+    },
+    {
+      "source": "CircuitsDatabase/Generalized_Testbenches/Low_frequency_analog/Single_ended_OTA_Testbench/design_params.sp",
+      "source_lines": [
+        28
+      ],
+      "raw": "* Optimization/Simulator Options",
+      "normalized": null,
+      "disposition": "excluded_context_nonparameter",
+      "authority": "upstream_placeholder_context"
+    },
+    {
+      "source": "CircuitsDatabase/Generalized_Testbenches/Low_frequency_analog/Single_ended_OTA_Testbench/design_params.sp",
+      "source_lines": [
+        29
+      ],
+      "raw": "*******************************************************",
+      "normalized": null,
+      "disposition": "excluded_context_nonparameter",
+      "authority": "upstream_placeholder_context"
+    },
+    {
+      "source": "CircuitsDatabase/Generalized_Testbenches/Low_frequency_analog/Single_ended_OTA_Testbench/design_params.sp",
+      "source_lines": [
+        30
+      ],
+      "raw": ".option post=2      $ Enables waveform viewing (RTA/Custom WaveView)",
+      "normalized": null,
+      "disposition": "excluded_context_nonparameter",
+      "authority": "upstream_placeholder_context"
+    },
+    {
+      "source": "CircuitsDatabase/Generalized_Testbenches/Low_frequency_analog/Single_ended_OTA_Testbench/design_params.sp",
+      "source_lines": [
+        31
+      ],
+      "raw": ".option nomod       $ Clean up the .lis file by hiding model parameters",
+      "normalized": null,
+      "disposition": "excluded_context_nonparameter",
+      "authority": "upstream_placeholder_context"
+    },
+    {
+      "source": "CircuitsDatabase/Generalized_Testbenches/Low_frequency_analog/Single_ended_OTA_Testbench/design_params.sp",
+      "source_lines": [
+        32
+      ],
+      "raw": ".option probe       $ Only save signals explicitly requested in .probe",
+      "normalized": null,
+      "disposition": "excluded_context_nonparameter",
+      "authority": "upstream_placeholder_context"
+    },
+    {
+      "source": "CircuitsDatabase/Generalized_Testbenches/Low_frequency_analog/Single_ended_OTA_Testbench/design_params.sp",
+      "source_lines": [
+        33
+      ],
+      "raw": ".option runlvl=5",
+      "normalized": null,
+      "disposition": "excluded_context_nonparameter",
+      "authority": "upstream_placeholder_context"
+    },
+    {
+      "source": "CircuitsDatabase/Generalized_Testbenches/Low_frequency_analog/Single_ended_OTA_Testbench/design_params.sp",
+      "source_lines": [
+        34
+      ],
+      "raw": "",
+      "normalized": null,
+      "disposition": "excluded_context_nonparameter",
+      "authority": "upstream_placeholder_context"
+    },
+    {
+      "source": "CircuitsDatabase/Generalized_Testbenches/Low_frequency_analog/Single_ended_OTA_Testbench/design_params.sp",
+      "source_lines": [
+        35
+      ],
+      "raw": "*******************************************************",
+      "normalized": null,
+      "disposition": "excluded_context_nonparameter",
+      "authority": "upstream_placeholder_context"
+    },
+    {
+      "source": "CircuitsDatabase/Generalized_Testbenches/Low_frequency_analog/Single_ended_OTA_Testbench/design_params.sp",
+      "source_lines": [
+        36
+      ],
+      "raw": "* Device parameters (Update manually)",
+      "normalized": null,
+      "disposition": "excluded_context_nonparameter",
+      "authority": "upstream_placeholder_context"
+    },
+    {
+      "source": "CircuitsDatabase/Generalized_Testbenches/Low_frequency_analog/Single_ended_OTA_Testbench/design_params.sp",
+      "source_lines": [
+        37
+      ],
+      "raw": "*******************************************************",
+      "normalized": null,
+      "disposition": "excluded_context_nonparameter",
+      "authority": "upstream_placeholder_context"
+    },
+    {
+      "source": "CircuitsDatabase/Generalized_Testbenches/Low_frequency_analog/Single_ended_OTA_Testbench/design_params.sp",
+      "source_lines": [
+        38
+      ],
+      "raw": "",
+      "normalized": null,
+      "disposition": "excluded_context_nonparameter",
+      "authority": "upstream_placeholder_context"
+    },
+    {
+      "source": "CircuitsDatabase/Generalized_Testbenches/Low_frequency_analog/Single_ended_OTA_Testbench/design_params.sp",
+      "source_lines": [
+        39
+      ],
+      "raw": ".param m0_w=8e-06",
+      "normalized": ".param m0_w=8e-06",
+      "disposition": "parameter_context",
+      "authority": "upstream_placeholder_context"
+    },
+    {
+      "source": "CircuitsDatabase/Generalized_Testbenches/Low_frequency_analog/Single_ended_OTA_Testbench/design_params.sp",
+      "source_lines": [
+        40
+      ],
+      "raw": ".param m2_w=8e-06",
+      "normalized": ".param m2_w=8e-06",
+      "disposition": "parameter_context",
+      "authority": "upstream_placeholder_context"
+    },
+    {
+      "source": "CircuitsDatabase/Generalized_Testbenches/Low_frequency_analog/Single_ended_OTA_Testbench/design_params.sp",
+      "source_lines": [
+        41
+      ],
+      "raw": ".param m0_l=2.4e-07",
+      "normalized": ".param m0_l=2.4e-07",
+      "disposition": "parameter_context",
+      "authority": "upstream_placeholder_context"
+    },
+    {
+      "source": "CircuitsDatabase/Generalized_Testbenches/Low_frequency_analog/Single_ended_OTA_Testbench/design_params.sp",
+      "source_lines": [
+        42
+      ],
+      "raw": ".param m2_l=2.4e-07",
+      "normalized": ".param m2_l=2.4e-07",
+      "disposition": "parameter_context",
+      "authority": "upstream_placeholder_context"
+    },
+    {
+      "source": "CircuitsDatabase/Generalized_Testbenches/Low_frequency_analog/Single_ended_OTA_Testbench/design_params.sp",
+      "source_lines": [
+        43
+      ],
+      "raw": ".param m1_w=1.05e-05",
+      "normalized": ".param m1_w=1.05e-05",
+      "disposition": "parameter_context",
+      "authority": "upstream_placeholder_context"
+    },
+    {
+      "source": "CircuitsDatabase/Generalized_Testbenches/Low_frequency_analog/Single_ended_OTA_Testbench/design_params.sp",
+      "source_lines": [
+        44
+      ],
+      "raw": ".param m3_w=1.05e-05",
+      "normalized": ".param m3_w=1.05e-05",
+      "disposition": "parameter_context",
+      "authority": "upstream_placeholder_context"
+    },
+    {
+      "source": "CircuitsDatabase/Generalized_Testbenches/Low_frequency_analog/Single_ended_OTA_Testbench/design_params.sp",
+      "source_lines": [
+        45
+      ],
+      "raw": ".param m1_l=3e-07",
+      "normalized": ".param m1_l=3e-07",
+      "disposition": "parameter_context",
+      "authority": "upstream_placeholder_context"
+    },
+    {
+      "source": "CircuitsDatabase/Generalized_Testbenches/Low_frequency_analog/Single_ended_OTA_Testbench/design_params.sp",
+      "source_lines": [
+        46
+      ],
+      "raw": ".param m3_l=3e-07",
+      "normalized": ".param m3_l=3e-07",
+      "disposition": "parameter_context",
+      "authority": "upstream_placeholder_context"
+    },
+    {
+      "source": "CircuitsDatabase/Generalized_Testbenches/Low_frequency_analog/Single_ended_OTA_Testbench/design_params.sp",
+      "source_lines": [
+        47
+      ],
+      "raw": ".param m4_w=1.4e-05",
+      "normalized": ".param m4_w=1.4e-05",
+      "disposition": "parameter_context",
+      "authority": "upstream_placeholder_context"
+    },
+    {
+      "source": "CircuitsDatabase/Generalized_Testbenches/Low_frequency_analog/Single_ended_OTA_Testbench/design_params.sp",
+      "source_lines": [
+        48
+      ],
+      "raw": ".param m4_l=3.6e-07",
+      "normalized": ".param m4_l=3.6e-07",
+      "disposition": "parameter_context",
+      "authority": "upstream_placeholder_context"
+    },
+    {
+      "source": "CircuitsDatabase/Generalized_Testbenches/Low_frequency_analog/Single_ended_OTA_Testbench/design_params.sp",
+      "source_lines": [
+        49
+      ],
+      "raw": ".param m5_w=1.05e-05",
+      "normalized": ".param m5_w=1.05e-05",
+      "disposition": "parameter_context",
+      "authority": "upstream_placeholder_context"
+    },
+    {
+      "source": "CircuitsDatabase/Generalized_Testbenches/Low_frequency_analog/Single_ended_OTA_Testbench/design_params.sp",
+      "source_lines": [
+        50
+      ],
+      "raw": ".param m5_l=3.6e-07",
+      "normalized": ".param m5_l=3.6e-07",
+      "disposition": "parameter_context",
+      "authority": "upstream_placeholder_context"
+    },
+    {
+      "source": "CircuitsDatabase/Generalized_Testbenches/Low_frequency_analog/Single_ended_OTA_Testbench/design_params.sp",
+      "source_lines": [
+        51
+      ],
+      "raw": ".param m6_l=180n",
+      "normalized": ".param m6_l=180n",
+      "disposition": "parameter_context",
+      "authority": "upstream_placeholder_context"
+    },
+    {
+      "source": "CircuitsDatabase/Generalized_Testbenches/Low_frequency_analog/Single_ended_OTA_Testbench/design_params.sp",
+      "source_lines": [
+        52
+      ],
+      "raw": ".param m6_w=1u",
+      "normalized": ".param m6_w=1u",
+      "disposition": "parameter_context",
+      "authority": "upstream_placeholder_context"
+    },
+    {
+      "source": "CircuitsDatabase/Generalized_Testbenches/Low_frequency_analog/Single_ended_OTA_Testbench/design_params.sp",
+      "source_lines": [
+        53
+      ],
+      "raw": ".param m7_l=180n",
+      "normalized": ".param m7_l=180n",
+      "disposition": "parameter_context",
+      "authority": "upstream_placeholder_context"
+    },
+    {
+      "source": "CircuitsDatabase/Generalized_Testbenches/Low_frequency_analog/Single_ended_OTA_Testbench/design_params.sp",
+      "source_lines": [
+        54
+      ],
+      "raw": ".param m7_w=1u",
+      "normalized": ".param m7_w=1u",
+      "disposition": "parameter_context",
+      "authority": "upstream_placeholder_context"
+    },
+    {
+      "source": "CircuitsDatabase/Generalized_Testbenches/Low_frequency_analog/Single_ended_OTA_Testbench/design_params.sp",
+      "source_lines": [
+        55
+      ],
+      "raw": ".param m8_l=180n",
+      "normalized": ".param m8_l=180n",
+      "disposition": "parameter_context",
+      "authority": "upstream_placeholder_context"
+    },
+    {
+      "source": "CircuitsDatabase/Generalized_Testbenches/Low_frequency_analog/Single_ended_OTA_Testbench/design_params.sp",
+      "source_lines": [
+        56
+      ],
+      "raw": ".param m8_w=1u",
+      "normalized": ".param m8_w=1u",
+      "disposition": "parameter_context",
+      "authority": "upstream_placeholder_context"
+    },
+    {
+      "source": "CircuitsDatabase/Generalized_Testbenches/Low_frequency_analog/Single_ended_OTA_Testbench/design_params.sp",
+      "source_lines": [
+        57
+      ],
+      "raw": ".param m9_l=180n",
+      "normalized": ".param m9_l=180n",
+      "disposition": "parameter_context",
+      "authority": "upstream_placeholder_context"
+    },
+    {
+      "source": "CircuitsDatabase/Generalized_Testbenches/Low_frequency_analog/Single_ended_OTA_Testbench/design_params.sp",
+      "source_lines": [
+        58
+      ],
+      "raw": ".param m9_w=1u",
+      "normalized": ".param m9_w=1u",
+      "disposition": "parameter_context",
+      "authority": "upstream_placeholder_context"
+    },
+    {
+      "source": "CircuitsDatabase/Generalized_Testbenches/Low_frequency_analog/Single_ended_OTA_Testbench/design_params.sp",
+      "source_lines": [
+        59
+      ],
+      "raw": ".param m10_l=180n",
+      "normalized": ".param m10_l=180n",
+      "disposition": "parameter_context",
+      "authority": "upstream_placeholder_context"
+    },
+    {
+      "source": "CircuitsDatabase/Generalized_Testbenches/Low_frequency_analog/Single_ended_OTA_Testbench/design_params.sp",
+      "source_lines": [
+        60
+      ],
+      "raw": ".param m10_w=1u",
+      "normalized": ".param m10_w=1u",
+      "disposition": "parameter_context",
+      "authority": "upstream_placeholder_context"
+    },
+    {
+      "source": "CircuitsDatabase/Generalized_Testbenches/Low_frequency_analog/Single_ended_OTA_Testbench/design_params.sp",
+      "source_lines": [
+        61
+      ],
+      "raw": "",
+      "normalized": null,
+      "disposition": "excluded_context_nonparameter",
+      "authority": "upstream_placeholder_context"
+    }
+  ],
+  "original_fields": [
+    {
+      "name": "m6",
+      "nodes": [
+        "vout",
+        "ibias",
+        "vss",
+        "vss"
+      ],
+      "master": "nch_lvt",
+      "parameters": [
+        "l=m6_l",
+        "w='m6_w*1'",
+        "m=1",
+        "nf=1"
+      ],
+      "parenthesized": false,
+      "scope": "DUT",
+      "source_lines": [
+        4
+      ]
+    },
+    {
+      "name": "m4",
+      "nodes": [
+        "ibias",
+        "ibias",
+        "vss",
+        "vss"
+      ],
+      "master": "nch_lvt",
+      "parameters": [
+        "l=m4_l",
+        "w='m4_w*1'",
+        "m=1",
+        "nf=1"
+      ],
+      "parenthesized": false,
+      "scope": "DUT",
+      "source_lines": [
+        5
+      ]
+    },
+    {
+      "name": "m5",
+      "nodes": [
+        "net4",
+        "ibias",
+        "vss",
+        "vss"
+      ],
+      "master": "nch_lvt",
+      "parameters": [
+        "l=m5_l",
+        "w='m5_w*1'",
+        "m=1",
+        "nf=1"
+      ],
+      "parenthesized": false,
+      "scope": "DUT",
+      "source_lines": [
+        6
+      ]
+    },
+    {
+      "name": "m1",
+      "nodes": [
+        "net3",
+        "vp",
+        "net4",
+        "net4"
+      ],
+      "master": "nch_lvt",
+      "parameters": [
+        "l=m1_l",
+        "w='m1_w*1'",
+        "m=1",
+        "nf=1"
+      ],
+      "parenthesized": false,
+      "scope": "DUT",
+      "source_lines": [
+        7
+      ]
+    },
+    {
+      "name": "m0",
+      "nodes": [
+        "net1",
+        "vn",
+        "net4",
+        "net4"
+      ],
+      "master": "nch_lvt",
+      "parameters": [
+        "l=m0_l",
+        "w='m0_w*1'",
+        "m=1",
+        "nf=1"
+      ],
+      "parenthesized": false,
+      "scope": "DUT",
+      "source_lines": [
+        8
+      ]
+    },
+    {
+      "name": "m7",
+      "nodes": [
+        "vout",
+        "net3",
+        "vdd",
+        "vdd"
+      ],
+      "master": "pch_lvt",
+      "parameters": [
+        "l=m7_l",
+        "w='m7_w*1'",
+        "m=1",
+        "nf=1"
+      ],
+      "parenthesized": false,
+      "scope": "DUT",
+      "source_lines": [
+        9
+      ]
+    },
+    {
+      "name": "m3",
+      "nodes": [
+        "net3",
+        "net1",
+        "vdd",
+        "vdd"
+      ],
+      "master": "pch_lvt",
+      "parameters": [
+        "l=m3_l",
+        "w='m3_w*1'",
+        "m=1",
+        "nf=1"
+      ],
+      "parenthesized": false,
+      "scope": "DUT",
+      "source_lines": [
+        10
+      ]
+    },
+    {
+      "name": "m2",
+      "nodes": [
+        "net1",
+        "net1",
+        "vdd",
+        "vdd"
+      ],
+      "master": "pch_lvt",
+      "parameters": [
+        "l=m2_l",
+        "w='m2_w*1'",
+        "m=1",
+        "nf=1"
+      ],
+      "parenthesized": false,
+      "scope": "DUT",
+      "source_lines": [
+        11
+      ]
+    },
+    {
+      "name": "c0",
+      "nodes": [
+        "net3",
+        "net2"
+      ],
+      "master": "c0",
+      "parameters": [],
+      "parenthesized": false,
+      "scope": "DUT",
+      "source_lines": [
+        12
+      ]
+    },
+    {
+      "name": "r0",
+      "nodes": [
+        "net2",
+        "vout"
+      ],
+      "master": "r0",
+      "parameters": [],
+      "parenthesized": false,
+      "scope": "DUT",
+      "source_lines": [
+        13
+      ]
+    }
+  ],
+  "case_collisions": [],
+  "semantic_blockers": [],
+  "source_dialect": "spice_or_hspice",
+  "requires_registry": false,
+  "selected_definitions": [
+    "DUT"
+  ]
+}

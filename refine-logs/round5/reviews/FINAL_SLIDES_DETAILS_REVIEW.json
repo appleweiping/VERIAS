@@ -1,0 +1,814 @@
+{
+  "review_scope": "Read-only final rendered PPT pixel audit, pages 39–76 inclusive; main comparison/continuation pages 39–50 and generated-detail appendix pages 51–76.",
+  "actual_model": "gpt-6.1-sol",
+  "review_independence": "same-family",
+  "acceptance_status": "provisional",
+  "reviewer_context": "Reviewer did not edit the deck, source image assets, or slide-generation script for this audit. Reviewer previously contributed realization and verification code; this is a scoped pixel review, not a fresh independent electrical acceptance.",
+  "verdict": "pass_with_limitations",
+  "findings": [],
+  "pages_actually_viewed": [
+    39,
+    40,
+    41,
+    42,
+    43,
+    44,
+    45,
+    46,
+    47,
+    48,
+    49,
+    50,
+    51,
+    52,
+    53,
+    54,
+    55,
+    56,
+    57,
+    58,
+    59,
+    60,
+    61,
+    62,
+    63,
+    64,
+    65,
+    66,
+    67,
+    68,
+    69,
+    70,
+    71,
+    72,
+    73,
+    74,
+    75,
+    76
+  ],
+  "full_size_pages_actually_viewed": [
+    39,
+    40,
+    41,
+    42,
+    43,
+    44,
+    45,
+    46,
+    47,
+    48,
+    49,
+    50,
+    51,
+    52,
+    53,
+    54,
+    55,
+    56,
+    57,
+    58,
+    59,
+    60,
+    61,
+    62,
+    63,
+    64,
+    65,
+    66,
+    67,
+    68,
+    69,
+    70,
+    71,
+    72,
+    73,
+    74,
+    75,
+    76
+  ],
+  "pixel_dimensions": [
+    1600,
+    900
+  ],
+  "ppt": "/workspace/Netlist2Schematic/results/round5_review/ALIGN_39_Review.pptx",
+  "manifest": "/workspace/Netlist2Schematic/results/round5_review/SLIDE_MANIFEST.json",
+  "render_directory": "/workspace/n2s-cloud/round5/final-slides-v2",
+  "evidence": {
+    "contact_sheets": [
+      "/workspace/n2s-cloud/round5/slide-details-audit/contact-39-46.png",
+      "/workspace/n2s-cloud/round5/slide-details-audit/contact-47-54.png",
+      "/workspace/n2s-cloud/round5/slide-details-audit/contact-55-62.png",
+      "/workspace/n2s-cloud/round5/slide-details-audit/contact-63-70.png",
+      "/workspace/n2s-cloud/round5/slide-details-audit/contact-71-76.png"
+    ],
+    "svg_provenance_check": "/workspace/n2s-cloud/round5/slide-details-audit/svg-provenance-check.json",
+    "svg_provenance_result": "All 26 detail assets exactly match independent CairoSVG rerenders of their manifest source SVG and viewport. The omitted SC row 2, column 7 extent was independently rendered and is completely white."
+  },
+  "confirmed_observations": [
+    "No source-panel clipping, cross-column overlap, footer collision, or missing schematic/image panel was found within assigned pages.",
+    "Blocked cases show original source and official reference, and clearly label blocked/no saved file/no ngspice execution. Diagnostic text intentionally abbreviated on-slide states that the full case report retains it.",
+    "Gate-driver page 40 uses data/align_pairs/cdb_pm_gate_driver_dldo/Schematic.PNG, the correct ten-MOS primary reference. It does not use the simplified three-MOS block diagram.",
+    "Mixer pages 45–47 label the source/reference conflict; bandpass, LNA, and oscillator label core-only scope. These captions do not claim whole-netlist pin matching.",
+    "Detail pages visibly disclose generated-detail numbering, SVG viewport coordinates, preserved original layout, and that electrical checks do not establish readability.",
+    "Large SC pages 64–76 contain actual wires/devices across the declared tiles, rather than an array of isolated same-name signal labels. Sparse bench/source tiles and the example SC wire-only tile are faithful SVG excerpts."
+  ],
+  "limitations": [
+    "Visual audit only: no new electrical correctness, ngspice agreement, or full official device/pin correspondence is established by this report.",
+    "Wide generated overviews are not legible for circuit tracing at slide scale. The detail appendix improves access, but the smallest SC labels remain approximately 8.1–8.25 pixels at a 1600-pixel render; SVG and zoom remain necessary for close inspection.",
+    "Viewport edges intentionally cut wires, labels, or symbols. They are honestly identified as excerpts and overlap with neighboring tiles; this report does not interpret those crop boundaries as circuit opens.",
+    "Original RF/charge-pump references have inherent raster softness or absent instance names. This review distinguishes that source limitation from slide-layout defects.",
+    "Official ex_double_tail_sense_amplifier PDF page 1 is on slide 19; cdb_lfa_comparator_clocked/Schematic.PNG is on slide 37. Both are outside this assigned 39–76 range; neither image selection was accepted by this audit.",
+    "Same-family review and prior code contribution limit independence; acceptance remains provisional."
+  ],
+  "pages": [
+    {
+      "page": 39,
+      "pair_id": "cdb_pm_charge_pump",
+      "page_kind": "source_continuation",
+      "actual_pixels_inspected": [
+        "contact_sheet",
+        "individual_full_size_1600x900"
+      ],
+      "status": "no_concrete_presentation_defect",
+      "notes": "Charge-pump original netlist continuation is readable and fits; generation is explicitly blocked with missing-model diagnostics. Original reference is inherently low resolution.",
+      "source": "/workspace/Netlist2Schematic/data/align_pairs/cdb_pm_charge_pump/Netlist",
+      "reference": "/workspace/Netlist2Schematic/data/align_pairs/cdb_pm_charge_pump/Schematic.PNG",
+      "reference_review": "unresolved"
+    },
+    {
+      "page": 40,
+      "pair_id": "cdb_pm_gate_driver_dldo",
+      "page_kind": "comparison",
+      "actual_pixels_inspected": [
+        "contact_sheet",
+        "individual_full_size_1600x900"
+      ],
+      "status": "no_concrete_presentation_defect",
+      "notes": "Correct primary ten-MOS Schematic.PNG reference, original ten-device source, and explicit unresolved-model block. No simplified three-MOS substitute.",
+      "source": "/workspace/Netlist2Schematic/data/align_pairs/cdb_pm_gate_driver_dldo/Netlist.txt",
+      "reference": "/workspace/Netlist2Schematic/data/align_pairs/cdb_pm_gate_driver_dldo/Schematic.PNG",
+      "reference_review": "unresolved"
+    },
+    {
+      "page": 41,
+      "pair_id": "cdb_rf_bandpass_filter",
+      "page_kind": "comparison",
+      "actual_pixels_inspected": [
+        "contact_sheet",
+        "individual_full_size_1600x900"
+      ],
+      "status": "no_concrete_presentation_defect",
+      "notes": "Bandpass original source part 1 fits; blocked PDK/capacitor diagnostics and core-only reference scope are explicit.",
+      "source": "/workspace/Netlist2Schematic/data/align_pairs/cdb_rf_bandpass_filter/BPF6_10G_2BITS.sp",
+      "reference": "/workspace/Netlist2Schematic/data/align_pairs/cdb_rf_bandpass_filter/Schematic.jpg",
+      "reference_review": "core_only"
+    },
+    {
+      "page": 42,
+      "pair_id": "cdb_rf_bandpass_filter",
+      "page_kind": "source_continuation",
+      "actual_pixels_inspected": [
+        "contact_sheet",
+        "individual_full_size_1600x900"
+      ],
+      "status": "no_concrete_presentation_defect",
+      "notes": "Bandpass source continuation part 2 fits; reference and diagnostic panels remain clear.",
+      "source": "/workspace/Netlist2Schematic/data/align_pairs/cdb_rf_bandpass_filter/BPF6_10G_2BITS.sp",
+      "reference": "/workspace/Netlist2Schematic/data/align_pairs/cdb_rf_bandpass_filter/Schematic.jpg",
+      "reference_review": "core_only"
+    },
+    {
+      "page": 43,
+      "pair_id": "cdb_rf_lna",
+      "page_kind": "comparison",
+      "actual_pixels_inspected": [
+        "contact_sheet",
+        "individual_full_size_1600x900"
+      ],
+      "status": "no_concrete_presentation_defect",
+      "notes": "LNA original source part 1 fits above footer; unsupported three-terminal inductors are explicitly blocked and reference scope is core-only.",
+      "source": "/workspace/Netlist2Schematic/data/align_pairs/cdb_rf_lna/LNA_QM.sp",
+      "reference": "/workspace/Netlist2Schematic/data/align_pairs/cdb_rf_lna/Schematic.jpg",
+      "reference_review": "core_only"
+    },
+    {
+      "page": 44,
+      "pair_id": "cdb_rf_lna",
+      "page_kind": "source_continuation",
+      "actual_pixels_inspected": [
+        "contact_sheet",
+        "individual_full_size_1600x900"
+      ],
+      "status": "no_concrete_presentation_defect",
+      "notes": "LNA continuation contains only .END; clearly marked part 2/2. No missing generated drawing is implied.",
+      "source": "/workspace/Netlist2Schematic/data/align_pairs/cdb_rf_lna/LNA_QM.sp",
+      "reference": "/workspace/Netlist2Schematic/data/align_pairs/cdb_rf_lna/Schematic.jpg",
+      "reference_review": "core_only"
+    },
+    {
+      "page": 45,
+      "pair_id": "cdb_rf_mixer",
+      "page_kind": "comparison",
+      "actual_pixels_inspected": [
+        "contact_sheet",
+        "individual_full_size_1600x900"
+      ],
+      "status": "no_concrete_presentation_defect",
+      "notes": "Mixer source part 1 fits; missing resistor subcircuits explicitly block generation. Source/reference conflict is labeled.",
+      "source": "/workspace/Netlist2Schematic/data/align_pairs/cdb_rf_mixer/mixer.sp",
+      "reference": "/workspace/Netlist2Schematic/data/align_pairs/cdb_rf_mixer/Schematic.jpg",
+      "reference_review": "mismatch"
+    },
+    {
+      "page": 46,
+      "pair_id": "cdb_rf_mixer",
+      "page_kind": "source_continuation",
+      "actual_pixels_inspected": [
+        "contact_sheet",
+        "individual_full_size_1600x900"
+      ],
+      "status": "no_concrete_presentation_defect",
+      "notes": "Mixer continuation part 2 fits with no panel/footer overlap; repeated diagnostic/reference context remains clear.",
+      "source": "/workspace/Netlist2Schematic/data/align_pairs/cdb_rf_mixer/mixer.sp",
+      "reference": "/workspace/Netlist2Schematic/data/align_pairs/cdb_rf_mixer/Schematic.jpg",
+      "reference_review": "mismatch"
+    },
+    {
+      "page": 47,
+      "pair_id": "cdb_rf_mixer",
+      "page_kind": "source_continuation",
+      "actual_pixels_inspected": [
+        "contact_sheet",
+        "individual_full_size_1600x900"
+      ],
+      "status": "no_concrete_presentation_defect",
+      "notes": "Mixer continuation part 3 fits and ends .END; source/reference conflict remains explicit.",
+      "source": "/workspace/Netlist2Schematic/data/align_pairs/cdb_rf_mixer/mixer.sp",
+      "reference": "/workspace/Netlist2Schematic/data/align_pairs/cdb_rf_mixer/Schematic.jpg",
+      "reference_review": "mismatch"
+    },
+    {
+      "page": 48,
+      "pair_id": "cdb_rf_oscillator",
+      "page_kind": "comparison",
+      "actual_pixels_inspected": [
+        "contact_sheet",
+        "individual_full_size_1600x900"
+      ],
+      "status": "no_concrete_presentation_defect",
+      "notes": "Oscillator source part 1 fits; unsupported four-node inductor is explicitly blocked. Reference scope is core-only.",
+      "source": "/workspace/Netlist2Schematic/data/align_pairs/cdb_rf_oscillator/ILO_10G_2BITS.sp",
+      "reference": "/workspace/Netlist2Schematic/data/align_pairs/cdb_rf_oscillator/Schematic.jpg",
+      "reference_review": "core_only"
+    },
+    {
+      "page": 49,
+      "pair_id": "cdb_rf_oscillator",
+      "page_kind": "source_continuation",
+      "actual_pixels_inspected": [
+        "contact_sheet",
+        "individual_full_size_1600x900"
+      ],
+      "status": "no_concrete_presentation_defect",
+      "notes": "Oscillator source continuation part 2 fits; no column overlap or lost footer.",
+      "source": "/workspace/Netlist2Schematic/data/align_pairs/cdb_rf_oscillator/ILO_10G_2BITS.sp",
+      "reference": "/workspace/Netlist2Schematic/data/align_pairs/cdb_rf_oscillator/Schematic.jpg",
+      "reference_review": "core_only"
+    },
+    {
+      "page": 50,
+      "pair_id": "cdb_rf_oscillator",
+      "page_kind": "source_continuation",
+      "actual_pixels_inspected": [
+        "contact_sheet",
+        "individual_full_size_1600x900"
+      ],
+      "status": "no_concrete_presentation_defect",
+      "notes": "Oscillator source continuation part 3 fits and ends .END; blocked status remains explicit.",
+      "source": "/workspace/Netlist2Schematic/data/align_pairs/cdb_rf_oscillator/ILO_10G_2BITS.sp",
+      "reference": "/workspace/Netlist2Schematic/data/align_pairs/cdb_rf_oscillator/Schematic.jpg",
+      "reference_review": "core_only"
+    },
+    {
+      "page": 51,
+      "pair_id": "cdb_wl_variable_gain_amplifier_4_level",
+      "page_kind": "generated_detail",
+      "actual_pixels_inspected": [
+        "contact_sheet",
+        "individual_full_size_1600x900"
+      ],
+      "status": "no_concrete_presentation_defect",
+      "notes": "VGA enlarged SVG excerpt. Device and net labels are readable at the inspected 1600-pixel render. Boundary clipping is explicitly disclosed by the viewport caption and adjacent overlapping tiles preserve context.",
+      "source_svg": "/workspace/n2s-cloud/round5/final-evidence-v2/cdb_wl_variable_gain_amplifier_4_level/schematic.svg",
+      "viewport": [
+        0.0,
+        0.0,
+        1416.6666666666667,
+        569.375
+      ],
+      "asset_exactly_matches_declared_svg_viewport": true,
+      "minimum_font_px_at_1600": 10.729411764705883
+    },
+    {
+      "page": 52,
+      "pair_id": "cdb_wl_variable_gain_amplifier_4_level",
+      "page_kind": "generated_detail",
+      "actual_pixels_inspected": [
+        "contact_sheet",
+        "individual_full_size_1600x900"
+      ],
+      "status": "no_concrete_presentation_defect",
+      "notes": "VGA enlarged SVG excerpt. Device and net labels are readable at the inspected 1600-pixel render. Boundary clipping is explicitly disclosed by the viewport caption and adjacent overlapping tiles preserve context.",
+      "source_svg": "/workspace/n2s-cloud/round5/final-evidence-v2/cdb_wl_variable_gain_amplifier_4_level/schematic.svg",
+      "viewport": [
+        1356.6666666666667,
+        0.0,
+        1416.6666666666667,
+        569.375
+      ],
+      "asset_exactly_matches_declared_svg_viewport": true,
+      "minimum_font_px_at_1600": 10.729411764705883
+    },
+    {
+      "page": 53,
+      "pair_id": "cdb_wl_variable_gain_amplifier_4_level",
+      "page_kind": "generated_detail",
+      "actual_pixels_inspected": [
+        "contact_sheet",
+        "individual_full_size_1600x900"
+      ],
+      "status": "no_concrete_presentation_defect",
+      "notes": "VGA enlarged SVG excerpt. Device and net labels are readable at the inspected 1600-pixel render. Boundary clipping is explicitly disclosed by the viewport caption and adjacent overlapping tiles preserve context.",
+      "source_svg": "/workspace/n2s-cloud/round5/final-evidence-v2/cdb_wl_variable_gain_amplifier_4_level/schematic.svg",
+      "viewport": [
+        2713.3333333333335,
+        0.0,
+        1416.6666666666667,
+        569.375
+      ],
+      "asset_exactly_matches_declared_svg_viewport": true,
+      "minimum_font_px_at_1600": 10.729411764705883
+    },
+    {
+      "page": 54,
+      "pair_id": "cdb_wl_variable_gain_amplifier_4_level",
+      "page_kind": "generated_detail",
+      "actual_pixels_inspected": [
+        "contact_sheet",
+        "individual_full_size_1600x900"
+      ],
+      "status": "no_concrete_presentation_defect",
+      "notes": "VGA enlarged SVG excerpt. Device and net labels are readable at the inspected 1600-pixel render. Boundary clipping is explicitly disclosed by the viewport caption and adjacent overlapping tiles preserve context.",
+      "source_svg": "/workspace/n2s-cloud/round5/final-evidence-v2/cdb_wl_variable_gain_amplifier_4_level/schematic.svg",
+      "viewport": [
+        0.0,
+        530.3125,
+        1416.6666666666667,
+        569.375
+      ],
+      "asset_exactly_matches_declared_svg_viewport": true,
+      "minimum_font_px_at_1600": 10.729411764705883
+    },
+    {
+      "page": 55,
+      "pair_id": "cdb_wl_variable_gain_amplifier_4_level",
+      "page_kind": "generated_detail",
+      "actual_pixels_inspected": [
+        "contact_sheet",
+        "individual_full_size_1600x900"
+      ],
+      "status": "no_concrete_presentation_defect",
+      "notes": "VGA enlarged SVG excerpt. Device and net labels are readable at the inspected 1600-pixel render. Boundary clipping is explicitly disclosed by the viewport caption and adjacent overlapping tiles preserve context.",
+      "source_svg": "/workspace/n2s-cloud/round5/final-evidence-v2/cdb_wl_variable_gain_amplifier_4_level/schematic.svg",
+      "viewport": [
+        1356.6666666666667,
+        530.3125,
+        1416.6666666666667,
+        569.375
+      ],
+      "asset_exactly_matches_declared_svg_viewport": true,
+      "minimum_font_px_at_1600": 10.729411764705883
+    },
+    {
+      "page": 56,
+      "pair_id": "cdb_wl_variable_gain_amplifier_4_level",
+      "page_kind": "generated_detail",
+      "actual_pixels_inspected": [
+        "contact_sheet",
+        "individual_full_size_1600x900"
+      ],
+      "status": "no_concrete_presentation_defect",
+      "notes": "VGA enlarged SVG excerpt. Device and net labels are readable at the inspected 1600-pixel render. Boundary clipping is explicitly disclosed by the viewport caption and adjacent overlapping tiles preserve context.",
+      "source_svg": "/workspace/n2s-cloud/round5/final-evidence-v2/cdb_wl_variable_gain_amplifier_4_level/schematic.svg",
+      "viewport": [
+        2713.3333333333335,
+        530.3125,
+        1416.6666666666667,
+        569.375
+      ],
+      "asset_exactly_matches_declared_svg_viewport": true,
+      "minimum_font_px_at_1600": 10.729411764705883
+    },
+    {
+      "page": 57,
+      "pair_id": "cdb_wl_variable_gain_amplifier_4_level",
+      "page_kind": "generated_detail",
+      "actual_pixels_inspected": [
+        "contact_sheet",
+        "individual_full_size_1600x900"
+      ],
+      "status": "no_concrete_presentation_defect",
+      "notes": "VGA enlarged SVG excerpt. Device and net labels are readable at the inspected 1600-pixel render. Boundary clipping is explicitly disclosed by the viewport caption and adjacent overlapping tiles preserve context.",
+      "source_svg": "/workspace/n2s-cloud/round5/final-evidence-v2/cdb_wl_variable_gain_amplifier_4_level/schematic.svg",
+      "viewport": [
+        0.0,
+        1060.625,
+        1416.6666666666667,
+        569.375
+      ],
+      "asset_exactly_matches_declared_svg_viewport": true,
+      "minimum_font_px_at_1600": 10.729411764705883
+    },
+    {
+      "page": 58,
+      "pair_id": "cdb_wl_variable_gain_amplifier_4_level",
+      "page_kind": "generated_detail",
+      "actual_pixels_inspected": [
+        "contact_sheet",
+        "individual_full_size_1600x900"
+      ],
+      "status": "no_concrete_presentation_defect",
+      "notes": "VGA enlarged SVG excerpt. Device and net labels are readable at the inspected 1600-pixel render. Boundary clipping is explicitly disclosed by the viewport caption and adjacent overlapping tiles preserve context.",
+      "source_svg": "/workspace/n2s-cloud/round5/final-evidence-v2/cdb_wl_variable_gain_amplifier_4_level/schematic.svg",
+      "viewport": [
+        1356.6666666666667,
+        1060.625,
+        1416.6666666666667,
+        569.375
+      ],
+      "asset_exactly_matches_declared_svg_viewport": true,
+      "minimum_font_px_at_1600": 10.729411764705883
+    },
+    {
+      "page": 59,
+      "pair_id": "cdb_wl_variable_gain_amplifier_4_level",
+      "page_kind": "generated_detail",
+      "actual_pixels_inspected": [
+        "contact_sheet",
+        "individual_full_size_1600x900"
+      ],
+      "status": "no_concrete_presentation_defect",
+      "notes": "VGA enlarged SVG excerpt. Device and net labels are readable at the inspected 1600-pixel render. Boundary clipping is explicitly disclosed by the viewport caption and adjacent overlapping tiles preserve context.",
+      "source_svg": "/workspace/n2s-cloud/round5/final-evidence-v2/cdb_wl_variable_gain_amplifier_4_level/schematic.svg",
+      "viewport": [
+        2713.3333333333335,
+        1060.625,
+        1416.6666666666667,
+        569.375
+      ],
+      "asset_exactly_matches_declared_svg_viewport": true,
+      "minimum_font_px_at_1600": 10.729411764705883
+    },
+    {
+      "page": 60,
+      "pair_id": "ex_switched_capacitor_filter",
+      "page_kind": "generated_detail",
+      "actual_pixels_inspected": [
+        "contact_sheet",
+        "individual_full_size_1600x900"
+      ],
+      "status": "no_concrete_presentation_defect",
+      "notes": "Example SC enlarged SVG excerpt. Labels are small but identifiable at full-size inspection; use SVG/zoom for close tracing. Viewport boundary clipping is explicitly disclosed.",
+      "source_svg": "/workspace/n2s-cloud/round5/final-evidence-v2/ex_switched_capacitor_filter/schematic.svg",
+      "viewport": [
+        0.0,
+        0.0,
+        1872.0,
+        764.53125
+      ],
+      "asset_exactly_matches_declared_svg_viewport": true,
+      "minimum_font_px_at_1600": 8.11965811965812
+    },
+    {
+      "page": 61,
+      "pair_id": "ex_switched_capacitor_filter",
+      "page_kind": "generated_detail",
+      "actual_pixels_inspected": [
+        "contact_sheet",
+        "individual_full_size_1600x900"
+      ],
+      "status": "no_concrete_presentation_defect",
+      "notes": "Example SC enlarged SVG excerpt. Labels are small but identifiable at full-size inspection; use SVG/zoom for close tracing. Viewport boundary clipping is explicitly disclosed.",
+      "source_svg": "/workspace/n2s-cloud/round5/final-evidence-v2/ex_switched_capacitor_filter/schematic.svg",
+      "viewport": [
+        1812.0,
+        0.0,
+        1872.0,
+        764.53125
+      ],
+      "asset_exactly_matches_declared_svg_viewport": true,
+      "minimum_font_px_at_1600": 8.11965811965812
+    },
+    {
+      "page": 62,
+      "pair_id": "ex_switched_capacitor_filter",
+      "page_kind": "generated_detail",
+      "actual_pixels_inspected": [
+        "contact_sheet",
+        "individual_full_size_1600x900"
+      ],
+      "status": "no_concrete_presentation_defect",
+      "notes": "Example SC enlarged SVG excerpt. Labels are small but identifiable at full-size inspection; use SVG/zoom for close tracing. Viewport boundary clipping is explicitly disclosed. This tile contains only the long routed wire and whitespace from that source extent; it is not a missing image.",
+      "source_svg": "/workspace/n2s-cloud/round5/final-evidence-v2/ex_switched_capacitor_filter/schematic.svg",
+      "viewport": [
+        0.0,
+        725.46875,
+        1872.0,
+        764.53125
+      ],
+      "asset_exactly_matches_declared_svg_viewport": true,
+      "minimum_font_px_at_1600": 8.11965811965812
+    },
+    {
+      "page": 63,
+      "pair_id": "ex_switched_capacitor_filter",
+      "page_kind": "generated_detail",
+      "actual_pixels_inspected": [
+        "contact_sheet",
+        "individual_full_size_1600x900"
+      ],
+      "status": "no_concrete_presentation_defect",
+      "notes": "Example SC enlarged SVG excerpt. Labels are small but identifiable at full-size inspection; use SVG/zoom for close tracing. Viewport boundary clipping is explicitly disclosed.",
+      "source_svg": "/workspace/n2s-cloud/round5/final-evidence-v2/ex_switched_capacitor_filter/schematic.svg",
+      "viewport": [
+        1812.0,
+        725.46875,
+        1872.0,
+        764.53125
+      ],
+      "asset_exactly_matches_declared_svg_viewport": true,
+      "minimum_font_px_at_1600": 8.11965811965812
+    },
+    {
+      "page": 64,
+      "pair_id": "cdb_lfa_switched_capacitor_filter",
+      "page_kind": "generated_detail",
+      "actual_pixels_inspected": [
+        "contact_sheet",
+        "individual_full_size_1600x900"
+      ],
+      "status": "no_concrete_presentation_defect",
+      "notes": "Large SC enlarged SVG excerpt shows the actual wired drawing. Labels are small but identifiable at full-size inspection; detailed tracing needs SVG/zoom. Caption explicitly identifies the retained-layout viewport and limits readability claims. Sparse source/bench regions are faithfully retained rather than filled with invented circuit content.",
+      "source_svg": "/workspace/n2s-cloud/round5/final-evidence-v2/cdb_lfa_switched_capacitor_filter/schematic.svg",
+      "viewport": [
+        0.0,
+        0.0,
+        1842.857142857143,
+        639.53125
+      ],
+      "asset_exactly_matches_declared_svg_viewport": true,
+      "minimum_font_px_at_1600": 8.248062015503875
+    },
+    {
+      "page": 65,
+      "pair_id": "cdb_lfa_switched_capacitor_filter",
+      "page_kind": "generated_detail",
+      "actual_pixels_inspected": [
+        "contact_sheet",
+        "individual_full_size_1600x900"
+      ],
+      "status": "no_concrete_presentation_defect",
+      "notes": "Large SC enlarged SVG excerpt shows the actual wired drawing. Labels are small but identifiable at full-size inspection; detailed tracing needs SVG/zoom. Caption explicitly identifies the retained-layout viewport and limits readability claims. Sparse source/bench regions are faithfully retained rather than filled with invented circuit content.",
+      "source_svg": "/workspace/n2s-cloud/round5/final-evidence-v2/cdb_lfa_switched_capacitor_filter/schematic.svg",
+      "viewport": [
+        1782.857142857143,
+        0.0,
+        1842.857142857143,
+        639.53125
+      ],
+      "asset_exactly_matches_declared_svg_viewport": true,
+      "minimum_font_px_at_1600": 8.248062015503875
+    },
+    {
+      "page": 66,
+      "pair_id": "cdb_lfa_switched_capacitor_filter",
+      "page_kind": "generated_detail",
+      "actual_pixels_inspected": [
+        "contact_sheet",
+        "individual_full_size_1600x900"
+      ],
+      "status": "no_concrete_presentation_defect",
+      "notes": "Large SC enlarged SVG excerpt shows the actual wired drawing. Labels are small but identifiable at full-size inspection; detailed tracing needs SVG/zoom. Caption explicitly identifies the retained-layout viewport and limits readability claims.",
+      "source_svg": "/workspace/n2s-cloud/round5/final-evidence-v2/cdb_lfa_switched_capacitor_filter/schematic.svg",
+      "viewport": [
+        3565.714285714286,
+        0.0,
+        1842.857142857143,
+        639.53125
+      ],
+      "asset_exactly_matches_declared_svg_viewport": true,
+      "minimum_font_px_at_1600": 8.248062015503875
+    },
+    {
+      "page": 67,
+      "pair_id": "cdb_lfa_switched_capacitor_filter",
+      "page_kind": "generated_detail",
+      "actual_pixels_inspected": [
+        "contact_sheet",
+        "individual_full_size_1600x900"
+      ],
+      "status": "no_concrete_presentation_defect",
+      "notes": "Large SC enlarged SVG excerpt shows the actual wired drawing. Labels are small but identifiable at full-size inspection; detailed tracing needs SVG/zoom. Caption explicitly identifies the retained-layout viewport and limits readability claims.",
+      "source_svg": "/workspace/n2s-cloud/round5/final-evidence-v2/cdb_lfa_switched_capacitor_filter/schematic.svg",
+      "viewport": [
+        5348.571428571428,
+        0.0,
+        1842.857142857143,
+        639.53125
+      ],
+      "asset_exactly_matches_declared_svg_viewport": true,
+      "minimum_font_px_at_1600": 8.248062015503875
+    },
+    {
+      "page": 68,
+      "pair_id": "cdb_lfa_switched_capacitor_filter",
+      "page_kind": "generated_detail",
+      "actual_pixels_inspected": [
+        "contact_sheet",
+        "individual_full_size_1600x900"
+      ],
+      "status": "no_concrete_presentation_defect",
+      "notes": "Large SC enlarged SVG excerpt shows the actual wired drawing. Labels are small but identifiable at full-size inspection; detailed tracing needs SVG/zoom. Caption explicitly identifies the retained-layout viewport and limits readability claims.",
+      "source_svg": "/workspace/n2s-cloud/round5/final-evidence-v2/cdb_lfa_switched_capacitor_filter/schematic.svg",
+      "viewport": [
+        7131.428571428572,
+        0.0,
+        1842.857142857143,
+        639.53125
+      ],
+      "asset_exactly_matches_declared_svg_viewport": true,
+      "minimum_font_px_at_1600": 8.248062015503875
+    },
+    {
+      "page": 69,
+      "pair_id": "cdb_lfa_switched_capacitor_filter",
+      "page_kind": "generated_detail",
+      "actual_pixels_inspected": [
+        "contact_sheet",
+        "individual_full_size_1600x900"
+      ],
+      "status": "no_concrete_presentation_defect",
+      "notes": "Large SC enlarged SVG excerpt shows the actual wired drawing. Labels are small but identifiable at full-size inspection; detailed tracing needs SVG/zoom. Caption explicitly identifies the retained-layout viewport and limits readability claims.",
+      "source_svg": "/workspace/n2s-cloud/round5/final-evidence-v2/cdb_lfa_switched_capacitor_filter/schematic.svg",
+      "viewport": [
+        8914.285714285714,
+        0.0,
+        1842.857142857143,
+        639.53125
+      ],
+      "asset_exactly_matches_declared_svg_viewport": true,
+      "minimum_font_px_at_1600": 8.248062015503875
+    },
+    {
+      "page": 70,
+      "pair_id": "cdb_lfa_switched_capacitor_filter",
+      "page_kind": "generated_detail",
+      "actual_pixels_inspected": [
+        "contact_sheet",
+        "individual_full_size_1600x900"
+      ],
+      "status": "no_concrete_presentation_defect",
+      "notes": "Large SC enlarged SVG excerpt shows the actual wired drawing. Labels are small but identifiable at full-size inspection; detailed tracing needs SVG/zoom. Caption explicitly identifies the retained-layout viewport and limits readability claims.",
+      "source_svg": "/workspace/n2s-cloud/round5/final-evidence-v2/cdb_lfa_switched_capacitor_filter/schematic.svg",
+      "viewport": [
+        10697.142857142857,
+        0.0,
+        1842.857142857143,
+        639.53125
+      ],
+      "asset_exactly_matches_declared_svg_viewport": true,
+      "minimum_font_px_at_1600": 8.248062015503875
+    },
+    {
+      "page": 71,
+      "pair_id": "cdb_lfa_switched_capacitor_filter",
+      "page_kind": "generated_detail",
+      "actual_pixels_inspected": [
+        "contact_sheet",
+        "individual_full_size_1600x900"
+      ],
+      "status": "no_concrete_presentation_defect",
+      "notes": "Large SC enlarged SVG excerpt shows the actual wired drawing. Labels are small but identifiable at full-size inspection; detailed tracing needs SVG/zoom. Caption explicitly identifies the retained-layout viewport and limits readability claims. Sparse source/bench regions are faithfully retained rather than filled with invented circuit content.",
+      "source_svg": "/workspace/n2s-cloud/round5/final-evidence-v2/cdb_lfa_switched_capacitor_filter/schematic.svg",
+      "viewport": [
+        0.0,
+        600.46875,
+        1842.857142857143,
+        639.53125
+      ],
+      "asset_exactly_matches_declared_svg_viewport": true,
+      "minimum_font_px_at_1600": 8.248062015503875
+    },
+    {
+      "page": 72,
+      "pair_id": "cdb_lfa_switched_capacitor_filter",
+      "page_kind": "generated_detail",
+      "actual_pixels_inspected": [
+        "contact_sheet",
+        "individual_full_size_1600x900"
+      ],
+      "status": "no_concrete_presentation_defect",
+      "notes": "Large SC enlarged SVG excerpt shows the actual wired drawing. Labels are small but identifiable at full-size inspection; detailed tracing needs SVG/zoom. Caption explicitly identifies the retained-layout viewport and limits readability claims.",
+      "source_svg": "/workspace/n2s-cloud/round5/final-evidence-v2/cdb_lfa_switched_capacitor_filter/schematic.svg",
+      "viewport": [
+        1782.857142857143,
+        600.46875,
+        1842.857142857143,
+        639.53125
+      ],
+      "asset_exactly_matches_declared_svg_viewport": true,
+      "minimum_font_px_at_1600": 8.248062015503875
+    },
+    {
+      "page": 73,
+      "pair_id": "cdb_lfa_switched_capacitor_filter",
+      "page_kind": "generated_detail",
+      "actual_pixels_inspected": [
+        "contact_sheet",
+        "individual_full_size_1600x900"
+      ],
+      "status": "no_concrete_presentation_defect",
+      "notes": "Large SC enlarged SVG excerpt shows the actual wired drawing. Labels are small but identifiable at full-size inspection; detailed tracing needs SVG/zoom. Caption explicitly identifies the retained-layout viewport and limits readability claims.",
+      "source_svg": "/workspace/n2s-cloud/round5/final-evidence-v2/cdb_lfa_switched_capacitor_filter/schematic.svg",
+      "viewport": [
+        3565.714285714286,
+        600.46875,
+        1842.857142857143,
+        639.53125
+      ],
+      "asset_exactly_matches_declared_svg_viewport": true,
+      "minimum_font_px_at_1600": 8.248062015503875
+    },
+    {
+      "page": 74,
+      "pair_id": "cdb_lfa_switched_capacitor_filter",
+      "page_kind": "generated_detail",
+      "actual_pixels_inspected": [
+        "contact_sheet",
+        "individual_full_size_1600x900"
+      ],
+      "status": "no_concrete_presentation_defect",
+      "notes": "Large SC enlarged SVG excerpt shows the actual wired drawing. Labels are small but identifiable at full-size inspection; detailed tracing needs SVG/zoom. Caption explicitly identifies the retained-layout viewport and limits readability claims.",
+      "source_svg": "/workspace/n2s-cloud/round5/final-evidence-v2/cdb_lfa_switched_capacitor_filter/schematic.svg",
+      "viewport": [
+        5348.571428571428,
+        600.46875,
+        1842.857142857143,
+        639.53125
+      ],
+      "asset_exactly_matches_declared_svg_viewport": true,
+      "minimum_font_px_at_1600": 8.248062015503875
+    },
+    {
+      "page": 75,
+      "pair_id": "cdb_lfa_switched_capacitor_filter",
+      "page_kind": "generated_detail",
+      "actual_pixels_inspected": [
+        "contact_sheet",
+        "individual_full_size_1600x900"
+      ],
+      "status": "no_concrete_presentation_defect",
+      "notes": "Large SC enlarged SVG excerpt shows the actual wired drawing. Labels are small but identifiable at full-size inspection; detailed tracing needs SVG/zoom. Caption explicitly identifies the retained-layout viewport and limits readability claims.",
+      "source_svg": "/workspace/n2s-cloud/round5/final-evidence-v2/cdb_lfa_switched_capacitor_filter/schematic.svg",
+      "viewport": [
+        7131.428571428572,
+        600.46875,
+        1842.857142857143,
+        639.53125
+      ],
+      "asset_exactly_matches_declared_svg_viewport": true,
+      "minimum_font_px_at_1600": 8.248062015503875
+    },
+    {
+      "page": 76,
+      "pair_id": "cdb_lfa_switched_capacitor_filter",
+      "page_kind": "generated_detail",
+      "actual_pixels_inspected": [
+        "contact_sheet",
+        "individual_full_size_1600x900"
+      ],
+      "status": "no_concrete_presentation_defect",
+      "notes": "Large SC enlarged SVG excerpt shows the actual wired drawing. Labels are small but identifiable at full-size inspection; detailed tracing needs SVG/zoom. Caption explicitly identifies the retained-layout viewport and limits readability claims.",
+      "source_svg": "/workspace/n2s-cloud/round5/final-evidence-v2/cdb_lfa_switched_capacitor_filter/schematic.svg",
+      "viewport": [
+        8914.285714285714,
+        600.46875,
+        1842.857142857143,
+        639.53125
+      ],
+      "asset_exactly_matches_declared_svg_viewport": true,
+      "minimum_font_px_at_1600": 8.248062015503875
+    }
+  ],
+  "modifications": "No deck, source image, code, or metadata changes. Only audit contact sheets, rerender check receipt, and this report were written."
+}

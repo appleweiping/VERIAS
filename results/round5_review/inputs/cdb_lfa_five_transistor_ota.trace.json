@@ -1,0 +1,473 @@
+{
+  "trace": [
+    {
+      "source": "/workspace/Netlist2Schematic/data/align_pairs/cdb_lfa_five_transistor_ota/five_transistor_OTA.sp",
+      "source_lines": [
+        1
+      ],
+      "raw": ".subckt five_transistor_OTA vinn_ota vinp_ota vout_ota id_ota vdd_ota vss_ota",
+      "code": ".subckt five_transistor_OTA vinn_ota vinp_ota vout_ota id_ota vdd_ota vss_ota",
+      "tokens": [
+        ".subckt",
+        "five_transistor_OTA",
+        "vinn_ota",
+        "vinp_ota",
+        "vout_ota",
+        "id_ota",
+        "vdd_ota",
+        "vss_ota"
+      ],
+      "scope": "five_transistor_OTA",
+      "keyword": ".subckt",
+      "block": null,
+      "disposition": "included",
+      "normalized": ".subckt five_transistor_OTA vinn_ota vinp_ota vout_ota id_ota vdd_ota vss_ota",
+      "transformations": [],
+      "normalized_line": 1,
+      "original_fields": null
+    },
+    {
+      "source": "/workspace/Netlist2Schematic/data/align_pairs/cdb_lfa_five_transistor_ota/five_transistor_OTA.sp",
+      "source_lines": [
+        2
+      ],
+      "raw": "xp1 vout_ota net19 vdd_ota vdd_ota pmos m=5 l=14e-9 nfin=4 nf=1 ",
+      "code": "xp1 vout_ota net19 vdd_ota vdd_ota pmos m=5 l=14e-9 nfin=4 nf=1 ",
+      "tokens": [
+        "xp1",
+        "vout_ota",
+        "net19",
+        "vdd_ota",
+        "vdd_ota",
+        "pmos",
+        "m=5",
+        "l=14e-9",
+        "nfin=4",
+        "nf=1"
+      ],
+      "scope": "five_transistor_OTA",
+      "keyword": "xp1",
+      "block": null,
+      "disposition": "included",
+      "normalized": "xp1 vout_ota net19 vdd_ota vdd_ota pmos m=5 l=14e-9 nfin=4 nf=1 ",
+      "transformations": [],
+      "normalized_line": 2,
+      "original_fields": {
+        "name": "xp1",
+        "nodes": [
+          "vout_ota",
+          "net19",
+          "vdd_ota",
+          "vdd_ota"
+        ],
+        "master": "pmos",
+        "parameters": [
+          "m=5",
+          "l=14e-9",
+          "nfin=4",
+          "nf=1"
+        ],
+        "parenthesized": false,
+        "scope": "five_transistor_OTA",
+        "source_lines": [
+          2
+        ]
+      }
+    },
+    {
+      "source": "/workspace/Netlist2Schematic/data/align_pairs/cdb_lfa_five_transistor_ota/five_transistor_OTA.sp",
+      "source_lines": [
+        3
+      ],
+      "raw": "xp0 net19 net19 vdd_ota vdd_ota pmos m=5 l=14e-9 nfin=4 nf=1",
+      "code": "xp0 net19 net19 vdd_ota vdd_ota pmos m=5 l=14e-9 nfin=4 nf=1",
+      "tokens": [
+        "xp0",
+        "net19",
+        "net19",
+        "vdd_ota",
+        "vdd_ota",
+        "pmos",
+        "m=5",
+        "l=14e-9",
+        "nfin=4",
+        "nf=1"
+      ],
+      "scope": "five_transistor_OTA",
+      "keyword": "xp0",
+      "block": null,
+      "disposition": "included",
+      "normalized": "xp0 net19 net19 vdd_ota vdd_ota pmos m=5 l=14e-9 nfin=4 nf=1",
+      "transformations": [],
+      "normalized_line": 3,
+      "original_fields": {
+        "name": "xp0",
+        "nodes": [
+          "net19",
+          "net19",
+          "vdd_ota",
+          "vdd_ota"
+        ],
+        "master": "pmos",
+        "parameters": [
+          "m=5",
+          "l=14e-9",
+          "nfin=4",
+          "nf=1"
+        ],
+        "parenthesized": false,
+        "scope": "five_transistor_OTA",
+        "source_lines": [
+          3
+        ]
+      }
+    },
+    {
+      "source": "/workspace/Netlist2Schematic/data/align_pairs/cdb_lfa_five_transistor_ota/five_transistor_OTA.sp",
+      "source_lines": [
+        4
+      ],
+      "raw": "xn3 id_ota id_ota vss_ota vss_ota nmos m=1 l=14e-9 nfin=8 nf=1",
+      "code": "xn3 id_ota id_ota vss_ota vss_ota nmos m=1 l=14e-9 nfin=8 nf=1",
+      "tokens": [
+        "xn3",
+        "id_ota",
+        "id_ota",
+        "vss_ota",
+        "vss_ota",
+        "nmos",
+        "m=1",
+        "l=14e-9",
+        "nfin=8",
+        "nf=1"
+      ],
+      "scope": "five_transistor_OTA",
+      "keyword": "xn3",
+      "block": null,
+      "disposition": "included",
+      "normalized": "xn3 id_ota id_ota vss_ota vss_ota nmos m=1 l=14e-9 nfin=8 nf=1",
+      "transformations": [],
+      "normalized_line": 4,
+      "original_fields": {
+        "name": "xn3",
+        "nodes": [
+          "id_ota",
+          "id_ota",
+          "vss_ota",
+          "vss_ota"
+        ],
+        "master": "nmos",
+        "parameters": [
+          "m=1",
+          "l=14e-9",
+          "nfin=8",
+          "nf=1"
+        ],
+        "parenthesized": false,
+        "scope": "five_transistor_OTA",
+        "source_lines": [
+          4
+        ]
+      }
+    },
+    {
+      "source": "/workspace/Netlist2Schematic/data/align_pairs/cdb_lfa_five_transistor_ota/five_transistor_OTA.sp",
+      "source_lines": [
+        5
+      ],
+      "raw": "xn2 net017 id_ota vss_ota vss_ota nmos m=5 l=14e-9 nfin=8 nf=1",
+      "code": "xn2 net017 id_ota vss_ota vss_ota nmos m=5 l=14e-9 nfin=8 nf=1",
+      "tokens": [
+        "xn2",
+        "net017",
+        "id_ota",
+        "vss_ota",
+        "vss_ota",
+        "nmos",
+        "m=5",
+        "l=14e-9",
+        "nfin=8",
+        "nf=1"
+      ],
+      "scope": "five_transistor_OTA",
+      "keyword": "xn2",
+      "block": null,
+      "disposition": "included",
+      "normalized": "xn2 net017 id_ota vss_ota vss_ota nmos m=5 l=14e-9 nfin=8 nf=1",
+      "transformations": [],
+      "normalized_line": 5,
+      "original_fields": {
+        "name": "xn2",
+        "nodes": [
+          "net017",
+          "id_ota",
+          "vss_ota",
+          "vss_ota"
+        ],
+        "master": "nmos",
+        "parameters": [
+          "m=5",
+          "l=14e-9",
+          "nfin=8",
+          "nf=1"
+        ],
+        "parenthesized": false,
+        "scope": "five_transistor_OTA",
+        "source_lines": [
+          5
+        ]
+      }
+    },
+    {
+      "source": "/workspace/Netlist2Schematic/data/align_pairs/cdb_lfa_five_transistor_ota/five_transistor_OTA.sp",
+      "source_lines": [
+        6
+      ],
+      "raw": "xn1 vout_ota vinn_ota net017 vss_ota nmos m=5 l=14e-9 nfin=18 nf=1",
+      "code": "xn1 vout_ota vinn_ota net017 vss_ota nmos m=5 l=14e-9 nfin=18 nf=1",
+      "tokens": [
+        "xn1",
+        "vout_ota",
+        "vinn_ota",
+        "net017",
+        "vss_ota",
+        "nmos",
+        "m=5",
+        "l=14e-9",
+        "nfin=18",
+        "nf=1"
+      ],
+      "scope": "five_transistor_OTA",
+      "keyword": "xn1",
+      "block": null,
+      "disposition": "included",
+      "normalized": "xn1 vout_ota vinn_ota net017 vss_ota nmos m=5 l=14e-9 nfin=18 nf=1",
+      "transformations": [],
+      "normalized_line": 6,
+      "original_fields": {
+        "name": "xn1",
+        "nodes": [
+          "vout_ota",
+          "vinn_ota",
+          "net017",
+          "vss_ota"
+        ],
+        "master": "nmos",
+        "parameters": [
+          "m=5",
+          "l=14e-9",
+          "nfin=18",
+          "nf=1"
+        ],
+        "parenthesized": false,
+        "scope": "five_transistor_OTA",
+        "source_lines": [
+          6
+        ]
+      }
+    },
+    {
+      "source": "/workspace/Netlist2Schematic/data/align_pairs/cdb_lfa_five_transistor_ota/five_transistor_OTA.sp",
+      "source_lines": [
+        7
+      ],
+      "raw": "xn0 net19 vinp_ota net017 vss_ota nmos m=5 l=14e-9 nfin=18 nf=1",
+      "code": "xn0 net19 vinp_ota net017 vss_ota nmos m=5 l=14e-9 nfin=18 nf=1",
+      "tokens": [
+        "xn0",
+        "net19",
+        "vinp_ota",
+        "net017",
+        "vss_ota",
+        "nmos",
+        "m=5",
+        "l=14e-9",
+        "nfin=18",
+        "nf=1"
+      ],
+      "scope": "five_transistor_OTA",
+      "keyword": "xn0",
+      "block": null,
+      "disposition": "included",
+      "normalized": "xn0 net19 vinp_ota net017 vss_ota nmos m=5 l=14e-9 nfin=18 nf=1",
+      "transformations": [],
+      "normalized_line": 7,
+      "original_fields": {
+        "name": "xn0",
+        "nodes": [
+          "net19",
+          "vinp_ota",
+          "net017",
+          "vss_ota"
+        ],
+        "master": "nmos",
+        "parameters": [
+          "m=5",
+          "l=14e-9",
+          "nfin=18",
+          "nf=1"
+        ],
+        "parenthesized": false,
+        "scope": "five_transistor_OTA",
+        "source_lines": [
+          7
+        ]
+      }
+    },
+    {
+      "source": "/workspace/Netlist2Schematic/data/align_pairs/cdb_lfa_five_transistor_ota/five_transistor_OTA.sp",
+      "source_lines": [
+        8
+      ],
+      "raw": ".ends",
+      "code": ".ends",
+      "tokens": [
+        ".ends"
+      ],
+      "scope": "five_transistor_OTA",
+      "keyword": ".ends",
+      "block": null,
+      "disposition": "included",
+      "normalized": ".ends",
+      "transformations": [],
+      "normalized_line": 8,
+      "original_fields": null
+    }
+  ],
+  "context_trace": [],
+  "original_fields": [
+    {
+      "name": "xp1",
+      "nodes": [
+        "vout_ota",
+        "net19",
+        "vdd_ota",
+        "vdd_ota"
+      ],
+      "master": "pmos",
+      "parameters": [
+        "m=5",
+        "l=14e-9",
+        "nfin=4",
+        "nf=1"
+      ],
+      "parenthesized": false,
+      "scope": "five_transistor_OTA",
+      "source_lines": [
+        2
+      ]
+    },
+    {
+      "name": "xp0",
+      "nodes": [
+        "net19",
+        "net19",
+        "vdd_ota",
+        "vdd_ota"
+      ],
+      "master": "pmos",
+      "parameters": [
+        "m=5",
+        "l=14e-9",
+        "nfin=4",
+        "nf=1"
+      ],
+      "parenthesized": false,
+      "scope": "five_transistor_OTA",
+      "source_lines": [
+        3
+      ]
+    },
+    {
+      "name": "xn3",
+      "nodes": [
+        "id_ota",
+        "id_ota",
+        "vss_ota",
+        "vss_ota"
+      ],
+      "master": "nmos",
+      "parameters": [
+        "m=1",
+        "l=14e-9",
+        "nfin=8",
+        "nf=1"
+      ],
+      "parenthesized": false,
+      "scope": "five_transistor_OTA",
+      "source_lines": [
+        4
+      ]
+    },
+    {
+      "name": "xn2",
+      "nodes": [
+        "net017",
+        "id_ota",
+        "vss_ota",
+        "vss_ota"
+      ],
+      "master": "nmos",
+      "parameters": [
+        "m=5",
+        "l=14e-9",
+        "nfin=8",
+        "nf=1"
+      ],
+      "parenthesized": false,
+      "scope": "five_transistor_OTA",
+      "source_lines": [
+        5
+      ]
+    },
+    {
+      "name": "xn1",
+      "nodes": [
+        "vout_ota",
+        "vinn_ota",
+        "net017",
+        "vss_ota"
+      ],
+      "master": "nmos",
+      "parameters": [
+        "m=5",
+        "l=14e-9",
+        "nfin=18",
+        "nf=1"
+      ],
+      "parenthesized": false,
+      "scope": "five_transistor_OTA",
+      "source_lines": [
+        6
+      ]
+    },
+    {
+      "name": "xn0",
+      "nodes": [
+        "net19",
+        "vinp_ota",
+        "net017",
+        "vss_ota"
+      ],
+      "master": "nmos",
+      "parameters": [
+        "m=5",
+        "l=14e-9",
+        "nfin=18",
+        "nf=1"
+      ],
+      "parenthesized": false,
+      "scope": "five_transistor_OTA",
+      "source_lines": [
+        7
+      ]
+    }
+  ],
+  "case_collisions": [],
+  "semantic_blockers": [],
+  "source_dialect": "spice_or_hspice",
+  "requires_registry": true,
+  "selected_definitions": [
+    "five_transistor_OTA"
+  ]
+}

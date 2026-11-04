@@ -1,0 +1,898 @@
+{
+  "id": "cdb_wl_variable_gain_amplifier",
+  "source_preparation": {
+    "schema": 1,
+    "id": "cdb_wl_variable_gain_amplifier",
+    "source_file": "variable_gain_amplifier.sp",
+    "top": "variable_gain_amplifier",
+    "scope": "declared_dut",
+    "reference_image": "variable_gain_amplifier.png",
+    "reference_page": 1,
+    "auxiliary_images": [],
+    "official_match_status": "unreviewed",
+    "official_match_notes": [],
+    "source_path": "/workspace/Netlist2Schematic/data/align_pairs/cdb_wl_variable_gain_amplifier/variable_gain_amplifier.sp",
+    "source_sha256": "8c4fe797c28f974a2f8155ff3aa8f20c0a672eefcb7a7d2306430d386a024aee",
+    "source_relative_path": "cdb_wl_variable_gain_amplifier/variable_gain_amplifier.sp",
+    "normalized_path": "/workspace/n2s-cloud/round5/final-inputs/cdb_wl_variable_gain_amplifier.sp",
+    "trace_path": "/workspace/n2s-cloud/round5/final-inputs/cdb_wl_variable_gain_amplifier.trace.json",
+    "registry": "align_bare_mos_4pin_v1",
+    "input_status": "parsed",
+    "blocked_reason": null,
+    "simulation_ready": false,
+    "simulation_limitation": "Structural preparation only; no model/testbench/numerical validation performed.",
+    "parameter_authority": "source_symbolic_or_literal",
+    "images": [
+      {
+        "file": "variable_gain_amplifier.png",
+        "source": "CircuitsDatabase/Sized_Netlists/Wireline/variable_gain_amplifier/variable_gain_amplifier.png",
+        "blob": "70860ab79e94a889afe7d478b61dca4abbf4266d",
+        "sha256": "7deab6b8b4b58b1efe97b84f044053de943154df49cb43502f138cd32f96705b"
+      }
+    ],
+    "path_portability": "source_relative_path is relative to the pair dataset; normalized_path/trace_path/source_path are runtime-local generated locations. Rerun prepare_align_review on each checkout/host.",
+    "primitive_canonicalization": "Existing strict parser canonicalizes bare Spectre nmos/pmos keyword masters into device kind; Device.model may therefore be None. Literal masters remain in normalized source and trace.original_fields. Custom named models are never substituted by this adapter and must remain explicit or block parsing.",
+    "requires_registry": false,
+    "source_dialect": "spectre_or_mixed",
+    "selected_definitions": [
+      "variable_gain_amplifier"
+    ],
+    "excluded_statement_count": 1,
+    "n_devices": 18,
+    "kinds": {
+      "nmos": 16,
+      "res": 2
+    },
+    "ports": [
+      "vmirror",
+      "s0",
+      "vin1",
+      "vin2",
+      "vout1",
+      "vout2",
+      "vps",
+      "vgnd"
+    ],
+    "name_map": {
+      "adapter_devices": [
+        {
+          "scope": "variable_gain_amplifier",
+          "source_name": "MN00",
+          "normalized_name": "MN00"
+        },
+        {
+          "scope": "variable_gain_amplifier",
+          "source_name": "MN01",
+          "normalized_name": "MN01"
+        },
+        {
+          "scope": "variable_gain_amplifier",
+          "source_name": "MN02",
+          "normalized_name": "MN02"
+        },
+        {
+          "scope": "variable_gain_amplifier",
+          "source_name": "MN03",
+          "normalized_name": "MN03"
+        },
+        {
+          "scope": "variable_gain_amplifier",
+          "source_name": "MN04",
+          "normalized_name": "MN04"
+        },
+        {
+          "scope": "variable_gain_amplifier",
+          "source_name": "MN05",
+          "normalized_name": "MN05"
+        },
+        {
+          "scope": "variable_gain_amplifier",
+          "source_name": "MN06",
+          "normalized_name": "MN06"
+        },
+        {
+          "scope": "variable_gain_amplifier",
+          "source_name": "MN07",
+          "normalized_name": "MN07"
+        },
+        {
+          "scope": "variable_gain_amplifier",
+          "source_name": "MN08",
+          "normalized_name": "MN08"
+        },
+        {
+          "scope": "variable_gain_amplifier",
+          "source_name": "MN09",
+          "normalized_name": "MN09"
+        },
+        {
+          "scope": "variable_gain_amplifier",
+          "source_name": "MN10",
+          "normalized_name": "MN10"
+        },
+        {
+          "scope": "variable_gain_amplifier",
+          "source_name": "MN11",
+          "normalized_name": "MN11"
+        },
+        {
+          "scope": "variable_gain_amplifier",
+          "source_name": "MN12",
+          "normalized_name": "MN12"
+        },
+        {
+          "scope": "variable_gain_amplifier",
+          "source_name": "MN13",
+          "normalized_name": "MN13"
+        },
+        {
+          "scope": "variable_gain_amplifier",
+          "source_name": "MN14",
+          "normalized_name": "MN14"
+        },
+        {
+          "scope": "variable_gain_amplifier",
+          "source_name": "MN15",
+          "normalized_name": "MN15"
+        },
+        {
+          "scope": "variable_gain_amplifier",
+          "source_name": "R1",
+          "normalized_name": "R1"
+        },
+        {
+          "scope": "variable_gain_amplifier",
+          "source_name": "R0",
+          "normalized_name": "R0"
+        }
+      ],
+      "flattened_devices": [
+        {
+          "source_instance_path": [
+            "MN00"
+          ],
+          "normalized_name": "MN00",
+          "parsed_pins": {
+            "d": "vout1",
+            "g": "vin1",
+            "s": "n1",
+            "b": "vgnd"
+          }
+        },
+        {
+          "source_instance_path": [
+            "MN01"
+          ],
+          "normalized_name": "MN01",
+          "parsed_pins": {
+            "d": "n1",
+            "g": "vin1",
+            "s": "vcm",
+            "b": "vgnd"
+          }
+        },
+        {
+          "source_instance_path": [
+            "MN02"
+          ],
+          "normalized_name": "MN02",
+          "parsed_pins": {
+            "d": "vout2",
+            "g": "vin2",
+            "s": "n2",
+            "b": "vgnd"
+          }
+        },
+        {
+          "source_instance_path": [
+            "MN03"
+          ],
+          "normalized_name": "MN03",
+          "parsed_pins": {
+            "d": "n2",
+            "g": "vin2",
+            "s": "vcm",
+            "b": "vgnd"
+          }
+        },
+        {
+          "source_instance_path": [
+            "MN04"
+          ],
+          "normalized_name": "MN04",
+          "parsed_pins": {
+            "d": "vcm",
+            "g": "vmirror",
+            "s": "n3",
+            "b": "vgnd"
+          }
+        },
+        {
+          "source_instance_path": [
+            "MN05"
+          ],
+          "normalized_name": "MN05",
+          "parsed_pins": {
+            "d": "n3",
+            "g": "vmirror",
+            "s": "vgnd",
+            "b": "vgnd"
+          }
+        },
+        {
+          "source_instance_path": [
+            "MN06"
+          ],
+          "normalized_name": "MN06",
+          "parsed_pins": {
+            "d": "vmirror",
+            "g": "vmirror",
+            "s": "n4",
+            "b": "vgnd"
+          }
+        },
+        {
+          "source_instance_path": [
+            "MN07"
+          ],
+          "normalized_name": "MN07",
+          "parsed_pins": {
+            "d": "n4",
+            "g": "vmirror",
+            "s": "vgnd",
+            "b": "vgnd"
+          }
+        },
+        {
+          "source_instance_path": [
+            "MN08"
+          ],
+          "normalized_name": "MN08",
+          "parsed_pins": {
+            "d": "vout1",
+            "g": "vin1",
+            "s": "n5",
+            "b": "vgnd"
+          }
+        },
+        {
+          "source_instance_path": [
+            "MN09"
+          ],
+          "normalized_name": "MN09",
+          "parsed_pins": {
+            "d": "n5",
+            "g": "vin1",
+            "s": "n7",
+            "b": "vgnd"
+          }
+        },
+        {
+          "source_instance_path": [
+            "MN10"
+          ],
+          "normalized_name": "MN10",
+          "parsed_pins": {
+            "d": "vout2",
+            "g": "vin2",
+            "s": "n6",
+            "b": "vgnd"
+          }
+        },
+        {
+          "source_instance_path": [
+            "MN11"
+          ],
+          "normalized_name": "MN11",
+          "parsed_pins": {
+            "d": "n6",
+            "g": "vin2",
+            "s": "n7",
+            "b": "vgnd"
+          }
+        },
+        {
+          "source_instance_path": [
+            "MN12"
+          ],
+          "normalized_name": "MN12",
+          "parsed_pins": {
+            "d": "n7",
+            "g": "s0",
+            "s": "n8",
+            "b": "vgnd"
+          }
+        },
+        {
+          "source_instance_path": [
+            "MN13"
+          ],
+          "normalized_name": "MN13",
+          "parsed_pins": {
+            "d": "n8",
+            "g": "s0",
+            "s": "n9",
+            "b": "vgnd"
+          }
+        },
+        {
+          "source_instance_path": [
+            "MN14"
+          ],
+          "normalized_name": "MN14",
+          "parsed_pins": {
+            "d": "n9",
+            "g": "vmirror",
+            "s": "n10",
+            "b": "vgnd"
+          }
+        },
+        {
+          "source_instance_path": [
+            "MN15"
+          ],
+          "normalized_name": "MN15",
+          "parsed_pins": {
+            "d": "n10",
+            "g": "vmirror",
+            "s": "vgnd",
+            "b": "vgnd"
+          }
+        },
+        {
+          "source_instance_path": [
+            "R1"
+          ],
+          "normalized_name": "R1",
+          "parsed_pins": {
+            "p": "vps",
+            "n": "vout1"
+          }
+        },
+        {
+          "source_instance_path": [
+            "R0"
+          ],
+          "normalized_name": "R0",
+          "parsed_pins": {
+            "p": "vps",
+            "n": "vout2"
+          }
+        }
+      ],
+      "source_nets": [
+        {
+          "scope": "variable_gain_amplifier",
+          "source_name": "vout1",
+          "normalized_source_name": "vout1"
+        },
+        {
+          "scope": "variable_gain_amplifier",
+          "source_name": "vin1",
+          "normalized_source_name": "vin1"
+        },
+        {
+          "scope": "variable_gain_amplifier",
+          "source_name": "n1",
+          "normalized_source_name": "n1"
+        },
+        {
+          "scope": "variable_gain_amplifier",
+          "source_name": "vgnd",
+          "normalized_source_name": "vgnd"
+        },
+        {
+          "scope": "variable_gain_amplifier",
+          "source_name": "n1",
+          "normalized_source_name": "n1"
+        },
+        {
+          "scope": "variable_gain_amplifier",
+          "source_name": "vin1",
+          "normalized_source_name": "vin1"
+        },
+        {
+          "scope": "variable_gain_amplifier",
+          "source_name": "vcm",
+          "normalized_source_name": "vcm"
+        },
+        {
+          "scope": "variable_gain_amplifier",
+          "source_name": "vgnd",
+          "normalized_source_name": "vgnd"
+        },
+        {
+          "scope": "variable_gain_amplifier",
+          "source_name": "vout2",
+          "normalized_source_name": "vout2"
+        },
+        {
+          "scope": "variable_gain_amplifier",
+          "source_name": "vin2",
+          "normalized_source_name": "vin2"
+        },
+        {
+          "scope": "variable_gain_amplifier",
+          "source_name": "n2",
+          "normalized_source_name": "n2"
+        },
+        {
+          "scope": "variable_gain_amplifier",
+          "source_name": "vgnd",
+          "normalized_source_name": "vgnd"
+        },
+        {
+          "scope": "variable_gain_amplifier",
+          "source_name": "n2",
+          "normalized_source_name": "n2"
+        },
+        {
+          "scope": "variable_gain_amplifier",
+          "source_name": "vin2",
+          "normalized_source_name": "vin2"
+        },
+        {
+          "scope": "variable_gain_amplifier",
+          "source_name": "vcm",
+          "normalized_source_name": "vcm"
+        },
+        {
+          "scope": "variable_gain_amplifier",
+          "source_name": "vgnd",
+          "normalized_source_name": "vgnd"
+        },
+        {
+          "scope": "variable_gain_amplifier",
+          "source_name": "vcm",
+          "normalized_source_name": "vcm"
+        },
+        {
+          "scope": "variable_gain_amplifier",
+          "source_name": "vmirror",
+          "normalized_source_name": "vmirror"
+        },
+        {
+          "scope": "variable_gain_amplifier",
+          "source_name": "n3",
+          "normalized_source_name": "n3"
+        },
+        {
+          "scope": "variable_gain_amplifier",
+          "source_name": "vgnd",
+          "normalized_source_name": "vgnd"
+        },
+        {
+          "scope": "variable_gain_amplifier",
+          "source_name": "n3",
+          "normalized_source_name": "n3"
+        },
+        {
+          "scope": "variable_gain_amplifier",
+          "source_name": "vmirror",
+          "normalized_source_name": "vmirror"
+        },
+        {
+          "scope": "variable_gain_amplifier",
+          "source_name": "vgnd",
+          "normalized_source_name": "vgnd"
+        },
+        {
+          "scope": "variable_gain_amplifier",
+          "source_name": "vgnd",
+          "normalized_source_name": "vgnd"
+        },
+        {
+          "scope": "variable_gain_amplifier",
+          "source_name": "vmirror",
+          "normalized_source_name": "vmirror"
+        },
+        {
+          "scope": "variable_gain_amplifier",
+          "source_name": "vmirror",
+          "normalized_source_name": "vmirror"
+        },
+        {
+          "scope": "variable_gain_amplifier",
+          "source_name": "n4",
+          "normalized_source_name": "n4"
+        },
+        {
+          "scope": "variable_gain_amplifier",
+          "source_name": "vgnd",
+          "normalized_source_name": "vgnd"
+        },
+        {
+          "scope": "variable_gain_amplifier",
+          "source_name": "n4",
+          "normalized_source_name": "n4"
+        },
+        {
+          "scope": "variable_gain_amplifier",
+          "source_name": "vmirror",
+          "normalized_source_name": "vmirror"
+        },
+        {
+          "scope": "variable_gain_amplifier",
+          "source_name": "vgnd",
+          "normalized_source_name": "vgnd"
+        },
+        {
+          "scope": "variable_gain_amplifier",
+          "source_name": "vgnd",
+          "normalized_source_name": "vgnd"
+        },
+        {
+          "scope": "variable_gain_amplifier",
+          "source_name": "vout1",
+          "normalized_source_name": "vout1"
+        },
+        {
+          "scope": "variable_gain_amplifier",
+          "source_name": "vin1",
+          "normalized_source_name": "vin1"
+        },
+        {
+          "scope": "variable_gain_amplifier",
+          "source_name": "n5",
+          "normalized_source_name": "n5"
+        },
+        {
+          "scope": "variable_gain_amplifier",
+          "source_name": "vgnd",
+          "normalized_source_name": "vgnd"
+        },
+        {
+          "scope": "variable_gain_amplifier",
+          "source_name": "n5",
+          "normalized_source_name": "n5"
+        },
+        {
+          "scope": "variable_gain_amplifier",
+          "source_name": "vin1",
+          "normalized_source_name": "vin1"
+        },
+        {
+          "scope": "variable_gain_amplifier",
+          "source_name": "n7",
+          "normalized_source_name": "n7"
+        },
+        {
+          "scope": "variable_gain_amplifier",
+          "source_name": "vgnd",
+          "normalized_source_name": "vgnd"
+        },
+        {
+          "scope": "variable_gain_amplifier",
+          "source_name": "vout2",
+          "normalized_source_name": "vout2"
+        },
+        {
+          "scope": "variable_gain_amplifier",
+          "source_name": "vin2",
+          "normalized_source_name": "vin2"
+        },
+        {
+          "scope": "variable_gain_amplifier",
+          "source_name": "n6",
+          "normalized_source_name": "n6"
+        },
+        {
+          "scope": "variable_gain_amplifier",
+          "source_name": "vgnd",
+          "normalized_source_name": "vgnd"
+        },
+        {
+          "scope": "variable_gain_amplifier",
+          "source_name": "n6",
+          "normalized_source_name": "n6"
+        },
+        {
+          "scope": "variable_gain_amplifier",
+          "source_name": "vin2",
+          "normalized_source_name": "vin2"
+        },
+        {
+          "scope": "variable_gain_amplifier",
+          "source_name": "n7",
+          "normalized_source_name": "n7"
+        },
+        {
+          "scope": "variable_gain_amplifier",
+          "source_name": "vgnd",
+          "normalized_source_name": "vgnd"
+        },
+        {
+          "scope": "variable_gain_amplifier",
+          "source_name": "n7",
+          "normalized_source_name": "n7"
+        },
+        {
+          "scope": "variable_gain_amplifier",
+          "source_name": "s0",
+          "normalized_source_name": "s0"
+        },
+        {
+          "scope": "variable_gain_amplifier",
+          "source_name": "n8",
+          "normalized_source_name": "n8"
+        },
+        {
+          "scope": "variable_gain_amplifier",
+          "source_name": "vgnd",
+          "normalized_source_name": "vgnd"
+        },
+        {
+          "scope": "variable_gain_amplifier",
+          "source_name": "n8",
+          "normalized_source_name": "n8"
+        },
+        {
+          "scope": "variable_gain_amplifier",
+          "source_name": "s0",
+          "normalized_source_name": "s0"
+        },
+        {
+          "scope": "variable_gain_amplifier",
+          "source_name": "n9",
+          "normalized_source_name": "n9"
+        },
+        {
+          "scope": "variable_gain_amplifier",
+          "source_name": "vgnd",
+          "normalized_source_name": "vgnd"
+        },
+        {
+          "scope": "variable_gain_amplifier",
+          "source_name": "n9",
+          "normalized_source_name": "n9"
+        },
+        {
+          "scope": "variable_gain_amplifier",
+          "source_name": "vmirror",
+          "normalized_source_name": "vmirror"
+        },
+        {
+          "scope": "variable_gain_amplifier",
+          "source_name": "n10",
+          "normalized_source_name": "n10"
+        },
+        {
+          "scope": "variable_gain_amplifier",
+          "source_name": "vgnd",
+          "normalized_source_name": "vgnd"
+        },
+        {
+          "scope": "variable_gain_amplifier",
+          "source_name": "n10",
+          "normalized_source_name": "n10"
+        },
+        {
+          "scope": "variable_gain_amplifier",
+          "source_name": "vmirror",
+          "normalized_source_name": "vmirror"
+        },
+        {
+          "scope": "variable_gain_amplifier",
+          "source_name": "vgnd",
+          "normalized_source_name": "vgnd"
+        },
+        {
+          "scope": "variable_gain_amplifier",
+          "source_name": "vgnd",
+          "normalized_source_name": "vgnd"
+        },
+        {
+          "scope": "variable_gain_amplifier",
+          "source_name": "vps",
+          "normalized_source_name": "vps"
+        },
+        {
+          "scope": "variable_gain_amplifier",
+          "source_name": "vout1",
+          "normalized_source_name": "vout1"
+        },
+        {
+          "scope": "variable_gain_amplifier",
+          "source_name": "vps",
+          "normalized_source_name": "vps"
+        },
+        {
+          "scope": "variable_gain_amplifier",
+          "source_name": "vout2",
+          "normalized_source_name": "vout2"
+        }
+      ],
+      "normalized_nets": [
+        "n1",
+        "n10",
+        "n2",
+        "n3",
+        "n4",
+        "n5",
+        "n6",
+        "n7",
+        "n8",
+        "n9",
+        "s0",
+        "vcm",
+        "vgnd",
+        "vin1",
+        "vin2",
+        "vmirror",
+        "vout1",
+        "vout2",
+        "vps"
+      ],
+      "note": "Adapter preserves source spelling in normalized text. Flattened instance paths, parsed pin nets and net-origin classification record parser canonicalization separately.",
+      "net_origin": {
+        "vout1": "user",
+        "vin1": "user",
+        "n1": "user",
+        "vgnd": "user",
+        "vcm": "user",
+        "vout2": "user",
+        "vin2": "user",
+        "n2": "user",
+        "vmirror": "user",
+        "n3": "user",
+        "n4": "user",
+        "n5": "user",
+        "n7": "user",
+        "n6": "user",
+        "s0": "user",
+        "n8": "user",
+        "n9": "user",
+        "n10": "user",
+        "vps": "user"
+      }
+    }
+  },
+  "required_profile": "saved_structure_and_native_fidelity",
+  "pipeline_status": "passed",
+  "generation": {
+    "status": "passed",
+    "method": "rules",
+    "seed": 0,
+    "target": 24,
+    "n_unique": 24,
+    "budget_status": "target_reached",
+    "selected_idx": 18,
+    "direction_mirrored": false,
+    "direction_ok": true
+  },
+  "saved_structure": {
+    "status": "passed",
+    "certificate": true,
+    "reverified": true,
+    "visible_full": true,
+    "issues": []
+  },
+  "presentation": {
+    "status": "passed",
+    "reverified": true,
+    "visible_full": true,
+    "node_names": {
+      "placed": {
+        "n1": "netname_0",
+        "n10": "netname_1",
+        "n2": "netname_2",
+        "n3": "netname_3",
+        "n4": "netname_4",
+        "n5": "netname_5",
+        "n6": "netname_6",
+        "n8": "netname_7"
+      },
+      "unplaced": [],
+      "skipped_named": 11
+    },
+    "png_size": [
+      2200,
+      4567
+    ]
+  },
+  "official_reference": {
+    "status": "unresolved",
+    "scope": "Base and switched differential branches, two shared resistive loads, mirror bias and replicated sink/switch groups.",
+    "full_pin_verified": false,
+    "acceptance_status": "provisional",
+    "audit": "/workspace/Netlist2Schematic/data/align_pairs/pair_check.json"
+  },
+  "native_extraction": {
+    "native": {
+      "status": "passed",
+      "supported": true,
+      "blockers": [],
+      "bundle": "/workspace/n2s-cloud/round5/final-evidence-v2/cdb_wl_variable_gain_amplifier/native/bundle",
+      "netlist": "/workspace/n2s-cloud/round5/final-evidence-v2/cdb_wl_variable_gain_amplifier/native/xschem_actual.sp",
+      "provenance": "actual_xschem_netlister_from_saved_native_files"
+    },
+    "legacy_graph": {
+      "status": "passed",
+      "exact_attr": true,
+      "issues": [],
+      "policy": "existing graph electrical equivalence, including permitted terminal symmetries"
+    },
+    "structure": {
+      "status": "passed",
+      "exact_attr": true,
+      "policy": "legacy_graph AND named ordered pin/complete attribute fidelity",
+      "issues": []
+    },
+    "name_bound": {
+      "ok": true,
+      "issues": [],
+      "n_devices": 18,
+      "unresolved_params": 48,
+      "n_named_in_xschem": 18,
+      "status": "passed"
+    },
+    "ports": {
+      "status": "passed",
+      "expected": [
+        "vmirror",
+        "s0",
+        "vin1",
+        "vin2",
+        "vout1",
+        "vout2",
+        "vps",
+        "vgnd"
+      ],
+      "actual": [
+        "vmirror",
+        "s0",
+        "vin1",
+        "vin2",
+        "vout1",
+        "vout2",
+        "vps",
+        "vgnd"
+      ],
+      "policy": "actual native header, ordered; no sidecar port substitution"
+    },
+    "pin_fidelity": {
+      "status": "passed",
+      "pins_status": "passed",
+      "attributes_status": "passed",
+      "policy": "named device identities; every ordered pin role and complete canonical electrical attributes; no terminal permutation",
+      "devices_compared": 18,
+      "pins_compared": 68,
+      "issues": []
+    },
+    "inferred_native_boundary": {
+      "status": "not_applicable",
+      "policy": "strict source interface applies"
+    }
+  },
+  "simulation": {
+    "status": "not_simulatable",
+    "supported": false,
+    "blockers": [
+      "explicit_models_and_testbench_required"
+    ],
+    "analyses": [],
+    "pdk_signoff": false
+  },
+  "artifacts": {
+    "selected_drawio": "/workspace/n2s-cloud/round5/run-01/cdb_wl_variable_gain_amplifier/selected.drawio",
+    "search": "/workspace/n2s-cloud/round5/run-01/cdb_wl_variable_gain_amplifier/search.json",
+    "drawio": "/workspace/n2s-cloud/round5/final-evidence-v2/cdb_wl_variable_gain_amplifier/schematic.drawio",
+    "svg": "/workspace/n2s-cloud/round5/final-evidence-v2/cdb_wl_variable_gain_amplifier/schematic.svg",
+    "png": "/workspace/n2s-cloud/round5/final-evidence-v2/cdb_wl_variable_gain_amplifier/schematic.png",
+    "native_report": "/workspace/n2s-cloud/round5/final-evidence-v2/cdb_wl_variable_gain_amplifier/native/report.json"
+  },
+  "wall_seconds": 115.514,
+  "revalidation": {
+    "source_run": "/workspace/n2s-cloud/round5/run-01/RUN_MANIFEST.json",
+    "code_commit": "e1d5f405eb7dc749cd0a98811e9f0ba0a89b62d8",
+    "search_repeated": false,
+    "meaning": "fresh checks of the chosen actual saved artifact",
+    "png_size": [
+      2200,
+      4567
+    ],
+    "saved_verified": true,
+    "certificate": true,
+    "visible_full": true
+  }
+}

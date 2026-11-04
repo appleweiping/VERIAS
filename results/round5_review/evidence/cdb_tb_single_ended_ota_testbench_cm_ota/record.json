@@ -1,0 +1,595 @@
+{
+  "id": "cdb_tb_single_ended_ota_testbench_cm_ota",
+  "source_preparation": {
+    "schema": 1,
+    "id": "cdb_tb_single_ended_ota_testbench_cm_ota",
+    "source_file": "cm_ota.sp",
+    "top": "DUT",
+    "scope": "declared_dut",
+    "reference_image": "cm_ota.png",
+    "reference_page": 1,
+    "auxiliary_images": [],
+    "official_match_status": "unreviewed",
+    "official_match_notes": [
+      "Source-provided DUT/image same-stem association; electrical image matching still requires review."
+    ],
+    "source_path": "/workspace/Netlist2Schematic/data/align_pairs/cdb_tb_single_ended_ota_testbench_cm_ota/cm_ota.sp",
+    "source_sha256": "e2c86c7733087eba70861e246340053c052cf19570f434c962364cb225538ba7",
+    "source_relative_path": "cdb_tb_single_ended_ota_testbench_cm_ota/cm_ota.sp",
+    "normalized_path": "/workspace/n2s-cloud/round5/final-inputs/cdb_tb_single_ended_ota_testbench_cm_ota.sp",
+    "trace_path": "/workspace/n2s-cloud/round5/final-inputs/cdb_tb_single_ended_ota_testbench_cm_ota.trace.json",
+    "registry": "align_bare_mos_4pin_v1",
+    "input_status": "parsed",
+    "blocked_reason": null,
+    "simulation_ready": false,
+    "simulation_limitation": "Structural preparation only; no model/testbench/numerical validation performed.",
+    "parameter_authority": "source_symbolic_or_literal",
+    "images": [
+      {
+        "file": "cm_ota.png",
+        "source": "CircuitsDatabase/Generalized_Testbenches/Low_frequency_analog/Single_ended_OTA_Testbench/dut/cm_ota.png",
+        "blob": "72ade80be11b82c8f6d01786ab61e45cac6408d0",
+        "sha256": "00741a5620bc2dca66904161d2ddbb4ce024ccdadf4d71e88fc6939e4ff64281"
+      }
+    ],
+    "path_portability": "source_relative_path is relative to the pair dataset; normalized_path/trace_path/source_path are runtime-local generated locations. Rerun prepare_align_review on each checkout/host.",
+    "primitive_canonicalization": "Existing strict parser canonicalizes bare Spectre nmos/pmos keyword masters into device kind; Device.model may therefore be None. Literal masters remain in normalized source and trace.original_fields. Custom named models are never substituted by this adapter and must remain explicit or block parsing.",
+    "requires_registry": false,
+    "source_dialect": "spice_or_hspice",
+    "selected_definitions": [
+      "DUT"
+    ],
+    "excluded_statement_count": 4,
+    "n_devices": 10,
+    "kinds": {
+      "nmos": 6,
+      "pmos": 4
+    },
+    "ports": [
+      "vp",
+      "vn",
+      "vout",
+      "vdd",
+      "vss",
+      "ibias"
+    ],
+    "name_map": {
+      "adapter_devices": [
+        {
+          "scope": "DUT",
+          "source_name": "m10",
+          "normalized_name": "m10"
+        },
+        {
+          "scope": "DUT",
+          "source_name": "m6",
+          "normalized_name": "m6"
+        },
+        {
+          "scope": "DUT",
+          "source_name": "m3",
+          "normalized_name": "m3"
+        },
+        {
+          "scope": "DUT",
+          "source_name": "m2",
+          "normalized_name": "m2"
+        },
+        {
+          "scope": "DUT",
+          "source_name": "m1",
+          "normalized_name": "m1"
+        },
+        {
+          "scope": "DUT",
+          "source_name": "m0",
+          "normalized_name": "m0"
+        },
+        {
+          "scope": "DUT",
+          "source_name": "m8",
+          "normalized_name": "m8"
+        },
+        {
+          "scope": "DUT",
+          "source_name": "m7",
+          "normalized_name": "m7"
+        },
+        {
+          "scope": "DUT",
+          "source_name": "m5",
+          "normalized_name": "m5"
+        },
+        {
+          "scope": "DUT",
+          "source_name": "m4",
+          "normalized_name": "m4"
+        }
+      ],
+      "flattened_devices": [
+        {
+          "source_instance_path": [
+            "m10"
+          ],
+          "normalized_name": "m10",
+          "parsed_pins": {
+            "d": "net2",
+            "g": "net2",
+            "s": "vss",
+            "b": "vss"
+          }
+        },
+        {
+          "source_instance_path": [
+            "m6"
+          ],
+          "normalized_name": "m6",
+          "parsed_pins": {
+            "d": "vout",
+            "g": "net2",
+            "s": "vss",
+            "b": "vss"
+          }
+        },
+        {
+          "source_instance_path": [
+            "m3"
+          ],
+          "normalized_name": "m3",
+          "parsed_pins": {
+            "d": "ibias",
+            "g": "ibias",
+            "s": "vss",
+            "b": "vss"
+          }
+        },
+        {
+          "source_instance_path": [
+            "m2"
+          ],
+          "normalized_name": "m2",
+          "parsed_pins": {
+            "d": "net4",
+            "g": "ibias",
+            "s": "vss",
+            "b": "vss"
+          }
+        },
+        {
+          "source_instance_path": [
+            "m1"
+          ],
+          "normalized_name": "m1",
+          "parsed_pins": {
+            "d": "net3",
+            "g": "vp",
+            "s": "net4",
+            "b": "net4"
+          }
+        },
+        {
+          "source_instance_path": [
+            "m0"
+          ],
+          "normalized_name": "m0",
+          "parsed_pins": {
+            "d": "net1",
+            "g": "vn",
+            "s": "net4",
+            "b": "net4"
+          }
+        },
+        {
+          "source_instance_path": [
+            "m8"
+          ],
+          "normalized_name": "m8",
+          "parsed_pins": {
+            "d": "net3",
+            "g": "net3",
+            "s": "vdd",
+            "b": "vdd"
+          }
+        },
+        {
+          "source_instance_path": [
+            "m7"
+          ],
+          "normalized_name": "m7",
+          "parsed_pins": {
+            "d": "vout",
+            "g": "net3",
+            "s": "vdd",
+            "b": "vdd"
+          }
+        },
+        {
+          "source_instance_path": [
+            "m5"
+          ],
+          "normalized_name": "m5",
+          "parsed_pins": {
+            "d": "net2",
+            "g": "net1",
+            "s": "vdd",
+            "b": "vdd"
+          }
+        },
+        {
+          "source_instance_path": [
+            "m4"
+          ],
+          "normalized_name": "m4",
+          "parsed_pins": {
+            "d": "net1",
+            "g": "net1",
+            "s": "vdd",
+            "b": "vdd"
+          }
+        }
+      ],
+      "source_nets": [
+        {
+          "scope": "DUT",
+          "source_name": "net2",
+          "normalized_source_name": "net2"
+        },
+        {
+          "scope": "DUT",
+          "source_name": "net2",
+          "normalized_source_name": "net2"
+        },
+        {
+          "scope": "DUT",
+          "source_name": "vss",
+          "normalized_source_name": "vss"
+        },
+        {
+          "scope": "DUT",
+          "source_name": "vss",
+          "normalized_source_name": "vss"
+        },
+        {
+          "scope": "DUT",
+          "source_name": "vout",
+          "normalized_source_name": "vout"
+        },
+        {
+          "scope": "DUT",
+          "source_name": "net2",
+          "normalized_source_name": "net2"
+        },
+        {
+          "scope": "DUT",
+          "source_name": "vss",
+          "normalized_source_name": "vss"
+        },
+        {
+          "scope": "DUT",
+          "source_name": "vss",
+          "normalized_source_name": "vss"
+        },
+        {
+          "scope": "DUT",
+          "source_name": "ibias",
+          "normalized_source_name": "ibias"
+        },
+        {
+          "scope": "DUT",
+          "source_name": "ibias",
+          "normalized_source_name": "ibias"
+        },
+        {
+          "scope": "DUT",
+          "source_name": "vss",
+          "normalized_source_name": "vss"
+        },
+        {
+          "scope": "DUT",
+          "source_name": "vss",
+          "normalized_source_name": "vss"
+        },
+        {
+          "scope": "DUT",
+          "source_name": "net4",
+          "normalized_source_name": "net4"
+        },
+        {
+          "scope": "DUT",
+          "source_name": "ibias",
+          "normalized_source_name": "ibias"
+        },
+        {
+          "scope": "DUT",
+          "source_name": "vss",
+          "normalized_source_name": "vss"
+        },
+        {
+          "scope": "DUT",
+          "source_name": "vss",
+          "normalized_source_name": "vss"
+        },
+        {
+          "scope": "DUT",
+          "source_name": "net3",
+          "normalized_source_name": "net3"
+        },
+        {
+          "scope": "DUT",
+          "source_name": "vp",
+          "normalized_source_name": "vp"
+        },
+        {
+          "scope": "DUT",
+          "source_name": "net4",
+          "normalized_source_name": "net4"
+        },
+        {
+          "scope": "DUT",
+          "source_name": "net4",
+          "normalized_source_name": "net4"
+        },
+        {
+          "scope": "DUT",
+          "source_name": "net1",
+          "normalized_source_name": "net1"
+        },
+        {
+          "scope": "DUT",
+          "source_name": "vn",
+          "normalized_source_name": "vn"
+        },
+        {
+          "scope": "DUT",
+          "source_name": "net4",
+          "normalized_source_name": "net4"
+        },
+        {
+          "scope": "DUT",
+          "source_name": "net4",
+          "normalized_source_name": "net4"
+        },
+        {
+          "scope": "DUT",
+          "source_name": "net3",
+          "normalized_source_name": "net3"
+        },
+        {
+          "scope": "DUT",
+          "source_name": "net3",
+          "normalized_source_name": "net3"
+        },
+        {
+          "scope": "DUT",
+          "source_name": "vdd",
+          "normalized_source_name": "vdd"
+        },
+        {
+          "scope": "DUT",
+          "source_name": "vdd",
+          "normalized_source_name": "vdd"
+        },
+        {
+          "scope": "DUT",
+          "source_name": "vout",
+          "normalized_source_name": "vout"
+        },
+        {
+          "scope": "DUT",
+          "source_name": "net3",
+          "normalized_source_name": "net3"
+        },
+        {
+          "scope": "DUT",
+          "source_name": "vdd",
+          "normalized_source_name": "vdd"
+        },
+        {
+          "scope": "DUT",
+          "source_name": "vdd",
+          "normalized_source_name": "vdd"
+        },
+        {
+          "scope": "DUT",
+          "source_name": "net2",
+          "normalized_source_name": "net2"
+        },
+        {
+          "scope": "DUT",
+          "source_name": "net1",
+          "normalized_source_name": "net1"
+        },
+        {
+          "scope": "DUT",
+          "source_name": "vdd",
+          "normalized_source_name": "vdd"
+        },
+        {
+          "scope": "DUT",
+          "source_name": "vdd",
+          "normalized_source_name": "vdd"
+        },
+        {
+          "scope": "DUT",
+          "source_name": "net1",
+          "normalized_source_name": "net1"
+        },
+        {
+          "scope": "DUT",
+          "source_name": "net1",
+          "normalized_source_name": "net1"
+        },
+        {
+          "scope": "DUT",
+          "source_name": "vdd",
+          "normalized_source_name": "vdd"
+        },
+        {
+          "scope": "DUT",
+          "source_name": "vdd",
+          "normalized_source_name": "vdd"
+        }
+      ],
+      "normalized_nets": [
+        "ibias",
+        "net1",
+        "net2",
+        "net3",
+        "net4",
+        "vdd",
+        "vn",
+        "vout",
+        "vp",
+        "vss"
+      ],
+      "note": "Adapter preserves source spelling in normalized text. Flattened instance paths, parsed pin nets and net-origin classification record parser canonicalization separately.",
+      "net_origin": {
+        "net2": "user",
+        "vss": "user",
+        "vout": "user",
+        "ibias": "user",
+        "net4": "user",
+        "net3": "user",
+        "vp": "user",
+        "net1": "user",
+        "vn": "user",
+        "vdd": "user"
+      }
+    }
+  },
+  "required_profile": "saved_structure_and_native_fidelity",
+  "pipeline_status": "passed",
+  "generation": {
+    "status": "passed",
+    "method": "rules",
+    "seed": 0,
+    "target": 24,
+    "n_unique": 24,
+    "budget_status": "target_reached",
+    "selected_idx": 20,
+    "direction_mirrored": false,
+    "direction_ok": true
+  },
+  "saved_structure": {
+    "status": "passed",
+    "certificate": true,
+    "reverified": true,
+    "visible_full": true,
+    "issues": []
+  },
+  "presentation": {
+    "status": "passed",
+    "reverified": true,
+    "visible_full": true,
+    "node_names": {
+      "placed": {},
+      "unplaced": [],
+      "skipped_named": 10
+    },
+    "png_size": [
+      2200,
+      3209
+    ]
+  },
+  "official_reference": {
+    "status": "visible_topology_match",
+    "scope": "Complete ten-MOS current-mirror OTA DUT, including lower-left bias branch and lower wide output mirror.",
+    "full_pin_verified": false,
+    "acceptance_status": "provisional",
+    "audit": "/workspace/Netlist2Schematic/data/align_pairs/pair_check.json"
+  },
+  "native_extraction": {
+    "native": {
+      "status": "passed",
+      "supported": true,
+      "blockers": [],
+      "bundle": "/workspace/n2s-cloud/round5/final-evidence-v2/cdb_tb_single_ended_ota_testbench_cm_ota/native/bundle",
+      "netlist": "/workspace/n2s-cloud/round5/final-evidence-v2/cdb_tb_single_ended_ota_testbench_cm_ota/native/xschem_actual.sp",
+      "provenance": "actual_xschem_netlister_from_saved_native_files"
+    },
+    "legacy_graph": {
+      "status": "passed",
+      "exact_attr": true,
+      "issues": [],
+      "policy": "existing graph electrical equivalence, including permitted terminal symmetries"
+    },
+    "structure": {
+      "status": "passed",
+      "exact_attr": true,
+      "policy": "legacy_graph AND named ordered pin/complete attribute fidelity",
+      "issues": []
+    },
+    "name_bound": {
+      "ok": true,
+      "issues": [],
+      "n_devices": 10,
+      "unresolved_params": 40,
+      "n_named_in_xschem": 10,
+      "status": "passed"
+    },
+    "ports": {
+      "status": "passed",
+      "expected": [
+        "vp",
+        "vn",
+        "vout",
+        "vdd",
+        "vss",
+        "ibias"
+      ],
+      "actual": [
+        "vp",
+        "vn",
+        "vout",
+        "vdd",
+        "vss",
+        "ibias"
+      ],
+      "policy": "actual native header, ordered; no sidecar port substitution"
+    },
+    "pin_fidelity": {
+      "status": "passed",
+      "pins_status": "passed",
+      "attributes_status": "passed",
+      "policy": "named device identities; every ordered pin role and complete canonical electrical attributes; no terminal permutation",
+      "devices_compared": 10,
+      "pins_compared": 40,
+      "issues": []
+    },
+    "inferred_native_boundary": {
+      "status": "not_applicable",
+      "policy": "strict source interface applies"
+    }
+  },
+  "simulation": {
+    "status": "not_simulatable",
+    "supported": false,
+    "blockers": [
+      "explicit_models_and_testbench_required"
+    ],
+    "analyses": [],
+    "pdk_signoff": false
+  },
+  "artifacts": {
+    "selected_drawio": "/workspace/n2s-cloud/round5/run-01/cdb_tb_single_ended_ota_testbench_cm_ota/selected.drawio",
+    "search": "/workspace/n2s-cloud/round5/run-01/cdb_tb_single_ended_ota_testbench_cm_ota/search.json",
+    "drawio": "/workspace/n2s-cloud/round5/final-evidence-v2/cdb_tb_single_ended_ota_testbench_cm_ota/schematic.drawio",
+    "svg": "/workspace/n2s-cloud/round5/final-evidence-v2/cdb_tb_single_ended_ota_testbench_cm_ota/schematic.svg",
+    "png": "/workspace/n2s-cloud/round5/final-evidence-v2/cdb_tb_single_ended_ota_testbench_cm_ota/schematic.png",
+    "native_report": "/workspace/n2s-cloud/round5/final-evidence-v2/cdb_tb_single_ended_ota_testbench_cm_ota/native/report.json"
+  },
+  "wall_seconds": 22.745,
+  "revalidation": {
+    "source_run": "/workspace/n2s-cloud/round5/run-01/RUN_MANIFEST.json",
+    "code_commit": "e1d5f405eb7dc749cd0a98811e9f0ba0a89b62d8",
+    "search_repeated": false,
+    "meaning": "fresh checks of the chosen actual saved artifact",
+    "png_size": [
+      2200,
+      3209
+    ],
+    "saved_verified": true,
+    "certificate": true,
+    "visible_full": true
+  }
+}

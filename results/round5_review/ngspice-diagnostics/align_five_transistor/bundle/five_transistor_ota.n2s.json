@@ -1,0 +1,110 @@
+{
+ "cell": "five_transistor_ota",
+ "dialect": "spice",
+ "globals": [],
+ "ir_name": "five_transistor_ota",
+ "labels": [
+  "tail",
+  "vbias",
+  "vdd",
+  "vin",
+  "vip",
+  "von",
+  "vop",
+  "vss"
+ ],
+ "n2s_xschem": 1,
+ "name_map": {
+  "fmt": "xschem",
+  "inst": {
+   "mn1": "mn1",
+   "mn2": "mn2",
+   "mn3": "mn3",
+   "mp4": "mp4",
+   "mp5": "mp5"
+  },
+  "net": {
+   "tail": "tail",
+   "vbias": "vbias",
+   "vdd": "vdd",
+   "vin": "vin",
+   "vip": "vip",
+   "von": "von",
+   "vop": "vop",
+   "vss": "vss"
+  }
+ },
+ "pdk": null,
+ "pins": {
+  "mn1": {
+   "b": "vss",
+   "d": "tail",
+   "g": "vbias",
+   "s": "vss"
+  },
+  "mn2": {
+   "b": "vss",
+   "d": "von",
+   "g": "vin",
+   "s": "tail"
+  },
+  "mn3": {
+   "b": "vss",
+   "d": "vop",
+   "g": "vip",
+   "s": "tail"
+  },
+  "mp4": {
+   "b": "vdd",
+   "d": "von",
+   "g": "vop",
+   "s": "vdd"
+  },
+  "mp5": {
+   "b": "vdd",
+   "d": "vop",
+   "g": "vop",
+   "s": "vdd"
+  }
+ },
+ "ports": [
+  {
+   "dir": null,
+   "name": "vbias"
+  },
+  {
+   "dir": null,
+   "name": "vss"
+  },
+  {
+   "dir": null,
+   "name": "vdd"
+  },
+  {
+   "dir": null,
+   "name": "von"
+  },
+  {
+   "dir": null,
+   "name": "vin"
+  },
+  {
+   "dir": null,
+   "name": "vip"
+  }
+ ],
+ "source_sha256": null,
+ "symbols": {
+  "bulk_labels": 5,
+  "devices": 5,
+  "format_override": 0,
+  "generated": 0,
+  "generated_list": [],
+  "missing_devices": [],
+  "pdk": 0,
+  "pdk_used": null,
+  "stock": 5,
+  "undrawn": [],
+  "unplaced": []
+ }
+}

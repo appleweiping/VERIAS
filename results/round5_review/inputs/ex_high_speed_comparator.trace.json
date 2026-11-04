@@ -1,0 +1,1249 @@
+{
+  "trace": [
+    {
+      "source": "/workspace/Netlist2Schematic/data/align_pairs/ex_high_speed_comparator/high_speed_comparator.sp",
+      "source_lines": [
+        1
+      ],
+      "raw": ".subckt high_speed_comparator clk vcc vin vip von vop vss",
+      "code": ".subckt high_speed_comparator clk vcc vin vip von vop vss",
+      "tokens": [
+        ".subckt",
+        "high_speed_comparator",
+        "clk",
+        "vcc",
+        "vin",
+        "vip",
+        "von",
+        "vop",
+        "vss"
+      ],
+      "scope": "high_speed_comparator",
+      "keyword": ".subckt",
+      "block": null,
+      "disposition": "included",
+      "normalized": ".subckt high_speed_comparator clk vcc vin vip von vop vss",
+      "transformations": [],
+      "normalized_line": 1,
+      "original_fields": null
+    },
+    {
+      "source": "/workspace/Netlist2Schematic/data/align_pairs/ex_high_speed_comparator/high_speed_comparator.sp",
+      "source_lines": [
+        2
+      ],
+      "raw": "",
+      "code": "",
+      "tokens": [],
+      "scope": "high_speed_comparator",
+      "keyword": "",
+      "block": "blank",
+      "disposition": "included",
+      "normalized": "",
+      "transformations": [],
+      "normalized_line": 2,
+      "original_fields": null
+    },
+    {
+      "source": "/workspace/Netlist2Schematic/data/align_pairs/ex_high_speed_comparator/high_speed_comparator.sp",
+      "source_lines": [
+        3
+      ],
+      "raw": "mn0 vcom clk vss vss n nfin=6 nf=2 l=14e-9 m=8",
+      "code": "mn0 vcom clk vss vss n nfin=6 nf=2 l=14e-9 m=8",
+      "tokens": [
+        "mn0",
+        "vcom",
+        "clk",
+        "vss",
+        "vss",
+        "n",
+        "nfin=6",
+        "nf=2",
+        "l=14e-9",
+        "m=8"
+      ],
+      "scope": "high_speed_comparator",
+      "keyword": "mn0",
+      "block": null,
+      "disposition": "included",
+      "normalized": "mn0 vcom clk vss vss n nfin=6 nf=2 l=14e-9 m=8",
+      "transformations": [],
+      "normalized_line": 3,
+      "original_fields": {
+        "name": "mn0",
+        "nodes": [
+          "vcom",
+          "clk",
+          "vss",
+          "vss"
+        ],
+        "master": "n",
+        "parameters": [
+          "nfin=6",
+          "nf=2",
+          "l=14e-9",
+          "m=8"
+        ],
+        "parenthesized": false,
+        "scope": "high_speed_comparator",
+        "source_lines": [
+          3
+        ]
+      }
+    },
+    {
+      "source": "/workspace/Netlist2Schematic/data/align_pairs/ex_high_speed_comparator/high_speed_comparator.sp",
+      "source_lines": [
+        4
+      ],
+      "raw": "",
+      "code": "",
+      "tokens": [],
+      "scope": "high_speed_comparator",
+      "keyword": "",
+      "block": "blank",
+      "disposition": "included",
+      "normalized": "",
+      "transformations": [],
+      "normalized_line": 4,
+      "original_fields": null
+    },
+    {
+      "source": "/workspace/Netlist2Schematic/data/align_pairs/ex_high_speed_comparator/high_speed_comparator.sp",
+      "source_lines": [
+        5
+      ],
+      "raw": "mn1 vin_d vin vcom vss n nfin=6 nf=2 l=14e-9 m=16",
+      "code": "mn1 vin_d vin vcom vss n nfin=6 nf=2 l=14e-9 m=16",
+      "tokens": [
+        "mn1",
+        "vin_d",
+        "vin",
+        "vcom",
+        "vss",
+        "n",
+        "nfin=6",
+        "nf=2",
+        "l=14e-9",
+        "m=16"
+      ],
+      "scope": "high_speed_comparator",
+      "keyword": "mn1",
+      "block": null,
+      "disposition": "included",
+      "normalized": "mn1 vin_d vin vcom vss n nfin=6 nf=2 l=14e-9 m=16",
+      "transformations": [],
+      "normalized_line": 5,
+      "original_fields": {
+        "name": "mn1",
+        "nodes": [
+          "vin_d",
+          "vin",
+          "vcom",
+          "vss"
+        ],
+        "master": "n",
+        "parameters": [
+          "nfin=6",
+          "nf=2",
+          "l=14e-9",
+          "m=16"
+        ],
+        "parenthesized": false,
+        "scope": "high_speed_comparator",
+        "source_lines": [
+          5
+        ]
+      }
+    },
+    {
+      "source": "/workspace/Netlist2Schematic/data/align_pairs/ex_high_speed_comparator/high_speed_comparator.sp",
+      "source_lines": [
+        6
+      ],
+      "raw": "mn2 vip_d vip vcom vss n nfin=6 nf=2 l=14e-9 m=16",
+      "code": "mn2 vip_d vip vcom vss n nfin=6 nf=2 l=14e-9 m=16",
+      "tokens": [
+        "mn2",
+        "vip_d",
+        "vip",
+        "vcom",
+        "vss",
+        "n",
+        "nfin=6",
+        "nf=2",
+        "l=14e-9",
+        "m=16"
+      ],
+      "scope": "high_speed_comparator",
+      "keyword": "mn2",
+      "block": null,
+      "disposition": "included",
+      "normalized": "mn2 vip_d vip vcom vss n nfin=6 nf=2 l=14e-9 m=16",
+      "transformations": [],
+      "normalized_line": 6,
+      "original_fields": {
+        "name": "mn2",
+        "nodes": [
+          "vip_d",
+          "vip",
+          "vcom",
+          "vss"
+        ],
+        "master": "n",
+        "parameters": [
+          "nfin=6",
+          "nf=2",
+          "l=14e-9",
+          "m=16"
+        ],
+        "parenthesized": false,
+        "scope": "high_speed_comparator",
+        "source_lines": [
+          6
+        ]
+      }
+    },
+    {
+      "source": "/workspace/Netlist2Schematic/data/align_pairs/ex_high_speed_comparator/high_speed_comparator.sp",
+      "source_lines": [
+        7
+      ],
+      "raw": "",
+      "code": "",
+      "tokens": [],
+      "scope": "high_speed_comparator",
+      "keyword": "",
+      "block": "blank",
+      "disposition": "included",
+      "normalized": "",
+      "transformations": [],
+      "normalized_line": 7,
+      "original_fields": null
+    },
+    {
+      "source": "/workspace/Netlist2Schematic/data/align_pairs/ex_high_speed_comparator/high_speed_comparator.sp",
+      "source_lines": [
+        8
+      ],
+      "raw": "mn3 vin_o vip_o vin_d vss n nfin=6 nf=2 l=14e-9 m=8",
+      "code": "mn3 vin_o vip_o vin_d vss n nfin=6 nf=2 l=14e-9 m=8",
+      "tokens": [
+        "mn3",
+        "vin_o",
+        "vip_o",
+        "vin_d",
+        "vss",
+        "n",
+        "nfin=6",
+        "nf=2",
+        "l=14e-9",
+        "m=8"
+      ],
+      "scope": "high_speed_comparator",
+      "keyword": "mn3",
+      "block": null,
+      "disposition": "included",
+      "normalized": "mn3 vin_o vip_o vin_d vss n nfin=6 nf=2 l=14e-9 m=8",
+      "transformations": [],
+      "normalized_line": 8,
+      "original_fields": {
+        "name": "mn3",
+        "nodes": [
+          "vin_o",
+          "vip_o",
+          "vin_d",
+          "vss"
+        ],
+        "master": "n",
+        "parameters": [
+          "nfin=6",
+          "nf=2",
+          "l=14e-9",
+          "m=8"
+        ],
+        "parenthesized": false,
+        "scope": "high_speed_comparator",
+        "source_lines": [
+          8
+        ]
+      }
+    },
+    {
+      "source": "/workspace/Netlist2Schematic/data/align_pairs/ex_high_speed_comparator/high_speed_comparator.sp",
+      "source_lines": [
+        9
+      ],
+      "raw": "mn4 vip_o vin_o vip_d vss n nfin=6 nf=2 l=14e-9 m=8",
+      "code": "mn4 vip_o vin_o vip_d vss n nfin=6 nf=2 l=14e-9 m=8",
+      "tokens": [
+        "mn4",
+        "vip_o",
+        "vin_o",
+        "vip_d",
+        "vss",
+        "n",
+        "nfin=6",
+        "nf=2",
+        "l=14e-9",
+        "m=8"
+      ],
+      "scope": "high_speed_comparator",
+      "keyword": "mn4",
+      "block": null,
+      "disposition": "included",
+      "normalized": "mn4 vip_o vin_o vip_d vss n nfin=6 nf=2 l=14e-9 m=8",
+      "transformations": [],
+      "normalized_line": 9,
+      "original_fields": {
+        "name": "mn4",
+        "nodes": [
+          "vip_o",
+          "vin_o",
+          "vip_d",
+          "vss"
+        ],
+        "master": "n",
+        "parameters": [
+          "nfin=6",
+          "nf=2",
+          "l=14e-9",
+          "m=8"
+        ],
+        "parenthesized": false,
+        "scope": "high_speed_comparator",
+        "source_lines": [
+          9
+        ]
+      }
+    },
+    {
+      "source": "/workspace/Netlist2Schematic/data/align_pairs/ex_high_speed_comparator/high_speed_comparator.sp",
+      "source_lines": [
+        10
+      ],
+      "raw": "",
+      "code": "",
+      "tokens": [],
+      "scope": "high_speed_comparator",
+      "keyword": "",
+      "block": "blank",
+      "disposition": "included",
+      "normalized": "",
+      "transformations": [],
+      "normalized_line": 10,
+      "original_fields": null
+    },
+    {
+      "source": "/workspace/Netlist2Schematic/data/align_pairs/ex_high_speed_comparator/high_speed_comparator.sp",
+      "source_lines": [
+        11
+      ],
+      "raw": "mp5 vin_o vip_o vcc vcc p nfin=6 nf=2 l=14e-9 m=4",
+      "code": "mp5 vin_o vip_o vcc vcc p nfin=6 nf=2 l=14e-9 m=4",
+      "tokens": [
+        "mp5",
+        "vin_o",
+        "vip_o",
+        "vcc",
+        "vcc",
+        "p",
+        "nfin=6",
+        "nf=2",
+        "l=14e-9",
+        "m=4"
+      ],
+      "scope": "high_speed_comparator",
+      "keyword": "mp5",
+      "block": null,
+      "disposition": "included",
+      "normalized": "mp5 vin_o vip_o vcc vcc p nfin=6 nf=2 l=14e-9 m=4",
+      "transformations": [],
+      "normalized_line": 11,
+      "original_fields": {
+        "name": "mp5",
+        "nodes": [
+          "vin_o",
+          "vip_o",
+          "vcc",
+          "vcc"
+        ],
+        "master": "p",
+        "parameters": [
+          "nfin=6",
+          "nf=2",
+          "l=14e-9",
+          "m=4"
+        ],
+        "parenthesized": false,
+        "scope": "high_speed_comparator",
+        "source_lines": [
+          11
+        ]
+      }
+    },
+    {
+      "source": "/workspace/Netlist2Schematic/data/align_pairs/ex_high_speed_comparator/high_speed_comparator.sp",
+      "source_lines": [
+        12
+      ],
+      "raw": "mp6 vip_o vin_o vcc vcc p nfin=6 nf=2 l=14e-9 m=4",
+      "code": "mp6 vip_o vin_o vcc vcc p nfin=6 nf=2 l=14e-9 m=4",
+      "tokens": [
+        "mp6",
+        "vip_o",
+        "vin_o",
+        "vcc",
+        "vcc",
+        "p",
+        "nfin=6",
+        "nf=2",
+        "l=14e-9",
+        "m=4"
+      ],
+      "scope": "high_speed_comparator",
+      "keyword": "mp6",
+      "block": null,
+      "disposition": "included",
+      "normalized": "mp6 vip_o vin_o vcc vcc p nfin=6 nf=2 l=14e-9 m=4",
+      "transformations": [],
+      "normalized_line": 12,
+      "original_fields": {
+        "name": "mp6",
+        "nodes": [
+          "vip_o",
+          "vin_o",
+          "vcc",
+          "vcc"
+        ],
+        "master": "p",
+        "parameters": [
+          "nfin=6",
+          "nf=2",
+          "l=14e-9",
+          "m=4"
+        ],
+        "parenthesized": false,
+        "scope": "high_speed_comparator",
+        "source_lines": [
+          12
+        ]
+      }
+    },
+    {
+      "source": "/workspace/Netlist2Schematic/data/align_pairs/ex_high_speed_comparator/high_speed_comparator.sp",
+      "source_lines": [
+        13
+      ],
+      "raw": "",
+      "code": "",
+      "tokens": [],
+      "scope": "high_speed_comparator",
+      "keyword": "",
+      "block": "blank",
+      "disposition": "included",
+      "normalized": "",
+      "transformations": [],
+      "normalized_line": 13,
+      "original_fields": null
+    },
+    {
+      "source": "/workspace/Netlist2Schematic/data/align_pairs/ex_high_speed_comparator/high_speed_comparator.sp",
+      "source_lines": [
+        14
+      ],
+      "raw": "mp7 vin_d clk vcc vcc p nfin=6 nf=2 l=14e-9 m=1",
+      "code": "mp7 vin_d clk vcc vcc p nfin=6 nf=2 l=14e-9 m=1",
+      "tokens": [
+        "mp7",
+        "vin_d",
+        "clk",
+        "vcc",
+        "vcc",
+        "p",
+        "nfin=6",
+        "nf=2",
+        "l=14e-9",
+        "m=1"
+      ],
+      "scope": "high_speed_comparator",
+      "keyword": "mp7",
+      "block": null,
+      "disposition": "included",
+      "normalized": "mp7 vin_d clk vcc vcc p nfin=6 nf=2 l=14e-9 m=1",
+      "transformations": [],
+      "normalized_line": 14,
+      "original_fields": {
+        "name": "mp7",
+        "nodes": [
+          "vin_d",
+          "clk",
+          "vcc",
+          "vcc"
+        ],
+        "master": "p",
+        "parameters": [
+          "nfin=6",
+          "nf=2",
+          "l=14e-9",
+          "m=1"
+        ],
+        "parenthesized": false,
+        "scope": "high_speed_comparator",
+        "source_lines": [
+          14
+        ]
+      }
+    },
+    {
+      "source": "/workspace/Netlist2Schematic/data/align_pairs/ex_high_speed_comparator/high_speed_comparator.sp",
+      "source_lines": [
+        15
+      ],
+      "raw": "mp8 vip_d clk vcc vcc p nfin=6 nf=2 l=14e-9 m=1",
+      "code": "mp8 vip_d clk vcc vcc p nfin=6 nf=2 l=14e-9 m=1",
+      "tokens": [
+        "mp8",
+        "vip_d",
+        "clk",
+        "vcc",
+        "vcc",
+        "p",
+        "nfin=6",
+        "nf=2",
+        "l=14e-9",
+        "m=1"
+      ],
+      "scope": "high_speed_comparator",
+      "keyword": "mp8",
+      "block": null,
+      "disposition": "included",
+      "normalized": "mp8 vip_d clk vcc vcc p nfin=6 nf=2 l=14e-9 m=1",
+      "transformations": [],
+      "normalized_line": 15,
+      "original_fields": {
+        "name": "mp8",
+        "nodes": [
+          "vip_d",
+          "clk",
+          "vcc",
+          "vcc"
+        ],
+        "master": "p",
+        "parameters": [
+          "nfin=6",
+          "nf=2",
+          "l=14e-9",
+          "m=1"
+        ],
+        "parenthesized": false,
+        "scope": "high_speed_comparator",
+        "source_lines": [
+          15
+        ]
+      }
+    },
+    {
+      "source": "/workspace/Netlist2Schematic/data/align_pairs/ex_high_speed_comparator/high_speed_comparator.sp",
+      "source_lines": [
+        16
+      ],
+      "raw": "",
+      "code": "",
+      "tokens": [],
+      "scope": "high_speed_comparator",
+      "keyword": "",
+      "block": "blank",
+      "disposition": "included",
+      "normalized": "",
+      "transformations": [],
+      "normalized_line": 16,
+      "original_fields": null
+    },
+    {
+      "source": "/workspace/Netlist2Schematic/data/align_pairs/ex_high_speed_comparator/high_speed_comparator.sp",
+      "source_lines": [
+        17
+      ],
+      "raw": "mp9 vin_o clk vcc vcc p nfin=6 nf=2 l=14e-9 m=1",
+      "code": "mp9 vin_o clk vcc vcc p nfin=6 nf=2 l=14e-9 m=1",
+      "tokens": [
+        "mp9",
+        "vin_o",
+        "clk",
+        "vcc",
+        "vcc",
+        "p",
+        "nfin=6",
+        "nf=2",
+        "l=14e-9",
+        "m=1"
+      ],
+      "scope": "high_speed_comparator",
+      "keyword": "mp9",
+      "block": null,
+      "disposition": "included",
+      "normalized": "mp9 vin_o clk vcc vcc p nfin=6 nf=2 l=14e-9 m=1",
+      "transformations": [],
+      "normalized_line": 17,
+      "original_fields": {
+        "name": "mp9",
+        "nodes": [
+          "vin_o",
+          "clk",
+          "vcc",
+          "vcc"
+        ],
+        "master": "p",
+        "parameters": [
+          "nfin=6",
+          "nf=2",
+          "l=14e-9",
+          "m=1"
+        ],
+        "parenthesized": false,
+        "scope": "high_speed_comparator",
+        "source_lines": [
+          17
+        ]
+      }
+    },
+    {
+      "source": "/workspace/Netlist2Schematic/data/align_pairs/ex_high_speed_comparator/high_speed_comparator.sp",
+      "source_lines": [
+        18
+      ],
+      "raw": "mp10 vip_o clk vcc vcc p nfin=6 nf=2 l=14e-9 m=1",
+      "code": "mp10 vip_o clk vcc vcc p nfin=6 nf=2 l=14e-9 m=1",
+      "tokens": [
+        "mp10",
+        "vip_o",
+        "clk",
+        "vcc",
+        "vcc",
+        "p",
+        "nfin=6",
+        "nf=2",
+        "l=14e-9",
+        "m=1"
+      ],
+      "scope": "high_speed_comparator",
+      "keyword": "mp10",
+      "block": null,
+      "disposition": "included",
+      "normalized": "mp10 vip_o clk vcc vcc p nfin=6 nf=2 l=14e-9 m=1",
+      "transformations": [],
+      "normalized_line": 18,
+      "original_fields": {
+        "name": "mp10",
+        "nodes": [
+          "vip_o",
+          "clk",
+          "vcc",
+          "vcc"
+        ],
+        "master": "p",
+        "parameters": [
+          "nfin=6",
+          "nf=2",
+          "l=14e-9",
+          "m=1"
+        ],
+        "parenthesized": false,
+        "scope": "high_speed_comparator",
+        "source_lines": [
+          18
+        ]
+      }
+    },
+    {
+      "source": "/workspace/Netlist2Schematic/data/align_pairs/ex_high_speed_comparator/high_speed_comparator.sp",
+      "source_lines": [
+        19
+      ],
+      "raw": "",
+      "code": "",
+      "tokens": [],
+      "scope": "high_speed_comparator",
+      "keyword": "",
+      "block": "blank",
+      "disposition": "included",
+      "normalized": "",
+      "transformations": [],
+      "normalized_line": 19,
+      "original_fields": null
+    },
+    {
+      "source": "/workspace/Netlist2Schematic/data/align_pairs/ex_high_speed_comparator/high_speed_comparator.sp",
+      "source_lines": [
+        20
+      ],
+      "raw": "mp11 vop vip_o vcc vcc p nfin=6 nf=2 l=14e-9 m=1",
+      "code": "mp11 vop vip_o vcc vcc p nfin=6 nf=2 l=14e-9 m=1",
+      "tokens": [
+        "mp11",
+        "vop",
+        "vip_o",
+        "vcc",
+        "vcc",
+        "p",
+        "nfin=6",
+        "nf=2",
+        "l=14e-9",
+        "m=1"
+      ],
+      "scope": "high_speed_comparator",
+      "keyword": "mp11",
+      "block": null,
+      "disposition": "included",
+      "normalized": "mp11 vop vip_o vcc vcc p nfin=6 nf=2 l=14e-9 m=1",
+      "transformations": [],
+      "normalized_line": 20,
+      "original_fields": {
+        "name": "mp11",
+        "nodes": [
+          "vop",
+          "vip_o",
+          "vcc",
+          "vcc"
+        ],
+        "master": "p",
+        "parameters": [
+          "nfin=6",
+          "nf=2",
+          "l=14e-9",
+          "m=1"
+        ],
+        "parenthesized": false,
+        "scope": "high_speed_comparator",
+        "source_lines": [
+          20
+        ]
+      }
+    },
+    {
+      "source": "/workspace/Netlist2Schematic/data/align_pairs/ex_high_speed_comparator/high_speed_comparator.sp",
+      "source_lines": [
+        21
+      ],
+      "raw": "mn13 vop vip_o vss vss n nfin=6 nf=2 l=14e-9 m=1",
+      "code": "mn13 vop vip_o vss vss n nfin=6 nf=2 l=14e-9 m=1",
+      "tokens": [
+        "mn13",
+        "vop",
+        "vip_o",
+        "vss",
+        "vss",
+        "n",
+        "nfin=6",
+        "nf=2",
+        "l=14e-9",
+        "m=1"
+      ],
+      "scope": "high_speed_comparator",
+      "keyword": "mn13",
+      "block": null,
+      "disposition": "included",
+      "normalized": "mn13 vop vip_o vss vss n nfin=6 nf=2 l=14e-9 m=1",
+      "transformations": [],
+      "normalized_line": 21,
+      "original_fields": {
+        "name": "mn13",
+        "nodes": [
+          "vop",
+          "vip_o",
+          "vss",
+          "vss"
+        ],
+        "master": "n",
+        "parameters": [
+          "nfin=6",
+          "nf=2",
+          "l=14e-9",
+          "m=1"
+        ],
+        "parenthesized": false,
+        "scope": "high_speed_comparator",
+        "source_lines": [
+          21
+        ]
+      }
+    },
+    {
+      "source": "/workspace/Netlist2Schematic/data/align_pairs/ex_high_speed_comparator/high_speed_comparator.sp",
+      "source_lines": [
+        22
+      ],
+      "raw": "",
+      "code": "",
+      "tokens": [],
+      "scope": "high_speed_comparator",
+      "keyword": "",
+      "block": "blank",
+      "disposition": "included",
+      "normalized": "",
+      "transformations": [],
+      "normalized_line": 22,
+      "original_fields": null
+    },
+    {
+      "source": "/workspace/Netlist2Schematic/data/align_pairs/ex_high_speed_comparator/high_speed_comparator.sp",
+      "source_lines": [
+        23
+      ],
+      "raw": "mp12 von vin_o vcc vcc p nfin=6 nf=2 l=14e-9 m=1",
+      "code": "mp12 von vin_o vcc vcc p nfin=6 nf=2 l=14e-9 m=1",
+      "tokens": [
+        "mp12",
+        "von",
+        "vin_o",
+        "vcc",
+        "vcc",
+        "p",
+        "nfin=6",
+        "nf=2",
+        "l=14e-9",
+        "m=1"
+      ],
+      "scope": "high_speed_comparator",
+      "keyword": "mp12",
+      "block": null,
+      "disposition": "included",
+      "normalized": "mp12 von vin_o vcc vcc p nfin=6 nf=2 l=14e-9 m=1",
+      "transformations": [],
+      "normalized_line": 23,
+      "original_fields": {
+        "name": "mp12",
+        "nodes": [
+          "von",
+          "vin_o",
+          "vcc",
+          "vcc"
+        ],
+        "master": "p",
+        "parameters": [
+          "nfin=6",
+          "nf=2",
+          "l=14e-9",
+          "m=1"
+        ],
+        "parenthesized": false,
+        "scope": "high_speed_comparator",
+        "source_lines": [
+          23
+        ]
+      }
+    },
+    {
+      "source": "/workspace/Netlist2Schematic/data/align_pairs/ex_high_speed_comparator/high_speed_comparator.sp",
+      "source_lines": [
+        24
+      ],
+      "raw": "mn14 von vin_o vss vss n nfin=6 nf=2 l=14e-9 m=1",
+      "code": "mn14 von vin_o vss vss n nfin=6 nf=2 l=14e-9 m=1",
+      "tokens": [
+        "mn14",
+        "von",
+        "vin_o",
+        "vss",
+        "vss",
+        "n",
+        "nfin=6",
+        "nf=2",
+        "l=14e-9",
+        "m=1"
+      ],
+      "scope": "high_speed_comparator",
+      "keyword": "mn14",
+      "block": null,
+      "disposition": "included",
+      "normalized": "mn14 von vin_o vss vss n nfin=6 nf=2 l=14e-9 m=1",
+      "transformations": [],
+      "normalized_line": 24,
+      "original_fields": {
+        "name": "mn14",
+        "nodes": [
+          "von",
+          "vin_o",
+          "vss",
+          "vss"
+        ],
+        "master": "n",
+        "parameters": [
+          "nfin=6",
+          "nf=2",
+          "l=14e-9",
+          "m=1"
+        ],
+        "parenthesized": false,
+        "scope": "high_speed_comparator",
+        "source_lines": [
+          24
+        ]
+      }
+    },
+    {
+      "source": "/workspace/Netlist2Schematic/data/align_pairs/ex_high_speed_comparator/high_speed_comparator.sp",
+      "source_lines": [
+        25
+      ],
+      "raw": "",
+      "code": "",
+      "tokens": [],
+      "scope": "high_speed_comparator",
+      "keyword": "",
+      "block": "blank",
+      "disposition": "included",
+      "normalized": "",
+      "transformations": [],
+      "normalized_line": 25,
+      "original_fields": null
+    },
+    {
+      "source": "/workspace/Netlist2Schematic/data/align_pairs/ex_high_speed_comparator/high_speed_comparator.sp",
+      "source_lines": [
+        26
+      ],
+      "raw": ".ends high_speed_comparator",
+      "code": ".ends high_speed_comparator",
+      "tokens": [
+        ".ends",
+        "high_speed_comparator"
+      ],
+      "scope": "high_speed_comparator",
+      "keyword": ".ends",
+      "block": null,
+      "disposition": "included",
+      "normalized": ".ends high_speed_comparator",
+      "transformations": [],
+      "normalized_line": 26,
+      "original_fields": null
+    }
+  ],
+  "context_trace": [],
+  "original_fields": [
+    {
+      "name": "mn0",
+      "nodes": [
+        "vcom",
+        "clk",
+        "vss",
+        "vss"
+      ],
+      "master": "n",
+      "parameters": [
+        "nfin=6",
+        "nf=2",
+        "l=14e-9",
+        "m=8"
+      ],
+      "parenthesized": false,
+      "scope": "high_speed_comparator",
+      "source_lines": [
+        3
+      ]
+    },
+    {
+      "name": "mn1",
+      "nodes": [
+        "vin_d",
+        "vin",
+        "vcom",
+        "vss"
+      ],
+      "master": "n",
+      "parameters": [
+        "nfin=6",
+        "nf=2",
+        "l=14e-9",
+        "m=16"
+      ],
+      "parenthesized": false,
+      "scope": "high_speed_comparator",
+      "source_lines": [
+        5
+      ]
+    },
+    {
+      "name": "mn2",
+      "nodes": [
+        "vip_d",
+        "vip",
+        "vcom",
+        "vss"
+      ],
+      "master": "n",
+      "parameters": [
+        "nfin=6",
+        "nf=2",
+        "l=14e-9",
+        "m=16"
+      ],
+      "parenthesized": false,
+      "scope": "high_speed_comparator",
+      "source_lines": [
+        6
+      ]
+    },
+    {
+      "name": "mn3",
+      "nodes": [
+        "vin_o",
+        "vip_o",
+        "vin_d",
+        "vss"
+      ],
+      "master": "n",
+      "parameters": [
+        "nfin=6",
+        "nf=2",
+        "l=14e-9",
+        "m=8"
+      ],
+      "parenthesized": false,
+      "scope": "high_speed_comparator",
+      "source_lines": [
+        8
+      ]
+    },
+    {
+      "name": "mn4",
+      "nodes": [
+        "vip_o",
+        "vin_o",
+        "vip_d",
+        "vss"
+      ],
+      "master": "n",
+      "parameters": [
+        "nfin=6",
+        "nf=2",
+        "l=14e-9",
+        "m=8"
+      ],
+      "parenthesized": false,
+      "scope": "high_speed_comparator",
+      "source_lines": [
+        9
+      ]
+    },
+    {
+      "name": "mp5",
+      "nodes": [
+        "vin_o",
+        "vip_o",
+        "vcc",
+        "vcc"
+      ],
+      "master": "p",
+      "parameters": [
+        "nfin=6",
+        "nf=2",
+        "l=14e-9",
+        "m=4"
+      ],
+      "parenthesized": false,
+      "scope": "high_speed_comparator",
+      "source_lines": [
+        11
+      ]
+    },
+    {
+      "name": "mp6",
+      "nodes": [
+        "vip_o",
+        "vin_o",
+        "vcc",
+        "vcc"
+      ],
+      "master": "p",
+      "parameters": [
+        "nfin=6",
+        "nf=2",
+        "l=14e-9",
+        "m=4"
+      ],
+      "parenthesized": false,
+      "scope": "high_speed_comparator",
+      "source_lines": [
+        12
+      ]
+    },
+    {
+      "name": "mp7",
+      "nodes": [
+        "vin_d",
+        "clk",
+        "vcc",
+        "vcc"
+      ],
+      "master": "p",
+      "parameters": [
+        "nfin=6",
+        "nf=2",
+        "l=14e-9",
+        "m=1"
+      ],
+      "parenthesized": false,
+      "scope": "high_speed_comparator",
+      "source_lines": [
+        14
+      ]
+    },
+    {
+      "name": "mp8",
+      "nodes": [
+        "vip_d",
+        "clk",
+        "vcc",
+        "vcc"
+      ],
+      "master": "p",
+      "parameters": [
+        "nfin=6",
+        "nf=2",
+        "l=14e-9",
+        "m=1"
+      ],
+      "parenthesized": false,
+      "scope": "high_speed_comparator",
+      "source_lines": [
+        15
+      ]
+    },
+    {
+      "name": "mp9",
+      "nodes": [
+        "vin_o",
+        "clk",
+        "vcc",
+        "vcc"
+      ],
+      "master": "p",
+      "parameters": [
+        "nfin=6",
+        "nf=2",
+        "l=14e-9",
+        "m=1"
+      ],
+      "parenthesized": false,
+      "scope": "high_speed_comparator",
+      "source_lines": [
+        17
+      ]
+    },
+    {
+      "name": "mp10",
+      "nodes": [
+        "vip_o",
+        "clk",
+        "vcc",
+        "vcc"
+      ],
+      "master": "p",
+      "parameters": [
+        "nfin=6",
+        "nf=2",
+        "l=14e-9",
+        "m=1"
+      ],
+      "parenthesized": false,
+      "scope": "high_speed_comparator",
+      "source_lines": [
+        18
+      ]
+    },
+    {
+      "name": "mp11",
+      "nodes": [
+        "vop",
+        "vip_o",
+        "vcc",
+        "vcc"
+      ],
+      "master": "p",
+      "parameters": [
+        "nfin=6",
+        "nf=2",
+        "l=14e-9",
+        "m=1"
+      ],
+      "parenthesized": false,
+      "scope": "high_speed_comparator",
+      "source_lines": [
+        20
+      ]
+    },
+    {
+      "name": "mn13",
+      "nodes": [
+        "vop",
+        "vip_o",
+        "vss",
+        "vss"
+      ],
+      "master": "n",
+      "parameters": [
+        "nfin=6",
+        "nf=2",
+        "l=14e-9",
+        "m=1"
+      ],
+      "parenthesized": false,
+      "scope": "high_speed_comparator",
+      "source_lines": [
+        21
+      ]
+    },
+    {
+      "name": "mp12",
+      "nodes": [
+        "von",
+        "vin_o",
+        "vcc",
+        "vcc"
+      ],
+      "master": "p",
+      "parameters": [
+        "nfin=6",
+        "nf=2",
+        "l=14e-9",
+        "m=1"
+      ],
+      "parenthesized": false,
+      "scope": "high_speed_comparator",
+      "source_lines": [
+        23
+      ]
+    },
+    {
+      "name": "mn14",
+      "nodes": [
+        "von",
+        "vin_o",
+        "vss",
+        "vss"
+      ],
+      "master": "n",
+      "parameters": [
+        "nfin=6",
+        "nf=2",
+        "l=14e-9",
+        "m=1"
+      ],
+      "parenthesized": false,
+      "scope": "high_speed_comparator",
+      "source_lines": [
+        24
+      ]
+    }
+  ],
+  "case_collisions": [],
+  "semantic_blockers": [],
+  "source_dialect": "spice_or_hspice",
+  "requires_registry": false,
+  "selected_definitions": [
+    "high_speed_comparator"
+  ]
+}

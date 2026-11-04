@@ -1,0 +1,123 @@
+{
+  "schema": 1,
+  "review": "Scoped independent review of A030/A031 post-campaign realization fixes",
+  "actual_model": "gpt-6.1-sol",
+  "review_independence": "same-family",
+  "acceptance_status": "provisional",
+  "verdict": "pass",
+  "findings": [],
+  "unresolved_implementation_issues": [],
+  "scope": "Current two functional sections of src/n2s/realize.py, A029-A031, DUT rail-scope and MOS-role regressions, original failed saved drawings and diagnostic replacement saved/native artifacts. Earlier simulation changes are outside this review.",
+  "independently_read": [
+    "git diff -- src/n2s/realize.py",
+    "/workspace/Netlist2Schematic/implement-stage/ASSUMPTIONS.md (A029-A031 and correction note)",
+    "/workspace/Netlist2Schematic/tests/round5/test_dut_rail_scope.py",
+    "/workspace/Netlist2Schematic/tests/round5/test_mos_pin_roles.py",
+    "/workspace/Netlist2Schematic/src/n2s/realize.py (choose_symbol, physical routing, post-render port placement)",
+    "/workspace/Netlist2Schematic/src/n2s/symbols.py (actual D/G/S/B coordinates and arrow primitives)",
+    "/workspace/Netlist2Schematic/src/n2s/drawio.py (flipV readback)",
+    "/workspace/Netlist2Schematic/scripts/verify_align_ngspice.py (saved drawing extraction/native export path)",
+    "/workspace/Netlist2Schematic/src/n2s/eda/xschem.py (geometry-based native placement and raw netlist parsing)",
+    "/workspace/n2s-cloud/round5/run-01/ex_switched_capacitor_filter/{record.json,schematic.drawio,native/report.json,native/source_dut.sp,native/xschem_actual.sp}",
+    "/workspace/n2s-cloud/mos-pin-role-sc-target1/{result.json,schematic.drawio,native/report.json,native/source_dut.sp,native/xschem_actual.sp}",
+    "/workspace/n2s-cloud/round5/run-01/cdb_lfa_telescopic_ota_fully_differential_sc_cmfb/{record.json,selected.drawio}",
+    "/workspace/n2s-cloud/round5/rail-fix-target1-native/cdb_lfa_telescopic_ota_fully_differential_sc_cmfb/{record.json,schematic.drawio,native/report.json,native/xschem_actual.sp}",
+    "Actual normalized sources loaded independently through current inputs.json with its explicit primitive registry"
+  ],
+  "assessment": [
+    {
+      "requirement": "A031 source MOS role preservation",
+      "path": "/workspace/Netlist2Schematic/src/n2s/realize.py",
+      "lines": [
+        383,
+        386,
+        387
+      ],
+      "result": "Correct in reviewed paths. A real vertical reflection changes symbol geometry/arrow position; D/S share symmetric opposite coordinates, gate/body remain centred, and the map becomes identity before routing. Serialized draw.io retains flipV; the reader returns no runtime pin_map, yet ordered source pin fidelity still passes."
+    },
+    {
+      "requirement": "A030 unused declared terminals",
+      "path": "/workspace/Netlist2Schematic/src/n2s/realize.py",
+      "lines": [
+        708,
+        721,
+        724,
+        725,
+        737,
+        740
+      ],
+      "result": "Correct in reviewed paths. Declared terminals missing from device-connected nets are materialized as separate typed named port symbols outside the existing scene. They are not passed to the physical rail planner, not wired to physical rails, and do not supply an implied bulk. Direction is retained."
+    },
+    {
+      "requirement": "A029 physical rails/source integrity",
+      "result": "The SC-CMFB source actually uses global vdd! and literal 0 on device supply/body pins. Formal vdd/vss occur only in its interface. Fresh geometry extraction confirms these remain disconnected formal terminals, not replacement physical rails or aliases."
+    },
+    {
+      "requirement": "No source-field/pin backfill",
+      "result": "Native export is rebuilt from read_drawio plus extract, and receives the extracted Circuit. Source port order annotates only existing typed terminals. Fresh actual native output passes strict attributes/pins, but deleting a formal makes the actual native header and port comparison fail. Removing MOS reflection makes actual native D/S comparison fail; source expectations do not repair the output."
+    },
+    {
+      "requirement": "Frozen r2 behavior",
+      "result": "Both new functional branches are gated on cfg.profile == r3. Independently rendered the same source/structures/placement under explicit r2 using HEAD baseline realize and current realize; serialized draw.io outputs are byte-for-byte identical."
+    },
+    {
+      "requirement": "File encoding scope",
+      "result": "Current realize.py has 1566 CRLF sequences, 1566 newline characters and zero bare-LF lines. No broad line-ending rewrite observed."
+    }
+  ],
+  "validation": [
+    {
+      "command": "source /workspace/n2s-cloud/env.sh; source /workspace/n2s-cloud/eda-env.sh; python -m pytest -q tests/round5/test_dut_rail_scope.py tests/round5/test_mos_pin_roles.py --junitxml=/workspace/n2s-cloud/REALIZATION_REVIEW_tests.xml",
+      "result": "20 passed in 4.44s; no skipped tests",
+      "artifact": "/workspace/n2s-cloud/REALIZATION_REVIEW_tests.xml"
+    },
+    {
+      "command": "source /workspace/n2s-cloud/env.sh; source /workspace/n2s-cloud/eda-env.sh; python /workspace/n2s-cloud/REALIZATION_REVIEW_check.py",
+      "result": "Fresh extraction/native checks and r2 baseline control passed.",
+      "artifacts": [
+        "/workspace/n2s-cloud/REALIZATION_REVIEW_check.py",
+        "/workspace/n2s-cloud/REALIZATION_REVIEW_evidence/results.json"
+      ]
+    },
+    {
+      "case": "Original SC saved drawing",
+      "result": "Independent extraction reproduces eight ordered D/S field mismatches across m3,m5,m9,m11. The original native failure is real."
+    },
+    {
+      "case": "Fixed SC diagnostic saved drawing",
+      "result": "Independent saved-geometry extraction and fresh actual xschem rerun both pass strict 32-device/108-pin comparison with complete attributes; simulation remains not_simulatable."
+    },
+    {
+      "case": "Physical MOS mutation",
+      "result": "Clearing dev_m3.flipV in a derived saved drawing yields actual native pins.d=net67 and pins.s=agnd versus expected agnd/net67. Strict fidelity fails with two OrderedPinMismatch issues.",
+      "artifact": "/workspace/n2s-cloud/REALIZATION_REVIEW_evidence/unreflected_mos_native/report.json"
+    },
+    {
+      "case": "Fixed SC-CMFB saved drawing",
+      "result": "Fresh actual xschem rerun passes ten-device/40-pin comparison and actual ordered 11-port header. Both unused formal terminals were checked against all wire segments, including segment interiors: neither is wired. Extracted devices use neither formal vdd nor formal vss.",
+      "artifact": "/workspace/n2s-cloud/REALIZATION_REVIEW_evidence/rail_fixed/report.json"
+    },
+    {
+      "case": "Deleted formal negative",
+      "result": "Deleting the actual port_vdd symbol removes vdd from the freshly netlisted header; ordered ports fail. It is not recreated from source metadata.",
+      "artifact": "/workspace/n2s-cloud/REALIZATION_REVIEW_evidence/missing_formal_native/report.json"
+    },
+    {
+      "case": "Invented short negative",
+      "result": "Adding a wire from formal vdd to the distinct vdd! physical rail fails saved-drawing verification with AliasConflict and fails native structure/ordered bulk comparisons.",
+      "artifact": "/workspace/n2s-cloud/REALIZATION_REVIEW_evidence/shorted_formal_native/report.json"
+    }
+  ],
+  "artifact_readiness": {
+    "method_and_electrical_representation": "passed within reviewed scope",
+    "diagnostic_SC_target1_visibility": "Known visible_full=false with three NotVisible proximity issues; this diagnostic is not a finished deliverable.",
+    "final_campaign": "Affected fixed 24-candidate search, final selected/exported saved-file/native verification and visual acceptance remain required. This review does not promote target=1 evidence to a target=24 result."
+  },
+  "candidate_reuse_recommendation": {
+    "recommendation": "Redo the affected fixed 24-candidate searches with the corrected realization and retain the original failed campaign artifacts.",
+    "reasoning": "The saved symbol representation and formal-terminal scene changed. Existing candidates were evaluated under the former renderer, including runtime-only D/S maps that did not survive serialization; old search scores/validity and selected artifacts cannot simply be carried forward.",
+    "valid_limited_reuse": "An old placement or explicitly identified candidate geometry may be used as an input seed for a new derived rendering experiment. That new artifact must contain actual corrected geometry/terminals and receive fresh saved-file extraction, ordered-pin/attribute, actual native, visibility and selection checks, with new provenance. Such replay is not automatically a completed fresh 24-candidate campaign.",
+    "invalid_repair": "Metadata-only pin correction, source-field backfill, aliasing unused formals onto connected rails, or relabelling an old failed candidate as valid is not supported by this review."
+  },
+  "source_files_modified": false
+}

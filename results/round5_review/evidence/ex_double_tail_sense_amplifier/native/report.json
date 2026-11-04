@@ -1,0 +1,99 @@
+{
+  "schema": "n2s.native-review.v1",
+  "source": {
+    "name": "ex_double_tail_sense_amplifier",
+    "top": "double_tail_sense_amplifier",
+    "devices": 14,
+    "deck": "/workspace/n2s-cloud/round5/final-evidence-v2/ex_double_tail_sense_amplifier/native/source_dut.sp",
+    "provenance": "caller_supplied_audited_DUT_text"
+  },
+  "drawing": {
+    "status": "passed",
+    "path": "/workspace/n2s-cloud/round5/final-evidence-v2/ex_double_tail_sense_amplifier/schematic.drawio",
+    "issues": [],
+    "extraction_stats": {
+      "dangling_ends": 0,
+      "unattached_pins": 0
+    },
+    "port_annotation": "source order only for actual typed port/supply terminals"
+  },
+  "native": {
+    "status": "passed",
+    "supported": true,
+    "blockers": [],
+    "bundle": "/workspace/n2s-cloud/round5/final-evidence-v2/ex_double_tail_sense_amplifier/native/bundle",
+    "netlist": "/workspace/n2s-cloud/round5/final-evidence-v2/ex_double_tail_sense_amplifier/native/xschem_actual.sp",
+    "provenance": "actual_xschem_netlister_from_saved_native_files"
+  },
+  "structure": {
+    "status": "passed",
+    "exact_attr": true,
+    "policy": "legacy_graph AND named ordered pin/complete attribute fidelity",
+    "issues": []
+  },
+  "name_bound": {
+    "ok": true,
+    "issues": [],
+    "n_devices": 14,
+    "unresolved_params": 56,
+    "n_named_in_xschem": 14,
+    "status": "passed"
+  },
+  "legacy_graph": {
+    "status": "passed",
+    "exact_attr": true,
+    "issues": [],
+    "policy": "existing graph electrical equivalence, including permitted terminal symmetries"
+  },
+  "pin_fidelity": {
+    "status": "passed",
+    "pins_status": "passed",
+    "attributes_status": "passed",
+    "policy": "named device identities; every ordered pin role and complete canonical electrical attributes; no terminal permutation",
+    "devices_compared": 14,
+    "pins_compared": 56,
+    "issues": []
+  },
+  "ports": {
+    "status": "passed",
+    "expected": [
+      "CLK",
+      "CLK_B",
+      "DIN",
+      "DIP",
+      "VDD",
+      "VIN",
+      "VIP",
+      "VON",
+      "VOP",
+      "VSS"
+    ],
+    "actual": [
+      "CLK",
+      "CLK_B",
+      "DIN",
+      "DIP",
+      "VDD",
+      "VIN",
+      "VIP",
+      "VON",
+      "VOP",
+      "VSS"
+    ],
+    "policy": "actual native header, ordered; no sidecar port substitution"
+  },
+  "inferred_native_boundary": {
+    "status": "not_applicable",
+    "policy": "strict source interface applies"
+  },
+  "simulation": {
+    "status": "not_simulatable",
+    "supported": false,
+    "blockers": [
+      "explicit_models_and_testbench_required"
+    ],
+    "analyses": [],
+    "pdk_signoff": false
+  },
+  "claim": "Saved-drawing electrical consistency under the recorded bench; no PDK/Virtuoso signoff"
+}

@@ -1,0 +1,11 @@
+** sch_path: /workspace/n2s-cloud/round5/final-evidence-v2/cdb_wl_single_to_differential_converter/native/bundle/cdb_wl_single_to_differential_converter.sch
+.subckt cdb_wl_single_to_differential_converter vin vb vd vs vps vgnd
+*.PININFO vin:B vb:B vd:B vs:B vps:B vgnd:B
+R1 vps vd r=900
+R0 vb n1 r=20000
+MN0 vd n1 net1 vgnd nmos l=0.014u nfin=12 nf=3
+C0 vin n1 c=50f
+MN1 net1 n1 vs vgnd nmos l=0.014u nfin=12 nf=3
+R2 vs vgnd r=900
+.ends
+.end

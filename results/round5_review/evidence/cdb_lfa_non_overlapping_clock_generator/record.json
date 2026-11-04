@@ -1,0 +1,1169 @@
+{
+  "id": "cdb_lfa_non_overlapping_clock_generator",
+  "source_preparation": {
+    "schema": 1,
+    "id": "cdb_lfa_non_overlapping_clock_generator",
+    "source_file": "Netlist",
+    "top": null,
+    "scope": "whole_deck",
+    "reference_image": "Schematic.PNG",
+    "reference_page": 1,
+    "auxiliary_images": [],
+    "official_match_status": "unreviewed",
+    "official_match_notes": [],
+    "source_path": "/workspace/Netlist2Schematic/data/align_pairs/cdb_lfa_non_overlapping_clock_generator/Netlist",
+    "source_sha256": "c8ec7f46b6b473f6ffcc5c9188ddcda42f326e6b8cc0e82d5a4695944525f473",
+    "source_relative_path": "cdb_lfa_non_overlapping_clock_generator/Netlist",
+    "normalized_path": "/workspace/n2s-cloud/round5/final-inputs/cdb_lfa_non_overlapping_clock_generator.sp",
+    "trace_path": "/workspace/n2s-cloud/round5/final-inputs/cdb_lfa_non_overlapping_clock_generator.trace.json",
+    "registry": "align_bare_mos_4pin_v1",
+    "input_status": "parsed",
+    "blocked_reason": null,
+    "simulation_ready": false,
+    "simulation_limitation": "Structural preparation only; no model/testbench/numerical validation performed.",
+    "parameter_authority": "source_symbolic_or_literal",
+    "images": [
+      {
+        "file": "Schematic.PNG",
+        "source": "CircuitsDatabase/Sized_Netlists/Low_frequency_analog/Non-overlapping_clock_generator/Schematic.PNG",
+        "blob": "b69df3ca74258333348724ab8b94a37c2c7650cb",
+        "sha256": "6d7e47e4670d1957e9fd4cdd9afd4efa4c144a119b74bd9384f606a1fccebafb"
+      }
+    ],
+    "path_portability": "source_relative_path is relative to the pair dataset; normalized_path/trace_path/source_path are runtime-local generated locations. Rerun prepare_align_review on each checkout/host.",
+    "primitive_canonicalization": "Existing strict parser canonicalizes bare Spectre nmos/pmos keyword masters into device kind; Device.model may therefore be None. Literal masters remain in normalized source and trace.original_fields. Custom named models are never substituted by this adapter and must remain explicit or block parsing.",
+    "requires_registry": false,
+    "source_dialect": "spectre_or_mixed",
+    "selected_definitions": [
+      "NOR",
+      "INV1x",
+      "INV_L2x",
+      "NAND"
+    ],
+    "excluded_statement_count": 0,
+    "n_devices": 28,
+    "kinds": {
+      "nmos": 14,
+      "pmos": 14
+    },
+    "ports": [],
+    "name_map": {
+      "adapter_devices": [
+        {
+          "scope": "NOR",
+          "source_name": "M0",
+          "normalized_name": "M0"
+        },
+        {
+          "scope": "NOR",
+          "source_name": "M1",
+          "normalized_name": "M1"
+        },
+        {
+          "scope": "NOR",
+          "source_name": "M3",
+          "normalized_name": "M3"
+        },
+        {
+          "scope": "NOR",
+          "source_name": "M2",
+          "normalized_name": "M2"
+        },
+        {
+          "scope": "INV1x",
+          "source_name": "M0",
+          "normalized_name": "M0"
+        },
+        {
+          "scope": "INV1x",
+          "source_name": "M1",
+          "normalized_name": "M1"
+        },
+        {
+          "scope": "INV_L2x",
+          "source_name": "M0",
+          "normalized_name": "M0"
+        },
+        {
+          "scope": "INV_L2x",
+          "source_name": "M1",
+          "normalized_name": "M1"
+        },
+        {
+          "scope": "NAND",
+          "source_name": "M2",
+          "normalized_name": "M2"
+        },
+        {
+          "scope": "NAND",
+          "source_name": "M3",
+          "normalized_name": "M3"
+        },
+        {
+          "scope": "NAND",
+          "source_name": "M0",
+          "normalized_name": "M0"
+        },
+        {
+          "scope": "NAND",
+          "source_name": "M1",
+          "normalized_name": "M1"
+        },
+        {
+          "scope": null,
+          "source_name": "I36",
+          "normalized_name": "I36"
+        },
+        {
+          "scope": null,
+          "source_name": "I1",
+          "normalized_name": "I1"
+        },
+        {
+          "scope": null,
+          "source_name": "I37",
+          "normalized_name": "I37"
+        },
+        {
+          "scope": null,
+          "source_name": "I43",
+          "normalized_name": "I43"
+        },
+        {
+          "scope": null,
+          "source_name": "I39",
+          "normalized_name": "I39"
+        },
+        {
+          "scope": null,
+          "source_name": "I40",
+          "normalized_name": "I40"
+        },
+        {
+          "scope": null,
+          "source_name": "I41",
+          "normalized_name": "I41"
+        },
+        {
+          "scope": null,
+          "source_name": "I38",
+          "normalized_name": "I38"
+        },
+        {
+          "scope": null,
+          "source_name": "I44",
+          "normalized_name": "I44"
+        },
+        {
+          "scope": null,
+          "source_name": "I45",
+          "normalized_name": "I45"
+        }
+      ],
+      "flattened_devices": [
+        {
+          "source_instance_path": [
+            "I36",
+            "M0"
+          ],
+          "normalized_name": "I36/M0",
+          "parsed_pins": {
+            "d": "A",
+            "g": "net06",
+            "s": "0",
+            "b": "0"
+          }
+        },
+        {
+          "source_instance_path": [
+            "I36",
+            "M1"
+          ],
+          "normalized_name": "I36/M1",
+          "parsed_pins": {
+            "d": "A",
+            "g": "CLK",
+            "s": "0",
+            "b": "0"
+          }
+        },
+        {
+          "source_instance_path": [
+            "I36",
+            "M3"
+          ],
+          "normalized_name": "I36/M3",
+          "parsed_pins": {
+            "d": "A",
+            "g": "net06",
+            "s": "I36/net14",
+            "b": "VDD"
+          }
+        },
+        {
+          "source_instance_path": [
+            "I36",
+            "M2"
+          ],
+          "normalized_name": "I36/M2",
+          "parsed_pins": {
+            "d": "I36/net14",
+            "g": "CLK",
+            "s": "VDD",
+            "b": "VDD"
+          }
+        },
+        {
+          "source_instance_path": [
+            "I1",
+            "M0"
+          ],
+          "normalized_name": "I1/M0",
+          "parsed_pins": {
+            "d": "B",
+            "g": "net011",
+            "s": "0",
+            "b": "0"
+          }
+        },
+        {
+          "source_instance_path": [
+            "I1",
+            "M1"
+          ],
+          "normalized_name": "I1/M1",
+          "parsed_pins": {
+            "d": "B",
+            "g": "net010",
+            "s": "0",
+            "b": "0"
+          }
+        },
+        {
+          "source_instance_path": [
+            "I1",
+            "M3"
+          ],
+          "normalized_name": "I1/M3",
+          "parsed_pins": {
+            "d": "B",
+            "g": "net011",
+            "s": "I1/net14",
+            "b": "VDD"
+          }
+        },
+        {
+          "source_instance_path": [
+            "I1",
+            "M2"
+          ],
+          "normalized_name": "I1/M2",
+          "parsed_pins": {
+            "d": "I1/net14",
+            "g": "net010",
+            "s": "VDD",
+            "b": "VDD"
+          }
+        },
+        {
+          "source_instance_path": [
+            "I37",
+            "M0"
+          ],
+          "normalized_name": "I37/M0",
+          "parsed_pins": {
+            "d": "net010",
+            "g": "CLK",
+            "s": "0",
+            "b": "0"
+          }
+        },
+        {
+          "source_instance_path": [
+            "I37",
+            "M1"
+          ],
+          "normalized_name": "I37/M1",
+          "parsed_pins": {
+            "d": "net010",
+            "g": "CLK",
+            "s": "VDD",
+            "b": "VDD"
+          }
+        },
+        {
+          "source_instance_path": [
+            "I43",
+            "M0"
+          ],
+          "normalized_name": "I43/M0",
+          "parsed_pins": {
+            "d": "net012",
+            "g": "net010",
+            "s": "0",
+            "b": "0"
+          }
+        },
+        {
+          "source_instance_path": [
+            "I43",
+            "M1"
+          ],
+          "normalized_name": "I43/M1",
+          "parsed_pins": {
+            "d": "net012",
+            "g": "net010",
+            "s": "VDD",
+            "b": "VDD"
+          }
+        },
+        {
+          "source_instance_path": [
+            "I39",
+            "M0"
+          ],
+          "normalized_name": "I39/M0",
+          "parsed_pins": {
+            "d": "net011",
+            "g": "net09",
+            "s": "0",
+            "b": "0"
+          }
+        },
+        {
+          "source_instance_path": [
+            "I39",
+            "M1"
+          ],
+          "normalized_name": "I39/M1",
+          "parsed_pins": {
+            "d": "net011",
+            "g": "net09",
+            "s": "VDD",
+            "b": "VDD"
+          }
+        },
+        {
+          "source_instance_path": [
+            "I40",
+            "M0"
+          ],
+          "normalized_name": "I40/M0",
+          "parsed_pins": {
+            "d": "net08",
+            "g": "B",
+            "s": "0",
+            "b": "0"
+          }
+        },
+        {
+          "source_instance_path": [
+            "I40",
+            "M1"
+          ],
+          "normalized_name": "I40/M1",
+          "parsed_pins": {
+            "d": "net08",
+            "g": "B",
+            "s": "VDD",
+            "b": "VDD"
+          }
+        },
+        {
+          "source_instance_path": [
+            "I41",
+            "M0"
+          ],
+          "normalized_name": "I41/M0",
+          "parsed_pins": {
+            "d": "net06",
+            "g": "net08",
+            "s": "0",
+            "b": "0"
+          }
+        },
+        {
+          "source_instance_path": [
+            "I41",
+            "M1"
+          ],
+          "normalized_name": "I41/M1",
+          "parsed_pins": {
+            "d": "net06",
+            "g": "net08",
+            "s": "VDD",
+            "b": "VDD"
+          }
+        },
+        {
+          "source_instance_path": [
+            "I38",
+            "M0"
+          ],
+          "normalized_name": "I38/M0",
+          "parsed_pins": {
+            "d": "net09",
+            "g": "A",
+            "s": "0",
+            "b": "0"
+          }
+        },
+        {
+          "source_instance_path": [
+            "I38",
+            "M1"
+          ],
+          "normalized_name": "I38/M1",
+          "parsed_pins": {
+            "d": "net09",
+            "g": "A",
+            "s": "VDD",
+            "b": "VDD"
+          }
+        },
+        {
+          "source_instance_path": [
+            "I44",
+            "M2"
+          ],
+          "normalized_name": "I44/M2",
+          "parsed_pins": {
+            "d": "C",
+            "g": "D",
+            "s": "I44/net16",
+            "b": "0"
+          }
+        },
+        {
+          "source_instance_path": [
+            "I44",
+            "M3"
+          ],
+          "normalized_name": "I44/M3",
+          "parsed_pins": {
+            "d": "I44/net16",
+            "g": "net010",
+            "s": "0",
+            "b": "0"
+          }
+        },
+        {
+          "source_instance_path": [
+            "I44",
+            "M0"
+          ],
+          "normalized_name": "I44/M0",
+          "parsed_pins": {
+            "d": "C",
+            "g": "D",
+            "s": "VDD",
+            "b": "VDD"
+          }
+        },
+        {
+          "source_instance_path": [
+            "I44",
+            "M1"
+          ],
+          "normalized_name": "I44/M1",
+          "parsed_pins": {
+            "d": "C",
+            "g": "net010",
+            "s": "VDD",
+            "b": "VDD"
+          }
+        },
+        {
+          "source_instance_path": [
+            "I45",
+            "M2"
+          ],
+          "normalized_name": "I45/M2",
+          "parsed_pins": {
+            "d": "D",
+            "g": "C",
+            "s": "I45/net16",
+            "b": "0"
+          }
+        },
+        {
+          "source_instance_path": [
+            "I45",
+            "M3"
+          ],
+          "normalized_name": "I45/M3",
+          "parsed_pins": {
+            "d": "I45/net16",
+            "g": "net012",
+            "s": "0",
+            "b": "0"
+          }
+        },
+        {
+          "source_instance_path": [
+            "I45",
+            "M0"
+          ],
+          "normalized_name": "I45/M0",
+          "parsed_pins": {
+            "d": "D",
+            "g": "C",
+            "s": "VDD",
+            "b": "VDD"
+          }
+        },
+        {
+          "source_instance_path": [
+            "I45",
+            "M1"
+          ],
+          "normalized_name": "I45/M1",
+          "parsed_pins": {
+            "d": "D",
+            "g": "net012",
+            "s": "VDD",
+            "b": "VDD"
+          }
+        }
+      ],
+      "source_nets": [
+        {
+          "scope": "NOR",
+          "source_name": "VOUT",
+          "normalized_source_name": "VOUT"
+        },
+        {
+          "scope": "NOR",
+          "source_name": "VIN1",
+          "normalized_source_name": "VIN1"
+        },
+        {
+          "scope": "NOR",
+          "source_name": "GND",
+          "normalized_source_name": "GND"
+        },
+        {
+          "scope": "NOR",
+          "source_name": "GND",
+          "normalized_source_name": "GND"
+        },
+        {
+          "scope": "NOR",
+          "source_name": "VOUT",
+          "normalized_source_name": "VOUT"
+        },
+        {
+          "scope": "NOR",
+          "source_name": "VIN2",
+          "normalized_source_name": "VIN2"
+        },
+        {
+          "scope": "NOR",
+          "source_name": "GND",
+          "normalized_source_name": "GND"
+        },
+        {
+          "scope": "NOR",
+          "source_name": "GND",
+          "normalized_source_name": "GND"
+        },
+        {
+          "scope": "NOR",
+          "source_name": "VOUT",
+          "normalized_source_name": "VOUT"
+        },
+        {
+          "scope": "NOR",
+          "source_name": "VIN1",
+          "normalized_source_name": "VIN1"
+        },
+        {
+          "scope": "NOR",
+          "source_name": "net14",
+          "normalized_source_name": "net14"
+        },
+        {
+          "scope": "NOR",
+          "source_name": "VDD",
+          "normalized_source_name": "VDD"
+        },
+        {
+          "scope": "NOR",
+          "source_name": "net14",
+          "normalized_source_name": "net14"
+        },
+        {
+          "scope": "NOR",
+          "source_name": "VIN2",
+          "normalized_source_name": "VIN2"
+        },
+        {
+          "scope": "NOR",
+          "source_name": "VDD",
+          "normalized_source_name": "VDD"
+        },
+        {
+          "scope": "NOR",
+          "source_name": "VDD",
+          "normalized_source_name": "VDD"
+        },
+        {
+          "scope": "INV1x",
+          "source_name": "VOUT",
+          "normalized_source_name": "VOUT"
+        },
+        {
+          "scope": "INV1x",
+          "source_name": "VIN",
+          "normalized_source_name": "VIN"
+        },
+        {
+          "scope": "INV1x",
+          "source_name": "GND",
+          "normalized_source_name": "GND"
+        },
+        {
+          "scope": "INV1x",
+          "source_name": "GND",
+          "normalized_source_name": "GND"
+        },
+        {
+          "scope": "INV1x",
+          "source_name": "VOUT",
+          "normalized_source_name": "VOUT"
+        },
+        {
+          "scope": "INV1x",
+          "source_name": "VIN",
+          "normalized_source_name": "VIN"
+        },
+        {
+          "scope": "INV1x",
+          "source_name": "VDD",
+          "normalized_source_name": "VDD"
+        },
+        {
+          "scope": "INV1x",
+          "source_name": "VDD",
+          "normalized_source_name": "VDD"
+        },
+        {
+          "scope": "INV_L2x",
+          "source_name": "VOUT",
+          "normalized_source_name": "VOUT"
+        },
+        {
+          "scope": "INV_L2x",
+          "source_name": "VIN",
+          "normalized_source_name": "VIN"
+        },
+        {
+          "scope": "INV_L2x",
+          "source_name": "GND",
+          "normalized_source_name": "GND"
+        },
+        {
+          "scope": "INV_L2x",
+          "source_name": "GND",
+          "normalized_source_name": "GND"
+        },
+        {
+          "scope": "INV_L2x",
+          "source_name": "VOUT",
+          "normalized_source_name": "VOUT"
+        },
+        {
+          "scope": "INV_L2x",
+          "source_name": "VIN",
+          "normalized_source_name": "VIN"
+        },
+        {
+          "scope": "INV_L2x",
+          "source_name": "VDD",
+          "normalized_source_name": "VDD"
+        },
+        {
+          "scope": "INV_L2x",
+          "source_name": "VDD",
+          "normalized_source_name": "VDD"
+        },
+        {
+          "scope": "NAND",
+          "source_name": "VOUT",
+          "normalized_source_name": "VOUT"
+        },
+        {
+          "scope": "NAND",
+          "source_name": "VIN1",
+          "normalized_source_name": "VIN1"
+        },
+        {
+          "scope": "NAND",
+          "source_name": "net16",
+          "normalized_source_name": "net16"
+        },
+        {
+          "scope": "NAND",
+          "source_name": "GND",
+          "normalized_source_name": "GND"
+        },
+        {
+          "scope": "NAND",
+          "source_name": "net16",
+          "normalized_source_name": "net16"
+        },
+        {
+          "scope": "NAND",
+          "source_name": "VIN2",
+          "normalized_source_name": "VIN2"
+        },
+        {
+          "scope": "NAND",
+          "source_name": "GND",
+          "normalized_source_name": "GND"
+        },
+        {
+          "scope": "NAND",
+          "source_name": "GND",
+          "normalized_source_name": "GND"
+        },
+        {
+          "scope": "NAND",
+          "source_name": "VOUT",
+          "normalized_source_name": "VOUT"
+        },
+        {
+          "scope": "NAND",
+          "source_name": "VIN1",
+          "normalized_source_name": "VIN1"
+        },
+        {
+          "scope": "NAND",
+          "source_name": "VDD",
+          "normalized_source_name": "VDD"
+        },
+        {
+          "scope": "NAND",
+          "source_name": "VDD",
+          "normalized_source_name": "VDD"
+        },
+        {
+          "scope": "NAND",
+          "source_name": "VOUT",
+          "normalized_source_name": "VOUT"
+        },
+        {
+          "scope": "NAND",
+          "source_name": "VIN2",
+          "normalized_source_name": "VIN2"
+        },
+        {
+          "scope": "NAND",
+          "source_name": "VDD",
+          "normalized_source_name": "VDD"
+        },
+        {
+          "scope": "NAND",
+          "source_name": "VDD",
+          "normalized_source_name": "VDD"
+        },
+        {
+          "scope": null,
+          "source_name": "GND",
+          "normalized_source_name": "GND"
+        },
+        {
+          "scope": null,
+          "source_name": "VDD",
+          "normalized_source_name": "VDD"
+        },
+        {
+          "scope": null,
+          "source_name": "net06",
+          "normalized_source_name": "net06"
+        },
+        {
+          "scope": null,
+          "source_name": "CLK",
+          "normalized_source_name": "CLK"
+        },
+        {
+          "scope": null,
+          "source_name": "A",
+          "normalized_source_name": "A"
+        },
+        {
+          "scope": null,
+          "source_name": "GND",
+          "normalized_source_name": "GND"
+        },
+        {
+          "scope": null,
+          "source_name": "VDD",
+          "normalized_source_name": "VDD"
+        },
+        {
+          "scope": null,
+          "source_name": "net011",
+          "normalized_source_name": "net011"
+        },
+        {
+          "scope": null,
+          "source_name": "net010",
+          "normalized_source_name": "net010"
+        },
+        {
+          "scope": null,
+          "source_name": "B",
+          "normalized_source_name": "B"
+        },
+        {
+          "scope": null,
+          "source_name": "GND",
+          "normalized_source_name": "GND"
+        },
+        {
+          "scope": null,
+          "source_name": "VDD",
+          "normalized_source_name": "VDD"
+        },
+        {
+          "scope": null,
+          "source_name": "CLK",
+          "normalized_source_name": "CLK"
+        },
+        {
+          "scope": null,
+          "source_name": "net010",
+          "normalized_source_name": "net010"
+        },
+        {
+          "scope": null,
+          "source_name": "GND",
+          "normalized_source_name": "GND"
+        },
+        {
+          "scope": null,
+          "source_name": "VDD",
+          "normalized_source_name": "VDD"
+        },
+        {
+          "scope": null,
+          "source_name": "net010",
+          "normalized_source_name": "net010"
+        },
+        {
+          "scope": null,
+          "source_name": "net012",
+          "normalized_source_name": "net012"
+        },
+        {
+          "scope": null,
+          "source_name": "GND",
+          "normalized_source_name": "GND"
+        },
+        {
+          "scope": null,
+          "source_name": "VDD",
+          "normalized_source_name": "VDD"
+        },
+        {
+          "scope": null,
+          "source_name": "net09",
+          "normalized_source_name": "net09"
+        },
+        {
+          "scope": null,
+          "source_name": "net011",
+          "normalized_source_name": "net011"
+        },
+        {
+          "scope": null,
+          "source_name": "GND",
+          "normalized_source_name": "GND"
+        },
+        {
+          "scope": null,
+          "source_name": "VDD",
+          "normalized_source_name": "VDD"
+        },
+        {
+          "scope": null,
+          "source_name": "B",
+          "normalized_source_name": "B"
+        },
+        {
+          "scope": null,
+          "source_name": "net08",
+          "normalized_source_name": "net08"
+        },
+        {
+          "scope": null,
+          "source_name": "GND",
+          "normalized_source_name": "GND"
+        },
+        {
+          "scope": null,
+          "source_name": "VDD",
+          "normalized_source_name": "VDD"
+        },
+        {
+          "scope": null,
+          "source_name": "net08",
+          "normalized_source_name": "net08"
+        },
+        {
+          "scope": null,
+          "source_name": "net06",
+          "normalized_source_name": "net06"
+        },
+        {
+          "scope": null,
+          "source_name": "GND",
+          "normalized_source_name": "GND"
+        },
+        {
+          "scope": null,
+          "source_name": "VDD",
+          "normalized_source_name": "VDD"
+        },
+        {
+          "scope": null,
+          "source_name": "A",
+          "normalized_source_name": "A"
+        },
+        {
+          "scope": null,
+          "source_name": "net09",
+          "normalized_source_name": "net09"
+        },
+        {
+          "scope": null,
+          "source_name": "GND",
+          "normalized_source_name": "GND"
+        },
+        {
+          "scope": null,
+          "source_name": "VDD",
+          "normalized_source_name": "VDD"
+        },
+        {
+          "scope": null,
+          "source_name": "D",
+          "normalized_source_name": "D"
+        },
+        {
+          "scope": null,
+          "source_name": "net010",
+          "normalized_source_name": "net010"
+        },
+        {
+          "scope": null,
+          "source_name": "C",
+          "normalized_source_name": "C"
+        },
+        {
+          "scope": null,
+          "source_name": "GND",
+          "normalized_source_name": "GND"
+        },
+        {
+          "scope": null,
+          "source_name": "VDD",
+          "normalized_source_name": "VDD"
+        },
+        {
+          "scope": null,
+          "source_name": "C",
+          "normalized_source_name": "C"
+        },
+        {
+          "scope": null,
+          "source_name": "net012",
+          "normalized_source_name": "net012"
+        },
+        {
+          "scope": null,
+          "source_name": "D",
+          "normalized_source_name": "D"
+        }
+      ],
+      "normalized_nets": [
+        "0",
+        "A",
+        "B",
+        "C",
+        "CLK",
+        "D",
+        "I1/net14",
+        "I36/net14",
+        "I44/net16",
+        "I45/net16",
+        "VDD",
+        "net010",
+        "net011",
+        "net012",
+        "net06",
+        "net08",
+        "net09"
+      ],
+      "note": "Adapter preserves source spelling in normalized text. Flattened instance paths, parsed pin nets and net-origin classification record parser canonicalization separately.",
+      "net_origin": {
+        "A": "user",
+        "net06": "user",
+        "0": "user",
+        "CLK": "user",
+        "I36/net14": "hier",
+        "VDD": "user",
+        "B": "user",
+        "net011": "user",
+        "net010": "user",
+        "I1/net14": "hier",
+        "net012": "user",
+        "net09": "user",
+        "net08": "user",
+        "C": "user",
+        "D": "user",
+        "I44/net16": "hier",
+        "I45/net16": "hier"
+      }
+    }
+  },
+  "required_profile": "saved_structure_and_native_fidelity",
+  "pipeline_status": "passed",
+  "generation": {
+    "status": "passed",
+    "method": "rules",
+    "seed": 0,
+    "target": 24,
+    "n_unique": 24,
+    "budget_status": "target_reached",
+    "selected_idx": 13,
+    "direction_mirrored": false,
+    "direction_ok": true
+  },
+  "saved_structure": {
+    "status": "passed",
+    "certificate": true,
+    "reverified": true,
+    "visible_full": true,
+    "issues": []
+  },
+  "presentation": {
+    "status": "passed",
+    "reverified": true,
+    "visible_full": true,
+    "node_names": {
+      "placed": {
+        "I1/net14": "netname_0",
+        "I36/net14": "netname_1",
+        "I44/net16": "netname_2",
+        "I45/net16": "netname_3"
+      },
+      "unplaced": [],
+      "skipped_named": 13
+    },
+    "png_size": [
+      2200,
+      2719
+    ]
+  },
+  "official_reference": {
+    "status": "unresolved",
+    "scope": "hierarchical gate-level clock generator, not transistor-level GT",
+    "full_pin_verified": false,
+    "acceptance_status": "provisional",
+    "audit": "/workspace/Netlist2Schematic/data/align_pairs/pair_check.json"
+  },
+  "native_extraction": {
+    "native": {
+      "status": "passed",
+      "supported": true,
+      "blockers": [],
+      "bundle": "/workspace/n2s-cloud/round5/final-evidence-v2/cdb_lfa_non_overlapping_clock_generator/native/bundle",
+      "netlist": "/workspace/n2s-cloud/round5/final-evidence-v2/cdb_lfa_non_overlapping_clock_generator/native/xschem_actual.sp",
+      "provenance": "actual_xschem_netlister_from_saved_native_files"
+    },
+    "legacy_graph": {
+      "status": "passed",
+      "exact_attr": true,
+      "issues": [],
+      "policy": "existing graph electrical equivalence, including permitted terminal symmetries"
+    },
+    "structure": {
+      "status": "passed",
+      "exact_attr": true,
+      "policy": "legacy_graph AND named ordered pin/complete attribute fidelity",
+      "issues": []
+    },
+    "name_bound": {
+      "ok": true,
+      "issues": [],
+      "n_devices": 28,
+      "unresolved_params": 112,
+      "n_named_in_xschem": 28,
+      "status": "passed"
+    },
+    "ports": {
+      "status": "not_declared",
+      "expected": null,
+      "actual": [
+        "CLK"
+      ],
+      "policy": "source whole deck has no declared formal interface; N/A, not a pass"
+    },
+    "pin_fidelity": {
+      "status": "passed",
+      "pins_status": "passed",
+      "attributes_status": "passed",
+      "policy": "named device identities; every ordered pin role and complete canonical electrical attributes; no terminal permutation",
+      "devices_compared": 28,
+      "pins_compared": 112,
+      "issues": []
+    },
+    "inferred_native_boundary": {
+      "status": "passed",
+      "expected": [
+        "CLK"
+      ],
+      "actual": [
+        "CLK"
+      ],
+      "unknown_source_nets": [],
+      "drawing": "/workspace/n2s-cloud/round5/final-evidence-v2/cdb_lfa_non_overlapping_clock_generator/schematic.drawio",
+      "provenance": "actual_saved_drawio_read_in_this_call",
+      "policy": "actual typed-terminal export boundary and order; every terminal names a source-existing net"
+    }
+  },
+  "simulation": {
+    "status": "not_simulatable",
+    "supported": false,
+    "blockers": [
+      "explicit_models_and_testbench_required"
+    ],
+    "analyses": [],
+    "pdk_signoff": false
+  },
+  "artifacts": {
+    "selected_drawio": "/workspace/n2s-cloud/round5/run-01/cdb_lfa_non_overlapping_clock_generator/selected.drawio",
+    "search": "/workspace/n2s-cloud/round5/run-01/cdb_lfa_non_overlapping_clock_generator/search.json",
+    "drawio": "/workspace/n2s-cloud/round5/final-evidence-v2/cdb_lfa_non_overlapping_clock_generator/schematic.drawio",
+    "svg": "/workspace/n2s-cloud/round5/final-evidence-v2/cdb_lfa_non_overlapping_clock_generator/schematic.svg",
+    "png": "/workspace/n2s-cloud/round5/final-evidence-v2/cdb_lfa_non_overlapping_clock_generator/schematic.png",
+    "native_report": "/workspace/n2s-cloud/round5/final-evidence-v2/cdb_lfa_non_overlapping_clock_generator/native/report.json"
+  },
+  "wall_seconds": 186.146,
+  "revalidation": {
+    "source_run": "/workspace/n2s-cloud/round5/run-01/RUN_MANIFEST.json",
+    "code_commit": "e1d5f405eb7dc749cd0a98811e9f0ba0a89b62d8",
+    "search_repeated": false,
+    "meaning": "fresh checks of the chosen actual saved artifact",
+    "png_size": [
+      2200,
+      2719
+    ],
+    "saved_verified": true,
+    "certificate": true,
+    "visible_full": true
+  }
+}

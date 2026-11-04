@@ -1,0 +1,614 @@
+{
+  "trace": [
+    {
+      "source": "/workspace/Netlist2Schematic/data/align_pairs/cdb_wl_adder/adder.sp",
+      "source_lines": [
+        1
+      ],
+      "raw": "",
+      "code": "",
+      "tokens": [],
+      "scope": null,
+      "keyword": "",
+      "block": "blank",
+      "disposition": "excluded_by_scope",
+      "normalized": null,
+      "reason": "outside selected DUT and its definition/parameter context",
+      "transformations": []
+    },
+    {
+      "source": "/workspace/Netlist2Schematic/data/align_pairs/cdb_wl_adder/adder.sp",
+      "source_lines": [
+        2
+      ],
+      "raw": "subckt adder vin vout vbn vbp vps vgnd",
+      "code": "subckt adder vin vout vbn vbp vps vgnd",
+      "tokens": [
+        "subckt",
+        "adder",
+        "vin",
+        "vout",
+        "vbn",
+        "vbp",
+        "vps",
+        "vgnd"
+      ],
+      "scope": "adder",
+      "keyword": ".subckt",
+      "block": null,
+      "disposition": "included",
+      "normalized": ".subckt adder vin vout vbn vbp vps vgnd",
+      "transformations": [
+        "declaration_to_spice"
+      ],
+      "normalized_line": 1,
+      "original_fields": null
+    },
+    {
+      "source": "/workspace/Netlist2Schematic/data/align_pairs/cdb_wl_adder/adder.sp",
+      "source_lines": [
+        3
+      ],
+      "raw": "MN0 vout n1 n2 vgnd nmos l=0.014u nfin=12 nf=3",
+      "code": "MN0 vout n1 n2 vgnd nmos l=0.014u nfin=12 nf=3",
+      "tokens": [
+        "MN0",
+        "vout",
+        "n1",
+        "n2",
+        "vgnd",
+        "nmos",
+        "l=0.014u",
+        "nfin=12",
+        "nf=3"
+      ],
+      "scope": "adder",
+      "keyword": "mn0",
+      "block": null,
+      "disposition": "included",
+      "normalized": "MN0 vout n1 n2 vgnd nmos l=0.014u nfin=12 nf=3",
+      "transformations": [],
+      "normalized_line": 2,
+      "original_fields": {
+        "name": "MN0",
+        "nodes": [
+          "vout",
+          "n1",
+          "n2",
+          "vgnd"
+        ],
+        "master": "nmos",
+        "parameters": [
+          "l=0.014u",
+          "nfin=12",
+          "nf=3"
+        ],
+        "parenthesized": false,
+        "scope": "adder",
+        "source_lines": [
+          3
+        ]
+      }
+    },
+    {
+      "source": "/workspace/Netlist2Schematic/data/align_pairs/cdb_wl_adder/adder.sp",
+      "source_lines": [
+        4
+      ],
+      "raw": "MN1 n2 n1 vgnd vgnd nmos l=0.014u nfin=12 nf=3",
+      "code": "MN1 n2 n1 vgnd vgnd nmos l=0.014u nfin=12 nf=3",
+      "tokens": [
+        "MN1",
+        "n2",
+        "n1",
+        "vgnd",
+        "vgnd",
+        "nmos",
+        "l=0.014u",
+        "nfin=12",
+        "nf=3"
+      ],
+      "scope": "adder",
+      "keyword": "mn1",
+      "block": null,
+      "disposition": "included",
+      "normalized": "MN1 n2 n1 vgnd vgnd nmos l=0.014u nfin=12 nf=3",
+      "transformations": [],
+      "normalized_line": 3,
+      "original_fields": {
+        "name": "MN1",
+        "nodes": [
+          "n2",
+          "n1",
+          "vgnd",
+          "vgnd"
+        ],
+        "master": "nmos",
+        "parameters": [
+          "l=0.014u",
+          "nfin=12",
+          "nf=3"
+        ],
+        "parenthesized": false,
+        "scope": "adder",
+        "source_lines": [
+          4
+        ]
+      }
+    },
+    {
+      "source": "/workspace/Netlist2Schematic/data/align_pairs/cdb_wl_adder/adder.sp",
+      "source_lines": [
+        5
+      ],
+      "raw": "MP0 vout n3 n4 vps pmos l=0.014u nfin=12 nf=3",
+      "code": "MP0 vout n3 n4 vps pmos l=0.014u nfin=12 nf=3",
+      "tokens": [
+        "MP0",
+        "vout",
+        "n3",
+        "n4",
+        "vps",
+        "pmos",
+        "l=0.014u",
+        "nfin=12",
+        "nf=3"
+      ],
+      "scope": "adder",
+      "keyword": "mp0",
+      "block": null,
+      "disposition": "included",
+      "normalized": "MP0 vout n3 n4 vps pmos l=0.014u nfin=12 nf=3",
+      "transformations": [],
+      "normalized_line": 4,
+      "original_fields": {
+        "name": "MP0",
+        "nodes": [
+          "vout",
+          "n3",
+          "n4",
+          "vps"
+        ],
+        "master": "pmos",
+        "parameters": [
+          "l=0.014u",
+          "nfin=12",
+          "nf=3"
+        ],
+        "parenthesized": false,
+        "scope": "adder",
+        "source_lines": [
+          5
+        ]
+      }
+    },
+    {
+      "source": "/workspace/Netlist2Schematic/data/align_pairs/cdb_wl_adder/adder.sp",
+      "source_lines": [
+        6
+      ],
+      "raw": "MP1 n4 n3 vps vps pmos l=0.014u nfin=12 nf=3",
+      "code": "MP1 n4 n3 vps vps pmos l=0.014u nfin=12 nf=3",
+      "tokens": [
+        "MP1",
+        "n4",
+        "n3",
+        "vps",
+        "vps",
+        "pmos",
+        "l=0.014u",
+        "nfin=12",
+        "nf=3"
+      ],
+      "scope": "adder",
+      "keyword": "mp1",
+      "block": null,
+      "disposition": "included",
+      "normalized": "MP1 n4 n3 vps vps pmos l=0.014u nfin=12 nf=3",
+      "transformations": [],
+      "normalized_line": 5,
+      "original_fields": {
+        "name": "MP1",
+        "nodes": [
+          "n4",
+          "n3",
+          "vps",
+          "vps"
+        ],
+        "master": "pmos",
+        "parameters": [
+          "l=0.014u",
+          "nfin=12",
+          "nf=3"
+        ],
+        "parenthesized": false,
+        "scope": "adder",
+        "source_lines": [
+          6
+        ]
+      }
+    },
+    {
+      "source": "/workspace/Netlist2Schematic/data/align_pairs/cdb_wl_adder/adder.sp",
+      "source_lines": [
+        7
+      ],
+      "raw": "R0 vbn n1 resistor r=20000",
+      "code": "R0 vbn n1 resistor r=20000",
+      "tokens": [
+        "R0",
+        "vbn",
+        "n1",
+        "resistor",
+        "r=20000"
+      ],
+      "scope": "adder",
+      "keyword": "r0",
+      "block": null,
+      "disposition": "included",
+      "normalized": "R0 vbn n1 resistor r=20000",
+      "transformations": [],
+      "normalized_line": 6,
+      "original_fields": {
+        "name": "R0",
+        "nodes": [
+          "vbn",
+          "n1"
+        ],
+        "master": "resistor",
+        "parameters": [
+          "r=20000"
+        ],
+        "parenthesized": false,
+        "scope": "adder",
+        "source_lines": [
+          7
+        ]
+      }
+    },
+    {
+      "source": "/workspace/Netlist2Schematic/data/align_pairs/cdb_wl_adder/adder.sp",
+      "source_lines": [
+        8
+      ],
+      "raw": "C0 vin n1 capacitor c=48f",
+      "code": "C0 vin n1 capacitor c=48f",
+      "tokens": [
+        "C0",
+        "vin",
+        "n1",
+        "capacitor",
+        "c=48f"
+      ],
+      "scope": "adder",
+      "keyword": "c0",
+      "block": null,
+      "disposition": "included",
+      "normalized": "C0 vin n1 capacitor c=48f",
+      "transformations": [],
+      "normalized_line": 7,
+      "original_fields": {
+        "name": "C0",
+        "nodes": [
+          "vin",
+          "n1"
+        ],
+        "master": "capacitor",
+        "parameters": [
+          "c=48f"
+        ],
+        "parenthesized": false,
+        "scope": "adder",
+        "source_lines": [
+          8
+        ]
+      }
+    },
+    {
+      "source": "/workspace/Netlist2Schematic/data/align_pairs/cdb_wl_adder/adder.sp",
+      "source_lines": [
+        9
+      ],
+      "raw": "R1 vbp n3 resistor r=20000",
+      "code": "R1 vbp n3 resistor r=20000",
+      "tokens": [
+        "R1",
+        "vbp",
+        "n3",
+        "resistor",
+        "r=20000"
+      ],
+      "scope": "adder",
+      "keyword": "r1",
+      "block": null,
+      "disposition": "included",
+      "normalized": "R1 vbp n3 resistor r=20000",
+      "transformations": [],
+      "normalized_line": 8,
+      "original_fields": {
+        "name": "R1",
+        "nodes": [
+          "vbp",
+          "n3"
+        ],
+        "master": "resistor",
+        "parameters": [
+          "r=20000"
+        ],
+        "parenthesized": false,
+        "scope": "adder",
+        "source_lines": [
+          9
+        ]
+      }
+    },
+    {
+      "source": "/workspace/Netlist2Schematic/data/align_pairs/cdb_wl_adder/adder.sp",
+      "source_lines": [
+        10
+      ],
+      "raw": "C1 vin n3 capacitor c=48f",
+      "code": "C1 vin n3 capacitor c=48f",
+      "tokens": [
+        "C1",
+        "vin",
+        "n3",
+        "capacitor",
+        "c=48f"
+      ],
+      "scope": "adder",
+      "keyword": "c1",
+      "block": null,
+      "disposition": "included",
+      "normalized": "C1 vin n3 capacitor c=48f",
+      "transformations": [],
+      "normalized_line": 9,
+      "original_fields": {
+        "name": "C1",
+        "nodes": [
+          "vin",
+          "n3"
+        ],
+        "master": "capacitor",
+        "parameters": [
+          "c=48f"
+        ],
+        "parenthesized": false,
+        "scope": "adder",
+        "source_lines": [
+          10
+        ]
+      }
+    },
+    {
+      "source": "/workspace/Netlist2Schematic/data/align_pairs/cdb_wl_adder/adder.sp",
+      "source_lines": [
+        11
+      ],
+      "raw": "R2 vps vout resistor r=500",
+      "code": "R2 vps vout resistor r=500",
+      "tokens": [
+        "R2",
+        "vps",
+        "vout",
+        "resistor",
+        "r=500"
+      ],
+      "scope": "adder",
+      "keyword": "r2",
+      "block": null,
+      "disposition": "included",
+      "normalized": "R2 vps vout resistor r=500",
+      "transformations": [],
+      "normalized_line": 10,
+      "original_fields": {
+        "name": "R2",
+        "nodes": [
+          "vps",
+          "vout"
+        ],
+        "master": "resistor",
+        "parameters": [
+          "r=500"
+        ],
+        "parenthesized": false,
+        "scope": "adder",
+        "source_lines": [
+          11
+        ]
+      }
+    },
+    {
+      "source": "/workspace/Netlist2Schematic/data/align_pairs/cdb_wl_adder/adder.sp",
+      "source_lines": [
+        12
+      ],
+      "raw": "ends adder",
+      "code": "ends adder",
+      "tokens": [
+        "ends",
+        "adder"
+      ],
+      "scope": "adder",
+      "keyword": ".ends",
+      "block": null,
+      "disposition": "included",
+      "normalized": ".ends adder",
+      "transformations": [
+        "declaration_to_spice"
+      ],
+      "normalized_line": 11,
+      "original_fields": null
+    }
+  ],
+  "context_trace": [],
+  "original_fields": [
+    {
+      "name": "MN0",
+      "nodes": [
+        "vout",
+        "n1",
+        "n2",
+        "vgnd"
+      ],
+      "master": "nmos",
+      "parameters": [
+        "l=0.014u",
+        "nfin=12",
+        "nf=3"
+      ],
+      "parenthesized": false,
+      "scope": "adder",
+      "source_lines": [
+        3
+      ]
+    },
+    {
+      "name": "MN1",
+      "nodes": [
+        "n2",
+        "n1",
+        "vgnd",
+        "vgnd"
+      ],
+      "master": "nmos",
+      "parameters": [
+        "l=0.014u",
+        "nfin=12",
+        "nf=3"
+      ],
+      "parenthesized": false,
+      "scope": "adder",
+      "source_lines": [
+        4
+      ]
+    },
+    {
+      "name": "MP0",
+      "nodes": [
+        "vout",
+        "n3",
+        "n4",
+        "vps"
+      ],
+      "master": "pmos",
+      "parameters": [
+        "l=0.014u",
+        "nfin=12",
+        "nf=3"
+      ],
+      "parenthesized": false,
+      "scope": "adder",
+      "source_lines": [
+        5
+      ]
+    },
+    {
+      "name": "MP1",
+      "nodes": [
+        "n4",
+        "n3",
+        "vps",
+        "vps"
+      ],
+      "master": "pmos",
+      "parameters": [
+        "l=0.014u",
+        "nfin=12",
+        "nf=3"
+      ],
+      "parenthesized": false,
+      "scope": "adder",
+      "source_lines": [
+        6
+      ]
+    },
+    {
+      "name": "R0",
+      "nodes": [
+        "vbn",
+        "n1"
+      ],
+      "master": "resistor",
+      "parameters": [
+        "r=20000"
+      ],
+      "parenthesized": false,
+      "scope": "adder",
+      "source_lines": [
+        7
+      ]
+    },
+    {
+      "name": "C0",
+      "nodes": [
+        "vin",
+        "n1"
+      ],
+      "master": "capacitor",
+      "parameters": [
+        "c=48f"
+      ],
+      "parenthesized": false,
+      "scope": "adder",
+      "source_lines": [
+        8
+      ]
+    },
+    {
+      "name": "R1",
+      "nodes": [
+        "vbp",
+        "n3"
+      ],
+      "master": "resistor",
+      "parameters": [
+        "r=20000"
+      ],
+      "parenthesized": false,
+      "scope": "adder",
+      "source_lines": [
+        9
+      ]
+    },
+    {
+      "name": "C1",
+      "nodes": [
+        "vin",
+        "n3"
+      ],
+      "master": "capacitor",
+      "parameters": [
+        "c=48f"
+      ],
+      "parenthesized": false,
+      "scope": "adder",
+      "source_lines": [
+        10
+      ]
+    },
+    {
+      "name": "R2",
+      "nodes": [
+        "vps",
+        "vout"
+      ],
+      "master": "resistor",
+      "parameters": [
+        "r=500"
+      ],
+      "parenthesized": false,
+      "scope": "adder",
+      "source_lines": [
+        11
+      ]
+    }
+  ],
+  "case_collisions": [],
+  "semantic_blockers": [],
+  "source_dialect": "spectre_or_mixed",
+  "requires_registry": false,
+  "selected_definitions": [
+    "adder"
+  ]
+}

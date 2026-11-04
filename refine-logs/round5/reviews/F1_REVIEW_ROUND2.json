@@ -1,0 +1,45 @@
+{
+  "review": "F1 targeted follow-up after F1-R1 remediation",
+  "round": 2,
+  "actual_model": "gpt-6.1-sol",
+  "review_independence": "same-family",
+  "acceptance_status": "provisional",
+  "verdict": "pass",
+  "scope": "Current F1 diff in simcheck.py/reverify.py, added contract tests, original finite partial-transient failure, and optional evidence_dir. This is a bounded same-family code review, not a universal defect-free or PDK assertion.",
+  "findings": [],
+  "unresolved_issues": [],
+  "resolved_findings": [
+    {
+      "id": "F1-R1",
+      "status": "resolved",
+      "independent_evidence": "Re-ran the original sqrt(50n-time) deck against itself and its after-60ns mutation, with tran-only and the default op/ac/tran request. Every failed run retained 88 finite transient points ending at 4.999999999999209e-08 with process returncode 0, but now returns agree=False, compared=0 and explicit simulator errors. Independently also ran a behavioral-feedback abort without a sqrt domain error; doAnalyses/aborted diagnostics reject that path. A complete resistor-divider control returns agree=True, compared=511 and reaches 1e-07.",
+      "artifacts": "/workspace/n2s-cloud/F1_REVIEW_ROUND2_j0bzzr4x/results.json"
+    }
+  ],
+  "independently_read": [
+    "git diff -- src/n2s/simcheck.py src/n2s/reverify.py",
+    "/workspace/Netlist2Schematic/tests/round5/test_simcheck_contract.py",
+    "/workspace/Netlist2Schematic/implement-stage/ASSUMPTIONS.md (including A-020/A-021)",
+    "/workspace/n2s-cloud/f1-completion-dtb_jhan/results.json",
+    "/workspace/n2s-cloud/f1-simcheck-completion.xml"
+  ],
+  "validation": [
+    {
+      "command": "source /workspace/n2s-cloud/env.sh; source /workspace/n2s-cloud/eda-env.sh; python -m pytest -q tests/round5/test_simcheck_contract.py tests/round3/test_EDA_simcheck.py tests/round3/test_EDA_reverify.py --junitxml=/workspace/n2s-cloud/F1_REVIEW_ROUND2_tests.xml",
+      "result": "78 passed in 5.25s; zero skipped",
+      "artifact": "/workspace/n2s-cloud/F1_REVIEW_ROUND2_tests.xml"
+    },
+    {
+      "description": "Fresh real-ngspice reruns of original identical/mutated partial transient, default analysis request, a second mid-transient abort, and successful complete divider; actual decks/logs/raw/process status independently retained and read back.",
+      "artifact_directory": "/workspace/n2s-cloud/F1_REVIEW_ROUND2_j0bzzr4x"
+    }
+  ],
+  "assessment": [
+    "The fix independently rejects explicit simulator failure diagnostics and validates finite, strictly increasing time/frequency coordinates over the requested fixed interval, so a correct raw plot name alone is no longer treated as completion.",
+    "The actual listing-only and source-to-xschem success paths still pass the focused suite.",
+    "A-020 declares completion and coordinate tolerance semantics; A-021 declares evidence_dir's empty-directory and retained-output contract. The implementation and tests agree with these assumptions in the reviewed paths.",
+    "Optional evidence preservation retains actual source/other deck.cir, stdout.log, stderr.log, process.json and raw outputs on the real success/failure paths exercised. The focused tests also exercise nonzero process and timeout evidence.",
+    "Original /workspace/n2s-cloud/F1_REVIEW.json remains unchanged as the round-one changes_requested record."
+  ],
+  "source_files_modified": false
+}

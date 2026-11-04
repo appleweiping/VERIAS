@@ -1,0 +1,77 @@
+{
+  "id": "cdb_pm_charge_pump",
+  "source_preparation": {
+    "schema": 1,
+    "id": "cdb_pm_charge_pump",
+    "source_file": "Netlist",
+    "top": null,
+    "scope": "whole_deck",
+    "reference_image": "Schematic.PNG",
+    "reference_page": 1,
+    "auxiliary_images": [],
+    "official_match_status": "unreviewed",
+    "official_match_notes": [],
+    "source_path": "/workspace/Netlist2Schematic/data/align_pairs/cdb_pm_charge_pump/Netlist",
+    "source_sha256": "8320abfea2feb2574c29c19a07ddbf72083c73025f79c512ad67f5670bad0dc7",
+    "source_relative_path": "cdb_pm_charge_pump/Netlist",
+    "normalized_path": "/workspace/n2s-cloud/round5/final-inputs/cdb_pm_charge_pump.sp",
+    "trace_path": "/workspace/n2s-cloud/round5/final-inputs/cdb_pm_charge_pump.trace.json",
+    "registry": "align_bare_mos_4pin_v1",
+    "input_status": "blocked",
+    "blocked_reason": "7 problem(s) flattening cdb_pm_charge_pump:\n  /workspace/n2s-cloud/round5/final-inputs/cdb_pm_charge_pump.sp:59: C3: subckt 'mimcap' is not defined (flatten; allow_blackbox=True keeps it as a black box)\n  /workspace/n2s-cloud/round5/final-inputs/cdb_pm_charge_pump.sp:60: C1: subckt 'mimcap' is not defined (flatten; allow_blackbox=True keeps it as a black box)\n  /workspace/n2s-cloud/round5/final-inputs/cdb_pm_charge_pump.sp:61: C4: subckt 'mimcap' is not defined (flatten; allow_blackbox=True keeps it as a black box)\n  /workspace/n2s-cloud/round5/final-inputs/cdb_pm_charge_pump.sp:62: C5: subckt 'mimcap' is not defined (flatten; allow_blackbox=True keeps it as a black box)\n  /workspace/n2s-cloud/round5/final-inputs/cdb_pm_charge_pump.sp:63: C0: subckt 'mimcap' is not defined (flatten; allow_blackbox=True keeps it as a black box)\n  /workspace/n2s-cloud/round5/final-inputs/cdb_pm_charge_pump.sp:67: M4: subckt 'pch_hvt' is not defined (flatten; allow_blackbox=True keeps it as a black box)\n  /workspace/n2s-cloud/round5/final-inputs/cdb_pm_charge_pump.sp:68: M9: subckt 'nch_hvt' is not defined (flatten; allow_blackbox=True keeps it as a black box)",
+    "simulation_ready": false,
+    "simulation_limitation": "Structural preparation only; no model/testbench/numerical validation performed.",
+    "parameter_authority": "source_symbolic_or_literal",
+    "images": [
+      {
+        "file": "Schematic.PNG",
+        "source": "CircuitsDatabase/Sized_Netlists/Power_management/Charge_pump/Schematic.PNG",
+        "blob": "aff9c6574fed029174b39798b8d22f2fa400fc7f",
+        "sha256": "b0f0abbfc19e65e0c20e51d62ce5aa04199f2b710513aff2a1866fbd8d00e132"
+      }
+    ],
+    "path_portability": "source_relative_path is relative to the pair dataset; normalized_path/trace_path/source_path are runtime-local generated locations. Rerun prepare_align_review on each checkout/host.",
+    "primitive_canonicalization": "Existing strict parser canonicalizes bare Spectre nmos/pmos keyword masters into device kind; Device.model may therefore be None. Literal masters remain in normalized source and trace.original_fields. Custom named models are never substituted by this adapter and must remain explicit or block parsing.",
+    "requires_registry": false,
+    "source_dialect": "spectre_or_mixed",
+    "selected_definitions": [
+      "NAND",
+      "INV1x",
+      "NOR"
+    ],
+    "excluded_statement_count": 0,
+    "blocker_class": "strict_parser_or_unknown_primitive"
+  },
+  "required_profile": "saved_structure_and_native_fidelity",
+  "pipeline_status": "blocked",
+  "generation": {
+    "status": "blocked",
+    "reason": "7 problem(s) flattening cdb_pm_charge_pump:\n  /workspace/n2s-cloud/round5/input-preparation/normalized/cdb_pm_charge_pump.sp:59: C3: subckt 'mimcap' is not defined (flatten; allow_blackbox=True keeps it as a black box)\n  /workspace/n2s-cloud/round5/input-preparation/normalized/cdb_pm_charge_pump.sp:60: C1: subckt 'mimcap' is not defined (flatten; allow_blackbox=True keeps it as a black box)\n  /workspace/n2s-cloud/round5/input-preparation/normalized/cdb_pm_charge_pump.sp:61: C4: subckt 'mimcap' is not defined (flatten; allow_blackbox=True keeps it as a black box)\n  /workspace/n2s-cloud/round5/input-preparation/normalized/cdb_pm_charge_pump.sp:62: C5: subckt 'mimcap' is not defined (flatten; allow_blackbox=True keeps it as a black box)\n  /workspace/n2s-cloud/round5/input-preparation/normalized/cdb_pm_charge_pump.sp:63: C0: subckt 'mimcap' is not defined (flatten; allow_blackbox=True keeps it as a black box)\n  /workspace/n2s-cloud/round5/input-preparation/normalized/cdb_pm_charge_pump.sp:67: M4: subckt 'pch_hvt' is not defined (flatten; allow_blackbox=True keeps it as a black box)\n  /workspace/n2s-cloud/round5/input-preparation/normalized/cdb_pm_charge_pump.sp:68: M9: subckt 'nch_hvt' is not defined (flatten; allow_blackbox=True keeps it as a black box)"
+  },
+  "saved_structure": {
+    "status": "not_run"
+  },
+  "presentation": {
+    "status": "not_run"
+  },
+  "official_reference": {
+    "status": "unresolved",
+    "scope": "charge-pump core including logic gates and capacitors",
+    "full_pin_verified": false,
+    "acceptance_status": "provisional",
+    "audit": "/workspace/Netlist2Schematic/data/align_pairs/pair_check.json"
+  },
+  "native_extraction": {
+    "status": "not_run"
+  },
+  "simulation": {
+    "status": "not_run"
+  },
+  "artifacts": {},
+  "revalidation": {
+    "source_run": "/workspace/n2s-cloud/round5/run-01/RUN_MANIFEST.json",
+    "code_commit": "e1d5f405eb7dc749cd0a98811e9f0ba0a89b62d8",
+    "search_repeated": false,
+    "meaning": "fresh checks of the chosen actual saved artifact"
+  }
+}

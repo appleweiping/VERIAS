@@ -1,0 +1,641 @@
+{
+  "trace": [
+    {
+      "source": "/workspace/Netlist2Schematic/data/align_pairs/cdb_pm_sc_dc_dc_converter_3_1/sc_dc_dc_conv_schematic.sp",
+      "source_lines": [
+        1
+      ],
+      "raw": ".subckt sc_dc_dc_converter phi1 phi2 phi2_bar vout vin vss vdd",
+      "code": ".subckt sc_dc_dc_converter phi1 phi2 phi2_bar vout vin vss vdd",
+      "tokens": [
+        ".subckt",
+        "sc_dc_dc_converter",
+        "phi1",
+        "phi2",
+        "phi2_bar",
+        "vout",
+        "vin",
+        "vss",
+        "vdd"
+      ],
+      "scope": "sc_dc_dc_converter",
+      "keyword": ".subckt",
+      "block": null,
+      "disposition": "included",
+      "normalized": ".subckt sc_dc_dc_converter phi1 phi2 phi2_bar vout vin vss vdd",
+      "transformations": [],
+      "normalized_line": 1,
+      "original_fields": null
+    },
+    {
+      "source": "/workspace/Netlist2Schematic/data/align_pairs/cdb_pm_sc_dc_dc_converter_3_1/sc_dc_dc_conv_schematic.sp",
+      "source_lines": [
+        2
+      ],
+      "raw": "xp5 net2 phi2 vout vdd pmos m=1 l=14e-9 nfin=40 nf=10",
+      "code": "xp5 net2 phi2 vout vdd pmos m=1 l=14e-9 nfin=40 nf=10",
+      "tokens": [
+        "xp5",
+        "net2",
+        "phi2",
+        "vout",
+        "vdd",
+        "pmos",
+        "m=1",
+        "l=14e-9",
+        "nfin=40",
+        "nf=10"
+      ],
+      "scope": "sc_dc_dc_converter",
+      "keyword": "xp5",
+      "block": null,
+      "disposition": "included",
+      "normalized": "xp5 net2 phi2 vout vdd pmos m=1 l=14e-9 nfin=40 nf=10",
+      "transformations": [],
+      "normalized_line": 2,
+      "original_fields": {
+        "name": "xp5",
+        "nodes": [
+          "net2",
+          "phi2",
+          "vout",
+          "vdd"
+        ],
+        "master": "pmos",
+        "parameters": [
+          "m=1",
+          "l=14e-9",
+          "nfin=40",
+          "nf=10"
+        ],
+        "parenthesized": false,
+        "scope": "sc_dc_dc_converter",
+        "source_lines": [
+          2
+        ]
+      }
+    },
+    {
+      "source": "/workspace/Netlist2Schematic/data/align_pairs/cdb_pm_sc_dc_dc_converter_3_1/sc_dc_dc_conv_schematic.sp",
+      "source_lines": [
+        3
+      ],
+      "raw": "xp3 net4 phi2 vout vdd pmos m=1 l=14e-9 nfin=40 nf=10",
+      "code": "xp3 net4 phi2 vout vdd pmos m=1 l=14e-9 nfin=40 nf=10",
+      "tokens": [
+        "xp3",
+        "net4",
+        "phi2",
+        "vout",
+        "vdd",
+        "pmos",
+        "m=1",
+        "l=14e-9",
+        "nfin=40",
+        "nf=10"
+      ],
+      "scope": "sc_dc_dc_converter",
+      "keyword": "xp3",
+      "block": null,
+      "disposition": "included",
+      "normalized": "xp3 net4 phi2 vout vdd pmos m=1 l=14e-9 nfin=40 nf=10",
+      "transformations": [],
+      "normalized_line": 3,
+      "original_fields": {
+        "name": "xp3",
+        "nodes": [
+          "net4",
+          "phi2",
+          "vout",
+          "vdd"
+        ],
+        "master": "pmos",
+        "parameters": [
+          "m=1",
+          "l=14e-9",
+          "nfin=40",
+          "nf=10"
+        ],
+        "parenthesized": false,
+        "scope": "sc_dc_dc_converter",
+        "source_lines": [
+          3
+        ]
+      }
+    },
+    {
+      "source": "/workspace/Netlist2Schematic/data/align_pairs/cdb_pm_sc_dc_dc_converter_3_1/sc_dc_dc_conv_schematic.sp",
+      "source_lines": [
+        4
+      ],
+      "raw": "xp2 net1 phi1 vout vdd pmos m=1 l=14e-9 nfin=40 nf=10",
+      "code": "xp2 net1 phi1 vout vdd pmos m=1 l=14e-9 nfin=40 nf=10",
+      "tokens": [
+        "xp2",
+        "net1",
+        "phi1",
+        "vout",
+        "vdd",
+        "pmos",
+        "m=1",
+        "l=14e-9",
+        "nfin=40",
+        "nf=10"
+      ],
+      "scope": "sc_dc_dc_converter",
+      "keyword": "xp2",
+      "block": null,
+      "disposition": "included",
+      "normalized": "xp2 net1 phi1 vout vdd pmos m=1 l=14e-9 nfin=40 nf=10",
+      "transformations": [],
+      "normalized_line": 4,
+      "original_fields": {
+        "name": "xp2",
+        "nodes": [
+          "net1",
+          "phi1",
+          "vout",
+          "vdd"
+        ],
+        "master": "pmos",
+        "parameters": [
+          "m=1",
+          "l=14e-9",
+          "nfin=40",
+          "nf=10"
+        ],
+        "parenthesized": false,
+        "scope": "sc_dc_dc_converter",
+        "source_lines": [
+          4
+        ]
+      }
+    },
+    {
+      "source": "/workspace/Netlist2Schematic/data/align_pairs/cdb_pm_sc_dc_dc_converter_3_1/sc_dc_dc_conv_schematic.sp",
+      "source_lines": [
+        5
+      ],
+      "raw": "xp1 net2 phi1 net03 vdd pmos m=1 l=14e-9 nfin=40 nf=10",
+      "code": "xp1 net2 phi1 net03 vdd pmos m=1 l=14e-9 nfin=40 nf=10",
+      "tokens": [
+        "xp1",
+        "net2",
+        "phi1",
+        "net03",
+        "vdd",
+        "pmos",
+        "m=1",
+        "l=14e-9",
+        "nfin=40",
+        "nf=10"
+      ],
+      "scope": "sc_dc_dc_converter",
+      "keyword": "xp1",
+      "block": null,
+      "disposition": "included",
+      "normalized": "xp1 net2 phi1 net03 vdd pmos m=1 l=14e-9 nfin=40 nf=10",
+      "transformations": [],
+      "normalized_line": 5,
+      "original_fields": {
+        "name": "xp1",
+        "nodes": [
+          "net2",
+          "phi1",
+          "net03",
+          "vdd"
+        ],
+        "master": "pmos",
+        "parameters": [
+          "m=1",
+          "l=14e-9",
+          "nfin=40",
+          "nf=10"
+        ],
+        "parenthesized": false,
+        "scope": "sc_dc_dc_converter",
+        "source_lines": [
+          5
+        ]
+      }
+    },
+    {
+      "source": "/workspace/Netlist2Schematic/data/align_pairs/cdb_pm_sc_dc_dc_converter_3_1/sc_dc_dc_conv_schematic.sp",
+      "source_lines": [
+        6
+      ],
+      "raw": "xp0 vin phi1 net4 vdd pmos m=1 l=14e-9 nfin=40 nf=10",
+      "code": "xp0 vin phi1 net4 vdd pmos m=1 l=14e-9 nfin=40 nf=10",
+      "tokens": [
+        "xp0",
+        "vin",
+        "phi1",
+        "net4",
+        "vdd",
+        "pmos",
+        "m=1",
+        "l=14e-9",
+        "nfin=40",
+        "nf=10"
+      ],
+      "scope": "sc_dc_dc_converter",
+      "keyword": "xp0",
+      "block": null,
+      "disposition": "included",
+      "normalized": "xp0 vin phi1 net4 vdd pmos m=1 l=14e-9 nfin=40 nf=10",
+      "transformations": [],
+      "normalized_line": 6,
+      "original_fields": {
+        "name": "xp0",
+        "nodes": [
+          "vin",
+          "phi1",
+          "net4",
+          "vdd"
+        ],
+        "master": "pmos",
+        "parameters": [
+          "m=1",
+          "l=14e-9",
+          "nfin=40",
+          "nf=10"
+        ],
+        "parenthesized": false,
+        "scope": "sc_dc_dc_converter",
+        "source_lines": [
+          6
+        ]
+      }
+    },
+    {
+      "source": "/workspace/Netlist2Schematic/data/align_pairs/cdb_pm_sc_dc_dc_converter_3_1/sc_dc_dc_conv_schematic.sp",
+      "source_lines": [
+        7
+      ],
+      "raw": "c1 net2 net1 200e-12",
+      "code": "c1 net2 net1 200e-12",
+      "tokens": [
+        "c1",
+        "net2",
+        "net1",
+        "200e-12"
+      ],
+      "scope": "sc_dc_dc_converter",
+      "keyword": "c1",
+      "block": null,
+      "disposition": "included",
+      "normalized": "c1 net2 net1 200e-12",
+      "transformations": [],
+      "normalized_line": 7,
+      "original_fields": {
+        "name": "c1",
+        "nodes": [
+          "net2",
+          "net1"
+        ],
+        "master": "200e-12",
+        "parameters": [],
+        "parenthesized": false,
+        "scope": "sc_dc_dc_converter",
+        "source_lines": [
+          7
+        ]
+      }
+    },
+    {
+      "source": "/workspace/Netlist2Schematic/data/align_pairs/cdb_pm_sc_dc_dc_converter_3_1/sc_dc_dc_conv_schematic.sp",
+      "source_lines": [
+        8
+      ],
+      "raw": "c0 net4 net03 200e-12",
+      "code": "c0 net4 net03 200e-12",
+      "tokens": [
+        "c0",
+        "net4",
+        "net03",
+        "200e-12"
+      ],
+      "scope": "sc_dc_dc_converter",
+      "keyword": "c0",
+      "block": null,
+      "disposition": "included",
+      "normalized": "c0 net4 net03 200e-12",
+      "transformations": [],
+      "normalized_line": 8,
+      "original_fields": {
+        "name": "c0",
+        "nodes": [
+          "net4",
+          "net03"
+        ],
+        "master": "200e-12",
+        "parameters": [],
+        "parenthesized": false,
+        "scope": "sc_dc_dc_converter",
+        "source_lines": [
+          8
+        ]
+      }
+    },
+    {
+      "source": "/workspace/Netlist2Schematic/data/align_pairs/cdb_pm_sc_dc_dc_converter_3_1/sc_dc_dc_conv_schematic.sp",
+      "source_lines": [
+        9
+      ],
+      "raw": "xn0 net1 phi2_bar 0 vss nmos m=1 l=14e-9 nfin=40 nf=10",
+      "code": "xn0 net1 phi2_bar 0 vss nmos m=1 l=14e-9 nfin=40 nf=10",
+      "tokens": [
+        "xn0",
+        "net1",
+        "phi2_bar",
+        "0",
+        "vss",
+        "nmos",
+        "m=1",
+        "l=14e-9",
+        "nfin=40",
+        "nf=10"
+      ],
+      "scope": "sc_dc_dc_converter",
+      "keyword": "xn0",
+      "block": null,
+      "disposition": "included",
+      "normalized": "xn0 net1 phi2_bar 0 vss nmos m=1 l=14e-9 nfin=40 nf=10",
+      "transformations": [],
+      "normalized_line": 9,
+      "original_fields": {
+        "name": "xn0",
+        "nodes": [
+          "net1",
+          "phi2_bar",
+          "0",
+          "vss"
+        ],
+        "master": "nmos",
+        "parameters": [
+          "m=1",
+          "l=14e-9",
+          "nfin=40",
+          "nf=10"
+        ],
+        "parenthesized": false,
+        "scope": "sc_dc_dc_converter",
+        "source_lines": [
+          9
+        ]
+      }
+    },
+    {
+      "source": "/workspace/Netlist2Schematic/data/align_pairs/cdb_pm_sc_dc_dc_converter_3_1/sc_dc_dc_conv_schematic.sp",
+      "source_lines": [
+        10
+      ],
+      "raw": "xp4 net03 phi2_bar 0 vss nmos m=1 l=14e-9 nfin=40 nf=10",
+      "code": "xp4 net03 phi2_bar 0 vss nmos m=1 l=14e-9 nfin=40 nf=10",
+      "tokens": [
+        "xp4",
+        "net03",
+        "phi2_bar",
+        "0",
+        "vss",
+        "nmos",
+        "m=1",
+        "l=14e-9",
+        "nfin=40",
+        "nf=10"
+      ],
+      "scope": "sc_dc_dc_converter",
+      "keyword": "xp4",
+      "block": null,
+      "disposition": "included",
+      "normalized": "xp4 net03 phi2_bar 0 vss nmos m=1 l=14e-9 nfin=40 nf=10",
+      "transformations": [],
+      "normalized_line": 10,
+      "original_fields": {
+        "name": "xp4",
+        "nodes": [
+          "net03",
+          "phi2_bar",
+          "0",
+          "vss"
+        ],
+        "master": "nmos",
+        "parameters": [
+          "m=1",
+          "l=14e-9",
+          "nfin=40",
+          "nf=10"
+        ],
+        "parenthesized": false,
+        "scope": "sc_dc_dc_converter",
+        "source_lines": [
+          10
+        ]
+      }
+    },
+    {
+      "source": "/workspace/Netlist2Schematic/data/align_pairs/cdb_pm_sc_dc_dc_converter_3_1/sc_dc_dc_conv_schematic.sp",
+      "source_lines": [
+        11
+      ],
+      "raw": ".ends",
+      "code": ".ends",
+      "tokens": [
+        ".ends"
+      ],
+      "scope": "sc_dc_dc_converter",
+      "keyword": ".ends",
+      "block": null,
+      "disposition": "included",
+      "normalized": ".ends",
+      "transformations": [],
+      "normalized_line": 11,
+      "original_fields": null
+    }
+  ],
+  "context_trace": [],
+  "original_fields": [
+    {
+      "name": "xp5",
+      "nodes": [
+        "net2",
+        "phi2",
+        "vout",
+        "vdd"
+      ],
+      "master": "pmos",
+      "parameters": [
+        "m=1",
+        "l=14e-9",
+        "nfin=40",
+        "nf=10"
+      ],
+      "parenthesized": false,
+      "scope": "sc_dc_dc_converter",
+      "source_lines": [
+        2
+      ]
+    },
+    {
+      "name": "xp3",
+      "nodes": [
+        "net4",
+        "phi2",
+        "vout",
+        "vdd"
+      ],
+      "master": "pmos",
+      "parameters": [
+        "m=1",
+        "l=14e-9",
+        "nfin=40",
+        "nf=10"
+      ],
+      "parenthesized": false,
+      "scope": "sc_dc_dc_converter",
+      "source_lines": [
+        3
+      ]
+    },
+    {
+      "name": "xp2",
+      "nodes": [
+        "net1",
+        "phi1",
+        "vout",
+        "vdd"
+      ],
+      "master": "pmos",
+      "parameters": [
+        "m=1",
+        "l=14e-9",
+        "nfin=40",
+        "nf=10"
+      ],
+      "parenthesized": false,
+      "scope": "sc_dc_dc_converter",
+      "source_lines": [
+        4
+      ]
+    },
+    {
+      "name": "xp1",
+      "nodes": [
+        "net2",
+        "phi1",
+        "net03",
+        "vdd"
+      ],
+      "master": "pmos",
+      "parameters": [
+        "m=1",
+        "l=14e-9",
+        "nfin=40",
+        "nf=10"
+      ],
+      "parenthesized": false,
+      "scope": "sc_dc_dc_converter",
+      "source_lines": [
+        5
+      ]
+    },
+    {
+      "name": "xp0",
+      "nodes": [
+        "vin",
+        "phi1",
+        "net4",
+        "vdd"
+      ],
+      "master": "pmos",
+      "parameters": [
+        "m=1",
+        "l=14e-9",
+        "nfin=40",
+        "nf=10"
+      ],
+      "parenthesized": false,
+      "scope": "sc_dc_dc_converter",
+      "source_lines": [
+        6
+      ]
+    },
+    {
+      "name": "c1",
+      "nodes": [
+        "net2",
+        "net1"
+      ],
+      "master": "200e-12",
+      "parameters": [],
+      "parenthesized": false,
+      "scope": "sc_dc_dc_converter",
+      "source_lines": [
+        7
+      ]
+    },
+    {
+      "name": "c0",
+      "nodes": [
+        "net4",
+        "net03"
+      ],
+      "master": "200e-12",
+      "parameters": [],
+      "parenthesized": false,
+      "scope": "sc_dc_dc_converter",
+      "source_lines": [
+        8
+      ]
+    },
+    {
+      "name": "xn0",
+      "nodes": [
+        "net1",
+        "phi2_bar",
+        "0",
+        "vss"
+      ],
+      "master": "nmos",
+      "parameters": [
+        "m=1",
+        "l=14e-9",
+        "nfin=40",
+        "nf=10"
+      ],
+      "parenthesized": false,
+      "scope": "sc_dc_dc_converter",
+      "source_lines": [
+        9
+      ]
+    },
+    {
+      "name": "xp4",
+      "nodes": [
+        "net03",
+        "phi2_bar",
+        "0",
+        "vss"
+      ],
+      "master": "nmos",
+      "parameters": [
+        "m=1",
+        "l=14e-9",
+        "nfin=40",
+        "nf=10"
+      ],
+      "parenthesized": false,
+      "scope": "sc_dc_dc_converter",
+      "source_lines": [
+        10
+      ]
+    }
+  ],
+  "case_collisions": [],
+  "semantic_blockers": [],
+  "source_dialect": "spice_or_hspice",
+  "requires_registry": true,
+  "selected_definitions": [
+    "sc_dc_dc_converter"
+  ]
+}

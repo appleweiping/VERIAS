@@ -1,0 +1,1137 @@
+{
+  "schema": "n2s.final-slide-pixel-review.v1",
+  "reviewed_at_utc": "2026-11-04T12:28:51.123881+00:00",
+  "reviewer": "dataset_audit",
+  "review_independence": "same-family/provisional; separately scoped pixel inspection, not independent model-family assurance",
+  "input_manifest": "/workspace/Netlist2Schematic/results/round5_review/SLIDE_MANIFEST.json",
+  "input_manifest_sha256": "5751b839e5d00f5883a471628f2cbef00fe60b184be40a0a207dd4f63b2c8816",
+  "assigned_pages": [
+    1,
+    2,
+    3,
+    4,
+    5,
+    6,
+    7,
+    8,
+    9,
+    10,
+    11,
+    12,
+    13,
+    14,
+    15,
+    16,
+    17,
+    18,
+    19,
+    20,
+    21,
+    22,
+    23,
+    24,
+    25,
+    26,
+    27,
+    28,
+    29,
+    30,
+    31,
+    32,
+    33,
+    34,
+    35,
+    36,
+    37,
+    38
+  ],
+  "contact_pages_actually_viewed": [
+    1,
+    2,
+    3,
+    4,
+    5,
+    6,
+    7,
+    8,
+    9,
+    10,
+    11,
+    12,
+    13,
+    14,
+    15,
+    16,
+    17,
+    18,
+    19,
+    20,
+    21,
+    22,
+    23,
+    24,
+    25,
+    26,
+    27,
+    28,
+    29,
+    30,
+    31,
+    32,
+    33,
+    34,
+    35,
+    36,
+    37,
+    38
+  ],
+  "detailed_pages_actually_viewed": [
+    1,
+    2,
+    3,
+    4,
+    5,
+    6,
+    7,
+    8,
+    9,
+    10,
+    11,
+    12,
+    13,
+    14,
+    15,
+    16,
+    17,
+    18,
+    19,
+    20,
+    21,
+    22,
+    23,
+    24,
+    25,
+    26,
+    27,
+    28,
+    29,
+    30,
+    31,
+    32,
+    33,
+    34,
+    35,
+    36,
+    37,
+    38
+  ],
+  "unviewed_assigned_pages": [],
+  "method": "Viewed all five contact sheets and every individual rendered 1600x900 page at original detail. Manifest supplies page-to-case mapping; visual conclusions are based on pixels, not XML.",
+  "scope": "Read-only final PPT pixel review for pages 1–38 only. No deck/code/source edits, no complete image-to-source per-pin proof, no rerun of structural/native tests. Root reports saved/native passing for 32 drawings; that separate evidence is not re-established by this pixel review.",
+  "verdict": "no new blocking pixel defect observed in assigned pages; readability limits remain",
+  "new_blocking_findings": [],
+  "nonblocking_findings": [
+    {
+      "id": "PV1",
+      "pages": [
+        28,
+        31,
+        32,
+        34,
+        35,
+        36
+      ],
+      "type": "three-column overview readability",
+      "detail": "VGA4, example SC and especially full SC are too small/pale for all pin/device text at the overview scale; explicit overview/appendix/readability disclaimers are visible. Enlarged appendix and source SVG/draw.io must be used. Appendix pages are outside this assigned review and are not claimed reviewed here."
+    },
+    {
+      "id": "PV2",
+      "pages": [
+        22,
+        26,
+        29,
+        30,
+        33
+      ],
+      "type": "complex diagram/reference legibility",
+      "detail": "Small generated annotations and intrinsic hand-scanned/screenshot resolution limit precise reading at full-slide scale; no new clipping or panel mix-up observed. Zoom is needed and no full-pin original-image certificate follows."
+    },
+    {
+      "id": "PV3",
+      "pages": [
+        10,
+        11
+      ],
+      "type": "parameter legend readability",
+      "detail": "Long generated parameter/directive legend is small, while the left source parameter block is readable and the upstream-placeholder/structural-only note is visibly repeated on both pages."
+    }
+  ],
+  "checks_confirmed": {
+    "all_assigned_pages_contact_and_detailed": true,
+    "source_text_no_new_clipping_observed": true,
+    "source_continuations_explicit": true,
+    "all_expected_panels_present": true,
+    "reference_scope_statuses_visible": true,
+    "two_stage_placeholder_note_visible_both_parts": true,
+    "equalizers_wired": {
+      "2_switches_page": 24,
+      "4_switches_page": 27
+    },
+    "intentional_open_n4_not_misclassified": true,
+    "sc_wired_overview_only_not_claimed_readable": true,
+    "blocked_inputs_not_shown_as_generated_pass": true,
+    "complete_reference_pin_correspondence_proven": false
+  },
+  "pages": [
+    {
+      "page": 1,
+      "pair_id": "cdb_wl_transimpedance_amplifier",
+      "page_kind": "comparison",
+      "part": 1,
+      "parts": 1,
+      "actual_pixels_viewed": {
+        "contact_sheet": "/workspace/n2s-cloud/round5/final-slide-audit-1-38/contact-01-08.png",
+        "detailed_full_page": "/workspace/n2s-cloud/round5/final-slides-v2/page-01.png",
+        "resolution": [
+          1600,
+          900
+        ],
+        "sha256": "553720c4a05f1636b812bcdf218284475159cc112cb0bcacf105f521b80ab998"
+      },
+      "source_clipping_or_overlap_observed": false,
+      "title_or_footer_clipping_observed": false,
+      "three_panels_present": true,
+      "center_panel": "generated schematic matching assigned case",
+      "reference_label_observed": "visible topology only",
+      "readability": "topology and source text usable; device annotations may need zoom",
+      "placeholder_note_observed": null,
+      "new_blocking_issue": false,
+      "notes": "4 MOS加反馈电阻的生成图及官方黑底图均完整；源文字与数值可读。仅可见拓扑对应，不作逐引脚证明。"
+    },
+    {
+      "page": 2,
+      "pair_id": "cdb_lfa_five_transistor_ota",
+      "page_kind": "comparison",
+      "part": 1,
+      "parts": 1,
+      "actual_pixels_viewed": {
+        "contact_sheet": "/workspace/n2s-cloud/round5/final-slide-audit-1-38/contact-01-08.png",
+        "detailed_full_page": "/workspace/n2s-cloud/round5/final-slides-v2/page-02.png",
+        "resolution": [
+          1600,
+          900
+        ],
+        "sha256": "3a5bd3ed865eb16dc930712e46e8c182efe523df657ea0072c81c0bbb04b8243"
+      },
+      "source_clipping_or_overlap_observed": false,
+      "title_or_footer_clipping_observed": false,
+      "three_panels_present": true,
+      "center_panel": "generated schematic matching assigned case",
+      "reference_label_observed": "core only",
+      "readability": "topology and source text usable; device annotations may need zoom",
+      "placeholder_note_observed": null,
+      "new_blocking_issue": false,
+      "notes": "6 MOS及偏置支路已显示；官方外部电流源和负载不属于纯DUT的完整逐器件对照，core-only提示明确。源行折行未裁切。"
+    },
+    {
+      "page": 3,
+      "pair_id": "cdb_tb_single_ended_ota_testbench_5t_ota",
+      "page_kind": "comparison",
+      "part": 1,
+      "parts": 1,
+      "actual_pixels_viewed": {
+        "contact_sheet": "/workspace/n2s-cloud/round5/final-slide-audit-1-38/contact-01-08.png",
+        "detailed_full_page": "/workspace/n2s-cloud/round5/final-slides-v2/page-03.png",
+        "resolution": [
+          1600,
+          900
+        ],
+        "sha256": "94e68274d8acab7d5b2f244ccac27863569085cef66e858786be9e764d223ad5"
+      },
+      "source_clipping_or_overlap_observed": false,
+      "title_or_footer_clipping_observed": false,
+      "three_panels_present": true,
+      "center_panel": "generated schematic matching assigned case",
+      "reference_label_observed": "visible topology only",
+      "readability": "topology and source text usable; device annotations may need zoom",
+      "placeholder_note_observed": null,
+      "new_blocking_issue": false,
+      "notes": "6 MOS（含偏置二极管）均显示，原图5t名称不代表只有5个源器件；源和图有清晰同页对照。"
+    },
+    {
+      "page": 4,
+      "pair_id": "cdb_wl_single_to_differential_converter",
+      "page_kind": "comparison",
+      "part": 1,
+      "parts": 1,
+      "actual_pixels_viewed": {
+        "contact_sheet": "/workspace/n2s-cloud/round5/final-slide-audit-1-38/contact-01-08.png",
+        "detailed_full_page": "/workspace/n2s-cloud/round5/final-slides-v2/page-04.png",
+        "resolution": [
+          1600,
+          900
+        ],
+        "sha256": "aa9023a65a9c0ff79acd3a397af51ac782dbb272c29bf68f9ed7b8d06aff71b9"
+      },
+      "source_clipping_or_overlap_observed": false,
+      "title_or_footer_clipping_observed": false,
+      "three_panels_present": true,
+      "center_panel": "generated schematic matching assigned case",
+      "reference_label_observed": "not resolved",
+      "readability": "topology and source text usable; device annotations may need zoom",
+      "placeholder_note_observed": null,
+      "new_blocking_issue": false,
+      "notes": "耦合电容、栅偏置电阻和堆叠MOS均可见；页面保留not resolved，未升级为完整原图证明。"
+    },
+    {
+      "page": 5,
+      "pair_id": "cdb_tb_single_ended_ota_testbench_lv_cas_ota",
+      "page_kind": "comparison",
+      "part": 1,
+      "parts": 1,
+      "actual_pixels_viewed": {
+        "contact_sheet": "/workspace/n2s-cloud/round5/final-slide-audit-1-38/contact-01-08.png",
+        "detailed_full_page": "/workspace/n2s-cloud/round5/final-slides-v2/page-05.png",
+        "resolution": [
+          1600,
+          900
+        ],
+        "sha256": "af008793f5eb4cd26977f661c5245ccdf47c25fc110a4718d6b67acb68bd5a65"
+      },
+      "source_clipping_or_overlap_observed": false,
+      "title_or_footer_clipping_observed": false,
+      "three_panels_present": true,
+      "center_panel": "generated schematic matching assigned case",
+      "reference_label_observed": "source/reference conflict",
+      "readability": "topology and source text usable; device annotations may need zoom",
+      "placeholder_note_observed": null,
+      "new_blocking_issue": false,
+      "notes": "输入标签/源图差异保留source/reference conflict；生成图和源均未裁切。"
+    },
+    {
+      "page": 6,
+      "pair_id": "cdb_pm_sc_dc_dc_converter_3_1",
+      "page_kind": "comparison",
+      "part": 1,
+      "parts": 1,
+      "actual_pixels_viewed": {
+        "contact_sheet": "/workspace/n2s-cloud/round5/final-slide-audit-1-38/contact-01-08.png",
+        "detailed_full_page": "/workspace/n2s-cloud/round5/final-slides-v2/page-06.png",
+        "resolution": [
+          1600,
+          900
+        ],
+        "sha256": "edefb28c05208066f5cbc3bf38b4d00643dd4d9ab06e1be24e32eb626ddf7622"
+      },
+      "source_clipping_or_overlap_observed": false,
+      "title_or_footer_clipping_observed": false,
+      "three_panels_present": true,
+      "center_panel": "generated schematic matching assigned case",
+      "reference_label_observed": "core only",
+      "readability": "topology and source text usable; device annotations may need zoom",
+      "placeholder_note_observed": null,
+      "new_blocking_issue": false,
+      "notes": "生成图为器件级转换器，官方图仅白色框中开关级核心；页面core-only说明清楚。"
+    },
+    {
+      "page": 7,
+      "pair_id": "cdb_wl_adder",
+      "page_kind": "comparison",
+      "part": 1,
+      "parts": 1,
+      "actual_pixels_viewed": {
+        "contact_sheet": "/workspace/n2s-cloud/round5/final-slide-audit-1-38/contact-01-08.png",
+        "detailed_full_page": "/workspace/n2s-cloud/round5/final-slides-v2/page-07.png",
+        "resolution": [
+          1600,
+          900
+        ],
+        "sha256": "117150bf65b1f822c8ae0c8646794eb17bc215a05d465d4e38f78cd9088eb3b4"
+      },
+      "source_clipping_or_overlap_observed": false,
+      "title_or_footer_clipping_observed": false,
+      "three_panels_present": true,
+      "center_panel": "generated schematic matching assigned case",
+      "reference_label_observed": "core only",
+      "readability": "topology and source text usable; device annotations may need zoom",
+      "placeholder_note_observed": null,
+      "new_blocking_issue": false,
+      "notes": "堆叠CMOS加法器核心可读；官方外围负载并非源的完整直接对应，core-only提示保留。"
+    },
+    {
+      "page": 8,
+      "pair_id": "cdb_lfa_telescopic_ota_fully_differential",
+      "page_kind": "comparison",
+      "part": 1,
+      "parts": 1,
+      "actual_pixels_viewed": {
+        "contact_sheet": "/workspace/n2s-cloud/round5/final-slide-audit-1-38/contact-01-08.png",
+        "detailed_full_page": "/workspace/n2s-cloud/round5/final-slides-v2/page-08.png",
+        "resolution": [
+          1600,
+          900
+        ],
+        "sha256": "01f81acd441f3aca39890acc717b859ce77aeedfaa32a3f90aa2f4a3ad87ad0b"
+      },
+      "source_clipping_or_overlap_observed": false,
+      "title_or_footer_clipping_observed": false,
+      "three_panels_present": true,
+      "center_panel": "generated schematic matching assigned case",
+      "reference_label_observed": "source/reference conflict",
+      "readability": "topology and source text usable; device annotations may need zoom",
+      "placeholder_note_observed": null,
+      "new_blocking_issue": false,
+      "notes": "10 MOS OTA器件级图完整；右图含外部偏置示意，source/reference conflict明确。"
+    },
+    {
+      "page": 9,
+      "pair_id": "cdb_lfa_telescopic_ota_fully_differential_sc_cmfb",
+      "page_kind": "comparison",
+      "part": 1,
+      "parts": 1,
+      "actual_pixels_viewed": {
+        "contact_sheet": "/workspace/n2s-cloud/round5/final-slide-audit-1-38/contact-09-16.png",
+        "detailed_full_page": "/workspace/n2s-cloud/round5/final-slides-v2/page-09.png",
+        "resolution": [
+          1600,
+          900
+        ],
+        "sha256": "9f29c29e17ced9f742714b457104bd32275bc4c7fbf4764ebeac70b6e7984908"
+      },
+      "source_clipping_or_overlap_observed": false,
+      "title_or_footer_clipping_observed": false,
+      "three_panels_present": true,
+      "center_panel": "generated schematic matching assigned case",
+      "reference_label_observed": "source/reference conflict",
+      "readability": "topology and source text usable; device annotations may need zoom",
+      "placeholder_note_observed": null,
+      "new_blocking_issue": false,
+      "notes": "实际选择10 MOS telescope定义；底部vdd/vss孤立声明端子可见。说明排除CMFB、非重叠时钟和testbench，不误称完整SC-CMFB图。"
+    },
+    {
+      "page": 10,
+      "pair_id": "cdb_tb_single_ended_ota_testbench_2s_ota",
+      "page_kind": "comparison",
+      "part": 1,
+      "parts": 2,
+      "actual_pixels_viewed": {
+        "contact_sheet": "/workspace/n2s-cloud/round5/final-slide-audit-1-38/contact-09-16.png",
+        "detailed_full_page": "/workspace/n2s-cloud/round5/final-slides-v2/page-10.png",
+        "resolution": [
+          1600,
+          900
+        ],
+        "sha256": "d83b1fd95b7edc47259af2e51c3ca75579c8121d1822d983eb9a94a5b4e7255a"
+      },
+      "source_clipping_or_overlap_observed": false,
+      "title_or_footer_clipping_observed": false,
+      "three_panels_present": true,
+      "center_panel": "generated schematic matching assigned case",
+      "reference_label_observed": "visible topology only",
+      "readability": "topology and source text usable; device annotations may need zoom",
+      "placeholder_note_observed": true,
+      "new_blocking_issue": false,
+      "notes": "上游占位尺寸、仅结构用途的显著注释可见；参数上下文和部分DUT源行完整，底部未侵入页脚。生成图指令框小字需要放大。"
+    },
+    {
+      "page": 11,
+      "pair_id": "cdb_tb_single_ended_ota_testbench_2s_ota",
+      "page_kind": "source_continuation",
+      "part": 2,
+      "parts": 2,
+      "actual_pixels_viewed": {
+        "contact_sheet": "/workspace/n2s-cloud/round5/final-slide-audit-1-38/contact-09-16.png",
+        "detailed_full_page": "/workspace/n2s-cloud/round5/final-slides-v2/page-11.png",
+        "resolution": [
+          1600,
+          900
+        ],
+        "sha256": "de9f6b2ca20c4eebabdba75a5d7d6a0caaa6ffb730a40a0300da8fb781b056c1"
+      },
+      "source_clipping_or_overlap_observed": false,
+      "title_or_footer_clipping_observed": false,
+      "three_panels_present": true,
+      "center_panel": "generated schematic matching assigned case",
+      "reference_label_observed": "visible topology only",
+      "readability": "topology and source text usable; device annotations may need zoom",
+      "placeholder_note_observed": true,
+      "new_blocking_issue": false,
+      "notes": "2s续页2/2与同一生成图/官方图对应；占位尺寸结构用途提示重复保留，末尾.ends可见。"
+    },
+    {
+      "page": 12,
+      "pair_id": "cdb_tb_single_ended_ota_testbench_cascode_ota",
+      "page_kind": "comparison",
+      "part": 1,
+      "parts": 1,
+      "actual_pixels_viewed": {
+        "contact_sheet": "/workspace/n2s-cloud/round5/final-slide-audit-1-38/contact-09-16.png",
+        "detailed_full_page": "/workspace/n2s-cloud/round5/final-slides-v2/page-12.png",
+        "resolution": [
+          1600,
+          900
+        ],
+        "sha256": "6df72eaa3b9fd0de93f63a84a63c7ab65be2ae8e0a8eac0010041c8fa33c1a98"
+      },
+      "source_clipping_or_overlap_observed": false,
+      "title_or_footer_clipping_observed": false,
+      "three_panels_present": true,
+      "center_panel": "generated schematic matching assigned case",
+      "reference_label_observed": "visible topology only",
+      "readability": "topology and source text usable; device annotations may need zoom",
+      "placeholder_note_observed": null,
+      "new_blocking_issue": false,
+      "notes": "10 MOS级联OTA及偏置支路完整显示；原图拓扑标签和源文字未裁切，仅记录可见拓扑。"
+    },
+    {
+      "page": 13,
+      "pair_id": "cdb_tb_single_ended_ota_testbench_cm_ota",
+      "page_kind": "comparison",
+      "part": 1,
+      "parts": 1,
+      "actual_pixels_viewed": {
+        "contact_sheet": "/workspace/n2s-cloud/round5/final-slide-audit-1-38/contact-09-16.png",
+        "detailed_full_page": "/workspace/n2s-cloud/round5/final-slides-v2/page-13.png",
+        "resolution": [
+          1600,
+          900
+        ],
+        "sha256": "0e98fd55ea5412e900502ef2f8653683ba563b46d22aefbb602bf499cef9016d"
+      },
+      "source_clipping_or_overlap_observed": false,
+      "title_or_footer_clipping_observed": false,
+      "three_panels_present": true,
+      "center_panel": "generated schematic matching assigned case",
+      "reference_label_observed": "visible topology only",
+      "readability": "topology and source text usable; device annotations may need zoom",
+      "placeholder_note_observed": null,
+      "new_blocking_issue": false,
+      "notes": "10 MOS current-mirror OTA及下部输出镜显示；左右两侧原始Vp/Vn文字保持，未就所有pin作独立证明。"
+    },
+    {
+      "page": 14,
+      "pair_id": "ex_telescopic_ota",
+      "page_kind": "comparison",
+      "part": 1,
+      "parts": 1,
+      "actual_pixels_viewed": {
+        "contact_sheet": "/workspace/n2s-cloud/round5/final-slide-audit-1-38/contact-09-16.png",
+        "detailed_full_page": "/workspace/n2s-cloud/round5/final-slides-v2/page-14.png",
+        "resolution": [
+          1600,
+          900
+        ],
+        "sha256": "9aaa6b761550e92fb4eb76a12399b110444915153db7d01fd638d6188f02aa68"
+      },
+      "source_clipping_or_overlap_observed": false,
+      "title_or_footer_clipping_observed": false,
+      "three_panels_present": true,
+      "center_panel": "generated schematic matching assigned case",
+      "reference_label_observed": "core only",
+      "readability": "topology and source text usable; device annotations may need zoom",
+      "placeholder_note_observed": null,
+      "new_blocking_issue": false,
+      "notes": "10 MOS telescope核心可比较；官方Id是外部电流源示意，core-only说明未隐藏该范围差异。"
+    },
+    {
+      "page": 15,
+      "pair_id": "ex_telescopic_ota_guard_ring",
+      "page_kind": "comparison",
+      "part": 1,
+      "parts": 1,
+      "actual_pixels_viewed": {
+        "contact_sheet": "/workspace/n2s-cloud/round5/final-slide-audit-1-38/contact-09-16.png",
+        "detailed_full_page": "/workspace/n2s-cloud/round5/final-slides-v2/page-15.png",
+        "resolution": [
+          1600,
+          900
+        ],
+        "sha256": "46dbc9053cb3296adc39e6e626168a45f1637dded88450e5fae5f24200f50c22"
+      },
+      "source_clipping_or_overlap_observed": false,
+      "title_or_footer_clipping_observed": false,
+      "three_panels_present": true,
+      "center_panel": "generated schematic matching assigned case",
+      "reference_label_observed": "core only",
+      "readability": "topology and source text usable; device annotations may need zoom",
+      "placeholder_note_observed": null,
+      "new_blocking_issue": false,
+      "notes": "guard-ring源与10 MOS同族参考图显示；原始0/vss名称差异保留，未靠像素审计重新定义别名。参数与细标签需放大。"
+    },
+    {
+      "page": 16,
+      "pair_id": "cdb_lfa_five_transistor_ota_v2",
+      "page_kind": "comparison",
+      "part": 1,
+      "parts": 1,
+      "actual_pixels_viewed": {
+        "contact_sheet": "/workspace/n2s-cloud/round5/final-slide-audit-1-38/contact-09-16.png",
+        "detailed_full_page": "/workspace/n2s-cloud/round5/final-slides-v2/page-16.png",
+        "resolution": [
+          1600,
+          900
+        ],
+        "sha256": "4ca0590c59b84014e331b855f9614979c5a322e0ec22360431d62c170f1564bd"
+      },
+      "source_clipping_or_overlap_observed": false,
+      "title_or_footer_clipping_observed": false,
+      "three_panels_present": true,
+      "center_panel": "generated schematic matching assigned case",
+      "reference_label_observed": "core only",
+      "readability": "topology and source text usable; device annotations may need zoom",
+      "placeholder_note_observed": null,
+      "new_blocking_issue": false,
+      "notes": "左栏明确whole deck，中心含激励/负载/上下文；右图为6 MOS核心，core-only及source ports not declared状态保留。"
+    },
+    {
+      "page": 17,
+      "pair_id": "cdb_lfa_fully_differential_telescopic_ota",
+      "page_kind": "comparison",
+      "part": 1,
+      "parts": 1,
+      "actual_pixels_viewed": {
+        "contact_sheet": "/workspace/n2s-cloud/round5/final-slide-audit-1-38/contact-17-24.png",
+        "detailed_full_page": "/workspace/n2s-cloud/round5/final-slides-v2/page-17.png",
+        "resolution": [
+          1600,
+          900
+        ],
+        "sha256": "64c21cd73a7be43468ed9c2957f5030d65008d65d853e6dcae994adf4f6e1e44"
+      },
+      "source_clipping_or_overlap_observed": false,
+      "title_or_footer_clipping_observed": false,
+      "three_panels_present": true,
+      "center_panel": "generated schematic matching assigned case",
+      "reference_label_observed": "source/reference conflict",
+      "readability": "topology and source text usable; device annotations may need zoom",
+      "placeholder_note_observed": null,
+      "new_blocking_issue": false,
+      "notes": "源中两输出电容与中心图可见，而官方参考未画负载；source/reference conflict说明明确。"
+    },
+    {
+      "page": 18,
+      "pair_id": "cdb_wl_double_tail_sense_amplifier",
+      "page_kind": "comparison",
+      "part": 1,
+      "parts": 1,
+      "actual_pixels_viewed": {
+        "contact_sheet": "/workspace/n2s-cloud/round5/final-slide-audit-1-38/contact-17-24.png",
+        "detailed_full_page": "/workspace/n2s-cloud/round5/final-slides-v2/page-18.png",
+        "resolution": [
+          1600,
+          900
+        ],
+        "sha256": "62b7b989553eb57b60e7228da150c36c51ca00adda8b6daa2b0084af6dd86a55"
+      },
+      "source_clipping_or_overlap_observed": false,
+      "title_or_footer_clipping_observed": false,
+      "three_panels_present": true,
+      "center_panel": "generated schematic matching assigned case",
+      "reference_label_observed": "source/reference conflict",
+      "readability": "topology and source text usable; device annotations may need zoom",
+      "placeholder_note_observed": null,
+      "new_blocking_issue": false,
+      "notes": "生成图为源common-centroid分解层次，官方呈更多堆叠器件；source/reference conflict与范围说明保留。"
+    },
+    {
+      "page": 19,
+      "pair_id": "ex_double_tail_sense_amplifier",
+      "page_kind": "comparison",
+      "part": 1,
+      "parts": 1,
+      "actual_pixels_viewed": {
+        "contact_sheet": "/workspace/n2s-cloud/round5/final-slide-audit-1-38/contact-17-24.png",
+        "detailed_full_page": "/workspace/n2s-cloud/round5/final-slides-v2/page-19.png",
+        "resolution": [
+          1600,
+          900
+        ],
+        "sha256": "0ead5910a2e8119ffb358e4e3bae52eeb0c6771993870261093b579ad410e10c"
+      },
+      "source_clipping_or_overlap_observed": false,
+      "title_or_footer_clipping_observed": false,
+      "three_panels_present": true,
+      "center_panel": "generated schematic matching assigned case",
+      "reference_label_observed": "source/reference conflict",
+      "readability": "topology and source text usable; device annotations may need zoom",
+      "placeholder_note_observed": null,
+      "new_blocking_issue": false,
+      "notes": "官方使用完整14 MOS PDF第一页；注释明确第二页为4器件scratch而非参考DUT。14 MOS生成图与源文字均未裁切。"
+    },
+    {
+      "page": 20,
+      "pair_id": "ex_high_speed_comparator",
+      "page_kind": "comparison",
+      "part": 1,
+      "parts": 1,
+      "actual_pixels_viewed": {
+        "contact_sheet": "/workspace/n2s-cloud/round5/final-slide-audit-1-38/contact-17-24.png",
+        "detailed_full_page": "/workspace/n2s-cloud/round5/final-slides-v2/page-20.png",
+        "resolution": [
+          1600,
+          900
+        ],
+        "sha256": "7e84df6724043b26a1664e585488ad4e010559a43e7bab2691b2e9f6c7391e43"
+      },
+      "source_clipping_or_overlap_observed": false,
+      "title_or_footer_clipping_observed": false,
+      "three_panels_present": true,
+      "center_panel": "generated schematic matching assigned case",
+      "reference_label_observed": "core only",
+      "readability": "topology and source text usable; device annotations may need zoom",
+      "placeholder_note_observed": null,
+      "new_blocking_issue": false,
+      "notes": "源15 MOS均用晶体管表达，官方输出反相器为抽象块；core-only说明明确，不当作完整晶体管图证明。"
+    },
+    {
+      "page": 21,
+      "pair_id": "ex_high_speed_comparator_charge_flow",
+      "page_kind": "comparison",
+      "part": 1,
+      "parts": 1,
+      "actual_pixels_viewed": {
+        "contact_sheet": "/workspace/n2s-cloud/round5/final-slide-audit-1-38/contact-17-24.png",
+        "detailed_full_page": "/workspace/n2s-cloud/round5/final-slides-v2/page-21.png",
+        "resolution": [
+          1600,
+          900
+        ],
+        "sha256": "96d9b85e1730edc5356f732fe3cf9f28a2ceda8e82e75e24255790df7a93e2a8"
+      },
+      "source_clipping_or_overlap_observed": false,
+      "title_or_footer_clipping_observed": false,
+      "three_panels_present": true,
+      "center_panel": "generated schematic matching assigned case",
+      "reference_label_observed": "core only",
+      "readability": "topology and source text usable; device annotations may need zoom",
+      "placeholder_note_observed": null,
+      "new_blocking_issue": false,
+      "notes": "charge-flow变体保留同族官方图和core-only注释；未因同图重复误称独立新增官方拓扑。"
+    },
+    {
+      "page": 22,
+      "pair_id": "cdb_lfa_current_mirror_ota",
+      "page_kind": "comparison",
+      "part": 1,
+      "parts": 1,
+      "actual_pixels_viewed": {
+        "contact_sheet": "/workspace/n2s-cloud/round5/final-slide-audit-1-38/contact-17-24.png",
+        "detailed_full_page": "/workspace/n2s-cloud/round5/final-slides-v2/page-22.png",
+        "resolution": [
+          1600,
+          900
+        ],
+        "sha256": "111665888d588e254fee20fb272bc6e8baa2e0d6c29bfae78dfca30358abf61c"
+      },
+      "source_clipping_or_overlap_observed": false,
+      "title_or_footer_clipping_observed": false,
+      "three_panels_present": true,
+      "center_panel": "generated schematic matching assigned case",
+      "reference_label_observed": "core only",
+      "readability": "complex/small text or intrinsic reference raster limits; zoom required",
+      "placeholder_note_observed": null,
+      "new_blocking_issue": false,
+      "notes": "whole-deck生成图带激励/负载，官方为手绘current-mirror核心。中心小字和原扫描分辨率限制精细逐pin阅读；源文字完整。"
+    },
+    {
+      "page": 23,
+      "pair_id": "cdb_lfa_five_transistor_ota_stacked_single_ended",
+      "page_kind": "comparison",
+      "part": 1,
+      "parts": 1,
+      "actual_pixels_viewed": {
+        "contact_sheet": "/workspace/n2s-cloud/round5/final-slide-audit-1-38/contact-17-24.png",
+        "detailed_full_page": "/workspace/n2s-cloud/round5/final-slides-v2/page-23.png",
+        "resolution": [
+          1600,
+          900
+        ],
+        "sha256": "e8a16fa94ac5409068253396d1203b1c5cc101d376e24fb9da451ee721183ca5"
+      },
+      "source_clipping_or_overlap_observed": false,
+      "title_or_footer_clipping_observed": false,
+      "three_panels_present": true,
+      "center_panel": "generated schematic matching assigned case",
+      "reference_label_observed": "source/reference conflict",
+      "readability": "topology and source text usable; device annotations may need zoom",
+      "placeholder_note_observed": null,
+      "new_blocking_issue": false,
+      "notes": "whole-deck的12 MOS堆叠OTA加激励/负载与右图有已披露差异；source/reference conflict保留。"
+    },
+    {
+      "page": 24,
+      "pair_id": "cdb_wl_linear_equalizer_2_switches",
+      "page_kind": "comparison",
+      "part": 1,
+      "parts": 1,
+      "actual_pixels_viewed": {
+        "contact_sheet": "/workspace/n2s-cloud/round5/final-slide-audit-1-38/contact-17-24.png",
+        "detailed_full_page": "/workspace/n2s-cloud/round5/final-slides-v2/page-24.png",
+        "resolution": [
+          1600,
+          900
+        ],
+        "sha256": "0a5b0391aa7ff77ab11fad820894fa282f24dbe24a080837ab0879679e1ce999"
+      },
+      "source_clipping_or_overlap_observed": false,
+      "title_or_footer_clipping_observed": false,
+      "three_panels_present": true,
+      "center_panel": "generated schematic matching assigned case",
+      "reference_label_observed": "source/reference conflict",
+      "readability": "topology and source text usable; device annotations may need zoom",
+      "placeholder_note_observed": null,
+      "new_blocking_issue": false,
+      "notes": "2-switch equalizer中心为真实正常布线，不是全信号标签清单。源声明的单端n4保留，未判作生成错误。源图冲突状态保留。"
+    },
+    {
+      "page": 25,
+      "pair_id": "cdb_wl_variable_gain_amplifier",
+      "page_kind": "comparison",
+      "part": 1,
+      "parts": 1,
+      "actual_pixels_viewed": {
+        "contact_sheet": "/workspace/n2s-cloud/round5/final-slide-audit-1-38/contact-25-32.png",
+        "detailed_full_page": "/workspace/n2s-cloud/round5/final-slides-v2/page-25.png",
+        "resolution": [
+          1600,
+          900
+        ],
+        "sha256": "8a57804fde328b50176ad9cefd2d343037eabe2e5d0946f798245e852571129f"
+      },
+      "source_clipping_or_overlap_observed": false,
+      "title_or_footer_clipping_observed": false,
+      "three_panels_present": true,
+      "center_panel": "generated schematic matching assigned case",
+      "reference_label_observed": "not resolved",
+      "readability": "topology and source text usable; device annotations may need zoom",
+      "placeholder_note_observed": null,
+      "new_blocking_issue": false,
+      "notes": "VGA生成图为器件级正常布线；官方含重复组且细节小，页面保持not resolved，不推断完整器件/引脚对应。"
+    },
+    {
+      "page": 26,
+      "pair_id": "cdb_lfa_comparator_not_clocked",
+      "page_kind": "comparison",
+      "part": 1,
+      "parts": 1,
+      "actual_pixels_viewed": {
+        "contact_sheet": "/workspace/n2s-cloud/round5/final-slide-audit-1-38/contact-25-32.png",
+        "detailed_full_page": "/workspace/n2s-cloud/round5/final-slides-v2/page-26.png",
+        "resolution": [
+          1600,
+          900
+        ],
+        "sha256": "35ce246955e6a7cce4e0853af792d1a1dcd6fec29b19fa747904d1f040dafa85"
+      },
+      "source_clipping_or_overlap_observed": false,
+      "title_or_footer_clipping_observed": false,
+      "three_panels_present": true,
+      "center_panel": "generated schematic matching assigned case",
+      "reference_label_observed": "not resolved",
+      "readability": "complex/small text or intrinsic reference raster limits; zoom required",
+      "placeholder_note_observed": null,
+      "new_blocking_issue": false,
+      "notes": "22 MOS comparator中心图和官方原图均完整，但横向密集、小字及原图分辨率限制逐pin阅读；页面not resolved。"
+    },
+    {
+      "page": 27,
+      "pair_id": "cdb_wl_linear_equalizer_4_switches",
+      "page_kind": "comparison",
+      "part": 1,
+      "parts": 1,
+      "actual_pixels_viewed": {
+        "contact_sheet": "/workspace/n2s-cloud/round5/final-slide-audit-1-38/contact-25-32.png",
+        "detailed_full_page": "/workspace/n2s-cloud/round5/final-slides-v2/page-27.png",
+        "resolution": [
+          1600,
+          900
+        ],
+        "sha256": "8d6d938d4b94e802d6402977a815d369ce05bf6d7cdca049e035f1963563afb1"
+      },
+      "source_clipping_or_overlap_observed": false,
+      "title_or_footer_clipping_observed": false,
+      "three_panels_present": true,
+      "center_panel": "generated schematic matching assigned case",
+      "reference_label_observed": "source/reference conflict",
+      "readability": "topology and source text usable; device annotations may need zoom",
+      "placeholder_note_observed": null,
+      "new_blocking_issue": false,
+      "notes": "4-switch equalizer为真实正常布线；4条R/C分支可辨。单端n4为源语义，不判错；source/reference conflict保留。"
+    },
+    {
+      "page": 28,
+      "pair_id": "cdb_wl_variable_gain_amplifier_4_level",
+      "page_kind": "comparison",
+      "part": 1,
+      "parts": 1,
+      "actual_pixels_viewed": {
+        "contact_sheet": "/workspace/n2s-cloud/round5/final-slide-audit-1-38/contact-25-32.png",
+        "detailed_full_page": "/workspace/n2s-cloud/round5/final-slides-v2/page-28.png",
+        "resolution": [
+          1600,
+          900
+        ],
+        "sha256": "d45c83f51a2d8acb7690429b745ee670f984efed10aba8d6edd3f8e361de0690"
+      },
+      "source_clipping_or_overlap_observed": false,
+      "title_or_footer_clipping_observed": false,
+      "three_panels_present": true,
+      "center_panel": "generated schematic matching assigned case",
+      "reference_label_observed": "not resolved",
+      "readability": "overview only; details/SVG required, limitation stated on page",
+      "placeholder_note_observed": null,
+      "new_blocking_issue": false,
+      "notes": "VGA4中心总览很淡且器件文字过小，不能在三栏比例读完。页面明确overview/enlarged excerpts与readability not established，需附录/SVG；源参数和DUT文本可读。"
+    },
+    {
+      "page": 29,
+      "pair_id": "cdb_lfa_cascode_current_mirror_ota",
+      "page_kind": "comparison",
+      "part": 1,
+      "parts": 1,
+      "actual_pixels_viewed": {
+        "contact_sheet": "/workspace/n2s-cloud/round5/final-slide-audit-1-38/contact-25-32.png",
+        "detailed_full_page": "/workspace/n2s-cloud/round5/final-slides-v2/page-29.png",
+        "resolution": [
+          1600,
+          900
+        ],
+        "sha256": "3ffed722b2bc8c9e14d7d62029d55d5ba334ebff84d3902c83c43aee3f4cc808"
+      },
+      "source_clipping_or_overlap_observed": false,
+      "title_or_footer_clipping_observed": false,
+      "three_panels_present": true,
+      "center_panel": "generated schematic matching assigned case",
+      "reference_label_observed": "core only",
+      "readability": "complex/small text or intrinsic reference raster limits; zoom required",
+      "placeholder_note_observed": null,
+      "new_blocking_issue": false,
+      "notes": "whole-deck cascode-current-mirror与官方手绘核心+偏置栈同页；core-only范围注释明确。中心细文字和官方扫描需放大。"
+    },
+    {
+      "page": 30,
+      "pair_id": "cdb_lfa_non_overlapping_clock_generator",
+      "page_kind": "comparison",
+      "part": 1,
+      "parts": 1,
+      "actual_pixels_viewed": {
+        "contact_sheet": "/workspace/n2s-cloud/round5/final-slide-audit-1-38/contact-25-32.png",
+        "detailed_full_page": "/workspace/n2s-cloud/round5/final-slides-v2/page-30.png",
+        "resolution": [
+          1600,
+          900
+        ],
+        "sha256": "565af17dfb55ff5375b8195d5d155228cea53afdad0b69e318ae097a95112ac0"
+      },
+      "source_clipping_or_overlap_observed": false,
+      "title_or_footer_clipping_observed": false,
+      "three_panels_present": true,
+      "center_panel": "generated schematic matching assigned case",
+      "reference_label_observed": "not resolved",
+      "readability": "complex/small text or intrinsic reference raster limits; zoom required",
+      "placeholder_note_observed": null,
+      "new_blocking_issue": false,
+      "notes": "源层次门级时钟发生器展开为晶体管中心图，右图为门级符号，not resolved/非晶体管级GT提示保留。字小需放大，不声称逐门或逐pin证明。"
+    },
+    {
+      "page": 31,
+      "pair_id": "ex_switched_capacitor_filter",
+      "page_kind": "comparison",
+      "part": 1,
+      "parts": 2,
+      "actual_pixels_viewed": {
+        "contact_sheet": "/workspace/n2s-cloud/round5/final-slide-audit-1-38/contact-25-32.png",
+        "detailed_full_page": "/workspace/n2s-cloud/round5/final-slides-v2/page-31.png",
+        "resolution": [
+          1600,
+          900
+        ],
+        "sha256": "346eb9ea73598224c241b02cb37ea55311736f37b9567f29ccfa1f4d0982fc66"
+      },
+      "source_clipping_or_overlap_observed": false,
+      "title_or_footer_clipping_observed": false,
+      "three_panels_present": true,
+      "center_panel": "generated schematic matching assigned case",
+      "reference_label_observed": "core only",
+      "readability": "overview only; details/SVG required, limitation stated on page",
+      "placeholder_note_observed": null,
+      "new_blocking_issue": false,
+      "notes": "源长行已折行并续到下一页，未裁切。生成SC图为小总览；官方OTA为三角抽象而非10 MOS内部。core-only及overview/附录提示明确。"
+    },
+    {
+      "page": 32,
+      "pair_id": "ex_switched_capacitor_filter",
+      "page_kind": "source_continuation",
+      "part": 2,
+      "parts": 2,
+      "actual_pixels_viewed": {
+        "contact_sheet": "/workspace/n2s-cloud/round5/final-slide-audit-1-38/contact-25-32.png",
+        "detailed_full_page": "/workspace/n2s-cloud/round5/final-slides-v2/page-32.png",
+        "resolution": [
+          1600,
+          900
+        ],
+        "sha256": "78ddfabd0a9833a73dba3af8fcd664cb9139cd40e1aa372e549d9ca2f77a5d79"
+      },
+      "source_clipping_or_overlap_observed": false,
+      "title_or_footer_clipping_observed": false,
+      "three_panels_present": true,
+      "center_panel": "generated schematic matching assigned case",
+      "reference_label_observed": "core only",
+      "readability": "overview only; details/SVG required, limitation stated on page",
+      "placeholder_note_observed": null,
+      "new_blocking_issue": false,
+      "notes": "SC源续页2/2可见全部末尾电容与.ends，保持同一生成总览/官方图；同样需放大，未作正常比例全部器件可读性结论。"
+    },
+    {
+      "page": 33,
+      "pair_id": "cdb_lfa_telescopic_ota_stacked_single_ended",
+      "page_kind": "comparison",
+      "part": 1,
+      "parts": 1,
+      "actual_pixels_viewed": {
+        "contact_sheet": "/workspace/n2s-cloud/round5/final-slide-audit-1-38/contact-33-38.png",
+        "detailed_full_page": "/workspace/n2s-cloud/round5/final-slides-v2/page-33.png",
+        "resolution": [
+          1600,
+          900
+        ],
+        "sha256": "8ad2f4f821190900cd49a0cb8ec11688223c704235be689eef6cf988ad6e8017"
+      },
+      "source_clipping_or_overlap_observed": false,
+      "title_or_footer_clipping_observed": false,
+      "three_panels_present": true,
+      "center_panel": "generated schematic matching assigned case",
+      "reference_label_observed": "core only",
+      "readability": "complex/small text or intrinsic reference raster limits; zoom required",
+      "placeholder_note_observed": null,
+      "new_blocking_issue": false,
+      "notes": "36 MOS堆叠telescope源和生成图完整；右图额外外部偏置电流/输出电容，core-only注释保留。生成图很高，细字需SVG/放大。"
+    },
+    {
+      "page": 34,
+      "pair_id": "cdb_lfa_switched_capacitor_filter",
+      "page_kind": "comparison",
+      "part": 1,
+      "parts": 3,
+      "actual_pixels_viewed": {
+        "contact_sheet": "/workspace/n2s-cloud/round5/final-slide-audit-1-38/contact-33-38.png",
+        "detailed_full_page": "/workspace/n2s-cloud/round5/final-slides-v2/page-34.png",
+        "resolution": [
+          1600,
+          900
+        ],
+        "sha256": "a54ecfb5effd38d591051f1caad129ca4e50ac1c2ed71694255487941cd393d0"
+      },
+      "source_clipping_or_overlap_observed": false,
+      "title_or_footer_clipping_observed": false,
+      "three_panels_present": true,
+      "center_panel": "generated schematic matching assigned case",
+      "reference_label_observed": "core only",
+      "readability": "overview only; details/SVG required, limitation stated on page",
+      "placeholder_note_observed": null,
+      "new_blocking_issue": false,
+      "notes": "whole-deck SC滤波器中心为很宽的细小wired总览，无法在三栏比例读器件。页面明确overview+附录和未建立可读性。左栏本页文本底部仍有间距。"
+    },
+    {
+      "page": 35,
+      "pair_id": "cdb_lfa_switched_capacitor_filter",
+      "page_kind": "source_continuation",
+      "part": 2,
+      "parts": 3,
+      "actual_pixels_viewed": {
+        "contact_sheet": "/workspace/n2s-cloud/round5/final-slide-audit-1-38/contact-33-38.png",
+        "detailed_full_page": "/workspace/n2s-cloud/round5/final-slides-v2/page-35.png",
+        "resolution": [
+          1600,
+          900
+        ],
+        "sha256": "734256809d8aa06e7aa6ec702486c006e53b4d506c35c822d32e0a2b7411b590"
+      },
+      "source_clipping_or_overlap_observed": false,
+      "title_or_footer_clipping_observed": false,
+      "three_panels_present": true,
+      "center_panel": "generated schematic matching assigned case",
+      "reference_label_observed": "core only",
+      "readability": "overview only; details/SVG required, limitation stated on page",
+      "placeholder_note_observed": null,
+      "new_blocking_issue": false,
+      "notes": "SC续页2/3接前页长语句折行片段，标题清楚标为continuation；无文字裁切/栏间覆盖。同一wide wired总览仅用于全局定位。"
+    },
+    {
+      "page": 36,
+      "pair_id": "cdb_lfa_switched_capacitor_filter",
+      "page_kind": "source_continuation",
+      "part": 3,
+      "parts": 3,
+      "actual_pixels_viewed": {
+        "contact_sheet": "/workspace/n2s-cloud/round5/final-slide-audit-1-38/contact-33-38.png",
+        "detailed_full_page": "/workspace/n2s-cloud/round5/final-slides-v2/page-36.png",
+        "resolution": [
+          1600,
+          900
+        ],
+        "sha256": "67296dd7ed46f960056e6bc62153a9c3aaf6a70c67af1fb13d88c2856f325669"
+      },
+      "source_clipping_or_overlap_observed": false,
+      "title_or_footer_clipping_observed": false,
+      "three_panels_present": true,
+      "center_panel": "generated schematic matching assigned case",
+      "reference_label_observed": "core only",
+      "readability": "overview only; details/SVG required, limitation stated on page",
+      "placeholder_note_observed": null,
+      "new_blocking_issue": false,
+      "notes": "SC续页3/3含激励、probe和.END，未裁切；同一原图/总览和core-only、readability限制继续保留。"
+    },
+    {
+      "page": 37,
+      "pair_id": "cdb_lfa_comparator_clocked",
+      "page_kind": "comparison",
+      "part": 1,
+      "parts": 1,
+      "actual_pixels_viewed": {
+        "contact_sheet": "/workspace/n2s-cloud/round5/final-slide-audit-1-38/contact-33-38.png",
+        "detailed_full_page": "/workspace/n2s-cloud/round5/final-slides-v2/page-37.png",
+        "resolution": [
+          1600,
+          900
+        ],
+        "sha256": "70af75d9a66d73740b67d077e272621542bdbb481a8030ee456d7a30e43d717e"
+      },
+      "source_clipping_or_overlap_observed": false,
+      "title_or_footer_clipping_observed": false,
+      "three_panels_present": true,
+      "center_panel": "explicit blocked-input diagnostic",
+      "reference_label_observed": "not resolved",
+      "readability": "topology and source text usable; device annotations may need zoom",
+      "placeholder_note_observed": null,
+      "new_blocking_issue": false,
+      "notes": "blocked源（pch_25未定义）明确；中栏为阻塞诊断而非伪造生成图，底部blocked/Saved file False/Visibility False/not_run保持。右图NOR内部未画，not resolved说明明确。"
+    },
+    {
+      "page": 38,
+      "pair_id": "cdb_pm_charge_pump",
+      "page_kind": "comparison",
+      "part": 1,
+      "parts": 2,
+      "actual_pixels_viewed": {
+        "contact_sheet": "/workspace/n2s-cloud/round5/final-slide-audit-1-38/contact-33-38.png",
+        "detailed_full_page": "/workspace/n2s-cloud/round5/final-slides-v2/page-38.png",
+        "resolution": [
+          1600,
+          900
+        ],
+        "sha256": "4fd634685165c54d1afcd35de2cc2988ad8fa2bbf743bd581b925662e19831d6"
+      },
+      "source_clipping_or_overlap_observed": false,
+      "title_or_footer_clipping_observed": false,
+      "three_panels_present": true,
+      "center_panel": "explicit blocked-input diagnostic",
+      "reference_label_observed": "not resolved",
+      "readability": "topology and source text usable; device annotations may need zoom",
+      "placeholder_note_observed": null,
+      "new_blocking_issue": false,
+      "notes": "charge pump源第1/2页，末尾后续在分配范围之外。中栏为mimcap等未定义诊断、明确省略后续全文且指向case report；不是生成成功图。原图not resolved，blocked状态清楚。"
+    }
+  ]
+}

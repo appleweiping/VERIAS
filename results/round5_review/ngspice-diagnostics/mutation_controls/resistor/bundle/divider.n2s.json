@@ -1,0 +1,68 @@
+{
+ "cell": "divider",
+ "dialect": "spice",
+ "globals": [],
+ "ir_name": "divider",
+ "labels": [
+  "vin",
+  "vout",
+  "vss"
+ ],
+ "n2s_xschem": 1,
+ "name_map": {
+  "fmt": "xschem",
+  "inst": {
+   "C1": "C1",
+   "R1": "R1",
+   "R2": "R2"
+  },
+  "net": {
+   "vin": "vin",
+   "vout": "vout",
+   "vss": "vss"
+  }
+ },
+ "pdk": null,
+ "pins": {
+  "C1": {
+   "n": "vss",
+   "p": "vout"
+  },
+  "R1": {
+   "n": "vout",
+   "p": "vin"
+  },
+  "R2": {
+   "n": "vss",
+   "p": "vout"
+  }
+ },
+ "ports": [
+  {
+   "dir": null,
+   "name": "vin"
+  },
+  {
+   "dir": null,
+   "name": "vout"
+  },
+  {
+   "dir": null,
+   "name": "vss"
+  }
+ ],
+ "source_sha256": null,
+ "symbols": {
+  "bulk_labels": 0,
+  "devices": 3,
+  "format_override": 3,
+  "generated": 0,
+  "generated_list": [],
+  "missing_devices": [],
+  "pdk": 0,
+  "pdk_used": null,
+  "stock": 3,
+  "undrawn": [],
+  "unplaced": []
+ }
+}

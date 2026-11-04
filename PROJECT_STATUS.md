@@ -1,4 +1,17 @@
-# ANCHOR status — round 4 (2026-10-18); the R3b record below is history
+# ANCHOR status — round 5 continuation (2026-11-04)
+
+Current engineering continuation: [takeover record](refine-logs/round5/CODEX_TAKEOVER.md),
+[implementation and assumptions](implement-stage/BUILD_NOTE.md), and
+[39-case review deliverables](results/round5_review/README.md).
+The original 39 ALIGN pairs are preserved. Saved/native structure, official-image
+correspondence, human readability and numerical simulation are reported separately.
+ARIS is pinned in `.aris/aris-version.json`; sol executes/reviews and astra designs.
+Paper writing and new baseline campaigns are paused by the user.
+
+The round-4 and round-3 records below are historical results, not the validation
+scope or claimed outcome of this continuation.
+
+# ANCHOR status — round 4 (2026-10-18); historical
 
 **Read `refine-logs/round4/HANDOFF.md` first** (environment, conventions, run state, open tasks, changelog). Goal:
 `refine-logs/round4/GOAL.md`; plan and amendments: `refine-logs/round4/PLAN.md`; dated facts: `refine-logs/round4/LOG.md`.

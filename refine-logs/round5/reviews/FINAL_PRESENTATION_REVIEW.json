@@ -1,0 +1,315 @@
+{
+  "created_at": "2026-11-04T12:34:54.319829+00:00",
+  "verdict": "presentation_technical_scoped_pass_with_documented_overview_limits",
+  "acceptance_status": "provisional",
+  "independence": "GPT_same_family",
+  "pages": 76,
+  "page_kinds": {
+    "comparison": 39,
+    "source_continuation": 11,
+    "generated_detail": 26
+  },
+  "independent_pixel_coverage": {
+    "cases_report": "FINAL_SLIDES_CASES_REVIEW.json",
+    "pages": [
+      1,
+      2,
+      3,
+      4,
+      5,
+      6,
+      7,
+      8,
+      9,
+      10,
+      11,
+      12,
+      13,
+      14,
+      15,
+      16,
+      17,
+      18,
+      19,
+      20,
+      21,
+      22,
+      23,
+      24,
+      25,
+      26,
+      27,
+      28,
+      29,
+      30,
+      31,
+      32,
+      33,
+      34,
+      35,
+      36,
+      37,
+      38
+    ],
+    "details_report": "FINAL_SLIDES_DETAILS_REVIEW.json",
+    "detail_pages": [
+      39,
+      40,
+      41,
+      42,
+      43,
+      44,
+      45,
+      46,
+      47,
+      48,
+      49,
+      50,
+      51,
+      52,
+      53,
+      54,
+      55,
+      56,
+      57,
+      58,
+      59,
+      60,
+      61,
+      62,
+      63,
+      64,
+      65,
+      66,
+      67,
+      68,
+      69,
+      70,
+      71,
+      72,
+      73,
+      74,
+      75,
+      76
+    ]
+  },
+  "files": {
+    "ALIGN_39_Review.pptx": "b4d3fa6c5e8ab61dc0a9d52056ad600f68ae28888d3497a7b031ef717ed65b49",
+    "ALIGN_39_Review.pdf": "0c4bec665d9221c93bcd5a06bcb6d3f4b436fc0f05d2277478c51050c71f8929",
+    "SLIDE_MANIFEST.json": "5751b839e5d00f5883a471628f2cbef00fe60b184be40a0a207dd4f63b2c8816"
+  },
+  "technical_validation": {
+    "input_run_manifest": "/workspace/n2s-cloud/round5/final-evidence-v2/RUN_MANIFEST.json",
+    "pptx": "/workspace/Netlist2Schematic/results/round5_review/ALIGN_39_Review.pptx",
+    "pdf": "/workspace/Netlist2Schematic/results/round5_review/ALIGN_39_Review.pdf",
+    "slide_manifest": "/workspace/Netlist2Schematic/results/round5_review/SLIDE_MANIFEST.json",
+    "raster_directory": "/workspace/n2s-cloud/round5/final-slides-v2",
+    "previous_preview_archive": "/workspace/n2s-cloud/round5/pagination-preview-76-before-final-v2",
+    "original_pairs": 39,
+    "run_status_counts": {
+      "passed": 32,
+      "blocked": 7
+    },
+    "actual_slide_count": 76,
+    "page_kind_counts": {
+      "comparison": 39,
+      "source_continuation": 11,
+      "generated_detail": 26
+    },
+    "raster_count": 76,
+    "raster_dimensions": [
+      1600,
+      900
+    ],
+    "all_rasters_decoded": true,
+    "all39_comparison_pages_reopened": true,
+    "all76_notes_retain_exact_source_text": true,
+    "all76_notes_and_manifest_match_actual_candidate_scope": true,
+    "source_pagination_exactly_reconstructed": true,
+    "source_panel_pdf_bbox_checks": 50,
+    "source_panel_max_x_pt": 362.83736,
+    "source_panel_max_y_pt": 555.66829,
+    "source_panel_right_limit_pt": 374.4,
+    "source_panel_bottom_limit_pt": 568.8,
+    "status_footer_start_pt": 577.44,
+    "source_bounds_record": "/workspace/n2s-cloud/round5/final-slides-v2/SOURCE_BOUNDS.json",
+    "original93_source_image_files_match_existing_manifest_sha256": true,
+    "candidate_target_histogram": {
+      "24": 31,
+      "not_run": 7,
+      "2": 1
+    },
+    "filter_candidate_scope": {
+      "status": "passed",
+      "method": "rules",
+      "seed": 0,
+      "tree_heuristic": "tree_l1",
+      "selection_profile": "review_wired",
+      "selection_policy": {
+        "profile": "review_wired",
+        "lexicographic_order": [
+          "unverified",
+          "hard",
+          "visual_severe",
+          "full_label_or_unknown_realization",
+          "DCO",
+          "S",
+          "idx"
+        ],
+        "representation_rule": "Known wire_routing or historical rung 0..3: 0; all-signal-label modes/rung 4..5, missing or conflicting provenance: 1. Verification and hard/severe defects precede this preference."
+      },
+      "requested_budget": {
+        "target": 2,
+        "max_attempts": 256,
+        "max_seconds": 900.0
+      },
+      "search_wall_seconds": 347.507,
+      "target": 2,
+      "n_unique": 2,
+      "budget_status": "target_reached",
+      "selected_idx": 1,
+      "direction_mirrored": false,
+      "direction_ok": true,
+      "realization": {
+        "requested_label_nets": [],
+        "realization_label_nets": [],
+        "singleton_named_nets": [
+          "xi3/d_dd"
+        ],
+        "readback_emitted_label_counts": {
+          "0": 17,
+          "vss": 18,
+          "xi3/d_dd": 1
+        },
+        "realization_attempts": [
+          {
+            "attempt_index": 0,
+            "rung": 0,
+            "pitch": [
+              160,
+              140
+            ],
+            "rail_labels": false,
+            "verified": true,
+            "requested_label_nets": [],
+            "attempt_label_nets": [],
+            "realization_label_nets": [],
+            "singleton_named_nets": [
+              "xi3/d_dd"
+            ],
+            "rejection_issues": [],
+            "route_failed_nets": [],
+            "route_stats": {
+              "n_nets": 138,
+              "initial_crossings": 155,
+              "initial_failed": 0,
+              "round_crossings": [
+                134,
+                125,
+                121,
+                112
+              ],
+              "round_failed": [
+                0,
+                0,
+                0,
+                0
+              ],
+              "best_round": 4,
+              "final_crossings": 112,
+              "final_failed": 0,
+              "tree_heuristic": {
+                "requested": "tree_l1",
+                "scope": "router_lifetime",
+                "searches": 451,
+                "expanded": 5050527,
+                "expansion_cap_hits": 0,
+                "effective_searches": {
+                  "not_used": 66,
+                  "tree_l1": 385
+                },
+                "fallback_reasons": {}
+              }
+            }
+          }
+        ],
+        "selected_realization_attempt": 0,
+        "fallback_kind": "wire_routing"
+      }
+    },
+    "detail_coverage": [
+      {
+        "pair_id": "cdb_wl_variable_gain_amplifier_4_level",
+        "source_svg": "/workspace/n2s-cloud/round5/final-evidence-v2/cdb_wl_variable_gain_amplifier_4_level/schematic.svg",
+        "grid": [
+          3,
+          3
+        ],
+        "retained_viewports": 9,
+        "omitted_only_completely_blank_viewports": [],
+        "min_font_px_at1600": 10.729411764705883,
+        "source_geometry_repainted_from_svg": true
+      },
+      {
+        "pair_id": "ex_switched_capacitor_filter",
+        "source_svg": "/workspace/n2s-cloud/round5/final-evidence-v2/ex_switched_capacitor_filter/schematic.svg",
+        "grid": [
+          2,
+          2
+        ],
+        "retained_viewports": 4,
+        "omitted_only_completely_blank_viewports": [],
+        "min_font_px_at1600": 8.11965811965812,
+        "source_geometry_repainted_from_svg": true
+      },
+      {
+        "pair_id": "cdb_lfa_switched_capacitor_filter",
+        "source_svg": "/workspace/n2s-cloud/round5/final-evidence-v2/cdb_lfa_switched_capacitor_filter/schematic.svg",
+        "grid": [
+          2,
+          7
+        ],
+        "retained_viewports": 13,
+        "omitted_only_completely_blank_viewports": [
+          [
+            2,
+            7
+          ]
+        ],
+        "min_font_px_at1600": 8.248062015503875,
+        "source_geometry_repainted_from_svg": true
+      }
+    ],
+    "detail_coverage_record": "/workspace/n2s-cloud/round5/final-slides-v2/DETAIL_COVERAGE.json",
+    "minimum_detail_font_px_at1600": 8.11965811965812,
+    "placeholder_notice_pages": [
+      10,
+      11
+    ],
+    "dtsa_reference_page": 1,
+    "dtsa_rendered_page": 19,
+    "implementation_regression": "4 pagination/scope tests passed",
+    "spot_viewed_final_pages": [
+      10,
+      19,
+      24,
+      27,
+      34,
+      64,
+      76
+    ],
+    "observations": [
+      "Both final equalizer panels now visibly have wires instead of the earlier inventory grids; this is a pixel observation, not a new source-equivalence approval.",
+      "The whole-deck filter overview remains extremely wide and too small for pin reading in one column. It is labelled overview-only, with thirteen high-resolution viewport pages in the appendix.",
+      "No source-column footer overlap seen in sampled former failure pages; all50 PDF source blocks pass measured panel bounds.",
+      "Detail pages explicitly crop existing SVG viewports; traces/text at viewport borders may continue on overlapping neighbor pages. All nonempty source-grid slots are retained; the only omitted filter slot was rendered entirely white."
+    ],
+    "independent_layout_and_source_equivalence_review": "pending root-assigned fresh per-page reviewers; no self-approval",
+    "results_commit": "not committed"
+  },
+  "limitations": [
+    "Very wide/tall overviews are not a full-pin-readable comparison; use the supplied SVGs and detail appendix.",
+    "Official source-image correspondence remains provisional; no full pin-by-pin image proof is claimed.",
+    "The filter is a two-candidate review_wired engineering run, not best-of-24."
+  ]
+}

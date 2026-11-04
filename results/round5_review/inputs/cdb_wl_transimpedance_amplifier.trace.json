@@ -1,0 +1,432 @@
+{
+  "trace": [
+    {
+      "source": "/workspace/Netlist2Schematic/data/align_pairs/cdb_wl_transimpedance_amplifier/transimpedance_amplifier.sp",
+      "source_lines": [
+        1
+      ],
+      "raw": "",
+      "code": "",
+      "tokens": [],
+      "scope": null,
+      "keyword": "",
+      "block": "blank",
+      "disposition": "excluded_by_scope",
+      "normalized": null,
+      "reason": "outside selected DUT and its definition/parameter context",
+      "transformations": []
+    },
+    {
+      "source": "/workspace/Netlist2Schematic/data/align_pairs/cdb_wl_transimpedance_amplifier/transimpedance_amplifier.sp",
+      "source_lines": [
+        2
+      ],
+      "raw": "subckt transimpedance_amplifier vin vout vps vgnd",
+      "code": "subckt transimpedance_amplifier vin vout vps vgnd",
+      "tokens": [
+        "subckt",
+        "transimpedance_amplifier",
+        "vin",
+        "vout",
+        "vps",
+        "vgnd"
+      ],
+      "scope": "transimpedance_amplifier",
+      "keyword": ".subckt",
+      "block": null,
+      "disposition": "included",
+      "normalized": ".subckt transimpedance_amplifier vin vout vps vgnd",
+      "transformations": [
+        "declaration_to_spice"
+      ],
+      "normalized_line": 1,
+      "original_fields": null
+    },
+    {
+      "source": "/workspace/Netlist2Schematic/data/align_pairs/cdb_wl_transimpedance_amplifier/transimpedance_amplifier.sp",
+      "source_lines": [
+        3
+      ],
+      "raw": "N1 n1 vin vgnd vgnd nmos m=1 l=14n nfin=12 nf=1 ",
+      "code": "N1 n1 vin vgnd vgnd nmos m=1 l=14n nfin=12 nf=1 ",
+      "tokens": [
+        "N1",
+        "n1",
+        "vin",
+        "vgnd",
+        "vgnd",
+        "nmos",
+        "m=1",
+        "l=14n",
+        "nfin=12",
+        "nf=1"
+      ],
+      "scope": "transimpedance_amplifier",
+      "keyword": "n1",
+      "block": null,
+      "disposition": "included",
+      "normalized": "N1 (n1 vin vgnd vgnd) nmos m=1 l=14n nfin=12 nf=1",
+      "transformations": [
+        "explicit_master_parenthesized_instance"
+      ],
+      "normalized_line": 2,
+      "original_fields": {
+        "name": "N1",
+        "nodes": [
+          "n1",
+          "vin",
+          "vgnd",
+          "vgnd"
+        ],
+        "master": "nmos",
+        "parameters": [
+          "m=1",
+          "l=14n",
+          "nfin=12",
+          "nf=1"
+        ],
+        "parenthesized": false,
+        "scope": "transimpedance_amplifier",
+        "source_lines": [
+          3
+        ]
+      }
+    },
+    {
+      "source": "/workspace/Netlist2Schematic/data/align_pairs/cdb_wl_transimpedance_amplifier/transimpedance_amplifier.sp",
+      "source_lines": [
+        4
+      ],
+      "raw": "N0 vout vin n1 vgnd nmos m=1 l=14n nfin=12 nf=1 ",
+      "code": "N0 vout vin n1 vgnd nmos m=1 l=14n nfin=12 nf=1 ",
+      "tokens": [
+        "N0",
+        "vout",
+        "vin",
+        "n1",
+        "vgnd",
+        "nmos",
+        "m=1",
+        "l=14n",
+        "nfin=12",
+        "nf=1"
+      ],
+      "scope": "transimpedance_amplifier",
+      "keyword": "n0",
+      "block": null,
+      "disposition": "included",
+      "normalized": "N0 (vout vin n1 vgnd) nmos m=1 l=14n nfin=12 nf=1",
+      "transformations": [
+        "explicit_master_parenthesized_instance"
+      ],
+      "normalized_line": 3,
+      "original_fields": {
+        "name": "N0",
+        "nodes": [
+          "vout",
+          "vin",
+          "n1",
+          "vgnd"
+        ],
+        "master": "nmos",
+        "parameters": [
+          "m=1",
+          "l=14n",
+          "nfin=12",
+          "nf=1"
+        ],
+        "parenthesized": false,
+        "scope": "transimpedance_amplifier",
+        "source_lines": [
+          4
+        ]
+      }
+    },
+    {
+      "source": "/workspace/Netlist2Schematic/data/align_pairs/cdb_wl_transimpedance_amplifier/transimpedance_amplifier.sp",
+      "source_lines": [
+        5
+      ],
+      "raw": "P1 n2 vin vps vps pmos m=1 l=14n nfin=12 nf=1 ",
+      "code": "P1 n2 vin vps vps pmos m=1 l=14n nfin=12 nf=1 ",
+      "tokens": [
+        "P1",
+        "n2",
+        "vin",
+        "vps",
+        "vps",
+        "pmos",
+        "m=1",
+        "l=14n",
+        "nfin=12",
+        "nf=1"
+      ],
+      "scope": "transimpedance_amplifier",
+      "keyword": "p1",
+      "block": null,
+      "disposition": "included",
+      "normalized": "P1 (n2 vin vps vps) pmos m=1 l=14n nfin=12 nf=1",
+      "transformations": [
+        "explicit_master_parenthesized_instance"
+      ],
+      "normalized_line": 4,
+      "original_fields": {
+        "name": "P1",
+        "nodes": [
+          "n2",
+          "vin",
+          "vps",
+          "vps"
+        ],
+        "master": "pmos",
+        "parameters": [
+          "m=1",
+          "l=14n",
+          "nfin=12",
+          "nf=1"
+        ],
+        "parenthesized": false,
+        "scope": "transimpedance_amplifier",
+        "source_lines": [
+          5
+        ]
+      }
+    },
+    {
+      "source": "/workspace/Netlist2Schematic/data/align_pairs/cdb_wl_transimpedance_amplifier/transimpedance_amplifier.sp",
+      "source_lines": [
+        6
+      ],
+      "raw": "P0 vout vin n2 vps pmos m=1 l=14n nfin=12 nf=1",
+      "code": "P0 vout vin n2 vps pmos m=1 l=14n nfin=12 nf=1",
+      "tokens": [
+        "P0",
+        "vout",
+        "vin",
+        "n2",
+        "vps",
+        "pmos",
+        "m=1",
+        "l=14n",
+        "nfin=12",
+        "nf=1"
+      ],
+      "scope": "transimpedance_amplifier",
+      "keyword": "p0",
+      "block": null,
+      "disposition": "included",
+      "normalized": "P0 (vout vin n2 vps) pmos m=1 l=14n nfin=12 nf=1",
+      "transformations": [
+        "explicit_master_parenthesized_instance"
+      ],
+      "normalized_line": 5,
+      "original_fields": {
+        "name": "P0",
+        "nodes": [
+          "vout",
+          "vin",
+          "n2",
+          "vps"
+        ],
+        "master": "pmos",
+        "parameters": [
+          "m=1",
+          "l=14n",
+          "nfin=12",
+          "nf=1"
+        ],
+        "parenthesized": false,
+        "scope": "transimpedance_amplifier",
+        "source_lines": [
+          6
+        ]
+      }
+    },
+    {
+      "source": "/workspace/Netlist2Schematic/data/align_pairs/cdb_wl_transimpedance_amplifier/transimpedance_amplifier.sp",
+      "source_lines": [
+        7
+      ],
+      "raw": "R0 vin vout resistor r=100",
+      "code": "R0 vin vout resistor r=100",
+      "tokens": [
+        "R0",
+        "vin",
+        "vout",
+        "resistor",
+        "r=100"
+      ],
+      "scope": "transimpedance_amplifier",
+      "keyword": "r0",
+      "block": null,
+      "disposition": "included",
+      "normalized": "R0 vin vout resistor r=100",
+      "transformations": [],
+      "normalized_line": 6,
+      "original_fields": {
+        "name": "R0",
+        "nodes": [
+          "vin",
+          "vout"
+        ],
+        "master": "resistor",
+        "parameters": [
+          "r=100"
+        ],
+        "parenthesized": false,
+        "scope": "transimpedance_amplifier",
+        "source_lines": [
+          7
+        ]
+      }
+    },
+    {
+      "source": "/workspace/Netlist2Schematic/data/align_pairs/cdb_wl_transimpedance_amplifier/transimpedance_amplifier.sp",
+      "source_lines": [
+        8
+      ],
+      "raw": "ends transimpedance_amplifier",
+      "code": "ends transimpedance_amplifier",
+      "tokens": [
+        "ends",
+        "transimpedance_amplifier"
+      ],
+      "scope": "transimpedance_amplifier",
+      "keyword": ".ends",
+      "block": null,
+      "disposition": "included",
+      "normalized": ".ends transimpedance_amplifier",
+      "transformations": [
+        "declaration_to_spice"
+      ],
+      "normalized_line": 7,
+      "original_fields": null
+    },
+    {
+      "source": "/workspace/Netlist2Schematic/data/align_pairs/cdb_wl_transimpedance_amplifier/transimpedance_amplifier.sp",
+      "source_lines": [
+        9
+      ],
+      "raw": "",
+      "code": "",
+      "tokens": [],
+      "scope": null,
+      "keyword": "",
+      "block": "blank",
+      "disposition": "excluded_by_scope",
+      "normalized": null,
+      "reason": "outside selected DUT and its definition/parameter context",
+      "transformations": []
+    }
+  ],
+  "context_trace": [],
+  "original_fields": [
+    {
+      "name": "N1",
+      "nodes": [
+        "n1",
+        "vin",
+        "vgnd",
+        "vgnd"
+      ],
+      "master": "nmos",
+      "parameters": [
+        "m=1",
+        "l=14n",
+        "nfin=12",
+        "nf=1"
+      ],
+      "parenthesized": false,
+      "scope": "transimpedance_amplifier",
+      "source_lines": [
+        3
+      ]
+    },
+    {
+      "name": "N0",
+      "nodes": [
+        "vout",
+        "vin",
+        "n1",
+        "vgnd"
+      ],
+      "master": "nmos",
+      "parameters": [
+        "m=1",
+        "l=14n",
+        "nfin=12",
+        "nf=1"
+      ],
+      "parenthesized": false,
+      "scope": "transimpedance_amplifier",
+      "source_lines": [
+        4
+      ]
+    },
+    {
+      "name": "P1",
+      "nodes": [
+        "n2",
+        "vin",
+        "vps",
+        "vps"
+      ],
+      "master": "pmos",
+      "parameters": [
+        "m=1",
+        "l=14n",
+        "nfin=12",
+        "nf=1"
+      ],
+      "parenthesized": false,
+      "scope": "transimpedance_amplifier",
+      "source_lines": [
+        5
+      ]
+    },
+    {
+      "name": "P0",
+      "nodes": [
+        "vout",
+        "vin",
+        "n2",
+        "vps"
+      ],
+      "master": "pmos",
+      "parameters": [
+        "m=1",
+        "l=14n",
+        "nfin=12",
+        "nf=1"
+      ],
+      "parenthesized": false,
+      "scope": "transimpedance_amplifier",
+      "source_lines": [
+        6
+      ]
+    },
+    {
+      "name": "R0",
+      "nodes": [
+        "vin",
+        "vout"
+      ],
+      "master": "resistor",
+      "parameters": [
+        "r=100"
+      ],
+      "parenthesized": false,
+      "scope": "transimpedance_amplifier",
+      "source_lines": [
+        7
+      ]
+    }
+  ],
+  "case_collisions": [],
+  "semantic_blockers": [],
+  "source_dialect": "spectre_or_mixed",
+  "requires_registry": false,
+  "selected_definitions": [
+    "transimpedance_amplifier"
+  ]
+}

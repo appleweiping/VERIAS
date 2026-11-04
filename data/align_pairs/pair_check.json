@@ -1,0 +1,3197 @@
+{
+  "schema": "n2s.official-pair-review.v1",
+  "source_commit": "8d3cc2e9aa5511315203eb5cbfd00d2c88fdbd18",
+  "meaning": "Visual source/reference audit, not an exhaustive all-pin or PDK acceptance certificate. A mismatch identifies a conflict, not which source is authoritative.",
+  "review_independence": "same-family",
+  "acceptance_status": "provisional",
+  "summary": {
+    "mismatch": 10,
+    "core_only": 16,
+    "visible_topology_match": 5,
+    "unresolved": 8
+  },
+  "pairs": [
+    {
+      "manifest_index": 0,
+      "id": "ex_double_tail_sense_amplifier",
+      "image_kind": "pdf_schematic",
+      "reference_image": "/workspace/Netlist2Schematic/data/align_pairs/ex_double_tail_sense_amplifier/double_tail_sense_amplifier.pdf",
+      "reference_page": 1,
+      "actually_viewed": true,
+      "source_netlist": "/workspace/Netlist2Schematic/data/align_pairs/ex_double_tail_sense_amplifier/double_tail_sense_amplifier.sp",
+      "normalized_dut": "/workspace/n2s-cloud/round5/input-preparation/normalized/ex_double_tail_sense_amplifier.sp",
+      "selected_top": "double_tail_sense_amplifier",
+      "source_metadata": "/workspace/Netlist2Schematic/data/align_pairs/inputs.json",
+      "prepare_metadata": "/workspace/n2s-cloud/round5/input-preparation/normalized/manifest.json",
+      "prepare_snapshot": {
+        "input_status": "parsed",
+        "scope": "declared_dut",
+        "n_devices": 14,
+        "official_match_status": "unreviewed",
+        "parameter_authority": "source_symbolic_or_literal"
+      },
+      "reference_scope": "PDF page 1: complete fourteen-MOS double-tail amplifier. Page 2: incomplete four-device scratch, not the reference DUT.",
+      "device_mapping": [
+        {
+          "image": "MINN (left input)",
+          "source": "MIN_N",
+          "visible_connections": "gate VIN; drain DIP; source PRE_AMP/PRE_AMP_SOURCE"
+        },
+        {
+          "image": "MINP (right input)",
+          "source": "MIN_P",
+          "visible_connections": "gate VIP; drain DIN; source PRE_AMP/PRE_AMP_SOURCE"
+        },
+        {
+          "image": "MLOADN / MLOADP",
+          "source": "MLOAD_N / MLOAD_P",
+          "visible_connections": "left DIP and right DIN pullups to VDD, gates labelled clk"
+        },
+        {
+          "image": "MTAIL1 / MTAIL2",
+          "source": "MTAIL_1 / MTAIL_2",
+          "visible_connections": "two parallel CLK-controlled tails between PRE_AMP and VSS"
+        },
+        {
+          "image": "MRESN / MRESP",
+          "source": "MRESET_N / MRESET_P",
+          "visible_connections": "left VON branch controlled by DIP; right VOP branch controlled by DIN"
+        },
+        {
+          "image": "MTAILP1 / MTAILP2",
+          "source": "MTAIL_P_1 / MTAIL_P_2",
+          "visible_connections": "two top parallel devices between VDD and REGEN; image gates clk but source gates CLK_B"
+        },
+        {
+          "image": "MINVPP / MINVNP at left VON; MINVPN / MINVNN at right VOP",
+          "source": "MINV_P_P / MINV_N_P have drain VOP; MINV_P_N / MINV_N_N have drain VON",
+          "visible_connections": "cross-coupled latch motif agrees after exchanging P/N branch device aliases, but literal device-label-to-output association does not"
+        }
+      ],
+      "port_net_mapping": [
+        "VIN -> MINN gate, VIP -> MINP gate; DIP left and DIN right match input-stage source nets.",
+        "PRE_AMP -> PRE_AMP_SOURCE and REGEN -> REGEN_SOURCE are visible internal-net aliases.",
+        "VON left and VOP right are visible outputs; VDD and VSS are explicit rails."
+      ],
+      "extra_in_image": [],
+      "extra_in_selected_source": [],
+      "missing_in_image": [],
+      "missing_in_selected_source": [],
+      "source_scope_conflicts": [
+        {
+          "kind": "clock_net_conflict",
+          "image": "top MTAILP1/MTAILP2 gates are labelled clk",
+          "source": "MTAIL_P_1 and MTAIL_P_2 gates are CLK_B, a distinct exposed port from CLK",
+          "impact": "A PMOS gate bubble is not a separate net inverter; no CLK/CLK_B relation is established by this image."
+        },
+        {
+          "kind": "same_name_branch_conflict",
+          "image": "left latch MINVPP/MINVNP is attached to VON; right MINVPN/MINVNN to VOP",
+          "source": "P_P/N_P drains are VOP; P_N/N_N drains are VON",
+          "impact": "Literal instance mapping differs; a documented latch-branch alias exchange would be required."
+        }
+      ],
+      "layout_relations": [
+        "Symmetric input stage at bottom, cross-coupled regenerative stage above, parallel tails at top and bottom; DIN/DIP couple upward to reset gates."
+      ],
+      "unresolved": [
+        "Individual MOS bulk terminals are not drawn; source bulk-to-VDD/VSS assignments cannot be verified from this figure.",
+        "MLOAD device polarity is not explicitly annotated; its stylized symbol lacks the explicit bubbles used for top PMOS devices. Do not infer a proven n/p match.",
+        "Page 2 labels DIN/DIP and load/input names differently from the complete page 1; it is an incomplete scratch, not an alternative fourteen-device ground truth.",
+        "No numerical device sizing or external CLK_B waveform relation is given."
+      ],
+      "full_pin_verified": false,
+      "status": "mismatch",
+      "status_basis": "Visual comparison only. matched means visible device/port topology is consistent with the selected DUT; it does not certify unreadable pins, bulk, numerical sizing, model identity, simulation, or a generated drawing.",
+      "reference_render": "/workspace/n2s-cloud/round5/pair-check-render/ex_double_tail_sense_amplifier-1.png",
+      "additional_page_viewed": "/workspace/n2s-cloud/round5/pair-check-render/ex_double_tail_sense_amplifier-2.png",
+      "review_independence": "same-family",
+      "acceptance_status": "provisional"
+    },
+    {
+      "manifest_index": 1,
+      "id": "ex_high_speed_comparator",
+      "image_kind": "schematic_image",
+      "reference_image": "/workspace/Netlist2Schematic/data/align_pairs/ex_high_speed_comparator/high_speed_comparator.png",
+      "reference_page": null,
+      "actually_viewed": true,
+      "source_netlist": "/workspace/Netlist2Schematic/data/align_pairs/ex_high_speed_comparator/high_speed_comparator.sp",
+      "normalized_dut": "/workspace/n2s-cloud/round5/input-preparation/normalized/ex_high_speed_comparator.sp",
+      "selected_top": "high_speed_comparator",
+      "source_metadata": "/workspace/Netlist2Schematic/data/align_pairs/inputs.json",
+      "prepare_metadata": "/workspace/n2s-cloud/round5/input-preparation/normalized/manifest.json",
+      "prepare_snapshot": {
+        "input_status": "parsed",
+        "scope": "declared_dut",
+        "n_devices": 15,
+        "official_match_status": "unreviewed",
+        "parameter_authority": "source_symbolic_or_literal"
+      },
+      "reference_scope": "Functional comparator topology: eleven explicit MOS symbols plus two abstract output inverters (four additional source MOS), with matching annotations rather than full transistor detail.",
+      "device_mapping": [
+        {
+          "image": "mn2 (tail)",
+          "source": "mn0",
+          "visible_connections": "clk-controlled vcom-to-vss tail"
+        },
+        {
+          "image": "mn0 / mn1 (inputs)",
+          "source": "mn1 / mn2",
+          "visible_connections": "vin / vip gates, shared vcom source, drains vx / vy"
+        },
+        {
+          "image": "mn4 / mn3 (latch NMOS)",
+          "source": "mn3 / mn4",
+          "visible_connections": "drains vxx / vyy and opposite-node gates; sources vx / vy"
+        },
+        {
+          "image": "mp1 / mp0 (latch PMOS)",
+          "source": "mp5 / mp6",
+          "visible_connections": "cross-coupled gates, drains vxx / vyy, top supply sources"
+        },
+        {
+          "image": "mp3 / mp5 (intermediate reset)",
+          "source": "mp7 / mp8",
+          "visible_connections": "clk gates, drains vx / vy"
+        },
+        {
+          "image": "mp2 / mp4 (output-node reset)",
+          "source": "mp9 / mp10",
+          "visible_connections": "clk gates, drains vxx / vyy"
+        },
+        {
+          "image": "left inverter labelled mp6,mn5; right inverter mp7,mn6",
+          "source": "left mp12,mn14; right mp11,mn13",
+          "visible_connections": "vxx drives von, vyy drives vop; inverter internals are not drawn"
+        }
+      ],
+      "port_net_mapping": [
+        "image vx -> source vin_d; vy -> vip_d; vxx -> vin_o; vyy -> vip_o; vcom -> vcom.",
+        "image vin/vip/clk/von/vop labels agree with corresponding source ports.",
+        "Bottom ground glyph is consistent with source vss; top supply symbols have no printed vcc label."
+      ],
+      "extra_in_image": [],
+      "extra_in_selected_source": [],
+      "missing_in_image": [],
+      "missing_in_selected_source": [],
+      "source_scope_conflicts": [],
+      "layout_relations": [
+        "Differential inputs below the two cross-coupled latch branches, shared bottom clock tail, reset devices beside internal nodes, output inverters outside left and right."
+      ],
+      "unresolved": [
+        "Bulk terminals and output-inverter transistor pin details are absent.",
+        "Source and image use different MOS instance numbering; the mapping above follows traced connectivity, not matching names.",
+        "Image nf totals (input 32, tail/latch NMOS 16, latch PMOS 8, resets/inverters 2) are consistent with source nf*m arithmetic, but the image gives no model/geometry convention proving parameter identity.",
+        "Supply top-node name vcc is implicit, not readable as a net label."
+      ],
+      "full_pin_verified": false,
+      "status": "core_only",
+      "status_basis": "Visual comparison only. matched means visible device/port topology is consistent with the selected DUT; it does not certify unreadable pins, bulk, numerical sizing, model identity, simulation, or a generated drawing.",
+      "review_independence": "same-family",
+      "acceptance_status": "provisional"
+    },
+    {
+      "manifest_index": 2,
+      "id": "ex_high_speed_comparator_charge_flow",
+      "image_kind": "schematic_image",
+      "reference_image": "/workspace/Netlist2Schematic/data/align_pairs/ex_high_speed_comparator_charge_flow/high_speed_comparator.png",
+      "reference_page": null,
+      "actually_viewed": true,
+      "source_netlist": "/workspace/Netlist2Schematic/data/align_pairs/ex_high_speed_comparator_charge_flow/high_speed_comparator_charge_flow.sp",
+      "normalized_dut": "/workspace/n2s-cloud/round5/input-preparation/normalized/ex_high_speed_comparator_charge_flow.sp",
+      "selected_top": "high_speed_comparator_charge_flow",
+      "source_metadata": "/workspace/Netlist2Schematic/data/align_pairs/inputs.json",
+      "prepare_metadata": "/workspace/n2s-cloud/round5/input-preparation/normalized/manifest.json",
+      "prepare_snapshot": {
+        "input_status": "parsed",
+        "scope": "declared_dut",
+        "n_devices": 15,
+        "official_match_status": "unreviewed",
+        "parameter_authority": "source_symbolic_or_literal"
+      },
+      "reference_scope": "Functional comparator topology: eleven explicit MOS symbols plus two abstract output inverters (four additional source MOS), with matching annotations rather than full transistor detail.",
+      "device_mapping": [
+        {
+          "image": "mn2 (tail)",
+          "source": "mn0",
+          "visible_connections": "clk-controlled vcom-to-vss tail"
+        },
+        {
+          "image": "mn0 / mn1 (inputs)",
+          "source": "mn1 / mn2",
+          "visible_connections": "vin / vip gates, shared vcom source, drains vx / vy"
+        },
+        {
+          "image": "mn4 / mn3 (latch NMOS)",
+          "source": "mn3 / mn4",
+          "visible_connections": "drains vxx / vyy and opposite-node gates; sources vx / vy"
+        },
+        {
+          "image": "mp1 / mp0 (latch PMOS)",
+          "source": "mp5 / mp6",
+          "visible_connections": "cross-coupled gates, drains vxx / vyy, top supply sources"
+        },
+        {
+          "image": "mp3 / mp5 (intermediate reset)",
+          "source": "mp7 / mp8",
+          "visible_connections": "clk gates, drains vx / vy"
+        },
+        {
+          "image": "mp2 / mp4 (output-node reset)",
+          "source": "mp9 / mp10",
+          "visible_connections": "clk gates, drains vxx / vyy"
+        },
+        {
+          "image": "left inverter labelled mp6,mn5; right inverter mp7,mn6",
+          "source": "left mp12,mn14; right mp11,mn13",
+          "visible_connections": "vxx drives von, vyy drives vop; inverter internals are not drawn"
+        }
+      ],
+      "port_net_mapping": [
+        "image vx -> source vin_d; vy -> vip_d; vxx -> vin_o; vyy -> vip_o; vcom -> vcom.",
+        "image vin/vip/clk/von/vop labels agree with corresponding source ports.",
+        "Bottom ground glyph is consistent with source vss; top supply symbols have no printed vcc label."
+      ],
+      "extra_in_image": [],
+      "extra_in_selected_source": [],
+      "missing_in_image": [],
+      "missing_in_selected_source": [],
+      "source_scope_conflicts": [
+        {
+          "kind": "shared_reference_not_independent_ground_truth",
+          "image": "Same comparator image as ex_high_speed_comparator",
+          "source": "Device statements match comparator variant apart from .subckt/.ends name",
+          "impact": "The name charge_flow does not establish a second distinct pictured topology."
+        }
+      ],
+      "layout_relations": [
+        "Differential inputs below the two cross-coupled latch branches, shared bottom clock tail, reset devices beside internal nodes, output inverters outside left and right."
+      ],
+      "unresolved": [
+        "Bulk terminals and output-inverter transistor pin details are absent.",
+        "Source and image use different MOS instance numbering; the mapping above follows traced connectivity, not matching names.",
+        "Image nf totals (input 32, tail/latch NMOS 16, latch PMOS 8, resets/inverters 2) are consistent with source nf*m arithmetic, but the image gives no model/geometry convention proving parameter identity.",
+        "Supply top-node name vcc is implicit, not readable as a net label."
+      ],
+      "full_pin_verified": false,
+      "status": "core_only",
+      "status_basis": "Visual comparison only. matched means visible device/port topology is consistent with the selected DUT; it does not certify unreadable pins, bulk, numerical sizing, model identity, simulation, or a generated drawing.",
+      "review_independence": "same-family",
+      "acceptance_status": "provisional"
+    },
+    {
+      "manifest_index": 3,
+      "id": "ex_switched_capacitor_filter",
+      "image_kind": "schematic_image",
+      "reference_image": "/workspace/Netlist2Schematic/data/align_pairs/ex_switched_capacitor_filter/switched_capacitor_filter.PNG",
+      "reference_page": null,
+      "actually_viewed": true,
+      "source_netlist": "/workspace/Netlist2Schematic/data/align_pairs/ex_switched_capacitor_filter/switched_capacitor_filter.sp",
+      "normalized_dut": "/workspace/n2s-cloud/round5/input-preparation/normalized/ex_switched_capacitor_filter.sp",
+      "selected_top": "switched_capacitor_filter",
+      "source_metadata": "/workspace/Netlist2Schematic/data/align_pairs/inputs.json",
+      "prepare_metadata": "/workspace/n2s-cloud/round5/input-preparation/normalized/manifest.json",
+      "prepare_snapshot": {
+        "input_status": "parsed",
+        "scope": "declared_dut",
+        "n_devices": 32,
+        "official_match_status": "unreviewed",
+        "parameter_authority": "source_symbolic_or_literal"
+      },
+      "reference_scope": "System-level switched-capacitor network with twelve idealized MOS switches, ten labelled capacitors and one abstract differential OTA triangle; the OTA ten-MOS implementation is not drawn.",
+      "device_mapping": [
+        {
+          "image": "M0,M3,M6,M7,M4,M5,M8,M9,M10,M11,M12,M14",
+          "source": "m0,m3,m6,m7,m4,m5,m8,m9,m10,m11,m12,m14",
+          "visible_connections": "phase labels and visible net63/net67/net72/net66/net64/net60/net62/net68 connections agree with the corresponding switch network"
+        },
+        {
+          "image": "C0..C9",
+          "source": "c0..c9",
+          "visible_connections": "C0 net72-net63; C1 net63-net67; C3 net66-voutn; C4 net60-net62; C6 net64-voutp; C7 net62-net68; C8 voutn-ground; C9 voutp-ground; C2/C5 connect the two direct left inputs to net66/net64"
+        },
+        {
+          "image": "differential OTA triangle",
+          "source": "xi0 telescopic_ota (ten flattened MOS)",
+          "visible_connections": "triangle positive input net66, negative input net64; upper output voutn and lower output voutp"
+        }
+      ],
+      "port_net_mapping": [
+        "Upper switched input is source vinn via m6; second direct input is source vinp via c2; lower direct input is source vinn via c5; lowest switched input is source vinp via m12. The image does not print these external input names.",
+        "Output voutn/voutp labels and internal net labels net63/net67/net72/net66/net64/net60/net62/net68 are readable.",
+        "Clock symbols phi1/phi2 agree with source gate labels; source treats them as internal nets rather than declared top-level ports."
+      ],
+      "extra_in_image": [],
+      "extra_in_selected_source": [],
+      "missing_in_image": [],
+      "missing_in_selected_source": [],
+      "source_scope_conflicts": [
+        {
+          "kind": "abstracted_hierarchy",
+          "image": "one unexpanded OTA symbol",
+          "source": "selected DUT flattens to 32 devices, including ten xi0 MOS",
+          "impact": "Full transistor pin matching cannot be obtained from this image."
+        },
+        {
+          "kind": "clock_bias_interface_omission",
+          "image": "phi1/phi2 are external-looking switch controls; OTA bias/supply pins omitted",
+          "source": "phi1,phi2,vbiasn,vbiasp1,vbiasp2 are internal nets, not in the eight-port DUT declaration",
+          "impact": "Functional clock/bias access is unresolved, although the source statements were preserved."
+        },
+        {
+          "kind": "ground_identity_unresolved",
+          "image": "same ground glyph used for switch reset returns and output load capacitors",
+          "source": "switch reset returns use agnd; c8/c9 return to vss, with both separate top-level ports",
+          "impact": "The figure does not establish whether agnd=vss; do not silently merge them."
+        }
+      ],
+      "layout_relations": [
+        "Mirrored upper/lower switched-capacitor paths surround a central OTA; input capacitors enter from left, feedback capacitors bridge to output rails on right; C8/C9 are output shunts."
+      ],
+      "unresolved": [
+        "Ideal switch symbols do not reveal MOS body pins or source/drain orientation.",
+        "OTA internal devices, bulk ties and bias interfaces are hidden.",
+        "Capacitor values, supply pins and explicit external input labels are absent."
+      ],
+      "full_pin_verified": false,
+      "status": "core_only",
+      "status_basis": "Visual comparison only. matched means visible device/port topology is consistent with the selected DUT; it does not certify unreadable pins, bulk, numerical sizing, model identity, simulation, or a generated drawing.",
+      "review_independence": "same-family",
+      "acceptance_status": "provisional"
+    },
+    {
+      "manifest_index": 4,
+      "id": "ex_telescopic_ota",
+      "image_kind": "schematic_image",
+      "reference_image": "/workspace/Netlist2Schematic/data/align_pairs/ex_telescopic_ota/schematic.PNG",
+      "reference_page": null,
+      "actually_viewed": true,
+      "source_netlist": "/workspace/Netlist2Schematic/data/align_pairs/ex_telescopic_ota/telescopic_ota.sp",
+      "normalized_dut": "/workspace/n2s-cloud/round5/input-preparation/normalized/ex_telescopic_ota.sp",
+      "selected_top": "telescopic_ota",
+      "source_metadata": "/workspace/Netlist2Schematic/data/align_pairs/inputs.json",
+      "prepare_metadata": "/workspace/n2s-cloud/round5/input-preparation/normalized/manifest.json",
+      "prepare_snapshot": {
+        "input_status": "parsed",
+        "scope": "declared_dut",
+        "n_devices": 10,
+        "official_match_status": "core_only",
+        "parameter_authority": "source_symbolic_or_literal"
+      },
+      "reference_scope": "Ten-MOS telescopic OTA core plus an external current-source symbol labelled Id feeding the left M1 bias diode.",
+      "device_mapping": [
+        {
+          "image": "M1/M2",
+          "source": "m1/m2",
+          "visible_connections": "left diode-connected bias transistor and bottom tail mirror; common gate id; m2 drain shared input-source node net10"
+        },
+        {
+          "image": "M3/M4",
+          "source": "m3/m4",
+          "visible_connections": "left vinp and right vinn input gates; drains net8/net014"
+        },
+        {
+          "image": "M5/M6",
+          "source": "m5/m6",
+          "visible_connections": "shared vbiasn gate; left voutn/right voutp drain, stacked above inputs"
+        },
+        {
+          "image": "M7/M8",
+          "source": "m7/m8",
+          "visible_connections": "shared vbiasp1 gate; output drains left voutn/right voutp; sources net06/net012"
+        },
+        {
+          "image": "M9/M10",
+          "source": "m9/m10",
+          "visible_connections": "top PMOS pair with vbiasp2 gates, source supply, drains net06/net012"
+        }
+      ],
+      "port_net_mapping": [
+        "Vinp/Vinn -> vinp/vinn; Voutn/Voutp -> voutn/voutp; Vbiasn/Vbiasp1/Vbiasp2 -> same source names, ignoring case.",
+        "Top rail is supply symbol and bottom is ground symbol; body terminals are omitted.",
+        "Image Id labels a current source; source id names the diode/gate node, not an instance.",
+        "Source exposes id as a DUT port, allowing external bias injection; image supplies that bias with its explicit current source."
+      ],
+      "extra_in_image": [
+        "Independent current source from supply to M1 drain/gate, labelled Id; no such source device in selected m1..m10 DUT."
+      ],
+      "extra_in_selected_source": [],
+      "missing_in_image": [],
+      "missing_in_selected_source": [],
+      "source_scope_conflicts": [
+        {
+          "kind": "external_bias_context",
+          "image": "includes Id current source",
+          "source": "selected DUT contains ten MOS only",
+          "impact": "Core-only comparison is justified; full-image equality is false. The image contains no visible output load despite metadata saying bias/load."
+        }
+      ],
+      "layout_relations": [
+        "Symmetric left/right stacked telescopic branches; input pair at bottom, NMOS cascodes above inputs, outputs mid-height, two PMOS levels at top; bias mirror bottom-left."
+      ],
+      "unresolved": [
+        "MOS bulk terminals are not drawn; source bulk nets are not visually verified.",
+        "Device dimensions, fin counts, supply voltage and bias values are absent.",
+        "The source .ends ota name differs from declared top; preparation preserves it. This audit does not repair source syntax."
+      ],
+      "full_pin_verified": false,
+      "status": "core_only",
+      "status_basis": "Visual comparison only. matched means visible device/port topology is consistent with the selected DUT; it does not certify unreadable pins, bulk, numerical sizing, model identity, simulation, or a generated drawing.",
+      "review_independence": "same-family",
+      "acceptance_status": "provisional"
+    },
+    {
+      "manifest_index": 5,
+      "id": "ex_telescopic_ota_guard_ring",
+      "image_kind": "schematic_image",
+      "reference_image": "/workspace/Netlist2Schematic/data/align_pairs/ex_telescopic_ota_guard_ring/schematic.PNG",
+      "reference_page": null,
+      "actually_viewed": true,
+      "source_netlist": "/workspace/Netlist2Schematic/data/align_pairs/ex_telescopic_ota_guard_ring/telescopic_ota_guard_ring.sp",
+      "normalized_dut": "/workspace/n2s-cloud/round5/input-preparation/normalized/ex_telescopic_ota_guard_ring.sp",
+      "selected_top": "telescopic_ota_guard_ring",
+      "source_metadata": "/workspace/Netlist2Schematic/data/align_pairs/inputs.json",
+      "prepare_metadata": "/workspace/n2s-cloud/round5/input-preparation/normalized/manifest.json",
+      "prepare_snapshot": {
+        "input_status": "parsed",
+        "scope": "declared_dut",
+        "n_devices": 10,
+        "official_match_status": "core_only",
+        "parameter_authority": "source_symbolic_or_literal"
+      },
+      "reference_scope": "Ten-MOS telescopic OTA core plus an external current-source symbol labelled Id feeding the left M1 bias diode.",
+      "device_mapping": [
+        {
+          "image": "M1/M2",
+          "source": "m1/m2",
+          "visible_connections": "left diode-connected bias transistor and bottom tail mirror; common gate id; m2 drain shared input-source node net10"
+        },
+        {
+          "image": "M3/M4",
+          "source": "m3/m4",
+          "visible_connections": "left vinp and right vinn input gates; drains net8/net014"
+        },
+        {
+          "image": "M5/M6",
+          "source": "m5/m6",
+          "visible_connections": "shared vbiasn gate; left voutn/right voutp drain, stacked above inputs"
+        },
+        {
+          "image": "M7/M8",
+          "source": "m7/m8",
+          "visible_connections": "shared vbiasp1 gate; output drains left voutn/right voutp; sources net06/net012"
+        },
+        {
+          "image": "M9/M10",
+          "source": "m9/m10",
+          "visible_connections": "top PMOS pair with vbiasp2 gates, source supply, drains net06/net012"
+        }
+      ],
+      "port_net_mapping": [
+        "Vinp/Vinn -> vinp/vinn; Voutn/Voutp -> voutn/voutp; Vbiasn/Vbiasp1/Vbiasp2 -> same source names, ignoring case.",
+        "Top rail is supply symbol and bottom is ground symbol; body terminals are omitted.",
+        "Image Id labels a current source; source id names the diode/gate node, not an instance."
+      ],
+      "extra_in_image": [
+        "Independent current source from supply to M1 drain/gate, labelled Id; no such source device in selected m1..m10 DUT."
+      ],
+      "extra_in_selected_source": [],
+      "missing_in_image": [],
+      "missing_in_selected_source": [],
+      "source_scope_conflicts": [
+        {
+          "kind": "external_bias_context",
+          "image": "includes Id current source",
+          "source": "selected DUT contains ten MOS only",
+          "impact": "Core-only comparison is justified; full-image equality is false. The image contains no visible output load despite metadata saying bias/load."
+        },
+        {
+          "kind": "unexposed_bias_node",
+          "image": "Id source drives the M1 diode node",
+          "source": "id is internal, absent from top ports; no bias current source is present",
+          "impact": "The guard-ring DUT has no source-provided external access to this bias node; core shape alone does not establish a functional match."
+        },
+        {
+          "kind": "distinct_ground_nets",
+          "image": "single bottom ground symbol; bulk terminals omitted",
+          "source": "m1/m2 source+bulk use vss; m3/m4/m5/m6 bulk use literal 0",
+          "impact": "vss and 0 are distinct source nodes absent an explicit connection; the image cannot verify that split."
+        }
+      ],
+      "layout_relations": [
+        "Symmetric left/right stacked telescopic branches; input pair at bottom, NMOS cascodes above inputs, outputs mid-height, two PMOS levels at top; bias mirror bottom-left."
+      ],
+      "unresolved": [
+        "MOS bulk terminals are not drawn; source bulk nets are not visually verified.",
+        "Device dimensions, fin counts, supply voltage and bias values are absent.",
+        "The source .ends ota name differs from declared top; preparation preserves it. This audit does not repair source syntax.",
+        "The identical official image shows no guard ring or guard-ring connectivity; the guard_ring filename is not visual evidence of that structure."
+      ],
+      "full_pin_verified": false,
+      "status": "core_only",
+      "status_basis": "Visual comparison only. matched means visible device/port topology is consistent with the selected DUT; it does not certify unreadable pins, bulk, numerical sizing, model identity, simulation, or a generated drawing.",
+      "review_independence": "same-family",
+      "acceptance_status": "provisional"
+    },
+    {
+      "manifest_index": 6,
+      "id": "cdb_tb_single_ended_ota_testbench_2s_ota",
+      "image_kind": "schematic_image",
+      "reference_image": "/workspace/Netlist2Schematic/data/align_pairs/cdb_tb_single_ended_ota_testbench_2s_ota/2s_ota.png",
+      "reference_page": null,
+      "actually_viewed": true,
+      "source_netlist": "/workspace/Netlist2Schematic/data/align_pairs/cdb_tb_single_ended_ota_testbench_2s_ota/2s_ota.sp",
+      "normalized_dut": "/workspace/n2s-cloud/round5/input-preparation/normalized/cdb_tb_single_ended_ota_testbench_2s_ota.sp",
+      "selected_top": "DUT",
+      "source_metadata": "/workspace/Netlist2Schematic/data/align_pairs/inputs.json",
+      "prepare_metadata": "/workspace/n2s-cloud/round5/input-preparation/normalized/manifest.json",
+      "prepare_snapshot": {
+        "input_status": "parsed",
+        "scope": "declared_dut",
+        "n_devices": 10,
+        "official_match_status": "unreviewed",
+        "parameter_authority": "upstream_placeholder_context"
+      },
+      "reference_scope": "Complete single-ended two-stage OTA DUT: eight explicit MOS plus series Cc/Rc compensation; no testbench voltage/current sources shown.",
+      "device_mapping": [
+        {
+          "image": "m0/m1",
+          "source": "m0/m1",
+          "visible_connections": "left vn/right vp input gates; shared tail node net4; drains net1/net3"
+        },
+        {
+          "image": "m2/m3",
+          "source": "m2/m3",
+          "visible_connections": "PMOS current-mirror load; m2 diode-connected to net1; common gates net1; m3 drain net3"
+        },
+        {
+          "image": "m4/m5/m6",
+          "source": "m4/m5/m6",
+          "visible_connections": "m4 bias diode at ibias; common ibias gates; m5 drain net4; m6 drain vout; sources vss"
+        },
+        {
+          "image": "m7",
+          "source": "m7",
+          "visible_connections": "PMOS output device from vdd to vout, controlled by first-stage net3"
+        },
+        {
+          "image": "Cc/Rc",
+          "source": "c0/r0",
+          "visible_connections": "series path from net3 through c0 to intermediate net2, then r0 to vout"
+        }
+      ],
+      "port_net_mapping": [
+        "Vn->vn left; Vp->vp right; Vout->vout; Ibias->ibias; Vdd/Vss->vdd/vss.",
+        "Unlabelled image left/right first-stage drain nodes correspond to net1/net3; shared input-source node to net4; Cc/Rc junction to net2.",
+        "Body-loop strokes are visible at MOS symbols and broadly consistent with input bodies on their common source net4 and rail-referenced mirror/output devices."
+      ],
+      "extra_in_image": [],
+      "extra_in_selected_source": [],
+      "missing_in_image": [],
+      "missing_in_selected_source": [],
+      "source_scope_conflicts": [],
+      "layout_relations": [
+        "Bias diode bottom-left, input pair centrally with PMOS mirror above, output stage at right, compensation Cc/Rc between first-stage output and final output."
+      ],
+      "unresolved": [
+        "No numerical sizing/model names or compensation values are printed in the image; normalized 2s_ota adds official upstream placeholder design_params.sp context, not image-validated numerical values.",
+        "Low-resolution body-arrow/terminal details are not independently established for every transistor; no full four-terminal pin certificate is claimed."
+      ],
+      "full_pin_verified": false,
+      "status": "visible_topology_match",
+      "status_basis": "Visual comparison only. matched means visible device/port topology is consistent with the selected DUT; it does not certify unreadable pins, bulk, numerical sizing, model identity, simulation, or a generated drawing.",
+      "review_independence": "same-family",
+      "acceptance_status": "provisional"
+    },
+    {
+      "manifest_index": 7,
+      "id": "cdb_tb_single_ended_ota_testbench_5t_ota",
+      "image_kind": "schematic_image",
+      "reference_image": "/workspace/Netlist2Schematic/data/align_pairs/cdb_tb_single_ended_ota_testbench_5t_ota/5t_ota.png",
+      "reference_page": null,
+      "actually_viewed": true,
+      "source_netlist": "/workspace/Netlist2Schematic/data/align_pairs/cdb_tb_single_ended_ota_testbench_5t_ota/5t_ota.sp",
+      "normalized_dut": "/workspace/n2s-cloud/round5/input-preparation/normalized/cdb_tb_single_ended_ota_testbench_5t_ota.sp",
+      "selected_top": "DUT",
+      "source_metadata": "/workspace/Netlist2Schematic/data/align_pairs/inputs.json",
+      "prepare_metadata": "/workspace/n2s-cloud/round5/input-preparation/normalized/manifest.json",
+      "prepare_snapshot": {
+        "input_status": "parsed",
+        "scope": "declared_dut",
+        "n_devices": 6,
+        "official_match_status": "unreviewed",
+        "parameter_authority": "source_symbolic_or_literal"
+      },
+      "reference_scope": "Complete six-MOS DUT, including bias diode m5; the name 5t counts the amplifier core, not the entire biased DUT.",
+      "device_mapping": [
+        {
+          "image": "m0/m2",
+          "source": "m0/m2",
+          "visible_connections": "left vp/right vn gates; shared source net2; left drain net3/right drain vout"
+        },
+        {
+          "image": "m1/m3",
+          "source": "m1/m3",
+          "visible_connections": "PMOS mirror at top; m1 diode-connected at net3; m3 gate net3/drain vout"
+        },
+        {
+          "image": "m5/m4",
+          "source": "m5/m4",
+          "visible_connections": "lower-left ibias diode m5; m4 gate ibias/drain shared input source net2; both bottom supply vss"
+        }
+      ],
+      "port_net_mapping": [
+        "Vp/Vn/Vout/Ibias/Vdd/Vss map directly to vp/vn/vout/ibias/vdd/vss.",
+        "Common input-source node -> net2; left mirror-diode/input drain node -> net3.",
+        "Visible body loops at m0/m2 go to their shared source net2; top PMOS bodies appear tied to vdd and bottom bias/tail to vss."
+      ],
+      "extra_in_image": [],
+      "extra_in_selected_source": [],
+      "missing_in_image": [],
+      "missing_in_selected_source": [],
+      "source_scope_conflicts": [],
+      "layout_relations": [
+        "PMOS mirror top, differential inputs centered, bias mirror below-left with shared bottom rail; Vout leaves right input/load drain."
+      ],
+      "unresolved": [
+        "The 332x364 original is small: the complete intended body loops are visible but individual terminal arrows cannot all be resolved confidently.",
+        "Source uses symbolic m*_l/m*_w; the official image gives no sizing values or model identity."
+      ],
+      "full_pin_verified": false,
+      "status": "visible_topology_match",
+      "status_basis": "Visual comparison only. matched means visible device/port topology is consistent with the selected DUT; it does not certify unreadable pins, bulk, numerical sizing, model identity, simulation, or a generated drawing.",
+      "review_independence": "same-family",
+      "acceptance_status": "provisional"
+    },
+    {
+      "manifest_index": 8,
+      "id": "cdb_tb_single_ended_ota_testbench_cascode_ota",
+      "image_kind": "schematic_image",
+      "reference_image": "/workspace/Netlist2Schematic/data/align_pairs/cdb_tb_single_ended_ota_testbench_cascode_ota/cascode_ota.png",
+      "reference_page": null,
+      "actually_viewed": true,
+      "source_netlist": "/workspace/Netlist2Schematic/data/align_pairs/cdb_tb_single_ended_ota_testbench_cascode_ota/cascode_ota.sp",
+      "normalized_dut": "/workspace/n2s-cloud/round5/input-preparation/normalized/cdb_tb_single_ended_ota_testbench_cascode_ota.sp",
+      "selected_top": "DUT",
+      "source_metadata": "/workspace/Netlist2Schematic/data/align_pairs/inputs.json",
+      "prepare_metadata": "/workspace/n2s-cloud/round5/input-preparation/normalized/manifest.json",
+      "prepare_snapshot": {
+        "input_status": "parsed",
+        "scope": "declared_dut",
+        "n_devices": 10,
+        "official_match_status": "unreviewed",
+        "parameter_authority": "source_symbolic_or_literal"
+      },
+      "reference_scope": "Complete ten-MOS single-ended cascoded OTA DUT with a PMOS cascoded mirror, NMOS input cascodes and lower bias mirror.",
+      "device_mapping": [
+        {
+          "image": "m7/m8",
+          "source": "m7/m8",
+          "visible_connections": "top PMOS mirror, m7 diode-connected at net2; both gates net2; m8 drain net4"
+        },
+        {
+          "image": "m5/m6",
+          "source": "m5/m6",
+          "visible_connections": "second PMOS level; left m5 diode at net6; shared gate net6; right m6 drain vout"
+        },
+        {
+          "image": "m3/m4",
+          "source": "m3/m4",
+          "visible_connections": "NMOS cascodes with vb2 gates; left drain net6/right vout; sources net13/net1"
+        },
+        {
+          "image": "m1/m2",
+          "source": "m1/m2",
+          "visible_connections": "left vn/right vp input gates; drains net13/net1; common source net10"
+        },
+        {
+          "image": "m10/m9",
+          "source": "m10/m9",
+          "visible_connections": "ibias diode and tail mirror; common ibias gate; m9 drain net10; source rail vss"
+        }
+      ],
+      "port_net_mapping": [
+        "Vn/Vp/Vb2/Ibias/Vout/Vdd/Vss match source vn/vp/vb2/ibias/vout/vdd/vss.",
+        "Unlabelled internal levels map by connectivity to net2/net4, net6, net13/net1, net10.",
+        "Local body loops on lower PMOS and NMOS cascodes appear to join local source levels, consistent with source net2/net4 and net13/net1 body ties; detailed arrow identity remains unresolved."
+      ],
+      "extra_in_image": [],
+      "extra_in_selected_source": [],
+      "missing_in_image": [],
+      "missing_in_selected_source": [],
+      "source_scope_conflicts": [],
+      "layout_relations": [
+        "Two upper PMOS levels, two lower NMOS signal levels, tail bottom-center, bias diode bottom-left; Vout on the right between PMOS/NMOS cascodes."
+      ],
+      "unresolved": [
+        "Crossing/jump near Vb2 and net6 is visible but low resolution limits exact fourth-pin tracing for every device.",
+        "No device sizing/model parameters are visible, and source remains symbolic."
+      ],
+      "full_pin_verified": false,
+      "status": "visible_topology_match",
+      "status_basis": "Visual comparison only. matched means visible device/port topology is consistent with the selected DUT; it does not certify unreadable pins, bulk, numerical sizing, model identity, simulation, or a generated drawing.",
+      "review_independence": "same-family",
+      "acceptance_status": "provisional"
+    },
+    {
+      "manifest_index": 9,
+      "id": "cdb_tb_single_ended_ota_testbench_cm_ota",
+      "image_kind": "schematic_image",
+      "reference_image": "/workspace/Netlist2Schematic/data/align_pairs/cdb_tb_single_ended_ota_testbench_cm_ota/cm_ota.png",
+      "reference_page": null,
+      "actually_viewed": true,
+      "source_netlist": "/workspace/Netlist2Schematic/data/align_pairs/cdb_tb_single_ended_ota_testbench_cm_ota/cm_ota.sp",
+      "normalized_dut": "/workspace/n2s-cloud/round5/input-preparation/normalized/cdb_tb_single_ended_ota_testbench_cm_ota.sp",
+      "selected_top": "DUT",
+      "source_metadata": "/workspace/Netlist2Schematic/data/align_pairs/inputs.json",
+      "prepare_metadata": "/workspace/n2s-cloud/round5/input-preparation/normalized/manifest.json",
+      "prepare_snapshot": {
+        "input_status": "parsed",
+        "scope": "declared_dut",
+        "n_devices": 10,
+        "official_match_status": "unreviewed",
+        "parameter_authority": "source_symbolic_or_literal"
+      },
+      "reference_scope": "Complete ten-MOS current-mirror OTA DUT, including lower-left bias branch and lower wide output mirror.",
+      "device_mapping": [
+        {
+          "image": "m0/m1",
+          "source": "m0/m1",
+          "visible_connections": "left vn/right vp gates, shared source net4, drains net1/net3"
+        },
+        {
+          "image": "m4/m5",
+          "source": "m4/m5",
+          "visible_connections": "left top PMOS mirror: m4 diode at net1, m5 gate net1/drain net2"
+        },
+        {
+          "image": "m8/m7",
+          "source": "m8/m7",
+          "visible_connections": "right top PMOS mirror: m8 diode at net3, m7 gate net3/drain vout"
+        },
+        {
+          "image": "m3/m2",
+          "source": "m3/m2",
+          "visible_connections": "ibias diode and input tail mirror, m2 drain net4"
+        },
+        {
+          "image": "m10/m6",
+          "source": "m10/m6",
+          "visible_connections": "bottom current mirror: m10 diode at net2 and m6 gate net2/drain vout; sources vss"
+        }
+      ],
+      "port_net_mapping": [
+        "Vn/Vp/Vout/Ibias/Vdd/Vss directly match source ports.",
+        "Image diode node above m10 -> net2; input left/right drain nodes -> net1/net3; input common-source -> net4.",
+        "Separate printed Vss glyphs correspond to same source vss net; source and diagram both have a wide lower mirror connection."
+      ],
+      "extra_in_image": [],
+      "extra_in_selected_source": [],
+      "missing_in_image": [],
+      "missing_in_selected_source": [],
+      "source_scope_conflicts": [],
+      "layout_relations": [
+        "Input pair central, two PMOS mirrors above, input-tail bias below, bottom NMOS mirror spanning left-to-right, final output on far right."
+      ],
+      "unresolved": [
+        "Some bulk-arrow strokes are too small for complete four-pin verification, although local source/body loops and rail connections are visible.",
+        "Source symbolic dimensions/model identity have no numerical image reference."
+      ],
+      "full_pin_verified": false,
+      "status": "visible_topology_match",
+      "status_basis": "Visual comparison only. matched means visible device/port topology is consistent with the selected DUT; it does not certify unreadable pins, bulk, numerical sizing, model identity, simulation, or a generated drawing.",
+      "review_independence": "same-family",
+      "acceptance_status": "provisional"
+    },
+    {
+      "manifest_index": 10,
+      "id": "cdb_tb_single_ended_ota_testbench_lv_cas_ota",
+      "image_kind": "schematic_image",
+      "reference_image": "/workspace/Netlist2Schematic/data/align_pairs/cdb_tb_single_ended_ota_testbench_lv_cas_ota/lv_cas_ota.png",
+      "reference_page": null,
+      "actually_viewed": true,
+      "source_netlist": "/workspace/Netlist2Schematic/data/align_pairs/cdb_tb_single_ended_ota_testbench_lv_cas_ota/lv_cas_ota.sp",
+      "normalized_dut": "/workspace/n2s-cloud/round5/input-preparation/normalized/cdb_tb_single_ended_ota_testbench_lv_cas_ota.sp",
+      "selected_top": "DUT",
+      "source_metadata": "/workspace/Netlist2Schematic/data/align_pairs/inputs.json",
+      "prepare_metadata": "/workspace/n2s-cloud/round5/input-preparation/normalized/manifest.json",
+      "prepare_snapshot": {
+        "input_status": "parsed",
+        "scope": "declared_dut",
+        "n_devices": 8,
+        "official_match_status": "unreviewed",
+        "parameter_authority": "source_symbolic_or_literal"
+      },
+      "reference_scope": "Eight-MOS low-voltage cascoded-mirror OTA DUT, with explicit input labels and right-side Vout.",
+      "device_mapping": [
+        {
+          "image": "m1 (left input)",
+          "source": "m1",
+          "visible_connections": "drain left mirror/control node net2 and shared bottom source net5; image gate Vp differs from source gate vn"
+        },
+        {
+          "image": "m2 (right input)",
+          "source": "m2",
+          "visible_connections": "drain Vout and shared source net5; image gate Vn differs from source gate vp"
+        },
+        {
+          "image": "m5/m6",
+          "source": "m5/m6",
+          "visible_connections": "upper PMOS pair, common gate left control node net2; sources vdd; drains net12/net4"
+        },
+        {
+          "image": "m3/m4",
+          "source": "m3/m4",
+          "visible_connections": "lower PMOS level with common Vb2 gates; left drain net2, right vout; source net12/net4"
+        },
+        {
+          "image": "m8/m7",
+          "source": "m8/m7",
+          "visible_connections": "ibias diode and input tail mirror, m7 drain net5; source rail vss"
+        }
+      ],
+      "port_net_mapping": [
+        "Vb2/Ibias/Vout/Vdd/Vss agree with source vb2/ibias/vout/vdd/vss.",
+        "Image left m1 input is Vp and right m2 input is Vn; source left m1 is vn and right output-connected m2 is vp."
+      ],
+      "extra_in_image": [],
+      "extra_in_selected_source": [],
+      "missing_in_image": [],
+      "missing_in_selected_source": [],
+      "source_scope_conflicts": [
+        {
+          "kind": "differential_input_polarity_swap",
+          "image": "m1 gate Vp; m2 gate Vn, with m2 drain on right Vout",
+          "source": "m1 gate vn; m2 gate vp, with m2 drain vout",
+          "impact": "A left/right drawing reflection cannot remove the port-to-output-branch polarity difference while preserving the traced Vout connection. Do not silently swap vp/vn."
+        }
+      ],
+      "layout_relations": [
+        "Two PMOS levels above differential pair, bias mirror below-left, output at right; source/device layout otherwise recognizable."
+      ],
+      "unresolved": [
+        "Top PMOS bodies appear tied to vdd through outer loops, but not every bulk terminal is legible enough for full-pin signoff.",
+        "Numerical dimensions/model identity are absent; the input mismatch is established independently by clear labels and branch connectivity."
+      ],
+      "full_pin_verified": false,
+      "status": "mismatch",
+      "status_basis": "Visual comparison only. matched means visible device/port topology is consistent with the selected DUT; it does not certify unreadable pins, bulk, numerical sizing, model identity, simulation, or a generated drawing.",
+      "review_independence": "same-family",
+      "acceptance_status": "provisional"
+    },
+    {
+      "manifest_index": 11,
+      "id": "cdb_lfa_cascode_current_mirror_ota",
+      "image_kind": "hand_drawn_schematic_scan",
+      "reference_image": "/workspace/Netlist2Schematic/data/align_pairs/cdb_lfa_cascode_current_mirror_ota/schematic.jpg",
+      "reference_page": null,
+      "actually_viewed": true,
+      "source_netlist": "/workspace/Netlist2Schematic/data/align_pairs/cdb_lfa_cascode_current_mirror_ota/cascode_current_mirror_ota.sp",
+      "normalized_dut": "/workspace/n2s-cloud/round5/input-preparation/normalized/cdb_lfa_cascode_current_mirror_ota.sp",
+      "selected_top": null,
+      "source_metadata": "/workspace/Netlist2Schematic/data/align_pairs/inputs.json",
+      "prepare_metadata": "/workspace/n2s-cloud/round5/input-preparation/normalized/manifest.json",
+      "prepare_snapshot": {
+        "input_status": "parsed",
+        "scope": "whole_deck",
+        "n_devices": 27,
+        "official_match_status": "scope_mismatch",
+        "parameter_authority": "source_symbolic_or_literal"
+      },
+      "reference_scope": "Hand-drawn sixteen-MOS cascoded current-mirror amplifier core plus four MOS bias-generator stacks below; full source includes additional stimuli and load.",
+      "device_mapping": [
+        {
+          "image": "M14/M16, M17/M15",
+          "source": "m14/m16, m17/m15",
+          "visible_connections": "left bias diode and tail mirror, vinn left input and vinp right input; shared net24 sources"
+        },
+        {
+          "image": "M21/M20/M26/M22",
+          "source": "m21/m20/m26/m22",
+          "visible_connections": "left PMOS mirror/cascode network; m21 gate follows left input drain net16, m26 drain net16, m22 drain vbiasnd"
+        },
+        {
+          "image": "M19/M18/M27/M23",
+          "source": "m19/m18/m27/m23",
+          "visible_connections": "right PMOS mirror/cascode network; m19 gate follows right input drain net27, m27 drain net27; m23 drain voutp"
+        },
+        {
+          "image": "M24/M25 and M11/M10",
+          "source": "m24/m25 and m11/m10",
+          "visible_connections": "lower output/reference NMOS stacks, shared vbiasn upper gates and vbiasnd lower gates; voutp at right"
+        },
+        {
+          "image": "M1nup/M1ndown; M1pup/M1pdown",
+          "source": "m1nup/m1ndown; m1pup/m1pdown",
+          "visible_connections": "two diode-connected stacks drawn separately under core, labelled vbiasn and vbiasp"
+        }
+      ],
+      "port_net_mapping": [
+        "Vinn/Vinp/Voutp/Vbiasn/Vbiasp/Vbiasnd visible labels map to source vinn/vinp/voutp/vbiasn/vbiasp/vbiasnd.",
+        "Image upper supply and lower ground correspond conceptually to vdd!/0; the actual voltage sources and waveform values are not shown.",
+        "Image Id label at M14 bias diode corresponds to source net17/i4 bias path, not an explicit drawn source device."
+      ],
+      "extra_in_image": [],
+      "extra_in_selected_source": [
+        "i4 (vdd! to net17 bias current source), c2 (voutp-to-0 load), v0 (supply), i1/i2 (bias-generator current sources), v3/v4 (input voltage stimuli)."
+      ],
+      "missing_in_image": [
+        "Explicit source symbols i4,i1,i2,v0,v3,v4 and capacitor c2; no values for those elements are drawn."
+      ],
+      "missing_in_selected_source": [],
+      "source_scope_conflicts": [
+        {
+          "kind": "whole_deck_vs_core_plus_bias_devices",
+          "image": "20 MOS including bias stacks; external excitation/load mostly omitted",
+          "source": "No declared DUT; preparation retains full 27-device deck including seven non-MOS elements",
+          "impact": "Only a core/context comparison is supportable. Whole-deck image matching is false; source extras must not be silently dropped."
+        }
+      ],
+      "layout_relations": [
+        "Upper PMOS mirrors span four columns; central differential pair and tail below them; far-right Voutp column; lower NMOS reference/output mirror; two isolated diode bias stacks below the main drawing."
+      ],
+      "unresolved": [
+        "Most MOS body terminals are omitted or indistinct; source pmos cascode local-well ties and nmos bulk-to-0 are not visually proven.",
+        "Handwriting does not reveal every internal net name, source/drain terminal orientation or numerical value.",
+        "The image suggests separate bias stacks but does not explicitly draw the current excitation used by the source."
+      ],
+      "full_pin_verified": false,
+      "status": "core_only",
+      "status_basis": "Visual comparison only. matched means visible device/port topology is consistent with the selected DUT; it does not certify unreadable pins, bulk, numerical sizing, model identity, simulation, or a generated drawing.",
+      "review_independence": "same-family",
+      "acceptance_status": "provisional"
+    },
+    {
+      "manifest_index": 12,
+      "id": "cdb_lfa_comparator_clocked",
+      "image_kind": "schematic_image",
+      "reference_image": "/workspace/Netlist2Schematic/data/align_pairs/cdb_lfa_comparator_clocked/Schematic.PNG",
+      "reference_page": null,
+      "actually_viewed": true,
+      "source_netlist": "/workspace/Netlist2Schematic/data/align_pairs/cdb_lfa_comparator_clocked/Netlist_comparator",
+      "normalized_dut": "/workspace/n2s-cloud/round5/input-preparation/normalized/cdb_lfa_comparator_clocked.sp",
+      "selected_top": null,
+      "source_metadata": "/workspace/Netlist2Schematic/data/align_pairs/inputs.json",
+      "prepare_metadata": "/workspace/n2s-cloud/round5/input-preparation/normalized/manifest.json",
+      "prepare_snapshot": {
+        "input_status": "blocked",
+        "scope": "whole_deck",
+        "n_devices": null,
+        "official_match_status": "unreviewed",
+        "parameter_authority": "source_symbolic_or_literal"
+      },
+      "reference_scope": "Clocked comparator core with thirteen visible MOS plus two NOR block symbols forming a cross-coupled output latch; NOR transistor interiors are not visible.",
+      "device_mapping": [
+        {
+          "image": "M3",
+          "source": "M3",
+          "visible_connections": "top clocked PMOS from VDD to net023 feeding input sources"
+        },
+        {
+          "image": "M0/M1",
+          "source": "M0/M1",
+          "visible_connections": "left VINP/right VINN input gates; source common net023; drain nodes net020/net021"
+        },
+        {
+          "image": "M11/M12/M10",
+          "source": "M11/M12/M10",
+          "visible_connections": "CLK-driven input-node pull-downs plus bridge between net020/net021"
+        },
+        {
+          "image": "M4/M2 and M7/M6",
+          "source": "M4/M2 and M7/M6",
+          "visible_connections": "cross-coupled latch branches at OUTP left and OUT right"
+        },
+        {
+          "image": "M8/M9",
+          "source": "M8/M9",
+          "visible_connections": "CLK reset pull-downs on OUTP/OUT"
+        },
+        {
+          "image": "I0/I1 NOR symbols",
+          "source": "I0/I1 instances of source-defined NOR",
+          "visible_connections": "top I0 uses OUTP and QB and drives Q; bottom I1 uses OUT and Q and drives QB"
+        }
+      ],
+      "port_net_mapping": [
+        "VDD/GND/CLK/VINP/VINN and OUTP/OUT/Q/QB labels can be read; source uses the same spelled nets.",
+        "Top NOR output Q feeds lower NOR input, lower output QB feeds top input; correspondence agrees at block-symbol level."
+      ],
+      "extra_in_image": [],
+      "extra_in_selected_source": [],
+      "missing_in_image": [],
+      "missing_in_selected_source": [],
+      "source_scope_conflicts": [
+        {
+          "kind": "unresolved_custom_model",
+          "image": "M0/M1 drawn as input MOS with no readable master name",
+          "source": "Both use pch_25, which has no supplied definition in selected input; strict preparation blocks flattening",
+          "impact": "Visual PMOS-like appearance is not authority to replace pch_25 with generic pmos."
+        },
+        {
+          "kind": "hidden_gate_implementation",
+          "image": "two NOR blocks",
+          "source": "NOR expands into four transistor statements per instance",
+          "impact": "Eight NOR internal transistor pin/bulk mappings cannot be checked against this image."
+        }
+      ],
+      "layout_relations": [
+        "Clocked tail at upper-center, two inputs below, reset and regenerative latch below them, two NOR blocks on right with crossing Q/QB feedback."
+      ],
+      "unresolved": [
+        "Full parsed normalized DUT is unavailable because pch_25 is unresolved; normalized text exists but is not a passing prepared circuit.",
+        "NOR internals are abstracted; their four-device implementation is source-only evidence.",
+        "Some local net labels and fourth-terminal joins are tiny; bulk and device dimensions are not independently established."
+      ],
+      "full_pin_verified": false,
+      "status": "unresolved",
+      "status_basis": "Visual comparison only. matched means visible device/port topology is consistent with the selected DUT; it does not certify unreadable pins, bulk, numerical sizing, model identity, simulation, or a generated drawing.",
+      "review_independence": "same-family",
+      "acceptance_status": "provisional"
+    },
+    {
+      "manifest_index": 13,
+      "id": "cdb_lfa_comparator_not_clocked",
+      "image_kind": "transistor schematic screenshot",
+      "reference_image": "/workspace/Netlist2Schematic/data/align_pairs/cdb_lfa_comparator_not_clocked/Schematic.png",
+      "page": 1,
+      "page_note": "Single raster image; page=1 denotes that image.",
+      "reference_scope": "22-MOS comparator, preamplifier/latch/output inverter and five visible terminals",
+      "image_viewed": true,
+      "device_mapping": [
+        "M0/M5: visible Vp/Vn input NMOS pair with shared lower node net7; source M0.g=Vp, M5.g=Vn, both s=net7.",
+        "M11/M9: tail and diode-bias devices on the lower left; source M11.g=net44 and M9.d=g=net44.",
+        "M8/M10: cross-coupled NMOS gates use Vop/Von; M6/M7 are the diode-connected parallel devices.",
+        "M17/M16: right-hand PMOS/NMOS output inverter, common drain Vout and gate net23."
+      ],
+      "port_mapping": [
+        "Visible Vp, Vn, Vout, cgnd correspond to source-labelled nets; source has no .subckt port declaration.",
+        "The image supply terminal/rail reads cvdd; source MOS supply nodes are Vdd. This requires an explicit name correspondence before declaring a named-port match."
+      ],
+      "net_mapping": [
+        "Source M13/M15 bodies are net14; the image shows their isolated upper local branch, but all tiny body labels cannot be read reliably."
+      ],
+      "scope_and_source_issues": [
+        "Whole-deck scope is plausible and includes the visible comparator, but no all-device/all-pin correspondence has been established.",
+        "The dense low-resolution source image and cvdd/Vdd supply spelling leave named-net/body correspondence unresolved."
+      ],
+      "layout_relations": [
+        "Bias mirror at lower left; differential pair above its tail; PMOS mirrors above the pair; cross-coupled latch below/right; complementary decision stage then final inverter on far right."
+      ],
+      "unresolved_pin_bulk_or_semantic_details": [
+        "Supply-name mapping cvdd↔Vdd",
+        "Complete per-device drain/source/body readback and source terminal declaration"
+      ],
+      "status": "unresolved",
+      "alternative_images": [],
+      "selected_source": "/workspace/Netlist2Schematic/data/align_pairs/cdb_lfa_comparator_not_clocked/Netlist",
+      "selected_normalized_dut": "/workspace/n2s-cloud/round5/input-preparation/normalized/cdb_lfa_comparator_not_clocked.sp",
+      "source_and_normalized_read": true,
+      "input_metadata_snapshot": {
+        "top": null,
+        "scope": "whole_deck",
+        "input_status": "parsed",
+        "n_devices": 22,
+        "kinds": {
+          "pmos": 9,
+          "nmos": 13
+        },
+        "ports": [],
+        "official_match_status": "unreviewed",
+        "official_match_notes": [],
+        "excluded_statement_count": 0,
+        "blocked_reason": null
+      },
+      "full_pin_verified": false,
+      "review_independence": "same-family",
+      "acceptance_status": "provisional"
+    },
+    {
+      "manifest_index": 14,
+      "id": "cdb_lfa_current_mirror_ota",
+      "image_kind": "hand-drawn transistor schematic scan",
+      "reference_image": "/workspace/Netlist2Schematic/data/align_pairs/cdb_lfa_current_mirror_ota/schematic.jpg",
+      "page": 1,
+      "page_note": "Single raster image; page=1 denotes that image.",
+      "reference_scope": "12-MOS current-mirror OTA core",
+      "image_viewed": true,
+      "device_mapping": [
+        "Visible M17 (Vinn) and M15 (Vinp) form the pair sharing source node net24; source agrees.",
+        "M14 is diode-connected and shares gate with tail M16; source m14 d=g=id, m16 g=id.",
+        "M21/M19 are diode-connected PMOS loads; M20/M20s and M18/M18s are the stacked mirror branches.",
+        "M11 is diode-connected to Vbiasnd; M10 uses that gate and drains to Voutp."
+      ],
+      "port_mapping": [
+        "Vinn→vinn, Vinp→vinp, Voutp→voutp and Vbiasnd→vbiasnd are directly labelled.",
+        "No DUT port declaration in the selected whole deck."
+      ],
+      "net_mapping": [
+        "Input pair/tail, stacked PMOS mirrors and output pull-down connect in the shown role arrangement; body ties are not drawn."
+      ],
+      "scope_and_source_issues": [
+        "Selected source/normalized deck retains 17 devices: 12 MOS plus i4,c2,v3,v4,v5. The handwritten reference omits these explicit bench sources/load.",
+        "The source .DC refers to v1 although voltage sources in the deck are v3/v4/v5; retain this source defect, not a simulation-ready claim.",
+        "Source uses FinFET nfin; the unannotated scan does not establish device sizing or PDK equivalence."
+      ],
+      "layout_relations": [
+        "Pair centred, PMOS mirror rails above, bias mirror below left, output branch at far right."
+      ],
+      "unresolved_pin_bulk_or_semantic_details": [
+        "MOS body pins and numerical sizing",
+        "Exact image supply-name identity"
+      ],
+      "status": "core_only",
+      "alternative_images": [],
+      "selected_source": "/workspace/Netlist2Schematic/data/align_pairs/cdb_lfa_current_mirror_ota/current_mirror_ota.sp",
+      "selected_normalized_dut": "/workspace/n2s-cloud/round5/input-preparation/normalized/cdb_lfa_current_mirror_ota.sp",
+      "source_and_normalized_read": true,
+      "input_metadata_snapshot": {
+        "top": null,
+        "scope": "whole_deck",
+        "input_status": "parsed",
+        "n_devices": 17,
+        "kinds": {
+          "isrc": 1,
+          "cap": 1,
+          "nmos": 6,
+          "vsrc": 3,
+          "pmos": 6
+        },
+        "ports": [],
+        "official_match_status": "scope_mismatch",
+        "official_match_notes": [
+          "No DUT declaration: retain full source deck including explicit stimuli/load; image illustrates core/context only."
+        ],
+        "excluded_statement_count": 0,
+        "blocked_reason": null
+      },
+      "full_pin_verified": false,
+      "review_independence": "same-family",
+      "acceptance_status": "provisional"
+    },
+    {
+      "manifest_index": 15,
+      "id": "cdb_lfa_five_transistor_ota",
+      "image_kind": "clean conceptual transistor schematic",
+      "reference_image": "/workspace/Netlist2Schematic/data/align_pairs/cdb_lfa_five_transistor_ota/schematic.PNG",
+      "page": 1,
+      "page_note": "Single raster image; page=1 denotes that image.",
+      "reference_scope": "6 MOS OTA including diode bias device, plus external current-source/load context",
+      "image_viewed": true,
+      "device_mapping": [
+        "Image M1→xn3, M2→xn2, M3→xn0, M4→xn1, M5→xp0, M6→xp1 by their diode, tail, input-pair and mirror connections; the reference has six MOS despite the design name.",
+        "Image M5 and xp0 are diode-connected; image M6/xp1 drains to output."
+      ],
+      "port_mapping": [
+        "Image numbered node 1→vss_ota, 2→vdd_ota, 3→net017, 4→vout_ota, 5→net19.",
+        "Left input gate→vinp_ota; right input gate→vinn_ota; bias diode/current-feed node→id_ota."
+      ],
+      "net_mapping": [
+        "xp0/1 shared gate net19; xn0/1 shared source net017; xn2/3 shared gate id_ota are visibly represented."
+      ],
+      "scope_and_source_issues": [
+        "Selected declared DUT contains six MOS and all six declared ports; external current source and load capacitor in image are outside the DUT.",
+        "Body pins and nfin/multiplicity/sizing are not shown in this conceptual reference."
+      ],
+      "layout_relations": [
+        "Bias diode left, tail below pair, PMOS mirror above, output/load on right."
+      ],
+      "unresolved_pin_bulk_or_semantic_details": [
+        "Explicit body contacts",
+        "Numerical parameters"
+      ],
+      "status": "core_only",
+      "alternative_images": [],
+      "selected_source": "/workspace/Netlist2Schematic/data/align_pairs/cdb_lfa_five_transistor_ota/five_transistor_OTA.sp",
+      "selected_normalized_dut": "/workspace/n2s-cloud/round5/input-preparation/normalized/cdb_lfa_five_transistor_ota.sp",
+      "source_and_normalized_read": true,
+      "input_metadata_snapshot": {
+        "top": "five_transistor_OTA",
+        "scope": "declared_dut",
+        "input_status": "parsed",
+        "n_devices": 6,
+        "kinds": {
+          "pmos": 2,
+          "nmos": 4
+        },
+        "ports": [
+          "vinn_ota",
+          "vinp_ota",
+          "vout_ota",
+          "id_ota",
+          "vdd_ota",
+          "vss_ota"
+        ],
+        "official_match_status": "core_only",
+        "official_match_notes": [
+          "Official image includes external bias/load context beyond the selected DUT."
+        ],
+        "excluded_statement_count": 0,
+        "blocked_reason": null
+      },
+      "full_pin_verified": false,
+      "review_independence": "same-family",
+      "acceptance_status": "provisional"
+    },
+    {
+      "manifest_index": 16,
+      "id": "cdb_lfa_five_transistor_ota_stacked_single_ended",
+      "image_kind": "clean conceptual stacked transistor schematic",
+      "reference_image": "/workspace/Netlist2Schematic/data/align_pairs/cdb_lfa_five_transistor_ota_stacked_single_ended/schematic.PNG",
+      "page": 1,
+      "page_note": "Single raster image; page=1 denotes that image.",
+      "reference_scope": "12 MOS stacked OTA core plus bias current and output capacitor",
+      "image_viewed": true,
+      "device_mapping": [
+        "NMOS labels M0/M0s, M3/M3s, M4/M4s and M5/M5s follow the named input/tail/bias stacks in the source.",
+        "The PMOS names are reversed along each series stack: image upper supply-adjacent M1/M2 correspond by connectivity to source m1s/m2s; image lower M1s/M2s correspond to source m1/m2."
+      ],
+      "port_mapping": [
+        "Image left/right inputs correspond to source net17/net15; output→vout; bias node→net2; tail node→net10.",
+        "Image upper rail→vdd, ground→0 by source bench context; not source-declared ports."
+      ],
+      "net_mapping": [
+        "Source m1 d=net8,s=net1s and m1s d=net1s,s=vdd; image M1 is supply-adjacent and M1s is output-side. Source m2/m2s has the same positional identity discrepancy."
+      ],
+      "scope_and_source_issues": [
+        "Source/normalized whole deck includes all 12 MOS plus v2,v1,v0,i5,c1 (17 devices). Image shows the current source and cap but not three explicit voltage sources.",
+        "The unlabeled series-stack topology can still be equivalent; this is a confirmed named-instance positional mismatch, not proof of different unlabelled circuit function."
+      ],
+      "layout_relations": [
+        "Two PMOS series stacks above two stacked input legs, stacked tail below, stacked bias diode to left."
+      ],
+      "unresolved_pin_bulk_or_semantic_details": [
+        "Body pins and device values",
+        "Whether upstream intended PMOS name reassignment"
+      ],
+      "status": "mismatch",
+      "alternative_images": [],
+      "selected_source": "/workspace/Netlist2Schematic/data/align_pairs/cdb_lfa_five_transistor_ota_stacked_single_ended/2019_10_01_5t_OTA.sp",
+      "selected_normalized_dut": "/workspace/n2s-cloud/round5/input-preparation/normalized/cdb_lfa_five_transistor_ota_stacked_single_ended.sp",
+      "source_and_normalized_read": true,
+      "input_metadata_snapshot": {
+        "top": null,
+        "scope": "whole_deck",
+        "input_status": "parsed",
+        "n_devices": 17,
+        "kinds": {
+          "nmos": 8,
+          "pmos": 4,
+          "vsrc": 3,
+          "isrc": 1,
+          "cap": 1
+        },
+        "ports": [],
+        "official_match_status": "scope_mismatch",
+        "official_match_notes": [
+          "No DUT declaration: retain full source deck including explicit stimuli/load; image illustrates core/context only."
+        ],
+        "excluded_statement_count": 0,
+        "blocked_reason": null
+      },
+      "full_pin_verified": false,
+      "review_independence": "same-family",
+      "acceptance_status": "provisional"
+    },
+    {
+      "manifest_index": 17,
+      "id": "cdb_lfa_five_transistor_ota_v2",
+      "image_kind": "clean conceptual transistor schematic",
+      "reference_image": "/workspace/Netlist2Schematic/data/align_pairs/cdb_lfa_five_transistor_ota_v2/schematic.PNG",
+      "page": 1,
+      "page_note": "Single raster image; page=1 denotes that image.",
+      "reference_scope": "6-MOS OTA plus external current/load",
+      "image_viewed": true,
+      "device_mapping": [
+        "Image M1→source m5 (diode bias), M2→m4 (tail), M3→m0 (left input), M4→m3 (right input), M5→m1 (diode PMOS), M6→m2 (output PMOS), from connectivity."
+      ],
+      "port_mapping": [
+        "Numbered node 1→0, 2→vdd, 3→net10, 4→vout, 5→net8.",
+        "Left input→net17; right input→net15; bias diode/current node→net2."
+      ],
+      "net_mapping": [
+        "Common PMOS gate net8, shared input source net10 and common tail/bias gate net2 agree at the conceptual core level."
+      ],
+      "scope_and_source_issues": [
+        "Whole source/normalized deck retains 11 devices; three explicit bench voltage sources are not drawn.",
+        "The absolute ASAP7 .INCLUDE path is retained; reference has no PDK/sizing evidence.",
+        "Source global vdd! differs from the actual vdd source/MOS rail; .DC names vdd! rather than the declared voltage source. These source issues are not repaired by visual resemblance."
+      ],
+      "layout_relations": [
+        "Same six-MOS arrangement as index15; bias left, pair in centre, mirror above, output right."
+      ],
+      "unresolved_pin_bulk_or_semantic_details": [
+        "MOS bodies and numerical FinFET parameters",
+        "Complete bench correspondence"
+      ],
+      "status": "core_only",
+      "alternative_images": [],
+      "selected_source": "/workspace/Netlist2Schematic/data/align_pairs/cdb_lfa_five_transistor_ota_v2/2019_10_01_5t_OTA.sp",
+      "selected_normalized_dut": "/workspace/n2s-cloud/round5/input-preparation/normalized/cdb_lfa_five_transistor_ota_v2.sp",
+      "source_and_normalized_read": true,
+      "input_metadata_snapshot": {
+        "top": null,
+        "scope": "whole_deck",
+        "input_status": "parsed",
+        "n_devices": 11,
+        "kinds": {
+          "nmos": 4,
+          "pmos": 2,
+          "vsrc": 3,
+          "isrc": 1,
+          "cap": 1
+        },
+        "ports": [],
+        "official_match_status": "scope_mismatch",
+        "official_match_notes": [
+          "No DUT declaration: retain full source deck including explicit stimuli/load; image illustrates core/context only."
+        ],
+        "excluded_statement_count": 0,
+        "blocked_reason": null
+      },
+      "full_pin_verified": false,
+      "review_independence": "same-family",
+      "acceptance_status": "provisional"
+    },
+    {
+      "manifest_index": 18,
+      "id": "cdb_lfa_fully_differential_telescopic_ota",
+      "image_kind": "clean conceptual fully differential transistor schematic",
+      "reference_image": "/workspace/Netlist2Schematic/data/align_pairs/cdb_lfa_fully_differential_telescopic_ota/Schematic.PNG",
+      "page": 1,
+      "page_note": "Single raster image; page=1 denotes that image.",
+      "reference_scope": "10-MOS telescopic OTA, external bias current; no drawn load capacitors",
+      "image_viewed": true,
+      "device_mapping": [
+        "Unlabelled image left input leg→m0 (vinp), right→m3 (vinn); left/right NMOS cascodes→m9/m8 by output and gate labels.",
+        "Left/right PMOS cascodes→m6/m7; upper PMOS→m1/m2; diode-bias/tail→m5/m4 by role only."
+      ],
+      "port_mapping": [
+        "Vin p/n and Vout n/p correspond to vinp/vinn and voutn/voutp.",
+        "Image upper PMOS gate is Vbiasp2 and lower is Vbiasp1; source upper gate=vbiasp1 and lower=vbiasp, so this is not literal named-bias agreement."
+      ],
+      "net_mapping": [
+        "Image diode-bias and tail gates are visibly one wire; selected source has m5.g=D1 and m4.g=vbiasnd, distinct nets.",
+        "Source vbiasn, vbiasp and vbiasp1 are used internally without appearing in the declared six-port interface."
+      ],
+      "scope_and_source_issues": [
+        "Declared DUT includes 10 MOS plus c2/c3 loads (12 devices); image omits both load caps and includes an external current source.",
+        "The m5/m4 gate difference is a real core connection difference even after selecting the correct declared DUT."
+      ],
+      "layout_relations": [
+        "Two vertical four-device branches; shared input tail below; bias mirror on left; differential outputs at middle."
+      ],
+      "unresolved_pin_bulk_or_semantic_details": [
+        "Image omits body pins; source PMOS cascode bodies are tied to their local source nets.",
+        "No numerical sizing can be inferred"
+      ],
+      "status": "mismatch",
+      "alternative_images": [],
+      "selected_source": "/workspace/Netlist2Schematic/data/align_pairs/cdb_lfa_fully_differential_telescopic_ota/Netlist",
+      "selected_normalized_dut": "/workspace/n2s-cloud/round5/input-preparation/normalized/cdb_lfa_fully_differential_telescopic_ota.sp",
+      "source_and_normalized_read": true,
+      "input_metadata_snapshot": {
+        "top": "DC_converter_2018_11_09_telescopic_ota_schematic",
+        "scope": "declared_dut",
+        "input_status": "parsed",
+        "n_devices": 12,
+        "kinds": {
+          "nmos": 6,
+          "pmos": 4,
+          "cap": 2
+        },
+        "ports": [
+          "vbiasnd",
+          "vinn",
+          "vinp",
+          "voutn",
+          "voutp",
+          "D1"
+        ],
+        "official_match_status": "scope_review_required",
+        "official_match_notes": [
+          "Declared DUT retains internal bias nets missing from its port list and two load capacitors; no port repair inferred."
+        ],
+        "excluded_statement_count": 24,
+        "blocked_reason": null
+      },
+      "full_pin_verified": false,
+      "review_independence": "same-family",
+      "acceptance_status": "provisional"
+    },
+    {
+      "manifest_index": 19,
+      "id": "cdb_lfa_non_overlapping_clock_generator",
+      "image_kind": "logic-gate schematic screenshot",
+      "reference_image": "/workspace/Netlist2Schematic/data/align_pairs/cdb_lfa_non_overlapping_clock_generator/Schematic.PNG",
+      "page": 1,
+      "page_note": "Single raster image; page=1 denotes that image.",
+      "reference_scope": "hierarchical gate-level clock generator, not transistor-level GT",
+      "image_viewed": true,
+      "device_mapping": [
+        "Visible upper two gates are NOR; lower two are NAND. Source NOR instances I36/I1 and NAND I44/I45 occupy these roles.",
+        "Image has two inverter delay chains in feedback around the NOR pair and clock inversion into the lower NAND pair, consistent with INV1x/INV_L2x hierarchy."
+      ],
+      "port_mapping": [
+        "Image net labels and gate instance names are absent/unreadable; assignment of exact CLK/A/B/C/D terminals remains unresolved."
+      ],
+      "net_mapping": [
+        "Source I36 outputs A, I1 outputs B, I44 outputs C, I45 outputs D; these cannot be independently read as names from the raster."
+      ],
+      "scope_and_source_issues": [
+        "Selected whole deck is the logical design; normalized declarations preserve NOR,INV1x,INV_L2x,NAND and all ten gate calls, parsed into 28 MOS.",
+        "The reference does not expose transistor pins, body contacts or gate sizing. A MOS-level all-pin match cannot be claimed from it."
+      ],
+      "layout_relations": [
+        "NOR/feedback-delay network above, cross-coupled NAND pair below; clocks enter from left, outputs on right."
+      ],
+      "unresolved_pin_bulk_or_semantic_details": [
+        "Exact gate-instance and named-net mapping",
+        "All flattened MOS/body pins"
+      ],
+      "status": "unresolved",
+      "alternative_images": [],
+      "selected_source": "/workspace/Netlist2Schematic/data/align_pairs/cdb_lfa_non_overlapping_clock_generator/Netlist",
+      "selected_normalized_dut": "/workspace/n2s-cloud/round5/input-preparation/normalized/cdb_lfa_non_overlapping_clock_generator.sp",
+      "source_and_normalized_read": true,
+      "input_metadata_snapshot": {
+        "top": null,
+        "scope": "whole_deck",
+        "input_status": "parsed",
+        "n_devices": 28,
+        "kinds": {
+          "nmos": 14,
+          "pmos": 14
+        },
+        "ports": [],
+        "official_match_status": "unreviewed",
+        "official_match_notes": [],
+        "excluded_statement_count": 0,
+        "blocked_reason": null
+      },
+      "full_pin_verified": false,
+      "review_independence": "same-family",
+      "acceptance_status": "provisional"
+    },
+    {
+      "manifest_index": 20,
+      "id": "cdb_lfa_switched_capacitor_filter",
+      "image_kind": "functional switched-capacitor filter schematic",
+      "reference_image": "/workspace/Netlist2Schematic/data/align_pairs/cdb_lfa_switched_capacitor_filter/schematic.PNG",
+      "page": 1,
+      "page_note": "Single raster image; page=1 denotes that image.",
+      "reference_scope": "ideal switches, capacitors and differential amplifier abstraction",
+      "image_viewed": true,
+      "device_mapping": [
+        "Visible phase-1/phase-2 ideal switches correspond in role to the twelve top-level NMOS switches controlled by phi1/phi2.",
+        "Two C1 paths correspond to source c2/c5 input-to-summing capacitors; two CA feedback paths to c3/c6; two CL loads to c8/c9.",
+        "Switched-capacitor C2 roles correspond to c0/c4, and switched C3 roles to c1/c7; exact upper/lower named-net assignment is not established."
+      ],
+      "port_mapping": [
+        "Figure inputs are unlabeled, as are named supply/bias ports; no exact port-order correspondence can be read.",
+        "Figure grounding is conceptual; source agnd is explicitly biased at 550mV, distinct from literal 0/vss."
+      ],
+      "net_mapping": [
+        "Both phase controls and paired feedback/load structure are visible, but the OTA's transistor-level pins, body nets and common-mode network are abstracted away."
+      ],
+      "scope_and_source_issues": [
+        "Selected whole source deck has 76 devices including actual OTA, CMFB, clock-generation hierarchy and bench sources. Those are not all present as device symbols in the figure.",
+        "Source clock generator xi6_tg uses d_dd, distinct from declared d_vdd; preserve as an unresolved source net issue.",
+        "Do not claim this abstraction is a 76-device reference or exact pin-equivalence oracle."
+      ],
+      "layout_relations": [
+        "Differential amplifier centred, mirrored upper/lower switched-cap paths around it, feedback capacitors spanning input summing nodes to outputs, loads at right."
+      ],
+      "unresolved_pin_bulk_or_semantic_details": [
+        "Ideal-switch versus transistor body/source/drain correspondence",
+        "Exact input/output polarity and upper/lower branch naming",
+        "Full CMFB and clock generator correspondence"
+      ],
+      "status": "core_only",
+      "alternative_images": [],
+      "selected_source": "/workspace/Netlist2Schematic/data/align_pairs/cdb_lfa_switched_capacitor_filter/2019_06_19_SC_Filter_testbench.sp",
+      "selected_normalized_dut": "/workspace/n2s-cloud/round5/input-preparation/normalized/cdb_lfa_switched_capacitor_filter.sp",
+      "source_and_normalized_read": true,
+      "input_metadata_snapshot": {
+        "top": null,
+        "scope": "whole_deck",
+        "input_status": "parsed",
+        "n_devices": 76,
+        "kinds": {
+          "isrc": 1,
+          "nmos": 35,
+          "pmos": 16,
+          "cap": 12,
+          "vsrc": 12
+        },
+        "ports": [],
+        "official_match_status": "scope_mismatch",
+        "official_match_notes": [
+          "No complete filter DUT declaration: full deck retained; official filter image omits clock/CMFB testbench scope."
+        ],
+        "excluded_statement_count": 0,
+        "blocked_reason": null
+      },
+      "full_pin_verified": false,
+      "review_independence": "same-family",
+      "acceptance_status": "provisional"
+    },
+    {
+      "manifest_index": 21,
+      "id": "cdb_lfa_telescopic_ota_fully_differential",
+      "image_kind": "annotated conceptual transistor schematic",
+      "reference_image": "/workspace/Netlist2Schematic/data/align_pairs/cdb_lfa_telescopic_ota_fully_differential/schematic.PNG",
+      "page": 1,
+      "page_note": "Single raster image; page=1 denotes that image.",
+      "reference_scope": "10-MOS OTA core with external current-source context, excluding continuous-time CMFB and bench",
+      "image_viewed": true,
+      "device_mapping": [
+        "Image M1→source m5, M2→m4, M3→m0, M4→m3, M5→m9, M6→m8, M7→m6, M8→m7, M9→m1, M10→m2 by visible input/output/cascode roles; this is a role map with the connection exceptions below."
+      ],
+      "port_mapping": [
+        "Vin p/n→vinp/vinn; Vout n/p→voutn/voutp; Vbiasn→vbiasn.",
+        "Figure upper PMOS gate is Vbiasp2/lower is Vbiasp1, whereas source m1/m2 use vbiasp1 and m6/m7 use vbiasp2."
+      ],
+      "net_mapping": [
+        "Figure M1/M2 gates are a single bias-mirror wire; source m5.g=D1 and m4.g=vbiasnd are separate, driven separately by the full source CMFB bench."
+      ],
+      "scope_and_source_issues": [
+        "Current inputs.json correctly selects declared telescopic_ota, ten MOS. Full source, continuous_time_CMFB definition, load capacitors and bench remain preserved outside normalized DUT.",
+        "This image cannot validate the full bench or justify merging D1 and vbiasnd. The correctly chosen scope still has the stated core bias discrepancies."
+      ],
+      "layout_relations": [
+        "Mirror below input pair, NMOS cascodes above pair, PMOS cascodes/loads above outputs, dashed recognition boxes."
+      ],
+      "unresolved_pin_bulk_or_semantic_details": [
+        "All body contacts and numerical parameters",
+        "External current-source identity/value"
+      ],
+      "status": "mismatch",
+      "alternative_images": [],
+      "selected_source": "/workspace/Netlist2Schematic/data/align_pairs/cdb_lfa_telescopic_ota_fully_differential/2019_05_19_continuous_time_CMFB.sp",
+      "selected_normalized_dut": "/workspace/n2s-cloud/round5/input-preparation/normalized/cdb_lfa_telescopic_ota_fully_differential.sp",
+      "source_and_normalized_read": true,
+      "input_metadata_snapshot": {
+        "top": "telescopic_ota",
+        "scope": "declared_dut",
+        "input_status": "parsed",
+        "n_devices": 10,
+        "kinds": {
+          "nmos": 6,
+          "pmos": 4
+        },
+        "ports": [
+          "vbiasnd",
+          "vbiasn",
+          "vbiasp2",
+          "vbiasp1",
+          "vinn",
+          "vinp",
+          "voutn",
+          "voutp",
+          "D1"
+        ],
+        "official_match_status": "scope_mismatch",
+        "official_match_notes": [
+          "Shared official image depicts a 10-MOS OTA core, not the complete CMFB/testbench; selecting declared OTA preserves all its pins/body nets, including external bias differences."
+        ],
+        "excluded_statement_count": 57,
+        "blocked_reason": null
+      },
+      "full_pin_verified": false,
+      "review_independence": "same-family",
+      "acceptance_status": "provisional"
+    },
+    {
+      "manifest_index": 22,
+      "id": "cdb_lfa_telescopic_ota_fully_differential_sc_cmfb",
+      "image_kind": "annotated conceptual transistor schematic",
+      "reference_image": "/workspace/Netlist2Schematic/data/align_pairs/cdb_lfa_telescopic_ota_fully_differential_sc_cmfb/schematic.PNG",
+      "page": 1,
+      "page_note": "Single raster image; page=1 denotes that image.",
+      "reference_scope": "10-MOS OTA core; excludes switched-capacitor CMFB, nonoverlap clock generator and testbench",
+      "image_viewed": true,
+      "device_mapping": [
+        "Image role map: M1→m5,M2→m4,M3→m0,M4→m3,M5→m9,M6→m8,M7→m6,M8→m7,M9→m1,M10→m2.",
+        "Upper PMOS vbiasp2 and lower vbiasp1 match this selected DUT's named gates, unlike index21."
+      ],
+      "port_mapping": [
+        "Visible vinp/vinn,voutn/voutp,vbiasn,vbiasp1,vbiasp2 have corresponding source names.",
+        "Source declares vdd/vss but selected devices actually use global vdd! and literal 0; these formal ports are not their physical supply/body nets."
+      ],
+      "net_mapping": [
+        "Image M1/M2 share one gate wire. Source m5 is diode-connected to D1 but m4.g=vbiasnd, a distinct net.",
+        "Full bench calls OTA with vbiasnd=vg and D1=id; these are distinct CMFB/bias nodes, not evidence that the image common gate is equivalent."
+      ],
+      "scope_and_source_issues": [
+        "Current inputs.json correctly selects the declared DC_converter_2018_11_09_telescopic_ota_schematic, exactly ten MOS; complete source bench is preserved and 111 statements are excluded with trace metadata.",
+        "Do not compare the complete multi-block benchmark against the ten-MOS image as a full match.",
+        "The separate tail-bias net is a confirmed topology difference despite correct selected scope."
+      ],
+      "layout_relations": [
+        "Same visual core as index21: diode/tail mirror below, differential pair and stacked cascodes above."
+      ],
+      "unresolved_pin_bulk_or_semantic_details": [
+        "Body pins are omitted from the image; selected PMOS cascode bodies are local source nets.",
+        "Full CMFB/clock generator has no device-level reference in this image"
+      ],
+      "status": "mismatch",
+      "alternative_images": [],
+      "selected_source": "/workspace/Netlist2Schematic/data/align_pairs/cdb_lfa_telescopic_ota_fully_differential_sc_cmfb/2019_04_10_fully_differential_telescopic_OTA_single_devices_testbench.sp",
+      "selected_normalized_dut": "/workspace/n2s-cloud/round5/input-preparation/normalized/cdb_lfa_telescopic_ota_fully_differential_sc_cmfb.sp",
+      "source_and_normalized_read": true,
+      "input_metadata_snapshot": {
+        "top": "DC_converter_2018_11_09_telescopic_ota_schematic",
+        "scope": "declared_dut",
+        "input_status": "parsed",
+        "n_devices": 10,
+        "kinds": {
+          "nmos": 6,
+          "pmos": 4
+        },
+        "ports": [
+          "vbiasnd",
+          "vbiasn",
+          "vbiasp1",
+          "vbiasp2",
+          "vinn",
+          "vinp",
+          "voutn",
+          "voutp",
+          "D1",
+          "vdd",
+          "vss"
+        ],
+        "official_match_status": "scope_mismatch",
+        "official_match_notes": [
+          "Shared official image depicts a 10-MOS OTA core, not the complete CMFB/testbench; selecting declared OTA preserves all its pins/body nets, including external bias differences."
+        ],
+        "excluded_statement_count": 111,
+        "blocked_reason": null
+      },
+      "full_pin_verified": false,
+      "review_independence": "same-family",
+      "acceptance_status": "provisional"
+    },
+    {
+      "manifest_index": 23,
+      "id": "cdb_lfa_telescopic_ota_stacked_single_ended",
+      "image_kind": "clean transistor schematic with instance labels",
+      "reference_image": "/workspace/Netlist2Schematic/data/align_pairs/cdb_lfa_telescopic_ota_stacked_single_ended/schematic.PNG",
+      "page": 1,
+      "page_note": "Single raster image; page=1 denotes that image.",
+      "reference_scope": "36-MOS stacked single-ended telescopic OTA plus external bias current and output capacitor",
+      "image_viewed": true,
+      "device_mapping": [
+        "M0/M0s and M3/M3s are left/right stacked input legs labelled Vinp/Vinn.",
+        "M9/M9s and M8/M8s are NMOS cascodes sharing Vbiasn; output-side stack M8/M8s drains to vout.",
+        "M6s/M6 and M7s/M7 are PMOS cascodes using Vbiasp; M1s/M1 and M2s/M2 are upper mirror stacks driven by vpgate.",
+        "Left-hand M12/M12s,M13/M13s,M14/M14s generate Vbiasp; middle M15/M15s,M16/M16s,M17/M17s and M10/M10s/M11/M11s form the shown Vbiasn network.",
+        "Tail M4/M4s and bias M5/M5s share d1 gates as source declares."
+      ],
+      "port_mapping": [
+        "Vin p/n→vinp/vinn, vout→vout, Vbiasn/Vbiasp→vbiasn/vbiasp, vpgate→vpgate; image supply/ground correspond to vdd/vss.",
+        "Declared six-port DUT keeps internal bias generation; source i5 and c1 are outside the DUT but visible in the image."
+      ],
+      "net_mapping": [
+        "Named internal bias networks and the vpgate feedback path are visibly represented; body pins and intermediate stack-node names are not labelled."
+      ],
+      "scope_and_source_issues": [
+        "Selected declared telescopic_ota retains all 36 MOS. Full original bench and excluded sources/load are preserved in source/trace.",
+        "The image adds current source and cap; it does not establish per-device parameters or explicit bulk equivalence."
+      ],
+      "layout_relations": [
+        "Bias generators left and middle, core pair/cascodes to right, shared tail rail below, output/load far right."
+      ],
+      "unresolved_pin_bulk_or_semantic_details": [
+        "All body contacts and exact intermediate stack-node mapping",
+        "Numerical parameters/current and capacitor values"
+      ],
+      "status": "core_only",
+      "alternative_images": [],
+      "selected_source": "/workspace/Netlist2Schematic/data/align_pairs/cdb_lfa_telescopic_ota_stacked_single_ended/2019_10_07_telescopic_OTA_with_bias.sp",
+      "selected_normalized_dut": "/workspace/n2s-cloud/round5/input-preparation/normalized/cdb_lfa_telescopic_ota_stacked_single_ended.sp",
+      "source_and_normalized_read": true,
+      "input_metadata_snapshot": {
+        "top": "telescopic_ota",
+        "scope": "declared_dut",
+        "input_status": "parsed",
+        "n_devices": 36,
+        "kinds": {
+          "nmos": 20,
+          "pmos": 16
+        },
+        "ports": [
+          "d1",
+          "vdd",
+          "vinn",
+          "vinp",
+          "vss",
+          "vout"
+        ],
+        "official_match_status": "unreviewed",
+        "official_match_notes": [],
+        "excluded_statement_count": 33,
+        "blocked_reason": null
+      },
+      "full_pin_verified": false,
+      "review_independence": "same-family",
+      "acceptance_status": "provisional"
+    },
+    {
+      "manifest_index": 24,
+      "id": "cdb_pm_charge_pump",
+      "image_kind": "mixed transistor/logic/capacitor schematic screenshot",
+      "reference_image": "/workspace/Netlist2Schematic/data/align_pairs/cdb_pm_charge_pump/Schematic.PNG",
+      "page": 1,
+      "page_note": "Single raster image; page=1 denotes that image.",
+      "reference_scope": "charge-pump core including logic gates and capacitors",
+      "image_viewed": true,
+      "device_mapping": [
+        "NAND on left, NOR on right and inverter stages on PU/PD branches are visible; source I0=NAND,I10=NOR,I1/I11=INV1x match these roles.",
+        "Five capacitors have matching structural roles: C0 from VCTL to GND; C1 from VSTEPU to GND; C3 from VSTEPD to VDD; C4 from net058 to GND; C5 from net027 to VDD.",
+        "Output switching MOS M4/M9 feed VCTL from upper/lower current branches in the source; low-resolution image does not establish all their terminal labels."
+      ],
+      "port_mapping": [
+        "PU,PD,VDD,GND,VCTL,VSTEPU,VSTEPD and VPULSEU/VPULSED are visible or inferable by labelled local branches; exact tiny labels and all instance identities are not sufficiently readable."
+      ],
+      "net_mapping": [
+        "Complementary pump branches converge on VCTL; both pulse-generation logic paths are present."
+      ],
+      "scope_and_source_issues": [
+        "Normalization preserves the full mixed hierarchical deck; input_status is blocked for five undefined mimcap calls and undefined pch_hvt/nch_hvt calls.",
+        "The image is legitimate device-level/context evidence but cannot supply missing capacitor/model definitions or establish a parsed/simulated pass.",
+        "Do not replace unknown mimcap or HVT primitives with invented generic values/models to obtain a match."
+      ],
+      "layout_relations": [
+        "PU-controlled pump on left, PD-controlled pump on right, shared VCTL output branch in centre; NAND above left, NOR below centre."
+      ],
+      "unresolved_pin_bulk_or_semantic_details": [
+        "Full per-device pin/body readback from the small screenshot",
+        "Undefined primitive semantics and capacitor numerical values"
+      ],
+      "status": "unresolved",
+      "alternative_images": [],
+      "selected_source": "/workspace/Netlist2Schematic/data/align_pairs/cdb_pm_charge_pump/Netlist",
+      "selected_normalized_dut": "/workspace/n2s-cloud/round5/input-preparation/normalized/cdb_pm_charge_pump.sp",
+      "source_and_normalized_read": true,
+      "input_metadata_snapshot": {
+        "top": null,
+        "scope": "whole_deck",
+        "input_status": "blocked",
+        "n_devices": null,
+        "kinds": null,
+        "ports": null,
+        "official_match_status": "unreviewed",
+        "official_match_notes": [],
+        "excluded_statement_count": 0,
+        "blocked_reason": "7 problem(s) flattening cdb_pm_charge_pump:\n  /workspace/n2s-cloud/round5/input-preparation/normalized/cdb_pm_charge_pump.sp:59: C3: subckt 'mimcap' is not defined (flatten; allow_blackbox=True keeps it as a black box)\n  /workspace/n2s-cloud/round5/input-preparation/normalized/cdb_pm_charge_pump.sp:60: C1: subckt 'mimcap' is not defined (flatten; allow_blackbox=True keeps it as a black box)\n  /workspace/n2s-cloud/round5/input-preparation/normalized/cdb_pm_charge_pump.sp:61: C4: subckt 'mimcap' is not defined (flatten; allow_blackbox=True keeps it as a black box)\n  /workspace/n2s-cloud/round5/input-preparation/normalized/cdb_pm_charge_pump.sp:62: C5: subckt 'mimcap' is not defined (flatten; allow_blackbox=True keeps it as a black box)\n  /workspace/n2s-cloud/round5/input-preparation/normalized/cdb_pm_charge_pump.sp:63: C0: subckt 'mimcap' is not defined (flatten; allow_blackbox=True keeps it as a black box)\n  /workspace/n2s-cloud/round5/input-preparation/normalized/cdb_pm_charge_pump.sp:67: M4: subckt 'pch_hvt' is not defined (flatten; allow_blackbox=True keeps it as a black box)\n  /workspace/n2s-cloud/round5/input-preparation/normalized/cdb_pm_charge_pump.sp:68: M9: subckt 'nch_hvt' is not defined (flatten; allow_blackbox=True keeps it as a black box)"
+      },
+      "full_pin_verified": false,
+      "review_independence": "same-family",
+      "acceptance_status": "provisional"
+    },
+    {
+      "manifest_index": 25,
+      "id": "cdb_pm_gate_driver_dldo",
+      "image_kind": "transistor-level screenshot with hidden labels",
+      "reference_image": "/workspace/Netlist2Schematic/data/align_pairs/cdb_pm_gate_driver_dldo/Schematic.PNG",
+      "page": 1,
+      "page_note": "Single raster image; page=1 denotes that image.",
+      "reference_scope": "10 MOS gate-driver circuit; use Schematic.PNG as primary, not the simplified resistor/switch drawing",
+      "image_viewed": true,
+      "device_mapping": [
+        "Shared-input PMOS/NMOS output pair can be mapped by branch connectivity to source M5/M14.",
+        "Two-series PMOS pull-up branch corresponds by connectivity to M15/M6; right single PMOS pull-up corresponds to M17.",
+        "Below M14, central series NMOS branch corresponds to M11/M9; left single pull-down corresponds to M13; right series branch corresponds to M4/M12.",
+        "These are positional role correspondences only: instance/control-net labels are not visible in Schematic.PNG, so do not present them as independently read names."
+      ],
+      "port_mapping": [
+        "Shared input→Din and common output→Dout are role-level assignments; supply rails correspond to Vdd/gnd by source.",
+        "lres_nmos,sres_nmos,ss,Vb,lres_pmos,sres_pmos,ss_bar_sres_nmos,ss_bar_sres_pmos cannot be read from the unlabeled image."
+      ],
+      "net_mapping": [
+        "Output drives three PMOS drains and M14 drain; net32 is M14 source and feeds the three lower branches; source branch topology is compatible with those visible wires."
+      ],
+      "scope_and_source_issues": [
+        "Both official images were viewed. Circuit_diagram_gate_driver.PNG is a higher-level resistor/switch/three-MOS illustration, not the ten-device reference.",
+        "Schematic.PNG depicts ten MOS and is the correct primary image selection, but count alone does not prove equivalence.",
+        "Current inputs parses M5 pch_hvt as kind=subckt with positional pins; its actual model semantics/body assignment remains unresolved rather than a confirmed PMOS primitive.",
+        "No source or metadata changes were made."
+      ],
+      "layout_relations": [
+        "Shared-input pair at upper left, auxiliary PMOS branches above/right of Dout, multiple parallel pull-down paths below."
+      ],
+      "unresolved_pin_bulk_or_semantic_details": [
+        "Named per-device/control-net identification",
+        "All four-pin bulk connections",
+        "Undefined pch_hvt primitive semantics"
+      ],
+      "status": "unresolved",
+      "alternative_images": [
+        {
+          "file": "Circuit_diagram_gate_driver.PNG",
+          "image_kind": "functional resistor/switch abstraction",
+          "role": "context only; not primary reference",
+          "reference_image": "/workspace/Netlist2Schematic/data/align_pairs/cdb_pm_gate_driver_dldo/Circuit_diagram_gate_driver.PNG",
+          "page": 1,
+          "image_viewed": true
+        }
+      ],
+      "selected_source": "/workspace/Netlist2Schematic/data/align_pairs/cdb_pm_gate_driver_dldo/Netlist.txt",
+      "selected_normalized_dut": "/workspace/n2s-cloud/round5/input-preparation/normalized/cdb_pm_gate_driver_dldo.sp",
+      "source_and_normalized_read": true,
+      "input_metadata_snapshot": {
+        "top": null,
+        "scope": "whole_deck",
+        "input_status": "parsed",
+        "n_devices": 10,
+        "kinds": {
+          "nmos": 6,
+          "pmos": 3,
+          "subckt": 1
+        },
+        "ports": [],
+        "official_match_status": "scope_review_required",
+        "official_match_notes": [
+          "Two source images retained; diagram abstraction/device multiplicity still requires manual matching."
+        ],
+        "excluded_statement_count": 0,
+        "blocked_reason": null
+      },
+      "full_pin_verified": false,
+      "review_independence": "same-family",
+      "acceptance_status": "provisional"
+    },
+    {
+      "image_kind": "system block diagram with an enlarged ideal-switch capacitor core",
+      "reference_scope": "Only the white inset is a switch-level 3:1 switched-capacitor conversion core; the surrounding blocks are not transistor-level ground truth.",
+      "status": "core_only",
+      "device_mapping": [
+        "Image C1 (left flying capacitor) corresponds to source c0 net4-net03; image C2 (right) corresponds to c1 net2-net1, by the Vin-side switch and diagonal interconnection.",
+        "Source xp0 connects Vin to c0 top, xp1 connects c0 bottom to c1 top, and xp2 connects c1 bottom to Vout in the phi1 conducting state. These visible phase partitions match the ideal inset.",
+        "No individual ideal switch can certify PMOS/NMOS polarity, body or source/drain order. Source xp4 is an nmos master despite its xp name."
+      ],
+      "port_mapping": [
+        "Vin and Vout are explicitly printed left/right in the inset; Vss is printed at the lower rail.",
+        "The reference prints phi1/phi2 ideal switch phases, whereas source exposes phi1, phi2 and phi2_bar plus vdd. Clock voltage polarity and body-supply mappings are not given by the ideal drawing."
+      ],
+      "net_mapping": [
+        "The image phase-2 top switches form a chain; source xp3 and xp5 separately tie net4/net2 to vout. Their all-on partitions agree, but individual switch edges are not a proven one-to-one transistor topology match."
+      ],
+      "scope_and_source_issues": [
+        "The reference is not a seven-transistor pin-level schematic.",
+        "xn0/xp4 use node 0 for channel return but vss for bulk; the source does not declare 0=vss. An external bench tie must not be silently assumed."
+      ],
+      "model_gaps": [
+        "No FinFET nmos/pmos model definitions or model include are supplied; nfin=40 and nf=10 cannot establish physical device behavior."
+      ],
+      "layout_relations": [
+        "Two flying capacitors side by side between upper and lower rails; Vin at left, Vout at right; phase-1 diagonal switches connect the two capacitors in series."
+      ],
+      "unresolved": [
+        "All MOS d/g/s/b mapping, substrate/body connectivity, numerical sizing and clock-voltage truth table.",
+        "Opaque/transparent outer block labels are not used to invent transistor-level correspondence."
+      ],
+      "manifest_index": 26,
+      "id": "cdb_pm_sc_dc_dc_converter_3_1",
+      "reference_image": "/workspace/Netlist2Schematic/data/align_pairs/cdb_pm_sc_dc_dc_converter_3_1/schematic.png",
+      "reference_page": 1,
+      "page": 1,
+      "page_note": "Single raster image; page 1 denotes that image.",
+      "image_viewed": true,
+      "actually_viewed": true,
+      "source_and_normalized_read": true,
+      "source_netlist": "/workspace/Netlist2Schematic/data/align_pairs/cdb_pm_sc_dc_dc_converter_3_1/sc_dc_dc_conv_schematic.sp",
+      "selected_source": "/workspace/Netlist2Schematic/data/align_pairs/cdb_pm_sc_dc_dc_converter_3_1/sc_dc_dc_conv_schematic.sp",
+      "normalized_dut": "/workspace/n2s-cloud/round5/input-preparation/normalized/cdb_pm_sc_dc_dc_converter_3_1.sp",
+      "selected_normalized_dut": "/workspace/n2s-cloud/round5/input-preparation/normalized/cdb_pm_sc_dc_dc_converter_3_1.sp",
+      "selected_top": "sc_dc_dc_converter",
+      "source_metadata": "/workspace/Netlist2Schematic/data/align_pairs/inputs.json",
+      "source_trace": "/workspace/n2s-cloud/round5/input-preparation/normalized/cdb_pm_sc_dc_dc_converter_3_1.trace.json",
+      "image_size": [
+        930,
+        774
+      ],
+      "source_evidence": [
+        {
+          "line": 2,
+          "text": "xp5 net2 phi2 vout vdd pmos m=1 l=14e-9 nfin=40 nf=10"
+        },
+        {
+          "line": 3,
+          "text": "xp3 net4 phi2 vout vdd pmos m=1 l=14e-9 nfin=40 nf=10"
+        },
+        {
+          "line": 9,
+          "text": "xn0 net1 phi2_bar 0 vss nmos m=1 l=14e-9 nfin=40 nf=10"
+        },
+        {
+          "line": 10,
+          "text": "xp4 net03 phi2_bar 0 vss nmos m=1 l=14e-9 nfin=40 nf=10"
+        }
+      ],
+      "full_pin_verified": false,
+      "input_metadata_snapshot": {
+        "top": "sc_dc_dc_converter",
+        "scope": "declared_dut",
+        "input_status": "parsed",
+        "n_devices": 9,
+        "kinds": {
+          "pmos": 5,
+          "cap": 2,
+          "nmos": 2
+        },
+        "ports": [
+          "phi1",
+          "phi2",
+          "phi2_bar",
+          "vout",
+          "vin",
+          "vss",
+          "vdd"
+        ],
+        "official_match_status": "unreviewed",
+        "excluded_statement_count": 0,
+        "parameter_authority": "source_symbolic_or_literal"
+      },
+      "input_blocker_first_line": null,
+      "simulation_status": "not_validated",
+      "generated_drawing_reviewed": false,
+      "review_independence": "same-family",
+      "acceptance_status": "provisional"
+    },
+    {
+      "image_kind": "unlabelled idealized transistor-and-LC core schematic",
+      "reference_scope": "Bandpass-filter analog core only: four lower MOS, center-tapped inductor and fixed/variable capacitor branches; digital cap-bank implementation and bias are omitted.",
+      "status": "core_only",
+      "device_mapping": [
+        "Source xm20/xm19 are the cross-coupled pair: outp.g=outm and outm.g=outp; this crossed gate connection is visible in the two central MOS.",
+        "Source xm2/xm8 form the outer input-controlled devices draining outp/outm, consistent with the two outer MOS gate stubs.",
+        "Source xl4 is the center-tapped multi-terminal coil; xc0/xc4 are the two tuning capacitors; xi5 is the capacitor-bank hierarchy. Only their ideal functional counterparts appear in the image."
+      ],
+      "port_mapping": [
+        "The two side tank nodes are the unordered pair outp/outm; no printed names fix left/right sign.",
+        "Input stubs correspond functionally to inp/inm, but no visible text establishes their individual sign.",
+        "dig_bpf<3:0>, vtune, vddsw, vss and the coil supply are not all separately exposed in the ideal figure."
+      ],
+      "net_mapping": [
+        "The visible crossed gate-to-opposite-drain edges support the cross-coupled core identification, beyond a device-count match."
+      ],
+      "scope_and_source_issues": [
+        "The source contains the complete cap-bank buffers and four res_24K bias hierarchies; the image contains no transistor-level digital implementation.",
+        "The top circuit is whole-deck HSPICE, not a declared BPF subcircuit; do not select a helper cap-bank as the intended image DUT."
+      ],
+      "model_gaps": [
+        "Undefined 3-terminal moscap, 3-terminal mimcap, 3-terminal geometry resistor and 4-terminal spiral_sym_ct_mu_z masters.",
+        "Terminal order/substrate/center-tap and geometry-to-electrical parameters require the actual PDK; reducing them to generic 2-terminal components would alter the source."
+      ],
+      "layout_relations": [
+        "Tank and capacitors above a horizontally symmetric four-MOS core; inner gates cross; outer gates face the input edges."
+      ],
+      "unresolved": [
+        "Exact device names, every source/drain/body assignment, output/input sign and every PDK coil/capacitor pin."
+      ],
+      "manifest_index": 27,
+      "id": "cdb_rf_bandpass_filter",
+      "reference_image": "/workspace/Netlist2Schematic/data/align_pairs/cdb_rf_bandpass_filter/Schematic.jpg",
+      "reference_page": 1,
+      "page": 1,
+      "page_note": "Single raster image; page 1 denotes that image.",
+      "image_viewed": true,
+      "actually_viewed": true,
+      "source_and_normalized_read": true,
+      "source_netlist": "/workspace/Netlist2Schematic/data/align_pairs/cdb_rf_bandpass_filter/BPF6_10G_2BITS.sp",
+      "selected_source": "/workspace/Netlist2Schematic/data/align_pairs/cdb_rf_bandpass_filter/BPF6_10G_2BITS.sp",
+      "normalized_dut": "/workspace/n2s-cloud/round5/input-preparation/normalized/cdb_rf_bandpass_filter.sp",
+      "selected_normalized_dut": "/workspace/n2s-cloud/round5/input-preparation/normalized/cdb_rf_bandpass_filter.sp",
+      "selected_top": null,
+      "source_metadata": "/workspace/Netlist2Schematic/data/align_pairs/inputs.json",
+      "source_trace": "/workspace/n2s-cloud/round5/input-preparation/normalized/cdb_rf_bandpass_filter.trace.json",
+      "image_size": [
+        255,
+        274
+      ],
+      "source_evidence": [
+        {
+          "line": 79,
+          "text": "xc4 outm vtune vss moscap wr=2e-6 lr=500e-9 br=4 gr=4 m=1"
+        },
+        {
+          "line": 80,
+          "text": "xc0 outp vtune vss moscap wr=2e-6 lr=500e-9 br=4 gr=4 m=1"
+        },
+        {
+          "line": 81,
+          "text": "xm20 outp outm vss vss nmos lr=120e-9 wr=2.5e-6 nr=10 sigma=1 m=1"
+        },
+        {
+          "line": 82,
+          "text": "xm19 outm outp vss vss nmos lr=120e-9 wr=2.5e-6 nr=10 sigma=1 m=1"
+        },
+        {
+          "line": 85,
+          "text": "xi5 dig_bpf<3> dig_bpf<2> dig_bpf<1> dig_bpf<0> outm outp vddsw vss capbank_gp_lowC_noLSB_9u_2BITS"
+        },
+        {
+          "line": 86,
+          "text": "xl4 outm outp vss vdd_bpf0p5 spiral_sym_ct_mu_z w=9e-6 nr=2 rad=35.5e-6"
+        }
+      ],
+      "full_pin_verified": false,
+      "input_metadata_snapshot": {
+        "top": null,
+        "scope": "whole_deck",
+        "input_status": "blocked",
+        "n_devices": null,
+        "kinds": null,
+        "ports": null,
+        "official_match_status": "unreviewed",
+        "excluded_statement_count": 0,
+        "parameter_authority": "source_symbolic_or_literal"
+      },
+      "input_blocker_first_line": "23 problem(s) flattening cdb_rf_bandpass_filter:",
+      "simulation_status": "not_validated",
+      "generated_drawing_reviewed": false,
+      "review_independence": "same-family",
+      "acceptance_status": "provisional"
+    },
+    {
+      "image_kind": "labelled two-transistor LNA core with ideal R/L loads and bias RC",
+      "reference_scope": "Primary common-gate/common-source RF core; source-follower output stages, input inductor and detailed bias/load realization are outside the drawing.",
+      "status": "core_only",
+      "device_mapping": [
+        "Left source-driven MOS corresponds functionally to xm13 (outp, net0252, in_int, in_int); right ground-referenced MOS corresponds to xm4 (outn, net011, vss, vss). The shared Vin route to the left source and the AC-coupled right gate is visible.",
+        "The source has two additional followers xm10 and xm12, with gates net033/net063 and outputs voutp/voutn. No follower transistors appear in this reference.",
+        "Visible parallel R/L loads correspond only to the lumped function of source inductor and series-resistor load networks, not to their complete substrate-pin implementation."
+      ],
+      "port_mapping": [
+        "Image Vin maps to core node in_int; source external in reaches in_int through xl7, which is not shown.",
+        "Image Vout+ and Vout- are at primary-core drains outp/outn; these must not be silently identified with the later source nodes voutp/voutn.",
+        "Image VBIAS labels correspond to functional gate bias networks; source separates vmain, vaux and sf_bias."
+      ],
+      "net_mapping": [
+        "Source xc43 couples in_int into the right-device gate node net011 and xr5 biases that node from vaux; this matches the visible input-to-bias RC motif."
+      ],
+      "scope_and_source_issues": [
+        "The official figure is a simplified core, not the full output-buffered LNA_QM netlist.",
+        "The two port name families outp/outn and voutp/voutn are distinct source nets and cannot be merged."
+      ],
+      "model_gaps": [
+        "3-terminal PDK ind is currently rejected as a 2-pin primitive; xr/xc masters are geometry-based resistor/mimcap and include substrate pins.",
+        "MOS lr/wr/nr/sigma parameters and 3-terminal capacitor/inductor semantics need the original PDK models."
+      ],
+      "layout_relations": [
+        "Two separated branches with R/L loads at top, core outputs beneath the loads, bias resistors on the gate sides, and Vin feeding the left source from below."
+      ],
+      "unresolved": [
+        "Exact bulk pins and all left/right PDK pin assignments; no source-follower drawing is available in this image."
+      ],
+      "manifest_index": 28,
+      "id": "cdb_rf_lna",
+      "reference_image": "/workspace/Netlist2Schematic/data/align_pairs/cdb_rf_lna/Schematic.jpg",
+      "reference_page": 1,
+      "page": 1,
+      "page_note": "Single raster image; page 1 denotes that image.",
+      "image_viewed": true,
+      "actually_viewed": true,
+      "source_and_normalized_read": true,
+      "source_netlist": "/workspace/Netlist2Schematic/data/align_pairs/cdb_rf_lna/LNA_QM.sp",
+      "selected_source": "/workspace/Netlist2Schematic/data/align_pairs/cdb_rf_lna/LNA_QM.sp",
+      "normalized_dut": "/workspace/n2s-cloud/round5/input-preparation/normalized/cdb_rf_lna.sp",
+      "selected_normalized_dut": "/workspace/n2s-cloud/round5/input-preparation/normalized/cdb_rf_lna.sp",
+      "selected_top": null,
+      "source_metadata": "/workspace/Netlist2Schematic/data/align_pairs/inputs.json",
+      "source_trace": "/workspace/n2s-cloud/round5/input-preparation/normalized/cdb_rf_lna.trace.json",
+      "image_size": [
+        570,
+        324
+      ],
+      "source_evidence": [
+        {
+          "line": 26,
+          "text": "xc43 in_int net011 vdd mimcap lt=16e-6 wt=16e-6 m=1"
+        },
+        {
+          "line": 30,
+          "text": "xm10 vdd net033 voutp voutp nmos lr=120e-9 wr=2e-6 nr=32 sigma=1 m=1 mismatchflag=0"
+        },
+        {
+          "line": 31,
+          "text": "xm12 vdd net063 voutn voutn nmos lr=120e-9 wr=2e-6 nr=32 sigma=1 m=1 mismatchflag=0"
+        },
+        {
+          "line": 32,
+          "text": "xm4 outn net011 vss vss nmos lr=60e-9 wr=1e-6 nr=10 sigma=1 m=4 mismatchflag=0"
+        },
+        {
+          "line": 33,
+          "text": "xm13 outp net0252 in_int in_int nmos lr=60e-9 wr=1e-6 nr=10 sigma=1 m=1 mismatchflag=0"
+        },
+        {
+          "line": 48,
+          "text": "xl7 in in_int vss ind w=3e-6 rad=30e-6 nr=3.5"
+        }
+      ],
+      "full_pin_verified": false,
+      "input_metadata_snapshot": {
+        "top": null,
+        "scope": "whole_deck",
+        "input_status": "blocked",
+        "n_devices": null,
+        "kinds": null,
+        "ports": null,
+        "official_match_status": "unreviewed",
+        "excluded_statement_count": 0,
+        "parameter_authority": "source_symbolic_or_literal"
+      },
+      "input_blocker_first_line": "3 unsupported statement(s) in /workspace/n2s-cloud/round5/input-preparation/normalized/cdb_rf_lna.sp:",
+      "simulation_status": "not_validated",
+      "generated_drawing_reviewed": false,
+      "review_independence": "same-family",
+      "acceptance_status": "provisional"
+    },
+    {
+      "image_kind": "labelled double-balanced mixer transistor core",
+      "reference_scope": "RF input pair, LO commutating quad, PMOS/resistive IF load core; bias/dummy/output series networks omitted.",
+      "status": "mismatch",
+      "device_mapping": [
+        "The four middle crossed MOS correspond functionally to xm7/xm13/xm12/xm11, with oscp/oscm gate groups and ifp/ifm drains.",
+        "The lower RF devices correspond to xm34 (tailp gate) and xm35 (tailm gate), joined to the switching quad at net039/net051.",
+        "The upper PMOS/resistor loads correspond functionally to xm24/xm23 and the two MIXER_LOAD_RES_HBW instances, but the image does not expose their detailed bias/dummy cells."
+      ],
+      "port_mapping": [
+        "The reference explicitly shows V_RF+ and V_RF- entering through two separate coupling capacitors into the two lower MOS gates.",
+        "The source contains only xc7 rfp-tailp; there is no rfm net or second RF coupling capacitor into tailm anywhere in the source.",
+        "V_LO+ and V_LO- map functionally to lop/lom through xc15/xc14 and then oscp/oscm; IF sign-to-source-branch alias remains unlabelled."
+      ],
+      "net_mapping": [
+        "This is a concrete edge/port discrepancy: source tailm is connected to the bias-resistor hierarchy and xm35 gate but has no independent negative RF coupling input."
+      ],
+      "scope_and_source_issues": [
+        "The missing second RF coupling path prevents a full visible-core match, even after allowing peripheral scope omissions.",
+        "MIXER_LOAD_RES_HBW.xr4 connects b to b; several top-level devices have all channel pins at a supply and resistor arrays terminate on net040/net043. These may be dummies; their intended dummy status is not documented by the core figure and is not automatically called a functional error."
+      ],
+      "model_gaps": [
+        "Undefined geometry-only resistor and mimcap masters, MOS lr/wr/nr/sigma, no compatible PDK definitions or pin specification."
+      ],
+      "layout_relations": [
+        "RF differential input pair below a crossed LO quad; IF load pair at top; symmetry about a central vertical axis."
+      ],
+      "unresolved": [
+        "All exact MOS bodies, PDK values and IF sign labels; whether omitted self-shorted devices are deliberate layout dummies."
+      ],
+      "manifest_index": 29,
+      "id": "cdb_rf_mixer",
+      "reference_image": "/workspace/Netlist2Schematic/data/align_pairs/cdb_rf_mixer/Schematic.jpg",
+      "reference_page": 1,
+      "page": 1,
+      "page_note": "Single raster image; page 1 denotes that image.",
+      "image_viewed": true,
+      "actually_viewed": true,
+      "source_and_normalized_read": true,
+      "source_netlist": "/workspace/Netlist2Schematic/data/align_pairs/cdb_rf_mixer/mixer.sp",
+      "selected_source": "/workspace/Netlist2Schematic/data/align_pairs/cdb_rf_mixer/mixer.sp",
+      "normalized_dut": "/workspace/n2s-cloud/round5/input-preparation/normalized/cdb_rf_mixer.sp",
+      "selected_normalized_dut": "/workspace/n2s-cloud/round5/input-preparation/normalized/cdb_rf_mixer.sp",
+      "selected_top": null,
+      "source_metadata": "/workspace/Netlist2Schematic/data/align_pairs/inputs.json",
+      "source_trace": "/workspace/n2s-cloud/round5/input-preparation/normalized/cdb_rf_mixer.trace.json",
+      "image_size": [
+        522,
+        440
+      ],
+      "source_evidence": [
+        {
+          "line": 62,
+          "text": "xr4  b b   resistor l=13e-6 w=1e-6 m=1 mf=1"
+        },
+        {
+          "line": 76,
+          "text": "xm35 net051 tailm vss vss nmos lr=240e-9 wr=3.6e-6 nr=12 sigma=1 m=1"
+        },
+        {
+          "line": 77,
+          "text": "xm34 net039 tailp vss vss nmos lr=240e-9 wr=3.6e-6 nr=12 sigma=1 m=1"
+        },
+        {
+          "line": 110,
+          "text": "xc15 lop oscp vss mimcap lt=32e-6 wt=16e-6"
+        },
+        {
+          "line": 111,
+          "text": "xc7 rfp tailp vss mimcap lt=22e-6 wt=22e-6"
+        },
+        {
+          "line": 112,
+          "text": "xc14 lom oscm vss mimcap lt=32e-6 wt=16e-6"
+        }
+      ],
+      "full_pin_verified": false,
+      "input_metadata_snapshot": {
+        "top": null,
+        "scope": "whole_deck",
+        "input_status": "blocked",
+        "n_devices": null,
+        "kinds": null,
+        "ports": null,
+        "official_match_status": "unreviewed",
+        "excluded_statement_count": 0,
+        "parameter_authority": "source_symbolic_or_literal"
+      },
+      "input_blocker_first_line": "45 problem(s) flattening cdb_rf_mixer:",
+      "simulation_status": "not_validated",
+      "generated_drawing_reviewed": false,
+      "review_independence": "same-family",
+      "acceptance_status": "provisional"
+    },
+    {
+      "image_kind": "labelled LC injection-locked oscillator core",
+      "reference_scope": "Cross-coupled LC VCO plus two input injection branches; digital capacitor-control buffers, bias RC implementation and PDK passives are abstracted.",
+      "status": "core_only",
+      "device_mapping": [
+        "VCO_10G_2BITS.xm0/xm1 form the two crossed central tank devices.",
+        "Top source xi12/xi13 instantiate ILO_IN_V5_CROSS; each contributes a direct injection MOS and a source-degenerated auxiliary branch, corresponding to the outer branches and visible source resistors.",
+        "The center-tapped top inductor and paired fixed/tunable capacitors match the tank motif, but not the full multi-terminal PDK implementation."
+      ],
+      "port_mapping": [
+        "Image VOUT+/VOUT- identify the two tank sides; source outp/outm are the candidate aliases, with exact left/right correspondence not independently labelled.",
+        "Source inp/inm drive xi12/xi13, while digital control bus dig_vco<3:0>, vtune and bias/supply domains are not fully exposed in the drawing."
+      ],
+      "net_mapping": [
+        "Source xi12 connects out=outm,out_aux=outp; xi13 connects out=outp,out_aux=outm, consistent with opposite-side injection coupling rather than a simple parallel MOS count."
+      ],
+      "scope_and_source_issues": [
+        "The image is a high-level transistor core; the source includes a complete digital cap-bank hierarchy and res_24K chains.",
+        "Top-level circuit is ILO whole-deck; selecting the VCO helper alone would omit visible injection branches."
+      ],
+      "model_gaps": [
+        "4-terminal ind, 3-terminal moscap_rf_nw/mimcap and geometry resistors lack PDK definitions and terminal authority; current structural preparation blocks on the 4-node ind."
+      ],
+      "layout_relations": [
+        "LC tank on top, cross-coupled central pair, symmetric injection branches outside it and two vertical degeneration resistors below the inner injection devices."
+      ],
+      "unresolved": [
+        "Individual pin/body identity, exact output sign mapping, and capacitor-bank digital/analog correspondence."
+      ],
+      "manifest_index": 30,
+      "id": "cdb_rf_oscillator",
+      "reference_image": "/workspace/Netlist2Schematic/data/align_pairs/cdb_rf_oscillator/Schematic.jpg",
+      "reference_page": 1,
+      "page": 1,
+      "page_note": "Single raster image; page 1 denotes that image.",
+      "image_viewed": true,
+      "actually_viewed": true,
+      "source_and_normalized_read": true,
+      "source_netlist": "/workspace/Netlist2Schematic/data/align_pairs/cdb_rf_oscillator/ILO_10G_2BITS.sp",
+      "selected_source": "/workspace/Netlist2Schematic/data/align_pairs/cdb_rf_oscillator/ILO_10G_2BITS.sp",
+      "normalized_dut": "/workspace/n2s-cloud/round5/input-preparation/normalized/cdb_rf_oscillator.sp",
+      "selected_normalized_dut": "/workspace/n2s-cloud/round5/input-preparation/normalized/cdb_rf_oscillator.sp",
+      "selected_top": null,
+      "source_metadata": "/workspace/Netlist2Schematic/data/align_pairs/inputs.json",
+      "source_trace": "/workspace/n2s-cloud/round5/input-preparation/normalized/cdb_rf_oscillator.trace.json",
+      "image_size": [
+        422,
+        324
+      ],
+      "source_evidence": [
+        {
+          "line": 82,
+          "text": "xm0 outp outm vss vss nmos lr=60e-9 wr=1e-6 nr=25 sigma=1 m=2"
+        },
+        {
+          "line": 83,
+          "text": "xm1 outm outp vss vss nmos lr=60e-9 wr=1e-6 nr=25 sigma=1 m=2"
+        },
+        {
+          "line": 85,
+          "text": "xl0 outp outm vss vdd_vco0p5 ind w=9e-6 nr=2 rad=35.5e-6"
+        },
+        {
+          "line": 106,
+          "text": "xi12 inp outm outp vddsw vss ILO_IN_V5_CROSS"
+        },
+        {
+          "line": 107,
+          "text": "xi13 inm outp outm vddsw vss ILO_IN_V5_CROSS"
+        }
+      ],
+      "full_pin_verified": false,
+      "input_metadata_snapshot": {
+        "top": null,
+        "scope": "whole_deck",
+        "input_status": "blocked",
+        "n_devices": null,
+        "kinds": null,
+        "ports": null,
+        "official_match_status": "unreviewed",
+        "excluded_statement_count": 0,
+        "parameter_authority": "source_symbolic_or_literal"
+      },
+      "input_blocker_first_line": "1 unsupported statement(s) in /workspace/n2s-cloud/round5/input-preparation/normalized/cdb_rf_oscillator.sp:",
+      "simulation_status": "not_validated",
+      "generated_drawing_reviewed": false,
+      "review_independence": "same-family",
+      "acceptance_status": "provisional"
+    },
+    {
+      "image_kind": "CAD transistor schematic with AC coupling, bias resistors and an output load capacitor",
+      "reference_scope": "Stacked CMOS adder core plus visible output loading; the two source candidates share the core but do not both encode the entire shown wrapper/load.",
+      "status": "core_only",
+      "device_mapping": [
+        "Upper two series PMOS share a gate node driven by the upper coupling capacitor and PMOS bias resistor; these map by position to MP1/MP0 and source C1/R1.",
+        "Lower two series NMOS share the lower gate node driven by the lower coupling capacitor and NMOS bias resistor; these map by position to MN0/MN1 and C0/R0.",
+        "The right resistor connects the upper supply to the common output, matching R2 vps-vout.",
+        "The right lower capacitor from output to the lower rail is visible but absent from selected adder.sp."
+      ],
+      "port_mapping": [
+        "vin_adder -> vin, vout_adder -> vout; upper/lower bias labels correspond functionally to vbp/vbn; vps/vgnd are the upper/lower supply terminals.",
+        "Internal n1/n3 are the lower/upper shared gate nets, inferred from the two distinct RC bias paths rather than device counts."
+      ],
+      "net_mapping": [
+        "Primary adder.sp explicitly realizes the same two-device series stacks as alternate Netlist.sp nfet2x/pfet2x definitions."
+      ],
+      "scope_and_source_issues": [
+        "Keep adder.sp as a candidate DUT-only core, not an exact full-image declaration: the visible output load capacitor is not present.",
+        "Netlist.sp declares cload_adder globally but still has no load-capacitor instance inside its adder subcircuit; its sizing parameterization differs from the primary. The image does not show sufficient numeric labels to choose a sizing version.",
+        "Do not merge the primary and alternate parameter sets or invent a load value in the source."
+      ],
+      "model_gaps": [
+        "FinFET nmos/pmos definitions and process interpretation of nfin/nf are not supplied; displayed R/C topology does not certify their numeric values."
+      ],
+      "layout_relations": [
+        "Four-transistor vertical complementary stack in the center; Vin enters left and splits to upper/lower coupling paths; two bias resistors to upper/lower bias ports; output and load at right."
+      ],
+      "unresolved": [
+        "Exact printed device identities, bulk pins and numeric sizing; primary-versus-alternate parameter version and ownership/value of the external output capacitor."
+      ],
+      "manifest_index": 31,
+      "id": "cdb_wl_adder",
+      "reference_image": "/workspace/Netlist2Schematic/data/align_pairs/cdb_wl_adder/adder_schematic.png",
+      "reference_page": 1,
+      "page": 1,
+      "page_note": "Single raster image; page 1 denotes that image.",
+      "image_viewed": true,
+      "actually_viewed": true,
+      "source_and_normalized_read": true,
+      "source_netlist": "/workspace/Netlist2Schematic/data/align_pairs/cdb_wl_adder/adder.sp",
+      "selected_source": "/workspace/Netlist2Schematic/data/align_pairs/cdb_wl_adder/adder.sp",
+      "normalized_dut": "/workspace/n2s-cloud/round5/input-preparation/normalized/cdb_wl_adder.sp",
+      "selected_normalized_dut": "/workspace/n2s-cloud/round5/input-preparation/normalized/cdb_wl_adder.sp",
+      "selected_top": "adder",
+      "source_metadata": "/workspace/Netlist2Schematic/data/align_pairs/inputs.json",
+      "source_trace": "/workspace/n2s-cloud/round5/input-preparation/normalized/cdb_wl_adder.trace.json",
+      "image_size": [
+        912,
+        958
+      ],
+      "source_evidence": [
+        {
+          "line": 3,
+          "text": "MN0 vout n1 n2 vgnd nmos l=0.014u nfin=12 nf=3"
+        },
+        {
+          "line": 5,
+          "text": "MP0 vout n3 n4 vps pmos l=0.014u nfin=12 nf=3"
+        },
+        {
+          "line": 8,
+          "text": "C0 vin n1 capacitor c=48f"
+        },
+        {
+          "line": 10,
+          "text": "C1 vin n3 capacitor c=48f"
+        },
+        {
+          "line": 11,
+          "text": "R2 vps vout resistor r=500"
+        }
+      ],
+      "full_pin_verified": false,
+      "input_metadata_snapshot": {
+        "top": "adder",
+        "scope": "declared_dut",
+        "input_status": "parsed",
+        "n_devices": 9,
+        "kinds": {
+          "nmos": 2,
+          "pmos": 2,
+          "res": 3,
+          "cap": 2
+        },
+        "ports": [
+          "vin",
+          "vout",
+          "vbn",
+          "vbp",
+          "vps",
+          "vgnd"
+        ],
+        "official_match_status": "scope_review_required",
+        "excluded_statement_count": 1,
+        "parameter_authority": "source_symbolic_or_literal"
+      },
+      "input_blocker_first_line": null,
+      "simulation_status": "not_validated",
+      "generated_drawing_reviewed": false,
+      "review_independence": "same-family",
+      "acceptance_status": "provisional"
+    },
+    {
+      "image_kind": "dense CAD transistor implementation of a clocked double-tail latch",
+      "reference_scope": "Complete visibly stacked/doubled transistor implementation; source exposes a smaller primitive-level realization and common-centroid latch hierarchy.",
+      "status": "mismatch",
+      "device_mapping": [
+        "The upper clock terminal visibly drives two series PMOS gates on one vertical supply path; the source top supply switch is only MP1 net8-clkb-vps-vps.",
+        "The bottom clock terminal visibly drives two series NMOS on the common tail path; source uses only MN5 net6-clk-vgnd-vgnd.",
+        "The image shows the lower input stage feeding the crossed upper regenerative stage, consistent with the source architectural role of n1/n2 -> MN1/MN2 and common_centroid_np."
+      ],
+      "port_mapping": [
+        "Supply at top, ground at bottom, two input-side terminals at the lower stage, two decision outputs in the upper stage, separate upper/lower clocks.",
+        "The raster does not supply readable port/device names, so clk versus clkb voltage identity and out1/out2 signs are not proven."
+      ],
+      "net_mapping": [
+        "Two visible series clocked devices introduce an intermediate net on each clock path. No second series clock device or series-stack helper is present in the source MP1/MN5 paths; this is an implementation-edge discrepancy, not just a total transistor-count comparison."
+      ],
+      "scope_and_source_issues": [
+        "The overall double-tail architecture aligns, but exact transistor realization does not: series clock stacks in the image are reduced to individual primitive MOS in the source.",
+        "nfin is not a declaration of a series connection. An undocumented reduction must not be treated as a proven exact reference match."
+      ],
+      "model_gaps": [
+        "No FinFET model or primitive-to-stack macro authority is supplied. The common_centroid helpers describe cross-coupled devices, not hidden series clock stacks."
+      ],
+      "layout_relations": [
+        "Clocked PMOS path at top, crossed regenerative/latch block in upper half, input/tail stage in lower half; substantial mirrored repeated-device groups and long side routes."
+      ],
+      "unresolved": [
+        "Printed device labels, every body connection and a possible upstream intent to abstract the drawn stacks; input/output sign aliases remain unresolved."
+      ],
+      "manifest_index": 32,
+      "id": "cdb_wl_double_tail_sense_amplifier",
+      "reference_image": "/workspace/Netlist2Schematic/data/align_pairs/cdb_wl_double_tail_sense_amplifier/double_tail_sense_amplifier_schematic.png",
+      "reference_page": 1,
+      "page": 1,
+      "page_note": "Single raster image; page 1 denotes that image.",
+      "image_viewed": true,
+      "actually_viewed": true,
+      "source_and_normalized_read": true,
+      "source_netlist": "/workspace/Netlist2Schematic/data/align_pairs/cdb_wl_double_tail_sense_amplifier/double_tail_sense_amplifier.sp",
+      "selected_source": "/workspace/Netlist2Schematic/data/align_pairs/cdb_wl_double_tail_sense_amplifier/double_tail_sense_amplifier.sp",
+      "normalized_dut": "/workspace/n2s-cloud/round5/input-preparation/normalized/cdb_wl_double_tail_sense_amplifier.sp",
+      "selected_normalized_dut": "/workspace/n2s-cloud/round5/input-preparation/normalized/cdb_wl_double_tail_sense_amplifier.sp",
+      "selected_top": "double_tail_sense_amplifier",
+      "source_metadata": "/workspace/Netlist2Schematic/data/align_pairs/inputs.json",
+      "source_trace": "/workspace/n2s-cloud/round5/input-preparation/normalized/cdb_wl_double_tail_sense_amplifier.trace.json",
+      "image_size": [
+        756,
+        978
+      ],
+      "source_evidence": [
+        {
+          "line": 21,
+          "text": "MP1 net8 clkb vps vps pmos l=14e-9 nfin=12"
+        },
+        {
+          "line": 22,
+          "text": "xI2 out1 out2 net8 vgnd common_centroid_np"
+        },
+        {
+          "line": 24,
+          "text": "MN3 n1 in1 net6 net6 nmos l=14e-9 nfin=12"
+        },
+        {
+          "line": 25,
+          "text": "MN4 n2 in2 net6 net6 nmos l=14e-9 nfin=12"
+        },
+        {
+          "line": 26,
+          "text": "MN5 net6 clk vgnd vgnd nmos l=14e-9 nfin=12"
+        }
+      ],
+      "full_pin_verified": false,
+      "input_metadata_snapshot": {
+        "top": "double_tail_sense_amplifier",
+        "scope": "declared_dut",
+        "input_status": "parsed",
+        "n_devices": 12,
+        "kinds": {
+          "nmos": 7,
+          "pmos": 5
+        },
+        "ports": [
+          "clk",
+          "clkb",
+          "in1",
+          "in2",
+          "out1",
+          "out2",
+          "vps",
+          "vgnd"
+        ],
+        "official_match_status": "unreviewed",
+        "excluded_statement_count": 6,
+        "parameter_authority": "source_symbolic_or_literal"
+      },
+      "input_blocker_first_line": null,
+      "simulation_status": "not_validated",
+      "generated_drawing_reviewed": false,
+      "review_independence": "same-family",
+      "acceptance_status": "provisional"
+    },
+    {
+      "image_kind": "CAD differential equalizer with two programmable degeneration paths",
+      "reference_scope": "Full visible stacked input pair, mirrored sinks and resistor/capacitor degeneration branches; each visible control branch uses two series switch symbols.",
+      "status": "mismatch",
+      "device_mapping": [
+        "MN00/MN01 and MN02/MN03 correspond to the two stacked input branches below vout1/vout2, with common gate vin1/vin2 on each side.",
+        "Source MN08/MN09 correspond functionally to the far-left diode bias stack; MN04/MN05 and MN06/MN07 to the two sink stacks.",
+        "The upper resistor path is resistor-two-series-MOS-resistor; the lower capacitor path is capacitor-two-series-MOS-capacitor. Source has only one switch per path (MN10/MN11)."
+      ],
+      "port_mapping": [
+        "vout1/vout2 and vin1/vin2 are readable at the two branches; vmirror is the far-left bias terminal; top/bottom supply terminals are visible.",
+        "The upper control label appears s0-like. In a pixel-preserving enlarged crop, the lower control label ends in 3, whereas source exposes s1. An explicit control alias is unresolved; a literal s0/s1 image-label match is not asserted."
+      ],
+      "net_mapping": [
+        "Source MN03 has d=n3,s=n4, but the right sink MN06 and both bridge endings Rs2/Cs2 use n3. n4 appears only on MN03.s and is otherwise unconnected.",
+        "In the official image, the right sink and the two bridges meet the node below both right input MOS, not their internal midpoint.",
+        "nf=2 denotes source parameterization, not the missing additional series gate/channel in each drawn switch branch."
+      ],
+      "scope_and_source_issues": [
+        "Both the dangling right lower-source net and omitted series switch devices prevent a full image/netlist match.",
+        "Normalization preserves these original source statements; it did not introduce or fix them."
+      ],
+      "model_gaps": [
+        "FinFET models are absent; no authoritative reduction relates two drawn series switches to one source primitive."
+      ],
+      "layout_relations": [
+        "Bilateral stacked differential branches under top resistive loads; left bias stack; resistor bridge above capacitor bridge; all lower sinks aligned to the bottom rail."
+      ],
+      "unresolved": [
+        "Exact device labels and tiny body-wire identities; numeric R/C and nfin/nf cannot be visually checked.",
+        "Lower capacitor-branch control label ends in 3 rather than source s1; no upstream alias declaration has been found."
+      ],
+      "manifest_index": 33,
+      "id": "cdb_wl_linear_equalizer_2_switches",
+      "reference_image": "/workspace/Netlist2Schematic/data/align_pairs/cdb_wl_linear_equalizer_2_switches/linear_equalizer_2_switches.png",
+      "reference_page": 1,
+      "page": 1,
+      "page_note": "Single raster image; page 1 denotes that image.",
+      "image_viewed": true,
+      "actually_viewed": true,
+      "source_and_normalized_read": true,
+      "source_netlist": "/workspace/Netlist2Schematic/data/align_pairs/cdb_wl_linear_equalizer_2_switches/linear_equalizer_2_switches.sp",
+      "selected_source": "/workspace/Netlist2Schematic/data/align_pairs/cdb_wl_linear_equalizer_2_switches/linear_equalizer_2_switches.sp",
+      "normalized_dut": "/workspace/n2s-cloud/round5/input-preparation/normalized/cdb_wl_linear_equalizer_2_switches.sp",
+      "selected_normalized_dut": "/workspace/n2s-cloud/round5/input-preparation/normalized/cdb_wl_linear_equalizer_2_switches.sp",
+      "selected_top": "linear_equalizer_2_switches",
+      "source_metadata": "/workspace/Netlist2Schematic/data/align_pairs/inputs.json",
+      "source_trace": "/workspace/n2s-cloud/round5/input-preparation/normalized/cdb_wl_linear_equalizer_2_switches.trace.json",
+      "image_size": [
+        974,
+        1012
+      ],
+      "source_evidence": [
+        {
+          "line": 6,
+          "text": "MN03 n3 vin2 n4 vgnd nmos l=0.014u nfin=12 nf=2"
+        },
+        {
+          "line": 9,
+          "text": "MN06 n3 vmirror n6 vgnd nmos l=0.014u nfin=12 nf=8"
+        },
+        {
+          "line": 13,
+          "text": "MN10 n21 s0 n31 vgnd nmos l=0.014u nfin=12 nf=2"
+        },
+        {
+          "line": 14,
+          "text": "MN11 n22 s1 n32 vgnd nmos l=0.014u nfin=12 nf=2"
+        },
+        {
+          "line": 16,
+          "text": "Rs2 n31 n3 resistor r=600"
+        },
+        {
+          "line": 18,
+          "text": "Cs2 n32 n3 capacitor c=1p"
+        }
+      ],
+      "full_pin_verified": false,
+      "input_metadata_snapshot": {
+        "top": "linear_equalizer_2_switches",
+        "scope": "declared_dut",
+        "input_status": "parsed",
+        "n_devices": 18,
+        "kinds": {
+          "nmos": 12,
+          "res": 4,
+          "cap": 2
+        },
+        "ports": [
+          "vmirror",
+          "s0",
+          "s1",
+          "vin1",
+          "vin2",
+          "vout1",
+          "vout2",
+          "vps",
+          "vgnd"
+        ],
+        "official_match_status": "unreviewed",
+        "excluded_statement_count": 2,
+        "parameter_authority": "source_symbolic_or_literal"
+      },
+      "input_blocker_first_line": null,
+      "simulation_status": "not_validated",
+      "generated_drawing_reviewed": false,
+      "inspection_crop": {
+        "path": "/workspace/n2s-cloud/round5/pair-check-render/linear_equalizer_2_switches_control_labels_03.png",
+        "source_rect_xyxy": [
+          430,
+          355,
+          680,
+          665
+        ],
+        "scale": 3,
+        "resampling": "nearest",
+        "note": "Inspection only, exact source pixels enlarged; original official image remains the reference."
+      },
+      "review_independence": "same-family",
+      "acceptance_status": "provisional"
+    },
+    {
+      "image_kind": "CAD differential equalizer with four programmable degeneration paths",
+      "reference_scope": "Four horizontal degeneration branches (two R paths and two C paths), bilateral stacked inputs and shared bias/sink stacks.",
+      "status": "mismatch",
+      "device_mapping": [
+        "The two outer stacked input branches and far-left diode bias stack correspond functionally to MN00..MN09.",
+        "The drawing has two series gate-connected MOS per horizontal branch, whereas source MN10..MN13 provide a single MOS per branch.",
+        "Image branch order is two resistor paths above two capacitor paths; source enumerates R,C,R,C. Individual control-bit labels are not readable and are not guessed."
+      ],
+      "port_mapping": [
+        "Two outer input terminals, two output terminals below top resistors, four branch controls, far-left mirror-bias terminal and upper/lower supply terminals are visible by position.",
+        "s0/s1/s2/s3 to image branch order remains unresolved because control labels are unreadable."
+      ],
+      "net_mapping": [
+        "The same concrete source issue as the 2-switch variant remains: MN03.s=n4 has no other use, while the right current sink and all bridge returns attach to n3, the input-stack midpoint.",
+        "The image right sink/bridges attach below both input MOS. This cannot be explained only by a device-name alias."
+      ],
+      "scope_and_source_issues": [
+        "The visible lower-node and series-switch topology differs from the source, despite matching high-level equalizer architecture.",
+        "Do not silently change n3 to n4 or expand each switch when normalizing source data."
+      ],
+      "model_gaps": [
+        "No FinFET model or series-switch macro definition is supplied; geometry/sizing parameters are not a pin-level equivalence certificate."
+      ],
+      "layout_relations": [
+        "Symmetric outer signal branches, far-left bias, two R degeneration rows then two C rows; common ground bus across the bottom."
+      ],
+      "unresolved": [
+        "Per-device identities, branch-control bit order, all body pins and numeric sizing."
+      ],
+      "manifest_index": 34,
+      "id": "cdb_wl_linear_equalizer_4_switches",
+      "reference_image": "/workspace/Netlist2Schematic/data/align_pairs/cdb_wl_linear_equalizer_4_switches/linear_equalizer_4_switches_schematic.png",
+      "reference_page": 1,
+      "page": 1,
+      "page_note": "Single raster image; page 1 denotes that image.",
+      "image_viewed": true,
+      "actually_viewed": true,
+      "source_and_normalized_read": true,
+      "source_netlist": "/workspace/Netlist2Schematic/data/align_pairs/cdb_wl_linear_equalizer_4_switches/linear_equalizer_4_switches.sp",
+      "selected_source": "/workspace/Netlist2Schematic/data/align_pairs/cdb_wl_linear_equalizer_4_switches/linear_equalizer_4_switches.sp",
+      "normalized_dut": "/workspace/n2s-cloud/round5/input-preparation/normalized/cdb_wl_linear_equalizer_4_switches.sp",
+      "selected_normalized_dut": "/workspace/n2s-cloud/round5/input-preparation/normalized/cdb_wl_linear_equalizer_4_switches.sp",
+      "selected_top": "linear_equalizer_4_switches",
+      "source_metadata": "/workspace/Netlist2Schematic/data/align_pairs/inputs.json",
+      "source_trace": "/workspace/n2s-cloud/round5/input-preparation/normalized/cdb_wl_linear_equalizer_4_switches.trace.json",
+      "image_size": [
+        862,
+        998
+      ],
+      "source_evidence": [
+        {
+          "line": 6,
+          "text": "MN03 n3 vin2 n4 vgnd nmos l=0.014u nfin=12 nf=2"
+        },
+        {
+          "line": 9,
+          "text": "MN06 n3 vmirror n6 vgnd nmos l=0.014u nfin=12 nf=8"
+        },
+        {
+          "line": 14,
+          "text": "MN10 n21 s0 n31 vgnd nmos l=0.014u nfin=12 nf=2"
+        },
+        {
+          "line": 15,
+          "text": "MN11 n22 s1 n32 vgnd nmos l=0.014u nfin=12 nf=2"
+        },
+        {
+          "line": 16,
+          "text": "MN12 n23 s2 n33 vgnd nmos l=0.014u nfin=12 nf=2"
+        },
+        {
+          "line": 17,
+          "text": "MN13 n24 s3 n34 vgnd nmos l=0.014u nfin=12 nf=2"
+        },
+        {
+          "line": 20,
+          "text": "Rs2 n31 n3 resistor r=600"
+        },
+        {
+          "line": 22,
+          "text": "Cs2 n32 n3 capacitor c=1p"
+        }
+      ],
+      "full_pin_verified": false,
+      "input_metadata_snapshot": {
+        "top": "linear_equalizer_4_switches",
+        "scope": "declared_dut",
+        "input_status": "parsed",
+        "n_devices": 24,
+        "kinds": {
+          "nmos": 14,
+          "res": 6,
+          "cap": 4
+        },
+        "ports": [
+          "vmirror",
+          "s0",
+          "s1",
+          "s2",
+          "s3",
+          "vin1",
+          "vin2",
+          "vout1",
+          "vout2",
+          "vps",
+          "vgnd"
+        ],
+        "official_match_status": "unreviewed",
+        "excluded_statement_count": 2,
+        "parameter_authority": "source_symbolic_or_literal"
+      },
+      "input_blocker_first_line": null,
+      "simulation_status": "not_validated",
+      "generated_drawing_reviewed": false,
+      "review_independence": "same-family",
+      "acceptance_status": "provisional"
+    },
+    {
+      "image_kind": "CAD two-NMOS stacked single-to-differential core",
+      "reference_scope": "Visible AC-coupled common-gate stack with one gate bias resistor and upper/lower load resistors.",
+      "status": "unresolved",
+      "device_mapping": [
+        "Upper channel terminal output matches vd at the drain of MN0; lower output matches vs at the source of MN1; their unexposed middle channel node is n2.",
+        "The two gates share the bias/AC-coupling node n1, matching R0 vb-n1 and C0 vin-n1.",
+        "Upper/lower series resistors match R1 vps-vd and R2 vs-vgnd. These edges support the proposed core identity beyond a count of two MOS."
+      ],
+      "port_mapping": [
+        "Leftmost terminal -> vin by the coupling capacitor; upper-left bias terminal -> vb; upper-right output -> vd; lower-right output -> vs; top/bottom load terminals -> vps/vgnd.",
+        "These names are inferred from topology; their text is not readable in the image."
+      ],
+      "net_mapping": [
+        "Source states both bodies are vgnd. The small right-hand body contacts are not visibly traceable to the ground rail in this raster, so bulk fidelity is unresolved rather than assumed from model type."
+      ],
+      "scope_and_source_issues": [
+        "Visible core connectivity is consistent, but the missing readable labels and body connections prevent an exact full named-pin match."
+      ],
+      "model_gaps": [
+        "No process model or authoritative hidden-body symbol semantics; source uses nfin=12,nf=3 without supplied FinFET definitions."
+      ],
+      "layout_relations": [
+        "A single vertical two-device stack with two right-facing outputs; AC input from left, bias R above left, matched load resistors above and below."
+      ],
+      "unresolved": [
+        "Every bulk connection, literal device/port names and numerical sizing."
+      ],
+      "manifest_index": 35,
+      "id": "cdb_wl_single_to_differential_converter",
+      "reference_image": "/workspace/Netlist2Schematic/data/align_pairs/cdb_wl_single_to_differential_converter/single_to_differential_converter_schematic.png",
+      "reference_page": 1,
+      "page": 1,
+      "page_note": "Single raster image; page 1 denotes that image.",
+      "image_viewed": true,
+      "actually_viewed": true,
+      "source_and_normalized_read": true,
+      "source_netlist": "/workspace/Netlist2Schematic/data/align_pairs/cdb_wl_single_to_differential_converter/single_to_differential_converter.sp",
+      "selected_source": "/workspace/Netlist2Schematic/data/align_pairs/cdb_wl_single_to_differential_converter/single_to_differential_converter.sp",
+      "normalized_dut": "/workspace/n2s-cloud/round5/input-preparation/normalized/cdb_wl_single_to_differential_converter.sp",
+      "selected_normalized_dut": "/workspace/n2s-cloud/round5/input-preparation/normalized/cdb_wl_single_to_differential_converter.sp",
+      "selected_top": "single_to_differential_converter",
+      "source_metadata": "/workspace/Netlist2Schematic/data/align_pairs/inputs.json",
+      "source_trace": "/workspace/n2s-cloud/round5/input-preparation/normalized/cdb_wl_single_to_differential_converter.trace.json",
+      "image_size": [
+        388,
+        436
+      ],
+      "source_evidence": [
+        {
+          "line": 3,
+          "text": "MN0 vd n1 n2 vgnd nmos l=0.014u nfin=12 nf=3"
+        },
+        {
+          "line": 4,
+          "text": "MN1 n2 n1 vs vgnd nmos l=0.014u nfin=12 nf=3"
+        },
+        {
+          "line": 5,
+          "text": "R0 vb n1 resistor r=20000"
+        },
+        {
+          "line": 6,
+          "text": "R1 vps vd resistor r=900"
+        },
+        {
+          "line": 7,
+          "text": "R2 vs vgnd resistor r=900"
+        },
+        {
+          "line": 8,
+          "text": "C0 vin n1 capacitor c=50f"
+        }
+      ],
+      "full_pin_verified": false,
+      "input_metadata_snapshot": {
+        "top": "single_to_differential_converter",
+        "scope": "declared_dut",
+        "input_status": "parsed",
+        "n_devices": 6,
+        "kinds": {
+          "nmos": 2,
+          "res": 3,
+          "cap": 1
+        },
+        "ports": [
+          "vin",
+          "vb",
+          "vd",
+          "vs",
+          "vps",
+          "vgnd"
+        ],
+        "official_match_status": "unreviewed",
+        "excluded_statement_count": 3,
+        "parameter_authority": "source_symbolic_or_literal"
+      },
+      "input_blocker_first_line": null,
+      "simulation_status": "not_validated",
+      "generated_drawing_reviewed": false,
+      "review_independence": "same-family",
+      "acceptance_status": "provisional"
+    },
+    {
+      "image_kind": "CAD complementary stacked transistor amplifier with input-output feedback resistor",
+      "reference_scope": "Visible complete four-MOS complementary stack and feedback resistor core; no explicit external testbench load in this raster.",
+      "status": "visible_topology_match",
+      "device_mapping": [
+        "Top PMOS at the supply maps by unique stack position to P1; lower PMOS between n2 and output maps to P0.",
+        "Upper NMOS between output and n1 maps to N0; lower NMOS from n1 to the bottom rail maps to N1.",
+        "All four gates share the left input bus. Feedback R0 connects that input bus to the middle output node.",
+        "Right-side blue body routes visibly tie the two PMOS body contacts to the upper rail and the two NMOS body contacts to the lower rail."
+      ],
+      "port_mapping": [
+        "Left terminal -> vin; right terminal -> vout; top terminal -> vps; bottom terminal -> vgnd, inferred from the unique feedback and complementary stack connectivity.",
+        "Internal upper/lower stack nodes map to n2/n1 respectively. Port text and device names are not legible and are not treated as literal OCR confirmation."
+      ],
+      "net_mapping": [
+        "The visible output-to-upper-NMOS channel and common gate/bulk routes agree with source N0 d=vout,g=vin,s=n1,b=vgnd; this is not permission to exchange N0 D/S.",
+        "Matched here means visible topology consistent with the source, not a numeric model/sizing or all-label certificate."
+      ],
+      "scope_and_source_issues": [
+        "No visible core edge conflict found. The earlier generated-drawing N0 flip counterexample concerns framework output and must not be confused with a mismatch in this original official figure."
+      ],
+      "model_gaps": [
+        "Bare nmos/pmos source masters and nfin/nf lack a physical PDK model; model identity/sizing is not visible."
+      ],
+      "layout_relations": [
+        "Four vertical complementary series devices on one central spine; common gate bus to the left; feedback resistor horizontal through the middle; output at right."
+      ],
+      "unresolved": [
+        "Literal instance/port text, numerical sizing and process-specific model identity; full independently labelled pin verification is not claimed."
+      ],
+      "manifest_index": 36,
+      "id": "cdb_wl_transimpedance_amplifier",
+      "reference_image": "/workspace/Netlist2Schematic/data/align_pairs/cdb_wl_transimpedance_amplifier/transimpedance_amplifier.png",
+      "reference_page": 1,
+      "page": 1,
+      "page_note": "Single raster image; page 1 denotes that image.",
+      "image_viewed": true,
+      "actually_viewed": true,
+      "source_and_normalized_read": true,
+      "source_netlist": "/workspace/Netlist2Schematic/data/align_pairs/cdb_wl_transimpedance_amplifier/transimpedance_amplifier.sp",
+      "selected_source": "/workspace/Netlist2Schematic/data/align_pairs/cdb_wl_transimpedance_amplifier/transimpedance_amplifier.sp",
+      "normalized_dut": "/workspace/n2s-cloud/round5/input-preparation/normalized/cdb_wl_transimpedance_amplifier.sp",
+      "selected_normalized_dut": "/workspace/n2s-cloud/round5/input-preparation/normalized/cdb_wl_transimpedance_amplifier.sp",
+      "selected_top": "transimpedance_amplifier",
+      "source_metadata": "/workspace/Netlist2Schematic/data/align_pairs/inputs.json",
+      "source_trace": "/workspace/n2s-cloud/round5/input-preparation/normalized/cdb_wl_transimpedance_amplifier.trace.json",
+      "image_size": [
+        444,
+        494
+      ],
+      "source_evidence": [
+        {
+          "line": 3,
+          "text": "N1 n1 vin vgnd vgnd nmos m=1 l=14n nfin=12 nf=1"
+        },
+        {
+          "line": 4,
+          "text": "N0 vout vin n1 vgnd nmos m=1 l=14n nfin=12 nf=1"
+        },
+        {
+          "line": 5,
+          "text": "P1 n2 vin vps vps pmos m=1 l=14n nfin=12 nf=1"
+        },
+        {
+          "line": 6,
+          "text": "P0 vout vin n2 vps pmos m=1 l=14n nfin=12 nf=1"
+        },
+        {
+          "line": 7,
+          "text": "R0 vin vout resistor r=100"
+        }
+      ],
+      "full_pin_verified": false,
+      "input_metadata_snapshot": {
+        "top": "transimpedance_amplifier",
+        "scope": "declared_dut",
+        "input_status": "parsed",
+        "n_devices": 5,
+        "kinds": {
+          "nmos": 2,
+          "pmos": 2,
+          "res": 1
+        },
+        "ports": [
+          "vin",
+          "vout",
+          "vps",
+          "vgnd"
+        ],
+        "official_match_status": "unreviewed",
+        "excluded_statement_count": 2,
+        "parameter_authority": "source_symbolic_or_literal"
+      },
+      "input_blocker_first_line": null,
+      "simulation_status": "not_validated",
+      "generated_drawing_reviewed": false,
+      "review_independence": "same-family",
+      "acceptance_status": "provisional"
+    },
+    {
+      "image_kind": "CAD variable-gain amplifier with visibly expanded parallel transistor groups",
+      "reference_scope": "Base and switched differential branches, two shared resistive loads, mirror bias and replicated sink/switch groups.",
+      "status": "unresolved",
+      "device_mapping": [
+        "Two top differential branch groups share the two loaded output buses; one is direct-tail and one routes through the central gain-control stack, consistent with MN00..MN03 versus MN08..MN13.",
+        "Far-left diode bias group corresponds functionally to MN06/MN07; two lower replicated sink groups correspond to MN04/MN05 and MN14/MN15.",
+        "The image expands several MOS groups into three parallel columns and the sink/bias groups into larger parallel arrays. Source nf=3 and nf=8 are possible explanatory multiplicities, but no device labels or explicit macro mapping proves this."
+      ],
+      "port_mapping": [
+        "Top/bottom supply terminals, two output buses below the load resistors, two shared differential input routes, left mirror-bias terminal and one gain-control terminal are visible by topology.",
+        "Literal vmirror/s0/vin1/vin2/vout1/vout2 names and individual array member names are not readable."
+      ],
+      "net_mapping": [
+        "The direct-tail and controlled-tail paths join the same output buses and reuse the two input gate networks; this matches the source architectural relationship.",
+        "The mapping from drawn parallel subdevices to source nf/nfin parameterization must not be replaced by counting MOS symbols."
+      ],
+      "scope_and_source_issues": [
+        "A plausible architectural match exists, but the source-to-array expansion authority and per-device body/role mapping are absent. No full match is asserted."
+      ],
+      "model_gaps": [
+        "No FinFET model or source-provided finger/array expansion contract, so physical width, multiplicity and body semantics remain unresolved."
+      ],
+      "layout_relations": [
+        "Two top paired input groups, load resistors above the first pair, far-left bias group and broad lower tail arrays; gain-controlled stack between the auxiliary pair and its sink."
+      ],
+      "unresolved": [
+        "Exact source-device to parallel-symbol mapping, all body pins and individual gate/drain/source connections inside dense groups; literal ports and numeric sizing."
+      ],
+      "manifest_index": 37,
+      "id": "cdb_wl_variable_gain_amplifier",
+      "reference_image": "/workspace/Netlist2Schematic/data/align_pairs/cdb_wl_variable_gain_amplifier/variable_gain_amplifier.png",
+      "reference_page": 1,
+      "page": 1,
+      "page_note": "Single raster image; page 1 denotes that image.",
+      "image_viewed": true,
+      "actually_viewed": true,
+      "source_and_normalized_read": true,
+      "source_netlist": "/workspace/Netlist2Schematic/data/align_pairs/cdb_wl_variable_gain_amplifier/variable_gain_amplifier.sp",
+      "selected_source": "/workspace/Netlist2Schematic/data/align_pairs/cdb_wl_variable_gain_amplifier/variable_gain_amplifier.sp",
+      "normalized_dut": "/workspace/n2s-cloud/round5/input-preparation/normalized/cdb_wl_variable_gain_amplifier.sp",
+      "selected_normalized_dut": "/workspace/n2s-cloud/round5/input-preparation/normalized/cdb_wl_variable_gain_amplifier.sp",
+      "selected_top": "variable_gain_amplifier",
+      "source_metadata": "/workspace/Netlist2Schematic/data/align_pairs/inputs.json",
+      "source_trace": "/workspace/n2s-cloud/round5/input-preparation/normalized/cdb_wl_variable_gain_amplifier.trace.json",
+      "image_size": [
+        1212,
+        980
+      ],
+      "source_evidence": [
+        {
+          "line": 3,
+          "text": "MN00 vout1 vin1 n1 vgnd nmos l=0.014u nfin=12 nf=3"
+        },
+        {
+          "line": 9,
+          "text": "MN06 vmirror vmirror n4 vgnd nmos l=0.014u nfin=12 nf=8"
+        },
+        {
+          "line": 11,
+          "text": "MN08 vout1 vin1 n5 vgnd nmos l=0.014u nfin=12 nf=3"
+        },
+        {
+          "line": 15,
+          "text": "MN12 n7 s0 n8 vgnd nmos l=0.014u nfin=12 nf=3"
+        },
+        {
+          "line": 16,
+          "text": "MN13 n8 s0 n9 vgnd nmos l=0.014u nfin=12 nf=3"
+        },
+        {
+          "line": 17,
+          "text": "MN14 n9 vmirror n10 vgnd nmos l=0.014u nfin=12 nf=8"
+        }
+      ],
+      "full_pin_verified": false,
+      "input_metadata_snapshot": {
+        "top": "variable_gain_amplifier",
+        "scope": "declared_dut",
+        "input_status": "parsed",
+        "n_devices": 18,
+        "kinds": {
+          "nmos": 16,
+          "res": 2
+        },
+        "ports": [
+          "vmirror",
+          "s0",
+          "vin1",
+          "vin2",
+          "vout1",
+          "vout2",
+          "vps",
+          "vgnd"
+        ],
+        "official_match_status": "unreviewed",
+        "excluded_statement_count": 1,
+        "parameter_authority": "source_symbolic_or_literal"
+      },
+      "input_blocker_first_line": null,
+      "simulation_status": "not_validated",
+      "generated_drawing_reviewed": false,
+      "review_independence": "same-family",
+      "acceptance_status": "provisional"
+    },
+    {
+      "image_kind": "CAD three-branch variable-gain amplifier core",
+      "reference_scope": "Selected variable_gain_amplifier subcircuit only; source primary also contains external bias, controlled sources, two output loads and analyses that are not in the image.",
+      "status": "unresolved",
+      "device_mapping": [
+        "Left base differential stack matches MN00..MN03 and its direct tail MN04/MN05; center and right additional differential stacks match MN08..MN11 and MN16..MN19 by branch role.",
+        "The two auxiliary tail paths each contain a two-MOS common-control stack and a two-MOS bias stack, consistent with MN12/MN13+MN14/MN15 and MN20/MN21+MN22/MN23.",
+        "Far-left diode bias stack corresponds functionally to MN06/MN07; only two resistive output loads are shared above all three branch groups."
+      ],
+      "port_mapping": [
+        "Two differential input routes are shared across the three groups; two upper output buses and two auxiliary gain-control terminals are visible.",
+        "Source has s0 and s1, giving four code combinations; three differential groups must not be mistaken for three digital control bits.",
+        "Literal pin labels are unreadable; exact output and s0/s1 left/right mapping remain proposed rather than proven."
+      ],
+      "net_mapping": [
+        "A source-declared DUT scope is necessary: original lines after ends variable_gain_amplifier instantiate xI0 and external Cload/V/I/E sources. Normalized text correctly retains the selected DUT and shared parameter/global context while excluding the external bench.",
+        "Dense body/gate crossings and unlabeled ports prevent a complete independently established per-role mapping, even though the branch architecture aligns."
+      ],
+      "scope_and_source_issues": [
+        "The source primary is not DUT-only. Compare the official image to the declared DUT, not the full testbench.",
+        "External Cload1/Cload2 and bias/input sources are not missing DUT devices; they belong to the excluded wrapper scope."
+      ],
+      "model_gaps": [
+        "FinFET model definitions are absent; normalized global bias values are source context, not a compatible PDK model or a claimed simulation bench."
+      ],
+      "layout_relations": [
+        "Three differential groups side by side under two shared output buses; only the first group has the two load resistors above it; separate control/sink columns below the two auxiliary groups; common bias stack at far left."
+      ],
+      "unresolved": [
+        "Literal device/port identities, exact body connections and control-bit mapping; numeric sizing and PDK master semantics."
+      ],
+      "manifest_index": 38,
+      "id": "cdb_wl_variable_gain_amplifier_4_level",
+      "reference_image": "/workspace/Netlist2Schematic/data/align_pairs/cdb_wl_variable_gain_amplifier_4_level/variable_gain_amplifier_4_level.png",
+      "reference_page": 1,
+      "page": 1,
+      "page_note": "Single raster image; page 1 denotes that image.",
+      "image_viewed": true,
+      "actually_viewed": true,
+      "source_and_normalized_read": true,
+      "source_netlist": "/workspace/Netlist2Schematic/data/align_pairs/cdb_wl_variable_gain_amplifier_4_level/variable_gain_amplifier_4_level.sp",
+      "selected_source": "/workspace/Netlist2Schematic/data/align_pairs/cdb_wl_variable_gain_amplifier_4_level/variable_gain_amplifier_4_level.sp",
+      "normalized_dut": "/workspace/n2s-cloud/round5/input-preparation/normalized/cdb_wl_variable_gain_amplifier_4_level.sp",
+      "selected_normalized_dut": "/workspace/n2s-cloud/round5/input-preparation/normalized/cdb_wl_variable_gain_amplifier_4_level.sp",
+      "selected_top": "variable_gain_amplifier",
+      "source_metadata": "/workspace/Netlist2Schematic/data/align_pairs/inputs.json",
+      "source_trace": "/workspace/n2s-cloud/round5/input-preparation/normalized/cdb_wl_variable_gain_amplifier_4_level.trace.json",
+      "image_size": [
+        1584,
+        952
+      ],
+      "source_evidence": [
+        {
+          "line": 28,
+          "text": "MN20 n12 s1 n14 vgnd nmos l=0.014u nfin=12 nf=3"
+        },
+        {
+          "line": 29,
+          "text": "MN21 n14 s1 n15 vgnd nmos l=0.014u nfin=12 nf=3"
+        },
+        {
+          "line": 34,
+          "text": "ends variable_gain_amplifier"
+        },
+        {
+          "line": 36,
+          "text": "xI0 vmirror b_0 b_1 vin1 vin2 vout1 vout2 vdd! 0 variable_gain_amplifier"
+        },
+        {
+          "line": 37,
+          "text": "Cload1 (vout1 0) capacitor c=cload"
+        },
+        {
+          "line": 38,
+          "text": "Cload2 (vout2 0) capacitor c=cload"
+        }
+      ],
+      "full_pin_verified": false,
+      "input_metadata_snapshot": {
+        "top": "variable_gain_amplifier",
+        "scope": "declared_dut",
+        "input_status": "parsed",
+        "n_devices": 26,
+        "kinds": {
+          "nmos": 24,
+          "res": 2
+        },
+        "ports": [
+          "vmirror",
+          "s0",
+          "s1",
+          "vin1",
+          "vin2",
+          "vout1",
+          "vout2",
+          "vps",
+          "vgnd"
+        ],
+        "official_match_status": "unreviewed",
+        "excluded_statement_count": 27,
+        "parameter_authority": "source_symbolic_or_literal"
+      },
+      "input_blocker_first_line": null,
+      "simulation_status": "not_validated",
+      "generated_drawing_reviewed": false,
+      "review_independence": "same-family",
+      "acceptance_status": "provisional"
+    }
+  ]
+}

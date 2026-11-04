@@ -1,0 +1,104 @@
+# Round 5 continuation build note
+
+The authoritative final checks, selected artifacts and delivery status belong in
+[`results/round5_review/README.md`](../results/round5_review/README.md). This note
+records audited continuation facts and limits. Existing PPT/PDF files do not
+establish a frozen final deck.
+
+| Rung | Delivered behavior | Evidence and scope |
+|---|---|---|
+| F0 | Reused existing five-transistor generation/readback spine | Actual saved drawing, presentation, decoded SVG/PNG and repeated reverify |
+| F1 | Fail-closed simulation and saved-file reverify | Aborted/partial transient rejected; numerical/mutation checks use explicit benches/models |
+| F2 | Selected drawing preserved through direction/export | Final saved artifact, including actual mirror, independently reverified |
+| F3 | Auditable source-to-normalized preparation | All 39 recorded: 32 parsed, 7 blocked; source scope, trace, registry and parameter authority explicit |
+| F4 | Cause-level fixes, native checks and review packaging | Saved structure, native structure, image correspondence, readability and numerical checks remain separate; final status in delivery README |
+
+## Starting point and sources
+
+- Takeover base: `3e9bdd54d6757851122bb9365990a87f4333b502`; local HEAD and
+  `origin/main` matched then. `origin/main` was still that base when checked on
+  2026-11-04. Subsequent local continuation commits are separate work.
+- Initial cloud baseline: **980 passed, 26 skipped, 1 XPASS**, plus 24 round-4
+  tests. Native tools were initially absent. Strict loading admitted **18/39**;
+  that historical result was neither a DUT-scope nor an image-match pass.
+- Original 39-pair manifest and **93 source/image hashes are preserved**.
+  Upstream git-blob checks explicitly account for checked-out CRLF netlists.
+- ALIGN is pinned to `8d3cc2e9aa5511315203eb5cbfd00d2c88fdbd18`, still upstream
+  HEAD at the audit. Official tree/image inspection found **0 genuine additional
+  official pairs** outside the retained 39. Older 17 extra input records/15
+  generated drawings do not supply additional official reference images.
+- `data/align_pairs/pair_check.json`: **5 visible topology matches, 16 core-only,
+  10 source/image conflicts, 8 unresolved**. These source-reference categories
+  do not follow from parser or electrical success.
+- Fresh `/workspace/n2s-cloud/round5/final-inputs/manifest.json` reproduces
+  **32 parsed / 7 blocked**, identical admission decisions to canonical
+  preparation. Undefined/incompatible PDK terminals remain blocked. Official
+  mock-model names alone do not establish a missing original source binding.
+
+## Cause-level corrections
+
+F1/F2/F3 cover simulator completion/finite-output enforcement, actual selected-file
+export checks, source-preserving adapters, safe Spectre numerical/case admission,
+explicit reference selection and pinned placeholder provenance. The accepted
+A026–A045 ledger amendments additionally cover:
+
+- Blank typed ground semantics, honest undeclared-interface status with an
+  independent native boundary, explicit native MOS registry, selected-DUT rails,
+  isolated unused terminals, serialized MOS orientation and flat-deck CLI scope
+  (A026–A032).
+- Complete same-scope parameter binding retaining expressions, saved label
+  anchors, explicit unchanged-selection resume, measured deck pagination and
+  named singleton connections (A033–A037).
+- Actual realization-attempt provenance/deduplication, rail escape clearance and
+  opt-in Manhattan tree routing with unchanged legality gates (A038–A041).
+- Resolved visible rail identity and validated parsed aliases, including native
+  name-bound comparison, without source pin/value/model backfill (A042–A043).
+- Explicit one-candidate review evidence and separate `review_wired` selection,
+  retaining verification/hard-defect/visibility priorities and actual budgets;
+  implementation status below (A044–A045).
+
+## Verification and budgets
+
+Actual tools: **xschem 3.4.5, Netgen 1.5.272, ngspice 41**. Divider/OTA and alias
+fixtures use recorded generic diagnostic benches/models. This is not original
+foundry-model simulation or PDK signoff; unsupported numerical cases stay visible.
+
+The pre-comparator final-verification checkpoint recorded **999 passed, 7 skipped,
+1 XPASS**, plus a separate **366 passed** suite. The earlier 997-pass/two-failure
+checkpoint is historical: its optional PDK symbol-library dependencies were
+restored and checked. These distinct suites/checkpoints are not a combined final
+total. A043 comparator closure then passed **116 focused tests, no skips**, with
+independent fresh replay: both exact old saved drawings satisfy the full required
+profile and 631 numerical points; wrong-label controls still fail. Earlier reports
+omitting failed `name_bound` remain failed evidence. Use the delivery README for
+subsequent authoritative final checks.
+
+Large-filter run-10 completed **3 unique / target 24, `time_limit`**, selecting
+index 2: an electrically valid `all_signal_labels` inventory. Its between-evaluation
+soft budget can exceed 900 seconds. Separate run-11 reached explicit **target 1**,
+selected index 0 with normal `wire_routing`, and passed saved/presentation/native
+gates. It is not best-of-24. Failed, interrupted and exhausted earlier runs, their
+scores and their candidate budgets remain separate evidence.
+
+## Reproduction and constraints
+
+From the checkout, source `scripts/cloud/{env,eda-env,pdk-env}.sh`. The preparation
+CLI uses `--output`, with external metadata/output paths, for example:
+
+```sh
+python scripts/prepare_align_review.py --output /workspace/n2s-cloud/round5/final-inputs --metadata /workspace/n2s-cloud/round5/final-inputs/inputs.json
+```
+
+Absolute generated paths are host-specific; regenerate in a fresh checkout.
+Archived small official parameter context/provenance makes preparation
+reproducible. Never modify the original 93 files or manifest to resolve failures.
+
+ARIS: `f76ec8d6b77792e2242cca049e08d0cbb7d54e19`. sol executes/routinely reviews;
+astra handles major design. Fresh reviews remain same-family, provisional
+assurance. Paper writing and new baseline campaigns remain paused.
+
+## Current completion status
+
+Final source and native replay: 39 retained, 32 passed, 7 source blockers; formal-port checks 25 passed, 7 not declared with independent saved/native boundary checks, 7 not run. `run-12-review-wired-filter` completed two real candidates and selected a normal rung-0 wired schematic under the explicit review policy; historical scores and exhausted budgets remain intact. Final full regression: 999 passed / 7 skipped / 1 historical XPASS, plus 397 extended tests passed. The notes/manifest-only PPT update also passed its four focused checks.
+
+The frozen deck contains 76 pages (39 comparison, 11 source continuation, 26 generated detail). Independent pixel reviewers inspected all 76 pages; no new mandatory presentation defects remain. Very wide/tall overviews still require SVG/details and user comparison. No original-PDK simulation, full official-image pin proof, optimal-layout or universal defect-free claim is made. See `results/round5_review/README.md`, `SUMMARY.json`, the source/native manifest, review receipts and evidence archive for exact scope and files. Paper writing remains paused.

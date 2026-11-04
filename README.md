@@ -2,6 +2,13 @@
 
 **ANCHOR: Design-Preserving Analog Schematic Generation from SPICE Netlists**
 
+> **Current continuation (2026-11-04, round 5).** The user has paused paper writing.
+> Framework fixes, the original 39 ALIGN pair reviews, actual native/ngspice
+> evidence and the new comparison PPT are tracked in
+> [the review deliverables](results/round5_review/README.md) and
+> [the takeover record](refine-logs/round5/CODEX_TAKEOVER.md).
+> [Cloud setup](docs/cloud-environment.md) and the pinned ARIS workflow are reusable.
+
 This repository contains the implementation, benchmarks, complete experiment outputs, analysis scripts and paper
 sources of ANCHOR. ANCHOR converts the SPICE netlist of an analog circuit into an editable schematic diagram in
 diagrams.net (draw.io) format, with native xschem and SPICE export in the round-3 framework. The round-3 contract

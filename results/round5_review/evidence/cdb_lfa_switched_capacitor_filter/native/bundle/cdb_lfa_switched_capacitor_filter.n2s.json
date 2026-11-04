@@ -1,0 +1,653 @@
+{
+ "cell": "cdb_lfa_switched_capacitor_filter",
+ "dialect": "spice",
+ "globals": [
+  "vdd!"
+ ],
+ "ir_name": "cdb_lfa_switched_capacitor_filter",
+ "labels": [
+  "0",
+  "agnd",
+  "clk",
+  "id",
+  "net60",
+  "net62",
+  "net63",
+  "net64",
+  "net66",
+  "net67",
+  "net68",
+  "net72",
+  "phi1",
+  "phi2",
+  "vbias_cm",
+  "vbiasn",
+  "vbiasp1",
+  "vbiasp2",
+  "vcm",
+  "vdd",
+  "vdd!",
+  "vg",
+  "vinn",
+  "vinp",
+  "voutn",
+  "voutp",
+  "vss",
+  "xi0/net012",
+  "xi0/net06",
+  "xi0/net10",
+  "xi13/net10",
+  "xi13/net8",
+  "xi3/d_dd",
+  "xi3/net12",
+  "xi3/net15",
+  "xi3/net16",
+  "xi3/net17",
+  "xi3/net18",
+  "xi3/net8",
+  "xi3/net9",
+  "xi3/net9_tg"
+ ],
+ "n2s_xschem": 1,
+ "name_map": {
+  "fmt": "xschem",
+  "inst": {
+   "c0": "c0",
+   "c1": "c1",
+   "c2": "c2",
+   "c3": "c3",
+   "c4": "c4",
+   "c5": "c5",
+   "c6": "c6",
+   "c7": "c7",
+   "c8": "c8",
+   "c9": "c9",
+   "i5": "i5",
+   "m0": "m0",
+   "m10": "m10",
+   "m11": "m11",
+   "m12": "m12",
+   "m14": "m14",
+   "m3": "m3",
+   "m4": "m4",
+   "m5": "m5",
+   "m6": "m6",
+   "m7": "m7",
+   "m8": "m8",
+   "m9": "m9",
+   "v0": "v0",
+   "v1": "v1",
+   "v10": "v10",
+   "v11": "v11",
+   "v2": "v2",
+   "v3": "v3",
+   "v4": "v4",
+   "v5": "v5",
+   "v6": "v6",
+   "v7": "v7",
+   "v8": "v8",
+   "v9": "v9",
+   "xi0/m0": "M.xi0.m0",
+   "xi0/m1": "M.xi0.m1",
+   "xi0/m2": "M.xi0.m2",
+   "xi0/m3": "M.xi0.m3",
+   "xi0/m4": "M.xi0.m4",
+   "xi0/m5": "M.xi0.m5",
+   "xi0/m6": "M.xi0.m6",
+   "xi0/m7": "M.xi0.m7",
+   "xi0/m8": "M.xi0.m8",
+   "xi0/m9": "M.xi0.m9",
+   "xi13/c2": "C.xi13.c2",
+   "xi13/c3": "C.xi13.c3",
+   "xi13/m0": "M.xi13.m0",
+   "xi13/m1": "M.xi13.m1",
+   "xi13/m2": "M.xi13.m2",
+   "xi13/m3": "M.xi13.m3",
+   "xi13/m4": "M.xi13.m4",
+   "xi3/xi0/m0": "M.xi3.xi0.m0",
+   "xi3/xi0/m1": "M.xi3.xi0.m1",
+   "xi3/xi1/m0": "M.xi3.xi1.m0",
+   "xi3/xi1/m1": "M.xi3.xi1.m1",
+   "xi3/xi2/m0": "M.xi3.xi2.m0",
+   "xi3/xi2/m1": "M.xi3.xi2.m1",
+   "xi3/xi3/m0": "M.xi3.xi3.m0",
+   "xi3/xi3/m1": "M.xi3.xi3.m1",
+   "xi3/xi4/m0": "M.xi3.xi4.m0",
+   "xi3/xi4/m1": "M.xi3.xi4.m1",
+   "xi3/xi5/m0": "M.xi3.xi5.m0",
+   "xi3/xi5/m1": "M.xi3.xi5.m1",
+   "xi3/xi6/m0": "M.xi3.xi6.m0",
+   "xi3/xi6/m1": "M.xi3.xi6.m1",
+   "xi3/xi6_tg/m0": "M.xi3.xi6_tg.m0",
+   "xi3/xi6_tg/m1": "M.xi3.xi6_tg.m1",
+   "xi3/xi7/m0": "M.xi3.xi7.m0",
+   "xi3/xi7/m1": "M.xi3.xi7.m1",
+   "xi3/xi7/m2": "M.xi3.xi7.m2",
+   "xi3/xi7/m3": "M.xi3.xi7.m3",
+   "xi3/xi8/m0": "M.xi3.xi8.m0",
+   "xi3/xi8/m1": "M.xi3.xi8.m1",
+   "xi3/xi8/m2": "M.xi3.xi8.m2",
+   "xi3/xi8/m3": "M.xi3.xi8.m3"
+  },
+  "net": {
+   "0": "0",
+   "agnd": "agnd",
+   "clk": "clk",
+   "id": "id",
+   "net60": "net60",
+   "net62": "net62",
+   "net63": "net63",
+   "net64": "net64",
+   "net66": "net66",
+   "net67": "net67",
+   "net68": "net68",
+   "net72": "net72",
+   "phi1": "phi1",
+   "phi2": "phi2",
+   "vbias_cm": "vbias_cm",
+   "vbiasn": "vbiasn",
+   "vbiasp1": "vbiasp1",
+   "vbiasp2": "vbiasp2",
+   "vcm": "vcm",
+   "vdd": "vdd",
+   "vdd!": "vdd!",
+   "vg": "vg",
+   "vinn": "vinn",
+   "vinp": "vinp",
+   "voutn": "voutn",
+   "voutp": "voutp",
+   "vss": "vss",
+   "xi0/net012": "xi0/net012",
+   "xi0/net014": "xi0/net014",
+   "xi0/net06": "xi0/net06",
+   "xi0/net10": "xi0/net10",
+   "xi0/net8": "xi0/net8",
+   "xi13/net10": "xi13/net10",
+   "xi13/net8": "xi13/net8",
+   "xi3/d_dd": "xi3/d_dd",
+   "xi3/net12": "xi3/net12",
+   "xi3/net15": "xi3/net15",
+   "xi3/net16": "xi3/net16",
+   "xi3/net17": "xi3/net17",
+   "xi3/net18": "xi3/net18",
+   "xi3/net8": "xi3/net8",
+   "xi3/net9": "xi3/net9",
+   "xi3/net9_tg": "xi3/net9_tg",
+   "xi3/xi7/net22": "xi3/xi7/net22",
+   "xi3/xi8/net22": "xi3/xi8/net22"
+  }
+ },
+ "pdk": null,
+ "pins": {
+  "c0": {
+   "n": "net63",
+   "p": "net72"
+  },
+  "c1": {
+   "n": "net67",
+   "p": "net63"
+  },
+  "c2": {
+   "n": "net66",
+   "p": "vinp"
+  },
+  "c3": {
+   "n": "voutn",
+   "p": "net66"
+  },
+  "c4": {
+   "n": "net62",
+   "p": "net60"
+  },
+  "c5": {
+   "n": "net64",
+   "p": "vinn"
+  },
+  "c6": {
+   "n": "voutp",
+   "p": "net64"
+  },
+  "c7": {
+   "n": "net68",
+   "p": "net62"
+  },
+  "c8": {
+   "n": "vss",
+   "p": "voutn"
+  },
+  "c9": {
+   "n": "vss",
+   "p": "voutp"
+  },
+  "i5": {
+   "n": "id",
+   "p": "vdd!"
+  },
+  "m0": {
+   "b": "vss",
+   "d": "voutn",
+   "g": "phi1",
+   "s": "net67"
+  },
+  "m10": {
+   "b": "vss",
+   "d": "net64",
+   "g": "phi1",
+   "s": "net62"
+  },
+  "m11": {
+   "b": "vss",
+   "d": "agnd",
+   "g": "phi2",
+   "s": "net68"
+  },
+  "m12": {
+   "b": "vss",
+   "d": "net60",
+   "g": "phi1",
+   "s": "vinp"
+  },
+  "m14": {
+   "b": "vss",
+   "d": "voutp",
+   "g": "phi1",
+   "s": "net68"
+  },
+  "m3": {
+   "b": "vss",
+   "d": "agnd",
+   "g": "phi2",
+   "s": "net67"
+  },
+  "m4": {
+   "b": "vss",
+   "d": "net72",
+   "g": "phi2",
+   "s": "agnd"
+  },
+  "m5": {
+   "b": "vss",
+   "d": "agnd",
+   "g": "phi2",
+   "s": "net63"
+  },
+  "m6": {
+   "b": "vss",
+   "d": "net72",
+   "g": "phi1",
+   "s": "vinn"
+  },
+  "m7": {
+   "b": "vss",
+   "d": "net66",
+   "g": "phi1",
+   "s": "net63"
+  },
+  "m8": {
+   "b": "vss",
+   "d": "net60",
+   "g": "phi2",
+   "s": "agnd"
+  },
+  "m9": {
+   "b": "vss",
+   "d": "agnd",
+   "g": "phi2",
+   "s": "net62"
+  },
+  "v0": {
+   "n": "0",
+   "p": "clk"
+  },
+  "v1": {
+   "n": "0",
+   "p": "vinn"
+  },
+  "v10": {
+   "n": "0",
+   "p": "vbiasp1"
+  },
+  "v11": {
+   "n": "0",
+   "p": "vdd!"
+  },
+  "v2": {
+   "n": "0",
+   "p": "vinp"
+  },
+  "v3": {
+   "n": "0",
+   "p": "vbiasn"
+  },
+  "v4": {
+   "n": "0",
+   "p": "vbiasp2"
+  },
+  "v5": {
+   "n": "0",
+   "p": "vbias_cm"
+  },
+  "v6": {
+   "n": "0",
+   "p": "vcm"
+  },
+  "v7": {
+   "n": "0",
+   "p": "agnd"
+  },
+  "v8": {
+   "n": "0",
+   "p": "vss"
+  },
+  "v9": {
+   "n": "0",
+   "p": "vdd"
+  },
+  "xi0/m0": {
+   "b": "vss",
+   "d": "xi0/net8",
+   "g": "net66",
+   "s": "xi0/net10"
+  },
+  "xi0/m1": {
+   "b": "vdd",
+   "d": "xi0/net06",
+   "g": "vbiasp1",
+   "s": "vdd"
+  },
+  "xi0/m2": {
+   "b": "vdd",
+   "d": "xi0/net012",
+   "g": "vbiasp1",
+   "s": "vdd"
+  },
+  "xi0/m3": {
+   "b": "vss",
+   "d": "xi0/net014",
+   "g": "net64",
+   "s": "xi0/net10"
+  },
+  "xi0/m4": {
+   "b": "vss",
+   "d": "xi0/net10",
+   "g": "id",
+   "s": "vss"
+  },
+  "xi0/m5": {
+   "b": "vss",
+   "d": "id",
+   "g": "id",
+   "s": "vss"
+  },
+  "xi0/m6": {
+   "b": "xi0/net06",
+   "d": "voutn",
+   "g": "vbiasp2",
+   "s": "xi0/net06"
+  },
+  "xi0/m7": {
+   "b": "xi0/net012",
+   "d": "voutp",
+   "g": "vbiasp2",
+   "s": "xi0/net012"
+  },
+  "xi0/m8": {
+   "b": "vss",
+   "d": "voutp",
+   "g": "vbiasn",
+   "s": "xi0/net014"
+  },
+  "xi0/m9": {
+   "b": "vss",
+   "d": "voutn",
+   "g": "vbiasn",
+   "s": "xi0/net8"
+  },
+  "xi13/c2": {
+   "n": "xi13/net8",
+   "p": "vg"
+  },
+  "xi13/c3": {
+   "n": "vg",
+   "p": "xi13/net10"
+  },
+  "xi13/m0": {
+   "b": "0",
+   "d": "xi13/net8",
+   "g": "phi1",
+   "s": "voutn"
+  },
+  "xi13/m1": {
+   "b": "0",
+   "d": "xi13/net8",
+   "g": "phi2",
+   "s": "vcm"
+  },
+  "xi13/m2": {
+   "b": "0",
+   "d": "voutp",
+   "g": "phi1",
+   "s": "xi13/net10"
+  },
+  "xi13/m3": {
+   "b": "0",
+   "d": "vcm",
+   "g": "phi2",
+   "s": "xi13/net10"
+  },
+  "xi13/m4": {
+   "b": "0",
+   "d": "id",
+   "g": "phi2",
+   "s": "vg"
+  },
+  "xi3/xi0/m0": {
+   "b": "0",
+   "d": "xi3/net17",
+   "g": "xi3/net18",
+   "s": "0"
+  },
+  "xi3/xi0/m1": {
+   "b": "vdd!",
+   "d": "xi3/net17",
+   "g": "xi3/net18",
+   "s": "vdd!"
+  },
+  "xi3/xi1/m0": {
+   "b": "0",
+   "d": "xi3/net15",
+   "g": "xi3/net16",
+   "s": "0"
+  },
+  "xi3/xi1/m1": {
+   "b": "vdd!",
+   "d": "xi3/net15",
+   "g": "xi3/net16",
+   "s": "vdd!"
+  },
+  "xi3/xi2/m0": {
+   "b": "0",
+   "d": "xi3/net8",
+   "g": "xi3/net15",
+   "s": "0"
+  },
+  "xi3/xi2/m1": {
+   "b": "vdd!",
+   "d": "xi3/net8",
+   "g": "xi3/net15",
+   "s": "vdd!"
+  },
+  "xi3/xi3/m0": {
+   "b": "0",
+   "d": "phi1",
+   "g": "xi3/net8",
+   "s": "0"
+  },
+  "xi3/xi3/m1": {
+   "b": "vdd!",
+   "d": "phi1",
+   "g": "xi3/net8",
+   "s": "vdd!"
+  },
+  "xi3/xi4/m0": {
+   "b": "0",
+   "d": "xi3/net12",
+   "g": "xi3/net17",
+   "s": "0"
+  },
+  "xi3/xi4/m1": {
+   "b": "vdd!",
+   "d": "xi3/net12",
+   "g": "xi3/net17",
+   "s": "vdd!"
+  },
+  "xi3/xi5/m0": {
+   "b": "0",
+   "d": "phi2",
+   "g": "xi3/net12",
+   "s": "0"
+  },
+  "xi3/xi5/m1": {
+   "b": "vdd!",
+   "d": "phi2",
+   "g": "xi3/net12",
+   "s": "vdd!"
+  },
+  "xi3/xi6/m0": {
+   "b": "0",
+   "d": "xi3/net9",
+   "g": "clk",
+   "s": "0"
+  },
+  "xi3/xi6/m1": {
+   "b": "vdd!",
+   "d": "xi3/net9",
+   "g": "clk",
+   "s": "vdd!"
+  },
+  "xi3/xi6_tg/m0": {
+   "b": "0",
+   "d": "xi3/net9_tg",
+   "g": "xi3/d_dd",
+   "s": "clk"
+  },
+  "xi3/xi6_tg/m1": {
+   "b": "clk",
+   "d": "xi3/net9_tg",
+   "g": "0",
+   "s": "clk"
+  },
+  "xi3/xi7/m0": {
+   "b": "vdd!",
+   "d": "xi3/net16",
+   "g": "xi3/net12",
+   "s": "vdd!"
+  },
+  "xi3/xi7/m1": {
+   "b": "vdd!",
+   "d": "xi3/net16",
+   "g": "xi3/net9_tg",
+   "s": "vdd!"
+  },
+  "xi3/xi7/m2": {
+   "b": "0",
+   "d": "xi3/net16",
+   "g": "xi3/net12",
+   "s": "xi3/xi7/net22"
+  },
+  "xi3/xi7/m3": {
+   "b": "0",
+   "d": "xi3/xi7/net22",
+   "g": "xi3/net9_tg",
+   "s": "0"
+  },
+  "xi3/xi8/m0": {
+   "b": "vdd!",
+   "d": "xi3/net18",
+   "g": "xi3/net9",
+   "s": "vdd!"
+  },
+  "xi3/xi8/m1": {
+   "b": "vdd!",
+   "d": "xi3/net18",
+   "g": "xi3/net8",
+   "s": "vdd!"
+  },
+  "xi3/xi8/m2": {
+   "b": "0",
+   "d": "xi3/net18",
+   "g": "xi3/net9",
+   "s": "xi3/xi8/net22"
+  },
+  "xi3/xi8/m3": {
+   "b": "0",
+   "d": "xi3/xi8/net22",
+   "g": "xi3/net8",
+   "s": "0"
+  }
+ },
+ "ports": [
+  {
+   "dir": null,
+   "name": "clk"
+  },
+  {
+   "dir": null,
+   "name": "phi1"
+  },
+  {
+   "dir": null,
+   "name": "phi2"
+  },
+  {
+   "dir": null,
+   "name": "vbias_cm"
+  },
+  {
+   "dir": null,
+   "name": "vbiasn"
+  },
+  {
+   "dir": null,
+   "name": "vbiasp1"
+  },
+  {
+   "dir": null,
+   "name": "vbiasp2"
+  },
+  {
+   "dir": null,
+   "name": "vcm"
+  },
+  {
+   "dir": null,
+   "name": "vinn"
+  },
+  {
+   "dir": null,
+   "name": "vinp"
+  },
+  {
+   "dir": null,
+   "name": "voutn"
+  },
+  {
+   "dir": null,
+   "name": "voutp"
+  }
+ ],
+ "source_sha256": null,
+ "symbols": {
+  "bulk_labels": 0,
+  "devices": 76,
+  "format_override": 73,
+  "generated": 0,
+  "generated_list": [],
+  "missing_devices": [],
+  "pdk": 0,
+  "pdk_used": null,
+  "stock": 76,
+  "undrawn": [],
+  "unplaced": []
+ }
+}

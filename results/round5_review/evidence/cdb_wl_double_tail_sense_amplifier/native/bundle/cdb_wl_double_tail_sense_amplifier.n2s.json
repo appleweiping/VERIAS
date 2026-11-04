@@ -1,0 +1,175 @@
+{
+ "cell": "cdb_wl_double_tail_sense_amplifier",
+ "dialect": "spice",
+ "globals": [],
+ "ir_name": "cdb_wl_double_tail_sense_amplifier",
+ "labels": [
+  "clk",
+  "clkb",
+  "in1",
+  "in2",
+  "n1",
+  "n2",
+  "net6",
+  "net8",
+  "out1",
+  "out2",
+  "vgnd",
+  "vps"
+ ],
+ "n2s_xschem": 1,
+ "name_map": {
+  "fmt": "xschem",
+  "inst": {
+   "MN1": "MN1",
+   "MN2": "MN2",
+   "MN3": "MN3",
+   "MN4": "MN4",
+   "MN5": "MN5",
+   "MP1": "MP1",
+   "MP2": "MP2",
+   "MP3": "MP3",
+   "xI2/xI0/MN0": "M.xI2.xI0.MN0",
+   "xI2/xI0/MN1": "M.xI2.xI0.MN1",
+   "xI2/xI1/MP0": "M.xI2.xI1.MP0",
+   "xI2/xI1/MP1": "M.xI2.xI1.MP1"
+  },
+  "net": {
+   "clk": "clk",
+   "clkb": "clkb",
+   "in1": "in1",
+   "in2": "in2",
+   "n1": "n1",
+   "n2": "n2",
+   "net6": "net6",
+   "net8": "net8",
+   "out1": "out1",
+   "out2": "out2",
+   "vgnd": "vgnd",
+   "vps": "vps"
+  }
+ },
+ "pdk": null,
+ "pins": {
+  "MN1": {
+   "b": "vgnd",
+   "d": "out1",
+   "g": "n1",
+   "s": "vgnd"
+  },
+  "MN2": {
+   "b": "vgnd",
+   "d": "out2",
+   "g": "n2",
+   "s": "vgnd"
+  },
+  "MN3": {
+   "b": "net6",
+   "d": "n1",
+   "g": "in1",
+   "s": "net6"
+  },
+  "MN4": {
+   "b": "net6",
+   "d": "n2",
+   "g": "in2",
+   "s": "net6"
+  },
+  "MN5": {
+   "b": "vgnd",
+   "d": "net6",
+   "g": "clk",
+   "s": "vgnd"
+  },
+  "MP1": {
+   "b": "vps",
+   "d": "net8",
+   "g": "clkb",
+   "s": "vps"
+  },
+  "MP2": {
+   "b": "vps",
+   "d": "n1",
+   "g": "clk",
+   "s": "vps"
+  },
+  "MP3": {
+   "b": "vps",
+   "d": "n2",
+   "g": "clk",
+   "s": "vps"
+  },
+  "xI2/xI0/MN0": {
+   "b": "vgnd",
+   "d": "out2",
+   "g": "out1",
+   "s": "vgnd"
+  },
+  "xI2/xI0/MN1": {
+   "b": "vgnd",
+   "d": "out1",
+   "g": "out2",
+   "s": "vgnd"
+  },
+  "xI2/xI1/MP0": {
+   "b": "net8",
+   "d": "out2",
+   "g": "out1",
+   "s": "net8"
+  },
+  "xI2/xI1/MP1": {
+   "b": "net8",
+   "d": "out1",
+   "g": "out2",
+   "s": "net8"
+  }
+ },
+ "ports": [
+  {
+   "dir": null,
+   "name": "clk"
+  },
+  {
+   "dir": null,
+   "name": "clkb"
+  },
+  {
+   "dir": null,
+   "name": "in1"
+  },
+  {
+   "dir": null,
+   "name": "in2"
+  },
+  {
+   "dir": null,
+   "name": "out1"
+  },
+  {
+   "dir": null,
+   "name": "out2"
+  },
+  {
+   "dir": null,
+   "name": "vps"
+  },
+  {
+   "dir": null,
+   "name": "vgnd"
+  }
+ ],
+ "source_sha256": null,
+ "symbols": {
+  "bulk_labels": 5,
+  "devices": 12,
+  "format_override": 12,
+  "generated": 0,
+  "generated_list": [],
+  "missing_devices": [],
+  "pdk": 0,
+  "pdk_used": null,
+  "stock": 12,
+  "undrawn": [],
+  "unplaced": []
+ }
+}

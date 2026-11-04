@@ -1,0 +1,91 @@
+{
+  "schema": "n2s.native-review.v1",
+  "source": {
+    "name": "cdb_lfa_five_transistor_ota",
+    "top": "five_transistor_OTA",
+    "devices": 6,
+    "deck": "/workspace/n2s-cloud/round5/final-evidence-v2/cdb_lfa_five_transistor_ota/native/source_dut.sp",
+    "provenance": "caller_supplied_audited_DUT_text"
+  },
+  "drawing": {
+    "status": "passed",
+    "path": "/workspace/n2s-cloud/round5/final-evidence-v2/cdb_lfa_five_transistor_ota/schematic.drawio",
+    "issues": [],
+    "extraction_stats": {
+      "dangling_ends": 0,
+      "unattached_pins": 0
+    },
+    "port_annotation": "source order only for actual typed port/supply terminals"
+  },
+  "native": {
+    "status": "passed",
+    "supported": true,
+    "blockers": [],
+    "bundle": "/workspace/n2s-cloud/round5/final-evidence-v2/cdb_lfa_five_transistor_ota/native/bundle",
+    "netlist": "/workspace/n2s-cloud/round5/final-evidence-v2/cdb_lfa_five_transistor_ota/native/xschem_actual.sp",
+    "provenance": "actual_xschem_netlister_from_saved_native_files"
+  },
+  "structure": {
+    "status": "passed",
+    "exact_attr": true,
+    "policy": "legacy_graph AND named ordered pin/complete attribute fidelity",
+    "issues": []
+  },
+  "name_bound": {
+    "ok": true,
+    "issues": [],
+    "n_devices": 6,
+    "unresolved_params": 24,
+    "n_named_in_xschem": 6,
+    "status": "passed"
+  },
+  "legacy_graph": {
+    "status": "passed",
+    "exact_attr": true,
+    "issues": [],
+    "policy": "existing graph electrical equivalence, including permitted terminal symmetries"
+  },
+  "pin_fidelity": {
+    "status": "passed",
+    "pins_status": "passed",
+    "attributes_status": "passed",
+    "policy": "named device identities; every ordered pin role and complete canonical electrical attributes; no terminal permutation",
+    "devices_compared": 6,
+    "pins_compared": 24,
+    "issues": []
+  },
+  "ports": {
+    "status": "passed",
+    "expected": [
+      "vinn_ota",
+      "vinp_ota",
+      "vout_ota",
+      "id_ota",
+      "vdd_ota",
+      "vss_ota"
+    ],
+    "actual": [
+      "vinn_ota",
+      "vinp_ota",
+      "vout_ota",
+      "id_ota",
+      "vdd_ota",
+      "vss_ota"
+    ],
+    "policy": "actual native header, ordered; no sidecar port substitution"
+  },
+  "inferred_native_boundary": {
+    "status": "not_applicable",
+    "policy": "strict source interface applies"
+  },
+  "simulation": {
+    "status": "not_simulatable",
+    "supported": false,
+    "blockers": [
+      "explicit_models_and_testbench_required"
+    ],
+    "analyses": [],
+    "pdk_signoff": false
+  },
+  "claim": "Saved-drawing electrical consistency under the recorded bench; no PDK/Virtuoso signoff"
+}

@@ -1,0 +1,71 @@
+{
+  "schema": "n2s.native-review.v1",
+  "source": {
+    "name": "five_transistor_ota",
+    "top": "five_transistor_ota",
+    "devices": 5,
+    "deck": "/workspace/n2s-cloud/native-harness/align_five_transistor/source_dut.sp",
+    "provenance": "caller_supplied_audited_DUT_text"
+  },
+  "drawing": {
+    "status": "passed",
+    "path": "/workspace/n2s-cloud/deliverables/five_transistor_ota.drawio",
+    "issues": [],
+    "extraction_stats": {
+      "dangling_ends": 0,
+      "unattached_pins": 0
+    },
+    "port_annotation": "source order only for actual typed port/supply terminals"
+  },
+  "native": {
+    "status": "passed",
+    "supported": true,
+    "blockers": [],
+    "bundle": "/workspace/n2s-cloud/native-harness/align_five_transistor/bundle",
+    "netlist": "/workspace/n2s-cloud/native-harness/align_five_transistor/xschem_actual.sp",
+    "provenance": "actual_xschem_netlister_from_saved_native_files"
+  },
+  "structure": {
+    "status": "passed",
+    "exact_attr": true,
+    "issues": []
+  },
+  "name_bound": {
+    "ok": true,
+    "issues": [],
+    "n_devices": 5,
+    "unresolved_params": 25,
+    "n_named_in_xschem": 5,
+    "status": "passed"
+  },
+  "ports": {
+    "status": "passed",
+    "expected": [
+      "vbias",
+      "vss",
+      "vdd",
+      "von",
+      "vin",
+      "vip"
+    ],
+    "actual": [
+      "vbias",
+      "vss",
+      "vdd",
+      "von",
+      "vin",
+      "vip"
+    ],
+    "policy": "actual native header, ordered; no sidecar port substitution"
+  },
+  "simulation": {
+    "status": "not_simulatable",
+    "supported": false,
+    "blockers": [
+      "explicit_models_and_testbench_required"
+    ],
+    "analyses": [],
+    "pdk_signoff": false
+  },
+  "claim": "Saved-drawing electrical consistency under the recorded bench; no PDK/Virtuoso signoff"
+}

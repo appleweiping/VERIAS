@@ -1,0 +1,74 @@
+{
+  "schema": "n2s.native-review.v1",
+  "source": {
+    "name": "divider",
+    "top": "divider",
+    "devices": 3,
+    "deck": "/workspace/n2s-cloud/native-harness/mutation_controls/wire/evidence/source_dut.sp",
+    "provenance": "caller_supplied_audited_DUT_text"
+  },
+  "drawing": {
+    "status": "not_requested"
+  },
+  "native": {
+    "status": "passed",
+    "supported": true,
+    "blockers": [],
+    "bundle": "/workspace/n2s-cloud/native-harness/mutation_controls/wire/bundle",
+    "netlist": "/workspace/n2s-cloud/native-harness/mutation_controls/wire/evidence/xschem_actual.sp",
+    "provenance": "actual_xschem_netlister_from_saved_native_files"
+  },
+  "structure": {
+    "status": "failed",
+    "exact_attr": null,
+    "issues": [
+      {
+        "code": "NoCorrespondence",
+        "severity": "error",
+        "ref": null,
+        "detail": "net labels differ: ['net:_xs_vss']; _xs_vss expected at [], drawn at ['c1.t']; vss expected at ['c1.t', 'r2.t'], drawn at ['r2.t']"
+      }
+    ]
+  },
+  "name_bound": {
+    "ok": false,
+    "issues": [
+      "net vss->net1 vs vss",
+      "port vss bound to net1"
+    ],
+    "n_devices": 3,
+    "unresolved_params": 0,
+    "n_named_in_xschem": 3,
+    "status": "failed"
+  },
+  "ports": {
+    "status": "failed",
+    "expected": [
+      "vin",
+      "vout",
+      "vss"
+    ],
+    "actual": [
+      "vin",
+      "vout",
+      "_xs_vss"
+    ],
+    "policy": "actual native header, ordered; no sidecar port substitution"
+  },
+  "simulation": {
+    "status": "blocked",
+    "supported": true,
+    "blockers": [
+      "actual_native_interface_differs"
+    ],
+    "analyses": [
+      "op",
+      "ac",
+      "tran"
+    ],
+    "pdk_signoff": false,
+    "scope": "diagnostic_generic",
+    "label": "Diagnostic RC divider, explicit component values and 1.8V excitation"
+  },
+  "claim": "Saved-drawing electrical consistency under the recorded bench; no PDK/Virtuoso signoff"
+}

@@ -1,0 +1,139 @@
+{
+ "cell": "cdb_tb_single_ended_ota_testbench_lv_cas_ota",
+ "dialect": "spice",
+ "globals": [],
+ "ir_name": "cdb_tb_single_ended_ota_testbench_lv_cas_ota",
+ "labels": [
+  "ibias",
+  "net2",
+  "net5",
+  "vb2",
+  "vdd",
+  "vn",
+  "vout",
+  "vp",
+  "vss"
+ ],
+ "n2s_xschem": 1,
+ "name_map": {
+  "fmt": "xschem",
+  "inst": {
+   "m1": "m1",
+   "m2": "m2",
+   "m3": "m3",
+   "m4": "m4",
+   "m5": "m5",
+   "m6": "m6",
+   "m7": "m7",
+   "m8": "m8"
+  },
+  "net": {
+   "ibias": "ibias",
+   "net12": "net12",
+   "net2": "net2",
+   "net4": "net4",
+   "net5": "net5",
+   "vb2": "vb2",
+   "vdd": "vdd",
+   "vn": "vn",
+   "vout": "vout",
+   "vp": "vp",
+   "vss": "vss"
+  }
+ },
+ "pdk": null,
+ "pins": {
+  "m1": {
+   "b": "net5",
+   "d": "net2",
+   "g": "vn",
+   "s": "net5"
+  },
+  "m2": {
+   "b": "net5",
+   "d": "vout",
+   "g": "vp",
+   "s": "net5"
+  },
+  "m3": {
+   "b": "vdd",
+   "d": "net2",
+   "g": "vb2",
+   "s": "net12"
+  },
+  "m4": {
+   "b": "vdd",
+   "d": "vout",
+   "g": "vb2",
+   "s": "net4"
+  },
+  "m5": {
+   "b": "vdd",
+   "d": "net12",
+   "g": "net2",
+   "s": "vdd"
+  },
+  "m6": {
+   "b": "vdd",
+   "d": "net4",
+   "g": "net2",
+   "s": "vdd"
+  },
+  "m7": {
+   "b": "vss",
+   "d": "net5",
+   "g": "ibias",
+   "s": "vss"
+  },
+  "m8": {
+   "b": "vss",
+   "d": "ibias",
+   "g": "ibias",
+   "s": "vss"
+  }
+ },
+ "ports": [
+  {
+   "dir": null,
+   "name": "vp"
+  },
+  {
+   "dir": null,
+   "name": "vn"
+  },
+  {
+   "dir": null,
+   "name": "vout"
+  },
+  {
+   "dir": null,
+   "name": "vdd"
+  },
+  {
+   "dir": null,
+   "name": "vss"
+  },
+  {
+   "dir": null,
+   "name": "ibias"
+  },
+  {
+   "dir": null,
+   "name": "vb2"
+  }
+ ],
+ "source_sha256": null,
+ "symbols": {
+  "bulk_labels": 6,
+  "devices": 8,
+  "format_override": 0,
+  "generated": 0,
+  "generated_list": [],
+  "missing_devices": [],
+  "pdk": 0,
+  "pdk_used": null,
+  "stock": 8,
+  "undrawn": [],
+  "unplaced": []
+ }
+}

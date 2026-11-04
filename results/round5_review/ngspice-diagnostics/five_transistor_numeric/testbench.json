@@ -1,0 +1,10 @@
+{
+  "label": "Diagnostic long-channel five-transistor OTA; selected sizes/models/biases, no PDK",
+  "body": "Vdd vdd 0 1.8\nVbias vbias 0 0.7\nVinn vin 0 DC 0.9 AC 0.5\nVinp vip 0 DC 0.9 AC 0.5 180\nCload von 0 1p\nXdut vbias 0 vdd von vin vip {dut}",
+  "models": ".model nch nmos level=1 VTO=0.4 KP=100u LAMBDA=0.02\n.model pch pmos level=1 VTO=-0.4 KP=50u LAMBDA=0.02",
+  "analyses": [
+    "op",
+    "ac"
+  ],
+  "scope": "diagnostic_generic"
+}

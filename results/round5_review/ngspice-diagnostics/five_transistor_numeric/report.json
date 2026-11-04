@@ -1,0 +1,85 @@
+{
+  "schema": "n2s.native-review.v1",
+  "source": {
+    "name": "five_transistor_fixture",
+    "top": "five_transistor_fixture",
+    "devices": 5,
+    "deck": "/workspace/n2s-cloud/native-harness/five_transistor_numeric/source_dut.sp",
+    "provenance": "caller_supplied_audited_DUT_text"
+  },
+  "drawing": {
+    "status": "passed",
+    "path": "/workspace/n2s-cloud/native-harness/five_transistor_numeric/diagnostic.drawio",
+    "issues": [],
+    "extraction_stats": {
+      "dangling_ends": 0,
+      "unattached_pins": 0
+    },
+    "port_annotation": "source order only for actual typed port/supply terminals"
+  },
+  "native": {
+    "status": "passed",
+    "supported": true,
+    "blockers": [],
+    "bundle": "/workspace/n2s-cloud/native-harness/five_transistor_numeric/bundle",
+    "netlist": "/workspace/n2s-cloud/native-harness/five_transistor_numeric/xschem_actual.sp",
+    "provenance": "actual_xschem_netlister_from_saved_native_files"
+  },
+  "structure": {
+    "status": "passed",
+    "exact_attr": true,
+    "issues": []
+  },
+  "name_bound": {
+    "ok": true,
+    "issues": [],
+    "n_devices": 5,
+    "unresolved_params": 10,
+    "n_named_in_xschem": 5,
+    "status": "passed"
+  },
+  "ports": {
+    "status": "passed",
+    "expected": [
+      "vbias",
+      "vss",
+      "vdd",
+      "von",
+      "vin",
+      "vip"
+    ],
+    "actual": [
+      "vbias",
+      "vss",
+      "vdd",
+      "von",
+      "vin",
+      "vip"
+    ],
+    "policy": "actual native header, ordered; no sidecar port substitution"
+  },
+  "simulation": {
+    "status": "passed",
+    "supported": true,
+    "blockers": [],
+    "analyses": [
+      "op",
+      "ac"
+    ],
+    "pdk_signoff": false,
+    "scope": "diagnostic_generic",
+    "label": "Diagnostic long-channel five-transistor OTA; selected sizes/models/biases, no PDK",
+    "comparison": {
+      "agree": true,
+      "compared": 239,
+      "missing": [],
+      "worst": null,
+      "errors": [],
+      "surrogates": [],
+      "max_ratio": 1.2169075362404682e-07
+    },
+    "source_deck": "/workspace/n2s-cloud/native-harness/five_transistor_numeric/source_bench.sp",
+    "native_deck": "/workspace/n2s-cloud/native-harness/five_transistor_numeric/native_bench.sp"
+  },
+  "claim": "Saved-drawing electrical consistency under the recorded bench; no PDK/Virtuoso signoff"
+}

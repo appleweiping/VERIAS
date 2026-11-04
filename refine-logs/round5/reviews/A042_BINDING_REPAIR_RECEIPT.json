@@ -1,0 +1,255 @@
+{
+  "status": "implementation_frozen_pending_fresh_review",
+  "actual_model": "gpt-6.1-sol",
+  "acceptance_status": "provisional",
+  "review_status": "Implementer verification only; this is not an independent review or campaign acceptance.",
+  "owned_source_files": [
+    "src/n2s/binding.py",
+    "src/n2s/reverify.py"
+  ],
+  "new_test_file": "tests/round5/test_resolved_rail_names.py",
+  "root_cause": "Strict binding._build and reverify._components used separate UF symbols for a text-less ground glyph and an explicit label even after both resolved unambiguously to the same canonical name 0. Source pin geometry was correct; the verifier rejected a legitimate global connection.",
+  "before_diagnostic": {
+    "receipt": "/workspace/n2s-cloud/round5/sc-binding-bounded-diagnostic/receipt_before_semantic_union.json",
+    "drawing_status": "diagnostic only, not delivery and not a campaign counterpass",
+    "method": "Only three known endpoint defects in the existing old normal drawing were repaired with actual visible labels/stubs; two self-blocking glyphs were removed. No routing/search, source pin changes or verifier waiver.",
+    "ordered_pin_result": "254 source pins and 254 extracted pins, zero named-role/net differences, zero unattached pins or dangling ends.",
+    "first_conflicting_bind": {
+      "device": "xi3/xi6_tg/m1",
+      "role": "g",
+      "source_net": "0",
+      "first_drawn_component": "#17",
+      "second_drawn_component": "#1",
+      "both_resolved_visible_names": "0"
+    }
+  },
+  "fix": [
+    "Strict binding merges the textless glyph UF symbol with the explicit-name UF symbol only after existing railspec.resolve successfully supplies a nonempty name; Issue/unresolved results supply no merge.",
+    "The private _build flag is disabled for the existing ground_glyph=single_ground R2 comparison branch, whose resolver can guess from source rail counts. No public feature flag/CLI was added and that legacy branch remains frozen.",
+    "reverify geometry lint applies the same railspec.resolve semantics, using only actual typed alias cells and source Interface as declared-alias interpretation context. It does not copy source pins/fields.",
+    "Resolved glyphs and explicit labels use canonical railspec.key consistently in components, name-conflict and wire-identity checks. Ambiguous/unshown aliases and unresolved supply glyphs remain rejected; vss/agnd/0 stay distinct absent declared aliases; Spectre case identity is preserved."
+  ],
+  "focused_validation": {
+    "command": "source /workspace/n2s-cloud/env.sh; source /workspace/n2s-cloud/eda-env.sh; python -m pytest -q tests/round5/test_resolved_rail_names.py tests/round3/test_VERC_binding.py tests/round3/test_EDA_reverify.py tests/round3/test_VERC_R2_regression.py --junitxml=/workspace/n2s-cloud/resolved-rail-names-focused.xml",
+    "result": "62 passed, 1 skipped in 7.43s",
+    "new_file_tests": 14,
+    "skip": {
+      "test": "tests.round3.test_VERC_R2_regression::test_R2_sample_matches_the_prototype",
+      "reason": "R-2 runs on the server (N2S_R2=1)"
+    },
+    "artifact": "/workspace/n2s-cloud/resolved-rail-names-focused.xml",
+    "whitespace_check": "git diff --check passed for owned binding/reverify/test files"
+  },
+  "tests_cover": [
+    "Physically separate divider branches using blank ground plus explicit 0, through both fast and VF2 binding, saved reverify, actual native extraction and explicit RC-only OP/AC/transient simulation.",
+    "Wrong/renamed ground labels, deletion of explicit ground label, unresolved textless supply, distinct vss/agnd/0 domains and a wrong merge are rejected.",
+    "Nonzero ground alias resolves only when both declared by the Interface and actually shown by a typed alias cell; omitted declaration or omitted cell is rejected.",
+    "Real frontend-registered gnd->0 alias context no longer produces the reverify name/wire-identity false conflict; see separately scoped remaining extraction limitation below.",
+    "Spectre A/a names remain distinct while SPICE canonical name folding is unchanged.",
+    "A visible ground-branch edit to vout changes the actual native pin and finite numerical response; both strict native fidelity and numerical agreement reject it."
+  ],
+  "current_normal_SC_after_fix": {
+    "receipt": "/workspace/n2s-cloud/round5/sc-binding-bounded-diagnostic/current_normal_after_binding_and_lint_union.json",
+    "drawing": "/workspace/n2s-cloud/visual-fallback-probe/cdb_lfa_switched_capacitor_filter/after_guards_tree_l1_rung0/schematic.drawio",
+    "status": "bounded existing-normal-geometry diagnostic only, not delivery/campaign counterpass",
+    "routing_search_run": false,
+    "source_circuit_unchanged": true,
+    "evaluate": {
+      "verified": true,
+      "visible_full": true,
+      "exact_bound": true,
+      "issues": "",
+      "issue_details": []
+    },
+    "reverify": {
+      "verified": true,
+      "issues": []
+    },
+    "actual_native": {
+      "drawing": {
+        "status": "passed",
+        "path": "/workspace/n2s-cloud/visual-fallback-probe/cdb_lfa_switched_capacitor_filter/after_guards_tree_l1_rung0/schematic.drawio",
+        "issues": [],
+        "extraction_stats": {
+          "dangling_ends": 0,
+          "unattached_pins": 0
+        },
+        "port_annotation": "source order only for actual typed port/supply terminals"
+      },
+      "native": {
+        "status": "passed",
+        "supported": true,
+        "blockers": [],
+        "bundle": "/workspace/n2s-cloud/round5/sc-binding-bounded-diagnostic/current_normal_after_reverify_native/bundle",
+        "netlist": "/workspace/n2s-cloud/round5/sc-binding-bounded-diagnostic/current_normal_after_reverify_native/xschem_actual.sp",
+        "provenance": "actual_xschem_netlister_from_saved_native_files"
+      },
+      "structure": {
+        "status": "passed",
+        "exact_attr": true,
+        "policy": "legacy_graph AND named ordered pin/complete attribute fidelity",
+        "issues": []
+      },
+      "pin_fidelity": {
+        "status": "passed",
+        "pins_status": "passed",
+        "attributes_status": "passed",
+        "policy": "named device identities; every ordered pin role and complete canonical electrical attributes; no terminal permutation",
+        "devices_compared": 76,
+        "pins_compared": 254,
+        "issues": []
+      },
+      "name_bound": {
+        "ok": true,
+        "issues": [],
+        "n_devices": 76,
+        "unresolved_params": 153,
+        "n_named_in_xschem": 76,
+        "status": "passed"
+      },
+      "ports": {
+        "status": "not_declared",
+        "expected": null,
+        "actual": [
+          "clk",
+          "phi1",
+          "phi2",
+          "vbias_cm",
+          "vbiasn",
+          "vbiasp1",
+          "vbiasp2",
+          "vcm",
+          "vinn",
+          "vinp",
+          "voutn",
+          "voutp"
+        ],
+        "policy": "source whole deck has no declared formal interface; N/A, not a pass"
+      },
+      "inferred_native_boundary": {
+        "status": "passed",
+        "expected": [
+          "clk",
+          "phi1",
+          "phi2",
+          "vbias_cm",
+          "vbiasn",
+          "vbiasp1",
+          "vbiasp2",
+          "vcm",
+          "vinn",
+          "vinp",
+          "voutn",
+          "voutp"
+        ],
+        "actual": [
+          "clk",
+          "phi1",
+          "phi2",
+          "vbias_cm",
+          "vbiasn",
+          "vbiasp1",
+          "vbiasp2",
+          "vcm",
+          "vinn",
+          "vinp",
+          "voutn",
+          "voutp"
+        ],
+        "unknown_source_nets": [],
+        "drawing": "/workspace/n2s-cloud/visual-fallback-probe/cdb_lfa_switched_capacitor_filter/after_guards_tree_l1_rung0/schematic.drawio",
+        "provenance": "actual_saved_drawio_read_in_this_call",
+        "policy": "actual typed-terminal export boundary and order; every terminal names a source-existing net"
+      },
+      "simulation": {
+        "status": "not_simulatable",
+        "supported": false,
+        "blockers": [
+          "explicit_models_and_testbench_required"
+        ],
+        "analyses": [],
+        "pdk_signoff": false
+      }
+    }
+  },
+  "actual_RC_numeric_evidence": {
+    "archive": "/workspace/n2s-cloud/round5/resolved-rail-names-native-fixture",
+    "source_scope": "Explicit diagnostic RC-only fixture, not an ALIGN dataset/PDK result",
+    "positive": {
+      "drawing": "passed",
+      "native": "passed",
+      "pin_fidelity": "passed",
+      "simulation": {
+        "status": "passed",
+        "supported": true,
+        "blockers": [],
+        "analyses": [
+          "op",
+          "ac",
+          "tran"
+        ],
+        "pdk_signoff": false,
+        "scope": "diagnostic_generic",
+        "label": "Explicit RC-only mixed-ground diagnostic; no PDK claim",
+        "comparison": {
+          "agree": true,
+          "compared": 631,
+          "missing": [],
+          "worst": null,
+          "errors": [],
+          "surrogates": [],
+          "max_ratio": 0.0
+        },
+        "source_deck": "/tmp/pytest-of-agent/pytest-100/test_actual_native_and_numeric0/native/source_bench.sp",
+        "native_deck": "/tmp/pytest-of-agent/pytest-100/test_actual_native_and_numeric0/native/native_bench.sp"
+      }
+    },
+    "negative_visible_branch_renamed_vout": {
+      "drawing": "failed",
+      "pin_fidelity": "failed",
+      "simulation": {
+        "status": "failed",
+        "supported": true,
+        "blockers": [],
+        "analyses": [
+          "op",
+          "ac",
+          "tran"
+        ],
+        "pdk_signoff": false,
+        "scope": "diagnostic_generic",
+        "label": "Explicit RC-only mixed-ground diagnostic; no PDK claim",
+        "comparison": {
+          "agree": false,
+          "compared": 79,
+          "missing": [
+            "tran:time (length 138 vs 126)",
+            "tran:i(vdrive) (length 138 vs 126)",
+            "tran:v(vin) (length 138 vs 126)",
+            "tran:v(vout) (length 138 vs 126)"
+          ],
+          "worst": [
+            "ac",
+            "v(vout)",
+            "(0.03594672614289042-0.150573294361478j)",
+            "(0.6666666666666666+0j)"
+          ],
+          "errors": [],
+          "surrogates": [],
+          "max_ratio": 971209.5779719902
+        },
+        "source_deck": "/tmp/pytest-of-agent/pytest-100/test_actual_native_and_numeric0/wrong_native/source_bench.sp",
+        "native_deck": "/tmp/pytest-of-agent/pytest-100/test_actual_native_and_numeric0/wrong_native/native_bench.sp"
+      }
+    },
+    "observed_OP": "Source and correct native divider both have vin=1.8V, vout=1.2V, drive current=-0.0006A. The tested edit removes a capacitor ground connection, so DC remains 1.2V while AC/transient differ; finite AC worst ratio is approximately 971209.58 and agreement=False."
+  },
+  "remaining_separate_A043_limit": {
+    "description": "A real frontend c.interface.aliases={gnd:0} context can still be ignored by extract, which separates visible gnd from literal 0 and reports hidden/name-split failures. The A042 lint-only alias test intentionally asserts only that this patch does not add canonical-name conflicts; it does not claim the entire alias drawing passes pipeline extraction.",
+    "delegation": "Root explicitly assigned A043 extract/pipeline plus one reverify extract-context call line to dataset_audit after Astra design; this implementer will not modify extract.",
+    "ordinary_SC_0_path": "The current SC source aliases are empty and all actual ground semantics are literal 0, so its successful saved/native diagnostic is unaffected by the separate alias-context limitation."
+  },
+  "full_campaign": "Root owns fresh run10 full24 SC search and final regression/delivery. No large SC search was run for this repair.",
+  "diff": "/workspace/n2s-cloud/resolved-rail-names.diff",
+  "commits_created": false
+}

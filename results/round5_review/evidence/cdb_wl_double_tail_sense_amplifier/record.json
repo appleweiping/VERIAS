@@ -1,0 +1,753 @@
+{
+  "id": "cdb_wl_double_tail_sense_amplifier",
+  "source_preparation": {
+    "schema": 1,
+    "id": "cdb_wl_double_tail_sense_amplifier",
+    "source_file": "double_tail_sense_amplifier.sp",
+    "top": "double_tail_sense_amplifier",
+    "scope": "declared_dut",
+    "reference_image": "double_tail_sense_amplifier_schematic.png",
+    "reference_page": 1,
+    "auxiliary_images": [],
+    "official_match_status": "unreviewed",
+    "official_match_notes": [],
+    "source_path": "/workspace/Netlist2Schematic/data/align_pairs/cdb_wl_double_tail_sense_amplifier/double_tail_sense_amplifier.sp",
+    "source_sha256": "ab7fa7e7592c741eadef965bceed1993cb4a5717849859d4678e08f250094335",
+    "source_relative_path": "cdb_wl_double_tail_sense_amplifier/double_tail_sense_amplifier.sp",
+    "normalized_path": "/workspace/n2s-cloud/round5/final-inputs/cdb_wl_double_tail_sense_amplifier.sp",
+    "trace_path": "/workspace/n2s-cloud/round5/final-inputs/cdb_wl_double_tail_sense_amplifier.trace.json",
+    "registry": "align_bare_mos_4pin_v1",
+    "input_status": "parsed",
+    "blocked_reason": null,
+    "simulation_ready": false,
+    "simulation_limitation": "Structural preparation only; no model/testbench/numerical validation performed.",
+    "parameter_authority": "source_symbolic_or_literal",
+    "images": [
+      {
+        "file": "double_tail_sense_amplifier_schematic.png",
+        "source": "CircuitsDatabase/Sized_Netlists/Wireline/double_tail_sense_amplifier/double_tail_sense_amplifier_schematic.png",
+        "blob": "c58d8d826d15686efda6b96747674178a7d92e63",
+        "sha256": "ce11f377c0a891636706e05f8cfc8105c6254b370fc7e0670a222f5ab5556e67"
+      }
+    ],
+    "path_portability": "source_relative_path is relative to the pair dataset; normalized_path/trace_path/source_path are runtime-local generated locations. Rerun prepare_align_review on each checkout/host.",
+    "primitive_canonicalization": "Existing strict parser canonicalizes bare Spectre nmos/pmos keyword masters into device kind; Device.model may therefore be None. Literal masters remain in normalized source and trace.original_fields. Custom named models are never substituted by this adapter and must remain explicit or block parsing.",
+    "requires_registry": false,
+    "source_dialect": "spice_or_hspice",
+    "selected_definitions": [
+      "common_centroid_n",
+      "common_centroid_np",
+      "common_centroid_p",
+      "double_tail_sense_amplifier"
+    ],
+    "excluded_statement_count": 6,
+    "n_devices": 12,
+    "kinds": {
+      "nmos": 7,
+      "pmos": 5
+    },
+    "ports": [
+      "clk",
+      "clkb",
+      "in1",
+      "in2",
+      "out1",
+      "out2",
+      "vps",
+      "vgnd"
+    ],
+    "name_map": {
+      "adapter_devices": [
+        {
+          "scope": "common_centroid_n",
+          "source_name": "MN1",
+          "normalized_name": "MN1"
+        },
+        {
+          "scope": "common_centroid_n",
+          "source_name": "MN0",
+          "normalized_name": "MN0"
+        },
+        {
+          "scope": "common_centroid_p",
+          "source_name": "MP1",
+          "normalized_name": "MP1"
+        },
+        {
+          "scope": "common_centroid_p",
+          "source_name": "MP0",
+          "normalized_name": "MP0"
+        },
+        {
+          "scope": "common_centroid_np",
+          "source_name": "xI0",
+          "normalized_name": "xI0"
+        },
+        {
+          "scope": "common_centroid_np",
+          "source_name": "xI1",
+          "normalized_name": "xI1"
+        },
+        {
+          "scope": "double_tail_sense_amplifier",
+          "source_name": "MN1",
+          "normalized_name": "MN1"
+        },
+        {
+          "scope": "double_tail_sense_amplifier",
+          "source_name": "MN2",
+          "normalized_name": "MN2"
+        },
+        {
+          "scope": "double_tail_sense_amplifier",
+          "source_name": "MP1",
+          "normalized_name": "MP1"
+        },
+        {
+          "scope": "double_tail_sense_amplifier",
+          "source_name": "xI2",
+          "normalized_name": "xI2"
+        },
+        {
+          "scope": "double_tail_sense_amplifier",
+          "source_name": "MN3",
+          "normalized_name": "MN3"
+        },
+        {
+          "scope": "double_tail_sense_amplifier",
+          "source_name": "MN4",
+          "normalized_name": "MN4"
+        },
+        {
+          "scope": "double_tail_sense_amplifier",
+          "source_name": "MN5",
+          "normalized_name": "MN5"
+        },
+        {
+          "scope": "double_tail_sense_amplifier",
+          "source_name": "MP2",
+          "normalized_name": "MP2"
+        },
+        {
+          "scope": "double_tail_sense_amplifier",
+          "source_name": "MP3",
+          "normalized_name": "MP3"
+        }
+      ],
+      "flattened_devices": [
+        {
+          "source_instance_path": [
+            "MN1"
+          ],
+          "normalized_name": "MN1",
+          "parsed_pins": {
+            "d": "out1",
+            "g": "n1",
+            "s": "vgnd",
+            "b": "vgnd"
+          }
+        },
+        {
+          "source_instance_path": [
+            "MN2"
+          ],
+          "normalized_name": "MN2",
+          "parsed_pins": {
+            "d": "out2",
+            "g": "n2",
+            "s": "vgnd",
+            "b": "vgnd"
+          }
+        },
+        {
+          "source_instance_path": [
+            "MP1"
+          ],
+          "normalized_name": "MP1",
+          "parsed_pins": {
+            "d": "net8",
+            "g": "clkb",
+            "s": "vps",
+            "b": "vps"
+          }
+        },
+        {
+          "source_instance_path": [
+            "xI2",
+            "xI0",
+            "MN1"
+          ],
+          "normalized_name": "xI2/xI0/MN1",
+          "parsed_pins": {
+            "d": "out1",
+            "g": "out2",
+            "s": "vgnd",
+            "b": "vgnd"
+          }
+        },
+        {
+          "source_instance_path": [
+            "xI2",
+            "xI0",
+            "MN0"
+          ],
+          "normalized_name": "xI2/xI0/MN0",
+          "parsed_pins": {
+            "d": "out2",
+            "g": "out1",
+            "s": "vgnd",
+            "b": "vgnd"
+          }
+        },
+        {
+          "source_instance_path": [
+            "xI2",
+            "xI1",
+            "MP1"
+          ],
+          "normalized_name": "xI2/xI1/MP1",
+          "parsed_pins": {
+            "d": "out1",
+            "g": "out2",
+            "s": "net8",
+            "b": "net8"
+          }
+        },
+        {
+          "source_instance_path": [
+            "xI2",
+            "xI1",
+            "MP0"
+          ],
+          "normalized_name": "xI2/xI1/MP0",
+          "parsed_pins": {
+            "d": "out2",
+            "g": "out1",
+            "s": "net8",
+            "b": "net8"
+          }
+        },
+        {
+          "source_instance_path": [
+            "MN3"
+          ],
+          "normalized_name": "MN3",
+          "parsed_pins": {
+            "d": "n1",
+            "g": "in1",
+            "s": "net6",
+            "b": "net6"
+          }
+        },
+        {
+          "source_instance_path": [
+            "MN4"
+          ],
+          "normalized_name": "MN4",
+          "parsed_pins": {
+            "d": "n2",
+            "g": "in2",
+            "s": "net6",
+            "b": "net6"
+          }
+        },
+        {
+          "source_instance_path": [
+            "MN5"
+          ],
+          "normalized_name": "MN5",
+          "parsed_pins": {
+            "d": "net6",
+            "g": "clk",
+            "s": "vgnd",
+            "b": "vgnd"
+          }
+        },
+        {
+          "source_instance_path": [
+            "MP2"
+          ],
+          "normalized_name": "MP2",
+          "parsed_pins": {
+            "d": "n1",
+            "g": "clk",
+            "s": "vps",
+            "b": "vps"
+          }
+        },
+        {
+          "source_instance_path": [
+            "MP3"
+          ],
+          "normalized_name": "MP3",
+          "parsed_pins": {
+            "d": "n2",
+            "g": "clk",
+            "s": "vps",
+            "b": "vps"
+          }
+        }
+      ],
+      "source_nets": [
+        {
+          "scope": "common_centroid_n",
+          "source_name": "d1",
+          "normalized_source_name": "d1"
+        },
+        {
+          "scope": "common_centroid_n",
+          "source_name": "d2",
+          "normalized_source_name": "d2"
+        },
+        {
+          "scope": "common_centroid_n",
+          "source_name": "s",
+          "normalized_source_name": "s"
+        },
+        {
+          "scope": "common_centroid_n",
+          "source_name": "s",
+          "normalized_source_name": "s"
+        },
+        {
+          "scope": "common_centroid_n",
+          "source_name": "d2",
+          "normalized_source_name": "d2"
+        },
+        {
+          "scope": "common_centroid_n",
+          "source_name": "d1",
+          "normalized_source_name": "d1"
+        },
+        {
+          "scope": "common_centroid_n",
+          "source_name": "s",
+          "normalized_source_name": "s"
+        },
+        {
+          "scope": "common_centroid_n",
+          "source_name": "s",
+          "normalized_source_name": "s"
+        },
+        {
+          "scope": "common_centroid_p",
+          "source_name": "d1",
+          "normalized_source_name": "d1"
+        },
+        {
+          "scope": "common_centroid_p",
+          "source_name": "d2",
+          "normalized_source_name": "d2"
+        },
+        {
+          "scope": "common_centroid_p",
+          "source_name": "s",
+          "normalized_source_name": "s"
+        },
+        {
+          "scope": "common_centroid_p",
+          "source_name": "s",
+          "normalized_source_name": "s"
+        },
+        {
+          "scope": "common_centroid_p",
+          "source_name": "d2",
+          "normalized_source_name": "d2"
+        },
+        {
+          "scope": "common_centroid_p",
+          "source_name": "d1",
+          "normalized_source_name": "d1"
+        },
+        {
+          "scope": "common_centroid_p",
+          "source_name": "s",
+          "normalized_source_name": "s"
+        },
+        {
+          "scope": "common_centroid_p",
+          "source_name": "s",
+          "normalized_source_name": "s"
+        },
+        {
+          "scope": "common_centroid_np",
+          "source_name": "d1",
+          "normalized_source_name": "d1"
+        },
+        {
+          "scope": "common_centroid_np",
+          "source_name": "d2",
+          "normalized_source_name": "d2"
+        },
+        {
+          "scope": "common_centroid_np",
+          "source_name": "vgnd",
+          "normalized_source_name": "vgnd"
+        },
+        {
+          "scope": "common_centroid_np",
+          "source_name": "d1",
+          "normalized_source_name": "d1"
+        },
+        {
+          "scope": "common_centroid_np",
+          "source_name": "d2",
+          "normalized_source_name": "d2"
+        },
+        {
+          "scope": "common_centroid_np",
+          "source_name": "vps",
+          "normalized_source_name": "vps"
+        },
+        {
+          "scope": "double_tail_sense_amplifier",
+          "source_name": "out1",
+          "normalized_source_name": "out1"
+        },
+        {
+          "scope": "double_tail_sense_amplifier",
+          "source_name": "n1",
+          "normalized_source_name": "n1"
+        },
+        {
+          "scope": "double_tail_sense_amplifier",
+          "source_name": "vgnd",
+          "normalized_source_name": "vgnd"
+        },
+        {
+          "scope": "double_tail_sense_amplifier",
+          "source_name": "vgnd",
+          "normalized_source_name": "vgnd"
+        },
+        {
+          "scope": "double_tail_sense_amplifier",
+          "source_name": "out2",
+          "normalized_source_name": "out2"
+        },
+        {
+          "scope": "double_tail_sense_amplifier",
+          "source_name": "n2",
+          "normalized_source_name": "n2"
+        },
+        {
+          "scope": "double_tail_sense_amplifier",
+          "source_name": "vgnd",
+          "normalized_source_name": "vgnd"
+        },
+        {
+          "scope": "double_tail_sense_amplifier",
+          "source_name": "vgnd",
+          "normalized_source_name": "vgnd"
+        },
+        {
+          "scope": "double_tail_sense_amplifier",
+          "source_name": "net8",
+          "normalized_source_name": "net8"
+        },
+        {
+          "scope": "double_tail_sense_amplifier",
+          "source_name": "clkb",
+          "normalized_source_name": "clkb"
+        },
+        {
+          "scope": "double_tail_sense_amplifier",
+          "source_name": "vps",
+          "normalized_source_name": "vps"
+        },
+        {
+          "scope": "double_tail_sense_amplifier",
+          "source_name": "vps",
+          "normalized_source_name": "vps"
+        },
+        {
+          "scope": "double_tail_sense_amplifier",
+          "source_name": "out1",
+          "normalized_source_name": "out1"
+        },
+        {
+          "scope": "double_tail_sense_amplifier",
+          "source_name": "out2",
+          "normalized_source_name": "out2"
+        },
+        {
+          "scope": "double_tail_sense_amplifier",
+          "source_name": "net8",
+          "normalized_source_name": "net8"
+        },
+        {
+          "scope": "double_tail_sense_amplifier",
+          "source_name": "vgnd",
+          "normalized_source_name": "vgnd"
+        },
+        {
+          "scope": "double_tail_sense_amplifier",
+          "source_name": "n1",
+          "normalized_source_name": "n1"
+        },
+        {
+          "scope": "double_tail_sense_amplifier",
+          "source_name": "in1",
+          "normalized_source_name": "in1"
+        },
+        {
+          "scope": "double_tail_sense_amplifier",
+          "source_name": "net6",
+          "normalized_source_name": "net6"
+        },
+        {
+          "scope": "double_tail_sense_amplifier",
+          "source_name": "net6",
+          "normalized_source_name": "net6"
+        },
+        {
+          "scope": "double_tail_sense_amplifier",
+          "source_name": "n2",
+          "normalized_source_name": "n2"
+        },
+        {
+          "scope": "double_tail_sense_amplifier",
+          "source_name": "in2",
+          "normalized_source_name": "in2"
+        },
+        {
+          "scope": "double_tail_sense_amplifier",
+          "source_name": "net6",
+          "normalized_source_name": "net6"
+        },
+        {
+          "scope": "double_tail_sense_amplifier",
+          "source_name": "net6",
+          "normalized_source_name": "net6"
+        },
+        {
+          "scope": "double_tail_sense_amplifier",
+          "source_name": "net6",
+          "normalized_source_name": "net6"
+        },
+        {
+          "scope": "double_tail_sense_amplifier",
+          "source_name": "clk",
+          "normalized_source_name": "clk"
+        },
+        {
+          "scope": "double_tail_sense_amplifier",
+          "source_name": "vgnd",
+          "normalized_source_name": "vgnd"
+        },
+        {
+          "scope": "double_tail_sense_amplifier",
+          "source_name": "vgnd",
+          "normalized_source_name": "vgnd"
+        },
+        {
+          "scope": "double_tail_sense_amplifier",
+          "source_name": "n1",
+          "normalized_source_name": "n1"
+        },
+        {
+          "scope": "double_tail_sense_amplifier",
+          "source_name": "clk",
+          "normalized_source_name": "clk"
+        },
+        {
+          "scope": "double_tail_sense_amplifier",
+          "source_name": "vps",
+          "normalized_source_name": "vps"
+        },
+        {
+          "scope": "double_tail_sense_amplifier",
+          "source_name": "vps",
+          "normalized_source_name": "vps"
+        },
+        {
+          "scope": "double_tail_sense_amplifier",
+          "source_name": "n2",
+          "normalized_source_name": "n2"
+        },
+        {
+          "scope": "double_tail_sense_amplifier",
+          "source_name": "clk",
+          "normalized_source_name": "clk"
+        },
+        {
+          "scope": "double_tail_sense_amplifier",
+          "source_name": "vps",
+          "normalized_source_name": "vps"
+        },
+        {
+          "scope": "double_tail_sense_amplifier",
+          "source_name": "vps",
+          "normalized_source_name": "vps"
+        }
+      ],
+      "normalized_nets": [
+        "clk",
+        "clkb",
+        "in1",
+        "in2",
+        "n1",
+        "n2",
+        "net6",
+        "net8",
+        "out1",
+        "out2",
+        "vgnd",
+        "vps"
+      ],
+      "note": "Adapter preserves source spelling in normalized text. Flattened instance paths, parsed pin nets and net-origin classification record parser canonicalization separately.",
+      "net_origin": {
+        "out1": "user",
+        "n1": "user",
+        "vgnd": "user",
+        "out2": "user",
+        "n2": "user",
+        "net8": "user",
+        "clkb": "user",
+        "vps": "user",
+        "in1": "user",
+        "net6": "user",
+        "in2": "user",
+        "clk": "user"
+      }
+    }
+  },
+  "required_profile": "saved_structure_and_native_fidelity",
+  "pipeline_status": "passed",
+  "generation": {
+    "status": "passed",
+    "method": "rules",
+    "seed": 0,
+    "target": 24,
+    "n_unique": 24,
+    "budget_status": "target_reached",
+    "selected_idx": 19,
+    "direction_mirrored": true,
+    "direction_ok": true
+  },
+  "saved_structure": {
+    "status": "passed",
+    "certificate": true,
+    "reverified": true,
+    "visible_full": true,
+    "issues": []
+  },
+  "presentation": {
+    "status": "passed",
+    "reverified": true,
+    "visible_full": true,
+    "node_names": {
+      "placed": {},
+      "unplaced": [],
+      "skipped_named": 12
+    },
+    "png_size": [
+      2200,
+      1355
+    ]
+  },
+  "official_reference": {
+    "status": "mismatch",
+    "scope": "Complete visibly stacked/doubled transistor implementation; source exposes a smaller primitive-level realization and common-centroid latch hierarchy.",
+    "full_pin_verified": false,
+    "acceptance_status": "provisional",
+    "audit": "/workspace/Netlist2Schematic/data/align_pairs/pair_check.json"
+  },
+  "native_extraction": {
+    "native": {
+      "status": "passed",
+      "supported": true,
+      "blockers": [],
+      "bundle": "/workspace/n2s-cloud/round5/final-evidence-v2/cdb_wl_double_tail_sense_amplifier/native/bundle",
+      "netlist": "/workspace/n2s-cloud/round5/final-evidence-v2/cdb_wl_double_tail_sense_amplifier/native/xschem_actual.sp",
+      "provenance": "actual_xschem_netlister_from_saved_native_files"
+    },
+    "legacy_graph": {
+      "status": "passed",
+      "exact_attr": true,
+      "issues": [],
+      "policy": "existing graph electrical equivalence, including permitted terminal symmetries"
+    },
+    "structure": {
+      "status": "passed",
+      "exact_attr": true,
+      "policy": "legacy_graph AND named ordered pin/complete attribute fidelity",
+      "issues": []
+    },
+    "name_bound": {
+      "ok": true,
+      "issues": [],
+      "n_devices": 12,
+      "unresolved_params": 24,
+      "n_named_in_xschem": 12,
+      "status": "passed"
+    },
+    "ports": {
+      "status": "passed",
+      "expected": [
+        "clk",
+        "clkb",
+        "in1",
+        "in2",
+        "out1",
+        "out2",
+        "vps",
+        "vgnd"
+      ],
+      "actual": [
+        "clk",
+        "clkb",
+        "in1",
+        "in2",
+        "out1",
+        "out2",
+        "vps",
+        "vgnd"
+      ],
+      "policy": "actual native header, ordered; no sidecar port substitution"
+    },
+    "pin_fidelity": {
+      "status": "passed",
+      "pins_status": "passed",
+      "attributes_status": "passed",
+      "policy": "named device identities; every ordered pin role and complete canonical electrical attributes; no terminal permutation",
+      "devices_compared": 12,
+      "pins_compared": 48,
+      "issues": []
+    },
+    "inferred_native_boundary": {
+      "status": "not_applicable",
+      "policy": "strict source interface applies"
+    }
+  },
+  "simulation": {
+    "status": "not_simulatable",
+    "supported": false,
+    "blockers": [
+      "explicit_models_and_testbench_required"
+    ],
+    "analyses": [],
+    "pdk_signoff": false
+  },
+  "artifacts": {
+    "selected_drawio": "/workspace/n2s-cloud/round5/run-01/cdb_wl_double_tail_sense_amplifier/selected.drawio",
+    "search": "/workspace/n2s-cloud/round5/run-01/cdb_wl_double_tail_sense_amplifier/search.json",
+    "drawio": "/workspace/n2s-cloud/round5/final-evidence-v2/cdb_wl_double_tail_sense_amplifier/schematic.drawio",
+    "svg": "/workspace/n2s-cloud/round5/final-evidence-v2/cdb_wl_double_tail_sense_amplifier/schematic.svg",
+    "png": "/workspace/n2s-cloud/round5/final-evidence-v2/cdb_wl_double_tail_sense_amplifier/schematic.png",
+    "native_report": "/workspace/n2s-cloud/round5/final-evidence-v2/cdb_wl_double_tail_sense_amplifier/native/report.json"
+  },
+  "wall_seconds": 41.512,
+  "revalidation": {
+    "source_run": "/workspace/n2s-cloud/round5/run-01/RUN_MANIFEST.json",
+    "code_commit": "e1d5f405eb7dc749cd0a98811e9f0ba0a89b62d8",
+    "search_repeated": false,
+    "meaning": "fresh checks of the chosen actual saved artifact",
+    "png_size": [
+      2200,
+      1355
+    ],
+    "saved_verified": true,
+    "certificate": true,
+    "visible_full": true
+  }
+}

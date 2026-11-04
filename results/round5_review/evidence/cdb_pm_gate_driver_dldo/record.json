@@ -1,0 +1,84 @@
+{
+  "id": "cdb_pm_gate_driver_dldo",
+  "source_preparation": {
+    "schema": 1,
+    "id": "cdb_pm_gate_driver_dldo",
+    "source_file": "Netlist.txt",
+    "top": null,
+    "scope": "whole_deck",
+    "reference_image": "Schematic.PNG",
+    "reference_page": 1,
+    "auxiliary_images": [
+      "Circuit_diagram_gate_driver.PNG"
+    ],
+    "official_match_status": "scope_review_required",
+    "official_match_notes": [
+      "Two source images retained; diagram abstraction/device multiplicity still requires manual matching.",
+      "Selected Schematic.PNG: transistor-level image shows approximately 10 MOS, matching Netlist.txt scope; Circuit_diagram_gate_driver.PNG is an auxiliary 3-MOS/resistor/switch abstraction, not the primary comparison. Pin matching remains unreviewed."
+    ],
+    "source_path": "/workspace/Netlist2Schematic/data/align_pairs/cdb_pm_gate_driver_dldo/Netlist.txt",
+    "source_sha256": "4622b6bbbb02d259ac2cead20bf5b6b6bdc5ad7eeec62a37206d1ef47c27e07d",
+    "source_relative_path": "cdb_pm_gate_driver_dldo/Netlist.txt",
+    "normalized_path": "/workspace/n2s-cloud/round5/final-inputs/cdb_pm_gate_driver_dldo.sp",
+    "trace_path": "/workspace/n2s-cloud/round5/final-inputs/cdb_pm_gate_driver_dldo.trace.json",
+    "registry": "align_bare_mos_4pin_v1",
+    "input_status": "blocked",
+    "blocked_reason": "unresolved flat primitive/subcircuit: M5: master Canon(kind='id', text='pch_hvt', value=None, scope=None, dialect='spectre'), pins {'p0': 'Dout', 'p1': 'Din', 'p2': 'Vdd', 'p3': 'Vdd'}",
+    "simulation_ready": false,
+    "simulation_limitation": "Structural preparation only; no model/testbench/numerical validation performed.",
+    "parameter_authority": "source_symbolic_or_literal",
+    "images": [
+      {
+        "file": "Circuit_diagram_gate_driver.PNG",
+        "source": "CircuitsDatabase/Sized_Netlists/Power_management/Gate_driver_DLDO/Circuit_diagram_gate_driver.PNG",
+        "blob": "ce8340594cc7c4dc90aec7fce455610897bbbe6a",
+        "sha256": "cf73a6e7e4c467ea5cef3efc08fae3ff237ba7f7af7688bc4e78efda78e51d55"
+      },
+      {
+        "file": "Schematic.PNG",
+        "source": "CircuitsDatabase/Sized_Netlists/Power_management/Gate_driver_DLDO/Schematic.PNG",
+        "blob": "df5729c1544dd0d271ebd8d52776fbc39ac37d92",
+        "sha256": "4a3d0d63d550387e26272c5b6dee24f26fc97a9439726e7f7885513d7725fd47"
+      }
+    ],
+    "path_portability": "source_relative_path is relative to the pair dataset; normalized_path/trace_path/source_path are runtime-local generated locations. Rerun prepare_align_review on each checkout/host.",
+    "primitive_canonicalization": "Existing strict parser canonicalizes bare Spectre nmos/pmos keyword masters into device kind; Device.model may therefore be None. Literal masters remain in normalized source and trace.original_fields. Custom named models are never substituted by this adapter and must remain explicit or block parsing.",
+    "requires_registry": false,
+    "source_dialect": "spectre_or_mixed",
+    "selected_definitions": [],
+    "excluded_statement_count": 0,
+    "blocker_class": "strict_parser_or_unknown_primitive"
+  },
+  "required_profile": "saved_structure_and_native_fidelity",
+  "pipeline_status": "blocked",
+  "generation": {
+    "status": "blocked",
+    "reason": "unresolved flat primitive/subcircuit: M5: master Canon(kind='id', text='pch_hvt', value=None, scope=None, dialect='spectre'), pins {'p0': 'Dout', 'p1': 'Din', 'p2': 'Vdd', 'p3': 'Vdd'}"
+  },
+  "saved_structure": {
+    "status": "not_run"
+  },
+  "presentation": {
+    "status": "not_run"
+  },
+  "official_reference": {
+    "status": "unresolved",
+    "scope": "10 MOS gate-driver circuit; use Schematic.PNG as primary, not the simplified resistor/switch drawing",
+    "full_pin_verified": false,
+    "acceptance_status": "provisional",
+    "audit": "/workspace/Netlist2Schematic/data/align_pairs/pair_check.json"
+  },
+  "native_extraction": {
+    "status": "not_run"
+  },
+  "simulation": {
+    "status": "not_run"
+  },
+  "artifacts": {},
+  "revalidation": {
+    "source_run": "/workspace/n2s-cloud/round5/run-01/RUN_MANIFEST.json",
+    "code_commit": "e1d5f405eb7dc749cd0a98811e9f0ba0a89b62d8",
+    "search_repeated": false,
+    "meaning": "fresh checks of the chosen actual saved artifact"
+  }
+}

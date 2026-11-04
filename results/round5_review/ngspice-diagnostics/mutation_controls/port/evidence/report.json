@@ -1,0 +1,66 @@
+{
+  "schema": "n2s.native-review.v1",
+  "source": {
+    "name": "divider",
+    "top": "divider",
+    "devices": 3,
+    "deck": "/workspace/n2s-cloud/native-harness/mutation_controls/port/evidence/source_dut.sp",
+    "provenance": "caller_supplied_audited_DUT_text"
+  },
+  "drawing": {
+    "status": "not_requested"
+  },
+  "native": {
+    "status": "passed",
+    "supported": true,
+    "blockers": [],
+    "bundle": "/workspace/n2s-cloud/native-harness/mutation_controls/port/bundle",
+    "netlist": "/workspace/n2s-cloud/native-harness/mutation_controls/port/evidence/xschem_actual.sp",
+    "provenance": "actual_xschem_netlister_from_saved_native_files"
+  },
+  "structure": {
+    "status": "passed",
+    "exact_attr": true,
+    "issues": []
+  },
+  "name_bound": {
+    "ok": false,
+    "issues": [
+      "port vout bound to net1",
+      "port vout is not a pin of the drawn cell"
+    ],
+    "n_devices": 3,
+    "unresolved_params": 0,
+    "n_named_in_xschem": 3,
+    "status": "failed"
+  },
+  "ports": {
+    "status": "failed",
+    "expected": [
+      "vin",
+      "vout",
+      "vss"
+    ],
+    "actual": [
+      "vin",
+      "vss"
+    ],
+    "policy": "actual native header, ordered; no sidecar port substitution"
+  },
+  "simulation": {
+    "status": "blocked",
+    "supported": true,
+    "blockers": [
+      "actual_native_interface_differs"
+    ],
+    "analyses": [
+      "op",
+      "ac",
+      "tran"
+    ],
+    "pdk_signoff": false,
+    "scope": "diagnostic_generic",
+    "label": "Diagnostic RC divider, explicit component values and 1.8V excitation"
+  },
+  "claim": "Saved-drawing electrical consistency under the recorded bench; no PDK/Virtuoso signoff"
+}

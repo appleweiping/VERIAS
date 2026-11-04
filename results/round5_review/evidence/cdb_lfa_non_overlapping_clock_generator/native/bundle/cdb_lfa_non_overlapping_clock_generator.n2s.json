@@ -1,0 +1,265 @@
+{
+ "cell": "cdb_lfa_non_overlapping_clock_generator",
+ "dialect": "spice",
+ "globals": [],
+ "ir_name": "cdb_lfa_non_overlapping_clock_generator",
+ "labels": [
+  "0",
+  "A",
+  "B",
+  "C",
+  "CLK",
+  "D",
+  "VDD",
+  "net010",
+  "net011",
+  "net012",
+  "net06",
+  "net08",
+  "net09"
+ ],
+ "n2s_xschem": 1,
+ "name_map": {
+  "fmt": "xschem",
+  "inst": {
+   "I1/M0": "M.I1.M0",
+   "I1/M1": "M.I1.M1",
+   "I1/M2": "M.I1.M2",
+   "I1/M3": "M.I1.M3",
+   "I36/M0": "M.I36.M0",
+   "I36/M1": "M.I36.M1",
+   "I36/M2": "M.I36.M2",
+   "I36/M3": "M.I36.M3",
+   "I37/M0": "M.I37.M0",
+   "I37/M1": "M.I37.M1",
+   "I38/M0": "M.I38.M0",
+   "I38/M1": "M.I38.M1",
+   "I39/M0": "M.I39.M0",
+   "I39/M1": "M.I39.M1",
+   "I40/M0": "M.I40.M0",
+   "I40/M1": "M.I40.M1",
+   "I41/M0": "M.I41.M0",
+   "I41/M1": "M.I41.M1",
+   "I43/M0": "M.I43.M0",
+   "I43/M1": "M.I43.M1",
+   "I44/M0": "M.I44.M0",
+   "I44/M1": "M.I44.M1",
+   "I44/M2": "M.I44.M2",
+   "I44/M3": "M.I44.M3",
+   "I45/M0": "M.I45.M0",
+   "I45/M1": "M.I45.M1",
+   "I45/M2": "M.I45.M2",
+   "I45/M3": "M.I45.M3"
+  },
+  "net": {
+   "0": "0",
+   "A": "A",
+   "B": "B",
+   "C": "C",
+   "CLK": "CLK",
+   "D": "D",
+   "I1/net14": "I1/net14",
+   "I36/net14": "I36/net14",
+   "I44/net16": "I44/net16",
+   "I45/net16": "I45/net16",
+   "VDD": "VDD",
+   "net010": "net010",
+   "net011": "net011",
+   "net012": "net012",
+   "net06": "net06",
+   "net08": "net08",
+   "net09": "net09"
+  }
+ },
+ "pdk": null,
+ "pins": {
+  "I1/M0": {
+   "b": "0",
+   "d": "B",
+   "g": "net011",
+   "s": "0"
+  },
+  "I1/M1": {
+   "b": "0",
+   "d": "B",
+   "g": "net010",
+   "s": "0"
+  },
+  "I1/M2": {
+   "b": "VDD",
+   "d": "I1/net14",
+   "g": "net010",
+   "s": "VDD"
+  },
+  "I1/M3": {
+   "b": "VDD",
+   "d": "B",
+   "g": "net011",
+   "s": "I1/net14"
+  },
+  "I36/M0": {
+   "b": "0",
+   "d": "A",
+   "g": "net06",
+   "s": "0"
+  },
+  "I36/M1": {
+   "b": "0",
+   "d": "A",
+   "g": "CLK",
+   "s": "0"
+  },
+  "I36/M2": {
+   "b": "VDD",
+   "d": "I36/net14",
+   "g": "CLK",
+   "s": "VDD"
+  },
+  "I36/M3": {
+   "b": "VDD",
+   "d": "A",
+   "g": "net06",
+   "s": "I36/net14"
+  },
+  "I37/M0": {
+   "b": "0",
+   "d": "net010",
+   "g": "CLK",
+   "s": "0"
+  },
+  "I37/M1": {
+   "b": "VDD",
+   "d": "net010",
+   "g": "CLK",
+   "s": "VDD"
+  },
+  "I38/M0": {
+   "b": "0",
+   "d": "net09",
+   "g": "A",
+   "s": "0"
+  },
+  "I38/M1": {
+   "b": "VDD",
+   "d": "net09",
+   "g": "A",
+   "s": "VDD"
+  },
+  "I39/M0": {
+   "b": "0",
+   "d": "net011",
+   "g": "net09",
+   "s": "0"
+  },
+  "I39/M1": {
+   "b": "VDD",
+   "d": "net011",
+   "g": "net09",
+   "s": "VDD"
+  },
+  "I40/M0": {
+   "b": "0",
+   "d": "net08",
+   "g": "B",
+   "s": "0"
+  },
+  "I40/M1": {
+   "b": "VDD",
+   "d": "net08",
+   "g": "B",
+   "s": "VDD"
+  },
+  "I41/M0": {
+   "b": "0",
+   "d": "net06",
+   "g": "net08",
+   "s": "0"
+  },
+  "I41/M1": {
+   "b": "VDD",
+   "d": "net06",
+   "g": "net08",
+   "s": "VDD"
+  },
+  "I43/M0": {
+   "b": "0",
+   "d": "net012",
+   "g": "net010",
+   "s": "0"
+  },
+  "I43/M1": {
+   "b": "VDD",
+   "d": "net012",
+   "g": "net010",
+   "s": "VDD"
+  },
+  "I44/M0": {
+   "b": "VDD",
+   "d": "C",
+   "g": "D",
+   "s": "VDD"
+  },
+  "I44/M1": {
+   "b": "VDD",
+   "d": "C",
+   "g": "net010",
+   "s": "VDD"
+  },
+  "I44/M2": {
+   "b": "0",
+   "d": "C",
+   "g": "D",
+   "s": "I44/net16"
+  },
+  "I44/M3": {
+   "b": "0",
+   "d": "I44/net16",
+   "g": "net010",
+   "s": "0"
+  },
+  "I45/M0": {
+   "b": "VDD",
+   "d": "D",
+   "g": "C",
+   "s": "VDD"
+  },
+  "I45/M1": {
+   "b": "VDD",
+   "d": "D",
+   "g": "net012",
+   "s": "VDD"
+  },
+  "I45/M2": {
+   "b": "0",
+   "d": "D",
+   "g": "C",
+   "s": "I45/net16"
+  },
+  "I45/M3": {
+   "b": "0",
+   "d": "I45/net16",
+   "g": "net012",
+   "s": "0"
+  }
+ },
+ "ports": [
+  {
+   "dir": null,
+   "name": "CLK"
+  }
+ ],
+ "source_sha256": null,
+ "symbols": {
+  "bulk_labels": 28,
+  "devices": 28,
+  "format_override": 0,
+  "generated": 0,
+  "generated_list": [],
+  "missing_devices": [],
+  "pdk": 0,
+  "pdk_used": null,
+  "stock": 28,
+  "undrawn": [],
+  "unplaced": []
+ }
+}
