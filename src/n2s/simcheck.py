@@ -14,6 +14,8 @@ eda.xschem.parse_xschem_netlist's meta['net_rename']).
 """
 from __future__ import annotations
 
+import json
+import math
 import os
 import re
 import shutil
@@ -28,6 +30,8 @@ TRAN = "tran 1n 100n"
 _ANALYSIS = re.compile(r"^\s*\.(tran|ac|op|dc|noise|tf|four|step|meas|measure|print|plot|probe|save|backanno|end)\b",
                        re.I)
 _BEHAVIOR = {"hspice": "hs", "ltspice": "lt"}
+_SIM_ERROR = re.compile(r"^\s*(?:error\b|fatal\b|doAnalyses:|(?:op|ac|tran)\s+simulation\(s\)\s+aborted\b|"
+                        r"timestep\s+too\s+small\b)", re.I | re.M)
 
 
 def find_ngspice(exe: str | None = None) -> str | None:
@@ -55,11 +59,15 @@ def parse_raw_ascii(text: str) -> list:
             elif k == "No. Points":
                 npts = int(v)
             i += 1
+        if nvar <= 0 or npts <= 0:
+            raise ValueError("raw plot has no variables or points")
         i += 1
         for _ in range(nvar):
             parts = lines[i].split()
             p["vars"].append(parts[1].lower())
             i += 1
+        if len(set(p["vars"])) != nvar:
+            raise ValueError("raw plot has duplicate vector names")
         while i < len(lines) and not lines[i].startswith("Values:"):
             i += 1
         i += 1
@@ -79,26 +87,59 @@ def parse_raw_ascii(text: str) -> list:
             if len(vals) == nvar:
                 p["points"].append(vals)
                 vals = []
+        if len(p["points"]) != npts or vals:
+            raise ValueError("raw plot has incomplete point data")
         plots.append(p)
     return plots
 
 
-def _run(deck: str, control: list, exe: str | None, behavior: str | None = None, timeout: float = 300) -> tuple:
+def _run(deck: str, control: list, exe: str | None, behavior: str | None = None, timeout: float = 300,
+         evidence_dir: str | Path | None = None) -> tuple:
     exe = find_ngspice(exe)
     if not exe:
         raise FileNotFoundError("ngspice not found (set N2S_NGSPICE or put ngspice on PATH)")
+    evidence = Path(evidence_dir) if evidence_dir is not None else None
+    if evidence is not None:
+        evidence.mkdir(parents=True, exist_ok=True)
+        if any(evidence.iterdir()):
+            raise ValueError("simulation evidence directory must be empty")
     td = Path(tempfile.mkdtemp(prefix="n2s_ng_"))
+    process = None
+    failure = None
     try:
         if behavior:
             (td / ".spiceinit").write_text(f"set ngbehavior={behavior}\n")
         body = [ln for ln in deck.splitlines() if not re.match(r"^\s*\.end\s*$", ln, re.I)]
-        text = "\n".join(body + [".control", *control, ".endc", ".end"]) + "\n"
+        # A listing-only batch otherwise exits 1 despite executing the controls successfully.
+        # Requested analysis outputs are checked separately; quit alone cannot establish success.
+        text = "\n".join(body + [".control", *control, "quit 0", ".endc", ".end"]) + "\n"
         (td / "deck.cir").write_text(text)
-        p = subprocess.run([exe, "-b", "deck.cir"], cwd=str(td), capture_output=True, text=True, timeout=timeout)
+        process = subprocess.run([exe, "-b", "deck.cir"], cwd=str(td), capture_output=True, text=True, timeout=timeout)
+        if process.returncode:
+            raise subprocess.CalledProcessError(process.returncode, process.args,
+                                                output=process.stdout, stderr=process.stderr)
         raws = {f.stem: f.read_text(errors="replace") for f in td.glob("*.raw")}
-        return p.stdout + p.stderr, raws
+        return process.stdout + process.stderr, raws
+    except (OSError, subprocess.SubprocessError) as e:
+        failure = e
+        raise
     finally:
-        shutil.rmtree(td, ignore_errors=True)
+        try:
+            if evidence is not None:
+                for stream in ("stdout", "stderr"):
+                    value = getattr(process or failure, stream, "") or ""
+                    if isinstance(value, bytes):
+                        value = value.decode(errors="replace")
+                    (td / f"{stream}.log").write_text(value)
+                (td / "process.json").write_text(json.dumps({
+                    "argv": [exe, "-b", "deck.cir"],
+                    "returncode": getattr(process, "returncode", None),
+                    "error": f"{type(failure).__name__}: {failure}" if failure else None}, indent=2))
+                for path in td.iterdir():
+                    if path.is_file():
+                        shutil.copy2(path, evidence / path.name)
+        finally:
+            shutil.rmtree(td, ignore_errors=True)
 
 
 def _strip(deck: str) -> list:
@@ -146,6 +187,8 @@ def _vectors(raws: dict) -> dict:
     for stem, txt in raws.items():
         for p in parse_raw_ascii(txt):
             for j, v in enumerate(p["vars"]):
+                if (stem, v) in out:
+                    raise ValueError(f"duplicate raw vector {stem}:{v}")
                 out[(stem, v)] = [pt[j] for pt in p["points"]]
     return out
 
@@ -158,10 +201,56 @@ def _rn(name: str, rename: dict) -> str:
     return f"{m.group(1)}({inner.lower()})"
 
 
+def _validate_plot(plot: dict, analysis: str):
+    """A finite partial plot is not evidence that the requested sweep completed."""
+    if not any(re.fullmatch(r"[vi]\(.+\)", v) for v in plot["vars"]):
+        raise ValueError(f"requested {analysis} plot has no circuit vectors")
+    if analysis == "op":
+        return
+    from .spice.numbers import parse_number
+    if analysis == "ac":
+        axis_name = "frequency"
+        start, stop = (float(parse_number(t, "ngspice")) for t in AC_SWEEP.split()[3:5])
+    else:
+        axis_name, start, stop = "time", 0.0, float(parse_number(TRAN.split()[2], "ngspice"))
+    if axis_name not in plot["vars"]:
+        raise ValueError(f"requested {analysis} plot has no {axis_name} coordinate")
+    axis_index = plot["vars"].index(axis_name)
+    axis = [complex(p[axis_index]) for p in plot["points"]]
+    if any(not math.isfinite(t.real) or t.imag != 0 for t in axis):
+        raise ValueError(f"requested {analysis} has nonfinite or complex {axis_name} coordinates")
+    axis = [t.real for t in axis]
+    # Coordinate coverage uses relative output precision, never the voltage absolute tolerance.
+    if (len(axis) < 2 or any(b <= a for a, b in zip(axis, axis[1:]))
+            or not math.isclose(axis[0], start, rel_tol=1e-6, abs_tol=0)
+            or not math.isclose(axis[-1], stop, rel_tol=1e-6, abs_tol=0)):
+        raise ValueError(f"requested {analysis} range incomplete: {axis[0]}..{axis[-1]}, expected {start}..{stop}")
+
+
 def sim_agree(src_deck: str, other_deck: str, models: str | None = None, exe: str | None = None,
               analyses=("op", "ac", "tran"), rename: dict | None = None, dialect: str = "spice",
-              rel: float = REL_TOL, abs_: float = ABS_TOL) -> dict:
-    """Simulation agreement of two decks under the same models and testbench (E3b)."""
+              rel: float = REL_TOL, abs_: float = ABS_TOL, evidence_dir: str | Path | None = None) -> dict:
+    """Simulation agreement of two decks under the same models and testbench (E3b).
+
+    Invalid requests/tolerances raise ValueError; execution or incomplete numerical
+    evidence returns agree=False with errors, preserving the comparison result schema.
+    Optional evidence_dir must be empty and retains source/other decks, process logs and raw plots.
+    """
+    if isinstance(analyses, str):
+        raise ValueError("analyses must be a nonempty sequence of op, ac, tran")
+    try:
+        analyses = tuple(analyses)
+    except TypeError as e:
+        raise ValueError("analyses must be a nonempty sequence of op, ac, tran") from e
+    if not analyses or any(a not in ("op", "ac", "tran") for a in analyses):
+        raise ValueError("analyses must be a nonempty sequence of op, ac, tran")
+    if any(not isinstance(t, (int, float)) or not math.isfinite(t) or t < 0 for t in (rel, abs_)):
+        raise ValueError("simulation tolerances must be finite and nonnegative")
+    evidence = Path(evidence_dir) if evidence_dir is not None else None
+    if evidence is not None:
+        evidence.mkdir(parents=True, exist_ok=True)
+        if any(evidence.iterdir()):
+            raise ValueError("simulation evidence directory must be empty")
     rename = {k.lower(): v.lower() for k, v in (rename or {}).items()}
     cards = models.splitlines() if models else _surrogates(src_deck, other_deck)
     control = ["set filetype=ascii"]
@@ -174,22 +263,47 @@ def sim_agree(src_deck: str, other_deck: str, models: str | None = None, exe: st
     beh = _BEHAVIOR.get(dialect)
     res = {"agree": False, "compared": 0, "missing": [], "worst": None, "errors": [], "surrogates": cards if not models else []}
     outs = []
-    for deck in (src_deck, other_deck):
+    plot_names = {"op": "Operating Point", "ac": "AC Analysis", "tran": "Transient Analysis"}
+    for side, deck in zip(("source", "other"), (src_deck, other_deck)):
         lines = _strip(deck)
         title, body = (lines[0], lines[1:]) if lines else ("* deck", [])
-        log, raws = _run("\n".join([title] + cards + body), control, exe, beh)
-        if not raws:
-            res["errors"].append(log[-800:])
-        outs.append(_vectors(raws))
+        try:
+            run_options = {"evidence_dir": evidence / side} if evidence is not None else {}
+            log, raws = _run("\n".join([title] + cards + body), control, exe, beh, **run_options)
+            if _SIM_ERROR.search(log):
+                error = next(line.strip() for line in log.splitlines() if _SIM_ERROR.search(line))
+                raise ValueError(f"ngspice reported an error: {error}")
+            for analysis in analyses:
+                plots = parse_raw_ascii(raws.get(analysis, ""))
+                if len(plots) != 1 or plots[0]["name"] != plot_names[analysis]:
+                    raise ValueError(f"missing or wrong requested {analysis} plot")
+                _validate_plot(plots[0], analysis)
+            vectors = _vectors({a: raws[a] for a in analyses})
+            for key, values in vectors.items():
+                if not values or any(not (math.isfinite(complex(v).real) and math.isfinite(complex(v).imag))
+                                     for v in values):
+                    raise ValueError(f"empty or nonfinite vector {key[0]}:{key[1]}")
+            outs.append(vectors)
+        except (OSError, subprocess.SubprocessError, ValueError, IndexError) as e:
+            res["errors"].append(f"{side}: {type(e).__name__}: {e}")
     if res["errors"]:
         return res
     a, b = outs
-    b = {(k[0], _rn(k[1], rename)): v for k, v in b.items()}
+    renamed = {}
+    for key, values in b.items():
+        target = (key[0], _rn(key[1], rename))
+        if target in renamed:
+            res["errors"].append(f"rename collision at {target[0]}:{target[1]}")
+        renamed[target] = values
+    if res["errors"]:
+        return res
+    b = renamed
+    res["missing"] = [f"{k[0]}:{k[1]} (missing in {'other' if k in a else 'source'})"
+                      for k in sorted(set(a) ^ set(b))]
     worst = (0.0, None)
     for key, va in a.items():
         vb = b.get(key)
         if vb is None:
-            res["missing"].append(f"{key[0]}:{key[1]}")
             continue
         if len(va) != len(vb):
             res["missing"].append(f"{key[0]}:{key[1]} (length {len(va)} vs {len(vb)})")
@@ -198,7 +312,7 @@ def sim_agree(src_deck: str, other_deck: str, models: str | None = None, exe: st
             d = abs(x - y)
             tol = abs_ + rel * max(abs(x), abs(y))
             res["compared"] += 1
-            score = d / tol if tol else 0.0
+            score = d / tol if tol else (0.0 if d == 0 else float("inf"))
             if score > worst[0]:
                 worst = (score, (key[0], key[1], x, y))
     res["worst"] = worst[1] if worst[0] > 1 else None
@@ -224,9 +338,13 @@ def conformance(deck: str, dialect: str = "spice", exe: str | None = None) -> di
     spelling), node lists in pin order, and R/C/L values (show r/c/l)."""
     from .netlist import parse_netlist
     from .spice.numbers import canon_number
-    log, _ = _run("\n".join(_strip(deck) + _surrogates(deck)),
-                  ["listing e", "show r : resistance", "show c : capacitance", "show l : inductance"], exe,
-                  _BEHAVIOR.get(dialect))
+    try:
+        log, _ = _run("\n".join(_strip(deck) + _surrogates(deck)),
+                      ["listing e", "show r : resistance", "show c : capacitance", "show l : inductance"], exe,
+                      _BEHAVIOR.get(dialect))
+    except (OSError, subprocess.SubprocessError) as e:
+        return {"ok": False, "ours": 0, "ngspice": 0, "missing": [], "extra": [], "nodes": [], "values": [],
+                "errors": [f"{type(e).__name__}: {e}"]}
     ng = {}
     for ln in log.splitlines():
         m = re.match(r"^\s*\d+\s*:\s*([a-z][^\s]*)\s+(.*)$", ln)

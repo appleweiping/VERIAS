@@ -1088,6 +1088,8 @@ def _reverify_sch(text: str, src, sim: bool) -> Report:
                 _issue(issues, "AttrMismatch", None, None, f"ngspice disagrees: {lint['sim'].get('worst')}")
         except Exception as e:  # noqa: BLE001
             lint["sim_error"] = str(e)
+            lint["sim"] = {"agree": False, "errors": [f"{type(e).__name__}: {e}"]}
+            _issue(issues, "AttrMismatch", None, None, f"ngspice check failed: {type(e).__name__}: {e}")
     lint["verify_path"] = "xschem:name_pinned+graph.verify"
     lint["codes"] = sorted({i.code for i in issues})
     diff = _diff_by_identity(src, ren, {}) if src is not None else None
