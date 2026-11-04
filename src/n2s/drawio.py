@@ -403,9 +403,13 @@ def _to_drawio_object(sch: Schematic, page_name: str | None = None) -> str:
             px, py = inst.pin_xy("t")
             align = "right" if inst.flipH else "left"
             valign = "top" if inst.flipV else "bottom"
-            fx, fy = (1 if inst.flipH else 0), (0 if inst.flipV else 1)
+            fx = (px - inst.x) / sym.w if sym.w else (1 if inst.flipH else 0)
+            fy = (py - inst.y) / sym.h if sym.h else (0 if inst.flipV else 1)
+            # Preserve custom non-corner attachments too; ordinary corner bytes stay unchanged.
+            point_x = _n(fx) if fx in (0, 1) else str(fx)
+            point_y = _n(fy) if fy in (0, 1) else str(fy)
             style = (f"text;html=0;n2s=netlabel;align={align};verticalAlign={valign};fontSize=11;spacing=0;"
-                     f"spacingLeft=3;spacingRight=3;resizable=0;points=[[{fx},{fy},0]];")
+                     f"spacingLeft=3;spacingRight=3;resizable=0;points=[[{point_x},{point_y},0]];")
             attrs = {"n2s_role": "netlabel", "n2s_net": inst.net if inst.net is not None else inst.label}
             attrs.update(inst.attrs or {})
             cells.append(f'<object id="{_q(inst.id)}" label="{_q(inst.label or "")}"{_attrs_xml(attrs)}>'
@@ -993,14 +997,22 @@ def read_drawio(text: str, name="read", *, mode: str = "auto", scene: bool | Non
         is_text_style = "text" in sd or sd.get("shape") == "text"
         if role == "netlabel" or (mode == "legacy" and is_text_style and val):
             pts = sd.get("points")
-            ax, ay = x, y + hh
+            fx, fy = 0.0, 1.0
             if pts:
                 m = re.findall(r"\[([\d.]+),([\d.]+)", pts)
                 if m:
-                    ax, ay = x + float(m[0][0]) * w, y + float(m[0][1]) * hh
+                    fx, fy = float(m[0][0]), float(m[0][1])
             txt = val if (len(lines) <= 1 and "&" not in raw and "<" not in raw) else " ".join(lines)
-            sym = Symbol("netlabel", w, hh, {"t": (ax - x, ay - y)}, [])
-            sch.add(Inst(id=cid, sym=sym, x=x, y=y, role="netlabel", net=txt, label=txt, attrs=attrs))
+            flip_h = flip_v = False
+            if role == "netlabel" and (has_header or h is not cell) and fx in (0, 1) and fy in (0, 1):
+                # The object writer and SVG renderer use canonical bottom-left pins plus reflections.
+                # Storing the corner only in a custom pin loses both the attachment and text side on rewrite.
+                sym = Symbol("netlabel", w, hh, {"t": (0, hh)}, [])
+                flip_h, flip_v = fx == 1, fy == 0
+            else:
+                sym = Symbol("netlabel", w, hh, {"t": (fx * w, fy * hh)}, [])
+            sch.add(Inst(id=cid, sym=sym, x=x, y=y, flipH=flip_h, flipV=flip_v,
+                         role="netlabel", net=txt, label=txt, attrs=attrs))
             if attrs.get("n2s_net") is not None:
                 name_checks.append((cid, "netlabel", txt, attrs.get("n2s_net")))
             continue
