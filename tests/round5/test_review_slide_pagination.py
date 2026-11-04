@@ -34,7 +34,9 @@ def test_saved_deck_keeps_source_notes_placeholder_notice_and_fixed_spacing(tmp_
     prep = {"input_status": "parsed", "normalized_path": str(pair_dir / "source.sp"), "scope": "declared_dut",
             "n_devices": 80, "parameter_authority": "upstream_placeholder_context"}
     run = {"pairs": [{"id": "case", "source_preparation": prep, "pipeline_status": "blocked",
-                      "generation": {"status": "blocked", "reason": "No verified artifact"}}]}
+                      "generation": {"status": "failed", "reason": "No verified artifact",
+                                     "target": 2, "n_unique": 2, "selected_idx": 1,
+                                     "selection_profile": "review_wired"}}]}
     (tmp_path / "manifest.json").write_text(json.dumps(original))
     (tmp_path / "run.json").write_text(json.dumps(run))
     build(tmp_path / "manifest.json", tmp_path / "run.json", tmp_path / "review.pptx")
@@ -43,6 +45,8 @@ def test_saved_deck_keeps_source_notes_placeholder_notice_and_fixed_spacing(tmp_
     visible_source = []
     for slide in prs.slides:
         assert source in slide.notes_slide.notes_text_frame.text
+        assert 'Candidate search scope: {"n_unique": 2, "selected_idx": 1, "selection_profile": "review_wired", "target": 2}' \
+            in slide.notes_slide.notes_text_frame.text
         assert any("Upstream placeholder sizing context; structural only" in s.text
                    for s in slide.shapes if s.has_text_frame)
         code, = (s for s in slide.shapes if s.has_text_frame and s.left < 914400
@@ -53,6 +57,8 @@ def test_saved_deck_keeps_source_notes_placeholder_notice_and_fixed_spacing(tmp_
         assert all(p.runs[0].font.size == Pt(CODE_SIZE) for p in code.text_frame.paragraphs)
         visible_source.extend(code.text.splitlines())
     assert visible_source == [line for chunk in paginate_source(source, 1.70) for line in chunk]
+    manifest = json.loads((tmp_path / "SLIDE_MANIFEST.json").read_text())
+    assert all(row["candidate_scope"]["target"] == 2 for row in manifest["slides"])
 
 
 def test_unreadable_overview_details_use_svg_geometry_and_cover_the_image(tmp_path):

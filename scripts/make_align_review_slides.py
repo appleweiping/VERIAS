@@ -249,15 +249,20 @@ def build(original_manifest, run_manifest, output, pair_check=None):
                                reference_status, reference_status)
         if audit:
             scope_note = audit.get("reference_scope", scope_note)
+        generation = rec.get("generation", {})
+        candidate_scope = {key: generation[key] for key in
+                           ("target", "n_unique", "selected_idx", "budget_status", "selection_profile", "tree_heuristic")
+                           if key in generation}
         notes = (
             "Pair: " + pid + "\nOriginal source: " + str(pair_dir / pair["primary_netlist"]) +
             "\nDisplayed source: " + str(source) + "\nOfficial reference: " + str(reference_file) +
+            "\nCandidate search scope: " + json.dumps(candidate_scope, sort_keys=True) +
             "\nFull displayed netlist:\n" + full_text + "\n\nStatus:\n" + json.dumps(rec, indent=2) +
             "\n\nVisual reference audit (provisional):\n" + json.dumps(audit, indent=2, ensure_ascii=False))
         common = {"pair_id": pid, "source": str(source), "reference": str(reference_file),
                   "reference_page": reference_page, "reference_review": reference_status,
                   "generated": str(generated) if generated.is_file() else None,
-                  "generation_status": rec["generation"]["status"]}
+                  "generation_status": rec["generation"]["status"], "candidate_scope": candidate_scope}
         if details:
             appendix.append((common, details, notes, rec))
         for part, chunk in enumerate(chunks):
