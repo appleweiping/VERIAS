@@ -19,6 +19,7 @@ call `realize(c, pl, st, ...)` under profile 'r2' produces the round-2 drawing b
   ports        cfg.port_policy 'interface': declared signal ports (Interface), else classify_port without hier /
                generated nets; declared directions drawn as direction glyphs; representation.ports 'label';
                representation.port_bar (round 4) keeps a wired port's terminal off its gate bars (_bar_corridors)
+               unconnected declared terminals remain separate named port symbols, outside the physical rail plan
   router       the router registry (routers.py): grid routers (anchor, anchor_rrr0, blind0, libavoid) or a
                drawing-level router (elk_ia) that re-draws from the placement; RouterConfig tuple keys / region cost
   orientation  _optimize_flips runs only for gate_side 'heuristic+local' (removed from the r3 profile, METHOD_V3 §3.3)
@@ -379,6 +380,11 @@ def realize(c: Circuit, pl: Placement, st: Structures, label_nets=(), port_nets=
         top = OY + pl.row[d.name] * py_
         flipH = bool(pl.flipH.get(d.name, False))
         flipV = False
+        if cfg.profile == "r3" and d.kind in ("nmos", "pmos"):
+            # Keep source D/S roles on the visible symbol. A logical pin_map swap
+            # disappears in saved drawings; reflect the actual symbol instead.
+            flipV = pm.get("d") == "s"
+            pm = {role: role for role in pm}
         if sym.name.startswith(("nmos", "pmos", "npn", "pnp")):
             x0 = xc if flipH else xc - sym.w
             y0 = top
@@ -699,7 +705,41 @@ def realize(c: Circuit, pl: Placement, st: Structures, label_nets=(), port_nets=
         _text_blocks(sch, c, cfg, rs, plan)
     if cfg.profile == "r3":
         _refine_device_text(sch)
+        if cfg.port_policy == "interface":
+            _unconnected_interface_ports(sch, c)
     return sch
+
+
+def _unconnected_interface_ports(sch, c):
+    """Keep unused formal terminals visible without adding them to the physical rail/bulk plan.
+
+    A selected subcircuit may declare vdd/vss while its devices actually use distinct global rails vdd!/0. Those
+    formal terminals remain part of its interface: draw them separately, with no wires and no rail glyphs.
+    """
+    from .netlist import PortDecl
+
+    declared = [p for p in (c.interface.ports or []) if p.source in ("declared", "cli")]
+    if not declared:
+        declared = [PortDecl(n, i, source="declared") for i, n in enumerate(c.ports)]
+    connected = set(c.nets())
+    unused = [p for p in declared if p.name not in connected]
+    if not unused:
+        return
+    x0, _, _, y1 = sch.bounds()
+    for inst in sch.insts.values():
+        box = _label_box(inst)
+        if box:
+            x0, y1 = min(x0, box[0]), max(y1, box[3])
+    x, y = int(x0) - int(x0) % G, int(y1) + BLOCK_GAP
+    y += (-y) % G
+    for port in unused:
+        sym = LIB[PORT_DIR.get(port.direction, "port")]
+        inst = Inst(f"port_{port.name}", sym, x, y, label=port.name, role="port", net=port.name)
+        if port.direction:
+            inst.attrs["n2s_dir"] = port.direction
+        sch.add(inst)
+        y += max(sym.h, 2 * G) + BLOCK_GAP
+        y += (-y) % G
 
 
 # ============================================================================================ routed / free rails
