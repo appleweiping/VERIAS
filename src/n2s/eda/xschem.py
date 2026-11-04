@@ -835,10 +835,12 @@ def netgen_l1(sch_text: str, source_deck: str, setup: str | None = None, exe: st
 _AUTO_NET = re.compile(r"^#?net\d+$")
 
 
-def parse_xschem_netlist(text: str, sidecar: dict | None = None, name: str | None = None):
+def parse_xschem_netlist(text: str, sidecar: dict | None = None, name: str | None = None, *, registry=None):
     """Circuit of an xschem SPICE netlist: actual header ports, directions and '.GLOBAL' declarations preserved,
     parse_netlist on the device lines, names restored through the sidecar (instances and labelled nets by the map;
-    xschem-named nets through the source incidences)."""
+    xschem-named nets through the source incidences). An optional primitive
+    registry interprets actual text with the caller's explicit pin-order context;
+    it supplies no model cards, values or simulation readiness."""
     from ..netlist import PortDecl
     from .spice_out import read_spice
     side = sidecar or {}
@@ -882,7 +884,7 @@ def parse_xschem_netlist(text: str, sidecar: dict | None = None, name: str | Non
         deck += "\n.end"
     nm = N.NameMap.from_dict(side.get("name_map") or {"fmt": "xschem"})
     c = read_spice(deck, name or side.get("ir_name") or side.get("cell") or "xschem",
-                   dialect="ngspice", title=False, profile="r3")
+                   dialect="ngspice", title=False, profile="r3", registry=registry)
     # instances: emitted xschem spelling -> IR name (the PDK prefix letter is part of the netlisted name)
     N.restore(c, N.NameMap("xschem", nm.inst, {}), "xschem")
     # nets: labelled names by the map; xschem-named nets through the source incidences
@@ -936,9 +938,10 @@ def parse_xschem_netlist(text: str, sidecar: dict | None = None, name: str | Non
     return c
 
 
-def renetlist(sch_text_or_dir, exe: str | None = None, lvs: bool = False, keep_dir: str | None = None):
+def renetlist(sch_text_or_dir, exe: str | None = None, lvs: bool = False, keep_dir: str | None = None, *, registry=None):
     """Circuit netlisted by xschem itself from a .sch text, a .sch path or a bundle directory (independent
-    netlister). The raw netlist is kept in c.meta['xschem_netlist']."""
+    netlister). The raw netlist is kept in c.meta['xschem_netlist']. Optional
+    registry is forwarded only to the actual-text reader; defaults are unchanged."""
     src = sch_text_or_dir
     p = Path(src) if isinstance(src, (str, os.PathLike)) and len(str(src)) < 4096 and "\n" not in str(src) else None
     if p is not None and p.is_dir():
@@ -950,7 +953,7 @@ def renetlist(sch_text_or_dir, exe: str | None = None, lvs: bool = False, keep_d
         side_file = sch_path.with_suffix(".n2s.json")
         side = json.loads(side_file.read_text(encoding="utf-8")) if side_file.exists() else read_sidecar(text)
         netlist = run_xschem(sch_path, exe, lvs)
-        return parse_xschem_netlist(netlist, side)
+        return parse_xschem_netlist(netlist, side, registry=registry)
     if p is not None and p.suffix == ".sch" and p.exists():
         text = p.read_text(encoding="utf-8")
     else:
@@ -966,7 +969,7 @@ def renetlist(sch_text_or_dir, exe: str | None = None, lvs: bool = False, keep_d
     finally:
         if not keep_dir:
             shutil.rmtree(td, ignore_errors=True)
-    return parse_xschem_netlist(netlist, side)
+    return parse_xschem_netlist(netlist, side, registry=registry)
 
 
 # ============================================================================================ conformance
