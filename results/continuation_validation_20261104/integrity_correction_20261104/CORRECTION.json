@@ -1,0 +1,234 @@
+{
+  "schema": "n2s.validation_manifest_correction.v1",
+  "recorded_utc": "2026-11-04T19:36:08.119360+00:00",
+  "status": "bounded_contracts_and_actual_export_checks_passed",
+  "published_bad_metadata": "published/SHA256SUMS.json and published/INDEX.json (historical exact snapshots, not standalone valid package manifests)",
+  "published_commit_root_reported": "57dad6c0",
+  "observed_failure": "published_failure.log",
+  "bad_cache_row": [
+    {
+      "path": "__pycache__/package_evidence.cpython-312.pyc",
+      "bytes": 24698,
+      "sha256": "e30b918eff52ec49f38b40cf29806cb06b7bef07f08defda8826d0c734e9f5dc"
+    }
+  ],
+  "cause": [
+    "append_presentation.py imported package_evidence.py without bytecode suppression, then inventoried the generated .pyc as delivery evidence",
+    "finalize_evidence.py also inventoried runtime caches and excluded every SHA256SUMS.json basename, omitting nested historical checksum evidence",
+    "verify_package.py checked only listed hashes and did not compare the complete delivered regular-file set"
+  ],
+  "correction": {
+    "shared_helper": "../delivery_manifest.py",
+    "schema": "n2s.delivery-manifest.v2",
+    "manifest_self_exclusion": "Only root SHA256SUMS.json; nested historical checksum files included",
+    "runtime_directory_exclusions": [
+      "__pycache__",
+      ".pytest_cache",
+      ".mypy_cache",
+      ".ruff_cache"
+    ],
+    "runtime_suffix_exclusions": [
+      ".pyc",
+      ".pyo"
+    ],
+    "links_and_nonregular_nodes": "Rejected everywhere, including excluded runtime directories",
+    "verification": "Exact actual regular-file set plus size/SHA; manifest expectations for runtime cache are rejected explicitly",
+    "generators": [
+      "../finalize_evidence.py",
+      "../append_presentation.py"
+    ],
+    "local_verifier_source": "finalize now copies package-local verify_package.py and delivery_manifest.py instead of the old external verifier"
+  },
+  "bounded_checks": {
+    "standalone_unit_tests": 9,
+    "unit_tests_returncode": 0,
+    "syntax_files_checked": 5,
+    "actual_export_cases": [
+      {
+        "case": "clean_export",
+        "command": [
+          "/opt/codex/runtimes/codex-primary-runtime/dependencies/python/bin/python",
+          "-B",
+          "/workspace/n2s-cloud/continuation/validation-manifest-correction-01/export-checks/clean-export/verify_package.py"
+        ],
+        "returncode": 0,
+        "expected_success": true,
+        "asserted_log_contains": null,
+        "log": "clean_export.log"
+      },
+      {
+        "case": "benign_runtime_cache",
+        "command": [
+          "/opt/codex/runtimes/codex-primary-runtime/dependencies/python/bin/python",
+          "-B",
+          "/workspace/n2s-cloud/continuation/validation-manifest-correction-01/export-checks/clean-export/verify_package.py"
+        ],
+        "returncode": 0,
+        "expected_success": true,
+        "asserted_log_contains": null,
+        "log": "benign_runtime_cache.log"
+      },
+      {
+        "case": "unlisted_actual_evidence",
+        "command": [
+          "/opt/codex/runtimes/codex-primary-runtime/dependencies/python/bin/python",
+          "-B",
+          "/workspace/n2s-cloud/continuation/validation-manifest-correction-01/export-checks/clean-export/verify_package.py"
+        ],
+        "returncode": 1,
+        "expected_success": false,
+        "asserted_log_contains": "unlisted-actual-evidence.json",
+        "log": "unlisted_actual_evidence.log"
+      },
+      {
+        "case": "tampered_actual_evidence",
+        "command": [
+          "/opt/codex/runtimes/codex-primary-runtime/dependencies/python/bin/python",
+          "-B",
+          "/workspace/n2s-cloud/continuation/validation-manifest-correction-01/export-checks/clean-export/verify_package.py"
+        ],
+        "returncode": 1,
+        "expected_success": false,
+        "asserted_log_contains": "Delivery hash mismatch: continuation/final-regression-05/FINAL.json",
+        "log": "tampered_actual_evidence.log"
+      },
+      {
+        "case": "manifest_expects_runtime_cache",
+        "command": [
+          "/opt/codex/runtimes/codex-primary-runtime/dependencies/python/bin/python",
+          "-B",
+          "/workspace/n2s-cloud/continuation/validation-manifest-correction-01/export-checks/clean-export/verify_package.py"
+        ],
+        "returncode": 1,
+        "expected_success": false,
+        "asserted_log_contains": "Delivery manifest expects runtime cache",
+        "log": "manifest_expects_runtime_cache.log"
+      },
+      {
+        "case": "symlink_evidence",
+        "command": [
+          "/opt/codex/runtimes/codex-primary-runtime/dependencies/python/bin/python",
+          "-B",
+          "/workspace/n2s-cloud/continuation/validation-manifest-correction-01/export-checks/clean-export/verify_package.py"
+        ],
+        "returncode": 1,
+        "expected_success": false,
+        "asserted_log_contains": "Symlink delivery path",
+        "log": "symlink_evidence.log"
+      },
+      {
+        "case": "restored_export",
+        "command": [
+          "/opt/codex/runtimes/codex-primary-runtime/dependencies/python/bin/python",
+          "-B",
+          "/workspace/n2s-cloud/continuation/validation-manifest-correction-01/export-checks/clean-export/verify_package.py"
+        ],
+        "returncode": 0,
+        "expected_success": true,
+        "asserted_log_contains": null,
+        "log": "restored_export.log"
+      }
+    ],
+    "all_expected_outcomes_observed": true,
+    "export_manifest_note": "These copied logs bind the actual pre-documentation export. A final fully documented clean export is separately rechecked in the external delivery correction receipt."
+  },
+  "preservation": {
+    "original_archives_sha256": {
+      "hierarchy_controls_and_contracts.tar.gz": "434eec647e8084956a26c5ac46bc9d3becd8624f9fe3ad4fd1f174b48ead5a57",
+      "bounded_native_source_evidence.tar.gz": "81166f93486af85c44bd77907d1313e119dc18da341632613a855c094c7cdb3d",
+      "post05_caption_followup.tar.gz": "80cd0f961c80bd445baa97c04dd02694f142ad2fd731db711ee9e360c17b82ec"
+    },
+    "unchanged_old_delivery_files_excluding_declared_code_docs_manifest_changes": [
+      "ARCHIVES.json",
+      "FINAL_PRESENTATION_STAGE.json",
+      "MEMBERS.json",
+      "POST05_SOURCE_BOUNDARY.json",
+      "REPLAY_PLAN.json",
+      "SECRET_SCAN.json",
+      "SOURCE_SELECTION.json",
+      "bounded_native_source_evidence.tar.gz",
+      "capture/verify_round3b.sh",
+      "continuation/final-regression-03/INTERRUPTED.json",
+      "continuation/final-regression-03/START_SNAPSHOT.json",
+      "continuation/final-regression-03/core/acceptance.log",
+      "continuation/final-regression-03/core-process.log",
+      "continuation/final-regression-04/FINAL.json",
+      "continuation/final-regression-04/INDEPENDENT_NEGATIVE_RAIL_EVIDENCE.json",
+      "continuation/final-regression-04/INDEPENDENT_PORT_WRAPPER_REVIEW.json",
+      "continuation/final-regression-04/STAGES.json",
+      "continuation/final-regression-04/START_SNAPSHOT.json",
+      "continuation/final-regression-04/core/acceptance.log",
+      "continuation/final-regression-04/core/acceptance.xml",
+      "continuation/final-regression-04/core-collection.log",
+      "continuation/final-regression-04/core-process.log",
+      "continuation/final-regression-04/extended-process.log",
+      "continuation/final-regression-04/extended.xml",
+      "continuation/final-regression-04/independent-negative-rail.xml",
+      "continuation/final-regression-04/negative-rail-focused.log",
+      "continuation/final-regression-04/negative-rail-focused.xml",
+      "continuation/final-regression-04/port-wrapper-current.log",
+      "continuation/final-regression-04/port-wrapper-current.xml",
+      "continuation/final-regression-04/required-axis-fixtures.log",
+      "continuation/final-regression-04/required-axis-fixtures.xml",
+      "continuation/final-regression-05/FINAL.json",
+      "continuation/final-regression-05/STAGES.json",
+      "continuation/final-regression-05/START_SNAPSHOT.json",
+      "continuation/final-regression-05/core/acceptance.log",
+      "continuation/final-regression-05/core/acceptance.xml",
+      "continuation/final-regression-05/core-process.log",
+      "continuation/final-regression-05/extended-process.log",
+      "continuation/final-regression-05/extended.xml",
+      "continuation/run-final-regression.py",
+      "continuation/startup-final-check-02.log",
+      "continuation/unified-regression-02/FAILURE_INVENTORY.json",
+      "continuation/unified-regression-02/START_SNAPSHOT.json",
+      "continuation/unified-regression-02/all.log",
+      "continuation/unified-regression-02/all.xml",
+      "dispositions/FINAL_SOURCE_PRESERVATION.json",
+      "dispositions/INDEPENDENT_NEGATIVE_RAIL_EVIDENCE.json",
+      "dispositions/INDEPENDENT_PORT_WRAPPER_REVIEW.json",
+      "dispositions/REGRESSION04_DISPOSITION.json",
+      "final_presentation/CAPTION_PRESENTATION_DELTA.json",
+      "final_presentation/FINAL_PRESENTATION_DELTA.json",
+      "final_presentation/FINAL_STATUS_NOTES_RECEIPT.json",
+      "final_presentation/NOTES_COMPACTION_RECEIPT.json",
+      "final_presentation/PACKAGING_CHECK.json",
+      "final_presentation/PDF_EXPORT_LINEAGE.json",
+      "final_presentation/POST05_CAPTION_INDEPENDENT_REVIEW.json",
+      "final_presentation/POST05_CAPTION_INDEPENDENT_REVIEW.md",
+      "final_presentation/evidence/independent_visual_review_001_045.json",
+      "final_presentation/evidence/independent_visual_review_001_045.md",
+      "final_presentation/evidence/independent_visual_review_001_045_final_binding.json",
+      "final_presentation/evidence/independent_visual_review_046_090.initial.json",
+      "final_presentation/evidence/independent_visual_review_046_090.initial.md",
+      "final_presentation/evidence/independent_visual_review_046_090.json",
+      "final_presentation/evidence/independent_visual_review_046_090.md",
+      "final_presentation/evidence/independent_visual_review_091_134.json",
+      "final_presentation/evidence/independent_visual_review_091_134.md",
+      "final_presentation/evidence/presentation-before-final/independent_visual_review_001_045.original-133.json",
+      "final_presentation/evidence/presentation-before-final/independent_visual_review_001_045.original-133.md",
+      "hierarchy_controls_and_contracts.tar.gz",
+      "package_evidence.py",
+      "post05_caption_followup.tar.gz",
+      "prior_to_final_presentation/INDEX.json",
+      "prior_to_final_presentation/README.md",
+      "prior_to_final_presentation/SECRET_SCAN.json",
+      "prior_to_final_presentation/SHA256SUMS.json",
+      "prior_to_final_presentation/SOURCE_SELECTION.json",
+      "replay_commands.py"
+    ],
+    "raw_selected_capture_bytes_modified": false,
+    "original_circuit_artifact_bytes_modified": false,
+    "framework_engine_or_figures_modified": false,
+    "broad_test_or_simulation_campaign_run": false
+  },
+  "source_files": {
+    "delivery_manifest.py": "1462b0bddcf6ea4a489e92efb3e05ed76bb703ff06dbfb89abe5e50349b1b8e7",
+    "verify_package.py": "fb57e451c641951262e4792c42e5ea285ea3dae5de6faf415ea81ea552d40997",
+    "finalize_evidence.py": "09ee0437560052d9bd5ec2bebff51ac606e86b69d31897173658dfa567d703c1",
+    "append_presentation.py": "3f6c45b096030e87339b7a97025e76be7d5aae0ef86a3d170b950094ac45ca54",
+    "test_delivery_manifest.py": "1b9361da7acdeee6e4bea27924312f2215b958b2ca57d819cf605807f8552a81"
+  },
+  "external_audit_directory": "/workspace/n2s-cloud/continuation/validation-manifest-correction-01",
+  "acceptance_class": "Executor Type-A bounded checks; parent review requested, not independent semantic acceptance"
+}

@@ -1,6 +1,7 @@
 """Append final presentation receipts; verify existing artifacts, never execute them."""
 from pathlib import Path
 import hashlib, json, shutil, zipfile, re, importlib.util
+from delivery_manifest import verify_manifest, write_manifest
 R=Path('/workspace/Netlist2Schematic/results/align_review_20261104')
 D=R.parent/'continuation_validation_20261104'
 def sha(b):return hashlib.sha256(b).hexdigest()
@@ -15,9 +16,7 @@ files+=list(extra_sources)
 source_path=lambda n:extra_sources.get(n,R/n)
 expected={'ALIGN_55_Review.pdf':'039290024b07d4fcf0337509a93d379cf6adf70edee2b083f8434eacc85414f9','ALIGN_55_Review.pptx':'6131bb965a131657c61d7a892ab1f02e912cf0b6400560dda4da40117897c27a'}
 for n,h in expected.items():assert sha((R/n).read_bytes())==h,n
-before=load(D/'SHA256SUMS.json')
-for row in before['files']:
- p=D/row['path'];assert p.is_file() and not p.is_symlink();b=p.read_bytes();assert len(b)==row['bytes'] and sha(b)==row['sha256'],p
+before=verify_manifest(D)
 receipt_data={n:source_path(n).read_bytes() for n in files}
 assert all(not source_path(n).is_symlink() for n in files)
 spec=importlib.util.spec_from_file_location('pack',D/'package_evidence.py');mod=importlib.util.module_from_spec(spec);spec.loader.exec_module(mod)
@@ -70,10 +69,5 @@ with (D/'README.md').open('a') as f:f.write('''\n## Final presentation stage\n\n
 
 Only receipts are appended: no PNG/PDF/PPT duplication, no framework changes, and no new native/numerical campaign. This stage does not relabel Final05 as a later broad regression. [Prior metadata](prior_to_final_presentation/INDEX.json) and its checksum manifest preserve the base package lineage. The existing three evidence archives remain byte-identical. `append_presentation.py` preserves the exact append/verification command; it is one-shot and requires the original presentation files and no existing appended stage.\n''')
 shutil.copyfile(Path(__file__),D/'append_presentation.py')
-manifest={'scope':before['scope'],'files':[]}
-for p in sorted(D.rglob('*')):
- if p.is_symlink():raise ValueError('Symlink in delivery')
- if p.is_file() and p!=D/'SHA256SUMS.json':
-  data=p.read_bytes();manifest['files'].append({'path':str(p.relative_to(D)),'bytes':len(data),'sha256':sha(data)})
-dump(D/'SHA256SUMS.json',manifest)
+manifest=write_manifest(D)
 print(json.dumps({'added_receipts':len(added),'receipt_bytes':sum(x['bytes'] for x in added),'delivery_files':len(manifest['files'])+1,'total_bytes':sum(x['bytes'] for x in manifest['files'])+(D/'SHA256SUMS.json').stat().st_size,'index_sha256':sha((D/'INDEX.json').read_bytes()),'manifest_sha256':sha((D/'SHA256SUMS.json').read_bytes())},indent=2))

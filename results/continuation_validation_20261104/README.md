@@ -36,7 +36,7 @@ The latest owner alias receipt and precise ASAP7 note are also durable at `../..
 From this directory, verify all delivery files and all archive members without executing their contents:
 
 ```bash
-python verify_package.py
+python -B verify_package.py
 ```
 
 `SECRET_SCAN.json` records zero unresolved sensitive-field findings. Two fixed-hash matches were manually reviewed as nonsecrets: parent-authorization prose and an archived source-code `Bearer ` prefix plus a variable, without any key value. No environment dump, credential file or response cache is included. This is a bounded content review of the selected payload, not a claim about excluded external directories.
@@ -61,3 +61,23 @@ All three reviews report zero blocking findings, with their stated overview read
 The [latest caption review](final_presentation/POST05_CAPTION_INDEPENDENT_REVIEW.json) adds an actual final108 pixel binding. Its earlier receipt remains unchanged in the post05 archive, whose hash INDEX.post05 continues to record; this loose followup is a separate later snapshot.
 
 Only receipts are appended: no PNG/PDF/PPT duplication, no framework changes, and no new native/numerical campaign. This stage does not relabel Final05 as a later broad regression. [Prior metadata](prior_to_final_presentation/INDEX.json) and its checksum manifest preserve the base package lineage. The existing three evidence archives remain byte-identical. `append_presentation.py` preserves the exact append/verification command; it is one-shot and requires the original presentation files and no existing appended stage.
+
+## Portable checksum-manifest correction
+
+The original published checksum/index and observed clean-checkout failure are preserved in [integrity_correction_20261104](integrity_correction_20261104/README.md). Its top manifest incorrectly required an ignored Python bytecode cache. The current manifest uses [delivery_manifest.py](delivery_manifest.py) for an exact regular-file inventory. Only the top self-manifest and explicit runtime caches (`__pycache__`, `.pytest_cache`, `.mypy_cache`, `.ruff_cache`, `.pyc`, `.pyo`) are excluded. Nested historical `SHA256SUMS.json` files remain hashed evidence. Any symlink/nonregular node, missing/unlisted actual evidence, tampered bytes, duplicate inventory path or current-manifest expectation for a runtime cache fails verification. Benign runtime caches may be present without becoming evidence.
+
+For checks that execute no framework/EDA work:
+
+```bash
+python -B results/continuation_validation_20261104/verify_package.py
+python -B results/continuation_validation_20261104/test_delivery_manifest.py
+```
+
+Both [finalize_evidence.py](finalize_evidence.py) and the durable [append_presentation.py](append_presentation.py) use the same package-local helper; the finalizer also copies the package-local verifier/helper into its stage. Their historical one-shot inputs and destination requirements still apply. When deliberately producing a reviewed updated delivery, regenerate its manifest with:
+
+```bash
+python -B results/continuation_validation_20261104/delivery_manifest.py --write
+python -B results/continuation_validation_20261104/verify_package.py
+```
+
+Regeneration records current bytes; it does not independently authenticate changed evidence. Preserve and review the previous manifest before using `--write`. The original three evidence archives and all selected actual raw/native/circuit artifacts are unchanged by this correction. The existing historical test totals are not new acceptance results.

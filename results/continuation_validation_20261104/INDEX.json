@@ -122,7 +122,9 @@
     "secret_review": "SECRET_SCAN.json",
     "archive_limit_bytes": 100000000,
     "symlinks_dereferenced": false,
-    "raw_selected_capture_bytes_modified": false
+    "raw_selected_capture_bytes_modified": false,
+    "delivery_manifest_contract": "Exact regular-file set and sizes/SHA; explicit runtime caches excluded; links/nonregular nodes rejected; root self only excluded",
+    "manifest_helper": "delivery_manifest.py"
   },
   "limits": [
     "Whole final49, PDK/model and NSX artifact packages are linked by their own repository receipts, not duplicated here.",
@@ -159,5 +161,12 @@
     "numeric_or_native_campaign_added": false,
     "images_pdf_ppt_duplicated": false,
     "prior_metadata": "prior_to_final_presentation"
+  },
+  "integrity_correction": {
+    "record": "integrity_correction_20261104/CORRECTION.json",
+    "history": "integrity_correction_20261104/published",
+    "published_failure": "integrity_correction_20261104/published_failure.log",
+    "scope": "Portable delivery inventory correction only; original archives/circuit/raw evidence and historical validation counts unchanged",
+    "root_review": "requested after executor checks"
   }
 }

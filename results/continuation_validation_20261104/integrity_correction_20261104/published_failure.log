@@ -1,0 +1,11 @@
+$ python -B results/continuation_validation_20261104/verify_package.py
+Traceback (most recent call last):
+  File "/workspace/Netlist2Schematic/results/continuation_validation_20261104/verify_package.py", line 43, in <module>
+    if __name__=='__main__':main()
+                            ^^^^^^
+  File "/workspace/Netlist2Schematic/results/continuation_validation_20261104/verify_package.py", line 18, in main
+    if path.is_symlink() or not path.is_file():raise ValueError('Missing/nonregular delivery file: '+str(relative))
+                                               ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+ValueError: Missing/nonregular delivery file: __pycache__/package_evidence.cpython-312.pyc
+
+returncode=1

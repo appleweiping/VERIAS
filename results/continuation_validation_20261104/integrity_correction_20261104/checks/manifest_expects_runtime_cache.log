@@ -1,0 +1,13 @@
+$ /opt/codex/runtimes/codex-primary-runtime/dependencies/python/bin/python -B /workspace/n2s-cloud/continuation/validation-manifest-correction-01/export-checks/clean-export/verify_package.py
+Traceback (most recent call last):
+  File "/workspace/n2s-cloud/continuation/validation-manifest-correction-01/export-checks/clean-export/verify_package.py", line 37, in <module>
+    if __name__=='__main__':main()
+                            ^^^^^^
+  File "/workspace/n2s-cloud/continuation/validation-manifest-correction-01/export-checks/clean-export/verify_package.py", line 14, in main
+    manifest=verify_manifest(root)
+             ^^^^^^^^^^^^^^^^^^^^^
+  File "/workspace/n2s-cloud/continuation/validation-manifest-correction-01/export-checks/clean-export/delivery_manifest.py", line 94, in verify_manifest
+    raise ValueError('Delivery manifest expects runtime cache: ' + relative)
+ValueError: Delivery manifest expects runtime cache: __pycache__/benign.cpython-312.pyc
+
+returncode=1

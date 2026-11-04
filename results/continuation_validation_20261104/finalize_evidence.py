@@ -6,6 +6,7 @@ import json
 import shutil
 import subprocess
 import sys
+from delivery_manifest import write_manifest
 
 BASE=Path('/workspace/n2s-cloud/continuation')
 REPO=Path('/workspace/Netlist2Schematic')
@@ -23,7 +24,10 @@ def main():
     review=REPO/'refine-logs/continuation-20261104/POST05_CAPTION_INDEPENDENT_REVIEW.json'
     if not review.is_file():raise RuntimeError('Post05 independent receipt not yet available')
     shutil.copyfile(BASE/'validation_package_replay.py',stage/'replay_commands.py')
-    shutil.copyfile(BASE/'validation_package_verify.py',stage/'verify_package.py')
+    helper_root=Path(__file__).parent
+    for name in ('verify_package.py','delivery_manifest.py'):
+        source=helper_root/name
+        if source.resolve()!=(stage/name).resolve():shutil.copyfile(source,stage/name)
     shutil.copyfile(__file__,stage/'finalize_evidence.py')
     archives=json.loads((stage/'ARCHIVES.json').read_text())['archives']
     members=json.loads((stage/'MEMBERS.json').read_text())['files']
@@ -131,10 +135,7 @@ Add `--execute` to run into that new, nonexisting output directory. `--require-r
     plan=subprocess.run([sys.executable,str(stage/'replay_commands.py'),'--repo',str(REPO),
                          '--out','/tmp/n2s-validation-plan-only'],capture_output=True,text=True,check=True)
     (stage/'REPLAY_PLAN.json').write_text(plan.stdout)
-    manifest={'scope':'Every delivered regular file except this checksum manifest itself',
-              'files':[{'path':str(p.relative_to(stage)),'bytes':p.stat().st_size,'sha256':sha(p)}
-                       for p in sorted(stage.rglob('*')) if p.is_file() and p.name!='SHA256SUMS.json']}
-    (stage/'SHA256SUMS.json').write_text(json.dumps(manifest,indent=2)+'\n')
+    manifest=write_manifest(stage)
     verified=subprocess.run([sys.executable,str(stage/'verify_package.py')],capture_output=True,text=True,check=True)
     print(verified.stdout)
     shutil.copytree(stage,a.dest)

@@ -1,0 +1,93 @@
+{
+  "scope": "Actual portable validation-package copy; no original evidence/raw archive bytes mutated",
+  "package": "/workspace/Netlist2Schematic/results/continuation_validation_20261104",
+  "export": "/workspace/n2s-cloud/continuation/validation-manifest-correction-01/export-checks/clean-export",
+  "manifest_sha256": "8ead0d2668bb57fe14594c2478eb735d747eb150667698b406751916f7cabfa0",
+  "cases": [
+    {
+      "case": "clean_export",
+      "command": [
+        "/opt/codex/runtimes/codex-primary-runtime/dependencies/python/bin/python",
+        "-B",
+        "/workspace/n2s-cloud/continuation/validation-manifest-correction-01/export-checks/clean-export/verify_package.py"
+      ],
+      "returncode": 0,
+      "expected_success": true,
+      "asserted_log_contains": null,
+      "log": "clean_export.log"
+    },
+    {
+      "case": "benign_runtime_cache",
+      "command": [
+        "/opt/codex/runtimes/codex-primary-runtime/dependencies/python/bin/python",
+        "-B",
+        "/workspace/n2s-cloud/continuation/validation-manifest-correction-01/export-checks/clean-export/verify_package.py"
+      ],
+      "returncode": 0,
+      "expected_success": true,
+      "asserted_log_contains": null,
+      "log": "benign_runtime_cache.log"
+    },
+    {
+      "case": "unlisted_actual_evidence",
+      "command": [
+        "/opt/codex/runtimes/codex-primary-runtime/dependencies/python/bin/python",
+        "-B",
+        "/workspace/n2s-cloud/continuation/validation-manifest-correction-01/export-checks/clean-export/verify_package.py"
+      ],
+      "returncode": 1,
+      "expected_success": false,
+      "asserted_log_contains": "unlisted-actual-evidence.json",
+      "log": "unlisted_actual_evidence.log"
+    },
+    {
+      "case": "tampered_actual_evidence",
+      "command": [
+        "/opt/codex/runtimes/codex-primary-runtime/dependencies/python/bin/python",
+        "-B",
+        "/workspace/n2s-cloud/continuation/validation-manifest-correction-01/export-checks/clean-export/verify_package.py"
+      ],
+      "returncode": 1,
+      "expected_success": false,
+      "asserted_log_contains": "Delivery hash mismatch: continuation/final-regression-05/FINAL.json",
+      "log": "tampered_actual_evidence.log"
+    },
+    {
+      "case": "manifest_expects_runtime_cache",
+      "command": [
+        "/opt/codex/runtimes/codex-primary-runtime/dependencies/python/bin/python",
+        "-B",
+        "/workspace/n2s-cloud/continuation/validation-manifest-correction-01/export-checks/clean-export/verify_package.py"
+      ],
+      "returncode": 1,
+      "expected_success": false,
+      "asserted_log_contains": "Delivery manifest expects runtime cache",
+      "log": "manifest_expects_runtime_cache.log"
+    },
+    {
+      "case": "symlink_evidence",
+      "command": [
+        "/opt/codex/runtimes/codex-primary-runtime/dependencies/python/bin/python",
+        "-B",
+        "/workspace/n2s-cloud/continuation/validation-manifest-correction-01/export-checks/clean-export/verify_package.py"
+      ],
+      "returncode": 1,
+      "expected_success": false,
+      "asserted_log_contains": "Symlink delivery path",
+      "log": "symlink_evidence.log"
+    },
+    {
+      "case": "restored_export",
+      "command": [
+        "/opt/codex/runtimes/codex-primary-runtime/dependencies/python/bin/python",
+        "-B",
+        "/workspace/n2s-cloud/continuation/validation-manifest-correction-01/export-checks/clean-export/verify_package.py"
+      ],
+      "returncode": 0,
+      "expected_success": true,
+      "asserted_log_contains": null,
+      "log": "restored_export.log"
+    }
+  ],
+  "all_expected_outcomes_observed": true
+}

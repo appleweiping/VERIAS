@@ -61,12 +61,22 @@
       "manifest_sha256": "fe0047ed965671ecc7e625a01a91e22430550e6df26f3ac13ddf3e49be1fb929",
       "review_receipt_hashes_checked": 3
     },
-    "continuation_validation_final": {
+    "continuation_validation_57dad6c0_workspace_check": {
       "delivery_files_checked": 83,
       "archive_members_checked": 2047,
       "archives_checked": 3,
       "result": "passed",
-      "manifest_sha256": "c34e2457c5d85cc4dc25341ebdaf10a7b4bf44173be47c921eca623aa5786771"
+      "manifest_sha256": "c34e2457c5d85cc4dc25341ebdaf10a7b4bf44173be47c921eca623aa5786771",
+      "publication_issue": "Workspace verification included an ignored Python cache; published57dad6c0 clean checkout therefore failed. Superseded by the independent clean Git export check below."
+    },
+    "continuation_validation_cache_correction": {
+      "delivery_files_checked": 102,
+      "archive_members_checked": 2047,
+      "archives_checked": 3,
+      "result": "passed on actual staged Git export without caches",
+      "manifest_sha256": "5ab5d7d3ca9b6dc2333e05d294914c9f35d8df78f6bc01946578402d1859e852",
+      "root_review": "PACKAGE_INTEGRITY_ROOT_REVIEW.json",
+      "raw_archives_unchanged": true
     }
   },
   "publication_preflight": {

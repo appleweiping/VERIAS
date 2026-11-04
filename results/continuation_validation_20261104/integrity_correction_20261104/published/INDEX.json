@@ -1,0 +1,163 @@
+{
+  "schema": "n2s.continuation-validation.v1",
+  "scope": "Selected current-contract validation plus preserved historical failures and bounded actual-file witnesses",
+  "whole_historical_suite_green_claim": false,
+  "final05": {
+    "raw": "continuation/final-regression-05/FINAL.json",
+    "start_snapshot": "continuation/final-regression-05/START_SNAPSHOT.json",
+    "commands": "continuation/final-regression-05/STAGES.json",
+    "source_changes_during_run": {},
+    "same_recorded_python_snapshot": true,
+    "core": {
+      "passed": 999,
+      "skipped": 7,
+      "xpassed": 1,
+      "returncode": 0
+    },
+    "extended": {
+      "passed": 1569,
+      "skipped": 30,
+      "returncode": 0
+    },
+    "note": "Stages overlap in scope; do not add them as a unique-test total. Snapshot covers Python files in src/probe/scripts/tests."
+  },
+  "historical": {
+    "unified02": {
+      "path": "continuation/unified-regression-02",
+      "passed": 2199,
+      "failed": 142,
+      "errors": 2,
+      "skipped": 69,
+      "xpassed": 1,
+      "status": "failed"
+    },
+    "final03": {
+      "path": "continuation/final-regression-03/INTERRUPTED.json",
+      "status": "intentionally_interrupted_not_acceptance"
+    },
+    "final04": {
+      "path": "continuation/final-regression-04/FINAL.json",
+      "status": "review_required",
+      "core": {
+        "passed": 998,
+        "failed": 1,
+        "skipped": 7,
+        "xpassed": 1
+      },
+      "extended": {
+        "passed": 1560,
+        "failed": 6,
+        "skipped": 30
+      },
+      "recorded_python_snapshot_changed": true,
+      "original_disposition": "dispositions/REGRESSION04_DISPOSITION.json",
+      "later_alias_closure": "bounded_native_source_evidence.tar.gz: continuation/native-authorized-alias-delivery-01/RECEIPT.json",
+      "note": "The raw04 disposition still says alias repair pending at that time; final05 and the later alias receipts close it without rewriting raw04."
+    }
+  },
+  "post05": {
+    "source_boundary": "POST05_SOURCE_BOUNDARY.json",
+    "source_changes_since05": {
+      "src/n2s/realize.py": {
+        "recorded05": "ea925051fd162a1334731259f3898285ef3d37cfa2009bb78319395ff241dda7",
+        "post05": "0b868a30ae175e06fa399f2f61bba3aa65574afd16e708d0c31d9fc60e4e319b"
+      },
+      "tests/round7/test_ota_pin_caption_clearance.py": {
+        "recorded05": null,
+        "post05": "cf8edac61e0005e2c9057da84c82581b4262abbaa20c5fea3cfa2145f797f9ee"
+      }
+    },
+    "scope": "Separate caption-only producer/derived-artifact validation; broad05 is not relabeled as run on this later code",
+    "targeted_passed": 64,
+    "targeted_skipped": 0,
+    "actual_pages": 14,
+    "actual_native_devices": 76,
+    "actual_ordered_roles": 254,
+    "independent_targeted_passed": 8,
+    "independent_targeted_skipped": 0,
+    "pins_wires_body_attributes_unchanged": true,
+    "rerouting": false,
+    "numeric_campaign_added": false,
+    "archive": "post05_caption_followup.tar.gz",
+    "independent_review_sha256": "8edbd23f177c8494ed890917f310a6b7f7b43e92bf0e707090e10849f7e13a79",
+    "review_scope": "Independent agent / same-family provisional; see the preserved actual receipt"
+  },
+  "startup": "continuation/startup-final-check-02.log",
+  "original_preservation": "dispositions/FINAL_SOURCE_PRESERVATION.json",
+  "archives": [
+    {
+      "path": "bounded_native_source_evidence.tar.gz",
+      "bytes": 456230,
+      "sha256": "81166f93486af85c44bd77907d1313e119dc18da341632613a855c094c7cdb3d",
+      "files": 962,
+      "uncompressed_bytes": 4241364,
+      "verification": "Every member reopened/hash checked; regular files only; no links/absolute/parent paths"
+    },
+    {
+      "path": "hierarchy_controls_and_contracts.tar.gz",
+      "bytes": 2602637,
+      "sha256": "434eec647e8084956a26c5ac46bc9d3becd8624f9fe3ad4fd1f174b48ead5a57",
+      "files": 970,
+      "uncompressed_bytes": 20079466,
+      "verification": "Every member reopened/hash checked; regular files only; no links/absolute/parent paths"
+    },
+    {
+      "path": "post05_caption_followup.tar.gz",
+      "bytes": 376257,
+      "sha256": "80cd0f961c80bd445baa97c04dd02694f142ad2fd731db711ee9e360c17b82ec",
+      "files": 115,
+      "uncompressed_bytes": 3210230,
+      "verification": "Every member reopened/hash checked; regular files only; no links/absolute/parent paths"
+    }
+  ],
+  "selected_payload": {
+    "files": 2107,
+    "uncompressed_bytes": 30054574,
+    "archive_members": 2047
+  },
+  "integrity": {
+    "member_manifest": "MEMBERS.json",
+    "explicit_selection_and_exclusions": "SOURCE_SELECTION.json",
+    "delivery_hashes": "SHA256SUMS.json",
+    "secret_review": "SECRET_SCAN.json",
+    "archive_limit_bytes": 100000000,
+    "symlinks_dereferenced": false,
+    "raw_selected_capture_bytes_modified": false
+  },
+  "limits": [
+    "Whole final49, PDK/model and NSX artifact packages are linked by their own repository receipts, not duplicated here.",
+    "Absolute capture paths remain provenance; MEMBERS maps the selected original paths to portable payload members.",
+    "Some referenced external files and omitted raster views are intentionally not copied; exact omissions/selection are listed.",
+    "This is evidence packaging, not a new test/model/layout campaign or a new original-PDK readiness claim."
+  ],
+  "final_presentation": {
+    "receipt": "FINAL_PRESENTATION_STAGE.json",
+    "receipts_directory": "final_presentation",
+    "pages": 134,
+    "final_artifact_sha256": {
+      "ALIGN_55_Review.pdf": "039290024b07d4fcf0337509a93d379cf6adf70edee2b083f8434eacc85414f9",
+      "ALIGN_55_Review.pptx": "6131bb965a131657c61d7a892ab1f02e912cf0b6400560dda4da40117897c27a"
+    },
+    "actual_png_hashes_verified": 134,
+    "independent_visual_ranges": [
+      [
+        1,
+        45
+      ],
+      [
+        46,
+        90
+      ],
+      [
+        91,
+        134
+      ]
+    ],
+    "blocking_findings": 0,
+    "same_family_provisional": true,
+    "broad05_not_rerun": true,
+    "numeric_or_native_campaign_added": false,
+    "images_pdf_ppt_duplicated": false,
+    "prior_metadata": "prior_to_final_presentation"
+  }
+}

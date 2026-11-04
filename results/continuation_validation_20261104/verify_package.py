@@ -3,6 +3,7 @@ from pathlib import Path
 import hashlib
 import json
 import tarfile
+from delivery_manifest import verify_manifest
 
 
 def sha(data):return hashlib.sha256(data).hexdigest()
@@ -10,14 +11,7 @@ def sha(data):return hashlib.sha256(data).hexdigest()
 
 def main():
     root=Path(__file__).resolve().parent
-    manifest=json.loads((root/'SHA256SUMS.json').read_text())
-    for row in manifest['files']:
-        relative=Path(row['path'])
-        if relative.is_absolute() or '..' in relative.parts:raise ValueError('Unsafe delivery path')
-        path=root/relative
-        if path.is_symlink() or not path.is_file():raise ValueError('Missing/nonregular delivery file: '+str(relative))
-        data=path.read_bytes()
-        if len(data)!=row['bytes'] or sha(data)!=row['sha256']:raise ValueError('Delivery hash mismatch: '+str(relative))
+    manifest=verify_manifest(root)
     rows=json.loads((root/'MEMBERS.json').read_text())['files']
     for row in rows:
         if row['group']=='loose':
