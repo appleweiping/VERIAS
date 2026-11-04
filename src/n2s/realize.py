@@ -553,6 +553,32 @@ def realize(c: Circuit, pl: Placement, st: Structures, label_nets=(), port_nets=
             continue
         add_port(net)
 
+    # A one-pin internal source net still needs a visible named stub. Without a second
+    # terminal the router emits no edge, leaving the device pin unattached in saved geometry.
+    # Explicit ports/rails keep their own representation; requested label cuts handle themselves.
+    if cfg.profile == "r3":
+        boundary_nets = set(c.ports or ()) | {p.name for p in (c.interface.ports or ())}
+        # port_nets=set() intentionally suppresses boundary names; those pins do not
+        # become internal merely because the caller requested an anonymous drawing.
+        if cfg.port_policy == "interface":
+            boundary_nets.update(_interface_ports(c)[0])
+        else:
+            boundary_nets.update(n for n in c.nets() if classify_port(n) in ("in", "out", "bias", "clk"))
+        for net in sorted(c.nets()):
+            ts = terms.get(k_net(net), ())
+            if (rs.is_rail(net) or net in port_nets or net in boundary_nets or net in label_nets
+                    or len(ts) != 1):
+                continue
+            terminal = ts[0]
+            if terminal.owner[0] != "pin" or not terminal.owner[1].startswith("dev_"):
+                continue
+            lab = _place_label(sch, terminal, net, blocked, avoid(net))
+            if lab is None:
+                sch.meta.setdefault("singleton_unresolved", []).append(net)
+                continue
+            ts.append(label_terminal(lab, terminal, k_net(net)))
+            sch.meta.setdefault("singleton_named_nets", []).append(net)
+
     # nets requested as labels: each pin gets its own label -- all-or-nothing, otherwise the
     # net stays a routed wire (a pin without its label would silently drop out of the net)
     for net in sorted(label_nets):
@@ -1034,6 +1060,17 @@ def _stub_free(t: Terminal, dist, avoid):
     return all((t.cell[0] + ex * k, t.cell[1] + ey * k) not in avoid for k in range(1, dist // G + 1))
 
 
+def _rail_pin_escape_clear(inst, label_box, terminal):
+    """Candidate glyph/text must leave the original pin's first routing step accessible."""
+    occupied = set()
+    _block_inst(inst, occupied)
+    if label_box:
+        _block_box(label_box, occupied)
+    occupied.discard(_cell(inst.pin_xy("t")))  # _commit_rail leaves its actual terminal open too.
+    ex, ey = DIRS[terminal.escape]
+    return (terminal.cell[0] + ex, terminal.cell[1] + ey) not in occupied
+
+
 def _place_rail(sch, t: Terminal, sym: Symbol, net, nid, blocked, rails, avoid, ring=True, named=False, text=None,
                 stub=True):
     """Local rail glyph for terminal t. text=None: the round-2 text rule; else the railspec text (may be '').
@@ -1056,7 +1093,8 @@ def _place_rail(sch, t: Terminal, sym: Symbol, net, nid, blocked, rails, avoid, 
         box = (x0, y0, x0 + sym.w, y0 + sym.h)
         lb = _label_box(inst)
         if (not _free(box, avoid) or (lb and not _free(lb, avoid)) or not _stub_free(t, dist, avoid)
-                or (sch.meta.get("profile") == "r3" and not _rail_text_clear(inst, sch))):
+                or (sch.meta.get("profile") == "r3"
+                    and (not _rail_text_clear(inst, sch) or not _rail_pin_escape_clear(inst, lb, t)))):
             continue
         return _commit_rail(sch, inst, lb, blocked, net, nid, sym)
     if not ring:
@@ -1078,7 +1116,8 @@ def _place_rail(sch, t: Terminal, sym: Symbol, net, nid, blocked, rails, avoid, 
             lb = _label_box(inst)
             acc = (sx // G + ax, sy // G + ay)
             if (_free(box, avoid) and (not lb or _free(lb, avoid)) and acc not in avoid
-                    and (sch.meta.get("profile") != "r3" or _rail_text_clear(inst, sch))):
+                    and (sch.meta.get("profile") != "r3"
+                         or (_rail_text_clear(inst, sch) and _rail_pin_escape_clear(inst, lb, t)))):
                 return _commit_rail(sch, inst, lb, blocked, net, nid, sym)
     return None
 

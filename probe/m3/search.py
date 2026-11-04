@@ -14,7 +14,7 @@ from dataclasses import dataclass, field, replace
 
 from . import hierarchy as H
 from .config import BONUS_R2, ProbeConfig
-from .drawing import agree, centres, draw, measure, needs_mirror, normalize, tau_designer
+from .drawing import PROVENANCE_FIELDS, agree, centres, draw, measure, needs_mirror, normalize, tau_designer
 from .labels import crossing_nets
 from .place import (apply_move, block_moves, device_moves, make_flat_state, make_state, placement, placement_hash,
                     proxy_score)
@@ -594,6 +594,7 @@ def _brief(ctx, ch, sch, tie, mirrored):
     out = {k: m[k] for k in ("J", "Jp", "X", "Lw", "B", "K", "S", "verified", "rung", "draw_hash")}
     out.update(arr_source=(ch.state.arr.source if ch.state.arr is not None else "flat"), pl_hash=ch.ev.ph,
                labels=sorted(ch.labels), tie_fired=tie.get("tie_fired"), dir_mirrored=mirrored)
+    out.update({key: m[key] for key in PROVENANCE_FIELDS if key in m})
     if ctx.ref is not None:
         out["tau_x"], out["tau_y"], out["tau"] = tau_designer(sch, ctx.ref)
     return out
@@ -620,6 +621,7 @@ def _row(ctx, cfg, pool, ch, sch, method, mix, arm, tie, mirrored, norm_ok):
                pairs_hard_hash=ch.state.pairs.hard_hash(), pairs_soft_hash=ch.state.pairs.soft_hash(),
                n_soft_edits=ch.state.pairs.n_soft_edits, t_first_verified=pool.t_first_verified,
                constructive_leaves=sum(1 for lf in ch.state.leaves.values() if lf.status == "CONSTRUCTIVE"))
+    row.update({key: m[key] for key in PROVENANCE_FIELDS if key in m})
     if ctx.ref is not None:
         row["tau_x"], row["tau_y"], row["tau"] = tau_designer(sch, ctx.ref)
     return row

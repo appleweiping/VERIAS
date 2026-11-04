@@ -17,6 +17,9 @@ import hashlib
 import math
 
 PITCH_LADDER = [(160, 140), (200, 170), (240, 200), (300, 240)]
+PROVENANCE_FIELDS = ("requested_label_nets", "realization_label_nets", "singleton_named_nets",
+                     "readback_emitted_label_counts", "realization_attempts",
+                     "selected_realization_attempt", "fallback_kind")
 
 
 @contextlib.contextmanager
@@ -62,7 +65,34 @@ def draw(ctx, pl, labels=frozenset(), cfg=None):
     as labels; cfg.rung0 (M14 ablation) stops after rung 0; cfg.rrr_iters sets the negotiated RRR iterations."""
     from n2s.netlist import is_ground, is_supply, rail_context
     from n2s.realize import realize
+    from copy import deepcopy
     gate = getattr(cfg, "gate", "strict")
+    requested = sorted(labels)
+    attempts = []
+
+    def record(sch, rung, pitch, rail_labels, passed_labels, ok):
+        verdict = sch.meta.get("production_verdict", {})
+        attempts.append({"attempt_index": len(attempts), "rung": rung, "pitch": list(pitch),
+                         "rail_labels": bool(rail_labels), "verified": bool(ok),
+                         "requested_label_nets": list(requested), "attempt_label_nets": sorted(passed_labels),
+                         "realization_label_nets": sorted(set(sch.meta.get("label_nets", []))
+                                                          - set(sch.meta.get("label_rollbacks", []))),
+                         "singleton_named_nets": sorted(sch.meta.get("singleton_named_nets", [])),
+                         "rejection_issues": deepcopy(verdict.get("issue_details", [])) if not ok else [],
+                         "route_failed_nets": sorted(sch.meta.get("route_failed_nets", [])),
+                         "route_stats": deepcopy(sch.meta.get("route_stats", {}))})
+
+    def finish(sch, rung, ok, text, selected):
+        # The exact verification text is already fixed. Diagnostics describe the
+        # returned realization and never participate in routing or the gate.
+        sch.meta.update(requested_label_nets=list(requested),
+                        realization_label_nets=list(attempts[selected]["realization_label_nets"]),
+                        realization_attempts=attempts, selected_realization_attempt=selected,
+                        fallback_kind=("wire_routing" if rung < 4 else
+                                       "all_signal_labels" if rung == 4 else
+                                       "all_signal_and_rail_labels") if ok else "no_verified_rung")
+        return sch, rung, ok, text
+
     route_kw = {"rrr_iters": int(getattr(cfg, "rrr_iters", 4))}
     realize_kw = {}
     if getattr(cfg, "production", False):
@@ -84,10 +114,11 @@ def draw(ctx, pl, labels=frozenset(), cfg=None):
             if getattr(cfg, "production", False):
                 sch.meta.update(writer="object", profile="r3")
             ok, text = verify(ctx, sch, gate)
+            record(sch, k, pitch, False, labels, ok)
             if ok:
-                return sch, k, True, text
+                return finish(sch, k, True, text, len(attempts) - 1)
         if getattr(cfg, "rung0", False):
-            return sch, 0, False, text
+            return finish(sch, 0, False, text, 0)
         all_nets = {n for n in ctx.c.nets() if not (is_ground(n) or is_supply(n))}
         last = (sch, text)
         for k, rl in enumerate((False, True)):
@@ -96,9 +127,10 @@ def draw(ctx, pl, labels=frozenset(), cfg=None):
             if getattr(cfg, "production", False):
                 sch2.meta.update(writer="object", profile="r3")
             ok, text2 = verify(ctx, sch2, gate)
+            record(sch2, len(PITCH_LADDER) + k, PITCH_LADDER[-1], rl, all_nets, ok)
             if ok:
-                return sch2, len(PITCH_LADDER) + k, True, text2
-        return last[0], len(PITCH_LADDER) + 2, False, last[1]
+                return finish(sch2, len(PITCH_LADDER) + k, True, text2, len(attempts) - 1)
+        return finish(last[0], len(PITCH_LADDER) + 2, False, last[1], len(ladder) - 1)
 
 
 def g_nr(ctx, sch) -> int:
@@ -138,13 +170,20 @@ def measure(ctx, sch, text, verified, rung, labels, cfg=None) -> dict:
     K = (J + 5 * hard) if verified else math.inf
     S = (K + 0.2 * B + 0.001 * WL + 1e-6 * area) if verified else math.inf
     visual = sch.meta.get("production_verdict", {})
-    return {"X": X, "Lw": Lw, "J": J, "Jp": J + gnr, "G_nr": gnr, "B": B, "WL": round(WL, 1), "area": round(area),
+    out = {"X": X, "Lw": Lw, "J": J, "Jp": J + gnr, "G_nr": gnr, "B": B, "WL": round(WL, 1), "area": round(area),
             "hard": hard, "sym_overlap": rd["symbol_overlaps"], "wire_through": rd["wire_through_symbol"],
             "K": K, "S": S, "verified": bool(verified), "rung": rung, "n_labels": rd["n_labels"],
             "label_nets": sorted(labels), "label_rollbacks": sorted(sch.meta.get("label_rollbacks", [])),
             "visible_full": visual.get("visible_full"), "visual_severe": visual.get("visual_severe"),
             "visual_warnings": visual.get("visual_warnings"),
             "draw_hash": hashlib.sha256(text.encode()).hexdigest()[:16]}
+    # Count actual emitted label instances, including singleton names and rails.
+    # Literal text preserves case; this is not a physical-connectivity measure.
+    counts = Counter((i.label or "").strip() for i in sr.insts.values() if i.role == "netlabel")
+    out.update({key: sch.meta[key] for key in PROVENANCE_FIELDS if key in sch.meta})
+    out["readback_emitted_label_counts"] = dict(sorted(counts.items()))
+    out.setdefault("singleton_named_nets", sorted(sch.meta.get("singleton_named_nets", [])))
+    return out
 
 
 def centres(sch) -> dict:

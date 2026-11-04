@@ -90,7 +90,9 @@ class UniquePool(Pool):
             if proxy:
                 rec.update(status='proxy_only', proxy_score=proxy_score(self.ctx,pl,block_of))
                 return (state,rec['proxy_score'])
-            if (ph,frozenset(labels)) in self.actual_keys:
+            # Only a previously evaluated identical request can be skipped here.
+            # Actual fallback policy cannot be predicted from requested labels.
+            if (ph,frozenset(labels)) in self.eval_keys:
                 rec['status']='duplicate_geometry'
                 return None
             if time.perf_counter()-self.t0 >= self.budget.max_seconds:
@@ -98,9 +100,11 @@ class UniquePool(Pool):
                 return None
             e=self.ev(self.ctx,state,labels,self.cfg)
             self.n_routed_requests += 1
-            effective=frozenset(labels)-set(e.m.get('label_rollbacks',()))
+            requested_effective=frozenset(labels)-set(e.m.get('label_rollbacks',()))
+            effective=frozenset(e.m.get('realization_label_nets',requested_effective))
             actual=(e.ph,frozenset(effective));dh=e.m['draw_hash']
             rec.update(draw_hash=dh,verified=e.m['verified'],J=e.m['J'],effective_labels=sorted(effective),
+                       requested_effective_labels=sorted(requested_effective),
                        visual_severe=e.m.get('visual_severe'),visual_warnings=e.m.get('visual_warnings'))
             if actual in self.actual_keys or dh in self.draw_hashes:
                 rec['status']='duplicate_routed_output'
