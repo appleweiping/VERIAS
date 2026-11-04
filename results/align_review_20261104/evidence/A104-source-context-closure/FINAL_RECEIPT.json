@@ -1,0 +1,76 @@
+{
+  "schema": "n2s.spectre-reverify-context.final.v1",
+  "status": "passed_bounded_A103_A104_and_current_CP_structural_contract",
+  "created_utc": "2026-11-04T21:50:44.884926+00:00",
+  "source_changes_from_final_freeze": {},
+  "final_freeze": {
+    "path": "/workspace/n2s-cloud/continuation/spectre-reverify-context-01/FINAL_FREEZE.json",
+    "sha256": "7d44ae4fcb0450a38efcf8b2fab72d84939b617ebc0554475013b928f3d73622"
+  },
+  "source_hashes": {
+    "src/n2s/reverify.py": "8692e27fadac28a3a3b386b9e77f5197e25cd9f98a6bf0af5e9f8d49486aa340",
+    "src/n2s/extract.py": "39d047686fcf51be3490ab4fa4bccc337f6ae7e4942c28c5776f65f8a3bc532c",
+    "src/n2s/hierarchy_render.py": "665c2a0640f0cf34d32ca64c12dc84832f55df5507708aa673ea55a2409342a2"
+  },
+  "A104_actual_focused": {
+    "tests": 19,
+    "passed": 19,
+    "skipped": 0,
+    "receipt": "/workspace/n2s-cloud/continuation/reverify-source-dialect-contract-01/FINAL_RECEIPT.json",
+    "sha256": "0ee0112ef822480a10e428acc8ab4d64412b1be046fc7f405b6fe70b476bace0",
+    "before_modules": {
+      "failed": 5,
+      "passed": 14,
+      "path": "/workspace/n2s-cloud/continuation/reverify-source-dialect-contract-01/actual-old-implementation.log"
+    }
+  },
+  "A103_actual_focused": {
+    "tests": 30,
+    "passed": 30,
+    "skipped": 0,
+    "log": "/workspace/n2s-cloud/continuation/spectre-reverify-context-01/a103-tests.log",
+    "sha256": "6382ab0f5f8fb438f453044775b28303165ee85d0833cf66cb9c76f9883111ed"
+  },
+  "default_EDA_R2_display_alias_annotation_regression": {
+    "passed": 96,
+    "skipped": 1,
+    "log": "/workspace/n2s-cloud/continuation/spectre-reverify-context-01/default-regression.log",
+    "sha256": "8614a3f1e98f50836f34d2dc4b0bc7bebf304b7695e5e355ec5633b704c17f56",
+    "skip_reason": "Frozen R2 prototype requires N2S_R2=1 server run"
+  },
+  "four_current_hierarchies": {
+    "status": "passed",
+    "owner_receipt": "/workspace/n2s-cloud/continuation/reverify-source-dialect-contract-01/FINAL_RECEIPT.json",
+    "replay_summary": "/workspace/n2s-cloud/continuation/reverify-source-dialect-contract-01/REPLAY_SUMMARY.json",
+    "source_document_metadata_unchanged": true,
+    "scope": "actual saved shared gate only; no routing or search"
+  },
+  "current_CP_actual_saved_native_positive": {
+    "path": "/workspace/n2s-cloud/continuation/spectre-reverify-context-01/current-charge-positive/supplemental_report.json",
+    "sha256": "cca89a3e996e828216d31610c58c3e637dce14388f444e7ca70f46ee4e20b84d",
+    "status": "passed",
+    "fixture_sha256": "16242136f57dadc2f387490bf1491d2710a548a63683ce4c2ee098b0782b5e14",
+    "devices": 35,
+    "ordered_pins": 130,
+    "physical_B": 30,
+    "physical_cap_contacts": 10,
+    "actual_notes_checked": 21
+  },
+  "prior_CP_controls": {
+    "delivery": "/workspace/n2s-cloud/continuation/charge-pump-final-delivery-01/DELIVERY.json",
+    "tests": 66,
+    "passed": 66,
+    "actual_reports": 40,
+    "genuine_positive": 2,
+    "intentional_rejected": 38,
+    "phase": "A103 pre-caseclosure; no circuit/input-byte changes. A104 current genuine repeated; negativecampaign not needlessly repeated."
+  },
+  "superseded_pending_scope_receipt": "/workspace/n2s-cloud/continuation/charge-pump-final-delivery-01/ANNOTATION_CASE_CLOSURE.json",
+  "A104_disposition": "The actual supported R/r case now passes full public reverify; swapped identities, wrongcase labels/models/refs and real duplicates remain rejected. Prior unsupported/pending boundary is closed by source-context propagation.",
+  "limits": [
+    "Bounded supported-case repair; no universal Spectre feature/native-translation proof.",
+    "CP remains a structural image/schema supplement; no numerical original model claim.",
+    "Original strict47/8/93 records and saved final artifact bytes unchanged.",
+    "Root Final07 broad regression executes separately; this receipt does not preclaim its outcome."
+  ]
+}

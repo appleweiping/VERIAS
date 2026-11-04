@@ -98,23 +98,26 @@ def _obstacles(sch: Schematic) -> list:
     return boxes
 
 
-def _candidates(seg, w, h):
+def _candidates(seg, w, h, fracs=FRACS):
     (x1, y1), (x2, y2) = seg
     if y1 == y2:                                       # horizontal: above, then below
-        for f in FRACS:
+        for f in fracs:
             cx = x1 + f * (x2 - x1)
             yield (cx - w / 2, y1 - GAP - 1 - h, cx + w / 2, y1 - GAP - 1)
             yield (cx - w / 2, y1 + GAP + 1, cx + w / 2, y1 + GAP + 1 + h)
     else:                                              # vertical: right, then left
-        for f in FRACS:
+        for f in fracs:
             cy = y1 + f * (y2 - y1)
             yield (x1 + GAP + 1, cy - h / 2, x1 + GAP + 1 + w, cy + h / 2)
             yield (x1 - GAP - 1 - w, cy - h / 2, x1 - GAP - 1, cy + h / 2)
 
 
-def annotate_net_names(sch: Schematic, nets=None) -> dict:
+def annotate_net_names(sch: Schematic, nets=None, *, position_fallback=None) -> dict:
     """Add one net-name text cell per internal wired net (see module docstring). `nets` restricts the candidates
-    (default: every wired net whose name is not visible yet). Returns sch.meta['net_annotations']."""
+    (default: every wired net whose name is not visible yet). Optional 'thirds' retries only failures after
+    the complete legacy pass, testing actual saved boxes at 1/3 and 2/3. Returns sch.meta['net_annotations']."""
+    if position_fallback not in (None, "thirds"):
+        raise ValueError("unknown annotation position_fallback: " + str(position_fallback))
     strip_net_annotations(sch)
     shown = named_nets(sch)
     segs_by_net: dict = {}
@@ -162,6 +165,62 @@ def annotate_net_names(sch: Schematic, nets=None) -> dict:
         blocked.append(_inflate((x, y, x + sym.w, y + sym.h), GAP))
         placed[text] = cid
     rec = {"placed": placed, "unplaced": unplaced, "skipped_named": len([n for n in segs_by_net if n in shown])}
+    if position_fallback == "thirds":
+        fallback = {"requested": "thirds", "legacy_result": {
+            "placed": dict(placed), "unplaced": list(unplaced), "skipped_named": rec["skipped_named"]},
+            "attempted": [], "placed": {}, "still_unplaced": [], "attempts": []}
+        for k, net in enumerate(todo):
+            text = str(net)
+            if text not in unplaced:
+                continue
+            fallback["attempted"].append(text)
+            w, h = _text_size(text)
+            sw, sh = int(round(w)), int(round(h))
+            segs = sorted(segs_by_net[net], key=lambda s: (s[0][1] != s[1][1],
+                           -(abs(s[0][0] - s[1][0]) + abs(s[0][1] - s[1][1]))))
+            chosen = None
+            for seg in segs:
+                horizontal = seg[0][1] == seg[1][1]
+                for j, cand in enumerate(_candidates(seg, w, h, fracs=(1 / 3, 2 / 3))):
+                    x, y = int(round(cand[0])), int(round(cand[1]))
+                    box = (x, y, x + sw, y + sh)
+                    attempt = {"net": text, "segment": seg, "fraction": (1 / 3, 2 / 3)[j // 2],
+                               "side": ("above", "below")[j % 2] if horizontal else ("right", "left")[j % 2],
+                               "bbox": box, "accepted": False}
+                    fallback["attempts"].append(attempt)
+                    if not (frame[0] <= box[0] and box[2] <= frame[2] and
+                            frame[1] <= box[1] and box[3] <= frame[3]):
+                        attempt["rejection"] = "frame"
+                    elif any(_overlap(box, b) for b in blocked):
+                        attempt["rejection"] = "obstacle"
+                    elif any(_seg_dist(p, q, box) < GAP for p, q in segs_by_net[net]):
+                        attempt["rejection"] = "own_wire"
+                    elif any(_seg_dist(p, q, box) <= OTHER_NET_PX for n2, ss in segs_by_net.items()
+                             if n2 != net for p, q in ss):
+                        attempt["rejection"] = "other_wire"
+                    else:
+                        attempt["accepted"] = True
+                        chosen = attempt
+                        break
+                if chosen is not None:
+                    break
+            if chosen is None:
+                fallback["still_unplaced"].append(text)
+                continue
+            cid = f"netname_{k}"
+            suffix = 0
+            while cid in sch.insts:
+                suffix += 1
+                cid = f"netname_{k}_fallback_{suffix}"
+            x, y, _, _ = chosen["bbox"]
+            sym = Symbol("text_annot", sw, sh, {}, [])
+            sch.add(Inst(id=cid, sym=sym, x=x, y=y, role="annot", label=text,
+                         attrs={"n2s_annot": "net", "n2s_annot_net": text}))
+            blocked.append(_inflate(chosen["bbox"], GAP))
+            placed[text] = cid
+            fallback["placed"][text] = {**chosen, "cell_id": cid}
+        rec["unplaced"] = fallback["still_unplaced"]
+        rec["position_fallback"] = fallback
     sch.meta["net_annotations"] = rec
     return rec
 

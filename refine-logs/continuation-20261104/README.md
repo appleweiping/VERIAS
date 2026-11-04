@@ -8,14 +8,15 @@ Main and Claude branch refs are preserved. Paper writing is paused.
 
 ## Current review delivery
 
-- [136-page PPT](../../results/align_review_20261104/ALIGN_55_Review.pptx) and
+- [143-page PPT](../../results/align_review_20261104/ALIGN_55_Review.pptx) and
   [PDF](../../results/align_review_20261104/ALIGN_55_Review.pdf):55 three-column
-  comparisons,12 source continuations,2 partial core/context views,24 child pages,
-  42 enlarged details and1 separate synthetic PDK witness.
+  comparisons,12 source continuations,2 partial core/context views,28 child pages,
+  45 enlarged details and1 separate synthetic PDK witness.
 - [55-case package](../../results/align_review_20261104/README.md):original raw
   source, normalized source, saved editable drawing, official reference, actual
   native artifacts, per-case statuses, provenance and relative reproduction helpers.
-- [Final regression and counterexamples](../../results/continuation_validation_20261104/README.md).
+- [Charge-pump repairs, current regression and counterexamples](../../results/charge_pump_review_20261104/README.md),
+  with [earlier integration evidence](../../results/continuation_validation_20261104/README.md).
 - [Real open-PDK witness](../../results/open_pdk_review_20261104/README.md) and
   [frozen second-sample reconstruction](../../results/nsx_freeze2_reconstruction_20261104/README.md)
   have separate sources, denominators and claims.
@@ -29,29 +30,36 @@ These55 records are not55 independent topologies. See the
 
 ## Acceptance and limits
 
-Strict preparation admits47 records and blocks8. Three blocked records have
-explicitly separate supplemental source profiles: two image-supported comparators
-and one official-MockPDK-schema-supported, image-corroborated gate-driver. This
+Strict preparation admits47 records and blocks8. Four blocked records have
+explicitly separate supplemental source profiles: two image-supported comparators,
+one official-MockPDK-schema-supported, image-corroborated gate-driver, and the
+source-hierarchical charge pump with explicitly supported HVT MOS and two-terminal
+MIM signatures. This
 does not change strict admission or establish original library bindings. The
-final package contains50 selected artifacts:43 flat native structural passes,
-3 original-source hierarchy passes,3 supplemental passes, and1 matched drawing
-with unresolved external native context. Five records have no admitted generated
+final package contains51 selected artifacts:43 flat native structural passes,
+3 original-source hierarchy passes,4 supplemental passes, and1 matched drawing
+with unresolved external native context. Four records have no admitted generated
 artifact. Original-model numerical validation is unavailable for these ALIGN cases.
 Structural, image and numerical verdicts remain distinct.
 
-At the gate-driver checkpoint, charge pump, RF bandpass, LNA, mixer and oscillator
-still have no admitted drawing. Further review found a finite image-supported
-charge-pump structural supplement worth implementing. The four RF cases retain
-unbound multiterminal primitive roles or geometry semantics.
+The charge-pump supplement now preserves35 leaf devices and130 ordered roles over
+five actual source pages, including30 physical MOS bulk terminals and10 capacitor
+endpoints. Capacitance is not invented from geometry: the original MIM model,
+dimensions and flags remain intact, with no numerical value added. The four RF
+cases (bandpass, LNA, mixer and oscillator) retain unbound multiterminal primitive
+roles or geometry semantics and have no admitted drawing.
 The gate-driver supplement preserves10 devices/40 ordered roles and all source
 parameters, including M4/M6 lr/wr/nr. Its unlabelled official image leaves lower-stack
 instance assignments ambiguous; it is not full named-image pin proof. The additional
 ASAP7 case preserves the actual original include, whose r1p3 binding is unresolved.
 A public r1p7 same-name candidate exists, but it is not an established replacement;
-the ngspice41 trial rejected its level72/version107 model. See
+the ngspice41 trial rejected its level72/version107 model. A further bounded public
+r1p3 recovery audit found no authenticated matching release; the original
+contributor's earliest public repository already contains r1p7. See
 [the disposition](ASAP7_INCLUDE_DISPOSITION.md),
 [open-PDK source audit](OPEN_PDK_SOURCE_AUDIT.md) and
-[gate-driver evidence](../../results/gate_driver_review_20261104/README.md).
+[gate-driver evidence](../../results/gate_driver_review_20261104/README.md) and
+[charge-pump repair evidence](../../results/charge_pump_review_20261104/README.md).
 No guessed PDK or omitted include is used to turn a block into a pass.
 
 The SC source hierarchy preserves32 devices/108 ordered roles; the clock hierarchy
@@ -71,7 +79,7 @@ extraction cannot backfill source pins. The native guard rejects pasted element
 bodies, comment-only pin lists, hidden/hardcoded node substitutions and unsupported
 external context. Four-terminal BJT substrate, physical MOS bulk, unused boundaries,
 source attributes and hierarchical formals are checked explicitly. Rail-pocket and
-long gate-label repairs retain frozen R2 behavior. See the assumption ledger A046–A097
+long gate-label repairs retain frozen R2 behavior. See the assumption ledger A046–A104
 and the linked design/review receipts in this directory.
 
 Historical integration regression05 used one unchanged source snapshot:
@@ -101,6 +109,55 @@ XPASS) and1629 extended checks (30 skips), with zero failures/errors and no
 source changes during execution. Raw evidence is in the separate gate-driver package.
 Test scopes overlap and must not be summed as unique tests.
 
+The charge-pump follow-up corrects three generic causes exposed by the actual
+saved drawings: layout anchors for an explicitly opted-in, undeclared whole-deck
+interface; sink-side gate ordering; and a final annotation fallback that checks
+the actual serialized text box at thirds of a wire segment. Existing defaults
+and the electrical geometry of the selected root remain unchanged. The final
+root continues the exact third selected candidate without another root search;
+each of its four source-instance children uses one actual first candidate.
+The first failed functional layout, second direction-defective layout and third
+missing-annotation result remain archived. The final functional arrangement is
+readable with complete PU/PD details, but mirror spacing differs from the official
+image and15 wire crossings remain. This is not exact official layout equality.
+
+An actual wrong invocation-category counterexample also exposed a validation gap:
+saved C-to-X or M-to-X changes could pass structural checks when supplied a
+separately correct native artifact. The finite original-source supplement helpers
+now compare normalized source invocation categories independently against both
+saved and native devices. The guard does not infer category from raw Spectre
+instance-name initials or alter intentional PDK adaptation rules. Old false-pass
+bytes and the new rejected replays are retained in the charge-pump evidence package.
+
+Independent review then demonstrated a wrong visible node name that the shared
+hierarchy gate had missed. Every actual page containing typed network annotations
+now also receives full single-page reverify under its parsed local source context.
+The actual annotation count must equal the checked count; absent, nonfinite or
+nonpositive geometry fails explicitly. Correct CP pages retain all21 checked
+annotations. Wrong names, detached text, blank annotations and a zero-width box
+remain actual rejected controls, with the earlier false passes preserved.
+
+Explicit Spectre review exposed a separate case-context loss: valid R1/r1 devices
+were treated as duplicates, and wrong-case node annotations could pass. The active
+draw.io verification path now preserves the parsed source dialect through identity
+lookup, actual geometry extraction, display tokens, references and temporary typed
+diffs. The correct case-distinct drawing passes; exchanged identities, exact
+duplicates, wrong-case models and changed values are rejected. The19 new actual
+tests include both ambient profiles and ordinary SPICE controls; existing defaults
+remain separately tested. This is a bounded saved-drawing fix, not a new native
+Spectre numerical-model capability. Source, drawings and candidate budgets of all55
+records remain unchanged by these verification repairs.
+
+Final regression07 passed999 core checks (7 skips,1 historical XPASS) and1813
+extended checks (30 skips), with zero failures or errors. Its706 captured producer,
+test-fixture and ALIGN dataset/context files did not change during execution and
+match the actual staged Git blobs; see
+[the input check](CHARGE_REGRESSION_STAGED_INPUT_CHECK.json). The fresh CP tests
+produce40 actual reports: two genuine positives and38 expected mutation rejections.
+These are a new execution at the final source snapshot, distinct from the retained
+earlier66-test campaign. Raw commands, XML, actual artifacts and failures are in
+the charge-pump package. The core and extended suites have overlapping scopes.
+
 The whole historical collection was also audited; its retired proposal contracts,
 missing historical assets and optional baselines are classified separately. Its
 142 failures/2 errors and later regression04 failures are retained as historical
@@ -109,7 +166,7 @@ repository test passes. Final commands, XML, source hashes and failed-run dispos
 are in the validation package. Same-family independent reviews are provisional;
 no universal zero-defect guarantee follows from these tests.
 
-The real SKY130 witness uses pinned, licensed BSIM4 models at1.8V,TT,27°C. The latest
+The real SKY130 witness uses pinned, licensed BSIM4 models at1.8V,TT,27°C. The latest recorded
 positive replay preserves drawing/bench bytes and passes both native modes and1907
 OP/AC/transient vector comparisons. The12 actual rejected mutation controls remain
 preserved at their original recorded source snapshot; they were not rerun in that

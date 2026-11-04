@@ -40,6 +40,10 @@ GATE_DRIVER_SUPPLEMENT = "align_gate_driver_official_schema_v1"
 GATE_DRIVER_DESCRIPTOR = (Path(__file__).resolve().parents[2] /
                           "data/align_pairs/context/gate_driver_official_schema_v1.json")
 GATE_DRIVER_DESCRIPTOR_SHA256 = "133cf9de7a7de2aee5a44b6accfbfcb007c0c7fa8e0194d37b50af302b304f4d"
+CHARGE_PUMP_SUPPLEMENT = "align_charge_pump_official_schema_v1"
+CHARGE_PUMP_DESCRIPTOR = (Path(__file__).resolve().parents[2] /
+                          "data/align_pairs/context/charge_pump_official_schema_v1.json")
+CHARGE_PUMP_DESCRIPTOR_SHA256 = "c60424a1844bd231def08c54ef1eb564443b9dd622a2cdfd4a8284625646ecf2"
 
 
 def supplemental_profile(profile):
@@ -48,6 +52,8 @@ def supplemental_profile(profile):
         return COMPARATOR_DESCRIPTOR, COMPARATOR_DESCRIPTOR_SHA256
     if profile == GATE_DRIVER_SUPPLEMENT:
         return GATE_DRIVER_DESCRIPTOR, GATE_DRIVER_DESCRIPTOR_SHA256
+    if profile == CHARGE_PUMP_SUPPLEMENT:
+        return CHARGE_PUMP_DESCRIPTOR, CHARGE_PUMP_DESCRIPTOR_SHA256
     raise InputPreparationError("unsupported supplemental preparation profile")
 
 
@@ -604,13 +610,12 @@ def registry_for(metadata):
             raise InputPreparationError("supplemental normalized input differs from the approved original source")
     except (OSError, KeyError, TypeError, json.JSONDecodeError) as exc:
         raise InputPreparationError(f"invalid supplemental binding: {exc}") from exc
-    master = descriptor["primitive"]["master"]
-    kind = descriptor["primitive"]["kind"]
-    roles = tuple(descriptor["primitive"]["ordered_roles"])
+    specs = descriptor.get("primitives") or [descriptor["primitive"]]
+    signatures = {p["master"]: (p["kind"], tuple(p["ordered_roles"]), 0) for p in specs}
 
     def registry(model):
-        # Only native SPICE's ordinary case folding applies; no pch_* pattern.
-        return (kind, roles, 0) if model.lower() == master else align_registry(model)
+        # Only explicit finite signatures; native SPICE ordinary case folding.
+        return signatures.get(model.lower()) or align_registry(model)
 
     return registry
 
@@ -801,6 +806,41 @@ def prepare_gate_driver_supplement(pairs_dir, output_dir, *, descriptor=None):
         "strict source remains blocked. Unlabelled image has ambiguous lower-stack name assignment. "
         "No recovered original PDK binding, full named-image pin proof or numerical validation."]
     return {"schema": SCHEMA, "preparation_profile": GATE_DRIVER_SUPPLEMENT,
+            "source_repo": manifest["source_repo"], "source_commit": manifest["commit"],
+            "meaning": "Explicitly adopted structural context; original library binding and numerical model unavailable.",
+            "summary": {item["input_status"]: 1}, "unexpected_failures": [], "pairs": [item]}
+
+def prepare_charge_pump_supplement(pairs_dir, output_dir, *, descriptor=None):
+    """Prepare only the source-bound charge-pump structural supplement.
+
+    Two-terminal MIM image evidence and exact HVT schema are explicitly adopted,
+    and never claimed as the original source's technology/model binding.
+    """
+    pairs_dir, output_dir = Path(pairs_dir), Path(output_dir)
+    descriptor = _supplemental_descriptor(
+        CHARGE_PUMP_SUPPLEMENT, descriptor if descriptor is not None else
+        json.loads(CHARGE_PUMP_DESCRIPTOR.read_text()))
+    manifest = json.loads((pairs_dir / "manifest.json").read_text(encoding="utf-8-sig"))
+    selected = [r for r in manifest["pairs"] if r["id"] in descriptor["approved_sources"]]
+    if len(selected) != 1 or {r["id"] for r in selected} != set(descriptor["approved_sources"]):
+        raise InputPreparationError("the exact approved charge-pump source record must be available")
+    output_dir.mkdir(parents=True, exist_ok=True)
+    descriptor_path = output_dir / "schema.json"
+    descriptor_path.write_text(json.dumps(descriptor, indent=2) + "\n", encoding="utf-8")
+    context = {"profile": CHARGE_PUMP_SUPPLEMENT, "descriptor_path": str(descriptor_path.resolve()),
+               "authority_image_path": str((pairs_dir / descriptor["authority_image"]["relative_path"]).resolve()),
+               "authority_root": str(pairs_dir.resolve()), "authority": descriptor["authority"]}
+    record = selected[0]
+    strict = prepare_pair(pairs_dir / record["id"], record, output_dir / "strict_source")
+    if strict["input_status"] != "blocked":
+        raise InputPreparationError("charge-pump strict source profile unexpectedly no longer blocked")
+    item = prepare_pair(pairs_dir / record["id"], record, output_dir / "prepared", registry_context=context)
+    item.update(strict_source_input_status=strict["input_status"], strict_source_record=strict)
+    item["official_match_notes"] += [
+        "Official-image-adjudicated MIM and MockPDK-supported HVT structural supplement only; "
+        "strict source remains blocked. MIM p/n denote source positions only, not electrode polarity. "
+        "No recovered original PDK binding, full named-image pin proof or numerical validation."]
+    return {"schema": SCHEMA, "preparation_profile": CHARGE_PUMP_SUPPLEMENT,
             "source_repo": manifest["source_repo"], "source_commit": manifest["commit"],
             "meaning": "Explicitly adopted structural context; original library binding and numerical model unavailable.",
             "summary": {item["input_status"]: 1}, "unexpected_failures": [], "pairs": [item]}

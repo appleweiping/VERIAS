@@ -1,0 +1,218 @@
+{
+  "schema": 1,
+  "reviewed_at_utc": "2026-11-04T21:52:57.995456+00:00",
+  "actual_model": "gpt-6.1-sol",
+  "review_independence": "same-family",
+  "acceptance_status": "provisional",
+  "verdict": "accepted_provisionally",
+  "unresolved_findings": [],
+  "resolved_findings": [
+    {
+      "id": "CP-ANNOTATION-01",
+      "initial_verdict_preserved": "/workspace/n2s-cloud/continuation/charge-pump-independent-final-01/REVIEW_INITIAL_CHANGES_REQUESTED.json",
+      "initial_helper_sha256": "56f8062db279a5778d4edb19f4863bcc8bebf5db5711b72aeda7fcf12c5b8c9d",
+      "initial_hierarchy_sha256": "0d023bc3393955e25c837e2193572783f040fb7b9ca711c263b2417f5655d052",
+      "closed_by": "Shared hierarchy actual-page public reverify AND original certificate AND exact typed annotation counts. Geometry follow-up requires one actual finite x/y/positive width/height geometry.",
+      "reviewed_final_hierarchy_sha256": "665c2a0640f0cf34d32ca64c12dc84832f55df5507708aa673ea55a2409342a2",
+      "closure_evidence": [
+        "/workspace/n2s-cloud/continuation/charge-pump-independent-final-01/a103-closure/ACTUAL_CLOSURE_INDEX.json",
+        "/workspace/n2s-cloud/continuation/charge-pump-independent-final-01/a103-geometry-closure/GEOMETRY_CLOSURE.json"
+      ]
+    },
+    {
+      "id": "CP-prefix-and-flat-prefix",
+      "closed_by": "Shared source_invocation comparison of parsed Device.letter, applied independently to actual saved local/composed records and actual native records; no name-based/category backfill.",
+      "evidence": "/workspace/n2s-cloud/continuation/charge-pump-independent-final-01/INDEPENDENT_ACTUAL_PROBES.json",
+      "historical_falsepasses": [
+        "/workspace/n2s-cloud/continuation/charge-letter-counter-01/SUMMARY.json",
+        "/workspace/n2s-cloud/continuation/gate-saved-prefix-reuse-counter-01/SUMMARY.json"
+      ]
+    },
+    {
+      "id": "A103-source-case",
+      "evidence": "/workspace/n2s-cloud/continuation/charge-pump-independent-final-01/source-case-closure/INDEPENDENT_SOURCE_CASE_CLOSURE.json",
+      "closed_by": "Source-aware actual annotation comparison on f2fba9a9; preserved as an intermediate phase, not universal case support."
+    },
+    {
+      "id": "Rr-public-case-boundary",
+      "evidence": "/workspace/n2s-cloud/continuation/charge-pump-independent-final-01/a104-closure/INDEPENDENT_A104_REVIEW.json",
+      "closed_by": "A104 reverify8692e27f + extract39d04768 preserves explicitly parsed source context in actual full public paths. Correct R/r now passes and wrong identities/case/duplicates still fail under both ambient profiles."
+    }
+  ],
+  "reviewed_hashes": {
+    "src/n2s/intent.py": "bd1fe5b7ba7936ef30da305a37954c1d02d4d95ad2235ecf106c7016cdc333b9",
+    "probe/m3/designer_search.py": "f2f60867b7ed00e4289a483f4adada48244fe9ba6e6744334fa254a1726b1869",
+    "probe/m3/place.py": "5d084aa4590a702653a5dcde3dded571d3afe65365a304daa2e2c856ca4607a0",
+    "src/n2s/net_annotations.py": "985d1685404b2e2686cbc07e348ab4b8ff70f8e197a1f76dbe5c3c66a9f35b6d",
+    "src/n2s/eda/source_invocation.py": "5da04d67ea9891b575a67fadf0cb67d16bdb09e5e2c6aad0efa8c72c0c627b46",
+    "src/n2s/hierarchy_render.py": "665c2a0640f0cf34d32ca64c12dc84832f55df5507708aa673ea55a2409342a2",
+    "src/n2s/reverify.py": "8692e27fadac28a3a3b386b9e77f5197e25cd9f98a6bf0af5e9f8d49486aa340",
+    "src/n2s/align_inputs.py": "8445fd39067b0d78b789eb55b9badd0703b0398f40dce9831dee00f8e557db46",
+    "src/n2s/spice/grammar.py": "8ad17086cc32cef51a1a97c7218746f1be2c5dfe22df66d4ca1998f6d0b75bf4",
+    "scripts/verify_align_supplement.py": "fde6a28e5d60f6bb144f8b4d6ea1995a497e12ac7ba6d63b5e1dbec514d1b8a5",
+    "scripts/verify_charge_pump_supplement.py": "56f8062db279a5778d4edb19f4863bcc8bebf5db5711b72aeda7fcf12c5b8c9d",
+    "scripts/run_sc_hierarchy_review.py": "421c30d177ca1aedaaad7eb37dce99250a8fe99416e04e2a138e1edb314fb0bc",
+    "tests/round7/test_convergence_gate_side.py": "d5dc84dc717494b6e1c04d787657db6fce85f82e60fb46897fcf6083edddf5ca",
+    "tests/round7/test_annotation_thirds.py": "787fc23c91ba8587d5d482f42030b7bc58f863a7b3e12d8d1c9123bfa08a3834",
+    "tests/round7/test_source_invocation.py": "dff60a970fad77a2424044acea89f74600fa103cefa3e3ce17159404bc4d5aa5",
+    "tests/round7/test_charge_pump_supplement.py": "1604d63d30ba5762a36ecdcd22c8423f27174a30c612a1ea55598184ef5cf53d",
+    "tests/round7/test_hierarchy_annotation_semantics.py": "6e7728687d497234229e0f016e944647521fa4437e5edf09883ee10ced4b7b34",
+    "data/align_pairs/context/charge_pump_official_schema_v1.json": "49a5fa1427f88250b2ac5f49f5b650ca6c9849503ab4f5aa1efeef61b7bb240b",
+    "tests/round7/fixtures/charge_pump_hierarchy.drawio": "16242136f57dadc2f387490bf1491d2710a548a63683ce4c2ee098b0782b5e14",
+    "src/n2s/extract.py": "39d047686fcf51be3490ab4fa4bccc337f6ae7e4942c28c5776f65f8a3bc532c",
+    "tests/round7/test_reverify_source_dialect.py": "512869db67b941914ba8c0ba0d10f520d5658dd1e8d42780ba727349a34a513b"
+  },
+  "artifact": {
+    "document": "/workspace/n2s-cloud/continuation/charge-pump-source-hierarchy-pilot-03-annotation-01/pages/hierarchy.drawio",
+    "sha256": "16242136f57dadc2f387490bf1491d2710a548a63683ce4c2ee098b0782b5e14",
+    "native_source_inputs": "/workspace/n2s-cloud/continuation/charge-pump-source-hierarchy-pilot-03-annotation-01/native/top.sch",
+    "native_check_policy": "Copies of actual saved bundle netlisted freshly; actual devices/headers read, never reconstructed from original source."
+  },
+  "independent_evidence_phases": [
+    {
+      "phase": "A100/A101/A102 focused",
+      "passed": 45,
+      "skipped": 0,
+      "elapsed_seconds": 6.83,
+      "log": "/workspace/n2s-cloud/continuation/charge-pump-independent-final-01/focused.log",
+      "junit": "/workspace/n2s-cloud/continuation/charge-pump-independent-final-01/focused.xml"
+    },
+    {
+      "phase": "Ad-hoc actual source/native controls before A103",
+      "checks": 7,
+      "genuine_positive": 1,
+      "intentional_rejections": 6,
+      "index": "/workspace/n2s-cloud/continuation/charge-pump-independent-final-01/INDEPENDENT_ACTUAL_PROBES.json",
+      "details": "Final genuine CP; saved C3\u2192X with genuine native; actual p/n swap target verified; actual fake capacitance target verified; native XC3 with actual bijection/name restoration; original CP prefix falsepass replay; original flat saved M5\u2192X plus genuine native/legacy binding falsepass replay."
+    },
+    {
+      "phase": "A103 initial actual semantic closure on51d26ccf",
+      "checks": 5,
+      "genuine_positive": 1,
+      "intentional_rejections": 4,
+      "index": "/workspace/n2s-cloud/continuation/charge-pump-independent-final-01/a103-closure/ACTUAL_CLOSURE_INDEX.json",
+      "details": "Correct final, original WRONGNODE, actual far-detached text, empty displayed annotation count anomaly, extra nonvertex typed annotation count anomaly."
+    },
+    {
+      "phase": "A103 finite geometry follow-up on final665c2a06",
+      "checks": 2,
+      "genuine_positive": 1,
+      "intentional_rejections": 1,
+      "index": "/workspace/n2s-cloud/continuation/charge-pump-independent-final-01/a103-geometry-closure/GEOMETRY_CLOSURE.json",
+      "details": "Exact final genuine21notes pass; actual width44\u21920 leaves old reverify true19/19 but new invalid_geometry gate rejects. The latest change only adds a required conjunction to the initial semantic closure."
+    },
+    {
+      "phase": "Narrow source annotation case closure before A104",
+      "checks": 5,
+      "index": "/workspace/n2s-cloud/continuation/charge-pump-independent-final-01/source-case-closure/INDEPENDENT_SOURCE_CASE_CLOSURE.json",
+      "scope": "Actual Spectre correctTrue/changedFalse, SPICE correctTrue/changedTrue with identical explicit ground policy; unchangedCPpositive."
+    },
+    {
+      "phase": "A104 focused final source-context contracts",
+      "passed": 19,
+      "skipped": 0,
+      "elapsed_seconds": 3.17,
+      "junit": "/workspace/n2s-cloud/continuation/charge-pump-independent-final-01/a104-closure/focused.xml",
+      "scope": "Models Mod/mod,1M cache/visible/value,V1/v1 references, SPICEcase-equivalent/duplicate and frozenR2 behavior included."
+    },
+    {
+      "phase": "A104 original actual R/r + currentCP replay",
+      "checks": 9,
+      "positive": 3,
+      "expected_rejections": 6,
+      "index": "/workspace/n2s-cloud/continuation/charge-pump-independent-final-01/a104-closure/INDEPENDENT_A104_REVIEW.json",
+      "scope": "Separate fresh R2/R3 processes each actualcorrect/swapped/wrongcase/duplicate, plus current exactCPpositive."
+    }
+  ],
+  "positive_actual_result": {
+    "source_composition": "35leaves/130orderedroles/fullattributes passed",
+    "saved_native_source_categories": {
+      "M": 30,
+      "C": 5
+    },
+    "physical_bulk_endpoints": 30,
+    "physical_capacitor_endpoints": 10,
+    "actual_saved_annotation_checks": {
+      "top": "19/19",
+      "I0": "1/1",
+      "I10": "1/1",
+      "I1": "not_applicable0",
+      "I11": "not_applicable0"
+    },
+    "root_source_interface": "not_declared",
+    "root_actual_saved_native_boundary": [],
+    "actual_child_ordered_formals": "passed",
+    "actual_native_physical_format_inventory": "passed",
+    "raw_GND_vs0": "preserved; no source alias authorization was added",
+    "actual_inputs_unchanged": true
+  },
+  "lineage": "/workspace/n2s-cloud/continuation/charge-pump-independent-final-01/INDEPENDENT_LINEAGE.json",
+  "lineage_result": "Exact pilot03selected4ddbf025 reused; all nonannotation physical/source attributes/wires/dots/hports identical;18legacylabels unchanged; onlyVPULSED bbox1558/495/1602/507 added. Original candidates/selected bytes preserved. Root original1attempt/1unique, derivative0rootsearches; four source-instance child pages have ordinary1/64/180 accounting.",
+  "visual": "/workspace/n2s-cloud/continuation/charge-pump-independent-final-01/INDEPENDENT_VISUAL_REVIEW.json",
+  "visual_result": "Actually inspected final overview, PU/PD overlap viewport02 and central output inset; prior personally viewed four child images proven byte-identical. NOR I10 now right of M9 and faces left. Long mirror wires remain a disclosed layout difference. Six viewportSVG child contents identical to actual sourceSVG; no reassembled topology.",
+  "supplementary_owner_evidence_read_not_independently_rerun": [
+    {
+      "path": "/workspace/n2s-cloud/continuation/charge-pump-final-controls-05/tests.xml",
+      "counts": "66passed/0skip/71.745s;40actualhelperreports inspected:2positive38expectedfailed; separate from reviewer counts.",
+      "failed_prior_runs_preserved": "controls01setupfailure;controls02/03ineffective old physical port mutations;controls04targeted actual pin-name corrections. Final tests retain actual emitted-target assertions."
+    },
+    {
+      "path": "/workspace/n2s-cloud/continuation/hierarchy-annotation-contract-01/FINAL_RECEIPT.json",
+      "counts": "25passed; actual previous SC32/SC76 with no annotations remainN/A and clock28top10/10 pass; initial zero-width failures preserved."
+    },
+    {
+      "path": "/workspace/n2s-cloud/continuation/finite-invocation-final-tests-01.xml",
+      "counts": "144ownerfocusedpassed; distinct from reviewer45/7 phases."
+    }
+  ],
+  "scope_limits": [
+    "Same-family assurance is provisional, not cross-family acceptance or universal verifier correctness.",
+    "No source, production code, tests or final artifacts were edited by reviewer; only external diagnostic copies and reports were created. No new routing/search or numerical campaign was run by reviewer.",
+    "Strict admission remains47parsed/8blocked; this is a separately adopted exact-source structural supplement. Original numerical model/library/process binding unavailable; status not_simulatable/original_model_unavailable.",
+    "MIM p/n denote ordered source positions only. No capacitance-from-geometry, mf-to-m conversion, flag loss, original electrode/polarity or foundry validation is claimed.",
+    "The whole overview is wide and does not establish every-character readability. Details preserve complete target endpoints; long mirror spacing differs from the official image. No exact official-layout or universal named-pin image-equivalence conclusion.",
+    "The full framework Final07 regression belongs to root and is not claimed in this bounded receipt. Subsequent source or artifact byte changes require scoped follow-up."
+  ],
+  "final_owner_freeze_receipt": {
+    "FREEZE.json": {
+      "path": "/workspace/n2s-cloud/continuation/charge-pump-final-delivery-01/FREEZE.json",
+      "sha256": "f9839996c6d1225e9ad828262267ee1e69449a2d4eddb475d0eba3ec1b1adfef"
+    },
+    "DELIVERY.json": {
+      "path": "/workspace/n2s-cloud/continuation/charge-pump-final-delivery-01/DELIVERY.json",
+      "sha256": "524b5617594e5bd021c445bf52b7b39d1b2dffdaa42b3516496fae96407859f2"
+    },
+    "CONTROL_INDEX.json": {
+      "path": "/workspace/n2s-cloud/continuation/charge-pump-final-delivery-01/CONTROL_INDEX.json",
+      "sha256": "622d6fbfa01c57e5ec8edf45777e627c5aaae39ce6c7d653a0fa18a7ba620720"
+    }
+  },
+  "final_owner_freeze_files_match_actual_current": {
+    "src/n2s/align_inputs.py": true,
+    "src/n2s/spice/grammar.py": true,
+    "src/n2s/eda/source_invocation.py": true,
+    "src/n2s/hierarchy_render.py": true,
+    "scripts/verify_align_supplement.py": true,
+    "scripts/verify_charge_pump_supplement.py": true,
+    "data/align_pairs/context/charge_pump_official_schema_v1.json": true,
+    "tests/round7/test_charge_pump_supplement.py": true,
+    "tests/round7/test_source_invocation.py": true,
+    "tests/round7/fixtures/charge_pump_hierarchy.drawio": true
+  },
+  "latest_final_freeze": {
+    "path": "/workspace/n2s-cloud/continuation/spectre-reverify-context-01/FINAL_FREEZE.json",
+    "sha256": "7d44ae4fcb0450a38efcf8b2fab72d84939b617ebc0554475013b928f3d73622",
+    "all14files_match_current": true,
+    "match_receipt": "/workspace/n2s-cloud/continuation/charge-pump-independent-final-01/a104-closure/FINAL_FREEZE_MATCH.json"
+  },
+  "latest_owner_scope_reviewed_not_added": {
+    "path": "/workspace/n2s-cloud/continuation/spectre-reverify-context-01/FINAL_RECEIPT.json",
+    "sha256": "d391169dbead49572f717608083c15b795262d8dd5baaa72efdf77ada65195e2",
+    "results": "19A104/30A103/default96+1intentionallegacyR2skip/fouractualhierarchyread-onlyreplays; separate from reviewer counts."
+  },
+  "preserved_checkpoints": [
+    "/workspace/n2s-cloud/continuation/charge-pump-independent-final-01/REVIEW_INITIAL_CHANGES_REQUESTED.json",
+    "/workspace/n2s-cloud/continuation/charge-pump-independent-final-01/INDEPENDENT_FINAL_REVIEW.pre-case-checkpoint.json",
+    "/workspace/n2s-cloud/continuation/charge-pump-independent-final-01/INDEPENDENT_FINAL_REVIEW.pre-a104-pending-checkpoint.json"
+  ]
+}

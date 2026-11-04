@@ -1,22 +1,22 @@
 {
   "passed": true,
   "cases": 55,
-  "actual_selected_copies_checked": 50,
+  "actual_selected_copies_checked": 51,
   "source_admission": {
     "parsed": 47,
     "blocked": 8
   },
-  "current_native_passed": 49,
+  "current_native_passed": 50,
   "native_external_context_blocked": 1,
-  "sourceblocked_no_drawing": 5,
+  "sourceblocked_no_drawing": 4,
   "pending": 0,
-  "PPT_PDF_slides": 136,
-  "raster_pages": 136,
+  "PPT_PDF_slides": 143,
+  "raster_pages": 143,
   "pdf_source_lines": 1263,
   "pdf_source_bbox_overflows": 0,
   "old001_045_png_byte_identical": true,
-  "pptx_sha256": "1cea5dfc89ed32f101532adf88f81e53219786c1d277b76ca9489998ee7637da",
-  "pdf_sha256": "509e3d544481d843f8bc5045f54b0bc1a28c93ddc5d5091ed4b0f6ce68945686",
+  "pptx_sha256": "f6334dd901f493fb0889bf8bc38f2852d2449b50ca28fdea4c3241ea12a14d00",
+  "pdf_sha256": "c2f409c86f08ca1f2e651ec13ac27b3a12c06ceccdc6437fdd914900bcd1cc29",
   "independent_review_receipts": [
     {
       "file": "evidence/independent_visual_review_001_045.json",
@@ -33,15 +33,31 @@
     {
       "file": "evidence/independent_gate_driver_presentation_review_136.json",
       "sha256": "7cd7555ea3c53fc3964b97cec3bee01f2f567bdbccd808b526d29ebb72838f36"
+    },
+    {
+      "file": "evidence/independent_charge_pump_presentation_review_143.json",
+      "sha256": "e56c03478fed6fe89f97d0ebdca1b59f419d8f478b869ee79451c8ac93ebd97c"
     }
   ],
   "issues": [],
-  "scope": "Current136-page gate checkpoint: actual50selected copies, old49bytes unchanged,49native pass/1ASAP externalcontextblocked; strict47/8 unchanged;5without drawing. Prior134reviews plus scoped gate136delta review. No original-model numeric claim.",
+  "scope": "Actual143-page chargecheckpoint;51selectedcopies/prior50unchanged,50nativepasses/1ASAPcontextblocked/4RFnoartifact; strict47/8. Historical136review plus current changed-page pixel proof. No original-model numerical claim.",
   "independent_reviews_closed": true,
-  "final_raster_directory": "rendered-pages-gate-final",
+  "final_raster_directory": "rendered-pages-charge-final",
   "largest_file_bytes": 15127010,
   "no_files_over_100MiB": true,
   "no_cache_files": true,
-  "supplemental_records": 3,
-  "supplemental_schema_types": 2
+  "supplemental_records": 4,
+  "supplemental_schema_types": 3,
+  "current_native_closure": {
+    "file": "evidence/A104-source-context-closure/FINAL_RECEIPT.json",
+    "sha256": "d391169dbead49572f717608083c15b795262d8dd5baaa72efdf77ada65195e2"
+  },
+  "current_regression": {
+    "file": "evidence/final07-regression/FINAL.json",
+    "sha256": "b1a44dbc2695c429ac314c63422b6dfefdd49a069eabc6761a66c23fd66b58a8"
+  },
+  "current_source_artifact_seal": {
+    "file": "CURRENT_SOURCE_NATIVE_CLOSURE.json",
+    "sha256": "0ef8f9bfef7f427254055f943c4f2bfe1171e82540932cae6f657987fe3d6c01"
+  }
 }

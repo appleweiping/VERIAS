@@ -1,0 +1,436 @@
+{
+  "schema": "n2s.charge-pump-checkpoint.v1",
+  "status": "complete",
+  "case_id": "cdb_pm_charge_pump",
+  "archives": [
+    {
+      "path": "source_and_failed_layout_history.tar.gz",
+      "files": 231,
+      "uncompressed_bytes": 6090834,
+      "bytes": 1508756,
+      "sha256": "39fb7e1fbc497ec68c06520c0845a52cac5deb90ba5924204833f46d8c56f9c4"
+    },
+    {
+      "path": "accepted_artifacts_and_A103_controls.tar.gz",
+      "files": 1237,
+      "uncompressed_bytes": 29694503,
+      "bytes": 3048125,
+      "sha256": "293499c80dfb626cdf1cc48cde8d341c0266f4fb7b77c9147816eedfc65bc62e"
+    },
+    {
+      "path": "invocation_closure_and_remaining_authority.tar.gz",
+      "files": 172,
+      "uncompressed_bytes": 4891055,
+      "bytes": 517562,
+      "sha256": "409dadd686b4748cdfc19a5df9b2bb66adf0d6225268a6f9a1e19a386fa58805"
+    },
+    {
+      "path": "source_annotation_A104_and_independent_review.tar.gz",
+      "files": 377,
+      "uncompressed_bytes": 7583648,
+      "bytes": 813591,
+      "sha256": "6fbf1432ea3585070afe453e87b1fd06c73a662ed4a12d686d599ee31aa4d010"
+    },
+    {
+      "path": "final_regression07.tar.gz",
+      "files": 412,
+      "uncompressed_bytes": 9195902,
+      "bytes": 863981,
+      "sha256": "8d01c1e1cacdb8401f018dd1750d942c83d4ccfae53a3968a677db240dcc5360"
+    }
+  ],
+  "source_authority": {
+    "profile": "align_charge_pump_official_schema_v1",
+    "raw_source_sha256": "8320abfea2feb2574c29c19a07ddbf72083c73025f79c512ad67f5670bad0dc7",
+    "official_image_sha256": "b0f0abbfc19e65e0c20e51d62ce5aa04199f2b710513aff2a1866fbd8d00e132",
+    "descriptor_sha256": "49a5fa1427f88250b2ac5f49f5b650ca6c9849503ab4f5aa1efeef61b7bb240b",
+    "strict_default": "47 admitted / 8 blocked unchanged; explicit supplement only",
+    "ground_policy": "original_source_ground_v1; original Spectre GND is distinct from0"
+  },
+  "payload_files": 2429,
+  "payload_bytes": 57455942,
+  "correct_candidate_sha256": "16242136f57dadc2f387490bf1491d2710a548a63683ce4c2ee098b0782b5e14",
+  "manual_layout_verdict": "Astra/root accepted structural supplement with disclosed mirror-distance/crossing/overview limits; complete unstitched PU/PD detail views retained",
+  "source_contract": {
+    "actual_pages": 5,
+    "root_instances": 27,
+    "composed_devices": 35,
+    "MOS": 30,
+    "caps": 5,
+    "ordered_roles": 130,
+    "physical_MOS_B": 30,
+    "physical_cap_contacts": 10,
+    "cap_value": "absent",
+    "cap_roles": "ordered source positions p/n; no electrode-polarity claim",
+    "M6_nf": "absent",
+    "mf_is_not_m": true,
+    "source_interface": "not_declared"
+  },
+  "root_lineage": "Final root reuses exact actual selected 03; annotation continuation adds zero root searches/reroutes; four children first 1/1; failed01/02/03 retained",
+  "test_scopes_overlap_do_not_sum": {
+    "initial_source": "30 new cap/model source-only tests within133 protected tests; not CP actual-native acceptance",
+    "A102": "144 owner regression passes; three genuine older-profile actual closures",
+    "historical_owner_A103": "66 passes,40 actual reports=2 genuine positive+38 intentional rejections, before source-case/A104",
+    "A104": "19 new passes; before modules5fail14pass;30 A103 passes;96 default passes+1 intentional R2 server skip; four saved hierarchies unchanged",
+    "independent": "Latest same-family/provisional main receipt includes original 45 focused/7 actual, A103 closure, source-case phase,19 A104 tests/8 actual R2-R3 case controls and current CP positive"
+  },
+  "A102": "Parsed invocation-category comparison closes CP and genuine-gate cached-correct-native falsepasses; gate historical package unchanged",
+  "A103": "Actual wrong VPULSED label and invalid typed annotation geometry rejected by shared actual-page public gate; initial ChangesRequested retained",
+  "A104": "Supported trueSpectre R/r public reverify context preserved; wrong identities/case rejected; no universal Spectre proof",
+  "independent_review": {
+    "verdict": "accepted_provisionally",
+    "review_independence": "same-family",
+    "unresolved_findings": []
+  },
+  "final07": {
+    "ended_utc": "2026-11-04T22:03:34.254085+00:00",
+    "stages": [
+      {
+        "stage": "core",
+        "command": [
+          "bash",
+          "scripts/server/verify_round3b.sh",
+          "/workspace/Netlist2Schematic",
+          "/workspace/n2s-cloud/continuation/final-regression-07/core"
+        ],
+        "started_utc": "2026-11-04T21:48:53.917491+00:00",
+        "returncode": 0,
+        "wall_seconds": 441.2574186569982,
+        "ended_utc": "2026-11-04T21:56:15.175048+00:00",
+        "tests": {
+          "collected": 1007,
+          "failures": 0,
+          "errors": 0,
+          "skips": 7
+        }
+      },
+      {
+        "stage": "extended",
+        "command": [
+          "/workspace/Netlist2Schematic/.venv/bin/python",
+          "-m",
+          "pytest",
+          "-q",
+          "tests/round4",
+          "tests/round5",
+          "tests/round6",
+          "tests/round7",
+          "tests/round3/test_I1_contract_r3.py",
+          "tests/round3/test_I1_final_contract.py",
+          "tests/round3/test_I1_param_equivalence.py",
+          "tests/round3/test_I2_contract_r3.py",
+          "tests/round3/test_I2_final_r3b.py",
+          "tests/round3/test_I2_port_binding.py",
+          "tests/round3/test_I5_component_attribution.py",
+          "tests/round3/test_I5_final_contract.py",
+          "tests/round3/test_I6_final_contract.py",
+          "tests/round3/test_I6_hierarchy_recognition.py",
+          "tests/round3/test_I6_review2_contract.py",
+          "tests/round3/test_I7_identity_and_names.py",
+          "tests/round3/test_I7_input_completeness.py",
+          "tests/round3/test_I7_output_fidelity.py",
+          "tests/round3/test_I7_tiers.py",
+          "tests/round3/test_DATA_conditions.py",
+          "tests/round3/test_DATA_designer_gold.py",
+          "tests/round3/test_DATA_designer_metrics.py",
+          "tests/round3/test_DATA_pdk_nsx.py",
+          "tests/round3/test_EVALA_oracles.py",
+          "tests/round3/test_I4_readback_scoring.py",
+          "tests/round3/test_I8_final_contract.py",
+          "tests/round3/test_I8_pdk_hierarchy_inputs.py",
+          "tests/round3/test_I8_revised_acceptance.py",
+          "--junitxml=/workspace/n2s-cloud/continuation/final-regression-07/extended.xml",
+          "--basetemp=/workspace/n2s-cloud/continuation/final-regression-07/pytest-tmp"
+        ],
+        "started_utc": "2026-11-04T21:56:15.195369+00:00",
+        "returncode": 0,
+        "wall_seconds": 438.8990588550005,
+        "ended_utc": "2026-11-04T22:03:34.094709+00:00",
+        "tests": {
+          "collected": 1843,
+          "failures": 0,
+          "errors": 0,
+          "skips": 30
+        }
+      }
+    ],
+    "source_changes_during_run": {},
+    "same_source_snapshot": true,
+    "status": "passed"
+  },
+  "fresh_final07_CP_reports": {
+    "scope": "Actual reports discovered by exact CP profile in fresh Final07 pytest-tmp; separate from historical owner 66",
+    "counts": {
+      "passed": 2,
+      "failed": 38
+    },
+    "reports": [
+      {
+        "path": "/workspace/n2s-cloud/continuation/final-regression-07/pytest-tmp/charge-actual-positive0/check/supplemental_report.json",
+        "sha256": "d669320fc7c5e4172ea1c7ba5d8929a26cae2f1ebea93d50134ebdb6bb49878f",
+        "status": "passed",
+        "document_sha256": null
+      },
+      {
+        "path": "/workspace/n2s-cloud/continuation/final-regression-07/pytest-tmp/test_actual_child_pages_and_ph0/check/supplemental_report.json",
+        "sha256": "235366dab4e8200d90ef6d5496ee317e683e5a0030e6ec88e10bc71269eb4ab4",
+        "status": "failed",
+        "document_sha256": null
+      },
+      {
+        "path": "/workspace/n2s-cloud/continuation/final-regression-07/pytest-tmp/test_actual_child_pages_and_ph1/check/supplemental_report.json",
+        "sha256": "f2cf63d943143d2ca8090c3f0e55de37d0f27b76f705036270541b5c7e949bcb",
+        "status": "failed",
+        "document_sha256": null
+      },
+      {
+        "path": "/workspace/n2s-cloud/continuation/final-regression-07/pytest-tmp/test_actual_child_pages_and_ph2/check/supplemental_report.json",
+        "sha256": "7a1eec43ef452fcb2d2679b501f428cb411006eb862b560269e25488340fb210",
+        "status": "failed",
+        "document_sha256": null
+      },
+      {
+        "path": "/workspace/n2s-cloud/continuation/final-regression-07/pytest-tmp/test_actual_native_components_0/check/supplemental_report.json",
+        "sha256": "3594ee6570ceaced5b0cc5287ad56eb78db060c3b20baf35bb84467ccef03273",
+        "status": "failed",
+        "document_sha256": null
+      },
+      {
+        "path": "/workspace/n2s-cloud/continuation/final-regression-07/pytest-tmp/test_actual_native_components_1/check/supplemental_report.json",
+        "sha256": "4f3c237a079d24d3ba1670c52787440b0ce65e003007351157e97c8dd2ed2e9c",
+        "status": "failed",
+        "document_sha256": null
+      },
+      {
+        "path": "/workspace/n2s-cloud/continuation/final-regression-07/pytest-tmp/test_actual_native_components_10/check/supplemental_report.json",
+        "sha256": "35f282f123ad4c5d0f874dca08ce457f5bf1a4eec4eda0dfe7d00b85b6a8d65e",
+        "status": "failed",
+        "document_sha256": null
+      },
+      {
+        "path": "/workspace/n2s-cloud/continuation/final-regression-07/pytest-tmp/test_actual_native_components_11/check/supplemental_report.json",
+        "sha256": "1da460278de1e583ccf0b702a2bb54b8922bbdeb2597ae82c83eb4f9f5e0ed2a",
+        "status": "failed",
+        "document_sha256": null
+      },
+      {
+        "path": "/workspace/n2s-cloud/continuation/final-regression-07/pytest-tmp/test_actual_native_components_12/check/supplemental_report.json",
+        "sha256": "9910d982f98a8a654f06c54c5f24317651431fe8610d94774f5c71dea5a70424",
+        "status": "failed",
+        "document_sha256": null
+      },
+      {
+        "path": "/workspace/n2s-cloud/continuation/final-regression-07/pytest-tmp/test_actual_native_components_13/check/supplemental_report.json",
+        "sha256": "179bbd7a4bb94fe86cd47efa2272b2dddb53f37079d2e61c0fbf3d3abf9f8172",
+        "status": "failed",
+        "document_sha256": null
+      },
+      {
+        "path": "/workspace/n2s-cloud/continuation/final-regression-07/pytest-tmp/test_actual_native_components_14/check/supplemental_report.json",
+        "sha256": "41fbd122a60ed2d3d291a010bf0680d863db80f8068d188bc9c0c7a0138b6b7f",
+        "status": "failed",
+        "document_sha256": null
+      },
+      {
+        "path": "/workspace/n2s-cloud/continuation/final-regression-07/pytest-tmp/test_actual_native_components_2/check/supplemental_report.json",
+        "sha256": "d352d126d122d6a53acf6070d563b8b95d8cae811b9543b70963f26f0dd3ecc1",
+        "status": "failed",
+        "document_sha256": null
+      },
+      {
+        "path": "/workspace/n2s-cloud/continuation/final-regression-07/pytest-tmp/test_actual_native_components_3/check/supplemental_report.json",
+        "sha256": "f780a343f4d81cb9de30497544016a2432e7c7a66a057e3fc81b005d52e14e19",
+        "status": "failed",
+        "document_sha256": null
+      },
+      {
+        "path": "/workspace/n2s-cloud/continuation/final-regression-07/pytest-tmp/test_actual_native_components_4/check/supplemental_report.json",
+        "sha256": "2e04b686fb7d1b46260e1d2ef05c4e700ae024ad75258c4c4bf69675cbc68f3b",
+        "status": "failed",
+        "document_sha256": null
+      },
+      {
+        "path": "/workspace/n2s-cloud/continuation/final-regression-07/pytest-tmp/test_actual_native_components_5/check/supplemental_report.json",
+        "sha256": "8c2e840b8ba85b153c9cb6d15be00de2f84c8fa3a82b3c46f0c25e4abfd98ea0",
+        "status": "failed",
+        "document_sha256": null
+      },
+      {
+        "path": "/workspace/n2s-cloud/continuation/final-regression-07/pytest-tmp/test_actual_native_components_6/check/supplemental_report.json",
+        "sha256": "e54e5eb997d452b5b1b072801491b638e0d35a3f87550ca018e70d927cbdef65",
+        "status": "failed",
+        "document_sha256": null
+      },
+      {
+        "path": "/workspace/n2s-cloud/continuation/final-regression-07/pytest-tmp/test_actual_native_components_7/check/supplemental_report.json",
+        "sha256": "390cc56f14874f55cc5668ea5050648416b69d335bfbfd2b4fd54df845d20fba",
+        "status": "failed",
+        "document_sha256": null
+      },
+      {
+        "path": "/workspace/n2s-cloud/continuation/final-regression-07/pytest-tmp/test_actual_native_components_8/check/supplemental_report.json",
+        "sha256": "fd337b384c8d2f5316472682a72801886c3c936ec9b294e5aadd5985e8254f2a",
+        "status": "failed",
+        "document_sha256": null
+      },
+      {
+        "path": "/workspace/n2s-cloud/continuation/final-regression-07/pytest-tmp/test_actual_native_components_9/check/supplemental_report.json",
+        "sha256": "70a01687db8c3520726b0d40180721ab60dd56b5a72f5feac871722814483c8a",
+        "status": "failed",
+        "document_sha256": null
+      },
+      {
+        "path": "/workspace/n2s-cloud/continuation/final-regression-07/pytest-tmp/test_actual_source_defined_chi0/check/supplemental_report.json",
+        "sha256": "021b48ad4f1fac377a1f1362a91f1dfc569a874c1da280237fa1690808fa9e21",
+        "status": "failed",
+        "document_sha256": null
+      },
+      {
+        "path": "/workspace/n2s-cloud/continuation/final-regression-07/pytest-tmp/test_final_actual_drawing_chan0/check/supplemental_report.json",
+        "sha256": "7d1b81abe2857f26f99518530f84bdcbc22a86d17f411b3c19781cf3bcdcc2d4",
+        "status": "failed",
+        "document_sha256": null
+      },
+      {
+        "path": "/workspace/n2s-cloud/continuation/final-regression-07/pytest-tmp/test_final_actual_drawing_chan1/check/supplemental_report.json",
+        "sha256": "0486d627b9e10a979fc0dcbb41b8e2022981d4ba1686d414ef2763003aad7e5e",
+        "status": "failed",
+        "document_sha256": null
+      },
+      {
+        "path": "/workspace/n2s-cloud/continuation/final-regression-07/pytest-tmp/test_final_actual_drawing_chan10/check/supplemental_report.json",
+        "sha256": "bd6d9655671ee6b229a2f3e772bd23ba31886ebf67cdd0a228fb468513a212e7",
+        "status": "failed",
+        "document_sha256": null
+      },
+      {
+        "path": "/workspace/n2s-cloud/continuation/final-regression-07/pytest-tmp/test_final_actual_drawing_chan11/check/supplemental_report.json",
+        "sha256": "e4353f5ea4370a0b351ae1e368a9c7428449a89a2fab53209e7aff022df8f49d",
+        "status": "failed",
+        "document_sha256": null
+      },
+      {
+        "path": "/workspace/n2s-cloud/continuation/final-regression-07/pytest-tmp/test_final_actual_drawing_chan12/check/supplemental_report.json",
+        "sha256": "2291a7e2009566d09c138b6026cbddad7feb9104867729f7ae605dba17094f44",
+        "status": "failed",
+        "document_sha256": null
+      },
+      {
+        "path": "/workspace/n2s-cloud/continuation/final-regression-07/pytest-tmp/test_final_actual_drawing_chan2/check/supplemental_report.json",
+        "sha256": "804b0dfc1f29529b0da1c938e6cf2feaa3be641896daf7fd564935c72e84e35e",
+        "status": "failed",
+        "document_sha256": null
+      },
+      {
+        "path": "/workspace/n2s-cloud/continuation/final-regression-07/pytest-tmp/test_final_actual_drawing_chan3/check/supplemental_report.json",
+        "sha256": "6e68e74460ea3cee628b91d47b8f31596c3bceda121a3026c13165808363ff59",
+        "status": "failed",
+        "document_sha256": null
+      },
+      {
+        "path": "/workspace/n2s-cloud/continuation/final-regression-07/pytest-tmp/test_final_actual_drawing_chan4/check/supplemental_report.json",
+        "sha256": "e8d7c097e256e0ffac6755749a935fd577a01985c605579b2e85c81df902a7c8",
+        "status": "failed",
+        "document_sha256": null
+      },
+      {
+        "path": "/workspace/n2s-cloud/continuation/final-regression-07/pytest-tmp/test_final_actual_drawing_chan5/check/supplemental_report.json",
+        "sha256": "8f77ce7c7d47995ade7661a289a94d4860538bcc7dca22e6f250f56eed0ec64f",
+        "status": "failed",
+        "document_sha256": null
+      },
+      {
+        "path": "/workspace/n2s-cloud/continuation/final-regression-07/pytest-tmp/test_final_actual_drawing_chan6/check/supplemental_report.json",
+        "sha256": "9aac53576b7a6d67cda01f014a2c66660e59b7ecf50de7e64b96b50c00a116b0",
+        "status": "failed",
+        "document_sha256": null
+      },
+      {
+        "path": "/workspace/n2s-cloud/continuation/final-regression-07/pytest-tmp/test_final_actual_drawing_chan7/check/supplemental_report.json",
+        "sha256": "5dd2451d6caa91c9fd963bb30333cf4e0a5a3bc092f8e3987a558a41f621c00e",
+        "status": "failed",
+        "document_sha256": null
+      },
+      {
+        "path": "/workspace/n2s-cloud/continuation/final-regression-07/pytest-tmp/test_final_actual_drawing_chan8/check/supplemental_report.json",
+        "sha256": "a5996892df7f5395b8b0cb21cffc41df9e029497262cda1f0818cc66cf465f10",
+        "status": "failed",
+        "document_sha256": null
+      },
+      {
+        "path": "/workspace/n2s-cloud/continuation/final-regression-07/pytest-tmp/test_final_actual_drawing_chan9/check/supplemental_report.json",
+        "sha256": "48e470756a9954a60516fb71a81b001592a6f40a6e9ffda54dfaa56e936198f9",
+        "status": "failed",
+        "document_sha256": null
+      },
+      {
+        "path": "/workspace/n2s-cloud/continuation/final-regression-07/pytest-tmp/test_mutation_serializer_ident0/check/supplemental_report.json",
+        "sha256": "4da58d08551d84e4b90076ce659f397300b0126f7bf30cdf3d4a78d6cfec3eb5",
+        "status": "passed",
+        "document_sha256": null
+      },
+      {
+        "path": "/workspace/n2s-cloud/continuation/final-regression-07/pytest-tmp/test_source_invocation_letter_0/both/supplemental_report.json",
+        "sha256": "2afa4e9d8373837f4e32c316e6c4215d085a9a04ce892078f16b25099ea6d5d7",
+        "status": "failed",
+        "document_sha256": null
+      },
+      {
+        "path": "/workspace/n2s-cloud/continuation/final-regression-07/pytest-tmp/test_source_invocation_letter_0/native-only/supplemental_report.json",
+        "sha256": "1c5818316b03233380dd9c76baf6d6eb3ada3f65fc4d114d00110becdb243453",
+        "status": "failed",
+        "document_sha256": null
+      },
+      {
+        "path": "/workspace/n2s-cloud/continuation/final-regression-07/pytest-tmp/test_source_invocation_letter_0/saved-only/supplemental_report.json",
+        "sha256": "b206c39cc0571168e92271b73f2c8c06e65f0eb4cb1a166223955143681ce38c",
+        "status": "failed",
+        "document_sha256": null
+      },
+      {
+        "path": "/workspace/n2s-cloud/continuation/final-regression-07/pytest-tmp/test_source_invocation_letter_1/both/supplemental_report.json",
+        "sha256": "92301a0568ab70b60da4a19487295c903b2aeb5650d92bca3ee7a1b7307a6a08",
+        "status": "failed",
+        "document_sha256": null
+      },
+      {
+        "path": "/workspace/n2s-cloud/continuation/final-regression-07/pytest-tmp/test_source_invocation_letter_1/native-only/supplemental_report.json",
+        "sha256": "a6979461e95417e20edbab26eaf4243fc8c76caf5cb5cf8097872770cd0d9f98",
+        "status": "failed",
+        "document_sha256": null
+      },
+      {
+        "path": "/workspace/n2s-cloud/continuation/final-regression-07/pytest-tmp/test_source_invocation_letter_1/saved-only/supplemental_report.json",
+        "sha256": "1628a7298e9a71f0876dba2154675f0ebb9eeefca5085b7470730fa4ccadece4",
+        "status": "failed",
+        "document_sha256": null
+      }
+    ],
+    "fresh_unit_tests": 66,
+    "fresh_unit_failures": 0,
+    "fresh_unit_skips": 0
+  },
+  "final07_counts_from_process_logs": {
+    "core": {
+      "passed": 999,
+      "skipped": 7,
+      "xpassed": 1
+    },
+    "extended": {
+      "passed": 1813,
+      "skipped": 30,
+      "xpassed": 0
+    }
+  },
+  "numeric_status": "not_simulatable/original_model_unavailable; no surrogate ngspice or geometric capacitance",
+  "remaining_authority": "Four RF roles and original ASAP7r1p3 include binding remain separate obligations; public candidates do not authorize substitution",
+  "integrity": {
+    "mapping": "MEMBERS maps original absolute path to archive/member; raw receipt paths unchanged",
+    "delivery_manifest": "SHA256SUMS.json",
+    "archive_cap_bytes": 100000000,
+    "runtime_caches_excluded": true,
+    "symlinks_dereferenced": false
+  },
+  "gate_package_modified": false,
+  "git_actions": false
+}

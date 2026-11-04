@@ -1,0 +1,147 @@
+{
+  "root": "top",
+  "cells": [
+    {
+      "key": "top",
+      "path": [],
+      "source_cell": "cdb_pm_charge_pump",
+      "ports": [],
+      "children": {
+        "I0": "cell_ad8d740fc55979cd69d3",
+        "I11": "cell_a629afb4bdb8d5654e38",
+        "I1": "cell_478fef442344244af9d4",
+        "I10": "cell_f2d5d97317c6707ea024"
+      },
+      "native_stats": {
+        "devices": 27,
+        "stock": 23,
+        "pdk": 0,
+        "generated": 4,
+        "format_override": 5,
+        "bulk_labels": 0,
+        "generated_list": [
+          "I11",
+          "I0",
+          "I1",
+          "I10"
+        ],
+        "pdk_used": null,
+        "missing_devices": [],
+        "unplaced": [],
+        "undrawn": []
+      }
+    },
+    {
+      "key": "cell_ad8d740fc55979cd69d3",
+      "path": [
+        "I0"
+      ],
+      "source_cell": "NAND",
+      "ports": [
+        "GND",
+        "VDD",
+        "VIN1",
+        "VIN2",
+        "VOUT"
+      ],
+      "children": {},
+      "native_stats": {
+        "devices": 4,
+        "stock": 4,
+        "pdk": 0,
+        "generated": 0,
+        "format_override": 0,
+        "bulk_labels": 0,
+        "generated_list": [],
+        "pdk_used": null,
+        "missing_devices": [],
+        "unplaced": [],
+        "undrawn": []
+      }
+    },
+    {
+      "key": "cell_a629afb4bdb8d5654e38",
+      "path": [
+        "I11"
+      ],
+      "source_cell": "INV1x",
+      "ports": [
+        "GND",
+        "VDD",
+        "VIN",
+        "VOUT"
+      ],
+      "children": {},
+      "native_stats": {
+        "devices": 2,
+        "stock": 2,
+        "pdk": 0,
+        "generated": 0,
+        "format_override": 0,
+        "bulk_labels": 0,
+        "generated_list": [],
+        "pdk_used": null,
+        "missing_devices": [],
+        "unplaced": [],
+        "undrawn": []
+      }
+    },
+    {
+      "key": "cell_478fef442344244af9d4",
+      "path": [
+        "I1"
+      ],
+      "source_cell": "INV1x",
+      "ports": [
+        "GND",
+        "VDD",
+        "VIN",
+        "VOUT"
+      ],
+      "children": {},
+      "native_stats": {
+        "devices": 2,
+        "stock": 2,
+        "pdk": 0,
+        "generated": 0,
+        "format_override": 0,
+        "bulk_labels": 0,
+        "generated_list": [],
+        "pdk_used": null,
+        "missing_devices": [],
+        "unplaced": [],
+        "undrawn": []
+      }
+    },
+    {
+      "key": "cell_f2d5d97317c6707ea024",
+      "path": [
+        "I10"
+      ],
+      "source_cell": "NOR",
+      "ports": [
+        "GND",
+        "VDD",
+        "VIN1",
+        "VIN2",
+        "VOUT"
+      ],
+      "children": {},
+      "native_stats": {
+        "devices": 4,
+        "stock": 4,
+        "pdk": 0,
+        "generated": 0,
+        "format_override": 0,
+        "bulk_labels": 0,
+        "generated_list": [],
+        "pdk_used": null,
+        "missing_devices": [],
+        "unplaced": [],
+        "undrawn": []
+      }
+    }
+  ],
+  "circuit_authority": "actual_saved_page_extraction",
+  "specialization": "one native cell per instance environment; no claimed parametric master reuse"
+}

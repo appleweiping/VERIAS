@@ -1,5 +1,11 @@
 # Final delivery claims review — 2026-11-04
 
+Historical regression05 /134-page checkpoint. Its denominators below are preserved
+as originally reviewed. The current143-page /Final07 delivery is recorded in
+`ROOT_FINAL_DELIVERY_CHECK.json`, `ROOT_CHARGE_CASE_ACCOUNTING.json` and the
+charge-pump evidence package; it has51 drawings,50 native structural passes,
+one external-context block and four RF cases without admitted drawings.
+
 Scope: read-only review of the root README, continuation README and build note,
 with the current delivery index, SKY130 closure and final-regression-05 receipts.
 No framework/source changes, new simulation, generation or campaign were run.

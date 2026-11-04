@@ -506,6 +506,12 @@ def _parse_rcl(name, letter, rest, ctx, scope, nd) -> Element:
                 model = t
             elif has_vparam and model is None:
                 model = t
+            elif (model is None and ctx.registry is not None and ctx.registry is not False and
+                  registry_lookup(t.text, ctx.registry) == (kind, ("p", "n"), 0)):
+                # Explicit model-only passive signature; no inferred value,
+                # defaults or implicit registry lookup.
+                model = t
+                el.kind_source = "registry"
             else:
                 raise GrammarError(f"{name}: {t.text!r} is neither a value, a defined parameter nor a defined "
                                    f".model (n+ n- [value|mname] [params])")
@@ -519,7 +525,7 @@ def _parse_rcl(name, letter, rest, ctx, scope, nd) -> Element:
     _kvs(name, kv, el, nd)
     if value is not None and any(split_kv(t.text)[0].lower() == "value" for t in kv):
         raise GrammarError(f"{name}: positional value and value= both given")
-    el.kind_source = "keyword"
+    el.kind_source = el.kind_source or "keyword"
     return el
 
 

@@ -723,7 +723,73 @@ def _reads_drives(d, gio):
     return set(), set()
 
 
-def converging_paths(ctx, it, rails):
+def _undeclared_convergence_anchors(c, it, rails, gio, rd, readers, drivers, report):
+    """Conservative layout anchors; never writes the circuit or its interface."""
+    def decline(reason):
+        report["decline_reason"] = reason
+        return None
+    if c.interface.source != "inferred" or c.interface.ports:
+        return decline("requires_inferred_empty_interface")
+    on = {}
+    for d in c.devices:
+        for role, net in d.pins.items():
+            on.setdefault(net, []).append((d, role))
+    def read_pin(d, role):
+        return ((d.kind in ("nmos", "pmos") and role == "g") or
+                (d.kind in ("npn", "pnp") and role == "b") or
+                (d.name in gio and role in gio[d.name][0]))
+    ins = [n for n, pins in on.items() if n not in rails and n in readers and n not in drivers
+           and it.port_roles.get(n) not in ("clock", "bias", "supply", "ground", "signal_out")
+           and all(read_pin(d, r) for d, r in pins)]
+    report["input_candidates"] = sorted(ins)
+    if len(ins) != 2:
+        return decline("requires_exactly_two_read_only_controls")
+    outs = []
+    for n, pins in on.items():
+        if n in rails or readers.get(n):
+            continue
+        active = [(d, r) for d, r in pins if d.kind != "cap"]
+        if len(active) != 2 or {d.kind for d, _ in active} != {"pmos", "nmos"}:
+            continue
+        if not all(r == "d" for _, r in active):
+            continue
+        loads = [d for d, _ in pins if d.kind == "cap"]
+        if any(len(d.pins) != 2 or not any(x in rails for x in d.pins.values()) for d in loads):
+            continue
+        outs.append((n, {d.kind: d.name for d, _ in active}))
+    report["output_candidates"] = sorted(n for n, _ in outs)
+    if len(outs) != 1:
+        return decline("requires_unique_complementary_drain_sink")
+    output, output_devices = outs[0]
+    reach = {}
+    for n in ins:
+        seen, todo = set(readers[n]), list(readers[n])
+        while todo:
+            x = todo.pop()
+            for net in rd[x][1] - set(rails) - {output}:
+                for y in readers.get(net, ()):
+                    if y not in seen:
+                        seen.add(y)
+                        todo.append(y)
+        reach[n] = seen
+    report["reachability"] = {n: sorted(ds) for n, ds in reach.items()}
+    ordered = []
+    for polarity in ("pmos", "nmos"):
+        target = output_devices[polarity]
+        matches = [n for n in ins if set(output_devices.values()) & reach[n] == {target}]
+        if len(matches) != 1:
+            return decline("ambiguous_output_device_reachability")
+        ordered.append(matches[0])
+    if len(set(ordered)) != 2:
+        return decline("controls_do_not_drive_distinct_output_devices")
+    report.update(anchors={"inputs_left_to_right": ordered, "output": output,
+                           "output_devices": output_devices},
+                  incidences={n: [{"device": d.name, "kind": d.kind, "role": r} for d, r in on[n]]
+                              for n in ordered + [output]})
+    return ordered, [output]
+
+
+def converging_paths(ctx, it, rails, *, infer_undeclared=False):
     """Round 7 (official ALIGN charge pump): two input paths converging on one output stage. Exactly two input ports
     (not rails, clocks or biases; every pin on the net only reads it - transistor gates, gate-glyph inputs) and one
     signal output driven by one stage (the sink); stage s -> t when s drives a net t reads; cone(p) = the stages
@@ -733,6 +799,8 @@ def converging_paths(ctx, it, rails):
     right sides, the output loses its 'single output right' side. Relations among these stages are replaced by the
     left-to-right chain. Also records, on ctx, the sink's device sides (devices reading path A / path B nets) for the
     leaf precedence of the 'converge' arrangement, and that gate glyphs face the devices they drive (place.orient).
+    With infer_undeclared=True, an inferred empty interface may supply topology-only layout anchors;
+    these are recorded on ctx._r7_convergence_report and never become circuit ports.
     Returns True when the convention applies (no change otherwise)."""
     from .cell_symbols import gate_pins
     c, h = ctx.c, ctx.h
@@ -746,6 +814,10 @@ def converging_paths(ctx, it, rails):
             readers.setdefault(n, set()).add(d.name)
         for n in w_:
             drivers.setdefault(n, set()).add(d.name)
+    report = None
+    if infer_undeclared:
+        report = {"requested": True, "applied": False, "layout_only": True, "decline_reason": None}
+        ctx._r7_convergence_report = report
     ports = [p.name for p in getattr(c.interface, "ports", []) or []]
     ins = []
     for n in ports:
@@ -755,11 +827,20 @@ def converging_paths(ctx, it, rails):
         if pins and n in readers and n not in drivers and len(readers[n]) == len(pins):
             ins.append(n)
     outs = [n for n in ports if it.port_roles.get(n) == "signal_out"]
+    if infer_undeclared and not ports and c.interface.source == "inferred":
+        anchors = _undeclared_convergence_anchors(c, it, rails, gio, rd, readers, drivers, report)
+        if anchors is None:
+            return False
+        ins, outs = anchors
     if len(ins) != 2 or len(outs) != 1:
+        if report is not None:
+            report["decline_reason"] = "requires_two_inputs_one_output_or_inferred_empty_interface"
         return False
     stage = h.stage_of
     sink = {stage.get(x) for x in drivers.get(outs[0], ())} - {None}
     if len(sink) != 1:
+        if report is not None:
+            report["decline_reason"] = "output_drivers_not_one_stage"
         return False
     sink = sink.pop()
     succ = {s: set() for s in h.stage_ids}
@@ -783,10 +864,16 @@ def converging_paths(ctx, it, rails):
                     todo.append(t)
         return seen
     ca, cb = cone(ins[0]), cone(ins[1])
+    if report is not None:
+        report.update(cones={ins[0]: sorted(ca), ins[1]: sorted(cb)}, sink=sink)
     if sink not in ca or sink not in cb:
+        if report is not None:
+            report["decline_reason"] = "both_cones_must_reach_sink"
         return False
     pa, pb = ca - {sink}, cb - {sink}
     if not pa or not pb or pa & pb:
+        if report is not None:
+            report["decline_reason"] = "non_sink_cones_empty_or_intersect"
         return False
 
     def depth(path):
@@ -829,6 +916,8 @@ def converging_paths(ctx, it, rails):
     right = tuple(sorted(x for x, v in side.items() if v == "B"))
     ctx._r7_converge_sink = (tuple(sorted(sdev)), left, right) if left and right else None
     ctx._r7_glyph_face = True
+    if report is not None:
+        report.update(applied=True, decline_reason=None)
     it.repairs.append(f"r7: converging paths {ins[0]} -> {' / '.join(oa)} | {sink} | {' / '.join(ob[::-1])} <- {ins[1]}")
     return True
 

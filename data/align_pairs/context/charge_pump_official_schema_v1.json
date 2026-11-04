@@ -1,0 +1,184 @@
+{
+  "profile": "align_charge_pump_official_schema_v1",
+  "scope": "structural_only",
+  "authority": "official_image_adjudicated_mimcap_and_mockpdk_hvt_signature",
+  "source_repo": "https://github.com/ALIGN-analoglayout/ALIGN-public",
+  "source_commit": "8d3cc2e9aa5511315203eb5cbfd00d2c88fdbd18",
+  "source_path": "CircuitsDatabase/Sized_Netlists/Power_management/Charge_pump/Netlist",
+  "source_blob": "779ca049d53b257257a00fdd7df3d2a2ddd09933",
+  "approved_sources": {
+    "cdb_pm_charge_pump": "8320abfea2feb2574c29c19a07ddbf72083c73025f79c512ad67f5670bad0dc7"
+  },
+  "authority_image": {
+    "relative_path": "cdb_pm_charge_pump/Schematic.PNG",
+    "source_path": "CircuitsDatabase/Sized_Netlists/Power_management/Charge_pump/Schematic.PNG",
+    "blob": "aff9c6574fed029174b39798b8d22f2fa400fc7f",
+    "sha256": "b0f0abbfc19e65e0c20e51d62ce5aa04199f2b710513aff2a1866fbd8d00e132",
+    "size": [
+      831,
+      420
+    ]
+  },
+  "authority_files": [
+    {
+      "relative_path": "context/gate_driver_official_schema_v1/pdks/Bulk65nm_Mock_PDK/models.sp",
+      "source_path": "pdks/Bulk65nm_Mock_PDK/models.sp",
+      "sha256": "605331a582edb3473921580fef162b381c56d6ba20a6ceddd2664ad8ebf0f748",
+      "blob": "3bab584d8bb1a658d07944ac12f8d03219a3fe7a",
+      "source_commit": "8d3cc2e9aa5511315203eb5cbfd00d2c88fdbd18"
+    },
+    {
+      "relative_path": "context/gate_driver_official_schema_v1/align/schema/library.py",
+      "source_path": "align/schema/library.py",
+      "sha256": "cd786ffd553595385a2817da170496aece1f1c883dadabf717012a95d5c02635",
+      "blob": "82cc9c29a27964b173d90f37b6c3b5dafca56a20",
+      "source_commit": "8d3cc2e9aa5511315203eb5cbfd00d2c88fdbd18"
+    },
+    {
+      "relative_path": "context/gate_driver_official_schema_v1/align/schema/model.py",
+      "source_path": "align/schema/model.py",
+      "sha256": "8406c91b4f6e52d0f366ae3fc8fb362be0d9cf9bf820117d5f5d095f4b8e3511",
+      "blob": "401f5cd5fbc61238fa21c0e60fdab229dc263770",
+      "source_commit": "8d3cc2e9aa5511315203eb5cbfd00d2c88fdbd18"
+    },
+    {
+      "relative_path": "context/gate_driver_official_schema_v1/align/compiler/read_library.py",
+      "source_path": "align/compiler/read_library.py",
+      "sha256": "3b531885cba26309c68aa371ea16b21ea0d22811206cb4d4d33d4718f046a13c",
+      "blob": "dde04fd9170db755bd6ff06bc21751372102217b",
+      "source_commit": "8d3cc2e9aa5511315203eb5cbfd00d2c88fdbd18"
+    },
+    {
+      "relative_path": "context/gate_driver_official_schema_v1/LICENSE",
+      "source_path": "LICENSE",
+      "sha256": "6df94b63a936c95832182598d85a93f5966dc3cb8fe45072c42e89ebdcf1499e",
+      "blob": "7d88e10b9245018c96222f6d08e6f7a264573142",
+      "source_commit": "8d3cc2e9aa5511315203eb5cbfd00d2c88fdbd18"
+    }
+  ],
+  "primitives": [
+    {
+      "master": "mimcap",
+      "kind": "cap",
+      "arity": 2,
+      "ordered_roles": [
+        "p",
+        "n"
+      ],
+      "role_meaning": "Internal source positions0/1 only; no polarity, physical plate or numerical model claim."
+    },
+    {
+      "master": "pch_hvt",
+      "kind": "pmos",
+      "arity": 4,
+      "ordered_roles": [
+        "d",
+        "g",
+        "s",
+        "b"
+      ]
+    },
+    {
+      "master": "nch_hvt",
+      "kind": "nmos",
+      "arity": 4,
+      "ordered_roles": [
+        "d",
+        "g",
+        "s",
+        "b"
+      ]
+    }
+  ],
+  "typed_instances": {
+    "mimcap": [
+      "C0",
+      "C1",
+      "C3",
+      "C4",
+      "C5"
+    ],
+    "pch_hvt": [
+      "M4"
+    ],
+    "nch_hvt": [
+      "M9"
+    ]
+  },
+  "source_contract": {
+    "root_instances": 27,
+    "instance_pages": 5,
+    "flat_leaves": 35,
+    "mos": 30,
+    "capacitors": 5,
+    "ordered_roles": 130,
+    "all_mos_physical_bulk": true,
+    "all_capacitor_physical_ordered_terminals": true,
+    "whole_deck_interface": "not_declared"
+  },
+  "review_only_evidence": {
+    "C3": {
+      "source_line": 59,
+      "ordered_nodes": [
+        "VDD",
+        "VSTEPD"
+      ],
+      "trace": "Named cap near593.5,94.5; upperVDD/lowerVSTEPD."
+    },
+    "C1": {
+      "source_line": 60,
+      "ordered_nodes": [
+        "GND",
+        "VSTEPU"
+      ],
+      "trace": "Named cap near254.5,333; lowerGND/upperVSTEPU fromM1/M0."
+    },
+    "C4": {
+      "source_line": 61,
+      "ordered_nodes": [
+        "GND",
+        "net058"
+      ],
+      "trace": "Named cap near339,333; lowerGND/upperM6/M7common-drain andNANDinput."
+    },
+    "C5": {
+      "source_line": 62,
+      "ordered_nodes": [
+        "VDD",
+        "net027"
+      ],
+      "trace": "Named cap near487.5,94.5; upperVDD/lowerM18/M17common-drain andNORinput."
+    },
+    "C0": {
+      "source_line": 63,
+      "ordered_nodes": [
+        "GND",
+        "VCTL"
+      ],
+      "trace": "Named cap near402.5,322.5; lowerGND/upperVCTLoutput."
+    },
+    "M4": {
+      "source_line": 67,
+      "ordered_nodes": [
+        "VCTL",
+        "VPULSEU",
+        "net27",
+        "VDD"
+      ],
+      "trace": "NamedPMOS: lowerD=VCTL,leftG=NANDVPULSEU,upperS=M3drain,independentB=VDD."
+    },
+    "M9": {
+      "source_line": 68,
+      "ordered_nodes": [
+        "VCTL",
+        "VPULSED",
+        "net026",
+        "GND"
+      ],
+      "trace": "NamedNMOS: upperD=VCTL,rightG=NORVPULSED,lowerS=M12drain,B=GND."
+    },
+    "policy": "All image locators/connections are review evidence only, never generation input, source pin values or source formal-header authority."
+  },
+  "numerical_model": "original_model_unavailable",
+  "limitations": "Explicit adopted structural context only. No original process/library restoration, capacitance from geometry, mf-to-m rename, inferred value or MockPDK defaults. Preserve source model/card letters/allattributes/omissions including M6 missingnf; no authorization of RFthree-terminalmimcap."
+}

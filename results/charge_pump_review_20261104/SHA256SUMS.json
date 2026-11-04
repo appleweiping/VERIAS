@@ -1,0 +1,99 @@
+{
+  "schema": "n2s.delivery-manifest.v2",
+  "scope": "Every delivered regular file except the top-level SHA256SUMS.json and explicit runtime caches",
+  "runtime_exclusions": {
+    "directory_names": [
+      ".mypy_cache",
+      ".pytest_cache",
+      ".ruff_cache",
+      "__pycache__"
+    ],
+    "suffixes": [
+      ".pyc",
+      ".pyo"
+    ]
+  },
+  "symlinks_or_nonregular_nodes": "rejected, including inside runtime cache directories",
+  "files": [
+    {
+      "path": "ARCHIVES.json",
+      "bytes": 1205,
+      "sha256": "efbe315de48cbae8d489189dcec22c89b20cc9929a9468f211bbd69a1b9b8fe6"
+    },
+    {
+      "path": "FINAL07_CHARGE_REPORT_INDEX.json",
+      "bytes": 12217,
+      "sha256": "cd2d69c92cb124865b505c11902ebc7a8d1de63662a1b0025d724cf5054692c0"
+    },
+    {
+      "path": "INDEX.json",
+      "bytes": 20439,
+      "sha256": "09251376d26b5f0efa4b42d466310537f5bf9db3e7f9949afdf828b0e752e307"
+    },
+    {
+      "path": "MEMBERS.json",
+      "bytes": 1416371,
+      "sha256": "6970d470d609cfdac437cf86c4874e755dd2f0de15b486f75135fb2cb2408f54"
+    },
+    {
+      "path": "README.md",
+      "bytes": 3662,
+      "sha256": "3807ec0ec16a10773249c3436216ae03e83dfa69372eba2ef2bb0aa7a1611df1"
+    },
+    {
+      "path": "SECRET_SCAN.json",
+      "bytes": 119,
+      "sha256": "6d225e5262cf02acfb141105d1f81c9432e821c6ea137336ede75124498ef052"
+    },
+    {
+      "path": "SOURCE_SELECTION.json",
+      "bytes": 7774,
+      "sha256": "e426073d8c59fc4757d00df8fcbbcce8cfd9827da0083b59df67ff834672da31"
+    },
+    {
+      "path": "accepted_artifacts_and_A103_controls.tar.gz",
+      "bytes": 3048125,
+      "sha256": "293499c80dfb626cdf1cc48cde8d341c0266f4fb7b77c9147816eedfc65bc62e"
+    },
+    {
+      "path": "check_portable_export.py",
+      "bytes": 3408,
+      "sha256": "f5bc6f7e05339523c7bd2de8515584fca5a876daf10e18c0ad15737bf13fdd57"
+    },
+    {
+      "path": "delivery_manifest.py",
+      "bytes": 4901,
+      "sha256": "1462b0bddcf6ea4a489e92efb3e05ed76bb703ff06dbfb89abe5e50349b1b8e7"
+    },
+    {
+      "path": "final_regression07.tar.gz",
+      "bytes": 863981,
+      "sha256": "8d01c1e1cacdb8401f018dd1750d942c83d4ccfae53a3968a677db240dcc5360"
+    },
+    {
+      "path": "invocation_closure_and_remaining_authority.tar.gz",
+      "bytes": 517562,
+      "sha256": "409dadd686b4748cdfc19a5df9b2bb66adf0d6225268a6f9a1e19a386fa58805"
+    },
+    {
+      "path": "package_evidence.py",
+      "bytes": 19759,
+      "sha256": "2f03f5daacf43bd6eb636236ac71487d22fb00bb0da5168b4e231132cdb873c6"
+    },
+    {
+      "path": "source_and_failed_layout_history.tar.gz",
+      "bytes": 1508756,
+      "sha256": "39fb7e1fbc497ec68c06520c0845a52cac5deb90ba5924204833f46d8c56f9c4"
+    },
+    {
+      "path": "source_annotation_A104_and_independent_review.tar.gz",
+      "bytes": 813591,
+      "sha256": "6fbf1432ea3585070afe453e87b1fd06c73a662ed4a12d686d599ee31aa4d010"
+    },
+    {
+      "path": "verify_package.py",
+      "bytes": 1813,
+      "sha256": "fb57e451c641951262e4792c42e5ea285ea3dae5de6faf415ea81ea552d40997"
+    }
+  ]
+}

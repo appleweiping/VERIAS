@@ -995,7 +995,7 @@ def _naming(sch, cfg) -> str:
 
 
 def extract(sch: Schematic, name="extracted", *, cfg=None, naming: str | None = None, ir: str | None = None,
-            net_aliases=None, net_alias_dialect: str | None = None):
+            net_aliases=None, net_alias_dialect: str | None = None, dialect: str | None = None):
     """(Circuit, stats) of a drawing. naming 'r2' | 'r3' (default: module docstring); ir 'str' | 'canon' (r3 only;
     default from the provenance `n2s_ir`, else 'str')."""
     naming = naming or _naming(sch, cfg)
@@ -1003,7 +1003,7 @@ def extract(sch: Schematic, name="extracted", *, cfg=None, naming: str | None = 
         return _extract_r2(sch, name)
     if naming != "r3":
         raise ValueError(f"unknown extraction naming {naming!r}")
-    dc = extract_drawn(sch, net_aliases=net_aliases, net_alias_dialect=net_alias_dialect)
+    dc = extract_drawn(sch, dialect=dialect, net_aliases=net_aliases, net_alias_dialect=net_alias_dialect)
     header = dc.header
     typed = (ir or header.get("n2s_ir") or "str") == "canon"
     dialect = dc.dialect

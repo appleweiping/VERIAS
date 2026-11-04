@@ -1,0 +1,210 @@
+{
+  "schema": "n2s.charge-pump.final-delivery.v1",
+  "status": "passed_structural_supplement",
+  "created_utc": "2026-11-04T21:35:36.158184+00:00",
+  "freeze_file": "/workspace/n2s-cloud/continuation/charge-pump-final-delivery-01/FREEZE.json",
+  "freeze_sha256": "f9839996c6d1225e9ad828262267ee1e69449a2d4eddb475d0eba3ec1b1adfef",
+  "source_changes": {},
+  "fixture": {
+    "path": "tests/round7/fixtures/charge_pump_hierarchy.drawio",
+    "sha256": "16242136f57dadc2f387490bf1491d2710a548a63683ce4c2ee098b0782b5e14",
+    "origin": "exact accepted pilot03-annotation-01; no regeneration"
+  },
+  "positive": {
+    "path": "/workspace/n2s-cloud/continuation/charge-pump-final-controls-05/pytest-tmp/charge-actual-positive0/check/supplemental_report.json",
+    "sha256": "237ea7bb8ec4697bdb9134fc5cdffc5f9ea6c987fd078451bd3220d22cc17cd7",
+    "devices": 35,
+    "pins": 130,
+    "physical_mos_bulk": 30,
+    "physical_capacitor_contacts": 10,
+    "annotations": {
+      "top": {
+        "status": "passed",
+        "actual_count": 19,
+        "counts": {
+          "n": 19,
+          "checked": 19
+        },
+        "invalid_geometry": [],
+        "verified": true,
+        "lint": {
+          "mode": "n2s",
+          "untyped_text": [],
+          "policy": "dl",
+          "extract": {
+            "dangling_ends": 0,
+            "unattached_pins": 0
+          },
+          "net_annotations": {
+            "n": 19,
+            "checked": 19
+          },
+          "certificate": {
+            "schema": 3,
+            "verified": true,
+            "input_complete": true,
+            "exact_bound": true,
+            "exact_attr": true,
+            "lint_clean": true,
+            "interface_complete": true,
+            "visible_full": true,
+            "verify_undecided": false,
+            "issues": ""
+          },
+          "verify_path": "pipeline.evaluate:r3",
+          "codes": []
+        },
+        "issues": []
+      },
+      "cell_ad8d740fc55979cd69d3": {
+        "status": "passed",
+        "actual_count": 1,
+        "counts": {
+          "n": 1,
+          "checked": 1
+        },
+        "invalid_geometry": [],
+        "verified": true,
+        "lint": {
+          "mode": "n2s",
+          "untyped_text": [],
+          "policy": "dl",
+          "extract": {
+            "dangling_ends": 0,
+            "unattached_pins": 0
+          },
+          "net_annotations": {
+            "n": 1,
+            "checked": 1
+          },
+          "certificate": {
+            "schema": 3,
+            "verified": true,
+            "input_complete": true,
+            "exact_bound": true,
+            "exact_attr": true,
+            "lint_clean": true,
+            "interface_complete": true,
+            "visible_full": true,
+            "verify_undecided": false,
+            "issues": ""
+          },
+          "verify_path": "pipeline.evaluate:r3",
+          "codes": []
+        },
+        "issues": []
+      },
+      "cell_a629afb4bdb8d5654e38": {
+        "status": "not_applicable",
+        "actual_count": 0
+      },
+      "cell_478fef442344244af9d4": {
+        "status": "not_applicable",
+        "actual_count": 0
+      },
+      "cell_f2d5d97317c6707ea024": {
+        "status": "passed",
+        "actual_count": 1,
+        "counts": {
+          "n": 1,
+          "checked": 1
+        },
+        "invalid_geometry": [],
+        "verified": true,
+        "lint": {
+          "mode": "n2s",
+          "untyped_text": [],
+          "policy": "dl",
+          "extract": {
+            "dangling_ends": 0,
+            "unattached_pins": 0
+          },
+          "net_annotations": {
+            "n": 1,
+            "checked": 1
+          },
+          "certificate": {
+            "schema": 3,
+            "verified": true,
+            "input_complete": true,
+            "exact_bound": true,
+            "exact_attr": true,
+            "lint_clean": true,
+            "interface_complete": true,
+            "visible_full": true,
+            "verify_undecided": false,
+            "issues": ""
+          },
+          "verify_path": "pipeline.evaluate:r3",
+          "codes": []
+        },
+        "issues": []
+      }
+    },
+    "source_invocations": {
+      "schema": "n2s.source-invocations.v1",
+      "status": "passed",
+      "devices_compared": 35,
+      "source_categories": {
+        "C": 5,
+        "M": 30
+      },
+      "actual_categories": {
+        "C": 5,
+        "M": 30
+      },
+      "issues": [],
+      "meaning": "Normalized source/actual Device.letter; no category inferred from the instance name or copied into actual data."
+    },
+    "native_invocations": {
+      "schema": "n2s.source-invocations.v1",
+      "status": "passed",
+      "devices_compared": 35,
+      "source_categories": {
+        "C": 5,
+        "M": 30
+      },
+      "actual_categories": {
+        "C": 5,
+        "M": 30
+      },
+      "issues": [],
+      "meaning": "Normalized source/actual Device.letter; no category inferred from the instance name or copied into actual data."
+    }
+  },
+  "controls": {
+    "index": "/workspace/n2s-cloud/continuation/charge-pump-final-delivery-01/CONTROL_INDEX.json",
+    "sha256": "622d6fbfa01c57e5ec8edf45777e627c5aaae39ce6c7d653a0fa18a7ba620720",
+    "tests": 66,
+    "passed": 66,
+    "genuine_reports": 2,
+    "intentional_rejections": 38
+  },
+  "A102_three_earlier_profiles": {
+    "tests": "/workspace/n2s-cloud/continuation/finite-invocation-final-tests-01.xml",
+    "passed": 144,
+    "paths": [
+      "/workspace/n2s-cloud/continuation/finite-invocation-final-tests-01/invocation-original-profile0/positive/supplemental_report.json",
+      "/workspace/n2s-cloud/continuation/finite-invocation-final-tests-01/invocation-original-profile1/positive/supplemental_report.json",
+      "/workspace/n2s-cloud/continuation/finite-invocation-final-tests-01/invocation-original-profile2/positive/supplemental_report.json"
+    ]
+  },
+  "A103_shared": "/workspace/n2s-cloud/continuation/hierarchy-annotation-contract-01/FINAL_RECEIPT.json",
+  "PDK_BJT_native_defaults": {
+    "directory": "/workspace/n2s-cloud/continuation/charge-pump-pdk-default-regression-01",
+    "passed": 148,
+    "skipped": 0
+  },
+  "prior_falsepasses": [
+    "/workspace/n2s-cloud/continuation/charge-letter-counter-01/SUMMARY.json",
+    "/workspace/n2s-cloud/continuation/gate-saved-prefix-reuse-counter-01/SUMMARY.json",
+    "/workspace/n2s-cloud/continuation/charge-pump-independent-final-01/ANNOTATION_IDENTITY_PROBE.json"
+  ],
+  "limits": [
+    "Structural image/schema supplement, not original PDK restoration.",
+    "mimcap p/n mean source position only; value absent, all literal geometry/flags retained.",
+    "No numerical model available for this original source; not_simulatable.",
+    "Layout is readable source-faithful functional organization, not exact official coordinates or mirror adjacency.",
+    "Original strict47/8, original93 records and shared intentionalPDK adaptation unchanged."
+  ]
+}

@@ -1,0 +1,59 @@
+{
+  "schema": "n2s.spectre-reverify-context.freeze.v1",
+  "status": "production_tests_fixtures_frozen",
+  "created_utc": "2026-11-04T21:49:13.544905+00:00",
+  "files": {
+    "src/n2s/align_inputs.py": "8445fd39067b0d78b789eb55b9badd0703b0398f40dce9831dee00f8e557db46",
+    "src/n2s/spice/grammar.py": "8ad17086cc32cef51a1a97c7218746f1be2c5dfe22df66d4ca1998f6d0b75bf4",
+    "src/n2s/eda/source_invocation.py": "5da04d67ea9891b575a67fadf0cb67d16bdb09e5e2c6aad0efa8c72c0c627b46",
+    "src/n2s/hierarchy_render.py": "665c2a0640f0cf34d32ca64c12dc84832f55df5507708aa673ea55a2409342a2",
+    "scripts/verify_align_supplement.py": "fde6a28e5d60f6bb144f8b4d6ea1995a497e12ac7ba6d63b5e1dbec514d1b8a5",
+    "scripts/verify_charge_pump_supplement.py": "56f8062db279a5778d4edb19f4863bcc8bebf5db5711b72aeda7fcf12c5b8c9d",
+    "data/align_pairs/context/charge_pump_official_schema_v1.json": "49a5fa1427f88250b2ac5f49f5b650ca6c9849503ab4f5aa1efeef61b7bb240b",
+    "tests/round7/test_charge_pump_supplement.py": "1604d63d30ba5762a36ecdcd22c8423f27174a30c612a1ea55598184ef5cf53d",
+    "tests/round7/test_source_invocation.py": "dff60a970fad77a2424044acea89f74600fa103cefa3e3ce17159404bc4d5aa5",
+    "tests/round7/fixtures/charge_pump_hierarchy.drawio": "16242136f57dadc2f387490bf1491d2710a548a63683ce4c2ee098b0782b5e14",
+    "src/n2s/reverify.py": "8692e27fadac28a3a3b386b9e77f5197e25cd9f98a6bf0af5e9f8d49486aa340",
+    "tests/round7/test_hierarchy_annotation_semantics.py": "6e7728687d497234229e0f016e944647521fa4437e5edf09883ee10ced4b7b34",
+    "src/n2s/extract.py": "39d047686fcf51be3490ab4fa4bccc337f6ae7e4942c28c5776f65f8a3bc532c",
+    "tests/round7/test_reverify_source_dialect.py": "512869db67b941914ba8c0ba0d10f520d5658dd1e8d42780ba727349a34a513b"
+  },
+  "source_snapshot_boundary": "Root Final07 started after this A104 source/test freeze; all future writes confined external evidence.",
+  "before_sources": {
+    "/workspace/n2s-cloud/continuation/spectre-reverify-context-01/reverify_before.py": "f2fba9a9e29f5905cf70c0ebc24e726ae13353e48434381d6f0b52fa608fc77d",
+    "/workspace/n2s-cloud/continuation/spectre-reverify-context-01/extract_before.py": "3444c36b0de9320733e45c957a28d8b505176c3fe6756155177a3888b98ec7fc"
+  },
+  "test_results": {
+    "A104_actual": {
+      "passed": 19,
+      "skipped": 0,
+      "test": "tests/round7/test_reverify_source_dialect.py"
+    },
+    "A103_actual": {
+      "passed": 30,
+      "skipped": 0,
+      "log": "/workspace/n2s-cloud/continuation/spectre-reverify-context-01/a103-tests.log"
+    },
+    "default_regression": {
+      "passed": 96,
+      "skipped": 1,
+      "log": "/workspace/n2s-cloud/continuation/spectre-reverify-context-01/default-regression.log",
+      "skip_reason": "Frozen R2 server prototype requires N2S_R2=1"
+    }
+  },
+  "current_charge_positive": {
+    "path": "/workspace/n2s-cloud/continuation/spectre-reverify-context-01/current-charge-positive/supplemental_report.json",
+    "sha256": "cca89a3e996e828216d31610c58c3e637dce14388f444e7ca70f46ee4e20b84d",
+    "fixture_sha256": "16242136f57dadc2f387490bf1491d2710a548a63683ce4c2ee098b0782b5e14"
+  },
+  "scope": "Explicit already parsed CASE_SENSITIVE Circuit source only: source identity, actual geometry extraction context, actual visible/cached tokens, instance references and temporary copy dialect. No source data copied into actual connectivity/model/value; global fold/native/R2/default behavior unchanged.",
+  "historical_phases_preserved": [
+    "/workspace/n2s-cloud/continuation/charge-pump-final-delivery-01/FREEZE.json",
+    "/workspace/n2s-cloud/continuation/charge-pump-final-delivery-01/DELIVERY.json",
+    "/workspace/n2s-cloud/continuation/charge-pump-final-delivery-01/ANNOTATION_CASE_CLOSURE.json"
+  ],
+  "limits": [
+    "Bounded source dialect propagation repair, not proof of every Spectre construct or native Spectre translator support.",
+    "CP numerical status remains not_simulatable; source/schema supplement is structural."
+  ]
+}

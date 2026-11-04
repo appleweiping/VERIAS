@@ -88,6 +88,8 @@ def verify_supplemental_artifact(metadata, drawing_path, *, out_dir, native_repo
     from n2s.drawio import read_drawio
     from n2s.extract import extract
     from n2s.reverify import reverify
+    from n2s.eda.source_invocation import compare_source_invocations
+    from n2s.eda.xschem import parse_xschem_netlist, read_sidecar
     from verify_align_ngspice import (
         compare_pin_fidelity, required_structural_checks_passed, verify_native_bundle, verify_saved_drawing,
     )
@@ -99,6 +101,8 @@ def verify_supplemental_artifact(metadata, drawing_path, *, out_dir, native_repo
               "strict_source_status": metadata.get("strict_source_input_status"),
               "drawing": str(drawing_path.resolve()), "context": {"status": "not_run"},
               "explicit_bulk": {"status": "not_run"}, "drawing_pin_fidelity": {"status": "not_run"},
+              "drawing_source_invocations": {"status": "not_run"},
+              "native_source_invocations": {"status": "not_run"},
               "native_required_profile": False,
               "simulation": {"status": "not_simulatable", "blockers": ["original_model_unavailable"]},
               "meaning": "Supplemental structure only; strict source remains blocked; no original-model simulation or full official-image pin proof."}
@@ -126,6 +130,7 @@ def verify_supplemental_artifact(metadata, drawing_path, *, out_dir, native_repo
         extracted, _ = extract(drawing, source.name, naming="r3", ir="canon", net_aliases=aliases,
                                net_alias_dialect=source.dialect if aliases else None)
         result["drawing_pin_fidelity"] = compare_pin_fidelity(source, extracted)
+        result["drawing_source_invocations"] = compare_source_invocations(source, extracted)
         options = {"source_deck": Path(metadata["normalized_path"]).read_text(encoding="utf-8"),
                    "top": source.name, "out_dir": out / "native", "registry": registry}
         if native_report is None:
@@ -140,12 +145,24 @@ def verify_supplemental_artifact(metadata, drawing_path, *, out_dir, native_repo
                                  "path": str(drawing_path.resolve()),
                                  "issues": [str(issue) for issue in saved.issues]}
         result["native_report"] = native
+        if native["native"]["status"] == "passed":
+            # Re-read this actual invocation and its actual saved bijection only.
+            directory = Path(native["native"]["bundle"])
+            files = [directory] if directory.is_file() else list(directory.glob("*.sch"))
+            if len(files) != 1:
+                raise ValueError("flat supplemental native cell is missing or ambiguous")
+            actual_side = read_sidecar(files[0].read_text())
+            actual_native = parse_xschem_netlist(
+                Path(native["native"]["netlist"]).read_text(), actual_side,
+                registry=registry, ground_aliases=False)
+            result["native_source_invocations"] = compare_source_invocations(source, actual_native)
         result["native_required_profile"] = required_structural_checks_passed(native)
         result["saved_drawing_passed"] = native["drawing"]["status"] == "passed"
         unchanged = drawing_path.read_bytes() == raw
         result["actual_file_unchanged_during_check"] = unchanged
         if (unchanged and result["native_required_profile"] and result["saved_drawing_passed"] and
-                result["explicit_bulk"]["status"] == result["drawing_pin_fidelity"]["status"] == "passed"):
+                result["explicit_bulk"]["status"] == result["drawing_pin_fidelity"]["status"] == "passed" and
+                result["drawing_source_invocations"]["status"] == result["native_source_invocations"]["status"] == "passed"):
             result["status"] = "passed"
             native["supplemental_artifact_binding"] = binding
         (out / "native/report.json").write_text(json.dumps(native, indent=2, default=str) + "\n")

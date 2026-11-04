@@ -1,0 +1,79 @@
+{
+  "schema": "n2s.align143.current-source-artifact-proof.v1",
+  "status": "current_source_artifact_and_Final07_checks_passed",
+  "drawing_or_presentation_changes": false,
+  "refs": {
+    "A104_owner_receipt": {
+      "file": "evidence/A104-source-context-closure/FINAL_RECEIPT.json",
+      "sha256": "d391169dbead49572f717608083c15b795262d8dd5baaa72efdf77ada65195e2"
+    },
+    "A104_frozen_source": {
+      "file": "evidence/A104-source-context-closure/FINAL_FREEZE.json",
+      "sha256": "7d44ae4fcb0450a38efcf8b2fab72d84939b617ebc0554475013b928f3d73622"
+    },
+    "A104_four_hierarchy_replay": {
+      "file": "evidence/A104-source-context-closure/FOUR_HIERARCHY_REPLAY_SUMMARY.json",
+      "sha256": "f44acb1e769c61bd483dcef26901fe5449c7ee31a0de766883b2e9f72557ccb1"
+    },
+    "current_CP_owner_positive": {
+      "file": "cases/cdb_pm_charge_pump/reports/current_A104_supplemental_report.json",
+      "sha256": "cca89a3e996e828216d31610c58c3e637dce14388f444e7ca70f46ee4e20b84d"
+    },
+    "portable_CP_replay": {
+      "file": "evidence/charge-A104-portable-replay/REPLAY.json",
+      "sha256": "8d9ad546d798491bd5457c13c4447b199a1eed7c768996af1c4228cfff5cc460"
+    },
+    "independent_current_source_review": {
+      "file": "evidence/independent-current-source-review/INDEPENDENT_FINAL_REVIEW.json",
+      "sha256": "aa3503de6ca59643dd392ff265a8cc27d376dc1371129eb7292eef397f41c0a7"
+    },
+    "independent_A104_review": {
+      "file": "evidence/independent-current-source-review/INDEPENDENT_A104_REVIEW.json",
+      "sha256": "855cee55fd271069f7085dcf5f74206772731f8afa647ec07680c29bc30fa71c"
+    },
+    "initial66_control_phase": {
+      "file": "evidence/charge-current-source-closure/DELIVERY.json",
+      "sha256": "524b5617594e5bd021c445bf52b7b39d1b2dffdaa42b3516496fae96407859f2"
+    },
+    "current_143_pixel_review": {
+      "file": "evidence/independent_charge_pump_presentation_review_143.json",
+      "sha256": "e56c03478fed6fe89f97d0ebdca1b59f419d8f478b869ee79451c8ac93ebd97c"
+    }
+  },
+  "CP": {
+    "actual_document_sha256": "16242136f57dadc2f387490bf1491d2710a548a63683ce4c2ee098b0782b5e14",
+    "devices": 35,
+    "ordered_roles": 130,
+    "physical_B": 30,
+    "physical_cap_contacts": 10,
+    "checked_annotations": 21
+  },
+  "source_admission": {
+    "parsed": 47,
+    "blocked": 8
+  },
+  "delivered_case_counts": {
+    "generated": 51,
+    "native_passed": 50,
+    "external_context_blocked": 1,
+    "RF_withoutdrawing": 4
+  },
+  "review_scope": "Same-family/provisional independent source review with no unresolved findings; actual saved/native and explicit endpoint checks. Historical phases preserved. No exact official layout, full named-image-pin proof or original numerical-model claim.",
+  "final07": {
+    "file": "evidence/final07-regression/FINAL.json",
+    "sha256": "b1a44dbc2695c429ac314c63422b6dfefdd49a069eabc6761a66c23fd66b58a8",
+    "status": "passed",
+    "same_source_snapshot": true,
+    "source_changes_during_run": {},
+    "core": {
+      "passed": 999,
+      "skipped": 7,
+      "historical_xpass": 1
+    },
+    "extended": {
+      "passed": 1813,
+      "skipped": 30
+    },
+    "captured_inputs": 706
+  }
+}

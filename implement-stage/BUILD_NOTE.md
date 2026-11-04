@@ -7,9 +7,9 @@ acceptance of the new integration. See `refine-logs/continuation-20261104/`.
 | Rung | Required result | State |
 |---|---|---|
 | I0 | Complete remote history and authoritative dataset audit, preserve93 source files | Verified99 Claude commits /16 GPT;55 records with old39 unchanged |
-| I1 | Resolve semantic merge conflicts and both branches regression contracts | Gate-driver regression06: core999 passed/7 skipped/1 historical XPASS; extended1629 passed/30 skipped; zero failures/errors, identical source snapshot throughout. Historical whole-collection failures remain separately classified and retained |
-| I2 | Real open-PDK source-to-saved-native numerical witness with mutations | Portable saved/native SKY130 witness passed1907 full-vector comparisons on latest source;12 actual negative controls retained; source and saved drawing unchanged. Not original ALIGN foundry-model validation |
-| I3 | All55 actual saved-file/source/layout review and plain comparison deck | 47 strict inputs/8 source blockers;50 final artifacts including2 supplemental comparators and1 explicitly adopted gate-driver schema;49 current native structural passes/1 external-context block,5 no drawing. New136-page PPT/PDF with55 comparisons, source continuations, hierarchy/detail pages and separate PDK witness |
+| I1 | Resolve semantic merge conflicts and both branches regression contracts | Final regression07: core999 passed/7 skipped/1 historical XPASS; extended1813 passed/30 skipped; zero failures/errors. All706 captured Python, test-fixture and ALIGN dataset/context files remain unchanged throughout and match actual staged Git blobs. Historical whole-collection failures remain separately classified and retained |
+| I2 | Real open-PDK source-to-saved-native numerical witness with mutations | Portable saved/native SKY130 witness passed1907 full-vector comparisons at its recorded latest witness snapshot;12 actual negative controls retained; source and saved drawing unchanged. Not original ALIGN foundry-model validation |
+| I3 | All55 actual saved-file/source/layout review and plain comparison deck | 47 strict inputs/8 source blockers;51 final artifacts including2 supplemental comparators, the gate-driver and charge-pump profiles;50 current native structural passes/1 external-context block,4 RF cases without drawings. New143-page PPT/PDF with55 comparisons, source continuations, hierarchy/detail pages and separate PDK witness |
 | I4 | Frozen second-sample reconstruction, separate merged engineering evidence and independent review | Completed new execution of existing49 sample:48 built,47 drawings;46 diagnostic equivalents/1ERROR; all failures retained in results/nsx_freeze2_reconstruction_20261104; historical outputs unchanged |
 
 Post05 display follow-up: one recognized-OTA caption overlap was repaired by
@@ -21,10 +21,15 @@ the original artifact and full-suite snapshot preserved.
 The current [delivery index](../results/align_review_20261104/README.md) and
 [validation archive](../results/continuation_validation_20261104/README.md) bind
 the actual saved artifacts and source hashes. Original39 records,93 source/image
-files and old39 deck assets are preserved. The49 structural passes include43 flat,
-three original-source hierarchies and three explicit structural supplements. The
+files and old39 deck assets are preserved. The50 structural passes include43 flat,
+three original-source hierarchies and four explicit structural supplements. The
 gate-driver supplement preserves10 devices/40 ordered roles and all source attributes;
 its original numerical model and unlabelled-image instance ambiguity remain unresolved.
+The charge-pump supplement preserves35 leaves/130 ordered roles across five actual
+source pages, with all30 physical MOS bulk and10 capacitor endpoints. MIM geometry
+is preserved without inventing capacitance. Its PU/PD grouping and inward-facing
+NOR were reviewed against the source image; mirror spacing still differs and the
+wide overview requires the supplied endpoint-complete detail pages.
 The complete SC testbench retains76 leaf devices/254 ordered roles over14 pages;
 28 actual-file negative controls are rejected. Full-page/partial/detail scopes
 remain explicit. Image agreement, saved/native structure and numerical validation
@@ -34,9 +39,24 @@ The subsequent A096/A097 gate-driver follow-up uses a finite, provenance-bound
 schema and generic body-relative caption fallback. Final actual-file/native checks
 and315 related tests pass without skips;22 actual mutations are rejected. The
 first visually failed drawing and all raw controls remain preserved. See the
-[gate-driver and latest regression package](../results/gate_driver_review_20261104/README.md)
-for current source hashes, independent review and regression06. Earlier regression05
+[gate-driver checkpoint package](../results/gate_driver_review_20261104/README.md)
+for its source hashes, independent review and regression06. Earlier regression05
 and its separate caption correction remain historical evidence.
+
+The charge-pump follow-up A098–A104 repairs generic whole-deck convergence intent,
+sink-side gate ordering, final text-anchor sampling and two demonstrated validation
+gaps. Original-source supplements independently compare invocation categories
+against both saved and native devices; shared hierarchical verification checks
+visible network annotations against each actual page's source. The final root is
+an annotation-only continuation of the exact third selected candidate, with zero
+new root search and four first-candidate child pages. Failed layouts and actual
+false-pass counterexamples remain in the
+[charge-pump evidence package](../results/charge_pump_review_20261104/README.md).
+Final07 also reruns the CP suite on the frozen A104 source: its40 actual reports
+contain two genuine positives and38 expected mutation rejections. This current
+replay is distinct from the preserved earlier66-test campaign and its source
+hashes. The full core and extended scopes overlap; their pass counts are not a
+combined unique-test total.
 
 ## Historical round-5 build note
 

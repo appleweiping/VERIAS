@@ -1,0 +1,268 @@
+{
+  "n2s_xschem": 1,
+  "cell": "top",
+  "ir_name": "top",
+  "source_sha256": null,
+  "dialect": "spice",
+  "name_map": {
+    "fmt": "xschem",
+    "inst": {
+      "M2": "M2",
+      "M5": "M5",
+      "M3": "M3",
+      "C5": "C5",
+      "M19": "M19",
+      "I11": "XI11",
+      "C3": "C3",
+      "M15": "M15",
+      "M6": "M6",
+      "I0": "XI0",
+      "M4": "M4",
+      "M18": "M18",
+      "M14": "M14",
+      "I1": "XI1",
+      "M1": "M1",
+      "M7": "M7",
+      "M9": "M9",
+      "I10": "XI10",
+      "M17": "M17",
+      "C1": "C1",
+      "M0": "M0",
+      "M8": "M8",
+      "C4": "C4",
+      "M12": "M12",
+      "C0": "C0",
+      "M16": "M16",
+      "M13": "M13"
+    },
+    "net": {
+      "net8": "net8",
+      "VDD": "VDD",
+      "net21": "net21",
+      "PU": "PU",
+      "net27": "net27",
+      "net027": "net027",
+      "net043": "net043",
+      "PDB": "PDB",
+      "GND": "__n2s_node_gnd",
+      "PD": "PD",
+      "VSTEPD": "VSTEPD",
+      "net058": "net058",
+      "VSTEPU": "VSTEPU",
+      "VPULSEU": "VPULSEU",
+      "VCTL": "VCTL",
+      "net036": "net036",
+      "PUB": "PUB",
+      "net22": "net22",
+      "VPULSED": "VPULSED",
+      "net026": "net026",
+      "net044": "net044",
+      "0": "0"
+    }
+  },
+  "parser_context": {
+    "ground_aliases": false
+  },
+  "emission_net_alias_context": null,
+  "observed_net_aliases": {},
+  "labels": [
+    "PD",
+    "PDB",
+    "PU",
+    "PUB",
+    "VCTL",
+    "VDD",
+    "VPULSED",
+    "VPULSEU",
+    "VSTEPD",
+    "VSTEPU",
+    "__n2s_node_gnd",
+    "net026",
+    "net027",
+    "net036",
+    "net043",
+    "net044",
+    "net058",
+    "net21",
+    "net22",
+    "net27",
+    "net8"
+  ],
+  "pins": {
+    "M2": {
+      "d": "net8",
+      "g": "net8",
+      "s": "VDD",
+      "b": "VDD"
+    },
+    "M5": {
+      "d": "net21",
+      "g": "PU",
+      "s": "VDD",
+      "b": "VDD"
+    },
+    "M3": {
+      "d": "net27",
+      "g": "net8",
+      "s": "VDD",
+      "b": "VDD"
+    },
+    "C5": {
+      "p": "VDD",
+      "n": "net027"
+    },
+    "M19": {
+      "d": "net043",
+      "g": "PDB",
+      "s": "VDD",
+      "b": "VDD"
+    },
+    "I11": {
+      "GND": "GND",
+      "VDD": "VDD",
+      "VIN": "PD",
+      "VOUT": "PDB"
+    },
+    "C3": {
+      "p": "VDD",
+      "n": "VSTEPD"
+    },
+    "M15": {
+      "d": "VSTEPD",
+      "g": "PD",
+      "s": "VDD",
+      "b": "VDD"
+    },
+    "M6": {
+      "d": "net058",
+      "g": "VSTEPU",
+      "s": "net21",
+      "b": "VDD"
+    },
+    "I0": {
+      "GND": "GND",
+      "VDD": "VDD",
+      "VIN1": "net058",
+      "VIN2": "PU",
+      "VOUT": "VPULSEU"
+    },
+    "M4": {
+      "d": "VCTL",
+      "g": "VPULSEU",
+      "s": "net27",
+      "b": "VDD"
+    },
+    "M18": {
+      "d": "net027",
+      "g": "VSTEPD",
+      "s": "net043",
+      "b": "VDD"
+    },
+    "M14": {
+      "d": "VSTEPD",
+      "g": "PD",
+      "s": "net036",
+      "b": "GND"
+    },
+    "I1": {
+      "GND": "GND",
+      "VDD": "VDD",
+      "VIN": "PU",
+      "VOUT": "PUB"
+    },
+    "M1": {
+      "d": "VSTEPU",
+      "g": "PUB",
+      "s": "net8",
+      "b": "VDD"
+    },
+    "M7": {
+      "d": "net058",
+      "g": "VSTEPU",
+      "s": "net22",
+      "b": "GND"
+    },
+    "M9": {
+      "d": "VCTL",
+      "g": "VPULSED",
+      "s": "net026",
+      "b": "GND"
+    },
+    "I10": {
+      "GND": "GND",
+      "VDD": "VDD",
+      "VIN1": "net027",
+      "VIN2": "PDB",
+      "VOUT": "VPULSED"
+    },
+    "M17": {
+      "d": "net027",
+      "g": "VSTEPD",
+      "s": "net044",
+      "b": "GND"
+    },
+    "C1": {
+      "p": "GND",
+      "n": "VSTEPU"
+    },
+    "M0": {
+      "d": "VSTEPU",
+      "g": "PUB",
+      "s": "GND",
+      "b": "GND"
+    },
+    "M8": {
+      "d": "net22",
+      "g": "PU",
+      "s": "GND",
+      "b": "GND"
+    },
+    "C4": {
+      "p": "GND",
+      "n": "net058"
+    },
+    "M12": {
+      "d": "net026",
+      "g": "net036",
+      "s": "GND",
+      "b": "GND"
+    },
+    "C0": {
+      "p": "GND",
+      "n": "VCTL"
+    },
+    "M16": {
+      "d": "net044",
+      "g": "PDB",
+      "s": "GND",
+      "b": "GND"
+    },
+    "M13": {
+      "d": "net036",
+      "g": "net036",
+      "s": "GND",
+      "b": "GND"
+    }
+  },
+  "globals": [],
+  "ports": [],
+  "pdk": null,
+  "symbols": {
+    "devices": 27,
+    "stock": 23,
+    "pdk": 0,
+    "generated": 4,
+    "format_override": 5,
+    "bulk_labels": 0,
+    "generated_list": [
+      "I11",
+      "I0",
+      "I1",
+      "I10"
+    ],
+    "pdk_used": null,
+    "missing_devices": [],
+    "unplaced": [],
+    "undrawn": []
+  }
+}

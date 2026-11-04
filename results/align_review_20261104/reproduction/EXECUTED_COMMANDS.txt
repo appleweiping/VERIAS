@@ -15,3 +15,13 @@ soffice -env:UserInstallation=file:///tmp/align136-lo-profile --headless --conve
 # Successful136-page PDF copied from /tmp/align136-export; all136pages rasterized fresh.
 pdftoppm -scale-to 1600 -png results/align_review_20261104/ALIGN_55_Review.pdf results/align_review_20261104/rendered-pages-gate-final/page
 python -B results/align_review_20261104/reproduction/check_render_no_cache.py results/align_review_20261104/ALIGN_55_Review.pptx
+
+# Chargepump data-only source-hierarchy presentation update, actual5pagebundle.
+python -B reproduction/charge_pump_delivery_update.py --repo /workspace/Netlist2Schematic --package results/align_review_20261104 --pilot /workspace/n2s-cloud/continuation/charge-pump-source-hierarchy-pilot-03-annotation-01
+soffice -env:UserInstallation=file:///tmp/align143-profile --headless --convert-to pdf --outdir /tmp/align143-export results/align_review_20261104/ALIGN_55_Review.pptx
+
+# Final reviewed captions (reference scope55/56 and ownpair140/141/center142)
+soffice -env:UserInstallation=file:///tmp/align143-profile-reviewed --headless --convert-to pdf --outdir /tmp/align143-export-reviewed results/align_review_20261104/ALIGN_55_Review.pptx
+pdftoppm -scale-to 1600 -png ALIGN_55_Review.pdf rendered-pages-charge-final/page
+python -B reproduction/check_render_no_cache.py ALIGN_55_Review.pptx
+python -B reproduction/check_recomposition_visuals.py --actual ALIGN_55_Review.pptx --recomposed /tmp/align143-recomposed-reviewed/ALIGN_55_Review.pptx --out evidence/CHARGE143_RECOMPOSITION_CHECK.json

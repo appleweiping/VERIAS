@@ -427,8 +427,46 @@ def verify_hierarchy_drawio(design, text, *, fidelity_checker=None):
                 issues.append(f"HierarchyLinkMismatch:{key}:{name}")
         isolated = ET.Element("mxfile")
         isolated.append(deepcopy(diagram))
-        sch = _read_page(ET.tostring(isolated, encoding="unicode"))
-        cert = evaluate(_page_circuit(view), sch, via_drawio=False, cfg=cfg)
+        page_xml = ET.tostring(isolated, encoding="unicode")
+        sch = _read_page(page_xml)
+        local_source = _page_circuit(view)
+        cert = evaluate(local_source, sch, via_drawio=False, cfg=cfg)
+        annotations = [cell for cell in diagram.iter() if cell.get("n2s_annot") == "net"]
+        annotation_count = len(annotations)
+        annotation = {"status": "not_applicable", "actual_count": annotation_count}
+        if annotation_count:
+            import math
+            from .reverify import reverify
+            invalid_geometry = []
+            for cell in annotations:
+                cells = [cell] if cell.tag == "mxCell" else list(cell.findall("mxCell"))
+                geometries = list(cells[0].findall("mxGeometry")) if len(cells) == 1 else []
+                try:
+                    if len(geometries) != 1:
+                        raise ValueError("expected one actual mxCell/mxGeometry")
+                    g = geometries[0]
+                    values = [float(g.get(k)) for k in ("x", "y", "width", "height")]
+                    if not all(math.isfinite(v) for v in values) or min(values[2:]) <= 0:
+                        raise ValueError("annotation coordinates must be finite and dimensions positive")
+                except (TypeError, ValueError) as exc:
+                    invalid_geometry.append({"cell": cell.get("id"), "detail": str(exc)})
+            try:
+                rv = reverify(page_xml, source=local_source, fmt="drawio")
+                counts = rv.lint.get("net_annotations", {})
+                annotation = {"status": "passed" if rv.verified and not invalid_geometry and
+                              counts.get("n") == counts.get("checked") == annotation_count else "failed",
+                              "actual_count": annotation_count, "counts": counts,
+                              "invalid_geometry": invalid_geometry,
+                              "verified": bool(rv.verified), "lint": rv.lint,
+                              "issues": [{"code": i.code, "detail": i.detail,
+                                          "severity": i.severity, "ref": i.ref, "cell": i.cell}
+                                         for i in rv.issues]}
+            except Exception as exc:
+                annotation = {"status": "failed", "actual_count": annotation_count,
+                              "invalid_geometry": invalid_geometry,
+                              "exception": {"type": type(exc).__name__, "detail": str(exc)}}
+            cert["verified"] = bool(cert["verified"] and annotation["status"] == "passed")
+        cert["annotation_semantics"] = annotation
         for name, child_path in view.visible_instances.items():
             inst = sch.insts.get("dev_" + name)
             if inst is None or tuple(inst.sym.pins) != design.instances[child_path].ordered_ports:

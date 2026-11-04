@@ -1,0 +1,316 @@
+{
+  "schema": "n2s.charge-pump.actual-controls.v1",
+  "status": "passed",
+  "tests": 66,
+  "passed": 66,
+  "skipped": 0,
+  "report_count": 40,
+  "genuine_positive_reports": 2,
+  "intentional_rejection_reports": 38,
+  "reports": [
+    {
+      "path": "/workspace/n2s-cloud/continuation/charge-pump-final-controls-05/pytest-tmp/charge-actual-positive0/check/supplemental_report.json",
+      "sha256": "237ea7bb8ec4697bdb9134fc5cdffc5f9ea6c987fd078451bd3220d22cc17cd7",
+      "status": "passed",
+      "error": null,
+      "document_sha256": "16242136f57dadc2f387490bf1491d2710a548a63683ce4c2ee098b0782b5e14"
+    },
+    {
+      "path": "/workspace/n2s-cloud/continuation/charge-pump-final-controls-05/pytest-tmp/test_actual_child_pages_and_ph0/check/supplemental_report.json",
+      "sha256": "5f07c1d912d684dd8618006a0248aef30cda8903d15f9933585384c1955c1e9b",
+      "status": "failed",
+      "error": "ValueError: actual hierarchy page set differs",
+      "document_sha256": "9e63c4005d1cbc7d0c665a023bc31f431ddd3c345266a121ff06c2b3549748f3"
+    },
+    {
+      "path": "/workspace/n2s-cloud/continuation/charge-pump-final-controls-05/pytest-tmp/test_actual_child_pages_and_ph1/check/supplemental_report.json",
+      "sha256": "255e8f755fcba6d87d2f4ebe9ecbbffedbc3ae132a00bff8715e227aa6a574e7",
+      "status": "failed",
+      "error": null,
+      "document_sha256": "beb7d9f2d5daaa5fad64829123def9f59b8e7cffdf036a36738aac8defa2c087"
+    },
+    {
+      "path": "/workspace/n2s-cloud/continuation/charge-pump-final-controls-05/pytest-tmp/test_actual_child_pages_and_ph2/check/supplemental_report.json",
+      "sha256": "8e06333f4de2bd44b7b699221d5dfc8d79a56f508b4156c7f980e58aed71d70c",
+      "status": "failed",
+      "error": null,
+      "document_sha256": "709c7d7466337febf2d21d628c8dd0c90aaf0cdaca738b22553521f4de64d351"
+    },
+    {
+      "path": "/workspace/n2s-cloud/continuation/charge-pump-final-controls-05/pytest-tmp/test_actual_native_components_0/check/supplemental_report.json",
+      "sha256": "1238c469204e3aef9ce369fac365c4ff80a64b894cb40001982a924eaa8b17e9",
+      "status": "failed",
+      "error": "UnsupportedNetlistError: 1 unsupported statement(s) in <input>:\n  <input>:10: C3: 'other_mimcap' is neither a value, a defined parameter nor a defined .model (n+ n- [value|mname] [params]): C3 VDD VSTEPD other_mimcap lt=5u wt=5u mimflag=3 mf=1 mismatchflag=0",
+      "document_sha256": "16242136f57dadc2f387490bf1491d2710a548a63683ce4c2ee098b0782b5e14"
+    },
+    {
+      "path": "/workspace/n2s-cloud/continuation/charge-pump-final-controls-05/pytest-tmp/test_actual_native_components_1/check/supplemental_report.json",
+      "sha256": "6c7fec608efd9833158de646caf467a933f8c0323745ba92b8ae90b7de116784",
+      "status": "failed",
+      "error": null,
+      "document_sha256": "16242136f57dadc2f387490bf1491d2710a548a63683ce4c2ee098b0782b5e14"
+    },
+    {
+      "path": "/workspace/n2s-cloud/continuation/charge-pump-final-controls-05/pytest-tmp/test_actual_native_components_10/check/supplemental_report.json",
+      "sha256": "8877af82ab869ea486ea14e81e4af7ad108c0660992f7ae6cdebd43f902c6311",
+      "status": "failed",
+      "error": "ValueError: missing actual native child schematic cell_ad8d740fc55979cd69d3",
+      "document_sha256": "16242136f57dadc2f387490bf1491d2710a548a63683ce4c2ee098b0782b5e14"
+    },
+    {
+      "path": "/workspace/n2s-cloud/continuation/charge-pump-final-controls-05/pytest-tmp/test_actual_native_components_11/check/supplemental_report.json",
+      "sha256": "27943016992a20cfea296eb53b912f3d94cc6d0a28922636e4f46bc0756a888a",
+      "status": "failed",
+      "error": null,
+      "document_sha256": "16242136f57dadc2f387490bf1491d2710a548a63683ce4c2ee098b0782b5e14"
+    },
+    {
+      "path": "/workspace/n2s-cloud/continuation/charge-pump-final-controls-05/pytest-tmp/test_actual_native_components_12/check/supplemental_report.json",
+      "sha256": "88a7ca2953fd3ac91a4cf734b672ecf41ad8db9f3a66a594e4e132af4da11b2e",
+      "status": "failed",
+      "error": null,
+      "document_sha256": "16242136f57dadc2f387490bf1491d2710a548a63683ce4c2ee098b0782b5e14"
+    },
+    {
+      "path": "/workspace/n2s-cloud/continuation/charge-pump-final-controls-05/pytest-tmp/test_actual_native_components_13/check/supplemental_report.json",
+      "sha256": "0c1a69113bbd8542403d7ce8d707e447d4cf69b30c449a0c264ae41aa0762279",
+      "status": "failed",
+      "error": "ValueError: NativePhysicalPinReferencesUnavailable:C3",
+      "document_sha256": "16242136f57dadc2f387490bf1491d2710a548a63683ce4c2ee098b0782b5e14"
+    },
+    {
+      "path": "/workspace/n2s-cloud/continuation/charge-pump-final-controls-05/pytest-tmp/test_actual_native_components_14/check/supplemental_report.json",
+      "sha256": "4273ed28e3abeecccbee2caeffc67cc7f37d98ed14a192da58387627b0efba96",
+      "status": "failed",
+      "error": "ValueError: NativeElementBodyInCode:mutation_code: unsupported context C3 VDD VSTEPD mimcap lt=5u wt=5u mimflag=3 mf=1 mismatchflag=0",
+      "document_sha256": "16242136f57dadc2f387490bf1491d2710a548a63683ce4c2ee098b0782b5e14"
+    },
+    {
+      "path": "/workspace/n2s-cloud/continuation/charge-pump-final-controls-05/pytest-tmp/test_actual_native_components_2/check/supplemental_report.json",
+      "sha256": "3329e93e9b5d81c523d8c730b98202d22b5b04aeee3d1ed4da4c5b3a5891a062",
+      "status": "failed",
+      "error": null,
+      "document_sha256": "16242136f57dadc2f387490bf1491d2710a548a63683ce4c2ee098b0782b5e14"
+    },
+    {
+      "path": "/workspace/n2s-cloud/continuation/charge-pump-final-controls-05/pytest-tmp/test_actual_native_components_3/check/supplemental_report.json",
+      "sha256": "2fefbcfe9dd44315d179c70da4a0834221201e80d2acc41677f40930dda665c2",
+      "status": "failed",
+      "error": null,
+      "document_sha256": "16242136f57dadc2f387490bf1491d2710a548a63683ce4c2ee098b0782b5e14"
+    },
+    {
+      "path": "/workspace/n2s-cloud/continuation/charge-pump-final-controls-05/pytest-tmp/test_actual_native_components_4/check/supplemental_report.json",
+      "sha256": "f7f4ae9ab2d09a203eb95905aee9438d8bdae34ade1f291a2c1981ab4b87f7f7",
+      "status": "failed",
+      "error": null,
+      "document_sha256": "16242136f57dadc2f387490bf1491d2710a548a63683ce4c2ee098b0782b5e14"
+    },
+    {
+      "path": "/workspace/n2s-cloud/continuation/charge-pump-final-controls-05/pytest-tmp/test_actual_native_components_5/check/supplemental_report.json",
+      "sha256": "4908912807d5bc0705d6f7189b374564a08eb60b2fd4e2aec8a955fb96fedaed",
+      "status": "failed",
+      "error": null,
+      "document_sha256": "16242136f57dadc2f387490bf1491d2710a548a63683ce4c2ee098b0782b5e14"
+    },
+    {
+      "path": "/workspace/n2s-cloud/continuation/charge-pump-final-controls-05/pytest-tmp/test_actual_native_components_6/check/supplemental_report.json",
+      "sha256": "395124033d47c51f767d4fa8f0a70ced37b6e7c14b047410d5438a6be17345a3",
+      "status": "failed",
+      "error": null,
+      "document_sha256": "16242136f57dadc2f387490bf1491d2710a548a63683ce4c2ee098b0782b5e14"
+    },
+    {
+      "path": "/workspace/n2s-cloud/continuation/charge-pump-final-controls-05/pytest-tmp/test_actual_native_components_7/check/supplemental_report.json",
+      "sha256": "8cf6a793faab909de738dcf719476a41ab808c654459b8086e2108f3464601c8",
+      "status": "failed",
+      "error": null,
+      "document_sha256": "16242136f57dadc2f387490bf1491d2710a548a63683ce4c2ee098b0782b5e14"
+    },
+    {
+      "path": "/workspace/n2s-cloud/continuation/charge-pump-final-controls-05/pytest-tmp/test_actual_native_components_8/check/supplemental_report.json",
+      "sha256": "fc0a8337e7527def34d116ad0593a25c2374f06593707e1180cd58eae4219a06",
+      "status": "failed",
+      "error": null,
+      "document_sha256": "16242136f57dadc2f387490bf1491d2710a548a63683ce4c2ee098b0782b5e14"
+    },
+    {
+      "path": "/workspace/n2s-cloud/continuation/charge-pump-final-controls-05/pytest-tmp/test_actual_native_components_9/check/supplemental_report.json",
+      "sha256": "7ef9f0f80365d99a6a75231dab6d552162df5fc24136b0d3e1d1401937b4ad5d",
+      "status": "failed",
+      "error": null,
+      "document_sha256": "16242136f57dadc2f387490bf1491d2710a548a63683ce4c2ee098b0782b5e14"
+    },
+    {
+      "path": "/workspace/n2s-cloud/continuation/charge-pump-final-controls-05/pytest-tmp/test_actual_source_defined_chi0/check/supplemental_report.json",
+      "sha256": "1dbf581d6863a5b8445ff49834fba14ac601218dfd83d43067c62602f4d03d68",
+      "status": "failed",
+      "error": null,
+      "document_sha256": "c4a5d3002c7b2b5001adc4b1b56c549ebe725961d2866dff7ff7981d4d7c5a7a"
+    },
+    {
+      "path": "/workspace/n2s-cloud/continuation/charge-pump-final-controls-05/pytest-tmp/test_final_actual_drawing_chan0/check/supplemental_report.json",
+      "sha256": "6bb6af8a6fbb3ffdee6ee67cbe26856ed4ad14fbf8add212c091a74c43bdb084",
+      "status": "failed",
+      "error": null,
+      "document_sha256": "a151564f0711fa8fcc0bd579fae8c32197a6775c77149d1409a7b73a5ce1d69a"
+    },
+    {
+      "path": "/workspace/n2s-cloud/continuation/charge-pump-final-controls-05/pytest-tmp/test_final_actual_drawing_chan1/check/supplemental_report.json",
+      "sha256": "0591e0be044a1ce429c21200dbdc06c3c42ba2e9c5407b66e8017bb72d8eb649",
+      "status": "failed",
+      "error": null,
+      "document_sha256": "d73c18a1e5f03161cf087510266778efc5dbda329a0e3a09857dc2c1d91b77af"
+    },
+    {
+      "path": "/workspace/n2s-cloud/continuation/charge-pump-final-controls-05/pytest-tmp/test_final_actual_drawing_chan10/check/supplemental_report.json",
+      "sha256": "5704a1e80a09c6f2e7091a67f4af136f171aea830078e2b73e1144f4830283a2",
+      "status": "failed",
+      "error": null,
+      "document_sha256": "a755867fc13fd836c82d1b6199eb8e658cfefe4865f5c321fb4e20fdde74fe7c"
+    },
+    {
+      "path": "/workspace/n2s-cloud/continuation/charge-pump-final-controls-05/pytest-tmp/test_final_actual_drawing_chan11/check/supplemental_report.json",
+      "sha256": "814fcb4811158f3a1843d4d9eebc21c9c033743c411b3dce9dfc52a31475dd5c",
+      "status": "failed",
+      "error": null,
+      "document_sha256": "492f9af510f86d22b64977b0934831039cec122947f0e7138f43041048a71c5a"
+    },
+    {
+      "path": "/workspace/n2s-cloud/continuation/charge-pump-final-controls-05/pytest-tmp/test_final_actual_drawing_chan12/check/supplemental_report.json",
+      "sha256": "f935efc76b1ed6483c5a4506a1d93e99eb25bb41ca1a9dda7db71500b320349a",
+      "status": "failed",
+      "error": null,
+      "document_sha256": "d909fe347ab636e0c16b63304e9050c7aaff340d3e080af2e123cf92a61c8710"
+    },
+    {
+      "path": "/workspace/n2s-cloud/continuation/charge-pump-final-controls-05/pytest-tmp/test_final_actual_drawing_chan2/check/supplemental_report.json",
+      "sha256": "31a5ce07e8d7e070420b3390cbc618db34fbdc7c5d90b692f212db2d736db3a9",
+      "status": "failed",
+      "error": null,
+      "document_sha256": "2bc796b1e1666d8f19091f968ce17474e595dd6becb664e034aeab3b1da976c8"
+    },
+    {
+      "path": "/workspace/n2s-cloud/continuation/charge-pump-final-controls-05/pytest-tmp/test_final_actual_drawing_chan3/check/supplemental_report.json",
+      "sha256": "1b01e5cfafadb51b902c5cf068e874cd9755c027230b0bebb5dea3afdb9e46a5",
+      "status": "failed",
+      "error": null,
+      "document_sha256": "b7fd7ca9ef23cce3989f49cc5503abf41084c04043bfd8a74ca9602b617704c7"
+    },
+    {
+      "path": "/workspace/n2s-cloud/continuation/charge-pump-final-controls-05/pytest-tmp/test_final_actual_drawing_chan4/check/supplemental_report.json",
+      "sha256": "f147def38c7193994902c6b88926f32a2544ff104abee3cd6ac6db27f44c0ae7",
+      "status": "failed",
+      "error": null,
+      "document_sha256": "a2ebe883f03d3e7a9d84d26c5f48142c7f1ecf6e3b064917a989c732b787a4d5"
+    },
+    {
+      "path": "/workspace/n2s-cloud/continuation/charge-pump-final-controls-05/pytest-tmp/test_final_actual_drawing_chan5/check/supplemental_report.json",
+      "sha256": "ec3dcc9f155e269ff2ab674d07163ff88e900728e37a67b67054baa7a83a6d8f",
+      "status": "failed",
+      "error": null,
+      "document_sha256": "fdfccc5aeaf16f789cda4d5b027c3f5d4a3ad9a8177d2a768d130a4746d3200b"
+    },
+    {
+      "path": "/workspace/n2s-cloud/continuation/charge-pump-final-controls-05/pytest-tmp/test_final_actual_drawing_chan6/check/supplemental_report.json",
+      "sha256": "37998a96b9e555ff8ab3e4e36ba67882db21a40787f973dcac79e1daf1e22af3",
+      "status": "failed",
+      "error": null,
+      "document_sha256": "0e0b8cb84eca1da5278e4ae8cee21dc76500950ac9b485a8a5e3463f8cdd17b9"
+    },
+    {
+      "path": "/workspace/n2s-cloud/continuation/charge-pump-final-controls-05/pytest-tmp/test_final_actual_drawing_chan7/check/supplemental_report.json",
+      "sha256": "cedbabe60b227671d85b17a54feeb2a36270a9f34a853d295c0f6b46e0ee3e1e",
+      "status": "failed",
+      "error": null,
+      "document_sha256": "1e3bf11f13417fde0a5a6cdd3fc52fe7d70d1c90a499d948e99d26a0cdb27984"
+    },
+    {
+      "path": "/workspace/n2s-cloud/continuation/charge-pump-final-controls-05/pytest-tmp/test_final_actual_drawing_chan8/check/supplemental_report.json",
+      "sha256": "e059d77cae295fcaf750422f740249faf2be3dc06cd9b9712b5110e78a12709f",
+      "status": "failed",
+      "error": null,
+      "document_sha256": "b7222289df1ae38942798b6fa60a8baf8275ef020836439add97f78526c9604b"
+    },
+    {
+      "path": "/workspace/n2s-cloud/continuation/charge-pump-final-controls-05/pytest-tmp/test_final_actual_drawing_chan9/check/supplemental_report.json",
+      "sha256": "6b0eb9ecbc0037a4aa7e525d239ba32b011e9659e98d3a8431c25832ba714c7f",
+      "status": "failed",
+      "error": null,
+      "document_sha256": "297f312ba5edc66696c6d6f80ebdfd609b93b1470681a91242489aebeae7bfbb"
+    },
+    {
+      "path": "/workspace/n2s-cloud/continuation/charge-pump-final-controls-05/pytest-tmp/test_mutation_serializer_ident0/check/supplemental_report.json",
+      "sha256": "5408b34473ad4ad8c1879fdae0122644409b987fae39819b3ea4b4c071f7afc2",
+      "status": "passed",
+      "error": null,
+      "document_sha256": "64bb50c4177cb61d66ba867f49412fd44333a2fc54b84b4b4c0781225e42a0f8"
+    },
+    {
+      "path": "/workspace/n2s-cloud/continuation/charge-pump-final-controls-05/pytest-tmp/test_source_invocation_letter_0/both/supplemental_report.json",
+      "sha256": "995cc25d815206e1e4711be6d95a126b1618b32401c88f4542d0a112f04a8d30",
+      "status": "failed",
+      "error": null,
+      "document_sha256": "6bd1ad6854f499b6db8f9e2ba5703c51e8255d8429c9a9a860aa3f6097c97565"
+    },
+    {
+      "path": "/workspace/n2s-cloud/continuation/charge-pump-final-controls-05/pytest-tmp/test_source_invocation_letter_0/native-only/supplemental_report.json",
+      "sha256": "7c53898495388296ce96bb2676a9212cc44ebe6f89759bdca6977a4c98fa6a69",
+      "status": "failed",
+      "error": null,
+      "document_sha256": "16242136f57dadc2f387490bf1491d2710a548a63683ce4c2ee098b0782b5e14"
+    },
+    {
+      "path": "/workspace/n2s-cloud/continuation/charge-pump-final-controls-05/pytest-tmp/test_source_invocation_letter_0/saved-only/supplemental_report.json",
+      "sha256": "e3eba5aceb98aa62e283f8e88e536ab17179cf7f825f14604c12837a8be78ee2",
+      "status": "failed",
+      "error": null,
+      "document_sha256": "6bd1ad6854f499b6db8f9e2ba5703c51e8255d8429c9a9a860aa3f6097c97565"
+    },
+    {
+      "path": "/workspace/n2s-cloud/continuation/charge-pump-final-controls-05/pytest-tmp/test_source_invocation_letter_1/both/supplemental_report.json",
+      "sha256": "285e246dabefced730935b2fcf3cacbac85df16efeb622a483df7bee40bdb448",
+      "status": "failed",
+      "error": null,
+      "document_sha256": "d67ed6a14d4de15041c516f49b188576d1ac59ff98308b1051ac5ab728bab144"
+    },
+    {
+      "path": "/workspace/n2s-cloud/continuation/charge-pump-final-controls-05/pytest-tmp/test_source_invocation_letter_1/native-only/supplemental_report.json",
+      "sha256": "5eb8cfc1fcea925a545cd29db26487416d8d353fe5107c34c7d27ea79ee4923a",
+      "status": "failed",
+      "error": null,
+      "document_sha256": "16242136f57dadc2f387490bf1491d2710a548a63683ce4c2ee098b0782b5e14"
+    },
+    {
+      "path": "/workspace/n2s-cloud/continuation/charge-pump-final-controls-05/pytest-tmp/test_source_invocation_letter_1/saved-only/supplemental_report.json",
+      "sha256": "f8f9c2753115c3d835e1d0bc0749598d500302a7dadac752b34a596e8101ad5d",
+      "status": "failed",
+      "error": null,
+      "document_sha256": "d67ed6a14d4de15041c516f49b188576d1ac59ff98308b1051ac5ab728bab144"
+    }
+  ],
+  "source_changes_from_freeze": {},
+  "mutation_evidence": "Each control retains actual changed drawing or native files; actual target assertions precede helper verdict. C/M\u2192X have both/saved-only/native-only axes. Native child order uses actual generated symbol pin names and asserts emitted header.",
+  "raw_logs": {
+    "/workspace/n2s-cloud/continuation/charge-pump-final-controls-05/tests.log": "826acadd5601dcf98b139099372149e83c64f052a2365c4bd6a62abbde6b4152",
+    "/workspace/n2s-cloud/continuation/charge-pump-final-controls-05/tests.xml": "b1487641895d538996a9b662a10905750a067d986594d282256e02bd8401a99c"
+  },
+  "prior_attempts": [
+    {
+      "path": "/workspace/n2s-cloud/continuation/charge-pump-final-controls-01.log",
+      "disposition": "pytest basetemp parent missing; setup error, preserved"
+    },
+    {
+      "path": "/workspace/n2s-cloud/continuation/charge-pump-final-controls-02/tests.log",
+      "disposition": "64passed2failed; ineffective geometrymove/ignoredsim_pinnumber controls, preserved"
+    },
+    {
+      "path": "/workspace/n2s-cloud/continuation/charge-pump-final-controls-03/tests.log",
+      "disposition": "1passed1failed; ignored record-order control, preserved"
+    },
+    {
+      "path": "/workspace/n2s-cloud/continuation/charge-pump-final-controls-04/tests.log",
+      "disposition": "corrected actual visible terminal swap+symbolpin/header controls2passed"
+    }
+  ]
+}

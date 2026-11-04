@@ -1,0 +1,65 @@
+{
+  "actual_model": "gpt-6.1-sol",
+  "review_independence": "same-family",
+  "acceptance_status": "provisional",
+  "verdict": "accepted_provisionally",
+  "unresolved_findings": [],
+  "reviewed_at_utc": "2026-11-04T21:52:57.993821+00:00",
+  "reviewed_hashes": {
+    "src/n2s/reverify.py": "8692e27fadac28a3a3b386b9e77f5197e25cd9f98a6bf0af5e9f8d49486aa340",
+    "src/n2s/extract.py": "39d047686fcf51be3490ab4fa4bccc337f6ae7e4942c28c5776f65f8a3bc532c",
+    "src/n2s/hierarchy_render.py": "665c2a0640f0cf34d32ca64c12dc84832f55df5507708aa673ea55a2409342a2",
+    "tests/round7/test_reverify_source_dialect.py": "512869db67b941914ba8c0ba0d10f520d5658dd1e8d42780ba727349a34a513b"
+  },
+  "design": "/workspace/Netlist2Schematic/refine-logs/continuation-20261104/SPECTRE_REVERIFY_IDENTITY_DESIGN.md",
+  "source_review": [
+    "Only an already parsed source dialect in CASE_SENSITIVE activates source identity/duplicate/reference/numeric/text interpretation and explicit actual R3 canon extraction. Global _fold defaults/native translation/default paths remain unchanged.",
+    "extract keyword dialect defaultsNone and only forwards to existing actual extract_drawn; no source headers, nodes, model/value data are injected.",
+    "stored actual Device and temporary diff copies retain their interpretation dialect; model/parameter/reference comparisons still use actual saved tokens.",
+    "Original A103 full-result AND, annotation source-case comparison, typed count and finite-positive geometry remain required."
+  ],
+  "independent_focused": {
+    "passed": 19,
+    "skipped": 0,
+    "elapsed_seconds": 3.17,
+    "junit": "/workspace/n2s-cloud/continuation/charge-pump-independent-final-01/a104-closure/focused.xml",
+    "log": "/workspace/n2s-cloud/continuation/charge-pump-independent-final-01/a104-closure/focused.log"
+  },
+  "independent_existing_actual_Rr_cases": {
+    "count": 8,
+    "profiles": [
+      "r2",
+      "r3"
+    ],
+    "positive_count": 2,
+    "expected_rejections": 6,
+    "index": "/workspace/n2s-cloud/continuation/charge-pump-independent-final-01/a104-closure/ACTUAL_PROFILE_PAIR.json",
+    "details": "Fresh process per environment. Same original source/correct/swapped files; independently added actual wrongcase annotation and exact visible duplicate controls. Correct standalone+hierarchy pass; swapped/wrongcase/duplicate reject in both environments.",
+    "pin_backfill_control": "Actual swapped renetlist retains r1 on Alpha and R1 on Beta, opposite source expectations. It is rejected, never repaired into expected incidence. Detailed actual/expected maps in each profile/swapped.json.",
+    "initial_external_harness_failure": {
+      "path": "/workspace/n2s-cloud/continuation/charge-pump-independent-final-01/a104-closure/initial-r2-actual-failed.log",
+      "cause": "Reviewer mistakenly compared raw HTML label r1<br>2k with plain r1; corrected external target assertion to decode visible text. Actual production/tests/source bytes unchanged; all intended mutations and rejection assertions retained."
+    }
+  },
+  "independent_current_CP_positive": {
+    "report": "/workspace/n2s-cloud/continuation/charge-pump-independent-final-01/a104-closure/current-CP-positive/supplemental_report.json",
+    "status": "passed",
+    "document_sha256": "16242136f57dadc2f387490bf1491d2710a548a63683ce4c2ee098b0782b5e14",
+    "devices": 35,
+    "ordered_roles": 130,
+    "physical_B": 30,
+    "physical_capacitor_endpoints": 10,
+    "actual_annotation_checks": 21
+  },
+  "final_freeze_match": "/workspace/n2s-cloud/continuation/charge-pump-independent-final-01/a104-closure/FINAL_FREEZE_MATCH.json",
+  "owner_receipts_reviewed_not_added_to_independent_counts": [
+    "/workspace/n2s-cloud/continuation/spectre-reverify-context-01/FINAL_RECEIPT.json",
+    "/workspace/n2s-cloud/continuation/reverify-source-dialect-contract-01/FINAL_RECEIPT.json"
+  ],
+  "limits": [
+    "Bounded actual supported Spectre instance/model/parameter/reference case propagation; no universal Spectre construct/native translator proof.",
+    "No new routing/search/campaign by reviewer; actual preserved source/drawings replayed. Source and final55artifact bytes unchanged.",
+    "Root Final07 broad regression remains separate; its outcome is not preclaimed.",
+    "Original CP numerical model unavailable; no numerical/PDK/electrode inference."
+  ]
+}

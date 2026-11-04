@@ -2,6 +2,8 @@
 
 2026-11-04. Same-family Astra design review, provisional. No source/framework edits.
 
+Follow-up after the original freeze: a bounded public release/history search is now complete. The original contributor's initial public history already contains r1p7, and no authenticated r1p3 candidate was recovered. The native-context and simulator blockers remain unchanged. See [the new recovery audit](ASAP7_R1P3_PUBLIC_RECOVERY.md). The no-recovery instruction below records the historical freeze, not a current permission requirement.
+
 Keep `cdb_lfa_five_transistor_ota_v2` **blocked at the complete native-context obligation**. Do not weaken the finite native physical guard, remove the directive to manufacture a passing artifact, or start an include/model recovery campaign during this freeze.
 
 Evidence: line 13 of `data/align_pairs/cdb_lfa_five_transistor_ota_v2/2019_10_01_5t_OTA.sp` is:

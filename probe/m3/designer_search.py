@@ -802,11 +802,13 @@ def _body_tie_final(ctx, cfg, chosen, sch, mirrored):
 
 def run_designer_method(ctx, cfg, intent, *, budget=None, tag="designer", control_proposals=True,
                         intent_proposals=True, intent_labels=True, selection="designer", progress=None,
-                        conventions="r4"):
+                        conventions="r4", initial_proposal_order="legacy"):
     """Designer search with a fixed unique budget and optional r5 layout conventions.
 
     Returns process-local _pool and the actual final schematic under both _sch and _final_sch.
     """
+    if initial_proposal_order not in ("legacy", "converge_first"):
+        raise ValueError("unknown initial_proposal_order: " + str(initial_proposal_order))
     budget = budget or UniqueBudget()
     comp = compile_intent(ctx, intent)
     if getattr(cfg, "branch_cols", False):      # round 7 (flag branchcols): the intent's stacked halves (compose)
@@ -821,27 +823,12 @@ def run_designer_method(ctx, cfg, intent, *, budget=None, tag="designer", contro
     pool.conventions = conventions
     # round 7 (generality): the budget also bounds a drawing in progress (probe.m3.drawing.draw)
     ctx._draw_deadline = pool.t0 + budget.max_seconds
-    zs = H.decorate(ctx.z.ZS, ctx, ctx.side_fn)
-    _arr_attempt(pool, zs, ctx.pairs0, ctx.seed_block, "zsrc")
-    if pool.can_attempt():
-        _arr_attempt(pool, zs, ctx.pairs0, ctx.seed_block + 1, "zsrc")
-    if conventions == "r5" and pool.can_attempt():
-        _template_attempts(pool, ctx, comp)
-    if conventions == "r5" and pool.can_attempt():
-        _block_attempts(pool, ctx)
-    props = []
-    if intent_proposals:
-        props += [(a, comp["pairs"], comp["labels"] if intent_labels else frozenset()) for a in comp["arrangements"]]
-    if control_proposals and pool.can_attempt():
-        prox = _common_proxy(pool, ctx, cfg)
-        parts = H.gen_part(ctx, 3)
-        props += [(a, ctx.pairs0, frozenset()) for a in (([prox[0]] if prox else []) + parts[:1] + prox[1:2])]
     from .unique_search import arrangement_input_key
     # round 7 (cmp-place): the leaves of an intent proposal follow the intent's drawing conventions - its label nets
     # (clocks, phases) carry no wire length (labelfree), mirror pairs keep their halves (halves), bridges across the
     # halves sit on the axis (bridgeaxis); control proposals keep today's leaves
     conv = _conv_wanted(cfg, ctx, comp)
-    for a, pp, labels in props:
+    def propose_intent(a, pp, labels):
         for seed in (ctx.seed_block, ctx.seed_block + 1):
             if not pool.can_attempt():
                 break
@@ -858,8 +845,47 @@ def run_designer_method(ctx, cfg, intent, *, budget=None, tag="designer", contro
                     continue
             pool.propose(lambda a=a, pp=pp, seed=seed: make_state(ctx, a, pp, seed, ctx.cache, cfg),
                          ("arr", k, tuple(sorted(labels))), labels=labels, source=a.source, stage="arr")
+
+    order_report = None
+    if initial_proposal_order == "converge_first":
+        eligible = (intent_proposals and getattr(ctx, "_r7_glyph_face", False)
+                    and bool(getattr(intent, "flow_rtl", None)))
+        first = next((a for a in comp["arrangements"] if a.source == "intent_converge"), None)
+        effective = eligible and first is not None
+        order_report = {"requested": initial_proposal_order,
+                        "effective": "converge_first" if effective else "legacy",
+                        "fallback_reason": None if effective else "validated_convergence_unavailable"}
+        if effective:
+            conv = True
+            propose_intent(first, comp["pairs"], comp["labels"] if intent_labels else frozenset())
+            if not pool.cands:
+                order_report["fallback_reason"] = "convergence_proposal_did_not_produce_candidate"
+    if initial_proposal_order == "legacy" or pool.can_attempt():
+        zs = H.decorate(ctx.z.ZS, ctx, ctx.side_fn)
+        _arr_attempt(pool, zs, ctx.pairs0, ctx.seed_block, "zsrc")
+        if pool.can_attempt():
+            _arr_attempt(pool, zs, ctx.pairs0, ctx.seed_block + 1, "zsrc")
+    if conventions == "r5" and pool.can_attempt():
+        _template_attempts(pool, ctx, comp)
+    if conventions == "r5" and pool.can_attempt():
+        _block_attempts(pool, ctx)
+    props = []
+    if intent_proposals:
+        props += [(a, comp["pairs"], comp["labels"] if intent_labels else frozenset()) for a in comp["arrangements"]]
+    if control_proposals and pool.can_attempt():
+        prox = _common_proxy(pool, ctx, cfg)
+        parts = H.gen_part(ctx, 3)
+        props += [(a, ctx.pairs0, frozenset()) for a in (([prox[0]] if prox else []) + parts[:1] + prox[1:2])]
+    for a, pp, labels in props:
+        propose_intent(a, pp, labels)
     pool.refill_state = RefillState(ctx)
     refill(pool, ctx, cfg, pool.refill_state)
+    if order_report is not None:
+        order_report.update(first_actual_source=pool.attempts[0]["source"] if pool.attempts else None,
+                            n_attempts=len(pool.attempts), n_unique=len(pool.cands),
+                            anchor_evidence=getattr(ctx, "_r7_convergence_report", None))
+        ctx._initial_proposal_order_report = order_report
+        pool.initial_proposal_order_report = order_report
     if not pool.cands:
         raise RuntimeError("Designer search produced no routed candidates: " + str(pool.stop_reason))
     if conventions == "r5":
@@ -913,6 +939,11 @@ def run_designer_method(ctx, cfg, intent, *, budget=None, tag="designer", contro
     if selection == "review_wired":
         row.update(selection_profile=selection, selection_policy=selection_policy(selection),
                    selected_fallback_penalty=review_fallback_penalty(chosen.m))
+    if order_report is not None:
+        order_report.update(first_actual_source=pool.attempts[0]["source"] if pool.attempts else None,
+                            n_attempts=len(pool.attempts), n_unique=len(pool.cands),
+                            anchor_evidence=getattr(ctx, "_r7_convergence_report", None))
+        row["initial_proposal_order"] = order_report
     row["block_report"] = getattr(pool, "block_report", [])
     row["_pool"] = pool
     row["_normalized_sch"] = normalized_sch

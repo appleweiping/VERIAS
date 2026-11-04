@@ -1,0 +1,113 @@
+{
+  "date": "2026-11-04",
+  "verdict": "BLOCKED_NO_AUTHORITATIVE_R1P3_VERSION_BINDING_RECOVERED",
+  "scope": "Bounded public release/history/metadata recovery only; no Git, framework, native artifact, numerical profile or source mutations",
+  "original_include": "/project/design-kits/OpenSource_PDKs/ASAP_7nm/asap7PDK_r1p3/models/hspice/7nm_TT_160803.pm",
+  "findings": [
+    "Original contributor vvashish/asap7_git initial commit 411feb8b81b6eee7d76c2b98fb7f5ab053d4d207 already calls its PDK r1p7; the complete non-truncated initial tree contains no r1p3 path. All 13 current history entries were read. Tags endpoint is empty.",
+    "The initial 2020 public same-basename model is byte-identical to the already audited official OpenROAD r1p7 model, not a version-matched r1p3 recovery.",
+    "Its lexical .include/.inc/.lib directive scan is empty and it has eight .model declarations; this establishes properties only of the retained r1p7 file.",
+    "ALIGN-pdk-asap7 current README links the OpenROAD release and its tree provides no r1p3 model binding.",
+    "ASU root HTTPS returned HTTP403. A bounded Internet Archive CDX r1p3 application-file query returned an empty list. Neither result proves historical absence.",
+    "GitHub repository exact-string search returned zero; issues query returned HTTP422, so no issue-search absence claim is made.",
+    "Existing actual ngspice41 unsupported-level72 evidence remains unchanged; no model adaptation or simulation attempted."
+  ],
+  "authority_limit": "No source authenticates an r1p3 release, manifest checksum, archived versioned model or private original include bytes. Public r1p7 provenance does not prove original deck identity. Cannot adopt r1p7 under the r1p3 name or upgrade the complete native-context/numerical gate.",
+  "exact_files": [
+    {
+      "url": "https://raw.githubusercontent.com/vvashish/asap7_git/411feb8b81b6eee7d76c2b98fb7f5ab053d4d207/asap7PDK_r1p7/models/hspice/7nm_TT_160803.pm",
+      "commit": "411feb8b81b6eee7d76c2b98fb7f5ab053d4d207",
+      "path": "asap7PDK_r1p7/models/hspice/7nm_TT_160803.pm",
+      "git_blob": "07b87dbdd03179beeec569c63313c4bf8c0dfdab",
+      "sha256": "684708eec0f7d5960be1df6a045de811c8dd2d6b0e1ed7d0f805a3f697f262fc",
+      "bytes": 41629,
+      "license": "see retained license"
+    },
+    {
+      "url": "https://raw.githubusercontent.com/vvashish/asap7_git/411feb8b81b6eee7d76c2b98fb7f5ab053d4d207/asap7PDK_r1p7/LICENSE",
+      "commit": "411feb8b81b6eee7d76c2b98fb7f5ab053d4d207",
+      "path": "asap7PDK_r1p7/LICENSE",
+      "git_blob": "d6b4da793b39bcfca9c8645a4714a1b6d0829abf",
+      "sha256": "df0c04b7633a00c037310e9b7ee66d77edeb9c5be23879a3bad449f5bec140f6",
+      "bytes": 1531,
+      "license": "BSD-3-Clause"
+    }
+  ],
+  "metadata_files": [
+    {
+      "name": "EXACT_FILES.json",
+      "sha256": "4139bd6d5749b222e3f2b05cc302b59eeff2b8b216f7c171b6f0976a0e03de93",
+      "bytes": 907
+    },
+    {
+      "name": "REQUESTS.json",
+      "sha256": "c68e77b9d924450edcf8c30242ae76d28a8e6b2c87e0a02372bd4b7bc48e6dac",
+      "bytes": 726
+    },
+    {
+      "name": "REQUESTS_02.json",
+      "sha256": "f3784c5ee4a24c0056e09c7785f30e3daf24df2b36f944ff2b1ba625a4a7d672",
+      "bytes": 1567
+    },
+    {
+      "name": "align-readme.raw",
+      "sha256": "3ddf673764515882fb93edd91852ad47beba95004f6ef546cb9199098f4fce46",
+      "bytes": 1047
+    },
+    {
+      "name": "align-tree.raw",
+      "sha256": "ead91139c107cad7b6a736511198145bda525dd6dfba56c1f285bd20782c65e0",
+      "bytes": 16269
+    },
+    {
+      "name": "archive-cdx.raw",
+      "sha256": "37517e5f3dc66819f61f5a7bb8ace1921282415f10551d2defa5c3eb0985b570",
+      "bytes": 3
+    },
+    {
+      "name": "initial-7nm_TT_160803.pm",
+      "sha256": "684708eec0f7d5960be1df6a045de811c8dd2d6b0e1ed7d0f805a3f697f262fc",
+      "bytes": 41629
+    },
+    {
+      "name": "initial-LICENSE",
+      "sha256": "df0c04b7633a00c037310e9b7ee66d77edeb9c5be23879a3bad449f5bec140f6",
+      "bytes": 1531
+    },
+    {
+      "name": "search-r1p3.raw",
+      "sha256": "4af480b8ee5b87b369a76c49bd22c9a783908272ebffbe97898f8ab0f0772a5f",
+      "bytes": 55
+    },
+    {
+      "name": "vv-commits.raw",
+      "sha256": "e7679363b47debab3632285ab3a78ee8fd0431aa8246d305eb7853ec63c4c2de",
+      "bytes": 43435
+    },
+    {
+      "name": "vv-initial-tree.raw",
+      "sha256": "8eed9676b634be92e51bab39c2a169ae2ab77558fe2bff3da9645903c6abd3a7",
+      "bytes": 63338
+    },
+    {
+      "name": "vv-install.raw",
+      "sha256": "dad15cc67a8ded40259c02ef90220442778be417ef4dce816fb213a825c509ca",
+      "bytes": 12113
+    },
+    {
+      "name": "vv-readme.raw",
+      "sha256": "79cb4f4cfe7bed3c8b2696860628fdc68cfc5d99f5ed9b7e5cbf7d093e9e8825",
+      "bytes": 154
+    },
+    {
+      "name": "vv-tags.raw",
+      "sha256": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945",
+      "bytes": 2
+    },
+    {
+      "name": "vv-tree.raw",
+      "sha256": "b74aeed90f76237da69a4571795ee3b017e3bafcac610decec617bfa22e47f5d",
+      "bytes": 1874994
+    }
+  ]
+}

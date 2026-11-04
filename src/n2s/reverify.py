@@ -274,9 +274,10 @@ def _detect_fmt(text: str) -> str:
 _PREFIX_P = "n2s_p_"
 
 
-def stored_device(cell: Cell, kind: str | None, name: str):
+def stored_device(cell: Cell, kind: str | None, name: str, *, dialect: str | None = None):
     """netlist.Device built from a cell's n2s_* attributes (None when the cell carries no stored data)."""
     from .netlist import Device
+    from .spice.numbers import CASE_SENSITIVE
     a = cell.attrs
     keys = [k for k in a if k.startswith(_PREFIX_P)] + [k for k in ("n2s_value", "n2s_area") if k in a]
     if not (keys or "n2s_model" in a or "n2s_kind" in a):
@@ -284,7 +285,8 @@ def stored_device(cell: Cell, kind: str | None, name: str):
     params = {}
     for k in a:
         if k.startswith(_PREFIX_P):
-            params[k[len(_PREFIX_P):].lower()] = a[k]
+            key = k[len(_PREFIX_P):]
+            params[key if dialect in CASE_SENSITIVE else key.lower()] = a[k]
     if "n2s_value" in a and "value" not in params:
         params["value"] = a["n2s_value"]
     if "n2s_area" in a and "area" not in params:
@@ -297,7 +299,8 @@ def stored_device(cell: Cell, kind: str | None, name: str):
     lrefs = [a[k] for k in sorted(a) if re.fullmatch(r"n2s_ref_\d+", k)]
     if lrefs:
         refs["l"] = lrefs
-    d = Device(name=name, kind=a.get("n2s_kind") or kind or "", pins={}, model=a.get("n2s_model", ""), params=params)
+    d = Device(name=name, kind=a.get("n2s_kind") or kind or "", pins={}, model=a.get("n2s_model", ""),
+               params=params, dialect=dialect)
     d.refs = refs
     d.letter = a.get("n2s_letter", "")
     d.expr = a.get("n2s_expr") or None
@@ -367,8 +370,9 @@ def _check_net_annotations(doc, sch, src, ren, geo, issues, lint):
                    f"node name {text!r} sits beside {len(near)} drawn nets")
             continue
         drawn = near.pop()
-        named = mapping.get(drawn) if mapping is not None else drawn
-        if named is None or _fold(named) != _fold(text):
+        named = mapping.get(drawn) if mapping is not None else (drawn if src is None else None)
+        dialect = getattr(src, "dialect", None) or getattr(ren, "dialect", None) or "spice"
+        if named is None or _fold(named, dialect) != _fold(text, dialect):
             _issue(issues, "NetAnnotationMismatch", text, cid,
                    f"node name {text!r} sits beside the drawn net that is source net {named!r}")
             continue
@@ -384,13 +388,17 @@ def _pinned_net_mapping(src, ren) -> dict | None:
 
     from .graph import _role_label
 
+    # Both graphs use the source's already parsed naming authority. The drawn
+    # extraction's default dialect must not turn case-sensitive identities into aliases.
+    dialect = getattr(src, "dialect", None) or getattr(ren, "dialect", None) or "spice"
+
     def graph(c):
         g = nx.Graph()
         for d in c.devices:
             if d.kind == "coupling":
                 continue
-            dnode = ("D", _fold(d.name))
-            g.add_node(dnode, label=("D", d.kind, _fold(d.name)))
+            dnode = ("D", _fold(d.name, dialect))
+            g.add_node(dnode, label=("D", d.kind, _fold(d.name, dialect)))
             for role, net in d.pins.items():
                 nn = ("N", net)
                 if nn not in g:
@@ -522,17 +530,17 @@ def reverify(file_or_text, source=None, fmt: str = "auto", sim: bool = False, po
     return _reverify_drawio(text, src, policy)
 
 
-def _identity(cell: Cell, visible: str | None, src_names: dict) -> str | None:
+def _identity(cell: Cell, visible: str | None, src_names: dict, dialect="spice") -> str | None:
     """Source device a cell was generated for: n2s_name, else the writer's 'dev_<name>' id, else its visible name."""
     nm = cell.attrs.get("n2s_name")
     if nm:
-        return src_names.get(_fold(nm), nm)
+        return src_names.get(_fold(nm, dialect), nm)
     if cell.id and cell.id.startswith("dev_"):
         cand = cell.id[4:]
-        if _fold(cand) in src_names:
-            return src_names[_fold(cand)]
-    if visible and _fold(visible) in src_names:
-        return src_names[_fold(visible)]
+        if _fold(cand, dialect) in src_names:
+            return src_names[_fold(cand, dialect)]
+    if visible and _fold(visible, dialect) in src_names:
+        return src_names[_fold(visible, dialect)]
     return None
 
 
@@ -542,6 +550,10 @@ def _reverify_drawio(text: str, src, policy: str | None) -> Report:
     from .drawio import read_drawio
     from .extract import SYM_KIND, extract
     from .netlist import Circuit, is_ground_by_name_r3 as is_ground_by_name, is_supply_by_name
+    from .spice.numbers import CASE_SENSITIVE
+    source_dialect = getattr(src, "dialect", None)
+    case_sensitive_source = source_dialect in CASE_SENSITIVE
+    dialect = source_dialect if case_sensitive_source else "spice"
     issues, lint = [], {}
     try:
         doc = DrawioDoc(text)
@@ -551,7 +563,7 @@ def _reverify_drawio(text: str, src, policy: str | None) -> Report:
         return Report(False, issues, None, None, {"unreadable": str(e)})
     header = doc.header()
     lint["mode"] = "n2s" if header else "legacy"
-    src_names = {_fold(d.name): d.name for d in (src.devices if src is not None else [])}
+    src_names = {_fold(d.name, dialect): d.name for d in (src.devices if src is not None else [])}
     src_dev = {d.name: d for d in (src.devices if src is not None else [])}
 
     # ---- 1. inventory: pages, unrecognized electrical cells, free text
@@ -590,7 +602,7 @@ def _reverify_drawio(text: str, src, policy: str | None) -> Report:
         lines = cell.lines() if cell is not None else ([inst.label] if inst.label else [])
         vis = lines[0].split()[0] if lines and lines[0].split() else None
         inst.label = inst.dev = vis or ""
-        ident = _identity(cell, vis, src_names) if cell is not None else None
+        ident = _identity(cell, vis, src_names, dialect) if cell is not None else None
         kind = (cell.attrs.get("n2s_kind") if cell is not None else None) or \
             ("subckt" if inst.sym.name.startswith("sub_") else SYM_KIND.get(inst.sym.name))
         dev_cells[inst.id] = {"inst": inst, "cell": cell, "lines": lines, "visible": vis, "ident": ident, "kind": kind}
@@ -600,7 +612,7 @@ def _reverify_drawio(text: str, src, policy: str | None) -> Report:
                    f"{vis}: stored kind {cell.attrs['n2s_kind']} drawn with a {SYM_KIND[inst.sym.name]} symbol")
     seen = {}
     for iid, info in dev_cells.items():
-        key = _fold(info["visible"] or "")
+        key = _fold(info["visible"] or "", dialect)
         if key:
             seen.setdefault(key, []).append(iid)
     for key, ids in seen.items():
@@ -613,7 +625,8 @@ def _reverify_drawio(text: str, src, policy: str | None) -> Report:
     for iid, info in dev_cells.items():
         cell, ident = info["cell"], info["ident"]
         nm = ident or info["visible"] or iid
-        d = stored_device(cell, info["kind"], nm) if cell is not None else None
+        d = stored_device(cell, info["kind"], nm,
+                          dialect=dialect if case_sensitive_source else None) if cell is not None else None
         if d is not None:
             stored_real[iid] = d
         elif ident is not None and ident in src_dev:      # legacy cell: checked against what it was generated from
@@ -625,14 +638,14 @@ def _reverify_drawio(text: str, src, policy: str | None) -> Report:
         for k, v in (cell.attrs.items() if cell is not None else []):
             if k.startswith(_PREFIX_P):
                 try:
-                    S.canon_value(v, "spice", strict=True)
+                    S.canon_value(v, dialect, strict=True)
                 except Exception as e:  # noqa: BLE001
                     _issue(issues, "ParamUnparseable", nm, iid, f"{nm}.{k[len(_PREFIX_P):]}={v!r}: {e}")
             if k.startswith("n2s_v_"):
                 p = cell.attrs.get(_PREFIX_P + k[6:])
                 try:
-                    cv = S.canon_value(p, "spice", strict=False)
-                    vv = S.canon_value(v, "spice", strict=False)
+                    cv = S.canon_value(p, dialect, strict=False)
+                    vv = S.canon_value(v, dialect, strict=False)
                     if cv.value is not None and vv.value is not None and cv.value != vv.value:
                         _issue(issues, "StaleValue", nm, iid, f"{nm}.{k[6:]}: cached {v} != evaluated {p}")
                 except Exception:  # noqa: BLE001
@@ -668,6 +681,7 @@ def _reverify_drawio(text: str, src, policy: str | None) -> Report:
     # ---- 4. re-netlist (geometry -> connectivity; device names = visible names) and attributes into the devices
     ren, stats = extract(
         sch, name=(src.name if src is not None else "reverify"),
+        **({"naming": "r3", "ir": "canon", "dialect": dialect} if case_sensitive_source else {}),
         net_aliases=getattr(getattr(src, "interface", None), "aliases", None),
         net_alias_dialect=(getattr(src, "dialect", None)
                            if getattr(getattr(src, "interface", None), "aliases", None) else None))
@@ -684,7 +698,7 @@ def _reverify_drawio(text: str, src, policy: str | None) -> Report:
             d.params = {**{k: v for k, v in sd.params.items()}, "inst": iid}
             d.refs = dict(getattr(sd, "refs", {}) or {})
         elif info["lines"]:
-            pt = DSP.parse_text(info["lines"], d.kind)
+            pt = DSP.parse_text(info["lines"], d.kind, dialect)
             if pt["model"] is not None:
                 d.model = pt["model"].text
             d.params = {**{k: v.text for k, v in pt["params"].items()}, "inst": iid}
@@ -749,7 +763,7 @@ def _reverify_drawio(text: str, src, policy: str | None) -> Report:
     _check_net_annotations(doc, sch, src, ren, geo, issues, lint)
 
     # ---- 5. references (by visible name: the drawing is the authority)
-    vis_kind = {_fold(d.name): d.kind for d in ren.devices}
+    vis_kind = {_fold(d.name, dialect): d.kind for d in ren.devices}
     for d in ren.devices:
         refs = S.raw_refs(d)
         ctrl = refs.get("ctrl")
@@ -761,7 +775,7 @@ def _reverify_drawio(text: str, src, policy: str | None) -> Report:
                 if ctrl:
                     d.params["ctrl"] = ctrl
         if ctrl:
-            k = vis_kind.get(_fold(ctrl))
+            k = vis_kind.get(_fold(ctrl, dialect))
             if k is None:
                 _issue(issues, "RefUnresolved", d.name, (d.params or {}).get("inst"),
                        f"{d.name}.ctrl={ctrl!r}: no instance {ctrl} in the drawing (renamed or deleted)")
@@ -769,7 +783,7 @@ def _reverify_drawio(text: str, src, policy: str | None) -> Report:
                 _issue(issues, "RefWrongKind", d.name, (d.params or {}).get("inst"),
                        f"{d.name}.ctrl={ctrl!r} is a {k}, not a voltage source")
         for lname in refs.get("l", []) if d.kind == "coupling" else []:
-            if vis_kind.get(_fold(lname)) != "ind":
+            if vis_kind.get(_fold(lname, dialect)) != "ind":
                 _issue(issues, "RefUnresolved", d.name, None, f"{d.name}: coupled inductor {lname} not in the drawing")
 
     # ---- 6. use the same complete emitted-file contract as generation.
@@ -993,7 +1007,8 @@ def _sig_diff(a, b) -> str:
 def _strip_inst(d):
     from .netlist import Device
     x = Device(name=d.name, kind=d.kind, pins=dict(d.pins), model=d.model,
-               params={k: v for k, v in (d.params or {}).items() if k != "inst"})
+               params={k: v for k, v in (d.params or {}).items() if k != "inst"},
+               dialect=getattr(d, "dialect", None))
     x.refs = dict(getattr(d, "refs", {}) or {})
     return x
 

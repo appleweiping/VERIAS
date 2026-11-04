@@ -5,9 +5,8 @@ ap=argparse.ArgumentParser();ap.add_argument('--repo',type=Path,required=True);a
 def metadata(row,supplement=False):
  path=package/'cases'/row['id']/'source'/('supplemental_prepared_metadata.original.json' if supplement else 'prepared_metadata.original.json');m=json.loads(path.read_text());m['source_path']=str(package/row['original_source']);m['normalized_path']=str(package/row['normalized_source']) if row.get('normalized_source') else m.get('normalized_path')
  if m.get('registry_context'):
-  profile=m['registry_context'].get('profile');gate=profile=='align_gate_driver_official_schema_v1'
-  descriptor='gate_driver_official_schema_v1.json' if gate else 'clocked_comparator_official_schema_v1.json'
-  image='cdb_pm_gate_driver_dldo' if gate else 'cdb_lfa_comparator_clocked'
+  profile=m['registry_context'].get('profile')
+  descriptor,image={'align_gate_driver_official_schema_v1':('gate_driver_official_schema_v1.json','cdb_pm_gate_driver_dldo'),'align_charge_pump_official_schema_v1':('charge_pump_official_schema_v1.json','cdb_pm_charge_pump'),'align_official_image_schema_v1':('clocked_comparator_official_schema_v1.json','cdb_lfa_comparator_clocked')}[profile]
   m['registry_context']=dict(m['registry_context'],descriptor_path=str(package/'inputs/context'/descriptor),authority_image_path=str(package/'inputs'/image/'Schematic.PNG'),authority_root=str(package/'inputs'))
  return m
 if a.action=='verify-files':
@@ -30,7 +29,10 @@ if a.action=='replay':
   item={'id':pid,'expected_native_status':row['native_status']};target=out/pid;target.mkdir(exist_ok=True)
   if not row.get('generated'):item['status']='source_blocked_no_generated_artifact';results.append(item);continue
   supplement=bool(row.get('supplemental_source_metadata'));m=metadata(row,supplement);source=load_prepared(m);text=Path(m['normalized_path']).read_text()
-  if supplement:
+  if supplement and m.get('preparation_profile')=='align_charge_pump_official_schema_v1':
+   from verify_charge_pump_supplement import verify_charge_pump_artifact
+   r=verify_charge_pump_artifact(m,package/row['hierarchy_document'],out_dir=target,native_top=package/row['native_top']);item['status']='passed' if r['status']=='passed' else 'failed'
+  elif supplement:
    r=verify_supplemental_artifact(m,package/row['generated'],out_dir=target);item['status']='passed' if r['status']=='passed' else 'failed'
   elif row.get('hierarchy_document'):
    d=parse_design(text,pid,top=m['top'],title=False,registry=registry_for(m),**source_parse_context(m));pre=compare_pin_fidelity(source,d.flatten());saved=verify_hierarchy_drawio(d,(package/row['hierarchy_document']).read_text(),fidelity_checker=compare_pin_fidelity);_,actual,native=verify_native_hierarchy(package/row['native_top'],d,fidelity_checker=compare_pin_fidelity,registry=registry_for(m),boundary_drawing=package/row['hierarchy_document']);(target/'actual.sp').write_text(actual);item.update(status='passed' if pre['status']=='passed' and saved['verified'] and native['verified'] else 'failed',saved=saved,native=native)

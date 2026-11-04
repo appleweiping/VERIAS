@@ -8,14 +8,16 @@
 > The [continuation record](refine-logs/continuation-20261104/README.md) distinguishes
 > the 55 official reference records, current strict saved-file checks, actual
 > open-PDK simulation and reconstructed frozen experiments. Paper writing is paused.
-> Review the new **[136-page PPT](results/align_review_20261104/ALIGN_55_Review.pptx)**,
+> Review the new **[143-page PPT](results/align_review_20261104/ALIGN_55_Review.pptx)**,
 > **[PDF](results/align_review_20261104/ALIGN_55_Review.pdf)** and
 > [55-case source/drawing/reference index](results/align_review_20261104/README.md).
-> Current source/native checks pass for 49 selected artifacts; one has an unresolved
-> external-model context and five have no admitted drawing. Three of the 49 use explicitly
-> supplemental source profiles (two comparators and the gate-driver). These counts do not establish original-model numerical
+> Current source/native checks pass for 50 selected artifacts; one has an unresolved
+> external-model context and four RF cases have no admitted drawing. Four of the 50 use explicitly
+> supplemental source profiles (two comparators, the gate-driver and the charge pump).
+> These counts do not establish original-model numerical
 > equivalence or universal layout correctness. See the
-> [gate-driver repair and latest regression](results/gate_driver_review_20261104/README.md),
+> [charge-pump repairs and latest regression](results/charge_pump_review_20261104/README.md),
+> [gate-driver checkpoint](results/gate_driver_review_20261104/README.md),
 > [earlier regression evidence](results/continuation_validation_20261104/README.md) and
 > [separate SKY130 numerical witness](results/open_pdk_review_20261104/README.md).
 > [Cloud setup](docs/cloud-environment.md) and the pinned ARIS workflow are reusable.

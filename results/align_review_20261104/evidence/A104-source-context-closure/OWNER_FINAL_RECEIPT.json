@@ -1,0 +1,164 @@
+{
+  "status": "passed",
+  "scope": "A104 explicit source Spectre public drawio readback context, actual schema-bound small controls and four existing hierarchy read-only replays",
+  "implementation_and_test_sha256": {
+    "src/n2s/reverify.py": "8692e27fadac28a3a3b386b9e77f5197e25cd9f98a6bf0af5e9f8d49486aa340",
+    "src/n2s/extract.py": "39d047686fcf51be3490ab4fa4bccc337f6ae7e4942c28c5776f65f8a3bc532c",
+    "src/n2s/hierarchy_render.py": "665c2a0640f0cf34d32ca64c12dc84832f55df5507708aa673ea55a2409342a2",
+    "tests/round7/test_reverify_source_dialect.py": "512869db67b941914ba8c0ba0d10f520d5658dd1e8d42780ba727349a34a513b",
+    "tests/round7/test_hierarchy_annotation_semantics.py": "6e7728687d497234229e0f016e944647521fa4437e5edf09883ee10ced4b7b34"
+  },
+  "design": {
+    "path": "/workspace/n2s-cloud/SPECTRE_REVERIFY_IDENTITY_DESIGN.md",
+    "sha256": "62eaecb7223c80b82b2b034e8fedb5d735a2e819b9cf7e4748dff51551456912"
+  },
+  "focused": {
+    "command": "python -m pytest tests/round7/test_reverify_source_dialect.py -q --tb=short",
+    "log": "focused-final.log",
+    "exit_code": 0,
+    "passed": 19,
+    "failed": 0,
+    "elapsed_seconds": 2.71
+  },
+  "actual_before_implementation": {
+    "command": "python /workspace/n2s-cloud/continuation/reverify-source-dialect-contract-01/replay_old_implementation.py",
+    "log": "actual-old-implementation.log",
+    "exit_code": 1,
+    "passed": 14,
+    "failed": 5,
+    "elapsed_seconds": 2.51,
+    "method": "Independent process executes exact preserved real pre-A104 extract/reverify modules and unchanged actual XML/source controls. No mocked verdict or production file modification.",
+    "old_extract_sha256": "3444c36b0de9320733e45c957a28d8b505176c3fe6756155177a3888b98ec7fc",
+    "old_reverify_sha256": "f2fba9a9e29f5905cf70c0ebc24e726ae13353e48434381d6f0b52fa608fc77d",
+    "true_failures": [
+      "Correct R1/r1 case-distinct full public source under ambient r2",
+      "Correct R1/r1 case-distinct full public source under ambient r3",
+      "Correct Spectre 1M actual/cache interpreted with wrong SPICE context",
+      "Unchanged model Mod spuriously reported ModelChanged Mod->Mod",
+      "Correct V1/v1 case-distinct CCCS control reference"
+    ]
+  },
+  "test_controls": [
+    "R1/r1/R2/r2 actual source and saved XML full standalone and shared hierarchy correct pass in r2/r3 ambient profiles",
+    "Actual visible-name exchange, exact duplicate and wrong-case annotation fail",
+    "Existing Spectre 1M=1e6 correct visible/cache pass; wrong cache, visible 1m and changed actual value fail",
+    "Explicit terminal-schema registry Mod/mod correct case-distinct models pass with empty typed diff; actual case-changed model fails with ModelChanged",
+    "Existing native Spectre CCCS ctrl V1 versus distinct existing v1 is preserved, actual target switch rejected",
+    "Default SPICE case equivalent rename accepted and case-only duplicate rejected",
+    "Frozen R2 valued name-only output retains its existing AttrMismatch/topology behavior"
+  ],
+  "read_only_current_artifacts": [
+    {
+      "case": "ex_switched_capacitor_filter",
+      "time_utc": "2026-11-04T21:49:06.261939+00:00",
+      "document": "/workspace/Netlist2Schematic/results/align_review_20261104/cases/ex_switched_capacitor_filter/generated/pages/hierarchy.drawio",
+      "source": "/workspace/Netlist2Schematic/results/align_review_20261104/cases/ex_switched_capacitor_filter/source/normalized.sp",
+      "metadata": "/workspace/Netlist2Schematic/results/align_review_20261104/cases/ex_switched_capacitor_filter/source/prepared_metadata.original.json",
+      "document_sha256": "655b2ac76baad8c600921f0885699da729770370b201ee9f56789f2c472bb34a",
+      "source_sha256": "0dd9794c9cb9cae628a3299842da7e34175e975d50742b0493e5626c382f719d",
+      "metadata_sha256": "256a9f17a122e4b2e01a813b4c0606edd3ad5f93ea75955ca975e32f9a995ceb",
+      "implementation_sha256": {
+        "src/n2s/hierarchy_render.py": "665c2a0640f0cf34d32ca64c12dc84832f55df5507708aa673ea55a2409342a2",
+        "src/n2s/reverify.py": "8692e27fadac28a3a3b386b9e77f5197e25cd9f98a6bf0af5e9f8d49486aa340",
+        "src/n2s/extract.py": "39d047686fcf51be3490ab4fa4bccc337f6ae7e4942c28c5776f65f8a3bc532c",
+        "tests/round7/test_reverify_source_dialect.py": "512869db67b941914ba8c0ba0d10f520d5658dd1e8d42780ba727349a34a513b",
+        "tests/round7/test_hierarchy_annotation_semantics.py": "6e7728687d497234229e0f016e944647521fa4437e5edf09883ee10ced4b7b34"
+      },
+      "scope": "read_only_actual_delivered_hierarchy_shared_gate_no_generation_no_native_replay",
+      "source_context": {
+        "dialect": "spice",
+        "ground_aliases": true
+      },
+      "status": "passed",
+      "flat_device_count": 32,
+      "unchanged": true
+    },
+    {
+      "case": "cdb_lfa_switched_capacitor_filter",
+      "time_utc": "2026-11-04T21:49:06.814873+00:00",
+      "document": "/workspace/Netlist2Schematic/results/align_review_20261104/cases/cdb_lfa_switched_capacitor_filter/generated/pages/hierarchy.drawio",
+      "source": "/workspace/Netlist2Schematic/results/align_review_20261104/cases/cdb_lfa_switched_capacitor_filter/source/normalized.sp",
+      "metadata": "/workspace/Netlist2Schematic/results/align_review_20261104/cases/cdb_lfa_switched_capacitor_filter/source/prepared_metadata.original.json",
+      "document_sha256": "80564d2781311ea7c09bd71db5dfd6545ad6a766df9409853f8862000313ac71",
+      "source_sha256": "a33015304fc5e464030fb4a571af45edf621839dc79ee375c2e6c618112a0877",
+      "metadata_sha256": "430af70867e66666ab620dd67ed941e00895e81b9955a7dd452fd4553aabfeac",
+      "implementation_sha256": {
+        "src/n2s/hierarchy_render.py": "665c2a0640f0cf34d32ca64c12dc84832f55df5507708aa673ea55a2409342a2",
+        "src/n2s/reverify.py": "8692e27fadac28a3a3b386b9e77f5197e25cd9f98a6bf0af5e9f8d49486aa340",
+        "src/n2s/extract.py": "39d047686fcf51be3490ab4fa4bccc337f6ae7e4942c28c5776f65f8a3bc532c",
+        "tests/round7/test_reverify_source_dialect.py": "512869db67b941914ba8c0ba0d10f520d5658dd1e8d42780ba727349a34a513b",
+        "tests/round7/test_hierarchy_annotation_semantics.py": "6e7728687d497234229e0f016e944647521fa4437e5edf09883ee10ced4b7b34"
+      },
+      "scope": "read_only_actual_delivered_hierarchy_shared_gate_no_generation_no_native_replay",
+      "source_context": {
+        "dialect": "spice",
+        "ground_aliases": true
+      },
+      "status": "passed",
+      "flat_device_count": 76,
+      "unchanged": true
+    },
+    {
+      "case": "cdb_lfa_non_overlapping_clock_generator",
+      "time_utc": "2026-11-04T21:49:09.078401+00:00",
+      "document": "/workspace/Netlist2Schematic/results/align_review_20261104/cases/cdb_lfa_non_overlapping_clock_generator/generated/pages/hierarchy.drawio",
+      "source": "/workspace/Netlist2Schematic/results/align_review_20261104/cases/cdb_lfa_non_overlapping_clock_generator/source/normalized.sp",
+      "metadata": "/workspace/Netlist2Schematic/results/align_review_20261104/cases/cdb_lfa_non_overlapping_clock_generator/source/prepared_metadata.original.json",
+      "document_sha256": "605fa50e9894df295f5e4839bd876ae87e9e1372a6e6d3e4fd0ccbc2d88a40db",
+      "source_sha256": "3d6f93275aeb502e596e95b2107078e9f2301da07028ac99210b46e02f777c3a",
+      "metadata_sha256": "0563fce6e0925e01b2336bbeda9199ca4083f8b98cd6fafbf23dd2076ee981eb",
+      "implementation_sha256": {
+        "src/n2s/hierarchy_render.py": "665c2a0640f0cf34d32ca64c12dc84832f55df5507708aa673ea55a2409342a2",
+        "src/n2s/reverify.py": "8692e27fadac28a3a3b386b9e77f5197e25cd9f98a6bf0af5e9f8d49486aa340",
+        "src/n2s/extract.py": "39d047686fcf51be3490ab4fa4bccc337f6ae7e4942c28c5776f65f8a3bc532c",
+        "tests/round7/test_reverify_source_dialect.py": "512869db67b941914ba8c0ba0d10f520d5658dd1e8d42780ba727349a34a513b",
+        "tests/round7/test_hierarchy_annotation_semantics.py": "6e7728687d497234229e0f016e944647521fa4437e5edf09883ee10ced4b7b34"
+      },
+      "scope": "read_only_actual_delivered_hierarchy_shared_gate_no_generation_no_native_replay",
+      "source_context": {
+        "dialect": "spice",
+        "ground_aliases": false
+      },
+      "status": "passed",
+      "flat_device_count": 28,
+      "unchanged": true
+    },
+    {
+      "case": "cdb_pm_charge_pump",
+      "time_utc": "2026-11-04T21:49:10.079015+00:00",
+      "document": "/workspace/n2s-cloud/continuation/charge-pump-source-hierarchy-pilot-03-annotation-01/pages/hierarchy.drawio",
+      "source": "/workspace/n2s-cloud/continuation/charge-pump-layout-inputs-01/prepared/prepared/cdb_pm_charge_pump.sp",
+      "metadata": "/workspace/n2s-cloud/continuation/charge-pump-source-hierarchy-pilot-03-annotation-01/REPORT.json",
+      "document_sha256": "16242136f57dadc2f387490bf1491d2710a548a63683ce4c2ee098b0782b5e14",
+      "source_sha256": "086c0bb8736eb7ae3180e22ae238938a8b1cb59ad9c406660e9377495dbac05d",
+      "metadata_sha256": "57764ce3c2ecf34d0b8739f9050545cef2020904ba5a8eb33a2ebaea882f50d1",
+      "implementation_sha256": {
+        "src/n2s/hierarchy_render.py": "665c2a0640f0cf34d32ca64c12dc84832f55df5507708aa673ea55a2409342a2",
+        "src/n2s/reverify.py": "8692e27fadac28a3a3b386b9e77f5197e25cd9f98a6bf0af5e9f8d49486aa340",
+        "src/n2s/extract.py": "39d047686fcf51be3490ab4fa4bccc337f6ae7e4942c28c5776f65f8a3bc532c",
+        "tests/round7/test_reverify_source_dialect.py": "512869db67b941914ba8c0ba0d10f520d5658dd1e8d42780ba727349a34a513b",
+        "tests/round7/test_hierarchy_annotation_semantics.py": "6e7728687d497234229e0f016e944647521fa4437e5edf09883ee10ced4b7b34"
+      },
+      "scope": "read_only_actual_delivered_hierarchy_shared_gate_no_generation_no_native_replay",
+      "source_context": {
+        "dialect": "spice",
+        "ground_aliases": false
+      },
+      "status": "passed",
+      "flat_device_count": 35,
+      "unchanged": true
+    }
+  ],
+  "limits": [
+    "19 controls use small real generated/saved drawings, no fake certificate values.",
+    "Four artifact replay uses already bound source metadata and exact saved files, no layout search/generation, source mutation or native rewriting.",
+    "SC32/SC76 annotation semantics remain not-applicable; existing structural/full attributes pass.",
+    "Clock28 top10/10 and CP top19/19 plus two child1/1 actually counted/checked.",
+    "Explicit test registry grants terminal schema only, no numerical model or foundry claim.",
+    "Same-family provisional assurance; broad Final07 runs independently under root freeze."
+  ],
+  "harness_corrections": {
+    "log": "focused-initial.log",
+    "note": "Initial harness used the wrong Report.netlist field and unsupported R2 title keyword; corrected to existing Report.renetlist API and legacy parser input. These four harness errors are not claimed as production defects."
+  }
+}

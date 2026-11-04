@@ -998,6 +998,183 @@ class PState:
                       self.edited, self.flat, self.fixed, self.conv)
 
 
+def _inferred_gate_side_evidence(ctx):
+    """Validate the current A099 layout evidence without changing source semantics."""
+    from n2s.cell_symbols import gate_pins
+    c = ctx.c
+    if c.interface.source != "inferred" or c.interface.ports:
+        return "requires_inferred_empty_interface"
+    r = getattr(ctx, "_r7_convergence_report", None)
+    if not isinstance(r, dict) or not all(r.get(k) is True for k in ("requested", "applied", "layout_only")):
+        return "missing_successful_inferred_evidence"
+    anchors = r.get("anchors", {})
+    ins, output = anchors.get("inputs_left_to_right", []), anchors.get("output")
+    if len(ins) != 2 or len(set(ins)) != 2 or output is None or output in ins:
+        return "invalid_anchor_set"
+    by = {d.name: d for d in c.devices}
+    for net in list(ins) + [output]:
+        actual = sorted((d.name, d.kind, role) for d in c.devices for role, n in d.pins.items() if n == net)
+        recorded = r.get("incidences", {}).get(net)
+        if not isinstance(recorded, list):
+            return "missing_anchor_incidences"
+        try:
+            recorded = sorted((x["device"], x["kind"], x["role"]) for x in recorded)
+        except (KeyError, TypeError):
+            return "invalid_anchor_incidences"
+        if actual != recorded:
+            return "stale_anchor_incidences"
+    outputs = anchors.get("output_devices", {})
+    if set(outputs) != {"pmos", "nmos"} or len(set(outputs.values())) != 2:
+        return "invalid_output_pair"
+    for kind, name in outputs.items():
+        d = by.get(name)
+        if d is None or d.kind != kind or d.pins.get("d") != output:
+            return "stale_output_pair"
+    active = [(d.name, role) for d in c.devices if d.kind != "cap"
+              for role, n in d.pins.items() if n == output]
+    if sorted(active) != sorted((name, "d") for name in outputs.values()):
+        return "invalid_output_incidences"
+    sink = r.get("sink")
+    sides = getattr(ctx, "_r7_converge_sink", None)
+    if sink not in ctx.h.units or not sides or len(sides) != 3:
+        return "missing_sink_evidence"
+    members = set(ctx.h.units[sink].devices)
+    if (set(sides[0]) != members or set(sides[1]) & set(sides[2]) or
+            not sides[1] or not sides[2] or not (set(sides[1]) | set(sides[2])) <= members or
+            any(ctx.h.stage_of.get(x) != sink for x in members | set(outputs.values()))):
+        return "inconsistent_sink_evidence"
+    for i, net in enumerate(ins):
+        reach, cone = r.get("reachability", {}).get(net), r.get("cones", {}).get(net)
+        if not isinstance(reach, list) or not isinstance(cone, list) or sink not in cone:
+            return "missing_reachability_or_cones"
+        if not set(reach) <= set(by) or not set(cone) <= set(ctx.h.stage_ids):
+            return "stale_reachability_or_cones"
+        if set(reach) & set(outputs.values()) != {outputs[("pmos", "nmos")[i]]}:
+            return "inconsistent_output_reachability"
+    gio = gate_pins(c)
+    from n2s.intent import _reads_drives
+    rd = {d.name: _reads_drives(d, gio) for d in c.devices}
+    readers, drivers = defaultdict(set), defaultdict(set)
+    for name, (reads, writes) in rd.items():
+        for n in reads:
+            readers[n].add(name)
+        for n in writes:
+            drivers[n].add(name)
+    rails = set(ctx.rm.supply) | set(ctx.rm.ground) | {"0"}
+    succ = defaultdict(set)
+    for net, writes in drivers.items():
+        if net in rails:
+            continue
+        for w in writes:
+            for reader in readers[net]:
+                ws, rs = ctx.h.stage_of.get(w), ctx.h.stage_of.get(reader)
+                if ws is not None and rs is not None and ws != rs:
+                    succ[ws].add(rs)
+    for net in ins:
+        reach, todo = set(readers[net]), list(readers[net])
+        while todo:
+            name = todo.pop()
+            for n in rd[name][1] - rails - {output}:
+                for reader in readers[n] - reach:
+                    reach.add(reader)
+                    todo.append(reader)
+        cone = {ctx.h.stage_of.get(name) for name in readers[net]} - {None}
+        todo = list(cone)
+        while todo:
+            stage = todo.pop()
+            for nxt in succ[stage] - cone:
+                cone.add(nxt)
+                todo.append(nxt)
+        if reach != set(r["reachability"][net]) or cone != set(r["cones"][net]):
+            return "stale_reachability_or_cones"
+    signature = (tuple(sorted((d.name, d.kind, str(getattr(d, "model", "")),
+                               tuple(sorted(d.pins.items())), tuple(getattr(d, "pin_names", ()) or ()))
+                              for d in c.devices)),
+                 tuple(sorted((g, tuple(i), tuple(o), tuple(rails)) for g, (i, o, rails) in gio.items())),
+                 tuple(sorted((d, stage) for d, stage in ctx.h.stage_of.items())))
+    return signature
+
+
+def arm_inferred_convergence_gate_side(ctx, *, enabled=True):
+    """Explicitly bind A100 to the current successful inferred A099 context.
+
+    Default/off callers create no metadata. Specs recheck the bound source/role/report evidence.
+    """
+    if not enabled:
+        return False
+    from copy import deepcopy
+    evidence = _inferred_gate_side_evidence(ctx)
+    report = {"requested": True, "effective": not isinstance(evidence, str),
+              "decline_reason": evidence if isinstance(evidence, str) else None, "gates": {}}
+    report["layout_only"] = True
+    ctx._r7_convergence_gate_side_report = report
+    ctx._r7_convergence_gate_side_arm = None
+    if isinstance(evidence, str):
+        return False
+    import hashlib
+    report["signature_sha256"] = hashlib.sha256(repr(evidence).encode()).hexdigest()
+    ctx._r7_convergence_gate_side_arm = (evidence, deepcopy(ctx._r7_convergence_report),
+                                        deepcopy(ctx._r7_converge_sink))
+    return True
+
+
+def _inferred_gate_side_active(ctx, a):
+    arm = getattr(ctx, "_r7_convergence_gate_side_arm", None)
+    if arm is None or getattr(a, "source", "") != "intent_converge":
+        return False
+    evidence = _inferred_gate_side_evidence(ctx)
+    report = ctx._r7_convergence_gate_side_report
+    if (isinstance(evidence, str) or evidence != arm[0] or ctx._r7_convergence_report != arm[1]
+            or ctx._r7_converge_sink != arm[2]):
+        report.update(effective=False, decline_reason="stale_inferred_evidence" +
+                      (":" + evidence if isinstance(evidence, str) else ""))
+        return False
+    return True
+
+
+def _inferred_sink_gate_order(ctx, g, gout, gio, devs, sink, mirrored):
+    """A/B world direction, converted once to the current leaf's local direction."""
+    report = ctx._r7_convergence_gate_side_report
+    record = {"gate": g, "applied": False, "decline_reason": None}
+    report["gates"][g] = record
+    def decline(reason):
+        record["decline_reason"] = reason
+        return None
+    net = ctx.by[g].pins.get(gout[0])
+    rails = set(ctx.rm.supply) | set(ctx.rm.ground) | {"0"}
+    if net is None or net in rails:
+        return decline("rail_or_missing_output")
+    readers = set()
+    incidences = []
+    for d in ctx.c.devices:
+        for role, n in d.pins.items():
+            if n != net:
+                continue
+            incidences.append({"device": d.name, "kind": d.kind, "role": role})
+            if d.name == g and role in gout:
+                continue
+            if ((d.kind in ("nmos", "pmos") and role == "g") or
+                    (d.name in gio and role in gio[d.name][0])):
+                readers.add(d.name)
+            else:
+                record["incidences"] = incidences
+                return decline("unsupported_output_incidence")
+    record.update(incidences=incidences, loads=sorted(readers, key=lambda x: ctx.rank[x]))
+    if not readers:
+        return decline("no_actual_readers")
+    if not readers <= set(devs):
+        return decline("external_reader")
+    side_a, side_b = set(sink[1]), set(sink[2])
+    side = "A" if {g} | readers <= side_a else "B" if {g} | readers <= side_b else None
+    if side is None:
+        return decline("mixed_or_absent_sink_side")
+    loads = tuple(record["loads"])
+    world = ((g,), loads) if side == "A" else (loads, (g,))
+    local = world[::-1] if mirrored else world
+    record.update(applied=True, side=side, world_order=world, local_order=local, mirrored=mirrored)
+    return local
+
+
 def block_leaf_specs(ctx, a, pairs, seed, cfg=None, free=(), conv=False):
     """{host block index: LeafSpec} for every non-satellite block of arrangement a (satellites merged into their host
     with a heavy precedence that keeps their side). free, conv: round 7 (cmp-place), see leaf_spec."""
@@ -1008,6 +1185,7 @@ def block_leaf_specs(ctx, a, pairs, seed, cfg=None, free=(), conv=False):
     # round 7 (flag converge): in the 'converge' arrangement the output stage's devices fed by the left path sit left
     # of those fed by the right path (n2s.intent.converging_paths)
     sink = getattr(ctx, "_r7_converge_sink", None) if getattr(a, "source", "") == "intent_converge" else None
+    gate_side_active = _inferred_gate_side_active(ctx, a)
     out = {}
     for b in a.blocks_in_band():
         devs = h.devices_of(a.partition[b])
@@ -1025,14 +1203,20 @@ def block_leaf_specs(ctx, a, pairs, seed, cfg=None, free=(), conv=False):
             # a gate glyph sits beside the devices it drives, on its input side (left in the leaf; a mirrored block
             # reflects it), never inside their column (a glyph between two stacked transistors blocks their wire)
             from n2s.cell_symbols import gate_pins
-            for g, (_, gout, _) in sorted(gate_pins(ctx.c).items()):
+            gio = gate_pins(ctx.c)
+            for g, (_, gout, _) in sorted(gio.items()):
                 if g not in devs:
                     continue
                 net = ctx.by[g].pins.get(gout[0])
                 loads = tuple(sorted((x for x in devs if x != g and (
                     (ctx.by[x].kind in ("nmos", "pmos") and ctx.by[x].pins.get("g") == net)
                     or (ctx.by[x].kind == "subckt" and net in ctx.by[x].pins.values()))), key=lambda d: ctx.rank[d]))
-                if loads:
+                amended = None
+                if gate_side_active and g in sink[0]:
+                    amended = _inferred_sink_gate_order(ctx, g, gout, gio, devs, sink, b in a.mirror)
+                if amended is not None:
+                    prec.append(amended)
+                elif loads:
                     prec.append(((g,), loads))
         out[b] = leaf_spec(ctx, devs, pairs, seed, a.col_mode, prec=tuple(prec), cfg=cfg, free=free, conv=conv)
     return out

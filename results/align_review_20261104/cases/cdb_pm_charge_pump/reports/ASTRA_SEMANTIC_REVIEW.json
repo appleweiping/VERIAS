@@ -1,0 +1,234 @@
+{
+  "schema": "n2s.astra.semantic-layout-review.v1",
+  "date": "2026-11-04",
+  "case_id": "cdb_pm_charge_pump",
+  "reviewer": "Astra direction_design",
+  "review_independence": "same-family/provisional; not cross-family acceptance",
+  "review_method": "Read actual root/official/four child PNGs, A100/A101 designs, source and saved/native/annotation/replay receipts. No new search, generation, tests, source or production edits.",
+  "layout_verdict": "accepted_for_structural_supplement_with_disclosed_layout_residuals_and_detail_pages",
+  "must_fix_producer_layout_findings": [],
+  "observed": [
+    "PU and PD paths occupy coherent separate halves and converge at VCTL.",
+    "I10 NOR is right of M9 and faces its actual leftward load.",
+    "VPULSED is visible on the short I10-to-M9 wire and separated from the crossing VCTL wire.",
+    "No new functional interleaving, clipped device text, blank child page or concealed child circuitry observed.",
+    "Four actual child instance pages remain present; the two inverter pages have identical rendered pixels but distinct instance identities."
+  ],
+  "disclosed_residuals": [
+    "M2/M3 and M12/M13 are not adjacent as in the official reference; their full mirror wires remain traceable inside their respective half.",
+    "The root is wide; the reduced three-column overview is not sufficient to read all parameters.",
+    "Fifteen root wire crossings remain; zero visibility defects is not zero crossings or universal correctness.",
+    "This is a functional-layout review, not an exact-pixel match or a proof of every official named pin."
+  ],
+  "presentation_requirements": [
+    "Keep a complete root overview with the official reference and source context.",
+    "Provide separate full-width PU and PD detail pages from the same actual saved geometry, each retaining both endpoints and the whole wire of its mirror pair.",
+    "PU detail includes I1/I0, M2/M3, its phase-feedback branches, C1/C4 and the central output connection; PD includes I11/I10, M12/M13, its phase-feedback branches, C3/C5 and the central output connection.",
+    "Overlap the detail views around VCTL/C0 and the output devices, retain labels and parameters, and clearly mark them as crops of the overview.",
+    "Do not reassemble, relocate, redraw or trim away mirror wires to imply official adjacency; review the final PDF at its normal display size.",
+    "Keep all four source-instance child pages with parent-instance identity and parameter legends."
+  ],
+  "artifact_report_evidence": {
+    "source_composition": {
+      "status": "passed",
+      "pins_status": "passed",
+      "attributes_status": "passed",
+      "policy": "named device identities; every ordered pin role and complete canonical electrical attributes; no terminal permutation",
+      "devices_compared": 35,
+      "pins_compared": 130,
+      "issues": []
+    },
+    "saved_hierarchy_verified": true,
+    "saved_hierarchy_visible_full": true,
+    "native_verified": true,
+    "native_pin_fidelity": {
+      "status": "passed",
+      "pins_status": "passed",
+      "attributes_status": "passed",
+      "policy": "named device identities; every ordered pin role and complete canonical electrical attributes; no terminal permutation",
+      "devices_compared": 35,
+      "pins_compared": 130,
+      "issues": []
+    },
+    "native_source_interface": {
+      "status": "not_declared",
+      "expected": null,
+      "actual": []
+    },
+    "native_inferred_boundary": "passed",
+    "page_visibility": {
+      "top": {
+        "visible_full": true,
+        "visual_severe": 0,
+        "visual_warnings": 0
+      },
+      "cell_ad8d740fc55979cd69d3": {
+        "visible_full": true,
+        "visual_severe": 0,
+        "visual_warnings": 0
+      },
+      "cell_a629afb4bdb8d5654e38": {
+        "visible_full": true,
+        "visual_severe": 0,
+        "visual_warnings": 0
+      },
+      "cell_478fef442344244af9d4": {
+        "visible_full": true,
+        "visual_severe": 0,
+        "visual_warnings": 0
+      },
+      "cell_f2d5d97317c6707ea024": {
+        "visible_full": true,
+        "visual_severe": 0,
+        "visual_warnings": 0
+      }
+    },
+    "root_metrics": {
+      "X": 15,
+      "Lw": 0,
+      "B": 51,
+      "WL": 19550.0
+    },
+    "annotation_fallback": {
+      "requested": "thirds",
+      "legacy_result": {
+        "placed": {
+          "net036": "netname_0",
+          "net8": "netname_1",
+          "PU": "netname_2",
+          "VSTEPD": "netname_3",
+          "PDB": "netname_4",
+          "net027": "netname_5",
+          "net058": "netname_6",
+          "PD": "netname_7",
+          "PUB": "netname_8",
+          "VSTEPU": "netname_9",
+          "VCTL": "netname_10",
+          "net026": "netname_11",
+          "net043": "netname_12",
+          "net044": "netname_13",
+          "net21": "netname_14",
+          "net22": "netname_15",
+          "net27": "netname_16",
+          "VPULSEU": "netname_18"
+        },
+        "unplaced": [
+          "VPULSED"
+        ],
+        "skipped_named": 2
+      },
+      "attempted": [
+        "VPULSED"
+      ],
+      "placed": {
+        "VPULSED": {
+          "net": "VPULSED",
+          "segment": [
+            [
+              1610.0,
+              510.0
+            ],
+            [
+              1520.0,
+              510.0
+            ]
+          ],
+          "fraction": 0.3333333333333333,
+          "side": "above",
+          "bbox": [
+            1558,
+            495,
+            1602,
+            507
+          ],
+          "accepted": true,
+          "cell_id": "netname_17"
+        }
+      },
+      "still_unplaced": [],
+      "attempts": [
+        {
+          "net": "VPULSED",
+          "segment": [
+            [
+              1610.0,
+              510.0
+            ],
+            [
+              1520.0,
+              510.0
+            ]
+          ],
+          "fraction": 0.3333333333333333,
+          "side": "above",
+          "bbox": [
+            1558,
+            495,
+            1602,
+            507
+          ],
+          "accepted": true
+        }
+      ]
+    },
+    "new_root_searches": 0,
+    "root_historical_budget": {
+      "target": 1,
+      "attempts": 1,
+      "unique": 1,
+      "max_attempts": 64,
+      "max_seconds": 180
+    },
+    "completed_child_count": 4
+  },
+  "remaining_delivery_gates": [
+    "Attach the separate current A102 exact source-invocation-letter and physical-endpoint/native review; this pixel review cannot substitute for those gates.",
+    "Create and review endpoint-complete detail pages in the final deck."
+  ],
+  "claims_boundary": [
+    "Strict47/8 remains unchanged; this is the separately named official-image/MockPDK-supported structural profile.",
+    "No original numerical-model, capacitance-value, foundry-signoff, all55-layout or universal zero-defect claim."
+  ],
+  "artifacts": [
+    {
+      "path": "/workspace/n2s-cloud/continuation/charge-pump-source-hierarchy-pilot-03-annotation-01/pages/hierarchy.drawio",
+      "sha256": "16242136f57dadc2f387490bf1491d2710a548a63683ce4c2ee098b0782b5e14"
+    },
+    {
+      "path": "/workspace/n2s-cloud/continuation/charge-pump-source-hierarchy-pilot-03-annotation-01/pages/top.png",
+      "sha256": "87e3ea706bcfb3bcec2c97ec9d766e0f54c04f1988153fa60907dbd53ec4e28b"
+    },
+    {
+      "path": "/workspace/n2s-cloud/continuation/charge-pump-source-hierarchy-pilot-03-annotation-01/REPORT.json",
+      "sha256": "57764ce3c2ecf34d0b8739f9050545cef2020904ba5a8eb33a2ebaea882f50d1"
+    },
+    {
+      "path": "/workspace/n2s-cloud/continuation/charge-pump-source-hierarchy-pilot-03-annotation-01/REPLAY_BINDING.json",
+      "sha256": "462552a2c191144914b6ef854ba504aa9cc942f3dbf8f54f963243371281d072"
+    },
+    {
+      "path": "/workspace/n2s-cloud/continuation/charge-pump-source-hierarchy-pilot-03-annotation-01/PIXEL_REVIEW.json",
+      "sha256": "8078bb16a9860677cf261a54e39b52aa074ce0dd3c7ada0dad7c50d581069094"
+    },
+    {
+      "path": "/workspace/Netlist2Schematic/data/align_pairs/cdb_pm_charge_pump/Schematic.PNG",
+      "sha256": "b0f0abbfc19e65e0c20e51d62ce5aa04199f2b710513aff2a1866fbd8d00e132"
+    },
+    {
+      "path": "/workspace/n2s-cloud/continuation/charge-pump-source-hierarchy-pilot-03-annotation-01/pages/cell_478fef442344244af9d4.png",
+      "sha256": "f6b346d8836e8273f77ccd72b122fb6deb4caa1ce2eeca4cb5359297da98214e"
+    },
+    {
+      "path": "/workspace/n2s-cloud/continuation/charge-pump-source-hierarchy-pilot-03-annotation-01/pages/cell_a629afb4bdb8d5654e38.png",
+      "sha256": "f6b346d8836e8273f77ccd72b122fb6deb4caa1ce2eeca4cb5359297da98214e"
+    },
+    {
+      "path": "/workspace/n2s-cloud/continuation/charge-pump-source-hierarchy-pilot-03-annotation-01/pages/cell_ad8d740fc55979cd69d3.png",
+      "sha256": "2afb75ee5aeeddcbba87440d996df5e1e607b14092508241474f63ba978426de"
+    },
+    {
+      "path": "/workspace/n2s-cloud/continuation/charge-pump-source-hierarchy-pilot-03-annotation-01/pages/cell_f2d5d97317c6707ea024.png",
+      "sha256": "328f3738d538e693c963193c224951cbed086d23c5a53f6f4013eaa38ae535d4"
+    }
+  ]
+}

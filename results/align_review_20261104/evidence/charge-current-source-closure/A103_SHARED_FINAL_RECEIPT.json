@@ -1,0 +1,101 @@
+{
+  "status": "passed",
+  "scope": "A103 shared hierarchy actual saved annotation semantics, 25 portable actual controls and read-only exact delivered SC32/SC76/clock28 replays",
+  "test_file": "/workspace/Netlist2Schematic/tests/round7/test_hierarchy_annotation_semantics.py",
+  "test_sha256": "5deec9e51a79b7540a5d5fd0694b664bf3df1f3fb9afd2b3b929387910e11e9b",
+  "implementation_sha256": "665c2a0640f0cf34d32ca64c12dc84832f55df5507708aa673ea55a2409342a2",
+  "focused_final": {
+    "passed": 25,
+    "failed": 0,
+    "elapsed_seconds": 5.53,
+    "log": "focused-final.log",
+    "exit_code": 0
+  },
+  "initial_failure_preserved": {
+    "passed": 23,
+    "failed": 2,
+    "fault": "actual typed annotation mxGeometry width=0 incorrectly passed",
+    "log": "focused-initial.log",
+    "test_assertions_unchanged": true,
+    "implementation_before_geometry_sha256": "51d26ccf8dec6296a91948f1c08226e7127f3beb0c334b2314200a1fa2f799a5"
+  },
+  "exact_charge_pump_fixture_sha256": "16242136f57dadc2f387490bf1491d2710a548a63683ce4c2ee098b0782b5e14",
+  "replay_cases": [
+    {
+      "case": "ex_switched_capacitor_filter",
+      "time_utc": "2026-11-04T21:33:23.905841+00:00",
+      "document": "/workspace/Netlist2Schematic/results/align_review_20261104/cases/ex_switched_capacitor_filter/generated/pages/hierarchy.drawio",
+      "source": "/workspace/Netlist2Schematic/results/align_review_20261104/cases/ex_switched_capacitor_filter/source/normalized.sp",
+      "metadata": "/workspace/Netlist2Schematic/results/align_review_20261104/cases/ex_switched_capacitor_filter/source/prepared_metadata.original.json",
+      "document_sha256": "655b2ac76baad8c600921f0885699da729770370b201ee9f56789f2c472bb34a",
+      "source_sha256": "0dd9794c9cb9cae628a3299842da7e34175e975d50742b0493e5626c382f719d",
+      "metadata_sha256": "256a9f17a122e4b2e01a813b4c0606edd3ad5f93ea75955ca975e32f9a995ceb",
+      "implementation_sha256": {
+        "src/n2s/hierarchy_render.py": "665c2a0640f0cf34d32ca64c12dc84832f55df5507708aa673ea55a2409342a2",
+        "src/n2s/reverify.py": "e7f51b557ad31577bab1ed373892453d435febd3aece6a3b164bb8f952ed95c4",
+        "tests/round7/test_hierarchy_annotation_semantics.py": "5deec9e51a79b7540a5d5fd0694b664bf3df1f3fb9afd2b3b929387910e11e9b"
+      },
+      "scope": "read_only_actual_delivered_hierarchy_shared_gate_no_generation_no_native_replay",
+      "source_context": {
+        "dialect": "spice",
+        "ground_aliases": true
+      },
+      "status": "passed",
+      "flat_device_count": 32,
+      "unchanged": true
+    },
+    {
+      "case": "cdb_lfa_switched_capacitor_filter",
+      "time_utc": "2026-11-04T21:33:24.337546+00:00",
+      "document": "/workspace/Netlist2Schematic/results/align_review_20261104/cases/cdb_lfa_switched_capacitor_filter/generated/pages/hierarchy.drawio",
+      "source": "/workspace/Netlist2Schematic/results/align_review_20261104/cases/cdb_lfa_switched_capacitor_filter/source/normalized.sp",
+      "metadata": "/workspace/Netlist2Schematic/results/align_review_20261104/cases/cdb_lfa_switched_capacitor_filter/source/prepared_metadata.original.json",
+      "document_sha256": "80564d2781311ea7c09bd71db5dfd6545ad6a766df9409853f8862000313ac71",
+      "source_sha256": "a33015304fc5e464030fb4a571af45edf621839dc79ee375c2e6c618112a0877",
+      "metadata_sha256": "430af70867e66666ab620dd67ed941e00895e81b9955a7dd452fd4553aabfeac",
+      "implementation_sha256": {
+        "src/n2s/hierarchy_render.py": "665c2a0640f0cf34d32ca64c12dc84832f55df5507708aa673ea55a2409342a2",
+        "src/n2s/reverify.py": "e7f51b557ad31577bab1ed373892453d435febd3aece6a3b164bb8f952ed95c4",
+        "tests/round7/test_hierarchy_annotation_semantics.py": "5deec9e51a79b7540a5d5fd0694b664bf3df1f3fb9afd2b3b929387910e11e9b"
+      },
+      "scope": "read_only_actual_delivered_hierarchy_shared_gate_no_generation_no_native_replay",
+      "source_context": {
+        "dialect": "spice",
+        "ground_aliases": true
+      },
+      "status": "passed",
+      "flat_device_count": 76,
+      "unchanged": true
+    },
+    {
+      "case": "cdb_lfa_non_overlapping_clock_generator",
+      "time_utc": "2026-11-04T21:33:26.406998+00:00",
+      "document": "/workspace/Netlist2Schematic/results/align_review_20261104/cases/cdb_lfa_non_overlapping_clock_generator/generated/pages/hierarchy.drawio",
+      "source": "/workspace/Netlist2Schematic/results/align_review_20261104/cases/cdb_lfa_non_overlapping_clock_generator/source/normalized.sp",
+      "metadata": "/workspace/Netlist2Schematic/results/align_review_20261104/cases/cdb_lfa_non_overlapping_clock_generator/source/prepared_metadata.original.json",
+      "document_sha256": "605fa50e9894df295f5e4839bd876ae87e9e1372a6e6d3e4fd0ccbc2d88a40db",
+      "source_sha256": "3d6f93275aeb502e596e95b2107078e9f2301da07028ac99210b46e02f777c3a",
+      "metadata_sha256": "0563fce6e0925e01b2336bbeda9199ca4083f8b98cd6fafbf23dd2076ee981eb",
+      "implementation_sha256": {
+        "src/n2s/hierarchy_render.py": "665c2a0640f0cf34d32ca64c12dc84832f55df5507708aa673ea55a2409342a2",
+        "src/n2s/reverify.py": "e7f51b557ad31577bab1ed373892453d435febd3aece6a3b164bb8f952ed95c4",
+        "tests/round7/test_hierarchy_annotation_semantics.py": "5deec9e51a79b7540a5d5fd0694b664bf3df1f3fb9afd2b3b929387910e11e9b"
+      },
+      "scope": "read_only_actual_delivered_hierarchy_shared_gate_no_generation_no_native_replay",
+      "source_context": {
+        "dialect": "spice",
+        "ground_aliases": false
+      },
+      "status": "passed",
+      "flat_device_count": 28,
+      "unchanged": true
+    }
+  ],
+  "limits": [
+    "No new layout generation/search in old artifact replays.",
+    "SC32 and SC76 have zero typed net annotations, so this semantic axis is not applicable; existing structural gates passed.",
+    "Clock28 top has 10 actual typed annotations, all counted and checked; other ten pages are not applicable.",
+    "Actual native composition is covered separately by owner/F1; this replay changes no native artifacts.",
+    "Same-family provisional assurance; no universal or original-PDK numerical claim."
+  ]
+}

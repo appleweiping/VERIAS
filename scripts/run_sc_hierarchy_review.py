@@ -55,12 +55,12 @@ def add_bulk_disclosure(schematic):
     return rows
 
 
-def annotate_gate_output_names(schematic, schema):
+def annotate_gate_output_names(schematic, schema, *, all_nodes=False, position_fallback=None):
     """Existing annotation placement on actual gate-output wires, no new pins."""
     from n2s.cell_symbols import gate_pins
     from n2s.config import profile
     from n2s.extract import extract
-    from n2s.net_annotations import annotate_net_names
+    from n2s.net_annotations import annotate_net_names, named_nets
     actual, _ = extract(schematic, cfg=profile("r3"), ir="canon")
     by_name = {d.name: d for d in actual.devices}
     nets = set()
@@ -68,9 +68,35 @@ def annotate_gate_output_names(schematic, schema):
         if name not in by_name or any(role not in by_name[name].pins for role in outputs):
             raise ValueError(f"{name}: actual saved gate output role unavailable")
         nets.update(by_name[name].pins[role] for role in outputs)
-    result = annotate_net_names(schematic, nets=nets)
-    return dict(result, requested_output_nets=sorted(nets),
-                policy="all recognized gate actual output nets; role schema only; no incidence/port backfill")
+    shown = named_nets(schematic) if all_nodes else set()
+    annotation_options = {} if position_fallback is None else {"position_fallback": position_fallback}
+    result = annotate_net_names(schematic, nets=None if all_nodes else nets, **annotation_options)
+    report = dict(result, requested_output_nets=sorted(nets),
+                  policy="all recognized gate actual output nets; role schema only; no incidence/port backfill")
+    if all_nodes:
+        from n2s.spice.numbers import CASE_SENSITIVE
+        fold = str if schema.dialect in CASE_SENSITIVE else str.lower
+        named = {fold(str(n)) for n in shown | set(result["placed"])}
+        missing = sorted(n for n in nets if fold(str(n)) not in named)
+        report.update(policy="all actual wired node names including gate outputs; no source connection or port backfill",
+                      missing_gate_output_names=missing, all_gate_outputs_named=not missing)
+    return report
+
+
+def root_placement(ctx, cfg, *, generic_root_r7=False):
+    """Keep template defaults; optionally admit the existing R7 search path."""
+    from n2s.sc_template import placement
+    from n2s.sc_context_template import place_sc_context
+    from n2s.logic_template import placement as logic_placement
+    for name, make in (("SC", lambda: placement(ctx)),
+                       ("SC_CONTEXT", lambda: place_sc_context(ctx, cfg=cfg)),
+                       ("logic_loop", lambda: logic_placement(ctx, loops=True))):
+        pl = make()
+        if pl is not None:
+            return pl, name
+    if generic_root_r7:
+        return None, "generic_R7"
+    raise ValueError("no existing source-connectivity SC/logic-loop template covers actual root")
 
 
 def audit_saved_mutations(design, document, native_top, out):
@@ -326,7 +352,9 @@ def audit_logic_mutations(design, document, native_top, out):
     return result
 
 
-def run(manifest, out, page_seconds=180, case_id="ex_switched_capacitor_filter", max_pages=12):
+def run(manifest, out, page_seconds=180, case_id="ex_switched_capacitor_filter", max_pages=12,
+        *, generic_root_r7=False, bulk4=False, infer_undeclared_convergence=False,
+        convergence_sink_gate_side=False, annotation_position_fallback=None):
     from n2s.align_inputs import load_prepared, registry_for, source_parse_context, source_parse_policy
     from n2s.config import profile
     from n2s.design_hierarchy import parse_design
@@ -334,8 +362,7 @@ def run(manifest, out, page_seconds=180, case_id="ex_switched_capacitor_filter",
     from n2s.hierarchy_render import (HierarchyBundle, HierarchyPage, _page_circuit,
                                       _evaluate_page, page_key, page_svg, verify_hierarchy_drawio)
     from n2s.eda.hierarchy_xschem import write_hierarchy_bundle, verify_native_hierarchy
-    from n2s.sc_template import phase_label_nets, placement
-    from n2s.logic_template import placement as logic_placement
+    from n2s.sc_template import phase_label_nets
     from probe.m3.designer_search import run_designer_method, selection_policy, review_fallback_penalty
     from probe.m3.drawing import draw, measure
     from probe.m3.unique_search import UniqueBudget
@@ -350,9 +377,19 @@ def run(manifest, out, page_seconds=180, case_id="ex_switched_capacitor_filter",
               "scope": "explicit source hierarchy; no numerical or original-PDK claim",
               "flat_campaign_modified": False, "generation_reference_images": [],
               "max_pages": max_pages,
+              "generic_root_r7_opt_in": generic_root_r7, "bulk4_opt_in": bulk4,
+              "infer_undeclared_convergence_opt_in": infer_undeclared_convergence,
               "requested_per_page_budget": {"target": 1, "max_attempts": 64, "max_seconds": page_seconds},
               "selection_policy": selection_policy("review_wired"), "pages": []}
+    if convergence_sink_gate_side:
+        report["convergence_sink_gate_side_opt_in"] = True
+    if annotation_position_fallback is not None:
+        report["annotation_position_fallback_opt_in"] = annotation_position_fallback
     try:
+        if annotation_position_fallback not in (None, "thirds"):
+            raise ValueError("unknown annotation-position-fallback")
+        if convergence_sink_gate_side and not (generic_root_r7 and infer_undeclared_convergence):
+            raise ValueError("convergence-sink-gate-side requires generic-root-r7 and infer-undeclared-convergence")
         meta = next(r for r in json.loads(Path(manifest).read_text())["pairs"] if r["id"] == case_id)
         if meta["input_status"] != "parsed":
             raise ValueError("hierarchy pilot requires an admitted strict source")
@@ -360,6 +397,12 @@ def run(manifest, out, page_seconds=180, case_id="ex_switched_capacitor_filter",
         (out / "strict_source.sp").write_text(source_text)
         report["source_preparation"] = meta
         report["source_parse_policy"] = source_parse_policy(meta)
+        if meta.get("preparation_profile") == "align_charge_pump_official_schema_v1":
+            report["source_interpretation_scope"] = {
+                "strict_source_status": meta.get("strict_source_input_status"),
+                "hvt_mos": "explicitly adopted pinned official MockPDK D/G/S/B schema",
+                "mim_capacitors": "image-adjudicated source positions p/n; no numerical value or electrode/polarity claim",
+            }
         report["normalized_source_sha256"] = hashlib.sha256(source_text.encode()).hexdigest()
         design = parse_design(source_text, meta["id"], top=meta["top"], title=False,
                               registry=registry_for(meta), **source_parse_context(meta))
@@ -380,17 +423,36 @@ def run(manifest, out, page_seconds=180, case_id="ex_switched_capacitor_filter",
             ctx, pcfg, intent, options = build_arm({"id": key, "circuit": c, "source": "strict_source_hierarchy"},
                                                   "rules+r5+r7", 0)
             pcfg = replace(pcfg, tree_heuristic="tree_l1")
+            if bulk4:
+                pcfg = replace(pcfg, bulk4=True, body_final=False)
             if not path:
-                pl = placement(ctx)
-                template = "SC"
-                if pl is None:
-                    from n2s.sc_context_template import place_sc_context
-                    pl, template = place_sc_context(ctx, cfg=pcfg), "SC_CONTEXT"
-                if pl is None:
-                    pl, template = logic_placement(ctx, loops=True), "logic_loop"
-                if pl is None:
-                    raise ValueError("no existing source-connectivity SC/logic-loop template covers actual root")
+                pl, template = root_placement(ctx, pcfg, generic_root_r7=generic_root_r7)
                 report["root_template"] = template
+                if infer_undeclared_convergence:
+                    from copy import deepcopy
+                    from n2s.intent import converging_paths
+                    if template != "generic_R7":
+                        report["root_convergence"] = {"requested": True, "applied": False,
+                                                      "decline_reason": "existing_root_template_selected"}
+                    else:
+                        source_before = deepcopy(c)
+                        applied = converging_paths(ctx, intent, set(ctx.rm.supply) | set(ctx.rm.ground),
+                                                   infer_undeclared=True)
+                        if c != source_before:
+                            raise ValueError("layout-only convergence changed actual source Circuit/interface")
+                        report["root_convergence"] = dict(deepcopy(ctx._r7_convergence_report),
+                                                          source_circuit_unchanged=True)
+                        options["initial_proposal_order"] = "converge_first" if applied else "legacy"
+                        if convergence_sink_gate_side and applied:
+                            from probe.m3.place import arm_inferred_convergence_gate_side
+                            arm_inferred_convergence_gate_side(ctx, enabled=True)
+                            if c != source_before:
+                                raise ValueError("sink gate-side amendment changed actual source Circuit/interface")
+                if convergence_sink_gate_side and not hasattr(ctx, "_r7_convergence_gate_side_report"):
+                    report["root_convergence_gate_side"] = {
+                        "requested": True, "effective": False,
+                        "decline_reason": "current_inferred_convergence_not_applied"}
+            if not path and template != "generic_R7":
                 labels = (phase_label_nets(c) if template == "SC_CONTEXT" else frozenset(intent.label_nets) |
                           (phase_label_nets(c) if template == "SC" else frozenset()))
                 ctx._draw_deadline = time.perf_counter() + page_seconds
@@ -406,16 +468,37 @@ def run(manifest, out, page_seconds=180, case_id="ex_switched_capacitor_filter",
             else:
                 row = run_designer_method(ctx, pcfg, intent,
                         budget=UniqueBudget(target=1, max_attempts=64, max_seconds=page_seconds),
-                        selection="review_wired", tag="hierarchy_child_R7", **{k: v for k, v in options.items() if k != "selection"})
+                        selection="review_wired", tag="hierarchy_child_R7" if path else "hierarchy_root_R7",
+                        **{k: v for k, v in options.items() if k != "selection"})
+                if not path and convergence_sink_gate_side and hasattr(ctx, "_r7_convergence_gate_side_report"):
+                    report["root_convergence_gate_side"] = deepcopy(ctx._r7_convergence_gate_side_report)
                 row, _ = persist_selection(row, page_out)
                 text = (page_out / "selected.drawio").read_text()
                 metrics = row["final_artifact_metrics"]
                 record = row
+            if generic_root_r7 or bulk4:
+                dump(page_out / "selection.json", dict(record, page=key, path=list(path),
+                     requested_budget=report["requested_per_page_budget"],
+                     effective_rendering={"bulk4": pcfg.bulk4, "body_final": pcfg.body_final},
+                     selected_sha256=hashlib.sha256(text.encode()).hexdigest()))
             # Consume exactly the selected saved bytes, never route them again.
             saved = read_drawio(text, c.name, scene=True)
             record["bulk_disclosure"] = add_bulk_disclosure(saved)
             if not path and report["root_template"] == "logic_loop":
                 record["gate_output_annotations"] = annotate_gate_output_names(saved, c)
+            if report["root_template"] == "generic_R7":
+                record["node_annotations"] = annotate_gate_output_names(saved, c, all_nodes=True,
+                                                    position_fallback=annotation_position_fallback)
+                if not record["node_annotations"]["all_gate_outputs_named"]:
+                    raise ValueError(f"{key}: actual gate-output names could not be placed")
+            if bulk4:
+                wanted = {d.name for d in c.devices if d.kind in ("nmos", "pmos")}
+                observed = {i.dev for i in saved.insts.values() if i.role == "device" and
+                            "b" in i.sym.pins and (i.pin_map or {}).get("b", "b") == "b"}
+                record["physical_bulk_inventory"] = {"source_instances": sorted(wanted),
+                                                      "physical_b_instances": sorted(wanted & observed)}
+                if not wanted <= observed:
+                    raise ValueError(f"{key}: bulk4 lost actual MOS B endpoints")
             certificate = _evaluate_page(c, saved, cfg)
             record.update(page=key, path=list(path), seconds=time.perf_counter() - t0,
                           selection_policy=selection_policy("review_wired"), certificate=certificate,
@@ -428,6 +511,8 @@ def run(manifest, out, page_seconds=180, case_id="ex_switched_capacitor_filter",
                                       {name: page_key(p) for name, p in view.visible_instances.items()}, certificate)
             if not certificate["verified"]:
                 raise ValueError(f"{key}: selected saved page failed electrical contract")
+            if report["root_template"] == "generic_R7" and not certificate["visible_full"]:
+                raise ValueError(f"{key}: actual generic-root hierarchy page failed visibility contract")
             if review_fallback_penalty(metrics):
                 raise ValueError(f"{key}: no wired representation within bounded effort; retain failure")
         bundle = HierarchyBundle(design, pages)
@@ -441,6 +526,16 @@ def run(manifest, out, page_seconds=180, case_id="ex_switched_capacitor_filter",
                                                "issues": annotation_errors}
             if not rv.verified or annotation_errors:
                 raise ValueError("actual saved gate-output annotations failed reverify")
+        if report["root_template"] == "generic_R7":
+            from n2s.reverify import reverify
+            checks = {}
+            for key, page in pages.items():
+                rv = reverify(out / "pages" / (key + ".drawio"), source=page.circuit)
+                checks[key] = {"verified": rv.verified, "lint": rv.lint.get("net_annotations"),
+                               "issues": [{"code": i.code, "detail": i.detail} for i in rv.issues]}
+                if not rv.verified:
+                    raise ValueError(f"{key}: actual saved node annotations failed reverify")
+            report["net_annotation_check"] = checks
         for page in pages.values():
             svg = out / "pages" / (page.key + ".svg")
             svg.write_text(page_svg(page))
@@ -457,7 +552,10 @@ def run(manifest, out, page_seconds=180, case_id="ex_switched_capacitor_filter",
         report["native"] = native_report
         report["status"] = "strict_structure_passed_layout_review_pending" if native_report["verified"] else "failed"
         if native_report["verified"]:
-            if report["root_template"] == "SC_CONTEXT":
+            if report["root_template"] == "generic_R7":
+                report["mutations"] = {"status": "separate_supplemental_hierarchy_saved_native_audit_pending",
+                                       "profile": meta.get("preparation_profile")}
+            elif report["root_template"] == "SC_CONTEXT":
                 report["mutations"] = {"status": "separate_SC_context_saved_file_audit_pending"}
             else:
                 audit = audit_saved_mutations if report["root_template"] == "SC" else audit_logic_mutations
@@ -481,12 +579,29 @@ def main(argv=None):
     p.add_argument("--page-seconds", type=float, default=180)
     p.add_argument("--id", default="ex_switched_capacitor_filter", help="selected admitted source record")
     p.add_argument("--max-pages", type=int, default=12, help="explicit instance-page cap; at most 14 in these pilots")
+    p.add_argument("--generic-root-r7", action="store_true",
+                   help="opt in to existing one-candidate R7 root search only if no root template applies")
+    p.add_argument("--bulk4", action="store_true", help="require physical B endpoints for every MOS on every page")
+    p.add_argument("--infer-undeclared-convergence", action="store_true",
+                   help="layout-only source anchors for an opt-in generic root; source formals remain unchanged")
+    p.add_argument("--convergence-sink-gate-side", action="store_true",
+                   help="opt in to guarded sink gate ordering after current undeclared convergence inference")
+    p.add_argument("--annotation-position-fallback", choices=("thirds",),
+                   help="explicit finite retry for unplaced net annotations after the complete legacy pass")
     args = p.parse_args(argv)
     if not 0 < args.page_seconds <= 180:
         p.error("page-seconds must be positive and at most 180 for this pilot")
     if not 2 <= args.max_pages <= 14:
         p.error("max-pages must be between 2 and 14")
-    report = run(args.manifest, args.out, args.page_seconds, args.id, args.max_pages)
+    if args.infer_undeclared_convergence and not args.generic_root_r7:
+        p.error("infer-undeclared-convergence requires generic-root-r7")
+    if args.convergence_sink_gate_side and not (args.generic_root_r7 and args.infer_undeclared_convergence):
+        p.error("convergence-sink-gate-side requires generic-root-r7 and infer-undeclared-convergence")
+    report = run(args.manifest, args.out, args.page_seconds, args.id, args.max_pages,
+                 generic_root_r7=args.generic_root_r7, bulk4=args.bulk4,
+                 infer_undeclared_convergence=args.infer_undeclared_convergence,
+                 convergence_sink_gate_side=args.convergence_sink_gate_side,
+                 annotation_position_fallback=args.annotation_position_fallback)
     return 0 if report["status"] == "strict_structure_passed_layout_review_pending" else 1
 
 

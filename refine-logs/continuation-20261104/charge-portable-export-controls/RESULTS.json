@@ -1,0 +1,97 @@
+{
+  "scope": "Exact cache-free regular-file package copy; actual staged Git-export inclusion is root preflight",
+  "original_package_unchanged": true,
+  "package": "/workspace/n2s-cloud/continuation/root-staged-charge-checkpoint-01/export/results/charge_pump_review_20261104",
+  "manifest_sha256": "fa88caf3cf080d0029fecfcad1947066a08fe67f2671ff117b77edb814dc9f47",
+  "cases": [
+    {
+      "case": "clean_export",
+      "command": [
+        "/workspace/Netlist2Schematic/.venv/bin/python",
+        "-B",
+        "/workspace/n2s-cloud/continuation/root-charge-portable-export-controls-01/cache-free-export/verify_package.py"
+      ],
+      "returncode": 0,
+      "expected_success": true,
+      "expected_error": null
+    },
+    {
+      "case": "benign_cache",
+      "command": [
+        "/workspace/Netlist2Schematic/.venv/bin/python",
+        "-B",
+        "/workspace/n2s-cloud/continuation/root-charge-portable-export-controls-01/cache-free-export/verify_package.py"
+      ],
+      "returncode": 0,
+      "expected_success": true,
+      "expected_error": null
+    },
+    {
+      "case": "unlisted_evidence",
+      "command": [
+        "/workspace/Netlist2Schematic/.venv/bin/python",
+        "-B",
+        "/workspace/n2s-cloud/continuation/root-charge-portable-export-controls-01/cache-free-export/verify_package.py"
+      ],
+      "returncode": 1,
+      "expected_success": false,
+      "expected_error": "unlisted-evidence.json"
+    },
+    {
+      "case": "tampered_actual_archive",
+      "command": [
+        "/workspace/Netlist2Schematic/.venv/bin/python",
+        "-B",
+        "/workspace/n2s-cloud/continuation/root-charge-portable-export-controls-01/cache-free-export/verify_package.py"
+      ],
+      "returncode": 1,
+      "expected_success": false,
+      "expected_error": "Delivery hash mismatch: accepted_artifacts_and_A103_controls.tar.gz"
+    },
+    {
+      "case": "missing_actual_archive",
+      "command": [
+        "/workspace/Netlist2Schematic/.venv/bin/python",
+        "-B",
+        "/workspace/n2s-cloud/continuation/root-charge-portable-export-controls-01/cache-free-export/verify_package.py"
+      ],
+      "returncode": 1,
+      "expected_success": false,
+      "expected_error": "accepted_artifacts_and_A103_controls.tar.gz"
+    },
+    {
+      "case": "manifest_expects_cache",
+      "command": [
+        "/workspace/Netlist2Schematic/.venv/bin/python",
+        "-B",
+        "/workspace/n2s-cloud/continuation/root-charge-portable-export-controls-01/cache-free-export/verify_package.py"
+      ],
+      "returncode": 1,
+      "expected_success": false,
+      "expected_error": "Delivery manifest expects runtime cache"
+    },
+    {
+      "case": "symlink",
+      "command": [
+        "/workspace/Netlist2Schematic/.venv/bin/python",
+        "-B",
+        "/workspace/n2s-cloud/continuation/root-charge-portable-export-controls-01/cache-free-export/verify_package.py"
+      ],
+      "returncode": 1,
+      "expected_success": false,
+      "expected_error": "Symlink delivery path"
+    },
+    {
+      "case": "restored_export",
+      "command": [
+        "/workspace/Netlist2Schematic/.venv/bin/python",
+        "-B",
+        "/workspace/n2s-cloud/continuation/root-charge-portable-export-controls-01/cache-free-export/verify_package.py"
+      ],
+      "returncode": 0,
+      "expected_success": true,
+      "expected_error": null
+    }
+  ],
+  "all_expected_outcomes_observed": true
+}
