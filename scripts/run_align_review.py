@@ -23,7 +23,7 @@ def _dump(path, value):
     Path(path).write_text(json.dumps(value, indent=2, default=str) + "\n", encoding="utf-8")
 
 
-def generate_pair(meta, output, target=24, max_seconds=900, seed=0):
+def generate_pair(meta, output, target=24, max_seconds=900, seed=0, tree_heuristic="bbox"):
     from n2s.align_inputs import align_registry, load_prepared
     from n2s.config import profile
     from n2s.drawio import read_drawio, to_drawio
@@ -61,7 +61,7 @@ def generate_pair(meta, output, target=24, max_seconds=900, seed=0):
         c = load_prepared(meta)
         item = {"id": meta["id"], "source": "ALIGN-public", "caption": None, "circuit": c}
         ctx = arrangement_context(item, seed_block=seed)
-        cfg = replace(ctx.cfg, label_port="keep", port_bar=True)
+        cfg = replace(ctx.cfg, label_port="keep", port_bar=True, tree_heuristic=tree_heuristic)
         budget = UniqueBudget(target=target, max_attempts=256, max_seconds=max_seconds)
         row = run_designer_method(ctx, cfg, rule_intent(ctx), budget=budget, tag="rules")
         final = row.pop("_sch")
@@ -76,6 +76,7 @@ def generate_pair(meta, output, target=24, max_seconds=900, seed=0):
         record["artifacts"]["search"] = str(out / "search.json")
         record["generation"] = {
             "status": "completed", "method": "rules", "seed": seed,
+            "tree_heuristic": tree_heuristic,
             "target": target, "n_unique": row.get("n_unique"),
             "budget_status": row.get("budget_status"), "selected_idx": row.get("selected_idx"),
             "direction_mirrored": row.get("dir_mirrored"), "direction_ok": row.get("dir_ok"),
@@ -149,6 +150,8 @@ def main():
     ap.add_argument("--target", type=int, default=24)
     ap.add_argument("--max-seconds", type=float, default=900)
     ap.add_argument("--seed", type=int, default=0)
+    ap.add_argument("--tree-heuristic", choices=("bbox", "tree_l1"), default="bbox",
+                    help="explicit routing profile; default retains historical bounding-box heuristic")
     args = ap.parse_args()
     if args.workers < 1 or args.target < 1 or args.max_seconds <= 0:
         ap.error("workers, target and max-seconds must be positive")
@@ -164,7 +167,8 @@ def main():
     args.out.mkdir(parents=True, exist_ok=True)
     records = []
     with ProcessPoolExecutor(max_workers=args.workers) as ex:
-        futures = {ex.submit(generate_pair, p, str(args.out), args.target, args.max_seconds, args.seed): p
+        futures = {ex.submit(generate_pair, p, str(args.out), args.target, args.max_seconds, args.seed,
+                             args.tree_heuristic): p
                    for p in selected}
         for future in as_completed(futures):
             meta = futures[future]

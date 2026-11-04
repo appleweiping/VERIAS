@@ -58,6 +58,7 @@ class ProbeConfig:
     use_names: bool = True            # C-raw (Z-src step 3, sinks by name); False under C-anon
     seed_block: int = 0
     production: bool = False          # opt-in bridge: r3 renderer and complete emitted-file verification
+    tree_heuristic: str = "bbox"       # bounded engineering opt-in: exact tree L1 lower bound
 
 
 # one flag per §3 row (WP-F N2S_ABL names): flag -> (field, value)

@@ -94,6 +94,8 @@ def draw(ctx, pl, labels=frozenset(), cfg=None):
         return sch, rung, ok, text
 
     route_kw = {"rrr_iters": int(getattr(cfg, "rrr_iters", 4))}
+    if getattr(cfg, "tree_heuristic", "bbox") != "bbox":
+        route_kw["tree_heuristic"] = cfg.tree_heuristic
     realize_kw = {}
     if getattr(cfg, "production", False):
         from n2s.config import profile

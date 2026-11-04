@@ -26,6 +26,7 @@ from dataclasses import dataclass, field
 from typing import NamedTuple
 
 G = 10
+TREE_HEURISTIC_MAX_CELLS = 2_000_000
 DIRS = {"R": (1, 0), "L": (-1, 0), "U": (0, -1), "D": (0, 1)}
 AXIS = {"R": "H", "L": "H", "U": "V", "D": "V"}
 
@@ -67,7 +68,14 @@ def base_net(key) -> str:
 
 class Router:
     def __init__(self, bounds, blocked, bend_cost=4.0, cross_cost=10.0, near_cost=0.6, par_cost=0.8, reserved=None,
-                 junction_rules=True, regions=None):
+                 junction_rules=True, regions=None, tree_heuristic="bbox"):
+        if tree_heuristic not in ("bbox", "tree_l1"):
+            raise ValueError(f"Unknown tree_heuristic: {tree_heuristic!r}; expected bbox or tree_l1")
+        self.tree_heuristic = tree_heuristic
+        self.last_search_stats = None
+        self.heuristic_stats = {"requested": tree_heuristic, "scope": "router_lifetime",
+                                "searches": 0, "expanded": 0, "expansion_cap_hits": 0,
+                                "effective_searches": {}, "fallback_reasons": {}}
         self.x0, self.y0, self.x1, self.y1 = bounds        # grid-unit bounds (inclusive)
         self.blocked = blocked                              # set of cells
         self.reserved = reserved or {}                      # cell -> base net allowed to use it (pin exits)
@@ -122,10 +130,61 @@ class Router:
     def _inb(self, c):
         return self.x0 <= c[0] <= self.x1 and self.y0 <= c[1] <= self.y1
 
+    def _tree_l1_field(self, tree):
+        """One fixed tree's obstacle-free integer L1 distances, or an explicit guard reason."""
+        import math
+        from numbers import Integral
+
+        if not all(isinstance(v, Integral) for v in (self.x0, self.y0, self.x1, self.y1)):
+            return None, "noninteger_bounds"
+        width, height = int(self.x1) - int(self.x0) + 1, int(self.y1) - int(self.y0) + 1
+        if width <= 0 or height <= 0:
+            return None, "invalid_bounds"
+        if width * height > TREE_HEURISTIC_MAX_CELLS:
+            return None, "field_cell_cap"
+        if not tree:
+            return None, "empty_tree"
+        if any(not self._inb(c) for c in tree):
+            return None, "out_of_bounds_tree"
+        if any(not all(isinstance(v, Integral) for v in c) for c in tree):
+            return None, "noninteger_tree"
+        costs = (self.bend_cost, self.cross_cost, self.near_cost, self.par_cost, self.region_w)
+        if any(not math.isfinite(value) or value < 0 for value in itertools.chain(costs, self.hist.values())):
+            return None, "negative_or_nonfinite_penalty"
+        import numpy as np
+        from scipy.ndimage import distance_transform_cdt
+
+        try:
+            mask = np.ones((height, width), dtype=np.uint8)
+            for x, y in tree:
+                mask[y - self.y0, x - self.x0] = 0
+            return distance_transform_cdt(mask, metric="taxicab"), None
+        except MemoryError:
+            return None, "field_allocation_failed"
+
     def search(self, net, src: Terminal, tree: set, tree_deg: dict, tree_terms: dict, max_expand=200000):
         """A* from terminal src to any cell of tree. Returns list of cells (src..join) or None."""
+        expanded = 0
+        diagnostic = {"requested": self.tree_heuristic, "effective": "not_used",
+                      "fallback_reason": None, "expanded": 0, "expansion_cap_hit": False}
+
+        def finish(path):
+            diagnostic["expanded"] = expanded
+            diagnostic["found"] = path is not None
+            self.last_search_stats = diagnostic
+            totals = self.heuristic_stats
+            totals["searches"] += 1
+            totals["expanded"] += expanded
+            totals["expansion_cap_hits"] += int(diagnostic["expansion_cap_hit"])
+            effective = diagnostic["effective"]
+            totals["effective_searches"][effective] = totals["effective_searches"].get(effective, 0) + 1
+            reason = diagnostic["fallback_reason"]
+            if reason is not None:
+                totals["fallback_reasons"][reason] = totals["fallback_reasons"].get(reason, 0) + 1
+            return path
+
         if not tree:
-            return None
+            return finish(None)
         tx = [c[0] for c in tree]
         ty = [c[1] for c in tree]
         bx0, bx1, by0, by1 = min(tx), max(tx), min(ty), max(ty)
@@ -139,25 +198,35 @@ class Router:
         start = src.cell
         first = (start[0] + ex, start[1] + ey)
         if not self._inb(first):
-            return None
+            return finish(None)
         # the first step out of the pin is forced
         if first in tree and self._can_join(net, first, src.escape, tree, tree_deg, tree_terms):
-            return [start, first]
+            return finish([start, first])
         if not self._can_enter(net, start, first, src.escape, tree):
-            return None
+            return finish(None)
+        diagnostic["effective"] = "bbox"
+        if self.tree_heuristic == "tree_l1":
+            distances, reason = self._tree_l1_field(tree)
+            diagnostic["fallback_reason"] = reason
+            if distances is not None:
+                diagnostic["effective"] = "tree_l1"
+
+                def h(c):
+                    return int(distances[c[1] - self.y0, c[0] - self.x0])
+
         cnt = itertools.count()
         g0 = 1.0
         openq = [(g0 + h(first), next(cnt), g0, first, src.escape)]
         came = {(first, src.escape): None}
         gbest = {(first, src.escape): g0}
-        expanded = 0
         while openq:
             f, _, gc, cell, d = heapq.heappop(openq)
             if gbest.get((cell, d), 1e18) < gc - 1e-9:
                 continue
             expanded += 1
             if expanded > max_expand:
-                return None
+                diagnostic["expansion_cap_hit"] = True
+                return finish(None)
             for nd, (dx, dy) in DIRS.items():
                 if (dx, dy) == (-DIRS[d][0], -DIRS[d][1]):
                     continue
@@ -175,7 +244,7 @@ class Router:
                             k = came[k]
                             path.append(k[0])
                         path.append(start)
-                        return list(reversed(path))
+                        return finish(list(reversed(path)))
                     continue
                 if not self._can_enter(net, cell, nxt, nd, tree):
                     continue
@@ -198,7 +267,7 @@ class Router:
                     gbest[key] = ng
                     came[key] = (cell, d)
                     heapq.heappush(openq, (ng + h(nxt), next(cnt), ng, nxt, nd))
-        return None
+        return finish(None)
 
     def _edge_free(self, net, a, b):
         o = self._edge_owner(a, b)
@@ -349,6 +418,10 @@ def route_all(terminals_by_net: dict, blocked: set, bounds, net_order=None, rout
             kw.setdefault(k, getattr(cfg, k))
     if regions:
         kw["regions"] = regions
+    if router is not None and "tree_heuristic" in kw:
+        requested = kw["tree_heuristic"]
+        if requested not in ("bbox", "tree_l1") or requested != getattr(router, "tree_heuristic", "bbox"):
+            raise ValueError("Explicit tree_heuristic conflicts with the existing router policy")
     rt = router or Router(bounds, blocked, **kw)
     for net, terms in terminals_by_net.items():
         for t in terms:
@@ -398,6 +471,10 @@ def route_all(terminals_by_net: dict, blocked: set, bounds, net_order=None, rout
     rt.hist = {}
     state = _restore(rt, best)
     stats["final_crossings"], stats["final_failed"] = best_q[1], best_q[0]
+    if getattr(rt, "tree_heuristic", "bbox") != "bbox":
+        # Keep the live lifetime totals: realization may attach more terminals
+        # with connect_to_tree after route_all returns. Legacy stats stay identical.
+        stats["tree_heuristic"] = rt.heuristic_stats
     res = RouteResult(stats=stats)
     for net, (edges, deg, unconnected) in state.items():
         res.net_edges[net] = edges
