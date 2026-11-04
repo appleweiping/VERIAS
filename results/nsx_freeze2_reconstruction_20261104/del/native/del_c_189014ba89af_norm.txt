@@ -1,0 +1,85 @@
+
+Subcircuit summary:
+Circuit 1: extracted                       |Circuit 2: extracted                       
+-------------------------------------------|-------------------------------------------
+r (6)                                      |(no matching element)                      
+sky130_fd_pr__nfet_g5v0d10v5 (6)           |sky130_fd_pr__nfet_g5v0d10v5 (6)           
+vsrc (6)                                   |vsrc (6)                                   
+(no matching element)                      |sky130_fd_pr__res_high_po_0p69 (32->6)     
+Number of devices: 18                      |Number of devices: 18                      
+Number of nets: 21                         |Number of nets: 21                         
+---------------------------------------------------------------------------------------
+NET mismatches: Class fragments follow (with fanout counts):
+Circuit 1: extracted                       |Circuit 2: extracted                       
+
+---------------------------------------------------------------------------------------
+Net: r2                                    |Net: R2                                    
+  r/(end_a|end_b) = 6                      |  sky130_fd_pr__res_high_po_0p69/(end_a|en 
+---------------------------------------------------------------------------------------
+
+---------------------------------------------------------------------------------------
+Net: net5                                  |Net: net5                                  
+  sky130_fd_pr__nfet_g5v0d10v5/(drain|sour |  sky130_fd_pr__nfet_g5v0d10v5/(drain|sour 
+  r/(end_a|end_b) = 1                      |  sky130_fd_pr__res_high_po_0p69/(end_a|en 
+                                           |                                           
+Net: net6                                  |Net: net6                                  
+  sky130_fd_pr__nfet_g5v0d10v5/(drain|sour |  sky130_fd_pr__nfet_g5v0d10v5/(drain|sour 
+  r/(end_a|end_b) = 1                      |  sky130_fd_pr__res_high_po_0p69/(end_a|en 
+                                           |                                           
+Net: net4                                  |Net: net4                                  
+  sky130_fd_pr__nfet_g5v0d10v5/(drain|sour |  sky130_fd_pr__nfet_g5v0d10v5/(drain|sour 
+  r/(end_a|end_b) = 1                      |  sky130_fd_pr__res_high_po_0p69/(end_a|en 
+                                           |                                           
+Net: net3                                  |Net: net10                                 
+  r/(end_a|end_b) = 1                      |  sky130_fd_pr__nfet_g5v0d10v5/(drain|sour 
+  sky130_fd_pr__nfet_g5v0d10v5/(drain|sour |  sky130_fd_pr__res_high_po_0p69/(end_a|en 
+                                           |                                           
+Net: net1                                  |Net: net7                                  
+  sky130_fd_pr__nfet_g5v0d10v5/(drain|sour |  sky130_fd_pr__nfet_g5v0d10v5/(drain|sour 
+  r/(end_a|end_b) = 1                      |  sky130_fd_pr__res_high_po_0p69/(end_a|en 
+                                           |                                           
+Net: net2                                  |Net: net9                                  
+  r/(end_a|end_b) = 1                      |  sky130_fd_pr__nfet_g5v0d10v5/(drain|sour 
+  sky130_fd_pr__nfet_g5v0d10v5/(drain|sour |  sky130_fd_pr__res_high_po_0p69/(end_a|en 
+---------------------------------------------------------------------------------------
+DEVICE mismatches: Class fragments follow (with node fanout counts):
+Circuit 1: extracted                       |Circuit 2: extracted                       
+
+---------------------------------------------------------------------------------------
+Instance: r:3                              |Instance: sky130_fd_pr__res_high_po_0p69:6 
+  (end_a,end_b) = (6,2)                    |  (end_a,end_b) = (6,2)                    
+                                           |                                           
+Instance: r:5                              |Instance: sky130_fd_pr__res_high_po_0p69:5 
+  (end_a,end_b) = (6,2)                    |  (end_a,end_b) = (6,2)                    
+                                           |                                           
+Instance: r:4                              |Instance: sky130_fd_pr__res_high_po_0p69:1 
+  (end_a,end_b) = (6,2)                    |  (end_a,end_b) = (6,2)                    
+                                           |                                           
+Instance: r:6                              |Instance: sky130_fd_pr__res_high_po_0p69:4 
+  (end_a,end_b) = (6,2)                    |  (end_a,end_b) = (6,2)                    
+                                           |                                           
+Instance: r:1                              |Instance: sky130_fd_pr__res_high_po_0p69:2 
+  (end_a,end_b) = (6,2)                    |  (end_a,end_b) = (6,2)                    
+                                           |                                           
+Instance: r:2                              |Instance: sky130_fd_pr__res_high_po_0p69:3 
+  (end_a,end_b) = (6,2)                    |  (end_a,end_b) = (6,2)                    
+---------------------------------------------------------------------------------------
+Netlists do not match.
+
+Subcircuit pins:
+Circuit 1: extracted                       |Circuit 2: extracted                       
+-------------------------------------------|-------------------------------------------
+vdd                                        |D0 **Mismatch**                            
+d1                                         |D3 **Mismatch**                            
+d0                                         |VDD **Mismatch**                           
+d2                                         |D1 **Mismatch**                            
+d4                                         |D2 **Mismatch**                            
+d3                                         |D4 **Mismatch**                            
+r2                                         |R2                                         
+r1                                         |R1                                         
+vss                                        |VSS                                        
+---------------------------------------------------------------------------------------
+Cell pin lists for extracted and extracted altered to match.
+Device classes extracted and extracted are equivalent.
+
+Final result: Top level cell failed pin matching.

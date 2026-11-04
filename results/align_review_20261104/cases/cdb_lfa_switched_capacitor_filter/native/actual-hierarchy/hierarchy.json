@@ -1,0 +1,445 @@
+{
+  "root": "top",
+  "cells": [
+    {
+      "key": "top",
+      "path": [],
+      "source_cell": "cdb_lfa_switched_capacitor_filter",
+      "ports": [
+        "clk",
+        "phi1",
+        "phi2",
+        "vbias_cm",
+        "vbiasn",
+        "vbiasp1",
+        "vbiasp2",
+        "vcm",
+        "vinn",
+        "vinp",
+        "voutn",
+        "voutp"
+      ],
+      "children": {
+        "xi0": "cell_aafa864f52b149aeb93e",
+        "xi3": "cell_7ef94ba43fc8f5c0e612",
+        "xi13": "cell_ff83392502cb7692f845"
+      },
+      "native_stats": {
+        "devices": 38,
+        "stock": 29,
+        "pdk": 0,
+        "generated": 9,
+        "format_override": 26,
+        "bulk_labels": 0,
+        "generated_list": [
+          "n2s_nmos.sym",
+          "xi0",
+          "xi3",
+          "xi13"
+        ],
+        "pdk_used": null,
+        "missing_devices": [],
+        "unplaced": [],
+        "undrawn": []
+      }
+    },
+    {
+      "key": "cell_aafa864f52b149aeb93e",
+      "path": [
+        "xi0"
+      ],
+      "source_cell": "telescopic_ota",
+      "ports": [
+        "D1",
+        "vdd",
+        "vinn",
+        "vinp",
+        "vss",
+        "vbiasn",
+        "vbiasnd",
+        "vbiasp1",
+        "vbiasp2",
+        "voutn",
+        "voutp"
+      ],
+      "children": {},
+      "native_stats": {
+        "devices": 10,
+        "stock": 10,
+        "pdk": 0,
+        "generated": 0,
+        "format_override": 10,
+        "bulk_labels": 10,
+        "generated_list": [],
+        "pdk_used": null,
+        "missing_devices": [],
+        "unplaced": [],
+        "undrawn": []
+      }
+    },
+    {
+      "key": "cell_7ef94ba43fc8f5c0e612",
+      "path": [
+        "xi3"
+      ],
+      "source_cell": "DC_converter_2018_11_09_non_overlapping_clock_generator_schematic",
+      "ports": [
+        "clk",
+        "d_vdd",
+        "d_gnd",
+        "phi1",
+        "phi2"
+      ],
+      "children": {
+        "xi6": "cell_fce261f892a01d53b6e2",
+        "xi6_tg": "cell_9590df119b8a2e19d6eb",
+        "xi5": "cell_85c54d8b5f96d7421fee",
+        "xi4": "cell_40a601bdefe9da0fbe42",
+        "xi3": "cell_94d5a9bb0427e49b2834",
+        "xi2": "cell_78b6bf2886b315e1461f",
+        "xi1": "cell_6b51a32e736b92a9cc60",
+        "xi0": "cell_c3e1dcbca5ab24ff996b",
+        "xi8": "cell_a4b11bf2860fc18ee8c6",
+        "xi7": "cell_e796f62cc0e6a31e280f"
+      },
+      "native_stats": {
+        "devices": 10,
+        "stock": 0,
+        "pdk": 0,
+        "generated": 10,
+        "format_override": 0,
+        "bulk_labels": 0,
+        "generated_list": [
+          "xi3",
+          "xi2",
+          "xi1",
+          "xi7",
+          "xi5",
+          "xi4",
+          "xi0",
+          "xi8",
+          "xi6",
+          "xi6_tg"
+        ],
+        "pdk_used": null,
+        "missing_devices": [],
+        "unplaced": [],
+        "undrawn": []
+      }
+    },
+    {
+      "key": "cell_fce261f892a01d53b6e2",
+      "path": [
+        "xi3",
+        "xi6"
+      ],
+      "source_cell": "INVx1_75t_R",
+      "ports": [
+        "a",
+        "y",
+        "vdd",
+        "vss"
+      ],
+      "children": {},
+      "native_stats": {
+        "devices": 2,
+        "stock": 2,
+        "pdk": 0,
+        "generated": 0,
+        "format_override": 2,
+        "bulk_labels": 2,
+        "generated_list": [],
+        "pdk_used": null,
+        "missing_devices": [],
+        "unplaced": [],
+        "undrawn": []
+      }
+    },
+    {
+      "key": "cell_9590df119b8a2e19d6eb",
+      "path": [
+        "xi3",
+        "xi6_tg"
+      ],
+      "source_cell": "DC_converter_2018_12_03_transmission_gate",
+      "ports": [
+        "a",
+        "y",
+        "vdd",
+        "vss"
+      ],
+      "children": {},
+      "native_stats": {
+        "devices": 2,
+        "stock": 2,
+        "pdk": 0,
+        "generated": 0,
+        "format_override": 2,
+        "bulk_labels": 1,
+        "generated_list": [],
+        "pdk_used": null,
+        "missing_devices": [],
+        "unplaced": [],
+        "undrawn": []
+      }
+    },
+    {
+      "key": "cell_85c54d8b5f96d7421fee",
+      "path": [
+        "xi3",
+        "xi5"
+      ],
+      "source_cell": "INVx1_75t_R_21",
+      "ports": [
+        "a",
+        "y",
+        "vdd",
+        "vss"
+      ],
+      "children": {},
+      "native_stats": {
+        "devices": 2,
+        "stock": 2,
+        "pdk": 0,
+        "generated": 0,
+        "format_override": 2,
+        "bulk_labels": 2,
+        "generated_list": [],
+        "pdk_used": null,
+        "missing_devices": [],
+        "unplaced": [],
+        "undrawn": []
+      }
+    },
+    {
+      "key": "cell_40a601bdefe9da0fbe42",
+      "path": [
+        "xi3",
+        "xi4"
+      ],
+      "source_cell": "INVx1_75t_R",
+      "ports": [
+        "a",
+        "y",
+        "vdd",
+        "vss"
+      ],
+      "children": {},
+      "native_stats": {
+        "devices": 2,
+        "stock": 2,
+        "pdk": 0,
+        "generated": 0,
+        "format_override": 2,
+        "bulk_labels": 2,
+        "generated_list": [],
+        "pdk_used": null,
+        "missing_devices": [],
+        "unplaced": [],
+        "undrawn": []
+      }
+    },
+    {
+      "key": "cell_94d5a9bb0427e49b2834",
+      "path": [
+        "xi3",
+        "xi3"
+      ],
+      "source_cell": "INVx1_75t_R_21",
+      "ports": [
+        "a",
+        "y",
+        "vdd",
+        "vss"
+      ],
+      "children": {},
+      "native_stats": {
+        "devices": 2,
+        "stock": 2,
+        "pdk": 0,
+        "generated": 0,
+        "format_override": 2,
+        "bulk_labels": 2,
+        "generated_list": [],
+        "pdk_used": null,
+        "missing_devices": [],
+        "unplaced": [],
+        "undrawn": []
+      }
+    },
+    {
+      "key": "cell_78b6bf2886b315e1461f",
+      "path": [
+        "xi3",
+        "xi2"
+      ],
+      "source_cell": "INVx1_75t_R",
+      "ports": [
+        "a",
+        "y",
+        "vdd",
+        "vss"
+      ],
+      "children": {},
+      "native_stats": {
+        "devices": 2,
+        "stock": 2,
+        "pdk": 0,
+        "generated": 0,
+        "format_override": 2,
+        "bulk_labels": 2,
+        "generated_list": [],
+        "pdk_used": null,
+        "missing_devices": [],
+        "unplaced": [],
+        "undrawn": []
+      }
+    },
+    {
+      "key": "cell_6b51a32e736b92a9cc60",
+      "path": [
+        "xi3",
+        "xi1"
+      ],
+      "source_cell": "INVx1_75t_R",
+      "ports": [
+        "a",
+        "y",
+        "vdd",
+        "vss"
+      ],
+      "children": {},
+      "native_stats": {
+        "devices": 2,
+        "stock": 2,
+        "pdk": 0,
+        "generated": 0,
+        "format_override": 2,
+        "bulk_labels": 2,
+        "generated_list": [],
+        "pdk_used": null,
+        "missing_devices": [],
+        "unplaced": [],
+        "undrawn": []
+      }
+    },
+    {
+      "key": "cell_c3e1dcbca5ab24ff996b",
+      "path": [
+        "xi3",
+        "xi0"
+      ],
+      "source_cell": "INVx1_75t_R",
+      "ports": [
+        "a",
+        "y",
+        "vdd",
+        "vss"
+      ],
+      "children": {},
+      "native_stats": {
+        "devices": 2,
+        "stock": 2,
+        "pdk": 0,
+        "generated": 0,
+        "format_override": 2,
+        "bulk_labels": 2,
+        "generated_list": [],
+        "pdk_used": null,
+        "missing_devices": [],
+        "unplaced": [],
+        "undrawn": []
+      }
+    },
+    {
+      "key": "cell_a4b11bf2860fc18ee8c6",
+      "path": [
+        "xi3",
+        "xi8"
+      ],
+      "source_cell": "DC_converter_2018_11_09_NAND_gate_schematic",
+      "ports": [
+        "a",
+        "b",
+        "out",
+        "vdd",
+        "vss"
+      ],
+      "children": {},
+      "native_stats": {
+        "devices": 4,
+        "stock": 4,
+        "pdk": 0,
+        "generated": 0,
+        "format_override": 4,
+        "bulk_labels": 4,
+        "generated_list": [],
+        "pdk_used": null,
+        "missing_devices": [],
+        "unplaced": [],
+        "undrawn": []
+      }
+    },
+    {
+      "key": "cell_e796f62cc0e6a31e280f",
+      "path": [
+        "xi3",
+        "xi7"
+      ],
+      "source_cell": "DC_converter_2018_11_09_NAND_gate_schematic",
+      "ports": [
+        "a",
+        "b",
+        "out",
+        "vdd",
+        "vss"
+      ],
+      "children": {},
+      "native_stats": {
+        "devices": 4,
+        "stock": 4,
+        "pdk": 0,
+        "generated": 0,
+        "format_override": 4,
+        "bulk_labels": 4,
+        "generated_list": [],
+        "pdk_used": null,
+        "missing_devices": [],
+        "unplaced": [],
+        "undrawn": []
+      }
+    },
+    {
+      "key": "cell_ff83392502cb7692f845",
+      "path": [
+        "xi13"
+      ],
+      "source_cell": "DC_converter_2018_11_09_cmfb_schematic",
+      "ports": [
+        "va",
+        "vb",
+        "vbias",
+        "vcm",
+        "vg",
+        "phi1",
+        "phi2"
+      ],
+      "children": {},
+      "native_stats": {
+        "devices": 7,
+        "stock": 7,
+        "pdk": 0,
+        "generated": 0,
+        "format_override": 7,
+        "bulk_labels": 0,
+        "generated_list": [],
+        "pdk_used": null,
+        "missing_devices": [],
+        "unplaced": [],
+        "undrawn": []
+      }
+    }
+  ],
+  "circuit_authority": "actual_saved_page_extraction",
+  "specialization": "one native cell per instance environment; no claimed parametric master reuse"
+}

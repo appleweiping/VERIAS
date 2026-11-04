@@ -280,7 +280,8 @@ X1 out in 0 0 cs
                                                 ("hspice", ".option parhier=local\n", 1e-6),
                                                 ("ngspice", "", 1e-6)])                     # subckt-local default
 def test_I7_param_precedence_follows_the_dialect(dialect, extra, want):
-    text = PARHIER.replace(".param", extra + ".param", 1)
+    # Match the directive, not the title's prose "global .param over ...".
+    text = PARHIER.replace("\n.param", "\n" + extra + ".param", 1)
     c = parse_netlist(text, "p", flatten=True, dialect=dialect)
     (m1,) = [d for d in c.devices if d.kind == "nmos"]
     assert abs(_num(m1.params.get("w")) - want) < 1e-12, f"{dialect} {extra.strip()}: W resolved to {m1.params.get('w')}"

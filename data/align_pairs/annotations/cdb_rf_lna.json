@@ -1,0 +1,866 @@
+{
+ "circuit": "cdb_rf_lna",
+ "image": "data/align_pairs/cdb_rf_lna/Schematic.jpg",
+ "netlist": "data/align_pairs/inputs/cdb_rf_lna.sp",
+ "image_px": [
+  570,
+  324
+ ],
+ "coordinate_convention": "pixels, origin top-left, y grows downward",
+ "devices": [
+  {
+   "drawn_name": null,
+   "netlist_name": "xm13",
+   "netlist_kind": "nmos",
+   "glyph": "mos_transistor",
+   "absorbed_into": null,
+   "center": [
+    188,
+    168
+   ],
+   "bbox": [
+    183,
+    152,
+    207,
+    188
+   ],
+   "gate_side": "left",
+   "source_toward": "down",
+   "label_side": null,
+   "evidence": "Left transistor. Source (arrow, lower stub y=183) runs down x=206 to the bottom bus y=243 that carries VIN = in_int (s=in_int); gate line y=168 comes from the left VBIAS through a resistor and has a capacitor to ground (g=net0252: xr10 to vmain, xc12/xc9 to vss); drain (upper stub y=153) rises x=206 to the left R||L tank and the VOUT+ stub (d=outp). Common-gate input device."
+  },
+  {
+   "drawn_name": null,
+   "netlist_name": "xm4",
+   "netlist_kind": "nmos",
+   "glyph": "mos_transistor",
+   "absorbed_into": null,
+   "center": [
+    523,
+    167
+   ],
+   "bbox": [
+    518,
+    151,
+    542,
+    187
+   ],
+   "gate_side": "left",
+   "source_toward": "down",
+   "label_side": null,
+   "evidence": "Right transistor. Source (arrow, lower stub y=182) runs down x=541 to a ground symbol (s=vss); gate line y=167 comes from the right VBIAS through a resistor and has a capacitor down to the VIN bus (g=net011: xr5 to vaux, xc43 to in_int); drain (upper stub y=152) rises x=541 to the right R||L tank and the VOUT- stub (d=outn). Common-source (noise-cancelling) device."
+  },
+  {
+   "drawn_name": null,
+   "netlist_name": "xr10",
+   "netlist_kind": "res",
+   "glyph": "resistor",
+   "absorbed_into": null,
+   "center": [
+    102.5,
+    168
+   ],
+   "bbox": [
+    88,
+    163,
+    117,
+    174
+   ],
+   "gate_side": null,
+   "source_toward": null,
+   "label_side": null,
+   "evidence": "Horizontal zigzag on the left gate line between the left VBIAS stub (vmain) and the xm13 gate node (net0252)."
+  },
+  {
+   "drawn_name": null,
+   "netlist_name": "xr5",
+   "netlist_kind": "res",
+   "glyph": "resistor",
+   "absorbed_into": null,
+   "center": [
+    432,
+    167
+   ],
+   "bbox": [
+    418,
+    162,
+    446,
+    172
+   ],
+   "gate_side": null,
+   "source_toward": null,
+   "label_side": null,
+   "evidence": "Horizontal zigzag on the right gate line between the right VBIAS stub (vaux) and the xm4 gate node (net011)."
+  },
+  {
+   "drawn_name": null,
+   "netlist_name": "xc12",
+   "netlist_kind": "cap",
+   "glyph": "capacitor",
+   "absorbed_into": "CAP_BANK_CG",
+   "center": [
+    139.5,
+    205
+   ],
+   "bbox": [
+    128,
+    201,
+    151,
+    209
+   ],
+   "gate_side": null,
+   "source_toward": null,
+   "label_side": null,
+   "evidence": "Member of CAP_BANK_CG: the single drawn capacitor from the xm13 gate node (tap x=139.5 on y=168) to ground stands for the two parallel MIM caps xc12 and xc9 (net0252-vss)."
+  },
+  {
+   "drawn_name": null,
+   "netlist_name": "xc9",
+   "netlist_kind": "cap",
+   "glyph": "capacitor",
+   "absorbed_into": "CAP_BANK_CG",
+   "center": [
+    139.5,
+    205
+   ],
+   "bbox": [
+    128,
+    201,
+    151,
+    209
+   ],
+   "gate_side": null,
+   "source_toward": null,
+   "label_side": null,
+   "evidence": "Member of CAP_BANK_CG: the single drawn capacitor from the xm13 gate node (tap x=139.5 on y=168) to ground stands for the two parallel MIM caps xc12 and xc9 (net0252-vss)."
+  },
+  {
+   "drawn_name": null,
+   "netlist_name": "xc43",
+   "netlist_kind": "cap",
+   "glyph": "capacitor",
+   "absorbed_into": null,
+   "center": [
+    474.5,
+    205
+   ],
+   "bbox": [
+    463,
+    201,
+    486,
+    209
+   ],
+   "gate_side": null,
+   "source_toward": null,
+   "label_side": null,
+   "evidence": "Vertical capacitor from the xm4 gate node (tap x=474 on y=167) down to the VIN bus y=243 (net011-in_int): input coupling cap of the CS device."
+  },
+  {
+   "drawn_name": null,
+   "netlist_name": "xr39",
+   "netlist_kind": "res",
+   "glyph": "resistor",
+   "absorbed_into": "RES_LOAD_P",
+   "center": [
+    192,
+    70.5
+   ],
+   "bbox": [
+    186,
+    52,
+    198,
+    89
+   ],
+   "gate_side": null,
+   "source_toward": null,
+   "label_side": null,
+   "evidence": "Member of RES_LOAD_P: the left resistor of the left R||L tank (vdd tee to the outp drain node) stands for the 8-resistor series chain xr39-xr38-xr37-xr36-xr35-xr34-xr33-xr32 (vdd to outp)."
+  },
+  {
+   "drawn_name": null,
+   "netlist_name": "xr38",
+   "netlist_kind": "res",
+   "glyph": "resistor",
+   "absorbed_into": "RES_LOAD_P",
+   "center": [
+    192,
+    70.5
+   ],
+   "bbox": [
+    186,
+    52,
+    198,
+    89
+   ],
+   "gate_side": null,
+   "source_toward": null,
+   "label_side": null,
+   "evidence": "Member of RES_LOAD_P: the left resistor of the left R||L tank (vdd tee to the outp drain node) stands for the 8-resistor series chain xr39-xr38-xr37-xr36-xr35-xr34-xr33-xr32 (vdd to outp)."
+  },
+  {
+   "drawn_name": null,
+   "netlist_name": "xr37",
+   "netlist_kind": "res",
+   "glyph": "resistor",
+   "absorbed_into": "RES_LOAD_P",
+   "center": [
+    192,
+    70.5
+   ],
+   "bbox": [
+    186,
+    52,
+    198,
+    89
+   ],
+   "gate_side": null,
+   "source_toward": null,
+   "label_side": null,
+   "evidence": "Member of RES_LOAD_P: the left resistor of the left R||L tank (vdd tee to the outp drain node) stands for the 8-resistor series chain xr39-xr38-xr37-xr36-xr35-xr34-xr33-xr32 (vdd to outp)."
+  },
+  {
+   "drawn_name": null,
+   "netlist_name": "xr36",
+   "netlist_kind": "res",
+   "glyph": "resistor",
+   "absorbed_into": "RES_LOAD_P",
+   "center": [
+    192,
+    70.5
+   ],
+   "bbox": [
+    186,
+    52,
+    198,
+    89
+   ],
+   "gate_side": null,
+   "source_toward": null,
+   "label_side": null,
+   "evidence": "Member of RES_LOAD_P: the left resistor of the left R||L tank (vdd tee to the outp drain node) stands for the 8-resistor series chain xr39-xr38-xr37-xr36-xr35-xr34-xr33-xr32 (vdd to outp)."
+  },
+  {
+   "drawn_name": null,
+   "netlist_name": "xr35",
+   "netlist_kind": "res",
+   "glyph": "resistor",
+   "absorbed_into": "RES_LOAD_P",
+   "center": [
+    192,
+    70.5
+   ],
+   "bbox": [
+    186,
+    52,
+    198,
+    89
+   ],
+   "gate_side": null,
+   "source_toward": null,
+   "label_side": null,
+   "evidence": "Member of RES_LOAD_P: the left resistor of the left R||L tank (vdd tee to the outp drain node) stands for the 8-resistor series chain xr39-xr38-xr37-xr36-xr35-xr34-xr33-xr32 (vdd to outp)."
+  },
+  {
+   "drawn_name": null,
+   "netlist_name": "xr34",
+   "netlist_kind": "res",
+   "glyph": "resistor",
+   "absorbed_into": "RES_LOAD_P",
+   "center": [
+    192,
+    70.5
+   ],
+   "bbox": [
+    186,
+    52,
+    198,
+    89
+   ],
+   "gate_side": null,
+   "source_toward": null,
+   "label_side": null,
+   "evidence": "Member of RES_LOAD_P: the left resistor of the left R||L tank (vdd tee to the outp drain node) stands for the 8-resistor series chain xr39-xr38-xr37-xr36-xr35-xr34-xr33-xr32 (vdd to outp)."
+  },
+  {
+   "drawn_name": null,
+   "netlist_name": "xr33",
+   "netlist_kind": "res",
+   "glyph": "resistor",
+   "absorbed_into": "RES_LOAD_P",
+   "center": [
+    192,
+    70.5
+   ],
+   "bbox": [
+    186,
+    52,
+    198,
+    89
+   ],
+   "gate_side": null,
+   "source_toward": null,
+   "label_side": null,
+   "evidence": "Member of RES_LOAD_P: the left resistor of the left R||L tank (vdd tee to the outp drain node) stands for the 8-resistor series chain xr39-xr38-xr37-xr36-xr35-xr34-xr33-xr32 (vdd to outp)."
+  },
+  {
+   "drawn_name": null,
+   "netlist_name": "xr32",
+   "netlist_kind": "res",
+   "glyph": "resistor",
+   "absorbed_into": "RES_LOAD_P",
+   "center": [
+    192,
+    70.5
+   ],
+   "bbox": [
+    186,
+    52,
+    198,
+    89
+   ],
+   "gate_side": null,
+   "source_toward": null,
+   "label_side": null,
+   "evidence": "Member of RES_LOAD_P: the left resistor of the left R||L tank (vdd tee to the outp drain node) stands for the 8-resistor series chain xr39-xr38-xr37-xr36-xr35-xr34-xr33-xr32 (vdd to outp)."
+  },
+  {
+   "drawn_name": null,
+   "netlist_name": "xl8",
+   "netlist_kind": "ind",
+   "glyph": "inductor",
+   "absorbed_into": null,
+   "center": [
+    221.5,
+    70.5
+   ],
+   "bbox": [
+    215,
+    51,
+    228,
+    90
+   ],
+   "gate_side": null,
+   "source_toward": null,
+   "label_side": null,
+   "evidence": "Right element (coil) of the left R||L tank, between the vdd tee and the outp drain node. In the netlist xl8 joins outp to net047 and reaches vdd through the DC-block cap xc8, which is not drawn."
+  },
+  {
+   "drawn_name": null,
+   "netlist_name": "xl9",
+   "netlist_kind": "ind",
+   "glyph": "inductor",
+   "absorbed_into": null,
+   "center": [
+    522.5,
+    67.5
+   ],
+   "bbox": [
+    516,
+    48,
+    529,
+    87
+   ],
+   "gate_side": null,
+   "source_toward": null,
+   "label_side": null,
+   "evidence": "Left element (coil) of the right R||L tank, between the vdd tee and the outn drain node. In the netlist xl9 joins outn to net059 and reaches vdd through the DC-block cap xc11, which is not drawn."
+  },
+  {
+   "drawn_name": null,
+   "netlist_name": "xr40",
+   "netlist_kind": "res",
+   "glyph": "resistor",
+   "absorbed_into": "RES_LOAD_N",
+   "center": [
+    560,
+    67.5
+   ],
+   "bbox": [
+    554,
+    49,
+    566,
+    86
+   ],
+   "gate_side": null,
+   "source_toward": null,
+   "label_side": null,
+   "evidence": "Member of RES_LOAD_N: the right resistor of the right R||L tank (vdd tee to the outn drain node) stands for the 2-resistor series chain xr40-xr41 (vdd to net032 to outn)."
+  },
+  {
+   "drawn_name": null,
+   "netlist_name": "xr41",
+   "netlist_kind": "res",
+   "glyph": "resistor",
+   "absorbed_into": "RES_LOAD_N",
+   "center": [
+    560,
+    67.5
+   ],
+   "bbox": [
+    554,
+    49,
+    566,
+    86
+   ],
+   "gate_side": null,
+   "source_toward": null,
+   "label_side": null,
+   "evidence": "Member of RES_LOAD_N: the right resistor of the right R||L tank (vdd tee to the outn drain node) stands for the 2-resistor series chain xr40-xr41 (vdd to net032 to outn)."
+  }
+ ],
+ "abstract_symbols": [
+  {
+   "id": "RES_LOAD_P",
+   "kind": "resistor",
+   "netlist_devices": [
+    "xr39",
+    "xr38",
+    "xr37",
+    "xr36",
+    "xr35",
+    "xr34",
+    "xr33",
+    "xr32"
+   ],
+   "center": [
+    192,
+    70.5
+   ],
+   "bbox": [
+    186,
+    52,
+    198,
+    89
+   ],
+   "note": "Series chain of 8 equal resistors (l=24u, w=3u) from vdd to outp, internal nets net058, net057, net042, net056, net055, net054, net060, drawn as the one resistor of the CG load tank (zigzag x 186..198, y 53..88, on the tank's left leg x=191)."
+  },
+  {
+   "id": "RES_LOAD_N",
+   "kind": "resistor",
+   "netlist_devices": [
+    "xr40",
+    "xr41"
+   ],
+   "center": [
+    560,
+    67.5
+   ],
+   "bbox": [
+    554,
+    49,
+    566,
+    86
+   ],
+   "note": "Series chain of 2 resistors (l=24u, w=3u) from vdd to outn via net032, drawn as the one resistor of the CS load tank (zigzag x 554..566, y 50..85, on the tank's right leg x=560)."
+  },
+  {
+   "id": "CAP_BANK_CG",
+   "kind": "other",
+   "drawn_glyph": "capacitor",
+   "netlist_devices": [
+    "xc12",
+    "xc9"
+   ],
+   "center": [
+    139.5,
+    205
+   ],
+   "bbox": [
+    128,
+    201,
+    151,
+    209
+   ],
+   "note": "Capacitor bank: two parallel 16u x 16u MIM caps (net0252 to vss) drawn as one capacitor (plates y 202-203 and 207-208, x 128..151) that AC-grounds the CG gate. Kind 'other' = capacitor bank."
+  }
+ ],
+ "external_elements": [],
+ "ports": [
+  {
+   "net": "in",
+   "side": "bottom",
+   "anchor": [
+    333,
+    281
+   ],
+   "drawn_as": "pin_stub",
+   "note": "Vertical stub x=333 from the bottom bus (y=243) down to its free end y=281; text 'VIN' centred ~(336,300) below it. The drawn bus is in_int (CG source, xc43 bottom plate); the series input inductor xl7 (in -> in_int) is not drawn, so the pin sits directly on that bus."
+  },
+  {
+   "net": "vmain",
+   "side": "left",
+   "anchor": [
+    57,
+    168
+   ],
+   "drawn_as": "pin_stub",
+   "note": "Left 'VBIAS' (text bbox [13,163,56,179]); horizontal stub y=168 from x=57 to the xr10 zigzag (x=88). Identified as vmain by connectivity (xr10 feeds the CG gate net0252)."
+  },
+  {
+   "net": "vaux",
+   "side": "interior",
+   "anchor": [
+    388,
+    167
+   ],
+   "drawn_as": "pin_stub",
+   "note": "Right 'VBIAS' (text bbox [344,161,387,177]); horizontal stub y=167 from x=388 to the xr5 zigzag (x=418). Identified as vaux by connectivity (xr5 feeds the CS gate net011). The pin enters its own gate network from the left but sits mid-drawing (x at ~0.62 of the device-centre extent), between the two branches; relative to the devices on its net (xr5) it is 'left'. Both bias pins carry the same text 'VBIAS' although they are different nets."
+  },
+  {
+   "net": "vdd",
+   "side": "top",
+   "anchor": [
+    206.5,
+    3.5
+   ],
+   "drawn_as": "none",
+   "note": "Tee supply symbol above the CG tank (bar y 3-4, x 191..222; stem x=206 down to the tank top y=33). No text."
+  },
+  {
+   "net": "vdd",
+   "side": "top",
+   "anchor": [
+    541,
+    3.5
+   ],
+   "drawn_as": "none",
+   "note": "Tee supply symbol above the CS tank (bar y 3-4, x 526..556; stem x=541 down to the tank top y=33). No text."
+  },
+  {
+   "net": "vss",
+   "side": "bottom",
+   "anchor": [
+    139.5,
+    252.5
+   ],
+   "drawn_as": "none",
+   "note": "Ground triangle under the CG gate cap bank (top bar y=247, apex y~258, x 132..147). No text."
+  },
+  {
+   "net": "vss",
+   "side": "bottom",
+   "anchor": [
+    541.5,
+    252.5
+   ],
+   "drawn_as": "none",
+   "note": "Ground triangle under the xm4 source (top bar y=247, apex y~258, x 534..549). No text."
+  }
+ ],
+ "internal_net_pins": [
+  {
+   "net": "outp",
+   "drawn_text": "VOUT+",
+   "anchor": [
+    258,
+    123
+   ],
+   "text_center": [
+    281,
+    125
+   ],
+   "drawn_as": "pin_stub",
+   "faces": "right",
+   "side": "interior",
+   "note": "Output pin of the drawing: stub y=123 from the CG drain column x=206 right to x=258, text 'VOUT+' (bbox [260,117,302,133]). It is on net outp (xm13 drain), an INTERNAL net of our netlist: the netlist port voutp is the output of the source follower xm10 (gate net033 coupled from outp by xc5), which is not drawn. Not listed under ports for that reason."
+  },
+  {
+   "net": "outn",
+   "drawn_text": "VOUT -",
+   "anchor": [
+    460,
+    123
+   ],
+   "text_center": [
+    431.5,
+    124
+   ],
+   "drawn_as": "pin_stub",
+   "faces": "left",
+   "side": "interior",
+   "note": "Output pin of the drawing: stub y=123 from the CS drain column x=541 left to x=460, text 'VOUT -' (bbox [410,116,453,132]). It is on net outn (xm4 drain), an INTERNAL net of our netlist: the netlist port voutn is the output of the source follower xm12 (gate net063 coupled from outn by xc6), which is not drawn. Not listed under ports for that reason."
+  }
+ ],
+ "ports_not_drawn": [
+  {
+   "net": "voutp",
+   "note": "Source-follower output (xm10 source, xr0 to vss); the follower stage is not drawn. The drawing's VOUT+ pin is on outp instead (see internal_net_pins)."
+  },
+  {
+   "net": "voutn",
+   "note": "Source-follower output (xm12 source, xr1 to vss); the follower stage is not drawn. The drawing's VOUT- pin is on outn instead (see internal_net_pins)."
+  },
+  {
+   "net": "sf_bias",
+   "note": "Gate bias of the two source followers through xr3/xr4; nothing of it is drawn."
+  }
+ ],
+ "rails": [
+  {
+   "net": "vdd",
+   "drawn_as": "tee_symbol",
+   "positions": [
+    [
+     206.5,
+     3.5
+    ],
+    [
+     541,
+     3.5
+    ]
+   ],
+   "summary": "top: one tee above each R||L load tank (x 206 and x 541), no rail line, no text"
+  },
+  {
+   "net": "vss",
+   "drawn_as": "ground_symbol",
+   "positions": [
+    [
+     139.5,
+     252.5
+    ],
+    [
+     541.5,
+     252.5
+    ]
+   ],
+   "summary": "bottom: one ground under the CG gate cap bank (x 139.5), one under the CS source (x 541.5), no text"
+  }
+ ],
+ "net_presentation": [
+  {
+   "net": "vdd",
+   "style": "split_wire_and_labels",
+   "note": "Two separate wire islands, each fed by its own tee symbol: stem x=206 to the CG tank top (y=33, x 192..221) and stem x=541 to the CS tank top (y=33, x 524..560). Joined only by the symbol."
+  },
+  {
+   "net": "vss",
+   "style": "split_wire_and_labels",
+   "note": "Two ground symbols, no common wire: under the cap bank (x=139.5, lead y 208..247) and under the xm4 source (x=541, lead y 182..247)."
+  },
+  {
+   "net": "in_int",
+   "style": "wire",
+   "note": "Bottom bus y=243 from the xm13 source column (x=206, y 183..243) to the xc43 bottom lead (x=474, y 208..243); VIN stub x=333 hangs from it. Because xl7 is not drawn, this wire also carries the port net 'in' (in and in_int merged)."
+  },
+  {
+   "net": "outp",
+   "style": "wire",
+   "note": "xm13 drain stub y=153 -> column x=206 up to the tank bottom y=108 (tank legs x=191 resistor, x=221 inductor); VOUT+ stub y=123 to x=258."
+  },
+  {
+   "net": "outn",
+   "style": "wire",
+   "note": "xm4 drain stub y=152 -> column x=541 up to the tank bottom y=106 (tank legs x=523 inductor, x=560 resistor); VOUT- stub y=123 left to x=460."
+  },
+  {
+   "net": "net0252",
+   "style": "wire",
+   "note": "CG gate line y=168 from xr10 (x=117) to the xm13 gate plate (x=184); cap-bank lead x=139.5 down (y 168..202). Unlabelled."
+  },
+  {
+   "net": "net011",
+   "style": "wire",
+   "note": "CS gate line y=167 from xr5 (x=446) to the xm4 gate plate (x=519); xc43 lead x=474 down (y 167..202). Unlabelled."
+  },
+  {
+   "net": "vmain",
+   "style": "wire",
+   "note": "Pin stub y=168, x 57..88 (left 'VBIAS')."
+  },
+  {
+   "net": "vaux",
+   "style": "wire",
+   "note": "Pin stub y=167, x 388..418 (right 'VBIAS')."
+  }
+ ],
+ "symmetry": [
+  {
+   "axis": "vertical",
+   "coord": 374,
+   "pairs": [
+    [
+     "xl8",
+     "xl9"
+    ]
+   ],
+   "self_symmetric": [],
+   "abstract_pairs": [
+    [
+     "RES_LOAD_P",
+     "RES_LOAD_N"
+    ]
+   ],
+   "pair_axis_px": {
+    "xl8/xl9": 372,
+    "RES_LOAD_P/RES_LOAD_N": 376
+   },
+   "note": "Only the two R||L load tanks are drawn as mirror images: CG tank = resistor left (x 192) / inductor right (x 221.5), CS tank = inductor left (x 522.5) / resistor right (x 560), i.e. resistors outermost, inductors innermost, same row (y 70.5 / 67.5); tank boxes x 191..221 and 523..560 reflect about x~374. The resistor pair is recorded as abstract_pairs (abstract-symbol ids cannot be named in pairs). The rest of the drawing is NOT mirrored: xm13 and xm4 both have the gate on the left and the source down, and both gate networks (VBIAS -> resistor -> gate, cap below) sit left of their transistor, i.e. the CS branch is a translated copy (+335 px) of the CG branch; the circuit itself is asymmetric (CG vs CS), so xm13/xm4, xr10/xr5 and the caps are not mirror pairs."
+  }
+ ],
+ "rows": [
+  [
+   "xr39",
+   "xr38",
+   "xr37",
+   "xr36",
+   "xr35",
+   "xr34",
+   "xr33",
+   "xr32",
+   "xl8",
+   "xl9",
+   "xr40",
+   "xr41"
+  ],
+  [
+   "xr10",
+   "xm13",
+   "xr5",
+   "xm4"
+  ],
+  [
+   "xc12",
+   "xc9",
+   "xc43"
+  ]
+ ],
+ "columns": [
+  [
+   "xr10"
+  ],
+  [
+   "xc12",
+   "xc9"
+  ],
+  [
+   "xm13",
+   "xr39",
+   "xr38",
+   "xr37",
+   "xr36",
+   "xr35",
+   "xr34",
+   "xr33",
+   "xr32"
+  ],
+  [
+   "xl8"
+  ],
+  [
+   "xr5"
+  ],
+  [
+   "xc43"
+  ],
+  [
+   "xm4",
+   "xl9"
+  ],
+  [
+   "xr40",
+   "xr41"
+  ]
+ ],
+ "groups": [
+  {
+   "name": "cg_input_device",
+   "devices": [
+    "xm13"
+   ],
+   "drawn_box": false,
+   "function": "common-gate input transistor: source on the input node (in_int / VIN), gate AC-grounded, drain outp (VOUT+); left branch"
+  },
+  {
+   "name": "cg_gate_bias",
+   "devices": [
+    "xr10",
+    "xc12",
+    "xc9"
+   ],
+   "drawn_box": false,
+   "function": "CG gate bias from vmain (left VBIAS) through xr10, gate decoupled to vss by the cap bank xc12||xc9; left of xm13"
+  },
+  {
+   "name": "cg_load",
+   "devices": [
+    "xr39",
+    "xr38",
+    "xr37",
+    "xr36",
+    "xr35",
+    "xr34",
+    "xr33",
+    "xr32",
+    "xl8"
+   ],
+   "drawn_box": false,
+   "function": "R||L load tank of the CG branch between vdd and outp (8-resistor chain drawn as one resistor; xl8 drawn without its DC-block cap xc8); above xm13"
+  },
+  {
+   "name": "cs_input_device",
+   "devices": [
+    "xm4"
+   ],
+   "drawn_box": false,
+   "function": "common-source (noise-cancelling) transistor: gate AC-coupled to the input, source vss, drain outn (VOUT-); right branch"
+  },
+  {
+   "name": "cs_gate_bias_coupling",
+   "devices": [
+    "xr5",
+    "xc43"
+   ],
+   "drawn_box": false,
+   "function": "CS gate bias from vaux (right VBIAS) through xr5 and input coupling cap xc43 from in_int to the gate; left of xm4"
+  },
+  {
+   "name": "cs_load",
+   "devices": [
+    "xl9",
+    "xr40",
+    "xr41"
+   ],
+   "drawn_box": false,
+   "function": "R||L load tank of the CS branch between vdd and outn (2-resistor chain drawn as one resistor; xl9 drawn without its DC-block cap xc11); above xm4"
+  }
+ ],
+ "signal_flow": {
+  "inputs_side": "bottom: VIN pin at the bottom middle (stub x=333, free end y=281) on the bus y=243 that joins the CG source (left) and the CS coupling cap (right); bias pins VBIAS enter each gate network from the left (vmain at the far left x=57, vaux mid-drawing x=388)",
+  "outputs_side": "upper middle, facing each other: VOUT+ stub points right from the CG drain (y=123, end x=258), VOUT- stub points left from the CS drain (y=123, end x=460); these are nets outp/outn (the netlist's voutp/voutn follower outputs are not drawn)",
+  "direction": "bottom-to-top",
+  "notes": "Two branches side by side, each a vertical stack vdd tee -> R||L tank -> drain node (output stub) -> transistor -> source: left = CG branch (xm13, source to the VIN bus), right = CS branch (xm4, source to ground). Gate networks are horizontal at transistor height (y~168) left of each transistor, with their capacitor hanging below (CG: to ground; CS: to the VIN bus). The input bus runs along the bottom (y=243) under both branches. Supply at the top, grounds at the bottom."
+ },
+ "topology_differences": [
+  "Source-follower output buffers not drawn: xm10 (d vdd, g net033, s voutp) and xm12 (d vdd, g net063, s voutn), their loads xr0 (voutp-vss) and xr1 (voutn-vss), coupling caps xc5 (outp-net033) and xc6 (outn-net063) and bias resistors xr3 (net033-sf_bias) and xr4 (net063-sf_bias). Ports voutp, voutn and sf_bias therefore do not appear; the drawing takes its outputs VOUT+/VOUT- directly at the drains, i.e. on our internal nets outp/outn.",
+  "Input inductor xl7 (in -> in_int) not drawn: the VIN pin sits directly on the bus that joins the xm13 source and the xc43 bottom plate, so the drawing merges nets in and in_int.",
+  "DC-block caps of the load inductors not drawn: xc8 (net047-vdd, 100u x 50u) in series with xl8 and xc11 (net059-vdd) in series with xl9. The drawn inductors connect the vdd tee directly to the drain node, so nets net047/net059 do not appear.",
+  "Load resistors abstracted: the CG tank resistor is the 8-resistor series chain xr39..xr32 (vdd -> outp, internal nets net058, net057, net042, net056, net055, net054, net060 hidden); the CS tank resistor is the 2-resistor chain xr40-xr41 (vdd -> net032 -> outn). Each is drawn as one resistor (abstract symbols RES_LOAD_P / RES_LOAD_N).",
+  "CG gate decoupling abstracted: one drawn capacitor to ground stands for the two parallel MIM caps xc12 and xc9 (net0252-vss), abstract symbol CAP_BANK_CG.",
+  "Net naming: both bias pins are labelled 'VBIAS' in the drawing, but they are two different nets/ports in the netlist: vmain (left, CG gate via xr10) and vaux (right, CS gate via xr5). VIN = in, VOUT+ = outp, VOUT- = outn (outp/outn are internal nets of our netlist). No instance names or device values are drawn.",
+  "Terminals not drawn: MOS bulks (xm13 bulk = in_int and xm4 bulk = vss, both tied to their own source, so the 3-terminal symbols lose nothing) and the third (substrate) terminal 'b' of the resistors (vdd), MIM caps (vdd or vss) and inductors (vss).",
+  "No connection of a drawn element contradicts the netlist: xm13 (d outp, g net0252, s in_int), xm4 (d outn, g net011, s vss), xr10 (vmain-net0252), xr5 (vaux-net011), xc43 (net011-in_int), cap bank (net0252-vss), tanks (vdd-outp, vdd-outn) all match under the abstractions above."
+ ],
+ "not_drawn_devices": {
+  "xm10": "source follower (voutp)",
+  "xm12": "source follower (voutn)",
+  "xr0": "follower load voutp-vss",
+  "xr1": "follower load voutn-vss",
+  "xr3": "follower gate bias net033-sf_bias",
+  "xr4": "follower gate bias net063-sf_bias",
+  "xc5": "coupling cap outp-net033",
+  "xc6": "coupling cap outn-net063",
+  "xl7": "series input inductor in-in_int",
+  "xc8": "DC-block cap of xl8 (net047-vdd)",
+  "xc11": "DC-block cap of xl9 (net059-vdd)"
+ },
+ "confidence_notes": [
+  "Frame = native 570x324 JPEG (a black border rectangle at x 0-1/568-569, y 0-1/322-323 is the figure frame, not a circuit element). Coordinates measured from dark-pixel runs (gray < 150) and checked on 4x grid crops; estimated error +-1 px.",
+  "MOS centre = midpoint between the gate plate (xm13 x=184, xm4 x=519) and the channel bar (x 191-192 / 526-527), y = channel midpoint (xm13 y 153..183, xm4 y 152..182). bbox spans gate plate to the S/D column (x=206 / x=541) and includes the source arrow. Both NMOS have the arrow on the lower stub pointing out (source down), gate plate left.",
+  "Passive centres = glyph body centres: zigzag/coil extents for resistors and inductors, plate midpoint for capacitors. Abstract-symbol members carry the symbol centre and bbox.",
+  "Device mapping is unique by connectivity (no drawn names exist): the transistor whose source is on the VIN bus and whose gate is grounded by a capacitor is the CG device xm13; the transistor whose source is grounded and whose gate is capacitively coupled to the VIN bus is the CS device xm4; tanks, gate resistors and caps follow from the drain/gate nodes they hang on.",
+  "Modelling choices: (a) xc8/xc11 are treated as not drawn rather than absorbed into the inductor glyphs (the drawn inductors are xl8/xl9 themselves; the series DC-block caps are omitted by the concept drawing); (b) the VOUT+/VOUT- pins are recorded under internal_net_pins, not ports, because they sit on internal nets outp/outn while the port nets voutp/voutn are follower outputs that are not drawn; (c) vaux's side is 'interior' in whole-drawing terms (the scorer derives 'left' relative to xr5).",
+  "Symmetry is partial: only the two load tanks are mirrored (resistors outer, inductors inner). The inductor coil glyphs themselves are identical (not reflected); the mirror is in the R/L order within the tanks."
+ ],
+ "provenance": "round-5 review-2 annotation of the official ALIGN figure (single annotator, Claude Opus 5.5 subagent), 2026-11-01; netlist names from data/align_pairs/inputs/cdb_rf_lna.sp"
+}

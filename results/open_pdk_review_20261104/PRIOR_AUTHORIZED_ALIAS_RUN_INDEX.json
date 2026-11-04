@@ -1,0 +1,112 @@
+{
+  "scope": "open_pdk_synthetic",
+  "passed": true,
+  "lineage": {
+    "replay": "open-pdk-review-final-01",
+    "history": "fresh complete replay after A061 complete source-keyed SKY130 LVS-format fix; does not overwrite earlier attempts",
+    "integration_bases": [
+      "09d4ca21",
+      "65009295"
+    ]
+  },
+  "results": "evidence/RESULT.json",
+  "receipt": "evidence/EXECUTION_RECEIPT.json",
+  "source": "evidence/source.sp",
+  "drawing": "evidence/inverter.drawio",
+  "preview_svg": "evidence/inverter.svg",
+  "preview_png": "evidence/inverter.png",
+  "response_plot": "response.png",
+  "model_manifest": "models/sky130/PROVENANCE.json",
+  "main_positive_report": "evidence/positive/report.json",
+  "native_lvs": "evidence/positive/xschem_actual.sp",
+  "native_simulation_raw": "evidence/positive/xschem_simulation_actual.sp",
+  "native_simulation_boundary_adapter": "evidence/positive/xschem_simulation_dut.sp",
+  "actual_saved_native_bundle": "evidence/positive/bundle",
+  "multiplicity_report": "evidence/multiplicity/positive/report.json",
+  "terminal_attributes_report": "evidence/terminal_attributes/positive/report.json",
+  "mutations": {
+    "width": {
+      "rejected": true,
+      "report": "evidence/width/report.json",
+      "mutated_file": "evidence/mutation_width.drawio"
+    },
+    "nf_added": {
+      "rejected": true,
+      "report": "evidence/nf_added/report.json",
+      "mutated_file": "evidence/mutation_nf_added.drawio"
+    },
+    "model": {
+      "rejected": true,
+      "report": "evidence/model/report.json",
+      "mutated_file": "evidence/mutation_model.drawio"
+    },
+    "missing_model": {
+      "rejected": true,
+      "report": "evidence/missing_model/report.json",
+      "mutated_file": "evidence/mutation_missing_model.drawio"
+    },
+    "wrong_gate": {
+      "rejected": true,
+      "report": "evidence/wrong_gate/report.json",
+      "mutated_file": "evidence/mutation_wrong_gate.drawio"
+    },
+    "geometry": {
+      "rejected": true,
+      "report": "evidence/geometry/report.json",
+      "mutated_file": "evidence/mutation_geometry.drawio"
+    },
+    "connection": {
+      "rejected": true,
+      "report": "evidence/connection/report.json",
+      "mutated_file": "evidence/mutation_connection.drawio"
+    },
+    "missing_include": {
+      "rejected": true,
+      "report": "evidence/missing_include/verify/report.json",
+      "mutated_file": "evidence/missing_include/bundle/models.sp"
+    },
+    "nf_missing": {
+      "rejected": true,
+      "report": "evidence/multiplicity/nf_missing/report.json",
+      "mutated_file": "evidence/multiplicity/nf_missing.drawio"
+    },
+    "nf_changed": {
+      "rejected": true,
+      "report": "evidence/multiplicity/nf_changed/report.json",
+      "mutated_file": "evidence/multiplicity/nf_changed.drawio"
+    },
+    "ad_missing": {
+      "rejected": true,
+      "report": "evidence/terminal_attributes/ad_missing/report.json",
+      "mutated_file": "evidence/terminal_attributes/ad_missing.drawio"
+    },
+    "ad_changed": {
+      "rejected": true,
+      "report": "evidence/terminal_attributes/ad_changed/report.json",
+      "mutated_file": "evidence/terminal_attributes/ad_changed.drawio"
+    }
+  },
+  "tests": {
+    "command": "pytest -q tests/round7/test_open_pdk_review.py tests/round5/test_native_review_harness.py",
+    "passed": 71,
+    "log": "tests.log"
+  },
+  "summary": {
+    "compared_all_vector_values": 1907,
+    "op_output_v": 0.4989144766243302,
+    "max_ac_gain": 11.766818202879781,
+    "transient_output_span_v": 1.8893175915330598,
+    "width_mutation_op_difference_v": 0.4148909386679648,
+    "rejected_mutations": 12
+  },
+  "capture_policy": "evidence bytes are unchanged actual execution captures; absolute runtime strings inside them are descriptive. Paths in this index are package-relative. Rerun the repository runner to create current-location include paths.",
+  "final_binding_closure": {
+    "accepted": true,
+    "record": "final_binding_closure/CLOSURE.json",
+    "report": "final_binding_closure/report.json",
+    "receipt": "final_binding_closure/EXECUTION_RECEIPT.json",
+    "binding_sha256": "0fbc77744a02d1d20fba6dc1fa82e8165db630744db50a4b0c3565a81d986f26",
+    "scope": "Targeted saved-file/native/numerical closure after binding ports_bound ambiguity guard; no generation or mutation replay"
+  },
+  "current_source_native_closure": "CURRENT_SOURCE_NATIVE_CLOSURE.json"
+}

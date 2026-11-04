@@ -1,0 +1,38 @@
+* n2s r6 ngspice check: mut2 vector 3
+.options rshunt=1e12 reltol=1e-9 vntol=1e-12 abstol=1e-16 gmin=1e-15 itl1=1000 itl2=1000 noacct
+.model n2s_n nmos level=1 vto=0.35 kp=200u gamma=0.45 phi=0.7 lambda=0.08 tox=3n cgso=3e-10 cgdo=3e-10 cgbo=1e-11
+.model n2s_p pmos level=1 vto=-0.35 kp=80u gamma=0.4 phi=0.7 lambda=0.1 tox=3n cgso=3e-10 cgdo=3e-10 cgbo=1e-11
+.model n2s_npn npn is=1e-16 bf=100 br=2 vaf=50 cje=1e-14 cjc=5e-15 tf=1e-11
+.model n2s_pnp pnp is=5e-17 bf=50 br=2 vaf=40 cje=1e-14 cjc=5e-15 tf=2e-11
+.model n2s_d d is=1e-14 n=1.05 cjo=5e-15 rs=10
+D0 n1 n2 n2s_d area=3.15e+11 m=1
+M1 n3 n4 n5 n5 n2s_p W=1.000000000e+00 L=3.000000000e+00 M=1
+M2 n4 n2 n6 n6 n2s_n W=2.000000000e+00 L=3.000000000e+00 M=1
+M3 n3 n7 n6 n7 n2s_n W=2.000000000e+00 L=3.000000000e+00 M=1
+M4 n7 n2 n8 n8 n2s_p W=1.000000000e+00 L=3.000000000e+00 M=1
+M5 n7 n2 n1 n1 n2s_n W=1.000000000e+00 L=3.000000000e+00 M=1
+M6 n4 n3 n5 n5 n2s_p W=1.000000000e+00 L=3.000000000e+00 M=1
+VP0 n5 0 DC 0.982785 AC 0.878779 93.777
+VP1 n8 0 DC 0.810217 AC 0.824525 197.532
+VP2 n2 0 DC 0.902166 AC 0.112638 259.094
+VP3 n3 0 DC 0.310148 AC 0.458941 296.944
+VP4 n4 0 DC 0.729832 AC 0.701338 0.411
+VP5 n6 0 DC 0.898838 AC 0.54422 312.337
+VP6 n1 0 DC 0.683984 AC 0.31952 117.074
+.control
+set filetype=ascii
+op
+write /workspace/n2s-cloud/continuation/nsx-freeze2-recovery-01/ng/work/c_4c3103451e4c/mut2_v3.op.raw
+ac lin 1 1000 1000
+write /workspace/n2s-cloud/continuation/nsx-freeze2-recovery-01/ng/work/c_4c3103451e4c/mut2_v3.ac0.raw
+ac lin 1 100000 100000
+write /workspace/n2s-cloud/continuation/nsx-freeze2-recovery-01/ng/work/c_4c3103451e4c/mut2_v3.ac1.raw
+ac lin 1 1e+07 1e+07
+write /workspace/n2s-cloud/continuation/nsx-freeze2-recovery-01/ng/work/c_4c3103451e4c/mut2_v3.ac2.raw
+ac lin 1 1e+09 1e+09
+write /workspace/n2s-cloud/continuation/nsx-freeze2-recovery-01/ng/work/c_4c3103451e4c/mut2_v3.ac3.raw
+ac lin 1 1e+10 1e+10
+write /workspace/n2s-cloud/continuation/nsx-freeze2-recovery-01/ng/work/c_4c3103451e4c/mut2_v3.ac4.raw
+quit
+.endc
+.end

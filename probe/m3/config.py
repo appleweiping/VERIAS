@@ -49,6 +49,54 @@ class ProbeConfig:
     coaxial: bool = False             # round 4: band blocks with pairs share the host block's symmetry axis
     label_port: str = "drop"          # round 4 'keep': a port net drawn by labels keeps one port terminal
     port_bar: bool = False            # round 4 (mentor): port terminals stay off gate bars (realize._bar_corridors)
+    rail_bus: bool = False            # round 5: rail pins of one row joined by one bus with one glyph (designer style)
+    port_outward: bool = False        # round 5: port terminals leave their net away from the drawing's centre line
+    inv_cols: bool = False            # round 5: CMOS inverters (complementary pair, shared drain and gate) in one column
+    series_cols: bool = False         # round 6: a lone device stacked over / under its only same-kind series partner
+    xc_inner: bool = False            # round 7: a cross-coupled mirror pair drawn nearest its symmetry axis
+    face_lock: bool = False           # round 7: a facing current mirror is not flipped apart by a flip move
+    split_stack: bool = False         # round 7: a split transistor (Mx / Mxs) drawn as one stack, one gate side
+    rail_aware: bool = False          # round 7: leaf placement sees the role map's rails (vps), not names only
+    inv_column: bool = False          # round 7 (R4): inverter-like column drawn about the line through input and output
+    bias_tee: bool = False            # round 7 (R4 c): a bias-tee resistor vertical, its bias pin at the top / bottom
+    stage_row: bool = False           # round 7 (rf R2): same-kind mirror pairs on one differential drain pair, one row
+    quad: bool = False                # round 7 (rf R4): a commutating quad's two local pairs side by side, nested axes
+    port_tap: bool = False            # round 6: a pin between two stacked devices tapped from the middle of their wire
+    body_source: bool = False         # round 6: bulk tied to the device's own source drawn by the body-tied glyph
+    port_axis: bool = False           # round 7: port sides judged against the pins' own symmetry axis; bias bars kept
+    body_final: bool = False          # round 7: the chosen placement redrawn with the body-tied glyph (bulk = source)
+    label_free: bool = False          # round 7 (cmp-place A): intent label nets carry no wire length in the leaf model
+    # (cmp-place: label_free / keep_halves / bridge_axis shape the leaves of intent proposals only - leaf_spec conv)
+    keep_halves: bool = False         # round 7 (cmp-place B): mirror pairs keep their halves (leaf + compose)
+    bridge_axis: bool = False         # round 7 (cmp-place E): a device bridging the two halves sits on the axis
+    rail_runs: bool = False           # round 7: a rail bus only over a run of rail pins with no other net's pin between
+    rail_tees: bool = False           # round 7: before the all-label fallback, the ladder with a local rail glyph per pin
+    rail_label_rungs: bool = False    # round 7: then rail pins as labels with the signal nets still wired
+    rail_intent: bool = False         # round 7: those rail rungs only for intent-compiled arrangements (and their moves)
+    sc_ladder: bool = False           # round 7: switch / capacitor network without amplifier drawn as a ladder template
+    glyph_ports: bool = False         # round 7 (glyphio): a port driven only by a gate glyph leaves beyond its net
+    gate_flip: bool = False           # round 7 (logicloop / converge): gate glyphs follow the placement's flips
+    ds_rail: bool = False             # round 7 (generality): failed routed rung redrawn with Repr.ds_rail (D = S tie)
+    size_text: bool = False           # round 7 (generality): w / l written as plain numbers shown as written
+    quiet_cards: bool = False         # round 7 (generality): type-only .model cards carried by their devices, no box
+    rail_prune: bool = False          # round 7 (generality follow-up): a rail glyph the router could not join is removed
+    # round 7 (generality follow-up): a rail glyph attached to no device pin (no wire, pin or bus attached, or only a
+    # label of its own) counts as a severe visual defect in the designer key (drawing.measure 'float_rails',
+    # DesignerPool.key), weighted so that such a candidate loses
+    float_rail: bool = False
+    # round 7 (latch-side): when every verified candidate has severe text defects, the designer key compares severe
+    # counts in steps of one device text above the pool minimum (the first step includes it), so the designer cost
+    # decides between drawings with similar counts
+    severe_steps: bool = False
+    # round 7 (latch-side): a side-out stage is joined to its driver by name (split nets, each piece wired, one name)
+    side_split: bool = False
+    bias_names: bool = False          # round 7 (biasnames): in-netlist bias voltages drawn as two named wired pieces
+    branch_cols: bool = False         # round 7 (branchcols): a stacked band block's branches over their series partners
+    branch_rows: bool = False         # round 7 (branchrows): such a block right above (below) its partners when free
+    glyphs: bool = False             # round 5: gate / amplifier glyphs for kept cells, switch glyphs for phase-gated MOS
+    rungs: bool = False               # round 7 (rungs): a rung across the halves drawn in its own row, centred on the axis
+    block_side: bool = False          # round 7 (rungs): a block-beside drawing's core oriented by the intent's port sides
+    mirror_face: bool = False         # round 5 (review 2): a current mirror in one row is drawn as a facing pair
     bend_cap: int = 2
     # LLM components (§3.2): read by the ANCHOR arm only
     llm_dir: str = "llm"              # L2: 'llm' | 'zsrc'

@@ -1,0 +1,149 @@
+{
+ "condition": "raw",
+ "convert_report": {
+  "by_kind": {
+   "nmos": 6,
+   "pmos": 6,
+   "res": 2
+  },
+  "control_blocks": 0,
+  "converted": 14,
+  "extra_pins": {
+   "R1": {
+    "b": "sub!"
+   },
+   "R2": {
+    "b": "sub!"
+   }
+  },
+  "kept_x": [],
+  "ok": true,
+  "pdk": "sg13g2",
+  "pin_count_errors": [],
+  "unknown_models": []
+ },
+ "deck": "/tmp/claude-0/r7/nsx_test/inputs/c_d80fc53783de.sp",
+ "deck_sha256": "1e29fa9f6ccb55406a4feef582017077f8acea707572bffe1ea4388997e05a69",
+ "dev": {
+  "M1": "M10",
+  "M10": "M1",
+  "M11": "M8",
+  "M12": "M9",
+  "M2": "M3",
+  "M3": "M5",
+  "M4": "M4",
+  "M5": "M11",
+  "M6": "M6",
+  "M7": "M7",
+  "M8": "M12",
+  "M9": "M2",
+  "R1": "R2",
+  "R2": "R1"
+ },
+ "dev_converted": {
+  "M1": "M10",
+  "M10": "M1",
+  "M11": "M8",
+  "M12": "M9",
+  "M2": "M3",
+  "M3": "M5",
+  "M4": "M4",
+  "M5": "M11",
+  "M6": "M6",
+  "M7": "M7",
+  "M8": "M12",
+  "M9": "M2",
+  "R1": "R2",
+  "R2": "R1"
+ },
+ "diagnostic_workaround": null,
+ "id": "c_d80fc53783de",
+ "ingest_ok": true,
+ "license": [
+  "Apache-2.0"
+ ],
+ "n_devices": 14,
+ "net": {
+  "VGND": "VGND",
+  "VNB": "VNB",
+  "VPB": "VPB",
+  "VPWR": "VPWR",
+  "bias_n": "bias_n",
+  "bias_p": "bias_p",
+  "dio_mid": "dio_mid",
+  "en": "en",
+  "enb": "enb",
+  "kick": "kick",
+  "kick_sw": "kick_sw",
+  "net1": "net1",
+  "res_bot": "res_bot"
+ },
+ "net_map_issues": [],
+ "opaque_id": "nsx044",
+ "path": "30_MHz_Fractional_N_PLL/design_data/xschem/BIAS_GEN.sch",
+ "pdk": "sg13g2",
+ "ports": [
+  {
+   "direction": "inout",
+   "name": "VPWR",
+   "role": "supply"
+  },
+  {
+   "direction": "inout",
+   "name": "VPB",
+   "role": "supply"
+  },
+  {
+   "direction": "inout",
+   "name": "VGND",
+   "role": "ground"
+  },
+  {
+   "direction": "inout",
+   "name": "VNB",
+   "role": "ground"
+  },
+  {
+   "direction": "in",
+   "name": "en",
+   "role": "signal"
+  },
+  {
+   "direction": "out",
+   "name": "bias_n",
+   "role": "signal"
+  },
+  {
+   "direction": "out",
+   "name": "bias_p",
+   "role": "signal"
+  },
+  {
+   "direction": "in",
+   "name": "enb",
+   "role": "signal"
+  }
+ ],
+ "rails_seen_by_framework": {
+  "VGND": "ground",
+  "VNB": "negsupply",
+  "VPB": "supply",
+  "VPWR": "supply"
+ },
+ "repo": "IHP-GmbH/TO_July2025",
+ "roundtrip_issues": [],
+ "roundtrip_ok": true,
+ "sch": "/tmp/claude-0/r7/nsx_test/n2s_data/stage1/IHP-GmbH__TO_July2025/30_MHz_Fractional_N_PLL/design_data/xschem/BIAS_GEN.sch",
+ "seed": 0,
+ "sha": "b71d2682daecf6e06c23972a4dca91696153e7f0",
+ "sim_netlist": "/tmp/claude-0/r7/nsx_test/n2s_data/netlists/sim/c_d80fc53783de.spice",
+ "sim_sha256": "a812537cb4a096a87149aaffd05ca1f6701c1c44a02f1ea1406c3023ce593daa",
+ "spice_ground_merge": [],
+ "sym_dirs": [
+  "/tmp/claude-0/r7/nsx_test/n2s_data/stage1/IHP-GmbH__TO_July2025/30_MHz_Fractional_N_PLL/design_data/xschem",
+  "/tmp/claude-0/r7/nsx_test/n2s_data/stage1/IHP-GmbH__TO_July2025/30_MHz_Fractional_N_PLL/design_data/xschem",
+  "/tmp/claude-0/r7/nsx_test/n2s_data/stage1/IHP-GmbH__TO_July2025"
+ ],
+ "tier": "M",
+ "unresolved_cells": []
+}

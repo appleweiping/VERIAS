@@ -118,7 +118,7 @@ def _geometric_bends(segs, attach_pts=()):
     return n
 
 
-def readability(sch: Schematic) -> dict:
+def readability(sch: Schematic, *, cfg=None) -> dict:
     segs = _segments(sch)
     dots = [(x, y) for (x, y, _) in sch.dots.values()]
     crossings = 0
@@ -155,7 +155,7 @@ def readability(sch: Schematic) -> dict:
     x0, y0, x1, y1 = sch.bounds()
     n_dev = max(1, sum(1 for i in sch.insts.values() if i.role == "device"))
     area = max(1.0, (x1 - x0) * (y1 - y0))
-    return {
+    out = {
         "crossings": crossings,
         "collinear_overlaps": ambiguous,
         "bends": bends,
@@ -169,6 +169,42 @@ def readability(sch: Schematic) -> dict:
         "n_labels": sum(1 for i in sch.insts.values() if i.role == "netlabel"),
         "n_dots": len(sch.dots),
     }
+    from .config import EngineConfig
+    if EngineConfig.active(cfg).profile == "r3":
+        out.update(crossing_breakdown(sch))
+    return out
+
+
+def floating_rail_glyphs(sch: Schematic, c: Circuit | None = None) -> list:
+    """Round 7 (generality follow-up, flag floatrail): ids of the rail glyphs (gnd / vdd / vneg / body) attached to no
+    device pin: nothing touches the glyph's pin - no wire (an end or any point of it), no other cell's pin, no junction
+    dot, so no bus either (bus runs are wires) - or what touches it reaches no device pin (a label of its own, another
+    glyph). The geometric pieces are those of `extract` (pins on wires, wire ends on wires, coincident pins), without
+    any join by name. Such a glyph is a visual defect: it reads as a connection that is not drawn (the D = S tie glyph
+    the router could not reach, NSX-dev c_e93952bb6c34). Exempt: a glyph whose net no device of `c` touches - a
+    declared rail pin the body never uses is drawn unconnected on purpose (realize._unused_pins). Works on the
+    in-memory drawing and on a read-back file alike (the net from `n2s_net`, else the glyph's net / name)."""
+    from .extract import UF, _geom_unions
+    from .schematic import RAIL_ROLES
+    uf = UF()
+    pins = [(("pin", i.id, r), i.pin_xy(r)) for i in sch.insts.values() if not i.is_text for r in i.sym.pins]
+    for k, _ in pins:
+        uf.find(k)
+    dots = [(("dot", d), (x, y)) for d, (x, y, _) in sch.dots.items()]
+    _geom_unions(uf, pins, dots, sch.wires, {"dangling_ends": 0, "unattached_pins": 0})
+    dev = {uf.find(k) for k, _ in pins if sch.insts[k[1]].role == "device"}
+    used = None if c is None else {str(n).lower() for d in c.devices for n in d.pins.values()}
+    out = []
+    for inst in sch.insts.values():
+        if inst.role not in RAIL_ROLES or not inst.sym.pins:
+            continue
+        if any(uf.find(("pin", inst.id, r)) in dev for r in inst.sym.pins):
+            continue
+        net = (inst.attrs or {}).get("n2s_net") or inst.net or inst.label
+        if used is not None and net is not None and str(net).lower() not in used:
+            continue
+        out.append(inst.id)
+    return out
 
 
 # ----------------------------------------------------------------------------- conventions

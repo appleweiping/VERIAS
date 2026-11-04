@@ -1,0 +1,14 @@
+** sch_path: /workspace/n2s-cloud/continuation/nsx-freeze2-recovery-01/tree/IHP-GmbH__TO_Sep2025/FLDO/design_data/xschem/ldo_ota.sch
+.subckt ldo_ota VCC GND Ibias_1u plus min out
+*.PININFO VCC:B GND:B plus:I min:I out:O Ibias_1u:I
+MM5 vbp plus tail GND sg13_hv_nmos w=3u l=2u ng=3 m=1
+MM6 out min tail GND sg13_hv_nmos w=3u l=2u ng=3 m=1
+MM7 tail Ibias_1u GND GND sg13_hv_nmos w=1u l=2u ng=1 m=2
+MM8 Ibias_1u Ibias_1u GND GND sg13_hv_nmos w=1u l=2u ng=1 m=1
+MM9 out vbp VCC VCC sg13_hv_pmos w=2u l=2u ng=2 m=1
+MM10 vbp vbp VCC VCC sg13_hv_pmos w=2u l=2u ng=2 m=1
+MMdummy0 GND Ibias_1u GND GND sg13_hv_nmos w=1u l=2u ng=1 m=2
+MMdummy1 tail tail tail GND sg13_hv_nmos w=1u l=2u ng=1 m=4
+MMdummyP VCC vbp VCC VCC sg13_hv_pmos w=1u l=2u ng=1 m=2
+.ends
+.end

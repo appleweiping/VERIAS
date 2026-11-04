@@ -335,6 +335,7 @@ def interface_names(c, dialect: str | None = "spice") -> frozenset:
     (Interface.ports, else the round-2 Circuit.ports of a .subckt top), else the ports inferred by
     recognize.classify_port (in/out/bias/clk; hier and generated nets excluded); every rail (Interface.rails, node 0,
     .global nets, the ground/supply name classes); parser aliases and alias declarations."""
+    from .netlist import is_ground_by_name_r3 as is_ground
     dia = dialect or "spice"
     nets = list(c.nets())
     iface = getattr(c, "interface", None)

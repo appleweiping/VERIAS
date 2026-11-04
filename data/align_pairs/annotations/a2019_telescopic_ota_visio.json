@@ -1,0 +1,666 @@
+{
+ "circuit": "a2019_telescopic_ota_visio",
+ "image": "data/align_pairs/a2019_telescopic_ota_visio/official.png",
+ "netlist": "data/align_pairs/inputs/a2019_telescopic_ota_visio.sp",
+ "image_px": [
+  412,
+  507
+ ],
+ "coordinate_convention": "pixels, origin top-left, y grows downward",
+ "devices": [
+  {
+   "drawn_name": null,
+   "netlist_name": "m9",
+   "netlist_kind": "pmos",
+   "glyph": "mos_transistor",
+   "absorbed_into": null,
+   "center": [
+    188.0,
+    80.5
+   ],
+   "bbox": [
+    163,
+    60,
+    203,
+    101
+   ],
+   "gate_side": "right",
+   "source_toward": "up",
+   "label_side": null,
+   "note": "Top-left PMOS (current-source load) of the left stack: channel bar x=183.5 (x 182-184, y 60-100), gate plate x=192.5 (y 61-100) with the gate bubble (x 191-202, y 74-86) on its right; the gate wire y=80.5 (x 200-297) runs right from the bubble to the m8 bubble (net vbiasp2, text 'Vbiasp2' above it). Upper S/D stub y=61.5 (x 163-184) to the left lead x=164.5, which rises (y 42-62) to the vdd! rail y=43.5: source = vdd! (up). Lower stub y=99.5 to the lead segment x=164.5 (y 98-128) down to the m7 upper stub: drain = net13. Bulk (vdd!) not drawn."
+  },
+  {
+   "drawn_name": null,
+   "netlist_name": "m8",
+   "netlist_kind": "pmos",
+   "glyph": "mos_transistor",
+   "absorbed_into": null,
+   "center": [
+    310.0,
+    80.5
+   ],
+   "bbox": [
+    296,
+    60,
+    335,
+    101
+   ],
+   "gate_side": "left",
+   "source_toward": "up",
+   "label_side": null,
+   "note": "Top-right PMOS, mirror image of m9 about x=249.0: gate bubble (x 296-306) and gate plate x=305.5 (y 61-100) on the left, channel bar x=314.5 (x 313-315, y 60-100); S/D stubs y=61.5 / y=99.5 run right to the lead x=333.5. Upper stub up the lead (y 42-62) to the right end of the vdd! rail (corner (333.5,43.5)): source = vdd! (up); lower stub to the lead segment x=333.5 (y 98-128) down to m6: drain = net12. Gate on the vbiasp2 wire y=80.5. Bulk (vdd!) not drawn."
+  },
+  {
+   "drawn_name": "Id",
+   "netlist_name": "i3",
+   "netlist_kind": "isrc",
+   "glyph": "current_source",
+   "absorbed_into": null,
+   "center": [
+    33.5,
+    99.0
+   ],
+   "bbox": [
+    13,
+    79,
+    54,
+    119
+   ],
+   "gate_side": null,
+   "source_toward": null,
+   "label_side": "bottom",
+   "note": "Ideal current source on the far-left wire x=33.5: circle, outer stroke x 13-53, y 79-118 (centre (33.5,99.0), centre-line radius ~19), with a downward arrow inside (x 29-37, y 86-112, head y 102-112). Top terminal x=33.5 (y 42-81) up to the left end of the vdd! rail (corner (33.5,43.5)); bottom terminal x=33.5 (y 116-395) down to the m4 drain stub (y=394.5), with the diode-strap tee at (33.5,361.5). Arrow down = current from vdd! into net1, as 'i3 vdd! net1 DC=idc'. Caption 'Id' (ink x 6-19, y 161-174, centre (13.0,168.0)) below-left of the circle, left of the lower lead: drawn_name 'Id', label_side 'bottom'."
+  },
+  {
+   "drawn_name": null,
+   "netlist_name": "m7",
+   "netlist_kind": "pmos",
+   "glyph": "mos_transistor",
+   "absorbed_into": null,
+   "center": [
+    188.0,
+    146.5
+   ],
+   "bbox": [
+    163,
+    126,
+    203,
+    167
+   ],
+   "gate_side": "right",
+   "source_toward": "up",
+   "label_side": null,
+   "note": "PMOS cascode of the left stack, a translated copy of m9 66 px lower: channel bar x=183.5 (y 126-166), gate plate x=192.5 (y 126-165) with the bubble (x 191-202) on the right; gate wire y=146.5 (x 200-297) to the m6 bubble (net vbiasp1, text 'Vbiasp1'). Upper stub y=127.5 to the lead segment x=164.5 (y 98-128) up to the m9 drain: source = net13 (up). Lower stub y=165.0 (y 163-166) to the left lead x=164.5 (y 163-222) = voutn: drain. Bulk (net13, tied to its source) not drawn."
+  },
+  {
+   "drawn_name": null,
+   "netlist_name": "m6",
+   "netlist_kind": "pmos",
+   "glyph": "mos_transistor",
+   "absorbed_into": null,
+   "center": [
+    310.0,
+    146.5
+   ],
+   "bbox": [
+    296,
+    126,
+    335,
+    167
+   ],
+   "gate_side": "left",
+   "source_toward": "up",
+   "label_side": null,
+   "note": "PMOS cascode of the right stack, mirror image of m7: bubble (x 296-306) and gate plate x=305.5 on the left, channel bar x=314.5 (y 126-166); upper stub y=127.5 to the lead segment x=333.5 (y 98-128) up to the m8 drain: source = net12 (up); lower stub y=165.0 to the right lead x=333.5 (y 163-222) = voutp: drain. Gate on the vbiasp1 wire y=146.5. Bulk (net12, tied to its source) not drawn."
+  },
+  {
+   "drawn_name": null,
+   "netlist_name": "m10",
+   "netlist_kind": "nmos",
+   "glyph": "mos_transistor",
+   "absorbed_into": null,
+   "center": [
+    188.0,
+    240.0
+   ],
+   "bbox": [
+    163,
+    220,
+    194,
+    260
+   ],
+   "gate_side": "right",
+   "source_toward": "down",
+   "label_side": null,
+   "note": "NMOS cascode of the left stack: channel bar x=183.5 and gate plate x=192.5 (both y 220-259), no polarity mark; gate wire y=240.0 (y 238-241, x 191-306) runs plate to plate to m2 (net vbiasn, text 'Vbiasn' above it). Upper stub y=221.5 to the left lead x=164.5 (y 163-222, from the m7 drain): drain = voutn; lower stub y=258.5 to the lead segment x=164.5 (y 257-287) down to the m1 drain: source = net10 (down). Bulk (0) not drawn."
+  },
+  {
+   "drawn_name": null,
+   "netlist_name": "m2",
+   "netlist_kind": "nmos",
+   "glyph": "mos_transistor",
+   "absorbed_into": null,
+   "center": [
+    310.0,
+    240.0
+   ],
+   "bbox": [
+    304,
+    220,
+    335,
+    260
+   ],
+   "gate_side": "left",
+   "source_toward": "down",
+   "label_side": null,
+   "note": "NMOS cascode of the right stack, mirror image of m10: gate plate x=305.5 on the left, channel bar x=314.5 (y 220-259); upper stub y=221.5 to the right lead x=333.5 (from the m6 drain): drain = voutp; lower stub y=258.5 to the lead segment x=333.5 (y 257-287) down to the m0 drain: source = net11 (down). Gate on the vbiasn wire y=240.0. Bulk (0) not drawn."
+  },
+  {
+   "drawn_name": null,
+   "netlist_name": "m1",
+   "netlist_kind": "nmos",
+   "glyph": "mos_transistor",
+   "absorbed_into": null,
+   "center": [
+    141.25,
+    305.5
+   ],
+   "bbox": [
+    135,
+    285,
+    166,
+    326
+   ],
+   "gate_side": "left",
+   "source_toward": "down",
+   "label_side": null,
+   "note": "Left input NMOS, drawn outside (left of) the left lead line with its gate facing outward: gate plate x=136.5 (x 135-137, y 286-325), channel bar x=146.0 (x 144-147, y 285-325); the vinp stub y=305.5 enters the plate from its free end (98.0,305.5) (text 'Vinp' above). S/D stubs y=286.5 and y=324.5 run right to the lead x=164.5: upper = drain net10 (lead up to the m10 source stub), lower = source net6 (lead down to the tail wire y=352.5): source down. Bulk (0) not drawn."
+  },
+  {
+   "drawn_name": null,
+   "netlist_name": "m0",
+   "netlist_kind": "nmos",
+   "glyph": "mos_transistor",
+   "absorbed_into": null,
+   "center": [
+    357.0,
+    305.5
+   ],
+   "bbox": [
+    332,
+    285,
+    363,
+    326
+   ],
+   "gate_side": "right",
+   "source_toward": "down",
+   "label_side": null,
+   "note": "Right input NMOS, mirror image of m1 (pair midpoint x=249.125): channel bar x=352.5 (x 351-353, y 285-325), gate plate x=361.5 (x 360-362, y 286-325) on the right; the vinn stub y=305.5 runs from the plate to its free end (396.0,305.5) (text 'Vinn' above). Stubs y=286.5 / y=324.5 run left to the lead x=333.5: upper = drain net11 (to the m2 source), lower = source net6 (tail wire): source down. Bulk (0) not drawn."
+  },
+  {
+   "drawn_name": null,
+   "netlist_name": "m4",
+   "netlist_kind": "nmos",
+   "glyph": "mos_transistor",
+   "absorbed_into": null,
+   "center": [
+    57.0,
+    413.5
+   ],
+   "bbox": [
+    32,
+    393,
+    63,
+    434
+   ],
+   "gate_side": "right",
+   "source_toward": "down",
+   "label_side": null,
+   "note": "Diode-connected NMOS of the tail mirror, bottom-left: channel bar x=52.5 (x 51-53, y 393-433), gate plate x=61.5 (x 60-62, y 393-432) on the right; the mirror gate line y=413.5 (x 60-222) runs to the m3 gate plate. Upper stub y=394.5 (x 32-53) to the Id wire x=33.5: drain = net1 (the i3 bottom terminal); the diode strap tees off that wire at (33.5,361.5), runs right along y=361.5 to x=99.0 and down x=99.0 (y 360-414) onto the gate line: gate = net1. Lower stub y=432.5 to x=33.5 (y 431-456) down to the ground rail y=455.5: source = 0 (down). Bulk (0) not drawn."
+  },
+  {
+   "drawn_name": null,
+   "netlist_name": "m3",
+   "netlist_kind": "nmos",
+   "glyph": "mos_transistor",
+   "absorbed_into": null,
+   "center": [
+    225.75,
+    413.5
+   ],
+   "bbox": [
+    219,
+    393,
+    251,
+    434
+   ],
+   "gate_side": "left",
+   "source_toward": "down",
+   "label_side": null,
+   "note": "Tail current source, bottom row, facing m4: gate plate x=221.0 (x 219-222, y 393-433) on the left, on the mirror gate line y=413.5 (gate = net1); channel bar x=230.5 (x 229-231, y 393-433). Upper stub y=394.5 (x 229-250) to the tail drop x=249.0 (y 351-395) up to the tail wire y=352.5: drain = net6; lower stub y=432.5 to x=249.0 (y 431-456) down to the ground rail y=455.5: source = 0 (down). Bulk (0) not drawn."
+  }
+ ],
+ "abstract_symbols": [],
+ "external_elements": [],
+ "ports": [
+  {
+   "net": "vinp",
+   "side": "left",
+   "anchor": [
+    98.0,
+    305.5
+   ],
+   "drawn_as": "pin_stub",
+   "declared_port": true,
+   "text_center": [
+    108.0,
+    290.0
+   ],
+   "stub_points": "left",
+   "note": "Free left end of the m1 gate stub y=305.5 (x 98-137, into the gate plate x=136.5); text 'Vinp' above it (ink x 89-126, y 281-298). Left of its only device m1 (centre x=141.25)."
+  },
+  {
+   "net": "vinn",
+   "side": "right",
+   "anchor": [
+    396.0,
+    305.5
+   ],
+   "drawn_as": "pin_stub",
+   "declared_port": true,
+   "text_center": [
+    389.0,
+    288.0
+   ],
+   "stub_points": "right",
+   "note": "Free right end of the m0 gate stub y=305.5 (x 360-395, from the gate plate x=361.5); text 'Vinn' above it (ink x 371-406, y 281-294). The rightmost wire end of the drawing; the stub reaches 33 px beyond the gate plate, the vinp stub 37 px."
+  },
+  {
+   "net": "voutn",
+   "side": "left",
+   "anchor": [
+    126.0,
+    193.5
+   ],
+   "drawn_as": "pin_stub",
+   "declared_port": true,
+   "text_center": [
+    131.0,
+    176.5
+   ],
+   "stub_points": "left",
+   "note": "Free left end of the output stub y=193.5 (x 126-165), which tees off the left lead x=164.5 (no dot) half-way between the m7 drain stub (y=165.0) and the m10 drain stub (y=221.5); text 'Voutn' above it (ink x 106-155, y 170-182). Left of both voutn devices (centres x=188.0)."
+  },
+  {
+   "net": "voutp",
+   "side": "right",
+   "anchor": [
+    372.0,
+    193.5
+   ],
+   "drawn_as": "pin_stub",
+   "declared_port": true,
+   "text_center": [
+    365.5,
+    178.5
+   ],
+   "stub_points": "right",
+   "note": "Free right end of the output stub y=193.5 (x 332-371) from the right lead x=333.5 between the m6 and m2 drain stubs; text 'Voutp' above it (ink x 340-390, y 170-186). Mirror of voutn (tips 126.0/372.0 about x=249.0)."
+  },
+  {
+   "net": "vbiasp2",
+   "side": "interior",
+   "anchor": [
+    249.0,
+    67.0
+   ],
+   "drawn_as": "text_label",
+   "declared_port": true,
+   "text_center": [
+    249.0,
+    67.0
+   ],
+   "stub_points": null,
+   "note": "No pin and no free lead end: the net is the gate wire y=80.5 (x 200-297) between the m9 and m8 bubbles, named by the text 'Vbiasp2' centred above it (ink x 216-281, y 58-75). Anchor = text centre, on the main axis between the two stacks."
+  },
+  {
+   "net": "vbiasp1",
+   "side": "interior",
+   "anchor": [
+    249.0,
+    133.0
+   ],
+   "drawn_as": "text_label",
+   "declared_port": true,
+   "text_center": [
+    249.0,
+    133.0
+   ],
+   "stub_points": null,
+   "note": "No pin: gate wire y=146.5 (x 200-297) between the m7 and m6 bubbles, named by the text 'Vbiasp1' centred above it (ink x 216-281, y 124-141). Anchor = text centre."
+  },
+  {
+   "net": "vbiasn",
+   "side": "interior",
+   "anchor": [
+    248.5,
+    224.0
+   ],
+   "drawn_as": "text_label",
+   "declared_port": true,
+   "text_center": [
+    248.5,
+    224.0
+   ],
+   "stub_points": null,
+   "note": "No pin: gate wire y=240.0 (x 191-306) from the m10 gate plate to the m2 gate plate, named by the text 'Vbiasn' centred above it (ink x 221-275, y 217-230). Anchor = text centre."
+  }
+ ],
+ "rails": [
+  {
+   "net": "vdd!",
+   "drawn_as": "tee_symbol",
+   "positions": [
+    [
+     254.0,
+     5.5
+    ]
+   ],
+   "summary": "top",
+   "note": "Tee supply symbol: bar y=5.5 (y 4-6, x 234-273), stem x=253.5 (x 252-254, y 4-44) down to the top rail; 4.5 px right of the main axis x=249.0. No 'vdd' text. vdd! is a .global net of our input, not a subckt port."
+  },
+  {
+   "net": "vdd!",
+   "drawn_as": "rail_line",
+   "positions": [
+    [
+     32.0,
+     43.5
+    ],
+    [
+     335.0,
+     43.5
+    ]
+   ],
+   "summary": "top",
+   "note": "One horizontal rail y=43.5 (y 42-44, x 32-334). Taps: i3 top terminal (x=33.5, corner), left lead x=164.5 (m9 source), tee stem x=253.5, right lead x=333.5 (m8 source, corner)."
+  },
+  {
+   "net": "0",
+   "drawn_as": "rail_line",
+   "positions": [
+    [
+     32.0,
+     455.5
+    ],
+    [
+     251.0,
+     455.5
+    ]
+   ],
+   "summary": "bottom",
+   "note": "One horizontal rail y=455.5 (y 454-456, x 32-250) under the tail mirror only. Taps: m4 source lead x=33.5 (corner), ground stem x=141.5, m3 source lead x=249.0 (corner)."
+  },
+  {
+   "net": "0",
+   "drawn_as": "ground_symbol",
+   "positions": [
+    [
+     141.5,
+     495.0
+    ]
+   ],
+   "summary": "bottom",
+   "note": "Ground triangle: bar y=488.5 (y 487-489, x 131-151), sides down to the apex (141.5,503.5); stem x=141.5 (x 140-142, y 454-489) from the bottom rail, on the tail-mirror axis x~141.4, not under the main axis. No text."
+  }
+ ],
+ "net_presentation": [
+  {
+   "net": "vdd!",
+   "style": "wire",
+   "note": "Tee symbol (254.0,5.5) on stem x=253.5 into one unlabelled top rail y=43.5 (x 32-334); the i3 top terminal (x=33.5, corner), the m9 source via the left lead x=164.5 (y 42-62) and the m8 source via the right lead x=333.5 (corner) hang from it. No text."
+  },
+  {
+   "net": "0",
+   "style": "wire",
+   "note": "One unlabelled bottom rail y=455.5 (x 32-250) joining the m4 source (lead x=33.5, y 431-456) and the m3 source (lead x=249.0, y 431-456); stem x=141.5 down to one ground triangle (bar y=488.5). No text."
+  },
+  {
+   "net": "net1",
+   "style": "wire",
+   "note": "Fully wired, no net name or pin: i3 bottom terminal (y~118) down the far-left wire x=33.5 to the m4 drain stub (y=394.5); the diode strap tees off at (33.5,361.5), runs right along y=361.5 (x 32-100) to x=99.0, then down x=99.0 (y 360-414) onto the mirror gate line y=413.5 (x 60-222) that joins the m4 gate plate (x=61.5) and the m3 gate plate (x=221.0). The text 'Id' at (13.0,168.0) left of the wire is the caption of i3, not a net label."
+  },
+  {
+   "net": "net6",
+   "style": "wire",
+   "note": "Tail node: the m1 and m0 source stubs (y=324.5) run to the lead lines x=164.5 / x=333.5, which drop (y 323-353) to the tail wire y=352.5 (x 163-334); one drop x=249.0 on the main axis (y 351-395) goes down to the m3 drain stub (y=394.5). Unlabelled."
+  },
+  {
+   "net": "net10",
+   "style": "wire",
+   "note": "Segment x=164.5, y 257-287: m10 source stub (y=258.5) to the m1 drain stub (y=286.5); m1 sits left of the lead. Unlabelled."
+  },
+  {
+   "net": "net11",
+   "style": "wire",
+   "note": "Segment x=333.5, y 257-287: m2 source stub to the m0 drain stub; m0 sits right of the lead. Unlabelled."
+  },
+  {
+   "net": "net13",
+   "style": "wire",
+   "note": "Segment x=164.5, y 98-128: m9 drain stub (y=99.5) to the m7 source stub (y=127.5). Unlabelled; the m7 bulk on this net is not drawn."
+  },
+  {
+   "net": "net12",
+   "style": "wire",
+   "note": "Segment x=333.5, y 98-128: m8 drain stub to the m6 source stub. Unlabelled; the m6 bulk is not drawn."
+  },
+  {
+   "net": "voutn",
+   "style": "wire_and_label",
+   "note": "Left lead x=164.5 (y 163-222) from the m7 drain stub (y=165.0) down to the m10 drain stub (y=221.5); the output stub y=193.5 runs left from the T (164.5,193.5) to its free end x=126.0; text 'Voutn' above the stub (131.0,176.5). No load capacitor drawn (none in our input)."
+  },
+  {
+   "net": "voutp",
+   "style": "wire_and_label",
+   "note": "Right lead x=333.5 (y 163-222) from the m6 drain to the m2 drain; output stub y=193.5 runs right from the T (333.5,193.5) to the free end x=372.0; text 'Voutp' above it (365.5,178.5)."
+  },
+  {
+   "net": "vinp",
+   "style": "wire_and_label",
+   "note": "Short open stub y=305.5 from its free end x=98.0 into the m1 gate plate (x=136.5); text 'Vinp' above it (108.0,290.0)."
+  },
+  {
+   "net": "vinn",
+   "style": "wire_and_label",
+   "note": "Short open stub y=305.5 from the m0 gate plate (x=361.5) to its free end x=396.0; text 'Vinn' above it (389.0,288.0)."
+  },
+  {
+   "net": "vbiasp2",
+   "style": "wire_and_label",
+   "note": "Top PMOS gate wire y=80.5 (x 200-297) joining the m9 and m8 gate bubbles; text 'Vbiasp2' centred above it at (249.0,67.0). Not routed to the boundary; no pin."
+  },
+  {
+   "net": "vbiasp1",
+   "style": "wire_and_label",
+   "note": "PMOS cascode gate wire y=146.5 (x 200-297) joining the m7 and m6 gate bubbles; text 'Vbiasp1' centred above it at (249.0,133.0). Not routed out; no pin."
+  },
+  {
+   "net": "vbiasn",
+   "style": "wire_and_label",
+   "note": "NMOS cascode gate wire y=240.0 (x 191-306, gate plate to gate plate) joining m10 and m2; text 'Vbiasn' centred above it at (248.5,224.0). Not routed out; no pin."
+  }
+ ],
+ "symmetry": [
+  {
+   "axis": "vertical",
+   "coord": 249.0,
+   "pairs": [
+    [
+     "m9",
+     "m8"
+    ],
+    [
+     "m7",
+     "m6"
+    ],
+    [
+     "m10",
+     "m2"
+    ],
+    [
+     "m1",
+     "m0"
+    ]
+   ],
+   "self_symmetric": [],
+   "note": "Main axis of the two telescopic stacks, left member first. The three stacked rows have centres 188.0/310.0 (mid 249.0) and the input pair 141.25/357.0 (mid 249.125); the lead lines x=164.5/333.5 (mid 249.0), the tail drop x=249.0, the bias gate wires (x 200-297, x 191-306) and the output stub tips 126.0/372.0 all centre on 249.0; the input stub tips 98.0/396.0 centre on 247.0 (the vinp stub reaches 37 px beyond its gate plate, the vinn stub 33 px). Gate sides are opposite in every pair: load and cascode gates face inward to the shared bias wires, the input gates face outward. The vdd! tee stem (x=253.5) is 4.5 px right of the axis; the bias texts are centred on it (249.0, 249.0, 248.5)."
+  },
+  {
+   "axis": "vertical",
+   "coord": 141.4,
+   "pairs": [
+    [
+     "m4",
+     "m3"
+    ]
+   ],
+   "self_symmetric": [],
+   "note": "Tail mirror drawn facing itself on the row y=413.5 (m4 gate right, m3 gate left, one straight gate line y=413.5, x 60-222, centre 141.5): centres 57.0/225.75 (mid 141.375), S/D lead lines x=33.5/249.0 (mid 141.25); the ground stem x=141.5 and the bottom rail (x 32-250, centre 141.5) lie on the axis. Only the diode strap (x=99.0, left half) breaks the symmetry."
+  }
+ ],
+ "rows": [
+  [
+   "m9",
+   "m8"
+  ],
+  [
+   "i3"
+  ],
+  [
+   "m7",
+   "m6"
+  ],
+  [
+   "m10",
+   "m2"
+  ],
+  [
+   "m1",
+   "m0"
+  ],
+  [
+   "m4",
+   "m3"
+  ]
+ ],
+ "columns": [
+  [
+   "i3"
+  ],
+  [
+   "m4"
+  ],
+  [
+   "m1"
+  ],
+  [
+   "m9",
+   "m7",
+   "m10"
+  ],
+  [
+   "m3"
+  ],
+  [
+   "m8",
+   "m6",
+   "m2"
+  ],
+  [
+   "m0"
+  ]
+ ],
+ "groups": [
+  {
+   "name": "pmos_current_source_loads",
+   "function": "PMOS current-source loads at the top of the two stacks (sources on the vdd! rail), gates on the shared wire labelled 'Vbiasp2' (netlist vbiasp2); drains net13/net12.",
+   "devices": [
+    "m9",
+    "m8"
+   ],
+   "drawn_box": false
+  },
+  {
+   "name": "pmos_cascodes",
+   "function": "PMOS cascodes, gates on the wire labelled 'Vbiasp1' (vbiasp1); sources net13/net12, drains = the outputs voutn/voutp.",
+   "devices": [
+    "m7",
+    "m6"
+   ],
+   "drawn_box": false
+  },
+  {
+   "name": "nmos_cascodes",
+   "function": "NMOS cascodes, gates on the wire labelled 'Vbiasn' (vbiasn); drains voutn/voutp, sources net10/net11.",
+   "devices": [
+    "m10",
+    "m2"
+   ],
+   "drawn_box": false
+  },
+  {
+   "name": "input_pair",
+   "function": "NMOS differential input pair (vinp on m1 from the left, vinn on m0 from the right), drains net10/net11, common source on the tail net6; drawn outside the stack lead lines with the gates facing outward.",
+   "devices": [
+    "m1",
+    "m0"
+   ],
+   "drawn_box": false
+  },
+  {
+   "name": "tail_current_mirror",
+   "function": "NMOS tail mirror on the bottom row: m4 diode-connected on net1 (fed by i3), m3 sinks the tail current of net6; drawn facing each other on one gate line, ground symbol on their own axis x~141.4.",
+   "devices": [
+    "m4",
+    "m3"
+   ],
+   "drawn_box": false
+  },
+  {
+   "name": "bias_current_reference",
+   "function": "Ideal reference current source i3 ('Id', vdd! -> net1) in a separate far-left column hanging from the left end of the vdd! rail; its wire runs down to the m4 diode (kept apart from the mirror group: a group i3+m4+m3 would enclose the m1 centre).",
+   "devices": [
+    "i3"
+   ],
+   "drawn_box": false
+  }
+ ],
+ "signal_flow": {
+  "inputs_side": "left and right: vinp enters m1 from the left (stub free end (98.0,305.5)) and vinn enters m0 from the right (free end (396.0,305.5)), mirror-symmetric on the input-pair row y=305.5 in the lower part of the stacks",
+  "outputs_side": "left and right: voutn exits left (stub free end (126.0,193.5)) and voutp right ((372.0,193.5)), between the PMOS cascode row (m7/m6, y=146.5) and the NMOS cascode row (m10/m2, y=240.0)",
+  "direction": "bottom-to-top within each half (input pair y=305.5 -> NMOS cascode y=240.0 -> output node y=193.5); vdd! rail at the top, ground rail at the bottom; differential halves mirrored about x=249.0",
+  "notes": "Fully differential telescopic cascode OTA drawn as two vertical four-high stacks (PMOS load m9/m8, PMOS cascode m7/m6, NMOS cascode m10/m2, NMOS input m1/m0) on the lead lines x=164.5 and x=333.5, mirror-symmetric about x=249.0. The input devices sit outside the lead lines (centres 141.25/357.0) with their gates facing outward; all other gates face inward to the three bias wires between the stacks (texts 'Vbiasp2', 'Vbiasp1', 'Vbiasn' centred on the axis, no pins). The tail node drops on the main axis (x=249.0) to the tail mirror on the bottom row (m4 diode at the left, m3 at x=225.75, own axis x~141.4 with the ground symbol on it). The bias reference i3 ('Id') hangs from the left end of the vdd! rail in a separate far-left column (x=33.5) whose wire continues down to the m4 drain, with the diode strap at y=361.5. vdd! = tee symbol + top rail, 0 = bottom rail + ground triangle, no supply text, no device names, no junction dots. Drawing extent: strokes x 13-396, y 4-504; texts x 6-406."
+ },
+ "topology_differences": [
+  "No connectivity mismatch: all 11 devices of our input are drawn exactly once and every drain/gate/source was traced on the wires (T-junctions without dots, no wire crossings): m9 d=net13 g=vbiasp2 s=vdd!; m8 d=net12 g=vbiasp2 s=vdd!; m7 d=voutn g=vbiasp1 s=net13; m6 d=voutp g=vbiasp1 s=net12; m10 d=voutn g=vbiasn s=net10; m2 d=voutp g=vbiasn s=net11; m1 d=net10 g=vinp s=net6; m0 d=net11 g=vinn s=net6; m4 d=g=net1 s=0; m3 d=net6 g=net1 s=0; i3 from vdd! into net1 (arrow down).",
+  "MOS bulk terminals are not drawn (3-terminal symbols). Netlist bulks: m9/m8 vdd!, m7/m6 tied to their own sources net13/net12, all NMOS 0; none of this is visible.",
+  "Polarity: the PMOS (m9, m8, m7, m6) are marked by gate bubbles; the NMOS carry no mark and no symbol has a source arrow, so drain and source were told apart by the stack order and the nets they reach (PMOS sources toward the vdd! rail, NMOS sources toward the tail / ground).",
+  "vdd! (a .global net of our input, not a subckt port) and 0 appear only as a tee supply symbol on the top rail and a ground triangle under the bottom rail, with no text.",
+  "The bias ports vbiasp2, vbiasp1 and vbiasn have no pin or free lead end: each is a horizontal gate wire between the two stacks with its name text above it. The texts agree with our netlist names ('Vbiasp2' on the m9/m8 gates = vbiasp2, 'Vbiasp1' on m7/m6 = vbiasp1, 'Vbiasn' on m10/m2 = vbiasn), unlike pair cdb_lfa_fully_differential_telescopic_ota, whose netlist names the same two PMOS gate wires vbiasp1 / vbiasp.",
+  "net1 (the i3 / m4 node) has no net name or pin: the text 'Id' beside its wire is the caption of the current source. The internal nets net6, net10, net11, net12 and net13 are unlabelled wires.",
+  "Drawn net names are capitalised (Vinp, Vinn, Voutn, Voutp, Vbiasp2, Vbiasp1, Vbiasn) versus lowercase netlist names; no device names, sizes (w, l, nfin) or the current value idc are drawn.",
+  "The testbench of the source deck (the switched-capacitor filter around instance xi0: capacitors c0-c7, top-level switches m0-m11 driven by phi1/phi2, sources v0-v7) is neither in this figure nor in our input; its top-level device names m0-m11 are unrelated to the subckt devices annotated here."
+ ],
+ "confidence_notes": [
+  "Frame: official.png, 412x507 RGB, rendered from the PDF crop box at 150 dpi (render sha256 43359c8e... equal to data/align_pairs/manifest.json). Black strokes 3 px wide (4 px on a few anti-aliased rows) on white. Coordinates are stroke centre lines from dark-pixel runs (gray < 128) in the continuous pixel frame of grid.py / overlay.py (pixel i spans [i, i+1), a run over pixels a..b has centre (a+b+1)/2), checked on 4x grid crops (/tmp/claude-0/r6/work/ann/a2019_telescopic_ota_visio_{1..5}.png); about +/-0.5 px on centre lines, +/-1 px on stroke ends. bbox = outer stroke edges [x0, y0, x1, y1] with x1/y1 exclusive.",
+  "MOS centre = midpoint between the channel bar and the gate plate, at the vertical midpoint of the channel bar, which coincides with the gate wire / stub row (e.g. m9: channel x 182-184, plate x 191-193 -> x=188.0; channel y 60-100 -> y=80.5 = gate wire y 79-81). MOS bbox spans from the vertical lead line where the S/D stubs end to the gate plate, plus the full gate bubble for the PMOS (bubbles x 191-202 left stack, x 296-306 right stack). i3 centre = centre of the circle's outer stroke box (x 13-53, y 79-118).",
+  "Device mapping is unique by connectivity (all 11 devices drawn once): the bubble-gated devices are the PMOS m9/m8/m7/m6, those with the source on the rail are m9/m8 at the top; the left column carries voutn (the stub labelled 'Voutn') = the m7 and m10 drains, the right column voutp = m6/m2; the input with the 'Vinp' stub is m1 (drain net10 = m10 source), the 'Vinn' one m0 (drain net11 = m2 source); the bottom-left diode on the Id wire is m4 (drain = gate = net1), the bottom-right device with its drain on the tail drop is m3; the circle with the arrow is i3. Drawn texts and connectivity agree everywhere (left half: vinp -> m1 -> net10 -> m10 -> voutn <- m7 <- net13 <- m9).",
+  "Text check: the PDF text layer (pdftotext -bbox) holds exactly the 8 texts of the crop (Vbiasp2, Vbiasp1, Id, Voutn, Voutp, Vbiasn, Vinp, Vinn); their font boxes mapped to pixels ((x - 71.74) * 150/72, (y - 226.73) * 150/72) contain the measured ink boxes (e.g. Vbiasp2 font box x 215.6-282.7, y 57.2-78.0 vs ink x 216-281, y 58-75). Text centres in this file are ink-box centres; unlike the strokes, the text ink boxes include the anti-aliased glyph edges (gray < 200); at gray < 128 they shrink by at most 1 px per edge (e.g. Vinp x 90-126, Id x 7-19) and the centres move by at most 0.5 px.",
+  "Cross-check: the same Visio figure is the official drawing of pair cdb_lfa_fully_differential_telescopic_ota (Schematic.PNG 1339x1662, about 3.30x larger), annotated independently in round 5. A least-squares fit on the 10 MOS centres maps it to this frame by x' = (x + 10.67) / 3.298, y' = (y + 7.41) / 3.297; the residuals are <= 0.3 px on all 11 device centres, <= 0.5 px on the 4 port tips and the tee / ground symbols and <= 1.0 px on the 8 text centres (e.g. their 'm5' (177.5,1356) -> (57.0,413.5) = our m4; their vinp tip (311,1000) -> (97.5,305.5) vs ours (98.0,305.5)). Device names differ: their m1/m2, m6/m7, m9/m8, m0/m3, m5/m4 and the external 'Id' are our m9/m8, m7/m6, m10/m2, m1/m0, m4/m3 and i3 (the same name denotes different transistors, e.g. their m9 is our m10). Their netlist differs from the drawing at the m4 gate (vbiasnd) and adds c2/c3; ours matches the drawing exactly.",
+  "Rows are exact (pair members share y to the pixel). i3 (y=99.0) lies 18.5 px below the m9/m8 row (y=80.5), almost half a MOS height (~40 px), so it is listed as a row of its own (rule of the annotation of pair cdb_lfa_telescopic_ota_fully_differential: more than a quarter device height). Columns: m9/m7/m10 at x=188.0 and m8/m6/m2 at x=310.0 (exact); singletons left to right i3 (33.5), m4 (57.0), m1 (141.25), m3 (225.75), m0 (357.0). i3 and m4 hang on the same wire x=33.5 but their centres differ by 23.5 px, so they are separate columns. Rows and columns are descriptive: designer_fidelity derives its own clusters from the centres (pitch 80.5 px, TIE gap 28.2 px), which put i3 into the m9/m8 row (18.5 px) and into one column with m4 (23.5 px); all other clusters equal the lists here.",
+  "Ports: vinp/vinn/voutn/voutp end in free lead ends (drawn_as 'pin_stub', anchor = visible tip of the stroke, text above the stub); the bias ports vbiasp2/vbiasp1/vbiasn are only named interior wires (drawn_as 'text_label', side 'interior', anchor = text centre), so load_reference keeps the four pin stubs for the port-side term. All seven are declared ports of the subckt. vdd! and 0 are rails, not ports. Loaded with our netlist (as scripts/r5_layout_fidelity.py does), port_sides = vinp left, vinn right, voutn left, voutp right; without it the loader falls back to the whole-extent rule and calls voutn 'interior'. Self-check: the reference scored against itself gives DF 1.0 (pair_recall 1.0 on all 5 pairs, port_side 1.0, label_f1 undefined: no label-only nets); content-free baseline DF_pos 0.046 (random slots).",
+  "No junction dots are drawn; every wire meeting is a corner or a plain T: (164.5,193.5) / (333.5,193.5) output taps, (33.5,361.5) diode-strap tee, (99.0,413.5) strap onto the gate line, (249.0,352.5) tail drop, (141.5,455.5) ground stem, (253.5,43.5) tee stem, (164.5,43.5) left lead on the rail. No wire crosses another, so connectivity is unambiguous."
+ ],
+ "provenance": "round 6: new annotation (single annotator, Claude subagent, from pixel scans, grid crops and the PDF text layer); image data/align_pairs/a2019_telescopic_ota_visio/official.png = Visio figure of the telescopic OTA (2019-01-ALIGN 931263c, Design Database/Testcases/OTA/ota_2018_12_06/Circuit Description/Switched_capacitor_filter_ota.pdf, page 1 rendered from the PDF crop box, pdftoppm -cropbox -r 150); netlist names from data/align_pairs/inputs/a2019_telescopic_ota_visio.sp"
+}

@@ -1,0 +1,138 @@
+{
+ "condition": "raw",
+ "convert_report": {
+  "by_kind": {
+   "nmos": 7,
+   "pmos": 8
+  },
+  "control_blocks": 0,
+  "converted": 15,
+  "extra_pins": {},
+  "kept_x": [],
+  "ok": true,
+  "pdk": "sky130",
+  "pin_count_errors": [],
+  "unknown_models": []
+ },
+ "deck": "/workspace/n2s-cloud/continuation/nsx-freeze2-recovery-01/inputs/c_43db90439dab.sp",
+ "deck_sha256": "46531dc68bef0ac26f5e5263d0335cba23df6bbf65035ed03fbf6c9fc128c6e4",
+ "dev": {
+  "Mn1": "Mn1",
+  "Mn2": "Mn2",
+  "Mnl1": "Mnl1",
+  "Mnl2": "Mnl2",
+  "Mnl3": "Mnl3",
+  "Mno1": "Mno2",
+  "Mno2": "Mno1",
+  "Mp1": "Mp2",
+  "Mp2": "Mp1",
+  "Mpl1": "Mpl4",
+  "Mpl2": "Mpl2",
+  "Mpl3": "Mpl1",
+  "Mpl4": "Mpl3",
+  "Mpo1": "Mpo2",
+  "Mpo2": "Mpo1"
+ },
+ "dev_converted": {
+  "Mn1": "Mn1",
+  "Mn2": "Mn2",
+  "Mnl1": "Mnl1",
+  "Mnl2": "Mnl2",
+  "Mnl3": "Mnl3",
+  "Mno1": "Mno2",
+  "Mno2": "Mno1",
+  "Mp1": "Mp2",
+  "Mp2": "Mp1",
+  "Mpl1": "Mpl4",
+  "Mpl2": "Mpl2",
+  "Mpl3": "Mpl1",
+  "Mpl4": "Mpl3",
+  "Mpo1": "Mpo2",
+  "Mpo2": "Mpo1"
+ },
+ "diagnostic_workaround": null,
+ "id": "c_43db90439dab",
+ "ingest_ok": true,
+ "license": [
+  "GPL-3.0"
+ ],
+ "n_devices": 15,
+ "net": {
+  "A": "A",
+  "LVPWR": "LVPWR",
+  "VGND": "VGND",
+  "VNB": "VNB",
+  "VPB": "VPB",
+  "VPWR": "VPWR",
+  "X": "X",
+  "ab": "ab",
+  "abb": "abb",
+  "q": "q",
+  "qb": "qb",
+  "qqb": "qqb",
+  "xb": "xb"
+ },
+ "net_map_issues": [],
+ "opaque_id": "nsx019",
+ "path": "xschem/sky130_fd_sc_hvl__lsbuflv2hv_symm.sch",
+ "pdk": "sky130",
+ "ports": [
+  {
+   "direction": "inout",
+   "name": "VPB",
+   "role": "supply"
+  },
+  {
+   "direction": "inout",
+   "name": "VPWR",
+   "role": "supply"
+  },
+  {
+   "direction": "inout",
+   "name": "LVPWR",
+   "role": "signal"
+  },
+  {
+   "direction": "inout",
+   "name": "X",
+   "role": "signal"
+  },
+  {
+   "direction": "inout",
+   "name": "A",
+   "role": "signal"
+  },
+  {
+   "direction": "inout",
+   "name": "VGND",
+   "role": "ground"
+  },
+  {
+   "direction": "inout",
+   "name": "VNB",
+   "role": "ground"
+  }
+ ],
+ "rails_seen_by_framework": {
+  "VGND": "ground",
+  "VNB": "negsupply",
+  "VPB": "supply",
+  "VPWR": "supply"
+ },
+ "repo": "tatzelbrumm/sky130_cm_ip__biasgen",
+ "roundtrip_issues": [],
+ "roundtrip_ok": true,
+ "sch": "/workspace/n2s-cloud/continuation/nsx-freeze2-recovery-01/n2s_data/stage1/tatzelbrumm__sky130_cm_ip__biasgen/xschem/sky130_fd_sc_hvl__lsbuflv2hv_symm.sch",
+ "seed": 0,
+ "sha": "a39d5cd2261cb5b42f89656550ccba4f94ae2bff",
+ "sim_netlist": "/workspace/n2s-cloud/continuation/nsx-freeze2-recovery-01/n2s_data/netlists/sim/c_43db90439dab.spice",
+ "sim_sha256": "d2288b629d1d1ee3afc8f675226295ac68ad6ca95a6f1335af461145480caf79",
+ "spice_ground_merge": [],
+ "sym_dirs": [
+  "/workspace/n2s-cloud/continuation/nsx-freeze2-recovery-01/n2s_data/stage1/tatzelbrumm__sky130_cm_ip__biasgen/xschem",
+  "/workspace/n2s-cloud/continuation/nsx-freeze2-recovery-01/n2s_data/stage1/tatzelbrumm__sky130_cm_ip__biasgen/xschem",
+  "/workspace/n2s-cloud/continuation/nsx-freeze2-recovery-01/n2s_data/stage1/tatzelbrumm__sky130_cm_ip__biasgen"
+ ],
+ "tier": "M",
+ "unresolved_cells": []
+}

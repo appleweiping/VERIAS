@@ -1,0 +1,97 @@
+{
+  "id": "cdb_lfa_comparator_clocked_alt",
+  "source_preparation": {
+    "schema": 1,
+    "id": "cdb_lfa_comparator_clocked_alt",
+    "source_file": "Netlist_comparator",
+    "top": null,
+    "scope": "whole_deck",
+    "reference_image": "image.PNG",
+    "reference_page": 1,
+    "auxiliary_images": [],
+    "official_match_status": "unreviewed",
+    "official_match_notes": [
+      "Alternate official view of the original clocked-comparator source, not a new topology or an authoritative pch_25 definition."
+    ],
+    "source_path": "/workspace/Netlist2Schematic/data/align_pairs/cdb_lfa_comparator_clocked_alt/Netlist_comparator",
+    "source_sha256": "8a58de8cd5162a172dce2fdba15a27532104e4fe1300d0b8d347c062a0eae2af",
+    "source_relative_path": "cdb_lfa_comparator_clocked_alt/Netlist_comparator",
+    "normalized_path": "/workspace/n2s-cloud/round7/strict-input-preparation-55-final/cdb_lfa_comparator_clocked_alt.sp",
+    "trace_path": "/workspace/n2s-cloud/round7/strict-input-preparation-55-final/cdb_lfa_comparator_clocked_alt.trace.json",
+    "registry": "align_bare_mos_4pin_v1",
+    "input_status": "blocked",
+    "blocked_reason": "2 problem(s) flattening cdb_lfa_comparator_clocked_alt:\n  /workspace/n2s-cloud/round7/strict-input-preparation-55-final/cdb_lfa_comparator_clocked_alt.sp:27: M0: subckt 'pch_25' is not defined (flatten; allow_blackbox=True keeps it as a black box)\n  /workspace/n2s-cloud/round7/strict-input-preparation-55-final/cdb_lfa_comparator_clocked_alt.sp:28: M1: subckt 'pch_25' is not defined (flatten; allow_blackbox=True keeps it as a black box)",
+    "simulation_ready": false,
+    "simulation_limitation": "Structural preparation only; no model/testbench/numerical validation performed.",
+    "parameter_authority": "source_symbolic_or_literal",
+    "images": [
+      {
+        "file": "image.PNG",
+        "source": "CircuitsDatabase/Sized_Netlists/Low_frequency_analog/Comparator_clocked/image.PNG",
+        "commit": "8d3cc2e9aa5511315203eb5cbfd00d2c88fdbd18",
+        "blob": "6b0022dd461b555b41ed5ff7cd09cd3bc6aa34c1",
+        "sha256": "5f94e1d1737b2a88d9fb07e4e98288351babb003528aee7b3f3b1ec790a9404a"
+      }
+    ],
+    "path_portability": "source_relative_path is relative to the pair dataset; normalized_path/trace_path/source_path are runtime-local generated locations. Rerun prepare_align_review on each checkout/host.",
+    "primitive_canonicalization": "Existing strict parser canonicalizes bare Spectre nmos/pmos keyword masters into device kind; Device.model may therefore be None. Literal masters remain in normalized source and trace.original_fields. Custom named models are never substituted by this adapter and must remain explicit or block parsing.",
+    "official_sources": [
+      {
+        "file": "Netlist_comparator",
+        "source": "CircuitsDatabase/Sized_Netlists/Low_frequency_analog/Comparator_clocked/Netlist_comparator",
+        "blob": "0b911fdaf2afac626a9479a34f4b71b3765a5226",
+        "sha256": "8a58de8cd5162a172dce2fdba15a27532104e4fe1300d0b8d347c062a0eae2af",
+        "commit": "8d3cc2e9aa5511315203eb5cbfd00d2c88fdbd18",
+        "local_path": "/workspace/Netlist2Schematic/data/align_pairs/cdb_lfa_comparator_clocked_alt/Netlist_comparator",
+        "category": "netlists",
+        "local_sha256": "8a58de8cd5162a172dce2fdba15a27532104e4fe1300d0b8d347c062a0eae2af",
+        "source_repo": "https://github.com/ALIGN-analoglayout/ALIGN-public"
+      },
+      {
+        "file": "image.PNG",
+        "source": "CircuitsDatabase/Sized_Netlists/Low_frequency_analog/Comparator_clocked/image.PNG",
+        "commit": "8d3cc2e9aa5511315203eb5cbfd00d2c88fdbd18",
+        "blob": "6b0022dd461b555b41ed5ff7cd09cd3bc6aa34c1",
+        "sha256": "5f94e1d1737b2a88d9fb07e4e98288351babb003528aee7b3f3b1ec790a9404a",
+        "local_path": "/workspace/Netlist2Schematic/data/align_pairs/cdb_lfa_comparator_clocked_alt/image.PNG",
+        "category": "images",
+        "local_sha256": "5f94e1d1737b2a88d9fb07e4e98288351babb003528aee7b3f3b1ec790a9404a",
+        "source_repo": "https://github.com/ALIGN-analoglayout/ALIGN-public"
+      }
+    ],
+    "requires_registry": false,
+    "source_dialect": "spectre_or_mixed",
+    "selected_definitions": [
+      "NOR"
+    ],
+    "excluded_statement_count": 0,
+    "blocker_class": "strict_parser_or_unknown_primitive"
+  },
+  "required_profile": "saved_structure_and_native_fidelity",
+  "pipeline_status": "blocked",
+  "generation": {
+    "status": "blocked",
+    "selection_profile": "review_wired",
+    "arm": "rules+r5+r7",
+    "reason": "2 problem(s) flattening cdb_lfa_comparator_clocked_alt:\n  /workspace/n2s-cloud/round7/strict-input-preparation-55-final/cdb_lfa_comparator_clocked_alt.sp:27: M0: subckt 'pch_25' is not defined (flatten; allow_blackbox=True keeps it as a black box)\n  /workspace/n2s-cloud/round7/strict-input-preparation-55-final/cdb_lfa_comparator_clocked_alt.sp:28: M1: subckt 'pch_25' is not defined (flatten; allow_blackbox=True keeps it as a black box)"
+  },
+  "saved_structure": {
+    "status": "not_run"
+  },
+  "presentation": {
+    "status": "not_run"
+  },
+  "official_reference": {
+    "status": "unreviewed",
+    "notes": [
+      "Alternate official view of the original clocked-comparator source, not a new topology or an authoritative pch_25 definition."
+    ]
+  },
+  "native_extraction": {
+    "status": "not_run"
+  },
+  "simulation": {
+    "status": "not_run"
+  },
+  "artifacts": {}
+}

@@ -1,0 +1,962 @@
+{
+  "id": "ex_high_speed_comparator_charge_flow",
+  "source_preparation": {
+    "schema": 1,
+    "id": "ex_high_speed_comparator_charge_flow",
+    "source_file": "high_speed_comparator_charge_flow.sp",
+    "top": "high_speed_comparator_charge_flow",
+    "scope": "declared_dut",
+    "reference_image": "high_speed_comparator.png",
+    "reference_page": 1,
+    "auxiliary_images": [],
+    "official_match_status": "unreviewed",
+    "official_match_notes": [],
+    "source_path": "/workspace/Netlist2Schematic/data/align_pairs/ex_high_speed_comparator_charge_flow/high_speed_comparator_charge_flow.sp",
+    "source_sha256": "3b8af9372fa197e6be56feb26b59181564152d7a56f2fcd3e094c4da548f935d",
+    "source_relative_path": "ex_high_speed_comparator_charge_flow/high_speed_comparator_charge_flow.sp",
+    "normalized_path": "/workspace/n2s-cloud/round7/strict-input-preparation-55-final/ex_high_speed_comparator_charge_flow.sp",
+    "trace_path": "/workspace/n2s-cloud/round7/strict-input-preparation-55-final/ex_high_speed_comparator_charge_flow.trace.json",
+    "registry": "align_bare_mos_4pin_v1",
+    "input_status": "parsed",
+    "blocked_reason": null,
+    "simulation_ready": false,
+    "simulation_limitation": "Structural preparation only; no model/testbench/numerical validation performed.",
+    "parameter_authority": "source_symbolic_or_literal",
+    "images": [
+      {
+        "file": "high_speed_comparator.png",
+        "source": "examples/high_speed_comparator_charge_flow/high_speed_comparator.png",
+        "blob": "2c44a5a44ef630b239dae8683077344f6981eac6",
+        "sha256": "172c12ed224dd4a3c8a80a1e951aba3bd35f6b5f9ed9867c020560fffe5833c1"
+      }
+    ],
+    "path_portability": "source_relative_path is relative to the pair dataset; normalized_path/trace_path/source_path are runtime-local generated locations. Rerun prepare_align_review on each checkout/host.",
+    "primitive_canonicalization": "Existing strict parser canonicalizes bare Spectre nmos/pmos keyword masters into device kind; Device.model may therefore be None. Literal masters remain in normalized source and trace.original_fields. Custom named models are never substituted by this adapter and must remain explicit or block parsing.",
+    "requires_registry": false,
+    "source_dialect": "spice_or_hspice",
+    "selected_definitions": [
+      "high_speed_comparator_charge_flow"
+    ],
+    "excluded_statement_count": 0,
+    "n_devices": 15,
+    "kinds": {
+      "nmos": 7,
+      "pmos": 8
+    },
+    "ports": [
+      "clk",
+      "vcc",
+      "vin",
+      "vip",
+      "von",
+      "vop",
+      "vss"
+    ],
+    "name_map": {
+      "adapter_devices": [
+        {
+          "scope": "high_speed_comparator_charge_flow",
+          "source_name": "mn0",
+          "normalized_name": "mn0"
+        },
+        {
+          "scope": "high_speed_comparator_charge_flow",
+          "source_name": "mn1",
+          "normalized_name": "mn1"
+        },
+        {
+          "scope": "high_speed_comparator_charge_flow",
+          "source_name": "mn2",
+          "normalized_name": "mn2"
+        },
+        {
+          "scope": "high_speed_comparator_charge_flow",
+          "source_name": "mn3",
+          "normalized_name": "mn3"
+        },
+        {
+          "scope": "high_speed_comparator_charge_flow",
+          "source_name": "mn4",
+          "normalized_name": "mn4"
+        },
+        {
+          "scope": "high_speed_comparator_charge_flow",
+          "source_name": "mp5",
+          "normalized_name": "mp5"
+        },
+        {
+          "scope": "high_speed_comparator_charge_flow",
+          "source_name": "mp6",
+          "normalized_name": "mp6"
+        },
+        {
+          "scope": "high_speed_comparator_charge_flow",
+          "source_name": "mp7",
+          "normalized_name": "mp7"
+        },
+        {
+          "scope": "high_speed_comparator_charge_flow",
+          "source_name": "mp8",
+          "normalized_name": "mp8"
+        },
+        {
+          "scope": "high_speed_comparator_charge_flow",
+          "source_name": "mp9",
+          "normalized_name": "mp9"
+        },
+        {
+          "scope": "high_speed_comparator_charge_flow",
+          "source_name": "mp10",
+          "normalized_name": "mp10"
+        },
+        {
+          "scope": "high_speed_comparator_charge_flow",
+          "source_name": "mp11",
+          "normalized_name": "mp11"
+        },
+        {
+          "scope": "high_speed_comparator_charge_flow",
+          "source_name": "mn13",
+          "normalized_name": "mn13"
+        },
+        {
+          "scope": "high_speed_comparator_charge_flow",
+          "source_name": "mp12",
+          "normalized_name": "mp12"
+        },
+        {
+          "scope": "high_speed_comparator_charge_flow",
+          "source_name": "mn14",
+          "normalized_name": "mn14"
+        }
+      ],
+      "flattened_devices": [
+        {
+          "source_instance_path": [
+            "mn0"
+          ],
+          "normalized_name": "mn0",
+          "parsed_pins": {
+            "d": "vcom",
+            "g": "clk",
+            "s": "vss",
+            "b": "vss"
+          }
+        },
+        {
+          "source_instance_path": [
+            "mn1"
+          ],
+          "normalized_name": "mn1",
+          "parsed_pins": {
+            "d": "vin_d",
+            "g": "vin",
+            "s": "vcom",
+            "b": "vss"
+          }
+        },
+        {
+          "source_instance_path": [
+            "mn2"
+          ],
+          "normalized_name": "mn2",
+          "parsed_pins": {
+            "d": "vip_d",
+            "g": "vip",
+            "s": "vcom",
+            "b": "vss"
+          }
+        },
+        {
+          "source_instance_path": [
+            "mn3"
+          ],
+          "normalized_name": "mn3",
+          "parsed_pins": {
+            "d": "vin_o",
+            "g": "vip_o",
+            "s": "vin_d",
+            "b": "vss"
+          }
+        },
+        {
+          "source_instance_path": [
+            "mn4"
+          ],
+          "normalized_name": "mn4",
+          "parsed_pins": {
+            "d": "vip_o",
+            "g": "vin_o",
+            "s": "vip_d",
+            "b": "vss"
+          }
+        },
+        {
+          "source_instance_path": [
+            "mp5"
+          ],
+          "normalized_name": "mp5",
+          "parsed_pins": {
+            "d": "vin_o",
+            "g": "vip_o",
+            "s": "vcc",
+            "b": "vcc"
+          }
+        },
+        {
+          "source_instance_path": [
+            "mp6"
+          ],
+          "normalized_name": "mp6",
+          "parsed_pins": {
+            "d": "vip_o",
+            "g": "vin_o",
+            "s": "vcc",
+            "b": "vcc"
+          }
+        },
+        {
+          "source_instance_path": [
+            "mp7"
+          ],
+          "normalized_name": "mp7",
+          "parsed_pins": {
+            "d": "vin_d",
+            "g": "clk",
+            "s": "vcc",
+            "b": "vcc"
+          }
+        },
+        {
+          "source_instance_path": [
+            "mp8"
+          ],
+          "normalized_name": "mp8",
+          "parsed_pins": {
+            "d": "vip_d",
+            "g": "clk",
+            "s": "vcc",
+            "b": "vcc"
+          }
+        },
+        {
+          "source_instance_path": [
+            "mp9"
+          ],
+          "normalized_name": "mp9",
+          "parsed_pins": {
+            "d": "vin_o",
+            "g": "clk",
+            "s": "vcc",
+            "b": "vcc"
+          }
+        },
+        {
+          "source_instance_path": [
+            "mp10"
+          ],
+          "normalized_name": "mp10",
+          "parsed_pins": {
+            "d": "vip_o",
+            "g": "clk",
+            "s": "vcc",
+            "b": "vcc"
+          }
+        },
+        {
+          "source_instance_path": [
+            "mp11"
+          ],
+          "normalized_name": "mp11",
+          "parsed_pins": {
+            "d": "vop",
+            "g": "vip_o",
+            "s": "vcc",
+            "b": "vcc"
+          }
+        },
+        {
+          "source_instance_path": [
+            "mn13"
+          ],
+          "normalized_name": "mn13",
+          "parsed_pins": {
+            "d": "vop",
+            "g": "vip_o",
+            "s": "vss",
+            "b": "vss"
+          }
+        },
+        {
+          "source_instance_path": [
+            "mp12"
+          ],
+          "normalized_name": "mp12",
+          "parsed_pins": {
+            "d": "von",
+            "g": "vin_o",
+            "s": "vcc",
+            "b": "vcc"
+          }
+        },
+        {
+          "source_instance_path": [
+            "mn14"
+          ],
+          "normalized_name": "mn14",
+          "parsed_pins": {
+            "d": "von",
+            "g": "vin_o",
+            "s": "vss",
+            "b": "vss"
+          }
+        }
+      ],
+      "source_nets": [
+        {
+          "scope": "high_speed_comparator_charge_flow",
+          "source_name": "vcom",
+          "normalized_source_name": "vcom"
+        },
+        {
+          "scope": "high_speed_comparator_charge_flow",
+          "source_name": "clk",
+          "normalized_source_name": "clk"
+        },
+        {
+          "scope": "high_speed_comparator_charge_flow",
+          "source_name": "vss",
+          "normalized_source_name": "vss"
+        },
+        {
+          "scope": "high_speed_comparator_charge_flow",
+          "source_name": "vss",
+          "normalized_source_name": "vss"
+        },
+        {
+          "scope": "high_speed_comparator_charge_flow",
+          "source_name": "vin_d",
+          "normalized_source_name": "vin_d"
+        },
+        {
+          "scope": "high_speed_comparator_charge_flow",
+          "source_name": "vin",
+          "normalized_source_name": "vin"
+        },
+        {
+          "scope": "high_speed_comparator_charge_flow",
+          "source_name": "vcom",
+          "normalized_source_name": "vcom"
+        },
+        {
+          "scope": "high_speed_comparator_charge_flow",
+          "source_name": "vss",
+          "normalized_source_name": "vss"
+        },
+        {
+          "scope": "high_speed_comparator_charge_flow",
+          "source_name": "vip_d",
+          "normalized_source_name": "vip_d"
+        },
+        {
+          "scope": "high_speed_comparator_charge_flow",
+          "source_name": "vip",
+          "normalized_source_name": "vip"
+        },
+        {
+          "scope": "high_speed_comparator_charge_flow",
+          "source_name": "vcom",
+          "normalized_source_name": "vcom"
+        },
+        {
+          "scope": "high_speed_comparator_charge_flow",
+          "source_name": "vss",
+          "normalized_source_name": "vss"
+        },
+        {
+          "scope": "high_speed_comparator_charge_flow",
+          "source_name": "vin_o",
+          "normalized_source_name": "vin_o"
+        },
+        {
+          "scope": "high_speed_comparator_charge_flow",
+          "source_name": "vip_o",
+          "normalized_source_name": "vip_o"
+        },
+        {
+          "scope": "high_speed_comparator_charge_flow",
+          "source_name": "vin_d",
+          "normalized_source_name": "vin_d"
+        },
+        {
+          "scope": "high_speed_comparator_charge_flow",
+          "source_name": "vss",
+          "normalized_source_name": "vss"
+        },
+        {
+          "scope": "high_speed_comparator_charge_flow",
+          "source_name": "vip_o",
+          "normalized_source_name": "vip_o"
+        },
+        {
+          "scope": "high_speed_comparator_charge_flow",
+          "source_name": "vin_o",
+          "normalized_source_name": "vin_o"
+        },
+        {
+          "scope": "high_speed_comparator_charge_flow",
+          "source_name": "vip_d",
+          "normalized_source_name": "vip_d"
+        },
+        {
+          "scope": "high_speed_comparator_charge_flow",
+          "source_name": "vss",
+          "normalized_source_name": "vss"
+        },
+        {
+          "scope": "high_speed_comparator_charge_flow",
+          "source_name": "vin_o",
+          "normalized_source_name": "vin_o"
+        },
+        {
+          "scope": "high_speed_comparator_charge_flow",
+          "source_name": "vip_o",
+          "normalized_source_name": "vip_o"
+        },
+        {
+          "scope": "high_speed_comparator_charge_flow",
+          "source_name": "vcc",
+          "normalized_source_name": "vcc"
+        },
+        {
+          "scope": "high_speed_comparator_charge_flow",
+          "source_name": "vcc",
+          "normalized_source_name": "vcc"
+        },
+        {
+          "scope": "high_speed_comparator_charge_flow",
+          "source_name": "vip_o",
+          "normalized_source_name": "vip_o"
+        },
+        {
+          "scope": "high_speed_comparator_charge_flow",
+          "source_name": "vin_o",
+          "normalized_source_name": "vin_o"
+        },
+        {
+          "scope": "high_speed_comparator_charge_flow",
+          "source_name": "vcc",
+          "normalized_source_name": "vcc"
+        },
+        {
+          "scope": "high_speed_comparator_charge_flow",
+          "source_name": "vcc",
+          "normalized_source_name": "vcc"
+        },
+        {
+          "scope": "high_speed_comparator_charge_flow",
+          "source_name": "vin_d",
+          "normalized_source_name": "vin_d"
+        },
+        {
+          "scope": "high_speed_comparator_charge_flow",
+          "source_name": "clk",
+          "normalized_source_name": "clk"
+        },
+        {
+          "scope": "high_speed_comparator_charge_flow",
+          "source_name": "vcc",
+          "normalized_source_name": "vcc"
+        },
+        {
+          "scope": "high_speed_comparator_charge_flow",
+          "source_name": "vcc",
+          "normalized_source_name": "vcc"
+        },
+        {
+          "scope": "high_speed_comparator_charge_flow",
+          "source_name": "vip_d",
+          "normalized_source_name": "vip_d"
+        },
+        {
+          "scope": "high_speed_comparator_charge_flow",
+          "source_name": "clk",
+          "normalized_source_name": "clk"
+        },
+        {
+          "scope": "high_speed_comparator_charge_flow",
+          "source_name": "vcc",
+          "normalized_source_name": "vcc"
+        },
+        {
+          "scope": "high_speed_comparator_charge_flow",
+          "source_name": "vcc",
+          "normalized_source_name": "vcc"
+        },
+        {
+          "scope": "high_speed_comparator_charge_flow",
+          "source_name": "vin_o",
+          "normalized_source_name": "vin_o"
+        },
+        {
+          "scope": "high_speed_comparator_charge_flow",
+          "source_name": "clk",
+          "normalized_source_name": "clk"
+        },
+        {
+          "scope": "high_speed_comparator_charge_flow",
+          "source_name": "vcc",
+          "normalized_source_name": "vcc"
+        },
+        {
+          "scope": "high_speed_comparator_charge_flow",
+          "source_name": "vcc",
+          "normalized_source_name": "vcc"
+        },
+        {
+          "scope": "high_speed_comparator_charge_flow",
+          "source_name": "vip_o",
+          "normalized_source_name": "vip_o"
+        },
+        {
+          "scope": "high_speed_comparator_charge_flow",
+          "source_name": "clk",
+          "normalized_source_name": "clk"
+        },
+        {
+          "scope": "high_speed_comparator_charge_flow",
+          "source_name": "vcc",
+          "normalized_source_name": "vcc"
+        },
+        {
+          "scope": "high_speed_comparator_charge_flow",
+          "source_name": "vcc",
+          "normalized_source_name": "vcc"
+        },
+        {
+          "scope": "high_speed_comparator_charge_flow",
+          "source_name": "vop",
+          "normalized_source_name": "vop"
+        },
+        {
+          "scope": "high_speed_comparator_charge_flow",
+          "source_name": "vip_o",
+          "normalized_source_name": "vip_o"
+        },
+        {
+          "scope": "high_speed_comparator_charge_flow",
+          "source_name": "vcc",
+          "normalized_source_name": "vcc"
+        },
+        {
+          "scope": "high_speed_comparator_charge_flow",
+          "source_name": "vcc",
+          "normalized_source_name": "vcc"
+        },
+        {
+          "scope": "high_speed_comparator_charge_flow",
+          "source_name": "vop",
+          "normalized_source_name": "vop"
+        },
+        {
+          "scope": "high_speed_comparator_charge_flow",
+          "source_name": "vip_o",
+          "normalized_source_name": "vip_o"
+        },
+        {
+          "scope": "high_speed_comparator_charge_flow",
+          "source_name": "vss",
+          "normalized_source_name": "vss"
+        },
+        {
+          "scope": "high_speed_comparator_charge_flow",
+          "source_name": "vss",
+          "normalized_source_name": "vss"
+        },
+        {
+          "scope": "high_speed_comparator_charge_flow",
+          "source_name": "von",
+          "normalized_source_name": "von"
+        },
+        {
+          "scope": "high_speed_comparator_charge_flow",
+          "source_name": "vin_o",
+          "normalized_source_name": "vin_o"
+        },
+        {
+          "scope": "high_speed_comparator_charge_flow",
+          "source_name": "vcc",
+          "normalized_source_name": "vcc"
+        },
+        {
+          "scope": "high_speed_comparator_charge_flow",
+          "source_name": "vcc",
+          "normalized_source_name": "vcc"
+        },
+        {
+          "scope": "high_speed_comparator_charge_flow",
+          "source_name": "von",
+          "normalized_source_name": "von"
+        },
+        {
+          "scope": "high_speed_comparator_charge_flow",
+          "source_name": "vin_o",
+          "normalized_source_name": "vin_o"
+        },
+        {
+          "scope": "high_speed_comparator_charge_flow",
+          "source_name": "vss",
+          "normalized_source_name": "vss"
+        },
+        {
+          "scope": "high_speed_comparator_charge_flow",
+          "source_name": "vss",
+          "normalized_source_name": "vss"
+        }
+      ],
+      "normalized_nets": [
+        "clk",
+        "vcc",
+        "vcom",
+        "vin",
+        "vin_d",
+        "vin_o",
+        "vip",
+        "vip_d",
+        "vip_o",
+        "von",
+        "vop",
+        "vss"
+      ],
+      "note": "Adapter preserves source spelling in normalized text. Flattened instance paths, parsed pin nets and net-origin classification record parser canonicalization separately.",
+      "net_origin": {
+        "vcom": "user",
+        "clk": "user",
+        "vss": "user",
+        "vin_d": "user",
+        "vin": "user",
+        "vip_d": "user",
+        "vip": "user",
+        "vin_o": "user",
+        "vip_o": "user",
+        "vcc": "user",
+        "vop": "user",
+        "von": "user"
+      }
+    }
+  },
+  "required_profile": "saved_structure_and_native_fidelity",
+  "pipeline_status": "passed",
+  "generation": {
+    "status": "passed",
+    "method": "rules",
+    "arm": "rules+r5+r7",
+    "seed": 0,
+    "tree_heuristic": "bbox",
+    "selection_profile": "review_wired",
+    "selection_policy": {
+      "profile": "review_wired",
+      "lexicographic_order": [
+        "unverified",
+        "hard",
+        "visual_severe",
+        "full_label_or_unknown_realization",
+        "DCO",
+        "S",
+        "idx"
+      ],
+      "representation_rule": "Explicit wire_routing at rungs 0..3/7..14 or historical rung 0..3: 0; all-signal-label modes/rung 4..5, missing or conflicting provenance: 1. Verification and hard/severe defects precede this preference."
+    },
+    "requested_budget": {
+      "target": 24,
+      "max_attempts": 256,
+      "max_seconds": 900.0
+    },
+    "search_wall_seconds": 293.685,
+    "candidate_metrics_scope": "historical pretransform selected candidate",
+    "final_artifact_metrics": {
+      "X": 4,
+      "Lw": 4,
+      "J": 8,
+      "Jp": 8,
+      "G_nr": 0,
+      "B": 23,
+      "WL": 8420.0,
+      "area": 1015200,
+      "hard": 0,
+      "sym_overlap": 0,
+      "wire_through": 0,
+      "K": 8,
+      "S": 22.035200000000003,
+      "verified": true,
+      "rung": 0,
+      "n_labels": 4,
+      "label_nets": [
+        "clk"
+      ],
+      "label_rollbacks": [],
+      "visible_full": true,
+      "visual_severe": 0,
+      "visual_warnings": 0,
+      "draw_hash": "932c2ed1eb8a1284",
+      "requested_label_nets": [
+        "clk"
+      ],
+      "realization_label_nets": [
+        "clk"
+      ],
+      "realization_attempts": [
+        {
+          "attempt_index": 0,
+          "rung": 0,
+          "pitch": [
+            160,
+            140
+          ],
+          "rail_labels": false,
+          "verified": true,
+          "fallback_kind": "wire_routing",
+          "repair_kind": null,
+          "requested_label_nets": [
+            "clk"
+          ],
+          "attempt_label_nets": [
+            "clk"
+          ],
+          "realization_label_nets": [
+            "clk"
+          ],
+          "singleton_named_nets": [],
+          "rejection_issues": [],
+          "route_failed_nets": [],
+          "route_stats": {
+            "n_nets": 14,
+            "initial_crossings": 4,
+            "initial_failed": 0,
+            "round_crossings": [
+              4,
+              4,
+              4,
+              4
+            ],
+            "round_failed": [
+              0,
+              0,
+              0,
+              0
+            ],
+            "best_round": 0,
+            "final_crossings": 4,
+            "final_failed": 0
+          }
+        }
+      ],
+      "selected_realization_attempt": 0,
+      "fallback_kind": "wire_routing",
+      "readback_emitted_label_counts": {
+        "clk": 4
+      },
+      "singleton_named_nets": [],
+      "float_rails": 0
+    },
+    "final_artifact_metrics_scope": "actual final schematic readback; historical candidate scores/DCO unchanged",
+    "selected_artifact": {
+      "file": "selected.drawio",
+      "candidate_idx": 2,
+      "candidate_file": "cand_002.drawio",
+      "direction_mirrored": false,
+      "normalized_file": "selected_normalized.drawio",
+      "normalized_sha256": "932c2ed1eb8a1284faa9da78de387ff9be58ac254e028e3fe935cbd851d66ad5"
+    },
+    "body_tie_final": {
+      "applied": false,
+      "reason": "no_body_tied_device"
+    },
+    "target": 24,
+    "n_unique": 24,
+    "budget_status": "target_reached",
+    "selected_idx": 2,
+    "direction_mirrored": false,
+    "direction_ok": true,
+    "realization": {
+      "requested_label_nets": [
+        "clk"
+      ],
+      "realization_label_nets": [
+        "clk"
+      ],
+      "singleton_named_nets": [],
+      "readback_emitted_label_counts": {
+        "clk": 4
+      },
+      "realization_attempts": [
+        {
+          "attempt_index": 0,
+          "rung": 0,
+          "pitch": [
+            160,
+            140
+          ],
+          "rail_labels": false,
+          "verified": true,
+          "fallback_kind": "wire_routing",
+          "repair_kind": null,
+          "requested_label_nets": [
+            "clk"
+          ],
+          "attempt_label_nets": [
+            "clk"
+          ],
+          "realization_label_nets": [
+            "clk"
+          ],
+          "singleton_named_nets": [],
+          "rejection_issues": [],
+          "route_failed_nets": [],
+          "route_stats": {
+            "n_nets": 14,
+            "initial_crossings": 4,
+            "initial_failed": 0,
+            "round_crossings": [
+              4,
+              4,
+              4,
+              4
+            ],
+            "round_failed": [
+              0,
+              0,
+              0,
+              0
+            ],
+            "best_round": 0,
+            "final_crossings": 4,
+            "final_failed": 0
+          }
+        }
+      ],
+      "selected_realization_attempt": 0,
+      "fallback_kind": "wire_routing"
+    }
+  },
+  "saved_structure": {
+    "status": "passed",
+    "certificate": true,
+    "reverified": true,
+    "visible_full": true,
+    "issues": []
+  },
+  "presentation": {
+    "status": "passed",
+    "reverified": true,
+    "visible_full": true,
+    "node_names": {
+      "placed": {},
+      "unplaced": [],
+      "skipped_named": 12
+    },
+    "png_size": [
+      2200,
+      1165
+    ]
+  },
+  "official_reference": {
+    "status": "unreviewed",
+    "notes": []
+  },
+  "native_extraction": {
+    "native": {
+      "status": "passed",
+      "supported": true,
+      "blockers": [],
+      "bundle": "/workspace/n2s-cloud/round7/continuation/align55-review-01/ex_high_speed_comparator_charge_flow/native/bundle",
+      "netlist": "/workspace/n2s-cloud/round7/continuation/align55-review-01/ex_high_speed_comparator_charge_flow/native/xschem_actual.sp",
+      "provenance": "actual_xschem_netlister_from_saved_native_files"
+    },
+    "legacy_graph": {
+      "status": "passed",
+      "exact_attr": true,
+      "issues": [],
+      "policy": "existing graph electrical equivalence, including permitted terminal symmetries"
+    },
+    "structure": {
+      "status": "passed",
+      "exact_attr": true,
+      "policy": "legacy_graph AND named ordered pin/complete attribute fidelity",
+      "issues": []
+    },
+    "name_bound": {
+      "ok": true,
+      "issues": [],
+      "n_devices": 15,
+      "unresolved_params": 60,
+      "n_named_in_xschem": 15,
+      "status": "passed"
+    },
+    "ports": {
+      "status": "passed",
+      "expected": [
+        "clk",
+        "vcc",
+        "vin",
+        "vip",
+        "von",
+        "vop",
+        "vss"
+      ],
+      "actual": [
+        "clk",
+        "vcc",
+        "vin",
+        "vip",
+        "von",
+        "vop",
+        "vss"
+      ],
+      "policy": "actual native header, ordered; no sidecar port substitution"
+    },
+    "pin_fidelity": {
+      "status": "passed",
+      "pins_status": "passed",
+      "attributes_status": "passed",
+      "policy": "named device identities; every ordered pin role and complete canonical electrical attributes; no terminal permutation",
+      "devices_compared": 15,
+      "pins_compared": 60,
+      "issues": []
+    },
+    "inferred_native_boundary": {
+      "status": "not_applicable",
+      "policy": "strict source interface applies"
+    }
+  },
+  "simulation": {
+    "status": "not_simulatable",
+    "supported": false,
+    "blockers": [
+      "explicit_models_and_testbench_required"
+    ],
+    "analyses": [],
+    "pdk_signoff": false
+  },
+  "artifacts": {
+    "selected_drawio": "/workspace/n2s-cloud/round7/continuation/align55-review-01/ex_high_speed_comparator_charge_flow/selected.drawio",
+    "search": "/workspace/n2s-cloud/round7/continuation/align55-review-01/ex_high_speed_comparator_charge_flow/search.json",
+    "normalized_drawio": "/workspace/n2s-cloud/round7/continuation/align55-review-01/ex_high_speed_comparator_charge_flow/selected_normalized.drawio",
+    "candidates": "/workspace/n2s-cloud/round7/continuation/align55-review-01/ex_high_speed_comparator_charge_flow/candidates.json",
+    "drawio": "/workspace/n2s-cloud/round7/continuation/align55-review-01/ex_high_speed_comparator_charge_flow/schematic.drawio",
+    "svg": "/workspace/n2s-cloud/round7/continuation/align55-review-01/ex_high_speed_comparator_charge_flow/schematic.svg",
+    "png": "/workspace/n2s-cloud/round7/continuation/align55-review-01/ex_high_speed_comparator_charge_flow/schematic.png",
+    "native_report": "/workspace/n2s-cloud/round7/continuation/align55-review-01/ex_high_speed_comparator_charge_flow/native/report.json"
+  },
+  "selected_provenance": {
+    "source_drawing": "/workspace/n2s-cloud/round7/continuation/align55-review-01/ex_high_speed_comparator_charge_flow/selected.drawio",
+    "source_candidate_drawing": "/workspace/n2s-cloud/round7/continuation/align55-review-01/ex_high_speed_comparator_charge_flow/cand_002.drawio",
+    "source_selection": "saved_final",
+    "selected_idx": 2,
+    "direction_mirrored": false
+  },
+  "selection_binding": {
+    "status": "passed"
+  },
+  "wall_seconds": 296.592
+}

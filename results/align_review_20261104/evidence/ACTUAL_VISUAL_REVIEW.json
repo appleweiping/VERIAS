@@ -1,0 +1,1951 @@
+{
+  "schema": "n2s.align55.actual-visual-review.v1",
+  "meaning": "Visual render observations only; native/electrical results are separate. No blanket full-pin or layout-perfect assertion.",
+  "pairs": [
+    {
+      "id": "ex_double_tail_sense_amplifier",
+      "generated_image": "/workspace/n2s-cloud/round7/continuation/align55-review-01/ex_double_tail_sense_amplifier/schematic.png",
+      "official_reference": "/workspace/Netlist2Schematic/data/align_pairs/ex_double_tail_sense_amplifier/double_tail_sense_amplifier.pdf",
+      "official_page": 1,
+      "viewed_official_render": "/workspace/Netlist2Schematic/results/round5_review/slide-assets/slide-assets_ex_double_tail_sense_amplifier_double_tail_sense_amplifier_page1_trim.png",
+      "observations": [
+        "Generated complete14MOS circuit and model/value legend fit canvas. Device labels and net names are readable in detailed view.",
+        "Official PDF page1 shows complete14MOS circuit; scratch page is not selected.",
+        "Generated reset/load/interstage nodes use long outer return wires and stage separation differs from official reference. No crop or clipping observed in this full generated PNG."
+      ],
+      "limits": [
+        "Visual review does not independently resolve every bulk or full ordered-pin mapping.",
+        "Final three-column PPT fit and font size require separate raster review."
+      ],
+      "visual_status": "inspected_with_limits",
+      "pipeline_status": "passed",
+      "candidate_scope": {
+        "target": 24,
+        "n_unique": 24,
+        "budget_status": "target_reached",
+        "selected_idx": 2
+      },
+      "actual_generated_sha256": {
+        "drawio": "6a2419fc856442b500c7b7bd177f1d43e318d0f0b7a9614d936d0451d8082224",
+        "svg": "b9463a02ee87f3b1ed57cbba7d5109bb3109f8922438dd25a9128a87e97f8a05",
+        "png": "f22bb13b3baa446788358d628aa0382c6a1d14f7cb8dda6233dded44e2beda37"
+      },
+      "official_reference_sha256": "a7a89748836b2d25edffaaabb77d14493d29cb5f6fc20208a2668466ef1c7685"
+    },
+    {
+      "id": "ex_high_speed_comparator",
+      "generated_image": "/workspace/n2s-cloud/round7/continuation/align55-review-01/ex_high_speed_comparator/schematic.png",
+      "official_reference": "/workspace/Netlist2Schematic/data/align_pairs/ex_high_speed_comparator/high_speed_comparator.png",
+      "official_page": 1,
+      "observations": [
+        "All15MOS and value/model legend fit the generated canvas. Labels are readable at full2200px render.",
+        "Generated inputpair/tail centered, mirrored output sides and continuous top/bottom supply rails are clear. Long outer output branches and appreciable whitespace remain."
+      ],
+      "limits": [
+        "No independent full ordered-pin or bulk audit is inferred from visual layout.",
+        "Three-column overview will shrink this wide layout and requires final PPT pixel review."
+      ],
+      "visual_status": "inspected_with_limits",
+      "pipeline_status": "passed",
+      "candidate_scope": {
+        "target": 24,
+        "n_unique": 24,
+        "budget_status": "target_reached",
+        "selected_idx": 2
+      },
+      "actual_generated_sha256": {
+        "drawio": "9b80e89641389d935daa9544e60c1dc5ec582beab9e7b9af2d41ef8a566f33d3",
+        "svg": "7b70ae1fa6f804294a2d606aa1ba548b11ffcc3568400b3ed9494f32e87a7f04",
+        "png": "abe2a3bdde856af486889bd1906c33196f1b7be24d0a4167df6174a93a909418"
+      },
+      "official_reference_sha256": "172c12ed224dd4a3c8a80a1e951aba3bd35f6b5f9ed9867c020560fffe5833c1"
+    },
+    {
+      "id": "ex_high_speed_comparator_charge_flow",
+      "generated_image": "/workspace/n2s-cloud/round7/continuation/align55-review-01/ex_high_speed_comparator_charge_flow/schematic.png",
+      "official_reference": "/workspace/Netlist2Schematic/data/align_pairs/ex_high_speed_comparator_charge_flow/high_speed_comparator.png",
+      "official_page": 1,
+      "observations": [
+        "Complete15MOS generated circuit and legend fit; device and port labels are readable at actual full-size PNG.",
+        "Long symmetric outer output/feedback columns retain large blank areas; native structural correctness does not certify compactness."
+      ],
+      "limits": [
+        "Official concept figure has abstraction/annotation differences; this image review is not complete ordered-pin or hidden-bulk correspondence.",
+        "Final overview legibility remains subject to PPT raster review."
+      ],
+      "visual_status": "inspected_with_limits",
+      "pipeline_status": "passed",
+      "candidate_scope": {
+        "target": 24,
+        "n_unique": 24,
+        "budget_status": "target_reached",
+        "selected_idx": 2
+      },
+      "actual_generated_sha256": {
+        "drawio": "55e484c5e5fe70241f007bc0d7d570b8bac99f5088a136b9e0b759b44dd374be",
+        "svg": "7b70ae1fa6f804294a2d606aa1ba548b11ffcc3568400b3ed9494f32e87a7f04",
+        "png": "abe2a3bdde856af486889bd1906c33196f1b7be24d0a4167df6174a93a909418"
+      },
+      "official_reference_sha256": "172c12ed224dd4a3c8a80a1e951aba3bd35f6b5f9ed9867c020560fffe5833c1"
+    },
+    {
+      "id": "ex_switched_capacitor_filter",
+      "generated_image": "/workspace/n2s-cloud/round7/continuation/align55-review-01/ex_switched_capacitor_filter/schematic.png",
+      "actual_generated_sha256": {
+        "drawio": "676df28a864ba273568a4804605699ed14cb5980f16e3de1ecaccb8e796f8a61",
+        "svg": "16569e3c2331d7b6039a14d14e8e3a2f7c7166cbd96eee2efc8f51cd53ffcd17",
+        "png": "00f4552e76590424ac0110fd42d24e39bf3be2817dfa94b1e6f9303c75a379a3"
+      },
+      "observations": [
+        "Actual32MOS SVG/PNG is signal-wired but extremely wide (2200x710 PNG). Small labels and many long crossing/return wires make the overview difficult to read.",
+        "The actual selected candidate already has only netlabels for formalvss; final body transform did not introduce that omission.",
+        "Native named pins/full attributes pass but actual native header omits formalvss; overall strict pipeline correctly fails."
+      ],
+      "visual_status": "defect_recorded",
+      "pipeline_status": "failed",
+      "candidate_scope": {
+        "target": 24,
+        "n_unique": 5,
+        "budget_status": "time_limit",
+        "selected_idx": 4
+      },
+      "diagnostic_prior_saved_replay": {
+        "artifact": "/workspace/n2s-cloud/round5/final-evidence-v2/ex_switched_capacitor_filter/schematic.drawio",
+        "report": "/workspace/n2s-cloud/continuation/align55-review-01/diagnostics/sc32-prior-r5-replay/report.json",
+        "current_strict_native_required_checks": "passed",
+        "scope": "Historical saved wired artifact reverified against current strict source/native; not a new currentR7 search or best24 claim"
+      }
+    },
+    {
+      "id": "ex_telescopic_ota",
+      "generated_image": "/workspace/n2s-cloud/round7/continuation/align55-review-01/ex_telescopic_ota/schematic.png",
+      "actual_generated_sha256": {
+        "drawio": "cf1273d04ec875772a4579361f1df6da36abb403038a8427d3e640eafbc77298",
+        "svg": "97dcc7541d51316bc760d6639b2dcbfe091a5914136aea5f6e9b4af2115c5fb9",
+        "png": "7e75997c64065b27fb4eb0d334207d144d0c0aa04728849e1231a507671d8631"
+      },
+      "official_reference": "/workspace/Netlist2Schematic/data/align_pairs/ex_telescopic_ota/schematic.PNG",
+      "official_reference_sha256": "d21fe9360e470c36e5f603750267d242e8aab7303f56ce444499f7ca370bc895",
+      "observations": [
+        "Complete10MOS symmetric stack, bias/input/output terminals, model/value legend and parameter context fit full-size PNG; labels read clearly.",
+        "Portrait stack has substantial row spacing; no clipping observed."
+      ],
+      "limits": [
+        "Official-source device/pin correspondence remains as separately recorded reference audit; this generated-image review is not hidden-bulk proof.",
+        "FinalPPT overview still requires final raster review."
+      ],
+      "visual_status": "generated_inspected_with_limits",
+      "pipeline_status": "passed",
+      "candidate_scope": {
+        "target": 24,
+        "n_unique": 24,
+        "budget_status": "target_reached",
+        "selected_idx": 2
+      }
+    },
+    {
+      "id": "ex_telescopic_ota_guard_ring",
+      "generated_image": "/workspace/n2s-cloud/round7/continuation/align55-review-01/ex_telescopic_ota_guard_ring/schematic.png",
+      "actual_generated_sha256": {
+        "drawio": "a096e89dc6dd0e87943de472a8bdb770eca065837da7653e4a030024ae448fac",
+        "svg": "24a2098f64b011c7214c9fa5374196224dd8e386bffbc7ef796a3ecb792648fa",
+        "png": "32799e557654e92f9d626d120526168510076dd283e6e18bab43aaeb8d9ed80a"
+      },
+      "official_reference": "/workspace/Netlist2Schematic/data/align_pairs/ex_telescopic_ota_guard_ring/schematic.PNG",
+      "official_reference_sha256": "d21fe9360e470c36e5f603750267d242e8aab7303f56ce444499f7ca370bc895",
+      "observations": [
+        "Complete10MOS symmetric stack, bias/input/output terminals, model/value legend and parameter context fit full-size PNG; labels read clearly.",
+        "Guard-ring variant explicitly shows separate body0 labels and VSS source rail; no visual conflation claimed."
+      ],
+      "limits": [
+        "Official-source device/pin correspondence remains as separately recorded reference audit; this generated-image review is not hidden-bulk proof.",
+        "FinalPPT overview still requires final raster review."
+      ],
+      "visual_status": "generated_inspected_with_limits",
+      "pipeline_status": "passed",
+      "candidate_scope": {
+        "target": 24,
+        "n_unique": 24,
+        "budget_status": "target_reached",
+        "selected_idx": 3
+      }
+    },
+    {
+      "id": "cdb_tb_single_ended_ota_testbench_2s_ota",
+      "generated_image": "/workspace/n2s-cloud/round7/continuation/align55-review-01/cdb_tb_single_ended_ota_testbench_2s_ota/schematic.png",
+      "actual_generated_sha256": {
+        "drawio": "46334189db4aa6fd80094b818fa128794dafd7d9496eaf628a5cab662452d8c9",
+        "svg": "0d1bf52bc4f5cfdc3b62fe37511c2cf93efa3340d43c101a9c55f53c06cbb91f",
+        "png": "99e956c94c4807d3f977a2ef2966a49452033f3653985e773862b88e94aac3fb"
+      },
+      "viewed_contact_sheet": "/workspace/n2s-cloud/continuation/align55-review-01/visual-contact-07-12.jpg",
+      "viewed_full_image": false,
+      "observations": [
+        "Actual generated complete circuit fits canvas; no crop observed in inspected contact/full image.",
+        "Native/source fidelity results are separate from this visual observation.",
+        "Parameter context legend is lengthy and small at overview scale; explicit upstreamplaceholder notice must remain visible in finalPPT.",
+        "TB_OTA device labels and source symbolic size expressions are readable in full image; source models/numerical behavior remain unvalidated."
+      ],
+      "limits": [
+        "Contact review does not resolve every pin/bulk/size label. Official correspondence stays in the separate annotated/audited scope.",
+        "FinalPPT actualpixel review pending."
+      ],
+      "visual_status": "generated_inspected_with_limits",
+      "pipeline_status": "passed",
+      "candidate_scope": {
+        "target": 24,
+        "n_unique": 24,
+        "budget_status": "target_reached",
+        "selected_idx": 7
+      }
+    },
+    {
+      "id": "cdb_tb_single_ended_ota_testbench_5t_ota",
+      "generated_image": "/workspace/n2s-cloud/round7/continuation/align55-review-01/cdb_tb_single_ended_ota_testbench_5t_ota/schematic.png",
+      "actual_generated_sha256": {
+        "drawio": "ce6a7ced074507e995663954a0b47764d8a95396e0dab5a09f71223b1d3bc3bc",
+        "svg": "1354d5152bd9c3b77a0f4499b4711bbcbe672478927574d496926327e8d92c92",
+        "png": "a76ece98d34b2b3cb3eccb9e996c3bb4415351df21dfb22ad4015c50fa221c0d"
+      },
+      "viewed_contact_sheet": "/workspace/n2s-cloud/continuation/align55-review-01/visual-contact-07-12.jpg",
+      "viewed_full_image": false,
+      "observations": [
+        "Actual generated complete circuit fits canvas; no crop observed in inspected contact/full image.",
+        "Native/source fidelity results are separate from this visual observation.",
+        "TB_OTA device labels and source symbolic size expressions are readable in full image; source models/numerical behavior remain unvalidated."
+      ],
+      "limits": [
+        "Contact review does not resolve every pin/bulk/size label. Official correspondence stays in the separate annotated/audited scope.",
+        "FinalPPT actualpixel review pending."
+      ],
+      "visual_status": "generated_inspected_with_limits",
+      "pipeline_status": "passed",
+      "candidate_scope": {
+        "target": 24,
+        "n_unique": 24,
+        "budget_status": "target_reached",
+        "selected_idx": 20
+      }
+    },
+    {
+      "id": "cdb_tb_single_ended_ota_testbench_cascode_ota",
+      "generated_image": "/workspace/n2s-cloud/round7/continuation/align55-review-01/cdb_tb_single_ended_ota_testbench_cascode_ota/schematic.png",
+      "actual_generated_sha256": {
+        "drawio": "b240fa43de7cfa50253c02f13a88f4431d99351239e541021c300d0d8fa23868",
+        "svg": "50ef9b1fcbf8bd15c8a14539f19ef814764e48e9ec8867e6ee7a34e51f58ded0",
+        "png": "264e265cd42961321d5b2f4893edb63aba4fa18cba969eec940e2e3fe3b97a56"
+      },
+      "viewed_contact_sheet": "/workspace/n2s-cloud/continuation/align55-review-01/visual-contact-07-12.jpg",
+      "viewed_full_image": false,
+      "observations": [
+        "Actual generated complete circuit fits canvas; no crop observed in inspected contact/full image.",
+        "Native/source fidelity results are separate from this visual observation.",
+        "TB_OTA device labels and source symbolic size expressions are readable in full image; source models/numerical behavior remain unvalidated."
+      ],
+      "limits": [
+        "Contact review does not resolve every pin/bulk/size label. Official correspondence stays in the separate annotated/audited scope.",
+        "FinalPPT actualpixel review pending."
+      ],
+      "visual_status": "generated_inspected_with_limits",
+      "pipeline_status": "passed",
+      "candidate_scope": {
+        "target": 24,
+        "n_unique": 24,
+        "budget_status": "target_reached",
+        "selected_idx": 13
+      }
+    },
+    {
+      "id": "cdb_tb_single_ended_ota_testbench_cm_ota",
+      "generated_image": "/workspace/n2s-cloud/round7/continuation/align55-review-01/cdb_tb_single_ended_ota_testbench_cm_ota/schematic.png",
+      "actual_generated_sha256": {
+        "drawio": "00cb5a3f4853f61076b772c65df5b9f5710540c7cf46204d8b131a331530270a",
+        "svg": "4913b366042db3160922c46e3fd595eda16f0d9bed3ef552bd5911fa318c61c2",
+        "png": "33701b3352b183c880358fae113c7b73939a403659805d5c21c46e3c36dc1c36"
+      },
+      "viewed_contact_sheet": "/workspace/n2s-cloud/continuation/align55-review-01/visual-contact-07-12.jpg",
+      "viewed_full_image": true,
+      "observations": [
+        "Actual generated complete circuit fits canvas; no crop observed in inspected contact/full image.",
+        "Native/source fidelity results are separate from this visual observation.",
+        "TB_OTA device labels and source symbolic size expressions are readable in full image; source models/numerical behavior remain unvalidated."
+      ],
+      "limits": [
+        "Contact review does not resolve every pin/bulk/size label. Official correspondence stays in the separate annotated/audited scope.",
+        "FinalPPT actualpixel review pending."
+      ],
+      "visual_status": "generated_inspected_with_limits",
+      "pipeline_status": "passed",
+      "candidate_scope": {
+        "target": 24,
+        "n_unique": 24,
+        "budget_status": "target_reached",
+        "selected_idx": 4
+      }
+    },
+    {
+      "id": "cdb_tb_single_ended_ota_testbench_lv_cas_ota",
+      "generated_image": "/workspace/n2s-cloud/round7/continuation/align55-review-01/cdb_tb_single_ended_ota_testbench_lv_cas_ota/schematic.png",
+      "actual_generated_sha256": {
+        "drawio": "e4e8a4b7e318ec50a8c197547072105c9eda1f34151c467cf61fe888c18f8468",
+        "svg": "46f37c365f2421eb3aadb0795c3a689faac1279ecafc576ef70af1a5b4e9b710",
+        "png": "31704200d21ff61b427b898c253cb77230b60595c57a74429f3f6be99efc6e5f"
+      },
+      "viewed_contact_sheet": "/workspace/n2s-cloud/continuation/align55-review-01/visual-contact-07-12.jpg",
+      "viewed_full_image": false,
+      "observations": [
+        "Actual generated complete circuit fits canvas; no crop observed in inspected contact/full image.",
+        "Native/source fidelity results are separate from this visual observation.",
+        "TB_OTA device labels and source symbolic size expressions are readable in full image; source models/numerical behavior remain unvalidated."
+      ],
+      "limits": [
+        "Contact review does not resolve every pin/bulk/size label. Official correspondence stays in the separate annotated/audited scope.",
+        "FinalPPT actualpixel review pending."
+      ],
+      "visual_status": "generated_inspected_with_limits",
+      "pipeline_status": "passed",
+      "candidate_scope": {
+        "target": 24,
+        "n_unique": 24,
+        "budget_status": "target_reached",
+        "selected_idx": 4
+      }
+    },
+    {
+      "id": "cdb_lfa_cascode_current_mirror_ota",
+      "generated_image": "/workspace/n2s-cloud/round7/continuation/align55-review-01/cdb_lfa_cascode_current_mirror_ota/schematic.png",
+      "actual_generated_sha256": {
+        "drawio": "0dc6df9012d10aa714c80b71d2f9cb0e94d927c1c9b616abd0ec1cb80428d31d",
+        "svg": "03bbe9d058550afac7a20b859a8a17e2f06af850cec2b582f13c2f320ffc1d7d",
+        "png": "9e44c166f2853ed7e7dd3abb21544392aa83fc1404a06485f0acf51b908f88f0"
+      },
+      "viewed_contact_sheet": "/workspace/n2s-cloud/continuation/align55-review-01/visual-contact-07-12.jpg",
+      "viewed_full_image": false,
+      "observations": [
+        "Actual generated complete circuit fits canvas; no crop observed in inspected contact/full image.",
+        "Native/source fidelity results are separate from this visual observation.",
+        "Wide circuit/long wires and small overview labels require enlarged SVG excerpts. No global readability claim."
+      ],
+      "limits": [
+        "Contact review does not resolve every pin/bulk/size label. Official correspondence stays in the separate annotated/audited scope.",
+        "FinalPPT actualpixel review pending."
+      ],
+      "visual_status": "wide_overview_requires_detail",
+      "pipeline_status": "passed",
+      "candidate_scope": {
+        "target": 24,
+        "n_unique": 24,
+        "budget_status": "target_reached",
+        "selected_idx": 9
+      }
+    },
+    {
+      "id": "cdb_lfa_comparator_not_clocked",
+      "generated_image": "/workspace/n2s-cloud/round7/continuation/align55-review-01/cdb_lfa_comparator_not_clocked/schematic.png",
+      "actual_generated_sha256": {
+        "drawio": "ee4d20a26f69b1bcdd6fb7f8c7e889dfaf08bf7903d0c48f791f16305417656b",
+        "svg": "c0103eda3908af1af0db28b0d86d242e2443fa7d8f1561c059586700bc31a8e4",
+        "png": "71e575319304c5f749cebe4416a69c24284e9213f7a86e85ea47333dbf551e24"
+      },
+      "viewed_contact_sheet": null,
+      "viewed_full_image": true,
+      "observations": [
+        "Actual generated complete circuit fits canvas; no crop observed in inspected contact/full image.",
+        "Native/source fidelity results are separate from this visual observation.",
+        "Wide circuit/long wires and small overview labels require enlarged SVG excerpts. No global readability claim."
+      ],
+      "limits": [
+        "Contact review does not resolve every pin/bulk/size label. Official correspondence stays in the separate annotated/audited scope.",
+        "FinalPPT actualpixel review pending."
+      ],
+      "visual_status": "wide_overview_requires_detail",
+      "pipeline_status": "passed",
+      "candidate_scope": {
+        "target": 24,
+        "n_unique": 24,
+        "budget_status": "target_reached",
+        "selected_idx": 17
+      }
+    },
+    {
+      "id": "cdb_lfa_current_mirror_ota",
+      "generated_image": "/workspace/n2s-cloud/round7/continuation/align55-review-01/cdb_lfa_current_mirror_ota/schematic.png",
+      "actual_generated_sha256": {
+        "drawio": "c0a67eefa538de686c0ff392bfb6903069078e5bfa58b1ae32b03492e8035509",
+        "svg": "a8f5360432e8fa7a14433e347262e825cbf4563182fd7c0619118ce9db5c7ae7",
+        "png": "8686c3bc7703123ee9a4701e7b03f7b348b02ee332ec1b8b42928c2f92be0883"
+      },
+      "viewed_contact_sheet": "/workspace/n2s-cloud/continuation/align55-review-01/visual-contact-15-19.jpg",
+      "viewed_full_image": false,
+      "observations": [
+        "Actual generated complete canvas viewed; no clipped circuit boundary observed.",
+        "Native exactpins/attributes and official-source scope are separate evidence.",
+        "Device groups, external sources, literal/model legend and retained cards fit; legend/cards become small in contact/three-column view and need PDF zoom."
+      ],
+      "limits": [
+        "No full official-image ordered-pin, hiddenbulk or size proof inferred.",
+        "FinalPPT actualpixel review pending."
+      ],
+      "visual_status": "generated_inspected_with_limits",
+      "pipeline_status": "passed",
+      "candidate_scope": {
+        "target": 24,
+        "n_unique": 24,
+        "budget_status": "target_reached",
+        "selected_idx": 4
+      }
+    },
+    {
+      "id": "cdb_lfa_five_transistor_ota",
+      "generated_image": "/workspace/n2s-cloud/round7/continuation/align55-review-01/cdb_lfa_five_transistor_ota/schematic.png",
+      "actual_generated_sha256": {
+        "drawio": "af1eaacb0547bc4dadaacb3823086c98385881248a99ccd9590a486412947815",
+        "svg": "d28dcb86c071cb5c33b4220af80f7c10aae4cc79bbda61b62547bee5b109093a",
+        "png": "f22ed1a1a61e5a37e71fffd54607d160421e19f5c76a45feb804285e4b185965"
+      },
+      "viewed_contact_sheet": "/workspace/n2s-cloud/continuation/align55-review-01/visual-contact-15-19.jpg",
+      "viewed_full_image": false,
+      "observations": [
+        "Actual generated complete canvas viewed; no clipped circuit boundary observed.",
+        "Native exactpins/attributes and official-source scope are separate evidence.",
+        "Compact OTA core/bias diagram is readable in contact view. Reference item coverage6/8 remains explicit; excluded testbench/reference elements are not silently invented."
+      ],
+      "limits": [
+        "No full official-image ordered-pin, hiddenbulk or size proof inferred.",
+        "FinalPPT actualpixel review pending."
+      ],
+      "visual_status": "generated_inspected_with_limits",
+      "pipeline_status": "passed",
+      "candidate_scope": {
+        "target": 24,
+        "n_unique": 24,
+        "budget_status": "target_reached",
+        "selected_idx": 3
+      }
+    },
+    {
+      "id": "cdb_lfa_five_transistor_ota_stacked_single_ended",
+      "generated_image": "/workspace/n2s-cloud/round7/continuation/align55-review-01/cdb_lfa_five_transistor_ota_stacked_single_ended/schematic.png",
+      "actual_generated_sha256": {
+        "drawio": "74d2eeabf344985228f84a305a1c8f1aa1e473cd37a5245c3b1f8fa74b016a7e",
+        "svg": "5151433e19a2e3f47e4083381e62c5c2e183151d448dfc2543cb8d61bfcfa3df",
+        "png": "cdb14ec19d72deb28e98b63f2d4f487866543568ef733f3e98545ecf521ba700"
+      },
+      "viewed_contact_sheet": "/workspace/n2s-cloud/continuation/align55-review-01/visual-contact-15-19.jpg",
+      "viewed_full_image": false,
+      "observations": [
+        "Actual generated complete canvas viewed; no clipped circuit boundary observed.",
+        "Native exactpins/attributes and official-source scope are separate evidence.",
+        "Device groups, external sources, literal/model legend and retained cards fit; legend/cards become small in contact/three-column view and need PDF zoom."
+      ],
+      "limits": [
+        "No full official-image ordered-pin, hiddenbulk or size proof inferred.",
+        "FinalPPT actualpixel review pending."
+      ],
+      "visual_status": "generated_inspected_with_limits",
+      "pipeline_status": "passed",
+      "candidate_scope": {
+        "target": 24,
+        "n_unique": 24,
+        "budget_status": "target_reached",
+        "selected_idx": 7
+      }
+    },
+    {
+      "id": "cdb_lfa_five_transistor_ota_v2",
+      "generated_image": "/workspace/n2s-cloud/round7/continuation/align55-review-01/cdb_lfa_five_transistor_ota_v2/schematic.png",
+      "actual_generated_sha256": {
+        "drawio": "6d6a70a42eda0f242ed8d77cb58c025ad89a6a368de6d5cb4dd71bd07ad71aa0",
+        "svg": "d7a44b7f1044e93ec32a186f7c8cf9d247c71d3c1f600e427cba77eff2d17be0",
+        "png": "09117ad9b62383dee67fc10c04052b04aa53524c660cf5518aa3cb508b980a7a"
+      },
+      "viewed_contact_sheet": "/workspace/n2s-cloud/continuation/align55-review-01/visual-contact-15-19.jpg",
+      "viewed_full_image": false,
+      "observations": [
+        "Actual generated complete canvas viewed; no clipped circuit boundary observed.",
+        "Native exactpins/attributes and official-source scope are separate evidence.",
+        "Device groups, external sources, literal/model legend and retained cards fit; legend/cards become small in contact/three-column view and need PDF zoom."
+      ],
+      "limits": [
+        "No full official-image ordered-pin, hiddenbulk or size proof inferred.",
+        "FinalPPT actualpixel review pending."
+      ],
+      "visual_status": "generated_inspected_with_limits",
+      "pipeline_status": "passed",
+      "candidate_scope": {
+        "target": 24,
+        "n_unique": 24,
+        "budget_status": "target_reached",
+        "selected_idx": 5
+      }
+    },
+    {
+      "id": "cdb_lfa_fully_differential_telescopic_ota",
+      "generated_image": "/workspace/n2s-cloud/round7/continuation/align55-review-01/cdb_lfa_fully_differential_telescopic_ota/schematic.png",
+      "actual_generated_sha256": {
+        "drawio": "81c33c0012d6d8c7e1b40163afa8b64c102be4909a4f8b5e9e96acac30d15ef6",
+        "svg": "a57bbf3e6525c208f55b75fcaacd60bd80e0b2a33f31036ab59783607018e291",
+        "png": "b0ee6204e6f9b290216e3db2fc84e6cf23361a7fecf52a79226a7ffa4ca78b77"
+      },
+      "viewed_contact_sheet": "/workspace/n2s-cloud/continuation/align55-review-01/visual-contact-15-19.jpg",
+      "viewed_full_image": false,
+      "observations": [
+        "Actual generated complete canvas viewed; no clipped circuit boundary observed.",
+        "Native exactpins/attributes and official-source scope are separate evidence.",
+        "Device groups, external sources, literal/model legend and retained cards fit; legend/cards become small in contact/three-column view and need PDF zoom."
+      ],
+      "limits": [
+        "No full official-image ordered-pin, hiddenbulk or size proof inferred.",
+        "FinalPPT actualpixel review pending."
+      ],
+      "visual_status": "generated_inspected_with_limits",
+      "pipeline_status": "passed",
+      "candidate_scope": {
+        "target": 24,
+        "n_unique": 24,
+        "budget_status": "target_reached",
+        "selected_idx": 2
+      }
+    },
+    {
+      "id": "cdb_lfa_non_overlapping_clock_generator",
+      "generated_image": "/workspace/n2s-cloud/round7/continuation/align55-review-01/cdb_lfa_non_overlapping_clock_generator/schematic.png",
+      "actual_generated_sha256": {
+        "drawio": "0b885c2ac378a187d888eb9c22c3749289daf87439b0a679b720efc958b333c1",
+        "svg": "93141d18a42ad54680341e3e62d1df2060b803b9a425ecd24233837b624c07be",
+        "png": "9d08f971916b538be8e6b823434d864c78bf54ce3cf8728c8b02513f0996d0f7"
+      },
+      "viewed_contact_sheet": null,
+      "viewed_full_image": true,
+      "observations": [
+        "Actual generated complete canvas viewed; no clipped circuit boundary observed.",
+        "Native exactpins/attributes and official-source scope are separate evidence.",
+        "All28MOS visible in transistor-level bands, with large outer feedback loops. Logical gate-chain grouping differs strongly from official macro diagram; descriptiveDF0.121 does not establish electrical mismatch.",
+        "Labels are readable at fullPNG, but small in the overview; detailed SVG excerpts and explicit abstraction limits required.",
+        "Historical generated file retained; original-source acceptance requires GND distinct0 replacement."
+      ],
+      "limits": [
+        "No full official-image ordered-pin, hiddenbulk or size proof inferred.",
+        "FinalPPT actualpixel review pending."
+      ],
+      "visual_status": "wide_overview_requires_detail",
+      "pipeline_status": "passed",
+      "candidate_scope": {
+        "target": 24,
+        "n_unique": 24,
+        "budget_status": "target_reached",
+        "selected_idx": 20
+      },
+      "source_context_status": "superseded original-source ground context; replacement hierarchy pending"
+    },
+    {
+      "id": "cdb_lfa_switched_capacitor_filter",
+      "generated_image": "/workspace/n2s-cloud/round7/continuation/align55-review-01/cdb_lfa_switched_capacitor_filter/schematic.png",
+      "actual_generated_sha256": {
+        "drawio": "0e023805895f46a62fa41c338b5a6c6171778401b782cb17753d80d08ab70ebe",
+        "svg": "fd6debcbc1d9cbf78f941693c047bc0c5d9eb0f5580f916334213ae5523cfc7c",
+        "png": "c374f4f6046c5a626329049d93f3ffd344000aea05f6a877b041fd7d760bf481"
+      },
+      "viewed_contact_sheet": "/workspace/n2s-cloud/continuation/align55-review-01/visual-contact-remaining-01.jpg",
+      "viewed_full_image": true,
+      "observations": [
+        "Complete generated canvas inspected on contact sheet; circuit boundary not cropped in this view.",
+        "This contact-sheet review does not resolve every device label or wire junction.",
+        "Full generated image also inspected: extremely wide label-heavy inventory; mostly isolated labeled devices and sparse long wires.",
+        "Actual1/24 unique candidate; time_limit; all_signal_labels. Native pass does not establish useful layout or official topology arrangement."
+      ],
+      "limits": [
+        "No full official-image named ordered-pin, hidden bulk, model, or sizing proof inferred.",
+        "Final PPT actual-pixel review pending."
+      ],
+      "visual_status": "label_inventory_layout_limitation",
+      "pipeline_status": "passed",
+      "candidate_scope": {
+        "target": 24,
+        "n_unique": 1,
+        "budget_status": "time_limit",
+        "selected_idx": 0
+      },
+      "official_contact_review": {
+        "id": "cdb_lfa_switched_capacitor_filter",
+        "viewed_contact_sheet": "/workspace/n2s-cloud/continuation/align55-review-01/visual-reference-remaining-01.jpg",
+        "reference_image": "schematic.PNG",
+        "reference_page": 1,
+        "inspection_scope": "actual image contact comparison; small text/bulk/pin intersections unresolved",
+        "notes": [
+          "Official uses OTA macro and SC switch/capacitor loops; generated flat label inventory does not preserve that readable grouping."
+        ]
+      }
+    },
+    {
+      "id": "cdb_lfa_telescopic_ota_fully_differential",
+      "generated_image": "/workspace/n2s-cloud/round7/continuation/align55-review-01/cdb_lfa_telescopic_ota_fully_differential/schematic.png",
+      "actual_generated_sha256": {
+        "drawio": "2c0bfbffbd9599c0eb0b8bb9c2bbe562790f88800ac4b317674b6afa24b41e61",
+        "svg": "7c6adfb18ade7525cb60ccb3f036ea4ee4378241806177b00928558f86b2f27e",
+        "png": "009e30a84efb0fe32af6f923c8702acd8a36b909b2fffe484fe1d1280f705fa2"
+      },
+      "viewed_contact_sheet": "/workspace/n2s-cloud/continuation/align55-review-01/visual-contact-remaining-01.jpg",
+      "viewed_full_image": false,
+      "observations": [
+        "Complete generated canvas inspected on contact sheet; circuit boundary not cropped in this view.",
+        "This contact-sheet review does not resolve every device label or wire junction.",
+        "Wired geometry is visible; final PPT fit and label legibility require rendered-page review."
+      ],
+      "limits": [
+        "No full official-image named ordered-pin, hidden bulk, model, or sizing proof inferred.",
+        "Final PPT actual-pixel review pending."
+      ],
+      "visual_status": "overview_inspected_detail_pending",
+      "pipeline_status": "passed",
+      "candidate_scope": {
+        "target": 24,
+        "n_unique": 24,
+        "budget_status": "target_reached",
+        "selected_idx": 6
+      },
+      "official_contact_review": {
+        "id": "cdb_lfa_telescopic_ota_fully_differential",
+        "viewed_contact_sheet": "/workspace/n2s-cloud/continuation/align55-review-01/visual-reference-remaining-01.jpg",
+        "reference_image": "schematic.PNG",
+        "reference_page": 1,
+        "inspection_scope": "actual image contact comparison; small text/bulk/pin intersections unresolved",
+        "notes": [
+          "Main telescope stack and lower mirror recognizable; official bias-current context absent from selected10MOS DUT, so reference is core-only."
+        ]
+      }
+    },
+    {
+      "id": "cdb_lfa_telescopic_ota_fully_differential_sc_cmfb",
+      "generated_image": "/workspace/n2s-cloud/round7/continuation/align55-review-01/cdb_lfa_telescopic_ota_fully_differential_sc_cmfb/schematic.png",
+      "actual_generated_sha256": {
+        "drawio": "021dc559c487a292a61b7b5b8bedd3a03d7713f9b0d17690b2d934ad9cec9b47",
+        "svg": "2f57c2a2996ed8dba8878288da636e345805cf76bb432102498b5fc8bc1362a6",
+        "png": "f4d10e944c8fef3286b3b35aa22376410d14ea5b4a071f80e897f75777800e3e"
+      },
+      "viewed_contact_sheet": "/workspace/n2s-cloud/continuation/align55-review-01/visual-contact-remaining-01.jpg",
+      "viewed_full_image": false,
+      "observations": [
+        "Complete generated canvas inspected on contact sheet; circuit boundary not cropped in this view.",
+        "This contact-sheet review does not resolve every device label or wire junction.",
+        "Wired geometry is visible; final PPT fit and label legibility require rendered-page review."
+      ],
+      "limits": [
+        "No full official-image named ordered-pin, hidden bulk, model, or sizing proof inferred.",
+        "Final PPT actual-pixel review pending."
+      ],
+      "visual_status": "overview_inspected_detail_pending",
+      "pipeline_status": "passed",
+      "candidate_scope": {
+        "target": 24,
+        "n_unique": 24,
+        "budget_status": "target_reached",
+        "selected_idx": 6
+      },
+      "official_contact_review": {
+        "id": "cdb_lfa_telescopic_ota_fully_differential_sc_cmfb",
+        "viewed_contact_sheet": "/workspace/n2s-cloud/continuation/align55-review-01/visual-reference-remaining-01.jpg",
+        "reference_image": "schematic.PNG",
+        "reference_page": 1,
+        "inspection_scope": "actual image contact comparison; small text/bulk/pin intersections unresolved",
+        "notes": [
+          "Reference telescope core only; not proof of separate switched-capacitor CMFB context."
+        ]
+      }
+    },
+    {
+      "id": "cdb_lfa_telescopic_ota_stacked_single_ended",
+      "generated_image": "/workspace/n2s-cloud/round7/continuation/align55-review-01/cdb_lfa_telescopic_ota_stacked_single_ended/schematic.png",
+      "actual_generated_sha256": {
+        "drawio": "a59115f062a0ad6a20810860cf98bd697b309b9ac86b40d8c78d9b5faa62d3f5",
+        "svg": "5fb2ac48bd9c7ba9fa0cad08f7a91a08a8f0519ab94887ab9715cc284398b36f",
+        "png": "4ce2470e30cba1c3df8aa75a2ff3fb29821bfee3f8e83106c96fcbc2c359328e"
+      },
+      "viewed_contact_sheet": "/workspace/n2s-cloud/continuation/align55-review-01/visual-contact-remaining-01.jpg",
+      "viewed_full_image": true,
+      "observations": [
+        "Complete generated canvas inspected on contact sheet; circuit boundary not cropped in this view.",
+        "This contact-sheet review does not resolve every device label or wire junction.",
+        "Full image also inspected: stacked main OTA and lower bias network fit completely; very tall canvas shrinks labels in three-column view.",
+        "Enlarged SVG excerpts required for legibility."
+      ],
+      "limits": [
+        "No full official-image named ordered-pin, hidden bulk, model, or sizing proof inferred.",
+        "Final PPT actual-pixel review pending."
+      ],
+      "visual_status": "tall_overview_requires_detail",
+      "pipeline_status": "passed",
+      "candidate_scope": {
+        "target": 24,
+        "n_unique": 24,
+        "budget_status": "target_reached",
+        "selected_idx": 8
+      },
+      "official_contact_review": {
+        "id": "cdb_lfa_telescopic_ota_stacked_single_ended",
+        "viewed_contact_sheet": "/workspace/n2s-cloud/continuation/align55-review-01/visual-reference-remaining-01.jpg",
+        "reference_image": "schematic.PNG",
+        "reference_page": 1,
+        "inspection_scope": "actual image contact comparison; small text/bulk/pin intersections unresolved",
+        "notes": [
+          "Source stacked devices and bias stage retained; official places bias left, generated below, creating exceptionally tall view."
+        ]
+      }
+    },
+    {
+      "id": "cdb_pm_sc_dc_dc_converter_3_1",
+      "generated_image": "/workspace/n2s-cloud/round7/continuation/align55-review-01/cdb_pm_sc_dc_dc_converter_3_1/schematic.png",
+      "actual_generated_sha256": {
+        "drawio": "3df87f2fbe9f62045a185c07a06446b5eac2ca01fa33a9eb783ea95f0a09fe4f",
+        "svg": "392f94fc58594b0803d47dc4c63bd780baa2dda2b54ad837a9d9a9b3e620f5f5",
+        "png": "40050863294448136b7d484555ddc26f8ca6849a9e1cb3a56dc737873d6db732"
+      },
+      "viewed_contact_sheet": "/workspace/n2s-cloud/continuation/align55-review-01/visual-contact-remaining-01.jpg",
+      "viewed_full_image": false,
+      "observations": [
+        "Complete generated canvas inspected on contact sheet; circuit boundary not cropped in this view.",
+        "This contact-sheet review does not resolve every device label or wire junction.",
+        "Wired geometry is visible; final PPT fit and label legibility require rendered-page review."
+      ],
+      "limits": [
+        "No full official-image named ordered-pin, hidden bulk, model, or sizing proof inferred.",
+        "Final PPT actual-pixel review pending."
+      ],
+      "visual_status": "overview_inspected_detail_pending",
+      "pipeline_status": "passed",
+      "candidate_scope": {
+        "target": 24,
+        "n_unique": 24,
+        "budget_status": "target_reached",
+        "selected_idx": 23
+      },
+      "official_contact_review": {
+        "id": "cdb_pm_sc_dc_dc_converter_3_1",
+        "viewed_contact_sheet": "/workspace/n2s-cloud/continuation/align55-review-01/visual-reference-remaining-02.jpg",
+        "reference_image": "schematic.png",
+        "reference_page": 1,
+        "inspection_scope": "actual image contact comparison; small text/bulk/pin intersections unresolved",
+        "notes": [
+          "Official system figure contains a switch/capacitor conversion core; selected source includes transistor body/drive implementation, no whole-system pin identity claim."
+        ]
+      }
+    },
+    {
+      "id": "cdb_wl_adder",
+      "generated_image": "/workspace/n2s-cloud/round7/continuation/align55-review-01/cdb_wl_adder/schematic.png",
+      "actual_generated_sha256": {
+        "drawio": "d68f3d217ef0d4412f764e76c2fd4c0727419f6d1ddad5b180c797371f26ff70",
+        "svg": "54ee40105d6b34c76fc8d009b892641290e2618771c2eef28b36b5af504ea6a1",
+        "png": "bc0c0b6da2a4c8f9e01042f66121caf13eb9ce170d07beda15a601bd8e0d051f"
+      },
+      "viewed_contact_sheet": "/workspace/n2s-cloud/continuation/align55-review-01/visual-contact-remaining-01.jpg",
+      "viewed_full_image": false,
+      "observations": [
+        "Complete generated canvas inspected on contact sheet; circuit boundary not cropped in this view.",
+        "This contact-sheet review does not resolve every device label or wire junction.",
+        "Wired geometry is visible; final PPT fit and label legibility require rendered-page review."
+      ],
+      "limits": [
+        "No full official-image named ordered-pin, hidden bulk, model, or sizing proof inferred.",
+        "Final PPT actual-pixel review pending."
+      ],
+      "visual_status": "overview_inspected_detail_pending",
+      "pipeline_status": "passed",
+      "candidate_scope": {
+        "target": 24,
+        "n_unique": 24,
+        "budget_status": "target_reached",
+        "selected_idx": 0
+      },
+      "official_contact_review": {
+        "id": "cdb_wl_adder",
+        "viewed_contact_sheet": "/workspace/n2s-cloud/continuation/align55-review-01/visual-reference-remaining-03.jpg",
+        "reference_image": "adder_schematic.png",
+        "reference_page": 1,
+        "inspection_scope": "actual image contact comparison; small text/bulk/pin intersections unresolved",
+        "notes": [
+          "Overall connected arrangement inspected against actual official image; no complete named-pin, body or sizing proof from pixels."
+        ]
+      }
+    },
+    {
+      "id": "cdb_wl_double_tail_sense_amplifier",
+      "generated_image": "/workspace/n2s-cloud/round7/continuation/align55-review-01/cdb_wl_double_tail_sense_amplifier/schematic.png",
+      "actual_generated_sha256": {
+        "drawio": "683efe37893f0966e47ad9bbd265b7d73c6c4eec9d630948a80f01963bf66dea",
+        "svg": "6d8727084a5bc8e5aa0701584db5cc551a879207a4d1fb7253e9150dec8a0972",
+        "png": "b9d69eb8f2396a1e777147f6f6420c389b2f5d7a9f720a3c19d168bf9bf3c1a3"
+      },
+      "viewed_contact_sheet": "/workspace/n2s-cloud/continuation/align55-review-01/visual-contact-remaining-02.jpg",
+      "viewed_full_image": false,
+      "observations": [
+        "Complete generated canvas inspected on contact sheet; circuit boundary not cropped in this view.",
+        "This contact-sheet review does not resolve every device label or wire junction.",
+        "Wired geometry is visible; final PPT fit and label legibility require rendered-page review."
+      ],
+      "limits": [
+        "No full official-image named ordered-pin, hidden bulk, model, or sizing proof inferred.",
+        "Final PPT actual-pixel review pending."
+      ],
+      "visual_status": "overview_inspected_detail_pending",
+      "pipeline_status": "passed",
+      "candidate_scope": {
+        "target": 24,
+        "n_unique": 24,
+        "budget_status": "target_reached",
+        "selected_idx": 15
+      },
+      "official_contact_review": {
+        "id": "cdb_wl_double_tail_sense_amplifier",
+        "viewed_contact_sheet": "/workspace/n2s-cloud/continuation/align55-review-01/visual-reference-remaining-03.jpg",
+        "reference_image": "double_tail_sense_amplifier_schematic.png",
+        "reference_page": 1,
+        "inspection_scope": "actual image contact comparison; small text/bulk/pin intersections unresolved",
+        "notes": [
+          "Overall connected arrangement inspected against actual official image; no complete named-pin, body or sizing proof from pixels."
+        ]
+      }
+    },
+    {
+      "id": "cdb_wl_linear_equalizer_2_switches",
+      "generated_image": "/workspace/n2s-cloud/round7/continuation/align55-review-01/cdb_wl_linear_equalizer_2_switches/schematic.png",
+      "actual_generated_sha256": {
+        "drawio": "cdb0081eb2395438b29d7a765e2c11b86cf223728e58fea97c632b67835933cc",
+        "svg": "03e5293a02b7bbe4bb0918c0bf9aabcc67ebdf0abd0117c078310c563f0e2f16",
+        "png": "391129cf21ce4aa8309cbc4a2b00f56edc52bee1ad41eaa5433b5f0582c3fce1"
+      },
+      "viewed_contact_sheet": "/workspace/n2s-cloud/continuation/align55-review-01/visual-contact-remaining-02.jpg",
+      "viewed_full_image": false,
+      "observations": [
+        "Complete generated canvas inspected on contact sheet; circuit boundary not cropped in this view.",
+        "This contact-sheet review does not resolve every device label or wire junction.",
+        "Wired geometry is visible; final PPT fit and label legibility require rendered-page review."
+      ],
+      "limits": [
+        "No full official-image named ordered-pin, hidden bulk, model, or sizing proof inferred.",
+        "Final PPT actual-pixel review pending."
+      ],
+      "visual_status": "overview_inspected_detail_pending",
+      "pipeline_status": "passed",
+      "candidate_scope": {
+        "target": 24,
+        "n_unique": 24,
+        "budget_status": "target_reached",
+        "selected_idx": 0
+      },
+      "official_contact_review": {
+        "id": "cdb_wl_linear_equalizer_2_switches",
+        "viewed_contact_sheet": "/workspace/n2s-cloud/continuation/align55-review-01/visual-reference-remaining-03.jpg",
+        "reference_image": "linear_equalizer_2_switches.png",
+        "reference_page": 1,
+        "inspection_scope": "actual image contact comparison; small text/bulk/pin intersections unresolved",
+        "notes": [
+          "Overall connected arrangement inspected against actual official image; no complete named-pin, body or sizing proof from pixels."
+        ]
+      }
+    },
+    {
+      "id": "cdb_wl_linear_equalizer_4_switches",
+      "generated_image": "/workspace/n2s-cloud/round7/continuation/align55-review-01/cdb_wl_linear_equalizer_4_switches/schematic.png",
+      "actual_generated_sha256": {
+        "drawio": "6ff626c4508083ac433b0ff602b442f01994ca5baa0f2ab4efb90d8131ea91dc",
+        "svg": "ee3c51f3f55754cb1de4799b8cb890f1c645939f012f70c66cba89adca32f0e6",
+        "png": "96bfe2ef33a4109ee911c82eeba14260e546510a68f0eddecbde8e0035d23bfc"
+      },
+      "viewed_contact_sheet": "/workspace/n2s-cloud/continuation/align55-review-01/visual-contact-remaining-02.jpg",
+      "viewed_full_image": false,
+      "observations": [
+        "Complete generated canvas inspected on contact sheet; circuit boundary not cropped in this view.",
+        "This contact-sheet review does not resolve every device label or wire junction.",
+        "Wired geometry is visible; final PPT fit and label legibility require rendered-page review."
+      ],
+      "limits": [
+        "No full official-image named ordered-pin, hidden bulk, model, or sizing proof inferred.",
+        "Final PPT actual-pixel review pending."
+      ],
+      "visual_status": "overview_inspected_detail_pending",
+      "pipeline_status": "passed",
+      "candidate_scope": {
+        "target": 24,
+        "n_unique": 24,
+        "budget_status": "target_reached",
+        "selected_idx": 23
+      },
+      "official_contact_review": {
+        "id": "cdb_wl_linear_equalizer_4_switches",
+        "viewed_contact_sheet": "/workspace/n2s-cloud/continuation/align55-review-01/visual-reference-remaining-03.jpg",
+        "reference_image": "linear_equalizer_4_switches_schematic.png",
+        "reference_page": 1,
+        "inspection_scope": "actual image contact comparison; small text/bulk/pin intersections unresolved",
+        "notes": [
+          "Overall connected arrangement inspected against actual official image; no complete named-pin, body or sizing proof from pixels."
+        ]
+      }
+    },
+    {
+      "id": "cdb_wl_single_to_differential_converter",
+      "generated_image": "/workspace/n2s-cloud/round7/continuation/align55-review-01/cdb_wl_single_to_differential_converter/schematic.png",
+      "actual_generated_sha256": {
+        "drawio": "4d7e8bd1da6dddc7be93cf313a46bf52c3e3df7925f8a40cc2f6db2d0e8f7411",
+        "svg": "d30f5a379131b3638e3179d5a8de86266400230af0fa714e1a0c3bde6d30a4ac",
+        "png": "890631cc747cd23604d5925b85fb2300b0038f9de929a2983ad59c3c447c0765"
+      },
+      "viewed_contact_sheet": "/workspace/n2s-cloud/continuation/align55-review-01/visual-contact-remaining-02.jpg",
+      "viewed_full_image": false,
+      "observations": [
+        "Complete generated canvas inspected on contact sheet; circuit boundary not cropped in this view.",
+        "This contact-sheet review does not resolve every device label or wire junction.",
+        "Wired geometry is visible; final PPT fit and label legibility require rendered-page review."
+      ],
+      "limits": [
+        "No full official-image named ordered-pin, hidden bulk, model, or sizing proof inferred.",
+        "Final PPT actual-pixel review pending."
+      ],
+      "visual_status": "overview_inspected_detail_pending",
+      "pipeline_status": "passed",
+      "candidate_scope": {
+        "target": 24,
+        "n_unique": 24,
+        "budget_status": "target_reached",
+        "selected_idx": 0
+      },
+      "official_contact_review": {
+        "id": "cdb_wl_single_to_differential_converter",
+        "viewed_contact_sheet": "/workspace/n2s-cloud/continuation/align55-review-01/visual-reference-remaining-04.jpg",
+        "reference_image": "single_to_differential_converter_schematic.png",
+        "reference_page": 1,
+        "inspection_scope": "actual image contact comparison; small text/bulk/pin intersections unresolved",
+        "notes": [
+          "Overall connected arrangement inspected against actual official image; no complete named-pin, body or sizing proof from pixels."
+        ]
+      }
+    },
+    {
+      "id": "cdb_wl_transimpedance_amplifier",
+      "generated_image": "/workspace/n2s-cloud/round7/continuation/align55-review-01/cdb_wl_transimpedance_amplifier/schematic.png",
+      "actual_generated_sha256": {
+        "drawio": "46f1f483947bd40d683e499f4ada5f3387067da45c8de35091359969ab7b0f63",
+        "svg": "3bae51cb63d6e5e0195a1fb670e1557dbacb55c2fbfd1786115e0f0475c4dc99",
+        "png": "46a11b9e39f05c27fd39ba278fc44bd2d594df87a26554d315f43aa5ea6088d6"
+      },
+      "viewed_contact_sheet": "/workspace/n2s-cloud/continuation/align55-review-01/visual-contact-remaining-02.jpg",
+      "viewed_full_image": false,
+      "observations": [
+        "Complete generated canvas inspected on contact sheet; circuit boundary not cropped in this view.",
+        "This contact-sheet review does not resolve every device label or wire junction.",
+        "Wired geometry is visible; final PPT fit and label legibility require rendered-page review."
+      ],
+      "limits": [
+        "No full official-image named ordered-pin, hidden bulk, model, or sizing proof inferred.",
+        "Final PPT actual-pixel review pending."
+      ],
+      "visual_status": "overview_inspected_detail_pending",
+      "pipeline_status": "passed",
+      "candidate_scope": {
+        "target": 24,
+        "n_unique": 24,
+        "budget_status": "target_reached",
+        "selected_idx": 0
+      },
+      "official_contact_review": {
+        "id": "cdb_wl_transimpedance_amplifier",
+        "viewed_contact_sheet": "/workspace/n2s-cloud/continuation/align55-review-01/visual-reference-remaining-04.jpg",
+        "reference_image": "transimpedance_amplifier.png",
+        "reference_page": 1,
+        "inspection_scope": "actual image contact comparison; small text/bulk/pin intersections unresolved",
+        "notes": [
+          "Overall connected arrangement inspected against actual official image; no complete named-pin, body or sizing proof from pixels."
+        ]
+      }
+    },
+    {
+      "id": "cdb_wl_variable_gain_amplifier",
+      "generated_image": "/workspace/n2s-cloud/round7/continuation/align55-review-01/cdb_wl_variable_gain_amplifier/schematic.png",
+      "actual_generated_sha256": {
+        "drawio": "ea246aa6a2568c5cfb933555004ce0cdcb773cc73a5c13403d8d292809824e9f",
+        "svg": "39a72e1b4177b220d4a4ab88512e1ba17b8495c637d342cb894a5acbc1e0e67b",
+        "png": "29b4de5020f9c484d427d4ed371a1575573303ae2a372961acc7e7cea0ae077c"
+      },
+      "viewed_contact_sheet": "/workspace/n2s-cloud/continuation/align55-review-01/visual-contact-remaining-02.jpg",
+      "viewed_full_image": false,
+      "observations": [
+        "Complete generated canvas inspected on contact sheet; circuit boundary not cropped in this view.",
+        "This contact-sheet review does not resolve every device label or wire junction.",
+        "Wired geometry is visible; final PPT fit and label legibility require rendered-page review."
+      ],
+      "limits": [
+        "No full official-image named ordered-pin, hidden bulk, model, or sizing proof inferred.",
+        "Final PPT actual-pixel review pending."
+      ],
+      "visual_status": "overview_inspected_detail_pending",
+      "pipeline_status": "passed",
+      "candidate_scope": {
+        "target": 24,
+        "n_unique": 24,
+        "budget_status": "target_reached",
+        "selected_idx": 21
+      },
+      "official_contact_review": {
+        "id": "cdb_wl_variable_gain_amplifier",
+        "viewed_contact_sheet": "/workspace/n2s-cloud/continuation/align55-review-01/visual-reference-remaining-04.jpg",
+        "reference_image": "variable_gain_amplifier.png",
+        "reference_page": 1,
+        "inspection_scope": "actual image contact comparison; small text/bulk/pin intersections unresolved",
+        "notes": [
+          "Official shows repeated/fingered implementation blocks; generated selected source is a compact device-level form. Reference item coverage does not establish finger or whole-image correspondence."
+        ]
+      }
+    },
+    {
+      "id": "cdb_wl_variable_gain_amplifier_4_level",
+      "generated_image": "/workspace/n2s-cloud/round7/continuation/align55-review-01/cdb_wl_variable_gain_amplifier_4_level/schematic.png",
+      "actual_generated_sha256": {
+        "drawio": "8c6c00058b0960a78c283692ea38cfe0db374ee3aef10a551e4aa945c69573b5",
+        "svg": "4fde93e0edf7ec77de15136518e58ad2fdd2cc9e416d62efc9094996568d626c",
+        "png": "8bb20438734363998a4dd3f8838809d9a2b3ac113fd64a7a61067e0ac1c09ad0"
+      },
+      "viewed_contact_sheet": "/workspace/n2s-cloud/continuation/align55-review-01/visual-contact-remaining-03.jpg",
+      "viewed_full_image": false,
+      "observations": [
+        "Complete generated canvas inspected on contact sheet; circuit boundary not cropped in this view.",
+        "This contact-sheet review does not resolve every device label or wire junction.",
+        "Wired geometry is visible; final PPT fit and label legibility require rendered-page review."
+      ],
+      "limits": [
+        "No full official-image named ordered-pin, hidden bulk, model, or sizing proof inferred.",
+        "Final PPT actual-pixel review pending."
+      ],
+      "visual_status": "overview_inspected_detail_pending",
+      "pipeline_status": "passed",
+      "candidate_scope": {
+        "target": 24,
+        "n_unique": 24,
+        "budget_status": "target_reached",
+        "selected_idx": 2
+      },
+      "official_contact_review": {
+        "id": "cdb_wl_variable_gain_amplifier_4_level",
+        "viewed_contact_sheet": "/workspace/n2s-cloud/continuation/align55-review-01/visual-reference-remaining-04.jpg",
+        "reference_image": "variable_gain_amplifier_4_level.png",
+        "reference_page": 1,
+        "inspection_scope": "actual image contact comparison; small text/bulk/pin intersections unresolved",
+        "notes": [
+          "Overall connected arrangement inspected against actual official image; no complete named-pin, body or sizing proof from pixels."
+        ]
+      }
+    },
+    {
+      "id": "prim_switch",
+      "generated_image": "/workspace/n2s-cloud/round7/continuation/align55-review-01/prim_switch/schematic.png",
+      "actual_generated_sha256": {
+        "drawio": "46eb7ad7864cddf4d508243236c4799a2bda68989a911c37eccc5f7dab76d961",
+        "svg": "bc9b013b54607f87627503ee5f923d59a042ba8d126e6db31026a4e0317e98dc",
+        "png": "61ed3394c9caad4be3934e1ae671ead1d2613c3b44bd1581fa48988319b7ec3d"
+      },
+      "viewed_contact_sheet": "/workspace/n2s-cloud/continuation/align55-review-01/visual-contact-remaining-03.jpg",
+      "viewed_full_image": false,
+      "observations": [
+        "Complete generated canvas inspected on contact sheet; circuit boundary not cropped in this view.",
+        "This contact-sheet review does not resolve every device label or wire junction.",
+        "Small primitive connected topology and named terminals visible on contact sheet. Official crop and complete ordered-pin proof remain separate evidence."
+      ],
+      "limits": [
+        "No full official-image named ordered-pin, hidden bulk, model, or sizing proof inferred.",
+        "Final PPT actual-pixel review pending."
+      ],
+      "visual_status": "primitive_overview_inspected",
+      "pipeline_status": "passed",
+      "candidate_scope": {
+        "target": 24,
+        "n_unique": 3,
+        "budget_status": "attempt_limit",
+        "selected_idx": 1
+      },
+      "official_contact_review": {
+        "id": "prim_switch",
+        "viewed_contact_sheet": "/workspace/n2s-cloud/continuation/align55-review-01/visual-reference-remaining-04.jpg",
+        "reference_image": "official.png",
+        "reference_page": 1,
+        "inspection_scope": "actual image contact comparison; small text/bulk/pin intersections unresolved",
+        "notes": [
+          "Overall connected arrangement inspected against actual official image; no complete named-pin, body or sizing proof from pixels."
+        ]
+      }
+    },
+    {
+      "id": "prim_dcl",
+      "generated_image": "/workspace/n2s-cloud/round7/continuation/align55-review-01/prim_dcl/schematic.png",
+      "actual_generated_sha256": {
+        "drawio": "4ea15aa76560eb08291f900668471bf7544581683cceebc9304cb3cc66308dfe",
+        "svg": "162162ab28300a809a0c649e190cb84ff5728e3a6971a1df3f98d1049b6218a3",
+        "png": "e6a914c610fa2f0b27b38ee0bd44a898c9b2c92e320c36495aafdbf272526200"
+      },
+      "viewed_contact_sheet": "/workspace/n2s-cloud/continuation/align55-review-01/visual-contact-remaining-03.jpg",
+      "viewed_full_image": false,
+      "observations": [
+        "Complete generated canvas inspected on contact sheet; circuit boundary not cropped in this view.",
+        "This contact-sheet review does not resolve every device label or wire junction.",
+        "Small primitive connected topology and named terminals visible on contact sheet. Official crop and complete ordered-pin proof remain separate evidence."
+      ],
+      "limits": [
+        "No full official-image named ordered-pin, hidden bulk, model, or sizing proof inferred.",
+        "Final PPT actual-pixel review pending."
+      ],
+      "visual_status": "primitive_overview_inspected",
+      "pipeline_status": "passed",
+      "candidate_scope": {
+        "target": 24,
+        "n_unique": 3,
+        "budget_status": "attempt_limit",
+        "selected_idx": 1
+      },
+      "official_contact_review": {
+        "id": "prim_dcl",
+        "viewed_contact_sheet": "/workspace/n2s-cloud/continuation/align55-review-01/visual-reference-remaining-05.jpg",
+        "reference_image": "official.png",
+        "reference_page": 1,
+        "inspection_scope": "actual image contact comparison; small text/bulk/pin intersections unresolved",
+        "notes": [
+          "Overall connected arrangement inspected against actual official image; no complete named-pin, body or sizing proof from pixels."
+        ]
+      }
+    },
+    {
+      "id": "prim_dp",
+      "generated_image": "/workspace/n2s-cloud/round7/continuation/align55-review-01/prim_dp/schematic.png",
+      "actual_generated_sha256": {
+        "drawio": "e43a53a4129248f6468e4f1734d738af1c472f39bd7f483ec22fe7ee5b7a94d0",
+        "svg": "a492bd229bc30d71a58d45e725b04e4457cc1a6dd9ea02d77eb771cc3a5d667a",
+        "png": "44455a5aefe861d8941ccb699c51dcac0de6b572754b8e58dd9998e58a71a785"
+      },
+      "viewed_contact_sheet": "/workspace/n2s-cloud/continuation/align55-review-01/visual-contact-remaining-03.jpg",
+      "viewed_full_image": false,
+      "observations": [
+        "Complete generated canvas inspected on contact sheet; circuit boundary not cropped in this view.",
+        "This contact-sheet review does not resolve every device label or wire junction.",
+        "Small primitive connected topology and named terminals visible on contact sheet. Official crop and complete ordered-pin proof remain separate evidence."
+      ],
+      "limits": [
+        "No full official-image named ordered-pin, hidden bulk, model, or sizing proof inferred.",
+        "Final PPT actual-pixel review pending."
+      ],
+      "visual_status": "primitive_overview_inspected",
+      "pipeline_status": "passed",
+      "candidate_scope": {
+        "target": 24,
+        "n_unique": 24,
+        "budget_status": "target_reached",
+        "selected_idx": 1
+      },
+      "official_contact_review": {
+        "id": "prim_dp",
+        "viewed_contact_sheet": "/workspace/n2s-cloud/continuation/align55-review-01/visual-reference-remaining-05.jpg",
+        "reference_image": "official.png",
+        "reference_page": 1,
+        "inspection_scope": "actual image contact comparison; small text/bulk/pin intersections unresolved",
+        "notes": [
+          "Overall connected arrangement inspected against actual official image; no complete named-pin, body or sizing proof from pixels."
+        ]
+      }
+    },
+    {
+      "id": "prim_ccp_s",
+      "generated_image": "/workspace/n2s-cloud/round7/continuation/align55-review-01/prim_ccp_s/schematic.png",
+      "actual_generated_sha256": {
+        "drawio": "195481ede00b0254938e1b6811388af989f7822008c158b7995297925d69615d",
+        "svg": "d5e1e353aef8795fe5f27d3078954dc6997ec2e993f9f21d9d5d1f8b64f6893a",
+        "png": "6a94c2641baeddeff434a639ba399e5875707a6d20c2af639fd8b627cb87bd10"
+      },
+      "viewed_contact_sheet": "/workspace/n2s-cloud/continuation/align55-review-01/visual-contact-remaining-03.jpg",
+      "viewed_full_image": false,
+      "observations": [
+        "Complete generated canvas inspected on contact sheet; circuit boundary not cropped in this view.",
+        "This contact-sheet review does not resolve every device label or wire junction.",
+        "Small primitive connected topology and named terminals visible on contact sheet. Official crop and complete ordered-pin proof remain separate evidence."
+      ],
+      "limits": [
+        "No full official-image named ordered-pin, hidden bulk, model, or sizing proof inferred.",
+        "Final PPT actual-pixel review pending."
+      ],
+      "visual_status": "primitive_overview_inspected",
+      "pipeline_status": "passed",
+      "candidate_scope": {
+        "target": 24,
+        "n_unique": 12,
+        "budget_status": "attempt_limit",
+        "selected_idx": 1
+      },
+      "official_contact_review": {
+        "id": "prim_ccp_s",
+        "viewed_contact_sheet": "/workspace/n2s-cloud/continuation/align55-review-01/visual-reference-remaining-05.jpg",
+        "reference_image": "official.png",
+        "reference_page": 1,
+        "inspection_scope": "actual image contact comparison; small text/bulk/pin intersections unresolved",
+        "notes": [
+          "Overall connected arrangement inspected against actual official image; no complete named-pin, body or sizing proof from pixels."
+        ]
+      }
+    },
+    {
+      "id": "prim_ccp",
+      "generated_image": "/workspace/n2s-cloud/round7/continuation/align55-review-01/prim_ccp/schematic.png",
+      "actual_generated_sha256": {
+        "drawio": "28debd353d16bcd5902b82da6b135b9b186cdcd0c5eba6b072ad10d8cad9bbd2",
+        "svg": "319ec91b3eda68c4b0a26241ff9f236cbb59f0e0a5624e03bf292c18ddd45084",
+        "png": "6c2ea3b4d7cd179eccb4b0549b6ff6540ae6d2e9b3ec5a57f0c18bdaf8623ad0"
+      },
+      "viewed_contact_sheet": "/workspace/n2s-cloud/continuation/align55-review-01/visual-contact-remaining-03.jpg",
+      "viewed_full_image": false,
+      "observations": [
+        "Complete generated canvas inspected on contact sheet; circuit boundary not cropped in this view.",
+        "This contact-sheet review does not resolve every device label or wire junction.",
+        "Small primitive connected topology and named terminals visible on contact sheet. Official crop and complete ordered-pin proof remain separate evidence."
+      ],
+      "limits": [
+        "No full official-image named ordered-pin, hidden bulk, model, or sizing proof inferred.",
+        "Final PPT actual-pixel review pending."
+      ],
+      "visual_status": "primitive_overview_inspected",
+      "pipeline_status": "passed",
+      "candidate_scope": {
+        "target": 24,
+        "n_unique": 7,
+        "budget_status": "attempt_limit",
+        "selected_idx": 1
+      },
+      "official_contact_review": {
+        "id": "prim_ccp",
+        "viewed_contact_sheet": "/workspace/n2s-cloud/continuation/align55-review-01/visual-reference-remaining-05.jpg",
+        "reference_image": "official.png",
+        "reference_page": 1,
+        "inspection_scope": "actual image contact comparison; small text/bulk/pin intersections unresolved",
+        "notes": [
+          "Overall connected arrangement inspected against actual official image; no complete named-pin, body or sizing proof from pixels."
+        ]
+      }
+    },
+    {
+      "id": "prim_cm",
+      "generated_image": "/workspace/n2s-cloud/round7/continuation/align55-review-01/prim_cm/schematic.png",
+      "actual_generated_sha256": {
+        "drawio": "731556b69ba770da478e436fbf2831c48e9c4822edd0d219ec035d7f8b27ca0c",
+        "svg": "20bf0a9c95dfcfc22c3725c3d492b3d9c84a5b9ea43af4cf0069efd3b2afcac7",
+        "png": "319530043813b09743c9553e288e6748f9c3fb0f059e4e0c4cb0c50e74d859df"
+      },
+      "viewed_contact_sheet": "/workspace/n2s-cloud/continuation/align55-review-01/visual-contact-remaining-04.jpg",
+      "viewed_full_image": false,
+      "observations": [
+        "Complete generated canvas inspected on contact sheet; circuit boundary not cropped in this view.",
+        "This contact-sheet review does not resolve every device label or wire junction.",
+        "Small primitive connected topology and named terminals visible on contact sheet. Official crop and complete ordered-pin proof remain separate evidence."
+      ],
+      "limits": [
+        "No full official-image named ordered-pin, hidden bulk, model, or sizing proof inferred.",
+        "Final PPT actual-pixel review pending."
+      ],
+      "visual_status": "primitive_overview_inspected",
+      "pipeline_status": "passed",
+      "candidate_scope": {
+        "target": 24,
+        "n_unique": 3,
+        "budget_status": "attempt_limit",
+        "selected_idx": 1
+      },
+      "official_contact_review": {
+        "id": "prim_cm",
+        "viewed_contact_sheet": "/workspace/n2s-cloud/continuation/align55-review-01/visual-reference-remaining-05.jpg",
+        "reference_image": "official.png",
+        "reference_page": 1,
+        "inspection_scope": "actual image contact comparison; small text/bulk/pin intersections unresolved",
+        "notes": [
+          "Overall connected arrangement inspected against actual official image; no complete named-pin, body or sizing proof from pixels."
+        ]
+      }
+    },
+    {
+      "id": "prim_cmfb",
+      "generated_image": "/workspace/n2s-cloud/round7/continuation/align55-review-01/prim_cmfb/schematic.png",
+      "actual_generated_sha256": {
+        "drawio": "84a551738c3506b678aa879c08a81701ef613af985fe74567752203855168114",
+        "svg": "6a103ffd1ed522a8ca82aed93b2f47797dc617b2eb15e2b63094a9001c9c29b8",
+        "png": "fcc6a1e78db27a6f220f1685e05bba8fc74a7ef3c28fdfcb351029a43bc5d2d9"
+      },
+      "viewed_contact_sheet": "/workspace/n2s-cloud/continuation/align55-review-01/visual-contact-remaining-04.jpg",
+      "viewed_full_image": false,
+      "observations": [
+        "Complete generated canvas inspected on contact sheet; circuit boundary not cropped in this view.",
+        "This contact-sheet review does not resolve every device label or wire junction.",
+        "Small primitive connected topology and named terminals visible on contact sheet. Official crop and complete ordered-pin proof remain separate evidence."
+      ],
+      "limits": [
+        "No full official-image named ordered-pin, hidden bulk, model, or sizing proof inferred.",
+        "Final PPT actual-pixel review pending."
+      ],
+      "visual_status": "primitive_overview_inspected",
+      "pipeline_status": "passed",
+      "candidate_scope": {
+        "target": 24,
+        "n_unique": 24,
+        "budget_status": "target_reached",
+        "selected_idx": 1
+      },
+      "official_contact_review": {
+        "id": "prim_cmfb",
+        "viewed_contact_sheet": "/workspace/n2s-cloud/continuation/align55-review-01/visual-reference-remaining-06.jpg",
+        "reference_image": "official.png",
+        "reference_page": 1,
+        "inspection_scope": "actual image contact comparison; small text/bulk/pin intersections unresolved",
+        "notes": [
+          "Overall connected arrangement inspected against actual official image; no complete named-pin, body or sizing proof from pixels."
+        ]
+      }
+    },
+    {
+      "id": "prim_cmc",
+      "generated_image": "/workspace/n2s-cloud/round7/continuation/align55-review-01/prim_cmc/schematic.png",
+      "actual_generated_sha256": {
+        "drawio": "32158d876650b08360fc6bf5cabe25e68f9ceee406266c05ef31d3066dba1660",
+        "svg": "a6ace13a897ae1cbe76d26860359dda20c706aaedf8cf90079b4bfee128aacd1",
+        "png": "b78b61d8649f14753eb774d970f6598657e757ab606da8b45ea215fcce192c6e"
+      },
+      "viewed_contact_sheet": "/workspace/n2s-cloud/continuation/align55-review-01/visual-contact-remaining-04.jpg",
+      "viewed_full_image": false,
+      "observations": [
+        "Complete generated canvas inspected on contact sheet; circuit boundary not cropped in this view.",
+        "This contact-sheet review does not resolve every device label or wire junction.",
+        "Small primitive connected topology and named terminals visible on contact sheet. Official crop and complete ordered-pin proof remain separate evidence."
+      ],
+      "limits": [
+        "No full official-image named ordered-pin, hidden bulk, model, or sizing proof inferred.",
+        "Final PPT actual-pixel review pending."
+      ],
+      "visual_status": "primitive_overview_inspected",
+      "pipeline_status": "passed",
+      "candidate_scope": {
+        "target": 24,
+        "n_unique": 5,
+        "budget_status": "attempt_limit",
+        "selected_idx": 1
+      },
+      "official_contact_review": {
+        "id": "prim_cmc",
+        "viewed_contact_sheet": "/workspace/n2s-cloud/continuation/align55-review-01/visual-reference-remaining-06.jpg",
+        "reference_image": "official.png",
+        "reference_page": 1,
+        "inspection_scope": "actual image contact comparison; small text/bulk/pin intersections unresolved",
+        "notes": [
+          "Overall connected arrangement inspected against actual official image; no complete named-pin, body or sizing proof from pixels."
+        ]
+      }
+    },
+    {
+      "id": "prim_cmc_s",
+      "generated_image": "/workspace/n2s-cloud/round7/continuation/align55-review-01/prim_cmc_s/schematic.png",
+      "actual_generated_sha256": {
+        "drawio": "56dde46c66898c2ad0a222b4c395f1ca15e5afcceaf91d2901f109108f758432",
+        "svg": "3fe32550f4adc16879d5b668aea9843d86d54cd9e421da2c199d6242789db1f4",
+        "png": "d177b92044256a33198daf13498a4cb9cb1510c09b6b024ba647904336e49a69"
+      },
+      "viewed_contact_sheet": "/workspace/n2s-cloud/continuation/align55-review-01/visual-contact-remaining-04.jpg",
+      "viewed_full_image": false,
+      "observations": [
+        "Complete generated canvas inspected on contact sheet; circuit boundary not cropped in this view.",
+        "This contact-sheet review does not resolve every device label or wire junction.",
+        "Small primitive connected topology and named terminals visible on contact sheet. Official crop and complete ordered-pin proof remain separate evidence."
+      ],
+      "limits": [
+        "No full official-image named ordered-pin, hidden bulk, model, or sizing proof inferred.",
+        "Final PPT actual-pixel review pending."
+      ],
+      "visual_status": "primitive_overview_inspected",
+      "pipeline_status": "passed",
+      "candidate_scope": {
+        "target": 24,
+        "n_unique": 15,
+        "budget_status": "attempt_limit",
+        "selected_idx": 1
+      },
+      "official_contact_review": {
+        "id": "prim_cmc_s",
+        "viewed_contact_sheet": "/workspace/n2s-cloud/continuation/align55-review-01/visual-reference-remaining-06.jpg",
+        "reference_image": "official.png",
+        "reference_page": 1,
+        "inspection_scope": "actual image contact comparison; small text/bulk/pin intersections unresolved",
+        "notes": [
+          "Overall connected arrangement inspected against actual official image; no complete named-pin, body or sizing proof from pixels."
+        ]
+      }
+    },
+    {
+      "id": "prim_ls",
+      "generated_image": "/workspace/n2s-cloud/round7/continuation/align55-review-01/prim_ls/schematic.png",
+      "actual_generated_sha256": {
+        "drawio": "bb03360ad04f7b3febc8a718499f48b64f1f544a7dee6c6cbf0e8a6ebfd3a92c",
+        "svg": "8b7fb4c7a27817e6522cbf9f35d69ded7b04983e4fb4dfd647ca9b7b11359669",
+        "png": "7394a4d0d52b63cf6d07373b49fa2a2a9a110af8200d744053569d5cbf1fa5ac"
+      },
+      "viewed_contact_sheet": "/workspace/n2s-cloud/continuation/align55-review-01/visual-contact-remaining-04.jpg",
+      "viewed_full_image": false,
+      "observations": [
+        "Complete generated canvas inspected on contact sheet; circuit boundary not cropped in this view.",
+        "This contact-sheet review does not resolve every device label or wire junction.",
+        "Small primitive connected topology and named terminals visible on contact sheet. Official crop and complete ordered-pin proof remain separate evidence."
+      ],
+      "limits": [
+        "No full official-image named ordered-pin, hidden bulk, model, or sizing proof inferred.",
+        "Final PPT actual-pixel review pending."
+      ],
+      "visual_status": "primitive_overview_inspected",
+      "pipeline_status": "passed",
+      "candidate_scope": {
+        "target": 24,
+        "n_unique": 5,
+        "budget_status": "attempt_limit",
+        "selected_idx": 1
+      },
+      "official_contact_review": {
+        "id": "prim_ls",
+        "viewed_contact_sheet": "/workspace/n2s-cloud/continuation/align55-review-01/visual-reference-remaining-06.jpg",
+        "reference_image": "official.png",
+        "reference_page": 1,
+        "inspection_scope": "actual image contact comparison; small text/bulk/pin intersections unresolved",
+        "notes": [
+          "Overall connected arrangement inspected against actual official image; no complete named-pin, body or sizing proof from pixels."
+        ]
+      }
+    },
+    {
+      "id": "prim_dummy",
+      "generated_image": "/workspace/n2s-cloud/round7/continuation/align55-review-01/prim_dummy/schematic.png",
+      "actual_generated_sha256": {
+        "drawio": "d456dc3be3126bbffac41a007d69df2ce15dec6d523a466715cdebfb64bf95a8",
+        "svg": "1875a42d5298cdd417e3e0f1688ac9e367f615ebc247e44e4d6fdf2ad82fc9a4",
+        "png": "7b8b521326fd50024db7e31c7ac5e9c45d4bff26d5e57c5aa39d82504eb962c7"
+      },
+      "viewed_contact_sheet": "/workspace/n2s-cloud/continuation/align55-review-01/visual-contact-remaining-04.jpg",
+      "viewed_full_image": false,
+      "observations": [
+        "Complete generated canvas inspected on contact sheet; circuit boundary not cropped in this view.",
+        "This contact-sheet review does not resolve every device label or wire junction.",
+        "Small primitive connected topology and named terminals visible on contact sheet. Official crop and complete ordered-pin proof remain separate evidence."
+      ],
+      "limits": [
+        "No full official-image named ordered-pin, hidden bulk, model, or sizing proof inferred.",
+        "Final PPT actual-pixel review pending."
+      ],
+      "visual_status": "primitive_overview_inspected",
+      "pipeline_status": "passed",
+      "candidate_scope": {
+        "target": 24,
+        "n_unique": 3,
+        "budget_status": "attempt_limit",
+        "selected_idx": 1
+      },
+      "official_contact_review": {
+        "id": "prim_dummy",
+        "viewed_contact_sheet": "/workspace/n2s-cloud/continuation/align55-review-01/visual-reference-remaining-06.jpg",
+        "reference_image": "official.png",
+        "reference_page": 1,
+        "inspection_scope": "actual image contact comparison; small text/bulk/pin intersections unresolved",
+        "notes": [
+          "Overall connected arrangement inspected against actual official image; no complete named-pin, body or sizing proof from pixels."
+        ]
+      }
+    },
+    {
+      "id": "prim_dummy1",
+      "generated_image": "/workspace/n2s-cloud/round7/continuation/align55-review-01/prim_dummy1/schematic.png",
+      "actual_generated_sha256": {
+        "drawio": "4cb56e6d8649aacb3f3132b5f41f620d24b49ca8c27789f8833dbe4b5de4df7b",
+        "svg": "e3c51daee6b0933a95446b0a9fb65dde7ee4bfe86bfb9b10d61bee130f021843",
+        "png": "bc1e10ed7583857880e8a25864be4e4990fa8b76221fe2169e700c8f2a6ef742"
+      },
+      "viewed_contact_sheet": "/workspace/n2s-cloud/continuation/align55-review-01/visual-contact-remaining-05.jpg",
+      "viewed_full_image": false,
+      "observations": [
+        "Complete generated canvas inspected on contact sheet; circuit boundary not cropped in this view.",
+        "This contact-sheet review does not resolve every device label or wire junction.",
+        "Small primitive connected topology and named terminals visible on contact sheet. Official crop and complete ordered-pin proof remain separate evidence."
+      ],
+      "limits": [
+        "No full official-image named ordered-pin, hidden bulk, model, or sizing proof inferred.",
+        "Final PPT actual-pixel review pending."
+      ],
+      "visual_status": "primitive_overview_inspected",
+      "pipeline_status": "passed",
+      "candidate_scope": {
+        "target": 24,
+        "n_unique": 3,
+        "budget_status": "attempt_limit",
+        "selected_idx": 1
+      },
+      "official_contact_review": {
+        "id": "prim_dummy1",
+        "viewed_contact_sheet": "/workspace/n2s-cloud/continuation/align55-review-01/visual-reference-remaining-07.jpg",
+        "reference_image": "official.png",
+        "reference_page": 1,
+        "inspection_scope": "actual image contact comparison; small text/bulk/pin intersections unresolved",
+        "notes": [
+          "Overall connected arrangement inspected against actual official image; no complete named-pin, body or sizing proof from pixels."
+        ]
+      }
+    },
+    {
+      "id": "prim_decap",
+      "generated_image": "/workspace/n2s-cloud/round7/continuation/align55-review-01/prim_decap/schematic.png",
+      "actual_generated_sha256": {
+        "drawio": "54d68b069d4405fdad47208a8adfc241b6db4043883cc41687a78a383ee726cb",
+        "svg": "421e40a73408b6d04e1a6785968571eccea4369edf484065ba554521d2072a61",
+        "png": "2d722f6112b8ae5f1c6b7c37467d815bbcf2af53fbf5cdb25d07c7bf0eee70a7"
+      },
+      "viewed_contact_sheet": "/workspace/n2s-cloud/continuation/align55-review-01/visual-contact-remaining-05.jpg",
+      "viewed_full_image": false,
+      "observations": [
+        "Complete generated canvas inspected on contact sheet; circuit boundary not cropped in this view.",
+        "This contact-sheet review does not resolve every device label or wire junction.",
+        "Small primitive connected topology and named terminals visible on contact sheet. Official crop and complete ordered-pin proof remain separate evidence."
+      ],
+      "limits": [
+        "No full official-image named ordered-pin, hidden bulk, model, or sizing proof inferred.",
+        "Final PPT actual-pixel review pending."
+      ],
+      "visual_status": "primitive_overview_inspected",
+      "pipeline_status": "passed",
+      "candidate_scope": {
+        "target": 24,
+        "n_unique": 3,
+        "budget_status": "attempt_limit",
+        "selected_idx": 1
+      },
+      "official_contact_review": {
+        "id": "prim_decap",
+        "viewed_contact_sheet": "/workspace/n2s-cloud/continuation/align55-review-01/visual-reference-remaining-07.jpg",
+        "reference_image": "official.png",
+        "reference_page": 1,
+        "inspection_scope": "actual image contact comparison; small text/bulk/pin intersections unresolved",
+        "notes": [
+          "Overall connected arrangement inspected against actual official image; no complete named-pin, body or sizing proof from pixels."
+        ]
+      }
+    },
+    {
+      "id": "a2019_telescopic_ota_visio",
+      "generated_image": "/workspace/n2s-cloud/round7/continuation/align55-review-01/a2019_telescopic_ota_visio/schematic.png",
+      "actual_generated_sha256": {
+        "drawio": "4a95a3374e15d7a3758dcdd5d55df366e52e3a25b8a87b6fe062d57cd3b8c841",
+        "svg": "4754108299c1c3472e997612265ac88dfba8e1b3a20e6fbb326ed7f242c9b285",
+        "png": "8aff4fa1312af6ba69c3f31926e1627e9722d2b8c00cdfa1cffcc0cc6586f44f"
+      },
+      "viewed_contact_sheet": "/workspace/n2s-cloud/continuation/align55-review-01/visual-contact-remaining-05.jpg",
+      "viewed_full_image": false,
+      "observations": [
+        "Complete generated canvas inspected on contact sheet; circuit boundary not cropped in this view.",
+        "This contact-sheet review does not resolve every device label or wire junction.",
+        "Wired geometry is visible; final PPT fit and label legibility require rendered-page review."
+      ],
+      "limits": [
+        "No full official-image named ordered-pin, hidden bulk, model, or sizing proof inferred.",
+        "Final PPT actual-pixel review pending."
+      ],
+      "visual_status": "overview_inspected_detail_pending",
+      "pipeline_status": "passed",
+      "candidate_scope": {
+        "target": 24,
+        "n_unique": 24,
+        "budget_status": "target_reached",
+        "selected_idx": 0
+      },
+      "official_contact_review": {
+        "id": "a2019_telescopic_ota_visio",
+        "viewed_contact_sheet": "/workspace/n2s-cloud/continuation/align55-review-01/visual-reference-remaining-07.jpg",
+        "reference_image": "Switched_capacitor_filter_ota.pdf",
+        "reference_page": 1,
+        "inspection_scope": "actual image contact comparison; small text/bulk/pin intersections unresolved",
+        "notes": [
+          "Prepared PDF page1 contains upper OTA and separate lower SC schematic. Source is OTA-only; explicit reference crop choice requested from source owner."
+        ]
+      }
+    },
+    {
+      "id": "a2019_telescopic_ota_virtuoso",
+      "generated_image": "/workspace/n2s-cloud/round7/continuation/align55-review-01/a2019_telescopic_ota_virtuoso/schematic.png",
+      "actual_generated_sha256": {
+        "drawio": "6db59a456a9f3284444e8db01d76a6feed2cc89d474712fe34a75c259517938d",
+        "svg": "4754108299c1c3472e997612265ac88dfba8e1b3a20e6fbb326ed7f242c9b285",
+        "png": "8aff4fa1312af6ba69c3f31926e1627e9722d2b8c00cdfa1cffcc0cc6586f44f"
+      },
+      "viewed_contact_sheet": "/workspace/n2s-cloud/continuation/align55-review-01/visual-contact-remaining-05.jpg",
+      "viewed_full_image": false,
+      "observations": [
+        "Complete generated canvas inspected on contact sheet; circuit boundary not cropped in this view.",
+        "This contact-sheet review does not resolve every device label or wire junction.",
+        "Wired geometry is visible; final PPT fit and label legibility require rendered-page review."
+      ],
+      "limits": [
+        "No full official-image named ordered-pin, hidden bulk, model, or sizing proof inferred.",
+        "Final PPT actual-pixel review pending."
+      ],
+      "visual_status": "overview_inspected_detail_pending",
+      "pipeline_status": "passed",
+      "candidate_scope": {
+        "target": 24,
+        "n_unique": 24,
+        "budget_status": "target_reached",
+        "selected_idx": 0
+      },
+      "official_contact_review": {
+        "id": "a2019_telescopic_ota_virtuoso",
+        "viewed_contact_sheet": "/workspace/n2s-cloud/continuation/align55-review-01/visual-reference-remaining-07.jpg",
+        "reference_image": "schematic_ota.PNG",
+        "reference_page": 1,
+        "inspection_scope": "actual image contact comparison; small text/bulk/pin intersections unresolved",
+        "notes": [
+          "Official Virtuoso OTA includes bias current source/context outside selected DUT; visual core only."
+        ]
+      }
+    }
+  ],
+  "progress_deck_review": {
+    "file": "/workspace/n2s-cloud/continuation/align55-review-01/preview/ALIGN_55_Progress.pptx",
+    "pdf": "/workspace/n2s-cloud/continuation/align55-review-01/preview/ALIGN_55_Progress.pdf",
+    "page_count": 67,
+    "page_kind_counts": {
+      "comparison": 55,
+      "source_continuation": 12
+    },
+    "pages_viewed": [
+      1,
+      34
+    ],
+    "observations": [
+      "DTSA page34 complete source, generated diagram, correct14MOS officialpage1 and actualnative/Pool24of24 footer fit without clipping.",
+      "Primitive source/reference origin captions fit. Original primitive-table crops are low-resolution and visibly pixelated at panel scale; they are retained as official evidence, with no full-pin proof claim."
+    ],
+    "fixed_title_defect": "Primitive selected-template source was incorrectly titled whole deck; generator now labels it selected template. Preview predates this caption-only fix.",
+    "limits": [
+      "Most campaign diagrams are pending and progress preview does not stand in for final deck review."
+    ]
+  },
+  "derived_artifact_reviews": [
+    {
+      "id": "ex_switched_capacitor_filter",
+      "actual_drawio_sha256": "8f9aab9568e066d69f57b8329db499a9f36cb5285fafd29ef0061d3fda0c3c43",
+      "image": "/workspace/n2s-cloud/continuation/sc32-boundary-repair-01/schematic-boundary-preserved.png",
+      "visual_status": "wide_overview_requires_detail",
+      "observations": [
+        "Viewed actual producer-repaired PNG; typedvss terminal+shortstub/name appears below the legend and does not overlap the inherited schematic.",
+        "Inherited verywide routed geometry/longcrossing wires remain; readable SVGdetail appendix required."
+      ],
+      "limits": [
+        "No global readability or official full-pin identity claim.",
+        "The old baseline native-portfailure is recorded separately and is not attributed to this repaired artifact."
+      ]
+    }
+  ],
+  "source_hierarchy_reviews": [
+    {
+      "id": "ex_switched_capacitor_filter",
+      "visual_status": "actual_top_and_child_viewed_final_slide_pending",
+      "pages": [
+        {
+          "page": "top",
+          "artifacts": {
+            "drawio": "/workspace/n2s-cloud/continuation/sc-source-hierarchy-pilot-01/body-disclosed/pages/top.drawio",
+            "svg": "/workspace/n2s-cloud/continuation/sc-source-hierarchy-pilot-01/body-disclosed/pages/top.svg",
+            "png": "/workspace/n2s-cloud/continuation/sc-source-hierarchy-pilot-01/body-disclosed/pages/top.png"
+          },
+          "sha256": {
+            "drawio": "00868df697fed518a1c0f67743906106e7dcb913e863fa688a576e1360cf34c9",
+            "svg": "08837ae306e0194619d7695f7d840c8cf43ded19d4b96e46492535f4f6232c3d",
+            "png": "7532445a7754192ff2e2bcef2917a568348138a91e8b3fbe6425334f95e9d0ad"
+          },
+          "full_image_viewed": true,
+          "observations": [
+            "Complete actual page viewed; no circuit-edge crop observed.",
+            "Source top switch/capacitor arrangement and OTA macro are traceable.",
+            "Main triple panel legibility and all ordered pin/bulk proof remain separate checks."
+          ]
+        },
+        {
+          "page": "cell_aafa864f52b149aeb93e",
+          "artifacts": {
+            "drawio": "/workspace/n2s-cloud/continuation/sc-source-hierarchy-pilot-01/body-disclosed/pages/cell_aafa864f52b149aeb93e.drawio",
+            "svg": "/workspace/n2s-cloud/continuation/sc-source-hierarchy-pilot-01/body-disclosed/pages/cell_aafa864f52b149aeb93e.svg",
+            "png": "/workspace/n2s-cloud/continuation/sc-source-hierarchy-pilot-01/body-disclosed/pages/cell_aafa864f52b149aeb93e.png"
+          },
+          "sha256": {
+            "drawio": "dd9f7decd64fef58e98e04f0ffc29b681191060c0fe38b094c3f513363032e15",
+            "svg": "1e5915ac844e16d113d8a9b51771371d7f938bcb410129de0acd5b9a99c77dca",
+            "png": "b7e51f483b67663c1e8e1e345b54711170d107a08c72107c4ac80c853d5562a4"
+          },
+          "full_image_viewed": true,
+          "observations": [
+            "Complete actual page viewed; no circuit-edge crop observed.",
+            "Ten MOS child visible; explicit three-terminal bulk convention legend is readable at full PNG.",
+            "Main triple panel legibility and all ordered pin/bulk proof remain separate checks."
+          ]
+        }
+      ]
+    },
+    {
+      "id": "cdb_lfa_non_overlapping_clock_generator",
+      "visual_status": "top_full_children_contact_final_slide_pending",
+      "pages": [
+        {
+          "page": "top",
+          "cell": "cdb_lfa_non_overlapping_clock_generator",
+          "sha256": {
+            "drawio": "b0ea7d56219790c2c9ed0a376b5562c9869f05eced02f34876328e1b0529c36a",
+            "svg": "3433fcd932d183051fe1a3b53eb9ab27062a8533a5a2c061b3fff1e740fa5d42",
+            "png": "e809bb760c8f5d67aaa111a811594b24d3b7a01f53416bd6f86e11276b4ce998"
+          },
+          "full_image_viewed": true,
+          "viewed_contact_sheet": null,
+          "observations": [
+            "Source logic gate and feedback arrangement visible; no outerwire crop observed."
+          ]
+        },
+        {
+          "page": "cell_de7924c46538bcdad9f2",
+          "cell": "NOR",
+          "sha256": {
+            "drawio": "55ca3de09346392a728f82437a26f3517262a6bd78480155c5f33233ad6b262e",
+            "svg": "9c7f857e1b650c81672e6494d891ea628ba05b9f06b48038af1b1ecd8c8f0e4c",
+            "png": "d0cb323e87592a0fef92fead6f88548deb7cb79e2c229844f638cf57a240b16b"
+          },
+          "full_image_viewed": false,
+          "viewed_contact_sheet": "/workspace/n2s-cloud/continuation/clockgen-source-hierarchy-pilot-01/named-output-view/children-contact.jpg",
+          "observations": [
+            "Actual transistor child canvas inspected oncontact, complete device grouping and bulk convention legend visible; small labels require enlargedslide review."
+          ]
+        },
+        {
+          "page": "cell_478fef442344244af9d4",
+          "cell": "NOR",
+          "sha256": {
+            "drawio": "55ca3de09346392a728f82437a26f3517262a6bd78480155c5f33233ad6b262e",
+            "svg": "9c7f857e1b650c81672e6494d891ea628ba05b9f06b48038af1b1ecd8c8f0e4c",
+            "png": "d0cb323e87592a0fef92fead6f88548deb7cb79e2c229844f638cf57a240b16b"
+          },
+          "full_image_viewed": false,
+          "viewed_contact_sheet": "/workspace/n2s-cloud/continuation/clockgen-source-hierarchy-pilot-01/named-output-view/children-contact.jpg",
+          "observations": [
+            "Actual transistor child canvas inspected oncontact, complete device grouping and bulk convention legend visible; small labels require enlargedslide review."
+          ]
+        },
+        {
+          "page": "cell_d44216b2c5ea3734f1aa",
+          "cell": "INV1x",
+          "sha256": {
+            "drawio": "edaf4a786e8ed01d49e775e183cdce8b0f3d4f3f36ff69acbf57d35b1353f07d",
+            "svg": "a394d9eb78092a056eb2b8b20077523f551a2ad3eac2dfdc9c7b7b6babcb83e9",
+            "png": "c614b25e93d894f2f14e854f337f01aed21bb69879d7cc9cbe38e7062c39147e"
+          },
+          "full_image_viewed": false,
+          "viewed_contact_sheet": "/workspace/n2s-cloud/continuation/clockgen-source-hierarchy-pilot-01/named-output-view/children-contact.jpg",
+          "observations": [
+            "Actual transistor child canvas inspected oncontact, complete device grouping and bulk convention legend visible; small labels require enlargedslide review."
+          ]
+        },
+        {
+          "page": "cell_ac6ad6c0411e31548ad8",
+          "cell": "INV1x",
+          "sha256": {
+            "drawio": "edaf4a786e8ed01d49e775e183cdce8b0f3d4f3f36ff69acbf57d35b1353f07d",
+            "svg": "a394d9eb78092a056eb2b8b20077523f551a2ad3eac2dfdc9c7b7b6babcb83e9",
+            "png": "c614b25e93d894f2f14e854f337f01aed21bb69879d7cc9cbe38e7062c39147e"
+          },
+          "full_image_viewed": false,
+          "viewed_contact_sheet": "/workspace/n2s-cloud/continuation/clockgen-source-hierarchy-pilot-01/named-output-view/children-contact.jpg",
+          "observations": [
+            "Actual transistor child canvas inspected oncontact, complete device grouping and bulk convention legend visible; small labels require enlargedslide review."
+          ]
+        },
+        {
+          "page": "cell_3102f7b24d90309076ce",
+          "cell": "INV_L2x",
+          "sha256": {
+            "drawio": "1cee7d5e45f80292a32de63688ab1bcc67cfe5cba9fdc2f8b35d14919263020b",
+            "svg": "3316df4966d81405d83bb62ed7da20138f4df21ed6275edd9144b389712a924f",
+            "png": "52fed2fe26d0376f3e519c172f4ddb34d679f01cbdbe4a753b3ffa298d81c80c"
+          },
+          "full_image_viewed": false,
+          "viewed_contact_sheet": "/workspace/n2s-cloud/continuation/clockgen-source-hierarchy-pilot-01/named-output-view/children-contact.jpg",
+          "observations": [
+            "Actual transistor child canvas inspected oncontact, complete device grouping and bulk convention legend visible; small labels require enlargedslide review."
+          ]
+        },
+        {
+          "page": "cell_8f58d239e9c0f4624b8f",
+          "cell": "INV_L2x",
+          "sha256": {
+            "drawio": "1cee7d5e45f80292a32de63688ab1bcc67cfe5cba9fdc2f8b35d14919263020b",
+            "svg": "3316df4966d81405d83bb62ed7da20138f4df21ed6275edd9144b389712a924f",
+            "png": "52fed2fe26d0376f3e519c172f4ddb34d679f01cbdbe4a753b3ffa298d81c80c"
+          },
+          "full_image_viewed": false,
+          "viewed_contact_sheet": "/workspace/n2s-cloud/continuation/clockgen-source-hierarchy-pilot-01/named-output-view/children-contact.jpg",
+          "observations": [
+            "Actual transistor child canvas inspected oncontact, complete device grouping and bulk convention legend visible; small labels require enlargedslide review."
+          ]
+        },
+        {
+          "page": "cell_4c048eb53cb73d6bd663",
+          "cell": "INV_L2x",
+          "sha256": {
+            "drawio": "1cee7d5e45f80292a32de63688ab1bcc67cfe5cba9fdc2f8b35d14919263020b",
+            "svg": "3316df4966d81405d83bb62ed7da20138f4df21ed6275edd9144b389712a924f",
+            "png": "52fed2fe26d0376f3e519c172f4ddb34d679f01cbdbe4a753b3ffa298d81c80c"
+          },
+          "full_image_viewed": false,
+          "viewed_contact_sheet": "/workspace/n2s-cloud/continuation/clockgen-source-hierarchy-pilot-01/named-output-view/children-contact.jpg",
+          "observations": [
+            "Actual transistor child canvas inspected oncontact, complete device grouping and bulk convention legend visible; small labels require enlargedslide review."
+          ]
+        },
+        {
+          "page": "cell_1aa4c7aeffb794dd5428",
+          "cell": "INV_L2x",
+          "sha256": {
+            "drawio": "1cee7d5e45f80292a32de63688ab1bcc67cfe5cba9fdc2f8b35d14919263020b",
+            "svg": "3316df4966d81405d83bb62ed7da20138f4df21ed6275edd9144b389712a924f",
+            "png": "52fed2fe26d0376f3e519c172f4ddb34d679f01cbdbe4a753b3ffa298d81c80c"
+          },
+          "full_image_viewed": false,
+          "viewed_contact_sheet": "/workspace/n2s-cloud/continuation/clockgen-source-hierarchy-pilot-01/named-output-view/children-contact.jpg",
+          "observations": [
+            "Actual transistor child canvas inspected oncontact, complete device grouping and bulk convention legend visible; small labels require enlargedslide review."
+          ]
+        },
+        {
+          "page": "cell_2f4ad1f37283bfa46711",
+          "cell": "NAND",
+          "sha256": {
+            "drawio": "95f1f98750760164c9168d9ccd3bbce4858288e0e0a173d4b213b70532d5b64d",
+            "svg": "28cb94560cc538253648a2744b5a02d2d0919e1dd4f5bd56a35da155af304d38",
+            "png": "242a43c7bf2c875cad67b5a350f967fcb2000521383224faa0c1e9cc83d0ddf2"
+          },
+          "full_image_viewed": false,
+          "viewed_contact_sheet": "/workspace/n2s-cloud/continuation/clockgen-source-hierarchy-pilot-01/named-output-view/children-contact.jpg",
+          "observations": [
+            "Actual transistor child canvas inspected oncontact, complete device grouping and bulk convention legend visible; small labels require enlargedslide review."
+          ]
+        },
+        {
+          "page": "cell_da0c1150bb5bbb1dcae3",
+          "cell": "NAND",
+          "sha256": {
+            "drawio": "95f1f98750760164c9168d9ccd3bbce4858288e0e0a173d4b213b70532d5b64d",
+            "svg": "28cb94560cc538253648a2744b5a02d2d0919e1dd4f5bd56a35da155af304d38",
+            "png": "242a43c7bf2c875cad67b5a350f967fcb2000521383224faa0c1e9cc83d0ddf2"
+          },
+          "full_image_viewed": false,
+          "viewed_contact_sheet": "/workspace/n2s-cloud/continuation/clockgen-source-hierarchy-pilot-01/named-output-view/children-contact.jpg",
+          "observations": [
+            "Actual transistor child canvas inspected oncontact, complete device grouping and bulk convention legend visible; small labels require enlargedslide review."
+          ]
+        }
+      ],
+      "scope": "Actualsource logic hierarchy; fullsource28MOS/112pins proven byseparatesaved/native, notpixels. Additionalnativephysicalguardclosurepending."
+    }
+  ],
+  "blocked_official_image_reviews": [
+    {
+      "id": "cdb_pm_charge_pump",
+      "viewed_contact_sheet": "/workspace/n2s-cloud/continuation/align55-review-01/visual-reference-remaining-01.jpg",
+      "reference_image": "Schematic.PNG",
+      "reference_page": 1,
+      "inspection_scope": "actual image contact comparison; small text/bulk/pin intersections unresolved",
+      "notes": [
+        "Overall connected arrangement inspected against actual official image; no complete named-pin, body or sizing proof from pixels."
+      ]
+    },
+    {
+      "id": "cdb_pm_gate_driver_dldo",
+      "viewed_contact_sheet": "/workspace/n2s-cloud/continuation/align55-review-01/visual-reference-remaining-02.jpg",
+      "reference_image": "Schematic.PNG",
+      "reference_page": 1,
+      "inspection_scope": "actual image contact comparison; small text/bulk/pin intersections unresolved",
+      "notes": [
+        "Overall connected arrangement inspected against actual official image; no complete named-pin, body or sizing proof from pixels."
+      ]
+    },
+    {
+      "id": "cdb_rf_bandpass_filter",
+      "viewed_contact_sheet": "/workspace/n2s-cloud/continuation/align55-review-01/visual-reference-remaining-02.jpg",
+      "reference_image": "Schematic.jpg",
+      "reference_page": 1,
+      "inspection_scope": "actual image contact comparison; small text/bulk/pin intersections unresolved",
+      "notes": [
+        "Overall connected arrangement inspected against actual official image; no complete named-pin, body or sizing proof from pixels."
+      ]
+    },
+    {
+      "id": "cdb_rf_lna",
+      "viewed_contact_sheet": "/workspace/n2s-cloud/continuation/align55-review-01/visual-reference-remaining-02.jpg",
+      "reference_image": "Schematic.jpg",
+      "reference_page": 1,
+      "inspection_scope": "actual image contact comparison; small text/bulk/pin intersections unresolved",
+      "notes": [
+        "Overall connected arrangement inspected against actual official image; no complete named-pin, body or sizing proof from pixels."
+      ]
+    },
+    {
+      "id": "cdb_rf_mixer",
+      "viewed_contact_sheet": "/workspace/n2s-cloud/continuation/align55-review-01/visual-reference-remaining-02.jpg",
+      "reference_image": "Schematic.jpg",
+      "reference_page": 1,
+      "inspection_scope": "actual image contact comparison; small text/bulk/pin intersections unresolved",
+      "notes": [
+        "Overall connected arrangement inspected against actual official image; no complete named-pin, body or sizing proof from pixels."
+      ]
+    },
+    {
+      "id": "cdb_rf_oscillator",
+      "viewed_contact_sheet": "/workspace/n2s-cloud/continuation/align55-review-01/visual-reference-remaining-03.jpg",
+      "reference_image": "Schematic.jpg",
+      "reference_page": 1,
+      "inspection_scope": "actual image contact comparison; small text/bulk/pin intersections unresolved",
+      "notes": [
+        "Overall connected arrangement inspected against actual official image; no complete named-pin, body or sizing proof from pixels."
+      ]
+    },
+    {
+      "id": "cdb_lfa_comparator_clocked_alt",
+      "viewed_contact_sheet": "/workspace/n2s-cloud/continuation/align55-review-01/visual-reference-remaining-07.jpg",
+      "reference_image": "image.PNG",
+      "reference_page": 1,
+      "inspection_scope": "actual image contact comparison; small text/bulk/pin intersections unresolved",
+      "notes": [
+        "Overall connected arrangement inspected against actual official image; no complete named-pin, body or sizing proof from pixels."
+      ]
+    }
+  ],
+  "current_source_supplement_reviews": [
+    {
+      "ids": [
+        "cdb_lfa_comparator_clocked",
+        "cdb_lfa_comparator_clocked_alt"
+      ],
+      "drawing": "/workspace/n2s-cloud/continuation/source-ground-context/comparator-repair-01/cdb_lfa_comparator_clocked/schematic.drawio",
+      "sha256": {
+        "drawio": "58f71cd2621f05a53b6578d584c9dc9df533f54d06cc26fb90681e6267e69e73",
+        "svg": "d50f739e6a909a68fbfa16c71ab3588f69c7dbbf2dfb43c7fbee6899539c825c",
+        "png": "b9487e20c72a645bb696cf6693e9b475b665cea3014a9c1a78834b272e340cb7"
+      },
+      "full_image_viewed": true,
+      "visual_status": "tall_expanded_logic_requires_detail",
+      "observations": [
+        "Full actual corrected-source PNG inspected. Bothpch25PMOS have explicit body stubs; horizontalM10 has body lead labeledGND.",
+        "All20MOS including expandedNOR implementation fit complete canvas; lowerlogic and feedback increase height compared with officialNOR abstracts.",
+        "Labels are readable full-size; maintriple panel needs enlargedSVG appendix.",
+        "Original model unavailable; strictsource admission remainsblocked; helper/native structural certificates separate from pixels."
+      ],
+      "limits": [
+        "No all-image ordered-pin proof inferred from pixels.",
+        "Alternateofficial omits body leads and uses differentM10orientation.",
+        "FinalPPT pixelreview pending."
+      ]
+    }
+  ]
+}

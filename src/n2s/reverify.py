@@ -541,7 +541,7 @@ def _reverify_drawio(text: str, src, policy: str | None) -> Report:
     from . import semantics as S
     from .drawio import read_drawio
     from .extract import SYM_KIND, extract
-    from .netlist import Circuit, is_ground_by_name, is_supply_by_name
+    from .netlist import Circuit, is_ground_by_name_r3 as is_ground_by_name, is_supply_by_name
     issues, lint = [], {}
     try:
         doc = DrawioDoc(text)
@@ -807,11 +807,32 @@ def _card_text_lines(c) -> list:
     """Normalized card/testbench lines of a circuit as the directives box carries them (cards, K lines, testbench)."""
     from . import semantics as S
     from .eda import names as N
-    from .eda.spice_out import _card_lines, _directive_lines, device_tokens
+    from .eda.spice_out import _card_lines, _directive_lines, _subckt_lines, device_tokens
     nm = N.NameMap("spice")
     lines = _card_lines(c, nm, "spice") + [" ".join(device_tokens(d, nm)) for d in c.devices if d.kind == "coupling"]
     lines += _directive_lines(c)
+    if any(d.kind == "subckt" for d in c.devices):    # round 5: undrawn definitions are C1 cards (as in the
+        lines += _subckt_lines(c, nm, "spice")          # certificate, semantics C1 'subckt'); none before round 5
     return sorted(S.norm_card_text(x) for x in lines if x.strip())
+
+
+def _without_carried_cards(src, doc):
+    """Round 7 (generality, Repr.quiet_cards): the source without the type-only `.model` cards that the drawing's
+    devices carry (n2s_model_type, see extract._carried_cards): those cards are not lines of the directives box.
+    Unchanged (the same object) when no device carries one."""
+    import copy
+
+    from .display import type_only_cards
+    carried = {}
+    for c in doc.cells:
+        if c.page == 0 and c.attrs.get("n2s_model_type") and c.attrs.get("n2s_model"):
+            carried[str(c.attrs["n2s_model"]).strip().lower()] = str(c.attrs["n2s_model_type"]).lower()
+    if not carried:
+        return src
+    drop = {m for m, t in type_only_cards(src).items() if carried.get(m.lower()) == t.lower()}
+    out = copy.copy(src)
+    out.models = {k: v for k, v in (src.models or {}).items() if k not in drop}
+    return out
 
 
 def _check_legend_and_directives(doc, d_circ, src, policy, issues):
@@ -834,7 +855,7 @@ def _check_legend_and_directives(doc, d_circ, src, policy, issues):
         elif role == "directives" and src is not None:
             text = c.attrs.get("n2s_text") or "\n".join(c.lines())
             got = sorted(S.norm_card_text(x) for x in text.splitlines() if x.strip() and not x.strip().startswith("*"))
-            want = _card_text_lines(src)
+            want = _card_text_lines(_without_carried_cards(src, doc))
             if got != want:
                 missing = sorted(set(want) - set(got))
                 extra = sorted(set(got) - set(want))

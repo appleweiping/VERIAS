@@ -1,0 +1,348 @@
+{
+ "circuit": "c_d40297ffef34",
+ "image": "/tmp/claude-0/r7/nsx_test_after/designer/c_d40297ffef34.png",
+ "netlist": "/tmp/claude-0/r7/nsx_test_after/inputs/c_d40297ffef34.sp",
+ "image_px": null,
+ "coordinate_convention": "xschem schematic units, y grows downward",
+ "devices": [
+  {
+   "designer_name": "M1",
+   "netlist_name": "M1",
+   "netlist_kind": "nmos",
+   "center": [
+    1200.0,
+    -540.0
+   ],
+   "bbox": [
+    1167.5,
+    -562.5,
+    1232.5,
+    -517.5
+   ],
+   "xschem_symbol": "sky130_fd_pr/nfet_01v8.sym",
+   "rot_flip": [
+    3,
+    0
+   ],
+   "gate_side": "bottom",
+   "source_toward": "right"
+  },
+  {
+   "designer_name": "M2",
+   "netlist_name": "M2",
+   "netlist_kind": "pmos",
+   "center": [
+    1200.0,
+    -860.0
+   ],
+   "bbox": [
+    1167.5,
+    -882.5,
+    1232.5,
+    -837.5
+   ],
+   "xschem_symbol": "sky130_fd_pr/pfet_01v8.sym",
+   "rot_flip": [
+    1,
+    0
+   ],
+   "gate_side": "top",
+   "source_toward": "right"
+  },
+  {
+   "designer_name": "Mdummy1",
+   "netlist_name": "Mdummy2",
+   "netlist_kind": "nmos",
+   "center": [
+    1060.0,
+    -540.0
+   ],
+   "bbox": [
+    1027.5,
+    -562.5,
+    1092.5,
+    -517.5
+   ],
+   "xschem_symbol": "sky130_fd_pr/nfet_01v8.sym",
+   "rot_flip": [
+    3,
+    0
+   ],
+   "gate_side": "bottom",
+   "source_toward": "right"
+  },
+  {
+   "designer_name": "Mdummy2",
+   "netlist_name": "Mdummy4",
+   "netlist_kind": "nmos",
+   "center": [
+    1340.0,
+    -540.0
+   ],
+   "bbox": [
+    1307.5,
+    -562.5,
+    1372.5,
+    -517.5
+   ],
+   "xschem_symbol": "sky130_fd_pr/nfet_01v8.sym",
+   "rot_flip": [
+    3,
+    0
+   ],
+   "gate_side": "bottom",
+   "source_toward": "right"
+  },
+  {
+   "designer_name": "Mdummy3",
+   "netlist_name": "Mdummy1",
+   "netlist_kind": "pmos",
+   "center": [
+    1060.0,
+    -860.0
+   ],
+   "bbox": [
+    1027.5,
+    -882.5,
+    1092.5,
+    -837.5
+   ],
+   "xschem_symbol": "sky130_fd_pr/pfet_01v8.sym",
+   "rot_flip": [
+    1,
+    0
+   ],
+   "gate_side": "top",
+   "source_toward": "right"
+  },
+  {
+   "designer_name": "Mdummy4",
+   "netlist_name": "Mdummy3",
+   "netlist_kind": "pmos",
+   "center": [
+    1340.0,
+    -860.0
+   ],
+   "bbox": [
+    1307.5,
+    -882.5,
+    1372.5,
+    -837.5
+   ],
+   "xschem_symbol": "sky130_fd_pr/pfet_01v8.sym",
+   "rot_flip": [
+    1,
+    0
+   ],
+   "gate_side": "top",
+   "source_toward": "right"
+  }
+ ],
+ "abstract_symbols": [],
+ "ports": [
+  {
+   "net": "v_a",
+   "designer_net": "v_a",
+   "anchor": [
+    851.875,
+    -700.0
+   ],
+   "side": "left",
+   "drawn_as": "pin_stub",
+   "declared_port": true,
+   "xschem_symbol": "devices/iopin.sym"
+  },
+  {
+   "net": "v_b",
+   "designer_net": "v_b",
+   "anchor": [
+    1548.125,
+    -700.0
+   ],
+   "side": "right",
+   "drawn_as": "pin_stub",
+   "declared_port": true,
+   "xschem_symbol": "devices/iopin.sym"
+  },
+  {
+   "net": "VDD",
+   "designer_net": "VDD",
+   "anchor": [
+    1440.0,
+    -928.125
+   ],
+   "side": "right",
+   "drawn_as": "supply_pin_stub",
+   "declared_port": true,
+   "xschem_symbol": "devices/iopin.sym",
+   "note": "supply / ground pin: kept out of the port-side term, as in the ALIGN annotations (our drawings show rails as rail symbols, not as port pins)"
+  },
+  {
+   "net": "VSS",
+   "designer_net": "VSS",
+   "anchor": [
+    1440.0,
+    -471.875
+   ],
+   "side": "right",
+   "drawn_as": "supply_pin_stub",
+   "declared_port": true,
+   "xschem_symbol": "devices/iopin.sym",
+   "note": "supply / ground pin: kept out of the port-side term, as in the ALIGN annotations (our drawings show rails as rail symbols, not as port pins)"
+  },
+  {
+   "net": "di_tg_ctrl",
+   "designer_net": "di_tg_ctrl",
+   "anchor": [
+    1200.0,
+    -471.875
+   ],
+   "side": "bottom",
+   "drawn_as": "pin_stub",
+   "declared_port": true,
+   "xschem_symbol": "devices/ipin.sym"
+  },
+  {
+   "net": "di_tg_ctrl_n",
+   "designer_net": "di_tg_ctrl_n",
+   "anchor": [
+    1200.0,
+    -928.125
+   ],
+   "side": "top",
+   "drawn_as": "pin_stub",
+   "declared_port": true,
+   "xschem_symbol": "devices/ipin.sym"
+  }
+ ],
+ "rails": [
+  {
+   "net": "VDD",
+   "kind": "supply",
+   "drawn_as": "named_net"
+  },
+  {
+   "net": "VSS",
+   "kind": "ground",
+   "drawn_as": "named_net"
+  }
+ ],
+ "net_presentation": [
+  {
+   "net": "VDD",
+   "designer_net": "VDD",
+   "style": "wire",
+   "islands": 1,
+   "labels": 0,
+   "wires": 7,
+   "ports": 1
+  },
+  {
+   "net": "VSS",
+   "designer_net": "VSS",
+   "style": "wire",
+   "islands": 1,
+   "labels": 0,
+   "wires": 7,
+   "ports": 1
+  },
+  {
+   "net": "di_tg_ctrl",
+   "designer_net": "di_tg_ctrl",
+   "style": "split_wire_and_labels",
+   "islands": 3,
+   "labels": 2,
+   "wires": 3,
+   "ports": 1
+  },
+  {
+   "net": "di_tg_ctrl_n",
+   "designer_net": "di_tg_ctrl_n",
+   "style": "split_wire_and_labels",
+   "islands": 3,
+   "labels": 2,
+   "wires": 3,
+   "ports": 1
+  },
+  {
+   "net": "v_a",
+   "designer_net": "v_a",
+   "style": "wire",
+   "islands": 1,
+   "labels": 0,
+   "wires": 21,
+   "ports": 1
+  },
+  {
+   "net": "v_b",
+   "designer_net": "v_b",
+   "style": "wire",
+   "islands": 1,
+   "labels": 0,
+   "wires": 21,
+   "ports": 1
+  }
+ ],
+ "symmetry": [],
+ "groups": [],
+ "reference_acceptance": {
+  "accepted": true,
+  "two_way": true,
+  "pin_match": true,
+  "wired_pin_share": 1.0,
+  "n_devices": 6,
+  "issues": [],
+  "dangling_pins": []
+ },
+ "unmapped_designer_devices": [],
+ "provenance": {
+  "sch": "/tmp/claude-0/r7/nsx_test_after/n2s_data/stage1/iic-jku__TinyWhisper/sky130/macros/iqmod/schematic/wspr_tx_iqmod_mixer_tg.sch",
+  "repo": "iic-jku/TinyWhisper",
+  "sha": "1cc50e2d3199b203adb25a72f48a98bd69efc6c0",
+  "path": "sky130/macros/iqmod/schematic/wspr_tx_iqmod_mixer_tg.sch",
+  "license": [
+   "Apache-2.0",
+   "SHL-2.1"
+  ],
+  "reader": "n2s.eda.xschem_read (frozen) via scripts/r7_nsx/annotate_from_sch.py",
+  "sym_dirs": [
+   "/tmp/claude-0/r7/nsx_test_after/n2s_data/stage1/iic-jku__TinyWhisper/sky130/macros/iqmod/schematic",
+   "/tmp/claude-0/r7/nsx_test_after/n2s_data/stage1/iic-jku__TinyWhisper/sky130/macros/iqmod/schematic",
+   "/tmp/claude-0/r7/nsx_test_after/n2s_data/stage1/iic-jku__TinyWhisper",
+   "/tmp/claude-0/r7/nsx_test_after/pdk/sky130A/libs.tech/xschem",
+   "/tmp/claude-0/r7/nsx_test_after/pdk/ihp-sg13g2/libs.tech/xschem",
+   "/tmp/claude-0/r7/nsx_test_after/pdk/ihp-sg13g2/libs.tech/xschem/sg13g2_pr",
+   "/root/eda/envs/eda/share/xschem/xschem_library",
+   "/root/eda/envs/eda/share/xschem/xschem_library/devices"
+  ],
+  "designer_to_craw": {
+   "M1": "M1",
+   "M2": "M2",
+   "Mdummy3": "Mdummy1",
+   "Mdummy1": "Mdummy2",
+   "Mdummy4": "Mdummy3",
+   "Mdummy2": "Mdummy4"
+  },
+  "designer_net_to_framework": {
+   "VDD": "VDD",
+   "VSS": "VSS",
+   "di_tg_ctrl": "di_tg_ctrl",
+   "di_tg_ctrl_n": "di_tg_ctrl_n",
+   "v_a": "v_a",
+   "v_b": "v_b"
+  },
+  "reader_net_to_xschem": {
+   "VSS": "VSS",
+   "v_a": "v_a",
+   "di_tg_ctrl": "di_tg_ctrl",
+   "v_b": "v_b",
+   "VDD": "VDD",
+   "di_tg_ctrl_n": "di_tg_ctrl_n"
+  }
+ },
+ "conventions": {
+  "port_side_scored": "drawn_as == pin_stub only (signal ports); supply / ground ports are supply_pin_stub, kept out of the port-side term (ALIGN convention)",
+  "side": "as DF computes it (port_sides with the deck's net membership); informational",
+  "orientation": "gate_side / source_toward are not DF terms; scripts/r7_nsx/layout_fidelity.py reports them as a separate orientation agreement"
+ }
+}

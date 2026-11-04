@@ -1,0 +1,248 @@
+{
+  "schema": "n2s.native-review.v1",
+  "source": {
+    "name": "sky130_inverter",
+    "top": "sky130_inverter",
+    "devices": 2,
+    "deck": "/workspace/n2s-cloud/continuation/open-pdk-review-final-01/width/source_dut.sp",
+    "provenance": "caller_supplied_audited_DUT_text"
+  },
+  "drawing": {
+    "status": "failed",
+    "path": "/workspace/n2s-cloud/continuation/open-pdk-review-final-01/mutation_width.drawio",
+    "issues": [
+      {
+        "code": "VisibleTextMismatch",
+        "severity": "error",
+        "ref": "XP",
+        "detail": "visible label ['XP', 'w=2'] != stored data rendered as ['XP']: XP: visible params {w=2} != stored {} (visible ['XP', 'w=2'])"
+      },
+      {
+        "code": "VisibleTextMismatch",
+        "severity": "error",
+        "ref": "XN",
+        "detail": "visible label ['XN', 'w=1'] != stored data rendered as ['XN']: XN: visible params {w=1} != stored {} (visible ['XN', 'w=1'])"
+      },
+      {
+        "code": "VisibleTextMismatch",
+        "severity": "error",
+        "ref": "legend",
+        "detail": "legend shows [('nmos', 'sky130_fd_pr__nfet_01v8'), ('pmos', 'sky130_fd_pr__pfet_01v8')] with values that differ from the stored data [('nmos', 'sky130_fd_pr__nfet_01v8'), ('pmos', 'sky130_fd_pr__pfet_01v8')]"
+      },
+      {
+        "code": "AttrMismatch",
+        "severity": "error",
+        "ref": "XN.w",
+        "detail": "A: expected 1, got 2"
+      },
+      {
+        "code": "VisibleTextMismatch",
+        "severity": "error",
+        "ref": "legend",
+        "detail": "legend shows [\"('nmos', 'sky130_fd_pr__nfet_01v8')\", \"('pmos', 'sky130_fd_pr__pfet_01v8')\"] expected [\"('nmos', 'sky130_fd_pr__nfet_01v8')\", \"('pmos', 'sky130_fd_pr__pfet_01v8')\"]"
+      },
+      {
+        "code": "VisibleTextMismatch",
+        "severity": "error",
+        "ref": "XP",
+        "detail": "XP: visible params {w=2} != stored {} (visible ['XP', 'w=2'])"
+      },
+      {
+        "code": "VisibleTextMismatch",
+        "severity": "error",
+        "ref": "XN",
+        "detail": "XN: visible params {w=1} != stored {} (visible ['XN', 'w=1'])"
+      }
+    ],
+    "extraction_stats": {
+      "dangling_ends": 0,
+      "unattached_pins": 0
+    },
+    "port_annotation": "source order only for actual typed port/supply terminals"
+  },
+  "native": {
+    "status": "passed",
+    "supported": true,
+    "blockers": [],
+    "bundle": "/workspace/n2s-cloud/continuation/open-pdk-review-final-01/width/bundle",
+    "netlist": "/workspace/n2s-cloud/continuation/open-pdk-review-final-01/width/xschem_actual.sp",
+    "provenance": "actual_xschem_netlister_from_saved_native_files"
+  },
+  "structure": {
+    "status": "failed",
+    "exact_attr": false,
+    "policy": "legacy_graph AND named ordered pin/complete attribute fidelity",
+    "issues": [
+      {
+        "code": "AttrMismatch",
+        "severity": "error",
+        "ref": "XN.w",
+        "detail": "A: expected 1, got 2"
+      },
+      {
+        "code": "AttributeMismatch",
+        "severity": "error",
+        "ref": "XN",
+        "field": "params.w",
+        "expected": "1",
+        "actual": "2",
+        "detail": "XN.params.w: expected '1', actual '2'"
+      }
+    ]
+  },
+  "name_bound": {
+    "ok": true,
+    "issues": [],
+    "n_devices": 2,
+    "unresolved_params": 4,
+    "n_named_in_xschem": 2,
+    "status": "passed"
+  },
+  "legacy_graph": {
+    "status": "failed",
+    "exact_attr": false,
+    "issues": [
+      {
+        "code": "AttrMismatch",
+        "severity": "error",
+        "ref": "XN.w",
+        "detail": "A: expected 1, got 2"
+      }
+    ],
+    "policy": "existing graph electrical equivalence, including permitted terminal symmetries"
+  },
+  "pin_fidelity": {
+    "status": "failed",
+    "pins_status": "passed",
+    "attributes_status": "failed",
+    "policy": "named device identities; every ordered pin role and complete canonical electrical attributes; no terminal permutation",
+    "devices_compared": 2,
+    "pins_compared": 8,
+    "issues": [
+      {
+        "code": "AttributeMismatch",
+        "severity": "error",
+        "ref": "XN",
+        "field": "params.w",
+        "expected": "1",
+        "actual": "2",
+        "detail": "XN.params.w: expected '1', actual '2'"
+      }
+    ]
+  },
+  "ports": {
+    "status": "passed",
+    "expected": [
+      "vin",
+      "vout",
+      "vdd",
+      "vss"
+    ],
+    "actual": [
+      "vin",
+      "vout",
+      "vdd",
+      "vss"
+    ],
+    "policy": "actual native header, ordered; no sidecar port substitution"
+  },
+  "inferred_native_boundary": {
+    "status": "not_applicable",
+    "policy": "strict source interface applies"
+  },
+  "simulation": {
+    "status": "failed",
+    "supported": true,
+    "blockers": [
+      "simulation_native_fidelity_failed"
+    ],
+    "analyses": [
+      "op",
+      "ac",
+      "tran"
+    ],
+    "pdk_signoff": false,
+    "scope": "explicit_models",
+    "label": "Synthetic SKY130 1.8V TT CMOS inverter; 27C; explicit micron wrapper geometry",
+    "native": {
+      "status": "failed",
+      "mode": "simulation",
+      "netlist": "/workspace/n2s-cloud/continuation/open-pdk-review-final-01/width/xschem_simulation_actual.sp",
+      "provenance": "actual_xschem_netlister_from_same_saved_native_files",
+      "boundary_adapter": "activate_actual_xschem_commented_top_boundary_only",
+      "boundary_adapter_trace": [
+        {
+          "line": 2,
+          "before": "**.subckt sky130_inverter vin vout vdd vss",
+          "after": ".subckt sky130_inverter vin vout vdd vss"
+        },
+        {
+          "line": 9,
+          "before": "**.ends",
+          "after": ".ends"
+        }
+      ],
+      "raw_sha256": "09a80220d399989299da9816b8f50d9874b5a76155664be44600d7a0ffd11675",
+      "dut_sha256": "a390d6d85ef397009ac2ef40e0a82f4e139412032cba86cfa38cdcf675763eed",
+      "pin_fidelity": {
+        "status": "failed",
+        "pins_status": "passed",
+        "attributes_status": "failed",
+        "policy": "named device identities; every ordered pin role and complete canonical electrical attributes; no terminal permutation",
+        "devices_compared": 2,
+        "pins_compared": 8,
+        "issues": [
+          {
+            "code": "AttributeMismatch",
+            "severity": "error",
+            "ref": "XN",
+            "field": "params.w",
+            "expected": "1",
+            "actual": "2",
+            "detail": "XN.params.w: expected '1', actual '2'"
+          }
+        ]
+      },
+      "name_bound": {
+        "ok": true,
+        "issues": [],
+        "n_devices": 2,
+        "unresolved_params": 4,
+        "n_named_in_xschem": 2
+      },
+      "boundary_matches_lvs": true
+    },
+    "comparison": {
+      "agree": false,
+      "compared": 239,
+      "missing": [
+        "tran:time (length 139 vs 142)",
+        "tran:v(m.xdut.xn.msky130_fd_pr__nfet_01v8#body) (length 139 vs 142)",
+        "tran:v(m.xdut.xn.msky130_fd_pr__nfet_01v8#dbody) (length 139 vs 142)",
+        "tran:v(m.xdut.xn.msky130_fd_pr__nfet_01v8#sbody) (length 139 vs 142)",
+        "tran:v(m.xdut.xp.msky130_fd_pr__pfet_01v8#body) (length 139 vs 142)",
+        "tran:v(m.xdut.xp.msky130_fd_pr__pfet_01v8#dbody) (length 139 vs 142)",
+        "tran:v(m.xdut.xp.msky130_fd_pr__pfet_01v8#sbody) (length 139 vs 142)",
+        "tran:v(vdd) (length 139 vs 142)",
+        "tran:i(vdd) (length 139 vs 142)",
+        "tran:v(vin) (length 139 vs 142)",
+        "tran:i(vin) (length 139 vs 142)",
+        "tran:v(vout) (length 139 vs 142)"
+      ],
+      "worst": [
+        "ac",
+        "v(vout)",
+        "(-11.76681820287978+2.245815409475451e-08j)",
+        "(-1.5913574780526+4.538002182035903e-10j)"
+      ],
+      "errors": [],
+      "surrogates": [],
+      "max_ratio": 864685.411467104,
+      "comparison_scope": "all_actual_raw_vectors_after_recorded_net_rename",
+      "net_rename": {}
+    },
+    "source_deck": "/workspace/n2s-cloud/continuation/open-pdk-review-final-01/width/source_bench.sp",
+    "native_deck": "/workspace/n2s-cloud/continuation/open-pdk-review-final-01/width/native_bench.sp"
+  },
+  "claim": "Saved-drawing electrical consistency under the recorded bench; no PDK/Virtuoso signoff"
+}

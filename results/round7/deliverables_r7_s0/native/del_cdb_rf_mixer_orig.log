@@ -1,0 +1,117 @@
+Netgen 1.5.272 compiled on Tue Mar  5 23:16:53 UTC 2024
+Warning: netgen command 'format' use fully-qualified name '::netgen::format'
+Warning: netgen command 'global' use fully-qualified name '::netgen::global'
+Generating JSON file result
+Reading netlist file /tmp/r4lvs_7xj24dpy/orig.spice
+Ignoring line starting with token: +
+line number 13 = '+    ARTIST=2'
+Call to undefined subcircuit resistor
+Creating placeholder cell definition.
+Call to undefined subcircuit nmos
+Creating placeholder cell definition.
+Call to undefined subcircuit pmos
+Creating placeholder cell definition.
+Call to undefined subcircuit mimcap
+Creating placeholder cell definition.
+File /tmp/r4lvs_7xj24dpy/orig.spice read with 1 warning.
+Reading netlist file /tmp/r4lvs_7xj24dpy/xschem.spice
+Call to undefined subcircuit pmos
+Creating placeholder cell definition.
+Call to undefined subcircuit nmos
+Creating placeholder cell definition.
+Call to undefined subcircuit mimcap
+Creating placeholder cell definition.
+Call to undefined subcircuit resistor
+Creating placeholder cell definition.
+Call to undefined subcircuit MIXER_LOSWBIAS_RES
+Creating placeholder cell definition.
+Call to undefined subcircuit MIXER_LOAD_RES_HBW
+Creating placeholder cell definition.
+Call to undefined subcircuit MIXER_RFBIAS_RES
+Creating placeholder cell definition.
+Ignoring line starting with token: .option
+line number 45 = '.option parhier=local'
+Ignoring line starting with token: .temp
+line number 46 = '.temp 25.0'
+Ignoring line starting with token: .OPTION
+line number 49 = '.OPTION ARTIST=2 INGOLD=2 PARHIER=LOCAL PSF=2'
+File /tmp/r4lvs_7xj24dpy/xschem.spice read with 3 warnings.
+
+Reading setup file /tmp/n2s_netgen_setup/generic_bound.tcl
+
+Comparison output logged to file /tmp/claude-0/r7/gate_g5/del/native/del_cdb_rf_mixer_orig.txt
+Logging to file "/tmp/claude-0/r7/gate_g5/del/native/del_cdb_rf_mixer_orig.txt" enabled
+Circuit resistor contains no devices.
+Circuit nmos contains no devices.
+Circuit pmos contains no devices.
+
+Contents of circuit 1:  Circuit: 'MIXER_RFBIAS_RES'
+Circuit MIXER_RFBIAS_RES contains 4 device instances.
+  Class: resistor              instances:   4
+Circuit contains 5 nets.
+Contents of circuit 2:  Circuit: 'MIXER_RFBIAS_RES'
+Circuit MIXER_RFBIAS_RES contains 4 device instances.
+  Class: resistor              instances:   4
+Circuit contains 5 nets.
+
+Circuit 1 contains 4 devices, Circuit 2 contains 4 devices.
+Circuit 1 contains 5 nets,    Circuit 2 contains 5 nets.
+
+
+Contents of circuit 1:  Circuit: 'MIXER_LOSWBIAS_RES'
+Circuit MIXER_LOSWBIAS_RES contains 10 device instances.
+  Class: resistor              instances:  10
+Circuit contains 11 nets.
+Contents of circuit 2:  Circuit: 'MIXER_LOSWBIAS_RES'
+Circuit MIXER_LOSWBIAS_RES contains 10 device instances.
+  Class: resistor              instances:  10
+Circuit contains 11 nets.
+
+Circuit 1 contains 10 devices, Circuit 2 contains 10 devices.
+Circuit 1 contains 11 nets,    Circuit 2 contains 11 nets.
+
+
+Contents of circuit 1:  Circuit: 'MIXER_LOAD_RES_HBW'
+Circuit MIXER_LOAD_RES_HBW contains 4 device instances.
+  Class: resistor              instances:   4
+Circuit contains 4 nets.
+Contents of circuit 2:  Circuit: 'MIXER_LOAD_RES_HBW'
+Circuit MIXER_LOAD_RES_HBW contains 4 device instances.
+  Class: resistor              instances:   4
+Circuit contains 4 nets.
+
+Circuit 1 contains 4 devices, Circuit 2 contains 4 devices.
+Circuit 1 contains 4 nets,    Circuit 2 contains 4 nets.
+
+Circuit mimcap contains no devices.
+
+Contents of circuit 1:  Circuit: 'mixer'
+Circuit mixer contains 39 device instances.
+  Class: pmos                  instances:   4
+  Class: mimcap                instances:   3
+  Class: MIXER_LOSWBIAS_RES    instances:   2
+  Class: MIXER_LOAD_RES_HBW    instances:   2
+  Class: nmos                  instances:  17
+  Class: MIXER_RFBIAS_RES      instances:   1
+  Class: resistor              instances:  10
+Circuit contains 25 nets.
+Contents of circuit 2:  Circuit: 'extracted'
+Circuit extracted contains 39 device instances.
+  Class: pmos                  instances:   4
+  Class: mimcap                instances:   3
+  Class: MIXER_LOSWBIAS_RES    instances:   2
+  Class: MIXER_LOAD_RES_HBW    instances:   2
+  Class: nmos                  instances:  17
+  Class: MIXER_RFBIAS_RES      instances:   1
+  Class: resistor              instances:  10
+Circuit contains 25 nets.
+
+Circuit 1 contains 39 devices, Circuit 2 contains 39 devices.
+Circuit 1 contains 25 nets,    Circuit 2 contains 25 nets.
+
+
+Final result: 
+Circuits match uniquely.
+.
+Logging to file "/tmp/claude-0/r7/gate_g5/del/native/del_cdb_rf_mixer_orig.txt" disabled
+LVS Done.

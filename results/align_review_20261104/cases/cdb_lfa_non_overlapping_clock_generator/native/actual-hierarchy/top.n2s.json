@@ -1,0 +1,154 @@
+{
+  "n2s_xschem": 1,
+  "cell": "top",
+  "ir_name": "top",
+  "source_sha256": null,
+  "dialect": "spice",
+  "name_map": {
+    "fmt": "xschem",
+    "inst": {
+      "I36": "XI36",
+      "I39": "XI39",
+      "I38": "XI38",
+      "I37": "XI37",
+      "I41": "XI41",
+      "I40": "XI40",
+      "I1": "XI1",
+      "I44": "XI44",
+      "I43": "XI43",
+      "I45": "XI45"
+    },
+    "net": {
+      "GND": "__n2s_node_gnd",
+      "VDD": "VDD",
+      "net06": "net06",
+      "CLK": "CLK",
+      "A": "A",
+      "net09": "net09",
+      "net011": "net011",
+      "net010": "net010",
+      "net08": "net08",
+      "B": "B",
+      "D": "D",
+      "C": "C",
+      "net012": "net012",
+      "0": "0"
+    }
+  },
+  "parser_context": {
+    "ground_aliases": false
+  },
+  "labels": [
+    "A",
+    "B",
+    "C",
+    "CLK",
+    "D",
+    "VDD",
+    "__n2s_node_gnd",
+    "net010",
+    "net011",
+    "net012",
+    "net06",
+    "net08",
+    "net09"
+  ],
+  "pins": {
+    "I36": {
+      "GND": "GND",
+      "VDD": "VDD",
+      "VIN1": "net06",
+      "VIN2": "CLK",
+      "VOUT": "A"
+    },
+    "I39": {
+      "GND": "GND",
+      "VDD": "VDD",
+      "VIN": "net09",
+      "VOUT": "net011"
+    },
+    "I38": {
+      "GND": "GND",
+      "VDD": "VDD",
+      "VIN": "A",
+      "VOUT": "net09"
+    },
+    "I37": {
+      "GND": "GND",
+      "VDD": "VDD",
+      "VIN": "CLK",
+      "VOUT": "net010"
+    },
+    "I41": {
+      "GND": "GND",
+      "VDD": "VDD",
+      "VIN": "net08",
+      "VOUT": "net06"
+    },
+    "I40": {
+      "GND": "GND",
+      "VDD": "VDD",
+      "VIN": "B",
+      "VOUT": "net08"
+    },
+    "I1": {
+      "GND": "GND",
+      "VDD": "VDD",
+      "VIN1": "net011",
+      "VIN2": "net010",
+      "VOUT": "B"
+    },
+    "I44": {
+      "GND": "GND",
+      "VDD": "VDD",
+      "VIN1": "D",
+      "VIN2": "net010",
+      "VOUT": "C"
+    },
+    "I43": {
+      "GND": "GND",
+      "VDD": "VDD",
+      "VIN": "net010",
+      "VOUT": "net012"
+    },
+    "I45": {
+      "GND": "GND",
+      "VDD": "VDD",
+      "VIN1": "C",
+      "VIN2": "net012",
+      "VOUT": "D"
+    }
+  },
+  "globals": [],
+  "ports": [
+    {
+      "name": "CLK",
+      "dir": null
+    }
+  ],
+  "pdk": null,
+  "symbols": {
+    "devices": 10,
+    "stock": 0,
+    "pdk": 0,
+    "generated": 10,
+    "format_override": 0,
+    "bulk_labels": 0,
+    "generated_list": [
+      "I36",
+      "I39",
+      "I38",
+      "I37",
+      "I41",
+      "I40",
+      "I1",
+      "I44",
+      "I43",
+      "I45"
+    ],
+    "pdk_used": null,
+    "missing_devices": [],
+    "unplaced": [],
+    "undrawn": []
+  }
+}

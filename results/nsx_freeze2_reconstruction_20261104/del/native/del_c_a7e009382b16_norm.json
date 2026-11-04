@@ -1,0 +1,179 @@
+[
+  {
+   "name": [
+      "extracted",
+      "extracted"
+   ],
+   "devices": [
+       [
+         ["sky130_fd_pr__pfet_g5v0d10v5", 4],
+         ["c", 3],
+         ["sky130_fd_pr__nfet_g5v0d10v5", 7],
+         ["(no matching element)", 0 ]
+       ], [
+         ["sky130_fd_pr__pfet_g5v0d10v5", 4 ],
+         ["(no matching element)", 0 ],
+         ["sky130_fd_pr__nfet_g5v0d10v5", 7 ],
+         ["sky130_fd_pr__cap_mim_m3_1", 3 ]
+       ]
+   ],
+   "nets": [
+    10,
+    10
+   ],
+   "badnets": [
+      [
+        [
+          [
+            "vout",
+            [
+              [ "c", "top", 1 ],
+              [ "sky130_fd_pr__nfet_g5v0d10v5", "drain|source", 1 ]
+            ]
+          ]
+        ], [
+          [
+            "VOUT",
+            [
+              [ "sky130_fd_pr__nfet_g5v0d10v5", "drain|source", 1 ],
+              [ "sky130_fd_pr__cap_mim_m3_1", "top", 1 ]
+            ]
+          ]
+        ]
+      ],
+      [
+        [
+          [
+            "vgnd",
+            [
+              [ "sky130_fd_pr__nfet_g5v0d10v5", "drain|source", 4 ],
+              [ "sky130_fd_pr__nfet_g5v0d10v5", "bulk", 4 ],
+              [ "c", "bottom", 1 ]
+            ]
+          ]
+        ], [
+          [
+            "VGND",
+            [
+              [ "sky130_fd_pr__cap_mim_m3_1", "bottom", 1 ],
+              [ "sky130_fd_pr__nfet_g5v0d10v5", "drain|source", 4 ],
+              [ "sky130_fd_pr__nfet_g5v0d10v5", "bulk", 4 ]
+            ]
+          ]
+        ]
+      ],
+      [
+        [
+          [
+            "stage1",
+            [
+              [ "sky130_fd_pr__nfet_g5v0d10v5", "gate", 1 ],
+              [ "sky130_fd_pr__nfet_g5v0d10v5", "drain|source", 2 ],
+              [ "sky130_fd_pr__nfet_g5v0d10v5", "bulk", 1 ],
+              [ "c", "bottom", 1 ]
+            ]
+          ],
+          [
+            "stage2",
+            [
+              [ "c", "bottom", 1 ],
+              [ "sky130_fd_pr__nfet_g5v0d10v5", "gate", 1 ],
+              [ "sky130_fd_pr__nfet_g5v0d10v5", "drain|source", 2 ],
+              [ "sky130_fd_pr__nfet_g5v0d10v5", "bulk", 1 ]
+            ]
+          ]
+        ], [
+          [
+            "stage1",
+            [
+              [ "sky130_fd_pr__nfet_g5v0d10v5", "gate", 1 ],
+              [ "sky130_fd_pr__nfet_g5v0d10v5", "drain|source", 2 ],
+              [ "sky130_fd_pr__nfet_g5v0d10v5", "bulk", 1 ],
+              [ "sky130_fd_pr__cap_mim_m3_1", "bottom", 1 ]
+            ]
+          ],
+          [
+            "stage2",
+            [
+              [ "sky130_fd_pr__nfet_g5v0d10v5", "gate", 1 ],
+              [ "sky130_fd_pr__nfet_g5v0d10v5", "drain|source", 2 ],
+              [ "sky130_fd_pr__nfet_g5v0d10v5", "bulk", 1 ],
+              [ "sky130_fd_pr__cap_mim_m3_1", "bottom", 1 ]
+            ]
+          ]
+        ]
+      ],
+      [
+        [
+          [
+            "clka",
+            [
+              [ "sky130_fd_pr__nfet_g5v0d10v5", "drain|source", 1 ],
+              [ "c", "top", 1 ],
+              [ "sky130_fd_pr__pfet_g5v0d10v5", "drain|source", 1 ]
+            ]
+          ],
+          [
+            "clkb",
+            [
+              [ "sky130_fd_pr__pfet_g5v0d10v5", "drain|source", 1 ],
+              [ "c", "top", 1 ],
+              [ "sky130_fd_pr__nfet_g5v0d10v5", "drain|source", 1 ]
+            ]
+          ]
+        ], [
+          [
+            "clka",
+            [
+              [ "sky130_fd_pr__cap_mim_m3_1", "top", 1 ],
+              [ "sky130_fd_pr__pfet_g5v0d10v5", "drain|source", 1 ],
+              [ "sky130_fd_pr__nfet_g5v0d10v5", "drain|source", 1 ]
+            ]
+          ],
+          [
+            "clkb",
+            [
+              [ "sky130_fd_pr__cap_mim_m3_1", "top", 1 ],
+              [ "sky130_fd_pr__pfet_g5v0d10v5", "drain|source", 1 ],
+              [ "sky130_fd_pr__nfet_g5v0d10v5", "drain|source", 1 ]
+            ]
+          ]
+        ]
+      ]
+   ],
+   "badelements": [
+      [
+        [
+          [
+            "c:2",
+            [
+              [ "top", 2 ],
+              [ "bottom", 9 ]
+            ]
+          ]
+        ], [
+          [
+            "sky130_fd_pr__cap_mim_m3_1:2",
+            [
+              [ "top", 2 ],
+              [ "bottom", 9 ]
+            ]
+          ]
+        ]
+      ]
+   ],
+   "pins": [
+      [
+        "vout",
+        "clk",
+        "vgnd",
+        "vapwr"
+      ], [
+        "VOUT",
+        "clk",
+        "VGND",
+        "VAPWR"
+      ]
+   ]
+  }
+]

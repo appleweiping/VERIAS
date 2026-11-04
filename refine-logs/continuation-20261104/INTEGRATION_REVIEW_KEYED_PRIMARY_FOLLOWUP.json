@@ -1,0 +1,84 @@
+{
+  "schema": "n2s.independent-keyed-primary-followup.v1",
+  "created_at": "2026-11-04T17:31:48.585560+00:00",
+  "actual_model": "gpt-6.1-sol",
+  "review_independence": "same-family",
+  "acceptance_status": "provisional",
+  "verdict": "accepted_provisionally",
+  "must_fix": [],
+  "prior_review": "/workspace/n2s-cloud/continuation/INTEGRATION_REVIEW_SOURCE_NATIVE_API.json",
+  "prior_review_untouched": true,
+  "scope": "Bounded native finite-format keyed-primary regression correction only; no current44/supp campaign or hierarchy layout review.",
+  "reviewed_guard_sha256": "dda9142e12dd822a65214c0ed42768d7dc8104c6a08832f49684966756ec04ca",
+  "unchanged_harness_sha256": "a5d2c7453424e0ff444bcd5d0fcc927748b9b9d1f65c0b433d7bf71072db61b3",
+  "effective_reviewed_source_sha256": {
+    "src/n2s/align_inputs.py": "0789e49857b7d5588e1ace404454138d10d1c80417089c37625041d0fae8a718",
+    "scripts/verify_align_supplement.py": "d0bff6c2555dc8a7e174f6a1e4bc97fbb34db4aec3a3fa779dee420bd7c29c78",
+    "src/n2s/eda/names.py": "611030b0759f0cf0fe0f7908785fefc96271f9367f3969baa28ef778cfb3b217",
+    "src/n2s/eda/xschem.py": "af32bf3be9da29cf2d04e3b39650eeb8b45e16d27b8da9a1cd0636f68d1f91c0",
+    "src/n2s/eda/spice_out.py": "8edb4eb11f83e9a72b1a34191dfce6c5f7f9d37bd268c8683529f7006d4744f2",
+    "src/n2s/simcheck.py": "eecf192efded415bbff2f707a43cf1a2a78affa9ee4c47812385e477eb7ec875",
+    "scripts/verify_align_ngspice.py": "a5d2c7453424e0ff444bcd5d0fcc927748b9b9d1f65c0b433d7bf71072db61b3",
+    "src/n2s/eda/native_artifact_guard.py": "dda9142e12dd822a65214c0ed42768d7dc8104c6a08832f49684966756ec04ca",
+    "src/n2s/agent.py": "9db8a51b693446fc7435161ce4ccab76c10bbec1b947bc02f79cdff0e04a27c9",
+    "src/n2s/metrics.py": "71760d9b63d10cac2c459c01c664eb8e700436f67b84e3099b960a8f666b82c0",
+    "src/n2s/pipeline.py": "2eb2a6d09534ccc2346ceab4eada3aab1b25474e05847331490db70f0fd81901",
+    "tests/round7/test_source_ground_context.py": "af480b96204bcf0a8e863d3fc5afddc8e90b78298ed574ae7a95f983877d19b5",
+    "tests/round7/test_native_ground_context.py": "02bf4ce899ed565bc7b0ad1bca72fee21b0648693fb40f6df783cec4ae154895",
+    "tests/round7/test_legacy_api_closures.py": "6522072700d7dc1dd943dcd74e6c85bda3c96708b44b2f3a1bfbe3ee43b86f98",
+    "tests/round7/test_native_artifact_guard.py": "2b437ecee974fdea463fbdcaff21bd0231bcd2a83c7de907c13e5ed7a34bc2af",
+    "tests/round7/test_flat_native_artifact_guard.py": "7d45f0b1548be2042761a7f4f365ee775a21ba395ff71d1e74bd84d6a396136e"
+  },
+  "changed_prior_reviewed_files": [
+    "src/n2s/eda/native_artifact_guard.py",
+    "tests/round7/test_native_artifact_guard.py",
+    "tests/round7/test_flat_native_artifact_guard.py"
+  ],
+  "exact_prior_source_reconstruction": {
+    "path": "/workspace/n2s-cloud/continuation/REVIEW_KEYED_PRIMARY_FOLLOWUP_01/guard-reviewed-036ebe.py",
+    "sha256": "036ebe8f7f6fc306f8a137033c9128dba023123b8badb71ba05ad10bc56ce790",
+    "method": "Reverse only the observed keyed-primary delta; byte hash equals the previously independently reviewed full source snapshot. The saved diff is therefore against exact prior bytes."
+  },
+  "actual_diff": "/workspace/n2s-cloud/continuation/REVIEW_KEYED_PRIMARY_FOLLOWUP_01/KEYED_PRIMARY.diff",
+  "findings": [],
+  "review_conclusions": [
+    "The only source delta adds a nonempty scalar/expression check and letter-specific keyed-primary alternative when ordinary primary field count is zero. R accepts r/value; C c/value; L l/value; V/I dc/ac/value. Arbitrary m, R l, missing/empty values and quoted comment-only values remain rejected.",
+    "Source head, contiguous actual terminal references, actual arity/interface authority, physical inventory and reference-only coupler checks remain in the previously accepted path. The patch does not restore the prior comment-placeholder or code-body false positives.",
+    "Independent actual saved R/C/L/I/V and other existing stock primitive modes pass both native modes. This is structural native evidence, not a new numeric claim for every primitive.",
+    "Four identical preexisting saved artifacts were replayed without regeneration or sidecar edits. Legitimate resistor baseline passes actual OP; codebody and detached-comment artifacts fail and block simulation; the stock coupler passes structural native checks."
+  ],
+  "independent_tests": [
+    {
+      "xml": "/workspace/n2s-cloud/continuation/REVIEW_KEYED_PRIMARY_FOLLOWUP_01/focused.xml",
+      "name": "pytest",
+      "errors": "0",
+      "failures": "0",
+      "skipped": "0",
+      "tests": "13",
+      "time": "2.865",
+      "timestamp": "2026-11-04T17:29:37.426039+00:00",
+      "hostname": "1906856ff9b4"
+    },
+    {
+      "xml": "/workspace/n2s-cloud/continuation/REVIEW_KEYED_PRIMARY_FOLLOWUP_01/stock.xml",
+      "name": "pytest",
+      "errors": "0",
+      "failures": "0",
+      "skipped": "0",
+      "tests": "13",
+      "time": "9.188",
+      "timestamp": "2026-11-04T17:30:06.598813+00:00",
+      "hostname": "1906856ff9b4"
+    }
+  ],
+  "saved_artifact_replay": "/workspace/n2s-cloud/continuation/REVIEW_KEYED_PRIMARY_FOLLOWUP_01/PHYSICAL_REPLAY.json",
+  "replay_hashes_stable": true,
+  "owner_91_test_evidence_examined_not_full_rerun": "/workspace/n2s-cloud/continuation/finite-native-keyed-primary-01.xml",
+  "limits": [
+    "Acceptance is same-family/provisional and binds exact reviewed hashes; later changed reviewed source requires a scoped follow-up.",
+    "No full91-test or complete repository/campaign rerun. New44+2supp results are owned by another executor and are not inferred from this review.",
+    "Prior exclusions remain, including current clock/SC hierarchy hooks, full official-image matching, foundry numeric signoff and the preexisting separate drawio K1 visibility issue."
+  ],
+  "source_edits_by_reviewer": false,
+  "git_mutations_by_reviewer": false
+}

@@ -1,0 +1,69 @@
+
+Subcircuit summary:
+Circuit 1: extracted                       |Circuit 2: extracted                       
+-------------------------------------------|-------------------------------------------
+r (3)                                      |(no matching element)                      
+c (1)                                      |(no matching element)                      
+rfnmos (3)                                 |rfnmos (3)                                 
+(no matching element)                      |rppd (2)                                   
+(no matching element)                      |rsil (1)                                   
+(no matching element)                      |rfcmim (1)                                 
+Number of devices: 7                       |Number of devices: 7                       
+Number of nets: 10                         |Number of nets: 10                         
+---------------------------------------------------------------------------------------
+NET mismatches: Class fragments follow (with fanout counts):
+Circuit 1: extracted                       |Circuit 2: extracted                       
+
+---------------------------------------------------------------------------------------
+Net: in                                    |Net: IN                                    
+  r/(end_a|end_b) = 1                      |  rsil/(end_a|end_b) = 1                   
+---------------------------------------------------------------------------------------
+
+---------------------------------------------------------------------------------------
+Net: net1                                  |Net: net1                                  
+  r/(end_a|end_b) = 2                      |  rppd/(end_a|end_b) = 2                   
+  rfnmos/gate = 1                          |  rfnmos/gate = 1                          
+  rfnmos/(drain|source) = 1                |  rfnmos/(drain|source) = 1                
+---------------------------------------------------------------------------------------
+
+---------------------------------------------------------------------------------------
+Net: net2                                  |Net: net2                                  
+  c/top = 1                                |  rsil/(end_a|end_b) = 1                   
+  r/(end_a|end_b) = 1                      |  rfcmim/top = 1                           
+                                           |                                           
+Net: vbias_out                             |Net: VBIAS_OUT                             
+  r/(end_a|end_b) = 1                      |  rppd/(end_a|end_b) = 1                   
+  c/bottom = 1                             |  rfcmim/bottom = 1                        
+                                           |                                           
+Net: vdd                                   |Net: VDD                                   
+  r/(end_a|end_b) = 1                      |  rppd/(end_a|end_b) = 1                   
+  rfnmos/gate = 1                          |  rfnmos/gate = 1                          
+---------------------------------------------------------------------------------------
+DEVICE mismatches: Class fragments follow (with node fanout counts):
+Circuit 1: extracted                       |Circuit 2: extracted                       
+
+---------------------------------------------------------------------------------------
+Instance: r:1                              |Instance: rsil:1                           
+  (end_a,end_b) = (2,1)                    |  (end_a,end_b) = (2,1)                    
+                                           |                                           
+Instance: c:1                              |Instance: rfcmim:1                         
+  top = 2                                  |  top = 2                                  
+  bottom = 2                               |  bottom = 2                               
+---------------------------------------------------------------------------------------
+Netlists do not match.
+
+Subcircuit pins:
+Circuit 1: extracted                       |Circuit 2: extracted                       
+-------------------------------------------|-------------------------------------------
+in                                         |IN                                         
+ibias_in                                   |IBIAS_IN                                   
+vbias_in                                   |VBIAS_IN                                   
+out                                        |OUT                                        
+vss                                        |VSS                                        
+vbias_out                                  |VBIAS_OUT                                  
+vdd                                        |VDD                                        
+---------------------------------------------------------------------------------------
+Cell pin lists are equivalent.
+Device classes extracted and extracted are equivalent.
+
+Final result: Netlists do not match.

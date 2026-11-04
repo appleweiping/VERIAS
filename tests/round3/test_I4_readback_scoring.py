@@ -83,7 +83,7 @@ def test_readback_reports_per_net_outcomes_by_drawing_style(monkeypatch):
 
     c = parse_netlist(AMP, name="amp")
     sch, ev = realize_intent(c, recognize(c), {"label_nets": ["vb"]})   # the bias net drawn as two labels
-    assert ev["exact_strict"] and ev["label_wire_syms"] >= 2
+    assert ev["verified"] is True and ev["label_wire_syms"] >= 2
     monkeypatch.setattr(E, "chat", _fake_chat(AMP))
     out = E.visual_roundtrip(b"not-a-real-png", c, model="offline-reader", drawing=sch)
     nets = {r["net"]: r for r in out["vrt_nets"]}

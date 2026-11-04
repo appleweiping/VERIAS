@@ -254,7 +254,8 @@ class Circuit:
         raise KeyError(name)
 
     def ground_nets(self):
-        return [n for n in self.nets() if is_ground(n)]
+        ground = _is_ground_r2 if _is_r2_circuit(self) else is_ground_r3
+        return [n for n in self.nets() if ground(n)]
 
     def supply_nets(self):
         return [n for n in self.nets() if is_supply(n)]
@@ -347,7 +348,14 @@ def current_rails():
 
 
 def is_ground_by_name(net: str) -> bool:
+    """Frozen legacy ground names; R3 role inference uses its explicit helper."""
     return net.lower() in GROUND_NAMES
+
+
+def is_ground_by_name_r3(net: str) -> bool:
+    # round 5: grounds match by pattern like supplies do (vss_ota, gnd_core next to vdd_ota); was the exact list only
+    n = net.lower()
+    return n in GROUND_NAMES or bool(re.fullmatch(r"(a|d)?(vss|gnd)[a-z0-9_]*!?", n))
 
 
 def is_supply_by_name(net: str) -> bool:
@@ -357,6 +365,15 @@ def is_supply_by_name(net: str) -> bool:
 
 def is_ground(net: str) -> bool:
     return is_ground_by_name(net) or net in _RAILS.get()[1]
+
+
+def is_ground_r3(net: str) -> bool:
+    return is_ground_by_name_r3(net) or net in _RAILS.get()[1]
+
+
+def _is_ground_r2(net: str) -> bool:
+    """Frozen round-2 names, including its existing explicit rail context."""
+    return net.lower() in GROUND_NAMES or net in _RAILS.get()[1]
 
 
 def is_supply(net: str) -> bool:
@@ -603,7 +620,7 @@ def _flatten_circuit_r2(c: Circuit, sep: str = ".") -> Circuit:
             for sd in sub.devices:
                 new_map = {}
                 for role, n in sd.pins.items():
-                    new_map[n] = local.get(n, n if (is_ground(n) or is_supply(n)) else f"{prefix}{dev.name}{sep}{n}")
+                    new_map[n] = local.get(n, n if (_is_ground_r2(n) or is_supply(n)) else f"{prefix}{dev.name}{sep}{n}")
                 sd2 = Device(name=f"{prefix}{dev.name}{sep}{sd.name}", kind=sd.kind,
                              pins={r: new_map[n] for r, n in sd.pins.items()}, model=sd.model, params=dict(sd.params))
                 expand(sd2, "", {}, depth + 1)
@@ -636,13 +653,13 @@ def _is_r2_circuit(c) -> bool:
 # ============================================================================= round-3 front end
 _PARSE_DEFAULTS = {"strict": True, "title": None, "dialect": "auto", "base_dir": None, "search_path": (),
                    "allow_blackbox": False, "restore_names": True, "registry": None, "file": None,
-                   "duplicates": "reject"}
+                   "duplicates": "reject", "ground_aliases": True}
 
 
 def parse_netlist(text: str, name: str = "circuit", flatten: bool = False, strict: bool = True, title=None,
                   dialect: str = "auto", base_dir=None, search_path=(), allow_blackbox: bool = False,
                   restore_names: bool = True, *, profile: str | None = None, registry=None,
-                  file: str | None = None, duplicates: str = "reject") -> Circuit:
+                  file: str | None = None, duplicates: str = "reject", ground_aliases: bool = True) -> Circuit:
     """Parse a SPICE deck (or fragment) into a Circuit (I7 §4.2 API).
 
     strict        True: every unsupported statement is rejected and ONE UnsupportedNetlistError lists them all
@@ -665,16 +682,43 @@ def parse_netlist(text: str, name: str = "circuit", flatten: bool = False, stric
     if profile == "r2":
         given = {"strict": strict, "title": title, "dialect": dialect, "base_dir": base_dir,
                  "search_path": search_path, "allow_blackbox": allow_blackbox, "restore_names": restore_names,
-                 "registry": registry, "file": file, "duplicates": duplicates}
+                 "registry": registry, "file": file, "duplicates": duplicates, "ground_aliases": ground_aliases}
         odd = sorted(k for k, v in given.items() if v != _PARSE_DEFAULTS[k])
         if odd:
             raise ValueError(f"profile='r2' is the round-2 parser; it takes no {odd}")
         return _parse_netlist_r2(text, name, flatten)
     if profile not in (None, "r3"):
         raise ValueError(f"unknown profile {profile!r} (None, 'r2' or 'r3')")
-    c = _Deck(text, name, strict=strict, title=title, dialect=dialect, base_dir=base_dir, search_path=search_path,
-              registry=registry, file=file or "<input>", restore_names=restore_names,
-              duplicates=duplicates).build()
+    translated = None
+    if dialect in ("auto", "spectre"):
+        from .spice.spectre import looks_like_spectre, spectre_to_spice
+        if looks_like_spectre(text):         # round 5: Cadence Spectre decks (ALIGN CircuitsDatabase), line for line
+            translated = spectre_to_spice(text, strict=strict, source=file or "<input>", registry=registry)
+            text, dialect = translated, "spice"
+    deck = _Deck(text, name, strict=strict, title=title, dialect=dialect, base_dir=base_dir, search_path=search_path,
+                 registry=registry, file=file or "<input>", restore_names=restore_names, duplicates=duplicates)
+    if translated or not ground_aliases:
+        deck.ground_aliases = ()             # Spectre has no gnd == 0 alias: a net named GND stays GND; cards written
+                                             # from a circuit carry its canonical names (ground_aliases=False)
+    c = deck.build()
+    if translated is not None:
+        c.meta["spectre_translation"] = {"source_dialect": "spectre", "parsed_dialect": "spice",
+                                        "source_sha256": translated.source_sha256,
+                                        "source_text": translated.source_text,
+                                        "source_trace": translated.source_trace,
+                                        "excluded_statements": [{"line": line, "raw": raw}
+                                                                for line, raw in translated.dropped]}
+        if translated.dropped:
+            # A lenient translated parse may retain an audited exclusion, but
+            # cannot advertise the strict complete-source ledger contract.
+            rejected = dict(translated.dropped)
+            for statement in c.ledger.statements:
+                if statement.line in rejected:
+                    statement.raw = rejected[statement.line]
+                    statement.dialect = "spectre"
+                    statement.disposition = "rejected"
+                    statement.reason = "excluded unsupported Spectre statement during lenient translation"
+            c.ledger.complete = False
     if flatten and (c.subckts or any(d.kind == "subckt" for d in c.devices)):
         c = _flatten_r3(c, allow_blackbox=allow_blackbox, strict=strict, legacy_sep="_")
     if profile == "r3":
@@ -699,15 +743,34 @@ def parse_top(text: str, name: str, *, top: str | None = None, **kw) -> Circuit:
     allow_bb = kw.pop("allow_blackbox", False)
     strict = kw.get("strict", True)
     profile = kw.pop("profile", None)
+    keep = kw.pop("keep_cells", None)
+    keep = keep_cells_of(text) if keep is None else set(keep)
     c = parse_netlist(text, name, flatten=False, **kw)
+    aliases = dict(getattr(c.interface, "aliases", None) or {})
+    pin_dirs = c.meta.get("pin_dirs", {})
     if top is None and c.devices:
-        flat = _flatten_r3(c, allow_blackbox=allow_bb, strict=strict, legacy_sep="_") if c.subckts else c
+        flat = _flatten_r3(c, allow_blackbox=allow_bb, strict=strict, legacy_sep="_", keep_cells=keep) \
+            if c.subckts else c
+        # round 7 (generality): top-level devices with ports declared by xschem's '**.subckt' comment / pin directives
+        dt = (c.meta.get("declared_top") or {}).get("ports")
+        written = list(dt) if dt else list(pin_dirs)
+        kept = _keep_ground_port(flat, written, aliases, _global_ground(c, aliases))
+        if kept is not None:
+            ports, dirs = _kept_ground_ports(written, kept, aliases, pin_dirs)     # round 7 (generality follow-up)
+            ports = ports if dt else [p for p in ports if p in set(flat.nets())]
+            flat.interface = _declared_interface(ports, flat, dirs, c.dialect)
+            _kept_ground_iface(flat.interface, kept, aliases)
     else:
         cell = _choose_top(c, name, top)
         holder = _holder_for(c, cell, name)
-        flat = _flatten_r3(holder, allow_blackbox=allow_bb, strict=strict, legacy_sep="_")
+        flat = _flatten_r3(holder, allow_blackbox=allow_bb, strict=strict, legacy_sep="_", keep_cells=keep)
         flat.ports = list(cell.ports)
-        flat.interface = _declared_interface(cell.ports, flat, c.meta.get("pin_dirs", {}), c.dialect)
+        written = cell.__dict__.get("_ports_written") or flat.ports
+        kept = _keep_ground_port(flat, written, aliases, _global_ground(c, aliases))
+        dirs = pin_dirs if kept is None else _kept_ground_ports(written, kept, aliases, pin_dirs)[1]
+        flat.interface = _declared_interface(flat.ports, flat, dirs, c.dialect)
+        if kept is not None:
+            _kept_ground_iface(flat.interface, kept, aliases)
         # Selecting a subcircuit as the top expands its body directly, without an X instance for expand() to mark.
         # Keep the original definition for hierarchy/source provenance, but classify it as already represented by
         # the flattened devices. Undrawn/blackbox definitions still participate in the circuit-card contract.
@@ -715,6 +778,64 @@ def parse_top(text: str, name: str, *, top: str | None = None, **kw) -> Circuit:
     if profile == "r3":
         to_canon(flat)
     return flat
+
+
+def _keep_ground_port(flat: Circuit, written, aliases: dict, global_ground: bool = False) -> str | None:
+    """Round 7 (generality): a declared port of the top cell spelled as the dialect's ground alias (xschem's `gnd`
+    port, `GND`) keeps its name. SPICE still reads it as node 0 - every pin on 0 or on another alias spelling joins
+    it, as in ngspice - but the net is named, drawn and netlisted as the declared port (typed ground by its name,
+    with its direction). Before, the alias turned the port into node 0: it vanished from the drawing and lost its
+    direction (Netgen PIN_MISMATCH 'gnd' vs '0'). Renames node 0 of the flattened top in place; returns the kept
+    name (the first such port in declared order) or None. Decks without such a port are unchanged.
+    Round 7 (generality follow-up): a second declared spelling of node 0 (GND beside gnd, a literal 0) is the same
+    node, hence the same port - listed once, not twice; global_ground (the deck declares an alias of node 0 global,
+    `.GLOBAL GND`): the global list names the kept net instead of node 0, which no longer exists. Without such a card
+    the list keeps its implicit '0' (as every deck has it), so no `.global` card is invented."""
+    kept = next((p for p in written or () if aliases.get(p) == "0"), None)
+    if kept is None:
+        return None
+    for d in flat.devices:
+        d.pins = {r: (kept if n == "0" else n) for r, n in d.pins.items()}
+        if (d.refs or {}).get("v_nodes"):
+            d.refs["v_nodes"] = [kept if n == "0" else n for n in d.refs["v_nodes"]]
+    flat.ports = list(dict.fromkeys(kept if p == "0" else p for p in flat.ports))
+    if global_ground and "0" in (flat.globals or ()):
+        flat.globals = {kept if g == "0" else g for g in flat.globals}
+    if isinstance(getattr(flat, "net_origin", None), dict) and "0" in flat.net_origin:
+        flat.net_origin[kept] = flat.net_origin.pop("0")
+    return kept
+
+
+def _global_ground(c: Circuit, aliases: dict) -> bool:
+    """Round 7 (generality follow-up): the deck declares a spelling of node 0 global (`.GLOBAL GND`, xschem's ground
+    symbol); read from the statement ledger, as the parser folds that spelling into node 0."""
+    dia = _GROUND_ALIASES.get(getattr(c, "dialect", None) or "spice", ())
+    for s in getattr(getattr(c, "ledger", None), "statements", None) or ():
+        if s.cls == "global" and any(aliases.get(t.text) == "0" or t.text.lower() in dia for t in s.tokens[1:]):
+            return True
+    return False
+
+
+def _kept_ground_ports(written, kept: str, aliases: dict, pin_dirs: dict):
+    """Round 7 (generality follow-up): (ports, pin directions) of a top whose ground port kept its name
+    (_keep_ground_port). Every declared spelling of node 0 (gnd beside GND, a literal 0) is that one port: listed once,
+    at the first one's place, with the directions of all of them joined - equal directions stay, different ones give
+    'inout' - so a second spelling neither duplicates the port nor loses its direction. Other ports are unchanged."""
+    def ground(p):
+        return p == "0" or aliases.get(p) == "0"
+    ports = list(dict.fromkeys(kept if ground(p) else p for p in written or ()))
+    dirs = {pin_dirs.get(p) for p in written or () if ground(p)} - {None}
+    out = dict(pin_dirs)
+    if dirs:
+        out[kept] = dirs.pop() if len(dirs) == 1 else "inout"
+    return ports, out
+
+
+def _kept_ground_iface(iface: Interface, kept: str, aliases: dict):
+    """The interface of a top whose ground port kept its name (_keep_ground_port): ground = that net, the parser's
+    alias record points to it."""
+    iface.ground = kept
+    iface.aliases = {a: kept for a, t in aliases.items() if t == "0" and a != kept}
 
 
 def _choose_top(c: Circuit, name: str, top: str | None):
@@ -1395,7 +1516,9 @@ class _Deck:
 
     # ------------------------------------------------------------------ nets, cards, interface
     def _canon_nets(self, top: Circuit):
-        aliases = _GROUND_ALIASES.get(self.dialect, ())
+        aliases = getattr(self, "ground_aliases", None)
+        if aliases is None:
+            aliases = _GROUND_ALIASES.get(self.dialect, ())
         applied = {}
         cs = self.dialect == "spectre"
 
@@ -1418,6 +1541,7 @@ class _Deck:
 
         top.ports, canon_top = scope_canon(top.ports, top.devices)
         for cell in self.cells.values():
+            cell.__dict__["_ports_written"] = list(cell.ports)     # round 7 (generality): see parse_top
             cell.ports, _ = scope_canon(cell.ports, cell.devices)
         gl = set()
         for g in self.globals_:
@@ -1555,6 +1679,9 @@ class _Deck:
         inst = {e: ir for ir, e in name_map.inst.items()}
         net = {e: ir for ir, e in name_map.net.items()}
         restore(top, name_map, fmt)
+        for sub in getattr(top, "subckts", {}).values():   # round 5: names inside definitions (Spectre decks whose
+            if isinstance(sub, Circuit) and sub is not top:  # instance names gained an element letter)
+                restore(sub, name_map, fmt)
         inverse = {fold(e, fmt): ir for e, ir in net.items()}
 
         def rn(n):
@@ -1839,8 +1966,21 @@ class _FlattenError(Exception):
 _M_SEMANTICS = {"hspice": "product", "spectre": "product", "spectre_inst": "product", "ngspice": "ngspice"}
 
 
+_KEEP_RE = re.compile(r"(?im)^\s*\*\s*n2s:keep\s+(.+?)\s*$")
+
+
+def keep_cells_of(text: str) -> set:
+    """Cells whose instances stay unexpanded ('*n2s:keep CELL [CELL ...]' comment pragmas; round 5): the drawing shows
+    them as blocks / gate symbols, and every reader of the deck (generator, certificate, re-verification) builds the
+    same reference circuit from the same pragma."""
+    out = set()
+    for m in _KEEP_RE.finditer(text or ""):
+        out.update(m.group(1).split())
+    return out
+
+
 def _flatten_r3(c: Circuit, *, allow_blackbox: bool = False, strict: bool = True, legacy_sep: str = "_",
-                name_sep: str = "/") -> Circuit:
+                name_sep: str = "/", keep_cells=()) -> Circuit:
     from .spice import params as PR
     from .spice.ledger import UnsupportedNetlistError
     ctx = _deck_ctx(c)
@@ -1887,7 +2027,7 @@ def _flatten_r3(c: Circuit, *, allow_blackbox: bool = False, strict: bool = True
     def legacy_net_of(n, ipath):
         if not ipath:
             return n
-        if is_ground(n) or is_supply(n):
+        if is_ground_r3(n) or is_supply(n):
             return n
         return legacy_sep.join(ipath + (n,))
 
@@ -1929,6 +2069,7 @@ def _flatten_r3(c: Circuit, *, allow_blackbox: bool = False, strict: bool = True
             pscope[k] = f"{t}@{where}"
             values[k] = (str(t), v, where)
         m_dev = Decimal(1)
+        m_unresolved = False
         if "m" in raw:
             mv = values.get("m", (None, None, None))[1]
             if mv is None:
@@ -1936,6 +2077,7 @@ def _flatten_r3(c: Circuit, *, allow_blackbox: bool = False, strict: bool = True
                 mv = st[1] if st[0] == "num" else None
             if mv is not None:
                 m_dev = mv
+            m_unresolved = mv is None
         mult = m_dev * mult_path
         ng = mchain[0] if mchain else m_dev        # ngspice-41: the outermost instance m replaces the device m
         if mult != ng:
@@ -1952,11 +2094,18 @@ def _flatten_r3(c: Circuit, *, allow_blackbox: bool = False, strict: bool = True
                 params["m"] = _fmt_value(mult, nd)
                 if mult_path != 1:
                     pscope["m"] = f"{raw.get('m', '1')}*{_fmt_value(mult_path, nd)}@{where}"
-            values["m"] = (raw.get("m", "1"), mult, where)
+            # round 7 (generality): an m the scope cannot resolve (a designer's parameterized cell: m=M_P) stays
+            # unresolved - recording the counting fallback 1 as its value made it equal the default m=1 on the input
+            # side only, and the certificate rejected every drawing ('expected None, got M_P')
+            values["m"] = (raw.get("m", "1"), None if m_unresolved else mult, where)
         return params, pscope, values, mult
 
     def leaf(dev, ipath, netmap, scope, mchain, hparent):
-        path = ipath + (dev.name,)
+        # round 7 (generality, hierarchical cells): a top-level device whose name a '*n2s:map' pragma restored to a
+        # flattened hierarchical name ('x1/M2' from 'M.x1.M2') keeps the path the restore gave it, ('x1', 'M2'), so that
+        # every writer and checker spells it as the deck does (n2s.eda.names.dev_path); the name is unchanged
+        own = tuple(getattr(dev, "path", ()) or ())
+        path = ipath + (own if not ipath and len(own) > 1 and name_sep.join(own) == dev.name else (dev.name,))
         name = name_sep.join(path)
         params, pscope, values, mult = bind_params(dev, scope, ipath, mchain)
         pins = {}
@@ -1968,6 +2117,13 @@ def _flatten_r3(c: Circuit, *, allow_blackbox: bool = False, strict: bool = True
                   "generic", "oriented"):
             setattr(d, f, getattr(dev, f))
         d.params_raw = dict(dev.params_raw)
+        if ipath:   # round 7 (hierarchical cells): a PDK passive's body / substrate net, kept by the converter as the
+            for k in [k for k in d.params_raw if str(k).lower().startswith("n2s_")]:   # parameter n2s_<role>=<net>
+                net = str(d.params_raw[k]).strip()                                    # (n2s.wpi.pdk), is a net of
+                if net and not re.search(r"[\s=(){}'\"]", net):                        # this sub-cell: mapped as a pin
+                    d.params_raw[k] = mapnet(net, ipath, netmap)
+                    if k in d.params:
+                        d.params[k] = d.params_raw[k]
         d.param_scope = pscope
         global_scope = PR.Scope(path="<top>", local=glob_params)
         for k in pscope:
@@ -2021,6 +2177,8 @@ def _flatten_r3(c: Circuit, *, allow_blackbox: bool = False, strict: bool = True
         legacy_net[new] = legacy_net_of(n, ipath)
         return new
 
+    keep = {key(k) for k in keep_cells}
+
     def expand(dev, ipath, netmap, scope, mchain, hparent, depth):
         if dev.kind != "subckt":
             leaf(dev, ipath, netmap, scope, mchain, hparent)
@@ -2028,6 +2186,11 @@ def _flatten_r3(c: Circuit, *, allow_blackbox: bool = False, strict: bool = True
         cell = cells.get(key(dev.model))
         path = ipath + (dev.name,)
         name = name_sep.join(path)
+        if cell is not None and key(dev.model) in keep and len(dev.pins) == len(cell.ports):
+            kd = leaf(dev, ipath, netmap, scope, mchain, hparent)     # kept unexpanded (*n2s:keep): one block device
+            kd.model = cell.name
+            kd.pin_names = tuple(cell.ports)
+            return
         if cell is None:
             if allow_blackbox:
                 bb = leaf(dev, ipath, netmap, scope, mchain, hparent)

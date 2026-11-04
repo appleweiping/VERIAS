@@ -1,0 +1,267 @@
+{
+ "id": "al_c_114f3b8cf043",
+ "n": 18,
+ "tier": "M",
+ "method": "rules+r5+r7",
+ "mix": "round4-designer",
+ "arm": "rules+r5+r7",
+ "seed_block": 0,
+ "n_stages": 5,
+ "J": 31,
+ "Jp": 31,
+ "G_nr": 0,
+ "X": 0,
+ "Lw": 31,
+ "B": 20,
+ "WL": 6830.0,
+ "area": 2977000,
+ "hard": 0,
+ "K": 31,
+ "S": 44.806999999999995,
+ "verified": true,
+ "rung": 5,
+ "draw_hash": "cf8abe45621504e4",
+ "label_rollbacks": [],
+ "arr_source": "zsrc",
+ "arr_key": "4a16ea6d4f3ebe40",
+ "n_blocks": 5,
+ "stage": "arr",
+ "pl_hash": "0f07258a1127a928",
+ "labels": [],
+ "n_arr": 17,
+ "n_eval": 8,
+ "n_leafsets": 5,
+ "n_leafspecs": 20,
+ "det_sum": 3.046,
+ "det_max": 0.567,
+ "t_eval_sum": 889.07,
+ "n_computed_engine": 8,
+ "tie_fired": false,
+ "n_tied": 0,
+ "n_tie_set": null,
+ "dir_mirrored": false,
+ "dir_ok": true,
+ "n_refill_dup": 0,
+ "direction_normalization_report": null,
+ "n_refill_short": 0,
+ "n_dup_eval": 0,
+ "pairs_hard_hash": "4f53cda18c2b",
+ "pairs_soft_hash": "ad66ed1e4e1b",
+ "n_soft_edits": 3,
+ "t_first_verified": 137.285,
+ "constructive_leaves": 0,
+ "body_tie_final": {
+  "applied": true,
+  "n_body_tied": 9,
+  "rung": 5
+ },
+ "unique_target": 24,
+ "n_unique": 8,
+ "budget_status": "time_limit",
+ "n_attempts": 37,
+ "selected_idx": 0,
+ "selected_source": "zsrc",
+ "wall": 911.96,
+ "DCO": {
+  "X": 0,
+  "Lw_sig": 36,
+  "pair_miss": 0,
+  "axis_excess": 0,
+  "side_miss": 0,
+  "rel_miss": 0,
+  "label_wired": 0,
+  "B": 20,
+  "aspect": 0.0,
+  "flow_miss": 0,
+  "aspect_raw": 1.749,
+  "DCO": 37.0,
+  "details": {
+   "signal_labels": [
+    "net10",
+    "net11",
+    "net12",
+    "net13",
+    "net2",
+    "net3",
+    "net4",
+    "net5",
+    "net7",
+    "net8",
+    "net9",
+    "vinn",
+    "vinp",
+    "vout"
+   ],
+   "wired_label_nets": [],
+   "unmirrored_pairs": [],
+   "split_axes": [],
+   "side_violations": [],
+   "relation_violations": [],
+   "reference_violations": []
+  }
+ },
+ "intent_source": "rules",
+ "compile_report": {
+  "n_blocks": 5,
+  "unclaimed_stages": [],
+  "dropped_relations": [],
+  "arrangements": [
+   "intent_merge",
+   "intent_flat"
+  ],
+  "pair_adds": [],
+  "labels": [],
+  "direction_source": "rules"
+ },
+ "n_intent_unique": 1,
+ "block_report": [],
+ "cid": "al_c_114f3b8cf043",
+ "seed": 0,
+ "wall_job": 912.21,
+ "intent": {
+  "aspect_glyph": true,
+  "axis_groups": [
+   [
+    "S3",
+    "S4"
+   ]
+  ],
+  "axis_per_pair": true,
+  "bias_nets": [],
+  "ends_free": false,
+  "flow_rtl": [],
+  "function": "",
+  "ground": [
+   "VSS",
+   "net1"
+  ],
+  "groups": [
+   {
+    "devices": [
+     "R2",
+     "M12",
+     "VID3",
+     "M10",
+     "VID2"
+    ],
+    "id": "S1",
+    "name": "output"
+   },
+   {
+    "devices": [
+     "M2",
+     "VISink",
+     "VIBIAS"
+    ],
+    "id": "S2",
+    "name": "other"
+   },
+   {
+    "devices": [
+     "M6",
+     "M7",
+     "M1",
+     "VID1"
+    ],
+    "id": "S3",
+    "name": "input"
+   },
+   {
+    "devices": [
+     "VD1",
+     "M8",
+     "M3",
+     "M5"
+    ],
+    "id": "S4",
+    "name": "input"
+   },
+   {
+    "devices": [
+     "VIVDD"
+    ],
+    "id": "S5",
+    "name": "aux"
+   }
+  ],
+  "label_nets": [],
+  "pair_axis": "vertical",
+  "pairs": [
+   [
+    "M1",
+    "M3"
+   ],
+   [
+    "M6",
+    "M8"
+   ],
+   [
+    "VD1",
+    "VID1"
+   ]
+  ],
+  "port_roles": {
+   "VBIAS": "bias",
+   "VDD": "supply",
+   "VINN": "signal_in",
+   "VINP": "signal_in",
+   "VOUT": "signal_out",
+   "VSS": "ground"
+  },
+  "port_sides": {
+   "VINN": "right",
+   "VINP": "left",
+   "VOUT": "right"
+  },
+  "quads": [],
+  "references": [],
+  "relations": [],
+  "repairs": [
+   "r7: S3 / S4 joined by a load mirror: side by side, not stacked"
+  ],
+  "source": "rules",
+  "split_nets": [],
+  "stacks": [
+   [
+    "VID2",
+    "VID3"
+   ],
+   [
+    "M10",
+    "VID2"
+   ],
+   [
+    "VID3",
+    "M12"
+   ],
+   [
+    "M6",
+    "M1"
+   ],
+   [
+    "M8",
+    "M3"
+   ],
+   [
+    "M5",
+    "VD1"
+   ],
+   [
+    "M7",
+    "VID1"
+   ],
+   [
+    "VD1",
+    "M8"
+   ],
+   [
+    "VID1",
+    "M6"
+   ]
+  ],
+  "supply": [
+   "VDD",
+   "net6"
+  ]
+ }
+}

@@ -1,0 +1,129 @@
+[
+  {
+   "name": [
+      "extracted",
+      "extracted"
+   ],
+   "devices": [
+       [
+         ["sg13_lv_pmos", 1],
+         ["sg13_lv_nmos", 1],
+         ["r", 2],
+         ["(no matching element)", 0],
+         ["(no matching element)", 0 ]
+       ], [
+         ["sg13_lv_pmos", 1 ],
+         ["sg13_lv_nmos", 1 ],
+         ["(no matching element)", 0 ],
+         ["ntap1", 1 ],
+         ["ptap1", 1 ]
+       ]
+   ],
+   "nets": [
+    8,
+    8
+   ],
+   "badnets": [
+      [
+        [
+          [
+            "(no matching net)",
+            [
+              [ "", "", 0 ]
+            ]
+          ],
+          [
+            "(no matching net)",
+            [
+              [ "", "", 0 ]
+            ]
+          ]
+        ], [
+          [
+            "vss",
+            [
+              [ "ptap1", "end_a|end_b", 1 ]
+            ]
+          ],
+          [
+            "vdd",
+            [
+              [ "ntap1", "end_a|end_b", 1 ]
+            ]
+          ]
+        ]
+      ],
+      [
+        [
+          [
+            "net1",
+            [
+              [ "sg13_lv_nmos", "bulk", 1 ],
+              [ "r", "end_a|end_b", 1 ]
+            ]
+          ],
+          [
+            "net2",
+            [
+              [ "sg13_lv_pmos", "bulk", 1 ],
+              [ "r", "end_a|end_b", 1 ]
+            ]
+          ]
+        ], [
+          [
+            "net1",
+            [
+              [ "ptap1", "end_a|end_b", 1 ],
+              [ "sg13_lv_nmos", "bulk", 1 ]
+            ]
+          ],
+          [
+            "net2",
+            [
+              [ "ntap1", "end_a|end_b", 1 ],
+              [ "sg13_lv_pmos", "bulk", 1 ]
+            ]
+          ]
+        ]
+      ]
+   ],
+   "badelements": [
+      [
+        [
+          [
+            "(no matching instance)",
+            [
+              [ "", 0 ]
+            ]
+          ],
+          [
+            "(no matching instance)",
+            [
+              [ "", 0 ]
+            ]
+          ]
+        ], [
+          [
+            "ntap1:2",
+            [
+              [ "end_a", 2 ]
+            ]
+          ],
+          [
+            "ptap1:1",
+            [
+              [ "end_a", 2 ]
+            ]
+          ]
+        ]
+      ]
+   ],
+   "pins": [
+      [
+        ""
+      ], [
+        ""
+      ]
+   ]
+  }
+]

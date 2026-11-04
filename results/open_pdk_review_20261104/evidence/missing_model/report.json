@@ -1,0 +1,462 @@
+{
+  "schema": "n2s.native-review.v1",
+  "source": {
+    "name": "sky130_inverter",
+    "top": "sky130_inverter",
+    "devices": 2,
+    "deck": "/workspace/n2s-cloud/continuation/open-pdk-review-final-01/missing_model/source_dut.sp",
+    "provenance": "caller_supplied_audited_DUT_text"
+  },
+  "drawing": {
+    "status": "failed",
+    "path": "/workspace/n2s-cloud/continuation/open-pdk-review-final-01/mutation_missing_model.drawio",
+    "issues": [
+      {
+        "code": "VisibleTextMismatch",
+        "severity": "error",
+        "ref": "legend",
+        "detail": "legend shows [('nmos', 'sky130_fd_pr__nfet_01v8'), ('pmos', 'sky130_fd_pr__pfet_01v8')] with values that differ from the stored data [('nmos', None), ('pmos', 'sky130_fd_pr__pfet_01v8')]"
+      },
+      {
+        "code": "AttrMismatch",
+        "severity": "error",
+        "ref": "XN.model",
+        "detail": "A: expected sky130_fd_pr__nfet_01v8, got None"
+      },
+      {
+        "code": "VisibleTextMismatch",
+        "severity": "error",
+        "ref": "legend",
+        "detail": "legend shows [\"('nmos', 'sky130_fd_pr__nfet_01v8')\", \"('pmos', 'sky130_fd_pr__pfet_01v8')\"] expected [\"('nmos', None)\", \"('pmos', 'sky130_fd_pr__pfet_01v8')\"]"
+      },
+      {
+        "code": "NotVisible",
+        "severity": "error",
+        "ref": "XP",
+        "detail": "XP: not displayed"
+      },
+      {
+        "code": "NotVisible",
+        "severity": "error",
+        "ref": "XN",
+        "detail": "XN: not displayed"
+      }
+    ],
+    "extraction_stats": {
+      "dangling_ends": 0,
+      "unattached_pins": 0
+    },
+    "port_annotation": "source order only for actual typed port/supply terminals"
+  },
+  "native": {
+    "status": "passed",
+    "supported": true,
+    "blockers": [],
+    "bundle": "/workspace/n2s-cloud/continuation/open-pdk-review-final-01/missing_model/bundle",
+    "netlist": "/workspace/n2s-cloud/continuation/open-pdk-review-final-01/missing_model/xschem_actual.sp",
+    "provenance": "actual_xschem_netlister_from_saved_native_files"
+  },
+  "structure": {
+    "status": "failed",
+    "exact_attr": false,
+    "policy": "legacy_graph AND named ordered pin/complete attribute fidelity",
+    "issues": [
+      {
+        "code": "DeviceKindMismatch",
+        "severity": "error",
+        "ref": "XN",
+        "detail": "nmos drawn as subckt:nmos"
+      },
+      {
+        "code": "OrderedPinMismatch",
+        "severity": "error",
+        "ref": "XN",
+        "field": "pins.b",
+        "expected": "vss",
+        "actual": null,
+        "detail": "XN.pins.b: expected 'vss', actual None"
+      },
+      {
+        "code": "OrderedPinMismatch",
+        "severity": "error",
+        "ref": "XN",
+        "field": "pins.d",
+        "expected": "vout",
+        "actual": null,
+        "detail": "XN.pins.d: expected 'vout', actual None"
+      },
+      {
+        "code": "OrderedPinMismatch",
+        "severity": "error",
+        "ref": "XN",
+        "field": "pins.g",
+        "expected": "vin",
+        "actual": null,
+        "detail": "XN.pins.g: expected 'vin', actual None"
+      },
+      {
+        "code": "OrderedPinMismatch",
+        "severity": "error",
+        "ref": "XN",
+        "field": "pins.p0",
+        "expected": null,
+        "actual": "vout",
+        "detail": "XN.pins.p0: expected None, actual 'vout'"
+      },
+      {
+        "code": "OrderedPinMismatch",
+        "severity": "error",
+        "ref": "XN",
+        "field": "pins.p1",
+        "expected": null,
+        "actual": "vin",
+        "detail": "XN.pins.p1: expected None, actual 'vin'"
+      },
+      {
+        "code": "OrderedPinMismatch",
+        "severity": "error",
+        "ref": "XN",
+        "field": "pins.p2",
+        "expected": null,
+        "actual": "vss",
+        "detail": "XN.pins.p2: expected None, actual 'vss'"
+      },
+      {
+        "code": "OrderedPinMismatch",
+        "severity": "error",
+        "ref": "XN",
+        "field": "pins.p3",
+        "expected": null,
+        "actual": "vss",
+        "detail": "XN.pins.p3: expected None, actual 'vss'"
+      },
+      {
+        "code": "OrderedPinMismatch",
+        "severity": "error",
+        "ref": "XN",
+        "field": "pins.s",
+        "expected": "vss",
+        "actual": null,
+        "detail": "XN.pins.s: expected 'vss', actual None"
+      },
+      {
+        "code": "AttributeMismatch",
+        "severity": "error",
+        "ref": "XN",
+        "field": "kind",
+        "expected": "nmos",
+        "actual": "subckt",
+        "detail": "XN.kind: expected 'nmos', actual 'subckt'"
+      },
+      {
+        "code": "AttributeMismatch",
+        "severity": "error",
+        "ref": "XN",
+        "field": "model",
+        "expected": "sky130_fd_pr__nfet_01v8",
+        "actual": "nmos",
+        "detail": "XN.model: expected 'sky130_fd_pr__nfet_01v8', actual 'nmos'"
+      }
+    ]
+  },
+  "name_bound": {
+    "ok": true,
+    "issues": [],
+    "n_devices": 2,
+    "unresolved_params": 4,
+    "n_named_in_xschem": 2,
+    "status": "passed"
+  },
+  "legacy_graph": {
+    "status": "failed",
+    "exact_attr": null,
+    "issues": [
+      {
+        "code": "DeviceKindMismatch",
+        "severity": "error",
+        "ref": "XN",
+        "detail": "nmos drawn as subckt:nmos"
+      }
+    ],
+    "policy": "existing graph electrical equivalence, including permitted terminal symmetries"
+  },
+  "pin_fidelity": {
+    "status": "failed",
+    "pins_status": "failed",
+    "attributes_status": "failed",
+    "policy": "named device identities; every ordered pin role and complete canonical electrical attributes; no terminal permutation",
+    "devices_compared": 2,
+    "pins_compared": 12,
+    "issues": [
+      {
+        "code": "OrderedPinMismatch",
+        "severity": "error",
+        "ref": "XN",
+        "field": "pins.b",
+        "expected": "vss",
+        "actual": null,
+        "detail": "XN.pins.b: expected 'vss', actual None"
+      },
+      {
+        "code": "OrderedPinMismatch",
+        "severity": "error",
+        "ref": "XN",
+        "field": "pins.d",
+        "expected": "vout",
+        "actual": null,
+        "detail": "XN.pins.d: expected 'vout', actual None"
+      },
+      {
+        "code": "OrderedPinMismatch",
+        "severity": "error",
+        "ref": "XN",
+        "field": "pins.g",
+        "expected": "vin",
+        "actual": null,
+        "detail": "XN.pins.g: expected 'vin', actual None"
+      },
+      {
+        "code": "OrderedPinMismatch",
+        "severity": "error",
+        "ref": "XN",
+        "field": "pins.p0",
+        "expected": null,
+        "actual": "vout",
+        "detail": "XN.pins.p0: expected None, actual 'vout'"
+      },
+      {
+        "code": "OrderedPinMismatch",
+        "severity": "error",
+        "ref": "XN",
+        "field": "pins.p1",
+        "expected": null,
+        "actual": "vin",
+        "detail": "XN.pins.p1: expected None, actual 'vin'"
+      },
+      {
+        "code": "OrderedPinMismatch",
+        "severity": "error",
+        "ref": "XN",
+        "field": "pins.p2",
+        "expected": null,
+        "actual": "vss",
+        "detail": "XN.pins.p2: expected None, actual 'vss'"
+      },
+      {
+        "code": "OrderedPinMismatch",
+        "severity": "error",
+        "ref": "XN",
+        "field": "pins.p3",
+        "expected": null,
+        "actual": "vss",
+        "detail": "XN.pins.p3: expected None, actual 'vss'"
+      },
+      {
+        "code": "OrderedPinMismatch",
+        "severity": "error",
+        "ref": "XN",
+        "field": "pins.s",
+        "expected": "vss",
+        "actual": null,
+        "detail": "XN.pins.s: expected 'vss', actual None"
+      },
+      {
+        "code": "AttributeMismatch",
+        "severity": "error",
+        "ref": "XN",
+        "field": "kind",
+        "expected": "nmos",
+        "actual": "subckt",
+        "detail": "XN.kind: expected 'nmos', actual 'subckt'"
+      },
+      {
+        "code": "AttributeMismatch",
+        "severity": "error",
+        "ref": "XN",
+        "field": "model",
+        "expected": "sky130_fd_pr__nfet_01v8",
+        "actual": "nmos",
+        "detail": "XN.model: expected 'sky130_fd_pr__nfet_01v8', actual 'nmos'"
+      }
+    ]
+  },
+  "ports": {
+    "status": "passed",
+    "expected": [
+      "vin",
+      "vout",
+      "vdd",
+      "vss"
+    ],
+    "actual": [
+      "vin",
+      "vout",
+      "vdd",
+      "vss"
+    ],
+    "policy": "actual native header, ordered; no sidecar port substitution"
+  },
+  "inferred_native_boundary": {
+    "status": "not_applicable",
+    "policy": "strict source interface applies"
+  },
+  "simulation": {
+    "status": "failed",
+    "supported": true,
+    "blockers": [
+      "simulation_native_fidelity_failed"
+    ],
+    "analyses": [
+      "op",
+      "ac",
+      "tran"
+    ],
+    "pdk_signoff": false,
+    "scope": "explicit_models",
+    "label": "Synthetic SKY130 1.8V TT CMOS inverter; 27C; explicit micron wrapper geometry",
+    "native": {
+      "status": "failed",
+      "mode": "simulation",
+      "netlist": "/workspace/n2s-cloud/continuation/open-pdk-review-final-01/missing_model/xschem_simulation_actual.sp",
+      "provenance": "actual_xschem_netlister_from_same_saved_native_files",
+      "boundary_adapter": "activate_actual_xschem_commented_top_boundary_only",
+      "boundary_adapter_trace": [
+        {
+          "line": 2,
+          "before": "**.subckt sky130_inverter vin vout vdd vss",
+          "after": ".subckt sky130_inverter vin vout vdd vss"
+        },
+        {
+          "line": 9,
+          "before": "**.ends",
+          "after": ".ends"
+        }
+      ],
+      "raw_sha256": "dbb46f6d003b7b498729798fbe3a3ad5f54303675aca0f5b48764623267f2e2d",
+      "dut_sha256": "fbc605b7e55203ff51d42f2482239f40e810e65cd696a9944f4aa585841a7a08",
+      "pin_fidelity": {
+        "status": "failed",
+        "pins_status": "failed",
+        "attributes_status": "failed",
+        "policy": "named device identities; every ordered pin role and complete canonical electrical attributes; no terminal permutation",
+        "devices_compared": 2,
+        "pins_compared": 12,
+        "issues": [
+          {
+            "code": "OrderedPinMismatch",
+            "severity": "error",
+            "ref": "XN",
+            "field": "pins.b",
+            "expected": "vss",
+            "actual": null,
+            "detail": "XN.pins.b: expected 'vss', actual None"
+          },
+          {
+            "code": "OrderedPinMismatch",
+            "severity": "error",
+            "ref": "XN",
+            "field": "pins.d",
+            "expected": "vout",
+            "actual": null,
+            "detail": "XN.pins.d: expected 'vout', actual None"
+          },
+          {
+            "code": "OrderedPinMismatch",
+            "severity": "error",
+            "ref": "XN",
+            "field": "pins.g",
+            "expected": "vin",
+            "actual": null,
+            "detail": "XN.pins.g: expected 'vin', actual None"
+          },
+          {
+            "code": "OrderedPinMismatch",
+            "severity": "error",
+            "ref": "XN",
+            "field": "pins.p0",
+            "expected": null,
+            "actual": "vout",
+            "detail": "XN.pins.p0: expected None, actual 'vout'"
+          },
+          {
+            "code": "OrderedPinMismatch",
+            "severity": "error",
+            "ref": "XN",
+            "field": "pins.p1",
+            "expected": null,
+            "actual": "vin",
+            "detail": "XN.pins.p1: expected None, actual 'vin'"
+          },
+          {
+            "code": "OrderedPinMismatch",
+            "severity": "error",
+            "ref": "XN",
+            "field": "pins.p2",
+            "expected": null,
+            "actual": "vss",
+            "detail": "XN.pins.p2: expected None, actual 'vss'"
+          },
+          {
+            "code": "OrderedPinMismatch",
+            "severity": "error",
+            "ref": "XN",
+            "field": "pins.p3",
+            "expected": null,
+            "actual": "vss",
+            "detail": "XN.pins.p3: expected None, actual 'vss'"
+          },
+          {
+            "code": "OrderedPinMismatch",
+            "severity": "error",
+            "ref": "XN",
+            "field": "pins.s",
+            "expected": "vss",
+            "actual": null,
+            "detail": "XN.pins.s: expected 'vss', actual None"
+          },
+          {
+            "code": "AttributeMismatch",
+            "severity": "error",
+            "ref": "XN",
+            "field": "kind",
+            "expected": "nmos",
+            "actual": "subckt",
+            "detail": "XN.kind: expected 'nmos', actual 'subckt'"
+          },
+          {
+            "code": "AttributeMismatch",
+            "severity": "error",
+            "ref": "XN",
+            "field": "model",
+            "expected": "sky130_fd_pr__nfet_01v8",
+            "actual": "nmos",
+            "detail": "XN.model: expected 'sky130_fd_pr__nfet_01v8', actual 'nmos'"
+          }
+        ]
+      },
+      "name_bound": {
+        "ok": true,
+        "issues": [],
+        "n_devices": 2,
+        "unresolved_params": 4,
+        "n_named_in_xschem": 2
+      },
+      "boundary_matches_lvs": true
+    },
+    "comparison": {
+      "agree": false,
+      "compared": 0,
+      "missing": [],
+      "worst": null,
+      "errors": [
+        "other: CalledProcessError: Command '['/workspace/n2s-cloud/eda/bin/ngspice', '-b', 'deck.cir']' returned non-zero exit status 1."
+      ],
+      "surrogates": [],
+      "comparison_scope": "all_actual_raw_vectors_after_recorded_net_rename",
+      "net_rename": {}
+    },
+    "source_deck": "/workspace/n2s-cloud/continuation/open-pdk-review-final-01/missing_model/source_bench.sp",
+    "native_deck": "/workspace/n2s-cloud/continuation/open-pdk-review-final-01/missing_model/native_bench.sp"
+  },
+  "claim": "Saved-drawing electrical consistency under the recorded bench; no PDK/Virtuoso signoff"
+}

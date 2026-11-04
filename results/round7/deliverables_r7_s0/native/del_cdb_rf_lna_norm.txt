@@ -1,0 +1,275 @@
+
+Cell nmos (0) disconnected node: drain
+Cell nmos (0) disconnected node: gate
+Cell nmos (0) disconnected node: source
+Cell nmos (0) disconnected node: bulk
+Warning: Equate pins:  cell nmos is a placeholder, treated as a black box.
+
+Subcircuit pins:
+Circuit 1: nmos                            |Circuit 2: nmos                            
+-------------------------------------------|-------------------------------------------
+(no matching pin)                          |1                                          
+(no matching pin)                          |2                                          
+(no matching pin)                          |3                                          
+(no matching pin)                          |4                                          
+drain                                      |(no matching pin)                          
+gate                                       |(no matching pin)                          
+source                                     |(no matching pin)                          
+bulk                                       |(no matching pin)                          
+---------------------------------------------------------------------------------------
+Cell pin lists are equivalent.
+Device classes nmos and nmos are equivalent.
+
+Class extracted (0):  Merged 8 series devices.
+Subcircuit summary:
+Circuit 1: extracted                       |Circuit 2: extracted                       
+-------------------------------------------|-------------------------------------------
+vdd (21->13)                               |(no matching element)                      
+vss (5)                                    |(no matching element)                      
+nmos (7->4)                                |nmos (7->4)                                
+(no matching element)                      |mimcap (7)                                 
+(no matching element)                      |resistor (16)                              
+(no matching element)                      |ind (3)                                    
+Number of devices: 22 **Mismatch**         |Number of devices: 30 **Mismatch**         
+Number of nets: 33 **Mismatch**            |Number of nets: 41 **Mismatch**            
+---------------------------------------------------------------------------------------
+NET mismatches: Class fragments follow (with fanout counts):
+Circuit 1: extracted                       |Circuit 2: extracted                       
+
+---------------------------------------------------------------------------------------
+Net: sf_bias                               |Net: sf_bias                               
+  vdd/(end_a|end_b) = 2                    |  resistor/2 = 2                           
+                                           |                                           
+(no matching net)                          |Net: net8                                  
+                                           |  resistor/2 = 1                           
+                                           |  resistor/1 = 1                           
+                                           |                                           
+(no matching net)                          |Net: net7                                  
+                                           |  resistor/2 = 1                           
+                                           |  resistor/1 = 1                           
+                                           |                                           
+(no matching net)                          |Net: net2                                  
+                                           |  resistor/2 = 1                           
+                                           |  resistor/1 = 1                           
+                                           |                                           
+(no matching net)                          |Net: net6                                  
+                                           |  resistor/2 = 1                           
+                                           |  resistor/1 = 1                           
+                                           |                                           
+(no matching net)                          |Net: net5                                  
+                                           |  resistor/2 = 1                           
+                                           |  resistor/1 = 1                           
+                                           |                                           
+(no matching net)                          |Net: net4                                  
+                                           |  resistor/2 = 1                           
+                                           |  resistor/1 = 1                           
+                                           |                                           
+(no matching net)                          |Net: net1                                  
+                                           |  resistor/1 = 1                           
+                                           |  resistor/2 = 1                           
+                                           |                                           
+(no matching net)                          |Net: net10                                 
+                                           |  resistor/2 = 1                           
+                                           |  resistor/1 = 1                           
+                                           |                                           
+(no matching net)                          |Net: vdd                                   
+                                           |  mimcap/2 = 2                             
+                                           |  mimcap/3 = 5                             
+                                           |  resistor/2 = 1                           
+                                           |  resistor/3 = 16                          
+                                           |  resistor/1 = 1                           
+                                           |  nmos/1 = 2                               
+                                           |                                           
+(no matching net)                          |Net: vss                                   
+                                           |  ind/3 = 3                                
+                                           |  nmos/3 = 1                               
+                                           |  nmos/4 = 1                               
+                                           |  mimcap/2 = 2                             
+                                           |  mimcap/3 = 2                             
+                                           |  resistor/2 = 2                           
+---------------------------------------------------------------------------------------
+
+---------------------------------------------------------------------------------------
+Net: vdd                                   |(no matching net)                          
+  vdd/(end_a|end_b) = 4                    |                                           
+  nmos/(drain|source) = 2                  |                                           
+                                           |                                           
+Net: vss                                   |(no matching net)                          
+  vss/bottom = 2                           |                                           
+  nmos/(drain|source) = 1                  |                                           
+  nmos/bulk = 1                            |                                           
+  vdd/(end_a|end_b) = 2                    |                                           
+---------------------------------------------------------------------------------------
+
+---------------------------------------------------------------------------------------
+Net: in_int                                |Net: in_int                                
+  vdd/(end_a|end_b) = 1                    |  nmos/3 = 1                               
+  nmos/(drain|source) = 1                  |  nmos/4 = 1                               
+  nmos/bulk = 1                            |  mimcap/1 = 1                             
+  vss/bottom = 1                           |  ind/2 = 1                                
+                                           |                                           
+Net: net0252                               |Net: net0252                               
+  vdd/(end_a|end_b) = 1                    |  nmos/2 = 1                               
+  vss/top = 2                              |  resistor/1 = 1                           
+  nmos/gate = 1                            |  mimcap/1 = 2                             
+                                           |                                           
+Net: outp                                  |Net: outp                                  
+  vdd/(end_a|end_b) = 2                    |  ind/2 = 1                                
+  nmos/(drain|source) = 1                  |  mimcap/1 = 1                             
+  vss/bottom = 1                           |  resistor/2 = 1                           
+                                           |  nmos/1 = 1                               
+                                           |                                           
+Net: outn                                  |Net: outn                                  
+  vdd/(end_a|end_b) = 2                    |  ind/2 = 1                                
+  nmos/(drain|source) = 1                  |  resistor/1 = 1                           
+  vss/bottom = 1                           |  mimcap/1 = 1                             
+                                           |  nmos/1 = 1                               
+---------------------------------------------------------------------------------------
+
+---------------------------------------------------------------------------------------
+Net: dummy_41                              |Net: dummy_41                              
+  nmos/proxy4 = 1                          |  nmos/proxybulk = 1                       
+                                           |                                           
+Net: dummy_40                              |Net: dummy_40                              
+  nmos/proxy3 = 1                          |  nmos/proxysource = 1                     
+                                           |                                           
+Net: dummy_39                              |Net: dummy_39                              
+  nmos/proxy2 = 1                          |  nmos/proxygate = 1                       
+                                           |                                           
+Net: dummy_38                              |Net: dummy_38                              
+  nmos/proxy1 = 1                          |  nmos/proxydrain = 1                      
+                                           |                                           
+Net: dummy_37                              |Net: dummy_37                              
+  nmos/proxy4 = 1                          |  nmos/proxybulk = 1                       
+                                           |                                           
+Net: dummy_36                              |Net: dummy_36                              
+  nmos/proxy3 = 1                          |  nmos/proxysource = 1                     
+                                           |                                           
+Net: dummy_35                              |Net: dummy_35                              
+  nmos/proxy2 = 1                          |  nmos/proxygate = 1                       
+                                           |                                           
+Net: dummy_34                              |Net: dummy_34                              
+  nmos/proxy1 = 1                          |  nmos/proxydrain = 1                      
+                                           |                                           
+Net: in                                    |Net: in                                    
+  vss/top = 1                              |  ind/1 = 1                                
+                                           |                                           
+Net: vaux                                  |Net: vaux                                  
+  vdd/(end_a|end_b) = 1                    |  resistor/2 = 1                           
+                                           |                                           
+Net: vmain                                 |Net: vmain                                 
+  vdd/(end_a|end_b) = 1                    |  resistor/2 = 1                           
+---------------------------------------------------------------------------------------
+
+---------------------------------------------------------------------------------------
+Net: net011                                |Net: net011                                
+  vdd/(end_a|end_b) = 2                    |  resistor/1 = 1                           
+  nmos/gate = 1                            |  mimcap/2 = 1                             
+                                           |  nmos/2 = 1                               
+---------------------------------------------------------------------------------------
+DEVICE mismatches: Class fragments follow (with node fanout counts):
+Circuit 1: extracted                       |Circuit 2: extracted                       
+
+---------------------------------------------------------------------------------------
+Instance: vdd:xr5                          |Instance: mimcap:c43                       
+  (end_a,end_b) = (3,1)                    |  1 = 4                                    
+                                           |  2 = 3                                    
+                                           |  3 = 27                                   
+                                           |                                           
+Instance: vdd:xr10                         |Instance: resistor:r40                     
+  (end_a,end_b) = (4,1)                    |  1 = 2                                    
+                                           |  2 = 27                                   
+                                           |  3 = 27                                   
+                                           |                                           
+Instance: vdd:xc43                         |Instance: resistor:r39                     
+  (end_a,end_b) = (4,3)                    |  1 = 27                                   
+                                           |  2 = 2                                    
+                                           |  3 = 27                                   
+                                           |                                           
+Instance: vss:xl7                          |Instance: resistor:r38                     
+  top = 1                                  |  1 = 2                                    
+  bottom = 4                               |  2 = 2                                    
+                                           |  3 = 27                                   
+                                           |                                           
+(no matching instance)                     |Instance: resistor:r37                     
+                                           |  1 = 2                                    
+                                           |  2 = 2                                    
+                                           |  3 = 27                                   
+                                           |                                           
+(no matching instance)                     |Instance: resistor:r36                     
+                                           |  1 = 2                                    
+                                           |  2 = 2                                    
+                                           |  3 = 27                                   
+                                           |                                           
+(no matching instance)                     |Instance: resistor:r35                     
+                                           |  1 = 2                                    
+                                           |  2 = 2                                    
+                                           |  3 = 27                                   
+                                           |                                           
+(no matching instance)                     |Instance: resistor:r34                     
+                                           |  1 = 2                                    
+                                           |  2 = 2                                    
+                                           |  3 = 27                                   
+                                           |                                           
+(no matching instance)                     |Instance: resistor:r33                     
+                                           |  1 = 2                                    
+                                           |  2 = 2                                    
+                                           |  3 = 27                                   
+                                           |                                           
+(no matching instance)                     |Instance: resistor:r41                     
+                                           |  1 = 4                                    
+                                           |  2 = 2                                    
+                                           |  3 = 27                                   
+                                           |                                           
+(no matching instance)                     |Instance: resistor:r32                     
+                                           |  1 = 2                                    
+                                           |  2 = 4                                    
+                                           |  3 = 27                                   
+                                           |                                           
+(no matching instance)                     |Instance: resistor:r10                     
+                                           |  1 = 4                                    
+                                           |  2 = 1                                    
+                                           |  3 = 27                                   
+                                           |                                           
+(no matching instance)                     |Instance: resistor:r5                      
+                                           |  1 = 3                                    
+                                           |  2 = 1                                    
+                                           |  3 = 27                                   
+                                           |                                           
+(no matching instance)                     |Instance: ind:l7                           
+                                           |  1 = 1                                    
+                                           |  2 = 4                                    
+                                           |  3 = 11                                   
+---------------------------------------------------------------------------------------
+
+---------------------------------------------------------------------------------------
+Instance: nmos:xm13                        |Instance: nmos:m4                          
+  (drain,source) = (4,4)                   |  proxydrain = 1                           
+  gate = 4                                 |  proxygate = 1                            
+  bulk = 4                                 |  proxysource = 1                          
+  proxy1 = 1                               |  proxybulk = 1                            
+  proxy2 = 1                               |  1 = 4                                    
+  proxy3 = 1                               |  2 = 3                                    
+  proxy4 = 1                               |  3 = 11                                   
+                                           |  4 = 11                                   
+                                           |                                           
+Instance: nmos:xm4                         |Instance: nmos:m13                         
+  (drain,source) = (6,4)                   |  proxydrain = 1                           
+  gate = 3                                 |  proxygate = 1                            
+  bulk = 6                                 |  proxysource = 1                          
+  proxy1 = 1                               |  proxybulk = 1                            
+  proxy2 = 1                               |  1 = 4                                    
+  proxy3 = 1                               |  2 = 4                                    
+  proxy4 = 1                               |  3 = 4                                    
+                                           |  4 = 4                                    
+---------------------------------------------------------------------------------------
+Netlists do not match.
+
+Subcircuit pins:
+Circuit 1: extracted                       |Circuit 2: extracted                       
+-------------------------------------------|-------------------------------------------
+sf_bias                                    |(no matching pin)                          
+Cell pin lists are equivalent.
+Device classes extracted and extracted are equivalent.
+
+Final result: Netlists do not match.

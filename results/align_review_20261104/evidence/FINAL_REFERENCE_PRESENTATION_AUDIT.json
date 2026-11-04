@@ -1,0 +1,42 @@
+{
+  "meaning": "Presentation/reference scope from actualpixels; preparedsource metadata and upstreammanifest remainunchanged. No unboundPNG promoted.",
+  "pairs": [
+    {
+      "id": "a2019_telescopic_ota_visio",
+      "reference_image": "/workspace/Netlist2Schematic/data/align_pairs/a2019_telescopic_ota_visio/Switched_capacitor_filter_ota.pdf",
+      "reference_page": 1,
+      "reference_sha256": "653eec2adec16d2bbf092987038ba1ba99f6c9d58dc1f92c5f3a8e9c121b3230",
+      "status": "core_only",
+      "reference_scope": "PDF page1 displayed with its own declared CropBox, which contains the corresponding OTA. The separate lower SC diagram lies outside that CropBox. No full named-pin, bulk, or model proof is inferred from pixels.",
+      "pdf_cropbox_points": [
+        71.74,
+        1078.3,
+        269.15,
+        1321.27
+      ],
+      "authority": "OriginalPDFdeclaredCropBox and originalsource manifestrenderrecipe explicitly -cropbox; no unboundPNG promotion"
+    },
+    {
+      "id": "ex_double_tail_sense_amplifier",
+      "reference_image": "/workspace/Netlist2Schematic/data/align_pairs/ex_double_tail_sense_amplifier/double_tail_sense_amplifier.pdf",
+      "reference_page": 1,
+      "reference_sha256": "a7a89748836b2d25edffaaabb77d14493d29cb5f6fc20208a2668466ef1c7685",
+      "status": "matched",
+      "reference_scope": "Complete14-MOS DTSA on official page1, using its declared CropBox. Page2 is a separate scratch drawing and is excluded. Pixels do not establish all named pins, bulks, or dimensions.",
+      "pdf_cropbox_points": [
+        74.55,
+        85.22,
+        465.43,
+        372.06
+      ],
+      "authority": "OriginalPDFdeclaredCropBox; actualrender inspected complete14MOS."
+    },
+    {
+      "id": "cdb_lfa_switched_capacitor_filter",
+      "reference_image": "/workspace/Netlist2Schematic/data/align_pairs/cdb_lfa_switched_capacitor_filter/schematic.PNG",
+      "reference_page": 1,
+      "status": "core_only",
+      "reference_scope": "Official image shows only the 23-instance SC core, with ideal switches and four unlabeled input stubs. Actual source retains named folded vinn/vinp paths and bulk/bias details. Complete top: 23 core plus 15 context instances; all 76 leaves appear in 14 source pages. Pixels alone do not prove every pin."
+    }
+  ]
+}

@@ -1,0 +1,257 @@
+{
+  "schema": "n2s.native-review.v1",
+  "source": {
+    "name": "sky130_inverter",
+    "top": "sky130_inverter",
+    "devices": 2,
+    "deck": "/workspace/n2s-cloud/continuation/open-pdk-review-final-01/geometry/source_dut.sp",
+    "provenance": "caller_supplied_audited_DUT_text"
+  },
+  "drawing": {
+    "status": "failed",
+    "path": "/workspace/n2s-cloud/continuation/open-pdk-review-final-01/mutation_geometry.drawio",
+    "issues": [
+      {
+        "code": "UnattachedPin",
+        "severity": "error",
+        "ref": "XN.g",
+        "detail": "pin g of XN touches nothing"
+      },
+      {
+        "code": "UnattachedPin",
+        "severity": "error",
+        "ref": "XN.d",
+        "detail": "pin d of XN touches nothing"
+      },
+      {
+        "code": "UnattachedPin",
+        "severity": "error",
+        "ref": "XN.s",
+        "detail": "pin s of XN touches nothing"
+      },
+      {
+        "code": "DanglingWireEnd",
+        "severity": "error",
+        "ref": "vss",
+        "detail": "wire end at (120.0, 300.0) touches nothing"
+      },
+      {
+        "code": "DanglingWireEnd",
+        "severity": "error",
+        "ref": "vout",
+        "detail": "wire end at (120.0, 240.0) touches nothing"
+      },
+      {
+        "code": "DanglingWireEnd",
+        "severity": "error",
+        "ref": "vin",
+        "detail": "wire end at (80.0, 270.0) touches nothing"
+      },
+      {
+        "code": "NoCorrespondence",
+        "severity": "error",
+        "ref": null,
+        "detail": "fast"
+      },
+      {
+        "code": "PortMisbound",
+        "severity": "error",
+        "ref": "vin",
+        "detail": null
+      },
+      {
+        "code": "PortMisbound",
+        "severity": "error",
+        "ref": "vout",
+        "detail": null
+      },
+      {
+        "code": "NoCorrespondence",
+        "severity": "error",
+        "ref": null,
+        "detail": "xn: incidences [((('b', 'ds'), ()), 1), ((('ds',), ()), 1), ((('g',), ()), 1)] drawn as [((('b',), ()), 1), ((('ds',), ()), 2), ((('g',), ()), 1)]"
+      },
+      {
+        "code": "DanglingWireEnd",
+        "severity": "error",
+        "ref": null,
+        "detail": "wire end at (120, 300) touches nothing"
+      },
+      {
+        "code": "DanglingWireEnd",
+        "severity": "error",
+        "ref": null,
+        "detail": "wire end at (120, 240) touches nothing"
+      },
+      {
+        "code": "DanglingWireEnd",
+        "severity": "error",
+        "ref": null,
+        "detail": "wire end at (80, 270) touches nothing"
+      },
+      {
+        "code": "UnattachedPin",
+        "severity": "error",
+        "ref": "XN.g",
+        "detail": null
+      },
+      {
+        "code": "UnattachedPin",
+        "severity": "error",
+        "ref": "XN.d",
+        "detail": null
+      },
+      {
+        "code": "UnattachedPin",
+        "severity": "error",
+        "ref": "XN.s",
+        "detail": null
+      }
+    ],
+    "extraction_stats": {
+      "dangling_ends": 3,
+      "unattached_pins": 3
+    },
+    "port_annotation": "source order only for actual typed port/supply terminals"
+  },
+  "native": {
+    "status": "passed",
+    "supported": true,
+    "blockers": [],
+    "bundle": "/workspace/n2s-cloud/continuation/open-pdk-review-final-01/geometry/bundle",
+    "netlist": "/workspace/n2s-cloud/continuation/open-pdk-review-final-01/geometry/xschem_actual.sp",
+    "provenance": "actual_xschem_netlister_from_saved_native_files"
+  },
+  "structure": {
+    "status": "failed",
+    "exact_attr": false,
+    "policy": "legacy_graph AND named ordered pin/complete attribute fidelity",
+    "issues": [
+      {
+        "code": "NoCorrespondence",
+        "severity": "error",
+        "ref": null,
+        "detail": "xn: incidences [((('b', 'ds'), ()), 1), ((('ds',), ()), 1), ((('g',), ()), 1)] drawn as [((('b',), ()), 1), ((('ds',), ()), 2), ((('g',), ()), 1)]; vin expected at ['xn.g', 'xp.g'], drawn at ['xp.g']; vout expected at ['xn.ds', 'xp.ds'], drawn at ['xp.ds']"
+      },
+      {
+        "code": "OrderedPinMismatch",
+        "severity": "error",
+        "ref": "XN",
+        "field": "pins.d",
+        "expected": "vout",
+        "actual": "_u2",
+        "detail": "XN.pins.d: expected 'vout', actual '_u2'"
+      },
+      {
+        "code": "OrderedPinMismatch",
+        "severity": "error",
+        "ref": "XN",
+        "field": "pins.g",
+        "expected": "vin",
+        "actual": "_u1",
+        "detail": "XN.pins.g: expected 'vin', actual '_u1'"
+      },
+      {
+        "code": "OrderedPinMismatch",
+        "severity": "error",
+        "ref": "XN",
+        "field": "pins.s",
+        "expected": "vss",
+        "actual": "_u3",
+        "detail": "XN.pins.s: expected 'vss', actual '_u3'"
+      }
+    ]
+  },
+  "name_bound": {
+    "ok": false,
+    "issues": [
+      "net vin->net2 vs vin",
+      "XN drain/source vout,vss vs net1,net3",
+      "port vin bound to net2"
+    ],
+    "n_devices": 2,
+    "unresolved_params": 4,
+    "n_named_in_xschem": 2,
+    "status": "failed"
+  },
+  "legacy_graph": {
+    "status": "failed",
+    "exact_attr": null,
+    "issues": [
+      {
+        "code": "NoCorrespondence",
+        "severity": "error",
+        "ref": null,
+        "detail": "xn: incidences [((('b', 'ds'), ()), 1), ((('ds',), ()), 1), ((('g',), ()), 1)] drawn as [((('b',), ()), 1), ((('ds',), ()), 2), ((('g',), ()), 1)]; vin expected at ['xn.g', 'xp.g'], drawn at ['xp.g']; vout expected at ['xn.ds', 'xp.ds'], drawn at ['xp.ds']"
+      }
+    ],
+    "policy": "existing graph electrical equivalence, including permitted terminal symmetries"
+  },
+  "pin_fidelity": {
+    "status": "failed",
+    "pins_status": "failed",
+    "attributes_status": "passed",
+    "policy": "named device identities; every ordered pin role and complete canonical electrical attributes; no terminal permutation",
+    "devices_compared": 2,
+    "pins_compared": 8,
+    "issues": [
+      {
+        "code": "OrderedPinMismatch",
+        "severity": "error",
+        "ref": "XN",
+        "field": "pins.d",
+        "expected": "vout",
+        "actual": "_u2",
+        "detail": "XN.pins.d: expected 'vout', actual '_u2'"
+      },
+      {
+        "code": "OrderedPinMismatch",
+        "severity": "error",
+        "ref": "XN",
+        "field": "pins.g",
+        "expected": "vin",
+        "actual": "_u1",
+        "detail": "XN.pins.g: expected 'vin', actual '_u1'"
+      },
+      {
+        "code": "OrderedPinMismatch",
+        "severity": "error",
+        "ref": "XN",
+        "field": "pins.s",
+        "expected": "vss",
+        "actual": "_u3",
+        "detail": "XN.pins.s: expected 'vss', actual '_u3'"
+      }
+    ]
+  },
+  "ports": {
+    "status": "passed",
+    "expected": [
+      "vin",
+      "vout",
+      "vdd",
+      "vss"
+    ],
+    "actual": [
+      "vin",
+      "vout",
+      "vdd",
+      "vss"
+    ],
+    "policy": "actual native header, ordered; no sidecar port substitution"
+  },
+  "inferred_native_boundary": {
+    "status": "not_applicable",
+    "policy": "strict source interface applies"
+  },
+  "simulation": {
+    "status": "not_simulatable",
+    "supported": false,
+    "blockers": [
+      "explicit_models_and_testbench_required"
+    ],
+    "analyses": [],
+    "pdk_signoff": false
+  },
+  "claim": "Saved-drawing electrical consistency under the recorded bench; no PDK/Virtuoso signoff"
+}

@@ -1,0 +1,316 @@
+{
+  "format": "n2s_explicit_hierarchy_v1",
+  "root": "top",
+  "source_stats": {
+    "root_cell": "cdb_lfa_non_overlapping_clock_generator",
+    "definition_count": 5,
+    "instance_count": 10,
+    "max_instance_depth": 1,
+    "ordered_ports": [],
+    "global_nets": [
+      "0"
+    ],
+    "instances_per_definition": {
+      "INV1x": 2,
+      "INV_L2x": 4,
+      "NAND": 2,
+      "NOR": 2
+    },
+    "flat_device_count": 28
+  },
+  "pages": [
+    {
+      "key": "top",
+      "path": [],
+      "cell": "cdb_lfa_non_overlapping_clock_generator",
+      "ordered_ports": [],
+      "port_map": {},
+      "raw_overrides": {},
+      "effective_params": {},
+      "child_pages": {
+        "I36": "cell_de7924c46538bcdad9f2",
+        "I1": "cell_478fef442344244af9d4",
+        "I37": "cell_d44216b2c5ea3734f1aa",
+        "I43": "cell_ac6ad6c0411e31548ad8",
+        "I39": "cell_3102f7b24d90309076ce",
+        "I40": "cell_8f58d239e9c0f4624b8f",
+        "I41": "cell_4c048eb53cb73d6bd663",
+        "I38": "cell_1aa4c7aeffb794dd5428",
+        "I44": "cell_2f4ad1f37283bfa46711",
+        "I45": "cell_da0c1150bb5bbb1dcae3"
+      },
+      "verified": true,
+      "visible_full": null,
+      "routing": null,
+      "wire_cleanup": null
+    },
+    {
+      "key": "cell_de7924c46538bcdad9f2",
+      "path": [
+        "I36"
+      ],
+      "cell": "NOR",
+      "ordered_ports": [
+        "GND",
+        "VDD",
+        "VIN1",
+        "VIN2",
+        "VOUT"
+      ],
+      "port_map": {
+        "GND": "GND",
+        "VDD": "VDD",
+        "VIN1": "net06",
+        "VIN2": "CLK",
+        "VOUT": "A"
+      },
+      "raw_overrides": {},
+      "effective_params": {},
+      "child_pages": {},
+      "verified": true,
+      "visible_full": true,
+      "routing": null,
+      "wire_cleanup": null
+    },
+    {
+      "key": "cell_478fef442344244af9d4",
+      "path": [
+        "I1"
+      ],
+      "cell": "NOR",
+      "ordered_ports": [
+        "GND",
+        "VDD",
+        "VIN1",
+        "VIN2",
+        "VOUT"
+      ],
+      "port_map": {
+        "GND": "GND",
+        "VDD": "VDD",
+        "VIN1": "net011",
+        "VIN2": "net010",
+        "VOUT": "B"
+      },
+      "raw_overrides": {},
+      "effective_params": {},
+      "child_pages": {},
+      "verified": true,
+      "visible_full": true,
+      "routing": null,
+      "wire_cleanup": null
+    },
+    {
+      "key": "cell_d44216b2c5ea3734f1aa",
+      "path": [
+        "I37"
+      ],
+      "cell": "INV1x",
+      "ordered_ports": [
+        "GND",
+        "VDD",
+        "VIN",
+        "VOUT"
+      ],
+      "port_map": {
+        "GND": "GND",
+        "VDD": "VDD",
+        "VIN": "CLK",
+        "VOUT": "net010"
+      },
+      "raw_overrides": {},
+      "effective_params": {},
+      "child_pages": {},
+      "verified": true,
+      "visible_full": true,
+      "routing": null,
+      "wire_cleanup": null
+    },
+    {
+      "key": "cell_ac6ad6c0411e31548ad8",
+      "path": [
+        "I43"
+      ],
+      "cell": "INV1x",
+      "ordered_ports": [
+        "GND",
+        "VDD",
+        "VIN",
+        "VOUT"
+      ],
+      "port_map": {
+        "GND": "GND",
+        "VDD": "VDD",
+        "VIN": "net010",
+        "VOUT": "net012"
+      },
+      "raw_overrides": {},
+      "effective_params": {},
+      "child_pages": {},
+      "verified": true,
+      "visible_full": true,
+      "routing": null,
+      "wire_cleanup": null
+    },
+    {
+      "key": "cell_3102f7b24d90309076ce",
+      "path": [
+        "I39"
+      ],
+      "cell": "INV_L2x",
+      "ordered_ports": [
+        "GND",
+        "VDD",
+        "VIN",
+        "VOUT"
+      ],
+      "port_map": {
+        "GND": "GND",
+        "VDD": "VDD",
+        "VIN": "net09",
+        "VOUT": "net011"
+      },
+      "raw_overrides": {},
+      "effective_params": {},
+      "child_pages": {},
+      "verified": true,
+      "visible_full": true,
+      "routing": null,
+      "wire_cleanup": null
+    },
+    {
+      "key": "cell_8f58d239e9c0f4624b8f",
+      "path": [
+        "I40"
+      ],
+      "cell": "INV_L2x",
+      "ordered_ports": [
+        "GND",
+        "VDD",
+        "VIN",
+        "VOUT"
+      ],
+      "port_map": {
+        "GND": "GND",
+        "VDD": "VDD",
+        "VIN": "B",
+        "VOUT": "net08"
+      },
+      "raw_overrides": {},
+      "effective_params": {},
+      "child_pages": {},
+      "verified": true,
+      "visible_full": true,
+      "routing": null,
+      "wire_cleanup": null
+    },
+    {
+      "key": "cell_4c048eb53cb73d6bd663",
+      "path": [
+        "I41"
+      ],
+      "cell": "INV_L2x",
+      "ordered_ports": [
+        "GND",
+        "VDD",
+        "VIN",
+        "VOUT"
+      ],
+      "port_map": {
+        "GND": "GND",
+        "VDD": "VDD",
+        "VIN": "net08",
+        "VOUT": "net06"
+      },
+      "raw_overrides": {},
+      "effective_params": {},
+      "child_pages": {},
+      "verified": true,
+      "visible_full": true,
+      "routing": null,
+      "wire_cleanup": null
+    },
+    {
+      "key": "cell_1aa4c7aeffb794dd5428",
+      "path": [
+        "I38"
+      ],
+      "cell": "INV_L2x",
+      "ordered_ports": [
+        "GND",
+        "VDD",
+        "VIN",
+        "VOUT"
+      ],
+      "port_map": {
+        "GND": "GND",
+        "VDD": "VDD",
+        "VIN": "A",
+        "VOUT": "net09"
+      },
+      "raw_overrides": {},
+      "effective_params": {},
+      "child_pages": {},
+      "verified": true,
+      "visible_full": true,
+      "routing": null,
+      "wire_cleanup": null
+    },
+    {
+      "key": "cell_2f4ad1f37283bfa46711",
+      "path": [
+        "I44"
+      ],
+      "cell": "NAND",
+      "ordered_ports": [
+        "GND",
+        "VDD",
+        "VIN1",
+        "VIN2",
+        "VOUT"
+      ],
+      "port_map": {
+        "GND": "GND",
+        "VDD": "VDD",
+        "VIN1": "D",
+        "VIN2": "net010",
+        "VOUT": "C"
+      },
+      "raw_overrides": {},
+      "effective_params": {},
+      "child_pages": {},
+      "verified": true,
+      "visible_full": true,
+      "routing": null,
+      "wire_cleanup": null
+    },
+    {
+      "key": "cell_da0c1150bb5bbb1dcae3",
+      "path": [
+        "I45"
+      ],
+      "cell": "NAND",
+      "ordered_ports": [
+        "GND",
+        "VDD",
+        "VIN1",
+        "VIN2",
+        "VOUT"
+      ],
+      "port_map": {
+        "GND": "GND",
+        "VDD": "VDD",
+        "VIN1": "C",
+        "VIN2": "net012",
+        "VOUT": "D"
+      },
+      "raw_overrides": {},
+      "effective_params": {},
+      "child_pages": {},
+      "verified": true,
+      "visible_full": true,
+      "routing": null,
+      "wire_cleanup": null
+    }
+  ]
+}

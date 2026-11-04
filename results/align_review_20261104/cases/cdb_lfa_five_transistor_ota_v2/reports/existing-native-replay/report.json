@@ -1,0 +1,134 @@
+{
+  "schema": "n2s.native-review.v1",
+  "source": {
+    "name": "cdb_lfa_five_transistor_ota_v2",
+    "top": "cdb_lfa_five_transistor_ota_v2",
+    "devices": 11,
+    "deck": "/workspace/n2s-cloud/round7/continuation/align55-review-01/fresh-current-source-replay-05/cdb_lfa_five_transistor_ota_v2/existing-native/source_dut.sp",
+    "provenance": "caller_supplied_audited_DUT_text",
+    "parser_context": {
+      "dialect": "spice",
+      "ground_aliases": true
+    },
+    "parser_context_sha256": "4a1b51adf014976d5f7281fc86b196ac628c9915f501c4fa63d8a5213c53dca9",
+    "source_parse_policy": {
+      "policy_version": "original_source_ground_v1",
+      "source_sha256": "484ae2f3aaabf94f5291a758cc68445c14ee06c14ca9a6408208dd4627afee13",
+      "authority": "original_source_language_or_declarations_not_parenthesized_instances",
+      "original_language": "spice_or_derived_spice",
+      "parser_kwargs": {
+        "dialect": "spice",
+        "ground_aliases": true
+      }
+    },
+    "source_parse_policy_sha256": "012230e5a74f5a1c3bd6a176c8ecf5ef87b77e46ef064fdf4196696d2af879c3"
+  },
+  "drawing": {
+    "status": "not_requested"
+  },
+  "native": {
+    "status": "passed",
+    "supported": true,
+    "blockers": [],
+    "bundle": "/workspace/n2s-cloud/round7/continuation/align55-review-01/cdb_lfa_five_transistor_ota_v2/native/bundle",
+    "netlist": "/workspace/n2s-cloud/round7/continuation/align55-review-01/fresh-current-source-replay-05/cdb_lfa_five_transistor_ota_v2/existing-native/xschem_actual.sp",
+    "provenance": "actual_xschem_netlister_from_saved_native_files",
+    "parser_context": {
+      "ground_aliases": false
+    },
+    "name_map": {
+      "fmt": "xschem",
+      "inst": {
+        "c1": "c1",
+        "i5": "i5",
+        "m0": "m0",
+        "m1": "m1",
+        "m2": "m2",
+        "m3": "m3",
+        "m4": "m4",
+        "m5": "m5",
+        "v0": "v0",
+        "v1": "v1",
+        "v2": "v2"
+      },
+      "net": {
+        "0": "0",
+        "net10": "net10",
+        "net15": "net15",
+        "net17": "net17",
+        "net2": "net2",
+        "net8": "net8",
+        "vdd": "vdd",
+        "vout": "vout"
+      }
+    }
+  },
+  "native_artifact": {
+    "status": "failed",
+    "issues": [
+      "ValueError: NativeElementBodyInCode:n2s_testbench: unsupported context .INCLUDE /project/design-kits/OpenSource_PDKs/ASAP_7nm/asap7PDK_r1p3/models/hspice/7nm_TT_160803.pm"
+    ]
+  },
+  "structure": {
+    "status": "failed",
+    "exact_attr": true,
+    "policy": "legacy_graph AND named ordered pin/complete attribute fidelity",
+    "issues": [
+      "ValueError: NativeElementBodyInCode:n2s_testbench: unsupported context .INCLUDE /project/design-kits/OpenSource_PDKs/ASAP_7nm/asap7PDK_r1p3/models/hspice/7nm_TT_160803.pm"
+    ]
+  },
+  "name_bound": {
+    "ok": true,
+    "issues": [],
+    "n_devices": 11,
+    "unresolved_params": 18,
+    "n_named_in_xschem": 11,
+    "status": "passed"
+  },
+  "legacy_graph": {
+    "status": "passed",
+    "exact_attr": true,
+    "issues": [],
+    "policy": "existing graph electrical equivalence, including permitted terminal symmetries"
+  },
+  "pin_fidelity": {
+    "status": "passed",
+    "pins_status": "passed",
+    "attributes_status": "passed",
+    "policy": "named device identities; every ordered pin role and complete canonical electrical attributes; no terminal permutation",
+    "devices_compared": 11,
+    "pins_compared": 34,
+    "issues": []
+  },
+  "ports": {
+    "status": "not_declared",
+    "expected": null,
+    "actual": [
+      "vout"
+    ],
+    "policy": "source whole deck has no declared formal interface; N/A, not a pass"
+  },
+  "inferred_native_boundary": {
+    "status": "passed",
+    "expected": [
+      "vout"
+    ],
+    "actual": [
+      "vout"
+    ],
+    "unknown_source_nets": [],
+    "drawing": "/workspace/n2s-cloud/round7/continuation/align55-review-01/cdb_lfa_five_transistor_ota_v2/schematic.drawio",
+    "provenance": "actual_saved_drawio_read_in_this_call",
+    "policy": "actual typed-terminal export boundary and order; every terminal names a source-existing net"
+  },
+  "simulation": {
+    "status": "not_simulatable",
+    "supported": false,
+    "blockers": [
+      "explicit_models_and_testbench_required"
+    ],
+    "analyses": [],
+    "pdk_signoff": false
+  },
+  "claim": "Saved-drawing electrical consistency under the recorded bench; no PDK/Virtuoso signoff"
+}

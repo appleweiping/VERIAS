@@ -1,0 +1,89 @@
+
+Circuit 1 cell resistor and Circuit 2 cell resistor are black boxes.
+Warning: Equate pins:  cell resistor is a placeholder, treated as a black box.
+Warning: Equate pins:  cell resistor is a placeholder, treated as a black box.
+
+Subcircuit pins:
+Circuit 1: resistor                        |Circuit 2: resistor                        
+-------------------------------------------|-------------------------------------------
+1                                          |1                                          
+2                                          |2                                          
+3                                          |3                                          
+---------------------------------------------------------------------------------------
+Cell pin lists are equivalent.
+Device classes resistor and resistor are equivalent.
+
+Circuit 1 cell mimcap and Circuit 2 cell mimcap are black boxes.
+Warning: Equate pins:  cell mimcap is a placeholder, treated as a black box.
+Warning: Equate pins:  cell mimcap is a placeholder, treated as a black box.
+
+Subcircuit pins:
+Circuit 1: mimcap                          |Circuit 2: mimcap                          
+-------------------------------------------|-------------------------------------------
+1                                          |1                                          
+2                                          |2                                          
+3                                          |3                                          
+---------------------------------------------------------------------------------------
+Cell pin lists are equivalent.
+Device classes mimcap and mimcap are equivalent.
+
+Circuit 1 cell nmos and Circuit 2 cell nmos are black boxes.
+Warning: Equate pins:  cell nmos is a placeholder, treated as a black box.
+Warning: Equate pins:  cell nmos is a placeholder, treated as a black box.
+
+Subcircuit pins:
+Circuit 1: nmos                            |Circuit 2: nmos                            
+-------------------------------------------|-------------------------------------------
+1                                          |1                                          
+2                                          |2                                          
+3                                          |3                                          
+4                                          |4                                          
+---------------------------------------------------------------------------------------
+Cell pin lists are equivalent.
+Device classes nmos and nmos are equivalent.
+
+Circuit 1 cell ind and Circuit 2 cell ind are black boxes.
+Warning: Equate pins:  cell ind is a placeholder, treated as a black box.
+Warning: Equate pins:  cell ind is a placeholder, treated as a black box.
+
+Subcircuit pins:
+Circuit 1: ind                             |Circuit 2: ind                             
+-------------------------------------------|-------------------------------------------
+1                                          |1                                          
+2                                          |2                                          
+3                                          |3                                          
+---------------------------------------------------------------------------------------
+Cell pin lists are equivalent.
+Device classes ind and ind are equivalent.
+
+Subcircuit summary:
+Circuit 1: LNA_QM                          |Circuit 2: extracted                       
+-------------------------------------------|-------------------------------------------
+resistor (16)                              |resistor (16)                              
+mimcap (7)                                 |mimcap (7)                                 
+nmos (7->4)                                |nmos (7->4)                                
+ind (3)                                    |ind (3)                                    
+Number of devices: 30                      |Number of devices: 30                      
+Number of nets: 25                         |Number of nets: 25                         
+---------------------------------------------------------------------------------------
+Resolving symmetries by property value.
+Resolving symmetries by pin name.
+Netlists match with 1 symmetry.
+
+Subcircuit pins:
+Circuit 1: LNA_QM                          |Circuit 2: extracted                       
+-------------------------------------------|-------------------------------------------
+vss                                        |vss                                        
+sf_bias                                    |sf_bias                                    
+vdd                                        |vdd                                        
+vmain                                      |vmain                                      
+vaux                                       |vaux                                       
+in                                         |in                                         
+voutn                                      |voutn                                      
+voutp                                      |voutp                                      
+---------------------------------------------------------------------------------------
+Cell pin lists are equivalent.
+Device classes LNA_QM and extracted are equivalent.
+
+Final result: Circuits match uniquely.
+.

@@ -1,0 +1,33 @@
+
+Subcircuit summary:
+Circuit 1: CCP_NMOS                        |Circuit 2: extracted                       
+-------------------------------------------|-------------------------------------------
+NMOS (2)                                   |nmos (2)                                   
+Number of devices: 2                       |Number of devices: 2                       
+Number of nets: 8 **Mismatch**             |Number of nets: 4 **Mismatch**             
+---------------------------------------------------------------------------------------
+NET mismatches: Class fragments follow (with fanout counts):
+Circuit 1: CCP_NMOS                        |Circuit 2: extracted                       
+
+---------------------------------------------------------------------------------------
+Net: (DA                                   |(no matching net)                          
+  NMOS/(drain|source) = 1                  |                                           
+                                           |                                           
+Net: SA                                    |(no matching net)                          
+  NMOS/(drain|source) = 1                  |                                           
+                                           |                                           
+Net: (DB                                   |(no matching net)                          
+  NMOS/(drain|source) = 1                  |                                           
+                                           |                                           
+Net: SB                                    |(no matching net)                          
+  NMOS/(drain|source) = 1                  |                                           
+---------------------------------------------------------------------------------------
+Netlists do not match.
+
+Subcircuit pins:
+Circuit 1: CCP_NMOS                        |Circuit 2: extracted                       
+-------------------------------------------|-------------------------------------------
+Cell pin lists are equivalent.
+Device classes CCP_NMOS and extracted are equivalent.
+
+Final result: Netlists do not match.

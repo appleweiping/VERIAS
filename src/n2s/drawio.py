@@ -101,14 +101,17 @@ def _label_style(inst: Inst):
                    "verticalLabelPosition=middle;verticalAlign=middle;spacing=2;"
         if n.endswith("_v") or n in ("vsrc", "isrc", "vcvs", "vccs", "cccs", "ccvs"):
             return "labelPosition=right;align=left;verticalLabelPosition=middle;verticalAlign=middle;spacing=2;"
+        if inst.flipV and n.startswith("sw_"):    # round 7 (flag scladder): mirrored line switch, text below
+            return "labelPosition=center;align=center;verticalLabelPosition=bottom;verticalAlign=top;spacing=2;"
         return "labelPosition=center;align=center;verticalLabelPosition=top;verticalAlign=bottom;spacing=2;"
     if inst.role == "vdd":
         return "labelPosition=center;align=center;verticalLabelPosition=top;verticalAlign=bottom;spacing=-6;"
     if inst.role == "gnd":
         return "labelPosition=center;align=center;verticalLabelPosition=bottom;verticalAlign=top;spacing=0;"
     if inst.role == "port":
+        sp = 8 if inst.sym.name in ("port_up", "port_down") else 2     # round 6: vertical pins (realize._label_box)
         return ("labelPosition=right;align=left;" if inst.flipH else "labelPosition=left;align=right;") + \
-               "verticalLabelPosition=middle;verticalAlign=middle;spacing=2;"
+               f"verticalLabelPosition=middle;verticalAlign=middle;spacing={sp};"
     return ""
 
 
@@ -168,7 +171,7 @@ def _to_drawio_r2(sch: Schematic, page_name: str | None = None) -> str:
             style += "fontSize=12;"
         val = escape(inst.label or "")
         off = ""
-        if inst.role == "device" and sym.name in ("nmos4", "pmos4"):
+        if inst.role == "device" and sym.name in ("nmos4", "pmos4", "nmos_sw4", "pmos_sw4"):
             from .realize import LABEL_DY_4T
             off = f'<mxPoint x="0" y="{LABEL_DY_4T}" as="offset"/>'
         cells.append(f'<mxCell id="{escape(inst.id)}" value="{val}" style="{style}" vertex="1" parent="1">'
@@ -251,6 +254,10 @@ def _device_label(inst: Inst) -> tuple:
     a = inst.attrs or {}
     if not lines or any("%" in ln for ln in lines) or any("%" in str(v) for v in a.values()):
         return _html_lines(lines), False
+    if any(ch in str(v) for v in a.values() for ch in "<>&"):
+        # round 5: a placeholder value is substituted into the HTML label unescaped, so a bus-indexed name such as
+        # 'xm44<1>' would lose '<1>' as a tag; such labels are written literally (escaped)
+        return _html_lines(lines), False
 
     def ph(key):
         nm = attr_name(key)
@@ -316,6 +323,8 @@ def _label_style_r3(inst: Inst, n_lines: int) -> str:
             side = "labelPosition=left;align=right;" if inst.flipH else "labelPosition=right;align=left;"
         elif cls == "vert":
             side = "labelPosition=right;align=left;"
+        elif inst.flipV and inst.sym.name.startswith("sw_"):   # round 7 (flag scladder): text below a mirrored
+            return "labelPosition=center;align=center;verticalLabelPosition=bottom;verticalAlign=top;spacing=2;"
         else:
             return "labelPosition=center;align=center;verticalLabelPosition=top;verticalAlign=bottom;spacing=2;"
         if n_lines > 1:
@@ -326,8 +335,9 @@ def _label_style_r3(inst: Inst, n_lines: int) -> str:
     if inst.role in ("gnd", "vneg", "body"):
         return "labelPosition=center;align=center;verticalLabelPosition=bottom;verticalAlign=top;spacing=0;"
     if inst.role == "port":
+        sp = 8 if inst.sym.name in ("port_up", "port_down") else 2     # round 6: vertical pins (realize._label_box)
         return ("labelPosition=right;align=left;" if inst.flipH else "labelPosition=left;align=right;") + \
-               "verticalLabelPosition=middle;verticalAlign=middle;spacing=2;"
+               f"verticalLabelPosition=middle;verticalAlign=middle;spacing={sp};"
     return ""
 
 
@@ -401,11 +411,12 @@ def _to_drawio_object(sch: Schematic, page_name: str | None = None) -> str:
         gx, gy = _n(inst.x - ox), _n(inst.y - oy)
         if inst.role == "netlabel":
             px, py = inst.pin_xy("t")
-            align = "right" if inst.flipH else "left"
-            valign = "top" if inst.flipV else "bottom"
+            # Use the actual pin for both its exact attachment and text side. Read-back labels may carry the
+            # anchor in a custom symbol rather than flip flags; retain fractional non-corner attachments too.
             fx = (px - inst.x) / sym.w if sym.w else (1 if inst.flipH else 0)
             fy = (py - inst.y) / sym.h if sym.h else (0 if inst.flipV else 1)
-            # Preserve custom non-corner attachments too; ordinary corner bytes stay unchanged.
+            align = "right" if fx > 0.5 else "left"
+            valign = "top" if fy < 0.5 else "bottom"
             point_x = _n(fx) if fx in (0, 1) else str(fx)
             point_y = _n(fy) if fy in (0, 1) else str(fy)
             style = (f"text;html=0;n2s=netlabel;align={align};verticalAlign={valign};fontSize=11;spacing=0;"
@@ -449,7 +460,7 @@ def _to_drawio_object(sch: Schematic, page_name: str | None = None) -> str:
             style += "flipV=1;"
         style += "fontSize=11;" if inst.role in ("vdd", "gnd", "vneg", "body") else "fontSize=12;"
         off = ""
-        if inst.role == "device" and sym.name in ("nmos4", "pmos4"):
+        if inst.role == "device" and sym.name in ("nmos4", "pmos4", "nmos_sw4", "pmos_sw4"):
             from .realize import LABEL_DY_4T
             off = f'<mxPoint x="0" y="{LABEL_DY_4T}" as="offset"/>'
         if planned_label is not None:
@@ -622,7 +633,8 @@ def _symbol_from_style(sd: dict, w, h):
         if lib is not None and abs(lib.w - w) < 0.5 and abs(lib.h - h) < 0.5 and set(lib.pins) == set(pins) and \
                 all(abs(lib.pins[r][0] - pins[r][0]) < 0.6 and abs(lib.pins[r][1] - pins[r][1]) < 0.6 for r in pins):
             return lib
-        return Symbol(name or "stencil", w, h, pins, [])
+        from .symbols import prims_from_stencil      # round 5: custom symbols (boxes, glyphs) keep their drawing
+        return Symbol(name or "stencil", w, h, pins, prims_from_stencil(xml, w, h))
     if shp in BUILTIN_MAP:
         base = LIB[BUILTIN_MAP[shp]]
         sx, sy = w / base.w, h / base.h

@@ -1,0 +1,171 @@
+{
+ "cell": "ex_telescopic_ota",
+ "dialect": "spice",
+ "globals": [],
+ "ir_name": "ex_telescopic_ota",
+ "labels": [
+  "0",
+  "id",
+  "net10",
+  "vbiasn",
+  "vbiasp1",
+  "vbiasp2",
+  "vdd",
+  "vinn",
+  "vinp",
+  "voutn",
+  "voutp"
+ ],
+ "n2s_xschem": 1,
+ "name_map": {
+  "fmt": "xschem",
+  "inst": {
+   "m1": "m1",
+   "m10": "m10",
+   "m2": "m2",
+   "m3": "m3",
+   "m4": "m4",
+   "m5": "m5",
+   "m6": "m6",
+   "m7": "m7",
+   "m8": "m8",
+   "m9": "m9"
+  },
+  "net": {
+   "0": "0",
+   "id": "id",
+   "net012": "net012",
+   "net014": "net014",
+   "net06": "net06",
+   "net10": "net10",
+   "net8": "net8",
+   "vbiasn": "vbiasn",
+   "vbiasp1": "vbiasp1",
+   "vbiasp2": "vbiasp2",
+   "vdd": "vdd",
+   "vinn": "vinn",
+   "vinp": "vinp",
+   "voutn": "voutn",
+   "voutp": "voutp"
+  }
+ },
+ "pdk": null,
+ "pins": {
+  "m1": {
+   "b": "0",
+   "d": "id",
+   "g": "id",
+   "s": "0"
+  },
+  "m10": {
+   "b": "vdd",
+   "d": "net012",
+   "g": "vbiasp2",
+   "s": "vdd"
+  },
+  "m2": {
+   "b": "0",
+   "d": "net10",
+   "g": "id",
+   "s": "0"
+  },
+  "m3": {
+   "b": "0",
+   "d": "net8",
+   "g": "vinp",
+   "s": "net10"
+  },
+  "m4": {
+   "b": "0",
+   "d": "net014",
+   "g": "vinn",
+   "s": "net10"
+  },
+  "m5": {
+   "b": "0",
+   "d": "voutn",
+   "g": "vbiasn",
+   "s": "net8"
+  },
+  "m6": {
+   "b": "0",
+   "d": "voutp",
+   "g": "vbiasn",
+   "s": "net014"
+  },
+  "m7": {
+   "b": "vdd",
+   "d": "voutn",
+   "g": "vbiasp1",
+   "s": "net06"
+  },
+  "m8": {
+   "b": "vdd",
+   "d": "voutp",
+   "g": "vbiasp1",
+   "s": "net012"
+  },
+  "m9": {
+   "b": "vdd",
+   "d": "net06",
+   "g": "vbiasp2",
+   "s": "vdd"
+  }
+ },
+ "ports": [
+  {
+   "dir": null,
+   "name": "vbiasn"
+  },
+  {
+   "dir": null,
+   "name": "vbiasp1"
+  },
+  {
+   "dir": null,
+   "name": "vbiasp2"
+  },
+  {
+   "dir": null,
+   "name": "vinn"
+  },
+  {
+   "dir": null,
+   "name": "vinp"
+  },
+  {
+   "dir": null,
+   "name": "voutn"
+  },
+  {
+   "dir": null,
+   "name": "voutp"
+  },
+  {
+   "dir": null,
+   "name": "id"
+  },
+  {
+   "dir": null,
+   "name": "vdd"
+  },
+  {
+   "dir": null,
+   "name": "0"
+  }
+ ],
+ "source_sha256": null,
+ "symbols": {
+  "bulk_labels": 10,
+  "devices": 10,
+  "format_override": 10,
+  "generated": 0,
+  "generated_list": [],
+  "missing_devices": [],
+  "pdk": 0,
+  "pdk_used": null,
+  "stock": 10,
+  "undrawn": [],
+  "unplaced": []
+ }
+}

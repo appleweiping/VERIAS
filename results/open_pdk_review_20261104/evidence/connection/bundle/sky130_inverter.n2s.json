@@ -1,0 +1,74 @@
+{
+ "cell": "sky130_inverter",
+ "dialect": "spice",
+ "globals": [],
+ "ir_name": "sky130_inverter",
+ "labels": [
+  "vdd",
+  "vin",
+  "vout",
+  "vss"
+ ],
+ "n2s_xschem": 1,
+ "name_map": {
+  "fmt": "xschem",
+  "inst": {
+   "XN": "XN",
+   "XP": "XP"
+  },
+  "net": {
+   "_u1": "_u1",
+   "vdd": "vdd",
+   "vin": "vin",
+   "vout": "vout",
+   "vss": "vss"
+  }
+ },
+ "pdk": "sky130A",
+ "pins": {
+  "XN": {
+   "b": "vss",
+   "d": "vout",
+   "g": "_u1",
+   "s": "vss"
+  },
+  "XP": {
+   "b": "vdd",
+   "d": "vout",
+   "g": "vin",
+   "s": "vdd"
+  }
+ },
+ "ports": [
+  {
+   "dir": null,
+   "name": "vin"
+  },
+  {
+   "dir": null,
+   "name": "vout"
+  },
+  {
+   "dir": null,
+   "name": "vdd"
+  },
+  {
+   "dir": null,
+   "name": "vss"
+  }
+ ],
+ "source_sha256": null,
+ "symbols": {
+  "bulk_labels": 2,
+  "devices": 2,
+  "format_override": 0,
+  "generated": 0,
+  "generated_list": [],
+  "missing_devices": [],
+  "pdk": 2,
+  "pdk_used": "sky130A",
+  "stock": 0,
+  "undrawn": [],
+  "unplaced": []
+ }
+}

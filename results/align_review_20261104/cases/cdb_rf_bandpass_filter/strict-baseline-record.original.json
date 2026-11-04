@@ -1,0 +1,69 @@
+{
+  "id": "cdb_rf_bandpass_filter",
+  "source_preparation": {
+    "schema": 1,
+    "id": "cdb_rf_bandpass_filter",
+    "source_file": "BPF6_10G_2BITS.sp",
+    "top": null,
+    "scope": "whole_deck",
+    "reference_image": "Schematic.jpg",
+    "reference_page": 1,
+    "auxiliary_images": [],
+    "official_match_status": "unreviewed",
+    "official_match_notes": [],
+    "source_path": "/workspace/Netlist2Schematic/data/align_pairs/cdb_rf_bandpass_filter/BPF6_10G_2BITS.sp",
+    "source_sha256": "aecd29d38185ad9117d670747e2288f381f4d5989d2c0e8baa10e0e8764212ae",
+    "source_relative_path": "cdb_rf_bandpass_filter/BPF6_10G_2BITS.sp",
+    "normalized_path": "/workspace/n2s-cloud/round7/strict-input-preparation-55-final/cdb_rf_bandpass_filter.sp",
+    "trace_path": "/workspace/n2s-cloud/round7/strict-input-preparation-55-final/cdb_rf_bandpass_filter.trace.json",
+    "registry": "align_bare_mos_4pin_v1",
+    "input_status": "blocked",
+    "blocked_reason": "23 problem(s) flattening cdb_rf_bandpass_filter:\n  /workspace/n2s-cloud/round7/strict-input-preparation-55-final/cdb_rf_bandpass_filter.sp:75: xc4: subckt 'moscap' is not defined (flatten; allow_blackbox=True keeps it as a black box)\n  /workspace/n2s-cloud/round7/strict-input-preparation-55-final/cdb_rf_bandpass_filter.sp:76: xc0: subckt 'moscap' is not defined (flatten; allow_blackbox=True keeps it as a black box)\n  /workspace/n2s-cloud/round7/strict-input-preparation-55-final/cdb_rf_bandpass_filter.sp:27: xi5/xc3: subckt 'mimcap' is not defined (flatten; allow_blackbox=True keeps it as a black box)\n  /workspace/n2s-cloud/round7/strict-input-preparation-55-final/cdb_rf_bandpass_filter.sp:28: xi5/xc2: subckt 'mimcap' is not defined (flatten; allow_blackbox=True keeps it as a black box)\n  /workspace/n2s-cloud/round7/strict-input-preparation-55-final/cdb_rf_bandpass_filter.sp:29: xi5/xc1: subckt 'mimcap' is not defined (flatten; allow_blackbox=True keeps it as a black box)\n  /workspace/n2s-cloud/round7/strict-input-preparation-55-final/cdb_rf_bandpass_filter.sp:30: xi5/xc0: subckt 'mimcap' is not defined (flatten; allow_blackbox=True keeps it as a black box)\n  /workspace/n2s-cloud/round7/strict-input-preparation-55-final/cdb_rf_bandpass_filter.sp:16: xi5/xi16/xr4: subckt 'resistor' is not defined (flatten; allow_blackbox=True keeps it as a black box)\n  /workspace/n2s-cloud/round7/strict-input-preparation-55-final/cdb_rf_bandpass_filter.sp:17: xi5/xi16/xr2: subckt 'resistor' is not defined (flatten; allow_blackbox=True keeps it as a black box)\n  /workspace/n2s-cloud/round7/strict-input-preparation-55-final/cdb_rf_bandpass_filter.sp:18: xi5/xi16/xr1: subckt 'resistor' is not defined (flatten; allow_blackbox=True keeps it as a black box)\n  /workspace/n2s-cloud/round7/strict-input-preparation-55-final/cdb_rf_bandpass_filter.sp:19: xi5/xi16/xr0: subckt 'resistor' is not defined (flatten; allow_blackbox=True keeps it as a black box)\n  /workspace/n2s-cloud/round7/strict-input-preparation-55-final/cdb_rf_bandpass_filter.sp:16: xi5/xi17/xr4: subckt 'resistor' is not defined (flatten; allow_blackbox=True keeps it as a black box)\n  /workspace/n2s-cloud/round7/strict-input-preparation-55-final/cdb_rf_bandpass_filter.sp:17: xi5/xi17/xr2: subckt 'resistor' is not defined (flatten; allow_blackbox=True keeps it as a black box)\n  /workspace/n2s-cloud/round7/strict-input-preparation-55-final/cdb_rf_bandpass_filter.sp:18: xi5/xi17/xr1: subckt 'resistor' is not defined (flatten; allow_blackbox=True keeps it as a black box)\n  /workspace/n2s-cloud/round7/strict-input-preparation-55-final/cdb_rf_bandpass_filter.sp:19: xi5/xi17/xr0: subckt 'resistor' is not defined (flatten; allow_blackbox=True keeps it as a black box)\n  /workspace/n2s-cloud/round7/strict-input-preparation-55-final/cdb_rf_bandpass_filter.sp:16: xi5/xi18/xr4: subckt 'resistor' is not defined (flatten; allow_blackbox=True keeps it as a black box)\n  /workspace/n2s-cloud/round7/strict-input-preparation-55-final/cdb_rf_bandpass_filter.sp:17: xi5/xi18/xr2: subckt 'resistor' is not defined (flatten; allow_blackbox=True keeps it as a black box)\n  /workspace/n2s-cloud/round7/strict-input-preparation-55-final/cdb_rf_bandpass_filter.sp:18: xi5/xi18/xr1: subckt 'resistor' is not defined (flatten; allow_blackbox=True keeps it as a black box)\n  /workspace/n2s-cloud/round7/strict-input-preparation-55-final/cdb_rf_bandpass_filter.sp:19: xi5/xi18/xr0: subckt 'resistor' is not defined (flatten; allow_blackbox=True keeps it as a black box)\n  /workspace/n2s-cloud/round7/strict-input-preparation-55-final/cdb_rf_bandpass_filter.sp:16: xi5/xi19/xr4: subckt 'resistor' is not defined (flatten; allow_blackbox=True keeps it as a black box)\n  /workspace/n2s-cloud/round7/strict-input-preparation-55-final/cdb_rf_bandpass_filter.sp:17: xi5/xi19/xr2: subckt 'resistor' is not defined (flatten; allow_blackbox=True keeps it as a black box)\n  /workspace/n2s-cloud/round7/strict-input-preparation-55-final/cdb_rf_bandpass_filter.sp:18: xi5/xi19/xr1: subckt 'resistor' is not defined (flatten; allow_blackbox=True keeps it as a black box)\n  /workspace/n2s-cloud/round7/strict-input-preparation-55-final/cdb_rf_bandpass_filter.sp:19: xi5/xi19/xr0: subckt 'resistor' is not defined (flatten; allow_blackbox=True keeps it as a black box)\n  /workspace/n2s-cloud/round7/strict-input-preparation-55-final/cdb_rf_bandpass_filter.sp:82: xl4: subckt 'spiral_sym_ct_mu_z' is not defined (flatten; allow_blackbox=True keeps it as a black box)",
+    "simulation_ready": false,
+    "simulation_limitation": "Structural preparation only; no model/testbench/numerical validation performed.",
+    "parameter_authority": "source_symbolic_or_literal",
+    "images": [
+      {
+        "file": "Schematic.jpg",
+        "source": "CircuitsDatabase/Sized_Netlists/Wireless-Radio_frequency/Bandpass_filter/Schematic.jpg",
+        "blob": "bd38a48606794048230f0cd028a01780290d6cd3",
+        "sha256": "3ccb583ccfca53167185087dac7178152fc011bf76121272012eaa656ee2155e"
+      }
+    ],
+    "path_portability": "source_relative_path is relative to the pair dataset; normalized_path/trace_path/source_path are runtime-local generated locations. Rerun prepare_align_review on each checkout/host.",
+    "primitive_canonicalization": "Existing strict parser canonicalizes bare Spectre nmos/pmos keyword masters into device kind; Device.model may therefore be None. Literal masters remain in normalized source and trace.original_fields. Custom named models are never substituted by this adapter and must remain explicit or block parsing.",
+    "requires_registry": true,
+    "source_dialect": "spice_or_hspice",
+    "selected_definitions": [
+      "res_24K",
+      "capbank_gp_lowC_noLSB_9u_2BITS"
+    ],
+    "excluded_statement_count": 0,
+    "blocker_class": "strict_parser_or_unknown_primitive"
+  },
+  "required_profile": "saved_structure_and_native_fidelity",
+  "pipeline_status": "blocked",
+  "generation": {
+    "status": "blocked",
+    "selection_profile": "review_wired",
+    "arm": "rules+r5+r7",
+    "reason": "23 problem(s) flattening cdb_rf_bandpass_filter:\n  /workspace/n2s-cloud/round7/strict-input-preparation-55-final/cdb_rf_bandpass_filter.sp:75: xc4: subckt 'moscap' is not defined (flatten; allow_blackbox=True keeps it as a black box)\n  /workspace/n2s-cloud/round7/strict-input-preparation-55-final/cdb_rf_bandpass_filter.sp:76: xc0: subckt 'moscap' is not defined (flatten; allow_blackbox=True keeps it as a black box)\n  /workspace/n2s-cloud/round7/strict-input-preparation-55-final/cdb_rf_bandpass_filter.sp:27: xi5/xc3: subckt 'mimcap' is not defined (flatten; allow_blackbox=True keeps it as a black box)\n  /workspace/n2s-cloud/round7/strict-input-preparation-55-final/cdb_rf_bandpass_filter.sp:28: xi5/xc2: subckt 'mimcap' is not defined (flatten; allow_blackbox=True keeps it as a black box)\n  /workspace/n2s-cloud/round7/strict-input-preparation-55-final/cdb_rf_bandpass_filter.sp:29: xi5/xc1: subckt 'mimcap' is not defined (flatten; allow_blackbox=True keeps it as a black box)\n  /workspace/n2s-cloud/round7/strict-input-preparation-55-final/cdb_rf_bandpass_filter.sp:30: xi5/xc0: subckt 'mimcap' is not defined (flatten; allow_blackbox=True keeps it as a black box)\n  /workspace/n2s-cloud/round7/strict-input-preparation-55-final/cdb_rf_bandpass_filter.sp:16: xi5/xi16/xr4: subckt 'resistor' is not defined (flatten; allow_blackbox=True keeps it as a black box)\n  /workspace/n2s-cloud/round7/strict-input-preparation-55-final/cdb_rf_bandpass_filter.sp:17: xi5/xi16/xr2: subckt 'resistor' is not defined (flatten; allow_blackbox=True keeps it as a black box)\n  /workspace/n2s-cloud/round7/strict-input-preparation-55-final/cdb_rf_bandpass_filter.sp:18: xi5/xi16/xr1: subckt 'resistor' is not defined (flatten; allow_blackbox=True keeps it as a black box)\n  /workspace/n2s-cloud/round7/strict-input-preparation-55-final/cdb_rf_bandpass_filter.sp:19: xi5/xi16/xr0: subckt 'resistor' is not defined (flatten; allow_blackbox=True keeps it as a black box)\n  /workspace/n2s-cloud/round7/strict-input-preparation-55-final/cdb_rf_bandpass_filter.sp:16: xi5/xi17/xr4: subckt 'resistor' is not defined (flatten; allow_blackbox=True keeps it as a black box)\n  /workspace/n2s-cloud/round7/strict-input-preparation-55-final/cdb_rf_bandpass_filter.sp:17: xi5/xi17/xr2: subckt 'resistor' is not defined (flatten; allow_blackbox=True keeps it as a black box)\n  /workspace/n2s-cloud/round7/strict-input-preparation-55-final/cdb_rf_bandpass_filter.sp:18: xi5/xi17/xr1: subckt 'resistor' is not defined (flatten; allow_blackbox=True keeps it as a black box)\n  /workspace/n2s-cloud/round7/strict-input-preparation-55-final/cdb_rf_bandpass_filter.sp:19: xi5/xi17/xr0: subckt 'resistor' is not defined (flatten; allow_blackbox=True keeps it as a black box)\n  /workspace/n2s-cloud/round7/strict-input-preparation-55-final/cdb_rf_bandpass_filter.sp:16: xi5/xi18/xr4: subckt 'resistor' is not defined (flatten; allow_blackbox=True keeps it as a black box)\n  /workspace/n2s-cloud/round7/strict-input-preparation-55-final/cdb_rf_bandpass_filter.sp:17: xi5/xi18/xr2: subckt 'resistor' is not defined (flatten; allow_blackbox=True keeps it as a black box)\n  /workspace/n2s-cloud/round7/strict-input-preparation-55-final/cdb_rf_bandpass_filter.sp:18: xi5/xi18/xr1: subckt 'resistor' is not defined (flatten; allow_blackbox=True keeps it as a black box)\n  /workspace/n2s-cloud/round7/strict-input-preparation-55-final/cdb_rf_bandpass_filter.sp:19: xi5/xi18/xr0: subckt 'resistor' is not defined (flatten; allow_blackbox=True keeps it as a black box)\n  /workspace/n2s-cloud/round7/strict-input-preparation-55-final/cdb_rf_bandpass_filter.sp:16: xi5/xi19/xr4: subckt 'resistor' is not defined (flatten; allow_blackbox=True keeps it as a black box)\n  /workspace/n2s-cloud/round7/strict-input-preparation-55-final/cdb_rf_bandpass_filter.sp:17: xi5/xi19/xr2: subckt 'resistor' is not defined (flatten; allow_blackbox=True keeps it as a black box)\n  /workspace/n2s-cloud/round7/strict-input-preparation-55-final/cdb_rf_bandpass_filter.sp:18: xi5/xi19/xr1: subckt 'resistor' is not defined (flatten; allow_blackbox=True keeps it as a black box)\n  /workspace/n2s-cloud/round7/strict-input-preparation-55-final/cdb_rf_bandpass_filter.sp:19: xi5/xi19/xr0: subckt 'resistor' is not defined (flatten; allow_blackbox=True keeps it as a black box)\n  /workspace/n2s-cloud/round7/strict-input-preparation-55-final/cdb_rf_bandpass_filter.sp:82: xl4: subckt 'spiral_sym_ct_mu_z' is not defined (flatten; allow_blackbox=True keeps it as a black box)"
+  },
+  "saved_structure": {
+    "status": "not_run"
+  },
+  "presentation": {
+    "status": "not_run"
+  },
+  "official_reference": {
+    "status": "unreviewed",
+    "notes": []
+  },
+  "native_extraction": {
+    "status": "not_run"
+  },
+  "simulation": {
+    "status": "not_run"
+  },
+  "artifacts": {}
+}

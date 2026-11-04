@@ -1,0 +1,151 @@
+{
+ "cell": "cdb_pm_sc_dc_dc_converter_3_1",
+ "dialect": "spice",
+ "emission_net_alias_context": null,
+ "globals": [],
+ "ir_name": "cdb_pm_sc_dc_dc_converter_3_1",
+ "labels": [
+  "0",
+  "net03",
+  "net1",
+  "net2",
+  "net4",
+  "phi1",
+  "phi2",
+  "phi2_bar",
+  "vdd",
+  "vin",
+  "vout",
+  "vss"
+ ],
+ "n2s_xschem": 1,
+ "name_map": {
+  "fmt": "xschem",
+  "inst": {
+   "c0": "c0",
+   "c1": "c1",
+   "xn0": "xn0",
+   "xp0": "xp0",
+   "xp1": "xp1",
+   "xp2": "xp2",
+   "xp3": "xp3",
+   "xp4": "xp4",
+   "xp5": "xp5"
+  },
+  "net": {
+   "0": "0",
+   "net03": "net03",
+   "net1": "net1",
+   "net2": "net2",
+   "net4": "net4",
+   "phi1": "phi1",
+   "phi2": "phi2",
+   "phi2_bar": "phi2_bar",
+   "vdd": "vdd",
+   "vin": "vin",
+   "vout": "vout",
+   "vss": "vss"
+  }
+ },
+ "observed_net_aliases": {},
+ "parser_context": {
+  "ground_aliases": false
+ },
+ "pdk": null,
+ "pins": {
+  "c0": {
+   "n": "net03",
+   "p": "net4"
+  },
+  "c1": {
+   "n": "net1",
+   "p": "net2"
+  },
+  "xn0": {
+   "b": "vss",
+   "d": "net1",
+   "g": "phi2_bar",
+   "s": "0"
+  },
+  "xp0": {
+   "b": "vdd",
+   "d": "vin",
+   "g": "phi1",
+   "s": "net4"
+  },
+  "xp1": {
+   "b": "vdd",
+   "d": "net2",
+   "g": "phi1",
+   "s": "net03"
+  },
+  "xp2": {
+   "b": "vdd",
+   "d": "net1",
+   "g": "phi1",
+   "s": "vout"
+  },
+  "xp3": {
+   "b": "vdd",
+   "d": "net4",
+   "g": "phi2",
+   "s": "vout"
+  },
+  "xp4": {
+   "b": "vss",
+   "d": "net03",
+   "g": "phi2_bar",
+   "s": "0"
+  },
+  "xp5": {
+   "b": "vdd",
+   "d": "net2",
+   "g": "phi2",
+   "s": "vout"
+  }
+ },
+ "ports": [
+  {
+   "dir": null,
+   "name": "phi1"
+  },
+  {
+   "dir": null,
+   "name": "phi2"
+  },
+  {
+   "dir": null,
+   "name": "phi2_bar"
+  },
+  {
+   "dir": null,
+   "name": "vout"
+  },
+  {
+   "dir": null,
+   "name": "vin"
+  },
+  {
+   "dir": null,
+   "name": "vss"
+  },
+  {
+   "dir": null,
+   "name": "vdd"
+  }
+ ],
+ "source_sha256": null,
+ "symbols": {
+  "bulk_labels": 0,
+  "devices": 9,
+  "format_override": 9,
+  "generated": 0,
+  "generated_list": [],
+  "missing_devices": [],
+  "pdk": 0,
+  "pdk_used": null,
+  "stock": 9,
+  "undrawn": [],
+  "unplaced": []
+ }
+}

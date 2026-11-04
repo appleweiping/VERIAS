@@ -146,7 +146,47 @@ text is the generation input for each pair. Write the decision per pair into `da
    that reads only the files, so it can be regenerated after every fix round.
 6. **Hand the PPT to the user.** Apply their per-pair findings by cause, with the §5.4 regression rule. Repeat.
 
+### 4b. Cloud session (2026-11-01): where the round-5 work actually runs
+
+- The cloud Claude session has no key for `n2s-seeta3`; the user agreed to shut that server down. Everything runs in the
+  session container (4 CPUs, 15 GB): Python 3.13 venv `/root/n2s_venv` (`pip install -r requirements.txt python-pptx`),
+  pinned EDA tools from `results/round3b_environment/tools/eda_explicit.txt` installed with micromamba into
+  `/root/eda/env` (xschem 3.4.5, Netgen 1.5.272, ngspice 41); wrapper scripts as in `restore_eda_seeta.sh`.
+- Session environment: `/tmp/claude-0/env.sh` (PYTHONPATH, `N2S_PROFILE=r3`, deterministic CP-SAT, EDA tool paths).
+  The container is ephemeral: everything worth keeping is committed to branch `claude/stoic-goodall-lxvczv`.
+- Run commands (all 39 pairs, seed 0, round-5 conventions):
+  `python scripts/align_pairs_inputs.py` (inputs), `python scripts/r4_run_designer.py --out RUN --arms rules+r5
+  --seeds 0 --workers 4 --inputs data/align_pairs/inputs --ids <ids>`, `python scripts/r4_export_deliverables.py
+  --run RUN --arm-suffix r5 --seed 0 --out DEL --inputs data/align_pairs/inputs`,
+  `python scripts/r5_make_review_deck.py --deliverables DEL --out DECK.pptx`.
+
 ## 6. Log (newest last)
 
 - 2026-10-31: Dataset built: `data/align_pairs/` (39 pairs, commit 3a3234a). Server `n2s-seeta3` set up (env, EDA
   tools, repo). Parse check script added. Pair verification started (results pending; see §2).
+- 2026-11-01 (cloud session): inputs for all 39 pairs (`data/align_pairs/inputs.json` recipes, `scripts/align_pairs_inputs.py`;
+  Spectre front end `src/n2s/spice/spectre.py`; ALIGN generic primitive registry). Baseline (round-4 configuration,
+  `--arms rules`) on 36 pairs: 35/36 certified, re-verified and name-bound; the failing one (SC-CMFB telescopic) exposed
+  the unused-pin gap (C11 in `REVIEW_1.md`).
+- 2026-11-01: framework fixes by cause C1-C13 (`refine-logs/round5/REVIEW_1.md`), all behind the `r5` arm flag; acceptance
+  suite unchanged (3 pre-existing failures). Glyphs: kept standard cells (`*n2s:keep`, `src/n2s/cell_symbols.py`) drawn
+  as NOR/NAND/INV/OTA symbols, phase-gated MOS as switches, passives with substrate / centre-tap pins.
+- 2026-11-01: causes C14-C20 fixed (`REVIEW_1.md`). Final round-5 run on all 39 pairs (`results/round5/run_r5_s0/`):
+  39/39 certified, re-verified from the saved file and independently name-bound (xschem + Netgen; 27 Netgen MATCH, the
+  rest naming-level). Deck for the user's review: `results/round5/ALIGN_review_round5_v1.pptx` (`scripts/r5_make_review_deck.py`).
+  Acceptance suite: the same 3 pre-existing failures; `tests/round4` 24 passed; `tests/round5` 5 passed.
+- 2026-11-01: the user's answer to deck v1: "原件对了，布局也要一致，差得很远的地方要修正。ppt更新。再来一轮，直到这些没问题了，我再来人工校对"
+  (components right; layouts must agree with the official drawings; fix the large gaps; update the deck; iterate before
+  their proofreading). Review 2 (`REVIEW_2.md`): annotations of all 39 official drawings (`data/align_pairs/annotations/`,
+  ALIGN-Ref format, evaluation only), layout fidelity DF per pair (`scripts/r5_layout_fidelity.py`), the gate
+  `scripts/r5_gate.py` (certified + re-verified + name-bound + DF not lower), causes C21-C29 fixed (SC template, gate
+  template, mirror-pair evidence, aspect of single-column drawings, tied dummies, single-ended output stage beside,
+  facing current mirrors). Iteration 1: `results/round5/run_r5b_s0/`, `deliverables_r5b_s0/` (39/39 certified,
+  re-verified, name-bound), deck `results/round5/ALIGN_review_round5_v2.pptx`, mean DF 0.562 -> 0.602.
+- 2026-11-01: review 2 iteration 2 (causes C30-C33: supplies by topology, one axis per differential path + coaxial
+  stacking, per-half buffer stages, stack-propagated partners): `results/round5/run_r5c_s0/`, `deliverables_r5c_s0/`
+  (39/39 certified, re-verified, name-bound), deck `results/round5/ALIGN_review_round5_v3.pptx`, mean DF 0.630 (round 1
+  0.562). A bias-left precedence was tried and not kept (mixed).
+- NEXT: still far (REVIEW_2): charge pump, RF mixer / oscillator / LNA, DC-DC (switch ladder), equaliser bridges,
+  clock generator compactness, bias placement (narrower rule); then the user's proofreading.
+

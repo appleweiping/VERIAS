@@ -1,0 +1,153 @@
+{
+  "scope": "R3 placed rail entry protection before later port/label placement",
+  "before_comparison": "before-comparison.json",
+  "attribution": "Both parent realize modules verify original fixture with port_von=(320,140). Current own-entry port guard selects (320,120), whose body grid blocks rail4 required firststep=(320,110); new reservation keeps it free. Source and all verification gates unchanged.",
+  "code": {
+    "path": "src/n2s/realize.py",
+    "sha256": "cf00caf4205a2b38b4a63f53ad5de19f1e3c40712792fbea8f5bde72ec1ad762"
+  },
+  "new_tests": "tests/round7/test_rail_entry_reservation.py",
+  "focused": {
+    "name": "pytest",
+    "errors": "0",
+    "failures": "0",
+    "skipped": "0",
+    "tests": "72",
+    "time": "14.819",
+    "timestamp": "2026-11-04T16:01:06.060001+00:00",
+    "hostname": "1906856ff9b4"
+  },
+  "native_negative_controls": [
+    {
+      "report": "/workspace/n2s-cloud/continuation/five-transistor-bulk-repair-01/causal-disabled-native-0/report.json",
+      "drawing": "failed",
+      "structure": "failed",
+      "name_bound": {
+        "ok": false,
+        "issues": [
+          "net vdd->net3 vs vdd",
+          "MP4 drain/source von,vdd vs von,vdd",
+          "MP5 drain/source vop,vdd vs net1,vdd",
+          "port vdd bound to net3"
+        ],
+        "n_devices": 5,
+        "unresolved_params": 10,
+        "n_named_in_xschem": 5,
+        "status": "failed"
+      },
+      "pin_fidelity": {
+        "status": "failed",
+        "pins_status": "failed",
+        "attributes_status": "passed",
+        "policy": "named device identities; every ordered pin role and complete canonical electrical attributes; no terminal permutation",
+        "devices_compared": 5,
+        "pins_compared": 20,
+        "issues": [
+          {
+            "code": "OrderedPinMismatch",
+            "severity": "error",
+            "ref": "MP4",
+            "field": "pins.b",
+            "expected": "vdd",
+            "actual": "_u1",
+            "detail": "MP4.pins.b: expected 'vdd', actual '_u1'"
+          }
+        ]
+      },
+      "simulation": "failed"
+    },
+    {
+      "report": "/workspace/n2s-cloud/continuation/five-transistor-bulk-repair-01/causal-disabled-native-1/report.json",
+      "drawing": "failed",
+      "structure": "failed",
+      "name_bound": {
+        "ok": false,
+        "issues": [
+          "net vdd->net3 vs vdd",
+          "MP4 drain/source von,vdd vs von,vdd",
+          "MP5 drain/source vop,vdd vs net1,vdd",
+          "port vdd bound to net3"
+        ],
+        "n_devices": 5,
+        "unresolved_params": 10,
+        "n_named_in_xschem": 5,
+        "status": "failed"
+      },
+      "pin_fidelity": {
+        "status": "failed",
+        "pins_status": "failed",
+        "attributes_status": "passed",
+        "policy": "named device identities; every ordered pin role and complete canonical electrical attributes; no terminal permutation",
+        "devices_compared": 5,
+        "pins_compared": 20,
+        "issues": [
+          {
+            "code": "OrderedPinMismatch",
+            "severity": "error",
+            "ref": "MP4",
+            "field": "pins.b",
+            "expected": "vdd",
+            "actual": "_u1",
+            "detail": "MP4.pins.b: expected 'vdd', actual '_u1'"
+          }
+        ]
+      },
+      "simulation": "failed"
+    },
+    {
+      "report": "/workspace/n2s-cloud/continuation/five-transistor-bulk-repair-01/causal-disabled-native-2/report.json",
+      "drawing": "failed",
+      "structure": "failed",
+      "name_bound": {
+        "ok": false,
+        "issues": [
+          "net vdd->net3 vs vdd",
+          "MP4 drain/source von,vdd vs von,vdd",
+          "MP5 drain/source vop,vdd vs net1,vdd",
+          "port vdd bound to net3"
+        ],
+        "n_devices": 5,
+        "unresolved_params": 10,
+        "n_named_in_xschem": 5,
+        "status": "failed"
+      },
+      "pin_fidelity": {
+        "status": "failed",
+        "pins_status": "failed",
+        "attributes_status": "passed",
+        "policy": "named device identities; every ordered pin role and complete canonical electrical attributes; no terminal permutation",
+        "devices_compared": 5,
+        "pins_compared": 20,
+        "issues": [
+          {
+            "code": "OrderedPinMismatch",
+            "severity": "error",
+            "ref": "MP4",
+            "field": "pins.b",
+            "expected": "vdd",
+            "actual": "_u1",
+            "detail": "MP4.pins.b: expected 'vdd', actual '_u1'"
+          }
+        ]
+      },
+      "simulation": "failed"
+    }
+  ],
+  "positive_native_reports": [
+    "/workspace/n2s-cloud/continuation/five-transistor-bulk-repair-01/pytest-focused/test_both_modes_preserve_sourc0/native/report.json",
+    "/workspace/n2s-cloud/continuation/five-transistor-bulk-repair-01/pytest-focused/test_both_modes_preserve_sourc1/native/report.json",
+    "/workspace/n2s-cloud/continuation/five-transistor-bulk-repair-01/pytest-focused/test_both_modes_preserve_sourc2/native/report.json",
+    "/workspace/n2s-cloud/continuation/five-transistor-bulk-repair-01/pytest-focused/test_both_modes_preserve_sourc3/native/report.json",
+    "/workspace/n2s-cloud/continuation/five-transistor-bulk-repair-01/pytest-focused/test_both_modes_preserve_sourccurrent/native/report.json"
+  ],
+  "preview": "fixed.png",
+  "review_independence": "implementation; awaiting independent review",
+  "status": "source_frozen",
+  "independent_review": {
+    "receipt": "/workspace/n2s-cloud/continuation/INTEGRATION_REVIEW_FINAL_SUPPLEMENT_BJT.json",
+    "scope": "quick source and causal-disabled-native evidence review; no scoped issue",
+    "independent_rerun_72": false,
+    "review_independence": "same-family",
+    "acceptance_status": "provisional"
+  }
+}

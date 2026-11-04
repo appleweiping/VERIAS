@@ -87,7 +87,7 @@ def key(net: str, iface=None) -> str:
 
 
 def _is_ground_name(k: str) -> bool:
-    from .netlist import is_ground_by_name
+    from .netlist import is_ground_by_name_r3 as is_ground_by_name
     return is_ground_by_name(k)
 
 

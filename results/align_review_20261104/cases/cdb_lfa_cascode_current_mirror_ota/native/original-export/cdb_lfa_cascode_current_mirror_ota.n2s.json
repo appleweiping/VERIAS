@@ -1,0 +1,274 @@
+{
+ "cell": "cdb_lfa_cascode_current_mirror_ota",
+ "dialect": "spice",
+ "globals": [
+  "vdd!"
+ ],
+ "ir_name": "cdb_lfa_cascode_current_mirror_ota",
+ "labels": [
+  "0",
+  "net015",
+  "net021",
+  "net024",
+  "net06",
+  "net16",
+  "net17",
+  "net24",
+  "net27",
+  "net8b",
+  "net9b",
+  "vbiasn",
+  "vbiasnd",
+  "vbiasp",
+  "vdd!",
+  "vinn",
+  "vinp",
+  "voutp"
+ ],
+ "n2s_xschem": 1,
+ "name_map": {
+  "fmt": "xschem",
+  "inst": {
+   "c2": "c2",
+   "i1": "i1",
+   "i2": "i2",
+   "i4": "i4",
+   "m10": "m10",
+   "m11": "m11",
+   "m14": "m14",
+   "m15": "m15",
+   "m16": "m16",
+   "m17": "m17",
+   "m18": "m18",
+   "m19": "m19",
+   "m1ndown": "m1ndown",
+   "m1nup": "m1nup",
+   "m1pdown": "m1pdown",
+   "m1pup": "m1pup",
+   "m20": "m20",
+   "m21": "m21",
+   "m22": "m22",
+   "m23": "m23",
+   "m24": "m24",
+   "m25": "m25",
+   "m26": "m26",
+   "m27": "m27",
+   "v0": "v0",
+   "v3": "v3",
+   "v4": "v4"
+  },
+  "net": {
+   "0": "0",
+   "net015": "net015",
+   "net021": "net021",
+   "net024": "net024",
+   "net033": "net033",
+   "net034": "net034",
+   "net06": "net06",
+   "net16": "net16",
+   "net17": "net17",
+   "net24": "net24",
+   "net27": "net27",
+   "net8b": "net8b",
+   "net9b": "net9b",
+   "vbiasn": "vbiasn",
+   "vbiasnd": "vbiasnd",
+   "vbiasp": "vbiasp",
+   "vdd!": "vdd!",
+   "vinn": "vinn",
+   "vinp": "vinp",
+   "voutp": "voutp"
+  }
+ },
+ "pdk": null,
+ "pins": {
+  "c2": {
+   "n": "0",
+   "p": "voutp"
+  },
+  "i1": {
+   "n": "vbiasn",
+   "p": "vdd!"
+  },
+  "i2": {
+   "n": "0",
+   "p": "vbiasp"
+  },
+  "i4": {
+   "n": "net17",
+   "p": "vdd!"
+  },
+  "m10": {
+   "b": "0",
+   "d": "net034",
+   "g": "vbiasnd",
+   "s": "0"
+  },
+  "m11": {
+   "b": "0",
+   "d": "net033",
+   "g": "vbiasnd",
+   "s": "0"
+  },
+  "m14": {
+   "b": "0",
+   "d": "net17",
+   "g": "net17",
+   "s": "0"
+  },
+  "m15": {
+   "b": "0",
+   "d": "net27",
+   "g": "vinp",
+   "s": "net24"
+  },
+  "m16": {
+   "b": "0",
+   "d": "net24",
+   "g": "net17",
+   "s": "0"
+  },
+  "m17": {
+   "b": "0",
+   "d": "net16",
+   "g": "vinn",
+   "s": "net24"
+  },
+  "m18": {
+   "b": "vdd!",
+   "d": "net024",
+   "g": "net27",
+   "s": "vdd!"
+  },
+  "m19": {
+   "b": "vdd!",
+   "d": "net021",
+   "g": "net27",
+   "s": "vdd!"
+  },
+  "m1ndown": {
+   "b": "0",
+   "d": "net9b",
+   "g": "net9b",
+   "s": "0"
+  },
+  "m1nup": {
+   "b": "0",
+   "d": "vbiasn",
+   "g": "vbiasn",
+   "s": "net9b"
+  },
+  "m1pdown": {
+   "b": "net8b",
+   "d": "vbiasp",
+   "g": "vbiasp",
+   "s": "net8b"
+  },
+  "m1pup": {
+   "b": "vdd!",
+   "d": "net8b",
+   "g": "net8b",
+   "s": "vdd!"
+  },
+  "m20": {
+   "b": "vdd!",
+   "d": "net06",
+   "g": "net16",
+   "s": "vdd!"
+  },
+  "m21": {
+   "b": "vdd!",
+   "d": "net015",
+   "g": "net16",
+   "s": "vdd!"
+  },
+  "m22": {
+   "b": "net06",
+   "d": "vbiasnd",
+   "g": "vbiasp",
+   "s": "net06"
+  },
+  "m23": {
+   "b": "net024",
+   "d": "voutp",
+   "g": "vbiasp",
+   "s": "net024"
+  },
+  "m24": {
+   "b": "0",
+   "d": "vbiasnd",
+   "g": "vbiasn",
+   "s": "net033"
+  },
+  "m25": {
+   "b": "0",
+   "d": "voutp",
+   "g": "vbiasn",
+   "s": "net034"
+  },
+  "m26": {
+   "b": "net015",
+   "d": "net16",
+   "g": "vbiasp",
+   "s": "net015"
+  },
+  "m27": {
+   "b": "net021",
+   "d": "net27",
+   "g": "vbiasp",
+   "s": "net021"
+  },
+  "v0": {
+   "n": "0",
+   "p": "vdd!"
+  },
+  "v3": {
+   "n": "0",
+   "p": "vinn"
+  },
+  "v4": {
+   "n": "0",
+   "p": "vinp"
+  }
+ },
+ "ports": [
+  {
+   "dir": null,
+   "name": "vbiasn"
+  },
+  {
+   "dir": null,
+   "name": "vbiasnd"
+  },
+  {
+   "dir": null,
+   "name": "vbiasp"
+  },
+  {
+   "dir": null,
+   "name": "vinn"
+  },
+  {
+   "dir": null,
+   "name": "vinp"
+  },
+  {
+   "dir": null,
+   "name": "voutp"
+  }
+ ],
+ "source_sha256": null,
+ "symbols": {
+  "bulk_labels": 20,
+  "devices": 27,
+  "format_override": 27,
+  "generated": 0,
+  "generated_list": [],
+  "missing_devices": [],
+  "pdk": 0,
+  "pdk_used": null,
+  "stock": 27,
+  "undrawn": [],
+  "unplaced": []
+ }
+}

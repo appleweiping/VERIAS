@@ -1,11 +1,18 @@
 # Netlist2Schematic cloud startup
 
-Use the existing checkout. Read `CLAUDE.md`, `PROJECT_STATUS.md`,
-`refine-logs/round5/HANDOFF.md`, and the current takeover/stage records before edits.
-Current work is ALIGN-only schematic generation, fixes with regression checks,
-actual native verification, and the three-column review PPT. No paper or baseline
-campaign is requested. Historical server paths in older records are not this
-cloud environment's paths.
+Use the existing checkout on `gpt/align-review-open-pdk-20261104`. Read `AGENTS.md`,
+`CLAUDE.md`, `refine-logs/continuation-20261104/README.md`, the round-7 handoff and
+frozen generality protocol, and current `implement-stage` records before edits.
+This branch combines GPT 09d4ca21 and Claude 65009295. Never move or push main or
+Claude's branch. Preserve the original 39 records and 93 source files; the current
+review includes 55 records (13 primitive additions and three alternate views).
+Current work is schematic generation, regression fixes, actual native verification,
+the plain three-column review PPT and the separately labelled reconstruction of
+Claude's existing frozen second sample. Writing and new baseline campaigns are
+paused. Historical server paths are not this cloud environment's paths.
+This cloud task is already isolated; do not create an extra Git worktree for
+onboarding unless the user explicitly requests one. The detached frozen-sample
+replay directory is a retained experiment fixture, not an active development checkout.
 
 ARIS is pinned by `.aris/aris-version.json` to commit
 `f76ec8d6b77792e2242cca049e08d0cbb7d54e19`. The current source checkout is
@@ -38,8 +45,13 @@ Native tools are real Xschem 3.4.5, ngspice 41, and EDA Netgen 1.5.272; Magic is
 also in the original EDA lock. Wrappers, shims, caches, Python distribution and
 the symbol subset live in the external prefix. `PDK_ROOT` points only to pinned,
 unmodified SKY130/IHP Xschem symbols/configuration and their small Tcl dependencies;
-there are no foundry models, full PDK, physical signoff decks or Cadence install.
-Do not equate symbol loading, geometric readback, native pin fidelity, and numerical
+the default startup PDK contains symbols only. The separately pinned, licensed
+SKY130 numerical witness and its required model subset are portable under
+`results/open_pdk_review_20261104`; see `docs/open-pdk-review.md`. It does not provide
+missing original ALIGN foundry models. There is no full physical-signoff PDK or
+Cadence installation. Optional LTspice dataset reading uses the checksum-locked
+Weave pin table (`scripts/cloud/install-weave-pin-table.py`); it is not the Weave
+CLI baseline installation. Do not equate symbol loading, geometric readback, native pin fidelity, and numerical
 simulation. Simulation requires an explicit complete testbench and suitable models.
 
 No daemon, browser server, GPU, API key, or credential changes are needed.
@@ -64,7 +76,7 @@ bash scripts/cloud/verify-startup.sh --generation
 
 For curated regression, source all three environments first, then use
 `bash scripts/server/verify_round3b.sh "$N2S_REPO" "$N2S_CLOUD_PREFIX/acceptance"`
-and the task's relevant round4/round5 tests. The native environment explicitly
+and the task's relevant round4/round5/round6/round7 tests. The native environment explicitly
 sets the executable paths, so the unchanged server wrapper uses the actual tools.
 Inspect command status, JSON assertions and exact fail/skip/XPASS counts; an output
 file or a zero-status runner alone is not a verification result. Use modest search

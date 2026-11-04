@@ -38,7 +38,7 @@ import tempfile
 from pathlib import Path
 
 from . import names as N
-from .spice_out import _ctrl_of, _model_text, _raw_params, _txt, _value_text, RAW_TEXT_KEYS
+from .spice_out import _BARE, _ctrl_of, _model_text, _raw_params, _txt, _value_text, RAW_TEXT_KEYS
 
 STOCK_SYMBOLS = ("res", "capa", "ind", "diode", "vsource", "isource", "vcvs", "vccs", "cccs", "ccvs", "nmos4",
                  "pmos4", "npn", "pnp", "lab_pin", "ipin", "opin", "iopin", "gnd", "vdd", "code_shown", "k")
@@ -103,7 +103,7 @@ PDK_LIBS = {
     "sky130A": dict(prefix="sky130_fd_pr__", symdir="sky130_fd_pr", head="@spiceprefix@name @pinlist sky130_fd_pr__@model",
                     spiceprefix="X", attr_case={"l": "L", "w": "W"}),
     "ihp-sg13g2": dict(prefix="", symdir="sg13g2_pr", head="@spiceprefix@name @pinlist @model", spiceprefix="X",
-                       attr_case={}),
+                       attr_case={}, lvs_as_format=True),     # round 7 (generality): see _Writer._pdk_device
 }
 PDK_MOS_PINS = {"d": (20, -30), "g": (-20, 0), "s": (20, 30), "b": (20, 0)}
 PDK_PMOS_PINS = {"d": (20, 30), "g": (-20, 0), "s": (20, -30), "b": (20, 0)}
@@ -275,9 +275,25 @@ def _pdk_of(c, dev) -> tuple | None:
     return None
 
 
+
+def _keeps_model(dev, kind: str, model: str) -> bool:
+    """A two-pin passive written with its model word: an X-called primitive, or a model that is not a bare kind
+    word (spice_out.device_tokens writes the same lines)."""
+    if N.dev_letter(dev) == "X" or (getattr(dev, "spiceprefix", "") or "").upper() == "X":
+        return True
+    return bool(model) and model.lower() not in _BARE.get(kind, ())
+
 class _Writer:
     def __init__(self, sch, c, embed: bool, pdk: str | None):
         self.sch, self.c, self.embed, self.pdk = sch, c, embed, pdk
+        from ..extract import _net_alias_keys
+        recorded = (getattr(c, "meta", None) or {}).get("net_alias_context")
+        aliases = (recorded.get("aliases", {}) if recorded is not None else
+                   getattr(getattr(c, "interface", None), "aliases", None) or {})
+        dialect = recorded.get("dialect") if recorded is not None else getattr(c, "dialect", None)
+        self.net_alias_context = {"aliases": dict(aliases), "dialect": dialect} if aliases else None
+        _, self._canonical_net_name = _net_alias_keys(aliases, dialect)
+        self.observed_net_aliases = {}
         self.nm = N.build_map(c, "xschem")
         self.lines = []
         self.port_lines = {}          # actual C-line index -> declared interface order
@@ -289,8 +305,15 @@ class _Writer:
         self.devs = {d.name: d for d in c.devices}
         self.k = 0
 
+    def canonical_net(self, n):
+        canonical = self._canonical_net_name(n)
+        if canonical != n:
+            self.observed_net_aliases[n] = canonical
+        return canonical
+
     def net(self, n):
-        return self.nm.net.get(n, N.emit_name(n, "xschem"))
+        canonical = self.canonical_net(n)
+        return self.nm.net.get(canonical, N.emit_name(canonical, "xschem"))
 
     def inst_name(self, dev):
         return self.nm.inst.get(dev.name, N.emit_name(dev, "xschem"))
@@ -332,6 +355,14 @@ class _Writer:
         abs_pins = {}
         for r in inst.sym.pins:
             abs_pins[inst.pin_map.get(r, r)] = inst.pin_xy(r)
+        if kind in ("npn", "pnp"):
+            roles = set(dev.pins)
+            if roles not in ({"c", "b", "e"}, {"c", "b", "e", "s"}):
+                raise ValueError(f"{dev.name}: unsupported BJT terminal roles {sorted(roles)}; "
+                                 "native export supports C/B/E or C/B/E/S only")
+            if set(abs_pins) != roles:
+                raise ValueError(f"{dev.name}: actual drawn BJT terminal roles {sorted(abs_pins)} "
+                                 f"differ from required roles {sorted(roles)}")
         name = self.inst_name(dev)
         keyed, tail = _desired_params(dev)
         pdk = _pdk_of(self.c, dev) if kind in ("nmos", "pmos") else None
@@ -340,7 +371,9 @@ class _Writer:
             return
         spec = STOCK.get(kind)
         oriented = kind == "ind" and bool(getattr(dev, "oriented", False))
-        if spec is not None and not oriented:
+        multi = (kind in ("res", "cap", "ind") and any(r in dev.pins for r in ("b", "ct"))) or \
+            (kind in ("npn", "pnp") and "s" in dev.pins)   # stock BJT symbols have only C/B/E
+        if spec is not None and not oriented and not multi:
             xf = solve_transform(spec["pins"], abs_pins)
             if xf is not None:
                 self._stock_device(inst, dev, kind, spec, xf, name, keyed, tail)
@@ -352,6 +385,14 @@ class _Writer:
         model = _model_text(dev)
         if kind in ("nmos", "pmos", "npn", "pnp", "diode", "subckt", "blackbox") or getattr(dev, "generic", False):
             props["model"] = model or {"nmos": "nmos", "pmos": "pmos", "npn": "npn", "pnp": "pnp", "diode": "D"}.get(kind, "")
+        elif kind in ("res", "cap", "ind") and any(r in dev.pins for r in ("b", "ct")):
+            # round 5: an X-called 3/4-pin passive is written as the deck writes it (model word after the pins)
+            props["model"] = model or {"res": "resistor", "cap": "capacitor", "ind": "ind"}[kind]
+        elif kind in ("res", "cap", "ind") and _keeps_model(dev, kind, model):
+            # round 6: so does a two-pin one (ALIGN `xr0 a b resistor l=..`, Spectre `C0 (a b) mimcap lt=..`) and a
+            # passive with a model card; without the word the line reads as a call of a subcircuit named by its last
+            # node (the rule of spice_out.device_tokens)
+            props["model"] = model or {"res": "resistor", "cap": "capacitor", "ind": "ind"}[kind]
         val = _value_text(dev, _raw_params(dev))
         if kind in ("res", "cap", "ind", "vsrc", "isrc", "vcvs", "vccs", "cccs", "ccvs"):
             props["value"] = val
@@ -364,6 +405,8 @@ class _Writer:
 
     def _head(self, spec_head, props):
         h = spec_head
+        if props.get("model") and "@value" in h and "@model" not in h:
+            h = h.replace(" @value", " @value @model")      # round 6: a two-pin passive's model word
         if not props.get("value"):
             h = h.replace(" @value", "")
         if "vnam" not in props:
@@ -390,6 +433,7 @@ class _Writer:
         props = self._common_attrs(dev, kind, name)
         always = spec["always"]
         fits = (not tail and set(always) <= set(keyed) and (spec["extra"] or set(keyed) <= set(always))
+                and (kind not in ("res", "cap", "ind") or not props.get("model"))
                 and (kind not in ("vsrc", "isrc", "res", "cap", "ind", "vcvs", "vccs") or props.get("value"))
                 and (kind not in ("cccs", "ccvs") or "vnam" in props))
         if fits:
@@ -432,8 +476,18 @@ class _Writer:
         for k, v in keyed.items():             # attribute spelled as the PDK symbol's own texts show it (@L, @W)
             an = info["attr_case"].get(k, _attr_name(k))
             props[an] = v
+            if lib == "sky130A" and k.lower() == "m":
+                # The pinned SKY130 LVS template spells this property @mult,
+                # while our explicit simulation format uses the source key m.
+                props["mult"] = v
             fmt += f" {k}=@{an}"
         props["format"] = fmt
+        if info.get("lvs_as_format") or lib == "sky130A":
+            # round 7 (generality): IHP's own lvs_format is 'M@name @pinlist @model w=@w l=@l ng=@ng m=@m', so the LVS
+            # netlist named the drawn M1 'MM1' and the name-bound check failed on every IHP drawing (Netgen MATCH);
+            # the LVS line is the drawn device's own line (its name, pins, model, keys). SKY130's inherited template
+            # both injects defaults and omits terminal parameters. Every explicit key belongs in both native modes.
+            props["lvs_format"] = fmt
         self.stats["pdk"] += 1
         self.stats["pdk_used"] = lib
         self.place(symfile, rot, flip, x0, y0, props)
@@ -445,18 +499,40 @@ class _Writer:
         cx, cy = _sym_center(sym)
         # symbol pins named by DEVICE role, in netlist order (the IR's pin order)
         order = [r for r in dev.pins if r in abs_pins] if dev is not None else list(abs_pins)
+        if kind in ("npn", "pnp") and "s" in dev.pins:
+            order = ["c", "b", "e", "s"]
+        if kind == "subckt" and all(re.fullmatch(r"p\d+", r) for r in order):
+            order = sorted(order, key=lambda r: int(r[1:]))   # round 5: block pins in the cell's port order
         rel = {}
         for sr, (px, py) in sym.pins.items():
             rel[inst.pin_map.get(sr, sr)] = (px - cx, py - cy)
-        if oriented:
+        # round 7 (rungs): a MOS glyph that is no stock shape and leaves its bulk implied (the horizontal 3-terminal
+        # switch, sw_nmos3_h) gets a bulk pin in the middle of its channel line, joined to the bulk net by a label as
+        # the stock 3-terminal glyphs are (_bulk_label); the generated symbol used to have no bulk pin, so its netlist
+        # line lost the bulk (three nodes) while the drawing itself was certified with the implied bulk
+        implied_b = kind in ("nmos", "pmos") and dev is not None and "b" in dev.pins and "b" not in rel \
+            and "d" in rel and "s" in rel
+        if implied_b:
+            rel["b"] = ((rel["d"][0] + rel["s"][0]) / 2.0, (rel["d"][1] + rel["s"][1]) / 2.0)
+            order = [r for r in dev.pins if r in abs_pins or r == "b"]
+        if kind in ("npn", "pnp") and "s" in dev.pins:
+            # The real fourth terminal must exist in its own saved symbol. Keep
+            # Q/X invocation and model identity in @name/@model, without a PDK
+            # symbol/default binding or collision with a generated three-pin BJT.
+            stype, symfile, head = SYMBOL_TYPE[kind], f"n2s_{kind}4.sym", "@name @pinlist @model"
+        elif oriented:
             stype, symfile, head = "inductor", "n2s_ind_dot.sym", "@name @pinlist @value"
-        elif kind in ("subckt", "blackbox") or getattr(dev, "generic", False) or kind not in SYMBOL_TYPE:
+        elif kind in ("subckt", "blackbox") or getattr(dev, "generic", False) or kind not in SYMBOL_TYPE or \
+                (kind in ("res", "cap", "ind") and any(r in dev.pins for r in ("b", "ct"))):
+            # round 5: a 3/4-pin passive (substrate / centre tap; ALIGN X-called primitive) keeps every pin
             safe = re.sub(r"[^A-Za-z0-9_]", "_", sym.name)
             stype, symfile, head = "primitive", f"n2s_{safe}.sym", "@name @pinlist @model"
         else:
             stype, symfile = SYMBOL_TYPE[kind], f"n2s_{kind}.sym"
             head = {"cccs": "@name @pinlist @vnam @value", "ccvs": "@name @pinlist @vnam @value"}.get(
                 kind, "@name @pinlist @model" if kind in ("nmos", "pmos", "npn", "pnp", "diode") else "@name @pinlist @value")
+        if implied_b:                             # round 7 (rungs): its own file - the pins differ from n2s_<kind>.sym's
+            symfile = "n2s_" + re.sub(r"[^A-Za-z0-9_]", "_", sym.name) + ".sym"
         missing = [r for r in dev.pins if r not in rel]
         prims = _shift_prims(sym.prims, -cx, -cy)
         if oriented:
@@ -479,6 +555,8 @@ class _Writer:
             self.stats["generated_list"].append(symfile)
         rot, flip, x0, y0 = xf
         self.place(symfile, rot, flip, x0, y0, props, symtext=symtext)
+        if implied_b:                             # round 7 (rungs): the implied bulk joined by name (see above)
+            self._bulk_label(dev, rel["b"], xf)
 
     # ---------------------------------------------------------------------------------------------- the rest
     def run(self, cell):
@@ -498,11 +576,15 @@ class _Writer:
         for inst in sch.insts.values():
             if inst.role == "device":
                 self.device(inst)
-            elif inst.role in ("gnd", "vdd"):
+            elif inst.role in ("gnd", "vdd", "vneg"):
                 px, py = inst.pin_xy("t")
                 # an unnamed rail glyph is the global rail of its kind (the draw.io reader's semantics); an empty
                 # string is unnamed too (round 4: it used to be emitted as the label '_', cutting the pin off ground)
-                net = inst.net or inst.label or ("0" if inst.role == "gnd" else "VDD")
+                net = inst.net or inst.label or ("0" if inst.role == "gnd" else
+                                                 "VDD" if inst.role == "vdd" else None)
+                if not net:
+                    raise ValueError("actual negative-supply terminal requires an explicit net name")
+                net = self.canonical_net(net)
                 named.add(net)
                 if net in required_ports and net not in emitted_ports:
                     sym = {"in": "devices/ipin.sym", "out": "devices/opin.sym"}.get(port_dir.get(net),
@@ -517,7 +599,7 @@ class _Writer:
                     self.label(net, px, py, prefix="lg")
             elif inst.role == "port":
                 px, py = inst.pin_xy("t")
-                net = inst.net or inst.label
+                net = self.canonical_net(inst.net or inst.label)
                 named.add(net)
                 d = port_dir.get(net)
                 sym = {"in": "devices/ipin.sym", "out": "devices/opin.sym"}.get(d, "devices/iopin.sym")
@@ -527,11 +609,13 @@ class _Writer:
                 emitted_ports.add(net)
             elif inst.role == "netlabel":
                 px, py = inst.pin_xy("t")
-                net = inst.net or inst.label
+                net = self.canonical_net(inst.net or inst.label)
                 named.add(net)
+                # An ordinary label names a drawn net. Source-required names
+                # cannot promote it to a formal port missing from the drawing.
                 self.label(net, px, py, prefix="ln")
         for hp in (getattr(sch, "hports", None) or {}).values():
-            named.add(hp.net)
+            named.add(self.canonical_net(hp.net))
             self.label(hp.net, hp.x, hp.y, prefix="lh")
         # a bulk label joins its net by name: make sure that net carries its name somewhere else too
         for bnet in sorted(self._bulk_nets - named):
@@ -623,6 +707,9 @@ class _Writer:
         return {"n2s_xschem": 1, "cell": cell, "ir_name": c.name,
                 "source_sha256": (getattr(c, "meta", None) or {}).get("source_sha256"),
                 "dialect": getattr(c, "dialect", None), "name_map": self.nm.to_dict(),
+                "parser_context": {"ground_aliases": False},
+                "emission_net_alias_context": self.net_alias_context,
+                "observed_net_aliases": dict(self.observed_net_aliases),
                 "labels": sorted(self.labels),
                 "pins": {d.name: dict(d.pins) for d in c.devices if d.kind != "coupling"},
                 "globals": sorted(g for g in (getattr(c, "globals", None) or set()) if g != "0"),
@@ -835,7 +922,8 @@ def netgen_l1(sch_text: str, source_deck: str, setup: str | None = None, exe: st
 _AUTO_NET = re.compile(r"^#?net\d+$")
 
 
-def parse_xschem_netlist(text: str, sidecar: dict | None = None, name: str | None = None, *, registry=None):
+def parse_xschem_netlist(text: str, sidecar: dict | None = None, name: str | None = None, *, registry=None,
+                        ground_aliases: bool | None = None):
     """Circuit of an xschem SPICE netlist: actual header ports, directions and '.GLOBAL' declarations preserved,
     parse_netlist on the device lines, names restored through the sidecar (instances and labelled nets by the map;
     xschem-named nets through the source incidences). An optional primitive
@@ -844,6 +932,8 @@ def parse_xschem_netlist(text: str, sidecar: dict | None = None, name: str | Non
     from ..netlist import PortDecl
     from .spice_out import read_spice
     side = sidecar or {}
+    if ground_aliases is None:
+        ground_aliases = side.get("parser_context", {}).get("ground_aliases", True)
     ports, dirs, globs, body = [], {}, [], []
     lvs_cell = None
     for ln in text.splitlines():
@@ -884,7 +974,8 @@ def parse_xschem_netlist(text: str, sidecar: dict | None = None, name: str | Non
         deck += "\n.end"
     nm = N.NameMap.from_dict(side.get("name_map") or {"fmt": "xschem"})
     c = read_spice(deck, name or side.get("ir_name") or side.get("cell") or "xschem",
-                   dialect="ngspice", title=False, profile="r3", registry=registry)
+                   dialect="ngspice", title=False, profile="r3", registry=registry,
+                   ground_aliases=ground_aliases)
     # instances: emitted xschem spelling -> IR name (the PDK prefix letter is part of the netlisted name)
     N.restore(c, N.NameMap("xschem", nm.inst, {}), "xschem")
     # nets: labelled names by the map; xschem-named nets through the source incidences
@@ -892,7 +983,10 @@ def parse_xschem_netlist(text: str, sidecar: dict | None = None, name: str | Non
     net_inv = {N.fold(v, "xschem"): k for k, v in (nm.net or {}).items()}
     pins_tab = side.get("pins") or {}
     rename, report = {}, {"by_label": 0, "by_incidence": 0, "unnamed": [], "conflicts": []}
-    nets = c.nets()
+    # Unused but actually observed formal/global terminals still have names.
+    # Apply the bundle's inverse map to these actual tokens, never its saved
+    # source port list (which would recreate a deleted native terminal).
+    nets = list(dict.fromkeys([*c.nets(), *ports, *globs]))
     for n in nets:
         key = N.fold(n, "xschem")
         if n in labels or (key in net_inv and not _AUTO_NET.match(n)):
@@ -932,13 +1026,16 @@ def parse_xschem_netlist(text: str, sidecar: dict | None = None, name: str | Non
     c.meta = dict(getattr(c, "meta", None) or {})
     c.meta.update({"xschem_netlist": text, "xschem_globals": [rename.get(g, g) for g in globs],
                    "renetlist": report, "net_rename": {k: v for k, v in rename.items() if k != v},
+                   "parser_context": {"ground_aliases": ground_aliases},
+                   "native_name_map": nm.to_dict(),
                    "source_sha256": side.get("source_sha256")})
     if side.get("ir_name"):
         c.name = side["ir_name"]
     return c
 
 
-def renetlist(sch_text_or_dir, exe: str | None = None, lvs: bool = False, keep_dir: str | None = None, *, registry=None):
+def renetlist(sch_text_or_dir, exe: str | None = None, lvs: bool = False, keep_dir: str | None = None, *, registry=None,
+              ground_aliases: bool | None = None):
     """Circuit netlisted by xschem itself from a .sch text, a .sch path or a bundle directory (independent
     netlister). The raw netlist is kept in c.meta['xschem_netlist']. Optional
     registry is forwarded only to the actual-text reader; defaults are unchanged."""
@@ -953,7 +1050,7 @@ def renetlist(sch_text_or_dir, exe: str | None = None, lvs: bool = False, keep_d
         side_file = sch_path.with_suffix(".n2s.json")
         side = json.loads(side_file.read_text(encoding="utf-8")) if side_file.exists() else read_sidecar(text)
         netlist = run_xschem(sch_path, exe, lvs)
-        return parse_xschem_netlist(netlist, side, registry=registry)
+        return parse_xschem_netlist(netlist, side, registry=registry, ground_aliases=ground_aliases)
     if p is not None and p.suffix == ".sch" and p.exists():
         text = p.read_text(encoding="utf-8")
     else:
@@ -969,7 +1066,7 @@ def renetlist(sch_text_or_dir, exe: str | None = None, lvs: bool = False, keep_d
     finally:
         if not keep_dir:
             shutil.rmtree(td, ignore_errors=True)
-    return parse_xschem_netlist(netlist, side, registry=registry)
+    return parse_xschem_netlist(netlist, side, registry=registry, ground_aliases=ground_aliases)
 
 
 # ============================================================================================ conformance

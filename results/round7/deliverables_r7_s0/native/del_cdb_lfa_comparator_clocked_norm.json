@@ -1,0 +1,156 @@
+[
+  {
+   "pins": [
+      [
+        "(no matching pin)",
+        "(no matching pin)",
+        "(no matching pin)",
+        "(no matching pin)",
+        "(no matching pin)"
+      ], [
+        "GND",
+        "VDD",
+        "VIN1",
+        "VIN2",
+        "VOUT"
+      ]
+   ]
+  },
+  {
+   "name": [
+      "extracted",
+      "extracted"
+   ],
+   "devices": [
+       [
+         ["pmos", 3],
+         ["NOR", 2],
+         ["pch_25", 2],
+         ["nmos", 7 ]
+       ], [
+         ["pmos", 3 ],
+         ["NOR", 2 ],
+         ["pch_25", 2 ],
+         ["nmos", 7 ]
+       ]
+   ],
+   "nets": [
+    22,
+    22
+   ],
+   "badnets": [
+      [
+        [
+          [
+            "gnd",
+            [
+              [ "NOR", "1", 2 ],
+              [ "nmos", "drain|source", 6 ],
+              [ "nmos", "bulk", 7 ]
+            ]
+          ]
+        ], [
+          [
+            "GND",
+            [
+              [ "NOR", "GND", 2 ],
+              [ "nmos", "bulk", 7 ],
+              [ "nmos", "drain|source", 6 ]
+            ]
+          ]
+        ]
+      ],
+      [
+        [
+          [
+            "net023",
+            [
+              [ "pmos", "drain|source", 1 ],
+              [ "pch_25", "drain|source", 2 ]
+            ]
+          ]
+        ], [
+          [
+            "net023",
+            [
+              [ "pmos", "drain|source", 1 ],
+              [ "pch_25", "drain|source", 2 ]
+            ]
+          ]
+        ]
+      ],
+      [
+        [
+          [
+            "vdd",
+            [
+              [ "pmos", "bulk", 3 ],
+              [ "pmos", "drain|source", 1 ],
+              [ "NOR", "2", 2 ],
+              [ "pch_25", "bulk", 2 ]
+            ]
+          ]
+        ], [
+          [
+            "VDD",
+            [
+              [ "pmos", "drain|source", 1 ],
+              [ "pmos", "bulk", 3 ],
+              [ "pch_25", "bulk", 2 ],
+              [ "NOR", "VDD", 2 ]
+            ]
+          ]
+        ]
+      ],
+      [
+        [
+          [
+            "clk",
+            [
+              [ "pmos", "gate", 1 ],
+              [ "nmos", "gate", 5 ]
+            ]
+          ]
+        ], [
+          [
+            "CLK",
+            [
+              [ "pmos", "gate", 1 ],
+              [ "nmos", "gate", 5 ]
+            ]
+          ]
+        ]
+      ]
+   ],
+   "badelements": [
+      [
+        [
+          [
+            "nmos:10",
+            [
+              [ "drain", 4 ],
+              [ "gate", 6 ],
+              [ "bulk", 15 ]
+            ]
+          ]
+        ], [
+          [
+            "nmos:10",
+            [
+              [ "drain", 4 ],
+              [ "gate", 6 ],
+              [ "bulk", 15 ]
+            ]
+          ]
+        ]
+      ]
+   ],
+   "pins": [
+      [
+        ""
+      ], [
+        ""
+      ]
+   ]
+  }
+]

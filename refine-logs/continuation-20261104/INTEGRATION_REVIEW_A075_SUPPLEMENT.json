@@ -1,0 +1,142 @@
+{
+  "schema": "n2s.integration-independent-review-supplement.v1",
+  "topic": "A075 actual declared-boundary preservation after R3 rail-label recovery",
+  "reviewer": "/root/integration_reviewer",
+  "assurance": "same-family / provisional",
+  "time_utc": "2026-11-04T15:34:38.854209+00:00",
+  "verdict": "No must-fix found in bounded A075 source and artifact review; accepted provisionally.",
+  "source_sha256": {
+    "src/n2s/realize.py": "34a5464a9b95986a735f6ff8760238619d4d763e4850d42d9eeffd62a515e41e",
+    "tests/round7/test_declared_boundary_preservation.py": "7960c0096006479537629e287f48b354c8253aee9a702379d644c9453da00f01"
+  },
+  "runtime_diff": "/workspace/n2s-cloud/continuation/integration-review/a075-runtime.diff",
+  "parent_review": "/workspace/n2s-cloud/continuation/INTEGRATION_REVIEW.json",
+  "original_failure": {
+    "path": "/workspace/n2s-cloud/continuation/align55-review-01/ex_switched_capacitor_filter/native/report.json",
+    "observed": "Saved/native structure and108 ordered pin/attribute comparisons pass, but declared formalvss has only22 ordinary labels and no typed carrier; actual native header has7/8ports. Name-bound and ports fail. Original artifacts and5/24 time-limit candidate budget preserved."
+  },
+  "source_assessment": [
+    {
+      "contract": "Producer boundary versus checker backfill",
+      "assessment": "The R3 interface-policy producer postpass creates actual visible port+stub+literal same-net label. It does not edit source models/parameters/device pins or exporter/header logic. It inventories current visible typed items with binding._read_view and railspec.resolve; ordinary label text can establish a named used-net connection, but cannot count as an existing formal carrier."
+    },
+    {
+      "contract": "Used formal and missing visible identity",
+      "assessment": "Only default port_nets=None enables used-formal restoration. Used source net with no visible resolved name is recorded interface_boundary_unresolved and receives no reconstructed source connection. Existing canonical typed carriers are not duplicated."
+    },
+    {
+      "contract": "Unused formals and separate rail domains",
+      "assessment": "Unused declarations stay isolated with no wire or added rail glyph; classification uses actual source device nets and canonical alias keys, not ground/supply class equality. Existing unusedvdd/vss versus physicalvdd!/0, unusedglobals, multiple domain and wrong-short regressions passed."
+    },
+    {
+      "contract": "Global aliases",
+      "assessment": "Existing resolver requires explicit interface meaning plus a visible alias cell to identify a textless global rail. Independent fixture shows hidden net=VSS alone cannot supply binding: usedVSS remains unresolved; adding the legitimate visible ground=VSS alias recognizes the existing actual carrier without adding a duplicate port. No alias is guessed from a ground-like name."
+    },
+    {
+      "contract": "Explicit override and R2",
+      "assessment": "Caller-provided port_nets intentionally suppresses used-boundary restoration and is recorded in explicit_port_nets_override. This metadata does not waive downstream native/source port obligations; an intentionally anonymous drawing can still fail that stricter profile honestly. The postpass runs only for cfg.profileR3 and interface policy; frozenR2 regression proves it never calls the new disconnected-interface helper."
+    }
+  ],
+  "independent_saved_artifact_diff": {
+    "stages": [
+      {
+        "stage": "cand_004.drawio",
+        "original_instances": 65,
+        "common_instances_identical": true,
+        "original_wires_unchanged": 124,
+        "original_dots_unchanged": true,
+        "added_cells": [
+          "boundary_label_vss",
+          "port_vss"
+        ],
+        "added_stub_points": [
+          [
+            -60.0,
+            1300.0
+          ],
+          [
+            -20.0,
+            1300.0
+          ]
+        ],
+        "actual_native_header": ".subckt ex_switched_capacitor_filter voutn voutp vinp vinn id agnd vss vdd",
+        "saved_sha256": "5f1ab98d2f241a0456f58599184823ac58306b9bca0bcd8e1440630d58be4e40",
+        "all108ordered_pins_attributes": "passed"
+      },
+      {
+        "stage": "selected_normalized.drawio",
+        "original_instances": 65,
+        "common_instances_identical": true,
+        "original_wires_unchanged": 124,
+        "original_dots_unchanged": true,
+        "added_cells": [
+          "boundary_label_vss",
+          "port_vss"
+        ],
+        "added_stub_points": [
+          [
+            -60.0,
+            1300.0
+          ],
+          [
+            -20.0,
+            1300.0
+          ]
+        ],
+        "actual_native_header": ".subckt ex_switched_capacitor_filter voutn voutp vinp vinn id agnd vss vdd",
+        "saved_sha256": "5f1ab98d2f241a0456f58599184823ac58306b9bca0bcd8e1440630d58be4e40",
+        "all108ordered_pins_attributes": "passed"
+      },
+      {
+        "stage": "schematic.drawio",
+        "original_instances": 80,
+        "common_instances_identical": true,
+        "original_wires_unchanged": 118,
+        "original_dots_unchanged": true,
+        "added_cells": [
+          "boundary_label_vss",
+          "port_vss"
+        ],
+        "added_stub_points": [
+          [
+            -40.0,
+            1280.0
+          ],
+          [
+            0.0,
+            1280.0
+          ]
+        ],
+        "actual_native_header": ".subckt ex_switched_capacitor_filter voutn voutp vinp vinn id agnd vss vdd",
+        "saved_sha256": "8f9aab9568e066d69f57b8329db499a9f36cb5285fafd29ef0061d3fda0c3c43",
+        "all108ordered_pins_attributes": "passed"
+      }
+    ],
+    "negative": "Only port_vss deleted, all common instances and wires unchanged; actual native ports reject while108pins/attrs still pass",
+    "old_failure": "Original SC32 actual-native report retains missing-vss port failure; no source/device mutation."
+  },
+  "independent_fresh_actual_native": {
+    "summary": "/workspace/n2s-cloud/continuation/integration-review/a075-native-summary.json",
+    "positive_report": "/workspace/n2s-cloud/continuation/integration-review/a075-native-positive/report.json",
+    "negative_report": "/workspace/n2s-cloud/continuation/integration-review/a075-native-negative/report.json",
+    "result": "Exact repaired final saved file passes full required native profile with ordered8ports and108pins/attributes. Delete-only-port_vss artifact fails required profile/ports while retaining all108pins/attributes; no source/header backfill resurrects it. No new search or reconstructed schematic."
+  },
+  "independent_alias_probe": "/workspace/n2s-cloud/continuation/integration-review/a075-global-alias-probe.json",
+  "independent_tests": {
+    "result": "28 passed in81.80s; no skips",
+    "xml": "/workspace/n2s-cloud/continuation/integration-review/a075-focused.xml",
+    "log": "/workspace/n2s-cloud/continuation/integration-review/a075-focused.log",
+    "scope": "New declared-boundary suite plus existing DUT rail scope and resolved-rail suites: actualnative positive/deletion, unuseddistinctrails/wrongshort/global aliases/explicitoverride/R2/numeric divider guard."
+  },
+  "presentation_check": {
+    "png": "/workspace/n2s-cloud/continuation/sc32-boundary-repair-01/schematic-boundary-preserved.png",
+    "assessment": "Viewed actual PNG: appendedvss port/stub/name sits below legend with visible separation. Existing wide32-device overview is unchanged; no broad readability or full official-image pin-equivalence claim."
+  },
+  "findings": [],
+  "limits": [
+    "Same-family semantic acceptance remains provisional under pinnedARIS; no universal defect-free claim.",
+    "This review does not replace root all55 layout/deck acceptance or full regression.",
+    "No original-model numerical evidence is added for SC32.",
+    "No code/index/ref edits or new search by this reviewer during this review."
+  ]
+}

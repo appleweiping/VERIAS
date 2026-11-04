@@ -84,7 +84,7 @@ def _sig(d):
 
 def _draw_sch(c):
     sch, ev = realize_intent(c, recognize(c), {}, seed=0)
-    assert ev["exact_strict"], "precondition: the rules pipeline draws this circuit"
+    assert ev["verified"] is True, "precondition: source pins, attributes and boundaries are preserved"
     return sch
 
 
@@ -247,6 +247,9 @@ def test_I7_renamed_control_source_leaves_a_dangling_reference():
         for k, v in list(el.attrib.items()):
             if v == "Vsense":
                 el.set(k, "Vx")
+        # Rename the visible source as a user would; changing only hidden
+        # metadata is a stale-text mutation (covered separately above).
+        _set_shown_text(el, _visible_text(el).replace("Vsense", "Vx"))
     else:
         el.set("value", "Vx")
     rep = _reverify(ET.tostring(root, encoding="unicode"), c)
@@ -316,7 +319,9 @@ def test_I7_xschem_netlister_reproduces_the_source_attribute_exactly():
     if not exe:
         pytest.skip("xschem not installed on this host (installation pending the user's approval)")
     from n2s.eda.xschem import renetlist, write_sch
-    c = parse_netlist(DIVIDER, "div")
+    # Native renetlisting returns the typed R3 IR; compare the same public
+    # profile, not legacy string/empty-model storage against Canon/None.
+    c = parse_netlist(DIVIDER, "div", profile="r3")
     c2 = renetlist(write_sch(_draw_sch(c), c), exe=exe)
     assert equivalent(c, c2, "strict")
     assert {d.name: _sig(d) for d in c.devices} == {d.name: _sig(d) for d in c2.devices}
@@ -362,7 +367,20 @@ def test_I7_prompt_view_is_frozen_byte_identical():
     assert topology_view(c) == GOLDEN_TOPOLOGY_VIEW
     from n2s.agent import planner_messages
     from n2s.baselines import llm_direct
+    # Historical replay uses the explicit frozen R2 parser. Current typed
+    # prompts preserve device values and control-source identity.
+    c = parse_netlist(SRC, "src", profile="r2")
     assert GOLDEN_TOPOLOGY_VIEW in llm_direct.messages(c)[0]["content"]
     msgs = planner_messages(c, recognize(c))
     blob = json.dumps(msgs)
     assert json.dumps(GOLDEN_TOPOLOGY_VIEW)[1:-1] in blob
+
+
+def test_I7_current_prompt_keeps_model_size_and_control_source():
+    from n2s.agent import planner_messages
+    from n2s.baselines import llm_direct
+    c = parse_netlist(SRC, "src", profile="r3")
+    for messages in (llm_direct.messages(c), planner_messages(c, recognize(c))):
+        blob = "\n".join(m["content"] for m in messages)
+        assert "F1 out 0 Vsense 2" in blob
+        assert re.search(r"M1 out in 0 0 nch .*w=2u.*l=0.18u.*m=4", blob)

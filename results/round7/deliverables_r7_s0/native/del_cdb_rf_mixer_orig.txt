@@ -1,0 +1,148 @@
+
+Circuit 1 cell resistor and Circuit 2 cell resistor are black boxes.
+Warning: Equate pins:  cell resistor is a placeholder, treated as a black box.
+Warning: Equate pins:  cell resistor is a placeholder, treated as a black box.
+
+Subcircuit pins:
+Circuit 1: resistor                        |Circuit 2: resistor                        
+-------------------------------------------|-------------------------------------------
+1                                          |1                                          
+2                                          |2                                          
+---------------------------------------------------------------------------------------
+Cell pin lists are equivalent.
+Device classes resistor and resistor are equivalent.
+
+Circuit 1 cell nmos and Circuit 2 cell nmos are black boxes.
+Warning: Equate pins:  cell nmos is a placeholder, treated as a black box.
+Warning: Equate pins:  cell nmos is a placeholder, treated as a black box.
+
+Subcircuit pins:
+Circuit 1: nmos                            |Circuit 2: nmos                            
+-------------------------------------------|-------------------------------------------
+1                                          |1                                          
+2                                          |2                                          
+3                                          |3                                          
+4                                          |4                                          
+---------------------------------------------------------------------------------------
+Cell pin lists are equivalent.
+Device classes nmos and nmos are equivalent.
+
+Circuit 1 cell pmos and Circuit 2 cell pmos are black boxes.
+Warning: Equate pins:  cell pmos is a placeholder, treated as a black box.
+Warning: Equate pins:  cell pmos is a placeholder, treated as a black box.
+
+Subcircuit pins:
+Circuit 1: pmos                            |Circuit 2: pmos                            
+-------------------------------------------|-------------------------------------------
+1                                          |1                                          
+2                                          |2                                          
+3                                          |3                                          
+4                                          |4                                          
+---------------------------------------------------------------------------------------
+Cell pin lists are equivalent.
+Device classes pmos and pmos are equivalent.
+
+Subcircuit summary:
+Circuit 1: MIXER_RFBIAS_RES                |Circuit 2: MIXER_RFBIAS_RES                
+-------------------------------------------|-------------------------------------------
+resistor (4)                               |resistor (4)                               
+Number of devices: 4                       |Number of devices: 4                       
+Number of nets: 5                          |Number of nets: 5                          
+---------------------------------------------------------------------------------------
+Netlists match uniquely.
+
+Subcircuit pins:
+Circuit 1: MIXER_RFBIAS_RES                |Circuit 2: MIXER_RFBIAS_RES                
+-------------------------------------------|-------------------------------------------
+tail_bias                                  |tail_bias                                  
+p                                          |p                                          
+m                                          |m                                          
+---------------------------------------------------------------------------------------
+Cell pin lists are equivalent.
+Device classes MIXER_RFBIAS_RES and MIXER_RFBIAS_RES are equivalent.
+
+Subcircuit summary:
+Circuit 1: MIXER_LOSWBIAS_RES              |Circuit 2: MIXER_LOSWBIAS_RES              
+-------------------------------------------|-------------------------------------------
+resistor (10)                              |resistor (10)                              
+Number of devices: 10                      |Number of devices: 10                      
+Number of nets: 11                         |Number of nets: 11                         
+---------------------------------------------------------------------------------------
+Netlists match uniquely.
+
+Subcircuit pins:
+Circuit 1: MIXER_LOSWBIAS_RES              |Circuit 2: MIXER_LOSWBIAS_RES              
+-------------------------------------------|-------------------------------------------
+mixer_lobias                               |mixer_lobias                               
+vdd                                        |vdd                                        
+vss                                        |vss                                        
+---------------------------------------------------------------------------------------
+Cell pin lists are equivalent.
+Device classes MIXER_LOSWBIAS_RES and MIXER_LOSWBIAS_RES are equivalent.
+
+Subcircuit summary:
+Circuit 1: MIXER_LOAD_RES_HBW              |Circuit 2: MIXER_LOAD_RES_HBW              
+-------------------------------------------|-------------------------------------------
+resistor (4)                               |resistor (4)                               
+Number of devices: 4                       |Number of devices: 4                       
+Number of nets: 4                          |Number of nets: 4                          
+---------------------------------------------------------------------------------------
+Netlists match uniquely.
+
+Subcircuit pins:
+Circuit 1: MIXER_LOAD_RES_HBW              |Circuit 2: MIXER_LOAD_RES_HBW              
+-------------------------------------------|-------------------------------------------
+a                                          |a                                          
+b                                          |b                                          
+---------------------------------------------------------------------------------------
+Cell pin lists are equivalent.
+Device classes MIXER_LOAD_RES_HBW and MIXER_LOAD_RES_HBW are equivalent.
+
+Circuit 1 cell mimcap and Circuit 2 cell mimcap are black boxes.
+Warning: Equate pins:  cell mimcap is a placeholder, treated as a black box.
+Warning: Equate pins:  cell mimcap is a placeholder, treated as a black box.
+
+Subcircuit pins:
+Circuit 1: mimcap                          |Circuit 2: mimcap                          
+-------------------------------------------|-------------------------------------------
+1                                          |1                                          
+2                                          |2                                          
+3                                          |3                                          
+---------------------------------------------------------------------------------------
+Cell pin lists are equivalent.
+Device classes mimcap and mimcap are equivalent.
+
+Subcircuit summary:
+Circuit 1: mixer                           |Circuit 2: extracted                       
+-------------------------------------------|-------------------------------------------
+nmos (18->17)                              |nmos (18->17)                              
+pmos (8->4)                                |pmos (8->4)                                
+MIXER_RFBIAS_RES (1)                       |MIXER_RFBIAS_RES (1)                       
+MIXER_LOSWBIAS_RES (2)                     |MIXER_LOSWBIAS_RES (2)                     
+MIXER_LOAD_RES_HBW (2)                     |MIXER_LOAD_RES_HBW (2)                     
+resistor (10)                              |resistor (10)                              
+mimcap (3)                                 |mimcap (3)                                 
+Number of devices: 39                      |Number of devices: 39                      
+Number of nets: 25                         |Number of nets: 25                         
+---------------------------------------------------------------------------------------
+Resolving symmetries by property value.
+Resolving symmetries by pin name.
+Netlists match with 5 symmetries.
+
+Subcircuit pins:
+Circuit 1: mixer                           |Circuit 2: extracted                       
+-------------------------------------------|-------------------------------------------
+outm                                       |outm                                       
+outp                                       |outp                                       
+lop                                        |lop                                        
+lom                                        |lom                                        
+rfp                                        |rfp                                        
+vdd                                        |vdd                                        
+mixer_tail_iin                             |mixer_tail_iin                             
+vss                                        |vss                                        
+---------------------------------------------------------------------------------------
+Cell pin lists are equivalent.
+Device classes mixer and extracted are equivalent.
+
+Final result: Circuits match uniquely.
+.

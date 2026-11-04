@@ -1,0 +1,113 @@
+Netgen 1.5.272 compiled on Tue Mar  5 23:16:53 UTC 2024
+Warning: netgen command 'format' use fully-qualified name '::netgen::format'
+Warning: netgen command 'global' use fully-qualified name '::netgen::global'
+Generating JSON file result
+Reading netlist file /tmp/r4lvs_p2g6s_u1/orig.spice
+Ignoring line starting with token: +
+line number 13 = '+    ARTIST=2'
+Call to undefined subcircuit resistor
+Creating placeholder cell definition.
+Call to undefined subcircuit mimcap
+Creating placeholder cell definition.
+Call to undefined subcircuit nmos
+Creating placeholder cell definition.
+Call to undefined subcircuit moscap
+Creating placeholder cell definition.
+Call to undefined subcircuit spiral_sym_ct_mu_z
+Creating placeholder cell definition.
+File /tmp/r4lvs_p2g6s_u1/orig.spice read with 1 warning.
+Reading netlist file /tmp/r4lvs_p2g6s_u1/xschem.spice
+Call to undefined subcircuit spiral_sym_ct_mu_z
+Creating placeholder cell definition.
+Call to undefined subcircuit capbank_gp_lowC_noLSB_9u_2BITS
+Creating placeholder cell definition.
+Call to undefined subcircuit moscap
+Creating placeholder cell definition.
+Call to undefined subcircuit nmos
+Creating placeholder cell definition.
+Ignoring line starting with token: .option
+line number 14 = '.option parhier=local'
+Ignoring line starting with token: .temp
+line number 15 = '.temp 25.0'
+Ignoring line starting with token: .OPTION
+line number 18 = '.OPTION ARTIST=2 INGOLD=2 PARHIER=LOCAL PSF=2'
+Call to undefined subcircuit resistor
+Creating placeholder cell definition.
+Call to undefined subcircuit mimcap
+Creating placeholder cell definition.
+File /tmp/r4lvs_p2g6s_u1/xschem.spice read with 3 warnings.
+
+Reading setup file /tmp/n2s_netgen_setup/generic_bound.tcl
+
+No property as found for device pmos
+No property ad found for device pmos
+No property ps found for device pmos
+No property pd found for device pmos
+No property as found for device pmos
+No property ad found for device pmos
+No property ps found for device pmos
+No property pd found for device pmos
+Comparison output logged to file /tmp/claude-0/r7/gate_g5/del/native/del_cdb_rf_bandpass_filter_orig.txt
+Logging to file "/tmp/claude-0/r7/gate_g5/del/native/del_cdb_rf_bandpass_filter_orig.txt" enabled
+Circuit resistor contains no devices.
+Circuit mimcap contains no devices.
+Circuit nmos contains no devices.
+
+Contents of circuit 1:  Circuit: 'res_24K'
+Circuit res_24K contains 4 device instances.
+  Class: resistor              instances:   4
+Circuit contains 6 nets.
+Contents of circuit 2:  Circuit: 'res_24K'
+Circuit res_24K contains 4 device instances.
+  Class: resistor              instances:   4
+Circuit contains 6 nets.
+
+Circuit 1 contains 4 devices, Circuit 2 contains 4 devices.
+Circuit 1 contains 6 nets,    Circuit 2 contains 6 nets.
+
+Circuit moscap contains no devices.
+
+Contents of circuit 1:  Circuit: 'capbank_gp_lowC_noLSB_9u_2BITS'
+Circuit capbank_gp_lowC_noLSB_9u_2BITS contains 42 device instances.
+  Class: pmos                  instances:  16
+  Class: mimcap                instances:   4
+  Class: nmos                  instances:  18
+  Class: res_24K               instances:   4
+Circuit contains 28 nets.
+Contents of circuit 2:  Circuit: 'capbank_gp_lowC_noLSB_9u_2BITS'
+Circuit capbank_gp_lowC_noLSB_9u_2BITS contains 42 device instances.
+  Class: pmos                  instances:  16
+  Class: mimcap                instances:   4
+  Class: nmos                  instances:  18
+  Class: res_24K               instances:   4
+Circuit contains 28 nets.
+
+Circuit 1 contains 42 devices, Circuit 2 contains 42 devices.
+Circuit 1 contains 28 nets,    Circuit 2 contains 28 nets.
+
+Circuit spiral_sym_ct_mu_z contains no devices.
+
+Contents of circuit 1:  Circuit: 'BPF6_10G_2BITS'
+Circuit BPF6_10G_2BITS contains 8 device instances.
+  Class: nmos                  instances:   4
+  Class: capbank_gp_lowC_noLSB_9u_2BITS instances:   1
+  Class: moscap                instances:   2
+  Class: spiral_sym_ct_mu_z    instances:   1
+Circuit contains 12 nets.
+Contents of circuit 2:  Circuit: 'extracted'
+Circuit extracted contains 8 device instances.
+  Class: nmos                  instances:   4
+  Class: capbank_gp_lowC_noLSB_9u_2BITS instances:   1
+  Class: moscap                instances:   2
+  Class: spiral_sym_ct_mu_z    instances:   1
+Circuit contains 12 nets.
+
+Circuit 1 contains 8 devices, Circuit 2 contains 8 devices.
+Circuit 1 contains 12 nets,    Circuit 2 contains 12 nets.
+
+
+Final result: 
+Top level cell failed pin matching.
+
+Logging to file "/tmp/claude-0/r7/gate_g5/del/native/del_cdb_rf_bandpass_filter_orig.txt" disabled
+LVS Done.

@@ -1,0 +1,142 @@
+{
+  "schema": "n2s.native-review.v1",
+  "source": {
+    "name": "sky130_inverter",
+    "top": "sky130_inverter",
+    "devices": 2,
+    "deck": "/workspace/n2s-cloud/continuation/open-pdk-review-final-01/positive/source_dut.sp",
+    "provenance": "caller_supplied_audited_DUT_text"
+  },
+  "drawing": {
+    "status": "passed",
+    "path": "/workspace/n2s-cloud/continuation/open-pdk-review-final-01/inverter.drawio",
+    "issues": [],
+    "extraction_stats": {
+      "dangling_ends": 0,
+      "unattached_pins": 0
+    },
+    "port_annotation": "source order only for actual typed port/supply terminals"
+  },
+  "native": {
+    "status": "passed",
+    "supported": true,
+    "blockers": [],
+    "bundle": "/workspace/n2s-cloud/continuation/open-pdk-review-final-01/positive/bundle",
+    "netlist": "/workspace/n2s-cloud/continuation/open-pdk-review-final-01/positive/xschem_actual.sp",
+    "provenance": "actual_xschem_netlister_from_saved_native_files"
+  },
+  "structure": {
+    "status": "passed",
+    "exact_attr": true,
+    "policy": "legacy_graph AND named ordered pin/complete attribute fidelity",
+    "issues": []
+  },
+  "name_bound": {
+    "ok": true,
+    "issues": [],
+    "n_devices": 2,
+    "unresolved_params": 4,
+    "n_named_in_xschem": 2,
+    "status": "passed"
+  },
+  "legacy_graph": {
+    "status": "passed",
+    "exact_attr": true,
+    "issues": [],
+    "policy": "existing graph electrical equivalence, including permitted terminal symmetries"
+  },
+  "pin_fidelity": {
+    "status": "passed",
+    "pins_status": "passed",
+    "attributes_status": "passed",
+    "policy": "named device identities; every ordered pin role and complete canonical electrical attributes; no terminal permutation",
+    "devices_compared": 2,
+    "pins_compared": 8,
+    "issues": []
+  },
+  "ports": {
+    "status": "passed",
+    "expected": [
+      "vin",
+      "vout",
+      "vdd",
+      "vss"
+    ],
+    "actual": [
+      "vin",
+      "vout",
+      "vdd",
+      "vss"
+    ],
+    "policy": "actual native header, ordered; no sidecar port substitution"
+  },
+  "inferred_native_boundary": {
+    "status": "not_applicable",
+    "policy": "strict source interface applies"
+  },
+  "simulation": {
+    "status": "passed",
+    "supported": true,
+    "blockers": [],
+    "analyses": [
+      "op",
+      "ac",
+      "tran"
+    ],
+    "pdk_signoff": false,
+    "scope": "explicit_models",
+    "label": "Synthetic SKY130 1.8V TT CMOS inverter; 27C; explicit micron wrapper geometry",
+    "native": {
+      "status": "passed",
+      "mode": "simulation",
+      "netlist": "/workspace/n2s-cloud/continuation/open-pdk-review-final-01/positive/xschem_simulation_actual.sp",
+      "provenance": "actual_xschem_netlister_from_same_saved_native_files",
+      "boundary_adapter": "activate_actual_xschem_commented_top_boundary_only",
+      "boundary_adapter_trace": [
+        {
+          "line": 2,
+          "before": "**.subckt sky130_inverter vin vout vdd vss",
+          "after": ".subckt sky130_inverter vin vout vdd vss"
+        },
+        {
+          "line": 9,
+          "before": "**.ends",
+          "after": ".ends"
+        }
+      ],
+      "raw_sha256": "a1b9b6e05c4ebf9c977c1bdabb26dc97af5dfba1c40783ccd67a14cbca70c183",
+      "dut_sha256": "00a99a451956e6487daf794bf55f35d54740de9afcaa563390cb2164db2371a3",
+      "pin_fidelity": {
+        "status": "passed",
+        "pins_status": "passed",
+        "attributes_status": "passed",
+        "policy": "named device identities; every ordered pin role and complete canonical electrical attributes; no terminal permutation",
+        "devices_compared": 2,
+        "pins_compared": 8,
+        "issues": []
+      },
+      "name_bound": {
+        "ok": true,
+        "issues": [],
+        "n_devices": 2,
+        "unresolved_params": 4,
+        "n_named_in_xschem": 2
+      },
+      "boundary_matches_lvs": true
+    },
+    "comparison": {
+      "agree": true,
+      "compared": 1907,
+      "missing": [],
+      "worst": null,
+      "errors": [],
+      "surrogates": [],
+      "max_ratio": 9.72632749024359e-08,
+      "comparison_scope": "all_actual_raw_vectors_after_recorded_net_rename",
+      "net_rename": {}
+    },
+    "source_deck": "/workspace/n2s-cloud/continuation/open-pdk-review-final-01/positive/source_bench.sp",
+    "native_deck": "/workspace/n2s-cloud/continuation/open-pdk-review-final-01/positive/native_bench.sp"
+  },
+  "claim": "Saved-drawing electrical consistency under the recorded bench; no PDK/Virtuoso signoff"
+}

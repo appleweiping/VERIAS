@@ -1,0 +1,435 @@
+{
+  "schema": 1,
+  "id": "cdb_lfa_five_transistor_ota_v2",
+  "source_file": "2019_10_01_5t_OTA.sp",
+  "top": null,
+  "scope": "whole_deck",
+  "reference_image": "schematic.PNG",
+  "reference_page": 1,
+  "auxiliary_images": [],
+  "official_match_status": "scope_mismatch",
+  "official_match_notes": [
+    "No DUT declaration: retain full source deck including explicit stimuli/load; image illustrates core/context only."
+  ],
+  "source_path": "/workspace/Netlist2Schematic/data/align_pairs/cdb_lfa_five_transistor_ota_v2/2019_10_01_5t_OTA.sp",
+  "source_sha256": "484ae2f3aaabf94f5291a758cc68445c14ee06c14ca9a6408208dd4627afee13",
+  "source_relative_path": "cdb_lfa_five_transistor_ota_v2/2019_10_01_5t_OTA.sp",
+  "normalized_path": "/workspace/n2s-cloud/continuation/source-ground-context/prepared-55-v2/cdb_lfa_five_transistor_ota_v2.sp",
+  "trace_path": "/workspace/n2s-cloud/continuation/source-ground-context/prepared-55-v2/cdb_lfa_five_transistor_ota_v2.trace.json",
+  "registry": "align_bare_mos_4pin_v1",
+  "input_status": "parsed",
+  "blocked_reason": null,
+  "simulation_ready": false,
+  "simulation_limitation": "Structural preparation only; no model/testbench/numerical validation performed.",
+  "parameter_authority": "source_symbolic_or_literal",
+  "images": [
+    {
+      "file": "schematic.PNG",
+      "source": "CircuitsDatabase/Sized_Netlists/Low_frequency_analog/Five_transistor_OTA_v2/schematic.PNG",
+      "blob": "842c24b22a583a06d4fcfeae84388090cfc7a57a",
+      "sha256": "6640da381c482c5de498d90693a8ca0a234444bce474ba5d44aa95a8761b1885"
+    }
+  ],
+  "path_portability": "source_relative_path is relative to the pair dataset; normalized_path/trace_path/source_path are runtime-local generated locations. Rerun prepare_align_review on each checkout/host.",
+  "primitive_canonicalization": "Existing strict parser canonicalizes bare Spectre nmos/pmos keyword masters into device kind; Device.model may therefore be None. Literal masters remain in normalized source and trace.original_fields. Custom named models are never substituted by this adapter and must remain explicit or block parsing.",
+  "source_parse_policy": {
+    "policy_version": "original_source_ground_v1",
+    "source_sha256": "484ae2f3aaabf94f5291a758cc68445c14ee06c14ca9a6408208dd4627afee13",
+    "authority": "original_source_language_or_declarations_not_parenthesized_instances",
+    "original_language": "spice_or_derived_spice",
+    "parser_kwargs": {
+      "dialect": "spice",
+      "ground_aliases": true
+    }
+  },
+  "source_parse_policy_sha256": "012230e5a74f5a1c3bd6a176c8ecf5ef87b77e46ef064fdf4196696d2af879c3",
+  "requires_registry": false,
+  "source_dialect": "spice_or_hspice",
+  "selected_definitions": [],
+  "excluded_statement_count": 0,
+  "n_devices": 11,
+  "kinds": {
+    "nmos": 4,
+    "pmos": 2,
+    "vsrc": 3,
+    "isrc": 1,
+    "cap": 1
+  },
+  "ports": [],
+  "name_map": {
+    "adapter_devices": [
+      {
+        "scope": null,
+        "source_name": "m5",
+        "normalized_name": "m5"
+      },
+      {
+        "scope": null,
+        "source_name": "m4",
+        "normalized_name": "m4"
+      },
+      {
+        "scope": null,
+        "source_name": "m3",
+        "normalized_name": "m3"
+      },
+      {
+        "scope": null,
+        "source_name": "m0",
+        "normalized_name": "m0"
+      },
+      {
+        "scope": null,
+        "source_name": "m2",
+        "normalized_name": "m2"
+      },
+      {
+        "scope": null,
+        "source_name": "m1",
+        "normalized_name": "m1"
+      },
+      {
+        "scope": null,
+        "source_name": "v2",
+        "normalized_name": "v2"
+      },
+      {
+        "scope": null,
+        "source_name": "v1",
+        "normalized_name": "v1"
+      },
+      {
+        "scope": null,
+        "source_name": "v0",
+        "normalized_name": "v0"
+      },
+      {
+        "scope": null,
+        "source_name": "i5",
+        "normalized_name": "i5"
+      },
+      {
+        "scope": null,
+        "source_name": "c1",
+        "normalized_name": "c1"
+      }
+    ],
+    "flattened_devices": [
+      {
+        "source_instance_path": [
+          "m5"
+        ],
+        "normalized_name": "m5",
+        "parsed_pins": {
+          "d": "net2",
+          "g": "net2",
+          "s": "0",
+          "b": "0"
+        }
+      },
+      {
+        "source_instance_path": [
+          "m4"
+        ],
+        "normalized_name": "m4",
+        "parsed_pins": {
+          "d": "net10",
+          "g": "net2",
+          "s": "0",
+          "b": "0"
+        }
+      },
+      {
+        "source_instance_path": [
+          "m3"
+        ],
+        "normalized_name": "m3",
+        "parsed_pins": {
+          "d": "vout",
+          "g": "net15",
+          "s": "net10",
+          "b": "0"
+        }
+      },
+      {
+        "source_instance_path": [
+          "m0"
+        ],
+        "normalized_name": "m0",
+        "parsed_pins": {
+          "d": "net8",
+          "g": "net17",
+          "s": "net10",
+          "b": "0"
+        }
+      },
+      {
+        "source_instance_path": [
+          "m2"
+        ],
+        "normalized_name": "m2",
+        "parsed_pins": {
+          "d": "vout",
+          "g": "net8",
+          "s": "vdd",
+          "b": "vdd"
+        }
+      },
+      {
+        "source_instance_path": [
+          "m1"
+        ],
+        "normalized_name": "m1",
+        "parsed_pins": {
+          "d": "net8",
+          "g": "net8",
+          "s": "vdd",
+          "b": "vdd"
+        }
+      },
+      {
+        "source_instance_path": [
+          "v2"
+        ],
+        "normalized_name": "v2",
+        "parsed_pins": {
+          "p": "net15",
+          "n": "0"
+        }
+      },
+      {
+        "source_instance_path": [
+          "v1"
+        ],
+        "normalized_name": "v1",
+        "parsed_pins": {
+          "p": "net17",
+          "n": "0"
+        }
+      },
+      {
+        "source_instance_path": [
+          "v0"
+        ],
+        "normalized_name": "v0",
+        "parsed_pins": {
+          "p": "vdd",
+          "n": "0"
+        }
+      },
+      {
+        "source_instance_path": [
+          "i5"
+        ],
+        "normalized_name": "i5",
+        "parsed_pins": {
+          "p": "vdd",
+          "n": "net2"
+        }
+      },
+      {
+        "source_instance_path": [
+          "c1"
+        ],
+        "normalized_name": "c1",
+        "parsed_pins": {
+          "p": "vout",
+          "n": "0"
+        }
+      }
+    ],
+    "source_nets": [
+      {
+        "scope": null,
+        "source_name": "net2",
+        "normalized_source_name": "net2"
+      },
+      {
+        "scope": null,
+        "source_name": "net2",
+        "normalized_source_name": "net2"
+      },
+      {
+        "scope": null,
+        "source_name": "0",
+        "normalized_source_name": "0"
+      },
+      {
+        "scope": null,
+        "source_name": "0",
+        "normalized_source_name": "0"
+      },
+      {
+        "scope": null,
+        "source_name": "net10",
+        "normalized_source_name": "net10"
+      },
+      {
+        "scope": null,
+        "source_name": "net2",
+        "normalized_source_name": "net2"
+      },
+      {
+        "scope": null,
+        "source_name": "0",
+        "normalized_source_name": "0"
+      },
+      {
+        "scope": null,
+        "source_name": "0",
+        "normalized_source_name": "0"
+      },
+      {
+        "scope": null,
+        "source_name": "vout",
+        "normalized_source_name": "vout"
+      },
+      {
+        "scope": null,
+        "source_name": "net15",
+        "normalized_source_name": "net15"
+      },
+      {
+        "scope": null,
+        "source_name": "net10",
+        "normalized_source_name": "net10"
+      },
+      {
+        "scope": null,
+        "source_name": "0",
+        "normalized_source_name": "0"
+      },
+      {
+        "scope": null,
+        "source_name": "net8",
+        "normalized_source_name": "net8"
+      },
+      {
+        "scope": null,
+        "source_name": "net17",
+        "normalized_source_name": "net17"
+      },
+      {
+        "scope": null,
+        "source_name": "net10",
+        "normalized_source_name": "net10"
+      },
+      {
+        "scope": null,
+        "source_name": "0",
+        "normalized_source_name": "0"
+      },
+      {
+        "scope": null,
+        "source_name": "vout",
+        "normalized_source_name": "vout"
+      },
+      {
+        "scope": null,
+        "source_name": "net8",
+        "normalized_source_name": "net8"
+      },
+      {
+        "scope": null,
+        "source_name": "vdd",
+        "normalized_source_name": "vdd"
+      },
+      {
+        "scope": null,
+        "source_name": "vdd",
+        "normalized_source_name": "vdd"
+      },
+      {
+        "scope": null,
+        "source_name": "net8",
+        "normalized_source_name": "net8"
+      },
+      {
+        "scope": null,
+        "source_name": "net8",
+        "normalized_source_name": "net8"
+      },
+      {
+        "scope": null,
+        "source_name": "vdd",
+        "normalized_source_name": "vdd"
+      },
+      {
+        "scope": null,
+        "source_name": "vdd",
+        "normalized_source_name": "vdd"
+      },
+      {
+        "scope": null,
+        "source_name": "net15",
+        "normalized_source_name": "net15"
+      },
+      {
+        "scope": null,
+        "source_name": "0",
+        "normalized_source_name": "0"
+      },
+      {
+        "scope": null,
+        "source_name": "net17",
+        "normalized_source_name": "net17"
+      },
+      {
+        "scope": null,
+        "source_name": "0",
+        "normalized_source_name": "0"
+      },
+      {
+        "scope": null,
+        "source_name": "vdd",
+        "normalized_source_name": "vdd"
+      },
+      {
+        "scope": null,
+        "source_name": "0",
+        "normalized_source_name": "0"
+      },
+      {
+        "scope": null,
+        "source_name": "vdd",
+        "normalized_source_name": "vdd"
+      },
+      {
+        "scope": null,
+        "source_name": "net2",
+        "normalized_source_name": "net2"
+      },
+      {
+        "scope": null,
+        "source_name": "vout",
+        "normalized_source_name": "vout"
+      },
+      {
+        "scope": null,
+        "source_name": "0",
+        "normalized_source_name": "0"
+      }
+    ],
+    "normalized_nets": [
+      "0",
+      "net10",
+      "net15",
+      "net17",
+      "net2",
+      "net8",
+      "vdd",
+      "vout"
+    ],
+    "note": "Adapter preserves source spelling in normalized text. Flattened instance paths, parsed pin nets and net-origin classification record parser canonicalization separately.",
+    "net_origin": {
+      "net10": "user",
+      "vdd": "user",
+      "0": "user",
+      "net2": "user",
+      "net15": "user",
+      "net17": "user",
+      "net8": "user",
+      "vout": "user"
+    }
+  }
+}

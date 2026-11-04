@@ -1,0 +1,51 @@
+{
+  "schema": 1,
+  "id": "cdb_lfa_comparator_clocked",
+  "source_file": "Netlist_comparator",
+  "top": null,
+  "scope": "whole_deck",
+  "reference_image": "Schematic.PNG",
+  "reference_page": 1,
+  "auxiliary_images": [],
+  "official_match_status": "unreviewed",
+  "official_match_notes": [],
+  "source_path": "/workspace/Netlist2Schematic/data/align_pairs/cdb_lfa_comparator_clocked/Netlist_comparator",
+  "source_sha256": "2244a92c1b938b25dde945b8719972ced2ec5cb234408285d1f6fc99a64aefa6",
+  "source_relative_path": "cdb_lfa_comparator_clocked/Netlist_comparator",
+  "normalized_path": "/workspace/n2s-cloud/continuation/source-ground-context/prepared-55-v2/cdb_lfa_comparator_clocked.sp",
+  "trace_path": "/workspace/n2s-cloud/continuation/source-ground-context/prepared-55-v2/cdb_lfa_comparator_clocked.trace.json",
+  "registry": "align_bare_mos_4pin_v1",
+  "input_status": "blocked",
+  "blocked_reason": "2 problem(s) flattening cdb_lfa_comparator_clocked:\n  /workspace/n2s-cloud/continuation/source-ground-context/prepared-55-v2/cdb_lfa_comparator_clocked.sp:27: M0: subckt 'pch_25' is not defined (flatten; allow_blackbox=True keeps it as a black box)\n  /workspace/n2s-cloud/continuation/source-ground-context/prepared-55-v2/cdb_lfa_comparator_clocked.sp:28: M1: subckt 'pch_25' is not defined (flatten; allow_blackbox=True keeps it as a black box)",
+  "simulation_ready": false,
+  "simulation_limitation": "Structural preparation only; no model/testbench/numerical validation performed.",
+  "parameter_authority": "source_symbolic_or_literal",
+  "images": [
+    {
+      "file": "Schematic.PNG",
+      "source": "CircuitsDatabase/Sized_Netlists/Low_frequency_analog/Comparator_clocked/Schematic.PNG",
+      "blob": "3e570de7e5dc2332d5cb51f5f7ef7be7fd663ccd",
+      "sha256": "0feb37c127987d74291fd3e164edc9bc72ca0730a1d387b6275a2f1edcd83dc6"
+    }
+  ],
+  "path_portability": "source_relative_path is relative to the pair dataset; normalized_path/trace_path/source_path are runtime-local generated locations. Rerun prepare_align_review on each checkout/host.",
+  "primitive_canonicalization": "Existing strict parser canonicalizes bare Spectre nmos/pmos keyword masters into device kind; Device.model may therefore be None. Literal masters remain in normalized source and trace.original_fields. Custom named models are never substituted by this adapter and must remain explicit or block parsing.",
+  "source_parse_policy": {
+    "policy_version": "original_source_ground_v1",
+    "source_sha256": "2244a92c1b938b25dde945b8719972ced2ec5cb234408285d1f6fc99a64aefa6",
+    "authority": "original_source_language_or_declarations_not_parenthesized_instances",
+    "original_language": "spectre",
+    "parser_kwargs": {
+      "dialect": "spice",
+      "ground_aliases": false
+    }
+  },
+  "source_parse_policy_sha256": "52d0f5d56792e9ffa8e3b1e9473f91509a479db691249c48242ea1ce672334dd",
+  "requires_registry": false,
+  "source_dialect": "spectre_or_mixed",
+  "selected_definitions": [
+    "NOR"
+  ],
+  "excluded_statement_count": 0,
+  "blocker_class": "strict_parser_or_unknown_primitive"
+}

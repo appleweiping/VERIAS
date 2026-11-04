@@ -1,0 +1,81 @@
+{
+  "actual_model": "gpt-6.1-sol",
+  "status": "frozen_for_parent_full_integration_suite",
+  "scope": "Only explicit R3 ground-consumer imports/local import shadows in 20 files, plus tests/round7/test_ground_profile_isolation.py.",
+  "git_actions": "No Git operations performed by this agent in this task.",
+  "helper_owner": "review_campaign owns netlist.py. Confirmed exports is_ground_by_name_r3 and is_ground_r3; public is_ground_by_name/is_ground remain finite legacy names/context.",
+  "consumer_files": [
+    "src/n2s/railspec.py",
+    "src/n2s/roles.py",
+    "src/n2s/binding.py",
+    "src/n2s/intent.py",
+    "src/n2s/mirror_pairs.py",
+    "src/n2s/cell_template.py",
+    "src/n2s/net_annotations.py",
+    "probe/m3/_vendor/common_I6r.py",
+    "probe/m3/context.py",
+    "probe/m3/drawing.py",
+    "probe/m3/hierarchy.py",
+    "probe/m3/labels.py",
+    "probe/m3/place.py",
+    "probe/m3/testing.py",
+    "src/n2s/extract.py",
+    "src/n2s/pipeline.py",
+    "src/n2s/reverify.py",
+    "src/n2s/realize.py",
+    "src/n2s/recognize.py",
+    "src/n2s/graph.py"
+  ],
+  "import_sites": "/workspace/n2s-cloud/ground-r3-import-sites.json",
+  "import_patch": "/workspace/n2s-cloud/GROUND_R3_CONSUMER_IMPORTS.diff",
+  "r3_consumer_changes": [
+    "railspec._is_ground_name; roles.declare; binding required_names and _is_ground_like use explicit R3 by-name helper.",
+    "Mixed modules use local R3 import aliases only inside recognize._classify_port_r3, graph.interface_names, extract.wire_nets, pipeline._evaluate_r3, reverify._reverify_drawio and realize._g_nr.",
+    "R3-only intent, mirror_pairs, cell_template, net_annotations and probe/m3 consumers, including _vendor/common_I6r.declared/context checks, use explicit R3 imports."
+  ],
+  "legacy_paths_preserved": [
+    "recognize legacy classifiers/recognizers retain global legacy is_ground.",
+    "graph.net_class and _topo_graph retain module-level legacy is_ground_by_name alias.",
+    "extract._extract_r2 and pipeline.evaluate R2 branch retain their original by-name imports.",
+    "realize._Rails R2 mode, choose_symbol bulk_rule=r2, _place_rail text=None and _optimize_flips retain legacy helpers.",
+    "Legacy place/metrics/routers/agent/recognize_legacy files unchanged by this task.",
+    "Pipeline CRLF preserved: all234 LF endings are CRLF; no whole-file normalization."
+  ],
+  "validation": {
+    "new_tests": {
+      "passed": 15,
+      "failed": 0,
+      "skipped": 0,
+      "xml": "/workspace/n2s-cloud/ground-profile-isolation-final.xml"
+    },
+    "new_test_contracts": "Explicit R2 cfg/parser while N2S_PROFILE=r3: vss_ota is signal class, has no R2 ground glyph, keeps nmos4 and separate hierarchical local nets. Explicit R3 role/binding/implied-bulk/name/annotation/wire/probe behavior retains broad vss_ota/gnd_core/avss1/dgnd_analog! names. Context-only custom grounds remain context-only; unrelated strings are not guessed.",
+    "broader_focused_run": {
+      "passed": 134,
+      "failed": 7,
+      "xml": "/workspace/n2s-cloud/ground-profile-focused.xml"
+    },
+    "failure_attribution": {
+      "same_failure_set_with_pre_isolation_broad_public_predicates": true,
+      "comparison_xml": "/workspace/n2s-cloud/ground-profile-broad-predicate-comparison.xml",
+      "failures": [
+        "tests.round3.test_I2_contract_r3::test_GUARD_mirrored_drawing_verifies",
+        "tests.round3.test_I2_contract_r3::test_GUARD_swap_of_identical_devices_is_accepted",
+        "tests.round3.test_I2_contract_r3::test_GUARD_translated_drawing_verifies",
+        "tests.round3.test_I2_contract_r3::test_evaluate_reports_both_contracts_in_new_columns",
+        "tests.round3.test_I2_contract_r3::test_ports_bound_counts_correct_bindings_only",
+        "tests.round3.test_I2_contract_r3::test_rail_like_declared_ports_are_required_rails",
+        "tests.round7.test_round7_generality::test_ds_rail_ties_drain_and_source_to_one_glyph"
+      ],
+      "method": "In a fresh Python subprocess only, reassigned netlist public predicates to the broad R3 helpers before loading consumers, then replayed precisely the seven failing selectors. No repository source changes or environment switch to R2. All seven failures reproduced."
+    },
+    "independent_review": {
+      "agent": "integration_reviewer",
+      "verdict": "No additional ground-migration must-fix",
+      "evidence": "/workspace/n2s-cloud/continuation/integration-review/r2-r3-environment-isolation.json",
+      "independence": "fresh reviewer, same-family/provisional"
+    },
+    "full_suite": "Parent owns the complete integrated suite. Seven broader failures remain visible; this receipt does not claim the integrated framework is all-green."
+  },
+  "remaining_owned_scope_issues": [],
+  "handoff": "Source imports and new tests frozen. Parent can proceed with integration checks and independently resolve the preserved unrelated contract/routing-test failures. No source logic outside the import migration was edited."
+}

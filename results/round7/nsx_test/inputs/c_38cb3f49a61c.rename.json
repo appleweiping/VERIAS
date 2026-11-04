@@ -1,0 +1,218 @@
+{
+ "condition": "raw",
+ "convert_report": {
+  "by_kind": {
+   "cap": 4,
+   "nmos": 16,
+   "res": 6
+  },
+  "control_blocks": 0,
+  "converted": 26,
+  "extra_pins": {
+   "R1": {
+    "b": "sub!"
+   },
+   "R2": {
+    "b": "sub!"
+   },
+   "R3": {
+    "b": "sub!"
+   },
+   "R4": {
+    "b": "sub!"
+   },
+   "RL1": {
+    "b": "sub!"
+   },
+   "RL2": {
+    "b": "sub!"
+   }
+  },
+  "kept_x": [],
+  "ok": true,
+  "pdk": "sg13g2",
+  "pin_count_errors": [],
+  "unknown_models": []
+ },
+ "deck": "/tmp/claude-0/r7/nsx_test/inputs/c_38cb3f49a61c.sp",
+ "deck_sha256": "79c290abf2d59667b6fa16d063c2e2290c7217822d0535e58c91cebba9b732dd",
+ "dev": {
+  "C1": "C4",
+  "C2": "C2",
+  "C3": "C3",
+  "C4": "C1",
+  "L1": "L4",
+  "L2": "L3",
+  "L3": "L1",
+  "L4": "L2",
+  "M1": "M11",
+  "M10": "M16",
+  "M11": "M15",
+  "M12": "M14",
+  "M13": "M8",
+  "M14": "M7",
+  "M15": "M13",
+  "M16": "M5",
+  "M2": "M10",
+  "M3": "M2",
+  "M4": "M12",
+  "M5": "M3",
+  "M6": "M4",
+  "M7": "M9",
+  "M8": "M6",
+  "M9": "M1",
+  "R1": "R4",
+  "R2": "R3",
+  "R3": "R1",
+  "R4": "R2",
+  "RL1": "RL1",
+  "RL2": "RL2"
+ },
+ "dev_converted": {
+  "C1": "C4",
+  "C2": "C2",
+  "C3": "C3",
+  "C4": "C1",
+  "L1": "L4",
+  "L2": "L3",
+  "L3": "L1",
+  "L4": "L2",
+  "M1": "M11",
+  "M10": "M16",
+  "M11": "M15",
+  "M12": "M14",
+  "M13": "M8",
+  "M14": "M7",
+  "M15": "M13",
+  "M16": "M5",
+  "M2": "M10",
+  "M3": "M2",
+  "M4": "M12",
+  "M5": "M3",
+  "M6": "M4",
+  "M7": "M9",
+  "M8": "M6",
+  "M9": "M1",
+  "R1": "R4",
+  "R2": "R3",
+  "R3": "R1",
+  "R4": "R2",
+  "RL1": "RL1",
+  "RL2": "RL2"
+ },
+ "diagnostic_workaround": null,
+ "id": "c_38cb3f49a61c",
+ "ingest_ok": true,
+ "license": [
+  "Apache-2.0"
+ ],
+ "n_devices": 30,
+ "net": {
+  "GND": "GND",
+  "ICC": "ICC",
+  "IDC": "IDC",
+  "IFN": "IFN",
+  "IFP": "IFP",
+  "LON": "LON",
+  "LOP": "LOP",
+  "OSCN": "OSCN",
+  "OSCP": "OSCP",
+  "RFN": "RFN",
+  "RFP": "RFP",
+  "VCC": "VCC",
+  "VDC": "VDC",
+  "net1": "net1",
+  "net2": "net2",
+  "net3": "net3",
+  "net4": "net4",
+  "net5": "net5"
+ },
+ "net_map_issues": [],
+ "opaque_id": "nsx032",
+ "path": "Mixer5GHz/design_data/xschem/Mixer5GHz.sch",
+ "pdk": "sg13g2",
+ "ports": [
+  {
+   "direction": "inout",
+   "name": "RFN",
+   "role": "signal"
+  },
+  {
+   "direction": "inout",
+   "name": "RFP",
+   "role": "signal"
+  },
+  {
+   "direction": "inout",
+   "name": "VDC",
+   "role": "signal"
+  },
+  {
+   "direction": "inout",
+   "name": "IFP",
+   "role": "signal"
+  },
+  {
+   "direction": "inout",
+   "name": "IFN",
+   "role": "signal"
+  },
+  {
+   "direction": "inout",
+   "name": "GND",
+   "role": "ground"
+  },
+  {
+   "direction": "inout",
+   "name": "IDC",
+   "role": "signal"
+  },
+  {
+   "direction": "inout",
+   "name": "OSCN",
+   "role": "signal"
+  },
+  {
+   "direction": "inout",
+   "name": "OSCP",
+   "role": "signal"
+  },
+  {
+   "direction": "inout",
+   "name": "VCC",
+   "role": "supply"
+  },
+  {
+   "direction": "inout",
+   "name": "ICC",
+   "role": "signal"
+  },
+  {
+   "direction": "inout",
+   "name": "GND",
+   "role": "ground"
+  }
+ ],
+ "rails_seen_by_framework": {
+  "GND": "ground",
+  "VCC": "supply"
+ },
+ "repo": "IHP-GmbH/TO_Apr2025",
+ "roundtrip_issues": [
+  "ports [('RFN', 'inout'), ('RFP', 'inout'), ('VDC', 'inout'), ('IFP', 'inout'), ('IFN', 'inout'), ('GND', 'inout'), ('IDC', 'inout'), ('OSCN', 'inout'), ('OSCP', 'inout'), ('VCC', 'inout'), ('ICC', 'inout'), ('GND', 'inout')] vs [('RFN', 'inout'), ('RFP', 'inout'), ('VDC', 'inout'), ('IFP', 'inout'), ('IFN', 'inout'), ('GND', 'inout'), ('IDC', 'inout'), ('OSCN', 'inout'), ('OSCP', 'inout'), ('VCC', 'inout'), ('ICC', 'inout')]"
+ ],
+ "roundtrip_ok": false,
+ "sch": "/tmp/claude-0/r7/nsx_test/n2s_data/stage1/IHP-GmbH__TO_Apr2025/Mixer5GHz/design_data/xschem/Mixer5GHz.sch",
+ "seed": 0,
+ "sha": "63e203a0eccfb6028a1a0a8364553e4e979b55b3",
+ "sim_netlist": "/tmp/claude-0/r7/nsx_test/n2s_data/netlists/sim/c_38cb3f49a61c.spice",
+ "sim_sha256": "6b4551d5778493b72ade5148b8b80e94b87c98d86954ad84d5b046f818f352db",
+ "spice_ground_merge": [],
+ "sym_dirs": [
+  "/tmp/claude-0/r7/nsx_test/n2s_data/stage1/IHP-GmbH__TO_Apr2025/Mixer5GHz/design_data/xschem",
+  "/tmp/claude-0/r7/nsx_test/n2s_data/stage1/IHP-GmbH__TO_Apr2025/Mixer5GHz/design_data/xschem",
+  "/tmp/claude-0/r7/nsx_test/n2s_data/stage1/IHP-GmbH__TO_Apr2025"
+ ],
+ "tier": "L",
+ "unresolved_cells": []
+}

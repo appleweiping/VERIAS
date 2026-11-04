@@ -2,12 +2,24 @@
 
 **ANCHOR: Design-Preserving Analog Schematic Generation from SPICE Netlists**
 
-> **Current continuation (2026-11-04, round 5).** The user has paused paper writing.
-> Framework fixes, the original 39 ALIGN pair reviews, actual native/ngspice
-> evidence and the new comparison PPT are tracked in
-> [the review deliverables](results/round5_review/README.md) and
-> [the takeover record](refine-logs/round5/CODEX_TAKEOVER.md).
+> **Current continuation (2026-11-04).** Work is isolated on
+> `gpt/align-review-open-pdk-20261104`, integrating all 99 Claude R5–R7 commits
+> with the 16 earlier GPT commits. Main and Claude's branch are preserved.
+> The [continuation record](refine-logs/continuation-20261104/README.md) distinguishes
+> the 55 official reference records, current strict saved-file checks, actual
+> open-PDK simulation and reconstructed frozen experiments. Paper writing is paused.
+> Review the new **[134-page PPT](results/align_review_20261104/ALIGN_55_Review.pptx)**,
+> **[PDF](results/align_review_20261104/ALIGN_55_Review.pdf)** and
+> [55-case source/drawing/reference index](results/align_review_20261104/README.md).
+> Current source/native checks pass for 48 selected artifacts; one has an unresolved
+> external-model context and six have no admitted drawing. Two of the 48 use explicitly
+> supplemental source profiles. These counts do not establish original-model numerical
+> equivalence or universal layout correctness. See the
+> [final regression evidence](results/continuation_validation_20261104/README.md) and
+> [separate SKY130 numerical witness](results/open_pdk_review_20261104/README.md).
 > [Cloud setup](docs/cloud-environment.md) and the pinned ARIS workflow are reusable.
+> The [older 39-pair delivery](results/round5_review/README.md) is retained as a
+> historical checkpoint.
 
 This repository contains the implementation, benchmarks, complete experiment outputs, analysis scripts and paper
 sources of ANCHOR. ANCHOR converts the SPICE netlist of an analog circuit into an editable schematic diagram in
@@ -42,7 +54,7 @@ Track.
 > not the stronger round-3 contract. The old label-only comparison does not establish a unique LLM contribution.
 > The paper PDF and older method sections are archived results and have not been updated to claim new outcomes.
 
-The current comparison entry point is `scripts/run_align_final.py`
+The historical R3b comparison entry point is `scripts/run_align_final.py`
 (`prepare`, `plans`, `run`, `latency`, `report`). Its manifest freezes inputs, requests, runtime and budget before
 execution; search workers make no API calls. The [R3b protocol and current report](results/round3b_final/README.md)
 define the current comparison. `n2s.search.run_arrangement` exposes it with an explicit `UniqueBudget` and the
@@ -619,9 +631,10 @@ figures are from round 1. `main.tex` no longer includes them.
 
 ## 12. Research process and reviews
 
-The project follows the ARIS workflow ([Auto-claude-code-research-in-sleep](https://github.com/wanshuiyin/Auto-claude-code-research-in-sleep)):
-idea discovery, then experiments, then an automated review loop, then paper writing. The AI executor and reviewers
-are Claude models.
+The project follows the ARIS workflow ([Auto-claude-code-research-in-sleep](https://github.com/wanshuiyin/Auto-claude-code-research-in-sleep)).
+The current continuation pins commit `f76ec8d6b77792e2242cca049e08d0cbb7d54e19`,
+uses sol for execution/review and astra for major design, and pauses paper writing.
+The table below records the historical Claude research stages.
 
 | Stage | Records |
 |---|---|
@@ -632,7 +645,7 @@ are Claude models.
 | Code review of the round-2 fixes | [`refine-logs/CODE_REVIEW_round2.json`](refine-logs/CODE_REVIEW_round2.json) |
 | Pre-registered configuration choice and result | [`refine-logs/SELECTION.md`](refine-logs/SELECTION.md), [`refine-logs/SELECTION_RESULT.txt`](refine-logs/SELECTION_RESULT.txt) |
 | Paper plan (round 2) | [`refine-logs/PAPER_PLAN_round2.md`](refine-logs/PAPER_PLAN_round2.md) |
-| Round-2 review (in progress; reviewers: Claude Opus 5.5) | to be added to `refine-logs/` |
+| Round-2 review (historical, stopped; reviewers: Claude Opus 5.5) | superseded by the recorded round-3 user critique and subsequent handoffs |
 
 The response to the round-1 review is summarized in the paper plan. Its main changes were held-out evaluation, the
 pre-registered configuration choice, matched-budget and label controls, fair baseline rendering, deterministic
@@ -640,7 +653,9 @@ placement and routing, independent repeats, isolated runtime and judge validatio
 
 ## 13. Infrastructure and synchronization
 
-The project is kept in three synchronized places:
+The historical synchronization arrangement used three places. The current cloud
+continuation writes only its isolated GPT branch; it has not updated the older
+local/server checkouts.
 
 | Place | Role |
 |---|---|
@@ -648,8 +663,9 @@ The project is kept in three synchronized places:
 | GitHub (private, remote `origin`) | Shared copy |
 | Experiment server (remote `server`) | All experiments run here. Contents: a repository that accepts pushes into its checked-out branch (`receive.denyCurrentBranch=updateInstead`); a development checkout `dev/` updated with `scripts/sync.sh`; and the run, log, cache, data and tool directories next to them |
 
-The three copies are kept at the same commit. Outputs produced on the server are exported into `examples/` (Section
-10) and committed from the local copy.
+Historically, outputs produced on the server were exported into `examples/`
+(Section10) and committed from the local copy. Current portable review and
+validation packages are linked at the top of this README.
 
 ## 14. Third-party components
 
@@ -687,13 +703,17 @@ artifact derived from it, is made public.
   wins/ties/losses) with higher bend count; extra no-model search can match or exceed model outcomes. This is
   neither general superiority nor professional comprehension evidence. Interrupted trials, earlier repairs,
   development runs and historical R2 tables are excluded from its primary table.
-* **Native scope.** Independent xschem/Netgen/ngspice checks use explicit level-1 models. Real PDK validation and
-  actual Virtuoso execution remain pending; raw symbolic-hierarchy Netgen compatibility remains limited.
+* **Native scope.** Earlier diagnostic comparisons use explicit level-1 models.
+  The current separate SKY130 witness uses real pinned BSIM4 models and actual
+  saved-native OP/AC/transient comparisons. Original ALIGN technology validation,
+  PVT/signoff and actual Virtuoso execution remain unavailable; structural and
+  numerical acceptance retain their per-case scopes.
 * **Readability.** Strict preservation and visibility are separate. The full VCO is verified and visible but its
   macro pages remain wide; no optimal placement or professional comprehension benefit is established.
 * **Human study.** It is prepared but needs at least five raters ([`human_study/README.md`](human_study/README.md)).
   Until then the paper reports VLM-based readability only.
-* **Paper review.** The paper is in its second round of internal review, and the resulting revisions are pending.
+* **Paper review.** Paper writing and review are paused by the user's current instruction;
+  older drafts and review records remain historical.
 * **Absolute paths.** The code contains absolute paths of the experiment server (Section 7.4).
 * **Licensing.** The third-party data licensing must be resolved before any public release.
 

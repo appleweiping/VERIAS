@@ -1,0 +1,107 @@
+{
+ "condition": "raw",
+ "convert_report": {
+  "by_kind": {
+   "nmos": 3,
+   "pmos": 3
+  },
+  "control_blocks": 0,
+  "converted": 6,
+  "extra_pins": {},
+  "kept_x": [],
+  "ok": true,
+  "pdk": "sky130",
+  "pin_count_errors": [],
+  "unknown_models": []
+ },
+ "deck": "/tmp/claude-0/r7/nsx_test_after/inputs/c_d40297ffef34.sp",
+ "deck_sha256": "45d53d6942d208c3fba891a40ed86e728b7740110fb1d361c8ccfd793ac4e415",
+ "dev": {
+  "M1": "M1",
+  "M2": "M2",
+  "Mdummy1": "Mdummy3",
+  "Mdummy2": "Mdummy1",
+  "Mdummy3": "Mdummy4",
+  "Mdummy4": "Mdummy2"
+ },
+ "dev_converted": {
+  "M1": "M1",
+  "M2": "M2",
+  "Mdummy1": "Mdummy3",
+  "Mdummy2": "Mdummy1",
+  "Mdummy3": "Mdummy4",
+  "Mdummy4": "Mdummy2"
+ },
+ "diagnostic_workaround": null,
+ "id": "c_d40297ffef34",
+ "ingest_ok": true,
+ "license": [
+  "Apache-2.0",
+  "SHL-2.1"
+ ],
+ "n_devices": 6,
+ "net": {
+  "VDD": "VDD",
+  "VSS": "VSS",
+  "di_tg_ctrl": "di_tg_ctrl",
+  "di_tg_ctrl_n": "di_tg_ctrl_n",
+  "v_a": "v_a",
+  "v_b": "v_b"
+ },
+ "net_map_issues": [],
+ "opaque_id": "nsx013",
+ "path": "sky130/macros/iqmod/schematic/wspr_tx_iqmod_mixer_tg.sch",
+ "pdk": "sky130",
+ "ports": [
+  {
+   "direction": "inout",
+   "name": "VDD",
+   "role": "supply"
+  },
+  {
+   "direction": "in",
+   "name": "di_tg_ctrl",
+   "role": "signal"
+  },
+  {
+   "direction": "inout",
+   "name": "VSS",
+   "role": "ground"
+  },
+  {
+   "direction": "inout",
+   "name": "v_b",
+   "role": "signal"
+  },
+  {
+   "direction": "inout",
+   "name": "v_a",
+   "role": "signal"
+  },
+  {
+   "direction": "in",
+   "name": "di_tg_ctrl_n",
+   "role": "signal"
+  }
+ ],
+ "rails_seen_by_framework": {
+  "VDD": "supply",
+  "VSS": "ground"
+ },
+ "repo": "iic-jku/TinyWhisper",
+ "roundtrip_issues": [],
+ "roundtrip_ok": true,
+ "sch": "/tmp/claude-0/r7/nsx_test_after/n2s_data/stage1/iic-jku__TinyWhisper/sky130/macros/iqmod/schematic/wspr_tx_iqmod_mixer_tg.sch",
+ "seed": 0,
+ "sha": "1cc50e2d3199b203adb25a72f48a98bd69efc6c0",
+ "sim_netlist": "/tmp/claude-0/r7/nsx_test_after/n2s_data/netlists/sim/c_d40297ffef34.spice",
+ "sim_sha256": "9ee88aa688e896ff4ce7ac1b8b6e34136b18abe4bceb5f2f1aa83e8fa892af36",
+ "spice_ground_merge": [],
+ "sym_dirs": [
+  "/tmp/claude-0/r7/nsx_test_after/n2s_data/stage1/iic-jku__TinyWhisper/sky130/macros/iqmod/schematic",
+  "/tmp/claude-0/r7/nsx_test_after/n2s_data/stage1/iic-jku__TinyWhisper/sky130/macros/iqmod/schematic",
+  "/tmp/claude-0/r7/nsx_test_after/n2s_data/stage1/iic-jku__TinyWhisper"
+ ],
+ "tier": "S",
+ "unresolved_cells": []
+}

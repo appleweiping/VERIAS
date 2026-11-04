@@ -1,0 +1,63 @@
+{
+  "actual_model": "gpt-6.1-sol",
+  "scope": "Merge resolution and bounded follow-up routing correction owned only in src/n2s/realize.py plus new tests/round7/test_merge_orientation.py.",
+  "status": "implementation_frozen_for_parent_integration_review",
+  "git_actions": "No git add/commit/checkout/merge/ref mutation by this agent. Parent owns the ongoing merge.",
+  "source_changes": [
+    "Retain Claude switch, ladder, horizontal rung and gate-glyph initial orientation. For R3 MOS, convert any logical D/S map to actual geometry: vertical reflection for vertical MOS, horizontal reflection for horizontal switches; serialize identity pin roles.",
+    "R3 identity roles retain literal source per-terminal parameters. Keep swap_ds_attrs helper but protect frozen R2 from newly swapping asymmetric ad/as/pd/ps/nrd/nrs attribute bytes.",
+    "Keep GPT post-route isolated unused formal-port helper; remove duplicated unconditional pre-route Claude unused helper/call, retaining all rail-bus helpers. Distinct unused vdd/vss are not promoted to physical vdd!/0 rails.",
+    "Retain existing GPT singleton labels, rail self-escape clearance and other automatically merged changes.",
+    "New generic R3 _port_escape_clear guard checks the actual proposed terminal first escape cell against existing blocked/foreign-reserved cells before _place_port accepts it. Both vertical and horizontal candidates use it. Existing valid first choices and all R2 placement behavior remain unchanged."
+  ],
+  "design_confirmation": "Astra direction_design confirmed channel-axis geometry reflection and distinct bulk geometry are correct when all connections use final pin_xy; no old bulk anchor or source net substitution is used.",
+  "port_guard_attempts": 1,
+  "routing_cause_and_evidence": {
+    "original_source": "/workspace/n2s-cloud/merge-realize-four-formal-switch/original-four-formals.sp",
+    "old_claude_saved": "/workspace/n2s-cloud/merge-realize-four-formal-switch/claude_original_65009295.drawio",
+    "current_merged_saved": "/workspace/n2s-cloud/merge-realize-four-formal-switch/merged.drawio",
+    "current_production_saved": "/workspace/n2s-cloud/merge-realize-four-formal-switch/production-pitch-ladder.drawio",
+    "old_vs_fixed_report": "/workspace/n2s-cloud/merge-realize-four-formal-switch/result.json",
+    "initial_failed_assertions": "/workspace/n2s-cloud/merge-realize-focused.xml",
+    "cause": "For an upward horizontal four-pin switch with distinct bnet, port_bnet t=(110,80) faced right through (120,80), which belongs to the phi1 gate escape reservation from M1.g=(120,100). Old placement checked the glyph/text body but not this forced entry step.",
+    "attribution": "Exact original Claude65009295 realizes the same failure, so it predates the merge. The initial merged version also failed the production pitch/fallback ladder; that failure was observed before the guard and its initial failing test XML remains. The final comparative report retains original Claude failure versus fixed merged pass.",
+    "fixed_outcome": "Direct merged drawing has no failed nets/unattached pins and verifies. The full production pitch ladder accepts normal rung0/wire_routing for both NMOS and PMOS with all four distinct formal ports; no all-label counterpass."
+  },
+  "validation": {
+    "new_regressions_final": {
+      "passed": 28,
+      "failed": 0,
+      "skipped": 0,
+      "xml": "/workspace/n2s-cloud/merge-realize-final-new-tests.xml"
+    },
+    "relevant_combined_run": {
+      "tests": 161,
+      "passed": 159,
+      "failed": 2,
+      "xml": "/workspace/n2s-cloud/merge-realize-all-focused-final.xml",
+      "explanation": "All 133 pre-existing relevant tests passed. Two new test assertions mistakenly inspected Circuit.interface.ports after extract, whose actual drawn boundary is in DrawnCircuit.ports. Those assertions were corrected to inspect the actual drawn boundary, and all 28 new tests then passed without a source change."
+    },
+    "coverage": "Vertical/horizontal NMOS/PMOS, reverse/nonreverse channels, template vertical flips, distinct non-implied bulk, asymmetric terminal params, actual custom-symbol bundle netlisting, saved-file reverify and geometry-negative controls; unused formal rails; existing MOS/native, singleton, self-escape, VERC, ladder/rung, round5 component and round6 tests; frozen-R2 role/placement/attribute checks.",
+    "native_four_formal_artifacts": [
+      {
+        "directory": "/workspace/n2s-cloud/merge-realize-native-final/test_four_formal_switch_passes0",
+        "saved_drawio": "/workspace/n2s-cloud/merge-realize-native-final/test_four_formal_switch_passes0/saved.drawio",
+        "actual_native_netlist": "/workspace/n2s-cloud/merge-realize-native-final/test_four_formal_switch_passes0/actual-native.sp",
+        "bundle": "/workspace/n2s-cloud/merge-realize-native-final/test_four_formal_switch_passes0/native"
+      },
+      {
+        "directory": "/workspace/n2s-cloud/merge-realize-native-final/test_four_formal_switch_passes1",
+        "saved_drawio": "/workspace/n2s-cloud/merge-realize-native-final/test_four_formal_switch_passes1/saved.drawio",
+        "actual_native_netlist": "/workspace/n2s-cloud/merge-realize-native-final/test_four_formal_switch_passes1/actual-native.sp",
+        "bundle": "/workspace/n2s-cloud/merge-realize-native-final/test_four_formal_switch_passes1/native"
+      }
+    ],
+    "simulation_claim": "No new numerical simulation or original-PDK claim. These are actual xschem structural/net-name/parameter checks on explicit generic MOS fixtures.",
+    "full_regression": "Parent owns the pending broader integration regressions; this agent did not launch a full suite."
+  },
+  "remaining_known_issues_in_owned_scope": [],
+  "limitations": [
+    "Same-family implementation evidence is provisional pending parent/fresh review.",
+    "No full integrated framework or historical Claude campaign acceptance is inferred from these focused checks."
+  ]
+}

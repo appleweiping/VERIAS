@@ -1,0 +1,58 @@
+Netgen 1.5.272 compiled on Tue Mar  5 23:16:53 UTC 2024
+Warning: netgen command 'format' use fully-qualified name '::netgen::format'
+Warning: netgen command 'global' use fully-qualified name '::netgen::global'
+Generating JSON file result
+Reading netlist file /tmp/r4lvs_4uvfskqq/orig.spice
+Reading netlist file /tmp/r4lvs_4uvfskqq/xschem.spice
+
+Reading setup file /tmp/n2s_netgen_setup/generic_bound.tcl
+
+No property as found for device pmos
+No property ad found for device pmos
+No property ps found for device pmos
+No property pd found for device pmos
+No property as found for device pmos
+No property ad found for device pmos
+No property ps found for device pmos
+No property pd found for device pmos
+No property as found for device nmos
+No property ad found for device nmos
+No property ps found for device nmos
+No property pd found for device nmos
+No property as found for device nmos
+No property ad found for device nmos
+No property ps found for device nmos
+No property pd found for device nmos
+No property as found for device pch_hvt
+No property ad found for device pch_hvt
+No property ps found for device pch_hvt
+No property pd found for device pch_hvt
+No property as found for device pch_hvt
+No property ad found for device pch_hvt
+No property ps found for device pch_hvt
+No property pd found for device pch_hvt
+Comparison output logged to file /tmp/claude-0/r7/gate_g5/del/native/del_cdb_pm_gate_driver_dldo_orig.txt
+Logging to file "/tmp/claude-0/r7/gate_g5/del/native/del_cdb_pm_gate_driver_dldo_orig.txt" enabled
+
+Contents of circuit 1:  Circuit: 'gate_driver'
+Circuit gate_driver contains 10 device instances.
+  Class: pmos                  instances:   3
+  Class: nmos                  instances:   6
+  Class: pch_hvt               instances:   1
+Circuit contains 16 nets.
+Contents of circuit 2:  Circuit: 'extracted'
+Circuit extracted contains 10 device instances.
+  Class: pmos                  instances:   3
+  Class: nmos                  instances:   6
+  Class: pch_hvt               instances:   1
+Circuit contains 16 nets.
+
+Circuit 1 contains 10 devices, Circuit 2 contains 10 devices.
+Circuit 1 contains 16 nets,    Circuit 2 contains 16 nets.
+
+
+Final result: 
+Circuits match uniquely.
+.
+Logging to file "/tmp/claude-0/r7/gate_g5/del/native/del_cdb_pm_gate_driver_dldo_orig.txt" disabled
+LVS Done.

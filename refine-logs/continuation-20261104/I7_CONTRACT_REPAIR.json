@@ -1,0 +1,45 @@
+{
+  "scope": "test contract and fixture corrections; no parser, realization, verifier or native implementation modified",
+  "changes": [
+    {
+      "file": "tests/round3/test_I7_output_fidelity.py",
+      "change": "Positive precondition requires current full verified status. Native fixture uses typed R3 matching the native return IR. Actual source-name mutation edits the visible authority as well as stored name. Frozen R2 prompt checks use explicit R2 source; additional R3 prompt retains model/size/control-source."
+    },
+    {
+      "file": "tests/round3/test_I7_identity_and_names.py",
+      "change": "Source-name fidelity positive precondition requires current full verified status."
+    },
+    {
+      "file": "tests/round3/test_I7_input_completeness.py",
+      "change": "PARHIER option insertion anchors actual newline-prefixed .param directive; previous first-substring replacement hit title prose and created a malformed directive."
+    }
+  ],
+  "files": {
+    "tests/round3/test_I7_output_fidelity.py": "149a1d139b8e3cbcace29e83bd7b9fbcfce36981c9df4655a4ec2d24fe70b527",
+    "tests/round3/test_I7_identity_and_names.py": "e7f6ad5cd844d535ba5a9743f841e0d0bf8f49ac1f3110406deda5af29e3033e",
+    "tests/round3/test_I7_input_completeness.py": "f5efac7cb7d7bdc95318f36f8c6919f4a2f10e6be297a1c711350867f418ab48"
+  },
+  "verification": {
+    "passed": 73,
+    "skipped": 10,
+    "new_skips": 0,
+    "test_selection": [
+      "tests/round3/test_I7_output_fidelity.py",
+      "tests/round3/test_I7_identity_and_names.py",
+      "tests/round3/test_I7_input_completeness.py"
+    ]
+  },
+  "review": {
+    "status": "no must-fix in independent scoped test-contract review",
+    "reviewer": "sol review_campaign, same-family/provisional",
+    "evidence": "/workspace/n2s-cloud/continuation/suite-isolation-triage/i7-independent-scoped.xml",
+    "fresh_focused_passed": 3,
+    "basis": "Both exact parents use c.to_spice(); R2 serialization freezes historical prompt while typed R3 preserves complete attributes/control reference, consistent with ACCEPTANCE K3."
+  },
+  "readback_followup": {
+    "file": "tests/round3/test_I4_readback_scoring.py",
+    "change": "Current full verified positive precondition replaces retired exact_strict field; per-net style/identity assertions unchanged",
+    "passed": 4,
+    "sha256": "ed75b85dde1dcaf9acffac1a463dbee7524d6feadb2d15e00a8a2c98b2a42bae"
+  }
+}

@@ -1,0 +1,40 @@
+{
+  "kind": "read-only independent same-family/provisional test-contract review",
+  "model": "gpt-6.1-sol",
+  "verdict": "no must-fix found in scoped I8 diffs",
+  "reviewed_files": [
+    {
+      "path": "tests/round3/test_I8_final_contract.py",
+      "sha256": "b05a4587cfc126b6866e8e56c01e9325cf0c2b0e605abb4df0cd33cc22a2a002"
+    },
+    {
+      "path": "tests/round3/test_I8_pdk_hierarchy_inputs.py",
+      "sha256": "2737f0c46970d91c2b1f6c894db8109415e63b29c9df8d679daf16a25264030c"
+    },
+    {
+      "path": "tests/round3/test_I8_revised_acceptance.py",
+      "sha256": "8cf59b46f09aabeae6f65a6d1d179d082a016fb5cfc6cb54a84f29ef8802fee3"
+    }
+  ],
+  "evidence": {
+    "hierarchy": "ACCEPTANCE K1 documents tuple paths + HInst; migration additionally checks every full device identity.",
+    "prompt": "src/n2s/agent.py semantic_plan calls probe.m3.agent.render_plan_v3; its doc retains old label-only run_agent as R2. METHOD_V3 \u00a72.5 requires opaque title-free production input; helper builds actual production=True context and calls same renderer.",
+    "LT_title": "Actual tracked path data/raw/circuits_ltspice/AC-DC and DC-AC converters/Full-bridge-rectifier.asc confirms hyphenated title.",
+    "labels": "METHOD_V3 \u00a72.5 explicitly removes label_nets/free pair/sketch proposals. Actual probe.m3.labels.label_space g_free counts >=2 non-bulk pin incidences; this is active common structural eligibility, not old validate_intent filtering.",
+    "nonvacuous_actual_label_space": [
+      "tail",
+      "vbn",
+      "vout",
+      "x"
+    ],
+    "fresh_scoped_xml": "/workspace/n2s-cloud/continuation/i8-current-contract-01/independent-scoped.xml",
+    "fresh_scoped_passed": 5
+  },
+  "limits": [
+    "Read-only review; no tests or production files edited.",
+    "No API/model call or campaign/search run.",
+    "Legacy R2 prompt title exposure is not reclassified as current production prompt compliance.",
+    "Name independence here covers g_free eligibility, not every chosen label outcome or readability.",
+    "Two server-only saved-artifact skips in root full-file run are not passes; historical newsrc_locked stub and S11 remain outside this bounded closure."
+  ]
+}

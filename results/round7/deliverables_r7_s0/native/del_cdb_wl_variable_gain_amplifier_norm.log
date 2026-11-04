@@ -1,0 +1,48 @@
+Netgen 1.5.272 compiled on Tue Mar  5 23:16:53 UTC 2024
+Warning: netgen command 'format' use fully-qualified name '::netgen::format'
+Warning: netgen command 'global' use fully-qualified name '::netgen::global'
+Generating JSON file result
+Reading netlist file /tmp/r4lvs_w89t4eph/norm.spice
+Reading netlist file /tmp/r4lvs_w89t4eph/xschem.spice
+
+Reading setup file /tmp/n2s_netgen_setup/generic_bound.tcl
+
+No property w found for device r
+No property l found for device r
+No property w found for device r
+No property l found for device r
+No property as found for device nmos
+No property ad found for device nmos
+No property ps found for device nmos
+No property pd found for device nmos
+No property as found for device nmos
+No property ad found for device nmos
+No property ps found for device nmos
+No property pd found for device nmos
+Comparison output logged to file /tmp/claude-0/r7/gate_g5/del/native/del_cdb_wl_variable_gain_amplifier_norm.txt
+Logging to file "/tmp/claude-0/r7/gate_g5/del/native/del_cdb_wl_variable_gain_amplifier_norm.txt" enabled
+
+Contents of circuit 1:  Circuit: 'extracted'
+Circuit extracted contains 18 device instances.
+  Class: r                     instances:   2
+  Class: nmos                  instances:  16
+Circuit contains 19 nets.
+Contents of circuit 2:  Circuit: 'extracted'
+Circuit extracted contains 18 device instances.
+  Class: r                     instances:   2
+  Class: nmos                  instances:  16
+Circuit contains 19 nets.
+
+Circuit 1 contains 18 devices, Circuit 2 contains 18 devices.
+Circuit 1 contains 19 nets,    Circuit 2 contains 19 nets.
+
+
+Final result: 
+Circuits match uniquely.
+Property errors were found.
+
+The following cells had property errors:
+ extracted
+
+Logging to file "/tmp/claude-0/r7/gate_g5/del/native/del_cdb_wl_variable_gain_amplifier_norm.txt" disabled
+LVS Done.

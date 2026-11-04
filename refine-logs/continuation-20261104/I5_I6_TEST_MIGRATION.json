@@ -1,0 +1,225 @@
+{
+  "kind": "bounded test-only contract migration; authored execution receipt, requires independent review",
+  "model": "gpt-6.1-sol",
+  "assurance": "same-family/provisional",
+  "files": [
+    {
+      "path": "tests/round3/test_I5_component_attribution.py",
+      "sha256": "13de0bc8e39442cd44c687f582c21575b93cb1f75ecfbb0f28e6dfc0ab6bcbbb",
+      "backup": "/workspace/n2s-cloud/continuation/i5-i6-triage/test-migration/test_I5_component_attribution.py",
+      "before_sha256": "13de0bc8e39442cd44c687f582c21575b93cb1f75ecfbb0f28e6dfc0ab6bcbbb",
+      "after_sha256": "c2a211ae872e12c1a16276e51bb7343c5a197596886cc59cfbcc9bdd1e028266",
+      "changed": true
+    },
+    {
+      "path": "tests/round3/test_I5_final_contract.py",
+      "sha256": "228789ac41cd19592899c31e3ce5c8eb892531b22e6678872b65a5b3a7db34f7",
+      "backup": "/workspace/n2s-cloud/continuation/i5-i6-triage/test-migration/test_I5_final_contract.py",
+      "before_sha256": "228789ac41cd19592899c31e3ce5c8eb892531b22e6678872b65a5b3a7db34f7",
+      "after_sha256": "228789ac41cd19592899c31e3ce5c8eb892531b22e6678872b65a5b3a7db34f7",
+      "changed": false
+    },
+    {
+      "path": "tests/round3/test_I6_final_contract.py",
+      "sha256": "e73b53d37a04c335af9ab1b764dfde572d380450134e0c13fede3cf0c9f8a344",
+      "backup": "/workspace/n2s-cloud/continuation/i5-i6-triage/test-migration/test_I6_final_contract.py",
+      "before_sha256": "e73b53d37a04c335af9ab1b764dfde572d380450134e0c13fede3cf0c9f8a344",
+      "after_sha256": "44c98c3320d16e6b1f7f65906b38cc74b1561a0c0591d4e518e4c03227fba2f6",
+      "changed": true
+    },
+    {
+      "path": "tests/round3/test_I6_hierarchy_recognition.py",
+      "sha256": "c25d59bbd40d9e6eee16208887d51b1596d6cb5346af936064b0b059b8b646d7",
+      "backup": "/workspace/n2s-cloud/continuation/i5-i6-triage/test-migration/test_I6_hierarchy_recognition.py",
+      "before_sha256": "c25d59bbd40d9e6eee16208887d51b1596d6cb5346af936064b0b059b8b646d7",
+      "after_sha256": "4384b146caafc9b66025f6218d37ac9d9127f0eda648b1637c968e0e5b2d0e31",
+      "changed": true
+    },
+    {
+      "path": "tests/round3/test_I6_review2_contract.py",
+      "sha256": "7b31ee70b97fa280376cd253f82f28ec084db5dbe0721fe4c5ebe8878eefe6ba",
+      "backup": "/workspace/n2s-cloud/continuation/i5-i6-triage/test-migration/test_I6_review2_contract.py",
+      "before_sha256": "7b31ee70b97fa280376cd253f82f28ec084db5dbe0721fe4c5ebe8878eefe6ba",
+      "after_sha256": "3e3ec227fef08962fc7708da1511bca1879498e5a7fd676d24c9041fd35542ab",
+      "changed": true
+    }
+  ],
+  "production_source_unchanged": [
+    {
+      "path": "src/n2s/agent.py",
+      "sha256": "9db8a51b693446fc7435161ce4ccab76c10bbec1b947bc02f79cdff0e04a27c9",
+      "equals_frozen_API_closure": true
+    },
+    {
+      "path": "src/n2s/metrics.py",
+      "sha256": "71760d9b63d10cac2c459c01c664eb8e700436f67b84e3099b960a8f666b82c0",
+      "equals_frozen_API_closure": true
+    },
+    {
+      "path": "src/n2s/pipeline.py",
+      "sha256": "2eb2a6d09534ccc2346ceab4eada3aab1b25474e05847331490db70f0fd81901",
+      "equals_frozen_API_closure": true
+    }
+  ],
+  "scope": "Four existing test files changed; fifth owned I5 final file unchanged. No production edits, new blanket markers, deleted tests, git staging or commit.",
+  "dispositions": [
+    {
+      "id": "F01",
+      "contract": "METHOD_V3 \u00a73.3/\u00a77.1 and component M5",
+      "migration": "R3 explicit config default expects heuristic, not removed local optimization. All original ablation fields still asserted."
+    },
+    {
+      "id": "F05",
+      "contract": "ACCEPTANCE K1 / IR \u00a72.2",
+      "migration": "Complete device identity path, tuple-keyed HInst, actual instance raw m and typed leaf m all required."
+    },
+    {
+      "id": "F06",
+      "contract": "C-anon documented device/net bijections; active hierarchy invariance",
+      "migration": "Inverse-map actual device rename; separate net-only identity-preserving control; semantic role bijection compares three exact nontrivial hierarchy leaves."
+    },
+    {
+      "id": "F07",
+      "contract": "Object/UserObject id/data holder versus inner geometry/parent schema",
+      "migration": "Use actual cell_index; source saved graph positive; input pair and bias pair must each share their proper distinct container."
+    },
+    {
+      "id": "F08",
+      "contract": "Expanded grouping preserves page geometry/readback",
+      "migration": "Start from explicit flat R3 drawing, mutate actual inner cells while retaining holders, require byte difference plus all instance positions/wire points/source equivalence/metric equality."
+    },
+    {
+      "id": "F09",
+      "contract": "Explicit tests/round3/ACCEPTANCE.md S10 retirement",
+      "migration": "Exactly True parameter remains collected and is labelled skipped with exact replacement citations. No hidden-content invariance claim. Active replacement was strengthened: real member-bearing expanded container positive, actual collapsed saved container source graph retained, view gate rejects."
+    },
+    {
+      "id": "F10",
+      "contract": "METHOD_V3 stage-union/satellite selected partition",
+      "migration": "Prove final partition is whole stage unions, complete and genuinely merged. Actual selected partition passes; premerge wrong partition fails membership; physically swapped visible hport names fail binding."
+    },
+    {
+      "id": "F11",
+      "contract": "Parent-relative XML encodes unchanged absolute page geometry",
+      "migration": "Test flat and existing nested parents with full old-origin transformation. All positions/wire points/source graph/metrics must match. Deliberate omitted old origin changes saved geometry and fails strict source graph."
+    }
+  ],
+  "verification": {
+    "initial_focused": {
+      "passed": 22,
+      "failed": 0,
+      "skipped": 1,
+      "skips": [
+        {
+          "node": "tests.round3.test_I6_hierarchy_recognition::test_grouped_drawio_reads_back_identically[True]",
+          "reason": "Retired by ACCEPTANCE S10; collapsed views use test_I6_final_contract view/port checks"
+        }
+      ],
+      "xml": "/workspace/n2s-cloud/continuation/i5-i6-triage/test-migration/focused.xml"
+    },
+    "initial_all_files": {
+      "passed": 95,
+      "failed": 0,
+      "skipped": 1,
+      "skips": [
+        {
+          "node": "tests.round3.test_I6_hierarchy_recognition::test_grouped_drawio_reads_back_identically[True]",
+          "reason": "Retired by ACCEPTANCE S10; collapsed views use test_I6_final_contract view/port checks"
+        }
+      ],
+      "xml": "/workspace/n2s-cloud/continuation/i5-i6-triage/test-migration/files.xml"
+    },
+    "strengthened_replacements": {
+      "passed": 3,
+      "failed": 0,
+      "skipped": 0,
+      "skips": [],
+      "xml": "/workspace/n2s-cloud/continuation/i5-i6-triage/test-migration/stronger.xml"
+    },
+    "final_all_files": {
+      "passed": 95,
+      "failed": 0,
+      "skipped": 1,
+      "skips": [
+        {
+          "node": "tests.round3.test_I6_hierarchy_recognition::test_grouped_drawio_reads_back_identically[True]",
+          "reason": "Retired by tests/round3/ACCEPTANCE.md S10; replacements: test_I6_final_contract.py::test_collapsed_container_is_a_view_with_ports and ::test_edge_on_container_is_rejected"
+        }
+      ],
+      "xml": "/workspace/n2s-cloud/continuation/i5-i6-triage/test-migration/final-files.xml"
+    }
+  },
+  "saved_actual_artifacts": [
+    {
+      "path": "/workspace/n2s-cloud/continuation/i5-i6-triage/test-migration/final-artifacts/test_boundary_ports_bind_every0/source.drawio",
+      "sha256": "a1b69c8a1885aae6b3b6ad6a0f03e05b43536964f679806ee5a2060c49ff6281"
+    },
+    {
+      "path": "/workspace/n2s-cloud/continuation/i5-i6-triage/test-migration/final-artifacts/test_boundary_ports_bind_every0/swapped-boundary-names.drawio",
+      "sha256": "7a8e54457a42f8289d2163f1d8ebbe897d130c76fbdd3bed1b75e023f9ea0a3a"
+    },
+    {
+      "path": "/workspace/n2s-cloud/continuation/i5-i6-triage/test-migration/final-artifacts/test_collapsed_container_is_a_0/collapsed-actual-container.drawio",
+      "sha256": "e978a513ca55dfa1525103619cbfb705e6637bd068c1163f6cc94369b043d074"
+    },
+    {
+      "path": "/workspace/n2s-cloud/continuation/i5-i6-triage/test-migration/final-artifacts/test_collapsed_container_is_a_0/expanded-source.drawio",
+      "sha256": "a1b69c8a1885aae6b3b6ad6a0f03e05b43536964f679806ee5a2060c49ff6281"
+    },
+    {
+      "path": "/workspace/n2s-cloud/continuation/i5-i6-triage/test-migration/final-artifacts/test_drawio_output_carries_fun0/source.drawio",
+      "sha256": "a1b69c8a1885aae6b3b6ad6a0f03e05b43536964f679806ee5a2060c49ff6281"
+    },
+    {
+      "path": "/workspace/n2s-cloud/continuation/i5-i6-triage/test-migration/final-artifacts/test_edge_waypoints_inside_a_c0/reparented.drawio",
+      "sha256": "9c97a19167b233749a25556407f4146ff79ee8c072590aa6cb538652b233c240"
+    },
+    {
+      "path": "/workspace/n2s-cloud/continuation/i5-i6-triage/test-migration/final-artifacts/test_edge_waypoints_inside_a_c0/source.drawio",
+      "sha256": "4fb9d65483a605a28ab22e9aa5078494d2cef197258bd4b43a997452ebb32df5"
+    },
+    {
+      "path": "/workspace/n2s-cloud/continuation/i5-i6-triage/test-migration/final-artifacts/test_edge_waypoints_inside_a_c1/missing-old-origin-negative.drawio",
+      "sha256": "99e6ea0ab00a4843af759ea629ab0c5c86118b61910b5297ee486d79a79cf2fb"
+    },
+    {
+      "path": "/workspace/n2s-cloud/continuation/i5-i6-triage/test-migration/final-artifacts/test_edge_waypoints_inside_a_c1/reparented.drawio",
+      "sha256": "de2bfaaac94bdbb5956d1e9da9b291dfbf461cbafb8eb5610e9c03a1454fb984"
+    },
+    {
+      "path": "/workspace/n2s-cloud/continuation/i5-i6-triage/test-migration/final-artifacts/test_edge_waypoints_inside_a_c1/source.drawio",
+      "sha256": "93d9d239acf663ba127ab2a11fad3850913c3f5ded6da66dbacbafdc577eabe8"
+    },
+    {
+      "path": "/workspace/n2s-cloud/continuation/i5-i6-triage/test-migration/final-artifacts/test_grouped_drawio_reads_back0/expanded-group.drawio",
+      "sha256": "d2e3930ef5497d7af19ffedc66bb798dff116149cd52bc0df63aa61bc79bf721"
+    },
+    {
+      "path": "/workspace/n2s-cloud/continuation/i5-i6-triage/test-migration/final-artifacts/test_grouped_drawio_reads_back0/source.drawio",
+      "sha256": "4fb9d65483a605a28ab22e9aa5078494d2cef197258bd4b43a997452ebb32df5"
+    }
+  ],
+  "preserved_original_records": [
+    {
+      "path": "/workspace/n2s-cloud/continuation/i5-i6-triage/REPORT.md",
+      "sha256": "ffe6c4992a6e544d5eaebec068dc02be24211746edc2726c4e2dd0a5fee78472"
+    },
+    {
+      "path": "/workspace/n2s-cloud/continuation/i5-i6-triage/CLASSIFICATION.json",
+      "sha256": "828ede175b9fa870b99f7c4da9dee03bf92c9e04f361f4feb2984bc2f73511c2"
+    },
+    {
+      "path": "/workspace/n2s-cloud/continuation/i5-i6-triage/FAILURES.json",
+      "sha256": "4be0d326ba3746a29f29300f9e34c58ad8e6c68f85e5a2b3fe3e42039771c9cf"
+    },
+    {
+      "path": "/workspace/n2s-cloud/continuation/i5-i6-triage/SOURCE_RECEIPT.json",
+      "sha256": "bf2640a5d7109ec75e677b0537532bd7197b6b015c5a1b382d1c6ea37159f2c1"
+    }
+  ],
+  "limitations": [
+    "The single retired S10 parameter is explicit in counts; this is not a claim that every historical specification remains active.",
+    "Original 33 parent/current failed assertions and full original failure inventory remain unchanged.",
+    "No broad campaign or source search was launched; fixed tiny fixtures only."
+  ]
+}

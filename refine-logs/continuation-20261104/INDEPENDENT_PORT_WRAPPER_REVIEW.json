@@ -1,0 +1,74 @@
+{
+  "schema": "n2s.independent-test-contract-review.v1",
+  "created_at": "2026-11-04T17:57:20.308981+00:00",
+  "actual_model": "gpt-6.1-sol",
+  "review_independence": "same-family",
+  "acceptance_status": "provisional",
+  "verdict": "accepted_provisionally",
+  "must_fix": [],
+  "scope": "One legacy schema3 wrapper assertion migration after actual four-terminal BJT producer support; no production changes.",
+  "reviewed_test_file": "tests/round3/test_VERC_port_binding_r3.py",
+  "reviewed_test_sha256": "765a036869c388fc6a26f63a40d58bf838a49e80ed748f4716abe3b600296587",
+  "original_pb_test": "tests/round3/test_I2_port_binding.py",
+  "original_pb_test_sha256": "70d8c6a421359c2142afd6c7009d4b4706ae54aba9854fb6861ee2e70c021196",
+  "policy_basis": [
+    "Original PB ONLY_VEE asserts verified positive and visible vee identity; its source already contains two true C/B/E/S BJTs.",
+    "A077 intentionally closed real substrate loss using actual npn4 producer/extraction/native paths, with independent prior producer/native acceptance. Requiring the former unsupported failure to remain is stale.",
+    "New wrapper retains the original rail identity obligation, compares both complete source/extracted BJT pin dictionaries, and requires exactly C/B/E/S with S=vee.",
+    "The negative actually changes three visible carriers from vee to0; there is no edit to geometry, source fields or hidden attributes. Actual saved extraction changes both substrate nodes to0 and verified rejects."
+  ],
+  "independent_actual_evidence": "/workspace/n2s-cloud/continuation/final-regression-04/INDEPENDENT_NEGATIVE_RAIL_EVIDENCE.json",
+  "actual_mutation_carriers": 3,
+  "source_object_unchanged": true,
+  "independent_targeted_test": {
+    "name": "pytest",
+    "errors": "0",
+    "failures": "0",
+    "skipped": "0",
+    "tests": "1",
+    "time": "1.632",
+    "timestamp": "2026-11-04T17:55:34.634626+00:00",
+    "hostname": "1906856ff9b4"
+  },
+  "owner_whole16_test_examined_not_rerun": {
+    "name": "pytest",
+    "errors": "0",
+    "failures": "0",
+    "skipped": "0",
+    "tests": "16",
+    "time": "4.549",
+    "timestamp": "2026-11-04T17:54:34.581638+00:00",
+    "hostname": "1906856ff9b4"
+  },
+  "preserved_old_focused_failure": {
+    "log": "/workspace/n2s-cloud/continuation/final-regression-04/negative-rail-focused.log",
+    "xml": "/workspace/n2s-cloud/continuation/final-regression-04/negative-rail-focused.xml",
+    "result": {
+      "name": "pytest",
+      "errors": "0",
+      "failures": "1",
+      "skipped": "0",
+      "tests": "1",
+      "time": "1.667",
+      "timestamp": "2026-11-04T17:52:24.930968+00:00",
+      "hostname": "1906856ff9b4"
+    }
+  },
+  "production_snapshot": {
+    "path": "/workspace/n2s-cloud/continuation/final-regression-04/START_SNAPSHOT.json",
+    "files_checked": 422,
+    "changed_paths": [
+      "tests/round3/test_VERC_port_binding_r3.py"
+    ],
+    "production_changed": false
+  },
+  "raw_core_handling": "Raw finalcore04 stale-assertion failure remains in its original run. This test migration and targeted/full16 replacement results do not retroactively make that raw core run green; current full core must be reported separately.",
+  "independence_limit": "Reviewer previously implemented BJT producer support. This review is independent of the new wrapper patch authored by root, and does not claim fresh independent implementation review of the BJT producer; that prior independent review remains separately linked.",
+  "prior_independent_bjt_review": "/workspace/n2s-cloud/continuation/INTEGRATION_REVIEW_FINAL_SUPPLEMENT_BJT.json",
+  "source_edits_by_reviewer": false,
+  "git_mutations_by_reviewer": false,
+  "limits": [
+    "Same-family/provisional.",
+    "Only one current actual parameterized case rerun by this reviewer, plus reading whole16 result; no broad suite run or native/PDK numerical claim."
+  ]
+}

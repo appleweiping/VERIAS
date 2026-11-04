@@ -1,0 +1,395 @@
+{
+ "circuit": "cdb_lfa_non_overlapping_clock_generator",
+ "image": "data/align_pairs/cdb_lfa_non_overlapping_clock_generator/Schematic.PNG",
+ "image_px": [
+  532,
+  612
+ ],
+ "coordinate_convention": "pixels, origin top-left, y grows downward",
+ "devices": [
+  {
+   "drawn_name": null,
+   "netlist_name": "I36",
+   "netlist_kind": "subckt",
+   "glyph": "nor_gate",
+   "absorbed_into": null,
+   "center": [254.5, 136.0],
+   "bbox": [211, 114, 301, 157],
+   "gate_side": null,
+   "source_toward": null,
+   "label_side": null,
+   "output_side": "right",
+   "netlist_cell": "NOR",
+   "note": "Upper NOR of the cross-coupled pair (body x 228..281 incl. bubble, y 116..156). Upper input pin (213.5,132) on the CLK wire y~131; lower input pin (213.5,141) on net06 (x~204 vertical from the I41 output); output pin (298.5,136.5) -> wire y~136 to the A pin. Supply-pin stubs (228,117) up to y~103 and (228,155) down to y~165."
+  },
+  {
+   "drawn_name": null,
+   "netlist_name": "I1",
+   "netlist_kind": "subckt",
+   "glyph": "nor_gate",
+   "absorbed_into": null,
+   "center": [254.5, 349.0],
+   "bbox": [211, 327, 301, 370],
+   "gate_side": null,
+   "source_toward": null,
+   "label_side": null,
+   "output_side": "right",
+   "netlist_cell": "NOR",
+   "note": "Lower NOR of the cross-coupled pair (body x 228..281, y 329..369), same column as I36. Upper input pin (213.5,344) on net011 (x~195 vertical from the I39 output); lower input pin (213.5,354) on net010 (junction dot (162,353) on the x~162 spine); output pin (298.5,349) -> wire y~349 to the B pin. Supply-pin stubs (228,329) up to y~315 and (228,368) down to y~377."
+  },
+  {
+   "drawn_name": null,
+   "netlist_name": "I37",
+   "netlist_kind": "subckt",
+   "glyph": "inverter",
+   "absorbed_into": null,
+   "center": [162.0, 231.0],
+   "bbox": [140, 186, 183, 276],
+   "gate_side": null,
+   "source_toward": null,
+   "label_side": null,
+   "output_side": "bottom",
+   "netlist_cell": "INV1x",
+   "note": "Points down, hanging from the CLK junction dot (162,132) by x~162: input pin (161.5,188), base y~207.5 (x 143..181), tip y~244, bubble y 245..255, output pin (161.5,273.5) -> the net010 spine x~162. Supply-pin stubs at the base corners: (142.5,207) left to x~114 and (181,207) right to x~191."
+  },
+  {
+   "drawn_name": null,
+   "netlist_name": "I43",
+   "netlist_kind": "subckt",
+   "glyph": "inverter",
+   "absorbed_into": null,
+   "center": [162.0, 504.5],
+   "bbox": [140, 460, 183, 549],
+   "gate_side": null,
+   "source_toward": null,
+   "label_side": null,
+   "output_side": "bottom",
+   "netlist_cell": "INV1x",
+   "note": "Points down at the bottom end of the net010 spine: input pin (161.5,462), base y~481 (x 143..181), bubble y 519..529, output pin (161.5,547) -> net012 (x~162 down to y~567, then right to the I45 lower input). Supply-pin stubs (142.5,482) left to x~128 and (181,482) right to x~196."
+  },
+  {
+   "drawn_name": null,
+   "netlist_name": "I38",
+   "netlist_kind": "subckt",
+   "glyph": "inverter",
+   "absorbed_into": null,
+   "center": [388.5, 202.5],
+   "bbox": [343, 181, 433, 224],
+   "gate_side": null,
+   "source_toward": null,
+   "label_side": null,
+   "output_side": "left",
+   "netlist_cell": "INV_L2x",
+   "note": "Upper delay row, right inverter, pointing left (base x~412, tip x~376, bubble x 365..375). Input pin (431,202) from the A drop x~450 (junction dot (450,136) down to y~203); output pin (345,202) -> net09 -> I39 input (327,202). Supply pins (412,183.5) with a stub up to y~173 and (412,221.5) joined by the x~412 wire (y 225..260) to the I40 upper supply pin."
+  },
+  {
+   "drawn_name": null,
+   "netlist_name": "I39",
+   "netlist_kind": "subckt",
+   "glyph": "inverter",
+   "absorbed_into": null,
+   "center": [284.5, 202.5],
+   "bbox": [240, 181, 329, 224],
+   "gate_side": null,
+   "source_toward": null,
+   "label_side": null,
+   "output_side": "left",
+   "netlist_cell": "INV_L2x",
+   "note": "Upper delay row, left inverter, pointing left (base x~308, bubble x 261..271). Input pin (327,202) on net09; output pin (242,202) -> net011: y~203 left to x~195 (crossing the net06 vertical x~204 without a dot), x~195 down to y~344 -> I1 upper input. Supply pins (308,183.5) with a stub up to y~173 and (308,221.5) joined by the x~308 wire (y 225..260) to the I41 upper supply pin."
+  },
+  {
+   "drawn_name": null,
+   "netlist_name": "I40",
+   "netlist_kind": "subckt",
+   "glyph": "inverter",
+   "absorbed_into": null,
+   "center": [388.5, 282.5],
+   "bbox": [343, 261, 433, 304],
+   "gate_side": null,
+   "source_toward": null,
+   "label_side": null,
+   "output_side": "left",
+   "netlist_cell": "INV_L2x",
+   "note": "Lower delay row, right inverter, pointing left, directly under I38. Input pin (431,282) from the B rise x~450 (junction dot (450,348) up to y~283); output pin (345,282) -> net08 -> I41 input (327,282). Supply pins (412,263.5) (shared x~412 wire with I38) and (412,302) with a stub down to y~312."
+  },
+  {
+   "drawn_name": null,
+   "netlist_name": "I41",
+   "netlist_kind": "subckt",
+   "glyph": "inverter",
+   "absorbed_into": null,
+   "center": [284.5, 282.5],
+   "bbox": [240, 261, 329, 304],
+   "gate_side": null,
+   "source_toward": null,
+   "label_side": null,
+   "output_side": "left",
+   "netlist_cell": "INV_L2x",
+   "note": "Lower delay row, left inverter, pointing left, directly under I39. Input pin (327,282) on net08; output pin (242,282) -> net06: y~283 left to x~204, x~204 up to y~142 -> I36 lower input (213.5,141). Supply pins (308,263.5) (shared x~308 wire with I39) and (308,302) with a stub down to y~312."
+  },
+  {
+   "drawn_name": null,
+   "netlist_name": "I44",
+   "netlist_kind": "subckt",
+   "glyph": "nand_gate",
+   "absorbed_into": null,
+   "center": [289.5, 448.5],
+   "bbox": [249, 427, 329, 469],
+   "gate_side": null,
+   "source_toward": null,
+   "label_side": null,
+   "output_side": "right",
+   "netlist_cell": "NAND",
+   "note": "Upper NAND of the cross-coupled pair (back line x~271, D body to x~298, bubble x 298..309; y 429..468). Upper input pin (251.5,443) on net010 (wire y~443 from the spine junction dot (162,443)); lower input pin (251.5,453.5) on D (cross-coupling x~224 y 453..496, y~496 x 224..356, x~356 up from the D junction dot (355,561)); output pin (327,448.5) -> wire y~448 to the C pin. Supply-pin stubs (270,429.5) up to y~415 and (270,466.5) down to y~477."
+  },
+  {
+   "drawn_name": null,
+   "netlist_name": "I45",
+   "netlist_kind": "subckt",
+   "glyph": "nand_gate",
+   "absorbed_into": null,
+   "center": [289.5, 562.0],
+   "bbox": [249, 540, 329, 583],
+   "gate_side": null,
+   "source_toward": null,
+   "label_side": null,
+   "output_side": "right",
+   "netlist_cell": "NAND",
+   "note": "Lower NAND of the cross-coupled pair (x 270..309, y 542..582), same column as I44. Upper input pin (251.5,557) on C (cross-coupling x~365 down from the C junction dot (364,449) to y~514.5, y~514.5 left to x~224 (crossing the D vertical x~356 without a dot), x~224 down to y~557); lower input pin (251.5,566.5) on net012 from I43; output pin (327,562) -> wire y~562 to the D pin. Supply-pin stubs (270,542) up to y~527 and (270,580.5) down to y~591."
+  }
+ ],
+ "abstract_symbols": [],
+ "external_elements": [],
+ "ports": [
+  {
+   "net": "CLK",
+   "side": "left",
+   "anchor": [112.5, 131.0],
+   "drawn_as": "pin_stub",
+   "stub_points": "left",
+   "glyph": "cadence_pin_hexagon",
+   "note": "Hexagon pin glyph (x 105..120, y 126..136; the same glyph as the two supply pins) at the free left end of the y~131 wire; junction dot (162,132) drops on x~162 to the I37 input, the wire continues right to the I36 upper input (213.5,132). No legible text. Encoded as pin_stub (glyph at the stub end) so the DF port-side term keeps it."
+  },
+  {
+   "net": "A",
+   "side": "right",
+   "anchor": [501.5, 136.0],
+   "drawn_as": "pin_stub",
+   "stub_points": "right",
+   "glyph": "cadence_output_pin",
+   "note": "Output-pin glyph (arrow pointing right, x 496..507, y 131..141) at the free right end of the y~136 wire from the I36 output (298.5,136.5); junction dot (450,136) drops on x~450 to the I38 input. Rightmost element of the drawing together with B."
+  },
+  {
+   "net": "B",
+   "side": "right",
+   "anchor": [497.0, 349.0],
+   "drawn_as": "pin_stub",
+   "stub_points": "right",
+   "glyph": "cadence_output_pin",
+   "note": "Output-pin glyph (x 492..502, y 344..354) at the free right end of the y~349 wire from the I1 output (298.5,349); junction dot (450,348) rises on x~450 to the I40 input."
+  },
+  {
+   "net": "C",
+   "side": "right",
+   "anchor": [412.5, 448.0],
+   "drawn_as": "pin_stub",
+   "stub_points": "right",
+   "glyph": "cadence_output_pin",
+   "note": "Output-pin glyph (x 408..417, y 443..453) at the free right end of the y~448 wire from the I44 output (327,448.5); junction dot (364,449) drops on x~365 into the cross-coupling to the I45 upper input."
+  },
+  {
+   "net": "D",
+   "side": "right",
+   "anchor": [412.5, 562.0],
+   "drawn_as": "pin_stub",
+   "stub_points": "right",
+   "glyph": "cadence_output_pin",
+   "note": "Output-pin glyph (x 408..417, y 557..567) at the free right end of the y~562 wire from the I45 output (327,562); junction dot (355,561) rises on x~356 into the cross-coupling to the I44 lower input."
+  },
+  {
+   "net": "VDD",
+   "side": "left",
+   "anchor": [22.0, 27.5],
+   "drawn_as": "pin_glyph",
+   "note": "Unwired hexagon (inout-style) pin glyph (x 14..30, y 23..32), the upper of two in the top-left corner, far from the circuit. No legible text: the upper glyph is taken as VDD and the lower as GND by the usual order; the two may be swapped. Supply pin: kept out of the port-side term (rail described in 'rails')."
+  },
+  {
+   "net": "GND",
+   "side": "left",
+   "anchor": [22.0, 51.0],
+   "drawn_as": "pin_glyph",
+   "note": "Unwired hexagon pin glyph (x 14..30, y 46..56), the lower of the two top-left glyphs; taken as GND (see the VDD entry). Supply pin: kept out of the port-side term."
+  }
+ ],
+ "rails": [
+  {
+   "net": "VDD",
+   "drawn_as": "text_label",
+   "positions": [[22.0, 27.5]],
+   "summary": "no rail line and no supply symbol: VDD is connected by name at short supply-pin stubs on every gate symbol, plus one unwired inout pin glyph in the top-left corner",
+   "note": "Each gate symbol has two supply pins with short free stubs (NOR/NAND/left-pointing inverters: top and bottom of the body; down-pointing inverters: left and right base corners); their wire names are not rendered in this zoomed-out screenshot, so which stub is VDD and which GND cannot be read. Stub ends: I36 (227.5,103)/(227.5,165); I1 (227.5,315)/(227.5,377); I37 (114,207.5)/(191,207.5); I43 (128,481)/(196,481); I44 (271,415)/(271,477); I45 (271,527)/(271,591); I38 (411.5,173), I40 (411.5,312), I39 (308,173), I41 (308,312). The left-pointing inverters share one supply wire per column (x~412: I38 lower pin to I40 upper pin; x~308: I39 lower pin to I41 upper pin), so the lower delay row is drawn vertically flipped relative to the upper row."
+  },
+  {
+   "net": "GND",
+   "drawn_as": "text_label",
+   "positions": [[22.0, 51.0]],
+   "summary": "no rail line and no ground symbol: GND is connected by name at the gate symbols' supply-pin stubs (see the VDD entry), plus one unwired inout pin glyph in the top-left corner",
+   "note": "Same supply-stub presentation as VDD; the lower top-left pin glyph is taken as GND (no legible text)."
+  }
+ ],
+ "net_presentation": [
+  {
+   "net": "CLK",
+   "style": "wire",
+   "note": "One wire: CLK pin (112.5,131) -> y~131 -> junction dot (162,132) -> I36 upper input (213.5,132); x~162 down to the I37 input (161.5,188)."
+  },
+  {
+   "net": "net010",
+   "style": "wire",
+   "note": "One vertical spine x~162 from the I37 output (161.5,273.5) down to the I43 input (161.5,462), with junction dots (162,353) -> y~354 -> I1 lower input (213.5,354) and (162,443) -> y~443 -> I44 upper input (251.5,443). Unlabelled."
+  },
+  {
+   "net": "A",
+   "style": "wire",
+   "note": "I36 output (298.5,136.5) -> y~136 -> A pin (501.5,136); junction dot (450,136) -> x~450 down to y~203 -> I38 input (431,202)."
+  },
+  {
+   "net": "B",
+   "style": "wire",
+   "note": "I1 output (298.5,349) -> y~349 -> B pin (497,349); junction dot (450,348) -> x~450 up to y~283 -> I40 input (431,282)."
+  },
+  {
+   "net": "net09",
+   "style": "wire",
+   "note": "Short wire y~203 from the I38 output (345,202) to the I39 input (327,202)."
+  },
+  {
+   "net": "net08",
+   "style": "wire",
+   "note": "Short wire y~283 from the I40 output (345,282) to the I41 input (327,282)."
+  },
+  {
+   "net": "net011",
+   "style": "wire",
+   "note": "I39 output (242,202) -> y~203 left to x~195 -> x~195 down to y~344 -> I1 upper input (213.5,344); crosses the net06 vertical x~204 at (204,203) without a dot."
+  },
+  {
+   "net": "net06",
+   "style": "wire",
+   "note": "I41 output (242,282) -> y~283 left to x~204 -> x~204 up to y~142 -> I36 lower input (213.5,141)."
+  },
+  {
+   "net": "C",
+   "style": "wire",
+   "note": "I44 output (327,448.5) -> y~448 -> C pin (412.5,448); junction dot (364,449) -> x~365 down to y~514.5 -> left to x~224 -> down to y~557 -> I45 upper input (251.5,557). Crosses the D vertical x~356 at (356,514.5) without a dot."
+  },
+  {
+   "net": "D",
+   "style": "wire",
+   "note": "I45 output (327,562) -> y~562 -> D pin (412.5,562); junction dot (355,561) -> x~356 up to y~496 -> left to x~224 -> up to y~453 -> I44 lower input (251.5,453.5)."
+  },
+  {
+   "net": "net012",
+   "style": "wire",
+   "note": "I43 output (161.5,547) -> x~162 down to y~567 -> right to the I45 lower input (251.5,566.5)."
+  }
+ ],
+ "symmetry": [
+  {
+   "axis": "horizontal",
+   "coord": 242.5,
+   "pairs": [
+    ["I36", "I1"],
+    ["I39", "I41"],
+    ["I38", "I40"]
+   ],
+   "self_symmetric": [],
+   "note": "The NOR non-overlap block is drawn as a top/bottom mirror image about y~242.5: NOR I36 (y 136) / I1 (y 349) in one column x~254.5, with the clock-side inputs on the outer pins (CLK upper pin of I36, net010 lower pin of I1) and the feedback inputs on the inner pins (net06, net011); the delay rows I39/I38 (y 202.5) and I41/I40 (y 282.5) in the same columns x~284.5/388.5, the lower row vertically flipped (shared supply wires x~308/412); outputs A (y~136) and B (y~349) leave at mirrored heights and the A/B drops on x~450 mirror each other. Only the feedback verticals are offset (net011 x~195, net06 x~204, crossing at (204,203)). The CLK inverter I37 (centre y 231, pointing down) is not part of the mirror."
+  },
+  {
+   "axis": "horizontal",
+   "coord": 505.25,
+   "pairs": [
+    ["I44", "I45"]
+   ],
+   "self_symmetric": [],
+   "note": "The NAND latch is drawn as a top/bottom mirror image about y~505.25: I44 (y 448.5) / I45 (y 562) in one column x~289.5, clock-side inputs on the outer pins (net010 upper pin of I44, net012 lower pin of I45), cross-coupled inputs on the inner pins via mirrored horizontals y~496 (D) and y~514.5 (C); outputs C/D at mirrored heights. I43 (centre y 504.5) lies on this axis but points down, so it is not a mirror-symmetric glyph about a horizontal axis."
+  }
+ ],
+ "rows": [
+  ["I36"],
+  ["I39", "I38"],
+  ["I37"],
+  ["I41", "I40"],
+  ["I1"],
+  ["I44"],
+  ["I43"],
+  ["I45"]
+ ],
+ "columns": [
+  ["I37", "I43"],
+  ["I36", "I1"],
+  ["I39", "I41", "I44", "I45"],
+  ["I38", "I40"]
+ ],
+ "groups": [
+  {
+   "name": "clk_inverter",
+   "function": "INV1x I37: CLK -> net010 (complement clock) that drives the NOR I1, the NAND I44 and the inverter I43; drawn pointing down on the left clock spine x~162",
+   "devices": ["I37"],
+   "drawn_box": false
+  },
+  {
+   "name": "nor_latch",
+   "function": "cross-coupled NOR pair making the non-overlapping phases A and B: I36 = NOR(CLK, net06) -> A, I1 = NOR(net010, net011) -> B",
+   "devices": ["I36", "I1"],
+   "drawn_box": false
+  },
+  {
+   "name": "delay_A_to_I1",
+   "function": "two INV_L2x in series delaying A back to the I1 input: I38 (A -> net09), I39 (net09 -> net011); upper row of the 2x2 inverter block, pointing left",
+   "devices": ["I38", "I39"],
+   "drawn_box": false
+  },
+  {
+   "name": "delay_B_to_I36",
+   "function": "two INV_L2x in series delaying B back to the I36 input: I40 (B -> net08), I41 (net08 -> net06); lower row of the 2x2 inverter block, pointing left",
+   "devices": ["I40", "I41"],
+   "drawn_box": false
+  },
+  {
+   "name": "nand_input_inverter",
+   "function": "INV1x I43: net010 -> net012 (true-phase clock for the lower NAND); drawn pointing down at the bottom of the clock spine",
+   "devices": ["I43"],
+   "drawn_box": false
+  },
+  {
+   "name": "nand_latch",
+   "function": "cross-coupled NAND pair making the phases C and D: I44 = NAND(D, net010) -> C, I45 = NAND(C, net012) -> D",
+   "devices": ["I44", "I45"],
+   "drawn_box": false
+  }
+ ],
+ "signal_flow": {
+  "inputs_side": "left: CLK pin (112.5,131) at the upper left; the clock/complement spine runs down the left side (x~162: CLK -> I37 -> net010 -> I43 -> net012)",
+  "outputs_side": "right: A (501.5,136) and B (497,349) at the far right of the NOR block; C (412.5,448) and D (412.5,562) right of the NAND latch",
+  "direction": "left-to-right (gates point right, outputs to the right), fed by a top-to-bottom clock spine on the left; the feedback delay rows run right-to-left",
+  "notes": "Two stacked blocks: the NOR non-overlap generator on top (y 114..370: NOR pair I36/I1 in one column, the 2x2 block of left-pointing delay inverters I39/I38 over I41/I40 between them, A/B wires running right to the far-right pins with drops at x~450 back into the delay rows) and the NAND latch below (y 427..583: I44 over I45 with a cross-coupled wire loop between x~224 and x~365). The two down-pointing INV1x cells (I37, I43) sit on the left spine at the heights of the respective blocks (I37 between the NOR rows, I43 on the NAND latch axis). No text is legible in the screenshot."
+ },
+ "topology_differences": [
+  "No connectivity difference: all 10 cell instances of our input are drawn, each as one gate symbol (I36, I1: NOR; I37, I43: INV1x; I38, I39, I40, I41: INV_L2x; I44, I45: NAND), and every drawn input/output connection matches our netlist (I36: CLK, net06 -> A; I1: net011, net010 -> B; I37: CLK -> net010; I43: net010 -> net012; I38: A -> net09; I39: net09 -> net011; I40: B -> net08; I41: net08 -> net06; I44: D, net010 -> C; I45: C, net012 -> D).",
+  "The screenshot shows no text at all (no instance names, cell names, pin names or net labels; the Virtuoso view is zoomed out so text is not rendered), so drawn_name is null for every device and the mapping is by connectivity only; the instance names of our netlist are the original Virtuoso instance names (dev json drawn_names), but they cannot be read in the image.",
+  "Which input pin of a NOR/NAND symbol is VIN1 and which VIN2 cannot be read; logically the gates are symmetric, so this is not a connectivity difference (our netlist: I36 VIN1=net06, VIN2=CLK; I1 VIN1=net011, VIN2=net010; I44 VIN1=D, VIN2=net010; I45 VIN1=C, VIN2=net012). In the drawing CLK and net010 enter I36/I1 on the outer pins and the feedback nets on the inner pins.",
+  "Supplies: the drawing has no rail lines or supply symbols; every gate symbol shows two supply pins with short stubs (wire names not rendered), and VDD/GND appear as two unwired inout pin glyphs in the top-left corner. The left-pointing delay inverters share a supply wire per column (x~308, x~412) between the upper and the lower row, consistent with the lower row being vertically flipped (same supply net on the facing pins). Our netlist connects every cell's GND/VDD pins to GND/VDD, which is consistent but cannot be verified stub by stub.",
+  "The drawing's pins are exactly our wrapper ports: CLK (hexagon pin glyph), A, B, C, D (output-pin glyphs) and the two unlabelled supply pin glyphs (assigned VDD = upper, GND = lower); our input wraps the pin-less top-level Spectre cell NON_OVLP3 with these seven pins."
+ ],
+ "confidence_notes": [
+  "Frame image is a low-resolution Virtuoso screenshot (532x612) without legible text. Coordinates were measured at 1-px resolution by classifying pixels (pink symbol strokes, cyan pin squares, red wires and junction dots) and checked on grid crops (session-scratch/cdb_lfa_non_overlapping_clock_generator_z_*.png). Estimated error <= 1.5 px.",
+  "Gate-symbol centre = centre of the body glyph including the output bubble (NOR x 228..281; NAND x 270..309; left-pointing inverters from the bubble's left edge to the base line, x 365..412 / 261..308; down-pointing inverters from the base line to the bubble's bottom, y 207..255 / 480..529). bboxes include the pin squares (input pins to output pin, supply pin to supply pin), following the round-5 charge-pump annotation.",
+  "Mapping is by traced connectivity only and is unique: the NOR whose upper input is on the CLK wire and whose output goes to the upper far-right pin is I36 (output A); the other NOR, fed by net010 from the spine and by the x~195 feedback, is I1 (output B); the inverter hanging below the CLK junction is I37 (CLK -> net010); the inverter at the bottom of the net010 spine is I43 (-> net012 into the lower NAND); the upper delay row is fed from A (I38 then I39 -> net011 -> I1), the lower from B (I40 then I41 -> net06 -> I36); the NAND fed by net010 is I44 (output C), the NAND fed by net012 is I45 (output D). Junction dots were confirmed numerically (strong-red pixel count 13..17 in a 5x5 window vs 9..11 at the two plain crossings (204,203) and (356,514.5)).",
+  "Uncertain: which of the two top-left pin glyphs is VDD and which GND (upper taken as VDD), and which stub of each gate is VDD/GND; neither affects the device centres or the DF terms (supply pins are recorded as pin_glyph and kept out of the port-side term). The CLK pin glyph is a hexagon like the supply pins rather than an input arrow; it is still the only input of the drawing.",
+  "Rows/columns use ~1/4 of a gate body (~12 px) as tolerance. Borderline: I37 (y 231) vs the upper delay row (y 202.5) is 28.5 px off and kept separate; the delay inverters I39/I41 (x 284.5) and the NANDs I44/I45 (x 289.5) are 5 px apart and form one column; the NORs (x 254.5) are 30 px left of it and form their own column.",
+  "Symmetry: the two horizontal mirror axes (y~242.5 for the NOR block, y~505.25 for the NAND latch) are supported by mirrored pin assignments (outer clock inputs, inner feedback inputs), mirrored output/feedback wiring and, for the delay rows, the shared supply wires that imply a vertically flipped lower row; the gate glyphs themselves are symmetric about their own horizontal centre lines."
+ ],
+ "provenance": "round 5 review 2: single annotator (Claude subagent) on the official ALIGN-public drawing data/align_pairs/cdb_lfa_non_overlapping_clock_generator/Schematic.PNG; device names and kinds from session-scratch/dev/cdb_lfa_non_overlapping_clock_generator.json; no second annotator or adjudication"
+}

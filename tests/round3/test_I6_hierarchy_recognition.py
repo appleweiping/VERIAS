@@ -23,14 +23,16 @@ Run (server):
 """
 from __future__ import annotations
 
+import copy
 import xml.etree.ElementTree as ET
 from collections import Counter
+from dataclasses import replace
 
 import pytest
 
 import n2s.place as P
 from n2s import datasets as D
-from n2s.drawio import read_drawio, to_drawio
+from n2s.drawio import cell_index, read_drawio, to_drawio
 from n2s.extract import extract
 from n2s.graph import equivalent
 from n2s.metrics import readability
@@ -222,7 +224,30 @@ def test_islands_invariant_to_net_renaming():
     an = D.anonymize({"id": "ba", "circuit": c, "source": "t"}, 0)
     anon, _ = island_split(an["circuit"])
     key = lambda parts: sorted(tuple(sorted(p)) for p in parts)  # noqa: E731
-    assert key(named) == key(anon), f"functional partition depends on net names: named={key(named)} renamed={key(anon)}"
+    # C-anon intentionally renames devices as well as nets. Compare the same
+    # identities through its recorded bijection, not raw Cc versus C1 names.
+    back = {new: old for old, new in an["dev_rename"].items()}
+    restored = [[back[d] for d in part] for part in anon]
+    assert key(named) == key(restored), (key(named), key(restored))
+    net_only = copy.deepcopy(c)
+    for device in net_only.devices:
+        device.pins = {role: an["net_rename"].get(net, net) for role, net in device.pins.items()}
+    renamed_parts, _ = island_split(net_only)
+    assert key(named) == key(renamed_parts)
+
+    # Avoid a vacuous one-island control: carry semantic roles through the
+    # bijection and compare the three nontrivial functional leaves too.
+    from n2s.hierarchy import build_hierarchy
+    from n2s.roles import RoleMap
+    roles = recognize(c).roles
+    rename = an["net_rename"]
+    mapped_roles = RoleMap(roles.mode, {rename.get(n, n): replace(r, net=rename.get(n, n))
+                                      for n, r in roles.roles.items()}, roles.calibrated)
+    original = build_hierarchy(c, recognize(c, roles=roles), roles=roles)
+    renamed = build_hierarchy(an["circuit"], recognize(an["circuit"], roles=mapped_roles), roles=mapped_roles)
+    leaves = key([n.devices for n in original.leaves()])
+    assert leaves == key([{"I1", "M8", "M9", "M10"}, {"M1", "M2", "M3", "M4", "M5"}, {"M6", "M7"}])
+    assert leaves == key([[back[d] for d in n.devices] for n in renamed.leaves()])
 
 
 def test_islands_do_not_tear_bias_branch_apart():
@@ -243,16 +268,19 @@ def test_flatten_keeps_instance_hierarchy():
         f"subckts kept={list(c.subckts)})")
 
 
-def test_drawio_output_carries_functional_containers():
+def test_drawio_output_carries_functional_containers(tmp_path):
     c = parse_netlist(BIAS_AMP, "ba")
     sch, st, pl = generate(c, time_limit=5.0)
-    root = ET.fromstring(to_drawio(sch))
-    cells = {x.get("id"): x for x in root.iter("mxCell")}
+    xml = to_drawio(sch)
+    (tmp_path / "source.drawio").write_text(xml)
+    assert equivalent(c, extract(read_drawio(xml))[0], "strict"), "precondition: actual saved source verifies"
+    root = ET.fromstring(xml)
+    cells = {identifier: cell for identifier, (_, cell) in cell_index(root).items()}
     containers = {i for i, x in cells.items() if "container=1" in (x.get("style") or "") or "group" in (x.get("style") or "")}
     assert containers, "no group/container cells: the drawing has no expandable functional hierarchy"
     par = {d: cells[f"dev_{d}"].get("parent") for d in ("M1", "M2", "M8", "M9")}
     assert par["M1"] == par["M2"] and par["M1"] in containers, f"input pair not inside one functional container: {par}"
-    assert par["M8"] in containers and par["M8"] != par["M1"], f"bias generator not a separate container: {par}"
+    assert par["M8"] == par["M9"] and par["M8"] in containers and par["M8"] != par["M1"], par
 
 
 def _group(xml: str, dev_ids, gid="grp_in", collapsed=False):
@@ -260,8 +288,9 @@ def _group(xml: str, dev_ids, gid="grp_in", collapsed=False):
     parent-relative child geometry exactly as draw.io stores it. The rendered drawing is unchanged."""
     root = ET.fromstring(xml)
     rt = root.find(".//root")
-    cells = list(rt)
-    byid = {c.get("id"): c for c in cells}
+    # IDs/data live on object holders; parent/style/geometry on their mxCell.
+    byid = {identifier: cell for identifier, (_, cell) in cell_index(root).items()}
+    cells = list(byid.values())
     geos = [byid[i].find("mxGeometry") for i in dev_ids]
     gx = min(float(g.get("x")) for g in geos) - 10
     gy = min(float(g.get("y")) for g in geos) - 10
@@ -290,16 +319,27 @@ def _group(xml: str, dev_ids, gid="grp_in", collapsed=False):
     return ET.tostring(root, encoding="unicode")
 
 
-@pytest.mark.parametrize("collapsed", [False, True])
-def test_grouped_drawio_reads_back_identically(collapsed):
-    c = parse_netlist(BIAS_AMP, "ba")
-    sch, st, pl = generate(c, time_limit=5.0)
-    flat_xml = to_drawio(sch)
-    grp_xml = _group(flat_xml, ["dev_M1", "dev_M2", "dev_M5"], collapsed=collapsed)
-    a, b = read_drawio(flat_xml), read_drawio(grp_xml)
+@pytest.mark.parametrize("collapsed", [False, pytest.param(True, marks=pytest.mark.skip(
+    reason="Retired by tests/round3/ACCEPTANCE.md S10; replacements: test_I6_final_contract.py::"
+           "test_collapsed_container_is_a_view_with_ports and ::test_edge_on_container_is_rejected"))])
+def test_grouped_drawio_reads_back_identically(collapsed, tmp_path):
+    from n2s.config import profile
+    cfg = replace(profile("r3"), containers="off")
+    c = parse_netlist(BIAS_AMP, "ba", profile="r3")
+    sch, st, pl = generate(c, time_limit=5.0, cfg=cfg)
+    flat_xml = to_drawio(sch, cfg=cfg)
+    a = read_drawio(flat_xml)
     ext_a, _ = extract(a)
-    ext_b, _ = extract(b)
+    assert not a.containers, "the expanded-group fixture starts from a genuinely flat drawing"
     assert equivalent(c, ext_a, "strict"), "precondition: ungrouped drawing verifies"
+    grp_xml = _group(flat_xml, ["dev_M1", "dev_M2", "dev_M5"], collapsed=collapsed)
+    assert grp_xml != flat_xml
+    (tmp_path / "source.drawio").write_text(flat_xml)
+    (tmp_path / "expanded-group.drawio").write_text(grp_xml)
+    b = read_drawio(grp_xml)
+    ext_b, _ = extract(b)
+    assert {k: (v.x, v.y) for k, v in a.insts.items()} == {k: (v.x, v.y) for k, v in b.insts.items()}
+    assert [w.pts for w in a.wires] == [w.pts for w in b.wires]
     ra, rb = readability(a), readability(b)
     diff = {k: (ra[k], rb[k]) for k in ("crossings", "bends", "symbol_overlaps", "wire_through_symbol", "oblique_segments")
             if k in ra and ra[k] != rb.get(k)}

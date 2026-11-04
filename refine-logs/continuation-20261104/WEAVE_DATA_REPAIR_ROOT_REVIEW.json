@@ -1,0 +1,16 @@
+{
+  "utc": "2026-11-04T15:16:21.966001+00:00",
+  "reviewer": "root",
+  "basis": "Inspected actual diff, original benchmark retained; reader-only configurable pin table preserves baseline executable/default paths. Installer enforces exact size, SHA256 and Git blob before writes and on verify-only. Actual installed closure reverified independently.",
+  "findings": [],
+  "source_sha256": {
+    "src/n2s/baselines/weave.py": "f6701b8046e3768c247edabb686156892b9c07f7749af5ff9ea7d0b6be8a69da",
+    "scripts/cloud/env.sh": "1e6e701f4a4c6f631b9bf79ca19e134e9829dc2f1a75be6af49199025a2f413c",
+    "scripts/cloud/install-weave-pin-table.py": "3742d3c90c1213192c077809a06435d948c45d78b9b6a4b68aa71113d26c99fa",
+    "scripts/cloud/weave-sources.lock.json": "e634cb8d566598005ccc295f174b8a76e0b6ddd7fd8cbde4d02d905f5ec4b8dc",
+    "tests/round3/test_DATA_conditions.py": "f302fad4fa43ee1942d206e64950d2ada31883c5d1970de264db8e0ed0ce0514",
+    "tests/round3/test_DATA_pdk_nsx.py": "9b5866a16dbe0aaebf8648a04ed591579ecddd816a483ea7bec171a2ec22c143",
+    "docs/cloud-environment.md": "779dfc1e176789ec68ae5b35895c5a8df1cba7f33164ff77bb3a785aeb4bb20a"
+  },
+  "scope": "Read/diff review and original dependency verification, not another benchmark campaign or numerical acceptance."
+}

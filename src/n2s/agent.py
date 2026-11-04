@@ -154,11 +154,23 @@ def _isint(v):
 def intent_to_plan(intent: dict, c: Circuit, st: Structures):
     """Returns (plan for place(), structures overridden by intent, port classes)."""
     st2 = copy.deepcopy(st)
+    repairs = []
     if intent.get("symmetry_pairs"):
         # union of LLM pairs and rule pairs that do not conflict with LLM pairs
         llm_pairs = [tuple(p) for p in intent["symmetry_pairs"]]
+        if st.version == "r3":
+            from .intent import validate
+            matched = validate({"pairs": llm_pairs}, c)
+            llm_pairs = [tuple(p) for p in matched.pairs]
+            repairs.extend(matched.repairs)
         used = {d for p in llm_pairs for d in p}
-        st2.sym_pairs = sorted(set(llm_pairs) | {p for p in st.sym_pairs if not (set(p) & used)})
+        rule_pairs = {p for p in st.sym_pairs if not (set(p) & used)}
+        if st.version == "r3":
+            matched = validate({"pairs": llm_pairs + sorted(rule_pairs)}, c)
+            st2.sym_pairs = sorted(tuple(p) for p in matched.pairs)
+            repairs.extend(matched.repairs)
+        else:
+            st2.sym_pairs = sorted(set(llm_pairs) | rule_pairs)
     if intent.get("axis_devices"):
         in_pairs = {d for p in st2.sym_pairs for d in p}
         st2.self_sym = sorted({d for d in intent["axis_devices"] if d not in in_pairs} | set(st.self_sym) - in_pairs)
@@ -169,6 +181,8 @@ def intent_to_plan(intent: dict, c: Circuit, st: Structures):
     plan = {"rows": intent.get("rows") or {}, "cols": intent.get("cols") or {}, "relations": rel,
             "label_nets": intent.get("label_nets") or [], "blocks": intent.get("blocks") or [],
             "block_order": order}
+    if repairs:
+        plan["repairs"] = repairs
     ports = intent.get("ports") or {}
     port_cls = {}
     for k, cls in (("inputs", "in"), ("outputs", "out"), ("bias", "bias"), ("clocks", "clk")):
@@ -178,9 +192,20 @@ def intent_to_plan(intent: dict, c: Circuit, st: Structures):
 
 
 # ----------------------------------------------------------------------------- scoring
-def score(ev: dict) -> float:
-    """Deterministic selection score (lower is better). Fixed a priori; used only to pick among
-    candidates of the SAME circuit, never to compare methods (papers report raw metrics)."""
+def score(ev: dict, exclude=()) -> float:
+    """Frozen legacy selection score, with explicit held-out soft terms only.
+
+    Exclusion is an optional reporting control; equivalence and hard defects
+    always retain the published gate/penalty. The default formula is unchanged.
+    """
+    neutral = {"crossings": 0, "bends": 0, "wirelength": 0, "convention_score": 1,
+               "n_labels": 0, "area_per_dev": 0}
+    excluded = frozenset(exclude)
+    invalid = excluded - neutral.keys()
+    if invalid:
+        raise ValueError(f"only soft score terms can be excluded: {sorted(invalid)}")
+    if excluded:
+        ev = {**ev, **{key: neutral[key] for key in excluded}}
     if not ev.get("exact_strict"):
         return 1e9
     hard = ev["symbol_overlaps"] + ev["wire_through_symbol"] + ev["collinear_overlaps"] + ev["dangling_ends"]

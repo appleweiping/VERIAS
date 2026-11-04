@@ -1,0 +1,714 @@
+{
+  "schema": 1,
+  "id": "cdb_wl_linear_equalizer_2_switches",
+  "source_file": "linear_equalizer_2_switches.sp",
+  "top": "linear_equalizer_2_switches",
+  "scope": "declared_dut",
+  "reference_image": "linear_equalizer_2_switches.png",
+  "reference_page": 1,
+  "auxiliary_images": [],
+  "official_match_status": "unreviewed",
+  "official_match_notes": [],
+  "source_path": "/workspace/Netlist2Schematic/data/align_pairs/cdb_wl_linear_equalizer_2_switches/linear_equalizer_2_switches.sp",
+  "source_sha256": "b6e4877b039d1e06b4c6ef085e80171fb36d0733e61b89f14e833c67a995fa82",
+  "source_relative_path": "cdb_wl_linear_equalizer_2_switches/linear_equalizer_2_switches.sp",
+  "normalized_path": "/workspace/n2s-cloud/continuation/source-ground-context/prepared-55-v2/cdb_wl_linear_equalizer_2_switches.sp",
+  "trace_path": "/workspace/n2s-cloud/continuation/source-ground-context/prepared-55-v2/cdb_wl_linear_equalizer_2_switches.trace.json",
+  "registry": "align_bare_mos_4pin_v1",
+  "input_status": "parsed",
+  "blocked_reason": null,
+  "simulation_ready": false,
+  "simulation_limitation": "Structural preparation only; no model/testbench/numerical validation performed.",
+  "parameter_authority": "source_symbolic_or_literal",
+  "images": [
+    {
+      "file": "linear_equalizer_2_switches.png",
+      "source": "CircuitsDatabase/Sized_Netlists/Wireline/linear_equalizer_2_switches/linear_equalizer_2_switches.png",
+      "blob": "42f61866ef97240a970107ba4a9fe1aa03746f07",
+      "sha256": "e3e74dd92c30d6df3d6cc1d72e2ed29eb566babf4abc42c31b8fa650e2f70f8d"
+    }
+  ],
+  "path_portability": "source_relative_path is relative to the pair dataset; normalized_path/trace_path/source_path are runtime-local generated locations. Rerun prepare_align_review on each checkout/host.",
+  "primitive_canonicalization": "Existing strict parser canonicalizes bare Spectre nmos/pmos keyword masters into device kind; Device.model may therefore be None. Literal masters remain in normalized source and trace.original_fields. Custom named models are never substituted by this adapter and must remain explicit or block parsing.",
+  "source_parse_policy": {
+    "policy_version": "original_source_ground_v1",
+    "source_sha256": "b6e4877b039d1e06b4c6ef085e80171fb36d0733e61b89f14e833c67a995fa82",
+    "authority": "original_source_language_or_declarations_not_parenthesized_instances",
+    "original_language": "spectre",
+    "parser_kwargs": {
+      "dialect": "spice",
+      "ground_aliases": false
+    }
+  },
+  "source_parse_policy_sha256": "de2bb8990a39fee43d4e811e3b99f313b804204305475548be21b6302784d424",
+  "requires_registry": false,
+  "source_dialect": "spectre_or_mixed",
+  "selected_definitions": [
+    "linear_equalizer_2_switches"
+  ],
+  "excluded_statement_count": 2,
+  "n_devices": 18,
+  "kinds": {
+    "nmos": 12,
+    "res": 4,
+    "cap": 2
+  },
+  "ports": [
+    "vmirror",
+    "s0",
+    "s1",
+    "vin1",
+    "vin2",
+    "vout1",
+    "vout2",
+    "vps",
+    "vgnd"
+  ],
+  "name_map": {
+    "adapter_devices": [
+      {
+        "scope": "linear_equalizer_2_switches",
+        "source_name": "MN00",
+        "normalized_name": "MN00"
+      },
+      {
+        "scope": "linear_equalizer_2_switches",
+        "source_name": "MN01",
+        "normalized_name": "MN01"
+      },
+      {
+        "scope": "linear_equalizer_2_switches",
+        "source_name": "MN02",
+        "normalized_name": "MN02"
+      },
+      {
+        "scope": "linear_equalizer_2_switches",
+        "source_name": "MN03",
+        "normalized_name": "MN03"
+      },
+      {
+        "scope": "linear_equalizer_2_switches",
+        "source_name": "MN04",
+        "normalized_name": "MN04"
+      },
+      {
+        "scope": "linear_equalizer_2_switches",
+        "source_name": "MN05",
+        "normalized_name": "MN05"
+      },
+      {
+        "scope": "linear_equalizer_2_switches",
+        "source_name": "MN06",
+        "normalized_name": "MN06"
+      },
+      {
+        "scope": "linear_equalizer_2_switches",
+        "source_name": "MN07",
+        "normalized_name": "MN07"
+      },
+      {
+        "scope": "linear_equalizer_2_switches",
+        "source_name": "MN08",
+        "normalized_name": "MN08"
+      },
+      {
+        "scope": "linear_equalizer_2_switches",
+        "source_name": "MN09",
+        "normalized_name": "MN09"
+      },
+      {
+        "scope": "linear_equalizer_2_switches",
+        "source_name": "MN10",
+        "normalized_name": "MN10"
+      },
+      {
+        "scope": "linear_equalizer_2_switches",
+        "source_name": "MN11",
+        "normalized_name": "MN11"
+      },
+      {
+        "scope": "linear_equalizer_2_switches",
+        "source_name": "Rs1",
+        "normalized_name": "Rs1"
+      },
+      {
+        "scope": "linear_equalizer_2_switches",
+        "source_name": "Rs2",
+        "normalized_name": "Rs2"
+      },
+      {
+        "scope": "linear_equalizer_2_switches",
+        "source_name": "Cs1",
+        "normalized_name": "Cs1"
+      },
+      {
+        "scope": "linear_equalizer_2_switches",
+        "source_name": "Cs2",
+        "normalized_name": "Cs2"
+      },
+      {
+        "scope": "linear_equalizer_2_switches",
+        "source_name": "R1",
+        "normalized_name": "R1"
+      },
+      {
+        "scope": "linear_equalizer_2_switches",
+        "source_name": "R0",
+        "normalized_name": "R0"
+      }
+    ],
+    "flattened_devices": [
+      {
+        "source_instance_path": [
+          "MN00"
+        ],
+        "normalized_name": "MN00",
+        "parsed_pins": {
+          "d": "vout1",
+          "g": "vin1",
+          "s": "n1",
+          "b": "vgnd"
+        }
+      },
+      {
+        "source_instance_path": [
+          "MN01"
+        ],
+        "normalized_name": "MN01",
+        "parsed_pins": {
+          "d": "n1",
+          "g": "vin1",
+          "s": "n2",
+          "b": "vgnd"
+        }
+      },
+      {
+        "source_instance_path": [
+          "MN02"
+        ],
+        "normalized_name": "MN02",
+        "parsed_pins": {
+          "d": "vout2",
+          "g": "vin2",
+          "s": "n3",
+          "b": "vgnd"
+        }
+      },
+      {
+        "source_instance_path": [
+          "MN03"
+        ],
+        "normalized_name": "MN03",
+        "parsed_pins": {
+          "d": "n3",
+          "g": "vin2",
+          "s": "n4",
+          "b": "vgnd"
+        }
+      },
+      {
+        "source_instance_path": [
+          "MN04"
+        ],
+        "normalized_name": "MN04",
+        "parsed_pins": {
+          "d": "n2",
+          "g": "vmirror",
+          "s": "n5",
+          "b": "vgnd"
+        }
+      },
+      {
+        "source_instance_path": [
+          "MN05"
+        ],
+        "normalized_name": "MN05",
+        "parsed_pins": {
+          "d": "n5",
+          "g": "vmirror",
+          "s": "vgnd",
+          "b": "vgnd"
+        }
+      },
+      {
+        "source_instance_path": [
+          "MN06"
+        ],
+        "normalized_name": "MN06",
+        "parsed_pins": {
+          "d": "n3",
+          "g": "vmirror",
+          "s": "n6",
+          "b": "vgnd"
+        }
+      },
+      {
+        "source_instance_path": [
+          "MN07"
+        ],
+        "normalized_name": "MN07",
+        "parsed_pins": {
+          "d": "n6",
+          "g": "vmirror",
+          "s": "vgnd",
+          "b": "vgnd"
+        }
+      },
+      {
+        "source_instance_path": [
+          "MN08"
+        ],
+        "normalized_name": "MN08",
+        "parsed_pins": {
+          "d": "vmirror",
+          "g": "vmirror",
+          "s": "n7",
+          "b": "vgnd"
+        }
+      },
+      {
+        "source_instance_path": [
+          "MN09"
+        ],
+        "normalized_name": "MN09",
+        "parsed_pins": {
+          "d": "n7",
+          "g": "vmirror",
+          "s": "vgnd",
+          "b": "vgnd"
+        }
+      },
+      {
+        "source_instance_path": [
+          "MN10"
+        ],
+        "normalized_name": "MN10",
+        "parsed_pins": {
+          "d": "n21",
+          "g": "s0",
+          "s": "n31",
+          "b": "vgnd"
+        }
+      },
+      {
+        "source_instance_path": [
+          "MN11"
+        ],
+        "normalized_name": "MN11",
+        "parsed_pins": {
+          "d": "n22",
+          "g": "s1",
+          "s": "n32",
+          "b": "vgnd"
+        }
+      },
+      {
+        "source_instance_path": [
+          "Rs1"
+        ],
+        "normalized_name": "Rs1",
+        "parsed_pins": {
+          "p": "n2",
+          "n": "n21"
+        }
+      },
+      {
+        "source_instance_path": [
+          "Rs2"
+        ],
+        "normalized_name": "Rs2",
+        "parsed_pins": {
+          "p": "n31",
+          "n": "n3"
+        }
+      },
+      {
+        "source_instance_path": [
+          "Cs1"
+        ],
+        "normalized_name": "Cs1",
+        "parsed_pins": {
+          "p": "n2",
+          "n": "n22"
+        }
+      },
+      {
+        "source_instance_path": [
+          "Cs2"
+        ],
+        "normalized_name": "Cs2",
+        "parsed_pins": {
+          "p": "n32",
+          "n": "n3"
+        }
+      },
+      {
+        "source_instance_path": [
+          "R1"
+        ],
+        "normalized_name": "R1",
+        "parsed_pins": {
+          "p": "vps",
+          "n": "vout1"
+        }
+      },
+      {
+        "source_instance_path": [
+          "R0"
+        ],
+        "normalized_name": "R0",
+        "parsed_pins": {
+          "p": "vps",
+          "n": "vout2"
+        }
+      }
+    ],
+    "source_nets": [
+      {
+        "scope": "linear_equalizer_2_switches",
+        "source_name": "vout1",
+        "normalized_source_name": "vout1"
+      },
+      {
+        "scope": "linear_equalizer_2_switches",
+        "source_name": "vin1",
+        "normalized_source_name": "vin1"
+      },
+      {
+        "scope": "linear_equalizer_2_switches",
+        "source_name": "n1",
+        "normalized_source_name": "n1"
+      },
+      {
+        "scope": "linear_equalizer_2_switches",
+        "source_name": "vgnd",
+        "normalized_source_name": "vgnd"
+      },
+      {
+        "scope": "linear_equalizer_2_switches",
+        "source_name": "n1",
+        "normalized_source_name": "n1"
+      },
+      {
+        "scope": "linear_equalizer_2_switches",
+        "source_name": "vin1",
+        "normalized_source_name": "vin1"
+      },
+      {
+        "scope": "linear_equalizer_2_switches",
+        "source_name": "n2",
+        "normalized_source_name": "n2"
+      },
+      {
+        "scope": "linear_equalizer_2_switches",
+        "source_name": "vgnd",
+        "normalized_source_name": "vgnd"
+      },
+      {
+        "scope": "linear_equalizer_2_switches",
+        "source_name": "vout2",
+        "normalized_source_name": "vout2"
+      },
+      {
+        "scope": "linear_equalizer_2_switches",
+        "source_name": "vin2",
+        "normalized_source_name": "vin2"
+      },
+      {
+        "scope": "linear_equalizer_2_switches",
+        "source_name": "n3",
+        "normalized_source_name": "n3"
+      },
+      {
+        "scope": "linear_equalizer_2_switches",
+        "source_name": "vgnd",
+        "normalized_source_name": "vgnd"
+      },
+      {
+        "scope": "linear_equalizer_2_switches",
+        "source_name": "n3",
+        "normalized_source_name": "n3"
+      },
+      {
+        "scope": "linear_equalizer_2_switches",
+        "source_name": "vin2",
+        "normalized_source_name": "vin2"
+      },
+      {
+        "scope": "linear_equalizer_2_switches",
+        "source_name": "n4",
+        "normalized_source_name": "n4"
+      },
+      {
+        "scope": "linear_equalizer_2_switches",
+        "source_name": "vgnd",
+        "normalized_source_name": "vgnd"
+      },
+      {
+        "scope": "linear_equalizer_2_switches",
+        "source_name": "n2",
+        "normalized_source_name": "n2"
+      },
+      {
+        "scope": "linear_equalizer_2_switches",
+        "source_name": "vmirror",
+        "normalized_source_name": "vmirror"
+      },
+      {
+        "scope": "linear_equalizer_2_switches",
+        "source_name": "n5",
+        "normalized_source_name": "n5"
+      },
+      {
+        "scope": "linear_equalizer_2_switches",
+        "source_name": "vgnd",
+        "normalized_source_name": "vgnd"
+      },
+      {
+        "scope": "linear_equalizer_2_switches",
+        "source_name": "n5",
+        "normalized_source_name": "n5"
+      },
+      {
+        "scope": "linear_equalizer_2_switches",
+        "source_name": "vmirror",
+        "normalized_source_name": "vmirror"
+      },
+      {
+        "scope": "linear_equalizer_2_switches",
+        "source_name": "vgnd",
+        "normalized_source_name": "vgnd"
+      },
+      {
+        "scope": "linear_equalizer_2_switches",
+        "source_name": "vgnd",
+        "normalized_source_name": "vgnd"
+      },
+      {
+        "scope": "linear_equalizer_2_switches",
+        "source_name": "n3",
+        "normalized_source_name": "n3"
+      },
+      {
+        "scope": "linear_equalizer_2_switches",
+        "source_name": "vmirror",
+        "normalized_source_name": "vmirror"
+      },
+      {
+        "scope": "linear_equalizer_2_switches",
+        "source_name": "n6",
+        "normalized_source_name": "n6"
+      },
+      {
+        "scope": "linear_equalizer_2_switches",
+        "source_name": "vgnd",
+        "normalized_source_name": "vgnd"
+      },
+      {
+        "scope": "linear_equalizer_2_switches",
+        "source_name": "n6",
+        "normalized_source_name": "n6"
+      },
+      {
+        "scope": "linear_equalizer_2_switches",
+        "source_name": "vmirror",
+        "normalized_source_name": "vmirror"
+      },
+      {
+        "scope": "linear_equalizer_2_switches",
+        "source_name": "vgnd",
+        "normalized_source_name": "vgnd"
+      },
+      {
+        "scope": "linear_equalizer_2_switches",
+        "source_name": "vgnd",
+        "normalized_source_name": "vgnd"
+      },
+      {
+        "scope": "linear_equalizer_2_switches",
+        "source_name": "vmirror",
+        "normalized_source_name": "vmirror"
+      },
+      {
+        "scope": "linear_equalizer_2_switches",
+        "source_name": "vmirror",
+        "normalized_source_name": "vmirror"
+      },
+      {
+        "scope": "linear_equalizer_2_switches",
+        "source_name": "n7",
+        "normalized_source_name": "n7"
+      },
+      {
+        "scope": "linear_equalizer_2_switches",
+        "source_name": "vgnd",
+        "normalized_source_name": "vgnd"
+      },
+      {
+        "scope": "linear_equalizer_2_switches",
+        "source_name": "n7",
+        "normalized_source_name": "n7"
+      },
+      {
+        "scope": "linear_equalizer_2_switches",
+        "source_name": "vmirror",
+        "normalized_source_name": "vmirror"
+      },
+      {
+        "scope": "linear_equalizer_2_switches",
+        "source_name": "vgnd",
+        "normalized_source_name": "vgnd"
+      },
+      {
+        "scope": "linear_equalizer_2_switches",
+        "source_name": "vgnd",
+        "normalized_source_name": "vgnd"
+      },
+      {
+        "scope": "linear_equalizer_2_switches",
+        "source_name": "n21",
+        "normalized_source_name": "n21"
+      },
+      {
+        "scope": "linear_equalizer_2_switches",
+        "source_name": "s0",
+        "normalized_source_name": "s0"
+      },
+      {
+        "scope": "linear_equalizer_2_switches",
+        "source_name": "n31",
+        "normalized_source_name": "n31"
+      },
+      {
+        "scope": "linear_equalizer_2_switches",
+        "source_name": "vgnd",
+        "normalized_source_name": "vgnd"
+      },
+      {
+        "scope": "linear_equalizer_2_switches",
+        "source_name": "n22",
+        "normalized_source_name": "n22"
+      },
+      {
+        "scope": "linear_equalizer_2_switches",
+        "source_name": "s1",
+        "normalized_source_name": "s1"
+      },
+      {
+        "scope": "linear_equalizer_2_switches",
+        "source_name": "n32",
+        "normalized_source_name": "n32"
+      },
+      {
+        "scope": "linear_equalizer_2_switches",
+        "source_name": "vgnd",
+        "normalized_source_name": "vgnd"
+      },
+      {
+        "scope": "linear_equalizer_2_switches",
+        "source_name": "n2",
+        "normalized_source_name": "n2"
+      },
+      {
+        "scope": "linear_equalizer_2_switches",
+        "source_name": "n21",
+        "normalized_source_name": "n21"
+      },
+      {
+        "scope": "linear_equalizer_2_switches",
+        "source_name": "n31",
+        "normalized_source_name": "n31"
+      },
+      {
+        "scope": "linear_equalizer_2_switches",
+        "source_name": "n3",
+        "normalized_source_name": "n3"
+      },
+      {
+        "scope": "linear_equalizer_2_switches",
+        "source_name": "n2",
+        "normalized_source_name": "n2"
+      },
+      {
+        "scope": "linear_equalizer_2_switches",
+        "source_name": "n22",
+        "normalized_source_name": "n22"
+      },
+      {
+        "scope": "linear_equalizer_2_switches",
+        "source_name": "n32",
+        "normalized_source_name": "n32"
+      },
+      {
+        "scope": "linear_equalizer_2_switches",
+        "source_name": "n3",
+        "normalized_source_name": "n3"
+      },
+      {
+        "scope": "linear_equalizer_2_switches",
+        "source_name": "vps",
+        "normalized_source_name": "vps"
+      },
+      {
+        "scope": "linear_equalizer_2_switches",
+        "source_name": "vout1",
+        "normalized_source_name": "vout1"
+      },
+      {
+        "scope": "linear_equalizer_2_switches",
+        "source_name": "vps",
+        "normalized_source_name": "vps"
+      },
+      {
+        "scope": "linear_equalizer_2_switches",
+        "source_name": "vout2",
+        "normalized_source_name": "vout2"
+      }
+    ],
+    "normalized_nets": [
+      "n1",
+      "n2",
+      "n21",
+      "n22",
+      "n3",
+      "n31",
+      "n32",
+      "n4",
+      "n5",
+      "n6",
+      "n7",
+      "s0",
+      "s1",
+      "vgnd",
+      "vin1",
+      "vin2",
+      "vmirror",
+      "vout1",
+      "vout2",
+      "vps"
+    ],
+    "note": "Adapter preserves source spelling in normalized text. Flattened instance paths, parsed pin nets and net-origin classification record parser canonicalization separately.",
+    "net_origin": {
+      "vout1": "user",
+      "vin1": "user",
+      "n1": "user",
+      "vgnd": "user",
+      "n2": "user",
+      "vout2": "user",
+      "vin2": "user",
+      "n3": "user",
+      "n4": "user",
+      "vmirror": "user",
+      "n5": "user",
+      "n6": "user",
+      "n7": "user",
+      "n21": "user",
+      "s0": "user",
+      "n31": "user",
+      "n22": "user",
+      "s1": "user",
+      "n32": "user",
+      "vps": "user"
+    }
+  }
+}

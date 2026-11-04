@@ -1,0 +1,198 @@
+{
+ "circuit": "prim_cmfb",
+ "image": "data/align_pairs/prim_cmfb/official.png",
+ "netlist": "data/align_pairs/inputs/prim_cmfb.sp",
+ "image_px": [
+  200,
+  111
+ ],
+ "coordinate_convention": "pixels, origin top-left, y grows downward",
+ "devices": [
+  {
+   "drawn_name": null,
+   "netlist_name": "M0",
+   "netlist_kind": "nmos",
+   "glyph": "mos_transistor",
+   "absorbed_into": null,
+   "center": [
+    43.6,
+    61.8
+   ],
+   "bbox": [
+    6.0,
+    40.0,
+    52.1,
+    83.7
+   ],
+   "gate_side": "right",
+   "source_toward": "down",
+   "label_side": null,
+   "note": "Left symbol: the 3-terminal MOS glyph of the table mirrored left/right, without polarity mark, arrow or bubble (gate plate x=50.6 right of the channel line x=36.6, both y 40-84). Drain elbow y=41.6 from the channel top left to the outer lead line x=7.7, which rises to the free end (7.7,7.0) = DA stub; source elbow y=82.0 from the channel bottom left to the lead line, then down x=7.7 to the corner (7.7,102.6) of the bottom wire (S). Gate lead y=62.2 from the plate right to the corner (83.5,62.2), then the diode loop up x=83.5 to the corner (83.5,18.5) and left along y=18.5 over the top of the symbol to the plain tee (7.7,18.5) on its own upper lead (net DA). Mapped to M0 (d=DA, g=DA, s=S, b=S; the DCL_NMOS_S part of CMFB_NMOS): it is the only symbol whose gate is wired to its own upper lead, so that lead is the drain; the lower lead joins the lower lead of the other symbol (common source S). Bulk not drawn."
+  },
+  {
+   "drawn_name": null,
+   "netlist_name": "M1",
+   "netlist_kind": "nmos",
+   "glyph": "mos_transistor",
+   "absorbed_into": null,
+   "center": [
+    156.4,
+    61.8
+   ],
+   "bbox": [
+    147.9,
+    40.0,
+    194.0,
+    83.7
+   ],
+   "gate_side": "left",
+   "source_toward": "down",
+   "label_side": null,
+   "note": "Right symbol: the unmirrored 3-terminal MOS glyph of the table (orientation of the Switch cell: gate plate x=149.4 left of the channel line x=163.4, both y 40-84), mirror image of M0 about x~100.0. Drain elbow y=41.6 from the channel top right to the outer lead line x=192.2, which rises to the free end (192.2,7.0) = DB stub; source elbow y=82.0 to the lead line, then down x=192.2 to the corner (192.2,102.6) of the bottom wire (S). Gate lead y=62.2 from the plate left to the free end (111.7,62.2) = GB stub, in the gap between the two symbols; the gate plate and this lead form a stroke component of their own that touches nothing else. Mapped to M1 (d=DB, g=GB, s=S, b=S; the NMOS_S switch part of CMFB_NMOS): gate on a free lead of its own, upper lead free (DB), lower lead on the common-source wire. Bulk not drawn."
+  }
+ ],
+ "abstract_symbols": [],
+ "external_elements": [],
+ "ports": [
+  {
+   "net": "DA",
+   "side": "top",
+   "anchor": [
+    7.7,
+    7.0
+   ],
+   "drawn_as": "pin_stub",
+   "declared_port": true,
+   "text_center": null,
+   "stub_points": "up",
+   "note": "Free upper end (round cap) of the M0 drain lead line x=7.7 (y 7.0-43.1) at the top-left corner of the drawing; the diode loop from the M0 gate tees into this lead at (7.7,18.5) without a dot, 11.5 px below the tip. Declared port DA of CMFB_NMOS (drain and gate of M0). It ends inside the table cell (crop rows 0-5 are white; the cell's top rule is at primitives.png y 765-767 = crop y -5..-3), so it is a drawn lead end, not a crop clip. Unlabelled."
+  },
+  {
+   "net": "DB",
+   "side": "top",
+   "anchor": [
+    192.2,
+    7.0
+   ],
+   "drawn_as": "pin_stub",
+   "declared_port": true,
+   "text_center": null,
+   "stub_points": "up",
+   "note": "Free upper end of the M1 drain lead line x=192.2 (y 7.0-43.1) at the top-right corner; mirror of DA (tips 7.7/192.2 about x~100.0) at the same height, without a tee. Declared port DB (drain of M1, the mirror output). Unlabelled."
+  },
+  {
+   "net": "GB",
+   "side": "interior",
+   "anchor": [
+    111.7,
+    62.2
+   ],
+   "drawn_as": "pin_stub",
+   "declared_port": true,
+   "text_center": null,
+   "stub_points": "left",
+   "note": "Free left end (round cap) of the M1 gate lead y=62.2 (x 111.7-149.4, ~38 px), pointing left into the gap between the two symbols: 11.7 px right of the symmetry axis and 26.6 px right of the M0 diode-loop vertical (outer edge x~85.1), at mid-height of the gate plates. It lies in the middle of the drawing (relative position x 0.56, y 0.57 of the drawing extent), hence side 'interior'; relative to M1, the only device on net GB, it enters from the left. Declared port GB (gate of M1). Unlabelled."
+  },
+  {
+   "net": "S",
+   "side": "bottom",
+   "anchor": [
+    100.0,
+    102.6
+   ],
+   "drawn_as": "none",
+   "declared_port": true,
+   "text_center": null,
+   "stub_points": null,
+   "note": "Declared port S without a drawn pin: no free lead end, label or glyph. The common source is the closed bottom wire y=102.6 (x 6.0-194.0) joining the two lower leads at square corners; the anchor is its midpoint, on the symmetry axis at the bottom edge of the drawing. Nothing is drawn below it (crop rows 105-110 are white; the cell's bottom rule is at primitives.png y 884-886 = crop 114-116). Same convention as the DP and CCP_S cells of the table (joined lower leads, no S stub). drawn_as none, so load_reference does not read it as a pin-stub port."
+  }
+ ],
+ "rails": [],
+ "net_presentation": [
+  {
+   "net": "DA",
+   "style": "wire",
+   "note": "One wire tree, no labels, no junction dots: DA stub end (7.7,7.0) down the M0 upper lead x=7.7 to the drain-elbow corner (7.7,41.6) and along the elbow y=41.6 to the M0 channel top (36.6,41.6); the diode loop leaves the lead at the plain tee (7.7,18.5), runs right along y=18.5 over the top of M0 to the corner (83.5,18.5), down x=83.5 to the corner (83.5,62.2) and left along the gate lead y=62.2 to the M0 gate plate (50.6,62.2)."
+  },
+  {
+   "net": "DB",
+   "style": "wire",
+   "note": "DB stub end (192.2,7.0) down the M1 upper lead x=192.2 to the drain-elbow corner (192.2,41.6) and along the elbow y=41.6 to the M1 channel top (163.4,41.6). Unlabelled."
+  },
+  {
+   "net": "GB",
+   "style": "wire",
+   "note": "One straight lead y=62.2 from the free end (111.7,62.2) to the M1 gate plate (149.4,62.2). Unlabelled; it is not joined to the M0 gate (the M0 gate lead ends at the diode-loop corner x=83.5, leaving a ~27 px gap)."
+  },
+  {
+   "net": "S",
+   "style": "wire",
+   "note": "M0 source elbow y=82.0 from the channel bottom (36.6,82.0) left to the lead line, down x=7.7 to the corner (7.7,102.6), the bottom wire y=102.6 to the corner (192.2,102.6), up x=192.2 to the M1 source elbow y=82.0 and the M1 channel bottom (163.4,82.0). Closed U-shaped wire without stub, label or dot, self-symmetric about x~100.0; the body ties (b=S) are not drawn."
+  }
+ ],
+ "symmetry": [
+  {
+   "axis": "vertical",
+   "coord": 100.0,
+   "pairs": [
+    [
+     "M0",
+     "M1"
+    ]
+   ],
+   "self_symmetric": [],
+   "note": "The two MOS glyphs are left/right mirror images about x~100.0 (midpoint of the device centres 43.6/156.4): gate plates 50.6/149.4, channels 36.6/163.4 and outer S/D lead lines 7.7/192.2 all reflect about 99.99; elbows at the same heights on both sides (41.6 and 82.0), gate leads at the same height y=62.2, the DA/DB stub tips at the same height (7.0), and the bottom S wire (x 6-194) centred on the axis. Gates face the axis (M0 right, M1 left), the S/D lead lines are outermost, drains up, sources down. Only the gate wiring breaks the mirror: the M0 gate lead turns up into the diode loop (x=83.5, over the top to the tee on the DA lead), while the M1 gate lead ends free at x=111.7 (GB). Listed as a drawn mirror pair, as for the facing bias mirrors of the OTA annotations; the devices are not a matched pair in the template (M0 w=w l=90n, M1 w=w1 l=l1, gates on different nets) and our input carries no SymmetricBlocks constraint."
+  }
+ ],
+ "rows": [
+  [
+   "M0",
+   "M1"
+  ]
+ ],
+ "columns": [
+  [
+   "M0"
+  ],
+  [
+   "M1"
+  ]
+ ],
+ "groups": [
+  {
+   "name": "CMFB current-mirror cell",
+   "function": "Diode-connected NMOS M0 (gate tied to drain DA by the diode loop: the reference side) beside NMOS M1 whose gate is a separate port GB (the CMFB control input) and whose drain DB is the output; common source S drawn as the bottom wire. Drawn side by side as mirror images with the gates inward.",
+   "devices": [
+    "M0",
+    "M1"
+   ],
+   "drawn_box": false
+  }
+ ],
+ "signal_flow": {
+  "inputs_side": "top-left and interior: the reference current enters at the DA stub (7.7,7.0) at the top-left corner, on the M0 drain lead that also feeds the M0 gate through the diode loop; the control input GB enters the M1 gate from the free end (111.7,62.2) in the middle of the drawing, pointing left into the gap between the symbols.",
+  "outputs_side": "top-right: the output drain DB leaves upward at the top-right corner (192.2,7.0), at the same height as DA; the common source S is the closed bottom wire y=102.6 under both devices, drawn without a pin.",
+  "direction": "top-to-bottom",
+  "notes": "Two mirror-image MOS glyphs side by side (M0 left, M1 right, centres y=61.8), gates facing the axis x~100.0 and the S/D lead lines at the outer edges (x 7.7 and 192.2). Both drain leads run up to free ends at the top corners; on the left the diode loop runs from the M0 gate lead right to x=83.5, up and back left over the symbol along y=18.5 to the DA lead; on the right the M1 gate lead ends free at x=111.7. The source leads drop to one bottom wire y=102.6 (S). It is the 'Current mirror (CM)' cell of the same table with the common gate line cut between the diode-loop corner and the M1 gate. Drawing extent x 6.0-194.0, y 7.0-104.1 (the crop lies inside the table cell); no rails, labels, junction dots or wire crossings."
+ },
+ "topology_differences": [
+  "No connectivity mismatch: both devices of the generation input are drawn once; traced terminals: M0 d = upper-left lead = DA (free end at the top-left), g = DA (gate lead -> diode loop -> plain tee (7.7,18.5) on the upper-left lead), s = S (bottom wire); M1 d = upper-right lead = DB (free end at the top-right), g = GB (free gate-lead end (111.7,62.2)), s = S (bottom wire). There are no crossings and no dots.",
+  "The mapping is unique (no swap ambiguity, unlike the DP and CCP cells): only the left symbol has its gate wired to its own upper lead (M0 DA DA S S, the diode-connected DCL part), and only the right symbol has a gate lead with a free end (M1 DB GB S S). Drain and source follow from connectivity, not from a mark: the two lower leads are joined by the bottom wire (the only net shared by M0 and M1 is S) and the M0 upper lead carries the gate; hence source_toward down for both.",
+  "Bulk not drawn (3-terminal symbols): our input (the Verilog module CMFB_NMOS of the cascode current-mirror OTA example, its parts DCL_NMOS / Switch_NMOS expanded with the template bodies DCL_NMOS_S / NMOS_S) ties both bulks to S (M0 DA DA S S, M1 DB GB S S), which matches a 3-terminal drawing. No active SPICE template of the cell exists at 8d3cc2e (see data/align_pairs/inputs.json).",
+  "Polarity not drawn (no arrow, bubble or mark): the row stands for NMOS and PMOS variants alike. Our input is CMFB_NMOS: consistent, but not checkable from the drawing.",
+  "Port S is declared but has no drawn pin: the common source is the closed bottom wire with no free end (drawn_as none). DA, DB and GB are the free lead ends; the M0 gate has none (it is wired into the diode loop).",
+  "The drawing shows no sizes; the template sizes differ (M0 w=w l=90n, M1 w=w1 l=l1), so the mirror-image presentation does not imply matched devices. Our input declares the ports in the Verilog order DA S DB GB; the drawing has no pin names.",
+  "Fully unlabelled: no instance names, no pin or net names, no parameters."
+ ],
+ "confidence_notes": [
+  "Frame: 200x111 RGBA PNG (opaque, alpha 255 everywhere), black anti-aliased strokes about 3.2 px wide (50 % edges) with round caps at free ends and square corners on white; an exact crop (zero pixel difference) of ALIGN-public docs/sphinx_docs/source/images/primitives.png (1318x890, commit 8d3cc2e) at the crop box [288,770,488,881] of data/align_pairs/manifest.json, row 'Current mirror1 (CMFB)', column 'Schematic'. The crop lies inside the table cell (rules at primitives.png y 765-767 / 884-886 and x 263 / 508-509, i.e. crop y -5..-3 / 114..116 and x -25 / 220-221), so no stroke is clipped. Two 8-connected stroke components at grey thresholds 128 to 255: the M1 gate plate with the GB lead (x 111-151, y 39-83) and everything else; all 3693 non-white pixels lie on strokes, no text.",
+  "Coordinates are darkness-weighted stroke centre lines in the continuous pixel frame of grid.py / overlay.py (pixel i spans [i, i+1)), ends and edges at 50 % darkness crossings (sub-pixel interpolation), checked on grid crops (scratch /tmp/claude-0/r6/work/ann/prim_cmfb_0.png). Centre lines: outer lead lines 7.74 / 192.23, channels 36.56 / 163.41, gate plates 50.56 / 149.41, diode-loop vertical 83.51; diode-loop top wire y 18.46, drain elbows 41.55, gate leads 62.16, source elbows 81.96, bottom wire 102.57. Accuracy about +/-0.5 px for centre lines and +/-1 px for ends and corners.",
+  "MOS centre = midpoint between the gate plate and the channel line at mid-channel between the drain and source elbows (round-5/6 convention): M0 ((36.56+50.56)/2, (41.55+81.96)/2) = (43.6,61.8); M1 ((149.41+163.41)/2, 61.8) = (156.4,61.8). The gate leads (y 62.16) are 0.4 px below mid-channel. There are no pin squares, so each bbox is the symbol core at the 50 % stroke edges: outer edge of the S/D lead line to the outer edge of the gate plate (M0 x 6.0-52.1, M1 x 147.9-194.0), top edge of the drain elbow to bottom edge of the source elbow (y 40.0-83.7); the upper leads, the gate leads, the diode loop and the bottom wire lie outside it.",
+  "Ports: each free lead end is a pin_stub (anchor = visible tip of the round cap, stub_points = direction away from the device): DA and DB at the top corners, GB at the left end of the M1 gate lead. S has no free end (drawn_as none; anchor = midpoint of the bottom wire, for the overlay only).",
+  "Scorer caveats: port_sides() places a pin relative to the centres of the devices on its net, testing left/right first (pitch = 112.85 px for the two devices, eps = 0.1 pitch = 11.3 px). DA (7.7,7.0) lies 35.9 px left of M0 (the only DA device), so the derived side is 'left'; DB lies 35.8 px right of M1, 'right' (both stubs are drawn pointing up at the top edge; the 'side' fields give the drawn sides). GB (111.7,62.2) lies 44.7 px left of M1, derived 'left', which agrees with the drawn direction of the stub. load_reference without a netlist argument looks for data/align_pairs/netlists/prim_cmfb.sp (absent) and falls back to the device-extent rule, which is degenerate here (both centres on one row) and would call DA/DB 'top' and GB 'bottom'; scripts/r5_layout_fidelity.py passes data/align_pairs/inputs/prim_cmfb.sp.",
+  "Self-check (scratch, not part of the evaluation): scoring this reference against itself with the input netlist gives DF = 1.0 over the defined terms tau_x_inv, ari_row, ari_col, pair_recall and port_side (tau_y and label_f1 are undefined: one row, no label nets).",
+  "Rows/columns: both centres at y=61.8, so one row [M0, M1]; two columns (x 43.6 and 156.4, 112.9 px apart).",
+  "Ignored: nothing besides the strokes. The faint parallel lines seen on zoomed grid crops are Lanczos ringing of the zoom, not image content."
+ ],
+ "provenance": "round 6: new annotation (single annotator, Claude subagent, from pixel scans and grid crops); image data/align_pairs/prim_cmfb/official.png = crop of primitives.png row 'Current mirror1 (CMFB)', Schematic column (ALIGN-public 8d3cc2e, docs/sphinx_docs/source/images/primitives.png, crop box [288,770,488,881])."
+}

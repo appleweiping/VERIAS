@@ -63,7 +63,7 @@ def named_nets(sch: Schematic) -> set:
     """Nets that get no node name: names already visible (rail, port and net-label glyphs, hierarchy ports) and rails
     (a wire ending on a rail glyph's pin, even an unnamed ground glyph; supply/ground names). Designers never write
     a node name on a rail."""
-    from .netlist import is_ground_by_name, is_supply_by_name
+    from .netlist import is_ground_by_name_r3 as is_ground_by_name, is_supply_by_name
     out = set()
     rail_pts = set()
     for i in sch.insts.values():

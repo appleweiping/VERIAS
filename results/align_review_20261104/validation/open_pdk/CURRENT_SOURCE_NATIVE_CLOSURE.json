@@ -1,0 +1,48 @@
+{
+  "scope": "Current authorized-alias export closure of identical delivered M1 drawing/model/bench; no generation or negative campaign replay",
+  "accepted": true,
+  "saved_drawing": "evidence/inverter.drawio",
+  "saved_drawing_sha256": "fd0480810e212ecb71bcb8f26b567cb80da5e8b30ebac29e9915a0cc8cdeceff",
+  "drawing_unchanged": true,
+  "bench_unchanged": true,
+  "raw_closure": "authorized_alias_native_closure/CLOSURE.json",
+  "execution_receipt": "authorized_alias_native_closure/EXECUTION_RECEIPT.json",
+  "report": "authorized_alias_native_closure/positive/report.json",
+  "actual_native_bundle": "authorized_alias_native_closure/positive/bundle",
+  "actual_lvs": "authorized_alias_native_closure/positive/xschem_actual.sp",
+  "actual_simulation_raw": "authorized_alias_native_closure/positive/xschem_simulation_actual.sp",
+  "actual_simulation_boundary_adapted": "authorized_alias_native_closure/positive/xschem_simulation_dut.sp",
+  "ngspice_raw": "authorized_alias_native_closure/positive/ngspice",
+  "model_manifest": "models/sky130/PROVENANCE.json",
+  "analyses": [
+    "op",
+    "ac",
+    "tran"
+  ],
+  "compared": 1907,
+  "comparison_scope": "all_actual_raw_vectors_after_recorded_net_rename",
+  "native_physical_profile": "passed in both actually invoked modes",
+  "guard_sha256": "dda9142e12dd822a65214c0ed42768d7dc8104c6a08832f49684966756ec04ca",
+  "harness_sha256": "eb2ab36895fbc322c52c9e045cb72a886d253d2ec9fb81def0f4cb7d44526c9b",
+  "xschem_exporter_sha256": "4ab5e406eab65f63033adbccaa0c2d828b4c739d839621219cc13c41e5c52041",
+  "response": {
+    "source": {
+      "op_output_v": 0.4989144766243302,
+      "ac_max_magnitude": 11.766818202879781,
+      "tran_span_v": 1.8893175915330598,
+      "nontrivial": true
+    },
+    "other": {
+      "op_output_v": 0.4989144766243318,
+      "ac_max_magnitude": 11.7668182028798,
+      "tran_span_v": 1.8893175915330598,
+      "nontrivial": true
+    }
+  },
+  "prior_current_index": "PRIOR_AUTHORIZED_ALIAS_SOURCE_NATIVE_CLOSURE.json",
+  "prior_raw_closure": "current_native_physical_closure/CLOSURE.json",
+  "prior_binding_closure": "final_binding_closure/CLOSURE.json",
+  "prior_full_campaign": "evidence/RESULT.json",
+  "historical_mutations": "Original12-control campaign is preserved at its actual earlier source; no negative campaign repeated or relabeled by this positive closure",
+  "capture_policy": "Raw new capture copied byte-for-byte; predecessor index/README/checksum metadata preserved; portable current pointer updated"
+}

@@ -1,0 +1,813 @@
+{
+  "schema": "n2s.native-review.v1",
+  "source": {
+    "name": "ex_high_speed_comparator_charge_flow",
+    "top": "high_speed_comparator_charge_flow",
+    "devices": 15,
+    "deck": "/workspace/n2s-cloud/round7/continuation/align55-review-01/fresh-current-source-replay-05/ex_high_speed_comparator_charge_flow/existing-native/source_dut.sp",
+    "provenance": "caller_supplied_audited_DUT_text",
+    "parser_context": {
+      "dialect": "spice",
+      "ground_aliases": true
+    },
+    "parser_context_sha256": "4a1b51adf014976d5f7281fc86b196ac628c9915f501c4fa63d8a5213c53dca9",
+    "source_parse_policy": {
+      "policy_version": "original_source_ground_v1",
+      "source_sha256": "3b8af9372fa197e6be56feb26b59181564152d7a56f2fcd3e094c4da548f935d",
+      "authority": "original_source_language_or_declarations_not_parenthesized_instances",
+      "original_language": "spice_or_derived_spice",
+      "parser_kwargs": {
+        "dialect": "spice",
+        "ground_aliases": true
+      }
+    },
+    "source_parse_policy_sha256": "3351c928fd616fa2c46380af0a54803abfc8abf3c6a234856fa8d84ed7514387"
+  },
+  "drawing": {
+    "status": "not_requested"
+  },
+  "native": {
+    "status": "passed",
+    "supported": true,
+    "blockers": [],
+    "bundle": "/workspace/n2s-cloud/round7/continuation/align55-review-01/ex_high_speed_comparator_charge_flow/native/bundle",
+    "netlist": "/workspace/n2s-cloud/round7/continuation/align55-review-01/fresh-current-source-replay-05/ex_high_speed_comparator_charge_flow/existing-native/xschem_actual.sp",
+    "provenance": "actual_xschem_netlister_from_saved_native_files",
+    "parser_context": {
+      "ground_aliases": false
+    },
+    "name_map": {
+      "fmt": "xschem",
+      "inst": {
+        "mn0": "mn0",
+        "mn1": "mn1",
+        "mn13": "mn13",
+        "mn14": "mn14",
+        "mn2": "mn2",
+        "mn3": "mn3",
+        "mn4": "mn4",
+        "mp10": "mp10",
+        "mp11": "mp11",
+        "mp12": "mp12",
+        "mp5": "mp5",
+        "mp6": "mp6",
+        "mp7": "mp7",
+        "mp8": "mp8",
+        "mp9": "mp9"
+      },
+      "net": {
+        "clk": "clk",
+        "vcc": "vcc",
+        "vcom": "vcom",
+        "vin": "vin",
+        "vin_d": "vin_d",
+        "vin_o": "vin_o",
+        "vip": "vip",
+        "vip_d": "vip_d",
+        "vip_o": "vip_o",
+        "von": "von",
+        "vop": "vop",
+        "vss": "vss"
+      }
+    }
+  },
+  "native_artifact": {
+    "schema": "n2s.native-physical-instances.v1",
+    "status": "passed",
+    "count": 15,
+    "names": [
+      "mn0",
+      "mn1",
+      "mn13",
+      "mn14",
+      "mn2",
+      "mn3",
+      "mn4",
+      "mp10",
+      "mp11",
+      "mp12",
+      "mp5",
+      "mp6",
+      "mp7",
+      "mp8",
+      "mp9"
+    ],
+    "instances": [
+      {
+        "name": "mp12",
+        "emitted_name": "mp12",
+        "symbol": "devices/pmos4.sym",
+        "symbol_path": "/workspace/n2s-cloud/eda/share/xschem/xschem_library/devices/pmos4.sym",
+        "embedded": false,
+        "type": "pmos",
+        "physical_pins": [
+          "d",
+          "g",
+          "s",
+          "b"
+        ],
+        "terminal_order": [
+          "d",
+          "g",
+          "s",
+          "b"
+        ],
+        "actual_nodes": [
+          "von",
+          "vin_o",
+          "vcc",
+          "vcc"
+        ],
+        "actual_letter": "M",
+        "checked_formats": [
+          "format"
+        ],
+        "effective_format": "@spiceprefix@name @pinlist @model nfin=@nfin nf=@nf l=@l m=@m",
+        "format_tokens": [
+          "@spiceprefix@name",
+          "@pinlist",
+          "@model",
+          "nfin=@nfin",
+          "nf=@nf",
+          "l=@l",
+          "m=@m"
+        ],
+        "symbol_sha256": "a61d87732d36a28161acb7b3cd590cd1ec4d1328e471fdbc0d052b917ee17521",
+        "embedded_symbol_parsed_sha256": null,
+        "mode": "lvs"
+      },
+      {
+        "name": "mp9",
+        "emitted_name": "mp9",
+        "symbol": "devices/pmos4.sym",
+        "symbol_path": "/workspace/n2s-cloud/eda/share/xschem/xschem_library/devices/pmos4.sym",
+        "embedded": false,
+        "type": "pmos",
+        "physical_pins": [
+          "d",
+          "g",
+          "s",
+          "b"
+        ],
+        "terminal_order": [
+          "d",
+          "g",
+          "s",
+          "b"
+        ],
+        "actual_nodes": [
+          "vin_o",
+          "clk",
+          "vcc",
+          "vcc"
+        ],
+        "actual_letter": "M",
+        "checked_formats": [
+          "format"
+        ],
+        "effective_format": "@spiceprefix@name @pinlist @model nfin=@nfin nf=@nf l=@l m=@m",
+        "format_tokens": [
+          "@spiceprefix@name",
+          "@pinlist",
+          "@model",
+          "nfin=@nfin",
+          "nf=@nf",
+          "l=@l",
+          "m=@m"
+        ],
+        "symbol_sha256": "a61d87732d36a28161acb7b3cd590cd1ec4d1328e471fdbc0d052b917ee17521",
+        "embedded_symbol_parsed_sha256": null,
+        "mode": "lvs"
+      },
+      {
+        "name": "mp7",
+        "emitted_name": "mp7",
+        "symbol": "devices/pmos4.sym",
+        "symbol_path": "/workspace/n2s-cloud/eda/share/xschem/xschem_library/devices/pmos4.sym",
+        "embedded": false,
+        "type": "pmos",
+        "physical_pins": [
+          "d",
+          "g",
+          "s",
+          "b"
+        ],
+        "terminal_order": [
+          "d",
+          "g",
+          "s",
+          "b"
+        ],
+        "actual_nodes": [
+          "vin_d",
+          "clk",
+          "vcc",
+          "vcc"
+        ],
+        "actual_letter": "M",
+        "checked_formats": [
+          "format"
+        ],
+        "effective_format": "@spiceprefix@name @pinlist @model nfin=@nfin nf=@nf l=@l m=@m",
+        "format_tokens": [
+          "@spiceprefix@name",
+          "@pinlist",
+          "@model",
+          "nfin=@nfin",
+          "nf=@nf",
+          "l=@l",
+          "m=@m"
+        ],
+        "symbol_sha256": "a61d87732d36a28161acb7b3cd590cd1ec4d1328e471fdbc0d052b917ee17521",
+        "embedded_symbol_parsed_sha256": null,
+        "mode": "lvs"
+      },
+      {
+        "name": "mp5",
+        "emitted_name": "mp5",
+        "symbol": "devices/pmos4.sym",
+        "symbol_path": "/workspace/n2s-cloud/eda/share/xschem/xschem_library/devices/pmos4.sym",
+        "embedded": false,
+        "type": "pmos",
+        "physical_pins": [
+          "d",
+          "g",
+          "s",
+          "b"
+        ],
+        "terminal_order": [
+          "d",
+          "g",
+          "s",
+          "b"
+        ],
+        "actual_nodes": [
+          "vin_o",
+          "vip_o",
+          "vcc",
+          "vcc"
+        ],
+        "actual_letter": "M",
+        "checked_formats": [
+          "format"
+        ],
+        "effective_format": "@spiceprefix@name @pinlist @model nfin=@nfin nf=@nf l=@l m=@m",
+        "format_tokens": [
+          "@spiceprefix@name",
+          "@pinlist",
+          "@model",
+          "nfin=@nfin",
+          "nf=@nf",
+          "l=@l",
+          "m=@m"
+        ],
+        "symbol_sha256": "a61d87732d36a28161acb7b3cd590cd1ec4d1328e471fdbc0d052b917ee17521",
+        "embedded_symbol_parsed_sha256": null,
+        "mode": "lvs"
+      },
+      {
+        "name": "mp6",
+        "emitted_name": "mp6",
+        "symbol": "devices/pmos4.sym",
+        "symbol_path": "/workspace/n2s-cloud/eda/share/xschem/xschem_library/devices/pmos4.sym",
+        "embedded": false,
+        "type": "pmos",
+        "physical_pins": [
+          "d",
+          "g",
+          "s",
+          "b"
+        ],
+        "terminal_order": [
+          "d",
+          "g",
+          "s",
+          "b"
+        ],
+        "actual_nodes": [
+          "vip_o",
+          "vin_o",
+          "vcc",
+          "vcc"
+        ],
+        "actual_letter": "M",
+        "checked_formats": [
+          "format"
+        ],
+        "effective_format": "@spiceprefix@name @pinlist @model nfin=@nfin nf=@nf l=@l m=@m",
+        "format_tokens": [
+          "@spiceprefix@name",
+          "@pinlist",
+          "@model",
+          "nfin=@nfin",
+          "nf=@nf",
+          "l=@l",
+          "m=@m"
+        ],
+        "symbol_sha256": "a61d87732d36a28161acb7b3cd590cd1ec4d1328e471fdbc0d052b917ee17521",
+        "embedded_symbol_parsed_sha256": null,
+        "mode": "lvs"
+      },
+      {
+        "name": "mp8",
+        "emitted_name": "mp8",
+        "symbol": "devices/pmos4.sym",
+        "symbol_path": "/workspace/n2s-cloud/eda/share/xschem/xschem_library/devices/pmos4.sym",
+        "embedded": false,
+        "type": "pmos",
+        "physical_pins": [
+          "d",
+          "g",
+          "s",
+          "b"
+        ],
+        "terminal_order": [
+          "d",
+          "g",
+          "s",
+          "b"
+        ],
+        "actual_nodes": [
+          "vip_d",
+          "clk",
+          "vcc",
+          "vcc"
+        ],
+        "actual_letter": "M",
+        "checked_formats": [
+          "format"
+        ],
+        "effective_format": "@spiceprefix@name @pinlist @model nfin=@nfin nf=@nf l=@l m=@m",
+        "format_tokens": [
+          "@spiceprefix@name",
+          "@pinlist",
+          "@model",
+          "nfin=@nfin",
+          "nf=@nf",
+          "l=@l",
+          "m=@m"
+        ],
+        "symbol_sha256": "a61d87732d36a28161acb7b3cd590cd1ec4d1328e471fdbc0d052b917ee17521",
+        "embedded_symbol_parsed_sha256": null,
+        "mode": "lvs"
+      },
+      {
+        "name": "mp10",
+        "emitted_name": "mp10",
+        "symbol": "devices/pmos4.sym",
+        "symbol_path": "/workspace/n2s-cloud/eda/share/xschem/xschem_library/devices/pmos4.sym",
+        "embedded": false,
+        "type": "pmos",
+        "physical_pins": [
+          "d",
+          "g",
+          "s",
+          "b"
+        ],
+        "terminal_order": [
+          "d",
+          "g",
+          "s",
+          "b"
+        ],
+        "actual_nodes": [
+          "vip_o",
+          "clk",
+          "vcc",
+          "vcc"
+        ],
+        "actual_letter": "M",
+        "checked_formats": [
+          "format"
+        ],
+        "effective_format": "@spiceprefix@name @pinlist @model nfin=@nfin nf=@nf l=@l m=@m",
+        "format_tokens": [
+          "@spiceprefix@name",
+          "@pinlist",
+          "@model",
+          "nfin=@nfin",
+          "nf=@nf",
+          "l=@l",
+          "m=@m"
+        ],
+        "symbol_sha256": "a61d87732d36a28161acb7b3cd590cd1ec4d1328e471fdbc0d052b917ee17521",
+        "embedded_symbol_parsed_sha256": null,
+        "mode": "lvs"
+      },
+      {
+        "name": "mp11",
+        "emitted_name": "mp11",
+        "symbol": "devices/pmos4.sym",
+        "symbol_path": "/workspace/n2s-cloud/eda/share/xschem/xschem_library/devices/pmos4.sym",
+        "embedded": false,
+        "type": "pmos",
+        "physical_pins": [
+          "d",
+          "g",
+          "s",
+          "b"
+        ],
+        "terminal_order": [
+          "d",
+          "g",
+          "s",
+          "b"
+        ],
+        "actual_nodes": [
+          "vop",
+          "vip_o",
+          "vcc",
+          "vcc"
+        ],
+        "actual_letter": "M",
+        "checked_formats": [
+          "format"
+        ],
+        "effective_format": "@spiceprefix@name @pinlist @model nfin=@nfin nf=@nf l=@l m=@m",
+        "format_tokens": [
+          "@spiceprefix@name",
+          "@pinlist",
+          "@model",
+          "nfin=@nfin",
+          "nf=@nf",
+          "l=@l",
+          "m=@m"
+        ],
+        "symbol_sha256": "a61d87732d36a28161acb7b3cd590cd1ec4d1328e471fdbc0d052b917ee17521",
+        "embedded_symbol_parsed_sha256": null,
+        "mode": "lvs"
+      },
+      {
+        "name": "mn3",
+        "emitted_name": "mn3",
+        "symbol": "devices/nmos4.sym",
+        "symbol_path": "/workspace/n2s-cloud/eda/share/xschem/xschem_library/devices/nmos4.sym",
+        "embedded": false,
+        "type": "nmos",
+        "physical_pins": [
+          "d",
+          "g",
+          "s",
+          "b"
+        ],
+        "terminal_order": [
+          "d",
+          "g",
+          "s",
+          "b"
+        ],
+        "actual_nodes": [
+          "vin_o",
+          "vip_o",
+          "vin_d",
+          "vss"
+        ],
+        "actual_letter": "M",
+        "checked_formats": [
+          "format"
+        ],
+        "effective_format": "@spiceprefix@name @pinlist @model nfin=@nfin nf=@nf l=@l m=@m",
+        "format_tokens": [
+          "@spiceprefix@name",
+          "@pinlist",
+          "@model",
+          "nfin=@nfin",
+          "nf=@nf",
+          "l=@l",
+          "m=@m"
+        ],
+        "symbol_sha256": "fc990ea7a8a38266e4937f6e57cd29a9708e7faa73d4eddd0d9a8982c4b47b42",
+        "embedded_symbol_parsed_sha256": null,
+        "mode": "lvs"
+      },
+      {
+        "name": "mn4",
+        "emitted_name": "mn4",
+        "symbol": "devices/nmos4.sym",
+        "symbol_path": "/workspace/n2s-cloud/eda/share/xschem/xschem_library/devices/nmos4.sym",
+        "embedded": false,
+        "type": "nmos",
+        "physical_pins": [
+          "d",
+          "g",
+          "s",
+          "b"
+        ],
+        "terminal_order": [
+          "d",
+          "g",
+          "s",
+          "b"
+        ],
+        "actual_nodes": [
+          "vip_o",
+          "vin_o",
+          "vip_d",
+          "vss"
+        ],
+        "actual_letter": "M",
+        "checked_formats": [
+          "format"
+        ],
+        "effective_format": "@spiceprefix@name @pinlist @model nfin=@nfin nf=@nf l=@l m=@m",
+        "format_tokens": [
+          "@spiceprefix@name",
+          "@pinlist",
+          "@model",
+          "nfin=@nfin",
+          "nf=@nf",
+          "l=@l",
+          "m=@m"
+        ],
+        "symbol_sha256": "fc990ea7a8a38266e4937f6e57cd29a9708e7faa73d4eddd0d9a8982c4b47b42",
+        "embedded_symbol_parsed_sha256": null,
+        "mode": "lvs"
+      },
+      {
+        "name": "mn1",
+        "emitted_name": "mn1",
+        "symbol": "devices/nmos4.sym",
+        "symbol_path": "/workspace/n2s-cloud/eda/share/xschem/xschem_library/devices/nmos4.sym",
+        "embedded": false,
+        "type": "nmos",
+        "physical_pins": [
+          "d",
+          "g",
+          "s",
+          "b"
+        ],
+        "terminal_order": [
+          "d",
+          "g",
+          "s",
+          "b"
+        ],
+        "actual_nodes": [
+          "vin_d",
+          "vin",
+          "vcom",
+          "vss"
+        ],
+        "actual_letter": "M",
+        "checked_formats": [
+          "format"
+        ],
+        "effective_format": "@spiceprefix@name @pinlist @model nfin=@nfin nf=@nf l=@l m=@m",
+        "format_tokens": [
+          "@spiceprefix@name",
+          "@pinlist",
+          "@model",
+          "nfin=@nfin",
+          "nf=@nf",
+          "l=@l",
+          "m=@m"
+        ],
+        "symbol_sha256": "fc990ea7a8a38266e4937f6e57cd29a9708e7faa73d4eddd0d9a8982c4b47b42",
+        "embedded_symbol_parsed_sha256": null,
+        "mode": "lvs"
+      },
+      {
+        "name": "mn2",
+        "emitted_name": "mn2",
+        "symbol": "devices/nmos4.sym",
+        "symbol_path": "/workspace/n2s-cloud/eda/share/xschem/xschem_library/devices/nmos4.sym",
+        "embedded": false,
+        "type": "nmos",
+        "physical_pins": [
+          "d",
+          "g",
+          "s",
+          "b"
+        ],
+        "terminal_order": [
+          "d",
+          "g",
+          "s",
+          "b"
+        ],
+        "actual_nodes": [
+          "vip_d",
+          "vip",
+          "vcom",
+          "vss"
+        ],
+        "actual_letter": "M",
+        "checked_formats": [
+          "format"
+        ],
+        "effective_format": "@spiceprefix@name @pinlist @model nfin=@nfin nf=@nf l=@l m=@m",
+        "format_tokens": [
+          "@spiceprefix@name",
+          "@pinlist",
+          "@model",
+          "nfin=@nfin",
+          "nf=@nf",
+          "l=@l",
+          "m=@m"
+        ],
+        "symbol_sha256": "fc990ea7a8a38266e4937f6e57cd29a9708e7faa73d4eddd0d9a8982c4b47b42",
+        "embedded_symbol_parsed_sha256": null,
+        "mode": "lvs"
+      },
+      {
+        "name": "mn14",
+        "emitted_name": "mn14",
+        "symbol": "devices/nmos4.sym",
+        "symbol_path": "/workspace/n2s-cloud/eda/share/xschem/xschem_library/devices/nmos4.sym",
+        "embedded": false,
+        "type": "nmos",
+        "physical_pins": [
+          "d",
+          "g",
+          "s",
+          "b"
+        ],
+        "terminal_order": [
+          "d",
+          "g",
+          "s",
+          "b"
+        ],
+        "actual_nodes": [
+          "von",
+          "vin_o",
+          "vss",
+          "vss"
+        ],
+        "actual_letter": "M",
+        "checked_formats": [
+          "format"
+        ],
+        "effective_format": "@spiceprefix@name @pinlist @model nfin=@nfin nf=@nf l=@l m=@m",
+        "format_tokens": [
+          "@spiceprefix@name",
+          "@pinlist",
+          "@model",
+          "nfin=@nfin",
+          "nf=@nf",
+          "l=@l",
+          "m=@m"
+        ],
+        "symbol_sha256": "fc990ea7a8a38266e4937f6e57cd29a9708e7faa73d4eddd0d9a8982c4b47b42",
+        "embedded_symbol_parsed_sha256": null,
+        "mode": "lvs"
+      },
+      {
+        "name": "mn0",
+        "emitted_name": "mn0",
+        "symbol": "devices/nmos4.sym",
+        "symbol_path": "/workspace/n2s-cloud/eda/share/xschem/xschem_library/devices/nmos4.sym",
+        "embedded": false,
+        "type": "nmos",
+        "physical_pins": [
+          "d",
+          "g",
+          "s",
+          "b"
+        ],
+        "terminal_order": [
+          "d",
+          "g",
+          "s",
+          "b"
+        ],
+        "actual_nodes": [
+          "vcom",
+          "clk",
+          "vss",
+          "vss"
+        ],
+        "actual_letter": "M",
+        "checked_formats": [
+          "format"
+        ],
+        "effective_format": "@spiceprefix@name @pinlist @model nfin=@nfin nf=@nf l=@l m=@m",
+        "format_tokens": [
+          "@spiceprefix@name",
+          "@pinlist",
+          "@model",
+          "nfin=@nfin",
+          "nf=@nf",
+          "l=@l",
+          "m=@m"
+        ],
+        "symbol_sha256": "fc990ea7a8a38266e4937f6e57cd29a9708e7faa73d4eddd0d9a8982c4b47b42",
+        "embedded_symbol_parsed_sha256": null,
+        "mode": "lvs"
+      },
+      {
+        "name": "mn13",
+        "emitted_name": "mn13",
+        "symbol": "devices/nmos4.sym",
+        "symbol_path": "/workspace/n2s-cloud/eda/share/xschem/xschem_library/devices/nmos4.sym",
+        "embedded": false,
+        "type": "nmos",
+        "physical_pins": [
+          "d",
+          "g",
+          "s",
+          "b"
+        ],
+        "terminal_order": [
+          "d",
+          "g",
+          "s",
+          "b"
+        ],
+        "actual_nodes": [
+          "vop",
+          "vip_o",
+          "vss",
+          "vss"
+        ],
+        "actual_letter": "M",
+        "checked_formats": [
+          "format"
+        ],
+        "effective_format": "@spiceprefix@name @pinlist @model nfin=@nfin nf=@nf l=@l m=@m",
+        "format_tokens": [
+          "@spiceprefix@name",
+          "@pinlist",
+          "@model",
+          "nfin=@nfin",
+          "nf=@nf",
+          "l=@l",
+          "m=@m"
+        ],
+        "symbol_sha256": "fc990ea7a8a38266e4937f6e57cd29a9708e7faa73d4eddd0d9a8982c4b47b42",
+        "embedded_symbol_parsed_sha256": null,
+        "mode": "lvs"
+      }
+    ],
+    "context_cells": 0,
+    "policy": "actual physical instances equal actual native elements; every device format references actual physical pins; context has no device body",
+    "schematic": "/workspace/n2s-cloud/round7/continuation/align55-review-01/ex_high_speed_comparator_charge_flow/native/bundle/ex_high_speed_comparator_charge_flow.sch",
+    "schematic_sha256": "8d2e11806ba0b4e4db1bcfef97dda474c3e2702d3ad49a1b9e8e704356708cd0",
+    "actual_native_sha256": "a3718d151226f665df0cc412ed6189909a3c29fc3251f44e994afae7df17728c"
+  },
+  "structure": {
+    "status": "passed",
+    "exact_attr": true,
+    "policy": "legacy_graph AND named ordered pin/complete attribute fidelity",
+    "issues": []
+  },
+  "name_bound": {
+    "ok": true,
+    "issues": [],
+    "n_devices": 15,
+    "unresolved_params": 60,
+    "n_named_in_xschem": 15,
+    "status": "passed"
+  },
+  "legacy_graph": {
+    "status": "passed",
+    "exact_attr": true,
+    "issues": [],
+    "policy": "existing graph electrical equivalence, including permitted terminal symmetries"
+  },
+  "pin_fidelity": {
+    "status": "passed",
+    "pins_status": "passed",
+    "attributes_status": "passed",
+    "policy": "named device identities; every ordered pin role and complete canonical electrical attributes; no terminal permutation",
+    "devices_compared": 15,
+    "pins_compared": 60,
+    "issues": []
+  },
+  "ports": {
+    "status": "passed",
+    "expected": [
+      "clk",
+      "vcc",
+      "vin",
+      "vip",
+      "von",
+      "vop",
+      "vss"
+    ],
+    "actual": [
+      "clk",
+      "vcc",
+      "vin",
+      "vip",
+      "von",
+      "vop",
+      "vss"
+    ],
+    "policy": "actual native header, ordered; no sidecar port substitution"
+  },
+  "inferred_native_boundary": {
+    "status": "not_applicable",
+    "policy": "strict source interface applies"
+  },
+  "simulation": {
+    "status": "not_simulatable",
+    "supported": false,
+    "blockers": [
+      "explicit_models_and_testbench_required"
+    ],
+    "analyses": [],
+    "pdk_signoff": false
+  },
+  "claim": "Saved-drawing electrical consistency under the recorded bench; no PDK/Virtuoso signoff"
+}

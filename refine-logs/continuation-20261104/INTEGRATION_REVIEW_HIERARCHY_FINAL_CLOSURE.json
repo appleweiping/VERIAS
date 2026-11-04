@@ -1,0 +1,585 @@
+{
+  "schema": "n2s.integration-independent-review-closure.v1",
+  "reviewer": "/root/integration_reviewer",
+  "utc": "2026-11-04T17:44:11.539942+00:00",
+  "assurance": "same-family / provisional under ARIS f76ec8d6b77792e2242cca049e08d0cbb7d54e19",
+  "verdict": "SC-IR-01 closed on the exact original native counterexample; both bounded actual saved/source/native positives pass.",
+  "resolves": {
+    "finding": "SC-IR-01",
+    "prior_review": "/workspace/n2s-cloud/continuation/INTEGRATION_REVIEW_SC_HIERARCHY.json",
+    "old_falsepass_retained": "/workspace/n2s-cloud/continuation/integration-review/sc-hierarchy/NATIVE_BODY_ONLY_CONTROL.json",
+    "same_original_native_child_sha256": "a83d22becf20844ffaf55e40d0a2cad16d00a99f173e3dc0770a14bfaf9ce511",
+    "new_rejection": "ValueError: NativeElementBodyInCode:P0: unsupported context m1 net06 vbiasp1 vdd vdd pmos_rvt w=270e-9 l=20e-9 nfin=6 nf=2",
+    "original_counter_was_not_changed": true
+  },
+  "code_sha256": {
+    "src/n2s/eda/native_artifact_guard.py": "dda9142e12dd822a65214c0ed42768d7dc8104c6a08832f49684966756ec04ca",
+    "src/n2s/eda/hierarchy_xschem.py": "0df354c465d6917c8d6643569cb42cde15565b3932339fdf5071545d4c60c6ea",
+    "scripts/verify_align_ngspice.py": "a5d2c7453424e0ff444bcd5d0fcc927748b9b9d1f65c0b433d7bf71072db61b3",
+    "src/n2s/eda/xschem.py": "af32bf3be9da29cf2d04e3b39650eeb8b45e16d27b8da9a1cd0636f68d1f91c0",
+    "src/n2s/hierarchy_render.py": "0d023bc3393955e25c837e2193572783f040fb7b9ca711c263b2417f5655d052",
+    "src/n2s/design_hierarchy.py": "4f67b849a301fbb1ea2baf839f2e678e888774238f340e0e38e6c2f224f50d2b",
+    "src/n2s/align_inputs.py": "0789e49857b7d5588e1ace404454138d10d1c80417089c37625041d0fae8a718",
+    "src/n2s/netlist.py": "7a63c566ee500258ec81666af02b3d67e457be96d5dd11c424c28b3f12dd7508",
+    "src/n2s/extract.py": "3444c36b0de9320733e45c957a28d8b505176c3fe6756155177a3888b98ec7fc",
+    "src/n2s/eda/names.py": "611030b0759f0cf0fe0f7908785fefc96271f9367f3969baa28ef778cfb3b217",
+    "src/n2s/logic_template.py": "144f99f2bf10469d54cc9c6996799b8e65d03da8bf38f0a68b3610d571ccdd09",
+    "src/n2s/sc_template.py": "a1dfc7a1e218da5bcc9e1d035924f916fbb09a82a46165ea3f980b4854b6398e"
+  },
+  "code_stable_during_actual_replay": true,
+  "exact_snapshot": "/workspace/n2s-cloud/continuation/integration-review/hierarchy-final-closure/source-snapshot",
+  "implementation_review": [
+    {
+      "area": "Actual native cell authority",
+      "assessment": "Hierarchy caller builds mandatory emitted-element records from this actual just-netlisted localcell before name restoration: actualnames,letter,nodes,model,params/refs. Xcall interface authority comes from actual native definitions or explicitregistry. The guard receives no expectedsource device inventory. Missing/inconsistent actualrecords fail closed."
+    },
+    {
+      "area": "Physical symbols and modes",
+      "assessment": "Guard reads actual stock/sibling/custom/embedded symbol metadata, physicalpin definitions and selected effective LVS/simulation format. It requires finite supported element form, @name identity, complete physical-node references and exact actual/physical arity/inventory. Unsupported/ignored/missingpins/opaqueformat variants cannot stand in for drawn devices. Hashes identify actual resolved symbols."
+    },
+    {
+      "area": "Context element-body closure",
+      "assessment": "Code/context components are lexed and permit only declared context directives. Primitive element cards are rejected even without a .subckt header and even if they reproduce the expected emitted names. This closes the original exact10MOS-to-codecards counter; valid model/param/global/context data stays separate."
+    },
+    {
+      "area": "Finite supported values and K exception",
+      "assessment": "Finite valued forms include legitimate explicit/keyed r=/c=/l=/dc=/ac values with actual scalar properties, avoiding the earlier valid-value false positives. K is a scoped ref-only exception: no invented physicalnodes, exact two references/coefficient from actualnative records, and both referenced L elements must have actual2pin symbols. This closure did not add new K/value testcases; broader guard regression remains owner evidence."
+    },
+    {
+      "area": "Strict composition remains independent",
+      "assessment": "After physical audit, only actualsavedpage name bijections restore native spellings. Actual source-pin/model/value/boundary fidelity still compares saved extraction and native composition separately. No source expected pins or formal header reconstruct a missing native terminal."
+    }
+  ],
+  "actual_replays": [
+    {
+      "case": "SC",
+      "source_path": "/workspace/Netlist2Schematic/data/align_pairs/ex_switched_capacitor_filter/switched_capacitor_filter.sp",
+      "raw_source_sha256": "6af9be1428ee559c26383a78ad6a9cb8b3c75e53c13fb74f6ca68872e8db0497",
+      "normalized_sha256": "0dd9794c9cb9cae628a3299842da7e34175e975d50742b0493e5626c382f719d",
+      "parse_context": {
+        "dialect": "spice",
+        "ground_aliases": true
+      },
+      "drawing": "/workspace/n2s-cloud/continuation/sc-source-hierarchy-pilot-01/body-disclosed/pages/hierarchy.drawio",
+      "drawing_sha256": "655b2ac76baad8c600921f0885699da729770370b201ee9f56789f2c472bb34a",
+      "source_preflight": {
+        "status": "passed",
+        "pins_status": "passed",
+        "attributes_status": "passed",
+        "policy": "named device identities; every ordered pin role and complete canonical electrical attributes; no terminal permutation",
+        "devices_compared": 32,
+        "pins_compared": 108,
+        "issues": []
+      },
+      "saved_fidelity": {
+        "status": "passed",
+        "pins_status": "passed",
+        "attributes_status": "passed",
+        "policy": "named device identities; every ordered pin role and complete canonical electrical attributes; no terminal permutation",
+        "devices_compared": 32,
+        "pins_compared": 108,
+        "issues": []
+      },
+      "native_fidelity": {
+        "status": "passed",
+        "pins_status": "passed",
+        "attributes_status": "passed",
+        "policy": "named device identities; every ordered pin role and complete canonical electrical attributes; no terminal permutation",
+        "devices_compared": 32,
+        "pins_compared": 108,
+        "issues": []
+      },
+      "actual_interfaces": {
+        "top": [
+          "voutn",
+          "voutp",
+          "vinp",
+          "vinn",
+          "id",
+          "agnd",
+          "vss",
+          "vdd"
+        ],
+        "cell_aafa864f52b149aeb93e": [
+          "d1",
+          "vdd",
+          "vinn",
+          "vinp",
+          "vss",
+          "vbiasn",
+          "vbiasp1",
+          "vbiasp2",
+          "voutn",
+          "voutp"
+        ]
+      },
+      "source_interface": {
+        "status": "passed",
+        "expected": [
+          "voutn",
+          "voutp",
+          "vinp",
+          "vinn",
+          "id",
+          "agnd",
+          "vss",
+          "vdd"
+        ],
+        "actual": [
+          "voutn",
+          "voutp",
+          "vinp",
+          "vinn",
+          "id",
+          "agnd",
+          "vss",
+          "vdd"
+        ]
+      },
+      "inferred_native_boundary": {
+        "status": "not_applicable"
+      },
+      "physical_inventory": {
+        "cell_aafa864f52b149aeb93e": {
+          "status": "passed",
+          "count": 10,
+          "names": [
+            "m0",
+            "m1",
+            "m2",
+            "m3",
+            "m4",
+            "m5",
+            "m6",
+            "m7",
+            "m8",
+            "m9"
+          ]
+        },
+        "top": {
+          "status": "passed",
+          "count": 23,
+          "names": [
+            "c0",
+            "c1",
+            "c2",
+            "c3",
+            "c4",
+            "c5",
+            "c6",
+            "c7",
+            "c8",
+            "c9",
+            "m0",
+            "m10",
+            "m11",
+            "m12",
+            "m14",
+            "m3",
+            "m4",
+            "m5",
+            "m6",
+            "m7",
+            "m8",
+            "m9",
+            "xi0"
+          ]
+        }
+      },
+      "source_saved_native_ground_counts": {
+        "literal_GND_roles": 0,
+        "literal_zero_roles": 0
+      },
+      "actual_pages": {
+        "top": {
+          "devices": 23,
+          "ports": [
+            "voutn",
+            "voutp",
+            "vinp",
+            "vinn",
+            "id",
+            "agnd",
+            "vss",
+            "vdd"
+          ]
+        },
+        "xi0": {
+          "devices": 10,
+          "ports": [
+            "d1",
+            "vdd",
+            "vinn",
+            "vinp",
+            "vss",
+            "vbiasn",
+            "vbiasp1",
+            "vbiasp2",
+            "voutn",
+            "voutp"
+          ]
+        }
+      }
+    },
+    {
+      "case": "clock",
+      "source_path": "/workspace/Netlist2Schematic/data/align_pairs/cdb_lfa_non_overlapping_clock_generator/Netlist",
+      "raw_source_sha256": "c8ec7f46b6b473f6ffcc5c9188ddcda42f326e6b8cc0e82d5a4695944525f473",
+      "normalized_sha256": "3d6f93275aeb502e596e95b2107078e9f2301da07028ac99210b46e02f777c3a",
+      "parse_context": {
+        "dialect": "spice",
+        "ground_aliases": false
+      },
+      "drawing": "/workspace/n2s-cloud/continuation/clockgen-source-hierarchy-pilot-01/named-output-view/pages/hierarchy.drawio",
+      "drawing_sha256": "605fa50e9894df295f5e4839bd876ae87e9e1372a6e6d3e4fd0ccbc2d88a40db",
+      "source_preflight": {
+        "status": "passed",
+        "pins_status": "passed",
+        "attributes_status": "passed",
+        "policy": "named device identities; every ordered pin role and complete canonical electrical attributes; no terminal permutation",
+        "devices_compared": 28,
+        "pins_compared": 112,
+        "issues": []
+      },
+      "saved_fidelity": {
+        "status": "passed",
+        "pins_status": "passed",
+        "attributes_status": "passed",
+        "policy": "named device identities; every ordered pin role and complete canonical electrical attributes; no terminal permutation",
+        "devices_compared": 28,
+        "pins_compared": 112,
+        "issues": []
+      },
+      "native_fidelity": {
+        "status": "passed",
+        "pins_status": "passed",
+        "attributes_status": "passed",
+        "policy": "named device identities; every ordered pin role and complete canonical electrical attributes; no terminal permutation",
+        "devices_compared": 28,
+        "pins_compared": 112,
+        "issues": []
+      },
+      "actual_interfaces": {
+        "top": [],
+        "cell_de7924c46538bcdad9f2": [
+          "GND",
+          "VDD",
+          "VIN1",
+          "VIN2",
+          "VOUT"
+        ],
+        "cell_478fef442344244af9d4": [
+          "GND",
+          "VDD",
+          "VIN1",
+          "VIN2",
+          "VOUT"
+        ],
+        "cell_d44216b2c5ea3734f1aa": [
+          "GND",
+          "VDD",
+          "VIN",
+          "VOUT"
+        ],
+        "cell_ac6ad6c0411e31548ad8": [
+          "GND",
+          "VDD",
+          "VIN",
+          "VOUT"
+        ],
+        "cell_3102f7b24d90309076ce": [
+          "GND",
+          "VDD",
+          "VIN",
+          "VOUT"
+        ],
+        "cell_8f58d239e9c0f4624b8f": [
+          "GND",
+          "VDD",
+          "VIN",
+          "VOUT"
+        ],
+        "cell_4c048eb53cb73d6bd663": [
+          "GND",
+          "VDD",
+          "VIN",
+          "VOUT"
+        ],
+        "cell_1aa4c7aeffb794dd5428": [
+          "GND",
+          "VDD",
+          "VIN",
+          "VOUT"
+        ],
+        "cell_2f4ad1f37283bfa46711": [
+          "GND",
+          "VDD",
+          "VIN1",
+          "VIN2",
+          "VOUT"
+        ],
+        "cell_da0c1150bb5bbb1dcae3": [
+          "GND",
+          "VDD",
+          "VIN1",
+          "VIN2",
+          "VOUT"
+        ]
+      },
+      "source_interface": {
+        "status": "not_declared",
+        "expected": null,
+        "actual": [
+          "CLK"
+        ]
+      },
+      "inferred_native_boundary": {
+        "status": "passed",
+        "expected": [
+          "CLK"
+        ],
+        "actual": [
+          "CLK"
+        ],
+        "unknown_source_nets": [],
+        "drawing": "/workspace/n2s-cloud/continuation/clockgen-source-hierarchy-pilot-01/named-output-view/pages/hierarchy.drawio",
+        "provenance": "actual_saved_typed_terminals_reextracted_in_this_call"
+      },
+      "physical_inventory": {
+        "cell_1aa4c7aeffb794dd5428": {
+          "status": "passed",
+          "count": 2,
+          "names": [
+            "m0",
+            "m1"
+          ]
+        },
+        "cell_2f4ad1f37283bfa46711": {
+          "status": "passed",
+          "count": 4,
+          "names": [
+            "m0",
+            "m1",
+            "m2",
+            "m3"
+          ]
+        },
+        "cell_3102f7b24d90309076ce": {
+          "status": "passed",
+          "count": 2,
+          "names": [
+            "m0",
+            "m1"
+          ]
+        },
+        "cell_478fef442344244af9d4": {
+          "status": "passed",
+          "count": 4,
+          "names": [
+            "m0",
+            "m1",
+            "m2",
+            "m3"
+          ]
+        },
+        "cell_4c048eb53cb73d6bd663": {
+          "status": "passed",
+          "count": 2,
+          "names": [
+            "m0",
+            "m1"
+          ]
+        },
+        "cell_8f58d239e9c0f4624b8f": {
+          "status": "passed",
+          "count": 2,
+          "names": [
+            "m0",
+            "m1"
+          ]
+        },
+        "cell_ac6ad6c0411e31548ad8": {
+          "status": "passed",
+          "count": 2,
+          "names": [
+            "m0",
+            "m1"
+          ]
+        },
+        "cell_d44216b2c5ea3734f1aa": {
+          "status": "passed",
+          "count": 2,
+          "names": [
+            "m0",
+            "m1"
+          ]
+        },
+        "cell_da0c1150bb5bbb1dcae3": {
+          "status": "passed",
+          "count": 4,
+          "names": [
+            "m0",
+            "m1",
+            "m2",
+            "m3"
+          ]
+        },
+        "cell_de7924c46538bcdad9f2": {
+          "status": "passed",
+          "count": 4,
+          "names": [
+            "m0",
+            "m1",
+            "m2",
+            "m3"
+          ]
+        },
+        "top": {
+          "status": "passed",
+          "count": 10,
+          "names": [
+            "xi1",
+            "xi36",
+            "xi37",
+            "xi38",
+            "xi39",
+            "xi40",
+            "xi41",
+            "xi43",
+            "xi44",
+            "xi45"
+          ]
+        }
+      },
+      "source_saved_native_ground_counts": {
+        "literal_GND_roles": 26,
+        "literal_zero_roles": 0
+      },
+      "actual_pages": {
+        "top": {
+          "devices": 10,
+          "ports": [
+            "CLK"
+          ]
+        },
+        "I36": {
+          "devices": 4,
+          "ports": [
+            "GND",
+            "VDD",
+            "VIN1",
+            "VIN2",
+            "VOUT"
+          ]
+        },
+        "I1": {
+          "devices": 4,
+          "ports": [
+            "GND",
+            "VDD",
+            "VIN1",
+            "VIN2",
+            "VOUT"
+          ]
+        },
+        "I37": {
+          "devices": 2,
+          "ports": [
+            "GND",
+            "VDD",
+            "VIN",
+            "VOUT"
+          ]
+        },
+        "I43": {
+          "devices": 2,
+          "ports": [
+            "GND",
+            "VDD",
+            "VIN",
+            "VOUT"
+          ]
+        },
+        "I39": {
+          "devices": 2,
+          "ports": [
+            "GND",
+            "VDD",
+            "VIN",
+            "VOUT"
+          ]
+        },
+        "I40": {
+          "devices": 2,
+          "ports": [
+            "GND",
+            "VDD",
+            "VIN",
+            "VOUT"
+          ]
+        },
+        "I41": {
+          "devices": 2,
+          "ports": [
+            "GND",
+            "VDD",
+            "VIN",
+            "VOUT"
+          ]
+        },
+        "I38": {
+          "devices": 2,
+          "ports": [
+            "GND",
+            "VDD",
+            "VIN",
+            "VOUT"
+          ]
+        },
+        "I44": {
+          "devices": 4,
+          "ports": [
+            "GND",
+            "VDD",
+            "VIN1",
+            "VIN2",
+            "VOUT"
+          ]
+        },
+        "I45": {
+          "devices": 4,
+          "ports": [
+            "GND",
+            "VDD",
+            "VIN1",
+            "VIN2",
+            "VOUT"
+          ]
+        }
+      }
+    }
+  ],
+  "actual_replay_receipt": "/workspace/n2s-cloud/continuation/integration-review/hierarchy-final-closure/ACTUAL_REPLAY.json",
+  "boundaries_and_ground": {
+    "SC": "Actualsavedtop8ports and child10ports preserved;32leafdevices/108orderedroles/fullattributes pass against unchangedstrict source. Declaredsourceinterface passes, independentnativephysicalinventorytop23+child10 passes.",
+    "clock": "Actualsavedwhole-deck remains source_interface=not_declared. This call reextracts the actual typedrootboundaryCLK and checks actual native order, returning inferredboundarypassed; no new formal sourceheader is invented.28leafdevices/112orderedroles/fullattributes pass.",
+    "GND": "Clockmetadata originalSpectre parsecontext has ground_aliases=false. Source,actualsavedcomposition and actualnative allretain26namedGND roles and0literalnode-zero device roles; actualnative uses escaped__n2s_node_gnd and its own namebijection. Globalnode0 remains distinct, not substituted for GND.",
+    "bulk": "SCbody-disclosed savedartifact is unchanged. Its established pmos_lt3 ownsource bodies m6/net06 andm7/net012, standardnmos3 railvss and other bodyroles stillparticipate in the full108rolecheck. Earlier exact annotation-only electricalgeometry comparison remains applicable."
+  },
+  "scope": {
+    "cases": 3,
+    "description": "Two existing actual saved/native positives plus exact original native-only counterexample",
+    "new_mutations": 0,
+    "generation_or_reroute": false,
+    "full_suite_run": false,
+    "benchmarks_not_waited_on": "No dependence on runningSC76 or other new producer work.",
+    "historical_evidence": "Earlier falsepass reports and nativecards-only sourcefiles remain untouched; newclosure is a separate receipt."
+  },
+  "open_must_fix_in_this_closure": [],
+  "limitations": [
+    "Same-family semantic acceptance remains provisional, not cross-family/formal assurance.",
+    "Only these actualartifact/caller/guard paths are covered; no universal nativeformat or layout-completeness claim.",
+    "No numerical simulation, originalPDK recovery or full official-image pin-equivalence claim.",
+    "Root owns final combinedregression and other active source-context/producer amendments."
+  ]
+}

@@ -1,0 +1,101 @@
+{
+  "n2s_xschem": 1,
+  "cell": "cell_a4b11bf2860fc18ee8c6",
+  "ir_name": "cell_a4b11bf2860fc18ee8c6",
+  "source_sha256": null,
+  "dialect": "spice",
+  "name_map": {
+    "fmt": "xschem",
+    "inst": {
+      "m1": "m1",
+      "m0": "m0",
+      "m2": "m2",
+      "m3": "m3"
+    },
+    "net": {
+      "out": "out",
+      "b": "b",
+      "vdd": "vdd",
+      "a": "a",
+      "net22": "net22",
+      "vss": "vss",
+      "0": "0"
+    }
+  },
+  "parser_context": {
+    "ground_aliases": false
+  },
+  "emission_net_alias_context": null,
+  "observed_net_aliases": {},
+  "labels": [
+    "a",
+    "b",
+    "net22",
+    "out",
+    "vdd",
+    "vss"
+  ],
+  "pins": {
+    "m1": {
+      "d": "out",
+      "g": "b",
+      "s": "vdd",
+      "b": "vdd"
+    },
+    "m0": {
+      "d": "out",
+      "g": "a",
+      "s": "vdd",
+      "b": "vdd"
+    },
+    "m2": {
+      "d": "out",
+      "g": "a",
+      "s": "net22",
+      "b": "vss"
+    },
+    "m3": {
+      "d": "net22",
+      "g": "b",
+      "s": "vss",
+      "b": "vss"
+    }
+  },
+  "globals": [],
+  "ports": [
+    {
+      "name": "a",
+      "dir": null
+    },
+    {
+      "name": "b",
+      "dir": null
+    },
+    {
+      "name": "out",
+      "dir": null
+    },
+    {
+      "name": "vdd",
+      "dir": null
+    },
+    {
+      "name": "vss",
+      "dir": null
+    }
+  ],
+  "pdk": null,
+  "symbols": {
+    "devices": 4,
+    "stock": 4,
+    "pdk": 0,
+    "generated": 0,
+    "format_override": 4,
+    "bulk_labels": 4,
+    "generated_list": [],
+    "pdk_used": null,
+    "missing_devices": [],
+    "unplaced": [],
+    "undrawn": []
+  }
+}

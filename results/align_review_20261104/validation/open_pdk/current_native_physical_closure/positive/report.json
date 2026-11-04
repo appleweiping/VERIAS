@@ -1,0 +1,359 @@
+{
+  "schema": "n2s.native-review.v1",
+  "source": {
+    "name": "sky130_inverter",
+    "top": "sky130_inverter",
+    "devices": 2,
+    "deck": "/workspace/n2s-cloud/continuation/open-pdk-final-physical-closure-02/positive/source_dut.sp",
+    "provenance": "caller_supplied_audited_DUT_text",
+    "parser_context": {
+      "ground_aliases": true
+    },
+    "parser_context_sha256": "82f767fec5b70b0c5a677971332aed2883b59ff2ad6862d8e1864ec2d870b07a"
+  },
+  "drawing": {
+    "status": "passed",
+    "path": "/workspace/Netlist2Schematic/results/open_pdk_review_20261104/evidence/inverter.drawio",
+    "issues": [],
+    "extraction_stats": {
+      "dangling_ends": 0,
+      "unattached_pins": 0
+    },
+    "port_annotation": "source order only for actual typed port/supply terminals"
+  },
+  "native": {
+    "status": "passed",
+    "supported": true,
+    "blockers": [],
+    "bundle": "/workspace/n2s-cloud/continuation/open-pdk-final-physical-closure-02/positive/bundle",
+    "netlist": "/workspace/n2s-cloud/continuation/open-pdk-final-physical-closure-02/positive/xschem_actual.sp",
+    "provenance": "actual_xschem_netlister_from_saved_native_files",
+    "parser_context": {
+      "ground_aliases": false
+    },
+    "name_map": {
+      "fmt": "xschem",
+      "inst": {
+        "XN": "XN",
+        "XP": "XP"
+      },
+      "net": {
+        "0": "0",
+        "vdd": "vdd",
+        "vin": "vin",
+        "vout": "vout",
+        "vss": "vss"
+      }
+    }
+  },
+  "native_artifact": {
+    "schema": "n2s.native-physical-instances.v1",
+    "status": "passed",
+    "count": 2,
+    "names": [
+      "xn",
+      "xp"
+    ],
+    "instances": [
+      {
+        "name": "P",
+        "emitted_name": "XP",
+        "symbol": "sky130_fd_pr/pfet_01v8.sym",
+        "symbol_path": "/workspace/n2s-cloud/pdk/sky130A/libs.tech/xschem/sky130_fd_pr/pfet_01v8.sym",
+        "embedded": false,
+        "type": "pmos",
+        "physical_pins": [
+          "D",
+          "G",
+          "S",
+          "B"
+        ],
+        "terminal_order": [
+          "D",
+          "G",
+          "S",
+          "B"
+        ],
+        "actual_nodes": [
+          "vout",
+          "vin",
+          "vdd",
+          "vdd"
+        ],
+        "actual_letter": "X",
+        "checked_formats": [
+          "lvs_format"
+        ],
+        "effective_format": "@spiceprefix@name @pinlist sky130_fd_pr__@model w=@W l=@L",
+        "format_tokens": [
+          "@spiceprefix@name",
+          "@pinlist",
+          "sky130_fd_pr__@model",
+          "w=@W",
+          "l=@L"
+        ],
+        "symbol_sha256": "c340f1c03641fb9ff7e2289084a6bac42ceaee2bd4adc985f4ac6225b224b090",
+        "embedded_symbol_parsed_sha256": null,
+        "mode": "lvs"
+      },
+      {
+        "name": "N",
+        "emitted_name": "XN",
+        "symbol": "sky130_fd_pr/nfet_01v8.sym",
+        "symbol_path": "/workspace/n2s-cloud/pdk/sky130A/libs.tech/xschem/sky130_fd_pr/nfet_01v8.sym",
+        "embedded": false,
+        "type": "nmos",
+        "physical_pins": [
+          "D",
+          "G",
+          "S",
+          "B"
+        ],
+        "terminal_order": [
+          "D",
+          "G",
+          "S",
+          "B"
+        ],
+        "actual_nodes": [
+          "vout",
+          "vin",
+          "vss",
+          "vss"
+        ],
+        "actual_letter": "X",
+        "checked_formats": [
+          "lvs_format"
+        ],
+        "effective_format": "@spiceprefix@name @pinlist sky130_fd_pr__@model w=@W l=@L",
+        "format_tokens": [
+          "@spiceprefix@name",
+          "@pinlist",
+          "sky130_fd_pr__@model",
+          "w=@W",
+          "l=@L"
+        ],
+        "symbol_sha256": "b54043812f570e711a9bbd2ab9b6c10fc40f52fd25604f90a47b5bb34da49186",
+        "embedded_symbol_parsed_sha256": null,
+        "mode": "lvs"
+      }
+    ],
+    "context_cells": 0,
+    "policy": "actual physical instances equal actual native elements; every device format references actual physical pins; context has no device body",
+    "schematic": "/workspace/n2s-cloud/continuation/open-pdk-final-physical-closure-02/positive/bundle/sky130_inverter.sch",
+    "schematic_sha256": "e5e17c64173f0dd1d79ba3e44a242266c9dd019c3e5195ac7f83c7bdaf9f51b2",
+    "actual_native_sha256": "bbcb5614c44f4535eb90f53a986f0e966f0e14876cfe1298532c31cc321b0df6"
+  },
+  "structure": {
+    "status": "passed",
+    "exact_attr": true,
+    "policy": "legacy_graph AND named ordered pin/complete attribute fidelity",
+    "issues": []
+  },
+  "name_bound": {
+    "ok": true,
+    "issues": [],
+    "n_devices": 2,
+    "unresolved_params": 4,
+    "n_named_in_xschem": 2,
+    "status": "passed"
+  },
+  "legacy_graph": {
+    "status": "passed",
+    "exact_attr": true,
+    "issues": [],
+    "policy": "existing graph electrical equivalence, including permitted terminal symmetries"
+  },
+  "pin_fidelity": {
+    "status": "passed",
+    "pins_status": "passed",
+    "attributes_status": "passed",
+    "policy": "named device identities; every ordered pin role and complete canonical electrical attributes; no terminal permutation",
+    "devices_compared": 2,
+    "pins_compared": 8,
+    "issues": []
+  },
+  "ports": {
+    "status": "passed",
+    "expected": [
+      "vin",
+      "vout",
+      "vdd",
+      "vss"
+    ],
+    "actual": [
+      "vin",
+      "vout",
+      "vdd",
+      "vss"
+    ],
+    "policy": "actual native header, ordered; no sidecar port substitution"
+  },
+  "inferred_native_boundary": {
+    "status": "not_applicable",
+    "policy": "strict source interface applies"
+  },
+  "simulation": {
+    "status": "passed",
+    "supported": true,
+    "blockers": [],
+    "analyses": [
+      "op",
+      "ac",
+      "tran"
+    ],
+    "pdk_signoff": false,
+    "scope": "explicit_models",
+    "label": "Synthetic SKY130 1.8V TT CMOS inverter; 27C; explicit micron wrapper geometry",
+    "native": {
+      "status": "passed",
+      "artifact": {
+        "schema": "n2s.native-physical-instances.v1",
+        "status": "passed",
+        "count": 2,
+        "names": [
+          "xn",
+          "xp"
+        ],
+        "instances": [
+          {
+            "name": "P",
+            "emitted_name": "XP",
+            "symbol": "sky130_fd_pr/pfet_01v8.sym",
+            "symbol_path": "/workspace/n2s-cloud/pdk/sky130A/libs.tech/xschem/sky130_fd_pr/pfet_01v8.sym",
+            "embedded": false,
+            "type": "pmos",
+            "physical_pins": [
+              "D",
+              "G",
+              "S",
+              "B"
+            ],
+            "terminal_order": [
+              "D",
+              "G",
+              "S",
+              "B"
+            ],
+            "actual_nodes": [
+              "vout",
+              "vin",
+              "vdd",
+              "vdd"
+            ],
+            "actual_letter": "X",
+            "checked_formats": [
+              "format"
+            ],
+            "effective_format": "@spiceprefix@name @pinlist sky130_fd_pr__@model w=@W l=@L",
+            "format_tokens": [
+              "@spiceprefix@name",
+              "@pinlist",
+              "sky130_fd_pr__@model",
+              "w=@W",
+              "l=@L"
+            ],
+            "symbol_sha256": "c340f1c03641fb9ff7e2289084a6bac42ceaee2bd4adc985f4ac6225b224b090",
+            "embedded_symbol_parsed_sha256": null,
+            "mode": "simulation"
+          },
+          {
+            "name": "N",
+            "emitted_name": "XN",
+            "symbol": "sky130_fd_pr/nfet_01v8.sym",
+            "symbol_path": "/workspace/n2s-cloud/pdk/sky130A/libs.tech/xschem/sky130_fd_pr/nfet_01v8.sym",
+            "embedded": false,
+            "type": "nmos",
+            "physical_pins": [
+              "D",
+              "G",
+              "S",
+              "B"
+            ],
+            "terminal_order": [
+              "D",
+              "G",
+              "S",
+              "B"
+            ],
+            "actual_nodes": [
+              "vout",
+              "vin",
+              "vss",
+              "vss"
+            ],
+            "actual_letter": "X",
+            "checked_formats": [
+              "format"
+            ],
+            "effective_format": "@spiceprefix@name @pinlist sky130_fd_pr__@model w=@W l=@L",
+            "format_tokens": [
+              "@spiceprefix@name",
+              "@pinlist",
+              "sky130_fd_pr__@model",
+              "w=@W",
+              "l=@L"
+            ],
+            "symbol_sha256": "b54043812f570e711a9bbd2ab9b6c10fc40f52fd25604f90a47b5bb34da49186",
+            "embedded_symbol_parsed_sha256": null,
+            "mode": "simulation"
+          }
+        ],
+        "context_cells": 0,
+        "policy": "actual physical instances equal actual native elements; every device format references actual physical pins; context has no device body",
+        "schematic": "/workspace/n2s-cloud/continuation/open-pdk-final-physical-closure-02/positive/bundle/sky130_inverter.sch",
+        "schematic_sha256": "e5e17c64173f0dd1d79ba3e44a242266c9dd019c3e5195ac7f83c7bdaf9f51b2",
+        "actual_native_sha256": "a8dba0b907b225d54484877b2a20c53801beb5d9e26509a63fb0aea95aef11ac"
+      },
+      "mode": "simulation",
+      "netlist": "/workspace/n2s-cloud/continuation/open-pdk-final-physical-closure-02/positive/xschem_simulation_actual.sp",
+      "provenance": "actual_xschem_netlister_from_same_saved_native_files",
+      "boundary_adapter": "activate_actual_xschem_commented_top_boundary_only",
+      "boundary_adapter_trace": [
+        {
+          "line": 2,
+          "before": "**.subckt sky130_inverter vin vout vdd vss",
+          "after": ".subckt sky130_inverter vin vout vdd vss"
+        },
+        {
+          "line": 9,
+          "before": "**.ends",
+          "after": ".ends"
+        }
+      ],
+      "raw_sha256": "a8dba0b907b225d54484877b2a20c53801beb5d9e26509a63fb0aea95aef11ac",
+      "dut_sha256": "24b92e61802dd9777eba876e899535a6869d4a40a22d8c85f22be3c24bfc03ca",
+      "pin_fidelity": {
+        "status": "passed",
+        "pins_status": "passed",
+        "attributes_status": "passed",
+        "policy": "named device identities; every ordered pin role and complete canonical electrical attributes; no terminal permutation",
+        "devices_compared": 2,
+        "pins_compared": 8,
+        "issues": []
+      },
+      "name_bound": {
+        "ok": true,
+        "issues": [],
+        "n_devices": 2,
+        "unresolved_params": 4,
+        "n_named_in_xschem": 2
+      },
+      "boundary_matches_lvs": true
+    },
+    "comparison": {
+      "agree": true,
+      "compared": 1907,
+      "missing": [],
+      "worst": null,
+      "errors": [],
+      "surrogates": [],
+      "max_ratio": 9.72632749024359e-08,
+      "comparison_scope": "all_actual_raw_vectors_after_recorded_net_rename",
+      "net_rename": {}
+    },
+    "source_deck": "/workspace/n2s-cloud/continuation/open-pdk-final-physical-closure-02/positive/source_bench.sp",
+    "native_deck": "/workspace/n2s-cloud/continuation/open-pdk-final-physical-closure-02/positive/native_bench.sp"
+  },
+  "claim": "Saved-drawing electrical consistency under the recorded bench; no PDK/Virtuoso signoff"
+}

@@ -1,0 +1,117 @@
+{
+ "condition": "raw",
+ "convert_report": {
+  "by_kind": {
+   "nmos": 5,
+   "pmos": 3
+  },
+  "control_blocks": 0,
+  "converted": 8,
+  "extra_pins": {},
+  "kept_x": [],
+  "ok": true,
+  "pdk": "sky130",
+  "pin_count_errors": [],
+  "unknown_models": []
+ },
+ "deck": "/workspace/n2s-cloud/continuation/nsx-freeze2-recovery-01/inputs/c_47b09bab57b4.sp",
+ "deck_sha256": "1382fef3ccdd21130badb42809e88738dbb2ff6121ea82c1544d7b03af6beff9",
+ "dev": {
+  "C1": "C2",
+  "C2": "C1",
+  "M1": "M7",
+  "M2": "M2",
+  "M3": "M4",
+  "M4": "M5",
+  "M5": "M3",
+  "M6": "M6",
+  "M7": "M8",
+  "M8": "M1"
+ },
+ "dev_converted": {
+  "C1": "C2",
+  "C2": "C1",
+  "M1": "M7",
+  "M2": "M2",
+  "M3": "M4",
+  "M4": "M5",
+  "M5": "M3",
+  "M6": "M6",
+  "M7": "M8",
+  "M8": "M1"
+ },
+ "diagnostic_workaround": null,
+ "id": "c_47b09bab57b4",
+ "ingest_ok": true,
+ "license": [
+  "Apache-2.0"
+ ],
+ "n_devices": 10,
+ "net": {
+  "Ibias": "Ibias",
+  "V+": "V+",
+  "V-": "V-",
+  "VDD": "VDD",
+  "VSS": "VSS",
+  "Vout": "Vout",
+  "net1": "net1",
+  "net2": "net2",
+  "net3": "net3"
+ },
+ "net_map_issues": [],
+ "opaque_id": "nsx041",
+ "path": "xschem/2stageCMOSOpAmp.sch",
+ "pdk": "sky130",
+ "ports": [
+  {
+   "direction": "in",
+   "name": "V+",
+   "role": "signal"
+  },
+  {
+   "direction": "in",
+   "name": "V-",
+   "role": "signal"
+  },
+  {
+   "direction": "in",
+   "name": "VSS",
+   "role": "ground"
+  },
+  {
+   "direction": "in",
+   "name": "VDD",
+   "role": "supply"
+  },
+  {
+   "direction": "out",
+   "name": "Vout",
+   "role": "signal"
+  },
+  {
+   "direction": "in",
+   "name": "Ibias",
+   "role": "signal"
+  }
+ ],
+ "rails_seen_by_framework": {
+  "VDD": "supply",
+  "VSS": "ground"
+ },
+ "repo": "anweiteck/ttsky25a-2stageCMOSOpAmp",
+ "roundtrip_issues": [],
+ "roundtrip_ok": true,
+ "sch": "/workspace/n2s-cloud/continuation/nsx-freeze2-recovery-01/n2s_data/stage1/anweiteck__ttsky25a-2stageCMOSOpAmp/xschem/2stageCMOSOpAmp.sch",
+ "seed": 0,
+ "sha": "dac039b949e075582b9571b58111e49af8cdb424",
+ "sim_netlist": "/workspace/n2s-cloud/continuation/nsx-freeze2-recovery-01/n2s_data/netlists/sim/c_47b09bab57b4.spice",
+ "sim_sha256": "1580dc00e4f5dc37570234340a5c029cabdbe6394723723b66cb5881c635eb9b",
+ "spice_ground_merge": [],
+ "sym_dirs": [
+  "/workspace/n2s-cloud/continuation/nsx-freeze2-recovery-01/n2s_data/stage1/anweiteck__ttsky25a-2stageCMOSOpAmp/xschem",
+  "/workspace/n2s-cloud/continuation/nsx-freeze2-recovery-01/n2s_data/stage1/anweiteck__ttsky25a-2stageCMOSOpAmp/xschem",
+  "/workspace/n2s-cloud/continuation/nsx-freeze2-recovery-01/n2s_data/stage1/anweiteck__ttsky25a-2stageCMOSOpAmp"
+ ],
+ "tier": "S",
+ "unresolved_cells": []
+}

@@ -1,0 +1,260 @@
+{
+  "schema": 1,
+  "id": "cdb_wl_transimpedance_amplifier",
+  "source_file": "transimpedance_amplifier.sp",
+  "top": "transimpedance_amplifier",
+  "scope": "declared_dut",
+  "reference_image": "transimpedance_amplifier.png",
+  "reference_page": 1,
+  "auxiliary_images": [],
+  "official_match_status": "unreviewed",
+  "official_match_notes": [],
+  "source_path": "/workspace/Netlist2Schematic/data/align_pairs/cdb_wl_transimpedance_amplifier/transimpedance_amplifier.sp",
+  "source_sha256": "1dc11b942ef361a0768992624b3dadcac6b71cd3826168ac15d6b3e8e5d6e531",
+  "source_relative_path": "cdb_wl_transimpedance_amplifier/transimpedance_amplifier.sp",
+  "normalized_path": "/workspace/n2s-cloud/continuation/source-ground-context/prepared-55-v2/cdb_wl_transimpedance_amplifier.sp",
+  "trace_path": "/workspace/n2s-cloud/continuation/source-ground-context/prepared-55-v2/cdb_wl_transimpedance_amplifier.trace.json",
+  "registry": "align_bare_mos_4pin_v1",
+  "input_status": "parsed",
+  "blocked_reason": null,
+  "simulation_ready": false,
+  "simulation_limitation": "Structural preparation only; no model/testbench/numerical validation performed.",
+  "parameter_authority": "source_symbolic_or_literal",
+  "images": [
+    {
+      "file": "transimpedance_amplifier.png",
+      "source": "CircuitsDatabase/Sized_Netlists/Wireline/transimpedance_amplifier/transimpedance_amplifier.png",
+      "blob": "47268a486dcf50b420b4b133c5f0150833b4d437",
+      "sha256": "6aa07a763d49fa44a205d02be409896aad2b87530b7719cce501278691a2d922"
+    }
+  ],
+  "path_portability": "source_relative_path is relative to the pair dataset; normalized_path/trace_path/source_path are runtime-local generated locations. Rerun prepare_align_review on each checkout/host.",
+  "primitive_canonicalization": "Existing strict parser canonicalizes bare Spectre nmos/pmos keyword masters into device kind; Device.model may therefore be None. Literal masters remain in normalized source and trace.original_fields. Custom named models are never substituted by this adapter and must remain explicit or block parsing.",
+  "source_parse_policy": {
+    "policy_version": "original_source_ground_v1",
+    "source_sha256": "1dc11b942ef361a0768992624b3dadcac6b71cd3826168ac15d6b3e8e5d6e531",
+    "authority": "original_source_language_or_declarations_not_parenthesized_instances",
+    "original_language": "spectre",
+    "parser_kwargs": {
+      "dialect": "spice",
+      "ground_aliases": false
+    }
+  },
+  "source_parse_policy_sha256": "d64836d0f2dc9e3f4aba57652de194e4b711887569d9788621105cd537149d8b",
+  "requires_registry": false,
+  "source_dialect": "spectre_or_mixed",
+  "selected_definitions": [
+    "transimpedance_amplifier"
+  ],
+  "excluded_statement_count": 2,
+  "n_devices": 5,
+  "kinds": {
+    "nmos": 2,
+    "pmos": 2,
+    "res": 1
+  },
+  "ports": [
+    "vin",
+    "vout",
+    "vps",
+    "vgnd"
+  ],
+  "name_map": {
+    "adapter_devices": [
+      {
+        "scope": "transimpedance_amplifier",
+        "source_name": "N1",
+        "normalized_name": "N1"
+      },
+      {
+        "scope": "transimpedance_amplifier",
+        "source_name": "N0",
+        "normalized_name": "N0"
+      },
+      {
+        "scope": "transimpedance_amplifier",
+        "source_name": "P1",
+        "normalized_name": "P1"
+      },
+      {
+        "scope": "transimpedance_amplifier",
+        "source_name": "P0",
+        "normalized_name": "P0"
+      },
+      {
+        "scope": "transimpedance_amplifier",
+        "source_name": "R0",
+        "normalized_name": "R0"
+      }
+    ],
+    "flattened_devices": [
+      {
+        "source_instance_path": [
+          "N1"
+        ],
+        "normalized_name": "N1",
+        "parsed_pins": {
+          "d": "n1",
+          "g": "vin",
+          "s": "vgnd",
+          "b": "vgnd"
+        }
+      },
+      {
+        "source_instance_path": [
+          "N0"
+        ],
+        "normalized_name": "N0",
+        "parsed_pins": {
+          "d": "vout",
+          "g": "vin",
+          "s": "n1",
+          "b": "vgnd"
+        }
+      },
+      {
+        "source_instance_path": [
+          "P1"
+        ],
+        "normalized_name": "P1",
+        "parsed_pins": {
+          "d": "n2",
+          "g": "vin",
+          "s": "vps",
+          "b": "vps"
+        }
+      },
+      {
+        "source_instance_path": [
+          "P0"
+        ],
+        "normalized_name": "P0",
+        "parsed_pins": {
+          "d": "vout",
+          "g": "vin",
+          "s": "n2",
+          "b": "vps"
+        }
+      },
+      {
+        "source_instance_path": [
+          "R0"
+        ],
+        "normalized_name": "R0",
+        "parsed_pins": {
+          "p": "vin",
+          "n": "vout"
+        }
+      }
+    ],
+    "source_nets": [
+      {
+        "scope": "transimpedance_amplifier",
+        "source_name": "n1",
+        "normalized_source_name": "n1"
+      },
+      {
+        "scope": "transimpedance_amplifier",
+        "source_name": "vin",
+        "normalized_source_name": "vin"
+      },
+      {
+        "scope": "transimpedance_amplifier",
+        "source_name": "vgnd",
+        "normalized_source_name": "vgnd"
+      },
+      {
+        "scope": "transimpedance_amplifier",
+        "source_name": "vgnd",
+        "normalized_source_name": "vgnd"
+      },
+      {
+        "scope": "transimpedance_amplifier",
+        "source_name": "vout",
+        "normalized_source_name": "vout"
+      },
+      {
+        "scope": "transimpedance_amplifier",
+        "source_name": "vin",
+        "normalized_source_name": "vin"
+      },
+      {
+        "scope": "transimpedance_amplifier",
+        "source_name": "n1",
+        "normalized_source_name": "n1"
+      },
+      {
+        "scope": "transimpedance_amplifier",
+        "source_name": "vgnd",
+        "normalized_source_name": "vgnd"
+      },
+      {
+        "scope": "transimpedance_amplifier",
+        "source_name": "n2",
+        "normalized_source_name": "n2"
+      },
+      {
+        "scope": "transimpedance_amplifier",
+        "source_name": "vin",
+        "normalized_source_name": "vin"
+      },
+      {
+        "scope": "transimpedance_amplifier",
+        "source_name": "vps",
+        "normalized_source_name": "vps"
+      },
+      {
+        "scope": "transimpedance_amplifier",
+        "source_name": "vps",
+        "normalized_source_name": "vps"
+      },
+      {
+        "scope": "transimpedance_amplifier",
+        "source_name": "vout",
+        "normalized_source_name": "vout"
+      },
+      {
+        "scope": "transimpedance_amplifier",
+        "source_name": "vin",
+        "normalized_source_name": "vin"
+      },
+      {
+        "scope": "transimpedance_amplifier",
+        "source_name": "n2",
+        "normalized_source_name": "n2"
+      },
+      {
+        "scope": "transimpedance_amplifier",
+        "source_name": "vps",
+        "normalized_source_name": "vps"
+      },
+      {
+        "scope": "transimpedance_amplifier",
+        "source_name": "vin",
+        "normalized_source_name": "vin"
+      },
+      {
+        "scope": "transimpedance_amplifier",
+        "source_name": "vout",
+        "normalized_source_name": "vout"
+      }
+    ],
+    "normalized_nets": [
+      "n1",
+      "n2",
+      "vgnd",
+      "vin",
+      "vout",
+      "vps"
+    ],
+    "note": "Adapter preserves source spelling in normalized text. Flattened instance paths, parsed pin nets and net-origin classification record parser canonicalization separately.",
+    "net_origin": {
+      "n1": "user",
+      "vin": "user",
+      "vgnd": "user",
+      "vout": "user",
+      "n2": "user",
+      "vps": "user"
+    }
+  }
+}

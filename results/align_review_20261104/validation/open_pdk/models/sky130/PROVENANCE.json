@@ -1,0 +1,115 @@
+{
+  "profile": "sky130_1v8_tt_native_ngspice41",
+  "commit": "f62031a1be9aefe902d6d54cddd6f59b57627436",
+  "scope": "Only nominal 1.8V nfet_01v8/pfet_01v8 TT; excludes optional Monte Carlo/mismatch libraries and every other device/corner",
+  "units": "Upstream .option scale=1u; instance w=1 and l=0.15 mean1um and0.15um. Do not append u suffix with this entry.",
+  "signatures": {
+    "nfet": ".subckt sky130_fd_pr__nfet_01v8 d g s b",
+    "pfet": ".subckt sky130_fd_pr__pfet_01v8 d g s b"
+  },
+  "model_family": "Native BSIM4 level54 version4.5",
+  "closed_original_bytes": 2687628,
+  "entry": "sky130_1v8_tt.spice",
+  "repository": "https://github.com/google/skywater-pdk-libs-sky130_fd_pr",
+  "license": "Apache-2.0; see LICENSE; upstream attribution retained in files",
+  "files": [
+    {
+      "source": "sky130",
+      "repo": "google/skywater-pdk-libs-sky130_fd_pr",
+      "commit": "f62031a1be9aefe902d6d54cddd6f59b57627436",
+      "path": "models/parameters/invariant.spice",
+      "url": "https://raw.githubusercontent.com/google/skywater-pdk-libs-sky130_fd_pr/f62031a1be9aefe902d6d54cddd6f59b57627436/models/parameters/invariant.spice",
+      "git_blob_sha1": "49f89a5737db0e04242b9ce7b4778248aa46fd7a",
+      "sha256": "9f47fd02e7d4010fc3eccc59420bf8f2ec86aa8b5ee68d677d150a6ff405f12e",
+      "bytes": 371970
+    },
+    {
+      "source": "sky130",
+      "repo": "google/skywater-pdk-libs-sky130_fd_pr",
+      "commit": "f62031a1be9aefe902d6d54cddd6f59b57627436",
+      "path": "models/parameters/typical.spice",
+      "url": "https://raw.githubusercontent.com/google/skywater-pdk-libs-sky130_fd_pr/f62031a1be9aefe902d6d54cddd6f59b57627436/models/parameters/typical.spice",
+      "git_blob_sha1": "3e0500c781d97090cef98039ff8c023bcd90a1c7",
+      "sha256": "315e71e2896bfbfad4f2ed0d86ff28cc1e44f56eb12eaf2371fb672de1507c6d",
+      "bytes": 348053
+    },
+    {
+      "source": "sky130",
+      "repo": "google/skywater-pdk-libs-sky130_fd_pr",
+      "commit": "f62031a1be9aefe902d6d54cddd6f59b57627436",
+      "path": "models/parameters/lod.spice",
+      "url": "https://raw.githubusercontent.com/google/skywater-pdk-libs-sky130_fd_pr/f62031a1be9aefe902d6d54cddd6f59b57627436/models/parameters/lod.spice",
+      "git_blob_sha1": "62be5ccecef7468a874727b4259823958ceb74d6",
+      "sha256": "6200b50c14eebb68d8009ca68e452d4c045e2d25d7438ee417c155883527fd7c",
+      "bytes": 3597
+    },
+    {
+      "source": "sky130",
+      "repo": "google/skywater-pdk-libs-sky130_fd_pr",
+      "commit": "f62031a1be9aefe902d6d54cddd6f59b57627436",
+      "path": "cells/nfet_01v8/sky130_fd_pr__nfet_01v8__tt.corner.spice",
+      "url": "https://raw.githubusercontent.com/google/skywater-pdk-libs-sky130_fd_pr/f62031a1be9aefe902d6d54cddd6f59b57627436/cells/nfet_01v8/sky130_fd_pr__nfet_01v8__tt.corner.spice",
+      "git_blob_sha1": "5f3d829aa7c01dc16e0b08e3cd6712bb9a57c25e",
+      "sha256": "0c03b2e5727c414942f1d2b27e19a68724fb84be90b2c73b361ad41779311130",
+      "bytes": 66384
+    },
+    {
+      "source": "sky130",
+      "repo": "google/skywater-pdk-libs-sky130_fd_pr",
+      "commit": "f62031a1be9aefe902d6d54cddd6f59b57627436",
+      "path": "cells/nfet_01v8/sky130_fd_pr__nfet_01v8__tt.pm3.spice",
+      "url": "https://raw.githubusercontent.com/google/skywater-pdk-libs-sky130_fd_pr/f62031a1be9aefe902d6d54cddd6f59b57627436/cells/nfet_01v8/sky130_fd_pr__nfet_01v8__tt.pm3.spice",
+      "git_blob_sha1": "657675a10e9a899cfd227220673422fbeda187be",
+      "sha256": "3d706d50cf2e57175aea78bcf27e4ee07d9f750b154a4b06e6090531364a831b",
+      "bytes": 1109307
+    },
+    {
+      "source": "sky130",
+      "repo": "google/skywater-pdk-libs-sky130_fd_pr",
+      "commit": "f62031a1be9aefe902d6d54cddd6f59b57627436",
+      "path": "cells/pfet_01v8/sky130_fd_pr__pfet_01v8__tt.corner.spice",
+      "url": "https://raw.githubusercontent.com/google/skywater-pdk-libs-sky130_fd_pr/f62031a1be9aefe902d6d54cddd6f59b57627436/cells/pfet_01v8/sky130_fd_pr__pfet_01v8__tt.corner.spice",
+      "git_blob_sha1": "8e3a83add23c74a5754ee6cb077c6fe62ec7ffb4",
+      "sha256": "641d251a08bf9ddcfc67ba4bd4698ae1978d09447eb6ebf90055fdf3d21917ab",
+      "bytes": 796
+    },
+    {
+      "source": "sky130",
+      "repo": "google/skywater-pdk-libs-sky130_fd_pr",
+      "commit": "f62031a1be9aefe902d6d54cddd6f59b57627436",
+      "path": "cells/pfet_01v8/sky130_fd_pr__pfet_01v8__tt.pm3.spice",
+      "url": "https://raw.githubusercontent.com/google/skywater-pdk-libs-sky130_fd_pr/f62031a1be9aefe902d6d54cddd6f59b57627436/cells/pfet_01v8/sky130_fd_pr__pfet_01v8__tt.pm3.spice",
+      "git_blob_sha1": "439612b42ded94c9cee3a1432095b8c6bc733f9a",
+      "sha256": "bf40d8c358fc11998f60f3734208dce44c206b0007a51c7bb5680f55d41a5c55",
+      "bytes": 787521
+    },
+    {
+      "path": "LICENSE",
+      "sha256": "cfc7749b96f63bd31c3c42b5c471bf756814053e847c10f3eb003417bc523d30",
+      "bytes": 11358,
+      "source": "sky130",
+      "repo": "google/skywater-pdk-libs-sky130_fd_pr",
+      "commit": "f62031a1be9aefe902d6d54cddd6f59b57627436",
+      "url": "https://raw.githubusercontent.com/google/skywater-pdk-libs-sky130_fd_pr/f62031a1be9aefe902d6d54cddd6f59b57627436/LICENSE",
+      "git_blob_sha1": "d645695673349e3947e8e5ae42332d0ac3164cd7"
+    },
+    {
+      "path": "sky130_1v8_tt.spice",
+      "sha256": "d3dd57e1c439f09d2acfb45741d6c9f1d21d1968568ec4b4aded3814d30ba55d",
+      "bytes": 391,
+      "derivation": "Scoped include-only entry, no model edits"
+    },
+    {
+      "path": "models/1v8-global-fragment.spice",
+      "sha256": "4336941006b422a2cbe54780f61fa60a7c01f6b9b3386b0949859b0f6a88e01c",
+      "bytes": 1702,
+      "derivation": "Exact byte-preserving excerpt of upstream models/all.spice lines1..32"
+    }
+  ],
+  "fragment_source": {
+    "path": "models/all.spice",
+    "lines": "1-32 inclusive",
+    "sha256": "5739aa5c696842bff5e4cd2774fb27a25dc64c92a7086632763e06647bccb0de",
+    "url": "https://raw.githubusercontent.com/google/skywater-pdk-libs-sky130_fd_pr/f62031a1be9aefe902d6d54cddd6f59b57627436/models/all.spice"
+  }
+}

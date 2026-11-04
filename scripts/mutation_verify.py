@@ -4,7 +4,7 @@ refine-logs/round3/I5_E3_operators.md).
 For every artifact (a draw.io drawing + its reference netlist) and every operator, the mutant is judged by each
 verifier and by the netgen oracle:
   r3       binding.verify_file(ref, text) -> Verdict.verified   (WP-C; 'not_implemented' until it lands)
-  r2       round-2 contract: graph.equivalent(ref, extract(read_drawio(text)), 'strict')
+  r2       round-2 contract: graph.equivalent(ref, extract(read_drawio(text)), 'topo')
   iso      unlabeled isomorphism, bulk-free (the round-2 read-back criterion)
   netgen   netgen on write_lvs_spice(ref) vs write_lvs_spice(extract(mutant)) at level 'bound' (properties and pins)
            and 'electrical' (parallel merging), scripts/oracles/netgen_lvs.py
@@ -54,7 +54,9 @@ def _extracted(text):
 def v_r2(ref, text=None, circuit=None):
     from n2s.graph import equivalent
     try:
-        return bool(equivalent(ref, circuit if circuit is not None else _extracted(text), "strict"))
+        # 'strict' now selects R3 attributes when both inputs carry them. This
+        # historical oracle explicitly measures the unchanged anonymous graph.
+        return bool(equivalent(ref, circuit if circuit is not None else _extracted(text), "topo"))
     except Exception as e:  # noqa: BLE001
         return f"error: {e!r}"[:120]
 
@@ -81,6 +83,27 @@ def v_netgen(ref, text=None, circuit=None, level="bound"):
 
 
 # ----------------------------------------------------------------------------------------------- netlist operators
+def _set_param_literal(device, key, text):
+    """Make a fixture edit authoritative for both raw and typed export paths."""
+    from decimal import Decimal
+    from n2s.semantics import Canon, canon_value
+
+    old = device.params[key]
+    device.params[key] = (canon_value(text, old.dialect, strict=False)
+                          if isinstance(old, Canon) else text)
+    raw = device.params_raw
+    matching = [k for k in raw if str(k).lower() == key.lower()]
+    for raw_key in matching or [key]:
+        raw[raw_key] = text
+    # A literal mutation replaces the old expression binding, not just its
+    # display text. Otherwise flattening's cached value can undo the edit.
+    device.__dict__.get("_pvalues", {}).pop(key, None)
+    device.param_scope.pop(key, None)
+    device.specialized_params.discard(key)
+    if key == "m":
+        device.mult = Decimal(text)
+
+
 def netlist_mutant(c, op: str, rng: random.Random):
     """(mutant Circuit | None, note) for the LVS classes and hard cases of the operator list."""
     from n2s.netlist import is_ground, is_supply
@@ -121,9 +144,11 @@ def netlist_mutant(c, op: str, rng: random.Random):
         if cands:
             from oracles.ngspice_dump import spice_number
             d, k = rng.choice(cands)
-            v = spice_number(str(d.params[k]))
+            v = getattr(d.params[k], "value", None)
+            if v is None:
+                v = spice_number(str(d.params[k]))
             if v is not None:
-                d.params[k] = f"{2 * v:g}"
+                _set_param_literal(d, k, f"{2 * v:g}")
                 return m, f"property {d.name}.{k}"
     if op in ("L7", "L8"):
         ports = [p for p in (m.ports or []) if p in sig]
@@ -147,7 +172,7 @@ def netlist_mutant(c, op: str, rng: random.Random):
         cands = [d for d in devs if d.kind in ("nmos", "pmos") and str(d.params.get("m", "1")) in ("2", "2.0")]
         if cands:
             d = rng.choice(cands)
-            d.params["m"] = "1"
+            _set_param_literal(d, "m", "1")
             e = copy.deepcopy(d)
             e.name = d.name + "_par"
             m.devices.append(e)
@@ -169,7 +194,7 @@ def netlist_mutant(c, op: str, rng: random.Random):
         cands = [d for d in devs if "value" in d.params and spice_number(str(d.params["value"])) is not None]
         if cands:
             d = rng.choice(cands)
-            d.params["value"] = f"{spice_number(str(d.params['value'])):.6e}"
+            _set_param_literal(d, "value", f"{spice_number(str(d.params['value'])):.6e}")
             return m, f"unit spelling {d.name}"
     return None, "not applicable"
 

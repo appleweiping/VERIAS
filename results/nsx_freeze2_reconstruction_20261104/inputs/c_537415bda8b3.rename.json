@@ -1,0 +1,127 @@
+{
+ "condition": "raw",
+ "convert_report": {
+  "by_kind": {
+   "nmos": 7,
+   "pmos": 6
+  },
+  "control_blocks": 0,
+  "converted": 13,
+  "extra_pins": {},
+  "kept_x": [],
+  "ok": true,
+  "pdk": "sky130",
+  "pin_count_errors": [],
+  "unknown_models": []
+ },
+ "deck": "/workspace/n2s-cloud/continuation/nsx-freeze2-recovery-01/inputs/c_537415bda8b3.sp",
+ "deck_sha256": "0cb07fe12caf5cc7960dda6350efa77d8396589b77968d58168847d7ea6c3160",
+ "dev": {
+  "M1": "M3",
+  "M11": "M4",
+  "M12": "M15",
+  "M13": "M1",
+  "M14": "M2",
+  "M15": "M6",
+  "M16": "M11",
+  "M17": "M5",
+  "M2": "M13",
+  "M3": "M14",
+  "M4": "M12",
+  "M5": "M16",
+  "M6": "M17"
+ },
+ "dev_converted": {
+  "M1": "M3",
+  "M11": "M4",
+  "M12": "M15",
+  "M13": "M1",
+  "M14": "M2",
+  "M15": "M6",
+  "M16": "M11",
+  "M17": "M5",
+  "M2": "M13",
+  "M3": "M14",
+  "M4": "M12",
+  "M5": "M16",
+  "M6": "M17"
+ },
+ "diagnostic_workaround": null,
+ "id": "c_537415bda8b3",
+ "ingest_ok": true,
+ "license": [
+  "Apache-2.0"
+ ],
+ "n_devices": 13,
+ "net": {
+  "in": "in",
+  "net1": "net1",
+  "off": "off",
+  "on": "on",
+  "out": "out",
+  "shunt": "shunt",
+  "vdd": "vdd",
+  "vss": "vss"
+ },
+ "net_map_issues": [],
+ "opaque_id": "nsx038",
+ "path": "xschem/isolated_switch_2.sch",
+ "pdk": "sky130",
+ "ports": [
+  {
+   "direction": "in",
+   "name": "on",
+   "role": "signal"
+  },
+  {
+   "direction": "in",
+   "name": "off",
+   "role": "signal"
+  },
+  {
+   "direction": "inout",
+   "name": "vss",
+   "role": "ground"
+  },
+  {
+   "direction": "inout",
+   "name": "out",
+   "role": "signal"
+  },
+  {
+   "direction": "inout",
+   "name": "in",
+   "role": "signal"
+  },
+  {
+   "direction": "inout",
+   "name": "vdd",
+   "role": "supply"
+  },
+  {
+   "direction": "in",
+   "name": "shunt",
+   "role": "signal"
+  }
+ ],
+ "rails_seen_by_framework": {
+  "vdd": "supply",
+  "vss": "ground"
+ },
+ "repo": "efabless/sky130_ef_ip__analog_switches",
+ "roundtrip_issues": [],
+ "roundtrip_ok": true,
+ "sch": "/workspace/n2s-cloud/continuation/nsx-freeze2-recovery-01/n2s_data/stage1/efabless__sky130_ef_ip__analog_switches/xschem/isolated_switch_2.sch",
+ "seed": 0,
+ "sha": "c790ed2b4f0d00f21795808a87229efd9e1fbf1d",
+ "sim_netlist": "/workspace/n2s-cloud/continuation/nsx-freeze2-recovery-01/n2s_data/netlists/sim/c_537415bda8b3.spice",
+ "sim_sha256": "1b256eccc94317b7b4da189e30b7c9b4d894e04a3866005f34bb450a89b23cfe",
+ "spice_ground_merge": [],
+ "sym_dirs": [
+  "/workspace/n2s-cloud/continuation/nsx-freeze2-recovery-01/n2s_data/stage1/efabless__sky130_ef_ip__analog_switches/xschem",
+  "/workspace/n2s-cloud/continuation/nsx-freeze2-recovery-01/n2s_data/stage1/efabless__sky130_ef_ip__analog_switches/xschem",
+  "/workspace/n2s-cloud/continuation/nsx-freeze2-recovery-01/n2s_data/stage1/efabless__sky130_ef_ip__analog_switches"
+ ],
+ "tier": "M",
+ "unresolved_cells": []
+}

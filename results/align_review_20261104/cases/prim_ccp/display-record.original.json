@@ -1,0 +1,894 @@
+{
+  "id": "prim_ccp",
+  "source_preparation": {
+    "schema": 1,
+    "id": "prim_ccp",
+    "source_file": "basic_template_b143b125.sp",
+    "top": "CCP_NMOS",
+    "scope": "official_template_cell",
+    "reference_image": "official.png",
+    "reference_page": 1,
+    "auxiliary_images": [],
+    "official_match_status": "template_scope_review_required",
+    "official_match_notes": [
+      "Official primitive-table crop and pinned template source; unlabelled polarity/body/size details are not a complete image pin proof. Symbolic geometry stays symbolic."
+    ],
+    "source_adapter": "official_template_cell",
+    "source_path": "/workspace/Netlist2Schematic/data/align_pairs/prim_ccp/basic_template_b143b125.sp",
+    "source_sha256": "58374a9e94abaf70176c637667cdb5181f408e14b750267d3747742f6895883a",
+    "source_relative_path": "prim_ccp/basic_template_b143b125.sp",
+    "normalized_path": "/workspace/n2s-cloud/continuation/source-ground-context/prepared-55-v2/prim_ccp.sp",
+    "trace_path": "/workspace/n2s-cloud/continuation/source-ground-context/prepared-55-v2/prim_ccp.trace.json",
+    "registry": "align_bare_mos_4pin_v1",
+    "input_status": "parsed",
+    "blocked_reason": null,
+    "simulation_ready": false,
+    "simulation_limitation": "Structural preparation only; no model/testbench/numerical validation performed.",
+    "parameter_authority": "source_symbolic_or_literal",
+    "images": [
+      {
+        "file": "official.png",
+        "source": "docs/sphinx_docs/source/images/primitives.png",
+        "commit": "8d3cc2e9aa5511315203eb5cbfd00d2c88fdbd18",
+        "blob": "c09aae21db0a46ff7571ef2c5c57a5fb082a80df",
+        "sha256": "ae1841ec921083b678c52b06c5c3f6280a24f06f84c33881c14fe5a81074e536",
+        "crop": [
+          288,
+          531,
+          488,
+          646
+        ],
+        "crop_sha256": "d251384691adfd1f06b0d4dccdf18e26abdc12a24b775538c2e8da7547a8a869"
+      }
+    ],
+    "path_portability": "source_relative_path is relative to the pair dataset; normalized_path/trace_path/source_path are runtime-local generated locations. Rerun prepare_align_review on each checkout/host.",
+    "primitive_canonicalization": "Existing strict parser canonicalizes bare Spectre nmos/pmos keyword masters into device kind; Device.model may therefore be None. Literal masters remain in normalized source and trace.original_fields. Custom named models are never substituted by this adapter and must remain explicit or block parsing.",
+    "source_parse_policy": {
+      "policy_version": "original_source_ground_v1",
+      "source_sha256": "58374a9e94abaf70176c637667cdb5181f408e14b750267d3747742f6895883a",
+      "authority": "original_source_language_or_declarations_not_parenthesized_instances",
+      "original_language": "spice_or_derived_spice",
+      "parser_kwargs": {
+        "dialect": "spice",
+        "ground_aliases": true
+      }
+    },
+    "source_parse_policy_sha256": "9330f2b1ecc7ba5f8df463ccae8dd6f147cff312d6ca9baf426e576c2fd0d8ba",
+    "official_sources": [
+      {
+        "file": "basic_template_b143b125.sp",
+        "source": "align/config/basic_template.sp",
+        "commit": "b143b125feaf28bec8b5c5b7e44613190744d10c",
+        "blob": "1a9a25c6bb702dafb067f94e383ab8755195ef24",
+        "sha256": "58374a9e94abaf70176c637667cdb5181f408e14b750267d3747742f6895883a",
+        "local_path": "/workspace/Netlist2Schematic/data/align_pairs/prim_ccp/basic_template_b143b125.sp",
+        "category": "netlists",
+        "local_sha256": "58374a9e94abaf70176c637667cdb5181f408e14b750267d3747742f6895883a",
+        "source_repo": "https://github.com/ALIGN-analoglayout/ALIGN-public"
+      },
+      {
+        "file": "official.png",
+        "source": "docs/sphinx_docs/source/images/primitives.png",
+        "commit": "8d3cc2e9aa5511315203eb5cbfd00d2c88fdbd18",
+        "blob": "c09aae21db0a46ff7571ef2c5c57a5fb082a80df",
+        "sha256": "ae1841ec921083b678c52b06c5c3f6280a24f06f84c33881c14fe5a81074e536",
+        "crop": [
+          288,
+          531,
+          488,
+          646
+        ],
+        "crop_sha256": "d251384691adfd1f06b0d4dccdf18e26abdc12a24b775538c2e8da7547a8a869",
+        "local_path": "/workspace/Netlist2Schematic/data/align_pairs/prim_ccp/official.png",
+        "category": "images",
+        "local_sha256": "d251384691adfd1f06b0d4dccdf18e26abdc12a24b775538c2e8da7547a8a869",
+        "source_repo": "https://github.com/ALIGN-analoglayout/ALIGN-public"
+      }
+    ],
+    "requires_registry": false,
+    "source_dialect": "spectre_or_mixed",
+    "selected_definitions": [
+      "CCP_NMOS"
+    ],
+    "excluded_statement_count": 245,
+    "n_devices": 2,
+    "kinds": {
+      "nmos": 2
+    },
+    "ports": [
+      "DA",
+      "DB",
+      "SA",
+      "SB"
+    ],
+    "name_map": {
+      "adapter_devices": [
+        {
+          "scope": "CCP_NMOS",
+          "source_name": "M0",
+          "normalized_name": "M0"
+        },
+        {
+          "scope": "CCP_NMOS",
+          "source_name": "M1",
+          "normalized_name": "M1"
+        }
+      ],
+      "flattened_devices": [
+        {
+          "source_instance_path": [
+            "M0"
+          ],
+          "normalized_name": "M0",
+          "parsed_pins": {
+            "d": "DA",
+            "g": "DB",
+            "s": "SA",
+            "b": "SA"
+          }
+        },
+        {
+          "source_instance_path": [
+            "M1"
+          ],
+          "normalized_name": "M1",
+          "parsed_pins": {
+            "d": "DB",
+            "g": "DA",
+            "s": "SB",
+            "b": "SB"
+          }
+        }
+      ],
+      "source_nets": [
+        {
+          "scope": "CCP_NMOS",
+          "source_name": "DA",
+          "normalized_source_name": "DA"
+        },
+        {
+          "scope": "CCP_NMOS",
+          "source_name": "DB",
+          "normalized_source_name": "DB"
+        },
+        {
+          "scope": "CCP_NMOS",
+          "source_name": "SA",
+          "normalized_source_name": "SA"
+        },
+        {
+          "scope": "CCP_NMOS",
+          "source_name": "SA",
+          "normalized_source_name": "SA"
+        },
+        {
+          "scope": "CCP_NMOS",
+          "source_name": "DB",
+          "normalized_source_name": "DB"
+        },
+        {
+          "scope": "CCP_NMOS",
+          "source_name": "DA",
+          "normalized_source_name": "DA"
+        },
+        {
+          "scope": "CCP_NMOS",
+          "source_name": "SB",
+          "normalized_source_name": "SB"
+        },
+        {
+          "scope": "CCP_NMOS",
+          "source_name": "SB",
+          "normalized_source_name": "SB"
+        }
+      ],
+      "normalized_nets": [
+        "DA",
+        "DB",
+        "SA",
+        "SB"
+      ],
+      "note": "Adapter preserves source spelling in normalized text. Flattened instance paths, parsed pin nets and net-origin classification record parser canonicalization separately.",
+      "net_origin": {
+        "DA": "user",
+        "DB": "user",
+        "SA": "user",
+        "SB": "user"
+      }
+    }
+  },
+  "required_profile": "saved_structure_and_native_fidelity",
+  "pipeline_status": "passed",
+  "generation": {
+    "status": "passed",
+    "method": "rules",
+    "arm": "rules+r5+r7",
+    "seed": 0,
+    "tree_heuristic": "bbox",
+    "selection_profile": "review_wired",
+    "selection_policy": {
+      "profile": "review_wired",
+      "lexicographic_order": [
+        "unverified",
+        "hard",
+        "visual_severe",
+        "full_label_or_unknown_realization",
+        "DCO",
+        "S",
+        "idx"
+      ],
+      "representation_rule": "Explicit wire_routing at rungs 0..3/7..14 or historical rung 0..3: 0; all-signal-label modes/rung 4..5, missing or conflicting provenance: 1. Verification and hard/severe defects precede this preference."
+    },
+    "requested_budget": {
+      "target": 24,
+      "max_attempts": 256,
+      "max_seconds": 900.0
+    },
+    "search_wall_seconds": 0.728,
+    "candidate_metrics_scope": "historical pretransform selected candidate",
+    "final_artifact_metrics": {
+      "X": 1,
+      "Lw": 0,
+      "J": 1,
+      "Jp": 1,
+      "G_nr": 0,
+      "B": 4,
+      "WL": 490.0,
+      "area": 100800,
+      "hard": 0,
+      "sym_overlap": 0,
+      "wire_through": 0,
+      "K": 1,
+      "S": 2.3908,
+      "verified": true,
+      "rung": 0,
+      "n_labels": 0,
+      "label_nets": [],
+      "label_rollbacks": [],
+      "visible_full": true,
+      "visual_severe": 0,
+      "visual_warnings": 0,
+      "draw_hash": "28debd353d16bcd5",
+      "requested_label_nets": [],
+      "realization_label_nets": [],
+      "realization_attempts": [
+        {
+          "attempt_index": 0,
+          "rung": 0,
+          "pitch": [
+            160,
+            140
+          ],
+          "rail_labels": false,
+          "verified": true,
+          "fallback_kind": "wire_routing",
+          "repair_kind": null,
+          "requested_label_nets": [],
+          "attempt_label_nets": [],
+          "realization_label_nets": [],
+          "singleton_named_nets": [],
+          "rejection_issues": [],
+          "route_failed_nets": [],
+          "route_stats": {
+            "n_nets": 4,
+            "initial_crossings": 1,
+            "initial_failed": 0,
+            "round_crossings": [
+              1,
+              1,
+              1,
+              1
+            ],
+            "round_failed": [
+              0,
+              0,
+              0,
+              0
+            ],
+            "best_round": 0,
+            "final_crossings": 1,
+            "final_failed": 0
+          }
+        }
+      ],
+      "selected_realization_attempt": 0,
+      "fallback_kind": "wire_routing",
+      "readback_emitted_label_counts": {},
+      "singleton_named_nets": [],
+      "float_rails": 0
+    },
+    "final_artifact_metrics_scope": "actual final schematic readback; historical candidate scores/DCO unchanged",
+    "selected_artifact": {
+      "file": "selected.drawio",
+      "candidate_idx": 1,
+      "candidate_file": "cand_001.drawio",
+      "direction_mirrored": false,
+      "normalized_file": "selected_normalized.drawio",
+      "normalized_sha256": "28debd353d16bcd5902b82da6b135b9b186cdcd0c5eba6b072ad10d8cad9bbd2"
+    },
+    "body_tie_final": {
+      "applied": true,
+      "n_body_tied": 2,
+      "rung": 0,
+      "converted_devices": [],
+      "changed_wires": 0,
+      "changed_labels": 0,
+      "changed_rails": 0,
+      "changed_ports": 0,
+      "guard": "saved geometry/attrs/named pins; native gate pending"
+    },
+    "target": 24,
+    "n_unique": 7,
+    "budget_status": "attempt_limit",
+    "selected_idx": 1,
+    "direction_mirrored": false,
+    "direction_ok": true,
+    "realization": {
+      "requested_label_nets": [],
+      "realization_label_nets": [],
+      "singleton_named_nets": [],
+      "readback_emitted_label_counts": {},
+      "realization_attempts": [
+        {
+          "attempt_index": 0,
+          "rung": 0,
+          "pitch": [
+            160,
+            140
+          ],
+          "rail_labels": false,
+          "verified": true,
+          "fallback_kind": "wire_routing",
+          "repair_kind": null,
+          "requested_label_nets": [],
+          "attempt_label_nets": [],
+          "realization_label_nets": [],
+          "singleton_named_nets": [],
+          "rejection_issues": [],
+          "route_failed_nets": [],
+          "route_stats": {
+            "n_nets": 4,
+            "initial_crossings": 1,
+            "initial_failed": 0,
+            "round_crossings": [
+              1,
+              1,
+              1,
+              1
+            ],
+            "round_failed": [
+              0,
+              0,
+              0,
+              0
+            ],
+            "best_round": 0,
+            "final_crossings": 1,
+            "final_failed": 0
+          }
+        }
+      ],
+      "selected_realization_attempt": 0,
+      "fallback_kind": "wire_routing"
+    }
+  },
+  "saved_structure": {
+    "status": "passed",
+    "certificate": true,
+    "reverified": true,
+    "visible_full": true,
+    "issues": []
+  },
+  "presentation": {
+    "status": "passed",
+    "reverified": true,
+    "visible_full": true,
+    "node_names": {
+      "placed": {},
+      "unplaced": [],
+      "skipped_named": 4
+    },
+    "png_size": [
+      2200,
+      1393
+    ]
+  },
+  "official_reference": {
+    "status": "template_scope_review_required",
+    "notes": [
+      "Official primitive-table crop and pinned template source; unlabelled polarity/body/size details are not a complete image pin proof. Symbolic geometry stays symbolic."
+    ]
+  },
+  "native_extraction": {
+    "native": {
+      "status": "passed",
+      "supported": true,
+      "blockers": [],
+      "bundle": "/workspace/n2s-cloud/round7/continuation/align55-review-01/fresh-current-source-replay-05/prim_ccp/saved/bundle",
+      "netlist": "/workspace/n2s-cloud/round7/continuation/align55-review-01/fresh-current-source-replay-05/prim_ccp/saved/xschem_actual.sp",
+      "provenance": "actual_xschem_netlister_from_saved_native_files",
+      "parser_context": {
+        "ground_aliases": false
+      },
+      "name_map": {
+        "fmt": "xschem",
+        "inst": {
+          "M0": "M0",
+          "M1": "M1"
+        },
+        "net": {
+          "0": "0",
+          "DA": "DA",
+          "DB": "DB",
+          "SA": "SA",
+          "SB": "SB"
+        }
+      }
+    },
+    "native_artifact": {
+      "schema": "n2s.native-physical-instances.v1",
+      "status": "passed",
+      "count": 2,
+      "names": [
+        "m0",
+        "m1"
+      ],
+      "instances": [
+        {
+          "name": "M0",
+          "emitted_name": "M0",
+          "symbol": "devices/nmos4.sym",
+          "symbol_path": "/workspace/n2s-cloud/eda/share/xschem/xschem_library/devices/nmos4.sym",
+          "embedded": false,
+          "type": "nmos",
+          "physical_pins": [
+            "d",
+            "g",
+            "s",
+            "b"
+          ],
+          "terminal_order": [
+            "d",
+            "g",
+            "s",
+            "b"
+          ],
+          "actual_nodes": [
+            "DA",
+            "DB",
+            "SA",
+            "SA"
+          ],
+          "actual_letter": "M",
+          "checked_formats": [
+            "format"
+          ],
+          "effective_format": "@spiceprefix@name @pinlist @model w=@w l=@l",
+          "format_tokens": [
+            "@spiceprefix@name",
+            "@pinlist",
+            "@model",
+            "w=@w",
+            "l=@l"
+          ],
+          "symbol_sha256": "fc990ea7a8a38266e4937f6e57cd29a9708e7faa73d4eddd0d9a8982c4b47b42",
+          "embedded_symbol_parsed_sha256": null,
+          "mode": "lvs"
+        },
+        {
+          "name": "M1",
+          "emitted_name": "M1",
+          "symbol": "devices/nmos4.sym",
+          "symbol_path": "/workspace/n2s-cloud/eda/share/xschem/xschem_library/devices/nmos4.sym",
+          "embedded": false,
+          "type": "nmos",
+          "physical_pins": [
+            "d",
+            "g",
+            "s",
+            "b"
+          ],
+          "terminal_order": [
+            "d",
+            "g",
+            "s",
+            "b"
+          ],
+          "actual_nodes": [
+            "DB",
+            "DA",
+            "SB",
+            "SB"
+          ],
+          "actual_letter": "M",
+          "checked_formats": [
+            "format"
+          ],
+          "effective_format": "@spiceprefix@name @pinlist @model w=@w l=@l",
+          "format_tokens": [
+            "@spiceprefix@name",
+            "@pinlist",
+            "@model",
+            "w=@w",
+            "l=@l"
+          ],
+          "symbol_sha256": "fc990ea7a8a38266e4937f6e57cd29a9708e7faa73d4eddd0d9a8982c4b47b42",
+          "embedded_symbol_parsed_sha256": null,
+          "mode": "lvs"
+        }
+      ],
+      "context_cells": 0,
+      "policy": "actual physical instances equal actual native elements; every device format references actual physical pins; context has no device body",
+      "schematic": "/workspace/n2s-cloud/round7/continuation/align55-review-01/fresh-current-source-replay-05/prim_ccp/saved/bundle/prim_ccp.sch",
+      "schematic_sha256": "01ee86e891a0604e495e587fe327bfad8cb7327e020f4a75737589bf1b99b2b5",
+      "actual_native_sha256": "dfce530172199237f7e664579ce957c259157cb8785c402fb47bd6e7133f41e7"
+    },
+    "legacy_graph": {
+      "status": "passed",
+      "exact_attr": true,
+      "issues": [],
+      "policy": "existing graph electrical equivalence, including permitted terminal symmetries"
+    },
+    "structure": {
+      "status": "passed",
+      "exact_attr": true,
+      "policy": "legacy_graph AND named ordered pin/complete attribute fidelity",
+      "issues": []
+    },
+    "name_bound": {
+      "ok": true,
+      "issues": [],
+      "n_devices": 2,
+      "unresolved_params": 4,
+      "n_named_in_xschem": 2,
+      "status": "passed"
+    },
+    "ports": {
+      "status": "passed",
+      "expected": [
+        "DA",
+        "DB",
+        "SA",
+        "SB"
+      ],
+      "actual": [
+        "DA",
+        "DB",
+        "SA",
+        "SB"
+      ],
+      "policy": "actual native header, ordered; no sidecar port substitution"
+    },
+    "pin_fidelity": {
+      "status": "passed",
+      "pins_status": "passed",
+      "attributes_status": "passed",
+      "policy": "named device identities; every ordered pin role and complete canonical electrical attributes; no terminal permutation",
+      "devices_compared": 2,
+      "pins_compared": 8,
+      "issues": []
+    },
+    "inferred_native_boundary": {
+      "status": "not_applicable",
+      "policy": "strict source interface applies"
+    }
+  },
+  "simulation": {
+    "status": "not_simulatable",
+    "supported": false,
+    "blockers": [
+      "explicit_models_and_testbench_required"
+    ],
+    "analyses": [],
+    "pdk_signoff": false
+  },
+  "artifacts": {
+    "selected_drawio": "/workspace/n2s-cloud/round7/continuation/align55-review-01/prim_ccp/selected.drawio",
+    "search": "/workspace/n2s-cloud/round7/continuation/align55-review-01/prim_ccp/search.json",
+    "normalized_drawio": "/workspace/n2s-cloud/round7/continuation/align55-review-01/prim_ccp/selected_normalized.drawio",
+    "candidates": "/workspace/n2s-cloud/round7/continuation/align55-review-01/prim_ccp/candidates.json",
+    "drawio": "/workspace/n2s-cloud/round7/continuation/align55-review-01/prim_ccp/schematic.drawio",
+    "svg": "/workspace/n2s-cloud/round7/continuation/align55-review-01/prim_ccp/schematic.svg",
+    "png": "/workspace/n2s-cloud/round7/continuation/align55-review-01/prim_ccp/schematic.png",
+    "native_report": "/workspace/n2s-cloud/round7/continuation/align55-review-01/prim_ccp/native/report.json"
+  },
+  "selected_provenance": {
+    "source_drawing": "/workspace/n2s-cloud/round7/continuation/align55-review-01/prim_ccp/selected.drawio",
+    "source_candidate_drawing": "/workspace/n2s-cloud/round7/continuation/align55-review-01/prim_ccp/cand_001.drawio",
+    "source_selection": "saved_final",
+    "selected_idx": 1,
+    "direction_mirrored": false,
+    "body_transform": {
+      "converted_devices": [],
+      "changed_wires": 0,
+      "changed_labels": 0,
+      "changed_rails": 0,
+      "changed_ports": 0,
+      "guard": "saved geometry/attrs/named pins; native gate pending"
+    },
+    "source_normalized_drawing": "/workspace/n2s-cloud/round7/continuation/align55-review-01/prim_ccp/selected_normalized.drawio"
+  },
+  "selection_binding": {
+    "status": "passed"
+  },
+  "wall_seconds": 1.17,
+  "layout_audit": {
+    "status": "primitive_overview_inspected",
+    "notes": [
+      "Complete generated canvas inspected on contact sheet; circuit boundary not cropped in this view.",
+      "This contact-sheet review does not resolve every device label or wire junction.",
+      "Small primitive connected topology and named terminals visible on contact sheet. Official crop and complete ordered-pin proof remain separate evidence."
+    ],
+    "limits": [
+      "No full official-image named ordered-pin, hidden bulk, model, or sizing proof inferred.",
+      "Final PPT actual-pixel review pending."
+    ]
+  },
+  "designer_fidelity": {
+    "id": "prim_ccp",
+    "pipeline_status": "passed",
+    "scope": "layout-only comparison against existing adjudicated official annotation and its historical generation-recipe net membership; not a named-pin/bulk/model certificate",
+    "comparison_scope": "requires source/annotation scope review",
+    "source_scope": "official_template_cell",
+    "source_device_count": 2,
+    "annotation": "/workspace/Netlist2Schematic/data/align_pairs/annotations/prim_ccp.json",
+    "reference_recipe": "/workspace/Netlist2Schematic/data/align_pairs/inputs/prim_ccp.sp",
+    "drawing": "/workspace/n2s-cloud/round7/continuation/align55-review-01/prim_ccp/schematic.drawio",
+    "drawing_sha256": "28debd353d16bcd5902b82da6b135b9b186cdcd0c5eba6b072ad10d8cad9bbd2",
+    "status": "computed_layout_only",
+    "metrics": {
+      "n_ref": 2,
+      "n_common": 2,
+      "coverage": 1.0,
+      "tau_x": 1.0,
+      "ari_col": 1.0,
+      "tau_y": null,
+      "ari_row": 1.0,
+      "tau_x_inv": 1.0,
+      "pair_recall": 1.0,
+      "pair_precision": 1.0,
+      "pair_f1": 1.0,
+      "coaxial": null,
+      "n_ports_ref": 4,
+      "port_side": 1.0,
+      "label_f1": null,
+      "group_tau": null,
+      "group_contiguity": 1.0,
+      "ref_group_contiguity": 1.0,
+      "abstraction": null,
+      "DF_pos": 1.0,
+      "DF": 1.0,
+      "DF_strict": 1.0,
+      "port_side_strict": 1.0,
+      "mirror_chosen": false
+    },
+    "reference_mapping": {
+      "subckts": [],
+      "merges": {},
+      "abstract_kinds": {}
+    },
+    "annotation_sha256": "985f1cf4939ff46720120d1a98ff2309ea9ce87ecc4e0fc23b98058432e30f98",
+    "reference_recipe_sha256": "7b9d585c391aa7b47eacb68f7b73b0e9cc71904ba83e3f74183c6e509282e3a8",
+    "reference_abstractions": [],
+    "reference_topology_differences": [
+      "No connectivity mismatch: both devices of the generation input CCP_NMOS are drawn once; traced terminals: M0 g=DB (gate lead + diagonal D2 to the tee on the M1 top lead), d=DA (top lead, free end top-left), s=SA (bottom lead, free end bottom-left); M1 g=DA (gate lead + diagonal D1 to the tee on the M0 top lead), d=DB (top lead, free end top-right), s=SB (bottom lead, free end bottom-right).",
+      "Bulk not drawn (3-terminal glyphs). CCP_NMOS ties each bulk to its own source (M0 DA DB SA SA, M1 DB DA SB SB), the template variant that matches a 3-terminal drawing; CCP_NMOS_B / CCP_PMOS_B of the same template file add a bulk port B that the drawing does not show (so does the current separate-source variant CCP_S_NMOS_B, see data/align_pairs/inputs.json).",
+      "Polarity is not drawn (no arrow, bubble or mark), so the figure row stands for both CCP_NMOS and CCP_PMOS. The generation input uses CCP_NMOS (kind nmos): consistent, but not checkable from the drawing.",
+      "Drain and source are identified by connectivity, not by a mark: each top lead is teed to the opposite gate by a diagonal (gate of one device = drain of the other), and the two bottom leads end free (separate sources SA, SB). This agrees with the drain-up convention of the other cells of the table (Switch, DCL, DP) and distinguishes this row from 'Cross-coupled pair (CCP_S)' directly above it (crop [288,412,489,527]), where the two bottom leads are joined by a tail wire (common source S).",
+      "Wire crossing: the two cross-coupling diagonals cross at (99.4,61.3) without a junction dot; they carry different nets (D1 = DA, D2 = DB), so the crossing is not a connection. The tees (8.0,17.2) and (191.6,13.4), where the diagonals meet the top leads, are connections drawn as plain T-junctions without dots.",
+      "All four declared ports are free lead ends (pin_stub): DA and DB at the top corners, SA and SB at the bottom corners, each pair on one outer lead line.",
+      "Gates face inward (M0 right, M1 left) with the S/D lead lines on the outer edges, the opposite of the DP row of the table (gates outward, drains on the inner lead lines); in both rows the drains rise to the top and the sources go down.",
+      "A/B assignment: the drawing is unlabelled and mirror-symmetric, so mapping M0/DA/SA to the left half and M1/DB/SB to the right half follows the reading order of the template (ports DA DB SA SB, M0 first); the swapped assignment is equally consistent with the drawing (DF scores a drawing and its mirror image).",
+      "Fully unlabelled: no instance names, net or pin names, and no parameters (w=w, l=90n)."
+    ],
+    "reference_confidence_notes": [
+      "Frame: 200x115 RGBA PNG (opaque), black anti-aliased strokes ~3.3 px wide (integrated darkness 3.26-3.34 px) with round caps on white; an exact crop (zero pixel difference) of ALIGN-public docs/sphinx_docs/source/images/primitives.png (1318x890, commit 8d3cc2e) at the crop box [288,531,488,646] of data/align_pairs/manifest.json, row 'Cross-coupled pair1 (CCP)', column 'Schematic'. The crop lies inside the table cell (row rules at full-res y 528-529 and 647-648, i.e. crop y~-1.8 and ~116.9; column rules at full-res x 263-264 and 508-509, i.e. crop x~-24.3 and ~221.3), so no stroke is clipped: the top leads end in round caps at y~1.05 below a white row 0. Coordinates are darkness-weighted stroke centre lines and 50 % crossings of the end profiles in the continuous pixel frame of grid.py / overlay.py (pixel i spans [i, i+1)), checked on grid crops; about +/-0.5 px for centre lines and +/-1 px for stroke ends. The two diagonals are least-squares line fits over 73-76 columns each (rms residual 0.02 px): D1 y = 0.4825x + 13.38 (25.8 deg), D2 y = -0.5199x + 112.97 (-27.5 deg); tees, bends and the crossing are intersections of these fits with the lead and gate-lead centre lines.",
+      "MOS centre = midpoint between the gate plate and the channel line at mid-channel between the drain and source elbows (round-5/6 convention): M0 ((36.56+51.38)/2, (49.68+90.07)/2) = (44.0,69.9); M1 ((150.22+164.23)/2, (49.68+90.07)/2) = (157.2,69.9). The gate leads meet the plates at y~70.1 (M0) and ~69.5 (M1), within 0.4 px of mid-channel. There are no pin squares, so each bbox is the symbol core: S/D lead line outer edge to gate plate outer edge (M0 x 6.8-53.0, M1 x 148.7-194.0), elbow/plate top to bottom (y 48.0-91.8); the vertical leads beyond the elbows, the gate leads and the diagonals lie outside.",
+      "Ports: each free lead end is a pin_stub (anchor = visible tip of the round cap, 50 % darkness crossing on the lead centre line); all four declared ports have one, and there is no other free lead end.",
+      "Scorer notes (designer_fidelity, checked with load_reference/score): with two devices DF is defined. tau_y is undefined (both devices on one row) and label_f1 too (no labels), so DF = mean of tau_x_inv, ari_row, ari_col, pair_recall and port_side; the reference scored against itself gives DF 1.0, and so does its mirror image (the swapped A/B mapping). With net membership (scripts/r5_layout_fidelity.py passes data/align_pairs/inputs/prim_ccp.sp), port_sides = DA left, DB right, SA left, SB right: every anchor lies more than eps (0.1 pitch = 11.3 px) outside the x range of the devices of its net (DA and DB connect both devices, SA and SB only their own), although DA/DB are drawn as stubs pointing up and SA/SB as stubs pointing down; the 'side' fields give the drawn sides. Without a netlist argument the loader looks for data/align_pairs/netlists/prim_ccp.sp (absent) and falls back to the device-extent rule, which (both centres at y=69.9) calls DA, DB 'top' and SA, SB 'bottom'; pass the inputs netlist. pair_recall needs M0/M1 on one row with opposite gate sides; it does not tell inward-facing gates (this row) from outward-facing ones (the DP row), so gate_side (M0 right, M1 left) carries that for checks outside DF.",
+      "Drawing imperfections (no effect on the reading): the top leads lean slightly (M0 x 7.8 at the tip to 8.4 at the drain elbow, M1 191.5 to 192.1; both lean the same way), the gate leads slope by ~0.7 px over their ~31 px, both rising slightly to the right (M0 y 70.1 at the plate -> 69.4 at the bend, M1 y 70.2 at the bend -> 69.5 at the plate), and the two diagonals are not exact mirror images (tees y 17.2/13.4, angles 25.8/27.5 deg), which puts the crossing 1.2 px left of the device axis; the gate-plate/channel gap is 14.8 px on M0 and 14.0 px on M1.",
+      "Ignored marks: none. All 3504 non-white pixels of the crop lie within 3.0 px of the 16 modelled stroke centre lines (per MOS: drain lead, drain elbow, channel, source elbow, source lead, gate plate, gate lead; plus the two diagonals), and every pixel darker than 50 % lies within 2.0 px of one; there are no junction dots (none at the tees or at the crossing) and no text anywhere in the crop. The faint parallel lines seen beside the strokes on zoomed grid crops are Lanczos ringing of the zoom, not image content (the raw pixels there are 255)."
+    ]
+  },
+  "current_artifact_validation": {
+    "status": "passed",
+    "profile": "named_ordered_pins_full_attributes_actual_native_guard",
+    "drawing_sha256": "28debd353d16bcd5902b82da6b135b9b186cdcd0c5eba6b072ad10d8cad9bbd2",
+    "saved_report": "/workspace/n2s-cloud/round7/continuation/align55-review-01/fresh-current-source-replay-05/prim_ccp/saved/report.json",
+    "existing_native_report": "/workspace/n2s-cloud/round7/continuation/align55-review-01/fresh-current-source-replay-05/prim_ccp/existing-native/report.json",
+    "source_policy": {
+      "policy_version": "original_source_ground_v1",
+      "source_sha256": "58374a9e94abaf70176c637667cdb5181f408e14b750267d3747742f6895883a",
+      "authority": "original_source_language_or_declarations_not_parenthesized_instances",
+      "original_language": "spice_or_derived_spice",
+      "parser_kwargs": {
+        "dialect": "spice",
+        "ground_aliases": true
+      }
+    },
+    "native_extraction": {
+      "native": {
+        "status": "passed",
+        "supported": true,
+        "blockers": [],
+        "bundle": "/workspace/n2s-cloud/round7/continuation/align55-review-01/fresh-current-source-replay-05/prim_ccp/saved/bundle",
+        "netlist": "/workspace/n2s-cloud/round7/continuation/align55-review-01/fresh-current-source-replay-05/prim_ccp/saved/xschem_actual.sp",
+        "provenance": "actual_xschem_netlister_from_saved_native_files",
+        "parser_context": {
+          "ground_aliases": false
+        },
+        "name_map": {
+          "fmt": "xschem",
+          "inst": {
+            "M0": "M0",
+            "M1": "M1"
+          },
+          "net": {
+            "0": "0",
+            "DA": "DA",
+            "DB": "DB",
+            "SA": "SA",
+            "SB": "SB"
+          }
+        }
+      },
+      "native_artifact": {
+        "schema": "n2s.native-physical-instances.v1",
+        "status": "passed",
+        "count": 2,
+        "names": [
+          "m0",
+          "m1"
+        ],
+        "instances": [
+          {
+            "name": "M0",
+            "emitted_name": "M0",
+            "symbol": "devices/nmos4.sym",
+            "symbol_path": "/workspace/n2s-cloud/eda/share/xschem/xschem_library/devices/nmos4.sym",
+            "embedded": false,
+            "type": "nmos",
+            "physical_pins": [
+              "d",
+              "g",
+              "s",
+              "b"
+            ],
+            "terminal_order": [
+              "d",
+              "g",
+              "s",
+              "b"
+            ],
+            "actual_nodes": [
+              "DA",
+              "DB",
+              "SA",
+              "SA"
+            ],
+            "actual_letter": "M",
+            "checked_formats": [
+              "format"
+            ],
+            "effective_format": "@spiceprefix@name @pinlist @model w=@w l=@l",
+            "format_tokens": [
+              "@spiceprefix@name",
+              "@pinlist",
+              "@model",
+              "w=@w",
+              "l=@l"
+            ],
+            "symbol_sha256": "fc990ea7a8a38266e4937f6e57cd29a9708e7faa73d4eddd0d9a8982c4b47b42",
+            "embedded_symbol_parsed_sha256": null,
+            "mode": "lvs"
+          },
+          {
+            "name": "M1",
+            "emitted_name": "M1",
+            "symbol": "devices/nmos4.sym",
+            "symbol_path": "/workspace/n2s-cloud/eda/share/xschem/xschem_library/devices/nmos4.sym",
+            "embedded": false,
+            "type": "nmos",
+            "physical_pins": [
+              "d",
+              "g",
+              "s",
+              "b"
+            ],
+            "terminal_order": [
+              "d",
+              "g",
+              "s",
+              "b"
+            ],
+            "actual_nodes": [
+              "DB",
+              "DA",
+              "SB",
+              "SB"
+            ],
+            "actual_letter": "M",
+            "checked_formats": [
+              "format"
+            ],
+            "effective_format": "@spiceprefix@name @pinlist @model w=@w l=@l",
+            "format_tokens": [
+              "@spiceprefix@name",
+              "@pinlist",
+              "@model",
+              "w=@w",
+              "l=@l"
+            ],
+            "symbol_sha256": "fc990ea7a8a38266e4937f6e57cd29a9708e7faa73d4eddd0d9a8982c4b47b42",
+            "embedded_symbol_parsed_sha256": null,
+            "mode": "lvs"
+          }
+        ],
+        "context_cells": 0,
+        "policy": "actual physical instances equal actual native elements; every device format references actual physical pins; context has no device body",
+        "schematic": "/workspace/n2s-cloud/round7/continuation/align55-review-01/fresh-current-source-replay-05/prim_ccp/saved/bundle/prim_ccp.sch",
+        "schematic_sha256": "01ee86e891a0604e495e587fe327bfad8cb7327e020f4a75737589bf1b99b2b5",
+        "actual_native_sha256": "dfce530172199237f7e664579ce957c259157cb8785c402fb47bd6e7133f41e7"
+      },
+      "legacy_graph": {
+        "status": "passed",
+        "exact_attr": true,
+        "issues": [],
+        "policy": "existing graph electrical equivalence, including permitted terminal symmetries"
+      },
+      "structure": {
+        "status": "passed",
+        "exact_attr": true,
+        "policy": "legacy_graph AND named ordered pin/complete attribute fidelity",
+        "issues": []
+      },
+      "name_bound": {
+        "ok": true,
+        "issues": [],
+        "n_devices": 2,
+        "unresolved_params": 4,
+        "n_named_in_xschem": 2,
+        "status": "passed"
+      },
+      "ports": {
+        "status": "passed",
+        "expected": [
+          "DA",
+          "DB",
+          "SA",
+          "SB"
+        ],
+        "actual": [
+          "DA",
+          "DB",
+          "SA",
+          "SB"
+        ],
+        "policy": "actual native header, ordered; no sidecar port substitution"
+      },
+      "pin_fidelity": {
+        "status": "passed",
+        "pins_status": "passed",
+        "attributes_status": "passed",
+        "policy": "named device identities; every ordered pin role and complete canonical electrical attributes; no terminal permutation",
+        "devices_compared": 2,
+        "pins_compared": 8,
+        "issues": []
+      },
+      "inferred_native_boundary": {
+        "status": "not_applicable",
+        "policy": "strict source interface applies"
+      }
+    },
+    "simulation": {
+      "status": "not_simulatable",
+      "supported": false,
+      "blockers": [
+        "explicit_models_and_testbench_required"
+      ],
+      "analyses": [],
+      "pdk_signoff": false
+    },
+    "original_artifacts_unchanged": true
+  }
+}

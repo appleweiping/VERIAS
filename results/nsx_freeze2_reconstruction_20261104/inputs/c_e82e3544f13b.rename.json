@@ -1,0 +1,122 @@
+{
+ "condition": "raw",
+ "convert_report": {
+  "by_kind": {
+   "nmos": 5,
+   "pmos": 7
+  },
+  "control_blocks": 0,
+  "converted": 12,
+  "extra_pins": {},
+  "kept_x": [],
+  "ok": true,
+  "pdk": "sky130",
+  "pin_count_errors": [],
+  "unknown_models": []
+ },
+ "deck": "/workspace/n2s-cloud/continuation/nsx-freeze2-recovery-01/inputs/c_e82e3544f13b.sp",
+ "deck_sha256": "705ca9466947ab6be4235a85977422a887929989ac731a0d9670c944d02034ac",
+ "dev": {
+  "M1": "M12",
+  "M10": "M2",
+  "M11": "M1",
+  "M12": "M4",
+  "M2": "M10",
+  "M3": "M7",
+  "M4": "M6",
+  "M5": "M3",
+  "M6": "M8",
+  "M7": "M11",
+  "M8": "M5",
+  "M9": "M9"
+ },
+ "dev_converted": {
+  "M1": "M12",
+  "M10": "M2",
+  "M11": "M1",
+  "M12": "M4",
+  "M2": "M10",
+  "M3": "M7",
+  "M4": "M6",
+  "M5": "M3",
+  "M6": "M8",
+  "M7": "M11",
+  "M8": "M5",
+  "M9": "M9"
+ },
+ "diagnostic_workaround": null,
+ "id": "c_e82e3544f13b",
+ "ingest_ok": true,
+ "license": [
+  "Apache-2.0"
+ ],
+ "n_devices": 12,
+ "net": {
+  "HVPWR": "HVPWR",
+  "H_out_n": "H_out_n",
+  "H_out_p": "H_out_p",
+  "LVPWR": "LVPWR",
+  "VGND": "VGND",
+  "in_n": "in_n",
+  "in_p": "in_p",
+  "net1": "net1",
+  "net2": "net2",
+  "net3": "net3",
+  "net4": "net4"
+ },
+ "net_map_issues": [],
+ "opaque_id": "nsx036",
+ "path": "xschem/lv2hv.sch",
+ "pdk": "sky130",
+ "ports": [
+  {
+   "direction": "inout",
+   "name": "VGND",
+   "role": "ground"
+  },
+  {
+   "direction": "inout",
+   "name": "LVPWR",
+   "role": "signal"
+  },
+  {
+   "direction": "inout",
+   "name": "HVPWR",
+   "role": "signal"
+  },
+  {
+   "direction": "in",
+   "name": "in_p",
+   "role": "signal"
+  },
+  {
+   "direction": "out",
+   "name": "H_out_p",
+   "role": "signal"
+  },
+  {
+   "direction": "out",
+   "name": "H_out_n",
+   "role": "signal"
+  }
+ ],
+ "rails_seen_by_framework": {
+  "VGND": "ground"
+ },
+ "repo": "smunaut/tt08-analog-factory-test",
+ "roundtrip_issues": [],
+ "roundtrip_ok": true,
+ "sch": "/workspace/n2s-cloud/continuation/nsx-freeze2-recovery-01/n2s_data/stage1/smunaut__tt08-analog-factory-test/xschem/lv2hv.sch",
+ "seed": 0,
+ "sha": "cf8fcb7fa5bbbc0f4b617d6efa3f81f0f7df9ba7",
+ "sim_netlist": "/workspace/n2s-cloud/continuation/nsx-freeze2-recovery-01/n2s_data/netlists/sim/c_e82e3544f13b.spice",
+ "sim_sha256": "757a48c64a9c1ccd991a0e516c0ad693fd0256aa0820826030d10fe1187c82a7",
+ "spice_ground_merge": [],
+ "sym_dirs": [
+  "/workspace/n2s-cloud/continuation/nsx-freeze2-recovery-01/n2s_data/stage1/smunaut__tt08-analog-factory-test/xschem",
+  "/workspace/n2s-cloud/continuation/nsx-freeze2-recovery-01/n2s_data/stage1/smunaut__tt08-analog-factory-test/xschem",
+  "/workspace/n2s-cloud/continuation/nsx-freeze2-recovery-01/n2s_data/stage1/smunaut__tt08-analog-factory-test"
+ ],
+ "tier": "M",
+ "unresolved_cells": []
+}

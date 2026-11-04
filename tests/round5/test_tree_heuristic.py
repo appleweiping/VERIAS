@@ -115,23 +115,71 @@ def test_invalid_policy_conflicts_and_actual_cap_hit_are_explicit():
     assert router.tree_heuristic == "tree_l1"  # omission does not overwrite an existing router's policy
 
 
-@pytest.mark.parametrize("engine,expected_sha", [
-    ("r2", "fc1f40fd184bab82023f1b9d1d5698f5477f6f24ed9ae65a6af00d8ef4ad25fe"),
-    ("r3", "0a851db607b853e3d0c2758607435c695dfe2a1d8fc4af3eaf5ce8c04927ba29"),
-])
-def test_default_and_explicit_bbox_keep_pre_patch_drawing_bytes_and_route_stats(engine, expected_sha):
+def _fixed_divider_fixture(engine):
     from scripts.verify_align_ngspice import DIVIDER_SOURCE
     cfg = profile(engine).replace(containers="off")
     circuit = parse_top(DIVIDER_SOURCE, "divider", top="divider", profile=engine, title=True)
     structures = recognize(circuit, cfg=cfg)
     placement = Placement(row={"R1": 0, "R2": 1, "C1": 1}, col={"R1": 0, "R2": 0, "C1": 1},
                           info=analyze_devices(circuit)[0], n_rows=2, n_cols=2)
+    return cfg, circuit, structures, placement
+
+
+def _assert_fixed_r3_pin_geometry(drawing):
+    # Independently replayed at preserved09d4ca21: the merged serializer changes
+    # label representation, not any device/pin/wire geometry or route stats.
+    assert {name: {role: drawing.insts[name].pin_xy(role) for role in ("p", "n")}
+            for name in ("dev_R1", "dev_R2", "dev_C1")} == {
+                "dev_R1": {"p": (90, 110), "n": (150, 110)},
+                "dev_R2": {"p": (120, 240), "n": (120, 300)},
+                "dev_C1": {"p": (280, 240), "n": (280, 300)},
+            }
+
+
+@pytest.mark.parametrize("engine,expected_sha", [
+    pytest.param("r2", "fc1f40fd184bab82023f1b9d1d5698f5477f6f24ed9ae65a6af00d8ef4ad25fe", id="r2-frozen"),
+    # R3 serializer baseline v2: Claude1dd5d1cb escapes labels containing HTML
+    # attribute text. Here '<input>:line' metadata selects literal device labels
+    # instead of placeholders. Archived09d4ca21 reproduced v1 SHA0a851db6...;
+    # structured XML diff has only three label/placeholder attribute changes.
+    pytest.param("r3", "952a9fe692a8afa6a956f9363fd8b62b30dae1a10ba289ab9a56ac66d8108806",
+                 id="r3-v2-r7-escaped-labels"),
+])
+def test_default_and_explicit_bbox_keep_versioned_drawing_bytes_and_route_stats(engine, expected_sha):
+    cfg, circuit, structures, placement = _fixed_divider_fixture(engine)
+    outputs = []
     for kwargs in ({}, {"tree_heuristic": "bbox"}):
         drawing = realize(circuit, placement, structures, cfg=cfg, route_kw=kwargs)
-        assert hashlib.sha256(to_drawio(drawing, writer=cfg.writer).encode()).hexdigest() == expected_sha
+        text = to_drawio(drawing, writer=cfg.writer)
+        outputs.append((text, drawing.meta["route_stats"]))
+        assert hashlib.sha256(text.encode()).hexdigest() == expected_sha
         assert drawing.meta["route_stats"] == {"n_nets": 4, "initial_crossings": 0, "initial_failed": 0,
                                                "round_crossings": [], "round_failed": [], "best_round": 0,
                                                "final_crossings": 0, "final_failed": 0}
+        if engine == "r3":
+            _assert_fixed_r3_pin_geometry(drawing)
+    # Policy omission is independently identical to explicit bbox; changing a
+    # serializer baseline cannot make a default-policy change pass this check.
+    assert outputs[0] == outputs[1]
+
+
+@pytest.mark.skipif(not shutil.which("xschem") or not shutil.which("ngspice"), reason="native EDA tools unavailable")
+def test_r3_v2_label_baseline_passes_actual_saved_native_pins_attributes_ports_and_simulation(tmp_path):
+    from scripts.verify_align_ngspice import diagnostic_fixture, required_structural_checks_passed, verify_saved_drawing
+    cfg, source, structures, placement = _fixed_divider_fixture("r3")
+    default = realize(source, placement, structures, cfg=cfg, route_kw={})
+    bbox = realize(source, placement, structures, cfg=cfg, route_kw={"tree_heuristic": "bbox"})
+    text = to_drawio(default, writer=cfg.writer)
+    assert text == to_drawio(bbox, writer=cfg.writer)
+    _assert_fixed_r3_pin_geometry(default)
+    saved = tmp_path / "baseline.drawio"
+    saved.write_text(text)
+    deck, top, bench = diagnostic_fixture("divider")
+    result = verify_saved_drawing(source, saved, source_deck=deck, top=top, out_dir=tmp_path / "native", testbench=bench)
+    assert result["drawing"]["status"] == "passed"
+    assert required_structural_checks_passed(result), result
+    assert result["pin_fidelity"]["pins_compared"] == 6
+    assert result["simulation"]["status"] == "passed", result
 
 
 def test_probe_forwards_only_optin_and_separates_evaluator_cache(monkeypatch):

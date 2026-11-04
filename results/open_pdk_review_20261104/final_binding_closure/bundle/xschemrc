@@ -1,0 +1,4 @@
+source $env(PDK_ROOT)/sky130A/libs.tech/xschem/xschemrc
+append XSCHEM_LIBRARY_PATH :$env(XSCHEM_SHAREDIR)/xschem_library
+append XSCHEM_LIBRARY_PATH :[file dirname [file normalize [info script]]]
+set bespice_listen_port {}

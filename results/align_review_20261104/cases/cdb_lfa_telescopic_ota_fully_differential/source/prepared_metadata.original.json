@@ -1,0 +1,483 @@
+{
+  "schema": 1,
+  "id": "cdb_lfa_telescopic_ota_fully_differential",
+  "source_file": "2019_05_19_continuous_time_CMFB.sp",
+  "top": "telescopic_ota",
+  "scope": "declared_dut",
+  "reference_image": "schematic.PNG",
+  "reference_page": 1,
+  "auxiliary_images": [],
+  "official_match_status": "scope_mismatch",
+  "official_match_notes": [
+    "Shared official image depicts a 10-MOS OTA core, not the complete CMFB/testbench; selecting declared OTA preserves all its pins/body nets, including external bias differences."
+  ],
+  "source_path": "/workspace/Netlist2Schematic/data/align_pairs/cdb_lfa_telescopic_ota_fully_differential/2019_05_19_continuous_time_CMFB.sp",
+  "source_sha256": "72f422e7ff2b3f48a80d6aa64de804372baceb83eee3e8a50258615f1f97328a",
+  "source_relative_path": "cdb_lfa_telescopic_ota_fully_differential/2019_05_19_continuous_time_CMFB.sp",
+  "normalized_path": "/workspace/n2s-cloud/continuation/source-ground-context/prepared-55-v2/cdb_lfa_telescopic_ota_fully_differential.sp",
+  "trace_path": "/workspace/n2s-cloud/continuation/source-ground-context/prepared-55-v2/cdb_lfa_telescopic_ota_fully_differential.trace.json",
+  "registry": "align_bare_mos_4pin_v1",
+  "input_status": "parsed",
+  "blocked_reason": null,
+  "simulation_ready": false,
+  "simulation_limitation": "Structural preparation only; no model/testbench/numerical validation performed.",
+  "parameter_authority": "source_symbolic_or_literal",
+  "images": [
+    {
+      "file": "schematic.PNG",
+      "source": "CircuitsDatabase/Sized_Netlists/Low_frequency_analog/Telescopic_OTA_fully_differential/schematic.PNG",
+      "blob": "b195c26f3111f8b3c9d726d8d8f892b94f7ba977",
+      "sha256": "d21fe9360e470c36e5f603750267d242e8aab7303f56ce444499f7ca370bc895"
+    }
+  ],
+  "path_portability": "source_relative_path is relative to the pair dataset; normalized_path/trace_path/source_path are runtime-local generated locations. Rerun prepare_align_review on each checkout/host.",
+  "primitive_canonicalization": "Existing strict parser canonicalizes bare Spectre nmos/pmos keyword masters into device kind; Device.model may therefore be None. Literal masters remain in normalized source and trace.original_fields. Custom named models are never substituted by this adapter and must remain explicit or block parsing.",
+  "source_parse_policy": {
+    "policy_version": "original_source_ground_v1",
+    "source_sha256": "72f422e7ff2b3f48a80d6aa64de804372baceb83eee3e8a50258615f1f97328a",
+    "authority": "original_source_language_or_declarations_not_parenthesized_instances",
+    "original_language": "spice_or_derived_spice",
+    "parser_kwargs": {
+      "dialect": "spice",
+      "ground_aliases": true
+    }
+  },
+  "source_parse_policy_sha256": "b89a76eda45320121773f67b44fffb0e6bd7288e52d58c6fd1945554b05d547a",
+  "requires_registry": false,
+  "source_dialect": "spice_or_hspice",
+  "selected_definitions": [
+    "telescopic_ota"
+  ],
+  "excluded_statement_count": 57,
+  "n_devices": 10,
+  "kinds": {
+    "nmos": 6,
+    "pmos": 4
+  },
+  "ports": [
+    "vbiasnd",
+    "vbiasn",
+    "vbiasp2",
+    "vbiasp1",
+    "vinn",
+    "vinp",
+    "voutn",
+    "voutp",
+    "D1"
+  ],
+  "name_map": {
+    "adapter_devices": [
+      {
+        "scope": "telescopic_ota",
+        "source_name": "m9",
+        "normalized_name": "m9"
+      },
+      {
+        "scope": "telescopic_ota",
+        "source_name": "m8",
+        "normalized_name": "m8"
+      },
+      {
+        "scope": "telescopic_ota",
+        "source_name": "m5",
+        "normalized_name": "m5"
+      },
+      {
+        "scope": "telescopic_ota",
+        "source_name": "m4",
+        "normalized_name": "m4"
+      },
+      {
+        "scope": "telescopic_ota",
+        "source_name": "m3",
+        "normalized_name": "m3"
+      },
+      {
+        "scope": "telescopic_ota",
+        "source_name": "m0",
+        "normalized_name": "m0"
+      },
+      {
+        "scope": "telescopic_ota",
+        "source_name": "m7",
+        "normalized_name": "m7"
+      },
+      {
+        "scope": "telescopic_ota",
+        "source_name": "m6",
+        "normalized_name": "m6"
+      },
+      {
+        "scope": "telescopic_ota",
+        "source_name": "m2",
+        "normalized_name": "m2"
+      },
+      {
+        "scope": "telescopic_ota",
+        "source_name": "m1",
+        "normalized_name": "m1"
+      }
+    ],
+    "flattened_devices": [
+      {
+        "source_instance_path": [
+          "m9"
+        ],
+        "normalized_name": "m9",
+        "parsed_pins": {
+          "d": "voutn",
+          "g": "vbiasn",
+          "s": "net8",
+          "b": "0"
+        }
+      },
+      {
+        "source_instance_path": [
+          "m8"
+        ],
+        "normalized_name": "m8",
+        "parsed_pins": {
+          "d": "voutp",
+          "g": "vbiasn",
+          "s": "net014",
+          "b": "0"
+        }
+      },
+      {
+        "source_instance_path": [
+          "m5"
+        ],
+        "normalized_name": "m5",
+        "parsed_pins": {
+          "d": "D1",
+          "g": "D1",
+          "s": "0",
+          "b": "0"
+        }
+      },
+      {
+        "source_instance_path": [
+          "m4"
+        ],
+        "normalized_name": "m4",
+        "parsed_pins": {
+          "d": "net10",
+          "g": "vbiasnd",
+          "s": "0",
+          "b": "0"
+        }
+      },
+      {
+        "source_instance_path": [
+          "m3"
+        ],
+        "normalized_name": "m3",
+        "parsed_pins": {
+          "d": "net014",
+          "g": "vinn",
+          "s": "net10",
+          "b": "0"
+        }
+      },
+      {
+        "source_instance_path": [
+          "m0"
+        ],
+        "normalized_name": "m0",
+        "parsed_pins": {
+          "d": "net8",
+          "g": "vinp",
+          "s": "net10",
+          "b": "0"
+        }
+      },
+      {
+        "source_instance_path": [
+          "m7"
+        ],
+        "normalized_name": "m7",
+        "parsed_pins": {
+          "d": "voutp",
+          "g": "vbiasp2",
+          "s": "net012",
+          "b": "net012"
+        }
+      },
+      {
+        "source_instance_path": [
+          "m6"
+        ],
+        "normalized_name": "m6",
+        "parsed_pins": {
+          "d": "voutn",
+          "g": "vbiasp2",
+          "s": "net06",
+          "b": "net06"
+        }
+      },
+      {
+        "source_instance_path": [
+          "m2"
+        ],
+        "normalized_name": "m2",
+        "parsed_pins": {
+          "d": "net012",
+          "g": "vbiasp1",
+          "s": "vdd!",
+          "b": "vdd!"
+        }
+      },
+      {
+        "source_instance_path": [
+          "m1"
+        ],
+        "normalized_name": "m1",
+        "parsed_pins": {
+          "d": "net06",
+          "g": "vbiasp1",
+          "s": "vdd!",
+          "b": "vdd!"
+        }
+      }
+    ],
+    "source_nets": [
+      {
+        "scope": "telescopic_ota",
+        "source_name": "voutn",
+        "normalized_source_name": "voutn"
+      },
+      {
+        "scope": "telescopic_ota",
+        "source_name": "vbiasn",
+        "normalized_source_name": "vbiasn"
+      },
+      {
+        "scope": "telescopic_ota",
+        "source_name": "net8",
+        "normalized_source_name": "net8"
+      },
+      {
+        "scope": "telescopic_ota",
+        "source_name": "0",
+        "normalized_source_name": "0"
+      },
+      {
+        "scope": "telescopic_ota",
+        "source_name": "voutp",
+        "normalized_source_name": "voutp"
+      },
+      {
+        "scope": "telescopic_ota",
+        "source_name": "vbiasn",
+        "normalized_source_name": "vbiasn"
+      },
+      {
+        "scope": "telescopic_ota",
+        "source_name": "net014",
+        "normalized_source_name": "net014"
+      },
+      {
+        "scope": "telescopic_ota",
+        "source_name": "0",
+        "normalized_source_name": "0"
+      },
+      {
+        "scope": "telescopic_ota",
+        "source_name": "D1",
+        "normalized_source_name": "D1"
+      },
+      {
+        "scope": "telescopic_ota",
+        "source_name": "D1",
+        "normalized_source_name": "D1"
+      },
+      {
+        "scope": "telescopic_ota",
+        "source_name": "0",
+        "normalized_source_name": "0"
+      },
+      {
+        "scope": "telescopic_ota",
+        "source_name": "0",
+        "normalized_source_name": "0"
+      },
+      {
+        "scope": "telescopic_ota",
+        "source_name": "net10",
+        "normalized_source_name": "net10"
+      },
+      {
+        "scope": "telescopic_ota",
+        "source_name": "vbiasnd",
+        "normalized_source_name": "vbiasnd"
+      },
+      {
+        "scope": "telescopic_ota",
+        "source_name": "0",
+        "normalized_source_name": "0"
+      },
+      {
+        "scope": "telescopic_ota",
+        "source_name": "0",
+        "normalized_source_name": "0"
+      },
+      {
+        "scope": "telescopic_ota",
+        "source_name": "net014",
+        "normalized_source_name": "net014"
+      },
+      {
+        "scope": "telescopic_ota",
+        "source_name": "vinn",
+        "normalized_source_name": "vinn"
+      },
+      {
+        "scope": "telescopic_ota",
+        "source_name": "net10",
+        "normalized_source_name": "net10"
+      },
+      {
+        "scope": "telescopic_ota",
+        "source_name": "0",
+        "normalized_source_name": "0"
+      },
+      {
+        "scope": "telescopic_ota",
+        "source_name": "net8",
+        "normalized_source_name": "net8"
+      },
+      {
+        "scope": "telescopic_ota",
+        "source_name": "vinp",
+        "normalized_source_name": "vinp"
+      },
+      {
+        "scope": "telescopic_ota",
+        "source_name": "net10",
+        "normalized_source_name": "net10"
+      },
+      {
+        "scope": "telescopic_ota",
+        "source_name": "0",
+        "normalized_source_name": "0"
+      },
+      {
+        "scope": "telescopic_ota",
+        "source_name": "voutp",
+        "normalized_source_name": "voutp"
+      },
+      {
+        "scope": "telescopic_ota",
+        "source_name": "vbiasp2",
+        "normalized_source_name": "vbiasp2"
+      },
+      {
+        "scope": "telescopic_ota",
+        "source_name": "net012",
+        "normalized_source_name": "net012"
+      },
+      {
+        "scope": "telescopic_ota",
+        "source_name": "net012",
+        "normalized_source_name": "net012"
+      },
+      {
+        "scope": "telescopic_ota",
+        "source_name": "voutn",
+        "normalized_source_name": "voutn"
+      },
+      {
+        "scope": "telescopic_ota",
+        "source_name": "vbiasp2",
+        "normalized_source_name": "vbiasp2"
+      },
+      {
+        "scope": "telescopic_ota",
+        "source_name": "net06",
+        "normalized_source_name": "net06"
+      },
+      {
+        "scope": "telescopic_ota",
+        "source_name": "net06",
+        "normalized_source_name": "net06"
+      },
+      {
+        "scope": "telescopic_ota",
+        "source_name": "net012",
+        "normalized_source_name": "net012"
+      },
+      {
+        "scope": "telescopic_ota",
+        "source_name": "vbiasp1",
+        "normalized_source_name": "vbiasp1"
+      },
+      {
+        "scope": "telescopic_ota",
+        "source_name": "vdd!",
+        "normalized_source_name": "vdd!"
+      },
+      {
+        "scope": "telescopic_ota",
+        "source_name": "vdd!",
+        "normalized_source_name": "vdd!"
+      },
+      {
+        "scope": "telescopic_ota",
+        "source_name": "net06",
+        "normalized_source_name": "net06"
+      },
+      {
+        "scope": "telescopic_ota",
+        "source_name": "vbiasp1",
+        "normalized_source_name": "vbiasp1"
+      },
+      {
+        "scope": "telescopic_ota",
+        "source_name": "vdd!",
+        "normalized_source_name": "vdd!"
+      },
+      {
+        "scope": "telescopic_ota",
+        "source_name": "vdd!",
+        "normalized_source_name": "vdd!"
+      }
+    ],
+    "normalized_nets": [
+      "0",
+      "D1",
+      "net012",
+      "net014",
+      "net06",
+      "net10",
+      "net8",
+      "vbiasn",
+      "vbiasnd",
+      "vbiasp1",
+      "vbiasp2",
+      "vdd!",
+      "vinn",
+      "vinp",
+      "voutn",
+      "voutp"
+    ],
+    "note": "Adapter preserves source spelling in normalized text. Flattened instance paths, parsed pin nets and net-origin classification record parser canonicalization separately.",
+    "net_origin": {
+      "voutn": "user",
+      "vbiasn": "user",
+      "net8": "user",
+      "0": "user",
+      "voutp": "user",
+      "net014": "user",
+      "D1": "user",
+      "net10": "user",
+      "vbiasnd": "user",
+      "vinn": "user",
+      "vinp": "user",
+      "vbiasp2": "user",
+      "net012": "user",
+      "net06": "user",
+      "vbiasp1": "user",
+      "vdd!": "user"
+    }
+  }
+}

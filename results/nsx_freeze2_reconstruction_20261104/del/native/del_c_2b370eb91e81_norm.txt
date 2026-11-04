@@ -1,0 +1,47 @@
+
+Subcircuit summary:
+Circuit 1: extracted                       |Circuit 2: extracted                       
+-------------------------------------------|-------------------------------------------
+sg13_hv_pmos (4->3)                        |sg13_hv_pmos (4->3)                        
+sg13_hv_nmos (11->6)                       |sg13_hv_nmos (11->6)                       
+Number of devices: 9                       |Number of devices: 9                       
+Number of nets: 8                          |Number of nets: 8                          
+---------------------------------------------------------------------------------------
+Netlists match uniquely with property errors.
+sg13_hv_nmos:7 vs. sg13_hv_nmos:7:
+Property ng in circuit2 has no matching property in circuit1
+sg13_hv_nmos:dummy1 vs. sg13_hv_nmos:dummy1:
+Property ng in circuit2 has no matching property in circuit1
+sg13_hv_nmos:8 vs. sg13_hv_nmos:8:
+Property ng in circuit2 has no matching property in circuit1
+sg13_hv_nmos:10 vs. sg13_hv_nmos:10:
+Property ng in circuit2 has no matching property in circuit1
+sg13_hv_nmos:9 vs. sg13_hv_nmos:9:
+Property ng in circuit2 has no matching property in circuit1
+sg13_hv_nmos:dummy0 vs. sg13_hv_nmos:dummy0:
+Property ng in circuit2 has no matching property in circuit1
+sg13_hv_pmos:5 vs. sg13_hv_pmos:5:
+Property ng in circuit2 has no matching property in circuit1
+sg13_hv_pmos:dummyP vs. sg13_hv_pmos:dummyP:
+Property ng in circuit2 has no matching property in circuit1
+sg13_hv_pmos:6 vs. sg13_hv_pmos:6:
+Property ng in circuit2 has no matching property in circuit1
+
+Subcircuit pins:
+Circuit 1: extracted                       |Circuit 2: extracted                       
+-------------------------------------------|-------------------------------------------
+out                                        |out                                        
+plus                                       |plus                                       
+min                                        |min                                        
+gnd                                        |GND                                        
+ibias_1u                                   |Ibias_1u                                   
+vcc                                        |VCC                                        
+---------------------------------------------------------------------------------------
+Cell pin lists are equivalent.
+Device classes extracted and extracted are equivalent.
+
+Final result: Circuits match uniquely.
+Property errors were found.
+
+The following cells had property errors:
+ extracted

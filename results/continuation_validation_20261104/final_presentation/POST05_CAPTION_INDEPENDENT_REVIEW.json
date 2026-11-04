@@ -1,0 +1,142 @@
+{
+  "schema": "n2s.independent-post05-caption-review.v1",
+  "at": "2026-11-04T18:54:30.327491+00:00",
+  "actual_model": "gpt-6.1-sol",
+  "review_independence": "same-family",
+  "acceptance_status": "provisional",
+  "verdict": "accepted_provisionally",
+  "must_fix": [],
+  "scope": "Post05 R3 recognized-OTA decorative caption clearance only; no new routing, source interpretation or native semantic repair.",
+  "reviewed_producer": {
+    "path": "src/n2s/realize.py",
+    "sha256": "0b868a30ae175e06fa399f2f61bba3aa65574afd16e708d0c31d9fc60e4e319b",
+    "prior_frozen05_sha256": "ea925051fd162a1334731259f3898285ef3d37cfa2009bb78319395ff241dda7",
+    "exact_diff": "/workspace/n2s-cloud/continuation/post05-caption-independent/REALIZE_POST05_EXACT.diff",
+    "source_delta_verified_by_prior_full_file_hash": true
+  },
+  "reviewed_test": {
+    "path": "tests/round7/test_ota_pin_caption_clearance.py",
+    "sha256": "cf8edac61e0005e2c9057da84c82581b4262abbaa20c5fea3cfa2145f797f9ee"
+  },
+  "implementation_evidence": {
+    "report": "/workspace/n2s-cloud/continuation/sc-bench-source-hierarchy-pilot-03-caption-01/REPORT.json",
+    "report_sha256": "a339a786a979eb8b04d5a147886b4ab77cca778b9628250065abea214a703982",
+    "derived_hierarchy": "/workspace/n2s-cloud/continuation/sc-bench-source-hierarchy-pilot-03-caption-01/pages/hierarchy.drawio",
+    "derived_hierarchy_sha256": "80564d2781311ea7c09bd71db5dfd6545ad6a766df9409853f8862000313ac71",
+    "source_deck_bytes_identical": true
+  },
+  "independent_checks": {
+    "focused_junit": "/workspace/n2s-cloud/continuation/post05-caption-independent.xml",
+    "focused_result": {
+      "name": "pytest",
+      "errors": "0",
+      "failures": "0",
+      "skipped": "0",
+      "tests": "8",
+      "time": "3.153",
+      "timestamp": "2026-11-04T18:45:38.976788+00:00",
+      "hostname": "1906856ff9b4"
+    },
+    "coverage": "four H/V serialized pin/text positive cases, R2/no-collision unchanged controls, R2/R3 default byte baselines",
+    "additional_no_space_negative": true,
+    "actual_saved_semantic_delta": "/workspace/n2s-cloud/continuation/post05-caption-independent/INDEPENDENT_SEMANTIC_DELTA.json",
+    "actual_saved_pages_compared": 14,
+    "only_change": [
+      {
+        "page": "top",
+        "instance": "dev_xi0",
+        "before": [
+          "text",
+          [
+            278.6,
+            152.0,
+            "vbiasn",
+            7.0
+          ]
+        ],
+        "after": [
+          "text",
+          [
+            244.4,
+            152.0,
+            "vbiasn",
+            7.0
+          ]
+        ]
+      }
+    ],
+    "all_pin_world_coordinates_body_nontext_attributes_wires_dots_ports_headers_equal": true,
+    "actual_native_active_cards_identical": true
+  },
+  "native_evidence_examined_not_independently_renetlisted": {
+    "source": "/workspace/n2s-cloud/continuation/sc-bench-source-hierarchy-pilot-03-caption-01/REPORT.json",
+    "verified": true,
+    "devices": 76,
+    "ordered_pins": 254,
+    "full_attributes": "passed",
+    "physical_audited_pages": 14,
+    "physical_records_including_hierarchical_calls": 89,
+    "all_actual_physical_page_audits_passed": true
+  },
+  "pixel_review": {
+    "old_full_page108": "/workspace/n2s-cloud/continuation/post05-caption-independent/page-108-before.png",
+    "old_full_page108_sha256": "29a598ba3a113ce5ce801685a1ffd9d7345ccbb387bf863f5be7e398dbeed966",
+    "replacement_actual_viewport": "/workspace/n2s-cloud/continuation/sc-bench-source-hierarchy-pilot-03-caption-01/caption-detail.png",
+    "replacement_sha256": "f0b4f60996d759dc55cf05b3ca26ed040f271cca18d2915d16f7aa003cbd01fc",
+    "replacement_svg_viewbox": "2061.5 436.73125 1090.75 464.075",
+    "viewed_with": "view_image, actual pixels",
+    "observed": "Before vbiasn/vbiasnd captions overlap; replacement separates them on opposite sides of unchanged terminal columns. Wires, triangle and physical terminals remain fixed.",
+    "final134_slide_render_pending_binding": false
+  },
+  "reasoning": [
+    "The producer calls a pure symbol-text adjustment only for recognized OTA glyphs; helper profile=r3 gates the change. No pin dictionaries, identities, net maps, model/value attributes or wiring are assigned.",
+    "The trigger uses actual stencil text/pin geometry and the existing text-width estimator. The proposed alternate is constrained inside the glyph and checked against other same-row captions. Unchanged and no-space cases preserve the original symbol.",
+    "The six new tests preserve all H/V pin world coordinates, body bounds, nontext primitives, labels/attrs/pin_map and serialized roles. The R2/noncollision tests require exact unchanged bytes; default R2/R3 snapshots also pass.",
+    "Independent actual14-page comparison confirms exactly one text-anchor delta; the actual source file and active cards of old/new native capture are identical. This is not pin backfill, source-header repair, a new candidate or a numeric/model validation."
+  ],
+  "regression_provenance": "Full final-regression-05 used the prior frozen realization source. This receipt records a separate post05 display-only amendment with focused verification; it does not relabel that raw regression as run on the new producer hash.",
+  "limits": [
+    "Same-family/provisional; independent of this caption patch, not a fresh independent review of all historical realize.py changes.",
+    "No complete64-test replay, full source suite, routing/candidate search, or original-model numerical simulation. Owner64-pass claim is examined separately.",
+    "Native76/254 report and14 physical traces were examined; reviewer independently compared saved semantics and actual native active cards but did not rerun every native hierarchy netlisting.",
+    "Old108 and the replacement viewport were inspected at initial review; actual final134 page108 is now viewed and hash-bound in final_presentation_binding. Prior bindings remain preserved; no review claim is added for other changed pages."
+  ],
+  "reviewer_source_edits": false,
+  "reviewer_git_mutations": false,
+  "initial_pixel_review": {
+    "old_full_page108": "/workspace/n2s-cloud/continuation/post05-caption-independent/page-108-before.png",
+    "old_full_page108_sha256": "29a598ba3a113ce5ce801685a1ffd9d7345ccbb387bf863f5be7e398dbeed966",
+    "replacement_actual_viewport": "/workspace/n2s-cloud/continuation/sc-bench-source-hierarchy-pilot-03-caption-01/caption-detail.png",
+    "replacement_sha256": "f0b4f60996d759dc55cf05b3ca26ed040f271cca18d2915d16f7aa003cbd01fc",
+    "replacement_svg_viewbox": "2061.5 436.73125 1090.75 464.075",
+    "viewed_with": "view_image, actual pixels",
+    "observed": "Before vbiasn/vbiasnd captions overlap; replacement separates them on opposite sides of unchanged terminal columns. Wires, triangle and physical terminals remain fixed.",
+    "final134_slide_render_pending_binding": true
+  },
+  "final_presentation_binding": {
+    "verified_at_utc": "2026-11-04T19:13:27.831368+00:00",
+    "pdf_pages": 134,
+    "pdf_sha256": "039290024b07d4fcf0337509a93d379cf6adf70edee2b083f8434eacc85414f9",
+    "pptx_sha256": "6131bb965a131657c61d7a892ab1f02e912cf0b6400560dda4da40117897c27a",
+    "final_page108": "results/align_review_20261104/rendered-pages-final/page-108.png",
+    "final_page108_sha256": "b00664345516aa58f4c89f30f38ff35c211de5fdce0b3a460fd45d16fb051f68",
+    "viewed_actual_final_page108": true,
+    "old_vs_final_page108_changed_pixel_bbox": [
+      756,
+      415,
+      831,
+      426
+    ],
+    "observed": "Final page108 actually viewed; vbiasn/vbiasnd captions are distinct. Difference from preserved old108 is confined to this caption pixel rectangle.",
+    "other_changed_pages_not_reviewed_here": [
+      125,
+      134
+    ]
+  },
+  "initial_limits": [
+    "Same-family/provisional; independent of this caption patch, not a fresh independent review of all historical realize.py changes.",
+    "No complete64-test replay, full source suite, routing/candidate search, or original-model numerical simulation. Owner64-pass claim is examined separately.",
+    "Native76/254 report and14 physical traces were examined; reviewer independently compared saved semantics and actual native active cards but did not rerun every native hierarchy netlisting.",
+    "Old108 fullslide and actual replacement viewport were inspected. Final134 PDF binding/unchanged001\u2013045 PNG mapping will be appended separately once export is ready, preserving prior bindings."
+  ]
+}

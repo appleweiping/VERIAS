@@ -1,0 +1,11 @@
+{
+  "label": "Synthetic SKY130 1.8V TT CMOS inverter; 27C; explicit micron wrapper geometry",
+  "body": "Vdd vdd 0 1.8\nVin vin 0 DC 0.9 AC 1 PULSE(0 1.8 10n 1n 1n 30n 60n)\nCload vout 0 10f\nXdut vin vout vdd 0 {dut}\n.temp 27",
+  "models": ".include \"/workspace/Netlist2Schematic/results/open_pdk_review_20261104/models/sky130/sky130_1v8_tt.spice\"",
+  "analyses": [
+    "op",
+    "ac",
+    "tran"
+  ],
+  "scope": "explicit_models"
+}

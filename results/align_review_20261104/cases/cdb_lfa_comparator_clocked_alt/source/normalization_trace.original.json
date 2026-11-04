@@ -1,0 +1,1504 @@
+{
+  "trace": [
+    {
+      "source": "/workspace/Netlist2Schematic/data/align_pairs/cdb_lfa_comparator_clocked_alt/Netlist_comparator",
+      "source_lines": [
+        1
+      ],
+      "raw": "// Generated for: spectre",
+      "code": "",
+      "tokens": [],
+      "scope": null,
+      "keyword": "",
+      "block": "comment",
+      "disposition": "included",
+      "normalized": "// Generated for: spectre",
+      "transformations": [],
+      "normalized_line": 1,
+      "original_fields": null
+    },
+    {
+      "source": "/workspace/Netlist2Schematic/data/align_pairs/cdb_lfa_comparator_clocked_alt/Netlist_comparator",
+      "source_lines": [
+        2
+      ],
+      "raw": "// Generated on: Nov  8 14:55:46 2018",
+      "code": "",
+      "tokens": [],
+      "scope": null,
+      "keyword": "",
+      "block": "comment",
+      "disposition": "included",
+      "normalized": "// Generated on: Nov  8 14:55:46 2018",
+      "transformations": [],
+      "normalized_line": 2,
+      "original_fields": null
+    },
+    {
+      "source": "/workspace/Netlist2Schematic/data/align_pairs/cdb_lfa_comparator_clocked_alt/Netlist_comparator",
+      "source_lines": [
+        3
+      ],
+      "raw": "// Design library name: EnergyHarvesting",
+      "code": "",
+      "tokens": [],
+      "scope": null,
+      "keyword": "",
+      "block": "comment",
+      "disposition": "included",
+      "normalized": "// Design library name: EnergyHarvesting",
+      "transformations": [],
+      "normalized_line": 3,
+      "original_fields": null
+    },
+    {
+      "source": "/workspace/Netlist2Schematic/data/align_pairs/cdb_lfa_comparator_clocked_alt/Netlist_comparator",
+      "source_lines": [
+        4
+      ],
+      "raw": "// Design cell name: Comp",
+      "code": "",
+      "tokens": [],
+      "scope": null,
+      "keyword": "",
+      "block": "comment",
+      "disposition": "included",
+      "normalized": "// Design cell name: Comp",
+      "transformations": [],
+      "normalized_line": 4,
+      "original_fields": null
+    },
+    {
+      "source": "/workspace/Netlist2Schematic/data/align_pairs/cdb_lfa_comparator_clocked_alt/Netlist_comparator",
+      "source_lines": [
+        5
+      ],
+      "raw": "// Design view name: schematic",
+      "code": "",
+      "tokens": [],
+      "scope": null,
+      "keyword": "",
+      "block": "comment",
+      "disposition": "included",
+      "normalized": "// Design view name: schematic",
+      "transformations": [],
+      "normalized_line": 5,
+      "original_fields": null
+    },
+    {
+      "source": "/workspace/Netlist2Schematic/data/align_pairs/cdb_lfa_comparator_clocked_alt/Netlist_comparator",
+      "source_lines": [
+        6
+      ],
+      "raw": "global 0",
+      "code": "global 0",
+      "tokens": [
+        "global",
+        "0"
+      ],
+      "scope": null,
+      "keyword": ".global",
+      "block": null,
+      "disposition": "included",
+      "normalized": ".global 0",
+      "transformations": [
+        "declaration_to_spice"
+      ],
+      "normalized_line": 6,
+      "original_fields": null
+    },
+    {
+      "source": "/workspace/Netlist2Schematic/data/align_pairs/cdb_lfa_comparator_clocked_alt/Netlist_comparator",
+      "source_lines": [
+        7
+      ],
+      "raw": "",
+      "code": "",
+      "tokens": [],
+      "scope": null,
+      "keyword": "",
+      "block": "blank",
+      "disposition": "included",
+      "normalized": "",
+      "transformations": [],
+      "normalized_line": 7,
+      "original_fields": null
+    },
+    {
+      "source": "/workspace/Netlist2Schematic/data/align_pairs/cdb_lfa_comparator_clocked_alt/Netlist_comparator",
+      "source_lines": [
+        8
+      ],
+      "raw": "// Library name: DC_converter",
+      "code": "",
+      "tokens": [],
+      "scope": null,
+      "keyword": "",
+      "block": "comment",
+      "disposition": "included",
+      "normalized": "// Library name: DC_converter",
+      "transformations": [],
+      "normalized_line": 8,
+      "original_fields": null
+    },
+    {
+      "source": "/workspace/Netlist2Schematic/data/align_pairs/cdb_lfa_comparator_clocked_alt/Netlist_comparator",
+      "source_lines": [
+        9
+      ],
+      "raw": "// Cell name: NOR",
+      "code": "",
+      "tokens": [],
+      "scope": null,
+      "keyword": "",
+      "block": "comment",
+      "disposition": "included",
+      "normalized": "// Cell name: NOR",
+      "transformations": [],
+      "normalized_line": 9,
+      "original_fields": null
+    },
+    {
+      "source": "/workspace/Netlist2Schematic/data/align_pairs/cdb_lfa_comparator_clocked_alt/Netlist_comparator",
+      "source_lines": [
+        10
+      ],
+      "raw": "// View name: schematic",
+      "code": "",
+      "tokens": [],
+      "scope": null,
+      "keyword": "",
+      "block": "comment",
+      "disposition": "included",
+      "normalized": "// View name: schematic",
+      "transformations": [],
+      "normalized_line": 10,
+      "original_fields": null
+    },
+    {
+      "source": "/workspace/Netlist2Schematic/data/align_pairs/cdb_lfa_comparator_clocked_alt/Netlist_comparator",
+      "source_lines": [
+        11
+      ],
+      "raw": "subckt NOR GND VDD VIN1 VIN2 VOUT",
+      "code": "subckt NOR GND VDD VIN1 VIN2 VOUT",
+      "tokens": [
+        "subckt",
+        "NOR",
+        "GND",
+        "VDD",
+        "VIN1",
+        "VIN2",
+        "VOUT"
+      ],
+      "scope": "NOR",
+      "keyword": ".subckt",
+      "block": null,
+      "disposition": "included",
+      "normalized": ".subckt NOR GND VDD VIN1 VIN2 VOUT",
+      "transformations": [
+        "declaration_to_spice"
+      ],
+      "normalized_line": 11,
+      "original_fields": null
+    },
+    {
+      "source": "/workspace/Netlist2Schematic/data/align_pairs/cdb_lfa_comparator_clocked_alt/Netlist_comparator",
+      "source_lines": [
+        12
+      ],
+      "raw": "    M0 (VOUT VIN1 GND GND) nmos l=60n w=150.0n m=1 nf=1 ",
+      "code": "M0 (VOUT VIN1 GND GND) nmos l=60n w=150.0n m=1 nf=1 ",
+      "tokens": [
+        "M0",
+        "(VOUT VIN1 GND GND)",
+        "nmos",
+        "l=60n",
+        "w=150.0n",
+        "m=1",
+        "nf=1"
+      ],
+      "scope": "NOR",
+      "keyword": "m0",
+      "block": null,
+      "disposition": "included",
+      "normalized": "M0 (VOUT VIN1 GND GND) nmos l=60n w=150.0n m=1 nf=1 ",
+      "transformations": [],
+      "normalized_line": 12,
+      "original_fields": {
+        "name": "M0",
+        "nodes": [
+          "VOUT",
+          "VIN1",
+          "GND",
+          "GND"
+        ],
+        "master": "nmos",
+        "parameters": [
+          "l=60n",
+          "w=150.0n",
+          "m=1",
+          "nf=1"
+        ],
+        "parenthesized": true,
+        "scope": "NOR",
+        "source_lines": [
+          12
+        ]
+      }
+    },
+    {
+      "source": "/workspace/Netlist2Schematic/data/align_pairs/cdb_lfa_comparator_clocked_alt/Netlist_comparator",
+      "source_lines": [
+        13
+      ],
+      "raw": "    M1 (VOUT VIN2 GND GND) nmos l=60n w=150.0n m=1 nf=1 ",
+      "code": "M1 (VOUT VIN2 GND GND) nmos l=60n w=150.0n m=1 nf=1 ",
+      "tokens": [
+        "M1",
+        "(VOUT VIN2 GND GND)",
+        "nmos",
+        "l=60n",
+        "w=150.0n",
+        "m=1",
+        "nf=1"
+      ],
+      "scope": "NOR",
+      "keyword": "m1",
+      "block": null,
+      "disposition": "included",
+      "normalized": "M1 (VOUT VIN2 GND GND) nmos l=60n w=150.0n m=1 nf=1 ",
+      "transformations": [],
+      "normalized_line": 13,
+      "original_fields": {
+        "name": "M1",
+        "nodes": [
+          "VOUT",
+          "VIN2",
+          "GND",
+          "GND"
+        ],
+        "master": "nmos",
+        "parameters": [
+          "l=60n",
+          "w=150.0n",
+          "m=1",
+          "nf=1"
+        ],
+        "parenthesized": true,
+        "scope": "NOR",
+        "source_lines": [
+          13
+        ]
+      }
+    },
+    {
+      "source": "/workspace/Netlist2Schematic/data/align_pairs/cdb_lfa_comparator_clocked_alt/Netlist_comparator",
+      "source_lines": [
+        14
+      ],
+      "raw": "    M3 (VOUT VIN1 net14 VDD) pmos l=60n w=600n m=1 nf=1 ",
+      "code": "M3 (VOUT VIN1 net14 VDD) pmos l=60n w=600n m=1 nf=1 ",
+      "tokens": [
+        "M3",
+        "(VOUT VIN1 net14 VDD)",
+        "pmos",
+        "l=60n",
+        "w=600n",
+        "m=1",
+        "nf=1"
+      ],
+      "scope": "NOR",
+      "keyword": "m3",
+      "block": null,
+      "disposition": "included",
+      "normalized": "M3 (VOUT VIN1 net14 VDD) pmos l=60n w=600n m=1 nf=1 ",
+      "transformations": [],
+      "normalized_line": 14,
+      "original_fields": {
+        "name": "M3",
+        "nodes": [
+          "VOUT",
+          "VIN1",
+          "net14",
+          "VDD"
+        ],
+        "master": "pmos",
+        "parameters": [
+          "l=60n",
+          "w=600n",
+          "m=1",
+          "nf=1"
+        ],
+        "parenthesized": true,
+        "scope": "NOR",
+        "source_lines": [
+          14
+        ]
+      }
+    },
+    {
+      "source": "/workspace/Netlist2Schematic/data/align_pairs/cdb_lfa_comparator_clocked_alt/Netlist_comparator",
+      "source_lines": [
+        15
+      ],
+      "raw": "    M2 (net14 VIN2 VDD VDD) pmos l=60n w=600n m=1 nf=1 ",
+      "code": "M2 (net14 VIN2 VDD VDD) pmos l=60n w=600n m=1 nf=1 ",
+      "tokens": [
+        "M2",
+        "(net14 VIN2 VDD VDD)",
+        "pmos",
+        "l=60n",
+        "w=600n",
+        "m=1",
+        "nf=1"
+      ],
+      "scope": "NOR",
+      "keyword": "m2",
+      "block": null,
+      "disposition": "included",
+      "normalized": "M2 (net14 VIN2 VDD VDD) pmos l=60n w=600n m=1 nf=1 ",
+      "transformations": [],
+      "normalized_line": 15,
+      "original_fields": {
+        "name": "M2",
+        "nodes": [
+          "net14",
+          "VIN2",
+          "VDD",
+          "VDD"
+        ],
+        "master": "pmos",
+        "parameters": [
+          "l=60n",
+          "w=600n",
+          "m=1",
+          "nf=1"
+        ],
+        "parenthesized": true,
+        "scope": "NOR",
+        "source_lines": [
+          15
+        ]
+      }
+    },
+    {
+      "source": "/workspace/Netlist2Schematic/data/align_pairs/cdb_lfa_comparator_clocked_alt/Netlist_comparator",
+      "source_lines": [
+        16
+      ],
+      "raw": "ends NOR",
+      "code": "ends NOR",
+      "tokens": [
+        "ends",
+        "NOR"
+      ],
+      "scope": "NOR",
+      "keyword": ".ends",
+      "block": null,
+      "disposition": "included",
+      "normalized": ".ends NOR",
+      "transformations": [
+        "declaration_to_spice"
+      ],
+      "normalized_line": 16,
+      "original_fields": null
+    },
+    {
+      "source": "/workspace/Netlist2Schematic/data/align_pairs/cdb_lfa_comparator_clocked_alt/Netlist_comparator",
+      "source_lines": [
+        17
+      ],
+      "raw": "// End of subcircuit definition.",
+      "code": "",
+      "tokens": [],
+      "scope": null,
+      "keyword": "",
+      "block": "comment",
+      "disposition": "included",
+      "normalized": "// End of subcircuit definition.",
+      "transformations": [],
+      "normalized_line": 17,
+      "original_fields": null
+    },
+    {
+      "source": "/workspace/Netlist2Schematic/data/align_pairs/cdb_lfa_comparator_clocked_alt/Netlist_comparator",
+      "source_lines": [
+        18
+      ],
+      "raw": "",
+      "code": "",
+      "tokens": [],
+      "scope": null,
+      "keyword": "",
+      "block": "blank",
+      "disposition": "included",
+      "normalized": "",
+      "transformations": [],
+      "normalized_line": 18,
+      "original_fields": null
+    },
+    {
+      "source": "/workspace/Netlist2Schematic/data/align_pairs/cdb_lfa_comparator_clocked_alt/Netlist_comparator",
+      "source_lines": [
+        19
+      ],
+      "raw": "// Library name: EnergyHarvesting",
+      "code": "",
+      "tokens": [],
+      "scope": null,
+      "keyword": "",
+      "block": "comment",
+      "disposition": "included",
+      "normalized": "// Library name: EnergyHarvesting",
+      "transformations": [],
+      "normalized_line": 19,
+      "original_fields": null
+    },
+    {
+      "source": "/workspace/Netlist2Schematic/data/align_pairs/cdb_lfa_comparator_clocked_alt/Netlist_comparator",
+      "source_lines": [
+        20
+      ],
+      "raw": "// Cell name: Comp",
+      "code": "",
+      "tokens": [],
+      "scope": null,
+      "keyword": "",
+      "block": "comment",
+      "disposition": "included",
+      "normalized": "// Cell name: Comp",
+      "transformations": [],
+      "normalized_line": 20,
+      "original_fields": null
+    },
+    {
+      "source": "/workspace/Netlist2Schematic/data/align_pairs/cdb_lfa_comparator_clocked_alt/Netlist_comparator",
+      "source_lines": [
+        21
+      ],
+      "raw": "// View name: schematic",
+      "code": "",
+      "tokens": [],
+      "scope": null,
+      "keyword": "",
+      "block": "comment",
+      "disposition": "included",
+      "normalized": "// View name: schematic",
+      "transformations": [],
+      "normalized_line": 21,
+      "original_fields": null
+    },
+    {
+      "source": "/workspace/Netlist2Schematic/data/align_pairs/cdb_lfa_comparator_clocked_alt/Netlist_comparator",
+      "source_lines": [
+        22
+      ],
+      "raw": "M2 (OUT OUTP net021 VDD) pmos l=60n w=3u m=1 nf=1 ",
+      "code": "M2 (OUT OUTP net021 VDD) pmos l=60n w=3u m=1 nf=1 ",
+      "tokens": [
+        "M2",
+        "(OUT OUTP net021 VDD)",
+        "pmos",
+        "l=60n",
+        "w=3u",
+        "m=1",
+        "nf=1"
+      ],
+      "scope": null,
+      "keyword": "m2",
+      "block": null,
+      "disposition": "included",
+      "normalized": "M2 (OUT OUTP net021 VDD) pmos l=60n w=3u m=1 nf=1 ",
+      "transformations": [],
+      "normalized_line": 22,
+      "original_fields": {
+        "name": "M2",
+        "nodes": [
+          "OUT",
+          "OUTP",
+          "net021",
+          "VDD"
+        ],
+        "master": "pmos",
+        "parameters": [
+          "l=60n",
+          "w=3u",
+          "m=1",
+          "nf=1"
+        ],
+        "parenthesized": true,
+        "scope": null,
+        "source_lines": [
+          22
+        ]
+      }
+    },
+    {
+      "source": "/workspace/Netlist2Schematic/data/align_pairs/cdb_lfa_comparator_clocked_alt/Netlist_comparator",
+      "source_lines": [
+        23
+      ],
+      "raw": "M4 (OUTP OUT net020 VDD) pmos l=60n w=3u m=1 nf=1 ",
+      "code": "M4 (OUTP OUT net020 VDD) pmos l=60n w=3u m=1 nf=1 ",
+      "tokens": [
+        "M4",
+        "(OUTP OUT net020 VDD)",
+        "pmos",
+        "l=60n",
+        "w=3u",
+        "m=1",
+        "nf=1"
+      ],
+      "scope": null,
+      "keyword": "m4",
+      "block": null,
+      "disposition": "included",
+      "normalized": "M4 (OUTP OUT net020 VDD) pmos l=60n w=3u m=1 nf=1 ",
+      "transformations": [],
+      "normalized_line": 23,
+      "original_fields": {
+        "name": "M4",
+        "nodes": [
+          "OUTP",
+          "OUT",
+          "net020",
+          "VDD"
+        ],
+        "master": "pmos",
+        "parameters": [
+          "l=60n",
+          "w=3u",
+          "m=1",
+          "nf=1"
+        ],
+        "parenthesized": true,
+        "scope": null,
+        "source_lines": [
+          23
+        ]
+      }
+    },
+    {
+      "source": "/workspace/Netlist2Schematic/data/align_pairs/cdb_lfa_comparator_clocked_alt/Netlist_comparator",
+      "source_lines": [
+        24
+      ],
+      "raw": "M3 (net023 CLK VDD VDD) pmos l=60n w=300n m=1 nf=1 ",
+      "code": "M3 (net023 CLK VDD VDD) pmos l=60n w=300n m=1 nf=1 ",
+      "tokens": [
+        "M3",
+        "(net023 CLK VDD VDD)",
+        "pmos",
+        "l=60n",
+        "w=300n",
+        "m=1",
+        "nf=1"
+      ],
+      "scope": null,
+      "keyword": "m3",
+      "block": null,
+      "disposition": "included",
+      "normalized": "M3 (net023 CLK VDD VDD) pmos l=60n w=300n m=1 nf=1 ",
+      "transformations": [],
+      "normalized_line": 24,
+      "original_fields": {
+        "name": "M3",
+        "nodes": [
+          "net023",
+          "CLK",
+          "VDD",
+          "VDD"
+        ],
+        "master": "pmos",
+        "parameters": [
+          "l=60n",
+          "w=300n",
+          "m=1",
+          "nf=1"
+        ],
+        "parenthesized": true,
+        "scope": null,
+        "source_lines": [
+          24
+        ]
+      }
+    },
+    {
+      "source": "/workspace/Netlist2Schematic/data/align_pairs/cdb_lfa_comparator_clocked_alt/Netlist_comparator",
+      "source_lines": [
+        25
+      ],
+      "raw": "I1 (GND VDD OUT Q QB) NOR",
+      "code": "I1 (GND VDD OUT Q QB) NOR",
+      "tokens": [
+        "I1",
+        "(GND VDD OUT Q QB)",
+        "NOR"
+      ],
+      "scope": null,
+      "keyword": "i1",
+      "block": null,
+      "disposition": "included",
+      "normalized": "I1 (GND VDD OUT Q QB) NOR",
+      "transformations": [],
+      "normalized_line": 25,
+      "original_fields": {
+        "name": "I1",
+        "nodes": [
+          "GND",
+          "VDD",
+          "OUT",
+          "Q",
+          "QB"
+        ],
+        "master": "NOR",
+        "parameters": [],
+        "parenthesized": true,
+        "scope": null,
+        "source_lines": [
+          25
+        ]
+      }
+    },
+    {
+      "source": "/workspace/Netlist2Schematic/data/align_pairs/cdb_lfa_comparator_clocked_alt/Netlist_comparator",
+      "source_lines": [
+        26
+      ],
+      "raw": "I0 (GND VDD OUTP QB Q) NOR",
+      "code": "I0 (GND VDD OUTP QB Q) NOR",
+      "tokens": [
+        "I0",
+        "(GND VDD OUTP QB Q)",
+        "NOR"
+      ],
+      "scope": null,
+      "keyword": "i0",
+      "block": null,
+      "disposition": "included",
+      "normalized": "I0 (GND VDD OUTP QB Q) NOR",
+      "transformations": [],
+      "normalized_line": 26,
+      "original_fields": {
+        "name": "I0",
+        "nodes": [
+          "GND",
+          "VDD",
+          "OUTP",
+          "QB",
+          "Q"
+        ],
+        "master": "NOR",
+        "parameters": [],
+        "parenthesized": true,
+        "scope": null,
+        "source_lines": [
+          26
+        ]
+      }
+    },
+    {
+      "source": "/workspace/Netlist2Schematic/data/align_pairs/cdb_lfa_comparator_clocked_alt/Netlist_comparator",
+      "source_lines": [
+        27
+      ],
+      "raw": "M0 (net020 VINP net023 VDD) pch_25 l=20u w=400n m=1 nf=1 ",
+      "code": "M0 (net020 VINP net023 VDD) pch_25 l=20u w=400n m=1 nf=1 ",
+      "tokens": [
+        "M0",
+        "(net020 VINP net023 VDD)",
+        "pch_25",
+        "l=20u",
+        "w=400n",
+        "m=1",
+        "nf=1"
+      ],
+      "scope": null,
+      "keyword": "m0",
+      "block": null,
+      "disposition": "included",
+      "normalized": "M0 (net020 VINP net023 VDD) pch_25 l=20u w=400n m=1 nf=1 ",
+      "transformations": [],
+      "normalized_line": 27,
+      "original_fields": {
+        "name": "M0",
+        "nodes": [
+          "net020",
+          "VINP",
+          "net023",
+          "VDD"
+        ],
+        "master": "pch_25",
+        "parameters": [
+          "l=20u",
+          "w=400n",
+          "m=1",
+          "nf=1"
+        ],
+        "parenthesized": true,
+        "scope": null,
+        "source_lines": [
+          27
+        ]
+      }
+    },
+    {
+      "source": "/workspace/Netlist2Schematic/data/align_pairs/cdb_lfa_comparator_clocked_alt/Netlist_comparator",
+      "source_lines": [
+        28
+      ],
+      "raw": "M1 (net021 VINN net023 VDD) pch_25 l=20u w=400n m=1 nf=1 ",
+      "code": "M1 (net021 VINN net023 VDD) pch_25 l=20u w=400n m=1 nf=1 ",
+      "tokens": [
+        "M1",
+        "(net021 VINN net023 VDD)",
+        "pch_25",
+        "l=20u",
+        "w=400n",
+        "m=1",
+        "nf=1"
+      ],
+      "scope": null,
+      "keyword": "m1",
+      "block": null,
+      "disposition": "included",
+      "normalized": "M1 (net021 VINN net023 VDD) pch_25 l=20u w=400n m=1 nf=1 ",
+      "transformations": [],
+      "normalized_line": 28,
+      "original_fields": {
+        "name": "M1",
+        "nodes": [
+          "net021",
+          "VINN",
+          "net023",
+          "VDD"
+        ],
+        "master": "pch_25",
+        "parameters": [
+          "l=20u",
+          "w=400n",
+          "m=1",
+          "nf=1"
+        ],
+        "parenthesized": true,
+        "scope": null,
+        "source_lines": [
+          28
+        ]
+      }
+    },
+    {
+      "source": "/workspace/Netlist2Schematic/data/align_pairs/cdb_lfa_comparator_clocked_alt/Netlist_comparator",
+      "source_lines": [
+        29
+      ],
+      "raw": "M12 (net021 CLK GND GND) nmos l=60n w=120.0n m=1 nf=1 ",
+      "code": "M12 (net021 CLK GND GND) nmos l=60n w=120.0n m=1 nf=1 ",
+      "tokens": [
+        "M12",
+        "(net021 CLK GND GND)",
+        "nmos",
+        "l=60n",
+        "w=120.0n",
+        "m=1",
+        "nf=1"
+      ],
+      "scope": null,
+      "keyword": "m12",
+      "block": null,
+      "disposition": "included",
+      "normalized": "M12 (net021 CLK GND GND) nmos l=60n w=120.0n m=1 nf=1 ",
+      "transformations": [],
+      "normalized_line": 29,
+      "original_fields": {
+        "name": "M12",
+        "nodes": [
+          "net021",
+          "CLK",
+          "GND",
+          "GND"
+        ],
+        "master": "nmos",
+        "parameters": [
+          "l=60n",
+          "w=120.0n",
+          "m=1",
+          "nf=1"
+        ],
+        "parenthesized": true,
+        "scope": null,
+        "source_lines": [
+          29
+        ]
+      }
+    },
+    {
+      "source": "/workspace/Netlist2Schematic/data/align_pairs/cdb_lfa_comparator_clocked_alt/Netlist_comparator",
+      "source_lines": [
+        30
+      ],
+      "raw": "M11 (net020 CLK GND GND) nmos l=60n w=120.0n m=1 nf=1 ",
+      "code": "M11 (net020 CLK GND GND) nmos l=60n w=120.0n m=1 nf=1 ",
+      "tokens": [
+        "M11",
+        "(net020 CLK GND GND)",
+        "nmos",
+        "l=60n",
+        "w=120.0n",
+        "m=1",
+        "nf=1"
+      ],
+      "scope": null,
+      "keyword": "m11",
+      "block": null,
+      "disposition": "included",
+      "normalized": "M11 (net020 CLK GND GND) nmos l=60n w=120.0n m=1 nf=1 ",
+      "transformations": [],
+      "normalized_line": 30,
+      "original_fields": {
+        "name": "M11",
+        "nodes": [
+          "net020",
+          "CLK",
+          "GND",
+          "GND"
+        ],
+        "master": "nmos",
+        "parameters": [
+          "l=60n",
+          "w=120.0n",
+          "m=1",
+          "nf=1"
+        ],
+        "parenthesized": true,
+        "scope": null,
+        "source_lines": [
+          30
+        ]
+      }
+    },
+    {
+      "source": "/workspace/Netlist2Schematic/data/align_pairs/cdb_lfa_comparator_clocked_alt/Netlist_comparator",
+      "source_lines": [
+        31
+      ],
+      "raw": "M10 (net020 CLK net021 GND) nmos l=60n w=120.0n m=1 nf=1 ",
+      "code": "M10 (net020 CLK net021 GND) nmos l=60n w=120.0n m=1 nf=1 ",
+      "tokens": [
+        "M10",
+        "(net020 CLK net021 GND)",
+        "nmos",
+        "l=60n",
+        "w=120.0n",
+        "m=1",
+        "nf=1"
+      ],
+      "scope": null,
+      "keyword": "m10",
+      "block": null,
+      "disposition": "included",
+      "normalized": "M10 (net020 CLK net021 GND) nmos l=60n w=120.0n m=1 nf=1 ",
+      "transformations": [],
+      "normalized_line": 31,
+      "original_fields": {
+        "name": "M10",
+        "nodes": [
+          "net020",
+          "CLK",
+          "net021",
+          "GND"
+        ],
+        "master": "nmos",
+        "parameters": [
+          "l=60n",
+          "w=120.0n",
+          "m=1",
+          "nf=1"
+        ],
+        "parenthesized": true,
+        "scope": null,
+        "source_lines": [
+          31
+        ]
+      }
+    },
+    {
+      "source": "/workspace/Netlist2Schematic/data/align_pairs/cdb_lfa_comparator_clocked_alt/Netlist_comparator",
+      "source_lines": [
+        32
+      ],
+      "raw": "M9 (OUT CLK GND GND) nmos l=60n w=200n m=1 nf=1 ",
+      "code": "M9 (OUT CLK GND GND) nmos l=60n w=200n m=1 nf=1 ",
+      "tokens": [
+        "M9",
+        "(OUT CLK GND GND)",
+        "nmos",
+        "l=60n",
+        "w=200n",
+        "m=1",
+        "nf=1"
+      ],
+      "scope": null,
+      "keyword": "m9",
+      "block": null,
+      "disposition": "included",
+      "normalized": "M9 (OUT CLK GND GND) nmos l=60n w=200n m=1 nf=1 ",
+      "transformations": [],
+      "normalized_line": 32,
+      "original_fields": {
+        "name": "M9",
+        "nodes": [
+          "OUT",
+          "CLK",
+          "GND",
+          "GND"
+        ],
+        "master": "nmos",
+        "parameters": [
+          "l=60n",
+          "w=200n",
+          "m=1",
+          "nf=1"
+        ],
+        "parenthesized": true,
+        "scope": null,
+        "source_lines": [
+          32
+        ]
+      }
+    },
+    {
+      "source": "/workspace/Netlist2Schematic/data/align_pairs/cdb_lfa_comparator_clocked_alt/Netlist_comparator",
+      "source_lines": [
+        33
+      ],
+      "raw": "M6 (OUT OUTP GND GND) nmos l=60n w=200n m=1 nf=1 ",
+      "code": "M6 (OUT OUTP GND GND) nmos l=60n w=200n m=1 nf=1 ",
+      "tokens": [
+        "M6",
+        "(OUT OUTP GND GND)",
+        "nmos",
+        "l=60n",
+        "w=200n",
+        "m=1",
+        "nf=1"
+      ],
+      "scope": null,
+      "keyword": "m6",
+      "block": null,
+      "disposition": "included",
+      "normalized": "M6 (OUT OUTP GND GND) nmos l=60n w=200n m=1 nf=1 ",
+      "transformations": [],
+      "normalized_line": 33,
+      "original_fields": {
+        "name": "M6",
+        "nodes": [
+          "OUT",
+          "OUTP",
+          "GND",
+          "GND"
+        ],
+        "master": "nmos",
+        "parameters": [
+          "l=60n",
+          "w=200n",
+          "m=1",
+          "nf=1"
+        ],
+        "parenthesized": true,
+        "scope": null,
+        "source_lines": [
+          33
+        ]
+      }
+    },
+    {
+      "source": "/workspace/Netlist2Schematic/data/align_pairs/cdb_lfa_comparator_clocked_alt/Netlist_comparator",
+      "source_lines": [
+        34
+      ],
+      "raw": "M7 (OUTP OUT GND GND) nmos l=60n w=200n m=1 nf=1 ",
+      "code": "M7 (OUTP OUT GND GND) nmos l=60n w=200n m=1 nf=1 ",
+      "tokens": [
+        "M7",
+        "(OUTP OUT GND GND)",
+        "nmos",
+        "l=60n",
+        "w=200n",
+        "m=1",
+        "nf=1"
+      ],
+      "scope": null,
+      "keyword": "m7",
+      "block": null,
+      "disposition": "included",
+      "normalized": "M7 (OUTP OUT GND GND) nmos l=60n w=200n m=1 nf=1 ",
+      "transformations": [],
+      "normalized_line": 34,
+      "original_fields": {
+        "name": "M7",
+        "nodes": [
+          "OUTP",
+          "OUT",
+          "GND",
+          "GND"
+        ],
+        "master": "nmos",
+        "parameters": [
+          "l=60n",
+          "w=200n",
+          "m=1",
+          "nf=1"
+        ],
+        "parenthesized": true,
+        "scope": null,
+        "source_lines": [
+          34
+        ]
+      }
+    },
+    {
+      "source": "/workspace/Netlist2Schematic/data/align_pairs/cdb_lfa_comparator_clocked_alt/Netlist_comparator",
+      "source_lines": [
+        35
+      ],
+      "raw": "M8 (OUTP CLK GND GND) nmos l=60n w=200n m=1 nf=1 ",
+      "code": "M8 (OUTP CLK GND GND) nmos l=60n w=200n m=1 nf=1 ",
+      "tokens": [
+        "M8",
+        "(OUTP CLK GND GND)",
+        "nmos",
+        "l=60n",
+        "w=200n",
+        "m=1",
+        "nf=1"
+      ],
+      "scope": null,
+      "keyword": "m8",
+      "block": null,
+      "disposition": "included",
+      "normalized": "M8 (OUTP CLK GND GND) nmos l=60n w=200n m=1 nf=1 ",
+      "transformations": [],
+      "normalized_line": 35,
+      "original_fields": {
+        "name": "M8",
+        "nodes": [
+          "OUTP",
+          "CLK",
+          "GND",
+          "GND"
+        ],
+        "master": "nmos",
+        "parameters": [
+          "l=60n",
+          "w=200n",
+          "m=1",
+          "nf=1"
+        ],
+        "parenthesized": true,
+        "scope": null,
+        "source_lines": [
+          35
+        ]
+      }
+    },
+    {
+      "source": "/workspace/Netlist2Schematic/data/align_pairs/cdb_lfa_comparator_clocked_alt/Netlist_comparator",
+      "source_lines": [
+        36
+      ],
+      "raw": "",
+      "code": "",
+      "tokens": [],
+      "scope": null,
+      "keyword": "",
+      "block": "blank",
+      "disposition": "included",
+      "normalized": "",
+      "transformations": [],
+      "normalized_line": 36,
+      "original_fields": null
+    }
+  ],
+  "context_trace": [],
+  "original_fields": [
+    {
+      "name": "M0",
+      "nodes": [
+        "VOUT",
+        "VIN1",
+        "GND",
+        "GND"
+      ],
+      "master": "nmos",
+      "parameters": [
+        "l=60n",
+        "w=150.0n",
+        "m=1",
+        "nf=1"
+      ],
+      "parenthesized": true,
+      "scope": "NOR",
+      "source_lines": [
+        12
+      ]
+    },
+    {
+      "name": "M1",
+      "nodes": [
+        "VOUT",
+        "VIN2",
+        "GND",
+        "GND"
+      ],
+      "master": "nmos",
+      "parameters": [
+        "l=60n",
+        "w=150.0n",
+        "m=1",
+        "nf=1"
+      ],
+      "parenthesized": true,
+      "scope": "NOR",
+      "source_lines": [
+        13
+      ]
+    },
+    {
+      "name": "M3",
+      "nodes": [
+        "VOUT",
+        "VIN1",
+        "net14",
+        "VDD"
+      ],
+      "master": "pmos",
+      "parameters": [
+        "l=60n",
+        "w=600n",
+        "m=1",
+        "nf=1"
+      ],
+      "parenthesized": true,
+      "scope": "NOR",
+      "source_lines": [
+        14
+      ]
+    },
+    {
+      "name": "M2",
+      "nodes": [
+        "net14",
+        "VIN2",
+        "VDD",
+        "VDD"
+      ],
+      "master": "pmos",
+      "parameters": [
+        "l=60n",
+        "w=600n",
+        "m=1",
+        "nf=1"
+      ],
+      "parenthesized": true,
+      "scope": "NOR",
+      "source_lines": [
+        15
+      ]
+    },
+    {
+      "name": "M2",
+      "nodes": [
+        "OUT",
+        "OUTP",
+        "net021",
+        "VDD"
+      ],
+      "master": "pmos",
+      "parameters": [
+        "l=60n",
+        "w=3u",
+        "m=1",
+        "nf=1"
+      ],
+      "parenthesized": true,
+      "scope": null,
+      "source_lines": [
+        22
+      ]
+    },
+    {
+      "name": "M4",
+      "nodes": [
+        "OUTP",
+        "OUT",
+        "net020",
+        "VDD"
+      ],
+      "master": "pmos",
+      "parameters": [
+        "l=60n",
+        "w=3u",
+        "m=1",
+        "nf=1"
+      ],
+      "parenthesized": true,
+      "scope": null,
+      "source_lines": [
+        23
+      ]
+    },
+    {
+      "name": "M3",
+      "nodes": [
+        "net023",
+        "CLK",
+        "VDD",
+        "VDD"
+      ],
+      "master": "pmos",
+      "parameters": [
+        "l=60n",
+        "w=300n",
+        "m=1",
+        "nf=1"
+      ],
+      "parenthesized": true,
+      "scope": null,
+      "source_lines": [
+        24
+      ]
+    },
+    {
+      "name": "I1",
+      "nodes": [
+        "GND",
+        "VDD",
+        "OUT",
+        "Q",
+        "QB"
+      ],
+      "master": "NOR",
+      "parameters": [],
+      "parenthesized": true,
+      "scope": null,
+      "source_lines": [
+        25
+      ]
+    },
+    {
+      "name": "I0",
+      "nodes": [
+        "GND",
+        "VDD",
+        "OUTP",
+        "QB",
+        "Q"
+      ],
+      "master": "NOR",
+      "parameters": [],
+      "parenthesized": true,
+      "scope": null,
+      "source_lines": [
+        26
+      ]
+    },
+    {
+      "name": "M0",
+      "nodes": [
+        "net020",
+        "VINP",
+        "net023",
+        "VDD"
+      ],
+      "master": "pch_25",
+      "parameters": [
+        "l=20u",
+        "w=400n",
+        "m=1",
+        "nf=1"
+      ],
+      "parenthesized": true,
+      "scope": null,
+      "source_lines": [
+        27
+      ]
+    },
+    {
+      "name": "M1",
+      "nodes": [
+        "net021",
+        "VINN",
+        "net023",
+        "VDD"
+      ],
+      "master": "pch_25",
+      "parameters": [
+        "l=20u",
+        "w=400n",
+        "m=1",
+        "nf=1"
+      ],
+      "parenthesized": true,
+      "scope": null,
+      "source_lines": [
+        28
+      ]
+    },
+    {
+      "name": "M12",
+      "nodes": [
+        "net021",
+        "CLK",
+        "GND",
+        "GND"
+      ],
+      "master": "nmos",
+      "parameters": [
+        "l=60n",
+        "w=120.0n",
+        "m=1",
+        "nf=1"
+      ],
+      "parenthesized": true,
+      "scope": null,
+      "source_lines": [
+        29
+      ]
+    },
+    {
+      "name": "M11",
+      "nodes": [
+        "net020",
+        "CLK",
+        "GND",
+        "GND"
+      ],
+      "master": "nmos",
+      "parameters": [
+        "l=60n",
+        "w=120.0n",
+        "m=1",
+        "nf=1"
+      ],
+      "parenthesized": true,
+      "scope": null,
+      "source_lines": [
+        30
+      ]
+    },
+    {
+      "name": "M10",
+      "nodes": [
+        "net020",
+        "CLK",
+        "net021",
+        "GND"
+      ],
+      "master": "nmos",
+      "parameters": [
+        "l=60n",
+        "w=120.0n",
+        "m=1",
+        "nf=1"
+      ],
+      "parenthesized": true,
+      "scope": null,
+      "source_lines": [
+        31
+      ]
+    },
+    {
+      "name": "M9",
+      "nodes": [
+        "OUT",
+        "CLK",
+        "GND",
+        "GND"
+      ],
+      "master": "nmos",
+      "parameters": [
+        "l=60n",
+        "w=200n",
+        "m=1",
+        "nf=1"
+      ],
+      "parenthesized": true,
+      "scope": null,
+      "source_lines": [
+        32
+      ]
+    },
+    {
+      "name": "M6",
+      "nodes": [
+        "OUT",
+        "OUTP",
+        "GND",
+        "GND"
+      ],
+      "master": "nmos",
+      "parameters": [
+        "l=60n",
+        "w=200n",
+        "m=1",
+        "nf=1"
+      ],
+      "parenthesized": true,
+      "scope": null,
+      "source_lines": [
+        33
+      ]
+    },
+    {
+      "name": "M7",
+      "nodes": [
+        "OUTP",
+        "OUT",
+        "GND",
+        "GND"
+      ],
+      "master": "nmos",
+      "parameters": [
+        "l=60n",
+        "w=200n",
+        "m=1",
+        "nf=1"
+      ],
+      "parenthesized": true,
+      "scope": null,
+      "source_lines": [
+        34
+      ]
+    },
+    {
+      "name": "M8",
+      "nodes": [
+        "OUTP",
+        "CLK",
+        "GND",
+        "GND"
+      ],
+      "master": "nmos",
+      "parameters": [
+        "l=60n",
+        "w=200n",
+        "m=1",
+        "nf=1"
+      ],
+      "parenthesized": true,
+      "scope": null,
+      "source_lines": [
+        35
+      ]
+    }
+  ],
+  "case_collisions": [],
+  "semantic_blockers": [],
+  "source_dialect": "spectre_or_mixed",
+  "requires_registry": false,
+  "selected_definitions": [
+    "NOR"
+  ]
+}

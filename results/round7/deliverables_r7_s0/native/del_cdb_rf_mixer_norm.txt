@@ -1,0 +1,756 @@
+
+Circuit 1 cell MIXER_RFBIAS_RES is a black box; will not flatten Circuit 2
+Warning: Equate pins:  cell MIXER_RFBIAS_RES is a placeholder, treated as a black box.
+
+Subcircuit pins:
+Circuit 1: MIXER_RFBIAS_RES                |Circuit 2: MIXER_RFBIAS_RES                
+-------------------------------------------|-------------------------------------------
+(no matching pin)                          |m                                          
+(no matching pin)                          |p                                          
+(no matching pin)                          |tail_bias                                  
+1                                          |(no matching pin)                          
+2                                          |(no matching pin)                          
+3                                          |(no matching pin)                          
+---------------------------------------------------------------------------------------
+Cell pin lists for MIXER_RFBIAS_RES and MIXER_RFBIAS_RES altered to match.
+Device classes MIXER_RFBIAS_RES and MIXER_RFBIAS_RES are equivalent.
+
+Circuit 1 cell MIXER_LOSWBIAS_RES is a black box; will not flatten Circuit 2
+Warning: Equate pins:  cell MIXER_LOSWBIAS_RES is a placeholder, treated as a black box.
+
+Subcircuit pins:
+Circuit 1: MIXER_LOSWBIAS_RES              |Circuit 2: MIXER_LOSWBIAS_RES              
+-------------------------------------------|-------------------------------------------
+(no matching pin)                          |mixer_lobias                               
+(no matching pin)                          |vdd                                        
+(no matching pin)                          |vss                                        
+1                                          |(no matching pin)                          
+2                                          |(no matching pin)                          
+3                                          |(no matching pin)                          
+---------------------------------------------------------------------------------------
+Cell pin lists for MIXER_LOSWBIAS_RES and MIXER_LOSWBIAS_RES altered to match.
+Device classes MIXER_LOSWBIAS_RES and MIXER_LOSWBIAS_RES are equivalent.
+
+Circuit 1 cell MIXER_LOAD_RES_HBW is a black box; will not flatten Circuit 2
+Warning: Equate pins:  cell MIXER_LOAD_RES_HBW is a placeholder, treated as a black box.
+
+Subcircuit pins:
+Circuit 1: MIXER_LOAD_RES_HBW              |Circuit 2: MIXER_LOAD_RES_HBW              
+-------------------------------------------|-------------------------------------------
+(no matching pin)                          |a                                          
+(no matching pin)                          |b                                          
+1                                          |(no matching pin)                          
+2                                          |(no matching pin)                          
+---------------------------------------------------------------------------------------
+Cell pin lists for MIXER_LOAD_RES_HBW and MIXER_LOAD_RES_HBW altered to match.
+Device classes MIXER_LOAD_RES_HBW and MIXER_LOAD_RES_HBW are equivalent.
+
+Cell pmos (0) disconnected node: drain
+Cell pmos (0) disconnected node: gate
+Cell pmos (0) disconnected node: source
+Cell pmos (0) disconnected node: bulk
+Warning: Equate pins:  cell pmos is a placeholder, treated as a black box.
+
+Subcircuit pins:
+Circuit 1: pmos                            |Circuit 2: pmos                            
+-------------------------------------------|-------------------------------------------
+(no matching pin)                          |1                                          
+(no matching pin)                          |2                                          
+(no matching pin)                          |3                                          
+(no matching pin)                          |4                                          
+drain                                      |(no matching pin)                          
+gate                                       |(no matching pin)                          
+source                                     |(no matching pin)                          
+bulk                                       |(no matching pin)                          
+---------------------------------------------------------------------------------------
+Cell pin lists are equivalent.
+Device classes pmos and pmos are equivalent.
+
+Cell nmos (0) disconnected node: drain
+Cell nmos (0) disconnected node: gate
+Cell nmos (0) disconnected node: source
+Cell nmos (0) disconnected node: bulk
+Warning: Equate pins:  cell nmos is a placeholder, treated as a black box.
+
+Subcircuit pins:
+Circuit 1: nmos                            |Circuit 2: nmos                            
+-------------------------------------------|-------------------------------------------
+(no matching pin)                          |1                                          
+(no matching pin)                          |2                                          
+(no matching pin)                          |3                                          
+(no matching pin)                          |4                                          
+drain                                      |(no matching pin)                          
+gate                                       |(no matching pin)                          
+source                                     |(no matching pin)                          
+bulk                                       |(no matching pin)                          
+---------------------------------------------------------------------------------------
+Cell pin lists are equivalent.
+Device classes nmos and nmos are equivalent.
+
+Subcircuit summary:
+Circuit 1: extracted                       |Circuit 2: extracted                       
+-------------------------------------------|-------------------------------------------
+nmos (18->17)                              |nmos (18->17)                              
+pmos (8->4)                                |pmos (8->4)                                
+MIXER_RFBIAS_RES (1)                       |MIXER_RFBIAS_RES (1)                       
+MIXER_LOSWBIAS_RES (2)                     |MIXER_LOSWBIAS_RES (2)                     
+MIXER_LOAD_RES_HBW (2)                     |MIXER_LOAD_RES_HBW (2)                     
+r (10)                                     |(no matching element)                      
+vss (3)                                    |(no matching element)                      
+(no matching element)                      |mimcap (3)                                 
+(no matching element)                      |resistor (10)                              
+Number of devices: 39                      |Number of devices: 39                      
+Number of nets: 122                        |Number of nets: 122                        
+---------------------------------------------------------------------------------------
+NET mismatches: Class fragments follow (with fanout counts):
+Circuit 1: extracted                       |Circuit 2: extracted                       
+
+---------------------------------------------------------------------------------------
+Net: vss                                   |Net: vss                                   
+  nmos/(drain|source) = 22                 |  nmos/1 = 9                               
+  nmos/bulk = 13                           |  nmos/3 = 13                              
+  nmos/gate = 1                            |  nmos/4 = 13                              
+  MIXER_LOSWBIAS_RES/3 = 2                 |  mimcap/3 = 3                             
+  r/(end_a|end_b) = 8                      |  MIXER_LOSWBIAS_RES/vss = 2               
+                                           |  nmos/2 = 1                               
+                                           |  resistor/1 = 8                           
+---------------------------------------------------------------------------------------
+
+---------------------------------------------------------------------------------------
+Net: dummy_122                             |Net: dummy_122                             
+  nmos/proxy4 = 1                          |  nmos/proxybulk = 1                       
+                                           |                                           
+Net: dummy_118                             |Net: dummy_118                             
+  nmos/proxy4 = 1                          |  nmos/proxybulk = 1                       
+                                           |                                           
+Net: dummy_114                             |Net: dummy_114                             
+  nmos/proxy4 = 1                          |  nmos/proxybulk = 1                       
+                                           |                                           
+Net: dummy_110                             |Net: dummy_110                             
+  nmos/proxy4 = 1                          |  nmos/proxybulk = 1                       
+                                           |                                           
+Net: dummy_121                             |Net: dummy_121                             
+  nmos/proxy3 = 1                          |  nmos/proxysource = 1                     
+                                           |                                           
+Net: dummy_117                             |Net: dummy_117                             
+  nmos/proxy3 = 1                          |  nmos/proxysource = 1                     
+                                           |                                           
+Net: dummy_113                             |Net: dummy_113                             
+  nmos/proxy3 = 1                          |  nmos/proxysource = 1                     
+                                           |                                           
+Net: dummy_109                             |Net: dummy_109                             
+  nmos/proxy3 = 1                          |  nmos/proxysource = 1                     
+                                           |                                           
+Net: dummy_120                             |Net: dummy_120                             
+  nmos/proxy2 = 1                          |  nmos/proxygate = 1                       
+                                           |                                           
+Net: dummy_116                             |Net: dummy_116                             
+  nmos/proxy2 = 1                          |  nmos/proxygate = 1                       
+                                           |                                           
+Net: dummy_112                             |Net: dummy_112                             
+  nmos/proxy2 = 1                          |  nmos/proxygate = 1                       
+                                           |                                           
+Net: dummy_108                             |Net: dummy_108                             
+  nmos/proxy2 = 1                          |  nmos/proxygate = 1                       
+                                           |                                           
+Net: dummy_119                             |Net: dummy_119                             
+  nmos/proxy1 = 1                          |  nmos/proxydrain = 1                      
+                                           |                                           
+Net: dummy_115                             |Net: dummy_115                             
+  nmos/proxy1 = 1                          |  nmos/proxydrain = 1                      
+                                           |                                           
+Net: dummy_111                             |Net: dummy_111                             
+  nmos/proxy1 = 1                          |  nmos/proxydrain = 1                      
+                                           |                                           
+Net: dummy_107                             |Net: dummy_107                             
+  nmos/proxy1 = 1                          |  nmos/proxydrain = 1                      
+                                           |                                           
+Net: dummy_106                             |Net: dummy_106                             
+  nmos/proxy4 = 1                          |  nmos/proxybulk = 1                       
+                                           |                                           
+Net: dummy_105                             |Net: dummy_105                             
+  nmos/proxy3 = 1                          |  nmos/proxysource = 1                     
+                                           |                                           
+Net: dummy_104                             |Net: dummy_104                             
+  nmos/proxy2 = 1                          |  nmos/proxygate = 1                       
+                                           |                                           
+Net: dummy_103                             |Net: dummy_103                             
+  nmos/proxy1 = 1                          |  nmos/proxydrain = 1                      
+                                           |                                           
+Net: dummy_102                             |Net: dummy_102                             
+  nmos/proxy4 = 1                          |  nmos/proxybulk = 1                       
+                                           |                                           
+Net: dummy_101                             |Net: dummy_101                             
+  nmos/proxy3 = 1                          |  nmos/proxysource = 1                     
+                                           |                                           
+Net: dummy_100                             |Net: dummy_100                             
+  nmos/proxy2 = 1                          |  nmos/proxygate = 1                       
+                                           |                                           
+Net: dummy_99                              |Net: dummy_99                              
+  nmos/proxy1 = 1                          |  nmos/proxydrain = 1                      
+                                           |                                           
+Net: dummy_98                              |Net: dummy_98                              
+  nmos/proxy4 = 1                          |  nmos/proxybulk = 1                       
+                                           |                                           
+Net: dummy_97                              |Net: dummy_97                              
+  nmos/proxy3 = 1                          |  nmos/proxysource = 1                     
+                                           |                                           
+Net: dummy_96                              |Net: dummy_96                              
+  nmos/proxy2 = 1                          |  nmos/proxygate = 1                       
+                                           |                                           
+Net: dummy_95                              |Net: dummy_95                              
+  nmos/proxy1 = 1                          |  nmos/proxydrain = 1                      
+                                           |                                           
+Net: dummy_94                              |Net: dummy_94                              
+  nmos/proxy4 = 1                          |  nmos/proxybulk = 1                       
+                                           |                                           
+Net: dummy_90                              |Net: dummy_90                              
+  nmos/proxy4 = 1                          |  nmos/proxybulk = 1                       
+                                           |                                           
+Net: dummy_86                              |Net: dummy_86                              
+  nmos/proxy4 = 1                          |  nmos/proxybulk = 1                       
+                                           |                                           
+Net: dummy_82                              |Net: dummy_82                              
+  nmos/proxy4 = 1                          |  nmos/proxybulk = 1                       
+                                           |                                           
+Net: dummy_78                              |Net: dummy_78                              
+  nmos/proxy4 = 1                          |  nmos/proxybulk = 1                       
+                                           |                                           
+Net: dummy_74                              |Net: dummy_74                              
+  nmos/proxy4 = 1                          |  nmos/proxybulk = 1                       
+                                           |                                           
+Net: dummy_70                              |Net: dummy_70                              
+  nmos/proxy4 = 1                          |  nmos/proxybulk = 1                       
+                                           |                                           
+Net: dummy_66                              |Net: dummy_66                              
+  nmos/proxy4 = 1                          |  nmos/proxybulk = 1                       
+                                           |                                           
+Net: dummy_93                              |Net: dummy_93                              
+  nmos/proxy3 = 1                          |  nmos/proxysource = 1                     
+                                           |                                           
+Net: dummy_89                              |Net: dummy_89                              
+  nmos/proxy3 = 1                          |  nmos/proxysource = 1                     
+                                           |                                           
+Net: dummy_85                              |Net: dummy_85                              
+  nmos/proxy3 = 1                          |  nmos/proxysource = 1                     
+                                           |                                           
+Net: dummy_81                              |Net: dummy_81                              
+  nmos/proxy3 = 1                          |  nmos/proxysource = 1                     
+                                           |                                           
+Net: dummy_77                              |Net: dummy_77                              
+  nmos/proxy3 = 1                          |  nmos/proxysource = 1                     
+                                           |                                           
+Net: dummy_73                              |Net: dummy_73                              
+  nmos/proxy3 = 1                          |  nmos/proxysource = 1                     
+                                           |                                           
+Net: dummy_69                              |Net: dummy_69                              
+  nmos/proxy3 = 1                          |  nmos/proxysource = 1                     
+                                           |                                           
+Net: dummy_65                              |Net: dummy_65                              
+  nmos/proxy3 = 1                          |  nmos/proxysource = 1                     
+                                           |                                           
+Net: dummy_92                              |Net: dummy_92                              
+  nmos/proxy2 = 1                          |  nmos/proxygate = 1                       
+                                           |                                           
+Net: dummy_88                              |Net: dummy_88                              
+  nmos/proxy2 = 1                          |  nmos/proxygate = 1                       
+                                           |                                           
+Net: dummy_84                              |Net: dummy_84                              
+  nmos/proxy2 = 1                          |  nmos/proxygate = 1                       
+                                           |                                           
+Net: dummy_80                              |Net: dummy_80                              
+  nmos/proxy2 = 1                          |  nmos/proxygate = 1                       
+                                           |                                           
+Net: dummy_76                              |Net: dummy_76                              
+  nmos/proxy2 = 1                          |  nmos/proxygate = 1                       
+                                           |                                           
+Net: dummy_72                              |Net: dummy_72                              
+  nmos/proxy2 = 1                          |  nmos/proxygate = 1                       
+                                           |                                           
+Net: dummy_68                              |Net: dummy_68                              
+  nmos/proxy2 = 1                          |  nmos/proxygate = 1                       
+                                           |                                           
+Net: dummy_64                              |Net: dummy_64                              
+  nmos/proxy2 = 1                          |  nmos/proxygate = 1                       
+                                           |                                           
+Net: dummy_91                              |Net: dummy_91                              
+  nmos/proxy1 = 1                          |  nmos/proxydrain = 1                      
+                                           |                                           
+Net: dummy_87                              |Net: dummy_87                              
+  nmos/proxy1 = 1                          |  nmos/proxydrain = 1                      
+                                           |                                           
+Net: dummy_83                              |Net: dummy_83                              
+  nmos/proxy1 = 1                          |  nmos/proxydrain = 1                      
+                                           |                                           
+Net: dummy_79                              |Net: dummy_79                              
+  nmos/proxy1 = 1                          |  nmos/proxydrain = 1                      
+                                           |                                           
+Net: dummy_75                              |Net: dummy_75                              
+  nmos/proxy1 = 1                          |  nmos/proxydrain = 1                      
+                                           |                                           
+Net: dummy_71                              |Net: dummy_71                              
+  nmos/proxy1 = 1                          |  nmos/proxydrain = 1                      
+                                           |                                           
+Net: dummy_67                              |Net: dummy_67                              
+  nmos/proxy1 = 1                          |  nmos/proxydrain = 1                      
+                                           |                                           
+Net: dummy_63                              |Net: dummy_63                              
+  nmos/proxy1 = 1                          |  nmos/proxydrain = 1                      
+                                           |                                           
+Net: dummy_62                              |Net: dummy_62                              
+  nmos/proxy4 = 1                          |  nmos/proxybulk = 1                       
+                                           |                                           
+Net: dummy_61                              |Net: dummy_61                              
+  nmos/proxy3 = 1                          |  nmos/proxysource = 1                     
+                                           |                                           
+Net: dummy_60                              |Net: dummy_60                              
+  nmos/proxy2 = 1                          |  nmos/proxygate = 1                       
+                                           |                                           
+Net: dummy_59                              |Net: dummy_59                              
+  nmos/proxy1 = 1                          |  nmos/proxydrain = 1                      
+                                           |                                           
+Net: dummy_58                              |Net: dummy_58                              
+  nmos/proxy4 = 1                          |  nmos/proxybulk = 1                       
+                                           |                                           
+Net: dummy_57                              |Net: dummy_57                              
+  nmos/proxy3 = 1                          |  nmos/proxysource = 1                     
+                                           |                                           
+Net: dummy_56                              |Net: dummy_56                              
+  nmos/proxy2 = 1                          |  nmos/proxygate = 1                       
+                                           |                                           
+Net: dummy_55                              |Net: dummy_55                              
+  nmos/proxy1 = 1                          |  nmos/proxydrain = 1                      
+                                           |                                           
+Net: dummy_46                              |Net: dummy_46                              
+  pmos/proxy4 = 1                          |  pmos/proxybulk = 1                       
+                                           |                                           
+Net: dummy_45                              |Net: dummy_45                              
+  pmos/proxy3 = 1                          |  pmos/proxysource = 1                     
+                                           |                                           
+Net: dummy_44                              |Net: dummy_44                              
+  pmos/proxy2 = 1                          |  pmos/proxygate = 1                       
+                                           |                                           
+Net: dummy_43                              |Net: dummy_43                              
+  pmos/proxy1 = 1                          |  pmos/proxydrain = 1                      
+                                           |                                           
+Net: dummy_42                              |Net: dummy_42                              
+  pmos/proxy4 = 1                          |  pmos/proxybulk = 1                       
+                                           |                                           
+Net: dummy_41                              |Net: dummy_41                              
+  pmos/proxy3 = 1                          |  pmos/proxysource = 1                     
+                                           |                                           
+Net: dummy_40                              |Net: dummy_40                              
+  pmos/proxy2 = 1                          |  pmos/proxygate = 1                       
+                                           |                                           
+Net: dummy_39                              |Net: dummy_39                              
+  pmos/proxy1 = 1                          |  pmos/proxydrain = 1                      
+                                           |                                           
+Net: dummy_28                              |Net: dummy_28                              
+  MIXER_RFBIAS_RES/proxytail_bias = 1      |  MIXER_RFBIAS_RES/proxy3 = 1              
+                                           |                                           
+Net: dummy_27                              |Net: dummy_27                              
+  MIXER_RFBIAS_RES/proxyp = 1              |  MIXER_RFBIAS_RES/proxy2 = 1              
+                                           |                                           
+Net: dummy_26                              |Net: dummy_26                              
+  MIXER_RFBIAS_RES/proxym = 1              |  MIXER_RFBIAS_RES/proxy1 = 1              
+                                           |                                           
+Net: net043<3>                             |Net: dummy_48                              
+  r/(end_a|end_b) = 1                      |  pmos/proxygate = 1                       
+                                           |                                           
+Net: net043<2>                             |Net: dummy_54                              
+  r/(end_a|end_b) = 1                      |  pmos/proxybulk = 1                       
+                                           |                                           
+Net: net043<1>                             |Net: dummy_50                              
+  r/(end_a|end_b) = 1                      |  pmos/proxybulk = 1                       
+                                           |                                           
+Net: net043<0>                             |Net: dummy_49                              
+  r/(end_a|end_b) = 1                      |  pmos/proxysource = 1                     
+                                           |                                           
+Net: net040<3>                             |Net: dummy_53                              
+  r/(end_a|end_b) = 1                      |  pmos/proxysource = 1                     
+                                           |                                           
+Net: net040<2>                             |Net: dummy_52                              
+  r/(end_a|end_b) = 1                      |  pmos/proxygate = 1                       
+                                           |                                           
+Net: net040<1>                             |Net: dummy_51                              
+  r/(end_a|end_b) = 1                      |  pmos/proxydrain = 1                      
+                                           |                                           
+Net: net040<0>                             |Net: dummy_47                              
+  r/(end_a|end_b) = 1                      |  pmos/proxydrain = 1                      
+                                           |                                           
+Net: rfp                                   |Net: rfp                                   
+  vss/top = 1                              |  mimcap/1 = 1                             
+                                           |                                           
+(no matching net)                          |Net: net043_3_                             
+                                           |  resistor/2 = 1                           
+                                           |                                           
+(no matching net)                          |Net: net043_2_                             
+                                           |  resistor/2 = 1                           
+                                           |                                           
+(no matching net)                          |Net: net043_1_                             
+                                           |  resistor/2 = 1                           
+                                           |                                           
+(no matching net)                          |Net: net043_0_                             
+                                           |  resistor/2 = 1                           
+                                           |                                           
+(no matching net)                          |Net: net040_3_                             
+                                           |  resistor/2 = 1                           
+                                           |                                           
+(no matching net)                          |Net: net040_2_                             
+                                           |  resistor/2 = 1                           
+                                           |                                           
+(no matching net)                          |Net: net040_1_                             
+                                           |  resistor/2 = 1                           
+                                           |                                           
+(no matching net)                          |Net: net040_0_                             
+                                           |  resistor/2 = 1                           
+                                           |                                           
+(no matching net)                          |Net: outp                                  
+                                           |  resistor/2 = 1                           
+                                           |                                           
+(no matching net)                          |Net: outm                                  
+                                           |  resistor/1 = 1                           
+---------------------------------------------------------------------------------------
+
+---------------------------------------------------------------------------------------
+Net: vdd                                   |Net: vdd                                   
+  pmos/(drain|source) = 5                  |  pmos/3 = 4                               
+  pmos/gate = 1                            |  pmos/4 = 4                               
+  pmos/bulk = 4                            |  pmos/1 = 1                               
+  MIXER_LOSWBIAS_RES/2 = 2                 |  pmos/2 = 1                               
+  MIXER_LOAD_RES_HBW/2 = 2                 |  MIXER_LOSWBIAS_RES/vdd = 2               
+                                           |  MIXER_LOAD_RES_HBW/b = 2                 
+---------------------------------------------------------------------------------------
+
+---------------------------------------------------------------------------------------
+Net: mixer_tail_iin                        |Net: mixer_tail_iin                        
+  nmos/gate = 10                           |  nmos/2 = 10                              
+  nmos/(drain|source) = 1                  |  nmos/1 = 1                               
+  MIXER_RFBIAS_RES/3 = 1                   |  MIXER_RFBIAS_RES/tail_bias = 1           
+---------------------------------------------------------------------------------------
+
+---------------------------------------------------------------------------------------
+Net: tailp                                 |Net: tailp                                 
+  nmos/gate = 1                            |  nmos/2 = 1                               
+  MIXER_RFBIAS_RES/2 = 1                   |  mimcap/2 = 1                             
+  vss/bottom = 1                           |  MIXER_RFBIAS_RES/p = 1                   
+---------------------------------------------------------------------------------------
+
+---------------------------------------------------------------------------------------
+Net: tailm                                 |Net: net1                                  
+  nmos/gate = 1                            |  MIXER_RFBIAS_RES/m = 1                   
+  MIXER_RFBIAS_RES/1 = 1                   |  nmos/2 = 1                               
+---------------------------------------------------------------------------------------
+
+---------------------------------------------------------------------------------------
+Net: pbias                                 |Net: pbias                                 
+  nmos/(drain|source) = 1                  |  pmos/1 = 1                               
+  pmos/(drain|source) = 1                  |  pmos/2 = 3                               
+  pmos/gate = 3                            |  nmos/1 = 1                               
+                                           |                                           
+Net: net039                                |Net: net039                                
+  nmos/(drain|source) = 3                  |  nmos/3 = 2                               
+  nmos/bulk = 2                            |  nmos/4 = 2                               
+                                           |  nmos/1 = 1                               
+                                           |                                           
+Net: net051                                |Net: net051                                
+  nmos/(drain|source) = 3                  |  nmos/3 = 2                               
+  nmos/bulk = 2                            |  nmos/4 = 2                               
+                                           |  nmos/1 = 1                               
+                                           |                                           
+(no matching net)                          |Net: ifm                                   
+                                           |  resistor/2 = 1                           
+                                           |  pmos/1 = 1                               
+                                           |  nmos/1 = 2                               
+                                           |  MIXER_LOAD_RES_HBW/a = 1                 
+                                           |                                           
+(no matching net)                          |Net: ifp                                   
+                                           |  pmos/1 = 1                               
+                                           |  resistor/1 = 1                           
+                                           |  nmos/1 = 2                               
+                                           |  MIXER_LOAD_RES_HBW/a = 1                 
+---------------------------------------------------------------------------------------
+DEVICE mismatches: Class fragments follow (with node fanout counts):
+Circuit 1: extracted                       |Circuit 2: extracted                       
+
+---------------------------------------------------------------------------------------
+Instance: r:xr1<1>                         |Instance: mimcap:c7                        
+  (end_a,end_b) = (46,1)                   |  1 = 1                                    
+                                           |  2 = 3                                    
+                                           |  3 = 49                                   
+                                           |                                           
+Instance: r:xr1<2>                         |Instance: resistor:r0                      
+  (end_a,end_b) = (46,1)                   |  1 = 1                                    
+                                           |  2 = 5                                    
+                                           |                                           
+Instance: r:xr1<3>                         |Instance: resistor:r2                      
+  (end_a,end_b) = (46,1)                   |  1 = 5                                    
+                                           |  2 = 1                                    
+                                           |                                           
+Instance: r:xr1<4>                         |Instance: resistor:r1_1_                   
+  (end_a,end_b) = (46,1)                   |  1 = 49                                   
+                                           |  2 = 1                                    
+                                           |                                           
+Instance: r:xr5<1>                         |Instance: resistor:r1_2_                   
+  (end_a,end_b) = (46,1)                   |  1 = 49                                   
+                                           |  2 = 1                                    
+                                           |                                           
+Instance: r:xr5<2>                         |Instance: resistor:r1_3_                   
+  (end_a,end_b) = (46,1)                   |  1 = 49                                   
+                                           |  2 = 1                                    
+                                           |                                           
+Instance: r:xr5<3>                         |Instance: resistor:r1_4_                   
+  (end_a,end_b) = (46,1)                   |  1 = 49                                   
+                                           |  2 = 1                                    
+                                           |                                           
+Instance: r:xr5<4>                         |Instance: resistor:r5_1_                   
+  (end_a,end_b) = (46,1)                   |  1 = 49                                   
+                                           |  2 = 1                                    
+                                           |                                           
+Instance: vss:xc7                          |Instance: resistor:r5_2_                   
+  top = 1                                  |  1 = 49                                   
+  bottom = 3                               |  2 = 1                                    
+                                           |                                           
+(no matching instance)                     |Instance: resistor:r5_3_                   
+                                           |  1 = 49                                   
+                                           |  2 = 1                                    
+                                           |                                           
+(no matching instance)                     |Instance: resistor:r5_4_                   
+                                           |  1 = 49                                   
+                                           |  2 = 1                                    
+---------------------------------------------------------------------------------------
+
+---------------------------------------------------------------------------------------
+Instance: MIXER_RFBIAS_RES:i29             |Instance: MIXER_RFBIAS_RES:i29             
+  1 = 2                                    |  proxy1 = 1                               
+  2 = 3                                    |  proxy2 = 1                               
+  3 = 12                                   |  proxy3 = 1                               
+  proxym = 1                               |  m = 2                                    
+  proxyp = 1                               |  p = 3                                    
+  proxytail_bias = 1                       |  tail_bias = 12                           
+---------------------------------------------------------------------------------------
+
+---------------------------------------------------------------------------------------
+Instance: pmos:xm16                        |Instance: pmos:m24                         
+  (drain,source) = (14,5)                  |  proxydrain = 1                           
+  gate = 5                                 |  proxygate = 1                            
+  bulk = 14                                |  proxysource = 1                          
+  proxy1 = 1                               |  proxybulk = 1                            
+  proxy2 = 1                               |  1 = 5                                    
+  proxy3 = 1                               |  2 = 5                                    
+  proxy4 = 1                               |  3 = 14                                   
+                                           |  4 = 14                                   
+                                           |                                           
+Instance: pmos:xm29                        |Instance: pmos:m23                         
+  (drain,source) = (14,14)                 |  proxydrain = 1                           
+  gate = 14                                |  proxygate = 1                            
+  bulk = 14                                |  proxysource = 1                          
+  proxy1 = 1                               |  proxybulk = 1                            
+  proxy2 = 1                               |  1 = 5                                    
+  proxy3 = 1                               |  2 = 5                                    
+  proxy4 = 1                               |  3 = 14                                   
+                                           |  4 = 14                                   
+                                           |                                           
+(no matching instance)                     |Instance: pmos:m16                         
+                                           |  proxydrain = 1                           
+                                           |  proxygate = 1                            
+                                           |  proxysource = 1                          
+                                           |  proxybulk = 1                            
+                                           |  1 = 5                                    
+                                           |  2 = 5                                    
+                                           |  3 = 14                                   
+                                           |  4 = 14                                   
+                                           |                                           
+(no matching instance)                     |Instance: pmos:m29                         
+                                           |  proxydrain = 1                           
+                                           |  proxygate = 1                            
+                                           |  proxysource = 1                          
+                                           |  proxybulk = 1                            
+                                           |  1 = 14                                   
+                                           |  2 = 14                                   
+                                           |  3 = 14                                   
+                                           |  4 = 14                                   
+---------------------------------------------------------------------------------------
+
+---------------------------------------------------------------------------------------
+Instance: nmos:xm11                        |Instance: nmos:m35                         
+  (drain,source) = (5,5)                   |  proxydrain = 1                           
+  gate = 4                                 |  proxygate = 1                            
+  bulk = 5                                 |  proxysource = 1                          
+  proxy1 = 1                               |  proxybulk = 1                            
+  proxy2 = 1                               |  1 = 5                                    
+  proxy3 = 1                               |  2 = 2                                    
+  proxy4 = 1                               |  3 = 49                                   
+                                           |  4 = 49                                   
+                                           |                                           
+Instance: nmos:xm12                        |Instance: nmos:m34                         
+  (drain,source) = (5,5)                   |  proxydrain = 1                           
+  gate = 4                                 |  proxygate = 1                            
+  bulk = 5                                 |  proxysource = 1                          
+  proxy1 = 1                               |  proxybulk = 1                            
+  proxy2 = 1                               |  1 = 5                                    
+  proxy3 = 1                               |  2 = 3                                    
+  proxy4 = 1                               |  3 = 49                                   
+                                           |  4 = 49                                   
+                                           |                                           
+Instance: nmos:xm13                        |Instance: nmos:m13                         
+  (drain,source) = (5,5)                   |  proxydrain = 1                           
+  gate = 4                                 |  proxygate = 1                            
+  bulk = 5                                 |  proxysource = 1                          
+  proxy1 = 1                               |  proxybulk = 1                            
+  proxy2 = 1                               |  1 = 5                                    
+  proxy3 = 1                               |  2 = 4                                    
+  proxy4 = 1                               |  3 = 5                                    
+                                           |  4 = 5                                    
+                                           |                                           
+Instance: nmos:xm7                         |Instance: nmos:m12                         
+  (drain,source) = (5,5)                   |  proxydrain = 1                           
+  gate = 4                                 |  proxygate = 1                            
+  bulk = 5                                 |  proxysource = 1                          
+  proxy1 = 1                               |  proxybulk = 1                            
+  proxy2 = 1                               |  1 = 5                                    
+  proxy3 = 1                               |  2 = 4                                    
+  proxy4 = 1                               |  3 = 5                                    
+                                           |  4 = 5                                    
+                                           |                                           
+Instance: nmos:xm39                        |Instance: nmos:m11                         
+  (drain,source) = (46,5)                  |  proxydrain = 1                           
+  gate = 12                                |  proxygate = 1                            
+  bulk = 46                                |  proxysource = 1                          
+  proxy1 = 1                               |  proxybulk = 1                            
+  proxy2 = 1                               |  1 = 5                                    
+  proxy3 = 1                               |  2 = 4                                    
+  proxy4 = 1                               |  3 = 5                                    
+                                           |  4 = 5                                    
+                                           |                                           
+Instance: nmos:xm38                        |Instance: nmos:m7                          
+  (drain,source) = (46,12)                 |  proxydrain = 1                           
+  gate = 12                                |  proxygate = 1                            
+  bulk = 46                                |  proxysource = 1                          
+  proxy1 = 1                               |  proxybulk = 1                            
+  proxy2 = 1                               |  1 = 5                                    
+  proxy3 = 1                               |  2 = 4                                    
+  proxy4 = 1                               |  3 = 5                                    
+                                           |  4 = 5                                    
+                                           |                                           
+Instance: nmos:xm43                        |Instance: nmos:m43                         
+  (drain,source) = (46,46)                 |  proxydrain = 1                           
+  gate = 46                                |  proxygate = 1                            
+  bulk = 46                                |  proxysource = 1                          
+  proxy1 = 1                               |  proxybulk = 1                            
+  proxy2 = 1                               |  1 = 49                                   
+  proxy3 = 1                               |  2 = 49                                   
+  proxy4 = 1                               |  3 = 49                                   
+                                           |  4 = 49                                   
+                                           |                                           
+Instance: nmos:xm44<8>                     |Instance: nmos:m44_5_                      
+  (drain,source) = (46,46)                 |  proxydrain = 1                           
+  gate = 12                                |  proxygate = 1                            
+  bulk = 46                                |  proxysource = 1                          
+  proxy1 = 1                               |  proxybulk = 1                            
+  proxy2 = 1                               |  1 = 49                                   
+  proxy3 = 1                               |  2 = 12                                   
+  proxy4 = 1                               |  3 = 49                                   
+                                           |  4 = 49                                   
+                                           |                                           
+Instance: nmos:xm44<7>                     |Instance: nmos:m44_8_                      
+  (drain,source) = (46,46)                 |  proxydrain = 1                           
+  gate = 12                                |  proxygate = 1                            
+  bulk = 46                                |  proxysource = 1                          
+  proxy1 = 1                               |  proxybulk = 1                            
+  proxy2 = 1                               |  1 = 49                                   
+  proxy3 = 1                               |  2 = 12                                   
+  proxy4 = 1                               |  3 = 49                                   
+                                           |  4 = 49                                   
+                                           |                                           
+Instance: nmos:xm44<6>                     |Instance: nmos:m44_7_                      
+  (drain,source) = (46,46)                 |  proxydrain = 1                           
+  gate = 12                                |  proxygate = 1                            
+  bulk = 46                                |  proxysource = 1                          
+  proxy1 = 1                               |  proxybulk = 1                            
+  proxy2 = 1                               |  1 = 49                                   
+  proxy3 = 1                               |  2 = 12                                   
+  proxy4 = 1                               |  3 = 49                                   
+                                           |  4 = 49                                   
+                                           |                                           
+Instance: nmos:xm44<5>                     |Instance: nmos:m44_6_                      
+  (drain,source) = (46,46)                 |  proxydrain = 1                           
+  gate = 12                                |  proxygate = 1                            
+  bulk = 46                                |  proxysource = 1                          
+  proxy1 = 1                               |  proxybulk = 1                            
+  proxy2 = 1                               |  1 = 49                                   
+  proxy3 = 1                               |  2 = 12                                   
+  proxy4 = 1                               |  3 = 49                                   
+                                           |  4 = 49                                   
+                                           |                                           
+Instance: nmos:xm44<4>                     |Instance: nmos:m44_4_                      
+  (drain,source) = (46,46)                 |  proxydrain = 1                           
+  gate = 12                                |  proxygate = 1                            
+  bulk = 46                                |  proxysource = 1                          
+  proxy1 = 1                               |  proxybulk = 1                            
+  proxy2 = 1                               |  1 = 49                                   
+  proxy3 = 1                               |  2 = 12                                   
+  proxy4 = 1                               |  3 = 49                                   
+                                           |  4 = 49                                   
+                                           |                                           
+Instance: nmos:xm44<3>                     |Instance: nmos:m44_3_                      
+  (drain,source) = (46,46)                 |  proxydrain = 1                           
+  gate = 12                                |  proxygate = 1                            
+  bulk = 46                                |  proxysource = 1                          
+  proxy1 = 1                               |  proxybulk = 1                            
+  proxy2 = 1                               |  1 = 49                                   
+  proxy3 = 1                               |  2 = 12                                   
+  proxy4 = 1                               |  3 = 49                                   
+                                           |  4 = 49                                   
+                                           |                                           
+Instance: nmos:xm44<2>                     |Instance: nmos:m44_2_                      
+  (drain,source) = (46,46)                 |  proxydrain = 1                           
+  gate = 12                                |  proxygate = 1                            
+  bulk = 46                                |  proxysource = 1                          
+  proxy1 = 1                               |  proxybulk = 1                            
+  proxy2 = 1                               |  1 = 49                                   
+  proxy3 = 1                               |  2 = 12                                   
+  proxy4 = 1                               |  3 = 49                                   
+                                           |  4 = 49                                   
+                                           |                                           
+Instance: nmos:xm44<1>                     |Instance: nmos:m44_1_                      
+  (drain,source) = (46,46)                 |  proxydrain = 1                           
+  gate = 12                                |  proxygate = 1                            
+  bulk = 46                                |  proxysource = 1                          
+  proxy1 = 1                               |  proxybulk = 1                            
+  proxy2 = 1                               |  1 = 49                                   
+  proxy3 = 1                               |  2 = 12                                   
+  proxy4 = 1                               |  3 = 49                                   
+                                           |  4 = 49                                   
+                                           |                                           
+Instance: nmos:xm34                        |Instance: nmos:m38                         
+  (drain,source) = (46,5)                  |  proxydrain = 1                           
+  gate = 3                                 |  proxygate = 1                            
+  bulk = 46                                |  proxysource = 1                          
+  proxy1 = 1                               |  proxybulk = 1                            
+  proxy2 = 1                               |  1 = 12                                   
+  proxy3 = 1                               |  2 = 12                                   
+  proxy4 = 1                               |  3 = 49                                   
+                                           |  4 = 49                                   
+                                           |                                           
+Instance: nmos:xm35                        |Instance: nmos:m39                         
+  (drain,source) = (46,5)                  |  proxydrain = 1                           
+  gate = 2                                 |  proxygate = 1                            
+  bulk = 46                                |  proxysource = 1                          
+  proxy1 = 1                               |  proxybulk = 1                            
+  proxy2 = 1                               |  1 = 5                                    
+  proxy3 = 1                               |  2 = 12                                   
+  proxy4 = 1                               |  3 = 49                                   
+                                           |  4 = 49                                   
+---------------------------------------------------------------------------------------
+Netlists do not match.
+
+Subcircuit pins:
+Circuit 1: extracted                       |Circuit 2: extracted                       
+-------------------------------------------|-------------------------------------------
+vss                                        |vss                                        
+rfp                                        |rfp                                        
+Cell pin lists are equivalent.
+Device classes extracted and extracted are equivalent.
+
+Final result: Netlists do not match.

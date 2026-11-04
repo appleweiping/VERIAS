@@ -1,0 +1,59 @@
+$ /root/n2s_venv/bin/python -I /home/user/Netlist2Schematic/scripts/nsx_tools/netlist.py --lists /tmp/claude-0/r7/nsx_test_after/lists --tree /tmp/claude-0/r7/nsx_test_after/tree --out /tmp/claude-0/r7/nsx_test_after/netlists --pdk-root /tmp/claude-0/r7/nsx_test_after/pdk --xschem /root/eda/envs/eda/bin/xschem --xschem-share /root/eda/envs/eda/share/xschem --jobs 1 --timeout 180 --only c_eb77edfe9191 c_47e661beb675 c_055d009cee01 c_a36c3164c9df c_de85829562a7 c_9bf309495a71 c_36e02c35cc48 c_5685a425ebe4 c_c078c83bf9f4 c_3699f7bafebd c_59777bbdab4e c_a38da5c2fa39 c_d40297ffef34 c_a1382b33d70d c_e3023d9d7ac7 c_12230a75d461 c_5da0984b1f6f c_72b490a38452 c_30f9107d3caf c_e2f79f8eee41 c_7072a47e4098 c_a24faa9187ac c_fbde71095911 c_9167c4c8cfe8 c_a55f6cb6e93d c_cf299c67a24b c_77e326dfdf78 c_14396d52efcf c_0c9e3ed9b1de c_3d980b773ea3 c_38cb3f49a61c c_435b7018b84e c_26498ef99034 c_00d9dfa3546b c_8a1680e15f5f c_9acb77dd685f c_db98f2f90041 c_f12e3b7f4b71 c_a277ddafe7e2 c_b8d9eda9d49f c_d80fc53783de c_0414b71c268e c_39862f957bc0 c_127fc646988a c_f769a64a5555 c_73028b352a28 c_427af0cb2c60 c_337a95e4165d
+cells: 48  wall: 4.0s
+   ('dev', 'sg13g2', 'ok') 16
+   ('dev', 'sky130', 'ok') 32
+failure reasons:
+ 
+sim: byte-identical to the locked stage-2 netlist 0/48; identical after replacing the local tree/PDK paths by the stage-2 server paths 0/48
+lvs: byte-identical to the locked stage-2 netlist 0/48; identical after replacing the local tree/PDK paths by the stage-2 server paths 0/48
+  c_eb77edfe9191: ok sim DIFF (bytes 2555 vs locked None; local-path lines [1]) lvs DIFF
+  c_47e661beb675: ok sim DIFF (bytes 6333 vs locked None; local-path lines [1, 30, 31, 59, 60]) lvs DIFF
+  c_055d009cee01: ok sim DIFF (bytes 4598 vs locked None; local-path lines [1]) lvs DIFF
+  c_a36c3164c9df: ok sim DIFF (bytes 7432 vs locked None; local-path lines [1, 34, 35, 84, 85]) lvs DIFF
+  c_de85829562a7: ok sim DIFF (bytes 739 vs locked None; local-path lines [1]) lvs DIFF
+  c_9bf309495a71: ok sim DIFF (bytes 524 vs locked None; local-path lines [1]) lvs DIFF
+  c_36e02c35cc48: ok sim DIFF (bytes 3069 vs locked None; local-path lines [1]) lvs DIFF
+  c_5685a425ebe4: ok sim DIFF (bytes 1916 vs locked None; local-path lines [1]) lvs DIFF
+  c_c078c83bf9f4: ok sim DIFF (bytes 4593 vs locked None; local-path lines [1, 56, 57, 69, 70, 84, 85]) lvs DIFF
+  c_3699f7bafebd: ok sim DIFF (bytes 9321 vs locked None; local-path lines [1, 68, 69, 87, 88]) lvs DIFF
+  c_59777bbdab4e: ok sim DIFF (bytes 1437 vs locked None; local-path lines [1]) lvs DIFF
+  c_a38da5c2fa39: ok sim DIFF (bytes 2314 vs locked None; local-path lines [1]) lvs DIFF
+  c_d40297ffef34: ok sim DIFF (bytes 2334 vs locked None; local-path lines [1]) lvs DIFF
+  c_a1382b33d70d: ok sim DIFF (bytes 5088 vs locked None; local-path lines [1, 20, 21, 40, 41, 59, 60, 79, 80]) lvs DIFF
+  c_e3023d9d7ac7: ok sim DIFF (bytes 6369 vs locked None; local-path lines [1]) lvs DIFF
+  c_12230a75d461: ok sim DIFF (bytes 3220 vs locked None; local-path lines [1]) lvs DIFF
+  c_5da0984b1f6f: ok sim DIFF (bytes 7450 vs locked None; local-path lines [1]) lvs DIFF
+  c_72b490a38452: ok sim DIFF (bytes 3480 vs locked None; local-path lines [1, 34, 35]) lvs DIFF
+  c_30f9107d3caf: ok sim DIFF (bytes 6278 vs locked None; local-path lines [1]) lvs DIFF
+  c_e2f79f8eee41: ok sim DIFF (bytes 3666 vs locked None; local-path lines [1]) lvs DIFF
+  c_7072a47e4098: ok sim DIFF (bytes 5707 vs locked None; local-path lines [1]) lvs DIFF
+  c_a24faa9187ac: ok sim DIFF (bytes 5745 vs locked None; local-path lines [1]) lvs DIFF
+  c_fbde71095911: ok sim DIFF (bytes 3374 vs locked None; local-path lines [1]) lvs DIFF
+  c_9167c4c8cfe8: ok sim DIFF (bytes 6355 vs locked None; local-path lines [1]) lvs DIFF
+  c_a55f6cb6e93d: ok sim DIFF (bytes 914 vs locked None; local-path lines [1]) lvs DIFF
+  c_cf299c67a24b: ok sim DIFF (bytes 2114 vs locked None; local-path lines [1, 17, 18, 32, 33]) lvs DIFF
+  c_77e326dfdf78: ok sim DIFF (bytes 1099 vs locked None; local-path lines [1]) lvs DIFF
+  c_14396d52efcf: ok sim DIFF (bytes 1916 vs locked None; local-path lines [1]) lvs DIFF
+  c_0c9e3ed9b1de: ok sim DIFF (bytes 1927 vs locked None; local-path lines [1]) lvs DIFF
+  c_3d980b773ea3: ok sim DIFF (bytes 2626 vs locked None; local-path lines [1]) lvs DIFF
+  c_4274e02010c4: tcl_hook
+  c_38cb3f49a61c: ok sim DIFF (bytes 1895 vs locked None; local-path lines [1]) lvs DIFF
+  c_01f5b7f8b8af: tcl_hook
+  c_435b7018b84e: ok sim DIFF (bytes 716 vs locked None; local-path lines [1]) lvs DIFF
+  c_26498ef99034: ok sim DIFF (bytes 7475 vs locked None; local-path lines [1]) lvs DIFF
+  c_00d9dfa3546b: ok sim DIFF (bytes 10272 vs locked None; local-path lines [1]) lvs DIFF
+  c_8a1680e15f5f: ok sim DIFF (bytes 546 vs locked None; local-path lines [1]) lvs DIFF
+  c_9acb77dd685f: ok sim DIFF (bytes 2403 vs locked None; local-path lines [1]) lvs DIFF
+  c_78541b2770e9: tcl_hook
+  c_db98f2f90041: ok sim DIFF (bytes 1124 vs locked None; local-path lines [1]) lvs DIFF
+  c_f12e3b7f4b71: ok sim DIFF (bytes 1384 vs locked None; local-path lines [1]) lvs DIFF
+  c_a277ddafe7e2: ok sim DIFF (bytes 771 vs locked None; local-path lines [1]) lvs DIFF
+  c_b8d9eda9d49f: ok sim DIFF (bytes 903 vs locked None; local-path lines [1]) lvs DIFF
+  c_d80fc53783de: ok sim DIFF (bytes 1158 vs locked None; local-path lines [1]) lvs DIFF
+  c_0414b71c268e: ok sim DIFF (bytes 6679 vs locked None; local-path lines [1]) lvs DIFF
+  c_39862f957bc0: ok sim DIFF (bytes 3070 vs locked None; local-path lines [1]) lvs DIFF
+  c_127fc646988a: ok sim DIFF (bytes 2543 vs locked None; local-path lines [1]) lvs DIFF
+  c_f769a64a5555: ok sim DIFF (bytes 2367 vs locked None; local-path lines [1]) lvs DIFF
+  c_73028b352a28: ok sim DIFF (bytes 2950 vs locked None; local-path lines [1]) lvs DIFF
+  c_427af0cb2c60: ok sim DIFF (bytes 5238 vs locked None; local-path lines [1]) lvs DIFF
+  c_337a95e4165d: ok sim DIFF (bytes 5703 vs locked None; local-path lines [1]) lvs DIFF

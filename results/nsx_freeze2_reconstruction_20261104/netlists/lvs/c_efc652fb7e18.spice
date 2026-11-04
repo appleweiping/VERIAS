@@ -1,0 +1,22 @@
+** sch_path: /workspace/n2s-cloud/continuation/nsx-freeze2-recovery-01/tree/efabless__sky130_ak_ip__cmos_vref/xschem/sbvfcm.sch
+.subckt sbvfcm vdd pbias nbias vx vss
+*.PININFO vss:B vdd:B vx:B pbias:B nbias:B
+XM3 net1 vbias_st vx vss sky130_fd_pr__nfet_01v8 L=2 W=100 nf=8 m=1
+XM4 net2 vbias_st vss vss sky130_fd_pr__nfet_01v8 L=2 W=5 nf=1 m=1
+XM5 pbias nbias net1 vss sky130_fd_pr__nfet_01v8 L=10 W=10 nf=1 m=1
+XM6 vbias_st nbias net2 vss sky130_fd_pr__nfet_01v8 L=10 W=10 nf=1 m=1
+XM7 pbias pbias net6 vdd sky130_fd_pr__pfet_01v8 L=10 W=5 nf=1 m=1
+XM8 vbias_st pbias net7 vdd sky130_fd_pr__pfet_01v8 L=10 W=5 nf=1 m=1
+XM10 net4 net3 vss vss sky130_fd_pr__nfet_01v8 L=10 W=5 nf=1 m=1
+XM11 net3 vbias_st vss vss sky130_fd_pr__nfet_01v8 L=5 W=10 nf=1 m=1
+XC1 net5 net3 sky130_fd_pr__cap_mim_m3_1 W=5 L=5 MF=2 m=2
+Vm_st1 pbias net4 0
+.save i(vm_st1)
+Vm_st2 vdd net5 0
+.save i(vm_st2)
+Vm_b1 vdd net6 0
+.save i(vm_b1)
+Vm_b2 vdd net7 0
+.save i(vm_b2)
+.ends
+.end

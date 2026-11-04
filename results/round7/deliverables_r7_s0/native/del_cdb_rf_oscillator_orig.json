@@ -1,0 +1,211 @@
+[
+  {
+   "pins": [
+      [
+        "1",
+        "2",
+        "3"
+      ], [
+        "1",
+        "2",
+        "3"
+      ]
+   ]
+  },
+  {
+   "pins": [
+      [
+        "1",
+        "2",
+        "3"
+      ], [
+        "1",
+        "2",
+        "3"
+      ]
+   ]
+  },
+  {
+   "pins": [
+      [
+        "1",
+        "2",
+        "3",
+        "4"
+      ], [
+        "1",
+        "2",
+        "3",
+        "4"
+      ]
+   ]
+  },
+  {
+   "name": [
+      "res_24K",
+      "res_24K"
+   ],
+   "devices": [
+       [
+         ["resistor", 4 ]
+       ], [
+         ["resistor", 4 ]
+       ]
+   ],
+   "nets": [
+    6,
+    6
+   ],
+   "badnets": [
+   ],
+   "badelements": [
+   ],
+   "pins": [
+      [
+        "vss",
+        "t1",
+        "t2"
+      ], [
+        "vss",
+        "t1",
+        "t2"
+      ]
+   ]
+  },
+  {
+   "pins": [
+      [
+        "1",
+        "2",
+        "3"
+      ], [
+        "1",
+        "2",
+        "3"
+      ]
+   ]
+  },
+  {
+   "name": [
+      "capbank_gp_lowC_noLSB_9u_2BITS",
+      "capbank_gp_lowC_noLSB_9u_2BITS"
+   ],
+   "devices": [
+       [
+         ["mimcap", 4],
+         ["nmos", 18],
+         ["pmos", 16],
+         ["res_24K", 4 ]
+       ], [
+         ["mimcap", 4 ],
+         ["nmos", 18 ],
+         ["pmos", 16 ],
+         ["res_24K", 4 ]
+       ]
+   ],
+   "nets": [
+    28,
+    28
+   ],
+   "badnets": [
+   ],
+   "badelements": [
+   ],
+   "pins": [
+      [
+        "vdd",
+        "b<3>",
+        "b<2>",
+        "b<1>",
+        "b<0>",
+        "vss",
+        "left",
+        "right"
+      ], [
+        "vdd",
+        "b<3>",
+        "b<2>",
+        "b<1>",
+        "b<0>",
+        "vss",
+        "left",
+        "right"
+      ]
+   ]
+  },
+  {
+   "pins": [
+      [
+        "1",
+        "2",
+        "3",
+        "4"
+      ], [
+        "1",
+        "2",
+        "3",
+        "4"
+      ]
+   ]
+  },
+  {
+   "name": [
+      "ILO_10G_2BITS",
+      "extracted"
+   ],
+   "devices": [
+       [
+         ["moscap_rf_nw", 2],
+         ["nmos", 6],
+         ["capbank_gp_lowC_noLSB_9u_2BITS", 1],
+         ["ind", 1],
+         ["mimcap", 2],
+         ["resistor", 6 ]
+       ], [
+         ["moscap_rf_nw", 2 ],
+         ["nmos", 6 ],
+         ["capbank_gp_lowC_noLSB_9u_2BITS", 1 ],
+         ["ind", 1 ],
+         ["mimcap", 2 ],
+         ["resistor", 6 ]
+       ]
+   ],
+   "nets": [
+    16,
+    16
+   ],
+   "badnets": [
+   ],
+   "badelements": [
+   ],
+   "pins": [
+      [
+        "vtune",
+        "vss",
+        "vddsw",
+        "outp",
+        "outm",
+        "inm",
+        "inp",
+        "vdd_vco0p5",
+        "dig_vco<3>",
+        "dig_vco<2>",
+        "dig_vco<1>",
+        "dig_vco<0>"
+      ], [
+        "vtune",
+        "vss",
+        "vddsw",
+        "outp",
+        "outm",
+        "inm",
+        "inp",
+        "vdd_vco0p5",
+        "(no matching pin)",
+        "(no matching pin)",
+        "(no matching pin)",
+        "(no matching pin)"
+      ]
+   ]
+  }
+]

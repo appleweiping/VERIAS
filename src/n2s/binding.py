@@ -58,7 +58,8 @@ CANON_GROUND = "0"
 
 # ---- the shape registry (I2 §3.2 item 1): visible conventions with registered semantics ------------------------------
 RAIL_SHAPES = {"gnd": "gnd", "vdd": "vdd", "vneg": "vneg", "body": "body", "gnd_ee": "gnd", "vdd_ee": "vdd"}
-PORT_SHAPES = {"port": None, "port_in": "in", "port_out": "out", "port_inout": "inout"}
+PORT_SHAPES = {"port": None, "port_in": "in", "port_out": "out", "port_inout": "inout",
+               "port_up": None, "port_down": None}      # round 6: a plain pin at the end of a vertical lead
 GLYPH_CLASS = {"gnd": LOW, "vneg": LOW, "vdd": HIGH}        # implied-bulk classes; a body glyph is never a candidate
 NONELECTRICAL_ROLES = frozenset({"alias", "legend", "directives", "header", "annot", "container", "wire", "dot"})
 NAME_ROLES = frozenset({"netlabel", "port", "gnd", "vdd", "vneg", "body"})
@@ -708,7 +709,7 @@ def _role_label(kind, role, oriented=False) -> str:
     if kind in MOS and role in ("d", "s"):
         return "ds"
     if kind in SWAP_2T and not oriented:
-        return "t"
+        return "t" if role in ("p", "n") else role     # round 5: a substrate / centre-tap pin is not a swappable end
     return role
 
 
@@ -775,7 +776,8 @@ def _drawn_devices(view, uf, nets, policy, dialect):
                                          detail=f"{sname} lacks pins {[r for r in order if r not in pins_d]}"))
                 cnt["pin_mismatch"] += 1
                 continue
-            pins_d = {r: pins_d[r] for r in order}
+            from .symbols import OPTIONAL_PINS        # round 5: substrate / centre-tap pins of passives
+            pins_d = {r: pins_d[r] for r in tuple(order) + tuple(x for x in OPTIONAL_PINS.get(kind, ()) if x in pins_d)}
         out.append(Device(name=devname, kind=kind, pins=pins_d, model=model, params={"inst": it.id}))
     ename = {n.id: n.name for n in nets}
     return Circuit(name="drawn", devices=out), ename, issues, cnt
@@ -1000,7 +1002,7 @@ def required_names(ref) -> tuple:
     generated nets, sorted. Rails: declared `Interface.rails` on the circuit's nets, the name classes (railspec name
     rule), and rail-like names (RAILISH) that are MOS bulks or declared ports. Rail-like declared ports are rails, not
     ports."""
-    from .netlist import PortDecl, RailDecl, is_ground_by_name, is_supply_by_name
+    from .netlist import PortDecl, RailDecl, is_ground_by_name_r3 as is_ground_by_name, is_supply_by_name
     iface = getattr(ref, "interface", None)
     classify_port = _port_classifier(ref)
     devs = _ref_devices(ref)
@@ -1279,8 +1281,8 @@ def verify_file(ref, file_or_sch, policy: VerifyPolicy | None = None) -> Verdict
     native |= {n.name for n in nets if n.name and n.textless}
     bound_names = set()                 # visible names bound to their reference net (by the correspondence when
     for n in nets:                      # sound, else by the device-pin incidence of that one net)
-        if not n.name or n.name not in ref_keys:
-            continue
+        if not n.name or n.name not in ref_keys or len(n.names) != 1:
+            continue  # conflicting visible names cannot establish a unique binding
         if sound or (dev_ok and _incidence(ref_devs, ref_keys[n.name], policy.mode, dialect, oriented)
                      == _incidence(ext.devices, n.id, policy.mode, dialect, oriented)):
             bound_names.add(n.name)
@@ -1355,7 +1357,7 @@ def verify_file(ref, file_or_sch, policy: VerifyPolicy | None = None) -> Verdict
 
 
 def _is_ground_like(n) -> bool:
-    from .netlist import is_ground_by_name
+    from .netlist import is_ground_by_name_r3 as is_ground_by_name
     return is_ground_by_name(n)
 
 

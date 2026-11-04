@@ -1,0 +1,170 @@
+{
+  "schema": "n2s.independent-scoped-review.final.v1",
+  "at": "2026-11-04T17:20:37.906580+00:00",
+  "actual_model": "gpt-6.1-sol",
+  "review_independence": "same-family",
+  "acceptance_status": "provisional",
+  "verdict": "accepted_provisionally",
+  "must_fix": [],
+  "unresolved_findings": [],
+  "resolved_findings": [
+    {
+      "id": "GND-R1",
+      "original_severity": "P2",
+      "path": "src/n2s/eda/xschem.py",
+      "title": "Unused formal GND is not restored through the actual native NameMap",
+      "status": "resolved",
+      "original_evidence": "PROBES.json and unused-GND-native/report.json; actual xschem header is .subckt unused p __n2s_node_gnd; saved drawing and ordered 2-pin fidelity pass.",
+      "closure": "REVIEW_P2_FOLLOWUP.json"
+    },
+    {
+      "id": "GND-R2",
+      "original_severity": "P2",
+      "path": "src/n2s/eda/spice_out.py",
+      "title": "Retained child-local GND escape is not reversible in a written/read deck",
+      "status": "resolved",
+      "original_evidence": "local-source.sp, local-emitted.sp, PROBES.json.local_roundtrip",
+      "closure": "REVIEW_P2_FOLLOWUP.json"
+    },
+    {
+      "id": "GND-R3",
+      "original_severity": "P1",
+      "path": "scripts/verify_align_ngspice.py",
+      "title": "Flat saved native verifier accepts a primitive body supplied entirely by code text",
+      "status": "resolved",
+      "original_evidence": "flat-code-body/bundle/separate.sch, flat-code-body/check/report.json, flat-code-body/PROBE.json",
+      "closure": "PHYSICAL_REPLAY_FINAL.json"
+    },
+    {
+      "id": "GND-R3a",
+      "original_severity": "P1",
+      "path": "src/n2s/eda/native_artifact_guard.py",
+      "status": "resolved",
+      "title": "Comment-only pin placeholders admitted detached physical devices",
+      "original_report": "REVIEW_PHYSICAL_GUARD_FOLLOWUP.json",
+      "closure": "PHYSICAL_REPLAY_FINAL.json"
+    },
+    {
+      "id": "GND-R4",
+      "original_severity": "P2",
+      "path": "src/n2s/eda/native_artifact_guard.py",
+      "status": "resolved",
+      "title": "Existing stock coupler path was rejected",
+      "original_report": "REVIEW_COUPLER_REGRESSION.json",
+      "closure": "PHYSICAL_REPLAY_FINAL.json:coupler"
+    }
+  ],
+  "reviewed_source_sha256": {
+    "src/n2s/align_inputs.py": "0789e49857b7d5588e1ace404454138d10d1c80417089c37625041d0fae8a718",
+    "scripts/verify_align_supplement.py": "d0bff6c2555dc8a7e174f6a1e4bc97fbb34db4aec3a3fa779dee420bd7c29c78",
+    "src/n2s/eda/names.py": "611030b0759f0cf0fe0f7908785fefc96271f9367f3969baa28ef778cfb3b217",
+    "src/n2s/eda/xschem.py": "af32bf3be9da29cf2d04e3b39650eeb8b45e16d27b8da9a1cd0636f68d1f91c0",
+    "src/n2s/eda/spice_out.py": "8edb4eb11f83e9a72b1a34191dfce6c5f7f9d37bd268c8683529f7006d4744f2",
+    "src/n2s/simcheck.py": "eecf192efded415bbff2f707a43cf1a2a78affa9ee4c47812385e477eb7ec875",
+    "scripts/verify_align_ngspice.py": "a5d2c7453424e0ff444bcd5d0fcc927748b9b9d1f65c0b433d7bf71072db61b3",
+    "src/n2s/eda/native_artifact_guard.py": "036ebe8f7f6fc306f8a137033c9128dba023123b8badb71ba05ad10bc56ce790",
+    "src/n2s/agent.py": "9db8a51b693446fc7435161ce4ccab76c10bbec1b947bc02f79cdff0e04a27c9",
+    "src/n2s/metrics.py": "71760d9b63d10cac2c459c01c664eb8e700436f67b84e3099b960a8f666b82c0",
+    "src/n2s/pipeline.py": "2eb2a6d09534ccc2346ceab4eada3aab1b25474e05847331490db70f0fd81901",
+    "tests/round7/test_source_ground_context.py": "af480b96204bcf0a8e863d3fc5afddc8e90b78298ed574ae7a95f983877d19b5",
+    "tests/round7/test_native_ground_context.py": "02bf4ce899ed565bc7b0ad1bca72fee21b0648693fb40f6df783cec4ae154895",
+    "tests/round7/test_legacy_api_closures.py": "6522072700d7dc1dd943dcd74e6c85bda3c96708b44b2f3a1bfbe3ee43b86f98",
+    "tests/round7/test_native_artifact_guard.py": "fa876dc303985d998e73a4ba77ed1977a439b309028d68c475db9111b8d0e5b6",
+    "tests/round7/test_flat_native_artifact_guard.py": "99335f17a243d5f6936b718008ebe8c61c080ac80e9d8b928e1a792ecde9deeb"
+  },
+  "freeze_requirement": "Acceptance binds exactly these reviewed file bytes. A later owner freeze must match these hashes; any changed reviewed source needs a scoped follow-up, not automatic acceptance.",
+  "review_scope": [
+    "original-source ground interpretation and interpretation-policy continuity",
+    "canonical GND native escaping, source-authorized numeric context and actual raw-vector comparisons",
+    "legacy agent/metrics/pipeline three bounded API closures",
+    "flat native physical inventory/code body/active pin-format checks, including existing stock reference-only coupler"
+  ],
+  "independent_checks": {
+    "pytest_runs": [
+      {
+        "xml": "/workspace/n2s-cloud/continuation/review-ground-context-api-01/focused-v2.xml",
+        "name": "pytest",
+        "errors": "0",
+        "failures": "0",
+        "skipped": "0",
+        "tests": "55",
+        "time": "9.339",
+        "timestamp": "2026-11-04T16:38:20.252774+00:00",
+        "hostname": "1906856ff9b4"
+      },
+      {
+        "xml": "/workspace/n2s-cloud/continuation/review-ground-context-api-01/defaults.xml",
+        "name": "pytest",
+        "errors": "0",
+        "failures": "0",
+        "skipped": "0",
+        "tests": "2",
+        "time": "0.799",
+        "timestamp": "2026-11-04T16:39:28.240907+00:00",
+        "hostname": "1906856ff9b4"
+      },
+      {
+        "xml": "/workspace/n2s-cloud/continuation/review-ground-context-api-01/followup-p2-v2.xml",
+        "name": "pytest",
+        "errors": "0",
+        "failures": "0",
+        "skipped": "0",
+        "tests": "14",
+        "time": "30.524",
+        "timestamp": "2026-11-04T16:50:59.179637+00:00",
+        "hostname": "1906856ff9b4"
+      },
+      {
+        "xml": "/workspace/n2s-cloud/continuation/review-ground-context-api-01/physical-tests.xml",
+        "name": "pytest",
+        "errors": "0",
+        "failures": "0",
+        "skipped": "0",
+        "tests": "71",
+        "time": "7.345",
+        "timestamp": "2026-11-04T17:17:13.500763+00:00",
+        "hostname": "1906856ff9b4"
+      }
+    ],
+    "actual_unchanged_saved_artifact_replay": "/workspace/n2s-cloud/continuation/review-ground-context-api-01/PHYSICAL_REPLAY_FINAL.json",
+    "actual_preexisting_unused_formal_native_replay": "/workspace/n2s-cloud/continuation/review-ground-context-api-01/PROBES_P2_FIXED.json",
+    "numeric_wrong_value_and_bad_map": "/workspace/n2s-cloud/continuation/review-ground-context-api-01/numeric-probes/RESULTS.json",
+    "score_parent_parity_50cases": "/workspace/n2s-cloud/continuation/review-ground-context-api-01/SCORE_PARENT_PARITY.json",
+    "supplemental_context_21roles_each": "/workspace/n2s-cloud/continuation/review-ground-context-api-01/SUPPLEMENT_CONTEXT_REPLAY.json"
+  },
+  "source_native_conclusions": [
+    "Original raw-source policy and SHA/policy-SHA checks reject stale or inconsistent prepared metadata; coarse source_dialect does not authorize ground aliasing.",
+    "Independent all55 context test retains47parsed/8blocked and confirms only clockgen26role changes; both supplementary sources independently replay21changes while device/model/params identities remain unchanged. Old evidence is superseded rather than upgraded.",
+    "Canonical GND is distinct from0 through reversible native spelling and actual noalias parsing. Numeric no_auto_gnd comes only from explicit/source context; private startup leaves original DUT cards unchanged.",
+    "Actual wrong native ground, shorted-voltage-source rc0, numeric wrong resistance and bad rename collision negatives reject.",
+    "Unused actual formal/header restoration preserves actual membership/order and rejects actual terminal deletion. Child-local GND names roundtrip with cross-scope collisions rejected.",
+    "Current flat physical audit derives inventory/arity/references from observed native captures and actual saved symbols; no expected source inventory/body supplies devices or pins. Original codebody and comment-only detached artifacts now reject and block simulation; unchanged positive still passes actual OP.",
+    "Coupler closure checks actual physical reference-only stock symbol, actual two-coil references/coefficient and real inductor inventory, without a general pinless-device waiver.",
+    "Legacy API source has no remaining scoped issue; explicit R2 dictionary and serialized byte baselines pass, and default score is identical on50cases to both historical parents."
+  ],
+  "owner_evidence_examined_not_independently_replayed_full_suites": [
+    "/workspace/n2s-cloud/continuation/source-ground-context/SOURCE_CONTEXT_FREEZE.json",
+    "/workspace/n2s-cloud/continuation/native-ground-scope-closure-01/RECEIPT.json (owner202tests; this review does not claim its rerun)",
+    "/workspace/n2s-cloud/continuation/i5-i6-triage/CLOSURE_RECEIPT.json"
+  ],
+  "limitations": [
+    "Same-family review is provisional, not cross-family acceptance.",
+    "No whole-repository, full202/207-test or current55 search rerun; independent bounded runs and actual stored-artifact replays are listed separately.",
+    "The71guard-module test run passed while an owner completed a nearby helper change; exact final helper snapshot is independently bound by subsequent four-artifact actual replay and source read, not by an unclaimed full suite rerun.",
+    "Earlier reviewer-owned pipeline ground import is outside reviewed API modifications; no whole-pipeline independent-authorship claim.",
+    "Current clock/SC hierarchy source/layout/bench hooks, full official-image pin correspondence, broad format support and foundry signoff are excluded.",
+    "Coupler native recovery does not resolve the separate preexisting drawio NotVisible(K1) issue or establish full visual acceptance."
+  ],
+  "preserved_reports": [
+    "REVIEW_INITIAL.json",
+    "REVIEW_P2_FOLLOWUP.json",
+    "REVIEW_PHYSICAL_GUARD_FOLLOWUP.json",
+    "REVIEW_COUPLER_REGRESSION.json"
+  ],
+  "preserved_failed_runs": [
+    "focused.xml: reviewer-created missing basetemp parent, not production failure",
+    "followup-p2.xml: added invalid unconnected-prefix fixture was rejected by parser before writer; corrected valid fixture subsequently passes"
+  ],
+  "source_edits_by_reviewer": false,
+  "git_mutations_by_reviewer": false
+}

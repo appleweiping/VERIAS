@@ -2,7 +2,9 @@
 
 Captured text below is the real run-01 CDB six-MOS OTA xschem output, with only
 the machine-local sch_path comment omitted. Tests never repair its pin/value
-data from source metadata. Registry interpretation does not supply model cards.
+data from source metadata. The historical default recognizes generic ALIGN
+masters; explicit callbacks define strict admission and suppress that fallback.
+Registry interpretation does not supply model cards.
 """
 from __future__ import annotations
 
@@ -39,11 +41,17 @@ def source():
                      title=False, profile="r3", registry=align_registry)
 
 
-def test_captured_actual_six_mos_matches_only_with_explicit_registry(source):
+def test_captured_actual_six_mos_respects_disabled_default_and_explicit_registry(source):
+    disabled = X.parse_xschem_netlist(CAPTURED, registry=False)
+    assert len(disabled.devices) == 6
+    assert all(d.kind == "subckt" for d in disabled.devices)
+    assert compare_pin_fidelity(source, disabled)["status"] == "failed"
+    # Claude's existing legacy generic registry includes the literal nmos/pmos
+    # masters. This default is distinct from the explicit strict callback below.
     default = X.parse_xschem_netlist(CAPTURED)
-    assert len(default.devices) == 6
-    assert all(d.kind == "subckt" for d in default.devices)
-    assert compare_pin_fidelity(source, default)["status"] == "failed"
+    assert sorted(d.kind for d in default.devices) == ["nmos"] * 4 + ["pmos"] * 2
+    assert compare_pin_fidelity(source, default)["status"] == "passed"
+    assert default.models == {}
     actual = X.parse_xschem_netlist(CAPTURED, registry=align_registry)
     assert len(actual.devices) == 6
     assert sorted(d.kind for d in actual.devices) == ["nmos"] * 4 + ["pmos"] * 2
@@ -52,11 +60,12 @@ def test_captured_actual_six_mos_matches_only_with_explicit_registry(source):
     assert actual.meta["xschem_netlist"] == CAPTURED
 
 
-def test_registry_does_not_guess_unknown_actual_master(source):
-    changed = CAPTURED.replace("vss_ota nmos m=5", "vss_ota custom_mos m=5", 1)
+@pytest.mark.parametrize("master", ["custom_mos", "nmos_unbound_vendor"])
+def test_registry_does_not_guess_unknown_actual_master(source, master):
+    changed = CAPTURED.replace("vss_ota nmos m=5", f"vss_ota {master} m=5", 1)
     actual = X.parse_xschem_netlist(changed, registry=align_registry)
     device = next(d for d in actual.devices if d.name == "xn0")
-    assert device.kind == "subckt" and device.model.text == "custom_mos"
+    assert device.kind == "subckt" and device.model.text == master
     assert compare_pin_fidelity(source, actual)["status"] == "failed"
 
 

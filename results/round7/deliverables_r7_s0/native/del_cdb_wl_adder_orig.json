@@ -1,0 +1,148 @@
+[
+  {
+   "name": [
+      "adder",
+      "extracted"
+   ],
+   "devices": [
+       [
+         ["nmos", 2],
+         ["pmos", 2],
+         ["resistor", 3],
+         ["capacitor", 2],
+         ["(no matching element)", 0],
+         ["(no matching element)", 0 ]
+       ], [
+         ["nmos", 2 ],
+         ["pmos", 2 ],
+         ["(no matching element)", 0 ],
+         ["(no matching element)", 0 ],
+         ["r", 3 ],
+         ["c", 2 ]
+       ]
+   ],
+   "nets": [
+    10,
+    10
+   ],
+   "badnets": [
+      [
+        [
+          [
+            "vin",
+            [
+              [ "capacitor", "top", 2 ]
+            ]
+          ]
+        ], [
+          [
+            "vin",
+            [
+              [ "c", "top", 2 ]
+            ]
+          ]
+        ]
+      ],
+      [
+        [
+          [
+            "vps",
+            [
+              [ "pmos", "bulk", 2 ],
+              [ "pmos", "drain|source", 1 ],
+              [ "resistor", "end_a|end_b", 1 ]
+            ]
+          ],
+          [
+            "n3",
+            [
+              [ "pmos", "gate", 2 ],
+              [ "resistor", "end_a|end_b", 1 ],
+              [ "capacitor", "bottom", 1 ]
+            ]
+          ],
+          [
+            "n1",
+            [
+              [ "nmos", "gate", 2 ],
+              [ "resistor", "end_a|end_b", 1 ],
+              [ "capacitor", "bottom", 1 ]
+            ]
+          ]
+        ], [
+          [
+            "n1",
+            [
+              [ "c", "bottom", 1 ],
+              [ "nmos", "gate", 2 ],
+              [ "r", "end_a|end_b", 1 ]
+            ]
+          ],
+          [
+            "vps",
+            [
+              [ "pmos", "drain|source", 1 ],
+              [ "pmos", "bulk", 2 ],
+              [ "r", "end_a|end_b", 1 ]
+            ]
+          ],
+          [
+            "n3",
+            [
+              [ "r", "end_a|end_b", 1 ],
+              [ "pmos", "gate", 2 ],
+              [ "c", "bottom", 1 ]
+            ]
+          ]
+        ]
+      ],
+      [
+        [
+          [
+            "vout",
+            [
+              [ "nmos", "drain|source", 1 ],
+              [ "pmos", "drain|source", 1 ],
+              [ "resistor", "end_a|end_b", 1 ]
+            ]
+          ]
+        ], [
+          [
+            "vout",
+            [
+              [ "r", "end_a|end_b", 1 ],
+              [ "pmos", "drain|source", 1 ],
+              [ "nmos", "drain|source", 1 ]
+            ]
+          ]
+        ]
+      ]
+   ],
+   "badelements": [
+      [
+        [
+          [
+            "resistor:2",
+            [
+              [ "end_a", 4 ]
+            ]
+          ]
+        ], [
+          [
+            "r:2",
+            [
+              [ "end_a", 4 ]
+            ]
+          ]
+        ]
+      ]
+   ],
+   "pins": [
+      [
+        ""
+      ], [
+        ""
+      ]
+   ]
+  }
+]

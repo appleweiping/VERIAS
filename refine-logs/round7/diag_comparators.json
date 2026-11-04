@@ -1,0 +1,318 @@
+{
+ "cluster": "comparators, sense amplifiers and latches (ex_double_tail_sense_amplifier, cdb_lfa_comparator_not_clocked, cdb_lfa_comparator_clocked, cdb_lfa_comparator_clocked_alt, ex_high_speed_comparator; related: cdb_wl_double_tail_sense_amplifier, ex_high_speed_comparator_charge_flow). Evidence: r6c deliverables, the r6c pools (candidates.json), the per-candidate drawings of the xc trials (/tmp/claude-0/r7/run_xc, run_xc2, cand_*.drawio scored with the DF code), and what-if rescoring of moved device centres. My helper scripts are in /tmp/claude-0/-home-user-Netlist2Schematic/33b47d42-fd19-51bb-8d8a-d5cfc59503c7/scratchpad/cmpfam/. Nothing under the repo was modified.\n\nFindings that cut across the family:\n(1) The cross-coupled latch ends up outermost because of a wrong leaf cost. The leaf wire-length term charges the clock net, which the drawing only ever shows as labels. In the HSC that exactly cancels what an innermost latch saves (18 = 18). Without it the innermost latch is strictly cheaper (12 < 16). In the clocked comparator the clock term, CLK on 6 switch gates, ties with or slightly outweighs the OUT/OUTP saving.\n(2) Which member of a mirror pair goes left is a free tie in the leaf, because a hard pair only fixes x_a + x_b = A. 24 of 25 official drawings keep every pair on its own half, using the drain/source colouring of n2s.intent._halves; ex DTSA is the only exception. 7 of our deliverables do not: both clocked drawings, HSC x2, the unclocked comparator, RF bandpass and RF mixer. In the trial pools every top candidate shares the defect, so a selection term alone cannot fix it.\n(3) The official HSC arrangement is already generated: r6c #2 intent_merge and #6 proxy0; trial #2 and #13 score DF 0.833. It fails every wired rung and also rung 4, and verifies only at rung 5, where the rails are labels too. It is then drawn with 56 labels (DCO 29.05) and loses.\n\nAbout the lead's xcinner trial: drop the W_STACK pull. With rule A the wire-length term itself prefers the innermost latch. The trial's losses were not caused by the convention itself:\n- cdb_wl DTSA: the latch was already innermost; the latch halves came out swapped against MN1/MN2 (half_miss 2) \u2014 the weight-1 pull failed to prevent it.\n- Unclocked comparator: the minimum visual_severe in the pool dropped to 3 and the stacked intent_stack #3 won.\n- Oscillator: its latch was already innermost; the changed model reshuffled ties.\nIf an explicit xc rule is kept, apply it only as a second-stage tie-break, and only in leaves whose first solution has a paired non-latch device between a latch member and the axis in the same row. cdb_wl DTSA, the RF oscillator and the unclocked comparator would then keep identical leaves.",
+ "pairs": [
+  {
+   "id": "ex_high_speed_comparator",
+   "df": 0.754,
+   "attainable": "Yes. The official arrangement is already in our pools: r6c #2 (intent_merge, seed 0) and #6 (proxy0); in run_xc, #2 and #13 score DF 0.833 as placed. It is only verified at rung 5 (X=0, J=29, 56 labels, DCO 29.05) and loses to the latch-outer #3 lineage (#3 -> #14 -> #20, DCO 10.2). What-ifs on our drawing: latch innermost with consistent halves gives 0.754 -> 0.904; with vin_d/vip_d also wired, 0.976. Needs rules A + B + C.",
+   "differences": [
+    {
+     "what": "Latch rows: cross-coupled pairs outermost, precharge switches inside",
+     "official": "Top row mp9 | mp5 mp6 | mp10; second row mp7 | mn3 mn4 | mp8. The latch is innermost and the precharges are outside; mp7/mp8 sit a little lower and feed vin_d/vip_d with short horizontals. Input pair directly under mn3/mn4, tail on the axis.",
+     "ours": "Top row mp5 mp10 | mp9 mp6 (x 300/460/740/900); second row mn3 mp7 | mp8 mn4; inverters at the far ends (tau_x_inv 0.56, ari_col 0.22).",
+     "cause_in_code": "probe/m3/place.py _build, net loop (l.295-314). The leaf charges clk for wire length: 5 gates (mn0, mp7-mp10), 2 per column. clk is an intent label net and is never drawn as a wire (rule L1 in probe/m3/drawing.py). Latch inner: vin_o/vip_o span 3+3 columns (12), clk span 3 (6), total 18. Latch outer: 4+4 (16) plus clk 1 (2), also 18. CP-SAT breaks this exact tie per seed: seed 0 gives the official arrangement, seed 1 ours. The closer candidate exists (r6c #2/#6; trial #2/#13 at DF 0.833). It fails every wired rung and rung 4, so the failing element is the rail drawing (see rule C), and it loses on DCO 29.05 vs 10.2.",
+     "severity": "large"
+    },
+    {
+     "what": "Precharge pair mp9/mp10 on the wrong halves",
+     "official": "mp9 (drain vin_o) sits beside mp5 on the vin/von side; mp10 sits on the vip side.",
+     "ours": "mp10 (drain vip_o) at x=460 in the vin half next to mp5; mp9 (vin_o) at x=740 in the vip half. Both drain wires cross the axis.",
+     "cause_in_code": "A hard pair only adds x_a + x_b = A and x_a != x_b (place.py l.252-255), so which member goes left is free. With the latch outermost both orders cost the same. n2s.intent._halves (l.162) knows the halves, but only port sides use them (apply_skills S2).",
+     "severity": "medium"
+    },
+    {
+     "what": "Input pair detached and joined by the labels vin_d / vip_d",
+     "official": "Wired: mn1/mn2 directly under mn3/mn4; vin_d/vip_d are short horizontals from mp7/mp8. Only clk is label-only.",
+     "ours": "mn1/mn2/mn0 drawn as a separate block below, with vin_d and vip_d as name labels (label_f1 0.5).",
+     "cause_in_code": "Consequence of the latch-outer arrangement: the vin_d/vip_d wires cross the clocked switches between the latch members (X=9 at #3). The label stage (designer_search.refill, most-crossed nets first) turned them into labels (#14, #20: X 9 -> 3, DCO 10.9 -> 10.2). With the latch inner the wires are straight (trial #10: label_f1 1.0).",
+     "severity": "medium"
+    }
+   ]
+  },
+  {
+   "id": "ex_high_speed_comparator_charge_flow",
+   "df": 0.754,
+   "attainable": "Yes, as ex_high_speed_comparator: identical netlist apart from the subckt name, and the same official image. The r6c pool has the same rung-5 official-like candidates (#2 intent_merge, #6 proxy0).",
+   "differences": [
+    {
+     "what": "Same three differences as ex_high_speed_comparator: latch outermost, mp9/mp10 halves swapped, vin_d/vip_d labelled",
+     "official": "mp9 | mp5 mp6 | mp10 / mp7 | mn3 mn4 | mp8, all wired except clk",
+     "ours": "mp5 mp10 | mp9 mp6 / mn3 mp7 | mp8 mn4; vin_d, vip_d as labels",
+     "cause_in_code": "Identical: label-net wire length in the leaf (place.py l.295-314), free pair orientation (l.252-255), and the official-like placement failing every rung below 5.",
+     "severity": "large"
+    }
+   ]
+  },
+  {
+   "id": "cdb_lfa_comparator_clocked",
+   "df": 0.71,
+   "attainable": "Mostly. Latch innermost, consistent reset halves and M10 on the axis are all reachable: what-if 0.734 -> 0.817 with the no-pin scorer (about +0.08). Not worth copying: VINP/VINN as label-only gate stubs with an unwired pin legend (one label per net).",
+   "differences": [
+    {
+     "what": "Latch pairs outermost, reset switches inside",
+     "official": "Rows M11 | M4 M2 | M12 (y 245) and M8 M7 | M6 M9 (y 347). Resets are outermost; the PMOS and NMOS cross-coupled pairs are innermost, stacked under M0/M1 on the input-pair drain columns, with the cross wires near the axis.",
+     "ours": "M4 M11 | M12 M2 and M7 M9 | M8 M6 (x 140/300/580/740). The latch is outermost and the cross wires span the whole core (tau_x_inv 0.50, ari_col 0.17).",
+     "cause_in_code": "Same leaf cost as the HSC. CLK (gates of M3, M10, M11, M12, M8, M9; intent label net) is charged as a wire at 2 per column. Central resets save 2 CLK columns, which ties with or exceeds the OUT/OUTP saving of an innermost latch (each latch member touches both nets). Selected lineage: zsrc #0 -> block_logic #2 -> move:bmirror #10 -> block final #24. In the xc trial the latch did go inner (tau_x 0.56) but DF stayed +0.00 because of the next difference and because CLK lost its labels in that pool.",
+     "severity": "large"
+    },
+    {
+     "what": "Output resets M8/M9 on the wrong halves",
+     "official": "M8 (drain OUTP) beside M7 (OUTP) on the VINP side; M9 beside M6.",
+     "ours": "M9 (OUT reset) at x=300 next to M7 (OUTP); M8 (OUTP) at x=580 next to M6.",
+     "cause_in_code": "Free pair orientation (place.py l.252-255). The OUT/OUTP wire length is the same for both orders, because the latch members already span both nets, and nothing anchors M8 to its half. All ten best candidates of the trial pool have this (half_miss 1), so selection cannot fix it. Swap alone: what-if +0.047.",
+     "severity": "medium"
+    },
+    {
+     "what": "Equaliser M10 off the axis",
+     "official": "M10 rotated (gate up, horizontal channel) on the axis between the input-pair drains (x 334, axis 338).",
+     "ours": "M10 upright in the right half under M1 (x 580; axis at 440).",
+     "cause_in_code": "Both M10 nets, net020 and net021, are mirror images under M0/M1, M11/M12 and M4/M2, but M10 is not in ctx.selfs (probe/m3/roles.structures). It gets no W_SYM pull (place.py selfs term), so its column is a wire-length tie. The horizontal switch glyph exists only in the SC template.",
+     "severity": "small"
+    },
+    {
+     "what": "Input pins drawn as legend",
+     "official": "VINP/VINN as labelled gate stubs plus an unwired pin legend",
+     "ours": "Pin glyphs at the stub ends (same sides: VINP left, VINN right)",
+     "cause_in_code": "Not a defect; the DF metric counts the official stubs as label nets (label_f1 0.75).",
+     "severity": "small"
+    }
+   ]
+  },
+  {
+   "id": "cdb_lfa_comparator_clocked_alt",
+   "df": 0.586,
+   "attainable": "Partly. The same core fixes give what-if 0.610 -> 0.754 (tau_x_inv 0.11 -> 0.62, ari_col -0.03 -> 0.47). The NOR SR latch BELOW the core contradicts Schematic.PNG of the same netlist, which puts it RIGHT of the core (C38). Moving it below gives +0.12 here but -0.09 on cdb_lfa_comparator_clocked, so keep it on the right.",
+   "differences": [
+    {
+     "what": "Latch pairs outermost (as in cdb_lfa_comparator_clocked)",
+     "official": "M11 | M12 above M4 M2; M8 M7 | M6 M9: resets outermost, latch innermost",
+     "ours": "M4 M11 | M12 M2 / M7 M9 | M8 M6",
+     "cause_in_code": "CLK wire length in the leaf (place.py l.295-314).",
+     "severity": "large"
+    },
+    {
+     "what": "Output resets M8/M9 on the wrong halves",
+     "official": "M8 on the OUTP side",
+     "ours": "M9 next to M7",
+     "cause_in_code": "Free pair orientation (place.py l.252-255). Swap alone: +0.046.",
+     "severity": "medium"
+    },
+    {
+     "what": "M10 off the axis",
+     "official": "Rotated on the axis between the input-pair drains",
+     "ours": "Right column",
+     "cause_in_code": "Bridge not treated as self-symmetric (ctx.selfs).",
+     "severity": "small"
+    },
+    {
+     "what": "NOR SR latch position",
+     "official": "Below the core, I0 over I1 at x 340",
+     "ours": "Right of the core (x 1080)",
+     "cause_in_code": "The two official drawings of this netlist disagree. logic_template.block_beside (C38) follows Schematic.PNG. Not attainable for both.",
+     "severity": "medium"
+    }
+   ]
+  },
+  {
+   "id": "cdb_lfa_comparator_not_clocked",
+   "df": 0.467,
+   "attainable": "Partly. Reachable: stages side by side with rows shared by flow level, faced mirrors, a one-row latch, and Vop/Von labels between blocks. What-ifs starting from the side-by-side zsrc drawing of run_bs (DF 0.50): bias column left 0.54, latch in one row 0.59, Vop/Von labels 0.675. Not worth chasing: the staggered mirror rows (M2/M3 on row 1, M1/M4 on row 2) and the pin legend.",
+   "differences": [
+    {
+     "what": "Decision latch stacked ABOVE the preamplifier (two Vdd stacks)",
+     "official": "Blocks left to right: bias column M21/M9 | preamp (M2/M1 loads, M0/M5, M11) | M3/M4 in the top rows facing M2/M1, with the latch on the bottom row (M6 M10 | M8 M7) and M20 below | output buffer top right. One Vdd rail on top, cgnd at the bottom.",
+     "ours": "M4/M3 at the very top, latch (M6/M7 over M10/M8) and M20 under them, then a second Vdd row (M21 M2 M1 M19 M17), input pair and tail at the bottom: tau_y 0.13, ari_row 0.21.",
+     "cause_in_code": "n2s/intent.py rule_intent (r5). The NMOS input pair sets flow_up (l.~497), which produces [S4 above S2] (l.~549) for the axis group [S2, S4]. That group is joined only by the mirror gate nets net5/net10, and the stage partition puts the copies M3/M4 into S4. Every intent arrangement stacks or merges. The control's side-by-side zsrc pays 4 DCO points for violating [S4 above S2] and [S1 left_of S2] (it scored 0.50 when it won in run_bs). The lead's loadmirror flag removes the 'above', but leaves the shared axis group, so a side-by-side drawing still pays axis_excess.",
+     "severity": "large"
+    },
+    {
+     "what": "PMOS mirrors M2->M3 and M1->M4 torn apart",
+     "official": "Diode and copy face to face on one row (net5 gate wire y 236, net10 y 408)",
+     "ours": "M3/M4 above the latch, far from M2/M1; net5/net10 loop around the drawing (pair_recall 0.75)",
+     "cause_in_code": "Same relation and shared axis. Row alignment by flow level would put M3/M4 in their diodes' row once S4 sits beside S2.",
+     "severity": "large"
+    },
+    {
+     "what": "Latch drawn as a 2x2 block",
+     "official": "One row M6 M10 | M8 M7: diode loads outside, cross-coupled pair inside, common source net18, M20 centred below",
+     "ours": "M6/M7 above M10/M8",
+     "cause_in_code": "The leaf width term (W_WIDTH*3 per column) prefers two rows, and rows are free. No convention keeps devices with the same (kind, upper, lower) nodes in one row. Official drawings do so in 18 of 21 such groups; ours breaks it only here.",
+     "severity": "medium"
+    },
+    {
+     "what": "Output buffer wired by long loops",
+     "official": "Separate block joined only by the labels Vop/Von",
+     "ours": "Vop/Von wires loop around the drawing (label_f1 0)",
+     "cause_in_code": "C28 gives the buffer its own axis to the right, but its input nets are not split nets. The C38 split-net mechanism (_logic_block_conventions) applies to gate glyphs only.",
+     "severity": "medium"
+    },
+    {
+     "what": "Selection decided by text collisions, not layout",
+     "official": "-",
+     "ours": "Every candidate has 6-21 severe text lines. The DCO-best r6c #19 (common0, 28.65, sev 9) and #5 (intent_merge, 30.22) lose to #22 (35.45, sev 6). In the xc trial the minimum severe was 3 and the stacked intent_stack #3 (DF 0.34) won: that is the -0.13, not the latch rule.",
+     "cause_in_code": "DesignerPool.key (probe/m3/designer_search.py l.302) ranks visual_severe before DCO. This is the only pair of 55 whose whole pool has severe > 0.",
+     "severity": "medium"
+    },
+    {
+     "what": "M3/M4 on the wrong halves",
+     "official": "M3 (Vop) left of M4",
+     "ours": "M4 at x 620, M3 at 740",
+     "cause_in_code": "Free pair orientation across blocks of one axis group. Swap alone: +0.01.",
+     "severity": "small"
+    }
+   ]
+  },
+  {
+   "id": "ex_double_tail_sense_amplifier",
+   "df": 0.529,
+   "attainable": "No, beyond what we have. Its official drawing contradicts the other DTSA official (cdb_wl, DF 0.71) on four conventions. It is also the only one of 25 official drawings whose mirror pairs are not half-consistent (3-2: latch members placed by gate). Adopting its conventions gives 0.63 here (what-if: latch by gate side 0.566, plus MRESET row 0.600, plus MLOAD outside 0.631), but cdb_wl draws the opposite of each. Our drawing follows cdb_wl, the HSC and both clocked drawings.",
+   "differences": [
+    {
+     "what": "Reset/coupling pair MRESET_N/P row",
+     "official": "One row BELOW the NMOS latch, just outside its columns: MRESET_N (464,449) vs MINV_N_P (557,325)",
+     "ours": "At the outer ends of the latch NMOS row (MRESET_N (140,430), same row as MINV_N_N). cdb_wl official does the same as ours.",
+     "cause_in_code": "Conflict between the two official DTSA drawings; no netlist feature separates them.",
+     "severity": "medium"
+    },
+    {
+     "what": "Preamp loads MLOAD_N/P",
+     "official": "At the far left/right edges beside the input pair (186 / 1063)",
+     "ours": "Stacked on the input pair's columns (W_STACK on DIP/DIN), as cdb_wl draws MP2/MP3",
+     "cause_in_code": "Same conflict.",
+     "severity": "medium"
+    },
+    {
+     "what": "Latch orientation and half assignment",
+     "official": "Gates outward; MINV_P_P/MINV_N_P (gate VON) on the VON side, two hop crossings",
+     "ours": "Gates inward; drain-side halves (MINV_P_N/MINV_N_N with drain VON on the VON side), as cdb_wl, the HSC and both clocked drawings",
+     "cause_in_code": "Deliberate (the drain-halves convention holds in 24 of 25 official drawings).",
+     "severity": "small"
+    },
+    {
+     "what": "Clock presentation and port sides",
+     "official": "'clk' labels at outward gate stubs (CLK, CLK_B are label nets; ports left/right)",
+     "ours": "Facing pairs sharing a gate bar with one CLK / CLK_B port between them (port_side 0.5, label_f1 0)",
+     "cause_in_code": "Conflict: cdb_wl official wires clk and faces its clocked pairs inward.",
+     "severity": "small"
+    }
+   ]
+  },
+  {
+   "id": "cdb_wl_double_tail_sense_amplifier",
+   "df": 0.707,
+   "attainable": "Already close; protect it. The xc trial dropped it to 0.60: the latch halves came out swapped against MN1/MN2 (half_miss 2 in the selected candidate and most of the pool) and out1/out2 became labels. Rule B makes that swap impossible. Under rule A, clk leaves the wire-length term, but MP2/MP3 stay stacked on MN3/MN4 through W_STACK.",
+   "differences": [
+    {
+     "what": "Preamp and header on a second axis",
+     "official": "One axis (x 392) for MP1, latch, MN1/MN2, MP2/MP3, MN3/MN4, MN5",
+     "ours": "Latch and MN1/MN2 on axis 360; MP2/MP3, MN3/MN4 and MN5 on axis 280 (DCO axis_excess 1)",
+     "cause_in_code": "Not traced in this review: compose coaxial_offset should have aligned the bottom band. The lead's axispair flag targets the cost side.",
+     "severity": "small"
+    },
+    {
+     "what": "clk wired vs labelled",
+     "official": "One wired clk tree",
+     "ours": "clk labels (label_f1 0, one false positive)",
+     "cause_in_code": "rule_intent labels every clock with >= 2 pins. ex DTSA's official labels its clocks, so this is a conflict.",
+     "severity": "small"
+    }
+   ]
+  }
+ ],
+ "rules": [
+  {
+   "name": "A. Label nets have no wire length in the placement (replaces the xcinner pull)",
+   "statement": "A net that the drawing shows only by name labels (the intent's label nets: clock / phase nets with >= 2 pins) does not pull devices together in the leaf objective. Wire-length and vertical-span terms are computed over wired nets only. In a clocked latch the precharge and reset switches then go outside and the cross-coupled pair innermost, with short cross wires. This is how the HSC and both clocked-comparator official drawings draw it.",
+   "recognizer": "intent.label_nets (rule_intent: clock-role ports with >= 2 pins; SC phase nets), i.e. comp['labels'] of the run, intersected with the nets of each leaf's members. From the netlist and the existing analysis only.",
+   "pairs_helped": [
+    "ex_high_speed_comparator",
+    "ex_high_speed_comparator_charge_flow",
+    "cdb_lfa_comparator_clocked",
+    "cdb_lfa_comparator_clocked_alt"
+   ],
+   "pairs_at_risk": [
+    "cdb_wl_double_tail_sense_amplifier",
+    "ex_double_tail_sense_amplifier",
+    "cdb_pm_sc_dc_dc_converter_3_1",
+    "cdb_lfa_non_overlapping_clock_generator"
+   ],
+   "implementation": "probe/m3/place.py: add LeafSpec.free_nets: tuple = () and include it in key(). In _build's net loop (l.295-314) skip nets in spec.free_nets for both the HPWL and VSPAN terms. leaf_spec / block_leaf_specs / make_state take free=... and store sorted(free & member nets). probe/m3/designer_search.run_designer_method passes the intent label nets for every proposal, behind a flag (e.g. 'labelfree', r5 only). Conservative variant: pass only each proposal's own label set (intent proposals carry comp['labels'], control proposals frozenset()). Remove xc_inner's W_STACK pull and weight-1 drain pull. If a latch rule is kept, make it a second-stage tie-break that runs only when the stage-1 leaf has a paired non-latch device between a latch member and the axis in the same row; cdb_wl DTSA, the RF oscillator and the unclocked comparator then keep identical leaves.",
+   "expected_effect": "HSC x2: the leaf optimum becomes the official arrangement (wired cost 12 vs 16 instead of 18 = 18). Without rule C, expect about 0.80 (the forced-inner trial #10). With rules B + C, what-if 0.754 -> 0.90 (0.98 with vin_d/vip_d wired): tau_x_inv 0.56 -> 0.99, ari_col 0.22 -> 0.84, label_f1 0.5 -> 1. Clocked: tau_x_inv 0.50 -> 0.90 (with B), DF +0.06; +0.08 with E. Clocked_alt: tau_x_inv 0.11 -> 0.62, DF +0.12..0.14. DTSAs: clocked loads stay stacked by W_STACK, expected unchanged (ties may move). DC-DC converter: phase-gated switches lose their pull; unpredictable.",
+   "confidence": "high"
+  },
+  {
+   "name": "B. Mirror pairs keep their halves",
+   "statement": "In every symmetric group, the member of each mirror pair that belongs to half A is drawn on the same side. Halves come from the two-colouring of paired devices by private drain/source nodes, series links and gate-drive links; a cross-coupled member belongs to its drain's half. Half A is anchored to the left-side signal port. 24 of 25 official drawings obey this; the only exception is ex DTSA's gate-side latch. 7 of our deliverables violate it.",
+   "recognizer": "n2s.intent._halves(it, c) (existing, l.162) over the axis group's pairs, oriented by it.port_sides. It returns {} for single-ended folds (most OTAs), which switches the rule off there.",
+   "pairs_helped": [
+    "cdb_lfa_comparator_clocked",
+    "cdb_lfa_comparator_clocked_alt",
+    "ex_high_speed_comparator",
+    "ex_high_speed_comparator_charge_flow",
+    "cdb_lfa_comparator_not_clocked",
+    "cdb_rf_bandpass_filter",
+    "cdb_wl_double_tail_sense_amplifier"
+   ],
+   "pairs_at_risk": [
+    "cdb_rf_mixer"
+   ],
+   "implementation": "n2s/intent.py: axis_halves(it, c) -> {device: 0|1} per axis group, half 0 = the half holding the left port; store it on ctx in run_designer_method. probe/m3/place.py: add LeafSpec.halves (in key). solve_leaf, two stages: (1) solve as today; if every pair in spec.groups has its half-0 member on the same side, return unchanged, so leaves that are already consistent stay bit-identical. (2) Otherwise re-solve the same model with sum(cost) <= the stage-1 objective and minimise the number of pairs whose half-0 member is right of its partner (one bool per pair). compose(): reflect a block whose leaf is oriented opposite to the host block of its axis group, so a lone block is never mirrored against the rest. Optional guard: a DCO term half_miss of weight 1. A selection term alone does nothing here: in the trial pools every top candidate shares the defect.",
+   "expected_effect": "Lower bounds from swapping only the inconsistent pair: RF bandpass 0.633 -> 0.769 (0.819 with rule E), clocked +0.047, clocked_alt +0.046, HSC +0.020, unclocked +0.010, all through tau_x_inv and ari_col. Prevents the cdb_wl latch swap (-0.11 in the xc trial). RF mixer is split 2-2 (swap -0.005) and needs a real re-solve. The other 48 delivered drawings are already consistent and do not change.",
+   "confidence": "high"
+  },
+  {
+   "name": "C. Draw the rails differently before falling back to an all-label drawing",
+   "statement": "A placement is never handed to the all-label fallback while its signal nets can be wired with the rails drawn differently. The official HSC arrangement fails rungs 0-3 and rung 4 (signals as labels, rails drawn) but verifies at rung 5, where the rails are labels too, so the failing element is the rail drawing. The official drawing gives each PMOS its own vcc tee. In that row the PMOS precharges mp7/mp8 sit outside the NMOS latch, so a per-row vcc bus (and the vss bus of the inverter NMOS) runs over or under the latch pins.",
+   "recognizer": "Outcome of probe/m3/drawing.draw: every wired rung fails. Structurally: a row whose rail pins (same net, same escape direction) enclose another device's pin escaping the same way. realize.py reserves escape cells only 2 deep (l.542), so a bus placed 3 cells away seals that pin.",
+   "pairs_helped": [
+    "ex_high_speed_comparator",
+    "ex_high_speed_comparator_charge_flow"
+   ],
+   "pairs_at_risk": [
+    "cdb_lfa_non_overlapping_clock_generator",
+    "cdb_pm_charge_pump",
+    "cdb_rf_bandpass_filter",
+    "cdb_rf_mixer",
+    "cdb_rf_oscillator"
+   ],
+   "implementation": "probe/m3/drawing.draw: between the pitch ladder and the all-label loop, add (i) the ladder again with representation rail_bus=False (local tee / ground glyphs, keeps 3-terminal symbols) and (ii) rail_labels=True with signal nets still wired. Record these as their own rung. Root fix in src/n2s/realize.py _rail_buses (l.991): build a bus only over a run of rail pins with no other device's same-escape pin cell between xs[0] and xs[-1]. Confirm the mechanism first by re-realizing r6c candidate #2 of ex_high_speed_comparator at rung 0 with rail_bus off and reading the strict-equivalence difference. This is cheap, and only placements that today end at rung >= 4 are affected.",
+   "expected_effect": "HSC x2: the official-like candidate becomes wired. Its DCO should drop from 29.05 to about 4-7 (cross-wire crossings plus bends) against 10.2 today, so DF about 0.83-0.98. In the at-risk pools, rung-4/5 placements gain wired variants that may now be selected.",
+   "confidence": "medium"
+  },
+  {
+   "name": "D. A latch fed through current-mirror copies sits beside the preamplifier with its own axis; side blocks are joined by name",
+   "statement": "A stage that gets its inputs only through current-mirror copies of another stage's diode loads and holds a cross-coupled pair is drawn to the right of that stage, on its own symmetry axis, not above it by the NMOS-input flow rule. Rows stay aligned by current-flow level, so the copies sit in their diodes' row, face to face. A stage that C28 already puts on its own axis to the right is joined to its driver by labels on the connecting nets, as split nets.",
+   "recognizer": "rule_intent, consecutive stages a, b of one axis group, both conditions required: (1) a mirror link: the lead's _load_mirror_linked, i.e. same kind, same gate and source, one member diode-connected; (2) b contains a cross_coupled pair (probe/m3/place.cross_coupled). For the join by name: stages in side_out (C28), with split nets = non-rail nets shared with the driving stage (Vop, Von).",
+   "pairs_helped": [
+    "cdb_lfa_comparator_not_clocked"
+   ],
+   "pairs_at_risk": [
+    "cdb_lfa_current_mirror_ota",
+    "cdb_lfa_cascode_current_mirror_ota"
+   ],
+   "implementation": "n2s/intent.py rule_intent (r5), in the 'for a, b in zip(srt, srt[1:])' loop (l.~545): when both conditions hold, skip 'above', move b to its own axis group and append [b, 'right_of', a]. Without the axis split, a side-by-side drawing pays axis_excess 2 in the DCO; loadmirror alone does not fix this pair. For side_out stages set it.split_nets (realize and the DCO already handle split nets, C38). Selection key, designer_search.DesignerPool.key (l.302): when every verified candidate has visual_severe > 0, compare severe in steps of one device text (3 lines) above the pool minimum, so the DCO decides between drawings with similar counts. Today only this pair's pool is affected. Optional: a lexicographic same-row preference for devices with identical (kind, upper, lower) nodes, giving the latch one row (official 18 of 21 groups).",
+   "expected_effect": "Unclocked comparator, what-ifs: side by side with bias left 0.54; plus one-row latch 0.59; plus Vop/Von labels 0.675 (from 0.467). tau_y 0.13 -> 0.73, ari_row 0.21 -> 0.43, pair_recall 0.75 -> 1.0, label_f1 0 -> 0.57. The CM OTAs are excluded by condition (2): their fed stage has no cross-coupled pair, and they are only touched if that narrowing is dropped.",
+   "confidence": "medium"
+  },
+  {
+   "name": "E. A bridge across the halves sits on the axis",
+   "statement": "A device that is in no pair and whose two channel terminals are mirror-image nodes of one symmetric group is self-symmetric. It is centred on the axis, between the two nodes, drawn horizontally where possible (gate up). Examples: the equaliser switch M10 between the input-pair drains, the tank inductor between outp and outm. All four official drawings that have such a device do this: both clocked comparators, the RF bandpass and the RF oscillator.",
+   "recognizer": "An unpaired MOS {d, s} (or R/L/C {p, n}) equal to {n, m}, where m is the partner of n in the axis group's net map built from the pairs' pins. Scan of all 55 pairs: M10 in both clocked drawings, xl4 (RF bandpass), xi11/xl0 (RF oscillator).",
+   "pairs_helped": [
+    "cdb_lfa_comparator_clocked",
+    "cdb_lfa_comparator_clocked_alt",
+    "cdb_rf_bandpass_filter",
+    "cdb_rf_oscillator"
+   ],
+   "pairs_at_risk": [
+    "cdb_rf_oscillator",
+    "cdb_rf_bandpass_filter",
+    "cdb_wl_linear_equalizer_2_switches",
+    "cdb_wl_linear_equalizer_4_switches"
+   ],
+   "implementation": "Add bridges to ctx.selfs for their axis group, in probe/m3/roles.structures or n2s.mirror_pairs.add_to_context under r5. The place._build selfs term (W_SYM * |2x - A|) then puts them on the axis. In realize, draw a bridge MOS with the existing horizontal switch glyph (sw_*, as in sc_template), gate up. The equalisers only qualify if Rs1/Rs2 become pairs; their official drawings also put MN10/MN11 on the axis, rotated.",
+   "expected_effect": "Clocked +0.023 and clocked_alt +0.021 (ari_col 0.17 -> 0.33). RF oscillator +0.017. RF bandpass +0.008 alone, 0.819 together with rule B.",
+   "confidence": "medium"
+  }
+ ]
+}

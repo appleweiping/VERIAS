@@ -1,0 +1,175 @@
+[
+  {
+   "pins": [
+      [
+        "1",
+        "2"
+      ], [
+        "1",
+        "2"
+      ]
+   ]
+  },
+  {
+   "name": [
+      "NAND",
+      "NAND"
+   ],
+   "devices": [
+       [
+         ["nmos", 2],
+         ["pmos", 2 ]
+       ], [
+         ["nmos", 2 ],
+         ["pmos", 2 ]
+       ]
+   ],
+   "nets": [
+    6,
+    6
+   ],
+   "badnets": [
+   ],
+   "badelements": [
+   ],
+   "pins": [
+      [
+        "VDD",
+        "VIN2",
+        "VIN1",
+        "VOUT",
+        "GND"
+      ], [
+        "VDD",
+        "VIN2",
+        "VIN1",
+        "VOUT",
+        "GND"
+      ]
+   ]
+  },
+  {
+   "name": [
+      "INV1x",
+      "INV1x"
+   ],
+   "devices": [
+       [
+         ["nmos", 1],
+         ["pmos", 1 ]
+       ], [
+         ["nmos", 1 ],
+         ["pmos", 1 ]
+       ]
+   ],
+   "nets": [
+    4,
+    4
+   ],
+   "badnets": [
+   ],
+   "badelements": [
+   ],
+   "pins": [
+      [
+        "VOUT",
+        "VIN",
+        "GND",
+        "VDD"
+      ], [
+        "VOUT",
+        "VIN",
+        "GND",
+        "VDD"
+      ]
+   ]
+  },
+  {
+   "name": [
+      "NOR",
+      "NOR"
+   ],
+   "devices": [
+       [
+         ["nmos", 2],
+         ["pmos", 2 ]
+       ], [
+         ["nmos", 2 ],
+         ["pmos", 2 ]
+       ]
+   ],
+   "nets": [
+    6,
+    6
+   ],
+   "badnets": [
+   ],
+   "badelements": [
+   ],
+   "pins": [
+      [
+        "GND",
+        "VIN2",
+        "VIN1",
+        "VOUT",
+        "VDD"
+      ], [
+        "GND",
+        "VIN2",
+        "VIN1",
+        "VOUT",
+        "VDD"
+      ]
+   ]
+  },
+  {
+   "name": [
+      "charge_pump",
+      "extracted"
+   ],
+   "devices": [
+       [
+         ["nmos", 8],
+         ["pmos", 8],
+         ["mimcap", 5],
+         ["NAND", 1],
+         ["INV1x", 2],
+         ["pch_hvt", 1],
+         ["nch_hvt", 1],
+         ["NOR", 1 ]
+       ], [
+         ["nmos", 8 ],
+         ["pmos", 8 ],
+         ["mimcap", 5 ],
+         ["NAND", 1 ],
+         ["INV1x", 2 ],
+         ["pch_hvt", 1 ],
+         ["nch_hvt", 1 ],
+         ["NOR", 1 ]
+       ]
+   ],
+   "nets": [
+    21,
+    21
+   ],
+   "badnets": [
+   ],
+   "badelements": [
+   ],
+   "pins": [
+      [
+        "VDD",
+        "PD",
+        "VCTL",
+        "GND",
+        "PU"
+      ], [
+        "VDD",
+        "PD",
+        "VCTL",
+        "GND",
+        "PU"
+      ]
+   ]
+  }
+]

@@ -69,6 +69,7 @@ TIERS = {
     "test_I7_incremental_update_keeps_unchanged_devices_in_place": "FULL",
     "test_I7_weave_adapter_keeps_distinct_ground_nets": "MVP",
     "test_I7_prompt_view_is_frozen_byte_identical": "MVP",
+    "test_I7_current_prompt_keeps_model_size_and_control_source": "MVP",
     # ---- test_I7_identity_and_names.py
     "test_I7_inline_comment_on_continuation_line_is_stripped": "MVP",
     "test_I7_duplicate_instance_names_are_rejected": "MVP",

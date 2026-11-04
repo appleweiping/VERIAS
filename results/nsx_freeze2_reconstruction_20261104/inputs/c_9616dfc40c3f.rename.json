@@ -1,0 +1,121 @@
+{
+ "condition": "raw",
+ "convert_report": {
+  "by_kind": {
+   "nmos": 5,
+   "pmos": 5
+  },
+  "control_blocks": 0,
+  "converted": 10,
+  "extra_pins": {},
+  "kept_x": [
+   "x1",
+   "x2"
+  ],
+  "ok": true,
+  "pdk": "sky130",
+  "pin_count_errors": [],
+  "unknown_models": []
+ },
+ "deck": "/workspace/n2s-cloud/continuation/nsx-freeze2-recovery-01/inputs/c_9616dfc40c3f.sp",
+ "deck_sha256": "9cf09c6abe053c0b765944363daf325d22e8b2b27977ea0d077acc4c69679fcf",
+ "dev": {
+  "M1": "M4",
+  "M2": "M2",
+  "M3": "M6",
+  "M4": "M8",
+  "M5": "M5",
+  "M6": "M7",
+  "M7": "M3",
+  "M8": "M1",
+  "x1/M1_": "x1/M1",
+  "x1/M5_": "x1/M5",
+  "x2/M1_": "x2/M1",
+  "x2/M5_": "x2/M5"
+ },
+ "dev_converted": {
+  "M1": "M4",
+  "M2": "M2",
+  "M3": "M6",
+  "M4": "M8",
+  "M5": "M5",
+  "M6": "M7",
+  "M7": "M3",
+  "M8": "M1",
+  "x1/M1_": "x1/M1_",
+  "x1/M5_": "x1/M5_",
+  "x2/M1_": "x2/M1_",
+  "x2/M5_": "x2/M5_"
+ },
+ "diagnostic_workaround": null,
+ "id": "c_9616dfc40c3f",
+ "ingest_ok": true,
+ "license": [
+  "Apache-2.0"
+ ],
+ "n_devices": 12,
+ "net": {
+  "A": "A",
+  "A_bar": "A_bar",
+  "B": "B",
+  "B_bar": "B_bar",
+  "OUT": "OUT",
+  "VDD": "VDD",
+  "VSS": "VSS",
+  "net1": "net1",
+  "net2": "net2",
+  "net3": "net3",
+  "net4": "net4"
+ },
+ "net_map_issues": [],
+ "opaque_id": "nsx005",
+ "path": "xschem/XNOR.sch",
+ "pdk": "sky130",
+ "ports": [
+  {
+   "direction": "inout",
+   "name": "VDD",
+   "role": "supply"
+  },
+  {
+   "direction": "in",
+   "name": "A",
+   "role": "signal"
+  },
+  {
+   "direction": "out",
+   "name": "OUT",
+   "role": "signal"
+  },
+  {
+   "direction": "in",
+   "name": "B",
+   "role": "signal"
+  },
+  {
+   "direction": "inout",
+   "name": "VSS",
+   "role": "ground"
+  }
+ ],
+ "rails_seen_by_framework": {
+  "VDD": "supply",
+  "VSS": "ground"
+ },
+ "repo": "efabless/sky130_aa_ip__programmable_pll",
+ "roundtrip_issues": [],
+ "roundtrip_ok": true,
+ "sch": "/workspace/n2s-cloud/continuation/nsx-freeze2-recovery-01/n2s_data/stage1/efabless__sky130_aa_ip__programmable_pll/xschem/XNOR.sch",
+ "seed": 0,
+ "sha": "2cd1871581147ee732a9c629269456800f6199c1",
+ "sim_netlist": "/workspace/n2s-cloud/continuation/nsx-freeze2-recovery-01/n2s_data/netlists/sim/c_9616dfc40c3f.spice",
+ "sim_sha256": "6d74fc5b13f8ace7b5f8be270a3a55a48d853813edef6d2e3b811db16c67f8a6",
+ "spice_ground_merge": [],
+ "sym_dirs": [
+  "/workspace/n2s-cloud/continuation/nsx-freeze2-recovery-01/n2s_data/stage1/efabless__sky130_aa_ip__programmable_pll/xschem",
+  "/workspace/n2s-cloud/continuation/nsx-freeze2-recovery-01/n2s_data/stage1/efabless__sky130_aa_ip__programmable_pll/xschem",
+  "/workspace/n2s-cloud/continuation/nsx-freeze2-recovery-01/n2s_data/stage1/efabless__sky130_aa_ip__programmable_pll"
+ ],
+ "tier": "M",
+ "unresolved_cells": []
+}

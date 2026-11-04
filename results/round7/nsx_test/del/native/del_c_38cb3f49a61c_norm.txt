@@ -1,0 +1,83 @@
+
+Subcircuit summary:
+Circuit 1: extracted                       |Circuit 2: extracted                       
+-------------------------------------------|-------------------------------------------
+r (6)                                      |(no matching element)                      
+sg13_lv_nmos (16)                          |sg13_lv_nmos (16)                          
+l (4)                                      |l (4)                                      
+c (4)                                      |(no matching element)                      
+(no matching element)                      |rppd (6)                                   
+(no matching element)                      |cap_cmim (4)                               
+Number of devices: 30                      |Number of devices: 30                      
+Number of nets: 18                         |Number of nets: 18                         
+---------------------------------------------------------------------------------------
+NET mismatches: Class fragments follow (with fanout counts):
+Circuit 1: extracted                       |Circuit 2: extracted                       
+
+---------------------------------------------------------------------------------------
+Net: vcc                                   |Net: VCC                                   
+  r/(end_a|end_b) = 2                      |  cap_cmim/top = 2                         
+  c/top = 2                                |  rppd/(end_a|end_b) = 2                   
+  l/(end_a|end_b) = 2                      |  l/(end_a|end_b) = 2                      
+---------------------------------------------------------------------------------------
+
+---------------------------------------------------------------------------------------
+Net: gnd                                   |Net: GND                                   
+  sg13_lv_nmos/(drain|source) = 6          |  sg13_lv_nmos/(drain|source) = 6          
+  sg13_lv_nmos/bulk = 16                   |  sg13_lv_nmos/bulk = 16                   
+---------------------------------------------------------------------------------------
+
+---------------------------------------------------------------------------------------
+Net: net5                                  |Net: net5                                  
+  sg13_lv_nmos/(drain|source) = 3          |  sg13_lv_nmos/(drain|source) = 3          
+---------------------------------------------------------------------------------------
+
+---------------------------------------------------------------------------------------
+Net: net1                                  |Net: net1                                  
+  sg13_lv_nmos/(drain|source) = 3          |  sg13_lv_nmos/(drain|source) = 3          
+---------------------------------------------------------------------------------------
+
+---------------------------------------------------------------------------------------
+Net: net4                                  |Net: net4                                  
+  sg13_lv_nmos/(drain|source) = 3          |  sg13_lv_nmos/(drain|source) = 3          
+---------------------------------------------------------------------------------------
+
+---------------------------------------------------------------------------------------
+Net: vdc                                   |Net: VDC                                   
+  r/(end_a|end_b) = 4                      |  rppd/(end_a|end_b) = 4                   
+  l/(end_a|end_b) = 2                      |  l/(end_a|end_b) = 2                      
+  c/top = 2                                |  cap_cmim/top = 2                         
+---------------------------------------------------------------------------------------
+DEVICE mismatches: Class fragments follow (with node fanout counts):
+Circuit 1: extracted                       |Circuit 2: extracted                       
+
+---------------------------------------------------------------------------------------
+Instance: sg13_lv_nmos:16                  |Instance: sg13_lv_nmos:16                  
+  (drain,source) = (3,3)                   |  (drain,source) = (3,3)                   
+  gate = 7                                 |  gate = 7                                 
+  bulk = 22                                |  bulk = 22                                
+                                           |                                           
+Instance: sg13_lv_nmos:8                   |Instance: sg13_lv_nmos:8                   
+  (drain,source) = (3,3)                   |  (drain,source) = (3,3)                   
+  gate = 7                                 |  gate = 7                                 
+  bulk = 22                                |  bulk = 22                                
+                                           |                                           
+Instance: sg13_lv_nmos:14                  |Instance: sg13_lv_nmos:14                  
+  (drain,source) = (3,3)                   |  (drain,source) = (3,3)                   
+  gate = 7                                 |  gate = 7                                 
+  bulk = 22                                |  bulk = 22                                
+                                           |                                           
+Instance: sg13_lv_nmos:13                  |Instance: sg13_lv_nmos:13                  
+  (drain,source) = (3,3)                   |  (drain,source) = (3,3)                   
+  gate = 7                                 |  gate = 7                                 
+  bulk = 22                                |  bulk = 22                                
+---------------------------------------------------------------------------------------
+Netlists do not match.
+
+Subcircuit pins:
+Circuit 1: extracted                       |Circuit 2: extracted                       
+-------------------------------------------|-------------------------------------------
+Cell pin lists are equivalent.
+Device classes extracted and extracted are equivalent.
+
+Final result: Netlists do not match.

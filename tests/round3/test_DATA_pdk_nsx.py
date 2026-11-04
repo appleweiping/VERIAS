@@ -77,10 +77,25 @@ def test_converter_flags_unknown_pdk_models_and_bad_pin_counts():
 
 
 def test_convert_devices_types_x_called_primitives_in_a_parsed_circuit():
-    c = parse_netlist("XQ1 c b e sub! npn13G2\nXR1 a b vss rppd\n.end", "x")
+    # This converter is the legacy untyped-X path. The default front end
+    # already registers these primitives and retains all physical terminals.
+    c = parse_netlist("XQ1 c b e sub! npn13G2\nXR1 a b vss rppd\n.end", "x", profile="r2")
+    assert {d.kind for d in c.devices} == {"subckt"}
     assert P.convert_devices(c) == 2
     q = next(d for d in c.devices if d.name == "XQ1")
     assert q.kind == "npn" and q.pins == {"c": "c", "b": "b", "e": "e"} and q.params["n2s_s"] == "sub!"
+    r = c.device("XR1")
+    assert r.kind == "res" and r.pins == {"p": "a", "n": "b"} and r.params["n2s_b"] == "vss"
+
+
+def test_registered_r3_primitives_keep_physical_extra_terminals_without_legacy_conversion():
+    c = parse_netlist("XQ1 c b e sub! npn13G2\nXR1 a b vss rppd\n.end", "x", profile="r3")
+    before = {d.name: (d.kind, dict(d.pins), str(d.model), dict(d.params_raw)) for d in c.devices}
+    assert P.convert_devices(c) == 0
+    assert {d.name: (d.kind, dict(d.pins), str(d.model), dict(d.params_raw)) for d in c.devices} == before
+    assert c.device("XQ1").pins == {"c": "c", "b": "b", "e": "e", "s": "sub!"}
+    assert c.device("XR1").pins == {"p": "a", "n": "b", "b": "vss"}
+    assert all(not any(k.startswith("n2s_") for k in d.params) for d in c.devices)
 
 
 def _sym_pins(path: Path):

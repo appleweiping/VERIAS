@@ -1,0 +1,350 @@
+{
+  "schema": "n2s.open-pdk-review.v1",
+  "scope": "open_pdk_synthetic",
+  "claim": "Saved inverter electrical consistency at SKY130 TT 27C under this bench; no ALIGN admission or PDK signoff",
+  "source": {
+    "path": "/workspace/n2s-cloud/continuation/open-pdk-review-final-01/source.sp",
+    "bytes": 249,
+    "sha256": "27517ea83c467c325dab5edfad91e25d56490b73cea73d1e99586e4d76733cdc"
+  },
+  "drawing": {
+    "path": "/workspace/n2s-cloud/continuation/open-pdk-review-final-01/inverter.drawio",
+    "bytes": 9372,
+    "sha256": "fd0480810e212ecb71bcb8f26b567cb80da5e8b30ebac29e9915a0cc8cdeceff"
+  },
+  "model_entry": {
+    "path": "/workspace/Netlist2Schematic/results/open_pdk_review_20261104/models/sky130/sky130_1v8_tt.spice",
+    "bytes": 391,
+    "sha256": "d3dd57e1c439f09d2acfb45741d6c9f1d21d1968568ec4b4aded3814d30ba55d"
+  },
+  "geometry": "X-call D/G/S/B; W=1/2 L=0.15 upstream micron scale=1u",
+  "model_binding": {
+    "path": "/workspace/n2s-cloud/continuation/open-pdk-review-final-01/model_binding.sp",
+    "bytes": 107,
+    "sha256": "18dcf7156ea254711a248ac3fbf98fe34200b2492efd4fd930e617e6c1866d09"
+  },
+  "presentation_context": "Fixture-specific legend explains authentic SKY130 wrapper micron units before saving; electrical geometry/attributes unchanged",
+  "positive": {
+    "accepted": true,
+    "report": "/workspace/n2s-cloud/continuation/open-pdk-review-final-01/positive/report.json"
+  },
+  "mutations": {
+    "width": {
+      "rejected": true,
+      "file": {
+        "path": "/workspace/n2s-cloud/continuation/open-pdk-review-final-01/mutation_width.drawio",
+        "bytes": 9372,
+        "sha256": "6837c8e1489f043020fc8f73a07cf544cbc2d8b99ef36292cf9ff458a67938bc"
+      },
+      "report": "/workspace/n2s-cloud/continuation/open-pdk-review-final-01/width/report.json",
+      "drawing_status": "failed",
+      "structure_status": "failed",
+      "simulation_status": "failed",
+      "numerical": {
+        "agree": false,
+        "compared": 239,
+        "missing": [
+          "tran:time (length 139 vs 142)",
+          "tran:v(m.xdut.xn.msky130_fd_pr__nfet_01v8#body) (length 139 vs 142)",
+          "tran:v(m.xdut.xn.msky130_fd_pr__nfet_01v8#dbody) (length 139 vs 142)",
+          "tran:v(m.xdut.xn.msky130_fd_pr__nfet_01v8#sbody) (length 139 vs 142)",
+          "tran:v(m.xdut.xp.msky130_fd_pr__pfet_01v8#body) (length 139 vs 142)",
+          "tran:v(m.xdut.xp.msky130_fd_pr__pfet_01v8#dbody) (length 139 vs 142)",
+          "tran:v(m.xdut.xp.msky130_fd_pr__pfet_01v8#sbody) (length 139 vs 142)",
+          "tran:v(vdd) (length 139 vs 142)",
+          "tran:i(vdd) (length 139 vs 142)",
+          "tran:v(vin) (length 139 vs 142)",
+          "tran:i(vin) (length 139 vs 142)",
+          "tran:v(vout) (length 139 vs 142)"
+        ],
+        "worst": [
+          "ac",
+          "v(vout)",
+          "(-11.76681820287978+2.245815409475451e-08j)",
+          "(-1.5913574780526+4.538002182035903e-10j)"
+        ],
+        "errors": [],
+        "surrogates": [],
+        "max_ratio": 864685.411467104,
+        "comparison_scope": "all_actual_raw_vectors_after_recorded_net_rename",
+        "net_rename": {}
+      },
+      "op_output_difference_v": 0.4148909386679648
+    },
+    "nf_added": {
+      "rejected": true,
+      "file": {
+        "path": "/workspace/n2s-cloud/continuation/open-pdk-review-final-01/mutation_nf_added.drawio",
+        "bytes": 9398,
+        "sha256": "f73268d682f638237ae1c53b9679895417f17880e55971c3832a5506127e59e7"
+      },
+      "report": "/workspace/n2s-cloud/continuation/open-pdk-review-final-01/nf_added/report.json",
+      "drawing_status": "failed",
+      "structure_status": "failed",
+      "simulation_status": "not_simulatable"
+    },
+    "model": {
+      "rejected": true,
+      "file": {
+        "path": "/workspace/n2s-cloud/continuation/open-pdk-review-final-01/mutation_model.drawio",
+        "bytes": 9372,
+        "sha256": "1848dfea20798fab7b1d3b8775cadb6fdb74891b33d7bb641ce0b46f822227a6"
+      },
+      "report": "/workspace/n2s-cloud/continuation/open-pdk-review-final-01/model/report.json",
+      "drawing_status": "failed",
+      "structure_status": "failed",
+      "simulation_status": "not_simulatable"
+    },
+    "missing_model": {
+      "rejected": true,
+      "file": {
+        "path": "/workspace/n2s-cloud/continuation/open-pdk-review-final-01/mutation_missing_model.drawio",
+        "bytes": 9336,
+        "sha256": "532e3334e74a6ac337cf150fc66e42e7cb158af5eefeeb9fea85cb395eb4876c"
+      },
+      "report": "/workspace/n2s-cloud/continuation/open-pdk-review-final-01/missing_model/report.json",
+      "drawing_status": "failed",
+      "structure_status": "failed",
+      "simulation_status": "failed",
+      "numerical": {
+        "agree": false,
+        "compared": 0,
+        "missing": [],
+        "worst": null,
+        "errors": [
+          "other: CalledProcessError: Command '['/workspace/n2s-cloud/eda/bin/ngspice', '-b', 'deck.cir']' returned non-zero exit status 1."
+        ],
+        "surrogates": [],
+        "comparison_scope": "all_actual_raw_vectors_after_recorded_net_rename",
+        "net_rename": {}
+      }
+    },
+    "wrong_gate": {
+      "rejected": true,
+      "file": {
+        "path": "/workspace/n2s-cloud/continuation/open-pdk-review-final-01/mutation_wrong_gate.drawio",
+        "bytes": 9234,
+        "sha256": "620492716d13e1553a2e50bdcf130b62eb61f62c3138a1829c2d384b2357c311"
+      },
+      "report": "/workspace/n2s-cloud/continuation/open-pdk-review-final-01/wrong_gate/report.json",
+      "drawing_status": "failed",
+      "structure_status": "failed",
+      "simulation_status": "not_simulatable"
+    },
+    "geometry": {
+      "rejected": true,
+      "file": {
+        "path": "/workspace/n2s-cloud/continuation/open-pdk-review-final-01/mutation_geometry.drawio",
+        "bytes": 9168,
+        "sha256": "1c7926d8256d8293138897f084295e60bbfb58c8062343b99a7f26bc5d0ae9a5"
+      },
+      "report": "/workspace/n2s-cloud/continuation/open-pdk-review-final-01/geometry/report.json",
+      "drawing_status": "failed",
+      "structure_status": "failed",
+      "simulation_status": "not_simulatable"
+    },
+    "connection": {
+      "rejected": true,
+      "file": {
+        "path": "/workspace/n2s-cloud/continuation/open-pdk-review-final-01/mutation_connection.drawio",
+        "bytes": 8898,
+        "sha256": "d70a920331ad1c8311219207012c26088338bcad62c30762550661d94bb8f88a"
+      },
+      "report": "/workspace/n2s-cloud/continuation/open-pdk-review-final-01/connection/report.json",
+      "drawing_status": "failed",
+      "structure_status": "failed",
+      "simulation_status": "not_simulatable"
+    },
+    "missing_include": {
+      "rejected": true,
+      "before": {
+        "path": "/workspace/n2s-cloud/continuation/open-pdk-review-final-01/missing_include/bundle/models.sp",
+        "bytes": 107,
+        "sha256": "18dcf7156ea254711a248ac3fbf98fe34200b2492efd4fd930e617e6c1866d09"
+      },
+      "file": {
+        "path": "/workspace/n2s-cloud/continuation/open-pdk-review-final-01/missing_include/bundle/models.sp",
+        "bytes": 53,
+        "sha256": "e6324885e869486f01c15a5a4d63599ad4a006168157e08a3ad92e729e32a3a5"
+      },
+      "report": "/workspace/n2s-cloud/continuation/open-pdk-review-final-01/missing_include/verify/report.json",
+      "simulation_status": "failed"
+    },
+    "nf_missing": {
+      "rejected": true,
+      "report": "/workspace/n2s-cloud/continuation/open-pdk-review-final-01/multiplicity/nf_missing/report.json",
+      "file": {
+        "path": "/workspace/n2s-cloud/continuation/open-pdk-review-final-01/multiplicity/nf_missing.drawio",
+        "bytes": 9482,
+        "sha256": "16131cb23393085968bf2fa675fb72b0b39079bb585b43b47bdfc59a830d3cdc"
+      }
+    },
+    "nf_changed": {
+      "rejected": true,
+      "report": "/workspace/n2s-cloud/continuation/open-pdk-review-final-01/multiplicity/nf_changed/report.json",
+      "file": {
+        "path": "/workspace/n2s-cloud/continuation/open-pdk-review-final-01/multiplicity/nf_changed.drawio",
+        "bytes": 9508,
+        "sha256": "89bbed851c557b03666f04d3e516ba40124816798d7bc2d55241049ad3793d88"
+      }
+    },
+    "ad_missing": {
+      "rejected": true,
+      "report": "/workspace/n2s-cloud/continuation/open-pdk-review-final-01/terminal_attributes/ad_missing/report.json",
+      "file": {
+        "path": "/workspace/n2s-cloud/continuation/open-pdk-review-final-01/terminal_attributes/ad_missing.drawio",
+        "bytes": 9633,
+        "sha256": "d1dfe3f44a7e46c964dbcf0b519f5bfbbcceda0bdd6e7a29f31a18ca5cd90841"
+      }
+    },
+    "ad_changed": {
+      "rejected": true,
+      "report": "/workspace/n2s-cloud/continuation/open-pdk-review-final-01/terminal_attributes/ad_changed/report.json",
+      "file": {
+        "path": "/workspace/n2s-cloud/continuation/open-pdk-review-final-01/terminal_attributes/ad_changed.drawio",
+        "bytes": 9663,
+        "sha256": "0b84ca7431c5243bb61f78a5a1d6f9c9d1b926f940cb33934b26edbda46e88d6"
+      }
+    }
+  },
+  "response": {
+    "source": {
+      "op": {
+        "points": 1,
+        "vectors": [
+          "v(vdd)",
+          "v(m.xdut.xn.msky130_fd_pr__nfet_01v8#body)",
+          "v(m.xdut.xn.msky130_fd_pr__nfet_01v8#dbody)",
+          "v(m.xdut.xn.msky130_fd_pr__nfet_01v8#sbody)",
+          "v(m.xdut.xp.msky130_fd_pr__pfet_01v8#body)",
+          "v(m.xdut.xp.msky130_fd_pr__pfet_01v8#dbody)",
+          "v(m.xdut.xp.msky130_fd_pr__pfet_01v8#sbody)",
+          "i(vdd)",
+          "v(vin)",
+          "i(vin)",
+          "v(vout)"
+        ],
+        "output_v": 0.4989144766243302
+      },
+      "ac": {
+        "points": 19,
+        "vectors": [
+          "frequency",
+          "v(m.xdut.xn.msky130_fd_pr__nfet_01v8#body)",
+          "v(m.xdut.xn.msky130_fd_pr__nfet_01v8#dbody)",
+          "v(m.xdut.xn.msky130_fd_pr__nfet_01v8#sbody)",
+          "v(m.xdut.xp.msky130_fd_pr__pfet_01v8#body)",
+          "v(m.xdut.xp.msky130_fd_pr__pfet_01v8#dbody)",
+          "v(m.xdut.xp.msky130_fd_pr__pfet_01v8#sbody)",
+          "v(vdd)",
+          "i(vdd)",
+          "v(vin)",
+          "i(vin)",
+          "v(vout)"
+        ],
+        "max_output_magnitude": 11.766818202879781
+      },
+      "tran": {
+        "points": 139,
+        "vectors": [
+          "time",
+          "v(m.xdut.xn.msky130_fd_pr__nfet_01v8#body)",
+          "v(m.xdut.xn.msky130_fd_pr__nfet_01v8#dbody)",
+          "v(m.xdut.xn.msky130_fd_pr__nfet_01v8#sbody)",
+          "v(m.xdut.xp.msky130_fd_pr__pfet_01v8#body)",
+          "v(m.xdut.xp.msky130_fd_pr__pfet_01v8#dbody)",
+          "v(m.xdut.xp.msky130_fd_pr__pfet_01v8#sbody)",
+          "v(vdd)",
+          "i(vdd)",
+          "v(vin)",
+          "i(vin)",
+          "v(vout)"
+        ],
+        "output_min_v": -0.03064386170873078,
+        "output_max_v": 1.858673729824329,
+        "output_span_v": 1.8893175915330598
+      },
+      "nontrivial": true
+    },
+    "other": {
+      "op": {
+        "points": 1,
+        "vectors": [
+          "v(vdd)",
+          "v(m.xdut.xn.msky130_fd_pr__nfet_01v8#body)",
+          "v(m.xdut.xn.msky130_fd_pr__nfet_01v8#dbody)",
+          "v(m.xdut.xn.msky130_fd_pr__nfet_01v8#sbody)",
+          "v(m.xdut.xp.msky130_fd_pr__pfet_01v8#body)",
+          "v(m.xdut.xp.msky130_fd_pr__pfet_01v8#dbody)",
+          "v(m.xdut.xp.msky130_fd_pr__pfet_01v8#sbody)",
+          "i(vdd)",
+          "v(vin)",
+          "i(vin)",
+          "v(vout)"
+        ],
+        "output_v": 0.4989144766243318
+      },
+      "ac": {
+        "points": 19,
+        "vectors": [
+          "frequency",
+          "v(m.xdut.xn.msky130_fd_pr__nfet_01v8#body)",
+          "v(m.xdut.xn.msky130_fd_pr__nfet_01v8#dbody)",
+          "v(m.xdut.xn.msky130_fd_pr__nfet_01v8#sbody)",
+          "v(m.xdut.xp.msky130_fd_pr__pfet_01v8#body)",
+          "v(m.xdut.xp.msky130_fd_pr__pfet_01v8#dbody)",
+          "v(m.xdut.xp.msky130_fd_pr__pfet_01v8#sbody)",
+          "v(vdd)",
+          "i(vdd)",
+          "v(vin)",
+          "i(vin)",
+          "v(vout)"
+        ],
+        "max_output_magnitude": 11.7668182028798
+      },
+      "tran": {
+        "points": 139,
+        "vectors": [
+          "time",
+          "v(m.xdut.xn.msky130_fd_pr__nfet_01v8#body)",
+          "v(m.xdut.xn.msky130_fd_pr__nfet_01v8#dbody)",
+          "v(m.xdut.xn.msky130_fd_pr__nfet_01v8#sbody)",
+          "v(m.xdut.xp.msky130_fd_pr__pfet_01v8#body)",
+          "v(m.xdut.xp.msky130_fd_pr__pfet_01v8#dbody)",
+          "v(m.xdut.xp.msky130_fd_pr__pfet_01v8#sbody)",
+          "v(vdd)",
+          "i(vdd)",
+          "v(vin)",
+          "i(vin)",
+          "v(vout)"
+        ],
+        "output_min_v": -0.03064386170873078,
+        "output_max_v": 1.858673729824329,
+        "output_span_v": 1.8893175915330598
+      },
+      "nontrivial": true
+    }
+  },
+  "multiplicity": {
+    "accepted": true,
+    "report": "/workspace/n2s-cloud/continuation/open-pdk-review-final-01/multiplicity/positive/report.json",
+    "source": {
+      "path": "/workspace/n2s-cloud/continuation/open-pdk-review-final-01/multiplicity/source.sp",
+      "bytes": 267,
+      "sha256": "d8d1ad6b488291d6ead2f1e37f0d9236654983b85369b005eb66b603c1f43276"
+    }
+  },
+  "terminal_attributes": {
+    "accepted": true,
+    "report": "/workspace/n2s-cloud/continuation/open-pdk-review-final-01/terminal_attributes/positive/report.json",
+    "source": {
+      "path": "/workspace/n2s-cloud/continuation/open-pdk-review-final-01/terminal_attributes/source.sp",
+      "bytes": 315,
+      "sha256": "dde79d4eb7d1b44a57210748816f53534f63ef31ea2e7fa04dad048542cdfa8c"
+    },
+    "analyses": [
+      "op"
+    ]
+  },
+  "passed": true
+}

@@ -1,4 +1,34 @@
-# Round 5 continuation build note
+# Integration continuation build note — 2026-11-04
+
+Current bases: GPT09d4ca21 and Claude65009295; independent GPT branch.
+The prior round-5 delivery below is a frozen historical checkpoint, not the
+acceptance of the new integration. See `refine-logs/continuation-20261104/`.
+
+| Rung | Required result | State |
+|---|---|---|
+| I0 | Complete remote history and authoritative dataset audit, preserve93 source files | Verified99 Claude commits /16 GPT;55 records with old39 unchanged |
+| I1 | Resolve semantic merge conflicts and both branches regression contracts | Final regression05: core999 passed/7 skipped/1 historical XPASS; extended1569 passed/30 skipped; zero failures/errors, identical source snapshot throughout. Historical whole-collection failures remain separately classified and retained |
+| I2 | Real open-PDK source-to-saved-native numerical witness with mutations | Portable saved/native SKY130 witness passed1907 full-vector comparisons on latest source;12 actual negative controls retained; source and saved drawing unchanged. Not original ALIGN foundry-model validation |
+| I3 | All55 actual saved-file/source/layout review and plain comparison deck | 47 strict inputs/8 source blockers;49 final artifacts including2 supplemental comparators;48 current native structural passes/1 external-context block,6 no drawing. New134-page PPT/PDF with55 comparisons, source continuations, hierarchy/detail pages and separate PDK witness |
+| I4 | Frozen second-sample reconstruction, separate merged engineering evidence and independent review | Completed new execution of existing49 sample:48 built,47 drawings;46 diagnostic equivalents/1ERROR; all failures retained in results/nsx_freeze2_reconstruction_20261104; historical outputs unchanged |
+
+Post05 display follow-up: one recognized-OTA caption overlap was repaired by
+changing a text anchor only;64 focused tests and a fresh complete76-device/254-role
+saved/native replay passed. The14 pages retain identical physical pins, body, wires
+and attributes. This source delta is recorded separately from regression05, with
+the original artifact and full-suite snapshot preserved.
+
+The current [delivery index](../results/align_review_20261104/README.md) and
+[validation archive](../results/continuation_validation_20261104/README.md) bind
+the actual saved artifacts and source hashes. Original39 records,93 source/image
+files and old39 deck assets are preserved. The48 structural passes include43 flat,
+three original-source hierarchies and two explicitly supplemental comparators.
+The complete SC testbench retains76 leaf devices/254 ordered roles over14 pages;
+28 actual-file negative controls are rejected. Full-page/partial/detail scopes
+remain explicit. Image agreement, saved/native structure and numerical validation
+are separate checks; this delivery makes no universal correctness claim.
+
+## Historical round-5 build note
 
 The authoritative final checks, selected artifacts and delivery status belong in
 [`results/round5_review/README.md`](../results/round5_review/README.md). This note
@@ -25,7 +55,9 @@ establish a frozen final deck.
   Upstream git-blob checks explicitly account for checked-out CRLF netlists.
 - ALIGN is pinned to `8d3cc2e9aa5511315203eb5cbfd00d2c88fdbd18`, still upstream
   HEAD at the audit. Official tree/image inspection found **0 genuine additional
-  official pairs** outside the retained 39. Older 17 extra input records/15
+  official pairs** outside the retained 39. That main-only conclusion is superseded
+  by the continuation audit of Claude's13 official primitive crops and3 alternate
+  references; see the current table above. Older 17 extra input records/15
   generated drawings do not supply additional official reference images.
 - `data/align_pairs/pair_check.json`: **5 visible topology matches, 16 core-only,
   10 source/image conflicts, 8 unresolved**. These source-reference categories
@@ -97,7 +129,7 @@ ARIS: `f76ec8d6b77792e2242cca049e08d0cbb7d54e19`. sol executes/routinely reviews
 astra handles major design. Fresh reviews remain same-family, provisional
 assurance. Paper writing and new baseline campaigns remain paused.
 
-## Current completion status
+## Historical round-5 completion status
 
 Final source and native replay: 39 retained, 32 passed, 7 source blockers; formal-port checks 25 passed, 7 not declared with independent saved/native boundary checks, 7 not run. `run-12-review-wired-filter` completed two real candidates and selected a normal rung-0 wired schematic under the explicit review policy; historical scores and exhausted budgets remain intact. Final full regression: 999 passed / 7 skipped / 1 historical XPASS, plus 397 extended tests passed. The notes/manifest-only PPT update also passed its four focused checks.
 

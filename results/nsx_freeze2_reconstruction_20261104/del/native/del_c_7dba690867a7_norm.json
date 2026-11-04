@@ -1,0 +1,266 @@
+[
+  {
+   "name": [
+      "extracted",
+      "extracted"
+   ],
+   "devices": [
+       [
+         ["sky130_fd_pr__nfet_01v8", 3],
+         ["sky130_fd_pr__pfet_g5v0d10v5", 16],
+         ["sky130_fd_pr__pfet_01v8", 3],
+         ["sky130_fd_pr__nfet_g5v0d10v5", 17],
+         ["r", 5],
+         ["sky130_fd_pr__diode_pd2nw_05v5", 1],
+         ["sky130_fd_pr__diode_pw2nd_05v5", 1],
+         ["(no matching element)", 0 ]
+       ], [
+         ["sky130_fd_pr__nfet_01v8", 3 ],
+         ["sky130_fd_pr__pfet_g5v0d10v5", 16 ],
+         ["sky130_fd_pr__pfet_01v8", 3 ],
+         ["sky130_fd_pr__nfet_g5v0d10v5", 17 ],
+         ["(no matching element)", 0 ],
+         ["sky130_fd_pr__diode_pd2nw_05v5", 1 ],
+         ["sky130_fd_pr__diode_pw2nd_05v5", 1 ],
+         ["sky130_fd_pr__res_xhigh_po_0p35", 5 ]
+       ]
+   ],
+   "nets": [
+    31,
+    31
+   ],
+   "badnets": [
+      [
+        [
+          [
+            "out",
+            [
+              [ "r", "end_a|end_b", 1 ]
+            ]
+          ]
+        ], [
+          [
+            "out",
+            [
+              [ "sky130_fd_pr__res_xhigh_po_0p35", "end_a|end_b", 1 ]
+            ]
+          ]
+        ]
+      ],
+      [
+        [
+          [
+            "avss",
+            [
+              [ "sky130_fd_pr__nfet_g5v0d10v5", "drain|source", 12 ],
+              [ "sky130_fd_pr__nfet_g5v0d10v5", "bulk", 17 ],
+              [ "r", "end_a|end_b", 1 ],
+              [ "sky130_fd_pr__diode_pw2nd_05v5", "anode", 1 ]
+            ]
+          ]
+        ], [
+          [
+            "avss",
+            [
+              [ "sky130_fd_pr__nfet_g5v0d10v5", "bulk", 17 ],
+              [ "sky130_fd_pr__nfet_g5v0d10v5", "drain|source", 12 ],
+              [ "sky130_fd_pr__diode_pw2nd_05v5", "anode", 1 ],
+              [ "sky130_fd_pr__res_xhigh_po_0p35", "end_a|end_b", 1 ]
+            ]
+          ]
+        ]
+      ],
+      [
+        [
+          [
+            "out0",
+            [
+              [ "sky130_fd_pr__nfet_g5v0d10v5", "drain|source", 2 ],
+              [ "r", "end_a|end_b", 2 ],
+              [ "sky130_fd_pr__pfet_g5v0d10v5", "drain|source", 1 ]
+            ]
+          ]
+        ], [
+          [
+            "out0",
+            [
+              [ "sky130_fd_pr__pfet_g5v0d10v5", "drain|source", 1 ],
+              [ "sky130_fd_pr__res_xhigh_po_0p35", "end_a|end_b", 2 ],
+              [ "sky130_fd_pr__nfet_g5v0d10v5", "drain|source", 2 ]
+            ]
+          ]
+        ]
+      ],
+      [
+        [
+          [
+            "vbias",
+            [
+              [ "sky130_fd_pr__nfet_g5v0d10v5", "drain|source", 2 ],
+              [ "sky130_fd_pr__pfet_g5v0d10v5", "drain|source", 1 ],
+              [ "r", "end_a|end_b", 1 ]
+            ]
+          ]
+        ], [
+          [
+            "vbias",
+            [
+              [ "sky130_fd_pr__pfet_g5v0d10v5", "drain|source", 1 ],
+              [ "sky130_fd_pr__nfet_g5v0d10v5", "drain|source", 2 ],
+              [ "sky130_fd_pr__res_xhigh_po_0p35", "end_a|end_b", 1 ]
+            ]
+          ]
+        ]
+      ],
+      [
+        [
+          [
+            "avdd",
+            [
+              [ "sky130_fd_pr__pfet_g5v0d10v5", "drain|source", 9 ],
+              [ "sky130_fd_pr__pfet_g5v0d10v5", "bulk", 16 ],
+              [ "r", "end_a|end_b", 2 ],
+              [ "sky130_fd_pr__diode_pd2nw_05v5", "cathode", 1 ]
+            ]
+          ]
+        ], [
+          [
+            "avdd",
+            [
+              [ "sky130_fd_pr__pfet_g5v0d10v5", "drain|source", 9 ],
+              [ "sky130_fd_pr__pfet_g5v0d10v5", "bulk", 16 ],
+              [ "sky130_fd_pr__diode_pd2nw_05v5", "cathode", 1 ],
+              [ "sky130_fd_pr__res_xhigh_po_0p35", "end_a|end_b", 2 ]
+            ]
+          ]
+        ]
+      ],
+      [
+        [
+          [
+            "net4",
+            [
+              [ "r", "end_a|end_b", 1 ],
+              [ "sky130_fd_pr__nfet_g5v0d10v5", "drain|source", 1 ]
+            ]
+          ],
+          [
+            "net6",
+            [
+              [ "r", "end_a|end_b", 1 ],
+              [ "sky130_fd_pr__pfet_g5v0d10v5", "drain|source", 1 ]
+            ]
+          ]
+        ], [
+          [
+            "net4",
+            [
+              [ "sky130_fd_pr__res_xhigh_po_0p35", "end_a|end_b", 1 ],
+              [ "sky130_fd_pr__nfet_g5v0d10v5", "drain|source", 1 ]
+            ]
+          ],
+          [
+            "net6",
+            [
+              [ "sky130_fd_pr__res_xhigh_po_0p35", "end_a|end_b", 1 ],
+              [ "sky130_fd_pr__pfet_g5v0d10v5", "drain|source", 1 ]
+            ]
+          ]
+        ]
+      ],
+      [
+        [
+          [
+            "in",
+            [
+              [ "sky130_fd_pr__nfet_g5v0d10v5", "gate", 1 ],
+              [ "sky130_fd_pr__nfet_g5v0d10v5", "drain|source", 1 ],
+              [ "sky130_fd_pr__diode_pd2nw_05v5", "anode", 1 ],
+              [ "sky130_fd_pr__diode_pw2nd_05v5", "cathode", 1 ],
+              [ "r", "end_a|end_b", 1 ],
+              [ "sky130_fd_pr__pfet_g5v0d10v5", "gate", 1 ]
+            ]
+          ]
+        ], [
+          [
+            "in",
+            [
+              [ "sky130_fd_pr__diode_pd2nw_05v5", "anode", 1 ],
+              [ "sky130_fd_pr__pfet_g5v0d10v5", "gate", 1 ],
+              [ "sky130_fd_pr__res_xhigh_po_0p35", "end_a|end_b", 1 ],
+              [ "sky130_fd_pr__nfet_g5v0d10v5", "gate", 1 ],
+              [ "sky130_fd_pr__nfet_g5v0d10v5", "drain|source", 1 ],
+              [ "sky130_fd_pr__diode_pw2nd_05v5", "cathode", 1 ]
+            ]
+          ]
+        ]
+      ]
+   ],
+   "badelements": [
+      [
+        [
+          [
+            "r:2",
+            [
+              [ "end_a", 5 ]
+            ]
+          ],
+          [
+            "r:3",
+            [
+              [ "end_a", 31 ]
+            ]
+          ],
+          [
+            "r:1",
+            [
+              [ "end_a", 6 ]
+            ]
+          ]
+        ], [
+          [
+            "sky130_fd_pr__res_xhigh_po_0p35:1",
+            [
+              [ "end_a", 6 ]
+            ]
+          ],
+          [
+            "sky130_fd_pr__res_xhigh_po_0p35:2",
+            [
+              [ "end_a", 5 ]
+            ]
+          ],
+          [
+            "sky130_fd_pr__res_xhigh_po_0p35:3",
+            [
+              [ "end_a", 31 ]
+            ]
+          ]
+        ]
+      ]
+   ],
+   "pins": [
+      [
+        "out",
+        "avss",
+        "dvdd",
+        "avdd",
+        "dout",
+        "in",
+        "dvss",
+        "stdby",
+        "ena"
+      ], [
+        "out",
+        "avss",
+        "dvdd",
+        "avdd",
+        "dout",
+        "in",
+        "dvss",
+        "stdby",
+        "ena"
+      ]
+   ]
+  }
+]

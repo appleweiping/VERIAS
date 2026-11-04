@@ -1,0 +1,180 @@
+{
+ "circuit": "prim_cm",
+ "image": "data/align_pairs/prim_cm/official.png",
+ "netlist": "data/align_pairs/inputs/prim_cm.sp",
+ "image_px": [
+  200,
+  108
+ ],
+ "coordinate_convention": "pixels, origin top-left, y grows downward",
+ "devices": [
+  {
+   "drawn_name": null,
+   "netlist_name": "M1",
+   "netlist_kind": "nmos",
+   "glyph": "mos_transistor",
+   "absorbed_into": null,
+   "center": [
+    43.6,
+    61.0
+   ],
+   "bbox": [
+    6.0,
+    39.0,
+    52.1,
+    82.9
+   ],
+   "gate_side": "right",
+   "source_toward": "down",
+   "label_side": null,
+   "note": "Left symbol: the 3-terminal MOS glyph of the table mirrored left/right, without polarity mark, arrow or bubble (gate plate x=50.6 right of the channel line x=36.6, both y 39-83). Drain elbow y=40.8 from the channel top left to the outer lead line x=7.7, which runs up through the plain tee (7.7,17.7) to the free end (7.7,6.1) = DA stub; source elbow y=81.2 from the channel bottom left to the lead line, then down x=7.7 to the corner (7.7,101.0) of the bottom wire (S). Gate: the right side of the plate is the left end of the common gate line y=60.5, which runs straight right to the M2 gate plate. Diode connection: from the tee (7.7,17.7) on the upper lead a wire runs right along y=17.7 over the top of the symbol to the corner (83.5,17.7), then down x=83.5 to the plain tee (83.5,60.5) on the gate line. Mapped to M1 (d=DA, g=DA, s=S, b=S): it is the only device whose upper lead is wired to the gate line (diode-connected reference device), the upper lead is the drain because it carries that gate tie, and the lower lead joins the other lower lead (common source S). Bulk not drawn (netlist bulk = S)."
+  },
+  {
+   "drawn_name": null,
+   "netlist_name": "M2",
+   "netlist_kind": "nmos",
+   "glyph": "mos_transistor",
+   "absorbed_into": null,
+   "center": [
+    156.4,
+    61.0
+   ],
+   "bbox": [
+    147.9,
+    39.0,
+    194.0,
+    82.9
+   ],
+   "gate_side": "left",
+   "source_toward": "down",
+   "label_side": null,
+   "note": "Right symbol: the unmirrored 3-terminal MOS glyph of the table (gate plate left of the channel line, as in the Switch and DCL cells: plate x=149.4, channel x=163.4, both y 39-83), mirror image of M1 about x~100.0. Drain elbow y=40.8 from the channel top right to the outer lead line x=192.2, then up to the free end (192.2,6.1) = DB stub (no tee on this lead); source elbow y=81.2 to the lead line, then down x=192.2 to the corner (192.2,101.0) of the bottom wire (S). Gate: the left side of the plate is the right end of the common gate line y=60.5 from M1 (only a ~0.3 px cap nub shows right of the plate at x~151, nothing beyond). Mapped to M2 (d=DB, g=DA, s=S, b=S): the output device of the mirror, gate on the diode node DA through the gate line, drain DB a free lead end. Bulk not drawn (netlist bulk = S)."
+  }
+ ],
+ "abstract_symbols": [],
+ "external_elements": [],
+ "ports": [
+  {
+   "net": "DA",
+   "side": "top",
+   "anchor": [
+    7.7,
+    6.1
+   ],
+   "drawn_as": "pin_stub",
+   "declared_port": true,
+   "text_center": null,
+   "stub_points": "up",
+   "note": "Free upper end (round cap) of the M1 drain lead x=7.7 (y 6.1-40.8) at the top-left corner of the drawing; the diode wire tees into this lead from the right at (7.7,17.7) without a dot, so the stub beyond the tee is 11.6 px long. Declared port DA of SCM_NMOS (reference input: M1 drain, M1 gate and M2 gate). Same height as DB (mirror image about x~100.0). Unlabelled."
+  },
+  {
+   "net": "DB",
+   "side": "top",
+   "anchor": [
+    192.2,
+    6.1
+   ],
+   "drawn_as": "pin_stub",
+   "declared_port": true,
+   "text_center": null,
+   "stub_points": "up",
+   "note": "Free upper end (round cap) of the M2 drain lead x=192.2 (y 6.1-40.8) at the top-right corner; mirror of DA (tips 7.74/192.23 about x~99.99) at the same height. Declared port DB (mirror output). Unlabelled."
+  },
+  {
+   "net": "S",
+   "side": "bottom",
+   "anchor": [
+    100.0,
+    101.0
+   ],
+   "drawn_as": "none",
+   "declared_port": true,
+   "text_center": null,
+   "stub_points": null,
+   "note": "Declared port S without a drawn pin: no free lead end, label or glyph. The common source is the closed bottom wire y=101.0 (x 6-194) joining the two lower leads at plain corners; the anchor is its midpoint, on the symmetry axis at the bottom edge of the drawing. Nothing is drawn below it (crop rows 104-106 are white; row 107 is the faint fringe of the table rule at primitives.png y 765-767). Same convention as the DP and CCP_S cells of the table (joined lower leads, no S stub). drawn_as none, so load_reference does not read it as a pin-stub port."
+  }
+ ],
+ "rails": [],
+ "net_presentation": [
+  {
+   "net": "DA",
+   "style": "wire",
+   "note": "One wire tree, no labels, no junction dots: DA stub end (7.7,6.1) down the M1 upper lead x=7.7 through the plain tee (7.7,17.7) to the drain-elbow corner (7.7,40.8) and along the elbow y=40.8 to the M1 channel top (36.6,40.8); the diode wire leaves the tee to the right along y=17.7 (x 7.7-83.5, above the M1 symbol), turns down at the corner (83.5,17.7) and runs down x=83.5 to the plain tee (83.5,60.5) on the common gate line y=60.5, which joins the M1 gate plate (right edge x=52.1) and the M2 gate plate (left edge x=147.9) in one straight segment across the axis."
+  },
+  {
+   "net": "DB",
+   "style": "wire",
+   "note": "DB stub end (192.2,6.1) down the M2 upper lead x=192.2 to the drain-elbow corner (192.2,40.8) and along the elbow y=40.8 to the M2 channel top (163.4,40.8). Unlabelled; mirror of the DA lead without the diode tee."
+  },
+  {
+   "net": "S",
+   "style": "wire",
+   "note": "M1 source elbow y=81.2 from the channel bottom (36.6,81.2) left to the corner (7.7,81.2), down x=7.7 to the corner (7.7,101.0), the bottom wire y=101.0 to the corner (192.2,101.0), up x=192.2 to the corner (192.2,81.2) and along the M2 source elbow to the channel bottom (163.4,81.2). Closed U-shaped wire without stub, label or dot, self-symmetric about x~100.0; the body ties (b=S) are not drawn."
+  }
+ ],
+ "symmetry": [
+  {
+   "axis": "vertical",
+   "coord": 100.0,
+   "pairs": [
+    [
+     "M1",
+     "M2"
+    ]
+   ],
+   "self_symmetric": [],
+   "note": "The two device glyphs and the S/D wiring are a left/right mirror image about x~100.0 (the centre of the 200-px crop): S/D lead lines 7.7/192.2, channels 36.6/163.4, gate plates 50.6/149.4 and centres 43.6/156.4 all reflect about 99.99; drain elbows y=40.8 and source elbows y=81.2 on both sides; stub tips DA/DB at the same height y=6.1; the bottom S wire (x 6-194) and the gate line y=60.5 (x 52-148 between the plates) are centred on the axis. Gates face the axis (M1 right, M2 left), the S/D lead lines are outermost. The only asymmetric element is the diode wire of net DA (tee (7.7,17.7) -> corner (83.5,17.7) -> tee (83.5,60.5)), drawn on the M1 side only, 16.5 px left of the axis. Nets: DA<->DB at the drain leads, S onto itself; the gate line is net DA on both sides. Unlike DP_NMOS, CCP_NMOS and CMC_NMOS, the template SCM_NMOS carries no SymmetricBlocks / SymmetricNets constraints, so the pair is taken from the drawing (mirrored glyphs on one row with opposite gate sides), as the current-mirror loads of the OTA annotations are (e.g. pmos_mirror_load [m1, m2] of cdb_lfa_five_transistor_ota_v2)."
+  }
+ ],
+ "rows": [
+  [
+   "M1",
+   "M2"
+  ]
+ ],
+ "columns": [
+  [
+   "M1"
+  ],
+  [
+   "M2"
+  ]
+ ],
+ "groups": [
+  {
+   "name": "Simple current mirror",
+   "function": "Two NMOS with a common gate DA and a common source S (template SCM_NMOS): M1 is diode-connected (drain tied to the gate line by the diode wire) and sets the gate voltage from the reference current entering DA; M2 copies that current into DB. Drawn side by side as mirror images with the gates facing each other and joined by one horizontal gate line; the diode wire loops over the top of M1 from its drain lead to the gate line; the sources are joined by the bottom wire.",
+   "devices": [
+    "M1",
+    "M2"
+   ],
+   "drawn_box": false
+  }
+ ],
+ "signal_flow": {
+  "inputs_side": "top-left: the reference current enters at the DA stub (7.7,6.1), the free top end of the drain lead of the diode-connected M1 at the top-left corner.",
+  "outputs_side": "top-right: the mirrored current is taken at the DB stub (192.2,6.1), the free top end of the M2 drain lead at the top-right corner, at the same height as DA; the common source S is the closed bottom wire y=101.0 without a pin.",
+  "direction": "left-to-right (reference/diode device M1 on the left, output device M2 on the right); drains up, common source down",
+  "notes": "Two mirror-image MOS glyphs side by side on one row (M1 left, M2 right, centres y=61.0, 112.8 px apart), gates facing the axis x~100.0 and joined by the straight gate line y=60.5, S/D lead lines at the outer edges (x 7.7 and 192.2). Both drain leads rise to free ends at the top corners (DA left, DB right); the source leads drop to one bottom wire y=101.0 (S). The diode connection of M1 is a rectangular loop in the upper left: from a tee on the M1 drain lead (y=17.7) right over the top of M1 to x=83.5 and down to a tee on the gate line. Drawing extent x 6.0-194.0, y 6.1-102.9; no rails, labels, junction dots or wire crossings."
+ },
+ "topology_differences": [
+  "No connectivity mismatch: both netlist devices are drawn once; traced terminals: M1 d = upper-left lead = DA (free end at the top, and the diode wire from the tee (7.7,17.7) to the gate-line tee (83.5,60.5)), g = DA (common gate line), s = S (bottom wire); M2 d = DB (upper-right lead, free end), g = DA (common gate line), s = S (bottom wire). No wire crossings; both tees are plain (no dots).",
+  "Drain and source follow from connectivity, not from a mark: the M1 upper lead is the drain because it carries the gate tie (M1 DA DA S); reading the lower lead as the drain would tie the M1 gate to its source. The lower leads of both devices are joined (common source S) and the M2 upper lead ends free (DB); reading the M2 upper lead as the source would put the M2 drain on the joined bottom wire with the M1 source, which contradicts M2 DB DA S. Hence source_toward down for both.",
+  "M1/M2 left/right is fixed by connectivity: only the left device has its upper lead wired to the gate line (diode connection), so left = M1 (reference, drain DA) and right = M2 (output, drain DB). Unlike the DP and CCP_S cells, the netlist is not invariant under M1<->M2, so there is no alternative mapping.",
+  "Bulk not drawn (3-terminal symbols): the input SCM_NMOS ties both bulks to S (M1 DA DA S S, M2 DB DA S S), the body-tied variant that matches a 3-terminal drawing; the 4-terminal SCM_NMOS_B (port B) of the same template file would differ only in the undrawn bulk.",
+  "Polarity not drawn (no arrow, bubble or mark): the row stands for SCM_NMOS and SCM_PMOS alike. Our input uses the NMOS template: consistent, but not checkable from the drawing.",
+  "Port S is declared but has no drawn pin: the common source is the closed bottom wire with no free end (drawn_as none). DA and DB are the only free lead ends; the gate line ends on both gate plates, and the round-capped ends of the plates are part of the glyph, not pins.",
+  "Template choice: the figure's row is 'Current mirror (CM)'; at 8d3cc2e the matching 3-port template is SCM_NMOS DA DB S (simple current mirror, devices M1/M2: our input). The CMC_* templates of the same file are common-gate pairs with a separate gate port G and no diode connection, which the drawn diode wire rules out.",
+  "Fully unlabelled: no instance names, no pin or net names, no parameters (w=w, l=90n)."
+ ],
+ "confidence_notes": [
+  "Frame: 200x108 RGBA PNG (opaque, alpha 255), black anti-aliased strokes 3.2-3.5 px wide (50 % edges) with round caps on white; one connected stroke component at grey thresholds 128/200/250 (no text, no stray marks). An exact crop (zero pixel difference) of ALIGN-public docs/sphinx_docs/source/images/primitives.png (1318x890, commit 8d3cc2e, sha256 ae1841ec...) at the crop box [288,657,488,765] of data/align_pairs/manifest.json, row 'Current mirror (CM)', column 'Schematic'. The table cell spans primitives.png x 263-509, y 646-767 (rules at y 646-648 and 765-767, x 263-264 and 508-509, i.e. crop y -11..-9 / 108..110 and x -25..-24 / 220..221); the cell pixels outside the crop (rows 649-656, columns 265-287 and 489-507) are white except the 1-px fringes of the horizontal rules (rows 649 and 764), so no stroke is clipped. Coordinates are darkness-weighted stroke centre lines in the continuous pixel frame of grid.py / overlay.py (pixel i spans [i, i+1)); every stroke is exactly axis-parallel (identical centroid in every row or column of the stroke). Accuracy about +/-0.3 px for centre lines and +/-1 px for ends and corners.",
+  "MOS centre = midpoint between the gate plate and the channel line at mid-channel between the drain and source elbows (round-5/6 convention; elbows y 40.77/81.16 -> 61.0): M1 (36.56+50.57)/2 = 43.6, M2 (149.41+163.41)/2 = 156.4. The common gate line (y=60.5: 60.55 darkness-weighted, 60.53 from the 50 % edges) is 0.4 px above mid-channel. bbox = symbol core at the 50 % stroke edges: outer edge of the S/D lead line to the outer edge of the gate plate (M1 x 6.0-52.1, M2 x 147.9-194.0), top edge of the drain elbow to bottom edge of the source elbow (y 39.0-82.9; the gate plates and channel lines span the same y 39.05-82.90). The upper leads with the stubs, the gate line between the plates, the diode wire and the bottom wire lie outside it.",
+  "Ports: each free lead end is a pin_stub (anchor = 50 % darkness crossing of the round-cap tip, stub_points = direction away from the device): DA (7.7,6.1), DB (192.2,6.1). S has no free end (drawn_as none; anchor = midpoint of the bottom wire, for the overlay only).",
+  "Scorer caveats: port_sides() places a pin relative to the centres of the devices on its net, testing left/right first. DA (7.7,6.1) lies 35.9 px left of the leftmost DA device (M1 x=43.6; M2 x=156.4 is on DA through its gate; eps = 0.1 pitch = 11.3 px), so its derived side is 'left', and DB (device M2 only) lies 35.8 px right of M2: 'right', although both stubs are drawn pointing up at the top corners (the 'side' fields give the drawn sides, 'top'). S (drawn_as none) is not read by load_reference and has no derived side. load_reference without a netlist argument looks for data/align_pairs/netlists/prim_cm.sp (absent) and falls back to the extent rule, which gives 'top' for both DA and DB (both device centres at one height); scripts/r5_layout_fidelity.py passes data/align_pairs/inputs/prim_cm.sp.",
+  "Self-check (scratch, not part of the evaluation): scoring this reference against itself with the input netlist gives DF = 1.0 over the defined terms tau_x_inv, ari_row, ari_col, pair_recall and port_side (tau_y and label_f1 are undefined: one row, no label nets). Its global mirror image (diode device M1 on the right, DA top-right) also gets DF = 1.0 through the mirror-invariant score (DF_strict 0.8, port_side_strict 0: DA derived 'right', DB 'left'), so DF does not check which side carries the reference device, although connectivity fixes it in this drawing (M1 left).",
+  "Rows/columns: both centres at y=61.0, so one row [M1, M2]; two columns (x 43.6 and 156.4, 112.8 px apart).",
+  "Ignored: the bottom pixel row (y 107) is a full-width row of value 254, the faint top fringe of the table rule just below the crop box (primitives.png y 765-767); the other near-white pixels are the outer 1-px halo of the strokes. The faint parallel lines seen on zoomed grid crops are Lanczos ringing of the zoom, not image content. No text anywhere in the crop."
+ ],
+ "provenance": "round 6: new annotation (single annotator, Claude subagent, from pixel scans and grid crops; no second annotator / adjudication); image data/align_pairs/prim_cm/official.png = crop of primitives.png row 'Current mirror (CM)', Schematic column (ALIGN-public 8d3cc2e, docs/sphinx_docs/source/images/primitives.png, crop box [288,657,488,765])."
+}

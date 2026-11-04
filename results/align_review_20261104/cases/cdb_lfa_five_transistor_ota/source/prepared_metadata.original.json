@@ -1,0 +1,316 @@
+{
+  "schema": 1,
+  "id": "cdb_lfa_five_transistor_ota",
+  "source_file": "five_transistor_OTA.sp",
+  "top": "five_transistor_OTA",
+  "scope": "declared_dut",
+  "reference_image": "schematic.PNG",
+  "reference_page": 1,
+  "auxiliary_images": [],
+  "official_match_status": "core_only",
+  "official_match_notes": [
+    "Official image includes external bias/load context beyond the selected DUT."
+  ],
+  "source_path": "/workspace/Netlist2Schematic/data/align_pairs/cdb_lfa_five_transistor_ota/five_transistor_OTA.sp",
+  "source_sha256": "5018f00da45eae9a016c6aa73ff1f1428bf8c97a0542376970fb33515a04c9f7",
+  "source_relative_path": "cdb_lfa_five_transistor_ota/five_transistor_OTA.sp",
+  "normalized_path": "/workspace/n2s-cloud/continuation/source-ground-context/prepared-55-v2/cdb_lfa_five_transistor_ota.sp",
+  "trace_path": "/workspace/n2s-cloud/continuation/source-ground-context/prepared-55-v2/cdb_lfa_five_transistor_ota.trace.json",
+  "registry": "align_bare_mos_4pin_v1",
+  "input_status": "parsed",
+  "blocked_reason": null,
+  "simulation_ready": false,
+  "simulation_limitation": "Structural preparation only; no model/testbench/numerical validation performed.",
+  "parameter_authority": "source_symbolic_or_literal",
+  "images": [
+    {
+      "file": "schematic.PNG",
+      "source": "CircuitsDatabase/Sized_Netlists/Low_frequency_analog/Five_transistor_OTA/schematic.PNG",
+      "blob": "842c24b22a583a06d4fcfeae84388090cfc7a57a",
+      "sha256": "6640da381c482c5de498d90693a8ca0a234444bce474ba5d44aa95a8761b1885"
+    }
+  ],
+  "path_portability": "source_relative_path is relative to the pair dataset; normalized_path/trace_path/source_path are runtime-local generated locations. Rerun prepare_align_review on each checkout/host.",
+  "primitive_canonicalization": "Existing strict parser canonicalizes bare Spectre nmos/pmos keyword masters into device kind; Device.model may therefore be None. Literal masters remain in normalized source and trace.original_fields. Custom named models are never substituted by this adapter and must remain explicit or block parsing.",
+  "source_parse_policy": {
+    "policy_version": "original_source_ground_v1",
+    "source_sha256": "5018f00da45eae9a016c6aa73ff1f1428bf8c97a0542376970fb33515a04c9f7",
+    "authority": "original_source_language_or_declarations_not_parenthesized_instances",
+    "original_language": "spice_or_derived_spice",
+    "parser_kwargs": {
+      "dialect": "spice",
+      "ground_aliases": true
+    }
+  },
+  "source_parse_policy_sha256": "36e33cb718338c9070a4303ada35c985d01e53925aa2ae8af8eabaca2c801f64",
+  "requires_registry": true,
+  "source_dialect": "spice_or_hspice",
+  "selected_definitions": [
+    "five_transistor_OTA"
+  ],
+  "excluded_statement_count": 0,
+  "n_devices": 6,
+  "kinds": {
+    "pmos": 2,
+    "nmos": 4
+  },
+  "ports": [
+    "vinn_ota",
+    "vinp_ota",
+    "vout_ota",
+    "id_ota",
+    "vdd_ota",
+    "vss_ota"
+  ],
+  "name_map": {
+    "adapter_devices": [
+      {
+        "scope": "five_transistor_OTA",
+        "source_name": "xp1",
+        "normalized_name": "xp1"
+      },
+      {
+        "scope": "five_transistor_OTA",
+        "source_name": "xp0",
+        "normalized_name": "xp0"
+      },
+      {
+        "scope": "five_transistor_OTA",
+        "source_name": "xn3",
+        "normalized_name": "xn3"
+      },
+      {
+        "scope": "five_transistor_OTA",
+        "source_name": "xn2",
+        "normalized_name": "xn2"
+      },
+      {
+        "scope": "five_transistor_OTA",
+        "source_name": "xn1",
+        "normalized_name": "xn1"
+      },
+      {
+        "scope": "five_transistor_OTA",
+        "source_name": "xn0",
+        "normalized_name": "xn0"
+      }
+    ],
+    "flattened_devices": [
+      {
+        "source_instance_path": [
+          "xp1"
+        ],
+        "normalized_name": "xp1",
+        "parsed_pins": {
+          "d": "vout_ota",
+          "g": "net19",
+          "s": "vdd_ota",
+          "b": "vdd_ota"
+        }
+      },
+      {
+        "source_instance_path": [
+          "xp0"
+        ],
+        "normalized_name": "xp0",
+        "parsed_pins": {
+          "d": "net19",
+          "g": "net19",
+          "s": "vdd_ota",
+          "b": "vdd_ota"
+        }
+      },
+      {
+        "source_instance_path": [
+          "xn3"
+        ],
+        "normalized_name": "xn3",
+        "parsed_pins": {
+          "d": "id_ota",
+          "g": "id_ota",
+          "s": "vss_ota",
+          "b": "vss_ota"
+        }
+      },
+      {
+        "source_instance_path": [
+          "xn2"
+        ],
+        "normalized_name": "xn2",
+        "parsed_pins": {
+          "d": "net017",
+          "g": "id_ota",
+          "s": "vss_ota",
+          "b": "vss_ota"
+        }
+      },
+      {
+        "source_instance_path": [
+          "xn1"
+        ],
+        "normalized_name": "xn1",
+        "parsed_pins": {
+          "d": "vout_ota",
+          "g": "vinn_ota",
+          "s": "net017",
+          "b": "vss_ota"
+        }
+      },
+      {
+        "source_instance_path": [
+          "xn0"
+        ],
+        "normalized_name": "xn0",
+        "parsed_pins": {
+          "d": "net19",
+          "g": "vinp_ota",
+          "s": "net017",
+          "b": "vss_ota"
+        }
+      }
+    ],
+    "source_nets": [
+      {
+        "scope": "five_transistor_OTA",
+        "source_name": "vout_ota",
+        "normalized_source_name": "vout_ota"
+      },
+      {
+        "scope": "five_transistor_OTA",
+        "source_name": "net19",
+        "normalized_source_name": "net19"
+      },
+      {
+        "scope": "five_transistor_OTA",
+        "source_name": "vdd_ota",
+        "normalized_source_name": "vdd_ota"
+      },
+      {
+        "scope": "five_transistor_OTA",
+        "source_name": "vdd_ota",
+        "normalized_source_name": "vdd_ota"
+      },
+      {
+        "scope": "five_transistor_OTA",
+        "source_name": "net19",
+        "normalized_source_name": "net19"
+      },
+      {
+        "scope": "five_transistor_OTA",
+        "source_name": "net19",
+        "normalized_source_name": "net19"
+      },
+      {
+        "scope": "five_transistor_OTA",
+        "source_name": "vdd_ota",
+        "normalized_source_name": "vdd_ota"
+      },
+      {
+        "scope": "five_transistor_OTA",
+        "source_name": "vdd_ota",
+        "normalized_source_name": "vdd_ota"
+      },
+      {
+        "scope": "five_transistor_OTA",
+        "source_name": "id_ota",
+        "normalized_source_name": "id_ota"
+      },
+      {
+        "scope": "five_transistor_OTA",
+        "source_name": "id_ota",
+        "normalized_source_name": "id_ota"
+      },
+      {
+        "scope": "five_transistor_OTA",
+        "source_name": "vss_ota",
+        "normalized_source_name": "vss_ota"
+      },
+      {
+        "scope": "five_transistor_OTA",
+        "source_name": "vss_ota",
+        "normalized_source_name": "vss_ota"
+      },
+      {
+        "scope": "five_transistor_OTA",
+        "source_name": "net017",
+        "normalized_source_name": "net017"
+      },
+      {
+        "scope": "five_transistor_OTA",
+        "source_name": "id_ota",
+        "normalized_source_name": "id_ota"
+      },
+      {
+        "scope": "five_transistor_OTA",
+        "source_name": "vss_ota",
+        "normalized_source_name": "vss_ota"
+      },
+      {
+        "scope": "five_transistor_OTA",
+        "source_name": "vss_ota",
+        "normalized_source_name": "vss_ota"
+      },
+      {
+        "scope": "five_transistor_OTA",
+        "source_name": "vout_ota",
+        "normalized_source_name": "vout_ota"
+      },
+      {
+        "scope": "five_transistor_OTA",
+        "source_name": "vinn_ota",
+        "normalized_source_name": "vinn_ota"
+      },
+      {
+        "scope": "five_transistor_OTA",
+        "source_name": "net017",
+        "normalized_source_name": "net017"
+      },
+      {
+        "scope": "five_transistor_OTA",
+        "source_name": "vss_ota",
+        "normalized_source_name": "vss_ota"
+      },
+      {
+        "scope": "five_transistor_OTA",
+        "source_name": "net19",
+        "normalized_source_name": "net19"
+      },
+      {
+        "scope": "five_transistor_OTA",
+        "source_name": "vinp_ota",
+        "normalized_source_name": "vinp_ota"
+      },
+      {
+        "scope": "five_transistor_OTA",
+        "source_name": "net017",
+        "normalized_source_name": "net017"
+      },
+      {
+        "scope": "five_transistor_OTA",
+        "source_name": "vss_ota",
+        "normalized_source_name": "vss_ota"
+      }
+    ],
+    "normalized_nets": [
+      "id_ota",
+      "net017",
+      "net19",
+      "vdd_ota",
+      "vinn_ota",
+      "vinp_ota",
+      "vout_ota",
+      "vss_ota"
+    ],
+    "note": "Adapter preserves source spelling in normalized text. Flattened instance paths, parsed pin nets and net-origin classification record parser canonicalization separately.",
+    "net_origin": {
+      "vout_ota": "user",
+      "net19": "user",
+      "vdd_ota": "user",
+      "id_ota": "user",
+      "vss_ota": "user",
+      "net017": "user",
+      "vinn_ota": "user",
+      "vinp_ota": "user"
+    }
+  }
+}

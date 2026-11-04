@@ -1,0 +1,254 @@
+{
+ "circuit": "c_34eaa182758b",
+ "image": "/workspace/n2s-cloud/continuation/nsx-freeze2-recovery-01/designer/c_34eaa182758b.png",
+ "netlist": "/workspace/n2s-cloud/continuation/nsx-freeze2-recovery-01/inputs/c_34eaa182758b.sp",
+ "image_px": null,
+ "coordinate_convention": "xschem schematic units, y grows downward",
+ "devices": [
+  {
+   "designer_name": "x1",
+   "netlist_name": "x1",
+   "netlist_kind": "subckt",
+   "center": [
+    -50.0,
+    -30.0
+   ],
+   "bbox": [
+    -202.5,
+    -60.0,
+    102.5,
+    0.0
+   ],
+   "xschem_symbol": "p_ibias.sym",
+   "rot_flip": [
+    0,
+    0
+   ],
+   "netlist_devices": [
+    "x1/M1",
+    "x1/M2",
+    "x1/M3",
+    "x1/M4",
+    "x1/M5",
+    "x1/M6",
+    "x1/M7",
+    "x1/M8",
+    "x1/M9"
+   ]
+  },
+  {
+   "designer_name": "x2",
+   "netlist_name": "x2",
+   "netlist_kind": "subckt",
+   "center": [
+    330.0,
+    -20.0
+   ],
+   "bbox": [
+    177.5,
+    -60.0,
+    482.5,
+    20.0
+   ],
+   "xschem_symbol": "pcell1s.sym",
+   "rot_flip": [
+    0,
+    0
+   ],
+   "netlist_devices": [
+    "x2/M1_",
+    "x2/M2_",
+    "x2/M3_"
+   ]
+  }
+ ],
+ "abstract_symbols": [],
+ "ports": [],
+ "rails": [],
+ "net_presentation": [
+  {
+   "net": "net1",
+   "designer_net": "#net1",
+   "style": "wire",
+   "islands": 1,
+   "labels": 0,
+   "wires": 0,
+   "ports": 0
+  },
+  {
+   "net": "net10",
+   "designer_net": "#net10",
+   "style": "wire",
+   "islands": 1,
+   "labels": 0,
+   "wires": 0,
+   "ports": 0
+  },
+  {
+   "net": "net2",
+   "designer_net": "#net2",
+   "style": "wire",
+   "islands": 1,
+   "labels": 0,
+   "wires": 0,
+   "ports": 0
+  },
+  {
+   "net": "net3",
+   "designer_net": "#net3",
+   "style": "wire",
+   "islands": 1,
+   "labels": 0,
+   "wires": 0,
+   "ports": 0
+  },
+  {
+   "net": "net4",
+   "designer_net": "#net4",
+   "style": "wire",
+   "islands": 1,
+   "labels": 0,
+   "wires": 0,
+   "ports": 0
+  },
+  {
+   "net": "net5",
+   "designer_net": "#net5",
+   "style": "wire",
+   "islands": 1,
+   "labels": 0,
+   "wires": 0,
+   "ports": 0
+  },
+  {
+   "net": "net6",
+   "designer_net": "#net6",
+   "style": "wire",
+   "islands": 1,
+   "labels": 0,
+   "wires": 0,
+   "ports": 0
+  },
+  {
+   "net": "net7",
+   "designer_net": "#net7",
+   "style": "wire",
+   "islands": 1,
+   "labels": 0,
+   "wires": 0,
+   "ports": 0
+  },
+  {
+   "net": "net8",
+   "designer_net": "#net8",
+   "style": "wire",
+   "islands": 1,
+   "labels": 0,
+   "wires": 0,
+   "ports": 0
+  },
+  {
+   "net": "net9",
+   "designer_net": "#net9",
+   "style": "wire",
+   "islands": 1,
+   "labels": 0,
+   "wires": 0,
+   "ports": 0
+  }
+ ],
+ "symmetry": [],
+ "groups": [],
+ "reference_acceptance": {
+  "accepted": false,
+  "two_way": true,
+  "pin_match": false,
+  "wired_pin_share": 0.0,
+  "n_devices": 2,
+  "issues": [
+   "pins not on a wire, label or pin: ['x1.p0', 'x1.p1', 'x1.p2', 'x1.p3', 'x1.p4', 'x2.p0', 'x2.p1', 'x2.p2', 'x2.p3', 'x2.p4']",
+   "wired_pin_share 0.00 < 0.5"
+  ],
+  "dangling_pins": [
+   "x1.p0",
+   "x1.p1",
+   "x1.p2",
+   "x1.p3",
+   "x1.p4",
+   "x2.p0",
+   "x2.p1",
+   "x2.p2",
+   "x2.p3",
+   "x2.p4"
+  ]
+ },
+ "unmapped_designer_devices": [],
+ "provenance": {
+  "sch": "/workspace/n2s-cloud/continuation/nsx-freeze2-recovery-01/n2s_data/stage1/nurirfansyah__tt07-analog-its_ip_alits02/xsch/idac/idac_6bit.sch",
+  "repo": "nurirfansyah/tt07-analog-its_ip_alits02",
+  "sha": "8bd6a0ede8e7925799cddaed034cbf0609feda96",
+  "path": "xsch/idac/idac_6bit.sch",
+  "license": [
+   "Apache-2.0"
+  ],
+  "reader": "n2s.eda.xschem_read (frozen) via scripts/r7_nsx/annotate_from_sch.py",
+  "sym_dirs": [
+   "/workspace/n2s-cloud/continuation/nsx-freeze2-recovery-01/n2s_data/stage1/nurirfansyah__tt07-analog-its_ip_alits02/xsch/idac",
+   "/workspace/n2s-cloud/continuation/nsx-freeze2-recovery-01/n2s_data/stage1/nurirfansyah__tt07-analog-its_ip_alits02/xsch/idac",
+   "/workspace/n2s-cloud/continuation/nsx-freeze2-recovery-01/n2s_data/stage1/nurirfansyah__tt07-analog-its_ip_alits02",
+   "/workspace/n2s-cloud/continuation/nsx-freeze2-recovery-01/pdk/sky130A/libs.tech/xschem",
+   "/workspace/n2s-cloud/continuation/nsx-freeze2-recovery-01/pdk/ihp-sg13g2/libs.tech/xschem",
+   "/workspace/n2s-cloud/continuation/nsx-freeze2-recovery-01/pdk/ihp-sg13g2/libs.tech/xschem/sg13g2_pr",
+   "/workspace/n2s-cloud/eda/share/xschem/xschem_library",
+   "/workspace/n2s-cloud/eda/share/xschem/xschem_library/devices"
+  ],
+  "designer_to_craw": {
+   "x1/M1": "x1/M1",
+   "x1/M2": "x1/M2",
+   "x1/M3": "x1/M3",
+   "x1/M4": "x1/M4",
+   "x1/M5": "x1/M5",
+   "x1/M6": "x1/M6",
+   "x1/M7": "x1/M7",
+   "x1/M8": "x1/M8",
+   "x1/M9": "x1/M9",
+   "x2/M1": "x2/M1_",
+   "x2/M2": "x2/M2_",
+   "x2/M3": "x2/M3_"
+  },
+  "designer_net_to_framework": {
+   "net1": "net1",
+   "net10": "net10",
+   "net2": "net2",
+   "net3": "net3",
+   "net4": "net4",
+   "net5": "net5",
+   "net6": "net6",
+   "net7": "net7",
+   "net8": "net8",
+   "net9": "net9",
+   "x1/net1": "x1/net1",
+   "x1/net2": "x1/net2",
+   "x1/net3": "x1/net3",
+   "x2/net1": "x2/net1",
+   "x2/net2": "x2/net2"
+  },
+  "reader_net_to_xschem": {
+   "#net1": "net1",
+   "#net2": "net2",
+   "#net3": "net3",
+   "#net4": "net4",
+   "#net5": "net5",
+   "#net6": "net6",
+   "#net7": "net7",
+   "#net8": "net8",
+   "#net9": "net9",
+   "#net10": "net10"
+  }
+ },
+ "conventions": {
+  "port_side_scored": "drawn_as == pin_stub only (signal ports); supply / ground ports are supply_pin_stub, kept out of the port-side term (ALIGN convention)",
+  "side": "as DF computes it (port_sides with the deck's net membership); informational",
+  "orientation": "gate_side / source_toward are not DF terms; scripts/r7_nsx/layout_fidelity.py reports them as a separate orientation agreement"
+ }
+}

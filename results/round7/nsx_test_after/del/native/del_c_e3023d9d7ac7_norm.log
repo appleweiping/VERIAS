@@ -1,0 +1,74 @@
+Netgen 1.5.272 compiled on Tue Mar  5 23:16:53 UTC 2024
+Warning: netgen command 'format' use fully-qualified name '::netgen::format'
+Warning: netgen command 'global' use fully-qualified name '::netgen::global'
+Generating JSON file result
+Reading netlist file /tmp/r4lvs_n9g_j7nu/norm.spice
+Reading netlist file /tmp/r4lvs_n9g_j7nu/xschem.spice
+
+Reading setup file /tmp/claude-0/r7/nsx_test_after/del/native/del_c_e3023d9d7ac7_norm.setup.tcl
+
+No property as found for device sky130_fd_pr__nfet_01v8
+No property ad found for device sky130_fd_pr__nfet_01v8
+No property ps found for device sky130_fd_pr__nfet_01v8
+No property pd found for device sky130_fd_pr__nfet_01v8
+No property as found for device sky130_fd_pr__nfet_01v8
+No property ad found for device sky130_fd_pr__nfet_01v8
+No property ps found for device sky130_fd_pr__nfet_01v8
+No property pd found for device sky130_fd_pr__nfet_01v8
+No property area found for device c
+No property w found for device r
+No property l found for device r
+No property area found for device sky130_fd_pr__cap_mim_m3_2
+No property as found for device sky130_fd_pr__pfet_01v8
+No property ad found for device sky130_fd_pr__pfet_01v8
+No property ps found for device sky130_fd_pr__pfet_01v8
+No property pd found for device sky130_fd_pr__pfet_01v8
+No property w found for device sky130_fd_pr__res_xhigh_po_1p41
+No property ad found for device sky130_fd_pr__pfet_01v8
+No property as found for device sky130_fd_pr__pfet_01v8
+No property pd found for device sky130_fd_pr__pfet_01v8
+No property ps found for device sky130_fd_pr__pfet_01v8
+Comparison output logged to file /tmp/claude-0/r7/nsx_test_after/del/native/del_c_e3023d9d7ac7_norm.txt
+Logging to file "/tmp/claude-0/r7/nsx_test_after/del/native/del_c_e3023d9d7ac7_norm.txt" enabled
+
+Contents of circuit 1:  Circuit: 'extracted'
+Circuit extracted contains 32 device instances.
+  Class: sky130_fd_pr__nfet_01v8 instances:  10
+  Class: c                     instances:   1
+  Class: r                     instances:  10
+  Class: sky130_fd_pr__pfet_01v8 instances:  11
+Circuit contains 18 nets.
+Contents of circuit 2:  Circuit: 'extracted'
+Circuit extracted contains 32 device instances.
+  Class: sky130_fd_pr__nfet_01v8 instances:  10
+  Class: sky130_fd_pr__cap_mim_m3_2 instances:   1
+  Class: sky130_fd_pr__pfet_01v8 instances:  11
+  Class: sky130_fd_pr__res_xhigh_po_1p41 instances:  10
+Circuit contains 18 nets.
+
+Circuit was modified by parallel/series device merging.
+New circuit summary:
+
+Contents of circuit 1:  Circuit: 'extracted'
+Circuit extracted contains 23 device instances.
+  Class: sky130_fd_pr__nfet_01v8 instances:  10
+  Class: c                     instances:   1
+  Class: r                     instances:   1
+  Class: sky130_fd_pr__pfet_01v8 instances:  11
+Circuit contains 9 nets.
+Contents of circuit 2:  Circuit: 'extracted'
+Circuit extracted contains 23 device instances.
+  Class: sky130_fd_pr__nfet_01v8 instances:  10
+  Class: sky130_fd_pr__cap_mim_m3_2 instances:   1
+  Class: sky130_fd_pr__pfet_01v8 instances:  11
+  Class: sky130_fd_pr__res_xhigh_po_1p41 instances:   1
+Circuit contains 9 nets.
+
+Circuit 1 contains 23 devices, Circuit 2 contains 23 devices.
+Circuit 1 contains 9 nets,    Circuit 2 contains 9 nets.
+
+
+Final result: 
+Netlists do not match.
+Logging to file "/tmp/claude-0/r7/nsx_test_after/del/native/del_c_e3023d9d7ac7_norm.txt" disabled
+LVS Done.

@@ -1,0 +1,120 @@
+{
+ "condition": "raw",
+ "convert_report": {
+  "by_kind": {
+   "nmos": 3,
+   "pmos": 3
+  },
+  "control_blocks": 0,
+  "converted": 6,
+  "extra_pins": {},
+  "kept_x": [],
+  "ok": true,
+  "pdk": "sky130",
+  "pin_count_errors": [],
+  "unknown_models": []
+ },
+ "deck": "/workspace/n2s-cloud/continuation/nsx-freeze2-recovery-01/inputs/c_8ecc73923faa.sp",
+ "deck_sha256": "590a390647d6be9e93046c07b718e983fca1b827b82349c22edfa8eb49b4691e",
+ "dev": {
+  "M1": "M2",
+  "M2": "M5",
+  "M3": "M6",
+  "M4": "M4",
+  "M5": "M1",
+  "M6": "M3"
+ },
+ "dev_converted": {
+  "M1": "M2",
+  "M2": "M5",
+  "M3": "M6",
+  "M4": "M4",
+  "M5": "M1",
+  "M6": "M3"
+ },
+ "diagnostic_workaround": null,
+ "id": "c_8ecc73923faa",
+ "ingest_ok": true,
+ "license": [
+  "Apache-2.0"
+ ],
+ "n_devices": 6,
+ "net": {
+  "avdd": "avdd",
+  "avss": "avss",
+  "dvdd": "dvdd",
+  "dvss": "dvss",
+  "in": "in",
+  "in_b": "in_b",
+  "out": "out",
+  "out_b": "out_b"
+ },
+ "net_map_issues": [],
+ "opaque_id": "nsx049",
+ "path": "xschem/level_shift.sch",
+ "pdk": "sky130",
+ "ports": [
+  {
+   "direction": "inout",
+   "name": "avdd",
+   "role": "supply"
+  },
+  {
+   "direction": "inout",
+   "name": "dvdd",
+   "role": "supply"
+  },
+  {
+   "direction": "out",
+   "name": "out",
+   "role": "signal"
+  },
+  {
+   "direction": "out",
+   "name": "out_b",
+   "role": "signal"
+  },
+  {
+   "direction": "in",
+   "name": "in",
+   "role": "signal"
+  },
+  {
+   "direction": "inout",
+   "name": "dvss",
+   "role": "ground"
+  },
+  {
+   "direction": "inout",
+   "name": "avss",
+   "role": "ground"
+  },
+  {
+   "direction": "out",
+   "name": "in_b",
+   "role": "signal"
+  }
+ ],
+ "rails_seen_by_framework": {
+  "avdd": "supply",
+  "avss": "ground",
+  "dvdd": "supply",
+  "dvss": "ground"
+ },
+ "repo": "efabless/sky130_be_ip__lsxo",
+ "roundtrip_issues": [],
+ "roundtrip_ok": true,
+ "sch": "/workspace/n2s-cloud/continuation/nsx-freeze2-recovery-01/n2s_data/stage1/efabless__sky130_be_ip__lsxo/xschem/level_shift.sch",
+ "seed": 0,
+ "sha": "6b9be31eb51f971fe9f02dee3f2b15589cb1b259",
+ "sim_netlist": "/workspace/n2s-cloud/continuation/nsx-freeze2-recovery-01/n2s_data/netlists/sim/c_8ecc73923faa.spice",
+ "sim_sha256": "e32c3c1a52b6d59b1b2beef4c854006b0dd77f67edff20e76c193c3f91b96c6d",
+ "spice_ground_merge": [],
+ "sym_dirs": [
+  "/workspace/n2s-cloud/continuation/nsx-freeze2-recovery-01/n2s_data/stage1/efabless__sky130_be_ip__lsxo/xschem",
+  "/workspace/n2s-cloud/continuation/nsx-freeze2-recovery-01/n2s_data/stage1/efabless__sky130_be_ip__lsxo/xschem",
+  "/workspace/n2s-cloud/continuation/nsx-freeze2-recovery-01/n2s_data/stage1/efabless__sky130_be_ip__lsxo"
+ ],
+ "tier": "S",
+ "unresolved_cells": []
+}

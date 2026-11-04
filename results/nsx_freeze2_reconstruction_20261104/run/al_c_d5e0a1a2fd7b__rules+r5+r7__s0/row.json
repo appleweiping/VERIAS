@@ -1,0 +1,389 @@
+{
+ "id": "al_c_d5e0a1a2fd7b",
+ "n": 57,
+ "tier": "XL",
+ "method": "rules+r5+r7",
+ "mix": "round4-designer",
+ "arm": "rules+r5+r7",
+ "seed_block": 0,
+ "n_stages": 6,
+ "J": 131,
+ "Jp": 131,
+ "G_nr": 0,
+ "X": 0,
+ "Lw": 131,
+ "B": 17,
+ "WL": 9210.0,
+ "area": 17641500,
+ "hard": 0,
+ "K": 131,
+ "S": 161.25150000000002,
+ "verified": true,
+ "rung": 5,
+ "draw_hash": "045945d66bc11153",
+ "label_rollbacks": [],
+ "arr_source": "zsrc",
+ "arr_key": "bb61e5b3281d24f4",
+ "n_blocks": 6,
+ "stage": "arr",
+ "pl_hash": "a58b23b757fffbff",
+ "labels": [],
+ "n_arr": 1,
+ "n_eval": 1,
+ "n_leafsets": 1,
+ "n_leafspecs": 6,
+ "det_sum": 4.697,
+ "det_max": 1.516,
+ "t_eval_sum": 1020.05,
+ "n_computed_engine": 1,
+ "tie_fired": false,
+ "n_tied": 0,
+ "n_tie_set": null,
+ "dir_mirrored": false,
+ "dir_ok": true,
+ "n_refill_dup": 0,
+ "direction_normalization_report": null,
+ "n_refill_short": 0,
+ "n_dup_eval": 0,
+ "pairs_hard_hash": "4f53cda18c2b",
+ "pairs_soft_hash": "4f53cda18c2b",
+ "n_soft_edits": 0,
+ "t_first_verified": 1050.793,
+ "constructive_leaves": 0,
+ "body_tie_final": {
+  "applied": true,
+  "n_body_tied": 21,
+  "rung": 5
+ },
+ "unique_target": 24,
+ "n_unique": 1,
+ "budget_status": "time_limit",
+ "n_attempts": 1,
+ "selected_idx": 0,
+ "selected_source": "zsrc",
+ "wall": 1249.204,
+ "DCO": {
+  "X": 0,
+  "Lw_sig": 128,
+  "pair_miss": 0,
+  "axis_excess": 0,
+  "side_miss": 0,
+  "rel_miss": 0,
+  "label_wired": 0,
+  "B": 17,
+  "aspect": 0.0,
+  "flow_miss": 2,
+  "aspect_raw": 2.272,
+  "DCO": 130.85,
+  "details": {
+   "signal_labels": [
+    "bias_en_n",
+    "di_bias_en",
+    "net1",
+    "net3",
+    "net4",
+    "net5",
+    "net6",
+    "net7",
+    "net8",
+    "net9",
+    "vbias",
+    "vbiasc",
+    "vgs_m34",
+    "vres",
+    "vsu",
+    "x2/di_phi_1_n",
+    "x2/di_phi_2_n",
+    "x2/net1",
+    "x2/net2",
+    "xm1/net1",
+    "xm1c/net1",
+    "xm2/net1",
+    "xm2c/net1",
+    "xm3/net1",
+    "xm3/net2",
+    "xm3/net3",
+    "xm4/net1",
+    "xm4/net2",
+    "xm4/net3",
+    "xmsu1/net1",
+    "xmsu1/net2",
+    "xmsu1/net3",
+    "xmsu2/net1",
+    "xmsu2/net2",
+    "xmsu2/net3"
+   ],
+   "wired_label_nets": [],
+   "unmirrored_pairs": [],
+   "split_axes": [],
+   "side_violations": [],
+   "relation_violations": [],
+   "reference_violations": [],
+   "flow_violations": [
+    [
+     "xM4/M4",
+     "VIout"
+    ],
+    [
+     "Vmeas2",
+     "xMSU1/M4_"
+    ]
+   ]
+  }
+ },
+ "intent_source": "rules",
+ "compile_report": {
+  "n_blocks": 6,
+  "unclaimed_stages": [],
+  "dropped_relations": [],
+  "arrangements": [
+   "intent_flat"
+  ],
+  "pair_adds": [],
+  "labels": [
+   "di_phi_1",
+   "di_phi_2"
+  ],
+  "direction_source": "zsrc"
+ },
+ "n_intent_unique": 0,
+ "block_report": [],
+ "cid": "al_c_d5e0a1a2fd7b",
+ "seed": 0,
+ "wall_job": 1250.21,
+ "intent": {
+  "aspect_glyph": true,
+  "axis_groups": [],
+  "axis_per_pair": true,
+  "bias_nets": [],
+  "ends_free": false,
+  "flow_rtl": [],
+  "function": "",
+  "ground": [
+   "VSS"
+  ],
+  "groups": [
+   {
+    "devices": [
+     "xMSU2/M2___",
+     "MPD1",
+     "CSU1",
+     "x1/M1",
+     "x1/M2",
+     "MPD5",
+     "xMSU2/M1___",
+     "MPD2",
+     "xMSU2/M3_",
+     "xMSU2/M4_"
+    ],
+    "id": "S1",
+    "name": "input"
+   },
+   {
+    "devices": [
+     "x2/x5/M2",
+     "x2/x1/M1____",
+     "x2/x3/M1____",
+     "x2/x4/M2____",
+     "x2/C1",
+     "x2/C2",
+     "x2/x4/M1____",
+     "x2/x1/M2____",
+     "x2/x3/M2____",
+     "MDEC1",
+     "x2/x5/M1"
+    ],
+    "id": "S2",
+    "name": "input"
+   },
+   {
+    "devices": [
+     "VIdd"
+    ],
+    "id": "S3",
+    "name": "aux"
+   },
+   {
+    "devices": [
+     "xM2/M2_",
+     "xM1/M2_",
+     "xM1c/M1_",
+     "xM2c/M1_",
+     "xM2c/M2_",
+     "x2/x6/M2",
+     "xM1c/M2_",
+     "x2/x2/M2____",
+     "x2/x2/M1____",
+     "xM1/M1_",
+     "MPD4",
+     "MPD7",
+     "x2/x6/M1",
+     "xM2/M1_"
+    ],
+    "id": "S4",
+    "name": "input"
+   },
+   {
+    "devices": [
+     "MPD3",
+     "VIref",
+     "xM3/M3",
+     "xM4/M3",
+     "xM3/M2__",
+     "xM4/M2__",
+     "xM4/M4",
+     "MPD6",
+     "Vmeas2",
+     "xM3/M1__",
+     "xM4/M1__",
+     "xM3/M4",
+     "MDEC2"
+    ],
+    "id": "S5",
+    "name": "input"
+   },
+   {
+    "devices": [
+     "xMSU1/M2___",
+     "xMSU1/M3_",
+     "xMSU1/M4_",
+     "MDEC3",
+     "VIout",
+     "VIref5",
+     "Vmeas1",
+     "xMSU1/M1___"
+    ],
+    "id": "S6",
+    "name": "input"
+   }
+  ],
+  "label_nets": [
+   "di_phi_1",
+   "di_phi_2"
+  ],
+  "pair_axis": "vertical",
+  "pairs": [],
+  "port_roles": {
+   "VDD": "supply",
+   "VSS": "ground",
+   "Vbias": "bias",
+   "Vbiasc": "bias",
+   "di_bias_en": "bias",
+   "di_phi_1": "clock",
+   "di_phi_2": "clock"
+  },
+  "port_sides": {},
+  "quads": [],
+  "references": [],
+  "relations": [],
+  "repairs": [],
+  "source": "rules",
+  "split_nets": [],
+  "stacks": [
+   [
+    "VIout",
+    "xM2c/M2_"
+   ],
+   [
+    "MPD3",
+    "MPD6"
+   ],
+   [
+    "x1/M1",
+    "x1/M2"
+   ],
+   [
+    "xM1c/M1_",
+    "xM1/M2_"
+   ],
+   [
+    "VIref",
+    "xM1c/M2_"
+   ],
+   [
+    "xM4/M4",
+    "VIout"
+   ],
+   [
+    "Vmeas2",
+    "xMSU1/M4_"
+   ],
+   [
+    "x2/x5/M1",
+    "x2/x5/M2"
+   ],
+   [
+    "x2/x6/M1",
+    "x2/x6/M2"
+   ],
+   [
+    "xM1/M2_",
+    "xM1/M1_"
+   ],
+   [
+    "xM1c/M2_",
+    "xM1c/M1_"
+   ],
+   [
+    "xM2/M2_",
+    "xM2/M1_"
+   ],
+   [
+    "xM2c/M2_",
+    "xM2c/M1_"
+   ],
+   [
+    "xM3/M1__",
+    "xM3/M2__"
+   ],
+   [
+    "xM3/M3",
+    "xM3/M4"
+   ],
+   [
+    "xM3/M2__",
+    "xM3/M3"
+   ],
+   [
+    "xM4/M1__",
+    "xM4/M2__"
+   ],
+   [
+    "xM4/M3",
+    "xM4/M4"
+   ],
+   [
+    "xM4/M2__",
+    "xM4/M3"
+   ],
+   [
+    "xMSU1/M2___",
+    "xMSU1/M1___"
+   ],
+   [
+    "xMSU1/M4_",
+    "xMSU1/M3_"
+   ],
+   [
+    "xMSU1/M3_",
+    "xMSU1/M2___"
+   ],
+   [
+    "xMSU2/M2___",
+    "xMSU2/M1___"
+   ],
+   [
+    "xMSU2/M4_",
+    "xMSU2/M3_"
+   ],
+   [
+    "xMSU2/M3_",
+    "xMSU2/M2___"
+   ]
+  ],
+  "supply": [
+   "VDD",
+   "net2"
+  ]
+ }
+}

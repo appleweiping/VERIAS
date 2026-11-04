@@ -1,0 +1,240 @@
+{
+  "schema": "n2s.integration-independent-review.v1",
+  "reviewer": {
+    "agent": "/root/integration_reviewer",
+    "model_family": "GPT/Sol",
+    "role": "fresh independent implementation and evidence reviewer",
+    "assurance": "same-family / provisional",
+    "aris_commit": "f76ec8d6b77792e2242cca049e08d0cbb7d54e19"
+  },
+  "time_utc": "2026-11-04T14:34:05.224061+00:00",
+  "verdict": "bounded_required_fixes_closed; provisional semantic acceptance of reviewed scope",
+  "scope": {
+    "repo": "/workspace/Netlist2Schematic",
+    "branch": "gpt/align-review-open-pdk-20261104",
+    "parents": {
+      "gpt": "09d4ca21e6f19c2f122e9ee874fced20f59b2e36",
+      "claude": "6500929526dac6924d11de2425cdc0eb2f6342cd",
+      "base": "3e9bdd54d6757851122bb9365990a87f4333b502"
+    },
+    "review_basis": "Actual working source and raw semantic diffs against both parents; actual saved artifacts, native output, simulation raw plots and focused counterexamples. Historical result directories were preserved and not mechanically re-reviewed.",
+    "snapshot": "/workspace/n2s-cloud/continuation/integration-review/reviewed-source-snapshot.json",
+    "reviewed_source_hashes": {
+      "src/n2s/netlist.py": "7a63c566ee500258ec81666af02b3d67e457be96d5dd11c424c28b3f12dd7508",
+      "src/n2s/spice/spectre.py": "b7392515396a0d0910e1caf6f92f3471296da6f8d77aefd5297cdffd775be769",
+      "src/n2s/spice/grammar.py": "04217240442a5a5627263ae78e8501e557d7b34bc82a8ba45a3268bb7ac1683b",
+      "src/n2s/align_inputs.py": "97665a56190f98094042a4f9e5a831da8365251ef62f0891e053180a451411c7",
+      "src/n2s/eda/spice_out.py": "e7e548abd5f41814ac22cd0a8efd13dd0630e425c205dc395c1e26f28d211577",
+      "src/n2s/eda/xschem.py": "9fc9c889bbd9799275a10996cf52e4e67117a9f5c48e40e059915420ce506915",
+      "src/n2s/realize.py": "ec5a25b662aed76dfd14331f65696bdfc704ee9d800398190a1da097662008c7",
+      "src/n2s/extract.py": "ccd41996631abf55d645d5d3c2f2b48d05df5b162ce8cb2f5e297f78388f2573",
+      "src/n2s/reverify.py": "e7f51b557ad31577bab1ed373892453d435febd3aece6a3b164bb8f952ed95c4",
+      "src/n2s/pipeline.py": "499414810c35860456ac512b46a9b636e094b51cbe2eb0789cca07c4d127422b",
+      "src/n2s/graph.py": "9c8a30cff1a11fc50c415c0cc7ef6cb0342ceb271c8adb2ee5a300811569bd28",
+      "src/n2s/railspec.py": "c181cecaaf24a2733049eda88f416e7994a3f56c1fd3a6fb82011f3de3c972bf",
+      "src/n2s/roles.py": "a0c0b5ca2c8042f832b9ed50692c2099563de75f55cb3d870f7ec60b3f9bb74f",
+      "src/n2s/display.py": "6d905f9616c67eefec60eb85f1408dbb7dfc4814649a86482ec1fee6096b44d2",
+      "probe/m3/designer_search.py": "831a72b8799ee7adeeca599b55bfa0ef1d56725fb69ea6b85d2dcb84c1434c4c",
+      "probe/m3/search.py": "addd73109af3d366fff0abe8710aeacdc5ec5cc35813fa932850ff1f4f13b065",
+      "probe/m3/drawing.py": "7cbcf60e194a50daa8321bbdad721863b168880eb5ab8ab8ddb4cd215c1b3ea9",
+      "probe/m3/place.py": "2429cd2cf47b3fedc5c3755ac543d74b9cd9f651efe2fddb89e277ffed428135",
+      "probe/m3/_vendor/common_I6r.py": "64b4a03890b0f73c331f5500ac4fccdb37e8caa88a1018b9888c0f24497d67b9",
+      "scripts/r4_run_designer.py": "358ce7bd92403fe102e3e53b90b965d2e3fa7c824bc816475c3fcb7e2651f7a1",
+      "scripts/r4_export_deliverables.py": "8ac889c14451a8bccf287b575fa318bcdabffa33dfdca668c693c198b67d8d2f",
+      "scripts/r4_native_lvs.py": "3ff391df17dc0a1bd5edceaa47f657aa34d878ad16ab907efcae054dee853c19",
+      "scripts/verify_align_ngspice.py": "d04ceb267b5323f20d90011ecdcee564c6471c063017e42a465115761697311a",
+      "scripts/run_open_pdk_review.py": "1a3136a01ac8da410865c7d57bb48d6124cb4f1fee7a44672b5029e07e069356",
+      "scripts/prepare_align_review.py": "a2b6e362f06c86a03e03d55ea3d7f21063b956f40494c8c7e6048690ae78ea6f",
+      "tests/round5/test_merge_source_semantics.py": "f3ec327b0aa2ff9a54ed7e01b3a4df63ef28731940745774902dfd2a1c110031",
+      "tests/round7/test_merge_search_export.py": "32693bb7e21c7da03684b12b16f4f8cdcbec0d2ef34bd755c0a8115cc7a1fb72",
+      "tests/round7/test_merge_orientation.py": "667fabf389ebb7a26abee1e10559626209ec70518fb52ed0f2aee3de1f6a72fb",
+      "tests/round7/test_ground_profile_isolation.py": "d92c8df5b2ab1a0e202b10a7f1d0bb727781d412fe9ec8afc31afbb89e5eb825"
+    },
+    "parent_diff_artifacts": [
+      {
+        "reference": "09d4ca21",
+        "path": "/workspace/n2s-cloud/continuation/integration-review/gpt-parent-reviewed-scope.diff",
+        "sha256": "a3eb04ed1ba4b5d2372fd975a8371c9ac4c429eb2b168b7c6fc91523ea28eeba",
+        "bytes": 367834,
+        "note": "Contextual scope diff of actual working files, suppressing CRLF-only changes; untracked new files are recorded by source hash."
+      },
+      {
+        "reference": "65009295",
+        "path": "/workspace/n2s-cloud/continuation/integration-review/claude-parent-reviewed-scope.diff",
+        "sha256": "ec897ff7b473ab716cbc7c45e00b8b365f2df3d44b815d9b652d92aefdb4a41d",
+        "bytes": 216752,
+        "note": "Contextual scope diff of actual working files, suppressing CRLF-only changes; untracked new files are recorded by source hash."
+      }
+    ],
+    "mutations_by_reviewer": "External evidence files only; no repository code/index edits, Git commits/pushes or full regression campaign."
+  },
+  "must_fix_findings": [
+    {
+      "id": "IR-01",
+      "priority": "P1",
+      "title": "Broad ground names leaked into frozen R2 semantics",
+      "sites": [
+        "src/n2s/netlist.py:350",
+        "src/n2s/netlist.py:611",
+        "src/n2s/realize.py:206",
+        "src/n2s/realize.py:332",
+        "src/n2s/graph.py:76"
+      ],
+      "trigger": "Explicit cfg/profile R2 on vss_ota, gnd_core or other expanded R3 ground names, including under N2S_PROFILE=r3.",
+      "observed_before": "Separate hierarchical local nets could merge; _Rails added a ground glyph, choose_symbol hid bulk as nmos3, and R2 topology treated a former signal as ground. Independent nonhierarchical counterexample compared broad versus frozen legacy predicate with otherwise identical inputs.",
+      "fix": "Public is_ground/is_ground_by_name restored to legacy semantics. Explicit R3 helpers are used only by R3 consumers. R2 Circuit/flatten and mixed module callers retain legacy behavior.",
+      "status": "closed in reviewed snapshot",
+      "failure_evidence": "/workspace/n2s-cloud/continuation/integration-review/r2-ground.json",
+      "independent_closure": "/workspace/n2s-cloud/continuation/integration-review/r2-r3-environment-isolation.json",
+      "closure_scope": "Both environment directions checked: explicit R2 preserves _Rails/symbol/graph/extracted implicit bulk; explicit R3 recognizes extended rails with exact distinct net names. Focused regression contains hierarchical isolation."
+    },
+    {
+      "id": "IR-02",
+      "priority": "P1",
+      "title": "Spectre expression parentheses were silently lost",
+      "sites": [
+        "src/n2s/spice/spectre.py:97"
+      ],
+      "trigger": "parameters r0=-1; R1 (vin 0) resistor r=abs(r0), including braced/nested/quoted function expressions or mf=(1).",
+      "observed_before": "Translator emitted r=abs and accepted params_raw r=abs with complete ledger; braced forms were similarly truncated. Existing parameter evaluator supports these expressions.",
+      "fix": "Reuse strict Spectre lexer grouping, convert only a standalone grammatical node group to a node tuple, and preserve complete grouped assignment values.",
+      "status": "closed in reviewed snapshot",
+      "failure_evidence": "/workspace/n2s-cloud/continuation/integration-review/spectre-function-loss.json",
+      "independent_closure": "/workspace/n2s-cloud/continuation/integration-review/spectre-function-closure.json",
+      "closure_scope": "Five independently replayed variants retain full emitted expression and resolve to expected 1/2. New grouped/function tests pass."
+    },
+    {
+      "id": "IR-03",
+      "priority": "P1",
+      "title": "SKY130 LVS template discarded supplied terminal geometry when nf and m existed",
+      "sites": [
+        "src/n2s/eda/xschem.py:438",
+        "src/n2s/eda/xschem.py:462"
+      ],
+      "trigger": "Actual saved native SKY130 X-called MOS with w/l/nf=2/m=3 plus asymmetric ad=0.2/as=0.3/pd=1/ps=2.",
+      "observed_before": "Actual xschem LVS emitted w/l/nf/m but omitted all four supplied terminal keys. Drawing/native/ports/name checks passed, while strict graph and ordered terminal attributes correctly rejected the loss. This was a valid-source export failure, not a false passing M1 result.",
+      "fix": "Apply the source-keyed lvs_format for every SKY130 device, preserving every supplied native attribute as in simulation mode.",
+      "status": "closed in reviewed snapshot",
+      "failure_evidence": "/workspace/n2s-cloud/continuation/integration-review/pdk-terminal-params/native/report.json",
+      "independent_closure": "/workspace/n2s-cloud/continuation/integration-review/pdk-terminal-params/closure-native/report.json",
+      "closure_scope": "Unchanged original saved failing drawing now emits every key and passes structure/pin fidelity/ports. Fresh independent 46-test replay also exercises actual simulation/LVS modes and changed/deleted-ad controls. No numerical claim for this terminal-geometry fixture without an explicit bench."
+    }
+  ],
+  "open_must_fix_findings_in_reviewed_scope": [],
+  "faithful_correct_portions": [
+    {
+      "area": "Source fidelity and strict admission",
+      "assessment": "Direct Spectre ambiguity/collision/unsupported-control guards are fail closed; lenient exclusions remain explicitly incomplete. Unknown four-node masters are not guessed MOS. Strict ALIGN registration only supplies documented bare four-pin nmos/pmos or actual known registry entries. Missing original PDK definitions remain blockers."
+    },
+    {
+      "area": "Physical D/G/S/B and saved boundaries",
+      "assessment": "R3 role changes use physical channel-axis reflection with literal pin role identity; asymmetric terminal parameters remain attached to source roles. Formal interfaces come from actual saved typed terminals. Ordinary labels cannot reconstruct a deleted formal port. No source pin/parameter backfill was found in the inspected native path."
+    },
+    {
+      "area": "Candidate to actual final artifact",
+      "assessment": "Bounded body transform validates identity, attributes, actual terminal positions and actual boundary; invalid transforms retain validated pre-transform drawing. Exporter reads candidate, normalized and final snapshots and independently checks final actual native fidelity. Candidate scores remain historical; final_artifact_metrics explicitly measure the final drawing."
+    },
+    {
+      "area": "Selection and budget honesty",
+      "assessment": "review_wired retains hard/severe priorities and recognizes actual rung7-14 wire-routing provenance. Its post-search phase uses remaining original budget. Legacy extended phase records requested/effective limits and actual wall time separately. Soft between-phase timing does not claim a hard deadline."
+    },
+    {
+      "area": "Historical scope",
+      "assessment": "Original93/archived39 are preserved. Historical R6/R7 generic numerical results and frozen sample histories are not upgraded to original-PDK or new-source success. 16 added official reference records are legitimate but include crops/alternate views and are not 16 independent foundry-validated topologies."
+    }
+  ],
+  "preservation": {
+    "files": 93,
+    "same_as_gpt_parent": 93,
+    "manifest_hash_matches": 93,
+    "mismatches": []
+  },
+  "strict55": {
+    "strict_manifest": "/workspace/n2s-cloud/round7/strict-input-preparation-55-final/manifest.json",
+    "summary": {
+      "parsed": 47,
+      "blocked": 8
+    },
+    "pairs": 55,
+    "source_hashes_match": true,
+    "simulation_ready_count": 0,
+    "blocked": [
+      "cdb_lfa_comparator_clocked",
+      "cdb_pm_charge_pump",
+      "cdb_pm_gate_driver_dldo",
+      "cdb_rf_bandpass_filter",
+      "cdb_rf_lna",
+      "cdb_rf_mixer",
+      "cdb_rf_oscillator",
+      "cdb_lfa_comparator_clocked_alt"
+    ],
+    "unexpected_failures": [],
+    "archived_manifest_equal_gpt_parent": true,
+    "old_records_unchanged": true,
+    "added_ids": [
+      "a2019_telescopic_ota_virtuoso",
+      "a2019_telescopic_ota_visio",
+      "cdb_lfa_comparator_clocked_alt",
+      "prim_ccp",
+      "prim_ccp_s",
+      "prim_cm",
+      "prim_cmc",
+      "prim_cmc_s",
+      "prim_cmfb",
+      "prim_dcl",
+      "prim_decap",
+      "prim_dp",
+      "prim_dummy",
+      "prim_dummy1",
+      "prim_ls",
+      "prim_switch"
+    ]
+  },
+  "strict55_review_limits": "Prepared47/blocked8 is input preparation only. All rows explicitly simulation_ready=false; original seven unresolved designs plus clocked_alt remain blocked. Selected primitive historical/current templates, official CMFB ordered bindings, symbolic sizes and same-source 2019 idc context were inspected. Whole official-image ordered-pin proof was not performed by this reviewer.",
+  "real_open_pdk_witness": {
+    "assessment": "Accepted for the bounded synthetic SKY130 inverter witness; same-family semantic assurance remains provisional.",
+    "scope": "SKY130 1.8V TT, 27C, explicit X wrappers D/G/S/B, W1/2 L0.15 in authoritative micron scale=1u; common explicit OP/AC/TRAN bench. Does not resolve any original ALIGN model blocker or establish PDK signoff.",
+    "owner_result": "/workspace/n2s-cloud/continuation/open-pdk-review-04/RESULT.json",
+    "final_saved_presentation": "/workspace/n2s-cloud/continuation/open-pdk-review-04/PRESENTATION_FINAL.json",
+    "final_saved_drawing_sha256": "fd0480810e212ecb71bcb8f26b567cb80da5e8b30ebac29e9915a0cc8cdeceff",
+    "independent_raw_model_receipt": "/workspace/n2s-cloud/continuation/integration-review/open-pdk-independent.json",
+    "model_source_hashes_verified": 13,
+    "actual_sim_adapter": "Only actual matched top-cell **.subckt/**.ends lines activated; original raw text retained and exact two-line change independently checked. No body/port reconstruction.",
+    "numerical_scope": "Default all actual vectors, rename={}, 1907 compared values; finite complete OP1/AC19/TRAN139 plots on each side; no errors/surrogates, max_ratio approximately9.7e-8.",
+    "negative_evidence": "Width actual numerical mismatch includes OP difference0.41489V and AC output difference independent of transient sample length. Missing model actual ngspice rc1 and missing include fail. Model/geometry/nf/connection structural controls reject. Explicit nf2/m3 positive passes.",
+    "same_saved_existing_net_gate_mutation": "/workspace/n2s-cloud/continuation/open-pdk-review-04/MUTATION_SUPPLEMENT.json",
+    "gate_mutation_check": "Actual native XN gate=vdd, XP gate=vin with unchanged four formal ports; strict name/ordered pins/graph reject.",
+    "presentation": "Final PNG visually inspected: clear connected inverter, W/L legend and micron wrapper context fit inside box. This is only a two-device readability witness."
+  },
+  "independent_tests": [
+    {
+      "command": "pytest tests/round5/test_merge_source_semantics.py tests/round7/test_merge_search_export.py",
+      "result": "47 passed",
+      "evidence": "/workspace/n2s-cloud/continuation/integration-review/focused-tests.log",
+      "timing": "Earlier focused checkpoint before the three closures; not a final full-suite claim."
+    },
+    {
+      "command": "pytest tests/round5/test_merge_source_semantics.py -k group/function/parenthesized selection",
+      "result": "5 passed,25 deselected",
+      "evidence": "/workspace/n2s-cloud/continuation/integration-review/source-closure-tests.log"
+    },
+    {
+      "command": "pytest tests/round5/test_merge_source_semantics.py tests/round7/test_ground_profile_isolation.py",
+      "result": "46 passed in4.96s, no skips",
+      "evidence": "/workspace/n2s-cloud/continuation/integration-review/closure-tests.xml",
+      "log": "/workspace/n2s-cloud/continuation/integration-review/closure-tests.log",
+      "scope": "Fresh final source/ground closure run after terminal-attrs patch, including actual xschem both-mode terminal-positive and changed/deleted-ad controls."
+    }
+  ],
+  "remaining_acceptance_obligations": [
+    "Parent owns merge index resolution and both branches full required regression checks. This reviewer neither ran nor replaces those checks.",
+    "All55 current saved/native/layout/presentation campaign and plain review deck are separate obligations; strict preparation47/8 and M1 do not certify them.",
+    "Frozen second-sample reconstruction must retain exact Claude code and a new execution receipt; it cannot become recovered historical completed results.",
+    "Final current BUILD_NOTE should replace stale I2 saved-integration-pending status; A061 should explicitly include supplied terminal-attribute preservation as well as absent-default injection."
+  ],
+  "limitations": [
+    "Bounded code and artifact review; no universal defect-free, formal-verification, original-foundry-model, full55 image correspondence or optimal-layout claim.",
+    "Working merge snapshot remains mutable; source hash list binds this receipt to inspected files. Subsequent semantic changes require appropriate re-review.",
+    "Same-family GPT reviewer does not satisfy cross-family independent semantic acceptance under pinned ARIS."
+  ]
+}

@@ -1,0 +1,136 @@
+{
+ "condition": "raw",
+ "convert_report": {
+  "by_kind": {
+   "cap": 2,
+   "nmos": 3,
+   "res": 3
+  },
+  "control_blocks": 0,
+  "converted": 8,
+  "extra_pins": {
+   "C1": {
+    "b": "VSS"
+   },
+   "C2": {
+    "b": "VSS"
+   },
+   "R1": {
+    "b": "sub!"
+   },
+   "R2": {
+    "b": "sub!"
+   },
+   "R3": {
+    "b": "sub!"
+   }
+  },
+  "kept_x": [],
+  "ok": true,
+  "pdk": "sg13g2",
+  "pin_count_errors": [],
+  "unknown_models": []
+ },
+ "deck": "/tmp/claude-0/r7/nsx_test_after/inputs/c_a277ddafe7e2.sp",
+ "deck_sha256": "513f9b7c2a48227cc9ce6e3d9f89261f4920bce72b5f39b1eab0ab204c5fc0a8",
+ "dev": {
+  "C1": "C2",
+  "C2": "C1",
+  "M1": "M1",
+  "M2": "M2",
+  "M3": "M3",
+  "R1": "R3",
+  "R2": "R1",
+  "R3": "R2"
+ },
+ "dev_converted": {
+  "C1": "C2",
+  "C2": "C1",
+  "M1": "M1",
+  "M2": "M2",
+  "M3": "M3",
+  "R1": "R3",
+  "R2": "R1",
+  "R3": "R2"
+ },
+ "diagnostic_workaround": null,
+ "id": "c_a277ddafe7e2",
+ "ingest_ok": true,
+ "license": [
+  "Apache-2.0"
+ ],
+ "n_devices": 8,
+ "net": {
+  "IBIAS_IN": "IBIAS_IN",
+  "IN": "IN",
+  "OUT": "OUT",
+  "VBIAS_IN": "VBIAS_IN",
+  "VBIAS_OUT": "VBIAS_OUT",
+  "VDD": "VDD",
+  "VSS": "VSS",
+  "net1": "net1",
+  "net2": "net2",
+  "net3": "net3"
+ },
+ "net_map_issues": [],
+ "opaque_id": "nsx042",
+ "path": "GPS_LNA/design_data/lvs/lna_nmos_base.sch",
+ "pdk": "sg13g2",
+ "ports": [
+  {
+   "direction": "inout",
+   "name": "VDD",
+   "role": "supply"
+  },
+  {
+   "direction": "in",
+   "name": "IN",
+   "role": "signal"
+  },
+  {
+   "direction": "out",
+   "name": "OUT",
+   "role": "signal"
+  },
+  {
+   "direction": "inout",
+   "name": "VSS",
+   "role": "ground"
+  },
+  {
+   "direction": "inout",
+   "name": "VBIAS_IN",
+   "role": "signal"
+  },
+  {
+   "direction": "inout",
+   "name": "VBIAS_OUT",
+   "role": "signal"
+  },
+  {
+   "direction": "inout",
+   "name": "IBIAS_IN",
+   "role": "signal"
+  }
+ ],
+ "rails_seen_by_framework": {
+  "VDD": "supply",
+  "VSS": "ground"
+ },
+ "repo": "IHP-GmbH/TO_Apr2025",
+ "roundtrip_issues": [],
+ "roundtrip_ok": true,
+ "sch": "/tmp/claude-0/r7/nsx_test_after/n2s_data/stage1/IHP-GmbH__TO_Apr2025/GPS_LNA/design_data/lvs/lna_nmos_base.sch",
+ "seed": 0,
+ "sha": "63e203a0eccfb6028a1a0a8364553e4e979b55b3",
+ "sim_netlist": "/tmp/claude-0/r7/nsx_test_after/n2s_data/netlists/sim/c_a277ddafe7e2.spice",
+ "sim_sha256": "9113fef4ebb98b75862347b005eb1973c01bcc03f6abb5969c4e10fb7e15c134",
+ "spice_ground_merge": [],
+ "sym_dirs": [
+  "/tmp/claude-0/r7/nsx_test_after/n2s_data/stage1/IHP-GmbH__TO_Apr2025/GPS_LNA/design_data/lvs",
+  "/tmp/claude-0/r7/nsx_test_after/n2s_data/stage1/IHP-GmbH__TO_Apr2025/GPS_LNA/design_data/lvs",
+  "/tmp/claude-0/r7/nsx_test_after/n2s_data/stage1/IHP-GmbH__TO_Apr2025"
+ ],
+ "tier": "S",
+ "unresolved_cells": []
+}

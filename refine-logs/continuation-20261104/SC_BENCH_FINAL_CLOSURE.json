@@ -1,0 +1,610 @@
+{
+  "schema": "n2s.sc_bench_corrective_pilot_closure.v1",
+  "timestamp_utc": "2026-11-04T17:52:30.186245+00:00",
+  "status": "saved_native_and28_actual_mutations_passed_with_scoped_pixel_review",
+  "source_generation_reference_images": [],
+  "original_source_unchanged": true,
+  "root_instances": 38,
+  "core_instances": 23,
+  "context_instances": 15,
+  "actual_pages": 14,
+  "flat_devices": 76,
+  "flat_roles": 254,
+  "complete_attributes_preserved": true,
+  "saved": {
+    "verified": true,
+    "pin_fidelity": {
+      "status": "passed",
+      "pins_status": "passed",
+      "attributes_status": "passed",
+      "policy": "named device identities; every ordered pin role and complete canonical electrical attributes; no terminal permutation",
+      "devices_compared": 76,
+      "pins_compared": 254,
+      "issues": []
+    }
+  },
+  "native": {
+    "verified": true,
+    "pin_fidelity": {
+      "status": "passed",
+      "pins_status": "passed",
+      "attributes_status": "passed",
+      "policy": "named device identities; every ordered pin role and complete canonical electrical attributes; no terminal permutation",
+      "devices_compared": 76,
+      "pins_compared": 254,
+      "issues": []
+    },
+    "source_interface": {
+      "status": "not_declared",
+      "expected": null,
+      "actual": [
+        "clk",
+        "phi1",
+        "phi2",
+        "vbias_cm",
+        "vbiasn",
+        "vbiasp1",
+        "vbiasp2",
+        "vcm",
+        "vinn",
+        "vinp",
+        "voutn",
+        "voutp"
+      ]
+    },
+    "inferred_native_boundary": {
+      "status": "passed",
+      "expected": [
+        "clk",
+        "phi1",
+        "phi2",
+        "vbias_cm",
+        "vbiasn",
+        "vbiasp1",
+        "vbiasp2",
+        "vcm",
+        "vinn",
+        "vinp",
+        "voutn",
+        "voutp"
+      ],
+      "actual": [
+        "clk",
+        "phi1",
+        "phi2",
+        "vbias_cm",
+        "vbiasn",
+        "vbiasp1",
+        "vbiasp2",
+        "vcm",
+        "vinn",
+        "vinp",
+        "voutn",
+        "voutp"
+      ],
+      "unknown_source_nets": [],
+      "drawing": "/workspace/n2s-cloud/continuation/sc-bench-source-hierarchy-pilot-03/pages/hierarchy.drawio",
+      "provenance": "actual_saved_typed_terminals_reextracted_in_this_call"
+    }
+  },
+  "controls": {
+    "file": {
+      "path": "/workspace/n2s-cloud/continuation/sc-bench-source-hierarchy-pilot-03-controls/MUTATIONS.json",
+      "sha256": "90d0104dfa1a8665644dd4f195cae365a2f56fd4f09519983d045658add8479d"
+    },
+    "count": 28,
+    "audit_errors": 0,
+    "all_rejected": true,
+    "policy": "actual saved byte changes outside verification try; no reroute; missing target cannot count as reject"
+  },
+  "report": {
+    "path": "/workspace/n2s-cloud/continuation/sc-bench-source-hierarchy-pilot-03/REPORT.json",
+    "sha256": "b869976790928cd79f5b4425f5c8c1a620fa4fa8b1c89dd59d8759ec03bbe61d"
+  },
+  "document": {
+    "path": "/workspace/n2s-cloud/continuation/sc-bench-source-hierarchy-pilot-03/pages/hierarchy.drawio",
+    "sha256": "7f82d203475ff738d527326f8e37c04902b279104dcda70dcf6c63aba0bb2bba"
+  },
+  "native_top": {
+    "path": "/workspace/n2s-cloud/continuation/sc-bench-source-hierarchy-pilot-03/native/top.sch",
+    "sha256": "045dc906ac56ed72e8ca63f05e4a2a73f576b3536481f28f11c22f39933110d2"
+  },
+  "native_actual_netlist": {
+    "path": "/workspace/n2s-cloud/continuation/sc-bench-source-hierarchy-pilot-03/native_actual.sp",
+    "sha256": "25e863901b8b4f69b89815e4aed9cb2b4d4684abbc4052737881dada91b25100"
+  },
+  "manifest": {
+    "path": "/workspace/n2s-cloud/continuation/sc-bench-source-hierarchy-pilot-03/pages/manifest.json",
+    "sha256": "136aef5231ad48af4ee48c402031572f55402917caa9fecb330aa984d43ea458"
+  },
+  "source": {
+    "path": "/workspace/n2s-cloud/continuation/sc-bench-source-hierarchy-pilot-03/strict_source.sp",
+    "sha256": "a33015304fc5e464030fb4a571af45edf621839dc79ee375c2e6c618112a0877"
+  },
+  "process": {
+    "path": "/workspace/n2s-cloud/continuation/sc-bench-source-hierarchy-pilot-03-process/PROCESS.json",
+    "sha256": "e2530ba81c5c2228a103a8a5da8da9aa6b8265542f545df84fd367084fcc35a0"
+  },
+  "views": {
+    "hierarchy_display": {
+      "views": [
+        {
+          "name": "actual_root_core",
+          "scope": "official_core_layout_only; 23 actual root instances; partial view of complete accepted root",
+          "source_svg": "/workspace/n2s-cloud/continuation/sc-bench-source-hierarchy-pilot-03/pages/top.svg",
+          "source_svg_sha256": "7ada89634281927f8b527f04004b18b5756f9fb676472f96bc7ddbaad91c805e",
+          "source_drawio": "/workspace/n2s-cloud/continuation/sc-bench-source-hierarchy-pilot-03/pages/top.drawio",
+          "source_drawio_sha256": "bd71eced29dd0fc002e577d65aed5fc21dd30d1e895f5742118b45acadfa46c8",
+          "viewport": [
+            4.0,
+            0.0,
+            4179.0,
+            1194.8
+          ],
+          "devices": [
+            "c0",
+            "c1",
+            "c2",
+            "c3",
+            "c4",
+            "c5",
+            "c6",
+            "c7",
+            "c8",
+            "c9",
+            "m0",
+            "m10",
+            "m11",
+            "m12",
+            "m14",
+            "m3",
+            "m4",
+            "m5",
+            "m6",
+            "m7",
+            "m8",
+            "m9",
+            "xi0"
+          ],
+          "caption": "official_core_layout_only; 23 actual root instances; partial view of complete accepted root; complete root and actual source-defined children retained",
+          "bounds_policy": "actual device symbols/text and physically attached wire/name/dot extents; no source-incidence reconstruction",
+          "physical_wire_count": 92
+        },
+        {
+          "name": "actual_root_context",
+          "scope": "source_context_only; 15 actual root instances absent from official core image; partial view of complete accepted root",
+          "source_svg": "/workspace/n2s-cloud/continuation/sc-bench-source-hierarchy-pilot-03/pages/top.svg",
+          "source_svg_sha256": "7ada89634281927f8b527f04004b18b5756f9fb676472f96bc7ddbaad91c805e",
+          "source_drawio": "/workspace/n2s-cloud/continuation/sc-bench-source-hierarchy-pilot-03/pages/top.drawio",
+          "source_drawio_sha256": "bd71eced29dd0fc002e577d65aed5fc21dd30d1e895f5742118b45acadfa46c8",
+          "viewport": [
+            100.0,
+            1446.8,
+            3776.8,
+            554.0
+          ],
+          "devices": [
+            "i5",
+            "v0",
+            "v1",
+            "v10",
+            "v11",
+            "v2",
+            "v3",
+            "v4",
+            "v5",
+            "v6",
+            "v7",
+            "v8",
+            "v9",
+            "xi13",
+            "xi3"
+          ],
+          "caption": "source_context_only; 15 actual root instances absent from official core image; partial view of complete accepted root; complete root and actual source-defined children retained",
+          "bounds_policy": "actual device symbols/text and physically attached wire/name/dot extents; no source-incidence reconstruction",
+          "physical_wire_count": 47
+        }
+      ]
+    },
+    "whole_root": {
+      "drawio": "/workspace/n2s-cloud/continuation/sc-bench-source-hierarchy-pilot-03/pages/top.drawio",
+      "svg": "/workspace/n2s-cloud/continuation/sc-bench-source-hierarchy-pilot-03/pages/top.svg",
+      "png": "/workspace/n2s-cloud/continuation/sc-bench-source-hierarchy-pilot-03/pages/top.png"
+    },
+    "source_scope_note": "Official image contains the 23-instance core only. Viewports never replace complete-source saved/native proof."
+  },
+  "pixel_review": {
+    "path": "/workspace/n2s-cloud/continuation/sc-bench-source-hierarchy-pilot-03/PIXEL_REVIEW.json",
+    "sha256": "e6c7dcce27ec2fab68548efae1c176ddd9d191cc16795e929e5fbe22cc4bdbb5"
+  },
+  "pages": [
+    {
+      "key": "top",
+      "path": [],
+      "cell": "cdb_lfa_switched_capacitor_filter",
+      "method": "fixed_source_SC_CONTEXT_template",
+      "n_attempts": 1,
+      "n_unique": 1,
+      "rung": 0,
+      "seconds": 7.041355444998771,
+      "verified": true,
+      "drawio": {
+        "path": "/workspace/n2s-cloud/continuation/sc-bench-source-hierarchy-pilot-03/pages/top.drawio",
+        "sha256": "bd71eced29dd0fc002e577d65aed5fc21dd30d1e895f5742118b45acadfa46c8"
+      },
+      "png": {
+        "path": "/workspace/n2s-cloud/continuation/sc-bench-source-hierarchy-pilot-03/pages/top.png",
+        "sha256": "931ee177698b7f0e506add330df9b7dddf987a1df05526de5671a017d10ac70d"
+      },
+      "svg": {
+        "path": "/workspace/n2s-cloud/continuation/sc-bench-source-hierarchy-pilot-03/pages/top.svg",
+        "sha256": "7ada89634281927f8b527f04004b18b5756f9fb676472f96bc7ddbaad91c805e"
+      }
+    },
+    {
+      "key": "cell_aafa864f52b149aeb93e",
+      "path": [
+        "xi0"
+      ],
+      "cell": "telescopic_ota",
+      "method": "hierarchy_child_R7",
+      "n_attempts": 1,
+      "n_unique": 1,
+      "rung": 0,
+      "seconds": 1.8075462019987754,
+      "verified": true,
+      "drawio": {
+        "path": "/workspace/n2s-cloud/continuation/sc-bench-source-hierarchy-pilot-03/pages/cell_aafa864f52b149aeb93e.drawio",
+        "sha256": "05442f5ea1c316e32698f4dd2729c53c368fa6cc6b128e4bc742763c6611ec3e"
+      },
+      "png": {
+        "path": "/workspace/n2s-cloud/continuation/sc-bench-source-hierarchy-pilot-03/pages/cell_aafa864f52b149aeb93e.png",
+        "sha256": "153b67d6a0a455164347a31b2ed24b858d83455687f3d600823261b892a2d801"
+      },
+      "svg": {
+        "path": "/workspace/n2s-cloud/continuation/sc-bench-source-hierarchy-pilot-03/pages/cell_aafa864f52b149aeb93e.svg",
+        "sha256": "f642d0002cda2c8d79cd78b1f0fa479377b7e03e7b517943332d57123150f3e2"
+      }
+    },
+    {
+      "key": "cell_7ef94ba43fc8f5c0e612",
+      "path": [
+        "xi3"
+      ],
+      "cell": "DC_converter_2018_11_09_non_overlapping_clock_generator_schematic",
+      "method": "hierarchy_child_R7",
+      "n_attempts": 1,
+      "n_unique": 1,
+      "rung": 0,
+      "seconds": 7.143658975997823,
+      "verified": true,
+      "drawio": {
+        "path": "/workspace/n2s-cloud/continuation/sc-bench-source-hierarchy-pilot-03/pages/cell_7ef94ba43fc8f5c0e612.drawio",
+        "sha256": "6efe25f315384c65b9e1f17f8b9e6c67dced50410c596b063743ab6e8ae5d33b"
+      },
+      "png": {
+        "path": "/workspace/n2s-cloud/continuation/sc-bench-source-hierarchy-pilot-03/pages/cell_7ef94ba43fc8f5c0e612.png",
+        "sha256": "3f1ee838ae026ada91bc56d077782a48f817b0ab1c27fcbdb0c7b8f176ebd097"
+      },
+      "svg": {
+        "path": "/workspace/n2s-cloud/continuation/sc-bench-source-hierarchy-pilot-03/pages/cell_7ef94ba43fc8f5c0e612.svg",
+        "sha256": "08a3ae56137f4657c74bcb0e98c3fcb1687628028be90550fc3b46cc709d8a86"
+      }
+    },
+    {
+      "key": "cell_fce261f892a01d53b6e2",
+      "path": [
+        "xi3",
+        "xi6"
+      ],
+      "cell": "INVx1_75t_R",
+      "method": "hierarchy_child_R7",
+      "n_attempts": 1,
+      "n_unique": 1,
+      "rung": 0,
+      "seconds": 0.1333664010016946,
+      "verified": true,
+      "drawio": {
+        "path": "/workspace/n2s-cloud/continuation/sc-bench-source-hierarchy-pilot-03/pages/cell_fce261f892a01d53b6e2.drawio",
+        "sha256": "d42d8863430c479b7c2a31c7405f3392db317c464050f79ae0afcb6118485039"
+      },
+      "png": {
+        "path": "/workspace/n2s-cloud/continuation/sc-bench-source-hierarchy-pilot-03/pages/cell_fce261f892a01d53b6e2.png",
+        "sha256": "d87283f30f51d477b8b338046353215b5fb549c5457f3ac8b43c74ca51163aa6"
+      },
+      "svg": {
+        "path": "/workspace/n2s-cloud/continuation/sc-bench-source-hierarchy-pilot-03/pages/cell_fce261f892a01d53b6e2.svg",
+        "sha256": "ccbcf39d70b48c93ce5b3a4989608c0651fd64df16d975f9e742f3c496a1076a"
+      }
+    },
+    {
+      "key": "cell_9590df119b8a2e19d6eb",
+      "path": [
+        "xi3",
+        "xi6_tg"
+      ],
+      "cell": "DC_converter_2018_12_03_transmission_gate",
+      "method": "hierarchy_child_R7",
+      "n_attempts": 1,
+      "n_unique": 1,
+      "rung": 0,
+      "seconds": 0.18424798900377937,
+      "verified": true,
+      "drawio": {
+        "path": "/workspace/n2s-cloud/continuation/sc-bench-source-hierarchy-pilot-03/pages/cell_9590df119b8a2e19d6eb.drawio",
+        "sha256": "ab190c3c8ded70926f4ff6d4ee971b738279b704c92b2f4b3a61c4b92b03b972"
+      },
+      "png": {
+        "path": "/workspace/n2s-cloud/continuation/sc-bench-source-hierarchy-pilot-03/pages/cell_9590df119b8a2e19d6eb.png",
+        "sha256": "40ed0faca698751ed99de80f786d0c1707373938999f6df4b034e83d2b04fa71"
+      },
+      "svg": {
+        "path": "/workspace/n2s-cloud/continuation/sc-bench-source-hierarchy-pilot-03/pages/cell_9590df119b8a2e19d6eb.svg",
+        "sha256": "cb67835aa0d640364ef679449917631676ff7d370a49931237bb4425f806768d"
+      }
+    },
+    {
+      "key": "cell_85c54d8b5f96d7421fee",
+      "path": [
+        "xi3",
+        "xi5"
+      ],
+      "cell": "INVx1_75t_R_21",
+      "method": "hierarchy_child_R7",
+      "n_attempts": 1,
+      "n_unique": 1,
+      "rung": 0,
+      "seconds": 0.1121267250055098,
+      "verified": true,
+      "drawio": {
+        "path": "/workspace/n2s-cloud/continuation/sc-bench-source-hierarchy-pilot-03/pages/cell_85c54d8b5f96d7421fee.drawio",
+        "sha256": "e4683f290ec11f738b00734a51e9377f703fd55f68b0cff87ec4602974cf0338"
+      },
+      "png": {
+        "path": "/workspace/n2s-cloud/continuation/sc-bench-source-hierarchy-pilot-03/pages/cell_85c54d8b5f96d7421fee.png",
+        "sha256": "e2ffd16b9162ea7a155e698809a1caf63335a7254dfa73db617cc55efc02fb58"
+      },
+      "svg": {
+        "path": "/workspace/n2s-cloud/continuation/sc-bench-source-hierarchy-pilot-03/pages/cell_85c54d8b5f96d7421fee.svg",
+        "sha256": "b4702fb48803aafe598da873d9fe9945feb7f95b739ac699a29f448b2d17d94d"
+      }
+    },
+    {
+      "key": "cell_40a601bdefe9da0fbe42",
+      "path": [
+        "xi3",
+        "xi4"
+      ],
+      "cell": "INVx1_75t_R",
+      "method": "hierarchy_child_R7",
+      "n_attempts": 1,
+      "n_unique": 1,
+      "rung": 0,
+      "seconds": 0.11153448199911509,
+      "verified": true,
+      "drawio": {
+        "path": "/workspace/n2s-cloud/continuation/sc-bench-source-hierarchy-pilot-03/pages/cell_40a601bdefe9da0fbe42.drawio",
+        "sha256": "069e50dc94b34bfd4673648773a9141c6bf03f4a7eeabe40cd565115cac2609e"
+      },
+      "png": {
+        "path": "/workspace/n2s-cloud/continuation/sc-bench-source-hierarchy-pilot-03/pages/cell_40a601bdefe9da0fbe42.png",
+        "sha256": "d87283f30f51d477b8b338046353215b5fb549c5457f3ac8b43c74ca51163aa6"
+      },
+      "svg": {
+        "path": "/workspace/n2s-cloud/continuation/sc-bench-source-hierarchy-pilot-03/pages/cell_40a601bdefe9da0fbe42.svg",
+        "sha256": "ccbcf39d70b48c93ce5b3a4989608c0651fd64df16d975f9e742f3c496a1076a"
+      }
+    },
+    {
+      "key": "cell_94d5a9bb0427e49b2834",
+      "path": [
+        "xi3",
+        "xi3"
+      ],
+      "cell": "INVx1_75t_R_21",
+      "method": "hierarchy_child_R7",
+      "n_attempts": 1,
+      "n_unique": 1,
+      "rung": 0,
+      "seconds": 0.12079989199992269,
+      "verified": true,
+      "drawio": {
+        "path": "/workspace/n2s-cloud/continuation/sc-bench-source-hierarchy-pilot-03/pages/cell_94d5a9bb0427e49b2834.drawio",
+        "sha256": "4d4c4342acb7f0139ee5b26d7e9642ba4da6a372a56710aea7d07be511cd6cb4"
+      },
+      "png": {
+        "path": "/workspace/n2s-cloud/continuation/sc-bench-source-hierarchy-pilot-03/pages/cell_94d5a9bb0427e49b2834.png",
+        "sha256": "e2ffd16b9162ea7a155e698809a1caf63335a7254dfa73db617cc55efc02fb58"
+      },
+      "svg": {
+        "path": "/workspace/n2s-cloud/continuation/sc-bench-source-hierarchy-pilot-03/pages/cell_94d5a9bb0427e49b2834.svg",
+        "sha256": "b4702fb48803aafe598da873d9fe9945feb7f95b739ac699a29f448b2d17d94d"
+      }
+    },
+    {
+      "key": "cell_78b6bf2886b315e1461f",
+      "path": [
+        "xi3",
+        "xi2"
+      ],
+      "cell": "INVx1_75t_R",
+      "method": "hierarchy_child_R7",
+      "n_attempts": 1,
+      "n_unique": 1,
+      "rung": 0,
+      "seconds": 0.1153485959948739,
+      "verified": true,
+      "drawio": {
+        "path": "/workspace/n2s-cloud/continuation/sc-bench-source-hierarchy-pilot-03/pages/cell_78b6bf2886b315e1461f.drawio",
+        "sha256": "e49bfc5a2649c30edd4255d4be14ab256f69d4af9a4c0ee93ae6666f81c5087e"
+      },
+      "png": {
+        "path": "/workspace/n2s-cloud/continuation/sc-bench-source-hierarchy-pilot-03/pages/cell_78b6bf2886b315e1461f.png",
+        "sha256": "d87283f30f51d477b8b338046353215b5fb549c5457f3ac8b43c74ca51163aa6"
+      },
+      "svg": {
+        "path": "/workspace/n2s-cloud/continuation/sc-bench-source-hierarchy-pilot-03/pages/cell_78b6bf2886b315e1461f.svg",
+        "sha256": "ccbcf39d70b48c93ce5b3a4989608c0651fd64df16d975f9e742f3c496a1076a"
+      }
+    },
+    {
+      "key": "cell_6b51a32e736b92a9cc60",
+      "path": [
+        "xi3",
+        "xi1"
+      ],
+      "cell": "INVx1_75t_R",
+      "method": "hierarchy_child_R7",
+      "n_attempts": 1,
+      "n_unique": 1,
+      "rung": 0,
+      "seconds": 0.11410018899914576,
+      "verified": true,
+      "drawio": {
+        "path": "/workspace/n2s-cloud/continuation/sc-bench-source-hierarchy-pilot-03/pages/cell_6b51a32e736b92a9cc60.drawio",
+        "sha256": "3910072d9684e396bb1b93830cffc4cd7df85529c21471a16f3dfc0797bbf6a5"
+      },
+      "png": {
+        "path": "/workspace/n2s-cloud/continuation/sc-bench-source-hierarchy-pilot-03/pages/cell_6b51a32e736b92a9cc60.png",
+        "sha256": "d87283f30f51d477b8b338046353215b5fb549c5457f3ac8b43c74ca51163aa6"
+      },
+      "svg": {
+        "path": "/workspace/n2s-cloud/continuation/sc-bench-source-hierarchy-pilot-03/pages/cell_6b51a32e736b92a9cc60.svg",
+        "sha256": "ccbcf39d70b48c93ce5b3a4989608c0651fd64df16d975f9e742f3c496a1076a"
+      }
+    },
+    {
+      "key": "cell_c3e1dcbca5ab24ff996b",
+      "path": [
+        "xi3",
+        "xi0"
+      ],
+      "cell": "INVx1_75t_R",
+      "method": "hierarchy_child_R7",
+      "n_attempts": 1,
+      "n_unique": 1,
+      "rung": 0,
+      "seconds": 0.18332924599963007,
+      "verified": true,
+      "drawio": {
+        "path": "/workspace/n2s-cloud/continuation/sc-bench-source-hierarchy-pilot-03/pages/cell_c3e1dcbca5ab24ff996b.drawio",
+        "sha256": "8122bc7b6ff9663fb75b426bbd58d8f2536488cb7ec213b1c5e6acea5be494f7"
+      },
+      "png": {
+        "path": "/workspace/n2s-cloud/continuation/sc-bench-source-hierarchy-pilot-03/pages/cell_c3e1dcbca5ab24ff996b.png",
+        "sha256": "d87283f30f51d477b8b338046353215b5fb549c5457f3ac8b43c74ca51163aa6"
+      },
+      "svg": {
+        "path": "/workspace/n2s-cloud/continuation/sc-bench-source-hierarchy-pilot-03/pages/cell_c3e1dcbca5ab24ff996b.svg",
+        "sha256": "ccbcf39d70b48c93ce5b3a4989608c0651fd64df16d975f9e742f3c496a1076a"
+      }
+    },
+    {
+      "key": "cell_a4b11bf2860fc18ee8c6",
+      "path": [
+        "xi3",
+        "xi8"
+      ],
+      "cell": "DC_converter_2018_11_09_NAND_gate_schematic",
+      "method": "hierarchy_child_R7",
+      "n_attempts": 1,
+      "n_unique": 1,
+      "rung": 0,
+      "seconds": 0.9874441040010424,
+      "verified": true,
+      "drawio": {
+        "path": "/workspace/n2s-cloud/continuation/sc-bench-source-hierarchy-pilot-03/pages/cell_a4b11bf2860fc18ee8c6.drawio",
+        "sha256": "9f6264fba4cbe949765ff8d898d84fd5335809a84ec4365f048685c99de0042b"
+      },
+      "png": {
+        "path": "/workspace/n2s-cloud/continuation/sc-bench-source-hierarchy-pilot-03/pages/cell_a4b11bf2860fc18ee8c6.png",
+        "sha256": "62400f7c7edcc14c3168929a18f8cca9ed2dce8f9b6542b28789c88f215812a9"
+      },
+      "svg": {
+        "path": "/workspace/n2s-cloud/continuation/sc-bench-source-hierarchy-pilot-03/pages/cell_a4b11bf2860fc18ee8c6.svg",
+        "sha256": "5efe6d44f6917ab8f29cbf8888311785918010be706b2e389dcedf92221b12c0"
+      }
+    },
+    {
+      "key": "cell_e796f62cc0e6a31e280f",
+      "path": [
+        "xi3",
+        "xi7"
+      ],
+      "cell": "DC_converter_2018_11_09_NAND_gate_schematic",
+      "method": "hierarchy_child_R7",
+      "n_attempts": 1,
+      "n_unique": 1,
+      "rung": 0,
+      "seconds": 1.0181665730051463,
+      "verified": true,
+      "drawio": {
+        "path": "/workspace/n2s-cloud/continuation/sc-bench-source-hierarchy-pilot-03/pages/cell_e796f62cc0e6a31e280f.drawio",
+        "sha256": "d7200656421d77a43a93a40c17e4dc79f9869a461b2e41ae391ea17d5513f1cd"
+      },
+      "png": {
+        "path": "/workspace/n2s-cloud/continuation/sc-bench-source-hierarchy-pilot-03/pages/cell_e796f62cc0e6a31e280f.png",
+        "sha256": "62400f7c7edcc14c3168929a18f8cca9ed2dce8f9b6542b28789c88f215812a9"
+      },
+      "svg": {
+        "path": "/workspace/n2s-cloud/continuation/sc-bench-source-hierarchy-pilot-03/pages/cell_e796f62cc0e6a31e280f.svg",
+        "sha256": "5efe6d44f6917ab8f29cbf8888311785918010be706b2e389dcedf92221b12c0"
+      }
+    },
+    {
+      "key": "cell_ff83392502cb7692f845",
+      "path": [
+        "xi13"
+      ],
+      "cell": "DC_converter_2018_11_09_cmfb_schematic",
+      "method": "hierarchy_child_R7",
+      "n_attempts": 1,
+      "n_unique": 1,
+      "rung": 0,
+      "seconds": 0.595735982999031,
+      "verified": true,
+      "drawio": {
+        "path": "/workspace/n2s-cloud/continuation/sc-bench-source-hierarchy-pilot-03/pages/cell_ff83392502cb7692f845.drawio",
+        "sha256": "7997090504cb93108a0387be60c76176d8befb4005d016b27c71a9542caf0679"
+      },
+      "png": {
+        "path": "/workspace/n2s-cloud/continuation/sc-bench-source-hierarchy-pilot-03/pages/cell_ff83392502cb7692f845.png",
+        "sha256": "4ba2bbbf93bfe7b7c7fccdac8b4eb0df59b92d3a0ce17e1b8a02d741a14892a0"
+      },
+      "svg": {
+        "path": "/workspace/n2s-cloud/continuation/sc-bench-source-hierarchy-pilot-03/pages/cell_ff83392502cb7692f845.svg",
+        "sha256": "a3d89970d9d34a130bd9bd098fc1bdce186868a8fe3836b594cd625c028b16b5"
+      }
+    }
+  ],
+  "requested_per_page_budget": {
+    "target": 1,
+    "max_attempts": 64,
+    "max_seconds": 180.0
+  },
+  "corrective_lineage": [
+    {
+      "run": "sc-bench-source-hierarchy-pilot-01",
+      "status": "failed_root_normal_route_due_v9_rail_pocket_retained"
+    },
+    {
+      "run": "sc-bench-source-hierarchy-pilot-02",
+      "status": "failed_actual_clock_self_text_escape_retained"
+    },
+    {
+      "run": "sc-bench-clock-producer-fix-positive-01",
+      "status": "focused_actual_clock_positive_after_producer_fix_not_wholebench"
+    },
+    {
+      "run": "sc-bench-source-hierarchy-pilot-03",
+      "status": "complete14page_pass_allnormalrung0"
+    }
+  ],
+  "historical_raw_flat": {
+    "path": "/workspace/n2s-cloud/round7/continuation/align55-review-01/cdb_lfa_switched_capacitor_filter/schematic.png",
+    "sha256": "c374f4f6046c5a626329049d93f3ffd344000aea05f6a877b041fd7d760bf481"
+  },
+  "official_comparison_scope": "official_core_layout_only; no new DF computed in this closure; no wholebench/officialchild equivalence claim",
+  "numerical_simulation_claim": false,
+  "final_full_regressions": "root-owned running after source freeze; this receipt does not replace full regressions"
+}

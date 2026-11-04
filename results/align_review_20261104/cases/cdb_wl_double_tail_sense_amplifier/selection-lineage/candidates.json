@@ -1,0 +1,3271 @@
+[
+ {
+  "idx": 0,
+  "source": "zsrc",
+  "stage": "arr",
+  "parent": null,
+  "labels": [],
+  "sha256": "0fde1a72909590d8f85312727ac644d2c94f5a5fdbac6df63708e76455fc567b",
+  "DCO": {
+   "X": 6,
+   "Lw_sig": 0,
+   "pair_miss": 0,
+   "axis_excess": 2,
+   "side_miss": 2,
+   "rel_miss": 1,
+   "label_wired": 1,
+   "B": 35,
+   "aspect": 1.4893238434163703,
+   "flow_miss": 0,
+   "aspect_raw": 3.989,
+   "DCO": 17.7393,
+   "details": {
+    "signal_labels": [],
+    "wired_label_nets": [
+     "clk"
+    ],
+    "unmirrored_pairs": [],
+    "split_axes": [
+     {
+      "axis_group": [
+       "S1",
+       "S2"
+      ],
+      "n_axes": 2
+     }
+    ],
+    "side_violations": [
+     {
+      "net": "out1",
+      "want": "left",
+      "drawn": [
+       "right"
+      ]
+     },
+     {
+      "net": "out2",
+      "want": "right",
+      "drawn": [
+       "top"
+      ]
+     }
+    ],
+    "relation_violations": [
+     [
+      "S1",
+      "above",
+      "S2"
+     ]
+    ],
+    "reference_violations": []
+   }
+  },
+  "X": 6,
+  "Lw": 0,
+  "J": 6,
+  "Jp": 6,
+  "G_nr": 0,
+  "B": 35,
+  "WL": 7370.0,
+  "area": 677250,
+  "hard": 0,
+  "sym_overlap": 0,
+  "wire_through": 0,
+  "K": 6,
+  "S": 21.047250000000002,
+  "verified": true,
+  "rung": 0,
+  "n_labels": 0,
+  "label_nets": [],
+  "label_rollbacks": [],
+  "visible_full": true,
+  "visual_severe": 0,
+  "visual_warnings": 0,
+  "draw_hash": "0fde1a72909590d8",
+  "requested_label_nets": [],
+  "realization_label_nets": [],
+  "realization_attempts": [
+   {
+    "attempt_index": 0,
+    "rung": 0,
+    "pitch": [
+     160,
+     140
+    ],
+    "rail_labels": false,
+    "verified": true,
+    "fallback_kind": "wire_routing",
+    "repair_kind": null,
+    "requested_label_nets": [],
+    "attempt_label_nets": [],
+    "realization_label_nets": [],
+    "singleton_named_nets": [],
+    "rejection_issues": [],
+    "route_failed_nets": [],
+    "route_stats": {
+     "n_nets": 11,
+     "initial_crossings": 6,
+     "initial_failed": 0,
+     "round_crossings": [
+      6,
+      6,
+      6,
+      6
+     ],
+     "round_failed": [
+      0,
+      0,
+      0,
+      0
+     ],
+     "best_round": 4,
+     "final_crossings": 6,
+     "final_failed": 0
+    }
+   }
+  ],
+  "selected_realization_attempt": 0,
+  "fallback_kind": "wire_routing",
+  "readback_emitted_label_counts": {},
+  "singleton_named_nets": [],
+  "float_rails": 0
+ },
+ {
+  "idx": 1,
+  "source": "intent_stack",
+  "stage": "arr",
+  "parent": null,
+  "labels": [
+   "clk"
+  ],
+  "sha256": "368f50511caf6fa78c302e8a639adf875aaa680aa41b6276ce71ff7d82024f47",
+  "DCO": {
+   "X": 6,
+   "Lw_sig": 0,
+   "pair_miss": 0,
+   "axis_excess": 2,
+   "side_miss": 1,
+   "rel_miss": 0,
+   "label_wired": 0,
+   "B": 37,
+   "aspect": 0.0,
+   "flow_miss": 0,
+   "aspect_raw": 1.457,
+   "DCO": 12.85,
+   "details": {
+    "signal_labels": [],
+    "wired_label_nets": [],
+    "unmirrored_pairs": [],
+    "split_axes": [
+     {
+      "axis_group": [
+       "S1",
+       "S2"
+      ],
+      "n_axes": 2
+     }
+    ],
+    "side_violations": [
+     {
+      "net": "out2",
+      "want": "right",
+      "drawn": [
+       "top"
+      ]
+     }
+    ],
+    "relation_violations": [],
+    "reference_violations": []
+   }
+  },
+  "X": 6,
+  "Lw": 2,
+  "J": 8,
+  "Jp": 8,
+  "G_nr": 0,
+  "B": 37,
+  "WL": 5700.0,
+  "area": 591500,
+  "hard": 0,
+  "sym_overlap": 0,
+  "wire_through": 0,
+  "K": 8,
+  "S": 21.6915,
+  "verified": true,
+  "rung": 0,
+  "n_labels": 2,
+  "label_nets": [
+   "clk"
+  ],
+  "label_rollbacks": [],
+  "visible_full": true,
+  "visual_severe": 0,
+  "visual_warnings": 0,
+  "draw_hash": "368f50511caf6fa7",
+  "requested_label_nets": [
+   "clk"
+  ],
+  "realization_label_nets": [
+   "clk"
+  ],
+  "realization_attempts": [
+   {
+    "attempt_index": 0,
+    "rung": 0,
+    "pitch": [
+     160,
+     140
+    ],
+    "rail_labels": false,
+    "verified": true,
+    "fallback_kind": "wire_routing",
+    "repair_kind": null,
+    "requested_label_nets": [
+     "clk"
+    ],
+    "attempt_label_nets": [
+     "clk"
+    ],
+    "realization_label_nets": [
+     "clk"
+    ],
+    "singleton_named_nets": [],
+    "rejection_issues": [],
+    "route_failed_nets": [],
+    "route_stats": {
+     "n_nets": 14,
+     "initial_crossings": 7,
+     "initial_failed": 0,
+     "round_crossings": [
+      6,
+      6,
+      6,
+      6
+     ],
+     "round_failed": [
+      0,
+      0,
+      0,
+      0
+     ],
+     "best_round": 3,
+     "final_crossings": 6,
+     "final_failed": 0
+    }
+   }
+  ],
+  "selected_realization_attempt": 0,
+  "fallback_kind": "wire_routing",
+  "readback_emitted_label_counts": {
+   "clk": 2
+  },
+  "singleton_named_nets": [],
+  "float_rails": 0
+ },
+ {
+  "idx": 2,
+  "source": "intent_stack",
+  "stage": "arr",
+  "parent": null,
+  "labels": [
+   "clk"
+  ],
+  "sha256": "4f05810da69b1f5e9edf447f1005422afbf9940f66e9281018555ea63032df2c",
+  "DCO": {
+   "X": 6,
+   "Lw_sig": 0,
+   "pair_miss": 0,
+   "axis_excess": 2,
+   "side_miss": 2,
+   "rel_miss": 0,
+   "label_wired": 0,
+   "B": 42,
+   "aspect": 0.0,
+   "flow_miss": 0,
+   "aspect_raw": 1.457,
+   "DCO": 14.1,
+   "details": {
+    "signal_labels": [],
+    "wired_label_nets": [],
+    "unmirrored_pairs": [],
+    "split_axes": [
+     {
+      "axis_group": [
+       "S1",
+       "S2"
+      ],
+      "n_axes": 2
+     }
+    ],
+    "side_violations": [
+     {
+      "net": "out1",
+      "want": "left",
+      "drawn": [
+       "right"
+      ]
+     },
+     {
+      "net": "out2",
+      "want": "right",
+      "drawn": [
+       "top"
+      ]
+     }
+    ],
+    "relation_violations": [],
+    "reference_violations": []
+   }
+  },
+  "X": 6,
+  "Lw": 2,
+  "J": 8,
+  "Jp": 8,
+  "G_nr": 0,
+  "B": 42,
+  "WL": 6460.0,
+  "area": 627900,
+  "hard": 0,
+  "sym_overlap": 0,
+  "wire_through": 0,
+  "K": 8,
+  "S": 23.4879,
+  "verified": true,
+  "rung": 0,
+  "n_labels": 2,
+  "label_nets": [
+   "clk"
+  ],
+  "label_rollbacks": [],
+  "visible_full": true,
+  "visual_severe": 0,
+  "visual_warnings": 0,
+  "draw_hash": "4f05810da69b1f5e",
+  "requested_label_nets": [
+   "clk"
+  ],
+  "realization_label_nets": [
+   "clk"
+  ],
+  "realization_attempts": [
+   {
+    "attempt_index": 0,
+    "rung": 0,
+    "pitch": [
+     160,
+     140
+    ],
+    "rail_labels": false,
+    "verified": true,
+    "fallback_kind": "wire_routing",
+    "repair_kind": null,
+    "requested_label_nets": [
+     "clk"
+    ],
+    "attempt_label_nets": [
+     "clk"
+    ],
+    "realization_label_nets": [
+     "clk"
+    ],
+    "singleton_named_nets": [],
+    "rejection_issues": [],
+    "route_failed_nets": [],
+    "route_stats": {
+     "n_nets": 14,
+     "initial_crossings": 9,
+     "initial_failed": 0,
+     "round_crossings": [
+      6,
+      6,
+      6,
+      6
+     ],
+     "round_failed": [
+      0,
+      0,
+      0,
+      0
+     ],
+     "best_round": 1,
+     "final_crossings": 6,
+     "final_failed": 0
+    }
+   }
+  ],
+  "selected_realization_attempt": 0,
+  "fallback_kind": "wire_routing",
+  "readback_emitted_label_counts": {
+   "clk": 2
+  },
+  "singleton_named_nets": [],
+  "float_rails": 0
+ },
+ {
+  "idx": 3,
+  "source": "intent_merge",
+  "stage": "arr",
+  "parent": null,
+  "labels": [
+   "clk"
+  ],
+  "sha256": "8c58c1441e2380ed018010e8995d974aef0b770592545698fccfb4064eff5c40",
+  "DCO": {
+   "X": 8,
+   "Lw_sig": 0,
+   "pair_miss": 0,
+   "axis_excess": 0,
+   "side_miss": 1,
+   "rel_miss": 1,
+   "label_wired": 0,
+   "B": 37,
+   "aspect": 0.0,
+   "flow_miss": 0,
+   "aspect_raw": 2.281,
+   "DCO": 12.85,
+   "details": {
+    "signal_labels": [],
+    "wired_label_nets": [],
+    "unmirrored_pairs": [],
+    "split_axes": [],
+    "side_violations": [
+     {
+      "net": "out1",
+      "want": "left",
+      "drawn": [
+       "interior"
+      ]
+     }
+    ],
+    "relation_violations": [
+     [
+      "S1",
+      "above",
+      "S2"
+     ]
+    ],
+    "reference_violations": []
+   }
+  },
+  "X": 8,
+  "Lw": 2,
+  "J": 10,
+  "Jp": 10,
+  "G_nr": 0,
+  "B": 37,
+  "WL": 5850.0,
+  "area": 457600,
+  "hard": 0,
+  "sym_overlap": 0,
+  "wire_through": 0,
+  "K": 10,
+  "S": 23.7076,
+  "verified": true,
+  "rung": 0,
+  "n_labels": 2,
+  "label_nets": [
+   "clk"
+  ],
+  "label_rollbacks": [],
+  "visible_full": true,
+  "visual_severe": 0,
+  "visual_warnings": 0,
+  "draw_hash": "8c58c1441e2380ed",
+  "requested_label_nets": [
+   "clk"
+  ],
+  "realization_label_nets": [
+   "clk"
+  ],
+  "realization_attempts": [
+   {
+    "attempt_index": 0,
+    "rung": 0,
+    "pitch": [
+     160,
+     140
+    ],
+    "rail_labels": false,
+    "verified": true,
+    "fallback_kind": "wire_routing",
+    "repair_kind": null,
+    "requested_label_nets": [
+     "clk"
+    ],
+    "attempt_label_nets": [
+     "clk"
+    ],
+    "realization_label_nets": [
+     "clk"
+    ],
+    "singleton_named_nets": [],
+    "rejection_issues": [],
+    "route_failed_nets": [],
+    "route_stats": {
+     "n_nets": 13,
+     "initial_crossings": 9,
+     "initial_failed": 0,
+     "round_crossings": [
+      8,
+      9,
+      8,
+      8
+     ],
+     "round_failed": [
+      0,
+      0,
+      0,
+      0
+     ],
+     "best_round": 1,
+     "final_crossings": 8,
+     "final_failed": 0
+    }
+   }
+  ],
+  "selected_realization_attempt": 0,
+  "fallback_kind": "wire_routing",
+  "readback_emitted_label_counts": {
+   "clk": 2
+  },
+  "singleton_named_nets": [],
+  "float_rails": 0
+ },
+ {
+  "idx": 4,
+  "source": "intent_merge",
+  "stage": "arr",
+  "parent": null,
+  "labels": [
+   "clk"
+  ],
+  "sha256": "e4c618d48c1c24e1ab47d6d86d94f33d141f705615671f58c4ce14b30c1a851f",
+  "DCO": {
+   "X": 8,
+   "Lw_sig": 0,
+   "pair_miss": 0,
+   "axis_excess": 0,
+   "side_miss": 1,
+   "rel_miss": 1,
+   "label_wired": 0,
+   "B": 37,
+   "aspect": 0.0,
+   "flow_miss": 0,
+   "aspect_raw": 2.281,
+   "DCO": 12.85,
+   "details": {
+    "signal_labels": [],
+    "wired_label_nets": [],
+    "unmirrored_pairs": [],
+    "split_axes": [],
+    "side_violations": [
+     {
+      "net": "out2",
+      "want": "right",
+      "drawn": [
+       "interior"
+      ]
+     }
+    ],
+    "relation_violations": [
+     [
+      "S1",
+      "above",
+      "S2"
+     ]
+    ],
+    "reference_violations": []
+   }
+  },
+  "X": 8,
+  "Lw": 2,
+  "J": 10,
+  "Jp": 10,
+  "G_nr": 0,
+  "B": 37,
+  "WL": 5850.0,
+  "area": 457600,
+  "hard": 0,
+  "sym_overlap": 0,
+  "wire_through": 0,
+  "K": 10,
+  "S": 23.7076,
+  "verified": true,
+  "rung": 0,
+  "n_labels": 2,
+  "label_nets": [
+   "clk"
+  ],
+  "label_rollbacks": [],
+  "visible_full": true,
+  "visual_severe": 0,
+  "visual_warnings": 0,
+  "draw_hash": "e4c618d48c1c24e1",
+  "requested_label_nets": [
+   "clk"
+  ],
+  "realization_label_nets": [
+   "clk"
+  ],
+  "realization_attempts": [
+   {
+    "attempt_index": 0,
+    "rung": 0,
+    "pitch": [
+     160,
+     140
+    ],
+    "rail_labels": false,
+    "verified": true,
+    "fallback_kind": "wire_routing",
+    "repair_kind": null,
+    "requested_label_nets": [
+     "clk"
+    ],
+    "attempt_label_nets": [
+     "clk"
+    ],
+    "realization_label_nets": [
+     "clk"
+    ],
+    "singleton_named_nets": [],
+    "rejection_issues": [],
+    "route_failed_nets": [],
+    "route_stats": {
+     "n_nets": 13,
+     "initial_crossings": 9,
+     "initial_failed": 0,
+     "round_crossings": [
+      8,
+      9,
+      8,
+      8
+     ],
+     "round_failed": [
+      0,
+      0,
+      0,
+      0
+     ],
+     "best_round": 1,
+     "final_crossings": 8,
+     "final_failed": 0
+    }
+   }
+  ],
+  "selected_realization_attempt": 0,
+  "fallback_kind": "wire_routing",
+  "readback_emitted_label_counts": {
+   "clk": 2
+  },
+  "singleton_named_nets": [],
+  "float_rails": 0
+ },
+ {
+  "idx": 5,
+  "source": "intent_flat",
+  "stage": "arr",
+  "parent": null,
+  "labels": [
+   "clk"
+  ],
+  "sha256": "10640c06d8899c83f2851c1e7f973f8f03f2306b33d22fa53685b15a702ed124",
+  "DCO": {
+   "X": 3,
+   "Lw_sig": 0,
+   "pair_miss": 0,
+   "axis_excess": 2,
+   "side_miss": 2,
+   "rel_miss": 1,
+   "label_wired": 0,
+   "B": 35,
+   "aspect": 1.4893238434163703,
+   "flow_miss": 0,
+   "aspect_raw": 3.989,
+   "DCO": 14.2393,
+   "details": {
+    "signal_labels": [],
+    "wired_label_nets": [],
+    "unmirrored_pairs": [],
+    "split_axes": [
+     {
+      "axis_group": [
+       "S1",
+       "S2"
+      ],
+      "n_axes": 2
+     }
+    ],
+    "side_violations": [
+     {
+      "net": "out1",
+      "want": "left",
+      "drawn": [
+       "right"
+      ]
+     },
+     {
+      "net": "out2",
+      "want": "right",
+      "drawn": [
+       "top"
+      ]
+     }
+    ],
+    "relation_violations": [
+     [
+      "S1",
+      "above",
+      "S2"
+     ]
+    ],
+    "reference_violations": []
+   }
+  },
+  "X": 3,
+  "Lw": 2,
+  "J": 5,
+  "Jp": 5,
+  "G_nr": 0,
+  "B": 35,
+  "WL": 7180.0,
+  "area": 682500,
+  "hard": 0,
+  "sym_overlap": 0,
+  "wire_through": 0,
+  "K": 5,
+  "S": 19.8625,
+  "verified": true,
+  "rung": 0,
+  "n_labels": 2,
+  "label_nets": [
+   "clk"
+  ],
+  "label_rollbacks": [],
+  "visible_full": true,
+  "visual_severe": 0,
+  "visual_warnings": 0,
+  "draw_hash": "10640c06d8899c83",
+  "requested_label_nets": [
+   "clk"
+  ],
+  "realization_label_nets": [
+   "clk"
+  ],
+  "realization_attempts": [
+   {
+    "attempt_index": 0,
+    "rung": 0,
+    "pitch": [
+     160,
+     140
+    ],
+    "rail_labels": false,
+    "verified": true,
+    "fallback_kind": "wire_routing",
+    "repair_kind": null,
+    "requested_label_nets": [
+     "clk"
+    ],
+    "attempt_label_nets": [
+     "clk"
+    ],
+    "realization_label_nets": [
+     "clk"
+    ],
+    "singleton_named_nets": [],
+    "rejection_issues": [],
+    "route_failed_nets": [],
+    "route_stats": {
+     "n_nets": 13,
+     "initial_crossings": 5,
+     "initial_failed": 0,
+     "round_crossings": [
+      3,
+      3,
+      3,
+      3
+     ],
+     "round_failed": [
+      0,
+      0,
+      0,
+      0
+     ],
+     "best_round": 1,
+     "final_crossings": 3,
+     "final_failed": 0
+    }
+   }
+  ],
+  "selected_realization_attempt": 0,
+  "fallback_kind": "wire_routing",
+  "readback_emitted_label_counts": {
+   "clk": 2
+  },
+  "singleton_named_nets": [],
+  "float_rails": 0
+ },
+ {
+  "idx": 6,
+  "source": "proxy0",
+  "stage": "arr",
+  "parent": null,
+  "labels": [],
+  "sha256": "46d34b12b38226138cb501d20c24a853c4aa337bbe4f494807beeb9b31715556",
+  "DCO": {
+   "X": 8,
+   "Lw_sig": 0,
+   "pair_miss": 0,
+   "axis_excess": 2,
+   "side_miss": 1,
+   "rel_miss": 0,
+   "label_wired": 1,
+   "B": 39,
+   "aspect": 0.0,
+   "flow_miss": 0,
+   "aspect_raw": 1.457,
+   "DCO": 15.45,
+   "details": {
+    "signal_labels": [],
+    "wired_label_nets": [
+     "clk"
+    ],
+    "unmirrored_pairs": [],
+    "split_axes": [
+     {
+      "axis_group": [
+       "S1",
+       "S2"
+      ],
+      "n_axes": 2
+     }
+    ],
+    "side_violations": [
+     {
+      "net": "out2",
+      "want": "right",
+      "drawn": [
+       "top"
+      ]
+     }
+    ],
+    "relation_violations": [],
+    "reference_violations": []
+   }
+  },
+  "X": 8,
+  "Lw": 0,
+  "J": 8,
+  "Jp": 8,
+  "G_nr": 0,
+  "B": 39,
+  "WL": 6240.0,
+  "area": 591500,
+  "hard": 0,
+  "sym_overlap": 0,
+  "wire_through": 0,
+  "K": 8,
+  "S": 22.6315,
+  "verified": true,
+  "rung": 0,
+  "n_labels": 0,
+  "label_nets": [],
+  "label_rollbacks": [],
+  "visible_full": true,
+  "visual_severe": 0,
+  "visual_warnings": 0,
+  "draw_hash": "46d34b12b3822613",
+  "requested_label_nets": [],
+  "realization_label_nets": [],
+  "realization_attempts": [
+   {
+    "attempt_index": 0,
+    "rung": 0,
+    "pitch": [
+     160,
+     140
+    ],
+    "rail_labels": false,
+    "verified": true,
+    "fallback_kind": "wire_routing",
+    "repair_kind": null,
+    "requested_label_nets": [],
+    "attempt_label_nets": [],
+    "realization_label_nets": [],
+    "singleton_named_nets": [],
+    "rejection_issues": [],
+    "route_failed_nets": [],
+    "route_stats": {
+     "n_nets": 12,
+     "initial_crossings": 8,
+     "initial_failed": 0,
+     "round_crossings": [
+      8,
+      8,
+      8,
+      8
+     ],
+     "round_failed": [
+      0,
+      0,
+      0,
+      0
+     ],
+     "best_round": 0,
+     "final_crossings": 8,
+     "final_failed": 0
+    }
+   }
+  ],
+  "selected_realization_attempt": 0,
+  "fallback_kind": "wire_routing",
+  "readback_emitted_label_counts": {},
+  "singleton_named_nets": [],
+  "float_rails": 0
+ },
+ {
+  "idx": 7,
+  "source": "part0",
+  "stage": "arr",
+  "parent": null,
+  "labels": [],
+  "sha256": "bab2125b6e59b63710fc6e3932d1dfa9760186ba182c56bcc1104ac0893617f7",
+  "DCO": {
+   "X": 18,
+   "Lw_sig": 0,
+   "pair_miss": 0,
+   "axis_excess": 0,
+   "side_miss": 2,
+   "rel_miss": 1,
+   "label_wired": 1,
+   "B": 49,
+   "aspect": 0.0,
+   "flow_miss": 0,
+   "aspect_raw": 2.281,
+   "DCO": 24.95,
+   "details": {
+    "signal_labels": [],
+    "wired_label_nets": [
+     "clk"
+    ],
+    "unmirrored_pairs": [],
+    "split_axes": [],
+    "side_violations": [
+     {
+      "net": "out1",
+      "want": "left",
+      "drawn": [
+       "top"
+      ]
+     },
+     {
+      "net": "out2",
+      "want": "right",
+      "drawn": [
+       "top"
+      ]
+     }
+    ],
+    "relation_violations": [
+     [
+      "S1",
+      "above",
+      "S2"
+     ]
+    ],
+    "reference_violations": []
+   }
+  },
+  "X": 18,
+  "Lw": 0,
+  "J": 18,
+  "Jp": 18,
+  "G_nr": 0,
+  "B": 49,
+  "WL": 7820.0,
+  "area": 442900,
+  "hard": 0,
+  "sym_overlap": 0,
+  "wire_through": 0,
+  "K": 18,
+  "S": 36.062900000000006,
+  "verified": true,
+  "rung": 0,
+  "n_labels": 0,
+  "label_nets": [],
+  "label_rollbacks": [],
+  "visible_full": true,
+  "visual_severe": 0,
+  "visual_warnings": 0,
+  "draw_hash": "bab2125b6e59b637",
+  "requested_label_nets": [],
+  "realization_label_nets": [],
+  "realization_attempts": [
+   {
+    "attempt_index": 0,
+    "rung": 0,
+    "pitch": [
+     160,
+     140
+    ],
+    "rail_labels": false,
+    "verified": true,
+    "fallback_kind": "wire_routing",
+    "repair_kind": null,
+    "requested_label_nets": [],
+    "attempt_label_nets": [],
+    "realization_label_nets": [],
+    "singleton_named_nets": [],
+    "rejection_issues": [],
+    "route_failed_nets": [],
+    "route_stats": {
+     "n_nets": 11,
+     "initial_crossings": 22,
+     "initial_failed": 0,
+     "round_crossings": [
+      18,
+      18,
+      18,
+      18
+     ],
+     "round_failed": [
+      0,
+      0,
+      0,
+      0
+     ],
+     "best_round": 2,
+     "final_crossings": 18,
+     "final_failed": 0
+    }
+   }
+  ],
+  "selected_realization_attempt": 0,
+  "fallback_kind": "wire_routing",
+  "readback_emitted_label_counts": {},
+  "singleton_named_nets": [],
+  "float_rails": 0
+ },
+ {
+  "idx": 8,
+  "source": "part0",
+  "stage": "arr",
+  "parent": null,
+  "labels": [],
+  "sha256": "a0cecb10f8b725a4ee085124d4bddb76844e5aa6071f11dd4b24b6d386c5dc44",
+  "DCO": {
+   "X": 11,
+   "Lw_sig": 0,
+   "pair_miss": 0,
+   "axis_excess": 0,
+   "side_miss": 1,
+   "rel_miss": 1,
+   "label_wired": 1,
+   "B": 57,
+   "aspect": 0.0,
+   "flow_miss": 0,
+   "aspect_raw": 2.281,
+   "DCO": 17.35,
+   "details": {
+    "signal_labels": [],
+    "wired_label_nets": [
+     "clk"
+    ],
+    "unmirrored_pairs": [],
+    "split_axes": [],
+    "side_violations": [
+     {
+      "net": "out1",
+      "want": "left",
+      "drawn": [
+       "top"
+      ]
+     }
+    ],
+    "relation_violations": [
+     [
+      "S1",
+      "above",
+      "S2"
+     ]
+    ],
+    "reference_violations": []
+   }
+  },
+  "X": 11,
+  "Lw": 0,
+  "J": 11,
+  "Jp": 11,
+  "G_nr": 0,
+  "B": 57,
+  "WL": 9190.0,
+  "area": 481600,
+  "hard": 0,
+  "sym_overlap": 0,
+  "wire_through": 0,
+  "K": 11,
+  "S": 32.0716,
+  "verified": true,
+  "rung": 0,
+  "n_labels": 0,
+  "label_nets": [],
+  "label_rollbacks": [],
+  "visible_full": true,
+  "visual_severe": 0,
+  "visual_warnings": 0,
+  "draw_hash": "a0cecb10f8b725a4",
+  "requested_label_nets": [],
+  "realization_label_nets": [],
+  "realization_attempts": [
+   {
+    "attempt_index": 0,
+    "rung": 0,
+    "pitch": [
+     160,
+     140
+    ],
+    "rail_labels": false,
+    "verified": true,
+    "fallback_kind": "wire_routing",
+    "repair_kind": null,
+    "requested_label_nets": [],
+    "attempt_label_nets": [],
+    "realization_label_nets": [],
+    "singleton_named_nets": [],
+    "rejection_issues": [],
+    "route_failed_nets": [],
+    "route_stats": {
+     "n_nets": 11,
+     "initial_crossings": 26,
+     "initial_failed": 0,
+     "round_crossings": [
+      23,
+      18,
+      20,
+      11
+     ],
+     "round_failed": [
+      0,
+      0,
+      0,
+      0
+     ],
+     "best_round": 4,
+     "final_crossings": 11,
+     "final_failed": 0
+    }
+   }
+  ],
+  "selected_realization_attempt": 0,
+  "fallback_kind": "wire_routing",
+  "readback_emitted_label_counts": {},
+  "singleton_named_nets": [],
+  "float_rails": 0
+ },
+ {
+  "idx": 9,
+  "source": "proxy1",
+  "stage": "arr",
+  "parent": null,
+  "labels": [],
+  "sha256": "7c64dccd83506fc0fd29d0f0ff5834451286fdc26c73040a160fdfc82bed7bb5",
+  "DCO": {
+   "X": 5,
+   "Lw_sig": 0,
+   "pair_miss": 0,
+   "axis_excess": 2,
+   "side_miss": 2,
+   "rel_miss": 1,
+   "label_wired": 1,
+   "B": 33,
+   "aspect": 1.4893238434163703,
+   "flow_miss": 0,
+   "aspect_raw": 3.989,
+   "DCO": 16.6393,
+   "details": {
+    "signal_labels": [],
+    "wired_label_nets": [
+     "clk"
+    ],
+    "unmirrored_pairs": [],
+    "split_axes": [
+     {
+      "axis_group": [
+       "S1",
+       "S2"
+      ],
+      "n_axes": 2
+     }
+    ],
+    "side_violations": [
+     {
+      "net": "out1",
+      "want": "left",
+      "drawn": [
+       "right"
+      ]
+     },
+     {
+      "net": "out2",
+      "want": "right",
+      "drawn": [
+       "top"
+      ]
+     }
+    ],
+    "relation_violations": [
+     [
+      "S1",
+      "above",
+      "S2"
+     ]
+    ],
+    "reference_violations": []
+   }
+  },
+  "X": 5,
+  "Lw": 0,
+  "J": 5,
+  "Jp": 5,
+  "G_nr": 0,
+  "B": 33,
+  "WL": 7450.0,
+  "area": 661500,
+  "hard": 0,
+  "sym_overlap": 0,
+  "wire_through": 0,
+  "K": 5,
+  "S": 19.7115,
+  "verified": true,
+  "rung": 0,
+  "n_labels": 0,
+  "label_nets": [],
+  "label_rollbacks": [],
+  "visible_full": true,
+  "visual_severe": 0,
+  "visual_warnings": 0,
+  "draw_hash": "7c64dccd83506fc0",
+  "requested_label_nets": [],
+  "realization_label_nets": [],
+  "realization_attempts": [
+   {
+    "attempt_index": 0,
+    "rung": 0,
+    "pitch": [
+     160,
+     140
+    ],
+    "rail_labels": false,
+    "verified": true,
+    "fallback_kind": "wire_routing",
+    "repair_kind": null,
+    "requested_label_nets": [],
+    "attempt_label_nets": [],
+    "realization_label_nets": [],
+    "singleton_named_nets": [],
+    "rejection_issues": [],
+    "route_failed_nets": [],
+    "route_stats": {
+     "n_nets": 11,
+     "initial_crossings": 5,
+     "initial_failed": 0,
+     "round_crossings": [
+      5,
+      5,
+      5,
+      5
+     ],
+     "round_failed": [
+      0,
+      0,
+      0,
+      0
+     ],
+     "best_round": 4,
+     "final_crossings": 5,
+     "final_failed": 0
+    }
+   }
+  ],
+  "selected_realization_attempt": 0,
+  "fallback_kind": "wire_routing",
+  "readback_emitted_label_counts": {},
+  "singleton_named_nets": [],
+  "float_rails": 0
+ },
+ {
+  "idx": 10,
+  "source": "move:bmirror",
+  "stage": "move",
+  "parent": 1,
+  "labels": [
+   "clk"
+  ],
+  "sha256": "a723619c5c4b17fd7812ac063b7e898e0b087d79f094f2284052509ccf22eca8",
+  "DCO": {
+   "X": 6,
+   "Lw_sig": 0,
+   "pair_miss": 0,
+   "axis_excess": 2,
+   "side_miss": 1,
+   "rel_miss": 0,
+   "label_wired": 0,
+   "B": 40,
+   "aspect": 0.0,
+   "flow_miss": 0,
+   "aspect_raw": 1.457,
+   "DCO": 13.0,
+   "details": {
+    "signal_labels": [],
+    "wired_label_nets": [],
+    "unmirrored_pairs": [],
+    "split_axes": [
+     {
+      "axis_group": [
+       "S1",
+       "S2"
+      ],
+      "n_axes": 2
+     }
+    ],
+    "side_violations": [
+     {
+      "net": "out1",
+      "want": "left",
+      "drawn": [
+       "top"
+      ]
+     }
+    ],
+    "relation_violations": [],
+    "reference_violations": []
+   }
+  },
+  "X": 6,
+  "Lw": 2,
+  "J": 8,
+  "Jp": 8,
+  "G_nr": 0,
+  "B": 40,
+  "WL": 5890.0,
+  "area": 638250,
+  "hard": 0,
+  "sym_overlap": 0,
+  "wire_through": 0,
+  "K": 8,
+  "S": 22.52825,
+  "verified": true,
+  "rung": 0,
+  "n_labels": 2,
+  "label_nets": [
+   "clk"
+  ],
+  "label_rollbacks": [],
+  "visible_full": true,
+  "visual_severe": 0,
+  "visual_warnings": 0,
+  "draw_hash": "a723619c5c4b17fd",
+  "requested_label_nets": [
+   "clk"
+  ],
+  "realization_label_nets": [
+   "clk"
+  ],
+  "realization_attempts": [
+   {
+    "attempt_index": 0,
+    "rung": 0,
+    "pitch": [
+     160,
+     140
+    ],
+    "rail_labels": false,
+    "verified": true,
+    "fallback_kind": "wire_routing",
+    "repair_kind": null,
+    "requested_label_nets": [
+     "clk"
+    ],
+    "attempt_label_nets": [
+     "clk"
+    ],
+    "realization_label_nets": [
+     "clk"
+    ],
+    "singleton_named_nets": [],
+    "rejection_issues": [],
+    "route_failed_nets": [],
+    "route_stats": {
+     "n_nets": 14,
+     "initial_crossings": 7,
+     "initial_failed": 0,
+     "round_crossings": [
+      7,
+      7,
+      6,
+      6
+     ],
+     "round_failed": [
+      0,
+      0,
+      0,
+      0
+     ],
+     "best_round": 4,
+     "final_crossings": 6,
+     "final_failed": 0
+    }
+   }
+  ],
+  "selected_realization_attempt": 0,
+  "fallback_kind": "wire_routing",
+  "readback_emitted_label_counts": {
+   "clk": 2
+  },
+  "singleton_named_nets": [],
+  "float_rails": 0
+ },
+ {
+  "idx": 11,
+  "source": "label",
+  "stage": "label",
+  "parent": 1,
+  "labels": [
+   "clk",
+   "out1"
+  ],
+  "sha256": "8911dfa46ba7ca6e9a64000872d604e422a1a76a5f0ae311b539610f542dc043",
+  "DCO": {
+   "X": 2,
+   "Lw_sig": 7,
+   "pair_miss": 0,
+   "axis_excess": 2,
+   "side_miss": 2,
+   "rel_miss": 0,
+   "label_wired": 0,
+   "B": 40,
+   "aspect": 0.0,
+   "flow_miss": 0,
+   "aspect_raw": 1.457,
+   "DCO": 17.0,
+   "details": {
+    "signal_labels": [
+     "out1",
+     "out2"
+    ],
+    "wired_label_nets": [],
+    "unmirrored_pairs": [],
+    "split_axes": [
+     {
+      "axis_group": [
+       "S1",
+       "S2"
+      ],
+      "n_axes": 2
+     }
+    ],
+    "side_violations": [
+     {
+      "net": "out1",
+      "want": "left",
+      "drawn": [
+       "top"
+      ]
+     },
+     {
+      "net": "out2",
+      "want": "right",
+      "drawn": [
+       "top"
+      ]
+     }
+    ],
+    "relation_violations": [],
+    "reference_violations": []
+   }
+  },
+  "X": 2,
+  "Lw": 6,
+  "J": 8,
+  "Jp": 8,
+  "G_nr": 0,
+  "B": 40,
+  "WL": 5400.0,
+  "area": 582400,
+  "hard": 0,
+  "sym_overlap": 0,
+  "wire_through": 0,
+  "K": 8,
+  "S": 21.9824,
+  "verified": true,
+  "rung": 0,
+  "n_labels": 7,
+  "label_nets": [
+   "clk",
+   "out1"
+  ],
+  "label_rollbacks": [],
+  "visible_full": true,
+  "visual_severe": 0,
+  "visual_warnings": 0,
+  "draw_hash": "8911dfa46ba7ca6e",
+  "requested_label_nets": [
+   "clk",
+   "out1"
+  ],
+  "realization_label_nets": [
+   "clk",
+   "out1"
+  ],
+  "realization_attempts": [
+   {
+    "attempt_index": 0,
+    "rung": 0,
+    "pitch": [
+     160,
+     140
+    ],
+    "rail_labels": false,
+    "verified": true,
+    "fallback_kind": "wire_routing",
+    "repair_kind": null,
+    "requested_label_nets": [
+     "clk",
+     "out1"
+    ],
+    "attempt_label_nets": [
+     "clk",
+     "out1"
+    ],
+    "realization_label_nets": [
+     "clk",
+     "out1"
+    ],
+    "singleton_named_nets": [],
+    "rejection_issues": [],
+    "route_failed_nets": [
+     "out2"
+    ],
+    "route_stats": {
+     "n_nets": 18,
+     "initial_crossings": 3,
+     "initial_failed": 1,
+     "round_crossings": [
+      3,
+      3,
+      2,
+      2
+     ],
+     "round_failed": [
+      1,
+      1,
+      1,
+      1
+     ],
+     "best_round": 3,
+     "final_crossings": 2,
+     "final_failed": 1
+    }
+   }
+  ],
+  "selected_realization_attempt": 0,
+  "fallback_kind": "wire_routing",
+  "readback_emitted_label_counts": {
+   "clk": 2,
+   "out1": 4,
+   "out2": 1
+  },
+  "singleton_named_nets": [],
+  "float_rails": 0
+ },
+ {
+  "idx": 12,
+  "source": "move:pairswap",
+  "stage": "move",
+  "parent": 1,
+  "labels": [
+   "clk"
+  ],
+  "sha256": "5c76fc15fa2007c37329d4ebbe6eb87748967775396c2de65c5bfdb71e48e50d",
+  "DCO": {
+   "X": 9,
+   "Lw_sig": 0,
+   "pair_miss": 0,
+   "axis_excess": 2,
+   "side_miss": 1,
+   "rel_miss": 0,
+   "label_wired": 0,
+   "B": 58,
+   "aspect": 0.0,
+   "flow_miss": 0,
+   "aspect_raw": 1.457,
+   "DCO": 16.9,
+   "details": {
+    "signal_labels": [],
+    "wired_label_nets": [],
+    "unmirrored_pairs": [],
+    "split_axes": [
+     {
+      "axis_group": [
+       "S1",
+       "S2"
+      ],
+      "n_axes": 2
+     }
+    ],
+    "side_violations": [
+     {
+      "net": "out2",
+      "want": "right",
+      "drawn": [
+       "top"
+      ]
+     }
+    ],
+    "relation_violations": [],
+    "reference_violations": []
+   }
+  },
+  "X": 9,
+  "Lw": 2,
+  "J": 11,
+  "Jp": 11,
+  "G_nr": 0,
+  "B": 58,
+  "WL": 6870.0,
+  "area": 591500,
+  "hard": 0,
+  "sym_overlap": 0,
+  "wire_through": 0,
+  "K": 11,
+  "S": 30.061500000000002,
+  "verified": true,
+  "rung": 0,
+  "n_labels": 2,
+  "label_nets": [
+   "clk"
+  ],
+  "label_rollbacks": [],
+  "visible_full": true,
+  "visual_severe": 0,
+  "visual_warnings": 0,
+  "draw_hash": "5c76fc15fa2007c3",
+  "requested_label_nets": [
+   "clk"
+  ],
+  "realization_label_nets": [
+   "clk"
+  ],
+  "realization_attempts": [
+   {
+    "attempt_index": 0,
+    "rung": 0,
+    "pitch": [
+     160,
+     140
+    ],
+    "rail_labels": false,
+    "verified": true,
+    "fallback_kind": "wire_routing",
+    "repair_kind": null,
+    "requested_label_nets": [
+     "clk"
+    ],
+    "attempt_label_nets": [
+     "clk"
+    ],
+    "realization_label_nets": [
+     "clk"
+    ],
+    "singleton_named_nets": [],
+    "rejection_issues": [],
+    "route_failed_nets": [],
+    "route_stats": {
+     "n_nets": 14,
+     "initial_crossings": 10,
+     "initial_failed": 0,
+     "round_crossings": [
+      9,
+      9,
+      9,
+      9
+     ],
+     "round_failed": [
+      0,
+      0,
+      0,
+      0
+     ],
+     "best_round": 1,
+     "final_crossings": 9,
+     "final_failed": 0
+    }
+   }
+  ],
+  "selected_realization_attempt": 0,
+  "fallback_kind": "wire_routing",
+  "readback_emitted_label_counts": {
+   "clk": 2
+  },
+  "singleton_named_nets": [],
+  "float_rails": 0
+ },
+ {
+  "idx": 13,
+  "source": "label",
+  "stage": "label",
+  "parent": 1,
+  "labels": [
+   "clk",
+   "out2"
+  ],
+  "sha256": "4a070a70f797722528c64d0083b4361e932a3d8715a477c8ced2ef61996adbc9",
+  "DCO": {
+   "X": 2,
+   "Lw_sig": 5,
+   "pair_miss": 0,
+   "axis_excess": 2,
+   "side_miss": 1,
+   "rel_miss": 0,
+   "label_wired": 0,
+   "B": 35,
+   "aspect": 0.0,
+   "flow_miss": 0,
+   "aspect_raw": 1.457,
+   "DCO": 13.75,
+   "details": {
+    "signal_labels": [
+     "out2"
+    ],
+    "wired_label_nets": [],
+    "unmirrored_pairs": [],
+    "split_axes": [
+     {
+      "axis_group": [
+       "S1",
+       "S2"
+      ],
+      "n_axes": 2
+     }
+    ],
+    "side_violations": [
+     {
+      "net": "out2",
+      "want": "right",
+      "drawn": [
+       "top"
+      ]
+     }
+    ],
+    "relation_violations": [],
+    "reference_violations": []
+   }
+  },
+  "X": 2,
+  "Lw": 6,
+  "J": 8,
+  "Jp": 8,
+  "G_nr": 0,
+  "B": 35,
+  "WL": 5310.0,
+  "area": 627900,
+  "hard": 0,
+  "sym_overlap": 0,
+  "wire_through": 0,
+  "K": 8,
+  "S": 20.937900000000003,
+  "verified": true,
+  "rung": 0,
+  "n_labels": 6,
+  "label_nets": [
+   "clk",
+   "out2"
+  ],
+  "label_rollbacks": [],
+  "visible_full": true,
+  "visual_severe": 0,
+  "visual_warnings": 0,
+  "draw_hash": "4a070a70f7977225",
+  "requested_label_nets": [
+   "clk",
+   "out2"
+  ],
+  "realization_label_nets": [
+   "clk",
+   "out2"
+  ],
+  "realization_attempts": [
+   {
+    "attempt_index": 0,
+    "rung": 0,
+    "pitch": [
+     160,
+     140
+    ],
+    "rail_labels": false,
+    "verified": true,
+    "fallback_kind": "wire_routing",
+    "repair_kind": null,
+    "requested_label_nets": [
+     "clk",
+     "out2"
+    ],
+    "attempt_label_nets": [
+     "clk",
+     "out2"
+    ],
+    "realization_label_nets": [
+     "clk",
+     "out2"
+    ],
+    "singleton_named_nets": [],
+    "rejection_issues": [],
+    "route_failed_nets": [],
+    "route_stats": {
+     "n_nets": 18,
+     "initial_crossings": 4,
+     "initial_failed": 0,
+     "round_crossings": [
+      2,
+      2,
+      2,
+      2
+     ],
+     "round_failed": [
+      0,
+      0,
+      0,
+      0
+     ],
+     "best_round": 2,
+     "final_crossings": 2,
+     "final_failed": 0
+    }
+   }
+  ],
+  "selected_realization_attempt": 0,
+  "fallback_kind": "wire_routing",
+  "readback_emitted_label_counts": {
+   "clk": 2,
+   "out2": 4
+  },
+  "singleton_named_nets": [],
+  "float_rails": 0
+ },
+ {
+  "idx": 14,
+  "source": "move:pairswap",
+  "stage": "move",
+  "parent": 1,
+  "labels": [
+   "clk"
+  ],
+  "sha256": "ed3cbcfd4504849704f5e07a90eec9446bf26d98472238c3f34c7e32904734c5",
+  "DCO": {
+   "X": 9,
+   "Lw_sig": 0,
+   "pair_miss": 0,
+   "axis_excess": 2,
+   "side_miss": 1,
+   "rel_miss": 0,
+   "label_wired": 0,
+   "B": 42,
+   "aspect": 0.0,
+   "flow_miss": 0,
+   "aspect_raw": 1.457,
+   "DCO": 16.1,
+   "details": {
+    "signal_labels": [],
+    "wired_label_nets": [],
+    "unmirrored_pairs": [],
+    "split_axes": [
+     {
+      "axis_group": [
+       "S1",
+       "S2"
+      ],
+      "n_axes": 2
+     }
+    ],
+    "side_violations": [
+     {
+      "net": "out2",
+      "want": "right",
+      "drawn": [
+       "interior"
+      ]
+     }
+    ],
+    "relation_violations": [],
+    "reference_violations": []
+   }
+  },
+  "X": 9,
+  "Lw": 2,
+  "J": 11,
+  "Jp": 11,
+  "G_nr": 0,
+  "B": 42,
+  "WL": 6380.0,
+  "area": 627900,
+  "hard": 0,
+  "sym_overlap": 0,
+  "wire_through": 0,
+  "K": 11,
+  "S": 26.407899999999998,
+  "verified": true,
+  "rung": 0,
+  "n_labels": 2,
+  "label_nets": [
+   "clk"
+  ],
+  "label_rollbacks": [],
+  "visible_full": true,
+  "visual_severe": 0,
+  "visual_warnings": 0,
+  "draw_hash": "ed3cbcfd45048497",
+  "requested_label_nets": [
+   "clk"
+  ],
+  "realization_label_nets": [
+   "clk"
+  ],
+  "realization_attempts": [
+   {
+    "attempt_index": 0,
+    "rung": 0,
+    "pitch": [
+     160,
+     140
+    ],
+    "rail_labels": false,
+    "verified": true,
+    "fallback_kind": "wire_routing",
+    "repair_kind": null,
+    "requested_label_nets": [
+     "clk"
+    ],
+    "attempt_label_nets": [
+     "clk"
+    ],
+    "realization_label_nets": [
+     "clk"
+    ],
+    "singleton_named_nets": [],
+    "rejection_issues": [],
+    "route_failed_nets": [],
+    "route_stats": {
+     "n_nets": 14,
+     "initial_crossings": 9,
+     "initial_failed": 0,
+     "round_crossings": [
+      10,
+      10,
+      9,
+      9
+     ],
+     "round_failed": [
+      0,
+      0,
+      0,
+      0
+     ],
+     "best_round": 0,
+     "final_crossings": 9,
+     "final_failed": 0
+    }
+   }
+  ],
+  "selected_realization_attempt": 0,
+  "fallback_kind": "wire_routing",
+  "readback_emitted_label_counts": {
+   "clk": 2
+  },
+  "singleton_named_nets": [],
+  "float_rails": 0
+ },
+ {
+  "idx": 15,
+  "source": "label",
+  "stage": "label",
+  "parent": 1,
+  "labels": [
+   "clk",
+   "n2"
+  ],
+  "sha256": "d3185e9f9335bf0e60a61bbfbcbeb595a40de95c18b27ffe839996424ef1606d",
+  "DCO": {
+   "X": 3,
+   "Lw_sig": 3,
+   "pair_miss": 0,
+   "axis_excess": 2,
+   "side_miss": 1,
+   "rel_miss": 0,
+   "label_wired": 0,
+   "B": 37,
+   "aspect": 0.0,
+   "flow_miss": 0,
+   "aspect_raw": 1.457,
+   "DCO": 12.85,
+   "details": {
+    "signal_labels": [
+     "n2"
+    ],
+    "wired_label_nets": [],
+    "unmirrored_pairs": [],
+    "split_axes": [
+     {
+      "axis_group": [
+       "S1",
+       "S2"
+      ],
+      "n_axes": 2
+     }
+    ],
+    "side_violations": [
+     {
+      "net": "out2",
+      "want": "right",
+      "drawn": [
+       "top"
+      ]
+     }
+    ],
+    "relation_violations": [],
+    "reference_violations": []
+   }
+  },
+  "X": 3,
+  "Lw": 5,
+  "J": 8,
+  "Jp": 8,
+  "G_nr": 0,
+  "B": 37,
+  "WL": 5160.0,
+  "area": 591500,
+  "hard": 0,
+  "sym_overlap": 0,
+  "wire_through": 0,
+  "K": 8,
+  "S": 21.151500000000002,
+  "verified": true,
+  "rung": 0,
+  "n_labels": 5,
+  "label_nets": [
+   "clk",
+   "n2"
+  ],
+  "label_rollbacks": [],
+  "visible_full": true,
+  "visual_severe": 0,
+  "visual_warnings": 0,
+  "draw_hash": "d3185e9f9335bf0e",
+  "requested_label_nets": [
+   "clk",
+   "n2"
+  ],
+  "realization_label_nets": [
+   "clk",
+   "n2"
+  ],
+  "realization_attempts": [
+   {
+    "attempt_index": 0,
+    "rung": 0,
+    "pitch": [
+     160,
+     140
+    ],
+    "rail_labels": false,
+    "verified": true,
+    "fallback_kind": "wire_routing",
+    "repair_kind": null,
+    "requested_label_nets": [
+     "clk",
+     "n2"
+    ],
+    "attempt_label_nets": [
+     "clk",
+     "n2"
+    ],
+    "realization_label_nets": [
+     "clk",
+     "n2"
+    ],
+    "singleton_named_nets": [],
+    "rejection_issues": [],
+    "route_failed_nets": [],
+    "route_stats": {
+     "n_nets": 16,
+     "initial_crossings": 4,
+     "initial_failed": 0,
+     "round_crossings": [
+      4,
+      4,
+      4,
+      3
+     ],
+     "round_failed": [
+      0,
+      0,
+      0,
+      0
+     ],
+     "best_round": 4,
+     "final_crossings": 3,
+     "final_failed": 0
+    }
+   }
+  ],
+  "selected_realization_attempt": 0,
+  "fallback_kind": "wire_routing",
+  "readback_emitted_label_counts": {
+   "clk": 2,
+   "n2": 3
+  },
+  "singleton_named_nets": [],
+  "float_rails": 0
+ },
+ {
+  "idx": 16,
+  "source": "common1",
+  "stage": "arr",
+  "parent": null,
+  "labels": [],
+  "sha256": "5a9f5826b89a7493d0472b3fbdb1e7e5f8b05acfbbb09652a52a4faae3d8116f",
+  "DCO": {
+   "X": 8,
+   "Lw_sig": 0,
+   "pair_miss": 0,
+   "axis_excess": 2,
+   "side_miss": 1,
+   "rel_miss": 1,
+   "label_wired": 1,
+   "B": 35,
+   "aspect": 1.4893238434163703,
+   "flow_miss": 0,
+   "aspect_raw": 3.989,
+   "DCO": 18.7393,
+   "details": {
+    "signal_labels": [],
+    "wired_label_nets": [
+     "clk"
+    ],
+    "unmirrored_pairs": [],
+    "split_axes": [
+     {
+      "axis_group": [
+       "S1",
+       "S2"
+      ],
+      "n_axes": 2
+     }
+    ],
+    "side_violations": [
+     {
+      "net": "out2",
+      "want": "right",
+      "drawn": [
+       "top"
+      ]
+     }
+    ],
+    "relation_violations": [
+     [
+      "S1",
+      "above",
+      "S2"
+     ]
+    ],
+    "reference_violations": []
+   }
+  },
+  "X": 8,
+  "Lw": 0,
+  "J": 8,
+  "Jp": 8,
+  "G_nr": 0,
+  "B": 35,
+  "WL": 7420.0,
+  "area": 684950,
+  "hard": 0,
+  "sym_overlap": 0,
+  "wire_through": 0,
+  "K": 8,
+  "S": 23.104950000000002,
+  "verified": true,
+  "rung": 0,
+  "n_labels": 0,
+  "label_nets": [],
+  "label_rollbacks": [],
+  "visible_full": true,
+  "visual_severe": 0,
+  "visual_warnings": 0,
+  "draw_hash": "5a9f5826b89a7493",
+  "requested_label_nets": [],
+  "realization_label_nets": [],
+  "realization_attempts": [
+   {
+    "attempt_index": 0,
+    "rung": 0,
+    "pitch": [
+     160,
+     140
+    ],
+    "rail_labels": false,
+    "verified": true,
+    "fallback_kind": "wire_routing",
+    "repair_kind": null,
+    "requested_label_nets": [],
+    "attempt_label_nets": [],
+    "realization_label_nets": [],
+    "singleton_named_nets": [],
+    "rejection_issues": [],
+    "route_failed_nets": [],
+    "route_stats": {
+     "n_nets": 11,
+     "initial_crossings": 8,
+     "initial_failed": 0,
+     "round_crossings": [
+      8,
+      8,
+      8,
+      8
+     ],
+     "round_failed": [
+      0,
+      0,
+      0,
+      0
+     ],
+     "best_round": 0,
+     "final_crossings": 8,
+     "final_failed": 0
+    }
+   }
+  ],
+  "selected_realization_attempt": 0,
+  "fallback_kind": "wire_routing",
+  "readback_emitted_label_counts": {},
+  "singleton_named_nets": [],
+  "float_rails": 0
+ },
+ {
+  "idx": 17,
+  "source": "move:bmirror",
+  "stage": "move",
+  "parent": 15,
+  "labels": [
+   "clk",
+   "n2"
+  ],
+  "sha256": "2646c9323d10fc0b0711ad8cf68bd8e226ba24a75c716018306a97349a72dc72",
+  "DCO": {
+   "X": 5,
+   "Lw_sig": 3,
+   "pair_miss": 0,
+   "axis_excess": 2,
+   "side_miss": 1,
+   "rel_miss": 0,
+   "label_wired": 0,
+   "B": 35,
+   "aspect": 0.0,
+   "flow_miss": 0,
+   "aspect_raw": 1.457,
+   "DCO": 14.75,
+   "details": {
+    "signal_labels": [
+     "n2"
+    ],
+    "wired_label_nets": [],
+    "unmirrored_pairs": [],
+    "split_axes": [
+     {
+      "axis_group": [
+       "S1",
+       "S2"
+      ],
+      "n_axes": 2
+     }
+    ],
+    "side_violations": [
+     {
+      "net": "out1",
+      "want": "left",
+      "drawn": [
+       "top"
+      ]
+     }
+    ],
+    "relation_violations": [],
+    "reference_violations": []
+   }
+  },
+  "X": 5,
+  "Lw": 5,
+  "J": 10,
+  "Jp": 10,
+  "G_nr": 0,
+  "B": 35,
+  "WL": 5030.0,
+  "area": 601250,
+  "hard": 0,
+  "sym_overlap": 0,
+  "wire_through": 0,
+  "K": 10,
+  "S": 22.63125,
+  "verified": true,
+  "rung": 0,
+  "n_labels": 5,
+  "label_nets": [
+   "clk",
+   "n2"
+  ],
+  "label_rollbacks": [],
+  "visible_full": true,
+  "visual_severe": 0,
+  "visual_warnings": 0,
+  "draw_hash": "2646c9323d10fc0b",
+  "requested_label_nets": [
+   "clk",
+   "n2"
+  ],
+  "realization_label_nets": [
+   "clk",
+   "n2"
+  ],
+  "realization_attempts": [
+   {
+    "attempt_index": 0,
+    "rung": 0,
+    "pitch": [
+     160,
+     140
+    ],
+    "rail_labels": false,
+    "verified": true,
+    "fallback_kind": "wire_routing",
+    "repair_kind": null,
+    "requested_label_nets": [
+     "clk",
+     "n2"
+    ],
+    "attempt_label_nets": [
+     "clk",
+     "n2"
+    ],
+    "realization_label_nets": [
+     "clk",
+     "n2"
+    ],
+    "singleton_named_nets": [],
+    "rejection_issues": [],
+    "route_failed_nets": [],
+    "route_stats": {
+     "n_nets": 16,
+     "initial_crossings": 5,
+     "initial_failed": 0,
+     "round_crossings": [
+      5,
+      5,
+      5,
+      5
+     ],
+     "round_failed": [
+      0,
+      0,
+      0,
+      0
+     ],
+     "best_round": 1,
+     "final_crossings": 5,
+     "final_failed": 0
+    }
+   }
+  ],
+  "selected_realization_attempt": 0,
+  "fallback_kind": "wire_routing",
+  "readback_emitted_label_counts": {
+   "clk": 2,
+   "n2": 3
+  },
+  "singleton_named_nets": [],
+  "float_rails": 0
+ },
+ {
+  "idx": 18,
+  "source": "label",
+  "stage": "label",
+  "parent": 15,
+  "labels": [
+   "clk",
+   "n2",
+   "out1"
+  ],
+  "sha256": "b47a96b0ccf065b4cb2041988da61596058926f4542a44fdfe5c4a54388083a3",
+  "DCO": {
+   "X": 0,
+   "Lw_sig": 10,
+   "pair_miss": 0,
+   "axis_excess": 2,
+   "side_miss": 2,
+   "rel_miss": 0,
+   "label_wired": 0,
+   "B": 35,
+   "aspect": 0.0,
+   "flow_miss": 0,
+   "aspect_raw": 1.457,
+   "DCO": 17.75,
+   "details": {
+    "signal_labels": [
+     "n2",
+     "out1",
+     "out2"
+    ],
+    "wired_label_nets": [],
+    "unmirrored_pairs": [],
+    "split_axes": [
+     {
+      "axis_group": [
+       "S1",
+       "S2"
+      ],
+      "n_axes": 2
+     }
+    ],
+    "side_violations": [
+     {
+      "net": "out1",
+      "want": "left",
+      "drawn": [
+       "top"
+      ]
+     },
+     {
+      "net": "out2",
+      "want": "right",
+      "drawn": [
+       "top"
+      ]
+     }
+    ],
+    "relation_violations": [],
+    "reference_violations": []
+   }
+  },
+  "X": 0,
+  "Lw": 9,
+  "J": 9,
+  "Jp": 9,
+  "G_nr": 0,
+  "B": 35,
+  "WL": 4820.0,
+  "area": 582400,
+  "hard": 0,
+  "sym_overlap": 0,
+  "wire_through": 0,
+  "K": 9,
+  "S": 21.4024,
+  "verified": true,
+  "rung": 0,
+  "n_labels": 10,
+  "label_nets": [
+   "clk",
+   "n2",
+   "out1"
+  ],
+  "label_rollbacks": [],
+  "visible_full": true,
+  "visual_severe": 0,
+  "visual_warnings": 0,
+  "draw_hash": "b47a96b0ccf065b4",
+  "requested_label_nets": [
+   "clk",
+   "n2",
+   "out1"
+  ],
+  "realization_label_nets": [
+   "clk",
+   "n2",
+   "out1"
+  ],
+  "realization_attempts": [
+   {
+    "attempt_index": 0,
+    "rung": 0,
+    "pitch": [
+     160,
+     140
+    ],
+    "rail_labels": false,
+    "verified": true,
+    "fallback_kind": "wire_routing",
+    "repair_kind": null,
+    "requested_label_nets": [
+     "clk",
+     "n2",
+     "out1"
+    ],
+    "attempt_label_nets": [
+     "clk",
+     "n2",
+     "out1"
+    ],
+    "realization_label_nets": [
+     "clk",
+     "n2",
+     "out1"
+    ],
+    "singleton_named_nets": [],
+    "rejection_issues": [],
+    "route_failed_nets": [
+     "out2"
+    ],
+    "route_stats": {
+     "n_nets": 20,
+     "initial_crossings": 0,
+     "initial_failed": 1,
+     "round_crossings": [
+      0,
+      0,
+      0,
+      0
+     ],
+     "round_failed": [
+      1,
+      1,
+      1,
+      1
+     ],
+     "best_round": 0,
+     "final_crossings": 0,
+     "final_failed": 1
+    }
+   }
+  ],
+  "selected_realization_attempt": 0,
+  "fallback_kind": "wire_routing",
+  "readback_emitted_label_counts": {
+   "clk": 2,
+   "n2": 3,
+   "out1": 4,
+   "out2": 1
+  },
+  "singleton_named_nets": [],
+  "float_rails": 0
+ },
+ {
+  "idx": 19,
+  "source": "move:pairswap",
+  "stage": "move",
+  "parent": 15,
+  "labels": [
+   "clk",
+   "n2"
+  ],
+  "sha256": "2997078314f6c37d3256c05a7601302c67ca470e3e5dc15ab20d8789e410946f",
+  "DCO": {
+   "X": 6,
+   "Lw_sig": 3,
+   "pair_miss": 0,
+   "axis_excess": 2,
+   "side_miss": 1,
+   "rel_miss": 0,
+   "label_wired": 0,
+   "B": 56,
+   "aspect": 0.0,
+   "flow_miss": 0,
+   "aspect_raw": 1.457,
+   "DCO": 16.8,
+   "details": {
+    "signal_labels": [
+     "n2"
+    ],
+    "wired_label_nets": [],
+    "unmirrored_pairs": [],
+    "split_axes": [
+     {
+      "axis_group": [
+       "S1",
+       "S2"
+      ],
+      "n_axes": 2
+     }
+    ],
+    "side_violations": [
+     {
+      "net": "out2",
+      "want": "right",
+      "drawn": [
+       "top"
+      ]
+     }
+    ],
+    "relation_violations": [],
+    "reference_violations": []
+   }
+  },
+  "X": 6,
+  "Lw": 5,
+  "J": 11,
+  "Jp": 11,
+  "G_nr": 0,
+  "B": 56,
+  "WL": 6390.0,
+  "area": 591500,
+  "hard": 0,
+  "sym_overlap": 0,
+  "wire_through": 0,
+  "K": 11,
+  "S": 29.181500000000003,
+  "verified": true,
+  "rung": 0,
+  "n_labels": 5,
+  "label_nets": [
+   "clk",
+   "n2"
+  ],
+  "label_rollbacks": [],
+  "visible_full": true,
+  "visual_severe": 0,
+  "visual_warnings": 0,
+  "draw_hash": "2997078314f6c37d",
+  "requested_label_nets": [
+   "clk",
+   "n2"
+  ],
+  "realization_label_nets": [
+   "clk",
+   "n2"
+  ],
+  "realization_attempts": [
+   {
+    "attempt_index": 0,
+    "rung": 0,
+    "pitch": [
+     160,
+     140
+    ],
+    "rail_labels": false,
+    "verified": true,
+    "fallback_kind": "wire_routing",
+    "repair_kind": null,
+    "requested_label_nets": [
+     "clk",
+     "n2"
+    ],
+    "attempt_label_nets": [
+     "clk",
+     "n2"
+    ],
+    "realization_label_nets": [
+     "clk",
+     "n2"
+    ],
+    "singleton_named_nets": [],
+    "rejection_issues": [],
+    "route_failed_nets": [],
+    "route_stats": {
+     "n_nets": 16,
+     "initial_crossings": 7,
+     "initial_failed": 0,
+     "round_crossings": [
+      7,
+      7,
+      6,
+      6
+     ],
+     "round_failed": [
+      0,
+      0,
+      0,
+      0
+     ],
+     "best_round": 3,
+     "final_crossings": 6,
+     "final_failed": 0
+    }
+   }
+  ],
+  "selected_realization_attempt": 0,
+  "fallback_kind": "wire_routing",
+  "readback_emitted_label_counts": {
+   "clk": 2,
+   "n2": 3
+  },
+  "singleton_named_nets": [],
+  "float_rails": 0
+ },
+ {
+  "idx": 20,
+  "source": "label",
+  "stage": "label",
+  "parent": 15,
+  "labels": [
+   "clk",
+   "n2",
+   "out2"
+  ],
+  "sha256": "d36cbe0c891654bb85c99c5a09497ab392c6dde06ff67bae4337b49974354425",
+  "DCO": {
+   "X": 1,
+   "Lw_sig": 8,
+   "pair_miss": 0,
+   "axis_excess": 2,
+   "side_miss": 1,
+   "rel_miss": 0,
+   "label_wired": 0,
+   "B": 37,
+   "aspect": 0.0,
+   "flow_miss": 0,
+   "aspect_raw": 1.457,
+   "DCO": 15.85,
+   "details": {
+    "signal_labels": [
+     "n2",
+     "out2"
+    ],
+    "wired_label_nets": [],
+    "unmirrored_pairs": [],
+    "split_axes": [
+     {
+      "axis_group": [
+       "S1",
+       "S2"
+      ],
+      "n_axes": 2
+     }
+    ],
+    "side_violations": [
+     {
+      "net": "out2",
+      "want": "right",
+      "drawn": [
+       "top"
+      ]
+     }
+    ],
+    "relation_violations": [],
+    "reference_violations": []
+   }
+  },
+  "X": 1,
+  "Lw": 9,
+  "J": 10,
+  "Jp": 10,
+  "G_nr": 0,
+  "B": 37,
+  "WL": 4750.0,
+  "area": 591500,
+  "hard": 0,
+  "sym_overlap": 0,
+  "wire_through": 0,
+  "K": 10,
+  "S": 22.7415,
+  "verified": true,
+  "rung": 0,
+  "n_labels": 9,
+  "label_nets": [
+   "clk",
+   "n2",
+   "out2"
+  ],
+  "label_rollbacks": [],
+  "visible_full": true,
+  "visual_severe": 0,
+  "visual_warnings": 0,
+  "draw_hash": "d36cbe0c891654bb",
+  "requested_label_nets": [
+   "clk",
+   "n2",
+   "out2"
+  ],
+  "realization_label_nets": [
+   "clk",
+   "n2",
+   "out2"
+  ],
+  "realization_attempts": [
+   {
+    "attempt_index": 0,
+    "rung": 0,
+    "pitch": [
+     160,
+     140
+    ],
+    "rail_labels": false,
+    "verified": true,
+    "fallback_kind": "wire_routing",
+    "repair_kind": null,
+    "requested_label_nets": [
+     "clk",
+     "n2",
+     "out2"
+    ],
+    "attempt_label_nets": [
+     "clk",
+     "n2",
+     "out2"
+    ],
+    "realization_label_nets": [
+     "clk",
+     "n2",
+     "out2"
+    ],
+    "singleton_named_nets": [],
+    "rejection_issues": [],
+    "route_failed_nets": [],
+    "route_stats": {
+     "n_nets": 20,
+     "initial_crossings": 2,
+     "initial_failed": 0,
+     "round_crossings": [
+      2,
+      2,
+      2,
+      1
+     ],
+     "round_failed": [
+      0,
+      0,
+      0,
+      0
+     ],
+     "best_round": 4,
+     "final_crossings": 1,
+     "final_failed": 0
+    }
+   }
+  ],
+  "selected_realization_attempt": 0,
+  "fallback_kind": "wire_routing",
+  "readback_emitted_label_counts": {
+   "clk": 2,
+   "n2": 3,
+   "out2": 4
+  },
+  "singleton_named_nets": [],
+  "float_rails": 0
+ },
+ {
+  "idx": 21,
+  "source": "common2",
+  "stage": "arr",
+  "parent": null,
+  "labels": [],
+  "sha256": "bb12e28ad9ec1e4802a2ee55382255b64dda33d3a6c77a9016041bd0157ccace",
+  "DCO": {
+   "X": 6,
+   "Lw_sig": 0,
+   "pair_miss": 0,
+   "axis_excess": 2,
+   "side_miss": 2,
+   "rel_miss": 1,
+   "label_wired": 1,
+   "B": 35,
+   "aspect": 1.4893238434163703,
+   "flow_miss": 0,
+   "aspect_raw": 3.989,
+   "DCO": 17.7393,
+   "details": {
+    "signal_labels": [],
+    "wired_label_nets": [
+     "clk"
+    ],
+    "unmirrored_pairs": [],
+    "split_axes": [
+     {
+      "axis_group": [
+       "S1",
+       "S2"
+      ],
+      "n_axes": 2
+     }
+    ],
+    "side_violations": [
+     {
+      "net": "out1",
+      "want": "left",
+      "drawn": [
+       "top"
+      ]
+     },
+     {
+      "net": "out2",
+      "want": "right",
+      "drawn": [
+       "left"
+      ]
+     }
+    ],
+    "relation_violations": [
+     [
+      "S1",
+      "above",
+      "S2"
+     ]
+    ],
+    "reference_violations": []
+   }
+  },
+  "X": 6,
+  "Lw": 0,
+  "J": 6,
+  "Jp": 6,
+  "G_nr": 0,
+  "B": 35,
+  "WL": 7520.0,
+  "area": 677250,
+  "hard": 0,
+  "sym_overlap": 0,
+  "wire_through": 0,
+  "K": 6,
+  "S": 21.19725,
+  "verified": true,
+  "rung": 0,
+  "n_labels": 0,
+  "label_nets": [],
+  "label_rollbacks": [],
+  "visible_full": true,
+  "visual_severe": 0,
+  "visual_warnings": 0,
+  "draw_hash": "bb12e28ad9ec1e48",
+  "requested_label_nets": [],
+  "realization_label_nets": [],
+  "realization_attempts": [
+   {
+    "attempt_index": 0,
+    "rung": 0,
+    "pitch": [
+     160,
+     140
+    ],
+    "rail_labels": false,
+    "verified": true,
+    "fallback_kind": "wire_routing",
+    "repair_kind": null,
+    "requested_label_nets": [],
+    "attempt_label_nets": [],
+    "realization_label_nets": [],
+    "singleton_named_nets": [],
+    "rejection_issues": [],
+    "route_failed_nets": [],
+    "route_stats": {
+     "n_nets": 11,
+     "initial_crossings": 6,
+     "initial_failed": 0,
+     "round_crossings": [
+      6,
+      6,
+      6,
+      6
+     ],
+     "round_failed": [
+      0,
+      0,
+      0,
+      0
+     ],
+     "best_round": 4,
+     "final_crossings": 6,
+     "final_failed": 0
+    }
+   }
+  ],
+  "selected_realization_attempt": 0,
+  "fallback_kind": "wire_routing",
+  "readback_emitted_label_counts": {},
+  "singleton_named_nets": [],
+  "float_rails": 0
+ },
+ {
+  "idx": 22,
+  "source": "move:pairswap",
+  "stage": "move",
+  "parent": 15,
+  "labels": [
+   "clk",
+   "n2"
+  ],
+  "sha256": "9246119071ded8f87bc7091d62db5e93eac0e29dfc4d569eb521458e7c2ffda2",
+  "DCO": {
+   "X": 6,
+   "Lw_sig": 3,
+   "pair_miss": 0,
+   "axis_excess": 2,
+   "side_miss": 1,
+   "rel_miss": 0,
+   "label_wired": 0,
+   "B": 36,
+   "aspect": 0.0,
+   "flow_miss": 0,
+   "aspect_raw": 1.457,
+   "DCO": 15.8,
+   "details": {
+    "signal_labels": [
+     "n2"
+    ],
+    "wired_label_nets": [],
+    "unmirrored_pairs": [],
+    "split_axes": [
+     {
+      "axis_group": [
+       "S1",
+       "S2"
+      ],
+      "n_axes": 2
+     }
+    ],
+    "side_violations": [
+     {
+      "net": "out2",
+      "want": "right",
+      "drawn": [
+       "interior"
+      ]
+     }
+    ],
+    "relation_violations": [],
+    "reference_violations": []
+   }
+  },
+  "X": 6,
+  "Lw": 5,
+  "J": 11,
+  "Jp": 11,
+  "G_nr": 0,
+  "B": 36,
+  "WL": 5680.0,
+  "area": 627900,
+  "hard": 0,
+  "sym_overlap": 0,
+  "wire_through": 0,
+  "K": 11,
+  "S": 24.5079,
+  "verified": true,
+  "rung": 0,
+  "n_labels": 5,
+  "label_nets": [
+   "clk",
+   "n2"
+  ],
+  "label_rollbacks": [],
+  "visible_full": true,
+  "visual_severe": 0,
+  "visual_warnings": 0,
+  "draw_hash": "9246119071ded8f8",
+  "requested_label_nets": [
+   "clk",
+   "n2"
+  ],
+  "realization_label_nets": [
+   "clk",
+   "n2"
+  ],
+  "realization_attempts": [
+   {
+    "attempt_index": 0,
+    "rung": 0,
+    "pitch": [
+     160,
+     140
+    ],
+    "rail_labels": false,
+    "verified": true,
+    "fallback_kind": "wire_routing",
+    "repair_kind": null,
+    "requested_label_nets": [
+     "clk",
+     "n2"
+    ],
+    "attempt_label_nets": [
+     "clk",
+     "n2"
+    ],
+    "realization_label_nets": [
+     "clk",
+     "n2"
+    ],
+    "singleton_named_nets": [],
+    "rejection_issues": [],
+    "route_failed_nets": [],
+    "route_stats": {
+     "n_nets": 16,
+     "initial_crossings": 7,
+     "initial_failed": 0,
+     "round_crossings": [
+      7,
+      7,
+      6,
+      7
+     ],
+     "round_failed": [
+      0,
+      0,
+      0,
+      0
+     ],
+     "best_round": 3,
+     "final_crossings": 6,
+     "final_failed": 0
+    }
+   }
+  ],
+  "selected_realization_attempt": 0,
+  "fallback_kind": "wire_routing",
+  "readback_emitted_label_counts": {
+   "clk": 2,
+   "n2": 3
+  },
+  "singleton_named_nets": [],
+  "float_rails": 0
+ },
+ {
+  "idx": 23,
+  "source": "label",
+  "stage": "label",
+  "parent": 3,
+  "labels": [
+   "clk",
+   "out2"
+  ],
+  "sha256": "fa46dbac52353d1dc476113eaa04c0ccd015d11eda435eef9a33c4909d432742",
+  "DCO": {
+   "X": 4,
+   "Lw_sig": 5,
+   "pair_miss": 0,
+   "axis_excess": 0,
+   "side_miss": 2,
+   "rel_miss": 1,
+   "label_wired": 0,
+   "B": 30,
+   "aspect": 0.0,
+   "flow_miss": 0,
+   "aspect_raw": 2.281,
+   "DCO": 14.5,
+   "details": {
+    "signal_labels": [
+     "out2"
+    ],
+    "wired_label_nets": [],
+    "unmirrored_pairs": [],
+    "split_axes": [],
+    "side_violations": [
+     {
+      "net": "out1",
+      "want": "left",
+      "drawn": [
+       "interior"
+      ]
+     },
+     {
+      "net": "out2",
+      "want": "right",
+      "drawn": [
+       "interior"
+      ]
+     }
+    ],
+    "relation_violations": [
+     [
+      "S1",
+      "above",
+      "S2"
+     ]
+    ],
+    "reference_violations": []
+   }
+  },
+  "X": 4,
+  "Lw": 6,
+  "J": 10,
+  "Jp": 10,
+  "G_nr": 0,
+  "B": 30,
+  "WL": 5020.0,
+  "area": 442000,
+  "hard": 0,
+  "sym_overlap": 0,
+  "wire_through": 0,
+  "K": 10,
+  "S": 21.462,
+  "verified": true,
+  "rung": 0,
+  "n_labels": 6,
+  "label_nets": [
+   "clk",
+   "out2"
+  ],
+  "label_rollbacks": [],
+  "visible_full": true,
+  "visual_severe": 0,
+  "visual_warnings": 0,
+  "draw_hash": "fa46dbac52353d1d",
+  "requested_label_nets": [
+   "clk",
+   "out2"
+  ],
+  "realization_label_nets": [
+   "clk",
+   "out2"
+  ],
+  "realization_attempts": [
+   {
+    "attempt_index": 0,
+    "rung": 0,
+    "pitch": [
+     160,
+     140
+    ],
+    "rail_labels": false,
+    "verified": true,
+    "fallback_kind": "wire_routing",
+    "repair_kind": null,
+    "requested_label_nets": [
+     "clk",
+     "out2"
+    ],
+    "attempt_label_nets": [
+     "clk",
+     "out2"
+    ],
+    "realization_label_nets": [
+     "clk",
+     "out2"
+    ],
+    "singleton_named_nets": [],
+    "rejection_issues": [],
+    "route_failed_nets": [],
+    "route_stats": {
+     "n_nets": 17,
+     "initial_crossings": 4,
+     "initial_failed": 0,
+     "round_crossings": [
+      4,
+      4,
+      4,
+      4
+     ],
+     "round_failed": [
+      0,
+      0,
+      0,
+      0
+     ],
+     "best_round": 0,
+     "final_crossings": 4,
+     "final_failed": 0
+    }
+   }
+  ],
+  "selected_realization_attempt": 0,
+  "fallback_kind": "wire_routing",
+  "readback_emitted_label_counts": {
+   "clk": 2,
+   "out2": 4
+  },
+  "singleton_named_nets": [],
+  "float_rails": 0
+ }
+]

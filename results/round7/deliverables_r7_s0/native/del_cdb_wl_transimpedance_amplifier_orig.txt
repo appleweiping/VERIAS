@@ -1,0 +1,48 @@
+
+Subcircuit summary:
+Circuit 1: transimpedance_amplifier        |Circuit 2: extracted                       
+-------------------------------------------|-------------------------------------------
+nmos (2)                                   |nmos (2)                                   
+pmos (2)                                   |pmos (2)                                   
+resistor (1)                               |(no matching element)                      
+(no matching element)                      |r (1)                                      
+Number of devices: 5                       |Number of devices: 5                       
+Number of nets: 6                          |Number of nets: 6                          
+---------------------------------------------------------------------------------------
+NET mismatches: Class fragments follow (with fanout counts):
+Circuit 1: transimpedance_amplifier        |Circuit 2: extracted                       
+
+---------------------------------------------------------------------------------------
+Net: vout                                  |Net: vout                                  
+  nmos/(drain|source) = 1                  |  nmos/(drain|source) = 1                  
+  pmos/(drain|source) = 1                  |  pmos/(drain|source) = 1                  
+  resistor/(end_a|end_b) = 1               |  r/(end_a|end_b) = 1                      
+---------------------------------------------------------------------------------------
+
+---------------------------------------------------------------------------------------
+Net: vin                                   |Net: vin                                   
+  nmos/gate = 2                            |  nmos/gate = 2                            
+  pmos/gate = 2                            |  pmos/gate = 2                            
+  resistor/(end_a|end_b) = 1               |  r/(end_a|end_b) = 1                      
+---------------------------------------------------------------------------------------
+DEVICE mismatches: Class fragments follow (with node fanout counts):
+Circuit 1: transimpedance_amplifier        |Circuit 2: extracted                       
+
+---------------------------------------------------------------------------------------
+Instance: resistor:0                       |Instance: r:0                              
+  (end_a,end_b) = (5,3)                    |  (end_a,end_b) = (5,3)                    
+---------------------------------------------------------------------------------------
+Netlists do not match.
+
+Subcircuit pins:
+Circuit 1: transimpedance_amplifier        |Circuit 2: extracted                       
+-------------------------------------------|-------------------------------------------
+vout                                       |vout                                       
+vps                                        |vps                                        
+vgnd                                       |vgnd                                       
+vin                                        |vin                                        
+---------------------------------------------------------------------------------------
+Cell pin lists are equivalent.
+Device classes transimpedance_amplifier and extracted are equivalent.
+
+Final result: Netlists do not match.

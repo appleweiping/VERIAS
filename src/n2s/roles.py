@@ -183,7 +183,7 @@ def declare(c, mode: str = "declared", i2_spec=None) -> DeclaredRails:
     are declared. Gold mode reads `c.meta['gold_roles']` ({net: role}) or `i2_spec`."""
     if mode not in MODES:
         raise NotImplementedError(f"roles.declare mode {mode!r} (known: {MODES})")
-    from .netlist import is_ground_by_name, is_supply_by_name
+    from .netlist import is_ground_by_name_r3 as is_ground_by_name, is_supply_by_name
     nets = set(c.nets())
     ground, supply, source = set(), set(), {}
 

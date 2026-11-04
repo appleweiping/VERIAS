@@ -1,0 +1,4 @@
+.subckt CMFB_NMOS DA S DB GB
+M0 DA DA S S NMOS w=w l=90n
+M1 DB GB S S NMOS w=w1 l=l1
+.ends CMFB_NMOS

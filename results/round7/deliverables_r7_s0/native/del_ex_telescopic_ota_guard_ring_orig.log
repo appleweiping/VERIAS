@@ -1,0 +1,52 @@
+Netgen 1.5.272 compiled on Tue Mar  5 23:16:53 UTC 2024
+Warning: netgen command 'format' use fully-qualified name '::netgen::format'
+Warning: netgen command 'global' use fully-qualified name '::netgen::global'
+Generating JSON file result
+Reading netlist file /tmp/r4lvs_9uoerfjm/orig.spice
+Reading netlist file /tmp/r4lvs_9uoerfjm/xschem.spice
+
+Reading setup file /tmp/n2s_netgen_setup/generic_bound.tcl
+
+No property as found for device nmos_rvt
+No property ad found for device nmos_rvt
+No property ps found for device nmos_rvt
+No property pd found for device nmos_rvt
+No property as found for device nmos_rvt
+No property ad found for device nmos_rvt
+No property ps found for device nmos_rvt
+No property pd found for device nmos_rvt
+No property as found for device pmos_rvt
+No property ad found for device pmos_rvt
+No property ps found for device pmos_rvt
+No property pd found for device pmos_rvt
+No property as found for device pmos_rvt
+No property ad found for device pmos_rvt
+No property ps found for device pmos_rvt
+No property pd found for device pmos_rvt
+Comparison output logged to file /tmp/claude-0/r7/gate_g5/del/native/del_ex_telescopic_ota_guard_ring_orig.txt
+Logging to file "/tmp/claude-0/r7/gate_g5/del/native/del_ex_telescopic_ota_guard_ring_orig.txt" enabled
+
+Contents of circuit 1:  Circuit: 'telescopic_ota_guard_ring'
+Circuit telescopic_ota_guard_ring contains 10 device instances.
+  Class: nmos_rvt              instances:   6
+  Class: pmos_rvt              instances:   4
+Circuit contains 16 nets.
+Contents of circuit 2:  Circuit: 'extracted'
+Circuit extracted contains 10 device instances.
+  Class: nmos_rvt              instances:   6
+  Class: pmos_rvt              instances:   4
+Circuit contains 16 nets.
+
+Circuit 1 contains 10 devices, Circuit 2 contains 10 devices.
+Circuit 1 contains 16 nets,    Circuit 2 contains 16 nets.
+
+
+Final result: 
+Circuits match uniquely.
+Property errors were found.
+
+The following cells had property errors:
+ telescopic_ota_guard_ring
+
+Logging to file "/tmp/claude-0/r7/gate_g5/del/native/del_ex_telescopic_ota_guard_ring_orig.txt" disabled
+LVS Done.

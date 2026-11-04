@@ -1,0 +1,15 @@
+** sch_path: /workspace/n2s-cloud/continuation/nsx-freeze2-recovery-01/tree/IHP-GmbH__TO_July2025/30_MHz_Fractional_N_PLL/design_data/xschem/LOOP_FILTER.sch
+.subckt LOOP_FILTER vin vout VN
+*.PININFO VN:B vin:I vout:O
+RR1 vout vin expr_eng( ( 1.6e-4 / @w + 1360.0 * ( (@b + 1)* @l + ( 1.081*( @w - 0.04e-6 ) + 0.18e-6 )*@b ) / ( @w - 0.04e-6 ) ) /
++ @m ) $SUB=sub! $[rhigh] w=0.6e-6 l=0.96e-6 b=0 m=1
+MM1 VN net1 VN VN sg13_lv_nmos w=0.5u l=0.650u ng=1 m=15
+MM2 VN vout VN VN sg13_lv_nmos w=0.15u l=0.13u ng=1 m=1
+MM3 VN net1 VN VN sg13_lv_nmos w=0.5u l=0.650u ng=1 m=15
+MM4 VN vout VN VN sg13_lv_nmos w=0.15u l=0.13u ng=1 m=1
+RR2 net1 vin expr_eng( ( 1.6e-4 / @w + 1360.0 * ( (@b + 1)* @l + ( 1.081*( @w - 0.04e-6 ) + 0.18e-6 )*@b ) / ( @w - 0.04e-6 ) ) /
++ @m ) $SUB=sub! $[rhigh] w=0.5e-6 l=0.96e-6 b=0 m=1
+MM5 VN vin VN VN sg13_lv_nmos w=1.5u l=0.650u ng=1 m=15
+MM6 VN vin VN VN sg13_lv_nmos w=1.5u l=0.650u ng=1 m=15
+.ends
+.end

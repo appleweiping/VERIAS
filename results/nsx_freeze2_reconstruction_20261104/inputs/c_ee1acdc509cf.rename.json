@@ -1,0 +1,112 @@
+{
+ "condition": "raw",
+ "convert_report": {
+  "by_kind": {
+   "nmos": 4,
+   "pmos": 4
+  },
+  "control_blocks": 0,
+  "converted": 8,
+  "extra_pins": {},
+  "kept_x": [],
+  "ok": true,
+  "pdk": "sky130",
+  "pin_count_errors": [],
+  "unknown_models": []
+ },
+ "deck": "/workspace/n2s-cloud/continuation/nsx-freeze2-recovery-01/inputs/c_ee1acdc509cf.sp",
+ "deck_sha256": "9c38c67bd414108924b08a85506bb7e55cfe2889adb454df8d97eeb27da24617",
+ "dev": {
+  "M1": "M6",
+  "M2": "M3",
+  "M3": "M4",
+  "M4": "M5",
+  "M5": "M1",
+  "M6": "M2",
+  "Mmirror": "Mmirror",
+  "Mmirror1": "Mmirror1"
+ },
+ "dev_converted": {
+  "M1": "M6",
+  "M2": "M3",
+  "M3": "M4",
+  "M4": "M5",
+  "M5": "M1",
+  "M6": "M2",
+  "Mmirror": "Mmirror",
+  "Mmirror1": "Mmirror1"
+ },
+ "diagnostic_workaround": null,
+ "id": "c_ee1acdc509cf",
+ "ingest_ok": true,
+ "license": [
+  "Apache-2.0"
+ ],
+ "n_devices": 8,
+ "net": {
+  "VGND": "VGND",
+  "VPWR": "VPWR",
+  "Vbias": "Vbias",
+  "bias[0]": "bias[0]",
+  "bias[1]": "bias[1]",
+  "bias[2]": "bias[2]",
+  "net1": "net1",
+  "net2": "net2"
+ },
+ "net_map_issues": [],
+ "opaque_id": "nsx039",
+ "path": "xschem/vbiasPFET.sch",
+ "pdk": "sky130",
+ "ports": [
+  {
+   "direction": "inout",
+   "name": "VPWR",
+   "role": "supply"
+  },
+  {
+   "direction": "inout",
+   "name": "VGND",
+   "role": "ground"
+  },
+  {
+   "direction": "in",
+   "name": "bias[2]",
+   "role": "signal"
+  },
+  {
+   "direction": "in",
+   "name": "bias[1]",
+   "role": "signal"
+  },
+  {
+   "direction": "in",
+   "name": "bias[0]",
+   "role": "signal"
+  },
+  {
+   "direction": "out",
+   "name": "Vbias",
+   "role": "signal"
+  }
+ ],
+ "rails_seen_by_framework": {
+  "VGND": "ground",
+  "VPWR": "supply"
+ },
+ "repo": "algofoogle/ttsky25b-analog-vga-dacs",
+ "roundtrip_issues": [],
+ "roundtrip_ok": true,
+ "sch": "/workspace/n2s-cloud/continuation/nsx-freeze2-recovery-01/n2s_data/stage1/algofoogle__ttsky25b-analog-vga-dacs/xschem/vbiasPFET.sch",
+ "seed": 0,
+ "sha": "990343102136a498985bc3dfd48aa086a8ee417b",
+ "sim_netlist": "/workspace/n2s-cloud/continuation/nsx-freeze2-recovery-01/n2s_data/netlists/sim/c_ee1acdc509cf.spice",
+ "sim_sha256": "52e427284cf1c1549baceb71d8402d32bde3bfe1712fe61446f308b95c408dcf",
+ "spice_ground_merge": [],
+ "sym_dirs": [
+  "/workspace/n2s-cloud/continuation/nsx-freeze2-recovery-01/n2s_data/stage1/algofoogle__ttsky25b-analog-vga-dacs/xschem",
+  "/workspace/n2s-cloud/continuation/nsx-freeze2-recovery-01/n2s_data/stage1/algofoogle__ttsky25b-analog-vga-dacs/xschem",
+  "/workspace/n2s-cloud/continuation/nsx-freeze2-recovery-01/n2s_data/stage1/algofoogle__ttsky25b-analog-vga-dacs"
+ ],
+ "tier": "S",
+ "unresolved_cells": []
+}

@@ -1,0 +1,134 @@
+{
+ "circuit": "prim_dummy1",
+ "image": "data/align_pairs/prim_dummy1/official.png",
+ "netlist": "data/align_pairs/inputs/prim_dummy1.sp",
+ "image_px": [
+  100,
+  106
+ ],
+ "coordinate_convention": "pixels, origin top-left, y grows downward",
+ "devices": [
+  {
+   "drawn_name": null,
+   "netlist_name": "M1",
+   "netlist_kind": "nmos",
+   "glyph": "mos_transistor",
+   "absorbed_into": null,
+   "center": [
+    58.7,
+    48.2
+   ],
+   "bbox": [
+    49.6,
+    26.3,
+    96.6,
+    70.1
+   ],
+   "gate_side": "left",
+   "source_toward": "down",
+   "label_side": null,
+   "note": "The only symbol of the drawing: an upright 3-terminal MOS without polarity mark, arrow or bubble (gate plate x=51.25, y 26.4-70.1; channel line x=66.09, y 26.3-70.0, 14.8 px right of the plate). Gate lead y=48.58 from the plate to the free end (3.6,48.58), with the tie-wire tee at (23.25,48.58). Top lead: drain elbow y=27.97 from the channel top right to the corner (94.1,27.97), then up x=94.1 to the D stub (cut by the crop at y=0). Bottom lead: source elbow y=68.36 from the channel bottom right to the corner (94.93,68.36), then down x=94.93 to the S stub end (94.93,102.7), with the tie-wire tee at (94.93,91.52). Mapped to M1, the only device of the generation input DUMMY_NMOS_S (M1 D S S S: d=D, g=S, s=S, b=S). The bottom lead is the source BY CONNECTIVITY: the tie wire joins it to the gate, and the netlist ties the gate to the source; the top lead, wired to nothing else, is the drain D. So source_toward down (drain up, as everywhere in the table). Bulk not drawn (netlist bulk = S)."
+  }
+ ],
+ "abstract_symbols": [],
+ "external_elements": [],
+ "ports": [
+  {
+   "net": "D",
+   "side": "top",
+   "anchor": [
+    94.1,
+    0.0
+   ],
+   "drawn_as": "pin_stub",
+   "declared_port": true,
+   "text_center": null,
+   "stub_points": "up",
+   "note": "Free upper end of the drain-side vertical x=94.1 (rising from the drain corner y=27.97), the topmost point of the drawing; declared port D of DUMMY_NMOS_S (drain terminal, the only terminal not tied to S). The crop cuts it at y=0: in primitives.png the lead continues up across the table rule above the cell (full-res y 647-648, crop y~-2.5) to its round-cap tip at full-res y~643.5 (crop y~-6.5), i.e. ~34.5 px above the drain corner, as long as the bottom lead. Anchor = topmost visible point. No glyph, no name."
+  },
+  {
+   "net": "S",
+   "side": "bottom",
+   "anchor": [
+    94.9,
+    102.7
+   ],
+   "drawn_as": "pin_stub",
+   "declared_port": true,
+   "text_center": null,
+   "stub_points": "down",
+   "note": "Free lower end of the source-side vertical x=94.93 (y 68.4-102.7), the lowest point of the drawing, 0.8 px right of the D stub line; declared port S (source, also gate and bulk in the netlist). The tie wire from the gate tees into this vertical from the left at (94.93,91.52), ~11 px above the end, without a dot. Unlabelled."
+  },
+  {
+   "net": "S",
+   "side": "left",
+   "anchor": [
+    3.6,
+    48.6
+   ],
+   "drawn_as": "pin_stub",
+   "declared_port": false,
+   "text_center": null,
+   "stub_points": "left",
+   "note": "Free left end of the gate lead y=48.58 (x 3.6-49.6), 19.7 px beyond the tie-wire tee (23.25,48.58); the leftmost point of the drawing. By the figure's convention (a pin is the free end of a lead) it is a pin, electrically on net S (gate tied to source), but DUMMY_NMOS_S declares no gate port: it is the gate lead of the generic MOS symbol (about the length of the G lead in the 'Switch' cell, ~46 px), kept when the tie wire was added. declared_port false: drop this entry to score the declared ports only."
+  }
+ ],
+ "rails": [],
+ "net_presentation": [
+  {
+   "net": "D",
+   "style": "wire",
+   "note": "Drain elbow y=27.97 (x 64.4-95.7) from the channel top (66.09,27.97) right to the corner (94.1,27.97), then the vertical x=94.1 up to the free end at the top edge (94.1,0) (true tip ~6.5 px above the crop, beyond the table rule). Unlabelled; nothing else is on this net."
+  },
+  {
+   "net": "S",
+   "style": "wire",
+   "note": "One wire tree, no labels, no junction dots: source elbow y=68.36 (x 64.5-96.6) from the channel bottom (66.09,68.36) right to the corner (94.93,68.36), then down x=94.93 past the tee (94.93,91.52) to the S stub end (94.93,102.7); the tie wire runs from that tee left along y=91.52 under the whole symbol to the rounded corner (23.25,91.52), then up x=23.25 to the tee (23.25,48.58) on the gate lead, which runs right to the gate plate (x~49.6-53.4) and left to the free end (3.6,48.58). The bulk tie to S is not drawn."
+  }
+ ],
+ "symmetry": [],
+ "rows": [
+  [
+   "M1"
+  ]
+ ],
+ "columns": [
+  [
+   "M1"
+  ]
+ ],
+ "groups": [
+  {
+   "name": "Dummy transistor (gate tied to source)",
+   "function": "NMOS M1 with the gate tied to the source S by the drawn tie wire (and the bulk tied to S, not drawn), so V_GS = 0 and the device stays off: a dummy (matching / filler) device whose only separate terminal is the drain D (top stub); S (bottom stub) is the common source-gate-bulk node.",
+   "devices": [
+    "M1"
+   ],
+   "drawn_box": false
+  }
+ ],
+ "signal_flow": {
+  "inputs_side": "top: no signal input (the device is off); the drain terminal D leaves at the top of the S/D lead line, stub x=94.1 rising to the top edge (cut by the crop at y=0).",
+  "outputs_side": "bottom: the S stub (94.9,102.7) at the bottom of the S/D lead line, below D. A second free end of net S is the left end of the gate lead (3.6,48.6).",
+  "direction": "top-to-bottom (D on top, S at the bottom, the drain-up convention of the table); no signal path",
+  "notes": "Single upright NMOS (gate on the left, drain up, source down): the same generic glyph as the 'Switch' cell (long gate lead from the left, plate x=51.25 and channel x=66.09 in the middle, drain and source elbows y=27.97/68.36 to a lead line on the right, x=94.1 upward / x=94.93 downward, ~34 px vertical leads up and down), plus a tie wire that leaves the gate lead at x=23.25, drops to y=91.52 below the symbol and runs right into the bottom (source) lead 11 px above its end. The bare glyph is top/bottom symmetric about mid-channel y~48.2; the tie loop hangs below it and breaks that symmetry, marking the bottom lead as the source. Both declared ports leave on the S/D lead line, D up and S down; the gate lead runs to the left edge. Drawing extent x 3.6-96.6, y 0 (clipped) to 102.7; no rails, labels or junction dots."
+ },
+ "topology_differences": [
+  "No connectivity mismatch: the single drawn MOS is M1, the only device of the generation input (DUMMY_NMOS_S: d=D, g=S, s=S, b=S); traced terminals: gate = S (tie wire from the gate-lead tee (23.25,48.58) down x=23.25 and along y=91.52 under the symbol to the bottom-lead tee (94.93,91.52)), source = S (bottom lead to the S stub), drain = D (top lead to the D stub, nothing else attached).",
+  "Bulk not drawn (3-terminal symbol). The generation input DUMMY_NMOS_S ties the bulk to S (M1 D S S S), the body-tied variant that matches a 3-terminal drawing; the 4-terminal template DUMMY_NMOS (ports D S B) would differ only in the undrawn bulk.",
+  "Polarity is not drawn (no arrow, bubble or mark), so the figure row stands for both the NMOS and the PMOS templates (DUMMY_NMOS_S / DUMMY_PMOS_S). The generation input uses the NMOS template; drain and source are identified by connectivity (the gate is wired to the bottom lead and the netlist ties the gate to the source), not by a mark, and this agrees with the drain-up convention of the table.",
+  "Row label vs template name: the table row is labelled 'Dummy1', but its drawing (drain free, gate tied to source) has the connectivity of the ALIGN templates DUMMY_NMOS_S / DUMMY_NMOS, not of DUMMY1_NMOS_S (M1 S S S S, all terminals on S, single port S), whose connectivity is drawn in the row 'Dummy' just above (one loop joining gate, drain and source; only the gate-lead end is free). The generation inputs follow the drawings' connectivity (prim_dummy1 = DUMMY_NMOS_S, prim_dummy = DUMMY1_NMOS_S), so drawing and input agree; only the row labels and template names are crossed.",
+  "Three free lead ends for two declared ports: besides the D (top) and S (bottom) stubs, the left end of the gate lead is a second pin stub of net S that is not a subckt port (see ports, declared_port false).",
+  "Fully unlabelled: no instance name, net or pin names and no parameters (w=w, l=90n)."
+ ],
+ "confidence_notes": [
+  "Frame: 100x106 RGBA PNG (opaque, alpha 255 everywhere, grey levels only), black anti-aliased strokes about 3.3 px wide with round caps on white; an exact crop (zero pixel difference, checked) of ALIGN-public docs/sphinx_docs/source/images/primitives.png (1318x890, commit 8d3cc2e) at the crop box [943,650,1043,756] of data/align_pairs/manifest.json, row 'Dummy1', column 'Schematic'. Coordinates are darkness-weighted stroke centre lines in the continuous pixel frame of grid.py / overlay.py (pixel i spans [i, i+1), i.e. pixel index + 0.5); stroke ends and edges from the partly covered end pixel; checked on grid crops; about +/-0.3 px for centre lines and +/-0.5 px for stroke ends.",
+  "MOS centre = midpoint between the gate plate (x=51.25) and the channel line (x=66.09) at mid-channel between the drain elbow (y=27.97) and the source elbow (y=68.36): (58.67,48.17); the gate lead (y=48.58) is 0.4 px lower. There are no pin squares, so the bbox is the symbol body: plate left edge to the right edge of the S/D lead line (x 49.6-96.6), channel / drain-elbow top edge to source-elbow bottom edge (y 26.3-70.1); the gate lead, the tie wire and the vertical stubs lie outside it. Full stroke extent [3.6, 0 (clipped), 96.6, 102.7].",
+  "Ports: each free lead end is a pin_stub (anchor = visible tip of the round cap). The top and bottom stubs are the declared ports D and S. The D lead is cut by the crop at y=0 (in the full figure it crosses the table rule above the cell and ends ~6.5 px above the crop), so its anchor is the topmost visible point (94.1,0). The left gate-lead end is listed too (net S, declared_port false), because the drawing shows a free lead end there; with the set-intersection port_side rule it would add 'left' to the reference sides of S, so filter declared_port false to keep S = bottom only.",
+  "The drain/source identification does not rest on convention here: the tie wire joins the gate to the bottom lead, and only the source shares the gate's net in DUMMY_NMOS_S, so the mapping (top = D, bottom = S, left gate-lead end = S) is unique.",
+  "Scorer caveats: with one device, designer_fidelity.port_sides returns {} and _score_once leaves every DF term undefined (fewer than 2 common devices), so this pair is informative only through the device orientation (gate_side left, source_toward down) and the drawn port sides. A single-device side rule relative to the MOS centre would call both declared stubs 'right' (they lie on the S/D lead line 35.4-36.3 px right of the centre), although they are drawn as vertical stubs pointing up (D) and down (S); the 'side' fields give the drawn sides. load_reference without a netlist argument looks for data/align_pairs/netlists/prim_dummy1.sp (absent); scripts/r5_layout_fidelity.py passes data/align_pairs/inputs/prim_dummy1.sp.",
+  "Rows/columns: one device, one row and one column; no mirror pairs, so symmetry is empty (the glyph's own top/bottom symmetry and how the tie loop breaks it are described in signal_flow.notes).",
+  "Ignored: nothing besides the strokes. The cell of primitives.png around the crop box (cell interior x 916-1130, y 649-765) holds no other mark (checked; only the D lead leaves the box, upward). The near-white pixels next to the strokes are their 1-px anti-aliasing fringe; the faint parallel lines on zoomed grid crops are Lanczos ringing of the zoom, not image content. No text anywhere in the crop."
+ ],
+ "provenance": "round 6: new annotation; image data/align_pairs/prim_dummy1/official.png (crop of primitives.png row Dummy1: ALIGN-public docs/sphinx_docs/source/images/primitives.png, commit 8d3cc2e, crop box [943,650,1043,756], column 'Schematic'); single annotator (Claude subagent), pixel-measured from darkness-weighted stroke scans and grid crops; no second annotator / adjudication."
+}

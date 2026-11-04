@@ -18,15 +18,81 @@ from .spice.params import _TOK_RE, FUNCTIONS, strip_delims
 
 
 SCHEMA = 1
+SOURCE_PARSE_POLICY_VERSION = "original_source_ground_v1"
 REGISTRY_NAME = "align_bare_mos_4pin_v1"
 MOS = {"nmos": "nmos", "pmos": "pmos"}
 DECLARATIONS = {"subckt": ".subckt", "ends": ".ends", "global": ".global",
                 "parameters": ".param"}
 CONTEXT_CARDS = {".param", ".params", ".global", ".model", ".include", ".inc", ".lib"}
+PRIMITIVE_CELLS = {
+    "prim_switch": "NMOS_S", "prim_dcl": "DCL_NMOS_S", "prim_dp": "DP_NMOS",
+    "prim_ccp_s": "CCP_NMOS", "prim_ccp": "CCP_NMOS", "prim_cm": "SCM_NMOS",
+    "prim_cmc": "CMC_S_NMOS", "prim_cmc_s": "CMC_NMOS", "prim_ls": "LS_NMOS",
+    "prim_dummy": "DUMMY1_NMOS_S", "prim_dummy1": "DUMMY_NMOS_S", "prim_decap": "DCAP_NMOS",
+}
+OTA_2019 = {"a2019_telescopic_ota_visio", "a2019_telescopic_ota_virtuoso"}
+EXTENSION_IDS = set(PRIMITIVE_CELLS) | OTA_2019 | {"prim_cmfb", "cdb_lfa_comparator_clocked_alt"}
+COMPARATOR_SUPPLEMENT = "align_official_image_schema_v1"
+COMPARATOR_DESCRIPTOR = (Path(__file__).resolve().parents[2] /
+                         "data/align_pairs/context/clocked_comparator_official_schema_v1.json")
+COMPARATOR_DESCRIPTOR_SHA256 = "3aa23a0048850bf59f31c4b5f5fb55192983a46a9ef019394e80df332f98adc4"
 
 
 class InputPreparationError(ValueError):
     """A source ambiguity that must be resolved before generation."""
+
+
+def _original_spectre_program(text):
+    # Parenthesized instances also occur in official SPICE templates. Only
+    # original language/declaration evidence authorizes Spectre ground semantics.
+    return bool(re.search(
+        r"(?im)^\s*(?:simulator\s+lang\s*=\s*spectre\b|"
+        r"(?:subckt|ends|global|parameters)\s)|generated for:\s*spectre", text))
+
+
+def source_parse_policy(metadata):
+    """Derive and validate interpretation authority from immutable raw source.
+
+    Adapter output uses SPICE syntax, but an original Spectre GND remains an
+    ordinary named node. Coarse adapter dialect labels are not an authority.
+    Older metadata without a policy is re-derived, never granted old validity.
+    """
+    try:
+        raw = Path(metadata["source_path"]).read_bytes()
+        digest = hashlib.sha256(raw).hexdigest()
+        if digest != metadata["source_sha256"]:
+            raise InputPreparationError("source parse policy raw source SHA256 mismatch")
+        spectre = _original_spectre_program(raw.decode("utf-8-sig"))
+    except (OSError, KeyError, UnicodeError, TypeError) as exc:
+        raise InputPreparationError(f"source parse policy authority unavailable: {exc}") from exc
+    policy = {
+        "policy_version": SOURCE_PARSE_POLICY_VERSION,
+        "source_sha256": digest,
+        "authority": "original_source_language_or_declarations_not_parenthesized_instances",
+        "original_language": "spectre" if spectre else "spice_or_derived_spice",
+        "parser_kwargs": {"dialect": "spice", "ground_aliases": not spectre},
+    }
+    recorded = metadata.get("source_parse_policy")
+    if recorded is not None and recorded != policy:
+        raise InputPreparationError("source parse policy differs from raw-source authority")
+    fingerprint = _source_policy_hash(policy)
+    if metadata.get("source_parse_policy_sha256", fingerprint) != fingerprint:
+        raise InputPreparationError("source parse policy SHA256 mismatch")
+    return policy
+
+
+def _source_policy_hash(policy):
+    return hashlib.sha256(json.dumps(policy, sort_keys=True, separators=(",", ":")).encode()).hexdigest()
+
+
+def source_parse_context(metadata):
+    """SPICE-syntax parse_top/parse_design kwargs, bound to original semantics."""
+    return dict(source_parse_policy(metadata)["parser_kwargs"])
+
+
+def source_parse_policy_sha256(metadata):
+    """Receipt identity; changing interpretation invalidates prior evidence."""
+    return _source_policy_hash(source_parse_policy(metadata))
 
 
 def align_registry(model):
@@ -115,11 +181,12 @@ def _required_scopes(rows, cells, top):
         wanted = used
 
 
-def _spectre_semantic_guards(trace, cells):
+def _spectre_semantic_guards(trace, cells, *, check_numbers=True):
     """Fail closed when SPICE would change source numeric/name semantics.
 
     Inspect value positions only. Nodes and model/cell identifiers are never
-    treated as numeric text, and no token is rewritten by these checks.
+    treated as numeric text, and no token is rewritten by these checks. A caller
+    with its own numeric conversion check can retain identifier checks alone.
     """
     issues, values, declarations, overrides = [], [], {}, []
     for row in trace:
@@ -159,7 +226,7 @@ def _spectre_semantic_guards(trace, cells):
         # to the strict parser; tokens we can identify must mean the same thing.
         for match in _TOK_RE.finditer(strip_delims(value)):
             token = match.group(match.lastgroup)
-            if match.lastgroup == "num":
+            if match.lastgroup == "num" and check_numbers:
                 before = numbers.classify(token, "spectre")
                 after = numbers.classify(token, "spice")
                 if before[0] != "num" or after[0] != "num" or before[1] != after[1]:
@@ -329,11 +396,200 @@ def _default_decision(pair):
     reference_image = "Schematic.PNG" if pid == "cdb_pm_gate_driver_dldo" else pair["images"][0]["file"] if pair["images"] else None
     if pid == "cdb_pm_gate_driver_dldo":
         notes.append("Selected Schematic.PNG: transistor-level image shows approximately 10 MOS, matching Netlist.txt scope; Circuit_diagram_gate_driver.PNG is an auxiliary 3-MOS/resistor/switch abstraction, not the primary comparison. Pin matching remains unreviewed.")
-    return {"source_file": pair["primary_netlist"], "top": top,
+    adapter = None
+    if pid in PRIMITIVE_CELLS or pid == "prim_cmfb":
+        top = PRIMITIVE_CELLS.get(pid, "CMFB_NMOS")
+        adapter = "official_verilog_templates" if pid == "prim_cmfb" else "official_template_cell"
+        official = "template_scope_review_required"
+        notes.append("Official primitive-table crop and pinned template source; unlabelled polarity/body/size "
+                     "details are not a complete image pin proof. Symbolic geometry stays symbolic.")
+        if pid == "prim_dummy":
+            official = "source_image_ambiguity"
+            notes.append("Official Dummy gate/loop crossing has no junction dot; retain the documented "
+                         "connection-reading ambiguity, not an unconditional exact-match claim.")
+    elif pid in OTA_2019:
+        top = "cascode_current_mirror_ota"
+        official = "scope_review_required"
+        notes.append("Official 2019 declared 10-MOS plus I3 DUT, retaining same-source top-level idc=20u "
+                     "context and literal DC=idc. Both records share one source topology; "
+                     "no foundry-model or full visible-pin proof.")
+    elif pid == "cdb_lfa_comparator_clocked_alt":
+        notes.append("Alternate official view of the original clocked-comparator source, not a new topology "
+                     "or an authoritative pch_25 definition.")
+    result = {"source_file": pair["primary_netlist"], "top": top,
             "scope": "declared_dut" if top else "whole_deck",
             "reference_image": reference_image, "reference_page": 1,
             "auxiliary_images": [x["file"] for x in pair["images"] if x["file"] != reference_image],
             "official_match_status": official, "official_match_notes": notes}
+    if adapter:
+        result.update(scope=adapter, source_adapter=adapter)
+    return result
+
+
+def _extension_provenance(pair_dir, record):
+    """Check archived new source/crop bytes without inferring a model binding."""
+    result = []
+    for category in ("netlists", "images"):
+        for entry in record[category]:
+            path = pair_dir / entry["file"]
+            expected = entry.get("crop_sha256", entry["sha256"])
+            actual = hashlib.sha256(path.read_bytes()).hexdigest()
+            if actual != expected:
+                raise InputPreparationError(f"official extension provenance mismatch: {path}")
+            repo = entry.get("repo", record.get("repo", "https://github.com/ALIGN-analoglayout/ALIGN-public"))
+            result.append(dict(entry, local_path=str(path.resolve()), category=category,
+                               local_sha256=actual, source_repo=repo))
+    return result
+
+
+def _normalize_template(text, *, source, top):
+    physical = text.splitlines(keepends=True)
+    starts = [i for i, line in enumerate(physical)
+              if re.match(r"^\s*\.subckt\s+" + re.escape(top) + r"(?:\s|$)", line)]
+    if len(starts) != 1:
+        raise InputPreparationError(f"official selected template {top!r} must have one declaration")
+    start = starts[0]
+    stop = next((i for i in range(start + 1, len(physical))
+                 if re.match(r"^\s*\.ends(?:\s|$)", physical[i], re.I)), None)
+    if stop is None:
+        raise InputPreparationError(f"official selected template {top!r} has no closing line")
+    # Historical template files contain unrelated duplicate declarations. Select
+    # the explicit whole cell before parsing; retain every excluded physical row.
+    result = normalize_source("".join(physical[start:stop + 1]), source=source, top=top)
+    for row in result["trace"]:
+        row["source_lines"] = [n + start for n in row["source_lines"]]
+        if row.get("original_fields"):
+            row["original_fields"]["source_lines"] = row["source_lines"]
+    lines = result["text"].splitlines(keepends=True)
+    for row in result["trace"]:
+        if (row["disposition"] == "included" and row["keyword"] == ".ends" and
+                len(row["tokens"]) > 1 and row["tokens"][1].lower() != top.lower()):
+            # Only this explicit official-template recipe permits a correction;
+            # raw tokens and physical source lines remain unchanged in the trace.
+            row["normalized"] = ".ends " + top
+            row["transformations"].append("official_selected_template_closing_name_correction")
+            row["correction_reason"] = ("Pinned official template closes with a different cell name; "
+                                        "selected declaration and complete device body retained.")
+            lines[row["normalized_line"] - 1] = row["normalized"] + "\n"
+    result["text"] = "".join(lines)
+
+    def excluded(index):
+        return {"source": source, "source_lines": [index + 1], "raw": physical[index].rstrip("\r\n"),
+                "code": None, "tokens": [], "scope": None, "keyword": "", "block": "unselected_template_source",
+                "disposition": "excluded_by_scope", "normalized": None,
+                "reason": "outside the explicitly selected complete official template cell", "transformations": []}
+    result["trace"] = ([excluded(i) for i in range(start)] + result["trace"] +
+                       [excluded(i) for i in range(stop + 1, len(physical))])
+    return result
+
+
+def _normalize_cmfb(text, *, source, pair_dir):
+    """Expand one audited structural module using its two official templates."""
+    module = re.search(r"\bmodule\s+CMFB_NMOS\s*\(([^)]*)\)\s*;(.*?)\bendmodule\b", text, re.S)
+    if module is None:
+        raise InputPreparationError("official CMFB_NMOS module not found")
+    ports = [p.strip() for p in module[1].split(",")]
+    if ports != ["DA", "S", "DB", "GB"]:
+        raise InputPreparationError("official CMFB module port declaration changed")
+    template_path = pair_dir / "basic_template.sp"
+    template_text = template_path.read_text(encoding="utf-8-sig")
+    bridges = {"DCL_NMOS": "DCL_NMOS_S", "Switch_NMOS": "NMOS_S"}
+    calls = list(re.finditer(r"(?m)^\s*(\w+)\s+(\w+)\s*\((.*?)\)\s*;[ \t]*$", module[2]))
+    rest = module[2]
+    for call in reversed(calls):
+        rest = rest[:call.start()] + rest[call.end():]
+    rest = re.sub(r"\binput\s+DA\s*,\s*S\s*,\s*DB\s*,\s*GB\s*;", "", rest)
+    rest = re.sub(r"//[^\n]*", "", rest)
+    if rest.strip() or len(calls) != 2:
+        raise InputPreparationError("unsupported statement in official CMFB module; no statement discarded")
+    output, provenance = [".subckt CMFB_NMOS " + " ".join(ports)], []
+    for call in calls:
+        primitive, name, connection_text = call.groups()
+        suffix = re.fullmatch(r"(DCL_NMOS|Switch_NMOS)(_n\d+_X\d+_Y\d+)", primitive)
+        if suffix is None:
+            raise InputPreparationError(f"unsupported official CMFB primitive {primitive}")
+        bindings = re.findall(r"\.(\w+)\s*\(\s*(\w+)\s*\)", connection_text)
+        residue = re.sub(r"\.(\w+)\s*\(\s*(\w+)\s*\)", "", connection_text).replace(",", "").strip()
+        template = normalize_source(template_text, source=str(template_path.resolve()), top=bridges[suffix[1]])
+        header = next(r for r in template["trace"] if r["disposition"] == "included" and r["keyword"] == ".subckt")
+        selected = [r for r in template["trace"] if r["disposition"] == "included" and r.get("original_fields")]
+        bind = dict(bindings)
+        if residue or len(bindings) != len(bind) or set(bind) != set(header["tokens"][2:]) or len(selected) != 1:
+            raise InputPreparationError(f"incomplete/unsupported official CMFB port binding for {primitive}")
+        row, fields = selected[0], selected[0]["original_fields"]
+        if any(node not in bind for node in fields["nodes"]) or any(node not in ports for node in bind.values()):
+            raise InputPreparationError(f"unbound official template node in {primitive}")
+        nodes = [bind[node] for node in fields["nodes"]]
+        output.append(" ".join([name] + nodes + [fields["master"]] + fields["parameters"]))
+        source_line = text[:module.start(2) + call.start(1)].count("\n") + 1
+        provenance.append({"source": source, "source_line": source_line, "raw_call": call[0],
+                           "original_primitive": primitive, "original_instance": name,
+                           "port_bindings": bindings, "uninterpreted_layout_suffix": suffix[2],
+                           "template_source": str(template_path.resolve()), "template_cell": bridges[suffix[1]],
+                           "template_source_lines": row["source_lines"], "template_raw": row["raw"],
+                           "template_fields": fields, "normalized_line": len(output), "normalized": output[-1]})
+    output.append(".ends CMFB_NMOS")
+    result = normalize_source("\n".join(output) + "\n", source="<official CMFB template expansion>", top="CMFB_NMOS")
+    result["source_adaptation"] = {"kind": "official_structural_verilog_and_explicit_templates",
+        "source": source, "raw_source": text, "module_ports": ports, "instances": provenance,
+        "note": ("Normalization trace indexes the derived SPICE; each instance above retains its original "
+                 "Verilog call and template body. Layout suffixes supply no inferred sizes/counts.")}
+    return result
+
+
+def _comparator_descriptor(value):
+    digest = hashlib.sha256(json.dumps(value, sort_keys=True, separators=(",", ":")).encode()).hexdigest()
+    if digest != COMPARATOR_DESCRIPTOR_SHA256:
+        raise InputPreparationError("supplemental comparator descriptor differs from the approved immutable schema")
+    return value
+
+
+def registry_for(metadata):
+    """Return only the explicit interpretation context authorized for this row.
+
+    Default native callers retain their previous None/align_registry behavior.
+    The optional image-supported schema supplies a type/signature, never actual
+    nodes, instance names, attributes, geometry, formal ports or numerical models.
+    """
+    context = metadata.get("registry_context")
+    if context is None:
+        if metadata.get("preparation_profile") not in (None, "strict_source_v1"):
+            raise InputPreparationError("unsupported preparation profile without explicit schema context")
+        return align_registry if metadata.get("requires_registry") else None
+    if (not isinstance(context, dict) or metadata.get("preparation_profile") != COMPARATOR_SUPPLEMENT or
+            context.get("profile") != COMPARATOR_SUPPLEMENT):
+        raise InputPreparationError("unsupported supplemental preparation profile")
+    try:
+        descriptor = _comparator_descriptor(json.loads(Path(context["descriptor_path"]).read_text()))
+        ident = metadata["id"]
+        expected = descriptor["approved_sources"].get(ident)
+        source_path = Path(metadata["source_path"])
+        source_hash = hashlib.sha256(source_path.read_bytes()).hexdigest()
+        if expected is None or source_hash != expected or metadata["source_sha256"] != expected:
+            raise InputPreparationError("supplemental comparator source hash/case is not approved")
+        image_path = Path(context["authority_image_path"])
+        image_hash = hashlib.sha256(image_path.read_bytes()).hexdigest()
+        if image_hash != descriptor["authority_image"]["sha256"]:
+            raise InputPreparationError("supplemental comparator official image hash mismatch")
+        if metadata.get("top") is not None or metadata.get("scope") != "whole_deck":
+            raise InputPreparationError("supplemental comparator must preserve the undeclared whole-deck scope")
+        # The approved raw source, not mutable metadata or a display-derived
+        # netlist, remains the authority for the source circuit being compared.
+        expected_text = normalize_source(source_path.read_text(encoding="utf-8-sig"),
+                                         source=str(source_path.resolve()), top=None)["text"]
+        if Path(metadata["normalized_path"]).read_text(encoding="utf-8") != expected_text:
+            raise InputPreparationError("supplemental normalized input differs from the approved original source")
+    except (OSError, KeyError, TypeError, json.JSONDecodeError) as exc:
+        raise InputPreparationError(f"invalid supplemental comparator binding: {exc}") from exc
+    master = descriptor["primitive"]["master"]
+    kind = descriptor["primitive"]["kind"]
+    roles = tuple(descriptor["primitive"]["ordered_roles"])
+
+    def registry(model):
+        # Only native SPICE's ordinary case folding applies; no pch_* pattern.
+        return (kind, roles, 0) if model.lower() == master else align_registry(model)
+
+    return registry
 
 
 def load_prepared(metadata):
@@ -346,8 +602,12 @@ def load_prepared(metadata):
         raise InputPreparationError(f"{metadata['id']}: {metadata.get('blocked_reason')}")
     path = Path(metadata["normalized_path"])
     circuit = parse_top(path.read_text(encoding="utf-8"), metadata["id"], top=metadata["top"],
-                        profile="r3", title=False, dialect="spice", registry=align_registry,
+                        profile="r3", title=False, registry=registry_for(metadata) or align_registry,
+                        **source_parse_context(metadata),
                         file=str(path), base_dir=path.parent)
+    circuit.meta["source_parse_context"] = source_parse_context(metadata)
+    circuit.meta["source_parse_policy"] = source_parse_policy(metadata)
+    circuit.meta["source_parse_policy_sha256"] = source_parse_policy_sha256(metadata)
     unresolved = [d for d in circuit.devices if d.kind in ("subckt", "blackbox") or d.blackbox]
     if unresolved:
         raise InputPreparationError("unresolved flat primitive/subcircuit: " + "; ".join(
@@ -355,7 +615,7 @@ def load_prepared(metadata):
     return circuit
 
 
-def prepare_pair(pair_dir, record, output_dir, *, decision=None, parameter_context=None):
+def prepare_pair(pair_dir, record, output_dir, *, decision=None, parameter_context=None, registry_context=None):
     """Prepare one manifest pair, including blocked cases, with a saved trace."""
     pair_dir, output_dir = Path(pair_dir), Path(output_dir)
     output_dir.mkdir(parents=True, exist_ok=True)
@@ -376,9 +636,25 @@ def prepare_pair(pair_dir, record, output_dir, *, decision=None, parameter_conte
         "Device.model may therefore be None. Literal masters remain in normalized source and trace.original_fields. "
         "Custom named models are never substituted by this adapter and must remain explicit or block parsing."
     )
+    if registry_context is not None:
+        metadata.update(preparation_profile=COMPARATOR_SUPPLEMENT, registry_context=dict(registry_context),
+                        registry=COMPARATOR_SUPPLEMENT,
+                        simulation_status="not_simulatable", simulation_blocker="original_model_unavailable",
+                        simulation_limitation="Official-image-supported structural schema only; original pch_25 numerical model unavailable. No foundry identity, voltage rating or numerical defaults supplied.")
     try:
-        normalized = normalize_source(path.read_text(encoding="utf-8-sig"), source=str(path.resolve()),
-                                      top=decision["top"], parameter_context=parameter_context)
+        metadata["source_parse_policy"] = source_parse_policy(metadata)
+        metadata["source_parse_policy_sha256"] = source_parse_policy_sha256(metadata)
+        text = path.read_text(encoding="utf-8-sig")
+        if record["id"] in EXTENSION_IDS:
+            metadata["official_sources"] = _extension_provenance(pair_dir, record)
+        adapter = decision.get("source_adapter")
+        if adapter == "official_template_cell":
+            normalized = _normalize_template(text, source=str(path.resolve()), top=decision["top"])
+        elif adapter == "official_verilog_templates":
+            normalized = _normalize_cmfb(text, source=str(path.resolve()), pair_dir=pair_dir)
+        else:
+            normalized = normalize_source(text, source=str(path.resolve()),
+                                          top=decision["top"], parameter_context=parameter_context)
     except InputPreparationError as exc:
         metadata["blocked_reason"] = str(exc)
         metadata["blocker_class"] = "source_structure"
@@ -386,7 +662,7 @@ def prepare_pair(pair_dir, record, output_dir, *, decision=None, parameter_conte
         return metadata
     normalized_path.write_text(normalized.pop("text"), encoding="utf-8")
     trace_path.write_text(json.dumps(normalized, indent=2), encoding="utf-8")
-    metadata["requires_registry"] = normalized["requires_registry"]
+    metadata["requires_registry"] = normalized["requires_registry"] or registry_context is not None
     metadata["source_dialect"] = normalized["source_dialect"]
     metadata["selected_definitions"] = normalized["selected_definitions"]
     metadata["excluded_statement_count"] = sum(x["disposition"] == "excluded_by_scope" for x in normalized["trace"])
@@ -427,12 +703,54 @@ def prepare_pair(pair_dir, record, output_dir, *, decision=None, parameter_conte
     return metadata
 
 
-def prepare_all(pairs_dir, output_dir, *, context_dir=None):
-    """Return schema/summary/all 39 decisions; known blockers are data, not exit failure."""
+def prepare_comparator_supplement(pairs_dir, output_dir, *, descriptor=None):
+    """Separate opt-in evidence for the two approved clocked-comparator rows.
+
+    Preserve freshly replayed strict blocked records; this never modifies the
+    strict 55-case manifest or registers a globally available custom master.
+    """
+    pairs_dir, output_dir = Path(pairs_dir), Path(output_dir)
+    descriptor = _comparator_descriptor(descriptor if descriptor is not None else
+                                       json.loads(COMPARATOR_DESCRIPTOR.read_text()))
+    manifest = json.loads((pairs_dir / "manifest.json").read_text(encoding="utf-8-sig"))
+    selected = {r["id"]: r for r in manifest["pairs"] if r["id"] in descriptor["approved_sources"]}
+    if set(selected) != set(descriptor["approved_sources"]):
+        raise InputPreparationError("both approved comparator reference records must be available")
+    output_dir.mkdir(parents=True, exist_ok=True)
+    descriptor_path = output_dir / "schema.json"
+    descriptor_path.write_text(json.dumps(descriptor, indent=2) + "\n", encoding="utf-8")
+    context = {"profile": COMPARATOR_SUPPLEMENT, "descriptor_path": str(descriptor_path.resolve()),
+               "authority_image_path": str((pairs_dir / descriptor["authority_image"]["relative_path"]).resolve()),
+               "authority": "official_image_adjudicated_structural_only"}
+    items = []
+    for ident, record in selected.items():
+        strict = prepare_pair(pairs_dir / ident, record, output_dir / "strict_source")
+        if strict["input_status"] != "blocked":
+            raise InputPreparationError(f"{ident}: strict source profile unexpectedly no longer blocked")
+        supplemental = prepare_pair(pairs_dir / ident, record, output_dir / "prepared",
+                                    registry_context=context)
+        supplemental["strict_source_input_status"] = strict["input_status"]
+        supplemental["strict_source_record"] = strict
+        supplemental["official_match_notes"] = supplemental["official_match_notes"] + [
+            "Supplement supplies only image-supported pch_25 PMOS D/G/S/B interpretation; strict source remains blocked. Alternative drawing omits bulk details; no full image-pin equality or original-model simulation claim."]
+        items.append(supplemental)
+    return {"schema": SCHEMA, "preparation_profile": COMPARATOR_SUPPLEMENT,
+            "source_repo": manifest["source_repo"], "source_commit": manifest["commit"],
+            "meaning": "Supplemental structural preparation only; strict-source blocked and original numerical model unavailable.",
+            "summary": dict(Counter(x["input_status"] for x in items)), "unexpected_failures": [], "pairs": items}
+
+
+def prepare_all(pairs_dir, output_dir, *, context_dir=None, manifest_path=None):
+    """Prepare every supplied pair; known blockers are data, not exit failure.
+
+    The default manifest includes the verified 55-pair extension. An explicit
+    archived manifest permits exact original-39 replay without changing recipes.
+    """
     pairs_dir, output_dir = Path(pairs_dir), Path(output_dir)
     if context_dir is None and (pairs_dir / "context/ota_testbench").is_dir():
         context_dir = pairs_dir / "context/ota_testbench"
-    manifest = json.loads((pairs_dir / "manifest.json").read_text(encoding="utf-8-sig"))
+    manifest_path = Path(manifest_path) if manifest_path is not None else pairs_dir / "manifest.json"
+    manifest = json.loads(manifest_path.read_text(encoding="utf-8-sig"))
     items, unexpected = [], []
     for record in manifest["pairs"]:
         try:

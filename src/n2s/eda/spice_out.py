@@ -147,6 +147,11 @@ def device_tokens(d, nm: N.NameMap, dialect: str = "spice") -> list:
         return [name] + nets + ([model] if model else []) + _kv(raw)
     val = _value_text(d, raw)
     keep_model = model and model.lower() not in _BARE.get(kind, ())
+    if kind in VALUE_FIRST and (getattr(d, "spiceprefix", "") == "X" or getattr(d, "letter", "") == "X"):
+        # round 5: an X-called primitive (ALIGN `xr0 a b vss resistor l=..`) keeps a model word (the parser does not
+        # store a bare kind word), or the line re-reads as a call of a subcircuit named by its last node
+        mdl = model or {"res": "resistor", "cap": "capacitor", "ind": "ind"}[kind]
+        return [name] + nets + ([val] if val else []) + [mdl] + _kv(raw)
     if kind in VALUE_FIRST:
         toks = [name] + nets + ([val] if val else []) + ([model] if keep_model else [])
         return toks + _kv(raw)
@@ -205,17 +210,23 @@ def _subckt_lines(c, nm, dialect) -> list:
         if getattr(sd, "drawn", False):
             continue  # already expanded into c.devices; its original body is provenance, not an active definition
         ports = list(getattr(sd, "ports", ()) or [])
+        body = getattr(sd, "body", None)
+        if body is None:
+            body = getattr(sd, "devices", None) or []
+        # The formal header and its actual body must use one local map. In
+        # particular a canonical nonzero GND must be escaped on both sides;
+        # build_map also rejects collisions with the reserved emitted spelling.
+        from ..netlist import Circuit
+        local = N.build_map(Circuit(name=name, devices=list(body), ports=ports,
+                                    params=dict(getattr(sd, "local_params", None) or {}),
+                                    directives=list(getattr(sd, "directives", None) or [])), nm.fmt)
         defaults = getattr(sd, "defaults", None) or {}
-        head = f".subckt {name} " + " ".join(ports)
+        head = f".subckt {name} " + " ".join(_net(local, p) for p in ports)
         if defaults:
             head += " params: " + " ".join(f"{k}={_txt(v)}" for k, v in defaults.items())
         out.append(head.rstrip())
         for k, v in (getattr(sd, "local_params", None) or {}).items():
             out.append(f".param {k}={_txt(v)}")
-        body = getattr(sd, "body", None)
-        if body is None:
-            body = getattr(sd, "devices", None) or []
-        local = N.NameMap(nm.fmt)                 # local scope: names written as they are
         for d in body:
             out.append(" ".join(device_tokens(d, local, dialect)))
         out.append(f".ends {name}")
@@ -247,7 +258,11 @@ def write_spice_map(c, dialect: str | None = None, hierarchical: bool = True, na
         # The front end uses this tag for Spectre instance syntax without a simulator declaration. Keeping that
         # syntax preserves case-sensitive model names as well as the primitive master's meaning.
         d0 = "spectre"
-    nm = name_map or N.build_map(c, fmt)
+    # Do not mutate a caller's map when adding the one shared reserved spelling.
+    nm = (N.NameMap(name_map.fmt, dict(name_map.inst), dict(name_map.net)) if name_map is not None
+          else N.build_map(c, fmt))
+    N._merge_reserved_scope_maps(c, nm)
+    N._check_reserved_references(c, nm)
     if store:
         c.name_map = nm
     title = getattr(c, "title", None) or c.name

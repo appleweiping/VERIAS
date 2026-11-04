@@ -1,0 +1,106 @@
+
+Subcircuit summary:
+Circuit 1: variable_gain_amplifier         |Circuit 2: extracted                       
+-------------------------------------------|-------------------------------------------
+nmos (24)                                  |nmos (24)                                  
+resistor (2)                               |(no matching element)                      
+(no matching element)                      |r (2)                                      
+Number of devices: 26                      |Number of devices: 26                      
+Number of nets: 26                         |Number of nets: 26                         
+---------------------------------------------------------------------------------------
+NET mismatches: Class fragments follow (with fanout counts):
+Circuit 1: variable_gain_amplifier         |Circuit 2: extracted                       
+
+---------------------------------------------------------------------------------------
+Net: vmirror                               |Net: vmirror                               
+  nmos/gate = 8                            |  nmos/gate = 8                            
+  nmos/(drain|source) = 1                  |  nmos/(drain|source) = 1                  
+---------------------------------------------------------------------------------------
+
+---------------------------------------------------------------------------------------
+Net: vcm                                   |Net: vcm                                   
+  nmos/(drain|source) = 3                  |  nmos/(drain|source) = 3                  
+---------------------------------------------------------------------------------------
+
+---------------------------------------------------------------------------------------
+Net: vgnd                                  |Net: vgnd                                  
+  nmos/bulk = 24                           |  nmos/bulk = 24                           
+  nmos/(drain|source) = 4                  |  nmos/(drain|source) = 4                  
+---------------------------------------------------------------------------------------
+
+---------------------------------------------------------------------------------------
+Net: vps                                   |Net: vps                                   
+  resistor/(end_a|end_b) = 2               |  r/(end_a|end_b) = 2                      
+---------------------------------------------------------------------------------------
+
+---------------------------------------------------------------------------------------
+Net: n5                                    |Net: net11                                 
+  nmos/(drain|source) = 2                  |  nmos/(drain|source) = 2                  
+                                           |                                           
+Net: n6                                    |Net: net12                                 
+  nmos/(drain|source) = 2                  |  nmos/(drain|source) = 2                  
+                                           |                                           
+Net: n11                                   |Net: net3                                  
+  nmos/(drain|source) = 2                  |  nmos/(drain|source) = 2                  
+                                           |                                           
+Net: n13                                   |Net: net4                                  
+  nmos/(drain|source) = 2                  |  nmos/(drain|source) = 2                  
+---------------------------------------------------------------------------------------
+DEVICE mismatches: Class fragments follow (with node fanout counts):
+Circuit 1: variable_gain_amplifier         |Circuit 2: extracted                       
+
+---------------------------------------------------------------------------------------
+Instance: nmos:N08                         |Instance: nmos:N08                         
+  (drain,source) = (4,2)                   |  (drain,source) = (4,2)                   
+  gate = 6                                 |  gate = 6                                 
+  bulk = 28                                |  bulk = 28                                
+                                           |                                           
+Instance: nmos:N10                         |Instance: nmos:N10                         
+  (drain,source) = (4,2)                   |  (drain,source) = (4,2)                   
+  gate = 6                                 |  gate = 6                                 
+  bulk = 28                                |  bulk = 28                                
+                                           |                                           
+Instance: nmos:N16                         |Instance: nmos:N16                         
+  (drain,source) = (4,2)                   |  (drain,source) = (4,2)                   
+  gate = 6                                 |  gate = 6                                 
+  bulk = 28                                |  bulk = 28                                
+                                           |                                           
+Instance: nmos:N18                         |Instance: nmos:N18                         
+  (drain,source) = (4,2)                   |  (drain,source) = (4,2)                   
+  gate = 6                                 |  gate = 6                                 
+  bulk = 28                                |  bulk = 28                                
+---------------------------------------------------------------------------------------
+
+---------------------------------------------------------------------------------------
+Instance: nmos:N19                         |Instance: nmos:N19                         
+  (drain,source) = (3,2)                   |  (drain,source) = (3,2)                   
+  gate = 6                                 |  gate = 6                                 
+  bulk = 28                                |  bulk = 28                                
+                                           |                                           
+Instance: nmos:N17                         |Instance: nmos:N17                         
+  (drain,source) = (3,2)                   |  (drain,source) = (3,2)                   
+  gate = 6                                 |  gate = 6                                 
+  bulk = 28                                |  bulk = 28                                
+                                           |                                           
+Instance: nmos:N11                         |Instance: nmos:N11                         
+  (drain,source) = (3,2)                   |  (drain,source) = (3,2)                   
+  gate = 6                                 |  gate = 6                                 
+  bulk = 28                                |  bulk = 28                                
+                                           |                                           
+Instance: nmos:N09                         |Instance: nmos:N09                         
+  (drain,source) = (3,2)                   |  (drain,source) = (3,2)                   
+  gate = 6                                 |  gate = 6                                 
+  bulk = 28                                |  bulk = 28                                
+---------------------------------------------------------------------------------------
+Netlists do not match.
+
+Subcircuit pins:
+Circuit 1: variable_gain_amplifier         |Circuit 2: extracted                       
+-------------------------------------------|-------------------------------------------
+vmirror                                    |vmirror                                    
+vgnd                                       |vgnd                                       
+vps                                        |vps                                        
+Cell pin lists are equivalent.
+Device classes variable_gain_amplifier and extracted are equivalent.
+
+Final result: Netlists do not match.

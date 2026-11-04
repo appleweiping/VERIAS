@@ -1,0 +1,19 @@
+# cmd: /workspace/n2s-cloud/eda/bin/xschem -n -s -q -x -r --preinit set XSCHEM_TMP_DIR /workspace/n2s-cloud/continuation/nsx-freeze2-recovery-01/netlists/tmp/nsx_c_00610ffab3d2_lvs__jkmypgd --rcfile /workspace/n2s-cloud/continuation/nsx-freeze2-recovery-01/netlists/rc/c_00610ffab3d2.tcl --tcl set bespice_listen_port {}; set lvs_netlist 1 -o /workspace/n2s-cloud/continuation/nsx-freeze2-recovery-01/netlists/tmp/nsx_c_00610ffab3d2_lvs__jkmypgd -N c_00610ffab3d2.spice /workspace/n2s-cloud/continuation/nsx-freeze2-recovery-01/tree/efabless__sky130_cw_ip/xschem/bandgap/bandgap_amp.sch
+# exit: 0  seconds: 0.068
+
+Created /workspace/n2s-cloud/continuation/nsx-freeze2-recovery-01/netlists/tmp/nsx_c_00610ffab3d2_lvs__jkmypgd/.xschem dir with template xschemrc
+open_pdks installation: using /workspace/n2s-cloud/continuation/nsx-freeze2-recovery-01/pdk
+SKYWATER_MODELS: /workspace/n2s-cloud/continuation/nsx-freeze2-recovery-01/pdk/sky130A/libs.tech/ngspice
+SKYWATER_STDCELLS: /workspace/n2s-cloud/continuation/nsx-freeze2-recovery-01/pdk/sky130A/libs.ref/sky130_fd_sc_hd/spice
+-----------/workspace/n2s-cloud/continuation/nsx-freeze2-recovery-01/tree/efabless__sky130_cw_ip/xschem/bandgap/bandgap_amp.sch
+Error: overlapped instance found: l7(devices/lab_wire.sym) -> l4
+
+Error: overlapped instance found: l12(devices/lab_wire.sym) -> l10
+
+Error: overlapped instance found: l16(devices/lab_wire.sym) -> l14
+
+Error: overlapped instance found: l18(devices/lab_wire.sym) -> l9
+
+Error: overlapped instance found: l19(devices/lab_wire.sym) -> l9
+
+-----------/workspace/n2s-cloud/continuation/nsx-freeze2-recovery-01/tree/efabless__sky130_cw_ip/xschem/bandgap/bandgap_amp.sch

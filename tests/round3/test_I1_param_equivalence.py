@@ -77,11 +77,24 @@ def draw(c):
 def visible_texts(drawio_text):
     root = ET.fromstring(drawio_text)
     out = []
-    for cell in root.iter("mxCell"):
-        v = re.sub(r"<[^>]+>", " ", cell.get("value") or "")
+    for holder, cell in device_and_text_holders(root):
+        raw = holder.get("label") if holder is not cell else cell.get("value")
+        raw = raw or ""
+        if holder is not cell and holder.get("placeholders") == "1":
+            raw = re.sub(r"%([A-Za-z0-9_]+)%", lambda m: holder.get(m.group(1), ""), raw)
+        v = re.sub(r"<[^>]+>", " ", raw)
         if v.strip():
             out.append(v)
     return out
+
+
+def device_and_text_holders(root):
+    """Actual visible holders in either supported draw.io encoding."""
+    for holder in root.iter():
+        if holder.tag in ("object", "UserObject") and holder.find("mxCell") is not None:
+            yield holder, holder.find("mxCell")
+        elif holder.tag == "mxCell" and holder.get("id") is not None:
+            yield holder, holder
 
 
 def device_value(d):
@@ -164,7 +177,7 @@ def test_GUARD_mos_drain_source_symmetry_kept():
 def test_divider_drawing_shows_values():
     c = ckt(DIVIDER, "divider")
     sch, ev = draw(c)
-    assert ev["exact_strict"]
+    assert ev["verified"] and ev["exact_full"] is True
     txt = " | ".join(visible_texts(to_drawio(sch)))
     missing = [v for v in ("1.8", "1k", "2k") if not re.search(rf"(?<![\w.]){re.escape(v)}(?![\w.])", txt, re.I)]
     assert not missing, f"values {missing} are not visible in the emitted drawing; visible text: {txt}"
@@ -184,22 +197,39 @@ def test_one_drawing_is_not_exact_for_two_different_designs():
     """The divider drawing is reported as an exact rendering of a 1.2 V divider AND of a ~1.8 V one."""
     c = ckt(DIVIDER, "divider")
     sch, ev = draw(c)
-    assert ev["exact_strict"]
+    assert ev["verified"] and ev["exact_full"] is True
     other = ckt(DIVIDER.replace("R2 vout 0 2k", "R2 vout 0 1Meg"), "divider")
-    assert not evaluate(other, sch)["exact_strict"], "a drawing without values verifies against any sizing"
+    changed = evaluate(other, sch)
+    assert changed["exact_topo"] is True
+    assert changed["exact_full"] is False and changed["verified"] is False, \
+        "a drawing without values verifies against any sizing"  # ACCEPTANCE.md S1
 
 
 def test_swapped_device_labels_are_detected():
     """Exchange the R1/R2 texts in the emitted file: R1 (1k) now names the lower resistor (2k)."""
     c = ckt(DIVIDER, "divider")
-    sch, _ = draw(c)
+    sch, positive = draw(c)
+    assert positive["verified"] and positive["exact_full"] is True
     root = ET.fromstring(to_drawio(sch))
-    cells = {cell.get("value"): cell for cell in root.iter("mxCell") if "n2s=device" in (cell.get("style") or "")}
-    assert "R1" in cells and "R2" in cells
-    cells["R1"].set("value", "R2")
-    cells["R2"].set("value", "R1")
+    edited = []
+    for holder, cell in device_and_text_holders(root):
+        if "n2s=device" not in (cell.get("style") or ""):
+            continue
+        raw = holder.get("label") if holder is not cell else cell.get("value")
+        raw = raw or ""
+        if holder is not cell and holder.get("placeholders") == "1":
+            raw = re.sub(r"%([A-Za-z0-9_]+)%", lambda m: holder.get(m.group(1), ""), raw)
+        lines = re.split(r"(?i)<br\s*/?>|\n", raw)
+        if lines[0] not in ("R1", "R2"):
+            continue
+        edited.append(lines[0])
+        lines[0] = {"R1": "R2", "R2": "R1"}[lines[0]]
+        holder.set("label" if holder is not cell else "value", "<br>".join(lines))
+        holder.attrib.pop("placeholders", None)
+    assert sorted(edited) == ["R1", "R2"], "mutation must change both actual visible device names"
     tampered = read_drawio(ET.tostring(root, encoding="unicode"), name="divider")
-    assert not evaluate(c, tampered, via_drawio=False)["exact_strict"], \
+    changed = evaluate(c, tampered, via_drawio=False)
+    assert changed["verified"] is False and changed["exact_full"] is False, \
         "device identity (and hence its value) is not bound: swapped labels still verify"
 
 
@@ -220,7 +250,7 @@ def test_align_ota_multiplicity_mutation_detected():
 def test_align_ota_drawing_preserves_sizes():
     c = _align_ota()
     sch, ev = draw(c)
-    assert ev["exact_strict"]
+    assert ev["verified"] and ev["exact_full"] is True
     ext, _ = extract(read_drawio(to_drawio(sch)))
     byname = {d.name.lower(): d for d in ext.devices}
     lost = []

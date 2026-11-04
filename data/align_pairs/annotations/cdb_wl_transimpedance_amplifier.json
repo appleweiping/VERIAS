@@ -1,0 +1,301 @@
+{
+ "circuit": "cdb_wl_transimpedance_amplifier",
+ "image": "data/align_pairs/cdb_wl_transimpedance_amplifier/transimpedance_amplifier.png",
+ "image_px": [
+  444,
+  494
+ ],
+ "coordinate_convention": "pixels, origin top-left, y grows downward",
+ "devices": [
+  {
+   "drawn_name": null,
+   "netlist_name": "P1",
+   "netlist_kind": "pmos",
+   "glyph": "mos_transistor",
+   "absorbed_into": null,
+   "center": [
+    224.5,
+    121.5
+   ],
+   "bbox": [
+    212,
+    96,
+    247,
+    145
+   ],
+   "gate_side": "left",
+   "source_toward": "up",
+   "label_side": null,
+   "evidence": "Top device of the single column. 4-terminal PMOS symbol (gate bubble x 218-223, y 118-125): gate plate x=222-223 and channel line x=226-227, both y 110-133; source = arrowed upper stub y=110-111 to the S/D lead x=236.5 and the source pin (236.5,98.5), which rises to the junction dot (236.5,68.5) under the vps pin glyph; drain = lower stub y=132-133, drain pin (236.5,143.5), wire x=236.5 (y 146-171) down to the P0 source pin (n2); gate pin (214.5,121.5) at the end of the vin wire y=120.5 from the corner (146.5,120.5); bulk pin (244.5,121.5) tapped to the vps wire x=259.5 at the dot (259.5,120.5). Terminals = netlist P1 (d=n2, g=vin, s=vps, b=vps)."
+  },
+  {
+   "drawn_name": null,
+   "netlist_name": "P0",
+   "netlist_kind": "pmos",
+   "glyph": "mos_transistor",
+   "absorbed_into": null,
+   "center": [
+    224.5,
+    195.5
+   ],
+   "bbox": [
+    212,
+    172,
+    247,
+    221
+   ],
+   "gate_side": "left",
+   "source_toward": "up",
+   "label_side": null,
+   "evidence": "Second device from the top. PMOS symbol (gate bubble x 218-223, y 192-199): gate plate x=222-223, channel x=226-227, y 184-207; source = arrowed upper stub y=184-185, source pin (236.5,173.5) on the n2 wire from the P1 drain; drain = lower stub y=206-207, drain pin (236.5,218.5), wire x=236.5 (y 222-243) down to the vout 4-way junction (236.5,248.5); gate pin (214.5,196.5) on the vin branch y=196.5 from the T-dot (146.5,196.5); bulk pin (244.5,196.5) on the end of the vps wire (corner (259.5,196.5)). Terminals = netlist P0 (d=vout, g=vin, s=n2, b=vps)."
+  },
+  {
+   "drawn_name": null,
+   "netlist_name": "N0",
+   "netlist_kind": "nmos",
+   "glyph": "mos_transistor",
+   "absorbed_into": null,
+   "center": [
+    224.5,
+    308.5
+   ],
+   "bbox": [
+    212,
+    284,
+    247,
+    333
+   ],
+   "gate_side": "left",
+   "source_toward": "down",
+   "label_side": null,
+   "evidence": "Third device from the top, first below the vin/vout line. 4-terminal NMOS symbol (straight gate lead, no bubble): gate plate x=222-223, channel x=226-227, y 296-321; drain = upper stub y=296-297, drain pin (236.5,285.5), wire x=236.5 (y 254-283) up to the vout junction (236.5,248.5); source = arrowed lower stub y=320-321, source pin (236.5,330.5), wire x=236.5 (y 334-357) down to the N1 drain (n1); gate pin (214.5,308.5) at the end of the vin wire y=308.5 from the corner (146.5,308.5); bulk pin (244.5,308.5) on the top end of the vgnd wire x=259.5 (corner (259.5,308.5)). Terminals = netlist N0 (d=vout, g=vin, s=n1, b=vgnd)."
+  },
+  {
+   "drawn_name": null,
+   "netlist_name": "N1",
+   "netlist_kind": "nmos",
+   "glyph": "mos_transistor",
+   "absorbed_into": null,
+   "center": [
+    224.5,
+    383.5
+   ],
+   "bbox": [
+    212,
+    358,
+    247,
+    407
+   ],
+   "gate_side": "left",
+   "source_toward": "down",
+   "label_side": null,
+   "evidence": "Bottom device of the column. NMOS symbol: gate plate x=222-223, channel x=226-227, y 372-395; drain = upper stub y=372-373, drain pin (236.5,360.5) on the n1 wire from the N0 source; source = arrowed lower stub y=394-395, source pin (236.5,405.5), down to the junction dot (236.5,412.5) above the vgnd pin glyph; gate pin (214.5,383.5) on the vin branch y=382.5 that comes from the drop x=192.5 (T-dot (192.5,308.5) on the N0 gate wire); bulk pin (244.5,383.5) tapped to the vgnd wire x=259.5 at the dot (259.5,383.5). Terminals = netlist N1 (d=n1, g=vin, s=vgnd, b=vgnd)."
+  },
+  {
+   "drawn_name": null,
+   "netlist_name": "R0",
+   "netlist_kind": "res",
+   "glyph": "resistor",
+   "absorbed_into": null,
+   "center": [
+    191.5,
+    249
+   ],
+   "bbox": [
+    168,
+    244,
+    217,
+    255
+   ],
+   "gate_side": null,
+   "source_toward": null,
+   "label_side": null,
+   "evidence": "Horizontal zigzag (body x 172-211, y 244-255) on the vin/vout line y=248.5 between the two 4-way junctions: left pin (169.5,248.5) wired (x 152-167) to the vin junction (146.5,248.5); right pin (214.5,248.5) wired (x 218-231) to the vout junction (236.5,248.5). Matches netlist R0 (p=vin, n=vout), the transimpedance feedback resistor. No name or value text."
+  }
+ ],
+ "abstract_symbols": [],
+ "external_elements": [],
+ "ports": [
+  {
+   "net": "vin",
+   "side": "left",
+   "anchor": [
+    52.5,
+    248.5
+   ],
+   "drawn_as": "pin_glyph",
+   "stub_points": "left",
+   "note": "Leftmost element of the drawing: red hexagonal Virtuoso pin glyph (x 42-63, y 242-255; name hidden) at the left end of the wire y=248.5 (x 64-141) into the vin 4-way junction (146.5,248.5). Identified by connectivity: the only pin that reaches all four gates and the R0 left pin."
+  },
+  {
+   "net": "vout",
+   "side": "right",
+   "anchor": [
+    375.5,
+    248.5
+   ],
+   "drawn_as": "pin_glyph",
+   "stub_points": "right",
+   "note": "Rightmost element: pin glyph (x 364-387, y 242-255; name hidden) at the right end of the wire y=248.5 (x 242-363) from the vout 4-way junction (236.5,248.5), which joins the P0 drain, the N0 drain and the R0 right pin. Same row as vin."
+  },
+  {
+   "net": "vps",
+   "side": "top",
+   "anchor": [
+    237.5,
+    48.5
+   ],
+   "drawn_as": "pin_glyph",
+   "stub_points": "up",
+   "note": "Topmost element: pin glyph (x 230-245, y 38-59; name hidden) on the vertical stub x=236.5 (y 60-67) to the junction dot (236.5,68.5); from there down to the P1 source pin and right along y=68.5 to x=259.5, then down to the P1 and P0 bulk pins. Identified as vps because it feeds the source of the top (PMOS, gate-bubble) device."
+  },
+  {
+   "net": "vgnd",
+   "side": "bottom",
+   "anchor": [
+    237.5,
+    432.5
+   ],
+   "drawn_as": "pin_glyph",
+   "stub_points": "down",
+   "note": "Lowest element: pin glyph (x 230-245, y 422-443; name hidden) on the stub x=236.5 (y 413-421) below the junction dot (236.5,412.5); from there up to the N1 source pin and right along y=412.5 to x=259.5, then up to the N1 and N0 bulk pins."
+  }
+ ],
+ "rails": [
+  {
+   "net": "vps",
+   "drawn_as": "pin_glyph",
+   "positions": [
+    [
+     237.5,
+     48.5
+    ]
+   ],
+   "summary": "top: no rail line, tee symbol or text; one hidden-name pin glyph above the column (testbench: vps = vdd!).",
+   "note": "Wiring: stub x=236.5 from the glyph to the dot (236.5,68.5); P1 source lead x=236.5 (y 70-95); bulk wire y=68.5 (x 236-260) -> x=259.5 down to y=196.5 with the P1 bulk tap at the dot (259.5,120.5) and the P0 bulk at the lower corner. All on the right of the S/D lead."
+  },
+  {
+   "net": "vgnd",
+   "drawn_as": "pin_glyph",
+   "positions": [
+    [
+     237.5,
+     432.5
+    ]
+   ],
+   "summary": "bottom: no rail line, ground symbol or text; one hidden-name pin glyph below the column (testbench: vgnd = 0).",
+   "note": "Wiring: N1 source lead x=236.5 (y 408-411) to the dot (236.5,412.5), stub down to the glyph; bulk wire y=412.5 (x 234-260) -> x=259.5 up to y=308.5 with the N1 bulk tap at the dot (259.5,383.5) and the N0 bulk at the upper corner. Vertical mirror image of the vps wiring."
+  }
+ ],
+ "net_presentation": [
+  {
+   "net": "vin",
+   "style": "wire",
+   "note": "Fully wired, never labelled (listed for documentation only). Pin glyph -> y=248.5 (x 64-141) -> 4-way junction (146.5,248.5) marked by a Virtuoso yellow marker square (x 142-151, y 244-253) -> y=248.5 (x 152-167) to the R0 left pin; x=146.5 up to the corner (146.5,120.5) and the P1 gate (wire y=120.5, x 146-211), T-dot (146.5,196.5) to the P0 gate (y=196.5); x=146.5 down to the corner (146.5,308.5) and the N0 gate (y=308.5, x 146-211), T-dot (192.5,308.5) -> drop x=192.5 -> corner (192.5,382.5) -> N1 gate (y=382.5)."
+  },
+  {
+   "net": "vout",
+   "style": "wire",
+   "note": "Fully wired, never labelled. P0 drain pin -> x=236.5 (y 222-243) -> 4-way junction (236.5,248.5) with a yellow marker square (x 232-241, y 244-253) -> x=236.5 (y 254-283) -> N0 drain pin; R0 right pin -> y=248.5 (x 218-231) -> junction; junction -> y=248.5 (x 242-363) -> vout pin glyph."
+  },
+  {
+   "net": "n2",
+   "style": "wire",
+   "note": "Short vertical wire x=236.5, y 146-171: P1 drain pin to P0 source pin. Unlabelled."
+  },
+  {
+   "net": "n1",
+   "style": "wire",
+   "note": "Short vertical wire x=236.5, y 334-357: N0 source pin to N1 drain pin. Unlabelled."
+  }
+ ],
+ "symmetry": [
+  {
+   "axis": "horizontal",
+   "coord": 252.25,
+   "pairs": [],
+   "self_symmetric": [
+    "R0"
+   ],
+   "note": "The column is drawn as a complementary top/bottom mirror about y~252: P1<->N1 (centres 121.5/383.5, axis 252.5) and P0<->N0 (195.5/308.5, axis 252.0); every terminal reflects (source pins 98.5/405.5 and 173.5/330.5, drain pins 143.5/360.5 and 218.5/285.5, sum 504), sources point to the rails (P up, N down), gates all on the left, bulk wires mirrored on the right (x=259.5). These P/N partners are complementary devices, not matched pairs of one kind, so they are not listed as mirror pairs (same practice as the inverter stacks in the other annotations; df.py warns on mixed-kind pairs). The vin/vout line and R0 (y 248.5-249) lie 3-4 px above the axis; the vps/vgnd glyphs (48.5/432.5) are centred on y=240.5. There is no vertical mirror symmetry and no same-kind mirror pair: P1/P0 and N0/N1 are translated copies in one column."
+  }
+ ],
+ "rows": [
+  [
+   "P1"
+  ],
+  [
+   "P0"
+  ],
+  [
+   "R0"
+  ],
+  [
+   "N0"
+  ],
+  [
+   "N1"
+  ]
+ ],
+ "columns": [
+  [
+   "R0"
+  ],
+  [
+   "P1",
+   "P0",
+   "N0",
+   "N1"
+  ]
+ ],
+ "groups": [
+  {
+   "name": "pmos_stack",
+   "function": "Series PMOS pull-up of the stacked CMOS inverter gain stage: P1 (source vps) over P0 (drain vout), both gates on vin; upper half of the single device column.",
+   "devices": [
+    "P1",
+    "P0"
+   ],
+   "drawn_box": false
+  },
+  {
+   "name": "nmos_stack",
+   "function": "Series NMOS pull-down: N0 (drain vout) over N1 (source vgnd), both gates on vin; lower half of the column, mirror image of the PMOS stack.",
+   "devices": [
+    "N0",
+    "N1"
+   ],
+   "drawn_box": false
+  },
+  {
+   "name": "feedback_resistor",
+   "function": "Transimpedance feedback resistor from vin to vout, drawn horizontally on the input/output line between the two 4-way junctions, left of the column's S/D lead.",
+   "devices": [
+    "R0"
+   ],
+   "drawn_box": false
+  }
+ ],
+ "signal_flow": {
+  "inputs_side": "left: vin pin glyph at the left edge (52.5,248.5) on the horizontal centre line",
+  "outputs_side": "right: vout pin glyph at the right edge (375.5,248.5) on the same line",
+  "direction": "left-to-right along the centre line y=248.5 (vin pin -> vin junction -> R0 -> vout junction -> vout pin); supplies vertical: vps pin at the top, vgnd pin at the bottom",
+  "notes": "Classic inverter drawing of a resistive-feedback TIA: one vertical column of four transistors on the S/D lead x=236.5 (P1, P0 above the I/O line; N0, N1 below), gates all facing left toward the vin wiring (vertical x=146.5 with a drop x=192.5 for N1), bulk ties on the right via separate wires to vps and vgnd, R0 bridging the vin and vout junctions on the centre line. Input and output pins sit at the far left and far right of that line; the drawing is wider to the right only because of the long output wire (x 242-363)."
+ },
+ "topology_differences": [
+  "No connectivity mismatch: all 5 netlist devices are drawn exactly once and every terminal was traced: P1 d=n2, g=vin, s=vps, b=vps; P0 d=vout, g=vin, s=n2, b=vps; N0 d=vout, g=vin, s=n1, b=vgnd; N1 d=n1, g=vin, s=vgnd, b=vgnd; R0 vin-vout. The MOS symbols are 4-terminal and their bulk pins are wired (P bulks to vps, N bulks to vgnd), so the non-source body ties of P0 (bulk vps, source n2) and N0 (bulk vgnd, source n1) are visible.",
+  "The drawing is fully unlabelled: no device names, no net names (pin names hidden), no parameters (l=14n, nfin=12, nf=1, r=100). Device identities follow from connectivity (P1 = PMOS with source on the top pin, P0 = PMOS with drain on the output junction, N0 = NMOS with drain on the output junction, N1 = NMOS with source on the bottom pin); PMOS vs NMOS from the gate bubble on the two upper devices and from their sources on the top pin.",
+  "Port identities follow from connectivity only: vin = the pin wired to all four gates and R0; vout = the pin on the drain junction of P0/N0 and R0; vps = the pin on the PMOS sources and bulks; vgnd = the pin on the NMOS sources and bulks. All four glyphs have the same hexagonal (inputOutput) shape.",
+  "Testbench elements of the source deck (I2 sine current source into nin, load capacitor C0 = 10f on nout, supply V0) are not drawn; they are not part of the subckt netlist either. Testbench aliases: vin = nin, vout = nout, vps = vdd!, vgnd = 0.",
+  "The two 4-way connections (vin at (146.5,248.5), vout at (236.5,248.5)) are drawn with Virtuoso yellow marker squares instead of solder dots; they are real connections and required by the netlist (vin joins R0 and both gate branches, vout joins P0, N0, R0 and the pin). T-junctions use blue solder dots.",
+  "Spectre-style deck as shipped ('subckt'/'ends' without dots); cosmetic, no effect on connectivity."
+ ],
+ "confidence_notes": [
+  "Frame = native 444x494 RGBA Virtuoso screenshot (black background; green 2-px symbol strokes, red pin squares and pin glyphs, blue wires, yellow 4-way junction markers, white editor-grid dots). Coordinates measured from colour-class pixel runs and connected components, checked on grid crops (session-scratch/cdb_wl_transimpedance_amplifier_z_top.png, _z_bot.png, _z_midL.png, _z_midR.png); estimated error <= 1 px on centres, <= 2 px on bbox edges (pin squares are partly overpainted by wire ends).",
+  "MOS centre = midpoint between the gate plate (x=222-223) and the channel line (x=226-227) = 224.5, at mid-channel (P1 121.5, P0 195.5, N0 308.5, N1 383.5). MOS bbox spans the four red pin squares (gate x=212, bulk x=247, source/drain pins at the top and bottom of the S/D lead x=236.5). R0 centre = centre of the zigzag body (x 172-211, pin midpoint x=192); bbox includes its pin squares.",
+  "Ports are Virtuoso pin glyphs with hidden names (drawn_as 'pin_glyph', anchor = glyph centre from the red+green extent, stub_points = direction from the circuit to the glyph), as in the sibling cdb_wl annotations. n2s.designer_fidelity.load_reference reads only 'pin_stub' ports, so port_side is undefined for this pair unless 'pin_glyph' is accepted there. Relative to the devices of each net: vin left of all its devices (gates and R0), vout right of P0/N0/R0, vps above P1/P0, vgnd below N0/N1.",
+  "Rows: every device has its own height (centre gaps 53-75 px vs device height ~49 px), so all rows are singletons (top to bottom). Columns: the four MOS centres share x=224.5 exactly; R0 (x=191.5) is a separate column 33 px to the left.",
+  "Ignored non-circuit marks: the 16 white '+' dots of the editor grid (x 4.5/124.5/244.5/364.5, y 38.5/158.5/278.5/398.5); there is no text anywhere in the image."
+ ],
+ "provenance": "round-5 review-2 annotation of the official ALIGN figure (single annotator, Claude Opus 5.5 subagent), 2026-11-01; netlist names from data/align_pairs/inputs/cdb_wl_transimpedance_amplifier.sp; no second annotator or adjudication"
+}

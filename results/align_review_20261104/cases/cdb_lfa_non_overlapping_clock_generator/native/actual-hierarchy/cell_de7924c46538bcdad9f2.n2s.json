@@ -1,0 +1,99 @@
+{
+  "n2s_xschem": 1,
+  "cell": "cell_de7924c46538bcdad9f2",
+  "ir_name": "cell_de7924c46538bcdad9f2",
+  "source_sha256": null,
+  "dialect": "spice",
+  "name_map": {
+    "fmt": "xschem",
+    "inst": {
+      "M2": "M2",
+      "M3": "M3",
+      "M0": "M0",
+      "M1": "M1"
+    },
+    "net": {
+      "net14": "net14",
+      "VIN2": "VIN2",
+      "VDD": "VDD",
+      "VOUT": "VOUT",
+      "VIN1": "VIN1",
+      "GND": "__n2s_node_gnd",
+      "0": "0"
+    }
+  },
+  "parser_context": {
+    "ground_aliases": false
+  },
+  "labels": [
+    "VDD",
+    "VIN1",
+    "VIN2",
+    "VOUT",
+    "__n2s_node_gnd",
+    "net14"
+  ],
+  "pins": {
+    "M2": {
+      "d": "net14",
+      "g": "VIN2",
+      "s": "VDD",
+      "b": "VDD"
+    },
+    "M3": {
+      "d": "VOUT",
+      "g": "VIN1",
+      "s": "net14",
+      "b": "VDD"
+    },
+    "M0": {
+      "d": "VOUT",
+      "g": "VIN1",
+      "s": "GND",
+      "b": "GND"
+    },
+    "M1": {
+      "d": "VOUT",
+      "g": "VIN2",
+      "s": "GND",
+      "b": "GND"
+    }
+  },
+  "globals": [],
+  "ports": [
+    {
+      "name": "GND",
+      "dir": null
+    },
+    {
+      "name": "VDD",
+      "dir": null
+    },
+    {
+      "name": "VIN1",
+      "dir": null
+    },
+    {
+      "name": "VIN2",
+      "dir": null
+    },
+    {
+      "name": "VOUT",
+      "dir": null
+    }
+  ],
+  "pdk": null,
+  "symbols": {
+    "devices": 4,
+    "stock": 4,
+    "pdk": 0,
+    "generated": 0,
+    "format_override": 0,
+    "bulk_labels": 4,
+    "generated_list": [],
+    "pdk_used": null,
+    "missing_devices": [],
+    "unplaced": [],
+    "undrawn": []
+  }
+}

@@ -1,0 +1,7 @@
+* Scoped SKY130 1.8 V TT entry; original model files unchanged.
+* Global fragment is exactly models/all.spice lines 1..32.
+.include "models/parameters/invariant.spice"
+.include "models/parameters/typical.spice"
+.include "models/1v8-global-fragment.spice"
+.include "cells/nfet_01v8/sky130_fd_pr__nfet_01v8__tt.corner.spice"
+.include "cells/pfet_01v8/sky130_fd_pr__pfet_01v8__tt.corner.spice"

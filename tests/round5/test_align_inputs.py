@@ -220,11 +220,12 @@ def test_parameter_context_changes_no_device_value_and_is_not_simulation_evidenc
 
 def test_all_39_sources_are_retained_and_known_blockers_are_data(tmp_path):
     pairs_dir = ROOT / "data/align_pairs"
-    manifest = json.loads((pairs_dir / "manifest.json").read_text())
+    manifest_path = pairs_dir / "manifest_r5.json"
+    manifest = json.loads(manifest_path.read_text())
     originals = {str(pairs_dir / pair["id"] / item["file"]): item["sha256"]
                  for pair in manifest["pairs"] for item in pair["images"] + pair["netlists"]}
     before = {path: hashlib.sha256(Path(path).read_bytes()).hexdigest() for path in originals}
-    result = prepare_all(pairs_dir, tmp_path / "out")
+    result = prepare_all(pairs_dir, tmp_path / "out", manifest_path=manifest_path)
     assert result["unexpected_failures"] == []
     assert len(result["pairs"]) == 39
     assert {x["id"] for x in result["pairs"]} == {x["id"] for x in manifest["pairs"]}

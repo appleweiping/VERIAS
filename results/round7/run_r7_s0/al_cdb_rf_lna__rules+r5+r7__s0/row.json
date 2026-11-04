@@ -1,0 +1,267 @@
+{
+ "id": "al_cdb_rf_lna",
+ "n": 30,
+ "tier": "L",
+ "method": "rules+r5+r7",
+ "mix": "round4-designer",
+ "arm": "rules+r5+r7",
+ "seed_block": 0,
+ "n_stages": 3,
+ "J": 5,
+ "Jp": 5,
+ "G_nr": 0,
+ "X": 2,
+ "Lw": 3,
+ "B": 87,
+ "WL": 16280.0,
+ "area": 3164100,
+ "hard": 0,
+ "K": 5,
+ "S": 41.844100000000005,
+ "verified": true,
+ "rung": 0,
+ "draw_hash": "fe47fcf78a79dd42",
+ "label_rollbacks": [],
+ "arr_source": "zsrc",
+ "arr_key": "cd63c40709e6303f",
+ "n_blocks": 3,
+ "stage": "move",
+ "pl_hash": "32417d76b6616e2f",
+ "labels": [
+  "net063"
+ ],
+ "n_arr": 18,
+ "n_eval": 24,
+ "n_leafsets": 13,
+ "n_leafspecs": 14,
+ "det_sum": 10.856,
+ "det_max": 2.486,
+ "t_eval_sum": 48.32,
+ "n_computed_engine": 24,
+ "tie_fired": false,
+ "n_tied": 0,
+ "n_tie_set": null,
+ "dir_mirrored": false,
+ "dir_ok": true,
+ "n_refill_dup": 0,
+ "direction_normalization_report": null,
+ "n_refill_short": 0,
+ "n_dup_eval": 0,
+ "pairs_hard_hash": "4f53cda18c2b",
+ "pairs_soft_hash": "ea8f75ae2b11",
+ "n_soft_edits": 4,
+ "t_first_verified": 3.69,
+ "constructive_leaves": 0,
+ "body_tie_final": {
+  "applied": true,
+  "n_body_tied": 3,
+  "rung": 0
+ },
+ "unique_target": 24,
+ "n_unique": 24,
+ "budget_status": "target_reached",
+ "n_attempts": 44,
+ "selected_idx": 17,
+ "selected_source": "move:bmirror",
+ "wall": 70.231,
+ "DCO": {
+  "X": 2,
+  "Lw_sig": 3,
+  "pair_miss": 0,
+  "axis_excess": 0,
+  "side_miss": 0,
+  "rel_miss": 0,
+  "label_wired": 0,
+  "B": 87,
+  "aspect": 0.0,
+  "flow_miss": 0,
+  "aspect_raw": 1.156,
+  "DCO": 9.35,
+  "details": {
+   "signal_labels": [
+    "net063"
+   ],
+   "wired_label_nets": [],
+   "unmirrored_pairs": [],
+   "split_axes": [],
+   "side_violations": [],
+   "relation_violations": [],
+   "reference_violations": []
+  }
+ },
+ "intent_source": "rules",
+ "compile_report": {
+  "n_blocks": 3,
+  "unclaimed_stages": [],
+  "dropped_relations": [],
+  "arrangements": [
+   "intent_flat"
+  ],
+  "pair_adds": [],
+  "labels": [],
+  "direction_source": "rules"
+ },
+ "n_intent_unique": 0,
+ "block_report": [],
+ "cid": "al_cdb_rf_lna",
+ "seed": 0,
+ "wall_job": 70.57,
+ "intent": {
+  "aspect_glyph": true,
+  "axis_groups": [
+   [
+    "S3"
+   ]
+  ],
+  "axis_per_pair": true,
+  "bias_nets": [],
+  "ends_free": false,
+  "flow_rtl": [],
+  "function": "",
+  "ground": [
+   "vss"
+  ],
+  "groups": [
+   {
+    "devices": [
+     "xr32",
+     "xc8",
+     "xc12",
+     "xc9",
+     "xr33",
+     "xr34",
+     "xr35",
+     "xr36",
+     "xr37",
+     "xr38",
+     "xr39",
+     "xm13",
+     "xl7",
+     "xl8",
+     "xr10"
+    ],
+    "id": "S1",
+    "name": "other"
+   },
+   {
+    "devices": [
+     "xc11",
+     "xr5",
+     "xm4",
+     "xr40",
+     "xl9",
+     "xr41"
+    ],
+    "id": "S2",
+    "name": "other"
+   },
+   {
+    "devices": [
+     "xr0",
+     "xr1",
+     "xm10",
+     "xm12",
+     "xr3",
+     "xr4"
+    ],
+    "id": "S3",
+    "name": "other"
+   }
+  ],
+  "label_nets": [],
+  "pair_axis": "vertical",
+  "pairs": [
+   [
+    "xc5",
+    "xc6"
+   ],
+   [
+    "xm10",
+    "xm12"
+   ],
+   [
+    "xr0",
+    "xr1"
+   ],
+   [
+    "xr3",
+    "xr4"
+   ]
+  ],
+  "port_roles": {
+   "in": "signal_in",
+   "sf_bias": "bias",
+   "vaux": "other",
+   "vdd": "supply",
+   "vmain": "signal_in",
+   "voutn": "signal_out",
+   "voutp": "signal_out",
+   "vss": "ground"
+  },
+  "port_sides": {
+   "in": "left",
+   "vmain": "right",
+   "voutn": "left",
+   "voutp": "right"
+  },
+  "quads": [],
+  "references": [],
+  "relations": [],
+  "repairs": [],
+  "source": "rules",
+  "split_nets": [],
+  "stacks": [
+   [
+    "xr40",
+    "xr41"
+   ],
+   [
+    "xr37",
+    "xr36"
+   ],
+   [
+    "xc8",
+    "xl8"
+   ],
+   [
+    "xr34",
+    "xr33"
+   ],
+   [
+    "xr35",
+    "xr34"
+   ],
+   [
+    "xr36",
+    "xr35"
+   ],
+   [
+    "xr38",
+    "xr37"
+   ],
+   [
+    "xr39",
+    "xr38"
+   ],
+   [
+    "xc11",
+    "xl9"
+   ],
+   [
+    "xr33",
+    "xr32"
+   ],
+   [
+    "xm12",
+    "xr1"
+   ],
+   [
+    "xm10",
+    "xr0"
+   ]
+  ],
+  "supply": [
+   "vdd"
+  ]
+ }
+}

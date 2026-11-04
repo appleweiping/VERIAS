@@ -1,0 +1,503 @@
+{
+ "circuit": "c_e4ca3c9fffa6",
+ "image": "/workspace/n2s-cloud/continuation/nsx-freeze2-recovery-01/designer/c_e4ca3c9fffa6.png",
+ "netlist": "/workspace/n2s-cloud/continuation/nsx-freeze2-recovery-01/inputs/c_e4ca3c9fffa6.sp",
+ "image_px": null,
+ "coordinate_convention": "xschem schematic units, y grows downward",
+ "devices": [
+  {
+   "designer_name": "C1",
+   "netlist_name": "C1",
+   "netlist_kind": "cap",
+   "center": [
+    940.0,
+    -463.75
+   ],
+   "bbox": [
+    918.75,
+    -502.5,
+    961.25,
+    -425.0
+   ],
+   "xschem_symbol": "sky130_fd_pr/cap_mim_m3_1.sym",
+   "rot_flip": [
+    0,
+    0
+   ]
+  },
+  {
+   "designer_name": "M1",
+   "netlist_name": "M13",
+   "netlist_kind": "pmos",
+   "center": [
+    250.0,
+    -640.0
+   ],
+   "bbox": [
+    227.5,
+    -672.5,
+    272.5,
+    -607.5
+   ],
+   "xschem_symbol": "sky130_fd_pr/pfet_01v8.sym",
+   "rot_flip": [
+    0,
+    0
+   ],
+   "gate_side": "left",
+   "source_toward": "up"
+  },
+  {
+   "designer_name": "M12",
+   "netlist_name": "M7",
+   "netlist_kind": "nmos",
+   "center": [
+    670.0,
+    -310.0
+   ],
+   "bbox": [
+    647.5,
+    -342.5,
+    692.5,
+    -277.5
+   ],
+   "xschem_symbol": "sky130_fd_pr/nfet_g5v0d10v5.sym",
+   "rot_flip": [
+    0,
+    0
+   ],
+   "gate_side": "left",
+   "source_toward": "down"
+  },
+  {
+   "designer_name": "M13",
+   "netlist_name": "M12",
+   "netlist_kind": "pmos",
+   "center": [
+    840.0,
+    -510.0
+   ],
+   "bbox": [
+    817.5,
+    -542.5,
+    862.5,
+    -477.5
+   ],
+   "xschem_symbol": "sky130_fd_pr/pfet_g5v0d10v5.sym",
+   "rot_flip": [
+    0,
+    0
+   ],
+   "gate_side": "left",
+   "source_toward": "up"
+  },
+  {
+   "designer_name": "M2",
+   "netlist_name": "M6",
+   "netlist_kind": "pmos",
+   "center": [
+    710.0,
+    -510.0
+   ],
+   "bbox": [
+    687.5,
+    -542.5,
+    732.5,
+    -477.5
+   ],
+   "xschem_symbol": "sky130_fd_pr/pfet_g5v0d10v5.sym",
+   "rot_flip": [
+    0,
+    1
+   ],
+   "gate_side": "right",
+   "source_toward": "up"
+  },
+  {
+   "designer_name": "M3",
+   "netlist_name": "M5",
+   "netlist_kind": "nmos",
+   "center": [
+    880.0,
+    -310.0
+   ],
+   "bbox": [
+    857.5,
+    -342.5,
+    902.5,
+    -277.5
+   ],
+   "xschem_symbol": "sky130_fd_pr/nfet_g5v0d10v5.sym",
+   "rot_flip": [
+    0,
+    1
+   ],
+   "gate_side": "right",
+   "source_toward": "down"
+  },
+  {
+   "designer_name": "M4",
+   "netlist_name": "M2",
+   "netlist_kind": "nmos",
+   "center": [
+    390.0,
+    -460.0
+   ],
+   "bbox": [
+    367.5,
+    -492.5,
+    412.5,
+    -427.5
+   ],
+   "xschem_symbol": "sky130_fd_pr/nfet_01v8.sym",
+   "rot_flip": [
+    0,
+    0
+   ],
+   "gate_side": "left",
+   "source_toward": "down"
+  },
+  {
+   "designer_name": "M5",
+   "netlist_name": "M8",
+   "netlist_kind": "pmos",
+   "center": [
+    390.0,
+    -640.0
+   ],
+   "bbox": [
+    367.5,
+    -672.5,
+    412.5,
+    -607.5
+   ],
+   "xschem_symbol": "sky130_fd_pr/pfet_01v8.sym",
+   "rot_flip": [
+    0,
+    0
+   ],
+   "gate_side": "left",
+   "source_toward": "up"
+  },
+  {
+   "designer_name": "M6",
+   "netlist_name": "M3",
+   "netlist_kind": "nmos",
+   "center": [
+    250.0,
+    -460.0
+   ],
+   "bbox": [
+    227.5,
+    -492.5,
+    272.5,
+    -427.5
+   ],
+   "xschem_symbol": "sky130_fd_pr/nfet_01v8.sym",
+   "rot_flip": [
+    0,
+    0
+   ],
+   "gate_side": "left",
+   "source_toward": "down"
+  },
+  {
+   "designer_name": "M7",
+   "netlist_name": "M4",
+   "netlist_kind": "nmos",
+   "center": [
+    1030.0,
+    -330.0
+   ],
+   "bbox": [
+    1007.5,
+    -362.5,
+    1052.5,
+    -297.5
+   ],
+   "xschem_symbol": "sky130_fd_pr/nfet_g5v0d10v5.sym",
+   "rot_flip": [
+    0,
+    0
+   ],
+   "gate_side": "left",
+   "source_toward": "down"
+  },
+  {
+   "designer_name": "M8",
+   "netlist_name": "M1",
+   "netlist_kind": "pmos",
+   "center": [
+    1030.0,
+    -420.0
+   ],
+   "bbox": [
+    1007.5,
+    -452.5,
+    1052.5,
+    -387.5
+   ],
+   "xschem_symbol": "sky130_fd_pr/pfet_g5v0d10v5.sym",
+   "rot_flip": [
+    0,
+    0
+   ],
+   "gate_side": "left",
+   "source_toward": "up"
+  }
+ ],
+ "abstract_symbols": [],
+ "ports": [
+  {
+   "net": "VCCL",
+   "designer_net": "VCCL",
+   "anchor": [
+    81.875,
+    -240.0
+   ],
+   "side": "left",
+   "drawn_as": "supply_pin_stub",
+   "declared_port": true,
+   "xschem_symbol": "devices/ipin.sym",
+   "note": "supply / ground pin: kept out of the port-side term, as in the ALIGN annotations (our drawings show rails as rail symbols, not as port pins)"
+  },
+  {
+   "net": "VSS",
+   "designer_net": "VSS",
+   "anchor": [
+    81.875,
+    -210.0
+   ],
+   "side": "left",
+   "drawn_as": "supply_pin_stub",
+   "declared_port": true,
+   "xschem_symbol": "devices/ipin.sym",
+   "note": "supply / ground pin: kept out of the port-side term, as in the ALIGN annotations (our drawings show rails as rail symbols, not as port pins)"
+  },
+  {
+   "net": "VCCH",
+   "designer_net": "VCCH",
+   "anchor": [
+    81.875,
+    -270.0
+   ],
+   "side": "left",
+   "drawn_as": "supply_pin_stub",
+   "declared_port": true,
+   "xschem_symbol": "devices/ipin.sym",
+   "note": "supply / ground pin: kept out of the port-side term, as in the ALIGN annotations (our drawings show rails as rail symbols, not as port pins)"
+  },
+  {
+   "net": "ain",
+   "designer_net": "ain",
+   "anchor": [
+    81.875,
+    -170.0
+   ],
+   "side": "left",
+   "drawn_as": "pin_stub",
+   "declared_port": true,
+   "xschem_symbol": "devices/ipin.sym"
+  },
+  {
+   "net": "aout",
+   "designer_net": "aout",
+   "anchor": [
+    158.125,
+    -200.0
+   ],
+   "side": "left",
+   "drawn_as": "pin_stub",
+   "declared_port": true,
+   "xschem_symbol": "devices/opin.sym"
+  }
+ ],
+ "rails": [
+  {
+   "net": "VCCH",
+   "kind": "supply",
+   "drawn_as": "named_net"
+  },
+  {
+   "net": "VCCL",
+   "kind": "supply",
+   "drawn_as": "named_net"
+  },
+  {
+   "net": "VSS",
+   "kind": "ground",
+   "drawn_as": "named_net"
+  }
+ ],
+ "net_presentation": [
+  {
+   "net": "net1",
+   "designer_net": "#net1",
+   "style": "wire",
+   "islands": 1,
+   "labels": 0,
+   "wires": 5,
+   "ports": 0
+  },
+  {
+   "net": "S1",
+   "designer_net": "S1",
+   "style": "split_wire_and_labels",
+   "islands": 2,
+   "labels": 2,
+   "wires": 6,
+   "ports": 0
+  },
+  {
+   "net": "S1B",
+   "designer_net": "S1B",
+   "style": "split_wire_and_labels",
+   "islands": 2,
+   "labels": 2,
+   "wires": 5,
+   "ports": 0
+  },
+  {
+   "net": "VCCH",
+   "designer_net": "VCCH",
+   "style": "split_wire_and_labels",
+   "islands": 2,
+   "labels": 1,
+   "wires": 15,
+   "ports": 1
+  },
+  {
+   "net": "VCCL",
+   "designer_net": "VCCL",
+   "style": "split_wire_and_labels",
+   "islands": 3,
+   "labels": 2,
+   "wires": 8,
+   "ports": 1
+  },
+  {
+   "net": "VSS",
+   "designer_net": "VSS",
+   "style": "split_wire_and_labels",
+   "islands": 4,
+   "labels": 3,
+   "wires": 21,
+   "ports": 1
+  },
+  {
+   "net": "ain",
+   "designer_net": "ain",
+   "style": "split_wire_and_labels",
+   "islands": 2,
+   "labels": 1,
+   "wires": 2,
+   "ports": 1
+  },
+  {
+   "net": "aob",
+   "designer_net": "aob",
+   "style": "wire_and_label",
+   "islands": 1,
+   "labels": 1,
+   "wires": 10,
+   "ports": 0
+  },
+  {
+   "net": "aout",
+   "designer_net": "aout",
+   "style": "split_wire_and_labels",
+   "islands": 2,
+   "labels": 1,
+   "wires": 2,
+   "ports": 1
+  }
+ ],
+ "symmetry": [
+  {
+   "axis": "vertical",
+   "coord": 775.0,
+   "pairs": [
+    [
+     "M7",
+     "M5"
+    ],
+    [
+     "M12",
+     "M6"
+    ]
+   ],
+   "source": "pin geometry (n2s mirror_pairs_from_pins, frozen)"
+  }
+ ],
+ "groups": [],
+ "reference_acceptance": {
+  "accepted": true,
+  "two_way": true,
+  "pin_match": true,
+  "wired_pin_share": 1.0,
+  "n_devices": 11,
+  "issues": [],
+  "dangling_pins": []
+ },
+ "unmapped_designer_devices": [],
+ "provenance": {
+  "sch": "/workspace/n2s-cloud/continuation/nsx-freeze2-recovery-01/n2s_data/stage1/efabless__sky130_sw_ip__por/xschem/levelShifter.sch",
+  "repo": "efabless/sky130_sw_ip__por",
+  "sha": "a6e726a4ccbd90b07bb1f83e813ea03894edba87",
+  "path": "xschem/levelShifter.sch",
+  "license": [
+   "Apache-2.0"
+  ],
+  "reader": "n2s.eda.xschem_read (frozen) via scripts/r7_nsx/annotate_from_sch.py",
+  "sym_dirs": [
+   "/workspace/n2s-cloud/continuation/nsx-freeze2-recovery-01/n2s_data/stage1/efabless__sky130_sw_ip__por/xschem",
+   "/workspace/n2s-cloud/continuation/nsx-freeze2-recovery-01/n2s_data/stage1/efabless__sky130_sw_ip__por/xschem",
+   "/workspace/n2s-cloud/continuation/nsx-freeze2-recovery-01/n2s_data/stage1/efabless__sky130_sw_ip__por",
+   "/workspace/n2s-cloud/continuation/nsx-freeze2-recovery-01/pdk/sky130A/libs.tech/xschem",
+   "/workspace/n2s-cloud/continuation/nsx-freeze2-recovery-01/pdk/ihp-sg13g2/libs.tech/xschem",
+   "/workspace/n2s-cloud/continuation/nsx-freeze2-recovery-01/pdk/ihp-sg13g2/libs.tech/xschem/sg13g2_pr",
+   "/workspace/n2s-cloud/eda/share/xschem/xschem_library",
+   "/workspace/n2s-cloud/eda/share/xschem/xschem_library/devices"
+  ],
+  "designer_to_craw": {
+   "C1": "C1",
+   "M8": "M1",
+   "M13": "M12",
+   "M1": "M13",
+   "M4": "M2",
+   "M6": "M3",
+   "M7": "M4",
+   "M3": "M5",
+   "M2": "M6",
+   "M12": "M7",
+   "M5": "M8"
+  },
+  "designer_net_to_framework": {
+   "S1": "S1",
+   "S1B": "S1B",
+   "VCCH": "VCCH",
+   "VCCL": "VCCL",
+   "VSS": "VSS",
+   "ain": "ain",
+   "aob": "aob",
+   "aout": "aout",
+   "net1": "net1"
+  },
+  "reader_net_to_xschem": {
+   "aob": "aob",
+   "VCCH": "VCCH",
+   "VCCL": "VCCL",
+   "S1": "S1",
+   "ain": "ain",
+   "VSS": "VSS",
+   "#net1": "net1",
+   "S1B": "S1B",
+   "aout": "aout"
+  }
+ },
+ "conventions": {
+  "port_side_scored": "drawn_as == pin_stub only (signal ports); supply / ground ports are supply_pin_stub, kept out of the port-side term (ALIGN convention)",
+  "side": "as DF computes it (port_sides with the deck's net membership); informational",
+  "orientation": "gate_side / source_toward are not DF terms; scripts/r7_nsx/layout_fidelity.py reports them as a separate orientation agreement"
+ }
+}

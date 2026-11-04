@@ -1,0 +1,261 @@
+[
+  {
+   "name": [
+      "extracted",
+      "extracted"
+   ],
+   "devices": [
+       [
+         ["sky130_fd_pr__nfet_g5v0d10v5", 8],
+         ["c", 3],
+         ["sky130_fd_pr__pfet_g5v0d10v5", 4],
+         ["r", 4],
+         ["(no matching element)", 0],
+         ["(no matching element)", 0 ]
+       ], [
+         ["sky130_fd_pr__nfet_g5v0d10v5", 8 ],
+         ["(no matching element)", 0 ],
+         ["sky130_fd_pr__pfet_g5v0d10v5", 4 ],
+         ["(no matching element)", 0 ],
+         ["sky130_fd_pr__cap_mim_m3_1", 3 ],
+         ["sky130_fd_pr__res_xhigh_po_0p35", 4 ]
+       ]
+   ],
+   "nets": [
+    11,
+    11
+   ],
+   "badnets": [
+      [
+        [
+          [
+            "xin",
+            [
+              [ "c", "bottom", 1 ]
+            ]
+          ]
+        ], [
+          [
+            "xin",
+            [
+              [ "sky130_fd_pr__cap_mim_m3_1", "bottom", 1 ]
+            ]
+          ]
+        ]
+      ],
+      [
+        [
+          [
+            "vg1",
+            [
+              [ "sky130_fd_pr__pfet_g5v0d10v5", "drain|source", 1 ],
+              [ "c", "top", 1 ],
+              [ "sky130_fd_pr__nfet_g5v0d10v5", "gate", 2 ],
+              [ "r", "end_a|end_b", 1 ],
+              [ "sky130_fd_pr__nfet_g5v0d10v5", "drain|source", 1 ]
+            ]
+          ]
+        ], [
+          [
+            "vg1",
+            [
+              [ "sky130_fd_pr__pfet_g5v0d10v5", "drain|source", 1 ],
+              [ "sky130_fd_pr__nfet_g5v0d10v5", "gate", 2 ],
+              [ "sky130_fd_pr__cap_mim_m3_1", "top", 1 ],
+              [ "sky130_fd_pr__res_xhigh_po_0p35", "end_a|end_b", 1 ],
+              [ "sky130_fd_pr__nfet_g5v0d10v5", "drain|source", 1 ]
+            ]
+          ]
+        ]
+      ],
+      [
+        [
+          [
+            "avss",
+            [
+              [ "sky130_fd_pr__nfet_g5v0d10v5", "bulk", 8 ],
+              [ "c", "top", 1 ],
+              [ "sky130_fd_pr__nfet_g5v0d10v5", "drain|source", 5 ],
+              [ "r", "end_a|end_b", 5 ],
+              [ "sky130_fd_pr__nfet_g5v0d10v5", "gate", 1 ]
+            ]
+          ]
+        ], [
+          [
+            "avss",
+            [
+              [ "sky130_fd_pr__nfet_g5v0d10v5", "bulk", 8 ],
+              [ "sky130_fd_pr__nfet_g5v0d10v5", "drain|source", 5 ],
+              [ "sky130_fd_pr__res_xhigh_po_0p35", "end_a|end_b", 5 ],
+              [ "sky130_fd_pr__cap_mim_m3_1", "top", 1 ],
+              [ "sky130_fd_pr__nfet_g5v0d10v5", "gate", 1 ]
+            ]
+          ]
+        ]
+      ],
+      [
+        [
+          [
+            "vrb",
+            [
+              [ "sky130_fd_pr__nfet_g5v0d10v5", "drain|source", 1 ],
+              [ "r", "end_a|end_b", 1 ]
+            ]
+          ]
+        ], [
+          [
+            "net4",
+            [
+              [ "sky130_fd_pr__nfet_g5v0d10v5", "drain|source", 1 ],
+              [ "sky130_fd_pr__res_xhigh_po_0p35", "end_a|end_b", 1 ]
+            ]
+          ]
+        ]
+      ],
+      [
+        [
+          [
+            "icnode",
+            [
+              [ "sky130_fd_pr__nfet_g5v0d10v5", "gate", 2 ],
+              [ "c", "bottom", 1 ],
+              [ "sky130_fd_pr__nfet_g5v0d10v5", "drain|source", 1 ]
+            ]
+          ],
+          [
+            "vg2",
+            [
+              [ "sky130_fd_pr__nfet_g5v0d10v5", "gate", 2 ],
+              [ "c", "bottom", 1 ],
+              [ "r", "end_a|end_b", 1 ]
+            ]
+          ]
+        ], [
+          [
+            "vg2",
+            [
+              [ "sky130_fd_pr__res_xhigh_po_0p35", "end_a|end_b", 1 ],
+              [ "sky130_fd_pr__nfet_g5v0d10v5", "gate", 2 ],
+              [ "sky130_fd_pr__cap_mim_m3_1", "bottom", 1 ]
+            ]
+          ],
+          [
+            "icnode",
+            [
+              [ "sky130_fd_pr__cap_mim_m3_1", "bottom", 1 ],
+              [ "sky130_fd_pr__nfet_g5v0d10v5", "gate", 2 ],
+              [ "sky130_fd_pr__nfet_g5v0d10v5", "drain|source", 1 ]
+            ]
+          ]
+        ]
+      ],
+      [
+        [
+          [
+            "avdd",
+            [
+              [ "sky130_fd_pr__pfet_g5v0d10v5", "drain|source", 4 ],
+              [ "sky130_fd_pr__pfet_g5v0d10v5", "bulk", 4 ],
+              [ "c", "top", 1 ]
+            ]
+          ]
+        ], [
+          [
+            "avdd",
+            [
+              [ "sky130_fd_pr__pfet_g5v0d10v5", "drain|source", 4 ],
+              [ "sky130_fd_pr__pfet_g5v0d10v5", "bulk", 4 ],
+              [ "sky130_fd_pr__cap_mim_m3_1", "top", 1 ]
+            ]
+          ]
+        ]
+      ]
+   ],
+   "badelements": [
+      [
+        [
+          [
+            "c:3",
+            [
+              [ "top", 20 ],
+              [ "bottom", 4 ]
+            ]
+          ],
+          [
+            "c:2",
+            [
+              [ "top", 9 ],
+              [ "bottom", 4 ]
+            ]
+          ],
+          [
+            "c:1",
+            [
+              [ "top", 6 ],
+              [ "bottom", 1 ]
+            ]
+          ],
+          [
+            "r:2",
+            [
+              [ "end_a", 6 ]
+            ]
+          ],
+          [
+            "r:3",
+            [
+              [ "end_a", 20 ]
+            ]
+          ]
+        ], [
+          [
+            "sky130_fd_pr__cap_mim_m3_1:2",
+            [
+              [ "top", 9 ],
+              [ "bottom", 4 ]
+            ]
+          ],
+          [
+            "sky130_fd_pr__cap_mim_m3_1:1",
+            [
+              [ "top", 6 ],
+              [ "bottom", 1 ]
+            ]
+          ],
+          [
+            "sky130_fd_pr__cap_mim_m3_1:3",
+            [
+              [ "top", 20 ],
+              [ "bottom", 4 ]
+            ]
+          ],
+          [
+            "sky130_fd_pr__res_xhigh_po_0p35:2",
+            [
+              [ "end_a", 6 ]
+            ]
+          ],
+          [
+            "sky130_fd_pr__res_xhigh_po_0p35:3",
+            [
+              [ "end_a", 20 ]
+            ]
+          ]
+        ]
+      ]
+   ],
+   "pins": [
+      [
+        "xin",
+        "avss",
+        "avdd",
+        "vbreg"
+      ], [
+        "xin",
+        "avss",
+        "avdd",
+        "vbreg"
+      ]
+   ]
+  }
+]

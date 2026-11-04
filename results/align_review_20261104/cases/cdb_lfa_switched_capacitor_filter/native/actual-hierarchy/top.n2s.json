@@ -1,0 +1,380 @@
+{
+  "n2s_xschem": 1,
+  "cell": "top",
+  "ir_name": "top",
+  "source_sha256": null,
+  "dialect": "spice",
+  "name_map": {
+    "fmt": "xschem",
+    "inst": {
+      "c1": "c1",
+      "m0": "m0",
+      "m6": "m6",
+      "c0": "c0",
+      "m7": "m7",
+      "m3": "m3",
+      "m4": "m4",
+      "m5": "m5",
+      "c2": "c2",
+      "c3": "c3",
+      "c8": "c8",
+      "xi0": "xi0",
+      "m8": "m8",
+      "m9": "m9",
+      "c5": "c5",
+      "c6": "c6",
+      "c9": "c9",
+      "m12": "m12",
+      "c4": "c4",
+      "m10": "m10",
+      "m11": "m11",
+      "c7": "c7",
+      "m14": "m14",
+      "v11": "v11",
+      "v9": "v9",
+      "i5": "i5",
+      "xi3": "xi3",
+      "xi13": "xi13",
+      "v1": "v1",
+      "v2": "v2",
+      "v5": "v5",
+      "v10": "v10",
+      "v3": "v3",
+      "v8": "v8",
+      "v7": "v7",
+      "v4": "v4",
+      "v0": "v0",
+      "v6": "v6"
+    },
+    "net": {
+      "net63": "net63",
+      "net67": "net67",
+      "voutn": "voutn",
+      "phi1": "phi1",
+      "vss": "vss",
+      "net72": "net72",
+      "vinn": "vinn",
+      "net66": "net66",
+      "agnd": "agnd",
+      "phi2": "phi2",
+      "vinp": "vinp",
+      "id": "id",
+      "vdd": "vdd",
+      "net64": "net64",
+      "vbiasn": "vbiasn",
+      "vbiasp1": "vbiasp1",
+      "vbiasp2": "vbiasp2",
+      "voutp": "voutp",
+      "net60": "net60",
+      "net62": "net62",
+      "net68": "net68",
+      "vdd!": "vdd!",
+      "0": "0",
+      "clk": "clk",
+      "vcm": "vcm",
+      "vg": "vg",
+      "vbias_cm": "vbias_cm"
+    }
+  },
+  "parser_context": {
+    "ground_aliases": false
+  },
+  "emission_net_alias_context": null,
+  "observed_net_aliases": {},
+  "labels": [
+    "0",
+    "agnd",
+    "clk",
+    "id",
+    "net60",
+    "net62",
+    "net63",
+    "net64",
+    "net66",
+    "net67",
+    "net68",
+    "net72",
+    "phi1",
+    "phi2",
+    "vbias_cm",
+    "vbiasn",
+    "vbiasp1",
+    "vbiasp2",
+    "vcm",
+    "vdd",
+    "vdd!",
+    "vg",
+    "vinn",
+    "vinp",
+    "voutn",
+    "voutp",
+    "vss"
+  ],
+  "pins": {
+    "c1": {
+      "p": "net63",
+      "n": "net67"
+    },
+    "m0": {
+      "d": "voutn",
+      "g": "phi1",
+      "s": "net67",
+      "b": "vss"
+    },
+    "m6": {
+      "d": "net72",
+      "g": "phi1",
+      "s": "vinn",
+      "b": "vss"
+    },
+    "c0": {
+      "p": "net72",
+      "n": "net63"
+    },
+    "m7": {
+      "d": "net66",
+      "g": "phi1",
+      "s": "net63",
+      "b": "vss"
+    },
+    "m3": {
+      "d": "agnd",
+      "g": "phi2",
+      "s": "net67",
+      "b": "vss"
+    },
+    "m4": {
+      "d": "net72",
+      "g": "phi2",
+      "s": "agnd",
+      "b": "vss"
+    },
+    "m5": {
+      "d": "agnd",
+      "g": "phi2",
+      "s": "net63",
+      "b": "vss"
+    },
+    "c2": {
+      "p": "vinp",
+      "n": "net66"
+    },
+    "c3": {
+      "p": "net66",
+      "n": "voutn"
+    },
+    "c8": {
+      "p": "voutn",
+      "n": "vss"
+    },
+    "xi0": {
+      "D1": "id",
+      "vdd": "vdd",
+      "vinn": "net64",
+      "vinp": "net66",
+      "vss": "vss",
+      "vbiasn": "vbiasn",
+      "vbiasnd": "id",
+      "vbiasp1": "vbiasp1",
+      "vbiasp2": "vbiasp2",
+      "voutn": "voutn",
+      "voutp": "voutp"
+    },
+    "m8": {
+      "d": "net60",
+      "g": "phi2",
+      "s": "agnd",
+      "b": "vss"
+    },
+    "m9": {
+      "d": "agnd",
+      "g": "phi2",
+      "s": "net62",
+      "b": "vss"
+    },
+    "c5": {
+      "p": "vinn",
+      "n": "net64"
+    },
+    "c6": {
+      "p": "net64",
+      "n": "voutp"
+    },
+    "c9": {
+      "p": "voutp",
+      "n": "vss"
+    },
+    "m12": {
+      "d": "net60",
+      "g": "phi1",
+      "s": "vinp",
+      "b": "vss"
+    },
+    "c4": {
+      "p": "net60",
+      "n": "net62"
+    },
+    "m10": {
+      "d": "net64",
+      "g": "phi1",
+      "s": "net62",
+      "b": "vss"
+    },
+    "m11": {
+      "d": "agnd",
+      "g": "phi2",
+      "s": "net68",
+      "b": "vss"
+    },
+    "c7": {
+      "p": "net62",
+      "n": "net68"
+    },
+    "m14": {
+      "d": "voutp",
+      "g": "phi1",
+      "s": "net68",
+      "b": "vss"
+    },
+    "v11": {
+      "p": "vdd!",
+      "n": "0"
+    },
+    "v9": {
+      "p": "vdd",
+      "n": "0"
+    },
+    "i5": {
+      "p": "vdd!",
+      "n": "id"
+    },
+    "xi3": {
+      "clk": "clk",
+      "d_vdd": "vdd!",
+      "d_gnd": "0",
+      "phi1": "phi1",
+      "phi2": "phi2"
+    },
+    "xi13": {
+      "va": "voutn",
+      "vb": "voutp",
+      "vbias": "id",
+      "vcm": "vcm",
+      "vg": "vg",
+      "phi1": "phi1",
+      "phi2": "phi2"
+    },
+    "v1": {
+      "p": "vinn",
+      "n": "0"
+    },
+    "v2": {
+      "p": "vinp",
+      "n": "0"
+    },
+    "v5": {
+      "p": "vbias_cm",
+      "n": "0"
+    },
+    "v10": {
+      "p": "vbiasp1",
+      "n": "0"
+    },
+    "v3": {
+      "p": "vbiasn",
+      "n": "0"
+    },
+    "v8": {
+      "p": "vss",
+      "n": "0"
+    },
+    "v7": {
+      "p": "agnd",
+      "n": "0"
+    },
+    "v4": {
+      "p": "vbiasp2",
+      "n": "0"
+    },
+    "v0": {
+      "p": "clk",
+      "n": "0"
+    },
+    "v6": {
+      "p": "vcm",
+      "n": "0"
+    }
+  },
+  "globals": [
+    "vdd!"
+  ],
+  "ports": [
+    {
+      "name": "clk",
+      "dir": null
+    },
+    {
+      "name": "phi1",
+      "dir": null
+    },
+    {
+      "name": "phi2",
+      "dir": null
+    },
+    {
+      "name": "vbias_cm",
+      "dir": null
+    },
+    {
+      "name": "vbiasn",
+      "dir": null
+    },
+    {
+      "name": "vbiasp1",
+      "dir": null
+    },
+    {
+      "name": "vbiasp2",
+      "dir": null
+    },
+    {
+      "name": "vcm",
+      "dir": null
+    },
+    {
+      "name": "vinn",
+      "dir": null
+    },
+    {
+      "name": "vinp",
+      "dir": null
+    },
+    {
+      "name": "voutn",
+      "dir": null
+    },
+    {
+      "name": "voutp",
+      "dir": null
+    }
+  ],
+  "pdk": null,
+  "symbols": {
+    "devices": 38,
+    "stock": 29,
+    "pdk": 0,
+    "generated": 9,
+    "format_override": 26,
+    "bulk_labels": 0,
+    "generated_list": [
+      "n2s_nmos.sym",
+      "xi0",
+      "xi3",
+      "xi13"
+    ],
+    "pdk_used": null,
+    "missing_devices": [],
+    "unplaced": [],
+    "undrawn": []
+  }
+}

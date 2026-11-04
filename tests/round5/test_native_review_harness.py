@@ -422,10 +422,10 @@ def test_unnamed_ground_does_not_add_an_undeclared_zero_port(tmp_path):
     ("unknown", "passed", False),
 ))
 def test_required_profile_uses_declared_ports_or_checked_actual_boundary(ports, boundary, accepted):
-    report = {key: {"status": "passed"} for key in ("native", "structure", "name_bound", "pin_fidelity")}
+    report = {key: {"status": "passed"} for key in ("native", "native_artifact", "structure", "name_bound", "pin_fidelity")}
     report.update(ports={"status": ports}, inferred_native_boundary={"status": boundary})
     assert H.required_structural_checks_passed(report) is accepted
-    for key in ("native", "structure", "name_bound", "pin_fidelity"):
+    for key in ("native", "native_artifact", "structure", "name_bound", "pin_fidelity"):
         changed = copy.deepcopy(report)
         changed[key] = {"status": "not_checked"}
         assert not H.required_structural_checks_passed(changed)

@@ -1,0 +1,58 @@
+
+Circuit 1 cell pmos and Circuit 2 cell pmos are black boxes.
+Warning: Equate pins:  cell pmos is a placeholder, treated as a black box.
+Warning: Equate pins:  cell pmos is a placeholder, treated as a black box.
+
+Subcircuit pins:
+Circuit 1: pmos                            |Circuit 2: pmos                            
+-------------------------------------------|-------------------------------------------
+1                                          |1                                          
+2                                          |2                                          
+3                                          |3                                          
+4                                          |4                                          
+---------------------------------------------------------------------------------------
+Cell pin lists are equivalent.
+Device classes pmos and pmos are equivalent.
+
+Circuit 1 cell nmos and Circuit 2 cell nmos are black boxes.
+Warning: Equate pins:  cell nmos is a placeholder, treated as a black box.
+Warning: Equate pins:  cell nmos is a placeholder, treated as a black box.
+
+Subcircuit pins:
+Circuit 1: nmos                            |Circuit 2: nmos                            
+-------------------------------------------|-------------------------------------------
+1                                          |1                                          
+2                                          |2                                          
+3                                          |3                                          
+4                                          |4                                          
+---------------------------------------------------------------------------------------
+Cell pin lists are equivalent.
+Device classes nmos and nmos are equivalent.
+
+Subcircuit summary:
+Circuit 1: sc_dc_dc_converter              |Circuit 2: extracted                       
+-------------------------------------------|-------------------------------------------
+pmos (5)                                   |pmos (5)                                   
+c (2)                                      |c (2)                                      
+nmos (2)                                   |nmos (2)                                   
+Number of devices: 9                       |Number of devices: 9                       
+Number of nets: 12                         |Number of nets: 12                         
+---------------------------------------------------------------------------------------
+Netlists match uniquely.
+
+Subcircuit pins:
+Circuit 1: sc_dc_dc_converter              |Circuit 2: extracted                       
+-------------------------------------------|-------------------------------------------
+vin                                        |vin                                        
+vdd                                        |vdd                                        
+phi2                                       |phi2                                       
+phi2_bar                                   |phi2_bar                                   
+vss                                        |vss                                        
+phi1                                       |phi1                                       
+vout                                       |vout                                       
+---------------------------------------------------------------------------------------
+Cell pin lists are equivalent.
+Device classes sc_dc_dc_converter and extracted are equivalent.
+
+Final result: Circuits match uniquely.
+.

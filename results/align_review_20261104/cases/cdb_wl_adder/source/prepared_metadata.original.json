@@ -1,0 +1,373 @@
+{
+  "schema": 1,
+  "id": "cdb_wl_adder",
+  "source_file": "adder.sp",
+  "top": "adder",
+  "scope": "declared_dut",
+  "reference_image": "adder_schematic.png",
+  "reference_page": 1,
+  "auxiliary_images": [],
+  "official_match_status": "scope_review_required",
+  "official_match_notes": [
+    "Primary adder.sp is explicit 9-device DUT; alternative Netlist.sp and image include load/testbench context. Original ambiguity retained."
+  ],
+  "source_path": "/workspace/Netlist2Schematic/data/align_pairs/cdb_wl_adder/adder.sp",
+  "source_sha256": "d2c595495ebafc3a7ad5fd03936059b21858404389b063d1ccdd6bbeb3093ca3",
+  "source_relative_path": "cdb_wl_adder/adder.sp",
+  "normalized_path": "/workspace/n2s-cloud/continuation/source-ground-context/prepared-55-v2/cdb_wl_adder.sp",
+  "trace_path": "/workspace/n2s-cloud/continuation/source-ground-context/prepared-55-v2/cdb_wl_adder.trace.json",
+  "registry": "align_bare_mos_4pin_v1",
+  "input_status": "parsed",
+  "blocked_reason": null,
+  "simulation_ready": false,
+  "simulation_limitation": "Structural preparation only; no model/testbench/numerical validation performed.",
+  "parameter_authority": "source_symbolic_or_literal",
+  "images": [
+    {
+      "file": "adder_schematic.png",
+      "source": "CircuitsDatabase/Sized_Netlists/Wireline/Adder/adder_schematic.png",
+      "blob": "f8196ef73a783167282f7fbe3eb62ba8a6f7cac5",
+      "sha256": "6b0493f4ae2de7d4ec431ab95501e04103efbde80a94ef8ab4cf6a5de0c0db6a"
+    }
+  ],
+  "path_portability": "source_relative_path is relative to the pair dataset; normalized_path/trace_path/source_path are runtime-local generated locations. Rerun prepare_align_review on each checkout/host.",
+  "primitive_canonicalization": "Existing strict parser canonicalizes bare Spectre nmos/pmos keyword masters into device kind; Device.model may therefore be None. Literal masters remain in normalized source and trace.original_fields. Custom named models are never substituted by this adapter and must remain explicit or block parsing.",
+  "source_parse_policy": {
+    "policy_version": "original_source_ground_v1",
+    "source_sha256": "d2c595495ebafc3a7ad5fd03936059b21858404389b063d1ccdd6bbeb3093ca3",
+    "authority": "original_source_language_or_declarations_not_parenthesized_instances",
+    "original_language": "spectre",
+    "parser_kwargs": {
+      "dialect": "spice",
+      "ground_aliases": false
+    }
+  },
+  "source_parse_policy_sha256": "528bc8941bcb4531998900f0a783e2182c19c64ee35ee106daa6f6e11f2d670e",
+  "requires_registry": false,
+  "source_dialect": "spectre_or_mixed",
+  "selected_definitions": [
+    "adder"
+  ],
+  "excluded_statement_count": 1,
+  "n_devices": 9,
+  "kinds": {
+    "nmos": 2,
+    "pmos": 2,
+    "res": 3,
+    "cap": 2
+  },
+  "ports": [
+    "vin",
+    "vout",
+    "vbn",
+    "vbp",
+    "vps",
+    "vgnd"
+  ],
+  "name_map": {
+    "adapter_devices": [
+      {
+        "scope": "adder",
+        "source_name": "MN0",
+        "normalized_name": "MN0"
+      },
+      {
+        "scope": "adder",
+        "source_name": "MN1",
+        "normalized_name": "MN1"
+      },
+      {
+        "scope": "adder",
+        "source_name": "MP0",
+        "normalized_name": "MP0"
+      },
+      {
+        "scope": "adder",
+        "source_name": "MP1",
+        "normalized_name": "MP1"
+      },
+      {
+        "scope": "adder",
+        "source_name": "R0",
+        "normalized_name": "R0"
+      },
+      {
+        "scope": "adder",
+        "source_name": "C0",
+        "normalized_name": "C0"
+      },
+      {
+        "scope": "adder",
+        "source_name": "R1",
+        "normalized_name": "R1"
+      },
+      {
+        "scope": "adder",
+        "source_name": "C1",
+        "normalized_name": "C1"
+      },
+      {
+        "scope": "adder",
+        "source_name": "R2",
+        "normalized_name": "R2"
+      }
+    ],
+    "flattened_devices": [
+      {
+        "source_instance_path": [
+          "MN0"
+        ],
+        "normalized_name": "MN0",
+        "parsed_pins": {
+          "d": "vout",
+          "g": "n1",
+          "s": "n2",
+          "b": "vgnd"
+        }
+      },
+      {
+        "source_instance_path": [
+          "MN1"
+        ],
+        "normalized_name": "MN1",
+        "parsed_pins": {
+          "d": "n2",
+          "g": "n1",
+          "s": "vgnd",
+          "b": "vgnd"
+        }
+      },
+      {
+        "source_instance_path": [
+          "MP0"
+        ],
+        "normalized_name": "MP0",
+        "parsed_pins": {
+          "d": "vout",
+          "g": "n3",
+          "s": "n4",
+          "b": "vps"
+        }
+      },
+      {
+        "source_instance_path": [
+          "MP1"
+        ],
+        "normalized_name": "MP1",
+        "parsed_pins": {
+          "d": "n4",
+          "g": "n3",
+          "s": "vps",
+          "b": "vps"
+        }
+      },
+      {
+        "source_instance_path": [
+          "R0"
+        ],
+        "normalized_name": "R0",
+        "parsed_pins": {
+          "p": "vbn",
+          "n": "n1"
+        }
+      },
+      {
+        "source_instance_path": [
+          "C0"
+        ],
+        "normalized_name": "C0",
+        "parsed_pins": {
+          "p": "vin",
+          "n": "n1"
+        }
+      },
+      {
+        "source_instance_path": [
+          "R1"
+        ],
+        "normalized_name": "R1",
+        "parsed_pins": {
+          "p": "vbp",
+          "n": "n3"
+        }
+      },
+      {
+        "source_instance_path": [
+          "C1"
+        ],
+        "normalized_name": "C1",
+        "parsed_pins": {
+          "p": "vin",
+          "n": "n3"
+        }
+      },
+      {
+        "source_instance_path": [
+          "R2"
+        ],
+        "normalized_name": "R2",
+        "parsed_pins": {
+          "p": "vps",
+          "n": "vout"
+        }
+      }
+    ],
+    "source_nets": [
+      {
+        "scope": "adder",
+        "source_name": "vout",
+        "normalized_source_name": "vout"
+      },
+      {
+        "scope": "adder",
+        "source_name": "n1",
+        "normalized_source_name": "n1"
+      },
+      {
+        "scope": "adder",
+        "source_name": "n2",
+        "normalized_source_name": "n2"
+      },
+      {
+        "scope": "adder",
+        "source_name": "vgnd",
+        "normalized_source_name": "vgnd"
+      },
+      {
+        "scope": "adder",
+        "source_name": "n2",
+        "normalized_source_name": "n2"
+      },
+      {
+        "scope": "adder",
+        "source_name": "n1",
+        "normalized_source_name": "n1"
+      },
+      {
+        "scope": "adder",
+        "source_name": "vgnd",
+        "normalized_source_name": "vgnd"
+      },
+      {
+        "scope": "adder",
+        "source_name": "vgnd",
+        "normalized_source_name": "vgnd"
+      },
+      {
+        "scope": "adder",
+        "source_name": "vout",
+        "normalized_source_name": "vout"
+      },
+      {
+        "scope": "adder",
+        "source_name": "n3",
+        "normalized_source_name": "n3"
+      },
+      {
+        "scope": "adder",
+        "source_name": "n4",
+        "normalized_source_name": "n4"
+      },
+      {
+        "scope": "adder",
+        "source_name": "vps",
+        "normalized_source_name": "vps"
+      },
+      {
+        "scope": "adder",
+        "source_name": "n4",
+        "normalized_source_name": "n4"
+      },
+      {
+        "scope": "adder",
+        "source_name": "n3",
+        "normalized_source_name": "n3"
+      },
+      {
+        "scope": "adder",
+        "source_name": "vps",
+        "normalized_source_name": "vps"
+      },
+      {
+        "scope": "adder",
+        "source_name": "vps",
+        "normalized_source_name": "vps"
+      },
+      {
+        "scope": "adder",
+        "source_name": "vbn",
+        "normalized_source_name": "vbn"
+      },
+      {
+        "scope": "adder",
+        "source_name": "n1",
+        "normalized_source_name": "n1"
+      },
+      {
+        "scope": "adder",
+        "source_name": "vin",
+        "normalized_source_name": "vin"
+      },
+      {
+        "scope": "adder",
+        "source_name": "n1",
+        "normalized_source_name": "n1"
+      },
+      {
+        "scope": "adder",
+        "source_name": "vbp",
+        "normalized_source_name": "vbp"
+      },
+      {
+        "scope": "adder",
+        "source_name": "n3",
+        "normalized_source_name": "n3"
+      },
+      {
+        "scope": "adder",
+        "source_name": "vin",
+        "normalized_source_name": "vin"
+      },
+      {
+        "scope": "adder",
+        "source_name": "n3",
+        "normalized_source_name": "n3"
+      },
+      {
+        "scope": "adder",
+        "source_name": "vps",
+        "normalized_source_name": "vps"
+      },
+      {
+        "scope": "adder",
+        "source_name": "vout",
+        "normalized_source_name": "vout"
+      }
+    ],
+    "normalized_nets": [
+      "n1",
+      "n2",
+      "n3",
+      "n4",
+      "vbn",
+      "vbp",
+      "vgnd",
+      "vin",
+      "vout",
+      "vps"
+    ],
+    "note": "Adapter preserves source spelling in normalized text. Flattened instance paths, parsed pin nets and net-origin classification record parser canonicalization separately.",
+    "net_origin": {
+      "vout": "user",
+      "n1": "user",
+      "n2": "user",
+      "vgnd": "user",
+      "n3": "user",
+      "n4": "user",
+      "vps": "user",
+      "vbn": "user",
+      "vin": "user",
+      "vbp": "user"
+    }
+  }
+}

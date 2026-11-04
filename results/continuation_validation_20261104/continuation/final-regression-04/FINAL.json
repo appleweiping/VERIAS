@@ -1,0 +1,81 @@
+{
+  "ended_utc": "2026-11-04T18:00:49.987318+00:00",
+  "stages": [
+    {
+      "stage": "core",
+      "command": [
+        "bash",
+        "scripts/server/verify_round3b.sh",
+        "/workspace/Netlist2Schematic",
+        "/workspace/n2s-cloud/continuation/final-regression-04/core"
+      ],
+      "started_utc": "2026-11-04T17:50:22.131925+00:00",
+      "returncode": 1,
+      "wall_seconds": 311.2441245200025,
+      "ended_utc": "2026-11-04T17:55:33.376217+00:00",
+      "tests": {
+        "collected": 1007,
+        "failures": 1,
+        "errors": 0,
+        "skips": 7
+      }
+    },
+    {
+      "stage": "extended",
+      "command": [
+        "/workspace/Netlist2Schematic/.venv/bin/python",
+        "-m",
+        "pytest",
+        "-q",
+        "tests/round4",
+        "tests/round5",
+        "tests/round6",
+        "tests/round7",
+        "tests/round3/test_I1_contract_r3.py",
+        "tests/round3/test_I1_final_contract.py",
+        "tests/round3/test_I1_param_equivalence.py",
+        "tests/round3/test_I2_contract_r3.py",
+        "tests/round3/test_I2_final_r3b.py",
+        "tests/round3/test_I2_port_binding.py",
+        "tests/round3/test_I5_component_attribution.py",
+        "tests/round3/test_I5_final_contract.py",
+        "tests/round3/test_I6_final_contract.py",
+        "tests/round3/test_I6_hierarchy_recognition.py",
+        "tests/round3/test_I6_review2_contract.py",
+        "tests/round3/test_I7_identity_and_names.py",
+        "tests/round3/test_I7_input_completeness.py",
+        "tests/round3/test_I7_output_fidelity.py",
+        "tests/round3/test_I7_tiers.py",
+        "tests/round3/test_DATA_conditions.py",
+        "tests/round3/test_DATA_designer_gold.py",
+        "tests/round3/test_DATA_designer_metrics.py",
+        "tests/round3/test_DATA_pdk_nsx.py",
+        "tests/round3/test_EVALA_oracles.py",
+        "tests/round3/test_I4_readback_scoring.py",
+        "tests/round3/test_I8_final_contract.py",
+        "tests/round3/test_I8_pdk_hierarchy_inputs.py",
+        "tests/round3/test_I8_revised_acceptance.py",
+        "--junitxml=/workspace/n2s-cloud/continuation/final-regression-04/extended.xml",
+        "--basetemp=/workspace/n2s-cloud/continuation/final-regression-04/pytest-tmp"
+      ],
+      "started_utc": "2026-11-04T17:55:33.398272+00:00",
+      "returncode": 1,
+      "wall_seconds": 316.5273212819957,
+      "ended_utc": "2026-11-04T18:00:49.925683+00:00",
+      "tests": {
+        "collected": 1596,
+        "failures": 6,
+        "errors": 0,
+        "skips": 30
+      }
+    }
+  ],
+  "source_changes_during_run": {
+    "tests/round3/test_VERC_port_binding_r3.py": {
+      "start": "76c034e9ef0c43ddcd337916d543f7f383b0ea1e3aa72b7a5f53aa876e5338e2",
+      "end": "765a036869c388fc6a26f63a40d58bf838a49e80ed748f4716abe3b600296587"
+    }
+  },
+  "same_source_snapshot": false,
+  "status": "review_required"
+}

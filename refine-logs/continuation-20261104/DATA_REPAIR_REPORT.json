@@ -1,0 +1,104 @@
+{
+  "schema": "n2s.regression-repair.v1",
+  "date_utc": "2026-11-04T15:14:26.825229+00:00",
+  "executor": "/root/integration_reviewer",
+  "role_note": "Authorized bounded repair execution after earlier independent review. Self-validation is not fresh independent semantic approval.",
+  "assurance": "same-family / provisional",
+  "scope": "Two early failures of unified-regression-02; no full-suite rerun, benchmark generation or Weave baseline execution.",
+  "failure_identification": {
+    "collection_receipt": "/workspace/n2s-cloud/continuation/integration-review/round3-collection.txt",
+    "actual_indices": [
+      15,
+      69
+    ],
+    "original_guess_at68": "test_converter_flags_unknown_pdk_models_and_bad_pin_counts passes unchanged; actual second failure is test_convert_devices_types_x_called_primitives_in_a_parsed_circuit.",
+    "before_reports": [
+      "/workspace/n2s-cloud/continuation/integration-review/two-failure-before.xml",
+      "/workspace/n2s-cloud/continuation/integration-review/pdk-true-failure-before.xml"
+    ],
+    "original_full_run": "/workspace/n2s-cloud/continuation/unified-regression-02/all.log"
+  },
+  "ltspice": {
+    "cause": "131 original .asc files exist, but every read failed because legacy server Weave symbols.json was absent.",
+    "before_rejects": "/workspace/n2s-cloud/continuation/integration-review/ltspice-before-rejects.json",
+    "repair": "Add reader-only N2S_WEAVE_SYMBOLS path override preserving exact legacy default; optional checksummed installer fetches only original pinned table and README license statement into external cloud prefix. Cloud env selects installed table while preserving explicit override. No baseline CLI path/execution changed.",
+    "source_pin": "senolgulgonul/weave31532c9f510fa233bf8937c2c53a06c61c074c32, already recorded by repository README.md:364",
+    "source_lock": "/workspace/Netlist2Schematic/scripts/cloud/weave-sources.lock.json",
+    "preinstall_source_receipt": "/workspace/n2s-cloud/continuation/integration-review/weave-source/SOURCE_LOCK.json",
+    "installed_receipt": "/workspace/n2s-cloud/weave/SOURCES.json",
+    "official_table": {
+      "bytes": 924080,
+      "sha256": "c20726c06aac4f323c782de15ecb74cd0ecbfe477241f3ccb9a004c54e413dbb",
+      "git_blob": "8c46b221fdee530c28030ea66f7b7f4b093640ba"
+    },
+    "license": "Pinned upstream README states MIT for Weave own code; no separate LICENSE file exists at that revision. Original README retained unchanged with hashes.",
+    "original_real_benchmark_assertions": [
+      {
+        "ref": "09d4ca21",
+        "real_benchmark_test_function_unchanged": true
+      },
+      {
+        "ref": "65009295",
+        "real_benchmark_test_function_unchanged": true
+      }
+    ],
+    "hermetic_additional_test": "Separate synthetic local pin geometry exercises actual reader/loader, unique opaque IDs, L values, K preservation, ordered ports, malformed input rejection and manifest accounting. It does not replace or skip the original real-data test.",
+    "actual131_report": "/workspace/n2s-cloud/continuation/integration-review/ltspice-restored/REPORT.json",
+    "actual131_summary": {
+      "source_files": 131,
+      "returned_items": 131,
+      "read_rejects": 0,
+      "coupling_flagged_items": 6,
+      "complete_ledgers": 68,
+      "incomplete_ledgers": 63,
+      "source_sha_before_after_unchanged": 131
+    },
+    "claim_limit": "Returned items/manifest success is not strict source completeness, actual saved/native acceptance or numerical PDK evidence. All63 incomplete ledgers remain explicit."
+  },
+  "pdk_test": {
+    "cause": "Test implicitly used current default parser while expecting legacy untyped-X conversion. Both immutable parents default parser already register npn13G2/rppd with all physical terminals, so convert_devices correctly returns0.",
+    "parent_replay": "/workspace/n2s-cloud/continuation/integration-review/parent-parser-proof/RESULT.json",
+    "parent_profile_results": "Both09d4ca21 and65009295: default0 conversions with4/3 physical pins; explicitr2 converts2 preserving extras as n2s_s/n2s_b; explicitr3 converts0 retaining4/3 physical pins.",
+    "repair": "Make legacy fixture explicit profile=r2 without removing original conversion assertions; add missing resistor-extra assertion and an explicitr3 no-op preservation guard for physical substrate/body/model/attributes.",
+    "pdk_runtime_changed": false,
+    "pdk_runtime_sha256": "82b7e20ea3d5bedab0b66638f60e0bf0753d8f4687c104b129e24d7d70ee850b",
+    "no_primitive_rules_models_or_numeric_values_changed": true
+  },
+  "validation": {
+    "result": "57 passed,3 existing skips,0 failures in109.48s",
+    "suites": [
+      "tests/round3/test_DATA_conditions.py",
+      "tests/round3/test_DATA_pdk_nsx.py",
+      "tests/round7/test_nsx_input_contract.py"
+    ],
+    "xml": "/workspace/n2s-cloud/continuation/integration-review/data-repair-after.xml",
+    "log": "/workspace/n2s-cloud/continuation/integration-review/data-repair-after.log",
+    "existing_skips": [
+      {
+        "test": "tests.round3.test_DATA_pdk_nsx::test_rule_pin_orders_match_the_pinned_pdk_symbols",
+        "reason": "pinned PDK libraries only on pw-server"
+      },
+      {
+        "test": "tests.round3.test_DATA_pdk_nsx::test_nsx_dev_opens_only_p0_cells_and_ingests_through_the_converter",
+        "reason": "NSX-dev netlists only on pw-server"
+      },
+      {
+        "test": "tests.round3.test_DATA_pdk_nsx::test_nsx_dev_reference_acceptance_on_a_p0_cell",
+        "reason": "NSX-dev drawings only on pw-server"
+      }
+    ],
+    "additional_checks": "Original installed2 files byte/SHA256/Gitblob verified; installer Python syntax and cloud env Bash syntax passed.",
+    "full_suite_status": "Root owns still-running full unified checkpoint and final focused closure; no all-suite-green claim from this task."
+  },
+  "source_freeze_sha256": {
+    "src/n2s/baselines/weave.py": "f6701b8046e3768c247edabb686156892b9c07f7749af5ff9ea7d0b6be8a69da",
+    "tests/round3/test_DATA_conditions.py": "f302fad4fa43ee1942d206e64950d2ada31883c5d1970de264db8e0ed0ce0514",
+    "tests/round3/test_DATA_pdk_nsx.py": "9b5866a16dbe0aaebf8648a04ed591579ecddd816a483ea7bec171a2ec22c143",
+    "scripts/cloud/env.sh": "1e6e701f4a4c6f631b9bf79ca19e134e9829dc2f1a75be6af49199025a2f413c",
+    "scripts/cloud/install-weave-pin-table.py": "3742d3c90c1213192c077809a06435d948c45d78b9b6a4b68aa71113d26c99fa",
+    "scripts/cloud/weave-sources.lock.json": "e634cb8d566598005ccc295f174b8a76e0b6ddd7fd8cbde4d02d905f5ec4b8dc",
+    "docs/cloud-environment.md": "779dfc1e176789ec68ae5b35895c5a8df1cba7f33164ff77bb3a785aeb4bb20a"
+  },
+  "frozen_scope": "These7 source/test/setup/doc files now stable for root review/replay. No index edits, Git commits/pushes, raw source edits or frozen result mutations.",
+  "status": "Both reproduced causes repaired; bounded validation passed. Fresh independent review of these edits and root integration acceptance remain separate."
+}

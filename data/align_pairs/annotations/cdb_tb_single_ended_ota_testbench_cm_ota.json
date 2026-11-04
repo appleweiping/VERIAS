@@ -1,0 +1,592 @@
+{
+ "circuit": "cdb_tb_single_ended_ota_testbench_cm_ota",
+ "image": "data/raw/align_reference_schematics/images_cdb/ceiling_cm_ota_testbench.png",
+ "image_px": [
+  604,
+  573
+ ],
+ "coordinate_convention": "pixels, origin top-left, y grows downward",
+ "devices": [
+  {
+   "drawn_name": "m5",
+   "netlist_name": "m5",
+   "netlist_kind": "pmos",
+   "glyph": "mos_transistor",
+   "absorbed_into": null,
+   "center": [
+    80,
+    104
+   ],
+   "bbox": [
+    64,
+    77,
+    95,
+    125
+   ],
+   "gate_side": "right",
+   "source_toward": "up",
+   "label_side": "left"
+  },
+  {
+   "drawn_name": "m4",
+   "netlist_name": "m4",
+   "netlist_kind": "pmos",
+   "glyph": "mos_transistor",
+   "absorbed_into": null,
+   "center": [
+    236,
+    104
+   ],
+   "bbox": [
+    220,
+    77,
+    251,
+    125
+   ],
+   "gate_side": "left",
+   "source_toward": "up",
+   "label_side": "right"
+  },
+  {
+   "drawn_name": "m8",
+   "netlist_name": "m8",
+   "netlist_kind": "pmos",
+   "glyph": "mos_transistor",
+   "absorbed_into": null,
+   "center": [
+    356,
+    100
+   ],
+   "bbox": [
+    340,
+    74,
+    371,
+    121
+   ],
+   "gate_side": "right",
+   "source_toward": "up",
+   "label_side": "left"
+  },
+  {
+   "drawn_name": "m7",
+   "netlist_name": "m7",
+   "netlist_kind": "pmos",
+   "glyph": "mos_transistor",
+   "absorbed_into": null,
+   "center": [
+    480,
+    100
+   ],
+   "bbox": [
+    464,
+    74,
+    495,
+    121
+   ],
+   "gate_side": "left",
+   "source_toward": "up",
+   "label_side": "right"
+  },
+  {
+   "drawn_name": "m0",
+   "netlist_name": "m0",
+   "netlist_kind": "nmos",
+   "glyph": "mos_transistor",
+   "absorbed_into": null,
+   "center": [
+    236,
+    220
+   ],
+   "bbox": [
+    220,
+    199,
+    251,
+    247
+   ],
+   "gate_side": "left",
+   "source_toward": "down",
+   "label_side": "right"
+  },
+  {
+   "drawn_name": "m1",
+   "netlist_name": "m1",
+   "netlist_kind": "nmos",
+   "glyph": "mos_transistor",
+   "absorbed_into": null,
+   "center": [
+    356,
+    220
+   ],
+   "bbox": [
+    340,
+    199,
+    371,
+    247
+   ],
+   "gate_side": "right",
+   "source_toward": "down",
+   "label_side": "left"
+  },
+  {
+   "drawn_name": "m3",
+   "netlist_name": "m3",
+   "netlist_kind": "nmos",
+   "glyph": "mos_transistor",
+   "absorbed_into": null,
+   "center": [
+    152,
+    340
+   ],
+   "bbox": [
+    136,
+    319,
+    167,
+    367
+   ],
+   "gate_side": "right",
+   "source_toward": "down",
+   "label_side": "left"
+  },
+  {
+   "drawn_name": "m2",
+   "netlist_name": "m2",
+   "netlist_kind": "nmos",
+   "glyph": "mos_transistor",
+   "absorbed_into": null,
+   "center": [
+    278,
+    340
+   ],
+   "bbox": [
+    262,
+    319,
+    293,
+    367
+   ],
+   "gate_side": "left",
+   "source_toward": "down",
+   "label_side": "right"
+  },
+  {
+   "drawn_name": "m10",
+   "netlist_name": "m10",
+   "netlist_kind": "nmos",
+   "glyph": "mos_transistor",
+   "absorbed_into": null,
+   "center": [
+    80,
+    457
+   ],
+   "bbox": [
+    64,
+    436,
+    95,
+    483
+   ],
+   "gate_side": "right",
+   "source_toward": "down",
+   "label_side": "left"
+  },
+  {
+   "drawn_name": "m6",
+   "netlist_name": "m6",
+   "netlist_kind": "nmos",
+   "glyph": "mos_transistor",
+   "absorbed_into": null,
+   "center": [
+    480,
+    457
+   ],
+   "bbox": [
+    464,
+    436,
+    495,
+    483
+   ],
+   "gate_side": "left",
+   "source_toward": "down",
+   "label_side": "right"
+  }
+ ],
+ "abstract_symbols": [],
+ "external_elements": [],
+ "ports": [
+  {
+   "net": "vn",
+   "side": "interior",
+   "anchor": [
+    172,
+    220
+   ],
+   "drawn_as": "pin_stub"
+  },
+  {
+   "net": "vp",
+   "side": "interior",
+   "anchor": [
+    419,
+    220
+   ],
+   "drawn_as": "pin_stub"
+  },
+  {
+   "net": "ibias",
+   "side": "interior",
+   "anchor": [
+    137,
+    279
+   ],
+   "drawn_as": "pin_stub"
+  },
+  {
+   "net": "vout",
+   "side": "right",
+   "anchor": [
+    542,
+    268
+   ],
+   "drawn_as": "pin_stub"
+  },
+  {
+   "net": "vdd",
+   "side": "top",
+   "anchor": [
+    292,
+    24
+   ],
+   "drawn_as": "text_label"
+  },
+  {
+   "net": "vss",
+   "side": "bottom",
+   "anchor": [
+    287,
+    549
+   ],
+   "drawn_as": "text_label"
+  }
+ ],
+ "rails": [
+  {
+   "net": "vdd",
+   "drawn_as": "tee_symbol",
+   "positions": [
+    [
+     292,
+     24
+    ]
+   ],
+   "summary": "top"
+  },
+  {
+   "net": "vdd",
+   "drawn_as": "rail_line",
+   "positions": [
+    [
+     40,
+     40
+    ],
+    [
+     519,
+     40
+    ]
+   ],
+   "summary": "top"
+  },
+  {
+   "net": "vss",
+   "drawn_as": "ground_symbol",
+   "positions": [
+    [
+     215,
+     428
+    ],
+    [
+     287,
+     549
+    ]
+   ],
+   "summary": "distributed"
+  },
+  {
+   "net": "vss",
+   "drawn_as": "rail_line",
+   "positions": [
+    [
+     136,
+     400
+    ],
+    [
+     293,
+     400
+    ],
+    [
+     64,
+     520
+    ],
+    [
+     495,
+     520
+    ]
+   ],
+   "summary": "distributed"
+  }
+ ],
+ "net_presentation": [
+  {
+   "net": "vdd",
+   "style": "wire_and_label",
+   "note": "One continuous rail y~40 (x 40..519) fed by a single 'Vdd' tee at top centre (bar y~24, x 269..316; stem x~292). All four PMOS sources drop from it (x 64, 251, 341, 495); the four PMOS bulks are wired to it by separate verticals at x 40 (m5), 275 (m4), 316 (m8), 519 (m7)."
+  },
+  {
+   "net": "vss",
+   "style": "split_wire_and_labels",
+   "note": "Two wire islands joined only by name, each with its own ground symbol labelled 'Vss': (a) bias-mirror bus y~400 (x 136..293) under m3/m2, ground at (215,428); (b) bottom bus y~520 (x 64..495) under m10/m6, ground at (287,549). NMOS bulks of m3/m2/m10/m6 loop to their own source leads (outer verticals x 112/317 and x 40/519)."
+  },
+  {
+   "net": "vn",
+   "style": "wire_and_label",
+   "note": "Horizontal stub y~220 (x 176..222) from the m0 gate (left) to an open-circle pin at (172,220), text 'Vn' left of the circle."
+  },
+  {
+   "net": "vp",
+   "style": "wire_and_label",
+   "note": "Horizontal stub y~220 (x 370..413) from the m1 gate (right) to an open-circle pin at (419,220), text 'Vp' right of the circle; mirror image of Vn."
+  },
+  {
+   "net": "ibias",
+   "style": "wire_and_label",
+   "note": "Open-circle pin at (137,279) with 'Ibias' text above; wire down x~137 to the m3 drain (y~319); diode strap y~304 (x 136..209) then down x~209 to the shared gate line y~340 that runs right to the m2 gate."
+  },
+  {
+   "net": "vout",
+   "style": "wire_and_label",
+   "note": "Right column x~495 joins the m7 drain (y~121) and the m6 drain (y~436); tap y~268 (x 494..537) to an open-circle pin at (542,268) labelled 'Vout'."
+  },
+  {
+   "net": "net1",
+   "style": "wire",
+   "note": "Unlabelled. m4/m0 drain vertical x~251 (y 125..199); diode strap from the gate line y~104 via x~179 down to y~151 then right to x~251; the gate line y~104 continues left to the m5 gate."
+  },
+  {
+   "net": "net2",
+   "style": "wire",
+   "note": "Unlabelled. Long left column x~65 from the m5 drain (y~125) down to the m10 drain (y~437); diode strap y~412 (x 64..137) then down x~137 to the bottom gate line y~457, which spans right to the m6 gate."
+  },
+  {
+   "net": "net3",
+   "style": "wire",
+   "note": "Unlabelled. m8/m1 drain vertical x~341 (y 121..199); diode strap from the gate line y~100 via x~413 down to y~148 then left to x~341; the gate line continues right to the m7 gate."
+  },
+  {
+   "net": "net4",
+   "style": "wire",
+   "note": "Unlabelled tail node: bus y~276 (x 250..341) joining the m0/m1 sources (their bulks strap to it via verticals x~275 / x~316), stem x~293 down to the m2 drain (y~320)."
+  }
+ ],
+ "symmetry": [
+  {
+   "axis": "vertical",
+   "coord": 288,
+   "pairs": [
+    [
+     "m0",
+     "m1"
+    ],
+    [
+     "m4",
+     "m8"
+    ],
+    [
+     "m5",
+     "m7"
+    ],
+    [
+     "m10",
+     "m6"
+    ]
+   ],
+   "self_symmetric": [
+    "m2"
+   ],
+   "pair_axis_px": {
+    "m0/m1": 296,
+    "m4/m8": 296,
+    "m5/m7": 280,
+    "m10/m6": 280
+   },
+   "note": "One designer axis. Inner pairs reflect about x~296 and outer pairs about x~280, 16 px apart, which is within the scorer's coaxiality tolerance (~38 px). Vdd tee x~292, tail stem x~293, lower Vss x~287. m2 is only approximately self-symmetric: its drain lead (x~293) is on the tee/tail line, but its body centre is at x~278."
+  },
+  {
+   "axis": "vertical",
+   "coord": 215,
+   "pairs": [
+    [
+     "m3",
+     "m2"
+    ]
+   ],
+   "self_symmetric": [],
+   "note": "Local mirror of the bias pair: S/D columns 137/293, gate plates 167/262 and bulk loops 112/317 all reflect about x~214.5; the upper Vss ground symbol sits on this axis."
+  }
+ ],
+ "rows": [
+  [
+   "m5",
+   "m4",
+   "m8",
+   "m7"
+  ],
+  [
+   "m0",
+   "m1"
+  ],
+  [
+   "m3",
+   "m2"
+  ],
+  [
+   "m10",
+   "m6"
+  ]
+ ],
+ "columns": [
+  [
+   "m5",
+   "m10"
+  ],
+  [
+   "m3"
+  ],
+  [
+   "m4",
+   "m0"
+  ],
+  [
+   "m2"
+  ],
+  [
+   "m8",
+   "m1"
+  ],
+  [
+   "m7",
+   "m6"
+  ]
+ ],
+ "groups": [
+  {
+   "name": "input_pair",
+   "function": "NMOS differential input pair (m0 gate=vn left, m1 gate=vp right), common source net4",
+   "devices": [
+    "m0",
+    "m1"
+   ],
+   "drawn_box": false
+  },
+  {
+   "name": "pmos_mirror_left",
+   "function": "PMOS mirror: m4 diode load on net1 (inner) mirrored outward to m5 (far left) driving net2",
+   "devices": [
+    "m4",
+    "m5"
+   ],
+   "drawn_box": false
+  },
+  {
+   "name": "pmos_mirror_right",
+   "function": "PMOS mirror: m8 diode load on net3 (inner) mirrored outward to m7 (far right) driving vout",
+   "devices": [
+    "m8",
+    "m7"
+   ],
+   "drawn_box": false
+  },
+  {
+   "name": "tail_bias_mirror",
+   "function": "NMOS bias mirror: m3 diode on ibias (left), m2 tail current source for net4 (right, under the tail node)",
+   "devices": [
+    "m3",
+    "m2"
+   ],
+   "drawn_box": false
+  },
+  {
+   "name": "nmos_output_mirror",
+   "function": "NMOS mirror: m10 diode on net2 (bottom left), m6 output sink on vout (bottom right)",
+   "devices": [
+    "m10",
+    "m6"
+   ],
+   "drawn_box": false
+  }
+ ],
+ "signal_flow": {
+  "inputs_side": "interior centre: Vn pin left of the input pair (x~172), Vp pin right of it (x~419), both at y~220; Ibias pin interior left (x~137, y~279)",
+  "outputs_side": "right (Vout pin at x~542, y~268, off the right column x~495)",
+  "direction": "centre-out, then down the left column and across the bottom to the right",
+  "notes": "Four rows: PMOS mirrors on the Vdd rail; input pair; bias/tail mirror left of centre; NMOS output mirror on the bottom Vss bus. Input-pair drain currents go up to diode loads m4/m8 and are mirrored outward to m5 (left) and m7 (right). The left current descends column x~65 to diode m10 and is mirrored across the bottom gate line to m6. m7 and m6 meet on the right column, where Vout is tapped. Outer columns x~65/x~495 frame the core."
+ },
+ "topology_differences": [
+  "Drawing vs own netlist (ceiling_cm_ota_testbench.sp, subckt DUT): no differences. All 10 devices (m0..m8, m10; no m9) and all D/G/S/B terminals match: PMOS bulks to vdd, m0/m1 bulks to net4, m2/m3/m6/m10 bulks to vss.",
+  "Despite the 'testbench' filename only the DUT is drawn; no sources, loads or stimulus appear (none exist in the .sp either).",
+  "Versus ALIGN current_mirror_ota (informational): ALIGN's outward PMOS mirror outputs are stacked pairs (m20+m20s on vbiasnd, m18+m18s on voutp), where this drawing has single devices m5 and m7. ALIGN's input-pair bulks go to vss, here to net4. ALIGN exposes the NMOS-mirror diode node (vbiasnd) as a port, while net2 is internal here. Port names differ (vinn/vinp/voutp/id vs vn/vp/vout/ibias)."
+ ],
+ "confidence_notes": [
+  "Purpose: a second, independent designer drawing of the current-mirror OTA family. It is used only to estimate human-to-human agreement against the ALIGN current_mirror_ota reference, via map_to_align.",
+  "Coordinates re-measured by the adjudicator from dark-pixel runs on the native 604x573 image (+/-1 px). Device centre: x is the midpoint between the S/D stub column and the gate plate, y is the midpoint of the channel bar, which coincides with the gate-line row. bbox is the tight glyph extent including the source arrow.",
+  "Gate side was read from which vertical bar carries the S/D stubs (channel) and which is the free plate (gate). Source was read from the arrow lead: the PMOS arrow is on the upper (Vdd) stub, the NMOS arrow on the lower stub. Gate sides are mirrored within every pair.",
+  "Vn, Vp and Ibias are marked interior: their pins sit inside the frame formed by the outer columns, next to the driven gates. If a half is needed: vn left, vp right, ibias left.",
+  "map_to_align by connectivity/function: vn input m0->m17 (vinn), vp input m1->m15 (vinp), diode loads m4->m21 (net16) and m8->m19 (net27), outward mirrors m5->m20 and m7->m18 (the vdd-side device of each ALIGN stack, at the same top-row position; ALIGN m20s and m18s have no counterpart), tail m2->m16, bias diode m3->m14 (id), NMOS-mirror diode m10->m11 (vbiasnd), output sink m6->m10 (voutp). Note the name crossover: own m10 -> ALIGN m11 and own m6 -> ALIGN m10."
+ ],
+ "inter_annotator": {
+  "order_agreement_x": 1.0,
+  "order_agreement_y": 1.0,
+  "mapping_agreement": 1.0,
+  "details": {
+   "n_devices": 10,
+   "pairs_compared_x": 41,
+   "pairs_ignored_x": 4,
+   "tolerance_x_px": 12.08,
+   "pairs_compared_y": 36,
+   "pairs_ignored_y": 9,
+   "tolerance_y_px": 11.46,
+   "ignore_rule": "a pair is ignored when |delta| <= 2% of the image extent on that axis in either annotation; agreement = same sign of the separation in both files",
+   "kendall_tau_b_raw_centres": {
+    "x": 1.0,
+    "y": 1.0
+   },
+   "mapping_rule": "share of drawn devices with the identical netlist_name in both files (10/10); map_to_align also identical (10/10)",
+   "max_center_disagreement_px": 3,
+   "gate_side_agreement": 1.0,
+   "source_toward_agreement": 1.0,
+   "label_side_agreement": 1.0,
+   "rows_identical": true,
+   "columns_identical": true,
+   "mirror_pair_set_f1": 0.889,
+   "port_side_field_agreement": 0.667,
+   "net_presentation_style_agreement": 1.0
+  }
+ },
+ "adjudication": {
+  "agreement_summary": "The two annotators agreed on every substantive item: all 10 netlist names (m0..m8, m10; no m9), device kinds, gate sides, source directions, label sides, rows, columns, groups, net-presentation styles of all 10 nets, no topology differences and no abstract symbols. Their map_to_align is identical (10/10), including the m10->m11 / m6->m10 crossover. The only disagreements were geometric conventions: device-centre y (3 px, channel-bar midpoint vs a bbox that includes the arrow), the Vn/Vp side field (interior vs left/right), how symmetry was represented (three axes vs one axis with m2 self-symmetric), rail_line entries (annotator 1 only) and the Vss anchor y (549 vs 542).",
+  "decisions": [
+   "Netlist and ALIGN mapping kept unanimously. Re-checked against current_mirror_ota.sp: m17 (gate vinn, drain net16 on diode m21) corresponds to m0 (gate vn, drain net1 on diode m4). m20/m20s (gate net16) drive vbiasnd, the diode node of m11, which mirrors to m10 on voutp; correspondingly m5 drives net2, diode m10 mirrors to m6 on vout. m14/m16 on id correspond to m3/m2 on ibias.",
+   "Device centres: annotator 1's channel-bar midpoints were adopted (m5 [80,104], m10 [80,457], m3 [152,340]). Pixel runs confirm them: the m5 channel bar runs x 90-91, y 83..125 with its gate line at y 103-104; the m10 channel runs y 436..478 with its gate line at y 456-457. Annotator 2's +/-3 px y values were bbox midpoints that include the source arrow.",
+   "Device bboxes: annotator 2's tight glyph boxes were adopted because they include the source arrow (m5 arrow top y 77, m8/m7 y 74, m0/m1 arrow bottom y 247, m10/m6 y 483); all values were confirmed by pixel runs.",
+   "Vn/Vp side: 'interior' (annotator 1) was adopted over left/right (annotator 2). The pin circles at x~172 and x~419 lie inside the outer columns x 64/495, next to the driven gates. This matches how both annotators of the ALIGN current_mirror_ota drawing marked vinn/vinp. Anchors agreed within 1 px; the scorer derives sides from anchors anyway.",
+   "Symmetry: one main vertical axis at x~288 carries the four pairs m0/m1, m4/m8, m5/m7 and m10/m6 (per-pair axes 296/280 kept in pair_axis_px), plus a local axis at x~215 for m3/m2. The 16 px offset between inner and outer pairs is within the scorer's coaxiality tolerance, and the frame is one symmetric composition (tee x 292, lower ground x 287), as in the ALIGN reference ground truth. m3/m2 reflect exactly about x 214.5 (S/D 137/293, gate plates 167/262, bulk loops 112/317), so annotator 1's local pair is kept.",
+   "m2 is listed as self_symmetric on the main axis (annotator 2), flagged as approximate. Its drain lead (x 292-293) sits on the Vdd-tee / tail-stem line, which is the same role as the self-symmetric ALIGN m16.",
+   "Rails: annotator 1's rail_line entries were kept. Pixel runs show a continuous Vdd rail at y 40-41 (x 40..519) and Vss buses at y 400-401 (x 136..293) and y 520-521 (x 64..495).",
+   "Vss port anchor: [287,549], the centre of the lower ground triangle (y 541..557, x 272..302), was chosen over [287,542], which is only the triangle's top bar. It now matches the rails entry.",
+   "Minor anchors: ibias [137,279] (circle x 130..143, y 272..~285) and vout [542,268] (tap y 267-268 ends at x 537). Net-presentation wire coordinates were re-measured; every difference was <= 1 px."
+  ],
+  "residual_uncertainty": [
+   "m2 as self_symmetric about the main axis is approximate: its body centre is ~10 px left of x 288, while its drain lies on the tee/tail line. load_reference reads only pairs, so this does not affect scoring.",
+   "The scorer derives port sides from the anchors relative to the device-centre extent. vn gives u~0.23, interior but just above the 0.22 threshold, so a small anchor shift would flip it. vp comes out 'right' and ibias 'left'. The side field here records the human judgement 'interior'.",
+   "The scorer clusters columns with TIE = 0.35 x pitch (126 px), about 44 px. That merges m2 (x 278) with {m4, m0} (x 236; gap 42 px), whereas this annotation lists m2 as its own column. Rows are unaffected.",
+   "Mapping the stacked ALIGN outputs to m20/m18 (vdd-side) rather than m20s/m18s (output-side) is a convention, chosen by row position. Both members of each stack share the same gate net."
+  ]
+ },
+ "provenance": "round-4 ALIGN-Ref annotation data/raw/align_reference_schematics/annotations/ceiling_cm_ota_testbench.json (two annotators + adjudication) of the same image; reused unchanged except circuit/image fields (round 5, review 2)"
+}

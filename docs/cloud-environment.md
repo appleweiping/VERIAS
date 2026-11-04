@@ -109,6 +109,28 @@ python scripts/cloud/install-pdk-symbols.py --verify-only
 python scripts/cloud/verify-eda-packages.py
 ```
 
+## Optional LTspice reader pin table
+
+The LTspice reader uses the original Weave symbol pin table. Raw `.asc` files
+alone do not supply this dependency. Install the repository's documented Weave
+revision without installing or running its baseline CLI:
+
+```bash
+python scripts/cloud/install-weave-pin-table.py
+source scripts/cloud/env.sh
+python scripts/cloud/install-weave-pin-table.py --verify-only
+```
+
+`weave-sources.lock.json` pins upstream commit
+`31532c9f510fa233bf8937c2c53a06c61c074c32`, the unmodified `cli/symbols.json`
+and upstream README, with byte lengths, SHA256 and Git blob hashes. The README
+contains upstream's MIT license statement; there is no separate license file at
+that revision. Files and their source receipt stay under
+`$N2S_CLOUD_PREFIX/weave`. Cloud initialization sets `N2S_WEAVE_SYMBOLS` when
+the installed table exists; an explicit value is preserved. Without that
+override the reader retains its legacy `WEAVE_DIR/symbols.json` path. The
+baseline's CLI path and execution are unchanged.
+
 ## Readiness and task validation
 
 ```bash

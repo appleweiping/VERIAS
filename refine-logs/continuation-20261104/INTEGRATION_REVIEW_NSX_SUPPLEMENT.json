@@ -1,0 +1,115 @@
+{
+  "schema": "n2s.integration-independent-review-supplement.v1",
+  "topic": "Current NSX input contract repairs and authorized locked stage2 comparison",
+  "parent_review": "/workspace/n2s-cloud/continuation/INTEGRATION_REVIEW.json",
+  "reviewer": "/root/integration_reviewer",
+  "assurance": "same-family / provisional",
+  "time_utc": "2026-11-04T14:47:40.636039+00:00",
+  "verdict": "No must-fix defect found in bounded source snapshot; accepted provisionally. Existing CLI guard passes after explicitly recorded local exact-tag reconstruction.",
+  "source_sha256": {
+    "scripts/r7_nsx/make_inputs.py": "aea173c8e21838139aaaeb191d73fef15b12363bcdc319d8e011cb1a774d75e2",
+    "src/n2s/wpi/pdk.py": "82b7e20ea3d5bedab0b66638f60e0bf0753d8f4687c104b129e24d7d70ee850b",
+    "scripts/r7_nsx/netlist_cells.py": "6e3e8e527418dcbce028a7e025e45c9e39ad3d47e9ce518695ae2a62d646fd85",
+    "tests/round7/test_nsx_input_contract.py": "de0d86b23bde5f92354997502c18de4f47c9234dc2a44cd8c59fc8f835c7a004",
+    "tests/round7/test_nsx_stage2_comparison.py": "6e384b4b763ff2926baa7ac338f7d0aed21a1c7faeec57350ffcb8385baa803d",
+    "scripts/r7_nsx/r7common.py": "f3adb2b62b9ce4969fd862a0d4d2d23b41fd4c831ec56e9f8ff53ccc5c46f1bc",
+    "scripts/nsx_tools/netlist.py": "c06744fa1fa438b2a2ecd0a32f638e194dff7faf0ccf86fd34df6560940fc64b"
+  },
+  "primary_artifacts": [
+    "/workspace/n2s-cloud/continuation/nsx-input-current-afterfix-01/REPORT.json",
+    "/workspace/n2s-cloud/continuation/nsx-input-current-afterfix-01/IMPLEMENTATION.md",
+    "/workspace/n2s-cloud/continuation/sample2-source-evidence/SOURCES.json"
+  ],
+  "findings": [],
+  "checked_contracts": [
+    {
+      "area": "Effective parameter roundtrip",
+      "code": "scripts/r7_nsx/make_inputs.py:signature",
+      "assessment": "The only checker change uses existing semantics.effective_params. Only known specialized leaf bindings serialize to their checked values; original params_raw/param_scope remain unchanged. Unresolved/global expressions retain their text contract. Names/kinds/pins/model/ports/directions/rails/globals are still compared. Parser/evaluator/writer were not changed by this patch.",
+      "negative_evidence": "Nested hierarchy regression changes a serialized bound length and is rejected. Independent actual two-input replay also changes one L in each saved input and sees one length mismatch."
+    },
+    {
+      "area": "Exact native resistor schema",
+      "code": "src/n2s/wpi/pdk.py:_NATIVE_R_MODELS / to_primitive_spice",
+      "assessment": "Only sky130_fd_pr__res_generic_{l1,m1,m2,m3,m4,m5} receive a kind-only .model r declaration and the existing registry must agree on res. All six are explicitly native r models in official ce7e41ed... models/sky130_fd_pr__model__r+c.model.spice136..141. Original native R lines and two endpoints, model, raw W/L/m remain intact. No body terminal, numeric coefficient, value or unit conversion is invented. Existing .model/.param names retain their prior interpretation, and irrelevant control-block declarations do not suppress circuit type evidence.",
+      "official_sources": "All4 files in sample2-source-evidence/SOURCES.json independently match recorded hashes.",
+      "negative_evidence": "Existing coefficient/parameter/numeric R regressions, incompatible element/kind and registry disagreement pass. Four independently replayed nonallowlisted names (imaginary, nd, l10, rhigh) remain strict-parser rejected. The officially existing nd family is deliberately outside this six-model admission."
+    },
+    {
+      "area": "Authorized locked stage2 receipt selection",
+      "code": "scripts/r7_nsx/netlist_cells.py:locked_records",
+      "assessment": "Select by exact requested IDs across actual locked pools, not dev pool alone. Conflicting duplicate records raise. Missing IDs stay absent and cannot obtain another cell hash. Comparison still requires actual same-mode SHA match or separately labeled path-only match. require_p0 runs before directory writes/netlisting and is unchanged from Claude65009295, as is the locked scripts/nsx_tools/netlist.py.",
+      "actual_manifest": "The actual second sample is49 IDs and all49 locked receipts are candidate pool, independently selected exactly. This repairs the previous missing-reference false differences without admitting extra IDs."
+    }
+  ],
+  "independent_focused_tests": {
+    "result": "28 passed in1.50s; no skips",
+    "xml": "/workspace/n2s-cloud/continuation/integration-review/nsx-focused.xml",
+    "log": "/workspace/n2s-cloud/continuation/integration-review/nsx-focused.log",
+    "scope": "New input-contract+locked-comparison suites, three existing C-raw/passive regressions and round3 integrated frontend."
+  },
+  "independent_authorized_readback": {
+    "review_mode": "Read-only manual replay of two IDs explicitly assigned by parent; not CLI/sample-gate acceptance and no frozen output mutation.",
+    "cases": [
+      {
+        "id": "c_d5e0a1a2fd7b",
+        "devices": 57,
+        "ingest_ok": true,
+        "roundtrip_issues": [],
+        "deck_matches_owner_bytes": true,
+        "deck_sha256": "a0d9d0903ad99010196ab38ba49037282e874cf909bbefe8f8fd86df385cbd87",
+        "changed_l_issues": [
+          "xM4/M2__.l: 0.0000100 vs (0.0000100)*2"
+        ],
+        "type_declarations": {}
+      },
+      {
+        "id": "c_28ebba625211",
+        "devices": 22,
+        "ingest_ok": true,
+        "roundtrip_issues": [],
+        "deck_matches_owner_bytes": true,
+        "deck_sha256": "a774d77a26bf7f762d5927c7331b9e87b47119be30a7f5cba171fa4d5bb850ac",
+        "changed_l_issues": [
+          "M2.l: 5.0 vs (5.0)*2"
+        ],
+        "type_declarations": {
+          "sky130_fd_pr__res_generic_l1": "structural_kind_only"
+        }
+      }
+    ],
+    "locked_sample": {
+      "sample_ids": 49,
+      "selected": 49,
+      "pool_counts": {
+        "candidate": 49
+      }
+    },
+    "unknown_native_models_remain_rejected": [
+      "sky130_fd_pr__res_generic_imaginary",
+      "sky130_fd_pr__res_generic_nd",
+      "sky130_fd_pr__res_generic_l10",
+      "rhigh"
+    ],
+    "numerical_scope": "No simulation performed. Kind-only cards contain no coefficients and do not supply physical model closure."
+  },
+  "preservation_checks": {
+    "frozen_framework_head": "c5f16e717589a442f25e8db7b54a2301d68be798",
+    "frozen_three_affected_framework_files_clean": true,
+    "both_original_simulation_source_hashes_match_receipts": true,
+    "57_device_frozen_input_still_byte_identical": true,
+    "22_device_frozen_input_still_absent": true,
+    "reviewer_writes": "Only fresh external review artifacts; no repository code/index/Git mutation and no frozen clone or frozen result writes."
+  },
+  "operational_prerequisite": {
+    "observation": "Current checkout r7-generality-freeze-2 tag is absent. N2S_R7_SAMPLE=r7_sample2.json was correctly rejected by the unchanged sample_manifest guard before any input handling.",
+    "disposition": "Initial refusal was a correctly enforced prerequisite, not a guard defect. Parent fetched published tags, found no published round7 freeze tags, and explicitly reconstructed this local tag at c5f16e71 with provenance. Guard was not weakened; no new blind draw or historical tag-publication/completed-run claim.",
+    "status": "closed by root local tag reconstruction; independently verified existing guard accepts exact original49 and rejects unknown ID",
+    "closure_receipt": "/workspace/n2s-cloud/continuation/integration-review/nsx-tag-guard-closure.json"
+  },
+  "numerical_boundary": "Kind-only cards are structural schema declarations, not the numerical SKY130 model/parameter closure. Neither source repair, focused tests nor two-input preparation performs numerical validation or upgrades historical generic results. Full saved/native/campaign acceptance is separate.",
+  "limitations": [
+    "Same-family GPT semantic review remains provisional under ARIS f76ec8d6b77792e2242cca049e08d0cbb7d54e19.",
+    "Full integration regression remains parent-owned; no universal defect-free claim."
+  ]
+}

@@ -1,0 +1,28 @@
+v {xschem version=3.4.5 file_version=1.2
+}
+G {}
+K {type=subcircuit
+format="@name @pinlist @symname"
+template="name=x1"
+}
+V {}
+S {}
+E {}
+L 4 80 0 100 0 {}
+L 4 -90 0 -70 0 {}
+L 4 -70 -30 -70 30 {}
+L 4 80 -30 80 30 {}
+L 4 -70 -30 80 -30 {}
+L 4 -70 30 80 30 {}
+L 7 0 -50 0 -30 {}
+L 7 0 30 0 50 {}
+B 5 -2.5 -52.5 2.5 -47.5 {name=avdd dir=inout}
+B 5 97.5 -2.5 102.5 2.5 {name=vbreg dir=out}
+B 5 -92.5 -2.5 -87.5 2.5 {name=xin dir=in}
+B 5 -2.5 47.5 2.5 52.5 {name=avss dir=inout}
+T {@symname} -36.5 -6 0 0 0.3 0.3 {}
+T {@name} 45 -42 0 0 0.2 0.2 {}
+T {avdd} 15 -24 0 1 0.2 0.2 {}
+T {vbreg} 75 -4 0 1 0.2 0.2 {}
+T {xin} -65 -4 0 0 0.2 0.2 {}
+T {avss} 15 16 0 1 0.2 0.2 {}

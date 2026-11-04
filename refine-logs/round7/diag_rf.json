@@ -1,0 +1,286 @@
+{
+ "cluster": "RF family: Gilbert mixer (cdb_rf_mixer), injection-locked LC oscillator (cdb_rf_oscillator), noise-cancelling LNA (cdb_rf_lna), Q-enhanced LC band-pass filter (cdb_rf_bandpass_filter). All four official figures are textbook concept drawings (the mixer draws 12 of 39 devices, the LNA 10 of 30, the oscillator 12 of 18, the BPF all 8). They share conventions the framework has no rule for. (1) Each device sits on the half of the differential node its channel connects to. (2) Parallel pairs on the same output-node pair form one row. (3) An LC tank is a ladder of horizontal rungs centred on the axis, with the centre-tapped inductor on top. (4) A Gilbert quad is two local pairs inside one main RF axis. (5) Supply-to-drain load chains are straight columns above the transistor. (6) Gate nets that cross the halves are drawn by labels. (7) Gate coupling and bias networks sit at the gate they drive. The current deliverables fail mainly because these structures are not in the search space (one axis group with the RF tails pulled onto it, too few rows, self-symmetric devices never pulled onto the axis, no flow orientation for chains of passives). The objective (DCO) then picks among equally wrong candidates by one or two crossings or bends. That is why the bodysource glyph trial flips the LNA (0.49 -> 0.36: candidate #20 even puts xm13 above its own load xl8) and the oscillator (0.37 -> 0.31: candidate #10 stacks the varactors in one column and still groups the injection devices by instance). Do not judge bodysource on these pairs before the structural rules are in.\n\nMethod: every saved candidate of /tmp/claude-0/runs/r6c and /tmp/claude-0/r7/run_bs was rescored against the annotations. Netlist-only recognizers were run over all 55 inputs (context analysis only, no solver). Synthetic rule-conformant layouts (the delivered coordinates with only the rule-controlled devices moved) were scored with n2s.designer_fidelity. The no-pin versions of the current drawings reproduce the delivered DFs (0.63, 0.37, 0.49, 0.36 vs 0.34), which validates the estimates. Scripts are in /tmp/claude-0/-home-user-Netlist2Schematic/33b47d42-fd19-51bb-8d8a-d5cfc59503c7/scratchpad/: score_cands.py, synth.py, survey.py / survey.json, sidecheck.py, rowcheck.py, rowcheck2.py, quadcheck.py, chaincheck.py, labelcheck.py, ctxdump.py, bpins.py.",
+ "pairs": [
+  {
+   "id": "cdb_rf_mixer",
+   "df": 0.34,
+   "attainable": "Partly. Attainable: the 12-device core arrangement, i.e. loads row xm23,xi17|xi33,xm24 with PMOS outermost; one quad row xm7,xm11|xm12,xm13 with two local axes inside the main RF axis; RF row xc7,xm34|xm35 with xc7 on xm34's gate line; xi29 centred under the RF gates; the LO nets by labels; outputs near the top centre. A synthetic layout with these features scores about 0.80-0.88. Not attainable: the RF- coupling cap and VRF- pin (not in mixer.sp, only C6 of MIXER_TB.scs); xi29 drawn as two resistor halves with two VBIAS2 stubs; VIF taken straight off ifm/ifp (our ports sit behind xr0/xr2); omitting the 27 other devices (bias generator xm38/xm39/xm16, decaps xm44<1..8>, dummies xm43/xm29/xr1<1..4>/xr5<1..4>, LO networks xc14/xc15/xi12/xi21, xr0/xr2), which must still be drawn in an auxiliary region.",
+   "differences": [
+    {
+     "what": "Switching quad and RF pair arrangement (the first thing a reviewer sees)",
+     "official": "Quad in ONE row at y=245.5: xm7(122), xm11(225.5) | xm12(300), xm13(403.5). Each source-coupled pair is a local mirror pair (axes 174 and 352), and the two pairs mirror each other about the main RF axis 262.5. RF pair in the row below: xm34(161.5) under the net039 pair, xm35(363.75) under the net051 pair.",
+     "ours": "Quad as a 2x2 block: xm11(500,280)/xm7(940,280) above xm12(500,450)/xm13(940,450), both pairs on ONE axis x=720. The RF transistors are stacked in that axis column, xm34 at (700,450) between xm12 and xm13 and xm35 at (700,620) in the dummy row. tau_x_inv 0.09, ari_col 0.01, pair_recall 3/7.",
+     "cause_in_code": "Search family. I6 structures put (xm11,xm7), (xm12,xm13) and (xm23,xm24) in one axis group, because they share ifm/ifp, with the tails xm34 and xm35 as that group's selfs (ctx.selfs {0:[xm34,xm35]}). probe/m3/place.py _build lines 290-294 pull both tails onto the one axis A, and both hard pairs must use A, so the pairs stack or nest. The RF-half swap (net039<->net051, tailp<->tailm) is never found. src/n2s/mirror_pairs.detect seeds only from port-name pairs: lop/lom have role 'other' (line 45) and rfp has no partner, so the only seed is outp/outm. Propagation then stops at the quad because xm7 maps to xm11 or xm13 with equal evidence (line 133: ambiguous, never guessed). All 24 candidates in candidates.json have this structure (best DF 0.39, #17/#20). No candidate came closer, and the model has no way to express two local axes inside one main axis.",
+     "severity": "large"
+    },
+    {
+     "what": "Load row",
+     "official": "xm23(148), xi17(225) | xi33(302.5), xm24(373): PMOS outermost with gates facing out on open pbias stubs, resistor cells inner, mirror images.",
+     "ours": "xm24(540,110), xi17(720,110), xm23(900,110), with xi33 at (1120,110) beyond xm23 and dummy xm29 at (100,110) in the same row. The resistor cells are not mirrored and xi17 (ifm) sits between the PMOS of both halves.",
+     "cause_in_code": "detect() does find (xi17,xi33). But add_to_context (src/n2s/mirror_pairs.py:211) drops every pair with a subckt member. That exclusion was meant for logic-gate glyphs; MIXER_LOAD_RES_HBW is a 2-pin resistor cell, so it is never mirrored.",
+     "severity": "medium"
+    },
+    {
+     "what": "RF input coupling cap xc7 and RF gate-bias cell xi29",
+     "official": "xc7(91,324.5) directly left of xm34's gate on the RF row, fed by the VRF+ stub. xi29 hangs below the two RF gate nodes; its centroid (263,354) is on the main axis.",
+     "ours": "xc7 at (120,960) and xi29 at (120,1130), both far down-left in the bias region, about 600-700 units from xm34 (700,450). tailp and tailm run as long wires.",
+     "cause_in_code": "Stage assignment. The I6 stage analysis (probe/m3/_vendor proto_I6 stage_hierarchy -> common_I6r.refine_blocks -> hierarchy.build_hierarchy line 64) puts xc7 and xi29 in the 'bias' stage S2 with the bias generator, because xi29 touches mixer_tail_iin. rule_intent then adds 'S2 left_of S1'. Nothing ties a gate's coupling/bias network to the transistor it drives, even though tailp/tailm carry no channel terminal.",
+     "severity": "medium"
+    },
+    {
+     "what": "Dummies and decaps mixed into the core",
+     "official": "Not drawn.",
+     "ours": "Eight dummy resistors xr1<1..4>/xr5<1..4> form a full-width row at y=620 that also holds xm35. xm43 sits at (100,620), xm29 at (100,110) in the load row, xm16 at (1300,790) mid-drawing, and xm44<1..8>+xm38+xm39 form a full-width bottom row.",
+     "cause_in_code": "Each inert device is a singleton stage (S3-S12) in the main band (ZS order). compose aligns rows by flow level, and W_GND (place.py:207) sends each dummy's vss end to the bottom row of its leaf, which is the same global row as xm35. No convention collects devices with no signal terminal into an auxiliary block.",
+     "severity": "medium"
+    },
+    {
+     "what": "Name labels",
+     "official": "LO gate nets by labels (VLO+ at both outer gates, one shared VLO- at the inner gates), VBIAS2 (mixer_tail_iin) by labels, pbias as open stubs. ifm/ifp, net039/net051 and tailp/tailm are wires (crossing diagonals).",
+     "ours": "The only label net is ifm (label_f1 0.0). oscp/oscm/pbias are wires.",
+     "cause_in_code": "rule_intent sets label_nets to clocks only (src/n2s/intent.py:577). The label stage picks nets by crossings, and the DCO charges every unintended label symbol (Lw_sig). Candidate #17 (labels ifm+oscp, DF 0.39) lost to #11 (DCO 21.10 vs 19.45): the extra label symbols (Lw 9 vs 5) cost more than the 2 crossings they save.",
+     "severity": "medium"
+    },
+    {
+     "what": "Ports",
+     "official": "VIF (outm/outp) at the top centre just below the loads; VRF+ at the far left of the RF row; VLO+ at both outer gates, VLO- at the centre; VBIAS2 below the RF gates.",
+     "ours": "outm (245,450) and outp (1135,490) sit behind xr0/xr2 at the row ends. lom and lop are at the top-left via xc14/xc15, rfp at the bottom-left next to xc7, mixer_tail_iin at the bottom right. port_side 0.4.",
+     "cause_in_code": "Ports follow xr0/xr2 and the LO networks, which the official does not draw (a netlist difference). They also follow from the misplaced xc7/xi29 above. The intent asks outm left / outp right only.",
+     "severity": "small"
+    }
+   ]
+  },
+  {
+   "id": "cdb_rf_oscillator",
+   "df": 0.37,
+   "attainable": "Yes for the arrangement. The official draws 12 of 18 devices; the 6 undrawn gate-bias devices (xc2/xr2/xr3 of each injection cell) can sit outside the gate ends. Differences that remain: the cap bank is one kept-cell symbol on the axis instead of two fixed caps, and the substrate/centre-tap pins are visible. A synthetic rule-conformant layout scores DF 1.0 (0.83 without the label rule).",
+   "differences": [
+    {
+     "what": "Injection devices grouped by hierarchy instance instead of by the tank node they drive",
+     "official": "Left half (VOUT+ = outp): xi13/xm3(35.5), xi12/xm0(99.75), xi11/xm0(181.5), all with drain outp. Right half (outm): xi11/xm1, xi13/xm0, xi12/xm3. The xi12 and xi13 instances are each split across both halves.",
+     "ours": "xi12/xm0 (drain outp, at 390,110) and xi12/xm3 (drain outm, at 390,470) both on the left; xi13/xm0 and xi13/xm3 on the right. 12 of 29 node-side relations are violated.",
+     "cause_in_code": "Objective (no rule). The leaf objective in probe/m3/place.py _build has no notion of which half a net belongs to. outp and outm already reach both halves (inductor, cap bank, cross-coupled gates), so their HPWL cannot tell the halves apart. The injection gate nets xi12/net3 and xi13/net3 (each on one xm0 and one xm3) reward keeping each instance together. Both pairs (xi12/xm0,xi13/xm0) and (xi12/xm3,xi13/xm3) are correctly mirrored about one axis, but no rule fixes their relative orientation. None of the 24 candidates groups the devices by drain node.",
+     "severity": "large"
+    },
+    {
+     "what": "Transistors split over two rows",
+     "official": "All six NMOS in one row at y=191.5, sources down to one ground bus. The degeneration resistors xi12/xr4 and xi13/xr4 sit below the inner injection devices (y=240).",
+     "ours": "xi12/xm0 and xi13/xm0 are in the TOP row (y=110) with their resistors in the middle row (y=290). The cross-coupled pair and both xm3 are in the bottom row (y=470). tau_y 0.16, ari_row 0.34.",
+     "cause_in_code": "W_GND (place.py:207, 6 per row) pulls the four ground-sourced transistors to the bottom row, and W_ORDER puts each xm0 above its xr4. With R=3 rows (probe/m3/context.py:128) the degenerated pair goes up a row. Nothing says that mirror pairs on the same drain pair (one stage) share a row.",
+     "severity": "large"
+    },
+    {
+     "what": "Tank not drawn as a ladder of rungs",
+     "official": "Centre-tapped inductor xl0 (215,35.5) at the top centre with its tap up to the supply tee; cap bank xi10 (215,61.5) below it; varactors xc0/xc4 (178.75/253.25, y=106) below that. All centred on the axis between the two vertical tank columns, drawn horizontally.",
+     "ours": "Varactors xc0/xc4 in the top row (700/990, y=110) beside the injection devices. xi10 (700,310) and xl0 (990,290) side by side in the middle row, neither on the axis x=845. All tank elements drawn as upright glyphs.",
+     "cause_in_code": "Search family plus symbols. (a) detect() reports xi11/xl0 as self-symmetric (axis list), but add_to_context never copies axis devices into ctx.selfs (selfs={}). xi10 (pins outm/outp) is not recognised as self-symmetric because subckt pins are not swappable. So nothing pulls either element onto the axis. (b) R=3 (context.py:128: flow levels plus one shared row for all horizontal devices), so the tank elements cannot each take a row. (c) No term puts a tank element above the transistors whose drains it spans, or the supply-tapped inductor on top. (d) src/n2s/realize.py:207-209 always uses the vertical glyph for passives with b/ct pins.",
+     "severity": "large"
+    },
+    {
+     "what": "Injection gate nets",
+     "official": "Open, unlabelled gate stubs facing outward (counted as split/label nets).",
+     "ours": "Wired across the drawing; label_f1 0.0.",
+     "cause_in_code": "Labels are for clocks only (intent.py:577). Candidates #1 (proxy0) and #4 (label), which label xi13/net3 or xi12/net3 (DF 0.48), lost to #0 on Lw_sig (DCO 28.62 / 20.27 vs 16.62).",
+     "severity": "medium"
+    },
+    {
+     "what": "Output ports",
+     "official": "VOUT+ and VOUT- leave the two tank columns horizontally at mid-height, left and right.",
+     "ours": "outp at an interior point next to the cap bank (775,260); outm at the top right (1325,40).",
+     "cause_in_code": "Follows from the missing tank columns. port_side is undefined in DF for this pair (the net-relative rule gives interior), so the score is unaffected.",
+     "severity": "small"
+    }
+   ]
+  },
+  {
+   "id": "cdb_rf_lna",
+   "df": 0.49,
+   "attainable": "Partly. The official draws 10 of 30 devices. Omitted: the source followers xm10/xm12 with xr0/xr1/xr3/xr4/xc5/xc6, the input inductor xl7, and the DC-block caps xc8/xc11. It also uses three abstractions: the 8-resistor chain xr39..xr32 and the 2-resistor chain xr40/xr41 each drawn as one resistor, and xc12||xc9 as one cap. Attainable: two branches side by side, loads (chains as straight columns beside the inductors) above the transistors, both transistors near one row, gate networks beside the gates. A synthetic layout scores about 0.64-0.65. Not attainable: the single-glyph abstractions and dropping the followers.",
+   "differences": [
+    {
+     "what": "CG load chain drawn as a meander",
+     "official": "One resistor (RES_LOAD_P, centre (192,70.5)) parallel to xl8 in the R||L tank directly above xm13.",
+     "ours": "xr39(1590,620) -> xr38(1170,620) -> xr37(960,620) -> xr36(750,620) -> xr35(750,790) -> xr34(750,960) -> xr33(960,960) -> xr32(1170,960) -> outp: a U-shaped snake across the centre around xl7/xc6.",
+     "cause_in_code": "Flow orientation. src/n2s/place.py analyze_devices line 198 makes a passive whose ends have no flow level 'horizontal' (upper/lower None). Levels come only from transistors and rail-touching passives, so xr38..xr32, xl8, xl9 and xr41 get no order. The leaf has no W_ORDER/W_STACK for them, and R stays 3. In addition, mirror_pairs.detect pairs xr32<->xr41 by direct match and xr33<->xr40 by series-mate propagation (lines 150-170): an 8-chain matched against a 2-chain. These bogus soft pairs are 'unmirrored' in every candidate, and their W_SYM terms pull chain members apart.",
+     "severity": "large"
+    },
+    {
+     "what": "Branch stacks and rows",
+     "official": "Two branches side by side, each a vertical stack: R||L tank on top, transistor below. xm13 (188,168) and xm4 (523,167) are in one row.",
+     "ours": "xm13 (1190,790) and xm4 (310,960) are in different rows, and the loads are not above them (xl8 sits beside xm13 in the same row; xl9 above-left of xm4). In the bodysource trial (#20) xm13 even sits above its own load xl8. tau_y 0.72, ari_row 0.27.",
+     "cause_in_code": "Same as above: load elements between non-rail nets carry no flow order, and W_GND pulls xm4 to the bottom row.",
+     "severity": "large"
+    },
+    {
+     "what": "Source-follower buffers placed above the core",
+     "official": "Not drawn.",
+     "ours": "A mirrored block (xm12/xm10, xr4/xr3, xr1/xr0) at the top centre (rows y 110-450), above the whole LNA.",
+     "cause_in_code": "S3 is its own axis group with no relation to S1/S2 (rule_intent relations []). The arrangement and moves put it in the top band, and no convention places output buffers downstream (beside or below). DF does not see it (the devices are not in the official), but a reviewer does.",
+     "severity": "medium"
+    },
+    {
+     "what": "Gate networks",
+     "official": "Each bias resistor lies horizontally on its gate line, left of the transistor: VBIAS (vmain) -> xr10 -> xm13 gate, and vaux -> xr5 -> xm4 gate. The cap bank (xc12||xc9) hangs from the CG gate node to ground; xc43 goes from the CS gate node down to the VIN bus.",
+     "ours": "xr10 (1590,790) beyond xl8 and the caps (1380/1590,960) at the far right, all drawn upright. vmain enters right of xr10, so port_side 1/3.",
+     "cause_in_code": "Gate networks are placed only by HPWL. Passives with substrate pins always get the vertical glyph (realize.py:207-209).",
+     "severity": "medium"
+    },
+    {
+     "what": "Input",
+     "official": "VIN at the bottom centre on the bus that joins the CG source and xc43 (xl7 not drawn).",
+     "ours": "Port 'in' (915,760) and xl7 (960,790) in the middle of the drawing.",
+     "cause_in_code": "xl7 (in -> in_int) is horizontal and placed by HPWL next to xm13.",
+     "severity": "small"
+    }
+   ]
+  },
+  {
+   "id": "cdb_rf_bandpass_filter",
+   "df": 0.63,
+   "attainable": "Yes. The official draws all 8 devices. Differences that remain: the cap-bank glyph (a kept-cell box, not two fixed caps) and the visible substrate/centre-tap pins. A synthetic rule-conformant layout scores DF 1.0.",
+   "differences": [
+    {
+     "what": "Tank elements in one row, with the self-symmetric ones at the ends",
+     "official": "xl4 (127,35) at the top centre with its tap to the supply tee; xi5 (127,60.5) below it on the axis; varactors xc0/xc4 (91.25/164.75, y=105.5) below that; then the transistor row.",
+     "ours": "One row: xi5 (120,130) at the far left with the dig_bpf pins, then xc0 (360), xc4 (600), and xl4 (840) at the far right with the outp port. Transistor row below. The axis is x=480. ari_col -0.14.",
+     "cause_in_code": "Search family. R=2 (context.py:128: the four NMOS give one flow level, and all four horizontal tank elements share the one extra row). detect() reports xl4 on the axis but it is never added to ctx.selfs (selfs={}), and xi5 is not recognised as self-symmetric. There is no rung order (supply-tapped inductor on top) and only the vertical glyph variant. All 24 candidates share this.",
+     "severity": "large"
+    },
+    {
+     "what": "Halves crossed",
+     "official": "Left half = outp: xm2 (12.25, gate out), xm20 (93.75, gate in), xc0. Right half = outm: xm19, xm8, xc4.",
+     "ours": "The delivered #1 has xm8, xm19 (outm) on the left under xc0 (outp): the varactor pair is crossed relative to the transistor halves (8 relations violated).",
+     "cause_in_code": "No node-side term in the leaf. Candidate #0 (DF 0.71) has the cross-coupled pair consistent with the varactors but the input pair crossed; #1 has the reverse. Neither is consistent. #1 won on one crossing (DCO 7.40 vs 8.30, X 3 vs 4), so a DCO term alone would not fix it.",
+     "severity": "medium"
+    },
+    {
+     "what": "Inductor and cap-bank glyphs",
+     "official": "Horizontal coil with the centre tap up; the cap bank as two fixed caps on the axis.",
+     "ours": "Upright coil at the far right; the cap bank as a box with code pins at the far left.",
+     "cause_in_code": "realize.py:207-209 (vertical variant for passives with b/ct pins). The cap bank is a kept cell (abstraction, not attainable as a glyph).",
+     "severity": "small"
+    }
+   ]
+  }
+ ],
+ "rules": [
+  {
+   "name": "R1 halves by channel node (node-side consistency)",
+   "statement": "In a mirror-symmetric drawing a device sits on the half of the differential node its channel connects to: MOS drain or source, or a passive's end, never the gate. Devices that share a half-net lie on the same side of the axis; devices on partner nets lie on opposite sides. In a commutating quad, whose switches have source-coupled tails that differ, the tail decides and the drains cross.",
+   "recognizer": "sigma = mirror_pairs.detect (port-name seeds plus propagation; for a commutating quad, the quad map of R4). Half-nets are non-rail nets with sigma(N) != N. For mirror pairs (a,b) and (c,d) of one axis group: if a and c share a channel half-net N, and b and d share sigma(N), the pairs must agree. Skip drain sharing when a and c are source-coupled to different non-rail tails. Validation: in the 29 annotated official drawings with a vertical axis, 282 of 329 such relations hold. The 47 exceptions are the template-drawn SC filters (horizontal axis), the VGAs (two local axes side by side; our drawings already conform) and the ex DTSA MINV/MRESET relations (ours already conform). Our drawings violate 93 relations, concentrated in BPF (8), oscillator (12), HSC x2 (8 each), cascode CM OTA (8), clocked comparators x2 (6 each), equalisers (6/12).",
+   "pairs_helped": [
+    "cdb_rf_bandpass_filter",
+    "cdb_rf_oscillator",
+    "ex_high_speed_comparator",
+    "ex_high_speed_comparator_charge_flow",
+    "cdb_lfa_cascode_current_mirror_ota",
+    "cdb_lfa_comparator_clocked",
+    "cdb_lfa_comparator_clocked_alt",
+    "cdb_wl_linear_equalizer_2_switches",
+    "cdb_wl_linear_equalizer_4_switches"
+   ],
+   "pairs_at_risk": [
+    "ex_double_tail_sense_amplifier",
+    "cdb_wl_variable_gain_amplifier",
+    "cdb_wl_variable_gain_amplifier_4_level",
+    "ex_switched_capacitor_filter",
+    "cdb_lfa_switched_capacitor_filter",
+    "ex_high_speed_comparator",
+    "ex_high_speed_comparator_charge_flow",
+    "cdb_lfa_cascode_current_mirror_ota",
+    "cdb_lfa_comparator_clocked",
+    "cdb_lfa_comparator_clocked_alt",
+    "cdb_wl_linear_equalizer_2_switches",
+    "cdb_wl_linear_equalizer_4_switches"
+   ],
+   "implementation": "(1) src/n2s/mirror_pairs.add_to_context: keep det['sigma'] on ctx (ctx._sigma) and build ctx._side_agree = [((a,b),(c,d),+1|-1)] per axis group from channel terminals (MOS d/s, passive p/n; skip g; skip commutating drains). (2) probe/m3/place.py: new LeafSpec.sides, filled in leaf_spec (line 483) when cfg.node_side is set. In _build, add one Bool o_p per pair: x[a]<=x[b] OnlyEnforceIf(o_p), x[a]>=x[b] OnlyEnforceIf(o_p.Not()). Per agreement add a Bool t with AddBoolOr([o_p.Not(),o_q,t]) and AddBoolOr([o_p,o_q.Not(),t]) (flip literals for -1), cost W_SYM*t. Already-consistent optima keep cost 0. (3) src/n2s/designer_objective.py: term side_cross, weight 2 like pair_miss, counted from layout centres via intent.sides, so pairswap moves and selection keep it. (4) ProbeConfig.node_side plus runner flag 'nodeside'.",
+   "expected_effect": "BPF 0.63 -> about 0.77 alone (tau_x 0.45->0.61, ari_col -0.14->0.51). Oscillator 0.37 -> about 0.47 alone (tau_x 0.33->0.92). With R2+R3: BPF about 1.0, oscillator about 0.83. Other families: uncrossed halves (fewer crossings); DF change there to be measured in the gate.",
+   "confidence": "high"
+  },
+  {
+   "name": "R2 one stage, one row",
+   "statement": "Same-kind mirror pairs whose drains sit on the same pair of differential nodes are one stage and are drawn in one row. A series element below a source (degeneration resistor, tail) goes below that row instead of lifting the transistor.",
+   "recognizer": "Pairs (a,b) and (c,d) (hard or soft) of one MOS kind with {d(a),d(b)} == {d(c),d(d)}, neither a rail. Validation: 11 of 14 such groups are one row in the official drawings. The 3 exceptions are the two template-drawn SC filters and the ex DTSA MINV/MRESET (official 0.74 pitch apart; ours already one row, so unchanged). It changes our drawings only where they split such a stage: the mixer quad (1.0 pitch), oscillator (2.0), unclocked comparator M6/M7-M10/M8 (1.06), and VGA-4 (4.0). All four are one row officially.",
+   "pairs_helped": [
+    "cdb_rf_oscillator",
+    "cdb_rf_mixer",
+    "cdb_lfa_comparator_not_clocked",
+    "cdb_wl_variable_gain_amplifier_4_level"
+   ],
+   "pairs_at_risk": [
+    "ex_double_tail_sense_amplifier",
+    "ex_switched_capacitor_filter",
+    "cdb_lfa_switched_capacitor_filter",
+    "cdb_lfa_comparator_not_clocked",
+    "cdb_wl_variable_gain_amplifier_4_level"
+   ],
+   "implementation": "probe/m3/place.py: new LeafSpec.rowties ((a,c),...), built in leaf_spec from the leaf's pairs grouped by (kind, frozenset of drains). In _build add dr=|r[a]-r[c]|, cost W_SYM*dr. W_SYM (40) beats W_GND (6 per row), so the oscillator's four ground-sourced transistors stay up with the degenerated pair and xr4 drops below. Optional DCO term stage_row (weight 1). Flag 'stagerow'. The SC filters are delivered by template_sc and are affected only if a leaf candidate overtakes the template.",
+   "expected_effect": "Oscillator alone 0.37 -> about 0.62 (tau_y 0.16->0.82, ari_row 0.34->0.96); with R1 about 0.72. Mixer: part of R4 (quad in one row). Unclocked comparator and VGA-4: ari_row up (to be measured).",
+   "confidence": "high"
+  },
+  {
+   "name": "R3 differential tank ladder (rungs on the axis)",
+   "statement": "An element connected across the two nodes of a differential pair (centre-tapped inductor, capacitor-bank cell, resistor between the outputs) is self-symmetric. It is drawn horizontally, centred on the axis, one rung per row, between the supply and the transistors whose drains are on those nodes. The rung whose centre tap is a supply goes topmost. A mirror pair of two-terminal passives joined at a self-symmetric node (varactors to vtune) is a rung of its own, drawn as a mirrored pair in its own row. Passives with substrate or centre-tap pins use horizontal glyphs when the placement runs them horizontally.",
+   "recognizer": "Using sigma from detect: a non-transistor device whose set of non-rail, non-port nets is sigma-invariant and contains exactly one partner pair {N, sigma(N)} (at most 2 half-net pins). 'Across pair': a mirror pair of two-terminal passives (N,M) / (sigma(N),M) with sigma(M)=M. Fires only on BPF (xl4, xi5; xc0/xc4) and the oscillator (xi11/xl0, xi11/xi10; xc0/xc4) among the 55, plus the mixer's xi29 once R4 provides the RF map. The SC filters' OTA xi0 (4 half-net pins) and the comparator NOR gates I0/I1 (not set-invariant) are excluded. Only the four RF inputs have passives with b/ct pins (checked on all 55), so the glyph change touches only them.",
+   "pairs_helped": [
+    "cdb_rf_bandpass_filter",
+    "cdb_rf_oscillator",
+    "cdb_rf_mixer",
+    "cdb_rf_lna"
+   ],
+   "pairs_at_risk": [],
+   "implementation": "(1) mirror_pairs.add_to_context: append the rungs to ctx.selfs[group of N] (the existing pull W_SYM*|2x-A|, place.py:290-294; today axis devices from detect are dropped). Increase ctx.R by the number of rungs, plus 1 if there is an across pair. R is set at context.py:128 and no leaf is solved before add_to_context. (2) probe/m3/place.py: LeafSpec.rungs ((u, transistors with a drain on u's nets, tapped)). In _build, for each such transistor t add slack s with r[u]+1 <= r[t]+s, cost W_ORDER*s. For a rung whose ct pin is a supply add W_RAIL*r[u]. Across pairs get the same order term. (3) src/n2s/realize.py:207-209 plus symbols: horizontal variants ind_ct_b_h (tap up, substrate down), cap_b_h and res_b_h, used when info.vertical is False. Register them in the verifier's shape table, as port_up/port_down were in round 6. (4) DCO term self_off_axis, weight 1. Flag 'rungs'.",
+   "expected_effect": "BPF alone 0.63 -> about 0.80 (tau_y 0.87->1.0, ari_row 0.62->1.0); with R1 about 1.0. Oscillator with R1+R2 0.72 -> about 0.83 (tau_y 0.82->1.0, ari_col 0.58->1.0). Glyphs: horizontal tank rungs; xc7 (mixer) and xr10/xr5 (LNA gate resistors) become horizontal as in the official drawings (mainly visual).",
+   "confidence": "high"
+  },
+  {
+   "name": "R4 commutating quad = nested symmetry (Gilbert cell)",
+   "statement": "Two source-coupled pairs of one kind whose drains cross-connect to the same two output nodes and whose gates share the same two nets are drawn side by side in one row. Each pair has its own local axis with its tail device on that axis below it. The main axis lies between the pairs and mirrors the same-gate devices across them (one gate net outermost, the other innermost), the two tail devices, the loads, and everything the derived map swaps. The two gate nets are drawn by labels (see R6).",
+   "recognizer": "P1=(a1,b1) and P2=(a2,b2), same MOS kind. s(a1)=s(b1)=t1 and s(a2)=s(b2)=t2, with t1 != t2 and neither a rail. {d(a1),d(b1)} == {d(a2),d(b2)} and {g(a1),g(b1)} == {g(a2),g(b2)}, and the same-gate device of P2 has the other drain. Checked on all 55 inputs: fires only on cdb_rf_mixer (xm7/xm11 on net039, xm13/xm12 on net051). The unclocked comparator's pairs fail the same-kind and cross-drain tests.",
+   "pairs_helped": [
+    "cdb_rf_mixer"
+   ],
+   "pairs_at_risk": [],
+   "implementation": "(1) src/n2s/mirror_pairs: add quads(c, rails) and a seeded detect variant. Seed sigma with t1<->t2, N<->N', the gate nets fixed, and a1 <-> the same-gate device of P2, then propagate as detect does. This yields main pairs (xm7,xm13), (xm11,xm12), (xm34,xm35), (xm23,xm24), (xi17,xi33), (xr0,xr2); set-invariant devices (xi29, xc14/xi21, xc15/xi12) become main selfs; the unmatched xc7 keeps its side. (2) add_to_context: replace the single group with G1={P1, self xm34}, G2={P2, self xm35} and G0 = main pairs (soft, so the constructive witness of the hard local pairs stays valid) plus selfs. The leaf model already accepts a device in pairs of several groups, since axes are independent variables. Allow 2-pin passive-only kept cells (xi17/xi33) as pairs (today mirror_pairs.py:211 drops every subckt pair); keep excluding gate glyphs. (3) rule_intent: add the main pairs to intent.pairs and the two quad gate nets to label_nets. (4) src/n2s/designer_objective.py:136: axis_excess must not count two local axes that mirror each other about the group's main axis (A1+A2 ~ 2*A0). Otherwise the official arrangement costs +4. Combine with R2 (quad in one row). Flag 'quad'.",
+   "expected_effect": "Mixer 0.34 -> about 0.66 with R2 (tau_x 0.09->0.79, ari_row 0.56->0.91, ari_col 0.01->0.50, pair_recall 0.43->1.0). With R7 (xc7/xi29 at the gates) about 0.71; with R6 labels about 0.80; with outputs at the top centre up to about 0.88.",
+   "confidence": "medium"
+  },
+  {
+   "name": "R5 supply-to-node passive chains are one straight column",
+   "statement": "A chain of two-terminal passives joined through private nodes (each internal node touched only by the two chain members and not a port), running from a rail to a signal node, is one load. Its members follow the current flow (rail end at the rail side) and are stacked in one straight column above the transistor terminal they load. Chains of different length are never mirror partners member by member.",
+   "recognizer": "Chains through private non-port nodes with exactly one rail end; b/ct pins are ignored. Checked on all 55: fires only on cdb_rf_lna (xr39..xr32 vdd->outp, xc8+xl8 vdd->outp, xr40+xr41 vdd->outn, xc11+xl9 vdd->outn). The only other chain (c0+r0 in the 2-stage OTA testbench) has no rail end.",
+   "pairs_helped": [
+    "cdb_rf_lna"
+   ],
+   "pairs_at_risk": [],
+   "implementation": "probe/m3/context.build_ctx behind a flag, or src/n2s/place.analyze_devices: add each chain's edges (rail -> ... -> end node) to the oriented set before _net_levels. The members then become vertical with upper/lower along the chain, outp/outn get levels below the chains, and ctx.R is recomputed (LNA 3 -> about 11). The existing W_STACK term (exactly one device above and one below each private node, place.py:211-215) stacks each chain in one column, and W_ORDER keeps it above xm13/xm4. In mirror_pairs.detect, refuse direct pairs and series-mate propagation (lines 150-170) between members of chains whose lengths or signature sequences differ; this removes xr32<->xr41 and xr33<->xr40. The round-7 flowmiss term (intent.stacks) then covers the chains in the DCO. Flag 'chains'.",
+   "expected_effect": "LNA 0.49 -> about 0.64 (tau_y 0.72->0.93, ari_row 0.27->0.69, port_side 0.33->0.67). It also prevents the flow inversion of the bodysource trial (#20: xm13 drawn above its own load xl8).",
+   "confidence": "medium"
+  },
+  {
+   "name": "R6 cross-half gate nets are drawn by labels",
+   "statement": "A gate net that no transistor channel drives, driving exactly two transistors that are not mirror partners of each other, where each belongs to a mirror pair and their drains are the two nodes of one differential pair (an LO phase of a commutating quad, an injection gate split across the tank halves), is drawn by name labels at the gates.",
+   "recognizer": "As stated, from the netlist plus detect's sigma and the context pairs. Checked on all 55: fires only on cdb_rf_mixer (oscp, oscm) and cdb_rf_oscillator (xi12/net3, xi13/net3). These are exactly the nets the official drawings show as labels or open stubs.",
+   "pairs_helped": [
+    "cdb_rf_oscillator",
+    "cdb_rf_mixer"
+   ],
+   "pairs_at_risk": [],
+   "implementation": "src/n2s/intent.rule_intent (r5): add these nets to it.label_nets (today clocks only, intent.py:577). compile_intent then seeds them on the intent proposals, the DCO no longer charges them as Lw_sig, and it charges label_wired 0.5 when they are drawn as wires. Flag 'splitlabels'.",
+   "expected_effect": "Oscillator label_f1 0 -> 1.0 (+0.17 DF on top of R1-R3, to about 1.0). Even with today's arrangements, candidates #1/#4 (DF 0.48 vs 0.37) would stop paying 5-18 Lw_sig. Mixer label_f1 0 -> 0.67 (about +0.10 DF), with ifm no longer labelled.",
+   "confidence": "high"
+  },
+  {
+   "name": "R7 a gate's coupling/bias network stays with its transistor; inert devices go to an auxiliary block",
+   "statement": "Passives whose non-rail nets are only gate nets that no transistor channel drives, plus ports (input coupling cap, gate-bias resistor network), belong to the stage of the transistor whose gate they drive. They sit on its gate side: the series element on the gate line, the shunt element hanging from the gate node. Devices that carry no signal (all channel terminals on rails, or a rail plus nets nothing else touches, not ports) are collected into one packed auxiliary block in the bottom band, never in a core row.",
+   "recognizer": "Gate-network passives in a stage other than their gate owner's: fires only on the mixer (xc7, xi29) among the 55. The charge pump's C1/C3 are excluded because VSTEPU/VSTEPD are driven by drains. Inert devices: fires only on the mixer (xm43, xm29, xr1<1..4>, xr5<1..4>); the FD telescopic m5 sits on port D1 and is excluded.",
+   "pairs_helped": [
+    "cdb_rf_mixer"
+   ],
+   "pairs_at_risk": [],
+   "implementation": "probe/m3/hierarchy.build_hierarchy: after refine_blocks (line 64), move gate-network passives into the gate owner's stage (mixer S1 n_core 14 -> 15, within K_MAX 16). probe/m3/designer_search.compile_intent / hierarchy.decorate: merge inert singleton stages into one block in the bottom band. Bands use local rows (place.compose line 657 onward), so they no longer align with xm35's row. Optional leaf term: the series gate element in the gate's row next to the gate. Flag 'gatenet'.",
+   "expected_effect": "Mixer about +0.05 on top of R4 (xc7 left of xm34 on the RF row and xi29 under the RF gates: tau_x 0.79->0.97, ari_row 0.91->1.0). Visually, the full-width dummy row leaves the core.",
+   "confidence": "medium"
+  }
+ ]
+}

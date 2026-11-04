@@ -88,6 +88,60 @@ class Repr:
     # net's pins that face each other on one row (a gate bar), so that run stays one straight horizontal wire.
     # False = rounds 2/3 and the frozen round-4 run (the terminal may land on the bar and the wire detours around it).
     port_bar: bool = False
+    # round 5 (ALIGN review): rail pins of one row that face the same way (supply pins up, ground pins down) are joined
+    # by one straight bus wire carrying one rail glyph, as designers draw a supply line, instead of a glyph per pin.
+    # False = rounds 2-4 (a local glyph per rail pin).
+    rail_bus: bool = False
+    # round 5: a port terminal leaves its net away from the drawing's centre line (a net whose pins all lie left of
+    # the device centre gets its terminal on the left, and vice versa), as designers draw Voutn left and Voutp right.
+    # False = rounds 2-4 (outputs exit right, everything else left, unless the anchor pin exits sideways).
+    port_outward: bool = False
+    # round 5: standard-cell instances kept unexpanded ('*n2s:keep') are drawn with their gate / amplifier glyph
+    # (symbols.cell_glyph) instead of a pin box; MOS switches gated by a clock phase (phi1, phi2_bar, ...) are drawn as
+    # switches (symbols '<kind>_sw3/4'). Both keep the certificate's view unchanged (sub_<cell> pins, MOS pins).
+    cell_glyphs: bool = False
+    switches: bool = False
+    # round 5: a net (or rail connection) left with a single pin after glyph / label placement (a dummy device tied
+    # to a rail, a resistor whose other end is a one-pin net) gets a name label at that pin instead of no connection
+    lone_labels: bool = False
+    # round 6: a port of a net joining two stacked devices (a bottom pin straight above a top pin) is tapped from the
+    # middle of the wire between them (the official drawings' output taps), not hung off one of the two pins
+    port_tap: bool = False
+    # round 6: a MOS whose bulk is tied to its own source (and not implied by a rail glyph) is drawn with the 3-terminal
+    # body-tied glyph '*_lt3' (bulk = source to every reader) instead of a bulk wire; primitive cells always do this
+    body_source: bool = False
+    # round 7: port_outward judges a port's side against the symmetry axis of the mirror pairs its pins belong to
+    # (not the centre of the whole drawing, which a bias block beside the core moves), and a port whose net is exactly
+    # the two facing gates of one mirror pair (a bias gate bar) keeps its pin on the bar between the gates
+    port_axis: bool = False
+    # round 7 (rails-fallback): rail_bus draws a row bus only over a run of rail pins with no pin of another net between
+    # two of them that leaves the same pin row the same way (pin exits are reserved only 2 cells deep, so a bus over such
+    # a pin sits 3+ cells away and closes it in); each run of >= 2 pins gets its own bus, a lone pin its local glyph
+    rail_runs: bool = False
+    # round 7 (rails-fallback): no row buses at all (a local rail glyph per pin); the tied-device rule of rail_bus stays.
+    # Set only by the fallback rung of probe.m3.drawing.draw (ProbeConfig.rail_tees)
+    rail_tees: bool = False
+    # round 7 (flag glyphio): a port net driven only by an inverter / NAND / NOR glyph output gets its pin on the side
+    # that output points to, beyond the net's other pins, at the output's height (realize._glyph_driven)
+    glyph_ports: bool = False
+    # round 7 (flags logicloop / converge): an inverter / NAND / NOR glyph follows the placement's flipH / flipV (a
+    # gate pointing left towards the gate it drives, the lower gate of a latch upside down); False = never mirrored
+    gate_flip: bool = False
+    # round 7 (generality): a MOS whose drain and source sit on one rail net (a dummy, a MOS decoupling capacitor) is
+    # tied to ONE rail glyph like a device whose every pin is on the rail (round 5); gate / bulk elsewhere stay wired.
+    # The probe engine uses it to repair a routed rung that failed without it (probe.m3.drawing.draw, flag dsrail)
+    ds_rail: bool = False
+    # round 7 (generality): a w / l written as a plain number (sky130 micrometres, 'W=0.515') is shown as written, not
+    # in SPICE units ('w=515m' reads as millimetres); every other value keeps its SPICE-unit spelling
+    size_text: bool = False
+    # round 7 (generality): a type-only `.model <m> nmos|pmos|r|c|...` card (the PDK converter's polarity cards) is not
+    # repeated in the directives box: the drawn devices of that model carry it (each shows the model, its symbol the
+    # kind); a legend line of a model without family-constant keys reads '<model> (<kind>)', without a bare colon
+    quiet_cards: bool = False
+    # round 7 (generality follow-up, flag railprune): a rail glyph the router could not join to its pins (a tie glyph
+    # of a D = S / all-rail device, a per-pin glyph) is removed instead of being named on its own: the pins' piece takes
+    # the rail name by a label like every failed piece; False = the glyph stays, unattached or with its own label
+    rail_prune: bool = False
     pitch_ladder: bool = True       # agent.PITCH_LADDER retries
     # Round 2 draws every signal net as labels in the last ladder rungs (agent._realize_intent); I5's factorial cells
     # switch it off explicitly to keep L controlled. Default True = round-2 behaviour (I5 §5.3 lists False as the

@@ -68,6 +68,7 @@ class HierarchicalDesign:
         self._case_sensitive = self.dialect == "spectre"
         self.definitions = {}
         cells = dict(deck.subckts)
+        self.root_whole_deck = bool(top is None and deck.devices)
         if top is None and deck.devices:
             root_name = deck.name
             while root_name in cells:
@@ -267,7 +268,14 @@ class HierarchicalDesign:
         for p in visible.values():
             require(self.instances[p].cell)
         result.subckts = {k: deepcopy(self._cells[k]) for k in needed}
-        result.interface = _declared_interface(node.ordered_ports, result, self._ctx.pin_dirs, self.dialect)
+        if not path and self.root_whole_deck:
+            # An undeclared deck body is distinct from a real zero-port cell.
+            # Actual drawn boundary terminals remain the renderer's evidence.
+            result.interface = deepcopy(flat.interface)
+            result.interface.source = "inferred"
+            result.interface.ports = []
+        else:
+            result.interface = _declared_interface(node.ordered_ports, result, self._ctx.pin_dirs, self.dialect)
         result.hierarchy = {}
         result.meta["explicit_hierarchy"] = {"instance_path": list(path), "cell": node.cell,
                                               "visible_instances": {n: list(p) for n, p in visible.items()}}

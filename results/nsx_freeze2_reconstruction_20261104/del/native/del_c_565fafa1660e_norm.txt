@@ -1,0 +1,42 @@
+
+Subcircuit summary:
+Circuit 1: extracted                       |Circuit 2: extracted                       
+-------------------------------------------|-------------------------------------------
+sg13_lv_nmos (3)                           |sg13_lv_nmos (3)                           
+sg13_lv_pmos (3)                           |sg13_lv_pmos (3)                           
+Number of devices: 6                       |Number of devices: 6                       
+Number of nets: 10                         |Number of nets: 10                         
+---------------------------------------------------------------------------------------
+Netlists match uniquely with property errors.
+sg13_lv_pmos:4 vs. sg13_lv_pmos:4:
+Property ng in circuit2 has no matching property in circuit1
+sg13_lv_pmos:x1/M2_ vs. sg13_lv_pmos:.x1.M2_:
+Property ng in circuit2 has no matching property in circuit1
+sg13_lv_pmos:2 vs. sg13_lv_pmos:2:
+Property ng in circuit2 has no matching property in circuit1
+sg13_lv_nmos:x1/M1_ vs. sg13_lv_nmos:.x1.M1_:
+Property ng in circuit2 has no matching property in circuit1
+sg13_lv_nmos:1 vs. sg13_lv_nmos:1:
+Property ng in circuit2 has no matching property in circuit1
+sg13_lv_nmos:3 vs. sg13_lv_nmos:3:
+Property ng in circuit2 has no matching property in circuit1
+
+Subcircuit pins:
+Circuit 1: extracted                       |Circuit 2: extracted                       
+-------------------------------------------|-------------------------------------------
+vp                                         |VP                                         
+vn                                         |VN                                         
+bias_p                                     |bias_p                                     
+down                                       |down                                       
+bias_n                                     |bias_n                                     
+up                                         |up                                         
+vout                                       |vout                                       
+---------------------------------------------------------------------------------------
+Cell pin lists are equivalent.
+Device classes extracted and extracted are equivalent.
+
+Final result: Circuits match uniquely.
+Property errors were found.
+
+The following cells had property errors:
+ extracted

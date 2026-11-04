@@ -1,0 +1,217 @@
+[
+  {
+   "name": [
+      "single_to_differential_converter",
+      "extracted"
+   ],
+   "devices": [
+       [
+         ["nmos", 2],
+         ["resistor", 3],
+         ["capacitor", 1],
+         ["(no matching element)", 0],
+         ["(no matching element)", 0 ]
+       ], [
+         ["nmos", 2 ],
+         ["(no matching element)", 0 ],
+         ["(no matching element)", 0 ],
+         ["r", 3 ],
+         ["c", 1 ]
+       ]
+   ],
+   "nets": [
+    8,
+    8
+   ],
+   "badnets": [
+      [
+        [
+          [
+            "vin",
+            [
+              [ "capacitor", "top", 1 ]
+            ]
+          ],
+          [
+            "vps",
+            [
+              [ "resistor", "end_a|end_b", 1 ]
+            ]
+          ],
+          [
+            "vb",
+            [
+              [ "resistor", "end_a|end_b", 1 ]
+            ]
+          ]
+        ], [
+          [
+            "vin",
+            [
+              [ "c", "top", 1 ]
+            ]
+          ],
+          [
+            "vps",
+            [
+              [ "r", "end_a|end_b", 1 ]
+            ]
+          ],
+          [
+            "vb",
+            [
+              [ "r", "end_a|end_b", 1 ]
+            ]
+          ]
+        ]
+      ],
+      [
+        [
+          [
+            "vgnd",
+            [
+              [ "nmos", "bulk", 2 ],
+              [ "resistor", "end_a|end_b", 1 ]
+            ]
+          ]
+        ], [
+          [
+            "vgnd",
+            [
+              [ "nmos", "bulk", 2 ],
+              [ "r", "end_a|end_b", 1 ]
+            ]
+          ]
+        ]
+      ],
+      [
+        [
+          [
+            "n1",
+            [
+              [ "nmos", "gate", 2 ],
+              [ "resistor", "end_a|end_b", 1 ],
+              [ "capacitor", "bottom", 1 ]
+            ]
+          ]
+        ], [
+          [
+            "n1",
+            [
+              [ "r", "end_a|end_b", 1 ],
+              [ "c", "bottom", 1 ],
+              [ "nmos", "gate", 2 ]
+            ]
+          ]
+        ]
+      ],
+      [
+        [
+          [
+            "vs",
+            [
+              [ "nmos", "drain|source", 1 ],
+              [ "resistor", "end_a|end_b", 1 ]
+            ]
+          ],
+          [
+            "vd",
+            [
+              [ "nmos", "drain|source", 1 ],
+              [ "resistor", "end_a|end_b", 1 ]
+            ]
+          ]
+        ], [
+          [
+            "vs",
+            [
+              [ "nmos", "drain|source", 1 ],
+              [ "r", "end_a|end_b", 1 ]
+            ]
+          ],
+          [
+            "vd",
+            [
+              [ "r", "end_a|end_b", 1 ],
+              [ "nmos", "drain|source", 1 ]
+            ]
+          ]
+        ]
+      ]
+   ],
+   "badelements": [
+      [
+        [
+          [
+            "resistor:0",
+            [
+              [ "end_a", 4 ]
+            ]
+          ],
+          [
+            "resistor:1",
+            [
+              [ "end_a", 2 ]
+            ]
+          ],
+          [
+            "resistor:2",
+            [
+              [ "end_a", 3 ]
+            ]
+          ],
+          [
+            "capacitor:0",
+            [
+              [ "top", 1 ],
+              [ "bottom", 4 ]
+            ]
+          ]
+        ], [
+          [
+            "r:0",
+            [
+              [ "end_a", 4 ]
+            ]
+          ],
+          [
+            "r:1",
+            [
+              [ "end_a", 2 ]
+            ]
+          ],
+          [
+            "r:2",
+            [
+              [ "end_a", 3 ]
+            ]
+          ],
+          [
+            "c:0",
+            [
+              [ "top", 1 ],
+              [ "bottom", 4 ]
+            ]
+          ]
+        ]
+      ]
+   ],
+   "pins": [
+      [
+        "vin",
+        "vps",
+        "vb",
+        "vgnd",
+        "vs",
+        "vd"
+      ], [
+        "vin",
+        "vps",
+        "vb",
+        "vgnd",
+        "vs",
+        "vd"
+      ]
+   ]
+  }
+]

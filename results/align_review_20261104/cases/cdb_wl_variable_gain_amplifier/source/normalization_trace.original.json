@@ -1,0 +1,1246 @@
+{
+  "trace": [
+    {
+      "source": "/workspace/Netlist2Schematic/data/align_pairs/cdb_wl_variable_gain_amplifier/variable_gain_amplifier.sp",
+      "source_lines": [
+        1
+      ],
+      "raw": "",
+      "code": "",
+      "tokens": [],
+      "scope": null,
+      "keyword": "",
+      "block": "blank",
+      "disposition": "excluded_by_scope",
+      "normalized": null,
+      "reason": "outside selected DUT and its definition/parameter context",
+      "transformations": []
+    },
+    {
+      "source": "/workspace/Netlist2Schematic/data/align_pairs/cdb_wl_variable_gain_amplifier/variable_gain_amplifier.sp",
+      "source_lines": [
+        2
+      ],
+      "raw": "subckt variable_gain_amplifier vmirror s0 vin1 vin2 vout1 vout2 vps vgnd",
+      "code": "subckt variable_gain_amplifier vmirror s0 vin1 vin2 vout1 vout2 vps vgnd",
+      "tokens": [
+        "subckt",
+        "variable_gain_amplifier",
+        "vmirror",
+        "s0",
+        "vin1",
+        "vin2",
+        "vout1",
+        "vout2",
+        "vps",
+        "vgnd"
+      ],
+      "scope": "variable_gain_amplifier",
+      "keyword": ".subckt",
+      "block": null,
+      "disposition": "included",
+      "normalized": ".subckt variable_gain_amplifier vmirror s0 vin1 vin2 vout1 vout2 vps vgnd",
+      "transformations": [
+        "declaration_to_spice"
+      ],
+      "normalized_line": 1,
+      "original_fields": null
+    },
+    {
+      "source": "/workspace/Netlist2Schematic/data/align_pairs/cdb_wl_variable_gain_amplifier/variable_gain_amplifier.sp",
+      "source_lines": [
+        3
+      ],
+      "raw": "MN00 vout1 vin1 n1 vgnd nmos l=0.014u nfin=12 nf=3",
+      "code": "MN00 vout1 vin1 n1 vgnd nmos l=0.014u nfin=12 nf=3",
+      "tokens": [
+        "MN00",
+        "vout1",
+        "vin1",
+        "n1",
+        "vgnd",
+        "nmos",
+        "l=0.014u",
+        "nfin=12",
+        "nf=3"
+      ],
+      "scope": "variable_gain_amplifier",
+      "keyword": "mn00",
+      "block": null,
+      "disposition": "included",
+      "normalized": "MN00 vout1 vin1 n1 vgnd nmos l=0.014u nfin=12 nf=3",
+      "transformations": [],
+      "normalized_line": 2,
+      "original_fields": {
+        "name": "MN00",
+        "nodes": [
+          "vout1",
+          "vin1",
+          "n1",
+          "vgnd"
+        ],
+        "master": "nmos",
+        "parameters": [
+          "l=0.014u",
+          "nfin=12",
+          "nf=3"
+        ],
+        "parenthesized": false,
+        "scope": "variable_gain_amplifier",
+        "source_lines": [
+          3
+        ]
+      }
+    },
+    {
+      "source": "/workspace/Netlist2Schematic/data/align_pairs/cdb_wl_variable_gain_amplifier/variable_gain_amplifier.sp",
+      "source_lines": [
+        4
+      ],
+      "raw": "MN01 n1 vin1 vcm vgnd nmos l=0.014u nfin=12 nf=3",
+      "code": "MN01 n1 vin1 vcm vgnd nmos l=0.014u nfin=12 nf=3",
+      "tokens": [
+        "MN01",
+        "n1",
+        "vin1",
+        "vcm",
+        "vgnd",
+        "nmos",
+        "l=0.014u",
+        "nfin=12",
+        "nf=3"
+      ],
+      "scope": "variable_gain_amplifier",
+      "keyword": "mn01",
+      "block": null,
+      "disposition": "included",
+      "normalized": "MN01 n1 vin1 vcm vgnd nmos l=0.014u nfin=12 nf=3",
+      "transformations": [],
+      "normalized_line": 3,
+      "original_fields": {
+        "name": "MN01",
+        "nodes": [
+          "n1",
+          "vin1",
+          "vcm",
+          "vgnd"
+        ],
+        "master": "nmos",
+        "parameters": [
+          "l=0.014u",
+          "nfin=12",
+          "nf=3"
+        ],
+        "parenthesized": false,
+        "scope": "variable_gain_amplifier",
+        "source_lines": [
+          4
+        ]
+      }
+    },
+    {
+      "source": "/workspace/Netlist2Schematic/data/align_pairs/cdb_wl_variable_gain_amplifier/variable_gain_amplifier.sp",
+      "source_lines": [
+        5
+      ],
+      "raw": "MN02 vout2 vin2 n2 vgnd nmos l=0.014u nfin=12 nf=3",
+      "code": "MN02 vout2 vin2 n2 vgnd nmos l=0.014u nfin=12 nf=3",
+      "tokens": [
+        "MN02",
+        "vout2",
+        "vin2",
+        "n2",
+        "vgnd",
+        "nmos",
+        "l=0.014u",
+        "nfin=12",
+        "nf=3"
+      ],
+      "scope": "variable_gain_amplifier",
+      "keyword": "mn02",
+      "block": null,
+      "disposition": "included",
+      "normalized": "MN02 vout2 vin2 n2 vgnd nmos l=0.014u nfin=12 nf=3",
+      "transformations": [],
+      "normalized_line": 4,
+      "original_fields": {
+        "name": "MN02",
+        "nodes": [
+          "vout2",
+          "vin2",
+          "n2",
+          "vgnd"
+        ],
+        "master": "nmos",
+        "parameters": [
+          "l=0.014u",
+          "nfin=12",
+          "nf=3"
+        ],
+        "parenthesized": false,
+        "scope": "variable_gain_amplifier",
+        "source_lines": [
+          5
+        ]
+      }
+    },
+    {
+      "source": "/workspace/Netlist2Schematic/data/align_pairs/cdb_wl_variable_gain_amplifier/variable_gain_amplifier.sp",
+      "source_lines": [
+        6
+      ],
+      "raw": "MN03 n2 vin2 vcm vgnd nmos l=0.014u nfin=12 nf=3",
+      "code": "MN03 n2 vin2 vcm vgnd nmos l=0.014u nfin=12 nf=3",
+      "tokens": [
+        "MN03",
+        "n2",
+        "vin2",
+        "vcm",
+        "vgnd",
+        "nmos",
+        "l=0.014u",
+        "nfin=12",
+        "nf=3"
+      ],
+      "scope": "variable_gain_amplifier",
+      "keyword": "mn03",
+      "block": null,
+      "disposition": "included",
+      "normalized": "MN03 n2 vin2 vcm vgnd nmos l=0.014u nfin=12 nf=3",
+      "transformations": [],
+      "normalized_line": 5,
+      "original_fields": {
+        "name": "MN03",
+        "nodes": [
+          "n2",
+          "vin2",
+          "vcm",
+          "vgnd"
+        ],
+        "master": "nmos",
+        "parameters": [
+          "l=0.014u",
+          "nfin=12",
+          "nf=3"
+        ],
+        "parenthesized": false,
+        "scope": "variable_gain_amplifier",
+        "source_lines": [
+          6
+        ]
+      }
+    },
+    {
+      "source": "/workspace/Netlist2Schematic/data/align_pairs/cdb_wl_variable_gain_amplifier/variable_gain_amplifier.sp",
+      "source_lines": [
+        7
+      ],
+      "raw": "MN04 vcm vmirror n3 vgnd nmos l=0.014u nfin=12 nf=8",
+      "code": "MN04 vcm vmirror n3 vgnd nmos l=0.014u nfin=12 nf=8",
+      "tokens": [
+        "MN04",
+        "vcm",
+        "vmirror",
+        "n3",
+        "vgnd",
+        "nmos",
+        "l=0.014u",
+        "nfin=12",
+        "nf=8"
+      ],
+      "scope": "variable_gain_amplifier",
+      "keyword": "mn04",
+      "block": null,
+      "disposition": "included",
+      "normalized": "MN04 vcm vmirror n3 vgnd nmos l=0.014u nfin=12 nf=8",
+      "transformations": [],
+      "normalized_line": 6,
+      "original_fields": {
+        "name": "MN04",
+        "nodes": [
+          "vcm",
+          "vmirror",
+          "n3",
+          "vgnd"
+        ],
+        "master": "nmos",
+        "parameters": [
+          "l=0.014u",
+          "nfin=12",
+          "nf=8"
+        ],
+        "parenthesized": false,
+        "scope": "variable_gain_amplifier",
+        "source_lines": [
+          7
+        ]
+      }
+    },
+    {
+      "source": "/workspace/Netlist2Schematic/data/align_pairs/cdb_wl_variable_gain_amplifier/variable_gain_amplifier.sp",
+      "source_lines": [
+        8
+      ],
+      "raw": "MN05 n3 vmirror vgnd vgnd nmos l=0.014u nfin=12 nf=8",
+      "code": "MN05 n3 vmirror vgnd vgnd nmos l=0.014u nfin=12 nf=8",
+      "tokens": [
+        "MN05",
+        "n3",
+        "vmirror",
+        "vgnd",
+        "vgnd",
+        "nmos",
+        "l=0.014u",
+        "nfin=12",
+        "nf=8"
+      ],
+      "scope": "variable_gain_amplifier",
+      "keyword": "mn05",
+      "block": null,
+      "disposition": "included",
+      "normalized": "MN05 n3 vmirror vgnd vgnd nmos l=0.014u nfin=12 nf=8",
+      "transformations": [],
+      "normalized_line": 7,
+      "original_fields": {
+        "name": "MN05",
+        "nodes": [
+          "n3",
+          "vmirror",
+          "vgnd",
+          "vgnd"
+        ],
+        "master": "nmos",
+        "parameters": [
+          "l=0.014u",
+          "nfin=12",
+          "nf=8"
+        ],
+        "parenthesized": false,
+        "scope": "variable_gain_amplifier",
+        "source_lines": [
+          8
+        ]
+      }
+    },
+    {
+      "source": "/workspace/Netlist2Schematic/data/align_pairs/cdb_wl_variable_gain_amplifier/variable_gain_amplifier.sp",
+      "source_lines": [
+        9
+      ],
+      "raw": "MN06 vmirror vmirror n4 vgnd nmos l=0.014u nfin=12 nf=8",
+      "code": "MN06 vmirror vmirror n4 vgnd nmos l=0.014u nfin=12 nf=8",
+      "tokens": [
+        "MN06",
+        "vmirror",
+        "vmirror",
+        "n4",
+        "vgnd",
+        "nmos",
+        "l=0.014u",
+        "nfin=12",
+        "nf=8"
+      ],
+      "scope": "variable_gain_amplifier",
+      "keyword": "mn06",
+      "block": null,
+      "disposition": "included",
+      "normalized": "MN06 vmirror vmirror n4 vgnd nmos l=0.014u nfin=12 nf=8",
+      "transformations": [],
+      "normalized_line": 8,
+      "original_fields": {
+        "name": "MN06",
+        "nodes": [
+          "vmirror",
+          "vmirror",
+          "n4",
+          "vgnd"
+        ],
+        "master": "nmos",
+        "parameters": [
+          "l=0.014u",
+          "nfin=12",
+          "nf=8"
+        ],
+        "parenthesized": false,
+        "scope": "variable_gain_amplifier",
+        "source_lines": [
+          9
+        ]
+      }
+    },
+    {
+      "source": "/workspace/Netlist2Schematic/data/align_pairs/cdb_wl_variable_gain_amplifier/variable_gain_amplifier.sp",
+      "source_lines": [
+        10
+      ],
+      "raw": "MN07 n4 vmirror vgnd vgnd nmos l=0.014u nfin=12 nf=8",
+      "code": "MN07 n4 vmirror vgnd vgnd nmos l=0.014u nfin=12 nf=8",
+      "tokens": [
+        "MN07",
+        "n4",
+        "vmirror",
+        "vgnd",
+        "vgnd",
+        "nmos",
+        "l=0.014u",
+        "nfin=12",
+        "nf=8"
+      ],
+      "scope": "variable_gain_amplifier",
+      "keyword": "mn07",
+      "block": null,
+      "disposition": "included",
+      "normalized": "MN07 n4 vmirror vgnd vgnd nmos l=0.014u nfin=12 nf=8",
+      "transformations": [],
+      "normalized_line": 9,
+      "original_fields": {
+        "name": "MN07",
+        "nodes": [
+          "n4",
+          "vmirror",
+          "vgnd",
+          "vgnd"
+        ],
+        "master": "nmos",
+        "parameters": [
+          "l=0.014u",
+          "nfin=12",
+          "nf=8"
+        ],
+        "parenthesized": false,
+        "scope": "variable_gain_amplifier",
+        "source_lines": [
+          10
+        ]
+      }
+    },
+    {
+      "source": "/workspace/Netlist2Schematic/data/align_pairs/cdb_wl_variable_gain_amplifier/variable_gain_amplifier.sp",
+      "source_lines": [
+        11
+      ],
+      "raw": "MN08 vout1 vin1 n5 vgnd nmos l=0.014u nfin=12 nf=3",
+      "code": "MN08 vout1 vin1 n5 vgnd nmos l=0.014u nfin=12 nf=3",
+      "tokens": [
+        "MN08",
+        "vout1",
+        "vin1",
+        "n5",
+        "vgnd",
+        "nmos",
+        "l=0.014u",
+        "nfin=12",
+        "nf=3"
+      ],
+      "scope": "variable_gain_amplifier",
+      "keyword": "mn08",
+      "block": null,
+      "disposition": "included",
+      "normalized": "MN08 vout1 vin1 n5 vgnd nmos l=0.014u nfin=12 nf=3",
+      "transformations": [],
+      "normalized_line": 10,
+      "original_fields": {
+        "name": "MN08",
+        "nodes": [
+          "vout1",
+          "vin1",
+          "n5",
+          "vgnd"
+        ],
+        "master": "nmos",
+        "parameters": [
+          "l=0.014u",
+          "nfin=12",
+          "nf=3"
+        ],
+        "parenthesized": false,
+        "scope": "variable_gain_amplifier",
+        "source_lines": [
+          11
+        ]
+      }
+    },
+    {
+      "source": "/workspace/Netlist2Schematic/data/align_pairs/cdb_wl_variable_gain_amplifier/variable_gain_amplifier.sp",
+      "source_lines": [
+        12
+      ],
+      "raw": "MN09 n5 vin1 n7 vgnd nmos l=0.014u nfin=12 nf=3",
+      "code": "MN09 n5 vin1 n7 vgnd nmos l=0.014u nfin=12 nf=3",
+      "tokens": [
+        "MN09",
+        "n5",
+        "vin1",
+        "n7",
+        "vgnd",
+        "nmos",
+        "l=0.014u",
+        "nfin=12",
+        "nf=3"
+      ],
+      "scope": "variable_gain_amplifier",
+      "keyword": "mn09",
+      "block": null,
+      "disposition": "included",
+      "normalized": "MN09 n5 vin1 n7 vgnd nmos l=0.014u nfin=12 nf=3",
+      "transformations": [],
+      "normalized_line": 11,
+      "original_fields": {
+        "name": "MN09",
+        "nodes": [
+          "n5",
+          "vin1",
+          "n7",
+          "vgnd"
+        ],
+        "master": "nmos",
+        "parameters": [
+          "l=0.014u",
+          "nfin=12",
+          "nf=3"
+        ],
+        "parenthesized": false,
+        "scope": "variable_gain_amplifier",
+        "source_lines": [
+          12
+        ]
+      }
+    },
+    {
+      "source": "/workspace/Netlist2Schematic/data/align_pairs/cdb_wl_variable_gain_amplifier/variable_gain_amplifier.sp",
+      "source_lines": [
+        13
+      ],
+      "raw": "MN10 vout2 vin2 n6 vgnd nmos l=0.014u nfin=12 nf=3",
+      "code": "MN10 vout2 vin2 n6 vgnd nmos l=0.014u nfin=12 nf=3",
+      "tokens": [
+        "MN10",
+        "vout2",
+        "vin2",
+        "n6",
+        "vgnd",
+        "nmos",
+        "l=0.014u",
+        "nfin=12",
+        "nf=3"
+      ],
+      "scope": "variable_gain_amplifier",
+      "keyword": "mn10",
+      "block": null,
+      "disposition": "included",
+      "normalized": "MN10 vout2 vin2 n6 vgnd nmos l=0.014u nfin=12 nf=3",
+      "transformations": [],
+      "normalized_line": 12,
+      "original_fields": {
+        "name": "MN10",
+        "nodes": [
+          "vout2",
+          "vin2",
+          "n6",
+          "vgnd"
+        ],
+        "master": "nmos",
+        "parameters": [
+          "l=0.014u",
+          "nfin=12",
+          "nf=3"
+        ],
+        "parenthesized": false,
+        "scope": "variable_gain_amplifier",
+        "source_lines": [
+          13
+        ]
+      }
+    },
+    {
+      "source": "/workspace/Netlist2Schematic/data/align_pairs/cdb_wl_variable_gain_amplifier/variable_gain_amplifier.sp",
+      "source_lines": [
+        14
+      ],
+      "raw": "MN11 n6 vin2 n7 vgnd nmos l=0.014u nfin=12 nf=3",
+      "code": "MN11 n6 vin2 n7 vgnd nmos l=0.014u nfin=12 nf=3",
+      "tokens": [
+        "MN11",
+        "n6",
+        "vin2",
+        "n7",
+        "vgnd",
+        "nmos",
+        "l=0.014u",
+        "nfin=12",
+        "nf=3"
+      ],
+      "scope": "variable_gain_amplifier",
+      "keyword": "mn11",
+      "block": null,
+      "disposition": "included",
+      "normalized": "MN11 n6 vin2 n7 vgnd nmos l=0.014u nfin=12 nf=3",
+      "transformations": [],
+      "normalized_line": 13,
+      "original_fields": {
+        "name": "MN11",
+        "nodes": [
+          "n6",
+          "vin2",
+          "n7",
+          "vgnd"
+        ],
+        "master": "nmos",
+        "parameters": [
+          "l=0.014u",
+          "nfin=12",
+          "nf=3"
+        ],
+        "parenthesized": false,
+        "scope": "variable_gain_amplifier",
+        "source_lines": [
+          14
+        ]
+      }
+    },
+    {
+      "source": "/workspace/Netlist2Schematic/data/align_pairs/cdb_wl_variable_gain_amplifier/variable_gain_amplifier.sp",
+      "source_lines": [
+        15
+      ],
+      "raw": "MN12 n7 s0 n8 vgnd nmos l=0.014u nfin=12 nf=3",
+      "code": "MN12 n7 s0 n8 vgnd nmos l=0.014u nfin=12 nf=3",
+      "tokens": [
+        "MN12",
+        "n7",
+        "s0",
+        "n8",
+        "vgnd",
+        "nmos",
+        "l=0.014u",
+        "nfin=12",
+        "nf=3"
+      ],
+      "scope": "variable_gain_amplifier",
+      "keyword": "mn12",
+      "block": null,
+      "disposition": "included",
+      "normalized": "MN12 n7 s0 n8 vgnd nmos l=0.014u nfin=12 nf=3",
+      "transformations": [],
+      "normalized_line": 14,
+      "original_fields": {
+        "name": "MN12",
+        "nodes": [
+          "n7",
+          "s0",
+          "n8",
+          "vgnd"
+        ],
+        "master": "nmos",
+        "parameters": [
+          "l=0.014u",
+          "nfin=12",
+          "nf=3"
+        ],
+        "parenthesized": false,
+        "scope": "variable_gain_amplifier",
+        "source_lines": [
+          15
+        ]
+      }
+    },
+    {
+      "source": "/workspace/Netlist2Schematic/data/align_pairs/cdb_wl_variable_gain_amplifier/variable_gain_amplifier.sp",
+      "source_lines": [
+        16
+      ],
+      "raw": "MN13 n8 s0 n9 vgnd nmos l=0.014u nfin=12 nf=3",
+      "code": "MN13 n8 s0 n9 vgnd nmos l=0.014u nfin=12 nf=3",
+      "tokens": [
+        "MN13",
+        "n8",
+        "s0",
+        "n9",
+        "vgnd",
+        "nmos",
+        "l=0.014u",
+        "nfin=12",
+        "nf=3"
+      ],
+      "scope": "variable_gain_amplifier",
+      "keyword": "mn13",
+      "block": null,
+      "disposition": "included",
+      "normalized": "MN13 n8 s0 n9 vgnd nmos l=0.014u nfin=12 nf=3",
+      "transformations": [],
+      "normalized_line": 15,
+      "original_fields": {
+        "name": "MN13",
+        "nodes": [
+          "n8",
+          "s0",
+          "n9",
+          "vgnd"
+        ],
+        "master": "nmos",
+        "parameters": [
+          "l=0.014u",
+          "nfin=12",
+          "nf=3"
+        ],
+        "parenthesized": false,
+        "scope": "variable_gain_amplifier",
+        "source_lines": [
+          16
+        ]
+      }
+    },
+    {
+      "source": "/workspace/Netlist2Schematic/data/align_pairs/cdb_wl_variable_gain_amplifier/variable_gain_amplifier.sp",
+      "source_lines": [
+        17
+      ],
+      "raw": "MN14 n9 vmirror n10 vgnd nmos l=0.014u nfin=12 nf=8",
+      "code": "MN14 n9 vmirror n10 vgnd nmos l=0.014u nfin=12 nf=8",
+      "tokens": [
+        "MN14",
+        "n9",
+        "vmirror",
+        "n10",
+        "vgnd",
+        "nmos",
+        "l=0.014u",
+        "nfin=12",
+        "nf=8"
+      ],
+      "scope": "variable_gain_amplifier",
+      "keyword": "mn14",
+      "block": null,
+      "disposition": "included",
+      "normalized": "MN14 n9 vmirror n10 vgnd nmos l=0.014u nfin=12 nf=8",
+      "transformations": [],
+      "normalized_line": 16,
+      "original_fields": {
+        "name": "MN14",
+        "nodes": [
+          "n9",
+          "vmirror",
+          "n10",
+          "vgnd"
+        ],
+        "master": "nmos",
+        "parameters": [
+          "l=0.014u",
+          "nfin=12",
+          "nf=8"
+        ],
+        "parenthesized": false,
+        "scope": "variable_gain_amplifier",
+        "source_lines": [
+          17
+        ]
+      }
+    },
+    {
+      "source": "/workspace/Netlist2Schematic/data/align_pairs/cdb_wl_variable_gain_amplifier/variable_gain_amplifier.sp",
+      "source_lines": [
+        18
+      ],
+      "raw": "MN15 n10 vmirror vgnd vgnd nmos l=0.014u nfin=12 nf=8",
+      "code": "MN15 n10 vmirror vgnd vgnd nmos l=0.014u nfin=12 nf=8",
+      "tokens": [
+        "MN15",
+        "n10",
+        "vmirror",
+        "vgnd",
+        "vgnd",
+        "nmos",
+        "l=0.014u",
+        "nfin=12",
+        "nf=8"
+      ],
+      "scope": "variable_gain_amplifier",
+      "keyword": "mn15",
+      "block": null,
+      "disposition": "included",
+      "normalized": "MN15 n10 vmirror vgnd vgnd nmos l=0.014u nfin=12 nf=8",
+      "transformations": [],
+      "normalized_line": 17,
+      "original_fields": {
+        "name": "MN15",
+        "nodes": [
+          "n10",
+          "vmirror",
+          "vgnd",
+          "vgnd"
+        ],
+        "master": "nmos",
+        "parameters": [
+          "l=0.014u",
+          "nfin=12",
+          "nf=8"
+        ],
+        "parenthesized": false,
+        "scope": "variable_gain_amplifier",
+        "source_lines": [
+          18
+        ]
+      }
+    },
+    {
+      "source": "/workspace/Netlist2Schematic/data/align_pairs/cdb_wl_variable_gain_amplifier/variable_gain_amplifier.sp",
+      "source_lines": [
+        19
+      ],
+      "raw": "R1 vps vout1 resistor r=318",
+      "code": "R1 vps vout1 resistor r=318",
+      "tokens": [
+        "R1",
+        "vps",
+        "vout1",
+        "resistor",
+        "r=318"
+      ],
+      "scope": "variable_gain_amplifier",
+      "keyword": "r1",
+      "block": null,
+      "disposition": "included",
+      "normalized": "R1 vps vout1 resistor r=318",
+      "transformations": [],
+      "normalized_line": 18,
+      "original_fields": {
+        "name": "R1",
+        "nodes": [
+          "vps",
+          "vout1"
+        ],
+        "master": "resistor",
+        "parameters": [
+          "r=318"
+        ],
+        "parenthesized": false,
+        "scope": "variable_gain_amplifier",
+        "source_lines": [
+          19
+        ]
+      }
+    },
+    {
+      "source": "/workspace/Netlist2Schematic/data/align_pairs/cdb_wl_variable_gain_amplifier/variable_gain_amplifier.sp",
+      "source_lines": [
+        20
+      ],
+      "raw": "R0 vps vout2 resistor r=318",
+      "code": "R0 vps vout2 resistor r=318",
+      "tokens": [
+        "R0",
+        "vps",
+        "vout2",
+        "resistor",
+        "r=318"
+      ],
+      "scope": "variable_gain_amplifier",
+      "keyword": "r0",
+      "block": null,
+      "disposition": "included",
+      "normalized": "R0 vps vout2 resistor r=318",
+      "transformations": [],
+      "normalized_line": 19,
+      "original_fields": {
+        "name": "R0",
+        "nodes": [
+          "vps",
+          "vout2"
+        ],
+        "master": "resistor",
+        "parameters": [
+          "r=318"
+        ],
+        "parenthesized": false,
+        "scope": "variable_gain_amplifier",
+        "source_lines": [
+          20
+        ]
+      }
+    },
+    {
+      "source": "/workspace/Netlist2Schematic/data/align_pairs/cdb_wl_variable_gain_amplifier/variable_gain_amplifier.sp",
+      "source_lines": [
+        21
+      ],
+      "raw": "ends variable_gain_amplifier",
+      "code": "ends variable_gain_amplifier",
+      "tokens": [
+        "ends",
+        "variable_gain_amplifier"
+      ],
+      "scope": "variable_gain_amplifier",
+      "keyword": ".ends",
+      "block": null,
+      "disposition": "included",
+      "normalized": ".ends variable_gain_amplifier",
+      "transformations": [
+        "declaration_to_spice"
+      ],
+      "normalized_line": 20,
+      "original_fields": null
+    }
+  ],
+  "context_trace": [],
+  "original_fields": [
+    {
+      "name": "MN00",
+      "nodes": [
+        "vout1",
+        "vin1",
+        "n1",
+        "vgnd"
+      ],
+      "master": "nmos",
+      "parameters": [
+        "l=0.014u",
+        "nfin=12",
+        "nf=3"
+      ],
+      "parenthesized": false,
+      "scope": "variable_gain_amplifier",
+      "source_lines": [
+        3
+      ]
+    },
+    {
+      "name": "MN01",
+      "nodes": [
+        "n1",
+        "vin1",
+        "vcm",
+        "vgnd"
+      ],
+      "master": "nmos",
+      "parameters": [
+        "l=0.014u",
+        "nfin=12",
+        "nf=3"
+      ],
+      "parenthesized": false,
+      "scope": "variable_gain_amplifier",
+      "source_lines": [
+        4
+      ]
+    },
+    {
+      "name": "MN02",
+      "nodes": [
+        "vout2",
+        "vin2",
+        "n2",
+        "vgnd"
+      ],
+      "master": "nmos",
+      "parameters": [
+        "l=0.014u",
+        "nfin=12",
+        "nf=3"
+      ],
+      "parenthesized": false,
+      "scope": "variable_gain_amplifier",
+      "source_lines": [
+        5
+      ]
+    },
+    {
+      "name": "MN03",
+      "nodes": [
+        "n2",
+        "vin2",
+        "vcm",
+        "vgnd"
+      ],
+      "master": "nmos",
+      "parameters": [
+        "l=0.014u",
+        "nfin=12",
+        "nf=3"
+      ],
+      "parenthesized": false,
+      "scope": "variable_gain_amplifier",
+      "source_lines": [
+        6
+      ]
+    },
+    {
+      "name": "MN04",
+      "nodes": [
+        "vcm",
+        "vmirror",
+        "n3",
+        "vgnd"
+      ],
+      "master": "nmos",
+      "parameters": [
+        "l=0.014u",
+        "nfin=12",
+        "nf=8"
+      ],
+      "parenthesized": false,
+      "scope": "variable_gain_amplifier",
+      "source_lines": [
+        7
+      ]
+    },
+    {
+      "name": "MN05",
+      "nodes": [
+        "n3",
+        "vmirror",
+        "vgnd",
+        "vgnd"
+      ],
+      "master": "nmos",
+      "parameters": [
+        "l=0.014u",
+        "nfin=12",
+        "nf=8"
+      ],
+      "parenthesized": false,
+      "scope": "variable_gain_amplifier",
+      "source_lines": [
+        8
+      ]
+    },
+    {
+      "name": "MN06",
+      "nodes": [
+        "vmirror",
+        "vmirror",
+        "n4",
+        "vgnd"
+      ],
+      "master": "nmos",
+      "parameters": [
+        "l=0.014u",
+        "nfin=12",
+        "nf=8"
+      ],
+      "parenthesized": false,
+      "scope": "variable_gain_amplifier",
+      "source_lines": [
+        9
+      ]
+    },
+    {
+      "name": "MN07",
+      "nodes": [
+        "n4",
+        "vmirror",
+        "vgnd",
+        "vgnd"
+      ],
+      "master": "nmos",
+      "parameters": [
+        "l=0.014u",
+        "nfin=12",
+        "nf=8"
+      ],
+      "parenthesized": false,
+      "scope": "variable_gain_amplifier",
+      "source_lines": [
+        10
+      ]
+    },
+    {
+      "name": "MN08",
+      "nodes": [
+        "vout1",
+        "vin1",
+        "n5",
+        "vgnd"
+      ],
+      "master": "nmos",
+      "parameters": [
+        "l=0.014u",
+        "nfin=12",
+        "nf=3"
+      ],
+      "parenthesized": false,
+      "scope": "variable_gain_amplifier",
+      "source_lines": [
+        11
+      ]
+    },
+    {
+      "name": "MN09",
+      "nodes": [
+        "n5",
+        "vin1",
+        "n7",
+        "vgnd"
+      ],
+      "master": "nmos",
+      "parameters": [
+        "l=0.014u",
+        "nfin=12",
+        "nf=3"
+      ],
+      "parenthesized": false,
+      "scope": "variable_gain_amplifier",
+      "source_lines": [
+        12
+      ]
+    },
+    {
+      "name": "MN10",
+      "nodes": [
+        "vout2",
+        "vin2",
+        "n6",
+        "vgnd"
+      ],
+      "master": "nmos",
+      "parameters": [
+        "l=0.014u",
+        "nfin=12",
+        "nf=3"
+      ],
+      "parenthesized": false,
+      "scope": "variable_gain_amplifier",
+      "source_lines": [
+        13
+      ]
+    },
+    {
+      "name": "MN11",
+      "nodes": [
+        "n6",
+        "vin2",
+        "n7",
+        "vgnd"
+      ],
+      "master": "nmos",
+      "parameters": [
+        "l=0.014u",
+        "nfin=12",
+        "nf=3"
+      ],
+      "parenthesized": false,
+      "scope": "variable_gain_amplifier",
+      "source_lines": [
+        14
+      ]
+    },
+    {
+      "name": "MN12",
+      "nodes": [
+        "n7",
+        "s0",
+        "n8",
+        "vgnd"
+      ],
+      "master": "nmos",
+      "parameters": [
+        "l=0.014u",
+        "nfin=12",
+        "nf=3"
+      ],
+      "parenthesized": false,
+      "scope": "variable_gain_amplifier",
+      "source_lines": [
+        15
+      ]
+    },
+    {
+      "name": "MN13",
+      "nodes": [
+        "n8",
+        "s0",
+        "n9",
+        "vgnd"
+      ],
+      "master": "nmos",
+      "parameters": [
+        "l=0.014u",
+        "nfin=12",
+        "nf=3"
+      ],
+      "parenthesized": false,
+      "scope": "variable_gain_amplifier",
+      "source_lines": [
+        16
+      ]
+    },
+    {
+      "name": "MN14",
+      "nodes": [
+        "n9",
+        "vmirror",
+        "n10",
+        "vgnd"
+      ],
+      "master": "nmos",
+      "parameters": [
+        "l=0.014u",
+        "nfin=12",
+        "nf=8"
+      ],
+      "parenthesized": false,
+      "scope": "variable_gain_amplifier",
+      "source_lines": [
+        17
+      ]
+    },
+    {
+      "name": "MN15",
+      "nodes": [
+        "n10",
+        "vmirror",
+        "vgnd",
+        "vgnd"
+      ],
+      "master": "nmos",
+      "parameters": [
+        "l=0.014u",
+        "nfin=12",
+        "nf=8"
+      ],
+      "parenthesized": false,
+      "scope": "variable_gain_amplifier",
+      "source_lines": [
+        18
+      ]
+    },
+    {
+      "name": "R1",
+      "nodes": [
+        "vps",
+        "vout1"
+      ],
+      "master": "resistor",
+      "parameters": [
+        "r=318"
+      ],
+      "parenthesized": false,
+      "scope": "variable_gain_amplifier",
+      "source_lines": [
+        19
+      ]
+    },
+    {
+      "name": "R0",
+      "nodes": [
+        "vps",
+        "vout2"
+      ],
+      "master": "resistor",
+      "parameters": [
+        "r=318"
+      ],
+      "parenthesized": false,
+      "scope": "variable_gain_amplifier",
+      "source_lines": [
+        20
+      ]
+    }
+  ],
+  "case_collisions": [],
+  "semantic_blockers": [],
+  "source_dialect": "spectre_or_mixed",
+  "requires_registry": false,
+  "selected_definitions": [
+    "variable_gain_amplifier"
+  ]
+}

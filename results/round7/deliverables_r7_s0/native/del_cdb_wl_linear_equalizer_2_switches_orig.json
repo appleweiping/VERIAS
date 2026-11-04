@@ -1,0 +1,290 @@
+[
+  {
+   "name": [
+      "linear_equalizer_2_switches",
+      "extracted"
+   ],
+   "devices": [
+       [
+         ["nmos", 12],
+         ["resistor", 4],
+         ["capacitor", 2],
+         ["(no matching element)", 0],
+         ["(no matching element)", 0 ]
+       ], [
+         ["nmos", 12 ],
+         ["(no matching element)", 0 ],
+         ["(no matching element)", 0 ],
+         ["r", 4 ],
+         ["c", 2 ]
+       ]
+   ],
+   "nets": [
+    20,
+    20
+   ],
+   "badnets": [
+      [
+        [
+          [
+            "n3",
+            [
+              [ "nmos", "drain|source", 3 ],
+              [ "resistor", "end_a|end_b", 1 ],
+              [ "capacitor", "bottom", 1 ]
+            ]
+          ]
+        ], [
+          [
+            "n3",
+            [
+              [ "nmos", "drain|source", 3 ],
+              [ "r", "end_a|end_b", 1 ],
+              [ "c", "bottom", 1 ]
+            ]
+          ]
+        ]
+      ],
+      [
+        [
+          [
+            "n2",
+            [
+              [ "nmos", "drain|source", 2 ],
+              [ "resistor", "end_a|end_b", 1 ],
+              [ "capacitor", "top", 1 ]
+            ]
+          ]
+        ], [
+          [
+            "n2",
+            [
+              [ "nmos", "drain|source", 2 ],
+              [ "r", "end_a|end_b", 1 ],
+              [ "c", "top", 1 ]
+            ]
+          ]
+        ]
+      ],
+      [
+        [
+          [
+            "vps",
+            [
+              [ "resistor", "end_a|end_b", 2 ]
+            ]
+          ],
+          [
+            "n32",
+            [
+              [ "nmos", "drain|source", 1 ],
+              [ "capacitor", "top", 1 ]
+            ]
+          ],
+          [
+            "n22",
+            [
+              [ "nmos", "drain|source", 1 ],
+              [ "capacitor", "bottom", 1 ]
+            ]
+          ],
+          [
+            "n31",
+            [
+              [ "nmos", "drain|source", 1 ],
+              [ "resistor", "end_a|end_b", 1 ]
+            ]
+          ],
+          [
+            "n21",
+            [
+              [ "nmos", "drain|source", 1 ],
+              [ "resistor", "end_a|end_b", 1 ]
+            ]
+          ],
+          [
+            "vout2",
+            [
+              [ "nmos", "drain|source", 1 ],
+              [ "resistor", "end_a|end_b", 1 ]
+            ]
+          ],
+          [
+            "vout1",
+            [
+              [ "nmos", "drain|source", 1 ],
+              [ "resistor", "end_a|end_b", 1 ]
+            ]
+          ]
+        ], [
+          [
+            "net3",
+            [
+              [ "nmos", "drain|source", 1 ],
+              [ "c", "bottom", 1 ]
+            ]
+          ],
+          [
+            "net5",
+            [
+              [ "c", "top", 1 ],
+              [ "nmos", "drain|source", 1 ]
+            ]
+          ],
+          [
+            "net2",
+            [
+              [ "nmos", "drain|source", 1 ],
+              [ "r", "end_a|end_b", 1 ]
+            ]
+          ],
+          [
+            "net4",
+            [
+              [ "r", "end_a|end_b", 1 ],
+              [ "nmos", "drain|source", 1 ]
+            ]
+          ],
+          [
+            "vout1",
+            [
+              [ "r", "end_a|end_b", 1 ],
+              [ "nmos", "drain|source", 1 ]
+            ]
+          ],
+          [
+            "vout2",
+            [
+              [ "r", "end_a|end_b", 1 ],
+              [ "nmos", "drain|source", 1 ]
+            ]
+          ],
+          [
+            "vps",
+            [
+              [ "r", "end_a|end_b", 2 ]
+            ]
+          ]
+        ]
+      ]
+   ],
+   "badelements": [
+      [
+        [
+          [
+            "resistor:s1",
+            [
+              [ "end_a", 4 ]
+            ]
+          ],
+          [
+            "resistor:s2",
+            [
+              [ "end_a", 5 ]
+            ]
+          ]
+        ], [
+          [
+            "r:s2",
+            [
+              [ "end_a", 5 ]
+            ]
+          ],
+          [
+            "r:s1",
+            [
+              [ "end_a", 4 ]
+            ]
+          ]
+        ]
+      ],
+      [
+        [
+          [
+            "(no matching instance)",
+            [
+              [ "", 0 ]
+            ]
+          ],
+          [
+            "(no matching instance)",
+            [
+              [ "", 0 ]
+            ]
+          ]
+        ], [
+          [
+            "c:s1",
+            [
+              [ "top", 4 ],
+              [ "bottom", 2 ]
+            ]
+          ],
+          [
+            "c:s2",
+            [
+              [ "top", 2 ],
+              [ "bottom", 5 ]
+            ]
+          ]
+        ]
+      ],
+      [
+        [
+          [
+            "capacitor:s2",
+            [
+              [ "top", 2 ],
+              [ "bottom", 5 ]
+            ]
+          ],
+          [
+            "capacitor:s1",
+            [
+              [ "top", 4 ],
+              [ "bottom", 2 ]
+            ]
+          ]
+        ], [
+          [
+            "(no matching instance)",
+            [
+              [ "", 0 ]
+            ]
+          ],
+          [
+            "(no matching instance)",
+            [
+              [ "", 0 ]
+            ]
+          ]
+        ]
+      ]
+   ],
+   "pins": [
+      [
+        "vmirror",
+        "s1",
+        "s0",
+        "vgnd",
+        "vps",
+        "vout2",
+        "vout1",
+        "vin2",
+        "vin1",
+        "(no matching pin)"
+      ], [
+        "vmirror",
+        "s1",
+        "s0",
+        "vgnd",
+        "(no matching pin)",
+        "vout2",
+        "(no matching pin)",
+        "vin2",
+        "vin1",
+        "vout1"
+      ]
+   ]
+  }
+]

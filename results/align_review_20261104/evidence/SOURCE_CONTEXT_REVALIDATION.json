@@ -1,0 +1,49 @@
+{
+  "meaning": "Original source authority takes precedence over old normalized-context passes; immutable campaign records remain untouched.",
+  "affected_scan": "strict47: clockgen26orderedroles changed; other46unchanged. supplemental20MOS each21roles changed; old4SHAreceipts superseded.",
+  "pairs": {
+    "cdb_lfa_non_overlapping_clock_generator": {
+      "status": "passed",
+      "issue": "Original Spectre GND is distinct from global0; old normalized SPICE default ground alias merged them.",
+      "raw_result_scope": "old_normalized_context_only",
+      "action": "correct source-context load then fresh actualsaved/native checks or new sourcehierarchy artifact",
+      "scope": "Currentoriginalsource GND distinct0, explicit sourcehierarchy28devices112orderedpins/fullattrs, actualCLKinferredboundary checked. Originalmodel/bench unavailable.",
+      "source_preflight": {
+        "status": "passed",
+        "pins_status": "passed",
+        "attributes_status": "passed",
+        "policy": "named device identities; every ordered pin role and complete canonical electrical attributes; no terminal permutation",
+        "devices_compared": 28,
+        "pins_compared": 112,
+        "issues": []
+      },
+      "hierarchy_report": "/workspace/n2s-cloud/continuation/clockgen-source-hierarchy-pilot-01/named-output-view/REPORT.json",
+      "final_acceptance_status": "structural_saved_native_passed",
+      "fresh_current_source_report": "/workspace/n2s-cloud/continuation/align55-review-01/fresh-hierarchy-current-03/cdb_lfa_non_overlapping_clock_generator/hierarchy-report.json"
+    },
+    "cdb_lfa_comparator_clocked": {
+      "status": "passed",
+      "issue": "Original Spectre GND differs from0; oldsourcecontext changed21roles.",
+      "raw_result_scope": "strictsourceblocked; oldsupplementalnormalizedcontext passes superseded",
+      "action": "Fresh4/64/180 currentcontext primary; alt sharesactualartifact onlyafterfresh owncontext/native/extraB check",
+      "current_supplemental_report": "/workspace/n2s-cloud/continuation/source-ground-context/supplement-final-context/cdb_lfa_comparator_clocked/supplemental_report.json",
+      "current_drawing_sha256": "58f71cd2621f05a53b6578d584c9dc9df533f54d06cc26fb90681e6267e69e73",
+      "strict_source_status": "blocked",
+      "scope": "separate type-supplement structural/physicalB; original model unavailable",
+      "fresh_current_guard_report": "/workspace/n2s-cloud/continuation/align55-review-01/fresh-supplement-current-03/cdb_lfa_comparator_clocked/supplemental_report.json"
+    },
+    "cdb_lfa_comparator_clocked_alt": {
+      "status": "passed",
+      "issue": "Original Spectre GND differs from0; oldsourcecontext changed21roles.",
+      "raw_result_scope": "strictsourceblocked; oldsupplementalnormalizedcontext passes superseded",
+      "action": "Fresh4/64/180 currentcontext primary; alt sharesactualartifact onlyafterfresh owncontext/native/extraB check",
+      "current_supplemental_report": "/workspace/n2s-cloud/continuation/source-ground-context/supplement-final-context/cdb_lfa_comparator_clocked_alt/supplemental_report.json",
+      "current_drawing_sha256": "58f71cd2621f05a53b6578d584c9dc9df533f54d06cc26fb90681e6267e69e73",
+      "strict_source_status": "blocked",
+      "scope": "separate type-supplement structural/physicalB; original model unavailable",
+      "fresh_current_guard_report": "/workspace/n2s-cloud/continuation/align55-review-01/fresh-supplement-current-03/cdb_lfa_comparator_clocked_alt/supplemental_report.json"
+    }
+  },
+  "corrected_strict_manifest": "/workspace/n2s-cloud/continuation/source-ground-context/prepared-55-v2/manifest.json",
+  "corrected_supplement_manifest": "/workspace/n2s-cloud/continuation/source-ground-context/supplement-v2/manifest.json"
+}

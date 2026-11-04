@@ -1,0 +1,280 @@
+{
+ "id": "al_cdb_tb_single_ended_ota_testbench_cascode_ota",
+ "n": 10,
+ "tier": "S",
+ "method": "rules+r5",
+ "mix": "round4-designer",
+ "arm": "rules+r5",
+ "seed_block": 0,
+ "n_stages": 2,
+ "J": 4,
+ "Jp": 4,
+ "G_nr": 0,
+ "X": 0,
+ "Lw": 4,
+ "B": 26,
+ "WL": 3980.0,
+ "area": 487600,
+ "hard": 0,
+ "K": 4,
+ "S": 13.6676,
+ "verified": true,
+ "rung": 0,
+ "draw_hash": "fc0a01d93fa3d78f",
+ "label_rollbacks": [],
+ "arr_source": "proxy0",
+ "arr_key": "c441b00ce7ba525d",
+ "n_blocks": 1,
+ "stage": "move",
+ "pl_hash": "f3a9d2bb67d7c1cc",
+ "labels": [
+  "net6"
+ ],
+ "n_arr": 12,
+ "n_eval": 24,
+ "n_leafsets": 7,
+ "n_leafspecs": 10,
+ "det_sum": 4.453,
+ "det_max": 0.577,
+ "t_eval_sum": 3.72,
+ "n_computed_engine": 24,
+ "tie_fired": false,
+ "n_tied": 0,
+ "n_tie_set": null,
+ "dir_mirrored": true,
+ "dir_ok": true,
+ "n_refill_dup": 0,
+ "direction_normalization_report": {
+  "requested": true,
+  "applied": true,
+  "electrical_verified": true,
+  "before": {
+   "visual_severe": 0,
+   "visual_warnings": 3,
+   "visual_details": [
+    {
+     "cell": "dev_m6",
+     "line": 0,
+     "text": "m6",
+     "box": [
+      103.6,
+      298.0,
+      118.0,
+      312.4
+     ],
+     "severity": "warning",
+     "reasons": [
+      "G4: nearer to another symbol (margin 1.0 px < 4)"
+     ]
+    },
+    {
+     "cell": "dev_m6",
+     "line": 1,
+     "text": "w='m6_w*1'",
+     "box": [
+      46.0,
+      312.4,
+      118.0,
+      326.79999999999995
+     ],
+     "severity": "warning",
+     "reasons": [
+      "G4: nearer to another symbol (margin 1.0 px < 4)"
+     ]
+    },
+    {
+     "cell": "dev_m6",
+     "line": 2,
+     "text": "l=m6_l",
+     "box": [
+      74.80000000000001,
+      326.8,
+      118.0,
+      341.2
+     ],
+     "severity": "warning",
+     "reasons": [
+      "G4: nearer to another symbol (margin 1.0 px < 4)"
+     ]
+    }
+   ]
+  },
+  "after": {
+   "visual_severe": 0,
+   "visual_warnings": 3,
+   "visual_details": [
+    {
+     "cell": "dev_m6",
+     "line": 0,
+     "text": "m6",
+     "box": [
+      412.0,
+      298.0,
+      426.4,
+      312.4
+     ],
+     "severity": "warning",
+     "reasons": [
+      "G4: nearer to another symbol (margin 1.0 px < 4)"
+     ]
+    },
+    {
+     "cell": "dev_m6",
+     "line": 1,
+     "text": "w='m6_w*1'",
+     "box": [
+      412.0,
+      312.4,
+      484.0,
+      326.79999999999995
+     ],
+     "severity": "warning",
+     "reasons": [
+      "G4: nearer to another symbol (margin 1.0 px < 4)"
+     ]
+    },
+    {
+     "cell": "dev_m6",
+     "line": 2,
+     "text": "l=m6_l",
+     "box": [
+      412.0,
+      326.8,
+      455.2,
+      341.2
+     ],
+     "severity": "warning",
+     "reasons": [
+      "G4: nearer to another symbol (margin 1.0 px < 4)"
+     ]
+    }
+   ]
+  },
+  "regressions": [],
+  "before_sha256": "fc0a01d93fa3d78f4e619635c4e921e6fd85fdbb4f58bb7f61af86333815caf9",
+  "after_sha256": "846f95b8f97b4ebd39eb8c05c2b828c5a0a5c8f188b5adb9ddf7f49083efda23",
+  "reason": "accepted"
+ },
+ "n_refill_short": 0,
+ "n_dup_eval": 0,
+ "pairs_hard_hash": "f0351b15ef4a",
+ "pairs_soft_hash": "4f53cda18c2b",
+ "n_soft_edits": 0,
+ "t_first_verified": 1.915,
+ "constructive_leaves": 0,
+ "unique_target": 24,
+ "n_unique": 24,
+ "budget_status": "target_reached",
+ "n_attempts": 61,
+ "selected_idx": 14,
+ "selected_source": "move:flip",
+ "wall": 12.302,
+ "DCO": {
+  "X": 0,
+  "Lw_sig": 4,
+  "pair_miss": 0,
+  "axis_excess": 0,
+  "side_miss": 0,
+  "rel_miss": 0,
+  "label_wired": 0,
+  "B": 26,
+  "aspect": 0.0,
+  "aspect_raw": 1.886,
+  "DCO": 5.3,
+  "details": {
+   "signal_labels": [
+    "net6"
+   ],
+   "wired_label_nets": [],
+   "unmirrored_pairs": [],
+   "split_axes": [],
+   "side_violations": [],
+   "relation_violations": []
+  }
+ },
+ "intent_source": "rules",
+ "compile_report": {
+  "n_blocks": 2,
+  "unclaimed_stages": [],
+  "dropped_relations": [],
+  "arrangements": [
+   "intent_flat"
+  ],
+  "pair_adds": [],
+  "labels": [],
+  "direction_source": "rules"
+ },
+ "n_intent_unique": 1,
+ "cid": "al_cdb_tb_single_ended_ota_testbench_cascode_ota",
+ "seed": 0,
+ "wall_job": 12.35,
+ "intent": {
+  "axis_groups": [
+   [
+    "S1"
+   ]
+  ],
+  "function": "",
+  "ground": [
+   "vss"
+  ],
+  "groups": [
+   {
+    "devices": [
+     "m4",
+     "m6",
+     "m1",
+     "m2",
+     "m5",
+     "m9",
+     "m3",
+     "m8",
+     "m7"
+    ],
+    "id": "S1",
+    "name": "input"
+   },
+   {
+    "devices": [
+     "m10"
+    ],
+    "id": "S2",
+    "name": "bias"
+   }
+  ],
+  "label_nets": [],
+  "pair_axis": "vertical",
+  "pairs": [
+   [
+    "m1",
+    "m2"
+   ]
+  ],
+  "port_roles": {
+   "ibias": "bias",
+   "vb2": "bias",
+   "vdd": "supply",
+   "vn": "signal_in",
+   "vout": "signal_out",
+   "vp": "signal_in",
+   "vss": "ground"
+  },
+  "port_sides": {
+   "vn": "left",
+   "vout": "right",
+   "vp": "right"
+  },
+  "relations": [
+   [
+    "S2",
+    "left_of",
+    "S1"
+   ]
+  ],
+  "repairs": [],
+  "source": "rules",
+  "supply": [
+   "vdd"
+  ]
+ }
+}

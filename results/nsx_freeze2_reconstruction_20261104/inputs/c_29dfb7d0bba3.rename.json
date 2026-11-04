@@ -1,0 +1,135 @@
+{
+ "condition": "raw",
+ "convert_report": {
+  "by_kind": {
+   "nmos": 4,
+   "pmos": 4
+  },
+  "control_blocks": 0,
+  "converted": 8,
+  "extra_pins": {},
+  "kept_x": [],
+  "ok": true,
+  "pdk": "sky130",
+  "pin_count_errors": [],
+  "unknown_models": []
+ },
+ "deck": "/workspace/n2s-cloud/continuation/nsx-freeze2-recovery-01/inputs/c_29dfb7d0bba3.sp",
+ "deck_sha256": "a4c3e812e52ec8cc91bc985237b9a15b14dc098ef8fc30cbd1140aeb69b7ad1a",
+ "dev": {
+  "M1": "M2",
+  "M17": "M6",
+  "M2": "M26",
+  "M26": "M3",
+  "M3": "M17",
+  "M4": "M5",
+  "M5": "M1",
+  "M6": "M4"
+ },
+ "dev_converted": {
+  "M1": "M2",
+  "M17": "M6",
+  "M2": "M26",
+  "M26": "M3",
+  "M3": "M17",
+  "M4": "M5",
+  "M5": "M1",
+  "M6": "M4"
+ },
+ "diagnostic_workaround": null,
+ "id": "c_29dfb7d0bba3",
+ "ingest_ok": true,
+ "license": [
+  "Apache-2.0"
+ ],
+ "n_devices": 8,
+ "net": {
+  "A0": "A0",
+  "A1": "A1",
+  "A2": "A2",
+  "Aout": "Aout",
+  "C0": "C0",
+  "C1": "C1",
+  "GND": "GND",
+  "VDD": "VDD",
+  "nC0": "nC0",
+  "nC1": "nC1",
+  "net1": "net1"
+ },
+ "net_map_issues": [],
+ "opaque_id": "nsx001",
+ "path": "Analog_Mux.sch",
+ "pdk": "sky130",
+ "ports": [
+  {
+   "direction": "in",
+   "name": "C1",
+   "role": "signal"
+  },
+  {
+   "direction": "in",
+   "name": "nC1",
+   "role": "signal"
+  },
+  {
+   "direction": "in",
+   "name": "C0",
+   "role": "signal"
+  },
+  {
+   "direction": "in",
+   "name": "nC0",
+   "role": "signal"
+  },
+  {
+   "direction": "in",
+   "name": "A0",
+   "role": "signal"
+  },
+  {
+   "direction": "in",
+   "name": "A1",
+   "role": "signal"
+  },
+  {
+   "direction": "out",
+   "name": "Aout",
+   "role": "signal"
+  },
+  {
+   "direction": "in",
+   "name": "A2",
+   "role": "signal"
+  },
+  {
+   "direction": "in",
+   "name": "VDD",
+   "role": "supply"
+  },
+  {
+   "direction": "in",
+   "name": "GND",
+   "role": "ground"
+  }
+ ],
+ "rails_seen_by_framework": {
+  "GND": "ground",
+  "VDD": "supply"
+ },
+ "repo": "Purdue-IEEE-SMC/sky130_si_ip__saradc_16bit",
+ "roundtrip_issues": [],
+ "roundtrip_ok": true,
+ "sch": "/workspace/n2s-cloud/continuation/nsx-freeze2-recovery-01/n2s_data/stage1/Purdue-IEEE-SMC__sky130_si_ip__saradc_16bit/Analog_Mux.sch",
+ "seed": 0,
+ "sha": "ab1f69d5fa75cdad789713f8417d88ec2d7e27c5",
+ "sim_netlist": "/workspace/n2s-cloud/continuation/nsx-freeze2-recovery-01/n2s_data/netlists/sim/c_29dfb7d0bba3.spice",
+ "sim_sha256": "6d7416b7949c06f3f8242618b1d5e04775af8a0769d745f85728ddf5704f8577",
+ "spice_ground_merge": [],
+ "sym_dirs": [
+  "/workspace/n2s-cloud/continuation/nsx-freeze2-recovery-01/n2s_data/stage1/Purdue-IEEE-SMC__sky130_si_ip__saradc_16bit",
+  "/workspace/n2s-cloud/continuation/nsx-freeze2-recovery-01/n2s_data/stage1/Purdue-IEEE-SMC__sky130_si_ip__saradc_16bit",
+  "/workspace/n2s-cloud/continuation/nsx-freeze2-recovery-01/n2s_data/stage1/Purdue-IEEE-SMC__sky130_si_ip__saradc_16bit"
+ ],
+ "tier": "S",
+ "unresolved_cells": []
+}

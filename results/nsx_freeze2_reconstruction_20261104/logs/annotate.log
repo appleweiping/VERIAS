@@ -1,0 +1,25 @@
+Traceback (most recent call last):
+  File "/workspace/n2s-cloud/claude-freeze2-replay/scripts/r7_nsx/annotate_from_sch.py", line 419, in <module>
+    main()
+  File "/workspace/n2s-cloud/claude-freeze2-replay/scripts/r7_nsx/annotate_from_sch.py", line 405, in main
+    ann, sch = annotate(cid, nsx)
+               ^^^^^^^^^^^^^^^^^^
+  File "/workspace/n2s-cloud/claude-freeze2-replay/scripts/r7_nsx/annotate_from_sch.py", line 215, in annotate
+    sch = read_sch(ren["sch"], dirs)
+          ^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/workspace/n2s-cloud/claude-freeze2-replay/src/n2s/wpi/xschem_read.py", line 430, in read_sch
+    sd = load_sym(ins["sym"], sym_dirs, p.parent, cache, ins.get("embedded"))
+         ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/workspace/n2s-cloud/claude-freeze2-replay/src/n2s/wpi/xschem_read.py", line 281, in load_sym
+    p = resolve_sym(ref, sym_dirs, sch_dir)
+        ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/workspace/n2s-cloud/claude-freeze2-replay/src/n2s/wpi/xschem_read.py", line 263, in resolve_sym
+    if p.is_file():
+       ^^^^^^^^^^^
+  File "/home/agent/.local/share/uv/python/cpython-3.11.17-linux-x86_64-gnu/lib/python3.11/pathlib.py", line 1267, in is_file
+    return S_ISREG(self.stat().st_mode)
+                   ^^^^^^^^^^^
+  File "/home/agent/.local/share/uv/python/cpython-3.11.17-linux-x86_64-gnu/lib/python3.11/pathlib.py", line 1013, in stat
+    return os.stat(self, follow_symlinks=follow_symlinks)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+PermissionError: [Errno 13] Permission denied: '/root/eda/envs/eda/share/xschem/xschem_library/devices/ipin.sym'

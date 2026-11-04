@@ -1,0 +1,94 @@
+{
+ "cell": "cdb_wl_transimpedance_amplifier",
+ "dialect": "spice",
+ "globals": [],
+ "ir_name": "cdb_wl_transimpedance_amplifier",
+ "labels": [
+  "vgnd",
+  "vin",
+  "vout",
+  "vps"
+ ],
+ "n2s_xschem": 1,
+ "name_map": {
+  "fmt": "xschem",
+  "inst": {
+   "N0": "MN0",
+   "N1": "MN1",
+   "P0": "MP0",
+   "P1": "MP1",
+   "R0": "R0"
+  },
+  "net": {
+   "n1": "n1",
+   "n2": "n2",
+   "vgnd": "vgnd",
+   "vin": "vin",
+   "vout": "vout",
+   "vps": "vps"
+  }
+ },
+ "pdk": null,
+ "pins": {
+  "N0": {
+   "b": "vgnd",
+   "d": "vout",
+   "g": "vin",
+   "s": "n1"
+  },
+  "N1": {
+   "b": "vgnd",
+   "d": "n1",
+   "g": "vin",
+   "s": "vgnd"
+  },
+  "P0": {
+   "b": "vps",
+   "d": "vout",
+   "g": "vin",
+   "s": "n2"
+  },
+  "P1": {
+   "b": "vps",
+   "d": "n2",
+   "g": "vin",
+   "s": "vps"
+  },
+  "R0": {
+   "n": "vout",
+   "p": "vin"
+  }
+ },
+ "ports": [
+  {
+   "dir": null,
+   "name": "vin"
+  },
+  {
+   "dir": null,
+   "name": "vout"
+  },
+  {
+   "dir": null,
+   "name": "vps"
+  },
+  {
+   "dir": null,
+   "name": "vgnd"
+  }
+ ],
+ "source_sha256": null,
+ "symbols": {
+  "bulk_labels": 3,
+  "devices": 5,
+  "format_override": 5,
+  "generated": 0,
+  "generated_list": [],
+  "missing_devices": [],
+  "pdk": 0,
+  "pdk_used": null,
+  "stock": 5,
+  "undrawn": [],
+  "unplaced": []
+ }
+}

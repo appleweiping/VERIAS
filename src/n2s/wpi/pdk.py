@@ -68,6 +68,13 @@ PDK_MAPS: dict = {
         DeviceRule(r"cap_cmim", "cap", ("p", "n"), ("w", "l"), ("m",), symbol="cap_cmim.sym"),
         DeviceRule(r"cap_rfcmim", "cap", ("p", "n", "b"), ("w", "l", "wfeed"), (), min_pins=2,
                    symbol="cap_rfcmim.sym"),
+        # round 7 (generality): the RF device names of newer IHP releases (rfnmos.sym / rfpmos.sym / rfcmim.sym)
+        DeviceRule(r"rfnmos(?:hv)?", "nmos", ("d", "g", "s", "b"), ("w", "l", "ng", "m"), ("m",),
+                   symbol="sg13_lv_nmos.sym"),
+        DeviceRule(r"rfpmos(?:hv)?", "pmos", ("d", "g", "s", "b"), ("w", "l", "ng", "m"), ("m",),
+                   symbol="sg13_hv_pmos.sym"),
+        DeviceRule(r"rfcmim", "cap", ("p", "n", "b"), ("w", "l", "wfeed"), (), min_pins=2,
+                   symbol="cap_rfcmim.sym"),
         DeviceRule(r"npn13g2[lv]?_5t", "npn", ("c", "b", "e", "s", "t"), ("nx",), ("nx",), min_pins=3,
                    symbol="npn13G2_5t.sym"),
         DeviceRule(r"npn13g2[lv]?", "npn", ("c", "b", "e", "s"), ("nx",), ("nx",), min_pins=3, symbol="npn13G2.sym"),
@@ -91,7 +98,7 @@ PDK_MAPS: dict = {
 _COMPILED = {pdk: [(re.compile(r.pattern, re.I), r) for r in rules] for pdk, rules in PDK_MAPS.items()}
 
 _PDK_HINTS = (("sky130", re.compile(r"^sky130_", re.I)),
-              ("sg13g2", re.compile(r"^(sg13_|npn13g2|pnpmpa|rhigh$|rppd$|rsil$|cap_cmim$|cap_rfcmim$|dantenna$|"
+              ("sg13g2", re.compile(r"^(sg13_|npn13g2|pnpmpa|rhigh$|rppd$|rsil$|cap_cmim$|cap_rfcmim$|rfcmim$|rfnmos|rfpmos|dantenna$|"
                                     r"dpantenna$|schottky_nbl1$|ntap1$|ptap1$)", re.I)),
               ("gf180", re.compile(r"^gf180mcu_", re.I)))
 
@@ -150,8 +157,15 @@ def detect_pdk(models):
 
 # ----------------------------------------------------------------------------------------------- converter (probe engine)
 _LETTER = {"nmos": "M", "pmos": "M", "res": "R", "cap": "C", "diode": "D", "npn": "Q", "pnp": "Q", "ind": "L"}
-_MODEL_CARD = {"nmos": "nmos", "pmos": "pmos", "npn": "npn", "pnp": "pnp"}
+# round 7 (generality): converted PDK resistors / capacitors / inductors get a `.model <m> r|c|l` card too. Their
+# lines keep the PDK model word (`C2 a b cap_cmim w=.. l=..`), which SPICE (and the strict front end) reads only as a
+# defined model; without the card every NSX cell with a PDK passive was rejected at ingest (76/274 frame cells).
+_MODEL_CARD = {"nmos": "nmos", "pmos": "pmos", "npn": "npn", "pnp": "pnp", "res": "r", "cap": "c", "ind": "l"}
 _NCORE = {"nmos": 4, "pmos": 4, "res": 2, "cap": 2, "diode": 2, "npn": 3, "pnp": 3, "ind": 2}
+# Actual two-terminal native R models, not arbitrary resistor subcircuit wrappers.
+# Official sky130_fd_pr@ce7e41ed298100b3974fb47c601ac8eadef50c4e,
+# models/sky130_fd_pr__model__r+c.model.spice:136..141 declares each as .model ... r.
+_NATIVE_R_MODELS = {"sky130_fd_pr__res_generic_" + suffix for suffix in ("l1", "m1", "m2", "m3", "m4", "m5")}
 
 
 def tokenize_line(line: str) -> list:
@@ -217,7 +231,9 @@ def to_primitive_spice(text: str, pdk: str | None = None) -> tuple:
     round-2 parser reads (METHOD_V3 §6.1 probe engine). Returns (spice_text, report).
 
     - `XM1 d g s b sky130_fd_pr__nfet_01v8 L=.. W=..` -> `M1 d g s b sky130_fd_pr__nfet_01v8 L=.. W=..` plus one
-      `.model <name> nmos|pmos|npn|pnp` card per primitive model, so polarity never depends on a name heuristic;
+      `.model <name> nmos|pmos|npn|pnp` card per primitive model, so polarity never depends on a name heuristic
+      (round 7: and `.model <name> r|c|l` for resistors / capacitors / inductors, whose PDK model word SPICE reads
+      only as a defined model);
     - the instance name is the drawing's name (spiceprefix removed); a name that does not start with the primitive's
       letter gets it prepended, and `report['name_map']` maps every converted name back to the drawing name;
     - pins beyond the primitive's core terminals (resistor/capacitor/diode body, BJT substrate) are not connectivity
@@ -230,6 +246,23 @@ def to_primitive_spice(text: str, pdk: str | None = None) -> tuple:
     rule, or has a pin count the rule does not allow."""
     lines = logical_lines(text)
     out, cards = [], {}
+    # Preserve declared models (including coefficients) and parameter-valued R
+    # tokens. A structural declaration must not change either interpretation.
+    declared = set()
+    control = False
+    for ln in lines:
+        toks = tokenize_line(ln.strip())
+        if not toks:
+            continue
+        op = toks[0].lower()
+        if op == ".control":
+            control = True
+        elif op == ".endc":
+            control = False
+        elif not control and op == ".model" and len(toks) > 1:
+            declared.add(toks[1].lower())
+        elif not control and op == ".param":
+            declared.update(name.lower() for name in re.findall(r"\b([A-Za-z_][A-Za-z0-9_]*)\s*=", ln))
     rep = {"pdk": None, "converted": 0, "by_kind": {}, "extra_pins": {}, "name_map": {}, "unknown_models": [],
            "pin_count_errors": [], "kept_x": [], "control_blocks": 0, "ok": True}
     models_seen = []
@@ -256,6 +289,14 @@ def to_primitive_spice(text: str, pdk: str | None = None) -> tuple:
             rep["control_blocks"] += 1
             continue
         if not s or s[0] not in "Xx":
+            if s and s[0] in "Rr":
+                toks = tokenize_line(s)
+                if len(toks) >= 4:
+                    model = toks[3]
+                    rule = rule_for(model, used_pdk) or rule_for(model)
+                    if model.lower() in _NATIVE_R_MODELS and model.lower() not in declared and rule and rule.prim == "res":
+                        cards[model] = "r"
+                        rep.setdefault("native_resistor_type_declarations", {})[model] = "structural_kind_only"
             out.append(ln)
             continue
         toks = tokenize_line(s)

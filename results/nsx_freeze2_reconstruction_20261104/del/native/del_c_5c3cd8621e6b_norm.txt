@@ -1,0 +1,99 @@
+
+Subcircuit summary:
+Circuit 1: extracted                       |Circuit 2: extracted                       
+-------------------------------------------|-------------------------------------------
+sky130_fd_pr__nfet_g5v0d10v5 (14->8)       |sky130_fd_pr__nfet_g5v0d10v5 (14->8)       
+c (3)                                      |(no matching element)                      
+sky130_fd_pr__pfet_g5v0d10v5 (7->4)        |sky130_fd_pr__pfet_g5v0d10v5 (7->4)        
+r (4)                                      |(no matching element)                      
+(no matching element)                      |sky130_fd_pr__cap_mim_m3_1 (10->3)         
+(no matching element)                      |sky130_fd_pr__res_xhigh_po_0p35 (6->4)     
+Number of devices: 19                      |Number of devices: 19                      
+Number of nets: 11                         |Number of nets: 11                         
+---------------------------------------------------------------------------------------
+NET mismatches: Class fragments follow (with fanout counts):
+Circuit 1: extracted                       |Circuit 2: extracted                       
+
+---------------------------------------------------------------------------------------
+Net: xin                                   |Net: xin                                   
+  c/bottom = 1                             |  sky130_fd_pr__cap_mim_m3_1/bottom = 1    
+---------------------------------------------------------------------------------------
+
+---------------------------------------------------------------------------------------
+Net: vg1                                   |Net: vg1                                   
+  sky130_fd_pr__pfet_g5v0d10v5/(drain|sour |  sky130_fd_pr__pfet_g5v0d10v5/(drain|sour 
+  c/top = 1                                |  sky130_fd_pr__cap_mim_m3_1/top = 1       
+  sky130_fd_pr__nfet_g5v0d10v5/gate = 2    |  sky130_fd_pr__nfet_g5v0d10v5/gate = 2    
+  r/(end_a|end_b) = 1                      |  sky130_fd_pr__res_xhigh_po_0p35/(end_a|e 
+  sky130_fd_pr__nfet_g5v0d10v5/(drain|sour |  sky130_fd_pr__nfet_g5v0d10v5/(drain|sour 
+---------------------------------------------------------------------------------------
+
+---------------------------------------------------------------------------------------
+Net: avss                                  |Net: avss                                  
+  sky130_fd_pr__nfet_g5v0d10v5/bulk = 8    |  sky130_fd_pr__nfet_g5v0d10v5/bulk = 8    
+  c/top = 1                                |  sky130_fd_pr__res_xhigh_po_0p35/(end_a|e 
+  sky130_fd_pr__nfet_g5v0d10v5/(drain|sour |  sky130_fd_pr__nfet_g5v0d10v5/(drain|sour 
+  r/(end_a|end_b) = 5                      |  sky130_fd_pr__cap_mim_m3_1/top = 1       
+  sky130_fd_pr__nfet_g5v0d10v5/gate = 1    |  sky130_fd_pr__nfet_g5v0d10v5/gate = 1    
+---------------------------------------------------------------------------------------
+
+---------------------------------------------------------------------------------------
+Net: vrb                                   |Net: net4                                  
+  sky130_fd_pr__nfet_g5v0d10v5/(drain|sour |  sky130_fd_pr__nfet_g5v0d10v5/(drain|sour 
+  r/(end_a|end_b) = 1                      |  sky130_fd_pr__res_xhigh_po_0p35/(end_a|e 
+---------------------------------------------------------------------------------------
+
+---------------------------------------------------------------------------------------
+Net: vg2                                   |Net: vg2                                   
+  sky130_fd_pr__nfet_g5v0d10v5/gate = 2    |  sky130_fd_pr__nfet_g5v0d10v5/gate = 2    
+  c/bottom = 1                             |  sky130_fd_pr__res_xhigh_po_0p35/(end_a|e 
+  r/(end_a|end_b) = 1                      |  sky130_fd_pr__cap_mim_m3_1/bottom = 1    
+                                           |                                           
+Net: icnode                                |Net: icnode                                
+  sky130_fd_pr__nfet_g5v0d10v5/gate = 2    |  sky130_fd_pr__nfet_g5v0d10v5/gate = 2    
+  c/bottom = 1                             |  sky130_fd_pr__cap_mim_m3_1/bottom = 1    
+  sky130_fd_pr__nfet_g5v0d10v5/(drain|sour |  sky130_fd_pr__nfet_g5v0d10v5/(drain|sour 
+---------------------------------------------------------------------------------------
+
+---------------------------------------------------------------------------------------
+Net: avdd                                  |Net: avdd                                  
+  sky130_fd_pr__pfet_g5v0d10v5/(drain|sour |  sky130_fd_pr__pfet_g5v0d10v5/(drain|sour 
+  sky130_fd_pr__pfet_g5v0d10v5/bulk = 4    |  sky130_fd_pr__pfet_g5v0d10v5/bulk = 4    
+  c/top = 1                                |  sky130_fd_pr__cap_mim_m3_1/top = 1       
+---------------------------------------------------------------------------------------
+DEVICE mismatches: Class fragments follow (with node fanout counts):
+Circuit 1: extracted                       |Circuit 2: extracted                       
+
+---------------------------------------------------------------------------------------
+Instance: c:3                              |Instance: sky130_fd_pr__cap_mim_m3_1:2     
+  top = 20                                 |  top = 9                                  
+  bottom = 4                               |  bottom = 4                               
+                                           |                                           
+Instance: c:2                              |Instance: sky130_fd_pr__cap_mim_m3_1:1     
+  top = 9                                  |  top = 6                                  
+  bottom = 4                               |  bottom = 1                               
+                                           |                                           
+Instance: c:1                              |Instance: sky130_fd_pr__cap_mim_m3_1:3     
+  top = 6                                  |  top = 20                                 
+  bottom = 1                               |  bottom = 4                               
+                                           |                                           
+Instance: r:2                              |Instance: sky130_fd_pr__res_xhigh_po_0p35: 
+  (end_a,end_b) = (6,4)                    |  (end_a,end_b) = (6,4)                    
+                                           |                                           
+Instance: r:3                              |Instance: sky130_fd_pr__res_xhigh_po_0p35: 
+  (end_a,end_b) = (20,2)                   |  (end_a,end_b) = (20,2)                   
+---------------------------------------------------------------------------------------
+Netlists do not match.
+
+Subcircuit pins:
+Circuit 1: extracted                       |Circuit 2: extracted                       
+-------------------------------------------|-------------------------------------------
+xin                                        |xin                                        
+avss                                       |avss                                       
+avdd                                       |avdd                                       
+vbreg                                      |vbreg                                      
+---------------------------------------------------------------------------------------
+Cell pin lists are equivalent.
+Device classes extracted and extracted are equivalent.
+
+Final result: Netlists do not match.

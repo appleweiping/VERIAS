@@ -1,0 +1,531 @@
+{
+  "schema": 1,
+  "id": "cdb_lfa_fully_differential_telescopic_ota",
+  "source_file": "Netlist",
+  "top": "DC_converter_2018_11_09_telescopic_ota_schematic",
+  "scope": "declared_dut",
+  "reference_image": "Schematic.PNG",
+  "reference_page": 1,
+  "auxiliary_images": [],
+  "official_match_status": "scope_review_required",
+  "official_match_notes": [
+    "Declared DUT retains internal bias nets missing from its port list and two load capacitors; no port repair inferred."
+  ],
+  "source_path": "/workspace/Netlist2Schematic/data/align_pairs/cdb_lfa_fully_differential_telescopic_ota/Netlist",
+  "source_sha256": "c94ee216009760d2f09484db163413167a1bb4c0fa24b1f318a864b77e0a54cb",
+  "source_relative_path": "cdb_lfa_fully_differential_telescopic_ota/Netlist",
+  "normalized_path": "/workspace/n2s-cloud/continuation/source-ground-context/prepared-55-v2/cdb_lfa_fully_differential_telescopic_ota.sp",
+  "trace_path": "/workspace/n2s-cloud/continuation/source-ground-context/prepared-55-v2/cdb_lfa_fully_differential_telescopic_ota.trace.json",
+  "registry": "align_bare_mos_4pin_v1",
+  "input_status": "parsed",
+  "blocked_reason": null,
+  "simulation_ready": false,
+  "simulation_limitation": "Structural preparation only; no model/testbench/numerical validation performed.",
+  "parameter_authority": "source_symbolic_or_literal",
+  "images": [
+    {
+      "file": "Schematic.PNG",
+      "source": "CircuitsDatabase/Sized_Netlists/Low_frequency_analog/Fully_differential_telescopic_OTA/Schematic.PNG",
+      "blob": "3e90342db38bddfb95085af671cc9dc2646228a5",
+      "sha256": "4c6cc62bd4f35c632765345f70f702389b38dd07afb7adfe512a2da50e8bd37c"
+    }
+  ],
+  "path_portability": "source_relative_path is relative to the pair dataset; normalized_path/trace_path/source_path are runtime-local generated locations. Rerun prepare_align_review on each checkout/host.",
+  "primitive_canonicalization": "Existing strict parser canonicalizes bare Spectre nmos/pmos keyword masters into device kind; Device.model may therefore be None. Literal masters remain in normalized source and trace.original_fields. Custom named models are never substituted by this adapter and must remain explicit or block parsing.",
+  "source_parse_policy": {
+    "policy_version": "original_source_ground_v1",
+    "source_sha256": "c94ee216009760d2f09484db163413167a1bb4c0fa24b1f318a864b77e0a54cb",
+    "authority": "original_source_language_or_declarations_not_parenthesized_instances",
+    "original_language": "spice_or_derived_spice",
+    "parser_kwargs": {
+      "dialect": "spice",
+      "ground_aliases": true
+    }
+  },
+  "source_parse_policy_sha256": "82ef5cea5a353870d16ce32e5196e6dbf1476b01357203d764a446afc190c286",
+  "requires_registry": false,
+  "source_dialect": "spice_or_hspice",
+  "selected_definitions": [
+    "DC_converter_2018_11_09_telescopic_ota_schematic"
+  ],
+  "excluded_statement_count": 24,
+  "n_devices": 12,
+  "kinds": {
+    "nmos": 6,
+    "pmos": 4,
+    "cap": 2
+  },
+  "ports": [
+    "vbiasnd",
+    "vinn",
+    "vinp",
+    "voutn",
+    "voutp",
+    "D1"
+  ],
+  "name_map": {
+    "adapter_devices": [
+      {
+        "scope": "DC_converter_2018_11_09_telescopic_ota_schematic",
+        "source_name": "m9",
+        "normalized_name": "m9"
+      },
+      {
+        "scope": "DC_converter_2018_11_09_telescopic_ota_schematic",
+        "source_name": "m8",
+        "normalized_name": "m8"
+      },
+      {
+        "scope": "DC_converter_2018_11_09_telescopic_ota_schematic",
+        "source_name": "m5",
+        "normalized_name": "m5"
+      },
+      {
+        "scope": "DC_converter_2018_11_09_telescopic_ota_schematic",
+        "source_name": "m4",
+        "normalized_name": "m4"
+      },
+      {
+        "scope": "DC_converter_2018_11_09_telescopic_ota_schematic",
+        "source_name": "m3",
+        "normalized_name": "m3"
+      },
+      {
+        "scope": "DC_converter_2018_11_09_telescopic_ota_schematic",
+        "source_name": "m0",
+        "normalized_name": "m0"
+      },
+      {
+        "scope": "DC_converter_2018_11_09_telescopic_ota_schematic",
+        "source_name": "m7",
+        "normalized_name": "m7"
+      },
+      {
+        "scope": "DC_converter_2018_11_09_telescopic_ota_schematic",
+        "source_name": "m6",
+        "normalized_name": "m6"
+      },
+      {
+        "scope": "DC_converter_2018_11_09_telescopic_ota_schematic",
+        "source_name": "m2",
+        "normalized_name": "m2"
+      },
+      {
+        "scope": "DC_converter_2018_11_09_telescopic_ota_schematic",
+        "source_name": "m1",
+        "normalized_name": "m1"
+      },
+      {
+        "scope": "DC_converter_2018_11_09_telescopic_ota_schematic",
+        "source_name": "c2",
+        "normalized_name": "c2"
+      },
+      {
+        "scope": "DC_converter_2018_11_09_telescopic_ota_schematic",
+        "source_name": "c3",
+        "normalized_name": "c3"
+      }
+    ],
+    "flattened_devices": [
+      {
+        "source_instance_path": [
+          "m9"
+        ],
+        "normalized_name": "m9",
+        "parsed_pins": {
+          "d": "voutn",
+          "g": "vbiasn",
+          "s": "net8",
+          "b": "0"
+        }
+      },
+      {
+        "source_instance_path": [
+          "m8"
+        ],
+        "normalized_name": "m8",
+        "parsed_pins": {
+          "d": "voutp",
+          "g": "vbiasn",
+          "s": "net014",
+          "b": "0"
+        }
+      },
+      {
+        "source_instance_path": [
+          "m5"
+        ],
+        "normalized_name": "m5",
+        "parsed_pins": {
+          "d": "D1",
+          "g": "D1",
+          "s": "0",
+          "b": "0"
+        }
+      },
+      {
+        "source_instance_path": [
+          "m4"
+        ],
+        "normalized_name": "m4",
+        "parsed_pins": {
+          "d": "net10",
+          "g": "vbiasnd",
+          "s": "0",
+          "b": "0"
+        }
+      },
+      {
+        "source_instance_path": [
+          "m3"
+        ],
+        "normalized_name": "m3",
+        "parsed_pins": {
+          "d": "net014",
+          "g": "vinn",
+          "s": "net10",
+          "b": "0"
+        }
+      },
+      {
+        "source_instance_path": [
+          "m0"
+        ],
+        "normalized_name": "m0",
+        "parsed_pins": {
+          "d": "net8",
+          "g": "vinp",
+          "s": "net10",
+          "b": "0"
+        }
+      },
+      {
+        "source_instance_path": [
+          "m7"
+        ],
+        "normalized_name": "m7",
+        "parsed_pins": {
+          "d": "voutp",
+          "g": "vbiasp",
+          "s": "net012",
+          "b": "net012"
+        }
+      },
+      {
+        "source_instance_path": [
+          "m6"
+        ],
+        "normalized_name": "m6",
+        "parsed_pins": {
+          "d": "voutn",
+          "g": "vbiasp",
+          "s": "net06",
+          "b": "net06"
+        }
+      },
+      {
+        "source_instance_path": [
+          "m2"
+        ],
+        "normalized_name": "m2",
+        "parsed_pins": {
+          "d": "net012",
+          "g": "vbiasp1",
+          "s": "vdd!",
+          "b": "vdd!"
+        }
+      },
+      {
+        "source_instance_path": [
+          "m1"
+        ],
+        "normalized_name": "m1",
+        "parsed_pins": {
+          "d": "net06",
+          "g": "vbiasp1",
+          "s": "vdd!",
+          "b": "vdd!"
+        }
+      },
+      {
+        "source_instance_path": [
+          "c2"
+        ],
+        "normalized_name": "c2",
+        "parsed_pins": {
+          "p": "voutp",
+          "n": "0"
+        }
+      },
+      {
+        "source_instance_path": [
+          "c3"
+        ],
+        "normalized_name": "c3",
+        "parsed_pins": {
+          "p": "voutn",
+          "n": "0"
+        }
+      }
+    ],
+    "source_nets": [
+      {
+        "scope": "DC_converter_2018_11_09_telescopic_ota_schematic",
+        "source_name": "voutn",
+        "normalized_source_name": "voutn"
+      },
+      {
+        "scope": "DC_converter_2018_11_09_telescopic_ota_schematic",
+        "source_name": "vbiasn",
+        "normalized_source_name": "vbiasn"
+      },
+      {
+        "scope": "DC_converter_2018_11_09_telescopic_ota_schematic",
+        "source_name": "net8",
+        "normalized_source_name": "net8"
+      },
+      {
+        "scope": "DC_converter_2018_11_09_telescopic_ota_schematic",
+        "source_name": "0",
+        "normalized_source_name": "0"
+      },
+      {
+        "scope": "DC_converter_2018_11_09_telescopic_ota_schematic",
+        "source_name": "voutp",
+        "normalized_source_name": "voutp"
+      },
+      {
+        "scope": "DC_converter_2018_11_09_telescopic_ota_schematic",
+        "source_name": "vbiasn",
+        "normalized_source_name": "vbiasn"
+      },
+      {
+        "scope": "DC_converter_2018_11_09_telescopic_ota_schematic",
+        "source_name": "net014",
+        "normalized_source_name": "net014"
+      },
+      {
+        "scope": "DC_converter_2018_11_09_telescopic_ota_schematic",
+        "source_name": "0",
+        "normalized_source_name": "0"
+      },
+      {
+        "scope": "DC_converter_2018_11_09_telescopic_ota_schematic",
+        "source_name": "D1",
+        "normalized_source_name": "D1"
+      },
+      {
+        "scope": "DC_converter_2018_11_09_telescopic_ota_schematic",
+        "source_name": "D1",
+        "normalized_source_name": "D1"
+      },
+      {
+        "scope": "DC_converter_2018_11_09_telescopic_ota_schematic",
+        "source_name": "0",
+        "normalized_source_name": "0"
+      },
+      {
+        "scope": "DC_converter_2018_11_09_telescopic_ota_schematic",
+        "source_name": "0",
+        "normalized_source_name": "0"
+      },
+      {
+        "scope": "DC_converter_2018_11_09_telescopic_ota_schematic",
+        "source_name": "net10",
+        "normalized_source_name": "net10"
+      },
+      {
+        "scope": "DC_converter_2018_11_09_telescopic_ota_schematic",
+        "source_name": "vbiasnd",
+        "normalized_source_name": "vbiasnd"
+      },
+      {
+        "scope": "DC_converter_2018_11_09_telescopic_ota_schematic",
+        "source_name": "0",
+        "normalized_source_name": "0"
+      },
+      {
+        "scope": "DC_converter_2018_11_09_telescopic_ota_schematic",
+        "source_name": "0",
+        "normalized_source_name": "0"
+      },
+      {
+        "scope": "DC_converter_2018_11_09_telescopic_ota_schematic",
+        "source_name": "net014",
+        "normalized_source_name": "net014"
+      },
+      {
+        "scope": "DC_converter_2018_11_09_telescopic_ota_schematic",
+        "source_name": "vinn",
+        "normalized_source_name": "vinn"
+      },
+      {
+        "scope": "DC_converter_2018_11_09_telescopic_ota_schematic",
+        "source_name": "net10",
+        "normalized_source_name": "net10"
+      },
+      {
+        "scope": "DC_converter_2018_11_09_telescopic_ota_schematic",
+        "source_name": "0",
+        "normalized_source_name": "0"
+      },
+      {
+        "scope": "DC_converter_2018_11_09_telescopic_ota_schematic",
+        "source_name": "net8",
+        "normalized_source_name": "net8"
+      },
+      {
+        "scope": "DC_converter_2018_11_09_telescopic_ota_schematic",
+        "source_name": "vinp",
+        "normalized_source_name": "vinp"
+      },
+      {
+        "scope": "DC_converter_2018_11_09_telescopic_ota_schematic",
+        "source_name": "net10",
+        "normalized_source_name": "net10"
+      },
+      {
+        "scope": "DC_converter_2018_11_09_telescopic_ota_schematic",
+        "source_name": "0",
+        "normalized_source_name": "0"
+      },
+      {
+        "scope": "DC_converter_2018_11_09_telescopic_ota_schematic",
+        "source_name": "voutp",
+        "normalized_source_name": "voutp"
+      },
+      {
+        "scope": "DC_converter_2018_11_09_telescopic_ota_schematic",
+        "source_name": "vbiasp",
+        "normalized_source_name": "vbiasp"
+      },
+      {
+        "scope": "DC_converter_2018_11_09_telescopic_ota_schematic",
+        "source_name": "net012",
+        "normalized_source_name": "net012"
+      },
+      {
+        "scope": "DC_converter_2018_11_09_telescopic_ota_schematic",
+        "source_name": "net012",
+        "normalized_source_name": "net012"
+      },
+      {
+        "scope": "DC_converter_2018_11_09_telescopic_ota_schematic",
+        "source_name": "voutn",
+        "normalized_source_name": "voutn"
+      },
+      {
+        "scope": "DC_converter_2018_11_09_telescopic_ota_schematic",
+        "source_name": "vbiasp",
+        "normalized_source_name": "vbiasp"
+      },
+      {
+        "scope": "DC_converter_2018_11_09_telescopic_ota_schematic",
+        "source_name": "net06",
+        "normalized_source_name": "net06"
+      },
+      {
+        "scope": "DC_converter_2018_11_09_telescopic_ota_schematic",
+        "source_name": "net06",
+        "normalized_source_name": "net06"
+      },
+      {
+        "scope": "DC_converter_2018_11_09_telescopic_ota_schematic",
+        "source_name": "net012",
+        "normalized_source_name": "net012"
+      },
+      {
+        "scope": "DC_converter_2018_11_09_telescopic_ota_schematic",
+        "source_name": "vbiasp1",
+        "normalized_source_name": "vbiasp1"
+      },
+      {
+        "scope": "DC_converter_2018_11_09_telescopic_ota_schematic",
+        "source_name": "vdd!",
+        "normalized_source_name": "vdd!"
+      },
+      {
+        "scope": "DC_converter_2018_11_09_telescopic_ota_schematic",
+        "source_name": "vdd!",
+        "normalized_source_name": "vdd!"
+      },
+      {
+        "scope": "DC_converter_2018_11_09_telescopic_ota_schematic",
+        "source_name": "net06",
+        "normalized_source_name": "net06"
+      },
+      {
+        "scope": "DC_converter_2018_11_09_telescopic_ota_schematic",
+        "source_name": "vbiasp1",
+        "normalized_source_name": "vbiasp1"
+      },
+      {
+        "scope": "DC_converter_2018_11_09_telescopic_ota_schematic",
+        "source_name": "vdd!",
+        "normalized_source_name": "vdd!"
+      },
+      {
+        "scope": "DC_converter_2018_11_09_telescopic_ota_schematic",
+        "source_name": "vdd!",
+        "normalized_source_name": "vdd!"
+      },
+      {
+        "scope": "DC_converter_2018_11_09_telescopic_ota_schematic",
+        "source_name": "voutp",
+        "normalized_source_name": "voutp"
+      },
+      {
+        "scope": "DC_converter_2018_11_09_telescopic_ota_schematic",
+        "source_name": "0",
+        "normalized_source_name": "0"
+      },
+      {
+        "scope": "DC_converter_2018_11_09_telescopic_ota_schematic",
+        "source_name": "voutn",
+        "normalized_source_name": "voutn"
+      },
+      {
+        "scope": "DC_converter_2018_11_09_telescopic_ota_schematic",
+        "source_name": "0",
+        "normalized_source_name": "0"
+      }
+    ],
+    "normalized_nets": [
+      "0",
+      "D1",
+      "net012",
+      "net014",
+      "net06",
+      "net10",
+      "net8",
+      "vbiasn",
+      "vbiasnd",
+      "vbiasp",
+      "vbiasp1",
+      "vdd!",
+      "vinn",
+      "vinp",
+      "voutn",
+      "voutp"
+    ],
+    "note": "Adapter preserves source spelling in normalized text. Flattened instance paths, parsed pin nets and net-origin classification record parser canonicalization separately.",
+    "net_origin": {
+      "voutn": "user",
+      "vbiasn": "user",
+      "net8": "user",
+      "0": "user",
+      "voutp": "user",
+      "net014": "user",
+      "D1": "user",
+      "net10": "user",
+      "vbiasnd": "user",
+      "vinn": "user",
+      "vinp": "user",
+      "vbiasp": "user",
+      "net012": "user",
+      "net06": "user",
+      "vbiasp1": "user",
+      "vdd!": "user"
+    }
+  }
+}

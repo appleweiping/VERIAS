@@ -1,0 +1,114 @@
+{
+ "condition": "raw",
+ "convert_report": {
+  "by_kind": {
+   "nmos": 6,
+   "pmos": 3
+  },
+  "control_blocks": 0,
+  "converted": 9,
+  "extra_pins": {},
+  "kept_x": [],
+  "ok": true,
+  "pdk": "sg13g2",
+  "pin_count_errors": [],
+  "unknown_models": []
+ },
+ "deck": "/workspace/n2s-cloud/continuation/nsx-freeze2-recovery-01/inputs/c_2b370eb91e81.sp",
+ "deck_sha256": "0e30d3e583f748399a79d36d25bbe70c234fb532e06839a42ea0f95afe53bf0a",
+ "dev": {
+  "M10": "M8",
+  "M5": "M10",
+  "M6": "M9",
+  "M7": "M5",
+  "M8": "M6",
+  "M9": "M7",
+  "Mdummy0": "Mdummy0",
+  "Mdummy1": "Mdummy1",
+  "MdummyP": "MdummyP"
+ },
+ "dev_converted": {
+  "M10": "M8",
+  "M5": "M10",
+  "M6": "M9",
+  "M7": "M5",
+  "M8": "M6",
+  "M9": "M7",
+  "Mdummy0": "Mdummy0",
+  "Mdummy1": "Mdummy1",
+  "MdummyP": "MdummyP"
+ },
+ "diagnostic_workaround": null,
+ "id": "c_2b370eb91e81",
+ "ingest_ok": true,
+ "license": [
+  "Apache-2.0"
+ ],
+ "n_devices": 9,
+ "net": {
+  "GND": "GND",
+  "Ibias_1u": "Ibias_1u",
+  "VCC": "VCC",
+  "min": "min",
+  "out": "out",
+  "plus": "plus",
+  "tail": "tail",
+  "vbp": "vbp"
+ },
+ "net_map_issues": [],
+ "opaque_id": "nsx012",
+ "path": "FLDO/design_data/xschem/ldo_ota.sch",
+ "pdk": "sg13g2",
+ "ports": [
+  {
+   "direction": "inout",
+   "name": "VCC",
+   "role": "supply"
+  },
+  {
+   "direction": "inout",
+   "name": "GND",
+   "role": "ground"
+  },
+  {
+   "direction": "in",
+   "name": "Ibias_1u",
+   "role": "signal"
+  },
+  {
+   "direction": "in",
+   "name": "plus",
+   "role": "signal"
+  },
+  {
+   "direction": "in",
+   "name": "min",
+   "role": "signal"
+  },
+  {
+   "direction": "out",
+   "name": "out",
+   "role": "signal"
+  }
+ ],
+ "rails_seen_by_framework": {
+  "GND": "ground",
+  "VCC": "supply"
+ },
+ "repo": "IHP-GmbH/TO_Sep2025",
+ "roundtrip_issues": [],
+ "roundtrip_ok": true,
+ "sch": "/workspace/n2s-cloud/continuation/nsx-freeze2-recovery-01/n2s_data/stage1/IHP-GmbH__TO_Sep2025/FLDO/design_data/xschem/ldo_ota.sch",
+ "seed": 0,
+ "sha": "113f1ab0426024b343a74071b34aee6d12de2b3e",
+ "sim_netlist": "/workspace/n2s-cloud/continuation/nsx-freeze2-recovery-01/n2s_data/netlists/sim/c_2b370eb91e81.spice",
+ "sim_sha256": "c08cf08177bd8948b1a1e691fd377da510bdb0e687d95d4cdda6c750299edab5",
+ "spice_ground_merge": [],
+ "sym_dirs": [
+  "/workspace/n2s-cloud/continuation/nsx-freeze2-recovery-01/n2s_data/stage1/IHP-GmbH__TO_Sep2025/FLDO/design_data/xschem",
+  "/workspace/n2s-cloud/continuation/nsx-freeze2-recovery-01/n2s_data/stage1/IHP-GmbH__TO_Sep2025/FLDO/design_data/xschem",
+  "/workspace/n2s-cloud/continuation/nsx-freeze2-recovery-01/n2s_data/stage1/IHP-GmbH__TO_Sep2025"
+ ],
+ "tier": "S",
+ "unresolved_cells": []
+}

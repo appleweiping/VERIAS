@@ -1,0 +1,737 @@
+{
+  "circuit": "cdb_pm_sc_dc_dc_converter_3_1",
+  "image": "data/align_pairs/cdb_pm_sc_dc_dc_converter_3_1/schematic.png",
+  "image_px": [
+    930,
+    774
+  ],
+  "coordinate_convention": "pixels, origin top-left, y grows downward",
+  "devices": [
+    {
+      "drawn_name": null,
+      "netlist_name": "xp0",
+      "netlist_kind": "pmos",
+      "glyph": "switch",
+      "absorbed_into": "SW_top1_phi1_vin_net4",
+      "center": [
+        244,
+        306
+      ],
+      "bbox": [
+        231,
+        296,
+        256,
+        316
+      ],
+      "gate_side": null,
+      "source_toward": "right",
+      "label_side": "top",
+      "evidence": "Top-left switch, phase text 'phi1' above. Left terminal = the 'Vin' wire (y~314, x 141-236) = xp0 drain vin; right terminal = top-wire segment x 252-422 that drops at x=323 to the top plate of drawn C1 = net4 (xp0 source, c0 p). Gate phi1 = phase text. Exact terminal match."
+    },
+    {
+      "drawn_name": null,
+      "netlist_name": "xp3",
+      "netlist_kind": "pmos",
+      "glyph": "switch",
+      "absorbed_into": "SW_top2_phi2_net4_net2",
+      "center": [
+        430,
+        306
+      ],
+      "bbox": [
+        418,
+        293,
+        442,
+        316
+      ],
+      "gate_side": null,
+      "source_toward": "right",
+      "label_side": "top",
+      "evidence": "Top-middle switch, phase text 'phi2' above. Left terminal = net4 (top wire x 252-422, C1 top plate) = xp3 drain; right terminal = top wire x 438-624 = net2 (C2 top plate, upper end of the xp1 diagonal). Our xp3 source is vout, so the drawn right terminal differs (chained in the drawing, star in the netlist). Mapped by elimination: the only phi2-gated PMOS left after xp5 (exact top-right match) and the only one with a terminal on net4."
+    },
+    {
+      "drawn_name": null,
+      "netlist_name": "xp5",
+      "netlist_kind": "pmos",
+      "glyph": "switch",
+      "absorbed_into": "SW_top3_phi2_net2_vout",
+      "center": [
+        632,
+        306
+      ],
+      "bbox": [
+        620,
+        293,
+        644,
+        316
+      ],
+      "gate_side": null,
+      "source_toward": "right",
+      "label_side": "top",
+      "evidence": "Top-right switch, phase text 'phi2' above. Left terminal = net2 (top wire x 438-624) = xp5 drain; right terminal = the 'Vout' wire (x 639-811) = xp5 source vout. Gate phi2. Exact terminal match."
+    },
+    {
+      "drawn_name": null,
+      "netlist_name": "xp4",
+      "netlist_kind": "nmos",
+      "glyph": "switch",
+      "absorbed_into": "SW_bot1_phi2_bar_0_net03",
+      "center": [
+        244,
+        433
+      ],
+      "bbox": [
+        231,
+        423,
+        256,
+        443
+      ],
+      "gate_side": null,
+      "source_toward": "left",
+      "label_side": "top",
+      "evidence": "Bottom-left switch, phase text 'phi2' above. Left terminal = the wire labelled 'Vss' (y~441, x 141-236) = our ground node 0 = xp4 source; right terminal = bottom wire x 252-422 = net03 (C1 bottom plate, lower end of the xp1 diagonal) = xp4 drain. Our xp4 is an NMOS (despite its name) gated by phi2_bar; the drawn 'phi2' is its conduction phase. Exact terminal match with 'Vss' = node 0."
+    },
+    {
+      "drawn_name": null,
+      "netlist_name": "xn0",
+      "netlist_kind": "nmos",
+      "glyph": "switch",
+      "absorbed_into": "SW_bot2_phi2_bar_net03_net1",
+      "center": [
+        430,
+        433
+      ],
+      "bbox": [
+        418,
+        420,
+        442,
+        443
+      ],
+      "gate_side": null,
+      "source_toward": "left",
+      "label_side": "top",
+      "evidence": "Bottom-middle switch, phase text 'phi2' above. Left terminal = net03 (bottom wire x 252-422); right terminal = bottom wire x 438-545 = net1 (C2 bottom plate, lower end of the xp2 diagonal) = xn0 drain. Our xn0 source is ground node 0, so the drawn left terminal differs (chained in the drawing, star in the netlist). NMOS gated by phi2_bar (drawn 'phi2'). Mapped by elimination: the only phi2_bar-gated NMOS left after xp4 (exact bottom-left match) and the only one with a terminal on net1."
+    },
+    {
+      "drawn_name": null,
+      "netlist_name": "xp1",
+      "netlist_kind": "pmos",
+      "glyph": "switch",
+      "absorbed_into": "SW_diag1_phi1_net03_net2",
+      "center": [
+        429,
+        375
+      ],
+      "bbox": [
+        416,
+        359,
+        441,
+        389
+      ],
+      "gate_side": null,
+      "source_toward": "left",
+      "label_side": "left",
+      "evidence": "Left diagonal switch (~30 deg), phase text 'phi1' to its upper left. Lower-left end (323,441) on net03 (C1 bottom plate) = xp1 source; upper-right end (540,313) on net2 (C2 top plate) = xp1 drain. Gate phi1. Exact terminal match."
+    },
+    {
+      "drawn_name": null,
+      "netlist_name": "xp2",
+      "netlist_kind": "pmos",
+      "glyph": "switch",
+      "absorbed_into": "SW_diag2_phi1_net1_vout",
+      "center": [
+        641,
+        376
+      ],
+      "bbox": [
+        628,
+        359,
+        652,
+        389
+      ],
+      "gate_side": null,
+      "source_toward": "right",
+      "label_side": "left",
+      "evidence": "Right diagonal switch (~30 deg), phase text 'phi1' to its upper left. Lower-left end (540,441) on net1 (C2 bottom plate) = xp2 drain; upper-right end joins the Vout wire at ~(750,314) = xp2 source vout. Gate phi1. Exact terminal match."
+    },
+    {
+      "drawn_name": "C1",
+      "netlist_name": "c0",
+      "netlist_kind": "cap",
+      "glyph": "capacitor",
+      "absorbed_into": null,
+      "center": [
+        323,
+        377
+      ],
+      "bbox": [
+        307,
+        370,
+        340,
+        387
+      ],
+      "gate_side": null,
+      "source_toward": null,
+      "label_side": "left",
+      "evidence": "Drawn 'C1' (left vertical rung, x=323): top plate on net4 (between xp0 and xp3), bottom plate on net03 (xp4, lower end of the xp1 diagonal) = our c0 (p=net4, n=net03). Value (200 pF) not drawn."
+    },
+    {
+      "drawn_name": "C2",
+      "netlist_name": "c1",
+      "netlist_kind": "cap",
+      "glyph": "capacitor",
+      "absorbed_into": null,
+      "center": [
+        540,
+        377
+      ],
+      "bbox": [
+        524,
+        370,
+        557,
+        387
+      ],
+      "gate_side": null,
+      "source_toward": null,
+      "label_side": "left",
+      "evidence": "Drawn 'C2' (right vertical rung, x=540): top plate on net2 (upper end of the xp1 diagonal, xp5), bottom plate on net1 (xn0, lower end of the xp2 diagonal) = our c1 (p=net2, n=net1). Value (200 pF) not drawn."
+    }
+  ],
+  "abstract_symbols": [
+    {
+      "id": "SW_top1_phi1_vin_net4",
+      "kind": "switch",
+      "netlist_devices": [
+        "xp0"
+      ],
+      "center": [
+        244,
+        306
+      ],
+      "bbox": [
+        231,
+        296,
+        256,
+        316
+      ]
+    },
+    {
+      "id": "SW_top2_phi2_net4_net2",
+      "kind": "switch",
+      "netlist_devices": [
+        "xp3"
+      ],
+      "center": [
+        430,
+        306
+      ],
+      "bbox": [
+        418,
+        293,
+        442,
+        316
+      ]
+    },
+    {
+      "id": "SW_top3_phi2_net2_vout",
+      "kind": "switch",
+      "netlist_devices": [
+        "xp5"
+      ],
+      "center": [
+        632,
+        306
+      ],
+      "bbox": [
+        620,
+        293,
+        644,
+        316
+      ]
+    },
+    {
+      "id": "SW_bot1_phi2_bar_0_net03",
+      "kind": "switch",
+      "netlist_devices": [
+        "xp4"
+      ],
+      "center": [
+        244,
+        433
+      ],
+      "bbox": [
+        231,
+        423,
+        256,
+        443
+      ]
+    },
+    {
+      "id": "SW_bot2_phi2_bar_net03_net1",
+      "kind": "switch",
+      "netlist_devices": [
+        "xn0"
+      ],
+      "center": [
+        430,
+        433
+      ],
+      "bbox": [
+        418,
+        420,
+        442,
+        443
+      ]
+    },
+    {
+      "id": "SW_diag1_phi1_net03_net2",
+      "kind": "switch",
+      "netlist_devices": [
+        "xp1"
+      ],
+      "center": [
+        429,
+        375
+      ],
+      "bbox": [
+        416,
+        359,
+        441,
+        389
+      ]
+    },
+    {
+      "id": "SW_diag2_phi1_net1_vout",
+      "kind": "switch",
+      "netlist_devices": [
+        "xp2"
+      ],
+      "center": [
+        641,
+        376
+      ],
+      "bbox": [
+        628,
+        359,
+        652,
+        389
+      ]
+    }
+  ],
+  "external_elements": [
+    {
+      "kind": "block:battery",
+      "net": "vin",
+      "center": [
+        82,
+        78
+      ],
+      "note": "Blue box 'Battery' ~[0,0,165,156], top-left of the block diagram; its arrow feeds the DC-DC Converter box (converter input = vin). Not a device of our netlist (the testbench source v0 is outside the generation input)."
+    },
+    {
+      "kind": "block:dc_dc_converter_hierarchy_parent",
+      "net": "vin,vout",
+      "center": [
+        476,
+        78
+      ],
+      "note": "Blue box 'DC-DC Converter' ~[262,6,689,148] between Battery and Load; it stands for this whole subckt. An orange dotted arrow (x~472, y~150-229) points down into the orange dashed box that holds the switch-level core (zoom-in)."
+    },
+    {
+      "kind": "block:load",
+      "net": "vout",
+      "center": [
+        847,
+        78
+      ],
+      "note": "Blue box 'Load' ~[765,0,929,156], top-right; fed by the arrow from the DC-DC Converter box (converter output = vout). Not a device of our netlist (the testbench load r0 || c2 is outside the generation input)."
+    },
+    {
+      "kind": "dashed_box",
+      "net": "",
+      "center": [
+        471,
+        359
+      ],
+      "note": "Orange dashed rectangle ~[64,231,878,487] enclosing the whole switch-level core (all 9 devices of our netlist)."
+    },
+    {
+      "kind": "caption_text",
+      "net": "",
+      "center": [
+        470,
+        551
+      ],
+      "note": "Caption '3:1 Series Parallel DC-DC Converter (ISO - OPG)' ~[108,514,835,593] under the dashed box."
+    },
+    {
+      "kind": "block:non_overlapping_clock_generator",
+      "net": "phi1,phi2",
+      "center": [
+        442,
+        705
+      ],
+      "note": "Blue box 'Non-overlapping clock generator' ~[258,655,626,757] below the caption; produces phi1 and phi2 (our third clock net phi2_bar is not drawn). Not a device of our netlist; reaches the switches by phase name only (no wire to the core)."
+    },
+    {
+      "kind": "signal_arrow_out",
+      "net": "phi1",
+      "center": [
+        689,
+        679
+      ],
+      "note": "Clock-generator output arrow y~679, x 627-751, labelled 'phi1' above it."
+    },
+    {
+      "kind": "signal_arrow_out",
+      "net": "phi2",
+      "center": [
+        689,
+        730
+      ],
+      "note": "Clock-generator output arrow y~730, x 627-751, labelled 'phi2' above it."
+    },
+    {
+      "kind": "signal_arrow_in",
+      "net": "",
+      "center": [
+        180,
+        705
+      ],
+      "note": "Arrow from x~101 into the clock generator at y~705, labelled 'Clock' ~[142,665,232,691]; 'Clock' is not a netlist net."
+    }
+  ],
+  "ports": [
+    {
+      "net": "vin",
+      "side": "left",
+      "anchor": [
+        141,
+        314
+      ],
+      "drawn_as": "pin_stub",
+      "note": "Open stub: the top wire y~314 from its free left end x=141 to the xp0 switch (x 236); text 'Vin' (~[104,277,152,301]) above it; no pin glyph. Same convention as the other round-5 annotations (open stub + text above = pin_stub)."
+    },
+    {
+      "net": "0",
+      "side": "left",
+      "anchor": [
+        141,
+        441
+      ],
+      "drawn_as": "text_label",
+      "note": "Text 'Vss' (~[103,403,154,428]) above the free left end of the bottom wire (y~441, x 141-236) into xp4. By connectivity this wire is our global ground node 0 (sources of xp4 and xn0), not our subckt port vss (NMOS bulks only, not drawn; held at 0 V by v3 in the testbench)."
+    },
+    {
+      "net": "vout",
+      "side": "right",
+      "anchor": [
+        811,
+        314
+      ],
+      "drawn_as": "pin_stub",
+      "note": "Open stub: the top wire y~314 from xp5 (x 639) and the xp2 diagonal junction (~750) to its free right end x=811; text 'Vout' (~[774,277,850,302]) above it; no pin glyph (open stub + text above = pin_stub)."
+    },
+    {
+      "net": "phi1",
+      "side": "bottom",
+      "anchor": [
+        751,
+        679
+      ],
+      "drawn_as": "text_label",
+      "note": "Upper output arrow of the clock-generator block (y~679, x 627-751), labelled 'phi1' above it; inside the core phi1 is phase text only (see net_presentation)."
+    },
+    {
+      "net": "phi2",
+      "side": "bottom",
+      "anchor": [
+        751,
+        730
+      ],
+      "drawn_as": "text_label",
+      "note": "Lower output arrow of the clock-generator block (y~730, x 627-751), labelled 'phi2' above it; inside the core phi2 is phase text only (see net_presentation)."
+    }
+  ],
+  "ports_not_drawn": [
+    {
+      "net": "phi2_bar",
+      "note": "Gate net of the NMOS switches xp4 and xn0. Never written as 'phi2_bar': the drawing labels those two switches 'phi2' (their conduction phase) and the clock-generator block has only phi1/phi2 output arrows. See net_presentation."
+    },
+    {
+      "net": "vss",
+      "note": "Subckt port that ties only the NMOS bulks (xp4, xn0); bulks are not drawn. The drawn 'Vss' text names the wire of ground node 0 (see ports/rails)."
+    },
+    {
+      "net": "vdd",
+      "note": "Subckt port that ties only the PMOS bulks (xp0, xp1, xp2, xp3, xp5); not drawn."
+    }
+  ],
+  "rails": [
+    {
+      "net": "0",
+      "drawn_as": "text_label",
+      "positions": [
+        [
+          141,
+          441
+        ],
+        [
+          236,
+          441
+        ]
+      ],
+      "summary": "bottom",
+      "note": "The wire labelled 'Vss' (bottom-left, y~441, x 141-236, to xp4 only); no ground symbol. By connectivity it is our ground node 0 (xp4 and xn0 sources). Our ports vss (NMOS bulks) and vdd (PMOS bulks) are not drawn."
+    }
+  ],
+  "net_presentation": [
+    {
+      "net": "vin",
+      "style": "wire_and_label",
+      "note": "Text 'Vin' (~[104,277,152,301]) above the left end of the top wire (y~314, x 141-236), which goes only to switch xp0 (its drain). No port symbol."
+    },
+    {
+      "net": "0",
+      "style": "wire_and_label",
+      "note": "Drawn as 'Vss': text (~[103,403,154,428]) above the left end of the bottom wire (y~441, x 141-236), drawn only to switch xp4 (its source). No ground symbol. The netlist's direct xn0-source connection to 0 is not drawn (the drawing reaches xn0 through net03 and xp4)."
+    },
+    {
+      "net": "vout",
+      "style": "wire_and_label",
+      "note": "Text 'Vout' (~[774,277,850,302]) above the right end of the top wire (y~314, x 640-811). Touches xp5 (from the left) and the xp2 diagonal (joins at ~[750,314]) only. The netlist's xp3 source on vout is drawn to net2 instead."
+    },
+    {
+      "net": "phi1",
+      "style": "label_only",
+      "note": "No wires. Text 'phi1' above xp0 (~254,280) and upper-left of the diagonal switches xp1 (~397,382) and xp2 (~604,382), rotated along the diagonal; also labels the upper output arrow of the clock-generator block."
+    },
+    {
+      "net": "phi2",
+      "style": "label_only",
+      "note": "No wires. Text 'phi2' above the PMOS switches xp3 (~437,282) and xp5 (~641,282); also labels the lower output arrow of the clock-generator block. The 'phi2' texts above the bottom switches stand for phi2_bar in our netlist (see phi2_bar)."
+    },
+    {
+      "net": "phi2_bar",
+      "style": "label_only",
+      "note": "No wires and never written as 'phi2_bar': the gates of the NMOS switches xp4 and xn0 are shown only by the phase text 'phi2' above them (~244,412 and ~438,410); NMOS on phi2_bar conducts in the same phase as the PMOS phi2 switches. Not drawn at the clock-generator block."
+    },
+    {
+      "net": "net4",
+      "style": "wire",
+      "note": "Unlabelled. Top-wire segment y~314, x 252-422 plus the vertical drop at x=323 to the top plate of drawn C1 (c0). Connects xp0 (right terminal, its source), c0 (p) and xp3 (left terminal, its drain)."
+    },
+    {
+      "net": "net03",
+      "style": "wire",
+      "note": "Unlabelled. Bottom-wire segment y~441, x 252-422, the vertical from C1's bottom plate at x=323, and the xp1 diagonal starting at (323,441) up-right to the switch gap at ~(427,380). Connects xp4 (drain), c0 (n), xp1 (source) and (drawing only) xn0's left terminal."
+    },
+    {
+      "net": "net2",
+      "style": "wire",
+      "note": "Unlabelled. Top-wire segment y~314, x 438-624, the vertical at x=540 to the top plate of drawn C2 (c1), and the upper part of the xp1 diagonal from ~(436,374) to (540,313). Connects xp1 (drain), c1 (p), xp5 (drain) and (drawing only) xp3's right terminal."
+    },
+    {
+      "net": "net1",
+      "style": "wire",
+      "note": "Unlabelled. Bottom-wire segment y~441, x 438-545, the vertical from C2's bottom plate at x=540, and the xp2 diagonal from (540,441) up-right to the switch gap at ~(637,383). Connects xn0 (right terminal, its drain), c1 (n) and xp2 (drain)."
+    },
+    {
+      "net": "vdd",
+      "style": "not_drawn",
+      "note": "PMOS bulks (xp0, xp1, xp2, xp3, xp5) only; not drawn (off-schema style, ignored by the scorer)."
+    },
+    {
+      "net": "vss",
+      "style": "not_drawn",
+      "note": "NMOS bulks (xp4, xn0) only; not drawn (the drawn 'Vss' text is node 0). Off-schema style, ignored by the scorer."
+    }
+  ],
+  "symmetry": [],
+  "rows": [
+    [
+      "xp0",
+      "xp3",
+      "xp5"
+    ],
+    [
+      "c0",
+      "xp1",
+      "c1",
+      "xp2"
+    ],
+    [
+      "xp4",
+      "xn0"
+    ]
+  ],
+  "columns": [
+    [
+      "xp0",
+      "xp4"
+    ],
+    [
+      "c0"
+    ],
+    [
+      "xp3",
+      "xp1",
+      "xn0"
+    ],
+    [
+      "c1"
+    ],
+    [
+      "xp5",
+      "xp2"
+    ]
+  ],
+  "groups": [
+    {
+      "name": "sc_core_dashed_box",
+      "function": "3:1 series-parallel switched-capacitor DC-DC converter core, switch-level conceptual view (the orange dashed box)",
+      "devices": [
+        "xp0",
+        "xp3",
+        "xp4",
+        "xp1",
+        "xp5",
+        "xn0",
+        "xp2",
+        "c0",
+        "c1"
+      ],
+      "drawn_box": true
+    },
+    {
+      "name": "dc_dc_converter_block",
+      "function": "Block-diagram context: the 'DC-DC Converter' box between Battery and Load; the dashed core is its zoomed-in implementation",
+      "devices": [
+        "xp0",
+        "xp3",
+        "xp4",
+        "xp1",
+        "xp5",
+        "xn0",
+        "xp2",
+        "c0",
+        "c1"
+      ],
+      "drawn_box": true
+    },
+    {
+      "name": "phi1_series_switches",
+      "function": "phi1 series path stacking the flying caps between vin and vout: vin -xp0- C1(c0) -xp1- C2(c1) -xp2- vout (all PMOS gated by phi1)",
+      "devices": [
+        "xp0",
+        "xp1",
+        "xp2"
+      ],
+      "drawn_box": false
+    },
+    {
+      "name": "phi2_parallel_switches",
+      "function": "Phase-2 switches putting both flying caps in parallel between vout and ground node 0 (top plates via PMOS xp3/xp5 gated by phi2 on the top rail, bottom plates via NMOS xp4/xn0 gated by phi2_bar on the bottom rail; drawn chained along the rails, all labelled 'phi2')",
+      "devices": [
+        "xp3",
+        "xp5",
+        "xp4",
+        "xn0"
+      ],
+      "drawn_box": false
+    },
+    {
+      "name": "flying_capacitors",
+      "function": "Two flying capacitors drawn as vertical rungs between the rails (drawn C1 = c0 at x=323, drawn C2 = c1 at x=540)",
+      "devices": [
+        "c0",
+        "c1"
+      ],
+      "drawn_box": false
+    },
+    {
+      "name": "ladder_cell_1",
+      "function": "First repeating ladder cell: top switch xp0, bottom switch xp4, flying cap C1 (c0) and the phi1 diagonal xp1 that starts at C1's bottom plate",
+      "devices": [
+        "xp0",
+        "xp4",
+        "c0",
+        "xp1"
+      ],
+      "drawn_box": false
+    },
+    {
+      "name": "ladder_cell_2",
+      "function": "Second ladder cell (translate of cell 1 by dx~190-217 px): xp3, xn0, C2 (c1), diagonal xp2, plus the trailing output switch xp5",
+      "devices": [
+        "xp3",
+        "xn0",
+        "c1",
+        "xp2",
+        "xp5"
+      ],
+      "drawn_box": false
+    }
+  ],
+  "signal_flow": {
+    "inputs_side": "left",
+    "outputs_side": "right",
+    "direction": "left_to_right",
+    "notes": "Two-rail ladder: top rail Vin (left) -xp0- net4 -xp3- net2 -xp5- Vout (right); bottom rail 'Vss' (ground node 0, left) -xp4- net03 -xn0- net1. Flying caps are vertical rungs (C1/c0 at x=323, C2/c1 at x=540). Two up-right phi1 diagonals (xp1: net03->net2, xp2: net1->vout) carry the series path from lower-left to upper-right. The block diagram above also flows left to right (Battery -> DC-DC Converter -> Load); the clock generator below has Clock entering from the left and phi1/phi2 leaving to the right, linked to the switches by name only."
+  },
+  "topology_differences": [
+    "Drawn top-middle phase-2 switch (mapped to xp3) joins C1-top (net4) to C2-top (net2); in our netlist xp3 joins net4 directly to vout. Equivalent only while the phase-2 switches are on (xp5 then shorts net2 to vout); a different graph otherwise.",
+    "Drawn bottom-middle phase-2 switch (mapped to xn0) joins C1-bottom (net03) to C2-bottom (net1); in our netlist xn0 joins net1 directly to ground node 0. Equivalent only while the phase-2 switches are on (xp4 then shorts net03 to 0).",
+    "Hence the drawing shows a chained phase-2 network along the rails while our netlist uses a star to vout/0; the 'Vss' wire (node 0) is drawn touching only xp4 (netlist: xp4, xn0) and vout only xp5/xp2 (netlist: xp3, xp5, xp2).",
+    "Ground/supply naming: the drawn 'Vss' wire is, by connectivity, our global ground node 0 (sources of xp4 and xn0). Our subckt port vss ties only the NMOS bulks (xp4, xn0) and port vdd only the PMOS bulks (xp0, xp1, xp2, xp3, xp5); neither bulk net is drawn. In the testbench (sc_dc_dc_conv_tb.sp) vss is held at 0 V by v3 and vdd at 2 V by v4.",
+    "Switch device types and clock nets: our netlist realizes the top and diagonal switches as PMOS (xp0, xp1, xp2 gated by phi1; xp3, xp5 gated by phi2) and the two bottom switches as NMOS (xp4 - an NMOS despite its 'xp' name - and xn0) gated by phi2_bar. The drawing shows ideal switches labelled only with the phase: 'phi2' at the NMOS switches stands for our phi2_bar (same conduction phase as the PMOS phi2 switches); phi2_bar never appears as text, and the clock generator draws only phi1/phi2 outputs.",
+    "Capacitor names are shifted: drawn C1 (left, net4-net03) = our c0; drawn C2 (right, net2-net1) = our c1. Values (200 pF) are not shown.",
+    "All seven transistors are drawn as ideal switches: device type, l/nfin/nf, gate pins, drain/source orientation and the bulk connections (vdd/vss) are not drawn; the gate net appears only as the phase text phi1/phi2.",
+    "Battery, Load, the DC-DC Converter box, the non-overlapping clock generator, the Clock input and the caption are block-diagram context with no device in our netlist (the testbench load r0 || c2 and sources v0-v5 are not part of the generation input).",
+    "Relation to the round-4 annotation of this image: the ALIGN netlist it used (sc_dc_dc_converter.sp: m0..m8 NMOS, 1 pF, ports phi1 phi2 vout vin vss) and our netlist have the same star topology. Net map old -> ours: net10 -> net4, net9 -> net03, net8 -> net2, net7 -> net1, vss (channel side) -> 0, phi2 -> phi2 (PMOS) / phi2_bar (NMOS). Device map old -> ours: m0 -> xp0, m3 -> xp3, m6 -> xp5, m4 -> xp4, m7 -> xn0, m5 -> xp1, m8 -> xp2, c0 -> c0, c1 -> c1."
+  ],
+  "confidence_notes": [
+    "Geometry (centres, bboxes, port anchors, rail positions, rows/columns, groups) is carried over unchanged from the round-4 adjudicated annotation of the byte-identical image (md5 a2599b1e56da1c8baa8df2d81524b73a); only names, kinds and source_toward were re-derived for this netlist. Spot-checked here by pixel runs: top wire y=313-315 (runs 141-236, 252-422, 438-624, 639-811), bottom wire y=439-442 (141-236, 252-422, 438-543), C1/C2 verticals at x=323/540 (y 313-374 and 379-443); grid crops confirm the switch blades at the carried-over centres.",
+    "Connectivity traced with a connected-component pass over the core (dark pixels, 8-neighbour): {Vin wire + top-left blade}, {net4: top wire 252-422, C1 top, top-middle blade}, {net2: top wire 438-625, C2 top, upper part of the left diagonal, top-right blade}, {vout: top wire 639-811, upper part of the right diagonal}, {'Vss' = 0: bottom wire 141-236 + bottom-left blade}, {net03: bottom wire 252-422, C1 bottom, lower part of the left diagonal + its blade, bottom-middle blade}, {net1: bottom wire 438-545, C2 bottom, lower part of the right diagonal + its blade}.",
+    "Exact switch matches by terminals and phase: xp0 (vin-net4, phi1), xp5 (net2-vout, phi2), xp4 (net03-0, phi2_bar drawn 'phi2', with 'Vss' = node 0), xp1 (net03-net2, phi1, left diagonal), xp2 (net1-vout, phi1, right diagonal). Caps: xp0 joins vin to net4 and c0 = net4-net03, so drawn C1 = c0; xp1 joins net03 to net2 and c1 = net2-net1, so drawn C2 = c1.",
+    "xp3 and xn0 map uniquely by elimination plus one shared terminal and the phase: the top-middle phase-2 switch shares net4 only with xp3 (xp5 already matches the top-right switch exactly); the bottom-middle phase-2 switch shares net1 only with xn0 (xp4 already matches the bottom-left switch exactly). Each has one drawn terminal that differs from the netlist (see topology_differences). Same assignment as the round-4 mapping (m3/m7) translated.",
+    "gate_side is null for every switch because no gate terminal is drawn; the phase text that stands in for the gate is recorded in label_side (above the horizontal switches, upper-left of the diagonal blades).",
+    "source_toward = direction from the switch centre to the drawn terminal on our netlist source net (re-derived; the old values referred to the ALIGN netlist): xp0 right (net4), xp5 right (vout), xp4 left (node 0 = 'Vss' wire), xp1 left (net03 at the lower-left end of the ~30 deg diagonal), xp2 right (vout at the upper-right end). For xp3 (source vout) and xn0 (source 0) the netlist source is at neither drawn terminal; recorded as the terminal opposite the drawn drain (xp3: drain net4 on the left -> right, reaching vout via xp5; xn0: drain net1 on the right -> left, reaching 0 via xp4).",
+    "No mirror symmetry: the core is a two-cell ladder that repeats by translation, not reflection; vertical alignment (xp0/xp4, xp3/xp1/xn0, xp5/xp2) is captured in columns.",
+    "phi1/phi2 ports are anchored at the clock-generator output arrow tips (bottom of the image); inside the core they are distributed text labels only. phi2_bar, vss and vdd have no drawn port (ports_not_drawn). The only drawn rail is the 'Vss' wire = node 0, a labelled wire, not a ground symbol.",
+    "No element moves from external_elements to devices: our netlist is the converter subckt only (9 devices, all drawn); Battery/Load/clock generator correspond to testbench parts outside the generation input.",
+    "Review 2 (adversarial check): device mapping, centres, rows/columns, empty symmetry, rails and topology differences re-traced and confirmed (pixel runs y=314: 141-236, 252-422, 438-624, 639-811; y=441: 141-236, 252-422, 438-544; diagonal blades x 420-432 / 631-644, y 360-385). Changed vin/vout ports from text_label to pin_stub: each is a free-ended wire with the name above it, which the other round-5 annotations record as pin_stub."
+  ],
+  "adjudication": {
+    "round5_note": "Round-4 adjudication record of this image (two annotators + adjudicator) for the ALIGN netlist; device and net names below are translated to this pair's netlist with the map in topology_differences; source_toward values were re-derived (see confidence_notes).",
+    "agreement_summary": "Annotators agreed on all 9 device mappings (including the shifted C1=c0/C2=c1 names and the inexact but unique xp3/xn0 mappings), rows, columns, empty symmetry, port sides, net presentation styles and topology differences. They differed only in pixel-level coordinates, absorbed_into links, gate_side for abstract switches, ladder-cell membership of xp1/xp5, and the granularity of external elements and groups.",
+    "decisions": [
+      "Device mapping: both annotators gave the identical 9/9 mapping (xp0, xp3, xp5 top; xp4, xn0 bottom; xp1, xp2 diagonals; C1=c0, C2=c1); confirmed against the image and netlist connectivity. No '?' suffixes.",
+      "Centres/bboxes: annotators differed by 1-2 px (switches) and up to 2 px (diagonals, caps); adjudicator re-measured from pixel runs and set top switches y=306, bottom y=433, xp1 (429,375), xp2 (641,376), caps y=377. No change of relative order.",
+      "absorbed_into: annotator 1 linked each switch to its 1:1 abstract symbol, annotator 2 left null; adopted the link (bidirectional consistency with abstract_symbols), using descriptive IDs written with netlist net names (round 5: our net names).",
+      "gate_side: annotator 1 null, annotator 2 'top'/'left' (phase-label position); chose null because no gate pin is drawn and label_side already records the phase-label position.",
+      "Groups: kept the shared core/converter/phi1/flying-cap groups; used one phase-2 group (top/bottom split is already in rows). For the repeating cells adopted annotator 2's membership (xp1 with C1, xp2 with C2, xp5 as trailing output switch) because the drawn translation maps xp0->xp3, xp4->xn0, c0->c1, xp1->xp2 and the xp1 diagonal starts at C1's bottom plate; annotator 1 had placed xp1 in cell 2.",
+      "External elements: union of both (annotator 1's dashed box and separate phi1/phi2 output arrows; annotator 2's multi-net tags 'vin,vout' and 'phi1,phi2' for the converter and clock-generator blocks).",
+      "Rails/ports: identical sides and styles; the 'Vss' rail (node 0 in this netlist) positions limited to the drawn wire end points (annotator 1 also listed the text centre); anchors y=314/441 from pixel runs.",
+      "Rows, columns, symmetry (none), port sides, net_presentation styles and topology differences were identical across annotators and are kept."
+    ],
+    "residual_uncertainty": [
+      "xp3 and xn0 are mapped by elimination plus one shared terminal; the drawn chained phase-2 switches are not terminal-exact matches of the netlist's star connections to vout/0.",
+      "source_toward for xp3 (netlist source vout) and xn0 (netlist source 0), whose sources are not at a drawn terminal, and the left/right reading of the ~30 deg diagonals (xp1 'left', xp2 'right') are a best-effort convention.",
+      "Port sides for phi1/phi2 ('bottom') refer to the clock-generator arrows outside the core; inside the core they are distributed labels only.",
+      "Coordinates carry about +/-3 px error; diagonal-switch and cap centres sit within ~2 px vertically, so their y-order is a near-tie (they share a row)."
+    ]
+  },
+  "inter_annotator": {
+    "order_agreement_x": 0.9701,
+    "order_agreement_y": 0.9309,
+    "mapping_agreement": 1.0,
+    "method": "Kendall tau-b per axis between annotator 1 and annotator 2 device centres (n_common=9), n2s.wpi.designer_metrics.order_agreement_xy with tol=5 px quantization; mapping_agreement = fraction of devices with the same netlist_name/drawn_name assignment.",
+    "order_agreement_tol1": {
+      "x": 1.0,
+      "y": 1.0
+    },
+    "note": "The tau < 1 at tol=5 comes only from grid-quantization ties (e.g. diagonal switch y 373 vs 375 against cap y 376 vs 378); at tol=1 px both axes give tau-b = 1.0, i.e. no strict order disagreement."
+  },
+  "provenance": "re-mapped from data/raw/align_reference_schematics/annotations/sc_dc_dc_converter.json"
+}

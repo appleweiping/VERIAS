@@ -1,6 +1,9 @@
 # Source in Bash. Optional overrides: N2S_REPO and N2S_CLOUD_PREFIX.
 export N2S_REPO="${N2S_REPO:-$(cd -- "$(dirname -- "${BASH_SOURCE[0]}")/../.." && pwd)}"
 export N2S_CLOUD_PREFIX="${N2S_CLOUD_PREFIX:-/workspace/n2s-cloud}"
+if [ -z "${N2S_WEAVE_SYMBOLS:-}" ] && [ -f "$N2S_CLOUD_PREFIX/weave/cli/symbols.json" ]; then
+  export N2S_WEAVE_SYMBOLS="$N2S_CLOUD_PREFIX/weave/cli/symbols.json"
+fi
 export N2S_DEV="$N2S_REPO" N2S_DATA="$N2S_REPO/data"
 export PYTHONPATH="$N2S_REPO/src:$N2S_REPO:$N2S_REPO/scripts${PYTHONPATH:+:$PYTHONPATH}"
 case ":$PATH:" in *":$N2S_REPO/.venv/bin:"*) ;; *) export PATH="$N2S_REPO/.venv/bin:$PATH" ;; esac

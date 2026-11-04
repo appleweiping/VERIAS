@@ -1,0 +1,460 @@
+{
+  "trace": [
+    {
+      "source": "/workspace/Netlist2Schematic/data/align_pairs/cdb_wl_single_to_differential_converter/single_to_differential_converter.sp",
+      "source_lines": [
+        1
+      ],
+      "raw": "",
+      "code": "",
+      "tokens": [],
+      "scope": null,
+      "keyword": "",
+      "block": "blank",
+      "disposition": "excluded_by_scope",
+      "normalized": null,
+      "reason": "outside selected DUT and its definition/parameter context",
+      "transformations": []
+    },
+    {
+      "source": "/workspace/Netlist2Schematic/data/align_pairs/cdb_wl_single_to_differential_converter/single_to_differential_converter.sp",
+      "source_lines": [
+        2
+      ],
+      "raw": "subckt single_to_differential_converter vin vb vd vs vps vgnd",
+      "code": "subckt single_to_differential_converter vin vb vd vs vps vgnd",
+      "tokens": [
+        "subckt",
+        "single_to_differential_converter",
+        "vin",
+        "vb",
+        "vd",
+        "vs",
+        "vps",
+        "vgnd"
+      ],
+      "scope": "single_to_differential_converter",
+      "keyword": ".subckt",
+      "block": null,
+      "disposition": "included",
+      "normalized": ".subckt single_to_differential_converter vin vb vd vs vps vgnd",
+      "transformations": [
+        "declaration_to_spice"
+      ],
+      "normalized_line": 1,
+      "original_fields": null
+    },
+    {
+      "source": "/workspace/Netlist2Schematic/data/align_pairs/cdb_wl_single_to_differential_converter/single_to_differential_converter.sp",
+      "source_lines": [
+        3
+      ],
+      "raw": "MN0 vd n1 n2 vgnd nmos l=0.014u nfin=12 nf=3",
+      "code": "MN0 vd n1 n2 vgnd nmos l=0.014u nfin=12 nf=3",
+      "tokens": [
+        "MN0",
+        "vd",
+        "n1",
+        "n2",
+        "vgnd",
+        "nmos",
+        "l=0.014u",
+        "nfin=12",
+        "nf=3"
+      ],
+      "scope": "single_to_differential_converter",
+      "keyword": "mn0",
+      "block": null,
+      "disposition": "included",
+      "normalized": "MN0 vd n1 n2 vgnd nmos l=0.014u nfin=12 nf=3",
+      "transformations": [],
+      "normalized_line": 2,
+      "original_fields": {
+        "name": "MN0",
+        "nodes": [
+          "vd",
+          "n1",
+          "n2",
+          "vgnd"
+        ],
+        "master": "nmos",
+        "parameters": [
+          "l=0.014u",
+          "nfin=12",
+          "nf=3"
+        ],
+        "parenthesized": false,
+        "scope": "single_to_differential_converter",
+        "source_lines": [
+          3
+        ]
+      }
+    },
+    {
+      "source": "/workspace/Netlist2Schematic/data/align_pairs/cdb_wl_single_to_differential_converter/single_to_differential_converter.sp",
+      "source_lines": [
+        4
+      ],
+      "raw": "MN1 n2 n1 vs vgnd nmos l=0.014u nfin=12 nf=3",
+      "code": "MN1 n2 n1 vs vgnd nmos l=0.014u nfin=12 nf=3",
+      "tokens": [
+        "MN1",
+        "n2",
+        "n1",
+        "vs",
+        "vgnd",
+        "nmos",
+        "l=0.014u",
+        "nfin=12",
+        "nf=3"
+      ],
+      "scope": "single_to_differential_converter",
+      "keyword": "mn1",
+      "block": null,
+      "disposition": "included",
+      "normalized": "MN1 n2 n1 vs vgnd nmos l=0.014u nfin=12 nf=3",
+      "transformations": [],
+      "normalized_line": 3,
+      "original_fields": {
+        "name": "MN1",
+        "nodes": [
+          "n2",
+          "n1",
+          "vs",
+          "vgnd"
+        ],
+        "master": "nmos",
+        "parameters": [
+          "l=0.014u",
+          "nfin=12",
+          "nf=3"
+        ],
+        "parenthesized": false,
+        "scope": "single_to_differential_converter",
+        "source_lines": [
+          4
+        ]
+      }
+    },
+    {
+      "source": "/workspace/Netlist2Schematic/data/align_pairs/cdb_wl_single_to_differential_converter/single_to_differential_converter.sp",
+      "source_lines": [
+        5
+      ],
+      "raw": "R0 vb n1 resistor r=20000",
+      "code": "R0 vb n1 resistor r=20000",
+      "tokens": [
+        "R0",
+        "vb",
+        "n1",
+        "resistor",
+        "r=20000"
+      ],
+      "scope": "single_to_differential_converter",
+      "keyword": "r0",
+      "block": null,
+      "disposition": "included",
+      "normalized": "R0 vb n1 resistor r=20000",
+      "transformations": [],
+      "normalized_line": 4,
+      "original_fields": {
+        "name": "R0",
+        "nodes": [
+          "vb",
+          "n1"
+        ],
+        "master": "resistor",
+        "parameters": [
+          "r=20000"
+        ],
+        "parenthesized": false,
+        "scope": "single_to_differential_converter",
+        "source_lines": [
+          5
+        ]
+      }
+    },
+    {
+      "source": "/workspace/Netlist2Schematic/data/align_pairs/cdb_wl_single_to_differential_converter/single_to_differential_converter.sp",
+      "source_lines": [
+        6
+      ],
+      "raw": "R1 vps vd resistor r=900",
+      "code": "R1 vps vd resistor r=900",
+      "tokens": [
+        "R1",
+        "vps",
+        "vd",
+        "resistor",
+        "r=900"
+      ],
+      "scope": "single_to_differential_converter",
+      "keyword": "r1",
+      "block": null,
+      "disposition": "included",
+      "normalized": "R1 vps vd resistor r=900",
+      "transformations": [],
+      "normalized_line": 5,
+      "original_fields": {
+        "name": "R1",
+        "nodes": [
+          "vps",
+          "vd"
+        ],
+        "master": "resistor",
+        "parameters": [
+          "r=900"
+        ],
+        "parenthesized": false,
+        "scope": "single_to_differential_converter",
+        "source_lines": [
+          6
+        ]
+      }
+    },
+    {
+      "source": "/workspace/Netlist2Schematic/data/align_pairs/cdb_wl_single_to_differential_converter/single_to_differential_converter.sp",
+      "source_lines": [
+        7
+      ],
+      "raw": "R2 vs vgnd resistor r=900",
+      "code": "R2 vs vgnd resistor r=900",
+      "tokens": [
+        "R2",
+        "vs",
+        "vgnd",
+        "resistor",
+        "r=900"
+      ],
+      "scope": "single_to_differential_converter",
+      "keyword": "r2",
+      "block": null,
+      "disposition": "included",
+      "normalized": "R2 vs vgnd resistor r=900",
+      "transformations": [],
+      "normalized_line": 6,
+      "original_fields": {
+        "name": "R2",
+        "nodes": [
+          "vs",
+          "vgnd"
+        ],
+        "master": "resistor",
+        "parameters": [
+          "r=900"
+        ],
+        "parenthesized": false,
+        "scope": "single_to_differential_converter",
+        "source_lines": [
+          7
+        ]
+      }
+    },
+    {
+      "source": "/workspace/Netlist2Schematic/data/align_pairs/cdb_wl_single_to_differential_converter/single_to_differential_converter.sp",
+      "source_lines": [
+        8
+      ],
+      "raw": "C0 vin n1 capacitor c=50f",
+      "code": "C0 vin n1 capacitor c=50f",
+      "tokens": [
+        "C0",
+        "vin",
+        "n1",
+        "capacitor",
+        "c=50f"
+      ],
+      "scope": "single_to_differential_converter",
+      "keyword": "c0",
+      "block": null,
+      "disposition": "included",
+      "normalized": "C0 vin n1 capacitor c=50f",
+      "transformations": [],
+      "normalized_line": 7,
+      "original_fields": {
+        "name": "C0",
+        "nodes": [
+          "vin",
+          "n1"
+        ],
+        "master": "capacitor",
+        "parameters": [
+          "c=50f"
+        ],
+        "parenthesized": false,
+        "scope": "single_to_differential_converter",
+        "source_lines": [
+          8
+        ]
+      }
+    },
+    {
+      "source": "/workspace/Netlist2Schematic/data/align_pairs/cdb_wl_single_to_differential_converter/single_to_differential_converter.sp",
+      "source_lines": [
+        9
+      ],
+      "raw": "ends single_to_differential_converter",
+      "code": "ends single_to_differential_converter",
+      "tokens": [
+        "ends",
+        "single_to_differential_converter"
+      ],
+      "scope": "single_to_differential_converter",
+      "keyword": ".ends",
+      "block": null,
+      "disposition": "included",
+      "normalized": ".ends single_to_differential_converter",
+      "transformations": [
+        "declaration_to_spice"
+      ],
+      "normalized_line": 8,
+      "original_fields": null
+    },
+    {
+      "source": "/workspace/Netlist2Schematic/data/align_pairs/cdb_wl_single_to_differential_converter/single_to_differential_converter.sp",
+      "source_lines": [
+        10
+      ],
+      "raw": "",
+      "code": "",
+      "tokens": [],
+      "scope": null,
+      "keyword": "",
+      "block": "blank",
+      "disposition": "excluded_by_scope",
+      "normalized": null,
+      "reason": "outside selected DUT and its definition/parameter context",
+      "transformations": []
+    },
+    {
+      "source": "/workspace/Netlist2Schematic/data/align_pairs/cdb_wl_single_to_differential_converter/single_to_differential_converter.sp",
+      "source_lines": [
+        11
+      ],
+      "raw": "",
+      "code": "",
+      "tokens": [],
+      "scope": null,
+      "keyword": "",
+      "block": "blank",
+      "disposition": "excluded_by_scope",
+      "normalized": null,
+      "reason": "outside selected DUT and its definition/parameter context",
+      "transformations": []
+    }
+  ],
+  "context_trace": [],
+  "original_fields": [
+    {
+      "name": "MN0",
+      "nodes": [
+        "vd",
+        "n1",
+        "n2",
+        "vgnd"
+      ],
+      "master": "nmos",
+      "parameters": [
+        "l=0.014u",
+        "nfin=12",
+        "nf=3"
+      ],
+      "parenthesized": false,
+      "scope": "single_to_differential_converter",
+      "source_lines": [
+        3
+      ]
+    },
+    {
+      "name": "MN1",
+      "nodes": [
+        "n2",
+        "n1",
+        "vs",
+        "vgnd"
+      ],
+      "master": "nmos",
+      "parameters": [
+        "l=0.014u",
+        "nfin=12",
+        "nf=3"
+      ],
+      "parenthesized": false,
+      "scope": "single_to_differential_converter",
+      "source_lines": [
+        4
+      ]
+    },
+    {
+      "name": "R0",
+      "nodes": [
+        "vb",
+        "n1"
+      ],
+      "master": "resistor",
+      "parameters": [
+        "r=20000"
+      ],
+      "parenthesized": false,
+      "scope": "single_to_differential_converter",
+      "source_lines": [
+        5
+      ]
+    },
+    {
+      "name": "R1",
+      "nodes": [
+        "vps",
+        "vd"
+      ],
+      "master": "resistor",
+      "parameters": [
+        "r=900"
+      ],
+      "parenthesized": false,
+      "scope": "single_to_differential_converter",
+      "source_lines": [
+        6
+      ]
+    },
+    {
+      "name": "R2",
+      "nodes": [
+        "vs",
+        "vgnd"
+      ],
+      "master": "resistor",
+      "parameters": [
+        "r=900"
+      ],
+      "parenthesized": false,
+      "scope": "single_to_differential_converter",
+      "source_lines": [
+        7
+      ]
+    },
+    {
+      "name": "C0",
+      "nodes": [
+        "vin",
+        "n1"
+      ],
+      "master": "capacitor",
+      "parameters": [
+        "c=50f"
+      ],
+      "parenthesized": false,
+      "scope": "single_to_differential_converter",
+      "source_lines": [
+        8
+      ]
+    }
+  ],
+  "case_collisions": [],
+  "semantic_blockers": [],
+  "source_dialect": "spectre_or_mixed",
+  "requires_registry": false,
+  "selected_definitions": [
+    "single_to_differential_converter"
+  ]
+}

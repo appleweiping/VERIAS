@@ -1,0 +1,115 @@
+
+Subcircuit summary:
+Circuit 1: NOR                             |Circuit 2: NOR                             
+-------------------------------------------|-------------------------------------------
+nmos (2)                                   |nmos (2)                                   
+pmos (2)                                   |pmos (2)                                   
+Number of devices: 4                       |Number of devices: 4                       
+Number of nets: 6                          |Number of nets: 6                          
+---------------------------------------------------------------------------------------
+Netlists match uniquely.
+
+Subcircuit pins:
+Circuit 1: NOR                             |Circuit 2: NOR                             
+-------------------------------------------|-------------------------------------------
+GND                                        |GND                                        
+VIN2                                       |VIN2                                       
+VIN1                                       |VIN1                                       
+VOUT                                       |VOUT                                       
+VDD                                        |VDD                                        
+---------------------------------------------------------------------------------------
+Cell pin lists are equivalent.
+Device classes NOR and NOR are equivalent.
+
+Subcircuit summary:
+Circuit 1: INV1x                           |Circuit 2: INV1x                           
+-------------------------------------------|-------------------------------------------
+nmos (1)                                   |nmos (1)                                   
+pmos (1)                                   |pmos (1)                                   
+Number of devices: 2                       |Number of devices: 2                       
+Number of nets: 4                          |Number of nets: 4                          
+---------------------------------------------------------------------------------------
+Netlists match uniquely.
+
+Subcircuit pins:
+Circuit 1: INV1x                           |Circuit 2: INV1x                           
+-------------------------------------------|-------------------------------------------
+VOUT                                       |VOUT                                       
+VIN                                        |VIN                                        
+GND                                        |GND                                        
+VDD                                        |VDD                                        
+---------------------------------------------------------------------------------------
+Cell pin lists are equivalent.
+Device classes INV1x and INV1x are equivalent.
+
+Subcircuit summary:
+Circuit 1: INV_L2x                         |Circuit 2: INV_L2x                         
+-------------------------------------------|-------------------------------------------
+nmos (1)                                   |nmos (1)                                   
+pmos (1)                                   |pmos (1)                                   
+Number of devices: 2                       |Number of devices: 2                       
+Number of nets: 4                          |Number of nets: 4                          
+---------------------------------------------------------------------------------------
+Netlists match uniquely.
+
+Subcircuit pins:
+Circuit 1: INV_L2x                         |Circuit 2: INV_L2x                         
+-------------------------------------------|-------------------------------------------
+VOUT                                       |VOUT                                       
+VIN                                        |VIN                                        
+GND                                        |GND                                        
+VDD                                        |VDD                                        
+---------------------------------------------------------------------------------------
+Cell pin lists are equivalent.
+Device classes INV_L2x and INV_L2x are equivalent.
+
+Subcircuit summary:
+Circuit 1: NAND                            |Circuit 2: NAND                            
+-------------------------------------------|-------------------------------------------
+nmos (2)                                   |nmos (2)                                   
+pmos (2)                                   |pmos (2)                                   
+Number of devices: 4                       |Number of devices: 4                       
+Number of nets: 6                          |Number of nets: 6                          
+---------------------------------------------------------------------------------------
+Netlists match uniquely.
+
+Subcircuit pins:
+Circuit 1: NAND                            |Circuit 2: NAND                            
+-------------------------------------------|-------------------------------------------
+VDD                                        |VDD                                        
+VIN2                                       |VIN2                                       
+VIN1                                       |VIN1                                       
+VOUT                                       |VOUT                                       
+GND                                        |GND                                        
+---------------------------------------------------------------------------------------
+Cell pin lists are equivalent.
+Device classes NAND and NAND are equivalent.
+
+Subcircuit summary:
+Circuit 1: NON_OVLP3                       |Circuit 2: extracted                       
+-------------------------------------------|-------------------------------------------
+NOR (2)                                    |NOR (2)                                    
+INV1x (2)                                  |INV1x (2)                                  
+INV_L2x (4)                                |INV_L2x (4)                                
+NAND (2)                                   |NAND (2)                                   
+Number of devices: 10                      |Number of devices: 10                      
+Number of nets: 13                         |Number of nets: 13                         
+---------------------------------------------------------------------------------------
+Netlists match uniquely.
+
+Subcircuit pins:
+Circuit 1: NON_OVLP3                       |Circuit 2: extracted                       
+-------------------------------------------|-------------------------------------------
+CLK                                        |CLK                                        
+A                                          |A                                          
+B                                          |B                                          
+D                                          |D                                          
+C                                          |C                                          
+GND                                        |GND                                        
+VDD                                        |VDD                                        
+---------------------------------------------------------------------------------------
+Cell pin lists are equivalent.
+Device classes NON_OVLP3 and extracted are equivalent.
+
+Final result: Circuits match uniquely.
+.

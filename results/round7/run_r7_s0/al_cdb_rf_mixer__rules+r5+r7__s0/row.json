@@ -1,0 +1,285 @@
+{
+ "id": "al_cdb_rf_mixer",
+ "n": 39,
+ "tier": "L",
+ "method": "rules+r5+r7",
+ "mix": "round4-designer",
+ "arm": "rules+r5+r7",
+ "seed_block": 0,
+ "n_stages": 3,
+ "J": 13,
+ "Jp": 13,
+ "G_nr": 0,
+ "X": 5,
+ "Lw": 8,
+ "B": 127,
+ "WL": 19280.0,
+ "area": 4733400,
+ "hard": 0,
+ "K": 13,
+ "S": 62.413400000000124,
+ "verified": true,
+ "rung": 0,
+ "draw_hash": "786d41661b8d81ed",
+ "label_rollbacks": [],
+ "arr_source": "intent_flat",
+ "arr_key": "db121e4cc4910de2",
+ "n_blocks": 3,
+ "stage": "move",
+ "pl_hash": "77ffdcbd8fa0cfaf",
+ "labels": [
+  "oscm",
+  "oscp"
+ ],
+ "n_arr": 20,
+ "n_eval": 24,
+ "n_leafsets": 15,
+ "n_leafspecs": 10,
+ "det_sum": 18.248,
+ "det_max": 3.469,
+ "t_eval_sum": 497.54,
+ "n_computed_engine": 25,
+ "tie_fired": false,
+ "n_tied": 0,
+ "n_tie_set": null,
+ "dir_mirrored": false,
+ "dir_ok": true,
+ "n_refill_dup": 0,
+ "direction_normalization_report": null,
+ "n_refill_short": 0,
+ "n_dup_eval": 0,
+ "pairs_hard_hash": "cd12c2ef42a9",
+ "pairs_soft_hash": "7e8ba631d1ff",
+ "n_soft_edits": 5,
+ "t_first_verified": 23.656,
+ "constructive_leaves": 0,
+ "body_tie_final": {
+  "applied": true,
+  "n_body_tied": 4,
+  "rung": 0
+ },
+ "unique_target": 24,
+ "n_unique": 24,
+ "budget_status": "target_reached",
+ "n_attempts": 42,
+ "selected_idx": 13,
+ "selected_source": "move:band",
+ "wall": 573.212,
+ "DCO": {
+  "X": 5,
+  "Lw_sig": 0,
+  "pair_miss": 0,
+  "axis_excess": 0,
+  "side_miss": 1,
+  "rel_miss": 0,
+  "label_wired": 0,
+  "B": 127,
+  "aspect": 1.026439482961222,
+  "flow_miss": 0,
+  "aspect_raw": 3.526,
+  "DCO": 13.3764,
+  "details": {
+   "signal_labels": [],
+   "wired_label_nets": [],
+   "unmirrored_pairs": [],
+   "split_axes": [],
+   "side_violations": [
+    {
+     "net": "outp",
+     "want": "right",
+     "drawn": [
+      "bottom"
+     ]
+    }
+   ],
+   "relation_violations": [],
+   "nested_quads": [
+    0
+   ],
+   "reference_violations": []
+  }
+ },
+ "intent_source": "rules",
+ "compile_report": {
+  "n_blocks": 3,
+  "unclaimed_stages": [],
+  "dropped_relations": [],
+  "arrangements": [
+   "intent_flat"
+  ],
+  "pair_adds": [],
+  "labels": [
+   "oscm",
+   "oscp"
+  ],
+  "direction_source": "zsrc"
+ },
+ "n_intent_unique": 2,
+ "block_report": [],
+ "cid": "al_cdb_rf_mixer",
+ "seed": 0,
+ "wall_job": 573.64,
+ "intent": {
+  "aspect_glyph": true,
+  "axis_groups": [
+   [
+    "S1"
+   ]
+  ],
+  "axis_per_pair": true,
+  "bias_nets": [],
+  "ends_free": false,
+  "flow_rtl": [],
+  "function": "",
+  "ground": [
+   "vss"
+  ],
+  "groups": [
+   {
+    "devices": [
+     "xi29",
+     "xm34",
+     "xm11",
+     "xm12",
+     "xm13",
+     "xm7",
+     "xm23",
+     "xm24",
+     "xc14",
+     "xc15",
+     "xm35",
+     "xc7",
+     "xi12",
+     "xi21",
+     "xr0",
+     "xr2",
+     "xi17",
+     "xi33"
+    ],
+    "id": "S1",
+    "name": "other"
+   },
+   {
+    "devices": [
+     "xm16",
+     "xm44<1>",
+     "xm44<2>",
+     "xm44<3>",
+     "xm44<4>",
+     "xm44<5>",
+     "xm44<6>",
+     "xm44<7>",
+     "xm44<8>",
+     "xm38",
+     "xm39"
+    ],
+    "id": "S2",
+    "name": "bias"
+   },
+   {
+    "devices": [
+     "xm43",
+     "xm29",
+     "xr1<1>",
+     "xr1<2>",
+     "xr1<3>",
+     "xr1<4>",
+     "xr5<1>",
+     "xr5<2>",
+     "xr5<3>",
+     "xr5<4>"
+    ],
+    "id": "S3",
+    "name": "aux"
+   }
+  ],
+  "label_nets": [
+   "oscm",
+   "oscp"
+  ],
+  "pair_axis": "vertical",
+  "pairs": [
+   [
+    "xi17",
+    "xi33"
+   ],
+   [
+    "xm11",
+    "xm12"
+   ],
+   [
+    "xm11",
+    "xm7"
+   ],
+   [
+    "xm12",
+    "xm13"
+   ],
+   [
+    "xm13",
+    "xm7"
+   ],
+   [
+    "xm23",
+    "xm24"
+   ],
+   [
+    "xm34",
+    "xm35"
+   ],
+   [
+    "xr0",
+    "xr2"
+   ]
+  ],
+  "port_roles": {
+   "lom": "other",
+   "lop": "other",
+   "mixer_tail_iin": "other",
+   "outm": "signal_out",
+   "outp": "signal_out",
+   "rfp": "other",
+   "vdd": "supply",
+   "vss": "ground"
+  },
+  "port_sides": {
+   "outm": "left",
+   "outp": "right"
+  },
+  "quads": [
+   [
+    [
+     "xm11",
+     "xm7"
+    ],
+    [
+     "xm12",
+     "xm13"
+    ]
+   ]
+  ],
+  "references": [],
+  "relations": [
+   [
+    "S2",
+    "left_of",
+    "S1"
+   ]
+  ],
+  "repairs": [
+   "r7: cross-half gate nets by labels: oscm, oscp",
+   "r7: commutating quad(s) nested: ('xm11', 'xm7')|('xm12', 'xm13')"
+  ],
+  "source": "rules",
+  "split_nets": [],
+  "stacks": [
+   [
+    "xm16",
+    "xm39"
+   ]
+  ],
+  "supply": [
+   "vdd"
+  ]
+ }
+}

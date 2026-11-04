@@ -86,7 +86,7 @@ def evaluate(c: Circuit, sch, st=None, via_drawio: bool = True, *, cfg=None, pol
     out["ged_sim"] = 100.0 if out["exact_strict"] else ged_similarity(c, ext, "strict")
     out["conn_f1"] = 1.0 if out["exact_strict"] else connection_f1(c, ext, "strict")
     out.update(xstats)
-    out.update(readability(sch_eval))
+    out.update(readability(sch_eval, cfg=cfg))
     netmap = iso_net_mapping(c, ext, "strict") if out["exact_strict"] else (
         iso_net_mapping(c, ext, "nobulk") if out["exact_nobulk"] else None)
     conv = conventions(sch_eval, c, st, ext=ext if netmap else None, netmap=netmap)
@@ -125,7 +125,7 @@ def _evaluate_r3(c, sch, st, via_drawio, cfg, policy, gt):
     from .containers import quotient_check, view_check
     from .display import scene_from_drawio, visibility_report
     from .graph import topo_equivalent, verify
-    from .netlist import Interface, PortDecl, is_ground_by_name, is_supply_by_name
+    from .netlist import Interface, PortDecl, is_ground_by_name_r3 as is_ground_by_name, is_supply_by_name
     from .schema import compose_levels
     from .verdict import ISSUE_CODES, VerifyPolicy, issues_field, make_issue
 
@@ -186,9 +186,8 @@ def _evaluate_r3(c, sch, st, via_drawio, cfg, policy, gt):
     out["issues"] = issues_field(issues)
     out["issue_details"] = [{"code": i.code, "severity": i.severity, "ref": i.ref,
                              "cell": i.cell, "detail": i.detail} for i in issues]
-    out.update(readability(sch_eval))
-    from .metrics import crossing_breakdown
-    out.update(crossing_breakdown(sch_eval))
+    # This branch also handles an R3 file supplied with an R2 config.
+    out.update(readability(sch_eval, cfg=replace(cfg, profile="r3")))
     labs = Counter((i.label or "").strip().lower() for i in sch_eval.insts.values() if i.role == "netlabel")
     wire_labs = {n: k for n, k in labs.items() if k >= 2 and n and n != "0"
                  and not (is_ground_by_name(n) or is_supply_by_name(n))}

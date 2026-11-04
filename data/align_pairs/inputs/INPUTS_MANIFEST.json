@@ -1,0 +1,1182 @@
+[
+ {
+  "id": "ex_double_tail_sense_amplifier",
+  "file": "ex_double_tail_sense_amplifier.sp",
+  "sha256": "356e8bfae2b0353c0bad2ac5ccc3450c27ea261d2a5e7a90f87483a2e74b694f",
+  "recipe": "as_is",
+  "n_dev": 14,
+  "kinds": [
+   "nmos",
+   "pmos"
+  ],
+  "ports": [
+   "CLK",
+   "CLK_B",
+   "DIN",
+   "DIP",
+   "VDD",
+   "VIN",
+   "VIP",
+   "VON",
+   "VOP",
+   "VSS"
+  ],
+  "keep_cells": []
+ },
+ {
+  "id": "ex_high_speed_comparator",
+  "file": "ex_high_speed_comparator.sp",
+  "sha256": "3b9c884a15e11329e684c5e7db7a5ce5576c11acb86ec18248df7fde7fc4fdce",
+  "recipe": "as_is",
+  "n_dev": 15,
+  "kinds": [
+   "nmos",
+   "pmos"
+  ],
+  "ports": [
+   "clk",
+   "vcc",
+   "vin",
+   "vip",
+   "von",
+   "vop",
+   "vss"
+  ],
+  "keep_cells": []
+ },
+ {
+  "id": "ex_high_speed_comparator_charge_flow",
+  "file": "ex_high_speed_comparator_charge_flow.sp",
+  "sha256": "b04c9f6e8fee1265c2a7abaa061b860f2161993531aa6380c44d7caeb7f9aa7a",
+  "recipe": "as_is",
+  "n_dev": 15,
+  "kinds": [
+   "nmos",
+   "pmos"
+  ],
+  "ports": [
+   "clk",
+   "vcc",
+   "vin",
+   "vip",
+   "von",
+   "vop",
+   "vss"
+  ],
+  "keep_cells": []
+ },
+ {
+  "id": "ex_switched_capacitor_filter",
+  "file": "ex_switched_capacitor_filter.sp",
+  "sha256": "5c4c29236ff536aa10c676f51cb6cd03db7efec9a49463a1b6e97d3041658c6e",
+  "recipe": "as_is",
+  "n_dev": 23,
+  "kinds": [
+   "cap",
+   "nmos",
+   "subckt"
+  ],
+  "ports": [
+   "voutn",
+   "voutp",
+   "vinp",
+   "vinn",
+   "id",
+   "agnd",
+   "vss",
+   "vdd"
+  ],
+  "keep_cells": [
+   "telescopic_ota"
+  ]
+ },
+ {
+  "id": "ex_telescopic_ota",
+  "file": "ex_telescopic_ota.sp",
+  "sha256": "d3a91ee51cc3af671a68460e5ffa092e4c3333d8a81d50426a1ed7a9612ef79c",
+  "recipe": "as_is",
+  "n_dev": 10,
+  "kinds": [
+   "nmos",
+   "pmos"
+  ],
+  "ports": [
+   "vbiasn",
+   "vbiasp1",
+   "vbiasp2",
+   "vinn",
+   "vinp",
+   "voutn",
+   "voutp",
+   "id",
+   "vdd",
+   "0"
+  ],
+  "keep_cells": []
+ },
+ {
+  "id": "ex_telescopic_ota_guard_ring",
+  "file": "ex_telescopic_ota_guard_ring.sp",
+  "sha256": "73000044ab8e8e8b2bd177608684b02d4e674462d7d5f547344c3ee570227122",
+  "recipe": "as_is",
+  "n_dev": 10,
+  "kinds": [
+   "nmos",
+   "pmos"
+  ],
+  "ports": [
+   "vbiasn",
+   "vbiasp1",
+   "vbiasp2",
+   "vinn",
+   "vinp",
+   "voutn",
+   "voutp",
+   "vdd",
+   "vss"
+  ],
+  "keep_cells": []
+ },
+ {
+  "id": "cdb_tb_single_ended_ota_testbench_2s_ota",
+  "file": "cdb_tb_single_ended_ota_testbench_2s_ota.sp",
+  "sha256": "796cde0626b931dd0b1a35d6a95bf29726ceebd1bb64be4bc063e3f17f3e34dd",
+  "recipe": "edit",
+  "n_dev": 10,
+  "kinds": [
+   "cap",
+   "nmos",
+   "pmos",
+   "res"
+  ],
+  "ports": [
+   "vp",
+   "vn",
+   "vout",
+   "vdd",
+   "vss",
+   "ibias"
+  ],
+  "keep_cells": []
+ },
+ {
+  "id": "cdb_tb_single_ended_ota_testbench_5t_ota",
+  "file": "cdb_tb_single_ended_ota_testbench_5t_ota.sp",
+  "sha256": "16213c04c2bb3907dfc3a59883c78afe2aac70b15910144a945b09ed1bc8c603",
+  "recipe": "as_is",
+  "n_dev": 6,
+  "kinds": [
+   "nmos",
+   "pmos"
+  ],
+  "ports": [
+   "vp",
+   "vn",
+   "vout",
+   "vdd",
+   "vss",
+   "ibias"
+  ],
+  "keep_cells": []
+ },
+ {
+  "id": "cdb_tb_single_ended_ota_testbench_cascode_ota",
+  "file": "cdb_tb_single_ended_ota_testbench_cascode_ota.sp",
+  "sha256": "69759b8a4464d07659cb9d3d4e31a5b085de820ec7caa6831172b1e3ac6175fe",
+  "recipe": "as_is",
+  "n_dev": 10,
+  "kinds": [
+   "nmos",
+   "pmos"
+  ],
+  "ports": [
+   "vp",
+   "vn",
+   "vout",
+   "vdd",
+   "vss",
+   "ibias",
+   "vb2"
+  ],
+  "keep_cells": []
+ },
+ {
+  "id": "cdb_tb_single_ended_ota_testbench_cm_ota",
+  "file": "cdb_tb_single_ended_ota_testbench_cm_ota.sp",
+  "sha256": "9e2c7b9629deeb352c7a5a74ad5ebb4dd0d10720c235d47d9982afdec83fe4df",
+  "recipe": "as_is",
+  "n_dev": 10,
+  "kinds": [
+   "nmos",
+   "pmos"
+  ],
+  "ports": [
+   "vp",
+   "vn",
+   "vout",
+   "vdd",
+   "vss",
+   "ibias"
+  ],
+  "keep_cells": []
+ },
+ {
+  "id": "cdb_tb_single_ended_ota_testbench_lv_cas_ota",
+  "file": "cdb_tb_single_ended_ota_testbench_lv_cas_ota.sp",
+  "sha256": "8503139a342cdd8d99592fe74625d40cd18edefb4ffc8acf7a6ae68a4aec3843",
+  "recipe": "as_is",
+  "n_dev": 8,
+  "kinds": [
+   "nmos",
+   "pmos"
+  ],
+  "ports": [
+   "vp",
+   "vn",
+   "vout",
+   "vdd",
+   "vss",
+   "ibias",
+   "vb2"
+  ],
+  "keep_cells": []
+ },
+ {
+  "id": "cdb_lfa_cascode_current_mirror_ota",
+  "file": "cdb_lfa_cascode_current_mirror_ota.sp",
+  "sha256": "f6e6de1697ad03d35d0aae06b9e7614600ba6ad25fc64c97de1a0d0f710df513",
+  "recipe": "strip",
+  "n_dev": 20,
+  "kinds": [
+   "nmos",
+   "pmos"
+  ],
+  "ports": [
+   "vinn",
+   "vinp",
+   "voutp",
+   "net17",
+   "vbiasn",
+   "vbiasp"
+  ],
+  "keep_cells": []
+ },
+ {
+  "id": "cdb_lfa_comparator_clocked",
+  "file": "cdb_lfa_comparator_clocked.sp",
+  "sha256": "b6c4b4713db4b6874f269e39ade2eb727dbdfad30f8ab53f060cae7ba701e59c",
+  "recipe": "wrap",
+  "n_dev": 14,
+  "kinds": [
+   "nmos",
+   "pmos",
+   "subckt"
+  ],
+  "ports": [
+   "CLK",
+   "VINP",
+   "VINN",
+   "Q",
+   "QB",
+   "VDD",
+   "GND"
+  ],
+  "keep_cells": [
+   "NOR"
+  ]
+ },
+ {
+  "id": "cdb_lfa_comparator_not_clocked",
+  "file": "cdb_lfa_comparator_not_clocked.sp",
+  "sha256": "fdf1184a5850f976dc9aa02ef6ca4a3f34864106ae48b59d9c2dd6c08c125efe",
+  "recipe": "wrap",
+  "n_dev": 22,
+  "kinds": [
+   "nmos",
+   "pmos"
+  ],
+  "ports": [
+   "Vp",
+   "Vn",
+   "Vout",
+   "Vdd",
+   "cgnd"
+  ],
+  "keep_cells": []
+ },
+ {
+  "id": "cdb_lfa_current_mirror_ota",
+  "file": "cdb_lfa_current_mirror_ota.sp",
+  "sha256": "980c8bbb653b9c7763a3a34666fed5f32a6a8b80c832ff281abf1822db71a6a1",
+  "recipe": "strip",
+  "n_dev": 12,
+  "kinds": [
+   "nmos",
+   "pmos"
+  ],
+  "ports": [
+   "vinn",
+   "vinp",
+   "voutp",
+   "id"
+  ],
+  "keep_cells": []
+ },
+ {
+  "id": "cdb_lfa_five_transistor_ota",
+  "file": "cdb_lfa_five_transistor_ota.sp",
+  "sha256": "e757f1da50d29b014ce89d65d4f40e2329678b2e730faf98bda18f4773f2a8f8",
+  "recipe": "cell",
+  "n_dev": 8,
+  "kinds": [
+   "cap",
+   "isrc",
+   "nmos",
+   "pmos"
+  ],
+  "ports": [
+   "vinn_ota",
+   "vinp_ota",
+   "vout_ota",
+   "id_ota",
+   "vdd_ota",
+   "vss_ota"
+  ],
+  "keep_cells": []
+ },
+ {
+  "id": "cdb_lfa_five_transistor_ota_stacked_single_ended",
+  "file": "cdb_lfa_five_transistor_ota_stacked_single_ended.sp",
+  "sha256": "a8ef958e1408588722bdf5f64213d77164b8b04e601c1138bcb4aaa04721e8b9",
+  "recipe": "strip",
+  "n_dev": 14,
+  "kinds": [
+   "cap",
+   "isrc",
+   "nmos",
+   "pmos"
+  ],
+  "ports": [
+   "vdd",
+   "net17",
+   "net15",
+   "vout"
+  ],
+  "keep_cells": []
+ },
+ {
+  "id": "cdb_lfa_five_transistor_ota_v2",
+  "file": "cdb_lfa_five_transistor_ota_v2.sp",
+  "sha256": "ed4fc99a63497f2a54980532bde8f1eb1e0d4899fcf55de7b78f64901c0c605f",
+  "recipe": "strip",
+  "n_dev": 8,
+  "kinds": [
+   "cap",
+   "isrc",
+   "nmos",
+   "pmos"
+  ],
+  "ports": [
+   "vdd",
+   "net17",
+   "net15",
+   "vout"
+  ],
+  "keep_cells": []
+ },
+ {
+  "id": "cdb_lfa_fully_differential_telescopic_ota",
+  "file": "cdb_lfa_fully_differential_telescopic_ota.sp",
+  "sha256": "52a53f121a30f6a5e1e9311ea098427159eaa949894afddd10c7bd8680c7a256",
+  "recipe": "cell",
+  "n_dev": 12,
+  "kinds": [
+   "cap",
+   "nmos",
+   "pmos"
+  ],
+  "ports": [
+   "vbiasnd",
+   "vinn",
+   "vinp",
+   "voutn",
+   "voutp",
+   "D1"
+  ],
+  "keep_cells": []
+ },
+ {
+  "id": "cdb_lfa_non_overlapping_clock_generator",
+  "file": "cdb_lfa_non_overlapping_clock_generator.sp",
+  "sha256": "fb8c3345463736eeb9aa1fb7e05e74176b02fc5faba6fd979e0939ac8b16c966",
+  "recipe": "wrap",
+  "n_dev": 10,
+  "kinds": [
+   "subckt"
+  ],
+  "ports": [
+   "CLK",
+   "A",
+   "B",
+   "C",
+   "D",
+   "VDD",
+   "GND"
+  ],
+  "keep_cells": [
+   "INV1x",
+   "INV_L2x",
+   "NAND",
+   "NOR"
+  ]
+ },
+ {
+  "id": "cdb_lfa_switched_capacitor_filter",
+  "file": "cdb_lfa_switched_capacitor_filter.sp",
+  "sha256": "d1522b8b2fc68c02caaa07c25c9f3ae099d3e594419fbd435108731cecc48fe5",
+  "recipe": "strip",
+  "n_dev": 23,
+  "kinds": [
+   "cap",
+   "nmos",
+   "subckt"
+  ],
+  "ports": [
+   "vinp",
+   "vinn",
+   "voutp",
+   "voutn",
+   "agnd",
+   "phi1",
+   "phi2",
+   "id",
+   "vbiasn",
+   "vbiasp1",
+   "vbiasp2",
+   "vdd",
+   "vss"
+  ],
+  "keep_cells": [
+   "telescopic_ota"
+  ]
+ },
+ {
+  "id": "cdb_lfa_telescopic_ota_fully_differential",
+  "file": "cdb_lfa_telescopic_ota_fully_differential.sp",
+  "sha256": "8e60624c89f15bc9831d0755ea63ae51c482e11fc238922297eacdcd32050322",
+  "recipe": "cell",
+  "n_dev": 11,
+  "kinds": [
+   "isrc",
+   "nmos",
+   "pmos"
+  ],
+  "ports": [
+   "vbiasnd",
+   "vbiasn",
+   "vbiasp2",
+   "vbiasp1",
+   "vinn",
+   "vinp",
+   "voutn",
+   "voutp",
+   "D1"
+  ],
+  "keep_cells": []
+ },
+ {
+  "id": "cdb_lfa_telescopic_ota_fully_differential_sc_cmfb",
+  "file": "cdb_lfa_telescopic_ota_fully_differential_sc_cmfb.sp",
+  "sha256": "16c30b1e24020b9beb146cbc5429160fb146f332168cd0e33196c71802f4c8bb",
+  "recipe": "cell",
+  "n_dev": 11,
+  "kinds": [
+   "isrc",
+   "nmos",
+   "pmos"
+  ],
+  "ports": [
+   "vbiasnd",
+   "vbiasn",
+   "vbiasp1",
+   "vbiasp2",
+   "vinn",
+   "vinp",
+   "voutn",
+   "voutp",
+   "D1",
+   "vdd",
+   "vss"
+  ],
+  "keep_cells": []
+ },
+ {
+  "id": "cdb_lfa_telescopic_ota_stacked_single_ended",
+  "file": "cdb_lfa_telescopic_ota_stacked_single_ended.sp",
+  "sha256": "e15ac2ae67a6ce1fae76828c06f0a3249b84ffeba5017ef91def073cb5113e4a",
+  "recipe": "cell",
+  "n_dev": 38,
+  "kinds": [
+   "cap",
+   "isrc",
+   "nmos",
+   "pmos"
+  ],
+  "ports": [
+   "d1",
+   "vdd",
+   "vinn",
+   "vinp",
+   "vss",
+   "vout"
+  ],
+  "keep_cells": []
+ },
+ {
+  "id": "cdb_pm_charge_pump",
+  "file": "cdb_pm_charge_pump.sp",
+  "sha256": "9a23d30d32f352d2f23bf71a290abca43f93fed433a678c52c497d7c7822ddeb",
+  "recipe": "wrap",
+  "n_dev": 27,
+  "kinds": [
+   "cap",
+   "nmos",
+   "pmos",
+   "subckt"
+  ],
+  "ports": [
+   "PU",
+   "PD",
+   "VCTL",
+   "VDD",
+   "GND"
+  ],
+  "keep_cells": [
+   "INV1x",
+   "NAND",
+   "NOR"
+  ]
+ },
+ {
+  "id": "cdb_pm_gate_driver_dldo",
+  "file": "cdb_pm_gate_driver_dldo.sp",
+  "sha256": "907b3d7e8e913fe350879f5a89ef8e9ebf3582968e47bd62f466a2f836ff7d9e",
+  "recipe": "wrap",
+  "n_dev": 10,
+  "kinds": [
+   "nmos",
+   "pmos"
+  ],
+  "ports": [
+   "Din",
+   "Dout",
+   "Vb",
+   "ss",
+   "ss_bar_sres_nmos",
+   "ss_bar_sres_pmos",
+   "sres_nmos",
+   "sres_pmos",
+   "lres_nmos",
+   "lres_pmos",
+   "Vdd",
+   "gnd"
+  ],
+  "keep_cells": []
+ },
+ {
+  "id": "cdb_pm_sc_dc_dc_converter_3_1",
+  "file": "cdb_pm_sc_dc_dc_converter_3_1.sp",
+  "sha256": "c5fdfbfce6bbfbfb1ee085a9a4ecfdb52a326ab0fbd87c669b513161d810726f",
+  "recipe": "as_is",
+  "n_dev": 9,
+  "kinds": [
+   "cap",
+   "nmos",
+   "pmos"
+  ],
+  "ports": [
+   "phi1",
+   "phi2",
+   "phi2_bar",
+   "vout",
+   "vin",
+   "vss",
+   "vdd"
+  ],
+  "keep_cells": []
+ },
+ {
+  "id": "cdb_rf_bandpass_filter",
+  "file": "cdb_rf_bandpass_filter.sp",
+  "sha256": "36d0e1cf170cd96d10dfe7f01cfee6b42bda4bfc53865c19fad9a9eb55066303",
+  "recipe": "wrap",
+  "n_dev": 8,
+  "kinds": [
+   "cap",
+   "ind",
+   "nmos",
+   "subckt"
+  ],
+  "ports": [
+   "inp",
+   "inm",
+   "outp",
+   "outm",
+   "dig_bpf<3>",
+   "dig_bpf<2>",
+   "dig_bpf<1>",
+   "dig_bpf<0>",
+   "vtune",
+   "vddsw",
+   "vdd_bpf0p5",
+   "vss"
+  ],
+  "keep_cells": [
+   "capbank_gp_lowC_noLSB_9u_2BITS",
+   "res_24K"
+  ]
+ },
+ {
+  "id": "cdb_rf_lna",
+  "file": "cdb_rf_lna.sp",
+  "sha256": "3079a873a329169c24bd8f538ca3397dc71ac83690ece6fbdb53110d1e9cb90c",
+  "recipe": "wrap",
+  "n_dev": 30,
+  "kinds": [
+   "cap",
+   "ind",
+   "nmos",
+   "res"
+  ],
+  "ports": [
+   "in",
+   "voutp",
+   "voutn",
+   "vmain",
+   "vaux",
+   "sf_bias",
+   "vdd",
+   "vss"
+  ],
+  "keep_cells": []
+ },
+ {
+  "id": "cdb_rf_mixer",
+  "file": "cdb_rf_mixer.sp",
+  "sha256": "d76bf43970dc012a0cee5ec4a8854c5838af3df852c716fca526bf1fd6ac48bb",
+  "recipe": "wrap",
+  "n_dev": 39,
+  "kinds": [
+   "cap",
+   "nmos",
+   "pmos",
+   "res",
+   "subckt"
+  ],
+  "ports": [
+   "rfp",
+   "lop",
+   "lom",
+   "outp",
+   "outm",
+   "mixer_tail_iin",
+   "vdd",
+   "vss"
+  ],
+  "keep_cells": [
+   "MIXER_LOAD_RES_HBW",
+   "MIXER_LOSWBIAS_RES",
+   "MIXER_RFBIAS_RES"
+  ]
+ },
+ {
+  "id": "cdb_rf_oscillator",
+  "file": "cdb_rf_oscillator.sp",
+  "sha256": "245ade5dfffc9b86374e0bcc3308d26edf0ef9c2cf64d7bfcbe29175e1d77b24",
+  "recipe": "wrap",
+  "n_dev": 18,
+  "kinds": [
+   "cap",
+   "ind",
+   "nmos",
+   "res",
+   "subckt"
+  ],
+  "ports": [
+   "inp",
+   "inm",
+   "outp",
+   "outm",
+   "dig_vco<3>",
+   "dig_vco<2>",
+   "dig_vco<1>",
+   "dig_vco<0>",
+   "vtune",
+   "vddsw",
+   "vdd_vco0p5",
+   "vss"
+  ],
+  "keep_cells": [
+   "capbank_gp_lowC_noLSB_9u_2BITS",
+   "res_24K"
+  ]
+ },
+ {
+  "id": "cdb_wl_adder",
+  "file": "cdb_wl_adder.sp",
+  "sha256": "b660617c5f0326cf392b9dd6cc9f7290b8d0a73a36d8e8cc033120489aa24ff4",
+  "recipe": "as_is",
+  "n_dev": 9,
+  "kinds": [
+   "cap",
+   "nmos",
+   "pmos",
+   "res"
+  ],
+  "ports": [
+   "vin",
+   "vout",
+   "vbn",
+   "vbp",
+   "vps",
+   "vgnd"
+  ],
+  "keep_cells": []
+ },
+ {
+  "id": "cdb_wl_double_tail_sense_amplifier",
+  "file": "cdb_wl_double_tail_sense_amplifier.sp",
+  "sha256": "6512914e03d7ee4ddaf790b018edc35c60df3e7ccc532fedcbdabbd868b185a5",
+  "recipe": "as_is",
+  "n_dev": 12,
+  "kinds": [
+   "nmos",
+   "pmos"
+  ],
+  "ports": [
+   "clk",
+   "clkb",
+   "in1",
+   "in2",
+   "out1",
+   "out2",
+   "vps",
+   "vgnd"
+  ],
+  "keep_cells": []
+ },
+ {
+  "id": "cdb_wl_linear_equalizer_2_switches",
+  "file": "cdb_wl_linear_equalizer_2_switches.sp",
+  "sha256": "2644aa79a5d00f4686c8e71141b234224557f6be84dd77edbcac181693d2596a",
+  "recipe": "as_is",
+  "n_dev": 18,
+  "kinds": [
+   "cap",
+   "nmos",
+   "res"
+  ],
+  "ports": [
+   "vmirror",
+   "s0",
+   "s1",
+   "vin1",
+   "vin2",
+   "vout1",
+   "vout2",
+   "vps",
+   "vgnd"
+  ],
+  "keep_cells": []
+ },
+ {
+  "id": "cdb_wl_linear_equalizer_4_switches",
+  "file": "cdb_wl_linear_equalizer_4_switches.sp",
+  "sha256": "16e509ba62341a0c464bae725145f0d38812b79e375c8be81697cdcd03c6d7de",
+  "recipe": "as_is",
+  "n_dev": 24,
+  "kinds": [
+   "cap",
+   "nmos",
+   "res"
+  ],
+  "ports": [
+   "vmirror",
+   "s0",
+   "s1",
+   "s2",
+   "s3",
+   "vin1",
+   "vin2",
+   "vout1",
+   "vout2",
+   "vps",
+   "vgnd"
+  ],
+  "keep_cells": []
+ },
+ {
+  "id": "cdb_wl_single_to_differential_converter",
+  "file": "cdb_wl_single_to_differential_converter.sp",
+  "sha256": "102197ad7328e457aaf6466653c45b74f8b7d3836a76667d164f5e598b9b1feb",
+  "recipe": "as_is",
+  "n_dev": 6,
+  "kinds": [
+   "cap",
+   "nmos",
+   "res"
+  ],
+  "ports": [
+   "vin",
+   "vb",
+   "vd",
+   "vs",
+   "vps",
+   "vgnd"
+  ],
+  "keep_cells": []
+ },
+ {
+  "id": "cdb_wl_transimpedance_amplifier",
+  "file": "cdb_wl_transimpedance_amplifier.sp",
+  "sha256": "46b6d2f2425127005aa1056e4681d11156aba50cbeaffcfaf5d0d2f5585ea815",
+  "recipe": "as_is",
+  "n_dev": 5,
+  "kinds": [
+   "nmos",
+   "pmos",
+   "res"
+  ],
+  "ports": [
+   "vin",
+   "vout",
+   "vps",
+   "vgnd"
+  ],
+  "keep_cells": []
+ },
+ {
+  "id": "cdb_wl_variable_gain_amplifier",
+  "file": "cdb_wl_variable_gain_amplifier.sp",
+  "sha256": "92b02f5dc31e05b5f80c4c5985dfae86b4b03b252f895d615a4d8847842bf94d",
+  "recipe": "as_is",
+  "n_dev": 18,
+  "kinds": [
+   "nmos",
+   "res"
+  ],
+  "ports": [
+   "vmirror",
+   "s0",
+   "vin1",
+   "vin2",
+   "vout1",
+   "vout2",
+   "vps",
+   "vgnd"
+  ],
+  "keep_cells": []
+ },
+ {
+  "id": "cdb_wl_variable_gain_amplifier_4_level",
+  "file": "cdb_wl_variable_gain_amplifier_4_level.sp",
+  "sha256": "4e53bf0e3b095255cfe024ff29263606151ffd771010c51311d385da1c4276c8",
+  "recipe": "spectre_cell",
+  "n_dev": 26,
+  "kinds": [
+   "nmos",
+   "res"
+  ],
+  "ports": [
+   "vmirror",
+   "s0",
+   "s1",
+   "vin1",
+   "vin2",
+   "vout1",
+   "vout2",
+   "vps",
+   "vgnd"
+  ],
+  "keep_cells": []
+ },
+ {
+  "id": "prim_switch",
+  "file": "prim_switch.sp",
+  "sha256": "b81c0dd578ba20c1e30fc293c154ebf0640c565ab01471516777262c9fde6a92",
+  "recipe": "template",
+  "n_dev": 1,
+  "kinds": [
+   "nmos"
+  ],
+  "ports": [
+   "D",
+   "G",
+   "S"
+  ],
+  "keep_cells": []
+ },
+ {
+  "id": "prim_dcl",
+  "file": "prim_dcl.sp",
+  "sha256": "fb331474d92b1d7e185d38ff2fdb91a719a6398c3639949f77833c62a0b93bfb",
+  "recipe": "template",
+  "n_dev": 1,
+  "kinds": [
+   "nmos"
+  ],
+  "ports": [
+   "D",
+   "S"
+  ],
+  "keep_cells": []
+ },
+ {
+  "id": "prim_dp",
+  "file": "prim_dp.sp",
+  "sha256": "a55031f169eb791c321df72d7a29033d73de53908c9eaebbfe2108869767ecee",
+  "recipe": "template",
+  "n_dev": 2,
+  "kinds": [
+   "nmos"
+  ],
+  "ports": [
+   "DA",
+   "DB",
+   "GA",
+   "GB",
+   "S"
+  ],
+  "keep_cells": []
+ },
+ {
+  "id": "prim_ccp_s",
+  "file": "prim_ccp_s.sp",
+  "sha256": "b523350128b1616ccc612a75e3f3a22c1f42c70cf4f97046a5117997e07bc5a7",
+  "recipe": "template",
+  "n_dev": 2,
+  "kinds": [
+   "nmos"
+  ],
+  "ports": [
+   "DA",
+   "DB",
+   "S"
+  ],
+  "keep_cells": []
+ },
+ {
+  "id": "prim_ccp",
+  "file": "prim_ccp.sp",
+  "sha256": "7b9d585c391aa7b47eacb68f7b73b0e9cc71904ba83e3f74183c6e509282e3a8",
+  "recipe": "template",
+  "n_dev": 2,
+  "kinds": [
+   "nmos"
+  ],
+  "ports": [
+   "DA",
+   "DB",
+   "SA",
+   "SB"
+  ],
+  "keep_cells": []
+ },
+ {
+  "id": "prim_cm",
+  "file": "prim_cm.sp",
+  "sha256": "1edaf4805029fceeb0df83ead32587a12f2ca27384a7b508433c48e8c734247c",
+  "recipe": "template",
+  "n_dev": 2,
+  "kinds": [
+   "nmos"
+  ],
+  "ports": [
+   "DA",
+   "DB",
+   "S"
+  ],
+  "keep_cells": []
+ },
+ {
+  "id": "prim_cmfb",
+  "file": "prim_cmfb.sp",
+  "sha256": "93e1acf918a0ec3f81fd453d719d6056e43aded5f6383efb9bc63992310afded",
+  "recipe": "verilog_module",
+  "n_dev": 2,
+  "kinds": [
+   "nmos"
+  ],
+  "ports": [
+   "DA",
+   "S",
+   "DB",
+   "GB"
+  ],
+  "keep_cells": []
+ },
+ {
+  "id": "prim_cmc",
+  "file": "prim_cmc.sp",
+  "sha256": "13c7900cab5fdae47308cd05f374b0e599edfd814d27900502850dda7deb8fc6",
+  "recipe": "template",
+  "n_dev": 2,
+  "kinds": [
+   "nmos"
+  ],
+  "ports": [
+   "DA",
+   "DB",
+   "SA",
+   "SB",
+   "G"
+  ],
+  "keep_cells": []
+ },
+ {
+  "id": "prim_cmc_s",
+  "file": "prim_cmc_s.sp",
+  "sha256": "c8bb1c7054091f95ad9a0b6e5f83ea3deeca9ff6675661c9999ccb413231e2ea",
+  "recipe": "template",
+  "n_dev": 2,
+  "kinds": [
+   "nmos"
+  ],
+  "ports": [
+   "DA",
+   "DB",
+   "G",
+   "S"
+  ],
+  "keep_cells": []
+ },
+ {
+  "id": "prim_ls",
+  "file": "prim_ls.sp",
+  "sha256": "a9efa0c0a0d2a0106cdba1e993a0f123a1e0ececcd8d0de35228480824b3ce76",
+  "recipe": "template",
+  "n_dev": 2,
+  "kinds": [
+   "nmos"
+  ],
+  "ports": [
+   "DA",
+   "DB",
+   "SA",
+   "SB"
+  ],
+  "keep_cells": []
+ },
+ {
+  "id": "prim_dummy",
+  "file": "prim_dummy.sp",
+  "sha256": "ff37a09fb6a8a8f867ea1d1d2072ca2bda915e4343ce09939ad0b8239ebebb16",
+  "recipe": "template",
+  "n_dev": 1,
+  "kinds": [
+   "nmos"
+  ],
+  "ports": [
+   "S"
+  ],
+  "keep_cells": []
+ },
+ {
+  "id": "prim_dummy1",
+  "file": "prim_dummy1.sp",
+  "sha256": "760e6b72b42b3ad426cdc6003ede2368116b67185601dd250e1e9b908ffe1403",
+  "recipe": "template",
+  "n_dev": 1,
+  "kinds": [
+   "nmos"
+  ],
+  "ports": [
+   "D",
+   "S"
+  ],
+  "keep_cells": []
+ },
+ {
+  "id": "prim_decap",
+  "file": "prim_decap.sp",
+  "sha256": "ed9f693db7904df9f41fd6250f94878dc045fd5e44dc38efb8181b101cc9e87c",
+  "recipe": "template",
+  "n_dev": 1,
+  "kinds": [
+   "nmos"
+  ],
+  "ports": [
+   "G",
+   "S"
+  ],
+  "keep_cells": []
+ },
+ {
+  "id": "cdb_lfa_comparator_clocked_alt",
+  "file": "cdb_lfa_comparator_clocked_alt.sp",
+  "sha256": "07f9cf115bfc0cbd8f5cd22e04c0028c2d77b146e0c9bb93534f3396fa75ac73",
+  "recipe": "wrap",
+  "n_dev": 14,
+  "kinds": [
+   "nmos",
+   "pmos",
+   "subckt"
+  ],
+  "ports": [
+   "CLK",
+   "VINP",
+   "VINN",
+   "Q",
+   "QB",
+   "VDD",
+   "GND"
+  ],
+  "keep_cells": [
+   "NOR"
+  ]
+ },
+ {
+  "id": "a2019_telescopic_ota_visio",
+  "file": "a2019_telescopic_ota_visio.sp",
+  "sha256": "7ac08d2cb6af2ebee4aba32646a5f65a72c9800542cddd9538ece8e4eca363d1",
+  "recipe": "cell",
+  "n_dev": 11,
+  "kinds": [
+   "isrc",
+   "nmos",
+   "pmos"
+  ],
+  "ports": [
+   "vbiasn",
+   "vbiasp1",
+   "vbiasp2",
+   "vinn",
+   "vinp",
+   "voutn",
+   "voutp"
+  ],
+  "keep_cells": []
+ },
+ {
+  "id": "a2019_telescopic_ota_virtuoso",
+  "file": "a2019_telescopic_ota_virtuoso.sp",
+  "sha256": "25bd70a03a0fd9c94a33473cb90276a594ed4dd07b3394d84e3c5e3645bb1a4d",
+  "recipe": "cell",
+  "n_dev": 11,
+  "kinds": [
+   "isrc",
+   "nmos",
+   "pmos"
+  ],
+  "ports": [
+   "vbiasn",
+   "vbiasp1",
+   "vbiasp2",
+   "vinn",
+   "vinp",
+   "voutn",
+   "voutp"
+  ],
+  "keep_cells": []
+ }
+]

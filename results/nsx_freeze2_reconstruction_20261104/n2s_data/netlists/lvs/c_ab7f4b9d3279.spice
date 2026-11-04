@@ -1,0 +1,60 @@
+** sch_path: /workspace/n2s-cloud/continuation/nsx-freeze2-recovery-01/tree/efabless__sky130_vbl_ip__overvoltage/xschem/ov_multiplexer.sch
+.subckt ov_multiplexer in_0000 in_0001 in_0010 in_0011 in_0100 in_0101 in_0110 avdd vss in_0111 vtrip_3 vtrip_3_b vtrip_2
++ vtrip_2_b vtrip_1 out vtrip_1_b vtrip_0 vtrip_0_b in_1000 in_1001 in_1010 in_1011 in_1100 in_1101 in_1110 in_1111
+*.PININFO in_0000:I in_0001:I in_0010:I in_0011:I in_0100:I in_0101:I in_0110:I in_0111:I in_1000:I in_1001:I in_1010:I in_1011:I
+*+ in_1110:I in_1111:I in_1100:I in_1101:I out:O vtrip_3:I vtrip_3_b:I vtrip_2:I vtrip_2_b:I vtrip_1:I vtrip_1_b:I vtrip_0:I vtrip_0_b:I
+*+ avdd:B vss:B
+x1 net5 vtrip_3 vtrip_3_b avdd vss out trans_gate_mux
+x2 net6 vtrip_3_b vtrip_3 avdd vss out trans_gate_mux
+x3 net2 vtrip_2 vtrip_2_b avdd vss net6 trans_gate_mux
+x4 net4 vtrip_2_b vtrip_2 avdd vss net5 trans_gate_mux
+x5 net3 vtrip_2_b vtrip_2 avdd vss net6 trans_gate_mux
+x6 net1 vtrip_2 vtrip_2_b avdd vss net5 trans_gate_mux
+x7 net7 vtrip_1 vtrip_1_b avdd vss net1 trans_gate_mux
+x8 net8 vtrip_1_b vtrip_1 avdd vss net1 trans_gate_mux
+x9 net9 vtrip_1 vtrip_1_b avdd vss net4 trans_gate_mux
+x10 net10 vtrip_1_b vtrip_1 avdd vss net4 trans_gate_mux
+x11 net11 vtrip_1 vtrip_1_b avdd vss net2 trans_gate_mux
+x12 net12 vtrip_1_b vtrip_1 avdd vss net2 trans_gate_mux
+x13 net13 vtrip_1 vtrip_1_b avdd vss net3 trans_gate_mux
+x14 net14 vtrip_1_b vtrip_1 avdd vss net3 trans_gate_mux
+x15 in_0000 vtrip_0 vtrip_0_b avdd vss net7 trans_gate_mux
+x16 in_0001 vtrip_0_b vtrip_0 avdd vss net7 trans_gate_mux
+x17 in_0010 vtrip_0 vtrip_0_b avdd vss net8 trans_gate_mux
+x18 in_0011 vtrip_0_b vtrip_0 avdd vss net8 trans_gate_mux
+x19 in_0100 vtrip_0 vtrip_0_b avdd vss net9 trans_gate_mux
+x20 in_0101 vtrip_0_b vtrip_0 avdd vss net9 trans_gate_mux
+x21 in_0110 vtrip_0 vtrip_0_b avdd vss net10 trans_gate_mux
+x22 in_0111 vtrip_0_b vtrip_0 avdd vss net10 trans_gate_mux
+x23 in_1000 vtrip_0 vtrip_0_b avdd vss net11 trans_gate_mux
+x24 in_1001 vtrip_0_b vtrip_0 avdd vss net11 trans_gate_mux
+x25 in_1010 vtrip_0 vtrip_0_b avdd vss net12 trans_gate_mux
+x26 in_1011 vtrip_0_b vtrip_0 avdd vss net12 trans_gate_mux
+x27 in_1100 vtrip_0 vtrip_0_b avdd vss net13 trans_gate_mux
+x28 in_1101 vtrip_0_b vtrip_0 avdd vss net13 trans_gate_mux
+x29 in_1110 vtrip_0 vtrip_0_b avdd vss net14 trans_gate_mux
+x30 in_1111 vtrip_0_b vtrip_0 avdd vss net14 trans_gate_mux
+D1 vss vtrip_0 sky130_fd_pr__diode_pw2nd_05v5 area=3.15e11 pj=4e6
+D2 vss vtrip_0 sky130_fd_pr__diode_pw2nd_05v5 area=3.15e11 pj=4e6
+D3 vss vtrip_0_b sky130_fd_pr__diode_pw2nd_05v5 area=3.15e11 pj=4e6
+D4 vss vtrip_0_b sky130_fd_pr__diode_pw2nd_05v5 area=3.15e11 pj=4e6
+D5 vss vtrip_1 sky130_fd_pr__diode_pw2nd_05v5 area=3.15e11 pj=4e6
+D6 vss vtrip_1 sky130_fd_pr__diode_pw2nd_05v5 area=3.15e11 pj=4e6
+D7 vss vtrip_1_b sky130_fd_pr__diode_pw2nd_05v5 area=3.15e11 pj=4e6
+D8 vss vtrip_1_b sky130_fd_pr__diode_pw2nd_05v5 area=3.15e11 pj=4e6
+D9 vss vtrip_2 sky130_fd_pr__diode_pw2nd_05v5 area=3.15e11 pj=4e6
+D11 vss vtrip_2_b sky130_fd_pr__diode_pw2nd_05v5 area=3.15e11 pj=4e6
+D10 vss vtrip_3 sky130_fd_pr__diode_pw2nd_05v5 area=3.15e11 pj=4e6
+D12 vss vtrip_3_b sky130_fd_pr__diode_pw2nd_05v5 area=3.15e11 pj=4e6
+.ends
+
+* expanding   symbol:  trans_gate_mux.sym # of pins=6
+** sym_path: /workspace/n2s-cloud/continuation/nsx-freeze2-recovery-01/tree/efabless__sky130_vbl_ip__overvoltage/xschem/trans_gate_mux.sym
+** sch_path: /workspace/n2s-cloud/continuation/nsx-freeze2-recovery-01/tree/efabless__sky130_vbl_ip__overvoltage/xschem/trans_gate_mux.sch
+.subckt trans_gate_mux in ena_b ena avdd vss out
+*.PININFO avdd:B vss:B ena:I ena_b:I in:I out:O
+XM1 in ena out vss sky130_fd_pr__nfet_g5v0d10v5 L=3 W=1 nf=1 m=1
+XM2 in ena_b out avdd sky130_fd_pr__pfet_g5v0d10v5 L=3 W=1 nf=1 m=1
+.ends
+
+.end

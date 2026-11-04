@@ -1,0 +1,144 @@
+{
+  "schema": "n2s.native-review.v1",
+  "source": {
+    "name": "sky130_inverter",
+    "top": "sky130_inverter",
+    "devices": 2,
+    "deck": "/workspace/n2s-cloud/continuation/open-pdk-review-final-01/wrong_gate/source_dut.sp",
+    "provenance": "caller_supplied_audited_DUT_text"
+  },
+  "drawing": {
+    "status": "failed",
+    "path": "/workspace/n2s-cloud/continuation/open-pdk-review-final-01/mutation_wrong_gate.drawio",
+    "issues": [
+      {
+        "code": "NoCorrespondence",
+        "severity": "error",
+        "ref": null,
+        "detail": "fast"
+      },
+      {
+        "code": "PortMisbound",
+        "severity": "error",
+        "ref": "vin",
+        "detail": null
+      },
+      {
+        "code": "NoCorrespondence",
+        "severity": "error",
+        "ref": null,
+        "detail": "no correspondence under the anchors (forced bindings)"
+      }
+    ],
+    "extraction_stats": {
+      "dangling_ends": 0,
+      "unattached_pins": 0
+    },
+    "port_annotation": "source order only for actual typed port/supply terminals"
+  },
+  "native": {
+    "status": "passed",
+    "supported": true,
+    "blockers": [],
+    "bundle": "/workspace/n2s-cloud/continuation/open-pdk-review-final-01/wrong_gate/bundle",
+    "netlist": "/workspace/n2s-cloud/continuation/open-pdk-review-final-01/wrong_gate/xschem_actual.sp",
+    "provenance": "actual_xschem_netlister_from_saved_native_files"
+  },
+  "structure": {
+    "status": "failed",
+    "exact_attr": false,
+    "policy": "legacy_graph AND named ordered pin/complete attribute fidelity",
+    "issues": [
+      {
+        "code": "NoCorrespondence",
+        "severity": "error",
+        "ref": null,
+        "detail": "vdd expected at ['xp.b+ds'], drawn at ['xn.g', 'xp.b+ds']; vin expected at ['xn.g', 'xp.g'], drawn at ['xp.g']"
+      },
+      {
+        "code": "OrderedPinMismatch",
+        "severity": "error",
+        "ref": "XN",
+        "field": "pins.g",
+        "expected": "vin",
+        "actual": "vdd",
+        "detail": "XN.pins.g: expected 'vin', actual 'vdd'"
+      }
+    ]
+  },
+  "name_bound": {
+    "ok": false,
+    "issues": [
+      "net vin->vdd vs vin",
+      "net vdd->vdd vs vdd",
+      "XP drain/source vout,vdd vs vout,vdd",
+      "port vin bound to vdd"
+    ],
+    "n_devices": 2,
+    "unresolved_params": 4,
+    "n_named_in_xschem": 2,
+    "status": "failed"
+  },
+  "legacy_graph": {
+    "status": "failed",
+    "exact_attr": null,
+    "issues": [
+      {
+        "code": "NoCorrespondence",
+        "severity": "error",
+        "ref": null,
+        "detail": "vdd expected at ['xp.b+ds'], drawn at ['xn.g', 'xp.b+ds']; vin expected at ['xn.g', 'xp.g'], drawn at ['xp.g']"
+      }
+    ],
+    "policy": "existing graph electrical equivalence, including permitted terminal symmetries"
+  },
+  "pin_fidelity": {
+    "status": "failed",
+    "pins_status": "failed",
+    "attributes_status": "passed",
+    "policy": "named device identities; every ordered pin role and complete canonical electrical attributes; no terminal permutation",
+    "devices_compared": 2,
+    "pins_compared": 8,
+    "issues": [
+      {
+        "code": "OrderedPinMismatch",
+        "severity": "error",
+        "ref": "XN",
+        "field": "pins.g",
+        "expected": "vin",
+        "actual": "vdd",
+        "detail": "XN.pins.g: expected 'vin', actual 'vdd'"
+      }
+    ]
+  },
+  "ports": {
+    "status": "passed",
+    "expected": [
+      "vin",
+      "vout",
+      "vdd",
+      "vss"
+    ],
+    "actual": [
+      "vin",
+      "vout",
+      "vdd",
+      "vss"
+    ],
+    "policy": "actual native header, ordered; no sidecar port substitution"
+  },
+  "inferred_native_boundary": {
+    "status": "not_applicable",
+    "policy": "strict source interface applies"
+  },
+  "simulation": {
+    "status": "not_simulatable",
+    "supported": false,
+    "blockers": [
+      "explicit_models_and_testbench_required"
+    ],
+    "analyses": [],
+    "pdk_signoff": false
+  },
+  "claim": "Saved-drawing electrical consistency under the recorded bench; no PDK/Virtuoso signoff"
+}

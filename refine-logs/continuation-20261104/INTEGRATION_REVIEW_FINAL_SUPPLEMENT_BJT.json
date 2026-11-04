@@ -1,0 +1,85 @@
+{
+  "schema": "n2s.integration-independent-review-supplement.v1",
+  "reviewer": "/root/integration_reviewer",
+  "time_utc": "2026-11-04T16:12:39.350726+00:00",
+  "assurance": "same-family / provisional under ARIS f76ec8d6b77792e2242cca049e08d0cbb7d54e19",
+  "verdict": "No must-fix found in bounded final comparator and four-terminal BJT review; accepted provisionally.",
+  "open_must_fix": [],
+  "source_snapshot": {
+    "initial": "/workspace/n2s-cloud/continuation/integration-review/final-supplement-bjt/SOURCE_SNAPSHOT.json",
+    "final_sha256": {
+      "src/n2s/align_inputs.py": "77bc62745573029fedd135d3c96a0e7debd4a280887c91e6616ea7a9ff4d1ffb",
+      "scripts/verify_align_supplement.py": "2e6888f5c30b7c0f97fe2379f1fe9d4d2ceea19c6eee04960f4922350f48459f",
+      "data/align_pairs/context/clocked_comparator_official_schema_v1.json": "529fbd650a8ea5a4f731c994075631ce3e06122693c16577e8f2a56d098ced22",
+      "tests/round7/test_comparator_supplement.py": "bdea6519ccefa3e030de6344af782c1854a3bd6c8a146f91966cd5a67ad5d963",
+      "tests/round7/fixtures/clocked_comparator_bulk4.drawio": "33dc104a557f9f67a855135710d61389b7118708b26ad4b2f0e2f83ff4ab7430",
+      "src/n2s/symbols.py": "f8b1db69b47317b8a7f6700bb2a9fe24481c8da151c04020a6ac0dc5d2dcfe29",
+      "src/n2s/realize.py": "cf00caf4205a2b38b4a63f53ad5de19f1e3c40712792fbea8f5bde72ec1ad762",
+      "src/n2s/extract.py": "3444c36b0de9320733e45c957a28d8b505176c3fe6756155177a3888b98ec7fc",
+      "src/n2s/eda/xschem.py": "2b39271f9e23c6007461c42d120046cb92cddb2eb80786f14f3b092b9b5e30b6",
+      "tests/round7/test_bjt_substrate_realization.py": "690ba6a2408c2a35f8f679c8e892da4767d3a5853bf355e39985c3cead8a6990",
+      "tests/round7/test_native_bjt_substrate.py": "b6a48085985e30260cba4aacf6e35fa399c870d9f9f2fd03c4e9e8a5f2e4c7ef"
+    },
+    "comparator_all5_match_frozen": true,
+    "live_realize_changed": true,
+    "BJT_selection_AST_unchanged_across_live_realize_change": true,
+    "concurrent_change_note": "realize initial2ae6c384 to finalcf00caf4 adds only R3 rail-entry reservation call/helper in the observed interval. Earlier owner BJT module0c1484 differs also by separately owned SC glyph work; BJT dispatch remains unchanged. This is not a full SC hierarchy or all-routing acceptance."
+  },
+  "comparator": {
+    "scope": "Only two approved raw clocked-comparator records using image-adjudicated literalpch_25 PMOS D/G/S/B schema. Default strict55 remains47 parsed/8blocked; both supplemented strict rows remain blocked; numerical original model unavailable.",
+    "primary_evidence": "/workspace/n2s-cloud/continuation/comparison_supplement/REPORT.md",
+    "freeze": "/workspace/n2s-cloud/continuation/comparison_supplement/HELPER_FREEZE.json",
+    "final_results": "/workspace/n2s-cloud/continuation/comparison_supplement/FINAL_SUPPLEMENTAL_RESULTS.json",
+    "matrix": "/workspace/n2s-cloud/continuation/comparison_supplement/FINAL_MUTATION_MATRIX.json",
+    "context_review": "registry_for validates immutable canonical descriptor, exact approved case/raw-source hashes, actual official-image hash, whole-deck/undeclared scope and exact normalization from the approved raw file. Context supplies only literalmaster type/arity/orderedroles. Unknown othermasters/changed source/model/image/signature are not authorized. Review coordinates and review node trace never become generator pins, geometry or sizes.",
+    "four_SHA_binding": "Actual drawio raw bytes, actual normalized bytes, approved raw-source hash and canonical descriptor SHA are compared before report reuse. Canonical descriptor3aa23a... differs intentionally from raw descriptor-file529fbd... in source freeze. Native reuse freshly reads actual saved .sch/.sym rather than trusting prior status. Reusable native receipt is emitted only after complete supplemental success.",
+    "independent_drawio_gate": "Current saved drawio independently passes literal named ordered80pins and complete attributes. Correct separateSCH cannot conceal D/S-wrong drawio: final tests replay legacyfailed binding+correct native, native profile passes but current drawio fidelity and overall supplement fail.",
+    "physical_B": "Final production/fixture SHA33dc104a... has20 actual B roles with identity mapping, real geometry contacts and matching source body nets, independently audited. Supplemental explicit-B gate targets approvedpch_25 M0/M1 and rejects absent/disconnected/hidden/body-tied replacements; ordinary known-MOS semantics elsewhere were not broadened.",
+    "boundary": "Source formalports remain not_declared. Actual typed saved/native boundary has its own ordered check; actual native deletion/reorder/ordinarylabel substitution rejects. No sourceheader or missing-pin backfill.",
+    "raw_matrix_checked": "All28 referenced helper reports were read from disk:3positive repetitions and25rejections. Rejected reports emit no reusable supplemental_artifact_binding. These are not28 independent source circuits.",
+    "independent_extra_controls": "/workspace/n2s-cloud/continuation/integration-review/final-supplement-bjt/INDEPENDENT_COMPARATOR_CONTROLS.json",
+    "new_control_results": [
+      "Actual production drawing freshly passes.",
+      "Copy correct bundle, change only actual M0 native W400n to800n, retain valid old drawing/source receipt: currentdrawio passes, freshnative attributecheck fails, overallfails.",
+      "Primary receipt with same actualdrawio and same normalized bytes cannot attest alternate rawsource metadata: raw-source SHA mismatch rejects reuse."
+    ],
+    "image_trace": "Viewed actual official input-pair zoom: PMOS gatebubble/source convention and separateVDD body stubs support the bounded M0/M1 signature. No foundry/voltage/geometry/numerical model inference or full official-picture all-pin equality claim."
+  },
+  "BJT4": {
+    "design": "/workspace/n2s-cloud/BJT_SUBSTRATE_DESIGN.md",
+    "owner_native_index": "/workspace/n2s-cloud/continuation/bjt-native-tests-final-03/NATIVE_TEST_INDEX.json",
+    "original_gap": "/workspace/n2s-cloud/continuation/legacy-contract-triage/negative-rail-positive.json",
+    "existing_saved_positive": "/workspace/n2s-cloud/continuation/bjt-four-terminal-native-01/RESULT.json",
+    "producer": "Newnpn4/pnp4 preserve originalC/B/E geometry, add independent physicalS=(40,30) lead and visible marker. Explicit cfg.profileR3 validates exactCBE orCBES and identity rolemap, independently of MOS bulk_rule. Q3 never gainsS; R2 keeps legacy3-pin symbol.",
+    "readback": "SYM_KIND and OPTIONAL_PINS retain only actually drawn S in extraction/binding. A Q3 replacement plus hiddenn2s_s cannot restoreS. Disconnect/wrong-existing-net/model/area changes reject actual saved readback.",
+    "native": "Actual4-pinBJT bypasses3-pin stock intersection. Generatednpn4/pnp4 symbols use canonicalC,B,E,S order and distinct filenames from generatedQ3. Q and explicitly registeredX invocation, literalmodel and area/m survive both actual modes. Required actualrole mismatch and any unsupportedextra role set fail before export.",
+    "negative_supply": "Writer now handles actual typedvneg with its explicit actualnet; an unnamed negative terminal raises instead of inventingVEE or ground. Independent existingONLY_VEE saved replay passes full native profile,14orderedpins and both actual modes with Q substrate=vee, distinct from node0.",
+    "unknown_X4": "Independent existing actualX4 bundle read without explicitregistry stays unknownsubckt withp0..p3 and fails strict native profile. No guessed BJT/PDK binding. With explicitregistry the focused actual-mode tests preserveX/master/all4roles.",
+    "registered_X5": "Actual parser-registerednpn13G2_5t retainsC/B/E/S/T; native export raises explicit unsupported-role error with source fifthpin unchanged. No invented thermal semantics or illegalQ5.",
+    "frozen_R2_and_Q3": "Original_bjt builder AST independently matches both09d4ca21 and65009295. Focused tests preserve explicitR2 even underR3 environment, ordinaryQ3, and mixedgeneratedQ3/Q4 bundle actual output.",
+    "independent_controls": "/workspace/n2s-cloud/continuation/integration-review/final-supplement-bjt/INDEPENDENT_BJT_CONTROLS.json",
+    "X5_R2_proof": "/workspace/n2s-cloud/continuation/integration-review/final-supplement-bjt/X5_AND_R2_PROOF.json",
+    "visual": "Viewed actualNPN4/PNP4 PNGs: independentS stub/marker distinguish substrate from base and emitter, with clear labels. This is a bounded fixture readability check, not a broad layout certificate.",
+    "numerics": "No new numerical model or simulation run. Generic source fixture cards remain explicitly fixture context, not foundry recovery."
+  },
+  "independent_tests": {
+    "command": "pytest tests/round7/test_comparator_supplement.py tests/round7/test_bjt_substrate_realization.py tests/round7/test_native_bjt_substrate.py",
+    "result": "83passed,0skipped,0failed in21.67s",
+    "xml": "/workspace/n2s-cloud/continuation/integration-review/final-supplement-bjt/focused.xml",
+    "log": "/workspace/n2s-cloud/continuation/integration-review/final-supplement-bjt/focused.log",
+    "owner103_note": "Owner103 corpus includes61older input contracts; this review replayed focused newcontracts and their default47/8 guard rather than relabeling83as103."
+  },
+  "quick_rail_entry_review": {
+    "scope": "Read-only22line reservation source+tests+primary actual native negative; no separate replay of owner72 suite.",
+    "code_SHA": "cf00caf4205a2b38b4a63f53ad5de19f1e3c40712792fbea8f5bde72ec1ad762",
+    "assessment": "R3-only reserve first2 unblocked cells ahead of actual placed rail-terminal escapes before laterport/label placement. Literalbase_net used; setdefault preserves foreignreservations. R2 never calls it. It adds producer clearance, not a gate exemption or source mutation. Tests hold source/placement/router constant, disable onlyhelper and reproduce actual MP4.b disconnection for bbox/tree_l1. No must-fix in this scoped change.",
+    "raw_disabled_native_MP4": "MP4 von net1 vdd net3 pch w=8u l=1u",
+    "evidence": "/workspace/n2s-cloud/continuation/five-transistor-bulk-repair-01/IMPLEMENTATION_RECEIPT.json",
+    "suggestion": "Retain causal-disabled native failures and separate routing amendment evidence; do not generalize this2-step corridor fix to universal routing completeness."
+  },
+  "limits": [
+    "Semantic assurance same-family/provisional; no universal defect-free claim.",
+    "Full integration regression, all55 visual/layout acceptance and pending SC hierarchy amendment remain root/other-owner obligations.",
+    "No producer/index/ref changes, no full-suite run and no new benchmark search by this reviewer."
+  ]
+}

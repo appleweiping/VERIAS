@@ -1,0 +1,296 @@
+{
+ "id": "al_cdb_rf_mixer",
+ "n": 39,
+ "tier": "L",
+ "method": "rules+r5",
+ "mix": "round4-designer",
+ "arm": "rules+r5",
+ "seed_block": 0,
+ "n_stages": 12,
+ "J": 38,
+ "Jp": 38,
+ "G_nr": 0,
+ "X": 0,
+ "Lw": 38,
+ "B": 32,
+ "WL": 5330.0,
+ "area": 9225000,
+ "hard": 0,
+ "K": 38,
+ "S": 58.95500000000025,
+ "verified": true,
+ "rung": 5,
+ "draw_hash": "6d1c0b2e870bc444",
+ "label_rollbacks": [
+  "mixer_tail_iin"
+ ],
+ "arr_source": "common1",
+ "arr_key": "a382193b5dbd7ca8",
+ "n_blocks": 4,
+ "stage": "arr",
+ "pl_hash": "23a320b6238a372a",
+ "labels": [],
+ "n_arr": 15,
+ "n_eval": 16,
+ "n_leafsets": 13,
+ "n_leafspecs": 33,
+ "det_sum": 30.295,
+ "det_max": 3.013,
+ "t_eval_sum": 905.99,
+ "n_computed_engine": 16,
+ "tie_fired": false,
+ "n_tied": 0,
+ "n_tie_set": null,
+ "dir_mirrored": false,
+ "dir_ok": true,
+ "n_refill_dup": 0,
+ "direction_normalization_report": {
+  "requested": false,
+  "applied": false,
+  "reason": "directional_glyphs"
+ },
+ "n_refill_short": 0,
+ "n_dup_eval": 0,
+ "pairs_hard_hash": "cd12c2ef42a9",
+ "pairs_soft_hash": "47705fe7ba47",
+ "n_soft_edits": 0,
+ "t_first_verified": 59.706,
+ "constructive_leaves": 0,
+ "unique_target": 24,
+ "n_unique": 16,
+ "budget_status": "time_limit",
+ "n_attempts": 32,
+ "selected_idx": 15,
+ "selected_source": "common1",
+ "wall": 940.676,
+ "DCO": {
+  "X": 0,
+  "Lw_sig": 38,
+  "pair_miss": 0,
+  "axis_excess": 0,
+  "side_miss": 1,
+  "rel_miss": 1,
+  "label_wired": 0,
+  "B": 32,
+  "aspect": 0.0,
+  "aspect_raw": 1.875,
+  "DCO": 42.6,
+  "details": {
+   "signal_labels": [
+    "ifm",
+    "ifp",
+    "net039",
+    "net051",
+    "oscm",
+    "oscp",
+    "pbias",
+    "tailm",
+    "tailp"
+   ],
+   "wired_label_nets": [],
+   "unmirrored_pairs": [],
+   "split_axes": [],
+   "side_violations": [
+    {
+     "net": "outp",
+     "want": "right",
+     "drawn": [
+      "left"
+     ]
+    }
+   ],
+   "relation_violations": [
+    [
+     "S2",
+     "left_of",
+     "S1"
+    ]
+   ]
+  }
+ },
+ "intent_source": "rules",
+ "compile_report": {
+  "n_blocks": 12,
+  "unclaimed_stages": [],
+  "dropped_relations": [],
+  "arrangements": [
+   "intent_flat"
+  ],
+  "pair_adds": [],
+  "labels": [],
+  "direction_source": "zsrc"
+ },
+ "n_intent_unique": 2,
+ "cid": "al_cdb_rf_mixer",
+ "seed": 0,
+ "wall_job": 940.86,
+ "intent": {
+  "axis_groups": [
+   [
+    "S1"
+   ]
+  ],
+  "function": "",
+  "ground": [
+   "vss"
+  ],
+  "groups": [
+   {
+    "devices": [
+     "xm34",
+     "xm11",
+     "xm12",
+     "xm13",
+     "xm7",
+     "xm23",
+     "xm24",
+     "xc14",
+     "xc15",
+     "xm35",
+     "xi12",
+     "xi21",
+     "xr0",
+     "xr2",
+     "xi17",
+     "xi33"
+    ],
+    "id": "S1",
+    "name": "other"
+   },
+   {
+    "devices": [
+     "xi29",
+     "xm16",
+     "xm44<1>",
+     "xm44<2>",
+     "xm44<3>",
+     "xm44<4>",
+     "xm44<5>",
+     "xm44<6>",
+     "xm44<7>",
+     "xm44<8>",
+     "xc7",
+     "xm38",
+     "xm39"
+    ],
+    "id": "S2",
+    "name": "bias"
+   },
+   {
+    "devices": [
+     "xr1<1>"
+    ],
+    "id": "S3",
+    "name": "other"
+   },
+   {
+    "devices": [
+     "xr1<2>"
+    ],
+    "id": "S4",
+    "name": "other"
+   },
+   {
+    "devices": [
+     "xr1<3>"
+    ],
+    "id": "S5",
+    "name": "other"
+   },
+   {
+    "devices": [
+     "xr1<4>"
+    ],
+    "id": "S6",
+    "name": "other"
+   },
+   {
+    "devices": [
+     "xr5<1>"
+    ],
+    "id": "S7",
+    "name": "other"
+   },
+   {
+    "devices": [
+     "xr5<2>"
+    ],
+    "id": "S8",
+    "name": "other"
+   },
+   {
+    "devices": [
+     "xr5<3>"
+    ],
+    "id": "S9",
+    "name": "other"
+   },
+   {
+    "devices": [
+     "xr5<4>"
+    ],
+    "id": "S10",
+    "name": "other"
+   },
+   {
+    "devices": [
+     "xm43"
+    ],
+    "id": "S11",
+    "name": "other"
+   },
+   {
+    "devices": [
+     "xm29"
+    ],
+    "id": "S12",
+    "name": "other"
+   }
+  ],
+  "label_nets": [],
+  "pairs": [
+   [
+    "xm11",
+    "xm7"
+   ],
+   [
+    "xm12",
+    "xm13"
+   ],
+   [
+    "xm23",
+    "xm24"
+   ],
+   [
+    "xr0",
+    "xr2"
+   ]
+  ],
+  "port_roles": {
+   "lom": "other",
+   "lop": "other",
+   "mixer_tail_iin": "other",
+   "outm": "signal_out",
+   "outp": "signal_out",
+   "rfp": "other",
+   "vdd": "supply",
+   "vss": "ground"
+  },
+  "port_sides": {
+   "outm": "left",
+   "outp": "right"
+  },
+  "relations": [
+   [
+    "S2",
+    "left_of",
+    "S1"
+   ]
+  ],
+  "repairs": [],
+  "source": "rules",
+  "supply": [
+   "vdd"
+  ]
+ }
+}

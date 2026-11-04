@@ -1,0 +1,128 @@
+{
+ "condition": "raw",
+ "convert_report": {
+  "by_kind": {
+   "diode": 1,
+   "nmos": 9,
+   "pmos": 8
+  },
+  "control_blocks": 0,
+  "converted": 18,
+  "extra_pins": {},
+  "kept_x": [],
+  "ok": true,
+  "pdk": "sky130",
+  "pin_count_errors": [],
+  "unknown_models": []
+ },
+ "deck": "/workspace/n2s-cloud/continuation/nsx-freeze2-recovery-01/inputs/c_6f285aa0d741.sp",
+ "deck_sha256": "4d9849b310454929a8ed5e3762a24aac29f6dcc10453439c4778ecc71d8a9d71",
+ "dev": {
+  "D1": "D1",
+  "M1": "M11",
+  "M10": "M7",
+  "M11": "M13",
+  "M12": "M8",
+  "M13": "M4",
+  "M14": "M3",
+  "M15": "M16",
+  "M16": "M14",
+  "M17": "M2",
+  "M2": "M15",
+  "M3": "M9",
+  "M4": "M6",
+  "M5": "M12",
+  "M6": "M17",
+  "M7": "M1",
+  "M8": "M10",
+  "M9": "M5"
+ },
+ "dev_converted": {
+  "D1": "D1",
+  "M1": "M11",
+  "M10": "M7",
+  "M11": "M13",
+  "M12": "M8",
+  "M13": "M4",
+  "M14": "M3",
+  "M15": "M16",
+  "M16": "M14",
+  "M17": "M2",
+  "M2": "M15",
+  "M3": "M9",
+  "M4": "M6",
+  "M5": "M12",
+  "M6": "M17",
+  "M7": "M1",
+  "M8": "M10",
+  "M9": "M5"
+ },
+ "diagnostic_workaround": null,
+ "id": "c_6f285aa0d741",
+ "ingest_ok": true,
+ "license": [
+  "Apache-2.0"
+ ],
+ "n_devices": 18,
+ "net": {
+  "in": "in",
+  "net1": "net1",
+  "on": "on",
+  "onb": "onb",
+  "onp": "onp",
+  "out": "out",
+  "vdd": "vdd",
+  "vss": "vss"
+ },
+ "net_map_issues": [],
+ "opaque_id": "nsx014",
+ "path": "xschem/isolated_switch.sch",
+ "pdk": "sky130",
+ "ports": [
+  {
+   "direction": "in",
+   "name": "on",
+   "role": "signal"
+  },
+  {
+   "direction": "inout",
+   "name": "vss",
+   "role": "ground"
+  },
+  {
+   "direction": "inout",
+   "name": "out",
+   "role": "signal"
+  },
+  {
+   "direction": "inout",
+   "name": "in",
+   "role": "signal"
+  },
+  {
+   "direction": "inout",
+   "name": "vdd",
+   "role": "supply"
+  }
+ ],
+ "rails_seen_by_framework": {
+  "vdd": "supply",
+  "vss": "ground"
+ },
+ "repo": "RTimothyEdwards/chipalooza_projects_1",
+ "roundtrip_issues": [],
+ "roundtrip_ok": true,
+ "sch": "/workspace/n2s-cloud/continuation/nsx-freeze2-recovery-01/n2s_data/stage1/RTimothyEdwards__chipalooza_projects_1/xschem/isolated_switch.sch",
+ "seed": 0,
+ "sha": "a1866c4139e43a524d2e5eb4e2d6c899ad1edb47",
+ "sim_netlist": "/workspace/n2s-cloud/continuation/nsx-freeze2-recovery-01/n2s_data/netlists/sim/c_6f285aa0d741.spice",
+ "sim_sha256": "d5797862a2ccbb4eeab990b27c257e67050b0ee46d8e44b8b807a047179d1321",
+ "spice_ground_merge": [],
+ "sym_dirs": [
+  "/workspace/n2s-cloud/continuation/nsx-freeze2-recovery-01/n2s_data/stage1/RTimothyEdwards__chipalooza_projects_1/xschem",
+  "/workspace/n2s-cloud/continuation/nsx-freeze2-recovery-01/n2s_data/stage1/RTimothyEdwards__chipalooza_projects_1/xschem",
+  "/workspace/n2s-cloud/continuation/nsx-freeze2-recovery-01/n2s_data/stage1/RTimothyEdwards__chipalooza_projects_1"
+ ],
+ "tier": "M",
+ "unresolved_cells": []
+}

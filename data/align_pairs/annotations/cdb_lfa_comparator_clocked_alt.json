@@ -1,0 +1,765 @@
+{
+ "circuit": "cdb_lfa_comparator_clocked_alt",
+ "image": "data/align_pairs/cdb_lfa_comparator_clocked_alt/image.PNG",
+ "netlist": "data/align_pairs/inputs/cdb_lfa_comparator_clocked_alt.sp",
+ "image_px": [
+  784,
+  1136
+ ],
+ "coordinate_convention": "pixels, origin top-left, y grows downward",
+ "devices": [
+  {
+   "drawn_name": null,
+   "netlist_name": "M3",
+   "netlist_kind": "pmos",
+   "glyph": "mos_transistor",
+   "absorbed_into": null,
+   "center": [
+    372.75,
+    149.0
+   ],
+   "bbox": [
+    356,
+    122,
+    401,
+    172
+   ],
+   "gate_side": "left",
+   "source_toward": "up",
+   "label_side": null,
+   "note": "Clocked PMOS tail at the top centre (gate plate x=367.5, channel x=378, channel y 127-171), centre 21 px left of the core axis. Gate stub y=149 (x 356-368) to the free left end (356,149) with the text 'CLK' (322,145.5) left of it. Source = top lead y=127.5 (x 378-400) with the arrow into the channel (x 380-389), up the stem x=399.5 (y 45-128) to the tee supply bar (VDD). Drain = bottom lead y=170.5 to the stem x=399.5 (y 170-214) and the plain T (399.5,213.5) on the net023 wire. 3-terminal symbol, bulk not drawn."
+  },
+  {
+   "drawn_name": null,
+   "netlist_name": "M0",
+   "netlist_kind": "pmos",
+   "glyph": "mos_transistor",
+   "absorbed_into": null,
+   "center": [
+    243.75,
+    302.0
+   ],
+   "bbox": [
+    226,
+    275,
+    272,
+    325
+   ],
+   "gate_side": "left",
+   "source_toward": "up",
+   "label_side": null,
+   "note": "Left input PMOS (gate plate x=238.5, channel x=249, channel y 280-324). Gate line y=302.5 from the plate to the free left end (170,302.5) = the VINP pin stub, text 'VINP' (195,272.5) above it. Source = top lead y=280.5 (x 248-271) with the arrow into the channel (x 249-260), on the lead column x=270.5 up to the net023 corner (270.5,213.5). Drain = bottom lead y=323.5 to the column x=270.5 (net020, y 323-467). Drawn with the same plain PMOS symbol as the other PMOS (netlist model pch_25, no thick-oxide mark). Bbox starts 12 px left of the gate plate (nominal gate lead, as drawn on the CLK devices); the rest of the gate line is the pin wire."
+  },
+  {
+   "drawn_name": null,
+   "netlist_name": "M1",
+   "netlist_kind": "pmos",
+   "glyph": "mos_transistor",
+   "absorbed_into": null,
+   "center": [
+    544.75,
+    302.0
+   ],
+   "bbox": [
+    516,
+    275,
+    563,
+    325
+   ],
+   "gate_side": "right",
+   "source_toward": "up",
+   "label_side": null,
+   "note": "Right input PMOS, mirror of M0 (channel x=539.5, gate plate x=550, channel y 280-324). Gate line y=302.5 from the plate to the free right end (618,302.5) = the VINN pin stub, text 'VINN' (592.5,272.5) above it. Source = top lead y=280.5 (x 517-540) with the arrow into the channel (x 528-540), on the column x=517.5 up to the net023 corner (517.5,213.5). Drain = bottom lead y=323.5 to the column x=517.5 (net021, y 323-467)."
+  },
+  {
+   "drawn_name": null,
+   "netlist_name": "M10",
+   "netlist_kind": "nmos",
+   "glyph": "mos_transistor",
+   "absorbed_into": null,
+   "center": [
+    397.0,
+    367.0
+   ],
+   "bbox": [
+    370,
+    350,
+    420,
+    395
+   ],
+   "gate_side": "top",
+   "source_toward": "left",
+   "label_side": null,
+   "note": "Rotated NMOS between the input-pair drains, centre 2.9 px right of the core axis: gate plate y=361.5 and channel y=372.5 (both x 375-419); gate stub x=396.5 (y 350-362) up to the free end (396.5,350) under the text 'CLK' (394.5,328.5). Leads drop from the channel ends: the left lead x=375.5 (y 372-394) carries the source arrow (pointing down, out of the channel, y 383-394) and joins y=393.5 left to the net020 column (plain T (270.5,393.5)); the right lead x=418.5 joins y=393.5 right to the net021 column (plain T (517.5,393.5)). The drawn source is net020, the netlist's drain (D/S swap of a symmetric switch, see topology_differences). Bulk not drawn."
+  },
+  {
+   "drawn_name": null,
+   "netlist_name": "M11",
+   "netlist_kind": "nmos",
+   "glyph": "mos_transistor",
+   "absorbed_into": null,
+   "center": [
+    123.0,
+    426.0
+   ],
+   "bbox": [
+    106,
+    404,
+    152,
+    454
+   ],
+   "gate_side": "left",
+   "source_toward": "down",
+   "label_side": null,
+   "note": "Left first-stage reset NMOS, outermost left (gate plate x=117.5, channel x=128.5, channel y 404-448). Gate stub y=425.5 (x 106-118) to the free end (106,425.5), text 'CLK' (69.5,428.5) left of it. Drain = top lead y=404.5 to x=149.5, up to y=364 and right along y=364 (x 149-271) to the plain T (270.5,364) on the net020 column. Source = bottom lead y=447.5 with the arrow out of the channel (x 138-149), down x=150.5 (y 447-499) to its own 3-bar ground symbol (bars y=498.5/503.5/509). Bulk not drawn."
+  },
+  {
+   "drawn_name": null,
+   "netlist_name": "M12",
+   "netlist_kind": "nmos",
+   "glyph": "mos_transistor",
+   "absorbed_into": null,
+   "center": [
+    652.0,
+    426.0
+   ],
+   "bbox": [
+    621,
+    404,
+    670,
+    454
+   ],
+   "gate_side": "right",
+   "source_toward": "down",
+   "label_side": null,
+   "note": "Right first-stage reset NMOS, mirror of M11, outermost right (channel x=646.5, gate plate x=657.5, channel y 404-448). Gate stub y=425.5 (x 657-669) to the free end (669,425.5), text 'CLK' (703.5,428.5) right of it. Drain = top lead y=404.5 to x=625.5, up to y=364 and left along y=364 (x 517-626) to the plain T (517.5,364) on the net021 column. Source = bottom lead y=447.5 with the arrow (x 626-637), down x=622.5 (y 447-499) to its own ground symbol (bars y=498.5/503.5/509.5)."
+  },
+  {
+   "drawn_name": null,
+   "netlist_name": "M4",
+   "netlist_kind": "pmos",
+   "glyph": "mos_transistor",
+   "absorbed_into": null,
+   "center": [
+    297.25,
+    487.5
+   ],
+   "bbox": [
+    269,
+    460,
+    315,
+    511
+   ],
+   "gate_side": "right",
+   "source_toward": "up",
+   "label_side": null,
+   "note": "Left PMOS latch device, stacked under M0 on the lead column x=270.5 but facing the other way (channel x=292, gate plate x=302.5, channel y 465-510). Source = top lead y=466.5 (x 270-293) with the arrow into the channel (x 281-292), from the net020 column; drain = bottom lead y=509.5 onto the OUTP column x=270.5 (y 509-617). Gate stub y=487.5 (x 302-346) right to the vertical x=345.5 (y 487-639), which takes OUT from the y=546.5 wire (plain T (345.5,546.5)) and continues down to the M7 gate."
+  },
+  {
+   "drawn_name": null,
+   "netlist_name": "M2",
+   "netlist_kind": "pmos",
+   "glyph": "mos_transistor",
+   "absorbed_into": null,
+   "center": [
+    491.0,
+    487.5
+   ],
+   "bbox": [
+    473,
+    460,
+    519,
+    511
+   ],
+   "gate_side": "left",
+   "source_toward": "up",
+   "label_side": null,
+   "note": "Right PMOS latch device, mirror of M4, under M1 on the column x=517.5 (gate plate x=485.5, channel x=496.5, channel y 465-510). Source = top lead y=466.5 (x 496-518) with the arrow into the channel (x 496-507), from the net021 column; drain = bottom lead y=509.5 onto the OUT column x=517.5 (y 509-617). Gate stub y=487.5 (x 442-486) left to the vertical x=442.5 (y 487-639), which takes OUTP from the y=562.5 wire (plain T (442.5,562.5)) and continues down to the M6 gate."
+  },
+  {
+   "drawn_name": null,
+   "netlist_name": "M8",
+   "netlist_kind": "nmos",
+   "glyph": "mos_transistor",
+   "absorbed_into": null,
+   "center": [
+    123.0,
+    638.0
+   ],
+   "bbox": [
+    106,
+    616,
+    151,
+    666
+   ],
+   "gate_side": "left",
+   "source_toward": "down",
+   "label_side": null,
+   "note": "Left output reset NMOS, outermost left of the bottom row (gate plate x=117.5, channel x=128.5, channel y 616-660). Gate stub y=638.5 (x 106-118) to the free end (106,638.5), text 'CLK' (69.5,640.5) left of it. Drain = top lead y=616.5 to x=149.5, up to y=579 and right along y=579 (x 149-271) to the plain T (270.5,579) on the OUTP column; the text 'OUTP' (184.5,554.5) sits above this wire. Source = bottom lead y=659.5 with the arrow out of the channel (x 138-150), down x=149.5 to the GND bus corner (149.5,742.5)."
+  },
+  {
+   "drawn_name": null,
+   "netlist_name": "M7",
+   "netlist_kind": "nmos",
+   "glyph": "mos_transistor",
+   "absorbed_into": null,
+   "center": [
+    297.25,
+    638.0
+   ],
+   "bbox": [
+    269,
+    616,
+    315,
+    666
+   ],
+   "gate_side": "right",
+   "source_toward": "down",
+   "label_side": null,
+   "note": "Left NMOS latch device, under M4 on the column x=270.5 (channel x=292, gate plate x=302.5, channel y 616-660). Drain = top lead y=616.5 (x 270-292) on the OUTP column; source = bottom lead y=659.5 with the arrow out of the channel (x 270-282), down x=270.5 (y 659-744) to the GND bus (plain T (270.5,742.5)). Gate stub y=638.5 (x 302-346) to the OUT vertical x=345.5."
+  },
+  {
+   "drawn_name": null,
+   "netlist_name": "M6",
+   "netlist_kind": "nmos",
+   "glyph": "mos_transistor",
+   "absorbed_into": null,
+   "center": [
+    491.0,
+    638.0
+   ],
+   "bbox": [
+    473,
+    616,
+    519,
+    666
+   ],
+   "gate_side": "left",
+   "source_toward": "down",
+   "label_side": null,
+   "note": "Right NMOS latch device, mirror of M7, under M2 on the column x=517.5 (gate plate x=485.5, channel x=496.5, channel y 616-660). Drain = top lead y=616.5 (x 496-518) on the OUT column; source = bottom lead y=659.5 with the arrow (x 507-518), down x=517.5 (y 659-744) to the GND bus (plain T (517.5,742.5)). Gate stub y=638.5 (x 442-486) from the OUTP vertical x=442.5."
+  },
+  {
+   "drawn_name": null,
+   "netlist_name": "M9",
+   "netlist_kind": "nmos",
+   "glyph": "mos_transistor",
+   "absorbed_into": null,
+   "center": [
+    652.0,
+    638.0
+   ],
+   "bbox": [
+    624,
+    616,
+    670,
+    666
+   ],
+   "gate_side": "right",
+   "source_toward": "down",
+   "label_side": null,
+   "note": "Right output reset NMOS, mirror of M8, outermost right of the bottom row (channel x=646.5, gate plate x=657.5, channel y 616-660). Gate stub y=638.5 (x 657-669) to the free end (669,638.5), text 'CLK' (709,640.5) right of it. Drain = top lead y=616.5 to x=625.5, up to y=579 and left along y=579 (x 517-626) to the plain T (517.5,579) on the OUT column; the text 'OUT' (601.5,554.5) sits above this wire. Source = bottom lead y=659.5 with the arrow (x 625-636), down x=625.5 to the GND bus corner (625.5,742.5)."
+  },
+  {
+   "drawn_name": null,
+   "netlist_name": "I0",
+   "netlist_kind": "subckt",
+   "glyph": "nor_gate",
+   "absorbed_into": null,
+   "center": [
+    340.0,
+    938.5
+   ],
+   "bbox": [
+    296,
+    905,
+    384,
+    972
+   ],
+   "gate_side": null,
+   "source_toward": null,
+   "label_side": null,
+   "output_side": "right",
+   "netlist_cell": "NOR",
+   "note": "Upper NOR of the SR latch, drawn below the comparator core (back curve tips x=297 at y=906/971, bulging to x~307 at mid-height; front tip x~372; output bubble x 372-383, centre (377.5,938.5)). Inputs end on the back curve: upper input (VIN1) y=922 from the free left end (214,922) under the text 'OUTP' (234.5,901.5); lower input (VIN2) y=956.5 from the QB feedback (corner (264.5,956.5)). Output (VOUT) y=938.5 from the bubble to the free right end (562,938.5) with the text 'Q' (607,937.5); the plain T (443.5,938.5) drops the Q feedback to I1. No VDD/GND pins drawn. Centre = body incl. bubble (x 297-383, y 905-971), equal to the output y; bbox = body (no separate pin leads are drawn)."
+  },
+  {
+   "drawn_name": null,
+   "netlist_name": "I1",
+   "netlist_kind": "subckt",
+   "glyph": "nor_gate",
+   "absorbed_into": null,
+   "center": [
+    340.0,
+    1073.5
+   ],
+   "bbox": [
+    296,
+    1040,
+    384,
+    1107
+   ],
+   "gate_side": null,
+   "source_toward": null,
+   "label_side": null,
+   "output_side": "right",
+   "netlist_cell": "NOR",
+   "note": "Lower NOR, the same glyph 135 px below I0 (body x 297-383, y 1040-1106; bubble centre (377.5,1073.5)). Upper input y=1057.5 = VIN2 (Q feedback, corner (264.5,1057.5)); lower input y=1092.5 = VIN1 from the free left end (212,1092.5) under the text 'OUT' (218.5,1072.5). Output y=1073.5 to the free right end (562,1073.5) with the text 'QB' (611.5,1073.5); the plain T (411,1073.5) raises the QB feedback to I0. Pin order is I0's flipped vertically (VIN1 at the bottom), so I0/I1 mirror each other pin by pin about y~1006.5. No VDD/GND pins drawn."
+  }
+ ],
+ "abstract_symbols": [],
+ "external_elements": [],
+ "ports": [
+  {
+   "net": "VINP",
+   "side": "left",
+   "anchor": [
+    170.0,
+    302.5
+   ],
+   "drawn_as": "pin_stub",
+   "text_center": [
+    195.0,
+    272.5
+   ],
+   "stub_points": "left",
+   "note": "Free left end of the M0 gate line y=302.5 (x 170-239, 68 px), text 'VINP' (bbox x 168-222, y 264-281) above its left part. No pin glyph. Enters the input pair from the outer (left) side; the reset devices M11/M8 and their CLK texts lie further left (x 50-152), so it is left of its own device, not of the drawing."
+  },
+  {
+   "net": "VINN",
+   "side": "right",
+   "anchor": [
+    618.0,
+    302.5
+   ],
+   "drawn_as": "pin_stub",
+   "text_center": [
+    592.5,
+    272.5
+   ],
+   "stub_points": "right",
+   "note": "Free right end of the M1 gate line y=302.5 (x 549-618), text 'VINN' (bbox x 564-621, y 264-281) above it. Mirror of VINP (stub ends 170/618 about x=394.0). No pin glyph."
+  },
+  {
+   "net": "Q",
+   "side": "right",
+   "anchor": [
+    562.0,
+    938.5
+   ],
+   "drawn_as": "pin_stub",
+   "text_center": [
+    607.0,
+    937.5
+   ],
+   "stub_points": "right",
+   "note": "Free right end of the I0 output wire y=938.5 (x 383-562), text 'Q' (bbox x 598-616, y 928-947) right of it. No pin glyph."
+  },
+  {
+   "net": "QB",
+   "side": "right",
+   "anchor": [
+    562.0,
+    1073.5
+   ],
+   "drawn_as": "pin_stub",
+   "text_center": [
+    611.5,
+    1073.5
+   ],
+   "stub_points": "right",
+   "note": "Free right end of the I1 output wire y=1073.5 (x 383-562), text 'QB' (bbox x 596-627, y 1064-1083) right of it, directly below Q (same stub end x)."
+  },
+  {
+   "net": "CLK",
+   "side": "left",
+   "anchor": [
+    322.0,
+    145.5
+   ],
+   "drawn_as": "text_label",
+   "note": "Text 'CLK' (bbox x 302-342, y 137-154) left of the free end (356,149) of the M3 gate stub (y=149, x 356-368)."
+  },
+  {
+   "net": "CLK",
+   "side": "top",
+   "anchor": [
+    394.5,
+    328.5
+   ],
+   "drawn_as": "text_label",
+   "note": "Text 'CLK' (bbox x 375-414, y 320-337) above the free end (396.5,350) of the M10 gate stub (x=396.5, y 350-362), on the core axis."
+  },
+  {
+   "net": "CLK",
+   "side": "left",
+   "anchor": [
+    69.5,
+    428.5
+   ],
+   "drawn_as": "text_label",
+   "note": "Text 'CLK' (bbox x 50-89, y 420-437) left of the free end (106,425.5) of the M11 gate stub; leftmost element of the drawing (with the M8 one)."
+  },
+  {
+   "net": "CLK",
+   "side": "right",
+   "anchor": [
+    703.5,
+    428.5
+   ],
+   "drawn_as": "text_label",
+   "note": "Text 'CLK' (bbox x 684-723, y 420-437) right of the free end (669,425.5) of the M12 gate stub."
+  },
+  {
+   "net": "CLK",
+   "side": "left",
+   "anchor": [
+    69.5,
+    640.5
+   ],
+   "drawn_as": "text_label",
+   "note": "Text 'CLK' (bbox x 50-89, y 632-649) left of the free end (106,638.5) of the M8 gate stub."
+  },
+  {
+   "net": "CLK",
+   "side": "right",
+   "anchor": [
+    709.0,
+    640.5
+   ],
+   "drawn_as": "text_label",
+   "note": "Text 'CLK' (bbox x 689-729, y 632-649) right of the free end (669,638.5) of the M9 gate stub; rightmost element of the drawing."
+  },
+  {
+   "net": "VDD",
+   "side": "top",
+   "anchor": [
+    399.5,
+    46.0
+   ],
+   "drawn_as": "none",
+   "note": "No pin and no 'VDD' text: a tee supply bar (y 45-47, x 377-422) on the M3 source stem x=399.5 is the only VDD element (topmost element of the drawing). Recorded in rails."
+  },
+  {
+   "net": "GND",
+   "side": "bottom",
+   "anchor": [
+    397.0,
+    821.0
+   ],
+   "drawn_as": "none",
+   "note": "No pin and no 'GND' text: three 3-bar ground symbols (main one on the stem x=396.5 below the bus, bars y=815.5/820.5/826; two more under the M11 and M12 sources at y~504). Recorded in rails."
+  }
+ ],
+ "rails": [
+  {
+   "net": "VDD",
+   "drawn_as": "tee_symbol",
+   "positions": [
+    [
+     399.5,
+     46.0
+    ]
+   ],
+   "summary": "top: one tee supply bar (y 45-47, x 377-422, no text) on the stem x=399.5 (y 45-128) that runs straight down into the M3 source lead; 5.4 px right of the core axis x~394.1. It is the only VDD connection drawn: the PMOS bulks and the NOR supply pins are not drawn."
+  },
+  {
+   "net": "GND",
+   "drawn_as": "ground_symbol",
+   "positions": [
+    [
+     397.0,
+     821.0
+    ],
+    [
+     151.0,
+     504.0
+    ],
+    [
+     622.5,
+     504.0
+    ]
+   ],
+   "summary": "bottom (split): three 3-bar ground symbols without text: (1) main, on the stem x=396.5 (y 742-816) below the bottom bus, bars y=815.5 (x 381-413) / 820.5 (x 386-408) / 826 (x 391-403); (2) under the M11 source column x=150.5, bars y=498.5 (x 135-167) / 503.5 / 509; (3) under the M12 source column x=622.5, bars y=498.5 (x 606-639) / 503.5 / 509.5. (2) and (3) are not wired to the bus."
+  },
+  {
+   "net": "GND",
+   "drawn_as": "rail_line",
+   "positions": [
+    [
+     149.5,
+     742.5
+    ],
+    [
+     625.5,
+     742.5
+    ]
+   ],
+   "summary": "bottom bus y=742.5 (y 742-744, x 149-626) under the bottom row: corners at the M8 (x=149.5) and M9 (x=625.5) source columns, plain T's at the M7 (x=270.5) and M6 (x=517.5) source columns and at the ground stem (x=396.5). A second, 1-px offset stroke y=744 (x 475-518) overlaps the bus (cosmetic)."
+  }
+ ],
+ "net_presentation": [
+  {
+   "net": "CLK",
+   "style": "label_only",
+   "note": "No CLK wire joins two terminals. Six texts 'CLK' at the free ends of single-gate stubs: M3 (stub y=149, x 356-368, end (356,149), text (322,145.5) left), M10 (stub x=396.5, y 350-362, end (396.5,350), text (394.5,328.5) above), M11 (y=425.5, x 106-118, text (69.5,428.5) left), M12 (y=425.5, x 657-669, text (703.5,428.5) right), M8 (y=638.5, x 106-118, text (69.5,640.5) left), M9 (y=638.5, x 657-669, text (709,640.5) right). No CLK pin glyph."
+  },
+  {
+   "net": "VINP",
+   "style": "wire_and_label",
+   "note": "Single open stub: the M0 gate line y=302.5 from its free left end (170,302.5) to the gate plate x=238.5, named by the text 'VINP' (195,272.5) above it. The only occurrence of the name (no pin legend in this drawing)."
+  },
+  {
+   "net": "VINN",
+   "style": "wire_and_label",
+   "note": "Mirror of VINP: M1 gate line y=302.5 from the plate x=550 to the free right end (618,302.5), text 'VINN' (592.5,272.5) above it. Only occurrence of the name."
+  },
+  {
+   "net": "OUTP",
+   "style": "split_wire_and_labels",
+   "note": "(1) Core piece: column x=270.5 (y 509-617) from the M4 drain lead (y=509.5) to the M7 drain lead (y=616.5); plain T (270.5,562.5) -> y=562.5 right, hopping over the OUT vertical x=345.5 (arc x 338-353, top y~555.5), to the plain T (442.5,562.5) on the vertical x=442.5 (y 487-639) that feeds the M2 gate (y=487.5) and the M6 gate (y=638.5); plain T (270.5,579) -> y=579 left to x=149.5 and down to the M8 drain lead (y=616.5); text 'OUTP' (184.5,554.5) above the y=579 wire. (2) NOR piece: the I0 upper input y=922 (x 214-305) from the free left end (214,922), text 'OUTP' (234.5,901.5) above it. Joined by name only."
+  },
+  {
+   "net": "OUT",
+   "style": "split_wire_and_labels",
+   "note": "(1) Core piece: column x=517.5 (y 509-617) from the M2 drain lead to the M6 drain lead; plain T (517.5,546.5) -> y=546.5 left, hopping over the OUTP vertical x=442.5 (arc x 436-449, top y~539), to the plain T (345.5,546.5) on the vertical x=345.5 (y 487-639) that feeds the M4 gate (y=487.5) and the M7 gate (y=638.5); plain T (517.5,579) -> y=579 right to x=625.5 and down to the M9 drain lead; text 'OUT' (601.5,554.5) above the y=579 wire. (2) NOR piece: the I1 lower input y=1092.5 (x 212-304) from the free left end (212,1092.5), text 'OUT' (218.5,1072.5) above it. Joined by name only."
+  },
+  {
+   "net": "Q",
+   "style": "wire_and_label",
+   "note": "One wire: I0 output y=938.5 (x 383-562) to the free end (562,938.5) named 'Q' (607,937.5); plain T (443.5,938.5) -> x=443.5 down to y=1024.5, left along y=1024.5 (hopping over the QB vertical x=411, arc x 404-418, top y~1017) to x=264.5, down to y=1057.5 and right into the I1 upper input."
+  },
+  {
+   "net": "QB",
+   "style": "wire_and_label",
+   "note": "One wire: I1 output y=1073.5 (x 383-562) to the free end (562,1073.5) named 'QB' (611.5,1073.5); plain T (411,1073.5) -> x=411 up to y=988.5, left along y=988.5 to x=264.5, up to y=956.5 and right into the I0 lower input."
+  },
+  {
+   "net": "net020",
+   "style": "wire",
+   "note": "Unlabelled. Column x=270.5 (y 323-467) from the M0 drain lead (y=323.5) to the M4 source lead (y=466.5); plain T (270.5,364) -> y=364 left to x=149.5 and down to the M11 drain lead (y=404.5); plain T (270.5,393.5) -> y=393.5 right to the M10 left (source-arrowed) lead x=375.5."
+  },
+  {
+   "net": "net021",
+   "style": "wire",
+   "note": "Unlabelled mirror of net020 on the column x=517.5 (y 323-467, M1 drain to M2 source): plain T (517.5,364) -> y=364 right to x=625.5 and down to the M12 drain lead; plain T (517.5,393.5) -> y=393.5 left to the M10 right lead x=418.5."
+  },
+  {
+   "net": "net023",
+   "style": "wire",
+   "note": "Unlabelled. Horizontal y=213.5 (x 270-518) between the corners (270.5,213.5) and (517.5,213.5) on the M0/M1 source columns, with the plain T (399.5,213.5) under the M3 drain stem (x=399.5, y 170-214)."
+  },
+  {
+   "net": "VDD",
+   "style": "wire",
+   "note": "Rail: the tee supply bar (399.5,46) on the stem x=399.5 straight into the M3 source lead; no text, no other VDD terminal drawn (bulks, NOR supply pins). See rails."
+  },
+  {
+   "net": "GND",
+   "style": "split_wire_and_labels",
+   "note": "Rail, three islands joined only by the ground symbol (no text): bottom bus y=742.5 with the M8, M7, M6, M9 sources and the main ground symbol (397,821); M11 source with its own ground symbol (151,504); M12 source with its own ground symbol (622.5,504). NMOS bulks and NOR GND pins not drawn. See rails."
+  }
+ ],
+ "symmetry": [
+  {
+   "axis": "vertical",
+   "coord": 394.1,
+   "pairs": [
+    [
+     "M0",
+     "M1"
+    ],
+    [
+     "M11",
+     "M12"
+    ],
+    [
+     "M4",
+     "M2"
+    ],
+    [
+     "M8",
+     "M9"
+    ],
+    [
+     "M7",
+     "M6"
+    ]
+   ],
+   "self_symmetric": [
+    "M10"
+   ],
+   "note": "Comparator core mirrored about a vertical axis: input pair M0/M1 (midpoint 394.25), PMOS latch M4/M2 and NMOS latch M7/M6 (394.125), lead columns x=270.5/517.5 (394.0), net023 wire x 270-518 (394.0), VINP/VINN stub ends 170/618 (394.0). The outer reset pairs M11/M12 and M8/M9 mirror about x=387.5 (centres 123/652, S/D columns 149.5/625.5, bus x 149-626), 6.6 px left of the inner axis: one designer axis drawn slightly unevenly. Gates: input pair outward (VINP left, VINN right), PMOS latch inward, first-stage resets outward, NMOS latch inward, output resets outward; every pair keeps its source direction (PMOS up, NMOS down). M10 (rotated, gate up) is centred 2.9 px right of the axis (gate stub x=396.5), its source arrow on the left lead. Not symmetric: the tail M3 (centre 372.75, 21.4 px left; S/D stem x=399.5, 5.4 px right) and the main ground stem x=396.5."
+  },
+  {
+   "axis": "horizontal",
+   "coord": 1006.5,
+   "pairs": [
+    [
+     "I0",
+     "I1"
+    ]
+   ],
+   "self_symmetric": [],
+   "note": "NOR SR latch drawn as a top/bottom mirror image: I1 is I0 flipped vertically in pin order, every pin reflects about y~1006.5 at the same x (VIN1 922/1092.5, VIN2 956.5/1057.5, VOUT 938.5/1073.5, feedback horizontals 988.5/1024.5). The glyph itself is symmetric, so the flip shows only in the pin order. The two feedback verticals (x=411 for QB, x=443.5 for Q) are not mirrored."
+  }
+ ],
+ "rows": [
+  [
+   "M3"
+  ],
+  [
+   "M0",
+   "M1"
+  ],
+  [
+   "M10"
+  ],
+  [
+   "M11",
+   "M12"
+  ],
+  [
+   "M4",
+   "M2"
+  ],
+  [
+   "M8",
+   "M7",
+   "M6",
+   "M9"
+  ],
+  [
+   "I0"
+  ],
+  [
+   "I1"
+  ]
+ ],
+ "columns": [
+  [
+   "M11",
+   "M8"
+  ],
+  [
+   "M0"
+  ],
+  [
+   "M4",
+   "M7"
+  ],
+  [
+   "I0",
+   "I1"
+  ],
+  [
+   "M3"
+  ],
+  [
+   "M10"
+  ],
+  [
+   "M2",
+   "M6"
+  ],
+  [
+   "M1"
+  ],
+  [
+   "M12",
+   "M9"
+  ]
+ ],
+ "groups": [
+  {
+   "name": "clocked_tail",
+   "devices": [
+    "M3"
+   ],
+   "drawn_box": false,
+   "function": "Clocked PMOS tail switch M3 (gate CLK, source VDD via the tee bar) feeding the input-pair common source net023 (y=213.5); top centre, S/D stem x=399.5 near the axis."
+  },
+  {
+   "name": "input_pair",
+   "devices": [
+    "M0",
+    "M1"
+   ],
+   "drawn_box": false,
+   "function": "PMOS differential pair (pch_25): VINP on M0 (left, drain net020), VINN on M1 (right, drain net021), common source net023; gates outward to the input stubs."
+  },
+  {
+   "name": "first_stage_reset",
+   "devices": [
+    "M11",
+    "M10",
+    "M12"
+   ],
+   "drawn_box": false,
+   "function": "Clocked NMOS reset/equalise switches on the input-pair drains: M11 pulls net020 and M12 pulls net021 to their own ground symbols (outermost devices of their row, y=426), M10 (rotated, gate up) shorts net020 to net021 just below the input pair on the axis."
+  },
+  {
+   "name": "pmos_latch",
+   "devices": [
+    "M4",
+    "M2"
+   ],
+   "drawn_box": false,
+   "function": "Cross-coupled PMOS M4 (s net020, d OUTP, g OUT) and M2 (s net021, d OUT, g OUTP), stacked under M0/M1 on their lead columns x=270.5/517.5, gates facing inward to the cross-coupling verticals x=345.5/442.5."
+  },
+  {
+   "name": "nmos_latch",
+   "devices": [
+    "M7",
+    "M6"
+   ],
+   "drawn_box": false,
+   "function": "Cross-coupled NMOS M7 (d OUTP, g OUT) and M6 (d OUT, g OUTP), inner pair of the bottom row directly under M4/M2, gates inward, sources on the GND bus."
+  },
+  {
+   "name": "output_reset",
+   "devices": [
+    "M8",
+    "M9"
+   ],
+   "drawn_box": false,
+   "function": "Clocked NMOS reset switches pulling OUTP (M8) and OUT (M9) to GND, outer pair of the bottom row, gates outward; their drain wires y=579 carry the OUTP/OUT texts."
+  },
+  {
+   "name": "sr_latch",
+   "devices": [
+    "I0",
+    "I1"
+   ],
+   "drawn_box": false,
+   "function": "Cross-coupled NOR SR latch below the core: I0 (VIN1 OUTP, VIN2 QB, out Q) above I1 (VIN1 OUT, VIN2 Q, out QB); joined to the core only through the OUTP/OUT names, outputs to the Q/QB stubs at its right."
+  }
+ ],
+ "signal_flow": [
+  {
+   "inputs_side": "Upper core: VINP enters the M0 gate from the left (stub end (170,302.5)) and VINN the M1 gate from the right (stub end (618,302.5)) on the input-pair row y~302, just below the clocked tail; CLK reaches six gates through labelled stubs (M3 at the top from the left, M10 from above on the axis, M11/M8 from the far left, M12/M9 from the far right).",
+   "outputs_side": "Bottom right: Q (562,938.5) and QB (562,1073.5) at the right ends of the NOR outputs, below the comparator core; OUTP/OUT leave the core by name only (texts above the y=579 reset wires) and re-enter at the left inputs of the NOR latch.",
+   "direction": "top-to-bottom",
+   "notes": "PMOS-input clocked latch comparator (StrongARM-type, inverted: PMOS tail and input pair on top, NMOS latch and resets at the bottom) followed by a NOR SR latch drawn underneath it. Core (x 50-729, y 45-826), top to bottom: VDD tee and M3 on the axis; net023 wire y=213.5; input pair M0/M1 (y=302); M10 (y=367) between their drains; first-stage resets M11/M12 at the far left/right (y=426) on the y=364 wires; PMOS latch M4/M2 (y=487.5) on the drain columns x=270.5/517.5; cross-coupling verticals x=345.5 (OUT) / x=442.5 (OUTP) with the horizontals y=546.5 (OUT) / y=562.5 (OUTP), each hopping over the other net once; reset wires y=579 with the OUTP/OUT texts; bottom row M8 M7 | M6 M9 (y=638) on the GND bus y=742.5 and the main ground symbol (y~821). Mirror-symmetric about x~394 (outer pairs about 387.5); left half VINP/net020/OUTP, right half VINN/net021/OUT. SR latch (x 212-627, y 893-1107): I0 over I1 at x=340, mirrored about y~1006.5, inputs from the left (OUTP top, OUT bottom), outputs Q/QB to the right, feedback wires routed between the gates (y=988.5/1024.5, x 264-444). No junction dots, no device names, no pin glyphs; drawing extent x 50-729, y 45-1106."
+  }
+ ],
+ "topology_differences": [
+  "No connectivity difference: all 14 devices of our netlist (M0-M4, M6-M12, I0, I1) are drawn exactly once and every gate/drain/source and NOR input/output connection traced from wires, plain T's, hops and texts matches the netlist (CLK, OUTP and OUT partly by name). No device is drawn that is not in the netlist.",
+  "No device names are drawn; the mapping is by connectivity and unique: M3 = the only device on the VDD tee; M0/M1 = the gates on the VINP/VINN stubs; M10 = the rotated device joining the two input-pair drain columns; M11/M12 = the CLK devices whose drains reach net020/net021 (y=364) and whose sources go to ground; M4/M2 = the PMOS between net020/net021 and the OUTP/OUT columns, gated by the opposite column; M7/M6 = the NMOS on the OUTP/OUT columns gated by the opposite net; M8/M9 = the CLK NMOS whose drains reach OUTP/OUT (y=579). I0 = the NOR fed by OUTP and driving Q, I1 = the NOR fed by OUT and driving QB. Same mapping as the annotation of Schematic.PNG (pair cdb_lfa_comparator_clocked), with identical gate sides and source directions for all 12 MOS except M10.",
+  "M10 is drawn with its source arrow on the left lead (net020), while the netlist names net020 its drain (M10 net020 CLK net021 GND): a drain/source swap of a symmetric switch, no electrical difference.",
+  "3-terminal MOS symbols: no bulk is drawn (netlist: PMOS bulks VDD, NMOS bulks GND; for M3, M10 and the input pair the bulk differs from the source and that tie is invisible).",
+  "The NOR gates are drawn without their VDD/GND pins (netlist: I0/I1 pins GND VDD VIN1 VIN2 VOUT). Their inputs are interchangeable; the drawn order (I0: VIN1=OUTP above VIN2=QB; I1: VIN2=Q above VIN1=OUT) agrees with the netlist.",
+  "Ports: the source Spectre cell 'Comp' has no declared pins (our input wraps it with the drawing's pins). This drawing has no pin glyphs or legend: VINP, VINN, Q, QB are named open wire ends, CLK appears only as six texts on gate stubs, VDD only as one tee bar on the M3 source, GND only as three ground symbols.",
+  "M0/M1 use the plain PMOS symbol (netlist model pch_25, thick-oxide); no device parameters are drawn, so sizes cannot be compared."
+ ],
+ "confidence_notes": [
+  "Coordinates from 1-px pixel analysis of the 784x1136 PNG (grayscale on white, opaque RGBA; black ~2-px anti-aliased strokes): long horizontal/vertical stroke runs, connected components for texts and symbols, and zoomed grid crops (/tmp/claude-0/r6/work/ann/alt_*.png); accuracy about +/-1 px.",
+  "MOS centre = midpoint between the gate plate and the channel line at mid-channel (e.g. M3 plate x=367.5, channel x=378, y 127-171 -> (372.75,149.0); M10 rotated: plate y=361.5, channel y=372.5, x 375-419 -> (397.0,367.0)); it equals the gate-stub y within 0.5 px. MOS bbox = nominal 12-px gate lead (the drawn CLK stub length), plate, channel, arrow and S/D leads up to their lead column. NOR centre = body incl. bubble (x 297-383; y 905-971 / 1040-1106), equal to the output wire y; NOR bbox = body (no separate pin leads).",
+  "Source direction from the arrow on each MOS (all 12 checked on crops): PMOS arrows point into the channel on the top lead (M3, M0, M1, M4, M2: source up), NMOS arrows point out of the channel on the bottom lead (M11, M12, M8, M7, M6, M9: source down); M10's arrow points down on its left lead (source left).",
+  "Connectivity: no junction dots anywhere (10x10-px windows at all 17 T's hold 20-38 dark pixels, i.e. plain 2-px T's); every meeting is a plain T or corner. Three crossings, all drawn as hops: OUTP y=562.5 over the OUT vertical x=345.5, OUT y=546.5 over the OUTP vertical x=442.5, Q y=1024.5 over the QB vertical x=411.",
+  "Encoding chosen to match the annotation of the other official drawing of the same netlist (cdb_lfa_comparator_clocked), so both pairs are scored alike: VINP/VINN/Q/QB are pin_stub ports (anchor = free stub end, text_center = name), CLK occurrences are text_label ports (anchor = text centre), VDD/GND are rails ('none' port entries); the NOR gates are devices of kind subckt with glyph nor_gate (abstract_symbols stays empty, as there). A port's 'side' is where its anchor lies relative to the device(s) its net piece connects (the loader's port_sides rule).",
+  "Rows/columns by centre: rows are the 8 distinct centre heights (149, 302, 367, 426, 487.5, 638, 938.5, 1073.5; gaps >= 59 px); M11/M12 (y=426) and M4/M2 (y=487.5) are separate rows here, unlike in Schematic.PNG. Columns group equal centre x (123, 243.75, 297.25, 340, 372.75, 397, 491, 544.75, 652); devices stacked on a shared lead column but facing opposite ways (M0/M4 on x=270.5, M1/M2 on x=517.5) are not columns by centre.",
+  "Ignored non-circuit details: the 1-px offset second stroke on the GND bus (y=744, x 475-518) and the small drain/source column offsets of M11 (149.5/150.5) and M12 (625.5/622.5)."
+ ],
+ "provenance": "round 6: new annotation of image.PNG, the README illustration of the clocked comparator in ALIGN-public CircuitsDatabase/Sized_Netlists/Low_frequency_analog/Comparator_clocked (commit 8d3cc2e; a clean redraw of the same netlist as pair cdb_lfa_comparator_clocked, whose annotation of Schematic.PNG was consulted for the device mapping only; every coordinate measured on image.PNG). Single annotator (Claude subagent), pixel-measured; no second annotator / adjudication."
+}

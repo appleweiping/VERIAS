@@ -1,0 +1,6 @@
+Generality test, one-shot run: 51 unseen open-PDK cells (sky130 32, sg13g2 19) drawn from the locked NSX-v1 frame
+after the method freeze (refine-logs/round7/GENERALITY_PROTOCOL.md, GENERALITY_RESULTS.md).
+Each slide: the netlist given to the framework (C-raw; PDK layout-geometry parameters shown as "..."), our drawing, and the
+designer's own xschem drawing. Status line: certificate, re-verification, Netgen, ngspice equivalence, DF (0..1).
+One-shot result (frozen code): 44/51 ingested, 35/51 certified and ngspice-equivalent, mean DF 0.44 (ALIGN 0.85).
+Cells without a drawing failed ingest or verification; the causes and the fixes after the run are in GENERALITY_RESULTS.md.

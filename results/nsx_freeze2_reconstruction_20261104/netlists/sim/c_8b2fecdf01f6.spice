@@ -1,0 +1,17 @@
+** sch_path: /workspace/n2s-cloud/continuation/nsx-freeze2-recovery-01/tree/IHP-GmbH__TO_Sep2025/UWBPulseGenerator/design_data/xschem/phaseDetector.sch
+**.subckt phaseDetector VDD out in0 in1 GND
+*.ipin in0
+*.ipin in1
+*.opin out
+*.iopin GND
+*.iopin VDD
+XM2 net1 in0 GND GND sg13_lv_nmos w=500.0n l=150.0n ng=1 m=1 rfmode=1
+XM1 net2 in1 net1 GND sg13_lv_nmos w=500.0n l=150.0n ng=1 m=1 rfmode=1
+XM3 net2 in0 VDD VDD sg13_lv_pmos w=1.5u l=150.0n ng=1 m=1 rfmode=1
+XM4 net4 net2 VDD VDD sg13_lv_pmos w=1.5u l=150.0n ng=1 m=1 rfmode=1
+XM5 out net4 VDD VDD sg13_lv_pmos w=1.5u l=150.0n ng=1 m=1 rfmode=1
+XM6 net3 in0 GND GND sg13_lv_nmos w=500.0n l=150.0n ng=1 m=1 rfmode=1
+XM7 net4 net2 net3 GND sg13_lv_nmos w=500.0n l=150.0n ng=1 m=1 rfmode=1
+XM9 out net4 GND GND sg13_lv_nmos w=500.0n l=150.0n ng=1 m=1 rfmode=1
+**.ends
+.end

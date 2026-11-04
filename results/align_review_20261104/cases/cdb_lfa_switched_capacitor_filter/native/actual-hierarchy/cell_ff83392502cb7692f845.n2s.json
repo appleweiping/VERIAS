@@ -1,0 +1,133 @@
+{
+  "n2s_xschem": 1,
+  "cell": "cell_ff83392502cb7692f845",
+  "ir_name": "cell_ff83392502cb7692f845",
+  "source_sha256": null,
+  "dialect": "spice",
+  "name_map": {
+    "fmt": "xschem",
+    "inst": {
+      "c2": "c2",
+      "m1": "m1",
+      "m0": "m0",
+      "m4": "m4",
+      "m3": "m3",
+      "m2": "m2",
+      "c3": "c3"
+    },
+    "net": {
+      "vg": "vg",
+      "net8": "net8",
+      "phi2": "phi2",
+      "vcm": "vcm",
+      "0": "0",
+      "phi1": "phi1",
+      "va": "va",
+      "vbias": "vbias",
+      "net10": "net10",
+      "vb": "vb"
+    }
+  },
+  "parser_context": {
+    "ground_aliases": false
+  },
+  "emission_net_alias_context": null,
+  "observed_net_aliases": {},
+  "labels": [
+    "0",
+    "net10",
+    "net8",
+    "phi1",
+    "phi2",
+    "va",
+    "vb",
+    "vbias",
+    "vcm",
+    "vg"
+  ],
+  "pins": {
+    "c2": {
+      "p": "vg",
+      "n": "net8"
+    },
+    "m1": {
+      "d": "net8",
+      "g": "phi2",
+      "s": "vcm",
+      "b": "0"
+    },
+    "m0": {
+      "d": "net8",
+      "g": "phi1",
+      "s": "va",
+      "b": "0"
+    },
+    "m4": {
+      "d": "vbias",
+      "g": "phi2",
+      "s": "vg",
+      "b": "0"
+    },
+    "m3": {
+      "d": "vcm",
+      "g": "phi2",
+      "s": "net10",
+      "b": "0"
+    },
+    "m2": {
+      "d": "vb",
+      "g": "phi1",
+      "s": "net10",
+      "b": "0"
+    },
+    "c3": {
+      "p": "net10",
+      "n": "vg"
+    }
+  },
+  "globals": [],
+  "ports": [
+    {
+      "name": "va",
+      "dir": null
+    },
+    {
+      "name": "vb",
+      "dir": null
+    },
+    {
+      "name": "vbias",
+      "dir": null
+    },
+    {
+      "name": "vcm",
+      "dir": null
+    },
+    {
+      "name": "vg",
+      "dir": null
+    },
+    {
+      "name": "phi1",
+      "dir": null
+    },
+    {
+      "name": "phi2",
+      "dir": null
+    }
+  ],
+  "pdk": null,
+  "symbols": {
+    "devices": 7,
+    "stock": 7,
+    "pdk": 0,
+    "generated": 0,
+    "format_override": 7,
+    "bulk_labels": 0,
+    "generated_list": [],
+    "pdk_used": null,
+    "missing_devices": [],
+    "unplaced": [],
+    "undrawn": []
+  }
+}

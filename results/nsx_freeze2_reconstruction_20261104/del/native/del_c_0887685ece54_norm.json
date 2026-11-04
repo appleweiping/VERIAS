@@ -1,0 +1,141 @@
+[
+  {
+   "name": [
+      "extracted",
+      "extracted"
+   ],
+   "devices": [
+       [
+         ["sg13_lv_nmos", 6],
+         ["r", 2],
+         ["(no matching element)", 0 ]
+       ], [
+         ["sg13_lv_nmos", 6 ],
+         ["(no matching element)", 0 ],
+         ["rhigh", 2 ]
+       ]
+   ],
+   "nets": [
+    4,
+    4
+   ],
+   "badnets": [
+      [
+        [
+          [
+            "vin",
+            [
+              [ "sg13_lv_nmos", "gate", 2 ],
+              [ "r", "end_a|end_b", 2 ]
+            ]
+          ]
+        ], [
+          [
+            "vin",
+            [
+              [ "sg13_lv_nmos", "gate", 2 ],
+              [ "rhigh", "end_a|end_b", 2 ]
+            ]
+          ]
+        ]
+      ],
+      [
+        [
+          [
+            "vn",
+            [
+              [ "sg13_lv_nmos", "drain|source", 12 ],
+              [ "sg13_lv_nmos", "bulk", 6 ]
+            ]
+          ]
+        ], [
+          [
+            "VN",
+            [
+              [ "sg13_lv_nmos", "drain|source", 12 ],
+              [ "sg13_lv_nmos", "bulk", 6 ]
+            ]
+          ]
+        ]
+      ]
+   ],
+   "badelements": [
+      [
+        [
+          [
+            "sg13_lv_nmos:5",
+            [
+              [ "drain", 18 ],
+              [ "gate", 3 ],
+              [ "bulk", 18 ]
+            ]
+          ],
+          [
+            "sg13_lv_nmos:2",
+            [
+              [ "drain", 18 ],
+              [ "gate", 3 ],
+              [ "bulk", 18 ]
+            ]
+          ],
+          [
+            "sg13_lv_nmos:1",
+            [
+              [ "drain", 18 ],
+              [ "gate", 3 ],
+              [ "bulk", 18 ]
+            ]
+          ],
+          [
+            "sg13_lv_nmos:6",
+            [
+              [ "drain", 18 ],
+              [ "gate", 3 ],
+              [ "bulk", 18 ]
+            ]
+          ]
+        ], [
+          [
+            "sg13_lv_nmos:2",
+            [
+              [ "drain", 18 ],
+              [ "gate", 3 ],
+              [ "bulk", 18 ]
+            ]
+          ],
+          [
+            "sg13_lv_nmos:1",
+            [
+              [ "drain", 18 ],
+              [ "gate", 3 ],
+              [ "bulk", 18 ]
+            ]
+          ],
+          [
+            "sg13_lv_nmos:6",
+            [
+              [ "drain", 18 ],
+              [ "gate", 3 ],
+              [ "bulk", 18 ]
+            ]
+          ],
+          [
+            "sg13_lv_nmos:5",
+            [
+              [ "drain", 18 ],
+              [ "gate", 3 ],
+              [ "bulk", 18 ]
+            ]
+          ]
+        ]
+      ]
+   ],
+   "pins": [
+      [
+        "vin"
+      ], [
+        "vin"
+      ]
+   ]
+  }
+]

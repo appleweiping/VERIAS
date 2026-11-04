@@ -1,0 +1,163 @@
+{
+  "schema": "n2s.native-review.v1",
+  "source": {
+    "name": "sky130_inverter",
+    "top": "sky130_inverter",
+    "devices": 2,
+    "deck": "/workspace/n2s-cloud/continuation/open-pdk-review-final-01/multiplicity/nf_changed/source_dut.sp",
+    "provenance": "caller_supplied_audited_DUT_text"
+  },
+  "drawing": {
+    "status": "failed",
+    "path": "/workspace/n2s-cloud/continuation/open-pdk-review-final-01/multiplicity/nf_changed.drawio",
+    "issues": [
+      {
+        "code": "VisibleTextMismatch",
+        "severity": "error",
+        "ref": "XP",
+        "detail": "visible label ['XP', 'w=2'] != stored data rendered as ['XP', 'w=2 nf=2']: XP: visible params {w=2} != stored {nf=2, w=2} (visible ['XP', 'w=2'])"
+      },
+      {
+        "code": "VisibleTextMismatch",
+        "severity": "error",
+        "ref": "XN",
+        "detail": "visible label ['XN', 'w=1'] != stored data rendered as ['XN', 'w=1 nf=3']: XN: visible params {w=1} != stored {nf=3, w=1} (visible ['XN', 'w=1'])"
+      },
+      {
+        "code": "VisibleTextMismatch",
+        "severity": "error",
+        "ref": "legend",
+        "detail": "legend shows [('nmos', 'sky130_fd_pr__nfet_01v8'), ('pmos', 'sky130_fd_pr__pfet_01v8')] with values that differ from the stored data [('nmos', 'sky130_fd_pr__nfet_01v8'), ('pmos', 'sky130_fd_pr__pfet_01v8')]"
+      },
+      {
+        "code": "AttrMismatch",
+        "severity": "error",
+        "ref": "XN.nf",
+        "detail": "A: expected 2, got 3"
+      },
+      {
+        "code": "VisibleTextMismatch",
+        "severity": "error",
+        "ref": "legend",
+        "detail": "legend shows [\"('nmos', 'sky130_fd_pr__nfet_01v8')\", \"('pmos', 'sky130_fd_pr__pfet_01v8')\"] expected [\"('nmos', 'sky130_fd_pr__nfet_01v8')\", \"('pmos', 'sky130_fd_pr__pfet_01v8')\"]"
+      },
+      {
+        "code": "VisibleTextMismatch",
+        "severity": "error",
+        "ref": "XP",
+        "detail": "XP: visible params {w=2} != stored {nf=2, w=2} (visible ['XP', 'w=2'])"
+      },
+      {
+        "code": "VisibleTextMismatch",
+        "severity": "error",
+        "ref": "XN",
+        "detail": "XN: visible params {w=1} != stored {nf=3, w=1} (visible ['XN', 'w=1'])"
+      }
+    ],
+    "extraction_stats": {
+      "dangling_ends": 0,
+      "unattached_pins": 0
+    },
+    "port_annotation": "source order only for actual typed port/supply terminals"
+  },
+  "native": {
+    "status": "passed",
+    "supported": true,
+    "blockers": [],
+    "bundle": "/workspace/n2s-cloud/continuation/open-pdk-review-final-01/multiplicity/nf_changed/bundle",
+    "netlist": "/workspace/n2s-cloud/continuation/open-pdk-review-final-01/multiplicity/nf_changed/xschem_actual.sp",
+    "provenance": "actual_xschem_netlister_from_saved_native_files"
+  },
+  "structure": {
+    "status": "failed",
+    "exact_attr": false,
+    "policy": "legacy_graph AND named ordered pin/complete attribute fidelity",
+    "issues": [
+      {
+        "code": "AttrMismatch",
+        "severity": "error",
+        "ref": "XN.nf",
+        "detail": "A: expected 2, got 3"
+      },
+      {
+        "code": "AttributeMismatch",
+        "severity": "error",
+        "ref": "XN",
+        "field": "params.nf",
+        "expected": "2",
+        "actual": "3",
+        "detail": "XN.params.nf: expected '2', actual '3'"
+      }
+    ]
+  },
+  "name_bound": {
+    "ok": true,
+    "issues": [],
+    "n_devices": 2,
+    "unresolved_params": 8,
+    "n_named_in_xschem": 2,
+    "status": "passed"
+  },
+  "legacy_graph": {
+    "status": "failed",
+    "exact_attr": false,
+    "issues": [
+      {
+        "code": "AttrMismatch",
+        "severity": "error",
+        "ref": "XN.nf",
+        "detail": "A: expected 2, got 3"
+      }
+    ],
+    "policy": "existing graph electrical equivalence, including permitted terminal symmetries"
+  },
+  "pin_fidelity": {
+    "status": "failed",
+    "pins_status": "passed",
+    "attributes_status": "failed",
+    "policy": "named device identities; every ordered pin role and complete canonical electrical attributes; no terminal permutation",
+    "devices_compared": 2,
+    "pins_compared": 8,
+    "issues": [
+      {
+        "code": "AttributeMismatch",
+        "severity": "error",
+        "ref": "XN",
+        "field": "params.nf",
+        "expected": "2",
+        "actual": "3",
+        "detail": "XN.params.nf: expected '2', actual '3'"
+      }
+    ]
+  },
+  "ports": {
+    "status": "passed",
+    "expected": [
+      "vin",
+      "vout",
+      "vdd",
+      "vss"
+    ],
+    "actual": [
+      "vin",
+      "vout",
+      "vdd",
+      "vss"
+    ],
+    "policy": "actual native header, ordered; no sidecar port substitution"
+  },
+  "inferred_native_boundary": {
+    "status": "not_applicable",
+    "policy": "strict source interface applies"
+  },
+  "simulation": {
+    "status": "not_simulatable",
+    "supported": false,
+    "blockers": [
+      "explicit_models_and_testbench_required"
+    ],
+    "analyses": [],
+    "pdk_signoff": false
+  },
+  "claim": "Saved-drawing electrical consistency under the recorded bench; no PDK/Virtuoso signoff"
+}

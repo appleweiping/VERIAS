@@ -1,0 +1,4479 @@
+{
+ "cutoff": "2026-10-14T00:00:00Z",
+ "fork_pairs": [
+  [
+   "efabless/SKY130_SAR-ADC1",
+   "efabless/sky130_iic_ip__sar_adc1",
+   1.0
+  ],
+  [
+   "efabless/sky130_iic_ip__audiodac_lite",
+   "efabless/sky130_iic_ip__audiodac_v1",
+   1.0
+  ]
+ ],
+ "n": 49,
+ "pool": "NSX-dev P0",
+ "project_rules_auto": {},
+ "rules": {
+  "author": "aggregator repos -> the project; a GitHub fork of a personal repository -> the parent owner; efabless-owned '<pdk>_<tag>_ip__*' repos -> 'ip:<tag>'; other repos -> the GitHub owner if it is a user, else the repository",
+  "ceiling": "groups of eligible flat candidate cells (6-45 primitives) with the same primitive-symbol multiset and port count, different basenames, >= 2 author keys; groups ordered by sha256(group key); in each group the cell with the smallest sha256(id) and the first cell of another author by sha256(id) form a pair; the first 10 pairs are set aside (status 'ceiling')",
+  "cluster_unit": "project (repo, or first-level directory in aggregator repos)",
+  "cross_pool": "a candidate whose exact or near key matches an NSX-dev cell is excluded (dup_of_dev)",
+  "dedup": "exact: identical closure_sha256; near: same lower-case basename + flattened primitive-symbol multiset + port count; fork: two repositories of one pool whose design-cell basename sets have Jaccard >= 0.8 -> cells with the same basename collapse; representative = earliest repository first-commit date, then repo, then path",
+  "eligibility": {
+   "forbid_in_closure": [
+    "std",
+    "digital",
+    "io",
+    "source",
+    "code",
+    "unresolved",
+    "cycle"
+   ],
+   "licence": "every cell needs an open licence (nsx_common.OPEN_LICENSES)",
+   "max_prim": 150,
+   "min_mos": 2,
+   "min_prim": 4,
+   "pdks": [
+    "sky130",
+    "sg13g2",
+    "sg13cmos5l",
+    "gf180mcu"
+   ],
+   "role": "design"
+  },
+  "mvp": {
+   "flat_max_prim": 45,
+   "hier_max_prim": 80,
+   "pdks": [
+    "sky130",
+    "sg13g2"
+   ]
+  },
+  "neutral": "display-only probes (ngspice_probe, ngspice_get_value/expr, spice_probe), graph boxes and ammeters (0 V current-measurement shorts) neither make a cell a testbench nor exclude it; they are not primitives and are counted in n_probe_annot / n_meter",
+  "testbench": "path rule (directory component in TB_DIRS or stem matches TB_STEM) or content rule (simulator code / netlist_commands, independent or controlled sources)",
+  "tiers": {
+   "L": [
+    26,
+    45
+   ],
+   "M": [
+    11,
+    25
+   ],
+   "S": [
+    4,
+    10
+   ],
+   "XL": [
+    46,
+    150
+   ]
+  },
+  "vendor_examples": "a project directory of a candidate aggregator whose name contains 'example' joins the NSX-dev pool"
+ },
+ "schema": "nsx-stage1/1",
+ "tool_sha256": {
+  "enumerate.py": "695bbd90868c7d5a6aec6c095347ccb93f98032eb9ec19f3ba5929e0b3105135",
+  "mirror.py": "58a1fb0d4c24a84e7f2533e7282079ed198de267e258ed1a50ead9b7951bfcdc",
+  "nsx_common.py": "8dac2004fd44b50b6ef05e89e059bb8e9eb16a4eb68218d322a7123bda101865",
+  "repos_stage1.tsv": "03ec171295fb6847dcd334b905f70b0e2e643c8a4f7b4d3ff8ccdec6259ba61c"
+ },
+ "cells": [
+  {
+   "author": "repo:purdue-ieee-smc/sky130_si_ip__saradc_16bit",
+   "by_kind": {
+    "nmos": 4,
+    "pmos": 4
+   },
+   "closure": [
+    {
+     "git_blob_sha1": "448e603e351dc6db8c60df10b3b4844e85507fa7",
+     "path": "Analog_Mux.sch",
+     "sha256": "feb6f5e1c6d28e46b15b3b56c0fdda5aec8d1473ea0ec336cd822338aaff9b61"
+    },
+    {
+     "git_blob_sha1": "9d14c400417c3ed98e73475a96fcf7a5c3aa151a",
+     "path": "Analog_Mux.sym",
+     "sha256": "05096b27008dd8a9279e9beab25f9a1514e50866ac509e894d4de87934092d48"
+    }
+   ],
+   "closure_sha256": "33cbe4bf1ca962b72e7ccde580749c29a4078d101f7f0d4e8c11a8b5b258bb41",
+   "flags": [],
+   "flat_hier": "flat",
+   "git_blob_sha1": "448e603e351dc6db8c60df10b3b4844e85507fa7",
+   "has_own_sym": true,
+   "hier": false,
+   "hier_depth": 0,
+   "id": "c_29dfb7d0bba3",
+   "is_top": true,
+   "iso_P0": false,
+   "iso_class": "7f457be87e70657384d4411849b6abe10d208ee67c53017ba78e12c53d974242",
+   "iso_class_size": 1,
+   "license": [
+    "Apache-2.0"
+   ],
+   "license_files": [
+    "LICENSE"
+   ],
+   "mvp_stratum": "sky130/S",
+   "n_dev_flat": 8,
+   "n_ideal": 0,
+   "n_meter": 0,
+   "n_mos_flat": 8,
+   "n_ports": 10,
+   "n_probe_annot": 0,
+   "n_sub_inst_flat": 0,
+   "n_top_ports": 10,
+   "netlist": {
+    "lvs_bytes": 772,
+    "lvs_sha256": "dcb0c370252942a0e91395eccbbe0e39aeeeda33af9190519156f5b06aa5a69d",
+    "n_device_lines": 8,
+    "n_lines_physical": 30,
+    "n_meter": 0,
+    "n_subckt_defs": 0,
+    "pdk_alias": null,
+    "pdk_dir": "sky130A",
+    "sim_bytes": 2400,
+    "sim_sha256": "fb569e9475297355f8c39c85ca0b6502c30612d81721962c39be8fe45d29757a"
+   },
+   "origin": "stage1_candidate",
+   "path": "Analog_Mux.sch",
+   "pdk": "sky130",
+   "prim_multiset": {
+    "sky130:nfet3_01v8_lvt": 4,
+    "sky130:pfet3_01v8_lvt": 4
+   },
+   "project": "Purdue-IEEE-SMC/sky130_si_ip__saradc_16bit",
+   "repo": "Purdue-IEEE-SMC/sky130_si_ip__saradc_16bit",
+   "repo_first_commit": "2024-03-17T23:51:47Z",
+   "repo_pinned_date": "2024-03-23T15:44:28Z",
+   "sha": "ab1f69d5fa75cdad789713f8417d88ec2d7e27c5",
+   "sha256_sch": "feb6f5e1c6d28e46b15b3b56c0fdda5aec8d1473ea0ec336cd822338aaff9b61",
+   "source": "chipalooza",
+   "stage1": {
+    "hier": false,
+    "mvp_stratum": "sky130/S",
+    "n_prim_flat": 8,
+    "tier": "S"
+   },
+   "stage1_fields": "full",
+   "stratum": "sky130/S/flat",
+   "tier": "S",
+   "xschem_version": "3.4.5"
+  },
+  {
+   "author": "gh:nurirfansyah",
+   "by_kind": {
+    "nmos": 3,
+    "pmos": 9
+   },
+   "closure": [
+    {
+     "git_blob_sha1": "f71510b0663a7afff8eed73127a6d0b5fd79609c",
+     "path": "xsch/idac/idac_6bit.sch",
+     "sha256": "857a9b85a7bad00fe0eb2b1b2c9e21893e07cf430bfcfc8a7255db9b9cab9747"
+    },
+    {
+     "git_blob_sha1": "21056d9ed487e1ab7e425121a9165330e85dcab1",
+     "path": "xsch/idac/p_ibias.sch",
+     "sha256": "cb2d08950fc96a568e8e15c6cf5c0fe37650844b12522d3cb661ed45b14efe89"
+    },
+    {
+     "git_blob_sha1": "cb97735cf7cc76d5cbea25142de2025653de7fed",
+     "path": "xsch/idac/p_ibias.sym",
+     "sha256": "c434a7db61e9a7a7bb9ef89ecf301662df96272e550edb6ca41ea0f92293a845"
+    },
+    {
+     "git_blob_sha1": "baf7e877b185f79cb1490cd70eee8abd0cfd520e",
+     "path": "xsch/idac/pcell1s.sch",
+     "sha256": "03e5e4d9d5b1eba2d7b3dcea2553fc4944a2629ac34a6592afc9f8fff1007b30"
+    },
+    {
+     "git_blob_sha1": "ea09c8a5d3ee241481af3c7e859134b217bcfc25",
+     "path": "xsch/idac/pcell1s.sym",
+     "sha256": "2bd833659087d776fcc29447683ef61bb616d10d5ac1c8ec657843e7b8843131"
+    }
+   ],
+   "closure_sha256": "cad3c02bb3bf98ba04c153bc45273669b6234bbda167c7e80b33c0f2c09bb876",
+   "flags": [],
+   "flat_hier": "hier",
+   "git_blob_sha1": "f71510b0663a7afff8eed73127a6d0b5fd79609c",
+   "has_own_sym": false,
+   "hier": true,
+   "hier_depth": 1,
+   "id": "c_34eaa182758b",
+   "is_top": true,
+   "iso_P0": false,
+   "iso_class": "09998c1280c79526694c078b2a39611bdcdbd729501206e66f709f998ccb4c80",
+   "iso_class_size": 1,
+   "license": [
+    "Apache-2.0"
+   ],
+   "license_files": [
+    "LICENSE"
+   ],
+   "mvp_stratum": "sky130/H",
+   "n_dev_flat": 12,
+   "n_ideal": 0,
+   "n_meter": 0,
+   "n_mos_flat": 12,
+   "n_ports": 0,
+   "n_probe_annot": 0,
+   "n_sub_inst_flat": 2,
+   "n_top_ports": 0,
+   "netlist": {
+    "lvs_bytes": 1869,
+    "lvs_sha256": "0df03c127aa9d3c917c1f4149756a691710ee0e61e0ca2896dcebc5a74bc6f10",
+    "n_device_lines": 14,
+    "n_lines_physical": 54,
+    "n_meter": 0,
+    "n_subckt_defs": 2,
+    "pdk_alias": null,
+    "pdk_dir": "sky130A",
+    "sim_bytes": 4231,
+    "sim_sha256": "e24168328e958042c762dc09ef0912658bc986b8e2dc840e1fa25507281c22ba"
+   },
+   "origin": "stage1_candidate",
+   "path": "xsch/idac/idac_6bit.sch",
+   "pdk": "sky130",
+   "prim_multiset": {
+    "sky130:nfet_01v8": 3,
+    "sky130:pfet_01v8": 9
+   },
+   "project": "nurirfansyah/tt07-analog-its_ip_alits02",
+   "repo": "nurirfansyah/tt07-analog-its_ip_alits02",
+   "repo_first_commit": "2024-05-31T21:06:38Z",
+   "repo_pinned_date": "2024-09-21T03:35:46Z",
+   "sha": "8bd6a0ede8e7925799cddaed034cbf0609feda96",
+   "sha256_sch": "857a9b85a7bad00fe0eb2b1b2c9e21893e07cf430bfcfc8a7255db9b9cab9747",
+   "source": "tinytapeout",
+   "stage1": {
+    "hier": true,
+    "mvp_stratum": "sky130/H",
+    "n_prim_flat": 12,
+    "tier": "M"
+   },
+   "stage1_fields": "full",
+   "stratum": "sky130/M/hier",
+   "tier": "M",
+   "xschem_version": "3.4.5"
+  },
+  {
+   "author": "gh:rtimothyedwards",
+   "by_kind": {
+    "dio": 2,
+    "nmos": 20,
+    "pmos": 19,
+    "res": 5
+   },
+   "closure": [
+    {
+     "git_blob_sha1": "5878b4ecaa431f15acff2f2d4fc7c4f4e068b6ea",
+     "path": "spice/xschem/level_shifter.sch",
+     "sha256": "86780d8cf6aa1146a650b40e94893a5c4f7004cc1de960e75efc26875dbd947c"
+    },
+    {
+     "git_blob_sha1": "95f92f63e86ec3120f88f48dbb7441e9f5e3dad2",
+     "path": "spice/xschem/level_shifter.sym",
+     "sha256": "2e41585db6296b9241475f75e4a9050b2a0e3a9a1e48f30807ffb3ba69a748cd"
+    },
+    {
+     "git_blob_sha1": "326fb9845af551b6b271170774293699a4fc232c",
+     "path": "spice/xschem/sky130_ef_ip__xtal_osc_16M.sch",
+     "sha256": "dea7eaaa0daba8de5cdb495bb8fb658fa1d6cd7941ab0a9e58e7ba0571f7e173"
+    },
+    {
+     "git_blob_sha1": "39e4a43b9f83f8a97b66d7f73e5d116d5d567239",
+     "path": "spice/xschem/sky130_ef_ip__xtal_osc_16M.sym",
+     "sha256": "126da84cd16219af80ac70592b5d3ea8f12c75416118faa836db2c08b1eddf27"
+    }
+   ],
+   "closure_sha256": "d81701a843cd8c30f01533e3cf10668d8ad1baa293a0711f896acc1db5e9a0b2",
+   "flags": [],
+   "flat_hier": "hier",
+   "git_blob_sha1": "326fb9845af551b6b271170774293699a4fc232c",
+   "has_own_sym": true,
+   "hier": true,
+   "hier_depth": 1,
+   "id": "c_7dba690867a7",
+   "is_top": true,
+   "iso_P0": false,
+   "iso_class": "d2c8ba3b0003da0eda871414b8d5653399ed2db7980006b97c261ba9d152137c",
+   "iso_class_size": 1,
+   "license": [
+    "Apache-2.0"
+   ],
+   "license_files": [
+    "LICENSE"
+   ],
+   "mvp_stratum": "sky130/H",
+   "n_dev_flat": 46,
+   "n_ideal": 0,
+   "n_meter": 0,
+   "n_mos_flat": 39,
+   "n_ports": 9,
+   "n_probe_annot": 0,
+   "n_sub_inst_flat": 2,
+   "n_top_ports": 9,
+   "netlist": {
+    "lvs_bytes": 3714,
+    "lvs_sha256": "773ac9e675b4227551182e3bbd4aee1fb77af0f9a458f4e2b2a019f1986dc3dc",
+    "n_device_lines": 40,
+    "n_lines_physical": 99,
+    "n_meter": 0,
+    "n_subckt_defs": 1,
+    "pdk_alias": null,
+    "pdk_dir": "sky130A",
+    "sim_bytes": 9805,
+    "sim_sha256": "6129c5b29dd3b10298eed94d5ce8347a10f74b100bada173ae33f1e7cb457f25"
+   },
+   "origin": "stage1_candidate",
+   "path": "spice/xschem/sky130_ef_ip__xtal_osc_16M.sch",
+   "pdk": "sky130",
+   "prim_multiset": {
+    "sky130:diode": 2,
+    "sky130:nfet_01v8": 3,
+    "sky130:nfet_g5v0d10v5": 17,
+    "sky130:pfet_01v8": 3,
+    "sky130:pfet_g5v0d10v5": 16,
+    "sky130:res_xhigh_po_0p35": 5
+   },
+   "project": "efabless/sky130_ef_ip__xtal_osc_16M",
+   "repo": "efabless/sky130_ef_ip__xtal_osc_16M",
+   "repo_first_commit": "2023-11-04T01:54:32Z",
+   "repo_pinned_date": "2023-11-10T16:21:38Z",
+   "sha": "ee67fc211e4ae6bc1fdea658aa0d544f90e9e962",
+   "sha256_sch": "dea7eaaa0daba8de5cdb495bb8fb658fa1d6cd7941ab0a9e58e7ba0571f7e173",
+   "source": "efabless_ip",
+   "stage1": {
+    "hier": true,
+    "mvp_stratum": "sky130/H",
+    "n_prim_flat": 46,
+    "tier": "XL"
+   },
+   "stage1_fields": "full",
+   "stratum": "sky130/XL/hier",
+   "tier": "XL",
+   "xschem_version": "3.4.5"
+  },
+  {
+   "author": "repo:iic-jku/sg13g2_atbs-adc",
+   "by_kind": {
+    "cap": 2,
+    "nmos": 7,
+    "pmos": 6
+   },
+   "closure": [
+    {
+     "git_blob_sha1": "7e251e1ca32f0772eed05798d124d4fe9588eb3c",
+     "path": "SG13G2_ATBS-ADC-main/xschem/comparator/discrete_time/Elzakker/Elzakker_comparator.sch",
+     "sha256": "fad7d5f838db4f39296eaee63dab3a2d90ff690930fad4d838a67a04076575fb"
+    },
+    {
+     "git_blob_sha1": "3443b98a360b5f4779a96adbf7787f44771b713f",
+     "path": "SG13G2_ATBS-ADC-main/xschem/comparator/discrete_time/Elzakker/Elzakker_comparator.sym",
+     "sha256": "61c4ddcf0c76d3158f4ca8c5fb2eaffa06c0a7420cf02a96305996afbac551b0"
+    }
+   ],
+   "closure_sha256": "21463c270514ccaf375641950d1ddd20669871ec1745512957e1254c52abac65",
+   "flags": [],
+   "flat_hier": "flat",
+   "git_blob_sha1": "7e251e1ca32f0772eed05798d124d4fe9588eb3c",
+   "has_own_sym": true,
+   "hier": false,
+   "hier_depth": 0,
+   "id": "c_81cfe0b783c2",
+   "is_top": true,
+   "iso_P0": false,
+   "iso_class": "468685d91e23ba4a11f88c741f20061a9c87cd839857cc48528ed742603c67db",
+   "iso_class_size": 1,
+   "license": [
+    "Apache-2.0"
+   ],
+   "license_files": [
+    "LICENSE"
+   ],
+   "mvp_stratum": "sg13g2/M",
+   "n_dev_flat": 15,
+   "n_ideal": 2,
+   "n_meter": 0,
+   "n_mos_flat": 13,
+   "n_ports": 8,
+   "n_probe_annot": 0,
+   "n_sub_inst_flat": 0,
+   "n_top_ports": 8,
+   "netlist": {
+    "lvs_bytes": 1172,
+    "lvs_sha256": "8685fccf10a34e1a983071fb24db7ebd092ac29eafb3d1a3ccb967e5e518b261",
+    "n_device_lines": 15,
+    "n_lines_physical": 27,
+    "n_meter": 0,
+    "n_subckt_defs": 0,
+    "pdk_alias": null,
+    "pdk_dir": "ihp-sg13g2",
+    "sim_bytes": 1208,
+    "sim_sha256": "cb049a8f85564a2b02d5fc925a91ad734b38d8273dc3a605e5a172f37ba64e77"
+   },
+   "origin": "stage1_candidate",
+   "path": "SG13G2_ATBS-ADC-main/xschem/comparator/discrete_time/Elzakker/Elzakker_comparator.sch",
+   "pdk": "sg13g2",
+   "prim_multiset": {
+    "generic:capa": 2,
+    "sg13g2:sg13_lv_nmos": 7,
+    "sg13g2:sg13_lv_pmos": 6
+   },
+   "project": "iic-jku/SG13G2_ATBS-ADC",
+   "repo": "iic-jku/SG13G2_ATBS-ADC",
+   "repo_first_commit": "2025-06-27T16:11:12Z",
+   "repo_pinned_date": "2025-07-27T19:40:21Z",
+   "sha": "bef41583a665d53833e674ebb0206b5c25b39ab9",
+   "sha256_sch": "fad7d5f838db4f39296eaee63dab3a2d90ff690930fad4d838a67a04076575fb",
+   "source": "iic_jku",
+   "stage1": {
+    "hier": false,
+    "mvp_stratum": "sg13g2/M",
+    "n_prim_flat": 15,
+    "tier": "M"
+   },
+   "stage1_fields": "full",
+   "stratum": "sg13g2/M/flat",
+   "tier": "M",
+   "xschem_version": "3.4.6"
+  },
+  {
+   "author": "gh:engr-azeem-abbas",
+   "by_kind": {
+    "nmos": 6,
+    "pmos": 6
+   },
+   "closure": [
+    {
+     "git_blob_sha1": "9ed96010fb04d1d30fd096c71862657853431a83",
+     "path": "xschem/XNOR.sch",
+     "sha256": "02ff46c8d02e358efc2ce30a1dc26ba83008b7fbb8b80c59fe8993296101b704"
+    },
+    {
+     "git_blob_sha1": "2fae5f598c4d44f188c0f748ea01ee3325bbfd64",
+     "path": "xschem/XNOR.sym",
+     "sha256": "e953677db9e9d25d2274ed2fed56b36ddfd9757c375d47da252d731121bea420"
+    },
+    {
+     "git_blob_sha1": "3dcfa7841444a8e4562a088e70e0dd5ad6df9d5c",
+     "path": "xschem/inverter.sch",
+     "sha256": "98302f3f2efc621f1a67c938f52942fc6ef35a8fcc82977b84c25f4def98aa9f"
+    },
+    {
+     "git_blob_sha1": "3b0dc646348f59c2e72bda5b1a54d6e8428cd3c8",
+     "path": "xschem/inverter.sym",
+     "sha256": "d130a4b81b905279db09043a6b22848b705b39820ab40542aa0fd70d2d464a21"
+    }
+   ],
+   "closure_sha256": "fd51a0bf6ecc9eaca6db82193ca283e5ed4d111106f872159f60015c8a1d6f15",
+   "flags": [],
+   "flat_hier": "hier",
+   "git_blob_sha1": "9ed96010fb04d1d30fd096c71862657853431a83",
+   "has_own_sym": true,
+   "hier": true,
+   "hier_depth": 1,
+   "id": "c_9616dfc40c3f",
+   "is_top": false,
+   "iso_P0": false,
+   "iso_class": "92e1dd42a6fdd24f2ae09df267ded867b19067c381d8a99ee9c4a9f69fdb5d0e",
+   "iso_class_size": 1,
+   "license": [
+    "Apache-2.0"
+   ],
+   "license_files": [
+    "LICENSE"
+   ],
+   "mvp_stratum": "sky130/H",
+   "n_dev_flat": 12,
+   "n_ideal": 0,
+   "n_meter": 0,
+   "n_mos_flat": 12,
+   "n_ports": 5,
+   "n_probe_annot": 0,
+   "n_sub_inst_flat": 2,
+   "n_top_ports": 5,
+   "netlist": {
+    "lvs_bytes": 1279,
+    "lvs_sha256": "a184f43194fdf41f641f07f8a0587df5a730fd5e696b1d13ec572a83d505e7dd",
+    "n_device_lines": 12,
+    "n_lines_physical": 42,
+    "n_meter": 0,
+    "n_subckt_defs": 1,
+    "pdk_alias": null,
+    "pdk_dir": "sky130A",
+    "sim_bytes": 3252,
+    "sim_sha256": "49ee9b84b11397147c72b571e8a8573dad7ecf178c32335681be2d2f8e871a71"
+   },
+   "origin": "stage1_candidate",
+   "path": "xschem/XNOR.sch",
+   "pdk": "sky130",
+   "prim_multiset": {
+    "sky130:nfet_01v8": 6,
+    "sky130:pfet_01v8": 6
+   },
+   "project": "efabless/sky130_aa_ip__programmable_pll",
+   "repo": "efabless/sky130_aa_ip__programmable_pll",
+   "repo_first_commit": "2024-03-14T03:39:25Z",
+   "repo_pinned_date": "2025-02-02T16:04:39Z",
+   "sha": "2cd1871581147ee732a9c629269456800f6199c1",
+   "sha256_sch": "02ff46c8d02e358efc2ce30a1dc26ba83008b7fbb8b80c59fe8993296101b704",
+   "source": "efabless_ip",
+   "stage1": {
+    "hier": true,
+    "mvp_stratum": "sky130/H",
+    "n_prim_flat": 12,
+    "tier": "M"
+   },
+   "stage1_fields": "full",
+   "stratum": "sky130/M/hier",
+   "tier": "M",
+   "xschem_version": "3.4.5"
+  },
+  {
+   "author": "gh:christoph-weiser",
+   "by_kind": {
+    "nmos": 4,
+    "pmos": 7
+   },
+   "closure": [
+    {
+     "git_blob_sha1": "23fb8560a7ec742fc3d1cb296b60e9b6abf1ee85",
+     "path": "xschem/bandgap/bandgap_amp.sch",
+     "sha256": "b34decf2e3fd4c05b45d5785bb4727a0ec723c0dda01898d8458ced0ed2a1a3b"
+    },
+    {
+     "git_blob_sha1": "263993f7d87a282842b8d2b6a722d4e267caea31",
+     "path": "xschem/bandgap/bandgap_amp.sym",
+     "sha256": "c26ebd3972a3e7647e5e8e439c465c1fbda6e24dc78177091e387b1741ae5a98"
+    },
+    {
+     "git_blob_sha1": "eb514018e555bc77d5303706fead444c18721a1b",
+     "path": "xschem/xschem/symbols/devices/ammeter.sym",
+     "sha256": "3b23fb457faef87acdcbb7d7bec7646651c58734533c00fcfa28491d8918265c"
+    },
+    {
+     "git_blob_sha1": "19f8eae3d3d6e78a6d44706af2b05b828874a25b",
+     "path": "xschem/xschem/symbols/devices/iopin.sym",
+     "sha256": "845cfd49aa538909847752d1c3eab25ff6b2b79e4565205562f9fd9ab7b31429"
+    },
+    {
+     "git_blob_sha1": "348e4154256fb947f1b4fc88525b561a33d931a1",
+     "path": "xschem/xschem/symbols/devices/ipin.sym",
+     "sha256": "fe19dff432c83e75f12a852fc8acd8a5698eb55d8f73d7ba910a637ded2fb536"
+    },
+    {
+     "git_blob_sha1": "dd9788a5c8b19eedb2fcf89267e1fd817b1092d5",
+     "path": "xschem/xschem/symbols/devices/lab_wire.sym",
+     "sha256": "540c0bae553673279e54874c752ec0b272389df61697db737ead0d47f254ef5b"
+    },
+    {
+     "git_blob_sha1": "461973d3f655e81663a1c84f56519564055a184c",
+     "path": "xschem/xschem/symbols/devices/opin.sym",
+     "sha256": "e4c29bfc91947db36c719f851a8f30259730c2fa751b25ff3b5b1e58b2e5f717"
+    }
+   ],
+   "closure_sha256": "08f7c8d9937c8759c695722f1e546a6cef6d4327463496b3fd5a1ec77cac08cb",
+   "flags": [],
+   "flat_hier": "flat",
+   "git_blob_sha1": "23fb8560a7ec742fc3d1cb296b60e9b6abf1ee85",
+   "has_own_sym": true,
+   "hier": false,
+   "hier_depth": 0,
+   "id": "c_00610ffab3d2",
+   "is_top": true,
+   "iso_P0": false,
+   "iso_class": "5ecb3481b71348959f18dcfa074ff59c10604633ac6a36c0da0014804fbe2cf0",
+   "iso_class_size": 1,
+   "license": [
+    "Apache-2.0"
+   ],
+   "license_files": [
+    "LICENSE"
+   ],
+   "mvp_stratum": "sky130/M",
+   "n_dev_flat": 11,
+   "n_ideal": 0,
+   "n_meter": 0,
+   "n_mos_flat": 11,
+   "n_ports": 6,
+   "n_probe_annot": 1,
+   "n_sub_inst_flat": 0,
+   "n_top_ports": 6,
+   "netlist": {
+    "lvs_bytes": 992,
+    "lvs_sha256": "90e16aff7dbe841d5a337755a54191acbc205f6346d4b0ea7669d2bcd13ef8b6",
+    "n_device_lines": 12,
+    "n_lines_physical": 34,
+    "n_meter": 1,
+    "n_subckt_defs": 0,
+    "pdk_alias": null,
+    "pdk_dir": "sky130A",
+    "sim_bytes": 3153,
+    "sim_sha256": "33f6b0ace95189fa5b8d638efeb553e581bf4dfc60a9d40e19f969a330714aec"
+   },
+   "origin": "stage1_candidate",
+   "path": "xschem/bandgap/bandgap_amp.sch",
+   "pdk": "sky130",
+   "prim_multiset": {
+    "sky130:nfet_01v8_lvt": 4,
+    "sky130:pfet_01v8_lvt": 7
+   },
+   "project": "efabless/sky130_cw_ip",
+   "repo": "efabless/sky130_cw_ip",
+   "repo_first_commit": "2022-07-22T19:28:05Z",
+   "repo_pinned_date": "2024-11-13T08:23:34Z",
+   "sha": "9f21b1c5f3ec63a3006bba63fbe757b25f3bd55b",
+   "sha256_sch": "b34decf2e3fd4c05b45d5785bb4727a0ec723c0dda01898d8458ced0ed2a1a3b",
+   "source": "efabless_ip",
+   "stage1": {
+    "hier": false,
+    "mvp_stratum": "sky130/M",
+    "n_prim_flat": 11,
+    "tier": "M"
+   },
+   "stage1_fields": "full",
+   "stratum": "sky130/M/flat",
+   "tier": "M",
+   "xschem_version": "3.0.0"
+  },
+  {
+   "author": "gh:ldfranck",
+   "by_kind": {
+    "dio": 12,
+    "nmos": 30,
+    "pmos": 30
+   },
+   "closure": [
+    {
+     "git_blob_sha1": "31b94b406a836c56c958de4acfb4865b57e3f5ef",
+     "path": "xschem/ov_multiplexer.sch",
+     "sha256": "cb3183f4d247e04e787521ca0b5126cb3401201a0195bfb9c3419ebc2c5f43b3"
+    },
+    {
+     "git_blob_sha1": "e34c21e8bef3a0fa44de8ebc5df89f68a3891ac4",
+     "path": "xschem/ov_multiplexer.sym",
+     "sha256": "421f7f30cf4530bab24949c2b0a3e8c5a1c92773f79bc1150a61db77caeefd12"
+    },
+    {
+     "git_blob_sha1": "b7239293e075430765f485799453c5fed137090a",
+     "path": "xschem/trans_gate_mux.sch",
+     "sha256": "c04ade38b232275b4a64e8cf2d4def3b186ff7155b69ed9ff9b192a93c80b81c"
+    },
+    {
+     "git_blob_sha1": "9219cc4ae9d4838a289ba80ca10ce2c9a48b3889",
+     "path": "xschem/trans_gate_mux.sym",
+     "sha256": "fa3bcf63f6611bff69af6a80d58b06eedc7e292bceb9cb377e79c4fef28e53d8"
+    }
+   ],
+   "closure_sha256": "19d86edab02d3c0ff6356947b1114d3d2807a267ae51a28d388bda7975c6954b",
+   "flags": [],
+   "flat_hier": "hier",
+   "git_blob_sha1": "31b94b406a836c56c958de4acfb4865b57e3f5ef",
+   "has_own_sym": true,
+   "hier": true,
+   "hier_depth": 1,
+   "id": "c_ab7f4b9d3279",
+   "is_top": false,
+   "iso_P0": false,
+   "iso_class": "efbea6f1695e7defddc4ff5f06aa8711c06922bb39d1be973d12e0f633171c2d",
+   "iso_class_size": 1,
+   "license": [
+    "Apache-2.0"
+   ],
+   "license_files": [
+    "LICENSE"
+   ],
+   "mvp_stratum": "sky130/H",
+   "n_dev_flat": 72,
+   "n_ideal": 0,
+   "n_meter": 0,
+   "n_mos_flat": 60,
+   "n_ports": 27,
+   "n_probe_annot": 0,
+   "n_sub_inst_flat": 30,
+   "n_top_ports": 13,
+   "netlist": {
+    "lvs_bytes": 3753,
+    "lvs_sha256": "c2f57f24946354b73dc3a3a0f31ef0b6203f603d6dd42cb8b4bb3a6cabce10c2",
+    "n_device_lines": 44,
+    "n_lines_physical": 91,
+    "n_meter": 0,
+    "n_subckt_defs": 1,
+    "pdk_alias": null,
+    "pdk_dir": "sky130A",
+    "sim_bytes": 4289,
+    "sim_sha256": "d4f0db35d6ea87ba084500bfefeb21dd0987dccf980cc025e71089b4d7ef2770"
+   },
+   "origin": "stage1_candidate",
+   "path": "xschem/ov_multiplexer.sch",
+   "pdk": "sky130",
+   "prim_multiset": {
+    "sky130:lvsdiode": 12,
+    "sky130:nfet_g5v0d10v5": 30,
+    "sky130:pfet_g5v0d10v5": 30
+   },
+   "project": "efabless/sky130_vbl_ip__overvoltage",
+   "repo": "efabless/sky130_vbl_ip__overvoltage",
+   "repo_first_commit": "2024-03-11T16:44:08Z",
+   "repo_pinned_date": "2024-11-10T21:24:21Z",
+   "sha": "734ceec4064fa0be1f9b0a063e62662e089737c1",
+   "sha256_sch": "cb3183f4d247e04e787521ca0b5126cb3401201a0195bfb9c3419ebc2c5f43b3",
+   "source": "efabless_ip",
+   "stage1": {
+    "hier": true,
+    "mvp_stratum": "sky130/H",
+    "n_prim_flat": 72,
+    "tier": "XL"
+   },
+   "stage1_fields": "full",
+   "stratum": "sky130/XL/hier",
+   "tier": "XL",
+   "xschem_version": "3.4.5"
+  },
+  {
+   "author": "repo:iic-jku/sg13g2_atbs-adc",
+   "by_kind": {
+    "cap": 3,
+    "nmos": 28,
+    "pmos": 20
+   },
+   "closure": [
+    {
+     "git_blob_sha1": "ad86ae240df64c88d49ef2be747e5828f8198bc9",
+     "path": "SG13G2_ATBS-ADC-main/xschem/bio_amplifier/amplifier_core/bias_circuit/bias_circuit_4/bias_circuit_4.sch",
+     "sha256": "fb64ac87db1d8cac845b2229460bf42d32aa193f26213980de471627169a7030"
+    },
+    {
+     "git_blob_sha1": "547b5af4941ede6af0ba33b49d4583daac512b0c",
+     "path": "SG13G2_ATBS-ADC-main/xschem/bio_amplifier/amplifier_core/bias_circuit/bias_circuit_4/bias_circuit_4.sym",
+     "sha256": "22f347b1d845bc017bcd4de621add66ed218fa26a13a96de53f4385943b1a3ad"
+    },
+    {
+     "git_blob_sha1": "0c1777c6364136656c1e0e45f5fe534904bfc014",
+     "path": "SG13G2_ATBS-ADC-main/xschem/bio_amplifier/amplifier_core/bias_circuit/sc_bias_resistor/sc_bias_resistor.sch",
+     "sha256": "ba1d646f9f90e3484a4556c3bb9daa01bc866fade26522e0b41be4015b151611"
+    },
+    {
+     "git_blob_sha1": "14500a94e18611cf83adff2a62cf4e59af10dd46",
+     "path": "SG13G2_ATBS-ADC-main/xschem/bio_amplifier/amplifier_core/bias_circuit/sc_bias_resistor/sc_bias_resistor.sym",
+     "sha256": "bacd7087421b2785fb151a5802014aa0252a8c81a36b1e67d1922d8d7d0db1c1"
+    },
+    {
+     "git_blob_sha1": "6d218f8c0f33c89fd835c243363f2f1446eb7026",
+     "path": "SG13G2_ATBS-ADC-main/xschem/inverter/inverter_lv.sch",
+     "sha256": "5581a19d21f5ef3528cfd6cc97d3ec3dfe13a1e19a4779dfe37d971a3c87751f"
+    },
+    {
+     "git_blob_sha1": "ec27fdb86c745f131f47a92d0d6f9d9d6c7fdd67",
+     "path": "SG13G2_ATBS-ADC-main/xschem/inverter/inverter_lv.sym",
+     "sha256": "1d874c5d4b940ad9a59e3e2a57855ff5cf0cc65f47f25cb3b77b6205bc2efdff"
+    },
+    {
+     "git_blob_sha1": "e1f2f9a5981a4ba7472dd447062f42365e7cd0cb",
+     "path": "SG13G2_ATBS-ADC-main/xschem/stacked_transistors/sg13g2_lv_nmos_stacked/sg13g2_lv_nmos_stacked_x2.sch",
+     "sha256": "4cc70634aef0e18fd32c105df42bd26dd5a10618c5b89f6d86866cf91cf35985"
+    },
+    {
+     "git_blob_sha1": "a9fbe0bd8b6be7538477a2460d6d9e2c1ab1b0ae",
+     "path": "SG13G2_ATBS-ADC-main/xschem/stacked_transistors/sg13g2_lv_nmos_stacked/sg13g2_lv_nmos_stacked_x2.sym",
+     "sha256": "5aceebbe9bb6440ff047a43c9251b5ffda3db30e876b447f362f1491df5265e2"
+    },
+    {
+     "git_blob_sha1": "76a2d5c3452bc6a438003f2341b718d98b08527c",
+     "path": "SG13G2_ATBS-ADC-main/xschem/stacked_transistors/sg13g2_lv_nmos_stacked/sg13g2_lv_nmos_stacked_x4.sch",
+     "sha256": "5662c34281ca2a7ee2b79a233213be960551201b531344192d98df446984837f"
+    },
+    {
+     "git_blob_sha1": "c5ab38b1e0642115fe023ab1985a40ecfdf3177b",
+     "path": "SG13G2_ATBS-ADC-main/xschem/stacked_transistors/sg13g2_lv_nmos_stacked/sg13g2_lv_nmos_stacked_x4.sym",
+     "sha256": "9d9c8a556a67ba09b68740c4478449e9b8693fbf7e73339daa1c99fd032cebc9"
+    },
+    {
+     "git_blob_sha1": "741204a24a26a3f3d6558a1cc939ba58acb39fb5",
+     "path": "SG13G2_ATBS-ADC-main/xschem/stacked_transistors/sg13g2_lv_pmos_stacked/sg13g2_lv_pmos_stacked_x4.sch",
+     "sha256": "e7d21367168e9109d6dc421e69b665b9109a44ed02dd2fc2098e451222c53954"
+    },
+    {
+     "git_blob_sha1": "a8f0a1a13c3e6391ecd7f758e580be4a0462bbd9",
+     "path": "SG13G2_ATBS-ADC-main/xschem/stacked_transistors/sg13g2_lv_pmos_stacked/sg13g2_lv_pmos_stacked_x4.sym",
+     "sha256": "fae29bb92be8a98dad905a3e16b7787360ce364b620b0c9bd7c9f4198c3bca5c"
+    },
+    {
+     "git_blob_sha1": "e9f0cd79f88ac1c3e8e1259a6b90206dc2c4992a",
+     "path": "SG13G2_ATBS-ADC-main/xschem/transmission_gate/transmission_gate_lv_wo_dummy.sch",
+     "sha256": "f5a09521cef3acfe0fc1d6abb936240f400c68c9e0d5600590c53d20586c6665"
+    },
+    {
+     "git_blob_sha1": "fe7de49f19515e13492e61c04a4a0913d0a4c72e",
+     "path": "SG13G2_ATBS-ADC-main/xschem/transmission_gate/transmission_gate_lv_wo_dummy.sym",
+     "sha256": "58db248a24c5862491a6356861354a09dd6ed266dcf80856e9d1e8a8b353c174"
+    }
+   ],
+   "closure_sha256": "bf70eed801b8b9428976a549116c08b7a3476dedcfa1d7bb8602a50df0c21765",
+   "flags": [],
+   "flat_hier": "hier",
+   "git_blob_sha1": "ad86ae240df64c88d49ef2be747e5828f8198bc9",
+   "has_own_sym": true,
+   "hier": true,
+   "hier_depth": 2,
+   "id": "c_d5e0a1a2fd7b",
+   "is_top": false,
+   "iso_P0": false,
+   "iso_class": "3780e5db1ff41772378f071c84eff28df4fb0509b4c23a3abde18572f16e77fc",
+   "iso_class_size": 1,
+   "license": [
+    "Apache-2.0"
+   ],
+   "license_files": [
+    "LICENSE"
+   ],
+   "mvp_stratum": "sg13g2/H",
+   "n_dev_flat": 51,
+   "n_ideal": 3,
+   "n_meter": 6,
+   "n_mos_flat": 48,
+   "n_ports": 7,
+   "n_probe_annot": 3,
+   "n_sub_inst_flat": 16,
+   "n_top_ports": 7,
+   "netlist": {
+    "lvs_bytes": 7192,
+    "lvs_sha256": "e44f5426c35a28e536679adb15cdc97e48a3b11cc0e1c49c1cc9c11401616b55",
+    "n_device_lines": 49,
+    "n_lines_physical": 136,
+    "n_meter": 6,
+    "n_subckt_defs": 6,
+    "pdk_alias": null,
+    "pdk_dir": "ihp-sg13g2",
+    "sim_bytes": 7325,
+    "sim_sha256": "bacd0939cf1a80673d0af3c5ff6d0728a6960fe884996c2192d8ee2724284a67"
+   },
+   "origin": "stage1_candidate",
+   "path": "SG13G2_ATBS-ADC-main/xschem/bio_amplifier/amplifier_core/bias_circuit/bias_circuit_4/bias_circuit_4.sch",
+   "pdk": "sg13g2",
+   "prim_multiset": {
+    "generic:capa": 3,
+    "sg13g2:sg13_lv_nmos": 28,
+    "sg13g2:sg13_lv_pmos": 20
+   },
+   "project": "iic-jku/SG13G2_ATBS-ADC",
+   "repo": "iic-jku/SG13G2_ATBS-ADC",
+   "repo_first_commit": "2025-06-27T16:11:12Z",
+   "repo_pinned_date": "2025-07-27T19:40:21Z",
+   "sha": "bef41583a665d53833e674ebb0206b5c25b39ab9",
+   "sha256_sch": "fb64ac87db1d8cac845b2229460bf42d32aa193f26213980de471627169a7030",
+   "source": "iic_jku",
+   "stage1": {
+    "hier": true,
+    "mvp_stratum": "sg13g2/H",
+    "n_prim_flat": 51,
+    "tier": "XL"
+   },
+   "stage1_fields": "full",
+   "stratum": "sg13g2/XL/hier",
+   "tier": "XL",
+   "xschem_version": "3.4.6"
+  },
+  {
+   "author": "proj:IHP-GmbH/TO_July2025/30_MHz_Fractional_N_PLL",
+   "by_kind": {
+    "nmos": 3,
+    "pmos": 3
+   },
+   "closure": [
+    {
+     "git_blob_sha1": "d7acff1b54d4a6adf0ecab6daafec8e79264cdca",
+     "path": "30_MHz_Fractional_N_PLL/design_data/xschem/CHRG_PUMP.sch",
+     "sha256": "3edbe8b646cbc791377af22660ddf92f5aae719ed2348beb97796c92d30b5fda"
+    },
+    {
+     "git_blob_sha1": "aa95b03645329b30868c085c6d731163271992f8",
+     "path": "30_MHz_Fractional_N_PLL/design_data/xschem/CHRG_PUMP.sym",
+     "sha256": "3a0c879167df3c0039016aec0642d4024b662365fc7364c9b39f0effbc907080"
+    },
+    {
+     "git_blob_sha1": "57a49f25cb582ce92694f045a73db33cf898dac9",
+     "path": "30_MHz_Fractional_N_PLL/design_data/xschem/INV.sch",
+     "sha256": "29d42e885e79eb551784d91643c905870476c732312ed74043f1e0f08f52838a"
+    },
+    {
+     "git_blob_sha1": "1a95d87b94d9dc981df72be81eb0deab767b4bc8",
+     "path": "30_MHz_Fractional_N_PLL/design_data/xschem/INV.sym",
+     "sha256": "27fdddbea768697378e40bc0a336767833943a93ac041ca9bd097f39202329cb"
+    }
+   ],
+   "closure_sha256": "95c5bccd286e0ae7d7842a202e7834d10768b03bf8d0a47cc7b25612185ad8e1",
+   "flags": [],
+   "flat_hier": "hier",
+   "git_blob_sha1": "d7acff1b54d4a6adf0ecab6daafec8e79264cdca",
+   "has_own_sym": true,
+   "hier": true,
+   "hier_depth": 1,
+   "id": "c_565fafa1660e",
+   "is_top": false,
+   "iso_P0": false,
+   "iso_class": "1dcd181e122f58520c5d8738052c344c9fb9a3e019a10972682a36018be46d60",
+   "iso_class_size": 1,
+   "license": [
+    "Apache-2.0"
+   ],
+   "license_files": [
+    "LICENSE"
+   ],
+   "mvp_stratum": "sg13g2/H",
+   "n_dev_flat": 6,
+   "n_ideal": 0,
+   "n_meter": 0,
+   "n_mos_flat": 6,
+   "n_ports": 7,
+   "n_probe_annot": 0,
+   "n_sub_inst_flat": 1,
+   "n_top_ports": 7,
+   "netlist": {
+    "lvs_bytes": 1020,
+    "lvs_sha256": "ea05713250a567fadfc71d159c4e7375e55183864bdc2cc0ff30445bf8821309",
+    "n_device_lines": 7,
+    "n_lines_physical": 29,
+    "n_meter": 0,
+    "n_subckt_defs": 1,
+    "pdk_alias": null,
+    "pdk_dir": "ihp-sg13g2",
+    "sim_bytes": 1063,
+    "sim_sha256": "f388f1548faa6e7cc3abfefe14c8c03c2f7f33be526f64fb084220a8d942ffe0"
+   },
+   "origin": "stage1_candidate",
+   "path": "30_MHz_Fractional_N_PLL/design_data/xschem/CHRG_PUMP.sch",
+   "pdk": "sg13g2",
+   "prim_multiset": {
+    "sg13g2:sg13_lv_nmos": 3,
+    "sg13g2:sg13_lv_pmos": 3
+   },
+   "project": "IHP-GmbH/TO_July2025/30_MHz_Fractional_N_PLL",
+   "repo": "IHP-GmbH/TO_July2025",
+   "repo_first_commit": "2025-07-09T07:27:47Z",
+   "repo_pinned_date": "2026-04-27T08:16:18Z",
+   "sha": "b71d2682daecf6e06c23972a4dca91696153e7f0",
+   "sha256_sch": "3edbe8b646cbc791377af22660ddf92f5aae719ed2348beb97796c92d30b5fda",
+   "source": "ihp_tapeout",
+   "stage1": {
+    "hier": true,
+    "mvp_stratum": "sg13g2/H",
+    "n_prim_flat": 6,
+    "tier": "S"
+   },
+   "stage1_fields": "full",
+   "stratum": "sg13g2/S/hier",
+   "tier": "S",
+   "xschem_version": "3.4.7"
+  },
+  {
+   "author": "gh:0w5",
+   "by_kind": {
+    "cap": 1,
+    "nmos": 9,
+    "pmos": 11,
+    "res": 3
+   },
+   "closure": [
+    {
+     "git_blob_sha1": "6654f1e253d8853654791f3fac200b93957a9814",
+     "path": "design/schematic/opamp3V3_v2.sch",
+     "sha256": "6eebffaaca9d6f1a580f3bea4031f4bc74294989929806e8041b46b9a38011c0"
+    },
+    {
+     "git_blob_sha1": "521e886e5a193bcde12582b9e61396fb19d9d348",
+     "path": "design/schematic/opamp3V3_v2.sym",
+     "sha256": "75793f2f5d7dbfd234928735537477f81c128914e07454f9dca2320c4786918a"
+    }
+   ],
+   "closure_sha256": "32200fd8f40814ff443d5124ed211282634663f4bfeaad2878df788bc129dd2b",
+   "flags": [],
+   "flat_hier": "flat",
+   "git_blob_sha1": "6654f1e253d8853654791f3fac200b93957a9814",
+   "has_own_sym": true,
+   "hier": false,
+   "hier_depth": 0,
+   "id": "c_9f34f004390a",
+   "is_top": false,
+   "iso_P0": false,
+   "iso_class": "17f28931032f834d505e2c72e4e24647b26d49223d3f62920a7d6ccff447343d",
+   "iso_class_size": 1,
+   "license": [
+    "Apache-2.0"
+   ],
+   "license_files": [
+    "LICENSE"
+   ],
+   "mvp_stratum": "sky130/M",
+   "n_dev_flat": 24,
+   "n_ideal": 0,
+   "n_meter": 0,
+   "n_mos_flat": 20,
+   "n_ports": 6,
+   "n_probe_annot": 0,
+   "n_sub_inst_flat": 0,
+   "n_top_ports": 6,
+   "netlist": {
+    "lvs_bytes": 1827,
+    "lvs_sha256": "43afb46cbbc04d6fa6bd085e0de5942ec8efc451bc96472533927dc088fec57f",
+    "n_device_lines": 24,
+    "n_lines_physical": 54,
+    "n_meter": 0,
+    "n_subckt_defs": 0,
+    "pdk_alias": null,
+    "pdk_dir": "sky130A",
+    "sim_bytes": 5775,
+    "sim_sha256": "218abb47b328e92e548daecbbbdf894bac8937626451890348485406bdb70c5f"
+   },
+   "origin": "stage1_candidate",
+   "path": "design/schematic/opamp3V3_v2.sch",
+   "pdk": "sky130",
+   "prim_multiset": {
+    "sky130:cap_mim_m3_1": 1,
+    "sky130:nfet_g5v0d10v5": 9,
+    "sky130:pfet3_g5v0d10v5": 11,
+    "sky130:res_xhigh_po_0p35": 3
+   },
+   "project": "0w5/tt_sky26a_analog_prj",
+   "repo": "0w5/tt_sky26a_analog_prj",
+   "repo_first_commit": "2026-04-16T00:23:44Z",
+   "repo_pinned_date": "2026-06-10T17:23:03Z",
+   "sha": "9df21a1eaa2b8f026124a4b5d497e552b142d68a",
+   "sha256_sch": "6eebffaaca9d6f1a580f3bea4031f4bc74294989929806e8041b46b9a38011c0",
+   "source": "tinytapeout",
+   "stage1": {
+    "hier": false,
+    "mvp_stratum": "sky130/M",
+    "n_prim_flat": 24,
+    "tier": "M"
+   },
+   "stage1_fields": "full",
+   "stratum": "sky130/M/flat",
+   "tier": "M",
+   "xschem_version": "3.4.5"
+  },
+  {
+   "author": "gh:rtimothyedwards",
+   "by_kind": {
+    "dio": 1,
+    "pmos": 3
+   },
+   "closure": [
+    {
+     "git_blob_sha1": "b5d41ec4fc364d231fcd22351ac407d2f06d9561",
+     "path": "xschem/bias_pstack.sch",
+     "sha256": "0cab99d0a155e52728bd3cd9c98201a433a14321dea5d2443996896efc899206"
+    },
+    {
+     "git_blob_sha1": "2c659c24e00c9bae8dfddea2a32f5ba68ea1da24",
+     "path": "xschem/bias_pstack.sym",
+     "sha256": "76020263cc03e36f11bc43ceea2c622fcb9b45abdd4f565c80cca73a969c051e"
+    }
+   ],
+   "closure_sha256": "26cb453c20a9022d0ee5a1a097bb56881f52b05e052d2e24a47777e6f846f531",
+   "flags": [],
+   "flat_hier": "flat",
+   "git_blob_sha1": "b5d41ec4fc364d231fcd22351ac407d2f06d9561",
+   "has_own_sym": true,
+   "hier": false,
+   "hier_depth": 0,
+   "id": "c_4b213e00dc59",
+   "is_top": false,
+   "iso_P0": false,
+   "iso_class": "4190fbf960c0309e10199d3ee8afac952822debe077416b17c9c6518bcadc1f2",
+   "iso_class_size": 1,
+   "license": [
+    "Apache-2.0"
+   ],
+   "license_files": [
+    "LICENSE"
+   ],
+   "mvp_stratum": "sky130/S",
+   "n_dev_flat": 4,
+   "n_ideal": 0,
+   "n_meter": 0,
+   "n_mos_flat": 3,
+   "n_ports": 7,
+   "n_probe_annot": 0,
+   "n_sub_inst_flat": 0,
+   "n_top_ports": 7,
+   "netlist": {
+    "lvs_bytes": 541,
+    "lvs_sha256": "fe214a9015e978d21fb747e6a774eb3f6c41fed20e80e5fdb12d0b885c51ae79",
+    "n_device_lines": 4,
+    "n_lines_physical": 18,
+    "n_meter": 0,
+    "n_subckt_defs": 0,
+    "pdk_alias": null,
+    "pdk_dir": "sky130A",
+    "sim_bytes": 1156,
+    "sim_sha256": "38ca21e70b1b72233650cc1652a7fc2af04307530c46c525586fe99eaf60d589"
+   },
+   "origin": "stage1_candidate",
+   "path": "xschem/bias_pstack.sch",
+   "pdk": "sky130",
+   "prim_multiset": {
+    "sky130:diode": 1,
+    "sky130:pfet_g5v0d10v5": 3
+   },
+   "project": "RTimothyEdwards/chipalooza_projects_1",
+   "repo": "RTimothyEdwards/chipalooza_projects_1",
+   "repo_first_commit": "2024-04-25T02:40:29Z",
+   "repo_pinned_date": "2025-02-15T16:56:15Z",
+   "sha": "a1866c4139e43a524d2e5eb4e2d6c899ad1edb47",
+   "sha256_sch": "0cab99d0a155e52728bd3cd9c98201a433a14321dea5d2443996896efc899206",
+   "source": "chipalooza",
+   "stage1": {
+    "hier": false,
+    "mvp_stratum": "sky130/S",
+    "n_prim_flat": 4,
+    "tier": "S"
+   },
+   "stage1_fields": "full",
+   "stratum": "sky130/S/flat",
+   "tier": "S",
+   "xschem_version": "3.4.5"
+  },
+  {
+   "author": "proj:IHP-GmbH/TO_Sep2025/FLDO",
+   "by_kind": {
+    "nmos": 6,
+    "pmos": 3
+   },
+   "closure": [
+    {
+     "git_blob_sha1": "a0b2e656139cf89b702f8ce04deb93803982a676",
+     "path": "FLDO/design_data/xschem/ldo_ota.sch",
+     "sha256": "b987e692884b3fd11a74aebd976b552d8161876c0a4161136a487653882f6f18"
+    },
+    {
+     "git_blob_sha1": "b7d838464d3878ab19a0fc367ebd7c18c66f5665",
+     "path": "FLDO/design_data/xschem/ldo_ota.sym",
+     "sha256": "a233a88e406c94f2c0b9671d1138426aac8fdc0b986bfe16a7a38172fa73725b"
+    }
+   ],
+   "closure_sha256": "400a2ef9fb94d304bff6c541115dac4cf67dc070c2c77aec706632f3a16fe69b",
+   "flags": [],
+   "flat_hier": "flat",
+   "git_blob_sha1": "a0b2e656139cf89b702f8ce04deb93803982a676",
+   "has_own_sym": true,
+   "hier": false,
+   "hier_depth": 0,
+   "id": "c_2b370eb91e81",
+   "is_top": false,
+   "iso_P0": false,
+   "iso_class": "a39ba7118031b6c3ac6ca7e280efb50f9e7a70d3ec3cf81dd6bf4cc11598565f",
+   "iso_class_size": 1,
+   "license": [
+    "Apache-2.0"
+   ],
+   "license_files": [
+    "LICENSE"
+   ],
+   "mvp_stratum": "sg13g2/S",
+   "n_dev_flat": 9,
+   "n_ideal": 0,
+   "n_meter": 0,
+   "n_mos_flat": 9,
+   "n_ports": 6,
+   "n_probe_annot": 0,
+   "n_sub_inst_flat": 0,
+   "n_top_ports": 6,
+   "netlist": {
+    "lvs_bytes": 744,
+    "lvs_sha256": "46d061922656a52e2dc40c3a7196ecaf59bf4929e67e795a4de6be929deee40f",
+    "n_device_lines": 9,
+    "n_lines_physical": 19,
+    "n_meter": 0,
+    "n_subckt_defs": 0,
+    "pdk_alias": null,
+    "pdk_dir": "ihp-sg13g2",
+    "sim_bytes": 770,
+    "sim_sha256": "90007dd056299e0ca112e4bbe6241550868eda8d22929c00b466eb0b5f67625f"
+   },
+   "origin": "stage1_candidate",
+   "path": "FLDO/design_data/xschem/ldo_ota.sch",
+   "pdk": "sg13g2",
+   "prim_multiset": {
+    "sg13g2:sg13_hv_nmos": 6,
+    "sg13g2:sg13_hv_pmos": 3
+   },
+   "project": "IHP-GmbH/TO_Sep2025/FLDO",
+   "repo": "IHP-GmbH/TO_Sep2025",
+   "repo_first_commit": "2025-08-12T11:43:32Z",
+   "repo_pinned_date": "2026-10-13T12:32:55Z",
+   "sha": "113f1ab0426024b343a74071b34aee6d12de2b3e",
+   "sha256_sch": "b987e692884b3fd11a74aebd976b552d8161876c0a4161136a487653882f6f18",
+   "source": "ihp_tapeout",
+   "stage1": {
+    "hier": false,
+    "mvp_stratum": "sg13g2/S",
+    "n_prim_flat": 9,
+    "tier": "S"
+   },
+   "stage1_fields": "full",
+   "stratum": "sg13g2/S/flat",
+   "tier": "S",
+   "xschem_version": "3.4.8RC"
+  },
+  {
+   "author": "gh:engr-azeem-abbas",
+   "by_kind": {
+    "nmos": 4,
+    "pmos": 4
+   },
+   "closure": [
+    {
+     "git_blob_sha1": "002762ea5aa9c51c867de03efcf078612eaa8bfd",
+     "path": "xschem/CP.sch",
+     "sha256": "0427e99c2f1b7e14f614f370e95e067c7e17c62cb693da1c09a5d16527dc0691"
+    },
+    {
+     "git_blob_sha1": "7e4f1647a10e514f24f6ffc2e53ad79d6d3bbeb6",
+     "path": "xschem/CP.sym",
+     "sha256": "1237a652b8b2dd260a8ae27e937c4096218ad3e539d2a41b289a990a0161c5a9"
+    }
+   ],
+   "closure_sha256": "234844c612166963a277a96b1e7aa960de853eb7f95a12edaa28c63c5c9d7c67",
+   "flags": [],
+   "flat_hier": "flat",
+   "git_blob_sha1": "002762ea5aa9c51c867de03efcf078612eaa8bfd",
+   "has_own_sym": true,
+   "hier": false,
+   "hier_depth": 0,
+   "id": "c_f4b6ac828ed2",
+   "is_top": false,
+   "iso_P0": false,
+   "iso_class": "86523bf2f5202abb380a194ddb7295e9628ee9df4d21d9501ea4fc7930e5b68d",
+   "iso_class_size": 1,
+   "license": [
+    "Apache-2.0"
+   ],
+   "license_files": [
+    "LICENSE"
+   ],
+   "mvp_stratum": "sky130/S",
+   "n_dev_flat": 8,
+   "n_ideal": 0,
+   "n_meter": 0,
+   "n_mos_flat": 8,
+   "n_ports": 7,
+   "n_probe_annot": 0,
+   "n_sub_inst_flat": 0,
+   "n_top_ports": 7,
+   "netlist": {
+    "lvs_bytes": 764,
+    "lvs_sha256": "9052b6a91aad3d74d1bc6410cf7503ee28c6348ddfc272aa63a57a6e84550e5e",
+    "n_device_lines": 8,
+    "n_lines_physical": 27,
+    "n_meter": 0,
+    "n_subckt_defs": 0,
+    "pdk_alias": null,
+    "pdk_dir": "sky130A",
+    "sim_bytes": 2350,
+    "sim_sha256": "fbd65886266e41d33d917deb72e8e7bf5eda1318d95381d39ab4dc12a509152f"
+   },
+   "origin": "stage1_candidate",
+   "path": "xschem/CP.sch",
+   "pdk": "sky130",
+   "prim_multiset": {
+    "sky130:nfet_01v8": 4,
+    "sky130:pfet_01v8": 4
+   },
+   "project": "efabless/sky130_aa_ip__programmable_pll",
+   "repo": "efabless/sky130_aa_ip__programmable_pll",
+   "repo_first_commit": "2024-03-14T03:39:25Z",
+   "repo_pinned_date": "2025-02-02T16:04:39Z",
+   "sha": "2cd1871581147ee732a9c629269456800f6199c1",
+   "sha256_sch": "0427e99c2f1b7e14f614f370e95e067c7e17c62cb693da1c09a5d16527dc0691",
+   "source": "efabless_ip",
+   "stage1": {
+    "hier": false,
+    "mvp_stratum": "sky130/S",
+    "n_prim_flat": 8,
+    "tier": "S"
+   },
+   "stage1_fields": "full",
+   "stratum": "sky130/S/flat",
+   "tier": "S",
+   "xschem_version": "3.4.5"
+  },
+  {
+   "author": "gh:rtimothyedwards",
+   "by_kind": {
+    "dio": 1,
+    "nmos": 9,
+    "pmos": 8
+   },
+   "closure": [
+    {
+     "git_blob_sha1": "8441b257a924812341645b061afbea7309ab4c49",
+     "path": "xschem/isolated_switch.sch",
+     "sha256": "af1c4ea3d511c6be483e95a7a268cc05390bc426d75c6293c81dd8258f4300ca"
+    },
+    {
+     "git_blob_sha1": "bb51574608a35b991d929ac2e382904dd46cf463",
+     "path": "xschem/isolated_switch.sym",
+     "sha256": "5af5c6ad8150538575d68d58d8c0c521936541d1cebcd848bceca59bac4dfb62"
+    }
+   ],
+   "closure_sha256": "35f00f72c41a80b8e90d5b6d5b943c56b7bafa5d67e26157e3f51671a472bd72",
+   "flags": [],
+   "flat_hier": "flat",
+   "git_blob_sha1": "8441b257a924812341645b061afbea7309ab4c49",
+   "has_own_sym": true,
+   "hier": false,
+   "hier_depth": 0,
+   "id": "c_6f285aa0d741",
+   "is_top": false,
+   "iso_P0": false,
+   "iso_class": "106a1ce87a63a86cb310dd265b36d2c7c87d9f6f24b278327c8f9e2fdc54d564",
+   "iso_class_size": 1,
+   "license": [
+    "Apache-2.0"
+   ],
+   "license_files": [
+    "LICENSE"
+   ],
+   "mvp_stratum": "sky130/M",
+   "n_dev_flat": 18,
+   "n_ideal": 0,
+   "n_meter": 0,
+   "n_mos_flat": 17,
+   "n_ports": 5,
+   "n_probe_annot": 0,
+   "n_sub_inst_flat": 0,
+   "n_top_ports": 5,
+   "netlist": {
+    "lvs_bytes": 1456,
+    "lvs_sha256": "82a38548b6dcd8f0ee25d8503e4ec82d7747ec2f614b8335baacef3f772f0efb",
+    "n_device_lines": 18,
+    "n_lines_physical": 44,
+    "n_meter": 0,
+    "n_subckt_defs": 0,
+    "pdk_alias": null,
+    "pdk_dir": "sky130A",
+    "sim_bytes": 4777,
+    "sim_sha256": "6e7c67ba8dc3389fc816b4df1bd292ec6eda108b278e75e662cf630c20aa9510"
+   },
+   "origin": "stage1_candidate",
+   "path": "xschem/isolated_switch.sch",
+   "pdk": "sky130",
+   "prim_multiset": {
+    "sky130:diode": 1,
+    "sky130:nfet_g5v0d10v5": 9,
+    "sky130:pfet_g5v0d10v5": 8
+   },
+   "project": "RTimothyEdwards/chipalooza_projects_1",
+   "repo": "RTimothyEdwards/chipalooza_projects_1",
+   "repo_first_commit": "2024-04-25T02:40:29Z",
+   "repo_pinned_date": "2025-02-15T16:56:15Z",
+   "sha": "a1866c4139e43a524d2e5eb4e2d6c899ad1edb47",
+   "sha256_sch": "af1c4ea3d511c6be483e95a7a268cc05390bc426d75c6293c81dd8258f4300ca",
+   "source": "chipalooza",
+   "stage1": {
+    "hier": false,
+    "mvp_stratum": "sky130/M",
+    "n_prim_flat": 18,
+    "tier": "M"
+   },
+   "stage1_fields": "full",
+   "stratum": "sky130/M/flat",
+   "tier": "M",
+   "xschem_version": "3.4.5"
+  },
+  {
+   "author": "gh:adankvitschal",
+   "by_kind": {
+    "cap": 1,
+    "nmos": 6,
+    "pmos": 2
+   },
+   "closure": [
+    {
+     "git_blob_sha1": "22aece159fd3f4737737275b5a9c1da1d8cb248b",
+     "path": "xschem/sbvfcm.sch",
+     "sha256": "e2d5f6bb93800ae3bcb4c2a6d86ef446950bb69120ea92133b23f1feb4509f6e"
+    },
+    {
+     "git_blob_sha1": "94e17959c9d6a1c59529249c0ad2b96a40c72b2b",
+     "path": "xschem/sbvfcm.sym",
+     "sha256": "eafc4ce6c9b6354a417fd70299a56192388b9a8e9d572042f8bcf570d382a594"
+    }
+   ],
+   "closure_sha256": "e6d7817b80dc41b976996ad855aed24caa9c6b62a46afcb6479d7e5f58d6918d",
+   "flags": [],
+   "flat_hier": "flat",
+   "git_blob_sha1": "22aece159fd3f4737737275b5a9c1da1d8cb248b",
+   "has_own_sym": true,
+   "hier": false,
+   "hier_depth": 0,
+   "id": "c_efc652fb7e18",
+   "is_top": false,
+   "iso_P0": false,
+   "iso_class": "359276fa5aea3e7ac3741c3ce1a65fd308caf11819e866a34219f7cfbadd741b",
+   "iso_class_size": 1,
+   "license": [
+    "Apache-2.0"
+   ],
+   "license_files": [
+    "LICENSE"
+   ],
+   "mvp_stratum": "sky130/S",
+   "n_dev_flat": 9,
+   "n_ideal": 0,
+   "n_meter": 4,
+   "n_mos_flat": 8,
+   "n_ports": 5,
+   "n_probe_annot": 0,
+   "n_sub_inst_flat": 0,
+   "n_top_ports": 5,
+   "netlist": {
+    "lvs_bytes": 948,
+    "lvs_sha256": "38f1a0134eccb14f8ace3a535adac555f8f2fa0868993a02f096fb408df64daf",
+    "n_device_lines": 13,
+    "n_lines_physical": 34,
+    "n_meter": 4,
+    "n_subckt_defs": 0,
+    "pdk_alias": null,
+    "pdk_dir": "sky130A",
+    "sim_bytes": 2524,
+    "sim_sha256": "d29ff9f0f0341e2776e3aad69a994a9ace257f9ef91474b8f5dd4575b41933ad"
+   },
+   "origin": "stage1_candidate",
+   "path": "xschem/sbvfcm.sch",
+   "pdk": "sky130",
+   "prim_multiset": {
+    "sky130:cap_mim_m3_1": 1,
+    "sky130:nfet_01v8": 6,
+    "sky130:pfet_01v8": 2
+   },
+   "project": "efabless/sky130_ak_ip__cmos_vref",
+   "repo": "efabless/sky130_ak_ip__cmos_vref",
+   "repo_first_commit": "2024-03-08T16:13:52Z",
+   "repo_pinned_date": "2024-11-13T08:18:25Z",
+   "sha": "608fff98e6b847addc9cbf7112ba9284df85ea4a",
+   "sha256_sch": "e2d5f6bb93800ae3bcb4c2a6d86ef446950bb69120ea92133b23f1feb4509f6e",
+   "source": "efabless_ip",
+   "stage1": {
+    "hier": false,
+    "mvp_stratum": "sky130/S",
+    "n_prim_flat": 9,
+    "tier": "S"
+   },
+   "stage1_fields": "full",
+   "stratum": "sky130/S/flat",
+   "tier": "S",
+   "xschem_version": "3.4.5"
+  },
+  {
+   "author": "ip:iic",
+   "by_kind": {
+    "nmos": 5,
+    "pmos": 5
+   },
+   "closure": [
+    {
+     "git_blob_sha1": "0f98b68e9873e28143d8f8eed28d0b42ac07ffee",
+     "path": "xschem/adc_array_circuit_1.sch",
+     "sha256": "8c4eab12b0d5c0a1e9932d2e8d9257140f83f6a53f9d21f32e604307298e6c83"
+    },
+    {
+     "git_blob_sha1": "152bc45c4955c18d2f691f3afd0dac34c2d5d269",
+     "path": "xschem/adc_array_circuit_1.sym",
+     "sha256": "e3905a2f11d534e26084b78932c460419f6ac6382e1ba2ad93f862f59e0dc1d1"
+    }
+   ],
+   "closure_sha256": "9550e98d53cce5d5f5f98811d893de79bed9bb454f2ef711e8cea43e88d1770f",
+   "flags": [],
+   "flat_hier": "flat",
+   "git_blob_sha1": "0f98b68e9873e28143d8f8eed28d0b42ac07ffee",
+   "has_own_sym": true,
+   "hier": false,
+   "hier_depth": 0,
+   "id": "c_0dcdb75da1f9",
+   "is_top": false,
+   "iso_P0": false,
+   "iso_class": "d7ef37f75876e0c91bed031b27036542302c554f6d1d30c8c4cf5f2cd6f2d68c",
+   "iso_class_size": 3,
+   "license": [
+    "Apache-2.0"
+   ],
+   "license_files": [
+    "LICENSE"
+   ],
+   "mvp_stratum": "sky130/S",
+   "n_dev_flat": 10,
+   "n_ideal": 0,
+   "n_meter": 0,
+   "n_mos_flat": 10,
+   "n_ports": 12,
+   "n_probe_annot": 0,
+   "n_sub_inst_flat": 0,
+   "n_top_ports": 12,
+   "netlist": {
+    "lvs_bytes": 1136,
+    "lvs_sha256": "341a0c21a0835359b082a98823d27bbdff1959e4bb9b7bf863877a22d4d5a12f",
+    "n_device_lines": 10,
+    "n_lines_physical": 41,
+    "n_meter": 0,
+    "n_subckt_defs": 0,
+    "pdk_alias": null,
+    "pdk_dir": "sky130A",
+    "sim_bytes": 3134,
+    "sim_sha256": "1a2d3ebb5b57684f6a660d593acea7c236b7bfa021a1577fcef15b780f255abc"
+   },
+   "origin": "stage1_candidate",
+   "path": "xschem/adc_array_circuit_1.sch",
+   "pdk": "sky130",
+   "prim_multiset": {
+    "sky130:nfet_01v8": 5,
+    "sky130:pfet_01v8": 5
+   },
+   "project": "efabless/sky130_iic_ip__sar_adc1",
+   "repo": "efabless/sky130_iic_ip__sar_adc1",
+   "repo_first_commit": "2022-07-21T11:28:36Z",
+   "repo_pinned_date": "2024-01-23T16:05:05Z",
+   "sha": "240e9f26b03df74b0b5336d45b992717ead8cb15",
+   "sha256_sch": "8c4eab12b0d5c0a1e9932d2e8d9257140f83f6a53f9d21f32e604307298e6c83",
+   "source": "efabless_ip",
+   "stage1": {
+    "hier": false,
+    "mvp_stratum": "sky130/S",
+    "n_prim_flat": 10,
+    "tier": "S"
+   },
+   "stage1_fields": "full",
+   "stratum": "sky130/S/flat",
+   "tier": "S",
+   "xschem_version": "3.1.0"
+  },
+  {
+   "author": "repo:iic-jku/tinywhisper",
+   "by_kind": {
+    "nmos": 29,
+    "pmos": 29
+   },
+   "closure": [
+    {
+     "git_blob_sha1": "5ce4c765f21ea08885b5b7e64f1ce82dd22073b1",
+     "path": "ihp130/macros/iqmod/schematic/xschem/iqmod_mixer_half.sch",
+     "sha256": "9f6fdddb8347b92842f165029d6d366ee571ced2982b263eeeccee67aeaf9064"
+    },
+    {
+     "git_blob_sha1": "cfcde962ec1e74e4ee3b1533cb3ee3af111bead6",
+     "path": "ihp130/macros/iqmod/schematic/xschem/iqmod_mixer_se2diff.sch",
+     "sha256": "2cee63119138213c50902d2317239451b51bc295a564758a284b6506193cda38"
+    },
+    {
+     "git_blob_sha1": "177df0b91c004fb28dd5f93c500ba08dcc1f5674",
+     "path": "ihp130/macros/iqmod/schematic/xschem/iqmod_mixer_se2diff.sym",
+     "sha256": "db03c0fbe013d03010945f3122340e8449341bcf3f150ec0fbcccd175b71e566"
+    },
+    {
+     "git_blob_sha1": "82f4680dfa1bbb225e0100c517d7bed667d7e4d4",
+     "path": "ihp130/macros/iqmod/schematic/xschem/iqmod_mixer_se2diff_inv_NF18.sch",
+     "sha256": "29e3665c9e974533a93d8afbd4a979779c2ab811736706113dfcf539aa3f109d"
+    },
+    {
+     "git_blob_sha1": "f3f3a9845dc1d04c6939a8f2e1986f627e22fe6b",
+     "path": "ihp130/macros/iqmod/schematic/xschem/iqmod_mixer_se2diff_inv_NF18.sym",
+     "sha256": "7de379f2aac9f9f4b16986248622bca4b4e3fb1245100971c4f417916a17e3fa"
+    },
+    {
+     "git_blob_sha1": "4410aa10acb1e75dd3f9c3ebf24d5e8a365d1014",
+     "path": "ihp130/macros/iqmod/schematic/xschem/iqmod_mixer_se2diff_inv_NF2.sch",
+     "sha256": "34e6631dcc76d6042c59d066e53e4d9ee39eea275eaa04883c09130ebb6de848"
+    },
+    {
+     "git_blob_sha1": "f3f3a9845dc1d04c6939a8f2e1986f627e22fe6b",
+     "path": "ihp130/macros/iqmod/schematic/xschem/iqmod_mixer_se2diff_inv_NF2.sym",
+     "sha256": "7de379f2aac9f9f4b16986248622bca4b4e3fb1245100971c4f417916a17e3fa"
+    },
+    {
+     "git_blob_sha1": "e3650e82dac2a3e4bbd1410f51cb41ae1c31932f",
+     "path": "ihp130/macros/iqmod/schematic/xschem/iqmod_mixer_se2diff_inv_NF54.sch",
+     "sha256": "67eb6dda8ef83f9ccfe1a2dd7729087d177acbac3f9c6d74fce3e711497b7e95"
+    },
+    {
+     "git_blob_sha1": "f3f3a9845dc1d04c6939a8f2e1986f627e22fe6b",
+     "path": "ihp130/macros/iqmod/schematic/xschem/iqmod_mixer_se2diff_inv_NF54.sym",
+     "sha256": "7de379f2aac9f9f4b16986248622bca4b4e3fb1245100971c4f417916a17e3fa"
+    },
+    {
+     "git_blob_sha1": "ba10aec317eb36183ae13d3f0cf6bcb7c2e5f155",
+     "path": "ihp130/macros/iqmod/schematic/xschem/iqmod_mixer_se2diff_inv_NF6.sch",
+     "sha256": "04d384ee25b4797049bff89a63ec86174709384ef44319d3096c0a1dfd1a61ab"
+    },
+    {
+     "git_blob_sha1": "f3f3a9845dc1d04c6939a8f2e1986f627e22fe6b",
+     "path": "ihp130/macros/iqmod/schematic/xschem/iqmod_mixer_se2diff_inv_NF6.sym",
+     "sha256": "7de379f2aac9f9f4b16986248622bca4b4e3fb1245100971c4f417916a17e3fa"
+    },
+    {
+     "git_blob_sha1": "b6b4c270872bfbca5f59089492893dca3a18c852",
+     "path": "ihp130/macros/iqmod/schematic/xschem/iqmod_mixer_se2diff_tg_NF6.sch",
+     "sha256": "6d5483eec39cc30719153d4b5d98ce3d29e75057c4306dd5e8167409805fe7a5"
+    },
+    {
+     "git_blob_sha1": "a54a847d165be088c276c015079ec887a8c50b9f",
+     "path": "ihp130/macros/iqmod/schematic/xschem/iqmod_mixer_se2diff_tg_NF6.sym",
+     "sha256": "29fe657b5c9764ab241fbc5384a56edfb04d0c1da41260c5ada205d0c466540a"
+    },
+    {
+     "git_blob_sha1": "7cbac72f9438867a51e3d61cc401c6afc72626f4",
+     "path": "ihp130/macros/iqmod/schematic/xschem/iqmod_mixer_tg.sch",
+     "sha256": "6042007931e1b8236bb974010cd48bf1327f6adfa825385548cfcfe3779e2b99"
+    },
+    {
+     "git_blob_sha1": "a54a847d165be088c276c015079ec887a8c50b9f",
+     "path": "ihp130/macros/iqmod/schematic/xschem/iqmod_mixer_tg.sym",
+     "sha256": "29fe657b5c9764ab241fbc5384a56edfb04d0c1da41260c5ada205d0c466540a"
+    }
+   ],
+   "closure_sha256": "9742fa61dcd85ea66181525a4c2f88b0a54ed9917281c622889d693ebcfe6b61",
+   "flags": [],
+   "flat_hier": "hier",
+   "git_blob_sha1": "5ce4c765f21ea08885b5b7e64f1ce82dd22073b1",
+   "has_own_sym": false,
+   "hier": true,
+   "hier_depth": 2,
+   "id": "c_fb5c65b8acb1",
+   "is_top": true,
+   "iso_P0": false,
+   "iso_class": "8d07ed0f109f70b9472788307f1873f0c6b2d57aa470f3fd7e4c473560448b64",
+   "iso_class_size": 1,
+   "license": [
+    "Apache-2.0",
+    "SHL-2.1"
+   ],
+   "license_files": [
+    "REUSE.toml"
+   ],
+   "mvp_stratum": "sg13g2/H",
+   "n_dev_flat": 58,
+   "n_ideal": 0,
+   "n_meter": 0,
+   "n_mos_flat": 58,
+   "n_ports": 5,
+   "n_probe_annot": 0,
+   "n_sub_inst_flat": 16,
+   "n_top_ports": 5,
+   "netlist": {
+    "lvs_bytes": 5909,
+    "lvs_sha256": "d55510366c24699b365298dc63976d315920467a49b905bb93f8aca52f397c56",
+    "n_device_lines": 38,
+    "n_lines_physical": 129,
+    "n_meter": 0,
+    "n_subckt_defs": 7,
+    "pdk_alias": null,
+    "pdk_dir": "ihp-sg13g2",
+    "sim_bytes": 6048,
+    "sim_sha256": "5fda08265ca684d3261c6c7daea13ae648a49521d711f549b3f706ca82ad5550"
+   },
+   "origin": "stage1_candidate",
+   "path": "ihp130/macros/iqmod/schematic/xschem/iqmod_mixer_half.sch",
+   "pdk": "sg13g2",
+   "prim_multiset": {
+    "sg13g2:sg13_lv_nmos": 29,
+    "sg13g2:sg13_lv_pmos": 29
+   },
+   "project": "iic-jku/TinyWhisper",
+   "repo": "iic-jku/TinyWhisper",
+   "repo_first_commit": "2026-04-21T14:11:24Z",
+   "repo_pinned_date": "2026-08-26T16:14:24Z",
+   "sha": "1cc50e2d3199b203adb25a72f48a98bd69efc6c0",
+   "sha256_sch": "9f6fdddb8347b92842f165029d6d366ee571ced2982b263eeeccee67aeaf9064",
+   "source": "iic_jku",
+   "stage1": {
+    "hier": true,
+    "mvp_stratum": "sg13g2/H",
+    "n_prim_flat": 58,
+    "tier": "XL"
+   },
+   "stage1_fields": "full",
+   "stratum": "sg13g2/XL/hier",
+   "tier": "XL",
+   "xschem_version": "3.4.8RC"
+  },
+  {
+   "author": "repo:iic-jku/tinywhisper",
+   "by_kind": {
+    "nmos": 22,
+    "pmos": 22
+   },
+   "closure": [
+    {
+     "git_blob_sha1": "12bb0cc00564f6f56b545054ac9d36f0069623f1",
+     "path": "ihp130/macros/iqmod/schematic/xschem/iqmod_mfb_lpf_ota_core_hybrid_bm_half.sch",
+     "sha256": "148509fd2c0c12741ad9f67d2cc65cbd82ae6cae6fcc49ee8fa8ee6a8f1740c2"
+    },
+    {
+     "git_blob_sha1": "21a4c25ff3523d2f7acc2715039fa988c420ca0b",
+     "path": "ihp130/macros/iqmod/schematic/xschem/iqmod_mfb_lpf_ota_core_inv_NF10.sch",
+     "sha256": "cee457c38fa3b124d10c472d6e73cb9190c7e2acf767354cdfa5d94a168a2a28"
+    },
+    {
+     "git_blob_sha1": "f3f3a9845dc1d04c6939a8f2e1986f627e22fe6b",
+     "path": "ihp130/macros/iqmod/schematic/xschem/iqmod_mfb_lpf_ota_core_inv_NF10.sym",
+     "sha256": "7de379f2aac9f9f4b16986248622bca4b4e3fb1245100971c4f417916a17e3fa"
+    },
+    {
+     "git_blob_sha1": "eb4243b74435f6ab9d0defcbecd325c368f1f15e",
+     "path": "ihp130/macros/iqmod/schematic/xschem/iqmod_mfb_lpf_ota_core_inv_NF20.sch",
+     "sha256": "6b17f6262c59fce7032cbd26dcc48964c9b62a0fdab90a969300b5710270aed2"
+    },
+    {
+     "git_blob_sha1": "f3f3a9845dc1d04c6939a8f2e1986f627e22fe6b",
+     "path": "ihp130/macros/iqmod/schematic/xschem/iqmod_mfb_lpf_ota_core_inv_NF20.sym",
+     "sha256": "7de379f2aac9f9f4b16986248622bca4b4e3fb1245100971c4f417916a17e3fa"
+    },
+    {
+     "git_blob_sha1": "74ed219591e21be70a588d32e89b9844b0e23878",
+     "path": "ihp130/macros/iqmod/schematic/xschem/iqmod_mfb_lpf_ota_core_inv_NF6.sch",
+     "sha256": "a5519a0647eab7f69f25f44752cb7caba78bf3a51ce37eb503daebe6e9ef10ba"
+    },
+    {
+     "git_blob_sha1": "f3f3a9845dc1d04c6939a8f2e1986f627e22fe6b",
+     "path": "ihp130/macros/iqmod/schematic/xschem/iqmod_mfb_lpf_ota_core_inv_NF6.sym",
+     "sha256": "7de379f2aac9f9f4b16986248622bca4b4e3fb1245100971c4f417916a17e3fa"
+    },
+    {
+     "git_blob_sha1": "b032b489b7220a06a9806215a5bd8a6cc717a47c",
+     "path": "ihp130/macros/iqmod/schematic/xschem/iqmod_mfb_lpf_ota_core_spdt_switch.sch",
+     "sha256": "2078a068582d123a063eab5d16f6e117d77f38c236f25af6e8d44496fb46ec3b"
+    },
+    {
+     "git_blob_sha1": "d478fbdab76f6eed47685ca46676d415f29cee27",
+     "path": "ihp130/macros/iqmod/schematic/xschem/iqmod_mfb_lpf_ota_core_spdt_switch.sym",
+     "sha256": "1867fc647285bc05c5dc43089f036ce0c536006c221dc9f309de80d7637762fe"
+    },
+    {
+     "git_blob_sha1": "2ed5915369dc637c43e4e492ec7fdce45d3e2e59",
+     "path": "ihp130/macros/iqmod/schematic/xschem/iqmod_mfb_lpf_ota_core_spdt_switch_inv.sch",
+     "sha256": "09fc298daa0297e392961073309ca52886eef2fe31464b384d55c5eddd333fc2"
+    },
+    {
+     "git_blob_sha1": "f3f3a9845dc1d04c6939a8f2e1986f627e22fe6b",
+     "path": "ihp130/macros/iqmod/schematic/xschem/iqmod_mfb_lpf_ota_core_spdt_switch_inv.sym",
+     "sha256": "7de379f2aac9f9f4b16986248622bca4b4e3fb1245100971c4f417916a17e3fa"
+    },
+    {
+     "git_blob_sha1": "4e8716a17eb171d4464e871c2a948f399d2a7e97",
+     "path": "ihp130/macros/iqmod/schematic/xschem/iqmod_mfb_lpf_ota_core_spdt_switch_tg.sch",
+     "sha256": "5cfb383d8180de51a1953e46563706350bdd9b5cb6c5d5bdc0944bb8b0fac18f"
+    },
+    {
+     "git_blob_sha1": "a54a847d165be088c276c015079ec887a8c50b9f",
+     "path": "ihp130/macros/iqmod/schematic/xschem/iqmod_mfb_lpf_ota_core_spdt_switch_tg.sym",
+     "sha256": "29fe657b5c9764ab241fbc5384a56edfb04d0c1da41260c5ada205d0c466540a"
+    },
+    {
+     "git_blob_sha1": "4e8716a17eb171d4464e871c2a948f399d2a7e97",
+     "path": "ihp130/macros/iqmod/schematic/xschem/iqmod_mfb_lpf_ota_core_tg.sch",
+     "sha256": "5cfb383d8180de51a1953e46563706350bdd9b5cb6c5d5bdc0944bb8b0fac18f"
+    },
+    {
+     "git_blob_sha1": "a54a847d165be088c276c015079ec887a8c50b9f",
+     "path": "ihp130/macros/iqmod/schematic/xschem/iqmod_mfb_lpf_ota_core_tg.sym",
+     "sha256": "29fe657b5c9764ab241fbc5384a56edfb04d0c1da41260c5ada205d0c466540a"
+    }
+   ],
+   "closure_sha256": "aeee72556e20eb15f0f133b5bea74ba3030b4f0b61f4738b842a861da54728bd",
+   "flags": [],
+   "flat_hier": "hier",
+   "git_blob_sha1": "12bb0cc00564f6f56b545054ac9d36f0069623f1",
+   "has_own_sym": false,
+   "hier": true,
+   "hier_depth": 2,
+   "id": "c_5a7bcf72a7f4",
+   "is_top": true,
+   "iso_P0": false,
+   "iso_class": "9afb5239beca81769d108dfb8748baf4885ff20ab2141e0e9bcd2a7f02afd6e3",
+   "iso_class_size": 1,
+   "license": [
+    "Apache-2.0",
+    "SHL-2.1"
+   ],
+   "license_files": [
+    "REUSE.toml"
+   ],
+   "mvp_stratum": "sg13g2/H",
+   "n_dev_flat": 44,
+   "n_ideal": 0,
+   "n_meter": 0,
+   "n_mos_flat": 44,
+   "n_ports": 5,
+   "n_probe_annot": 0,
+   "n_sub_inst_flat": 14,
+   "n_top_ports": 5,
+   "netlist": {
+    "lvs_bytes": 6118,
+    "lvs_sha256": "e64d72063863ee8beb781b87bcbeb294a5c13c93bd4b57e529e20bc1aba0b71f",
+    "n_device_lines": 34,
+    "n_lines_physical": 127,
+    "n_meter": 0,
+    "n_subckt_defs": 7,
+    "pdk_alias": null,
+    "pdk_dir": "ihp-sg13g2",
+    "sim_bytes": 6269,
+    "sim_sha256": "bb41886e0e8bde41388be41de9b1bb57ac53ef9740d7de9157d4b1cca6869d0e"
+   },
+   "origin": "stage1_candidate",
+   "path": "ihp130/macros/iqmod/schematic/xschem/iqmod_mfb_lpf_ota_core_hybrid_bm_half.sch",
+   "pdk": "sg13g2",
+   "prim_multiset": {
+    "sg13g2:sg13_lv_nmos": 22,
+    "sg13g2:sg13_lv_pmos": 22
+   },
+   "project": "iic-jku/TinyWhisper",
+   "repo": "iic-jku/TinyWhisper",
+   "repo_first_commit": "2026-04-21T14:11:24Z",
+   "repo_pinned_date": "2026-08-26T16:14:24Z",
+   "sha": "1cc50e2d3199b203adb25a72f48a98bd69efc6c0",
+   "sha256_sch": "148509fd2c0c12741ad9f67d2cc65cbd82ae6cae6fcc49ee8fa8ee6a8f1740c2",
+   "source": "iic_jku",
+   "stage1": {
+    "hier": true,
+    "mvp_stratum": "sg13g2/H",
+    "n_prim_flat": 44,
+    "tier": "L"
+   },
+   "stage1_fields": "full",
+   "stratum": "sg13g2/L/hier",
+   "tier": "L",
+   "xschem_version": "3.4.8RC"
+  },
+  {
+   "author": "gh:tatzelbrumm",
+   "by_kind": {
+    "nmos": 7,
+    "pmos": 8
+   },
+   "closure": [
+    {
+     "git_blob_sha1": "1dc51262296207bd48305e1484eab54f1891c3ee",
+     "path": "xschem/sky130_fd_sc_hvl__lsbuflv2hv_symm.sch",
+     "sha256": "ad26754dcf54c8fce941b5ade307c6ba9e7ce3077746f51f5e4e792cb261fc79"
+    },
+    {
+     "git_blob_sha1": "28e7fd0b55ad4d8b209ed2cfca2bc09c5b198116",
+     "path": "xschem/sky130_fd_sc_hvl__lsbuflv2hv_symm.sym",
+     "sha256": "cd7c9bf346ece402dcf84ddb56089e9e0b5540fa8aaed5c1ccbab9c466225864"
+    }
+   ],
+   "closure_sha256": "bc7d0b21ceeb30e1997fa44a6e64950c267d4395bd7577b8013d07663e954327",
+   "flags": [],
+   "flat_hier": "flat",
+   "git_blob_sha1": "1dc51262296207bd48305e1484eab54f1891c3ee",
+   "has_own_sym": true,
+   "hier": false,
+   "hier_depth": 0,
+   "id": "c_43db90439dab",
+   "is_top": true,
+   "iso_P0": false,
+   "iso_class": "6fff5356785f70f3bc624887c0d3ee2c4cd79384a79ad4e3d11ab6ac95b1025c",
+   "iso_class_size": 1,
+   "license": [
+    "GPL-3.0"
+   ],
+   "license_files": [
+    "LICENSE"
+   ],
+   "mvp_stratum": "sky130/M",
+   "n_dev_flat": 15,
+   "n_ideal": 0,
+   "n_meter": 0,
+   "n_mos_flat": 15,
+   "n_ports": 7,
+   "n_probe_annot": 0,
+   "n_sub_inst_flat": 0,
+   "n_top_ports": 7,
+   "netlist": {
+    "lvs_bytes": 1330,
+    "lvs_sha256": "6b7c32ddda31b166e5a9a69b8dd22c48c264752a1b03fa69fb674ffd0488e71d",
+    "n_device_lines": 15,
+    "n_lines_physical": 41,
+    "n_meter": 0,
+    "n_subckt_defs": 0,
+    "pdk_alias": null,
+    "pdk_dir": "sky130A",
+    "sim_bytes": 4276,
+    "sim_sha256": "1de2284b75a76ac2f0f4d989fea48605f2eaf31f5583ae881916c85742a46af7"
+   },
+   "origin": "stage1_candidate",
+   "path": "xschem/sky130_fd_sc_hvl__lsbuflv2hv_symm.sch",
+   "pdk": "sky130",
+   "prim_multiset": {
+    "sky130:nfet_01v8": 2,
+    "sky130:nfet_g5v0d10v5": 5,
+    "sky130:pfet_01v8_hvt": 2,
+    "sky130:pfet_g5v0d10v5": 6
+   },
+   "project": "tatzelbrumm/sky130_cm_ip__biasgen",
+   "repo": "tatzelbrumm/sky130_cm_ip__biasgen",
+   "repo_first_commit": "2024-03-08T18:35:27Z",
+   "repo_pinned_date": "2024-04-25T11:59:04Z",
+   "sha": "a39d5cd2261cb5b42f89656550ccba4f94ae2bff",
+   "sha256_sch": "ad26754dcf54c8fce941b5ade307c6ba9e7ce3077746f51f5e4e792cb261fc79",
+   "source": "chipalooza",
+   "stage1": {
+    "hier": false,
+    "mvp_stratum": "sky130/M",
+    "n_prim_flat": 15,
+    "tier": "M"
+   },
+   "stage1_fields": "full",
+   "stratum": "sky130/M/flat",
+   "tier": "M",
+   "xschem_version": "3.4.5"
+  },
+  {
+   "author": "gh:ldfranck",
+   "by_kind": {
+    "dio": 1,
+    "nmos": 3,
+    "pmos": 3
+   },
+   "closure": [
+    {
+     "git_blob_sha1": "a86e60775749144370be9792462b01d241bd045c",
+     "path": "xschem/ov_level_shifter.sch",
+     "sha256": "587b48917ea4a78e46d0857f6abb2042c5d00b1996abf66e70fbe4866045fc60"
+    },
+    {
+     "git_blob_sha1": "99dc8728351ed432b4e9ad234b5c4a28ad97aaa1",
+     "path": "xschem/ov_level_shifter.sym",
+     "sha256": "aa926ee7ac8972131de36f1cb3834011cdf043f7248fe331859db2fc71798dcf"
+    }
+   ],
+   "closure_sha256": "487e4a5403be368f15b6c6066af37bdfe02088e2c7beb9d2517d676edc56fafd",
+   "flags": [],
+   "flat_hier": "flat",
+   "git_blob_sha1": "a86e60775749144370be9792462b01d241bd045c",
+   "has_own_sym": true,
+   "hier": false,
+   "hier_depth": 0,
+   "id": "c_4c3103451e4c",
+   "is_top": false,
+   "iso_P0": false,
+   "iso_class": "ec92dbcf70458a5a8acb330f0243ad648c2e3ea9546febd18b73ccf1c9a38986",
+   "iso_class_size": 1,
+   "license": [
+    "Apache-2.0"
+   ],
+   "license_files": [
+    "LICENSE"
+   ],
+   "mvp_stratum": "sky130/S",
+   "n_dev_flat": 7,
+   "n_ideal": 0,
+   "n_meter": 0,
+   "n_mos_flat": 6,
+   "n_ports": 7,
+   "n_probe_annot": 0,
+   "n_sub_inst_flat": 0,
+   "n_top_ports": 7,
+   "netlist": {
+    "lvs_bytes": 725,
+    "lvs_sha256": "9d4695ae69b12e19653757b89cffcc3fe2e980f12accf8424eabd55b964ce533",
+    "n_device_lines": 7,
+    "n_lines_physical": 24,
+    "n_meter": 0,
+    "n_subckt_defs": 0,
+    "pdk_alias": null,
+    "pdk_dir": "sky130A",
+    "sim_bytes": 1922,
+    "sim_sha256": "8314f11e0e7ff32c220feb25c24200035a786cf9856282c082ae237460db1be8"
+   },
+   "origin": "stage1_candidate",
+   "path": "xschem/ov_level_shifter.sch",
+   "pdk": "sky130",
+   "prim_multiset": {
+    "sky130:lvsdiode": 1,
+    "sky130:nfet_01v8": 1,
+    "sky130:nfet_g5v0d10v5": 2,
+    "sky130:pfet_01v8": 1,
+    "sky130:pfet_g5v0d10v5": 2
+   },
+   "project": "efabless/sky130_vbl_ip__overvoltage",
+   "repo": "efabless/sky130_vbl_ip__overvoltage",
+   "repo_first_commit": "2024-03-11T16:44:08Z",
+   "repo_pinned_date": "2024-11-10T21:24:21Z",
+   "sha": "734ceec4064fa0be1f9b0a063e62662e089737c1",
+   "sha256_sch": "587b48917ea4a78e46d0857f6abb2042c5d00b1996abf66e70fbe4866045fc60",
+   "source": "efabless_ip",
+   "stage1": {
+    "hier": false,
+    "mvp_stratum": "sky130/S",
+    "n_prim_flat": 7,
+    "tier": "S"
+   },
+   "stage1_fields": "full",
+   "stratum": "sky130/S/flat",
+   "tier": "S",
+   "xschem_version": "3.4.5"
+  },
+  {
+   "author": "gh:nurirfansyah",
+   "by_kind": {
+    "nmos": 3,
+    "pmos": 3
+   },
+   "closure": [
+    {
+     "git_blob_sha1": "4a3a3713c7a3c1639caa21d4370012937a84d10f",
+     "path": "xschem/n_ibias.sch",
+     "sha256": "c3dd89e81f06dc63bb8328a3df47e723785504c9939bd6e82b61a20cf72ecf64"
+    },
+    {
+     "git_blob_sha1": "09750a7501cd29beacb365b8e441ad4cc84c0c11",
+     "path": "xschem/n_ibias.sym",
+     "sha256": "7adbbb0709ba4c3990b28ac4ff7aa9fa3fe322081559f3129b2a4bae224c38a6"
+    }
+   ],
+   "closure_sha256": "3831fe13a84cbbb0bed8195fc26670aaa1fc556d04b9b3c5fe64636f6066e4ee",
+   "flags": [],
+   "flat_hier": "flat",
+   "git_blob_sha1": "4a3a3713c7a3c1639caa21d4370012937a84d10f",
+   "has_own_sym": true,
+   "hier": false,
+   "hier_depth": 0,
+   "id": "c_a3b5438bd2bd",
+   "is_top": false,
+   "iso_P0": false,
+   "iso_class": "748569f06e531ee5c87a594c82f0284c4bf8893c02ee2b72bac93f45c2184a9b",
+   "iso_class_size": 1,
+   "license": [
+    "Apache-2.0"
+   ],
+   "license_files": [
+    "LICENSE"
+   ],
+   "mvp_stratum": "sky130/S",
+   "n_dev_flat": 6,
+   "n_ideal": 0,
+   "n_meter": 0,
+   "n_mos_flat": 6,
+   "n_ports": 5,
+   "n_probe_annot": 0,
+   "n_sub_inst_flat": 0,
+   "n_top_ports": 5,
+   "netlist": {
+    "lvs_bytes": 669,
+    "lvs_sha256": "d0bbcc8433b80170b619c1c91fe6779fa414106ddd01df46d0ce08aee483cbf9",
+    "n_device_lines": 6,
+    "n_lines_physical": 21,
+    "n_meter": 0,
+    "n_subckt_defs": 0,
+    "pdk_alias": null,
+    "pdk_dir": "sky130A",
+    "sim_bytes": 1853,
+    "sim_sha256": "ab68ffb731ea87fd6448cf523ab8a466eed109f62878ec0ef3b28e093fdd68a1"
+   },
+   "origin": "stage1_candidate",
+   "path": "xschem/n_ibias.sch",
+   "pdk": "sky130",
+   "prim_multiset": {
+    "sky130:nfet_g5v0d10v5": 3,
+    "sky130:pfet_g5v0d10v5": 3
+   },
+   "project": "nurirfansyah/sky130_its_ip__idac3v_12bit",
+   "repo": "nurirfansyah/sky130_its_ip__idac3v_12bit",
+   "repo_first_commit": "2024-03-19T22:31:08Z",
+   "repo_pinned_date": "2024-06-03T18:31:24Z",
+   "sha": "0ceef9ef594ed9b8f3d018df099603e888af859e",
+   "sha256_sch": "c3dd89e81f06dc63bb8328a3df47e723785504c9939bd6e82b61a20cf72ecf64",
+   "source": "chipalooza",
+   "stage1": {
+    "hier": false,
+    "mvp_stratum": "sky130/S",
+    "n_prim_flat": 6,
+    "tier": "S"
+   },
+   "stage1_fields": "full",
+   "stratum": "sky130/S/flat",
+   "tier": "S",
+   "xschem_version": "3.4.5"
+  },
+  {
+   "author": "gh:ordicker",
+   "by_kind": {
+    "nmos": 6,
+    "pmos": 10,
+    "pnp": 4,
+    "res": 2
+   },
+   "closure": [
+    {
+     "git_blob_sha1": "627348d0a1b0a0ed134e658816938293a701e774",
+     "path": "xschem/sky130_od_ip__tempsensor.sch",
+     "sha256": "cf3808401f1dd3ddb13c56c4be92b59ce293fc81e11f2fd0b26e3d85bab7ab60"
+    },
+    {
+     "git_blob_sha1": "6c8825d99fc9bd30b67e2e95842043c859fd6ca5",
+     "path": "xschem/sky130_od_ip__tempsensor.sym",
+     "sha256": "a016c3038627166b02ab32a0e754b782b9f3f6b0b8c4f58082be822878557e21"
+    }
+   ],
+   "closure_sha256": "c5412e8fa666e667c7f23553a6a7c54a356e86c65a115c421787b9c684df95ab",
+   "flags": [],
+   "flat_hier": "flat",
+   "git_blob_sha1": "627348d0a1b0a0ed134e658816938293a701e774",
+   "has_own_sym": true,
+   "hier": false,
+   "hier_depth": 0,
+   "id": "c_28ebba625211",
+   "is_top": true,
+   "iso_P0": false,
+   "iso_class": "ec2f1efefab542f27bca2ca433b26e64b86da297ba59ac815489c7c62001bfc1",
+   "iso_class_size": 1,
+   "license": [
+    "Apache-2.0"
+   ],
+   "license_files": [
+    "LICENSE"
+   ],
+   "mvp_stratum": "sky130/M",
+   "n_dev_flat": 22,
+   "n_ideal": 0,
+   "n_meter": 0,
+   "n_mos_flat": 16,
+   "n_ports": 5,
+   "n_probe_annot": 0,
+   "n_sub_inst_flat": 0,
+   "n_top_ports": 5,
+   "netlist": {
+    "lvs_bytes": 1649,
+    "lvs_sha256": "9a915fb112f9a6100df7f57f14bfa96eecfb1ad1a22d13710ad93fbb6412275c",
+    "n_device_lines": 22,
+    "n_lines_physical": 47,
+    "n_meter": 0,
+    "n_subckt_defs": 0,
+    "pdk_alias": null,
+    "pdk_dir": "sky130A",
+    "sim_bytes": 4752,
+    "sim_sha256": "cc6c3b1257ec7c5c880391ecbbe66f05306a21d443776e5696159774c6fd99c1"
+   },
+   "origin": "stage1_candidate",
+   "path": "xschem/sky130_od_ip__tempsensor.sch",
+   "pdk": "sky130",
+   "prim_multiset": {
+    "sky130:nfet_01v8": 6,
+    "sky130:pfet_01v8": 10,
+    "sky130:pnp_05v5": 4,
+    "sky130:res_generic_l1": 2
+   },
+   "project": "efabless/sky130_od_ip__tempsensor",
+   "repo": "efabless/sky130_od_ip__tempsensor",
+   "repo_first_commit": "2024-03-09T13:19:54Z",
+   "repo_pinned_date": "2024-11-09T15:39:02Z",
+   "sha": "646b0d6bec7282bf1081548767d8faa0b70d3c15",
+   "sha256_sch": "cf3808401f1dd3ddb13c56c4be92b59ce293fc81e11f2fd0b26e3d85bab7ab60",
+   "source": "efabless_ip",
+   "stage1": {
+    "hier": false,
+    "mvp_stratum": "sky130/M",
+    "n_prim_flat": 22,
+    "tier": "M"
+   },
+   "stage1_fields": "full",
+   "stratum": "sky130/M/flat",
+   "tier": "M",
+   "xschem_version": "3.4.5"
+  },
+  {
+   "author": "gh:jysquare2",
+   "by_kind": {
+    "nmos": 6,
+    "pmos": 6
+   },
+   "closure": [
+    {
+     "git_blob_sha1": "2eee76e60d447b077a249e9555066ba2deff2194",
+     "path": "xschem/Stage2_latch.sch",
+     "sha256": "0f3d691553ff28285feeb6d47724d0c862733cb593d904e3886eea8c711c2016"
+    },
+    {
+     "git_blob_sha1": "3f45d83f2485f30530f5edd92972ff46343035f7",
+     "path": "xschem/Stage2_latch.sym",
+     "sha256": "fb006af75a811b5f5f2eb24d68ca57bb16f35114f5fa008797364bffff11f970"
+    }
+   ],
+   "closure_sha256": "efe06bdc9f6e7e640a8372502f1236c275f9b82a533fbef7beb7306fab49e7e7",
+   "flags": [],
+   "flat_hier": "flat",
+   "git_blob_sha1": "2eee76e60d447b077a249e9555066ba2deff2194",
+   "has_own_sym": true,
+   "hier": false,
+   "hier_depth": 0,
+   "id": "c_f18d1ea43f8d",
+   "is_top": false,
+   "iso_P0": false,
+   "iso_class": "f34e250f1cbf9d89bec681894c568edba59f39571b37aee0f9ab09602afb7e31",
+   "iso_class_size": 2,
+   "license": [
+    "Apache-2.0"
+   ],
+   "license_files": [
+    "LICENSE"
+   ],
+   "mvp_stratum": "sky130/M",
+   "n_dev_flat": 12,
+   "n_ideal": 0,
+   "n_meter": 0,
+   "n_mos_flat": 12,
+   "n_ports": 8,
+   "n_probe_annot": 0,
+   "n_sub_inst_flat": 0,
+   "n_top_ports": 8,
+   "netlist": {
+    "lvs_bytes": 1114,
+    "lvs_sha256": "fecf18b7ccc94ee6f61a6f26322d38502185ab5b4223dc9a5805401216b18e81",
+    "n_device_lines": 12,
+    "n_lines_physical": 36,
+    "n_meter": 0,
+    "n_subckt_defs": 0,
+    "pdk_alias": null,
+    "pdk_dir": "sky130A",
+    "sim_bytes": 3476,
+    "sim_sha256": "d5af0b484dbe7572ad354644185976e873b106f8e6ba0e40d5f9e4a9260006ef"
+   },
+   "origin": "stage1_candidate",
+   "path": "xschem/Stage2_latch.sch",
+   "pdk": "sky130",
+   "prim_multiset": {
+    "sky130:nfet_01v8": 1,
+    "sky130:nfet_03v3_nvt": 5,
+    "sky130:pfet_01v8": 1,
+    "sky130:pfet_01v8_hvt": 5
+   },
+   "project": "efabless/sky130_icrg_ip__ulpcomp",
+   "repo": "efabless/sky130_icrg_ip__ulpcomp",
+   "repo_first_commit": "2024-03-13T02:58:25Z",
+   "repo_pinned_date": "2024-11-21T16:34:50Z",
+   "sha": "578955a5c0cb9f757d2e185a5370bf84b601aa95",
+   "sha256_sch": "0f3d691553ff28285feeb6d47724d0c862733cb593d904e3886eea8c711c2016",
+   "source": "efabless_ip",
+   "stage1": {
+    "hier": false,
+    "mvp_stratum": "sky130/M",
+    "n_prim_flat": 12,
+    "tier": "M"
+   },
+   "stage1_fields": "full",
+   "stratum": "sky130/M/flat",
+   "tier": "M",
+   "xschem_version": "3.4.5"
+  },
+  {
+   "author": "gh:tatzelbrumm",
+   "by_kind": {
+    "pmos": 4
+   },
+   "closure": [
+    {
+     "git_blob_sha1": "a65bf10eba690fc71c686580a19694901f5e59db",
+     "path": "xschem/sky130_cm_sw_psource.sch",
+     "sha256": "525e070f2e3b3b13a8b09adc7b8c628f8723fc50bd1164200ae89cbc34bd6433"
+    },
+    {
+     "git_blob_sha1": "905372bb42649726780f455e8a64353a10ea8936",
+     "path": "xschem/sky130_cm_sw_psource.sym",
+     "sha256": "f8aef651cbdf4b368e43ac0f434bca96d8724fba46776fd422a37e2270b6f3fc"
+    }
+   ],
+   "closure_sha256": "f0b48db8834c6b7998df1a5b83ee01dfbfa46ad6424948a836244cbb34338f1a",
+   "flags": [],
+   "flat_hier": "flat",
+   "git_blob_sha1": "a65bf10eba690fc71c686580a19694901f5e59db",
+   "has_own_sym": true,
+   "hier": false,
+   "hier_depth": 0,
+   "id": "c_6725bca6d771",
+   "is_top": false,
+   "iso_P0": false,
+   "iso_class": "496495b8d4361835fee4b72c3852a5854fdc2b32f34c889e74473eb85196a498",
+   "iso_class_size": 1,
+   "license": [
+    "GPL-3.0"
+   ],
+   "license_files": [
+    "LICENSE"
+   ],
+   "mvp_stratum": "sky130/S",
+   "n_dev_flat": 4,
+   "n_ideal": 0,
+   "n_meter": 1,
+   "n_mos_flat": 4,
+   "n_ports": 6,
+   "n_probe_annot": 0,
+   "n_sub_inst_flat": 0,
+   "n_top_ports": 6,
+   "netlist": {
+    "lvs_bytes": 607,
+    "lvs_sha256": "83447fcdae064e4009dbe9fa91722b63509e788bdb0ceaabe60ef0b99a78b846",
+    "n_device_lines": 5,
+    "n_lines_physical": 20,
+    "n_meter": 1,
+    "n_subckt_defs": 0,
+    "pdk_alias": null,
+    "pdk_dir": "sky130A",
+    "sim_bytes": 1413,
+    "sim_sha256": "30a8ada2604ac0b788ad4f4cc5d4ab37508f1ee1b079cd9a85fd0bf61cba0b40"
+   },
+   "origin": "stage1_candidate",
+   "path": "xschem/sky130_cm_sw_psource.sch",
+   "pdk": "sky130",
+   "prim_multiset": {
+    "sky130:pfet_g5v0d10v5": 4
+   },
+   "project": "tatzelbrumm/sky130_cm_ip__biasgen",
+   "repo": "tatzelbrumm/sky130_cm_ip__biasgen",
+   "repo_first_commit": "2024-03-08T18:35:27Z",
+   "repo_pinned_date": "2024-04-25T11:59:04Z",
+   "sha": "a39d5cd2261cb5b42f89656550ccba4f94ae2bff",
+   "sha256_sch": "525e070f2e3b3b13a8b09adc7b8c628f8723fc50bd1164200ae89cbc34bd6433",
+   "source": "chipalooza",
+   "stage1": {
+    "hier": false,
+    "mvp_stratum": "sky130/S",
+    "n_prim_flat": 4,
+    "tier": "S"
+   },
+   "stage1_fields": "full",
+   "stratum": "sky130/S/flat",
+   "tier": "S",
+   "xschem_version": "3.4.5"
+  },
+  {
+   "author": "gh:caonamshynd20122000",
+   "by_kind": {
+    "cap": 1,
+    "nmos": 6,
+    "pmos": 3,
+    "res": 1
+   },
+   "closure": [
+    {
+     "git_blob_sha1": "402c320eafa8b06e797bbe612f6244a0bd0fd347",
+     "path": "xschem/opamp.sch",
+     "sha256": "a648cc56af996cfb712748df2495873b8e371f09e9a5281817fbdbdaff50c9a3"
+    },
+    {
+     "git_blob_sha1": "f6aff4d28206682bfdc5fdfb901403d8f31e0856",
+     "path": "xschem/opamp.sym",
+     "sha256": "c3fb545dc65f96a2e69d09613230154f7e0f1539951886ecdb788d37ac3c3b77"
+    }
+   ],
+   "closure_sha256": "d90a6f64f735ad978e0c7e7036c105d59dd40b21991b33f680d0de4775fd11dc",
+   "flags": [],
+   "flat_hier": "flat",
+   "git_blob_sha1": "402c320eafa8b06e797bbe612f6244a0bd0fd347",
+   "has_own_sym": true,
+   "hier": false,
+   "hier_depth": 0,
+   "id": "c_caa4d5dcf3a3",
+   "is_top": false,
+   "iso_P0": false,
+   "iso_class": "518a35d87e2400bd586783774f745de46428470d5e69393761c490f0fa4d0a52",
+   "iso_class_size": 1,
+   "license": [
+    "Apache-2.0"
+   ],
+   "license_files": [
+    "LICENSE"
+   ],
+   "mvp_stratum": "sky130/M",
+   "n_dev_flat": 11,
+   "n_ideal": 0,
+   "n_meter": 3,
+   "n_mos_flat": 9,
+   "n_ports": 5,
+   "n_probe_annot": 0,
+   "n_sub_inst_flat": 0,
+   "n_top_ports": 5,
+   "netlist": {
+    "lvs_bytes": 1073,
+    "lvs_sha256": "9277c04bc4b67df57e6092971ed6cbcf4e78ddb75e5acc9488065cf9416ff899",
+    "n_device_lines": 14,
+    "n_lines_physical": 35,
+    "n_meter": 3,
+    "n_subckt_defs": 0,
+    "pdk_alias": null,
+    "pdk_dir": "sky130A",
+    "sim_bytes": 2838,
+    "sim_sha256": "5c6284a0853dd111b8058efd8009abfce1530dacf52b0d883685a8484ca3ac59"
+   },
+   "origin": "stage1_candidate",
+   "path": "xschem/opamp.sch",
+   "pdk": "sky130",
+   "prim_multiset": {
+    "sky130:cap_mim_m3_1": 1,
+    "sky130:nfet_g5v0d10v5": 6,
+    "sky130:pfet_g5v0d10v5": 3,
+    "sky130:res_high_po_0p69": 1
+   },
+   "project": "efabless/sky130_hcmus_ip__instramp",
+   "repo": "efabless/sky130_hcmus_ip__instramp",
+   "repo_first_commit": "2024-03-15T16:16:10Z",
+   "repo_pinned_date": "2024-05-31T17:10:18Z",
+   "sha": "afaacf98c75df0c83fd469ff445acf81a9f92cca",
+   "sha256_sch": "a648cc56af996cfb712748df2495873b8e371f09e9a5281817fbdbdaff50c9a3",
+   "source": "efabless_ip",
+   "stage1": {
+    "hier": false,
+    "mvp_stratum": "sky130/M",
+    "n_prim_flat": 11,
+    "tier": "M"
+   },
+   "stage1_fields": "full",
+   "stratum": "sky130/M/flat",
+   "tier": "M",
+   "xschem_version": "3.4.5"
+  },
+  {
+   "author": "gh:b-etz",
+   "by_kind": {
+    "cap": 3,
+    "nmos": 8,
+    "pmos": 4,
+    "res": 4
+   },
+   "closure": [
+    {
+     "git_blob_sha1": "0030218f255dd0af3f5d454082012c2a788aef89",
+     "path": "xschem/bias_gen.sch",
+     "sha256": "8a02e38503d248c8b4640d362d26ec50a3f4d630bc04ca47cfd1766760aea5a3"
+    },
+    {
+     "git_blob_sha1": "9996c151ed0cad206fd8585516bdc8923afe8760",
+     "path": "xschem/bias_gen.sym",
+     "sha256": "277f59ff8e0e87a31e7648a07f267312abd06ca4ae7233db59ba09709725fd43"
+    }
+   ],
+   "closure_sha256": "0d5d3468edb5897064c75a1fc83b5966686fc2927b16aba7620796fbaa602162",
+   "flags": [],
+   "flat_hier": "flat",
+   "git_blob_sha1": "0030218f255dd0af3f5d454082012c2a788aef89",
+   "has_own_sym": true,
+   "hier": false,
+   "hier_depth": 0,
+   "id": "c_5c3cd8621e6b",
+   "is_top": false,
+   "iso_P0": false,
+   "iso_class": "5ec37dd04137d7267a4830a355e1d7fc88b2a25162e4002773744e28c19c85ef",
+   "iso_class_size": 1,
+   "license": [
+    "Apache-2.0"
+   ],
+   "license_files": [
+    "LICENSE"
+   ],
+   "mvp_stratum": "sky130/M",
+   "n_dev_flat": 19,
+   "n_ideal": 0,
+   "n_meter": 0,
+   "n_mos_flat": 12,
+   "n_ports": 4,
+   "n_probe_annot": 0,
+   "n_sub_inst_flat": 0,
+   "n_top_ports": 4,
+   "netlist": {
+    "lvs_bytes": 1512,
+    "lvs_sha256": "06d50e7927f89163ef4b382a3900bac8a03c608cbf2237b1154d2cb8321293fb",
+    "n_device_lines": 19,
+    "n_lines_physical": 39,
+    "n_meter": 0,
+    "n_subckt_defs": 0,
+    "pdk_alias": null,
+    "pdk_dir": "sky130A",
+    "sim_bytes": 3856,
+    "sim_sha256": "e2669c41a9ae30ef71d880582c673b7b6bee0008c73342deb21cc72d3421265e"
+   },
+   "origin": "stage1_candidate",
+   "path": "xschem/bias_gen.sch",
+   "pdk": "sky130",
+   "prim_multiset": {
+    "sky130:cap_mim_m3_1": 3,
+    "sky130:nfet_g5v0d10v5": 8,
+    "sky130:pfet_g5v0d10v5": 4,
+    "sky130:res_xhigh_po_0p35": 4
+   },
+   "project": "efabless/sky130_be_ip__lsxo",
+   "repo": "efabless/sky130_be_ip__lsxo",
+   "repo_first_commit": "2024-03-07T18:26:39Z",
+   "repo_pinned_date": "2024-11-14T08:23:14Z",
+   "sha": "6b9be31eb51f971fe9f02dee3f2b15589cb1b259",
+   "sha256_sch": "8a02e38503d248c8b4640d362d26ec50a3f4d630bc04ca47cfd1766760aea5a3",
+   "source": "efabless_ip",
+   "stage1": {
+    "hier": false,
+    "mvp_stratum": "sky130/M",
+    "n_prim_flat": 19,
+    "tier": "M"
+   },
+   "stage1_fields": "full",
+   "stratum": "sky130/M/flat",
+   "tier": "M",
+   "xschem_version": "3.4.5"
+  },
+  {
+   "author": "proj:IHP-GmbH/TO_Sep2025/UWBPulseGenerator",
+   "by_kind": {
+    "nmos": 5,
+    "pmos": 3
+   },
+   "closure": [
+    {
+     "git_blob_sha1": "be165f7cb11a9c9cf4bb4310999b70b9a51536dc",
+     "path": "UWBPulseGenerator/design_data/xschem/phaseDetector.sch",
+     "sha256": "ab09d3dc90422e7a9562e6c75b64185dca340dd62470eb45e2116e674ee18247"
+    },
+    {
+     "git_blob_sha1": "4a116ac9aac6c6883a3b38caefe15fe010cfbe29",
+     "path": "UWBPulseGenerator/design_data/xschem/phaseDetector.sym",
+     "sha256": "d7c89a546b5403dce87eea896718399964510925eaeb4268297c10a1de627106"
+    }
+   ],
+   "closure_sha256": "ae4e8ded351d59545c1deed6c0bb98958d4b6342ef1c2a20c17ae393bd143280",
+   "flags": [],
+   "flat_hier": "flat",
+   "git_blob_sha1": "be165f7cb11a9c9cf4bb4310999b70b9a51536dc",
+   "has_own_sym": true,
+   "hier": false,
+   "hier_depth": 0,
+   "id": "c_8b2fecdf01f6",
+   "is_top": false,
+   "iso_P0": false,
+   "iso_class": "3234a40085bf0a212d23a186ebec69045dcbb2847a86931a58fe827919769724",
+   "iso_class_size": 1,
+   "license": [
+    "Apache-2.0"
+   ],
+   "license_files": [
+    "LICENSE"
+   ],
+   "mvp_stratum": "sg13g2/S",
+   "n_dev_flat": 8,
+   "n_ideal": 0,
+   "n_meter": 0,
+   "n_mos_flat": 8,
+   "n_ports": 5,
+   "n_probe_annot": 0,
+   "n_sub_inst_flat": 0,
+   "n_top_ports": 5,
+   "netlist": {
+    "lvs_bytes": 674,
+    "lvs_sha256": "90cbf9641dee10e530fdac5443fa8141f8f1e5ab995b847bf5f102209272b9fe",
+    "n_device_lines": 8,
+    "n_lines_physical": 17,
+    "n_meter": 0,
+    "n_subckt_defs": 0,
+    "pdk_alias": null,
+    "pdk_dir": "ihp-sg13g2",
+    "sim_bytes": 815,
+    "sim_sha256": "64fa9d79f73d121c7d0636c0125ecd45b09ae65ae721016903aac01aca23d702"
+   },
+   "origin": "stage1_candidate",
+   "path": "UWBPulseGenerator/design_data/xschem/phaseDetector.sch",
+   "pdk": "sg13g2",
+   "prim_multiset": {
+    "sg13g2:sg13_lv_rf_nmos": 5,
+    "sg13g2:sg13_lv_rf_pmos": 3
+   },
+   "project": "IHP-GmbH/TO_Sep2025/UWBPulseGenerator",
+   "repo": "IHP-GmbH/TO_Sep2025",
+   "repo_first_commit": "2025-08-12T11:43:32Z",
+   "repo_pinned_date": "2026-10-13T12:32:55Z",
+   "sha": "113f1ab0426024b343a74071b34aee6d12de2b3e",
+   "sha256_sch": "ab09d3dc90422e7a9562e6c75b64185dca340dd62470eb45e2116e674ee18247",
+   "source": "ihp_tapeout",
+   "stage1": {
+    "hier": false,
+    "mvp_stratum": "sg13g2/S",
+    "n_prim_flat": 8,
+    "tier": "S"
+   },
+   "stage1_fields": "full",
+   "stratum": "sg13g2/S/flat",
+   "tier": "S",
+   "xschem_version": "3.4.8RC"
+  },
+  {
+   "author": "ip:iic",
+   "by_kind": {
+    "nmos": 14,
+    "pmos": 14
+   },
+   "closure": [
+    {
+     "git_blob_sha1": "a46db71b00d0df9406643d188afe011b42a854d7",
+     "path": "archive/xschem/adc_cm_clkgen/analog/adc_cm_clkgen.sch",
+     "sha256": "9cc7155469dc8a11877212d24037cddf6a8384b8e4ba469f35b8dd9f04cfca1e"
+    },
+    {
+     "git_blob_sha1": "d1c3be824ec36e4fb2c070888b4d5cd0aec703a4",
+     "path": "archive/xschem/adc_cm_clkgen/analog/adc_cm_clkgen.sym",
+     "sha256": "31d2e54943bd481dda20bc787d7118381632830e955fb8696da26eb879851a8a"
+    }
+   ],
+   "closure_sha256": "88a82a9f85d33b69d821ea87f4c1ca264246bc873bd9f1529c6e58a55ecf38d9",
+   "flags": [],
+   "flat_hier": "flat",
+   "git_blob_sha1": "a46db71b00d0df9406643d188afe011b42a854d7",
+   "has_own_sym": true,
+   "hier": false,
+   "hier_depth": 0,
+   "id": "c_d8917acf9e74",
+   "is_top": false,
+   "iso_P0": false,
+   "iso_class": "b0737f3b5f843a453f5ed1f551e3b531005db16ccbbafadf6536bd36d92b667a",
+   "iso_class_size": 1,
+   "license": [
+    "Apache-2.0"
+   ],
+   "license_files": [
+    "LICENSE"
+   ],
+   "mvp_stratum": "sky130/L",
+   "n_dev_flat": 28,
+   "n_ideal": 0,
+   "n_meter": 0,
+   "n_mos_flat": 28,
+   "n_ports": 7,
+   "n_probe_annot": 0,
+   "n_sub_inst_flat": 0,
+   "n_top_ports": 7,
+   "netlist": {
+    "lvs_bytes": 2221,
+    "lvs_sha256": "99c454c2c505fc5a57c8f0d3d5ab81a348bb695511f247d66b5a72d65b8716f5",
+    "n_device_lines": 28,
+    "n_lines_physical": 67,
+    "n_meter": 0,
+    "n_subckt_defs": 0,
+    "pdk_alias": null,
+    "pdk_dir": "sky130A",
+    "sim_bytes": 7684,
+    "sim_sha256": "ce61e81999b18de9462828532bd02dc62199f37b238e123f4596f32b7327150c"
+   },
+   "origin": "stage1_candidate",
+   "path": "archive/xschem/adc_cm_clkgen/analog/adc_cm_clkgen.sch",
+   "pdk": "sky130",
+   "prim_multiset": {
+    "sky130:nfet_01v8": 14,
+    "sky130:pfet_01v8": 14
+   },
+   "project": "efabless/sky130_iic_ip__sar_adc1",
+   "repo": "efabless/sky130_iic_ip__sar_adc1",
+   "repo_first_commit": "2022-07-21T11:28:36Z",
+   "repo_pinned_date": "2024-01-23T16:05:05Z",
+   "sha": "240e9f26b03df74b0b5336d45b992717ead8cb15",
+   "sha256_sch": "9cc7155469dc8a11877212d24037cddf6a8384b8e4ba469f35b8dd9f04cfca1e",
+   "source": "efabless_ip",
+   "stage1": {
+    "hier": false,
+    "mvp_stratum": "sky130/L",
+    "n_prim_flat": 28,
+    "tier": "L"
+   },
+   "stage1_fields": "full",
+   "stratum": "sky130/L/flat",
+   "tier": "L",
+   "xschem_version": "3.0.0"
+  },
+  {
+   "author": "proj:IHP-GmbH/TO_Sep2025/FLDO",
+   "by_kind": {
+    "nmos": 4,
+    "pmos": 4
+   },
+   "closure": [
+    {
+     "git_blob_sha1": "00f16438c7b3c8b4437529df749e0be651995932",
+     "path": "FLDO/design_data/xschem/shifter.sch",
+     "sha256": "64c925061818b5942223f827852aa4bf1de2109ff0b0fd892f23fbece856066e"
+    },
+    {
+     "git_blob_sha1": "d1b60081ebb4c722bd22cd7a35acb4a1fabe0855",
+     "path": "FLDO/design_data/xschem/shifter.sym",
+     "sha256": "cb7911a4d609d40fbcd566c246e0ed23a90843424d743099c2d83b6d742dc08c"
+    }
+   ],
+   "closure_sha256": "dc71f0ae9283c7b5cbc6c75d84db672a63690379a616da4df5609e7629715d7b",
+   "flags": [],
+   "flat_hier": "flat",
+   "git_blob_sha1": "00f16438c7b3c8b4437529df749e0be651995932",
+   "has_own_sym": true,
+   "hier": false,
+   "hier_depth": 0,
+   "id": "c_e7aa511ec263",
+   "is_top": false,
+   "iso_P0": false,
+   "iso_class": "01003b23d9201de875a9ecd0bced68742ddbbd20733aa4daab8ca0cf511f84a2",
+   "iso_class_size": 1,
+   "license": [
+    "Apache-2.0"
+   ],
+   "license_files": [
+    "LICENSE"
+   ],
+   "mvp_stratum": "sg13g2/S",
+   "n_dev_flat": 8,
+   "n_ideal": 0,
+   "n_meter": 0,
+   "n_mos_flat": 8,
+   "n_ports": 5,
+   "n_probe_annot": 0,
+   "n_sub_inst_flat": 0,
+   "n_top_ports": 5,
+   "netlist": {
+    "lvs_bytes": 732,
+    "lvs_sha256": "85358fb0957a12a6b5e7a302f99b32f88710b9bd8ee5b5fc6fdfd313e71040b8",
+    "n_device_lines": 8,
+    "n_lines_physical": 17,
+    "n_meter": 0,
+    "n_subckt_defs": 0,
+    "pdk_alias": null,
+    "pdk_dir": "ihp-sg13g2",
+    "sim_bytes": 754,
+    "sim_sha256": "9f65a134342d412303bd1fbaee9f4c68ec2a7f37eee9f80127e0c6a7eed01670"
+   },
+   "origin": "stage1_candidate",
+   "path": "FLDO/design_data/xschem/shifter.sch",
+   "pdk": "sg13g2",
+   "prim_multiset": {
+    "sg13g2:sg13_hv_nmos": 3,
+    "sg13g2:sg13_hv_pmos": 3,
+    "sg13g2:sg13_lv_nmos": 1,
+    "sg13g2:sg13_lv_pmos": 1
+   },
+   "project": "IHP-GmbH/TO_Sep2025/FLDO",
+   "repo": "IHP-GmbH/TO_Sep2025",
+   "repo_first_commit": "2025-08-12T11:43:32Z",
+   "repo_pinned_date": "2026-10-13T12:32:55Z",
+   "sha": "113f1ab0426024b343a74071b34aee6d12de2b3e",
+   "sha256_sch": "64c925061818b5942223f827852aa4bf1de2109ff0b0fd892f23fbece856066e",
+   "source": "ihp_tapeout",
+   "stage1": {
+    "hier": false,
+    "mvp_stratum": "sg13g2/S",
+    "n_prim_flat": 8,
+    "tier": "S"
+   },
+   "stage1_fields": "full",
+   "stratum": "sg13g2/S/flat",
+   "tier": "S",
+   "xschem_version": "3.4.7"
+  },
+  {
+   "author": "proj:IHP-GmbH/TO_July2025/mWATTBAT",
+   "by_kind": {
+    "nmos": 18,
+    "pmos": 16,
+    "res": 1
+   },
+   "closure": [
+    {
+     "git_blob_sha1": "4f06d0011791943fea6634fff4bf057025b57fd6",
+     "path": "mWATTBAT/design_data/lvs/IFAMP_LVS.sch",
+     "sha256": "d82221c6ed92ad9bc2643b1e5da34db04018f5a02a0615b83bdab7cbef473ba9"
+    },
+    {
+     "git_blob_sha1": "2a950afd346f59d01f2423cf3faaa2f776f03e5a",
+     "path": "mWATTBAT/design_data/lvs/IFAMP_LVS.sym",
+     "sha256": "bb2078339dc83e1a0a461a96e535ce949286bdb449c4ba4ccf54d472bfc5dcb5"
+    }
+   ],
+   "closure_sha256": "03f36c63cc9dd68b504b6bb75587f03f419391f229af6bab99d83662acad1a2b",
+   "flags": [],
+   "flat_hier": "flat",
+   "git_blob_sha1": "4f06d0011791943fea6634fff4bf057025b57fd6",
+   "has_own_sym": true,
+   "hier": false,
+   "hier_depth": 0,
+   "id": "c_50220e623076",
+   "is_top": false,
+   "iso_P0": false,
+   "iso_class": "54de6050889c9ac98b354f284b8651919b1bda66eafbdb5e0dfaf85e42cea2d6",
+   "iso_class_size": 1,
+   "license": [
+    "Apache-2.0"
+   ],
+   "license_files": [
+    "LICENSE"
+   ],
+   "mvp_stratum": "sg13g2/L",
+   "n_dev_flat": 35,
+   "n_ideal": 0,
+   "n_meter": 0,
+   "n_mos_flat": 34,
+   "n_ports": 5,
+   "n_probe_annot": 0,
+   "n_sub_inst_flat": 0,
+   "n_top_ports": 5,
+   "netlist": {
+    "lvs_bytes": 2504,
+    "lvs_sha256": "8aad8118b4cbc133d2ea21acfb83e13888e7f491b45d9b13977a91ddede9f434",
+    "n_device_lines": 35,
+    "n_lines_physical": 44,
+    "n_meter": 0,
+    "n_subckt_defs": 0,
+    "pdk_alias": null,
+    "pdk_dir": "ihp-sg13g2",
+    "sim_bytes": 2398,
+    "sim_sha256": "efcee445b2ef0cf68b758dfee150fee4d3590d6b84022cdabc2e35dfda4675fb"
+   },
+   "origin": "stage1_candidate",
+   "path": "mWATTBAT/design_data/lvs/IFAMP_LVS.sch",
+   "pdk": "sg13g2",
+   "prim_multiset": {
+    "sg13g2:rppd": 1,
+    "sg13g2:sg13_hv_nmos": 2,
+    "sg13g2:sg13_hv_pmos": 2,
+    "sg13g2:sg13_lv_nmos": 16,
+    "sg13g2:sg13_lv_pmos": 14
+   },
+   "project": "IHP-GmbH/TO_July2025/mWATTBAT",
+   "repo": "IHP-GmbH/TO_July2025",
+   "repo_first_commit": "2025-07-09T07:27:47Z",
+   "repo_pinned_date": "2026-04-27T08:16:18Z",
+   "sha": "b71d2682daecf6e06c23972a4dca91696153e7f0",
+   "sha256_sch": "d82221c6ed92ad9bc2643b1e5da34db04018f5a02a0615b83bdab7cbef473ba9",
+   "source": "ihp_tapeout",
+   "stage1": {
+    "hier": false,
+    "mvp_stratum": "sg13g2/L",
+    "n_prim_flat": 35,
+    "tier": "L"
+   },
+   "stage1_fields": "full",
+   "stratum": "sg13g2/L/flat",
+   "tier": "L",
+   "xschem_version": "3.4.7"
+  },
+  {
+   "author": "proj:IHP-GmbH/TO_July2025/30_MHz_Fractional_N_PLL",
+   "by_kind": {
+    "nmos": 6,
+    "res": 2
+   },
+   "closure": [
+    {
+     "git_blob_sha1": "a208fff83b9ae5df8685009eb50a6aec03607709",
+     "path": "30_MHz_Fractional_N_PLL/design_data/xschem/LOOP_FILTER.sch",
+     "sha256": "cfbc87dfbf5c29c97aed9204cae60417f4fd86f69762ab46ae27d53713cbef4e"
+    },
+    {
+     "git_blob_sha1": "fb4a8d74324c89d45c465f1c4744fd88010c25ad",
+     "path": "30_MHz_Fractional_N_PLL/design_data/xschem/LOOP_FILTER.sym",
+     "sha256": "b60e705db4ecaa191172adee7a5244348726560f17ff640a7cd554fdbeae6fe3"
+    }
+   ],
+   "closure_sha256": "c21e59ed49822e303ca9288f8196d675a8612a2b32100dcc55c05656e008382d",
+   "flags": [],
+   "flat_hier": "flat",
+   "git_blob_sha1": "a208fff83b9ae5df8685009eb50a6aec03607709",
+   "has_own_sym": true,
+   "hier": false,
+   "hier_depth": 0,
+   "id": "c_0887685ece54",
+   "is_top": false,
+   "iso_P0": false,
+   "iso_class": "7b4a9ddc10159908391bac775daa4d607deb40a475b7b742df712a83186d3e55",
+   "iso_class_size": 1,
+   "license": [
+    "Apache-2.0"
+   ],
+   "license_files": [
+    "LICENSE"
+   ],
+   "mvp_stratum": "sg13g2/S",
+   "n_dev_flat": 8,
+   "n_ideal": 0,
+   "n_meter": 0,
+   "n_mos_flat": 6,
+   "n_ports": 3,
+   "n_probe_annot": 0,
+   "n_sub_inst_flat": 0,
+   "n_top_ports": 3,
+   "netlist": {
+    "lvs_bytes": 923,
+    "lvs_sha256": "a75c3cc12601871b8bdfd43e24318d5ae14728a263a80458e695d7f5f52aaa57",
+    "n_device_lines": 8,
+    "n_lines_physical": 15,
+    "n_meter": 0,
+    "n_subckt_defs": 0,
+    "pdk_alias": null,
+    "pdk_dir": "ihp-sg13g2",
+    "sim_bytes": 669,
+    "sim_sha256": "e8f00d03c5713f811832264c94e984a999fda61b7bdd794376ba0a179f944e81"
+   },
+   "origin": "stage1_candidate",
+   "path": "30_MHz_Fractional_N_PLL/design_data/xschem/LOOP_FILTER.sch",
+   "pdk": "sg13g2",
+   "prim_multiset": {
+    "sg13g2:rhigh": 2,
+    "sg13g2:sg13_lv_nmos": 6
+   },
+   "project": "IHP-GmbH/TO_July2025/30_MHz_Fractional_N_PLL",
+   "repo": "IHP-GmbH/TO_July2025",
+   "repo_first_commit": "2025-07-09T07:27:47Z",
+   "repo_pinned_date": "2026-04-27T08:16:18Z",
+   "sha": "b71d2682daecf6e06c23972a4dca91696153e7f0",
+   "sha256_sch": "cfbc87dfbf5c29c97aed9204cae60417f4fd86f69762ab46ae27d53713cbef4e",
+   "source": "ihp_tapeout",
+   "stage1": {
+    "hier": false,
+    "mvp_stratum": "sg13g2/S",
+    "n_prim_flat": 8,
+    "tier": "S"
+   },
+   "stage1_fields": "full",
+   "stratum": "sg13g2/S/flat",
+   "tier": "S",
+   "xschem_version": "3.4.7"
+  },
+  {
+   "author": "gh:0w5",
+   "by_kind": {
+    "nmos": 11,
+    "pmos": 11,
+    "res": 3
+   },
+   "closure": [
+    {
+     "git_blob_sha1": "94298b5e262cabf5bac9d417ea1a5f62689c1895",
+     "path": "design/schematic/LVSHFTL2H_v1.sch",
+     "sha256": "c4607d6a0dd3ea5407d353a3a4f0615aebc27da8a3c02516af5ef2055adac482"
+    },
+    {
+     "git_blob_sha1": "90388b057bee1c5d8a59554b7ea0f4e9eeb4bb4e",
+     "path": "design/schematic/LVSHFTL2H_v1.sym",
+     "sha256": "f700771bc68d476ed7f7bb54fb9394d167b7ae17261a9e6f5454c62f34844a8e"
+    }
+   ],
+   "closure_sha256": "989b99e3442f5434914dc5674d5cc0c3a5fcbbfae6433ce33a0810fd637f532c",
+   "flags": [],
+   "flat_hier": "flat",
+   "git_blob_sha1": "94298b5e262cabf5bac9d417ea1a5f62689c1895",
+   "has_own_sym": true,
+   "hier": false,
+   "hier_depth": 0,
+   "id": "c_e45e3b18409b",
+   "is_top": false,
+   "iso_P0": false,
+   "iso_class": "f7e53a6b0841ad208bac85b17a47150da937a27566a539207c457f69175c0966",
+   "iso_class_size": 1,
+   "license": [
+    "Apache-2.0"
+   ],
+   "license_files": [
+    "LICENSE"
+   ],
+   "mvp_stratum": "sky130/M",
+   "n_dev_flat": 25,
+   "n_ideal": 0,
+   "n_meter": 0,
+   "n_mos_flat": 22,
+   "n_ports": 5,
+   "n_probe_annot": 0,
+   "n_sub_inst_flat": 0,
+   "n_top_ports": 5,
+   "netlist": {
+    "lvs_bytes": 1997,
+    "lvs_sha256": "a96d03cad123c5a4f99ea5b75353a0b0f3696d4400a0f84b7d708fc5b8bf830e",
+    "n_device_lines": 25,
+    "n_lines_physical": 56,
+    "n_meter": 0,
+    "n_subckt_defs": 0,
+    "pdk_alias": null,
+    "pdk_dir": "sky130A",
+    "sim_bytes": 6328,
+    "sim_sha256": "d25a0e1c159caef260d11416fcb7f93ccb67a3a22862c20244e689ba36c9cc14"
+   },
+   "origin": "stage1_candidate",
+   "path": "design/schematic/LVSHFTL2H_v1.sch",
+   "pdk": "sky130",
+   "prim_multiset": {
+    "sky130:nfet3_01v8_lvt": 2,
+    "sky130:nfet3_g5v0d10v5": 9,
+    "sky130:pfet_01v8_lvt": 2,
+    "sky130:pfet_g5v0d10v5": 9,
+    "sky130:res_xhigh_po_0p35": 3
+   },
+   "project": "0w5/tt_sky26a_analog_prj",
+   "repo": "0w5/tt_sky26a_analog_prj",
+   "repo_first_commit": "2026-04-16T00:23:44Z",
+   "repo_pinned_date": "2026-06-10T17:23:03Z",
+   "sha": "9df21a1eaa2b8f026124a4b5d497e552b142d68a",
+   "sha256_sch": "c4607d6a0dd3ea5407d353a3a4f0615aebc27da8a3c02516af5ef2055adac482",
+   "source": "tinytapeout",
+   "stage1": {
+    "hier": false,
+    "mvp_stratum": "sky130/M",
+    "n_prim_flat": 25,
+    "tier": "M"
+   },
+   "stage1_fields": "full",
+   "stratum": "sky130/M/flat",
+   "tier": "M",
+   "xschem_version": "3.4.5"
+  },
+  {
+   "author": "gh:christoph-weiser",
+   "by_kind": {
+    "nmos": 6,
+    "pmos": 4,
+    "pnp": 1,
+    "res": 1
+   },
+   "closure": [
+    {
+     "git_blob_sha1": "ef705c855c305ee6fc34a1a2ea6b20151889eb5e",
+     "path": "xschem/bias/bias_base_n.sch",
+     "sha256": "bffe91afc0ff19a54b9ec4b41889a897461672c939437d9b0ed35654392529aa"
+    },
+    {
+     "git_blob_sha1": "22391482b04b4b7d7583b7e0232d66a56de732db",
+     "path": "xschem/bias/bias_base_n.sym",
+     "sha256": "dfbaed5d80a4b73f38ed42f8ff4e009f4e7988f3507cbcee5fcd285eface33a8"
+    },
+    {
+     "git_blob_sha1": "eb514018e555bc77d5303706fead444c18721a1b",
+     "path": "xschem/xschem/symbols/devices/ammeter.sym",
+     "sha256": "3b23fb457faef87acdcbb7d7bec7646651c58734533c00fcfa28491d8918265c"
+    },
+    {
+     "git_blob_sha1": "19f8eae3d3d6e78a6d44706af2b05b828874a25b",
+     "path": "xschem/xschem/symbols/devices/iopin.sym",
+     "sha256": "845cfd49aa538909847752d1c3eab25ff6b2b79e4565205562f9fd9ab7b31429"
+    },
+    {
+     "git_blob_sha1": "dd9788a5c8b19eedb2fcf89267e1fd817b1092d5",
+     "path": "xschem/xschem/symbols/devices/lab_wire.sym",
+     "sha256": "540c0bae553673279e54874c752ec0b272389df61697db737ead0d47f254ef5b"
+    },
+    {
+     "git_blob_sha1": "007e5db0fc2be6d2628ce8c92a105ed8c7e26304",
+     "path": "xschem/xschem/symbols/devices/res.sym",
+     "sha256": "24d83329999266c660dc19c66a757432b8ab0adf48433ff41b596efbb58b0383"
+    }
+   ],
+   "closure_sha256": "2310c2e9f5af5fdc148f5c3e3568d74e6ef8226acd3b73aad5ba378a63d24dd7",
+   "flags": [],
+   "flat_hier": "flat",
+   "git_blob_sha1": "ef705c855c305ee6fc34a1a2ea6b20151889eb5e",
+   "has_own_sym": true,
+   "hier": false,
+   "hier_depth": 0,
+   "id": "c_cc7266493528",
+   "is_top": true,
+   "iso_P0": false,
+   "iso_class": "e626d1f43130608a1e939029f982f9f75c6ae066d68e80a69591adff76b35560",
+   "iso_class_size": 1,
+   "license": [
+    "Apache-2.0"
+   ],
+   "license_files": [
+    "LICENSE"
+   ],
+   "mvp_stratum": "sky130/M",
+   "n_dev_flat": 12,
+   "n_ideal": 1,
+   "n_meter": 0,
+   "n_mos_flat": 10,
+   "n_ports": 4,
+   "n_probe_annot": 2,
+   "n_sub_inst_flat": 0,
+   "n_top_ports": 4,
+   "netlist": {
+    "lvs_bytes": 1038,
+    "lvs_sha256": "636c0b97d88fb3925fe5b4a73160af8540066f806be1a5b37d3dbfae141a0e05",
+    "n_device_lines": 14,
+    "n_lines_physical": 34,
+    "n_meter": 2,
+    "n_subckt_defs": 0,
+    "pdk_alias": null,
+    "pdk_dir": "sky130A",
+    "sim_bytes": 2992,
+    "sim_sha256": "9c8a2bdc208000d052734fd8e724503243fb21f66321f0602673e6921ef97907"
+   },
+   "origin": "stage1_candidate",
+   "path": "xschem/bias/bias_base_n.sch",
+   "pdk": "sky130",
+   "prim_multiset": {
+    "generic:res": 1,
+    "sky130:nfet_01v8_lvt": 6,
+    "sky130:pfet_01v8_lvt": 4,
+    "sky130:pnp_05v5": 1
+   },
+   "project": "efabless/sky130_cw_ip",
+   "repo": "efabless/sky130_cw_ip",
+   "repo_first_commit": "2022-07-22T19:28:05Z",
+   "repo_pinned_date": "2024-11-13T08:23:34Z",
+   "sha": "9f21b1c5f3ec63a3006bba63fbe757b25f3bd55b",
+   "sha256_sch": "bffe91afc0ff19a54b9ec4b41889a897461672c939437d9b0ed35654392529aa",
+   "source": "efabless_ip",
+   "stage1": {
+    "hier": false,
+    "mvp_stratum": "sky130/M",
+    "n_prim_flat": 12,
+    "tier": "M"
+   },
+   "stage1_fields": "full",
+   "stratum": "sky130/M/flat",
+   "tier": "M",
+   "xschem_version": "2.9.9"
+  },
+  {
+   "author": "gh:lohanatapattu",
+   "by_kind": {
+    "nmos": 6,
+    "pmos": 5
+   },
+   "closure": [
+    {
+     "git_blob_sha1": "46b13b7d34f2bc4f87e5c24f547ae0f43081acde",
+     "path": "src/Opamp_Design/src/Beta_Multiplier.sch",
+     "sha256": "287344c6eaf2bfde16b4b6971e7f477f4f93b9d0587e37054984d762258085e1"
+    },
+    {
+     "git_blob_sha1": "55c7a9f5d29a1a706c287856d3ac10a35e74264a",
+     "path": "src/Opamp_Design/src/Beta_Multiplier.sym",
+     "sha256": "2b72e083fccd4d3544dc4fbe9347ff768c6bf6732b18c0a57c978e3540ce5529"
+    }
+   ],
+   "closure_sha256": "2cc2a1e12e04882d53b166a2f10eb4232ec4a09318913005472cf2cd77f8f171",
+   "flags": [],
+   "flat_hier": "flat",
+   "git_blob_sha1": "46b13b7d34f2bc4f87e5c24f547ae0f43081acde",
+   "has_own_sym": true,
+   "hier": false,
+   "hier_depth": 0,
+   "id": "c_ff3a2db3774a",
+   "is_top": false,
+   "iso_P0": false,
+   "iso_class": "3401045c189a61e4ece19288c58d59f127f005f787feac7e5359e202dca2393a",
+   "iso_class_size": 1,
+   "license": [
+    "Apache-2.0"
+   ],
+   "license_files": [
+    "LICENSE"
+   ],
+   "mvp_stratum": "sky130/M",
+   "n_dev_flat": 11,
+   "n_ideal": 0,
+   "n_meter": 0,
+   "n_mos_flat": 11,
+   "n_ports": 5,
+   "n_probe_annot": 11,
+   "n_sub_inst_flat": 0,
+   "n_top_ports": 5,
+   "netlist": {
+    "lvs_bytes": 999,
+    "lvs_sha256": "138ffc60dfe2541abf39c39c16951095698a3bb00e55344ad5656f5d3209ad40",
+    "n_device_lines": 11,
+    "n_lines_physical": 31,
+    "n_meter": 0,
+    "n_subckt_defs": 0,
+    "pdk_alias": null,
+    "pdk_dir": "sky130A",
+    "sim_bytes": 3152,
+    "sim_sha256": "8ce2c8bf56801deeab9d95028179c5cf1d5e9098d7a290cceb1aaee6abb78376"
+   },
+   "origin": "stage1_candidate",
+   "path": "src/Opamp_Design/src/Beta_Multiplier.sch",
+   "pdk": "sky130",
+   "prim_multiset": {
+    "sky130:nfet_01v8_lvt": 6,
+    "sky130:pfet_01v8_lvt": 5
+   },
+   "project": "LohanAtapattu/ttsky25_EpitaXC",
+   "repo": "LohanAtapattu/ttsky25_EpitaXC",
+   "repo_first_commit": "2025-08-10T04:23:24Z",
+   "repo_pinned_date": "2026-04-28T08:38:50Z",
+   "sha": "a22f7ebd768ed8ef718d9744d701f77ce352fa20",
+   "sha256_sch": "287344c6eaf2bfde16b4b6971e7f477f4f93b9d0587e37054984d762258085e1",
+   "source": "tinytapeout",
+   "stage1": {
+    "hier": false,
+    "mvp_stratum": "sky130/M",
+    "n_prim_flat": 11,
+    "tier": "M"
+   },
+   "stage1_fields": "full",
+   "stratum": "sky130/M/flat",
+   "tier": "M",
+   "xschem_version": "3.4.6"
+  },
+  {
+   "author": "gh:adankvitschal",
+   "by_kind": {
+    "cap": 1,
+    "nmos": 7,
+    "pmos": 3
+   },
+   "closure": [
+    {
+     "git_blob_sha1": "229f22a96cb65cf284f54b3653337533ff7916d7",
+     "path": "xschem/output_amp.sch",
+     "sha256": "1f2f3d0e800c018d994f641b4062c89e5f15f0523945a0c4624af6088d846577"
+    },
+    {
+     "git_blob_sha1": "f020c45672672a3855e2f7c7748a4c07f0a0e778",
+     "path": "xschem/output_amp.sym",
+     "sha256": "11a68a6aba4257fcc3cb455949b82e55af7c7819f4bb20d949dd03b7cc05e9a9"
+    }
+   ],
+   "closure_sha256": "411b7504fabde1f346ba6a1081946ef905f5bd80216e76fcdd69c30a388d0e93",
+   "flags": [],
+   "flat_hier": "flat",
+   "git_blob_sha1": "229f22a96cb65cf284f54b3653337533ff7916d7",
+   "has_own_sym": true,
+   "hier": false,
+   "hier_depth": 0,
+   "id": "c_e35c26f8f9bb",
+   "is_top": false,
+   "iso_P0": false,
+   "iso_class": "b46e4f9662df1856cc420d7f2de3095c51939b3a5d720ef79da313b378542606",
+   "iso_class_size": 1,
+   "license": [
+    "Apache-2.0"
+   ],
+   "license_files": [
+    "LICENSE"
+   ],
+   "mvp_stratum": "sky130/M",
+   "n_dev_flat": 11,
+   "n_ideal": 0,
+   "n_meter": 5,
+   "n_mos_flat": 10,
+   "n_ports": 6,
+   "n_probe_annot": 0,
+   "n_sub_inst_flat": 0,
+   "n_top_ports": 6,
+   "netlist": {
+    "lvs_bytes": 1093,
+    "lvs_sha256": "f961e0c43554be369c90b38c4b3e27f43050c7246ad17a2046f5dcc2a7afc66d",
+    "n_device_lines": 16,
+    "n_lines_physical": 41,
+    "n_meter": 5,
+    "n_subckt_defs": 0,
+    "pdk_alias": null,
+    "pdk_dir": "sky130A",
+    "sim_bytes": 3057,
+    "sim_sha256": "8f019676e013f5319bf3bda6caccd7deb212395a34c53488a5d9261c34a59db7"
+   },
+   "origin": "stage1_candidate",
+   "path": "xschem/output_amp.sch",
+   "pdk": "sky130",
+   "prim_multiset": {
+    "sky130:cap_mim_m3_1": 1,
+    "sky130:nfet_01v8": 5,
+    "sky130:nfet_05v0_nvt": 2,
+    "sky130:pfet_01v8": 3
+   },
+   "project": "efabless/sky130_ak_ip__cmos_vref",
+   "repo": "efabless/sky130_ak_ip__cmos_vref",
+   "repo_first_commit": "2024-03-08T16:13:52Z",
+   "repo_pinned_date": "2024-11-13T08:18:25Z",
+   "sha": "608fff98e6b847addc9cbf7112ba9284df85ea4a",
+   "sha256_sch": "1f2f3d0e800c018d994f641b4062c89e5f15f0523945a0c4624af6088d846577",
+   "source": "efabless_ip",
+   "stage1": {
+    "hier": false,
+    "mvp_stratum": "sky130/M",
+    "n_prim_flat": 11,
+    "tier": "M"
+   },
+   "stage1_fields": "full",
+   "stratum": "sky130/M/flat",
+   "tier": "M",
+   "xschem_version": "3.4.5"
+  },
+  {
+   "author": "gh:smunaut",
+   "by_kind": {
+    "nmos": 5,
+    "pmos": 7
+   },
+   "closure": [
+    {
+     "git_blob_sha1": "75af97b46dd8031871a416a042a87714d3cddbd4",
+     "path": "xschem/lv2hv.sch",
+     "sha256": "922e4ff4cb97bf8ed59f72e7681ce83921828b89390917f9b01274af3a27c094"
+    },
+    {
+     "git_blob_sha1": "bff8c168ca5ea3bc21d58fbc947ed5c232c3a40d",
+     "path": "xschem/lv2hv.sym",
+     "sha256": "91582a82b5e14f438e896bbd5e88d7f96a393c3af077e4cfab5e1feed6666c9b"
+    }
+   ],
+   "closure_sha256": "9c6785a778680a25db8a3283ac22d6bc1f331ae6a41df386a763c0268b5f59bf",
+   "flags": [],
+   "flat_hier": "flat",
+   "git_blob_sha1": "75af97b46dd8031871a416a042a87714d3cddbd4",
+   "has_own_sym": true,
+   "hier": false,
+   "hier_depth": 0,
+   "id": "c_e82e3544f13b",
+   "is_top": true,
+   "iso_P0": false,
+   "iso_class": "1caf0298f1229880d65b8a0b91a9a06af40ae60fda7c084b4281ce70038a34a9",
+   "iso_class_size": 1,
+   "license": [
+    "Apache-2.0"
+   ],
+   "license_files": [
+    "LICENSE"
+   ],
+   "mvp_stratum": "sky130/M",
+   "n_dev_flat": 12,
+   "n_ideal": 0,
+   "n_meter": 0,
+   "n_mos_flat": 12,
+   "n_ports": 6,
+   "n_probe_annot": 0,
+   "n_sub_inst_flat": 0,
+   "n_top_ports": 6,
+   "netlist": {
+    "lvs_bytes": 1094,
+    "lvs_sha256": "f8fedd6e174c61b37c953f58562a245bc4caefdbfb14888bccc7eb90f8138a83",
+    "n_device_lines": 12,
+    "n_lines_physical": 34,
+    "n_meter": 0,
+    "n_subckt_defs": 0,
+    "pdk_alias": null,
+    "pdk_dir": "sky130A",
+    "sim_bytes": 3516,
+    "sim_sha256": "6cb5582098de32f7266d8c774dde8da9842eec573c5ce83fc650fd078b95c48e"
+   },
+   "origin": "stage1_candidate",
+   "path": "xschem/lv2hv.sch",
+   "pdk": "sky130",
+   "prim_multiset": {
+    "sky130:nfet3_01v8": 1,
+    "sky130:nfet3_g5v0d10v5": 4,
+    "sky130:pfet3_01v8_hvt": 1,
+    "sky130:pfet3_g5v0d10v5": 6
+   },
+   "project": "smunaut/tt08-analog-factory-test",
+   "repo": "smunaut/tt08-analog-factory-test",
+   "repo_first_commit": "2024-08-31T10:33:11Z",
+   "repo_pinned_date": "2025-07-15T12:24:59Z",
+   "sha": "cf8fcb7fa5bbbc0f4b617d6efa3f81f0f7df9ba7",
+   "sha256_sch": "922e4ff4cb97bf8ed59f72e7681ce83921828b89390917f9b01274af3a27c094",
+   "source": "tinytapeout",
+   "stage1": {
+    "hier": false,
+    "mvp_stratum": "sky130/M",
+    "n_prim_flat": 12,
+    "tier": "M"
+   },
+   "stage1_fields": "full",
+   "stratum": "sky130/M/flat",
+   "tier": "M",
+   "xschem_version": "3.4.5"
+  },
+  {
+   "author": "gh:nurirfansyah",
+   "by_kind": {
+    "cap": 3,
+    "nmos": 6,
+    "pmos": 6
+   },
+   "closure": [
+    {
+     "git_blob_sha1": "e25365bb97fd8fd7cabda8a4b9b4cc69b56cdd23",
+     "path": "xsch/dsrt_pll/ring-oscillator_with_tg.sch",
+     "sha256": "33e5b70b81ad04b7ce40d3e249821931254a4d2415c76229ce2267fd8e1d2f37"
+    },
+    {
+     "git_blob_sha1": "7730fa2bd4a2a52437a067fb4d3db1de047d9056",
+     "path": "xsch/dsrt_pll/ring-oscillator_with_tg.sym",
+     "sha256": "4b404ff29a7ca2bd6d271f138c79d1fafcf77940937f7c7cfa62da48ed27c57d"
+    }
+   ],
+   "closure_sha256": "aeb3ca6de6c552fc336617f9b50ccec101175896bbb9f1081ec19034ac5dee13",
+   "flags": [],
+   "flat_hier": "flat",
+   "git_blob_sha1": "e25365bb97fd8fd7cabda8a4b9b4cc69b56cdd23",
+   "has_own_sym": true,
+   "hier": false,
+   "hier_depth": 0,
+   "id": "c_a9cc5633b1a8",
+   "is_top": false,
+   "iso_P0": false,
+   "iso_class": "1f64fedc73b279dd766ed8beb0632cd8b28bd04d2177ed2c39f58df46a855f43",
+   "iso_class_size": 1,
+   "license": [
+    "Apache-2.0"
+   ],
+   "license_files": [
+    "LICENSE"
+   ],
+   "mvp_stratum": "sky130/M",
+   "n_dev_flat": 15,
+   "n_ideal": 0,
+   "n_meter": 0,
+   "n_mos_flat": 12,
+   "n_ports": 5,
+   "n_probe_annot": 0,
+   "n_sub_inst_flat": 0,
+   "n_top_ports": 5,
+   "netlist": {
+    "lvs_bytes": 1303,
+    "lvs_sha256": "17ad567a62eb12264965eec5cf180603e76ebb395ee8ac19d3461b6580ca2849",
+    "n_device_lines": 15,
+    "n_lines_physical": 36,
+    "n_meter": 0,
+    "n_subckt_defs": 0,
+    "pdk_alias": null,
+    "pdk_dir": "sky130A",
+    "sim_bytes": 3650,
+    "sim_sha256": "40948b90f7e8c702def0e545909b3691309d8089ee92a17e3ad5aaaefc102153"
+   },
+   "origin": "stage1_candidate",
+   "path": "xsch/dsrt_pll/ring-oscillator_with_tg.sch",
+   "pdk": "sky130",
+   "prim_multiset": {
+    "sky130:cap_mim_m3_1": 3,
+    "sky130:nfet_01v8": 6,
+    "sky130:pfet_01v8": 6
+   },
+   "project": "nurirfansyah/tt07-analog-its_ip_alits02",
+   "repo": "nurirfansyah/tt07-analog-its_ip_alits02",
+   "repo_first_commit": "2024-05-31T21:06:38Z",
+   "repo_pinned_date": "2024-09-21T03:35:46Z",
+   "sha": "8bd6a0ede8e7925799cddaed034cbf0609feda96",
+   "sha256_sch": "33e5b70b81ad04b7ce40d3e249821931254a4d2415c76229ce2267fd8e1d2f37",
+   "source": "tinytapeout",
+   "stage1": {
+    "hier": false,
+    "mvp_stratum": "sky130/M",
+    "n_prim_flat": 15,
+    "tier": "M"
+   },
+   "stage1_fields": "full",
+   "stratum": "sky130/M/flat",
+   "tier": "M",
+   "xschem_version": "3.4.5"
+  },
+  {
+   "author": "gh:rtimothyedwards",
+   "by_kind": {
+    "nmos": 7,
+    "pmos": 6
+   },
+   "closure": [
+    {
+     "git_blob_sha1": "0fae9262bc77d1d6b7787b47e3a476595f5a5d78",
+     "path": "xschem/isolated_switch_2.sch",
+     "sha256": "216dee856829a8c48403c88d538f75c2b3c943e1dc6a9ecd68d13d5e5c256b6c"
+    },
+    {
+     "git_blob_sha1": "d6434a87749d06d4360d451bc27ccefc22a59d15",
+     "path": "xschem/isolated_switch_2.sym",
+     "sha256": "91e323e6177b778911e94a474699c1ede83a712b7b11daea4808ee976ab60100"
+    }
+   ],
+   "closure_sha256": "7aab6f24ee8f0a12afdc013321dfaa7a3629a18a8a31273c683ef2d52746cbae",
+   "flags": [],
+   "flat_hier": "flat",
+   "git_blob_sha1": "0fae9262bc77d1d6b7787b47e3a476595f5a5d78",
+   "has_own_sym": true,
+   "hier": false,
+   "hier_depth": 0,
+   "id": "c_537415bda8b3",
+   "is_top": false,
+   "iso_P0": false,
+   "iso_class": "2b448750b30bc454f6e3ff6ec92de2d3227070e38eeb76bbcd70bdbf49e63891",
+   "iso_class_size": 1,
+   "license": [
+    "Apache-2.0"
+   ],
+   "license_files": [
+    "LICENSE"
+   ],
+   "mvp_stratum": "sky130/M",
+   "n_dev_flat": 13,
+   "n_ideal": 0,
+   "n_meter": 0,
+   "n_mos_flat": 13,
+   "n_ports": 7,
+   "n_probe_annot": 0,
+   "n_sub_inst_flat": 0,
+   "n_top_ports": 7,
+   "netlist": {
+    "lvs_bytes": 1147,
+    "lvs_sha256": "c90b4c3b8b06bd7795fd5340275c381932d1c505e091ba9967a9f00762079113",
+    "n_device_lines": 13,
+    "n_lines_physical": 37,
+    "n_meter": 0,
+    "n_subckt_defs": 0,
+    "pdk_alias": null,
+    "pdk_dir": "sky130A",
+    "sim_bytes": 3702,
+    "sim_sha256": "560f73c95816ed954c6dce532ec13a880e893d15bb09c388a6b349686f7612f3"
+   },
+   "origin": "stage1_candidate",
+   "path": "xschem/isolated_switch_2.sch",
+   "pdk": "sky130",
+   "prim_multiset": {
+    "sky130:nfet_g5v0d10v5": 7,
+    "sky130:pfet_g5v0d10v5": 6
+   },
+   "project": "efabless/sky130_ef_ip__analog_switches",
+   "repo": "efabless/sky130_ef_ip__analog_switches",
+   "repo_first_commit": "2024-05-23T17:57:01Z",
+   "repo_pinned_date": "2025-02-19T07:23:24Z",
+   "sha": "c790ed2b4f0d00f21795808a87229efd9e1fbf1d",
+   "sha256_sch": "216dee856829a8c48403c88d538f75c2b3c943e1dc6a9ecd68d13d5e5c256b6c",
+   "source": "efabless_ip",
+   "stage1": {
+    "hier": false,
+    "mvp_stratum": "sky130/M",
+    "n_prim_flat": 13,
+    "tier": "M"
+   },
+   "stage1_fields": "full",
+   "stratum": "sky130/M/flat",
+   "tier": "M",
+   "xschem_version": "3.4.5"
+  },
+  {
+   "author": "gh:algofoogle",
+   "by_kind": {
+    "nmos": 4,
+    "pmos": 4
+   },
+   "closure": [
+    {
+     "git_blob_sha1": "bb2a53521264f5f69e7aeb8b126cd748e115f6c5",
+     "path": "xschem/vbiasPFET.sch",
+     "sha256": "a1a31f500843fd877dff06fd95b6396ca01f67bdd566bb5a96b4d47367beac0a"
+    },
+    {
+     "git_blob_sha1": "6fdb799e5f0900bcd2a3d50b469f8e3c3659e416",
+     "path": "xschem/vbiasPFET.sym",
+     "sha256": "960ac5b20804ebd0f5561759c2e02ddc7b336daaf5c9a4559c939cda060ed50c"
+    }
+   ],
+   "closure_sha256": "3c95083ed441ed855e1b12449fe3ae34101021f20b73032083b010b6ad401bff",
+   "flags": [],
+   "flat_hier": "flat",
+   "git_blob_sha1": "bb2a53521264f5f69e7aeb8b126cd748e115f6c5",
+   "has_own_sym": true,
+   "hier": false,
+   "hier_depth": 0,
+   "id": "c_ee1acdc509cf",
+   "is_top": true,
+   "iso_P0": false,
+   "iso_class": "a5d04d4c284d0be9f42220a99961979ce181359d9219ad461066bd32392e3b4a",
+   "iso_class_size": 1,
+   "license": [
+    "Apache-2.0"
+   ],
+   "license_files": [
+    "LICENSE"
+   ],
+   "mvp_stratum": "sky130/S",
+   "n_dev_flat": 8,
+   "n_ideal": 0,
+   "n_meter": 0,
+   "n_mos_flat": 8,
+   "n_ports": 6,
+   "n_probe_annot": 0,
+   "n_sub_inst_flat": 0,
+   "n_top_ports": 4,
+   "netlist": {
+    "lvs_bytes": 777,
+    "lvs_sha256": "5107921dca14704234c16f155da89b287fe40014027ff1383aeafee0218458c6",
+    "n_device_lines": 8,
+    "n_lines_physical": 24,
+    "n_meter": 0,
+    "n_subckt_defs": 0,
+    "pdk_alias": null,
+    "pdk_dir": "sky130A",
+    "sim_bytes": 2399,
+    "sim_sha256": "c459714f66fb8473d862ce14101e7b1d7a2dd4b15ffdd8cc35b5195e1ad1b844"
+   },
+   "origin": "stage1_candidate",
+   "path": "xschem/vbiasPFET.sch",
+   "pdk": "sky130",
+   "prim_multiset": {
+    "sky130:nfet3_g5v0d10v5": 4,
+    "sky130:pfet3_01v8": 4
+   },
+   "project": "algofoogle/ttsky25b-analog-vga-dacs",
+   "repo": "algofoogle/ttsky25b-analog-vga-dacs",
+   "repo_first_commit": "2025-09-27T04:59:55Z",
+   "repo_pinned_date": "2025-11-10T14:50:12Z",
+   "sha": "990343102136a498985bc3dfd48aa086a8ee417b",
+   "sha256_sch": "a1a31f500843fd877dff06fd95b6396ca01f67bdd566bb5a96b4d47367beac0a",
+   "source": "tinytapeout",
+   "stage1": {
+    "hier": false,
+    "mvp_stratum": "sky130/S",
+    "n_prim_flat": 8,
+    "tier": "S"
+   },
+   "stage1_fields": "full",
+   "stratum": "sky130/S/flat",
+   "tier": "S",
+   "xschem_version": "3.4.7RC"
+  },
+  {
+   "author": "gh:nurirfansyah",
+   "by_kind": {
+    "nmos": 3,
+    "pmos": 5
+   },
+   "closure": [
+    {
+     "git_blob_sha1": "288b7b58ecfe8faef14329f45618784dd1e8fd87",
+     "path": "xschem/p_ibias_mirror.sch",
+     "sha256": "974e6e1d31244117ac97dabdcd6446119e7aa58260af2d7f947db5d945c26d2a"
+    },
+    {
+     "git_blob_sha1": "e05bd1ceae0f777ca30ad362b28f18a11de8e7b6",
+     "path": "xschem/p_ibias_mirror.sym",
+     "sha256": "1fde651529762cd1a6aa56978955976064cd2db49e6acbd70b830a440541630d"
+    }
+   ],
+   "closure_sha256": "27f349c954a73814e25082ca7db1b2e54ab40a900cf5c48699a03b093ec78bdd",
+   "flags": [],
+   "flat_hier": "flat",
+   "git_blob_sha1": "288b7b58ecfe8faef14329f45618784dd1e8fd87",
+   "has_own_sym": true,
+   "hier": false,
+   "hier_depth": 0,
+   "id": "c_13a7aed82288",
+   "is_top": false,
+   "iso_P0": false,
+   "iso_class": "d4cee91519d72875187f3909dffd58ca8fb2274c36a667a17bc08905f425b901",
+   "iso_class_size": 1,
+   "license": [
+    "Apache-2.0"
+   ],
+   "license_files": [
+    "LICENSE"
+   ],
+   "mvp_stratum": "sky130/S",
+   "n_dev_flat": 8,
+   "n_ideal": 0,
+   "n_meter": 0,
+   "n_mos_flat": 8,
+   "n_ports": 5,
+   "n_probe_annot": 0,
+   "n_sub_inst_flat": 0,
+   "n_top_ports": 5,
+   "netlist": {
+    "lvs_bytes": 823,
+    "lvs_sha256": "f8c754292c9552c30bfe06cfc15d5389b0e62487dce3777ab3e801b00eeb746d",
+    "n_device_lines": 8,
+    "n_lines_physical": 25,
+    "n_meter": 0,
+    "n_subckt_defs": 0,
+    "pdk_alias": null,
+    "pdk_dir": "sky130A",
+    "sim_bytes": 2394,
+    "sim_sha256": "c9c99af232e059ead936a6637a5fa01d6999d8e45582a8ed30a2cbe0171f3b5d"
+   },
+   "origin": "stage1_candidate",
+   "path": "xschem/p_ibias_mirror.sch",
+   "pdk": "sky130",
+   "prim_multiset": {
+    "sky130:nfet_g5v0d10v5": 3,
+    "sky130:pfet_g5v0d10v5": 5
+   },
+   "project": "nurirfansyah/sky130_its_ip__idac3v_12bit",
+   "repo": "nurirfansyah/sky130_its_ip__idac3v_12bit",
+   "repo_first_commit": "2024-03-19T22:31:08Z",
+   "repo_pinned_date": "2024-06-03T18:31:24Z",
+   "sha": "0ceef9ef594ed9b8f3d018df099603e888af859e",
+   "sha256_sch": "974e6e1d31244117ac97dabdcd6446119e7aa58260af2d7f947db5d945c26d2a",
+   "source": "chipalooza",
+   "stage1": {
+    "hier": false,
+    "mvp_stratum": "sky130/S",
+    "n_prim_flat": 8,
+    "tier": "S"
+   },
+   "stage1_fields": "full",
+   "stratum": "sky130/S/flat",
+   "tier": "S",
+   "xschem_version": "3.4.5"
+  },
+  {
+   "author": "gh:anweiteck",
+   "by_kind": {
+    "cap": 2,
+    "nmos": 5,
+    "pmos": 3
+   },
+   "closure": [
+    {
+     "git_blob_sha1": "3eafc723b93ffba0bf327782ec1e84962284ce96",
+     "path": "xschem/2stageCMOSOpAmp.sch",
+     "sha256": "374c5facfdfec8b50d9fc55ded6819401abb5359aebc7d7520724f336ac6d6d3"
+    },
+    {
+     "git_blob_sha1": "84deb3eaa0bb945187daaa91da8f47a51f67d68a",
+     "path": "xschem/2stageCMOSOpAmp.sym",
+     "sha256": "7c1ffd650cf6e707e514b1fbc7b9eddebb3e32529c97b9a06b7d26f62478a937"
+    }
+   ],
+   "closure_sha256": "47bb35f91ef76de0a375b13e4ffe7c6a654aa12d11dc48f04307fb53d7660fe2",
+   "flags": [],
+   "flat_hier": "flat",
+   "git_blob_sha1": "3eafc723b93ffba0bf327782ec1e84962284ce96",
+   "has_own_sym": true,
+   "hier": false,
+   "hier_depth": 0,
+   "id": "c_47b09bab57b4",
+   "is_top": false,
+   "iso_P0": false,
+   "iso_class": "a8ce375e7a21b906b45046b24db8cb18d04c93f73d5e853ff371d3663e1a4192",
+   "iso_class_size": 1,
+   "license": [
+    "Apache-2.0"
+   ],
+   "license_files": [
+    "LICENSE"
+   ],
+   "mvp_stratum": "sky130/S",
+   "n_dev_flat": 10,
+   "n_ideal": 2,
+   "n_meter": 0,
+   "n_mos_flat": 8,
+   "n_ports": 6,
+   "n_probe_annot": 0,
+   "n_sub_inst_flat": 0,
+   "n_top_ports": 6,
+   "netlist": {
+    "lvs_bytes": 785,
+    "lvs_sha256": "e63bdce575c23bf899c4044c20486f8bb661a1a1e64054bf3a0167e96d52064f",
+    "n_device_lines": 10,
+    "n_lines_physical": 28,
+    "n_meter": 0,
+    "n_subckt_defs": 0,
+    "pdk_alias": null,
+    "pdk_dir": "sky130A",
+    "sim_bytes": 2381,
+    "sim_sha256": "2179df327ed29d7d7d2c31f608f21645c0223897748b70448c7205b63948a358"
+   },
+   "origin": "stage1_candidate",
+   "path": "xschem/2stageCMOSOpAmp.sch",
+   "pdk": "sky130",
+   "prim_multiset": {
+    "generic:capa": 2,
+    "sky130:nfet3_01v8": 5,
+    "sky130:pfet_01v8": 3
+   },
+   "project": "anweiteck/ttsky25a-2stageCMOSOpAmp",
+   "repo": "anweiteck/ttsky25a-2stageCMOSOpAmp",
+   "repo_first_commit": "2025-09-06T13:21:26Z",
+   "repo_pinned_date": "2025-09-10T13:20:39Z",
+   "sha": "dac039b949e075582b9571b58111e49af8cdb424",
+   "sha256_sch": "374c5facfdfec8b50d9fc55ded6819401abb5359aebc7d7520724f336ac6d6d3",
+   "source": "tinytapeout",
+   "stage1": {
+    "hier": false,
+    "mvp_stratum": "sky130/S",
+    "n_prim_flat": 10,
+    "tier": "S"
+   },
+   "stage1_fields": "full",
+   "stratum": "sky130/S/flat",
+   "tier": "S",
+   "xschem_version": "3.4.6"
+  },
+  {
+   "author": "gh:algofoogle",
+   "by_kind": {
+    "nmos": 5,
+    "pmos": 3
+   },
+   "closure": [
+    {
+     "git_blob_sha1": "1ff55e523ea5242bb1d502fe1a6f6ac7fa492da2",
+     "path": "xschem/icell.sch",
+     "sha256": "5e65a113eeba5cc6d0bfe799cc66b503074a37863e3fb851c2ea74ec722c8e9b"
+    },
+    {
+     "git_blob_sha1": "a0fd99409688518c7561e37dad7d6295bd2173ac",
+     "path": "xschem/icell.sym",
+     "sha256": "c1297d5c07714784f8d58ace5228f0fa5ff81cc7445291e3e8576f917ed92735"
+    }
+   ],
+   "closure_sha256": "40646f54197d4f5c82743de1ab449a8d23ec6727ac2afc3ee162cf72ae71ba76",
+   "flags": [],
+   "flat_hier": "flat",
+   "git_blob_sha1": "1ff55e523ea5242bb1d502fe1a6f6ac7fa492da2",
+   "has_own_sym": true,
+   "hier": false,
+   "hier_depth": 0,
+   "id": "c_71ef790b63fc",
+   "is_top": false,
+   "iso_P0": false,
+   "iso_class": "757f9bdd5dda6c6b576fd8cae64e4d8b5ff0f8846abab2651b819751be811d25",
+   "iso_class_size": 1,
+   "license": [
+    "Apache-2.0"
+   ],
+   "license_files": [
+    "LICENSE"
+   ],
+   "mvp_stratum": "sky130/S",
+   "n_dev_flat": 8,
+   "n_ideal": 0,
+   "n_meter": 0,
+   "n_mos_flat": 8,
+   "n_ports": 7,
+   "n_probe_annot": 0,
+   "n_sub_inst_flat": 0,
+   "n_top_ports": 7,
+   "netlist": {
+    "lvs_bytes": 747,
+    "lvs_sha256": "98ebb3ce01d666115c9bad09d292c78c4d2963a75ad3c2fe256882996a195596",
+    "n_device_lines": 8,
+    "n_lines_physical": 27,
+    "n_meter": 0,
+    "n_subckt_defs": 0,
+    "pdk_alias": null,
+    "pdk_dir": "sky130A",
+    "sim_bytes": 2370,
+    "sim_sha256": "bdd2f0e28b0d648e038a30402f68eab4029d0a842dd2c5e9f3b2a59d282e68ef"
+   },
+   "origin": "stage1_candidate",
+   "path": "xschem/icell.sch",
+   "pdk": "sky130",
+   "prim_multiset": {
+    "sky130:nfet3_01v8": 3,
+    "sky130:nfet3_g5v0d10v5": 2,
+    "sky130:pfet3_01v8": 3
+   },
+   "project": "algofoogle/ttsky25b-analog-vga-dacs",
+   "repo": "algofoogle/ttsky25b-analog-vga-dacs",
+   "repo_first_commit": "2025-09-27T04:59:55Z",
+   "repo_pinned_date": "2025-11-10T14:50:12Z",
+   "sha": "990343102136a498985bc3dfd48aa086a8ee417b",
+   "sha256_sch": "5e65a113eeba5cc6d0bfe799cc66b503074a37863e3fb851c2ea74ec722c8e9b",
+   "source": "tinytapeout",
+   "stage1": {
+    "hier": false,
+    "mvp_stratum": "sky130/S",
+    "n_prim_flat": 8,
+    "tier": "S"
+   },
+   "stage1_fields": "full",
+   "stratum": "sky130/S/flat",
+   "tier": "S",
+   "xschem_version": "3.4.7RC"
+  },
+  {
+   "author": "ip:pa",
+   "by_kind": {
+    "cap": 1,
+    "nmos": 6,
+    "pmos": 3,
+    "res": 1
+   },
+   "closure": [
+    {
+     "git_blob_sha1": "b1c538683afbca88867b451d164c7fe3973ae7a5",
+     "path": "xschem/Input_Stage_OA1.sch",
+     "sha256": "8c88c9ef732f23b5e774cff99d69afa1e54ccfbc0407782545e5c2516f939879"
+    },
+    {
+     "git_blob_sha1": "e7cf48596108c67f5328304b7db6e20399ca769f",
+     "path": "xschem/Input_Stage_OA1.sym",
+     "sha256": "40b62c3378bfdc9bd76efb9a2a0672cb327a81fac470be8f9ad95ed509cd4157"
+    }
+   ],
+   "closure_sha256": "9b83e4179063eedf14cc988c1138e8df4d8ab7d3f029e28207296a502c611776",
+   "flags": [],
+   "flat_hier": "flat",
+   "git_blob_sha1": "b1c538683afbca88867b451d164c7fe3973ae7a5",
+   "has_own_sym": true,
+   "hier": false,
+   "hier_depth": 0,
+   "id": "c_114f3b8cf043",
+   "is_top": false,
+   "iso_P0": false,
+   "iso_class": "135b1994b56462eb06e26ced418b7519cc0713dfd23a30547531c0417c35598d",
+   "iso_class_size": 4,
+   "license": [
+    "Apache-2.0"
+   ],
+   "license_files": [
+    "LICENSE"
+   ],
+   "mvp_stratum": "sky130/M",
+   "n_dev_flat": 11,
+   "n_ideal": 0,
+   "n_meter": 7,
+   "n_mos_flat": 9,
+   "n_ports": 6,
+   "n_probe_annot": 3,
+   "n_sub_inst_flat": 0,
+   "n_top_ports": 6,
+   "netlist": {
+    "lvs_bytes": 1287,
+    "lvs_sha256": "0d743cf39f6da09f3d938fd5fc57ed6d44031d57f18f8431dfe7fa2bc15e4929",
+    "n_device_lines": 18,
+    "n_lines_physical": 47,
+    "n_meter": 7,
+    "n_subckt_defs": 0,
+    "pdk_alias": null,
+    "pdk_dir": "sky130A",
+    "sim_bytes": 3068,
+    "sim_sha256": "b353ef5b1d59124f608c6a3f5f5f020a2202f7b238c9fb150c1896f832846580"
+   },
+   "origin": "stage1_candidate",
+   "path": "xschem/Input_Stage_OA1.sch",
+   "pdk": "sky130",
+   "prim_multiset": {
+    "sky130:cap_mim_m3_1": 1,
+    "sky130:nfet_01v8_lvt": 2,
+    "sky130:nfet_05v0_nvt": 2,
+    "sky130:nfet_g5v0d10v5": 2,
+    "sky130:pfet_01v8_lvt": 2,
+    "sky130:pfet_g5v0d10v5": 1,
+    "sky130:res_high_po_0p69": 1
+   },
+   "project": "efabless/sky130_pa_ip__instramp",
+   "repo": "efabless/sky130_pa_ip__instramp",
+   "repo_first_commit": "2024-10-21T16:20:39Z",
+   "repo_pinned_date": "2024-12-02T14:02:23Z",
+   "sha": "67a57bbfeef03e70fdaea05ec05004bdb09a8e51",
+   "sha256_sch": "8c88c9ef732f23b5e774cff99d69afa1e54ccfbc0407782545e5c2516f939879",
+   "source": "efabless_ip",
+   "stage1": {
+    "hier": false,
+    "mvp_stratum": "sky130/M",
+    "n_prim_flat": 11,
+    "tier": "M"
+   },
+   "stage1_fields": "full",
+   "stratum": "sky130/M/flat",
+   "tier": "M",
+   "xschem_version": "3.4.5"
+  },
+  {
+   "author": "gh:caonamshynd20122000",
+   "by_kind": {
+    "nmos": 6,
+    "res": 6
+   },
+   "closure": [
+    {
+     "git_blob_sha1": "ac1757ab4d0bc6ea43c6dfcc8793538eab83f09a",
+     "path": "xschem/RB_array_20.sch",
+     "sha256": "95bda3e6655d09ef09a5609519b2b0fc8996c74a414b551f7446492141f20578"
+    },
+    {
+     "git_blob_sha1": "25415e0b570b4f2357e320a63456374b6ee521e4",
+     "path": "xschem/RB_array_20.sym",
+     "sha256": "ba91dd003ffa4c8d6ce647ef08947191dfbd469465f115d04b71998f3c33f4dd"
+    }
+   ],
+   "closure_sha256": "1d70a0662f2d16ec8fabdca4064fc6d40affe1340b6cc7d9df9e1cabcb84a43a",
+   "flags": [],
+   "flat_hier": "flat",
+   "git_blob_sha1": "ac1757ab4d0bc6ea43c6dfcc8793538eab83f09a",
+   "has_own_sym": true,
+   "hier": false,
+   "hier_depth": 0,
+   "id": "c_189014ba89af",
+   "is_top": false,
+   "iso_P0": false,
+   "iso_class": "0b081bd625cfd6639662e4792a9384c2007e90f75073828959706515c335334d",
+   "iso_class_size": 1,
+   "license": [
+    "Apache-2.0"
+   ],
+   "license_files": [
+    "LICENSE"
+   ],
+   "mvp_stratum": "sky130/M",
+   "n_dev_flat": 12,
+   "n_ideal": 0,
+   "n_meter": 6,
+   "n_mos_flat": 6,
+   "n_ports": 9,
+   "n_probe_annot": 0,
+   "n_sub_inst_flat": 0,
+   "n_top_ports": 9,
+   "netlist": {
+    "lvs_bytes": 1270,
+    "lvs_sha256": "f3bd7a774f04665ebc9f6355cd4808321f04ee485e2e9883787e013065f019f9",
+    "n_device_lines": 18,
+    "n_lines_physical": 43,
+    "n_meter": 6,
+    "n_subckt_defs": 0,
+    "pdk_alias": null,
+    "pdk_dir": "sky130A",
+    "sim_bytes": 2475,
+    "sim_sha256": "ba0bdbadaeb2ecc8ac01421714b48e266c5ed2277b3815488c40ef5114485ce0"
+   },
+   "origin": "stage1_candidate",
+   "path": "xschem/RB_array_20.sch",
+   "pdk": "sky130",
+   "prim_multiset": {
+    "sky130:nfet_g5v0d10v5": 6,
+    "sky130:res_high_po_0p69": 6
+   },
+   "project": "efabless/sky130_hcmus_ip__instramp",
+   "repo": "efabless/sky130_hcmus_ip__instramp",
+   "repo_first_commit": "2024-03-15T16:16:10Z",
+   "repo_pinned_date": "2024-05-31T17:10:18Z",
+   "sha": "afaacf98c75df0c83fd469ff445acf81a9f92cca",
+   "sha256_sch": "95bda3e6655d09ef09a5609519b2b0fc8996c74a414b551f7446492141f20578",
+   "source": "efabless_ip",
+   "stage1": {
+    "hier": false,
+    "mvp_stratum": "sky130/M",
+    "n_prim_flat": 12,
+    "tier": "M"
+   },
+   "stage1_fields": "full",
+   "stratum": "sky130/M/flat",
+   "tier": "M",
+   "xschem_version": "3.4.5"
+  },
+  {
+   "author": "gh:openicdesign",
+   "by_kind": {
+    "cap": 1,
+    "nmos": 5,
+    "pmos": 5
+   },
+   "closure": [
+    {
+     "git_blob_sha1": "7e40c347b00867ece4eda0aaa5d7353cff12952c",
+     "path": "xschem/levelShifter.sch",
+     "sha256": "723279470a4f9c5c7d717c0d3cbf971cfe0efd1e40ac8fedc53ea160d3107bf3"
+    },
+    {
+     "git_blob_sha1": "85c22b88aed295eef74e71890f9d89fb6e67485f",
+     "path": "xschem/levelShifter.sym",
+     "sha256": "3d7ed54549c537d5dd3077b866abeb32e90a5d3db711703f6f1d6c15470bc13c"
+    }
+   ],
+   "closure_sha256": "10d8f35fe6012afa69923be5c5ec11e68d9e8524b9ab475b5ae2abb98e2acea1",
+   "flags": [],
+   "flat_hier": "flat",
+   "git_blob_sha1": "7e40c347b00867ece4eda0aaa5d7353cff12952c",
+   "has_own_sym": true,
+   "hier": false,
+   "hier_depth": 0,
+   "id": "c_e4ca3c9fffa6",
+   "is_top": false,
+   "iso_P0": false,
+   "iso_class": "3a07cb47e504f9c82d6675f2faaac2ce81158277248ed832407b1146b79adffe",
+   "iso_class_size": 1,
+   "license": [
+    "Apache-2.0"
+   ],
+   "license_files": [
+    "LICENSE"
+   ],
+   "mvp_stratum": "sky130/M",
+   "n_dev_flat": 11,
+   "n_ideal": 0,
+   "n_meter": 0,
+   "n_mos_flat": 10,
+   "n_ports": 5,
+   "n_probe_annot": 0,
+   "n_sub_inst_flat": 0,
+   "n_top_ports": 5,
+   "netlist": {
+    "lvs_bytes": 970,
+    "lvs_sha256": "4581ddeb12f11a671bf2c07590477db42166f331656d5306e2283793d956b741",
+    "n_device_lines": 11,
+    "n_lines_physical": 30,
+    "n_meter": 0,
+    "n_subckt_defs": 0,
+    "pdk_alias": null,
+    "pdk_dir": "sky130A",
+    "sim_bytes": 2929,
+    "sim_sha256": "5d80ddc94114dd284528fc8139979ddc80b1bd4028508b701af680fb6f8e3ad0"
+   },
+   "origin": "stage1_candidate",
+   "path": "xschem/levelShifter.sch",
+   "pdk": "sky130",
+   "prim_multiset": {
+    "sky130:cap_mim_m3_1": 1,
+    "sky130:nfet_01v8": 2,
+    "sky130:nfet_g5v0d10v5": 3,
+    "sky130:pfet_01v8": 2,
+    "sky130:pfet_g5v0d10v5": 3
+   },
+   "project": "efabless/sky130_sw_ip__por",
+   "repo": "efabless/sky130_sw_ip__por",
+   "repo_first_commit": "2024-03-13T16:36:50Z",
+   "repo_pinned_date": "2024-11-21T16:37:34Z",
+   "sha": "a6e726a4ccbd90b07bb1f83e813ea03894edba87",
+   "sha256_sch": "723279470a4f9c5c7d717c0d3cbf971cfe0efd1e40ac8fedc53ea160d3107bf3",
+   "source": "efabless_ip",
+   "stage1": {
+    "hier": false,
+    "mvp_stratum": "sky130/M",
+    "n_prim_flat": 11,
+    "tier": "M"
+   },
+   "stage1_fields": "full",
+   "stratum": "sky130/M/flat",
+   "tier": "M",
+   "xschem_version": "3.4.5"
+  },
+  {
+   "author": "gh:urish",
+   "by_kind": {
+    "cap": 3,
+    "nmos": 7,
+    "pmos": 4
+   },
+   "closure": [
+    {
+     "git_blob_sha1": "666f1e7245371481664c91b694a1390e5a776689",
+     "path": "xschem/charge_pump.sch",
+     "sha256": "f71317f06de5dc4294ab2e1c31d6b89c93567b10f8370ff7ed8780ddf0b43b74"
+    },
+    {
+     "git_blob_sha1": "326b51fcb52594634c43327a74ec193475daf748",
+     "path": "xschem/charge_pump.sym",
+     "sha256": "ece4f67e7f1c71d1f24f146e78800afe7acc731e1777f064dff0c080486cd495"
+    },
+    {
+     "git_blob_sha1": "0b81ff70e2b368cb9c97301ff20b2fedce0dff6b",
+     "path": "xschem/vgnd.sym",
+     "sha256": "cb41c92b0c528f5df5374f03f3b0d95366e195c003a16564dd61f140006326ea"
+    }
+   ],
+   "closure_sha256": "f6e91a768f158c034fbff4dc3a39350d4923787ab265a902bb673110b658fb23",
+   "flags": [],
+   "flat_hier": "flat",
+   "git_blob_sha1": "666f1e7245371481664c91b694a1390e5a776689",
+   "has_own_sym": true,
+   "hier": false,
+   "hier_depth": 0,
+   "id": "c_a7e009382b16",
+   "is_top": false,
+   "iso_P0": false,
+   "iso_class": "3ffd7de3d047d9a9f37c5596ec3e4fc8ad2545dd71bd39c56985763895d3d667",
+   "iso_class_size": 1,
+   "license": [
+    "Apache-2.0"
+   ],
+   "license_files": [
+    "LICENSE"
+   ],
+   "mvp_stratum": "sky130/M",
+   "n_dev_flat": 14,
+   "n_ideal": 0,
+   "n_meter": 0,
+   "n_mos_flat": 11,
+   "n_ports": 4,
+   "n_probe_annot": 0,
+   "n_sub_inst_flat": 0,
+   "n_top_ports": 4,
+   "netlist": {
+    "lvs_bytes": 1208,
+    "lvs_sha256": "301dec6cb91d61bbde35c8cffdb7e265a0ce45678d59f9d624ba1c13fb71718c",
+    "n_device_lines": 14,
+    "n_lines_physical": 33,
+    "n_meter": 0,
+    "n_subckt_defs": 0,
+    "pdk_alias": null,
+    "pdk_dir": "sky130A",
+    "sim_bytes": 3376,
+    "sim_sha256": "55cce7eaaf92d118cc7f6853467b5a26052681c776da1319665ec608521782c1"
+   },
+   "origin": "stage1_candidate",
+   "path": "xschem/charge_pump.sch",
+   "pdk": "sky130",
+   "prim_multiset": {
+    "sky130:cap_mim_m3_1": 3,
+    "sky130:nfet3_g5v0d10v5": 4,
+    "sky130:nfet_g5v0d10v5": 3,
+    "sky130:pfet_g5v0d10v5": 4
+   },
+   "project": "urish/tt10-sonos-flash-party",
+   "repo": "urish/tt10-sonos-flash-party",
+   "repo_first_commit": "2025-01-01T09:04:53Z",
+   "repo_pinned_date": "2025-02-27T13:58:35Z",
+   "sha": "3544726219ae4fa892aa1ae136ef807201ea5e6f",
+   "sha256_sch": "f71317f06de5dc4294ab2e1c31d6b89c93567b10f8370ff7ed8780ddf0b43b74",
+   "source": "tinytapeout",
+   "stage1": {
+    "hier": false,
+    "mvp_stratum": "sky130/M",
+    "n_prim_flat": 14,
+    "tier": "M"
+   },
+   "stage1_fields": "full",
+   "stratum": "sky130/M/flat",
+   "tier": "M",
+   "xschem_version": "3.4.6"
+  },
+  {
+   "author": "gh:ordicker",
+   "by_kind": {
+    "nmos": 3,
+    "pmos": 2
+   },
+   "closure": [
+    {
+     "git_blob_sha1": "2f9221ecae201ca4ac863c2dd61f97116f98cbcf",
+     "path": "xschem/buffer.sch",
+     "sha256": "7b620e085a07825efae27faedc3bcb222e2196339f2052d852f86a7b1d94ca12"
+    },
+    {
+     "git_blob_sha1": "075990359a372b7524f9bbe6fb3e827ec3da47a2",
+     "path": "xschem/buffer.sym",
+     "sha256": "1bf6b405dbd77303a3d3ae52c5ae4951a3ea85afa40101a1acb0a4a5da092ab1"
+    }
+   ],
+   "closure_sha256": "ee633c1037796e76d0bbb59dbf2c896a1e23e6d991a21d2180e0efbf45b82153",
+   "flags": [],
+   "flat_hier": "flat",
+   "git_blob_sha1": "2f9221ecae201ca4ac863c2dd61f97116f98cbcf",
+   "has_own_sym": true,
+   "hier": false,
+   "hier_depth": 0,
+   "id": "c_e9cc79d8fa4a",
+   "is_top": false,
+   "iso_P0": false,
+   "iso_class": "09951c584f43dd99e76ceaf96961609b71ee8ef63d1d87f44bbfa33a6c51b74d",
+   "iso_class_size": 1,
+   "license": [
+    "Apache-2.0"
+   ],
+   "license_files": [
+    "LICENSE"
+   ],
+   "mvp_stratum": "sky130/S",
+   "n_dev_flat": 5,
+   "n_ideal": 0,
+   "n_meter": 0,
+   "n_mos_flat": 5,
+   "n_ports": 5,
+   "n_probe_annot": 0,
+   "n_sub_inst_flat": 0,
+   "n_top_ports": 5,
+   "netlist": {
+    "lvs_bytes": 558,
+    "lvs_sha256": "03ec53bdb9ba5f7a99cbba404212acaa3b1ebb6bd07d2421fd8ebd1392cf8bb0",
+    "n_device_lines": 5,
+    "n_lines_physical": 19,
+    "n_meter": 0,
+    "n_subckt_defs": 0,
+    "pdk_alias": null,
+    "pdk_dir": "sky130A",
+    "sim_bytes": 1547,
+    "sim_sha256": "fb4f9578ba741afd1329b61cc0c2d113322190b2c453b18a71f7fb3524b2c25d"
+   },
+   "origin": "stage1_candidate",
+   "path": "xschem/buffer.sch",
+   "pdk": "sky130",
+   "prim_multiset": {
+    "sky130:nfet_01v8": 3,
+    "sky130:pfet_01v8_lvt": 2
+   },
+   "project": "efabless/sky130_od_ip__tempsensor",
+   "repo": "efabless/sky130_od_ip__tempsensor",
+   "repo_first_commit": "2024-03-09T13:19:54Z",
+   "repo_pinned_date": "2024-11-09T15:39:02Z",
+   "sha": "646b0d6bec7282bf1081548767d8faa0b70d3c15",
+   "sha256_sch": "7b620e085a07825efae27faedc3bcb222e2196339f2052d852f86a7b1d94ca12",
+   "source": "efabless_ip",
+   "stage1": {
+    "hier": false,
+    "mvp_stratum": "sky130/S",
+    "n_prim_flat": 5,
+    "tier": "S"
+   },
+   "stage1_fields": "full",
+   "stratum": "sky130/S/flat",
+   "tier": "S",
+   "xschem_version": "3.4.5"
+  },
+  {
+   "author": "gh:michaelk99",
+   "by_kind": {
+    "nmos": 6,
+    "pmos": 1
+   },
+   "closure": [
+    {
+     "git_blob_sha1": "e3a4eee747cab2135e5305f9b59eb051c78d7752",
+     "path": "circuit-level/xschem/frontend/frontend_cmfb.sch",
+     "sha256": "3a13a6b58aec1a50afa5d0b9140315d326ac3bb1be491ed82b93a01bd5c6dba7"
+    },
+    {
+     "git_blob_sha1": "1653b04cd22df25873ca03e6a7115ce88c82d021",
+     "path": "circuit-level/xschem/frontend/frontend_cmfb.sym",
+     "sha256": "889763d7d738431691355329e3358c328bff073a87e785f067fca4c04dfb01fe"
+    }
+   ],
+   "closure_sha256": "e29c1e7f7b545cdc4485444283f37a15cf1bdc33d8ec942e19fdca0deac8fea4",
+   "flags": [],
+   "flat_hier": "flat",
+   "git_blob_sha1": "e3a4eee747cab2135e5305f9b59eb051c78d7752",
+   "has_own_sym": true,
+   "hier": false,
+   "hier_depth": 0,
+   "id": "c_0910553bbdcb",
+   "is_top": true,
+   "iso_P0": false,
+   "iso_class": "33d6c10c612229a2c03de8267bed827d82d3c206329a117231a22f6b04174030",
+   "iso_class_size": 1,
+   "license": [
+    "Apache-2.0"
+   ],
+   "license_files": [
+    "LICENSE"
+   ],
+   "mvp_stratum": "sky130/S",
+   "n_dev_flat": 7,
+   "n_ideal": 0,
+   "n_meter": 0,
+   "n_mos_flat": 7,
+   "n_ports": 7,
+   "n_probe_annot": 0,
+   "n_sub_inst_flat": 0,
+   "n_top_ports": 7,
+   "netlist": {
+    "lvs_bytes": 717,
+    "lvs_sha256": "e70367eea0c4963ff7df369e4d9d286f06fe77e325f3d3d9d1b7524eccd816b1",
+    "n_device_lines": 7,
+    "n_lines_physical": 25,
+    "n_meter": 0,
+    "n_subckt_defs": 0,
+    "pdk_alias": null,
+    "pdk_dir": "sky130A",
+    "sim_bytes": 2104,
+    "sim_sha256": "19bec9880015226d1f0c0ce2ca2208694ff68d8263b1495917cecfd0c094cd53"
+   },
+   "origin": "stage1_candidate",
+   "path": "circuit-level/xschem/frontend/frontend_cmfb.sch",
+   "pdk": "sky130",
+   "prim_multiset": {
+    "sky130:nfet_01v8": 6,
+    "sky130:pfet_01v8": 1
+   },
+   "project": "iic-jku/SKY130_CT-DSM",
+   "repo": "iic-jku/SKY130_CT-DSM",
+   "repo_first_commit": "2023-07-24T12:13:50Z",
+   "repo_pinned_date": "2023-09-27T14:33:56Z",
+   "sha": "36f75a9bba309dfc8e43882e1b9e66a4e9083b5b",
+   "sha256_sch": "3a13a6b58aec1a50afa5d0b9140315d326ac3bb1be491ed82b93a01bd5c6dba7",
+   "source": "iic_jku",
+   "stage1": {
+    "hier": false,
+    "mvp_stratum": "sky130/S",
+    "n_prim_flat": 7,
+    "tier": "S"
+   },
+   "stage1_fields": "full",
+   "stratum": "sky130/S/flat",
+   "tier": "S",
+   "xschem_version": "3.1.0"
+  },
+  {
+   "author": "gh:b-etz",
+   "by_kind": {
+    "nmos": 3,
+    "pmos": 3
+   },
+   "closure": [
+    {
+     "git_blob_sha1": "c36b4da50bf8048013ed317843e5db91b15560b3",
+     "path": "xschem/level_shift.sch",
+     "sha256": "41640321a3f67e5ce18787690137a6d165495f074830b48560a7029b42f97a78"
+    },
+    {
+     "git_blob_sha1": "10e3459b769dd832b533b435dbf467661dd073e6",
+     "path": "xschem/level_shift.sym",
+     "sha256": "43b4c80f72ca477cab8cd7c726443edf48ed10c76e7d745e6e4860d074458edd"
+    }
+   ],
+   "closure_sha256": "49477f88e19e861cbe99b9ff6f5fc403a091e8c93d3d1ed20c3a4724b413eed2",
+   "flags": [],
+   "flat_hier": "flat",
+   "git_blob_sha1": "c36b4da50bf8048013ed317843e5db91b15560b3",
+   "has_own_sym": true,
+   "hier": false,
+   "hier_depth": 0,
+   "id": "c_8ecc73923faa",
+   "is_top": false,
+   "iso_P0": false,
+   "iso_class": "7b10c7db430d55d5780ae80a0e4e3ceba19f02b31b99a95bc01db4e73191f26d",
+   "iso_class_size": 1,
+   "license": [
+    "Apache-2.0"
+   ],
+   "license_files": [
+    "LICENSE"
+   ],
+   "mvp_stratum": "sky130/S",
+   "n_dev_flat": 6,
+   "n_ideal": 0,
+   "n_meter": 0,
+   "n_mos_flat": 6,
+   "n_ports": 8,
+   "n_probe_annot": 0,
+   "n_sub_inst_flat": 0,
+   "n_top_ports": 8,
+   "netlist": {
+    "lvs_bytes": 660,
+    "lvs_sha256": "ee2ed1857d3b7ee1ba220650bb54366fac6e542bf0a747e329d3f6adbc2d983a",
+    "n_device_lines": 6,
+    "n_lines_physical": 24,
+    "n_meter": 0,
+    "n_subckt_defs": 0,
+    "pdk_alias": null,
+    "pdk_dir": "sky130A",
+    "sim_bytes": 1862,
+    "sim_sha256": "e7fa9ec62f948a94b246adaf82ee0a4f11af1cea66896f39b3418e1124a58986"
+   },
+   "origin": "stage1_candidate",
+   "path": "xschem/level_shift.sch",
+   "pdk": "sky130",
+   "prim_multiset": {
+    "sky130:nfet_01v8": 1,
+    "sky130:nfet_g5v0d10v5": 2,
+    "sky130:pfet_01v8": 1,
+    "sky130:pfet_g5v0d10v5": 2
+   },
+   "project": "efabless/sky130_be_ip__lsxo",
+   "repo": "efabless/sky130_be_ip__lsxo",
+   "repo_first_commit": "2024-03-07T18:26:39Z",
+   "repo_pinned_date": "2024-11-14T08:23:14Z",
+   "sha": "6b9be31eb51f971fe9f02dee3f2b15589cb1b259",
+   "sha256_sch": "41640321a3f67e5ce18787690137a6d165495f074830b48560a7029b42f97a78",
+   "source": "efabless_ip",
+   "stage1": {
+    "hier": false,
+    "mvp_stratum": "sky130/S",
+    "n_prim_flat": 6,
+    "tier": "S"
+   },
+   "stage1_fields": "full",
+   "stratum": "sky130/S/flat",
+   "tier": "S",
+   "xschem_version": "3.4.5"
+  }
+ ],
+ "note": "round-7 private list: requested P0 cells only"
+}

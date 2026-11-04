@@ -69,10 +69,14 @@ LEAKS = ("five_transistor_ota", "five transistor", "sch_path", "/home/designer",
 
 
 def _prompt_text(c, caption=None):
-    st = recognize(c)
-    plan = A.planner_messages(c, st, caption)[1]["content"]
-    crit = A.critic_messages(c, st, {}, {}, None, caption)[1]["content"][0]["text"]
-    return plan + "\n" + crit
+    # METHOD_V3 §2.5 and agent.semantic_plan: production uses PLAN_V3;
+    # planner_messages/critic_messages remain frozen round-2 cache APIs.
+    from probe.m3.agent import render_plan_v3
+    from probe.m3.config import ProbeConfig
+    from probe.m3.context import build_ctx
+    ctx = build_ctx({"id": c.name, "circuit": c, "caption": caption},
+                    cfg=ProbeConfig(production=True), craw=False)
+    return "\n".join(m["content"] for m in render_plan_v3(ctx))
 
 
 def _ota_item():
@@ -97,7 +101,7 @@ def _sig(d):
 # ----------------------------------------------------------------------------- 1. title leak (existing loaders)
 @pytest.mark.parametrize("loader,cid,title_words", [
     ("align", "al_five_transistor_ota", "five_transistor_ota"),
-    ("ltspice", "lt_Full_bridge_rectifier", "Full_bridge_rectifier"),
+    ("ltspice", "lt_Full_bridge_rectifier", "Full-bridge-rectifier"),
 ])
 def test_llm_prompt_carries_no_circuit_title(loader, cid, title_words):
     items = D.align() if loader == "align" else D.circuits_ltspice()

@@ -1,0 +1,789 @@
+{
+  "trace": [
+    {
+      "source": "/workspace/Netlist2Schematic/data/align_pairs/ex_telescopic_ota_guard_ring/telescopic_ota_guard_ring.sp",
+      "source_lines": [
+        1
+      ],
+      "raw": ".subckt telescopic_ota_guard_ring vbiasn vbiasp1 vbiasp2 vinn vinp voutn voutp vdd vss",
+      "code": ".subckt telescopic_ota_guard_ring vbiasn vbiasp1 vbiasp2 vinn vinp voutn voutp vdd vss",
+      "tokens": [
+        ".subckt",
+        "telescopic_ota_guard_ring",
+        "vbiasn",
+        "vbiasp1",
+        "vbiasp2",
+        "vinn",
+        "vinp",
+        "voutn",
+        "voutp",
+        "vdd",
+        "vss"
+      ],
+      "scope": "telescopic_ota_guard_ring",
+      "keyword": ".subckt",
+      "block": null,
+      "disposition": "included",
+      "normalized": ".subckt telescopic_ota_guard_ring vbiasn vbiasp1 vbiasp2 vinn vinp voutn voutp vdd vss",
+      "transformations": [],
+      "normalized_line": 1,
+      "original_fields": null
+    },
+    {
+      "source": "/workspace/Netlist2Schematic/data/align_pairs/ex_telescopic_ota_guard_ring/telescopic_ota_guard_ring.sp",
+      "source_lines": [
+        2
+      ],
+      "raw": ".param no_of_fin = 5",
+      "code": ".param no_of_fin = 5",
+      "tokens": [
+        ".param",
+        "no_of_fin=5"
+      ],
+      "scope": "telescopic_ota_guard_ring",
+      "keyword": ".param",
+      "block": null,
+      "disposition": "included",
+      "normalized": ".param no_of_fin = 5",
+      "transformations": [],
+      "normalized_line": 2,
+      "original_fields": null
+    },
+    {
+      "source": "/workspace/Netlist2Schematic/data/align_pairs/ex_telescopic_ota_guard_ring/telescopic_ota_guard_ring.sp",
+      "source_lines": [
+        3
+      ],
+      "raw": "m1 id id vss vss nmos_rvt w=270e-9 l=20e-9 nfin=8 nf=4",
+      "code": "m1 id id vss vss nmos_rvt w=270e-9 l=20e-9 nfin=8 nf=4",
+      "tokens": [
+        "m1",
+        "id",
+        "id",
+        "vss",
+        "vss",
+        "nmos_rvt",
+        "w=270e-9",
+        "l=20e-9",
+        "nfin=8",
+        "nf=4"
+      ],
+      "scope": "telescopic_ota_guard_ring",
+      "keyword": "m1",
+      "block": null,
+      "disposition": "included",
+      "normalized": "m1 id id vss vss nmos_rvt w=270e-9 l=20e-9 nfin=8 nf=4",
+      "transformations": [],
+      "normalized_line": 3,
+      "original_fields": {
+        "name": "m1",
+        "nodes": [
+          "id",
+          "id",
+          "vss",
+          "vss"
+        ],
+        "master": "nmos_rvt",
+        "parameters": [
+          "w=270e-9",
+          "l=20e-9",
+          "nfin=8",
+          "nf=4"
+        ],
+        "parenthesized": false,
+        "scope": "telescopic_ota_guard_ring",
+        "source_lines": [
+          3
+        ]
+      }
+    },
+    {
+      "source": "/workspace/Netlist2Schematic/data/align_pairs/ex_telescopic_ota_guard_ring/telescopic_ota_guard_ring.sp",
+      "source_lines": [
+        4
+      ],
+      "raw": "m2 net10 id vss vss nmos_rvt w=270e-9 l=20e-9 nfin=8 nf=4",
+      "code": "m2 net10 id vss vss nmos_rvt w=270e-9 l=20e-9 nfin=8 nf=4",
+      "tokens": [
+        "m2",
+        "net10",
+        "id",
+        "vss",
+        "vss",
+        "nmos_rvt",
+        "w=270e-9",
+        "l=20e-9",
+        "nfin=8",
+        "nf=4"
+      ],
+      "scope": "telescopic_ota_guard_ring",
+      "keyword": "m2",
+      "block": null,
+      "disposition": "included",
+      "normalized": "m2 net10 id vss vss nmos_rvt w=270e-9 l=20e-9 nfin=8 nf=4",
+      "transformations": [],
+      "normalized_line": 4,
+      "original_fields": {
+        "name": "m2",
+        "nodes": [
+          "net10",
+          "id",
+          "vss",
+          "vss"
+        ],
+        "master": "nmos_rvt",
+        "parameters": [
+          "w=270e-9",
+          "l=20e-9",
+          "nfin=8",
+          "nf=4"
+        ],
+        "parenthesized": false,
+        "scope": "telescopic_ota_guard_ring",
+        "source_lines": [
+          4
+        ]
+      }
+    },
+    {
+      "source": "/workspace/Netlist2Schematic/data/align_pairs/ex_telescopic_ota_guard_ring/telescopic_ota_guard_ring.sp",
+      "source_lines": [
+        5
+      ],
+      "raw": "m5 voutn vbiasn net8 0 nmos_rvt w=270e-9 l=20e-9 nfin=no_of_fin nf=2",
+      "code": "m5 voutn vbiasn net8 0 nmos_rvt w=270e-9 l=20e-9 nfin=no_of_fin nf=2",
+      "tokens": [
+        "m5",
+        "voutn",
+        "vbiasn",
+        "net8",
+        "0",
+        "nmos_rvt",
+        "w=270e-9",
+        "l=20e-9",
+        "nfin=no_of_fin",
+        "nf=2"
+      ],
+      "scope": "telescopic_ota_guard_ring",
+      "keyword": "m5",
+      "block": null,
+      "disposition": "included",
+      "normalized": "m5 voutn vbiasn net8 0 nmos_rvt w=270e-9 l=20e-9 nfin=no_of_fin nf=2",
+      "transformations": [],
+      "normalized_line": 5,
+      "original_fields": {
+        "name": "m5",
+        "nodes": [
+          "voutn",
+          "vbiasn",
+          "net8",
+          "0"
+        ],
+        "master": "nmos_rvt",
+        "parameters": [
+          "w=270e-9",
+          "l=20e-9",
+          "nfin=no_of_fin",
+          "nf=2"
+        ],
+        "parenthesized": false,
+        "scope": "telescopic_ota_guard_ring",
+        "source_lines": [
+          5
+        ]
+      }
+    },
+    {
+      "source": "/workspace/Netlist2Schematic/data/align_pairs/ex_telescopic_ota_guard_ring/telescopic_ota_guard_ring.sp",
+      "source_lines": [
+        6
+      ],
+      "raw": "m6 voutp vbiasn net014 0 nmos_rvt w=270e-9 l=20e-9 nfin=no_of_fin nf=2",
+      "code": "m6 voutp vbiasn net014 0 nmos_rvt w=270e-9 l=20e-9 nfin=no_of_fin nf=2",
+      "tokens": [
+        "m6",
+        "voutp",
+        "vbiasn",
+        "net014",
+        "0",
+        "nmos_rvt",
+        "w=270e-9",
+        "l=20e-9",
+        "nfin=no_of_fin",
+        "nf=2"
+      ],
+      "scope": "telescopic_ota_guard_ring",
+      "keyword": "m6",
+      "block": null,
+      "disposition": "included",
+      "normalized": "m6 voutp vbiasn net014 0 nmos_rvt w=270e-9 l=20e-9 nfin=no_of_fin nf=2",
+      "transformations": [],
+      "normalized_line": 6,
+      "original_fields": {
+        "name": "m6",
+        "nodes": [
+          "voutp",
+          "vbiasn",
+          "net014",
+          "0"
+        ],
+        "master": "nmos_rvt",
+        "parameters": [
+          "w=270e-9",
+          "l=20e-9",
+          "nfin=no_of_fin",
+          "nf=2"
+        ],
+        "parenthesized": false,
+        "scope": "telescopic_ota_guard_ring",
+        "source_lines": [
+          6
+        ]
+      }
+    },
+    {
+      "source": "/workspace/Netlist2Schematic/data/align_pairs/ex_telescopic_ota_guard_ring/telescopic_ota_guard_ring.sp",
+      "source_lines": [
+        7
+      ],
+      "raw": "m8 voutp vbiasp1 net012 vdd pmos_rvt w=270e-9 l=20e-9 nfin=8 nf=2",
+      "code": "m8 voutp vbiasp1 net012 vdd pmos_rvt w=270e-9 l=20e-9 nfin=8 nf=2",
+      "tokens": [
+        "m8",
+        "voutp",
+        "vbiasp1",
+        "net012",
+        "vdd",
+        "pmos_rvt",
+        "w=270e-9",
+        "l=20e-9",
+        "nfin=8",
+        "nf=2"
+      ],
+      "scope": "telescopic_ota_guard_ring",
+      "keyword": "m8",
+      "block": null,
+      "disposition": "included",
+      "normalized": "m8 voutp vbiasp1 net012 vdd pmos_rvt w=270e-9 l=20e-9 nfin=8 nf=2",
+      "transformations": [],
+      "normalized_line": 7,
+      "original_fields": {
+        "name": "m8",
+        "nodes": [
+          "voutp",
+          "vbiasp1",
+          "net012",
+          "vdd"
+        ],
+        "master": "pmos_rvt",
+        "parameters": [
+          "w=270e-9",
+          "l=20e-9",
+          "nfin=8",
+          "nf=2"
+        ],
+        "parenthesized": false,
+        "scope": "telescopic_ota_guard_ring",
+        "source_lines": [
+          7
+        ]
+      }
+    },
+    {
+      "source": "/workspace/Netlist2Schematic/data/align_pairs/ex_telescopic_ota_guard_ring/telescopic_ota_guard_ring.sp",
+      "source_lines": [
+        8
+      ],
+      "raw": "m7 voutn vbiasp1 net06 vdd pmos_rvt w=270e-9 l=20e-9 nfin=8 nf=2",
+      "code": "m7 voutn vbiasp1 net06 vdd pmos_rvt w=270e-9 l=20e-9 nfin=8 nf=2",
+      "tokens": [
+        "m7",
+        "voutn",
+        "vbiasp1",
+        "net06",
+        "vdd",
+        "pmos_rvt",
+        "w=270e-9",
+        "l=20e-9",
+        "nfin=8",
+        "nf=2"
+      ],
+      "scope": "telescopic_ota_guard_ring",
+      "keyword": "m7",
+      "block": null,
+      "disposition": "included",
+      "normalized": "m7 voutn vbiasp1 net06 vdd pmos_rvt w=270e-9 l=20e-9 nfin=8 nf=2",
+      "transformations": [],
+      "normalized_line": 8,
+      "original_fields": {
+        "name": "m7",
+        "nodes": [
+          "voutn",
+          "vbiasp1",
+          "net06",
+          "vdd"
+        ],
+        "master": "pmos_rvt",
+        "parameters": [
+          "w=270e-9",
+          "l=20e-9",
+          "nfin=8",
+          "nf=2"
+        ],
+        "parenthesized": false,
+        "scope": "telescopic_ota_guard_ring",
+        "source_lines": [
+          8
+        ]
+      }
+    },
+    {
+      "source": "/workspace/Netlist2Schematic/data/align_pairs/ex_telescopic_ota_guard_ring/telescopic_ota_guard_ring.sp",
+      "source_lines": [
+        9
+      ],
+      "raw": "m10 net012 vbiasp2 vdd vdd pmos_rvt w=270e-9 l=20e-9 nfin=8 nf=4",
+      "code": "m10 net012 vbiasp2 vdd vdd pmos_rvt w=270e-9 l=20e-9 nfin=8 nf=4",
+      "tokens": [
+        "m10",
+        "net012",
+        "vbiasp2",
+        "vdd",
+        "vdd",
+        "pmos_rvt",
+        "w=270e-9",
+        "l=20e-9",
+        "nfin=8",
+        "nf=4"
+      ],
+      "scope": "telescopic_ota_guard_ring",
+      "keyword": "m10",
+      "block": null,
+      "disposition": "included",
+      "normalized": "m10 net012 vbiasp2 vdd vdd pmos_rvt w=270e-9 l=20e-9 nfin=8 nf=4",
+      "transformations": [],
+      "normalized_line": 9,
+      "original_fields": {
+        "name": "m10",
+        "nodes": [
+          "net012",
+          "vbiasp2",
+          "vdd",
+          "vdd"
+        ],
+        "master": "pmos_rvt",
+        "parameters": [
+          "w=270e-9",
+          "l=20e-9",
+          "nfin=8",
+          "nf=4"
+        ],
+        "parenthesized": false,
+        "scope": "telescopic_ota_guard_ring",
+        "source_lines": [
+          9
+        ]
+      }
+    },
+    {
+      "source": "/workspace/Netlist2Schematic/data/align_pairs/ex_telescopic_ota_guard_ring/telescopic_ota_guard_ring.sp",
+      "source_lines": [
+        10
+      ],
+      "raw": "m9 net06 vbiasp2 vdd vdd pmos_rvt w=270e-9 l=20e-9 nfin=8 nf=4",
+      "code": "m9 net06 vbiasp2 vdd vdd pmos_rvt w=270e-9 l=20e-9 nfin=8 nf=4",
+      "tokens": [
+        "m9",
+        "net06",
+        "vbiasp2",
+        "vdd",
+        "vdd",
+        "pmos_rvt",
+        "w=270e-9",
+        "l=20e-9",
+        "nfin=8",
+        "nf=4"
+      ],
+      "scope": "telescopic_ota_guard_ring",
+      "keyword": "m9",
+      "block": null,
+      "disposition": "included",
+      "normalized": "m9 net06 vbiasp2 vdd vdd pmos_rvt w=270e-9 l=20e-9 nfin=8 nf=4",
+      "transformations": [],
+      "normalized_line": 10,
+      "original_fields": {
+        "name": "m9",
+        "nodes": [
+          "net06",
+          "vbiasp2",
+          "vdd",
+          "vdd"
+        ],
+        "master": "pmos_rvt",
+        "parameters": [
+          "w=270e-9",
+          "l=20e-9",
+          "nfin=8",
+          "nf=4"
+        ],
+        "parenthesized": false,
+        "scope": "telescopic_ota_guard_ring",
+        "source_lines": [
+          10
+        ]
+      }
+    },
+    {
+      "source": "/workspace/Netlist2Schematic/data/align_pairs/ex_telescopic_ota_guard_ring/telescopic_ota_guard_ring.sp",
+      "source_lines": [
+        11
+      ],
+      "raw": "m4 net014 vinn net10 0 nmos_rvt w=270e-9 l=20e-9 nfin=12 nf=6",
+      "code": "m4 net014 vinn net10 0 nmos_rvt w=270e-9 l=20e-9 nfin=12 nf=6",
+      "tokens": [
+        "m4",
+        "net014",
+        "vinn",
+        "net10",
+        "0",
+        "nmos_rvt",
+        "w=270e-9",
+        "l=20e-9",
+        "nfin=12",
+        "nf=6"
+      ],
+      "scope": "telescopic_ota_guard_ring",
+      "keyword": "m4",
+      "block": null,
+      "disposition": "included",
+      "normalized": "m4 net014 vinn net10 0 nmos_rvt w=270e-9 l=20e-9 nfin=12 nf=6",
+      "transformations": [],
+      "normalized_line": 11,
+      "original_fields": {
+        "name": "m4",
+        "nodes": [
+          "net014",
+          "vinn",
+          "net10",
+          "0"
+        ],
+        "master": "nmos_rvt",
+        "parameters": [
+          "w=270e-9",
+          "l=20e-9",
+          "nfin=12",
+          "nf=6"
+        ],
+        "parenthesized": false,
+        "scope": "telescopic_ota_guard_ring",
+        "source_lines": [
+          11
+        ]
+      }
+    },
+    {
+      "source": "/workspace/Netlist2Schematic/data/align_pairs/ex_telescopic_ota_guard_ring/telescopic_ota_guard_ring.sp",
+      "source_lines": [
+        12
+      ],
+      "raw": "m3 net8 vinp net10 0 nmos_rvt w=270e-9 l=20e-9 nfin=12 nf=6",
+      "code": "m3 net8 vinp net10 0 nmos_rvt w=270e-9 l=20e-9 nfin=12 nf=6",
+      "tokens": [
+        "m3",
+        "net8",
+        "vinp",
+        "net10",
+        "0",
+        "nmos_rvt",
+        "w=270e-9",
+        "l=20e-9",
+        "nfin=12",
+        "nf=6"
+      ],
+      "scope": "telescopic_ota_guard_ring",
+      "keyword": "m3",
+      "block": null,
+      "disposition": "included",
+      "normalized": "m3 net8 vinp net10 0 nmos_rvt w=270e-9 l=20e-9 nfin=12 nf=6",
+      "transformations": [],
+      "normalized_line": 12,
+      "original_fields": {
+        "name": "m3",
+        "nodes": [
+          "net8",
+          "vinp",
+          "net10",
+          "0"
+        ],
+        "master": "nmos_rvt",
+        "parameters": [
+          "w=270e-9",
+          "l=20e-9",
+          "nfin=12",
+          "nf=6"
+        ],
+        "parenthesized": false,
+        "scope": "telescopic_ota_guard_ring",
+        "source_lines": [
+          12
+        ]
+      }
+    },
+    {
+      "source": "/workspace/Netlist2Schematic/data/align_pairs/ex_telescopic_ota_guard_ring/telescopic_ota_guard_ring.sp",
+      "source_lines": [
+        13
+      ],
+      "raw": ".ends ota",
+      "code": ".ends ota",
+      "tokens": [
+        ".ends",
+        "ota"
+      ],
+      "scope": "telescopic_ota_guard_ring",
+      "keyword": ".ends",
+      "block": null,
+      "disposition": "included",
+      "normalized": ".ends ota",
+      "transformations": [],
+      "normalized_line": 13,
+      "original_fields": null
+    },
+    {
+      "source": "/workspace/Netlist2Schematic/data/align_pairs/ex_telescopic_ota_guard_ring/telescopic_ota_guard_ring.sp",
+      "source_lines": [
+        14
+      ],
+      "raw": "** End of subcircuit definition.",
+      "code": "",
+      "tokens": [],
+      "scope": null,
+      "keyword": "",
+      "block": "comment",
+      "disposition": "excluded_by_scope",
+      "normalized": null,
+      "reason": "outside selected DUT and its definition/parameter context",
+      "transformations": []
+    }
+  ],
+  "context_trace": [],
+  "original_fields": [
+    {
+      "name": "m1",
+      "nodes": [
+        "id",
+        "id",
+        "vss",
+        "vss"
+      ],
+      "master": "nmos_rvt",
+      "parameters": [
+        "w=270e-9",
+        "l=20e-9",
+        "nfin=8",
+        "nf=4"
+      ],
+      "parenthesized": false,
+      "scope": "telescopic_ota_guard_ring",
+      "source_lines": [
+        3
+      ]
+    },
+    {
+      "name": "m2",
+      "nodes": [
+        "net10",
+        "id",
+        "vss",
+        "vss"
+      ],
+      "master": "nmos_rvt",
+      "parameters": [
+        "w=270e-9",
+        "l=20e-9",
+        "nfin=8",
+        "nf=4"
+      ],
+      "parenthesized": false,
+      "scope": "telescopic_ota_guard_ring",
+      "source_lines": [
+        4
+      ]
+    },
+    {
+      "name": "m5",
+      "nodes": [
+        "voutn",
+        "vbiasn",
+        "net8",
+        "0"
+      ],
+      "master": "nmos_rvt",
+      "parameters": [
+        "w=270e-9",
+        "l=20e-9",
+        "nfin=no_of_fin",
+        "nf=2"
+      ],
+      "parenthesized": false,
+      "scope": "telescopic_ota_guard_ring",
+      "source_lines": [
+        5
+      ]
+    },
+    {
+      "name": "m6",
+      "nodes": [
+        "voutp",
+        "vbiasn",
+        "net014",
+        "0"
+      ],
+      "master": "nmos_rvt",
+      "parameters": [
+        "w=270e-9",
+        "l=20e-9",
+        "nfin=no_of_fin",
+        "nf=2"
+      ],
+      "parenthesized": false,
+      "scope": "telescopic_ota_guard_ring",
+      "source_lines": [
+        6
+      ]
+    },
+    {
+      "name": "m8",
+      "nodes": [
+        "voutp",
+        "vbiasp1",
+        "net012",
+        "vdd"
+      ],
+      "master": "pmos_rvt",
+      "parameters": [
+        "w=270e-9",
+        "l=20e-9",
+        "nfin=8",
+        "nf=2"
+      ],
+      "parenthesized": false,
+      "scope": "telescopic_ota_guard_ring",
+      "source_lines": [
+        7
+      ]
+    },
+    {
+      "name": "m7",
+      "nodes": [
+        "voutn",
+        "vbiasp1",
+        "net06",
+        "vdd"
+      ],
+      "master": "pmos_rvt",
+      "parameters": [
+        "w=270e-9",
+        "l=20e-9",
+        "nfin=8",
+        "nf=2"
+      ],
+      "parenthesized": false,
+      "scope": "telescopic_ota_guard_ring",
+      "source_lines": [
+        8
+      ]
+    },
+    {
+      "name": "m10",
+      "nodes": [
+        "net012",
+        "vbiasp2",
+        "vdd",
+        "vdd"
+      ],
+      "master": "pmos_rvt",
+      "parameters": [
+        "w=270e-9",
+        "l=20e-9",
+        "nfin=8",
+        "nf=4"
+      ],
+      "parenthesized": false,
+      "scope": "telescopic_ota_guard_ring",
+      "source_lines": [
+        9
+      ]
+    },
+    {
+      "name": "m9",
+      "nodes": [
+        "net06",
+        "vbiasp2",
+        "vdd",
+        "vdd"
+      ],
+      "master": "pmos_rvt",
+      "parameters": [
+        "w=270e-9",
+        "l=20e-9",
+        "nfin=8",
+        "nf=4"
+      ],
+      "parenthesized": false,
+      "scope": "telescopic_ota_guard_ring",
+      "source_lines": [
+        10
+      ]
+    },
+    {
+      "name": "m4",
+      "nodes": [
+        "net014",
+        "vinn",
+        "net10",
+        "0"
+      ],
+      "master": "nmos_rvt",
+      "parameters": [
+        "w=270e-9",
+        "l=20e-9",
+        "nfin=12",
+        "nf=6"
+      ],
+      "parenthesized": false,
+      "scope": "telescopic_ota_guard_ring",
+      "source_lines": [
+        11
+      ]
+    },
+    {
+      "name": "m3",
+      "nodes": [
+        "net8",
+        "vinp",
+        "net10",
+        "0"
+      ],
+      "master": "nmos_rvt",
+      "parameters": [
+        "w=270e-9",
+        "l=20e-9",
+        "nfin=12",
+        "nf=6"
+      ],
+      "parenthesized": false,
+      "scope": "telescopic_ota_guard_ring",
+      "source_lines": [
+        12
+      ]
+    }
+  ],
+  "case_collisions": [],
+  "semantic_blockers": [],
+  "source_dialect": "spice_or_hspice",
+  "requires_registry": false,
+  "selected_definitions": [
+    "telescopic_ota_guard_ring"
+  ]
+}

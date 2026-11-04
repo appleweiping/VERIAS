@@ -1,0 +1,41 @@
+** sch_path: /workspace/n2s-cloud/continuation/nsx-freeze2-recovery-01/tree/IHP-GmbH__TO_July2025/mWATTBAT/design_data/lvs/IFAMP_LVS.sch
+.subckt IFAMP_LVS 2V0 INP INN OUT GND
+*.PININFO INP:B INN:B OUT:B 2V0:B GND:B
+MM1 vs_1c INP vs_1_2 2V0 sg13_lv_pmos w=29u l=0.25u ng=29 m=1
+MM2 vs_2c INN vs_1_2 2V0 sg13_lv_pmos w=29u l=0.25u ng=29 m=1
+MM1C vg_3_4 vg_1c_2c vs_1c 2V0 sg13_lv_pmos w=4u l=0.25u ng=20 m=1
+MM2C OUT1 vg_1c_2c vs_2c 2V0 sg13_lv_pmos w=4u l=0.25u ng=20 m=1
+MM3C vg_3_4 vg_3c_4c vs_3c GND sg13_lv_nmos w=0.5u l=1u ng=2 m=1
+MM4C OUT1 vg_3c_4c vs_4c GND sg13_lv_nmos w=0.5u l=1u ng=2 m=1
+MM3 vs_3c vg_3_4 GND GND sg13_lv_nmos w=0.5u l=1u ng=1 m=1
+MM4 vs_4c vg_3_4 GND GND sg13_lv_nmos w=0.5u l=1u ng=1 m=1
+MM5 vs_1_2 vg_5_6 2V0 2V0 sg13_lv_pmos w=26.5u l=5u ng=20 m=1
+MM6 vg_5_6 vg_5_6 2V0 2V0 sg13_lv_pmos w=13.25u l=5u ng=10 m=1
+MM7 OUT OUT1 GND GND sg13_hv_nmos w=8.4u l=0.6u ng=14 m=1
+MM8 OUT OUT1 2V0 2V0 sg13_hv_pmos w=0.6u l=0.6u ng=1 m=1
+MM9 vg_3c_4c vg_3c_4c vs_1_2 2V0 sg13_lv_pmos w=0.84u l=6u ng=4 m=1
+MM10 vg_3c_4c vg_3c_4c vg_1c_2c GND sg13_lv_nmos w=15u l=5u ng=20 m=1
+MM11 vg_1c_2c vg_1c_2c GND GND sg13_lv_nmos w=0.4u l=6u ng=2 m=1
+MM13 vg_13 vg_13 GND GND sg13_lv_nmos w=1.6u l=5u ng=8 m=1
+MM12 vg_5_6 vg_5_6 vg_13 GND sg13_lv_nmos w=1.6u l=5u ng=8 m=1
+MM13D GND vg_13 GND GND sg13_lv_nmos w=2.6u l=5u ng=13 m=2
+MM12D GND vg_5_6 GND GND sg13_lv_nmos w=2.6u l=5u ng=13 m=2
+MM6D 2V0 vg_5_6 2V0 2V0 sg13_lv_pmos w=15.9u l=5u ng=12 m=2
+MM5D 2V0 vs_1_2 2V0 2V0 sg13_lv_pmos w=9.275u l=5u ng=7 m=2
+MM11D GND vg_1c_2c GND GND sg13_lv_nmos w=2.6u l=6u ng=13 m=2
+MM9D 2V0 vg_3c_4c 2V0 2V0 sg13_lv_pmos w=2.52u l=6u ng=12 m=2
+MM10D GND vg_3c_4c GND GND sg13_lv_nmos w=5.25u l=5u ng=7 m=2
+MM3CD GND vg_3c_4c GND GND sg13_lv_nmos w=15.25u l=1u ng=61 m=1
+MM3D GND GND GND GND sg13_lv_nmos w=0.5u l=1u ng=1 m=86
+MM4CD GND vg_3c_4c GND GND sg13_lv_nmos w=15.25u l=1u ng=61 m=1
+MM1CD 2V0 vg_1c_2c 2V0 2V0 sg13_lv_pmos w=22u l=0.25u ng=110 m=1
+MM2CD 2V0 vg_1c_2c 2V0 2V0 sg13_lv_pmos w=22u l=0.25u ng=110 m=1
+MM1D 2V0 vs_1_2 2V0 2V0 sg13_lv_pmos w=115u l=0.25u ng=115 m=1
+MM2D 2V0 vs_1_2 2V0 2V0 sg13_lv_pmos w=115u l=0.25u ng=115 m=1
+MM4D GND GND GND GND sg13_lv_nmos w=0.5u l=1u ng=1 m=86
+MM7D GND 2V0 GND GND sg13_hv_nmos w=8.4u l=0.6u ng=14 m=56
+MM8D 2V0 GND 2V0 2V0 sg13_hv_pmos w=0.6u l=0.6u ng=1 m=56
+RR21 OUT OUT1 expr_eng( ( 70.0e-6 / @w + 260.0 * ( (@b + 1)* @l + ( 1.081*( @w + 6.0e-9 ) + 0.18e-6 )*@b ) / ( @w + 6.0e-9 ) ) /
++ @m ) $SUB=sub! $[rppd] w=2.21e-6 l=10.0e-6 b=0 m=1
+.ends
+.end

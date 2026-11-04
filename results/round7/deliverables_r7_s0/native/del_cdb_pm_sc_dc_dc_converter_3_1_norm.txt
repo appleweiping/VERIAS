@@ -1,0 +1,152 @@
+
+Cell pmos (0) disconnected node: drain
+Cell pmos (0) disconnected node: gate
+Cell pmos (0) disconnected node: source
+Cell pmos (0) disconnected node: bulk
+Warning: Equate pins:  cell pmos is a placeholder, treated as a black box.
+
+Subcircuit pins:
+Circuit 1: pmos                            |Circuit 2: pmos                            
+-------------------------------------------|-------------------------------------------
+(no matching pin)                          |1                                          
+(no matching pin)                          |2                                          
+(no matching pin)                          |3                                          
+(no matching pin)                          |4                                          
+drain                                      |(no matching pin)                          
+gate                                       |(no matching pin)                          
+source                                     |(no matching pin)                          
+bulk                                       |(no matching pin)                          
+---------------------------------------------------------------------------------------
+Cell pin lists are equivalent.
+Device classes pmos and pmos are equivalent.
+
+Cell nmos (0) disconnected node: drain
+Cell nmos (0) disconnected node: gate
+Cell nmos (0) disconnected node: source
+Cell nmos (0) disconnected node: bulk
+Warning: Equate pins:  cell nmos is a placeholder, treated as a black box.
+
+Subcircuit pins:
+Circuit 1: nmos                            |Circuit 2: nmos                            
+-------------------------------------------|-------------------------------------------
+(no matching pin)                          |1                                          
+(no matching pin)                          |2                                          
+(no matching pin)                          |3                                          
+(no matching pin)                          |4                                          
+drain                                      |(no matching pin)                          
+gate                                       |(no matching pin)                          
+source                                     |(no matching pin)                          
+bulk                                       |(no matching pin)                          
+---------------------------------------------------------------------------------------
+Cell pin lists are equivalent.
+Device classes nmos and nmos are equivalent.
+
+Subcircuit summary:
+Circuit 1: extracted                       |Circuit 2: extracted                       
+-------------------------------------------|-------------------------------------------
+pmos (5)                                   |pmos (5)                                   
+c (2)                                      |c (2)                                      
+nmos (2)                                   |nmos (2)                                   
+Number of devices: 9                       |Number of devices: 9                       
+Number of nets: 40                         |Number of nets: 40                         
+---------------------------------------------------------------------------------------
+NET mismatches: Class fragments follow (with fanout counts):
+Circuit 1: extracted                       |Circuit 2: extracted                       
+
+---------------------------------------------------------------------------------------
+Net: dummy_32                              |Net: dummy_16                              
+  pmos/proxy4 = 1                          |  pmos/proxybulk = 1                       
+                                           |                                           
+Net: dummy_31                              |Net: dummy_15                              
+  pmos/proxy3 = 1                          |  pmos/proxysource = 1                     
+                                           |                                           
+Net: dummy_30                              |Net: dummy_14                              
+  pmos/proxy2 = 1                          |  pmos/proxygate = 1                       
+                                           |                                           
+Net: dummy_29                              |Net: dummy_13                              
+  pmos/proxy1 = 1                          |  pmos/proxydrain = 1                      
+                                           |                                           
+Net: vin                                   |Net: vin                                   
+  pmos/(drain|source) = 1                  |  pmos/1 = 1                               
+---------------------------------------------------------------------------------------
+
+---------------------------------------------------------------------------------------
+Net: vdd                                   |Net: vdd                                   
+  pmos/bulk = 5                            |  pmos/4 = 5                               
+---------------------------------------------------------------------------------------
+
+---------------------------------------------------------------------------------------
+Net: vss                                   |Net: vss                                   
+  nmos/bulk = 2                            |  nmos/4 = 2                               
+                                           |                                           
+Net: 0                                     |Net: 0                                     
+  nmos/(drain|source) = 2                  |  nmos/3 = 2                               
+                                           |                                           
+Net: phi2_bar                              |Net: phi2_bar                              
+  nmos/gate = 2                            |  nmos/2 = 2                               
+                                           |                                           
+Net: phi2                                  |Net: phi2                                  
+  pmos/gate = 2                            |  pmos/2 = 2                               
+---------------------------------------------------------------------------------------
+
+---------------------------------------------------------------------------------------
+Net: phi1                                  |Net: phi1                                  
+  pmos/gate = 3                            |  pmos/2 = 3                               
+                                           |                                           
+Net: net4                                  |Net: net4                                  
+  pmos/(drain|source) = 2                  |  pmos/3 = 1                               
+  c/top = 1                                |  c/top = 1                                
+                                           |  pmos/1 = 1                               
+                                           |                                           
+Net: vout                                  |Net: vout                                  
+  pmos/(drain|source) = 3                  |  pmos/3 = 3                               
+                                           |                                           
+Net: net2                                  |Net: net2                                  
+  pmos/(drain|source) = 2                  |  pmos/1 = 2                               
+  c/top = 1                                |  c/top = 1                                
+                                           |                                           
+(no matching net)                          |Net: net03                                 
+                                           |  c/bottom = 1                             
+                                           |  pmos/3 = 1                               
+                                           |  nmos/1 = 1                               
+                                           |                                           
+(no matching net)                          |Net: net1                                  
+                                           |  c/bottom = 1                             
+                                           |  pmos/1 = 1                               
+                                           |  nmos/1 = 1                               
+---------------------------------------------------------------------------------------
+DEVICE mismatches: Class fragments follow (with node fanout counts):
+Circuit 1: extracted                       |Circuit 2: extracted                       
+
+---------------------------------------------------------------------------------------
+Instance: pmos:xp0                         |Instance: pmos:p0                          
+  (drain,source) = (3,1)                   |  proxydrain = 1                           
+  gate = 3                                 |  proxygate = 1                            
+  bulk = 5                                 |  proxysource = 1                          
+  proxy1 = 1                               |  proxybulk = 1                            
+  proxy2 = 1                               |  1 = 1                                    
+  proxy3 = 1                               |  2 = 3                                    
+  proxy4 = 1                               |  3 = 3                                    
+                                           |  4 = 5                                    
+---------------------------------------------------------------------------------------
+Netlists do not match.
+
+Subcircuit pins:
+Circuit 1: extracted                       |Circuit 2: extracted                       
+-------------------------------------------|-------------------------------------------
+vin                                        |vin                                        
+vdd                                        |vdd                                        
+vss                                        |vss                                        
+phi2_bar                                   |phi2_bar                                   
+phi2                                       |phi2                                       
+phi1                                       |(no matching pin)                          
+vout                                       |(no matching pin)                          
+(no matching pin)                          |phi1                                       
+(no matching pin)                          |vout                                       
+phi1                                       |(no matching pin)                          
+vout                                       |(no matching pin)                          
+---------------------------------------------------------------------------------------
+Cell pin lists for extracted and extracted altered to match.
+Device classes extracted and extracted are equivalent.
+
+Final result: Top level cell failed pin matching.

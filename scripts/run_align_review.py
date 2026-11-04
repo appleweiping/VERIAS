@@ -23,18 +23,21 @@ def _dump(path, value):
     Path(path).write_text(json.dumps(value, indent=2, default=str) + "\n", encoding="utf-8")
 
 
+DEFAULT_ARM = "rules+r5+r7"
+
+
 def generate_pair(meta, output, target=24, max_seconds=900, seed=0, tree_heuristic="bbox",
-                  selection_profile="review_wired"):
-    from n2s.align_inputs import align_registry, load_prepared
+                  selection_profile="review_wired", arm=DEFAULT_ARM, max_attempts=256):
+    from n2s.align_inputs import load_prepared, registry_for
     from n2s.config import profile
-    from n2s.drawio import read_drawio, to_drawio
-    from n2s.intent import rule_intent
+    from n2s.drawio import read_drawio
     from n2s.junctions import write_presentation
     from n2s.pipeline import evaluate
     from n2s.reverify import reverify
-    from n2s.search import arrangement_context
     from probe.m3.designer_search import run_designer_method, selection_policy
     from probe.m3.unique_search import UniqueBudget
+    from r4_run_designer import build_arm, persist_selection, tag_of
+    from r4_export_deliverables import read_selected
     import cairosvg
     from PIL import Image
 
@@ -45,7 +48,7 @@ def generate_pair(meta, output, target=24, max_seconds=900, seed=0, tree_heurist
         "id": meta["id"], "source_preparation": meta,
         "required_profile": "saved_structure_and_native_fidelity",
         "pipeline_status": "blocked",
-        "generation": {"status": "blocked", "selection_profile": selection_profile},
+        "generation": {"status": "blocked", "selection_profile": selection_profile, "arm": arm},
         "saved_structure": {"status": "not_run"},
         "presentation": {"status": "not_run"},
         "official_reference": {"status": meta.get("official_match_status", "unreviewed"),
@@ -61,26 +64,34 @@ def generate_pair(meta, output, target=24, max_seconds=900, seed=0, tree_heurist
     try:
         c = load_prepared(meta)
         item = {"id": meta["id"], "source": "ALIGN-public", "caption": None, "circuit": c}
-        ctx = arrangement_context(item, seed_block=seed)
-        cfg = replace(ctx.cfg, label_port="keep", port_bar=True, tree_heuristic=tree_heuristic)
-        budget = UniqueBudget(target=target, max_attempts=256, max_seconds=max_seconds)
-        row = run_designer_method(ctx, cfg, rule_intent(ctx), budget=budget, tag="rules", selection=selection_profile)
-        final = row.pop("_sch")
-        pool = row.pop("_pool")
-        for cand in pool.cands:
-            (out / f"cand_{cand.idx:03d}.drawio").write_text(to_drawio(cand.ev.sch), encoding="utf-8")
-        row = {k: v for k, v in row.items() if not k.startswith("_")}
+        if arm.split("+", 1)[0] != "rules":
+            raise ValueError("The strict review runner requires a rules-based arm")
+        if "jsel" in arm.split("+")[1:] and selection_profile != "j":
+            raise ValueError("arm jsel conflicts with the explicit selection profile")
+        ctx, cfg, intent, options = build_arm(item, arm, seed)
+        cfg = replace(cfg, tree_heuristic=tree_heuristic)
+        options["selection"] = selection_profile
+        budget = UniqueBudget(target=target, max_attempts=max_attempts, max_seconds=max_seconds)
+        row = run_designer_method(ctx, cfg, intent, budget=budget, tag=tag_of(arm), **options)
+        row, candidates = persist_selection(row, out)
+        row.update(cid=meta["id"], arm=arm, seed=seed, intent=json.loads(intent.to_json()))
         _dump(out / "search.json", row)
+        _dump(out / "row.json", row)
         selected = out / "selected.drawio"
-        selected.write_text(to_drawio(final), encoding="utf-8")
-        record["artifacts"]["selected_drawio"] = str(selected)
-        record["artifacts"]["search"] = str(out / "search.json")
+        record["artifacts"].update(selected_drawio=str(selected), search=str(out / "search.json"),
+                                   normalized_drawio=str(out / "selected_normalized.drawio"),
+                                   candidates=str(out / "candidates.json"))
         record["generation"] = {
-            "status": "completed", "method": "rules", "seed": seed,
+            "status": "completed", "method": "rules", "arm": arm, "seed": seed,
             "tree_heuristic": tree_heuristic,
             "selection_profile": selection_profile, "selection_policy": selection_policy(selection_profile),
             "requested_budget": {"target": target, "max_attempts": budget.max_attempts, "max_seconds": max_seconds},
             "search_wall_seconds": row.get("wall"),
+            "candidate_metrics_scope": "historical pretransform selected candidate",
+            "final_artifact_metrics": row.get("final_artifact_metrics"),
+            "final_artifact_metrics_scope": row.get("final_artifact_metrics_scope"),
+            "selected_artifact": row["selected_artifact"],
+            "body_tie_final": row.get("body_tie_final"),
             "target": target, "n_unique": row.get("n_unique"),
             "budget_status": row.get("budget_status"), "selected_idx": row.get("selected_idx"),
             "direction_mirrored": row.get("dir_mirrored"), "direction_ok": row.get("dir_ok"),
@@ -89,6 +100,14 @@ def generate_pair(meta, output, target=24, max_seconds=900, seed=0, tree_heurist
                 "readback_emitted_label_counts", "realization_attempts",
                 "selected_realization_attempt", "fallback_kind")},
         }
+        # A binding failure remains a failure even if native connectivity passes;
+        # continue the saved-file/native diagnostics so the case retains its evidence.
+        try:
+            _, selected_provenance = read_selected(out, row, c)
+            record["selected_provenance"] = selected_provenance
+            record["selection_binding"] = {"status": "passed"}
+        except (ValueError, OSError) as exc:
+            record["selection_binding"] = {"status": "failed", "error": f"{type(exc).__name__}: {exc}"}
         # Read the actual saved bytes before accepting or transforming the file.
         saved = read_drawio(selected.read_text(encoding="utf-8"), meta["id"], scene=True)
         ev = evaluate(c, saved, via_drawio=False, cfg=profile("r3"))
@@ -116,13 +135,14 @@ def generate_pair(meta, output, target=24, max_seconds=900, seed=0, tree_heurist
             "reverified": drv.verified, "visible_full": bool(rep["after"]["visible_full"]),
             "node_names": rep.get("node_names"), "png_size": size,
         }
-        record["generation"]["status"] = "passed" if record["presentation"]["status"] == "passed" else "failed"
+        record["generation"]["status"] = "passed" if (record["presentation"]["status"] == "passed"
+            and record["selection_binding"]["status"] == "passed") else "failed"
         from verify_align_ngspice import required_structural_checks_passed, verify_saved_drawing
         native = verify_saved_drawing(
             c, delivered,
             source_deck=Path(meta["normalized_path"]).read_text(encoding="utf-8"),
             top=meta.get("top") or c.name, out_dir=out / "native",
-            registry=align_registry if meta.get("requires_registry") else None,
+            registry=registry_for(meta),
         )
         record["native_extraction"] = {
             key: native.get(key, {"status": "not_run"})
@@ -152,6 +172,8 @@ def main():
     ap.add_argument("--ids", default="", help="comma-separated pair IDs; default all")
     ap.add_argument("--workers", type=int, default=2)
     ap.add_argument("--target", type=int, default=24)
+    ap.add_argument("--max-attempts", type=int, default=256)
+    ap.add_argument("--arm", default=DEFAULT_ARM, help="shared production arm; rules replays the legacy conventions")
     ap.add_argument("--max-seconds", type=float, default=900)
     ap.add_argument("--seed", type=int, default=0)
     ap.add_argument("--tree-heuristic", choices=("bbox", "tree_l1"), default="bbox",
@@ -159,8 +181,8 @@ def main():
     ap.add_argument("--selection-profile", choices=("review_wired", "designer", "j"), default="review_wired",
                     help="review_wired prefers known normal realizations after verification and hard/severe defects")
     args = ap.parse_args()
-    if args.workers < 1 or args.target < 1 or args.max_seconds <= 0:
-        ap.error("workers, target and max-seconds must be positive")
+    if args.workers < 1 or args.target < 1 or args.max_attempts < 1 or args.max_seconds <= 0:
+        ap.error("workers, target, max-attempts and max-seconds must be positive")
     manifest = json.loads(args.inputs.read_text(encoding="utf-8"))
     pairs = manifest["pairs"]
     ids = [p["id"] for p in pairs]
@@ -174,7 +196,7 @@ def main():
     records = []
     with ProcessPoolExecutor(max_workers=args.workers) as ex:
         futures = {ex.submit(generate_pair, p, str(args.out), args.target, args.max_seconds, args.seed,
-                             args.tree_heuristic, args.selection_profile): p
+                             args.tree_heuristic, args.selection_profile, args.arm, args.max_attempts): p
                    for p in selected}
         for future in as_completed(futures):
             meta = futures[future]
@@ -194,7 +216,9 @@ def main():
             _dump(args.out / "RUN_MANIFEST.json", {
                 "source_manifest": str(args.inputs.resolve()), "requested_ids": [p["id"] for p in selected],
                 "completed": len(ordered), "summary": summary, "pairs": ordered,
-                "selection_profile": args.selection_profile,
+                "selection_profile": args.selection_profile, "arm": args.arm,
+                "requested_budget": {"target": args.target, "max_attempts": args.max_attempts,
+                                     "max_seconds": args.max_seconds},
                 "required_profile": "saved_structure_and_native_fidelity; simulation and official layout remain separate",
             })
     if len(records) != len(selected):

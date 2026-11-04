@@ -1,0 +1,111 @@
+[
+  {
+   "name": [
+      "extracted",
+      "extracted"
+   ],
+   "devices": [
+       [
+         ["sg13_lv_pmos", 14],
+         ["sg13_lv_nmos", 16],
+         ["sg13_hv_nmos", 2],
+         ["sg13_hv_pmos", 2],
+         ["r", 1],
+         ["(no matching element)", 0 ]
+       ], [
+         ["sg13_lv_pmos", 14 ],
+         ["sg13_lv_nmos", 16 ],
+         ["sg13_hv_nmos", 2 ],
+         ["sg13_hv_pmos", 2 ],
+         ["(no matching element)", 0 ],
+         ["rppd", 1 ]
+       ]
+   ],
+   "nets": [
+    16,
+    16
+   ],
+   "badnets": [
+      [
+        [
+          [
+            "out1",
+            [
+              [ "sg13_hv_nmos", "gate", 1 ],
+              [ "sg13_hv_pmos", "gate", 1 ],
+              [ "sg13_lv_pmos", "drain|source", 1 ],
+              [ "r", "end_a|end_b", 1 ],
+              [ "sg13_lv_nmos", "drain|source", 1 ]
+            ]
+          ]
+        ], [
+          [
+            "OUT1",
+            [
+              [ "sg13_hv_pmos", "gate", 1 ],
+              [ "rppd", "end_a|end_b", 1 ],
+              [ "sg13_hv_nmos", "gate", 1 ],
+              [ "sg13_lv_pmos", "drain|source", 1 ],
+              [ "sg13_lv_nmos", "drain|source", 1 ]
+            ]
+          ]
+        ]
+      ],
+      [
+        [
+          [
+            "out",
+            [
+              [ "sg13_hv_nmos", "drain|source", 1 ],
+              [ "sg13_hv_pmos", "drain|source", 1 ],
+              [ "r", "end_a|end_b", 1 ]
+            ]
+          ]
+        ], [
+          [
+            "OUT",
+            [
+              [ "sg13_hv_pmos", "drain|source", 1 ],
+              [ "rppd", "end_a|end_b", 1 ],
+              [ "sg13_hv_nmos", "drain|source", 1 ]
+            ]
+          ]
+        ]
+      ]
+   ],
+   "badelements": [
+      [
+        [
+          [
+            "r:21",
+            [
+              [ "end_a", 5 ]
+            ]
+          ]
+        ], [
+          [
+            "rppd:21",
+            [
+              [ "end_a", 5 ]
+            ]
+          ]
+        ]
+      ]
+   ],
+   "pins": [
+      [
+        "inp",
+        "inn",
+        "out",
+        "gnd",
+        "2v0"
+      ], [
+        "INP",
+        "INN",
+        "OUT",
+        "GND",
+        "2V0"
+      ]
+   ]
+  }
+]

@@ -1,0 +1,117 @@
+{
+ "condition": "raw",
+ "convert_report": {
+  "by_kind": {
+   "nmos": 3,
+   "pmos": 3
+  },
+  "control_blocks": 0,
+  "converted": 6,
+  "extra_pins": {},
+  "kept_x": [],
+  "ok": true,
+  "pdk": "sky130",
+  "pin_count_errors": [],
+  "unknown_models": []
+ },
+ "deck": "/workspace/n2s-cloud/continuation/nsx-freeze2-recovery-01/inputs/c_4c3103451e4c.sp",
+ "deck_sha256": "517d315dbf52c0a2e0fc7173a1728f8bff4a250f549e5b6dea33438f75a50e40",
+ "dev": {
+  "D3": "D3",
+  "M1": "M4",
+  "M2": "M7",
+  "M3": "M8",
+  "M4": "M2",
+  "M7": "M1",
+  "M8": "M3"
+ },
+ "dev_converted": {
+  "D3": "D3",
+  "M1": "M4",
+  "M2": "M7",
+  "M3": "M8",
+  "M4": "M2",
+  "M7": "M1",
+  "M8": "M3"
+ },
+ "diagnostic_workaround": null,
+ "id": "c_4c3103451e4c",
+ "ingest_ok": true,
+ "license": [
+  "Apache-2.0"
+ ],
+ "n_devices": 7,
+ "net": {
+  "avdd": "avdd",
+  "avss": "avss",
+  "dvdd": "dvdd",
+  "dvss": "dvss",
+  "in": "in",
+  "in_b": "in_b",
+  "out": "out",
+  "out_b": "out_b"
+ },
+ "net_map_issues": [],
+ "opaque_id": "nsx020",
+ "path": "xschem/ov_level_shifter.sch",
+ "pdk": "sky130",
+ "ports": [
+  {
+   "direction": "inout",
+   "name": "avdd",
+   "role": "supply"
+  },
+  {
+   "direction": "inout",
+   "name": "dvdd",
+   "role": "supply"
+  },
+  {
+   "direction": "in",
+   "name": "in",
+   "role": "signal"
+  },
+  {
+   "direction": "out",
+   "name": "out",
+   "role": "signal"
+  },
+  {
+   "direction": "out",
+   "name": "out_b",
+   "role": "signal"
+  },
+  {
+   "direction": "inout",
+   "name": "avss",
+   "role": "ground"
+  },
+  {
+   "direction": "inout",
+   "name": "dvss",
+   "role": "ground"
+  }
+ ],
+ "rails_seen_by_framework": {
+  "avdd": "supply",
+  "avss": "ground",
+  "dvdd": "supply",
+  "dvss": "ground"
+ },
+ "repo": "efabless/sky130_vbl_ip__overvoltage",
+ "roundtrip_issues": [],
+ "roundtrip_ok": true,
+ "sch": "/workspace/n2s-cloud/continuation/nsx-freeze2-recovery-01/n2s_data/stage1/efabless__sky130_vbl_ip__overvoltage/xschem/ov_level_shifter.sch",
+ "seed": 0,
+ "sha": "734ceec4064fa0be1f9b0a063e62662e089737c1",
+ "sim_netlist": "/workspace/n2s-cloud/continuation/nsx-freeze2-recovery-01/n2s_data/netlists/sim/c_4c3103451e4c.spice",
+ "sim_sha256": "e616efece6aa7e9e132acd8a81f0e8e73994e7626487f4fa8baeb9050e44d1bb",
+ "spice_ground_merge": [],
+ "sym_dirs": [
+  "/workspace/n2s-cloud/continuation/nsx-freeze2-recovery-01/n2s_data/stage1/efabless__sky130_vbl_ip__overvoltage/xschem",
+  "/workspace/n2s-cloud/continuation/nsx-freeze2-recovery-01/n2s_data/stage1/efabless__sky130_vbl_ip__overvoltage/xschem",
+  "/workspace/n2s-cloud/continuation/nsx-freeze2-recovery-01/n2s_data/stage1/efabless__sky130_vbl_ip__overvoltage"
+ ],
+ "tier": "S",
+ "unresolved_cells": []
+}

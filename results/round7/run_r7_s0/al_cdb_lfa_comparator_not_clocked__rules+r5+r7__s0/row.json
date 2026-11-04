@@ -1,0 +1,287 @@
+{
+ "id": "al_cdb_lfa_comparator_not_clocked",
+ "n": 22,
+ "tier": "M",
+ "method": "rules+r5+r7",
+ "mix": "round4-designer",
+ "arm": "rules+r5+r7",
+ "seed_block": 0,
+ "n_stages": 4,
+ "J": 22,
+ "Jp": 22,
+ "G_nr": 0,
+ "X": 13,
+ "Lw": 9,
+ "B": 83,
+ "WL": 20110.0,
+ "area": 1742000,
+ "hard": 0,
+ "K": 22,
+ "S": 60.452,
+ "verified": true,
+ "rung": 0,
+ "draw_hash": "00e84e3cc53b7f81",
+ "label_rollbacks": [],
+ "arr_source": "intent_flat",
+ "arr_key": "0b1f8a53f8ff1bd0",
+ "n_blocks": 4,
+ "stage": "label",
+ "pl_hash": "9521caaaa711a10a",
+ "labels": [
+  "Von"
+ ],
+ "n_arr": 26,
+ "n_eval": 24,
+ "n_leafsets": 11,
+ "n_leafspecs": 27,
+ "det_sum": 24.132,
+ "det_max": 4.094,
+ "t_eval_sum": 96.27,
+ "n_computed_engine": 24,
+ "tie_fired": false,
+ "n_tied": 0,
+ "n_tie_set": null,
+ "dir_mirrored": false,
+ "dir_ok": true,
+ "n_refill_dup": 0,
+ "direction_normalization_report": null,
+ "n_refill_short": 0,
+ "n_dup_eval": 0,
+ "pairs_hard_hash": "246110b71a6b",
+ "pairs_soft_hash": "6666ea0e1b23",
+ "n_soft_edits": 1,
+ "t_first_verified": 6.253,
+ "constructive_leaves": 0,
+ "body_tie_final": {
+  "applied": true,
+  "n_body_tied": 7,
+  "rung": 0
+ },
+ "unique_target": 24,
+ "n_unique": 24,
+ "budget_status": "target_reached",
+ "n_attempts": 46,
+ "selected_idx": 10,
+ "selected_source": "label",
+ "wall": 147.284,
+ "DCO": {
+  "X": 13,
+  "Lw_sig": 5,
+  "pair_miss": 0,
+  "axis_excess": 1,
+  "side_miss": 0,
+  "rel_miss": 0,
+  "label_wired": 0,
+  "B": 83,
+  "aspect": 2.3356164383561646,
+  "flow_miss": 0,
+  "aspect_raw": 4.836,
+  "DCO": 26.4856,
+  "details": {
+   "signal_labels": [
+    "von"
+   ],
+   "wired_label_nets": [],
+   "unmirrored_pairs": [],
+   "split_axes": [
+    {
+     "axis_group": [
+      "S4"
+     ],
+     "n_axes": 2
+    }
+   ],
+   "side_violations": [],
+   "relation_violations": [],
+   "reference_violations": []
+  }
+ },
+ "intent_source": "rules",
+ "compile_report": {
+  "n_blocks": 4,
+  "unclaimed_stages": [],
+  "dropped_relations": [],
+  "arrangements": [
+   "intent_flat"
+  ],
+  "pair_adds": [],
+  "labels": [],
+  "direction_source": "rules"
+ },
+ "n_intent_unique": 1,
+ "block_report": [],
+ "cid": "al_cdb_lfa_comparator_not_clocked",
+ "seed": 0,
+ "wall_job": 147.48,
+ "intent": {
+  "aspect_glyph": true,
+  "axis_groups": [
+   [
+    "S2"
+   ],
+   [
+    "S3"
+   ],
+   [
+    "S4"
+   ]
+  ],
+  "axis_per_pair": true,
+  "bias_nets": [],
+  "ends_free": false,
+  "flow_rtl": [],
+  "function": "",
+  "ground": [
+   "cgnd"
+  ],
+  "groups": [
+   {
+    "devices": [
+     "M21",
+     "M9"
+    ],
+    "id": "S1",
+    "name": "bias"
+   },
+   {
+    "devices": [
+     "M0",
+     "M5",
+     "M11",
+     "M1",
+     "M2"
+    ],
+    "id": "S2",
+    "name": "input"
+   },
+   {
+    "devices": [
+     "M16",
+     "M18",
+     "M19",
+     "M13",
+     "M15",
+     "M12",
+     "M14",
+     "M17"
+    ],
+    "id": "S3",
+    "name": "gain"
+   },
+   {
+    "devices": [
+     "M20",
+     "M3",
+     "M4",
+     "M6",
+     "M7",
+     "M10",
+     "M8"
+    ],
+    "id": "S4",
+    "name": "gain"
+   }
+  ],
+  "label_nets": [],
+  "pair_axis": "vertical",
+  "pairs": [
+   [
+    "M0",
+    "M5"
+   ],
+   [
+    "M1",
+    "M2"
+   ],
+   [
+    "M10",
+    "M8"
+   ],
+   [
+    "M12",
+    "M14"
+   ],
+   [
+    "M13",
+    "M15"
+   ],
+   [
+    "M3",
+    "M4"
+   ],
+   [
+    "M6",
+    "M7"
+   ]
+  ],
+  "port_roles": {
+   "Vdd": "supply",
+   "Vn": "signal_in",
+   "Vout": "signal_out",
+   "Vp": "signal_in",
+   "cgnd": "ground"
+  },
+  "port_sides": {
+   "Vn": "right",
+   "Vout": "right",
+   "Vp": "left"
+  },
+  "quads": [],
+  "references": [],
+  "relations": [
+   [
+    "S4",
+    "right_of",
+    "S2"
+   ],
+   [
+    "S1",
+    "left_of",
+    "S2"
+   ],
+   [
+    "S3",
+    "right_of",
+    "S4"
+   ]
+  ],
+  "repairs": [
+   "r7: S4 (a latch fed through mirror copies of S2's diode loads) right of S2, own axis",
+   "r7: side-out stage joined to its driver by name: Von, Vop"
+  ],
+  "source": "rules",
+  "split_nets": [
+   "Von",
+   "Vop"
+  ],
+  "stacks": [
+   [
+    "M17",
+    "M16"
+   ],
+   [
+    "M1",
+    "M5"
+   ],
+   [
+    "M13",
+    "M12"
+   ],
+   [
+    "M15",
+    "M14"
+   ],
+   [
+    "M21",
+    "M9"
+   ],
+   [
+    "M2",
+    "M0"
+   ]
+  ],
+  "supply": [
+   "Vdd"
+  ]
+ }
+}

@@ -1,0 +1,57 @@
+[
+  {
+    "stage": "netlist",
+    "returncode": 0,
+    "seconds": 8.9662838990007,
+    "argv": [
+      "python",
+      "-I",
+      "scripts/r7_nsx/netlist_cells.py",
+      "--ids",
+      "c_29dfb7d0bba3,c_34eaa182758b,c_7dba690867a7,c_81cfe0b783c2,c_9616dfc40c3f,c_00610ffab3d2,c_ab7f4b9d3279,c_d5e0a1a2fd7b,c_565fafa1660e,c_9f34f004390a,c_4b213e00dc59,c_2b370eb91e81,c_f4b6ac828ed2,c_6f285aa0d741,c_efc652fb7e18,c_0dcdb75da1f9,c_fb5c65b8acb1,c_5a7bcf72a7f4,c_43db90439dab,c_4c3103451e4c,c_a3b5438bd2bd,c_28ebba625211,c_f18d1ea43f8d,c_6725bca6d771,c_caa4d5dcf3a3,c_5c3cd8621e6b,c_8b2fecdf01f6,c_d8917acf9e74,c_e7aa511ec263,c_50220e623076,c_0887685ece54,c_e45e3b18409b,c_cc7266493528,c_ff3a2db3774a,c_e35c26f8f9bb,c_e82e3544f13b,c_a9cc5633b1a8,c_537415bda8b3,c_ee1acdc509cf,c_13a7aed82288,c_47b09bab57b4,c_71ef790b63fc,c_114f3b8cf043,c_189014ba89af,c_e4ca3c9fffa6,c_a7e009382b16,c_e9cc79d8fa4a,c_0910553bbdcb,c_8ecc73923faa",
+      "--nsx",
+      "/workspace/n2s-cloud/continuation/nsx-freeze2-recovery-01"
+    ]
+  },
+  {
+    "stage": "inputs",
+    "returncode": 0,
+    "seconds": 4.197847112998716,
+    "argv": [
+      "python",
+      "scripts/r7_nsx/make_inputs.py",
+      "--ids",
+      "c_29dfb7d0bba3,c_34eaa182758b,c_7dba690867a7,c_81cfe0b783c2,c_9616dfc40c3f,c_00610ffab3d2,c_ab7f4b9d3279,c_d5e0a1a2fd7b,c_565fafa1660e,c_9f34f004390a,c_4b213e00dc59,c_2b370eb91e81,c_f4b6ac828ed2,c_6f285aa0d741,c_efc652fb7e18,c_0dcdb75da1f9,c_fb5c65b8acb1,c_5a7bcf72a7f4,c_43db90439dab,c_4c3103451e4c,c_a3b5438bd2bd,c_28ebba625211,c_f18d1ea43f8d,c_6725bca6d771,c_caa4d5dcf3a3,c_5c3cd8621e6b,c_8b2fecdf01f6,c_d8917acf9e74,c_e7aa511ec263,c_50220e623076,c_0887685ece54,c_e45e3b18409b,c_cc7266493528,c_ff3a2db3774a,c_e35c26f8f9bb,c_e82e3544f13b,c_a9cc5633b1a8,c_537415bda8b3,c_ee1acdc509cf,c_13a7aed82288,c_47b09bab57b4,c_71ef790b63fc,c_114f3b8cf043,c_189014ba89af,c_e4ca3c9fffa6,c_a7e009382b16,c_e9cc79d8fa4a,c_0910553bbdcb,c_8ecc73923faa",
+      "--nsx",
+      "/workspace/n2s-cloud/continuation/nsx-freeze2-recovery-01"
+    ]
+  },
+  {
+    "stage": "annotate",
+    "returncode": 1,
+    "seconds": 0.19424619499841356,
+    "argv": [
+      "python",
+      "scripts/r7_nsx/annotate_from_sch.py",
+      "--ids",
+      "c_29dfb7d0bba3,c_34eaa182758b,c_7dba690867a7,c_81cfe0b783c2,c_9616dfc40c3f,c_00610ffab3d2,c_ab7f4b9d3279,c_d5e0a1a2fd7b,c_565fafa1660e,c_9f34f004390a,c_4b213e00dc59,c_2b370eb91e81,c_f4b6ac828ed2,c_6f285aa0d741,c_efc652fb7e18,c_0dcdb75da1f9,c_fb5c65b8acb1,c_5a7bcf72a7f4,c_43db90439dab,c_4c3103451e4c,c_a3b5438bd2bd,c_28ebba625211,c_f18d1ea43f8d,c_6725bca6d771,c_caa4d5dcf3a3,c_5c3cd8621e6b,c_8b2fecdf01f6,c_d8917acf9e74,c_e7aa511ec263,c_50220e623076,c_0887685ece54,c_e45e3b18409b,c_cc7266493528,c_ff3a2db3774a,c_e35c26f8f9bb,c_e82e3544f13b,c_a9cc5633b1a8,c_537415bda8b3,c_ee1acdc509cf,c_13a7aed82288,c_47b09bab57b4,c_71ef790b63fc,c_114f3b8cf043,c_189014ba89af,c_e4ca3c9fffa6,c_a7e009382b16,c_e9cc79d8fa4a,c_0910553bbdcb,c_8ecc73923faa",
+      "--nsx",
+      "/workspace/n2s-cloud/continuation/nsx-freeze2-recovery-01",
+      "--check"
+    ]
+  },
+  {
+    "stage": "render",
+    "returncode": 0,
+    "seconds": 15.42398827299985,
+    "argv": [
+      "python",
+      "-I",
+      "scripts/r7_nsx/render_sch.py",
+      "--ids",
+      "c_29dfb7d0bba3,c_34eaa182758b,c_7dba690867a7,c_81cfe0b783c2,c_9616dfc40c3f,c_00610ffab3d2,c_ab7f4b9d3279,c_d5e0a1a2fd7b,c_565fafa1660e,c_9f34f004390a,c_4b213e00dc59,c_2b370eb91e81,c_f4b6ac828ed2,c_6f285aa0d741,c_efc652fb7e18,c_0dcdb75da1f9,c_fb5c65b8acb1,c_5a7bcf72a7f4,c_43db90439dab,c_4c3103451e4c,c_a3b5438bd2bd,c_28ebba625211,c_f18d1ea43f8d,c_6725bca6d771,c_caa4d5dcf3a3,c_5c3cd8621e6b,c_8b2fecdf01f6,c_d8917acf9e74,c_e7aa511ec263,c_50220e623076,c_0887685ece54,c_e45e3b18409b,c_cc7266493528,c_ff3a2db3774a,c_e35c26f8f9bb,c_e82e3544f13b,c_a9cc5633b1a8,c_537415bda8b3,c_ee1acdc509cf,c_13a7aed82288,c_47b09bab57b4,c_71ef790b63fc,c_114f3b8cf043,c_189014ba89af,c_e4ca3c9fffa6,c_a7e009382b16,c_e9cc79d8fa4a,c_0910553bbdcb,c_8ecc73923faa",
+      "--nsx",
+      "/workspace/n2s-cloud/continuation/nsx-freeze2-recovery-01"
+    ]
+  }
+]

@@ -1,0 +1,224 @@
+{
+ "condition": "raw",
+ "convert_report": {
+  "by_kind": {
+   "nmos": 3,
+   "res": 22
+  },
+  "control_blocks": 0,
+  "converted": 25,
+  "extra_pins": {
+   "R1": {
+    "b": "VSS"
+   },
+   "R10": {
+    "b": "VSS"
+   },
+   "R11": {
+    "b": "VSS"
+   },
+   "R12": {
+    "b": "VSS"
+   },
+   "R13": {
+    "b": "VSS"
+   },
+   "R14": {
+    "b": "VSS"
+   },
+   "R15": {
+    "b": "VSS"
+   },
+   "R16": {
+    "b": "VSS"
+   },
+   "R17": {
+    "b": "VSS"
+   },
+   "R18": {
+    "b": "VSS"
+   },
+   "R19": {
+    "b": "VSS"
+   },
+   "R2": {
+    "b": "VSS"
+   },
+   "R20": {
+    "b": "VSS"
+   },
+   "R21": {
+    "b": "VSS"
+   },
+   "R22": {
+    "b": "VSS"
+   },
+   "R3": {
+    "b": "VSS"
+   },
+   "R4": {
+    "b": "VSS"
+   },
+   "R5": {
+    "b": "VSS"
+   },
+   "R6": {
+    "b": "VSS"
+   },
+   "R7": {
+    "b": "VSS"
+   },
+   "R8": {
+    "b": "VSS"
+   },
+   "R9": {
+    "b": "VSS"
+   }
+  },
+  "kept_x": [],
+  "ok": true,
+  "pdk": "sky130",
+  "pin_count_errors": [],
+  "unknown_models": []
+ },
+ "deck": "/tmp/claude-0/r7/nsx_test/inputs/c_127fc646988a.sp",
+ "deck_sha256": "361de57388f88264bcf29b82c8f2f4909d1e4089e082dd95c33f77c925f8b537",
+ "dev": {
+  "M1": "M3",
+  "M2": "M2",
+  "M3": "M1",
+  "R1": "R11",
+  "R10": "R21",
+  "R11": "R3",
+  "R12": "R12",
+  "R13": "R8",
+  "R14": "R16",
+  "R15": "R18",
+  "R16": "R6",
+  "R17": "R10",
+  "R18": "R13",
+  "R19": "R17",
+  "R2": "R5",
+  "R20": "R9",
+  "R21": "R7",
+  "R22": "R2",
+  "R3": "R14",
+  "R4": "R15",
+  "R5": "R22",
+  "R6": "R19",
+  "R7": "R20",
+  "R8": "R1",
+  "R9": "R4"
+ },
+ "dev_converted": {
+  "M1": "M3",
+  "M2": "M2",
+  "M3": "M1",
+  "R1": "R11",
+  "R10": "R21",
+  "R11": "R3",
+  "R12": "R12",
+  "R13": "R8",
+  "R14": "R16",
+  "R15": "R18",
+  "R16": "R6",
+  "R17": "R10",
+  "R18": "R13",
+  "R19": "R17",
+  "R2": "R5",
+  "R20": "R9",
+  "R21": "R7",
+  "R22": "R2",
+  "R3": "R14",
+  "R4": "R15",
+  "R5": "R22",
+  "R6": "R19",
+  "R7": "R20",
+  "R8": "R1",
+  "R9": "R4"
+ },
+ "diagnostic_workaround": null,
+ "id": "c_127fc646988a",
+ "ingest_ok": true,
+ "license": [
+  "Apache-2.0"
+ ],
+ "n_devices": 25,
+ "net": {
+  "IBIAS1": "IBIAS1",
+  "IBIAS2": "IBIAS2",
+  "VDD": "VDD",
+  "VREF": "VREF",
+  "VSS": "VSS",
+  "net1": "net1",
+  "net10": "net10",
+  "net11": "net11",
+  "net12": "net12",
+  "net13": "net13",
+  "net14": "net14",
+  "net15": "net15",
+  "net16": "net16",
+  "net17": "net17",
+  "net18": "net18",
+  "net19": "net19",
+  "net2": "net2",
+  "net3": "net3",
+  "net4": "net4",
+  "net5": "net5",
+  "net6": "net6",
+  "net7": "net7",
+  "net8": "net8",
+  "net9": "net9"
+ },
+ "net_map_issues": [],
+ "opaque_id": "nsx047",
+ "path": "xschem/bias-net/schematics/bias-network.sch",
+ "pdk": "sky130",
+ "ports": [
+  {
+   "direction": "inout",
+   "name": "VDD",
+   "role": "supply"
+  },
+  {
+   "direction": "out",
+   "name": "IBIAS1",
+   "role": "signal"
+  },
+  {
+   "direction": "out",
+   "name": "IBIAS2",
+   "role": "signal"
+  },
+  {
+   "direction": "out",
+   "name": "VREF",
+   "role": "signal"
+  },
+  {
+   "direction": "inout",
+   "name": "VSS",
+   "role": "ground"
+  }
+ ],
+ "rails_seen_by_framework": {
+  "VDD": "supply",
+  "VSS": "ground"
+ },
+ "repo": "premiummayonnaise/tt_sky26b_ldo_andriansyah",
+ "roundtrip_issues": [],
+ "roundtrip_ok": true,
+ "sch": "/tmp/claude-0/r7/nsx_test/n2s_data/stage1/premiummayonnaise__tt_sky26b_ldo_andriansyah/xschem/bias-net/schematics/bias-network.sch",
+ "seed": 0,
+ "sha": "c97e77ec99ed19ad3737335d1ee50d9a75da9f40",
+ "sim_netlist": "/tmp/claude-0/r7/nsx_test/n2s_data/netlists/sim/c_127fc646988a.spice",
+ "sim_sha256": "17bcb14c833bc31dbc86e5a86aec4eef58a939ae01871e1604ac295070c27a67",
+ "spice_ground_merge": [],
+ "sym_dirs": [
+  "/tmp/claude-0/r7/nsx_test/n2s_data/stage1/premiummayonnaise__tt_sky26b_ldo_andriansyah/xschem/bias-net/schematics",
+  "/tmp/claude-0/r7/nsx_test/n2s_data/stage1/premiummayonnaise__tt_sky26b_ldo_andriansyah/xschem/bias-net/schematics",
+  "/tmp/claude-0/r7/nsx_test/n2s_data/stage1/premiummayonnaise__tt_sky26b_ldo_andriansyah"
+ ],
+ "tier": "M",
+ "unresolved_cells": []
+}

@@ -49,9 +49,16 @@ def to_svg(sch: Schematic, margin=30, stroke="#000") -> str:
             continue
         if inst.role == "netlabel":
             px, py = inst.pin_xy("t")
-            anchor = "end" if inst.flipH else "start"
-            dx = -3 if inst.flipH else 3
-            ty = py + 12 if inst.flipV else py - 3
+            # round 7 (generality): the text side follows the anchor's position in the label box, as the draw.io writer
+            # encodes it (n2s.drawio: align right when the anchor is in the right half, top when in the upper half).
+            # A label read back from a file has flipH / flipV False, so the flags drew right-aligned labels from their
+            # anchor INTO the device (gate / drain stub labels over symbols and parameter text in the previews)
+            sw, sh = inst.sym.w or 0, inst.sym.h or 0
+            right = (px - inst.x) > sw / 2 if sw else inst.flipH
+            top = (py - inst.y) < sh / 2 if sh else inst.flipV
+            anchor = "end" if right else "start"
+            dx = -3 if right else 3
+            ty = py + 12 if top else py - 3
             out.append(f'<text x="{px + dx}" y="{ty}" font-size="11" font-family="Arial" text-anchor="{anchor}">{escape(inst.label)}</text>')
             continue
         if inst.role == "annot" and (inst.attrs or {}).get("n2s_annot") == "net":   # node name (n2s.net_annotations)

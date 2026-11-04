@@ -1,0 +1,101 @@
+{
+  "format": "n2s_explicit_hierarchy_v1",
+  "root": "top",
+  "source_stats": {
+    "root_cell": "switched_capacitor_filter",
+    "definition_count": 2,
+    "instance_count": 1,
+    "max_instance_depth": 1,
+    "ordered_ports": [
+      "voutn",
+      "voutp",
+      "vinp",
+      "vinn",
+      "id",
+      "agnd",
+      "vss",
+      "vdd"
+    ],
+    "global_nets": [
+      "0"
+    ],
+    "instances_per_definition": {
+      "telescopic_ota": 1
+    },
+    "flat_device_count": 32
+  },
+  "pages": [
+    {
+      "key": "top",
+      "path": [],
+      "cell": "switched_capacitor_filter",
+      "ordered_ports": [
+        "voutn",
+        "voutp",
+        "vinp",
+        "vinn",
+        "id",
+        "agnd",
+        "vss",
+        "vdd"
+      ],
+      "port_map": {
+        "voutn": "voutn",
+        "voutp": "voutp",
+        "vinp": "vinp",
+        "vinn": "vinn",
+        "id": "id",
+        "agnd": "agnd",
+        "vss": "vss",
+        "vdd": "vdd"
+      },
+      "raw_overrides": {},
+      "effective_params": {},
+      "child_pages": {
+        "xi0": "cell_aafa864f52b149aeb93e"
+      },
+      "verified": true,
+      "visible_full": true,
+      "routing": null,
+      "wire_cleanup": null
+    },
+    {
+      "key": "cell_aafa864f52b149aeb93e",
+      "path": [
+        "xi0"
+      ],
+      "cell": "telescopic_ota",
+      "ordered_ports": [
+        "d1",
+        "vdd",
+        "vinn",
+        "vinp",
+        "vss",
+        "vbiasn",
+        "vbiasp1",
+        "vbiasp2",
+        "voutn",
+        "voutp"
+      ],
+      "port_map": {
+        "d1": "id",
+        "vdd": "vdd",
+        "vinn": "net64",
+        "vinp": "net66",
+        "vss": "vss",
+        "vbiasn": "vbiasn",
+        "vbiasp1": "vbiasp1",
+        "vbiasp2": "vbiasp2",
+        "voutn": "voutn",
+        "voutp": "voutp"
+      },
+      "raw_overrides": {},
+      "effective_params": {},
+      "child_pages": {},
+      "verified": true,
+      "visible_full": true,
+      "routing": null,
+      "wire_cleanup": null
+    }
+  ]
+}

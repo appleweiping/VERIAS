@@ -324,11 +324,16 @@ def test_feedback_is_an_overlay_not_a_subtree():
 
 
 def test_flatten_keeps_path_and_instance_parameters():
-    c = parse_netlist(HIER_P, "hier", flatten=True)
+    c = parse_netlist(HIER_P, "hier", flatten=True, profile="r3")
     d = next(x for x in c.devices if x.name.endswith("M1") and "X1" in x.name)
-    assert getattr(d, "path", None) == ("X1",), getattr(d, "path", None)
+    # ACCEPTANCE K1 / IR §2.2: path is the complete device identity;
+    # hierarchy uses instance-path tuples and typed HInst records.
+    assert d.path == ("X1", "M1") and d.name == "/".join(d.path), d.path
     hier = getattr(c, "hierarchy", None)
-    assert hier and hier["X1"]["cell"] == "ota" and hier["X1"]["params"].get("m") in ("2", 2.0, 2), hier
+    assert hier and hier[("X1",)].cell == "ota", hier
+    inst = hier[("X1",)]
+    assert inst.path == ("X1",) and inst.params_inst["m"] == "2" and str(inst.m) == "2"
+    assert d.path in inst.devices and float(d.params["m"].value) == 2
 
 
 # ------------------------------------------------------------------------------------------- D. placement contract
@@ -383,22 +388,39 @@ def test_edge_on_container_is_rejected():
         read_drawio(ET.tostring(root, encoding="unicode"))
 
 
-def test_collapsed_container_is_a_view_with_ports():
-    """a collapsed container hides its children: file-level equivalence alone is not enough. The reader must report
-    the collapsed view, and the view check passes only if every boundary net is a named port on the container."""
-    from n2s.drawio import view_check
+def test_collapsed_container_is_a_view_with_ports(tmp_path):
+    """S10 replacement: the expanded-only MVP rejects a real collapsed view even when its source graph is retained."""
+    from n2s.drawio import cell_index, view_check
+    from n2s.extract import extract
+    from n2s.graph import equivalent
     c = _c(BIAS_AMP, "ba")
     sch, _, _ = generate(c, time_limit=5.0)
-    root = ET.fromstring(to_drawio(sch))
-    rt = root.find(".//root")
-    cont = ET.SubElement(rt, "mxCell", {"id": "blk", "value": "input stage", "style": "swimlane;container=1;collapsible=1;",
-                                        "vertex": "1", "parent": "1", "collapsed": "1"})
-    ET.SubElement(cont, "mxGeometry", {"x": "0", "y": "0", "width": "100", "height": "100", "as": "geometry"})
-    for x in rt.iter("mxCell"):
-        if x.get("id") in ("dev_M1", "dev_M2"):
-            x.set("parent", "blk")
-    rep = view_check(read_drawio(ET.tostring(root, encoding="unicode")), c)
-    assert rep["collapsed_containers"] == ["blk"] and not rep["ok"], rep
+    xml = to_drawio(sch)
+    expanded = read_drawio(xml)
+    assert equivalent(c, extract(expanded)[0], "strict"), "precondition: source drawing verifies"
+    assert view_check(expanded, c)["ok"] is True
+    root = ET.fromstring(xml)
+    cells = cell_index(root)
+    identifier = next(key for key, (_, cell) in cells.items()
+                      if "container=1" in cell.get("style", "")
+                      and sum(child.get("parent") == key and "n2s=device" in child.get("style", "")
+                              for _, child in cells.values()) >= 2)
+    member_parents = {key: cell.get("parent") for key, (_, cell) in cells.items()
+                      if cell.get("parent") == identifier}
+    assert len(member_parents) >= 2
+    cells[identifier][1].set("collapsed", "1")
+    changed = ET.tostring(root, encoding="unicode")
+    assert changed != xml
+    (tmp_path / "expanded-source.drawio").write_text(xml)
+    (tmp_path / "collapsed-actual-container.drawio").write_text(changed)
+    collapsed = read_drawio(changed)
+    assert equivalent(c, extract(collapsed)[0], "strict"), "source graph alone cannot approve a hidden view"
+    assert {key: (inst.x, inst.y) for key, inst in expanded.insts.items()} == {
+        key: (inst.x, inst.y) for key, inst in collapsed.insts.items()}
+    changed_cells = cell_index(ET.fromstring(changed))
+    assert all(changed_cells[key][1].get("parent") == parent for key, parent in member_parents.items())
+    rep = view_check(collapsed, c)
+    assert rep["collapsed_containers"] == [identifier] and rep["ok"] is False, rep
 
 
 # ------------------------------------------------------------------------------------------- G. regression guard

@@ -1,0 +1,278 @@
+{
+ "id": "al_c_72b490a38452",
+ "n": 53,
+ "tier": "XL",
+ "method": "rules+r5+r7",
+ "mix": "round4-designer",
+ "arm": "rules+r5+r7",
+ "seed_block": 0,
+ "n_stages": 6,
+ "J": 14,
+ "Jp": 14,
+ "G_nr": 0,
+ "X": 14,
+ "Lw": 0,
+ "B": 159,
+ "WL": 34950.0,
+ "area": 5647200,
+ "hard": 0,
+ "K": 14,
+ "S": 86.3972,
+ "verified": true,
+ "rung": 1,
+ "draw_hash": "4d85f9bf846afa1a",
+ "label_rollbacks": [],
+ "arr_source": "intent_flat",
+ "arr_key": "bb5bc9effff185ab",
+ "n_blocks": 6,
+ "stage": "arr",
+ "pl_hash": "91510879b5f99e82",
+ "labels": [],
+ "n_arr": 15,
+ "n_eval": 5,
+ "n_leafsets": 5,
+ "n_leafspecs": 17,
+ "det_sum": 19.256,
+ "det_max": 3.348,
+ "t_eval_sum": 903.37,
+ "n_computed_engine": 5,
+ "tie_fired": false,
+ "n_tied": 0,
+ "n_tie_set": null,
+ "dir_mirrored": false,
+ "dir_ok": true,
+ "n_refill_dup": 0,
+ "direction_normalization_report": {
+  "requested": false,
+  "applied": false,
+  "reason": "not_required"
+ },
+ "n_refill_short": 0,
+ "n_dup_eval": 0,
+ "pairs_hard_hash": "4f53cda18c2b",
+ "pairs_soft_hash": "4f53cda18c2b",
+ "n_soft_edits": 0,
+ "t_first_verified": 231.276,
+ "constructive_leaves": 0,
+ "body_tie_final": {
+  "applied": false,
+  "reason": "redrawing_worse",
+  "worse": [
+   "rung"
+  ]
+ },
+ "unique_target": 24,
+ "n_unique": 5,
+ "budget_status": "time_limit",
+ "n_attempts": 21,
+ "selected_idx": 2,
+ "selected_source": "intent_flat",
+ "wall": 972.797,
+ "DCO": {
+  "X": 14,
+  "Lw_sig": 0,
+  "pair_miss": 0,
+  "axis_excess": 0,
+  "side_miss": 0,
+  "rel_miss": 0,
+  "label_wired": 0,
+  "B": 159,
+  "aspect": 0.19706582077716117,
+  "flow_miss": 0,
+  "aspect_raw": 2.697,
+  "DCO": 22.1471,
+  "details": {
+   "signal_labels": [],
+   "wired_label_nets": [],
+   "unmirrored_pairs": [],
+   "split_axes": [],
+   "side_violations": [],
+   "relation_violations": [],
+   "reference_violations": []
+  }
+ },
+ "intent_source": "rules",
+ "compile_report": {
+  "n_blocks": 6,
+  "unclaimed_stages": [],
+  "dropped_relations": [],
+  "arrangements": [
+   "intent_flat"
+  ],
+  "pair_adds": [],
+  "labels": [],
+  "direction_source": "zsrc"
+ },
+ "n_intent_unique": 2,
+ "block_report": [],
+ "cid": "al_c_72b490a38452",
+ "seed": 0,
+ "wall_job": 973.09,
+ "intent": {
+  "aspect_glyph": true,
+  "axis_groups": [],
+  "axis_per_pair": true,
+  "bias_nets": [],
+  "ends_free": false,
+  "flow_rtl": [],
+  "function": "",
+  "ground": [
+   "AVSS"
+  ],
+  "groups": [
+   {
+    "devices": [
+     "MP6",
+     "Q1",
+     "MN3",
+     "MN2",
+     "MN4",
+     "MP8",
+     "xbgrres/R2",
+     "xbgrres/R5",
+     "MNSU2",
+     "MP5",
+     "MP2",
+     "xbgrres/R4",
+     "MP1",
+     "MP4",
+     "MN5"
+    ],
+    "id": "S1",
+    "name": "bias"
+   },
+   {
+    "devices": [
+     "xbgrres/R3",
+     "MP3",
+     "MP7",
+     "xbgrres/R1",
+     "xbgrres/R27",
+     "Q2",
+     "xbgrres/R26"
+    ],
+    "id": "S2",
+    "name": "bias"
+   },
+   {
+    "devices": [
+     "MPSU3",
+     "MPSU4",
+     "MNSU1",
+     "MPSU1",
+     "MPSU2"
+    ],
+    "id": "S3",
+    "name": "other"
+   },
+   {
+    "devices": [
+     "xbgrres/R25",
+     "xbgrres/R23",
+     "xbgrres/R24",
+     "xbgrres/R29",
+     "xbgrres/R28",
+     "xbgrres/R19",
+     "xbgrres/R18",
+     "xbgrres/R20",
+     "xbgrres/R21",
+     "xbgrres/R22",
+     "xbgrres/R17"
+    ],
+    "id": "S4",
+    "name": "bias"
+   },
+   {
+    "devices": [
+     "xbgrres/R6",
+     "xbgrres/R7",
+     "xbgrres/R12",
+     "xbgrres/R11",
+     "xbgrres/R10",
+     "xbgrres/R8",
+     "xbgrres/R9",
+     "xbgrres/R14",
+     "xbgrres/R16",
+     "xbgrres/R13",
+     "xbgrres/R15"
+    ],
+    "id": "S5",
+    "name": "bias"
+   },
+   {
+    "devices": [
+     "MP9",
+     "Q3",
+     "xbgrres/R30",
+     "MN1"
+    ],
+    "id": "S6",
+    "name": "aux"
+   }
+  ],
+  "label_nets": [],
+  "pair_axis": "vertical",
+  "pairs": [],
+  "port_roles": {
+   "AVDD": "supply",
+   "AVSS": "ground",
+   "IOUT1": "signal_out",
+   "VREF": "bias"
+  },
+  "port_sides": {
+   "IOUT1": "right"
+  },
+  "quads": [],
+  "references": [],
+  "relations": [
+   [
+    "S1",
+    "left_of",
+    "S3"
+   ],
+   [
+    "S2",
+    "left_of",
+    "S3"
+   ],
+   [
+    "S4",
+    "left_of",
+    "S3"
+   ],
+   [
+    "S5",
+    "left_of",
+    "S3"
+   ]
+  ],
+  "repairs": [],
+  "source": "rules",
+  "split_nets": [],
+  "stacks": [
+   [
+    "MN2",
+    "Q1"
+   ],
+   [
+    "MPSU2",
+    "MPSU3"
+   ],
+   [
+    "MPSU3",
+    "MPSU1"
+   ],
+   [
+    "MPSU1",
+    "MPSU4"
+   ],
+   [
+    "MPSU4",
+    "MNSU1"
+   ]
+  ],
+  "supply": [
+   "AVDD"
+  ]
+ }
+}

@@ -1,0 +1,115 @@
+{
+ "condition": "raw",
+ "convert_report": {
+  "by_kind": {
+   "nmos": 5,
+   "pmos": 3,
+   "res": 1
+  },
+  "control_blocks": 0,
+  "converted": 9,
+  "extra_pins": {
+   "R7": {
+    "b": "net3"
+   }
+  },
+  "kept_x": [],
+  "ok": true,
+  "pdk": "sky130",
+  "pin_count_errors": [],
+  "unknown_models": []
+ },
+ "deck": "/tmp/claude-0/r7/nsx_test_after/inputs/c_f769a64a5555.sp",
+ "deck_sha256": "f233e497eebfc7ff8abf4f73f2916e5f83949e3062cb6feddf5834d7266d536e",
+ "dev": {
+  "M1": "M7",
+  "M11": "M4",
+  "M2": "M5",
+  "M3": "M1",
+  "M4": "M6",
+  "M5": "M2",
+  "M6": "M11",
+  "M7": "M3",
+  "R7": "R7"
+ },
+ "dev_converted": {
+  "M1": "M7",
+  "M11": "M4",
+  "M2": "M5",
+  "M3": "M1",
+  "M4": "M6",
+  "M5": "M2",
+  "M6": "M11",
+  "M7": "M3",
+  "R7": "R7"
+ },
+ "diagnostic_workaround": null,
+ "id": "c_f769a64a5555",
+ "ingest_ok": true,
+ "license": [
+  "Apache-2.0"
+ ],
+ "n_devices": 9,
+ "net": {
+  "GND": "GND",
+  "Vdd": "Vdd",
+  "in1": "in1",
+  "in2": "in2",
+  "net1": "net1",
+  "net2": "net2",
+  "out1": "out1",
+  "out2": "out2",
+  "ref": "ref"
+ },
+ "net_map_issues": [],
+ "opaque_id": "nsx048",
+ "path": "VoltageBuff.sch",
+ "pdk": "sky130",
+ "ports": [
+  {
+   "direction": "in",
+   "name": "Vdd",
+   "role": "supply"
+  },
+  {
+   "direction": "in",
+   "name": "GND",
+   "role": "ground"
+  },
+  {
+   "direction": "in",
+   "name": "in1",
+   "role": "signal"
+  },
+  {
+   "direction": "in",
+   "name": "in2",
+   "role": "signal"
+  },
+  {
+   "direction": "out",
+   "name": "out2",
+   "role": "signal"
+  }
+ ],
+ "rails_seen_by_framework": {
+  "GND": "ground",
+  "Vdd": "supply"
+ },
+ "repo": "Purdue-IEEE-SMC/sky130_si_ip__saradc_16bit",
+ "roundtrip_issues": [],
+ "roundtrip_ok": true,
+ "sch": "/tmp/claude-0/r7/nsx_test_after/n2s_data/stage1/Purdue-IEEE-SMC__sky130_si_ip__saradc_16bit/VoltageBuff.sch",
+ "seed": 0,
+ "sha": "ab1f69d5fa75cdad789713f8417d88ec2d7e27c5",
+ "sim_netlist": "/tmp/claude-0/r7/nsx_test_after/n2s_data/netlists/sim/c_f769a64a5555.spice",
+ "sim_sha256": "884e390690a8f91cb9068761edb8d6d7b2cd25d0faa80485723436bbedc4db89",
+ "spice_ground_merge": [],
+ "sym_dirs": [
+  "/tmp/claude-0/r7/nsx_test_after/n2s_data/stage1/Purdue-IEEE-SMC__sky130_si_ip__saradc_16bit",
+  "/tmp/claude-0/r7/nsx_test_after/n2s_data/stage1/Purdue-IEEE-SMC__sky130_si_ip__saradc_16bit",
+  "/tmp/claude-0/r7/nsx_test_after/n2s_data/stage1/Purdue-IEEE-SMC__sky130_si_ip__saradc_16bit"
+ ],
+ "tier": "S",
+ "unresolved_cells": []
+}

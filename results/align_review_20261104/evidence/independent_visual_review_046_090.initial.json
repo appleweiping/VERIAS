@@ -1,0 +1,977 @@
+{
+  "reviewed_at_utc": "2026-11-04T18:34:21.157658+00:00",
+  "reviewer": "project_history: separate final-raster visual review from deck composition; same-session/same-family review, not an external independent electrical certificate",
+  "status": "reviewed_with_nonblocking_observations",
+  "blocking_issue_count": 0,
+  "covered_pages": [
+    46,
+    47,
+    48,
+    49,
+    50,
+    51,
+    52,
+    53,
+    54,
+    55,
+    56,
+    57,
+    58,
+    59,
+    60,
+    61,
+    62,
+    63,
+    64,
+    65,
+    66,
+    67,
+    68,
+    69,
+    70,
+    71,
+    72,
+    73,
+    74,
+    75,
+    76,
+    77,
+    78,
+    79,
+    80,
+    81,
+    82,
+    83,
+    84,
+    85,
+    86,
+    87,
+    88,
+    89,
+    90
+  ],
+  "covered_page_count": 45,
+  "full_raster_inspected_count": 45,
+  "contact_sheets": [
+    {
+      "file": "rendered-pages/contact-06.jpg",
+      "sha256": "5842ddfb0bbbf1b95e05c7df51aa95997556b66230e9902cd8e7600ff000de59"
+    },
+    {
+      "file": "rendered-pages/contact-07.jpg",
+      "sha256": "b62153f5d5e49fe8efa5b631a2c6c836762a9cf12139d363955acf61eb18efcb"
+    },
+    {
+      "file": "rendered-pages/contact-08.jpg",
+      "sha256": "4a151d48c07a7eea2d734c034b5a81b20e04bfa787b66745ab5bfca61fe3f08f"
+    },
+    {
+      "file": "rendered-pages/contact-09.jpg",
+      "sha256": "4b093b22a581c6b80a6613f738b016e8df711238e89d801e6e3fb89b1452692c"
+    },
+    {
+      "file": "rendered-pages/contact-10.jpg",
+      "sha256": "d981fd86bf3672e70f34d6e4e455ba6d106a170a8970bf69e5da6576d2711ceb"
+    }
+  ],
+  "pdf": {
+    "file": "ALIGN_55_Review.pdf",
+    "sha256": "78ca77825fbf7d4103d5cdeafbb7cab77c346c15abbcde40f4e941f01de4be97"
+  },
+  "slide_manifest_sha256": "4810fbea6997ed84938b330ced83e2fb763b1128683816eb2555c611a25c1663",
+  "checks": {
+    "comparison_columns": "All relevant pages show netlist/generated-or-blocked/official columns with distinct headings; no observed column or footer collision.",
+    "source_continuation": "Visible sequences46\u201347,48\u201349,50\u201352,55\u201356,58\u201359,60\u201361,62\u201364,65\u201367 carry continuation numbers; ending source lines/END tokens are visible where present. No source-text checksum/equality claim is made by this visual check.",
+    "crops": "No obvious cut-off circuit boundary or lost title was observed. Original reference images may be low resolution; their pixels are not accepted as ordered-pin proof.",
+    "SC76_scope": "50\u201352 explicitly describe official23-instance core vs actual23core+15context root,76 leaves/14pages; no claim that the official diagram depicts the entire benchmark.",
+    "partial_views": "68 labels23SCcoreonly and69 labels15source/contextonly, each partial of38rootinstances. Retained source context absent from official core is disclosed.",
+    "body_disclosures": "Visible 3-terminal-body convention legends on relevant MOS child pages70\u201381 and83\u201390. OTA80/81 distinguish own-source body ties from rail ties. Tiny legend81 remains a readability limit rather than pixel-level body proof.",
+    "official_child_claims": "70\u201390 explicitly say actual child implementation from source hierarchy; main comparison retains official reference. No unsupported official child schematic is claimed.",
+    "wide_clock82": "Entire long gate/TG strip, title,source ports and footer visible; tiny labels and whitespace are disclosed here as a readability limit.",
+    "blocked_sources": "55\u201367 visibly retain original raw netlist and explicit generation-blocked diagnostic, not a fabricated successful schematic.",
+    "supplemental_comparators": "53\u201354 explicitly label strict original blocked/supplemental type context and deny same-object/full-pin DF proof."
+  },
+  "issues": [
+    {
+      "id": "VIS-046-090-01",
+      "severity": "nonblocking_readability",
+      "pages": [
+        46,
+        47,
+        48,
+        49,
+        50,
+        51,
+        52,
+        68,
+        69,
+        81,
+        82
+      ],
+      "finding": "Wide/tall generated views retain the complete visible circuit but small pin/model text cannot be read reliably at the final 1600x900 raster. Strongest cases: main whole-deck SC50\u201352 and source clock child82.",
+      "scope": "The slides already disclose overview/detail-needed limits; partial SC core/context views68\u201369 provide larger views and are explicitly partial. No full-pin acceptance is inferred from pixels.",
+      "suggestion": "Keep overview qualifications; use saved drawing/SVG and declared appendix detail for close inspection."
+    },
+    {
+      "id": "VIS-046-090-02",
+      "severity": "nonblocking_caption_scope",
+      "pages": [
+        70,
+        71,
+        72,
+        73,
+        74,
+        75,
+        76,
+        77,
+        78,
+        79,
+        81,
+        82,
+        83,
+        84,
+        85,
+        86,
+        87,
+        88,
+        89,
+        90
+      ],
+      "finding": "Child appendix pages inherit footer text \"Source formals N/A; actual inferred boundary checked\", while their own captions list declared ordered source ports. The footer appears to describe the whole-deck root rather than the child.",
+      "scope": "This is a presentation-scope ambiguity; no electrical or boundary verifier was rerun by this visual review. The child is clearly labelled an actual source implementation, with no official-child equivalence claim.",
+      "suggestion": "Qualify the root status as bundle-root-only, or use a child-specific declared-boundary caption."
+    }
+  ],
+  "limits": [
+    "This review examines final rendered pixels only and does not replace strict saved/native/source/parameter/port gates or ngspice evidence.",
+    "No complete named-pin correspondence to official images is established.",
+    "Receipt hashes bind the exact inspected raster/PDF revision; later presentation changes require targeted rereview."
+  ],
+  "pages": [
+    {
+      "page": 46,
+      "file": "rendered-pages/page-046.png",
+      "sha256": "52bb9688adb5d13e9b777b0a6d3d0563a6289e46dc8760285ea52139d94562fd",
+      "size_bytes": 292648,
+      "pixels": [
+        1600,
+        900
+      ],
+      "inspection": [
+        "contact_sheet",
+        "full_raster"
+      ],
+      "content_scope": "ex_SC_three_column_top_and_source_continuation",
+      "blocking_issues": [],
+      "observations": [
+        "VIS-046-090-01"
+      ]
+    },
+    {
+      "page": 47,
+      "file": "rendered-pages/page-047.png",
+      "sha256": "208dd2172c42db87bae7d9102c1e1e5a0d3e07f2afcdad94dfb9639a09f55241",
+      "size_bytes": 183987,
+      "pixels": [
+        1600,
+        900
+      ],
+      "inspection": [
+        "contact_sheet",
+        "full_raster"
+      ],
+      "content_scope": "ex_SC_three_column_top_and_source_continuation",
+      "blocking_issues": [],
+      "observations": [
+        "VIS-046-090-01"
+      ]
+    },
+    {
+      "page": 48,
+      "file": "rendered-pages/page-048.png",
+      "sha256": "83a9d4cd832c366a5c313ff994d8f600d7075302cea4db5483cd1fe2a88a4a9f",
+      "size_bytes": 298171,
+      "pixels": [
+        1600,
+        900
+      ],
+      "inspection": [
+        "contact_sheet",
+        "full_raster"
+      ],
+      "content_scope": "stacked_OTA_three_column_tall_overview",
+      "blocking_issues": [],
+      "observations": [
+        "VIS-046-090-01"
+      ]
+    },
+    {
+      "page": 49,
+      "file": "rendered-pages/page-049.png",
+      "sha256": "b24a6aaca5886f268d083e14ee0b193a690b4fbe62918e6b5453c9084f13d96f",
+      "size_bytes": 121167,
+      "pixels": [
+        1600,
+        900
+      ],
+      "inspection": [
+        "contact_sheet",
+        "full_raster"
+      ],
+      "content_scope": "stacked_OTA_three_column_tall_overview",
+      "blocking_issues": [],
+      "observations": [
+        "VIS-046-090-01"
+      ]
+    },
+    {
+      "page": 50,
+      "file": "rendered-pages/page-050.png",
+      "sha256": "fa745ff96b2c7218c2bad0d4901082f06dac5b83f73504ce7fe44f355f9aeb7e",
+      "size_bytes": 255221,
+      "pixels": [
+        1600,
+        900
+      ],
+      "inspection": [
+        "contact_sheet",
+        "full_raster"
+      ],
+      "content_scope": "whole_SC_three_column_76_leaf_scope_and_source_continuations",
+      "blocking_issues": [],
+      "observations": [
+        "VIS-046-090-01"
+      ]
+    },
+    {
+      "page": 51,
+      "file": "rendered-pages/page-051.png",
+      "sha256": "688fcdfac8be0806e988fdfe93c27b2c6a1832e6793e123435c70f11905c7ddd",
+      "size_bytes": 263283,
+      "pixels": [
+        1600,
+        900
+      ],
+      "inspection": [
+        "contact_sheet",
+        "full_raster"
+      ],
+      "content_scope": "whole_SC_three_column_76_leaf_scope_and_source_continuations",
+      "blocking_issues": [],
+      "observations": [
+        "VIS-046-090-01"
+      ]
+    },
+    {
+      "page": 52,
+      "file": "rendered-pages/page-052.png",
+      "sha256": "6b60a7e30304b78fa883ced3fd691c9a4cefe96b023d50f271c54270758cc687",
+      "size_bytes": 230194,
+      "pixels": [
+        1600,
+        900
+      ],
+      "inspection": [
+        "contact_sheet",
+        "full_raster"
+      ],
+      "content_scope": "whole_SC_three_column_76_leaf_scope_and_source_continuations",
+      "blocking_issues": [],
+      "observations": [
+        "VIS-046-090-01"
+      ]
+    },
+    {
+      "page": 53,
+      "file": "rendered-pages/page-053.png",
+      "sha256": "cd5cce07540aee5a6e264471cf188eea71f60c5fc03926ce9a2eeec24985e459",
+      "size_bytes": 278114,
+      "pixels": [
+        1600,
+        900
+      ],
+      "inspection": [
+        "contact_sheet",
+        "full_raster"
+      ],
+      "content_scope": "blocked_original_supplemental_comparator_structure",
+      "blocking_issues": [],
+      "observations": []
+    },
+    {
+      "page": 54,
+      "file": "rendered-pages/page-054.png",
+      "sha256": "42927f345555b5fbf70a972db7d14e4103aaa44080e3136ea2c54fcfb9e79043",
+      "size_bytes": 214216,
+      "pixels": [
+        1600,
+        900
+      ],
+      "inspection": [
+        "contact_sheet",
+        "full_raster"
+      ],
+      "content_scope": "blocked_original_supplemental_comparator_structure",
+      "blocking_issues": [],
+      "observations": []
+    },
+    {
+      "page": 55,
+      "file": "rendered-pages/page-055.png",
+      "sha256": "3770497870e9912007caa2267bc8f2934a2feaa4947b3d2550b6f473eeda578b",
+      "size_bytes": 417094,
+      "pixels": [
+        1600,
+        900
+      ],
+      "inspection": [
+        "contact_sheet",
+        "full_raster"
+      ],
+      "content_scope": "blocked_original_three_column_diagnostic_and_source_continuations",
+      "blocking_issues": [],
+      "observations": []
+    },
+    {
+      "page": 56,
+      "file": "rendered-pages/page-056.png",
+      "sha256": "7d19535df0e2a4850773e906cee47d23eded27ad1311ab16307bbe4fcfbc1148",
+      "size_bytes": 310752,
+      "pixels": [
+        1600,
+        900
+      ],
+      "inspection": [
+        "contact_sheet",
+        "full_raster"
+      ],
+      "content_scope": "blocked_original_three_column_diagnostic_and_source_continuations",
+      "blocking_issues": [],
+      "observations": []
+    },
+    {
+      "page": 57,
+      "file": "rendered-pages/page-057.png",
+      "sha256": "aa675fa2c966252cbbea6bbae9421646171ae4b8c8c19d33506b0ed1fcdd7933",
+      "size_bytes": 153646,
+      "pixels": [
+        1600,
+        900
+      ],
+      "inspection": [
+        "contact_sheet",
+        "full_raster"
+      ],
+      "content_scope": "blocked_original_three_column_diagnostic_and_source_continuations",
+      "blocking_issues": [],
+      "observations": []
+    },
+    {
+      "page": 58,
+      "file": "rendered-pages/page-058.png",
+      "sha256": "d82e6e73960b1fac5a1cb36888f3c7425bc464f7489aa004c7431f5eb85f08f7",
+      "size_bytes": 313431,
+      "pixels": [
+        1600,
+        900
+      ],
+      "inspection": [
+        "contact_sheet",
+        "full_raster"
+      ],
+      "content_scope": "blocked_original_three_column_diagnostic_and_source_continuations",
+      "blocking_issues": [],
+      "observations": []
+    },
+    {
+      "page": 59,
+      "file": "rendered-pages/page-059.png",
+      "sha256": "20d8d43fc60ed0b02f83c344070c3401614cbfd7913cd1854ada7917802acd37",
+      "size_bytes": 323372,
+      "pixels": [
+        1600,
+        900
+      ],
+      "inspection": [
+        "contact_sheet",
+        "full_raster"
+      ],
+      "content_scope": "blocked_original_three_column_diagnostic_and_source_continuations",
+      "blocking_issues": [],
+      "observations": []
+    },
+    {
+      "page": 60,
+      "file": "rendered-pages/page-060.png",
+      "sha256": "11c651dc81ea209930a3df7c0ad9b544d4e4bb8d80e64a0b76a4d46520340294",
+      "size_bytes": 285824,
+      "pixels": [
+        1600,
+        900
+      ],
+      "inspection": [
+        "contact_sheet",
+        "full_raster"
+      ],
+      "content_scope": "blocked_original_three_column_diagnostic_and_source_continuations",
+      "blocking_issues": [],
+      "observations": []
+    },
+    {
+      "page": 61,
+      "file": "rendered-pages/page-061.png",
+      "sha256": "89ace1916e0d148fd8b942cbfbbfe31d84385bc73a22a26e6d0eeb8822c72b50",
+      "size_bytes": 166467,
+      "pixels": [
+        1600,
+        900
+      ],
+      "inspection": [
+        "contact_sheet",
+        "full_raster"
+      ],
+      "content_scope": "blocked_original_three_column_diagnostic_and_source_continuations",
+      "blocking_issues": [],
+      "observations": []
+    },
+    {
+      "page": 62,
+      "file": "rendered-pages/page-062.png",
+      "sha256": "87ba50a479d0f2054c086d7e18aea14d31d2b4626d91f45d59d1a21b5aaad7de",
+      "size_bytes": 287206,
+      "pixels": [
+        1600,
+        900
+      ],
+      "inspection": [
+        "contact_sheet",
+        "full_raster"
+      ],
+      "content_scope": "blocked_original_three_column_diagnostic_and_source_continuations",
+      "blocking_issues": [],
+      "observations": []
+    },
+    {
+      "page": 63,
+      "file": "rendered-pages/page-063.png",
+      "sha256": "7ffb3f85ee09a0f3ffd9e8fbdd30ab340ec7406d95787e9d21d763f2ee80698c",
+      "size_bytes": 284826,
+      "pixels": [
+        1600,
+        900
+      ],
+      "inspection": [
+        "contact_sheet",
+        "full_raster"
+      ],
+      "content_scope": "blocked_original_three_column_diagnostic_and_source_continuations",
+      "blocking_issues": [],
+      "observations": []
+    },
+    {
+      "page": 64,
+      "file": "rendered-pages/page-064.png",
+      "sha256": "29f1f92519b41c7a219d8e5fc99d4da5ca03e9a6a08e830a8345c54b0b760b04",
+      "size_bytes": 228705,
+      "pixels": [
+        1600,
+        900
+      ],
+      "inspection": [
+        "contact_sheet",
+        "full_raster"
+      ],
+      "content_scope": "blocked_original_three_column_diagnostic_and_source_continuations",
+      "blocking_issues": [],
+      "observations": []
+    },
+    {
+      "page": 65,
+      "file": "rendered-pages/page-065.png",
+      "sha256": "199e31b9349284448f3b3996ffdb38c205850321003a4979ed3623ff3ecf2724",
+      "size_bytes": 265157,
+      "pixels": [
+        1600,
+        900
+      ],
+      "inspection": [
+        "contact_sheet",
+        "full_raster"
+      ],
+      "content_scope": "blocked_original_three_column_diagnostic_and_source_continuations",
+      "blocking_issues": [],
+      "observations": []
+    },
+    {
+      "page": 66,
+      "file": "rendered-pages/page-066.png",
+      "sha256": "ea8bc3d7acd8492308acca85cfc42b8ec73890d7bd7c826f43d49514c8b3a6ce",
+      "size_bytes": 282603,
+      "pixels": [
+        1600,
+        900
+      ],
+      "inspection": [
+        "contact_sheet",
+        "full_raster"
+      ],
+      "content_scope": "blocked_original_three_column_diagnostic_and_source_continuations",
+      "blocking_issues": [],
+      "observations": []
+    },
+    {
+      "page": 67,
+      "file": "rendered-pages/page-067.png",
+      "sha256": "deb563e39e65265f200dd529dea0cbd75737c88452f46cda7a7a12f6c92c99d4",
+      "size_bytes": 185332,
+      "pixels": [
+        1600,
+        900
+      ],
+      "inspection": [
+        "contact_sheet",
+        "full_raster"
+      ],
+      "content_scope": "blocked_original_three_column_diagnostic_and_source_continuations",
+      "blocking_issues": [],
+      "observations": []
+    },
+    {
+      "page": 68,
+      "file": "rendered-pages/page-068.png",
+      "sha256": "c3b9a6c8f79d36d6d7e4f0f9a14a43154c50ccbcbb7163eccfaecfa074f82950",
+      "size_bytes": 80386,
+      "pixels": [
+        1600,
+        900
+      ],
+      "inspection": [
+        "contact_sheet",
+        "full_raster"
+      ],
+      "content_scope": "explicit_partial_SC_core_23_of_38_root_instances",
+      "blocking_issues": [],
+      "observations": [
+        "VIS-046-090-01"
+      ]
+    },
+    {
+      "page": 69,
+      "file": "rendered-pages/page-069.png",
+      "sha256": "cb719a3e9f2933b5065f7bb9f31834c6a2ed02aaefaa90bb286d5ff411e0ecae",
+      "size_bytes": 79202,
+      "pixels": [
+        1600,
+        900
+      ],
+      "inspection": [
+        "contact_sheet",
+        "full_raster"
+      ],
+      "content_scope": "explicit_partial_SC_context_15_of_38_root_instances",
+      "blocking_issues": [],
+      "observations": [
+        "VIS-046-090-01"
+      ]
+    },
+    {
+      "page": 70,
+      "file": "rendered-pages/page-070.png",
+      "sha256": "0eb55087799a9850faaeb2afadae52e05cf2f0d32b5d43c3a38287dff9f7dc80",
+      "size_bytes": 86847,
+      "pixels": [
+        1600,
+        900
+      ],
+      "inspection": [
+        "contact_sheet",
+        "full_raster"
+      ],
+      "content_scope": "actual_declared_clock_source_child",
+      "blocking_issues": [],
+      "observations": [
+        "VIS-046-090-02"
+      ]
+    },
+    {
+      "page": 71,
+      "file": "rendered-pages/page-071.png",
+      "sha256": "04ed628c56317ebd00cee381fde257f2cf272c85279bc941768df4d41be1559e",
+      "size_bytes": 86699,
+      "pixels": [
+        1600,
+        900
+      ],
+      "inspection": [
+        "contact_sheet",
+        "full_raster"
+      ],
+      "content_scope": "actual_declared_clock_source_child",
+      "blocking_issues": [],
+      "observations": [
+        "VIS-046-090-02"
+      ]
+    },
+    {
+      "page": 72,
+      "file": "rendered-pages/page-072.png",
+      "sha256": "40b8129655550327e3d252e0dcd8409f28dbad82f54e5f3b6e55015a61282d7d",
+      "size_bytes": 87955,
+      "pixels": [
+        1600,
+        900
+      ],
+      "inspection": [
+        "contact_sheet",
+        "full_raster"
+      ],
+      "content_scope": "actual_declared_clock_source_child",
+      "blocking_issues": [],
+      "observations": [
+        "VIS-046-090-02"
+      ]
+    },
+    {
+      "page": 73,
+      "file": "rendered-pages/page-073.png",
+      "sha256": "83de2709d159884cd48813e0be086b438091b341975a6a48bc15a36b4995a156",
+      "size_bytes": 88494,
+      "pixels": [
+        1600,
+        900
+      ],
+      "inspection": [
+        "contact_sheet",
+        "full_raster"
+      ],
+      "content_scope": "actual_declared_clock_source_child",
+      "blocking_issues": [],
+      "observations": [
+        "VIS-046-090-02"
+      ]
+    },
+    {
+      "page": 74,
+      "file": "rendered-pages/page-074.png",
+      "sha256": "566f0695e532adeff34e83d0fcc84d607a7c59dffbbe5c1303e7c93b136a7f93",
+      "size_bytes": 89114,
+      "pixels": [
+        1600,
+        900
+      ],
+      "inspection": [
+        "contact_sheet",
+        "full_raster"
+      ],
+      "content_scope": "actual_declared_clock_source_child",
+      "blocking_issues": [],
+      "observations": [
+        "VIS-046-090-02"
+      ]
+    },
+    {
+      "page": 75,
+      "file": "rendered-pages/page-075.png",
+      "sha256": "78466d1f4ceacf4ad434560cbbea1f040aa4fb2a856514b7ee38a6f8aeff580d",
+      "size_bytes": 89372,
+      "pixels": [
+        1600,
+        900
+      ],
+      "inspection": [
+        "contact_sheet",
+        "full_raster"
+      ],
+      "content_scope": "actual_declared_clock_source_child",
+      "blocking_issues": [],
+      "observations": [
+        "VIS-046-090-02"
+      ]
+    },
+    {
+      "page": 76,
+      "file": "rendered-pages/page-076.png",
+      "sha256": "ea02e504b8a3a1b9dbe7b54d7212279b0e679513e625c13a00afe4d470b13542",
+      "size_bytes": 89271,
+      "pixels": [
+        1600,
+        900
+      ],
+      "inspection": [
+        "contact_sheet",
+        "full_raster"
+      ],
+      "content_scope": "actual_declared_clock_source_child",
+      "blocking_issues": [],
+      "observations": [
+        "VIS-046-090-02"
+      ]
+    },
+    {
+      "page": 77,
+      "file": "rendered-pages/page-077.png",
+      "sha256": "69d8efcb58eba8b655330b4e48ff410687c4bdfcad1f773dc146edbe6156f27e",
+      "size_bytes": 88279,
+      "pixels": [
+        1600,
+        900
+      ],
+      "inspection": [
+        "contact_sheet",
+        "full_raster"
+      ],
+      "content_scope": "actual_declared_clock_source_child",
+      "blocking_issues": [],
+      "observations": [
+        "VIS-046-090-02"
+      ]
+    },
+    {
+      "page": 78,
+      "file": "rendered-pages/page-078.png",
+      "sha256": "b943467b0aee290ccfd811288ed1f4979a507e737d7bbe77ee453f1ab1f0447e",
+      "size_bytes": 84735,
+      "pixels": [
+        1600,
+        900
+      ],
+      "inspection": [
+        "contact_sheet",
+        "full_raster"
+      ],
+      "content_scope": "actual_declared_clock_source_child",
+      "blocking_issues": [],
+      "observations": [
+        "VIS-046-090-02"
+      ]
+    },
+    {
+      "page": 79,
+      "file": "rendered-pages/page-079.png",
+      "sha256": "62dc93310ea6b2d6a6ac735f73c3d42d61cd6802544045b12c9611cd20b9ff1c",
+      "size_bytes": 84560,
+      "pixels": [
+        1600,
+        900
+      ],
+      "inspection": [
+        "contact_sheet",
+        "full_raster"
+      ],
+      "content_scope": "actual_declared_clock_source_child",
+      "blocking_issues": [],
+      "observations": [
+        "VIS-046-090-02"
+      ]
+    },
+    {
+      "page": 80,
+      "file": "rendered-pages/page-080.png",
+      "sha256": "7da19a2ba0ff01d0a4044b05d4dfb99ea68ee1013db71c02a5b177084a222f4b",
+      "size_bytes": 89588,
+      "pixels": [
+        1600,
+        900
+      ],
+      "inspection": [
+        "contact_sheet",
+        "full_raster"
+      ],
+      "content_scope": "actual_declared_OTA_source_child_with_body_disclosure",
+      "blocking_issues": [],
+      "observations": []
+    },
+    {
+      "page": 81,
+      "file": "rendered-pages/page-081.png",
+      "sha256": "e33bb48fa937d86961734132bc06108d493f5c644c23c662b6de2b544022d988",
+      "size_bytes": 90209,
+      "pixels": [
+        1600,
+        900
+      ],
+      "inspection": [
+        "contact_sheet",
+        "full_raster"
+      ],
+      "content_scope": "actual_declared_OTA_source_child_with_body_disclosure",
+      "blocking_issues": [],
+      "observations": [
+        "VIS-046-090-01",
+        "VIS-046-090-02"
+      ]
+    },
+    {
+      "page": 82,
+      "file": "rendered-pages/page-082.png",
+      "sha256": "f843587c206dabc6146568623a5e9c9238bdd3fb3b5ffc569a95878e6d686b33",
+      "size_bytes": 83194,
+      "pixels": [
+        1600,
+        900
+      ],
+      "inspection": [
+        "contact_sheet",
+        "full_raster"
+      ],
+      "content_scope": "actual_declared_clock_source_child_wide_overview",
+      "blocking_issues": [],
+      "observations": [
+        "VIS-046-090-01",
+        "VIS-046-090-02"
+      ]
+    },
+    {
+      "page": 83,
+      "file": "rendered-pages/page-083.png",
+      "sha256": "aeb4522bfbcc995ec30ded4d183d945f20429173496cb73717f49ad38a72fd11",
+      "size_bytes": 106575,
+      "pixels": [
+        1600,
+        900
+      ],
+      "inspection": [
+        "contact_sheet",
+        "full_raster"
+      ],
+      "content_scope": "actual_declared_SC_clock_source_child_with_body_disclosure",
+      "blocking_issues": [],
+      "observations": [
+        "VIS-046-090-02"
+      ]
+    },
+    {
+      "page": 84,
+      "file": "rendered-pages/page-084.png",
+      "sha256": "0fb5d5d519b3e13362a51650ab45960cff674453933ec1bc2e1e82595a27fc4f",
+      "size_bytes": 117812,
+      "pixels": [
+        1600,
+        900
+      ],
+      "inspection": [
+        "contact_sheet",
+        "full_raster"
+      ],
+      "content_scope": "actual_declared_SC_clock_source_child_with_body_disclosure",
+      "blocking_issues": [],
+      "observations": [
+        "VIS-046-090-02"
+      ]
+    },
+    {
+      "page": 85,
+      "file": "rendered-pages/page-085.png",
+      "sha256": "82c0cfec3e45b7cecdaba334214168216425f249ef41477b51c281ce58107c86",
+      "size_bytes": 107056,
+      "pixels": [
+        1600,
+        900
+      ],
+      "inspection": [
+        "contact_sheet",
+        "full_raster"
+      ],
+      "content_scope": "actual_declared_SC_clock_source_child_with_body_disclosure",
+      "blocking_issues": [],
+      "observations": [
+        "VIS-046-090-02"
+      ]
+    },
+    {
+      "page": 86,
+      "file": "rendered-pages/page-086.png",
+      "sha256": "a6fdceb5f9ab2b306789c9e36265721a5fd75b91f25591d3ce144648d32bb503",
+      "size_bytes": 105873,
+      "pixels": [
+        1600,
+        900
+      ],
+      "inspection": [
+        "contact_sheet",
+        "full_raster"
+      ],
+      "content_scope": "actual_declared_SC_clock_source_child_with_body_disclosure",
+      "blocking_issues": [],
+      "observations": [
+        "VIS-046-090-02"
+      ]
+    },
+    {
+      "page": 87,
+      "file": "rendered-pages/page-087.png",
+      "sha256": "ef39472fc31c88377af15936b8545d55dd73d2651c1463b0fec75d0fbd667b33",
+      "size_bytes": 106587,
+      "pixels": [
+        1600,
+        900
+      ],
+      "inspection": [
+        "contact_sheet",
+        "full_raster"
+      ],
+      "content_scope": "actual_declared_SC_clock_source_child_with_body_disclosure",
+      "blocking_issues": [],
+      "observations": [
+        "VIS-046-090-02"
+      ]
+    },
+    {
+      "page": 88,
+      "file": "rendered-pages/page-088.png",
+      "sha256": "2fd3c6dae760472ec9e930b5bdc0255c6b0ec97e6782e9fa9b3276f0de953172",
+      "size_bytes": 106341,
+      "pixels": [
+        1600,
+        900
+      ],
+      "inspection": [
+        "contact_sheet",
+        "full_raster"
+      ],
+      "content_scope": "actual_declared_SC_clock_source_child_with_body_disclosure",
+      "blocking_issues": [],
+      "observations": [
+        "VIS-046-090-02"
+      ]
+    },
+    {
+      "page": 89,
+      "file": "rendered-pages/page-089.png",
+      "sha256": "953161b7a1c35fbed4b278ec536200aeec52e729536cc12977413c2778242037",
+      "size_bytes": 107597,
+      "pixels": [
+        1600,
+        900
+      ],
+      "inspection": [
+        "contact_sheet",
+        "full_raster"
+      ],
+      "content_scope": "actual_declared_SC_clock_source_child_with_body_disclosure",
+      "blocking_issues": [],
+      "observations": [
+        "VIS-046-090-02"
+      ]
+    },
+    {
+      "page": 90,
+      "file": "rendered-pages/page-090.png",
+      "sha256": "e385a01cff7047bb39cd98e104ffb343b85ba4b4531093e68e4fc7e8dbbda4c8",
+      "size_bytes": 105772,
+      "pixels": [
+        1600,
+        900
+      ],
+      "inspection": [
+        "contact_sheet",
+        "full_raster"
+      ],
+      "content_scope": "actual_declared_SC_clock_source_child_with_body_disclosure",
+      "blocking_issues": [],
+      "observations": [
+        "VIS-046-090-02"
+      ]
+    }
+  ]
+}

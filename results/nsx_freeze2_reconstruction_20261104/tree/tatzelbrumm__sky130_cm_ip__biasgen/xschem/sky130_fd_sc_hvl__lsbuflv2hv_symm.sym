@@ -1,0 +1,32 @@
+v {xschem version=3.4.5 file_version=1.2}
+K {type=subcircuit
+format="@name @pinlist @symname"
+template="name=x1"
+}
+T {@symname} -166.5 -6 0 0 0.3 0.3 {}
+T {@name} 135 -82 0 0 0.2 0.2 {}
+L 4 -130 -70 130 -70 {}
+L 4 -130 70 130 70 {}
+L 4 -130 -70 -130 70 {}
+L 4 130 -70 130 70 {}
+B 5 147.5 -62.5 152.5 -57.5 {name=VPB dir=inout}
+L 7 130 -60 150 -60 {}
+T {VPB} 125 -64 0 1 0.2 0.2 {}
+B 5 147.5 -42.5 152.5 -37.5 {name=VPWR dir=inout}
+L 7 130 -40 150 -40 {}
+T {VPWR} 125 -44 0 1 0.2 0.2 {}
+B 5 147.5 -22.5 152.5 -17.5 {name=LVPWR dir=inout}
+L 7 130 -20 150 -20 {}
+T {LVPWR} 125 -24 0 1 0.2 0.2 {}
+B 5 147.5 -2.5 152.5 2.5 {name=X dir=inout}
+L 7 130 0 150 0 {}
+T {X} 125 -4 0 1 0.2 0.2 {}
+B 5 147.5 17.5 152.5 22.5 {name=A dir=inout}
+L 7 130 20 150 20 {}
+T {A} 125 16 0 1 0.2 0.2 {}
+B 5 147.5 37.5 152.5 42.5 {name=VGND dir=inout}
+L 7 130 40 150 40 {}
+T {VGND} 125 36 0 1 0.2 0.2 {}
+B 5 147.5 57.5 152.5 62.5 {name=VNB dir=inout}
+L 7 130 60 150 60 {}
+T {VNB} 125 56 0 1 0.2 0.2 {}

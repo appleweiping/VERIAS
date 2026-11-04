@@ -1,0 +1,48 @@
+{
+  "schema": "n2s.regression-04-disposition.v1",
+  "raw_core": {
+    "passed": 998,
+    "failed": 1,
+    "skipped": 7,
+    "xpassed": 1
+  },
+  "raw_extended": {
+    "passed": 1560,
+    "failed": 6,
+    "skipped": 30,
+    "errors": 0
+  },
+  "dispositions": [
+    {
+      "tests": "VERC negative-rail schema wrapper",
+      "type": "stale unsupported-BJT assertion",
+      "repair": "Actual saved CBES positive and visible vee-to-0 negative; all16 wrapper tests pass; independently reviewed",
+      "production_changed": false
+    },
+    {
+      "tests": "extraction_alias_context actual flat/declared native and numerical cases",
+      "type": "real native emission interpretation regression",
+      "repair": "pending explicit established alias context propagation; source ground distinction preserved",
+      "production_changed": true
+    },
+    {
+      "tests": "required structural status aggregation (2 parameter cases) and numerical reported-artifact inventory (1 case)",
+      "type": "unit fixture missing newly required native_artifact axis",
+      "repair": "Add required axis to mock complete report and missing/not_checked axis negatives",
+      "production_changed": false
+    },
+    {
+      "tests": "I7 tier registry",
+      "type": "new current prompt contract not entered in tier metadata",
+      "repair": "Register existing new test as MVP without skipping it",
+      "production_changed": false
+    }
+  ],
+  "fixture_check": {
+    "passed": 23,
+    "skipped": 0,
+    "failed": 0
+  },
+  "raw_results_overwritten": false,
+  "next": "Fresh full core+extended snapshot after real alias repair; raw04 is not declared passed"
+}

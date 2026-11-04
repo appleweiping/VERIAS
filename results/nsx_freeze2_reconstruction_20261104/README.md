@@ -1,0 +1,11 @@
+# Frozen second-sample reconstruction — 2026-11-04
+
+This is a new execution of the already drawn 49-cell second sample on exact frozen source `c5f16e717589a442f25e8db7b54a2301d68be798`. The historical uncommitted outputs were unavailable. This package is not their recovery and is not a newly blinded experiment. Original generic diagnostic simulation is not actual PDK simulation. All verifier/metric fields retain the frozen implementation contracts; they do not establish current strict full-role/native-PDK acceptance. In particular, original Netgen property-error statuses remain explicit in the export manifest.
+
+The frozen driver built/scheduled 48 input files; 47 input records passed its own round-trip metadata check. All 49 sampled cells remain in intention-to-treat coverage. Read `RECONSTRUCTION_SUMMARY.json`, then original `SUMMARY.md` / `STATS.json` and process receipts; do not combine these denominators.
+
+The generation used three workers, original target24/attempt256/search900s rules, and the original1800s process timeout. Original CLI stages export, ngspice12mutants, DF, C-raw and summary were used without current framework fixes. Each stage has its own returncode/runtime/log. Stage completion does not imply all cells passed. Other authorized jobs shared the host, so original wall-time budgets may exhaust differently from any unavailable historical environment. The original missing-P0 comparison is retained alongside a separately reviewed49-cell comparison.
+
+The source archive contains the frozen code/protocol/locked manifests. Inputs, exact selected drawings, available native/checker reports, designer renders, logs and per-cell coverage are included. Full mirrored repositories/PDKs and redundant candidate drawings remain in the raw run `/workspace/n2s-cloud/continuation/nsx-freeze2-recovery-01`. Tool provenance and original acquisition scripts allow rebuilding the libraries. Runtime absolute paths in historical metadata are provenance, not promised portable paths.
+
+No current-framework changes, foundry-model signoff, universal readability, original full-pin correspondence, or recovered historical completion is claimed. Same-family orchestration evidence remains provisional pending independent audit.

@@ -72,7 +72,24 @@ def name_bound(c_src, xs_text: str, *, actual_interface=None) -> dict:
     source_key = net_key(c_src.interface, c_src.dialect)
     actual_key = net_key(actual_interface, getattr(actual_interface, "dialect", "ngspice"))
     nm = N.build_map(c_src, "xschem")
-    lines = [l for l in xs_text.splitlines() if l and not l.startswith(("*", "**", ".", "+"))]
+    joined = []                                  # round 7 (generality): '+' continuation lines joined (a long .subckt
+    for l in xs_text.splitlines():               # pin list or parameter list continues on the next lines)
+        if l.startswith("+") and joined:
+            joined[-1] += " " + l[1:]
+        else:
+            joined.append(l)
+    xs_text = "\n".join(joined)
+    body, inside = [], False                     # round 5: the top cell only (kept cells' definitions follow it)
+    for l in xs_text.splitlines():
+        if l.lower().startswith(".subckt"):
+            if inside:
+                break
+            inside = True
+            continue
+        if l.lower().startswith(".ends") and inside:
+            break
+        body.append(l)
+    lines = [l for l in body if l and not l.startswith(("*", "**", ".", "+"))]
     xs = {}
     for l in lines:
         t = l.split()
@@ -109,6 +126,9 @@ def name_bound(c_src, xs_text: str, *, actual_interface=None) -> dict:
                         unresolved += 1          # an unresolved source expression: compared by the certificate only
                     elif a != b:
                         issues.append(f"{d.name} {k} {src[k]} != {kv[k]}")
+        elif d.kind in ("subckt", "blackbox") or any(r in d.pins for r in ("b", "ct")):
+            for n0, n in zip(list(d.pins.values()), t[1:1 + len(d.pins)]):   # round 5: every pin, in port order
+                bind(n0, n)
         else:
             for n0, n in zip(list(d.pins.values())[:2], t[1:3]):
                 bind(n0, n)
@@ -145,6 +165,46 @@ def name_bound(c_src, xs_text: str, *, actual_interface=None) -> dict:
             "n_named_in_xschem": sum(nm.inst.get(d.name, N.emit_name(d, "xschem")).lower() in xs for d in c_src.devices)}
 
 
+def xschem_spelled_ports(deck: str, ports) -> str:
+    """Round 7 (generality): the original deck with each port written as xschem spells the drawn cell's pins
+    (n2s.eda.names.emit_name, the map name_bound applies: ctl[0] -> ctl_0_), by whole-token text substitution outside
+    comments (no project parser on this side), so Netgen matches pins by name; a port whose xschem spelling already
+    occurs as a token of the deck keeps its name."""
+    from n2s.eda import names as N
+    toks = set(re.findall(r"\S+", deck))
+    ren = {p: N.emit_name(p, "xschem") for p in ports}
+    ren = {p: e for p, e in ren.items() if e != p and e not in toks}
+    if not ren:
+        return deck
+    return "\n".join(l if l.lstrip().startswith("*") else re.sub(r"\S+", lambda m: ren.get(m.group(0), m.group(0)), l)
+                     for l in deck.splitlines()) + "\n"
+
+
+def _hoist_definitions(net: str) -> str:
+    """Round 5: a drawing that keeps cells as blocks carries their definitions as cards, which xschem emits as user
+    code inside the top cell; nested `.subckt` blocks are moved after the top cell's `.ends` (SPICE scoping)."""
+    lines = net.splitlines()
+    top_start = next((i for i, l in enumerate(lines) if re.match(r"(?i)^\.subckt\s", l)), None)
+    if top_start is None:
+        return net
+    out, defs, depth, cur = [], [], 0, None
+    for i, l in enumerate(lines):
+        if i > top_start and cur is None and re.match(r"(?i)^\.subckt\s", l):
+            cur = [l]
+            continue
+        if cur is not None:
+            cur.append(l)
+            if re.match(r"(?i)^\.ends\b", l):
+                defs += cur + [""]
+                cur = None
+            continue
+        out.append(l)
+    if not defs:
+        return net
+    end = max(i for i, l in enumerate(out) if re.match(r"(?i)^\.ends\b", l))
+    return "\n".join(out[:end + 1] + defs + out[end + 1:]) + "\n"
+
+
 def check(drawing: str, cid: str, out: Path, deck: str | Path | None = None) -> dict:
     """deck: the original input deck (default: the fixed twelve's formal_v4 input of `cid`)."""
     from n2s.drawio import read_drawio
@@ -167,11 +227,16 @@ def check(drawing: str, cid: str, out: Path, deck: str | Path | None = None) -> 
         except Exception as e:  # noqa: BLE001
             rec.update(xschem="ERROR", error=f"{type(e).__name__}: {str(e)[:300]}")
             return rec
+        net = _hoist_definitions(net)
         xs = td / "xschem.spice"
         xs.write_text(net, encoding="utf-8")
         cell_x = _top_name(net, bundle.stem)
         deck = src.read_text(encoding="utf-8")
+        from n2s.spice.spectre import looks_like_spectre, spectre_to_spice
+        if looks_like_spectre(deck):          # round 5: Netgen reads SPICE; the same line-for-line translation
+            deck = "\n".join(l for l in str(spectre_to_spice(deck)).splitlines() if not l.startswith("*n2s:"))
         top = _top_name(deck, src.stem)
+        deck = xschem_spelled_ports(deck, [p.name for p in c_src.interface.ports])
         orig = td / "orig.spice"
         orig.write_text("\n".join(l for l in deck.splitlines()
                                   if not re.match(r"(?i)^\s*\.(option|temp)\b", l)) + "\n", encoding="utf-8")

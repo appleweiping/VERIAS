@@ -1,0 +1,58 @@
+Netgen 1.5.272 compiled on Tue Mar  5 23:16:53 UTC 2024
+Warning: netgen command 'format' use fully-qualified name '::netgen::format'
+Warning: netgen command 'global' use fully-qualified name '::netgen::global'
+Generating JSON file result
+Reading netlist file /tmp/r4lvs_q0cth_fw/norm.spice
+Reading netlist file /tmp/r4lvs_q0cth_fw/xschem.spice
+
+Reading setup file /tmp/n2s_netgen_setup/generic_bound.tcl
+
+No property as found for device pmos
+No property ad found for device pmos
+No property ps found for device pmos
+No property pd found for device pmos
+No property as found for device pmos
+No property ad found for device pmos
+No property ps found for device pmos
+No property pd found for device pmos
+No property w found for device r
+No property l found for device r
+No property w found for device r
+No property l found for device r
+No property as found for device nmos
+No property ad found for device nmos
+No property ps found for device nmos
+No property pd found for device nmos
+No property as found for device nmos
+No property ad found for device nmos
+No property ps found for device nmos
+No property pd found for device nmos
+Comparison output logged to file /tmp/claude-0/r7/gate_g5/del/native/del_cdb_wl_transimpedance_amplifier_norm.txt
+Logging to file "/tmp/claude-0/r7/gate_g5/del/native/del_cdb_wl_transimpedance_amplifier_norm.txt" enabled
+
+Contents of circuit 1:  Circuit: 'extracted'
+Circuit extracted contains 5 device instances.
+  Class: pmos                  instances:   2
+  Class: r                     instances:   1
+  Class: nmos                  instances:   2
+Circuit contains 6 nets.
+Contents of circuit 2:  Circuit: 'extracted'
+Circuit extracted contains 5 device instances.
+  Class: pmos                  instances:   2
+  Class: r                     instances:   1
+  Class: nmos                  instances:   2
+Circuit contains 6 nets.
+
+Circuit 1 contains 5 devices, Circuit 2 contains 5 devices.
+Circuit 1 contains 6 nets,    Circuit 2 contains 6 nets.
+
+
+Final result: 
+Circuits match uniquely.
+Property errors were found.
+
+The following cells had property errors:
+ extracted
+
+Logging to file "/tmp/claude-0/r7/gate_g5/del/native/del_cdb_wl_transimpedance_amplifier_norm.txt" disabled
+LVS Done.

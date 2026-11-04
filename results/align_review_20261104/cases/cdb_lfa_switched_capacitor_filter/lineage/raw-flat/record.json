@@ -1,0 +1,4031 @@
+{
+  "id": "cdb_lfa_switched_capacitor_filter",
+  "source_preparation": {
+    "schema": 1,
+    "id": "cdb_lfa_switched_capacitor_filter",
+    "source_file": "2019_06_19_SC_Filter_testbench.sp",
+    "top": null,
+    "scope": "whole_deck",
+    "reference_image": "schematic.PNG",
+    "reference_page": 1,
+    "auxiliary_images": [],
+    "official_match_status": "scope_mismatch",
+    "official_match_notes": [
+      "No complete filter DUT declaration: full deck retained; official filter image omits clock/CMFB testbench scope."
+    ],
+    "source_path": "/workspace/Netlist2Schematic/data/align_pairs/cdb_lfa_switched_capacitor_filter/2019_06_19_SC_Filter_testbench.sp",
+    "source_sha256": "0260b9d045bf1e25774b6a4e6c4cfd87b047fae173238ec7a3cb660c28e451e8",
+    "source_relative_path": "cdb_lfa_switched_capacitor_filter/2019_06_19_SC_Filter_testbench.sp",
+    "normalized_path": "/workspace/n2s-cloud/round7/strict-input-preparation-55-final/cdb_lfa_switched_capacitor_filter.sp",
+    "trace_path": "/workspace/n2s-cloud/round7/strict-input-preparation-55-final/cdb_lfa_switched_capacitor_filter.trace.json",
+    "registry": "align_bare_mos_4pin_v1",
+    "input_status": "parsed",
+    "blocked_reason": null,
+    "simulation_ready": false,
+    "simulation_limitation": "Structural preparation only; no model/testbench/numerical validation performed.",
+    "parameter_authority": "source_symbolic_or_literal",
+    "images": [
+      {
+        "file": "schematic.PNG",
+        "source": "CircuitsDatabase/Sized_Netlists/Low_frequency_analog/Switched_capacitor_filter/schematic.PNG",
+        "blob": "836e801a1031e11d87161b71685efbb4d59dc282",
+        "sha256": "95bf8ba795fa8887e29e8e980d1dbca5255d4ada4f576120f8f1d935300b3cd0"
+      }
+    ],
+    "path_portability": "source_relative_path is relative to the pair dataset; normalized_path/trace_path/source_path are runtime-local generated locations. Rerun prepare_align_review on each checkout/host.",
+    "primitive_canonicalization": "Existing strict parser canonicalizes bare Spectre nmos/pmos keyword masters into device kind; Device.model may therefore be None. Literal masters remain in normalized source and trace.original_fields. Custom named models are never substituted by this adapter and must remain explicit or block parsing.",
+    "requires_registry": false,
+    "source_dialect": "spice_or_hspice",
+    "selected_definitions": [
+      "telescopic_ota",
+      "INVx1_75t_R",
+      "INVx1_75t_R_21",
+      "DC_converter_2018_12_03_transmission_gate",
+      "DC_converter_2018_11_09_NAND_gate_schematic",
+      "DC_converter_2018_11_09_non_overlapping_clock_generator_schematic",
+      "DC_converter_2018_11_09_cmfb_schematic"
+    ],
+    "excluded_statement_count": 0,
+    "n_devices": 76,
+    "kinds": {
+      "isrc": 1,
+      "nmos": 35,
+      "pmos": 16,
+      "cap": 12,
+      "vsrc": 12
+    },
+    "ports": [],
+    "name_map": {
+      "adapter_devices": [
+        {
+          "scope": "telescopic_ota",
+          "source_name": "m9",
+          "normalized_name": "m9"
+        },
+        {
+          "scope": "telescopic_ota",
+          "source_name": "m8",
+          "normalized_name": "m8"
+        },
+        {
+          "scope": "telescopic_ota",
+          "source_name": "m5",
+          "normalized_name": "m5"
+        },
+        {
+          "scope": "telescopic_ota",
+          "source_name": "m4",
+          "normalized_name": "m4"
+        },
+        {
+          "scope": "telescopic_ota",
+          "source_name": "m3",
+          "normalized_name": "m3"
+        },
+        {
+          "scope": "telescopic_ota",
+          "source_name": "m0",
+          "normalized_name": "m0"
+        },
+        {
+          "scope": "telescopic_ota",
+          "source_name": "m7",
+          "normalized_name": "m7"
+        },
+        {
+          "scope": "telescopic_ota",
+          "source_name": "m6",
+          "normalized_name": "m6"
+        },
+        {
+          "scope": "telescopic_ota",
+          "source_name": "m2",
+          "normalized_name": "m2"
+        },
+        {
+          "scope": "telescopic_ota",
+          "source_name": "m1",
+          "normalized_name": "m1"
+        },
+        {
+          "scope": "INVx1_75t_R",
+          "source_name": "m0",
+          "normalized_name": "m0"
+        },
+        {
+          "scope": "INVx1_75t_R",
+          "source_name": "m1",
+          "normalized_name": "m1"
+        },
+        {
+          "scope": "INVx1_75t_R_21",
+          "source_name": "m0",
+          "normalized_name": "m0"
+        },
+        {
+          "scope": "INVx1_75t_R_21",
+          "source_name": "m1",
+          "normalized_name": "m1"
+        },
+        {
+          "scope": "DC_converter_2018_12_03_transmission_gate",
+          "source_name": "m0",
+          "normalized_name": "m0"
+        },
+        {
+          "scope": "DC_converter_2018_12_03_transmission_gate",
+          "source_name": "m1",
+          "normalized_name": "m1"
+        },
+        {
+          "scope": "DC_converter_2018_11_09_NAND_gate_schematic",
+          "source_name": "m2",
+          "normalized_name": "m2"
+        },
+        {
+          "scope": "DC_converter_2018_11_09_NAND_gate_schematic",
+          "source_name": "m3",
+          "normalized_name": "m3"
+        },
+        {
+          "scope": "DC_converter_2018_11_09_NAND_gate_schematic",
+          "source_name": "m0",
+          "normalized_name": "m0"
+        },
+        {
+          "scope": "DC_converter_2018_11_09_NAND_gate_schematic",
+          "source_name": "m1",
+          "normalized_name": "m1"
+        },
+        {
+          "scope": "DC_converter_2018_11_09_non_overlapping_clock_generator_schematic",
+          "source_name": "xi6",
+          "normalized_name": "xi6"
+        },
+        {
+          "scope": "DC_converter_2018_11_09_non_overlapping_clock_generator_schematic",
+          "source_name": "xi6_tg",
+          "normalized_name": "xi6_tg"
+        },
+        {
+          "scope": "DC_converter_2018_11_09_non_overlapping_clock_generator_schematic",
+          "source_name": "xi5",
+          "normalized_name": "xi5"
+        },
+        {
+          "scope": "DC_converter_2018_11_09_non_overlapping_clock_generator_schematic",
+          "source_name": "xi4",
+          "normalized_name": "xi4"
+        },
+        {
+          "scope": "DC_converter_2018_11_09_non_overlapping_clock_generator_schematic",
+          "source_name": "xi3",
+          "normalized_name": "xi3"
+        },
+        {
+          "scope": "DC_converter_2018_11_09_non_overlapping_clock_generator_schematic",
+          "source_name": "xi2",
+          "normalized_name": "xi2"
+        },
+        {
+          "scope": "DC_converter_2018_11_09_non_overlapping_clock_generator_schematic",
+          "source_name": "xi1",
+          "normalized_name": "xi1"
+        },
+        {
+          "scope": "DC_converter_2018_11_09_non_overlapping_clock_generator_schematic",
+          "source_name": "xi0",
+          "normalized_name": "xi0"
+        },
+        {
+          "scope": "DC_converter_2018_11_09_non_overlapping_clock_generator_schematic",
+          "source_name": "xi8",
+          "normalized_name": "xi8"
+        },
+        {
+          "scope": "DC_converter_2018_11_09_non_overlapping_clock_generator_schematic",
+          "source_name": "xi7",
+          "normalized_name": "xi7"
+        },
+        {
+          "scope": "DC_converter_2018_11_09_cmfb_schematic",
+          "source_name": "c3",
+          "normalized_name": "c3"
+        },
+        {
+          "scope": "DC_converter_2018_11_09_cmfb_schematic",
+          "source_name": "c2",
+          "normalized_name": "c2"
+        },
+        {
+          "scope": "DC_converter_2018_11_09_cmfb_schematic",
+          "source_name": "m4",
+          "normalized_name": "m4"
+        },
+        {
+          "scope": "DC_converter_2018_11_09_cmfb_schematic",
+          "source_name": "m3",
+          "normalized_name": "m3"
+        },
+        {
+          "scope": "DC_converter_2018_11_09_cmfb_schematic",
+          "source_name": "m2",
+          "normalized_name": "m2"
+        },
+        {
+          "scope": "DC_converter_2018_11_09_cmfb_schematic",
+          "source_name": "m1",
+          "normalized_name": "m1"
+        },
+        {
+          "scope": "DC_converter_2018_11_09_cmfb_schematic",
+          "source_name": "m0",
+          "normalized_name": "m0"
+        },
+        {
+          "scope": null,
+          "source_name": "i5",
+          "normalized_name": "i5"
+        },
+        {
+          "scope": null,
+          "source_name": "m0",
+          "normalized_name": "m0"
+        },
+        {
+          "scope": null,
+          "source_name": "m7",
+          "normalized_name": "m7"
+        },
+        {
+          "scope": null,
+          "source_name": "m6",
+          "normalized_name": "m6"
+        },
+        {
+          "scope": null,
+          "source_name": "m3",
+          "normalized_name": "m3"
+        },
+        {
+          "scope": null,
+          "source_name": "m5",
+          "normalized_name": "m5"
+        },
+        {
+          "scope": null,
+          "source_name": "m4",
+          "normalized_name": "m4"
+        },
+        {
+          "scope": null,
+          "source_name": "m8",
+          "normalized_name": "m8"
+        },
+        {
+          "scope": null,
+          "source_name": "m11",
+          "normalized_name": "m11"
+        },
+        {
+          "scope": null,
+          "source_name": "m9",
+          "normalized_name": "m9"
+        },
+        {
+          "scope": null,
+          "source_name": "m10",
+          "normalized_name": "m10"
+        },
+        {
+          "scope": null,
+          "source_name": "m12",
+          "normalized_name": "m12"
+        },
+        {
+          "scope": null,
+          "source_name": "m14",
+          "normalized_name": "m14"
+        },
+        {
+          "scope": null,
+          "source_name": "xi0",
+          "normalized_name": "xi0"
+        },
+        {
+          "scope": null,
+          "source_name": "c9",
+          "normalized_name": "c9"
+        },
+        {
+          "scope": null,
+          "source_name": "c8",
+          "normalized_name": "c8"
+        },
+        {
+          "scope": null,
+          "source_name": "c7",
+          "normalized_name": "c7"
+        },
+        {
+          "scope": null,
+          "source_name": "c6",
+          "normalized_name": "c6"
+        },
+        {
+          "scope": null,
+          "source_name": "c5",
+          "normalized_name": "c5"
+        },
+        {
+          "scope": null,
+          "source_name": "c4",
+          "normalized_name": "c4"
+        },
+        {
+          "scope": null,
+          "source_name": "c3",
+          "normalized_name": "c3"
+        },
+        {
+          "scope": null,
+          "source_name": "c2",
+          "normalized_name": "c2"
+        },
+        {
+          "scope": null,
+          "source_name": "c1",
+          "normalized_name": "c1"
+        },
+        {
+          "scope": null,
+          "source_name": "c0",
+          "normalized_name": "c0"
+        },
+        {
+          "scope": null,
+          "source_name": "xi3",
+          "normalized_name": "xi3"
+        },
+        {
+          "scope": null,
+          "source_name": "v0",
+          "normalized_name": "v0"
+        },
+        {
+          "scope": null,
+          "source_name": "v11",
+          "normalized_name": "v11"
+        },
+        {
+          "scope": null,
+          "source_name": "v7",
+          "normalized_name": "v7"
+        },
+        {
+          "scope": null,
+          "source_name": "v6",
+          "normalized_name": "v6"
+        },
+        {
+          "scope": null,
+          "source_name": "v5",
+          "normalized_name": "v5"
+        },
+        {
+          "scope": null,
+          "source_name": "v2",
+          "normalized_name": "v2"
+        },
+        {
+          "scope": null,
+          "source_name": "v1",
+          "normalized_name": "v1"
+        },
+        {
+          "scope": null,
+          "source_name": "v3",
+          "normalized_name": "v3"
+        },
+        {
+          "scope": null,
+          "source_name": "v4",
+          "normalized_name": "v4"
+        },
+        {
+          "scope": null,
+          "source_name": "v10",
+          "normalized_name": "v10"
+        },
+        {
+          "scope": null,
+          "source_name": "v8",
+          "normalized_name": "v8"
+        },
+        {
+          "scope": null,
+          "source_name": "v9",
+          "normalized_name": "v9"
+        },
+        {
+          "scope": null,
+          "source_name": "xi13",
+          "normalized_name": "xi13"
+        }
+      ],
+      "flattened_devices": [
+        {
+          "source_instance_path": [
+            "i5"
+          ],
+          "normalized_name": "i5",
+          "parsed_pins": {
+            "p": "vdd!",
+            "n": "id"
+          }
+        },
+        {
+          "source_instance_path": [
+            "m0"
+          ],
+          "normalized_name": "m0",
+          "parsed_pins": {
+            "d": "voutn",
+            "g": "phi1",
+            "s": "net67",
+            "b": "vss"
+          }
+        },
+        {
+          "source_instance_path": [
+            "m7"
+          ],
+          "normalized_name": "m7",
+          "parsed_pins": {
+            "d": "net66",
+            "g": "phi1",
+            "s": "net63",
+            "b": "vss"
+          }
+        },
+        {
+          "source_instance_path": [
+            "m6"
+          ],
+          "normalized_name": "m6",
+          "parsed_pins": {
+            "d": "net72",
+            "g": "phi1",
+            "s": "vinn",
+            "b": "vss"
+          }
+        },
+        {
+          "source_instance_path": [
+            "m3"
+          ],
+          "normalized_name": "m3",
+          "parsed_pins": {
+            "d": "agnd",
+            "g": "phi2",
+            "s": "net67",
+            "b": "vss"
+          }
+        },
+        {
+          "source_instance_path": [
+            "m5"
+          ],
+          "normalized_name": "m5",
+          "parsed_pins": {
+            "d": "agnd",
+            "g": "phi2",
+            "s": "net63",
+            "b": "vss"
+          }
+        },
+        {
+          "source_instance_path": [
+            "m4"
+          ],
+          "normalized_name": "m4",
+          "parsed_pins": {
+            "d": "net72",
+            "g": "phi2",
+            "s": "agnd",
+            "b": "vss"
+          }
+        },
+        {
+          "source_instance_path": [
+            "m8"
+          ],
+          "normalized_name": "m8",
+          "parsed_pins": {
+            "d": "net60",
+            "g": "phi2",
+            "s": "agnd",
+            "b": "vss"
+          }
+        },
+        {
+          "source_instance_path": [
+            "m11"
+          ],
+          "normalized_name": "m11",
+          "parsed_pins": {
+            "d": "agnd",
+            "g": "phi2",
+            "s": "net68",
+            "b": "vss"
+          }
+        },
+        {
+          "source_instance_path": [
+            "m9"
+          ],
+          "normalized_name": "m9",
+          "parsed_pins": {
+            "d": "agnd",
+            "g": "phi2",
+            "s": "net62",
+            "b": "vss"
+          }
+        },
+        {
+          "source_instance_path": [
+            "m10"
+          ],
+          "normalized_name": "m10",
+          "parsed_pins": {
+            "d": "net64",
+            "g": "phi1",
+            "s": "net62",
+            "b": "vss"
+          }
+        },
+        {
+          "source_instance_path": [
+            "m12"
+          ],
+          "normalized_name": "m12",
+          "parsed_pins": {
+            "d": "net60",
+            "g": "phi1",
+            "s": "vinp",
+            "b": "vss"
+          }
+        },
+        {
+          "source_instance_path": [
+            "m14"
+          ],
+          "normalized_name": "m14",
+          "parsed_pins": {
+            "d": "voutp",
+            "g": "phi1",
+            "s": "net68",
+            "b": "vss"
+          }
+        },
+        {
+          "source_instance_path": [
+            "xi0",
+            "m9"
+          ],
+          "normalized_name": "xi0/m9",
+          "parsed_pins": {
+            "d": "voutn",
+            "g": "vbiasn",
+            "s": "xi0/net8",
+            "b": "vss"
+          }
+        },
+        {
+          "source_instance_path": [
+            "xi0",
+            "m8"
+          ],
+          "normalized_name": "xi0/m8",
+          "parsed_pins": {
+            "d": "voutp",
+            "g": "vbiasn",
+            "s": "xi0/net014",
+            "b": "vss"
+          }
+        },
+        {
+          "source_instance_path": [
+            "xi0",
+            "m5"
+          ],
+          "normalized_name": "xi0/m5",
+          "parsed_pins": {
+            "d": "id",
+            "g": "id",
+            "s": "vss",
+            "b": "vss"
+          }
+        },
+        {
+          "source_instance_path": [
+            "xi0",
+            "m4"
+          ],
+          "normalized_name": "xi0/m4",
+          "parsed_pins": {
+            "d": "xi0/net10",
+            "g": "id",
+            "s": "vss",
+            "b": "vss"
+          }
+        },
+        {
+          "source_instance_path": [
+            "xi0",
+            "m3"
+          ],
+          "normalized_name": "xi0/m3",
+          "parsed_pins": {
+            "d": "xi0/net014",
+            "g": "net64",
+            "s": "xi0/net10",
+            "b": "vss"
+          }
+        },
+        {
+          "source_instance_path": [
+            "xi0",
+            "m0"
+          ],
+          "normalized_name": "xi0/m0",
+          "parsed_pins": {
+            "d": "xi0/net8",
+            "g": "net66",
+            "s": "xi0/net10",
+            "b": "vss"
+          }
+        },
+        {
+          "source_instance_path": [
+            "xi0",
+            "m7"
+          ],
+          "normalized_name": "xi0/m7",
+          "parsed_pins": {
+            "d": "voutp",
+            "g": "vbiasp2",
+            "s": "xi0/net012",
+            "b": "xi0/net012"
+          }
+        },
+        {
+          "source_instance_path": [
+            "xi0",
+            "m6"
+          ],
+          "normalized_name": "xi0/m6",
+          "parsed_pins": {
+            "d": "voutn",
+            "g": "vbiasp2",
+            "s": "xi0/net06",
+            "b": "xi0/net06"
+          }
+        },
+        {
+          "source_instance_path": [
+            "xi0",
+            "m2"
+          ],
+          "normalized_name": "xi0/m2",
+          "parsed_pins": {
+            "d": "xi0/net012",
+            "g": "vbiasp1",
+            "s": "vdd",
+            "b": "vdd"
+          }
+        },
+        {
+          "source_instance_path": [
+            "xi0",
+            "m1"
+          ],
+          "normalized_name": "xi0/m1",
+          "parsed_pins": {
+            "d": "xi0/net06",
+            "g": "vbiasp1",
+            "s": "vdd",
+            "b": "vdd"
+          }
+        },
+        {
+          "source_instance_path": [
+            "c9"
+          ],
+          "normalized_name": "c9",
+          "parsed_pins": {
+            "p": "voutp",
+            "n": "vss"
+          }
+        },
+        {
+          "source_instance_path": [
+            "c8"
+          ],
+          "normalized_name": "c8",
+          "parsed_pins": {
+            "p": "voutn",
+            "n": "vss"
+          }
+        },
+        {
+          "source_instance_path": [
+            "c7"
+          ],
+          "normalized_name": "c7",
+          "parsed_pins": {
+            "p": "net62",
+            "n": "net68"
+          }
+        },
+        {
+          "source_instance_path": [
+            "c6"
+          ],
+          "normalized_name": "c6",
+          "parsed_pins": {
+            "p": "net64",
+            "n": "voutp"
+          }
+        },
+        {
+          "source_instance_path": [
+            "c5"
+          ],
+          "normalized_name": "c5",
+          "parsed_pins": {
+            "p": "vinn",
+            "n": "net64"
+          }
+        },
+        {
+          "source_instance_path": [
+            "c4"
+          ],
+          "normalized_name": "c4",
+          "parsed_pins": {
+            "p": "net60",
+            "n": "net62"
+          }
+        },
+        {
+          "source_instance_path": [
+            "c3"
+          ],
+          "normalized_name": "c3",
+          "parsed_pins": {
+            "p": "net66",
+            "n": "voutn"
+          }
+        },
+        {
+          "source_instance_path": [
+            "c2"
+          ],
+          "normalized_name": "c2",
+          "parsed_pins": {
+            "p": "vinp",
+            "n": "net66"
+          }
+        },
+        {
+          "source_instance_path": [
+            "c1"
+          ],
+          "normalized_name": "c1",
+          "parsed_pins": {
+            "p": "net63",
+            "n": "net67"
+          }
+        },
+        {
+          "source_instance_path": [
+            "c0"
+          ],
+          "normalized_name": "c0",
+          "parsed_pins": {
+            "p": "net72",
+            "n": "net63"
+          }
+        },
+        {
+          "source_instance_path": [
+            "xi3",
+            "xi6",
+            "m0"
+          ],
+          "normalized_name": "xi3/xi6/m0",
+          "parsed_pins": {
+            "d": "xi3/net9",
+            "g": "clk",
+            "s": "0",
+            "b": "0"
+          }
+        },
+        {
+          "source_instance_path": [
+            "xi3",
+            "xi6",
+            "m1"
+          ],
+          "normalized_name": "xi3/xi6/m1",
+          "parsed_pins": {
+            "d": "xi3/net9",
+            "g": "clk",
+            "s": "vdd!",
+            "b": "vdd!"
+          }
+        },
+        {
+          "source_instance_path": [
+            "xi3",
+            "xi6_tg",
+            "m0"
+          ],
+          "normalized_name": "xi3/xi6_tg/m0",
+          "parsed_pins": {
+            "d": "xi3/net9_tg",
+            "g": "xi3/d_dd",
+            "s": "clk",
+            "b": "0"
+          }
+        },
+        {
+          "source_instance_path": [
+            "xi3",
+            "xi6_tg",
+            "m1"
+          ],
+          "normalized_name": "xi3/xi6_tg/m1",
+          "parsed_pins": {
+            "d": "xi3/net9_tg",
+            "g": "0",
+            "s": "clk",
+            "b": "clk"
+          }
+        },
+        {
+          "source_instance_path": [
+            "xi3",
+            "xi5",
+            "m0"
+          ],
+          "normalized_name": "xi3/xi5/m0",
+          "parsed_pins": {
+            "d": "phi2",
+            "g": "xi3/net12",
+            "s": "0",
+            "b": "0"
+          }
+        },
+        {
+          "source_instance_path": [
+            "xi3",
+            "xi5",
+            "m1"
+          ],
+          "normalized_name": "xi3/xi5/m1",
+          "parsed_pins": {
+            "d": "phi2",
+            "g": "xi3/net12",
+            "s": "vdd!",
+            "b": "vdd!"
+          }
+        },
+        {
+          "source_instance_path": [
+            "xi3",
+            "xi4",
+            "m0"
+          ],
+          "normalized_name": "xi3/xi4/m0",
+          "parsed_pins": {
+            "d": "xi3/net12",
+            "g": "xi3/net17",
+            "s": "0",
+            "b": "0"
+          }
+        },
+        {
+          "source_instance_path": [
+            "xi3",
+            "xi4",
+            "m1"
+          ],
+          "normalized_name": "xi3/xi4/m1",
+          "parsed_pins": {
+            "d": "xi3/net12",
+            "g": "xi3/net17",
+            "s": "vdd!",
+            "b": "vdd!"
+          }
+        },
+        {
+          "source_instance_path": [
+            "xi3",
+            "xi3",
+            "m0"
+          ],
+          "normalized_name": "xi3/xi3/m0",
+          "parsed_pins": {
+            "d": "phi1",
+            "g": "xi3/net8",
+            "s": "0",
+            "b": "0"
+          }
+        },
+        {
+          "source_instance_path": [
+            "xi3",
+            "xi3",
+            "m1"
+          ],
+          "normalized_name": "xi3/xi3/m1",
+          "parsed_pins": {
+            "d": "phi1",
+            "g": "xi3/net8",
+            "s": "vdd!",
+            "b": "vdd!"
+          }
+        },
+        {
+          "source_instance_path": [
+            "xi3",
+            "xi2",
+            "m0"
+          ],
+          "normalized_name": "xi3/xi2/m0",
+          "parsed_pins": {
+            "d": "xi3/net8",
+            "g": "xi3/net15",
+            "s": "0",
+            "b": "0"
+          }
+        },
+        {
+          "source_instance_path": [
+            "xi3",
+            "xi2",
+            "m1"
+          ],
+          "normalized_name": "xi3/xi2/m1",
+          "parsed_pins": {
+            "d": "xi3/net8",
+            "g": "xi3/net15",
+            "s": "vdd!",
+            "b": "vdd!"
+          }
+        },
+        {
+          "source_instance_path": [
+            "xi3",
+            "xi1",
+            "m0"
+          ],
+          "normalized_name": "xi3/xi1/m0",
+          "parsed_pins": {
+            "d": "xi3/net15",
+            "g": "xi3/net16",
+            "s": "0",
+            "b": "0"
+          }
+        },
+        {
+          "source_instance_path": [
+            "xi3",
+            "xi1",
+            "m1"
+          ],
+          "normalized_name": "xi3/xi1/m1",
+          "parsed_pins": {
+            "d": "xi3/net15",
+            "g": "xi3/net16",
+            "s": "vdd!",
+            "b": "vdd!"
+          }
+        },
+        {
+          "source_instance_path": [
+            "xi3",
+            "xi0",
+            "m0"
+          ],
+          "normalized_name": "xi3/xi0/m0",
+          "parsed_pins": {
+            "d": "xi3/net17",
+            "g": "xi3/net18",
+            "s": "0",
+            "b": "0"
+          }
+        },
+        {
+          "source_instance_path": [
+            "xi3",
+            "xi0",
+            "m1"
+          ],
+          "normalized_name": "xi3/xi0/m1",
+          "parsed_pins": {
+            "d": "xi3/net17",
+            "g": "xi3/net18",
+            "s": "vdd!",
+            "b": "vdd!"
+          }
+        },
+        {
+          "source_instance_path": [
+            "xi3",
+            "xi8",
+            "m2"
+          ],
+          "normalized_name": "xi3/xi8/m2",
+          "parsed_pins": {
+            "d": "xi3/net18",
+            "g": "xi3/net9",
+            "s": "xi3/xi8/net22",
+            "b": "0"
+          }
+        },
+        {
+          "source_instance_path": [
+            "xi3",
+            "xi8",
+            "m3"
+          ],
+          "normalized_name": "xi3/xi8/m3",
+          "parsed_pins": {
+            "d": "xi3/xi8/net22",
+            "g": "xi3/net8",
+            "s": "0",
+            "b": "0"
+          }
+        },
+        {
+          "source_instance_path": [
+            "xi3",
+            "xi8",
+            "m0"
+          ],
+          "normalized_name": "xi3/xi8/m0",
+          "parsed_pins": {
+            "d": "xi3/net18",
+            "g": "xi3/net9",
+            "s": "vdd!",
+            "b": "vdd!"
+          }
+        },
+        {
+          "source_instance_path": [
+            "xi3",
+            "xi8",
+            "m1"
+          ],
+          "normalized_name": "xi3/xi8/m1",
+          "parsed_pins": {
+            "d": "xi3/net18",
+            "g": "xi3/net8",
+            "s": "vdd!",
+            "b": "vdd!"
+          }
+        },
+        {
+          "source_instance_path": [
+            "xi3",
+            "xi7",
+            "m2"
+          ],
+          "normalized_name": "xi3/xi7/m2",
+          "parsed_pins": {
+            "d": "xi3/net16",
+            "g": "xi3/net12",
+            "s": "xi3/xi7/net22",
+            "b": "0"
+          }
+        },
+        {
+          "source_instance_path": [
+            "xi3",
+            "xi7",
+            "m3"
+          ],
+          "normalized_name": "xi3/xi7/m3",
+          "parsed_pins": {
+            "d": "xi3/xi7/net22",
+            "g": "xi3/net9_tg",
+            "s": "0",
+            "b": "0"
+          }
+        },
+        {
+          "source_instance_path": [
+            "xi3",
+            "xi7",
+            "m0"
+          ],
+          "normalized_name": "xi3/xi7/m0",
+          "parsed_pins": {
+            "d": "xi3/net16",
+            "g": "xi3/net12",
+            "s": "vdd!",
+            "b": "vdd!"
+          }
+        },
+        {
+          "source_instance_path": [
+            "xi3",
+            "xi7",
+            "m1"
+          ],
+          "normalized_name": "xi3/xi7/m1",
+          "parsed_pins": {
+            "d": "xi3/net16",
+            "g": "xi3/net9_tg",
+            "s": "vdd!",
+            "b": "vdd!"
+          }
+        },
+        {
+          "source_instance_path": [
+            "v0"
+          ],
+          "normalized_name": "v0",
+          "parsed_pins": {
+            "p": "clk",
+            "n": "0"
+          }
+        },
+        {
+          "source_instance_path": [
+            "v11"
+          ],
+          "normalized_name": "v11",
+          "parsed_pins": {
+            "p": "vdd!",
+            "n": "0"
+          }
+        },
+        {
+          "source_instance_path": [
+            "v7"
+          ],
+          "normalized_name": "v7",
+          "parsed_pins": {
+            "p": "agnd",
+            "n": "0"
+          }
+        },
+        {
+          "source_instance_path": [
+            "v6"
+          ],
+          "normalized_name": "v6",
+          "parsed_pins": {
+            "p": "vcm",
+            "n": "0"
+          }
+        },
+        {
+          "source_instance_path": [
+            "v5"
+          ],
+          "normalized_name": "v5",
+          "parsed_pins": {
+            "p": "vbias_cm",
+            "n": "0"
+          }
+        },
+        {
+          "source_instance_path": [
+            "v2"
+          ],
+          "normalized_name": "v2",
+          "parsed_pins": {
+            "p": "vinp",
+            "n": "0"
+          }
+        },
+        {
+          "source_instance_path": [
+            "v1"
+          ],
+          "normalized_name": "v1",
+          "parsed_pins": {
+            "p": "vinn",
+            "n": "0"
+          }
+        },
+        {
+          "source_instance_path": [
+            "v3"
+          ],
+          "normalized_name": "v3",
+          "parsed_pins": {
+            "p": "vbiasn",
+            "n": "0"
+          }
+        },
+        {
+          "source_instance_path": [
+            "v4"
+          ],
+          "normalized_name": "v4",
+          "parsed_pins": {
+            "p": "vbiasp2",
+            "n": "0"
+          }
+        },
+        {
+          "source_instance_path": [
+            "v10"
+          ],
+          "normalized_name": "v10",
+          "parsed_pins": {
+            "p": "vbiasp1",
+            "n": "0"
+          }
+        },
+        {
+          "source_instance_path": [
+            "v8"
+          ],
+          "normalized_name": "v8",
+          "parsed_pins": {
+            "p": "vss",
+            "n": "0"
+          }
+        },
+        {
+          "source_instance_path": [
+            "v9"
+          ],
+          "normalized_name": "v9",
+          "parsed_pins": {
+            "p": "vdd",
+            "n": "0"
+          }
+        },
+        {
+          "source_instance_path": [
+            "xi13",
+            "c3"
+          ],
+          "normalized_name": "xi13/c3",
+          "parsed_pins": {
+            "p": "xi13/net10",
+            "n": "vg"
+          }
+        },
+        {
+          "source_instance_path": [
+            "xi13",
+            "c2"
+          ],
+          "normalized_name": "xi13/c2",
+          "parsed_pins": {
+            "p": "vg",
+            "n": "xi13/net8"
+          }
+        },
+        {
+          "source_instance_path": [
+            "xi13",
+            "m4"
+          ],
+          "normalized_name": "xi13/m4",
+          "parsed_pins": {
+            "d": "id",
+            "g": "phi2",
+            "s": "vg",
+            "b": "0"
+          }
+        },
+        {
+          "source_instance_path": [
+            "xi13",
+            "m3"
+          ],
+          "normalized_name": "xi13/m3",
+          "parsed_pins": {
+            "d": "vcm",
+            "g": "phi2",
+            "s": "xi13/net10",
+            "b": "0"
+          }
+        },
+        {
+          "source_instance_path": [
+            "xi13",
+            "m2"
+          ],
+          "normalized_name": "xi13/m2",
+          "parsed_pins": {
+            "d": "voutp",
+            "g": "phi1",
+            "s": "xi13/net10",
+            "b": "0"
+          }
+        },
+        {
+          "source_instance_path": [
+            "xi13",
+            "m1"
+          ],
+          "normalized_name": "xi13/m1",
+          "parsed_pins": {
+            "d": "xi13/net8",
+            "g": "phi2",
+            "s": "vcm",
+            "b": "0"
+          }
+        },
+        {
+          "source_instance_path": [
+            "xi13",
+            "m0"
+          ],
+          "normalized_name": "xi13/m0",
+          "parsed_pins": {
+            "d": "xi13/net8",
+            "g": "phi1",
+            "s": "voutn",
+            "b": "0"
+          }
+        }
+      ],
+      "source_nets": [
+        {
+          "scope": "telescopic_ota",
+          "source_name": "voutn",
+          "normalized_source_name": "voutn"
+        },
+        {
+          "scope": "telescopic_ota",
+          "source_name": "vbiasn",
+          "normalized_source_name": "vbiasn"
+        },
+        {
+          "scope": "telescopic_ota",
+          "source_name": "net8",
+          "normalized_source_name": "net8"
+        },
+        {
+          "scope": "telescopic_ota",
+          "source_name": "vss",
+          "normalized_source_name": "vss"
+        },
+        {
+          "scope": "telescopic_ota",
+          "source_name": "voutp",
+          "normalized_source_name": "voutp"
+        },
+        {
+          "scope": "telescopic_ota",
+          "source_name": "vbiasn",
+          "normalized_source_name": "vbiasn"
+        },
+        {
+          "scope": "telescopic_ota",
+          "source_name": "net014",
+          "normalized_source_name": "net014"
+        },
+        {
+          "scope": "telescopic_ota",
+          "source_name": "vss",
+          "normalized_source_name": "vss"
+        },
+        {
+          "scope": "telescopic_ota",
+          "source_name": "D1",
+          "normalized_source_name": "D1"
+        },
+        {
+          "scope": "telescopic_ota",
+          "source_name": "D1",
+          "normalized_source_name": "D1"
+        },
+        {
+          "scope": "telescopic_ota",
+          "source_name": "vss",
+          "normalized_source_name": "vss"
+        },
+        {
+          "scope": "telescopic_ota",
+          "source_name": "vss",
+          "normalized_source_name": "vss"
+        },
+        {
+          "scope": "telescopic_ota",
+          "source_name": "net10",
+          "normalized_source_name": "net10"
+        },
+        {
+          "scope": "telescopic_ota",
+          "source_name": "vbiasnd",
+          "normalized_source_name": "vbiasnd"
+        },
+        {
+          "scope": "telescopic_ota",
+          "source_name": "vss",
+          "normalized_source_name": "vss"
+        },
+        {
+          "scope": "telescopic_ota",
+          "source_name": "vss",
+          "normalized_source_name": "vss"
+        },
+        {
+          "scope": "telescopic_ota",
+          "source_name": "net014",
+          "normalized_source_name": "net014"
+        },
+        {
+          "scope": "telescopic_ota",
+          "source_name": "vinn",
+          "normalized_source_name": "vinn"
+        },
+        {
+          "scope": "telescopic_ota",
+          "source_name": "net10",
+          "normalized_source_name": "net10"
+        },
+        {
+          "scope": "telescopic_ota",
+          "source_name": "vss",
+          "normalized_source_name": "vss"
+        },
+        {
+          "scope": "telescopic_ota",
+          "source_name": "net8",
+          "normalized_source_name": "net8"
+        },
+        {
+          "scope": "telescopic_ota",
+          "source_name": "vinp",
+          "normalized_source_name": "vinp"
+        },
+        {
+          "scope": "telescopic_ota",
+          "source_name": "net10",
+          "normalized_source_name": "net10"
+        },
+        {
+          "scope": "telescopic_ota",
+          "source_name": "vss",
+          "normalized_source_name": "vss"
+        },
+        {
+          "scope": "telescopic_ota",
+          "source_name": "voutp",
+          "normalized_source_name": "voutp"
+        },
+        {
+          "scope": "telescopic_ota",
+          "source_name": "vbiasp2",
+          "normalized_source_name": "vbiasp2"
+        },
+        {
+          "scope": "telescopic_ota",
+          "source_name": "net012",
+          "normalized_source_name": "net012"
+        },
+        {
+          "scope": "telescopic_ota",
+          "source_name": "net012",
+          "normalized_source_name": "net012"
+        },
+        {
+          "scope": "telescopic_ota",
+          "source_name": "voutn",
+          "normalized_source_name": "voutn"
+        },
+        {
+          "scope": "telescopic_ota",
+          "source_name": "vbiasp2",
+          "normalized_source_name": "vbiasp2"
+        },
+        {
+          "scope": "telescopic_ota",
+          "source_name": "net06",
+          "normalized_source_name": "net06"
+        },
+        {
+          "scope": "telescopic_ota",
+          "source_name": "net06",
+          "normalized_source_name": "net06"
+        },
+        {
+          "scope": "telescopic_ota",
+          "source_name": "net012",
+          "normalized_source_name": "net012"
+        },
+        {
+          "scope": "telescopic_ota",
+          "source_name": "vbiasp1",
+          "normalized_source_name": "vbiasp1"
+        },
+        {
+          "scope": "telescopic_ota",
+          "source_name": "vdd",
+          "normalized_source_name": "vdd"
+        },
+        {
+          "scope": "telescopic_ota",
+          "source_name": "vdd",
+          "normalized_source_name": "vdd"
+        },
+        {
+          "scope": "telescopic_ota",
+          "source_name": "net06",
+          "normalized_source_name": "net06"
+        },
+        {
+          "scope": "telescopic_ota",
+          "source_name": "vbiasp1",
+          "normalized_source_name": "vbiasp1"
+        },
+        {
+          "scope": "telescopic_ota",
+          "source_name": "vdd",
+          "normalized_source_name": "vdd"
+        },
+        {
+          "scope": "telescopic_ota",
+          "source_name": "vdd",
+          "normalized_source_name": "vdd"
+        },
+        {
+          "scope": "INVx1_75t_R",
+          "source_name": "y",
+          "normalized_source_name": "y"
+        },
+        {
+          "scope": "INVx1_75t_R",
+          "source_name": "a",
+          "normalized_source_name": "a"
+        },
+        {
+          "scope": "INVx1_75t_R",
+          "source_name": "vss",
+          "normalized_source_name": "vss"
+        },
+        {
+          "scope": "INVx1_75t_R",
+          "source_name": "vss",
+          "normalized_source_name": "vss"
+        },
+        {
+          "scope": "INVx1_75t_R",
+          "source_name": "y",
+          "normalized_source_name": "y"
+        },
+        {
+          "scope": "INVx1_75t_R",
+          "source_name": "a",
+          "normalized_source_name": "a"
+        },
+        {
+          "scope": "INVx1_75t_R",
+          "source_name": "vdd",
+          "normalized_source_name": "vdd"
+        },
+        {
+          "scope": "INVx1_75t_R",
+          "source_name": "vdd",
+          "normalized_source_name": "vdd"
+        },
+        {
+          "scope": "INVx1_75t_R_21",
+          "source_name": "y",
+          "normalized_source_name": "y"
+        },
+        {
+          "scope": "INVx1_75t_R_21",
+          "source_name": "a",
+          "normalized_source_name": "a"
+        },
+        {
+          "scope": "INVx1_75t_R_21",
+          "source_name": "vss",
+          "normalized_source_name": "vss"
+        },
+        {
+          "scope": "INVx1_75t_R_21",
+          "source_name": "vss",
+          "normalized_source_name": "vss"
+        },
+        {
+          "scope": "INVx1_75t_R_21",
+          "source_name": "y",
+          "normalized_source_name": "y"
+        },
+        {
+          "scope": "INVx1_75t_R_21",
+          "source_name": "a",
+          "normalized_source_name": "a"
+        },
+        {
+          "scope": "INVx1_75t_R_21",
+          "source_name": "vdd",
+          "normalized_source_name": "vdd"
+        },
+        {
+          "scope": "INVx1_75t_R_21",
+          "source_name": "vdd",
+          "normalized_source_name": "vdd"
+        },
+        {
+          "scope": "DC_converter_2018_12_03_transmission_gate",
+          "source_name": "y",
+          "normalized_source_name": "y"
+        },
+        {
+          "scope": "DC_converter_2018_12_03_transmission_gate",
+          "source_name": "vdd",
+          "normalized_source_name": "vdd"
+        },
+        {
+          "scope": "DC_converter_2018_12_03_transmission_gate",
+          "source_name": "a",
+          "normalized_source_name": "a"
+        },
+        {
+          "scope": "DC_converter_2018_12_03_transmission_gate",
+          "source_name": "0",
+          "normalized_source_name": "0"
+        },
+        {
+          "scope": "DC_converter_2018_12_03_transmission_gate",
+          "source_name": "y",
+          "normalized_source_name": "y"
+        },
+        {
+          "scope": "DC_converter_2018_12_03_transmission_gate",
+          "source_name": "vss",
+          "normalized_source_name": "vss"
+        },
+        {
+          "scope": "DC_converter_2018_12_03_transmission_gate",
+          "source_name": "a",
+          "normalized_source_name": "a"
+        },
+        {
+          "scope": "DC_converter_2018_12_03_transmission_gate",
+          "source_name": "a",
+          "normalized_source_name": "a"
+        },
+        {
+          "scope": "DC_converter_2018_11_09_NAND_gate_schematic",
+          "source_name": "out",
+          "normalized_source_name": "out"
+        },
+        {
+          "scope": "DC_converter_2018_11_09_NAND_gate_schematic",
+          "source_name": "a",
+          "normalized_source_name": "a"
+        },
+        {
+          "scope": "DC_converter_2018_11_09_NAND_gate_schematic",
+          "source_name": "net22",
+          "normalized_source_name": "net22"
+        },
+        {
+          "scope": "DC_converter_2018_11_09_NAND_gate_schematic",
+          "source_name": "vss",
+          "normalized_source_name": "vss"
+        },
+        {
+          "scope": "DC_converter_2018_11_09_NAND_gate_schematic",
+          "source_name": "net22",
+          "normalized_source_name": "net22"
+        },
+        {
+          "scope": "DC_converter_2018_11_09_NAND_gate_schematic",
+          "source_name": "b",
+          "normalized_source_name": "b"
+        },
+        {
+          "scope": "DC_converter_2018_11_09_NAND_gate_schematic",
+          "source_name": "vss",
+          "normalized_source_name": "vss"
+        },
+        {
+          "scope": "DC_converter_2018_11_09_NAND_gate_schematic",
+          "source_name": "vss",
+          "normalized_source_name": "vss"
+        },
+        {
+          "scope": "DC_converter_2018_11_09_NAND_gate_schematic",
+          "source_name": "out",
+          "normalized_source_name": "out"
+        },
+        {
+          "scope": "DC_converter_2018_11_09_NAND_gate_schematic",
+          "source_name": "a",
+          "normalized_source_name": "a"
+        },
+        {
+          "scope": "DC_converter_2018_11_09_NAND_gate_schematic",
+          "source_name": "vdd",
+          "normalized_source_name": "vdd"
+        },
+        {
+          "scope": "DC_converter_2018_11_09_NAND_gate_schematic",
+          "source_name": "vdd",
+          "normalized_source_name": "vdd"
+        },
+        {
+          "scope": "DC_converter_2018_11_09_NAND_gate_schematic",
+          "source_name": "out",
+          "normalized_source_name": "out"
+        },
+        {
+          "scope": "DC_converter_2018_11_09_NAND_gate_schematic",
+          "source_name": "b",
+          "normalized_source_name": "b"
+        },
+        {
+          "scope": "DC_converter_2018_11_09_NAND_gate_schematic",
+          "source_name": "vdd",
+          "normalized_source_name": "vdd"
+        },
+        {
+          "scope": "DC_converter_2018_11_09_NAND_gate_schematic",
+          "source_name": "vdd",
+          "normalized_source_name": "vdd"
+        },
+        {
+          "scope": "DC_converter_2018_11_09_non_overlapping_clock_generator_schematic",
+          "source_name": "clk",
+          "normalized_source_name": "clk"
+        },
+        {
+          "scope": "DC_converter_2018_11_09_non_overlapping_clock_generator_schematic",
+          "source_name": "net9",
+          "normalized_source_name": "net9"
+        },
+        {
+          "scope": "DC_converter_2018_11_09_non_overlapping_clock_generator_schematic",
+          "source_name": "d_vdd",
+          "normalized_source_name": "d_vdd"
+        },
+        {
+          "scope": "DC_converter_2018_11_09_non_overlapping_clock_generator_schematic",
+          "source_name": "d_gnd",
+          "normalized_source_name": "d_gnd"
+        },
+        {
+          "scope": "DC_converter_2018_11_09_non_overlapping_clock_generator_schematic",
+          "source_name": "clk",
+          "normalized_source_name": "clk"
+        },
+        {
+          "scope": "DC_converter_2018_11_09_non_overlapping_clock_generator_schematic",
+          "source_name": "net9_tg",
+          "normalized_source_name": "net9_tg"
+        },
+        {
+          "scope": "DC_converter_2018_11_09_non_overlapping_clock_generator_schematic",
+          "source_name": "d_dd",
+          "normalized_source_name": "d_dd"
+        },
+        {
+          "scope": "DC_converter_2018_11_09_non_overlapping_clock_generator_schematic",
+          "source_name": "d_gnd",
+          "normalized_source_name": "d_gnd"
+        },
+        {
+          "scope": "DC_converter_2018_11_09_non_overlapping_clock_generator_schematic",
+          "source_name": "net12",
+          "normalized_source_name": "net12"
+        },
+        {
+          "scope": "DC_converter_2018_11_09_non_overlapping_clock_generator_schematic",
+          "source_name": "phi2",
+          "normalized_source_name": "phi2"
+        },
+        {
+          "scope": "DC_converter_2018_11_09_non_overlapping_clock_generator_schematic",
+          "source_name": "d_vdd",
+          "normalized_source_name": "d_vdd"
+        },
+        {
+          "scope": "DC_converter_2018_11_09_non_overlapping_clock_generator_schematic",
+          "source_name": "d_gnd",
+          "normalized_source_name": "d_gnd"
+        },
+        {
+          "scope": "DC_converter_2018_11_09_non_overlapping_clock_generator_schematic",
+          "source_name": "net17",
+          "normalized_source_name": "net17"
+        },
+        {
+          "scope": "DC_converter_2018_11_09_non_overlapping_clock_generator_schematic",
+          "source_name": "net12",
+          "normalized_source_name": "net12"
+        },
+        {
+          "scope": "DC_converter_2018_11_09_non_overlapping_clock_generator_schematic",
+          "source_name": "d_vdd",
+          "normalized_source_name": "d_vdd"
+        },
+        {
+          "scope": "DC_converter_2018_11_09_non_overlapping_clock_generator_schematic",
+          "source_name": "d_gnd",
+          "normalized_source_name": "d_gnd"
+        },
+        {
+          "scope": "DC_converter_2018_11_09_non_overlapping_clock_generator_schematic",
+          "source_name": "net8",
+          "normalized_source_name": "net8"
+        },
+        {
+          "scope": "DC_converter_2018_11_09_non_overlapping_clock_generator_schematic",
+          "source_name": "phi1",
+          "normalized_source_name": "phi1"
+        },
+        {
+          "scope": "DC_converter_2018_11_09_non_overlapping_clock_generator_schematic",
+          "source_name": "d_vdd",
+          "normalized_source_name": "d_vdd"
+        },
+        {
+          "scope": "DC_converter_2018_11_09_non_overlapping_clock_generator_schematic",
+          "source_name": "d_gnd",
+          "normalized_source_name": "d_gnd"
+        },
+        {
+          "scope": "DC_converter_2018_11_09_non_overlapping_clock_generator_schematic",
+          "source_name": "net15",
+          "normalized_source_name": "net15"
+        },
+        {
+          "scope": "DC_converter_2018_11_09_non_overlapping_clock_generator_schematic",
+          "source_name": "net8",
+          "normalized_source_name": "net8"
+        },
+        {
+          "scope": "DC_converter_2018_11_09_non_overlapping_clock_generator_schematic",
+          "source_name": "d_vdd",
+          "normalized_source_name": "d_vdd"
+        },
+        {
+          "scope": "DC_converter_2018_11_09_non_overlapping_clock_generator_schematic",
+          "source_name": "d_gnd",
+          "normalized_source_name": "d_gnd"
+        },
+        {
+          "scope": "DC_converter_2018_11_09_non_overlapping_clock_generator_schematic",
+          "source_name": "net16",
+          "normalized_source_name": "net16"
+        },
+        {
+          "scope": "DC_converter_2018_11_09_non_overlapping_clock_generator_schematic",
+          "source_name": "net15",
+          "normalized_source_name": "net15"
+        },
+        {
+          "scope": "DC_converter_2018_11_09_non_overlapping_clock_generator_schematic",
+          "source_name": "d_vdd",
+          "normalized_source_name": "d_vdd"
+        },
+        {
+          "scope": "DC_converter_2018_11_09_non_overlapping_clock_generator_schematic",
+          "source_name": "d_gnd",
+          "normalized_source_name": "d_gnd"
+        },
+        {
+          "scope": "DC_converter_2018_11_09_non_overlapping_clock_generator_schematic",
+          "source_name": "net18",
+          "normalized_source_name": "net18"
+        },
+        {
+          "scope": "DC_converter_2018_11_09_non_overlapping_clock_generator_schematic",
+          "source_name": "net17",
+          "normalized_source_name": "net17"
+        },
+        {
+          "scope": "DC_converter_2018_11_09_non_overlapping_clock_generator_schematic",
+          "source_name": "d_vdd",
+          "normalized_source_name": "d_vdd"
+        },
+        {
+          "scope": "DC_converter_2018_11_09_non_overlapping_clock_generator_schematic",
+          "source_name": "d_gnd",
+          "normalized_source_name": "d_gnd"
+        },
+        {
+          "scope": "DC_converter_2018_11_09_non_overlapping_clock_generator_schematic",
+          "source_name": "net9",
+          "normalized_source_name": "net9"
+        },
+        {
+          "scope": "DC_converter_2018_11_09_non_overlapping_clock_generator_schematic",
+          "source_name": "net8",
+          "normalized_source_name": "net8"
+        },
+        {
+          "scope": "DC_converter_2018_11_09_non_overlapping_clock_generator_schematic",
+          "source_name": "net18",
+          "normalized_source_name": "net18"
+        },
+        {
+          "scope": "DC_converter_2018_11_09_non_overlapping_clock_generator_schematic",
+          "source_name": "d_vdd",
+          "normalized_source_name": "d_vdd"
+        },
+        {
+          "scope": "DC_converter_2018_11_09_non_overlapping_clock_generator_schematic",
+          "source_name": "d_gnd",
+          "normalized_source_name": "d_gnd"
+        },
+        {
+          "scope": "DC_converter_2018_11_09_non_overlapping_clock_generator_schematic",
+          "source_name": "net12",
+          "normalized_source_name": "net12"
+        },
+        {
+          "scope": "DC_converter_2018_11_09_non_overlapping_clock_generator_schematic",
+          "source_name": "net9_tg",
+          "normalized_source_name": "net9_tg"
+        },
+        {
+          "scope": "DC_converter_2018_11_09_non_overlapping_clock_generator_schematic",
+          "source_name": "net16",
+          "normalized_source_name": "net16"
+        },
+        {
+          "scope": "DC_converter_2018_11_09_non_overlapping_clock_generator_schematic",
+          "source_name": "d_vdd",
+          "normalized_source_name": "d_vdd"
+        },
+        {
+          "scope": "DC_converter_2018_11_09_non_overlapping_clock_generator_schematic",
+          "source_name": "d_gnd",
+          "normalized_source_name": "d_gnd"
+        },
+        {
+          "scope": "DC_converter_2018_11_09_cmfb_schematic",
+          "source_name": "net10",
+          "normalized_source_name": "net10"
+        },
+        {
+          "scope": "DC_converter_2018_11_09_cmfb_schematic",
+          "source_name": "vg",
+          "normalized_source_name": "vg"
+        },
+        {
+          "scope": "DC_converter_2018_11_09_cmfb_schematic",
+          "source_name": "vg",
+          "normalized_source_name": "vg"
+        },
+        {
+          "scope": "DC_converter_2018_11_09_cmfb_schematic",
+          "source_name": "net8",
+          "normalized_source_name": "net8"
+        },
+        {
+          "scope": "DC_converter_2018_11_09_cmfb_schematic",
+          "source_name": "vbias",
+          "normalized_source_name": "vbias"
+        },
+        {
+          "scope": "DC_converter_2018_11_09_cmfb_schematic",
+          "source_name": "phi2",
+          "normalized_source_name": "phi2"
+        },
+        {
+          "scope": "DC_converter_2018_11_09_cmfb_schematic",
+          "source_name": "vg",
+          "normalized_source_name": "vg"
+        },
+        {
+          "scope": "DC_converter_2018_11_09_cmfb_schematic",
+          "source_name": "0",
+          "normalized_source_name": "0"
+        },
+        {
+          "scope": "DC_converter_2018_11_09_cmfb_schematic",
+          "source_name": "vcm",
+          "normalized_source_name": "vcm"
+        },
+        {
+          "scope": "DC_converter_2018_11_09_cmfb_schematic",
+          "source_name": "phi2",
+          "normalized_source_name": "phi2"
+        },
+        {
+          "scope": "DC_converter_2018_11_09_cmfb_schematic",
+          "source_name": "net10",
+          "normalized_source_name": "net10"
+        },
+        {
+          "scope": "DC_converter_2018_11_09_cmfb_schematic",
+          "source_name": "0",
+          "normalized_source_name": "0"
+        },
+        {
+          "scope": "DC_converter_2018_11_09_cmfb_schematic",
+          "source_name": "vb",
+          "normalized_source_name": "vb"
+        },
+        {
+          "scope": "DC_converter_2018_11_09_cmfb_schematic",
+          "source_name": "phi1",
+          "normalized_source_name": "phi1"
+        },
+        {
+          "scope": "DC_converter_2018_11_09_cmfb_schematic",
+          "source_name": "net10",
+          "normalized_source_name": "net10"
+        },
+        {
+          "scope": "DC_converter_2018_11_09_cmfb_schematic",
+          "source_name": "0",
+          "normalized_source_name": "0"
+        },
+        {
+          "scope": "DC_converter_2018_11_09_cmfb_schematic",
+          "source_name": "net8",
+          "normalized_source_name": "net8"
+        },
+        {
+          "scope": "DC_converter_2018_11_09_cmfb_schematic",
+          "source_name": "phi2",
+          "normalized_source_name": "phi2"
+        },
+        {
+          "scope": "DC_converter_2018_11_09_cmfb_schematic",
+          "source_name": "vcm",
+          "normalized_source_name": "vcm"
+        },
+        {
+          "scope": "DC_converter_2018_11_09_cmfb_schematic",
+          "source_name": "0",
+          "normalized_source_name": "0"
+        },
+        {
+          "scope": "DC_converter_2018_11_09_cmfb_schematic",
+          "source_name": "net8",
+          "normalized_source_name": "net8"
+        },
+        {
+          "scope": "DC_converter_2018_11_09_cmfb_schematic",
+          "source_name": "phi1",
+          "normalized_source_name": "phi1"
+        },
+        {
+          "scope": "DC_converter_2018_11_09_cmfb_schematic",
+          "source_name": "va",
+          "normalized_source_name": "va"
+        },
+        {
+          "scope": "DC_converter_2018_11_09_cmfb_schematic",
+          "source_name": "0",
+          "normalized_source_name": "0"
+        },
+        {
+          "scope": null,
+          "source_name": "vdd!",
+          "normalized_source_name": "vdd!"
+        },
+        {
+          "scope": null,
+          "source_name": "id",
+          "normalized_source_name": "id"
+        },
+        {
+          "scope": null,
+          "source_name": "voutn",
+          "normalized_source_name": "voutn"
+        },
+        {
+          "scope": null,
+          "source_name": "phi1",
+          "normalized_source_name": "phi1"
+        },
+        {
+          "scope": null,
+          "source_name": "net67",
+          "normalized_source_name": "net67"
+        },
+        {
+          "scope": null,
+          "source_name": "vss",
+          "normalized_source_name": "vss"
+        },
+        {
+          "scope": null,
+          "source_name": "net66",
+          "normalized_source_name": "net66"
+        },
+        {
+          "scope": null,
+          "source_name": "phi1",
+          "normalized_source_name": "phi1"
+        },
+        {
+          "scope": null,
+          "source_name": "net63",
+          "normalized_source_name": "net63"
+        },
+        {
+          "scope": null,
+          "source_name": "vss",
+          "normalized_source_name": "vss"
+        },
+        {
+          "scope": null,
+          "source_name": "net72",
+          "normalized_source_name": "net72"
+        },
+        {
+          "scope": null,
+          "source_name": "phi1",
+          "normalized_source_name": "phi1"
+        },
+        {
+          "scope": null,
+          "source_name": "vinn",
+          "normalized_source_name": "vinn"
+        },
+        {
+          "scope": null,
+          "source_name": "vss",
+          "normalized_source_name": "vss"
+        },
+        {
+          "scope": null,
+          "source_name": "agnd",
+          "normalized_source_name": "agnd"
+        },
+        {
+          "scope": null,
+          "source_name": "phi2",
+          "normalized_source_name": "phi2"
+        },
+        {
+          "scope": null,
+          "source_name": "net67",
+          "normalized_source_name": "net67"
+        },
+        {
+          "scope": null,
+          "source_name": "vss",
+          "normalized_source_name": "vss"
+        },
+        {
+          "scope": null,
+          "source_name": "agnd",
+          "normalized_source_name": "agnd"
+        },
+        {
+          "scope": null,
+          "source_name": "phi2",
+          "normalized_source_name": "phi2"
+        },
+        {
+          "scope": null,
+          "source_name": "net63",
+          "normalized_source_name": "net63"
+        },
+        {
+          "scope": null,
+          "source_name": "vss",
+          "normalized_source_name": "vss"
+        },
+        {
+          "scope": null,
+          "source_name": "net72",
+          "normalized_source_name": "net72"
+        },
+        {
+          "scope": null,
+          "source_name": "phi2",
+          "normalized_source_name": "phi2"
+        },
+        {
+          "scope": null,
+          "source_name": "agnd",
+          "normalized_source_name": "agnd"
+        },
+        {
+          "scope": null,
+          "source_name": "vss",
+          "normalized_source_name": "vss"
+        },
+        {
+          "scope": null,
+          "source_name": "net60",
+          "normalized_source_name": "net60"
+        },
+        {
+          "scope": null,
+          "source_name": "phi2",
+          "normalized_source_name": "phi2"
+        },
+        {
+          "scope": null,
+          "source_name": "agnd",
+          "normalized_source_name": "agnd"
+        },
+        {
+          "scope": null,
+          "source_name": "vss",
+          "normalized_source_name": "vss"
+        },
+        {
+          "scope": null,
+          "source_name": "agnd",
+          "normalized_source_name": "agnd"
+        },
+        {
+          "scope": null,
+          "source_name": "phi2",
+          "normalized_source_name": "phi2"
+        },
+        {
+          "scope": null,
+          "source_name": "net68",
+          "normalized_source_name": "net68"
+        },
+        {
+          "scope": null,
+          "source_name": "vss",
+          "normalized_source_name": "vss"
+        },
+        {
+          "scope": null,
+          "source_name": "agnd",
+          "normalized_source_name": "agnd"
+        },
+        {
+          "scope": null,
+          "source_name": "phi2",
+          "normalized_source_name": "phi2"
+        },
+        {
+          "scope": null,
+          "source_name": "net62",
+          "normalized_source_name": "net62"
+        },
+        {
+          "scope": null,
+          "source_name": "vss",
+          "normalized_source_name": "vss"
+        },
+        {
+          "scope": null,
+          "source_name": "net64",
+          "normalized_source_name": "net64"
+        },
+        {
+          "scope": null,
+          "source_name": "phi1",
+          "normalized_source_name": "phi1"
+        },
+        {
+          "scope": null,
+          "source_name": "net62",
+          "normalized_source_name": "net62"
+        },
+        {
+          "scope": null,
+          "source_name": "vss",
+          "normalized_source_name": "vss"
+        },
+        {
+          "scope": null,
+          "source_name": "net60",
+          "normalized_source_name": "net60"
+        },
+        {
+          "scope": null,
+          "source_name": "phi1",
+          "normalized_source_name": "phi1"
+        },
+        {
+          "scope": null,
+          "source_name": "vinp",
+          "normalized_source_name": "vinp"
+        },
+        {
+          "scope": null,
+          "source_name": "vss",
+          "normalized_source_name": "vss"
+        },
+        {
+          "scope": null,
+          "source_name": "voutp",
+          "normalized_source_name": "voutp"
+        },
+        {
+          "scope": null,
+          "source_name": "phi1",
+          "normalized_source_name": "phi1"
+        },
+        {
+          "scope": null,
+          "source_name": "net68",
+          "normalized_source_name": "net68"
+        },
+        {
+          "scope": null,
+          "source_name": "vss",
+          "normalized_source_name": "vss"
+        },
+        {
+          "scope": null,
+          "source_name": "id",
+          "normalized_source_name": "id"
+        },
+        {
+          "scope": null,
+          "source_name": "vdd",
+          "normalized_source_name": "vdd"
+        },
+        {
+          "scope": null,
+          "source_name": "net64",
+          "normalized_source_name": "net64"
+        },
+        {
+          "scope": null,
+          "source_name": "net66",
+          "normalized_source_name": "net66"
+        },
+        {
+          "scope": null,
+          "source_name": "vss",
+          "normalized_source_name": "vss"
+        },
+        {
+          "scope": null,
+          "source_name": "vbiasn",
+          "normalized_source_name": "vbiasn"
+        },
+        {
+          "scope": null,
+          "source_name": "id",
+          "normalized_source_name": "id"
+        },
+        {
+          "scope": null,
+          "source_name": "vbiasp1",
+          "normalized_source_name": "vbiasp1"
+        },
+        {
+          "scope": null,
+          "source_name": "vbiasp2",
+          "normalized_source_name": "vbiasp2"
+        },
+        {
+          "scope": null,
+          "source_name": "voutn",
+          "normalized_source_name": "voutn"
+        },
+        {
+          "scope": null,
+          "source_name": "voutp",
+          "normalized_source_name": "voutp"
+        },
+        {
+          "scope": null,
+          "source_name": "voutp",
+          "normalized_source_name": "voutp"
+        },
+        {
+          "scope": null,
+          "source_name": "vss",
+          "normalized_source_name": "vss"
+        },
+        {
+          "scope": null,
+          "source_name": "voutn",
+          "normalized_source_name": "voutn"
+        },
+        {
+          "scope": null,
+          "source_name": "vss",
+          "normalized_source_name": "vss"
+        },
+        {
+          "scope": null,
+          "source_name": "net62",
+          "normalized_source_name": "net62"
+        },
+        {
+          "scope": null,
+          "source_name": "net68",
+          "normalized_source_name": "net68"
+        },
+        {
+          "scope": null,
+          "source_name": "net64",
+          "normalized_source_name": "net64"
+        },
+        {
+          "scope": null,
+          "source_name": "voutp",
+          "normalized_source_name": "voutp"
+        },
+        {
+          "scope": null,
+          "source_name": "vinn",
+          "normalized_source_name": "vinn"
+        },
+        {
+          "scope": null,
+          "source_name": "net64",
+          "normalized_source_name": "net64"
+        },
+        {
+          "scope": null,
+          "source_name": "net60",
+          "normalized_source_name": "net60"
+        },
+        {
+          "scope": null,
+          "source_name": "net62",
+          "normalized_source_name": "net62"
+        },
+        {
+          "scope": null,
+          "source_name": "net66",
+          "normalized_source_name": "net66"
+        },
+        {
+          "scope": null,
+          "source_name": "voutn",
+          "normalized_source_name": "voutn"
+        },
+        {
+          "scope": null,
+          "source_name": "vinp",
+          "normalized_source_name": "vinp"
+        },
+        {
+          "scope": null,
+          "source_name": "net66",
+          "normalized_source_name": "net66"
+        },
+        {
+          "scope": null,
+          "source_name": "net63",
+          "normalized_source_name": "net63"
+        },
+        {
+          "scope": null,
+          "source_name": "net67",
+          "normalized_source_name": "net67"
+        },
+        {
+          "scope": null,
+          "source_name": "net72",
+          "normalized_source_name": "net72"
+        },
+        {
+          "scope": null,
+          "source_name": "net63",
+          "normalized_source_name": "net63"
+        },
+        {
+          "scope": null,
+          "source_name": "clk",
+          "normalized_source_name": "clk"
+        },
+        {
+          "scope": null,
+          "source_name": "vdd!",
+          "normalized_source_name": "vdd!"
+        },
+        {
+          "scope": null,
+          "source_name": "0",
+          "normalized_source_name": "0"
+        },
+        {
+          "scope": null,
+          "source_name": "phi1",
+          "normalized_source_name": "phi1"
+        },
+        {
+          "scope": null,
+          "source_name": "phi2",
+          "normalized_source_name": "phi2"
+        },
+        {
+          "scope": null,
+          "source_name": "clk",
+          "normalized_source_name": "clk"
+        },
+        {
+          "scope": null,
+          "source_name": "0",
+          "normalized_source_name": "0"
+        },
+        {
+          "scope": null,
+          "source_name": "vdd!",
+          "normalized_source_name": "vdd!"
+        },
+        {
+          "scope": null,
+          "source_name": "0",
+          "normalized_source_name": "0"
+        },
+        {
+          "scope": null,
+          "source_name": "agnd",
+          "normalized_source_name": "agnd"
+        },
+        {
+          "scope": null,
+          "source_name": "0",
+          "normalized_source_name": "0"
+        },
+        {
+          "scope": null,
+          "source_name": "vcm",
+          "normalized_source_name": "vcm"
+        },
+        {
+          "scope": null,
+          "source_name": "0",
+          "normalized_source_name": "0"
+        },
+        {
+          "scope": null,
+          "source_name": "vbias_cm",
+          "normalized_source_name": "vbias_cm"
+        },
+        {
+          "scope": null,
+          "source_name": "0",
+          "normalized_source_name": "0"
+        },
+        {
+          "scope": null,
+          "source_name": "vinp",
+          "normalized_source_name": "vinp"
+        },
+        {
+          "scope": null,
+          "source_name": "0",
+          "normalized_source_name": "0"
+        },
+        {
+          "scope": null,
+          "source_name": "vinn",
+          "normalized_source_name": "vinn"
+        },
+        {
+          "scope": null,
+          "source_name": "0",
+          "normalized_source_name": "0"
+        },
+        {
+          "scope": null,
+          "source_name": "vbiasn",
+          "normalized_source_name": "vbiasn"
+        },
+        {
+          "scope": null,
+          "source_name": "0",
+          "normalized_source_name": "0"
+        },
+        {
+          "scope": null,
+          "source_name": "vbiasp2",
+          "normalized_source_name": "vbiasp2"
+        },
+        {
+          "scope": null,
+          "source_name": "0",
+          "normalized_source_name": "0"
+        },
+        {
+          "scope": null,
+          "source_name": "vbiasp1",
+          "normalized_source_name": "vbiasp1"
+        },
+        {
+          "scope": null,
+          "source_name": "0",
+          "normalized_source_name": "0"
+        },
+        {
+          "scope": null,
+          "source_name": "vss",
+          "normalized_source_name": "vss"
+        },
+        {
+          "scope": null,
+          "source_name": "0",
+          "normalized_source_name": "0"
+        },
+        {
+          "scope": null,
+          "source_name": "vdd",
+          "normalized_source_name": "vdd"
+        },
+        {
+          "scope": null,
+          "source_name": "0",
+          "normalized_source_name": "0"
+        },
+        {
+          "scope": null,
+          "source_name": "voutn",
+          "normalized_source_name": "voutn"
+        },
+        {
+          "scope": null,
+          "source_name": "voutp",
+          "normalized_source_name": "voutp"
+        },
+        {
+          "scope": null,
+          "source_name": "id",
+          "normalized_source_name": "id"
+        },
+        {
+          "scope": null,
+          "source_name": "vcm",
+          "normalized_source_name": "vcm"
+        },
+        {
+          "scope": null,
+          "source_name": "vg",
+          "normalized_source_name": "vg"
+        },
+        {
+          "scope": null,
+          "source_name": "phi1",
+          "normalized_source_name": "phi1"
+        },
+        {
+          "scope": null,
+          "source_name": "phi2",
+          "normalized_source_name": "phi2"
+        }
+      ],
+      "normalized_nets": [
+        "0",
+        "agnd",
+        "clk",
+        "id",
+        "net60",
+        "net62",
+        "net63",
+        "net64",
+        "net66",
+        "net67",
+        "net68",
+        "net72",
+        "phi1",
+        "phi2",
+        "vbias_cm",
+        "vbiasn",
+        "vbiasp1",
+        "vbiasp2",
+        "vcm",
+        "vdd",
+        "vdd!",
+        "vg",
+        "vinn",
+        "vinp",
+        "voutn",
+        "voutp",
+        "vss",
+        "xi0/net012",
+        "xi0/net014",
+        "xi0/net06",
+        "xi0/net10",
+        "xi0/net8",
+        "xi13/net10",
+        "xi13/net8",
+        "xi3/d_dd",
+        "xi3/net12",
+        "xi3/net15",
+        "xi3/net16",
+        "xi3/net17",
+        "xi3/net18",
+        "xi3/net8",
+        "xi3/net9",
+        "xi3/net9_tg",
+        "xi3/xi7/net22",
+        "xi3/xi8/net22"
+      ],
+      "note": "Adapter preserves source spelling in normalized text. Flattened instance paths, parsed pin nets and net-origin classification record parser canonicalization separately.",
+      "net_origin": {
+        "vdd!": "user",
+        "id": "user",
+        "voutn": "user",
+        "phi1": "user",
+        "net67": "user",
+        "vss": "user",
+        "net66": "user",
+        "net63": "user",
+        "net72": "user",
+        "vinn": "user",
+        "agnd": "user",
+        "phi2": "user",
+        "net60": "user",
+        "net68": "user",
+        "net62": "user",
+        "net64": "user",
+        "vinp": "user",
+        "voutp": "user",
+        "vbiasn": "user",
+        "xi0/net8": "hier",
+        "xi0/net014": "hier",
+        "xi0/net10": "hier",
+        "vbiasp2": "user",
+        "xi0/net012": "hier",
+        "xi0/net06": "hier",
+        "vbiasp1": "user",
+        "vdd": "user",
+        "xi3/net9": "hier",
+        "clk": "user",
+        "0": "user",
+        "xi3/net9_tg": "hier",
+        "xi3/d_dd": "hier",
+        "xi3/net12": "hier",
+        "xi3/net17": "hier",
+        "xi3/net8": "hier",
+        "xi3/net15": "hier",
+        "xi3/net16": "hier",
+        "xi3/net18": "hier",
+        "xi3/xi8/net22": "hier",
+        "xi3/xi7/net22": "hier",
+        "vcm": "user",
+        "vbias_cm": "user",
+        "xi13/net10": "hier",
+        "vg": "user",
+        "xi13/net8": "hier"
+      }
+    }
+  },
+  "required_profile": "saved_structure_and_native_fidelity",
+  "pipeline_status": "passed",
+  "generation": {
+    "status": "passed",
+    "method": "rules",
+    "arm": "rules+r5+r7",
+    "seed": 0,
+    "tree_heuristic": "bbox",
+    "selection_profile": "review_wired",
+    "selection_policy": {
+      "profile": "review_wired",
+      "lexicographic_order": [
+        "unverified",
+        "hard",
+        "visual_severe",
+        "full_label_or_unknown_realization",
+        "DCO",
+        "S",
+        "idx"
+      ],
+      "representation_rule": "Explicit wire_routing at rungs 0..3/7..14 or historical rung 0..3: 0; all-signal-label modes/rung 4..5, missing or conflicting provenance: 1. Verification and hard/severe defects precede this preference."
+    },
+    "requested_budget": {
+      "target": 24,
+      "max_attempts": 256,
+      "max_seconds": 900.0
+    },
+    "search_wall_seconds": 1060.845,
+    "candidate_metrics_scope": "historical pretransform selected candidate",
+    "final_artifact_metrics": {
+      "X": 6,
+      "Lw": 130,
+      "J": 136,
+      "Jp": 136,
+      "G_nr": 0,
+      "B": 58,
+      "WL": 38600.0,
+      "area": 17890600,
+      "hard": 0,
+      "sym_overlap": 0,
+      "wire_through": 0,
+      "K": 136,
+      "S": 204.0906,
+      "verified": true,
+      "rung": 4,
+      "n_labels": 158,
+      "label_nets": [],
+      "label_rollbacks": [
+        "net62",
+        "net64",
+        "xi13/net8"
+      ],
+      "visible_full": true,
+      "visual_severe": 0,
+      "visual_warnings": 0,
+      "draw_hash": "5cf282027fc63749",
+      "requested_label_nets": [],
+      "realization_label_nets": [
+        "clk",
+        "id",
+        "net60",
+        "net63",
+        "net66",
+        "net67",
+        "net68",
+        "net72",
+        "phi1",
+        "phi2",
+        "vbias_cm",
+        "vbiasn",
+        "vbiasp1",
+        "vbiasp2",
+        "vcm",
+        "vg",
+        "vinn",
+        "vinp",
+        "voutn",
+        "voutp",
+        "xi0/net012",
+        "xi0/net014",
+        "xi0/net06",
+        "xi0/net10",
+        "xi0/net8",
+        "xi13/net10",
+        "xi3/d_dd",
+        "xi3/net12",
+        "xi3/net15",
+        "xi3/net16",
+        "xi3/net17",
+        "xi3/net18",
+        "xi3/net8",
+        "xi3/net9",
+        "xi3/net9_tg",
+        "xi3/xi7/net22",
+        "xi3/xi8/net22"
+      ],
+      "realization_attempts": [
+        {
+          "attempt_index": 0,
+          "rung": 0,
+          "pitch": [
+            160,
+            140
+          ],
+          "rail_labels": false,
+          "verified": false,
+          "fallback_kind": "wire_routing",
+          "repair_kind": null,
+          "requested_label_nets": [],
+          "attempt_label_nets": [],
+          "realization_label_nets": [],
+          "singleton_named_nets": [
+            "xi3/d_dd"
+          ],
+          "rejection_issues": [
+            {
+              "code": "NoCorrespondence",
+              "severity": "error",
+              "ref": null,
+              "cell": null,
+              "detail": "fast"
+            },
+            {
+              "code": "PortMisbound",
+              "severity": "error",
+              "ref": "clk",
+              "cell": null,
+              "detail": null
+            },
+            {
+              "code": "PortMisbound",
+              "severity": "error",
+              "ref": "phi1",
+              "cell": null,
+              "detail": null
+            },
+            {
+              "code": "PortMisbound",
+              "severity": "error",
+              "ref": "voutn",
+              "cell": null,
+              "detail": null
+            },
+            {
+              "code": "PortMisbound",
+              "severity": "error",
+              "ref": "voutp",
+              "cell": null,
+              "detail": null
+            },
+            {
+              "code": "NoCorrespondence",
+              "severity": "error",
+              "ref": null,
+              "cell": null,
+              "detail": "net labels differ: ['net']"
+            },
+            {
+              "code": "UnattachedPin",
+              "severity": "error",
+              "ref": "xi3/xi3/m1.g",
+              "cell": "dev_xi3/xi3/m1",
+              "detail": null
+            },
+            {
+              "code": "UnattachedPin",
+              "severity": "error",
+              "ref": "m10.d",
+              "cell": "dev_m10",
+              "detail": null
+            },
+            {
+              "code": "UnattachedPin",
+              "severity": "error",
+              "ref": "xi3/xi6/m1.g",
+              "cell": "dev_xi3/xi6/m1",
+              "detail": null
+            },
+            {
+              "code": "UnattachedPin",
+              "severity": "error",
+              "ref": "xi3/xi5/m0.g",
+              "cell": "dev_xi3/xi5/m0",
+              "detail": null
+            },
+            {
+              "code": "UnattachedPin",
+              "severity": "error",
+              "ref": "xi13/m2.d",
+              "cell": "dev_xi13/m2",
+              "detail": null
+            },
+            {
+              "code": "UnattachedPin",
+              "severity": "error",
+              "ref": "xi3/xi2/m0.d",
+              "cell": "dev_xi3/xi2/m0",
+              "detail": null
+            },
+            {
+              "code": "UnattachedPin",
+              "severity": "error",
+              "ref": "m6.g",
+              "cell": "dev_m6",
+              "detail": null
+            },
+            {
+              "code": "UnattachedPin",
+              "severity": "error",
+              "ref": "m0.g",
+              "cell": "dev_m0",
+              "detail": null
+            },
+            {
+              "code": "UnattachedPin",
+              "severity": "error",
+              "ref": "c8.p",
+              "cell": "dev_c8",
+              "detail": null
+            },
+            {
+              "code": "UnattachedPin",
+              "severity": "error",
+              "ref": "c9.p",
+              "cell": "dev_c9",
+              "detail": null
+            }
+          ],
+          "route_failed_nets": [
+            "clk",
+            "net62",
+            "net64",
+            "phi1",
+            "phi2",
+            "vbiasn",
+            "voutn",
+            "voutp",
+            "xi3/net12",
+            "xi3/net8",
+            "xi3/net9_tg"
+          ],
+          "route_stats": {
+            "n_nets": 81,
+            "initial_crossings": 146,
+            "initial_failed": 37,
+            "round_crossings": [],
+            "round_failed": [],
+            "best_round": 0,
+            "deadline_stop": 0,
+            "final_crossings": 146,
+            "final_failed": 37
+          }
+        },
+        {
+          "attempt_index": 1,
+          "rung": 4,
+          "pitch": [
+            300,
+            240
+          ],
+          "rail_labels": false,
+          "verified": true,
+          "fallback_kind": "all_signal_labels",
+          "repair_kind": null,
+          "requested_label_nets": [],
+          "attempt_label_nets": [
+            "clk",
+            "id",
+            "net60",
+            "net62",
+            "net63",
+            "net64",
+            "net66",
+            "net67",
+            "net68",
+            "net72",
+            "phi1",
+            "phi2",
+            "vbias_cm",
+            "vbiasn",
+            "vbiasp1",
+            "vbiasp2",
+            "vcm",
+            "vg",
+            "vinn",
+            "vinp",
+            "voutn",
+            "voutp",
+            "xi0/net012",
+            "xi0/net014",
+            "xi0/net06",
+            "xi0/net10",
+            "xi0/net8",
+            "xi13/net10",
+            "xi13/net8",
+            "xi3/d_dd",
+            "xi3/net12",
+            "xi3/net15",
+            "xi3/net16",
+            "xi3/net17",
+            "xi3/net18",
+            "xi3/net8",
+            "xi3/net9",
+            "xi3/net9_tg",
+            "xi3/xi7/net22",
+            "xi3/xi8/net22"
+          ],
+          "realization_label_nets": [
+            "clk",
+            "id",
+            "net60",
+            "net63",
+            "net66",
+            "net67",
+            "net68",
+            "net72",
+            "phi1",
+            "phi2",
+            "vbias_cm",
+            "vbiasn",
+            "vbiasp1",
+            "vbiasp2",
+            "vcm",
+            "vg",
+            "vinn",
+            "vinp",
+            "voutn",
+            "voutp",
+            "xi0/net012",
+            "xi0/net014",
+            "xi0/net06",
+            "xi0/net10",
+            "xi0/net8",
+            "xi13/net10",
+            "xi3/d_dd",
+            "xi3/net12",
+            "xi3/net15",
+            "xi3/net16",
+            "xi3/net17",
+            "xi3/net18",
+            "xi3/net8",
+            "xi3/net9",
+            "xi3/net9_tg",
+            "xi3/xi7/net22",
+            "xi3/xi8/net22"
+          ],
+          "singleton_named_nets": [],
+          "rejection_issues": [],
+          "route_failed_nets": [
+            "voutn"
+          ],
+          "route_stats": {
+            "n_nets": 186,
+            "initial_crossings": 6,
+            "initial_failed": 1,
+            "round_crossings": [],
+            "round_failed": [],
+            "best_round": 0,
+            "deadline_stop": 0,
+            "final_crossings": 6,
+            "final_failed": 1
+          }
+        }
+      ],
+      "selected_realization_attempt": 1,
+      "fallback_kind": "all_signal_labels",
+      "readback_emitted_label_counts": {
+        "0": 8,
+        "agnd": 2,
+        "clk": 4,
+        "id": 5,
+        "net60": 3,
+        "net63": 4,
+        "net66": 4,
+        "net67": 3,
+        "net68": 3,
+        "net72": 3,
+        "phi1": 9,
+        "phi2": 10,
+        "vbiasn": 2,
+        "vbiasp1": 2,
+        "vbiasp2": 2,
+        "vcm": 2,
+        "vg": 3,
+        "vinn": 2,
+        "vinp": 2,
+        "voutn": 6,
+        "voutp": 5,
+        "vss": 17,
+        "xi0/net012": 2,
+        "xi0/net014": 2,
+        "xi0/net06": 2,
+        "xi0/net10": 3,
+        "xi0/net8": 2,
+        "xi13/net10": 3,
+        "xi3/d_dd": 1,
+        "xi3/net12": 6,
+        "xi3/net15": 4,
+        "xi3/net16": 5,
+        "xi3/net17": 4,
+        "xi3/net18": 5,
+        "xi3/net8": 6,
+        "xi3/net9": 4,
+        "xi3/net9_tg": 4,
+        "xi3/xi7/net22": 2,
+        "xi3/xi8/net22": 2
+      },
+      "singleton_named_nets": [],
+      "float_rails": 0
+    },
+    "final_artifact_metrics_scope": "actual final schematic readback; historical candidate scores/DCO unchanged",
+    "selected_artifact": {
+      "file": "selected.drawio",
+      "candidate_idx": 0,
+      "candidate_file": "cand_000.drawio",
+      "direction_mirrored": true,
+      "normalized_file": "selected_normalized.drawio",
+      "normalized_sha256": "0960d83d1911214ba4b885e087a8fe8601c1528727b5eaf8e996dfdcca10729c"
+    },
+    "body_tie_final": {
+      "applied": true,
+      "n_body_tied": 27,
+      "rung": 4,
+      "converted_devices": [
+        {
+          "device": "xi0/m1",
+          "before_shape": "pmos4",
+          "after_shape": "pmos_lt3"
+        },
+        {
+          "device": "xi0/m2",
+          "before_shape": "pmos4",
+          "after_shape": "pmos_lt3"
+        },
+        {
+          "device": "xi3/xi5/m1",
+          "before_shape": "pmos4",
+          "after_shape": "pmos_lt3"
+        },
+        {
+          "device": "xi3/xi3/m1",
+          "before_shape": "pmos4",
+          "after_shape": "pmos_lt3"
+        },
+        {
+          "device": "xi3/xi7/m1",
+          "before_shape": "pmos4",
+          "after_shape": "pmos_lt3"
+        },
+        {
+          "device": "xi3/xi7/m0",
+          "before_shape": "pmos4",
+          "after_shape": "pmos_lt3"
+        },
+        {
+          "device": "xi3/xi8/m1",
+          "before_shape": "pmos4",
+          "after_shape": "pmos_lt3"
+        },
+        {
+          "device": "xi3/xi8/m0",
+          "before_shape": "pmos4",
+          "after_shape": "pmos_lt3"
+        },
+        {
+          "device": "xi3/xi6/m1",
+          "before_shape": "pmos4",
+          "after_shape": "pmos_lt3"
+        },
+        {
+          "device": "xi3/xi4/m1",
+          "before_shape": "pmos4",
+          "after_shape": "pmos_lt3"
+        },
+        {
+          "device": "xi3/xi2/m1",
+          "before_shape": "pmos4",
+          "after_shape": "pmos_lt3"
+        },
+        {
+          "device": "xi3/xi0/m1",
+          "before_shape": "pmos4",
+          "after_shape": "pmos_lt3"
+        },
+        {
+          "device": "xi3/xi1/m1",
+          "before_shape": "pmos4",
+          "after_shape": "pmos_lt3"
+        },
+        {
+          "device": "xi0/m6",
+          "before_shape": "pmos4",
+          "after_shape": "pmos_lt3"
+        },
+        {
+          "device": "xi0/m7",
+          "before_shape": "pmos4",
+          "after_shape": "pmos_lt3"
+        },
+        {
+          "device": "xi3/xi5/m0",
+          "before_shape": "nmos4",
+          "after_shape": "nmos_lt3"
+        },
+        {
+          "device": "xi3/xi3/m0",
+          "before_shape": "nmos4",
+          "after_shape": "nmos_lt3"
+        },
+        {
+          "device": "xi3/xi6/m0",
+          "before_shape": "nmos4",
+          "after_shape": "nmos_lt3"
+        },
+        {
+          "device": "xi3/xi4/m0",
+          "before_shape": "nmos4",
+          "after_shape": "nmos_lt3"
+        },
+        {
+          "device": "xi3/xi2/m0",
+          "before_shape": "nmos4",
+          "after_shape": "nmos_lt3"
+        },
+        {
+          "device": "xi3/xi0/m0",
+          "before_shape": "nmos4",
+          "after_shape": "nmos_lt3"
+        },
+        {
+          "device": "xi3/xi1/m0",
+          "before_shape": "nmos4",
+          "after_shape": "nmos_lt3"
+        },
+        {
+          "device": "xi3/xi7/m3",
+          "before_shape": "nmos4",
+          "after_shape": "nmos_lt3"
+        },
+        {
+          "device": "xi3/xi8/m3",
+          "before_shape": "nmos4",
+          "after_shape": "nmos_lt3"
+        },
+        {
+          "device": "xi3/xi6_tg/m1",
+          "before_shape": "pmos4",
+          "after_shape": "pmos_lt3"
+        },
+        {
+          "device": "xi0/m5",
+          "before_shape": "nmos4",
+          "after_shape": "nmos_lt3"
+        },
+        {
+          "device": "xi0/m4",
+          "before_shape": "nmos4",
+          "after_shape": "nmos_lt3"
+        }
+      ],
+      "changed_wires": 269,
+      "changed_labels": 168,
+      "changed_rails": 38,
+      "changed_ports": 0,
+      "guard": "saved geometry/attrs/named pins; native gate pending"
+    },
+    "target": 24,
+    "n_unique": 1,
+    "budget_status": "time_limit",
+    "selected_idx": 0,
+    "direction_mirrored": true,
+    "direction_ok": true,
+    "realization": {
+      "requested_label_nets": [],
+      "realization_label_nets": [
+        "clk",
+        "id",
+        "net60",
+        "net63",
+        "net66",
+        "net67",
+        "net68",
+        "net72",
+        "phi1",
+        "phi2",
+        "vbias_cm",
+        "vbiasn",
+        "vbiasp1",
+        "vbiasp2",
+        "vcm",
+        "vg",
+        "vinn",
+        "vinp",
+        "voutn",
+        "voutp",
+        "xi0/net012",
+        "xi0/net014",
+        "xi0/net06",
+        "xi0/net10",
+        "xi0/net8",
+        "xi13/net10",
+        "xi3/d_dd",
+        "xi3/net12",
+        "xi3/net15",
+        "xi3/net16",
+        "xi3/net17",
+        "xi3/net18",
+        "xi3/net8",
+        "xi3/net9",
+        "xi3/net9_tg",
+        "xi3/xi7/net22",
+        "xi3/xi8/net22"
+      ],
+      "singleton_named_nets": [],
+      "readback_emitted_label_counts": {
+        "0": 17,
+        "agnd": 2,
+        "clk": 5,
+        "id": 5,
+        "net60": 3,
+        "net63": 4,
+        "net66": 4,
+        "net67": 3,
+        "net68": 3,
+        "net72": 3,
+        "phi1": 9,
+        "phi2": 10,
+        "vbiasn": 2,
+        "vbiasp1": 2,
+        "vbiasp2": 2,
+        "vcm": 2,
+        "vg": 3,
+        "vinn": 2,
+        "vinp": 2,
+        "voutn": 6,
+        "voutp": 5,
+        "vss": 19,
+        "xi0/net012": 3,
+        "xi0/net014": 2,
+        "xi0/net06": 3,
+        "xi0/net10": 3,
+        "xi0/net8": 2,
+        "xi13/net10": 3,
+        "xi3/d_dd": 1,
+        "xi3/net12": 6,
+        "xi3/net15": 4,
+        "xi3/net16": 5,
+        "xi3/net17": 4,
+        "xi3/net18": 5,
+        "xi3/net8": 6,
+        "xi3/net9": 4,
+        "xi3/net9_tg": 4,
+        "xi3/xi7/net22": 2,
+        "xi3/xi8/net22": 2
+      },
+      "realization_attempts": [
+        {
+          "attempt_index": 0,
+          "rung": 0,
+          "pitch": [
+            160,
+            140
+          ],
+          "rail_labels": false,
+          "verified": false,
+          "fallback_kind": "wire_routing",
+          "repair_kind": null,
+          "requested_label_nets": [],
+          "attempt_label_nets": [],
+          "realization_label_nets": [],
+          "singleton_named_nets": [
+            "xi3/d_dd"
+          ],
+          "rejection_issues": [
+            {
+              "code": "NoCorrespondence",
+              "severity": "error",
+              "ref": null,
+              "cell": null,
+              "detail": "fast"
+            },
+            {
+              "code": "PortMisbound",
+              "severity": "error",
+              "ref": "clk",
+              "cell": null,
+              "detail": null
+            },
+            {
+              "code": "PortMisbound",
+              "severity": "error",
+              "ref": "phi1",
+              "cell": null,
+              "detail": null
+            },
+            {
+              "code": "PortMisbound",
+              "severity": "error",
+              "ref": "phi2",
+              "cell": null,
+              "detail": null
+            },
+            {
+              "code": "PortMisbound",
+              "severity": "error",
+              "ref": "voutn",
+              "cell": null,
+              "detail": null
+            },
+            {
+              "code": "PortMisbound",
+              "severity": "error",
+              "ref": "voutp",
+              "cell": null,
+              "detail": null
+            },
+            {
+              "code": "NoCorrespondence",
+              "severity": "error",
+              "ref": null,
+              "cell": null,
+              "detail": "net labels differ: ['net']"
+            },
+            {
+              "code": "UnattachedPin",
+              "severity": "error",
+              "ref": "xi3/xi3/m1.g",
+              "cell": "dev_xi3/xi3/m1",
+              "detail": null
+            },
+            {
+              "code": "UnattachedPin",
+              "severity": "error",
+              "ref": "m10.d",
+              "cell": "dev_m10",
+              "detail": null
+            },
+            {
+              "code": "UnattachedPin",
+              "severity": "error",
+              "ref": "xi3/xi6/m1.g",
+              "cell": "dev_xi3/xi6/m1",
+              "detail": null
+            },
+            {
+              "code": "UnattachedPin",
+              "severity": "error",
+              "ref": "xi3/xi2/m1.d",
+              "cell": "dev_xi3/xi2/m1",
+              "detail": null
+            },
+            {
+              "code": "UnattachedPin",
+              "severity": "error",
+              "ref": "xi3/xi5/m0.g",
+              "cell": "dev_xi3/xi5/m0",
+              "detail": null
+            },
+            {
+              "code": "UnattachedPin",
+              "severity": "error",
+              "ref": "xi13/m3.g",
+              "cell": "dev_xi13/m3",
+              "detail": null
+            },
+            {
+              "code": "UnattachedPin",
+              "severity": "error",
+              "ref": "xi0/m8.d",
+              "cell": "dev_xi0/m8",
+              "detail": null
+            },
+            {
+              "code": "UnattachedPin",
+              "severity": "error",
+              "ref": "xi3/xi2/m0.d",
+              "cell": "dev_xi3/xi2/m0",
+              "detail": null
+            },
+            {
+              "code": "UnattachedPin",
+              "severity": "error",
+              "ref": "m6.g",
+              "cell": "dev_m6",
+              "detail": null
+            },
+            {
+              "code": "UnattachedPin",
+              "severity": "error",
+              "ref": "m7.g",
+              "cell": "dev_m7",
+              "detail": null
+            },
+            {
+              "code": "UnattachedPin",
+              "severity": "error",
+              "ref": "m0.g",
+              "cell": "dev_m0",
+              "detail": null
+            },
+            {
+              "code": "UnattachedPin",
+              "severity": "error",
+              "ref": "c8.p",
+              "cell": "dev_c8",
+              "detail": null
+            }
+          ],
+          "route_failed_nets": [
+            "clk",
+            "net62",
+            "net64",
+            "phi1",
+            "phi2",
+            "vbiasn",
+            "voutn",
+            "voutp",
+            "xi3/net12",
+            "xi3/net8",
+            "xi3/xi7/net22"
+          ],
+          "route_stats": {
+            "n_nets": 105,
+            "initial_crossings": 143,
+            "initial_failed": 37,
+            "round_crossings": [
+              144,
+              135,
+              135,
+              130
+            ],
+            "round_failed": [
+              37,
+              37,
+              37,
+              37
+            ],
+            "best_round": 4,
+            "final_crossings": 130,
+            "final_failed": 37
+          }
+        },
+        {
+          "attempt_index": 1,
+          "rung": 4,
+          "pitch": [
+            300,
+            240
+          ],
+          "rail_labels": false,
+          "verified": true,
+          "fallback_kind": "all_signal_labels",
+          "repair_kind": null,
+          "requested_label_nets": [],
+          "attempt_label_nets": [
+            "clk",
+            "id",
+            "net60",
+            "net62",
+            "net63",
+            "net64",
+            "net66",
+            "net67",
+            "net68",
+            "net72",
+            "phi1",
+            "phi2",
+            "vbias_cm",
+            "vbiasn",
+            "vbiasp1",
+            "vbiasp2",
+            "vcm",
+            "vg",
+            "vinn",
+            "vinp",
+            "voutn",
+            "voutp",
+            "xi0/net012",
+            "xi0/net014",
+            "xi0/net06",
+            "xi0/net10",
+            "xi0/net8",
+            "xi13/net10",
+            "xi13/net8",
+            "xi3/d_dd",
+            "xi3/net12",
+            "xi3/net15",
+            "xi3/net16",
+            "xi3/net17",
+            "xi3/net18",
+            "xi3/net8",
+            "xi3/net9",
+            "xi3/net9_tg",
+            "xi3/xi7/net22",
+            "xi3/xi8/net22"
+          ],
+          "realization_label_nets": [
+            "clk",
+            "id",
+            "net60",
+            "net63",
+            "net66",
+            "net67",
+            "net68",
+            "net72",
+            "phi1",
+            "phi2",
+            "vbias_cm",
+            "vbiasn",
+            "vbiasp1",
+            "vbiasp2",
+            "vcm",
+            "vg",
+            "vinn",
+            "vinp",
+            "voutn",
+            "voutp",
+            "xi0/net012",
+            "xi0/net014",
+            "xi0/net06",
+            "xi0/net10",
+            "xi0/net8",
+            "xi13/net10",
+            "xi3/d_dd",
+            "xi3/net12",
+            "xi3/net15",
+            "xi3/net16",
+            "xi3/net17",
+            "xi3/net18",
+            "xi3/net8",
+            "xi3/net9",
+            "xi3/net9_tg",
+            "xi3/xi7/net22",
+            "xi3/xi8/net22"
+          ],
+          "singleton_named_nets": [],
+          "rejection_issues": [],
+          "route_failed_nets": [
+            "voutn"
+          ],
+          "route_stats": {
+            "n_nets": 213,
+            "initial_crossings": 6,
+            "initial_failed": 1,
+            "round_crossings": [],
+            "round_failed": [],
+            "best_round": 0,
+            "deadline_stop": 0,
+            "final_crossings": 6,
+            "final_failed": 1
+          }
+        }
+      ],
+      "selected_realization_attempt": 1,
+      "fallback_kind": "all_signal_labels"
+    }
+  },
+  "saved_structure": {
+    "status": "passed",
+    "certificate": true,
+    "reverified": true,
+    "visible_full": true,
+    "issues": []
+  },
+  "presentation": {
+    "status": "passed",
+    "reverified": true,
+    "visible_full": true,
+    "node_names": {
+      "placed": {},
+      "unplaced": [],
+      "skipped_named": 45
+    },
+    "png_size": [
+      2200,
+      421
+    ]
+  },
+  "official_reference": {
+    "status": "scope_mismatch",
+    "notes": [
+      "No complete filter DUT declaration: full deck retained; official filter image omits clock/CMFB testbench scope."
+    ]
+  },
+  "native_extraction": {
+    "native": {
+      "status": "passed",
+      "supported": true,
+      "blockers": [],
+      "bundle": "/workspace/n2s-cloud/round7/continuation/align55-review-01/cdb_lfa_switched_capacitor_filter/native/bundle",
+      "netlist": "/workspace/n2s-cloud/round7/continuation/align55-review-01/cdb_lfa_switched_capacitor_filter/native/xschem_actual.sp",
+      "provenance": "actual_xschem_netlister_from_saved_native_files"
+    },
+    "legacy_graph": {
+      "status": "passed",
+      "exact_attr": true,
+      "issues": [],
+      "policy": "existing graph electrical equivalence, including permitted terminal symmetries"
+    },
+    "structure": {
+      "status": "passed",
+      "exact_attr": true,
+      "policy": "legacy_graph AND named ordered pin/complete attribute fidelity",
+      "issues": []
+    },
+    "name_bound": {
+      "ok": true,
+      "issues": [],
+      "n_devices": 76,
+      "unresolved_params": 153,
+      "n_named_in_xschem": 76,
+      "status": "passed"
+    },
+    "ports": {
+      "status": "not_declared",
+      "expected": null,
+      "actual": [
+        "clk",
+        "phi1",
+        "phi2",
+        "vbias_cm",
+        "vbiasn",
+        "vbiasp1",
+        "vbiasp2",
+        "vcm",
+        "vinn",
+        "vinp",
+        "voutn",
+        "voutp"
+      ],
+      "policy": "source whole deck has no declared formal interface; N/A, not a pass"
+    },
+    "pin_fidelity": {
+      "status": "passed",
+      "pins_status": "passed",
+      "attributes_status": "passed",
+      "policy": "named device identities; every ordered pin role and complete canonical electrical attributes; no terminal permutation",
+      "devices_compared": 76,
+      "pins_compared": 254,
+      "issues": []
+    },
+    "inferred_native_boundary": {
+      "status": "passed",
+      "expected": [
+        "clk",
+        "phi1",
+        "phi2",
+        "vbias_cm",
+        "vbiasn",
+        "vbiasp1",
+        "vbiasp2",
+        "vcm",
+        "vinn",
+        "vinp",
+        "voutn",
+        "voutp"
+      ],
+      "actual": [
+        "clk",
+        "phi1",
+        "phi2",
+        "vbias_cm",
+        "vbiasn",
+        "vbiasp1",
+        "vbiasp2",
+        "vcm",
+        "vinn",
+        "vinp",
+        "voutn",
+        "voutp"
+      ],
+      "unknown_source_nets": [],
+      "drawing": "/workspace/n2s-cloud/round7/continuation/align55-review-01/cdb_lfa_switched_capacitor_filter/schematic.drawio",
+      "provenance": "actual_saved_drawio_read_in_this_call",
+      "policy": "actual typed-terminal export boundary and order; every terminal names a source-existing net"
+    }
+  },
+  "simulation": {
+    "status": "not_simulatable",
+    "supported": false,
+    "blockers": [
+      "explicit_models_and_testbench_required"
+    ],
+    "analyses": [],
+    "pdk_signoff": false
+  },
+  "artifacts": {
+    "selected_drawio": "/workspace/n2s-cloud/round7/continuation/align55-review-01/cdb_lfa_switched_capacitor_filter/selected.drawio",
+    "search": "/workspace/n2s-cloud/round7/continuation/align55-review-01/cdb_lfa_switched_capacitor_filter/search.json",
+    "normalized_drawio": "/workspace/n2s-cloud/round7/continuation/align55-review-01/cdb_lfa_switched_capacitor_filter/selected_normalized.drawio",
+    "candidates": "/workspace/n2s-cloud/round7/continuation/align55-review-01/cdb_lfa_switched_capacitor_filter/candidates.json",
+    "drawio": "/workspace/n2s-cloud/round7/continuation/align55-review-01/cdb_lfa_switched_capacitor_filter/schematic.drawio",
+    "svg": "/workspace/n2s-cloud/round7/continuation/align55-review-01/cdb_lfa_switched_capacitor_filter/schematic.svg",
+    "png": "/workspace/n2s-cloud/round7/continuation/align55-review-01/cdb_lfa_switched_capacitor_filter/schematic.png",
+    "native_report": "/workspace/n2s-cloud/round7/continuation/align55-review-01/cdb_lfa_switched_capacitor_filter/native/report.json"
+  },
+  "selected_provenance": {
+    "source_drawing": "/workspace/n2s-cloud/round7/continuation/align55-review-01/cdb_lfa_switched_capacitor_filter/selected.drawio",
+    "source_candidate_drawing": "/workspace/n2s-cloud/round7/continuation/align55-review-01/cdb_lfa_switched_capacitor_filter/cand_000.drawio",
+    "source_selection": "saved_final",
+    "selected_idx": 0,
+    "direction_mirrored": true,
+    "body_transform": {
+      "converted_devices": [
+        {
+          "device": "xi0/m1",
+          "before_shape": "pmos4",
+          "after_shape": "pmos_lt3"
+        },
+        {
+          "device": "xi0/m2",
+          "before_shape": "pmos4",
+          "after_shape": "pmos_lt3"
+        },
+        {
+          "device": "xi3/xi5/m1",
+          "before_shape": "pmos4",
+          "after_shape": "pmos_lt3"
+        },
+        {
+          "device": "xi3/xi3/m1",
+          "before_shape": "pmos4",
+          "after_shape": "pmos_lt3"
+        },
+        {
+          "device": "xi3/xi7/m1",
+          "before_shape": "pmos4",
+          "after_shape": "pmos_lt3"
+        },
+        {
+          "device": "xi3/xi7/m0",
+          "before_shape": "pmos4",
+          "after_shape": "pmos_lt3"
+        },
+        {
+          "device": "xi3/xi8/m1",
+          "before_shape": "pmos4",
+          "after_shape": "pmos_lt3"
+        },
+        {
+          "device": "xi3/xi8/m0",
+          "before_shape": "pmos4",
+          "after_shape": "pmos_lt3"
+        },
+        {
+          "device": "xi3/xi6/m1",
+          "before_shape": "pmos4",
+          "after_shape": "pmos_lt3"
+        },
+        {
+          "device": "xi3/xi4/m1",
+          "before_shape": "pmos4",
+          "after_shape": "pmos_lt3"
+        },
+        {
+          "device": "xi3/xi2/m1",
+          "before_shape": "pmos4",
+          "after_shape": "pmos_lt3"
+        },
+        {
+          "device": "xi3/xi0/m1",
+          "before_shape": "pmos4",
+          "after_shape": "pmos_lt3"
+        },
+        {
+          "device": "xi3/xi1/m1",
+          "before_shape": "pmos4",
+          "after_shape": "pmos_lt3"
+        },
+        {
+          "device": "xi0/m6",
+          "before_shape": "pmos4",
+          "after_shape": "pmos_lt3"
+        },
+        {
+          "device": "xi0/m7",
+          "before_shape": "pmos4",
+          "after_shape": "pmos_lt3"
+        },
+        {
+          "device": "xi3/xi5/m0",
+          "before_shape": "nmos4",
+          "after_shape": "nmos_lt3"
+        },
+        {
+          "device": "xi3/xi3/m0",
+          "before_shape": "nmos4",
+          "after_shape": "nmos_lt3"
+        },
+        {
+          "device": "xi3/xi6/m0",
+          "before_shape": "nmos4",
+          "after_shape": "nmos_lt3"
+        },
+        {
+          "device": "xi3/xi4/m0",
+          "before_shape": "nmos4",
+          "after_shape": "nmos_lt3"
+        },
+        {
+          "device": "xi3/xi2/m0",
+          "before_shape": "nmos4",
+          "after_shape": "nmos_lt3"
+        },
+        {
+          "device": "xi3/xi0/m0",
+          "before_shape": "nmos4",
+          "after_shape": "nmos_lt3"
+        },
+        {
+          "device": "xi3/xi1/m0",
+          "before_shape": "nmos4",
+          "after_shape": "nmos_lt3"
+        },
+        {
+          "device": "xi3/xi7/m3",
+          "before_shape": "nmos4",
+          "after_shape": "nmos_lt3"
+        },
+        {
+          "device": "xi3/xi8/m3",
+          "before_shape": "nmos4",
+          "after_shape": "nmos_lt3"
+        },
+        {
+          "device": "xi3/xi6_tg/m1",
+          "before_shape": "pmos4",
+          "after_shape": "pmos_lt3"
+        },
+        {
+          "device": "xi0/m5",
+          "before_shape": "nmos4",
+          "after_shape": "nmos_lt3"
+        },
+        {
+          "device": "xi0/m4",
+          "before_shape": "nmos4",
+          "after_shape": "nmos_lt3"
+        }
+      ],
+      "changed_wires": 269,
+      "changed_labels": 168,
+      "changed_rails": 38,
+      "changed_ports": 0,
+      "guard": "saved geometry/attrs/named pins; native gate pending"
+    },
+    "source_normalized_drawing": "/workspace/n2s-cloud/round7/continuation/align55-review-01/cdb_lfa_switched_capacitor_filter/selected_normalized.drawio"
+  },
+  "selection_binding": {
+    "status": "passed"
+  },
+  "wall_seconds": 1074.71
+}

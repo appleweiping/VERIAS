@@ -1,0 +1,66 @@
+Netgen 1.5.272 compiled on Tue Mar  5 23:16:53 UTC 2024
+Warning: netgen command 'format' use fully-qualified name '::netgen::format'
+Warning: netgen command 'global' use fully-qualified name '::netgen::global'
+Generating JSON file result
+Reading netlist file /tmp/r4lvs_iu5t4682/norm.spice
+Reading netlist file /tmp/r4lvs_iu5t4682/xschem.spice
+Call to undefined subcircuit pmos
+Creating placeholder cell definition.
+Call to undefined subcircuit nmos
+Creating placeholder cell definition.
+
+Reading setup file /tmp/n2s_netgen_setup/generic_bound.tcl
+
+No property as found for device pmos
+No property ad found for device pmos
+No property ps found for device pmos
+No property pd found for device pmos
+No property area found for device c
+No property area found for device c
+No property as found for device nmos
+No property ad found for device nmos
+No property ps found for device nmos
+No property pd found for device nmos
+Comparison output logged to file /tmp/claude-0/r7/gate_g5/del/native/del_cdb_pm_sc_dc_dc_converter_3_1_norm.txt
+Logging to file "/tmp/claude-0/r7/gate_g5/del/native/del_cdb_pm_sc_dc_dc_converter_3_1_norm.txt" enabled
+
+Contents of circuit 1:  Circuit: 'pmos'
+Circuit pmos contains 0 device instances.
+Circuit contains 0 nets, and 4 disconnected pins.
+Contents of circuit 2:  Circuit: 'pmos'
+Circuit pmos contains 0 device instances.
+Circuit contains 0 nets.
+
+Circuit pmos contains no devices.
+
+Contents of circuit 1:  Circuit: 'nmos'
+Circuit nmos contains 0 device instances.
+Circuit contains 0 nets, and 4 disconnected pins.
+Contents of circuit 2:  Circuit: 'nmos'
+Circuit nmos contains 0 device instances.
+Circuit contains 0 nets.
+
+Circuit nmos contains no devices.
+
+Contents of circuit 1:  Circuit: 'extracted'
+Circuit extracted contains 9 device instances.
+  Class: pmos                  instances:   5
+  Class: c                     instances:   2
+  Class: nmos                  instances:   2
+Circuit contains 40 nets.
+Contents of circuit 2:  Circuit: 'extracted'
+Circuit extracted contains 9 device instances.
+  Class: pmos                  instances:   5
+  Class: c                     instances:   2
+  Class: nmos                  instances:   2
+Circuit contains 40 nets.
+
+Circuit 1 contains 9 devices, Circuit 2 contains 9 devices.
+Circuit 1 contains 40 nets,    Circuit 2 contains 40 nets.
+
+
+Final result: 
+Top level cell failed pin matching.
+
+Logging to file "/tmp/claude-0/r7/gate_g5/del/native/del_cdb_pm_sc_dc_dc_converter_3_1_norm.txt" disabled
+LVS Done.

@@ -1,0 +1,1531 @@
+{
+  "id": "cdb_lfa_switched_capacitor_filter",
+  "n": 76,
+  "tier": "XL",
+  "method": "rules+r5+r7",
+  "mix": "round4-designer",
+  "arm": "rules+r5+r7",
+  "seed_block": 0,
+  "n_stages": 13,
+  "J": 139,
+  "Jp": 139,
+  "G_nr": 0,
+  "X": 6,
+  "Lw": 133,
+  "B": 71,
+  "WL": 39210.0,
+  "area": 17890600,
+  "hard": 0,
+  "K": 139,
+  "S": 210.3006,
+  "verified": true,
+  "rung": 4,
+  "draw_hash": "8f0db72e5cc4c4d4",
+  "label_rollbacks": [
+    "net62",
+    "net64",
+    "xi13/net8"
+  ],
+  "arr_source": "zsrc",
+  "arr_key": "e008b2583fee7f9b",
+  "n_blocks": 11,
+  "stage": "arr",
+  "pl_hash": "353bf02f756859e5",
+  "labels": [],
+  "n_arr": 1,
+  "n_eval": 1,
+  "n_leafsets": 1,
+  "n_leafspecs": 11,
+  "det_sum": 4.421,
+  "det_max": 3.002,
+  "t_eval_sum": 877.25,
+  "n_computed_engine": 1,
+  "tie_fired": false,
+  "n_tied": 0,
+  "n_tie_set": null,
+  "dir_mirrored": true,
+  "dir_ok": true,
+  "n_refill_dup": 0,
+  "direction_normalization_report": {
+    "requested": true,
+    "applied": true,
+    "electrical_verified": true,
+    "before": {
+      "visual_severe": 0,
+      "visual_warnings": 0,
+      "visual_details": []
+    },
+    "after": {
+      "visual_severe": 0,
+      "visual_warnings": 0,
+      "visual_details": []
+    },
+    "regressions": [],
+    "before_sha256": "99ceffff5eaa6b51e5c1fc651188ef01c0706eea57912dbd121abafd3ecf81da",
+    "after_sha256": "5cf282027fc637494be6f41c8e7810206ead17fb3b868d5dcaddb4b98597a3cb",
+    "reason": "accepted"
+  },
+  "n_refill_short": 0,
+  "n_dup_eval": 0,
+  "pairs_hard_hash": "65fcce76dadc",
+  "pairs_soft_hash": "4f53cda18c2b",
+  "n_soft_edits": 0,
+  "t_first_verified": 915.809,
+  "constructive_leaves": 0,
+  "requested_label_nets": [],
+  "realization_label_nets": [
+    "clk",
+    "id",
+    "net60",
+    "net63",
+    "net66",
+    "net67",
+    "net68",
+    "net72",
+    "phi1",
+    "phi2",
+    "vbias_cm",
+    "vbiasn",
+    "vbiasp1",
+    "vbiasp2",
+    "vcm",
+    "vg",
+    "vinn",
+    "vinp",
+    "voutn",
+    "voutp",
+    "xi0/net012",
+    "xi0/net014",
+    "xi0/net06",
+    "xi0/net10",
+    "xi0/net8",
+    "xi13/net10",
+    "xi3/d_dd",
+    "xi3/net12",
+    "xi3/net15",
+    "xi3/net16",
+    "xi3/net17",
+    "xi3/net18",
+    "xi3/net8",
+    "xi3/net9",
+    "xi3/net9_tg",
+    "xi3/xi7/net22",
+    "xi3/xi8/net22"
+  ],
+  "singleton_named_nets": [],
+  "readback_emitted_label_counts": {
+    "0": 17,
+    "agnd": 2,
+    "clk": 5,
+    "id": 5,
+    "net60": 3,
+    "net63": 4,
+    "net66": 4,
+    "net67": 3,
+    "net68": 3,
+    "net72": 3,
+    "phi1": 9,
+    "phi2": 10,
+    "vbiasn": 2,
+    "vbiasp1": 2,
+    "vbiasp2": 2,
+    "vcm": 2,
+    "vg": 3,
+    "vinn": 2,
+    "vinp": 2,
+    "voutn": 6,
+    "voutp": 5,
+    "vss": 19,
+    "xi0/net012": 3,
+    "xi0/net014": 2,
+    "xi0/net06": 3,
+    "xi0/net10": 3,
+    "xi0/net8": 2,
+    "xi13/net10": 3,
+    "xi3/d_dd": 1,
+    "xi3/net12": 6,
+    "xi3/net15": 4,
+    "xi3/net16": 5,
+    "xi3/net17": 4,
+    "xi3/net18": 5,
+    "xi3/net8": 6,
+    "xi3/net9": 4,
+    "xi3/net9_tg": 4,
+    "xi3/xi7/net22": 2,
+    "xi3/xi8/net22": 2
+  },
+  "realization_attempts": [
+    {
+      "attempt_index": 0,
+      "rung": 0,
+      "pitch": [
+        160,
+        140
+      ],
+      "rail_labels": false,
+      "verified": false,
+      "fallback_kind": "wire_routing",
+      "repair_kind": null,
+      "requested_label_nets": [],
+      "attempt_label_nets": [],
+      "realization_label_nets": [],
+      "singleton_named_nets": [
+        "xi3/d_dd"
+      ],
+      "rejection_issues": [
+        {
+          "code": "NoCorrespondence",
+          "severity": "error",
+          "ref": null,
+          "cell": null,
+          "detail": "fast"
+        },
+        {
+          "code": "PortMisbound",
+          "severity": "error",
+          "ref": "clk",
+          "cell": null,
+          "detail": null
+        },
+        {
+          "code": "PortMisbound",
+          "severity": "error",
+          "ref": "phi1",
+          "cell": null,
+          "detail": null
+        },
+        {
+          "code": "PortMisbound",
+          "severity": "error",
+          "ref": "phi2",
+          "cell": null,
+          "detail": null
+        },
+        {
+          "code": "PortMisbound",
+          "severity": "error",
+          "ref": "voutn",
+          "cell": null,
+          "detail": null
+        },
+        {
+          "code": "PortMisbound",
+          "severity": "error",
+          "ref": "voutp",
+          "cell": null,
+          "detail": null
+        },
+        {
+          "code": "NoCorrespondence",
+          "severity": "error",
+          "ref": null,
+          "cell": null,
+          "detail": "net labels differ: ['net']"
+        },
+        {
+          "code": "UnattachedPin",
+          "severity": "error",
+          "ref": "xi3/xi3/m1.g",
+          "cell": "dev_xi3/xi3/m1",
+          "detail": null
+        },
+        {
+          "code": "UnattachedPin",
+          "severity": "error",
+          "ref": "m10.d",
+          "cell": "dev_m10",
+          "detail": null
+        },
+        {
+          "code": "UnattachedPin",
+          "severity": "error",
+          "ref": "xi3/xi6/m1.g",
+          "cell": "dev_xi3/xi6/m1",
+          "detail": null
+        },
+        {
+          "code": "UnattachedPin",
+          "severity": "error",
+          "ref": "xi3/xi2/m1.d",
+          "cell": "dev_xi3/xi2/m1",
+          "detail": null
+        },
+        {
+          "code": "UnattachedPin",
+          "severity": "error",
+          "ref": "xi3/xi5/m0.g",
+          "cell": "dev_xi3/xi5/m0",
+          "detail": null
+        },
+        {
+          "code": "UnattachedPin",
+          "severity": "error",
+          "ref": "xi13/m3.g",
+          "cell": "dev_xi13/m3",
+          "detail": null
+        },
+        {
+          "code": "UnattachedPin",
+          "severity": "error",
+          "ref": "xi0/m8.d",
+          "cell": "dev_xi0/m8",
+          "detail": null
+        },
+        {
+          "code": "UnattachedPin",
+          "severity": "error",
+          "ref": "xi3/xi2/m0.d",
+          "cell": "dev_xi3/xi2/m0",
+          "detail": null
+        },
+        {
+          "code": "UnattachedPin",
+          "severity": "error",
+          "ref": "m6.g",
+          "cell": "dev_m6",
+          "detail": null
+        },
+        {
+          "code": "UnattachedPin",
+          "severity": "error",
+          "ref": "m7.g",
+          "cell": "dev_m7",
+          "detail": null
+        },
+        {
+          "code": "UnattachedPin",
+          "severity": "error",
+          "ref": "m0.g",
+          "cell": "dev_m0",
+          "detail": null
+        },
+        {
+          "code": "UnattachedPin",
+          "severity": "error",
+          "ref": "c8.p",
+          "cell": "dev_c8",
+          "detail": null
+        }
+      ],
+      "route_failed_nets": [
+        "clk",
+        "net62",
+        "net64",
+        "phi1",
+        "phi2",
+        "vbiasn",
+        "voutn",
+        "voutp",
+        "xi3/net12",
+        "xi3/net8",
+        "xi3/xi7/net22"
+      ],
+      "route_stats": {
+        "n_nets": 105,
+        "initial_crossings": 143,
+        "initial_failed": 37,
+        "round_crossings": [
+          144,
+          135,
+          135,
+          130
+        ],
+        "round_failed": [
+          37,
+          37,
+          37,
+          37
+        ],
+        "best_round": 4,
+        "final_crossings": 130,
+        "final_failed": 37
+      }
+    },
+    {
+      "attempt_index": 1,
+      "rung": 4,
+      "pitch": [
+        300,
+        240
+      ],
+      "rail_labels": false,
+      "verified": true,
+      "fallback_kind": "all_signal_labels",
+      "repair_kind": null,
+      "requested_label_nets": [],
+      "attempt_label_nets": [
+        "clk",
+        "id",
+        "net60",
+        "net62",
+        "net63",
+        "net64",
+        "net66",
+        "net67",
+        "net68",
+        "net72",
+        "phi1",
+        "phi2",
+        "vbias_cm",
+        "vbiasn",
+        "vbiasp1",
+        "vbiasp2",
+        "vcm",
+        "vg",
+        "vinn",
+        "vinp",
+        "voutn",
+        "voutp",
+        "xi0/net012",
+        "xi0/net014",
+        "xi0/net06",
+        "xi0/net10",
+        "xi0/net8",
+        "xi13/net10",
+        "xi13/net8",
+        "xi3/d_dd",
+        "xi3/net12",
+        "xi3/net15",
+        "xi3/net16",
+        "xi3/net17",
+        "xi3/net18",
+        "xi3/net8",
+        "xi3/net9",
+        "xi3/net9_tg",
+        "xi3/xi7/net22",
+        "xi3/xi8/net22"
+      ],
+      "realization_label_nets": [
+        "clk",
+        "id",
+        "net60",
+        "net63",
+        "net66",
+        "net67",
+        "net68",
+        "net72",
+        "phi1",
+        "phi2",
+        "vbias_cm",
+        "vbiasn",
+        "vbiasp1",
+        "vbiasp2",
+        "vcm",
+        "vg",
+        "vinn",
+        "vinp",
+        "voutn",
+        "voutp",
+        "xi0/net012",
+        "xi0/net014",
+        "xi0/net06",
+        "xi0/net10",
+        "xi0/net8",
+        "xi13/net10",
+        "xi3/d_dd",
+        "xi3/net12",
+        "xi3/net15",
+        "xi3/net16",
+        "xi3/net17",
+        "xi3/net18",
+        "xi3/net8",
+        "xi3/net9",
+        "xi3/net9_tg",
+        "xi3/xi7/net22",
+        "xi3/xi8/net22"
+      ],
+      "singleton_named_nets": [],
+      "rejection_issues": [],
+      "route_failed_nets": [
+        "voutn"
+      ],
+      "route_stats": {
+        "n_nets": 213,
+        "initial_crossings": 6,
+        "initial_failed": 1,
+        "round_crossings": [],
+        "round_failed": [],
+        "best_round": 0,
+        "deadline_stop": 0,
+        "final_crossings": 6,
+        "final_failed": 1
+      }
+    }
+  ],
+  "selected_realization_attempt": 1,
+  "fallback_kind": "all_signal_labels",
+  "body_tie_final": {
+    "applied": true,
+    "n_body_tied": 27,
+    "rung": 4,
+    "converted_devices": [
+      {
+        "device": "xi0/m1",
+        "before_shape": "pmos4",
+        "after_shape": "pmos_lt3"
+      },
+      {
+        "device": "xi0/m2",
+        "before_shape": "pmos4",
+        "after_shape": "pmos_lt3"
+      },
+      {
+        "device": "xi3/xi5/m1",
+        "before_shape": "pmos4",
+        "after_shape": "pmos_lt3"
+      },
+      {
+        "device": "xi3/xi3/m1",
+        "before_shape": "pmos4",
+        "after_shape": "pmos_lt3"
+      },
+      {
+        "device": "xi3/xi7/m1",
+        "before_shape": "pmos4",
+        "after_shape": "pmos_lt3"
+      },
+      {
+        "device": "xi3/xi7/m0",
+        "before_shape": "pmos4",
+        "after_shape": "pmos_lt3"
+      },
+      {
+        "device": "xi3/xi8/m1",
+        "before_shape": "pmos4",
+        "after_shape": "pmos_lt3"
+      },
+      {
+        "device": "xi3/xi8/m0",
+        "before_shape": "pmos4",
+        "after_shape": "pmos_lt3"
+      },
+      {
+        "device": "xi3/xi6/m1",
+        "before_shape": "pmos4",
+        "after_shape": "pmos_lt3"
+      },
+      {
+        "device": "xi3/xi4/m1",
+        "before_shape": "pmos4",
+        "after_shape": "pmos_lt3"
+      },
+      {
+        "device": "xi3/xi2/m1",
+        "before_shape": "pmos4",
+        "after_shape": "pmos_lt3"
+      },
+      {
+        "device": "xi3/xi0/m1",
+        "before_shape": "pmos4",
+        "after_shape": "pmos_lt3"
+      },
+      {
+        "device": "xi3/xi1/m1",
+        "before_shape": "pmos4",
+        "after_shape": "pmos_lt3"
+      },
+      {
+        "device": "xi0/m6",
+        "before_shape": "pmos4",
+        "after_shape": "pmos_lt3"
+      },
+      {
+        "device": "xi0/m7",
+        "before_shape": "pmos4",
+        "after_shape": "pmos_lt3"
+      },
+      {
+        "device": "xi3/xi5/m0",
+        "before_shape": "nmos4",
+        "after_shape": "nmos_lt3"
+      },
+      {
+        "device": "xi3/xi3/m0",
+        "before_shape": "nmos4",
+        "after_shape": "nmos_lt3"
+      },
+      {
+        "device": "xi3/xi6/m0",
+        "before_shape": "nmos4",
+        "after_shape": "nmos_lt3"
+      },
+      {
+        "device": "xi3/xi4/m0",
+        "before_shape": "nmos4",
+        "after_shape": "nmos_lt3"
+      },
+      {
+        "device": "xi3/xi2/m0",
+        "before_shape": "nmos4",
+        "after_shape": "nmos_lt3"
+      },
+      {
+        "device": "xi3/xi0/m0",
+        "before_shape": "nmos4",
+        "after_shape": "nmos_lt3"
+      },
+      {
+        "device": "xi3/xi1/m0",
+        "before_shape": "nmos4",
+        "after_shape": "nmos_lt3"
+      },
+      {
+        "device": "xi3/xi7/m3",
+        "before_shape": "nmos4",
+        "after_shape": "nmos_lt3"
+      },
+      {
+        "device": "xi3/xi8/m3",
+        "before_shape": "nmos4",
+        "after_shape": "nmos_lt3"
+      },
+      {
+        "device": "xi3/xi6_tg/m1",
+        "before_shape": "pmos4",
+        "after_shape": "pmos_lt3"
+      },
+      {
+        "device": "xi0/m5",
+        "before_shape": "nmos4",
+        "after_shape": "nmos_lt3"
+      },
+      {
+        "device": "xi0/m4",
+        "before_shape": "nmos4",
+        "after_shape": "nmos_lt3"
+      }
+    ],
+    "changed_wires": 269,
+    "changed_labels": 168,
+    "changed_rails": 38,
+    "changed_ports": 0,
+    "guard": "saved geometry/attrs/named pins; native gate pending"
+  },
+  "final_artifact_metrics": {
+    "X": 6,
+    "Lw": 130,
+    "J": 136,
+    "Jp": 136,
+    "G_nr": 0,
+    "B": 58,
+    "WL": 38600.0,
+    "area": 17890600,
+    "hard": 0,
+    "sym_overlap": 0,
+    "wire_through": 0,
+    "K": 136,
+    "S": 204.0906,
+    "verified": true,
+    "rung": 4,
+    "n_labels": 158,
+    "label_nets": [],
+    "label_rollbacks": [
+      "net62",
+      "net64",
+      "xi13/net8"
+    ],
+    "visible_full": true,
+    "visual_severe": 0,
+    "visual_warnings": 0,
+    "draw_hash": "5cf282027fc63749",
+    "requested_label_nets": [],
+    "realization_label_nets": [
+      "clk",
+      "id",
+      "net60",
+      "net63",
+      "net66",
+      "net67",
+      "net68",
+      "net72",
+      "phi1",
+      "phi2",
+      "vbias_cm",
+      "vbiasn",
+      "vbiasp1",
+      "vbiasp2",
+      "vcm",
+      "vg",
+      "vinn",
+      "vinp",
+      "voutn",
+      "voutp",
+      "xi0/net012",
+      "xi0/net014",
+      "xi0/net06",
+      "xi0/net10",
+      "xi0/net8",
+      "xi13/net10",
+      "xi3/d_dd",
+      "xi3/net12",
+      "xi3/net15",
+      "xi3/net16",
+      "xi3/net17",
+      "xi3/net18",
+      "xi3/net8",
+      "xi3/net9",
+      "xi3/net9_tg",
+      "xi3/xi7/net22",
+      "xi3/xi8/net22"
+    ],
+    "realization_attempts": [
+      {
+        "attempt_index": 0,
+        "rung": 0,
+        "pitch": [
+          160,
+          140
+        ],
+        "rail_labels": false,
+        "verified": false,
+        "fallback_kind": "wire_routing",
+        "repair_kind": null,
+        "requested_label_nets": [],
+        "attempt_label_nets": [],
+        "realization_label_nets": [],
+        "singleton_named_nets": [
+          "xi3/d_dd"
+        ],
+        "rejection_issues": [
+          {
+            "code": "NoCorrespondence",
+            "severity": "error",
+            "ref": null,
+            "cell": null,
+            "detail": "fast"
+          },
+          {
+            "code": "PortMisbound",
+            "severity": "error",
+            "ref": "clk",
+            "cell": null,
+            "detail": null
+          },
+          {
+            "code": "PortMisbound",
+            "severity": "error",
+            "ref": "phi1",
+            "cell": null,
+            "detail": null
+          },
+          {
+            "code": "PortMisbound",
+            "severity": "error",
+            "ref": "voutn",
+            "cell": null,
+            "detail": null
+          },
+          {
+            "code": "PortMisbound",
+            "severity": "error",
+            "ref": "voutp",
+            "cell": null,
+            "detail": null
+          },
+          {
+            "code": "NoCorrespondence",
+            "severity": "error",
+            "ref": null,
+            "cell": null,
+            "detail": "net labels differ: ['net']"
+          },
+          {
+            "code": "UnattachedPin",
+            "severity": "error",
+            "ref": "xi3/xi3/m1.g",
+            "cell": "dev_xi3/xi3/m1",
+            "detail": null
+          },
+          {
+            "code": "UnattachedPin",
+            "severity": "error",
+            "ref": "m10.d",
+            "cell": "dev_m10",
+            "detail": null
+          },
+          {
+            "code": "UnattachedPin",
+            "severity": "error",
+            "ref": "xi3/xi6/m1.g",
+            "cell": "dev_xi3/xi6/m1",
+            "detail": null
+          },
+          {
+            "code": "UnattachedPin",
+            "severity": "error",
+            "ref": "xi3/xi5/m0.g",
+            "cell": "dev_xi3/xi5/m0",
+            "detail": null
+          },
+          {
+            "code": "UnattachedPin",
+            "severity": "error",
+            "ref": "xi13/m2.d",
+            "cell": "dev_xi13/m2",
+            "detail": null
+          },
+          {
+            "code": "UnattachedPin",
+            "severity": "error",
+            "ref": "xi3/xi2/m0.d",
+            "cell": "dev_xi3/xi2/m0",
+            "detail": null
+          },
+          {
+            "code": "UnattachedPin",
+            "severity": "error",
+            "ref": "m6.g",
+            "cell": "dev_m6",
+            "detail": null
+          },
+          {
+            "code": "UnattachedPin",
+            "severity": "error",
+            "ref": "m0.g",
+            "cell": "dev_m0",
+            "detail": null
+          },
+          {
+            "code": "UnattachedPin",
+            "severity": "error",
+            "ref": "c8.p",
+            "cell": "dev_c8",
+            "detail": null
+          },
+          {
+            "code": "UnattachedPin",
+            "severity": "error",
+            "ref": "c9.p",
+            "cell": "dev_c9",
+            "detail": null
+          }
+        ],
+        "route_failed_nets": [
+          "clk",
+          "net62",
+          "net64",
+          "phi1",
+          "phi2",
+          "vbiasn",
+          "voutn",
+          "voutp",
+          "xi3/net12",
+          "xi3/net8",
+          "xi3/net9_tg"
+        ],
+        "route_stats": {
+          "n_nets": 81,
+          "initial_crossings": 146,
+          "initial_failed": 37,
+          "round_crossings": [],
+          "round_failed": [],
+          "best_round": 0,
+          "deadline_stop": 0,
+          "final_crossings": 146,
+          "final_failed": 37
+        }
+      },
+      {
+        "attempt_index": 1,
+        "rung": 4,
+        "pitch": [
+          300,
+          240
+        ],
+        "rail_labels": false,
+        "verified": true,
+        "fallback_kind": "all_signal_labels",
+        "repair_kind": null,
+        "requested_label_nets": [],
+        "attempt_label_nets": [
+          "clk",
+          "id",
+          "net60",
+          "net62",
+          "net63",
+          "net64",
+          "net66",
+          "net67",
+          "net68",
+          "net72",
+          "phi1",
+          "phi2",
+          "vbias_cm",
+          "vbiasn",
+          "vbiasp1",
+          "vbiasp2",
+          "vcm",
+          "vg",
+          "vinn",
+          "vinp",
+          "voutn",
+          "voutp",
+          "xi0/net012",
+          "xi0/net014",
+          "xi0/net06",
+          "xi0/net10",
+          "xi0/net8",
+          "xi13/net10",
+          "xi13/net8",
+          "xi3/d_dd",
+          "xi3/net12",
+          "xi3/net15",
+          "xi3/net16",
+          "xi3/net17",
+          "xi3/net18",
+          "xi3/net8",
+          "xi3/net9",
+          "xi3/net9_tg",
+          "xi3/xi7/net22",
+          "xi3/xi8/net22"
+        ],
+        "realization_label_nets": [
+          "clk",
+          "id",
+          "net60",
+          "net63",
+          "net66",
+          "net67",
+          "net68",
+          "net72",
+          "phi1",
+          "phi2",
+          "vbias_cm",
+          "vbiasn",
+          "vbiasp1",
+          "vbiasp2",
+          "vcm",
+          "vg",
+          "vinn",
+          "vinp",
+          "voutn",
+          "voutp",
+          "xi0/net012",
+          "xi0/net014",
+          "xi0/net06",
+          "xi0/net10",
+          "xi0/net8",
+          "xi13/net10",
+          "xi3/d_dd",
+          "xi3/net12",
+          "xi3/net15",
+          "xi3/net16",
+          "xi3/net17",
+          "xi3/net18",
+          "xi3/net8",
+          "xi3/net9",
+          "xi3/net9_tg",
+          "xi3/xi7/net22",
+          "xi3/xi8/net22"
+        ],
+        "singleton_named_nets": [],
+        "rejection_issues": [],
+        "route_failed_nets": [
+          "voutn"
+        ],
+        "route_stats": {
+          "n_nets": 186,
+          "initial_crossings": 6,
+          "initial_failed": 1,
+          "round_crossings": [],
+          "round_failed": [],
+          "best_round": 0,
+          "deadline_stop": 0,
+          "final_crossings": 6,
+          "final_failed": 1
+        }
+      }
+    ],
+    "selected_realization_attempt": 1,
+    "fallback_kind": "all_signal_labels",
+    "readback_emitted_label_counts": {
+      "0": 8,
+      "agnd": 2,
+      "clk": 4,
+      "id": 5,
+      "net60": 3,
+      "net63": 4,
+      "net66": 4,
+      "net67": 3,
+      "net68": 3,
+      "net72": 3,
+      "phi1": 9,
+      "phi2": 10,
+      "vbiasn": 2,
+      "vbiasp1": 2,
+      "vbiasp2": 2,
+      "vcm": 2,
+      "vg": 3,
+      "vinn": 2,
+      "vinp": 2,
+      "voutn": 6,
+      "voutp": 5,
+      "vss": 17,
+      "xi0/net012": 2,
+      "xi0/net014": 2,
+      "xi0/net06": 2,
+      "xi0/net10": 3,
+      "xi0/net8": 2,
+      "xi13/net10": 3,
+      "xi3/d_dd": 1,
+      "xi3/net12": 6,
+      "xi3/net15": 4,
+      "xi3/net16": 5,
+      "xi3/net17": 4,
+      "xi3/net18": 5,
+      "xi3/net8": 6,
+      "xi3/net9": 4,
+      "xi3/net9_tg": 4,
+      "xi3/xi7/net22": 2,
+      "xi3/xi8/net22": 2
+    },
+    "singleton_named_nets": [],
+    "float_rails": 0
+  },
+  "final_artifact_metrics_scope": "actual final schematic readback; historical candidate scores/DCO unchanged",
+  "unique_target": 24,
+  "n_unique": 1,
+  "budget_status": "time_limit",
+  "n_attempts": 1,
+  "n_routed_requests": 1,
+  "n_eval_unique": 1,
+  "n_unique_drawings": 1,
+  "budget_complete": false,
+  "max_attempts": 256,
+  "max_seconds": 900.0,
+  "selected_idx": 0,
+  "selected_source": "zsrc",
+  "wall": 1060.845,
+  "DCO": {
+    "X": 6,
+    "Lw_sig": 117,
+    "pair_miss": 4,
+    "axis_excess": 8,
+    "side_miss": 2,
+    "rel_miss": 1,
+    "label_wired": 0,
+    "B": 71,
+    "aspect": 4.169673837612769,
+    "flow_miss": 1,
+    "aspect_raw": 6.67,
+    "DCO": 159.7197,
+    "details": {
+      "signal_labels": [
+        "id",
+        "net60",
+        "net63",
+        "net66",
+        "net67",
+        "net68",
+        "net72",
+        "vbiasn",
+        "vbiasp1",
+        "vbiasp2",
+        "vcm",
+        "vg",
+        "vinn",
+        "vinp",
+        "voutn",
+        "voutp",
+        "xi0/net012",
+        "xi0/net014",
+        "xi0/net06",
+        "xi0/net10",
+        "xi0/net8",
+        "xi13/net10",
+        "xi3/net12",
+        "xi3/net15",
+        "xi3/net16",
+        "xi3/net17",
+        "xi3/net18",
+        "xi3/net8",
+        "xi3/net9",
+        "xi3/net9_tg",
+        "xi3/xi7/net22",
+        "xi3/xi8/net22"
+      ],
+      "wired_label_nets": [],
+      "unmirrored_pairs": [
+        [
+          "m0",
+          "m3"
+        ],
+        [
+          "m10",
+          "m9"
+        ],
+        [
+          "m11",
+          "m14"
+        ],
+        [
+          "m5",
+          "m7"
+        ]
+      ],
+      "split_axes": [
+        {
+          "axis_group": [
+            "S1",
+            "S10",
+            "S11",
+            "S12",
+            "S4",
+            "S5",
+            "S8"
+          ],
+          "n_axes": 5
+        }
+      ],
+      "side_violations": [
+        {
+          "net": "vinn",
+          "want": "left",
+          "drawn": [
+            "right"
+          ]
+        },
+        {
+          "net": "voutp",
+          "want": "right",
+          "drawn": [
+            "left"
+          ]
+        }
+      ],
+      "relation_violations": [
+        [
+          "S5",
+          "above",
+          "S12"
+        ]
+      ],
+      "reference_violations": [],
+      "flow_violations": [
+        [
+          "xi3/xi6_tg/m1",
+          "xi3/xi6_tg/m0"
+        ]
+      ]
+    }
+  },
+  "intent_source": "rules",
+  "compile_report": {
+    "n_blocks": 13,
+    "unclaimed_stages": [],
+    "dropped_relations": [],
+    "arrangements": [
+      "intent_stack",
+      "intent_flat"
+    ],
+    "pair_adds": [],
+    "labels": [
+      "clk",
+      "phi1",
+      "phi2"
+    ],
+    "direction_source": "rules"
+  },
+  "n_intent_unique": 0,
+  "selection_profile": "review_wired",
+  "selection_policy": {
+    "profile": "review_wired",
+    "lexicographic_order": [
+      "unverified",
+      "hard",
+      "visual_severe",
+      "full_label_or_unknown_realization",
+      "DCO",
+      "S",
+      "idx"
+    ],
+    "representation_rule": "Explicit wire_routing at rungs 0..3/7..14 or historical rung 0..3: 0; all-signal-label modes/rung 4..5, missing or conflicting provenance: 1. Verification and hard/severe defects precede this preference."
+  },
+  "selected_fallback_penalty": 1,
+  "block_report": [],
+  "selected_artifact": {
+    "file": "selected.drawio",
+    "candidate_idx": 0,
+    "candidate_file": "cand_000.drawio",
+    "direction_mirrored": true,
+    "normalized_file": "selected_normalized.drawio",
+    "normalized_sha256": "0960d83d1911214ba4b885e087a8fe8601c1528727b5eaf8e996dfdcca10729c"
+  },
+  "cid": "cdb_lfa_switched_capacitor_filter",
+  "seed": 0,
+  "intent": {
+    "aspect_glyph": true,
+    "axis_groups": [
+      [
+        "S1",
+        "S10",
+        "S11",
+        "S12",
+        "S4",
+        "S5",
+        "S8"
+      ]
+    ],
+    "axis_per_pair": true,
+    "bias_nets": [],
+    "ends_free": false,
+    "flow_rtl": [],
+    "function": "",
+    "ground": [
+      "0",
+      "agnd",
+      "vss"
+    ],
+    "groups": [
+      {
+        "devices": [
+          "xi3/xi4/m0",
+          "xi3/xi2/m0",
+          "xi3/xi2/m1",
+          "xi3/xi4/m1"
+        ],
+        "id": "S1",
+        "name": "gain"
+      },
+      {
+        "devices": [
+          "xi0/m1",
+          "xi0/m2",
+          "v3",
+          "v10",
+          "xi0/m6",
+          "xi0/m7",
+          "v4"
+        ],
+        "id": "S2",
+        "name": "output"
+      },
+      {
+        "devices": [
+          "v9",
+          "v5",
+          "v7",
+          "v8",
+          "v11"
+        ],
+        "id": "S3",
+        "name": "aux"
+      },
+      {
+        "devices": [
+          "m14",
+          "v6",
+          "xi0/m9",
+          "c8",
+          "xi13/m3",
+          "xi13/m2",
+          "xi13/m1",
+          "m0",
+          "xi0/m4",
+          "xi0/m0",
+          "xi0/m3",
+          "m11",
+          "m3",
+          "xi0/m8",
+          "xi13/m0",
+          "c9"
+        ],
+        "id": "S4",
+        "name": "output"
+      },
+      {
+        "devices": [
+          "m5",
+          "m7"
+        ],
+        "id": "S5",
+        "name": "output"
+      },
+      {
+        "devices": [
+          "m12",
+          "m8",
+          "v2"
+        ],
+        "id": "S6",
+        "name": "output"
+      },
+      {
+        "devices": [
+          "m6",
+          "m4",
+          "v1"
+        ],
+        "id": "S7",
+        "name": "output"
+      },
+      {
+        "devices": [
+          "xi3/xi5/m0",
+          "xi3/xi3/m0",
+          "xi3/xi5/m1",
+          "xi3/xi3/m1"
+        ],
+        "id": "S8",
+        "name": "gain"
+      },
+      {
+        "devices": [
+          "xi3/xi6_tg/m1",
+          "v0",
+          "xi3/xi6_tg/m0"
+        ],
+        "id": "S9",
+        "name": "input"
+      },
+      {
+        "devices": [
+          "xi3/xi0/m0",
+          "xi3/xi1/m0",
+          "xi3/xi0/m1",
+          "xi3/xi1/m1"
+        ],
+        "id": "S10",
+        "name": "gain"
+      },
+      {
+        "devices": [
+          "m9",
+          "m10"
+        ],
+        "id": "S11",
+        "name": "output"
+      },
+      {
+        "devices": [
+          "xi3/xi7/m2",
+          "xi3/xi8/m3",
+          "xi3/xi8/m0",
+          "xi3/xi8/m1",
+          "xi3/xi6/m0",
+          "xi3/xi8/m2",
+          "xi3/xi7/m1",
+          "xi3/xi7/m3",
+          "xi3/xi6/m1",
+          "xi3/xi7/m0"
+        ],
+        "id": "S12",
+        "name": "gain"
+      },
+      {
+        "devices": [
+          "xi0/m5",
+          "xi13/m4",
+          "i5"
+        ],
+        "id": "S13",
+        "name": "output"
+      }
+    ],
+    "label_nets": [
+      "clk",
+      "phi1",
+      "phi2"
+    ],
+    "pair_axis": "vertical",
+    "pairs": [
+      [
+        "m0",
+        "m3"
+      ],
+      [
+        "m10",
+        "m9"
+      ],
+      [
+        "m11",
+        "m14"
+      ],
+      [
+        "m5",
+        "m7"
+      ],
+      [
+        "xi0/m0",
+        "xi0/m3"
+      ],
+      [
+        "xi0/m8",
+        "xi0/m9"
+      ],
+      [
+        "xi13/m2",
+        "xi13/m3"
+      ],
+      [
+        "xi3/xi0/m0",
+        "xi3/xi1/m0"
+      ],
+      [
+        "xi3/xi0/m1",
+        "xi3/xi1/m1"
+      ],
+      [
+        "xi3/xi2/m0",
+        "xi3/xi4/m0"
+      ],
+      [
+        "xi3/xi2/m1",
+        "xi3/xi4/m1"
+      ],
+      [
+        "xi3/xi3/m0",
+        "xi3/xi5/m0"
+      ],
+      [
+        "xi3/xi3/m1",
+        "xi3/xi5/m1"
+      ],
+      [
+        "xi3/xi7/m0",
+        "xi3/xi8/m1"
+      ],
+      [
+        "xi3/xi7/m1",
+        "xi3/xi8/m0"
+      ]
+    ],
+    "port_roles": {
+      "0": "ground",
+      "agnd": "ground",
+      "clk": "clock",
+      "id": "other",
+      "net60": "other",
+      "net62": "other",
+      "net63": "other",
+      "net64": "other",
+      "net66": "other",
+      "net67": "other",
+      "net68": "other",
+      "net72": "other",
+      "phi1": "clock",
+      "phi2": "clock",
+      "vbias_cm": "bias",
+      "vbiasn": "bias",
+      "vbiasp1": "bias",
+      "vbiasp2": "bias",
+      "vcm": "bias",
+      "vdd": "supply",
+      "vdd!": "supply",
+      "vg": "other",
+      "vinn": "signal_in",
+      "vinp": "signal_in",
+      "voutn": "signal_out",
+      "voutp": "signal_out",
+      "vss": "ground",
+      "xi0/net012": "other",
+      "xi0/net014": "other",
+      "xi0/net06": "other",
+      "xi0/net10": "other",
+      "xi0/net8": "other",
+      "xi13/net10": "other",
+      "xi13/net8": "other",
+      "xi3/d_dd": "other",
+      "xi3/net12": "other",
+      "xi3/net15": "other",
+      "xi3/net16": "other",
+      "xi3/net17": "other",
+      "xi3/net18": "other",
+      "xi3/net8": "other",
+      "xi3/net9": "other",
+      "xi3/net9_tg": "other",
+      "xi3/xi7/net22": "other",
+      "xi3/xi8/net22": "other"
+    },
+    "port_sides": {
+      "vinn": "left",
+      "vinp": "right",
+      "voutn": "left",
+      "voutp": "right"
+    },
+    "quads": [],
+    "references": [],
+    "relations": [
+      [
+        "S11",
+        "above",
+        "S5"
+      ],
+      [
+        "S5",
+        "above",
+        "S12"
+      ],
+      [
+        "S12",
+        "above",
+        "S4"
+      ]
+    ],
+    "repairs": [],
+    "source": "rules",
+    "split_nets": [],
+    "stacks": [
+      [
+        "xi3/xi3/m1",
+        "xi3/xi3/m0"
+      ],
+      [
+        "xi3/xi5/m1",
+        "xi3/xi5/m0"
+      ],
+      [
+        "xi0/m2",
+        "xi0/m7"
+      ],
+      [
+        "xi0/m8",
+        "xi0/m3"
+      ],
+      [
+        "xi0/m1",
+        "xi0/m6"
+      ],
+      [
+        "xi0/m9",
+        "xi0/m0"
+      ],
+      [
+        "xi3/xi4/m1",
+        "xi3/xi4/m0"
+      ],
+      [
+        "xi3/xi1/m1",
+        "xi3/xi1/m0"
+      ],
+      [
+        "xi3/xi0/m1",
+        "xi3/xi0/m0"
+      ],
+      [
+        "xi3/xi2/m1",
+        "xi3/xi2/m0"
+      ],
+      [
+        "xi3/xi6/m1",
+        "xi3/xi6/m0"
+      ],
+      [
+        "xi3/xi6_tg/m1",
+        "xi3/xi6_tg/m0"
+      ],
+      [
+        "xi3/xi7/m2",
+        "xi3/xi7/m3"
+      ],
+      [
+        "xi3/xi8/m2",
+        "xi3/xi8/m3"
+      ]
+    ],
+    "supply": [
+      "vdd",
+      "vdd!"
+    ]
+  }
+}

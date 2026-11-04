@@ -103,14 +103,16 @@ def test_llm_label_gate_is_name_independent():
     """The set of nets the LLM may draw as labels must not change when nets are bijectively renamed to n<k>.
     Today agent.validate_intent (agent.py:140-142) admits a net only if classify_port(name) is not None, so
     'vbn','x','tail' are admissible but their renamed copies 'n1','n2','n3' are not (E3_anon: 0/45 label sets)."""
-    from n2s.agent import validate_intent
+    # METHOD_V3 removes LLM label proposals; current label search uses
+    # the explicit structural g_free space, not legacy validate_intent.
+    from probe.m3.labels import label_space
     c = parse_netlist(OTA, "ota")
     sig = sorted(n for n in c.nets() if not (is_ground(n) or is_supply(n)))
     ren = {n: f"n{k + 1}" for k, n in enumerate(sig)}
     devs = [Device(d.name, d.kind, {r: ren.get(x, x) for r, x in d.pins.items()}, d.model, dict(d.params)) for d in c.devices]
     c2 = Circuit(name="ota_ren", devices=devs)
-    a1 = set(validate_intent({"label_nets": c.nets()}, c)["label_nets"])
-    a2 = set(validate_intent({"label_nets": c2.nets()}, c2)["label_nets"])
+    a1 = set(label_space(c, "g_free"))
+    a2 = set(label_space(c2, "g_free"))
     assert {ren[n] for n in a1} == a2, f"admissible before renaming {sorted(a1)}, after renaming {sorted(a2)}"
 
 

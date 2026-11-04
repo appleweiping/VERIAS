@@ -212,6 +212,7 @@ def tokens(net: str) -> list:
 
 def _classify_port_r3(net: str, c=None):
     """Token-boundary name classifier (I8 §4.13); see the module docstring."""
+    from .netlist import is_ground_r3 as is_ground
     n = net.lower()
     if is_ground(net) or is_supply(net):
         return "rail"

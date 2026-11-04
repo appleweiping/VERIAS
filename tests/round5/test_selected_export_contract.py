@@ -128,7 +128,7 @@ def test_runner_saves_final_schematic_without_replacing_candidate(tmp_path, refl
     pool = SimpleNamespace(cands=[cand])
     monkeypatch.setattr(n2s.search, "arrangement_context", lambda *a, **k: ctx)
     monkeypatch.setattr(search, "run_designer_method", lambda *a, **k: {
-        "_pool": pool, "_sch": final, "selected_idx": 3, "dir_mirrored": True, "dir_ok": True})
+        "_pool": pool, "_sch": final, "_normalized_sch": final, "_final_sch": final, "selected_idx": 3, "dir_mirrored": True, "dir_ok": True})
     (tmp_path / "manifest.json").write_text(json.dumps({"budget": {"target": 1}}))
     monkeypatch.setattr(runner, "FV4", tmp_path)
     result = runner.job("al_linear_equalizer", "rules", 100, str(tmp_path / "run"), str(FIXTURE))

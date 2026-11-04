@@ -1,0 +1,277 @@
+{
+ "id": "al_c_127fc646988a",
+ "n": 25,
+ "tier": "M",
+ "method": "rules+r5+r7",
+ "mix": "round4-designer",
+ "arm": "rules+r5+r7",
+ "seed_block": 0,
+ "n_stages": 3,
+ "J": 0,
+ "Jp": 0,
+ "G_nr": 0,
+ "X": 0,
+ "Lw": 0,
+ "B": 22,
+ "WL": 5170.0,
+ "area": 8289400,
+ "hard": 0,
+ "K": 0,
+ "S": 17.8594,
+ "verified": true,
+ "rung": 0,
+ "draw_hash": "d89a56f8acdc9be2",
+ "label_rollbacks": [],
+ "arr_source": "zsrc",
+ "arr_key": "b2bb1ab8849d4486",
+ "n_blocks": 3,
+ "stage": "arr",
+ "pl_hash": "884237ce253e1f14",
+ "labels": [],
+ "n_arr": 23,
+ "n_eval": 24,
+ "n_leafsets": 12,
+ "n_leafspecs": 14,
+ "det_sum": 12.64,
+ "det_max": 2.167,
+ "t_eval_sum": 5.14,
+ "n_computed_engine": 24,
+ "tie_fired": false,
+ "n_tied": 0,
+ "n_tie_set": null,
+ "dir_mirrored": false,
+ "dir_ok": true,
+ "n_refill_dup": 0,
+ "direction_normalization_report": {
+  "requested": false,
+  "applied": false,
+  "reason": "not_required"
+ },
+ "n_refill_short": 0,
+ "n_dup_eval": 0,
+ "pairs_hard_hash": "4f53cda18c2b",
+ "pairs_soft_hash": "4f53cda18c2b",
+ "n_soft_edits": 0,
+ "t_first_verified": 2.731,
+ "constructive_leaves": 0,
+ "body_tie_final": {
+  "applied": false,
+  "reason": "no_body_tied_device"
+ },
+ "unique_target": 24,
+ "n_unique": 24,
+ "budget_status": "target_reached",
+ "n_attempts": 57,
+ "selected_idx": 0,
+ "selected_source": "zsrc",
+ "wall": 29.838,
+ "DCO": {
+  "X": 0,
+  "Lw_sig": 0,
+  "pair_miss": 0,
+  "axis_excess": 0,
+  "side_miss": 0,
+  "rel_miss": 0,
+  "label_wired": 0,
+  "B": 22,
+  "aspect": 0.0,
+  "ref_miss": 0,
+  "face_miss": 0,
+  "flow_miss": 0,
+  "aspect_raw": 1.764,
+  "DCO": 1.1,
+  "details": {
+   "signal_labels": [],
+   "wired_label_nets": [],
+   "unmirrored_pairs": [],
+   "split_axes": [],
+   "side_violations": [],
+   "relation_violations": [],
+   "reference_violations": []
+  }
+ },
+ "intent_source": "rules",
+ "compile_report": {
+  "n_blocks": 3,
+  "unclaimed_stages": [],
+  "dropped_relations": [],
+  "arrangements": [
+   "intent_flat"
+  ],
+  "pair_adds": [],
+  "labels": [],
+  "direction_source": "zsrc"
+ },
+ "n_intent_unique": 1,
+ "block_report": [],
+ "cid": "al_c_127fc646988a",
+ "seed": 0,
+ "wall_job": 29.96,
+ "intent": {
+  "aspect_glyph": true,
+  "axis_groups": [],
+  "axis_per_pair": true,
+  "bias_nets": [],
+  "ends_free": false,
+  "flow_rtl": [],
+  "function": "",
+  "ground": [
+   "VSS"
+  ],
+  "groups": [
+   {
+    "devices": [
+     "M2",
+     "R8",
+     "R11",
+     "R9",
+     "R2",
+     "R17",
+     "R20",
+     "R13",
+     "R21",
+     "R16",
+     "M1",
+     "M3",
+     "R22"
+    ],
+    "id": "S1",
+    "name": "bias"
+   },
+   {
+    "devices": [
+     "R19",
+     "R14",
+     "R1",
+     "R12",
+     "R18",
+     "R3",
+     "R4",
+     "R7",
+     "R6",
+     "R15"
+    ],
+    "id": "S2",
+    "name": "bias"
+   },
+   {
+    "devices": [
+     "R10",
+     "R5"
+    ],
+    "id": "S3",
+    "name": "aux"
+   }
+  ],
+  "label_nets": [],
+  "pair_axis": "vertical",
+  "pairs": [],
+  "port_roles": {
+   "IBIAS1": "bias",
+   "IBIAS2": "bias",
+   "VDD": "supply",
+   "VREF": "bias",
+   "VSS": "ground"
+  },
+  "port_sides": {},
+  "quads": [],
+  "references": [
+   [
+    "M2",
+    [
+     "M1",
+     "M3"
+    ]
+   ]
+  ],
+  "relations": [],
+  "repairs": [],
+  "source": "rules",
+  "split_nets": [],
+  "stacks": [
+   [
+    "R8",
+    "M2"
+   ],
+   [
+    "R22",
+    "R8"
+   ],
+   [
+    "R1",
+    "R16"
+   ],
+   [
+    "R12",
+    "R1"
+   ],
+   [
+    "R18",
+    "R12"
+   ],
+   [
+    "R3",
+    "R18"
+   ],
+   [
+    "R4",
+    "R3"
+   ],
+   [
+    "R7",
+    "R4"
+   ],
+   [
+    "R6",
+    "R7"
+   ],
+   [
+    "R15",
+    "R6"
+   ],
+   [
+    "R19",
+    "R15"
+   ],
+   [
+    "R14",
+    "R19"
+   ],
+   [
+    "R11",
+    "R22"
+   ],
+   [
+    "R9",
+    "R11"
+   ],
+   [
+    "R2",
+    "R9"
+   ],
+   [
+    "R17",
+    "R2"
+   ],
+   [
+    "R20",
+    "R17"
+   ],
+   [
+    "R13",
+    "R20"
+   ],
+   [
+    "R21",
+    "R13"
+   ],
+   [
+    "R16",
+    "R21"
+   ]
+  ],
+  "supply": [
+   "VDD"
+  ]
+ }
+}

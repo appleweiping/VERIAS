@@ -1,0 +1,140 @@
+[
+  {
+    "stage": "export",
+    "argv": [
+      "python",
+      "scripts/r4_export_deliverables.py",
+      "--run",
+      "/workspace/n2s-cloud/continuation/nsx-freeze2-recovery-01/run",
+      "--arm-suffix",
+      "r7",
+      "--seed",
+      "0",
+      "--out",
+      "/workspace/n2s-cloud/continuation/nsx-freeze2-recovery-01/del",
+      "--inputs",
+      "/workspace/n2s-cloud/continuation/nsx-freeze2-recovery-01/inputs"
+    ],
+    "cwd": "/workspace/n2s-cloud/claude-freeze2-replay",
+    "source_commit": "c5f16e717589a442f25e8db7b54a2301d68be798",
+    "started_at": "2026-11-04T16:10:10.361500+00:00",
+    "finished_at": "2026-11-04T16:11:03.494905+00:00",
+    "returncode": 0,
+    "seconds": 53.13348445500014,
+    "log": "/workspace/n2s-cloud/continuation/nsx-freeze2-recovery-01/logs/export-reconstruction-01.log"
+  },
+  {
+    "stage": "ngspice",
+    "argv": [
+      "python",
+      "scripts/r6_ngspice_check.py",
+      "--deliverables",
+      "/workspace/n2s-cloud/continuation/nsx-freeze2-recovery-01/del",
+      "--inputs",
+      "/workspace/n2s-cloud/continuation/nsx-freeze2-recovery-01/inputs",
+      "--out",
+      "/workspace/n2s-cloud/continuation/nsx-freeze2-recovery-01/ng",
+      "--mutations",
+      "12"
+    ],
+    "cwd": "/workspace/n2s-cloud/claude-freeze2-replay",
+    "source_commit": "c5f16e717589a442f25e8db7b54a2301d68be798",
+    "started_at": "2026-11-04T16:11:03.496858+00:00",
+    "finished_at": "2026-11-04T16:18:12.175166+00:00",
+    "returncode": 0,
+    "seconds": 428.6785290649932,
+    "log": "/workspace/n2s-cloud/continuation/nsx-freeze2-recovery-01/logs/ngspice-reconstruction-01.log"
+  },
+  {
+    "stage": "df",
+    "argv": [
+      "python",
+      "scripts/r7_nsx/layout_fidelity.py",
+      "--drawings",
+      "/workspace/n2s-cloud/continuation/nsx-freeze2-recovery-01/del",
+      "--annotations",
+      "/workspace/n2s-cloud/continuation/nsx-freeze2-recovery-01/annotations",
+      "--inputs",
+      "/workspace/n2s-cloud/continuation/nsx-freeze2-recovery-01/inputs",
+      "--json",
+      "/workspace/n2s-cloud/continuation/nsx-freeze2-recovery-01/df.json",
+      "--md",
+      "/workspace/n2s-cloud/continuation/nsx-freeze2-recovery-01/df.md"
+    ],
+    "cwd": "/workspace/n2s-cloud/claude-freeze2-replay",
+    "source_commit": "c5f16e717589a442f25e8db7b54a2301d68be798",
+    "started_at": "2026-11-04T16:18:12.180272+00:00",
+    "finished_at": "2026-11-04T16:18:17.947896+00:00",
+    "returncode": 0,
+    "seconds": 5.767645193001954,
+    "log": "/workspace/n2s-cloud/continuation/nsx-freeze2-recovery-01/logs/df-reconstruction-01.log"
+  },
+  {
+    "stage": "craw",
+    "argv": [
+      "python",
+      "scripts/r7_nsx/check_craw.py",
+      "--ids",
+      "c_29dfb7d0bba3,c_34eaa182758b,c_7dba690867a7,c_81cfe0b783c2,c_9616dfc40c3f,c_00610ffab3d2,c_ab7f4b9d3279,c_d5e0a1a2fd7b,c_565fafa1660e,c_9f34f004390a,c_4b213e00dc59,c_2b370eb91e81,c_f4b6ac828ed2,c_6f285aa0d741,c_efc652fb7e18,c_0dcdb75da1f9,c_fb5c65b8acb1,c_5a7bcf72a7f4,c_43db90439dab,c_4c3103451e4c,c_a3b5438bd2bd,c_f18d1ea43f8d,c_6725bca6d771,c_caa4d5dcf3a3,c_5c3cd8621e6b,c_8b2fecdf01f6,c_d8917acf9e74,c_e7aa511ec263,c_50220e623076,c_0887685ece54,c_e45e3b18409b,c_cc7266493528,c_ff3a2db3774a,c_e35c26f8f9bb,c_e82e3544f13b,c_a9cc5633b1a8,c_537415bda8b3,c_ee1acdc509cf,c_13a7aed82288,c_47b09bab57b4,c_71ef790b63fc,c_114f3b8cf043,c_189014ba89af,c_e4ca3c9fffa6,c_a7e009382b16,c_e9cc79d8fa4a,c_0910553bbdcb,c_8ecc73923faa",
+      "--nsx",
+      "/workspace/n2s-cloud/continuation/nsx-freeze2-recovery-01",
+      "--drawings",
+      "/workspace/n2s-cloud/continuation/nsx-freeze2-recovery-01/del"
+    ],
+    "cwd": "/workspace/n2s-cloud/claude-freeze2-replay",
+    "source_commit": "c5f16e717589a442f25e8db7b54a2301d68be798",
+    "started_at": "2026-11-04T16:18:17.949181+00:00",
+    "finished_at": "2026-11-04T16:18:33.056695+00:00",
+    "returncode": 0,
+    "seconds": 15.1075473230012,
+    "log": "/workspace/n2s-cloud/continuation/nsx-freeze2-recovery-01/logs/craw-reconstruction-01.log"
+  },
+  {
+    "stage": "summary",
+    "argv": [
+      "python",
+      "scripts/r7_nsx/summarize.py",
+      "--ids",
+      "c_29dfb7d0bba3,c_34eaa182758b,c_7dba690867a7,c_81cfe0b783c2,c_9616dfc40c3f,c_00610ffab3d2,c_ab7f4b9d3279,c_d5e0a1a2fd7b,c_565fafa1660e,c_9f34f004390a,c_4b213e00dc59,c_2b370eb91e81,c_f4b6ac828ed2,c_6f285aa0d741,c_efc652fb7e18,c_0dcdb75da1f9,c_fb5c65b8acb1,c_5a7bcf72a7f4,c_43db90439dab,c_4c3103451e4c,c_a3b5438bd2bd,c_28ebba625211,c_f18d1ea43f8d,c_6725bca6d771,c_caa4d5dcf3a3,c_5c3cd8621e6b,c_8b2fecdf01f6,c_d8917acf9e74,c_e7aa511ec263,c_50220e623076,c_0887685ece54,c_e45e3b18409b,c_cc7266493528,c_ff3a2db3774a,c_e35c26f8f9bb,c_e82e3544f13b,c_a9cc5633b1a8,c_537415bda8b3,c_ee1acdc509cf,c_13a7aed82288,c_47b09bab57b4,c_71ef790b63fc,c_114f3b8cf043,c_189014ba89af,c_e4ca3c9fffa6,c_a7e009382b16,c_e9cc79d8fa4a,c_0910553bbdcb,c_8ecc73923faa",
+      "--nsx",
+      "/workspace/n2s-cloud/continuation/nsx-freeze2-recovery-01",
+      "--run",
+      "/workspace/n2s-cloud/continuation/nsx-freeze2-recovery-01/run",
+      "--deliverables",
+      "/workspace/n2s-cloud/continuation/nsx-freeze2-recovery-01/del",
+      "--ngspice",
+      "/workspace/n2s-cloud/continuation/nsx-freeze2-recovery-01/ng",
+      "--df",
+      "/workspace/n2s-cloud/continuation/nsx-freeze2-recovery-01/df.json",
+      "--md",
+      "/workspace/n2s-cloud/continuation/nsx-freeze2-recovery-01/SUMMARY.md"
+    ],
+    "cwd": "/workspace/n2s-cloud/claude-freeze2-replay",
+    "source_commit": "c5f16e717589a442f25e8db7b54a2301d68be798",
+    "started_at": "2026-11-04T16:18:33.058335+00:00",
+    "finished_at": "2026-11-04T16:18:33.387324+00:00",
+    "returncode": 0,
+    "seconds": 0.328998787997989,
+    "log": "/workspace/n2s-cloud/continuation/nsx-freeze2-recovery-01/logs/summary-reconstruction-01.log"
+  },
+  {
+    "stage": "statistics",
+    "argv": [
+      "python",
+      "scripts/r7_nsx/results_stats.py",
+      "--nsx",
+      "/workspace/n2s-cloud/continuation/nsx-freeze2-recovery-01",
+      "--sample",
+      "/workspace/n2s-cloud/continuation/nsx-freeze2-recovery-01/SAMPLE.json",
+      "--json",
+      "/workspace/n2s-cloud/continuation/nsx-freeze2-recovery-01/STATS.json"
+    ],
+    "cwd": "/workspace/n2s-cloud/claude-freeze2-replay",
+    "source_commit": "c5f16e717589a442f25e8db7b54a2301d68be798",
+    "started_at": "2026-11-04T16:18:33.387981+00:00",
+    "finished_at": "2026-11-04T16:18:33.471191+00:00",
+    "returncode": 0,
+    "seconds": 0.08322172099724412,
+    "log": "/workspace/n2s-cloud/continuation/nsx-freeze2-recovery-01/logs/statistics-reconstruction-01.log"
+  }
+]

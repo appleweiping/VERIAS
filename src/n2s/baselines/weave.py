@@ -21,6 +21,7 @@ Weave's own compare() (verify.js) on a netlist / .asc pair.
 from __future__ import annotations
 
 import json
+import os
 import re
 import subprocess
 import tempfile
@@ -57,7 +58,9 @@ MODEL_KINDS = ("nmos", "pmos", "npn", "pnp", "diode")     # SYMATTR Value is the
 
 @lru_cache(maxsize=1)
 def _symbols():
-    return json.loads((WEAVE_DIR / "symbols.json").read_text())
+    # A reader-only table override does not imply that the Weave CLI is installed.
+    path = Path(os.environ.get("N2S_WEAVE_SYMBOLS", str(WEAVE_DIR / "symbols.json")))
+    return json.loads(path.read_text())
 
 
 def _rot(p, code):

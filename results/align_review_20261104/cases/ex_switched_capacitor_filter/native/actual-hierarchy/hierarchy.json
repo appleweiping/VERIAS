@@ -1,0 +1,74 @@
+{
+  "root": "top",
+  "cells": [
+    {
+      "key": "top",
+      "path": [],
+      "source_cell": "switched_capacitor_filter",
+      "ports": [
+        "voutn",
+        "voutp",
+        "vinp",
+        "vinn",
+        "id",
+        "agnd",
+        "vss",
+        "vdd"
+      ],
+      "children": {
+        "xi0": "cell_aafa864f52b149aeb93e"
+      },
+      "native_stats": {
+        "devices": 23,
+        "stock": 16,
+        "pdk": 0,
+        "generated": 7,
+        "format_override": 16,
+        "bulk_labels": 0,
+        "generated_list": [
+          "n2s_nmos.sym",
+          "xi0"
+        ],
+        "pdk_used": null,
+        "missing_devices": [],
+        "unplaced": [],
+        "undrawn": []
+      }
+    },
+    {
+      "key": "cell_aafa864f52b149aeb93e",
+      "path": [
+        "xi0"
+      ],
+      "source_cell": "telescopic_ota",
+      "ports": [
+        "d1",
+        "vdd",
+        "vinn",
+        "vinp",
+        "vss",
+        "vbiasn",
+        "vbiasp1",
+        "vbiasp2",
+        "voutn",
+        "voutp"
+      ],
+      "children": {},
+      "native_stats": {
+        "devices": 10,
+        "stock": 10,
+        "pdk": 0,
+        "generated": 0,
+        "format_override": 10,
+        "bulk_labels": 10,
+        "generated_list": [],
+        "pdk_used": null,
+        "missing_devices": [],
+        "unplaced": [],
+        "undrawn": []
+      }
+    }
+  ],
+  "circuit_authority": "actual_saved_page_extraction",
+  "specialization": "one native cell per instance environment; no claimed parametric master reuse"
+}

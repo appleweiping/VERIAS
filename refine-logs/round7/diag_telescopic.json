@@ -1,0 +1,319 @@
+{
+ "cluster": "Telescopic OTAs (single-ended with a bias generator; fully differential with a bias source, bias ports, CMFB stripped). Family pairs: cdb_lfa_telescopic_ota_stacked_single_ended 0.54, cdb_lfa_telescopic_ota_fully_differential 0.71, cdb_lfa_telescopic_ota_fully_differential_sc_cmfb 0.72, a2019_telescopic_ota_visio 0.71. Related pairs that already score well: ex_telescopic_ota 0.85, ex_telescopic_ota_guard_ring 0.88, cdb_lfa_fully_differential_telescopic_ota 0.89, a2019_telescopic_ota_virtuoso 0.80.\n\nEvidence came from running read-only DF/crossing scripts on every r6c candidate (/tmp/claude-0/runs/r6c/*/cand_*.drawio). In three of the four family pairs, the run already produced the official arrangement: bias branch in a far-left column, diode at the bottom-left in the tail row, one top rail and one ground rail. Those candidates score DF 0.90-0.93 against the official drawing (visio cands 0/3: 0.93; sc_cmfb cands 3/19: 0.90; cdb FD cand 1: 0.85). They lost only because realize.add_port's port_outward rule pushes the three bias-gate pins (vbiasp1/vbiasp2/vbiasn) outside the right stack, where they wrap around it. That costs exactly 2 crossings (vbiasp2/vbiasp1 x net12/net012 and vbiasn x voutp, the same in all 6 such drawings) plus about 10 extra bends. The winning candidates place the bias column on top of or below the core, which breaks the intent relation 'bias left_of core'.\n\nThe stacked single-ended pair is a different problem: no candidate can produce the official arrangement. All 24 split the core into two axes (best candidate DF 0.62).\n\nIn ex_telescopic_ota and three testbench OTAs, a final flip move saved one bend (DCO -0.05) but turned a facing current mirror apart, costing 0.03-0.06 DF.",
+ "pairs": [
+  {
+   "id": "cdb_lfa_telescopic_ota_stacked_single_ended",
+   "df": 0.54,
+   "attainable": "Yes. Every drawn element is in our input (i5 and c1 are kept). A hand-built layout scored with scripts' DF code reaches 0.91 with these changes: the conventions below, m17 beside m16, and Vbiasp/Vbiasn split labels. R1+R2+R3 alone give about 0.68. No r6c candidate comes close: the best is 0.62 (cand 15 move:bswap), and all 24 have split core axes.",
+   "differences": [
+    {
+     "what": "The telescopic core is torn into two half-cores side by side, each with its own symmetry axis.",
+     "official": "One symmetric core with its axis at x=739. PMOS m1s/m1/m6s/m6 sit directly above m9/m9s/m0/m0s (column x~645), and m2s/m2/m7s/m7 above m8/m8s/m3/m3s (x~833). The m10..m11s stack is on the axis and the tail m4/m4s at the bottom.",
+     "ours": "NMOS half (intent group S1) on axis x=280: m9 at 140, m8 at 420, m10/m11 column at 260. PMOS half (S2) on its own axis x=840 (m1s 780, m2s 900). vout runs from m7 (900,590) to m8 (420,750) and vpgate from m6 to m9 across the drawing; crossings net06 x vpgate, vbiasn x vpgate, net012 x vbiasp. DCO split_axes [S1,S2] in all 24 candidates.",
+     "cause_in_code": "S1 (16 devices) + S2 (8 + c1) exceed K_MAX=16, so compile_intent cannot 'merge' the axis group into one leaf. The only arrangement that stacks S2 over S1 is intent_stack, and it breaks twice. (i) probe/m3/designer_search.py compile_intent, 'stack' branch (tier loop ~l.101-107): every block without a vertical relation gets tier 0. So the bias block S3, which has only 'left_of', lands in the TOP band next to S2 (cands 2/3: S3 at x=140-420, rows 110-1070; S1 starts at y=1230). The band packing in place.compose ('cur', ~l.621) then pushes S2 off its coaxial offset. (ii) Even alone in the band, coaxial_offset (place.compose ~l.587) is a pure shift. S2's leaf puts each pair in adjacent columns (axis on a half column), while S1's pairs straddle the m10/m11 column (axis on a column). Neither the axes nor the branch columns can coincide. No closer candidate exists: cand 15 (0.62) and intent_flat 4/5 (0.58) all have split axes.",
+     "severity": "large"
+    },
+    {
+     "what": "The bias generator is on the right instead of the left.",
+     "official": "Bias in the left half: current source at x=47, PMOS diode stack m14s..m13 in a column at x=177 with m12/m12s under it, m16/m15 at x~350 and m17 at x=477, NMOS mirror bank at the bottom-left. Core in the right half; the d1 node is on the left.",
+     "ours": "Core on the left (x=100-460). S3 on the right: m14s..m13 at x=1220, i5 at 1400, m16s/m16/m15 at 1540, m12 at 1260, m5 at 1380. d1 pin at (1560,365), right.",
+     "cause_in_code": "The intent relation S3 left_of S1 exists (intent.rule_intent), but the selected proxy1 (DCO 15.5) violates it (rel_miss, cost 2). The candidates that honour it lose on other terms. intent_flat cands 4/5 (DCO 20.65/18.80) have split axes, and vinp is drawn right because port_outward judges against the drawing centre, which the bias block shifts. intent_stack cands 2/3 put S3 in the top band (bug above).",
+     "severity": "large"
+    },
+    {
+     "what": "Split transistors are torn apart (m12/m12s, m15/m15s), so the NMOS mirror bank is not one row.",
+     "official": "Every Mx/Mxs pair is adjacent in one column (dy 57-76 px). m5, m12, m15, m4 sit in one row (y~719) over m5s, m12s, m15s, m4s (y~789), with one straight d1 gate bus.",
+     "ours": "m12 at y=750 vs m12s at y=1550 (5 rows apart); m15 at y=430 vs m15s at y=1550 (7 rows apart). netm12s crosses d1; netm15s is a long vertical wire.",
+     "cause_in_code": "Leaf model, probe/m3/place.py _build. W_STACK (~l.170) aligns the column of a single top/bottom pair, but nothing keeps their rows adjacent. W_GND (6/row) pulls the lower device to the ground row, while the upper one stays by its drain net (vbiasp / net9); the W_VSPAN terms of the two nets cancel, so the gap costs nothing. The other 18 split stacks of this circuit happen to be adjacent.",
+     "severity": "medium"
+    },
+    {
+     "what": "The vinn pin is on the wrong side and its wire wraps around m3.",
+     "official": "vinn enters m3/m3s from the right (stub end x=911); vinp from the left.",
+     "ours": "vinn pin at (430,1005), left of m3/m3s, whose gates face right (x~460). The wire goes around m3 and crosses net014.",
+     "cause_in_code": "src/n2s/realize.py add_port, port_outward block (~l.637). Outward is judged against dev_cx, the centre of all device centres (l.592). The bias block on the right moves dev_cx to x~800, m3's gates are left of it, so the pin goes left. The input pair's own axis (x=280) would put it right. 21 of 24 candidates carry a side miss.",
+     "severity": "medium"
+    },
+    {
+     "what": "vbiasp/vbiasn are drawn as long wires instead of name labels.",
+     "official": "Split by name: 'Vbiasp' at the bias stack and at the m6/m7 cascode bar; 'Vbiasn' at m17's drain and at the m9/m8 bar.",
+     "ours": "Everything wired; label_f1 = 0.",
+     "cause_in_code": "No convention for bias-distribution nets. Split nets exist only for logic blocks (C38, intent._logic_block_conventions).",
+     "severity": "small"
+    },
+    {
+     "what": "m17s/m17, a mirror copy of m16, is drawn on the core axis.",
+     "official": "Beside m16 at the top of the bias area, facing it (local axis x=413).",
+     "ours": "At x=300 on top of the m10..m11s column inside the core.",
+     "cause_in_code": "The I6 stage S1 (hierarchy.build_hierarchy / refine_blocks) contains m17s/m17, and no rule puts a mirror copy with its reference. It also blocks the axis column, so S2 cannot share the bias PMOS rows (see R2 stage 2).",
+     "severity": "small"
+    }
+   ]
+  },
+  {
+   "id": "cdb_lfa_telescopic_ota_fully_differential",
+   "df": 0.71,
+   "attainable": "Partly. The official is the generic telescopic figure (the same image as ex_telescopic_ota). It wires m4's gate to the diode m5 as a mirror, but in this netlist m4's gate is the port vbiasnd, so the m5/m4 facing mirror and its gate line cannot be drawn (pair_recall stays at 0.8). Everything else is attainable: cand 1 (intent_flat) already has the official arrangement, DF 0.85, and about 0.89 once its voutn pin is on the outer side.",
+   "differences": [
+    {
+     "what": "The bias branch (i5 + diode m5) is drawn as a separate column above the core, with its own vdd! and ground glyphs.",
+     "official": "i5 ('Id') in a far-left column hanging from the single top rail (x=124). Diode m5 at the bottom-left (171,835) in the row of the tail m4 (508,835). One top rail, one ground rail.",
+     "ours": "i5 (280,110) and m5 (260,270) stacked on the axis above the core (m1/m2 at y=430), with a second vdd! glyph and a second ground glyph.",
+     "cause_in_code": "The selected proxy0 (DCO 2.81 = rel_miss 2 + 13 bends) breaks intent relation S2 left_of S1. Bias-left cand 1 (DF 0.85) loses with DCO 4.45. Its vbiasp1/vbiasp2/vbiasn pins are sent outward right of m2/m7/m8 and wrap around them: exactly 2 crossings (vbiasp1 x net012, vbiasn x voutp), B 29 instead of ~13. Its voutn pin is placed inside the core (side miss). Cause: realize.add_port port_outward uses dev_cx (l.592), which the bias column shifts left of the core axis. The bias pins are shared gate bars of mirror pairs and belong between the two gates, where every bias-top candidate puts them.",
+     "severity": "large"
+    },
+    {
+     "what": "The body ties of the PMOS cascodes are drawn as wire loops.",
+     "official": "3-terminal symbols, no bulk drawn.",
+     "ours": "m6/m7 (bulk on their own source, net06/net012) are drawn with bulk wire loops.",
+     "cause_in_code": "The body-tied glyph is off in the r5 arm: realize.choose_symbol body_source, flag 'bodysource' in scripts/r4_run_designer.py, still pending.",
+     "severity": "medium"
+    },
+    {
+     "what": "m5 and m4 are not a facing mirror row.",
+     "official": "m5 gate right, m4 gate left, on one gate line.",
+     "ours": "m5 above the core; m4 gate on vbiasnd.",
+     "cause_in_code": "Not attainable: in this netlist the drawing differs from the netlist (m4 gate = vbiasnd).",
+     "severity": "small"
+    }
+   ]
+  },
+  {
+   "id": "cdb_lfa_telescopic_ota_fully_differential_sc_cmfb",
+   "df": 0.72,
+   "attainable": "Partly, for the same reason as above (generic figure; m4 gate = vbiasnd). Cands 3 (part0) and 19 (common3) are exactly the official arrangement, DF 0.90: i5 at (120,110) top-left, m5 at (100,750) next to the tail m4 (420,750), core on the right.",
+   "differences": [
+    {
+     "what": "The bias branch is drawn below the core as a separate island.",
+     "official": "Far-left column from the top rail; diode at the bottom-left in the tail row; one top rail, one ground rail.",
+     "ours": "i5 (280,910) and m5 (260,1070) in a bottom band under the tail m4, with their own vdd! and ground glyphs.",
+     "cause_in_code": "The selected zsrc (DCO 2.81, rel_miss) beats cands 3/19 (DCO 3.45/3.40). Their only defects are the outward bias pins: crossings vbiasp2 x net012 and vbiasn x voutp. The vbiasp2 wire runs up to y=20, right to x=670 and back down around m2. Cause: realize.add_port port_outward, judged against the drawing centre.",
+     "severity": "large"
+    },
+    {
+     "what": "Two dangling port pins, vdd and vss, at the top-left.",
+     "official": "Not drawn (generic figure).",
+     "ours": "Two unconnected port pins.",
+     "cause_in_code": "Netlist quirk: the subckt ports vdd/vss are unused (the devices use vdd!/0). Drawing them is electrically right; not attainable.",
+     "severity": "small"
+    },
+    {
+     "what": "m6/m7 body-tie loops.",
+     "official": "3-terminal symbols.",
+     "ours": "Bulk loops at net06/net012.",
+     "cause_in_code": "Body-tied glyph off (bodysource pending).",
+     "severity": "medium"
+    }
+   ]
+  },
+  {
+   "id": "a2019_telescopic_ota_visio",
+   "df": 0.71,
+   "attainable": "Yes; the netlist matches the drawing exactly. Cands 0 (zsrc) and 3 (proxy1) are the official arrangement, DF 0.93.",
+   "differences": [
+    {
+     "what": "The bias reference (i3 + diode m4) is drawn above the core, and the m4-to-m3 mirror gate wire runs around the whole drawing.",
+     "official": "i3 in a far-left column from the top rail (x=33.5). m4 at the bottom-left (57,413.5), gate right, facing the tail m3 (225.8,413.5) on one straight gate line. One top rail, one ground rail.",
+     "ours": "i3 (290,110) and m4 (270,270) on the axis above the core, with a second vdd! and ground glyph. net1 leaves m4's gate, runs to the left edge of the drawing and down to m3's gate at the bottom (y=1070).",
+     "cause_in_code": "The selected common0 (DCO 2.77) breaks intent relation S1 left_of S2 (cost 2). Cands 0/3 (DCO 3.25) lose only by X=2 and B=25: crossings net12 x vbiasp2 and voutp x vbiasn, from the bias pins that realize.add_port port_outward pushes outside m8/m6/m2.",
+     "severity": "large"
+    },
+    {
+     "what": "m7/m6 body-tie loops.",
+     "official": "3-terminal symbols.",
+     "ours": "Bulk loops at net13/net12.",
+     "cause_in_code": "Body-tied glyph off (bodysource pending).",
+     "severity": "medium"
+    },
+    {
+     "what": "The same netlist is drawn differently in the two a2019 pairs.",
+     "official": "-",
+     "ours": "Virtuoso pair: bias left (zsrc). Visio pair: bias top (common0).",
+     "cause_in_code": "The arrangement random streams are seeded by the circuit id (probe/m3/hierarchy.py _rng: sha256(ctx.cid|seed|tag)), so the file name changes the candidate pool. R1 makes both pick the bias-left drawing. Re-seeding by a name-free netlist hash is not proposed now: it would perturb all 55 pairs.",
+     "severity": "small"
+    }
+   ]
+  },
+  {
+   "id": "ex_telescopic_ota",
+   "df": 0.85,
+   "attainable": "Mostly. The official Id current source is not a netlist device (id is a port).",
+   "differences": [
+    {
+     "what": "The M1-M2 tail mirror is not drawn facing.",
+     "official": "m1 gate right, m2 gate left, on one straight gate line (y=835).",
+     "ours": "m1's gate is turned left toward the id pin (x=100); m2's gate is left.",
+     "cause_in_code": "The last 'move:flip' of m1 (cand 6, parent cand 2) saved one bend (DCO 0.65 vs 0.70) and undid the orientation set by place._face_mirrors (orient applies state.flips last). DF dropped 0.88 to 0.85 and pair_recall 1.0 to 0.8. The same last-flip pattern costs tb_5t_ota 0.80 to 0.74 (m5), tb_cascode_ota 0.70 to 0.66 (m10), tb_lv_cas_ota 0.82 to 0.78 (m8).",
+     "severity": "medium"
+    },
+    {
+     "what": "The bias diode m1 is tucked under the core's left column.",
+     "official": "m1 at x=171 in its own column, left of m3 (x=340).",
+     "ours": "m1 at x=100, in the same column as m3 and m9.",
+     "cause_in_code": "intent_flat cand 1 has it (DF 0.92) but loses (DCO 3.25: wrapped bias pins). With R1 it scores about 1.2, still behind 0.70. A tie-level preference; not chased.",
+     "severity": "small"
+    }
+   ]
+  },
+  {
+   "id": "a2019_telescopic_ota_virtuoso",
+   "df": 0.8,
+   "attainable": "Partly. The Virtuoso screenshot also joins every pin by name to a pin legend (label_f1 = 0). One netlist cannot match both a2019 drawings' label conventions. The arrangement already matches (bias left, facing tail mirror).",
+   "differences": [
+    {
+     "what": "The bias pins are wrapped around the right stack.",
+     "official": "Labelled Vbiasp2/Vbiasp1/Vbiasn gate wires between the two stacks (interior), plus the pin legend.",
+     "ours": "Pins at x~1130, right of m8/m6/m2, with wires looping around them: vbiasp2 x net12 and vbiasn x voutp, X=2.",
+     "cause_in_code": "realize.add_port port_outward judged against the drawing centre (the bias column shifts it). DF unchanged by a fix, but the visual improves.",
+     "severity": "small"
+    }
+   ]
+  },
+  {
+   "id": "ex_telescopic_ota_guard_ring",
+   "df": 0.88,
+   "attainable": "Yes. The bias-gate pins are already interior in the selected candidate (part0), so R1 does not change it. Its intent_flat cand 1 (DF 0.92) drops from DCO 3.15 to about 1.2 but still loses to 0.60. Bulk '0' labels at m3-m6 come from the netlist (bulk 0, source vss) and are not attainable.",
+   "differences": []
+  },
+  {
+   "id": "cdb_lfa_fully_differential_telescopic_ota",
+   "df": 0.89,
+   "attainable": "Partly. The official Visio figure draws an Id source and an m5-m4 mirror; this netlist has a D1 port, m4 gate on vbiasnd, and extra c2/c3. The vbias nets are internal (no ports), so the selected bias-left candidate is unaffected by R1; voutn/voutp are already on the outer side of both references. Expected to stay unchanged.",
+   "differences": []
+  }
+ ],
+ "rules": [
+  {
+   "name": "R1 port side by own symmetric half; gate-bar pins between the gates",
+   "statement": "In a differential structure, a port leaves its net on the OUTER side of the half it belongs to. Outer is judged against that structure's own symmetry axis, not the centre of the whole drawing (a bias block beside the core moves the centre). A port whose net is exactly the two facing gates of a mirror pair (a bias gate bar) stays on the bar between the two gates; the official drawings write the bias name centred above the bar.",
+   "recognizer": "Only the netlist plus the PairSet or intent pairs and the placed gate sides. (a) Bar: the port net has exactly two terminals; both are gate pins of the two devices of one mirror pair, in one row, facing each other (left gate escapes R, right gate escapes L). (b) Half: the net's terminals lie on devices that have mirror partners. axis = mean of the partners' midpoints. If every terminal is at least one grid cell on one side of the axis, that side is outward. Otherwise (tail on the axis, or no paired device) keep today's dev_cx rule.",
+   "pairs_helped": [
+    "a2019_telescopic_ota_visio",
+    "cdb_lfa_telescopic_ota_fully_differential_sc_cmfb",
+    "cdb_lfa_telescopic_ota_fully_differential",
+    "cdb_lfa_telescopic_ota_stacked_single_ended",
+    "a2019_telescopic_ota_virtuoso"
+   ],
+   "pairs_at_risk": [
+    "cdb_lfa_five_transistor_ota",
+    "cdb_lfa_five_transistor_ota_v2",
+    "cdb_lfa_five_transistor_ota_stacked_single_ended",
+    "cdb_lfa_current_mirror_ota",
+    "cdb_lfa_cascode_current_mirror_ota",
+    "cdb_tb_single_ended_ota_testbench_2s_ota",
+    "cdb_tb_single_ended_ota_testbench_5t_ota",
+    "cdb_tb_single_ended_ota_testbench_cascode_ota",
+    "cdb_tb_single_ended_ota_testbench_cm_ota",
+    "cdb_tb_single_ended_ota_testbench_lv_cas_ota",
+    "cdb_lfa_comparator_not_clocked",
+    "cdb_lfa_comparator_clocked",
+    "cdb_lfa_comparator_clocked_alt",
+    "ex_high_speed_comparator",
+    "ex_high_speed_comparator_charge_flow",
+    "cdb_rf_lna",
+    "cdb_wl_variable_gain_amplifier",
+    "cdb_wl_variable_gain_amplifier_4_level",
+    "cdb_wl_linear_equalizer_2_switches",
+    "cdb_wl_linear_equalizer_4_switches",
+    "ex_telescopic_ota",
+    "ex_telescopic_ota_guard_ring"
+   ],
+   "implementation": "(1) probe/m3/place.py orient() (~l.684): it already builds `groups` from state.pairs. Also publish pl.mirror_partner = {a: b, b: a} for the placed pairs. Template placements (state.fixed: SC, logic, cell) get none, so their behaviour is unchanged. (2) src/n2s/realize.py add_port, port_outward block (~l.637-643). Map terminals to devices via t.owner = ('pin', 'dev_<name>', srole) and sch.insts[...].pin_map for the role. (a) If the net is a facing gate bar of partners, skip the outward override. The default anchor (the right device's gate escaping L, side L, with the port_bar corridor) gives the interior pin seen in every bias-top candidate, e.g. vbiasp2 at (350,85). (b) Otherwise ref = mean((cx(a)+cx(partner[a]))/2) over the paired devices of the net, with cx = (inst.x + inst.sym.w/2)/G as for dev_cx. Use ref in place of dev_cx in both tests when all terminals are on one side of it; else keep dev_cx. Put it behind a flag (e.g. cfg.port_axis, rep['port_axis']) for the gate.",
+   "expected_effect": "Bias-left candidates: X 2 to 0. The removed crossings are exactly vbiasp2/vbiasp1 x net12/net012 and vbiasn x voutp in all six such drawings. Also about 10 fewer bends and no voutn/vinn side miss, so the intent relation term (2.0) decides in their favour. Expected DF: a2019_visio 0.71 to ~0.93 (cands 0/3); sc_cmfb 0.72 to ~0.90 (cands 3/19); cdb FD 0.71 to ~0.89 (cand 1, port_side 0.75 to 1.0). stacked SE: vinn goes right, port_side 0.5 to 0.75 (~+0.04 if the arrangement stays), one crossing fewer (net014 x vinn). virtuoso: same DF, no wrap-around wires. Unchanged selections in ex_telescopic_ota, the guard ring and cdb_lfa_fully_differential (their pins are already interior and their outputs already outer).",
+   "confidence": "high"
+  },
+  {
+   "name": "R2 stacked halves of one core share branch columns; relation-free blocks stay beside",
+   "statement": "When a differential core is split into blocks that share one symmetry axis (an intent axis group with an above/below relation), the upper block is drawn directly on top of the lower one. Each branch (the series chain from the supply to the tail) is one column: the upper block's paired devices sit in the columns of the host devices they are in series with. Blocks that have only left/right relations, such as bias generators, stay beside the core in the main band; they never join a band.",
+   "recognizer": "intent.axis_groups and the above/below and left_of/right_of relations from rule_intent. Series partners from the flow analysis (ctx.infos): the band device's lower net equals the host device's upper net (m6.lower = m9.upper = vpgate; m7/m8 on vout). Blocks absent from every vertical relation.",
+   "pairs_helped": [
+    "cdb_lfa_telescopic_ota_stacked_single_ended",
+    "cdb_lfa_cascode_current_mirror_ota",
+    "cdb_lfa_current_mirror_ota"
+   ],
+   "pairs_at_risk": [
+    "cdb_lfa_cascode_current_mirror_ota",
+    "cdb_lfa_current_mirror_ota",
+    "cdb_lfa_comparator_not_clocked",
+    "cdb_wl_variable_gain_amplifier_4_level",
+    "ex_double_tail_sense_amplifier",
+    "cdb_wl_double_tail_sense_amplifier",
+    "cdb_lfa_comparator_clocked",
+    "cdb_lfa_comparator_clocked_alt",
+    "ex_high_speed_comparator",
+    "ex_high_speed_comparator_charge_flow"
+   ],
+   "implementation": "(a) Bug fix in probe/m3/designer_search.py compile_intent, 'stack' branch (~l.101-109). Let in_vt = {x for e in vt for x in e}. Run the tier loop only over blocks in in_vt. main_t = tier of the largest block in in_vt. Every other block keeps tier.get(b, main_t) == main_t (the default the code already intends), so it stays in `main` and is ordered by hz: S3 left of S1. Affects only the intent_stack proposal of the 4 pairs whose intent has vertical relations plus a relation-free block (cascode CM OTA, current-mirror OTA, comparator not clocked, VGA-4, stacked SE). (b) probe/m3/place.py compose, band loop (~l.606-640). For a coaxial band block whose pairs have series partners among the host's pairs, replace the uniform offset (coaxial_offset + round) by a column map. Paired band device goes to its partner's column (m6/m1/m6s/m1s to col(m9); m7/m2/m7s/m2s to col(m8)). Unpaired band devices (c1) shift by the same per-side stretch (c - ax_b +/- delta/2 + ax_h, rounded outward). Fall back to the shift if the stretch is negative or a cell collides; update geom[b] and 'cur'. Optional stage 2 (separate flag): put such a band at its flow-level rows (the leaf's global rows) when all its cells are free in those columns, giving one vdd rail with the bias PMOS. Today m17s/m17 occupy the axis column there, so this needs the mirror copy m17 grouped with its reference m16.",
+   "expected_effect": "stacked SE intent_stack candidate: axis_excess 1 to 0 and rel_miss 1 to 0 (DCO -4 against the selected 15.5, before crossings). A hand-built layout with R1+R2+R3 scores DF 0.68: tau_x 0.30 to 0.89, ari_col 0.50 to 0.60, port_side 1.0. Without the column map (b) it is 0.65; with stage-2 rows 0.73; with m17 beside m16 plus split labels 0.91. In other pairs only the intent_stack proposal (a) changes, or band compositions whose band pairs are in series with the host pairs (b); gate-coupled stages such as the DTSA latch do not qualify.",
+   "confidence": "medium"
+  },
+  {
+   "name": "R3 a split transistor is one stack",
+   "statement": "Two MOS of one kind in series through a node nothing else touches, with the same gate net, are one transistor split in two (ALIGN's Mx/Mxs; chains of more are possible). They are drawn as one vertical stack: same column, adjacent rows, same gate side. The stack then sits where the lower device's rail puts it, e.g. the NMOS mirror bank on the bottom row with one straight gate bus.",
+   "recognizer": "Netlist only: a net with exactly two non-bulk terminals, the drain of one MOS and the source of another, same kind, same gate net. Chains by transitivity (m10-m10s-m11-m11s, m14s-m14-m13s-m13).",
+   "pairs_helped": [
+    "cdb_lfa_telescopic_ota_stacked_single_ended",
+    "cdb_wl_variable_gain_amplifier",
+    "cdb_wl_adder"
+   ],
+   "pairs_at_risk": [
+    "cdb_lfa_current_mirror_ota",
+    "cdb_lfa_five_transistor_ota_stacked_single_ended",
+    "cdb_wl_linear_equalizer_2_switches",
+    "cdb_wl_linear_equalizer_4_switches",
+    "cdb_wl_single_to_differential_converter",
+    "cdb_wl_transimpedance_amplifier",
+    "cdb_wl_variable_gain_amplifier_4_level",
+    "cdb_wl_adder"
+   ],
+   "implementation": "probe/m3/place.py. Compute split stacks once (terminal counts per net from ctx.c). leaf_spec adds a LeafSpec field splits=((upper, lower), ...) for pairs inside the leaf; being a field, it changes the cache key. _build, next to W_STACK (~l.170): dr = |r_lower - r_upper - 1| and dx = |x_upper - x_lower|, each weighted W_SYM (40). Soft terms keep the feasibility lemma and witness hint valid. device_moves (~l.775): a 'flip' of a split device flips its whole stack (or skip it) so the shared gate wire stays straight. The adder's MN0/MN1 got different gate sides through a flip chain (dx=40). Flag e.g. cfg.split_stack.",
+   "expected_effect": "stacked SE: m12 next to m12s and m15 next to m15s in the bottom rows with m5/m4, giving one d1 bus. The netm12s x d1 crossing goes away. Hand-built layout: DF 0.65 without R3 vs 0.68 with it (tau_y 0.76 to 0.83, ari_row 0.49 to 0.63). VGA: MN12/MN13 are drawn side by side today; the official draws them as a vertical stack on the switched cell's axis. Every other split stack in the 55 pairs is already adjacent in ours, so the term is 0 there (only a solver-path risk).",
+   "confidence": "medium"
+  },
+  {
+   "name": "R4 a facing current mirror is not undone by a flip move",
+   "statement": "A current mirror drawn in one row (diode reference plus copy sharing gate and source) faces across one straight gate line. The search's device-level flip may not turn either gate away to save a bend, just as it may not flip a symmetric pair.",
+   "recognizer": "The existing recognizer of place._face_mirrors: two MOS of one kind sharing gate and source nets, one diode-connected, in one row, not in a symmetric pair.",
+   "pairs_helped": [
+    "ex_telescopic_ota",
+    "cdb_tb_single_ended_ota_testbench_5t_ota",
+    "cdb_tb_single_ended_ota_testbench_cascode_ota",
+    "cdb_tb_single_ended_ota_testbench_lv_cas_ota"
+   ],
+   "pairs_at_risk": [
+    "cdb_tb_single_ended_ota_testbench_cm_ota",
+    "cdb_tb_single_ended_ota_testbench_2s_ota",
+    "cdb_lfa_five_transistor_ota",
+    "cdb_lfa_five_transistor_ota_v2",
+    "cdb_lfa_five_transistor_ota_stacked_single_ended",
+    "cdb_lfa_current_mirror_ota",
+    "cdb_lfa_cascode_current_mirror_ota",
+    "cdb_lfa_comparator_not_clocked",
+    "cdb_wl_variable_gain_amplifier",
+    "cdb_wl_linear_equalizer_2_switches",
+    "cdb_rf_mixer"
+   ],
+   "implementation": "probe/m3/place.py. _face_mirrors (~l.702) returns its `done` set. orient() (~l.696) stores pl.faced = done. device_moves (~l.775) skips ('flip', d) when d in getattr(pl, 'faced', ()), as for paired devices. No objective change. The refill queue simply loses moves that only broke the convention. Flag e.g. cfg.face_lock.",
+   "expected_effect": "Removes four measured last-flip regressions, each of which saved only one bend (DCO -0.05). ex_telescopic_ota 0.85 to 0.88 (cand 2 instead of 6). tb_5t_ota 0.74 to 0.80. tb_cascode_ota 0.66 to 0.70. tb_lv_cas_ota 0.78 to 0.82. pair_recall returns to 1.0 in each; tb_cm_ota is unchanged at 0.70. Other pairs: later refill candidates change.",
+   "confidence": "high"
+  },
+  {
+   "name": "R5 cascode bias from a bias block joined by name (optional)",
+   "statement": "A bias voltage produced by a diode-connected device in a bias block, and used only as the gate bar of mirror pairs that are cascodes in another block, is drawn as two named pieces. One piece is wired inside the bias block, the other is the bar in the core, with one name label each (official stacked SE 'Vbiasp', cascode CM OTA 'vbiasp'/'vbiasn', mixer 'pbias'). Tail-current mirror lines stay wired.",
+   "recognizer": "The net is the drain=gate node of a MOS in a bias-role intent group. Its other gate terminals cover both devices of at least one intent pair in another group. Those pair devices are cascodes: following their split stack down (same gate), the next device has a different gate. This excludes the equalizers' vmirror and the 5T/telescopic tail mirrors, which the official drawings wire.",
+   "pairs_helped": [
+    "cdb_lfa_telescopic_ota_stacked_single_ended",
+    "cdb_lfa_cascode_current_mirror_ota"
+   ],
+   "pairs_at_risk": [
+    "cdb_wl_linear_equalizer_2_switches",
+    "cdb_wl_linear_equalizer_4_switches",
+    "cdb_rf_mixer",
+    "cdb_lfa_current_mirror_ota"
+   ],
+   "implementation": "src/n2s/intent.py rule_intent (r5): append these nets to it.split_nets; designer_objective already prices split nets (two names expected). realize's split-net code (~l.754-791, Placement.split_nets) labels every far-block pin. Extend it so the far piece is wired and named once, like the near piece, and let probe/m3/place.placement set pl.split_nets = {net: devices of the generator's block} for engine placements.",
+   "expected_effect": "stacked SE label_f1 0 to 0.67 (vbiasp; vbiasn needs m17 regrouped), about +0.10 DF. Cascode CM OTA label_f1 above 0. Without the cascode test it would wrongly label the equalizers' vmirror: label_f1 would go from undefined to 0, about -0.08 DF each.",
+   "confidence": "low"
+  }
+ ]
+}

@@ -1,0 +1,26 @@
+
+Cell top (0) disconnected node: ctl[15]_ctl[14]_ctl[13]_ctl[12]_ctl[11]_ctl[10]_ctl[9]_ctl[8]_ctl[7]_ctl[6]_ctl[5]_ctl[4]_ctl[3]_ctl[2]_ctl[1]_ctl[0]
+Cell extracted (1) disconnected node: ctl_15__ctl_14__ctl_13__ctl_12__ctl_11__ctl_10__ctl_9__ctl_8__ctl_7__ctl_6__ctl_5__ctl_4__ctl_3__ctl_2__ctl_1__ctl_0_
+Subcircuit summary:
+Circuit 1: top                             |Circuit 2: extracted                       
+-------------------------------------------|-------------------------------------------
+sky130_fd_pr__nfet_01v8 (16)               |sky130_fd_pr__nfet_01v8 (16)               
+sky130_fd_pr__res_high_po_1p41 (16)        |sky130_fd_pr__res_high_po_1p41 (16)        
+Number of devices: 32                      |Number of devices: 32                      
+Number of nets: 34                         |Number of nets: 34                         
+---------------------------------------------------------------------------------------
+Netlists match uniquely.
+
+Subcircuit pins:
+Circuit 1: top                             |Circuit 2: extracted                       
+-------------------------------------------|-------------------------------------------
+top                                        |top                                        
+vss                                        |vss                                        
+bot                                        |bot                                        
+(no matching pin)                          |ctl_15__ctl_14__ctl_13__ctl_12__ctl_11__ct 
+ctl[15]_ctl[14]_ctl[13]_ctl[12]_ctl[11]_ct |(no matching pin)                          
+---------------------------------------------------------------------------------------
+Cell pin lists for top and extracted altered to match.
+Device classes top and extracted are equivalent.
+
+Final result: Top level cell failed pin matching.

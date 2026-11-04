@@ -1,0 +1,158 @@
+{
+ "id": "al_cdb_lfa_non_overlapping_clock_generator",
+ "n": 10,
+ "tier": "S",
+ "method": "rules+r5",
+ "mix": "round4-designer",
+ "arm": "rules+r5",
+ "seed_block": 0,
+ "n_stages": 1,
+ "J": 20,
+ "Jp": 20,
+ "G_nr": 0,
+ "X": 0,
+ "Lw": 20,
+ "B": 14,
+ "WL": 6600.0,
+ "area": 1222000,
+ "hard": 0,
+ "K": 20,
+ "S": 30.622000000000103,
+ "verified": true,
+ "rung": 2,
+ "draw_hash": "00d653966c31d21a",
+ "label_rollbacks": [],
+ "arr_source": "proxy0",
+ "arr_key": "174851fd9f494c25",
+ "n_blocks": 1,
+ "stage": "move",
+ "pl_hash": "db89a76d2f82244b",
+ "labels": [],
+ "n_arr": 3,
+ "n_eval": 24,
+ "n_leafsets": 2,
+ "n_leafspecs": 2,
+ "det_sum": 2.95,
+ "det_max": 1.48,
+ "t_eval_sum": 392.62,
+ "n_computed_engine": 25,
+ "tie_fired": false,
+ "n_tied": 0,
+ "n_tie_set": null,
+ "dir_mirrored": false,
+ "dir_ok": true,
+ "n_refill_dup": 0,
+ "direction_normalization_report": {
+  "requested": false,
+  "applied": false,
+  "reason": "directional_glyphs"
+ },
+ "n_refill_short": 0,
+ "n_dup_eval": 0,
+ "pairs_hard_hash": "4f53cda18c2b",
+ "pairs_soft_hash": "4f53cda18c2b",
+ "n_soft_edits": 0,
+ "t_first_verified": 16.756,
+ "constructive_leaves": 0,
+ "unique_target": 24,
+ "n_unique": 24,
+ "budget_status": "target_reached",
+ "n_attempts": 62,
+ "selected_idx": 8,
+ "selected_source": "move:swap",
+ "wall": 410.519,
+ "DCO": {
+  "X": 0,
+  "Lw_sig": 23,
+  "pair_miss": 0,
+  "axis_excess": 0,
+  "side_miss": 0,
+  "rel_miss": 0,
+  "label_wired": 0,
+  "B": 14,
+  "aspect": 193.5,
+  "aspect_raw": 196.0,
+  "DCO": 217.2,
+  "details": {
+   "signal_labels": [
+    "a",
+    "b",
+    "c",
+    "d",
+    "net010",
+    "net011",
+    "net012",
+    "net06",
+    "net09"
+   ],
+   "wired_label_nets": [],
+   "unmirrored_pairs": [],
+   "split_axes": [],
+   "side_violations": [],
+   "relation_violations": []
+  }
+ },
+ "intent_source": "rules",
+ "compile_report": {
+  "n_blocks": 1,
+  "unclaimed_stages": [],
+  "dropped_relations": [],
+  "arrangements": [
+   "intent_flat"
+  ],
+  "pair_adds": [],
+  "labels": [
+   "CLK"
+  ],
+  "direction_source": "zsrc"
+ },
+ "n_intent_unique": 0,
+ "cid": "al_cdb_lfa_non_overlapping_clock_generator",
+ "seed": 0,
+ "wall_job": 410.59,
+ "intent": {
+  "axis_groups": [],
+  "function": "",
+  "ground": [
+   "GND"
+  ],
+  "groups": [
+   {
+    "devices": [
+     "I39",
+     "I41",
+     "I36",
+     "I38",
+     "I40",
+     "I37",
+     "I45",
+     "I44",
+     "I1",
+     "I43"
+    ],
+    "id": "S1",
+    "name": "other"
+   }
+  ],
+  "label_nets": [
+   "CLK"
+  ],
+  "pairs": [],
+  "port_roles": {
+   "A": "other",
+   "B": "other",
+   "C": "other",
+   "CLK": "clock",
+   "D": "other",
+   "GND": "ground",
+   "VDD": "supply"
+  },
+  "port_sides": {},
+  "relations": [],
+  "repairs": [],
+  "source": "rules",
+  "supply": [
+   "VDD"
+  ]
+ }
+}

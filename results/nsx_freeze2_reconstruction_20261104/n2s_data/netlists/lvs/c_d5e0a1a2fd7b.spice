@@ -1,0 +1,108 @@
+** sch_path: /workspace/n2s-cloud/continuation/nsx-freeze2-recovery-01/tree/iic-jku__SG13G2_ATBS-ADC/SG13G2_ATBS-ADC-main/xschem/bio_amplifier/amplifier_core/bias_circuit/bias_circuit_4/bias_circuit_4.sch
+.subckt bias_circuit_4 di_phi_2 di_phi_1 VDD VSS Vbiasc Vbias di_bias_en
+*.PININFO di_phi_1:I di_phi_2:I VDD:B VSS:B Vbias:O di_bias_en:I Vbiasc:O
+x2 Vres VSS di_phi_2 di_phi_1 VDD VSS sc_bias_resistor W_P_R=1.0u L_P_R=0.13u W_N_R=1.0u L_N_R=0.13u Cs=1.8p
+MMDEC1 net1 Vbias net1 net1 sg13_lv_nmos w=100.0u l=40.0u ng=100 m=1
+VIref net3 net5 0
+.save i(viref)
+VIout net6 Vbiasc 0
+.save i(viout)
+x1 VDD di_bias_en bias_en_n VSS inverter_lv W_P=1.0u L_P=0.13u W_N=1.0u L_N=0.13u
+MMPD1 Vgs_m34 di_bias_en net2 net2 sg13_lv_pmos w=1.0u l=0.13u ng=1 m=1
+MMPD2 net3 bias_en_n Vgs_m34 net2 sg13_lv_pmos w=1.0u l=0.13u ng=1 m=1
+VIref5 net1 VSS 0
+.save i(viref5)
+VIdd VDD net2 0
+.save i(vidd)
+xM1 net4 Vbias VSS Vres sg13g2_lv_nmos_stacked_x2 W_N=20.0u L_N=20.0u NG_N=20 M_N=1
+xM1c net5 Vbiasc VSS net4 sg13g2_lv_nmos_stacked_x2 W_N=5.0u L_N=20.0u NG_N=5 M_N=1
+xM2 Vbias Vbias VSS VSS sg13g2_lv_nmos_stacked_x2 W_N=5.0u L_N=20.0u NG_N=5 M_N=1
+xM2c Vbiasc Vbiasc VSS Vbias sg13g2_lv_nmos_stacked_x2 W_N=5.0u L_N=20.0u NG_N=5 M_N=1
+MMDEC2 net2 Vgs_m34 net2 net2 sg13_lv_pmos w=25.0u l=40.0u ng=25 m=1
+xM3 net3 Vgs_m34 net2 net2 sg13g2_lv_pmos_stacked_x4 W_P=20.0u L_P=40.0u NG_P=20 M_P=1
+xM4 net6 Vgs_m34 net2 net2 sg13g2_lv_pmos_stacked_x4 W_P=20.0u L_P=40.0u NG_P=20 M_P=1
+MMDEC3 VSS Vres VSS VSS sg13_lv_nmos w=43.0u l=40.0u ng=43 m=1
+xMSU2 Vsu net8 VSS VSS sg13g2_lv_nmos_stacked_x4 W_N=1.0u L_N=40.0u NG_N=1 M_N=1
+xMSU1 net7 Vsu VSS net8 sg13g2_lv_nmos_stacked_x4 W_N=1.0u L_N=40.0u NG_N=1 M_N=1
+Vmeas1 net3 net7 0
+.save i(vmeas1)
+Vmeas2 Vbias net8 0
+.save i(vmeas2)
+CSU1 net9 Vsu 35f m=1
+MMPD6 Vsu di_bias_en net9 net9 sg13_lv_pmos w=1.0u l=0.13u ng=1 m=1
+MMPD7 Vsu bias_en_n VSS VSS sg13_lv_nmos w=1.0u l=0.13u ng=1 m=1
+MMPD5 net9 bias_en_n net2 net2 sg13_lv_pmos w=1.0u l=0.13u ng=1 m=1
+MMPD3 Vbias bias_en_n VSS VSS sg13_lv_nmos w=1.0u l=0.13u ng=1 m=1
+MMPD4 Vbias bias_en_n VSS VSS sg13_lv_nmos w=1.0u l=0.13u ng=1 m=1
+.ends
+
+* expanding   symbol:  bio_amplifier/amplifier_core/bias_circuit/sc_bias_resistor/sc_bias_resistor.sym # of pins=6
+** sym_path: /workspace/n2s-cloud/continuation/nsx-freeze2-recovery-01/tree/iic-jku__SG13G2_ATBS-ADC/SG13G2_ATBS-ADC-main/xschem/bio_amplifier/amplifier_core/bias_circuit/sc_bias_resistor/sc_bias_resistor.sym
+** sch_path: /workspace/n2s-cloud/continuation/nsx-freeze2-recovery-01/tree/iic-jku__SG13G2_ATBS-ADC/SG13G2_ATBS-ADC-main/xschem/bio_amplifier/amplifier_core/bias_circuit/sc_bias_resistor/sc_bias_resistor.sch
+.subckt sc_bias_resistor sc_R_a sc_R_b di_phi_2 di_phi_1 VDD VSS  W_P_R=1.0u L_P_R=0.13u W_N_R=1.0u L_N_R=0.13u Cs=100f
+*.PININFO VSS:B VDD:B sc_R_a:B sc_R_b:B di_phi_1:I di_phi_2:I
+C1 net1 sc_R_b Cs m=1
+x1 VDD di_phi_1 VSS net1 sc_R_a di_phi_1_n transmission_gate_lv_wo_dummy W_P=W_P_R L_P=L_P_R W_N=W_N_R L_N=L_N_R
+x2 VDD di_phi_2 VSS sc_R_b net1 di_phi_2_n transmission_gate_lv_wo_dummy W_P=W_P_R L_P=L_P_R W_N=W_N_R L_N=L_N_R
+C2 net2 sc_R_b Cs m=1
+x3 VDD di_phi_2 VSS net2 sc_R_a di_phi_2_n transmission_gate_lv_wo_dummy W_P=W_P_R L_P=L_P_R W_N=W_N_R L_N=L_N_R
+x4 VDD di_phi_1 VSS sc_R_b net2 di_phi_1_n transmission_gate_lv_wo_dummy W_P=W_P_R L_P=L_P_R W_N=W_N_R L_N=L_N_R
+x5 VDD di_phi_1 di_phi_1_n VSS inverter_lv W_P=W_P_R L_P=L_P_R W_N=W_N_R L_N=L_N_R
+x6 VDD di_phi_2 di_phi_2_n VSS inverter_lv W_P=W_P_R L_P=L_P_R W_N=W_N_R L_N=L_N_R
+.ends
+
+
+* expanding   symbol:  inverter/inverter_lv.sym # of pins=4
+** sym_path: /workspace/n2s-cloud/continuation/nsx-freeze2-recovery-01/tree/iic-jku__SG13G2_ATBS-ADC/SG13G2_ATBS-ADC-main/xschem/inverter/inverter_lv.sym
+** sch_path: /workspace/n2s-cloud/continuation/nsx-freeze2-recovery-01/tree/iic-jku__SG13G2_ATBS-ADC/SG13G2_ATBS-ADC-main/xschem/inverter/inverter_lv.sch
+.subckt inverter_lv VDD vin vout VSS  W_P=3.0u L_P=0.13u W_N=1.0u L_N=0.13u
+*.PININFO vin:I VDD:B VSS:B vout:O
+MM1 vout vin VDD VDD sg13_lv_pmos w=W_P l=L_P ng=1 m=1
+MM2 vout vin VSS VSS sg13_lv_nmos w=W_N l=L_N ng=1 m=1
+.ends
+
+
+* expanding   symbol:  stacked_transistors/sg13g2_lv_nmos_stacked/sg13g2_lv_nmos_stacked_x2.sym # of pins=4
+** sym_path: /workspace/n2s-cloud/continuation/nsx-freeze2-recovery-01/tree/iic-jku__SG13G2_ATBS-ADC/SG13G2_ATBS-ADC-main/xschem/stacked_transistors/sg13g2_lv_nmos_stacked/sg13g2_lv_nmos_stacked_x2.sym
+** sch_path: /workspace/n2s-cloud/continuation/nsx-freeze2-recovery-01/tree/iic-jku__SG13G2_ATBS-ADC/SG13G2_ATBS-ADC-main/xschem/stacked_transistors/sg13g2_lv_nmos_stacked/sg13g2_lv_nmos_stacked_x2.sch
+.subckt sg13g2_lv_nmos_stacked_x2 D G B S  W_N=1.0u L_N=0.45u NG_N=1 M_N=1
+*.PININFO D:B S:B G:B B:B
+MM1 net1 G S B sg13_lv_nmos w=W_N l=L_N/2 ng=NG_N m=M_N
+MM2 D G net1 B sg13_lv_nmos w=W_N l=L_N/2 ng=NG_N m=M_N
+.ends
+
+
+* expanding   symbol:  stacked_transistors/sg13g2_lv_pmos_stacked/sg13g2_lv_pmos_stacked_x4.sym # of pins=4
+** sym_path: /workspace/n2s-cloud/continuation/nsx-freeze2-recovery-01/tree/iic-jku__SG13G2_ATBS-ADC/SG13G2_ATBS-ADC-main/xschem/stacked_transistors/sg13g2_lv_pmos_stacked/sg13g2_lv_pmos_stacked_x4.sym
+** sch_path: /workspace/n2s-cloud/continuation/nsx-freeze2-recovery-01/tree/iic-jku__SG13G2_ATBS-ADC/SG13G2_ATBS-ADC-main/xschem/stacked_transistors/sg13g2_lv_pmos_stacked/sg13g2_lv_pmos_stacked_x4.sch
+.subckt sg13g2_lv_pmos_stacked_x4 D G B S  W_P=1.0u L_P=0.45u NG_P=1 M_P=1
+*.PININFO D:B S:B G:B B:B
+MM1 net1 G S B sg13_lv_pmos w=W_P l=L_P/4 ng=NG_P m=M_P
+MM2 net3 G net1 B sg13_lv_pmos w=W_P l=L_P/4 ng=NG_P m=M_P
+MM3 net2 G net3 B sg13_lv_pmos w=W_P l=L_P/4 ng=NG_P m=M_P
+MM4 D G net2 B sg13_lv_pmos w=W_P l=L_P/4 ng=NG_P m=M_P
+.ends
+
+
+* expanding   symbol:  stacked_transistors/sg13g2_lv_nmos_stacked/sg13g2_lv_nmos_stacked_x4.sym # of pins=4
+** sym_path: /workspace/n2s-cloud/continuation/nsx-freeze2-recovery-01/tree/iic-jku__SG13G2_ATBS-ADC/SG13G2_ATBS-ADC-main/xschem/stacked_transistors/sg13g2_lv_nmos_stacked/sg13g2_lv_nmos_stacked_x4.sym
+** sch_path: /workspace/n2s-cloud/continuation/nsx-freeze2-recovery-01/tree/iic-jku__SG13G2_ATBS-ADC/SG13G2_ATBS-ADC-main/xschem/stacked_transistors/sg13g2_lv_nmos_stacked/sg13g2_lv_nmos_stacked_x4.sch
+.subckt sg13g2_lv_nmos_stacked_x4 D G B S  W_N=1.0u L_N=0.45u NG_N=1 M_N=1
+*.PININFO D:B S:B G:B B:B
+MM1 net1 G S B sg13_lv_nmos w=W_N l=L_N/4 ng=NG_N m=M_N
+MM2 net3 G net1 B sg13_lv_nmos w=W_N l=L_N/4 ng=NG_N m=M_N
+MM3 net2 G net3 B sg13_lv_nmos w=W_N l=L_N/4 ng=NG_N m=M_N
+MM4 D G net2 B sg13_lv_nmos w=W_N l=L_N/4 ng=NG_N m=M_N
+.ends
+
+
+* expanding   symbol:  transmission_gate/transmission_gate_lv_wo_dummy.sym # of pins=6
+** sym_path: /workspace/n2s-cloud/continuation/nsx-freeze2-recovery-01/tree/iic-jku__SG13G2_ATBS-ADC/SG13G2_ATBS-ADC-main/xschem/transmission_gate/transmission_gate_lv_wo_dummy.sym
+** sch_path: /workspace/n2s-cloud/continuation/nsx-freeze2-recovery-01/tree/iic-jku__SG13G2_ATBS-ADC/SG13G2_ATBS-ADC-main/xschem/transmission_gate/transmission_gate_lv_wo_dummy.sch
+.subckt transmission_gate_lv_wo_dummy VDD di_tg_ctrl VSS v_b v_a di_tg_ctrl_n  W_P=1.0u L_P=0.13u W_N=1.0u L_N=0.13u
+*.PININFO v_a:B v_b:B VDD:B VSS:B di_tg_ctrl:I di_tg_ctrl_n:I
+MM1 v_a di_tg_ctrl v_b VSS sg13_lv_nmos w=W_N l=L_N ng=1 m=1
+MM2 v_a di_tg_ctrl_n v_b VDD sg13_lv_pmos w=W_P l=L_P ng=1 m=1
+.ends
+
+.end

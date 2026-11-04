@@ -1,5 +1,18 @@
 # Netlist2Schematic continuation
 
+Current continuation (2026-11-04): work only on
+`gpt/align-review-open-pdk-20261104`. It preserves GPT's 16 commits through
+`09d4ca21` and integrates the 99 Claude commits through `65009295` from
+`origin/claude/stoic-goodall-lxvczv`. Never push to or move main or Claude's
+branch. Read `refine-logs/round7/HANDOFF.md`, `GENERALITY_PROTOCOL.md`, and
+`GENERALITY_RESULTS.md` as well as the older records below. The previous GPT
+audit examined main only and missed Claude's parallel branch: its claim of no
+additional official pairs is superseded by the audited 13 primitives and three
+alternate reference records (55 total). Keep historical results labelled by
+their actual source revision and validation scope. The sample-2 manifest exists;
+its historical run outputs were not committed, so a new run cannot be called a
+recovered completed experiment or silently replace the frozen one-shot results.
+
 Read `CLAUDE.md`, `refine-logs/round5/CODEX_TAKEOVER.md`, and the current
 `implement-stage/{SPEC,ASSUMPTIONS,BUILD_NOTE}.md` before changing the framework.
 Older handoffs describe historical states; use actual saved artifacts and reports
@@ -19,8 +32,11 @@ source scripts/cloud/eda-env.sh
 source scripts/cloud/pdk-env.sh
 ```
 
-Use fresh external run directories. The original 93 ALIGN files and 39-case
-manifest are immutable source evidence. Do not guess missing PDK bindings,
+Use fresh external run directories. The original 93 ALIGN files and archived
+39-case `data/align_pairs/manifest_r5.json` are immutable source evidence;
+the current manifest retains those records and adds the 16 Claude records.
+Claude's `inputs.json` contains generation recipes; strict preparation uses
+`strict_inputs.json` so the schemas cannot overwrite one another. Do not guess missing PDK bindings,
 primitive roles or numerical models. Preserve source pin order, model identity,
 attributes, scope and declared boundaries. Keep frozen R2 behavior intact.
 
@@ -33,5 +49,8 @@ earlier candidate or a newly reconstructed schematic.
 Relevant verification commands are in `docs/cloud-environment.md` and the build
 note. Inspect exit status and exact report contents. Do not modify assertions or
 reclassify failures to force a green result. The review deck and evidence package
-are under `results/round5_review/`; use their case IDs when addressing manual
-comparison feedback.
+are under `results/align_review_20261104/`; use their case IDs when addressing
+manual comparison feedback. The older `results/round5_review/` is preserved as
+a historical checkpoint. Current regression evidence is under
+`results/continuation_validation_20261104/`; the SKY130 witness and frozen
+sample reconstruction have separate packages and validation scopes.

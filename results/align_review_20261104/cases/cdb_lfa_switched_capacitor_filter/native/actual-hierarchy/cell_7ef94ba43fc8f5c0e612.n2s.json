@@ -1,0 +1,172 @@
+{
+  "n2s_xschem": 1,
+  "cell": "cell_7ef94ba43fc8f5c0e612",
+  "ir_name": "cell_7ef94ba43fc8f5c0e612",
+  "source_sha256": null,
+  "dialect": "spice",
+  "name_map": {
+    "fmt": "xschem",
+    "inst": {
+      "xi3": "xi3",
+      "xi2": "xi2",
+      "xi1": "xi1",
+      "xi7": "xi7",
+      "xi5": "xi5",
+      "xi4": "xi4",
+      "xi0": "xi0",
+      "xi8": "xi8",
+      "xi6": "xi6",
+      "xi6_tg": "xi6_tg"
+    },
+    "net": {
+      "net8": "net8",
+      "phi1": "phi1",
+      "d_vdd": "d_vdd",
+      "d_gnd": "d_gnd",
+      "net15": "net15",
+      "net16": "net16",
+      "net12": "net12",
+      "net9_tg": "net9_tg",
+      "phi2": "phi2",
+      "net17": "net17",
+      "net18": "net18",
+      "net9": "net9",
+      "clk": "clk",
+      "d_dd": "d_dd",
+      "0": "0"
+    }
+  },
+  "parser_context": {
+    "ground_aliases": false
+  },
+  "emission_net_alias_context": null,
+  "observed_net_aliases": {},
+  "labels": [
+    "clk",
+    "d_dd",
+    "d_gnd",
+    "d_vdd",
+    "net12",
+    "net15",
+    "net16",
+    "net17",
+    "net18",
+    "net8",
+    "net9",
+    "net9_tg",
+    "phi1",
+    "phi2"
+  ],
+  "pins": {
+    "xi3": {
+      "a": "net8",
+      "y": "phi1",
+      "vdd": "d_vdd",
+      "vss": "d_gnd"
+    },
+    "xi2": {
+      "a": "net15",
+      "y": "net8",
+      "vdd": "d_vdd",
+      "vss": "d_gnd"
+    },
+    "xi1": {
+      "a": "net16",
+      "y": "net15",
+      "vdd": "d_vdd",
+      "vss": "d_gnd"
+    },
+    "xi7": {
+      "a": "net12",
+      "b": "net9_tg",
+      "out": "net16",
+      "vdd": "d_vdd",
+      "vss": "d_gnd"
+    },
+    "xi5": {
+      "a": "net12",
+      "y": "phi2",
+      "vdd": "d_vdd",
+      "vss": "d_gnd"
+    },
+    "xi4": {
+      "a": "net17",
+      "y": "net12",
+      "vdd": "d_vdd",
+      "vss": "d_gnd"
+    },
+    "xi0": {
+      "a": "net18",
+      "y": "net17",
+      "vdd": "d_vdd",
+      "vss": "d_gnd"
+    },
+    "xi8": {
+      "a": "net9",
+      "b": "net8",
+      "out": "net18",
+      "vdd": "d_vdd",
+      "vss": "d_gnd"
+    },
+    "xi6": {
+      "a": "clk",
+      "y": "net9",
+      "vdd": "d_vdd",
+      "vss": "d_gnd"
+    },
+    "xi6_tg": {
+      "a": "clk",
+      "y": "net9_tg",
+      "vdd": "d_dd",
+      "vss": "d_gnd"
+    }
+  },
+  "globals": [],
+  "ports": [
+    {
+      "name": "clk",
+      "dir": null
+    },
+    {
+      "name": "d_vdd",
+      "dir": null
+    },
+    {
+      "name": "d_gnd",
+      "dir": null
+    },
+    {
+      "name": "phi1",
+      "dir": null
+    },
+    {
+      "name": "phi2",
+      "dir": null
+    }
+  ],
+  "pdk": null,
+  "symbols": {
+    "devices": 10,
+    "stock": 0,
+    "pdk": 0,
+    "generated": 10,
+    "format_override": 0,
+    "bulk_labels": 0,
+    "generated_list": [
+      "xi3",
+      "xi2",
+      "xi1",
+      "xi7",
+      "xi5",
+      "xi4",
+      "xi0",
+      "xi8",
+      "xi6",
+      "xi6_tg"
+    ],
+    "pdk_used": null,
+    "missing_devices": [],
+    "unplaced": [],
+    "undrawn": []
+  }
+}

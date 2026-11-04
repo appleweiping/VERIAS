@@ -1,0 +1,622 @@
+{
+  "schema": 1,
+  "id": "ex_double_tail_sense_amplifier",
+  "source_file": "double_tail_sense_amplifier.sp",
+  "top": "double_tail_sense_amplifier",
+  "scope": "declared_dut",
+  "reference_image": "double_tail_sense_amplifier.pdf",
+  "reference_page": 1,
+  "auxiliary_images": [],
+  "official_match_status": "unreviewed",
+  "official_match_notes": [],
+  "source_path": "/workspace/Netlist2Schematic/data/align_pairs/ex_double_tail_sense_amplifier/double_tail_sense_amplifier.sp",
+  "source_sha256": "db99023e2d59384bd9f6c2b714472807fbbdd535d6b4d9ebcbc7612530368994",
+  "source_relative_path": "ex_double_tail_sense_amplifier/double_tail_sense_amplifier.sp",
+  "normalized_path": "/workspace/n2s-cloud/continuation/source-ground-context/prepared-55-v2/ex_double_tail_sense_amplifier.sp",
+  "trace_path": "/workspace/n2s-cloud/continuation/source-ground-context/prepared-55-v2/ex_double_tail_sense_amplifier.trace.json",
+  "registry": "align_bare_mos_4pin_v1",
+  "input_status": "parsed",
+  "blocked_reason": null,
+  "simulation_ready": false,
+  "simulation_limitation": "Structural preparation only; no model/testbench/numerical validation performed.",
+  "parameter_authority": "source_symbolic_or_literal",
+  "images": [
+    {
+      "file": "double_tail_sense_amplifier.pdf",
+      "source": "examples/double_tail_sense_amplifier/double_tail_sense_amplifier.pdf",
+      "blob": "f409ede08ad3309e3c59d7bbcbdb1a24e475becf",
+      "sha256": "a7a89748836b2d25edffaaabb77d14493d29cb5f6fc20208a2668466ef1c7685"
+    }
+  ],
+  "path_portability": "source_relative_path is relative to the pair dataset; normalized_path/trace_path/source_path are runtime-local generated locations. Rerun prepare_align_review on each checkout/host.",
+  "primitive_canonicalization": "Existing strict parser canonicalizes bare Spectre nmos/pmos keyword masters into device kind; Device.model may therefore be None. Literal masters remain in normalized source and trace.original_fields. Custom named models are never substituted by this adapter and must remain explicit or block parsing.",
+  "source_parse_policy": {
+    "policy_version": "original_source_ground_v1",
+    "source_sha256": "db99023e2d59384bd9f6c2b714472807fbbdd535d6b4d9ebcbc7612530368994",
+    "authority": "original_source_language_or_declarations_not_parenthesized_instances",
+    "original_language": "spice_or_derived_spice",
+    "parser_kwargs": {
+      "dialect": "spice",
+      "ground_aliases": true
+    }
+  },
+  "source_parse_policy_sha256": "1650ecc18ccb1c5748e822964104dcb199b4bb678967d3bb5375d7190489a634",
+  "requires_registry": false,
+  "source_dialect": "spice_or_hspice",
+  "selected_definitions": [
+    "double_tail_sense_amplifier"
+  ],
+  "excluded_statement_count": 0,
+  "n_devices": 14,
+  "kinds": {
+    "pmos": 6,
+    "nmos": 8
+  },
+  "ports": [
+    "CLK",
+    "CLK_B",
+    "DIN",
+    "DIP",
+    "VDD",
+    "VIN",
+    "VIP",
+    "VON",
+    "VOP",
+    "VSS"
+  ],
+  "name_map": {
+    "adapter_devices": [
+      {
+        "scope": "double_tail_sense_amplifier",
+        "source_name": "MTAIL_P_1",
+        "normalized_name": "MTAIL_P_1"
+      },
+      {
+        "scope": "double_tail_sense_amplifier",
+        "source_name": "MTAIL_P_2",
+        "normalized_name": "MTAIL_P_2"
+      },
+      {
+        "scope": "double_tail_sense_amplifier",
+        "source_name": "MINV_P_P",
+        "normalized_name": "MINV_P_P"
+      },
+      {
+        "scope": "double_tail_sense_amplifier",
+        "source_name": "MINV_P_N",
+        "normalized_name": "MINV_P_N"
+      },
+      {
+        "scope": "double_tail_sense_amplifier",
+        "source_name": "MLOAD_P",
+        "normalized_name": "MLOAD_P"
+      },
+      {
+        "scope": "double_tail_sense_amplifier",
+        "source_name": "MLOAD_N",
+        "normalized_name": "MLOAD_N"
+      },
+      {
+        "scope": "double_tail_sense_amplifier",
+        "source_name": "MRESET_P",
+        "normalized_name": "MRESET_P"
+      },
+      {
+        "scope": "double_tail_sense_amplifier",
+        "source_name": "MRESET_N",
+        "normalized_name": "MRESET_N"
+      },
+      {
+        "scope": "double_tail_sense_amplifier",
+        "source_name": "MINV_N_P",
+        "normalized_name": "MINV_N_P"
+      },
+      {
+        "scope": "double_tail_sense_amplifier",
+        "source_name": "MINV_N_N",
+        "normalized_name": "MINV_N_N"
+      },
+      {
+        "scope": "double_tail_sense_amplifier",
+        "source_name": "MIN_P",
+        "normalized_name": "MIN_P"
+      },
+      {
+        "scope": "double_tail_sense_amplifier",
+        "source_name": "MIN_N",
+        "normalized_name": "MIN_N"
+      },
+      {
+        "scope": "double_tail_sense_amplifier",
+        "source_name": "MTAIL_2",
+        "normalized_name": "MTAIL_2"
+      },
+      {
+        "scope": "double_tail_sense_amplifier",
+        "source_name": "MTAIL_1",
+        "normalized_name": "MTAIL_1"
+      }
+    ],
+    "flattened_devices": [
+      {
+        "source_instance_path": [
+          "MTAIL_P_1"
+        ],
+        "normalized_name": "MTAIL_P_1",
+        "parsed_pins": {
+          "d": "REGEN_SOURCE",
+          "g": "CLK_B",
+          "s": "VDD",
+          "b": "VDD"
+        }
+      },
+      {
+        "source_instance_path": [
+          "MTAIL_P_2"
+        ],
+        "normalized_name": "MTAIL_P_2",
+        "parsed_pins": {
+          "d": "REGEN_SOURCE",
+          "g": "CLK_B",
+          "s": "VDD",
+          "b": "VDD"
+        }
+      },
+      {
+        "source_instance_path": [
+          "MINV_P_P"
+        ],
+        "normalized_name": "MINV_P_P",
+        "parsed_pins": {
+          "d": "VOP",
+          "g": "VON",
+          "s": "REGEN_SOURCE",
+          "b": "VDD"
+        }
+      },
+      {
+        "source_instance_path": [
+          "MINV_P_N"
+        ],
+        "normalized_name": "MINV_P_N",
+        "parsed_pins": {
+          "d": "VON",
+          "g": "VOP",
+          "s": "REGEN_SOURCE",
+          "b": "VDD"
+        }
+      },
+      {
+        "source_instance_path": [
+          "MLOAD_P"
+        ],
+        "normalized_name": "MLOAD_P",
+        "parsed_pins": {
+          "d": "DIN",
+          "g": "CLK",
+          "s": "VDD",
+          "b": "VDD"
+        }
+      },
+      {
+        "source_instance_path": [
+          "MLOAD_N"
+        ],
+        "normalized_name": "MLOAD_N",
+        "parsed_pins": {
+          "d": "DIP",
+          "g": "CLK",
+          "s": "VDD",
+          "b": "VDD"
+        }
+      },
+      {
+        "source_instance_path": [
+          "MRESET_P"
+        ],
+        "normalized_name": "MRESET_P",
+        "parsed_pins": {
+          "d": "VOP",
+          "g": "DIN",
+          "s": "VSS",
+          "b": "VSS"
+        }
+      },
+      {
+        "source_instance_path": [
+          "MRESET_N"
+        ],
+        "normalized_name": "MRESET_N",
+        "parsed_pins": {
+          "d": "VON",
+          "g": "DIP",
+          "s": "VSS",
+          "b": "VSS"
+        }
+      },
+      {
+        "source_instance_path": [
+          "MINV_N_P"
+        ],
+        "normalized_name": "MINV_N_P",
+        "parsed_pins": {
+          "d": "VOP",
+          "g": "VON",
+          "s": "VSS",
+          "b": "VSS"
+        }
+      },
+      {
+        "source_instance_path": [
+          "MINV_N_N"
+        ],
+        "normalized_name": "MINV_N_N",
+        "parsed_pins": {
+          "d": "VON",
+          "g": "VOP",
+          "s": "VSS",
+          "b": "VSS"
+        }
+      },
+      {
+        "source_instance_path": [
+          "MIN_P"
+        ],
+        "normalized_name": "MIN_P",
+        "parsed_pins": {
+          "d": "DIN",
+          "g": "VIP",
+          "s": "PRE_AMP_SOURCE",
+          "b": "VSS"
+        }
+      },
+      {
+        "source_instance_path": [
+          "MIN_N"
+        ],
+        "normalized_name": "MIN_N",
+        "parsed_pins": {
+          "d": "DIP",
+          "g": "VIN",
+          "s": "PRE_AMP_SOURCE",
+          "b": "VSS"
+        }
+      },
+      {
+        "source_instance_path": [
+          "MTAIL_2"
+        ],
+        "normalized_name": "MTAIL_2",
+        "parsed_pins": {
+          "d": "PRE_AMP_SOURCE",
+          "g": "CLK",
+          "s": "VSS",
+          "b": "VSS"
+        }
+      },
+      {
+        "source_instance_path": [
+          "MTAIL_1"
+        ],
+        "normalized_name": "MTAIL_1",
+        "parsed_pins": {
+          "d": "PRE_AMP_SOURCE",
+          "g": "CLK",
+          "s": "VSS",
+          "b": "VSS"
+        }
+      }
+    ],
+    "source_nets": [
+      {
+        "scope": "double_tail_sense_amplifier",
+        "source_name": "REGEN_SOURCE",
+        "normalized_source_name": "REGEN_SOURCE"
+      },
+      {
+        "scope": "double_tail_sense_amplifier",
+        "source_name": "CLK_B",
+        "normalized_source_name": "CLK_B"
+      },
+      {
+        "scope": "double_tail_sense_amplifier",
+        "source_name": "VDD",
+        "normalized_source_name": "VDD"
+      },
+      {
+        "scope": "double_tail_sense_amplifier",
+        "source_name": "VDD",
+        "normalized_source_name": "VDD"
+      },
+      {
+        "scope": "double_tail_sense_amplifier",
+        "source_name": "REGEN_SOURCE",
+        "normalized_source_name": "REGEN_SOURCE"
+      },
+      {
+        "scope": "double_tail_sense_amplifier",
+        "source_name": "CLK_B",
+        "normalized_source_name": "CLK_B"
+      },
+      {
+        "scope": "double_tail_sense_amplifier",
+        "source_name": "VDD",
+        "normalized_source_name": "VDD"
+      },
+      {
+        "scope": "double_tail_sense_amplifier",
+        "source_name": "VDD",
+        "normalized_source_name": "VDD"
+      },
+      {
+        "scope": "double_tail_sense_amplifier",
+        "source_name": "VOP",
+        "normalized_source_name": "VOP"
+      },
+      {
+        "scope": "double_tail_sense_amplifier",
+        "source_name": "VON",
+        "normalized_source_name": "VON"
+      },
+      {
+        "scope": "double_tail_sense_amplifier",
+        "source_name": "REGEN_SOURCE",
+        "normalized_source_name": "REGEN_SOURCE"
+      },
+      {
+        "scope": "double_tail_sense_amplifier",
+        "source_name": "VDD",
+        "normalized_source_name": "VDD"
+      },
+      {
+        "scope": "double_tail_sense_amplifier",
+        "source_name": "VON",
+        "normalized_source_name": "VON"
+      },
+      {
+        "scope": "double_tail_sense_amplifier",
+        "source_name": "VOP",
+        "normalized_source_name": "VOP"
+      },
+      {
+        "scope": "double_tail_sense_amplifier",
+        "source_name": "REGEN_SOURCE",
+        "normalized_source_name": "REGEN_SOURCE"
+      },
+      {
+        "scope": "double_tail_sense_amplifier",
+        "source_name": "VDD",
+        "normalized_source_name": "VDD"
+      },
+      {
+        "scope": "double_tail_sense_amplifier",
+        "source_name": "DIN",
+        "normalized_source_name": "DIN"
+      },
+      {
+        "scope": "double_tail_sense_amplifier",
+        "source_name": "CLK",
+        "normalized_source_name": "CLK"
+      },
+      {
+        "scope": "double_tail_sense_amplifier",
+        "source_name": "VDD",
+        "normalized_source_name": "VDD"
+      },
+      {
+        "scope": "double_tail_sense_amplifier",
+        "source_name": "VDD",
+        "normalized_source_name": "VDD"
+      },
+      {
+        "scope": "double_tail_sense_amplifier",
+        "source_name": "DIP",
+        "normalized_source_name": "DIP"
+      },
+      {
+        "scope": "double_tail_sense_amplifier",
+        "source_name": "CLK",
+        "normalized_source_name": "CLK"
+      },
+      {
+        "scope": "double_tail_sense_amplifier",
+        "source_name": "VDD",
+        "normalized_source_name": "VDD"
+      },
+      {
+        "scope": "double_tail_sense_amplifier",
+        "source_name": "VDD",
+        "normalized_source_name": "VDD"
+      },
+      {
+        "scope": "double_tail_sense_amplifier",
+        "source_name": "VOP",
+        "normalized_source_name": "VOP"
+      },
+      {
+        "scope": "double_tail_sense_amplifier",
+        "source_name": "DIN",
+        "normalized_source_name": "DIN"
+      },
+      {
+        "scope": "double_tail_sense_amplifier",
+        "source_name": "VSS",
+        "normalized_source_name": "VSS"
+      },
+      {
+        "scope": "double_tail_sense_amplifier",
+        "source_name": "VSS",
+        "normalized_source_name": "VSS"
+      },
+      {
+        "scope": "double_tail_sense_amplifier",
+        "source_name": "VON",
+        "normalized_source_name": "VON"
+      },
+      {
+        "scope": "double_tail_sense_amplifier",
+        "source_name": "DIP",
+        "normalized_source_name": "DIP"
+      },
+      {
+        "scope": "double_tail_sense_amplifier",
+        "source_name": "VSS",
+        "normalized_source_name": "VSS"
+      },
+      {
+        "scope": "double_tail_sense_amplifier",
+        "source_name": "VSS",
+        "normalized_source_name": "VSS"
+      },
+      {
+        "scope": "double_tail_sense_amplifier",
+        "source_name": "VOP",
+        "normalized_source_name": "VOP"
+      },
+      {
+        "scope": "double_tail_sense_amplifier",
+        "source_name": "VON",
+        "normalized_source_name": "VON"
+      },
+      {
+        "scope": "double_tail_sense_amplifier",
+        "source_name": "VSS",
+        "normalized_source_name": "VSS"
+      },
+      {
+        "scope": "double_tail_sense_amplifier",
+        "source_name": "VSS",
+        "normalized_source_name": "VSS"
+      },
+      {
+        "scope": "double_tail_sense_amplifier",
+        "source_name": "VON",
+        "normalized_source_name": "VON"
+      },
+      {
+        "scope": "double_tail_sense_amplifier",
+        "source_name": "VOP",
+        "normalized_source_name": "VOP"
+      },
+      {
+        "scope": "double_tail_sense_amplifier",
+        "source_name": "VSS",
+        "normalized_source_name": "VSS"
+      },
+      {
+        "scope": "double_tail_sense_amplifier",
+        "source_name": "VSS",
+        "normalized_source_name": "VSS"
+      },
+      {
+        "scope": "double_tail_sense_amplifier",
+        "source_name": "DIN",
+        "normalized_source_name": "DIN"
+      },
+      {
+        "scope": "double_tail_sense_amplifier",
+        "source_name": "VIP",
+        "normalized_source_name": "VIP"
+      },
+      {
+        "scope": "double_tail_sense_amplifier",
+        "source_name": "PRE_AMP_SOURCE",
+        "normalized_source_name": "PRE_AMP_SOURCE"
+      },
+      {
+        "scope": "double_tail_sense_amplifier",
+        "source_name": "VSS",
+        "normalized_source_name": "VSS"
+      },
+      {
+        "scope": "double_tail_sense_amplifier",
+        "source_name": "DIP",
+        "normalized_source_name": "DIP"
+      },
+      {
+        "scope": "double_tail_sense_amplifier",
+        "source_name": "VIN",
+        "normalized_source_name": "VIN"
+      },
+      {
+        "scope": "double_tail_sense_amplifier",
+        "source_name": "PRE_AMP_SOURCE",
+        "normalized_source_name": "PRE_AMP_SOURCE"
+      },
+      {
+        "scope": "double_tail_sense_amplifier",
+        "source_name": "VSS",
+        "normalized_source_name": "VSS"
+      },
+      {
+        "scope": "double_tail_sense_amplifier",
+        "source_name": "PRE_AMP_SOURCE",
+        "normalized_source_name": "PRE_AMP_SOURCE"
+      },
+      {
+        "scope": "double_tail_sense_amplifier",
+        "source_name": "CLK",
+        "normalized_source_name": "CLK"
+      },
+      {
+        "scope": "double_tail_sense_amplifier",
+        "source_name": "VSS",
+        "normalized_source_name": "VSS"
+      },
+      {
+        "scope": "double_tail_sense_amplifier",
+        "source_name": "VSS",
+        "normalized_source_name": "VSS"
+      },
+      {
+        "scope": "double_tail_sense_amplifier",
+        "source_name": "PRE_AMP_SOURCE",
+        "normalized_source_name": "PRE_AMP_SOURCE"
+      },
+      {
+        "scope": "double_tail_sense_amplifier",
+        "source_name": "CLK",
+        "normalized_source_name": "CLK"
+      },
+      {
+        "scope": "double_tail_sense_amplifier",
+        "source_name": "VSS",
+        "normalized_source_name": "VSS"
+      },
+      {
+        "scope": "double_tail_sense_amplifier",
+        "source_name": "VSS",
+        "normalized_source_name": "VSS"
+      }
+    ],
+    "normalized_nets": [
+      "CLK",
+      "CLK_B",
+      "DIN",
+      "DIP",
+      "PRE_AMP_SOURCE",
+      "REGEN_SOURCE",
+      "VDD",
+      "VIN",
+      "VIP",
+      "VON",
+      "VOP",
+      "VSS"
+    ],
+    "note": "Adapter preserves source spelling in normalized text. Flattened instance paths, parsed pin nets and net-origin classification record parser canonicalization separately.",
+    "net_origin": {
+      "REGEN_SOURCE": "user",
+      "CLK_B": "user",
+      "VDD": "user",
+      "VOP": "user",
+      "VON": "user",
+      "DIN": "user",
+      "CLK": "user",
+      "DIP": "user",
+      "VSS": "user",
+      "VIP": "user",
+      "PRE_AMP_SOURCE": "user",
+      "VIN": "user"
+    }
+  }
+}

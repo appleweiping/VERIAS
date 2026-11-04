@@ -109,6 +109,12 @@ def emit_name(dev_or_net, fmt: str) -> str:
     if fmt not in FORMATS:
         raise ValueError(f"unknown format {fmt!r}; known {FORMATS}")
     if isinstance(dev_or_net, str):
+        # Canonical IR has already applied its source-authorized ground aliases.
+        # A remaining literal GND is an ordinary, nonzero node. ngspice treats
+        # that spelling as node 0 by default, so keep it distinct through the
+        # existing reversible map. build_map rejects collisions with this name.
+        if fmt in SPICE_FORMATS | {"xschem"} and dev_or_net.lower() == "gnd":
+            return "__n2s_node_gnd"
         return dev_or_net if fmt in ("drawio", "spectre") else _legalize(dev_or_net, fmt)
     return _emit_inst(dev_or_net, fmt)
 
@@ -133,6 +139,7 @@ def _nets_of(c) -> list:
     nets = list(c.nets()) if hasattr(c, "nets") else []
     seen = set(nets)
     extra = list(getattr(c, "ports", []) or [])
+    extra += sorted(getattr(c, "globals", ()) or ())
     iface = getattr(c, "interface", None)
     extra += [p.name for p in (getattr(iface, "ports", None) or [])]
     for n in extra:
@@ -140,6 +147,85 @@ def _nets_of(c) -> list:
             seen.add(n)
             nets.append(n)
     return nets
+
+
+def _check_reserved_references(c, nm):
+    """Reject opaque references that the reserved-node spelling cannot rewrite.
+
+    Pin/node tokens are mapped structurally. Behavioral expressions and kept
+    directives are still emitted verbatim, so silently retaining V(GND), .ic,
+    or .save references would address a different node after GND is escaped.
+    """
+    if not any(k.lower() == "gnd" and k != v for k, v in nm.net.items()):
+        return
+    token = re.compile(r"(?<![\w.])gnd(?![\w.])", re.I)
+    for value in (getattr(c, "params", None) or {}).values():
+        if token.search(str(getattr(value, "text", value))):
+            raise ValueError("unsupported reserved GND reference in parameter expression")
+    for d in c.devices:
+        raw = dict(getattr(d, "params", None) or {})
+        raw.update(getattr(d, "params_raw", None) or {})
+        texts = [getattr(d, "expr", None), *(raw.values())]
+        if any(v is not None and token.search(str(getattr(v, "text", v))) for v in texts):
+            raise ValueError(f"unsupported reserved GND reference in {d.name}: opaque expression/parameter")
+    for directive in getattr(c, "directives", ()) or ():
+        raw = str(getattr(directive, "raw", directive))
+        if token.search(raw):
+            raise ValueError("unsupported reserved GND reference in kept directive: " + raw)
+
+
+def _merge_reserved_scope_maps(c, nm):
+    """Persist only the shared reserved-GND spelling of retained definitions.
+
+    The existing pragma reader restores one map in every definition. That is
+    safe for this one reserved spelling only when every source scope agrees on
+    its original identity and none contains a literal emitted-prefix node.
+    Other local names/instance maps are deliberately not merged globally.
+    """
+    if nm.fmt not in SPICE_FORMATS | {"xschem"}:
+        return nm
+
+    def nets(scope):
+        found = set(_nets_of(scope))
+        body = getattr(scope, "body", None)
+        if body is None:
+            body = getattr(scope, "devices", ())
+        found.update(n for d in body for n in d.pins.values())
+        found.update(n for d in body for n in (getattr(d, "refs", None) or {}).get("v_nodes", ()))
+        found.update((getattr(scope, "net_origin", None) or {}).keys())
+        iface = getattr(scope, "interface", None)
+        if iface is not None:
+            found.update((getattr(iface, "aliases", None) or {}).keys())
+            found.update((getattr(iface, "aliases", None) or {}).values())
+        return found
+
+    reserved = {n for n in nm.net if n.lower() == "gnd"}
+    for child in (getattr(c, "subckts", None) or {}).values():
+        if not getattr(child, "drawn", False):
+            reserved.update(n for n in nets(child) if n.lower() == "gnd")
+    if not reserved:
+        return nm
+    if len(reserved) != 1:
+        raise ValueError("reserved GND mapping is ambiguous across source scopes: " + repr(sorted(reserved)))
+    original = next(iter(reserved))
+    emitted = emit_name(original, nm.fmt)
+    pending, visited = [c], set()
+    while pending:
+        scope = pending.pop()
+        if id(scope) in visited:
+            continue
+        visited.add(id(scope))
+        for name in nets(scope):
+            if name != original and fold(emit_name(name, nm.fmt), nm.fmt) == fold(emitted, nm.fmt):
+                raise ValueError(f"reserved GND net name collision across source scopes: {original!r} and {name!r}")
+        pending.extend((getattr(scope, "subckts", None) or {}).values())
+    for name, spelling in nm.net.items():
+        if name != original and fold(spelling, nm.fmt) == fold(emitted, nm.fmt):
+            raise ValueError("reserved GND net name collision in supplied NameMap: " + repr(name))
+    if original in nm.net and nm.net[original] != emitted:
+        raise ValueError("incompatible reserved GND spelling in supplied NameMap")
+    nm.net[original] = emitted
+    return nm
 
 
 def build_map(c, fmt: str) -> NameMap:
@@ -162,6 +248,8 @@ def build_map(c, fmt: str) -> NameMap:
             raise ValueError(f"net name collision in {fmt}: {seen[key]!r} and {n!r} both emit as {e!r}")
         seen[key] = n
         nm.net[n] = e
+    _merge_reserved_scope_maps(c, nm)
+    _check_reserved_references(c, nm)
     return nm
 
 
@@ -261,6 +349,8 @@ def restore(c, name_map: NameMap, fmt: str | None = None):
             d.refs = new_refs
     if hasattr(c, "ports"):
         c.ports = [rn(p) for p in (c.ports or [])]
+    if hasattr(c, "globals"):
+        c.globals = {rn(p) for p in (c.globals or ())}
     iface = getattr(c, "interface", None)
     if iface is not None and getattr(iface, "ports", None):
         iface.ports = [dataclasses.replace(p, name=rn(p.name)) if dataclasses.is_dataclass(p) else p

@@ -1,0 +1,2063 @@
+{
+  "trace": [
+    {
+      "source": "/workspace/Netlist2Schematic/data/align_pairs/cdb_lfa_non_overlapping_clock_generator/Netlist",
+      "source_lines": [
+        1
+      ],
+      "raw": "// Generated for: spectre",
+      "code": "",
+      "tokens": [],
+      "scope": null,
+      "keyword": "",
+      "block": "comment",
+      "disposition": "included",
+      "normalized": "// Generated for: spectre",
+      "transformations": [],
+      "normalized_line": 1,
+      "original_fields": null
+    },
+    {
+      "source": "/workspace/Netlist2Schematic/data/align_pairs/cdb_lfa_non_overlapping_clock_generator/Netlist",
+      "source_lines": [
+        2
+      ],
+      "raw": "// Generated on: Nov  8 15:11:28 2018",
+      "code": "",
+      "tokens": [],
+      "scope": null,
+      "keyword": "",
+      "block": "comment",
+      "disposition": "included",
+      "normalized": "// Generated on: Nov  8 15:11:28 2018",
+      "transformations": [],
+      "normalized_line": 2,
+      "original_fields": null
+    },
+    {
+      "source": "/workspace/Netlist2Schematic/data/align_pairs/cdb_lfa_non_overlapping_clock_generator/Netlist",
+      "source_lines": [
+        3
+      ],
+      "raw": "// Design library name: EnergyHarvesting",
+      "code": "",
+      "tokens": [],
+      "scope": null,
+      "keyword": "",
+      "block": "comment",
+      "disposition": "included",
+      "normalized": "// Design library name: EnergyHarvesting",
+      "transformations": [],
+      "normalized_line": 3,
+      "original_fields": null
+    },
+    {
+      "source": "/workspace/Netlist2Schematic/data/align_pairs/cdb_lfa_non_overlapping_clock_generator/Netlist",
+      "source_lines": [
+        4
+      ],
+      "raw": "// Design cell name: NON_OVLP3",
+      "code": "",
+      "tokens": [],
+      "scope": null,
+      "keyword": "",
+      "block": "comment",
+      "disposition": "included",
+      "normalized": "// Design cell name: NON_OVLP3",
+      "transformations": [],
+      "normalized_line": 4,
+      "original_fields": null
+    },
+    {
+      "source": "/workspace/Netlist2Schematic/data/align_pairs/cdb_lfa_non_overlapping_clock_generator/Netlist",
+      "source_lines": [
+        5
+      ],
+      "raw": "// Design view name: schematic",
+      "code": "",
+      "tokens": [],
+      "scope": null,
+      "keyword": "",
+      "block": "comment",
+      "disposition": "included",
+      "normalized": "// Design view name: schematic",
+      "transformations": [],
+      "normalized_line": 5,
+      "original_fields": null
+    },
+    {
+      "source": "/workspace/Netlist2Schematic/data/align_pairs/cdb_lfa_non_overlapping_clock_generator/Netlist",
+      "source_lines": [
+        6
+      ],
+      "raw": "global 0",
+      "code": "global 0",
+      "tokens": [
+        "global",
+        "0"
+      ],
+      "scope": null,
+      "keyword": ".global",
+      "block": null,
+      "disposition": "included",
+      "normalized": ".global 0",
+      "transformations": [
+        "declaration_to_spice"
+      ],
+      "normalized_line": 6,
+      "original_fields": null
+    },
+    {
+      "source": "/workspace/Netlist2Schematic/data/align_pairs/cdb_lfa_non_overlapping_clock_generator/Netlist",
+      "source_lines": [
+        7
+      ],
+      "raw": "",
+      "code": "",
+      "tokens": [],
+      "scope": null,
+      "keyword": "",
+      "block": "blank",
+      "disposition": "included",
+      "normalized": "",
+      "transformations": [],
+      "normalized_line": 7,
+      "original_fields": null
+    },
+    {
+      "source": "/workspace/Netlist2Schematic/data/align_pairs/cdb_lfa_non_overlapping_clock_generator/Netlist",
+      "source_lines": [
+        8
+      ],
+      "raw": "",
+      "code": "",
+      "tokens": [],
+      "scope": null,
+      "keyword": "",
+      "block": "blank",
+      "disposition": "included",
+      "normalized": "",
+      "transformations": [],
+      "normalized_line": 8,
+      "original_fields": null
+    },
+    {
+      "source": "/workspace/Netlist2Schematic/data/align_pairs/cdb_lfa_non_overlapping_clock_generator/Netlist",
+      "source_lines": [
+        9
+      ],
+      "raw": "// Library name: DC_converter",
+      "code": "",
+      "tokens": [],
+      "scope": null,
+      "keyword": "",
+      "block": "comment",
+      "disposition": "included",
+      "normalized": "// Library name: DC_converter",
+      "transformations": [],
+      "normalized_line": 9,
+      "original_fields": null
+    },
+    {
+      "source": "/workspace/Netlist2Schematic/data/align_pairs/cdb_lfa_non_overlapping_clock_generator/Netlist",
+      "source_lines": [
+        10
+      ],
+      "raw": "// Cell name: NOR",
+      "code": "",
+      "tokens": [],
+      "scope": null,
+      "keyword": "",
+      "block": "comment",
+      "disposition": "included",
+      "normalized": "// Cell name: NOR",
+      "transformations": [],
+      "normalized_line": 10,
+      "original_fields": null
+    },
+    {
+      "source": "/workspace/Netlist2Schematic/data/align_pairs/cdb_lfa_non_overlapping_clock_generator/Netlist",
+      "source_lines": [
+        11
+      ],
+      "raw": "// View name: schematic",
+      "code": "",
+      "tokens": [],
+      "scope": null,
+      "keyword": "",
+      "block": "comment",
+      "disposition": "included",
+      "normalized": "// View name: schematic",
+      "transformations": [],
+      "normalized_line": 11,
+      "original_fields": null
+    },
+    {
+      "source": "/workspace/Netlist2Schematic/data/align_pairs/cdb_lfa_non_overlapping_clock_generator/Netlist",
+      "source_lines": [
+        12
+      ],
+      "raw": "subckt NOR GND VDD VIN1 VIN2 VOUT",
+      "code": "subckt NOR GND VDD VIN1 VIN2 VOUT",
+      "tokens": [
+        "subckt",
+        "NOR",
+        "GND",
+        "VDD",
+        "VIN1",
+        "VIN2",
+        "VOUT"
+      ],
+      "scope": "NOR",
+      "keyword": ".subckt",
+      "block": null,
+      "disposition": "included",
+      "normalized": ".subckt NOR GND VDD VIN1 VIN2 VOUT",
+      "transformations": [
+        "declaration_to_spice"
+      ],
+      "normalized_line": 12,
+      "original_fields": null
+    },
+    {
+      "source": "/workspace/Netlist2Schematic/data/align_pairs/cdb_lfa_non_overlapping_clock_generator/Netlist",
+      "source_lines": [
+        13
+      ],
+      "raw": "    M0 (VOUT VIN1 GND GND) nmos l=60n w=150.0n m=1 nf=1 ",
+      "code": "M0 (VOUT VIN1 GND GND) nmos l=60n w=150.0n m=1 nf=1 ",
+      "tokens": [
+        "M0",
+        "(VOUT VIN1 GND GND)",
+        "nmos",
+        "l=60n",
+        "w=150.0n",
+        "m=1",
+        "nf=1"
+      ],
+      "scope": "NOR",
+      "keyword": "m0",
+      "block": null,
+      "disposition": "included",
+      "normalized": "M0 (VOUT VIN1 GND GND) nmos l=60n w=150.0n m=1 nf=1 ",
+      "transformations": [],
+      "normalized_line": 13,
+      "original_fields": {
+        "name": "M0",
+        "nodes": [
+          "VOUT",
+          "VIN1",
+          "GND",
+          "GND"
+        ],
+        "master": "nmos",
+        "parameters": [
+          "l=60n",
+          "w=150.0n",
+          "m=1",
+          "nf=1"
+        ],
+        "parenthesized": true,
+        "scope": "NOR",
+        "source_lines": [
+          13
+        ]
+      }
+    },
+    {
+      "source": "/workspace/Netlist2Schematic/data/align_pairs/cdb_lfa_non_overlapping_clock_generator/Netlist",
+      "source_lines": [
+        14
+      ],
+      "raw": "    M1 (VOUT VIN2 GND GND) nmos l=60n w=150.0n m=1 nf=1 ",
+      "code": "M1 (VOUT VIN2 GND GND) nmos l=60n w=150.0n m=1 nf=1 ",
+      "tokens": [
+        "M1",
+        "(VOUT VIN2 GND GND)",
+        "nmos",
+        "l=60n",
+        "w=150.0n",
+        "m=1",
+        "nf=1"
+      ],
+      "scope": "NOR",
+      "keyword": "m1",
+      "block": null,
+      "disposition": "included",
+      "normalized": "M1 (VOUT VIN2 GND GND) nmos l=60n w=150.0n m=1 nf=1 ",
+      "transformations": [],
+      "normalized_line": 14,
+      "original_fields": {
+        "name": "M1",
+        "nodes": [
+          "VOUT",
+          "VIN2",
+          "GND",
+          "GND"
+        ],
+        "master": "nmos",
+        "parameters": [
+          "l=60n",
+          "w=150.0n",
+          "m=1",
+          "nf=1"
+        ],
+        "parenthesized": true,
+        "scope": "NOR",
+        "source_lines": [
+          14
+        ]
+      }
+    },
+    {
+      "source": "/workspace/Netlist2Schematic/data/align_pairs/cdb_lfa_non_overlapping_clock_generator/Netlist",
+      "source_lines": [
+        15
+      ],
+      "raw": "    M3 (VOUT VIN1 net14 VDD) pmos l=60n w=600n m=1 nf=1 ",
+      "code": "M3 (VOUT VIN1 net14 VDD) pmos l=60n w=600n m=1 nf=1 ",
+      "tokens": [
+        "M3",
+        "(VOUT VIN1 net14 VDD)",
+        "pmos",
+        "l=60n",
+        "w=600n",
+        "m=1",
+        "nf=1"
+      ],
+      "scope": "NOR",
+      "keyword": "m3",
+      "block": null,
+      "disposition": "included",
+      "normalized": "M3 (VOUT VIN1 net14 VDD) pmos l=60n w=600n m=1 nf=1 ",
+      "transformations": [],
+      "normalized_line": 15,
+      "original_fields": {
+        "name": "M3",
+        "nodes": [
+          "VOUT",
+          "VIN1",
+          "net14",
+          "VDD"
+        ],
+        "master": "pmos",
+        "parameters": [
+          "l=60n",
+          "w=600n",
+          "m=1",
+          "nf=1"
+        ],
+        "parenthesized": true,
+        "scope": "NOR",
+        "source_lines": [
+          15
+        ]
+      }
+    },
+    {
+      "source": "/workspace/Netlist2Schematic/data/align_pairs/cdb_lfa_non_overlapping_clock_generator/Netlist",
+      "source_lines": [
+        16
+      ],
+      "raw": "    M2 (net14 VIN2 VDD VDD) pmos l=60n w=600n m=1 nf=1 ",
+      "code": "M2 (net14 VIN2 VDD VDD) pmos l=60n w=600n m=1 nf=1 ",
+      "tokens": [
+        "M2",
+        "(net14 VIN2 VDD VDD)",
+        "pmos",
+        "l=60n",
+        "w=600n",
+        "m=1",
+        "nf=1"
+      ],
+      "scope": "NOR",
+      "keyword": "m2",
+      "block": null,
+      "disposition": "included",
+      "normalized": "M2 (net14 VIN2 VDD VDD) pmos l=60n w=600n m=1 nf=1 ",
+      "transformations": [],
+      "normalized_line": 16,
+      "original_fields": {
+        "name": "M2",
+        "nodes": [
+          "net14",
+          "VIN2",
+          "VDD",
+          "VDD"
+        ],
+        "master": "pmos",
+        "parameters": [
+          "l=60n",
+          "w=600n",
+          "m=1",
+          "nf=1"
+        ],
+        "parenthesized": true,
+        "scope": "NOR",
+        "source_lines": [
+          16
+        ]
+      }
+    },
+    {
+      "source": "/workspace/Netlist2Schematic/data/align_pairs/cdb_lfa_non_overlapping_clock_generator/Netlist",
+      "source_lines": [
+        17
+      ],
+      "raw": "ends NOR",
+      "code": "ends NOR",
+      "tokens": [
+        "ends",
+        "NOR"
+      ],
+      "scope": "NOR",
+      "keyword": ".ends",
+      "block": null,
+      "disposition": "included",
+      "normalized": ".ends NOR",
+      "transformations": [
+        "declaration_to_spice"
+      ],
+      "normalized_line": 17,
+      "original_fields": null
+    },
+    {
+      "source": "/workspace/Netlist2Schematic/data/align_pairs/cdb_lfa_non_overlapping_clock_generator/Netlist",
+      "source_lines": [
+        18
+      ],
+      "raw": "// End of subcircuit definition.",
+      "code": "",
+      "tokens": [],
+      "scope": null,
+      "keyword": "",
+      "block": "comment",
+      "disposition": "included",
+      "normalized": "// End of subcircuit definition.",
+      "transformations": [],
+      "normalized_line": 18,
+      "original_fields": null
+    },
+    {
+      "source": "/workspace/Netlist2Schematic/data/align_pairs/cdb_lfa_non_overlapping_clock_generator/Netlist",
+      "source_lines": [
+        19
+      ],
+      "raw": "",
+      "code": "",
+      "tokens": [],
+      "scope": null,
+      "keyword": "",
+      "block": "blank",
+      "disposition": "included",
+      "normalized": "",
+      "transformations": [],
+      "normalized_line": 19,
+      "original_fields": null
+    },
+    {
+      "source": "/workspace/Netlist2Schematic/data/align_pairs/cdb_lfa_non_overlapping_clock_generator/Netlist",
+      "source_lines": [
+        20
+      ],
+      "raw": "// Library name: EnergyHarvesting",
+      "code": "",
+      "tokens": [],
+      "scope": null,
+      "keyword": "",
+      "block": "comment",
+      "disposition": "included",
+      "normalized": "// Library name: EnergyHarvesting",
+      "transformations": [],
+      "normalized_line": 20,
+      "original_fields": null
+    },
+    {
+      "source": "/workspace/Netlist2Schematic/data/align_pairs/cdb_lfa_non_overlapping_clock_generator/Netlist",
+      "source_lines": [
+        21
+      ],
+      "raw": "// Cell name: INV1x",
+      "code": "",
+      "tokens": [],
+      "scope": null,
+      "keyword": "",
+      "block": "comment",
+      "disposition": "included",
+      "normalized": "// Cell name: INV1x",
+      "transformations": [],
+      "normalized_line": 21,
+      "original_fields": null
+    },
+    {
+      "source": "/workspace/Netlist2Schematic/data/align_pairs/cdb_lfa_non_overlapping_clock_generator/Netlist",
+      "source_lines": [
+        22
+      ],
+      "raw": "// View name: schematic",
+      "code": "",
+      "tokens": [],
+      "scope": null,
+      "keyword": "",
+      "block": "comment",
+      "disposition": "included",
+      "normalized": "// View name: schematic",
+      "transformations": [],
+      "normalized_line": 22,
+      "original_fields": null
+    },
+    {
+      "source": "/workspace/Netlist2Schematic/data/align_pairs/cdb_lfa_non_overlapping_clock_generator/Netlist",
+      "source_lines": [
+        23
+      ],
+      "raw": "subckt INV1x GND VDD VIN VOUT",
+      "code": "subckt INV1x GND VDD VIN VOUT",
+      "tokens": [
+        "subckt",
+        "INV1x",
+        "GND",
+        "VDD",
+        "VIN",
+        "VOUT"
+      ],
+      "scope": "INV1x",
+      "keyword": ".subckt",
+      "block": null,
+      "disposition": "included",
+      "normalized": ".subckt INV1x GND VDD VIN VOUT",
+      "transformations": [
+        "declaration_to_spice"
+      ],
+      "normalized_line": 23,
+      "original_fields": null
+    },
+    {
+      "source": "/workspace/Netlist2Schematic/data/align_pairs/cdb_lfa_non_overlapping_clock_generator/Netlist",
+      "source_lines": [
+        24
+      ],
+      "raw": "    M0 (VOUT VIN GND GND) nmos l=60n w=120.0n m=1 nf=1 ",
+      "code": "M0 (VOUT VIN GND GND) nmos l=60n w=120.0n m=1 nf=1 ",
+      "tokens": [
+        "M0",
+        "(VOUT VIN GND GND)",
+        "nmos",
+        "l=60n",
+        "w=120.0n",
+        "m=1",
+        "nf=1"
+      ],
+      "scope": "INV1x",
+      "keyword": "m0",
+      "block": null,
+      "disposition": "included",
+      "normalized": "M0 (VOUT VIN GND GND) nmos l=60n w=120.0n m=1 nf=1 ",
+      "transformations": [],
+      "normalized_line": 24,
+      "original_fields": {
+        "name": "M0",
+        "nodes": [
+          "VOUT",
+          "VIN",
+          "GND",
+          "GND"
+        ],
+        "master": "nmos",
+        "parameters": [
+          "l=60n",
+          "w=120.0n",
+          "m=1",
+          "nf=1"
+        ],
+        "parenthesized": true,
+        "scope": "INV1x",
+        "source_lines": [
+          24
+        ]
+      }
+    },
+    {
+      "source": "/workspace/Netlist2Schematic/data/align_pairs/cdb_lfa_non_overlapping_clock_generator/Netlist",
+      "source_lines": [
+        25
+      ],
+      "raw": "    M1 (VOUT VIN VDD VDD) pmos l=60n w=240.0n m=1 nf=1 ",
+      "code": "M1 (VOUT VIN VDD VDD) pmos l=60n w=240.0n m=1 nf=1 ",
+      "tokens": [
+        "M1",
+        "(VOUT VIN VDD VDD)",
+        "pmos",
+        "l=60n",
+        "w=240.0n",
+        "m=1",
+        "nf=1"
+      ],
+      "scope": "INV1x",
+      "keyword": "m1",
+      "block": null,
+      "disposition": "included",
+      "normalized": "M1 (VOUT VIN VDD VDD) pmos l=60n w=240.0n m=1 nf=1 ",
+      "transformations": [],
+      "normalized_line": 25,
+      "original_fields": {
+        "name": "M1",
+        "nodes": [
+          "VOUT",
+          "VIN",
+          "VDD",
+          "VDD"
+        ],
+        "master": "pmos",
+        "parameters": [
+          "l=60n",
+          "w=240.0n",
+          "m=1",
+          "nf=1"
+        ],
+        "parenthesized": true,
+        "scope": "INV1x",
+        "source_lines": [
+          25
+        ]
+      }
+    },
+    {
+      "source": "/workspace/Netlist2Schematic/data/align_pairs/cdb_lfa_non_overlapping_clock_generator/Netlist",
+      "source_lines": [
+        26
+      ],
+      "raw": "ends INV1x",
+      "code": "ends INV1x",
+      "tokens": [
+        "ends",
+        "INV1x"
+      ],
+      "scope": "INV1x",
+      "keyword": ".ends",
+      "block": null,
+      "disposition": "included",
+      "normalized": ".ends INV1x",
+      "transformations": [
+        "declaration_to_spice"
+      ],
+      "normalized_line": 26,
+      "original_fields": null
+    },
+    {
+      "source": "/workspace/Netlist2Schematic/data/align_pairs/cdb_lfa_non_overlapping_clock_generator/Netlist",
+      "source_lines": [
+        27
+      ],
+      "raw": "// End of subcircuit definition.",
+      "code": "",
+      "tokens": [],
+      "scope": null,
+      "keyword": "",
+      "block": "comment",
+      "disposition": "included",
+      "normalized": "// End of subcircuit definition.",
+      "transformations": [],
+      "normalized_line": 27,
+      "original_fields": null
+    },
+    {
+      "source": "/workspace/Netlist2Schematic/data/align_pairs/cdb_lfa_non_overlapping_clock_generator/Netlist",
+      "source_lines": [
+        28
+      ],
+      "raw": "",
+      "code": "",
+      "tokens": [],
+      "scope": null,
+      "keyword": "",
+      "block": "blank",
+      "disposition": "included",
+      "normalized": "",
+      "transformations": [],
+      "normalized_line": 28,
+      "original_fields": null
+    },
+    {
+      "source": "/workspace/Netlist2Schematic/data/align_pairs/cdb_lfa_non_overlapping_clock_generator/Netlist",
+      "source_lines": [
+        29
+      ],
+      "raw": "// Library name: DC_converter",
+      "code": "",
+      "tokens": [],
+      "scope": null,
+      "keyword": "",
+      "block": "comment",
+      "disposition": "included",
+      "normalized": "// Library name: DC_converter",
+      "transformations": [],
+      "normalized_line": 29,
+      "original_fields": null
+    },
+    {
+      "source": "/workspace/Netlist2Schematic/data/align_pairs/cdb_lfa_non_overlapping_clock_generator/Netlist",
+      "source_lines": [
+        30
+      ],
+      "raw": "// Cell name: INV_L2x",
+      "code": "",
+      "tokens": [],
+      "scope": null,
+      "keyword": "",
+      "block": "comment",
+      "disposition": "included",
+      "normalized": "// Cell name: INV_L2x",
+      "transformations": [],
+      "normalized_line": 30,
+      "original_fields": null
+    },
+    {
+      "source": "/workspace/Netlist2Schematic/data/align_pairs/cdb_lfa_non_overlapping_clock_generator/Netlist",
+      "source_lines": [
+        31
+      ],
+      "raw": "// View name: schematic",
+      "code": "",
+      "tokens": [],
+      "scope": null,
+      "keyword": "",
+      "block": "comment",
+      "disposition": "included",
+      "normalized": "// View name: schematic",
+      "transformations": [],
+      "normalized_line": 31,
+      "original_fields": null
+    },
+    {
+      "source": "/workspace/Netlist2Schematic/data/align_pairs/cdb_lfa_non_overlapping_clock_generator/Netlist",
+      "source_lines": [
+        32
+      ],
+      "raw": "subckt INV_L2x GND VDD VIN VOUT",
+      "code": "subckt INV_L2x GND VDD VIN VOUT",
+      "tokens": [
+        "subckt",
+        "INV_L2x",
+        "GND",
+        "VDD",
+        "VIN",
+        "VOUT"
+      ],
+      "scope": "INV_L2x",
+      "keyword": ".subckt",
+      "block": null,
+      "disposition": "included",
+      "normalized": ".subckt INV_L2x GND VDD VIN VOUT",
+      "transformations": [
+        "declaration_to_spice"
+      ],
+      "normalized_line": 32,
+      "original_fields": null
+    },
+    {
+      "source": "/workspace/Netlist2Schematic/data/align_pairs/cdb_lfa_non_overlapping_clock_generator/Netlist",
+      "source_lines": [
+        33
+      ],
+      "raw": "    M0 (VOUT VIN GND GND) nmos l=120.0n w=120.0n m=1 nf=1 ",
+      "code": "M0 (VOUT VIN GND GND) nmos l=120.0n w=120.0n m=1 nf=1 ",
+      "tokens": [
+        "M0",
+        "(VOUT VIN GND GND)",
+        "nmos",
+        "l=120.0n",
+        "w=120.0n",
+        "m=1",
+        "nf=1"
+      ],
+      "scope": "INV_L2x",
+      "keyword": "m0",
+      "block": null,
+      "disposition": "included",
+      "normalized": "M0 (VOUT VIN GND GND) nmos l=120.0n w=120.0n m=1 nf=1 ",
+      "transformations": [],
+      "normalized_line": 33,
+      "original_fields": {
+        "name": "M0",
+        "nodes": [
+          "VOUT",
+          "VIN",
+          "GND",
+          "GND"
+        ],
+        "master": "nmos",
+        "parameters": [
+          "l=120.0n",
+          "w=120.0n",
+          "m=1",
+          "nf=1"
+        ],
+        "parenthesized": true,
+        "scope": "INV_L2x",
+        "source_lines": [
+          33
+        ]
+      }
+    },
+    {
+      "source": "/workspace/Netlist2Schematic/data/align_pairs/cdb_lfa_non_overlapping_clock_generator/Netlist",
+      "source_lines": [
+        34
+      ],
+      "raw": "    M1 (VOUT VIN VDD VDD) pmos l=120.0n w=240.0n m=1 nf=1 ",
+      "code": "M1 (VOUT VIN VDD VDD) pmos l=120.0n w=240.0n m=1 nf=1 ",
+      "tokens": [
+        "M1",
+        "(VOUT VIN VDD VDD)",
+        "pmos",
+        "l=120.0n",
+        "w=240.0n",
+        "m=1",
+        "nf=1"
+      ],
+      "scope": "INV_L2x",
+      "keyword": "m1",
+      "block": null,
+      "disposition": "included",
+      "normalized": "M1 (VOUT VIN VDD VDD) pmos l=120.0n w=240.0n m=1 nf=1 ",
+      "transformations": [],
+      "normalized_line": 34,
+      "original_fields": {
+        "name": "M1",
+        "nodes": [
+          "VOUT",
+          "VIN",
+          "VDD",
+          "VDD"
+        ],
+        "master": "pmos",
+        "parameters": [
+          "l=120.0n",
+          "w=240.0n",
+          "m=1",
+          "nf=1"
+        ],
+        "parenthesized": true,
+        "scope": "INV_L2x",
+        "source_lines": [
+          34
+        ]
+      }
+    },
+    {
+      "source": "/workspace/Netlist2Schematic/data/align_pairs/cdb_lfa_non_overlapping_clock_generator/Netlist",
+      "source_lines": [
+        35
+      ],
+      "raw": "ends INV_L2x",
+      "code": "ends INV_L2x",
+      "tokens": [
+        "ends",
+        "INV_L2x"
+      ],
+      "scope": "INV_L2x",
+      "keyword": ".ends",
+      "block": null,
+      "disposition": "included",
+      "normalized": ".ends INV_L2x",
+      "transformations": [
+        "declaration_to_spice"
+      ],
+      "normalized_line": 35,
+      "original_fields": null
+    },
+    {
+      "source": "/workspace/Netlist2Schematic/data/align_pairs/cdb_lfa_non_overlapping_clock_generator/Netlist",
+      "source_lines": [
+        36
+      ],
+      "raw": "// End of subcircuit definition.",
+      "code": "",
+      "tokens": [],
+      "scope": null,
+      "keyword": "",
+      "block": "comment",
+      "disposition": "included",
+      "normalized": "// End of subcircuit definition.",
+      "transformations": [],
+      "normalized_line": 36,
+      "original_fields": null
+    },
+    {
+      "source": "/workspace/Netlist2Schematic/data/align_pairs/cdb_lfa_non_overlapping_clock_generator/Netlist",
+      "source_lines": [
+        37
+      ],
+      "raw": "",
+      "code": "",
+      "tokens": [],
+      "scope": null,
+      "keyword": "",
+      "block": "blank",
+      "disposition": "included",
+      "normalized": "",
+      "transformations": [],
+      "normalized_line": 37,
+      "original_fields": null
+    },
+    {
+      "source": "/workspace/Netlist2Schematic/data/align_pairs/cdb_lfa_non_overlapping_clock_generator/Netlist",
+      "source_lines": [
+        38
+      ],
+      "raw": "// Library name: DC_converter",
+      "code": "",
+      "tokens": [],
+      "scope": null,
+      "keyword": "",
+      "block": "comment",
+      "disposition": "included",
+      "normalized": "// Library name: DC_converter",
+      "transformations": [],
+      "normalized_line": 38,
+      "original_fields": null
+    },
+    {
+      "source": "/workspace/Netlist2Schematic/data/align_pairs/cdb_lfa_non_overlapping_clock_generator/Netlist",
+      "source_lines": [
+        39
+      ],
+      "raw": "// Cell name: NAND",
+      "code": "",
+      "tokens": [],
+      "scope": null,
+      "keyword": "",
+      "block": "comment",
+      "disposition": "included",
+      "normalized": "// Cell name: NAND",
+      "transformations": [],
+      "normalized_line": 39,
+      "original_fields": null
+    },
+    {
+      "source": "/workspace/Netlist2Schematic/data/align_pairs/cdb_lfa_non_overlapping_clock_generator/Netlist",
+      "source_lines": [
+        40
+      ],
+      "raw": "// View name: schematic",
+      "code": "",
+      "tokens": [],
+      "scope": null,
+      "keyword": "",
+      "block": "comment",
+      "disposition": "included",
+      "normalized": "// View name: schematic",
+      "transformations": [],
+      "normalized_line": 40,
+      "original_fields": null
+    },
+    {
+      "source": "/workspace/Netlist2Schematic/data/align_pairs/cdb_lfa_non_overlapping_clock_generator/Netlist",
+      "source_lines": [
+        41
+      ],
+      "raw": "subckt NAND GND VDD VIN1 VIN2 VOUT",
+      "code": "subckt NAND GND VDD VIN1 VIN2 VOUT",
+      "tokens": [
+        "subckt",
+        "NAND",
+        "GND",
+        "VDD",
+        "VIN1",
+        "VIN2",
+        "VOUT"
+      ],
+      "scope": "NAND",
+      "keyword": ".subckt",
+      "block": null,
+      "disposition": "included",
+      "normalized": ".subckt NAND GND VDD VIN1 VIN2 VOUT",
+      "transformations": [
+        "declaration_to_spice"
+      ],
+      "normalized_line": 41,
+      "original_fields": null
+    },
+    {
+      "source": "/workspace/Netlist2Schematic/data/align_pairs/cdb_lfa_non_overlapping_clock_generator/Netlist",
+      "source_lines": [
+        42
+      ],
+      "raw": "    M2 (VOUT VIN1 net16 GND) nmos l=60n w=240.0n m=1 nf=1 ",
+      "code": "M2 (VOUT VIN1 net16 GND) nmos l=60n w=240.0n m=1 nf=1 ",
+      "tokens": [
+        "M2",
+        "(VOUT VIN1 net16 GND)",
+        "nmos",
+        "l=60n",
+        "w=240.0n",
+        "m=1",
+        "nf=1"
+      ],
+      "scope": "NAND",
+      "keyword": "m2",
+      "block": null,
+      "disposition": "included",
+      "normalized": "M2 (VOUT VIN1 net16 GND) nmos l=60n w=240.0n m=1 nf=1 ",
+      "transformations": [],
+      "normalized_line": 42,
+      "original_fields": {
+        "name": "M2",
+        "nodes": [
+          "VOUT",
+          "VIN1",
+          "net16",
+          "GND"
+        ],
+        "master": "nmos",
+        "parameters": [
+          "l=60n",
+          "w=240.0n",
+          "m=1",
+          "nf=1"
+        ],
+        "parenthesized": true,
+        "scope": "NAND",
+        "source_lines": [
+          42
+        ]
+      }
+    },
+    {
+      "source": "/workspace/Netlist2Schematic/data/align_pairs/cdb_lfa_non_overlapping_clock_generator/Netlist",
+      "source_lines": [
+        43
+      ],
+      "raw": "    M3 (net16 VIN2 GND GND) nmos l=60n w=240.0n m=1 nf=1 ",
+      "code": "M3 (net16 VIN2 GND GND) nmos l=60n w=240.0n m=1 nf=1 ",
+      "tokens": [
+        "M3",
+        "(net16 VIN2 GND GND)",
+        "nmos",
+        "l=60n",
+        "w=240.0n",
+        "m=1",
+        "nf=1"
+      ],
+      "scope": "NAND",
+      "keyword": "m3",
+      "block": null,
+      "disposition": "included",
+      "normalized": "M3 (net16 VIN2 GND GND) nmos l=60n w=240.0n m=1 nf=1 ",
+      "transformations": [],
+      "normalized_line": 43,
+      "original_fields": {
+        "name": "M3",
+        "nodes": [
+          "net16",
+          "VIN2",
+          "GND",
+          "GND"
+        ],
+        "master": "nmos",
+        "parameters": [
+          "l=60n",
+          "w=240.0n",
+          "m=1",
+          "nf=1"
+        ],
+        "parenthesized": true,
+        "scope": "NAND",
+        "source_lines": [
+          43
+        ]
+      }
+    },
+    {
+      "source": "/workspace/Netlist2Schematic/data/align_pairs/cdb_lfa_non_overlapping_clock_generator/Netlist",
+      "source_lines": [
+        44
+      ],
+      "raw": "    M0 (VOUT VIN1 VDD VDD) pmos l=60n w=240.0n m=1 nf=1 ",
+      "code": "M0 (VOUT VIN1 VDD VDD) pmos l=60n w=240.0n m=1 nf=1 ",
+      "tokens": [
+        "M0",
+        "(VOUT VIN1 VDD VDD)",
+        "pmos",
+        "l=60n",
+        "w=240.0n",
+        "m=1",
+        "nf=1"
+      ],
+      "scope": "NAND",
+      "keyword": "m0",
+      "block": null,
+      "disposition": "included",
+      "normalized": "M0 (VOUT VIN1 VDD VDD) pmos l=60n w=240.0n m=1 nf=1 ",
+      "transformations": [],
+      "normalized_line": 44,
+      "original_fields": {
+        "name": "M0",
+        "nodes": [
+          "VOUT",
+          "VIN1",
+          "VDD",
+          "VDD"
+        ],
+        "master": "pmos",
+        "parameters": [
+          "l=60n",
+          "w=240.0n",
+          "m=1",
+          "nf=1"
+        ],
+        "parenthesized": true,
+        "scope": "NAND",
+        "source_lines": [
+          44
+        ]
+      }
+    },
+    {
+      "source": "/workspace/Netlist2Schematic/data/align_pairs/cdb_lfa_non_overlapping_clock_generator/Netlist",
+      "source_lines": [
+        45
+      ],
+      "raw": "    M1 (VOUT VIN2 VDD VDD) pmos l=60n w=240.0n m=1 nf=1 ",
+      "code": "M1 (VOUT VIN2 VDD VDD) pmos l=60n w=240.0n m=1 nf=1 ",
+      "tokens": [
+        "M1",
+        "(VOUT VIN2 VDD VDD)",
+        "pmos",
+        "l=60n",
+        "w=240.0n",
+        "m=1",
+        "nf=1"
+      ],
+      "scope": "NAND",
+      "keyword": "m1",
+      "block": null,
+      "disposition": "included",
+      "normalized": "M1 (VOUT VIN2 VDD VDD) pmos l=60n w=240.0n m=1 nf=1 ",
+      "transformations": [],
+      "normalized_line": 45,
+      "original_fields": {
+        "name": "M1",
+        "nodes": [
+          "VOUT",
+          "VIN2",
+          "VDD",
+          "VDD"
+        ],
+        "master": "pmos",
+        "parameters": [
+          "l=60n",
+          "w=240.0n",
+          "m=1",
+          "nf=1"
+        ],
+        "parenthesized": true,
+        "scope": "NAND",
+        "source_lines": [
+          45
+        ]
+      }
+    },
+    {
+      "source": "/workspace/Netlist2Schematic/data/align_pairs/cdb_lfa_non_overlapping_clock_generator/Netlist",
+      "source_lines": [
+        46
+      ],
+      "raw": "ends NAND",
+      "code": "ends NAND",
+      "tokens": [
+        "ends",
+        "NAND"
+      ],
+      "scope": "NAND",
+      "keyword": ".ends",
+      "block": null,
+      "disposition": "included",
+      "normalized": ".ends NAND",
+      "transformations": [
+        "declaration_to_spice"
+      ],
+      "normalized_line": 46,
+      "original_fields": null
+    },
+    {
+      "source": "/workspace/Netlist2Schematic/data/align_pairs/cdb_lfa_non_overlapping_clock_generator/Netlist",
+      "source_lines": [
+        47
+      ],
+      "raw": "// End of subcircuit definition.",
+      "code": "",
+      "tokens": [],
+      "scope": null,
+      "keyword": "",
+      "block": "comment",
+      "disposition": "included",
+      "normalized": "// End of subcircuit definition.",
+      "transformations": [],
+      "normalized_line": 47,
+      "original_fields": null
+    },
+    {
+      "source": "/workspace/Netlist2Schematic/data/align_pairs/cdb_lfa_non_overlapping_clock_generator/Netlist",
+      "source_lines": [
+        48
+      ],
+      "raw": "",
+      "code": "",
+      "tokens": [],
+      "scope": null,
+      "keyword": "",
+      "block": "blank",
+      "disposition": "included",
+      "normalized": "",
+      "transformations": [],
+      "normalized_line": 48,
+      "original_fields": null
+    },
+    {
+      "source": "/workspace/Netlist2Schematic/data/align_pairs/cdb_lfa_non_overlapping_clock_generator/Netlist",
+      "source_lines": [
+        49
+      ],
+      "raw": "// Library name: EnergyHarvesting",
+      "code": "",
+      "tokens": [],
+      "scope": null,
+      "keyword": "",
+      "block": "comment",
+      "disposition": "included",
+      "normalized": "// Library name: EnergyHarvesting",
+      "transformations": [],
+      "normalized_line": 49,
+      "original_fields": null
+    },
+    {
+      "source": "/workspace/Netlist2Schematic/data/align_pairs/cdb_lfa_non_overlapping_clock_generator/Netlist",
+      "source_lines": [
+        50
+      ],
+      "raw": "// Cell name: NON_OVLP3",
+      "code": "",
+      "tokens": [],
+      "scope": null,
+      "keyword": "",
+      "block": "comment",
+      "disposition": "included",
+      "normalized": "// Cell name: NON_OVLP3",
+      "transformations": [],
+      "normalized_line": 50,
+      "original_fields": null
+    },
+    {
+      "source": "/workspace/Netlist2Schematic/data/align_pairs/cdb_lfa_non_overlapping_clock_generator/Netlist",
+      "source_lines": [
+        51
+      ],
+      "raw": "// View name: schematic",
+      "code": "",
+      "tokens": [],
+      "scope": null,
+      "keyword": "",
+      "block": "comment",
+      "disposition": "included",
+      "normalized": "// View name: schematic",
+      "transformations": [],
+      "normalized_line": 51,
+      "original_fields": null
+    },
+    {
+      "source": "/workspace/Netlist2Schematic/data/align_pairs/cdb_lfa_non_overlapping_clock_generator/Netlist",
+      "source_lines": [
+        52
+      ],
+      "raw": "I36 (GND VDD net06 CLK A) NOR",
+      "code": "I36 (GND VDD net06 CLK A) NOR",
+      "tokens": [
+        "I36",
+        "(GND VDD net06 CLK A)",
+        "NOR"
+      ],
+      "scope": null,
+      "keyword": "i36",
+      "block": null,
+      "disposition": "included",
+      "normalized": "I36 (GND VDD net06 CLK A) NOR",
+      "transformations": [],
+      "normalized_line": 52,
+      "original_fields": {
+        "name": "I36",
+        "nodes": [
+          "GND",
+          "VDD",
+          "net06",
+          "CLK",
+          "A"
+        ],
+        "master": "NOR",
+        "parameters": [],
+        "parenthesized": true,
+        "scope": null,
+        "source_lines": [
+          52
+        ]
+      }
+    },
+    {
+      "source": "/workspace/Netlist2Schematic/data/align_pairs/cdb_lfa_non_overlapping_clock_generator/Netlist",
+      "source_lines": [
+        53
+      ],
+      "raw": "I1 (GND VDD net011 net010 B) NOR",
+      "code": "I1 (GND VDD net011 net010 B) NOR",
+      "tokens": [
+        "I1",
+        "(GND VDD net011 net010 B)",
+        "NOR"
+      ],
+      "scope": null,
+      "keyword": "i1",
+      "block": null,
+      "disposition": "included",
+      "normalized": "I1 (GND VDD net011 net010 B) NOR",
+      "transformations": [],
+      "normalized_line": 53,
+      "original_fields": {
+        "name": "I1",
+        "nodes": [
+          "GND",
+          "VDD",
+          "net011",
+          "net010",
+          "B"
+        ],
+        "master": "NOR",
+        "parameters": [],
+        "parenthesized": true,
+        "scope": null,
+        "source_lines": [
+          53
+        ]
+      }
+    },
+    {
+      "source": "/workspace/Netlist2Schematic/data/align_pairs/cdb_lfa_non_overlapping_clock_generator/Netlist",
+      "source_lines": [
+        54
+      ],
+      "raw": "I37 (GND VDD CLK net010) INV1x",
+      "code": "I37 (GND VDD CLK net010) INV1x",
+      "tokens": [
+        "I37",
+        "(GND VDD CLK net010)",
+        "INV1x"
+      ],
+      "scope": null,
+      "keyword": "i37",
+      "block": null,
+      "disposition": "included",
+      "normalized": "I37 (GND VDD CLK net010) INV1x",
+      "transformations": [],
+      "normalized_line": 54,
+      "original_fields": {
+        "name": "I37",
+        "nodes": [
+          "GND",
+          "VDD",
+          "CLK",
+          "net010"
+        ],
+        "master": "INV1x",
+        "parameters": [],
+        "parenthesized": true,
+        "scope": null,
+        "source_lines": [
+          54
+        ]
+      }
+    },
+    {
+      "source": "/workspace/Netlist2Schematic/data/align_pairs/cdb_lfa_non_overlapping_clock_generator/Netlist",
+      "source_lines": [
+        55
+      ],
+      "raw": "I43 (GND VDD net010 net012) INV1x",
+      "code": "I43 (GND VDD net010 net012) INV1x",
+      "tokens": [
+        "I43",
+        "(GND VDD net010 net012)",
+        "INV1x"
+      ],
+      "scope": null,
+      "keyword": "i43",
+      "block": null,
+      "disposition": "included",
+      "normalized": "I43 (GND VDD net010 net012) INV1x",
+      "transformations": [],
+      "normalized_line": 55,
+      "original_fields": {
+        "name": "I43",
+        "nodes": [
+          "GND",
+          "VDD",
+          "net010",
+          "net012"
+        ],
+        "master": "INV1x",
+        "parameters": [],
+        "parenthesized": true,
+        "scope": null,
+        "source_lines": [
+          55
+        ]
+      }
+    },
+    {
+      "source": "/workspace/Netlist2Schematic/data/align_pairs/cdb_lfa_non_overlapping_clock_generator/Netlist",
+      "source_lines": [
+        56
+      ],
+      "raw": "I39 (GND VDD net09 net011) INV_L2x",
+      "code": "I39 (GND VDD net09 net011) INV_L2x",
+      "tokens": [
+        "I39",
+        "(GND VDD net09 net011)",
+        "INV_L2x"
+      ],
+      "scope": null,
+      "keyword": "i39",
+      "block": null,
+      "disposition": "included",
+      "normalized": "I39 (GND VDD net09 net011) INV_L2x",
+      "transformations": [],
+      "normalized_line": 56,
+      "original_fields": {
+        "name": "I39",
+        "nodes": [
+          "GND",
+          "VDD",
+          "net09",
+          "net011"
+        ],
+        "master": "INV_L2x",
+        "parameters": [],
+        "parenthesized": true,
+        "scope": null,
+        "source_lines": [
+          56
+        ]
+      }
+    },
+    {
+      "source": "/workspace/Netlist2Schematic/data/align_pairs/cdb_lfa_non_overlapping_clock_generator/Netlist",
+      "source_lines": [
+        57
+      ],
+      "raw": "I40 (GND VDD B net08) INV_L2x",
+      "code": "I40 (GND VDD B net08) INV_L2x",
+      "tokens": [
+        "I40",
+        "(GND VDD B net08)",
+        "INV_L2x"
+      ],
+      "scope": null,
+      "keyword": "i40",
+      "block": null,
+      "disposition": "included",
+      "normalized": "I40 (GND VDD B net08) INV_L2x",
+      "transformations": [],
+      "normalized_line": 57,
+      "original_fields": {
+        "name": "I40",
+        "nodes": [
+          "GND",
+          "VDD",
+          "B",
+          "net08"
+        ],
+        "master": "INV_L2x",
+        "parameters": [],
+        "parenthesized": true,
+        "scope": null,
+        "source_lines": [
+          57
+        ]
+      }
+    },
+    {
+      "source": "/workspace/Netlist2Schematic/data/align_pairs/cdb_lfa_non_overlapping_clock_generator/Netlist",
+      "source_lines": [
+        58
+      ],
+      "raw": "I41 (GND VDD net08 net06) INV_L2x",
+      "code": "I41 (GND VDD net08 net06) INV_L2x",
+      "tokens": [
+        "I41",
+        "(GND VDD net08 net06)",
+        "INV_L2x"
+      ],
+      "scope": null,
+      "keyword": "i41",
+      "block": null,
+      "disposition": "included",
+      "normalized": "I41 (GND VDD net08 net06) INV_L2x",
+      "transformations": [],
+      "normalized_line": 58,
+      "original_fields": {
+        "name": "I41",
+        "nodes": [
+          "GND",
+          "VDD",
+          "net08",
+          "net06"
+        ],
+        "master": "INV_L2x",
+        "parameters": [],
+        "parenthesized": true,
+        "scope": null,
+        "source_lines": [
+          58
+        ]
+      }
+    },
+    {
+      "source": "/workspace/Netlist2Schematic/data/align_pairs/cdb_lfa_non_overlapping_clock_generator/Netlist",
+      "source_lines": [
+        59
+      ],
+      "raw": "I38 (GND VDD A net09) INV_L2x",
+      "code": "I38 (GND VDD A net09) INV_L2x",
+      "tokens": [
+        "I38",
+        "(GND VDD A net09)",
+        "INV_L2x"
+      ],
+      "scope": null,
+      "keyword": "i38",
+      "block": null,
+      "disposition": "included",
+      "normalized": "I38 (GND VDD A net09) INV_L2x",
+      "transformations": [],
+      "normalized_line": 59,
+      "original_fields": {
+        "name": "I38",
+        "nodes": [
+          "GND",
+          "VDD",
+          "A",
+          "net09"
+        ],
+        "master": "INV_L2x",
+        "parameters": [],
+        "parenthesized": true,
+        "scope": null,
+        "source_lines": [
+          59
+        ]
+      }
+    },
+    {
+      "source": "/workspace/Netlist2Schematic/data/align_pairs/cdb_lfa_non_overlapping_clock_generator/Netlist",
+      "source_lines": [
+        60
+      ],
+      "raw": "I44 (GND VDD D net010 C) NAND",
+      "code": "I44 (GND VDD D net010 C) NAND",
+      "tokens": [
+        "I44",
+        "(GND VDD D net010 C)",
+        "NAND"
+      ],
+      "scope": null,
+      "keyword": "i44",
+      "block": null,
+      "disposition": "included",
+      "normalized": "I44 (GND VDD D net010 C) NAND",
+      "transformations": [],
+      "normalized_line": 60,
+      "original_fields": {
+        "name": "I44",
+        "nodes": [
+          "GND",
+          "VDD",
+          "D",
+          "net010",
+          "C"
+        ],
+        "master": "NAND",
+        "parameters": [],
+        "parenthesized": true,
+        "scope": null,
+        "source_lines": [
+          60
+        ]
+      }
+    },
+    {
+      "source": "/workspace/Netlist2Schematic/data/align_pairs/cdb_lfa_non_overlapping_clock_generator/Netlist",
+      "source_lines": [
+        61
+      ],
+      "raw": "I45 (GND VDD C net012 D) NAND",
+      "code": "I45 (GND VDD C net012 D) NAND",
+      "tokens": [
+        "I45",
+        "(GND VDD C net012 D)",
+        "NAND"
+      ],
+      "scope": null,
+      "keyword": "i45",
+      "block": null,
+      "disposition": "included",
+      "normalized": "I45 (GND VDD C net012 D) NAND",
+      "transformations": [],
+      "normalized_line": 61,
+      "original_fields": {
+        "name": "I45",
+        "nodes": [
+          "GND",
+          "VDD",
+          "C",
+          "net012",
+          "D"
+        ],
+        "master": "NAND",
+        "parameters": [],
+        "parenthesized": true,
+        "scope": null,
+        "source_lines": [
+          61
+        ]
+      }
+    }
+  ],
+  "context_trace": [],
+  "original_fields": [
+    {
+      "name": "M0",
+      "nodes": [
+        "VOUT",
+        "VIN1",
+        "GND",
+        "GND"
+      ],
+      "master": "nmos",
+      "parameters": [
+        "l=60n",
+        "w=150.0n",
+        "m=1",
+        "nf=1"
+      ],
+      "parenthesized": true,
+      "scope": "NOR",
+      "source_lines": [
+        13
+      ]
+    },
+    {
+      "name": "M1",
+      "nodes": [
+        "VOUT",
+        "VIN2",
+        "GND",
+        "GND"
+      ],
+      "master": "nmos",
+      "parameters": [
+        "l=60n",
+        "w=150.0n",
+        "m=1",
+        "nf=1"
+      ],
+      "parenthesized": true,
+      "scope": "NOR",
+      "source_lines": [
+        14
+      ]
+    },
+    {
+      "name": "M3",
+      "nodes": [
+        "VOUT",
+        "VIN1",
+        "net14",
+        "VDD"
+      ],
+      "master": "pmos",
+      "parameters": [
+        "l=60n",
+        "w=600n",
+        "m=1",
+        "nf=1"
+      ],
+      "parenthesized": true,
+      "scope": "NOR",
+      "source_lines": [
+        15
+      ]
+    },
+    {
+      "name": "M2",
+      "nodes": [
+        "net14",
+        "VIN2",
+        "VDD",
+        "VDD"
+      ],
+      "master": "pmos",
+      "parameters": [
+        "l=60n",
+        "w=600n",
+        "m=1",
+        "nf=1"
+      ],
+      "parenthesized": true,
+      "scope": "NOR",
+      "source_lines": [
+        16
+      ]
+    },
+    {
+      "name": "M0",
+      "nodes": [
+        "VOUT",
+        "VIN",
+        "GND",
+        "GND"
+      ],
+      "master": "nmos",
+      "parameters": [
+        "l=60n",
+        "w=120.0n",
+        "m=1",
+        "nf=1"
+      ],
+      "parenthesized": true,
+      "scope": "INV1x",
+      "source_lines": [
+        24
+      ]
+    },
+    {
+      "name": "M1",
+      "nodes": [
+        "VOUT",
+        "VIN",
+        "VDD",
+        "VDD"
+      ],
+      "master": "pmos",
+      "parameters": [
+        "l=60n",
+        "w=240.0n",
+        "m=1",
+        "nf=1"
+      ],
+      "parenthesized": true,
+      "scope": "INV1x",
+      "source_lines": [
+        25
+      ]
+    },
+    {
+      "name": "M0",
+      "nodes": [
+        "VOUT",
+        "VIN",
+        "GND",
+        "GND"
+      ],
+      "master": "nmos",
+      "parameters": [
+        "l=120.0n",
+        "w=120.0n",
+        "m=1",
+        "nf=1"
+      ],
+      "parenthesized": true,
+      "scope": "INV_L2x",
+      "source_lines": [
+        33
+      ]
+    },
+    {
+      "name": "M1",
+      "nodes": [
+        "VOUT",
+        "VIN",
+        "VDD",
+        "VDD"
+      ],
+      "master": "pmos",
+      "parameters": [
+        "l=120.0n",
+        "w=240.0n",
+        "m=1",
+        "nf=1"
+      ],
+      "parenthesized": true,
+      "scope": "INV_L2x",
+      "source_lines": [
+        34
+      ]
+    },
+    {
+      "name": "M2",
+      "nodes": [
+        "VOUT",
+        "VIN1",
+        "net16",
+        "GND"
+      ],
+      "master": "nmos",
+      "parameters": [
+        "l=60n",
+        "w=240.0n",
+        "m=1",
+        "nf=1"
+      ],
+      "parenthesized": true,
+      "scope": "NAND",
+      "source_lines": [
+        42
+      ]
+    },
+    {
+      "name": "M3",
+      "nodes": [
+        "net16",
+        "VIN2",
+        "GND",
+        "GND"
+      ],
+      "master": "nmos",
+      "parameters": [
+        "l=60n",
+        "w=240.0n",
+        "m=1",
+        "nf=1"
+      ],
+      "parenthesized": true,
+      "scope": "NAND",
+      "source_lines": [
+        43
+      ]
+    },
+    {
+      "name": "M0",
+      "nodes": [
+        "VOUT",
+        "VIN1",
+        "VDD",
+        "VDD"
+      ],
+      "master": "pmos",
+      "parameters": [
+        "l=60n",
+        "w=240.0n",
+        "m=1",
+        "nf=1"
+      ],
+      "parenthesized": true,
+      "scope": "NAND",
+      "source_lines": [
+        44
+      ]
+    },
+    {
+      "name": "M1",
+      "nodes": [
+        "VOUT",
+        "VIN2",
+        "VDD",
+        "VDD"
+      ],
+      "master": "pmos",
+      "parameters": [
+        "l=60n",
+        "w=240.0n",
+        "m=1",
+        "nf=1"
+      ],
+      "parenthesized": true,
+      "scope": "NAND",
+      "source_lines": [
+        45
+      ]
+    },
+    {
+      "name": "I36",
+      "nodes": [
+        "GND",
+        "VDD",
+        "net06",
+        "CLK",
+        "A"
+      ],
+      "master": "NOR",
+      "parameters": [],
+      "parenthesized": true,
+      "scope": null,
+      "source_lines": [
+        52
+      ]
+    },
+    {
+      "name": "I1",
+      "nodes": [
+        "GND",
+        "VDD",
+        "net011",
+        "net010",
+        "B"
+      ],
+      "master": "NOR",
+      "parameters": [],
+      "parenthesized": true,
+      "scope": null,
+      "source_lines": [
+        53
+      ]
+    },
+    {
+      "name": "I37",
+      "nodes": [
+        "GND",
+        "VDD",
+        "CLK",
+        "net010"
+      ],
+      "master": "INV1x",
+      "parameters": [],
+      "parenthesized": true,
+      "scope": null,
+      "source_lines": [
+        54
+      ]
+    },
+    {
+      "name": "I43",
+      "nodes": [
+        "GND",
+        "VDD",
+        "net010",
+        "net012"
+      ],
+      "master": "INV1x",
+      "parameters": [],
+      "parenthesized": true,
+      "scope": null,
+      "source_lines": [
+        55
+      ]
+    },
+    {
+      "name": "I39",
+      "nodes": [
+        "GND",
+        "VDD",
+        "net09",
+        "net011"
+      ],
+      "master": "INV_L2x",
+      "parameters": [],
+      "parenthesized": true,
+      "scope": null,
+      "source_lines": [
+        56
+      ]
+    },
+    {
+      "name": "I40",
+      "nodes": [
+        "GND",
+        "VDD",
+        "B",
+        "net08"
+      ],
+      "master": "INV_L2x",
+      "parameters": [],
+      "parenthesized": true,
+      "scope": null,
+      "source_lines": [
+        57
+      ]
+    },
+    {
+      "name": "I41",
+      "nodes": [
+        "GND",
+        "VDD",
+        "net08",
+        "net06"
+      ],
+      "master": "INV_L2x",
+      "parameters": [],
+      "parenthesized": true,
+      "scope": null,
+      "source_lines": [
+        58
+      ]
+    },
+    {
+      "name": "I38",
+      "nodes": [
+        "GND",
+        "VDD",
+        "A",
+        "net09"
+      ],
+      "master": "INV_L2x",
+      "parameters": [],
+      "parenthesized": true,
+      "scope": null,
+      "source_lines": [
+        59
+      ]
+    },
+    {
+      "name": "I44",
+      "nodes": [
+        "GND",
+        "VDD",
+        "D",
+        "net010",
+        "C"
+      ],
+      "master": "NAND",
+      "parameters": [],
+      "parenthesized": true,
+      "scope": null,
+      "source_lines": [
+        60
+      ]
+    },
+    {
+      "name": "I45",
+      "nodes": [
+        "GND",
+        "VDD",
+        "C",
+        "net012",
+        "D"
+      ],
+      "master": "NAND",
+      "parameters": [],
+      "parenthesized": true,
+      "scope": null,
+      "source_lines": [
+        61
+      ]
+    }
+  ],
+  "case_collisions": [],
+  "semantic_blockers": [],
+  "source_dialect": "spectre_or_mixed",
+  "requires_registry": false,
+  "selected_definitions": [
+    "NOR",
+    "INV1x",
+    "INV_L2x",
+    "NAND"
+  ]
+}

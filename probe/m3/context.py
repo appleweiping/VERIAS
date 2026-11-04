@@ -85,7 +85,7 @@ def build_ctx(item, cfg: ProbeConfig = None, seed_block: int = None, craw: bool 
     import time
 
     import n2s.place as P
-    from n2s.netlist import is_ground, is_supply
+    from n2s.netlist import is_ground_r3 as is_ground, is_supply
 
     from .canon import canonical_rank, wl_colours
     from .hierarchy import build_hierarchy, zsrc
@@ -100,13 +100,16 @@ def build_ctx(item, cfg: ProbeConfig = None, seed_block: int = None, craw: bool 
     # downstream (I6 analysis, leaf models, the round-2 realize/router iterating c.devices) depends on line order
     port_dirs = {p.name: p.direction for p in getattr(c_in.interface, "ports", []) or []
                  if getattr(p, "direction", None)}
-    rm0 = rolemap(c_in, protect_matched=cfg.production)
+    xs = tuple(item.get("declared_supply", ()) or ())   # round 5 (review 2): supplies declared by topology
+    rm0 = rolemap(c_in, protect_matched=cfg.production, extra_supply=xs)
     rank0 = canonical_rank(c_in, rm0.supply, rm0.ground, port_dirs)
     from n2s.netlist import Circuit
     c = copy.copy(c_in)
     c.devices = sorted(c_in.devices, key=lambda d: rank0[d.name])
     ctx = Ctx(cid=item["id"], c=c, cfg=cfg, seed_block=sb, item=item, ref=item.get("ref_schematic"))
-    ctx.rm = rolemap(c, protect_matched=cfg.production)
+    ctx.rm = rolemap(c, protect_matched=cfg.production, extra_supply=xs,
+                     out_not_rail=bool(item.get("out_not_rail", False)),     # round 7 (flag outnotrail)
+                     glyph_io=bool(item.get("glyph_io", False)))             # round 7 (flag glyphio)
     ctx.st, ctx.groups, ctx.selfs = structures(c, ctx.rm)
     ctx.pc = classify_pairs(ctx.rm.res)
     ctx.pairs0 = default_pairset(ctx.pc, cfg.sym)
@@ -118,13 +121,22 @@ def build_ctx(item, cfg: ProbeConfig = None, seed_block: int = None, craw: bool 
     ctx.cache = LeafCache(ctx)
     with ctx.rails_ctx():
         ctx.infos, lvl = P.analyze_devices(c)
+        if item.get("passive_chains"):     # round 7 (rf R5, flag chains): supply-to-node passive chains as columns
+            from n2s.mirror_pairs import chain_edges, passive_chains
+            chains = passive_chains(c, set(ctx.rm.supply) | set(ctx.rm.ground))
+            if chains:
+                ctx._r7_chains = chains
+                ctx.infos, lvl = P.analyze_devices(c, extra_edges=chain_edges(chains, ctx.rm.ground))
         n = len(c.devices)
         chain = 1
         oriented = [v for k, v in lvl.items() if not is_ground(k)]
         if oriented:
             chain = max(oriented) + 1
         ctx.R = max(1, min(chain, n)) + (1 if any(not i.vertical for i in ctx.infos.values()) else 0)
-        ctx.h = build_hierarchy(c, ctx.rm, ctx.rank)
+        ctx.h = build_hierarchy(c, ctx.rm, ctx.rank,     # round 7 (rf R7, flag gatenet): gate networks, aux block
+                                gate_nets=bool(item.get("gate_nets", False)),
+                                bias_chains=bool(item.get("bias_chains", False)),   # round 7 (flag biaschain)
+                                bias_copies=bool(item.get("bias_copies", False)))   # round 7 (flag biascopy)
         ctx.sroles = struct_roles(c, ctx.st, use_names=True)
         ctx.sroles_nl = struct_roles(c, ctx.st, use_names=False)
         ctx.z = zsrc(c, ctx.rm, ctx.st, ctx.groups, ctx.h, ctx.rank, ctx.sroles_nl, use_names=cfg.use_names)
@@ -136,4 +148,26 @@ def build_ctx(item, cfg: ProbeConfig = None, seed_block: int = None, craw: bool 
     return ctx
 
 
-__all__ = ["Ctx", "build_ctx", "craw_view"]
+def vertical_chain_rows(ctx) -> int:
+    """Round 7 (R2 prerequisite, flag chainrows): the global row count the leaves need is at least the longest
+    top-down chain of VERTICAL devices (every device with an upper and a lower net, two-terminal loads included).
+    ctx.R counts current-flow levels over channel edges only (n2s.place._net_levels), so a resistive load on top of a
+    series chain (the VGAs: R1 -> MN08 -> MN09 -> MN12 -> MN13 -> MN14 -> MN15, seven devices on six levels) leaves
+    the leaf one row short and it breaks a current-flow order instead (MN12 beside MN13). Cycles are broken as in
+    _net_levels. Returns max(ctx.R, that chain length), capped at the device count."""
+    import networkx as nx
+    g = nx.DiGraph()
+    for inf in (ctx.infos or {}).values():
+        if inf.vertical and inf.upper is not None and inf.lower is not None and inf.upper != inf.lower:
+            g.add_edge(inf.upper, inf.lower)
+    while True:
+        try:
+            cyc = nx.find_cycle(g)
+        except nx.NetworkXNoCycle:
+            break
+        g.remove_edge(*cyc[-1][:2])
+    longest = nx.dag_longest_path_length(g) if g.number_of_edges() else 1
+    return max(ctx.R, min(max(1, longest), len(ctx.c.devices)))
+
+
+__all__ = ["Ctx", "build_ctx", "craw_view", "vertical_chain_rows"]

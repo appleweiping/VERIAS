@@ -1,0 +1,100 @@
+{
+ "condition": "raw",
+ "convert_report": {
+  "by_kind": {
+   "nmos": 3,
+   "pmos": 2
+  },
+  "control_blocks": 0,
+  "converted": 5,
+  "extra_pins": {},
+  "kept_x": [],
+  "ok": true,
+  "pdk": "sky130",
+  "pin_count_errors": [],
+  "unknown_models": []
+ },
+ "deck": "/workspace/n2s-cloud/continuation/nsx-freeze2-recovery-01/inputs/c_e9cc79d8fa4a.sp",
+ "deck_sha256": "72ed1e3502084a46d1f5f0ab5f22d59e746b33ff865f68b2efacb21e98d4a3fc",
+ "dev": {
+  "M1": "M5",
+  "M2": "M2",
+  "M3": "M4",
+  "M4": "M1",
+  "M5": "M3"
+ },
+ "dev_converted": {
+  "M1": "M5",
+  "M2": "M2",
+  "M3": "M4",
+  "M4": "M1",
+  "M5": "M3"
+ },
+ "diagnostic_workaround": null,
+ "id": "c_e9cc79d8fa4a",
+ "ingest_ok": true,
+ "license": [
+  "Apache-2.0"
+ ],
+ "n_devices": 5,
+ "net": {
+  "input": "input",
+  "net1": "net1",
+  "net2": "net2",
+  "output": "output",
+  "vbias": "vbias",
+  "vdd": "vdd",
+  "vss": "vss"
+ },
+ "net_map_issues": [],
+ "opaque_id": "nsx047",
+ "path": "xschem/buffer.sch",
+ "pdk": "sky130",
+ "ports": [
+  {
+   "direction": "in",
+   "name": "vdd",
+   "role": "supply"
+  },
+  {
+   "direction": "in",
+   "name": "vss",
+   "role": "ground"
+  },
+  {
+   "direction": "in",
+   "name": "vbias",
+   "role": "signal"
+  },
+  {
+   "direction": "in",
+   "name": "input",
+   "role": "signal"
+  },
+  {
+   "direction": "out",
+   "name": "output",
+   "role": "signal"
+  }
+ ],
+ "rails_seen_by_framework": {
+  "vdd": "supply",
+  "vss": "ground"
+ },
+ "repo": "efabless/sky130_od_ip__tempsensor",
+ "roundtrip_issues": [],
+ "roundtrip_ok": true,
+ "sch": "/workspace/n2s-cloud/continuation/nsx-freeze2-recovery-01/n2s_data/stage1/efabless__sky130_od_ip__tempsensor/xschem/buffer.sch",
+ "seed": 0,
+ "sha": "646b0d6bec7282bf1081548767d8faa0b70d3c15",
+ "sim_netlist": "/workspace/n2s-cloud/continuation/nsx-freeze2-recovery-01/n2s_data/netlists/sim/c_e9cc79d8fa4a.spice",
+ "sim_sha256": "445a69efcdad1a5564675eca62b21c6fc5f8ef0dc32f1d3e2faac0026742599c",
+ "spice_ground_merge": [],
+ "sym_dirs": [
+  "/workspace/n2s-cloud/continuation/nsx-freeze2-recovery-01/n2s_data/stage1/efabless__sky130_od_ip__tempsensor/xschem",
+  "/workspace/n2s-cloud/continuation/nsx-freeze2-recovery-01/n2s_data/stage1/efabless__sky130_od_ip__tempsensor/xschem",
+  "/workspace/n2s-cloud/continuation/nsx-freeze2-recovery-01/n2s_data/stage1/efabless__sky130_od_ip__tempsensor"
+ ],
+ "tier": "S",
+ "unresolved_cells": []
+}

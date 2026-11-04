@@ -1,0 +1,915 @@
+{
+ "circuit": "cdb_wl_linear_equalizer_2_switches",
+ "image": "data/align_pairs/cdb_wl_linear_equalizer_2_switches/linear_equalizer_2_switches.png",
+ "image_px": [
+  974,
+  1012
+ ],
+ "coordinate_convention": "pixels, origin top-left, y grows downward",
+ "devices": [
+  {
+   "drawn_name": null,
+   "netlist_name": "R1",
+   "netlist_kind": "res",
+   "glyph": "resistor",
+   "absorbed_into": null,
+   "center": [
+    404.5,
+    178.5
+   ],
+   "bbox": [
+    398,
+    150,
+    411,
+    207
+   ],
+   "gate_side": null,
+   "source_toward": null,
+   "label_side": null,
+   "note": "Vertical zigzag at the top of the left outer vertical x=402.5: top pin to the vps rail (y=98.5), bottom pin to the vout1 junction (402.5,240.5)."
+  },
+  {
+   "drawn_name": null,
+   "netlist_name": "R0",
+   "netlist_kind": "res",
+   "glyph": "resistor",
+   "absorbed_into": null,
+   "center": [
+    792.5,
+    178.5
+   ],
+   "bbox": [
+    786,
+    150,
+    799,
+    207
+   ],
+   "gate_side": null,
+   "source_toward": null,
+   "label_side": null,
+   "note": "Vertical zigzag at the top of the right outer vertical x=792.5: vps rail to the vout2 junction (792.5,240.5)."
+  },
+  {
+   "drawn_name": null,
+   "netlist_name": "MN00",
+   "netlist_kind": "nmos",
+   "glyph": "mos_transistor",
+   "absorbed_into": null,
+   "center": [
+    388.5,
+    302.5
+   ],
+   "bbox": [
+    374,
+    274,
+    406,
+    331
+   ],
+   "gate_side": "left",
+   "source_toward": "down",
+   "label_side": null,
+   "note": "Upper left input device: drain up to vout1, gate pin (376.5,302.5) on the vin1 wire, source down to n1."
+  },
+  {
+   "drawn_name": null,
+   "netlist_name": "MN01",
+   "netlist_kind": "nmos",
+   "glyph": "mos_transistor",
+   "absorbed_into": null,
+   "center": [
+    388.5,
+    382.0
+   ],
+   "bbox": [
+    374,
+    354,
+    406,
+    411
+   ],
+   "gate_side": "left",
+   "source_toward": "down",
+   "label_side": null,
+   "note": "Lower left input device: drain n1, gate (376.5,382.5) tied to vin1 via x=342.5, source down the left vertical (n2)."
+  },
+  {
+   "drawn_name": null,
+   "netlist_name": "MN02",
+   "netlist_kind": "nmos",
+   "glyph": "mos_transistor",
+   "absorbed_into": null,
+   "center": [
+    808.5,
+    302.5
+   ],
+   "bbox": [
+    790,
+    274,
+    821,
+    331
+   ],
+   "gate_side": "right",
+   "source_toward": "down",
+   "label_side": null,
+   "note": "Upper right input device (mirror of MN00): drain up to vout2, gate pin (818.5,302.5) on vin2, source to the short wire x=792.5 y 332-353."
+  },
+  {
+   "drawn_name": null,
+   "netlist_name": "MN03",
+   "netlist_kind": "nmos",
+   "glyph": "mos_transistor",
+   "absorbed_into": null,
+   "center": [
+    808.5,
+    382.0
+   ],
+   "bbox": [
+    790,
+    354,
+    821,
+    411
+   ],
+   "gate_side": "right",
+   "source_toward": "down",
+   "label_side": null,
+   "note": "Lower right input device: drain on the short wire shared with the MN02 source, gate (818.5,382.5) tied to vin2 via x=854.5, source down the right vertical (with Rs2, Cs2, MN06 drain); see topology_differences."
+  },
+  {
+   "drawn_name": null,
+   "netlist_name": "MN10",
+   "netlist_kind": "nmos",
+   "glyph": "mos_transistor",
+   "absorbed_into": null,
+   "center": [
+    584.5,
+    428.5
+   ],
+   "bbox": [
+    498,
+    414,
+    671,
+    447
+   ],
+   "gate_side": "top",
+   "source_toward": "left",
+   "label_side": null,
+   "note": "Drawn as TWO series NMOS with a common gate on s0 (gate line y=416.5), horizontal channels, gate plates above. Left part (527.5,428.5) bbox [498,414,557,447]: terminals n21 (wire from the Rs1 right pin) and an unnamed middle node (wire y=444.5, x 556-613); right part (641.5,428.5) bbox [613,414,671,447]: middle node and n31 (wire to the Rs2 left pin). Centre = centroid of the two parts, bbox = their union. Both drawn source arrows sit on the LEFT terminal of each part (netlist source n31 is on the right, toward Rs2).",
+   "drawn_parts": [
+    {
+     "center": [
+      527.5,
+      428.5
+     ],
+     "bbox": [
+      498,
+      414,
+      557,
+      447
+     ],
+     "terminals": [
+      "n21",
+      "mid_s0"
+     ],
+     "arrow_terminal": "left"
+    },
+    {
+     "center": [
+      641.5,
+      428.5
+     ],
+     "bbox": [
+      613,
+      414,
+      671,
+      447
+     ],
+     "terminals": [
+      "mid_s0",
+      "n31"
+     ],
+     "arrow_terminal": "left"
+    }
+   ]
+  },
+  {
+   "drawn_name": null,
+   "netlist_name": "Rs1",
+   "netlist_kind": "res",
+   "glyph": "resistor",
+   "absorbed_into": null,
+   "center": [
+    447.5,
+    444.5
+   ],
+   "bbox": [
+    418,
+    438,
+    477,
+    451
+   ],
+   "gate_side": null,
+   "source_toward": null,
+   "label_side": null,
+   "note": "Horizontal zigzag on the R row y=444.5: left pin to the junction (402.5,444.5) on the left vertical (n2), right pin to the s0 switch pair (n21)."
+  },
+  {
+   "drawn_name": null,
+   "netlist_name": "Rs2",
+   "netlist_kind": "res",
+   "glyph": "resistor",
+   "absorbed_into": null,
+   "center": [
+    747.5,
+    444.5
+   ],
+   "bbox": [
+    718,
+    438,
+    777,
+    451
+   ],
+   "gate_side": null,
+   "source_toward": null,
+   "label_side": null,
+   "note": "Horizontal zigzag on the R row: left pin from the s0 switch pair (n31), right pin to the junction (792.5,444.5) on the right vertical."
+  },
+  {
+   "drawn_name": null,
+   "netlist_name": "MN11",
+   "netlist_kind": "nmos",
+   "glyph": "mos_transistor",
+   "absorbed_into": null,
+   "center": [
+    584.5,
+    596.5
+   ],
+   "bbox": [
+    498,
+    582,
+    671,
+    615
+   ],
+   "gate_side": "top",
+   "source_toward": "left",
+   "label_side": null,
+   "note": "Drawn as TWO series NMOS with a common gate on s1 (gate line y=584.5). Left part (527.5,596.5) bbox [498,582,557,615]: terminals n22 (wire from the Cs1 right pin) and an unnamed middle node (wire y=612.5, x 556-613); right part (641.5,596.5) bbox [613,582,671,615]: middle node and n32 (wire to the Cs2 left pin). Centre = centroid of the two parts, bbox = union. Drawn source arrows on the left terminal of each part (netlist source n32 is on the right, toward Cs2).",
+   "drawn_parts": [
+    {
+     "center": [
+      527.5,
+      596.5
+     ],
+     "bbox": [
+      498,
+      582,
+      557,
+      615
+     ],
+     "terminals": [
+      "n22",
+      "mid_s1"
+     ],
+     "arrow_terminal": "left"
+    },
+    {
+     "center": [
+      641.5,
+      596.5
+     ],
+     "bbox": [
+      613,
+      582,
+      671,
+      615
+     ],
+     "terminals": [
+      "mid_s1",
+      "n32"
+     ],
+     "arrow_terminal": "left"
+    }
+   ]
+  },
+  {
+   "drawn_name": null,
+   "netlist_name": "Cs1",
+   "netlist_kind": "cap",
+   "glyph": "capacitor",
+   "absorbed_into": null,
+   "center": [
+    452.5,
+    611.5
+   ],
+   "bbox": [
+    446,
+    600,
+    467,
+    623
+   ],
+   "gate_side": null,
+   "source_toward": null,
+   "label_side": null,
+   "note": "Vertical plates x=448.5 and 456.5 on the C row y=612.5: left plate to the junction (402.5,612.5) on the left vertical (n2), right plate lead to the s1 switch pair (n22)."
+  },
+  {
+   "drawn_name": null,
+   "netlist_name": "Cs2",
+   "netlist_kind": "cap",
+   "glyph": "capacitor",
+   "absorbed_into": null,
+   "center": [
+    742.5,
+    611.5
+   ],
+   "bbox": [
+    728,
+    600,
+    751,
+    623
+   ],
+   "gate_side": null,
+   "source_toward": null,
+   "label_side": null,
+   "note": "Plates x=738.5 and 746.5 (mirror image of Cs1): left lead from the s1 switch pair (n32), right plate to the junction (792.5,612.5) on the right vertical."
+  },
+  {
+   "drawn_name": null,
+   "netlist_name": "MN08",
+   "netlist_kind": "nmos",
+   "glyph": "mos_transistor",
+   "absorbed_into": null,
+   "center": [
+    171.5,
+    699.5
+   ],
+   "bbox": [
+    154,
+    670,
+    185,
+    729
+   ],
+   "gate_side": "right",
+   "source_toward": "down",
+   "label_side": null,
+   "note": "Bias diode, upper: drain pin (156.5,672) on the vmirror wire from the pin above, gate (182.5,700.5) to the gate column x=226.5 (vmirror), source down to n7."
+  },
+  {
+   "drawn_name": null,
+   "netlist_name": "MN04",
+   "netlist_kind": "nmos",
+   "glyph": "mos_transistor",
+   "absorbed_into": null,
+   "center": [
+    388.5,
+    709.5
+   ],
+   "bbox": [
+    374,
+    680,
+    406,
+    738
+   ],
+   "gate_side": "left",
+   "source_toward": "down",
+   "label_side": null,
+   "note": "Left tail, upper: drain up the left vertical (n2), gate (376.5,708.5) on the vmirror line y=708.5, source to n5."
+  },
+  {
+   "drawn_name": null,
+   "netlist_name": "MN06",
+   "netlist_kind": "nmos",
+   "glyph": "mos_transistor",
+   "absorbed_into": null,
+   "center": [
+    776.5,
+    709.5
+   ],
+   "bbox": [
+    764,
+    680,
+    795,
+    738
+   ],
+   "gate_side": "left",
+   "source_toward": "down",
+   "label_side": null,
+   "note": "Right tail, upper: gate on the LEFT (translated copy of MN04, not mirrored), gate (766.5,708.5) from the vmirror column x=712.5, drain up the right vertical, source to n6."
+  },
+  {
+   "drawn_name": null,
+   "netlist_name": "MN09",
+   "netlist_kind": "nmos",
+   "glyph": "mos_transistor",
+   "absorbed_into": null,
+   "center": [
+    171.5,
+    788.5
+   ],
+   "bbox": [
+    154,
+    760,
+    185,
+    817
+   ],
+   "gate_side": "right",
+   "source_toward": "down",
+   "label_side": null,
+   "note": "Bias stack, lower: drain n7, gate (182.5,788.5) to x=226.5 (vmirror), source down x=156.5 to the vgnd rail."
+  },
+  {
+   "drawn_name": null,
+   "netlist_name": "MN05",
+   "netlist_kind": "nmos",
+   "glyph": "mos_transistor",
+   "absorbed_into": null,
+   "center": [
+    388.5,
+    788.5
+   ],
+   "bbox": [
+    374,
+    760,
+    406,
+    817
+   ],
+   "gate_side": "left",
+   "source_toward": "down",
+   "label_side": null,
+   "note": "Left tail, lower: drain n5, gate (376.5,788.5) via the drop x=324.5 (vmirror), source down to the vgnd rail."
+  },
+  {
+   "drawn_name": null,
+   "netlist_name": "MN07",
+   "netlist_kind": "nmos",
+   "glyph": "mos_transistor",
+   "absorbed_into": null,
+   "center": [
+    776.5,
+    788.5
+   ],
+   "bbox": [
+    764,
+    760,
+    795,
+    817
+   ],
+   "gate_side": "left",
+   "source_toward": "down",
+   "label_side": null,
+   "note": "Right tail, lower: gate on the left (translated copy of MN05), gate (766.5,788.5) via x=712.5 (vmirror), drain n6, source down to the vgnd rail."
+  }
+ ],
+ "abstract_symbols": [],
+ "external_elements": [],
+ "ports": [
+  {
+   "net": "vps",
+   "side": "top",
+   "anchor": [
+    525.5,
+    67.5
+   ],
+   "drawn_as": "pin_glyph",
+   "text_center": [
+    526.5,
+    40.5
+   ],
+   "note": "Vertical pin glyph above the top rail, stub x=526.5 down to the rail junction (526.5,98.5); rotated text 'vps' above the glyph."
+  },
+  {
+   "net": "vout1",
+   "side": "left",
+   "anchor": [
+    336.5,
+    240.0
+   ],
+   "drawn_as": "pin_glyph",
+   "text_center": [
+    297.5,
+    241.0
+   ],
+   "note": "Pin glyph left of the left outer vertical; wire y=240.5 to the junction (402.5,240.5) between R1 and the MN00 drain; text 'vout1' left of the glyph."
+  },
+  {
+   "net": "vout2",
+   "side": "right",
+   "anchor": [
+    857.5,
+    240.0
+   ],
+   "drawn_as": "pin_glyph",
+   "text_center": [
+    893.5,
+    241.0
+   ],
+   "note": "Pin glyph right of the right outer vertical; wire y=240.5 to the junction (792.5,240.5); text 'vout2' right of the glyph."
+  },
+  {
+   "net": "vin1",
+   "side": "left",
+   "anchor": [
+    318.5,
+    302.0
+   ],
+   "drawn_as": "pin_glyph",
+   "text_center": [
+    285.0,
+    302.5
+   ],
+   "note": "Pin glyph left of the left input stack; wire y=302.5 to the MN00 gate, junction (342.5,302.5), drop x=342.5 to the MN01 gate (y=382.5); text 'vin1' left of the glyph."
+  },
+  {
+   "net": "vin2",
+   "side": "right",
+   "anchor": [
+    884.5,
+    302.0
+   ],
+   "drawn_as": "pin_glyph",
+   "text_center": [
+    916.0,
+    302.5
+   ],
+   "note": "Pin glyph right of the right input stack; wire y=302.5 to the MN02 gate, junction (854.5,302.5), drop x=854.5 to the MN03 gate; text 'vin2' right of the glyph."
+  },
+  {
+   "net": "s0",
+   "side": "interior",
+   "anchor": [
+    504.5,
+    390.0
+   ],
+   "drawn_as": "pin_glyph",
+   "text_center": [
+    478.5,
+    390.5
+   ],
+   "note": "Interior pin glyph above-left of the s0 switch pair (between the two outer verticals, under the input stacks); wire right to x=526.5 and down to the left switch gate (526.5,416.5), gate line y=416.5 to the right switch gate; text 's0' left of the glyph."
+  },
+  {
+   "net": "s1",
+   "side": "interior",
+   "anchor": [
+    505.0,
+    567.0
+   ],
+   "drawn_as": "pin_glyph",
+   "text_center": [
+    478.5,
+    567.5
+   ],
+   "note": "Interior pin glyph above-left of the s1 switch pair; wire to x=526.5, down to the gate line y=584.5; text 's1' left of the glyph."
+  },
+  {
+   "net": "vmirror",
+   "side": "left",
+   "anchor": [
+    155.5,
+    554.5
+   ],
+   "drawn_as": "pin_glyph",
+   "text_center": [
+    155.5,
+    516.5
+   ],
+   "note": "Vertical pin glyph at the far left, on top of the bias column x=156.5 (leftmost element of the drawing); rotated text 'vmirror' above it. Wire down to the junction (156.5,628.5) and the MN08 drain."
+  },
+  {
+   "net": "vgnd",
+   "side": "bottom",
+   "anchor": [
+    305.5,
+    943.5
+   ],
+   "drawn_as": "pin_glyph",
+   "text_center": [
+    308.0,
+    978.5
+   ],
+   "note": "Vertical pin glyph below the bottom rail, stub x=306.5 up to the rail junction (306.5,902.5); rotated text 'vgnd' below the glyph."
+  }
+ ],
+ "rails": [
+  {
+   "net": "vps",
+   "drawn_as": "rail_line",
+   "positions": [
+    [
+     402.5,
+     98.5
+    ],
+    [
+     526.5,
+     98.5
+    ],
+    [
+     792.5,
+     98.5
+    ]
+   ],
+   "summary": "top: one horizontal rail y=98.5 from x 402.5 to 792.5; its two ends turn down the outer verticals to R1 and R0; the vps pin glyph is on a stub above the junction (526.5,98.5)."
+  },
+  {
+   "net": "vgnd",
+   "drawn_as": "rail_line",
+   "positions": [
+    [
+     156.5,
+     902.5
+    ],
+    [
+     306.5,
+     902.5
+    ],
+    [
+     402.5,
+     902.5
+    ],
+    [
+     792.5,
+     902.5
+    ]
+   ],
+   "summary": "bottom: one horizontal rail y=902.5 from x 156.5 to 792.5 collecting the sources of MN09 (x=156.5), MN05 (x=402.5, junction) and MN07 (x=792.5); the vgnd pin glyph hangs below the junction (306.5,902.5)."
+  }
+ ],
+ "net_presentation": [
+  {
+   "net": "vin1",
+   "style": "wire_and_label",
+   "note": "Pin glyph + text; one wire tree to both left input gates (y=302.5 and, via x=342.5, y=382.5)."
+  },
+  {
+   "net": "vin2",
+   "style": "wire_and_label",
+   "note": "Mirror of vin1: y=302.5 and via x=854.5 to y=382.5."
+  },
+  {
+   "net": "vout1",
+   "style": "wire_and_label",
+   "note": "Pin glyph + text; short wire y=240.5 to the left outer vertical between R1 and MN00."
+  },
+  {
+   "net": "vout2",
+   "style": "wire_and_label",
+   "note": "Mirror of vout1 on the right outer vertical."
+  },
+  {
+   "net": "s0",
+   "style": "wire_and_label",
+   "note": "Interior pin glyph + text; wire to both series switch gates of the R row (gate line y=416.5, x 526.5-642.5)."
+  },
+  {
+   "net": "s1",
+   "style": "wire_and_label",
+   "note": "Interior pin glyph + text; gate line y=584.5 to both series switch gates of the C row."
+  },
+  {
+   "net": "vmirror",
+   "style": "wire_and_label",
+   "note": "One wire tree: pin -> x=156.5 -> junction (156.5,628.5) -> MN08 drain; y=628.5 to the gate column x=226.5 (MN08 gate y=700.5, MN09 gate y=788.5); line y=708.5 to the MN04 gate; drop x=324.5 to the MN05 gate; line y=752.5 from x=324.5 to x=712.5 crossing the n5 wire at x=402.5 WITHOUT a junction; column x=712.5 to the MN06/MN07 gates."
+  },
+  {
+   "net": "n1",
+   "style": "wire",
+   "note": "Short wire x=402.5, y 332-353 between MN00 source and MN01 drain."
+  },
+  {
+   "net": "n2",
+   "style": "wire",
+   "note": "Left outer vertical x=402.5, y 412-679: MN01 source, junctions to Rs1 (y=444.5) and Cs1 (y=612.5), MN04 drain."
+  },
+  {
+   "net": "n3",
+   "style": "wire",
+   "note": "Netlist n3 is split in the drawing: MN02 source / MN03 drain on the short wire x=792.5, y 332-353; MN06 drain, Rs2 and Cs2 on the right outer vertical x=792.5, y 412-679 together with the MN03 source (netlist n4). The two pieces are not connected (see topology_differences)."
+  },
+  {
+   "net": "n4",
+   "style": "wire",
+   "note": "MN03 source: drawn on the right outer vertical with MN06 drain, Rs2, Cs2 (netlist: no other device)."
+  },
+  {
+   "net": "n5",
+   "style": "wire",
+   "note": "x=402.5, y 738-759 (MN04 source to MN05 drain), crossed by the vmirror line y=752.5 without a junction."
+  },
+  {
+   "net": "n6",
+   "style": "wire",
+   "note": "x=792.5, y 738-759 (MN06 source to MN07 drain)."
+  },
+  {
+   "net": "n7",
+   "style": "wire",
+   "note": "x=156.5, y 730-759 (MN08 source to MN09 drain)."
+  },
+  {
+   "net": "n21",
+   "style": "wire",
+   "note": "y=444.5 from the Rs1 right pin (474.5) to the left s0 switch (500.5)."
+  },
+  {
+   "net": "n31",
+   "style": "wire",
+   "note": "y=444.5, x 672-719, right s0 switch to the Rs2 left pin."
+  },
+  {
+   "net": "n22",
+   "style": "wire",
+   "note": "y=612.5, x 468-497, Cs1 right pin to the left s1 switch."
+  },
+  {
+   "net": "n32",
+   "style": "wire",
+   "note": "y=612.5, x 672-727, right s1 switch to the Cs2 left pin."
+  }
+ ],
+ "symmetry": [
+  {
+   "axis": "vertical",
+   "coord": 598,
+   "pairs": [
+    [
+     "R1",
+     "R0"
+    ],
+    [
+     "MN00",
+     "MN02"
+    ],
+    [
+     "MN01",
+     "MN03"
+    ],
+    [
+     "Rs1",
+     "Rs2"
+    ],
+    [
+     "Cs1",
+     "Cs2"
+    ]
+   ],
+   "self_symmetric": [
+    "MN10",
+    "MN11"
+   ],
+   "note": "Axis = midpoint of the outer verticals x=402.5/792.5 (597.5); pair midpoints 598.5 (R1/R0, MN00/MN02, MN01/MN03) and 597.5 (Rs1/Rs2, Cs1/Cs2). Input devices face each other's opposite way (gates outward: left/right). The tail sinks MN04/MN06 and MN05/MN07 sit in the same rows but are drawn as TRANSLATED copies (both gates on the left, centres 388.5 vs 776.5, midpoint 582.5), so they are not listed as mirror pairs. MN10/MN11 (series-pair centroids x=584.5) bridge the two halves 13.5 px left of the axis; their two parts are translated, not mirrored."
+  }
+ ],
+ "rows": [
+  [
+   "R1",
+   "R0"
+  ],
+  [
+   "MN00",
+   "MN02"
+  ],
+  [
+   "MN01",
+   "MN03"
+  ],
+  [
+   "Rs1",
+   "MN10",
+   "Rs2"
+  ],
+  [
+   "Cs1",
+   "MN11",
+   "Cs2"
+  ],
+  [
+   "MN08",
+   "MN04",
+   "MN06"
+  ],
+  [
+   "MN09",
+   "MN05",
+   "MN07"
+  ]
+ ],
+ "columns": [
+  [
+   "MN08",
+   "MN09"
+  ],
+  [
+   "R1",
+   "MN00",
+   "MN01",
+   "MN04",
+   "MN05"
+  ],
+  [
+   "Rs1",
+   "Cs1"
+  ],
+  [
+   "MN10",
+   "MN11"
+  ],
+  [
+   "Cs2",
+   "Rs2"
+  ],
+  [
+   "R0",
+   "MN02",
+   "MN03"
+  ],
+  [
+   "MN06",
+   "MN07"
+  ]
+ ],
+ "groups": [
+  {
+   "name": "load_resistors",
+   "function": "Resistive loads from the vps rail to vout1 (R1) and vout2 (R0), top of the two outer verticals.",
+   "devices": [
+    "R1",
+    "R0"
+   ],
+   "drawn_box": false
+  },
+  {
+   "name": "input_pair_stacked",
+   "function": "Differential input: each side is two series NMOS with tied gates (left MN00 over MN01 on vin1, right MN02 over MN03 on vin2), drains at vout1 / vout2.",
+   "devices": [
+    "MN00",
+    "MN01",
+    "MN02",
+    "MN03"
+   ],
+   "drawn_box": false
+  },
+  {
+   "name": "switched_resistive_degeneration",
+   "function": "Horizontal R row y=444.5 bridging the two source nodes: Rs1 - switch (gate s0, drawn as two series NMOS) - Rs2.",
+   "devices": [
+    "Rs1",
+    "MN10",
+    "Rs2"
+   ],
+   "drawn_box": false
+  },
+  {
+   "name": "switched_capacitive_degeneration",
+   "function": "Horizontal C row y=612.5 bridging the two source nodes: Cs1 - switch (gate s1, drawn as two series NMOS) - Cs2.",
+   "devices": [
+    "Cs1",
+    "MN11",
+    "Cs2"
+   ],
+   "drawn_box": false
+  },
+  {
+   "name": "tail_current_sinks",
+   "function": "Stacked NMOS current sinks under each input stack (left MN04 over MN05, right MN06 over MN07), gates on vmirror, sources to the vgnd rail.",
+   "devices": [
+    "MN04",
+    "MN05",
+    "MN06",
+    "MN07"
+   ],
+   "drawn_box": false
+  },
+  {
+   "name": "bias_reference",
+   "function": "Diode-connected reference stack MN08 over MN09 at the far bottom-left, fed by the vmirror pin from above; its gate column drives the tail gates.",
+   "devices": [
+    "MN08",
+    "MN09"
+   ],
+   "drawn_box": false
+  }
+ ],
+ "signal_flow": {
+  "inputs_side": "left and right: vin1 pin at the left (318.5,302) into the left input stack, vin2 pin at the right (884.5,302) into the right stack; switch controls s0/s1 are interior pins above-left of the switch pairs; the bias input vmirror enters at the far left on top of the bias column.",
+  "outputs_side": "left and right: vout1 (336.5,240) and vout2 (857.5,240), one row above the inputs, on the drains of the upper input devices.",
+  "direction": "bottom-to-top",
+  "notes": "Fully differential linear equalizer drawn symmetric about x~598: vps rail on top, load resistors, output taps, stacked input devices, then two horizontal switched degeneration rows (R row with s0, C row with s1) bridging the two source verticals, then the tail sinks and the vgnd rail at the bottom. Each half's signal enters at a side gate and leaves at the side drain one row higher. The bias diode stack sits outside the main body at the bottom-left; its vmirror line runs right under the left tail (crossing, no junction) to the right tail gates."
+ },
+ "topology_differences": [
+  "Switches: the netlist has one NMOS per switch (MN10 n21-s0-n31 between Rs1 and Rs2; MN11 n22-s1-n32 between Cs1 and Cs2). The drawing shows each switch as TWO series NMOS with a common gate (R row: parts at (527.5,428.5) and (641.5,428.5) on s0; C row: (527.5,596.5) and (641.5,596.5) on s1) joined by an unnamed middle node (wire y=444.5 resp. 612.5, x 556-613). The drawing therefore has 14 transistors against 12 in the netlist. Each pair is annotated as its netlist switch (centre = centroid of the two parts, bbox = union; parts listed in drawn_parts).",
+  "Right half connection (deck as shipped): in the drawing the MN03 source joins the right outer vertical x=792.5 (y 412-679) together with Rs2, Cs2 and the MN06 drain, exactly mirroring the left half (MN01 source = n2 with Rs1, Cs1, MN04 drain); MN02 source and MN03 drain share only the short wire x=792.5, y 332-353. In the netlist MN03's source is n4 (no other device), and MN06 drain, Rs2.n and Cs2.n are on n3 together with the MN02 source / MN03 drain. So the drawing splits netlist n3 into two nets and n4 is not dangling (inputs.json note: the right mirror feeds the right input stack).",
+  "Bulk terminals are not drawn (3-terminal NMOS symbols); every netlist bulk is vgnd.",
+  "The drawing is unlabelled: no instance names and no device parameters; only the nine pin names (vps, vout1, vout2, vin1, vin2, s0, s1, vmirror, vgnd) are shown.",
+  "Drawn source arrows of the switch transistors are on the left terminal of each series part; the netlist source of MN10 (n31) and MN11 (n32) is on the right side. Electrically irrelevant for a MOS switch.",
+  "Testbench parts (I5 bias current into vmirror, load caps C0/C1, voltage and VCVS sources; vps = vdd!, vgnd = 0 in the testbench) are not drawn; they are not part of the subckt netlist either."
+ ],
+ "confidence_notes": [
+  "All 18 netlist devices found and mapped by connectivity: R1/R0 between the vps rail and the vout1/vout2 taps; MN00 (drain vout1, gate vin1) over MN01 (gate vin1, source on the left vertical with Rs1/Cs1/MN04 drain = n2); MN02 (drain vout2, gate vin2) over MN03; MN04 over MN05 and MN06 over MN07 with gates on vmirror and sources to vgnd; MN08 diode (drain and gate on vmirror via the pin wire and the gate column x=226.5) over MN09; Rs1/Rs2 on the s0 row and Cs1/Cs2 on the s1 row, each joined to the left vertical (n2) and the right vertical.",
+  "Coordinates from pixel scans of the 974x1012 PNG (green symbol strokes, red pin squares and pin glyphs, blue wire runs), checked on grid crops; accuracy about +/-2 px. MOS centre = midpoint between gate plate and channel line at mid-channel; bbox = green body plus the red pin squares. Passive centre = body centre (zigzag / plate pair).",
+  "Wire crossings: the vmirror line y=752.5 crosses the left tail stack wire x=402.5 (n5) without a junction square (junction squares exist at (324.5,752.5) and (712.5,752.5)), so it does not connect to n5.",
+  "Pin texts are tiny bitmap glyphs; the R-row pin reads 's0' and the C-row pin 's1' (glyphs differ), consistent with the netlist (MN10/s0 between the resistors, MN11/s1 between the capacitors). 'vps', 'vmirror' and 'vgnd' are rotated texts next to vertical pin glyphs.",
+  "Ports are Virtuoso pin glyphs (drawn_as pin_glyph, anchor = glyph centre). Note: designer_fidelity.load_reference currently uses only drawn_as == 'pin_stub' anchors for port sides, so port_side is undefined for this pair unless the scorer also reads pin_glyph. side records the placement relative to the whole drawing; relative to the devices of each net, vin1/vout1/vmirror/s0/s1 lie left of them, vin2/vout2 right, vps above and vgnd below.",
+  "MN10 / MN11 are each drawn as two series transistors; their annotated centre is the centroid of the two parts (x=584.5), 13.5 px left of the main axis (598); the single parts are at x=527.5 and 641.5. They are listed as self-symmetric only approximately.",
+  "Rows: the switch centroids (y=428.5 / 596.5, gate-plate convention) sit 16 / 15 px above the resistor / capacitor centres of their rows (y=444.5 / 611.5) because the horizontal MOS centre lies between gate plate and channel while the terminals are on the row wire; MN08 (y=699.5) sits 10 px above MN04/MN06 (709.5). Columns: MOS centres are offset 16 px from their drain/source wire toward the gate; R1/R0 (on the wire) are kept with the input stacks of their outer vertical (16 px, same convention offset as the switch rows). On the right the input devices MN02/MN03 (808.5, gates right) and the tail devices MN06/MN07 (776.5, gates left, translated copies) are 32 px apart (a full device width), so they are separate columns although all share the right outer vertical x=792.5 (review 2 check: previously one mixed column).",
+  "Ignored non-circuit marks: the white grid dots of the editor background."
+ ],
+ "provenance": "round 5, review 2: single annotator (Claude subagent) from pixel scans and grid crops of the official Virtuoso screenshot; no second annotator / adjudication."
+}

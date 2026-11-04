@@ -1,0 +1,13 @@
+** sch_path: /workspace/n2s-cloud/continuation/nsx-freeze2-recovery-01/tree/IHP-GmbH__TO_Sep2025/FLDO/design_data/xschem/shifter.sch
+.subckt shifter VDD_3v3 VDD_1v2 GND in out
+*.PININFO VDD_3v3:B VDD_1v2:B GND:B in:I out:O
+MM1 lvlsh in_b GND GND sg13_hv_nmos w=2u l=0.45u ng=1 m=1
+MM2 lvlsh_b in GND GND sg13_hv_nmos w=2u l=0.45u ng=1 m=1
+MM3 lvlsh lvlsh_b VDD_3v3 VDD_3v3 sg13_hv_pmos w=0.3u l=0.45u ng=1 m=1
+MM4 lvlsh_b lvlsh VDD_3v3 VDD_3v3 sg13_hv_pmos w=0.3u l=0.45u ng=1 m=1
+MM5 in_b in GND GND sg13_lv_nmos w=0.74u l=0.13u ng=1 m=1
+MM6 in_b in VDD_1v2 VDD_1v2 sg13_lv_pmos w=1.12u l=0.13u ng=1 m=1
+MM7 out lvlsh_b GND GND sg13_hv_nmos w=2u l=0.45u ng=1 m=1
+MM8 out lvlsh_b VDD_3v3 VDD_3v3 sg13_hv_pmos w=2u l=0.4u ng=1 m=2
+.ends
+.end

@@ -1,4 +1,26 @@
-# Round 5 continuation specification
+# Current continuation: integrate Claude R5–R7 and real open-PDK validation
+
+Bases: GPT `09d4ca21`, Claude `65009295`; work branch
+`gpt/align-review-open-pdk-20261104`. Preserve main/Claude branches and both
+histories. Integrate Claude's layout/parser/NSX work with the GPT source and
+saved-artifact guards. Retain all 55 sourced comparison records and archived
+93 original files; preserve source blockers, symbolic sizes and reference
+ambiguities. Produce new plain netlist/generated/official review materials.
+
+Require source-faithful saved drawings, actual native netlisting, explicit
+layout comparison, regression protection, and finite complete numerical evidence
+under documented models/benches. Install and test one real open-PDK model closure;
+keep original-source, technology-port and generic diagnostic claims distinct.
+Reconstruct the already drawn 49-case second sample on exact frozen Claude code
+with new execution receipts; merged-method experiments have separate run IDs.
+
+Success: both branches' relevant tests, actual-file/native/mutation checks,
+all-case status and source preservation, reviewed presentation, and an explicit
+record of every unresolved limitation. sol executes/reviews, astra designs;
+ARIS is pinned, same-family semantic review remains provisional. Paper writing
+and unrelated new baseline campaigns remain paused.
+
+## Historical round-5 specification
 
 Base commit: `3e9bdd54d6757851122bb9365990a87f4333b502`.
 

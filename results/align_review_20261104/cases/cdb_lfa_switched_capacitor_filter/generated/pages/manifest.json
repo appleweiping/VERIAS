@@ -1,0 +1,430 @@
+{
+  "format": "n2s_explicit_hierarchy_v1",
+  "root": "top",
+  "source_stats": {
+    "root_cell": "cdb_lfa_switched_capacitor_filter",
+    "definition_count": 8,
+    "instance_count": 13,
+    "max_instance_depth": 2,
+    "ordered_ports": [],
+    "global_nets": [
+      "0",
+      "vdd!"
+    ],
+    "instances_per_definition": {
+      "DC_converter_2018_11_09_NAND_gate_schematic": 2,
+      "DC_converter_2018_11_09_cmfb_schematic": 1,
+      "DC_converter_2018_11_09_non_overlapping_clock_generator_schematic": 1,
+      "DC_converter_2018_12_03_transmission_gate": 1,
+      "INVx1_75t_R": 5,
+      "INVx1_75t_R_21": 2,
+      "telescopic_ota": 1
+    },
+    "flat_device_count": 76
+  },
+  "pages": [
+    {
+      "key": "top",
+      "path": [],
+      "cell": "cdb_lfa_switched_capacitor_filter",
+      "ordered_ports": [],
+      "port_map": {},
+      "raw_overrides": {},
+      "effective_params": {},
+      "child_pages": {
+        "xi0": "cell_aafa864f52b149aeb93e",
+        "xi3": "cell_7ef94ba43fc8f5c0e612",
+        "xi13": "cell_ff83392502cb7692f845"
+      },
+      "verified": true,
+      "visible_full": true,
+      "routing": null,
+      "wire_cleanup": null
+    },
+    {
+      "key": "cell_aafa864f52b149aeb93e",
+      "path": [
+        "xi0"
+      ],
+      "cell": "telescopic_ota",
+      "ordered_ports": [
+        "D1",
+        "vdd",
+        "vinn",
+        "vinp",
+        "vss",
+        "vbiasn",
+        "vbiasnd",
+        "vbiasp1",
+        "vbiasp2",
+        "voutn",
+        "voutp"
+      ],
+      "port_map": {
+        "D1": "id",
+        "vdd": "vdd",
+        "vinn": "net64",
+        "vinp": "net66",
+        "vss": "vss",
+        "vbiasn": "vbiasn",
+        "vbiasnd": "id",
+        "vbiasp1": "vbiasp1",
+        "vbiasp2": "vbiasp2",
+        "voutn": "voutn",
+        "voutp": "voutp"
+      },
+      "raw_overrides": {},
+      "effective_params": {},
+      "child_pages": {},
+      "verified": true,
+      "visible_full": true,
+      "routing": null,
+      "wire_cleanup": null
+    },
+    {
+      "key": "cell_7ef94ba43fc8f5c0e612",
+      "path": [
+        "xi3"
+      ],
+      "cell": "DC_converter_2018_11_09_non_overlapping_clock_generator_schematic",
+      "ordered_ports": [
+        "clk",
+        "d_vdd",
+        "d_gnd",
+        "phi1",
+        "phi2"
+      ],
+      "port_map": {
+        "clk": "clk",
+        "d_vdd": "vdd!",
+        "d_gnd": "0",
+        "phi1": "phi1",
+        "phi2": "phi2"
+      },
+      "raw_overrides": {},
+      "effective_params": {},
+      "child_pages": {
+        "xi6": "cell_fce261f892a01d53b6e2",
+        "xi6_tg": "cell_9590df119b8a2e19d6eb",
+        "xi5": "cell_85c54d8b5f96d7421fee",
+        "xi4": "cell_40a601bdefe9da0fbe42",
+        "xi3": "cell_94d5a9bb0427e49b2834",
+        "xi2": "cell_78b6bf2886b315e1461f",
+        "xi1": "cell_6b51a32e736b92a9cc60",
+        "xi0": "cell_c3e1dcbca5ab24ff996b",
+        "xi8": "cell_a4b11bf2860fc18ee8c6",
+        "xi7": "cell_e796f62cc0e6a31e280f"
+      },
+      "verified": true,
+      "visible_full": true,
+      "routing": null,
+      "wire_cleanup": null
+    },
+    {
+      "key": "cell_fce261f892a01d53b6e2",
+      "path": [
+        "xi3",
+        "xi6"
+      ],
+      "cell": "INVx1_75t_R",
+      "ordered_ports": [
+        "a",
+        "y",
+        "vdd",
+        "vss"
+      ],
+      "port_map": {
+        "a": "clk",
+        "y": "xi3/net9",
+        "vdd": "vdd!",
+        "vss": "0"
+      },
+      "raw_overrides": {},
+      "effective_params": {},
+      "child_pages": {},
+      "verified": true,
+      "visible_full": true,
+      "routing": null,
+      "wire_cleanup": null
+    },
+    {
+      "key": "cell_9590df119b8a2e19d6eb",
+      "path": [
+        "xi3",
+        "xi6_tg"
+      ],
+      "cell": "DC_converter_2018_12_03_transmission_gate",
+      "ordered_ports": [
+        "a",
+        "y",
+        "vdd",
+        "vss"
+      ],
+      "port_map": {
+        "a": "clk",
+        "y": "xi3/net9_tg",
+        "vdd": "xi3/d_dd",
+        "vss": "0"
+      },
+      "raw_overrides": {},
+      "effective_params": {},
+      "child_pages": {},
+      "verified": true,
+      "visible_full": true,
+      "routing": null,
+      "wire_cleanup": null
+    },
+    {
+      "key": "cell_85c54d8b5f96d7421fee",
+      "path": [
+        "xi3",
+        "xi5"
+      ],
+      "cell": "INVx1_75t_R_21",
+      "ordered_ports": [
+        "a",
+        "y",
+        "vdd",
+        "vss"
+      ],
+      "port_map": {
+        "a": "xi3/net12",
+        "y": "phi2",
+        "vdd": "vdd!",
+        "vss": "0"
+      },
+      "raw_overrides": {},
+      "effective_params": {},
+      "child_pages": {},
+      "verified": true,
+      "visible_full": true,
+      "routing": null,
+      "wire_cleanup": null
+    },
+    {
+      "key": "cell_40a601bdefe9da0fbe42",
+      "path": [
+        "xi3",
+        "xi4"
+      ],
+      "cell": "INVx1_75t_R",
+      "ordered_ports": [
+        "a",
+        "y",
+        "vdd",
+        "vss"
+      ],
+      "port_map": {
+        "a": "xi3/net17",
+        "y": "xi3/net12",
+        "vdd": "vdd!",
+        "vss": "0"
+      },
+      "raw_overrides": {},
+      "effective_params": {},
+      "child_pages": {},
+      "verified": true,
+      "visible_full": true,
+      "routing": null,
+      "wire_cleanup": null
+    },
+    {
+      "key": "cell_94d5a9bb0427e49b2834",
+      "path": [
+        "xi3",
+        "xi3"
+      ],
+      "cell": "INVx1_75t_R_21",
+      "ordered_ports": [
+        "a",
+        "y",
+        "vdd",
+        "vss"
+      ],
+      "port_map": {
+        "a": "xi3/net8",
+        "y": "phi1",
+        "vdd": "vdd!",
+        "vss": "0"
+      },
+      "raw_overrides": {},
+      "effective_params": {},
+      "child_pages": {},
+      "verified": true,
+      "visible_full": true,
+      "routing": null,
+      "wire_cleanup": null
+    },
+    {
+      "key": "cell_78b6bf2886b315e1461f",
+      "path": [
+        "xi3",
+        "xi2"
+      ],
+      "cell": "INVx1_75t_R",
+      "ordered_ports": [
+        "a",
+        "y",
+        "vdd",
+        "vss"
+      ],
+      "port_map": {
+        "a": "xi3/net15",
+        "y": "xi3/net8",
+        "vdd": "vdd!",
+        "vss": "0"
+      },
+      "raw_overrides": {},
+      "effective_params": {},
+      "child_pages": {},
+      "verified": true,
+      "visible_full": true,
+      "routing": null,
+      "wire_cleanup": null
+    },
+    {
+      "key": "cell_6b51a32e736b92a9cc60",
+      "path": [
+        "xi3",
+        "xi1"
+      ],
+      "cell": "INVx1_75t_R",
+      "ordered_ports": [
+        "a",
+        "y",
+        "vdd",
+        "vss"
+      ],
+      "port_map": {
+        "a": "xi3/net16",
+        "y": "xi3/net15",
+        "vdd": "vdd!",
+        "vss": "0"
+      },
+      "raw_overrides": {},
+      "effective_params": {},
+      "child_pages": {},
+      "verified": true,
+      "visible_full": true,
+      "routing": null,
+      "wire_cleanup": null
+    },
+    {
+      "key": "cell_c3e1dcbca5ab24ff996b",
+      "path": [
+        "xi3",
+        "xi0"
+      ],
+      "cell": "INVx1_75t_R",
+      "ordered_ports": [
+        "a",
+        "y",
+        "vdd",
+        "vss"
+      ],
+      "port_map": {
+        "a": "xi3/net18",
+        "y": "xi3/net17",
+        "vdd": "vdd!",
+        "vss": "0"
+      },
+      "raw_overrides": {},
+      "effective_params": {},
+      "child_pages": {},
+      "verified": true,
+      "visible_full": true,
+      "routing": null,
+      "wire_cleanup": null
+    },
+    {
+      "key": "cell_a4b11bf2860fc18ee8c6",
+      "path": [
+        "xi3",
+        "xi8"
+      ],
+      "cell": "DC_converter_2018_11_09_NAND_gate_schematic",
+      "ordered_ports": [
+        "a",
+        "b",
+        "out",
+        "vdd",
+        "vss"
+      ],
+      "port_map": {
+        "a": "xi3/net9",
+        "b": "xi3/net8",
+        "out": "xi3/net18",
+        "vdd": "vdd!",
+        "vss": "0"
+      },
+      "raw_overrides": {},
+      "effective_params": {},
+      "child_pages": {},
+      "verified": true,
+      "visible_full": true,
+      "routing": null,
+      "wire_cleanup": null
+    },
+    {
+      "key": "cell_e796f62cc0e6a31e280f",
+      "path": [
+        "xi3",
+        "xi7"
+      ],
+      "cell": "DC_converter_2018_11_09_NAND_gate_schematic",
+      "ordered_ports": [
+        "a",
+        "b",
+        "out",
+        "vdd",
+        "vss"
+      ],
+      "port_map": {
+        "a": "xi3/net12",
+        "b": "xi3/net9_tg",
+        "out": "xi3/net16",
+        "vdd": "vdd!",
+        "vss": "0"
+      },
+      "raw_overrides": {},
+      "effective_params": {},
+      "child_pages": {},
+      "verified": true,
+      "visible_full": true,
+      "routing": null,
+      "wire_cleanup": null
+    },
+    {
+      "key": "cell_ff83392502cb7692f845",
+      "path": [
+        "xi13"
+      ],
+      "cell": "DC_converter_2018_11_09_cmfb_schematic",
+      "ordered_ports": [
+        "va",
+        "vb",
+        "vbias",
+        "vcm",
+        "vg",
+        "phi1",
+        "phi2"
+      ],
+      "port_map": {
+        "va": "voutn",
+        "vb": "voutp",
+        "vbias": "id",
+        "vcm": "vcm",
+        "vg": "vg",
+        "phi1": "phi1",
+        "phi2": "phi2"
+      },
+      "raw_overrides": {},
+      "effective_params": {},
+      "child_pages": {},
+      "verified": true,
+      "visible_full": true,
+      "routing": null,
+      "wire_cleanup": null
+    }
+  ]
+}

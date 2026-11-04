@@ -1,0 +1,102 @@
+{
+ "circuit": "prim_dummy",
+ "image": "data/align_pairs/prim_dummy/official.png",
+ "netlist": "data/align_pairs/inputs/prim_dummy.sp",
+ "image_px": [
+  100,
+  92
+ ],
+ "coordinate_convention": "pixels, origin top-left, y grows downward",
+ "devices": [
+  {
+   "drawn_name": null,
+   "netlist_name": "M1",
+   "netlist_kind": "nmos",
+   "glyph": "mos_transistor",
+   "absorbed_into": null,
+   "center": [
+    58.7,
+    45.4
+   ],
+   "bbox": [
+    50.0,
+    23.1,
+    97.0,
+    67.7
+   ],
+   "gate_side": "left",
+   "source_toward": "down",
+   "label_side": null,
+   "note": "The only symbol of the drawing: an upright 3-terminal MOS without polarity mark, arrow, bubble, bulk lead or text (gate plate x=51.69, y 23.2-66.7; channel line x=65.70, y 23.2-67.6, 14.0 px right of the plate). Gate lead y=46.19 from the free end (3.3,46.2) to the plate. Drain elbow y=24.76 from the channel top to the drain lead x=93.71, which runs up to the top line of the tie loop (93.7,5.4). Source elbow y=65.98 from the channel bottom to the source lead x=95.33, which runs down to the bottom line of the loop (95.3,87.05). Mapped to M1, the only device of the template DUMMY1_NMOS_S (M1 S S S S: d=g=s=b=S). Every drawn terminal is on S once the gate-lead crossing at (19.8,46.2) is read as a junction (see topology_differences). Top lead = drain and bottom lead = source by the drain-up convention of the table. This is immaterial here because d=s=S. Centre = midpoint of the plate and channel centre lines at mid-channel (midpoint of the elbows, y=45.37); the gate lead is 0.8 px lower. Bbox = symbol core: plate left edge to the source lead's right edge, and drain-elbow top to source-elbow bottom. The gate lead, the drain/source leads beyond the elbows and the tie loop lie outside it."
+  }
+ ],
+ "abstract_symbols": [],
+ "external_elements": [],
+ "ports": [
+  {
+   "net": "S",
+   "side": "left",
+   "anchor": [
+    3.3,
+    46.2
+   ],
+   "drawn_as": "pin_stub",
+   "declared_port": true,
+   "text_center": null,
+   "stub_points": "left",
+   "note": "Free left end of the gate lead y=46.19 (round cap tip at x~3.3, 50 % darkness crossing). It is the leftmost point of the drawing and the ONLY free lead end in the cell: the drain and source leads both end on the closed tie loop. Under the junction reading of the dotless crossing at (19.8,46.2), 16.5 px to the right, this end lies on net S, the single declared port of DUMMY1_NMOS_S. Under the no-connection reading it would be a gate pin G (not a netlist net) and S would have no pin at all, like the decap row (see topology_differences). No glyph, no name. The tip lies 37 px right of the table's column rule (primitives.png x 914-915) and crop columns 0-2 are white, so it is a drawn end, not a crop clip."
+  }
+ ],
+ "rails": [],
+ "net_presentation": [
+  {
+   "net": "S",
+   "style": "wire",
+   "note": "One wire tree with no labels and no junction dots. The gate lead y=46.19 runs from the free end (3.3,46.2) right to the gate plate (x~50) and crosses the left side of the tie loop at (19.8,46.2), which is read as the junction. Tie loop, from the drain: drain elbow y=24.76 (channel top x=65.70 to x=93.71); drain lead up x=93.71 to the top-right corner (93.7,5.4); top line left (y 5.4 -> 4.9) to the top-left corner (19.5,4.9); upper left-side stroke down (x 19.5 -> 20.1) to the gate lead. Then the lower left-side stroke from the gate lead (19.6,46.2) down (x 19.6 -> 20.1) to the bottom-left corner (20.1,86.6); bottom line right (y 86.6 -> 87.05) to the bottom-right corner (95.3,87.05); source lead up x=95.33 to the source elbow y=65.98; source elbow left to the channel bottom (65.7,66.0). The loop runs around the left of the symbol and encloses the gate plate and the inner 30 px of the gate lead. Drain and source are joined only through it, and the gate joins it at the crossing. The bulk tie (b=S) is not drawn."
+  }
+ ],
+ "symmetry": [],
+ "rows": [
+  [
+   "M1"
+  ]
+ ],
+ "columns": [
+  [
+   "M1"
+  ]
+ ],
+ "groups": [
+  {
+   "name": "Dummy transistor",
+   "function": "NMOS dummy M1 (ALIGN primitive 'Dummy', template DUMMY1_NMOS_S) with every terminal on the single port S: gate, drain and source by the drawn tie loop, bulk implicitly. It conducts no signal; in a layout it only fills a device slot for matching or density.",
+   "devices": [
+    "M1"
+   ],
+   "drawn_box": false
+  }
+ ],
+ "signal_flow": {
+  "inputs_side": "left: the only free lead end of the drawing is the S pin (3.3,46.2), the left end of the gate lead at mid-height and the leftmost point of the drawing. A dummy has no signal input; S is its single tie terminal.",
+  "outputs_side": "none: there is no other pin. The drain lead ends on the top line and the source lead on the bottom line of the closed tie loop, not in free stubs.",
+  "direction": "none (no signal path: every terminal on S); the single pin leaves to the left",
+  "notes": "This is the table's generic MOS glyph: the same ~47 px gate lead, a plate-channel gap of 14.0 px (Switch 14.3), elbow spacing 41.2 px (Switch 40.4) and a 1.6 px x-offset between the drain and source leads (Switch 1.7). Its drain and source leads are shortened (19.4 / 21.1 px instead of ~35 px) and closed by a hand-drawn rectangular tie loop around the left of the symbol: top line y~5.2, left side x~19.8, bottom line y~86.8, right ends on the leads x 93.7 / 95.3. The gate lead runs from the left edge through the left side of the loop to the plate. The figure is nearly mirror-symmetric about its horizontal centre line: loop top/bottom 5.2/86.8 (axis 46.0), elbows 24.76/65.98 (45.37), gate lead 46.19. Drawing extent x 3.3-97.0, y 3.3-88.6. No rails, labels, junction dots or text."
+ },
+ "topology_differences": [
+  "Junction ambiguity (official drawing): the gate lead crosses the left side of the drain-source tie loop at (19.8,46.2) as a 4-way crossing without a junction dot. The loop leaves this point both upward (to the drain) and downward (to the source), and the gate lead continues left to its free end. The netlist ties every terminal to S (DUMMY1_NMOS_S: M1 S S S S), so the drawing matches it only if this crossing is a connection. Under the usual convention (a dotless 4-way crossing is not a connection), the drawing would show the gate on a separate net with its own pin (the free left end) and drain = source on a closed loop with no pin. That is the topology of the 'Decoupling cap (decap)' row of the same table (DCAP_NMOS: M1 S G S S), whose drain-source loop is closed on the right with no free end and whose gate lead ends free on the left. This annotation follows the connection reading, for four reasons. (i) The figure draws no junction dots anywhere, not even at its plain tees (DCL, Dummy1). (ii) With a non-connection, net S would have no pin and the cell would repeat the decap row. (iii) The tie meets the gate lead 16.5 px inside its free end, where the gate-tie tees of the DCL (16.7 px) and Dummy1 (~19.5 px) cells meet theirs; the Dummy1 tee has no dot either (its darkness equals the plain T union). (iv) Pixels: the loop's left side is two separate straight strokes, x = 19.46 + 0.0144 y above the gate lead and x = 18.90 + 0.0142 y below it, with the same lean and a 0.56 px jog exactly at the gate lead. These are two wires that end on the gate lead (gate-to-drain above, gate-to-source below), not one wire passing over it. Our input and the drawing therefore agree under the connection reading; a reader applying the dotless-crossing rule would take this drawing for a decap.",
+  "Row naming: the figure row 'Dummy' is matched to the template DUMMY1_NMOS_S (all terminals on S) by connectivity, not by name. The 'Dummy1' row directly below draws the gate tied only to the source and the drain lead free at the top, which is DUMMY_NMOS_S (M1 D S S S). The figure's row names are thus swapped relative to the template names (see data/align_pairs/inputs.json).",
+  "Bulk not drawn (3-terminal symbol). The generation input ties the bulk to S as well (b=S, the body-tied _S variant), so the body tie is implicit; the 4-terminal templates DUMMY1_NMOS / DUMMY1_PMOS (separate port B) would differ only in the undrawn bulk.",
+  "Polarity is not drawn (no arrow, circle or bubble), so the glyph stands for both DUMMY1_NMOS_S and DUMMY1_PMOS_S. Our input uses the NMOS template (kind nmos): consistent, but not checkable from the drawing.",
+  "Drain and source cannot be told apart, in the drawing or the netlist (d = s = S). Top lead = drain and bottom lead = source follow the table's drain-up convention only.",
+  "Fully unlabelled: no instance name, no pin or net names, no parameters (w=w, l=90n in the template)."
+ ],
+ "confidence_notes": [
+  "Frame: 100x92 RGBA PNG (opaque, alpha 255 everywhere) with black anti-aliased strokes about 3.3 px wide (integrated darkness 3.26-3.34 px) on white. It is an exact crop (zero pixel difference) of ALIGN-public docs/sphinx_docs/source/images/primitives.png (1318x890, commit 8d3cc2e) at the crop box [950,532,1050,624] of data/align_pairs/manifest.json, row 'Dummy', column 'Schematic'. The table cell spans full-res x 916-1130 and y 530-646 (rules at x 914-915 / 1131-1132 and y 528-529 / 647-648, i.e. crop x -35.5 / 181.5 and y -3.5 / 115.5), so no stroke is clipped: the strokes stay 3.0 px or more inside every crop edge, and the outermost two pixel rows and columns are white. Coordinates are in the continuous pixel frame of grid.py / overlay.py (pixel i spans [i, i+1)). Centre lines are darkness-weighted and least-squares fitted: the symbol strokes have rms 0.00 px, the hand-drawn loop strokes 0.03 px. Ends are 50 % darkness crossings. Accuracy is about +/-0.5 px for centre lines and +/-1 px for ends.",
+  "MOS centre = midpoint of the gate plate (x=51.69) and channel (x=65.70) centre lines at mid-channel between the drain elbow (y=24.76) and the source elbow (y=65.98): (58.7,45.4), the round-5/6 convention. There are no pin squares, so the bbox is the symbol core [50.0,23.1,97.0,67.7]: plate left edge to the source lead's outer edge, and drain-elbow / plate top to source-elbow bottom. The full stroke extent including the gate lead and the tie loop is [3.3,3.3,97.0,88.6].",
+  "Port: the drawing has exactly one free lead end, the gate-lead tip (3.3,46.2). It is recorded as the pin_stub of S (the single declared port) under the connection reading of the crossing; anchor = visible tip of the round cap (50 % crossing on the lead centre line), stub_points left. The drain and source leads end on the loop at plain corners, (93.7,5.4) and (95.3,87.05), with no free ends.",
+  "Scorer caveats (designer_fidelity): with a single device, port_sides() returns {} (it needs >= 2 device centres) and _score_once leaves every DF term undefined (it needs >= 2 common devices), so DF does not score this pair. The annotation still fixes the orientation (gate_side left, source_toward down, the latter only conventional since d = s = S) and the pin side (S left) for checks outside DF. load_reference without a netlist argument looks for data/align_pairs/netlists/prim_dummy.sp (absent); scripts/r5_layout_fidelity.py passes data/align_pairs/inputs/prim_dummy.sp, which gives net_devices {s: {m1}}. symmetry is empty: one device and no mirror pair. The figure's own top/bottom symmetry is described in signal_flow.notes.",
+  "Drawing imperfections (no effect on the reading). The glyph strokes (gate lead, plate, channel, elbows, drain/source leads) are exactly axis-aligned, but the added tie loop is slightly skewed: the top line runs y 4.9 -> 5.4, the bottom line y 86.6 -> 87.05 over ~75 px, and each half of the left side leans 0.8 deg (x 19.5 -> 20.1). The drain and source leads are 1.62 px apart in x (93.71 / 95.33), as in the Switch cell (1.7 px). The top line overshoots the drain lead by ~2.4 px (a round-cap knob at (95,5)). The plate (y 23.2-66.7) ends 0.8 px above the channel bottom (67.6).",
+  "Ignored marks: none. All 2375 non-white pixels of the crop lie within 2.91 px of the 11 modelled stroke centre lines: gate lead, plate, channel, two elbows, two leads, top line, two left-side strokes, bottom line. Every pixel darker than 50 % lies within 1.9 px of one of them. No junction dot at the crossing: the integrated darkness within radius 4-7 px of (19.8,46.2) equals that of the union of the two crossing strokes to within 0.6 px. No text. The faint parallel lines beside strokes on zoomed grid crops are Lanczos ringing of the zoom, not image content."
+ ],
+ "provenance": "round 6: new annotation; image data/align_pairs/prim_dummy/official.png (crop of primitives.png row Dummy: ALIGN-public docs/sphinx_docs/source/images/primitives.png, commit 8d3cc2e, crop box [950,532,1050,624], column 'Schematic'; the gate lead crosses the drain-source loop without a dot, recorded in topology_differences); single annotator (Claude subagent), pixel-measured from scans and grid crops; no second annotator / adjudication."
+}

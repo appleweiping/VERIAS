@@ -143,10 +143,18 @@ def test_ltspice_benchmark_keeps_k_couplings():
 
 def test_param_directive_value_is_part_of_the_design():
     text = ".param rb=20k\nV1 a 0 1\nR1 a b {rb}\nR2 b 0 10k\n"
-    c = parse_netlist(text, "p")
+    # R3 output verification needs the source's explicit typed/scoped values;
+    # profile=None intentionally retains the legacy raw-value representation.
+    c = parse_netlist(text, "p", profile="r3")
     sch, ev = draw(c)
-    other = parse_netlist(text.replace("rb=20k", "rb=30k"), "p")
-    assert not evaluate(other, sch)["exact_strict"], "the drawing verifies against a different .param value"
+    assert ev["verified"] and ev["exact_full"] is True
+    other = parse_netlist(text.replace("rb=20k", "rb=30k"), "p", profile="r3")
+    changed = evaluate(other, sch)
+    # ACCEPTANCE.md S1: attribute/card changes use full fidelity; anonymous
+    # topology is deliberately unchanged by the different parameter value.
+    assert changed["exact_topo"] is True
+    assert changed["exact_full"] is False and changed["verified"] is False, \
+        "the drawing verifies against a different .param value"
 
 
 # ============================================================================== C. pin-attached parameters
@@ -180,7 +188,13 @@ def wrap_devices(xml):
     """What draw.io writes after Edit Data on a cell: <object label=.. id=..><mxCell (no id/value)/></object>."""
     root = ET.fromstring(xml)
     rt = root.find(".//root")
+    wrapped = 0
     for i, cell in enumerate(list(rt)):
+        if cell.tag in ("object", "UserObject") and cell.get("n2s_role") == "device":
+            cell.tag = "UserObject"
+            cell.set("note", "edited")
+            wrapped += 1
+            continue
         if cell.tag == "mxCell" and "n2s=device" in (cell.get("style") or ""):
             obj = ET.Element("object", {"label": cell.get("value") or "", "id": cell.get("id"), "note": "edited"})
             del cell.attrib["id"]
@@ -188,13 +202,15 @@ def wrap_devices(xml):
             rt.remove(cell)
             obj.append(cell)
             rt.insert(i, obj)
+            wrapped += 1
+    assert wrapped == 3, "the wrapper round trip must exercise all three real devices"
     return ET.tostring(root, encoding="unicode")
 
 
 def test_object_wrapped_cells_are_read():
-    c = parse_netlist(DIVIDER, "div")
+    c = parse_netlist(DIVIDER, "div", profile="r3")
     sch, ev = draw(c)
-    assert ev["exact_strict"]
+    assert ev["verified"] and ev["exact_full"] is True
     ext, _ = extract(read_drawio(wrap_devices(to_drawio(sch))))
     assert len(ext.devices) == 3 and equivalent(c, ext, "strict"), \
         f"after a user adds a property in draw.io the file no longer reads: {[d.name for d in ext.devices]}"

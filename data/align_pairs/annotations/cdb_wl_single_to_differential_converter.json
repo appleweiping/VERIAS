@@ -1,0 +1,380 @@
+{
+ "circuit": "cdb_wl_single_to_differential_converter",
+ "image": "data/align_pairs/cdb_wl_single_to_differential_converter/single_to_differential_converter_schematic.png",
+ "netlist": "data/align_pairs/inputs/cdb_wl_single_to_differential_converter.sp",
+ "image_px": [
+  388,
+  436
+ ],
+ "coordinate_convention": "pixels, origin top-left, y grows downward",
+ "devices": [
+  {
+   "drawn_name": null,
+   "netlist_name": "R1",
+   "netlist_kind": "res",
+   "glyph": "resistor",
+   "absorbed_into": null,
+   "center": [
+    266.5,
+    107.5
+   ],
+   "bbox": [
+    258,
+    80,
+    275,
+    135
+   ],
+   "gate_side": null,
+   "source_toward": null,
+   "label_side": null,
+   "note": "Vertical zigzag at the top of the right column (lead line x=266.5): top pin (266.5,83.5) on the vps pin stub (y 50-79), bottom pin (266.5,131.5) down to the vd junction (266.5,148.5). Drain load."
+  },
+  {
+   "drawn_name": null,
+   "netlist_name": "R0",
+   "netlist_kind": "res",
+   "glyph": "resistor",
+   "absorbed_into": null,
+   "center": [
+    162.5,
+    147.5
+   ],
+   "bbox": [
+    154,
+    120,
+    171,
+    175
+   ],
+   "gate_side": null,
+   "source_toward": null,
+   "label_side": null,
+   "note": "Vertical zigzag on x=162.5 under the vb pin: top pin (162.5,123.5) on the vb stub (y 50-119), bottom pin (162.5,171.5) down the lead x=162.5 to the n1 junction (162.5,228.5) on the gate line. Gate bias resistor."
+  },
+  {
+   "drawn_name": null,
+   "netlist_name": "MN0",
+   "netlist_kind": "nmos",
+   "glyph": "mos_transistor",
+   "absorbed_into": null,
+   "center": [
+    252.5,
+    180.5
+   ],
+   "bbox": [
+    240,
+    154,
+    269,
+    207
+   ],
+   "gate_side": "left",
+   "source_toward": "down",
+   "label_side": null,
+   "note": "Upper NMOS of the right column (gate plate x=250.5, channel x=254.5, channel y 168-193): drain stub y=168.5 up the lead x=266.5 to the vd junction (266.5,148.5) below R1; gate pin (242.5,180.5) on the upper gate branch y=180.5 from the n1 fan-out x=202.5; source = arrowed lower stub y=192.5, down to the n2 wire x=266.5 (y 208-241). 3-terminal symbol, bulk not drawn."
+  },
+  {
+   "drawn_name": null,
+   "netlist_name": "C0",
+   "netlist_kind": "cap",
+   "glyph": "capacitor",
+   "absorbed_into": null,
+   "center": [
+    110.5,
+    228.5
+   ],
+   "bbox": [
+    84,
+    220,
+    141,
+    237
+   ],
+   "gate_side": null,
+   "source_toward": null,
+   "label_side": null,
+   "note": "Horizontal capacitor on the gate line y=228.5, left of the gate fan-out: straight plate x=106.5 on the vin side (pin (88.5,229.5), wire x 40-83 from the vin pin glyph), curved plate x 110-115 on the n1 side (pin (137.5,229.5), wire x 142-205 to the fan-out). Centre = plate-pair centre (pin midpoint x=113)."
+  },
+  {
+   "drawn_name": null,
+   "netlist_name": "MN1",
+   "netlist_kind": "nmos",
+   "glyph": "mos_transistor",
+   "absorbed_into": null,
+   "center": [
+    252.5,
+    269.5
+   ],
+   "bbox": [
+    240,
+    242,
+    269,
+    295
+   ],
+   "gate_side": "left",
+   "source_toward": "down",
+   "label_side": null,
+   "note": "Lower NMOS of the right column (channel y 256-283): drain stub y=256.5 up to the n2 wire (MN0 source); gate pin (242.5,269.5) on the lower gate branch y=268.5 from x=202.5; source = arrowed lower stub y=282.5, down the lead x=266.5 to the vs junction (266.5,302.5) above R2. Same orientation as MN0 (translated copy). 3-terminal symbol, bulk not drawn."
+  },
+  {
+   "drawn_name": null,
+   "netlist_name": "R2",
+   "netlist_kind": "res",
+   "glyph": "resistor",
+   "absorbed_into": null,
+   "center": [
+    266.5,
+    342.0
+   ],
+   "bbox": [
+    258,
+    314,
+    275,
+    371
+   ],
+   "gate_side": null,
+   "source_toward": null,
+   "label_side": null,
+   "note": "Vertical zigzag at the bottom of the right column: top pin (266.5,317.5) on the vs junction wire, bottom pin (266.5,366.5) on the vgnd pin stub (y 372-399). Source load; mirror position of R1 about y~224.75."
+  }
+ ],
+ "abstract_symbols": [],
+ "external_elements": [],
+ "ports": [
+  {
+   "net": "vin",
+   "side": "left",
+   "anchor": [
+    31.5,
+    228.5
+   ],
+   "drawn_as": "pin_glyph",
+   "text_center": null,
+   "stub_points": "left",
+   "note": "Leftmost element of the drawing: red pin glyph (x 24-39, y 220-237, name hidden) pointing right, i.e. into the circuit (input-pin style), its tip on the wire y=228.5 (x 40-83) to the C0 straight plate. Same height as the gate line."
+  },
+  {
+   "net": "vb",
+   "side": "top",
+   "anchor": [
+    161.5,
+    41.5
+   ],
+   "drawn_as": "pin_glyph",
+   "text_center": null,
+   "stub_points": "up",
+   "note": "Top-left pin glyph (x 154-169, y 34-49) pointing down into the circuit; vertical stub x=162.5 (y 50-119) to the R0 top pin. Same height as the vps pin."
+  },
+  {
+   "net": "vps",
+   "side": "top",
+   "anchor": [
+    267.5,
+    41.5
+   ],
+   "drawn_as": "pin_glyph",
+   "text_center": null,
+   "stub_points": "up",
+   "note": "Top-right pin glyph (x 260-275, y 34-49) pointing down into the circuit, at the top of the right column; stub x=266.5 (y 50-79) to the R1 top pin. No supply rail or symbol."
+  },
+  {
+   "net": "vd",
+   "side": "right",
+   "anchor": [
+    356.5,
+    147.5
+   ],
+   "drawn_as": "pin_glyph",
+   "text_center": null,
+   "stub_points": "right",
+   "note": "Right pin glyph (x 348-365, y 140-155) pointing right, away from the circuit (output-pin style); horizontal wire y=148.5 (x 262-347) from the junction (266.5,148.5) between R1 and the MN0 drain."
+  },
+  {
+   "net": "vs",
+   "side": "right",
+   "anchor": [
+    356.5,
+    301.5
+   ],
+   "drawn_as": "pin_glyph",
+   "text_center": null,
+   "stub_points": "right",
+   "note": "Right pin glyph (x 348-365, y 294-309) pointing away from the circuit (output-pin style); wire y=302.5 (x 262-347) from the junction (266.5,302.5) between the MN1 source and R2. Directly below the vd pin (same x)."
+  },
+  {
+   "net": "vgnd",
+   "side": "bottom",
+   "anchor": [
+    267.5,
+    407.5
+   ],
+   "drawn_as": "pin_glyph",
+   "text_center": null,
+   "stub_points": "down",
+   "note": "Bottom pin glyph (x 260-275, y 400-415) pointing up into the circuit, at the bottom of the right column; stub x=266.5 (y 372-399) to the R2 bottom pin. No ground symbol or rail."
+  }
+ ],
+ "rails": [
+  {
+   "net": "vps",
+   "drawn_as": "pin_glyph",
+   "positions": [
+    [
+     267.5,
+     41.5
+    ]
+   ],
+   "summary": "top: no rail line, tee or text; one hidden-name pin glyph at the top of the right column, stub x=266.5 down to R1 only (testbench: vps = vdd!)."
+  },
+  {
+   "net": "vgnd",
+   "drawn_as": "pin_glyph",
+   "positions": [
+    [
+     267.5,
+     407.5
+    ]
+   ],
+   "summary": "bottom: no rail line, ground symbol or text; one hidden-name pin glyph at the bottom of the right column, stub x=266.5 up to R2 only (testbench: vgnd = 0). The NMOS bulks (netlist vgnd) are not drawn."
+  }
+ ],
+ "net_presentation": [
+  {
+   "net": "vin",
+   "style": "wire",
+   "note": "Pin glyph (31.5,228.5) -> wire y=228.5 (x 40-83) -> C0 left pin. Unlabelled."
+  },
+  {
+   "net": "vb",
+   "style": "wire",
+   "note": "Pin glyph (161.5,41.5) -> vertical stub x=162.5 (y 50-119) -> R0 top pin. Unlabelled."
+  },
+  {
+   "net": "vps",
+   "style": "wire",
+   "note": "Pin glyph (267.5,41.5) -> stub x=266.5 (y 50-79) -> R1 top pin. Unlabelled, no rail."
+  },
+  {
+   "net": "vd",
+   "style": "wire",
+   "note": "R1 bottom pin -> lead x=266.5 (y 136-153) -> MN0 drain pin (y~155.5); junction dot (266.5,148.5) with the output wire y=148.5 (x 262-347) to the vd pin glyph. Unlabelled."
+  },
+  {
+   "net": "vs",
+   "style": "wire",
+   "note": "MN1 source pin (y~293.5) -> lead x=266.5 (y 296-313) -> R2 top pin; junction dot (266.5,302.5) with the output wire y=302.5 (x 262-347) to the vs pin glyph. Unlabelled."
+  },
+  {
+   "net": "vgnd",
+   "style": "wire",
+   "note": "R2 bottom pin -> stub x=266.5 (y 372-399) -> pin glyph (267.5,407.5). Unlabelled; bulk ties not drawn."
+  },
+  {
+   "net": "n1",
+   "style": "wire",
+   "note": "Gate node, one wire tree: gate line y=228.5 from the C0 right pin (x=142) to x=205; the R0 lead x=162.5 (y 176-231) joins at the junction dot (162.5,228.5); junction dot (202.5,228.5) with the fan-out vertical x=202.5 (y 180-269), which turns right (plain corners) at y=180.5 to the MN0 gate pin (x=240) and at y=268.5 to the MN1 gate pin. Unlabelled."
+  },
+  {
+   "net": "n2",
+   "style": "wire",
+   "note": "Short vertical wire x=266.5, y 208-241: MN0 source pin to MN1 drain pin (series node of the stack, centred on the horizontal symmetry line). Unlabelled; the gate line y=228.5 stops at x=205 and does not reach it."
+  }
+ ],
+ "symmetry": [
+  {
+   "axis": "horizontal",
+   "coord": 224.75,
+   "pairs": [
+    [
+     "R1",
+     "R2"
+    ]
+   ],
+   "self_symmetric": [
+    "C0"
+   ],
+   "note": "The right column (vps pin, R1, vd tap, MN0, n2, MN1, vs tap, R2, vgnd pin on the lead line x=266.5) is drawn mirror-symmetric about the gate line: R1/R2 centres 107.5/342.0 (axis 224.75), pins vps/vgnd 41.5/407.5 and vd/vs 147.5/301.5 (axis 224.5), gate branches y=180.5/268.5. The matched 900-ohm loads R1 (vps-vd) and R2 (vs-vgnd) are mirror images in position and connection (vps<->vgnd, vd<->vs); their glyphs are translated copies (netlist p on top for both: R1.p=vps, R2.p=vs), which for a two-terminal zigzag is visually identical to a mirror image. MN0/MN1 are placed symmetrically (180.5/269.5, midpoint 225.0) but drawn as translated copies (both sources down), as the series stack requires, so they are NOT listed as a mirror pair. C0 sits on the gate line y=228.5 (3.75 px below the axis). The left part (R0 and the vb pin above the gate line) has no mirror counterpart."
+  }
+ ],
+ "rows": [
+  [
+   "R1"
+  ],
+  [
+   "R0"
+  ],
+  [
+   "MN0"
+  ],
+  [
+   "C0"
+  ],
+  [
+   "MN1"
+  ],
+  [
+   "R2"
+  ]
+ ],
+ "columns": [
+  [
+   "C0"
+  ],
+  [
+   "R0"
+  ],
+  [
+   "R1",
+   "MN0",
+   "MN1",
+   "R2"
+  ]
+ ],
+ "groups": [
+  {
+   "name": "Input coupling and gate bias",
+   "function": "Bias tee on the gate node n1: AC-coupling capacitor C0 from the vin pin (horizontal on the gate line) and the 20k bias resistor R0 hanging from the vb pin above the gate line.",
+   "devices": [
+    "C0",
+    "R0"
+   ],
+   "drawn_box": false
+  },
+  {
+   "name": "Stacked NMOS (amplifying device)",
+   "function": "Two series NMOS with a common gate n1 (composite device): MN0 drain on vd, MN1 source on vs, joined at n2; drawn as one vertical stack with both gates on the left.",
+   "devices": [
+    "MN0",
+    "MN1"
+   ],
+   "drawn_box": false
+  },
+  {
+   "name": "Split loads",
+   "function": "Matched 900-ohm drain load R1 (vps-vd, top of the column) and source load R2 (vs-vgnd, bottom of the column) of the phase splitter; vd (inverting) and vs (non-inverting) are taken at their inner ends.",
+   "devices": [
+    "R1",
+    "R2"
+   ],
+   "drawn_box": false
+  }
+ ],
+ "signal_flow": {
+  "inputs_side": "left: vin pin at the far left (31.5,228.5) on the horizontal gate line through C0 to the gate fan-out x=202.5 and both gates; the bias input vb enters from the top-left pin (161.5,41.5) down through R0 onto the gate line.",
+  "outputs_side": "right: vd (356.5,147.5) from the drain node between R1 and MN0 and vs (356.5,301.5) from the source node between MN1 and R2, both on horizontal wires running right from the stack column x=266.5, one above the other at mirror heights about the gate line.",
+  "direction": "left-to-right",
+  "notes": "Phase splitter (split-load stage) drawn as one vertical column on the right (top to bottom: vps pin, R1, vd tap, MN0, n2, MN1, vs tap, R2, vgnd pin) with both gates facing left toward the input. The column is mirror-symmetric about the gate line y~224.75. The input network sits left of the column: C0 on the gate line at mid-height and R0 in a separate column x=162.5 above it. Supply on top, ground at the bottom, but both only as pin glyphs (no rails). Drawing extent x 24-365, y 34-415."
+ },
+ "topology_differences": [
+  "No connectivity mismatch: all 6 netlist devices are drawn exactly once and every terminal was traced on the wires (junction dots at (162.5,228.5), (202.5,228.5), (266.5,148.5), (266.5,302.5); no wire crossings): MN0 d=vd, g=n1, s=n2; MN1 d=n2, g=n1, s=vs; R0 vb-n1; R1 vps-vd; R2 vs-vgnd; C0 vin-n1.",
+  "MOS bulk terminals are not drawn (3-terminal NMOS symbols); netlist bulks are vgnd for both (MN0's source n2 differs from its bulk, so that body tie is invisible).",
+  "The drawing is fully unlabelled: no device names, no net names, pin names hidden, no parameters (l, nfin, nf, r, c). Ports were identified by connectivity only, and the mapping is unique: vin is the only pin reaching the gate node through the capacitor, vb the only one through a resistor to the gate node; the NMOS source arrows (both on the lower terminal) fix the drain end of the stack at the top, so the pin beyond R1 at the drain end is vps, the pin on the drain junction is vd, the pin on the source junction is vs and the pin beyond R2 is vgnd. Pin glyph shapes agree: vin/vb/vps/vgnd point into the circuit (input style), vd/vs point out (output style).",
+  "Testbench elements of the source deck (source resistor R2 50 ohm on vchannel, sources V1/V2/V3, load capacitors CL1/CL2 on vd/vs) are not drawn, consistent with the generation input (DUT subckt only). Testbench net aliases: vin = vchannel, vb = vbias, vps = vdd!, vgnd = 0.",
+  "C0 is drawn with one straight plate (vin side, netlist p) and one curved plate (n1 side, netlist n); no electrical difference."
+ ],
+ "confidence_notes": [
+  "Coordinates measured from pixels of the 388x436 PNG (colour classes: green symbol strokes, red pin squares and pin glyphs, blue wires; the image is a 2x-scaled Virtuoso screenshot with 2-px strokes) and checked on grid crops; accuracy about +/-1 px. MOS centre = midpoint between the gate plate (x=250.5) and the channel line (x=254.5) at mid-channel (MN0 y=180.5, MN1 y=269.5); MOS bbox spans the red gate/drain/source pin squares. Resistor centre = midpoint of its two pin squares on the lead line; bbox = zigzag plus pin squares. C0 centre = centre of the plate pair (x 106-115).",
+  "Ports are Virtuoso pin glyphs with hidden names (drawn_as 'pin_glyph', anchor = glyph centre from the red+green extent, stub_points = direction from the circuit to the glyph). n2s.designer_fidelity.load_reference reads only 'pin_stub' ports, so port_side is undefined for this pair unless 'pin_glyph' is accepted there. Relative to the devices of each net: vin left of C0, vb above R0, vps above R1, vd and vs right of the column, vgnd below R2.",
+  "Scorer caveat for the R1/R2 pair (horizontal axis): with pin geometry, designer_fidelity._mirrored_pair requires every common pin role to reflect (R1.p with R2.p). In this netlist the electrical mirror maps R1.p=vps to R2.n=vgnd and R1.n=vd to R2.p=vs, so a drawing that reproduces the official column exactly would still fail the role-wise test; two-terminal passives need a p/n-swap allowance for this pair to be creditable.",
+  "Rows: every device has its own height (centre gaps 33-73 px, device heights ~55 px), so all rows are singletons (listed top to bottom). Columns: MN0/MN1 centres (x=252.5) are 14 px left of R1/R2 (x=266.5) only because the MOS centre lies between gate plate and channel while the drain/source leads are on x=266.5; all four share the lead line and form one column.",
+  "Ignored non-circuit marks: the white '+' dots of the editor background grid (x 8.5/136.5/~266, y 122.5/252.5/382.5); the ones at x~266 are partly hidden behind the column wire and symbols. No text appears anywhere."
+ ],
+ "provenance": "round 5, review 2: single annotator (Claude subagent) from pixel scans and grid crops of the official Virtuoso screenshot; no second annotator / adjudication."
+}

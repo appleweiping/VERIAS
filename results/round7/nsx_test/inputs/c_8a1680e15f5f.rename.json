@@ -1,0 +1,105 @@
+{
+ "condition": "raw",
+ "convert_report": {
+  "by_kind": {
+   "nmos": 1,
+   "pmos": 1,
+   "res": 2
+  },
+  "control_blocks": 0,
+  "converted": 4,
+  "extra_pins": {},
+  "kept_x": [],
+  "ok": true,
+  "pdk": "sg13g2",
+  "pin_count_errors": [],
+  "unknown_models": []
+ },
+ "deck": "/tmp/claude-0/r7/nsx_test/inputs/c_8a1680e15f5f.sp",
+ "deck_sha256": "2e2ae5789111c4ee4a4fb82821b83b0b56c3b3be66955cae50da34790e59dbd6",
+ "dev": {
+  "M1": "M2",
+  "M2": "M1",
+  "R1": "R2",
+  "R2": "R1"
+ },
+ "dev_converted": {
+  "M1": "M2",
+  "M2": "M1",
+  "R1": "R2",
+  "R2": "R1"
+ },
+ "diagnostic_workaround": null,
+ "id": "c_8a1680e15f5f",
+ "ingest_ok": true,
+ "license": [
+  "Apache-2.0"
+ ],
+ "n_devices": 4,
+ "net": {
+  "en_n": "en_n",
+  "en_p": "en_p",
+  "inout_1": "inout_1",
+  "inout_2": "inout_2",
+  "net1": "net1",
+  "net2": "net2",
+  "vdd": "vdd",
+  "vss": "vss"
+ },
+ "net_map_issues": [],
+ "opaque_id": "nsx037",
+ "path": "CHIPCHILE_CANELOS24_WorkshopTO/design_data/xschem/multiplexer/transmission_gate.sch",
+ "pdk": "sg13g2",
+ "ports": [
+  {
+   "direction": "inout",
+   "name": "vdd",
+   "role": "supply"
+  },
+  {
+   "direction": "in",
+   "name": "en_n",
+   "role": "signal"
+  },
+  {
+   "direction": "inout",
+   "name": "inout_1",
+   "role": "signal"
+  },
+  {
+   "direction": "inout",
+   "name": "inout_2",
+   "role": "signal"
+  },
+  {
+   "direction": "in",
+   "name": "en_p",
+   "role": "signal"
+  },
+  {
+   "direction": "inout",
+   "name": "vss",
+   "role": "ground"
+  }
+ ],
+ "rails_seen_by_framework": {
+  "vdd": "supply",
+  "vss": "ground"
+ },
+ "repo": "IHP-GmbH/TO_Nov2024",
+ "roundtrip_issues": [],
+ "roundtrip_ok": true,
+ "sch": "/tmp/claude-0/r7/nsx_test/n2s_data/stage1/IHP-GmbH__TO_Nov2024/CHIPCHILE_CANELOS24_WorkshopTO/design_data/xschem/multiplexer/transmission_gate.sch",
+ "seed": 0,
+ "sha": "a0f364b8e40458e480f079547ea8846b1db8da41",
+ "sim_netlist": "/tmp/claude-0/r7/nsx_test/n2s_data/netlists/sim/c_8a1680e15f5f.spice",
+ "sim_sha256": "6385cf5e3e45c626c47c0d81ee283950b294e5705c7992cd689fc755f154439c",
+ "spice_ground_merge": [],
+ "sym_dirs": [
+  "/tmp/claude-0/r7/nsx_test/n2s_data/stage1/IHP-GmbH__TO_Nov2024/CHIPCHILE_CANELOS24_WorkshopTO/design_data/xschem/multiplexer",
+  "/tmp/claude-0/r7/nsx_test/n2s_data/stage1/IHP-GmbH__TO_Nov2024/CHIPCHILE_CANELOS24_WorkshopTO/design_data/xschem/multiplexer",
+  "/tmp/claude-0/r7/nsx_test/n2s_data/stage1/IHP-GmbH__TO_Nov2024"
+ ],
+ "tier": "S",
+ "unresolved_cells": []
+}

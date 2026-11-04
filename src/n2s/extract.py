@@ -89,7 +89,7 @@ def _near(p, q, tol=TOL):
     return abs(p[0] - q[0]) <= tol and abs(p[1] - q[1]) <= tol
 
 
-SYM_KIND = {"nmos3": "nmos", "nmos4": "nmos", "pmos3": "pmos", "pmos4": "pmos", "nmos_lt3": "nmos", "pmos_lt3": "pmos", "npn": "npn", "pnp": "pnp",
+SYM_KIND = {"nmos3": "nmos", "nmos4": "nmos", "pmos3": "pmos", "pmos4": "pmos", "nmos_lt3": "nmos", "pmos_lt3": "pmos", "npn": "npn", "pnp": "pnp", "npn4": "npn", "pnp4": "pnp",
             "res_v": "res", "res_h": "res", "cap_v": "cap", "cap_h": "cap", "ind_v": "ind", "ind_h": "ind",
             "diode_v": "diode", "diode_h": "diode", "vsrc": "vsrc", "isrc": "isrc", "vcvs": "vcvs", "vccs": "vccs",
             "cccs": "cccs", "ccvs": "ccvs",
@@ -111,7 +111,8 @@ def sym_kind(name: str) -> str | None:
     for suf in ("_k", "_plus"):
         if name.endswith(suf) and name[: -len(suf)] in SYM_KIND:
             return SYM_KIND[name[: -len(suf)]]
-    return None
+    from .symbols import SHAPE_KIND          # round 5 glyphs (switch-drawn MOS)
+    return SHAPE_KIND.get(name)
 
 
 # ============================================================================================ spatial index
@@ -300,7 +301,10 @@ def _extract_r2(sch: Schematic, name="extracted"):
             order = PIN_ROLES[kind]
             if not all(r in pins_d for r in order):
                 continue
-            pins_d = {r: pins_d[r] for r in order}
+            from .symbols import OPTIONAL_PINS        # round 5: substrate / centre-tap pins of passives
+            pins_d = {r: pins_d[r] for r in tuple(order) + tuple(x for x in OPTIONAL_PINS.get(kind, ()) if x in pins_d)}
+        elif kind == "subckt" and all(re.fullmatch(r"p\d+", r) for r in pins_d):
+            pins_d = dict(sorted(pins_d.items(), key=lambda kv: int(kv[0][1:])))   # port order (positional writers)
         devices.append(Device(name=devname, kind=kind, pins=pins_d, model=model, params={"inst": inst.id}))
     return Circuit(name=name, devices=devices), stats
 
@@ -725,7 +729,7 @@ def extract_drawn(sch: Schematic, dialect: str | None = None, mode: str | None =
 def wire_nets(sch: Schematic) -> dict:
     """{wire index: (net, is_rail)} from the shared union-find (I5 §5.4.8): `net` is the extracted (round-3) name of the
     wire's drawn net; `is_rail` when the net carries a rail glyph or has a ground / supply name."""
-    from .netlist import is_ground_by_name, is_supply_by_name
+    from .netlist import is_ground_by_name_r3 as is_ground_by_name, is_supply_by_name
     dc = extract_drawn(sch)
     out = {}
     for dn in dc.nets.values():
@@ -763,7 +767,9 @@ def parse_directive_lines(lines: list, dialect: str = "spice", typed: bool = Fal
                 else:
                     try:
                         from .netlist import parse_netlist
-                        sub = parse_netlist("\n".join(block[1]) + "\n.end", "box")
+                        # a drawn definition card carries the circuit's canonical net names (round 5): no gnd
+                        # alias on re-read, or a cell port literally named GND (Spectre source) would become node 0
+                        sub = parse_netlist("\n".join(block[1]) + "\n.end", "box", ground_aliases=False)
                         out["subckts"].update(sub.subckts)
                     except Exception:
                         out["unparsed"].append("\n".join(block[1]))
@@ -851,6 +857,30 @@ def parse_directive_lines(lines: list, dialect: str = "spice", typed: bool = Fal
         out["params"] = dict(env)
     out["env"] = env
     return out
+
+
+def _carried_cards(carried: list, models: dict, issues: list):
+    """Round 7 (generality, Repr.quiet_cards): type-only `.model <m> <type>` cards that the drawn devices of model m
+    carry (attribute n2s_model_type) instead of a directives-box line. The card is what the drawing shows: every such
+    device shows its model and its symbol shows the kind the type declares. A type that contradicts a device's drawn
+    kind, or two types for one model, is a VisibleTextMismatch; a card the box defines itself is kept from the box.
+    carried: [(model, type, drawn kind, cell)]; adds to `models` in place."""
+    from .display import CARD_KIND
+    from .netlist import ModelCard
+    have = {str(k).lower() for k in models}
+    by = {}
+    for m, t, kind, cell in carried:
+        by.setdefault(m, []).append((t, kind, cell))
+    for m, lst in sorted(by.items()):
+        types = {t.lower() for t, _, _ in lst}
+        bad = [cell for t, kind, cell in lst if CARD_KIND.get(t.lower()) != kind]
+        if not m or len(types) != 1 or bad:
+            issues.append(_issue("VisibleTextMismatch", ref=f"model {m}", cell=(bad or [lst[0][2]])[0],
+                                 detail=f"devices carry the card types {sorted(types)} for model {m!r}, drawn as "
+                                        f"{sorted({k for _, k, _ in lst})}"))
+            continue
+        if m.lower() not in have:
+            models[m] = ModelCard(name=m, type=lst[0][0], level=None, params_raw={})
 
 
 # ============================================================================================ round-3 extractor
@@ -998,6 +1028,7 @@ def extract(sch: Schematic, name="extracted", *, cfg=None, naming: str | None = 
 
     devices, vis_text, cells = [], {}, {}
     used = {}
+    carried = []
     for dd in dc.devices:
         rec = _record(dd, dd.cell, env, dialect, typed, issues)
         nm = dd.name or dd.cell
@@ -1009,7 +1040,8 @@ def extract(sch: Schematic, name="extracted", *, cfg=None, naming: str | None = 
             used[f] = 1
         pins = dict(dd.pins)
         if dd.kind in PIN_ROLES:
-            pins = {r: pins[r] for r in PIN_ROLES[dd.kind] if r in pins}
+            from .symbols import OPTIONAL_PINS        # round 5: substrate / centre-tap pins of passives
+            pins = {r: pins[r] for r in tuple(PIN_ROLES[dd.kind]) + OPTIONAL_PINS.get(dd.kind, ()) if r in pins}
         model = rec.pop("model")
         params = rec.pop("params")
         params["inst"] = dd.cell
@@ -1025,6 +1057,10 @@ def extract(sch: Schematic, name="extracted", *, cfg=None, naming: str | None = 
         devices.append(d)
         vis_text[nm] = list(dd.text_lines)
         cells[nm] = dd.cell
+        if dd.hidden.get("n2s_model_type"):          # round 7 (generality): a type-only card carried by the device
+            carried.append((str(dd.hidden.get("n2s_model") or dd.model or "").strip(),
+                            str(dd.hidden["n2s_model_type"]), dd.kind, dd.cell))
+    _carried_cards(carried, cards["models"], issues)
     for kname, ls, kval in cards["couplings"]:
         if typed:
             from .semantics import canon_value

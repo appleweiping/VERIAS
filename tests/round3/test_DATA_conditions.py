@@ -175,6 +175,46 @@ def test_opaque_flag_and_profile_default(monkeypatch):
     assert D._r3_default() is True
 
 
+def test_ltspice_loader_flags_and_manifest_with_local_symbols(tmp_path, monkeypatch):
+    """Exercise the loader contract with synthetic geometry, independent of Weave installation."""
+    import json
+    from n2s.baselines import weave
+
+    source = tmp_path / "source"
+    source.mkdir()
+    symbols = tmp_path / "symbols.json"
+    symbols.write_text(json.dumps({"ind2": {"pins": [[0, 0], [0, 80]], "bbox": [-16, 0, 16, 80]}}))
+    text = ("Version 4\nSHEET 1 880 680\nWIRE 0 80 160 80\n"
+            "FLAG 0 80 0\nFLAG 0 0 vin\nIOPIN 0 0 In\nFLAG 160 0 vout\nIOPIN 160 0 Out\n"
+            "SYMBOL ind2 0 0 R0\nSYMATTR InstName L1\nSYMATTR Value 10u\n"
+            "SYMBOL ind2 160 0 R0\nSYMATTR InstName L2\nSYMATTR Value 20u\n"
+            "TEXT 0 120 Left 2 !K1 L1 L2 0.9\n")
+    (source / "coupled_a.asc").write_text(text)
+    (source / "coupled_b.asc").write_text(text)
+    (source / "malformed.asc").write_text("SYMBOL ind2 invalid 0 R0\n")
+    monkeypatch.setattr(D, "LT_DIR", source)
+    monkeypatch.setenv("N2S_PROFILE", "r3")
+    monkeypatch.setenv("N2S_WEAVE_SYMBOLS", str(symbols))
+    weave._symbols.cache_clear()
+    try:
+        items, rej = D.circuits_ltspice(opaque=True, with_rejects=True)
+        assert len(items) == 2 and len(rej) == 1
+        assert all(re.fullmatch(r"lt\d{3}", it["circuit"].name) for it in items)
+        assert len({it["opaque_id"] for it in items}) == 2
+        for it in items:
+            c = it["circuit"]
+            assert "K" in it["requires"] and any(str(d).startswith("K1 L1 L2") for d in c.directives)
+            assert c.device("L1").params["value"] == "10u" and c.device("L2").params["value"] == "20u"
+            assert [(p.name, p.direction) for p in c.interface.ports] == [("vin", "in"), ("vout", "out")]
+        assert "ValueError" in rej[0]["reason"] and rej[0]["path"].endswith("malformed.asc")
+        manifest_dir = tmp_path / "manifest"
+        man = D.write_manifest("ltspice", items, rej, manifest_dir)
+        assert man["n_items"] == 2 and (manifest_dir / "ltspice.rejects.json").exists()
+        assert len(items) + len(rej) == len(list(source.rglob("*.asc")))
+    finally:
+        weave._symbols.cache_clear()
+
+
 HAVE_SERVER_DATA = D.ALIGN_DIR.exists() and D.AG_PATH.exists()
 
 

@@ -1,0 +1,411 @@
+{
+  "schema": 1,
+  "id": "cdb_pm_sc_dc_dc_converter_3_1",
+  "source_file": "sc_dc_dc_conv_schematic.sp",
+  "top": "sc_dc_dc_converter",
+  "scope": "declared_dut",
+  "reference_image": "schematic.png",
+  "reference_page": 1,
+  "auxiliary_images": [],
+  "official_match_status": "unreviewed",
+  "official_match_notes": [],
+  "source_path": "/workspace/Netlist2Schematic/data/align_pairs/cdb_pm_sc_dc_dc_converter_3_1/sc_dc_dc_conv_schematic.sp",
+  "source_sha256": "5f3b77af7ee8e9408e46a1b6ec1627e06b27a879fa0919abe0100a00b32f4ee7",
+  "source_relative_path": "cdb_pm_sc_dc_dc_converter_3_1/sc_dc_dc_conv_schematic.sp",
+  "normalized_path": "/workspace/n2s-cloud/continuation/source-ground-context/prepared-55-v2/cdb_pm_sc_dc_dc_converter_3_1.sp",
+  "trace_path": "/workspace/n2s-cloud/continuation/source-ground-context/prepared-55-v2/cdb_pm_sc_dc_dc_converter_3_1.trace.json",
+  "registry": "align_bare_mos_4pin_v1",
+  "input_status": "parsed",
+  "blocked_reason": null,
+  "simulation_ready": false,
+  "simulation_limitation": "Structural preparation only; no model/testbench/numerical validation performed.",
+  "parameter_authority": "source_symbolic_or_literal",
+  "images": [
+    {
+      "file": "schematic.png",
+      "source": "CircuitsDatabase/Sized_Netlists/Power_management/SC_DC_DC_converter_3_1/schematic.png",
+      "blob": "ef00dd73c0b210251fb20b48b0f4d35c46ace0b5",
+      "sha256": "d2e719b91c8f9557a5ee957a78a90719d9b949016422f50eb1cc8932e60931e7"
+    }
+  ],
+  "path_portability": "source_relative_path is relative to the pair dataset; normalized_path/trace_path/source_path are runtime-local generated locations. Rerun prepare_align_review on each checkout/host.",
+  "primitive_canonicalization": "Existing strict parser canonicalizes bare Spectre nmos/pmos keyword masters into device kind; Device.model may therefore be None. Literal masters remain in normalized source and trace.original_fields. Custom named models are never substituted by this adapter and must remain explicit or block parsing.",
+  "source_parse_policy": {
+    "policy_version": "original_source_ground_v1",
+    "source_sha256": "5f3b77af7ee8e9408e46a1b6ec1627e06b27a879fa0919abe0100a00b32f4ee7",
+    "authority": "original_source_language_or_declarations_not_parenthesized_instances",
+    "original_language": "spice_or_derived_spice",
+    "parser_kwargs": {
+      "dialect": "spice",
+      "ground_aliases": true
+    }
+  },
+  "source_parse_policy_sha256": "8a7eb9a80ef3ad8670a1f25ebeafc6221aa0977632f084eca73f83366ff9dd76",
+  "requires_registry": true,
+  "source_dialect": "spice_or_hspice",
+  "selected_definitions": [
+    "sc_dc_dc_converter"
+  ],
+  "excluded_statement_count": 0,
+  "n_devices": 9,
+  "kinds": {
+    "pmos": 5,
+    "cap": 2,
+    "nmos": 2
+  },
+  "ports": [
+    "phi1",
+    "phi2",
+    "phi2_bar",
+    "vout",
+    "vin",
+    "vss",
+    "vdd"
+  ],
+  "name_map": {
+    "adapter_devices": [
+      {
+        "scope": "sc_dc_dc_converter",
+        "source_name": "xp5",
+        "normalized_name": "xp5"
+      },
+      {
+        "scope": "sc_dc_dc_converter",
+        "source_name": "xp3",
+        "normalized_name": "xp3"
+      },
+      {
+        "scope": "sc_dc_dc_converter",
+        "source_name": "xp2",
+        "normalized_name": "xp2"
+      },
+      {
+        "scope": "sc_dc_dc_converter",
+        "source_name": "xp1",
+        "normalized_name": "xp1"
+      },
+      {
+        "scope": "sc_dc_dc_converter",
+        "source_name": "xp0",
+        "normalized_name": "xp0"
+      },
+      {
+        "scope": "sc_dc_dc_converter",
+        "source_name": "c1",
+        "normalized_name": "c1"
+      },
+      {
+        "scope": "sc_dc_dc_converter",
+        "source_name": "c0",
+        "normalized_name": "c0"
+      },
+      {
+        "scope": "sc_dc_dc_converter",
+        "source_name": "xn0",
+        "normalized_name": "xn0"
+      },
+      {
+        "scope": "sc_dc_dc_converter",
+        "source_name": "xp4",
+        "normalized_name": "xp4"
+      }
+    ],
+    "flattened_devices": [
+      {
+        "source_instance_path": [
+          "xp5"
+        ],
+        "normalized_name": "xp5",
+        "parsed_pins": {
+          "d": "net2",
+          "g": "phi2",
+          "s": "vout",
+          "b": "vdd"
+        }
+      },
+      {
+        "source_instance_path": [
+          "xp3"
+        ],
+        "normalized_name": "xp3",
+        "parsed_pins": {
+          "d": "net4",
+          "g": "phi2",
+          "s": "vout",
+          "b": "vdd"
+        }
+      },
+      {
+        "source_instance_path": [
+          "xp2"
+        ],
+        "normalized_name": "xp2",
+        "parsed_pins": {
+          "d": "net1",
+          "g": "phi1",
+          "s": "vout",
+          "b": "vdd"
+        }
+      },
+      {
+        "source_instance_path": [
+          "xp1"
+        ],
+        "normalized_name": "xp1",
+        "parsed_pins": {
+          "d": "net2",
+          "g": "phi1",
+          "s": "net03",
+          "b": "vdd"
+        }
+      },
+      {
+        "source_instance_path": [
+          "xp0"
+        ],
+        "normalized_name": "xp0",
+        "parsed_pins": {
+          "d": "vin",
+          "g": "phi1",
+          "s": "net4",
+          "b": "vdd"
+        }
+      },
+      {
+        "source_instance_path": [
+          "c1"
+        ],
+        "normalized_name": "c1",
+        "parsed_pins": {
+          "p": "net2",
+          "n": "net1"
+        }
+      },
+      {
+        "source_instance_path": [
+          "c0"
+        ],
+        "normalized_name": "c0",
+        "parsed_pins": {
+          "p": "net4",
+          "n": "net03"
+        }
+      },
+      {
+        "source_instance_path": [
+          "xn0"
+        ],
+        "normalized_name": "xn0",
+        "parsed_pins": {
+          "d": "net1",
+          "g": "phi2_bar",
+          "s": "0",
+          "b": "vss"
+        }
+      },
+      {
+        "source_instance_path": [
+          "xp4"
+        ],
+        "normalized_name": "xp4",
+        "parsed_pins": {
+          "d": "net03",
+          "g": "phi2_bar",
+          "s": "0",
+          "b": "vss"
+        }
+      }
+    ],
+    "source_nets": [
+      {
+        "scope": "sc_dc_dc_converter",
+        "source_name": "net2",
+        "normalized_source_name": "net2"
+      },
+      {
+        "scope": "sc_dc_dc_converter",
+        "source_name": "phi2",
+        "normalized_source_name": "phi2"
+      },
+      {
+        "scope": "sc_dc_dc_converter",
+        "source_name": "vout",
+        "normalized_source_name": "vout"
+      },
+      {
+        "scope": "sc_dc_dc_converter",
+        "source_name": "vdd",
+        "normalized_source_name": "vdd"
+      },
+      {
+        "scope": "sc_dc_dc_converter",
+        "source_name": "net4",
+        "normalized_source_name": "net4"
+      },
+      {
+        "scope": "sc_dc_dc_converter",
+        "source_name": "phi2",
+        "normalized_source_name": "phi2"
+      },
+      {
+        "scope": "sc_dc_dc_converter",
+        "source_name": "vout",
+        "normalized_source_name": "vout"
+      },
+      {
+        "scope": "sc_dc_dc_converter",
+        "source_name": "vdd",
+        "normalized_source_name": "vdd"
+      },
+      {
+        "scope": "sc_dc_dc_converter",
+        "source_name": "net1",
+        "normalized_source_name": "net1"
+      },
+      {
+        "scope": "sc_dc_dc_converter",
+        "source_name": "phi1",
+        "normalized_source_name": "phi1"
+      },
+      {
+        "scope": "sc_dc_dc_converter",
+        "source_name": "vout",
+        "normalized_source_name": "vout"
+      },
+      {
+        "scope": "sc_dc_dc_converter",
+        "source_name": "vdd",
+        "normalized_source_name": "vdd"
+      },
+      {
+        "scope": "sc_dc_dc_converter",
+        "source_name": "net2",
+        "normalized_source_name": "net2"
+      },
+      {
+        "scope": "sc_dc_dc_converter",
+        "source_name": "phi1",
+        "normalized_source_name": "phi1"
+      },
+      {
+        "scope": "sc_dc_dc_converter",
+        "source_name": "net03",
+        "normalized_source_name": "net03"
+      },
+      {
+        "scope": "sc_dc_dc_converter",
+        "source_name": "vdd",
+        "normalized_source_name": "vdd"
+      },
+      {
+        "scope": "sc_dc_dc_converter",
+        "source_name": "vin",
+        "normalized_source_name": "vin"
+      },
+      {
+        "scope": "sc_dc_dc_converter",
+        "source_name": "phi1",
+        "normalized_source_name": "phi1"
+      },
+      {
+        "scope": "sc_dc_dc_converter",
+        "source_name": "net4",
+        "normalized_source_name": "net4"
+      },
+      {
+        "scope": "sc_dc_dc_converter",
+        "source_name": "vdd",
+        "normalized_source_name": "vdd"
+      },
+      {
+        "scope": "sc_dc_dc_converter",
+        "source_name": "net2",
+        "normalized_source_name": "net2"
+      },
+      {
+        "scope": "sc_dc_dc_converter",
+        "source_name": "net1",
+        "normalized_source_name": "net1"
+      },
+      {
+        "scope": "sc_dc_dc_converter",
+        "source_name": "net4",
+        "normalized_source_name": "net4"
+      },
+      {
+        "scope": "sc_dc_dc_converter",
+        "source_name": "net03",
+        "normalized_source_name": "net03"
+      },
+      {
+        "scope": "sc_dc_dc_converter",
+        "source_name": "net1",
+        "normalized_source_name": "net1"
+      },
+      {
+        "scope": "sc_dc_dc_converter",
+        "source_name": "phi2_bar",
+        "normalized_source_name": "phi2_bar"
+      },
+      {
+        "scope": "sc_dc_dc_converter",
+        "source_name": "0",
+        "normalized_source_name": "0"
+      },
+      {
+        "scope": "sc_dc_dc_converter",
+        "source_name": "vss",
+        "normalized_source_name": "vss"
+      },
+      {
+        "scope": "sc_dc_dc_converter",
+        "source_name": "net03",
+        "normalized_source_name": "net03"
+      },
+      {
+        "scope": "sc_dc_dc_converter",
+        "source_name": "phi2_bar",
+        "normalized_source_name": "phi2_bar"
+      },
+      {
+        "scope": "sc_dc_dc_converter",
+        "source_name": "0",
+        "normalized_source_name": "0"
+      },
+      {
+        "scope": "sc_dc_dc_converter",
+        "source_name": "vss",
+        "normalized_source_name": "vss"
+      }
+    ],
+    "normalized_nets": [
+      "0",
+      "net03",
+      "net1",
+      "net2",
+      "net4",
+      "phi1",
+      "phi2",
+      "phi2_bar",
+      "vdd",
+      "vin",
+      "vout",
+      "vss"
+    ],
+    "note": "Adapter preserves source spelling in normalized text. Flattened instance paths, parsed pin nets and net-origin classification record parser canonicalization separately.",
+    "net_origin": {
+      "net2": "user",
+      "phi2": "user",
+      "vout": "user",
+      "vdd": "user",
+      "net4": "user",
+      "net1": "user",
+      "phi1": "user",
+      "net03": "user",
+      "vin": "user",
+      "phi2_bar": "user",
+      "0": "user",
+      "vss": "user"
+    }
+  }
+}

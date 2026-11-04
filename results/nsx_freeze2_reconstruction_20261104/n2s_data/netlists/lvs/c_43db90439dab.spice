@@ -1,0 +1,20 @@
+** sch_path: /workspace/n2s-cloud/continuation/nsx-freeze2-recovery-01/tree/tatzelbrumm__sky130_cm_ip__biasgen/xschem/sky130_fd_sc_hvl__lsbuflv2hv_symm.sch
+.subckt sky130_fd_sc_hvl__lsbuflv2hv_symm VPB VPWR LVPWR X A VGND VNB
+*.PININFO VGND:B VPWR:B A:B LVPWR:B X:B VNB:B VPB:B
+XMnl1 qb abb VGND VNB sky130_fd_pr__nfet_g5v0d10v5 L=0.5 W=1.5 nf=1 m=2
+XMnl2 q ab VGND VNB sky130_fd_pr__nfet_g5v0d10v5 L=0.5 W=1.5 nf=1 m=2
+XMpl1 q xb VPWR VPB sky130_fd_pr__pfet_g5v0d10v5 L=1 W=.42 nf=1 m=1
+XMpl2 q qqb VPWR VPB sky130_fd_pr__pfet_g5v0d10v5 L=0.5 W=1.5 nf=1 m=2
+XMn1 ab A VGND VNB sky130_fd_pr__nfet_01v8 L=0.15 W=.84 nf=1 m=1
+XMn2 abb ab VGND VNB sky130_fd_pr__nfet_01v8 L=0.15 W=.84 nf=1 m=1
+XMno2 xb q VGND VNB sky130_fd_pr__nfet_g5v0d10v5 L=0.5 W=.75 nf=1 m=1
+XMpo2 xb q VPWR VPB sky130_fd_pr__pfet_g5v0d10v5 L=0.5 W=1.5 nf=1 m=1
+XMno1 X xb VGND VNB sky130_fd_pr__nfet_g5v0d10v5 L=0.5 W=.75 nf=1 m=1
+XMpo1 X xb VPWR VPB sky130_fd_pr__pfet_g5v0d10v5 L=0.5 W=1.5 nf=1 m=1
+XMnl3 qqb xb qb VNB sky130_fd_pr__nfet_g5v0d10v5 L=0.5 W=1.5 nf=1 m=2
+XMpl3 qqb q VPWR VPB sky130_fd_pr__pfet_g5v0d10v5 L=1 W=.42 nf=1 m=1
+XMpl4 qqb xb VPWR VPB sky130_fd_pr__pfet_g5v0d10v5 L=0.5 W=.42 nf=1 m=1
+XMp1 ab A LVPWR LVPWR sky130_fd_pr__pfet_01v8_hvt L=0.15 W=.84 nf=1 m=1
+XMp2 abb ab LVPWR LVPWR sky130_fd_pr__pfet_01v8_hvt L=0.15 W=.84 nf=1 m=1
+.ends
+.end

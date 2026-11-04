@@ -46,18 +46,54 @@ def read_selected(jd: Path, row: dict, circuit):
     # The writer keeps annotation text upright, so compare the actual emitted representation of the transform.
     expected = read_drawio(to_drawio(expected, cfg=profile("r3")), row["cid"])
     artifact = row.get("selected_artifact")
+    body_report = None
+    normalized_path = None
+    def same(a, b):
+        return all(getattr(a, field) == getattr(b, field)
+                   for field in ("insts", "wires", "dots", "containers", "hports", "header"))
     if "selected_artifact" in row:
-        if not isinstance(artifact, dict) or artifact != {
-                "file": "selected.drawio", "candidate_idx": row["selected_idx"],
-                "candidate_file": candidate_path.name, "direction_mirrored": mirrored}:
+        base = {"file": "selected.drawio", "candidate_idx": row["selected_idx"],
+                "candidate_file": candidate_path.name, "direction_mirrored": mirrored}
+        if not isinstance(artifact, dict) or any(artifact.get(k) != v for k, v in base.items()) or \
+                set(artifact) - set(base) - {"normalized_file", "normalized_sha256"}:
             raise ValueError("Selected-artifact provenance disagrees with the selected candidate or direction")
         src = jd / artifact["file"]
         sch = read_drawio(src.read_text(encoding="utf-8"), row["cid"])
-        if any(getattr(sch, field) != getattr(expected, field)
-               for field in ("insts", "wires", "dots", "containers", "hports", "header")):
+        normalized = expected
+        if "normalized_file" in artifact or "normalized_sha256" in artifact:
+            if artifact.get("normalized_file") != "selected_normalized.drawio":
+                raise ValueError("Invalid selected normalization snapshot path")
+            normalized_path = jd / artifact["normalized_file"]
+            data = normalized_path.read_bytes()
+            if hashlib.sha256(data).hexdigest() != artifact.get("normalized_sha256"):
+                raise ValueError("Saved normalization snapshot hash disagrees with provenance")
+            normalized = read_drawio(data.decode("utf-8"), row["cid"])
+            if not same(normalized, expected):
+                raise ValueError("Saved normalization snapshot differs from candidate and authorized mirror")
+        if (row.get("body_tie_final") or {}).get("applied"):
+            if normalized_path is None:
+                raise ValueError("Body final transform lacks an independently saved normalization snapshot")
+            from probe.m3.designer_search import validate_body_transform
+            from verify_align_ngspice import compare_pin_fidelity
+            from n2s.extract import extract
+            body_report = validate_body_transform(circuit, normalized, sch)
+            for saved in (normalized, sch):
+                extracted, _ = extract(saved, circuit.name, naming="r3", ir="canon",
+                                       **({"net_aliases": circuit.interface.aliases, "net_alias_dialect": circuit.dialect}
+                                          if circuit.interface.aliases else {}))
+                fidelity = compare_pin_fidelity(circuit, extracted)
+                if fidelity["status"] != "passed":
+                    raise ValueError("Body final saved-file literal pin/attribute fidelity failed: " + str(fidelity["issues"]))
+            before = evaluate(circuit, normalized, cfg=profile("r3"))
+            after = evaluate(circuit, sch, cfg=profile("r3"))
+            if not before["verified"] or not after["verified"] or _visibility_regressions(before, after):
+                raise ValueError("Saved body final transform failed production or visibility gate")
+        elif not same(sch, normalized):
             raise ValueError("Saved final drawing does not match the selected candidate and direction decision")
         origin = "saved_final"
     else:
+        if (row.get("body_tie_final") or {}).get("applied"):
+            raise ValueError("Legacy body final has no saved selection/normalization binding")
         src, sch = candidate_path, expected
         origin = "legacy_mirror_reconstruction" if mirrored else "legacy_candidate"
     actual = evaluate(circuit, sch, cfg=profile("r3"))
@@ -65,11 +101,12 @@ def read_selected(jd: Path, row: dict, circuit):
         raise ValueError("Final selected drawing failed saved-file electrical verification")
     if mirrored:
         before = evaluate(circuit, candidate, cfg=profile("r3"))
-        if _visibility_regressions(before, actual):
+        if _visibility_regressions(before, evaluate(circuit, expected, cfg=profile("r3"))):
             raise ValueError("Final selected mirror introduces a saved-file visibility regression")
     return sch, {"source_drawing": str(src), "source_candidate_drawing": str(candidate_path),
                  "source_selection": origin, "selected_idx": row["selected_idx"],
-                 "direction_mirrored": mirrored}
+                 "direction_mirrored": mirrored, **({"body_transform": body_report,
+                 "source_normalized_drawing": str(normalized_path)} if body_report is not None else {})}
 
 
 def main():
@@ -119,9 +156,24 @@ def main():
             nat = check(str(dst), cid, out / "native", deck=deck)
         except Exception as e:  # noqa: BLE001 - recorded, never hidden
             nat = {"xschem": "EXCEPTION", "error": f"{type(e).__name__}: {e}"}
+        strict_native = None
+        if provenance.get("body_transform") is not None:
+            from verify_align_ngspice import verify_saved_drawing, required_structural_checks_passed
+            try:
+                strict_native = verify_saved_drawing(c, dst, source_deck=deck.read_text(encoding="utf-8"),
+                                                    top=c.name, out_dir=out / "native_strict" / name)
+                strict_ok = (strict_native["drawing"]["status"] == "passed" and
+                             required_structural_checks_passed(strict_native))
+            except Exception as e:
+                strict_native = {"error": f"{type(e).__name__}: {e}"}
+                strict_ok = False
+        else:
+            strict_ok = True
         rec = {"circuit": name, "arm": row["arm"], "seed": a.seed, **provenance,
                "n_devices": len(c.devices),
-               "presentation_ok": rep["presentation_ok"], "verified": rep["after"]["verified"],
+               "presentation_ok": bool(rep["presentation_ok"] and strict_ok),
+               "verified": bool(rep["after"]["verified"] and strict_ok),
+               "body_final_native": strict_native,
                "visible_full": rep["after"]["visible_full"],
                "node_names": len((rep.get("node_names") or {}).get("placed", {})),
                "node_names_unplaced": (rep.get("node_names") or {}).get("unplaced", []),
@@ -132,8 +184,10 @@ def main():
         manifest.append(rec)
         print(json.dumps(rec), flush=True)
     (out / "MANIFEST.json").write_text(json.dumps(manifest, indent=1), encoding="utf-8")
-    ok = sum(r["presentation_ok"] and r["reverify_verified"] and r["native_name_bound"] for r in manifest)
-    print(f"{ok}/{len(manifest)} deliverables verified, reverified and independently name-bound")
+    ok = sum(bool(r["presentation_ok"] and r["reverify_verified"] and r["native_name_bound"]) for r in manifest)
+    ok2 = sum(bool(r["presentation_ok"] and r["reverify_verified"]) for r in manifest)
+    print(f"{ok2}/{len(manifest)} deliverables verified and reverified; {ok} also independently name-bound "
+          f"(the independent check needs xschem + Netgen)")
 
 
 if __name__ == "__main__":

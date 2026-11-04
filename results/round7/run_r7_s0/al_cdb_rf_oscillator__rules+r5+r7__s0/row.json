@@ -1,0 +1,273 @@
+{
+ "id": "al_cdb_rf_oscillator",
+ "n": 18,
+ "tier": "M",
+ "method": "rules+r5+r7",
+ "mix": "round4-designer",
+ "arm": "rules+r5+r7",
+ "seed_block": 0,
+ "n_stages": 1,
+ "J": 6,
+ "Jp": 6,
+ "G_nr": 0,
+ "X": 6,
+ "Lw": 0,
+ "B": 67,
+ "WL": 12270.0,
+ "area": 2566800,
+ "hard": 0,
+ "K": 6,
+ "S": 34.23680000000002,
+ "verified": true,
+ "rung": 0,
+ "draw_hash": "7881d4e2675795d2",
+ "label_rollbacks": [],
+ "arr_source": "common2",
+ "arr_key": "b9887dc6dc8a230c",
+ "n_blocks": 1,
+ "stage": "arr",
+ "pl_hash": "e1854f6dee372f2b",
+ "labels": [],
+ "n_arr": 3,
+ "n_eval": 24,
+ "n_leafsets": 4,
+ "n_leafspecs": 6,
+ "det_sum": 23.301,
+ "det_max": 5.391,
+ "t_eval_sum": 91.73,
+ "n_computed_engine": 36,
+ "tie_fired": false,
+ "n_tied": 0,
+ "n_tie_set": null,
+ "dir_mirrored": false,
+ "dir_ok": true,
+ "n_refill_dup": 0,
+ "direction_normalization_report": null,
+ "n_refill_short": 0,
+ "n_dup_eval": 0,
+ "pairs_hard_hash": "ebd6e4cbdb81",
+ "pairs_soft_hash": "000692d8a3dc",
+ "n_soft_edits": 1,
+ "t_first_verified": 15.006,
+ "constructive_leaves": 0,
+ "body_tie_final": {
+  "applied": true,
+  "n_body_tied": 2,
+  "rung": 0
+ },
+ "unique_target": 24,
+ "n_unique": 24,
+ "budget_status": "target_reached",
+ "n_attempts": 61,
+ "selected_idx": 8,
+ "selected_source": "common2",
+ "wall": 163.278,
+ "DCO": {
+  "X": 6,
+  "Lw_sig": 0,
+  "pair_miss": 0,
+  "axis_excess": 0,
+  "side_miss": 1,
+  "rel_miss": 0,
+  "label_wired": 2,
+  "B": 67,
+  "aspect": 0.0,
+  "flow_miss": 0,
+  "aspect_raw": 1.333,
+  "DCO": 11.35,
+  "details": {
+   "signal_labels": [],
+   "wired_label_nets": [
+    "xi12/net3",
+    "xi13/net3"
+   ],
+   "unmirrored_pairs": [],
+   "split_axes": [],
+   "side_violations": [
+    {
+     "net": "outm",
+     "want": "left",
+     "drawn": [
+      "interior"
+     ]
+    }
+   ],
+   "relation_violations": [],
+   "reference_violations": []
+  }
+ },
+ "intent_source": "rules",
+ "compile_report": {
+  "n_blocks": 1,
+  "unclaimed_stages": [],
+  "dropped_relations": [],
+  "arrangements": [
+   "intent_flat"
+  ],
+  "pair_adds": [],
+  "labels": [
+   "xi12/net3",
+   "xi13/net3"
+  ],
+  "direction_source": "rules"
+ },
+ "n_intent_unique": 0,
+ "block_report": [],
+ "cid": "al_cdb_rf_oscillator",
+ "seed": 0,
+ "wall_job": 163.59,
+ "intent": {
+  "aspect_glyph": true,
+  "axis_groups": [
+   [
+    "S1"
+   ]
+  ],
+  "axis_per_pair": true,
+  "bias_nets": [],
+  "ends_free": false,
+  "flow_rtl": [],
+  "function": "",
+  "ground": [
+   "vss"
+  ],
+  "groups": [
+   {
+    "devices": [
+     "xi12/xr2",
+     "xi13/xr2",
+     "xi12/xr3",
+     "xi13/xr3",
+     "xi13/xm0",
+     "xi12/xr4",
+     "xi13/xr4",
+     "xi12/xc2",
+     "xi13/xc2",
+     "xi12/xm3",
+     "xi12/xm0",
+     "xi11/xm1",
+     "xi13/xm3",
+     "xi11/xm0"
+    ],
+    "id": "S1",
+    "name": "other"
+   }
+  ],
+  "label_nets": [
+   "xi12/net3",
+   "xi13/net3"
+  ],
+  "pair_axis": "vertical",
+  "pairs": [
+   [
+    "xi11/xc0",
+    "xi11/xc4"
+   ],
+   [
+    "xi11/xm0",
+    "xi11/xm1"
+   ],
+   [
+    "xi12/xc2",
+    "xi13/xc2"
+   ],
+   [
+    "xi12/xm0",
+    "xi13/xm0"
+   ],
+   [
+    "xi12/xm3",
+    "xi13/xm3"
+   ],
+   [
+    "xi12/xr2",
+    "xi13/xr2"
+   ],
+   [
+    "xi12/xr3",
+    "xi13/xr3"
+   ],
+   [
+    "xi12/xr4",
+    "xi13/xr4"
+   ]
+  ],
+  "port_roles": {
+   "dig_vco<0>": "other",
+   "dig_vco<1>": "other",
+   "dig_vco<2>": "other",
+   "dig_vco<3>": "other",
+   "inm": "signal_in",
+   "inp": "signal_in",
+   "outm": "signal_out",
+   "outp": "signal_out",
+   "vdd_vco0p5": "supply",
+   "vddsw": "supply",
+   "vss": "ground",
+   "vtune": "other"
+  },
+  "port_sides": {
+   "inm": "left",
+   "inp": "right",
+   "outm": "left",
+   "outp": "right"
+  },
+  "quads": [],
+  "references": [],
+  "relations": [],
+  "repairs": [
+   "r7: cross-half gate nets by labels: xi12/net3, xi13/net3"
+  ],
+  "source": "rules",
+  "split_nets": [],
+  "stacks": [
+   [
+    "xi12/xm0",
+    "xi12/xr4"
+   ],
+   [
+    "xi12/xr2",
+    "xi12/xr3"
+   ],
+   [
+    "xi13/xm0",
+    "xi13/xr4"
+   ],
+   [
+    "xi13/xr2",
+    "xi13/xr3"
+   ]
+  ],
+  "supply": [
+   "vdd_vco0p5",
+   "vddsw"
+  ]
+ },
+ "r7_rungs": {
+  "rungs": [
+   [
+    [
+     "xi11/xl0"
+    ],
+    "outm",
+    "outp"
+   ],
+   [
+    [
+     "xi11/xi10"
+    ],
+    "outm",
+    "outp"
+   ],
+   [
+    [
+     "xi11/xc4",
+     "xi11/xc0"
+    ],
+    "outm",
+    "outp"
+   ]
+  ],
+  "stages": 1
+ }
+}

@@ -17,6 +17,7 @@ import hashlib
 import json
 import sys
 from collections import Counter, defaultdict
+from contextlib import contextmanager
 from pathlib import Path
 
 sys.path.insert(0, str(Path(__file__).resolve().parents[1] / "src"))
@@ -29,7 +30,15 @@ def _offline(*a, **k):
     raise RuntimeError("offline: rescore_readback never calls an API")
 
 
-LLM._call = _offline
+@contextmanager
+def _offline_calls():
+    """Block API calls only during this operation, including exceptional exits."""
+    previous = LLM._call
+    LLM._call = _offline
+    try:
+        yield
+    finally:
+        LLM._call = previous
 
 from n2s.drawio import read_drawio  # noqa: E402
 from n2s.evals import READ_PROMPT, score_reading  # noqa: E402
@@ -78,16 +87,18 @@ def rescore(run: Path, circuits: dict, model_tag: str, cache_dir=None, readers=N
         rec = {"reader": reader, "id": cid, "png_sha256": sha, "multiplicity": len(members),
                "methods": sorted(m for m, _, _ in members), "old_vrt_exact": old.get("vrt_exact"),
                "old_vrt_f1": old.get("vrt_f1")}
-        reply = cached_reply(png.read_bytes(), reader, cache_dir=cache_dir)
-        if reply is None:
-            rec["cache_miss"] = True
-            yield rec
-            continue
-        drawio = artifact(art, cid, method, model_tag, "drawio")
-        sch = read_drawio(drawio.read_text(encoding="utf-8")) if drawio else None
-        s = score_reading(reply["text"], circuits[cid], model=reader, usage=reply.get("usage"), drawing=sch)
-        rec.update({k: v for k, v in s.items() if k != "vrt_rejected"})
-        rec["vrt_rejected_n"] = len(s.get("vrt_rejected") or [])
+        with _offline_calls():
+            reply = cached_reply(png.read_bytes(), reader, cache_dir=cache_dir)
+            if reply is None:
+                rec["cache_miss"] = True
+            else:
+                drawio = artifact(art, cid, method, model_tag, "drawio")
+                sch = read_drawio(drawio.read_text(encoding="utf-8")) if drawio else None
+                s = score_reading(reply["text"], circuits[cid], model=reader, usage=reply.get("usage"), drawing=sch)
+                rec.update({k: v for k, v in s.items() if k != "vrt_rejected"})
+                rec["vrt_rejected_n"] = len(s.get("vrt_rejected") or [])
+        # Do not keep a global guard installed while a caller holds a paused
+        # generator or stops consuming it after this record.
         yield rec
 
 
@@ -115,6 +126,7 @@ def summarize(recs):
     return lines
 
 
+@_offline_calls()
 def main(argv=None):
     ap = argparse.ArgumentParser(description=__doc__.split("\n")[0])
     ap.add_argument("--run", required=True)

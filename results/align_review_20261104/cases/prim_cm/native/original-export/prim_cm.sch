@@ -1,0 +1,24 @@
+v {xschem version=3.4.4 file_version=1.2}
+G {n2s_sidecar=eyJjZWxsIjogInByaW1fY20iLCAiZGlhbGVjdCI6ICJzcGljZSIsICJnbG9iYWxzIjogW10sICJpcl9uYW1lIjogInByaW1fY20iLCAibGFiZWxzIjogWyJEQSIsICJEQiIsICJTIl0sICJuMnNfeHNjaGVtIjogMSwgIm5hbWVfbWFwIjogeyJmbXQiOiAieHNjaGVtIiwgImluc3QiOiB7Ik0xIjogIk0xIiwgIk0yIjogIk0yIn0sICJuZXQiOiB7IkRBIjogIkRBIiwgIkRCIjogIkRCIiwgIlMiOiAiUyJ9fSwgInBkayI6IG51bGwsICJwaW5zIjogeyJNMSI6IHsiYiI6ICJTIiwgImQiOiAiREEiLCAiZyI6ICJEQSIsICJzIjogIlMifSwgIk0yIjogeyJiIjogIlMiLCAiZCI6ICJEQiIsICJnIjogIkRBIiwgInMiOiAiUyJ9fSwgInBvcnRzIjogW3siZGlyIjogbnVsbCwgIm5hbWUiOiAiREEifSwgeyJkaXIiOiBudWxsLCAibmFtZSI6ICJEQiJ9LCB7ImRpciI6IG51bGwsICJuYW1lIjogIlMifV0sICJzb3VyY2Vfc2hhMjU2IjogbnVsbCwgInN5bWJvbHMiOiB7ImJ1bGtfbGFiZWxzIjogMiwgImRldmljZXMiOiAyLCAiZm9ybWF0X292ZXJyaWRlIjogMiwgImdlbmVyYXRlZCI6IDAsICJnZW5lcmF0ZWRfbGlzdCI6IFtdLCAibWlzc2luZ19kZXZpY2VzIjogW10sICJwZGsiOiAwLCAicGRrX3VzZWQiOiBudWxsLCAic3RvY2siOiAyLCAidW5kcmF3biI6IFtdLCAidW5wbGFjZWQiOiBbXX19}
+K {}
+V {}
+S {}
+E {}
+C {devices/nmos4.sym} 140 110 0 1 {name=M1 model=nmos w=w l=90n format="@spiceprefix@name @pinlist @model w=@w l=@l"}
+C {devices/lab_pin.sym} 120 110 0 0 {name=lb1 lab=S}
+C {devices/nmos4.sym} 260 110 0 0 {name=M2 model=nmos w=w l=90n format="@spiceprefix@name @pinlist @model w=@w l=@l"}
+C {devices/lab_pin.sym} 280 110 0 0 {name=lb2 lab=S}
+C {devices/iopin.sym} 120 40 0 1 {name=p3 lab=DA sim_pinnumber=1}
+C {devices/iopin.sym} 280 40 0 1 {name=p4 lab=DB sim_pinnumber=2}
+C {devices/iopin.sym} 120 180 0 1 {name=p5 lab=S sim_pinnumber=3}
+N 280 80 280 40 {lab=DB}
+N 120 40 120 60 {lab=DA}
+N 120 80 120 60 {lab=DA}
+N 240 110 170 110 {lab=DA}
+N 120 60 170 60 {lab=DA}
+N 170 60 170 110 {lab=DA}
+N 170 110 160 110 {lab=DA}
+N 120 160 120 180 {lab=S}
+N 120 160 120 140 {lab=S}
+N 120 160 280 160 {lab=S}
+N 280 160 280 140 {lab=S}

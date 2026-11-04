@@ -1,0 +1,72 @@
+{
+  "schema": "n2s.integration-independent-review-supplement.v1",
+  "topic": "Binding alias ambiguity count and seven-failure test repairs",
+  "parent_review": "/workspace/n2s-cloud/continuation/INTEGRATION_REVIEW.json",
+  "reviewer": "/root/integration_reviewer",
+  "time_utc": "2026-11-04T14:51:34.963292+00:00",
+  "assurance": "same-family / provisional under ARIS f76ec8d6b77792e2242cca049e08d0cbb7d54e19",
+  "verdict": "No must-fix found in bounded runtime/test diff; repairs accepted provisionally.",
+  "source_sha256": {
+    "src/n2s/binding.py": "0fbc77744a02d1d20fba6dc1fa82e8165db630744db50a4b0c3565a81d986f26",
+    "tests/round3/test_I2_contract_r3.py": "0d5d6819b6ecc7f0812e0dfaf5355aa54bb0b8d1c1669b9bc92a42b6131efd9d",
+    "tests/round7/test_round7_generality.py": "76d462622a110494a918ca46e6b825d8706a3ed8cedbdae3769d47e627aab686"
+  },
+  "before_binding_sha256": "028aab735653d7b4b17f1c494af8a38810820e2bf11ff8af1fedeace1f461b08",
+  "raw_diffs": [
+    "/workspace/n2s-cloud/continuation/integration-review/binding-before-after.diff",
+    "/workspace/n2s-cloud/continuation/integration-review/binding-tests-vs-09d4ca21.diff",
+    "/workspace/n2s-cloud/continuation/integration-review/binding-tests-vs-65009295.diff"
+  ],
+  "runtime_assessment": {
+    "site": "src/n2s/binding.py:1284",
+    "change": "Exclude len(n.names)!=1 from bound_names.",
+    "reason": "A net bearing conflicting canonical visible names has no unique name binding. Selecting its lexicographically first name and matching one incidence must not count it bound. AliasConflict already makes sound/verified false, so this corrects reported completeness/binding counts without relaxing acceptance.",
+    "independent_replay": "/workspace/n2s-cloud/continuation/integration-review/binding-counterexample.json",
+    "observed": "Same pristine OTA passes both before/current with ports_bound4/4. Same ambiguous swapped-port file fails both before/current with exactly2 AliasConflict issues; bound count correctly drops3 to2, identifying vinn as misbound. No previously rejected drawing becomes verified due to this guard."
+  },
+  "test_repairs": [
+    {
+      "area": "Device identity swap",
+      "assessment": "New helper renames the visible identity and serialized n2s_name together for a coherent edit. Stale hidden metadata remains an explicit rejected control with hidden_mismatch2. Identically connected/equal-size devices can swap coherently; unequal-size devices remain rejected. This avoids weakening the visible/hidden cross-check."
+    },
+    {
+      "area": "Translation and reflection fixtures",
+      "assessment": "Parent mxCell ids carried by object wrappers are resolved. Translation skips child geometry that inherits the parent translation; reflection uses the actual parent frame width. New guards compare every reconstructed pin and each wire point against one absolute translation/reflection, so acceptance tests again apply a real semantics-preserving geometric edit. Runtime reader/acceptance rules were not changed to accommodate malformed fixture geometry."
+    },
+    {
+      "area": "Metric/API and rail-required assertions",
+      "assessment": "Updated names exact_topo/exact_bound/interface_complete correspond to current pipeline serialized topology/sound/completeness fields; no implementation metric was changed for the test. Required rail names are checked from actual verify_file verdict; evaluate rail counts are still cross-checked and the drawing must verify. The prior pipeline serializer does not emit rails_required, while binding.as_metrics has a different field set."
+    },
+    {
+      "area": "D=S rail regression expectation",
+      "assessment": "Merged generic first-escape guard repairs both ds_rail representations, so an assertion that ds_rail=False must fail is stale. Original failure remains causally reproduced when only _rail_pin_escape_clear is disabled, and disappears on restoration. Both current representations pass saved readback and actual native ordered-pin output. Actual detached M3 drain is rejected by evaluation and becomes net1 rather than vdd in xschem, proving a real electrical negative."
+    }
+  ],
+  "primary_owner_evidence": [
+    "/workspace/n2s-cloud/seven-failure-repair/before.json",
+    "/workspace/n2s-cloud/seven-failure-repair/ds-rail-cause-expanded.json",
+    "/workspace/n2s-cloud/seven-failure-repair/after-two-files.xml",
+    "/workspace/n2s-cloud/seven-failure-repair/final-tests/"
+  ],
+  "independent_tests": {
+    "result": "15 passed,37 deselected in37.38s; no skips",
+    "xml": "/workspace/n2s-cloud/continuation/integration-review/binding-focused.xml",
+    "log": "/workspace/n2s-cloud/continuation/integration-review/binding-focused.log",
+    "scope": "Every repaired identity/geometry/API/port-count/required-rail path plus D=S disable/restore and both actual native detached-drain controls."
+  },
+  "native_evidence_inspected": {
+    "positive": "Both ds_rail modes have actual M3 vdd a vdd vdd pmos.",
+    "negative": "Both actual detached outputs have M3 net1 a vdd vdd pmos.",
+    "proof_limit": "Only the bounded fixture; no universal routing/readability claim."
+  },
+  "numerical_followup_scope": {
+    "owner_current_saved_closure": "/workspace/Netlist2Schematic/results/open_pdk_review_20261104/final_binding_closure/CLOSURE.json",
+    "assessment": "Owner records same saved drawing fd048081... accepted after current binding source0fbc7774... with actual native/all-vector numerical revalidation. This bounded binding review inspected the closure pointer and exact current runtime delta; it does not rerun that simulation campaign."
+  },
+  "findings": [],
+  "limitations": [
+    "Source runtime change is only the new ambiguity exclusion relative to supplied before snapshot. Review does not replace complete integration suite.",
+    "No repository edits/index changes, Git mutations, source evidence replacement or frozen result edits by this reviewer.",
+    "Same-family semantic acceptance remains provisional; no universal defect-free assertion."
+  ]
+}

@@ -1,0 +1,267 @@
+{
+  "schema": 1,
+  "id": "cdb_wl_single_to_differential_converter",
+  "source_file": "single_to_differential_converter.sp",
+  "top": "single_to_differential_converter",
+  "scope": "declared_dut",
+  "reference_image": "single_to_differential_converter_schematic.png",
+  "reference_page": 1,
+  "auxiliary_images": [],
+  "official_match_status": "unreviewed",
+  "official_match_notes": [],
+  "source_path": "/workspace/Netlist2Schematic/data/align_pairs/cdb_wl_single_to_differential_converter/single_to_differential_converter.sp",
+  "source_sha256": "7f52d6d7574685ba2e4ab42a907b5eca7267e45a2357960dea71f5f16227b71e",
+  "source_relative_path": "cdb_wl_single_to_differential_converter/single_to_differential_converter.sp",
+  "normalized_path": "/workspace/n2s-cloud/continuation/source-ground-context/prepared-55-v2/cdb_wl_single_to_differential_converter.sp",
+  "trace_path": "/workspace/n2s-cloud/continuation/source-ground-context/prepared-55-v2/cdb_wl_single_to_differential_converter.trace.json",
+  "registry": "align_bare_mos_4pin_v1",
+  "input_status": "parsed",
+  "blocked_reason": null,
+  "simulation_ready": false,
+  "simulation_limitation": "Structural preparation only; no model/testbench/numerical validation performed.",
+  "parameter_authority": "source_symbolic_or_literal",
+  "images": [
+    {
+      "file": "single_to_differential_converter_schematic.png",
+      "source": "CircuitsDatabase/Sized_Netlists/Wireline/single_to_differential_converter/single_to_differential_converter_schematic.png",
+      "blob": "05f6fcef3b83b13143c71e5d6ceac152f9b1d88d",
+      "sha256": "c70da5cedbe3a5a259019ee37c9094655e0a7f98d5419a05f7b2122648ad55f6"
+    }
+  ],
+  "path_portability": "source_relative_path is relative to the pair dataset; normalized_path/trace_path/source_path are runtime-local generated locations. Rerun prepare_align_review on each checkout/host.",
+  "primitive_canonicalization": "Existing strict parser canonicalizes bare Spectre nmos/pmos keyword masters into device kind; Device.model may therefore be None. Literal masters remain in normalized source and trace.original_fields. Custom named models are never substituted by this adapter and must remain explicit or block parsing.",
+  "source_parse_policy": {
+    "policy_version": "original_source_ground_v1",
+    "source_sha256": "7f52d6d7574685ba2e4ab42a907b5eca7267e45a2357960dea71f5f16227b71e",
+    "authority": "original_source_language_or_declarations_not_parenthesized_instances",
+    "original_language": "spectre",
+    "parser_kwargs": {
+      "dialect": "spice",
+      "ground_aliases": false
+    }
+  },
+  "source_parse_policy_sha256": "6cc92038e7f7a8e3a546be33f64f4aef42e8f44b18bd7c967db086c6383f6a54",
+  "requires_registry": false,
+  "source_dialect": "spectre_or_mixed",
+  "selected_definitions": [
+    "single_to_differential_converter"
+  ],
+  "excluded_statement_count": 3,
+  "n_devices": 6,
+  "kinds": {
+    "nmos": 2,
+    "res": 3,
+    "cap": 1
+  },
+  "ports": [
+    "vin",
+    "vb",
+    "vd",
+    "vs",
+    "vps",
+    "vgnd"
+  ],
+  "name_map": {
+    "adapter_devices": [
+      {
+        "scope": "single_to_differential_converter",
+        "source_name": "MN0",
+        "normalized_name": "MN0"
+      },
+      {
+        "scope": "single_to_differential_converter",
+        "source_name": "MN1",
+        "normalized_name": "MN1"
+      },
+      {
+        "scope": "single_to_differential_converter",
+        "source_name": "R0",
+        "normalized_name": "R0"
+      },
+      {
+        "scope": "single_to_differential_converter",
+        "source_name": "R1",
+        "normalized_name": "R1"
+      },
+      {
+        "scope": "single_to_differential_converter",
+        "source_name": "R2",
+        "normalized_name": "R2"
+      },
+      {
+        "scope": "single_to_differential_converter",
+        "source_name": "C0",
+        "normalized_name": "C0"
+      }
+    ],
+    "flattened_devices": [
+      {
+        "source_instance_path": [
+          "MN0"
+        ],
+        "normalized_name": "MN0",
+        "parsed_pins": {
+          "d": "vd",
+          "g": "n1",
+          "s": "n2",
+          "b": "vgnd"
+        }
+      },
+      {
+        "source_instance_path": [
+          "MN1"
+        ],
+        "normalized_name": "MN1",
+        "parsed_pins": {
+          "d": "n2",
+          "g": "n1",
+          "s": "vs",
+          "b": "vgnd"
+        }
+      },
+      {
+        "source_instance_path": [
+          "R0"
+        ],
+        "normalized_name": "R0",
+        "parsed_pins": {
+          "p": "vb",
+          "n": "n1"
+        }
+      },
+      {
+        "source_instance_path": [
+          "R1"
+        ],
+        "normalized_name": "R1",
+        "parsed_pins": {
+          "p": "vps",
+          "n": "vd"
+        }
+      },
+      {
+        "source_instance_path": [
+          "R2"
+        ],
+        "normalized_name": "R2",
+        "parsed_pins": {
+          "p": "vs",
+          "n": "vgnd"
+        }
+      },
+      {
+        "source_instance_path": [
+          "C0"
+        ],
+        "normalized_name": "C0",
+        "parsed_pins": {
+          "p": "vin",
+          "n": "n1"
+        }
+      }
+    ],
+    "source_nets": [
+      {
+        "scope": "single_to_differential_converter",
+        "source_name": "vd",
+        "normalized_source_name": "vd"
+      },
+      {
+        "scope": "single_to_differential_converter",
+        "source_name": "n1",
+        "normalized_source_name": "n1"
+      },
+      {
+        "scope": "single_to_differential_converter",
+        "source_name": "n2",
+        "normalized_source_name": "n2"
+      },
+      {
+        "scope": "single_to_differential_converter",
+        "source_name": "vgnd",
+        "normalized_source_name": "vgnd"
+      },
+      {
+        "scope": "single_to_differential_converter",
+        "source_name": "n2",
+        "normalized_source_name": "n2"
+      },
+      {
+        "scope": "single_to_differential_converter",
+        "source_name": "n1",
+        "normalized_source_name": "n1"
+      },
+      {
+        "scope": "single_to_differential_converter",
+        "source_name": "vs",
+        "normalized_source_name": "vs"
+      },
+      {
+        "scope": "single_to_differential_converter",
+        "source_name": "vgnd",
+        "normalized_source_name": "vgnd"
+      },
+      {
+        "scope": "single_to_differential_converter",
+        "source_name": "vb",
+        "normalized_source_name": "vb"
+      },
+      {
+        "scope": "single_to_differential_converter",
+        "source_name": "n1",
+        "normalized_source_name": "n1"
+      },
+      {
+        "scope": "single_to_differential_converter",
+        "source_name": "vps",
+        "normalized_source_name": "vps"
+      },
+      {
+        "scope": "single_to_differential_converter",
+        "source_name": "vd",
+        "normalized_source_name": "vd"
+      },
+      {
+        "scope": "single_to_differential_converter",
+        "source_name": "vs",
+        "normalized_source_name": "vs"
+      },
+      {
+        "scope": "single_to_differential_converter",
+        "source_name": "vgnd",
+        "normalized_source_name": "vgnd"
+      },
+      {
+        "scope": "single_to_differential_converter",
+        "source_name": "vin",
+        "normalized_source_name": "vin"
+      },
+      {
+        "scope": "single_to_differential_converter",
+        "source_name": "n1",
+        "normalized_source_name": "n1"
+      }
+    ],
+    "normalized_nets": [
+      "n1",
+      "n2",
+      "vb",
+      "vd",
+      "vgnd",
+      "vin",
+      "vps",
+      "vs"
+    ],
+    "note": "Adapter preserves source spelling in normalized text. Flattened instance paths, parsed pin nets and net-origin classification record parser canonicalization separately.",
+    "net_origin": {
+      "vd": "user",
+      "n1": "user",
+      "n2": "user",
+      "vgnd": "user",
+      "vs": "user",
+      "vb": "user",
+      "vps": "user",
+      "vin": "user"
+    }
+  }
+}

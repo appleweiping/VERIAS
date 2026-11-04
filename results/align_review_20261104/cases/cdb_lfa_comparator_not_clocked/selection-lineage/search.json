@@ -1,0 +1,449 @@
+{
+  "id": "cdb_lfa_comparator_not_clocked",
+  "n": 22,
+  "tier": "M",
+  "method": "rules+r5+r7",
+  "mix": "round4-designer",
+  "arm": "rules+r5+r7",
+  "seed_block": 0,
+  "n_stages": 4,
+  "J": 32,
+  "Jp": 32,
+  "G_nr": 0,
+  "X": 32,
+  "Lw": 0,
+  "B": 103,
+  "WL": 20000.0,
+  "area": 1417000,
+  "hard": 0,
+  "K": 32,
+  "S": 74.017,
+  "verified": true,
+  "rung": 0,
+  "draw_hash": "ef8225dbeaa58272",
+  "label_rollbacks": [],
+  "arr_source": "common0",
+  "arr_key": "51e60c043353da12",
+  "n_blocks": 2,
+  "stage": "move",
+  "pl_hash": "258f2d7270530d98",
+  "labels": [],
+  "n_arr": 24,
+  "n_eval": 24,
+  "n_leafsets": 17,
+  "n_leafspecs": 22,
+  "det_sum": 19.978,
+  "det_max": 3.313,
+  "t_eval_sum": 705.39,
+  "n_computed_engine": 24,
+  "tie_fired": false,
+  "n_tied": 0,
+  "n_tie_set": null,
+  "dir_mirrored": false,
+  "dir_ok": true,
+  "n_refill_dup": 0,
+  "direction_normalization_report": {
+    "requested": false,
+    "applied": false,
+    "reason": "not_required"
+  },
+  "n_refill_short": 0,
+  "n_dup_eval": 0,
+  "pairs_hard_hash": "246110b71a6b",
+  "pairs_soft_hash": "4f53cda18c2b",
+  "n_soft_edits": 0,
+  "t_first_verified": 17.396,
+  "constructive_leaves": 0,
+  "requested_label_nets": [],
+  "realization_label_nets": [],
+  "singleton_named_nets": [],
+  "readback_emitted_label_counts": {},
+  "realization_attempts": [
+    {
+      "attempt_index": 0,
+      "rung": 0,
+      "pitch": [
+        160,
+        140
+      ],
+      "rail_labels": false,
+      "verified": true,
+      "fallback_kind": "wire_routing",
+      "repair_kind": null,
+      "requested_label_nets": [],
+      "attempt_label_nets": [],
+      "realization_label_nets": [],
+      "singleton_named_nets": [],
+      "rejection_issues": [],
+      "route_failed_nets": [],
+      "route_stats": {
+        "n_nets": 15,
+        "initial_crossings": 42,
+        "initial_failed": 0,
+        "round_crossings": [
+          37,
+          36,
+          36,
+          32
+        ],
+        "round_failed": [
+          0,
+          0,
+          0,
+          0
+        ],
+        "best_round": 4,
+        "final_crossings": 32,
+        "final_failed": 0
+      }
+    }
+  ],
+  "selected_realization_attempt": 0,
+  "fallback_kind": "wire_routing",
+  "body_tie_final": {
+    "applied": false,
+    "reason": "error: ValueError: body transform changes device attributes/text: m14"
+  },
+  "final_artifact_metrics": {
+    "X": 32,
+    "Lw": 0,
+    "J": 32,
+    "Jp": 32,
+    "G_nr": 0,
+    "B": 103,
+    "WL": 20000.0,
+    "area": 1417000,
+    "hard": 0,
+    "sym_overlap": 0,
+    "wire_through": 0,
+    "K": 32,
+    "S": 74.017,
+    "verified": true,
+    "rung": 0,
+    "n_labels": 0,
+    "label_nets": [],
+    "label_rollbacks": [],
+    "visible_full": true,
+    "visual_severe": 0,
+    "visual_warnings": 0,
+    "draw_hash": "ef8225dbeaa58272",
+    "requested_label_nets": [],
+    "realization_label_nets": [],
+    "realization_attempts": [
+      {
+        "attempt_index": 0,
+        "rung": 0,
+        "pitch": [
+          160,
+          140
+        ],
+        "rail_labels": false,
+        "verified": true,
+        "fallback_kind": "wire_routing",
+        "repair_kind": null,
+        "requested_label_nets": [],
+        "attempt_label_nets": [],
+        "realization_label_nets": [],
+        "singleton_named_nets": [],
+        "rejection_issues": [],
+        "route_failed_nets": [],
+        "route_stats": {
+          "n_nets": 15,
+          "initial_crossings": 42,
+          "initial_failed": 0,
+          "round_crossings": [
+            37,
+            36,
+            36,
+            32
+          ],
+          "round_failed": [
+            0,
+            0,
+            0,
+            0
+          ],
+          "best_round": 4,
+          "final_crossings": 32,
+          "final_failed": 0
+        }
+      }
+    ],
+    "selected_realization_attempt": 0,
+    "fallback_kind": "wire_routing",
+    "readback_emitted_label_counts": {},
+    "singleton_named_nets": [],
+    "float_rails": 0
+  },
+  "final_artifact_metrics_scope": "actual final schematic readback; historical candidate scores/DCO unchanged",
+  "unique_target": 24,
+  "n_unique": 24,
+  "budget_status": "target_reached",
+  "n_attempts": 41,
+  "n_routed_requests": 24,
+  "n_eval_unique": 24,
+  "n_unique_drawings": 24,
+  "budget_complete": true,
+  "max_attempts": 256,
+  "max_seconds": 900.0,
+  "selected_idx": 17,
+  "selected_source": "move:band",
+  "wall": 880.274,
+  "DCO": {
+    "X": 32,
+    "Lw_sig": 0,
+    "pair_miss": 0,
+    "axis_excess": 2,
+    "side_miss": 0,
+    "rel_miss": 2,
+    "label_wired": 0,
+    "B": 103,
+    "aspect": 1.4158512720156557,
+    "flow_miss": 0,
+    "aspect_raw": 3.916,
+    "DCO": 46.5659,
+    "details": {
+      "signal_labels": [],
+      "wired_label_nets": [],
+      "unmirrored_pairs": [],
+      "split_axes": [
+        {
+          "axis_group": [
+            "S2",
+            "S3"
+          ],
+          "n_axes": 2
+        }
+      ],
+      "side_violations": [],
+      "relation_violations": [
+        [
+          "S4",
+          "above",
+          "S3"
+        ],
+        [
+          "S1",
+          "left_of",
+          "S2"
+        ]
+      ],
+      "reference_violations": []
+    }
+  },
+  "intent_source": "rules",
+  "compile_report": {
+    "n_blocks": 4,
+    "unclaimed_stages": [],
+    "dropped_relations": [],
+    "arrangements": [
+      "intent_stack",
+      "intent_merge",
+      "intent_flat"
+    ],
+    "pair_adds": [],
+    "labels": [],
+    "direction_source": "rules"
+  },
+  "n_intent_unique": 6,
+  "selection_profile": "review_wired",
+  "selection_policy": {
+    "profile": "review_wired",
+    "lexicographic_order": [
+      "unverified",
+      "hard",
+      "visual_severe",
+      "full_label_or_unknown_realization",
+      "DCO",
+      "S",
+      "idx"
+    ],
+    "representation_rule": "Explicit wire_routing at rungs 0..3/7..14 or historical rung 0..3: 0; all-signal-label modes/rung 4..5, missing or conflicting provenance: 1. Verification and hard/severe defects precede this preference."
+  },
+  "selected_fallback_penalty": 0,
+  "block_report": [],
+  "selected_artifact": {
+    "file": "selected.drawio",
+    "candidate_idx": 17,
+    "candidate_file": "cand_017.drawio",
+    "direction_mirrored": false,
+    "normalized_file": "selected_normalized.drawio",
+    "normalized_sha256": "ef8225dbeaa5827284e120223beb300005ff6ca0c07e9dcdf6b58c2a2c2b0747"
+  },
+  "cid": "cdb_lfa_comparator_not_clocked",
+  "seed": 0,
+  "intent": {
+    "aspect_glyph": true,
+    "axis_groups": [
+      [
+        "S2",
+        "S3"
+      ],
+      [
+        "S4"
+      ]
+    ],
+    "axis_per_pair": true,
+    "bias_nets": [],
+    "ends_free": false,
+    "flow_rtl": [],
+    "function": "",
+    "ground": [
+      "cgnd"
+    ],
+    "groups": [
+      {
+        "devices": [
+          "M21",
+          "M9"
+        ],
+        "id": "S1",
+        "name": "bias"
+      },
+      {
+        "devices": [
+          "M0",
+          "M5",
+          "M11",
+          "M1",
+          "M2"
+        ],
+        "id": "S2",
+        "name": "input"
+      },
+      {
+        "devices": [
+          "M16",
+          "M18",
+          "M19",
+          "M13",
+          "M15",
+          "M12",
+          "M14",
+          "M17"
+        ],
+        "id": "S3",
+        "name": "gain"
+      },
+      {
+        "devices": [
+          "M20",
+          "M3",
+          "M4",
+          "M6",
+          "M7",
+          "M10",
+          "M8"
+        ],
+        "id": "S4",
+        "name": "gain"
+      }
+    ],
+    "label_nets": [],
+    "pair_axis": "vertical",
+    "pairs": [
+      [
+        "M0",
+        "M5"
+      ],
+      [
+        "M1",
+        "M2"
+      ],
+      [
+        "M10",
+        "M8"
+      ],
+      [
+        "M12",
+        "M14"
+      ],
+      [
+        "M13",
+        "M15"
+      ],
+      [
+        "M6",
+        "M7"
+      ]
+    ],
+    "port_roles": {
+      "Vdd": "supply",
+      "Vn": "signal_in",
+      "Von": "signal_out",
+      "Vop": "signal_out",
+      "Vout": "signal_out",
+      "Vp": "signal_in",
+      "cgnd": "ground",
+      "net10": "other",
+      "net13": "other",
+      "net14": "other",
+      "net17": "other",
+      "net18": "other",
+      "net23": "other",
+      "net44": "other",
+      "net5": "other",
+      "net7": "other"
+    },
+    "port_sides": {
+      "Vn": "left",
+      "Von": "right",
+      "Vop": "right",
+      "Vout": "right",
+      "Vp": "right"
+    },
+    "quads": [],
+    "references": [],
+    "relations": [
+      [
+        "S4",
+        "above",
+        "S3"
+      ],
+      [
+        "S4",
+        "right_of",
+        "S2"
+      ],
+      [
+        "S1",
+        "left_of",
+        "S2"
+      ]
+    ],
+    "repairs": [
+      "r7: S4 (a latch fed through mirror copies of S2's diode loads) right of S2, own axis"
+    ],
+    "source": "rules",
+    "split_nets": [],
+    "stacks": [
+      [
+        "M17",
+        "M16"
+      ],
+      [
+        "M1",
+        "M5"
+      ],
+      [
+        "M13",
+        "M12"
+      ],
+      [
+        "M15",
+        "M14"
+      ],
+      [
+        "M21",
+        "M9"
+      ],
+      [
+        "M2",
+        "M0"
+      ]
+    ],
+    "supply": [
+      "Vdd"
+    ]
+  }
+}

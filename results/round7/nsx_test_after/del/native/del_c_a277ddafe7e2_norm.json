@@ -1,0 +1,214 @@
+[
+  {
+   "name": [
+      "extracted",
+      "extracted"
+   ],
+   "devices": [
+       [
+         ["c", 2],
+         ["r", 3],
+         ["rfnmos", 3],
+         ["(no matching element)", 0],
+         ["(no matching element)", 0],
+         ["(no matching element)", 0 ]
+       ], [
+         ["(no matching element)", 0 ],
+         ["(no matching element)", 0 ],
+         ["rfnmos", 3 ],
+         ["rppd", 2 ],
+         ["rsil", 1 ],
+         ["rfcmim", 2 ]
+       ]
+   ],
+   "nets": [
+    10,
+    10
+   ],
+   "badnets": [
+      [
+        [
+          [
+            "in",
+            [
+              [ "r", "end_a|end_b", 1 ]
+            ]
+          ]
+        ], [
+          [
+            "IN",
+            [
+              [ "rsil", "end_a|end_b", 1 ]
+            ]
+          ]
+        ]
+      ],
+      [
+        [
+          [
+            "net1",
+            [
+              [ "r", "end_a|end_b", 2 ],
+              [ "rfnmos", "gate", 1 ],
+              [ "rfnmos", "drain|source", 1 ]
+            ]
+          ]
+        ], [
+          [
+            "net1",
+            [
+              [ "rppd", "end_a|end_b", 2 ],
+              [ "rfnmos", "drain|source", 1 ],
+              [ "rfnmos", "gate", 1 ]
+            ]
+          ]
+        ]
+      ],
+      [
+        [
+          [
+            "vdd",
+            [
+              [ "r", "end_a|end_b", 1 ],
+              [ "rfnmos", "gate", 1 ]
+            ]
+          ]
+        ], [
+          [
+            "VDD",
+            [
+              [ "rppd", "end_a|end_b", 1 ],
+              [ "rfnmos", "gate", 1 ]
+            ]
+          ]
+        ]
+      ],
+      [
+        [
+          [
+            "vbias_out",
+            [
+              [ "c", "bottom", 2 ],
+              [ "r", "end_a|end_b", 1 ]
+            ]
+          ],
+          [
+            "net2",
+            [
+              [ "c", "top", 2 ],
+              [ "r", "end_a|end_b", 1 ]
+            ]
+          ]
+        ], [
+          [
+            "net2",
+            [
+              [ "rsil", "end_a|end_b", 1 ],
+              [ "rfcmim", "top", 2 ]
+            ]
+          ],
+          [
+            "VBIAS_OUT",
+            [
+              [ "rppd", "end_a|end_b", 1 ],
+              [ "rfcmim", "bottom", 2 ]
+            ]
+          ]
+        ]
+      ]
+   ],
+   "badelements": [
+      [
+        [
+          [
+            "r:2",
+            [
+              [ "end_a", 4 ]
+            ]
+          ],
+          [
+            "r:3",
+            [
+              [ "end_a", 4 ]
+            ]
+          ],
+          [
+            "r:1",
+            [
+              [ "end_a", 3 ]
+            ]
+          ]
+        ], [
+          [
+            "rsil:1",
+            [
+              [ "end_a", 3 ]
+            ]
+          ],
+          [
+            "(no matching instance)",
+            [
+              [ "", 0 ]
+            ]
+          ],
+          [
+            "(no matching instance)",
+            [
+              [ "", 0 ]
+            ]
+          ]
+        ]
+      ],
+      [
+        [
+          [
+            "(no matching instance)",
+            [
+              [ "", 0 ]
+            ]
+          ],
+          [
+            "(no matching instance)",
+            [
+              [ "", 0 ]
+            ]
+          ]
+        ], [
+          [
+            "rppd:3",
+            [
+              [ "end_a", 4 ]
+            ]
+          ],
+          [
+            "rppd:2",
+            [
+              [ "end_a", 4 ]
+            ]
+          ]
+        ]
+      ]
+   ],
+   "pins": [
+      [
+        "in",
+        "ibias_in",
+        "vbias_in",
+        "out",
+        "vss",
+        "vdd",
+        "vbias_out",
+        "(no matching pin)"
+      ], [
+        "IN",
+        "IBIAS_IN",
+        "VBIAS_IN",
+        "OUT",
+        "VSS",
+        "VDD",
+        "(no matching pin)",
+        "VBIAS_OUT"
+      ]
+   ]
+  }
+]

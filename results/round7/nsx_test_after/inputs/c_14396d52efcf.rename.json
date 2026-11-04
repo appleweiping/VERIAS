@@ -1,0 +1,114 @@
+{
+ "condition": "raw",
+ "convert_report": {
+  "by_kind": {
+   "nmos": 4,
+   "pmos": 2
+  },
+  "control_blocks": 0,
+  "converted": 6,
+  "extra_pins": {},
+  "kept_x": [],
+  "ok": true,
+  "pdk": "sky130",
+  "pin_count_errors": [],
+  "unknown_models": []
+ },
+ "deck": "/tmp/claude-0/r7/nsx_test_after/inputs/c_14396d52efcf.sp",
+ "deck_sha256": "35c34deb325a663121a9a532c3387f0c05ee4a80f8c005f3b487005a7333882f",
+ "dev": {
+  "M1": "M1",
+  "M2": "M6",
+  "M3": "M5",
+  "M4": "M4",
+  "M5": "M3",
+  "M6": "M2"
+ },
+ "dev_converted": {
+  "M1": "M1",
+  "M2": "M6",
+  "M3": "M5",
+  "M4": "M4",
+  "M5": "M3",
+  "M6": "M2"
+ },
+ "diagnostic_workaround": null,
+ "id": "c_14396d52efcf",
+ "ingest_ok": true,
+ "license": [
+  "Apache-2.0"
+ ],
+ "n_devices": 6,
+ "net": {
+  "casc1": "casc1",
+  "casc2": "casc2",
+  "in_n": "in_n",
+  "in_p": "in_p",
+  "out_n": "out_n",
+  "out_p": "out_p",
+  "vdd_hi": "vdd_hi",
+  "vdd_lo": "vdd_lo",
+  "vss_lo": "vss_lo"
+ },
+ "net_map_issues": [],
+ "opaque_id": "nsx028",
+ "path": "xschem/audiodac_drv_ls.sch",
+ "pdk": "sky130",
+ "ports": [
+  {
+   "direction": "in",
+   "name": "vdd_hi",
+   "role": "supply"
+  },
+  {
+   "direction": "out",
+   "name": "out_p",
+   "role": "signal"
+  },
+  {
+   "direction": "out",
+   "name": "out_n",
+   "role": "signal"
+  },
+  {
+   "direction": "in",
+   "name": "vdd_lo",
+   "role": "supply"
+  },
+  {
+   "direction": "in",
+   "name": "in_p",
+   "role": "signal"
+  },
+  {
+   "direction": "in",
+   "name": "in_n",
+   "role": "signal"
+  },
+  {
+   "direction": "in",
+   "name": "vss_lo",
+   "role": "ground"
+  }
+ ],
+ "rails_seen_by_framework": {
+  "vdd_hi": "supply",
+  "vdd_lo": "supply"
+ },
+ "repo": "efabless/sky130_iic_ip__audiodac_v1",
+ "roundtrip_issues": [],
+ "roundtrip_ok": true,
+ "sch": "/tmp/claude-0/r7/nsx_test_after/n2s_data/stage1/efabless__sky130_iic_ip__audiodac_v1/xschem/audiodac_drv_ls.sch",
+ "seed": 0,
+ "sha": "a679a8271c1b77f0a4678a4dadd6dcc4c60ef69f",
+ "sim_netlist": "/tmp/claude-0/r7/nsx_test_after/n2s_data/netlists/sim/c_14396d52efcf.spice",
+ "sim_sha256": "87a823bbcfe395c7dffdd7428ea9b514a112da7ead15cb63355206cd667d931a",
+ "spice_ground_merge": [],
+ "sym_dirs": [
+  "/tmp/claude-0/r7/nsx_test_after/n2s_data/stage1/efabless__sky130_iic_ip__audiodac_v1/xschem",
+  "/tmp/claude-0/r7/nsx_test_after/n2s_data/stage1/efabless__sky130_iic_ip__audiodac_v1/xschem",
+  "/tmp/claude-0/r7/nsx_test_after/n2s_data/stage1/efabless__sky130_iic_ip__audiodac_v1"
+ ],
+ "tier": "S",
+ "unresolved_cells": []
+}

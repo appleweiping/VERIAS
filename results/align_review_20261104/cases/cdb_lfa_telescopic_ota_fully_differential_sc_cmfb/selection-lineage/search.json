@@ -1,0 +1,368 @@
+{
+  "id": "cdb_lfa_telescopic_ota_fully_differential_sc_cmfb",
+  "n": 10,
+  "tier": "S",
+  "method": "rules+r5+r7",
+  "mix": "round4-designer",
+  "arm": "rules+r5+r7",
+  "seed_block": 0,
+  "n_stages": 2,
+  "J": 0,
+  "Jp": 0,
+  "G_nr": 0,
+  "X": 0,
+  "Lw": 0,
+  "B": 16,
+  "WL": 2950.0,
+  "area": 534600,
+  "hard": 0,
+  "K": 0,
+  "S": 6.6846000000000005,
+  "verified": true,
+  "rung": 0,
+  "draw_hash": "8de1f083093f1082",
+  "label_rollbacks": [],
+  "arr_source": "part0",
+  "arr_key": "99e8ac99977f9d81",
+  "n_blocks": 1,
+  "stage": "move",
+  "pl_hash": "b4fdd88bfd98e04a",
+  "labels": [],
+  "n_arr": 15,
+  "n_eval": 24,
+  "n_leafsets": 7,
+  "n_leafspecs": 11,
+  "det_sum": 5.66,
+  "det_max": 1.012,
+  "t_eval_sum": 12.49,
+  "n_computed_engine": 24,
+  "tie_fired": false,
+  "n_tied": 0,
+  "n_tie_set": null,
+  "dir_mirrored": false,
+  "dir_ok": true,
+  "n_refill_dup": 0,
+  "direction_normalization_report": null,
+  "n_refill_short": 0,
+  "n_dup_eval": 0,
+  "pairs_hard_hash": "280e595163c2",
+  "pairs_soft_hash": "24a92764436a",
+  "n_soft_edits": 2,
+  "t_first_verified": 2.082,
+  "constructive_leaves": 0,
+  "requested_label_nets": [],
+  "realization_label_nets": [],
+  "singleton_named_nets": [],
+  "readback_emitted_label_counts": {},
+  "realization_attempts": [
+    {
+      "attempt_index": 0,
+      "rung": 0,
+      "pitch": [
+        160,
+        140
+      ],
+      "rail_labels": false,
+      "verified": true,
+      "fallback_kind": "wire_routing",
+      "repair_kind": null,
+      "requested_label_nets": [],
+      "attempt_label_nets": [],
+      "realization_label_nets": [],
+      "singleton_named_nets": [],
+      "rejection_issues": [],
+      "route_failed_nets": [],
+      "route_stats": {
+        "n_nets": 14,
+        "initial_crossings": 0,
+        "initial_failed": 0,
+        "round_crossings": [],
+        "round_failed": [],
+        "best_round": 0,
+        "final_crossings": 0,
+        "final_failed": 0
+      }
+    }
+  ],
+  "selected_realization_attempt": 0,
+  "fallback_kind": "wire_routing",
+  "body_tie_final": {
+    "applied": true,
+    "n_body_tied": 2,
+    "rung": 0,
+    "converted_devices": [
+      {
+        "device": "m6",
+        "before_shape": "pmos4",
+        "after_shape": "pmos_lt3"
+      },
+      {
+        "device": "m7",
+        "before_shape": "pmos4",
+        "after_shape": "pmos_lt3"
+      }
+    ],
+    "changed_wires": 33,
+    "changed_labels": 0,
+    "changed_rails": 0,
+    "changed_ports": 0,
+    "guard": "saved geometry/attrs/named pins; native gate pending"
+  },
+  "final_artifact_metrics": {
+    "X": 0,
+    "Lw": 0,
+    "J": 0,
+    "Jp": 0,
+    "G_nr": 0,
+    "B": 12,
+    "WL": 2830.0,
+    "area": 534600,
+    "hard": 0,
+    "sym_overlap": 0,
+    "wire_through": 0,
+    "K": 0,
+    "S": 5.764600000000001,
+    "verified": true,
+    "rung": 0,
+    "n_labels": 0,
+    "label_nets": [],
+    "label_rollbacks": [],
+    "visible_full": true,
+    "visual_severe": 0,
+    "visual_warnings": 0,
+    "draw_hash": "225efd979e440bac",
+    "requested_label_nets": [],
+    "realization_label_nets": [],
+    "realization_attempts": [
+      {
+        "attempt_index": 0,
+        "rung": 0,
+        "pitch": [
+          160,
+          140
+        ],
+        "rail_labels": false,
+        "verified": true,
+        "fallback_kind": "wire_routing",
+        "repair_kind": null,
+        "requested_label_nets": [],
+        "attempt_label_nets": [],
+        "realization_label_nets": [],
+        "singleton_named_nets": [],
+        "rejection_issues": [],
+        "route_failed_nets": [],
+        "route_stats": {
+          "n_nets": 14,
+          "initial_crossings": 0,
+          "initial_failed": 0,
+          "round_crossings": [],
+          "round_failed": [],
+          "best_round": 0,
+          "final_crossings": 0,
+          "final_failed": 0
+        }
+      }
+    ],
+    "selected_realization_attempt": 0,
+    "fallback_kind": "wire_routing",
+    "readback_emitted_label_counts": {},
+    "singleton_named_nets": [],
+    "float_rails": 0
+  },
+  "final_artifact_metrics_scope": "actual final schematic readback; historical candidate scores/DCO unchanged",
+  "unique_target": 24,
+  "n_unique": 24,
+  "budget_status": "target_reached",
+  "n_attempts": 53,
+  "n_routed_requests": 24,
+  "n_eval_unique": 24,
+  "n_unique_drawings": 24,
+  "budget_complete": true,
+  "max_attempts": 256,
+  "max_seconds": 900.0,
+  "selected_idx": 6,
+  "selected_source": "move:flip",
+  "wall": 28.242,
+  "DCO": {
+    "X": 0,
+    "Lw_sig": 0,
+    "pair_miss": 0,
+    "axis_excess": 0,
+    "side_miss": 0,
+    "rel_miss": 0,
+    "label_wired": 0,
+    "B": 16,
+    "aspect": 0.0,
+    "flow_miss": 0,
+    "aspect_raw": 1.997,
+    "DCO": 0.8,
+    "details": {
+      "signal_labels": [],
+      "wired_label_nets": [],
+      "unmirrored_pairs": [],
+      "split_axes": [],
+      "side_violations": [],
+      "relation_violations": [],
+      "reference_violations": []
+    }
+  },
+  "intent_source": "rules",
+  "compile_report": {
+    "n_blocks": 2,
+    "unclaimed_stages": [],
+    "dropped_relations": [],
+    "arrangements": [
+      "intent_flat"
+    ],
+    "pair_adds": [],
+    "labels": [],
+    "direction_source": "rules"
+  },
+  "n_intent_unique": 1,
+  "selection_profile": "review_wired",
+  "selection_policy": {
+    "profile": "review_wired",
+    "lexicographic_order": [
+      "unverified",
+      "hard",
+      "visual_severe",
+      "full_label_or_unknown_realization",
+      "DCO",
+      "S",
+      "idx"
+    ],
+    "representation_rule": "Explicit wire_routing at rungs 0..3/7..14 or historical rung 0..3: 0; all-signal-label modes/rung 4..5, missing or conflicting provenance: 1. Verification and hard/severe defects precede this preference."
+  },
+  "selected_fallback_penalty": 0,
+  "block_report": [],
+  "selected_artifact": {
+    "file": "selected.drawio",
+    "candidate_idx": 6,
+    "candidate_file": "cand_006.drawio",
+    "direction_mirrored": false,
+    "normalized_file": "selected_normalized.drawio",
+    "normalized_sha256": "8de1f083093f1082e82076c9fd6168ae7c8eb2f387e7fb14860dc4d4b5201333"
+  },
+  "cid": "cdb_lfa_telescopic_ota_fully_differential_sc_cmfb",
+  "seed": 0,
+  "intent": {
+    "aspect_glyph": true,
+    "axis_groups": [
+      [
+        "S1"
+      ]
+    ],
+    "axis_per_pair": true,
+    "bias_nets": [],
+    "ends_free": false,
+    "flow_rtl": [],
+    "function": "",
+    "ground": [
+      "0"
+    ],
+    "groups": [
+      {
+        "devices": [
+          "m6",
+          "m7",
+          "m0",
+          "m3",
+          "m1",
+          "m2",
+          "m8",
+          "m9",
+          "m4"
+        ],
+        "id": "S1",
+        "name": "input"
+      },
+      {
+        "devices": [
+          "m5"
+        ],
+        "id": "S2",
+        "name": "bias"
+      }
+    ],
+    "label_nets": [],
+    "pair_axis": "vertical",
+    "pairs": [
+      [
+        "m0",
+        "m3"
+      ],
+      [
+        "m1",
+        "m2"
+      ],
+      [
+        "m6",
+        "m7"
+      ],
+      [
+        "m8",
+        "m9"
+      ]
+    ],
+    "port_roles": {
+      "D1": "other",
+      "vbiasn": "bias",
+      "vbiasnd": "bias",
+      "vbiasp1": "bias",
+      "vbiasp2": "bias",
+      "vdd": "other",
+      "vinn": "signal_in",
+      "vinp": "signal_in",
+      "voutn": "signal_out",
+      "voutp": "signal_out",
+      "vss": "other"
+    },
+    "port_sides": {
+      "vinn": "right",
+      "vinp": "left",
+      "voutn": "left",
+      "voutp": "right"
+    },
+    "quads": [],
+    "references": [],
+    "relations": [
+      [
+        "S2",
+        "left_of",
+        "S1"
+      ]
+    ],
+    "repairs": [],
+    "source": "rules",
+    "split_nets": [],
+    "stacks": [
+      [
+        "m2",
+        "m7"
+      ],
+      [
+        "m8",
+        "m3"
+      ],
+      [
+        "m1",
+        "m6"
+      ],
+      [
+        "m9",
+        "m0"
+      ],
+      [
+        "m6",
+        "m9"
+      ],
+      [
+        "m7",
+        "m8"
+      ]
+    ],
+    "supply": [
+      "vdd!"
+    ]
+  }
+}

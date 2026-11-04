@@ -1,0 +1,239 @@
+{
+  "source_unchanged": true,
+  "source_pins": {
+    "Q1": {
+      "c": "c1",
+      "b": "vinp",
+      "e": "e",
+      "s": "vee"
+    },
+    "Q2": {
+      "c": "vout",
+      "b": "vinn",
+      "e": "e",
+      "s": "vee"
+    },
+    "R1": {
+      "p": "vcc",
+      "n": "c1"
+    },
+    "R2": {
+      "p": "vcc",
+      "n": "vout"
+    },
+    "RE": {
+      "p": "e",
+      "n": "vee"
+    }
+  },
+  "cases": {
+    "positive": {
+      "path": "/workspace/n2s-cloud/continuation/final-regression-04/independent-negative-rail/test_port_binding_read_as_schecurrent/source-npn4-vee.drawio",
+      "sha256": "09f184394e89a36da5c057d28302683a8a564c4ff43d77e3532325a0177c8939",
+      "verified": true,
+      "issues": [],
+      "npn_pins": {
+        "Q1": {
+          "c": "c1",
+          "b": "vinp",
+          "e": "e",
+          "s": "vee"
+        },
+        "Q2": {
+          "c": "vout",
+          "b": "vinn",
+          "e": "e",
+          "s": "vee"
+        }
+      },
+      "nets": [
+        "c1",
+        "e",
+        "vcc",
+        "vee",
+        "vinn",
+        "vinp",
+        "vout"
+      ],
+      "physical_bjt_shapes": {
+        "Q1": {
+          "symbol": "npn4",
+          "roles": [
+            "b",
+            "c",
+            "e",
+            "s"
+          ]
+        },
+        "Q2": {
+          "symbol": "npn4",
+          "roles": [
+            "b",
+            "c",
+            "e",
+            "s"
+          ]
+        }
+      }
+    },
+    "negative": {
+      "path": "/workspace/n2s-cloud/continuation/final-regression-04/independent-negative-rail/test_port_binding_read_as_schecurrent/wrong-visible-ground.drawio",
+      "sha256": "b5419920d50263c2abbd1da1ec632cda6881bc578486ca961e4a9b5a69dda977",
+      "verified": false,
+      "issues": [
+        {
+          "code": "UnknownName",
+          "severity": "error",
+          "ref": "0",
+          "cell": null,
+          "detail": "ground_glyph_not_node0"
+        },
+        {
+          "code": "HiddenVisibleMismatch",
+          "severity": "error",
+          "ref": null,
+          "cell": "#4",
+          "detail": "hidden wire nets ['vee'] on drawn net 0"
+        },
+        {
+          "code": "HiddenVisibleMismatch",
+          "severity": "error",
+          "ref": null,
+          "cell": "rail3",
+          "detail": "hidden vee but the visible name is '0'"
+        },
+        {
+          "code": "HiddenVisibleMismatch",
+          "severity": "error",
+          "ref": null,
+          "cell": "rail4",
+          "detail": "hidden vee but the visible name is '0'"
+        },
+        {
+          "code": "HiddenVisibleMismatch",
+          "severity": "error",
+          "ref": null,
+          "cell": "rail5",
+          "detail": "hidden vee but the visible name is '0'"
+        },
+        {
+          "code": "NoCorrespondence",
+          "severity": "error",
+          "ref": null,
+          "cell": null,
+          "detail": "fast"
+        },
+        {
+          "code": "RailMissing",
+          "severity": "error",
+          "ref": "vee",
+          "cell": null,
+          "detail": null
+        },
+        {
+          "code": "HiddenVisibleMismatch",
+          "severity": "error",
+          "ref": "vee",
+          "cell": "rail3",
+          "detail": "vneg shows '0' but n2s_net='vee'"
+        },
+        {
+          "code": "HiddenVisibleMismatch",
+          "severity": "error",
+          "ref": "vee",
+          "cell": "rail4",
+          "detail": "vneg shows '0' but n2s_net='vee'"
+        },
+        {
+          "code": "HiddenVisibleMismatch",
+          "severity": "error",
+          "ref": "vee",
+          "cell": "rail5",
+          "detail": "vneg shows '0' but n2s_net='vee'"
+        },
+        {
+          "code": "HiddenVisibleMismatch",
+          "severity": "error",
+          "ref": "0",
+          "cell": "rail3,rail4,rail5",
+          "detail": "visible ['0'] but n2s_net ['vee']"
+        }
+      ],
+      "npn_pins": {
+        "Q1": {
+          "c": "c1",
+          "b": "vinp",
+          "e": "e",
+          "s": "0"
+        },
+        "Q2": {
+          "c": "vout",
+          "b": "vinn",
+          "e": "e",
+          "s": "0"
+        }
+      },
+      "nets": [
+        "0",
+        "c1",
+        "e",
+        "vcc",
+        "vinn",
+        "vinp",
+        "vout"
+      ],
+      "physical_bjt_shapes": {
+        "Q1": {
+          "symbol": "npn4",
+          "roles": [
+            "b",
+            "c",
+            "e",
+            "s"
+          ]
+        },
+        "Q2": {
+          "symbol": "npn4",
+          "roles": [
+            "b",
+            "c",
+            "e",
+            "s"
+          ]
+        }
+      }
+    }
+  },
+  "actual_visible_label_only_changes": [
+    {
+      "tag": "object",
+      "id": "rail3",
+      "old": {
+        "label": "vee"
+      },
+      "new": {
+        "label": "0"
+      }
+    },
+    {
+      "tag": "object",
+      "id": "rail4",
+      "old": {
+        "label": "vee"
+      },
+      "new": {
+        "label": "0"
+      }
+    },
+    {
+      "tag": "object",
+      "id": "rail5",
+      "old": {
+        "label": "vee"
+      },
+      "new": {
+        "label": "0"
+      }
+    }
+  ]
+}

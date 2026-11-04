@@ -1,0 +1,180 @@
+{
+ "circuit": "prim_ccp_s",
+ "image": "data/align_pairs/prim_ccp_s/official.png",
+ "netlist": "data/align_pairs/inputs/prim_ccp_s.sp",
+ "image_px": [
+  201,
+  115
+ ],
+ "coordinate_convention": "pixels, origin top-left, y grows downward",
+ "devices": [
+  {
+   "drawn_name": null,
+   "netlist_name": "M1",
+   "netlist_kind": "nmos",
+   "glyph": "mos_transistor",
+   "absorbed_into": null,
+   "center": [
+    44.0,
+    69.3
+   ],
+   "bbox": [
+    6.5,
+    47.4,
+    53.0,
+    91.1
+   ],
+   "gate_side": "right",
+   "source_toward": "down",
+   "label_side": null,
+   "note": "Left symbol: the 3-terminal MOS glyph of the table mirrored left/right, without polarity mark, arrow or bubble (gate plate x=51.4 right of the channel line x=36.6, both y 47-91). Drain elbow y=49.1 from the channel top left to the outer lead line, then up x~8.0 to the free end (7.8,0.5) = DA stub; source elbow y=89.5 from the channel bottom left to the lead line, then down x=8.6 to the corner (8.6,110.1) of the bottom wire (S). Gate lead y~69.2 from the plate right to the corner (83.8,68.9), then the diagonal up-right (slope -0.52) to the plain tee (191.7,12.7) on the M2 upper lead (net DB). Mapped to M1 (d=DA, g=DB, s=S, b=S): the upper lead is the drain because it is wired to the gate of the other device, the lower lead joins the other lower lead (common source S). M1 left / M2 right is a convention, connectivity allows the swap (see topology_differences). Bulk not drawn."
+  },
+  {
+   "drawn_name": null,
+   "netlist_name": "M2",
+   "netlist_kind": "nmos",
+   "glyph": "mos_transistor",
+   "absorbed_into": null,
+   "center": [
+    157.2,
+    69.3
+   ],
+   "bbox": [
+    148.7,
+    47.4,
+    194.0,
+    91.1
+   ],
+   "gate_side": "left",
+   "source_toward": "down",
+   "label_side": null,
+   "note": "Right symbol: the unmirrored 3-terminal MOS glyph of the table (orientation of the Switch cell: gate plate x=150.2 left of the channel line x=164.2, both y 47-91). Drain elbow y=49.1 from the channel top right to the outer lead line, then up x~191.7 to the free end (191.5,0.5) = DB stub; source elbow y=89.5 to the lead line, then down x=192.2 to the corner (192.2,110.1) of the bottom wire (S). Gate lead y~69.2 from the plate left to the corner (117.7,69.6), then the diagonal up-left (slope +0.48) to the plain tee (8.0,16.7) on the M1 upper lead (net DA). Mapped to M2 (d=DB, g=DA, s=S, b=S). Mirror image of M1 about x~100.6. Bulk not drawn."
+  }
+ ],
+ "abstract_symbols": [],
+ "external_elements": [],
+ "ports": [
+  {
+   "net": "DA",
+   "side": "top",
+   "anchor": [
+    7.8,
+    0.5
+   ],
+   "drawn_as": "pin_stub",
+   "declared_port": true,
+   "text_center": null,
+   "stub_points": "up",
+   "note": "Free upper end (round cap) of the M1 drain lead x~8.0 (y 0.5-49) at the top-left corner of the drawing; the diagonal from the M2 gate tees into this lead at (8.0,16.7) without a dot. Declared port DA of CCP_NMOS. The cap tip (y~0.55) lies in the crop's first row, about 2 px below the centre line of the cell's top rule (primitives.png y 409-411 = crop y -3..-1): the lead reaches the cell border but is not clipped. Unlabelled."
+  },
+  {
+   "net": "DB",
+   "side": "top",
+   "anchor": [
+    191.5,
+    0.5
+   ],
+   "drawn_as": "pin_stub",
+   "declared_port": true,
+   "text_center": null,
+   "stub_points": "up",
+   "note": "Free upper end of the M2 drain lead x~191.7 (y 0.5-49) at the top-right corner; mirror of DA at the same height. The diagonal from the M1 gate tees into this lead at (191.7,12.7) without a dot. Declared port DB. Unlabelled."
+  },
+  {
+   "net": "S",
+   "side": "bottom",
+   "anchor": [
+    100.5,
+    110.1
+   ],
+   "drawn_as": "none",
+   "declared_port": true,
+   "text_center": null,
+   "stub_points": null,
+   "note": "Declared port S without a drawn pin: no free lead end, label or glyph. The common source is the closed bottom wire y=110.1 (x 7-194) joining the two lower leads at square corners; the anchor is its midpoint, on the symmetry axis at the bottom edge of the drawing. Nothing is drawn below it (crop rows 112-114 are white; the next table rule is at primitives.png y 528-529 = crop 116-117). Same convention as the DP and CM cells of the table (joined lower leads, no S stub). drawn_as none, so load_reference does not read it as a pin-stub port."
+  }
+ ],
+ "rails": [],
+ "net_presentation": [
+  {
+   "net": "DA",
+   "style": "wire",
+   "note": "One wire tree, no labels, no junction dots: DA stub end (7.8,0.5) down the M1 upper lead x~8.0 to the drain-elbow corner (8.0,49.1) and along the elbow y=49.1 to the M1 channel top (36.6,49.1); the cross-coupling diagonal leaves the lead at the plain tee (8.0,16.7), runs down-right (slope +0.48) across the drawing to the corner (117.7,69.6) and continues as the M2 gate lead y~69.2 to the M2 gate plate (150.2,68.9). It crosses the DB diagonal at (99.4,60.8) without a dot."
+  },
+  {
+   "net": "DB",
+   "style": "wire",
+   "note": "Mirror of DA: DB stub end (191.5,0.5) down the M2 upper lead x~191.7 to the drain-elbow corner (191.7,49.1) and along y=49.1 to the M2 channel top (164.2,49.1); the diagonal leaves the lead at the plain tee (191.7,12.7), runs down-left (slope -0.52) to the corner (83.8,68.9) and continues as the M1 gate lead y~69.2 to the M1 gate plate (51.4,69.6). Crosses the DA diagonal at (99.4,60.8) without a dot."
+  },
+  {
+   "net": "S",
+   "style": "wire",
+   "note": "M1 source elbow y=89.5 from the channel bottom (36.6,89.5) left to the lead line, down x=8.6 to the corner (8.6,110.1), the bottom wire y=110.1 to the corner (192.2,110.1), up x=192.2 to the M2 source elbow y=89.5 and the M2 channel bottom (164.2,89.5). Closed wire without stub, label or dot; the body ties (b=S) are not drawn."
+  }
+ ],
+ "symmetry": [
+  {
+   "axis": "vertical",
+   "coord": 100.6,
+   "pairs": [
+    [
+     "M1",
+     "M2"
+    ]
+   ],
+   "self_symmetric": [],
+   "note": "The whole cell is a left/right mirror image about x~100.6 (midpoint of the device centres 44.0/157.2): gate plates 51.4/150.2 (midpoint 100.8), channels 36.6/164.2 (100.4), elbows x 7-38 / 163-194 at the same heights on both sides (49.1 and 89.5), upper leads ~8.0/191.7 (99.9), lower leads 8.6/192.2 (100.4), the bottom S wire (x 7-194) centred on the axis, and the cross-coupling X, whose two diagonals are near mirror images (gate corners (83.8,68.9) / (117.7,69.6), tees on the upper leads at y 16.7 left / 12.7 right, slopes +0.48 / -0.52) crossing at (99.4,60.8), 1.2 px left of the axis. Gates face the axis (M1 right, M2 left), the S/D lead lines are outermost; nets mirror DA<->DB and S onto itself. Agrees with the template constraints SymmetricBlocks(pairs=[['M1','M2']], direction='V'), SymmetricNets(DA, DB, 'V') and SymmetricNets(S, S, 'V')."
+  }
+ ],
+ "rows": [
+  [
+   "M1",
+   "M2"
+  ]
+ ],
+ "columns": [
+  [
+   "M1"
+  ],
+  [
+   "M2"
+  ]
+ ],
+ "groups": [
+  {
+   "name": "Cross-coupled pair",
+   "function": "Two NMOS with each gate wired to the other's drain (M1 g=DB, M2 g=DA: positive-feedback latch / negative-resistance core) and a common source S. Drawn side by side as mirror images with the gates inward; the cross-coupling is an X of two diagonal wires from each gate lead to the opposite upper (drain) lead, and the sources are joined by the bottom wire.",
+   "devices": [
+    "M1",
+    "M2"
+   ],
+   "drawn_box": false
+  }
+ ],
+ "signal_flow": {
+  "inputs_side": "top: no signal input; the two drain ports leave upward at the outer corners, DA at the top-left (7.8,0.5) and DB at the top-right (191.5,0.5), at the same height.",
+  "outputs_side": "bottom: no pin; the common source S is the closed bottom wire y=110.1 under both devices.",
+  "direction": "top-to-bottom",
+  "notes": "Two mirror-image MOS glyphs side by side (M1 left, M2 right, centres y=69.3), gates facing the axis x~100.6 and the S/D lead lines at the outer edges (x~8 and ~192). Each drain lead runs up to a free end at the top border; the cross-coupling is an X in the upper middle: each gate lead runs inward to a corner (x 83.8 / 117.7) and continues as a diagonal up to the opposite drain lead (tees at y 16.7 left / 12.7 right), the two diagonals crossing without a dot at (99.4,60.8). The source leads drop to one bottom wire y=110.1 (S). Drawing extent x 6.5-194, y 0.5-112 (the crop is the whole cell between the table rules); no rails, labels or junction dots."
+ },
+ "topology_differences": [
+  "No connectivity mismatch: both netlist devices are drawn once; traced terminals: M1 d = upper-left lead = DA (also the M2 gate, through the diagonal from the corner (117.7,69.6) to the tee (8.0,16.7)), g = DB (diagonal from the corner (83.8,68.9) to the tee (191.7,12.7) on the M2 drain lead), s = S (bottom wire); M2 d = DB, g = DA, s = S. The diagonals cross without a dot (DA and DB stay separate).",
+  "Drain and source follow from connectivity, not from a mark: the upper leads are the drains because each is wired to the other device's gate; reading them as sources would tie a source to the opposite gate and join the two drains, which contradicts the netlist (M1 DA DB S, M2 DB DA S). Hence source_toward down for both.",
+  "M1/M2 left/right is not fixed by connectivity: the netlist is invariant under the swap M1<->M2 with DA<->DB. The annotation puts M1 (drain DA, first in the netlist and in SymmetricBlocks) on the left and M2 (drain DB) on the right, i.e. DA and DB read left to right. The other mapping is the global mirror image, which the mirror-invariant DF score treats as equivalent.",
+  "Bulk not drawn (3-terminal symbols): the input CCP_NMOS ties both bulks to S (M1 DA DB S S), the body-tied variant that matches a 3-terminal drawing; the 4-terminal CCP_NMOS_B (port B) would differ only in the undrawn bulk.",
+  "Polarity not drawn (no arrow, bubble or mark): the row stands for CCP_NMOS and CCP_PMOS alike. Our input uses the NMOS template: consistent, but not checkable from the drawing.",
+  "Port S is declared but has no drawn pin: the common source is the closed bottom wire with no free end (drawn_as none). DA and DB are the only free lead ends; the gates have none (they are wired to the diagonals).",
+  "Template naming: the figure's row name 'CCP_S' (common source S, 3 ports) follows the older template naming (ALIGN b143b125: CCP_NMOS_S DA DB S, devices M0/M1). At 8d3cc2e the same 3-port common-source template is CCP_NMOS DA DB S with devices M1/M2 (our input), and the '_S_' name moved to the separate-source CCP_S_NMOS_B. The drawn topology (joined sources) matches our input.",
+  "Fully unlabelled: no instance names, no pin or net names, no parameters (w=w, l=90n)."
+ ],
+ "confidence_notes": [
+  "Frame: 201x115 RGBA PNG (opaque), black anti-aliased strokes about 3.4 px wide with round caps on white; one connected stroke component at grey thresholds 128/200/250 (no text, no stray marks). An exact crop (zero pixel difference) of ALIGN-public docs/sphinx_docs/source/images/primitives.png (1318x890, commit 8d3cc2e) at the crop box [288,412,489,527] of data/align_pairs/manifest.json: the whole cell between the table rules (rule above at primitives.png y 409-411, below at 528-529; neither lies inside the crop). Coordinates are darkness-weighted stroke centre lines in the continuous pixel frame of grid.py / overlay.py (pixel i spans [i, i+1)); the two diagonals are least-squares lines through column centroids (residual <= 0.05 px). Accuracy about +/-0.5 px for centre lines and +/-1 px for ends and corners.",
+  "MOS centre = midpoint between the gate plate and the channel line at mid-channel between the drain and source elbows (y 49.1/89.5 -> 69.3): M1 (36.6+51.4)/2 = 44.0, M2 (150.2+164.2)/2 = 157.2. The gate leads meet the plates at y 69.6 (M1) and 68.9 (M2): both slope about 0.02 upward to the right (sub-pixel drawing imperfection, so they are translated rather than mirrored copies). bbox = symbol core at the 50% stroke edges: outer edge of the S/D lead line to the outer edge of the gate plate (M1 x 6.5-53.0, M2 x 148.7-194.0), top edge of the drain elbow to bottom edge of the source elbow (y 47.4-91.1); the upper leads, the gate leads with the diagonals and the bottom wire lie outside it.",
+  "Ports: each free lead end is a pin_stub (anchor = visible tip of the round cap, stub_points = direction away from the device). The DA/DB tips lie in the crop's first row (centre pixel ~133 in row 0, black from row 1), hence y=0.5. S has no free end (drawn_as none; anchor = midpoint of the bottom wire, for the overlay only).",
+  "Scorer caveats: port_sides() places a pin relative to the centres of the devices on its net, testing left/right first. DA (7.8,0.5) lies 36.2 px left of the leftmost DA device (M1 x=44.0; M2 x=157.2; eps = 0.1 pitch = 11.3 px), so the derived side is 'left', and DB 'right', although both stubs are drawn pointing up at the top edge (the 'side' fields give the drawn sides, 'top'). S (drawn_as none) is not read by load_reference and has no derived side. load_reference without a netlist argument looks for data/align_pairs/netlists/prim_ccp_s.sp (absent); scripts/r5_layout_fidelity.py passes data/align_pairs/inputs/prim_ccp_s.sp. Without that argument the extent-based fallback of port_sides() gives 'top' for both DA and DB.",
+  "Self-check (scratch, not part of the evaluation): scoring this reference against itself with the input netlist gives DF = 1.0 over the defined terms tau_x_inv, ari_row, ari_col, pair_recall and port_side (tau_y and label_f1 are undefined: one row, no label nets); the swapped mapping (M2 left, DA on the right) also gives DF = 1.0 through the mirror-invariant score, so the M1/M2 left/right convention does not bias DF.",
+  "Rows/columns: both centres at y=69.3, so one row [M1, M2]; two columns (x 44.0 and 157.2, 113 px apart).",
+  "Ignored: nothing besides the strokes. The faint parallel lines seen on zoomed grid crops are Lanczos ringing of the zoom, not image content."
+ ],
+ "provenance": "round 6: new annotation; image data/align_pairs/prim_ccp_s/official.png (crop of primitives.png row Cross-coupled pair (CCP_S): ALIGN-public docs/sphinx_docs/source/images/primitives.png, commit 8d3cc2e, crop box [288,412,489,527], column 'Schematic'); single annotator (Claude subagent), pixel-measured from scans and grid crops; no second annotator / adjudication."
+}

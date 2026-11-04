@@ -1,0 +1,108 @@
+
+Subcircuit summary:
+Circuit 1: linear_equalizer_2_switches     |Circuit 2: extracted                       
+-------------------------------------------|-------------------------------------------
+nmos (12)                                  |nmos (12)                                  
+resistor (4)                               |(no matching element)                      
+capacitor (2)                              |(no matching element)                      
+(no matching element)                      |r (4)                                      
+(no matching element)                      |c (2)                                      
+Number of devices: 18                      |Number of devices: 18                      
+Number of nets: 20                         |Number of nets: 20                         
+---------------------------------------------------------------------------------------
+NET mismatches: Class fragments follow (with fanout counts):
+Circuit 1: linear_equalizer_2_switches     |Circuit 2: extracted                       
+
+---------------------------------------------------------------------------------------
+Net: n3                                    |Net: n3                                    
+  nmos/(drain|source) = 3                  |  nmos/(drain|source) = 3                  
+  resistor/(end_a|end_b) = 1               |  r/(end_a|end_b) = 1                      
+  capacitor/bottom = 1                     |  c/bottom = 1                             
+---------------------------------------------------------------------------------------
+
+---------------------------------------------------------------------------------------
+Net: n2                                    |Net: n2                                    
+  nmos/(drain|source) = 2                  |  nmos/(drain|source) = 2                  
+  resistor/(end_a|end_b) = 1               |  r/(end_a|end_b) = 1                      
+  capacitor/top = 1                        |  c/top = 1                                
+---------------------------------------------------------------------------------------
+
+---------------------------------------------------------------------------------------
+Net: n21                                   |Net: net3                                  
+  nmos/(drain|source) = 1                  |  nmos/(drain|source) = 1                  
+  resistor/(end_a|end_b) = 1               |  c/bottom = 1                             
+                                           |                                           
+Net: n32                                   |Net: net5                                  
+  nmos/(drain|source) = 1                  |  c/top = 1                                
+  capacitor/top = 1                        |  nmos/(drain|source) = 1                  
+                                           |                                           
+Net: n22                                   |Net: net2                                  
+  nmos/(drain|source) = 1                  |  nmos/(drain|source) = 1                  
+  capacitor/bottom = 1                     |  r/(end_a|end_b) = 1                      
+                                           |                                           
+Net: n31                                   |Net: net4                                  
+  nmos/(drain|source) = 1                  |  r/(end_a|end_b) = 1                      
+  resistor/(end_a|end_b) = 1               |  nmos/(drain|source) = 1                  
+                                           |                                           
+Net: vout1                                 |Net: vout1                                 
+  nmos/(drain|source) = 1                  |  nmos/(drain|source) = 1                  
+  resistor/(end_a|end_b) = 1               |  r/(end_a|end_b) = 1                      
+                                           |                                           
+Net: vout2                                 |Net: vout2                                 
+  nmos/(drain|source) = 1                  |  nmos/(drain|source) = 1                  
+  resistor/(end_a|end_b) = 1               |  r/(end_a|end_b) = 1                      
+                                           |                                           
+Net: vps                                   |Net: vps                                   
+  resistor/(end_a|end_b) = 2               |  r/(end_a|end_b) = 2                      
+---------------------------------------------------------------------------------------
+DEVICE mismatches: Class fragments follow (with node fanout counts):
+Circuit 1: linear_equalizer_2_switches     |Circuit 2: extracted                       
+
+---------------------------------------------------------------------------------------
+Instance: resistor:s1                      |Instance: r:s2                             
+  (end_a,end_b) = (4,2)                    |  (end_a,end_b) = (5,2)                    
+                                           |                                           
+Instance: resistor:s2                      |Instance: r:s1                             
+  (end_a,end_b) = (5,2)                    |  (end_a,end_b) = (4,2)                    
+---------------------------------------------------------------------------------------
+
+---------------------------------------------------------------------------------------
+(no matching instance)                     |Instance: c:s1                             
+                                           |  top = 4                                  
+                                           |  bottom = 2                               
+                                           |                                           
+(no matching instance)                     |Instance: c:s2                             
+                                           |  top = 2                                  
+                                           |  bottom = 5                               
+---------------------------------------------------------------------------------------
+
+---------------------------------------------------------------------------------------
+Instance: capacitor:s2                     |(no matching instance)                     
+  top = 2                                  |                                           
+  bottom = 5                               |                                           
+                                           |                                           
+Instance: capacitor:s1                     |(no matching instance)                     
+  top = 4                                  |                                           
+  bottom = 2                               |                                           
+---------------------------------------------------------------------------------------
+Netlists do not match.
+
+Subcircuit pins:
+Circuit 1: linear_equalizer_2_switches     |Circuit 2: extracted                       
+-------------------------------------------|-------------------------------------------
+vmirror                                    |vmirror                                    
+s1                                         |s1                                         
+s0                                         |s0                                         
+vgnd                                       |vgnd                                       
+vps                                        |(no matching pin)                          
+vout2                                      |vout2                                      
+vout1                                      |vps **Mismatch**                           
+vin2                                       |vin2                                       
+vin1                                       |vin1                                       
+(no matching pin)                          |vout1                                      
+vps                                        |(no matching pin)                          
+---------------------------------------------------------------------------------------
+Cell pin lists for linear_equalizer_2_switches and extracted altered to match.
+Device classes linear_equalizer_2_switches and extracted are equivalent.
+
+Final result: Top level cell failed pin matching.

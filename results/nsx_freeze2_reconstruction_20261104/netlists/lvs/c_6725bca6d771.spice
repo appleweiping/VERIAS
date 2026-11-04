@@ -1,0 +1,11 @@
+** sch_path: /workspace/n2s-cloud/continuation/nsx-freeze2-recovery-01/tree/tatzelbrumm__sky130_cm_ip__biasgen/xschem/sky130_cm_sw_psource.sch
+.subckt sky130_cm_sw_psource avdd offb Vpb onb Vpc Iout
+*.PININFO avdd:B Vpb:B Vpc:B Iout:B offb:B onb:B
+XMcasc Iout vsw vd well sky130_fd_pr__pfet_g5v0d10v5 L={lc} W={wc} nf={nfc} m=1
+XMsrc vd Vpb avdd avdd sky130_fd_pr__pfet_g5v0d10v5 L={l} W={w} nf={nf} m=1
+XMon Vpc onb vsw avdd sky130_fd_pr__pfet_g5v0d10v5 L={lon} W={won} nf={nfon} m=1
+XMoff vsw offb avdd avdd sky130_fd_pr__pfet_g5v0d10v5 L={loff} W={woff} nf={nfoff} m=1
+Vbulk avdd well 0
+.save i(vbulk)
+.ends
+.end

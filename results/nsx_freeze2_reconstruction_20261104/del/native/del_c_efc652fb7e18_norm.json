@@ -1,0 +1,105 @@
+[
+  {
+   "name": [
+      "extracted",
+      "extracted"
+   ],
+   "devices": [
+       [
+         ["c", 1],
+         ["sky130_fd_pr__nfet_01v8", 6],
+         ["vsrc", 4],
+         ["sky130_fd_pr__pfet_01v8", 2],
+         ["(no matching element)", 0 ]
+       ], [
+         ["(no matching element)", 0 ],
+         ["sky130_fd_pr__nfet_01v8", 6 ],
+         ["vsrc", 4 ],
+         ["sky130_fd_pr__pfet_01v8", 2 ],
+         ["sky130_fd_pr__cap_mim_m3_1", 1 ]
+       ]
+   ],
+   "nets": [
+    13,
+    13
+   ],
+   "badnets": [
+      [
+        [
+          [
+            "net3",
+            [
+              [ "c", "bottom", 1 ],
+              [ "sky130_fd_pr__nfet_01v8", "gate", 1 ],
+              [ "sky130_fd_pr__nfet_01v8", "drain|source", 1 ]
+            ]
+          ]
+        ], [
+          [
+            "net3",
+            [
+              [ "sky130_fd_pr__cap_mim_m3_1", "bottom", 1 ],
+              [ "sky130_fd_pr__nfet_01v8", "gate", 1 ],
+              [ "sky130_fd_pr__nfet_01v8", "drain|source", 1 ]
+            ]
+          ]
+        ]
+      ],
+      [
+        [
+          [
+            "net5",
+            [
+              [ "c", "top", 1 ],
+              [ "vsrc", "neg", 1 ]
+            ]
+          ]
+        ], [
+          [
+            "net7",
+            [
+              [ "vsrc", "neg", 1 ],
+              [ "sky130_fd_pr__cap_mim_m3_1", "top", 1 ]
+            ]
+          ]
+        ]
+      ]
+   ],
+   "badelements": [
+      [
+        [
+          [
+            "c:1",
+            [
+              [ "top", 2 ],
+              [ "bottom", 3 ]
+            ]
+          ]
+        ], [
+          [
+            "sky130_fd_pr__cap_mim_m3_1:1",
+            [
+              [ "top", 2 ],
+              [ "bottom", 3 ]
+            ]
+          ]
+        ]
+      ]
+   ],
+   "pins": [
+      [
+        "vss",
+        "vx",
+        "vdd",
+        "pbias",
+        "nbias"
+      ], [
+        "vss",
+        "vx",
+        "vdd",
+        "pbias",
+        "nbias"
+      ]
+   ]
+  }
+]

@@ -35,7 +35,7 @@ def struct_roles(c, st, use_names=True):
     """dict net -> structural role for every non-rail net of circuit c (I3 §6.3; port of I3g_roles.struct_roles)."""
     import networkx as nx
 
-    from n2s.netlist import is_ground, is_supply
+    from n2s.netlist import is_ground_r3 as is_ground, is_supply
     from n2s.recognize import classify_port
 
     rail = lambda n: is_ground(n) or is_supply(n)  # noqa: E731
@@ -139,7 +139,7 @@ def struct_roles(c, st, use_names=True):
 def label_space(c, gate: str = "g_free") -> list:
     """Sorted admissible label nets. g_free: non-rail nets with >= 2 device-pin incidences, MOS bulk excluded.
     g_name: non-rail and classify_port(n) is not None (round-2 rule)."""
-    from n2s.netlist import is_ground, is_supply
+    from n2s.netlist import is_ground_r3 as is_ground, is_supply
     from n2s.recognize import classify_port
     if gate == "g_name":
         return sorted(n for n in c.nets() if not (is_ground(n) or is_supply(n)) and classify_port(n) is not None)
@@ -176,7 +176,7 @@ def reader_path_metrics(c, drawn_labels, roles, sig_in=None, outs=None):
     """lookups_io and fb_broken (evaluation only; never enters selection). Port of I3g_roles.reader_path_metrics."""
     import networkx as nx
 
-    from n2s.netlist import is_ground, is_supply
+    from n2s.netlist import is_ground_r3 as is_ground, is_supply
     from n2s.recognize import classify_port
     rail = lambda n: is_ground(n) or is_supply(n)  # noqa: E731
     G = nx.DiGraph()

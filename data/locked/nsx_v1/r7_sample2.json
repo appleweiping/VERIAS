@@ -1,0 +1,393 @@
+{
+ "beacon_dev": {
+  "randomness": "94e80e081e330611ab42aa383073f2b302f4d9fab1f6822e6ffc1fcf4d0902c0",
+  "round": 33094874,
+  "signature": "8ebd4d46905b35ab2f61a194f8a916019d72614c1aa6340ba640cc809c353a427a5fed7f2b7ed611195fce593fc6c658"
+ },
+ "beacon_test": {
+  "randomness": "8dd2f703407175f3d975cbbd0a6ac1bb2f1c1080fb5bdeef255193176d794c17",
+  "round": 33602838,
+  "signature": "845eee0db6254a037385d1c9d8578bb7b290460be014398cfa66404eace875f23cb0982a5fef5d9341ed3062fd6d28d9"
+ },
+ "candidates_sha256": "d2f8706f5769dc4ee41f6cb7eafaed8f9b6f028623fac3c9665073dbb496da07",
+ "delay_s": 600,
+ "dev_projects": [
+  "IHP-GmbH/TO_Sep2025/trident_test_structures",
+  "efabless/EF_R2RVC02",
+  "efabless/sky130_ajc_ip__overvoltage",
+  "efabless/sky130_ef_ip__ccomp3v",
+  "efabless/sky130_ef_ip__rdac3v_8bit",
+  "efabless/sky130_rodovalho_ip__lpopamp",
+  "gilangfajrul/ttsky26c-saradc",
+  "iic-jku/SG13CMOS_SPARX"
+ ],
+ "excluded_first_sample": [
+  "c_00d9dfa3546b",
+  "c_01f5b7f8b8af",
+  "c_0414b71c268e",
+  "c_055d009cee01",
+  "c_0c9e3ed9b1de",
+  "c_12230a75d461",
+  "c_127fc646988a",
+  "c_14396d52efcf",
+  "c_26498ef99034",
+  "c_30f9107d3caf",
+  "c_337a95e4165d",
+  "c_3699f7bafebd",
+  "c_36e02c35cc48",
+  "c_38cb3f49a61c",
+  "c_39862f957bc0",
+  "c_3d980b773ea3",
+  "c_4274e02010c4",
+  "c_427af0cb2c60",
+  "c_435b7018b84e",
+  "c_47e661beb675",
+  "c_5685a425ebe4",
+  "c_59777bbdab4e",
+  "c_5da0984b1f6f",
+  "c_7072a47e4098",
+  "c_72b490a38452",
+  "c_73028b352a28",
+  "c_77e326dfdf78",
+  "c_78541b2770e9",
+  "c_8a1680e15f5f",
+  "c_9167c4c8cfe8",
+  "c_9acb77dd685f",
+  "c_9bf309495a71",
+  "c_a1382b33d70d",
+  "c_a24faa9187ac",
+  "c_a277ddafe7e2",
+  "c_a36c3164c9df",
+  "c_a38da5c2fa39",
+  "c_a55f6cb6e93d",
+  "c_b8d9eda9d49f",
+  "c_c078c83bf9f4",
+  "c_cf299c67a24b",
+  "c_d40297ffef34",
+  "c_d80fc53783de",
+  "c_db98f2f90041",
+  "c_de85829562a7",
+  "c_e2f79f8eee41",
+  "c_e3023d9d7ac7",
+  "c_eb77edfe9191",
+  "c_f12e3b7f4b71",
+  "c_f769a64a5555",
+  "c_fbde71095911"
+ ],
+ "fills": {
+  "sg13g2/H": 4,
+  "sg13g2/L": 1,
+  "sg13g2/M": 1,
+  "sg13g2/S": 4,
+  "sky130/H": 4,
+  "sky130/L": 1,
+  "sky130/M": 19,
+  "sky130/S": 15
+ },
+ "freeze_commit": "c5f16e717589a442f25e8db7b54a2301d68be798",
+ "freeze_push_utc": "2026-11-02T09:21:18Z",
+ "freeze_pushed_via": "branch claude/stoic-goodall-lxvczv (marker data/locked/nsx_v1/r7_freeze2.json)",
+ "freeze_tag": "r7-generality-freeze-2",
+ "moves": [
+  {
+   "from_": "sky130/L",
+   "n": 7,
+   "to": "sky130/M"
+  },
+  {
+   "from_": "sg13g2/S",
+   "n": 4,
+   "to": "sky130/S"
+  },
+  {
+   "from_": "sg13g2/M",
+   "n": 4,
+   "to": "sky130/M"
+  },
+  {
+   "from_": "sg13g2/M",
+   "n": 3,
+   "to": "sky130/S"
+  }
+ ],
+ "protocol": "refine-logs/round7/GENERALITY_PROTOCOL.md",
+ "quota": {
+  "sg13g2/H": 4,
+  "sg13g2/L": 8,
+  "sg13g2/M": 8,
+  "sg13g2/S": 8,
+  "sky130/H": 4,
+  "sky130/L": 8,
+  "sky130/M": 8,
+  "sky130/S": 8
+ },
+ "round_dev": 33094874,
+ "round_test": 33602838,
+ "rules": {
+  "adjacent": {
+   "H": [],
+   "L": [
+    "M"
+   ],
+   "M": [
+    "L",
+    "S"
+   ],
+   "S": [
+    "M"
+   ]
+  },
+  "beacon": {
+   "chain": "52db9ba70e0cc0f6eaf7803dd07447a1f5477735fd3f661792ba94600c84e971",
+   "genesis": 1692803367,
+   "network": "drand quicknet (unchained, BLS on G1)",
+   "period": 3,
+   "r_dev": "first round at or after T1 + 86400 s (T1 = push time of the commit with candidates.sha256)",
+   "r_test": "first round at or after t_test_utc; if any freeze tag (v3-method-freeze, v3-io-freeze, v3-eval-freeze) is pushed later than t_test_utc - 24 h, R_test moves to the first round at or after 24 h after the last such push, and the move is reported",
+   "round_formula": "ceil((t - genesis) / period) + 1",
+   "t_test_utc": "2026-10-31T00:00:00Z"
+  },
+  "caps": {
+   "per_author": 4,
+   "per_project": 2
+  },
+  "dev_fraction": 0.15,
+  "dev_order": "SHA256(project || rho_dev || 'dev') ascending; first ceil(0.15 * |projects|) projects -> NSX-dev-B",
+  "frame": "candidates.json 'candidates' (stage-2 final list); test sample only from cells with mvp_stratum set",
+  "freeze_tags": [
+   "v3-method-freeze",
+   "v3-io-freeze",
+   "v3-eval-freeze"
+  ],
+  "gfill": [
+   "same tier, other PDK",
+   "adjacent tier, same PDK",
+   "adjacent tier, other PDK"
+  ],
+  "quota": {
+   "sg13g2/H": 4,
+   "sg13g2/L": 8,
+   "sg13g2/M": 8,
+   "sg13g2/S": 8,
+   "sky130/H": 4,
+   "sky130/L": 8,
+   "sky130/M": 8,
+   "sky130/S": 8
+  },
+  "schema": "nsx-v1-draw/1",
+  "strata": [
+   "sky130/S",
+   "sky130/M",
+   "sky130/L",
+   "sg13g2/S",
+   "sg13g2/M",
+   "sg13g2/L",
+   "sky130/H",
+   "sg13g2/H"
+  ],
+  "test_order": "SHA256(seed || cell_id) ascending",
+  "test_seed": "SHA256(candidates_sha256 || rho_test || 'test')"
+ },
+ "sample": [
+  {
+   "id": "c_29dfb7d0bba3",
+   "stratum": "sky130/S"
+  },
+  {
+   "id": "c_34eaa182758b",
+   "stratum": "sky130/H"
+  },
+  {
+   "id": "c_7dba690867a7",
+   "stratum": "sky130/H"
+  },
+  {
+   "id": "c_81cfe0b783c2",
+   "stratum": "sg13g2/M"
+  },
+  {
+   "id": "c_9616dfc40c3f",
+   "stratum": "sky130/H"
+  },
+  {
+   "id": "c_00610ffab3d2",
+   "stratum": "sky130/M"
+  },
+  {
+   "id": "c_ab7f4b9d3279",
+   "stratum": "sky130/H"
+  },
+  {
+   "id": "c_d5e0a1a2fd7b",
+   "stratum": "sg13g2/H"
+  },
+  {
+   "id": "c_565fafa1660e",
+   "stratum": "sg13g2/H"
+  },
+  {
+   "id": "c_9f34f004390a",
+   "stratum": "sky130/M"
+  },
+  {
+   "id": "c_4b213e00dc59",
+   "stratum": "sky130/S"
+  },
+  {
+   "id": "c_2b370eb91e81",
+   "stratum": "sg13g2/S"
+  },
+  {
+   "id": "c_f4b6ac828ed2",
+   "stratum": "sky130/S"
+  },
+  {
+   "id": "c_6f285aa0d741",
+   "stratum": "sky130/M"
+  },
+  {
+   "id": "c_efc652fb7e18",
+   "stratum": "sky130/S"
+  },
+  {
+   "id": "c_0dcdb75da1f9",
+   "stratum": "sky130/S"
+  },
+  {
+   "id": "c_fb5c65b8acb1",
+   "stratum": "sg13g2/H"
+  },
+  {
+   "id": "c_5a7bcf72a7f4",
+   "stratum": "sg13g2/H"
+  },
+  {
+   "id": "c_43db90439dab",
+   "stratum": "sky130/M"
+  },
+  {
+   "id": "c_4c3103451e4c",
+   "stratum": "sky130/S"
+  },
+  {
+   "id": "c_a3b5438bd2bd",
+   "stratum": "sky130/S"
+  },
+  {
+   "id": "c_28ebba625211",
+   "stratum": "sky130/M"
+  },
+  {
+   "id": "c_f18d1ea43f8d",
+   "stratum": "sky130/M"
+  },
+  {
+   "id": "c_6725bca6d771",
+   "stratum": "sky130/S"
+  },
+  {
+   "id": "c_caa4d5dcf3a3",
+   "stratum": "sky130/M"
+  },
+  {
+   "id": "c_5c3cd8621e6b",
+   "stratum": "sky130/M"
+  },
+  {
+   "id": "c_8b2fecdf01f6",
+   "stratum": "sg13g2/S"
+  },
+  {
+   "id": "c_d8917acf9e74",
+   "stratum": "sky130/L"
+  },
+  {
+   "id": "c_e7aa511ec263",
+   "stratum": "sg13g2/S"
+  },
+  {
+   "id": "c_50220e623076",
+   "stratum": "sg13g2/L"
+  },
+  {
+   "id": "c_0887685ece54",
+   "stratum": "sg13g2/S"
+  },
+  {
+   "id": "c_e45e3b18409b",
+   "stratum": "sky130/M"
+  },
+  {
+   "id": "c_cc7266493528",
+   "stratum": "sky130/M"
+  },
+  {
+   "id": "c_ff3a2db3774a",
+   "stratum": "sky130/M"
+  },
+  {
+   "id": "c_e35c26f8f9bb",
+   "stratum": "sky130/M"
+  },
+  {
+   "id": "c_e82e3544f13b",
+   "stratum": "sky130/M"
+  },
+  {
+   "id": "c_a9cc5633b1a8",
+   "stratum": "sky130/M"
+  },
+  {
+   "id": "c_537415bda8b3",
+   "stratum": "sky130/M"
+  },
+  {
+   "id": "c_ee1acdc509cf",
+   "stratum": "sky130/S"
+  },
+  {
+   "id": "c_13a7aed82288",
+   "stratum": "sky130/S"
+  },
+  {
+   "id": "c_47b09bab57b4",
+   "stratum": "sky130/S"
+  },
+  {
+   "id": "c_71ef790b63fc",
+   "stratum": "sky130/S"
+  },
+  {
+   "id": "c_114f3b8cf043",
+   "stratum": "sky130/M"
+  },
+  {
+   "id": "c_189014ba89af",
+   "stratum": "sky130/M"
+  },
+  {
+   "id": "c_e4ca3c9fffa6",
+   "stratum": "sky130/M"
+  },
+  {
+   "id": "c_a7e009382b16",
+   "stratum": "sky130/M"
+  },
+  {
+   "id": "c_e9cc79d8fa4a",
+   "stratum": "sky130/S"
+  },
+  {
+   "id": "c_0910553bbdcb",
+   "stratum": "sky130/S"
+  },
+  {
+   "id": "c_8ecc73923faa",
+   "stratum": "sky130/S"
+  }
+ ],
+ "schema": "nsx-v1-draw-r7/1",
+ "seed": "63322b9d1d1515a62e271b55406aa518a591d5d697059d9431299fb9efaf66d7",
+ "t1_commit": "65b62d41a6d19137935009c8e554038d4152169a",
+ "t1_unix": 1792001586
+}

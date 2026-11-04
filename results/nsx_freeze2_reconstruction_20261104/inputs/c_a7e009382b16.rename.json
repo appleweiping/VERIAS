@@ -1,0 +1,116 @@
+{
+ "condition": "raw",
+ "convert_report": {
+  "by_kind": {
+   "cap": 3,
+   "nmos": 7,
+   "pmos": 4
+  },
+  "control_blocks": 0,
+  "converted": 14,
+  "extra_pins": {},
+  "kept_x": [],
+  "ok": true,
+  "pdk": "sky130",
+  "pin_count_errors": [],
+  "unknown_models": []
+ },
+ "deck": "/workspace/n2s-cloud/continuation/nsx-freeze2-recovery-01/inputs/c_a7e009382b16.sp",
+ "deck_sha256": "e0bd0d47e549f9b9ab729a6cf59b770def65d746c1cffc6a5cc7b1a4f66fb24b",
+ "dev": {
+  "C1": "C1",
+  "C2": "C3",
+  "C3": "C2",
+  "M1": "M1",
+  "M10": "M10",
+  "M11": "M7",
+  "M2": "M11",
+  "M3": "M3",
+  "M4": "M4",
+  "M5": "M2",
+  "M6": "M8",
+  "M7": "M9",
+  "M8": "M5",
+  "M9": "M6"
+ },
+ "dev_converted": {
+  "C1": "C1",
+  "C2": "C3",
+  "C3": "C2",
+  "M1": "M1",
+  "M10": "M10",
+  "M11": "M7",
+  "M2": "M11",
+  "M3": "M3",
+  "M4": "M4",
+  "M5": "M2",
+  "M6": "M8",
+  "M7": "M9",
+  "M8": "M5",
+  "M9": "M6"
+ },
+ "diagnostic_workaround": null,
+ "id": "c_a7e009382b16",
+ "ingest_ok": true,
+ "license": [
+  "Apache-2.0"
+ ],
+ "n_devices": 14,
+ "net": {
+  "VAPWR": "VAPWR",
+  "VGND": "VGND",
+  "VOUT": "VOUT",
+  "clk": "clk",
+  "clka": "clka",
+  "clkb": "clkb",
+  "clkina": "clkina",
+  "clkinb": "clkinb",
+  "stage1": "stage1",
+  "stage2": "stage2"
+ },
+ "net_map_issues": [],
+ "opaque_id": "nsx046",
+ "path": "xschem/charge_pump.sch",
+ "pdk": "sky130",
+ "ports": [
+  {
+   "direction": "in",
+   "name": "VAPWR",
+   "role": "signal"
+  },
+  {
+   "direction": "out",
+   "name": "VOUT",
+   "role": "signal"
+  },
+  {
+   "direction": "in",
+   "name": "clk",
+   "role": "signal"
+  },
+  {
+   "direction": "in",
+   "name": "VGND",
+   "role": "ground"
+  }
+ ],
+ "rails_seen_by_framework": {
+  "VGND": "ground"
+ },
+ "repo": "urish/tt10-sonos-flash-party",
+ "roundtrip_issues": [],
+ "roundtrip_ok": true,
+ "sch": "/workspace/n2s-cloud/continuation/nsx-freeze2-recovery-01/n2s_data/stage1/urish__tt10-sonos-flash-party/xschem/charge_pump.sch",
+ "seed": 0,
+ "sha": "3544726219ae4fa892aa1ae136ef807201ea5e6f",
+ "sim_netlist": "/workspace/n2s-cloud/continuation/nsx-freeze2-recovery-01/n2s_data/netlists/sim/c_a7e009382b16.spice",
+ "sim_sha256": "0618d91f71d0e30ae4359387e4a7aa5a834f6909ac13515bf5c11df02a1d8e7e",
+ "spice_ground_merge": [],
+ "sym_dirs": [
+  "/workspace/n2s-cloud/continuation/nsx-freeze2-recovery-01/n2s_data/stage1/urish__tt10-sonos-flash-party/xschem",
+  "/workspace/n2s-cloud/continuation/nsx-freeze2-recovery-01/n2s_data/stage1/urish__tt10-sonos-flash-party/xschem",
+  "/workspace/n2s-cloud/continuation/nsx-freeze2-recovery-01/n2s_data/stage1/urish__tt10-sonos-flash-party"
+ ],
+ "tier": "M",
+ "unresolved_cells": []
+}

@@ -1,0 +1,70 @@
+Netgen 1.5.272 compiled on Tue Mar  5 23:16:53 UTC 2024
+Warning: netgen command 'format' use fully-qualified name '::netgen::format'
+Warning: netgen command 'global' use fully-qualified name '::netgen::global'
+Generating JSON file result
+Reading netlist file /tmp/r4lvs_v_l7kcrw/orig.spice
+Reading netlist file /tmp/r4lvs_v_l7kcrw/xschem.spice
+
+Reading setup file /tmp/n2s_netgen_setup/generic_bound.tcl
+
+No property as found for device sg13_hv_pmos
+No property ad found for device sg13_hv_pmos
+No property ps found for device sg13_hv_pmos
+No property pd found for device sg13_hv_pmos
+No property as found for device sg13_hv_pmos
+No property ad found for device sg13_hv_pmos
+No property ps found for device sg13_hv_pmos
+No property pd found for device sg13_hv_pmos
+No property as found for device sg13_lv_pmos
+No property ad found for device sg13_lv_pmos
+No property ps found for device sg13_lv_pmos
+No property pd found for device sg13_lv_pmos
+No property as found for device sg13_lv_pmos
+No property ad found for device sg13_lv_pmos
+No property ps found for device sg13_lv_pmos
+No property pd found for device sg13_lv_pmos
+No property as found for device sg13_hv_nmos
+No property ad found for device sg13_hv_nmos
+No property ps found for device sg13_hv_nmos
+No property pd found for device sg13_hv_nmos
+No property as found for device sg13_hv_nmos
+No property ad found for device sg13_hv_nmos
+No property ps found for device sg13_hv_nmos
+No property pd found for device sg13_hv_nmos
+No property as found for device sg13_lv_nmos
+No property ad found for device sg13_lv_nmos
+No property ps found for device sg13_lv_nmos
+No property pd found for device sg13_lv_nmos
+No property as found for device sg13_lv_nmos
+No property ad found for device sg13_lv_nmos
+No property ps found for device sg13_lv_nmos
+No property pd found for device sg13_lv_nmos
+Comparison output logged to file /workspace/n2s-cloud/continuation/nsx-freeze2-recovery-01/del/native/del_c_50220e623076_orig.txt
+Logging to file "/workspace/n2s-cloud/continuation/nsx-freeze2-recovery-01/del/native/del_c_50220e623076_orig.txt" enabled
+
+Contents of circuit 1:  Circuit: 'top'
+Circuit top contains 35 device instances.
+  Class: sg13_hv_pmos          instances:   2
+  Class: sg13_lv_pmos          instances:  14
+  Class: rppd                  instances:   1
+  Class: sg13_hv_nmos          instances:   2
+  Class: sg13_lv_nmos          instances:  16
+Circuit contains 16 nets.
+Contents of circuit 2:  Circuit: 'extracted'
+Circuit extracted contains 35 device instances.
+  Class: sg13_hv_pmos          instances:   2
+  Class: sg13_lv_pmos          instances:  14
+  Class: rppd                  instances:   1
+  Class: sg13_hv_nmos          instances:   2
+  Class: sg13_lv_nmos          instances:  16
+Circuit contains 16 nets.
+
+Circuit 1 contains 35 devices, Circuit 2 contains 35 devices.
+Circuit 1 contains 16 nets,    Circuit 2 contains 16 nets.
+
+
+Final result: 
+Circuits match uniquely.
+.
+Logging to file "/workspace/n2s-cloud/continuation/nsx-freeze2-recovery-01/del/native/del_c_50220e623076_orig.txt" disabled
+LVS Done.

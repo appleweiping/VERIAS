@@ -50,13 +50,16 @@ M7 out vb 0 0 NMOS
 def amp_drawing():
     pytest.importorskip("ortools")
     import n2s.llm as LLM
-    LLM._call = lambda *a, **k: (_ for _ in ()).throw(RuntimeError("offline"))
     from n2s.agent import realize_intent
     from n2s.drawio import to_drawio
     from n2s.recognize import recognize
-    c = parse_netlist(AMP, name="amp")
-    sch, ev = realize_intent(c, recognize(c), {}, seed=0)
-    assert ev["exact_strict"]
+    # Fixture construction is offline, and even a setup assertion/error must
+    # restore the client before other modules test mocked HTTP provenance.
+    with pytest.MonkeyPatch.context() as patch:
+        patch.setattr(LLM, "_call", lambda *a, **k: (_ for _ in ()).throw(RuntimeError("offline")))
+        c = parse_netlist(AMP, name="amp", profile="r3")
+        sch, ev = realize_intent(c, recognize(c), {}, seed=0)
+        assert ev["verified"], ev.get("issue_details")
     return c, sch, to_drawio(sch)
 
 

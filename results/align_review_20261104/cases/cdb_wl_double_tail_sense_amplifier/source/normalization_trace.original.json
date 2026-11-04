@@ -1,0 +1,1238 @@
+{
+  "trace": [
+    {
+      "source": "/workspace/Netlist2Schematic/data/align_pairs/cdb_wl_double_tail_sense_amplifier/double_tail_sense_amplifier.sp",
+      "source_lines": [
+        1
+      ],
+      "raw": "",
+      "code": "",
+      "tokens": [],
+      "scope": null,
+      "keyword": "",
+      "block": "blank",
+      "disposition": "excluded_by_scope",
+      "normalized": null,
+      "reason": "outside selected DUT and its definition/parameter context",
+      "transformations": []
+    },
+    {
+      "source": "/workspace/Netlist2Schematic/data/align_pairs/cdb_wl_double_tail_sense_amplifier/double_tail_sense_amplifier.sp",
+      "source_lines": [
+        2
+      ],
+      "raw": ".subckt common_centroid_n d1 d2 s",
+      "code": ".subckt common_centroid_n d1 d2 s",
+      "tokens": [
+        ".subckt",
+        "common_centroid_n",
+        "d1",
+        "d2",
+        "s"
+      ],
+      "scope": "common_centroid_n",
+      "keyword": ".subckt",
+      "block": null,
+      "disposition": "included",
+      "normalized": ".subckt common_centroid_n d1 d2 s",
+      "transformations": [],
+      "normalized_line": 1,
+      "original_fields": null
+    },
+    {
+      "source": "/workspace/Netlist2Schematic/data/align_pairs/cdb_wl_double_tail_sense_amplifier/double_tail_sense_amplifier.sp",
+      "source_lines": [
+        3
+      ],
+      "raw": "MN1 d1 d2 s s nmos l=14e-9 nfin=12",
+      "code": "MN1 d1 d2 s s nmos l=14e-9 nfin=12",
+      "tokens": [
+        "MN1",
+        "d1",
+        "d2",
+        "s",
+        "s",
+        "nmos",
+        "l=14e-9",
+        "nfin=12"
+      ],
+      "scope": "common_centroid_n",
+      "keyword": "mn1",
+      "block": null,
+      "disposition": "included",
+      "normalized": "MN1 d1 d2 s s nmos l=14e-9 nfin=12",
+      "transformations": [],
+      "normalized_line": 2,
+      "original_fields": {
+        "name": "MN1",
+        "nodes": [
+          "d1",
+          "d2",
+          "s",
+          "s"
+        ],
+        "master": "nmos",
+        "parameters": [
+          "l=14e-9",
+          "nfin=12"
+        ],
+        "parenthesized": false,
+        "scope": "common_centroid_n",
+        "source_lines": [
+          3
+        ]
+      }
+    },
+    {
+      "source": "/workspace/Netlist2Schematic/data/align_pairs/cdb_wl_double_tail_sense_amplifier/double_tail_sense_amplifier.sp",
+      "source_lines": [
+        4
+      ],
+      "raw": "MN0 d2 d1 s s nmos l=14e-9 nfin=12",
+      "code": "MN0 d2 d1 s s nmos l=14e-9 nfin=12",
+      "tokens": [
+        "MN0",
+        "d2",
+        "d1",
+        "s",
+        "s",
+        "nmos",
+        "l=14e-9",
+        "nfin=12"
+      ],
+      "scope": "common_centroid_n",
+      "keyword": "mn0",
+      "block": null,
+      "disposition": "included",
+      "normalized": "MN0 d2 d1 s s nmos l=14e-9 nfin=12",
+      "transformations": [],
+      "normalized_line": 3,
+      "original_fields": {
+        "name": "MN0",
+        "nodes": [
+          "d2",
+          "d1",
+          "s",
+          "s"
+        ],
+        "master": "nmos",
+        "parameters": [
+          "l=14e-9",
+          "nfin=12"
+        ],
+        "parenthesized": false,
+        "scope": "common_centroid_n",
+        "source_lines": [
+          4
+        ]
+      }
+    },
+    {
+      "source": "/workspace/Netlist2Schematic/data/align_pairs/cdb_wl_double_tail_sense_amplifier/double_tail_sense_amplifier.sp",
+      "source_lines": [
+        5
+      ],
+      "raw": ".ends common_centroid_n",
+      "code": ".ends common_centroid_n",
+      "tokens": [
+        ".ends",
+        "common_centroid_n"
+      ],
+      "scope": "common_centroid_n",
+      "keyword": ".ends",
+      "block": null,
+      "disposition": "included",
+      "normalized": ".ends common_centroid_n",
+      "transformations": [],
+      "normalized_line": 4,
+      "original_fields": null
+    },
+    {
+      "source": "/workspace/Netlist2Schematic/data/align_pairs/cdb_wl_double_tail_sense_amplifier/double_tail_sense_amplifier.sp",
+      "source_lines": [
+        6
+      ],
+      "raw": "",
+      "code": "",
+      "tokens": [],
+      "scope": null,
+      "keyword": "",
+      "block": "blank",
+      "disposition": "excluded_by_scope",
+      "normalized": null,
+      "reason": "outside selected DUT and its definition/parameter context",
+      "transformations": []
+    },
+    {
+      "source": "/workspace/Netlist2Schematic/data/align_pairs/cdb_wl_double_tail_sense_amplifier/double_tail_sense_amplifier.sp",
+      "source_lines": [
+        7
+      ],
+      "raw": ".subckt common_centroid_p d1 d2 s",
+      "code": ".subckt common_centroid_p d1 d2 s",
+      "tokens": [
+        ".subckt",
+        "common_centroid_p",
+        "d1",
+        "d2",
+        "s"
+      ],
+      "scope": "common_centroid_p",
+      "keyword": ".subckt",
+      "block": null,
+      "disposition": "included",
+      "normalized": ".subckt common_centroid_p d1 d2 s",
+      "transformations": [],
+      "normalized_line": 5,
+      "original_fields": null
+    },
+    {
+      "source": "/workspace/Netlist2Schematic/data/align_pairs/cdb_wl_double_tail_sense_amplifier/double_tail_sense_amplifier.sp",
+      "source_lines": [
+        8
+      ],
+      "raw": "MP1 d1 d2 s s pmos l=14e-9 nfin=12",
+      "code": "MP1 d1 d2 s s pmos l=14e-9 nfin=12",
+      "tokens": [
+        "MP1",
+        "d1",
+        "d2",
+        "s",
+        "s",
+        "pmos",
+        "l=14e-9",
+        "nfin=12"
+      ],
+      "scope": "common_centroid_p",
+      "keyword": "mp1",
+      "block": null,
+      "disposition": "included",
+      "normalized": "MP1 d1 d2 s s pmos l=14e-9 nfin=12",
+      "transformations": [],
+      "normalized_line": 6,
+      "original_fields": {
+        "name": "MP1",
+        "nodes": [
+          "d1",
+          "d2",
+          "s",
+          "s"
+        ],
+        "master": "pmos",
+        "parameters": [
+          "l=14e-9",
+          "nfin=12"
+        ],
+        "parenthesized": false,
+        "scope": "common_centroid_p",
+        "source_lines": [
+          8
+        ]
+      }
+    },
+    {
+      "source": "/workspace/Netlist2Schematic/data/align_pairs/cdb_wl_double_tail_sense_amplifier/double_tail_sense_amplifier.sp",
+      "source_lines": [
+        9
+      ],
+      "raw": "MP0 d2 d1 s s pmos l=14e-9 nfin=12",
+      "code": "MP0 d2 d1 s s pmos l=14e-9 nfin=12",
+      "tokens": [
+        "MP0",
+        "d2",
+        "d1",
+        "s",
+        "s",
+        "pmos",
+        "l=14e-9",
+        "nfin=12"
+      ],
+      "scope": "common_centroid_p",
+      "keyword": "mp0",
+      "block": null,
+      "disposition": "included",
+      "normalized": "MP0 d2 d1 s s pmos l=14e-9 nfin=12",
+      "transformations": [],
+      "normalized_line": 7,
+      "original_fields": {
+        "name": "MP0",
+        "nodes": [
+          "d2",
+          "d1",
+          "s",
+          "s"
+        ],
+        "master": "pmos",
+        "parameters": [
+          "l=14e-9",
+          "nfin=12"
+        ],
+        "parenthesized": false,
+        "scope": "common_centroid_p",
+        "source_lines": [
+          9
+        ]
+      }
+    },
+    {
+      "source": "/workspace/Netlist2Schematic/data/align_pairs/cdb_wl_double_tail_sense_amplifier/double_tail_sense_amplifier.sp",
+      "source_lines": [
+        10
+      ],
+      "raw": ".ends common_centroid_p",
+      "code": ".ends common_centroid_p",
+      "tokens": [
+        ".ends",
+        "common_centroid_p"
+      ],
+      "scope": "common_centroid_p",
+      "keyword": ".ends",
+      "block": null,
+      "disposition": "included",
+      "normalized": ".ends common_centroid_p",
+      "transformations": [],
+      "normalized_line": 8,
+      "original_fields": null
+    },
+    {
+      "source": "/workspace/Netlist2Schematic/data/align_pairs/cdb_wl_double_tail_sense_amplifier/double_tail_sense_amplifier.sp",
+      "source_lines": [
+        11
+      ],
+      "raw": "",
+      "code": "",
+      "tokens": [],
+      "scope": null,
+      "keyword": "",
+      "block": "blank",
+      "disposition": "excluded_by_scope",
+      "normalized": null,
+      "reason": "outside selected DUT and its definition/parameter context",
+      "transformations": []
+    },
+    {
+      "source": "/workspace/Netlist2Schematic/data/align_pairs/cdb_wl_double_tail_sense_amplifier/double_tail_sense_amplifier.sp",
+      "source_lines": [
+        12
+      ],
+      "raw": ".subckt common_centroid_np d1 d2 vps vgnd",
+      "code": ".subckt common_centroid_np d1 d2 vps vgnd",
+      "tokens": [
+        ".subckt",
+        "common_centroid_np",
+        "d1",
+        "d2",
+        "vps",
+        "vgnd"
+      ],
+      "scope": "common_centroid_np",
+      "keyword": ".subckt",
+      "block": null,
+      "disposition": "included",
+      "normalized": ".subckt common_centroid_np d1 d2 vps vgnd",
+      "transformations": [],
+      "normalized_line": 9,
+      "original_fields": null
+    },
+    {
+      "source": "/workspace/Netlist2Schematic/data/align_pairs/cdb_wl_double_tail_sense_amplifier/double_tail_sense_amplifier.sp",
+      "source_lines": [
+        13
+      ],
+      "raw": "xI0 d1 d2 vgnd common_centroid_n",
+      "code": "xI0 d1 d2 vgnd common_centroid_n",
+      "tokens": [
+        "xI0",
+        "d1",
+        "d2",
+        "vgnd",
+        "common_centroid_n"
+      ],
+      "scope": "common_centroid_np",
+      "keyword": "xi0",
+      "block": null,
+      "disposition": "included",
+      "normalized": "xI0 d1 d2 vgnd common_centroid_n",
+      "transformations": [],
+      "normalized_line": 10,
+      "original_fields": {
+        "name": "xI0",
+        "nodes": [
+          "d1",
+          "d2",
+          "vgnd"
+        ],
+        "master": "common_centroid_n",
+        "parameters": [],
+        "parenthesized": false,
+        "scope": "common_centroid_np",
+        "source_lines": [
+          13
+        ]
+      }
+    },
+    {
+      "source": "/workspace/Netlist2Schematic/data/align_pairs/cdb_wl_double_tail_sense_amplifier/double_tail_sense_amplifier.sp",
+      "source_lines": [
+        14
+      ],
+      "raw": "xI1 d1 d2 vps common_centroid_p",
+      "code": "xI1 d1 d2 vps common_centroid_p",
+      "tokens": [
+        "xI1",
+        "d1",
+        "d2",
+        "vps",
+        "common_centroid_p"
+      ],
+      "scope": "common_centroid_np",
+      "keyword": "xi1",
+      "block": null,
+      "disposition": "included",
+      "normalized": "xI1 d1 d2 vps common_centroid_p",
+      "transformations": [],
+      "normalized_line": 11,
+      "original_fields": {
+        "name": "xI1",
+        "nodes": [
+          "d1",
+          "d2",
+          "vps"
+        ],
+        "master": "common_centroid_p",
+        "parameters": [],
+        "parenthesized": false,
+        "scope": "common_centroid_np",
+        "source_lines": [
+          14
+        ]
+      }
+    },
+    {
+      "source": "/workspace/Netlist2Schematic/data/align_pairs/cdb_wl_double_tail_sense_amplifier/double_tail_sense_amplifier.sp",
+      "source_lines": [
+        15
+      ],
+      "raw": ".ends",
+      "code": ".ends",
+      "tokens": [
+        ".ends"
+      ],
+      "scope": "common_centroid_np",
+      "keyword": ".ends",
+      "block": null,
+      "disposition": "included",
+      "normalized": ".ends",
+      "transformations": [],
+      "normalized_line": 12,
+      "original_fields": null
+    },
+    {
+      "source": "/workspace/Netlist2Schematic/data/align_pairs/cdb_wl_double_tail_sense_amplifier/double_tail_sense_amplifier.sp",
+      "source_lines": [
+        16
+      ],
+      "raw": "",
+      "code": "",
+      "tokens": [],
+      "scope": null,
+      "keyword": "",
+      "block": "blank",
+      "disposition": "excluded_by_scope",
+      "normalized": null,
+      "reason": "outside selected DUT and its definition/parameter context",
+      "transformations": []
+    },
+    {
+      "source": "/workspace/Netlist2Schematic/data/align_pairs/cdb_wl_double_tail_sense_amplifier/double_tail_sense_amplifier.sp",
+      "source_lines": [
+        17
+      ],
+      "raw": ".subckt double_tail_sense_amplifier clk clkb in1 in2 out1 out2 vps vgnd",
+      "code": ".subckt double_tail_sense_amplifier clk clkb in1 in2 out1 out2 vps vgnd",
+      "tokens": [
+        ".subckt",
+        "double_tail_sense_amplifier",
+        "clk",
+        "clkb",
+        "in1",
+        "in2",
+        "out1",
+        "out2",
+        "vps",
+        "vgnd"
+      ],
+      "scope": "double_tail_sense_amplifier",
+      "keyword": ".subckt",
+      "block": null,
+      "disposition": "included",
+      "normalized": ".subckt double_tail_sense_amplifier clk clkb in1 in2 out1 out2 vps vgnd",
+      "transformations": [],
+      "normalized_line": 13,
+      "original_fields": null
+    },
+    {
+      "source": "/workspace/Netlist2Schematic/data/align_pairs/cdb_wl_double_tail_sense_amplifier/double_tail_sense_amplifier.sp",
+      "source_lines": [
+        18
+      ],
+      "raw": "",
+      "code": "",
+      "tokens": [],
+      "scope": "double_tail_sense_amplifier",
+      "keyword": "",
+      "block": "blank",
+      "disposition": "included",
+      "normalized": "",
+      "transformations": [],
+      "normalized_line": 14,
+      "original_fields": null
+    },
+    {
+      "source": "/workspace/Netlist2Schematic/data/align_pairs/cdb_wl_double_tail_sense_amplifier/double_tail_sense_amplifier.sp",
+      "source_lines": [
+        19
+      ],
+      "raw": "MN1 out1 n1 vgnd vgnd nmos l=14e-9 nfin=12",
+      "code": "MN1 out1 n1 vgnd vgnd nmos l=14e-9 nfin=12",
+      "tokens": [
+        "MN1",
+        "out1",
+        "n1",
+        "vgnd",
+        "vgnd",
+        "nmos",
+        "l=14e-9",
+        "nfin=12"
+      ],
+      "scope": "double_tail_sense_amplifier",
+      "keyword": "mn1",
+      "block": null,
+      "disposition": "included",
+      "normalized": "MN1 out1 n1 vgnd vgnd nmos l=14e-9 nfin=12",
+      "transformations": [],
+      "normalized_line": 15,
+      "original_fields": {
+        "name": "MN1",
+        "nodes": [
+          "out1",
+          "n1",
+          "vgnd",
+          "vgnd"
+        ],
+        "master": "nmos",
+        "parameters": [
+          "l=14e-9",
+          "nfin=12"
+        ],
+        "parenthesized": false,
+        "scope": "double_tail_sense_amplifier",
+        "source_lines": [
+          19
+        ]
+      }
+    },
+    {
+      "source": "/workspace/Netlist2Schematic/data/align_pairs/cdb_wl_double_tail_sense_amplifier/double_tail_sense_amplifier.sp",
+      "source_lines": [
+        20
+      ],
+      "raw": "MN2 out2 n2 vgnd vgnd nmos l=14e-9 nfin=12",
+      "code": "MN2 out2 n2 vgnd vgnd nmos l=14e-9 nfin=12",
+      "tokens": [
+        "MN2",
+        "out2",
+        "n2",
+        "vgnd",
+        "vgnd",
+        "nmos",
+        "l=14e-9",
+        "nfin=12"
+      ],
+      "scope": "double_tail_sense_amplifier",
+      "keyword": "mn2",
+      "block": null,
+      "disposition": "included",
+      "normalized": "MN2 out2 n2 vgnd vgnd nmos l=14e-9 nfin=12",
+      "transformations": [],
+      "normalized_line": 16,
+      "original_fields": {
+        "name": "MN2",
+        "nodes": [
+          "out2",
+          "n2",
+          "vgnd",
+          "vgnd"
+        ],
+        "master": "nmos",
+        "parameters": [
+          "l=14e-9",
+          "nfin=12"
+        ],
+        "parenthesized": false,
+        "scope": "double_tail_sense_amplifier",
+        "source_lines": [
+          20
+        ]
+      }
+    },
+    {
+      "source": "/workspace/Netlist2Schematic/data/align_pairs/cdb_wl_double_tail_sense_amplifier/double_tail_sense_amplifier.sp",
+      "source_lines": [
+        21
+      ],
+      "raw": "MP1 net8 clkb vps vps pmos l=14e-9 nfin=12",
+      "code": "MP1 net8 clkb vps vps pmos l=14e-9 nfin=12",
+      "tokens": [
+        "MP1",
+        "net8",
+        "clkb",
+        "vps",
+        "vps",
+        "pmos",
+        "l=14e-9",
+        "nfin=12"
+      ],
+      "scope": "double_tail_sense_amplifier",
+      "keyword": "mp1",
+      "block": null,
+      "disposition": "included",
+      "normalized": "MP1 net8 clkb vps vps pmos l=14e-9 nfin=12",
+      "transformations": [],
+      "normalized_line": 17,
+      "original_fields": {
+        "name": "MP1",
+        "nodes": [
+          "net8",
+          "clkb",
+          "vps",
+          "vps"
+        ],
+        "master": "pmos",
+        "parameters": [
+          "l=14e-9",
+          "nfin=12"
+        ],
+        "parenthesized": false,
+        "scope": "double_tail_sense_amplifier",
+        "source_lines": [
+          21
+        ]
+      }
+    },
+    {
+      "source": "/workspace/Netlist2Schematic/data/align_pairs/cdb_wl_double_tail_sense_amplifier/double_tail_sense_amplifier.sp",
+      "source_lines": [
+        22
+      ],
+      "raw": "xI2 out1 out2 net8 vgnd common_centroid_np",
+      "code": "xI2 out1 out2 net8 vgnd common_centroid_np",
+      "tokens": [
+        "xI2",
+        "out1",
+        "out2",
+        "net8",
+        "vgnd",
+        "common_centroid_np"
+      ],
+      "scope": "double_tail_sense_amplifier",
+      "keyword": "xi2",
+      "block": null,
+      "disposition": "included",
+      "normalized": "xI2 out1 out2 net8 vgnd common_centroid_np",
+      "transformations": [],
+      "normalized_line": 18,
+      "original_fields": {
+        "name": "xI2",
+        "nodes": [
+          "out1",
+          "out2",
+          "net8",
+          "vgnd"
+        ],
+        "master": "common_centroid_np",
+        "parameters": [],
+        "parenthesized": false,
+        "scope": "double_tail_sense_amplifier",
+        "source_lines": [
+          22
+        ]
+      }
+    },
+    {
+      "source": "/workspace/Netlist2Schematic/data/align_pairs/cdb_wl_double_tail_sense_amplifier/double_tail_sense_amplifier.sp",
+      "source_lines": [
+        23
+      ],
+      "raw": "",
+      "code": "",
+      "tokens": [],
+      "scope": "double_tail_sense_amplifier",
+      "keyword": "",
+      "block": "blank",
+      "disposition": "included",
+      "normalized": "",
+      "transformations": [],
+      "normalized_line": 19,
+      "original_fields": null
+    },
+    {
+      "source": "/workspace/Netlist2Schematic/data/align_pairs/cdb_wl_double_tail_sense_amplifier/double_tail_sense_amplifier.sp",
+      "source_lines": [
+        24
+      ],
+      "raw": "MN3 n1 in1 net6 net6 nmos l=14e-9 nfin=12",
+      "code": "MN3 n1 in1 net6 net6 nmos l=14e-9 nfin=12",
+      "tokens": [
+        "MN3",
+        "n1",
+        "in1",
+        "net6",
+        "net6",
+        "nmos",
+        "l=14e-9",
+        "nfin=12"
+      ],
+      "scope": "double_tail_sense_amplifier",
+      "keyword": "mn3",
+      "block": null,
+      "disposition": "included",
+      "normalized": "MN3 n1 in1 net6 net6 nmos l=14e-9 nfin=12",
+      "transformations": [],
+      "normalized_line": 20,
+      "original_fields": {
+        "name": "MN3",
+        "nodes": [
+          "n1",
+          "in1",
+          "net6",
+          "net6"
+        ],
+        "master": "nmos",
+        "parameters": [
+          "l=14e-9",
+          "nfin=12"
+        ],
+        "parenthesized": false,
+        "scope": "double_tail_sense_amplifier",
+        "source_lines": [
+          24
+        ]
+      }
+    },
+    {
+      "source": "/workspace/Netlist2Schematic/data/align_pairs/cdb_wl_double_tail_sense_amplifier/double_tail_sense_amplifier.sp",
+      "source_lines": [
+        25
+      ],
+      "raw": "MN4 n2 in2 net6 net6 nmos l=14e-9 nfin=12",
+      "code": "MN4 n2 in2 net6 net6 nmos l=14e-9 nfin=12",
+      "tokens": [
+        "MN4",
+        "n2",
+        "in2",
+        "net6",
+        "net6",
+        "nmos",
+        "l=14e-9",
+        "nfin=12"
+      ],
+      "scope": "double_tail_sense_amplifier",
+      "keyword": "mn4",
+      "block": null,
+      "disposition": "included",
+      "normalized": "MN4 n2 in2 net6 net6 nmos l=14e-9 nfin=12",
+      "transformations": [],
+      "normalized_line": 21,
+      "original_fields": {
+        "name": "MN4",
+        "nodes": [
+          "n2",
+          "in2",
+          "net6",
+          "net6"
+        ],
+        "master": "nmos",
+        "parameters": [
+          "l=14e-9",
+          "nfin=12"
+        ],
+        "parenthesized": false,
+        "scope": "double_tail_sense_amplifier",
+        "source_lines": [
+          25
+        ]
+      }
+    },
+    {
+      "source": "/workspace/Netlist2Schematic/data/align_pairs/cdb_wl_double_tail_sense_amplifier/double_tail_sense_amplifier.sp",
+      "source_lines": [
+        26
+      ],
+      "raw": "MN5 net6 clk vgnd vgnd nmos l=14e-9 nfin=12",
+      "code": "MN5 net6 clk vgnd vgnd nmos l=14e-9 nfin=12",
+      "tokens": [
+        "MN5",
+        "net6",
+        "clk",
+        "vgnd",
+        "vgnd",
+        "nmos",
+        "l=14e-9",
+        "nfin=12"
+      ],
+      "scope": "double_tail_sense_amplifier",
+      "keyword": "mn5",
+      "block": null,
+      "disposition": "included",
+      "normalized": "MN5 net6 clk vgnd vgnd nmos l=14e-9 nfin=12",
+      "transformations": [],
+      "normalized_line": 22,
+      "original_fields": {
+        "name": "MN5",
+        "nodes": [
+          "net6",
+          "clk",
+          "vgnd",
+          "vgnd"
+        ],
+        "master": "nmos",
+        "parameters": [
+          "l=14e-9",
+          "nfin=12"
+        ],
+        "parenthesized": false,
+        "scope": "double_tail_sense_amplifier",
+        "source_lines": [
+          26
+        ]
+      }
+    },
+    {
+      "source": "/workspace/Netlist2Schematic/data/align_pairs/cdb_wl_double_tail_sense_amplifier/double_tail_sense_amplifier.sp",
+      "source_lines": [
+        27
+      ],
+      "raw": "MP2 n1 clk vps vps pmos l=14e-9 nfin=12",
+      "code": "MP2 n1 clk vps vps pmos l=14e-9 nfin=12",
+      "tokens": [
+        "MP2",
+        "n1",
+        "clk",
+        "vps",
+        "vps",
+        "pmos",
+        "l=14e-9",
+        "nfin=12"
+      ],
+      "scope": "double_tail_sense_amplifier",
+      "keyword": "mp2",
+      "block": null,
+      "disposition": "included",
+      "normalized": "MP2 n1 clk vps vps pmos l=14e-9 nfin=12",
+      "transformations": [],
+      "normalized_line": 23,
+      "original_fields": {
+        "name": "MP2",
+        "nodes": [
+          "n1",
+          "clk",
+          "vps",
+          "vps"
+        ],
+        "master": "pmos",
+        "parameters": [
+          "l=14e-9",
+          "nfin=12"
+        ],
+        "parenthesized": false,
+        "scope": "double_tail_sense_amplifier",
+        "source_lines": [
+          27
+        ]
+      }
+    },
+    {
+      "source": "/workspace/Netlist2Schematic/data/align_pairs/cdb_wl_double_tail_sense_amplifier/double_tail_sense_amplifier.sp",
+      "source_lines": [
+        28
+      ],
+      "raw": "MP3 n2 clk vps vps pmos l=14e-9 nfin=12",
+      "code": "MP3 n2 clk vps vps pmos l=14e-9 nfin=12",
+      "tokens": [
+        "MP3",
+        "n2",
+        "clk",
+        "vps",
+        "vps",
+        "pmos",
+        "l=14e-9",
+        "nfin=12"
+      ],
+      "scope": "double_tail_sense_amplifier",
+      "keyword": "mp3",
+      "block": null,
+      "disposition": "included",
+      "normalized": "MP3 n2 clk vps vps pmos l=14e-9 nfin=12",
+      "transformations": [],
+      "normalized_line": 24,
+      "original_fields": {
+        "name": "MP3",
+        "nodes": [
+          "n2",
+          "clk",
+          "vps",
+          "vps"
+        ],
+        "master": "pmos",
+        "parameters": [
+          "l=14e-9",
+          "nfin=12"
+        ],
+        "parenthesized": false,
+        "scope": "double_tail_sense_amplifier",
+        "source_lines": [
+          28
+        ]
+      }
+    },
+    {
+      "source": "/workspace/Netlist2Schematic/data/align_pairs/cdb_wl_double_tail_sense_amplifier/double_tail_sense_amplifier.sp",
+      "source_lines": [
+        29
+      ],
+      "raw": ".ends",
+      "code": ".ends",
+      "tokens": [
+        ".ends"
+      ],
+      "scope": "double_tail_sense_amplifier",
+      "keyword": ".ends",
+      "block": null,
+      "disposition": "included",
+      "normalized": ".ends",
+      "transformations": [],
+      "normalized_line": 25,
+      "original_fields": null
+    },
+    {
+      "source": "/workspace/Netlist2Schematic/data/align_pairs/cdb_wl_double_tail_sense_amplifier/double_tail_sense_amplifier.sp",
+      "source_lines": [
+        30
+      ],
+      "raw": "",
+      "code": "",
+      "tokens": [],
+      "scope": null,
+      "keyword": "",
+      "block": "blank",
+      "disposition": "excluded_by_scope",
+      "normalized": null,
+      "reason": "outside selected DUT and its definition/parameter context",
+      "transformations": []
+    },
+    {
+      "source": "/workspace/Netlist2Schematic/data/align_pairs/cdb_wl_double_tail_sense_amplifier/double_tail_sense_amplifier.sp",
+      "source_lines": [
+        31
+      ],
+      "raw": "",
+      "code": "",
+      "tokens": [],
+      "scope": null,
+      "keyword": "",
+      "block": "blank",
+      "disposition": "excluded_by_scope",
+      "normalized": null,
+      "reason": "outside selected DUT and its definition/parameter context",
+      "transformations": []
+    }
+  ],
+  "context_trace": [],
+  "original_fields": [
+    {
+      "name": "MN1",
+      "nodes": [
+        "d1",
+        "d2",
+        "s",
+        "s"
+      ],
+      "master": "nmos",
+      "parameters": [
+        "l=14e-9",
+        "nfin=12"
+      ],
+      "parenthesized": false,
+      "scope": "common_centroid_n",
+      "source_lines": [
+        3
+      ]
+    },
+    {
+      "name": "MN0",
+      "nodes": [
+        "d2",
+        "d1",
+        "s",
+        "s"
+      ],
+      "master": "nmos",
+      "parameters": [
+        "l=14e-9",
+        "nfin=12"
+      ],
+      "parenthesized": false,
+      "scope": "common_centroid_n",
+      "source_lines": [
+        4
+      ]
+    },
+    {
+      "name": "MP1",
+      "nodes": [
+        "d1",
+        "d2",
+        "s",
+        "s"
+      ],
+      "master": "pmos",
+      "parameters": [
+        "l=14e-9",
+        "nfin=12"
+      ],
+      "parenthesized": false,
+      "scope": "common_centroid_p",
+      "source_lines": [
+        8
+      ]
+    },
+    {
+      "name": "MP0",
+      "nodes": [
+        "d2",
+        "d1",
+        "s",
+        "s"
+      ],
+      "master": "pmos",
+      "parameters": [
+        "l=14e-9",
+        "nfin=12"
+      ],
+      "parenthesized": false,
+      "scope": "common_centroid_p",
+      "source_lines": [
+        9
+      ]
+    },
+    {
+      "name": "xI0",
+      "nodes": [
+        "d1",
+        "d2",
+        "vgnd"
+      ],
+      "master": "common_centroid_n",
+      "parameters": [],
+      "parenthesized": false,
+      "scope": "common_centroid_np",
+      "source_lines": [
+        13
+      ]
+    },
+    {
+      "name": "xI1",
+      "nodes": [
+        "d1",
+        "d2",
+        "vps"
+      ],
+      "master": "common_centroid_p",
+      "parameters": [],
+      "parenthesized": false,
+      "scope": "common_centroid_np",
+      "source_lines": [
+        14
+      ]
+    },
+    {
+      "name": "MN1",
+      "nodes": [
+        "out1",
+        "n1",
+        "vgnd",
+        "vgnd"
+      ],
+      "master": "nmos",
+      "parameters": [
+        "l=14e-9",
+        "nfin=12"
+      ],
+      "parenthesized": false,
+      "scope": "double_tail_sense_amplifier",
+      "source_lines": [
+        19
+      ]
+    },
+    {
+      "name": "MN2",
+      "nodes": [
+        "out2",
+        "n2",
+        "vgnd",
+        "vgnd"
+      ],
+      "master": "nmos",
+      "parameters": [
+        "l=14e-9",
+        "nfin=12"
+      ],
+      "parenthesized": false,
+      "scope": "double_tail_sense_amplifier",
+      "source_lines": [
+        20
+      ]
+    },
+    {
+      "name": "MP1",
+      "nodes": [
+        "net8",
+        "clkb",
+        "vps",
+        "vps"
+      ],
+      "master": "pmos",
+      "parameters": [
+        "l=14e-9",
+        "nfin=12"
+      ],
+      "parenthesized": false,
+      "scope": "double_tail_sense_amplifier",
+      "source_lines": [
+        21
+      ]
+    },
+    {
+      "name": "xI2",
+      "nodes": [
+        "out1",
+        "out2",
+        "net8",
+        "vgnd"
+      ],
+      "master": "common_centroid_np",
+      "parameters": [],
+      "parenthesized": false,
+      "scope": "double_tail_sense_amplifier",
+      "source_lines": [
+        22
+      ]
+    },
+    {
+      "name": "MN3",
+      "nodes": [
+        "n1",
+        "in1",
+        "net6",
+        "net6"
+      ],
+      "master": "nmos",
+      "parameters": [
+        "l=14e-9",
+        "nfin=12"
+      ],
+      "parenthesized": false,
+      "scope": "double_tail_sense_amplifier",
+      "source_lines": [
+        24
+      ]
+    },
+    {
+      "name": "MN4",
+      "nodes": [
+        "n2",
+        "in2",
+        "net6",
+        "net6"
+      ],
+      "master": "nmos",
+      "parameters": [
+        "l=14e-9",
+        "nfin=12"
+      ],
+      "parenthesized": false,
+      "scope": "double_tail_sense_amplifier",
+      "source_lines": [
+        25
+      ]
+    },
+    {
+      "name": "MN5",
+      "nodes": [
+        "net6",
+        "clk",
+        "vgnd",
+        "vgnd"
+      ],
+      "master": "nmos",
+      "parameters": [
+        "l=14e-9",
+        "nfin=12"
+      ],
+      "parenthesized": false,
+      "scope": "double_tail_sense_amplifier",
+      "source_lines": [
+        26
+      ]
+    },
+    {
+      "name": "MP2",
+      "nodes": [
+        "n1",
+        "clk",
+        "vps",
+        "vps"
+      ],
+      "master": "pmos",
+      "parameters": [
+        "l=14e-9",
+        "nfin=12"
+      ],
+      "parenthesized": false,
+      "scope": "double_tail_sense_amplifier",
+      "source_lines": [
+        27
+      ]
+    },
+    {
+      "name": "MP3",
+      "nodes": [
+        "n2",
+        "clk",
+        "vps",
+        "vps"
+      ],
+      "master": "pmos",
+      "parameters": [
+        "l=14e-9",
+        "nfin=12"
+      ],
+      "parenthesized": false,
+      "scope": "double_tail_sense_amplifier",
+      "source_lines": [
+        28
+      ]
+    }
+  ],
+  "case_collisions": [],
+  "semantic_blockers": [],
+  "source_dialect": "spice_or_hspice",
+  "requires_registry": false,
+  "selected_definitions": [
+    "common_centroid_n",
+    "common_centroid_np",
+    "common_centroid_p",
+    "double_tail_sense_amplifier"
+  ]
+}

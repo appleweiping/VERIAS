@@ -113,7 +113,9 @@ def test_flattening_keeps_a_structured_hierarchy():
     c = D.load_spice_top(src, "top")
     h = getattr(c, "hierarchy", None)
     assert h, "flattened circuit carries no hierarchy (instance -> cell, ports, devices)"
-    assert set(h) >= {"xI0", "xI1"} and h["xI0"]["cell"] == "inv"
+    # ACCEPTANCE K1: actual IR uses tuple paths and HInst records.
+    assert set(h) >= {("xI0",), ("xI1",)} and h[("xI0",)].cell == "inv"
+    assert all(d.path[:-1] in h and d.name == "/".join(d.path) for d in c.devices)
 
 
 @pytest.mark.skipif(not D.ALIGN_DIR.exists(), reason="ALIGN data not present (run on the server)")

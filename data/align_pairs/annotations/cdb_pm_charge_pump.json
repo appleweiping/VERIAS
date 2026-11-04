@@ -1,0 +1,1120 @@
+{
+ "circuit": "cdb_pm_charge_pump",
+ "image": "data/align_pairs/cdb_pm_charge_pump/Schematic.PNG",
+ "image_px": [
+  831,
+  420
+ ],
+ "coordinate_convention": "pixels, origin top-left, y grows downward",
+ "devices": [
+  {
+   "drawn_name": "I1",
+   "netlist_name": "I1",
+   "netlist_kind": "subckt",
+   "glyph": "inverter",
+   "absorbed_into": null,
+   "center": [
+    131.5,
+    288.0
+   ],
+   "bbox": [
+    82,
+    264,
+    183,
+    312
+   ],
+   "gate_side": null,
+   "source_toward": null,
+   "label_side": "top",
+   "output_side": "right",
+   "drawn_cell_name": "INV1x"
+  },
+  {
+   "drawn_name": "M1",
+   "netlist_name": "M1",
+   "netlist_kind": "pmos",
+   "glyph": "mos_transistor",
+   "absorbed_into": null,
+   "center": [
+    215.3,
+    261.6
+   ],
+   "bbox": [
+    204,
+    244,
+    231,
+    281
+   ],
+   "gate_side": "left",
+   "source_toward": "up",
+   "label_side": "right"
+  },
+  {
+   "drawn_name": "M0",
+   "netlist_name": "M0",
+   "netlist_kind": "nmos",
+   "glyph": "mos_transistor",
+   "absorbed_into": null,
+   "center": [
+    215.3,
+    314.6
+   ],
+   "bbox": [
+    204,
+    297,
+    231,
+    333
+   ],
+   "gate_side": "left",
+   "source_toward": "down",
+   "label_side": "right"
+  },
+  {
+   "drawn_name": "C1",
+   "netlist_name": "C1",
+   "netlist_kind": "cap",
+   "glyph": "capacitor",
+   "absorbed_into": null,
+   "center": [
+    254.5,
+    333.0
+   ],
+   "bbox": [
+    249,
+    313,
+    260,
+    349
+   ],
+   "gate_side": null,
+   "source_toward": null,
+   "label_side": "right"
+  },
+  {
+   "drawn_name": "M2",
+   "netlist_name": "M2",
+   "netlist_kind": "pmos",
+   "glyph": "mos_transistor",
+   "absorbed_into": null,
+   "center": [
+    239.3,
+    76.3
+   ],
+   "bbox": [
+    225,
+    58,
+    252,
+    95
+   ],
+   "gate_side": "right",
+   "source_toward": "up",
+   "label_side": "left"
+  },
+  {
+   "drawn_name": "M3",
+   "netlist_name": "M3",
+   "netlist_kind": "pmos",
+   "glyph": "mos_transistor",
+   "absorbed_into": null,
+   "center": [
+    390.3,
+    76.3
+   ],
+   "bbox": [
+    379,
+    58,
+    405,
+    95
+   ],
+   "gate_side": "left",
+   "source_toward": "up",
+   "label_side": "right"
+  },
+  {
+   "drawn_name": "M5",
+   "netlist_name": "M5",
+   "netlist_kind": "pmos",
+   "glyph": "mos_transistor",
+   "absorbed_into": null,
+   "center": [
+    295.3,
+    230.0
+   ],
+   "bbox": [
+    284,
+    212,
+    310,
+    249
+   ],
+   "gate_side": "left",
+   "source_toward": "up",
+   "label_side": "right"
+  },
+  {
+   "drawn_name": "M6",
+   "netlist_name": "M6",
+   "netlist_kind": "pmos",
+   "glyph": "mos_transistor",
+   "absorbed_into": null,
+   "center": [
+    295.3,
+    272.0
+   ],
+   "bbox": [
+    284,
+    254,
+    310,
+    291
+   ],
+   "gate_side": "left",
+   "source_toward": "up",
+   "label_side": "right"
+  },
+  {
+   "drawn_name": "M7",
+   "netlist_name": "M7",
+   "netlist_kind": "nmos",
+   "glyph": "mos_transistor",
+   "absorbed_into": null,
+   "center": [
+    295.3,
+    320.0
+   ],
+   "bbox": [
+    284,
+    302,
+    310,
+    339
+   ],
+   "gate_side": "left",
+   "source_toward": "down",
+   "label_side": "right"
+  },
+  {
+   "drawn_name": "M8",
+   "netlist_name": "M8",
+   "netlist_kind": "nmos",
+   "glyph": "mos_transistor",
+   "absorbed_into": null,
+   "center": [
+    295.3,
+    362.0
+   ],
+   "bbox": [
+    284,
+    344,
+    310,
+    381
+   ],
+   "gate_side": "left",
+   "source_toward": "down",
+   "label_side": "right"
+  },
+  {
+   "drawn_name": "C4",
+   "netlist_name": "C4",
+   "netlist_kind": "cap",
+   "glyph": "capacitor",
+   "absorbed_into": null,
+   "center": [
+    339.0,
+    333.0
+   ],
+   "bbox": [
+    333,
+    313,
+    344,
+    349
+   ],
+   "gate_side": null,
+   "source_toward": null,
+   "label_side": "right"
+  },
+  {
+   "drawn_name": "I0",
+   "netlist_name": "I0",
+   "netlist_kind": "subckt",
+   "glyph": "nand_gate",
+   "absorbed_into": null,
+   "center": [
+    311.0,
+    129.0
+   ],
+   "bbox": [
+    268,
+    105,
+    357,
+    153
+   ],
+   "gate_side": null,
+   "source_toward": null,
+   "label_side": "top",
+   "output_side": "right",
+   "drawn_cell_name": "NAND"
+  },
+  {
+   "drawn_name": "M4",
+   "netlist_name": "M4",
+   "netlist_kind": "pmos",
+   "glyph": "mos_transistor",
+   "absorbed_into": null,
+   "center": [
+    390.3,
+    129.2
+   ],
+   "bbox": [
+    379,
+    111,
+    405,
+    148
+   ],
+   "gate_side": "left",
+   "source_toward": "up",
+   "label_side": "right"
+  },
+  {
+   "drawn_name": "C0",
+   "netlist_name": "C0",
+   "netlist_kind": "cap",
+   "glyph": "capacitor",
+   "absorbed_into": null,
+   "center": [
+    402.5,
+    322.5
+   ],
+   "bbox": [
+    397,
+    302,
+    408,
+    339
+   ],
+   "gate_side": null,
+   "source_toward": null,
+   "label_side": "right"
+  },
+  {
+   "drawn_name": "M9",
+   "netlist_name": "M9",
+   "netlist_kind": "nmos",
+   "glyph": "mos_transistor",
+   "absorbed_into": null,
+   "center": [
+    457.3,
+    298.8
+   ],
+   "bbox": [
+    443,
+    281,
+    469,
+    318
+   ],
+   "gate_side": "right",
+   "source_toward": "down",
+   "label_side": "left"
+  },
+  {
+   "drawn_name": "M12",
+   "netlist_name": "M12",
+   "netlist_kind": "nmos",
+   "glyph": "mos_transistor",
+   "absorbed_into": null,
+   "center": [
+    457.3,
+    346.5
+   ],
+   "bbox": [
+    443,
+    329,
+    469,
+    365
+   ],
+   "gate_side": "right",
+   "source_toward": "down",
+   "label_side": "left"
+  },
+  {
+   "drawn_name": "M13",
+   "netlist_name": "M13",
+   "netlist_kind": "nmos",
+   "glyph": "mos_transistor",
+   "absorbed_into": null,
+   "center": [
+    608.3,
+    346.5
+   ],
+   "bbox": [
+    597,
+    329,
+    623,
+    365
+   ],
+   "gate_side": "left",
+   "source_toward": "down",
+   "label_side": "right"
+  },
+  {
+   "drawn_name": "I10",
+   "netlist_name": "I10",
+   "netlist_kind": "subckt",
+   "glyph": "nor_gate",
+   "absorbed_into": null,
+   "center": [
+    532.5,
+    299.0
+   ],
+   "bbox": [
+    480,
+    276,
+    580,
+    323
+   ],
+   "gate_side": null,
+   "source_toward": null,
+   "label_side": "top",
+   "output_side": "left",
+   "drawn_cell_name": "NOR"
+  },
+  {
+   "drawn_name": "C5",
+   "netlist_name": "C5",
+   "netlist_kind": "cap",
+   "glyph": "capacitor",
+   "absorbed_into": null,
+   "center": [
+    487.5,
+    94.5
+   ],
+   "bbox": [
+    482,
+    79,
+    493,
+    116
+   ],
+   "gate_side": null,
+   "source_toward": null,
+   "label_side": "right"
+  },
+  {
+   "drawn_name": "M19",
+   "netlist_name": "M19",
+   "netlist_kind": "pmos",
+   "glyph": "mos_transistor",
+   "absorbed_into": null,
+   "center": [
+    542.3,
+    71.0
+   ],
+   "bbox": [
+    528,
+    52,
+    554,
+    90
+   ],
+   "gate_side": "right",
+   "source_toward": "up",
+   "label_side": "left"
+  },
+  {
+   "drawn_name": "M18",
+   "netlist_name": "M18",
+   "netlist_kind": "pmos",
+   "glyph": "mos_transistor",
+   "absorbed_into": null,
+   "center": [
+    542.3,
+    113.2
+   ],
+   "bbox": [
+    528,
+    95,
+    554,
+    132
+   ],
+   "gate_side": "right",
+   "source_toward": "up",
+   "label_side": "left"
+  },
+  {
+   "drawn_name": "M17",
+   "netlist_name": "M17",
+   "netlist_kind": "nmos",
+   "glyph": "mos_transistor",
+   "absorbed_into": null,
+   "center": [
+    542.3,
+    161.0
+   ],
+   "bbox": [
+    528,
+    142,
+    554,
+    180
+   ],
+   "gate_side": "right",
+   "source_toward": "down",
+   "label_side": "left"
+  },
+  {
+   "drawn_name": "M16",
+   "netlist_name": "M16",
+   "netlist_kind": "nmos",
+   "glyph": "mos_transistor",
+   "absorbed_into": null,
+   "center": [
+    542.3,
+    203.3
+   ],
+   "bbox": [
+    528,
+    186,
+    554,
+    222
+   ],
+   "gate_side": "right",
+   "source_toward": "down",
+   "label_side": "left"
+  },
+  {
+   "drawn_name": "C3",
+   "netlist_name": "C3",
+   "netlist_kind": "cap",
+   "glyph": "capacitor",
+   "absorbed_into": null,
+   "center": [
+    593.5,
+    94.5
+   ],
+   "bbox": [
+    588,
+    79,
+    599,
+    116
+   ],
+   "gate_side": null,
+   "source_toward": null,
+   "label_side": "right"
+  },
+  {
+   "drawn_name": "M15",
+   "netlist_name": "M15",
+   "netlist_kind": "pmos",
+   "glyph": "mos_transistor",
+   "absorbed_into": null,
+   "center": [
+    632.3,
+    102.8
+   ],
+   "bbox": [
+    618,
+    84,
+    644,
+    122
+   ],
+   "gate_side": "right",
+   "source_toward": "up",
+   "label_side": "left"
+  },
+  {
+   "drawn_name": "M14",
+   "netlist_name": "M14",
+   "netlist_kind": "nmos",
+   "glyph": "mos_transistor",
+   "absorbed_into": null,
+   "center": [
+    632.3,
+    166.4
+   ],
+   "bbox": [
+    618,
+    148,
+    644,
+    185
+   ],
+   "gate_side": "right",
+   "source_toward": "down",
+   "label_side": "left"
+  },
+  {
+   "drawn_name": "I11",
+   "netlist_name": "I11",
+   "netlist_kind": "subckt",
+   "glyph": "inverter",
+   "absorbed_into": null,
+   "center": [
+    690.5,
+    304.5
+   ],
+   "bbox": [
+    639,
+    281,
+    740,
+    328
+   ],
+   "gate_side": null,
+   "source_toward": null,
+   "label_side": "top",
+   "output_side": "left",
+   "drawn_cell_name": "INV1x"
+  }
+ ],
+ "abstract_symbols": [],
+ "external_elements": [],
+ "ports": [
+  {
+   "net": "PU",
+   "side": "left",
+   "anchor": [
+    35.3,
+    288.7
+   ],
+   "drawn_as": "pin_stub",
+   "stub_points": "left",
+   "glyph": "cadence_input_pin",
+   "note": "Cadence input-pin glyph at the free (left) end of the y~288 wire stub from the junction (74,288); text 'PU' at (20,288) left of the glyph. Encoded as pin_stub (glyph at the stub end) so the DF port-side term keeps it."
+  },
+  {
+   "net": "PU",
+   "side": "interior",
+   "anchor": [
+    263.0,
+    240.0
+   ],
+   "drawn_as": "text_label",
+   "note": "Second, label-only occurrence: vertical red 'PU' text on the x~269.5 wire that joins the M5 and M8 gates; this island has no wire to the PU pin."
+  },
+  {
+   "net": "PD",
+   "side": "right",
+   "anchor": [
+    791.8,
+    230.4
+   ],
+   "drawn_as": "pin_stub",
+   "stub_points": "right",
+   "glyph": "cadence_input_pin",
+   "note": "Cadence input-pin glyph (pointing left, into the circuit) at the free right end of the y~229.5 stub from the junction (758,229); text 'PD' at (806,230) right of the glyph."
+  },
+  {
+   "net": "VCTL",
+   "side": "interior",
+   "anchor": [
+    428.2,
+    209.2
+   ],
+   "drawn_as": "pin_stub",
+   "stub_points": "right",
+   "glyph": "cadence_output_pin",
+   "note": "Cadence output-pin glyph (pointing right) at the end of a short stub y~208.5 (x 399..423) from the x~402 VCTL column; text 'VCTL' at (444,208). Lies in the middle of the drawing, between the M4 (above) and M9/C0 (below) ends of the net."
+  },
+  {
+   "net": "VDD",
+   "side": "top",
+   "anchor": [
+    310.1,
+    23.1
+   ],
+   "drawn_as": "pin_glyph",
+   "note": "Cadence inout-pin glyph at the top, text 'VDD' (295,22) left of it; stub x~312 (y 29..46) down into the top VDD rail. Supply pin: kept out of the port-side term like the supply entries of the other annotations (rail recorded in 'rails')."
+  },
+  {
+   "net": "GND",
+   "side": "bottom",
+   "anchor": [
+    405.6,
+    410.5
+   ],
+   "drawn_as": "pin_glyph",
+   "note": "Cadence inout-pin glyph at the bottom, text 'GND' (390,410) left of it; stub y~410.5 (x 414..430) and x~430 (y 386..411) up into the bottom GND bus."
+  }
+ ],
+ "rails": [
+  {
+   "net": "VDD",
+   "drawn_as": "rail_line",
+   "positions": [
+    [
+     227,
+     44
+    ],
+    [
+     620,
+     44
+    ]
+   ],
+   "summary": "top",
+   "note": "One horizontal rail y~44, x 227..620, fed from the VDD pin at (310,23). Taps: M2 source+bulk (x 228/222), M3 source (402) and M3/M4 bulks (x~407.5), C5 top plate (487.5), M19 source (530) and M19/M18 bulks (x~524.5), C3 top plate (593.5), M15 source and bulk (x 620/615)."
+  },
+  {
+   "net": "VDD",
+   "drawn_as": "text_label",
+   "positions": [
+    [
+     286.5,
+     103
+    ],
+    [
+     301,
+     209
+    ],
+    [
+     237,
+     255
+    ],
+    [
+     101,
+     256.5
+    ],
+    [
+     557.5,
+     272.5
+    ],
+    [
+     711,
+     272.5
+    ]
+   ],
+   "summary": "distributed",
+   "note": "Six red 'VDD' net labels not wired to the rail: NAND I0 VDD pin, M5 source (+ M5/M6 bulk line x~312), M1 bulk stub, INV I1 VDD pin, NOR I10 VDD pin, INV I11 VDD pin."
+  },
+  {
+   "net": "GND",
+   "drawn_as": "rail_line",
+   "positions": [
+    [
+     227,
+     388.5
+    ],
+    [
+     620,
+     388.5
+    ]
+   ],
+   "summary": "bottom",
+   "note": "One horizontal bus y~388.5, x 227..620, fed from the GND pin at (405.6,410.5) via x~430. Taps: M0 source+bulk (x 228/232.5), C1 bottom plate (254), M8 source (307) and M7/M8 bulks (312), C4 bottom (339), C0 bottom (402), M12 source and M9/M12 bulks (445/440), M13 source+bulk (620/625.5)."
+  },
+  {
+   "net": "GND",
+   "drawn_as": "text_label",
+   "positions": [
+    [
+     286,
+     157
+    ],
+    [
+     522,
+     230
+    ],
+    [
+     614.5,
+     161.5
+    ],
+    [
+     101,
+     316
+    ],
+    [
+     557,
+     325
+    ],
+    [
+     711,
+     336
+    ]
+   ],
+   "summary": "distributed",
+   "note": "Six red 'GND' net labels not wired to the bus: NAND I0 GND pin, M16 source (+ M17/M16 bulk line x~524.5), M14 bulk stub, INV I1 GND pin, NOR I10 GND pin, INV I11 GND pin."
+  }
+ ],
+ "net_presentation": [
+  {
+   "net": "PU",
+   "style": "split_wire_and_labels",
+   "note": "Main piece: PU pin (35,289) -> wire y~288 -> junction (74,288) labelled 'PU' (77,284) -> INV I1 input (84,288); vertical x~74 (y 134..288) -> horizontal y~134 (x 74..266, crossing x~228 and x~248.5 without dots) -> NAND I0 VIN2 (270.5,134.5). Second piece, joined only by name: vertical x~269.5 (y 230..362) with gate stubs to M5 (y~230.5) and M8 (y~362.5), labelled 'PU' (263,240); it crosses the VSTEPU wire y~288 without a dot."
+  },
+  {
+   "net": "PDB",
+   "style": "split_wire_and_labels",
+   "note": "Main piece: INV I11 output (641.5,304.5) -> wire y~303.5 (x 581..637, crossing the net036 vertical x~620 without a dot) -> NOR I10 VIN2 (577.5,304.5), labelled 'PDB' (599,297). Second piece, joined only by name: vertical x~567.5 (y 70..204) joining the M19 gate (y~71) and the M16 gate (y~204), labelled 'PDB' (573,81.5)."
+  },
+  {
+   "net": "VDD",
+   "style": "split_wire_and_labels",
+   "note": "Top rail line y~44 (x 227..620) from the VDD pin, plus six separate 'VDD' text labels (NAND, NOR and both inverter supply pins, M5 source + M5/M6 bulks, M1 bulk)."
+  },
+  {
+   "net": "GND",
+   "style": "split_wire_and_labels",
+   "note": "Bottom bus y~388.5 (x 227..620) from the GND pin, plus six separate 'GND' text labels (NAND, NOR and both inverter ground pins, M16 source + M17/M16 bulks, M14 bulk)."
+  },
+  {
+   "net": "PD",
+   "style": "wire_and_label",
+   "note": "One wire: PD pin (792,230) -> y~229.5 (x 755..784) -> vertical x~758 (y 139..304) labelled 'PD' (752,220); down to y~303.5 (x 740..758) -> INV I11 input (737,304.5); up to y~139.5 (x 649..758) -> vertical x~652 (y 102..166) -> M15 gate (641.5,103) and M14 gate (641.4,166.8)."
+  },
+  {
+   "net": "VCTL",
+   "style": "wire_and_label",
+   "note": "One wire: vertical x~402 (y 148..301) from the M4 drain (403,145) down to the C0 top plate (403,304.5), labelled 'VCTL' (396,240); stub y~208.5 to the VCTL pin (428,209); branch y~261.5 (x 399..446) -> x~445.5 (y 261..279) -> M9 drain (445.5,283.5)."
+  },
+  {
+   "net": "PUB",
+   "style": "wire_and_label",
+   "note": "INV I1 output (180,288) -> y~288 (x 183..203) labelled 'PUB' (193,284) -> vertical x~200.5 (y 262..315) -> M1 gate (206.6,262) and M0 gate (206.8,315)."
+  },
+  {
+   "net": "VSTEPU",
+   "style": "wire_and_label",
+   "note": "M1/M0 drain junction (228,288) -> y~288 (x 228..282) labelled 'VSTEPU' (259,284); drop x~254 to the C1 top plate (254.5,315.5); vertical x~280 (y 272..320) -> M6 gate (286.5,272.5) and M7 gate (286.5,320.5)."
+  },
+  {
+   "net": "VPULSEU",
+   "style": "wire_and_label",
+   "note": "NAND I0 output (355,129) -> y~129 (x 358..378) labelled 'VPULSEU' (365,123) -> M4 gate (381.7,129.3)."
+  },
+  {
+   "net": "VSTEPD",
+   "style": "wire_and_label",
+   "note": "Horizontal y~129 (x 554..622) labelled 'VSTEPD' (587.5,125): left end on the vertical x~556.5 (y 113..161) joining the M18 gate (551.5,113.5) and M17 gate (551.5,161.5); tap x~593.5 up to the C3 bottom plate (593.5,113.5); right end on the vertical x~620 (y 121..147) joining the M15 drain (620.5,119) and M14 drain (620.5,151)."
+  },
+  {
+   "net": "VPULSED",
+   "style": "wire_and_label",
+   "note": "NOR I10 output (482.5,299.5) -> y~298.5 (x 470..479) labelled 'VPULSED' (476,294) -> M9 gate (466.5,299.5)."
+  },
+  {
+   "net": "net8",
+   "style": "wire",
+   "note": "Unlabelled. M2 drain (228.5,92) -> vertical x~227.5 (y 95..242) -> M1 source (228,246); diode strap y~97 (x 224..254) -> x~253.5 (y 73..97) -> gate line y~76 (x 252..378) to the M2 gate (249.5,76.5) and the M3 gate (381.5,76.5)."
+  },
+  {
+   "net": "net27",
+   "style": "wire",
+   "note": "Unlabelled short vertical x~402 (y 95..110): M3 drain (403,92) to M4 source (403,113.5)."
+  },
+  {
+   "net": "net058",
+   "style": "wire",
+   "note": "Unlabelled. M6/M7 drain junction (307,293) -> y~293 (x 304..341) -> vertical x~338.5 (y 187..311) down to the C4 top plate (339.5,315.5) and up to y~187 (x 248..339) -> x~248.5 (y 123..187) -> y~123.5 (x 248..266) -> NAND I0 VIN1 (270.5,124)."
+  },
+  {
+   "net": "net21",
+   "style": "wire",
+   "note": "Unlabelled short vertical x~307.5: M5 drain (307.5,246.5) to M6 source (307.5,257)."
+  },
+  {
+   "net": "net22",
+   "style": "wire",
+   "note": "Unlabelled short vertical x~307.5: M7 source (307.5,336.5) to M8 drain (307.5,347)."
+  },
+  {
+   "net": "net026",
+   "style": "wire",
+   "note": "Unlabelled short vertical x~445.5: M9 source (445.5,315.5) to M12 drain (445.5,331.5)."
+  },
+  {
+   "net": "net036",
+   "style": "wire",
+   "note": "Unlabelled. M14 source (620.5,182.5) -> vertical x~620 (y 186..327) -> junction (620,325) -> M13 drain (620.2,331.4); y~324.5 (x 593..622) -> x~593.5 (y 324..348) -> gate line y~346 (x 470..595) to the M13 gate (599.2,347) and the M12 gate (466.5,347)."
+  },
+  {
+   "net": "net027",
+   "style": "wire",
+   "note": "Unlabelled. M18/M17 drain junction (530,134) -> y~134 (x 485..532) -> vertical x~487.5 (y 116..251) up to the C5 bottom plate (487.5,113.5) and down to y~250.5 (x 487..594) -> x~593.5 (y 250..298) -> y~293.5 (x 581..594) -> NOR I10 VIN1 (577.5,294)."
+  },
+  {
+   "net": "net043",
+   "style": "wire",
+   "note": "Unlabelled short vertical x~530: M19 drain (530,87) to M18 source (530.5,98)."
+  },
+  {
+   "net": "net044",
+   "style": "wire",
+   "note": "Unlabelled short vertical x~530: M17 source (530.2,177.4) to M16 drain (530.2,188.4)."
+  }
+ ],
+ "symmetry": [
+  {
+   "axis": "vertical",
+   "coord": 314.75,
+   "pairs": [
+    [
+     "M2",
+     "M3"
+    ]
+   ],
+   "self_symmetric": [],
+   "note": "Top PMOS mirror: M2 (diode, gate right, S/D column x~228) and M3 (gate left, S/D column x~402.5) face each other across the shared gate line y~76 at the same height (y 76.3). Pair midpoint 314.75 (S/D columns 315.25). The VDD pin stub (x~312) and the NAND I0 body centre (x~311) lie within 4 px of this axis but are not mirror-symmetric glyphs."
+  },
+  {
+   "axis": "vertical",
+   "coord": 532.75,
+   "pairs": [
+    [
+     "M12",
+     "M13"
+    ]
+   ],
+   "self_symmetric": [],
+   "note": "Bottom NMOS mirror: M12 (gate right, S/D column x~445.5) and M13 (diode, gate left, S/D column x~620) face each other across the shared gate line y~346 at the same height (y 346.5). Pair midpoint 532.75. The NOR I10 body centre (x~532.5) lies on this axis but is not a mirror-symmetric glyph."
+  }
+ ],
+ "rows": [
+  [
+   "M2",
+   "M3",
+   "M19"
+  ],
+  [
+   "C5",
+   "C3",
+   "M15"
+  ],
+  [
+   "M18"
+  ],
+  [
+   "I0",
+   "M4"
+  ],
+  [
+   "M17",
+   "M14"
+  ],
+  [
+   "M16"
+  ],
+  [
+   "M5"
+  ],
+  [
+   "M1"
+  ],
+  [
+   "M6"
+  ],
+  [
+   "I1"
+  ],
+  [
+   "M9",
+   "I10",
+   "I11"
+  ],
+  [
+   "M0",
+   "M7",
+   "C0"
+  ],
+  [
+   "C1",
+   "C4"
+  ],
+  [
+   "M12",
+   "M13"
+  ],
+  [
+   "M8"
+  ]
+ ],
+ "columns": [
+  [
+   "I1"
+  ],
+  [
+   "M1",
+   "M0"
+  ],
+  [
+   "M2"
+  ],
+  [
+   "C1"
+  ],
+  [
+   "M5",
+   "M6",
+   "M7",
+   "M8"
+  ],
+  [
+   "I0"
+  ],
+  [
+   "C4"
+  ],
+  [
+   "M3",
+   "M4"
+  ],
+  [
+   "C0"
+  ],
+  [
+   "M9",
+   "M12"
+  ],
+  [
+   "C5"
+  ],
+  [
+   "I10"
+  ],
+  [
+   "M19",
+   "M18",
+   "M17",
+   "M16"
+  ],
+  [
+   "C3"
+  ],
+  [
+   "M13"
+  ],
+  [
+   "M15",
+   "M14"
+  ],
+  [
+   "I11"
+  ]
+ ],
+ "groups": [
+  {
+   "name": "pu_input_inverter",
+   "function": "INV1x cell I1: PU -> PUB, at the left edge next to the PU pin",
+   "devices": [
+    "I1"
+   ],
+   "drawn_box": false
+  },
+  {
+   "name": "pu_step_inverter",
+   "function": "PUB-driven inverter M1 (PMOS, source on the M2 diode node net8) / M0 (NMOS) making VSTEPU, with its load capacitor C1 to GND",
+   "devices": [
+    "M1",
+    "M0",
+    "C1"
+   ],
+   "drawn_box": false
+  },
+  {
+   "name": "up_current_mirror",
+   "function": "PMOS mirror on the VDD rail: M2 diode (net8) carries the M1 charging current, M3 copies it into net27, the source of the output switch M4",
+   "devices": [
+    "M2",
+    "M3"
+   ],
+   "drawn_box": false
+  },
+  {
+   "name": "pu_gated_delay",
+   "function": "4-high stack M5/M6 (PMOS) over M7/M8 (NMOS): VSTEPU-driven inverter gated by PU (outer devices), output net058 with delay capacitor C4 to GND",
+   "devices": [
+    "M5",
+    "M6",
+    "M7",
+    "M8",
+    "C4"
+   ],
+   "drawn_box": false
+  },
+  {
+   "name": "up_pulse_nand",
+   "function": "NAND cell I0: NAND(net058, PU) -> VPULSEU, the gate of M4",
+   "devices": [
+    "I0"
+   ],
+   "drawn_box": false
+  },
+  {
+   "name": "output_switches",
+   "function": "charge-pump output column: M4 (pch_hvt, gate VPULSEU) sources net27 into VCTL; M9 (nch_hvt, gate VPULSED) sinks VCTL into net026",
+   "devices": [
+    "M4",
+    "M9"
+   ],
+   "drawn_box": false
+  },
+  {
+   "name": "output_capacitor",
+   "function": "C0 from VCTL to GND, on the VCTL column under M4",
+   "devices": [
+    "C0"
+   ],
+   "drawn_box": false
+  },
+  {
+   "name": "pd_input_inverter",
+   "function": "INV1x cell I11: PD -> PDB, at the right, pointing left",
+   "devices": [
+    "I11"
+   ],
+   "drawn_box": false
+  },
+  {
+   "name": "pd_step_inverter",
+   "function": "PD-driven inverter M15 (PMOS) / M14 (NMOS, source on the M13 diode node net036) making VSTEPD, with its load capacitor C3 to VDD",
+   "devices": [
+    "M15",
+    "M14",
+    "C3"
+   ],
+   "drawn_box": false
+  },
+  {
+   "name": "down_current_mirror",
+   "function": "NMOS mirror on the GND side: M13 diode (net036) carries the M14 discharge current, M12 copies it into net026, the source of the output switch M9",
+   "devices": [
+    "M13",
+    "M12"
+   ],
+   "drawn_box": false
+  },
+  {
+   "name": "pd_gated_delay",
+   "function": "4-high stack M19/M18 (PMOS) over M17/M16 (NMOS): VSTEPD-driven inverter gated by PDB (outer devices), output net027 with delay capacitor C5 to VDD",
+   "devices": [
+    "M19",
+    "M18",
+    "M17",
+    "M16",
+    "C5"
+   ],
+   "drawn_box": false
+  },
+  {
+   "name": "down_pulse_nor",
+   "function": "NOR cell I10: NOR(net027, PDB) -> VPULSED, the gate of M9",
+   "devices": [
+    "I10"
+   ],
+   "drawn_box": false
+  }
+ ],
+ "signal_flow": {
+  "inputs_side": "PU at the left edge (pin glyph (35,289), wire y~288 into INV I1); PD at the right edge (pin glyph (792,230), dropping on x~758 to INV I11 at y~304, which points left)",
+  "outputs_side": "interior centre: VCTL output pin (428,209) on a short stub off the x~402 column that joins M4 (above), C0 (below) and, via y~261.5, M9",
+  "direction": "two halves converging on the centre: the PU path runs left-to-right (I1 -> M1/M0 -> M5..M8 stack, then net058 climbs to the NAND I0 at the top -> M4), the PD path runs right-to-left (I11 -> PDB to the NOR I10; PD also climbs to M15/M14 -> M19..M16 stack, then net027 descends to the NOR I10 -> M9); both meet at the VCTL column x~402..446",
+  "notes": "VDD is a rail line along the top (y~44) and GND a bus along the bottom (y~388.5), each fed by an inout pin (VDD at top centre-left x~310, GND at bottom centre x~406); cell supplies and a few bulks/sources use VDD/GND text labels instead. Up-current half on the left: input inverter I1 on the PU line, step inverter M1/M0 (gate left, x~215) with C1, gated-inverter stack M5..M8 (gate left, x~295) flanked by C1 (x~254.5) and C4 (x~339), the PMOS mirror M2/M3 on the top rail with the NAND I0 between them, and M4 under M3 at x~390. Down-current half on the right: stack M19..M16 (gate right, x~542) flanked by C5 (x~487.5) and C3 (x~593.5) under the top rail, step inverter M15/M14 (gate right, x~632), input inverter I11 at x~690, the NOR I10 at mid height between the M9 column and the PD-side stack, and the NMOS mirror M12/M13 above the GND bus with the NOR centred over it. The two output switches sit on the centre columns: M4 (PMOS, x~390, high) and M9 (NMOS, x~457, low). PU and PDB each have one label-only island (PU at the M5/M8 gates, PDB at the M19/M16 gates). The PU and PD halves are drawn analogously (input inverter at the outer edge, stack flanked by two caps, mirror at the rail, logic gate next to the output switch) but at different heights, so no global mirror axis exists."
+ },
+ "topology_differences": [
+  "No connectivity difference: all 27 devices of our input (18 MOS, 5 capacitors, 4 kept cell instances) are drawn, each with the same instance name as in our netlist (M0..M19 without M10/M11, C0/C1/C3/C4/C5, I0, I1, I10, I11), and every drawn gate/drain/source/bulk and cell-pin connection matches the netlist. Labelled nets carry the netlist names (PU, PD, VCTL, VDD, GND, PUB, PDB, VSTEPU, VSTEPD, VPULSEU, VPULSED); net8, net27, net058, net21, net22, net026, net036, net027, net043, net044 are unlabelled wires.",
+  "The four standard-cell instances are drawn as gate symbols with their cell names: I1 and I11 as 'INV1x' inverters, I0 as 'NAND', I10 as 'NOR'; their transistors (the INV1x/NAND/NOR subcircuits of our input) are not drawn, consistent with our input keeping these cells (n2s:keep). The cell supply pins are connected by 'VDD'/'GND' text labels, not wires.",
+  "PU and PDB are each drawn as two pieces joined only by a name label (PU: the M5/M8 gate wire labelled 'PU'; PDB: the M19/M16 gate wire labelled 'PDB'). VDD and GND are each one rail line plus six text labels.",
+  "MOS bulks are drawn (4-terminal symbols) and agree with the netlist: PMOS bulks on VDD (M2, M15 tied to their sources; M3/M4 and M19/M18 by wires to the top rail; M5/M6 on the 'VDD'-labelled M5 source; M1 by a 'VDD' label stub), NMOS bulks on GND (M0, M13 tied to their sources; M7/M8 and M9/M12 by wires to the bottom bus; M17/M16 on the 'GND'-labelled M16 source; M14 by a 'GND' label stub).",
+  "No device sizes or models are shown in the drawing (the netlist has l/w for every device, pch_hvt for M4 and nch_hvt for M9); the symbols of M4/M9 look like the other MOS symbols.",
+  "The drawing's pins are exactly our wrapper ports: PU and PD as input pins, VCTL as an output pin, VDD and GND as inout pins (our input wraps the pin-less top-level Spectre cell with these five pins)."
+ ],
+ "confidence_notes": [
+  "Frame image is low resolution (831x420); coordinates were measured at 1-px resolution by classifying pixels (pink symbol strokes, cyan pin squares and names, red wires/labels, blue instance names) and from grid crops (session-scratch/cpp_z*.png). MOS centre = midpoint between the channel line and the gate plate (e.g. M2 channel x=238, plate x~240.5), y = middle of the channel (= gate pin y within 1 px). Capacitor centre = gap between its two plates. Gate-symbol centre = centre of the body glyph including the output bubble (I1 x 105..158, I0 x 291..332, I10 x 503..562, I11 x 664..717). bboxes include the pin squares (MOS: gate pin to S/D column, top to bottom pin; gates: input to output pin, VDD to GND pin). Estimated error <= 1.5 px.",
+  "MAP by connectivity, all names identical to ours. M2: diode PMOS (drain-gate strap x~253.5), source on the top rail, drain on net8 -> M1 source. M3: gate on the M2 gate line (net8), source on the rail, drain -> M4 source (net27). M4: gate from the NAND output (VPULSEU), drain on the VCTL column. M1: gate PUB, source net8 (from M2), drain VSTEPU, bulk 'VDD' label. M0: gate PUB, drain VSTEPU, source/bulk to the GND bus. M5: gate on the 'PU' label island, source 'VDD' label, drain net21 -> M6 source. M6: gate VSTEPU (x~280), drain net058. M7: gate VSTEPU, drain net058, source net22 -> M8 drain. M8: gate on the 'PU' island, source to the GND bus.",
+  "MAP (cont.). M9: gate VPULSED (NOR output), drain VCTL (y~261.5 branch), source net026 -> M12 drain. M12: gate on the net036 gate line y~346, source on the GND bus. M13: diode NMOS (drain strap y~324.5 -> x~593.5 -> gate line), drain on the x~620 vertical from the M14 source. M19: gate on the 'PDB' label island (x~567.5), source on the top rail, drain net043 -> M18 source. M18: gate VSTEPD (x~556.5), drain net027. M17: gate VSTEPD, drain net027, source net044 -> M16 drain. M16: gate on the 'PDB' island, source 'GND' label. M15: gate PD (x~652), source on the top rail, drain VSTEPD. M14: gate PD, drain VSTEPD, source net036 (x~620 down to M13), bulk 'GND' label stub.",
+  "MAP (cont.). C1: top plate on VSTEPU (drop x~254), bottom plate on the GND bus. C4: top plate on net058 (x~338.5), bottom on the GND bus. C0: top plate on the VCTL column x~402, bottom on the GND bus. C5: top plate on the top rail, bottom on net027 (x~487.5). C3: top plate on the top rail, bottom on VSTEPD (x~593.5). I1: input on the PU wire, output PUB. I11: input PD (x~758), output PDB. I0 (NAND): VIN1 net058 (y~123.5), VIN2 PU (y~134), output VPULSEU. I10 (NOR): VIN1 net027 (y~293.5), VIN2 PDB (y~303.5), output VPULSED.",
+  "Drawn names were read from small cyan text (M3, M13, M18, M19 look like 'N3', 'N13', 'N18', 'N19' at this resolution) and the 'C3' and 'M15' texts overlap at (601..617, 77..86); every name is confirmed by connectivity, so the mapping is unambiguous (the PU and PD halves are not interchangeable: PMOS/NMOS roles and labels differ).",
+  "Port encoding: PU, PD and VCTL are Cadence pin glyphs at the free end of a wire stub; they are recorded as drawn_as 'pin_stub' with the glyph centre as anchor (extra key glyph=cadence_*_pin) so the DF port-side term keeps them (the scorer reads only pin_stub). VDD and GND are the same kind of glyph but are supply pins; they are recorded as 'pin_glyph' so they stay out of the port-side term, as supplies are in the other annotations; their rails are in 'rails'.",
+  "Rows/columns use ~9 px (about a quarter of a MOS symbol height/width) as the tolerance on the centres. Borderline cases: M18 (y 113.2) vs the C5/C3/M15 row (94.5..102.8); I1 (y 288) vs the M9/I10/I11 row (298.8..304.5); C0 (x 402.5) vs the M3/M4 column (390.3; C0 hangs on the same x~402 wire as their S/D column); I10 (x 532.5) vs the M19..M16 column (542.3). Each was kept separate.",
+  "Symmetry: only the two current mirrors are drawn as mirror images on a common row (M2/M3, M12/M13). Caps C1/C4 (around the M5..M8 stack, midpoint x 296.8) and C5/C3 (around the M19..M16 stack, midpoint 540.5) flank their stacks at equal heights, but they are unmatched capacitors with symmetric glyphs and are not listed as mirror pairs; I1 and I11 point toward each other but sit 16 px apart in y. Not listed (complementary, mixed-kind, as in the other annotations): each inverter/stack column is drawn as a top/bottom complementary mirror with PMOS sources toward the top and NMOS sources toward the bottom: M1/M0 about y~288 (the VSTEPU wire), M5..M8 about y~296 (M5/M8 230/362, M6/M7 272/320), M19..M16 about y~137 (71/203.3, 113.2/161), M15/M14 about y~134.6."
+ ],
+ "provenance": "round 5 review 2: single annotator (Claude subagent) on the official ALIGN-public drawing data/align_pairs/cdb_pm_charge_pump/Schematic.PNG; device names and kinds from session-scratch/dev/cdb_pm_charge_pump.json; no second annotator or adjudication; adversarial check (second Claude subagent): connectivity, centres (pixel scan of gate plate/channel and capacitor plates), ports, rails and net routes re-traced, no mapping or coordinate error found"
+}

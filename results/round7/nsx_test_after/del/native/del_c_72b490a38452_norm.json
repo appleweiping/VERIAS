@@ -1,0 +1,191 @@
+[
+  {
+   "name": [
+      "extracted",
+      "extracted"
+   ],
+   "devices": [
+       [
+         ["r", 3],
+         ["sg13_hv_pmos", 13],
+         ["sg13_hv_nmos", 7],
+         ["pnpmpa", 3],
+         ["(no matching element)", 0 ]
+       ], [
+         ["(no matching element)", 0 ],
+         ["sg13_hv_pmos", 13 ],
+         ["sg13_hv_nmos", 7 ],
+         ["pnpMPA", 3 ],
+         ["rhigh", 3 ]
+       ]
+   ],
+   "nets": [
+    13,
+    13
+   ],
+   "badnets": [
+      [
+        [
+          [
+            "avss",
+            [
+              [ "sg13_hv_nmos", "bulk", 7 ],
+              [ "r", "end_a|end_b", 2 ],
+              [ "sg13_hv_nmos", "gate", 3 ],
+              [ "sg13_hv_nmos", "drain|source", 5 ],
+              [ "pnpmpa", "collector", 3 ],
+              [ "pnpmpa", "base", 3 ],
+              [ "pnpmpa", "emitter", 1 ]
+            ]
+          ]
+        ], [
+          [
+            "AVSS",
+            [
+              [ "sg13_hv_nmos", "bulk", 7 ],
+              [ "sg13_hv_nmos", "drain|source", 5 ],
+              [ "pnpMPA", "collector", 3 ],
+              [ "pnpMPA", "base", 3 ],
+              [ "sg13_hv_nmos", "gate", 3 ],
+              [ "pnpMPA", "emitter", 1 ],
+              [ "rhigh", "end_a|end_b", 2 ]
+            ]
+          ]
+        ]
+      ],
+      [
+        [
+          [
+            "vref",
+            [
+              [ "sg13_hv_pmos", "gate", 4 ],
+              [ "sg13_hv_pmos", "drain|source", 2 ],
+              [ "r", "end_a|end_b", 1 ],
+              [ "sg13_hv_nmos", "gate", 1 ]
+            ]
+          ]
+        ], [
+          [
+            "VREF",
+            [
+              [ "sg13_hv_pmos", "drain|source", 2 ],
+              [ "sg13_hv_pmos", "gate", 4 ],
+              [ "rhigh", "end_a|end_b", 1 ],
+              [ "sg13_hv_nmos", "gate", 1 ]
+            ]
+          ]
+        ]
+      ],
+      [
+        [
+          [
+            "vbe2",
+            [
+              [ "r", "end_a|end_b", 1 ],
+              [ "pnpmpa", "emitter", 1 ],
+              [ "sg13_hv_nmos", "drain|source", 1 ]
+            ]
+          ]
+        ], [
+          [
+            "Vbe2",
+            [
+              [ "sg13_hv_nmos", "drain|source", 1 ],
+              [ "rhigh", "end_a|end_b", 1 ],
+              [ "pnpMPA", "emitter", 1 ]
+            ]
+          ]
+        ]
+      ],
+      [
+        [
+          [
+            "vbe1",
+            [
+              [ "r", "end_a|end_b", 1 ],
+              [ "pnpmpa", "emitter", 1 ]
+            ]
+          ],
+          [
+            "vbe2mr",
+            [
+              [ "r", "end_a|end_b", 1 ],
+              [ "sg13_hv_nmos", "drain|source", 1 ]
+            ]
+          ]
+        ], [
+          [
+            "net6",
+            [
+              [ "rhigh", "end_a|end_b", 1 ],
+              [ "pnpMPA", "emitter", 1 ]
+            ]
+          ],
+          [
+            "net31",
+            [
+              [ "sg13_hv_nmos", "drain|source", 1 ],
+              [ "rhigh", "end_a|end_b", 1 ]
+            ]
+          ]
+        ]
+      ]
+   ],
+   "badelements": [
+      [
+        [
+          [
+            "r:xbgrres/R3",
+            [
+              [ "end_a", 2 ]
+            ]
+          ],
+          [
+            "r:xbgrres/R30",
+            [
+              [ "end_a", 24 ]
+            ]
+          ],
+          [
+            "r:xbgrres/R10",
+            [
+              [ "end_a", 8 ]
+            ]
+          ]
+        ], [
+          [
+            "rhigh:.xbgrres.R3",
+            [
+              [ "end_a", 2 ]
+            ]
+          ],
+          [
+            "rhigh:.xbgrres.R15",
+            [
+              [ "end_a", 8 ]
+            ]
+          ],
+          [
+            "rhigh:.xbgrres.R30",
+            [
+              [ "end_a", 24 ]
+            ]
+          ]
+        ]
+      ]
+   ],
+   "pins": [
+      [
+        "avss",
+        "avdd",
+        "vref",
+        "iout1"
+      ], [
+        "AVSS",
+        "AVDD",
+        "VREF",
+        "IOUT1"
+      ]
+   ]
+  }
+]

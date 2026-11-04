@@ -1,0 +1,262 @@
+{
+ "id": "al_c_5a7bcf72a7f4",
+ "n": 44,
+ "tier": "L",
+ "method": "rules+r5+r7",
+ "mix": "round4-designer",
+ "arm": "rules+r5+r7",
+ "seed_block": 0,
+ "n_stages": 6,
+ "J": 36,
+ "Jp": 36,
+ "G_nr": 0,
+ "X": 36,
+ "Lw": 0,
+ "B": 156,
+ "WL": 31770.0,
+ "area": 3959000,
+ "hard": 0,
+ "K": 36,
+ "S": 102.929,
+ "verified": true,
+ "rung": 0,
+ "draw_hash": "778266fc8d855791",
+ "label_rollbacks": [],
+ "arr_source": "zsrc",
+ "arr_key": "0afa24d9605ccebf",
+ "n_blocks": 6,
+ "stage": "arr",
+ "pl_hash": "d71bfcd71bf8436d",
+ "labels": [],
+ "n_arr": 1,
+ "n_eval": 1,
+ "n_leafsets": 1,
+ "n_leafspecs": 6,
+ "det_sum": 1.593,
+ "det_max": 1.075,
+ "t_eval_sum": 963.52,
+ "n_computed_engine": 1,
+ "tie_fired": false,
+ "n_tied": 0,
+ "n_tie_set": null,
+ "dir_mirrored": false,
+ "dir_ok": true,
+ "n_refill_dup": 0,
+ "direction_normalization_report": {
+  "requested": false,
+  "applied": false,
+  "reason": "not_required"
+ },
+ "n_refill_short": 0,
+ "n_dup_eval": 0,
+ "pairs_hard_hash": "4fd8afe2e1bc",
+ "pairs_soft_hash": "4f53cda18c2b",
+ "n_soft_edits": 0,
+ "t_first_verified": 970.703,
+ "constructive_leaves": 0,
+ "body_tie_final": {
+  "applied": false,
+  "reason": "no_body_tied_device"
+ },
+ "unique_target": 24,
+ "n_unique": 1,
+ "budget_status": "time_limit",
+ "n_attempts": 1,
+ "selected_idx": 0,
+ "selected_source": "zsrc",
+ "wall": 1100.611,
+ "DCO": {
+  "X": 36,
+  "Lw_sig": 0,
+  "pair_miss": 1,
+  "axis_excess": 0,
+  "side_miss": 0,
+  "rel_miss": 0,
+  "label_wired": 0,
+  "B": 156,
+  "aspect": 7.678082191780822,
+  "flow_miss": 1,
+  "aspect_raw": 10.178,
+  "DCO": 54.4781,
+  "details": {
+   "signal_labels": [],
+   "wired_label_nets": [],
+   "unmirrored_pairs": [
+    [
+     "x16/x3/m2_____",
+     "x16/x4/m2_____"
+    ]
+   ],
+   "split_axes": [],
+   "side_violations": [],
+   "relation_violations": [],
+   "reference_violations": [],
+   "flow_violations": [
+    [
+     "x16/x3/M2_____",
+     "x16/x3/M1_____"
+    ]
+   ]
+  }
+ },
+ "intent_source": "rules",
+ "compile_report": {
+  "n_blocks": 6,
+  "unclaimed_stages": [],
+  "dropped_relations": [],
+  "arrangements": [
+   "intent_flat"
+  ],
+  "pair_adds": [],
+  "labels": [],
+  "direction_source": "zsrc"
+ },
+ "n_intent_unique": 0,
+ "block_report": [],
+ "cid": "al_c_5a7bcf72a7f4",
+ "seed": 0,
+ "wall_job": 1115.37,
+ "intent": {
+  "aspect_glyph": true,
+  "axis_groups": [
+   [
+    "S3"
+   ]
+  ],
+  "axis_per_pair": true,
+  "bias_nets": [],
+  "ends_free": false,
+  "flow_rtl": [],
+  "function": "",
+  "ground": [
+   "VSS"
+  ],
+  "groups": [
+   {
+    "devices": [
+     "x18/M1___",
+     "x18/M2___",
+     "x5/M1__",
+     "x11/M2",
+     "x11/M1",
+     "x5/M2__"
+    ],
+    "id": "S1",
+    "name": "input"
+   },
+   {
+    "devices": [
+     "x16/x1/M1____",
+     "x1/M1__",
+     "x1/M2__",
+     "x15/M2___",
+     "x8/M2__",
+     "x9/M2_",
+     "x16/x1/M2____",
+     "x8/M1__",
+     "x15/M1___",
+     "x9/M1_"
+    ],
+    "id": "S2",
+    "name": "input"
+   },
+   {
+    "devices": [
+     "x16/x4/M1_____",
+     "x16/x3/M2_____",
+     "x16/x4/M2_____",
+     "x16/x2/M2____",
+     "x16/x2/M1____",
+     "x16/x3/M1_____"
+    ],
+    "id": "S3",
+    "name": "output"
+   },
+   {
+    "devices": [
+     "x1/Mdummy1__",
+     "x11/Mdummy1",
+     "x16/x1/Mdummy1___",
+     "x16/x2/Mdummy1___",
+     "x2/Mdummy1",
+     "x5/Mdummy1__",
+     "x6/Mdummy1",
+     "x8/Mdummy1__",
+     "x9/Mdummy1_"
+    ],
+    "id": "S4",
+    "name": "aux"
+   },
+   {
+    "devices": [
+     "x2/M2",
+     "x2/M1",
+     "x6/M1",
+     "x6/M2"
+    ],
+    "id": "S5",
+    "name": "output"
+   },
+   {
+    "devices": [
+     "x1/Mdummy2__",
+     "x11/Mdummy2",
+     "x16/x1/Mdummy2___",
+     "x16/x2/Mdummy2___",
+     "x2/Mdummy2",
+     "x5/Mdummy2__",
+     "x6/Mdummy2",
+     "x8/Mdummy2__",
+     "x9/Mdummy2_"
+    ],
+    "id": "S6",
+    "name": "aux"
+   }
+  ],
+  "label_nets": [],
+  "pair_axis": "vertical",
+  "pairs": [
+   [
+    "x16/x3/M1_____",
+    "x16/x4/M1_____"
+   ],
+   [
+    "x16/x3/M2_____",
+    "x16/x4/M2_____"
+   ]
+  ],
+  "port_roles": {
+   "VDD": "supply",
+   "VSS": "ground",
+   "di_ota_en": "other",
+   "vinp": "other",
+   "voutn": "signal_out"
+  },
+  "port_sides": {
+   "voutn": "right"
+  },
+  "quads": [],
+  "references": [],
+  "relations": [],
+  "repairs": [],
+  "source": "rules",
+  "split_nets": [],
+  "stacks": [
+   [
+    "x16/x1/M2____",
+    "x16/x1/M1____"
+   ],
+   [
+    "x16/x3/M2_____",
+    "x16/x3/M1_____"
+   ],
+   [
+    "x16/x2/M2____",
+    "x16/x2/M1____"
+   ]
+  ],
+  "supply": [
+   "VDD"
+  ]
+ }
+}

@@ -1,0 +1,198 @@
+{
+  "kind": "bounded executor repair receipt; independent source approval remains with parent/reviewer",
+  "model": "gpt-6.1-sol",
+  "assurance": "same-family/provisional",
+  "scope": "Historical oracle producers/test isolation and explicit existing registry contracts; no pipeline, graph, parser, or production semantics edited in this repair scope.",
+  "files": [
+    {
+      "path": "scripts/rescore_readback.py",
+      "sha256": "4a9570475161c06959801e3bc66748e2d17e719251326a1e8d92e1a7291bea0c"
+    },
+    {
+      "path": "scripts/i1_mutate.py",
+      "sha256": "244e65d335b545591f4f1edc97ef0fbe581b67b998ee055c16324711dcd376b9"
+    },
+    {
+      "path": "scripts/mutation_verify.py",
+      "sha256": "d5eb88dbaac8acdd47e30d847cd9354750e75ccdf3ace94c2db8a37c2c25d4c2"
+    },
+    {
+      "path": "tests/round3/test_EVALA_oracles.py",
+      "sha256": "f33326c10ffb12b9551262b053626dfaf4bdd7848619e9afe4a4126a94fd4de4"
+    },
+    {
+      "path": "tests/round5/test_native_registry_context.py",
+      "sha256": "5b3a000bd049f1ec0f792dfe62f760d901919434e2dd97416566b14a203f9e46"
+    },
+    {
+      "path": "tests/round5/test_rescore_offline_isolation.py",
+      "sha256": "c33e59336f43433dcd1d0b5bfe383b23ea2de985b779032e2152b0587d3ad770"
+    },
+    {
+      "path": "tests/round5/test_mutation_html_contract.py",
+      "sha256": "442541f079e6a51d8ba6db493ff157aacb56bc965c7b4e8d28e8aca1d41e24c8"
+    },
+    {
+      "path": "tests/round5/test_mutation_parameter_contract.py",
+      "sha256": "faf67d1a10e4849d06024b2090d314f6cb28a9d790d0a5e3cbc9e66a3e83a45d"
+    }
+  ],
+  "changes": [
+    {
+      "family": "LLM client test pollution",
+      "fix": "Importing rescore no longer mutates LLM._call. Scoped offline guards restore on return/error and before generator yield. EVALA fixture uses MonkeyPatch context, explicit R3 setup and mandatory verified positive.",
+      "evidence": "final-harness-contract.xml includes cache replay, unexpected API blocking, import then mocked HTTP, yield/error restoration and fixture setup failure cleanup."
+    },
+    {
+      "family": "B3 benign HTML producer",
+      "fix": "Actual injected cells receive html=1; pre-existing html=1 styles unchanged. html=0 markup remains a literal-name negative. Verifier unchanged.",
+      "evidence": "/workspace/n2s-cloud/continuation/suite-isolation-triage/closed-controls/summary.json"
+    },
+    {
+      "family": "L6/H2/H5 parameter mutation producer",
+      "fix": "Literal edits synchronize raw/typed fields, remove stale expression caches/specialization and update effective m. L6 now changes actual exported property; original stale-field mutant remains an identical-export control. Netgen rejection criterion unchanged.",
+      "evidence": "/workspace/n2s-cloud/continuation/suite-isolation-triage/closed-controls/summary.json"
+    },
+    {
+      "family": "Historical round2 oracle dispatch",
+      "fix": "v_r2 explicitly asks for topo instead of caller-sensitive strict. N8 anonymous topology accepts; explicit R3 attr and v_r3 reject.",
+      "evidence": "/workspace/n2s-cloud/continuation/suite-isolation-triage/closed-controls/summary.json"
+    },
+    {
+      "family": "Native registry test expectation",
+      "fix": "registry=False remains unresolved; existing historical default generic lookup and explicit strict callback are tested separately. Unknown vendor master remains unresolved under strict callback. Source pin/value negatives retained; no runtime registry changes."
+    }
+  ],
+  "verification": {
+    "tests": 39,
+    "passed": 35,
+    "failed": 0,
+    "skipped": 4,
+    "xml": "/workspace/n2s-cloud/continuation/suite-isolation-triage/final-harness-contract.xml",
+    "skips": [
+      {
+        "node": "tests.round3.test_EVALA_oracles::test_drawio_resave_and_svg_export",
+        "reason": "draw.io desktop app not available here"
+      },
+      {
+        "node": "tests.round3.test_EVALA_oracles::test_textcal_runs_on_a_fixture",
+        "reason": "draw.io desktop app not available here"
+      },
+      {
+        "node": "tests.round3.test_EVALA_oracles::test_weave_verify_wrapper_on_a_converted_fixture",
+        "reason": "node / Weave verify.js not available here"
+      },
+      {
+        "node": "tests.round3.test_EVALA_oracles::test_weave_guard_53_of_54",
+        "reason": "node / Weave verify.js not available here"
+      }
+    ]
+  },
+  "current_I1_I2_verification": {
+    "tests": 94,
+    "passed": 90,
+    "failed": 0,
+    "skipped": 4,
+    "xml": "/workspace/n2s-cloud/continuation/suite-isolation-triage/full-scoped-i1-i2.xml",
+    "skips": [
+      {
+        "node": "tests.round3.test_I1_contract_r3::test_GUARD_drawio_resave_still_verifies",
+        "reason": "draw.io app not available"
+      },
+      {
+        "node": "tests.round3.test_I1_contract_r3::test_weave_adapter_true_values_and_polarity",
+        "reason": "Weave not available"
+      },
+      {
+        "node": "tests.round3.test_I1_final_contract::test_GUARD_ltspice_reference_ir_matches_weave_reader",
+        "reason": "node/Weave not available"
+      },
+      {
+        "node": "tests.round3.test_I1_param_equivalence::test_ltspice_reader_keeps_values",
+        "reason": "Weave symbol table not available on this host"
+      }
+    ]
+  },
+  "original_fullaudit_affected_nodes": [
+    {
+      "class": "tests.round3.test_EVALA_oracles",
+      "name": "test_netlist_level_operators_against_netgen",
+      "kind": "failure",
+      "message": "AssertionError: ('L6', {'id': 'ota', 'artifact': None, 'op': 'L6', 'class': 'S', ...})\nassert ('L6' in {'L1': {'id': 'ota', 'artifact': None, 'op': 'L1', 'class': 'S', ...}, 'L2': {'id': 'ota', 'artifact': None, 'op': 'L2...fact': None, 'op': 'L3', 'class': 'S', ...}, 'L4': {'id': 'ota', 'artifact': None, 'op': 'L4', 'class': 'S', ...}, ...} and True is False)"
+    },
+    {
+      "class": "tests.round3.test_EVALA_oracles",
+      "name": "test_drawing_mutants_and_round2_contract",
+      "kind": "error",
+      "message": "failed on setup with \"KeyError: 'exact_strict'\""
+    },
+    {
+      "class": "tests.round3.test_EVALA_oracles",
+      "name": "test_fidelity_bench_flags_silent_corruption",
+      "kind": "error",
+      "message": "failed on setup with \"KeyError: 'exact_strict'\""
+    },
+    {
+      "class": "tests.round3.test_llm_mode_provenance",
+      "name": "test_fresh_response_retains_provenance_but_not_reasoning_text",
+      "kind": "failure",
+      "message": "RuntimeError: offline: rescore_readback never calls an API"
+    },
+    {
+      "class": "tests.round3.test_unique_budget",
+      "name": "test_http_retry_attempts_are_complete_and_sanitized",
+      "kind": "failure",
+      "message": "RuntimeError: offline: rescore_readback never calls an API"
+    },
+    {
+      "class": "tests.round3.test_unique_budget",
+      "name": "test_permanent_http_failure_has_one_attempt",
+      "kind": "failure",
+      "message": "RuntimeError: offline: rescore_readback never calls an API"
+    },
+    {
+      "class": "tests.round5.test_native_registry_context",
+      "name": "test_captured_actual_six_mos_matches_only_with_explicit_registry",
+      "kind": "failure",
+      "message": "assert False\n +  where False = all(<generator object test_captured_actual_six_mos_matches_only_with_explicit_registry.<locals>.<genexpr> at 0x7fad1066adc0>)"
+    },
+    {
+      "class": "tests.round5.test_tree_heuristic",
+      "name": "test_both_modes_preserve_source_and_pass_saved_native_pins_attributes_ports_and_simulation[bbox-five_transistor]",
+      "kind": "failure",
+      "message": "assert False"
+    },
+    {
+      "class": "tests.round5.test_tree_heuristic",
+      "name": "test_both_modes_preserve_source_and_pass_saved_native_pins_attributes_ports_and_simulation[tree_l1-five_transistor]",
+      "kind": "failure",
+      "message": "assert False"
+    }
+  ],
+  "preserved_failures": [
+    "fresh.xml",
+    "offline-guards.xml",
+    "html-contract.xml",
+    "l6-probe.json",
+    "l6-source.sp",
+    "l6-stale-mutant.sp",
+    "l6-actual-mutant.sp"
+  ],
+  "unresolved": [
+    {
+      "family": "tree heuristic 5T bulk attachment",
+      "status": "Source-owner coordination; no test weakening or geometry patch by this agent.",
+      "actual_saved_paths": [
+        "/workspace/n2s-cloud/continuation/suite-isolation-triage/fresh-artifacts/test_both_modes_preserve_sourc1/schematic.drawio",
+        "/workspace/n2s-cloud/continuation/suite-isolation-triage/fresh-artifacts/test_both_modes_preserve_sourc3/schematic.drawio"
+      ],
+      "cause_observed": "Actual MP4 bulk unattached; strict verifier correctly rejects; divider modes pass.",
+      "probe_limitation": "saved-evaluation.json glob also included a symlink sourccurrent row inferred as divider; that row is invalid classification and is excluded from findings."
+    }
+  ],
+  "limits": [
+    "No claim that the full historical repository suite is green. Original full audit failures are retained.",
+    "No new source/campaign search was run; only small fixture/native checks.",
+    "Current source/runtime changes by other owners require root integration gate."
+  ]
+}

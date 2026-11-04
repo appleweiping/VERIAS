@@ -1,0 +1,25 @@
+F                                                                        [100%]
+=================================== FAILURES ===================================
+_ test_port_binding_read_as_schema3[test_negative_rail_keeps_its_name_in_the_drawing] _
+
+name = 'test_negative_rail_keeps_its_name_in_the_drawing'
+schema3_reading = None
+tmp_path = PosixPath('/tmp/pytest-of-agent/pytest-223/test_port_binding_read_as_sche0')
+
+    @pytest.mark.parametrize("name", NAMES)
+    def test_port_binding_read_as_schema3(name, schema3_reading, tmp_path):
+        import n2s.graph as graph
+        if name in GRAPH_TESTS and not hasattr(graph, "topo_equivalent"):
+            pytest.skip("graph.equivalent has no name-bound modes yet (VER-G)")
+        if name == "test_negative_rail_keeps_its_name_in_the_drawing":
+            c, text = PB._drawing(PB.ONLY_VEE, "vee")
+            ev = PB._evaluate_file(c, text)
+            # This fixture's BJTs have explicit substrate pins. The available symbol has only c/b/e; the full gate
+            # must reject that unsupported output instead of claiming a faithful four-terminal schematic.
+>           assert ev["verified"] is False and "NoCorrespondence" in ev["issues"]
+E           assert (True is False)
+
+tests/round3/test_VERC_port_binding_r3.py:77: AssertionError
+=========================== short test summary info ============================
+FAILED tests/round3/test_VERC_port_binding_r3.py::test_port_binding_read_as_schema3[test_negative_rail_keeps_its_name_in_the_drawing]
+1 failed in 1.68s

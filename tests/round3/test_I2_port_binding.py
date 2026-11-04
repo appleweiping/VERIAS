@@ -69,23 +69,41 @@ RE e vee 5k
 
 # ---------------------------------------------------------------------------------------------- helpers
 def _drawing(net_text, name="c", **kw):
-    c = parse_netlist(net_text, name)
+    c = parse_netlist(net_text, name, profile="r3")
     sch, st, pl = generate(c, time_limit=5.0, seed=0, **kw)
     return c, to_drawio(sch)
+
+
+def _holders(root):
+    for holder in root.iter():
+        if holder.tag in ("object", "UserObject") and holder.find("mxCell") is not None:
+            yield holder, holder.find("mxCell")
+        elif holder.tag == "mxCell" and holder.get("id") is not None:
+            yield holder, holder
+
+
+def _visible_lines(holder, cell):
+    raw = (holder.get("label") if holder is not cell else cell.get("value")) or ""
+    if holder is not cell and holder.get("placeholders") == "1":
+        raw = re.sub(r"%([A-Za-z0-9_]+)%", lambda m: holder.get(m.group(1), ""), raw)
+    return re.split(r"(?i)<br\s*/?>|\n", raw)
 
 
 def _edit_values(drawio_text, mapping, roles=("port", "netlabel", "vdd", "gnd", "device")):
     """Exchange the *visible text* of cells (what a user edits in diagrams.net); geometry is untouched."""
     root = ET.fromstring(drawio_text)
     n = 0
-    for cell in root.iter("mxCell"):
+    for holder, cell in _holders(root):
         style = cell.get("style") or ""
         m = re.search(r"n2s=([a-z]+)", style)
         if not m or m.group(1) not in roles:
             continue
-        v = cell.get("value") or ""
+        lines = _visible_lines(holder, cell)
+        v = lines[0]
         if v in mapping:
-            cell.set("value", mapping[v])
+            lines[0] = mapping[v]
+            holder.set("label" if holder is not cell else "value", "<br>".join(lines))
+            holder.attrib.pop("placeholders", None)
             n += 1
     assert n >= 2, f"edit touched {n} cells -- fixture did not draw the names it should"
     return ET.tostring(root, encoding="unicode")
@@ -100,17 +118,21 @@ def _evaluate_file(c, drawio_text):
 def test_swapped_differential_input_labels_are_not_verified():
     c, txt = _drawing(OTA, "ota")
     ok = _evaluate_file(c, txt)
-    assert ok["exact_strict"] and ok["ports_named"] == ok["ports_total"]          # sanity: unedited file passes
+    # ACCEPTANCE.md WP-C: verified is name-bound fidelity, ports_bound counts
+    # correct bindings. The legacy topology field cannot express these edits.
+    assert ok["verified"] and ok["ports_bound"] == ok["ports_total"]
     bad = _evaluate_file(c, _edit_values(txt, {"vinp": "vinn", "vinn": "vinp"}))
     # the file now says the inverting input drives the diode side: it is NOT the input circuit
-    assert bad["exact_strict"] is False, (bad["exact_strict"], bad["ports_named"], bad["ports_total"])
+    assert bad["verified"] is False, (bad["verified"], bad["ports_bound"], bad["ports_total"])
 
 
 def test_ports_named_counts_only_correctly_bound_names():
     c, txt = _drawing(OTA, "ota")
+    positive = _evaluate_file(c, txt)
+    assert positive["verified"] and positive["ports_bound"] == positive["ports_total"]
     bad = _evaluate_file(c, _edit_values(txt, {"vinp": "vinn", "vinn": "vinp"}))
     # vinp and vinn are visible but each on the other's net -> at most total-2 correctly bound port names
-    assert bad["ports_named"] <= bad["ports_total"] - 2, (bad["ports_named"], bad["ports_total"])
+    assert bad["ports_bound"] <= bad["ports_total"] - 2, (bad["ports_bound"], bad["ports_total"])
 
 
 def test_equivalence_is_not_invariant_to_port_renaming():
@@ -128,9 +150,9 @@ def test_supply_domains_are_bound_by_name():
 
 def test_swapped_supply_rail_symbols_are_not_verified():
     c, txt = _drawing(TWO_DOMAINS, "dom")
-    assert _evaluate_file(c, txt)["exact_strict"]
+    assert _evaluate_file(c, txt)["verified"]
     bad = _evaluate_file(c, _edit_values(txt, {"avdd": "dvdd", "dvdd": "avdd"}, roles=("vdd", "netlabel", "port")))
-    assert bad["exact_strict"] is False
+    assert bad["verified"] is False
 
 
 def test_ground_and_negative_rail_are_distinct():
@@ -142,7 +164,7 @@ def test_ground_and_negative_rail_are_distinct():
 def test_negative_rail_keeps_its_name_in_the_drawing():
     c, txt = _drawing(ONLY_VEE, "vee")
     ev = _evaluate_file(c, txt)
-    assert ev["exact_strict"]
+    assert ev["verified"]
     ext, _ = extract(read_drawio(txt))
     # the drawing must still say 'vee'; today it is drawn as an unlabeled ground symbol and re-read as net '0'
     assert "vee" in {n.lower() for n in ext.nets()}, sorted(ext.nets())
@@ -167,7 +189,7 @@ def test_bulk_only_rail_is_drawn_and_bound():
     assert any(d.kind == "pmos" and d.pins["b"] == "vccx" for d in c.devices)
     sch, st, pl = generate(c, time_limit=5.0, seed=0)
     ev = evaluate(c, sch)
-    assert ev["exact_strict"]
+    assert ev["verified"]
     ext, _ = extract(read_drawio(to_drawio(sch)))
     bulks = {d.pins["b"].lower() for d in ext.devices if d.kind == "pmos"}
     # the PMOS bulk rail must be the netlist's vccx, shown by name -- today it is implied by a 3-terminal symbol,
@@ -201,25 +223,28 @@ def test_isomorphism_mapping_respects_names():
     assert not wrong, wrong
 def test_swapped_device_labels_are_not_verified():
     c, txt = _drawing(OTA, "ota")
+    assert _evaluate_file(c, txt)["verified"]
     bad = _evaluate_file(c, _edit_values(txt, {"M3": "M5", "M5": "M3"}, roles=("device",)))
     # M3 (diode PMOS load) and M5 (NMOS tail) exchanged: parameters keyed by instance name would land on the wrong device
-    assert bad["exact_strict"] is False
+    assert bad["verified"] is False
 
 
 def test_renamed_internal_label_nets_are_not_verified():
     c, txt = _drawing(OTA, "ota", label_nets=("n1", "ntail"))
     root = ET.fromstring(txt)
-    assert sum(1 for x in root.iter("mxCell") if x.get("value") in ("n1", "ntail")) >= 4
+    assert _evaluate_file(c, txt)["verified"]
+    assert sum(_visible_lines(h, m)[0] in ("n1", "ntail") for h, m in _holders(root)) >= 4
     bad = _evaluate_file(c, _edit_values(txt, {"n1": "ntail", "ntail": "n1"}, roles=("netlabel",)))
     # every visible name must denote the net of that name
-    assert bad["exact_strict"] is False
+    assert bad["verified"] is False
 
 
 def test_unknown_port_name_is_not_verified():
     c, txt = _drawing(OTA, "ota")
+    assert _evaluate_file(c, txt)["verified"]
     bad = _evaluate_file(c, _edit_values(txt, {"vout": "vx", "vbias": "vy"}, roles=("port", "netlabel")))
     # the output and bias pins of the interface are no longer named as in the netlist
-    assert bad["exact_strict"] is False
+    assert bad["verified"] is False
 
 
 # ---------------------------------------------------------------------------------------------- 4. which nets are ports
@@ -255,8 +280,12 @@ def test_declared_subckt_ports_are_the_interface():
     assert [p.lower() for p in c.ports] == ["a", "b", "y", "vdd", "vss"]
     sch, st, pl = generate(c, time_limit=5.0, seed=0)
     ev = evaluate(c, sch)
-    # the three signal pins of the declared interface must be required and shown by name
-    assert ev["ports_total"] == 3 and ev["ports_named"] == 3, (ev["ports_total"], ev["ports_named"], ev["ports_missing"])
+    # R3 reports signal ports and rails on separate axes. Every declared name
+    # is bound, while internal nets are not promoted into either boundary.
+    assert [p.name for p in c.interface.ports if p.role == "signal"] == ["a", "b", "y"]
+    assert ev["verified"] and ev["ports_total"] == ev["ports_bound"] == 3
+    assert ev["rails_total"] == ev["rails_bound"] == 2
+    assert ev["ports_missing"] == ev["rails_missing"] == ""
 
 
 def test_flattened_internal_net_is_not_a_port():
@@ -265,9 +294,13 @@ def test_flattened_internal_net_is_not_a_port():
     assert [p.lower() for p in c.ports] == ["vin", "vout", "vdd", "vss"]
     sch, st, pl = generate(c, time_limit=5.0, seed=0)
     ev = evaluate(c, sch)
-    # only vin and vout are top-level signal ports; x1_inp / x2_inp / vmid are internal
-    assert ev["ports_total"] == 2, (ev["ports_total"], ev["ports_missing"],
+    # vin/vout plus the two declared rails are the complete boundary; hierarchy
+    # names and vmid remain internal rather than becoming extra formal ports.
+    assert [p.name for p in c.interface.ports] == ["vin", "vout", "vdd", "vss"]
+    assert ev["verified"] and ev["ports_total"] == ev["ports_bound"] == 2, (ev["ports_total"], ev["ports_missing"],
                                     sorted(n for n in c.nets()))
+    assert ev["rails_total"] == ev["rails_bound"] == 2
+    assert ev["ports_missing"] == ev["rails_missing"] == ""
 
 
 # ---------------------------------------------------------------------------------------------- 5. baseline annotation

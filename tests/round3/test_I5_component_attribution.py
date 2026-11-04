@@ -128,7 +128,8 @@ def test_convention_penalties_have_an_ablation_switch(monkeypatch):
 CONFIG_CASES = [
     ("", lambda c: (c.conv.order, c.conv.rail, c.conv.gnd, c.conv.stack, c.conv.sym, c.conv.port) == (60, 12, 6, 8, 40, 2)
      and c.router.cross_cost == 10 and c.router.rrr_iters == 4 and c.router.junction_rules is True
-     and c.gate_side == "heuristic+local" and c.symmetry == "hard" and c.representation.rails == "stub"),
+     # METHOD_V3 §3.3 / §7.1 removed R3 HPWL local flips; R2 stays frozen.
+     and c.gate_side == "heuristic" and c.symmetry == "hard" and c.representation.rails == "stub"),
     ("noconv", lambda c: (c.conv.order, c.conv.rail, c.conv.gnd, c.conv.port) == (0, 0, 0, 0) and c.conv.stack == 8),
     ("noorder", lambda c: c.conv.order == 0 and c.conv.rail == 12),
     ("norailrow", lambda c: c.conv.rail == 0 and c.conv.gnd == 0 and c.conv.order == 60),
@@ -151,7 +152,7 @@ def test_engine_config_maps_every_ablation_flag(monkeypatch, flags, check):
     """One EngineConfig carries every factor level; legacy N2S_ABL flags map onto it."""
     from n2s.config import EngineConfig
     monkeypatch.setenv("N2S_ABL", flags)
-    cfg = EngineConfig.from_env()
+    cfg = EngineConfig.from_env(profile_name="r3")
     assert check(cfg), f"N2S_ABL={flags!r} -> {cfg}"
 
 

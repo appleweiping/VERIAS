@@ -116,7 +116,7 @@ def test_I7_renetlisted_drawing_reproduces_every_source_net_name():
     from n2s.recognize import recognize
     c = parse_netlist(OTA, "ota")
     sch, ev = realize_intent(c, recognize(c), {}, seed=0)
-    assert ev["exact_strict"], "precondition: the rules pipeline draws this circuit"
+    assert ev["verified"] is True, "precondition: source pins, attributes and boundaries are preserved"
     e, _ = extract(read_drawio(to_drawio(sch)))
     src, got = set(c.nets()), set(e.nets())
     assert src == got, f"net names lost: {sorted(src - got)} -> {sorted(got - src)}"

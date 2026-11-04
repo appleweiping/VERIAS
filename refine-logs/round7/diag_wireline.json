@@ -1,0 +1,361 @@
+{
+ "cluster": "wireline (cdb_wl_*): linear equalisers with 2 and 4 switches, single-to-differential converter, transimpedance amplifier, 2- and 4-level VGAs, adder. Evidence from the official PNGs and annotations, the delivered r6c drawings, and every round-6 candidate re-scored from /tmp/claude-0/runs/r6c/*/cand_*.drawio (identical row.json and candidates.json to results/round6/run_r6c_s0). I also read the context analysis (build_ctx, no solver) and ran what-if scorings with designer_fidelity on edited delivered layouts. I did not run the generator or the solver, and changed no file in the repository.",
+ "pairs": [
+  {
+   "id": "cdb_wl_linear_equalizer_4_switches",
+   "df": 0.43,
+   "attainable": "Partly. The official drawing differs from the deck in two places. (1) It draws MN03 in series on the right lead; in the netlist MN03's source n4 dangles, and the rungs and MN06 sit on n3, which is MN02's source. (2) It draws each switch MN10..MN13 as two series NMOS, giving 8 symbols and 4 mid-nodes that exist only in the drawing. Everything else is attainable: two lead columns framing four horizontal rungs, tails under the leads, and the reference column at the far left. MN03 can hang below MN02 on n3 with its source stub open. An idealised version of this ladder on our grid scores DF 0.83 before ports are counted.",
+   "differences": [
+    {
+     "what": "Switched degeneration network (4 rungs)",
+     "official": "Four horizontal rungs between the two leads, one row each, stacked between the input stacks and the tails: Rs1-MN10-Rs2 (y 409), Rs3-MN12-Rs4 (489), Cs1-MN11-Cs2 (570), Cs3-MN13-Cs4 (643). The passives sit at the lead ends (x 396 / 671). The switch sits on the axis (x 521) with a horizontal channel and its gate pin above.",
+     "ours": "There are no rungs. The R-rungs are folded into a 2x2 block left of the left half: Rs3 (1240,270), MN12 (1060,270), Rs1 (1240,430), Rs4 (1080,430), MN10 (1220,590), Rs2 (1080,590), with vertical switches. The C-rungs are scattered: MN11 (420,110) and MN13 (740,110) at the top left, Cs1/Cs2 at x=600 and Cs3/Cs4 at x=920 (rows y=430/590), joined by long wires.",
+     "cause_in_code": "Three causes. (1) Pair recognition: src/n2s/mirror_pairs.py detect() binds sigma n2<->n4 through MN01<->MN03, because the deck leaves MN03's source n4 dangling. The bridged nodes n2 and n3 are therefore never images, and Rs1 has two equal candidates (Rs2, Rs4), which the detector never guesses. The C33 series propagation (lines 161-169) pairs MN04/MN06 but does not feed n2<->n3 back into sigma, and add_to_context never uses detect's 'axis' list. Result: the intent pairs are only MN00/02, MN01/03, MN04/06, MN05/07 and R0/R1 (pair_recall 3/7). (2) No rung convention: n2s.place.analyze_devices orients every rung channel and resistor vertically (infos MN10 n21->n31, Rs1 n21->n2), so each rung is drawn as a column. (3) Stage cut: probe/m3/hierarchy.build_hierarchy (I6 refine_blocks) separates the capacitor rungs. MN11 and MN13 become the one-device stages S3/S4, and Cs1..Cs4 become relation devices that place.compose drops into the gap column after the leftmost block (place.py:693). No candidate came closer: all 24 score DF 0.32-0.43 and none has a rung, because the pairs, the orientation and the stage cut make it unreachable.",
+     "severity": "large"
+    },
+    {
+     "what": "Where the two halves sit",
+     "official": "The left lead at x 356 (R1, MN00, MN01, MN04, MN05) and the right lead at x 712 (R0, MN02, MN03, MN06, MN07) frame the ladder, with three rung columns between them.",
+     "ours": "The halves sit in adjacent columns (MN00 x=1380, MN02 x=1580). The whole degeneration network is to their left, and the reference is at x=140.",
+     "cause_in_code": "A consequence of the first difference. The rung devices are neither pairs nor axis devices of the halves' symmetry group, so neither the leaf's W_SYM nor HPWL pulls anything between the halves (probe/m3/place._build).",
+     "severity": "large"
+    },
+    {
+     "what": "Port sides (port_side 5/11)",
+     "official": "vin1/vout1 on the left and vin2/vout2 on the right of their leads. vps at the top centre and vgnd as a pin at the bottom. vmirror on top of the far-left reference column. s0..s3 as interior pins above-left of each rung.",
+     "ours": "vout1 sits right of the left lead (1445,190), towards the axis. vmirror is on the right near MN06's gate (1565,530). s0 and s2 are right of their switches. vps is right of R0, and vgnd is a ground glyph rather than a pin.",
+     "cause_in_code": "In realize.add_port, port_outward judges 'outward' against the drawing's device centre line dev_cx (realize.py:627). The scattered network shifts that line left, so 'outward' for vout1 becomes right (DCO side_miss). The round-7 portaxis flag targets this. vmirror is anchored by the generic min(escape L, x) rule (realize.py:668) on MN06's left-facing gate rather than at the reference's diode drain. vgnd is drawn as a rail glyph.",
+     "severity": "medium"
+    },
+    {
+     "what": "Tail current sources",
+     "official": "MN04/MN05 sit under the left lead and MN06/MN07 under the right lead as translated copies, with all gates facing left towards the reference.",
+     "ours": "MN04 (gate right) and MN06 (gate left) face each other, and so do MN05/MN07.",
+     "cause_in_code": "The C29 mirror_face rule (place.orient / _face_mirrors) faces every current mirror in one row. The official keeps each output under the node it feeds, with its gate towards the reference (the area of round 7's refmirror and facelock).",
+     "severity": "small"
+    },
+    {
+     "what": "Shape",
+     "official": "Taller than wide (about 690x900).",
+     "ours": "1.8:1 wide and sparse, with an empty middle (columns 0-8).",
+     "cause_in_code": "A consequence of the first two differences, plus the uniform grid pitch (realize.py:42, PX,PY=160,140).",
+     "severity": "small"
+    }
+   ]
+  },
+  {
+   "id": "cdb_wl_linear_equalizer_2_switches",
+   "df": 0.54,
+   "attainable": "Partly, for the same two deck/drawing differences as the 4-switch equaliser (MN03 redrawn in series; each switch drawn as two series NMOS). The ladder with two rungs is attainable.",
+   "differences": [
+    {
+     "what": "Two switched rungs",
+     "official": "Rs1-MN10-Rs2 (y 444) and Cs1-MN11-Cs2 (y 611) are horizontal between the leads (x 388 / 808). The switches sit on the axis (x 584) with the gate from above.",
+     "ours": "The R-rung is folded into a vertical column left of the left half: Rs2 (760,110) in the load row, then MN10 (740,270), then Rs1 (760,430). The C-rung has MN11 at the top left (420,110), Cs2 at (600,270) and Cs1 at (600,430).",
+     "cause_in_code": "Same causes as the 4-switch equaliser. mirror_pairs.detect binds sigma n2<->n4 via the dangling MN03 source, so Rs1/Rs2 and Cs1/Cs2 are unpaired and MN10/MN11 are not axis devices. analyze_devices orients the rung vertically. MN11 is its own stage S3, and Cs1/Cs2 are relation devices placed by compose. The nearest candidate (cand 7, proxy1, DF 0.57) also has no rungs. It lost on DCO 10.2 vs 7.3 (X 6 vs 3, side misses on vin2/vout2).",
+     "severity": "large"
+    },
+    {
+     "what": "Where the two halves sit",
+     "official": "The leads at x 388 and 808 frame the two rungs.",
+     "ours": "The halves are adjacent (MN00 x=900, MN02 x=1100), with the network to their left.",
+     "cause_in_code": "A consequence of the first difference (no pairs or axis devices pulled between the halves).",
+     "severity": "large"
+    },
+    {
+     "what": "Ports",
+     "official": "vin1/vout1 left, vin2/vout2 right, vmirror pin on top of the far-left reference, s0/s1 pins above-left of each rung.",
+     "ours": "vin1 and vout1 are drawn right of the left half (925,210)/(965,190), giving 2 side_misses in the DCO. vmirror is on the tail gate bar (995,550), and s0 is right of MN10.",
+     "cause_in_code": "port_outward against the device centre line (realize.py:627; round-7 portaxis), and the generic input anchor (realize.py:668). This port_side term is not scored for this pair (the official uses pin glyphs).",
+     "severity": "medium"
+    },
+    {
+     "what": "Tails",
+     "official": "Translated copies under the leads, with gates towards the reference.",
+     "ours": "MN04 and MN06 face each other (C29 mirror_face).",
+     "cause_in_code": "place.orient / _face_mirrors.",
+     "severity": "small"
+    }
+   ]
+  },
+  {
+   "id": "cdb_wl_single_to_differential_converter",
+   "df": 0.55,
+   "attainable": "Yes, except that C0 cannot sit exactly midway between the two gates. The official gate line is at y=228, between MN0 (180) and MN1 (270); our grid has no half row, so an inserted row would separate MN0 from MN1.",
+   "differences": [
+    {
+     "what": "Gate bias resistor R0 and the vb pin",
+     "official": "R0 is vertical in its own column (x=162) above the gate line, with the vb pin at the top (161,41).",
+     "ours": "R0 is horizontal in MN0's gate row (120,270), with the vb pin at the far left (45,270).",
+     "cause_in_code": "R0 (vb-n1) carries no current-flow level, so n2s.place.analyze_devices makes it non-vertical and it gets a res_h glyph in a gate row (HPWL/VSPAN of n1). The bias port counts as an input for the leaf's W_PORT (pulled left), and realize.add_port gives every non-output port side L (realize.py:666-670). There is no convention for a bias tee (bias pin outward, resistor perpendicular to the input line). No candidate differs: all 16 score 0.46-0.55, and R0 is non-vertical in every one.",
+     "severity": "medium"
+    },
+    {
+     "what": "Input line",
+     "official": "The vin pin, C0 and the gate fan-out lie on one line midway between MN0 and MN1. The column is mirror-symmetric about that line (vd/vs taps, R1/R2, vps/vgnd pins).",
+     "ours": "C0 and vin sit in MN1's row (120,430), and the gate bus joins R0's row and C0's row.",
+     "cause_in_code": "Grid rows: MN0 and MN1 are adjacent (W_ORDER on n2), and C0 (non-vertical) takes MN0's or MN1's row (a VSPAN tie). Realize has no half row, so ari_row stays 0 (every official row is a singleton).",
+     "severity": "medium"
+    },
+    {
+     "what": "Matched loads R1/R2 (pair about the horizontal axis): a metric artefact",
+     "official": "R1 (vps-vd) at the top and R2 (vs-vgnd) at the bottom, in the same column, both with p on top (translated glyphs).",
+     "ours": "Drawn the same way, at (280,110) and (280,590).",
+     "cause_in_code": "src/n2s/designer_fidelity._mirrored_pair, given pin geometry, requires every pin role to reflect (R1.p at the top and R2.p at the bottom). The annotation side is judged by centres only. A two-terminal passive looks the same with its ends swapped, so pair_recall is 0 for a drawing that matches the official. If the ends may swap, DF goes from 0.548 to 0.748; I re-scored all 55 deliverables and no other pair changes.",
+     "severity": "medium"
+    },
+    {
+     "what": "Supply and ground",
+     "official": "vps pin above the column (267,41) and vgnd pin below (267,407).",
+     "ours": "The vps pin is at the top right with a jog (325,80), and vgnd is a ground glyph.",
+     "cause_in_code": "A rail that is also a port gets a side port glyph (add_port sides L/R). Vertical pins (port_up/port_down) are used only for primitive cells (pl.port_vertical, realize.py:636).",
+     "severity": "small"
+    }
+   ]
+  },
+  {
+   "id": "cdb_wl_transimpedance_amplifier",
+   "df": 0.5,
+   "attainable": "Yes.",
+   "differences": [
+    {
+     "what": "Input pin",
+     "official": "vin is at the far left on the centre line (52,248). The line runs through the vin junction, R0 and the vout junction to vout at the far right (375,248), so input and output face each other.",
+     "ours": "vin is at the top left on P1's gate row (35,110), while vout is at R0's row.",
+     "cause_in_code": "realize.add_port takes anchor = min(ts, key=(escape!='L', x)) (realize.py:668). The five vin terminals (four gate pins and R0.p) tie, and the first in canonical order wins: P1's gate at the top.",
+     "severity": "large"
+    },
+    {
+     "what": "Feedback resistor R0",
+     "official": "R0 is horizontal on the centre line, left of the S/D lead, between the gate bus (x 146) and the lead (x 236), spanning x 167-218. The P0-N0 lead runs straight through the vout junction.",
+     "ours": "R0 is centred on the MOS column (bbox 80-160, centre 120), so its right pin lies 40 units right of the S/D lead (x 120). P0's drain jogs right to the vout junction and N0's drain jogs back (Z-jogs). For DF, tau_x_inv = ari_col = 0, because R0 falls in the MOS column cluster (offset +0.13 pitch) while officially it is 0.49 pitch to the left.",
+     "cause_in_code": "In the leaf (probe/m3/place._build), HPWL makes the stack's own column optimal for R0 (vin and vout spans 0). Realize then centres a horizontal passive on its column (x0 = xc - w//2, realize.py:467) while a MOS glyph hangs left of the column line (x0 = xc - w), so a passive in a MOS column straddles the lead. Every one of the 24 candidates has R0 in the column (DF 0.50, or 0.40 for label variants).",
+     "severity": "medium"
+    },
+    {
+     "what": "Column length",
+     "official": "A compact column: the MOS pitch is about 74 px for 65 px glyphs.",
+     "ours": "Rows are 160 apart for 60-unit glyphs, giving long n1/n2 leads and a 4.3:1 drawing.",
+     "cause_in_code": "The uniform grid pitch PY=140 (realize.py:42) plus 20 of text clearance (_expand_for_text). This is global; no rule is proposed here.",
+     "severity": "medium"
+    },
+    {
+     "what": "Supply and ground pins",
+     "official": "vps pin at the top of the column, vgnd pin at the bottom.",
+     "ours": "A vps port glyph right of P1 with the bulk loop, and a vgnd ground glyph.",
+     "cause_in_code": "Rail ports get side port glyphs (add_port L/R only outside primitive cells).",
+     "severity": "small"
+    }
+   ]
+  },
+  {
+   "id": "cdb_wl_variable_gain_amplifier_4_level",
+   "df": 0.59,
+   "attainable": "Yes. The official uses 4-terminal MOS with explicit bulk wires to vgnd, which is equivalent to our 3-terminal symbols. An idealised side-by-side what-if on our grid scores DF 0.96.",
+   "differences": [
+    {
+     "what": "Three parallel gain cells",
+     "official": "The cells main | s0 | s1 sit side by side in one row (input rows y 238/308), each mirrored about its own axis (x 473, 928, 1399). Each tail stack sits under its own axis: main MN04/05; s0 MN12/13 + MN14/15; s1 MN20/21 + MN22/23. The drawing is landscape (1.7:1).",
+     "ours": "One shared axis, stacked vertically: the main cell in rows 1-2 (MN00 (100,270) | MN02 (460,270)); the bias and main tail in rows 3-4; both switched cells nested about one axis in rows 5-6 (MN16 140 | MN08 260 ... MN10 460 | MN18 580); then the switch stacks and tails in rows 7-10. The drawing is portrait, 2.4:1.",
+     "cause_in_code": "Three causes. (1) The axis-group union in probe/m3/_vendor/proto_I6.py (ent_owner[frozenset((u,v))], line 645) joins pairs through any shared mirrored-net correspondence, port nets included. The cells share vin1/vin2 and vout1/vout2, so all six hard pairs form one group with one hard axis, and the selfs MN04, MN12 and MN20 sit on it. (2) src/n2s/intent.rule_intent unions the stages that share non-rail nets, ports included, into one axis group [S2,S3,S4] (line 479). It then chains them 'above' by mean flow row (line 549): S4 above S3 above S2. unify_axis_groups (C31) keeps one axis. (3) designer_objective charges axis_excess for a second axis in that group; the selected cand 17 already pays 2.0 (split_axes n_axes 2), so the official three-axis drawing would cost 4.0. The best candidates (cand 4 intent_flat and cand 20 move:band, both DF 0.64) lost on DCO 20.05 / 18.05 vs 12.13 (X 9 vs 7, side misses, rel_miss for breaking 'S3 above S2'). None has the cells side by side; the single hard axis forbids it.",
+     "severity": "large"
+    },
+    {
+     "what": "Bias reference",
+     "official": "MN06/MN07 form a far-left column at the tails' height (150,512/590), with the vmirror pin on top.",
+     "ours": "MN06/MN07 sit at (140,590/750) beside the main tail, between the main cell and the switched cells.",
+     "cause_in_code": "A consequence of the first difference: the main tail sits in the middle of the vertical stack. The bias 'left_of' relation itself holds.",
+     "severity": "small"
+    },
+    {
+     "what": "Output pins and buses",
+     "official": "vout1/vout2 buses run over all cells, with both pins at the top. The s0/s1 pins are left of their switch stacks.",
+     "ours": "The vout2 pin is at mid-height (645,880), and s0 is right of its stack.",
+     "cause_in_code": "A consequence of the stacked arrangement, plus port anchors chosen per terminal (realize.add_port).",
+     "severity": "small"
+    }
+   ]
+  },
+  {
+   "id": "cdb_wl_adder",
+   "df": 0.66,
+   "attainable": "Partly. The official also draws a load capacitor vout-vgnd (the testbench Cload, which is not in adder.sp) and uses the pin names vin_adder / vb_pfet_adder / vb_nfet_adder. Everything else is attainable: one stack column, R2 in its own column right of it in MP1's row, the bias resistors vertical and outward, and the caps next to the horizontal axis. An idealised what-if scores DF 0.87.",
+   "differences": [
+    {
+     "what": "Load resistor R2 (the lead's question)",
+     "official": "R2 is vertical in its own column right of the stack (594,374), in MP1's row, running from the vps bus down to the 4-way vout junction. The vout pin is on that row at the far right.",
+     "ours": "Round 6 puts R2 inside the stack column at the vout row between MP0 and MN0 (280,430), with MP0's and MN0's drains looping around it. Round 5 had it on top of the same column, with MP1 pushed down one row.",
+     "cause_in_code": "The rail test in the leaf model. probe/m3/place._build (line 174; also split_stacks:128 and cross_coupled:161) uses n2s.netlist.is_supply/is_ground, which only know names unless a rail_context is active. The leaf solves run in UniquePool.propose -> make_state -> LeafCache.get, and compose/orient run in placement(); all of this is outside ctx.rails_ctx(), which only build_ctx (context.py:121) and drawing.draw (drawing.py:93) enter. So vps, a C30 topology supply, is not a rail in the leaf. R2 gets no W_RAIL pull to the top row, and vps becomes an HPWL/VSPAN net {MP1, MP0 bulk, R2} that ties R2 to the stack column; vout's VSPAN is then smallest with R2 between MP0 and MN0. If vps were a rail, the same costs would put R2 in row 0 beside MP1 (W_RAIL 12 per row against +4 of vout HPWL), which is the official arrangement. Candidates: cand 1 (zsrc) and cand 5 (common1) have R2 on top of the stack column (DF 0.72, the round-5 shape). They lost on DCO 1.98 / 3.73 vs 1.74, through the aspect excess of the taller column (1.48 vs 1.04). No candidate had R2 beside the stack, because the leaf never proposes it.",
+     "severity": "large"
+    },
+    {
+     "what": "MN1 gate flipped, with a wire loop",
+     "official": "All four gates face left, and the n1 bus (x 414) goes straight to MN1's gate.",
+     "ours": "MN1 is flipped (gate right, at (300,750)). The n1 net runs from R0 down, right under the drawing and back up to MN1's gate.",
+     "cause_in_code": "The selection objective. The selected cand 13 is a move:flip of cand 6/4/0. designer_objective._extent (C22) measures the aspect on the routed extent including wires, so the loop that widens this tall drawing lowers aspect_raw from 3.98 to 3.54 and wins: DCO 1.74 vs 1.98 (B 14 vs 10). Cand 0 (zsrc) is the same drawing without the flip, with no loop and the same DF 0.66; it lost only on the aspect term. Re-selecting all 55 round-6 runs without the aspect term changes only the adder (13 -> 0) and the stacked single-ended telescopic OTA (10 -> 16).",
+     "severity": "medium"
+    },
+    {
+     "what": "Bias resistors and bias pins",
+     "official": "R1 and R0 are vertical in one column (x 414) between the caps and the gates. The vb_pfet pin is at the very top and vb_nfet at the very bottom, mirror images about the horizontal axis through vin/vout.",
+     "ours": "R1 and R0 are horizontal in the MP1 / MN1 rows, with the vbp/vbn pins at the far left. port_side is 0.5 because vbp and vbn are on the left instead of top/bottom.",
+     "cause_in_code": "R1 (vbp-n3) and R0 (vbn-n1) carry no flow level, so analyze_devices makes them non-vertical (res_h). Bias ports are inputs for W_PORT and get side L in add_port (realize.py:666-670). There is no convention for bias pins of a column that is mirrored top to bottom.",
+     "severity": "medium"
+    },
+    {
+     "what": "Input entry",
+     "official": "The vin pin is on the horizontal axis (the vout row, y 506) and splits up to C1 and down to C0. The caps sit in the MP0 / MN0 rows next to the axis.",
+     "ours": "vin is in line with C1 (C1 at (120,430), C0 at (120,590)).",
+     "cause_in_code": "realize.add_port takes the first of two equal terminals (realize.py:668). There is no input counterpart of the C39 mid-wire output tap (realize.py:694-710).",
+     "severity": "small"
+    },
+    {
+     "what": "Supply and ground pins",
+     "official": "vps pin above the stack with a short bus to R2, and the vgnd pin below.",
+     "ours": "A vps port glyph right of MP1 with the bulk loop, and a vgnd ground glyph.",
+     "cause_in_code": "Rail ports get side port glyphs; vertical pins exist only for primitive cells (realize.py:636).",
+     "severity": "small"
+    }
+   ]
+  },
+  {
+   "id": "cdb_wl_variable_gain_amplifier",
+   "df": 0.77,
+   "attainable": "Partly. The official draws each multi-finger device as an array of 3 or 8 parallel symbols with series nodes per finger. The cell arrangement is attainable: two cells side by side, the s0 switch under its cell, and the tails in a bottom row. An idealised what-if scores DF 0.88.",
+   "differences": [
+    {
+     "what": "Two parallel gain cells",
+     "official": "The main cell (axis x 620) and the s0 cell (axis x 988) sit side by side in the same rows. The bottom row holds the reference at the far left, then the main tail, then the s0 tail.",
+     "ours": "The s0 halves are nested outside the main halves about one axis (MN08 250 | MN00 370 ... MN02 730 | MN10 850). The bottom row order is reference, s0 tail (370), main tail (530).",
+     "cause_in_code": "The same as the 4-level VGA: one recognizer group through the port nets (proto_I6.py:645), one intent axis group, and axis_excess. The best candidate (cand 2 intent_flat, DF 0.81) is still nested; it lost on DCO 7.6 vs 6.6 (a side_miss on vout1).",
+     "severity": "medium"
+    },
+    {
+     "what": "s0 switch stack",
+     "official": "MN12 sits above MN13 in one column under the s0 axis.",
+     "ours": "MN13 (410,590) and MN12 (530,590) sit side by side in one row.",
+     "cause_in_code": "The global row count ctx.R (probe/m3/context.py:127-128) comes from n2s.place._net_levels, which orients only MOS edges. The resistive load on top of the chain R1 -> MN08 -> MN09 -> MN12 -> MN13 -> MN14 -> MN15 is not counted, so the chain needs 7 rows but R=6. The single leaf then has to break one current-flow order (W_ORDER), and the cheapest break is MN12/MN13 in one row. This happens only on the two VGAs among the 55 pairs. Round 7's splitstack pulls the two into one column, but cannot add the missing row.",
+     "severity": "medium"
+    }
+   ]
+  }
+ ],
+ "rules": [
+  {
+   "name": "R1 Bridge rungs across the symmetry axis",
+   "statement": "A rung is a device, or a series chain of two-terminal devices and MOS channels, that connects two mirror-image nodes of a differential circuit. Examples are switched degeneration R/C, an equalising switch, and a tank inductor or varactor pair. A rung is drawn horizontally across the symmetry axis at the height of the nodes it joins. Its outer elements are mirror images adjacent to the two halves, and its single or middle element is centred on the axis: a switch has its channel horizontal and its gate pin above. Parallel rungs are stacked one per row between the devices above and below the bridged node. All six official drawings that contain such a structure draw it this way.",
+   "recognizer": "Start from the mirror pairs already in the context (recognizer pairs plus mirror_pairs.add_to_context, including the C33 propagation). For each pair (a,b) and each channel or end role r where a.r != b.r and both nets are non-rail, (a.r, b.r) is a bridged node pair. A rung is a simple path between the two nodes of such a pair, of length 5 or less, through unpaired devices with two ends (MOS d-s, R/C/L p-n). Its inner nodes must touch no other channel or end terminal and no gate. Elements i and k+1-i are a pair when kind and size signature agree; the middle element of an odd-length rung is an axis device. The bridged nodes come from the MN04/MN06 tail pair, so the dangling MN03 source in the deck does not block detection. On all 55 pairs this finds exactly: the 4-switch equaliser (4 rungs on n2/n3), the 2-switch equaliser (2 rungs), both clocked comparators (M10 on net020/net021), the bandpass filter (xl4 on outm/outp) and the oscillator (xi11/xl0 on outm/outp).",
+   "pairs_helped": [
+    "cdb_wl_linear_equalizer_4_switches",
+    "cdb_wl_linear_equalizer_2_switches",
+    "cdb_lfa_comparator_clocked",
+    "cdb_lfa_comparator_clocked_alt",
+    "cdb_rf_bandpass_filter",
+    "cdb_rf_oscillator"
+   ],
+   "pairs_at_risk": [
+    "cdb_lfa_comparator_clocked",
+    "cdb_lfa_comparator_clocked_alt",
+    "cdb_rf_bandpass_filter",
+    "cdb_rf_oscillator"
+   ],
+   "implementation": "(1) Add src/n2s/mirror_pairs.py bridge_rungs(c, pairs, rails) -> [(A, B, [devs], src_pair)] and call it in scripts/r4_run_designer.job right after add_to_context (flag 'rungs'). (2) Add the end pairs as soft pairs to ctx.pairs0, in the group of src_pair (as add_to_context does), and append the middle element to ctx.selfs[group]; the leaf's existing W_SYM |2x-A| term then puts it on the axis. (3) Edit the hierarchy (probe/m3/hierarchy.Hierarchy): move every rung device into the stage of src_pair, drop emptied stages (the 4-switch equaliser's S3/S4 hold only MN11/MN13), remove the rung capacitors from h.relations, and recompute ctx.z = zsrc(...) (analysis only). (4) Orientation: set ctx.infos[d] = DevInfo(d, kind, upper=<end on the left half>, lower=<other end>, vertical=False) for rung devices. Then realize draws res_h/cap_h, and for MOS the existing sw_nmos3_h glyph: at realize.choose_symbol line 186 extend 'switch and is_phase_net(g)' to 'switch and (is_phase_net(g) or (info is not None and not info.vertical))'. For passives with ct/b pins, use the existing ind_ct_b_h variant (symbols._passive_pins) instead of always '_v' (realize.py:209). (5) Rows, faithful version: ctx.R += number of rungs (context.py:128). Add LeafSpec.rungs = ((above_dev, devs, below_dev), ...) with soft W_ORDER constraints r[above]+1 <= r[x] <= r[below]-1 and one row per rung (for the equalisers above = MN01, below = MN04). (6) The rung switch's gate port keeps input side L, so its pin sits above-left of the rung as in the official.",
+   "expected_effect": "4-switch equaliser: pair_recall 3/7 -> 7/7. Rungs in their own rows between the leads raise ari_row (0.22), tau_y (0.57), tau_x (0.25) and ari_col (0.63). The idealised ladder scores 0.83 before ports, so a realistic estimate is DF 0.43 -> about 0.7-0.8. 2-switch equaliser: similar, 0.54 -> about 0.75-0.8. Clocked comparators: M10 moves to the axis as in the official, a small gain in ari_col/tau_x. Bandpass filter and oscillator: the tank inductor moves onto the axis (official: top centre), a small-to-medium gain in tau_x/ari_col. Visually, the ladder is the first thing a reviewer sees on both equalisers.",
+   "confidence": "medium"
+  },
+  {
+   "name": "R2 Parallel replica cells side by side, one axis each",
+   "statement": "Two or more differential cells that are parallel copies of each other are drawn side by side in one row. A copy means: same devices and sizes, gates on the same input nets, drains on the same output nets, its own internal nodes and its own tail chain to the rail (the gain steps of a VGA). Each cell is mirrored about its own axis, with its tail chain (switch plus current source) directly under that axis. The always-on cell comes first, under the loads, then the switched cells in control-port order. Matching devices share rows across cells.",
+   "recognizer": "Within a pair group, link two pairs only through shared internal nets (non-port, non-rail) of their mirrored terminals. Components with an identical signature and disjoint internal nets are replicas; the signature is the multiset of (kind, size signature, terminal roles that land on ports or rails). Each replica's tail chain is the self device on its common-source node plus its private series successors down to the rail. On the 55 pairs only the two VGAs qualify. The mixer's Gilbert quad is cross-connected, so its pairs are not replicas, and comparators, the double-tail sense amplifier and the OTAs link through internal nodes.",
+   "pairs_helped": [
+    "cdb_wl_variable_gain_amplifier_4_level",
+    "cdb_wl_variable_gain_amplifier"
+   ],
+   "pairs_at_risk": [
+    "cdb_wl_variable_gain_amplifier",
+    "cdb_wl_variable_gain_amplifier_4_level"
+   ],
+   "implementation": "(1) Add src/n2s/mirror_pairs.py replica_cells(ctx). Split ctx.groups into one group per replica and move each replica's selfs (MN04 / MN12 / MN20) with it. (2) Hierarchy: split each stage that holds several replicas so that each replica plus its tail chain is one stage (VGA S1 -> main + loads | s0; 4-level VGA S2 -> s0 | s1), then recompute ctx.z. (3) In src/n2s/intent.rule_intent, replica stages become separate axis groups (line 479). They get [r_i, 'left_of', r_i+1] in replica order instead of the 'above' chain (line 549); the load stage stays above the first replica. unify_axis_groups never merges two replica groups, so the objective no longer charges axis_excess for the official per-cell axes. (4) Prerequisite and independent fix in probe/m3/context.build_ctx: ctx.R must be at least the longest chain of vertical devices, including two-terminal loads. n2s.place._net_levels orients only MOS edges, so R1 -> MN08 -> MN09 -> MN12 -> MN13 -> MN14 -> MN15 needs 7 rows while R=6, on both VGAs and on no other pair.",
+   "expected_effect": "4-level VGA: cells in one row, matching rows across cells and tails under their axes raise tau_x (0.38), ari_col (0.36), tau_y (0.59) and ari_row (0.59). The idealised what-if scores 0.96, so a realistic estimate is DF 0.59 -> about 0.8. VGA: tau_x (0.42) and ari_col (0.49) rise and MN12 moves above MN13; idealised 0.88, realistic about 0.85. The R fix alone already stacks MN12/MN13 in the VGA.",
+   "confidence": "medium"
+  },
+  {
+   "name": "R3 Rail-aware leaf placement (bug fix; it already produces 'load beside the stack')",
+   "statement": "Placement must use the circuit's rails as the role map declares them, not by name only. A device hanging from the supply then sits in the top row, and a supply net never pulls devices together in HPWL. With that in place, a load from the supply to a stack's output node (the adder's R2) lands in the top row beside the stack, in its own column. The existing W_RAIL, W_STACK and HPWL terms already express that convention; the rail bug hides it.",
+   "recognizer": "No circuit test: it always applies. Today the role-map rails differ from the name test on 15 pairs: vps on the 8 cdb_wl pairs, cgnd on the unclocked comparator, the inferred supply 'vout' on the DC-DC converter, and 'S' on five primitives (which are selected by the cell template anyway).",
+   "pairs_helped": [
+    "cdb_wl_adder"
+   ],
+   "pairs_at_risk": [
+    "cdb_wl_double_tail_sense_amplifier",
+    "cdb_lfa_comparator_not_clocked",
+    "cdb_pm_sc_dc_dc_converter_3_1",
+    "cdb_wl_variable_gain_amplifier",
+    "cdb_wl_variable_gain_amplifier_4_level",
+    "cdb_wl_linear_equalizer_2_switches",
+    "cdb_wl_linear_equalizer_4_switches",
+    "cdb_wl_single_to_differential_converter",
+    "cdb_wl_transimpedance_amplifier",
+    "prim_ccp_s",
+    "prim_cm",
+    "prim_cmc_s",
+    "prim_cmfb",
+    "prim_dp"
+   ],
+   "implementation": "probe/m3/place._build (line 174), split_stacks (128), cross_coupled (161) and orient -> n2s.place._choose_orientations use n2s.netlist.is_supply/is_ground. Those see names only unless a rail_context is active, and the leaf solves (UniquePool.propose -> make_state -> LeafCache.get) and placement() run outside ctx.rails_ctx(). Two ways to fix it. Either wrap the search in probe/m3/designer_search.run_designer_method (lines 401-428) in 'with ctx.rails_ctx():'. Or, cleaner, give _build the rail sets (net in ctx.rm.supply / ctx.rm.ground) and add the rail set to LeafSpec.key so cached leaves never mix contexts. For a low-risk first trial, add only the topology-declared supplies (item['declared_supply'], C30). That touches only the adder, both equalisers, the single-to-differential converter and both VGAs. Apply it to the DC-DC converter only together with round 7's outnotrail. Optionally let port_tap also run the output pin past a parallel load's column, as in the official (pin right of R2 on the vout row).",
+   "expected_effect": "Adder: R2 moves to row 0 right of MP1. A what-if on the delivered geometry (R2 beside MP1, vout pin right of R2, which port_outward anchors on R2's bottom pin) gives ari_row 0.21->0.44, ari_col 0.53->0.73, tau_x 0.85->0.93, tau_y 0.86->0.94 and DF 0.66 -> about 0.76 (round 5 was 0.72). Equalisers, VGAs, single-to-differential converter and TIA: their loads and P1 are already in the top row, so I expect little change. The double-tail sense amplifier, unclocked comparator and DC-DC converter may move and must pass the gate.",
+   "confidence": "high"
+  },
+  {
+   "name": "R4 Horizontal axis line of an inverter-like column",
+   "statement": "This applies to one series column whose input drives gates in both halves: a CMOS push-pull, a resistive-feedback TIA, or a split-load phase splitter. It is drawn mirror-symmetric about a horizontal line through its input and output, in four parts. (a) The input pin enters on that line, in line with the two-terminal element on its net (TIA R0), or splits evenly to two coupling elements (adder C1/C0). (b) An element between the input net and the column's output node lies on that line left of the column, with its right end on the output lead. (c) A bias port that reaches a gate node through a resistor (a bias tee) enters from the top when its gates are above the line or on both sides, and from the bottom when they are below; the resistor is vertical. (d) The supply port is a pin above the column and the ground port a pin below.",
+   "recognizer": "One stage whose vertical devices form one chain from supply to ground (ctx.infos upper/lower), with parallel two-terminal loads allowed. The signal input, directly or through one two-terminal element per half, must reach gates above and below a middle node X. X is the output node between the halves (TIA, adder) or the middle of the stack (single-to-differential converter). Part (a) applies to input nets carrying gate pins and two-terminal pins only, with no MOS channel on the net, which excludes the SC filters. Part (b) applies to a two-terminal device whose ends are the input net and X. Part (c) applies to a resistor between a bias-role port and a gate node that also has a capacitor from a signal-input port. On the 55 pairs: TIA gets (a), (b) and (d); the adder (a), (c) and (d); the single-to-differential converter (c) and (d). The LNA's bias tees are excluded: their capacitors come from internal nodes and the LNA is not a single column.",
+   "pairs_helped": [
+    "cdb_wl_transimpedance_amplifier",
+    "cdb_wl_adder",
+    "cdb_wl_single_to_differential_converter"
+   ],
+   "pairs_at_risk": [
+    "cdb_rf_lna",
+    "cdb_rf_bandpass_filter",
+    "cdb_rf_oscillator",
+    "ex_switched_capacitor_filter",
+    "cdb_lfa_switched_capacitor_filter"
+   ],
+   "implementation": "(a) In src/n2s/realize.add_port (lines 664-670), for a non-output port whose terminals are gate and two-terminal pins only, anchor on the two-terminal pin(s). With one such pin, anchor at its free end. With two or more in one column, use a virtual mid terminal at the middle of their rows, built like the C39 port_tap (realize.py:694-710). (b) In probe/m3/place._build, add a leaf precedence LeafSpec.prec ((element,), column devices) plus a soft row constraint r[device above X] < r[element] < r[device below X]. With R0 one column left, the vin anchor becomes R0's left pin automatically. (c) Set intent.port_sides[bias] = 'top' / 'bottom', and set ctx.infos[R] vertical with upper = the bias net (top) or lower = the bias net (bottom). In realize, place U/D ports with the vertical pin glyphs port_up/port_down, which today are used only for primitive cells via pl.port_vertical (realize.py:636-659). (d) Use the same vertical-pin placement for port nets that are rails.",
+   "expected_effect": "TIA: with R0 one column left, the delivered-geometry what-if gives tau_x_inv 0->1, ari_col 0->1 and DF 0.50 -> 1.00. vin moves onto the centre line and the Z-jogs disappear. Adder, on top of R3: bias pins at top and bottom give port_side 0.5 -> 1.0 and DF about 0.76 -> 0.84 (what-if), with vin at the vout row. Single-to-differential converter: R0 vertical from a top vb pin, and vps/vgnd pins above and below the column; this is visual only and DF stays about the same. Parts (a) and (b) have medium confidence; (c) and (d) lower.",
+   "confidence": "medium"
+  },
+  {
+   "name": "R5 Objective: no reward for wire detours in the aspect term",
+   "statement": "The shape term of the designer objective must judge how the devices and pins are composed, not the wires. A gate flip that sends a net around the drawing must not count as making a tall drawing better proportioned.",
+   "recognizer": "No circuit test: it always applies (src/n2s/designer_objective._extent).",
+   "pairs_helped": [
+    "cdb_wl_adder"
+   ],
+   "pairs_at_risk": [
+    "cdb_lfa_telescopic_ota_stacked_single_ended",
+    "cdb_wl_transimpedance_amplifier",
+    "cdb_rf_bandpass_filter",
+    "cdb_rf_oscillator",
+    "cdb_lfa_non_overlapping_clock_generator",
+    "cdb_wl_variable_gain_amplifier_4_level"
+   ],
+   "implementation": "In designer_objective._extent (line 33), take the extent from device and port glyph bboxes only, with each MOS counted at both gate sides so the result is invariant to flips, and leave out wire points. Alternatively, use the placement grid extent (pl.n_cols x PX by pl.n_rows x PY) carried by the candidate's Eval. This keeps C22's intent: no centre-spread degeneracy for a single column.",
+   "expected_effect": "Adder: the selection returns to cand 0 (no MN1 flip, no n1 loop) at the same DF 0.66, or combines with R3. That is a visible clean-up rather than a DF change. Re-selecting all 55 round-6 runs with the aspect term removed changes only the adder and the stacked single-ended telescopic OTA, so the risk is concentrated there.",
+   "confidence": "medium"
+  },
+  {
+   "name": "R6 Metric fix: two-terminal passives are end-symmetric in the mirror test (no drawing change)",
+   "statement": "A resistor, capacitor or inductor glyph looks the same with its ends swapped. The mirror-pair test must accept a reflection with swapped ends, as the annotation side (centres only) already does and as the ngspice check treats passive ends (unordered).",
+   "recognizer": "Pairs of one passive kind in src/n2s/designer_fidelity._mirrored_pair.",
+   "pairs_helped": [
+    "cdb_wl_single_to_differential_converter"
+   ],
+   "pairs_at_risk": [],
+   "implementation": "In designer_fidelity._mirrored_pair, for res/cap/ind with pins {p, n}, also try the partner's pins with p and n swapped. The designer objective uses the same function. The gate re-scores both baseline and candidate, so the comparison stays fair.",
+   "expected_effect": "Single-to-differential converter: pair_recall 0 -> 1 and DF 0.548 -> 0.748. I re-scored all 55 round-6 deliverables with the patched test, and no other pair changes. This prevents chasing a difference that is not visible.",
+   "confidence": "high"
+  }
+ ]
+}

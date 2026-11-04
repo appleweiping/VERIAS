@@ -1,0 +1,752 @@
+{
+ "circuit": "a2019_telescopic_ota_virtuoso",
+ "image": "data/align_pairs/a2019_telescopic_ota_virtuoso/schematic_ota.PNG",
+ "netlist": "data/align_pairs/inputs/a2019_telescopic_ota_virtuoso.sp",
+ "image_px": [
+  1021,
+  699
+ ],
+ "coordinate_convention": "pixels, origin top-left, y grows downward",
+ "devices": [
+  {
+   "drawn_name": "I3",
+   "netlist_name": "i3",
+   "netlist_kind": "isrc",
+   "glyph": "current_source",
+   "absorbed_into": null,
+   "center": [
+    124.5,
+    178.0
+   ],
+   "bbox": [
+    108,
+    129,
+    140,
+    227
+   ],
+   "gate_side": null,
+   "source_toward": null,
+   "label_side": "right",
+   "note": "Virtuoso idc symbol (two overlapping circles x 108-140, y 156-201, arrow pointing down) on the far-left lead x=124.5, top-left of the drawing. Top pin (124.5,134.5) up to the corner (124,121) at the left end of the vdd rail y~120.5 (= vdd!); bottom pin (124.5,221.5) down the lead x=124.5 to the net1 dot (124,510) and the M4 drain. Arrow from vdd! to net1 = netlist i3 vdd! net1. Red name 'I3' (146,143.5) and orange 'idc=idc' (~177,166) right of it. Centre = midpoint of its pins (= circle-pair centre)."
+  },
+  {
+   "drawn_name": "M9",
+   "netlist_name": "m9",
+   "netlist_kind": "pmos",
+   "glyph": "mos_transistor",
+   "absorbed_into": null,
+   "center": [
+    344.25,
+    164.0
+   ],
+   "bbox": [
+    305,
+    124,
+    376,
+    198
+   ],
+   "gate_side": "right",
+   "source_toward": "up",
+   "label_side": "left",
+   "note": "Top-left PMOS (current source). S/D/bulk pins on the left lead x=311.5: source (311.5,129.5) with the down-pointing source arrow, up to the rail dot (312,120) (vdd!); bulk (311.5,163.5) tied to the source by the wire x=311.5 (y 136-157) (vdd!); drain (311.5,192.5) down to the M7 source (net13). Channel x~340.3, gate plate x~348.1, bubble, gate pin (370.5,163.5) on the Vbiasp2 gate wire y=164. Name 'M9' (283.5,107) and 'nfin=3', 'l=20n' left of the lead."
+  },
+  {
+   "drawn_name": "M8",
+   "netlist_name": "m8",
+   "netlist_kind": "pmos",
+   "glyph": "mos_transistor",
+   "absorbed_into": null,
+   "center": [
+    452.5,
+    164.0
+   ],
+   "bbox": [
+    422,
+    124,
+    492,
+    198
+   ],
+   "gate_side": "left",
+   "source_toward": "up",
+   "label_side": "right",
+   "note": "Top-right PMOS (current source), mirror image of M9 about x~398.4. Source (485.5,129.5) up to the rail corner (485,121) (vdd!); bulk (485.5,163.5) tied to the source (x=485.5, y 136-157); drain (485.5,192.5) down to the M6 source (net12); gate pin (427.5,163.5) on the Vbiasp2 wire. Plate x~448.8, channel x~456.4. Name 'M8' (511.5,107), 'nfin=3', 'l=20n' right of the lead."
+  },
+  {
+   "drawn_name": "M7",
+   "netlist_name": "m7",
+   "netlist_kind": "pmos",
+   "glyph": "mos_transistor",
+   "absorbed_into": null,
+   "center": [
+    344.25,
+    265.0
+   ],
+   "bbox": [
+    305,
+    225,
+    375,
+    299
+   ],
+   "gate_side": "right",
+   "source_toward": "up",
+   "label_side": "left",
+   "note": "Left PMOS cascode under M9 on the same lead x=311.5: source (311.5,230.0) from the M9 drain (net13); bulk (311.5,264.5) tied to its own source by the wire x=311.5 (y 237-257) (netlist bulk net13); drain (311.5,293.5) to the voutn dot (312,308); gate pin (370.0,264.5) on the Vbiasp1 wire y=264.5. Name 'M7' (284,209), 'nfin=5', 'l=20n' left."
+  },
+  {
+   "drawn_name": "M6",
+   "netlist_name": "m6",
+   "netlist_kind": "pmos",
+   "glyph": "mos_transistor",
+   "absorbed_into": null,
+   "center": [
+    452.5,
+    265.0
+   ],
+   "bbox": [
+    422,
+    224,
+    492,
+    299
+   ],
+   "gate_side": "left",
+   "source_toward": "up",
+   "label_side": "right",
+   "note": "Right PMOS cascode under M8 (lead x=485.5), mirror of M7: source (485.5,229.5) from the M8 drain (net12); bulk (485.5,264.5) tied to its source (x=485.5, y 237-258) (netlist bulk net12); drain (485.5,293.5) to the voutp dot (485,308); gate pin (427.5,264.5) on the Vbiasp1 wire. Name 'M6' (511.5,209), 'nfin=5' right."
+  },
+  {
+   "drawn_name": "M10",
+   "netlist_name": "m10",
+   "netlist_kind": "nmos",
+   "glyph": "mos_transistor",
+   "absorbed_into": null,
+   "center": [
+    344.25,
+    365.5
+   ],
+   "bbox": [
+    305,
+    331,
+    376,
+    404
+   ],
+   "gate_side": "right",
+   "source_toward": "down",
+   "label_side": "left",
+   "note": "Left NMOS cascode under the voutn node (lead x=311.5): drain (311.5,336.5) up to the voutn dot (312,308); bulk (311.5,366.5) wired left on y~366.5 (x 239-304) to x=240 and down to the gnd dot (240,626) (netlist bulk 0); source (311.5,398.5) with the source arrow, down to the M1 drain (net10); gate pin (370.5,366.5) on the Vbiasn wire y=366.5. Name 'M10' (280,310) and 'nfin=5', 'l=20n' left."
+  },
+  {
+   "drawn_name": "M2",
+   "netlist_name": "m2",
+   "netlist_kind": "nmos",
+   "glyph": "mos_transistor",
+   "absorbed_into": null,
+   "center": [
+    452.5,
+    365.5
+   ],
+   "bbox": [
+    422,
+    331,
+    492,
+    404
+   ],
+   "gate_side": "left",
+   "source_toward": "down",
+   "label_side": "right",
+   "note": "Right NMOS cascode (lead x=485.5), mirror of M10: drain (485.5,336.5) up to the voutp dot (485,308); source (485.5,398.5) down to the M0 drain (net11); gate pin (427.5,366.5) on the Vbiasn wire. Bulk (485.5,366.5) has NO solid wire: its only connection is the red dashed flight line from the pin straight down-left to the gnd dot (456,626) (netlist bulk 0). Name 'M2' (511.5,310), 'nfin=5', 'l=20n' right."
+  },
+  {
+   "drawn_name": "M1",
+   "netlist_name": "m1",
+   "netlist_kind": "nmos",
+   "glyph": "mos_transistor",
+   "absorbed_into": null,
+   "center": [
+    279.25,
+    481.0
+   ],
+   "bbox": [
+    248,
+    447,
+    319,
+    520
+   ],
+   "gate_side": "left",
+   "source_toward": "down",
+   "label_side": "right",
+   "note": "Left input NMOS, drawn mirrored (gate left) so that its S/D/bulk lead is the left stack lead x=311.5: drain (311.5,452.5) up to the M10 source (net10); bulk (311.5,481.5) wired right on y~481.5 (x 319-340) to x=340 and down to the gnd dot (341,626) (netlist bulk 0); source (311.5,514.5) to the tail wire y~510 (net6); gate pin (253.5,481.5) at the end of the labelled Vinp stub. Plate x~276.0, channel x~282.7. Name 'M1' (337.5,425) and 'nfin=10', 'l=20n' right of the lead."
+  },
+  {
+   "drawn_name": "M0",
+   "netlist_name": "m0",
+   "netlist_kind": "nmos",
+   "glyph": "mos_transistor",
+   "absorbed_into": null,
+   "center": [
+    517.5,
+    481.0
+   ],
+   "bbox": [
+    478,
+    447,
+    548,
+    520
+   ],
+   "gate_side": "right",
+   "source_toward": "down",
+   "label_side": "left",
+   "note": "Right input NMOS (gate right), mirror of M1 on the right stack lead x=485.5: drain (485.5,452.5) up to the M2 source (net11); bulk (485.5,481.5) wired left on y~481.5 (x 456-479) to x=456 and down to the gnd dot (456,626) (netlist bulk 0); source (485.5,514.5) to the tail wire y~510 (net6); gate pin (542.5,481.5) at the start of the labelled Vinn stub. Channel x~514.0, plate x~520.8. Name 'M0' (457,425), 'nfin=10', 'l=20n' left of the lead."
+  },
+  {
+   "drawn_name": "M4",
+   "netlist_name": "m4",
+   "netlist_kind": "nmos",
+   "glyph": "mos_transistor",
+   "absorbed_into": null,
+   "center": [
+    156.5,
+    582.5
+   ],
+   "bbox": [
+    117,
+    548,
+    187,
+    621
+   ],
+   "gate_side": "right",
+   "source_toward": "down",
+   "label_side": "left",
+   "note": "Diode-connected mirror input, bottom-left on the far-left lead x=124.5 directly under I3: drain (124.5,553.5) on net1 (lead from the I3 bottom pin, dot (124,510)); gate pin (181.5,582.5) on the gate line y=582.5, which receives the diode strap (dot (124,510) -> y~510 right to x=225 -> down to the dot (226,582.5)); bulk (124.5,582.5) tied to the source (x=124.5, y 589-609); source (124.5,615.5) down to the corner (124,626) at the left end of the gnd wire. Channel x~153.0, plate x~159.8. Name 'M4' (96.5,525.5), 'nfin=10', 'l=20n' left."
+  },
+  {
+   "drawn_name": "M3",
+   "netlist_name": "m3",
+   "netlist_kind": "nmos",
+   "glyph": "mos_transistor",
+   "absorbed_into": null,
+   "center": [
+    380.5,
+    582.5
+   ],
+   "bbox": [
+    350,
+    548,
+    420,
+    621
+   ],
+   "gate_side": "left",
+   "source_toward": "down",
+   "label_side": "right",
+   "note": "Tail current source, bottom row right of M4, facing it (gate left): gate pin (355.5,582.5) on the shared gate line y=582.5 (net1); drain (413.5,553.5) up x=413 to the tail dot (413,510) on net6; bulk (413.5,582.5) tied to the source (x=413, y 589-609); source (413.5,615.5) to the gnd dot (413,626). Plate x~376.8, channel x~384.4. Centre 18 px left of the main axis; its drain drop x=413 is 14.5 px right of it. Name 'M3' (439,526), 'nfin=10', 'l=20n' right."
+  }
+ ],
+ "abstract_symbols": [],
+ "external_elements": [],
+ "ports": [
+  {
+   "net": "vinp",
+   "side": "left",
+   "anchor": [
+    153.5,
+    481.5
+   ],
+   "drawn_as": "pin_stub",
+   "stub_points": "left",
+   "drawn_name": "Vinp",
+   "text_center": [
+    224.5,
+    466.0
+   ],
+   "note": "Free left end of the labelled stub y~481.5 (x 153-247) into the M1 gate pin (253.5,481.5); light-blue wire label 'Vinp' (224.5,466) above it. Enters the input pair from the left at the input-pair row. The stub crosses the gnd vertical x=240 at (240,481.5) without a dot. Joined to the legend pin 'Vinp' by name only."
+  },
+  {
+   "net": "vinn",
+   "side": "right",
+   "anchor": [
+    630.0,
+    481.5
+   ],
+   "drawn_as": "pin_stub",
+   "stub_points": "right",
+   "drawn_name": "Vinn",
+   "text_center": [
+    585.0,
+    464.0
+   ],
+   "note": "Free right end of the labelled stub y~481.5 (x 549-630) from the M0 gate pin (542.5,481.5); label 'Vinn' (585,464) above it. Mirror of Vinp. Joined to the legend pin 'Vinn' by name only."
+  },
+  {
+   "net": "voutn",
+   "side": "left",
+   "anchor": [
+    196.0,
+    308.0
+   ],
+   "drawn_as": "pin_stub",
+   "stub_points": "left",
+   "drawn_name": "Voutn",
+   "text_center": [
+    238.0,
+    291.0
+   ],
+   "note": "Free left end of the stub y=308 (x 196-306) from the junction dot (312,308) between the M7 drain and the M10 drain; label 'Voutn' (238,291) above it (it overlaps the M7 'l=20n' text and the 'M10' name). The free end coincides with a major (white) grid dot. Joined to the legend output pin 'Voutn' by name only."
+  },
+  {
+   "net": "voutp",
+   "side": "right",
+   "anchor": [
+    645.0,
+    308.0
+   ],
+   "drawn_as": "pin_stub",
+   "stub_points": "right",
+   "drawn_name": "Voutp",
+   "text_center": [
+    585.0,
+    293.5
+   ],
+   "note": "Free right end of the stub y=308 (x 491-645) from the junction dot (485,308) between the M6 and M2 drains; label 'Voutp' (585,293.5) above it. Mirror of Voutn (the right stub is 43 px longer). Joined to the legend output pin 'Voutp' by name only."
+  },
+  {
+   "net": "vbiasp2",
+   "side": "interior",
+   "anchor": [
+    397.5,
+    148.5
+   ],
+   "drawn_as": "text_label",
+   "drawn_name": "Vbiasp2",
+   "note": "Light-blue label 'Vbiasp2' centred on the main axis above the gate wire y=164 (x 377-421) joining the M9 and M8 gate pins (370.5/427.5). The wire is not routed out; joined to the legend pin by name."
+  },
+  {
+   "net": "vbiasp1",
+   "side": "interior",
+   "anchor": [
+    395.5,
+    250.0
+   ],
+   "drawn_as": "text_label",
+   "drawn_name": "Vbiasp1",
+   "note": "Label 'Vbiasp1' above the gate wire y=264.5 (x 377-421) joining the M7 and M6 gate pins; joined to the legend pin by name."
+  },
+  {
+   "net": "vbiasn",
+   "side": "interior",
+   "anchor": [
+    397.0,
+    348.0
+   ],
+   "drawn_as": "text_label",
+   "drawn_name": "Vbiasn",
+   "note": "Label 'Vbiasn' above the gate wire y=366.5 (x 377-421) joining the M10 and M2 gate pins; joined to the legend pin by name."
+  },
+  {
+   "net": "vinp",
+   "side": "right",
+   "anchor": [
+    816.5,
+    47.5
+   ],
+   "drawn_as": "pin_glyph",
+   "glyph": "virtuoso_input_pin",
+   "drawn_name": "Vinp",
+   "text_center": [
+    765.0,
+    48.5
+   ],
+   "note": "Pin legend at the right edge: red Virtuoso input-pin pentagon (centre (816.5, 47.5)) with its red name 'Vinp' left of it and a short stub on its right (y~48.5, x 831-904, free end right) carrying the light-blue wire label 'Vinp' (873.5, 32.5). The stub reaches no device: joined to the circuit by name only (second label of the net). Not a scored port position (the circuit-side entry is the pin_stub / text_label entry of the same net)."
+  },
+  {
+   "net": "vinn",
+   "side": "right",
+   "anchor": [
+    817.0,
+    105.5
+   ],
+   "drawn_as": "pin_glyph",
+   "glyph": "virtuoso_input_pin",
+   "drawn_name": "Vinn",
+   "text_center": [
+    765.0,
+    106.0
+   ],
+   "note": "Pin legend at the right edge: red Virtuoso input-pin pentagon (centre (817.0, 105.5)) with its red name 'Vinn' left of it and a short stub on its right (y~106.0, x 831-904, free end right) carrying the light-blue wire label 'Vinn' (873.5, 88.5). The stub reaches no device: joined to the circuit by name only (second label of the net). Not a scored port position (the circuit-side entry is the pin_stub / text_label entry of the same net)."
+  },
+  {
+   "net": "vbiasn",
+   "side": "right",
+   "anchor": [
+    816.5,
+    163.0
+   ],
+   "drawn_as": "pin_glyph",
+   "glyph": "virtuoso_input_pin",
+   "drawn_name": "Vbiasn",
+   "text_center": [
+    751.0,
+    164.5
+   ],
+   "note": "Pin legend at the right edge: red Virtuoso input-pin pentagon (centre (816.5, 163.0)) with its red name 'Vbiasn' left of it and a short stub on its right (y~164.0, x 831-904, free end right) carrying the light-blue wire label 'Vbiasn' (873.0, 146.0). The stub reaches no device: joined to the circuit by name only (second label of the net). Not a scored port position (the circuit-side entry is the pin_stub / text_label entry of the same net)."
+  },
+  {
+   "net": "vbiasp1",
+   "side": "right",
+   "anchor": [
+    817.0,
+    206.5
+   ],
+   "drawn_as": "pin_glyph",
+   "glyph": "virtuoso_input_pin",
+   "drawn_name": "Vbiasp1",
+   "text_center": [
+    744.5,
+    209.5
+   ],
+   "note": "Pin legend at the right edge: red Virtuoso input-pin pentagon (centre (817.0, 206.5)) with its red name 'Vbiasp1' left of it and a short stub on its right (y~207.0, x 831-904, free end right) carrying the light-blue wire label 'Vbiasp1' (873.0, 192.0). The stub reaches no device: joined to the circuit by name only (second label of the net). Not a scored port position (the circuit-side entry is the pin_stub / text_label entry of the same net)."
+  },
+  {
+   "net": "vbiasp2",
+   "side": "right",
+   "anchor": [
+    817.0,
+    250.0
+   ],
+   "drawn_as": "pin_glyph",
+   "glyph": "virtuoso_input_pin",
+   "drawn_name": "Vbiasp2",
+   "text_center": [
+    745.0,
+    253.0
+   ],
+   "note": "Pin legend at the right edge: red Virtuoso input-pin pentagon (centre (817.0, 250.0)) with its red name 'Vbiasp2' left of it and a short stub on its right (y~250.0, x 831-904, free end right) carrying the light-blue wire label 'Vbiasp2' (873.5, 235.5). The stub reaches no device: joined to the circuit by name only (second label of the net). Not a scored port position (the circuit-side entry is the pin_stub / text_label entry of the same net)."
+  },
+  {
+   "net": "voutp",
+   "side": "right",
+   "anchor": [
+    903.0,
+    336.5
+   ],
+   "drawn_as": "pin_glyph",
+   "glyph": "virtuoso_output_pin",
+   "drawn_name": "Voutp",
+   "text_center": [
+    955.0,
+    339.5
+   ],
+   "note": "Pin legend at the right edge: red Virtuoso output-pin pentagon (centre (903.0, 336.5)) with its red name 'Voutp' right of it and a short stub on its left (y~336.5, x 788-888, free end left) carrying the light-blue wire label 'Voutp' (830.5, 322.5). The stub reaches no device: joined to the circuit by name only (second label of the net). Not a scored port position (the circuit-side entry is the pin_stub / text_label entry of the same net)."
+  },
+  {
+   "net": "voutn",
+   "side": "right",
+   "anchor": [
+    903.0,
+    394.5
+   ],
+   "drawn_as": "pin_glyph",
+   "glyph": "virtuoso_output_pin",
+   "drawn_name": "Voutn",
+   "text_center": [
+    954.5,
+    394.5
+   ],
+   "note": "Pin legend at the right edge: red Virtuoso output-pin pentagon (centre (903.0, 394.5)) with its red name 'Voutn' right of it and a short stub on its left (y~395.0, x 788-888, free end left) carrying the light-blue wire label 'Voutn' (830.5, 377.5). The stub reaches no device: joined to the circuit by name only (second label of the net). Not a scored port position (the circuit-side entry is the pin_stub / text_label entry of the same net)."
+  }
+ ],
+ "rails": [
+  {
+   "net": "vdd!",
+   "drawn_as": "tee_symbol",
+   "positions": [
+    [
+     398.5,
+     49.0
+    ]
+   ],
+   "summary": "top: one Virtuoso global 'vdd' symbol (tee bar y~49, x 362-435; stem x~399 down to its pin (398.5,106.5); red name 'vdd' (425.5,72) right of the stem), on the main axis, feeding the top rail through the dot (398,120)."
+  },
+  {
+   "net": "vdd!",
+   "drawn_as": "rail_line",
+   "positions": [
+    [
+     124.0,
+     120.5
+    ],
+    [
+     485.5,
+     120.5
+    ]
+   ],
+   "summary": "top rail y~120.5 (x 124-485): left corner (124,121) down to the I3 top pin, dot (312,120) down to the M9 source, dot (398,120) under the vdd symbol, right corner (485,121) down to the M8 source. The M9/M8 bulks are tied to their sources by short wires on the S/D leads."
+  },
+  {
+   "net": "0",
+   "drawn_as": "ground_symbol",
+   "positions": [
+    [
+     311.5,
+     676.0
+    ]
+   ],
+   "summary": "bottom: one Virtuoso global 'gnd' symbol (pin (311.5,625.5) on the ground wire, stem x~311.5 y 632-669, triangle x 297-326, y 669-683; red name 'gnd' (340,651.5)), under the left stack lead, 87 px left of the main axis."
+  },
+  {
+   "net": "0",
+   "drawn_as": "rail_line",
+   "positions": [
+    [
+     124.0,
+     626.0
+    ],
+    [
+     456.0,
+     626.0
+    ]
+   ],
+   "summary": "bottom wire y~626 (x 124-462): left corner (124,626) up to the M4 source, gnd symbol pin (311.5,625.5), dots (240,626) (M10 bulk vertical x=240), (341,626) (M1 bulk vertical x=340), (413,626) (M3 source) and the right end dot (456,626) (M0 bulk vertical x=456 plus the M2 bulk flight line). M4/M3 bulks are tied to their sources on the S/D leads."
+  }
+ ],
+ "net_presentation": [
+  {
+   "net": "vdd!",
+   "style": "wire",
+   "note": "Rail: one wire tree, see rails: vdd tee symbol -> stem -> dot (398,120) on the top rail y~120.5 (x 124-485) -> I3 top pin, M9 source (dot (312,120)), M8 source; M9/M8 bulk-to-source ties x=311.5/485.5 (y 136-157). Named only by the symbol text 'vdd'."
+  },
+  {
+   "net": "0",
+   "style": "wire",
+   "note": "Rail: bottom wire y~626 (x 124-462) with the gnd symbol at (311.5,625.5); joins the M4 source (corner (124,626)) and the M3 source (dot (413,626)); bulk wires: M4/M3 tied to their sources, M10 via y~366.5 + x=240, M1 via y~481.5 + x=340, M0 via y~481.5 + x=456, M2 via the dashed flight line to the dot (456,626). Named only by the symbol text 'gnd'."
+  },
+  {
+   "net": "vinp",
+   "style": "label_only",
+   "note": "Two single-terminal pieces joined by name: (1) the M1 gate stub y~481.5 from the free end (153.5,481.5) to the gate pin (253.5,481.5), label 'Vinp' (224.5,466); (2) the legend input pin 'Vinp' (816.5,47.5) with its stub y~48.5 (x 831-904) labelled 'Vinp' (873.5,32.5). No wire joins two terminals; two wire labels."
+  },
+  {
+   "net": "vinn",
+   "style": "label_only",
+   "note": "Mirror of vinp: M0 gate stub y~481.5 (x 549-630) labelled 'Vinn' (585,464); legend pin 'Vinn' (817,105.5) with its stub y~106 labelled 'Vinn' (873.5,88.5). Joined by name only."
+  },
+  {
+   "net": "voutn",
+   "style": "split_wire_and_labels",
+   "note": "(1) Circuit piece: lead x=311.5 from the M7 drain pin (293.5) through the dot (312,308) to the M10 drain pin (336.5), plus the stub y=308 from the dot left to the free end (196,308), label 'Voutn' (238,291). (2) Legend piece: output pin 'Voutn' (903,394.5) with its stub y~395 (x 788-888) labelled 'Voutn' (830.5,377.5). Joined by name only."
+  },
+  {
+   "net": "voutp",
+   "style": "split_wire_and_labels",
+   "note": "Mirror of voutn: lead x=485.5 M6 drain -> dot (485,308) -> M2 drain, stub y=308 right to the free end (645,308), label 'Voutp' (585,293.5); legend output pin 'Voutp' (903,336.5), stub y~336.5 (x 789-888) labelled 'Voutp' (830.5,322.5). Joined by name only."
+  },
+  {
+   "net": "vbiasp2",
+   "style": "split_wire_and_labels",
+   "note": "(1) Gate wire y~164 (x 377-421) joining the M9 and M8 gate pins, label 'Vbiasp2' (397.5,148.5) centred above it on the main axis; (2) legend input pin 'Vbiasp2' (817,250) with its stub y~250 labelled 'Vbiasp2' (873.5,235.5). Joined by name only."
+  },
+  {
+   "net": "vbiasp1",
+   "style": "split_wire_and_labels",
+   "note": "(1) Gate wire y~264.5 (x 377-421) joining the M7 and M6 gate pins, label 'Vbiasp1' (395.5,250); (2) legend pin 'Vbiasp1' (817,206.5), stub y~207 labelled (873,192). Joined by name only."
+  },
+  {
+   "net": "vbiasn",
+   "style": "split_wire_and_labels",
+   "note": "(1) Gate wire y~366.5 (x 377-421) joining the M10 and M2 gate pins, label 'Vbiasn' (397,348); (2) legend pin 'Vbiasn' (816.5,163), stub y~164 labelled (873,146). Joined by name only."
+  },
+  {
+   "net": "net13",
+   "style": "wire",
+   "note": "Unlabelled. Lead x=311.5 (y 199-224) from the M9 drain pin to the M7 source pin, plus the M7 bulk-to-source tie (x=311.5, y 237-257)."
+  },
+  {
+   "net": "net12",
+   "style": "wire",
+   "note": "Unlabelled mirror of net13 on x=485.5: M8 drain to M6 source, plus the M6 bulk-to-source tie."
+  },
+  {
+   "net": "net10",
+   "style": "wire",
+   "note": "Unlabelled. Lead x=311.5 (y 405-446): M10 source pin to M1 drain pin."
+  },
+  {
+   "net": "net11",
+   "style": "wire",
+   "note": "Unlabelled. Lead x=485.5 (y 405-446): M2 source pin to M0 drain pin."
+  },
+  {
+   "net": "net6",
+   "style": "wire",
+   "note": "Unlabelled tail node: horizontal y~510 (x 318-479) from the M1 source pin to the M0 source pin (symmetric about the main axis), dot (413,510) with the drop x=413 (y 510-547) to the M3 drain pin. Crossed without dots by the gnd verticals x=340 and x=456 and by the M2 bulk flight line."
+  },
+  {
+   "net": "net1",
+   "style": "wire",
+   "note": "Unlabelled mirror/bias node: lead x=124.5 from the I3 bottom pin (221.5) down to the M4 drain pin (553.5) with the dot (124,510); diode strap y~510 (x 124-225), down x=225 to the dot (226,582.5) on the gate line y=582.5 (x 187-349) from the M4 gate pin (181.5) to the M3 gate pin (355.5). The gate line is crossed without dots by the gnd verticals x=240 and x=340."
+  }
+ ],
+ "symmetry": [
+  {
+   "axis": "vertical",
+   "coord": 398.4,
+   "pairs": [
+    [
+     "m9",
+     "m8"
+    ],
+    [
+     "m7",
+     "m6"
+    ],
+    [
+     "m10",
+     "m2"
+    ],
+    [
+     "m1",
+     "m0"
+    ]
+   ],
+   "self_symmetric": [],
+   "note": "Both telescopic halves are mirror images about x~398.4: centres 344.25/452.5 (M9/M8, M7/M6, M10/M2) and 279.25/517.5 (M1/M0) all give midpoint 398.4; S/D leads x=311.5/485.5 (axis 398.5), cascode gate pins 370.5/427.5 (axis 399), input gate pins 253.5/542.5 (axis 398). Gates: loads and cascodes face inward toward the shared bias wires (whose labels are centred on the axis), the input pair faces outward (Vinp left, Vinn right); every pair keeps its source direction (PMOS up, NMOS down). On the axis: the vdd tee (x~399) and the tail wire y~510. Not symmetric: the tail M3 (centre 380.5, 18 px left of the axis; drain drop x=413) is not listed as self-symmetric; the reference column (I3, M4), the gnd symbol (x=311.5) and the bulk-to-gnd wires (x=240, 340 on the left; x=456 and the flight line on the right) are one-sided; the output stubs end at x=196 (left) and x=645 (right)."
+  },
+  {
+   "axis": "vertical",
+   "coord": 268.5,
+   "pairs": [
+    [
+     "m4",
+     "m3"
+    ]
+   ],
+   "self_symmetric": [],
+   "note": "Tail current mirror drawn as a facing pair on the bottom row (y=582.5): M4 (gate right, S/D lead x=124.5) and M3 (gate left, S/D lead x=413.5) are mirror images about x~268.5 (centres 156.5/380.5, gate pins 181.5/355.5, S/D leads 124.5/413.5 -> 269), joined by the gate line y=582.5. The diode strap reaches the gate line at x=226, 42 px left of this axis."
+  }
+ ],
+ "rows": [
+  [
+   "i3",
+   "m9",
+   "m8"
+  ],
+  [
+   "m7",
+   "m6"
+  ],
+  [
+   "m10",
+   "m2"
+  ],
+  [
+   "m1",
+   "m0"
+  ],
+  [
+   "m4",
+   "m3"
+  ]
+ ],
+ "columns": [
+  [
+   "i3",
+   "m4"
+  ],
+  [
+   "m1"
+  ],
+  [
+   "m9",
+   "m7",
+   "m10"
+  ],
+  [
+   "m3"
+  ],
+  [
+   "m8",
+   "m6",
+   "m2"
+  ],
+  [
+   "m0"
+  ]
+ ],
+ "groups": [
+  {
+   "name": "pmos_current_sources",
+   "function": "PMOS current-source loads M9/M8 (gates on Vbiasp2, sources and bulks on vdd!), top of the two stacks, gates facing inward.",
+   "devices": [
+    "m9",
+    "m8"
+   ],
+   "drawn_box": false
+  },
+  {
+   "name": "pmos_cascodes",
+   "function": "PMOS cascodes M7/M6 (gates on Vbiasp1, bulks tied to their own sources net13/net12), drains on voutn/voutp.",
+   "devices": [
+    "m7",
+    "m6"
+   ],
+   "drawn_box": false
+  },
+  {
+   "name": "nmos_cascodes",
+   "function": "NMOS cascodes M10/M2 (gates on Vbiasn, bulks to gnd), drains on voutn/voutp, sources on the input-pair drains net10/net11.",
+   "devices": [
+    "m10",
+    "m2"
+   ],
+   "drawn_box": false
+  },
+  {
+   "name": "input_pair",
+   "function": "NMOS differential pair M1 (Vinp, left) / M0 (Vinn, right) on the stack leads, gates facing outward, common source net6 (tail wire y~510).",
+   "devices": [
+    "m1",
+    "m0"
+   ],
+   "drawn_box": false
+  },
+  {
+   "name": "tail_current_mirror",
+   "function": "NMOS mirror on the bottom row: diode-connected M4 (far left, under I3) and tail M3 (right of it, drain on net6), facing each other on the gate line y=582.5.",
+   "devices": [
+    "m4",
+    "m3"
+   ],
+   "drawn_box": false
+  },
+  {
+   "name": "bias_reference",
+   "function": "Ideal reference current source I3 (idc, vdd! -> net1) hanging from the left end of the vdd rail on the lead x=124.5 that runs down to the M4 drain.",
+   "devices": [
+    "i3"
+   ],
+   "drawn_box": false
+  }
+ ],
+ "signal_flow": {
+  "inputs_side": "left and right: vinp enters from the left (labelled stub, free end (153.5,481.5)) into M1 and vinn from the right (free end (630,481.5)) into M0, mirror-symmetric on the input-pair row in the lower part of the stacks. The bias voltages Vbiasp2/Vbiasp1/Vbiasn are labelled interior gate wires between the paired gates on the axis; the reference current I3 sits at the top-left. All seven pins are also drawn as an unwired-to-circuit pin legend at the right edge (input pins x~817, y 47.5-250; output pins x~903, y 336.5/394.5), joined by name.",
+  "outputs_side": "left and right: voutn leaves to the left (free end (196,308)) and voutp to the right (free end (645,308)) at y=308, between the PMOS cascode row (y=265) and the NMOS cascode row (y=365.5).",
+  "direction": "bottom-to-top within each half (input pair y~481 -> NMOS cascode -> output node y=308); vdd at the top, ground at the bottom; halves mirrored about x~398.4",
+  "notes": "Fully differential telescopic cascode OTA (netlist cell name cascode_current_mirror_ota) drawn as two four-high stacks on the leads x=311.5 and x=485.5 (top to bottom: PMOS source M9/M8, PMOS cascode M7/M6, output tap y=308, NMOS cascode M10/M2, input NMOS M1/M0), rows ~100 px apart, with the tail wire y~510 and below it the mirror row M4 | M3 on the gate line y=582.5. The reference column (I3 above M4 on the lead x=124.5) is at the far left; the top rail y~120.5 spans I3 to M8 under the vdd tee on the axis; the gnd wire y~626 spans M4 to x=456 with the gnd symbol under the left stack. 4-terminal symbols: bulks are tied on the S/D leads (M9, M8, M7, M6, M4, M3) or wired to gnd (M10 x=240, M1 x=340, M0 x=456, M2 by a dashed flight line). Every device shows its name, nfin and l. Drawing extent x 108-984 (circuit x 108-645), y 23-683."
+ },
+ "topology_differences": [
+  "No connectivity mismatch: all 11 devices of the input (m0-m4, m6-m10, i3) are drawn exactly once with the same names (M0..M10 without M5, I3), and every gate/drain/source/bulk terminal traced from wires, junction dots, the flight line and name labels matches the netlist: m9/m8 s=vdd! b=vdd! g=vbiasp2 d=net13/net12; m7/m6 s=net13/net12 (bulk = own source) g=vbiasp1 d=voutn/voutp; m10/m2 d=voutn/voutp g=vbiasn s=net10/net11 b=0; m1/m0 d=net10/net11 g=vinp/vinn s=net6 b=0; m3 d=net6 g=net1 s=b=0; m4 d=g=net1 s=b=0; i3 vdd! -> net1.",
+  "Bulk terminals are drawn (4-terminal Virtuoso symbols with source arrows and body arrows). The M2 bulk-to-gnd connection exists only as a red dashed flight line (Virtuoso flight route) from the M2 bulk pin (485.5,366.5) to the gnd dot (456,626); every other connection is a solid wire.",
+  "Ports: the seven subckt pins are drawn twice: as labelled stubs/wires at the circuit (Vinp/Vinn stubs at the input gates, Voutn/Voutp stubs at the output nodes, labelled bias gate wires) and as a pin legend at the right edge (Virtuoso input/output pin glyphs with labelled stubs that reach no device), joined by name only. vdd! and 0 appear only as the global 'vdd' tee and 'gnd' symbols.",
+  "I3 is drawn as the analogLib idc symbol with the parameter text 'idc=idc' (testbench .PARAM idc=20u); the MOS parameters shown (nfin=3 for M9/M8, nfin=5 for M7/M6/M10/M2, nfin=10 for M1/M0/M4/M3, l=20n everywhere) agree with the netlist; w is not shown.",
+  "Drawn net names are capitalised (Vinp, Vinn, Voutp, Voutn, Vbiasn, Vbiasp1, Vbiasp2) versus the lowercase netlist names; supply names 'vdd'/'gnd' are the symbol names of the netlist globals vdd! and 0.",
+  "The testbench of the source deck (sources v0-v5, the switched-capacitor network c0-c7 and switches m0-m11 of the top cell) is not drawn, consistent with the generation input (OTA subckt only)."
+ ],
+ "confidence_notes": [
+  "Frame: 1021x699 Virtuoso screenshot on a black background, colour classes: green symbol strokes, red 12x12 pin squares (44 found: 10 MOS x 4, I3 x 2, vdd and gnd symbol pins) and red instance/pin names, 2-px blue wires, light-blue 13-px octagonal junction dots and wire labels, orange parameter text. Coordinates come from pixel classification (run detection on wire/stroke colours, connected components) cross-checked on grid crops (/tmp/claude-0/r6/work/ann/tota_v_*.png); about +/-1 px.",
+  "MOS centre: x = midpoint between the channel line and the gate plate (intensity-weighted stroke centres: left stack 340.3/348.1 -> 344.25, right stack 448.8/456.4 -> 452.5, M1 276.0/282.7 -> 279.25, M0 514.0/520.8 -> 517.5, M4 153.0/159.8 -> 156.5, M3 376.8/384.4 -> 380.5), y = middle of the channel run (equals the gate-pin y within 1 px). bbox = extent of the green strokes (incl. source arrow and gate bubble) and the four red pin squares. I3 centre = midpoint of its two pins (124.5,134.5)/(124.5,221.5) = centre of the circle pair (y 156-201).",
+  "Source direction from the triangle arrow on the source lead (checked for all 10 MOS): PMOS sources up (top pins, vdd side), NMOS sources down. Body arrows agree with the polarity (PMOS pointing out of the channel to the bulk pin, NMOS pointing in); PMOS gates carry a bubble. Bulk pins sit on the S/D lead between source and drain.",
+  "Junction dots (11): (312,120), (398,120), (312,308), (485,308), (124,510), (413,510), (226,582.5), (240,626), (341,626), (413,626), (456,626); the gnd symbol pin sits on the gnd wire (311.5,625.5) without a dot. Crossings without dots: x=240 over the Vinp stub (y 481.5) and the gate line (y 582.5); x=340 over net6 (y 510) and the gate line; x=456 over net6. The flight line crosses the M0 bulk wire, net6 and the x=456 wire and grazes the left edges of the M2 source and M0 drain pin squares without connecting (a flight line joins only its two endpoints; the pair record in data/align_pairs/inputs.json notes the same).",
+  "Rows and columns as the scorer clusters the centres (pitch 101 px, tie 0.35 pitch = 35.35 px): I3 (y 178) joins the M9/M8 row (y 164); I3 and M4 share the lead x=124.5 (centres 32 px apart) and form one column. M3 (x 380.5) is 36.25 px from the left-stack column (344.25), only 0.9 px beyond the tie, and is kept as its own column (its S/D lead x=413.5 is shared with no other device). M1/M0 share the stack leads x=311.5/485.5 but face the other way, so by centre they are separate columns.",
+  "Ports: the circuit-side entries are scored (pin_stub at the free stub ends of vinp/vinn/voutn/voutp; the bias nets as interior text_label at the label centres); the seven legend pins are pin_glyph (not scored), as in the cdb_lfa_comparator_clocked legend. All seven port nets carry exactly two wire labels (circuit + legend stub), so they are label nets (label_only for vinp/vinn, whose circuit piece is a single gate stub; split_wire_and_labels for the others). The red pin names next to the legend glyphs are pin names, not wire labels.",
+  "Ignored non-circuit marks: the grey/white editor grid dots (major white dots at x 196/427/657/887, y 78/308/538; one coincides with the free end of the voutn stub), a tiny yellow square at (9,47) in the top-left corner, and the text overlaps around the voutn stub ('Voutn', M7 'l=20n', 'M10')."
+ ],
+ "provenance": "round 6: new annotation; image data/align_pairs/a2019_telescopic_ota_virtuoso/schematic_ota.PNG (Virtuoso screenshot of the same telescopic OTA: black background, device names M0..M10 and I3 printed, 4-terminal symbols with explicit bulk ties); single annotator (Claude subagent) from pixel classification and grid crops, checked with the overlay and the loader; evaluation data only; adversarial check (round 6, second annotator): drawing re-traced on zoomed crops and pixel columns (device names, every S/D/bulk/gate connection incl. the M2 bulk flight line, source/bulk ties vs bulk-drain gaps, gate sides, centres, pairs and axes, rows, columns, port free ends), overlay and loader checked; no correction needed"
+}

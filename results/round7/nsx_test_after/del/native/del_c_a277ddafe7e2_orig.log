@@ -1,0 +1,46 @@
+Netgen 1.5.272 compiled on Tue Mar  5 23:16:53 UTC 2024
+Warning: netgen command 'format' use fully-qualified name '::netgen::format'
+Warning: netgen command 'global' use fully-qualified name '::netgen::global'
+Generating JSON file result
+Reading netlist file /tmp/r4lvs_fqj3nrr8/orig.spice
+Reading netlist file /tmp/r4lvs_fqj3nrr8/xschem.spice
+
+Reading setup file /tmp/n2s_netgen_setup/generic_bound.tcl
+
+No property as found for device rfnmos
+No property ad found for device rfnmos
+No property ps found for device rfnmos
+No property pd found for device rfnmos
+No property as found for device rfnmos
+No property ad found for device rfnmos
+No property ps found for device rfnmos
+No property pd found for device rfnmos
+No property area found for device rfcmim
+No property area found for device rfcmim
+Comparison output logged to file /tmp/claude-0/r7/nsx_test_after/del/native/del_c_a277ddafe7e2_orig.txt
+Logging to file "/tmp/claude-0/r7/nsx_test_after/del/native/del_c_a277ddafe7e2_orig.txt" enabled
+
+Contents of circuit 1:  Circuit: 'top'
+Circuit top contains 8 device instances.
+  Class: rfnmos                instances:   3
+  Class: rppd                  instances:   2
+  Class: rsil                  instances:   1
+  Class: rfcmim                instances:   2
+Circuit contains 10 nets.
+Contents of circuit 2:  Circuit: 'extracted'
+Circuit extracted contains 8 device instances.
+  Class: rfnmos                instances:   3
+  Class: rppd                  instances:   2
+  Class: rsil                  instances:   1
+  Class: rfcmim                instances:   2
+Circuit contains 10 nets.
+
+Circuit 1 contains 8 devices, Circuit 2 contains 8 devices.
+Circuit 1 contains 10 nets,    Circuit 2 contains 10 nets.
+
+
+Final result: 
+Circuits match uniquely.
+.
+Logging to file "/tmp/claude-0/r7/nsx_test_after/del/native/del_c_a277ddafe7e2_orig.txt" disabled
+LVS Done.

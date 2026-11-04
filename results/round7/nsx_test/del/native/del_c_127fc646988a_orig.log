@@ -1,0 +1,56 @@
+Netgen 1.5.272 compiled on Tue Mar  5 23:16:53 UTC 2024
+Warning: netgen command 'format' use fully-qualified name '::netgen::format'
+Warning: netgen command 'global' use fully-qualified name '::netgen::global'
+Generating JSON file result
+Reading netlist file /tmp/r4lvs_s2ugt7n5/orig.spice
+Reading netlist file /tmp/r4lvs_s2ugt7n5/xschem.spice
+
+Reading setup file /tmp/claude-0/r7/nsx_test/del/native/del_c_127fc646988a_orig.setup.tcl
+
+No property as found for device sky130_fd_pr__nfet_01v8
+No property ad found for device sky130_fd_pr__nfet_01v8
+No property ps found for device sky130_fd_pr__nfet_01v8
+No property pd found for device sky130_fd_pr__nfet_01v8
+No property w found for device sky130_fd_pr__res_xhigh_po_0p69
+No property w found for device sky130_fd_pr__res_xhigh_po_0p69
+No property ad found for device sky130_fd_pr__nfet_01v8
+No property as found for device sky130_fd_pr__nfet_01v8
+No property pd found for device sky130_fd_pr__nfet_01v8
+No property ps found for device sky130_fd_pr__nfet_01v8
+Comparison output logged to file /tmp/claude-0/r7/nsx_test/del/native/del_c_127fc646988a_orig.txt
+Logging to file "/tmp/claude-0/r7/nsx_test/del/native/del_c_127fc646988a_orig.txt" enabled
+
+Contents of circuit 1:  Circuit: 'top'
+Circuit top contains 25 device instances.
+  Class: sky130_fd_pr__nfet_01v8 instances:   3
+  Class: sky130_fd_pr__res_xhigh_po_0p69 instances:  22
+Circuit contains 24 nets.
+Contents of circuit 2:  Circuit: 'extracted'
+Circuit extracted contains 25 device instances.
+  Class: sky130_fd_pr__nfet_01v8 instances:   3
+  Class: sky130_fd_pr__res_xhigh_po_0p69 instances:  22
+Circuit contains 24 nets.
+
+Circuit was modified by parallel/series device merging.
+New circuit summary:
+
+Contents of circuit 1:  Circuit: 'top'
+Circuit top contains 6 device instances.
+  Class: sky130_fd_pr__nfet_01v8 instances:   3
+  Class: sky130_fd_pr__res_xhigh_po_0p69 instances:   3
+Circuit contains 5 nets.
+Contents of circuit 2:  Circuit: 'extracted'
+Circuit extracted contains 6 device instances.
+  Class: sky130_fd_pr__nfet_01v8 instances:   3
+  Class: sky130_fd_pr__res_xhigh_po_0p69 instances:   3
+Circuit contains 5 nets.
+
+Circuit 1 contains 6 devices, Circuit 2 contains 6 devices.
+Circuit 1 contains 5 nets,    Circuit 2 contains 5 nets.
+
+
+Final result: 
+Circuits match uniquely.
+.
+Logging to file "/tmp/claude-0/r7/nsx_test/del/native/del_c_127fc646988a_orig.txt" disabled
+LVS Done.

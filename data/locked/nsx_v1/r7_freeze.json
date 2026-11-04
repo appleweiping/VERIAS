@@ -1,0 +1,7 @@
+{
+ "freeze_tag": "r7-generality-freeze",
+ "what": "Round 7 generality test: the method under test is the framework at the commit that adds this file (the local annotated tag r7-generality-freeze points at it). Production arm rules+r5+r7, seed 0, LLM-free, scripts/r4_run_designer.py; one-shot driver scripts/r7_nsx/run_sample.sh.",
+ "gated": "ALIGN gate g8 at ac82903 (framework and scripts identical to this commit): 55/55 certified, re-verified, name-bound; ngspice 55/55, 973/973 mutants; deliverables byte-identical to results/round7/deliverables_r7_s0.",
+ "why_a_marker": "Protocol deviation 5: this session's git proxy refuses tag pushes, so the freeze is published by pushing this commit on the working branch claude/stoic-goodall-lxvczv; the push completion time is the T_push of the protocol (R_test = first quicknet round at or after T_push + 600 s). scripts/r7_nsx/draw_r7.py checks that the tagged commit is on origin's branch and carries this file.",
+ "protocol": "refine-logs/round7/GENERALITY_PROTOCOL.md"
+}

@@ -45,6 +45,8 @@ class Evaluator:
 
     def __call__(self, ctx, state, labels, cfg) -> Eval:
         pl, geom, block_of = placement(ctx, state, cfg)
+        if getattr(cfg, "rail_intent", False):   # round 7 (rails-fallback): the arrangement source, for drawing._rail_rungs
+            pl.arr_source = str(getattr(getattr(state, "arr", None), "source", "") or "")
         ph = placement_hash(pl)
         key = (ph, frozenset(labels), cfg.gate, cfg.bulk4, cfg.rrr_iters, cfg.rung0, cfg.production,
                getattr(cfg, "tree_heuristic", "bbox"))

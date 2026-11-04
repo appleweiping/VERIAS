@@ -1,0 +1,114 @@
+{
+ "condition": "raw",
+ "convert_report": {
+  "by_kind": {
+   "nmos": 6,
+   "pmos": 3
+  },
+  "control_blocks": 0,
+  "converted": 9,
+  "extra_pins": {},
+  "kept_x": [],
+  "ok": true,
+  "pdk": "sky130",
+  "pin_count_errors": [],
+  "unknown_models": []
+ },
+ "deck": "/tmp/claude-0/r7/nsx_test/inputs/c_eb77edfe9191.sp",
+ "deck_sha256": "ebbd11b6ad1e720c7115c0f7ed9b9cf373e19bed15aa10d6beceb596ad98d815",
+ "dev": {
+  "M1": "M6",
+  "M2": "M7",
+  "M3": "M9",
+  "M4": "M5",
+  "M5": "M3",
+  "M6": "M4",
+  "M7": "M1",
+  "M8": "M8",
+  "M9": "M2"
+ },
+ "dev_converted": {
+  "M1": "M6",
+  "M2": "M7",
+  "M3": "M9",
+  "M4": "M5",
+  "M5": "M3",
+  "M6": "M4",
+  "M7": "M1",
+  "M8": "M8",
+  "M9": "M2"
+ },
+ "diagnostic_workaround": null,
+ "id": "c_eb77edfe9191",
+ "ingest_ok": true,
+ "license": [
+  "Apache-2.0"
+ ],
+ "n_devices": 9,
+ "net": {
+  "Ib": "Ib",
+  "VDD": "VDD",
+  "VSS": "VSS",
+  "Vn": "Vn",
+  "Vout": "Vout",
+  "Vp": "Vp",
+  "net1": "net1",
+  "node": "node"
+ },
+ "net_map_issues": [],
+ "opaque_id": "nsx001",
+ "path": "xschem/sky130_leo_ip__ota5t.sch",
+ "pdk": "sky130",
+ "ports": [
+  {
+   "direction": "in",
+   "name": "Vp",
+   "role": "signal"
+  },
+  {
+   "direction": "in",
+   "name": "Vn",
+   "role": "signal"
+  },
+  {
+   "direction": "out",
+   "name": "Vout",
+   "role": "signal"
+  },
+  {
+   "direction": "inout",
+   "name": "VDD",
+   "role": "supply"
+  },
+  {
+   "direction": "inout",
+   "name": "VSS",
+   "role": "ground"
+  },
+  {
+   "direction": "in",
+   "name": "Ib",
+   "role": "signal"
+  }
+ ],
+ "rails_seen_by_framework": {
+  "VDD": "supply",
+  "VSS": "ground"
+ },
+ "repo": "iic-jku/sky130_leo_ip__ota5t",
+ "roundtrip_issues": [],
+ "roundtrip_ok": true,
+ "sch": "/tmp/claude-0/r7/nsx_test/n2s_data/stage1/iic-jku__sky130_leo_ip__ota5t/xschem/sky130_leo_ip__ota5t.sch",
+ "seed": 0,
+ "sha": "7c2cd7a68db53ce5ba928d368c51bcd770df820c",
+ "sim_netlist": "/tmp/claude-0/r7/nsx_test/n2s_data/netlists/sim/c_eb77edfe9191.spice",
+ "sim_sha256": "d931933fb41360fd6e8c547943a627155f98e64f1eec3622d5f22dd4be72cd47",
+ "spice_ground_merge": [],
+ "sym_dirs": [
+  "/tmp/claude-0/r7/nsx_test/n2s_data/stage1/iic-jku__sky130_leo_ip__ota5t/xschem",
+  "/tmp/claude-0/r7/nsx_test/n2s_data/stage1/iic-jku__sky130_leo_ip__ota5t/xschem",
+  "/tmp/claude-0/r7/nsx_test/n2s_data/stage1/iic-jku__sky130_leo_ip__ota5t"
+ ],
+ "tier": "S",
+ "unresolved_cells": []
+}

@@ -1,0 +1,31 @@
+{
+  "schema": "n2s.independent-test-review.v1",
+  "reviewer": "root",
+  "same_family": true,
+  "status": "accepted_provisionally",
+  "reviewed_files": [
+    "tests/round3/test_I5_component_attribution.py",
+    "tests/round3/test_I6_final_contract.py",
+    "tests/round3/test_I6_hierarchy_recognition.py",
+    "tests/round3/test_I6_review2_contract.py"
+  ],
+  "checks": [
+    "Read complete diff and actual ACCEPTANCE K1/S10/METHOD_V3 authority",
+    "Actual member-bearing collapsed view retains source graph and geometry but fails visible-view check",
+    "Actual final selected partition and complete stage unions pass; wrong premerge partition and swapped visible boundary names fail",
+    "Both flat and nested reparent retain absolute geometry; omitted old origin fails source graph"
+  ],
+  "fresh_test_result": {
+    "passed": 5,
+    "skipped": 1,
+    "failed": 0,
+    "skip": "exact retired S10 True parameter; actual replacement rerun passed"
+  },
+  "issues": [],
+  "sha256": {
+    "tests/round3/test_I5_component_attribution.py": "c2a211ae872e12c1a16276e51bb7343c5a197596886cc59cfbcc9bdd1e028266",
+    "tests/round3/test_I6_final_contract.py": "44c98c3320d16e6b1f7f65906b38cc74b1561a0c0591d4e518e4c03227fba2f6",
+    "tests/round3/test_I6_hierarchy_recognition.py": "4384b146caafc9b66025f6218d37ac9d9127f0eda648b1637c968e0e5b2d0e31",
+    "tests/round3/test_I6_review2_contract.py": "3e3ec227fef08962fc7708da1511bca1879498e5a7fd676d24c9041fd35542ab"
+  }
+}

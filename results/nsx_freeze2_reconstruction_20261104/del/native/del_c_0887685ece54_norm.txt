@@ -1,0 +1,58 @@
+
+Subcircuit summary:
+Circuit 1: extracted                       |Circuit 2: extracted                       
+-------------------------------------------|-------------------------------------------
+sg13_lv_nmos (62->6)                       |sg13_lv_nmos (62->6)                       
+r (2)                                      |(no matching element)                      
+(no matching element)                      |rhigh (2)                                  
+Number of devices: 8                       |Number of devices: 8                       
+Number of nets: 4                          |Number of nets: 4                          
+---------------------------------------------------------------------------------------
+NET mismatches: Class fragments follow (with fanout counts):
+Circuit 1: extracted                       |Circuit 2: extracted                       
+
+---------------------------------------------------------------------------------------
+Net: vin                                   |Net: vin                                   
+  sg13_lv_nmos/gate = 2                    |  sg13_lv_nmos/gate = 2                    
+  r/(end_a|end_b) = 2                      |  rhigh/(end_a|end_b) = 2                  
+---------------------------------------------------------------------------------------
+
+---------------------------------------------------------------------------------------
+Net: vn                                    |Net: VN                                    
+  sg13_lv_nmos/(drain|source) = 12         |  sg13_lv_nmos/(drain|source) = 12         
+  sg13_lv_nmos/bulk = 6                    |  sg13_lv_nmos/bulk = 6                    
+---------------------------------------------------------------------------------------
+DEVICE mismatches: Class fragments follow (with node fanout counts):
+Circuit 1: extracted                       |Circuit 2: extracted                       
+
+---------------------------------------------------------------------------------------
+Instance: sg13_lv_nmos:2                   |Instance: sg13_lv_nmos:2                   
+  (drain,source) = (18,18)                 |  (drain,source) = (18,18)                 
+  gate = 3                                 |  gate = 3                                 
+  bulk = 18                                |  bulk = 18                                
+                                           |                                           
+Instance: sg13_lv_nmos:1                   |Instance: sg13_lv_nmos:1                   
+  (drain,source) = (18,18)                 |  (drain,source) = (18,18)                 
+  gate = 3                                 |  gate = 3                                 
+  bulk = 18                                |  bulk = 18                                
+                                           |                                           
+Instance: sg13_lv_nmos:6                   |Instance: sg13_lv_nmos:6                   
+  (drain,source) = (18,18)                 |  (drain,source) = (18,18)                 
+  gate = 3                                 |  gate = 3                                 
+  bulk = 18                                |  bulk = 18                                
+                                           |                                           
+Instance: sg13_lv_nmos:5                   |Instance: sg13_lv_nmos:5                   
+  (drain,source) = (18,18)                 |  (drain,source) = (18,18)                 
+  gate = 3                                 |  gate = 3                                 
+  bulk = 18                                |  bulk = 18                                
+---------------------------------------------------------------------------------------
+Netlists do not match.
+
+Subcircuit pins:
+Circuit 1: extracted                       |Circuit 2: extracted                       
+-------------------------------------------|-------------------------------------------
+vin                                        |vin                                        
+Cell pin lists are equivalent.
+Device classes extracted and extracted are equivalent.
+
+Final result: Netlists do not match.

@@ -1,0 +1,29 @@
+{
+  "profile": "align_official_image_schema_v1",
+  "scope": "structural_only",
+  "authority": "official_image_adjudicated",
+  "source_repo": "https://github.com/ALIGN-analoglayout/ALIGN-public",
+  "source_commit": "8d3cc2e9aa5511315203eb5cbfd00d2c88fdbd18",
+  "source_path": "CircuitsDatabase/Sized_Netlists/Low_frequency_analog/Comparator_clocked/Netlist_comparator",
+  "source_blob": "0b911fdaf2afac626a9479a34f4b71b3765a5226",
+  "approved_sources": {
+    "cdb_lfa_comparator_clocked": "2244a92c1b938b25dde945b8719972ced2ec5cb234408285d1f6fc99a64aefa6",
+    "cdb_lfa_comparator_clocked_alt": "8a58de8cd5162a172dce2fdba15a27532104e4fe1300d0b8d347c062a0eae2af"
+  },
+  "authority_image": {
+    "relative_path": "cdb_lfa_comparator_clocked/Schematic.PNG",
+    "source_path": "CircuitsDatabase/Sized_Netlists/Low_frequency_analog/Comparator_clocked/Schematic.PNG",
+    "blob": "3e570de7e5dc2332d5cb51f5f7ef7be7fd663ccd",
+    "sha256": "0feb37c127987d74291fd3e164edc9bc72ca0730a1d387b6275a2f1edcd83dc6",
+    "size": [957, 433]
+  },
+  "primitive": {"master": "pch_25", "kind": "pmos", "arity": 4, "ordered_roles": ["d", "g", "s", "b"]},
+  "review_only_evidence": {
+    "image_region": [185, 35, 490, 225],
+    "M0": {"source_line": 27, "ordered_nodes": ["net020", "VINP", "net023", "VDD"]},
+    "M1": {"source_line": 28, "ordered_nodes": ["net021", "VINN", "net023", "VDD"]},
+    "trace": "Gate bubbles/PMOS symbols agree with explicit bare-PMOS M3/M4/M2. Upper source leads share the M3 drain component net023; lower drains connect to M4/M2 source components net020/net021. Each distinct body stub is explicitly labelled VDD. Coordinates and node traces are review evidence only, never layout or pin-value inputs."
+  },
+  "numerical_model": "original_model_unavailable",
+  "limitations": "No foundry identity, voltage rating, W/L or numerical parameters inferred. Preserve source l=20u, w=400n, m=1 and nf=1; type/ordered roles only. Strict-source rows remain blocked."
+}

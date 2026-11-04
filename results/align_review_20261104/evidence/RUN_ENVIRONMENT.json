@@ -1,0 +1,91 @@
+{
+  "started_utc": "2026-11-04T14:33:19.358687+00:00",
+  "source_manifest": "/workspace/n2s-cloud/round7/strict-input-preparation-55-final/manifest.json",
+  "source_manifest_sha256": "e0fe67c35bd31b3beb5f82777545e2bb7610516439c02c8e4ff86bc9ed92e1be",
+  "pair_count": 55,
+  "input_summary": {
+    "parsed": 47,
+    "blocked": 8
+  },
+  "requested_arm": "rules+r5+r7",
+  "selection_profile": "review_wired",
+  "requested_budget": {
+    "target": 24,
+    "max_attempts": 256,
+    "max_seconds": 900
+  },
+  "workers": 1,
+  "git_head": "09d4ca21e6f19c2f122e9ee874fced20f59b2e36",
+  "tracked_execution_file_sha256": {
+    "scripts/run_align_review.py": "ad1b522bca9f27866c15fa48c86ad088b3b9ff38a363ce44a24a95f8e9eea919",
+    "scripts/r4_run_designer.py": "358ce7bd92403fe102e3e53b90b965d2e3fa7c824bc816475c3fcb7e2651f7a1",
+    "probe/m3/designer_search.py": "831a72b8799ee7adeeca599b55bfa0ef1d56725fb69ea6b85d2dcb84c1434c4c",
+    "probe/m3/drawing.py": "7cbcf60e194a50daa8321bbdad721863b168880eb5ab8ab8ddb4cd215c1b3ea9",
+    "src/n2s/realize.py": "ec5a25b662aed76dfd14331f65696bdfc704ee9d800398190a1da097662008c7",
+    "src/n2s/drawio.py": "30692a96f7cf061b4c5fc9c48ea3760f03cb1803fe54769ab475ff38663de25f",
+    "scripts/verify_align_ngspice.py": "d04ceb267b5323f20d90011ecdcee564c6471c063017e42a465115761697311a"
+  },
+  "cpu_max": "400000 100000",
+  "loadavg": "2.97 3.04 2.32 5/471 144516",
+  "contention_note": "Concurrent original frozen NSX48 run uses three workers under four CPU quota. This ALIGN run uses one worker; runtime comparability is not claimed.",
+  "environment": {
+    "N2S_PROFILE": "r3",
+    "N2S_XSCHEM": "/workspace/n2s-cloud/eda/bin/xschem",
+    "N2S_NGSPICE": "/workspace/n2s-cloud/eda/bin/ngspice",
+    "N2S_NETGEN": "/workspace/n2s-cloud/eda/bin/netgen",
+    "XSCHEM_SHAREDIR": "/workspace/n2s-cloud/eda/share/xschem"
+  },
+  "stable_continuation_alias": "/workspace/n2s-cloud/continuation/align55-review-01",
+  "concurrent_regression_note": "An additional core pytest acceptance suite was observed running alongside NSX3 and ALIGN1 during initial cases.",
+  "post_start_source_changes": [
+    {
+      "file": "src/n2s/binding.py",
+      "loaded_start_sha256": "028aab735653d7b4b17f1c494af8a38810820e2bf11ff8af1fedeace1f461b08",
+      "before_snapshot": "/workspace/n2s-cloud/seven-failure-repair/binding-before.py",
+      "change": "bound_names excludes drawn nets with multiple canonical visible names; these drawings were already rejected by AliasConflict",
+      "effect_claim_from_owner": "completeness metric only; sound/verified/selection unchanged",
+      "runtime_note": "Single persistent worker had imported binding before the edit; no module reload is performed.",
+      "after_sha256": "0fbc77744a02d1d20fba6dc1fa82e8165db630744db50a4b0c3565a81d986f26",
+      "owner_focused_tests": "52 passed",
+      "loaded_source_snapshot": "/workspace/n2s-cloud/continuation/align55-review-01/EXECUTION_SOURCE_SNAPSHOT/src/n2s/binding.py"
+    },
+    {
+      "file": "src/n2s/align_inputs.py",
+      "loaded_start_sha256": "97665a56190f98094042a4f9e5a831da8365251ef62f0891e053180a451411c7",
+      "loaded_source_snapshot": "/workspace/n2s-cloud/continuation/align55-review-01/EXECUTION_SOURCE_SNAPSHOT/src/n2s/align_inputs.py",
+      "change": "Optional named official-image-supported comparator schema API; strict source profile semantics and active47/8 manifest unchanged.",
+      "runtime_note": "Current single persistent worker retains the imported pre-supplement module; no reload.",
+      "after_sha256": "810ae2d4939c0b041bb4c539b6fc75c37684f491c27b4786690fd9aba2ee3763"
+    },
+    {
+      "file": "scripts/run_align_review.py",
+      "loaded_start_sha256": "ad1b522bca9f27866c15fa48c86ad088b3b9ff38a363ce44a24a95f8e9eea919",
+      "loaded_source_snapshot": "/workspace/n2s-cloud/continuation/align55-review-01/EXECUTION_SOURCE_SNAPSHOT/scripts/run_align_review.py",
+      "after_sha256": "7b1500ef1ff8c21127ae9cb9ee69685fa0a674f72c0699d4e6f6c5440e47727f",
+      "change": "Future invocations use registry_for(meta) to preserve explicit case-scoped optional schema contexts; strict branch remains identical None/align_registry.",
+      "runtime_note": "Current persistent strict55 worker runs the startup code and does not reload this file."
+    }
+  ],
+  "execution_source_snapshots": {
+    "scripts/run_align_review.py": "/workspace/n2s-cloud/continuation/align55-review-01/EXECUTION_SOURCE_SNAPSHOT/scripts/run_align_review.py",
+    "scripts/r4_run_designer.py": "/workspace/n2s-cloud/continuation/align55-review-01/EXECUTION_SOURCE_SNAPSHOT/scripts/r4_run_designer.py",
+    "probe/m3/designer_search.py": "/workspace/n2s-cloud/continuation/align55-review-01/EXECUTION_SOURCE_SNAPSHOT/probe/m3/designer_search.py",
+    "probe/m3/drawing.py": "/workspace/n2s-cloud/continuation/align55-review-01/EXECUTION_SOURCE_SNAPSHOT/probe/m3/drawing.py",
+    "src/n2s/realize.py": "/workspace/n2s-cloud/continuation/align55-review-01/EXECUTION_SOURCE_SNAPSHOT/src/n2s/realize.py",
+    "src/n2s/drawio.py": "/workspace/n2s-cloud/continuation/align55-review-01/EXECUTION_SOURCE_SNAPSHOT/src/n2s/drawio.py",
+    "scripts/verify_align_ngspice.py": "/workspace/n2s-cloud/continuation/align55-review-01/EXECUTION_SOURCE_SNAPSHOT/scripts/verify_align_ngspice.py"
+  },
+  "concurrent_workloads": [
+    {
+      "started_utc": "2026-11-04T15:02:31.941670+00:00",
+      "task": "separate comparator official-image-schema supplemental repair",
+      "budget": {
+        "target": 4,
+        "max_attempts": 64,
+        "max_seconds": 180
+      },
+      "workers": 1,
+      "scope": "does not alter strict55 manifest/profile/outcomes; adds contention, no runtime comparison"
+    }
+  ]
+}

@@ -1,0 +1,1030 @@
+{
+  "trace": [
+    {
+      "source": "/workspace/Netlist2Schematic/data/align_pairs/ex_double_tail_sense_amplifier/double_tail_sense_amplifier.sp",
+      "source_lines": [
+        1
+      ],
+      "raw": ".subckt double_tail_sense_amplifier CLK CLK_B DIN DIP VDD VIN VIP VON VOP VSS",
+      "code": ".subckt double_tail_sense_amplifier CLK CLK_B DIN DIP VDD VIN VIP VON VOP VSS",
+      "tokens": [
+        ".subckt",
+        "double_tail_sense_amplifier",
+        "CLK",
+        "CLK_B",
+        "DIN",
+        "DIP",
+        "VDD",
+        "VIN",
+        "VIP",
+        "VON",
+        "VOP",
+        "VSS"
+      ],
+      "scope": "double_tail_sense_amplifier",
+      "keyword": ".subckt",
+      "block": null,
+      "disposition": "included",
+      "normalized": ".subckt double_tail_sense_amplifier CLK CLK_B DIN DIP VDD VIN VIP VON VOP VSS",
+      "transformations": [],
+      "normalized_line": 1,
+      "original_fields": null
+    },
+    {
+      "source": "/workspace/Netlist2Schematic/data/align_pairs/ex_double_tail_sense_amplifier/double_tail_sense_amplifier.sp",
+      "source_lines": [
+        2
+      ],
+      "raw": "MTAIL_P_1 REGEN_SOURCE CLK_B VDD VDD pmos_rvt w=200e-9 nfin=2 l=60e-9  nf=12",
+      "code": "MTAIL_P_1 REGEN_SOURCE CLK_B VDD VDD pmos_rvt w=200e-9 nfin=2 l=60e-9  nf=12",
+      "tokens": [
+        "MTAIL_P_1",
+        "REGEN_SOURCE",
+        "CLK_B",
+        "VDD",
+        "VDD",
+        "pmos_rvt",
+        "w=200e-9",
+        "nfin=2",
+        "l=60e-9",
+        "nf=12"
+      ],
+      "scope": "double_tail_sense_amplifier",
+      "keyword": "mtail_p_1",
+      "block": null,
+      "disposition": "included",
+      "normalized": "MTAIL_P_1 REGEN_SOURCE CLK_B VDD VDD pmos_rvt w=200e-9 nfin=2 l=60e-9  nf=12",
+      "transformations": [],
+      "normalized_line": 2,
+      "original_fields": {
+        "name": "MTAIL_P_1",
+        "nodes": [
+          "REGEN_SOURCE",
+          "CLK_B",
+          "VDD",
+          "VDD"
+        ],
+        "master": "pmos_rvt",
+        "parameters": [
+          "w=200e-9",
+          "nfin=2",
+          "l=60e-9",
+          "nf=12"
+        ],
+        "parenthesized": false,
+        "scope": "double_tail_sense_amplifier",
+        "source_lines": [
+          2
+        ]
+      }
+    },
+    {
+      "source": "/workspace/Netlist2Schematic/data/align_pairs/ex_double_tail_sense_amplifier/double_tail_sense_amplifier.sp",
+      "source_lines": [
+        3
+      ],
+      "raw": "MTAIL_P_2 REGEN_SOURCE CLK_B VDD VDD pmos_rvt w=200e-9 nfin=2 l=60e-9  nf=12",
+      "code": "MTAIL_P_2 REGEN_SOURCE CLK_B VDD VDD pmos_rvt w=200e-9 nfin=2 l=60e-9  nf=12",
+      "tokens": [
+        "MTAIL_P_2",
+        "REGEN_SOURCE",
+        "CLK_B",
+        "VDD",
+        "VDD",
+        "pmos_rvt",
+        "w=200e-9",
+        "nfin=2",
+        "l=60e-9",
+        "nf=12"
+      ],
+      "scope": "double_tail_sense_amplifier",
+      "keyword": "mtail_p_2",
+      "block": null,
+      "disposition": "included",
+      "normalized": "MTAIL_P_2 REGEN_SOURCE CLK_B VDD VDD pmos_rvt w=200e-9 nfin=2 l=60e-9  nf=12",
+      "transformations": [],
+      "normalized_line": 3,
+      "original_fields": {
+        "name": "MTAIL_P_2",
+        "nodes": [
+          "REGEN_SOURCE",
+          "CLK_B",
+          "VDD",
+          "VDD"
+        ],
+        "master": "pmos_rvt",
+        "parameters": [
+          "w=200e-9",
+          "nfin=2",
+          "l=60e-9",
+          "nf=12"
+        ],
+        "parenthesized": false,
+        "scope": "double_tail_sense_amplifier",
+        "source_lines": [
+          3
+        ]
+      }
+    },
+    {
+      "source": "/workspace/Netlist2Schematic/data/align_pairs/ex_double_tail_sense_amplifier/double_tail_sense_amplifier.sp",
+      "source_lines": [
+        4
+      ],
+      "raw": "MINV_P_P VOP VON REGEN_SOURCE VDD pmos_rvt w=200e-9 nfin=2 l=60e-9  nf=12",
+      "code": "MINV_P_P VOP VON REGEN_SOURCE VDD pmos_rvt w=200e-9 nfin=2 l=60e-9  nf=12",
+      "tokens": [
+        "MINV_P_P",
+        "VOP",
+        "VON",
+        "REGEN_SOURCE",
+        "VDD",
+        "pmos_rvt",
+        "w=200e-9",
+        "nfin=2",
+        "l=60e-9",
+        "nf=12"
+      ],
+      "scope": "double_tail_sense_amplifier",
+      "keyword": "minv_p_p",
+      "block": null,
+      "disposition": "included",
+      "normalized": "MINV_P_P VOP VON REGEN_SOURCE VDD pmos_rvt w=200e-9 nfin=2 l=60e-9  nf=12",
+      "transformations": [],
+      "normalized_line": 4,
+      "original_fields": {
+        "name": "MINV_P_P",
+        "nodes": [
+          "VOP",
+          "VON",
+          "REGEN_SOURCE",
+          "VDD"
+        ],
+        "master": "pmos_rvt",
+        "parameters": [
+          "w=200e-9",
+          "nfin=2",
+          "l=60e-9",
+          "nf=12"
+        ],
+        "parenthesized": false,
+        "scope": "double_tail_sense_amplifier",
+        "source_lines": [
+          4
+        ]
+      }
+    },
+    {
+      "source": "/workspace/Netlist2Schematic/data/align_pairs/ex_double_tail_sense_amplifier/double_tail_sense_amplifier.sp",
+      "source_lines": [
+        5
+      ],
+      "raw": "MINV_P_N VON VOP REGEN_SOURCE VDD pmos_rvt w=200e-9 nfin=2 l=60e-9  nf=12",
+      "code": "MINV_P_N VON VOP REGEN_SOURCE VDD pmos_rvt w=200e-9 nfin=2 l=60e-9  nf=12",
+      "tokens": [
+        "MINV_P_N",
+        "VON",
+        "VOP",
+        "REGEN_SOURCE",
+        "VDD",
+        "pmos_rvt",
+        "w=200e-9",
+        "nfin=2",
+        "l=60e-9",
+        "nf=12"
+      ],
+      "scope": "double_tail_sense_amplifier",
+      "keyword": "minv_p_n",
+      "block": null,
+      "disposition": "included",
+      "normalized": "MINV_P_N VON VOP REGEN_SOURCE VDD pmos_rvt w=200e-9 nfin=2 l=60e-9  nf=12",
+      "transformations": [],
+      "normalized_line": 5,
+      "original_fields": {
+        "name": "MINV_P_N",
+        "nodes": [
+          "VON",
+          "VOP",
+          "REGEN_SOURCE",
+          "VDD"
+        ],
+        "master": "pmos_rvt",
+        "parameters": [
+          "w=200e-9",
+          "nfin=2",
+          "l=60e-9",
+          "nf=12"
+        ],
+        "parenthesized": false,
+        "scope": "double_tail_sense_amplifier",
+        "source_lines": [
+          5
+        ]
+      }
+    },
+    {
+      "source": "/workspace/Netlist2Schematic/data/align_pairs/ex_double_tail_sense_amplifier/double_tail_sense_amplifier.sp",
+      "source_lines": [
+        6
+      ],
+      "raw": "MLOAD_P DIN CLK VDD VDD pmos_rvt w=200e-9 nfin=2 l=60e-9  nf=16",
+      "code": "MLOAD_P DIN CLK VDD VDD pmos_rvt w=200e-9 nfin=2 l=60e-9  nf=16",
+      "tokens": [
+        "MLOAD_P",
+        "DIN",
+        "CLK",
+        "VDD",
+        "VDD",
+        "pmos_rvt",
+        "w=200e-9",
+        "nfin=2",
+        "l=60e-9",
+        "nf=16"
+      ],
+      "scope": "double_tail_sense_amplifier",
+      "keyword": "mload_p",
+      "block": null,
+      "disposition": "included",
+      "normalized": "MLOAD_P DIN CLK VDD VDD pmos_rvt w=200e-9 nfin=2 l=60e-9  nf=16",
+      "transformations": [],
+      "normalized_line": 6,
+      "original_fields": {
+        "name": "MLOAD_P",
+        "nodes": [
+          "DIN",
+          "CLK",
+          "VDD",
+          "VDD"
+        ],
+        "master": "pmos_rvt",
+        "parameters": [
+          "w=200e-9",
+          "nfin=2",
+          "l=60e-9",
+          "nf=16"
+        ],
+        "parenthesized": false,
+        "scope": "double_tail_sense_amplifier",
+        "source_lines": [
+          6
+        ]
+      }
+    },
+    {
+      "source": "/workspace/Netlist2Schematic/data/align_pairs/ex_double_tail_sense_amplifier/double_tail_sense_amplifier.sp",
+      "source_lines": [
+        7
+      ],
+      "raw": "MLOAD_N DIP CLK VDD VDD pmos_rvt w=200e-9 nfin=2 l=60e-9  nf=16",
+      "code": "MLOAD_N DIP CLK VDD VDD pmos_rvt w=200e-9 nfin=2 l=60e-9  nf=16",
+      "tokens": [
+        "MLOAD_N",
+        "DIP",
+        "CLK",
+        "VDD",
+        "VDD",
+        "pmos_rvt",
+        "w=200e-9",
+        "nfin=2",
+        "l=60e-9",
+        "nf=16"
+      ],
+      "scope": "double_tail_sense_amplifier",
+      "keyword": "mload_n",
+      "block": null,
+      "disposition": "included",
+      "normalized": "MLOAD_N DIP CLK VDD VDD pmos_rvt w=200e-9 nfin=2 l=60e-9  nf=16",
+      "transformations": [],
+      "normalized_line": 7,
+      "original_fields": {
+        "name": "MLOAD_N",
+        "nodes": [
+          "DIP",
+          "CLK",
+          "VDD",
+          "VDD"
+        ],
+        "master": "pmos_rvt",
+        "parameters": [
+          "w=200e-9",
+          "nfin=2",
+          "l=60e-9",
+          "nf=16"
+        ],
+        "parenthesized": false,
+        "scope": "double_tail_sense_amplifier",
+        "source_lines": [
+          7
+        ]
+      }
+    },
+    {
+      "source": "/workspace/Netlist2Schematic/data/align_pairs/ex_double_tail_sense_amplifier/double_tail_sense_amplifier.sp",
+      "source_lines": [
+        8
+      ],
+      "raw": "MRESET_P VOP DIN VSS VSS nmos_rvt w=200e-9 nfin=2 l=60e-9  nf=8",
+      "code": "MRESET_P VOP DIN VSS VSS nmos_rvt w=200e-9 nfin=2 l=60e-9  nf=8",
+      "tokens": [
+        "MRESET_P",
+        "VOP",
+        "DIN",
+        "VSS",
+        "VSS",
+        "nmos_rvt",
+        "w=200e-9",
+        "nfin=2",
+        "l=60e-9",
+        "nf=8"
+      ],
+      "scope": "double_tail_sense_amplifier",
+      "keyword": "mreset_p",
+      "block": null,
+      "disposition": "included",
+      "normalized": "MRESET_P VOP DIN VSS VSS nmos_rvt w=200e-9 nfin=2 l=60e-9  nf=8",
+      "transformations": [],
+      "normalized_line": 8,
+      "original_fields": {
+        "name": "MRESET_P",
+        "nodes": [
+          "VOP",
+          "DIN",
+          "VSS",
+          "VSS"
+        ],
+        "master": "nmos_rvt",
+        "parameters": [
+          "w=200e-9",
+          "nfin=2",
+          "l=60e-9",
+          "nf=8"
+        ],
+        "parenthesized": false,
+        "scope": "double_tail_sense_amplifier",
+        "source_lines": [
+          8
+        ]
+      }
+    },
+    {
+      "source": "/workspace/Netlist2Schematic/data/align_pairs/ex_double_tail_sense_amplifier/double_tail_sense_amplifier.sp",
+      "source_lines": [
+        9
+      ],
+      "raw": "MRESET_N VON DIP VSS VSS nmos_rvt w=200e-9 nfin=2 l=60e-9  nf=8",
+      "code": "MRESET_N VON DIP VSS VSS nmos_rvt w=200e-9 nfin=2 l=60e-9  nf=8",
+      "tokens": [
+        "MRESET_N",
+        "VON",
+        "DIP",
+        "VSS",
+        "VSS",
+        "nmos_rvt",
+        "w=200e-9",
+        "nfin=2",
+        "l=60e-9",
+        "nf=8"
+      ],
+      "scope": "double_tail_sense_amplifier",
+      "keyword": "mreset_n",
+      "block": null,
+      "disposition": "included",
+      "normalized": "MRESET_N VON DIP VSS VSS nmos_rvt w=200e-9 nfin=2 l=60e-9  nf=8",
+      "transformations": [],
+      "normalized_line": 9,
+      "original_fields": {
+        "name": "MRESET_N",
+        "nodes": [
+          "VON",
+          "DIP",
+          "VSS",
+          "VSS"
+        ],
+        "master": "nmos_rvt",
+        "parameters": [
+          "w=200e-9",
+          "nfin=2",
+          "l=60e-9",
+          "nf=8"
+        ],
+        "parenthesized": false,
+        "scope": "double_tail_sense_amplifier",
+        "source_lines": [
+          9
+        ]
+      }
+    },
+    {
+      "source": "/workspace/Netlist2Schematic/data/align_pairs/ex_double_tail_sense_amplifier/double_tail_sense_amplifier.sp",
+      "source_lines": [
+        10
+      ],
+      "raw": "MINV_N_P VOP VON VSS VSS nmos_rvt w=200e-9 nfin=2 l=60e-9  nf=8",
+      "code": "MINV_N_P VOP VON VSS VSS nmos_rvt w=200e-9 nfin=2 l=60e-9  nf=8",
+      "tokens": [
+        "MINV_N_P",
+        "VOP",
+        "VON",
+        "VSS",
+        "VSS",
+        "nmos_rvt",
+        "w=200e-9",
+        "nfin=2",
+        "l=60e-9",
+        "nf=8"
+      ],
+      "scope": "double_tail_sense_amplifier",
+      "keyword": "minv_n_p",
+      "block": null,
+      "disposition": "included",
+      "normalized": "MINV_N_P VOP VON VSS VSS nmos_rvt w=200e-9 nfin=2 l=60e-9  nf=8",
+      "transformations": [],
+      "normalized_line": 10,
+      "original_fields": {
+        "name": "MINV_N_P",
+        "nodes": [
+          "VOP",
+          "VON",
+          "VSS",
+          "VSS"
+        ],
+        "master": "nmos_rvt",
+        "parameters": [
+          "w=200e-9",
+          "nfin=2",
+          "l=60e-9",
+          "nf=8"
+        ],
+        "parenthesized": false,
+        "scope": "double_tail_sense_amplifier",
+        "source_lines": [
+          10
+        ]
+      }
+    },
+    {
+      "source": "/workspace/Netlist2Schematic/data/align_pairs/ex_double_tail_sense_amplifier/double_tail_sense_amplifier.sp",
+      "source_lines": [
+        11
+      ],
+      "raw": "MINV_N_N VON VOP VSS VSS nmos_rvt w=200e-9 nfin=2 l=60e-9  nf=8",
+      "code": "MINV_N_N VON VOP VSS VSS nmos_rvt w=200e-9 nfin=2 l=60e-9  nf=8",
+      "tokens": [
+        "MINV_N_N",
+        "VON",
+        "VOP",
+        "VSS",
+        "VSS",
+        "nmos_rvt",
+        "w=200e-9",
+        "nfin=2",
+        "l=60e-9",
+        "nf=8"
+      ],
+      "scope": "double_tail_sense_amplifier",
+      "keyword": "minv_n_n",
+      "block": null,
+      "disposition": "included",
+      "normalized": "MINV_N_N VON VOP VSS VSS nmos_rvt w=200e-9 nfin=2 l=60e-9  nf=8",
+      "transformations": [],
+      "normalized_line": 11,
+      "original_fields": {
+        "name": "MINV_N_N",
+        "nodes": [
+          "VON",
+          "VOP",
+          "VSS",
+          "VSS"
+        ],
+        "master": "nmos_rvt",
+        "parameters": [
+          "w=200e-9",
+          "nfin=2",
+          "l=60e-9",
+          "nf=8"
+        ],
+        "parenthesized": false,
+        "scope": "double_tail_sense_amplifier",
+        "source_lines": [
+          11
+        ]
+      }
+    },
+    {
+      "source": "/workspace/Netlist2Schematic/data/align_pairs/ex_double_tail_sense_amplifier/double_tail_sense_amplifier.sp",
+      "source_lines": [
+        12
+      ],
+      "raw": "MIN_P DIN VIP PRE_AMP_SOURCE VSS nmos_rvt w=200e-9 nfin=2 l=60e-9  nf=12",
+      "code": "MIN_P DIN VIP PRE_AMP_SOURCE VSS nmos_rvt w=200e-9 nfin=2 l=60e-9  nf=12",
+      "tokens": [
+        "MIN_P",
+        "DIN",
+        "VIP",
+        "PRE_AMP_SOURCE",
+        "VSS",
+        "nmos_rvt",
+        "w=200e-9",
+        "nfin=2",
+        "l=60e-9",
+        "nf=12"
+      ],
+      "scope": "double_tail_sense_amplifier",
+      "keyword": "min_p",
+      "block": null,
+      "disposition": "included",
+      "normalized": "MIN_P DIN VIP PRE_AMP_SOURCE VSS nmos_rvt w=200e-9 nfin=2 l=60e-9  nf=12",
+      "transformations": [],
+      "normalized_line": 12,
+      "original_fields": {
+        "name": "MIN_P",
+        "nodes": [
+          "DIN",
+          "VIP",
+          "PRE_AMP_SOURCE",
+          "VSS"
+        ],
+        "master": "nmos_rvt",
+        "parameters": [
+          "w=200e-9",
+          "nfin=2",
+          "l=60e-9",
+          "nf=12"
+        ],
+        "parenthesized": false,
+        "scope": "double_tail_sense_amplifier",
+        "source_lines": [
+          12
+        ]
+      }
+    },
+    {
+      "source": "/workspace/Netlist2Schematic/data/align_pairs/ex_double_tail_sense_amplifier/double_tail_sense_amplifier.sp",
+      "source_lines": [
+        13
+      ],
+      "raw": "MIN_N DIP VIN PRE_AMP_SOURCE VSS nmos_rvt w=200e-9 nfin=2 l=60e-9  nf=12",
+      "code": "MIN_N DIP VIN PRE_AMP_SOURCE VSS nmos_rvt w=200e-9 nfin=2 l=60e-9  nf=12",
+      "tokens": [
+        "MIN_N",
+        "DIP",
+        "VIN",
+        "PRE_AMP_SOURCE",
+        "VSS",
+        "nmos_rvt",
+        "w=200e-9",
+        "nfin=2",
+        "l=60e-9",
+        "nf=12"
+      ],
+      "scope": "double_tail_sense_amplifier",
+      "keyword": "min_n",
+      "block": null,
+      "disposition": "included",
+      "normalized": "MIN_N DIP VIN PRE_AMP_SOURCE VSS nmos_rvt w=200e-9 nfin=2 l=60e-9  nf=12",
+      "transformations": [],
+      "normalized_line": 13,
+      "original_fields": {
+        "name": "MIN_N",
+        "nodes": [
+          "DIP",
+          "VIN",
+          "PRE_AMP_SOURCE",
+          "VSS"
+        ],
+        "master": "nmos_rvt",
+        "parameters": [
+          "w=200e-9",
+          "nfin=2",
+          "l=60e-9",
+          "nf=12"
+        ],
+        "parenthesized": false,
+        "scope": "double_tail_sense_amplifier",
+        "source_lines": [
+          13
+        ]
+      }
+    },
+    {
+      "source": "/workspace/Netlist2Schematic/data/align_pairs/ex_double_tail_sense_amplifier/double_tail_sense_amplifier.sp",
+      "source_lines": [
+        14
+      ],
+      "raw": "MTAIL_2 PRE_AMP_SOURCE CLK VSS VSS nmos_rvt w=200e-9 nfin=2 l=60e-9  nf=8",
+      "code": "MTAIL_2 PRE_AMP_SOURCE CLK VSS VSS nmos_rvt w=200e-9 nfin=2 l=60e-9  nf=8",
+      "tokens": [
+        "MTAIL_2",
+        "PRE_AMP_SOURCE",
+        "CLK",
+        "VSS",
+        "VSS",
+        "nmos_rvt",
+        "w=200e-9",
+        "nfin=2",
+        "l=60e-9",
+        "nf=8"
+      ],
+      "scope": "double_tail_sense_amplifier",
+      "keyword": "mtail_2",
+      "block": null,
+      "disposition": "included",
+      "normalized": "MTAIL_2 PRE_AMP_SOURCE CLK VSS VSS nmos_rvt w=200e-9 nfin=2 l=60e-9  nf=8",
+      "transformations": [],
+      "normalized_line": 14,
+      "original_fields": {
+        "name": "MTAIL_2",
+        "nodes": [
+          "PRE_AMP_SOURCE",
+          "CLK",
+          "VSS",
+          "VSS"
+        ],
+        "master": "nmos_rvt",
+        "parameters": [
+          "w=200e-9",
+          "nfin=2",
+          "l=60e-9",
+          "nf=8"
+        ],
+        "parenthesized": false,
+        "scope": "double_tail_sense_amplifier",
+        "source_lines": [
+          14
+        ]
+      }
+    },
+    {
+      "source": "/workspace/Netlist2Schematic/data/align_pairs/ex_double_tail_sense_amplifier/double_tail_sense_amplifier.sp",
+      "source_lines": [
+        15
+      ],
+      "raw": "MTAIL_1 PRE_AMP_SOURCE CLK VSS VSS nmos_rvt w=200e-9 nfin=2 l=60e-9  nf=8",
+      "code": "MTAIL_1 PRE_AMP_SOURCE CLK VSS VSS nmos_rvt w=200e-9 nfin=2 l=60e-9  nf=8",
+      "tokens": [
+        "MTAIL_1",
+        "PRE_AMP_SOURCE",
+        "CLK",
+        "VSS",
+        "VSS",
+        "nmos_rvt",
+        "w=200e-9",
+        "nfin=2",
+        "l=60e-9",
+        "nf=8"
+      ],
+      "scope": "double_tail_sense_amplifier",
+      "keyword": "mtail_1",
+      "block": null,
+      "disposition": "included",
+      "normalized": "MTAIL_1 PRE_AMP_SOURCE CLK VSS VSS nmos_rvt w=200e-9 nfin=2 l=60e-9  nf=8",
+      "transformations": [],
+      "normalized_line": 15,
+      "original_fields": {
+        "name": "MTAIL_1",
+        "nodes": [
+          "PRE_AMP_SOURCE",
+          "CLK",
+          "VSS",
+          "VSS"
+        ],
+        "master": "nmos_rvt",
+        "parameters": [
+          "w=200e-9",
+          "nfin=2",
+          "l=60e-9",
+          "nf=8"
+        ],
+        "parenthesized": false,
+        "scope": "double_tail_sense_amplifier",
+        "source_lines": [
+          15
+        ]
+      }
+    },
+    {
+      "source": "/workspace/Netlist2Schematic/data/align_pairs/ex_double_tail_sense_amplifier/double_tail_sense_amplifier.sp",
+      "source_lines": [
+        16
+      ],
+      "raw": ".ends double_tail_sense_amplifier",
+      "code": ".ends double_tail_sense_amplifier",
+      "tokens": [
+        ".ends",
+        "double_tail_sense_amplifier"
+      ],
+      "scope": "double_tail_sense_amplifier",
+      "keyword": ".ends",
+      "block": null,
+      "disposition": "included",
+      "normalized": ".ends double_tail_sense_amplifier",
+      "transformations": [],
+      "normalized_line": 16,
+      "original_fields": null
+    }
+  ],
+  "context_trace": [],
+  "original_fields": [
+    {
+      "name": "MTAIL_P_1",
+      "nodes": [
+        "REGEN_SOURCE",
+        "CLK_B",
+        "VDD",
+        "VDD"
+      ],
+      "master": "pmos_rvt",
+      "parameters": [
+        "w=200e-9",
+        "nfin=2",
+        "l=60e-9",
+        "nf=12"
+      ],
+      "parenthesized": false,
+      "scope": "double_tail_sense_amplifier",
+      "source_lines": [
+        2
+      ]
+    },
+    {
+      "name": "MTAIL_P_2",
+      "nodes": [
+        "REGEN_SOURCE",
+        "CLK_B",
+        "VDD",
+        "VDD"
+      ],
+      "master": "pmos_rvt",
+      "parameters": [
+        "w=200e-9",
+        "nfin=2",
+        "l=60e-9",
+        "nf=12"
+      ],
+      "parenthesized": false,
+      "scope": "double_tail_sense_amplifier",
+      "source_lines": [
+        3
+      ]
+    },
+    {
+      "name": "MINV_P_P",
+      "nodes": [
+        "VOP",
+        "VON",
+        "REGEN_SOURCE",
+        "VDD"
+      ],
+      "master": "pmos_rvt",
+      "parameters": [
+        "w=200e-9",
+        "nfin=2",
+        "l=60e-9",
+        "nf=12"
+      ],
+      "parenthesized": false,
+      "scope": "double_tail_sense_amplifier",
+      "source_lines": [
+        4
+      ]
+    },
+    {
+      "name": "MINV_P_N",
+      "nodes": [
+        "VON",
+        "VOP",
+        "REGEN_SOURCE",
+        "VDD"
+      ],
+      "master": "pmos_rvt",
+      "parameters": [
+        "w=200e-9",
+        "nfin=2",
+        "l=60e-9",
+        "nf=12"
+      ],
+      "parenthesized": false,
+      "scope": "double_tail_sense_amplifier",
+      "source_lines": [
+        5
+      ]
+    },
+    {
+      "name": "MLOAD_P",
+      "nodes": [
+        "DIN",
+        "CLK",
+        "VDD",
+        "VDD"
+      ],
+      "master": "pmos_rvt",
+      "parameters": [
+        "w=200e-9",
+        "nfin=2",
+        "l=60e-9",
+        "nf=16"
+      ],
+      "parenthesized": false,
+      "scope": "double_tail_sense_amplifier",
+      "source_lines": [
+        6
+      ]
+    },
+    {
+      "name": "MLOAD_N",
+      "nodes": [
+        "DIP",
+        "CLK",
+        "VDD",
+        "VDD"
+      ],
+      "master": "pmos_rvt",
+      "parameters": [
+        "w=200e-9",
+        "nfin=2",
+        "l=60e-9",
+        "nf=16"
+      ],
+      "parenthesized": false,
+      "scope": "double_tail_sense_amplifier",
+      "source_lines": [
+        7
+      ]
+    },
+    {
+      "name": "MRESET_P",
+      "nodes": [
+        "VOP",
+        "DIN",
+        "VSS",
+        "VSS"
+      ],
+      "master": "nmos_rvt",
+      "parameters": [
+        "w=200e-9",
+        "nfin=2",
+        "l=60e-9",
+        "nf=8"
+      ],
+      "parenthesized": false,
+      "scope": "double_tail_sense_amplifier",
+      "source_lines": [
+        8
+      ]
+    },
+    {
+      "name": "MRESET_N",
+      "nodes": [
+        "VON",
+        "DIP",
+        "VSS",
+        "VSS"
+      ],
+      "master": "nmos_rvt",
+      "parameters": [
+        "w=200e-9",
+        "nfin=2",
+        "l=60e-9",
+        "nf=8"
+      ],
+      "parenthesized": false,
+      "scope": "double_tail_sense_amplifier",
+      "source_lines": [
+        9
+      ]
+    },
+    {
+      "name": "MINV_N_P",
+      "nodes": [
+        "VOP",
+        "VON",
+        "VSS",
+        "VSS"
+      ],
+      "master": "nmos_rvt",
+      "parameters": [
+        "w=200e-9",
+        "nfin=2",
+        "l=60e-9",
+        "nf=8"
+      ],
+      "parenthesized": false,
+      "scope": "double_tail_sense_amplifier",
+      "source_lines": [
+        10
+      ]
+    },
+    {
+      "name": "MINV_N_N",
+      "nodes": [
+        "VON",
+        "VOP",
+        "VSS",
+        "VSS"
+      ],
+      "master": "nmos_rvt",
+      "parameters": [
+        "w=200e-9",
+        "nfin=2",
+        "l=60e-9",
+        "nf=8"
+      ],
+      "parenthesized": false,
+      "scope": "double_tail_sense_amplifier",
+      "source_lines": [
+        11
+      ]
+    },
+    {
+      "name": "MIN_P",
+      "nodes": [
+        "DIN",
+        "VIP",
+        "PRE_AMP_SOURCE",
+        "VSS"
+      ],
+      "master": "nmos_rvt",
+      "parameters": [
+        "w=200e-9",
+        "nfin=2",
+        "l=60e-9",
+        "nf=12"
+      ],
+      "parenthesized": false,
+      "scope": "double_tail_sense_amplifier",
+      "source_lines": [
+        12
+      ]
+    },
+    {
+      "name": "MIN_N",
+      "nodes": [
+        "DIP",
+        "VIN",
+        "PRE_AMP_SOURCE",
+        "VSS"
+      ],
+      "master": "nmos_rvt",
+      "parameters": [
+        "w=200e-9",
+        "nfin=2",
+        "l=60e-9",
+        "nf=12"
+      ],
+      "parenthesized": false,
+      "scope": "double_tail_sense_amplifier",
+      "source_lines": [
+        13
+      ]
+    },
+    {
+      "name": "MTAIL_2",
+      "nodes": [
+        "PRE_AMP_SOURCE",
+        "CLK",
+        "VSS",
+        "VSS"
+      ],
+      "master": "nmos_rvt",
+      "parameters": [
+        "w=200e-9",
+        "nfin=2",
+        "l=60e-9",
+        "nf=8"
+      ],
+      "parenthesized": false,
+      "scope": "double_tail_sense_amplifier",
+      "source_lines": [
+        14
+      ]
+    },
+    {
+      "name": "MTAIL_1",
+      "nodes": [
+        "PRE_AMP_SOURCE",
+        "CLK",
+        "VSS",
+        "VSS"
+      ],
+      "master": "nmos_rvt",
+      "parameters": [
+        "w=200e-9",
+        "nfin=2",
+        "l=60e-9",
+        "nf=8"
+      ],
+      "parenthesized": false,
+      "scope": "double_tail_sense_amplifier",
+      "source_lines": [
+        15
+      ]
+    }
+  ],
+  "case_collisions": [],
+  "semantic_blockers": [],
+  "source_dialect": "spice_or_hspice",
+  "requires_registry": false,
+  "selected_definitions": [
+    "double_tail_sense_amplifier"
+  ]
+}

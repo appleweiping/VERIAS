@@ -1,0 +1,96 @@
+[
+  {
+   "name": [
+      "telescopic_ota",
+      "telescopic_ota"
+   ],
+   "devices": [
+       [
+         ["nmos_rvt", 6],
+         ["pmos_rvt", 4 ]
+       ], [
+         ["nmos_rvt", 6 ],
+         ["pmos_rvt", 4 ]
+       ]
+   ],
+   "nets": [
+    15,
+    15
+   ],
+   "badnets": [
+   ],
+   "badelements": [
+   ],
+   "pins": [
+      [
+        "vdd",
+        "vinn",
+        "vinp",
+        "d1",
+        "vss",
+        "vbiasn",
+        "voutn",
+        "voutp",
+        "vbiasp2",
+        "vbiasp1"
+      ], [
+        "vdd",
+        "vinn",
+        "vinp",
+        "d1",
+        "vss",
+        "vbiasn",
+        "voutn",
+        "voutp",
+        "vbiasp2",
+        "vbiasp1"
+      ]
+   ]
+  },
+  {
+   "name": [
+      "switched_capacitor_filter",
+      "extracted"
+   ],
+   "devices": [
+       [
+         ["nmos_rvt", 12],
+         ["telescopic_ota", 1],
+         ["c", 10 ]
+       ], [
+         ["nmos_rvt", 12 ],
+         ["telescopic_ota", 1 ],
+         ["c", 10 ]
+       ]
+   ],
+   "nets": [
+    21,
+    21
+   ],
+   "badnets": [
+   ],
+   "badelements": [
+   ],
+   "pins": [
+      [
+        "id",
+        "vdd",
+        "vinp",
+        "vinn",
+        "vss",
+        "agnd",
+        "voutn",
+        "voutp"
+      ], [
+        "id",
+        "vdd",
+        "vinp",
+        "vinn",
+        "vss",
+        "agnd",
+        "voutn",
+        "voutp"
+      ]
+   ]
+  }
+]

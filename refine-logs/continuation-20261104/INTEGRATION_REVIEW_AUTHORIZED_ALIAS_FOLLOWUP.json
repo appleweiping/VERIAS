@@ -1,0 +1,109 @@
+{
+  "schema": "n2s.independent-authorized-alias-followup.v1",
+  "at": "2026-11-04T18:13:30.114682+00:00",
+  "actual_model": "gpt-6.1-sol",
+  "review_independence": "same-family",
+  "acceptance_status": "provisional",
+  "verdict": "accepted_provisionally",
+  "must_fix": [],
+  "findings": [],
+  "scope": "A043 authoritative mixed-SPICE gnd/0 context continuity in actual H extraction/boundary and Xschem observed-name emission, plus three root-owned test-contract updates.",
+  "reviewed_source_sha256": {
+    "src/n2s/eda/xschem.py": "4ab5e406eab65f63033adbccaa0c2d828b4c739d839621219cc13c41e5c52041",
+    "scripts/verify_align_ngspice.py": "eb2ab36895fbc322c52c9e045cb72a886d253d2ec9fb81def0f4cb7d44526c9b",
+    "src/n2s/eda/native_artifact_guard.py": "dda9142e12dd822a65214c0ed42768d7dc8104c6a08832f49684966756ec04ca",
+    "src/n2s/eda/names.py": "611030b0759f0cf0fe0f7908785fefc96271f9367f3969baa28ef778cfb3b217",
+    "src/n2s/eda/spice_out.py": "8edb4eb11f83e9a72b1a34191dfce6c5f7f9d37bd268c8683529f7006d4744f2",
+    "src/n2s/simcheck.py": "eecf192efded415bbff2f707a43cf1a2a78affa9ee4c47812385e477eb7ec875",
+    "src/n2s/extract.py": "3444c36b0de9320733e45c957a28d8b505176c3fe6756155177a3888b98ec7fc",
+    "tests/round5/test_native_review_harness.py": "cf43c00e152b369b80ccf5aa92abbc49e33b1f2be657415629defc72ac105ece",
+    "tests/round7/test_align_numerical_eligibility.py": "9ade45a9f7d0e8da8f4dd4588957e56f32510cfa1e5097b17f56d1e6866558da",
+    "tests/round3/test_I7_tiers.py": "cb8d36e28cba45c4f0552bd7386516a264b6c3330d30e8f2ca099c4c12024498",
+    "tests/round3/test_I7_output_fidelity.py": "149a1d139b8e3cbcace29e83bd7b9fbcfce36981c9df4655a4ec2d24fe70b527",
+    "tests/round7/test_native_ground_context.py": "448716937a0507cb05440a4dad516259d48f6f525484956b862808153ebf357a",
+    "tests/round5/test_extraction_alias_context.py": "67a22e521864e15e7b9e58317a982aef457166c6a0994d908a37e7e1fafd1308"
+  },
+  "freeze_requirement": "This review accepts only the listed exact file hashes; changed reviewed production bytes require scoped follow-up.",
+  "prior_review_untouched": [
+    "/workspace/n2s-cloud/continuation/INTEGRATION_REVIEW_SOURCE_NATIVE_API.json",
+    "/workspace/n2s-cloud/continuation/INTEGRATION_REVIEW_KEYED_PRIMARY_FOLLOWUP.json"
+  ],
+  "exact_diff_evidence": {
+    "harness": "HARNESS_ALIAS.diff",
+    "xschem": "XSCHEM_ALIAS.diff",
+    "eligibility_test": "ELIGIBILITY_TEST.diff",
+    "basis": "Reversed observed bounded deltas hash-match the previously reviewed complete H/xschem source bytes and the pre-update eligibility test START_SNAPSHOT hash."
+  },
+  "independent_tests": [
+    {
+      "xml": "/workspace/n2s-cloud/continuation/INDEPENDENT_ALIAS_CONTEXT_FOLLOWUP_01/contracts.xml",
+      "name": "pytest",
+      "errors": "0",
+      "failures": "0",
+      "skipped": "0",
+      "tests": "10",
+      "time": "1.128",
+      "timestamp": "2026-11-04T18:08:31.670498+00:00",
+      "hostname": "1906856ff9b4"
+    },
+    {
+      "xml": "/workspace/n2s-cloud/continuation/INDEPENDENT_ALIAS_CONTEXT_FOLLOWUP_01/actual.xml",
+      "name": "pytest",
+      "errors": "0",
+      "failures": "0",
+      "skipped": "0",
+      "tests": "10",
+      "time": "7.835",
+      "timestamp": "2026-11-04T18:10:13.201813+00:00",
+      "hostname": "1906856ff9b4"
+    }
+  ],
+  "actual_two_existing_alias_numeric_fixtures": [
+    {
+      "report": "/workspace/n2s-cloud/continuation/INDEPENDENT_ALIAS_CONTEXT_FOLLOWUP_01/actual/test_actual_native_and_numeric0/native/report.json",
+      "ports": "not_declared",
+      "inferred_boundary": "passed",
+      "structure": "passed",
+      "native_artifact": "passed",
+      "simulation": "passed",
+      "compared": 631,
+      "wrong_drawing": "failed",
+      "wrong_fidelity": "failed",
+      "wrong_simulation": "failed"
+    },
+    {
+      "report": "/workspace/n2s-cloud/continuation/INDEPENDENT_ALIAS_CONTEXT_FOLLOWUP_01/actual/test_actual_native_and_numeric1/native/report.json",
+      "ports": "passed",
+      "inferred_boundary": "not_applicable",
+      "structure": "passed",
+      "native_artifact": "passed",
+      "simulation": "passed",
+      "compared": 631,
+      "wrong_drawing": "failed",
+      "wrong_fidelity": "failed",
+      "wrong_simulation": "failed"
+    }
+  ],
+  "physical_old_counter_replay": "/workspace/n2s-cloud/continuation/INDEPENDENT_ALIAS_CONTEXT_FOLLOWUP_01/PHYSICAL_REPLAY.json",
+  "conclusions": [
+    "H passes validated source Interface.aliases and source dialect to actual saved-drawing extraction and independently reread actual boundary extraction. Only observed typed terminal names are canonicalized; source-required names do not manufacture terminals.",
+    "Xschem writer revalidates the recorded extraction alias context (or existing actual IR alias context), canonicalizes observed emitted net tokens and records observed alias changes. It does not substitute source device pins, values, models or parameter identifiers.",
+    "Actual native parsing remains ground_aliases=False. Plain SPICE-authorized gnd/0 alias fixtures pass both actual native and OP/AC/transient comparison, while the wrong-existing-net mutations still fail.",
+    "Explicit nonalias GND actual positives and native-short negative retain their prior behavior; literal GND remains reversibly distinct from0 when no alias is authorized. Model/parameter identifiers gnd remain unchanged.",
+    "Baseline resistor saved artifact retains actual OP pass; previously saved codebody and comment-only detached artifacts remain rejected with simulation blocked; actual reference-only coupler structural positive remains supported.",
+    "Required-profile mock gains the new native_artifact axis and tests each missing/not_checked obligation. Eligibility mock tests reported-status/file inventory only, explicitly rejects missing axis, and does not claim real physical proof. I7 MVP table adds the existing current prompt fidelity test without removing or weakening its assertions."
+  ],
+  "owner_evidence_examined_not_full_rerun": [
+    "/workspace/n2s-cloud/continuation/native-authorized-alias-final-01.xml (owner212tests)",
+    "Root23test update result is not represented as an independent full replay; this reviewer ran10 contract cases."
+  ],
+  "preserved_failures": "Original final-regression-04 results and prior alias-negative native reports remain untouched; no historical run is retroactively green.",
+  "limits": [
+    "Same-family/provisional, not cross-family acceptance.",
+    "Only10 contract cases,10 selected actual alias/GND cases and4 saved native artifacts independently replayed. No full212-test/full repository/current49 campaign replay.",
+    "Canonical nonalias RC numeric controls exercise the original-source Spectre no-alias interpretation path; no original Spectre transistor-model numerical signoff is claimed.",
+    "Current clock/hierarchy/layout hooks, official full-pin image correspondence, broad unsupported SPICE/native constructs and foundry signoff remain outside scope."
+  ],
+  "source_edits_by_reviewer": false,
+  "git_mutations_by_reviewer": false
+}

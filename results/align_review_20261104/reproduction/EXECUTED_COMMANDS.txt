@@ -1,0 +1,10 @@
+# Execute in the matching framework checkout; source native/tool environment first.
+python scripts/make_align_review_slides.py --original data/align_pairs/manifest.json --run /workspace/n2s-cloud/continuation/align55-review-01/FINAL_REVIEW_MANIFEST.json --out results/align_review_20261104/ALIGN_55_Review.pptx --pair-check /workspace/n2s-cloud/continuation/align55-review-01/FINAL_REFERENCE_PRESENTATION_AUDIT.json --validation-index results/open_pdk_review_20261104/RUN_INDEX.json
+python /workspace/n2s-cloud/continuation/align55-review-01/label_original_normalized_presentation.py results/align_review_20261104/ALIGN_55_Review.pptx --run /workspace/n2s-cloud/continuation/align55-review-01/FINAL_REVIEW_MANIFEST.json
+python /workspace/n2s-cloud/continuation/align55-review-01/refine_presentation_details.py results/align_review_20261104/ALIGN_55_Review.pptx
+python /workspace/n2s-cloud/continuation/align55-review-01/refresh_caption_derivative.py results/align_review_20261104/ALIGN_55_Review.pptx --artifact-dir /workspace/n2s-cloud/continuation/sc-bench-source-hierarchy-pilot-03-caption-01
+python /workspace/n2s-cloud/continuation/align55-review-01/refresh_status_notes.py results/align_review_20261104/ALIGN_55_Review.pptx --run /workspace/n2s-cloud/continuation/align55-review-01/FINAL_REVIEW_MANIFEST.json
+soffice -env:UserInstallation=file:///tmp/n2s-final134-caption-profile --headless --convert-to pdf --outdir results/align_review_20261104 results/align_review_20261104/ALIGN_55_Review.pptx
+# Successful134PDF retained; following compaction preserves all420visualslide/media entries byte-for-byte.
+python /workspace/n2s-cloud/continuation/align55-review-01/compact_presentation_notes.py results/align_review_20261104/ALIGN_55_Review.pptx --run /workspace/n2s-cloud/continuation/align55-review-01/FINAL_REVIEW_MANIFEST.json
+pdftoppm -scale-to 1600 -png results/align_review_20261104/ALIGN_55_Review.pdf results/align_review_20261104/rendered-pages-final/page

@@ -22,6 +22,7 @@ from __future__ import annotations
 
 import heapq
 import itertools
+import time
 from dataclasses import dataclass, field
 from typing import NamedTuple
 
@@ -407,7 +408,7 @@ def _quality(rt, state):
 
 
 def route_all(terminals_by_net: dict, blocked: set, bounds, net_order=None, router=None, rrr_iters=4, cfg=None,
-              regions=None, **kw) -> RouteResult:
+              regions=None, deadline=None, **kw) -> RouteResult:
     """Route all nets, then negotiated rip-up-and-reroute (PathFinder-style history costs on
     crossing cells) to cut crossings; the best routing seen is kept.
     Pass an existing `router` to keep occupancy from earlier passes.
@@ -441,6 +442,9 @@ def route_all(terminals_by_net: dict, blocked: set, bounds, net_order=None, rout
     hist = {}
     base_cross = rt.cross_cost
     for it in range(rrr_iters):
+        if deadline is not None and time.perf_counter() > deadline:
+            stats["deadline_stop"] = it          # round 7: the caller's time budget is spent; keep the best so far
+            break
         cc = _cross_cells(rt)
         if not cc and not any(u for _, _, u in state.values()):
             break

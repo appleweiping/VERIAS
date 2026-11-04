@@ -1,0 +1,41 @@
+{
+  "schema": "n2s.historical-test-contract-migration.v1",
+  "scope": "I8 active prompt, hierarchy and label-space obligations; no production changes",
+  "authority": [
+    "tests/round3/ACCEPTANCE.md K1",
+    "refine-logs/round3/METHOD_V3.md \u00a72.5 and removed LLM label proposals",
+    "src/n2s/agent.py semantic_plan explicitly preserves round-2 planner/critic APIs"
+  ],
+  "changes": [
+    "Use actual production PLAN_V3 prompt; keep legacy planner/critic cache API unchanged",
+    "Correct actual LTspice file title spelling from underscores to hyphens",
+    "Use actual tuple paths and HInst records, asserting complete flattened device identities",
+    "Test explicit current structural g_free label space rather than retired LLM label-proposal API"
+  ],
+  "test_result": {
+    "passed": 28,
+    "skipped": 2,
+    "failed": 0,
+    "skips": [
+      {
+        "test": "test_reported_order_agreement_has_zero_expectation_under_own_slot_permutation[lt_AM_modulator_bjt-elk__elk]",
+        "reason": "frozen artifact not available here: /media/lenovo/data2/netlist2schematic/runs/D3_lt/artifacts/lt_AM_modulator_bjt__elk__elk.drawio"
+      },
+      {
+        "test": "test_reported_order_agreement_has_zero_expectation_under_own_slot_permutation[lt_professional_input_stage-agent_labels__claude-sonnet-5]",
+        "reason": "frozen artifact not available here: /media/lenovo/data2/netlist2schematic/runs/D3_lt/artifacts/lt_professional_input_stage__agent_labels__claude-sonnet-5.drawio"
+      }
+    ]
+  },
+  "source_sha256": {
+    "tests/round3/test_I8_final_contract.py": "b05a4587cfc126b6866e8e56c01e9325cf0c2b0e605abb4df0cd33cc22a2a002",
+    "tests/round3/test_I8_pdk_hierarchy_inputs.py": "2737f0c46970d91c2b1f6c894db8109415e63b29c9df8d679daf16a25264030c",
+    "tests/round3/test_I8_revised_acceptance.py": "8cf59b46f09aabeae6f65a6d1d179d082a016fb5cfc6cb54a84f29ef8802fee3"
+  },
+  "original_failures_retained": "../unified-regression-02/all.xml",
+  "not_upgraded": [
+    "Historical newsrc_locked runner stub is not a new frozen sample; current R7 locked-sample tests/reconstruction are separate",
+    "Retired convention-score human-reference comparison ACCEPTANCE S11 stays outside active acceptance"
+  ],
+  "independent_review": "pending"
+}

@@ -200,6 +200,28 @@ def set_values(mapping, roles=("port", "netlabel", "vdd", "gnd", "device")):
     return f
 
 
+def set_device_identities(mapping):
+    """Rename the visible identity and its serialized cross-check together."""
+    visible = set_values(mapping, roles=("device",))
+    def f(root):
+        n = visible(root)
+        for c in cells_of(root, "device"):
+            stored = c.holder.get("n2s_name")
+            if stored in mapping:
+                c.holder.set("n2s_name", mapping[stored])
+        return n
+    return f
+
+
+def geometry_parents(root):
+    """Actual parent cells, including ids carried by object wrappers."""
+    idx = {c.get("id"): c for c in root.iter("mxCell") if c.get("id")}
+    for obj in root.iter():
+        if obj.tag in ("object", "UserObject") and obj.get("id") and obj.find("mxCell") is not None:
+            idx[obj.get("id")] = obj.find("mxCell")
+    return idx
+
+
 def erase_texts(*roles):
     def f(root):
         cs = [c for r in roles for c in cells_of(root, r)]
@@ -224,8 +246,13 @@ def with_hidden_wire_nets(text, sch):
 
 def translate(dx, dy):
     def f(root):
+        idx = geometry_parents(root)
         n = 0
-        for g in root.iter("mxGeometry"):
+        for c in root.iter("mxCell"):
+            g = c.find("mxGeometry")
+            parent = idx.get(c.get("parent"))
+            if g is None or (parent is not None and parent.find("mxGeometry") is not None):
+                continue  # children inherit the parent's translation
             if g.get("x") is not None or g.get("y") is not None:
                 g.set("x", str(float(g.get("x", 0)) + dx))
                 g.set("y", str(float(g.get("y", 0)) + dy))
@@ -239,11 +266,12 @@ def translate(dx, dy):
 
 
 def mirror(root):
+    idx = geometry_parents(root)
     xs = [float(g.get("x")) + float(g.get("width", 0)) for g in root.iter("mxGeometry") if g.get("x") is not None]
     xs += [float(p.get("x", 0)) for p in root.iter("mxPoint") if p.get("as") != "offset"]
     W = max(xs) + 100.0
     n = 0
-    text_ids = {c.get("id") for c in root.iter("mxCell") if "n2s=netlabel" in (c.get("style") or "")}
+    text_ids = {cid for cid, c in idx.items() if "n2s=netlabel" in (c.get("style") or "")}
     for c in root.iter("mxCell"):                  # edges attached to text cells: mirror the attachment fraction
         if c.get("edge") == "1":
             st = c.get("style") or ""
@@ -257,8 +285,11 @@ def mirror(root):
         if g is None:
             continue
         st = c.get("style") or ""
+        parent = idx.get(c.get("parent"))
+        pg = parent.find("mxGeometry") if parent is not None else None
+        frame_width = float(pg.get("width", 0)) if pg is not None else W
         if c.get("vertex") == "1" and g.get("x") is not None:
-            g.set("x", str(W - float(g.get("x")) - float(g.get("width", 0))))
+            g.set("x", str(frame_width - float(g.get("x")) - float(g.get("width", 0))))
             if "n2s=netlabel" in st:
                 st = re.sub(r"points=\[\[([\d.]+),", lambda m: f"points=[[{1 - float(m.group(1)):g},", st)
             elif "n2s=dot" not in st:
@@ -267,7 +298,7 @@ def mirror(root):
             n += 1
         for p in g.iter("mxPoint"):
             if p.get("as") != "offset":
-                p.set("x", str(W - float(p.get("x", 0))))
+                p.set("x", str(frame_width - float(p.get("x", 0))))
     return n
 
 
@@ -383,14 +414,16 @@ def test_scrambled_hidden_wire_nets_make_the_file_unverified():
 # ================================================================================ E. joint correspondence with I1 (MF6)
 def test_GUARD_swap_of_identical_devices_is_accepted():
     c, sch, txt = drawing(PAR.format(w1="1u", w2="1u"), "par")
-    assert verified(ev_file(c, edit(txt, set_values({"M1": "M2", "M2": "M1"}, roles=("device",)))))
+    stale = ev_file(c, edit(txt, set_values({"M1": "M2", "M2": "M1"}, roles=("device",))))
+    assert not verified(stale) and stale["hidden_mismatch"] == 2
+    assert verified(ev_file(c, edit(txt, set_device_identities({"M1": "M2", "M2": "M1"}))))
 
 
 def test_swap_of_identically_connected_devices_with_different_sizes_is_rejected():
     """Needs I1 (sizes in the drawing and in the correspondence). M1 (W=1u) and M2 (W=4u) share all nets; exchanging
     their labels moves the sizes."""
     c, sch, txt = drawing(PAR.format(w1="1u", w2="4u"), "par")
-    assert verified(ev_file(c, edit(txt, set_values({"M1": "M2", "M2": "M1"}, roles=("device",))))) is False
+    assert verified(ev_file(c, edit(txt, set_device_identities({"M1": "M2", "M2": "M1"})))) is False
 
 
 # ================================================================================ F. the reference is right (MF7, with I7)
@@ -490,7 +523,7 @@ def test_topo_equivalent_keeps_the_round2_semantics():
 def test_evaluate_reports_both_contracts_in_new_columns():
     c, sch, txt = drawing(OTA, "ota")
     ev = ev_file(c, txt)
-    for k in ("exact_topo_strict", "exact_topo_nobulk", "verified_sound", "verified_complete", "verified",
+    for k in ("exact_topo", "exact_topo_nobulk", "exact_bound", "interface_complete", "verified",
               "ports_bound", "rails_bound", "devices_bound", "hidden_mismatch", "verify_undecided"):
         assert k in ev, k
     assert "exact_strict" not in ev, "the round-2 column name must not carry a new meaning"
@@ -500,6 +533,37 @@ def test_ports_bound_counts_correct_bindings_only():
     c, sch, txt = drawing(OTA, "ota")
     ev = ev_file(c, edit(txt, set_values({"vinp": "vinn", "vinn": "vinp"})))
     assert ev["ports_bound"] == ev["ports_total"] - 2, (ev.get("ports_bound"), ev.get("ports_total"))
+    assert not verified(ev)
+    assert any(i["code"] == "AliasConflict" for i in ev["issue_details"])
+
+
+def test_GUARD_ports_bound_counts_all_unambiguous_bindings():
+    c, sch, txt = drawing(OTA, "ota")
+    ev = ev_file(c, txt)
+    assert verified(ev)
+    assert ev["ports_bound"] == ev["ports_total"] == 4
+    assert ev["ports_misbound"] == 0 and ev["ports_missing"] == ""
+
+
+@pytest.mark.parametrize("operation", ["translate", "mirror"])
+def test_GUARD_xml_transforms_preserve_absolute_pin_and_wire_geometry(operation):
+    c, _, txt = drawing(OTA, "ota", label_nets=("n1", "ntail"))
+    before = read_drawio(txt)
+    fn = translate(37, 23) if operation == "translate" else mirror
+    after = read_drawio(edit(txt, fn))
+    first = next(i for i in before.insts.values() if i.sym.pins)
+    role = next(iter(first.sym.pins))
+    axis_sum = first.pin_xy(role)[0] + after.insts[first.id].pin_xy(role)[0]
+    def expected(point):
+        x, y = point
+        return (x + 37, y + 23) if operation == "translate" else (axis_sum - x, y)
+    for iid, inst in before.insts.items():
+        for r in inst.sym.pins:
+            assert after.insts[iid].pin_xy(r) == pytest.approx(expected(inst.pin_xy(r)))
+    for old_wire, new_wire in zip(before.wires, after.wires):
+        assert len(old_wire.pts) == len(new_wire.pts)
+        for old_point, new_point in zip(old_wire.pts, new_wire.pts):
+            assert new_point == pytest.approx(expected(old_point))
 
 
 # ================================================================================ I. required names (should-fix)
@@ -508,7 +572,11 @@ def test_rail_like_declared_ports_are_required_rails():
     c = load_spice_top(RING, "ring")
     sch, st, pl = generate(c, time_limit=5.0, seed=0)
     ev = evaluate(c, sch)
-    assert {"vccx", "vssx"} <= set((ev.get("rails_required") or "").split(",")), ev.get("rails_required")
+    from n2s.binding import verify_file
+    verdict = verify_file(c, to_drawio(sch))
+    assert {"vccx", "vssx"} <= set(verdict.rails["required"]), verdict.rails
+    assert ev["rails_total"] == len(verdict.rails["required"])
+    assert ev["rails_bound"] == ev["rails_total"]
     assert verified(ev), (ev.get("rails_missing"), ev.get("ports_missing"))
 
 

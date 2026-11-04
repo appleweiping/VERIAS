@@ -396,6 +396,14 @@ def op_B3(root, rng):
         lab = _label(h, c)
         if lab:
             _set_label(h, c, f'<div><span style="font-weight:normal">{lab}</span></div>')
+            # This operator promises a benign HTML rewrite. In a plain-text
+            # port cell the same markup would instead become its literal name.
+            style = c.get("style", "")
+            if not re.search(r"(?:^|;)html=1(?:;|$)", style):
+                style = re.sub(r"(^|;)html=[^;]*", r"\1html=1", style)
+                if not re.search(r"(?:^|;)html=1(?:;|$)", style):
+                    style += ";html=1;"
+                c.set("style", style)
             n += 1
     return f"{n} labels rewritten as HTML" if n else None
 

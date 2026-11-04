@@ -14,6 +14,7 @@ eda.xschem.parse_xschem_netlist's meta['net_rename']).
 """
 from __future__ import annotations
 
+import hashlib
 import json
 import math
 import os
@@ -94,7 +95,7 @@ def parse_raw_ascii(text: str) -> list:
 
 
 def _run(deck: str, control: list, exe: str | None, behavior: str | None = None, timeout: float = 300,
-         evidence_dir: str | Path | None = None) -> tuple:
+         evidence_dir: str | Path | None = None, ground_aliases: bool = True) -> tuple:
     exe = find_ngspice(exe)
     if not exe:
         raise FileNotFoundError("ngspice not found (set N2S_NGSPICE or put ngspice on PATH)")
@@ -106,15 +107,21 @@ def _run(deck: str, control: list, exe: str | None, behavior: str | None = None,
     td = Path(tempfile.mkdtemp(prefix="n2s_ng_"))
     process = None
     failure = None
+    init_text = (f"set ngbehavior={behavior}\n" if behavior else "")
+    if not ground_aliases:
+        init_text += "set no_auto_gnd\n"
     try:
-        if behavior:
-            (td / ".spiceinit").write_text(f"set ngbehavior={behavior}\n")
+        if init_text:
+            (td / ".spiceinit").write_text(init_text)
         body = [ln for ln in deck.splitlines() if not re.match(r"^\s*\.end\s*$", ln, re.I)]
         # A listing-only batch otherwise exits 1 despite executing the controls successfully.
         # Requested analysis outputs are checked separately; quit alone cannot establish success.
         text = "\n".join(body + [".control", *control, "quit 0", ".endc", ".end"]) + "\n"
         (td / "deck.cir").write_text(text)
-        process = subprocess.run([exe, "-b", "deck.cir"], cwd=str(td), capture_output=True, text=True, timeout=timeout)
+        env = dict(os.environ)
+        env["HOME"] = str(td)  # no user/global startup configuration, and no writes outside this private run
+        process = subprocess.run([exe, "-b", "deck.cir"], cwd=str(td), env=env,
+                                 capture_output=True, text=True, timeout=timeout)
         if process.returncode:
             raise subprocess.CalledProcessError(process.returncode, process.args,
                                                 output=process.stdout, stderr=process.stderr)
@@ -133,6 +140,10 @@ def _run(deck: str, control: list, exe: str | None, behavior: str | None = None,
                     (td / f"{stream}.log").write_text(value)
                 (td / "process.json").write_text(json.dumps({
                     "argv": [exe, "-b", "deck.cir"],
+                    "ground_aliases": ground_aliases,
+                    "private_home": True,
+                    "spiceinit": init_text,
+                    "spiceinit_sha256": hashlib.sha256(init_text.encode()).hexdigest(),
                     "returncode": getattr(process, "returncode", None),
                     "error": f"{type(failure).__name__}: {failure}" if failure else None}, indent=2))
                 for path in td.iterdir():
@@ -229,13 +240,18 @@ def _validate_plot(plot: dict, analysis: str):
 
 def sim_agree(src_deck: str, other_deck: str, models: str | None = None, exe: str | None = None,
               analyses=("op", "ac", "tran"), rename: dict | None = None, dialect: str = "spice",
-              rel: float = REL_TOL, abs_: float = ABS_TOL, evidence_dir: str | Path | None = None) -> dict:
+              rel: float = REL_TOL, abs_: float = ABS_TOL, evidence_dir: str | Path | None = None,
+              ground_aliases: bool = True) -> dict:
     """Simulation agreement of two decks under the same models and testbench (E3b).
 
     Invalid requests/tolerances raise ValueError; execution or incomplete numerical
     evidence returns agree=False with errors, preserving the comparison result schema.
     Optional evidence_dir must be empty and retains source/other decks, process logs and raw plots.
+    ground_aliases=False is an explicit source-context decision: the private
+    ngspice startup disables its automatic GND=0 alias without changing DUT cards.
     """
+    if not isinstance(ground_aliases, bool):
+        raise ValueError("ground_aliases must be an explicit boolean")
     if isinstance(analyses, str):
         raise ValueError("analyses must be a nonempty sequence of op, ac, tran")
     try:
@@ -269,6 +285,8 @@ def sim_agree(src_deck: str, other_deck: str, models: str | None = None, exe: st
         title, body = (lines[0], lines[1:]) if lines else ("* deck", [])
         try:
             run_options = {"evidence_dir": evidence / side} if evidence is not None else {}
+            if not ground_aliases:
+                run_options["ground_aliases"] = False
             log, raws = _run("\n".join([title] + cards + body), control, exe, beh, **run_options)
             if _SIM_ERROR.search(log):
                 error = next(line.strip() for line in log.splitlines() if _SIM_ERROR.search(line))

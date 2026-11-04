@@ -1,0 +1,368 @@
+{
+ "cluster": "Single-stage / mirror OTAs with bias and reference branches: 5T OTA, current-mirror OTA, cascode current-mirror OTA, testbench cascode and CM OTAs. Related (keep good): 5T v2 / stacked, testbench 5T / lv_cas / 2s, plus the 2019 telescopic (visio), which shares the bias-reference cause. Method: each saved candidate of run r6c (/tmp/claude-0/runs/r6c, byte-identical candidates.json to results/round6/run_r6c_s0) was scored against its official annotation, and the proposed objective terms were re-applied to the same pools. Script: /tmp/claude-0/-home-user-Netlist2Schematic/33b47d42-fd19-51bb-8d8a-d5cfc59503c7/scratchpad/otafam/sim_ota.py (run 'python sim_ota.py all' after sourcing /tmp/claude-0/env.sh; output in sim_all4.txt in the same folder).",
+ "pairs": [
+  {
+   "id": "cdb_lfa_five_transistor_ota",
+   "df": 0.554,
+   "attainable": "Yes. Candidates #1 intent_flat and #3 proxy1 of r6c already have the official arrangement (DF 0.817). Not reproducible: the official has no id_ota pin and only numbered nodes, but id_ota is a port of our input.",
+   "differences": [
+    {
+     "what": "Bias reference (i5 + diode xn3) placement",
+     "official": "Far-left column. i5 hangs from the vdd rail (x=102). Diode xn3 (x=136) sits in the tail row (y=546) beside xn2 (x=425) and faces it (xn3 gate right, xn2 gate left) on one straight gate line. The core starts at x=287.",
+     "ours": "A separate tower under the tail: xn2 (260,430), then i5 (280,590) with a second vdd_ota tee, then xn3 (260,750) two rows below the tail. Both gates face left, and the id_ota gate wire runs about 320 px down.",
+     "cause_in_code": "Selection, not search. Candidate #7 (move:band of #1, which moves the bias block to the bottom band) ties #1 intent_flat on DCO 1.60. It wins on S (probe/m3/drawing.py measure: S = K + 0.2B + 0.001WL + 1e-6 area; WL 2620 vs 3720). The intent relation 'S2 left_of S1' is checked on group centroids (src/n2s/designer_objective.py:145, A[4] < B[4] - tol). The tower at x~270 passes only because c1 on the right pulls the core centroid to x~303. No objective term encodes the reference-mirror convention. A closer candidate existed: #1 / #3 (DF 0.817), with the bias column on the left, xn3 in the tail row facing xn2, and i5 above it.",
+     "severity": "large"
+    },
+    {
+     "what": "Load capacitor c1",
+     "official": "Right of the output column at the vout node height (686,296), between the PMOS row (y=168) and the input-pair row (y=405). Its bottom plate goes to its own ground symbol.",
+     "ours": "In the tail row between the columns (440,430). The vout wire runs left and down across the net017 tail wire, which is the drawing's only crossing (X=1). Candidate #1 has the same crossing.",
+     "cause_in_code": "probe/m3/place.py _build: W_GND (6 per row) pulls every device whose lower net is ground to the bottom row, load capacitors included. Nothing hangs a load from the node it loads. All 24 candidates keep c1 low.",
+     "severity": "medium"
+    }
+   ]
+  },
+  {
+   "id": "cdb_lfa_cascode_current_mirror_ota",
+   "df": 0.472,
+   "attainable": "Partly. The core arrangement is attainable: one axis, output stacks outermost, input stacks inside, tail mirror under the pair, NMOS cascode mirror at the bottom. But none of the 24 candidates comes close (best DF 0.522, #22, which has severe text defects). The official also draws the two bias generators as detached sub-drawings joined only by name, and omits the testbench sources whose nets are ports of our input (net17, vbiasn, vbiasp).",
+   "differences": [
+    {
+     "what": "Core split into two side-by-side blocks with two symmetry axes",
+     "official": "One axis at x~857. Output stacks m20/m22/m24/m11 (x~240-300) and m18/m23/m25/m10 (x~1445-1460) are outermost; input stacks m21/m26/m17 (x~580) and m19/m27/m15 (x~1100) are inside. The tail mirror m14/m16 sits under the pair, and the NMOS cascode mirror rows run along the bottom across the full width.",
+     "ours": "Input branches and the tail are on the left half (x 80-560) and the output stacks on the right half (x 1080-1360). The p-bias stack sits between them (x 920) and the n-bias stack at the far right (x 1480-1520). net16 wraps over the top. X=6, B=53, axis_excess=1.",
+     "cause_in_code": "The search space cannot produce the official arrangement. In probe/m3/_vendor/common_I6r.py, the refine_blocks tiny-block merge (line 343) protects only a lone bias block. I6 finds three ([m14], [m1nup, m1ndown], [m1pup, m1pdown]), so m14 is merged into the input stage and the n-bias diode chain into an output stage (checked by running I6 + refine_blocks). S1+S2 = 18 > K_MAX 16 (probe/m3/hierarchy.py), so compile_intent cannot build the one-leaf 'merge' arrangement (probe/m3/designer_search.py:117). All 24 candidates have axis_excess=1. In addition, rule_intent sets 'S1 (output) above S2 (input)' (src/n2s/intent.py:494/538/542: an NMOS input pair puts later stages above). The two stages are actually joined by load mirrors m21->m20 and m19->m18 and both span vdd to ground; in the official, the output-stage centroid is at y=1327, below the input stage at 779.",
+     "severity": "large"
+    },
+    {
+     "what": "Bias generators (m1nup/m1ndown, m1pup/m1pdown)",
+     "official": "Two detached small sub-drawings below the main figure (n-bias bottom-left, p-bias bottom-right), joined to the core only by the names vbiasn and vbiasp (annotation style split_wire_and_labels).",
+     "ours": "Wired inside the main figure: the p-bias stack in the middle column, the n-bias stack at the far right, with vbiasp and vbiasn routed across the core. label_f1 = 0.",
+     "cause_in_code": "There is no convention for an in-netlist bias-voltage generator joined by name. Intent split_nets exists only for logic blocks (src/n2s/intent.py _logic_block_conventions, round-6 C38); a bias stage only gets 'left_of core[0]'.",
+     "severity": "medium"
+    },
+    {
+     "what": "Tail reference m14",
+     "official": "Left of m16 in the tail row, facing it (m14 gate right, m16 gate left).",
+     "ours": "Right of m16 (x 500 vs 340), so the pair faces each other the wrong way round.",
+     "cause_in_code": "The objective has no reference-mirror term, and the tiny merge puts m14 inside the input stage.",
+     "severity": "small"
+    }
+   ]
+  },
+  {
+   "id": "cdb_lfa_current_mirror_ota",
+   "df": 0.698,
+   "attainable": "Yes. Candidate #4 proxy0 (and its mirror #6) is the official arrangement (DF 0.808): outer columns m20/m20s/m11 and m18/m18s/m10, inner columns m21/m17 and m19/m15, tail mirror m14/m16 at the bottom.",
+   "differences": [
+    {
+     "what": "Where the NMOS mirror m11/m10 and the input pair sit",
+     "official": "Each output branch is one vdd-to-ground column: m20/m20s over m11 on the left and m18/m18s over m10 on the right. m11/m10 sit in the bottom row (y~1650-1690) facing each other across the vbiasnd gate line. The input pair is inside, under the diodes m21/m19, and the tail mirror m14/m16 is below the pair.",
+     "ours": "m11 (260,270) and m10 (540,270) sit in the second row, at the height of m20s/m18s and between the columns. The input pair m17 (60,430) / m15 (740,430) occupies the outer columns of the bottom row beside m14/m16. Current flows sideways (m20s->m11 and m18s->m10 are drawn at the same height), and the input pair stands beside its own tail m16.",
+     "cause_in_code": "The objective prefers the wrong candidate. Selected #10 is move:bmirror of #9, which is move:pairswap of #4 proxy0. The route-only pairswap (probe/m3/place.py apply_move 'pairswap', which swaps rows and columns of two pairs and so bypasses the leaf's W_ORDER flow terms) exchanged (m11,m10) with (m17,m15). The DCO has no current-flow term. The wrong intent relation 'S1 above S2' (intent.py:538-542; the stages are joined by load mirrors) rewarded the swap by 2, and the swap also saved one crossing. Result: #4 has DCO 6.35 (X 3 + rel 2) against 3.50 for #10.",
+     "severity": "large"
+    },
+    {
+     "what": "Crossings left in the official-like candidate #4",
+     "official": "No crossings. The input pair sits one row below m20s/m18s, so the vinn/vinp stubs end inside the gap. The output mirror sits one row below the tail mirror, so its gate line runs under everything.",
+     "ours": "#4 has X=3. The vinn and vinp pins are placed outside the net16/net27 risers that feed the m20s/m18s gates in the same row. The vbiasnd line m11->m10 is routed above the m14/m16 row and crosses the m16 drain riser.",
+     "cause_in_code": "src/n2s/realize.py add_port/_place_port places pins before routing, by distance from the gate only, so it cannot keep a pin on the near side of a riser that is routed later. Rows are flow levels, so m20s/m17/m15/m18s share one row and m11/m14/m16/m10 share another.",
+     "severity": "medium"
+    },
+    {
+     "what": "Competitor that wins once flow order and the relation are fixed",
+     "official": "One symmetric figure.",
+     "ours": "#19 common4 (DF 0.673): output mirrors and input branches drawn as two blocks side by side, net16 wrapped over the top, voutp in the middle-left. After the wrong relation is removed its DCO is 3.44, against 4.35 for #4.",
+     "cause_in_code": "src/n2s/designer_objective.py:118-127 charges axis_excess once per extra axis cluster (cost 2), not per pair that leaves the shared axis. #19 moves 2 of its 5 pairs to a second axis for the price of one.",
+     "severity": "medium"
+    }
+   ]
+  },
+  {
+   "id": "cdb_tb_single_ended_ota_testbench_cascode_ota",
+   "df": 0.663,
+   "attainable": "Yes. Candidate #1 intent_flat (DF 0.848) has the official five rows, net6 wired and the bias mirror facing; it lost only on the visual gate. The official's m3/m4 drawn as a translated copy (both gates left) is a hand choice and not worth chasing.",
+   "differences": [
+    {
+     "what": "net6 drawn by name labels",
+     "official": "Wired: the m5 drain column runs down to the m3 drain, with a diode tap up to the m5/m6 gate line. No labels anywhere.",
+     "ours": "Four 'net6' labels (m5 gate stub, m6 gate stub, m5 drain, m3 drain). label_f1 = 0.",
+     "cause_in_code": "The selection key (probe/m3/designer_search.py DesignerPool.key: verified, hard, visual_severe, DCO, S) ranks severe visual defects before designer cost, and every wired candidate has visual_severe = 3. In #1 these are m5's three text lines ('m5', 'w=m5_w*1', 'l=m5_l'), which fail G4 ownership: 'nearer to another symbol (margin -2.0 px)' (src/n2s/display.py visual_diagnostics, reproduced with n2s.pipeline.evaluate). Only the net6-labelled variants (#12-#23) pass. The round-7 body-tie glyph trial (flag bodysource) already lifts this pair to 0.77.",
+     "severity": "medium"
+    },
+    {
+     "what": "Bias mirror m10/m9 orientation",
+     "official": "m10 (diode on Ibias) sits left of the tail m9 in the bottom row, gates facing (m10 gate right, m9 gate left).",
+     "ours": "Both gates face left (m10 x=70, m9 x=230, y=790).",
+     "cause_in_code": "Selected #16 is a move:flip (probe/m3/place.py device_moves 'flip') of #13 that saves one bend (DCO 5.15 -> 5.10). orient() applies _face_mirrors but then lets state.flips override it, and no objective term scores facing. The working tree now has a face_lock option for exactly this case.",
+     "severity": "medium"
+    },
+    {
+     "what": "Pin positions",
+     "official": "The Ibias pin stands above m10's drain; the Vb2 pin is at the far left on the cascode row.",
+     "ours": "The ibias pin is left of m10; the vb2 pin sits above the m3/m4 gate line near the middle.",
+     "cause_in_code": "realize.add_port anchors a pin on the exit side of the outermost terminal; the vertical bias-pin convention (port_up) is applied only to primitive cells.",
+     "severity": "small"
+    }
+   ]
+  },
+  {
+   "id": "cdb_tb_single_ended_ota_testbench_cm_ota",
+   "df": 0.701,
+   "attainable": "Yes, once the two missing mirror pairs are recognised. No current candidate is close: the best is #1 intent_flat at DF 0.734, and every candidate lacks the (m5,m7)/(m10,m6) symmetry.",
+   "differences": [
+    {
+     "what": "Left PMOS mirror reversed: top row not symmetric",
+     "official": "m5 (output) outer-left at x=80, m4 (diode) inner at 236, m8 (diode) inner at 356, m7 (output) outer-right at 480: a mirror image about x~288.",
+     "ours": "m4 (diode) outer-left at x=80, m5 (output) inner at 250, m8 inner at 460, m7 outer at 590. The left half is not the mirror of the right half.",
+     "cause_in_code": "Recognizer miss: the intent pairs are only (m0,m1) and (m4,m8). src/n2s/mirror_pairs.py _sig compares raw parameter strings, and the testbench netlists name every size after its device ('m5_w*1' vs 'm7_w*1', m5_l vs m7_l). So detect() returns no pair at all for the five cdb_tb_* netlists, and the I6 seeds also lose 2.0 for params_match=false (probe/m3/_vendor/proto_I6.py:341). Without (m5,m7) in the leaf's axis group, nothing makes m5 the mirror of m7.",
+     "severity": "large"
+    },
+    {
+     "what": "NMOS mirror m10/m6",
+     "official": "At the bottom corners, m10 under m5 and m6 under m7, facing each other across a gate line along the bottom. Vout is taken from the right outer column.",
+     "ours": "m10 sits in the middle row under m5 (250,250), beside the input pair; m6 is at the bottom right (590,420).",
+     "cause_in_code": "(m10,m6) is not a pair. It would need partnership to propagate from (m5,m7) through their complementary series partners on drain nodes net2 and vout, but the round-5 propagation in mirror_pairs.detect (series_mates) is same-kind only (it skips e.kind != dx.kind, line 146).",
+     "severity": "large"
+    },
+    {
+     "what": "Input pins",
+     "official": "Short interior Vn/Vp stubs beside the pair.",
+     "ours": "vn and vp at the outer edges of the drawing.",
+     "cause_in_code": "port_outward (realize.add_port) pushes signal pins to the drawing's sides.",
+     "severity": "small"
+    }
+   ]
+  },
+  {
+   "id": "cdb_lfa_five_transistor_ota_v2",
+   "df": 0.817,
+   "attainable": "Yes. Same official drawing as cdb_lfa_five_transistor_ota; the bias column is already left (selected #4).",
+   "differences": [
+    {
+     "what": "Load capacitor c1",
+     "official": "Right of the output column at 0.34 of the drawing height, with its own ground symbol.",
+     "ours": "At the bottom right between the columns. The vout wire crosses the net10 tail wire (X=1).",
+     "cause_in_code": "W_GND row pull in probe/m3/place.py _build, as in the 5T OTA.",
+     "severity": "medium"
+    }
+   ]
+  },
+  {
+   "id": "cdb_lfa_five_transistor_ota_stacked_single_ended",
+   "df": 0.859,
+   "attainable": "Yes.",
+   "differences": [
+    {
+     "what": "Load capacitor c1",
+     "official": "Right of the output column at 0.32 of the drawing height.",
+     "ours": "In the ground row (1.00 of the height), between the columns.",
+     "cause_in_code": "W_GND row pull (probe/m3/place.py _build).",
+     "severity": "small"
+    }
+   ]
+  },
+  {
+   "id": "cdb_tb_single_ended_ota_testbench_5t_ota",
+   "df": 0.743,
+   "attainable": "Yes: #11 common5 / #1 intent_flat (DF 0.799).",
+   "differences": [
+    {
+     "what": "Bias mirror m5/m4 not facing",
+     "official": "m5 (diode on Ibias) left of m4, gates facing (right / left).",
+     "ours": "Both gates left.",
+     "cause_in_code": "Selected #20 is a move:flip of #11 that saves one bend (DCO 0.60 -> 0.55); facing is not scored and flips override _face_mirrors. The bulk wire of m0 across the gate line is the parent's bodysource item.",
+     "severity": "medium"
+    }
+   ]
+  },
+  {
+   "id": "cdb_tb_single_ended_ota_testbench_lv_cas_ota",
+   "df": 0.781,
+   "attainable": "Yes: #3 part0 (DF 0.822) and #1 intent_flat (0.824).",
+   "differences": [
+    {
+     "what": "Bias mirror m8/m7 not facing",
+     "official": "m8 (diode on Ibias) left of m7, gates facing.",
+     "ours": "Both gates left.",
+     "cause_in_code": "Selected #22 is a move:flip; same cause as the testbench 5T OTA.",
+     "severity": "medium"
+    }
+   ]
+  },
+  {
+   "id": "cdb_tb_single_ended_ota_testbench_2s_ota",
+   "df": 0.744,
+   "attainable": "Yes, partly in the pool: #20 move:swap (0.753), #4 proxy1 (0.760).",
+   "differences": [
+    {
+     "what": "Reference m4 between its two mirror outputs",
+     "official": "m4 (diode on Ibias) is leftmost in the bottom row, facing the tail m5 on its right, with m6 further right under m7.",
+     "ours": "Bottom row reads m5, m4, m6. m4 sits between its outputs and faces m5 on its left.",
+     "cause_in_code": "No reference-mirror term. The intent relation 'S3 left_of S1' compares against the output stage S1 (core[0], an arbitrary choice) by centroid, which is satisfied.",
+     "severity": "medium"
+    }
+   ]
+  },
+  {
+   "id": "a2019_telescopic_ota_visio",
+   "df": 0.709,
+   "attainable": "Yes: #0 zsrc (DF 0.929) is the official arrangement after the delivered mirror. It is also what the virtuoso slide of the same netlist shows.",
+   "differences": [
+    {
+     "what": "Bias reference (i3 + diode m4)",
+     "official": "Left column with i3 above m4, and m4 in the tail row facing m3.",
+     "ours": "Bias column above the whole core with its own vdd tee; the m4 gate wire wraps around the left side down to m3 at the bottom.",
+     "cause_in_code": "#5 common0 (X=0, rel_miss 1, DCO 2.77) beats #0 zsrc (bias left, X=2, DCO 3.25) because a violated relation costs the same as two crossings and no reference-mirror term exists. The virtuoso run of the same netlist kept #0 only because its pool never produced common0: the two pools diverge from idx 3, so one netlist gives two different slides.",
+     "severity": "large"
+    }
+   ]
+  }
+ ],
+ "rules": [
+  {
+   "name": "R1 Reference mirror: reference left of its outputs, in their row, facing them",
+   "statement": "A reference transistor is a diode-connected MOS whose gate/drain node gets its current only from a pin or an independent source (no other transistor channel on that node). It is drawn in the row of the transistors it mirrors into, left of all of them, with gates facing: reference gate on its right, nearest output's gate on its left. Its reference source sits directly above it. Evidence: 13 of 13 reference mirrors in 13 official drawings follow this (5T OTA x2, current-mirror OTA, cascode current-mirror OTA, five testbench OTAs, ex_telescopic, 2019 telescopic x2, prim_cm).",
+   "recognizer": "Netlist only. R is nmos/pmos with d(R)=g(R)=n, and n is not a rail. Every other terminal on n is a MOS gate, a capacitor, or a two-terminal isrc/res whose other end is a rail; no MOS drain/source is on n. n is a port or has such a source. Outputs O(R) are MOS of R's kind with gate n and source s(R). Found: ex_telescopic m1->m2; tb 2s m4->m5,m6; tb 5t m5->m4; tb cascode m10->m9; tb cm m3->m2; lv_cas m8->m7; cascode CM m14->m16; cm OTA m14->m16; 5T xn3->xn2; v2 m5->m4; a2019 x2 m4->m3; prim_cm M1->M2. Load mirrors such as xp0->xp1 are excluded because xn0's drain is on net19.",
+   "pairs_helped": [
+    "cdb_lfa_five_transistor_ota",
+    "a2019_telescopic_ota_visio",
+    "cdb_tb_single_ended_ota_testbench_5t_ota",
+    "cdb_tb_single_ended_ota_testbench_lv_cas_ota",
+    "cdb_tb_single_ended_ota_testbench_cascode_ota",
+    "ex_telescopic_ota",
+    "cdb_tb_single_ended_ota_testbench_2s_ota"
+   ],
+   "pairs_at_risk": [
+    "cdb_lfa_cascode_current_mirror_ota",
+    "cdb_lfa_current_mirror_ota",
+    "cdb_tb_single_ended_ota_testbench_cm_ota",
+    "cdb_lfa_five_transistor_ota_v2",
+    "a2019_telescopic_ota_virtuoso"
+   ],
+   "implementation": "(1) src/n2s/intent.py: add reference_mirrors(c, rails). In rule_intent(conventions='r5') set it.references = [[R, outs, srcs], ...] as a new Intent field next to split_nets, serialised in to_json; apply_skills can fill it for LLM intents. (2) src/n2s/designer_objective.py designer_cost_layout: ref_miss += 1 when R is not within tol of the row of its nearest output, or x_R >= min x_O - tol. face_miss += 1 when R and that output share a row but not (lay.gate_side[R]=='right' and lay.gate_side[O]=='left'). Weights 1 and 0.5 (a side convention, like side_miss). DesignerPool.dco already scores the side-vote-mirrored layout, so 'left' means the delivered left. (3) Search side: the working tree's face_lock (orient keeps the facing, device_moves skips flips of faced mirrors) covers the facing half. (4) Stage it. First use the two terms only in DesignerPool.select_designer (a final key, leaving pool.key and the refill order unchanged); that reproduces the simulation exactly. Then try them in pool.key under the gate.",
+   "expected_effect": "Selection-only simulation on the saved r6c candidates, re-scored against the official annotations: 5T OTA 0.554 -> 0.817 (#1 intent_flat); a2019 visio 0.709 -> 0.929 (#0 zsrc); tb 5t 0.743 -> 0.799 (#11); lv_cas 0.781 -> 0.822 (#3); tb cascode 0.663 -> 0.699 (#13); ex_telescopic 0.850 -> 0.883 (#2); tb 2s 0.744 -> 0.753 (#20). Every other pair is unchanged. tau_x, tau_y and ari_row move for the bias column; pair_recall moves for facing. Shipped alone (weights 1/0.5 or 2/1), the cascode CM OTA falls 0.472 -> 0.427: all 24 of its candidates are poor and #3 intent_stack is the only one with m14 left of m16. Ship it with R6, or record that exception. A strict extent-based left_of check used instead of this rule was mixed (5T +0.26, lv_cas +0.04, tb cm +0.03, ex_telescopic -0.03, guard ring -0.05, cm OTA -0.03), like the round-5 wt5 bias-left precedence (which also broke leaf rows because W_PREC 50 > W_SYM 40).",
+   "confidence": "high"
+  },
+  {
+   "name": "R2 Current flows down a series stack (objective term)",
+   "statement": "When two devices share a private series node (one device has its lower terminal there and exactly one other has its upper terminal there), the upper device is drawn above the lower one. Evidence: the 55 official drawings contain 187 such stacks and draw none of them otherwise. Our deliverables violate it 5 times: current-mirror OTA m20s>m11 and m18s>m10, both SC filters m14>m11 (template), VGA MN12>MN13.",
+   "recognizer": "Netlist only, through ctx.infos / analyze_devices (upper, lower, vertical): exactly the condition of the leaf's W_STACK term in probe/m3/place.py _build (len(tops)==1 and len(bots)==1 on a non-rail net).",
+   "pairs_helped": [
+    "cdb_lfa_current_mirror_ota"
+   ],
+   "pairs_at_risk": [
+    "cdb_lfa_current_mirror_ota",
+    "ex_switched_capacitor_filter",
+    "cdb_lfa_switched_capacitor_filter",
+    "cdb_wl_variable_gain_amplifier"
+   ],
+   "implementation": "probe/m3/designer_search.py DesignerPool: compute the stack pairs once from ctx.infos. src/n2s/designer_objective.py designer_cost_layout: flow_miss = number of (t,b) with y_t >= y_b - tol, weight 1 (2 gives the same outcome), r5 only. Exempt fixed template placements (source 'template_*', as select_designer already does for cell templates); the SC template draws m14 against the flow at net68, although in the simulation the SC filters keep their template even without the exemption. Optional: in place.device_moves, do not propose a pairswap whose row exchange inverts such a stack (saves budget). Ship it with R3 and R4.",
+   "expected_effect": "With R3+R4 (simulated on the same pools): current-mirror OTA 0.698 -> 0.808 (#4 proxy0; tau_y, ari_row, port side). Alone, the current-mirror OTA drops 0.698 -> 0.673 (#19). No other pair changes in either case.",
+   "confidence": "high"
+  },
+  {
+   "name": "R3 Stages joined by a load mirror are interleaved, not stacked",
+   "statement": "Two stages of one differential path joined by a load current mirror have a reference in one stage and a same-kind output sharing its gate and source nets in the other. The reference is a diode-connected MOS, or a cascoded diode whose gate is the drain of the device stacked on it. Such stages are drawn side by side at the same heights on one axis, output branches outside the reference branches; no above/below relation is set between them. Evidence: all 3 intent 'above' relations of this kind contradict the official drawings (current-mirror OTA output centroid y=957 below input 823; cascode CM OTA 1327 vs 779; unclocked comparator S4 734 vs S2 542). The 5 'above' relations without such a link (ex/cdb DTSA, telescopic stacked, VGA 4-level x2) agree with them.",
+   "recognizer": "From the stage partition and the netlist: stages A and B in one intent axis group, with x in A and y in B of the same MOS kind, g(x)=g(y), s(x)=s(y), and x or y a reference. A reference has d=g, or a gate equal to the drain of a same-kind device whose source is the reference's drain (m21/m26 in the cascode CM OTA).",
+   "pairs_helped": [
+    "cdb_lfa_current_mirror_ota",
+    "cdb_lfa_cascode_current_mirror_ota",
+    "cdb_tb_single_ended_ota_testbench_cm_ota"
+   ],
+   "pairs_at_risk": [
+    "cdb_lfa_comparator_not_clocked",
+    "cdb_lfa_cascode_current_mirror_ota"
+   ],
+   "implementation": "src/n2s/intent.py rule_intent (conventions r5), in the loop that appends [a, 'above', b] (intent.py ~534-542): skip the pair when _load_mirror_linked(ctx, a, b) holds, and keep the axis group. compile_intent then stops proposing the 'stack' arrangement for these pairs (merge/flat remain), and the DCO stops paying for the wrong relation. R5 depends on it: once (m5,m7)/(m10,m6) are pairs, rule_intent would otherwise set 'S2 (output) above S1' in the testbench CM OTA through the NMOS-input flow rule.",
+   "expected_effect": "Removes rel_miss 2 from the official-like candidates (#4 of the current-mirror OTA). With R2+R4: current-mirror OTA +0.11. Unclocked comparator: no change in the same-pool simulation, but its 'stack' proposals disappear, so a real run may differ.",
+   "confidence": "high"
+  },
+  {
+   "name": "R4 One axis per signal path: every pair off it costs like an unmirrored pair",
+   "statement": "In a drawing of one differential path every mirror pair shares one axis. To the reviewer, a pair mirrored about a second axis is not symmetric. The objective should charge each pair outside the dominant axis cluster (2 each, like pair_miss), not 2 per extra cluster.",
+   "recognizer": "Existing data: intent.axis_groups and each pair's drawn axis (designer_objective._mirrored_pair).",
+   "pairs_helped": [
+    "cdb_lfa_current_mirror_ota"
+   ],
+   "pairs_at_risk": [
+    "cdb_lfa_cascode_current_mirror_ota",
+    "cdb_lfa_comparator_not_clocked",
+    "cdb_lfa_telescopic_ota_stacked_single_ended",
+    "cdb_wl_double_tail_sense_amplifier",
+    "cdb_wl_variable_gain_amplifier_4_level"
+   ],
+   "implementation": "src/n2s/designer_objective.py designer_cost_layout, lines 118-127: under r5 (a flag like extent), set axis_excess = sum over axis groups of (pairs mirrored - pairs in the largest axis cluster) instead of clusters - 1.",
+   "expected_effect": "Alone it changes no selection in any of the 55 pools (simulated). With R2+R3 it is what makes #4 beat #19 in the current-mirror OTA (#19: 3.44 -> 5.44 vs #4: 4.35). The five at-risk pairs are those whose current drawing has a split axis: their cost rises but their selection does not change in the simulation; the refill trajectory could change if the term enters pool.key.",
+   "confidence": "medium"
+  },
+  {
+   "name": "R5 Per-device symbolic sizes are no evidence against mirror partners; partnership crosses complementary series partners",
+   "statement": "When a netlist gives each device its own size parameters (w='m5_w*1', l=m5_l), the size names carry no matching information, so sizes are compared after removing the device's own name. Mirror partnership also propagates from a detected pair to the single transistor, of any kind, on each partner's private drain node.",
+   "recognizer": "Netlist: a parameter value that contains the instance name as an identifier prefix; this holds for all five cdb_tb_* inputs and no other of the 55. Cross-kind step: for a detected pair (a,b), take the only MOS with a channel end on a's private drain node and the only one on b's; pair them if they have the same kind and canonical signature.",
+   "pairs_helped": [
+    "cdb_tb_single_ended_ota_testbench_cm_ota",
+    "cdb_tb_single_ended_ota_testbench_lv_cas_ota",
+    "cdb_tb_single_ended_ota_testbench_cascode_ota"
+   ],
+   "pairs_at_risk": [
+    "cdb_tb_single_ended_ota_testbench_lv_cas_ota",
+    "cdb_tb_single_ended_ota_testbench_cascode_ota",
+    "cdb_tb_single_ended_ota_testbench_5t_ota",
+    "cdb_tb_single_ended_ota_testbench_2s_ota"
+   ],
+   "implementation": "src/n2s/mirror_pairs.py: _sig canonicalises each value with re.sub(r'(?<![A-Za-z0-9_])<name>(?=_)', '@', value). In detect(), after the same-kind series propagation (~lines 134-159), run a second pass over private DRAIN nodes that allows any MOS kind and pairs the two mates when their canonical signatures agree. Leave proto_I6 params_match alone: changing it would turn soft pairs hard and re-solve the good testbench leaves. Ship with R3.",
+   "expected_effect": "In-memory run of detect() on all 55 inputs: tb CM OTA gains (m5,m7) and (m10,m6), both official. lv_cas gains (m3,m4) and (m5,m6), both official. tb cascode gains (m5,m6) and (m7,m8), both official, plus (m3,m4), which the official draws as a translated copy and ours already mirrors. No other netlist gets a new pair. Expected: the tb CM OTA top row m5/m4/m8/m7 becomes symmetric, with m10/m6 at the bottom corners (pair_recall 0.6 -> 1.0; DF roughly 0.70 -> 0.8+). Not simulated, because it needs new leaf solutions. lv_cas and tb cascode already draw these pairs mirrored, so little change is expected there.",
+   "confidence": "medium"
+  },
+  {
+   "name": "R6 Bias diode chains are complete structures (never merged into core stages)",
+   "statement": "A bias generator, i.e. a chain of same-kind diode-connected transistors in series (m1nup over m1ndown), is its own block and is never merged into an amplifier stage.",
+   "recognizer": "An I6 raw stage with role 'bias' whose devices form a series chain of same-kind MOS through private nodes, each with d=g.",
+   "pairs_helped": [
+    "cdb_lfa_cascode_current_mirror_ota"
+   ],
+   "pairs_at_risk": [
+    "cdb_lfa_cascode_current_mirror_ota"
+   ],
+   "implementation": "probe/m3/_vendor/common_I6r.py refine_blocks: add diode chains to atoms (complete_structure), or protect every multi-device bias block from the tiny merge; today the protection applies only when nbias == 1 (line 343). Running I6 + refine_blocks on all 55 inputs shows the cascode CM OTA is the only pair where a bias block is merged into a core stage. With the fix, its output stage has 8 devices (m14 can still join the input stage), so S_out + S_in = 16 = K_MAX and compile_intent builds the one-leaf 'merge' arrangement with all 7 pairs on one axis. W_STACK chains m20/m22/m24/m11 and m21/m26/m17 into columns, and outputs go outside because voutp leaves to the right while net24 joins the inner columns.",
+   "expected_effect": "Not simulated (it needs a new leaf). It makes the official one-axis nested arrangement reachable for the cascode CM OTA (now 0.472; best of the 24 current candidates 0.522). tau_x (0.07) and port side should rise most. It needs R3 so the merged block is not stacked by 'S1 above S2', and R7 so the two bias stacks do not send long wires across the core.",
+   "confidence": "medium"
+  },
+  {
+   "name": "R7 In-netlist bias voltages reach the core by name",
+   "statement": "A bias voltage generated inside the netlist by a diode chain and distributed to cascode or current-source gates of other stages (not to mirror outputs sharing its source) is drawn by name. It is wired inside the generator and along each gate bar, with one label on each side, and the generator is a small block below the core.",
+   "recognizer": "Net n is the drain=gate node of a diode-connected MOS d (or chain) in a bias-role stage or chain, and its other terminals are gates of MOS outside that stage with source net != s(d). This excludes every mirror reference net (id, ibias, vbiasnd, vmirror), which the official drawings wire.",
+   "pairs_helped": [
+    "cdb_lfa_cascode_current_mirror_ota",
+    "cdb_lfa_telescopic_ota_stacked_single_ended"
+   ],
+   "pairs_at_risk": [
+    "cdb_lfa_telescopic_ota_stacked_single_ended"
+   ],
+   "implementation": "src/n2s/intent.py (r5): it.split_nets += [n], reusing the round-6 C38 mechanism (two names intended, one per block), and the generator stage gets 'below' the core instead of 'left_of core[0]'. realize already wires each block's pins inside the block and labels each side, and the objective's split-net accounting (two names per split net) already exists.",
+   "expected_effect": "label_f1 rises from 0 to about 1 on both pairs: vbiasn and vbiasp are 'split_wire_and_labels' in both official drawings (2 of 2). Long bias wires disappear (the telescopic stacked drawing has X=8). Roughly +0.1 DF each; not simulated.",
+   "confidence": "medium"
+  },
+  {
+   "name": "R8 An amplifier's load capacitor hangs from its output node",
+   "statement": "A capacitor from a signal-output port to a rail is drawn right of the output column at the output node's height, with a local rail glyph, not in the rail row.",
+   "recognizer": "Netlist: a capacitor with one terminal on a rail and the other on a port whose role is signal_out.",
+   "pairs_helped": [
+    "cdb_lfa_five_transistor_ota",
+    "cdb_lfa_five_transistor_ota_v2",
+    "cdb_lfa_five_transistor_ota_stacked_single_ended"
+   ],
+   "pairs_at_risk": [
+    "cdb_pm_charge_pump",
+    "cdb_lfa_fully_differential_telescopic_ota",
+    "cdb_lfa_telescopic_ota_stacked_single_ended",
+    "ex_switched_capacitor_filter",
+    "cdb_lfa_switched_capacitor_filter"
+   ],
+   "implementation": "probe/m3/place.py _build: under r5, skip the W_GND/W_RAIL row pull for such a capacitor. W_VSPAN on the output net then puts it in the node's row, and W_PORT already pushes it to the output side. This is the same mechanism the round-7 'load beside the stack' item needs for the adder's R2, but restricted to capacitors: supply-side load resistors in the wireline circuits stay in the top rail row in every official drawing (equalisers, VGAs, S2D).",
+   "expected_effect": "Removes the c1 crossing (X=1) in the 5T OTA and v2 and moves c1 to the official position (official 0.32-0.34 of the height, right of the output column; ours 0.5-1.0, between columns), which should raise tau_y and ari_row/col. Counter-example: the charge pump's loop-filter capacitor C0 (VCTL->GND, a signal_out) sits near the rail row in the official, so that pair is at risk. The SC filters use a template and are exempt.",
+   "confidence": "low"
+  }
+ ]
+}

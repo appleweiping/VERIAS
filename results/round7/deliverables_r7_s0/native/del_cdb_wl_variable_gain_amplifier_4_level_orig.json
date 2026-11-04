@@ -1,0 +1,301 @@
+[
+  {
+   "name": [
+      "variable_gain_amplifier",
+      "extracted"
+   ],
+   "devices": [
+       [
+         ["nmos", 24],
+         ["resistor", 2],
+         ["(no matching element)", 0 ]
+       ], [
+         ["nmos", 24 ],
+         ["(no matching element)", 0 ],
+         ["r", 2 ]
+       ]
+   ],
+   "nets": [
+    26,
+    26
+   ],
+   "badnets": [
+      [
+        [
+          [
+            "vmirror",
+            [
+              [ "nmos", "gate", 8 ],
+              [ "nmos", "drain|source", 1 ]
+            ]
+          ]
+        ], [
+          [
+            "vmirror",
+            [
+              [ "nmos", "drain|source", 1 ],
+              [ "nmos", "gate", 8 ]
+            ]
+          ]
+        ]
+      ],
+      [
+        [
+          [
+            "vcm",
+            [
+              [ "nmos", "drain|source", 3 ]
+            ]
+          ]
+        ], [
+          [
+            "vcm",
+            [
+              [ "nmos", "drain|source", 3 ]
+            ]
+          ]
+        ]
+      ],
+      [
+        [
+          [
+            "vgnd",
+            [
+              [ "nmos", "bulk", 24 ],
+              [ "nmos", "drain|source", 4 ]
+            ]
+          ]
+        ], [
+          [
+            "vgnd",
+            [
+              [ "nmos", "bulk", 24 ],
+              [ "nmos", "drain|source", 4 ]
+            ]
+          ]
+        ]
+      ],
+      [
+        [
+          [
+            "vps",
+            [
+              [ "resistor", "end_a|end_b", 2 ]
+            ]
+          ]
+        ], [
+          [
+            "vps",
+            [
+              [ "r", "end_a|end_b", 2 ]
+            ]
+          ]
+        ]
+      ],
+      [
+        [
+          [
+            "n5",
+            [
+              [ "nmos", "drain|source", 2 ]
+            ]
+          ],
+          [
+            "n6",
+            [
+              [ "nmos", "drain|source", 2 ]
+            ]
+          ],
+          [
+            "n11",
+            [
+              [ "nmos", "drain|source", 2 ]
+            ]
+          ],
+          [
+            "n13",
+            [
+              [ "nmos", "drain|source", 2 ]
+            ]
+          ]
+        ], [
+          [
+            "net11",
+            [
+              [ "nmos", "drain|source", 2 ]
+            ]
+          ],
+          [
+            "net12",
+            [
+              [ "nmos", "drain|source", 2 ]
+            ]
+          ],
+          [
+            "net3",
+            [
+              [ "nmos", "drain|source", 2 ]
+            ]
+          ],
+          [
+            "net4",
+            [
+              [ "nmos", "drain|source", 2 ]
+            ]
+          ]
+        ]
+      ]
+   ],
+   "badelements": [
+      [
+        [
+          [
+            "nmos:N08",
+            [
+              [ "drain", 4 ],
+              [ "gate", 6 ],
+              [ "bulk", 28 ]
+            ]
+          ],
+          [
+            "nmos:N10",
+            [
+              [ "drain", 4 ],
+              [ "gate", 6 ],
+              [ "bulk", 28 ]
+            ]
+          ],
+          [
+            "nmos:N16",
+            [
+              [ "drain", 4 ],
+              [ "gate", 6 ],
+              [ "bulk", 28 ]
+            ]
+          ],
+          [
+            "nmos:N18",
+            [
+              [ "drain", 4 ],
+              [ "gate", 6 ],
+              [ "bulk", 28 ]
+            ]
+          ]
+        ], [
+          [
+            "nmos:N08",
+            [
+              [ "drain", 4 ],
+              [ "gate", 6 ],
+              [ "bulk", 28 ]
+            ]
+          ],
+          [
+            "nmos:N10",
+            [
+              [ "drain", 4 ],
+              [ "gate", 6 ],
+              [ "bulk", 28 ]
+            ]
+          ],
+          [
+            "nmos:N16",
+            [
+              [ "drain", 4 ],
+              [ "gate", 6 ],
+              [ "bulk", 28 ]
+            ]
+          ],
+          [
+            "nmos:N18",
+            [
+              [ "drain", 4 ],
+              [ "gate", 6 ],
+              [ "bulk", 28 ]
+            ]
+          ]
+        ]
+      ],
+      [
+        [
+          [
+            "nmos:N19",
+            [
+              [ "drain", 3 ],
+              [ "gate", 6 ],
+              [ "bulk", 28 ]
+            ]
+          ],
+          [
+            "nmos:N17",
+            [
+              [ "drain", 3 ],
+              [ "gate", 6 ],
+              [ "bulk", 28 ]
+            ]
+          ],
+          [
+            "nmos:N11",
+            [
+              [ "drain", 3 ],
+              [ "gate", 6 ],
+              [ "bulk", 28 ]
+            ]
+          ],
+          [
+            "nmos:N09",
+            [
+              [ "drain", 3 ],
+              [ "gate", 6 ],
+              [ "bulk", 28 ]
+            ]
+          ]
+        ], [
+          [
+            "nmos:N19",
+            [
+              [ "drain", 3 ],
+              [ "gate", 6 ],
+              [ "bulk", 28 ]
+            ]
+          ],
+          [
+            "nmos:N17",
+            [
+              [ "drain", 3 ],
+              [ "gate", 6 ],
+              [ "bulk", 28 ]
+            ]
+          ],
+          [
+            "nmos:N11",
+            [
+              [ "drain", 3 ],
+              [ "gate", 6 ],
+              [ "bulk", 28 ]
+            ]
+          ],
+          [
+            "nmos:N09",
+            [
+              [ "drain", 3 ],
+              [ "gate", 6 ],
+              [ "bulk", 28 ]
+            ]
+          ]
+        ]
+      ]
+   ],
+   "pins": [
+      [
+        "vmirror",
+        "vgnd",
+        "vps"
+      ], [
+        "vmirror",
+        "vgnd",
+        "vps"
+      ]
+   ]
+  }
+]

@@ -1,0 +1,204 @@
+[
+  {
+   "pins": [
+      [
+        "1",
+        "2"
+      ], [
+        "1",
+        "2"
+      ]
+   ]
+  },
+  {
+   "pins": [
+      [
+        "1",
+        "2",
+        "3",
+        "4"
+      ], [
+        "1",
+        "2",
+        "3",
+        "4"
+      ]
+   ]
+  },
+  {
+   "pins": [
+      [
+        "1",
+        "2",
+        "3",
+        "4"
+      ], [
+        "1",
+        "2",
+        "3",
+        "4"
+      ]
+   ]
+  },
+  {
+   "name": [
+      "MIXER_RFBIAS_RES",
+      "MIXER_RFBIAS_RES"
+   ],
+   "devices": [
+       [
+         ["resistor", 4 ]
+       ], [
+         ["resistor", 4 ]
+       ]
+   ],
+   "nets": [
+    5,
+    5
+   ],
+   "badnets": [
+   ],
+   "badelements": [
+   ],
+   "pins": [
+      [
+        "tail_bias",
+        "p",
+        "m"
+      ], [
+        "tail_bias",
+        "p",
+        "m"
+      ]
+   ]
+  },
+  {
+   "name": [
+      "MIXER_LOSWBIAS_RES",
+      "MIXER_LOSWBIAS_RES"
+   ],
+   "devices": [
+       [
+         ["resistor", 10 ]
+       ], [
+         ["resistor", 10 ]
+       ]
+   ],
+   "nets": [
+    11,
+    11
+   ],
+   "badnets": [
+   ],
+   "badelements": [
+   ],
+   "pins": [
+      [
+        "mixer_lobias",
+        "vdd",
+        "vss"
+      ], [
+        "mixer_lobias",
+        "vdd",
+        "vss"
+      ]
+   ]
+  },
+  {
+   "name": [
+      "MIXER_LOAD_RES_HBW",
+      "MIXER_LOAD_RES_HBW"
+   ],
+   "devices": [
+       [
+         ["resistor", 4 ]
+       ], [
+         ["resistor", 4 ]
+       ]
+   ],
+   "nets": [
+    4,
+    4
+   ],
+   "badnets": [
+   ],
+   "badelements": [
+   ],
+   "pins": [
+      [
+        "a",
+        "b"
+      ], [
+        "a",
+        "b"
+      ]
+   ]
+  },
+  {
+   "pins": [
+      [
+        "1",
+        "2",
+        "3"
+      ], [
+        "1",
+        "2",
+        "3"
+      ]
+   ]
+  },
+  {
+   "name": [
+      "mixer",
+      "extracted"
+   ],
+   "devices": [
+       [
+         ["nmos", 17],
+         ["pmos", 4],
+         ["MIXER_RFBIAS_RES", 1],
+         ["MIXER_LOSWBIAS_RES", 2],
+         ["MIXER_LOAD_RES_HBW", 2],
+         ["resistor", 10],
+         ["mimcap", 3 ]
+       ], [
+         ["nmos", 17 ],
+         ["pmos", 4 ],
+         ["MIXER_RFBIAS_RES", 1 ],
+         ["MIXER_LOSWBIAS_RES", 2 ],
+         ["MIXER_LOAD_RES_HBW", 2 ],
+         ["resistor", 10 ],
+         ["mimcap", 3 ]
+       ]
+   ],
+   "nets": [
+    25,
+    25
+   ],
+   "badnets": [
+   ],
+   "badelements": [
+   ],
+   "pins": [
+      [
+        "outm",
+        "outp",
+        "lop",
+        "lom",
+        "rfp",
+        "vdd",
+        "mixer_tail_iin",
+        "vss"
+      ], [
+        "outm",
+        "outp",
+        "lop",
+        "lom",
+        "rfp",
+        "vdd",
+        "mixer_tail_iin",
+        "vss"
+      ]
+   ]
+  }
+]

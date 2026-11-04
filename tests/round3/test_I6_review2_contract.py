@@ -315,15 +315,31 @@ def test_containers_are_disjoint_and_hold_only_their_members():
             assert inside == ([owner] if owner else []), (k, owner, inside)
 
 
-def test_boundary_ports_bind_every_crossing_net():
+def test_boundary_ports_bind_every_crossing_net(tmp_path):
     quotient_check = _need("n2s.drawio", "quotient_check")
     build_hierarchy = _need("n2s.hierarchy", "build_hierarchy")
     c = _c(BIAS_AMP, "ba")
     sch, st, pl = generate(c, time_limit=3.0)
     h = build_hierarchy(c, st)
     xml = to_drawio(sch)
-    rep = quotient_check(read_drawio(xml), c, h)
+    saved = read_drawio(xml)
+    assert equivalent(c, extract(saved)[0], "strict"), "precondition: actual saved source verifies"
+    # METHOD_V3 §2/§3.3: the selected arrangement may merge whole I6 stages
+    # (including satellites). Check the actual final partition and prove it
+    # does not split or invent source-stage memberships.
+    leaves = [set(n.devices) for n in h.leaves()]
+    blocks = [set(block["devices"]) for block in pl.blocks]
+    assert set().union(*blocks) == set().union(*leaves)
+    for block in blocks:
+        contained = [leaf for leaf in leaves if leaf & block]
+        assert all(leaf <= block for leaf in contained)
+        assert set().union(*contained) == block
+    assert len(blocks) < len(leaves), "precondition: fixture exercises a real stage-union/satellite merge"
+    rep = quotient_check(saved, c, pl)
     assert rep["ok"], rep
+    wrong = quotient_check(saved, c, h)
+    assert wrong["ok"] is False and wrong["membership_ok"] is False, wrong
+    (tmp_path / "source.drawio").write_text(xml)
     cells = _cells(xml)
     for k in _containers(cells):
         ports = [p for p, v in cells.items() if v["parent"] == k and "n2s=hport" in v["style"]]
@@ -334,11 +350,16 @@ def test_boundary_ports_bind_every_crossing_net():
             for el in root.iter():
                 eid = el.get("id")
                 if eid == a:
-                    el.set("label" if el.tag == "object" else "value", cb["value"])
+                    el.set("label" if el.tag in ("object", "UserObject") else "value", cb["value"])
                 elif eid == b:
-                    el.set("label" if el.tag == "object" else "value", ca["value"])
-            bad = quotient_check(read_drawio(ET.tostring(root, encoding="unicode")), c, h)
-            assert not bad["ok"], "swapped boundary port names must fail the block-level (quotient) check"
+                    el.set("label" if el.tag in ("object", "UserObject") else "value", ca["value"])
+            changed = ET.tostring(root, encoding="unicode")
+            mutated = _cells(changed)
+            assert ca["value"] != cb["value"]
+            assert (mutated[a]["value"], mutated[b]["value"]) == (cb["value"], ca["value"])
+            (tmp_path / "swapped-boundary-names.drawio").write_text(changed)
+            bad = quotient_check(read_drawio(changed), c, pl)
+            assert bad["ok"] is False and bad["binding_ok"] is False, bad
             return
     pytest.fail("no container with two boundary ports")
 
@@ -379,36 +400,75 @@ def test_free_text_is_an_annotation_not_a_net_label():
     assert "vinp" in (s.meta.get("annotations") or []), s.meta
 
 
-def test_edge_waypoints_inside_a_container_are_parent_relative():
-    c = _c(BIAS_AMP, "ba")
-    sch, _, _ = generate(c, time_limit=2.0)
-    xml = to_drawio(sch)
+def _reparent_waypoint_edge(xml, *, preserve_old_origin, nested):
+    """Encode the same page geometry under a new parent, optionally making the old fixture's real error."""
     root = ET.fromstring(xml)
     rt = root.find(".//root")
-    byid = {x.get("id"): x for x in rt.iter("mxCell")}
+    def origin(identifier):
+        if identifier not in byid or identifier in ("0", "1"):
+            return (0, 0)
+        cell = byid[identifier]
+        x, y = origin(cell.get("parent"))
+        geo = cell.find("mxGeometry")
+        if cell.get("vertex") == "1" and geo is not None:
+            x += float(geo.get("x", 0))
+            y += float(geo.get("y", 0))
+        return x, y
+
+    # Use cells from this mutable tree, preserving their original holders.
+    from n2s.drawio import cell_index
+    byid = {identifier: cell for identifier, (_, cell) in cell_index(root).items()}
     edge = next(e for e in rt.iter("mxCell") if e.get("edge") == "1" and e.get("source") in byid and e.get("target") in byid
                 and byid[e.get("source")].get("vertex") == "1" and byid[e.get("target")].get("vertex") == "1"
-                and e.find("mxGeometry/Array") is not None)
+                and e.find("mxGeometry/Array") is not None
+                and ((origin(e.get("parent")) != (0, 0)) == nested))
     members = [edge.get("source"), edge.get("target")]
     geos = [byid[m].find("mxGeometry") for m in members]
-    X0 = min(float(g.get("x")) for g in geos) - 40
-    Y0 = min(float(g.get("y")) for g in geos) - 40
+    old = {m: origin(byid[m].get("parent")) for m in members}
+    edge_origin = origin(edge.get("parent"))
+    X0 = min(float(g.get("x")) + old[m][0] for m, g in zip(members, geos)) - 40
+    Y0 = min(float(g.get("y")) + old[m][1] for m, g in zip(members, geos)) - 40
     cont = ET.SubElement(rt, "mxCell", {"id": "blk", "value": "", "style": "swimlane;container=1;startSize=0;",
                                         "vertex": "1", "parent": "1"})
     ET.SubElement(cont, "mxGeometry", {"x": str(X0), "y": str(Y0), "width": "4000", "height": "4000", "as": "geometry"})
     for m, g in zip(members, geos):
         byid[m].set("parent", "blk")
-        g.set("x", str(float(g.get("x")) - X0))
-        g.set("y", str(float(g.get("y")) - Y0))
+        g.set("x", str(float(g.get("x")) + (old[m][0] if preserve_old_origin else 0) - X0))
+        g.set("y", str(float(g.get("y")) + (old[m][1] if preserve_old_origin else 0) - Y0))
     edge.set("parent", "blk")
     for p in edge.iter("mxPoint"):
-        p.set("x", str(float(p.get("x", 0)) - X0))
-        p.set("y", str(float(p.get("y", 0)) - Y0))
-    a, b = read_drawio(xml), read_drawio(ET.tostring(root, encoding="unicode"))
+        p.set("x", str(float(p.get("x", 0)) + (edge_origin[0] if preserve_old_origin else 0) - X0))
+        p.set("y", str(float(p.get("y", 0)) + (edge_origin[1] if preserve_old_origin else 0) - Y0))
+    return ET.tostring(root, encoding="unicode")
+
+
+@pytest.mark.parametrize("nested", [False, True], ids=["flat-parent", "existing-nested-parent"])
+def test_edge_waypoints_inside_a_container_are_parent_relative(nested, tmp_path):
+    from dataclasses import replace
+    from n2s.config import profile
+    cfg = profile("r3") if nested else replace(profile("r3"), containers="off")
+    c = parse_netlist(BIAS_AMP, "ba", profile="r3")
+    sch, _, _ = generate(c, time_limit=2.0, cfg=cfg)
+    xml = to_drawio(sch, cfg=cfg)
+    a = read_drawio(xml)
+    assert equivalent(c, extract(a)[0], "strict"), "precondition: source drawing verifies"
+    changed = _reparent_waypoint_edge(xml, preserve_old_origin=True, nested=nested)
+    assert changed != xml
+    (tmp_path / "source.drawio").write_text(xml)
+    (tmp_path / "reparented.drawio").write_text(changed)
+    b = read_drawio(changed)
+    assert {k: (v.x, v.y) for k, v in a.insts.items()} == {k: (v.x, v.y) for k, v in b.insts.items()}
+    assert [w.pts for w in a.wires] == [w.pts for w in b.wires]
     ra, rb = readability(a), readability(b)
     diff = {k: (ra[k], rb[k]) for k in ("crossings", "bends", "oblique_segments", "wire_through_symbol") if ra.get(k) != rb.get(k)}
     ext_b, _ = extract(b)
     assert equivalent(c, ext_b, "strict") and not diff, diff
+    if nested:
+        broken = _reparent_waypoint_edge(xml, preserve_old_origin=False, nested=True)
+        (tmp_path / "missing-old-origin-negative.drawio").write_text(broken)
+        malformed = read_drawio(broken)
+        assert [w.pts for w in malformed.wires] != [w.pts for w in a.wires]
+        assert equivalent(c, extract(malformed)[0], "strict") is False
 
 
 # ------------------------------------------------------------------------------------------------ F. reuse

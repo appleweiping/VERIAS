@@ -17,9 +17,10 @@ final design and FAILS on the round-2 code, except the ones named GUARD (they pa
   K. parser defects the full contract cannot tolerate (X `params:`, behavioural E, BJT polarity, D/S areas)
   L. ged_sim / conn_f1 stay topology metrics; attribute agreement is a separate metric
 
-Superseded assertions in the earlier files (read them with the final keys):
+Superseded assertions in the earlier files (read them with the final keys;
+ACCEPTANCE.md S5 calls the schema-3 topology field exact_topo):
   test_I1_param_equivalence.py:189, :202 and test_I1_contract_r3.py:149 assert `not ev["exact_strict"]` for an
-  attribute-only change -> under the final contract read `ev["exact_full"] is False` (exact_strict stays topological).
+  attribute-only change -> under the final contract read `ev["exact_full"] is False`; topology remains separate.
   test_I1_contract_r3.py::test_result_levels_are_separate_and_na_without_attributes -> keys of test A2 below.
 
 Run (server):
@@ -124,12 +125,13 @@ def divider():
 
 
 # ============================================================================== A. reporting
-def test_exact_strict_keeps_round2_topology_meaning(divider):
-    """`exact_strict` is never redefined (10 analysis scripts read it); the attribute verdict is a NEW key."""
+def test_exact_topo_keeps_round2_topology_meaning(divider):
+    """ACCEPTANCE.md S5: schema3 calls topology exact_topo; full fidelity stays separate."""
     c, sch, ev, xml = divider
     other = parse_netlist(DIV.replace("R2 vout 0 2k", "R2 vout 0 1Meg"), "div")
     ev2 = ev_of(other, xml)
-    assert ev2["exact_strict"] is True, "exact_strict changed meaning (must stay the round-2 topology check)"
+    assert ev["verified"] and ev["exact_full"] is True
+    assert ev2["exact_topo"] is True, "attribute edits must not redefine the topology check"
     assert "exact_full" in ev2, "missing the attribute-level verdict `exact_full`"
     assert ev2["exact_full"] is False, "the drawing of R2=2k is full-exact for R2=1Meg"
 
@@ -138,7 +140,7 @@ def test_exact_full_is_na_without_attributes():
     c = parse_netlist("M1 n1 vinp nt 0 nmos\nM2 vout vinn nt 0 nmos\nM3 n1 n1 vdd vdd pmos\n"
                       "M4 vout n1 vdd vdd pmos\nM5 nt vb 0 0 nmos\n", "ag_like")
     sch, ev = draw(c)
-    need = {"exact_strict", "exact_full", "visible_full", "verify_level", "attr_total", "attr_preserved",
+    need = {"exact_topo", "exact_full", "visible_full", "verify_level", "attr_total", "attr_preserved",
             "attr_visible", "ctx_total", "ref_total"}
     assert need <= set(ev), f"missing result keys {sorted(need - set(ev))}"
     assert ev["attr_total"] == 0 and ev["exact_full"] is None, "full level must be N/A (None), not 'passed'"
@@ -244,7 +246,13 @@ def test_edit_data_wrap_is_benign(divider):
 
     def wrap(root, idx):
         rt = root.find(".//root")
+        wrapped = 0
         for i, el in enumerate(list(rt)):
+            if el.tag in ("object", "UserObject") and el.get("n2s_role") == "device":
+                el.tag = "UserObject"
+                el.set("note", "x")
+                wrapped += 1
+                continue
             if el.tag == "mxCell" and "n2s=device" in (el.get("style") or ""):
                 obj = ET.Element("UserObject", {"label": el.get("value") or "", "id": el.get("id"), "note": "x"})
                 del el.attrib["id"]
@@ -252,6 +260,8 @@ def test_edit_data_wrap_is_benign(divider):
                 rt.remove(el)
                 obj.append(el)
                 rt.insert(i, obj)
+                wrapped += 1
+        assert wrapped == 3, "all three actual device holders must be rewritten"
     ev2 = ev_of(c, edit(xml, wrap))
     assert ev2.get("exact_full") is True, "draw.io's Edit-Data wrapping breaks the full verdict"
 

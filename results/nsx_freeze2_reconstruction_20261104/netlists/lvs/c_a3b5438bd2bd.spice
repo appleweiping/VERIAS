@@ -1,0 +1,11 @@
+** sch_path: /workspace/n2s-cloud/continuation/nsx-freeze2-recovery-01/tree/nurirfansyah__sky130_its_ip__idac3v_12bit/xschem/n_ibias.sch
+.subckt n_ibias avdd ncbias iref nbias avss
+*.PININFO avss:I avdd:I iref:B nbias:O ncbias:O
+XM1 net1 nbias avss avss sky130_fd_pr__nfet_g5v0d10v5 L=1 W=3 nf=1 m=1
+XM2 nbias ncbias net1 avss sky130_fd_pr__nfet_g5v0d10v5 L=1 W=6 nf=1 m=1
+XM3 ncbias ncbias avss avss sky130_fd_pr__nfet_g5v0d10v5 L=10 W=10 nf=1 m=1
+XM4 nbias iref avdd avdd sky130_fd_pr__pfet_g5v0d10v5 L=1 W=7.5 nf=1 m=1
+XM5 ncbias iref avdd avdd sky130_fd_pr__pfet_g5v0d10v5 L=1 W=7.5 nf=1 m=1
+XM6 iref iref avdd avdd sky130_fd_pr__pfet_g5v0d10v5 L=1 W=12 nf=1 m=1
+.ends
+.end

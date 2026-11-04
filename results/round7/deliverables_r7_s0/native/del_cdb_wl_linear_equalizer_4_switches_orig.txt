@@ -1,0 +1,56 @@
+
+Subcircuit summary:
+Circuit 1: linear_equalizer_4_switches     |Circuit 2: extracted                       
+-------------------------------------------|-------------------------------------------
+nmos (14)                                  |nmos (14)                                  
+resistor (6)                               |(no matching element)                      
+capacitor (4)                              |(no matching element)                      
+(no matching element)                      |r (6)                                      
+(no matching element)                      |c (4)                                      
+Number of devices: 24                      |Number of devices: 24                      
+Number of nets: 26                         |Number of nets: 26                         
+---------------------------------------------------------------------------------------
+NET mismatches: Class fragments follow (with fanout counts):
+Circuit 1: linear_equalizer_4_switches     |Circuit 2: extracted                       
+
+---------------------------------------------------------------------------------------
+Net: n3                                    |Net: n3                                    
+  nmos/(drain|source) = 3                  |  nmos/(drain|source) = 3                  
+  resistor/(end_a|end_b) = 2               |  r/(end_a|end_b) = 2                      
+  capacitor/bottom = 2                     |  c/bottom = 2                             
+---------------------------------------------------------------------------------------
+
+---------------------------------------------------------------------------------------
+Net: n2                                    |Net: n2                                    
+  nmos/(drain|source) = 2                  |  nmos/(drain|source) = 2                  
+  resistor/(end_a|end_b) = 2               |  r/(end_a|end_b) = 2                      
+  capacitor/top = 2                        |  c/top = 2                                
+---------------------------------------------------------------------------------------
+
+---------------------------------------------------------------------------------------
+Net: vgnd                                  |Net: vgnd                                  
+  nmos/bulk = 14                           |  nmos/bulk = 14                           
+  nmos/(drain|source) = 3                  |  nmos/(drain|source) = 3                  
+---------------------------------------------------------------------------------------
+
+---------------------------------------------------------------------------------------
+Net: vout1                                 |Net: vout1                                 
+  nmos/(drain|source) = 1                  |  nmos/(drain|source) = 1                  
+  resistor/(end_a|end_b) = 1               |  r/(end_a|end_b) = 1                      
+                                           |                                           
+Net: vout2                                 |Net: vout2                                 
+  nmos/(drain|source) = 1                  |  nmos/(drain|source) = 1                  
+  resistor/(end_a|end_b) = 1               |  r/(end_a|end_b) = 1                      
+                                           |                                           
+Net: vps                                   |Net: vps                                   
+  resistor/(end_a|end_b) = 2               |  r/(end_a|end_b) = 2                      
+---------------------------------------------------------------------------------------
+Netlists do not match.
+
+Subcircuit pins:
+Circuit 1: linear_equalizer_4_switches     |Circuit 2: extracted                       
+-------------------------------------------|-------------------------------------------
+Cell pin lists are equivalent.
+Device classes linear_equalizer_4_switches and extracted are equivalent.
+
+Final result: Netlists do not match.

@@ -1,0 +1,576 @@
+{
+  "id": "cdb_lfa_five_transistor_ota",
+  "source_preparation": {
+    "schema": 1,
+    "id": "cdb_lfa_five_transistor_ota",
+    "source_file": "five_transistor_OTA.sp",
+    "top": "five_transistor_OTA",
+    "scope": "declared_dut",
+    "reference_image": "schematic.PNG",
+    "reference_page": 1,
+    "auxiliary_images": [],
+    "official_match_status": "core_only",
+    "official_match_notes": [
+      "Official image includes external bias/load context beyond the selected DUT."
+    ],
+    "source_path": "/workspace/Netlist2Schematic/data/align_pairs/cdb_lfa_five_transistor_ota/five_transistor_OTA.sp",
+    "source_sha256": "5018f00da45eae9a016c6aa73ff1f1428bf8c97a0542376970fb33515a04c9f7",
+    "source_relative_path": "cdb_lfa_five_transistor_ota/five_transistor_OTA.sp",
+    "normalized_path": "/workspace/n2s-cloud/round7/strict-input-preparation-55-final/cdb_lfa_five_transistor_ota.sp",
+    "trace_path": "/workspace/n2s-cloud/round7/strict-input-preparation-55-final/cdb_lfa_five_transistor_ota.trace.json",
+    "registry": "align_bare_mos_4pin_v1",
+    "input_status": "parsed",
+    "blocked_reason": null,
+    "simulation_ready": false,
+    "simulation_limitation": "Structural preparation only; no model/testbench/numerical validation performed.",
+    "parameter_authority": "source_symbolic_or_literal",
+    "images": [
+      {
+        "file": "schematic.PNG",
+        "source": "CircuitsDatabase/Sized_Netlists/Low_frequency_analog/Five_transistor_OTA/schematic.PNG",
+        "blob": "842c24b22a583a06d4fcfeae84388090cfc7a57a",
+        "sha256": "6640da381c482c5de498d90693a8ca0a234444bce474ba5d44aa95a8761b1885"
+      }
+    ],
+    "path_portability": "source_relative_path is relative to the pair dataset; normalized_path/trace_path/source_path are runtime-local generated locations. Rerun prepare_align_review on each checkout/host.",
+    "primitive_canonicalization": "Existing strict parser canonicalizes bare Spectre nmos/pmos keyword masters into device kind; Device.model may therefore be None. Literal masters remain in normalized source and trace.original_fields. Custom named models are never substituted by this adapter and must remain explicit or block parsing.",
+    "requires_registry": true,
+    "source_dialect": "spice_or_hspice",
+    "selected_definitions": [
+      "five_transistor_OTA"
+    ],
+    "excluded_statement_count": 0,
+    "n_devices": 6,
+    "kinds": {
+      "pmos": 2,
+      "nmos": 4
+    },
+    "ports": [
+      "vinn_ota",
+      "vinp_ota",
+      "vout_ota",
+      "id_ota",
+      "vdd_ota",
+      "vss_ota"
+    ],
+    "name_map": {
+      "adapter_devices": [
+        {
+          "scope": "five_transistor_OTA",
+          "source_name": "xp1",
+          "normalized_name": "xp1"
+        },
+        {
+          "scope": "five_transistor_OTA",
+          "source_name": "xp0",
+          "normalized_name": "xp0"
+        },
+        {
+          "scope": "five_transistor_OTA",
+          "source_name": "xn3",
+          "normalized_name": "xn3"
+        },
+        {
+          "scope": "five_transistor_OTA",
+          "source_name": "xn2",
+          "normalized_name": "xn2"
+        },
+        {
+          "scope": "five_transistor_OTA",
+          "source_name": "xn1",
+          "normalized_name": "xn1"
+        },
+        {
+          "scope": "five_transistor_OTA",
+          "source_name": "xn0",
+          "normalized_name": "xn0"
+        }
+      ],
+      "flattened_devices": [
+        {
+          "source_instance_path": [
+            "xp1"
+          ],
+          "normalized_name": "xp1",
+          "parsed_pins": {
+            "d": "vout_ota",
+            "g": "net19",
+            "s": "vdd_ota",
+            "b": "vdd_ota"
+          }
+        },
+        {
+          "source_instance_path": [
+            "xp0"
+          ],
+          "normalized_name": "xp0",
+          "parsed_pins": {
+            "d": "net19",
+            "g": "net19",
+            "s": "vdd_ota",
+            "b": "vdd_ota"
+          }
+        },
+        {
+          "source_instance_path": [
+            "xn3"
+          ],
+          "normalized_name": "xn3",
+          "parsed_pins": {
+            "d": "id_ota",
+            "g": "id_ota",
+            "s": "vss_ota",
+            "b": "vss_ota"
+          }
+        },
+        {
+          "source_instance_path": [
+            "xn2"
+          ],
+          "normalized_name": "xn2",
+          "parsed_pins": {
+            "d": "net017",
+            "g": "id_ota",
+            "s": "vss_ota",
+            "b": "vss_ota"
+          }
+        },
+        {
+          "source_instance_path": [
+            "xn1"
+          ],
+          "normalized_name": "xn1",
+          "parsed_pins": {
+            "d": "vout_ota",
+            "g": "vinn_ota",
+            "s": "net017",
+            "b": "vss_ota"
+          }
+        },
+        {
+          "source_instance_path": [
+            "xn0"
+          ],
+          "normalized_name": "xn0",
+          "parsed_pins": {
+            "d": "net19",
+            "g": "vinp_ota",
+            "s": "net017",
+            "b": "vss_ota"
+          }
+        }
+      ],
+      "source_nets": [
+        {
+          "scope": "five_transistor_OTA",
+          "source_name": "vout_ota",
+          "normalized_source_name": "vout_ota"
+        },
+        {
+          "scope": "five_transistor_OTA",
+          "source_name": "net19",
+          "normalized_source_name": "net19"
+        },
+        {
+          "scope": "five_transistor_OTA",
+          "source_name": "vdd_ota",
+          "normalized_source_name": "vdd_ota"
+        },
+        {
+          "scope": "five_transistor_OTA",
+          "source_name": "vdd_ota",
+          "normalized_source_name": "vdd_ota"
+        },
+        {
+          "scope": "five_transistor_OTA",
+          "source_name": "net19",
+          "normalized_source_name": "net19"
+        },
+        {
+          "scope": "five_transistor_OTA",
+          "source_name": "net19",
+          "normalized_source_name": "net19"
+        },
+        {
+          "scope": "five_transistor_OTA",
+          "source_name": "vdd_ota",
+          "normalized_source_name": "vdd_ota"
+        },
+        {
+          "scope": "five_transistor_OTA",
+          "source_name": "vdd_ota",
+          "normalized_source_name": "vdd_ota"
+        },
+        {
+          "scope": "five_transistor_OTA",
+          "source_name": "id_ota",
+          "normalized_source_name": "id_ota"
+        },
+        {
+          "scope": "five_transistor_OTA",
+          "source_name": "id_ota",
+          "normalized_source_name": "id_ota"
+        },
+        {
+          "scope": "five_transistor_OTA",
+          "source_name": "vss_ota",
+          "normalized_source_name": "vss_ota"
+        },
+        {
+          "scope": "five_transistor_OTA",
+          "source_name": "vss_ota",
+          "normalized_source_name": "vss_ota"
+        },
+        {
+          "scope": "five_transistor_OTA",
+          "source_name": "net017",
+          "normalized_source_name": "net017"
+        },
+        {
+          "scope": "five_transistor_OTA",
+          "source_name": "id_ota",
+          "normalized_source_name": "id_ota"
+        },
+        {
+          "scope": "five_transistor_OTA",
+          "source_name": "vss_ota",
+          "normalized_source_name": "vss_ota"
+        },
+        {
+          "scope": "five_transistor_OTA",
+          "source_name": "vss_ota",
+          "normalized_source_name": "vss_ota"
+        },
+        {
+          "scope": "five_transistor_OTA",
+          "source_name": "vout_ota",
+          "normalized_source_name": "vout_ota"
+        },
+        {
+          "scope": "five_transistor_OTA",
+          "source_name": "vinn_ota",
+          "normalized_source_name": "vinn_ota"
+        },
+        {
+          "scope": "five_transistor_OTA",
+          "source_name": "net017",
+          "normalized_source_name": "net017"
+        },
+        {
+          "scope": "five_transistor_OTA",
+          "source_name": "vss_ota",
+          "normalized_source_name": "vss_ota"
+        },
+        {
+          "scope": "five_transistor_OTA",
+          "source_name": "net19",
+          "normalized_source_name": "net19"
+        },
+        {
+          "scope": "five_transistor_OTA",
+          "source_name": "vinp_ota",
+          "normalized_source_name": "vinp_ota"
+        },
+        {
+          "scope": "five_transistor_OTA",
+          "source_name": "net017",
+          "normalized_source_name": "net017"
+        },
+        {
+          "scope": "five_transistor_OTA",
+          "source_name": "vss_ota",
+          "normalized_source_name": "vss_ota"
+        }
+      ],
+      "normalized_nets": [
+        "id_ota",
+        "net017",
+        "net19",
+        "vdd_ota",
+        "vinn_ota",
+        "vinp_ota",
+        "vout_ota",
+        "vss_ota"
+      ],
+      "note": "Adapter preserves source spelling in normalized text. Flattened instance paths, parsed pin nets and net-origin classification record parser canonicalization separately.",
+      "net_origin": {
+        "vout_ota": "user",
+        "net19": "user",
+        "vdd_ota": "user",
+        "id_ota": "user",
+        "vss_ota": "user",
+        "net017": "user",
+        "vinn_ota": "user",
+        "vinp_ota": "user"
+      }
+    }
+  },
+  "required_profile": "saved_structure_and_native_fidelity",
+  "pipeline_status": "passed",
+  "generation": {
+    "status": "passed",
+    "method": "rules",
+    "arm": "rules+r5+r7",
+    "seed": 0,
+    "tree_heuristic": "bbox",
+    "selection_profile": "review_wired",
+    "selection_policy": {
+      "profile": "review_wired",
+      "lexicographic_order": [
+        "unverified",
+        "hard",
+        "visual_severe",
+        "full_label_or_unknown_realization",
+        "DCO",
+        "S",
+        "idx"
+      ],
+      "representation_rule": "Explicit wire_routing at rungs 0..3/7..14 or historical rung 0..3: 0; all-signal-label modes/rung 4..5, missing or conflicting provenance: 1. Verification and hard/severe defects precede this preference."
+    },
+    "requested_budget": {
+      "target": 24,
+      "max_attempts": 256,
+      "max_seconds": 900.0
+    },
+    "search_wall_seconds": 10.205,
+    "candidate_metrics_scope": "historical pretransform selected candidate",
+    "final_artifact_metrics": {
+      "X": 0,
+      "Lw": 0,
+      "J": 0,
+      "Jp": 0,
+      "G_nr": 0,
+      "B": 12,
+      "WL": 1950.0,
+      "area": 319200,
+      "hard": 0,
+      "sym_overlap": 0,
+      "wire_through": 0,
+      "K": 0,
+      "S": 4.669200000000001,
+      "verified": true,
+      "rung": 0,
+      "n_labels": 0,
+      "label_nets": [],
+      "label_rollbacks": [],
+      "visible_full": true,
+      "visual_severe": 0,
+      "visual_warnings": 0,
+      "draw_hash": "e59ed8171939eb2e",
+      "requested_label_nets": [],
+      "realization_label_nets": [],
+      "realization_attempts": [
+        {
+          "attempt_index": 0,
+          "rung": 0,
+          "pitch": [
+            160,
+            140
+          ],
+          "rail_labels": false,
+          "verified": true,
+          "fallback_kind": "wire_routing",
+          "repair_kind": null,
+          "requested_label_nets": [],
+          "attempt_label_nets": [],
+          "realization_label_nets": [],
+          "singleton_named_nets": [],
+          "rejection_issues": [],
+          "route_failed_nets": [],
+          "route_stats": {
+            "n_nets": 6,
+            "initial_crossings": 0,
+            "initial_failed": 0,
+            "round_crossings": [],
+            "round_failed": [],
+            "best_round": 0,
+            "final_crossings": 0,
+            "final_failed": 0
+          }
+        }
+      ],
+      "selected_realization_attempt": 0,
+      "fallback_kind": "wire_routing",
+      "readback_emitted_label_counts": {},
+      "singleton_named_nets": [],
+      "float_rails": 0
+    },
+    "final_artifact_metrics_scope": "actual final schematic readback; historical candidate scores/DCO unchanged",
+    "selected_artifact": {
+      "file": "selected.drawio",
+      "candidate_idx": 3,
+      "candidate_file": "cand_003.drawio",
+      "direction_mirrored": false,
+      "normalized_file": "selected_normalized.drawio",
+      "normalized_sha256": "e59ed8171939eb2e91eacf7aa0e9c427e5b6206e6377ce681a84317e61172284"
+    },
+    "body_tie_final": {
+      "applied": false,
+      "reason": "no_body_tied_device"
+    },
+    "target": 24,
+    "n_unique": 24,
+    "budget_status": "target_reached",
+    "selected_idx": 3,
+    "direction_mirrored": false,
+    "direction_ok": true,
+    "realization": {
+      "requested_label_nets": [],
+      "realization_label_nets": [],
+      "singleton_named_nets": [],
+      "readback_emitted_label_counts": {},
+      "realization_attempts": [
+        {
+          "attempt_index": 0,
+          "rung": 0,
+          "pitch": [
+            160,
+            140
+          ],
+          "rail_labels": false,
+          "verified": true,
+          "fallback_kind": "wire_routing",
+          "repair_kind": null,
+          "requested_label_nets": [],
+          "attempt_label_nets": [],
+          "realization_label_nets": [],
+          "singleton_named_nets": [],
+          "rejection_issues": [],
+          "route_failed_nets": [],
+          "route_stats": {
+            "n_nets": 6,
+            "initial_crossings": 0,
+            "initial_failed": 0,
+            "round_crossings": [],
+            "round_failed": [],
+            "best_round": 0,
+            "final_crossings": 0,
+            "final_failed": 0
+          }
+        }
+      ],
+      "selected_realization_attempt": 0,
+      "fallback_kind": "wire_routing"
+    }
+  },
+  "saved_structure": {
+    "status": "passed",
+    "certificate": true,
+    "reverified": true,
+    "visible_full": true,
+    "issues": []
+  },
+  "presentation": {
+    "status": "passed",
+    "reverified": true,
+    "visible_full": true,
+    "node_names": {
+      "placed": {},
+      "unplaced": [],
+      "skipped_named": 8
+    },
+    "png_size": [
+      2200,
+      2010
+    ]
+  },
+  "official_reference": {
+    "status": "core_only",
+    "notes": [
+      "Official image includes external bias/load context beyond the selected DUT."
+    ]
+  },
+  "native_extraction": {
+    "native": {
+      "status": "passed",
+      "supported": true,
+      "blockers": [],
+      "bundle": "/workspace/n2s-cloud/round7/continuation/align55-review-01/cdb_lfa_five_transistor_ota/native/bundle",
+      "netlist": "/workspace/n2s-cloud/round7/continuation/align55-review-01/cdb_lfa_five_transistor_ota/native/xschem_actual.sp",
+      "provenance": "actual_xschem_netlister_from_saved_native_files"
+    },
+    "legacy_graph": {
+      "status": "passed",
+      "exact_attr": true,
+      "issues": [],
+      "policy": "existing graph electrical equivalence, including permitted terminal symmetries"
+    },
+    "structure": {
+      "status": "passed",
+      "exact_attr": true,
+      "policy": "legacy_graph AND named ordered pin/complete attribute fidelity",
+      "issues": []
+    },
+    "name_bound": {
+      "ok": true,
+      "issues": [],
+      "n_devices": 6,
+      "unresolved_params": 24,
+      "n_named_in_xschem": 6,
+      "status": "passed"
+    },
+    "ports": {
+      "status": "passed",
+      "expected": [
+        "vinn_ota",
+        "vinp_ota",
+        "vout_ota",
+        "id_ota",
+        "vdd_ota",
+        "vss_ota"
+      ],
+      "actual": [
+        "vinn_ota",
+        "vinp_ota",
+        "vout_ota",
+        "id_ota",
+        "vdd_ota",
+        "vss_ota"
+      ],
+      "policy": "actual native header, ordered; no sidecar port substitution"
+    },
+    "pin_fidelity": {
+      "status": "passed",
+      "pins_status": "passed",
+      "attributes_status": "passed",
+      "policy": "named device identities; every ordered pin role and complete canonical electrical attributes; no terminal permutation",
+      "devices_compared": 6,
+      "pins_compared": 24,
+      "issues": []
+    },
+    "inferred_native_boundary": {
+      "status": "not_applicable",
+      "policy": "strict source interface applies"
+    }
+  },
+  "simulation": {
+    "status": "not_simulatable",
+    "supported": false,
+    "blockers": [
+      "explicit_models_and_testbench_required"
+    ],
+    "analyses": [],
+    "pdk_signoff": false
+  },
+  "artifacts": {
+    "selected_drawio": "/workspace/n2s-cloud/round7/continuation/align55-review-01/cdb_lfa_five_transistor_ota/selected.drawio",
+    "search": "/workspace/n2s-cloud/round7/continuation/align55-review-01/cdb_lfa_five_transistor_ota/search.json",
+    "normalized_drawio": "/workspace/n2s-cloud/round7/continuation/align55-review-01/cdb_lfa_five_transistor_ota/selected_normalized.drawio",
+    "candidates": "/workspace/n2s-cloud/round7/continuation/align55-review-01/cdb_lfa_five_transistor_ota/candidates.json",
+    "drawio": "/workspace/n2s-cloud/round7/continuation/align55-review-01/cdb_lfa_five_transistor_ota/schematic.drawio",
+    "svg": "/workspace/n2s-cloud/round7/continuation/align55-review-01/cdb_lfa_five_transistor_ota/schematic.svg",
+    "png": "/workspace/n2s-cloud/round7/continuation/align55-review-01/cdb_lfa_five_transistor_ota/schematic.png",
+    "native_report": "/workspace/n2s-cloud/round7/continuation/align55-review-01/cdb_lfa_five_transistor_ota/native/report.json"
+  },
+  "selected_provenance": {
+    "source_drawing": "/workspace/n2s-cloud/round7/continuation/align55-review-01/cdb_lfa_five_transistor_ota/selected.drawio",
+    "source_candidate_drawing": "/workspace/n2s-cloud/round7/continuation/align55-review-01/cdb_lfa_five_transistor_ota/cand_003.drawio",
+    "source_selection": "saved_final",
+    "selected_idx": 3,
+    "direction_mirrored": false
+  },
+  "selection_binding": {
+    "status": "passed"
+  },
+  "wall_seconds": 11.351
+}

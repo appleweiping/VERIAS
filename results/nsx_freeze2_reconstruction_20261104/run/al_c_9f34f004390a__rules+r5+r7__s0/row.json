@@ -1,0 +1,260 @@
+{
+ "id": "al_c_9f34f004390a",
+ "n": 24,
+ "tier": "M",
+ "method": "rules+r5+r7",
+ "mix": "round4-designer",
+ "arm": "rules+r5+r7",
+ "seed_block": 0,
+ "n_stages": 4,
+ "J": 9,
+ "Jp": 9,
+ "G_nr": 0,
+ "X": 9,
+ "Lw": 0,
+ "B": 79,
+ "WL": 19930.0,
+ "area": 3304000,
+ "hard": 0,
+ "K": 9,
+ "S": 48.034000000000006,
+ "verified": true,
+ "rung": 0,
+ "draw_hash": "edab6512419ce36c",
+ "label_rollbacks": [],
+ "arr_source": "proxy0",
+ "arr_key": "f25246c810fe165b",
+ "n_blocks": 3,
+ "stage": "arr",
+ "pl_hash": "4ebc425bc8e6939e",
+ "labels": [],
+ "n_arr": 17,
+ "n_eval": 6,
+ "n_leafsets": 6,
+ "n_leafspecs": 14,
+ "det_sum": 11.027,
+ "det_max": 2.534,
+ "t_eval_sum": 809.6,
+ "n_computed_engine": 6,
+ "tie_fired": false,
+ "n_tied": 0,
+ "n_tie_set": null,
+ "dir_mirrored": false,
+ "dir_ok": true,
+ "n_refill_dup": 0,
+ "direction_normalization_report": {
+  "requested": false,
+  "applied": false,
+  "reason": "not_required"
+ },
+ "n_refill_short": 0,
+ "n_dup_eval": 0,
+ "pairs_hard_hash": "4633156525a9",
+ "pairs_soft_hash": "8ba1ed624836",
+ "n_soft_edits": 0,
+ "t_first_verified": 171.052,
+ "constructive_leaves": 0,
+ "body_tie_final": {
+  "applied": false,
+  "reason": "no_body_tied_device"
+ },
+ "unique_target": 24,
+ "n_unique": 6,
+ "budget_status": "time_limit",
+ "n_attempts": 22,
+ "selected_idx": 4,
+ "selected_source": "proxy0",
+ "wall": 934.022,
+ "DCO": {
+  "X": 9,
+  "Lw_sig": 0,
+  "pair_miss": 0,
+  "axis_excess": 0,
+  "side_miss": 0,
+  "rel_miss": 1,
+  "label_wired": 0,
+  "B": 79,
+  "aspect": 0.5199778024417312,
+  "ref_miss": 1,
+  "face_miss": 0,
+  "flow_miss": 0,
+  "aspect_raw": 3.02,
+  "DCO": 16.47,
+  "details": {
+   "signal_labels": [],
+   "wired_label_nets": [],
+   "unmirrored_pairs": [],
+   "split_axes": [],
+   "side_violations": [],
+   "relation_violations": [
+    [
+     "S4",
+     "left_of",
+     "S1"
+    ]
+   ],
+   "reference_violations": [
+    [
+     "MP_IIN",
+     "row/left",
+     "mp_o3"
+    ]
+   ]
+  }
+ },
+ "intent_source": "rules",
+ "compile_report": {
+  "n_blocks": 4,
+  "unclaimed_stages": [],
+  "dropped_relations": [],
+  "arrangements": [
+   "intent_flat"
+  ],
+  "pair_adds": [],
+  "labels": [],
+  "direction_source": "rules"
+ },
+ "n_intent_unique": 2,
+ "block_report": [],
+ "cid": "al_c_9f34f004390a",
+ "seed": 0,
+ "wall_job": 934.83,
+ "intent": {
+  "aspect_glyph": true,
+  "axis_groups": [
+   [
+    "S1"
+   ],
+   [
+    "S3"
+   ]
+  ],
+  "axis_per_pair": true,
+  "bias_nets": [],
+  "ends_free": false,
+  "flow_rtl": [],
+  "function": "",
+  "ground": [
+   "GND"
+  ],
+  "groups": [
+   {
+    "devices": [
+     "MP_CM",
+     "MP_INP",
+     "MP_CP",
+     "RO",
+     "MP_INM",
+     "MP_I"
+    ],
+    "id": "S1",
+    "name": "input"
+   },
+   {
+    "devices": [
+     "MP_O0",
+     "MP_O1",
+     "MP_O2",
+     "MP_O3",
+     "MP_O4",
+     "MN_O",
+     "MN_O1",
+     "MN_O2",
+     "MN_O3",
+     "MN_O4"
+    ],
+    "id": "S2",
+    "name": "output"
+   },
+   {
+    "devices": [
+     "RDMY0",
+     "RDMY1",
+     "MPDMY0",
+     "MPDMY1",
+     "MNDMY0",
+     "MNDMY1"
+    ],
+    "id": "S3",
+    "name": "aux"
+   },
+   {
+    "devices": [
+     "MP_IIN"
+    ],
+    "id": "S4",
+    "name": "bias"
+   }
+  ],
+  "label_nets": [],
+  "pair_axis": "vertical",
+  "pairs": [
+   [
+    "MNDMY0",
+    "MNDMY1"
+   ],
+   [
+    "MPDMY0",
+    "MPDMY1"
+   ],
+   [
+    "MP_CM",
+    "MP_CP"
+   ],
+   [
+    "MP_INM",
+    "MP_INP"
+   ]
+  ],
+  "port_roles": {
+   "GND": "ground",
+   "I30U": "other",
+   "VDD": "supply",
+   "VINM": "signal_in",
+   "VINP": "signal_in",
+   "VO": "signal_out"
+  },
+  "port_sides": {
+   "VINM": "left",
+   "VINP": "right",
+   "VO": "right"
+  },
+  "quads": [],
+  "references": [
+   [
+    "MP_IIN",
+    [
+     "MP_I",
+     "MP_O0",
+     "MP_O1",
+     "MP_O2",
+     "MP_O3",
+     "MP_O4"
+    ]
+   ]
+  ],
+  "relations": [
+   [
+    "S4",
+    "left_of",
+    "S1"
+   ]
+  ],
+  "repairs": [],
+  "source": "rules",
+  "split_nets": [],
+  "stacks": [
+   [
+    "MP_INP",
+    "MP_CP"
+   ],
+   [
+    "MP_INM",
+    "MP_CM"
+   ]
+  ],
+  "supply": [
+   "VDD"
+  ]
+ }
+}

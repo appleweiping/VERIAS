@@ -1,0 +1,1360 @@
+[
+ {
+  "id": "c_eb77edfe9191",
+  "ok": true,
+  "diagnostic_workaround": false,
+  "n_devices": 9,
+  "ports": [
+   "Vp",
+   "Vn",
+   "Vout",
+   "VDD",
+   "VSS",
+   "Ib"
+  ],
+  "roundtrip_issues": [],
+  "ingest_ok": true,
+  "extra_pins": {}
+ },
+ {
+  "id": "c_47e661beb675",
+  "ok": false,
+  "ingest_ok": false,
+  "reject": {
+   "unknown_models": [
+    "sky130_cm_levelshifter",
+    "sky130_cm_levelshifter",
+    "sky130_cm_sw_psource",
+    "sky130_cm_sw_psource",
+    "sky130_cm_sw_psource"
+   ],
+   "unresolved_cells": [],
+   "pin_count_errors": []
+  }
+ },
+ {
+  "id": "c_055d009cee01",
+  "ok": true,
+  "diagnostic_workaround": false,
+  "n_devices": 17,
+  "ports": [
+   "dvdd",
+   "dvss",
+   "out",
+   "ena"
+  ],
+  "roundtrip_issues": [],
+  "ingest_ok": true,
+  "extra_pins": {}
+ },
+ {
+  "id": "c_a36c3164c9df",
+  "ok": true,
+  "diagnostic_workaround": false,
+  "n_devices": 65,
+  "ports": [
+   "AVDD",
+   "VINP",
+   "VOUT1",
+   "VINN",
+   "CM",
+   "AVSS",
+   "VBIAS"
+  ],
+  "roundtrip_issues": [],
+  "ingest_ok": true,
+  "extra_pins": {
+   "R7": {
+    "b": "AVSS"
+   },
+   "R5": {
+    "b": "AVSS"
+   },
+   "R6": {
+    "b": "AVSS"
+   },
+   "R8": {
+    "b": "AVSS"
+   },
+   "R9": {
+    "b": "AVSS"
+   },
+   "R10": {
+    "b": "AVSS"
+   },
+   "R2": {
+    "b": "VSS"
+   },
+   "R1": {
+    "b": "VSS"
+   }
+  }
+ },
+ {
+  "id": "c_de85829562a7",
+  "ok": true,
+  "diagnostic_workaround": false,
+  "n_devices": 8,
+  "ports": [
+   "D",
+   "G",
+   "B",
+   "S"
+  ],
+  "roundtrip_issues": [],
+  "ingest_ok": true,
+  "extra_pins": {}
+ },
+ {
+  "id": "c_9bf309495a71",
+  "ok": true,
+  "diagnostic_workaround": false,
+  "n_devices": 4,
+  "ports": [
+   "VDD",
+   "vbias",
+   "out",
+   "in",
+   "GND"
+  ],
+  "roundtrip_issues": [],
+  "ingest_ok": true,
+  "extra_pins": {}
+ },
+ {
+  "id": "c_36e02c35cc48",
+  "ok": true,
+  "diagnostic_workaround": false,
+  "n_devices": 11,
+  "ports": [
+   "VDD",
+   "QB",
+   "Q",
+   "CLK",
+   "D",
+   "VSS"
+  ],
+  "roundtrip_issues": [],
+  "ingest_ok": true,
+  "extra_pins": {}
+ },
+ {
+  "id": "c_5685a425ebe4",
+  "ok": false,
+  "diagnostic_workaround": false,
+  "n_devices": 7,
+  "ports": [
+   "VPWR",
+   "VGND",
+   "bias[2],bias[1],bias[0]",
+   "Vbias"
+  ],
+  "roundtrip_issues": [
+   "ports [('VPWR', 'inout'), ('VGND', 'inout'), ('bias[2],bias[1],bias[0]', 'in'), ('Vbias', 'out')] vs [('VPWR', 'inout'), ('VGND', 'inout'), ('bias[2],bias[1],bias[0]', None), ('Vbias', 'out')]"
+  ],
+  "ingest_ok": true,
+  "extra_pins": {
+   "R1": {
+    "b": "VGND"
+   }
+  }
+ },
+ {
+  "id": "c_c078c83bf9f4",
+  "ok": false,
+  "diagnostic_workaround": false,
+  "n_devices": 46,
+  "ports": [
+   "vmiln",
+   "vmilp",
+   "voutp",
+   "voutn",
+   "VDD",
+   "vinn",
+   "vinp",
+   "VSS",
+   "Vcm",
+   "di_tele_en",
+   "di_tele_en_n",
+   "Vbiasc",
+   "Vbias"
+  ],
+  "roundtrip_issues": [
+   "xM3/M1__.l: L_N/4 vs 0.0000100",
+   "xM3/M1__.m: M_N vs 1",
+   "xM3/M1__.ng: NG_N vs 1",
+   "xM3/M1__.w: W_N vs 0.0000015",
+   "xM3/M2__.l: L_N/4 vs 0.0000100",
+   "xM3/M2__.m: M_N vs 1",
+   "xM3/M2__.ng: NG_N vs 1",
+   "xM3/M2__.w: W_N vs 0.0000015",
+   "xM3/M3.l: L_N/4 vs 0.0000100",
+   "xM3/M3.m: M_N vs 1",
+   "xM3/M3.ng: NG_N vs 1",
+   "xM3/M3.w: W_N vs 0.0000015",
+   "xM3/M4.l: L_N/4 vs 0.0000100",
+   "xM3/M4.m: M_N vs 1",
+   "xM3/M4.ng: NG_N vs 1",
+   "xM3/M4.w: W_N vs 0.0000015",
+   "xM4/M1__.l: L_N/4 vs 0.0000100",
+   "xM4/M1__.m: M_N vs 1",
+   "xM4/M1__.ng: NG_N vs 1",
+   "xM4/M1__.w: W_N vs 0.0000015",
+   "xM4/M2__.l: L_N/4 vs 0.0000100",
+   "xM4/M2__.m: M_N vs 1",
+   "xM4/M2__.ng: NG_N vs 1",
+   "xM4/M2__.w: W_N vs 0.0000015",
+   "xM4/M3.l: L_N/4 vs 0.0000100",
+   "xM4/M3.m: M_N vs 1",
+   "xM4/M3.ng: NG_N vs 1",
+   "xM4/M3.w: W_N vs 0.0000015",
+   "xM4/M4.l: L_N/4 vs 0.0000100",
+   "xM4/M4.m: M_N vs 1",
+   "xM4/M4.ng: NG_N vs 1",
+   "xM4/M4.w: W_N vs 0.0000015",
+   "xM5/M1_.l: L_P/2 vs 0.0000100",
+   "xM5/M1_.m: M_P vs 1",
+   "xM5/M1_.ng: NG_P vs 8",
+   "xM5/M1_.w: W_P vs 0.0000080",
+   "xM5/M2_.l: L_P/2 vs 0.0000100",
+   "xM5/M2_.m: M_P vs 1",
+   "xM5/M2_.ng: NG_P vs 8",
+   "xM5/M2_.w: W_P vs 0.0000080",
+   "xM5c/M1_.l: L_P/2 vs 0.0000100",
+   "xM5c/M1_.m: M_P vs 1",
+   "xM5c/M1_.ng: NG_P vs 8",
+   "xM5c/M1_.w: W_P vs 0.0000080",
+   "xM5c/M2_.l: L_P/2 vs 0.0000100",
+   "xM5c/M2_.m: M_P vs 1",
+   "xM5c/M2_.ng: NG_P vs 8",
+   "xM5c/M2_.w: W_P vs 0.0000080",
+   "xM6/M1_.l: L_P/2 vs 0.0000100",
+   "xM6/M1_.m: M_P vs 1",
+   "xM6/M1_.ng: NG_P vs 1",
+   "xM6/M1_.w: W_P vs 0.0000010",
+   "xM6/M2_.l: L_P/2 vs 0.0000100",
+   "xM6/M2_.m: M_P vs 1",
+   "xM6/M2_.ng: NG_P vs 1",
+   "xM6/M2_.w: W_P vs 0.0000010",
+   "xM6c/M1_.l: L_P/2 vs 0.0000100",
+   "xM6c/M1_.m: M_P vs 1",
+   "xM6c/M1_.ng: NG_P vs 1",
+   "xM6c/M1_.w: W_P vs 0.0000010",
+   "xM6c/M2_.l: L_P/2 vs 0.0000100",
+   "xM6c/M2_.m: M_P vs 1",
+   "xM6c/M2_.ng: NG_P vs 1",
+   "xM6c/M2_.w: W_P vs 0.0000010",
+   "xM7/M1_.l: L_P/2 vs 0.0000100",
+   "xM7/M1_.m: M_P vs 1",
+   "xM7/M1_.ng: NG_P vs 1",
+   "xM7/M1_.w: W_P vs 5E-7",
+   "xM7/M2_.l: L_P/2 vs 0.0000100",
+   "xM7/M2_.m: M_P vs 1",
+   "xM7/M2_.ng: NG_P vs 1",
+   "xM7/M2_.w: W_P vs 5E-7",
+   "xM8/M1___.l: L_N/2 vs 0.0000100",
+   "xM8/M1___.m: M_N vs 1",
+   "xM8/M1___.ng: NG_N vs 20",
+   "xM8/M1___.w: W_N vs 0.0000200",
+   "xM8/M2___.l: L_N/2 vs 0.0000100",
+   "xM8/M2___.m: M_N vs 1",
+   "xM8/M2___.ng: NG_N vs 20",
+   "xM8/M2___.w: W_N vs 0.0000200",
+   "xM8c/M1___.l: L_N/2 vs 0.0000100",
+   "xM8c/M1___.m: M_N vs 1",
+   "xM8c/M1___.ng: NG_N vs 20",
+   "xM8c/M1___.w: W_N vs 0.0000200",
+   "xM8c/M2___.l: L_N/2 vs 0.0000100",
+   "xM8c/M2___.m: M_N vs 1",
+   "xM8c/M2___.ng: NG_N vs 20",
+   "xM8c/M2___.w: W_N vs 0.0000200",
+   "xM9/M1___.l: L_N/2 vs 0.0000100",
+   "xM9/M1___.m: M_N vs 1",
+   "xM9/M1___.ng: NG_N vs 10",
+   "xM9/M1___.w: W_N vs 0.0000100",
+   "xM9/M2___.l: L_N/2 vs 0.0000100",
+   "xM9/M2___.m: M_N vs 1",
+   "xM9/M2___.ng: NG_N vs 10",
+   "xM9/M2___.w: W_N vs 0.0000100",
+   "xM9c/M1___.l: L_N/2 vs 0.0000100",
+   "xM9c/M1___.m: M_N vs 1",
+   "xM9c/M1___.ng: NG_N vs 10",
+   "xM9c/M1___.w: W_N vs 0.0000100",
+   "xM9c/M2___.l: L_N/2 vs 0.0000100",
+   "xM9c/M2___.m: M_N vs 1",
+   "xM9c/M2___.ng: NG_N vs 10",
+   "xM9c/M2___.w: W_N vs 0.0000100"
+  ],
+  "ingest_ok": true,
+  "extra_pins": {}
+ },
+ {
+  "id": "c_3699f7bafebd",
+  "ok": true,
+  "diagnostic_workaround": false,
+  "n_devices": 37,
+  "ports": [
+   "VPWR",
+   "VGND",
+   "clk",
+   "nclk",
+   "inp",
+   "inn",
+   "outp",
+   "outn"
+  ],
+  "roundtrip_issues": [],
+  "ingest_ok": true,
+  "extra_pins": {
+   "C2": {
+    "b": "pwell"
+   }
+  }
+ },
+ {
+  "id": "c_59777bbdab4e",
+  "ok": true,
+  "diagnostic_workaround": false,
+  "n_devices": 11,
+  "ports": [
+   "VGND",
+   "VAPWR",
+   "mod",
+   "pin"
+  ],
+  "roundtrip_issues": [],
+  "ingest_ok": true,
+  "extra_pins": {}
+ },
+ {
+  "id": "c_a38da5c2fa39",
+  "ok": true,
+  "diagnostic_workaround": false,
+  "n_devices": 8,
+  "ports": [
+   "VDD",
+   "in",
+   "out",
+   "VSS"
+  ],
+  "roundtrip_issues": [],
+  "ingest_ok": true,
+  "extra_pins": {}
+ },
+ {
+  "id": "c_d40297ffef34",
+  "ok": true,
+  "diagnostic_workaround": false,
+  "n_devices": 6,
+  "ports": [
+   "VDD",
+   "di_tg_ctrl",
+   "VSS",
+   "v_b",
+   "v_a",
+   "di_tg_ctrl_n"
+  ],
+  "roundtrip_issues": [],
+  "ingest_ok": true,
+  "extra_pins": {}
+ },
+ {
+  "id": "c_a1382b33d70d",
+  "ok": true,
+  "diagnostic_workaround": false,
+  "n_devices": 30,
+  "ports": [
+   "VDD",
+   "VSS",
+   "UP",
+   "DN",
+   "VCTRL"
+  ],
+  "roundtrip_issues": [],
+  "ingest_ok": true,
+  "extra_pins": {}
+ },
+ {
+  "id": "c_e3023d9d7ac7",
+  "ok": true,
+  "diagnostic_workaround": false,
+  "n_devices": 32,
+  "ports": [
+   "dvdd",
+   "out",
+   "ena",
+   "dvss"
+  ],
+  "roundtrip_issues": [],
+  "ingest_ok": true,
+  "extra_pins": {
+   "R1": {
+    "b": "dvss"
+   },
+   "R2": {
+    "b": "dvss"
+   },
+   "R3": {
+    "b": "dvss"
+   },
+   "R4": {
+    "b": "dvss"
+   },
+   "R5": {
+    "b": "dvss"
+   },
+   "R6": {
+    "b": "dvss"
+   },
+   "R7": {
+    "b": "dvss"
+   },
+   "R8": {
+    "b": "dvss"
+   },
+   "R9": {
+    "b": "dvss"
+   },
+   "R10": {
+    "b": "dvss"
+   }
+  }
+ },
+ {
+  "id": "c_12230a75d461",
+  "ok": true,
+  "diagnostic_workaround": false,
+  "n_devices": 11,
+  "ports": [
+   "VDD",
+   "VO",
+   "VI_N",
+   "VI_P",
+   "VBIAS_P",
+   "VCASC_P",
+   "VCASC_N",
+   "VBIAS_N",
+   "VSS"
+  ],
+  "roundtrip_issues": [],
+  "ingest_ok": true,
+  "extra_pins": {}
+ },
+ {
+  "id": "c_5da0984b1f6f",
+  "ok": true,
+  "diagnostic_workaround": false,
+  "n_devices": 27,
+  "ports": [
+   "Vbias3",
+   "Vbias2",
+   "Vbias1",
+   "Vm",
+   "Vp",
+   "Vss",
+   "Vdd",
+   "Vref",
+   "Vop",
+   "Vom"
+  ],
+  "roundtrip_issues": [],
+  "ingest_ok": true,
+  "extra_pins": {}
+ },
+ {
+  "id": "c_72b490a38452",
+  "ok": true,
+  "diagnostic_workaround": false,
+  "n_devices": 53,
+  "ports": [
+   "AVDD",
+   "VREF",
+   "IOUT1",
+   "AVSS"
+  ],
+  "roundtrip_issues": [],
+  "ingest_ok": true,
+  "extra_pins": {
+   "R3": {
+    "b": "AVSS"
+   },
+   "R1": {
+    "b": "AVSS"
+   },
+   "R2": {
+    "b": "AVSS"
+   },
+   "R4": {
+    "b": "AVSS"
+   },
+   "R5": {
+    "b": "AVSS"
+   },
+   "R6": {
+    "b": "AVSS"
+   },
+   "R7": {
+    "b": "AVSS"
+   },
+   "R8": {
+    "b": "AVSS"
+   },
+   "R9": {
+    "b": "AVSS"
+   },
+   "R10": {
+    "b": "AVSS"
+   },
+   "R11": {
+    "b": "AVSS"
+   },
+   "R12": {
+    "b": "AVSS"
+   },
+   "R13": {
+    "b": "AVSS"
+   },
+   "R14": {
+    "b": "AVSS"
+   },
+   "R15": {
+    "b": "AVSS"
+   },
+   "R16": {
+    "b": "AVSS"
+   },
+   "R17": {
+    "b": "AVSS"
+   },
+   "R18": {
+    "b": "AVSS"
+   },
+   "R19": {
+    "b": "AVSS"
+   },
+   "R20": {
+    "b": "AVSS"
+   },
+   "R21": {
+    "b": "AVSS"
+   },
+   "R22": {
+    "b": "AVSS"
+   },
+   "R23": {
+    "b": "AVSS"
+   },
+   "R24": {
+    "b": "AVSS"
+   },
+   "R25": {
+    "b": "AVSS"
+   },
+   "R26": {
+    "b": "AVSS"
+   },
+   "R27": {
+    "b": "AVSS"
+   },
+   "R28": {
+    "b": "AVSS"
+   },
+   "R29": {
+    "b": "AVSS"
+   },
+   "R30": {
+    "b": "AVSS"
+   }
+  }
+ },
+ {
+  "id": "c_30f9107d3caf",
+  "ok": true,
+  "diagnostic_workaround": false,
+  "n_devices": 25,
+  "ports": [
+   "vdd",
+   "out",
+   "ena",
+   "vss",
+   "in",
+   "vsub"
+  ],
+  "roundtrip_issues": [],
+  "ingest_ok": true,
+  "extra_pins": {
+   "R2": {
+    "b": "vss"
+   }
+  }
+ },
+ {
+  "id": "c_e2f79f8eee41",
+  "ok": true,
+  "diagnostic_workaround": false,
+  "n_devices": 13,
+  "ports": [
+   "on",
+   "off",
+   "vss",
+   "out",
+   "in",
+   "vdd"
+  ],
+  "roundtrip_issues": [],
+  "ingest_ok": true,
+  "extra_pins": {}
+ },
+ {
+  "id": "c_7072a47e4098",
+  "ok": false,
+  "diagnostic_workaround": false,
+  "n_devices": 32,
+  "ports": [
+   "top",
+   "bot",
+   "vss",
+   "ctl[15],ctl[14],ctl[13],ctl[12],ctl[11],ctl[10],ctl[9],ctl[8],ctl[7],ctl[6],ctl[5],ctl[4],ctl[3],ctl[2],ctl[1],ctl[0]"
+  ],
+  "roundtrip_issues": [
+   "ports [('top', 'inout'), ('bot', 'inout'), ('vss', 'inout'), ('ctl[15],ctl[14],ctl[13],ctl[12],ctl[11],ctl[10],ctl[9],ctl[8],ctl[7],ctl[6],ctl[5],ctl[4],ctl[3],ctl[2],ctl[1],ctl[0]', 'in')] vs [('top', 'inout'), ('bot', 'inout'), ('vss', 'inout'), ('ctl[15],ctl[14],ctl[13],ctl[12],ctl[11],ctl[10],ctl[9],ctl[8],ctl[7],ctl[6],ctl[5],ctl[4],ctl[3],ctl[2],ctl[1],ctl[0]', None)]"
+  ],
+  "ingest_ok": true,
+  "extra_pins": {
+   "R15": {
+    "b": "vss"
+   },
+   "R1": {
+    "b": "vss"
+   },
+   "R16": {
+    "b": "vss"
+   },
+   "R2": {
+    "b": "vss"
+   },
+   "R3": {
+    "b": "vss"
+   },
+   "R4": {
+    "b": "vss"
+   },
+   "R5": {
+    "b": "vss"
+   },
+   "R6": {
+    "b": "vss"
+   },
+   "R7": {
+    "b": "vss"
+   },
+   "R8": {
+    "b": "vss"
+   },
+   "R9": {
+    "b": "vss"
+   },
+   "R10": {
+    "b": "vss"
+   },
+   "R11": {
+    "b": "vss"
+   },
+   "R12": {
+    "b": "vss"
+   },
+   "R13": {
+    "b": "vss"
+   },
+   "R14": {
+    "b": "vss"
+   }
+  }
+ },
+ {
+  "id": "c_a24faa9187ac",
+  "ok": true,
+  "diagnostic_workaround": false,
+  "n_devices": 21,
+  "ports": [
+   "vdd",
+   "vss",
+   "vref",
+   "vgf",
+   "out",
+   "in"
+  ],
+  "roundtrip_issues": [],
+  "ingest_ok": true,
+  "extra_pins": {}
+ },
+ {
+  "id": "c_fbde71095911",
+  "ok": true,
+  "diagnostic_workaround": false,
+  "n_devices": 14,
+  "ports": [
+   "clk",
+   "VOUT",
+   "VAPWR",
+   "VGND"
+  ],
+  "roundtrip_issues": [],
+  "ingest_ok": true,
+  "extra_pins": {}
+ },
+ {
+  "id": "c_9167c4c8cfe8",
+  "ok": true,
+  "diagnostic_workaround": false,
+  "n_devices": 26,
+  "ports": [
+   "vdd",
+   "out",
+   "ena",
+   "vss",
+   "inp",
+   "inm"
+  ],
+  "roundtrip_issues": [],
+  "ingest_ok": true,
+  "extra_pins": {
+   "R1": {
+    "b": "vss"
+   }
+  }
+ },
+ {
+  "id": "c_a55f6cb6e93d",
+  "ok": true,
+  "diagnostic_workaround": false,
+  "n_devices": 11,
+  "ports": [
+   "IREF",
+   "out",
+   "CLK",
+   "nCLK",
+   "nCLK",
+   "nCLK",
+   "in",
+   "VDD",
+   "VSS"
+  ],
+  "roundtrip_issues": [],
+  "ingest_ok": true,
+  "extra_pins": {
+   "R1": {
+    "b": "sub!"
+   }
+  }
+ },
+ {
+  "id": "c_cf299c67a24b",
+  "ok": true,
+  "diagnostic_workaround": false,
+  "n_devices": 12,
+  "ports": [
+   "do_spdt_ctrl_n",
+   "VDD",
+   "di_spdt_ctrl",
+   "VSS",
+   "v_c",
+   "v_b",
+   "v_a"
+  ],
+  "roundtrip_issues": [],
+  "ingest_ok": true,
+  "extra_pins": {}
+ },
+ {
+  "id": "c_77e326dfdf78",
+  "ok": true,
+  "diagnostic_workaround": false,
+  "n_devices": 4,
+  "ports": [
+   "itail",
+   "ena",
+   "vcasc",
+   "nbias",
+   "avss"
+  ],
+  "roundtrip_issues": [],
+  "ingest_ok": true,
+  "extra_pins": {}
+ },
+ {
+  "id": "c_14396d52efcf",
+  "ok": true,
+  "diagnostic_workaround": false,
+  "n_devices": 6,
+  "ports": [
+   "vdd_hi",
+   "out_p",
+   "out_n",
+   "vdd_lo",
+   "in_p",
+   "in_n",
+   "vss_lo"
+  ],
+  "roundtrip_issues": [],
+  "ingest_ok": true,
+  "extra_pins": {}
+ },
+ {
+  "id": "c_0c9e3ed9b1de",
+  "ok": true,
+  "diagnostic_workaround": false,
+  "n_devices": 10,
+  "ports": [
+   "vdd",
+   "vss",
+   "ibias_curr",
+   "ibias_bg"
+  ],
+  "roundtrip_issues": [],
+  "ingest_ok": true,
+  "extra_pins": {}
+ },
+ {
+  "id": "c_3d980b773ea3",
+  "ok": true,
+  "diagnostic_workaround": false,
+  "n_devices": 9,
+  "ports": [
+   "avdd",
+   "pbias",
+   "pcbias",
+   "iref",
+   "avss"
+  ],
+  "roundtrip_issues": [],
+  "ingest_ok": true,
+  "extra_pins": {}
+ },
+ {
+  "id": "c_4274e02010c4",
+  "ok": false,
+  "reject": {
+   "id": "c_4274e02010c4",
+   "path": "/tmp/claude-0/r7/nsx_test/n2s_data/netlists/sim/c_4274e02010c4.spice",
+   "reason": "no xschem simulation netlist (stage 2)"
+  }
+ },
+ {
+  "id": "c_38cb3f49a61c",
+  "ok": false,
+  "diagnostic_workaround": false,
+  "n_devices": 30,
+  "ports": [
+   "RFN",
+   "RFP",
+   "VDC",
+   "IFP",
+   "IFN",
+   "GND",
+   "IDC",
+   "OSCN",
+   "OSCP",
+   "VCC",
+   "ICC",
+   "GND"
+  ],
+  "roundtrip_issues": [
+   "ports [('RFN', 'inout'), ('RFP', 'inout'), ('VDC', 'inout'), ('IFP', 'inout'), ('IFN', 'inout'), ('GND', 'inout'), ('IDC', 'inout'), ('OSCN', 'inout'), ('OSCP', 'inout'), ('VCC', 'inout'), ('ICC', 'inout'), ('GND', 'inout')] vs [('RFN', 'inout'), ('RFP', 'inout'), ('VDC', 'inout'), ('IFP', 'inout'), ('IFN', 'inout'), ('GND', 'inout'), ('IDC', 'inout'), ('OSCN', 'inout'), ('OSCP', 'inout'), ('VCC', 'inout'), ('ICC', 'inout')]"
+  ],
+  "ingest_ok": true,
+  "extra_pins": {
+   "RL2": {
+    "b": "sub!"
+   },
+   "RL1": {
+    "b": "sub!"
+   },
+   "R1": {
+    "b": "sub!"
+   },
+   "R2": {
+    "b": "sub!"
+   },
+   "R3": {
+    "b": "sub!"
+   },
+   "R4": {
+    "b": "sub!"
+   }
+  }
+ },
+ {
+  "id": "c_01f5b7f8b8af",
+  "ok": false,
+  "reject": {
+   "id": "c_01f5b7f8b8af",
+   "path": "/tmp/claude-0/r7/nsx_test/n2s_data/netlists/sim/c_01f5b7f8b8af.spice",
+   "reason": "no xschem simulation netlist (stage 2)"
+  }
+ },
+ {
+  "id": "c_435b7018b84e",
+  "ok": false,
+  "ingest_ok": false,
+  "reject": {
+   "unknown_models": [],
+   "unresolved_cells": [
+    "rfcmim",
+    "rfnmos"
+   ],
+   "pin_count_errors": []
+  }
+ },
+ {
+  "id": "c_26498ef99034",
+  "ok": true,
+  "diagnostic_workaround": false,
+  "n_devices": 29,
+  "ports": [
+   "Vinn",
+   "Vinp",
+   "RST",
+   "VSS",
+   "AVDD",
+   "DVDD",
+   "vo",
+   "ibn180n"
+  ],
+  "roundtrip_issues": [],
+  "ingest_ok": true,
+  "extra_pins": {
+   "R12": {
+    "b": "VSS"
+   }
+  }
+ },
+ {
+  "id": "c_00d9dfa3546b",
+  "ok": true,
+  "diagnostic_workaround": false,
+  "n_devices": 38,
+  "ports": [
+   "VDD",
+   "XQ",
+   "DATA",
+   "Q",
+   "CKP",
+   "GND"
+  ],
+  "roundtrip_issues": [],
+  "ingest_ok": true,
+  "extra_pins": {}
+ },
+ {
+  "id": "c_8a1680e15f5f",
+  "ok": true,
+  "diagnostic_workaround": false,
+  "n_devices": 4,
+  "ports": [
+   "vdd",
+   "en_n",
+   "inout_1",
+   "inout_2",
+   "en_p",
+   "vss"
+  ],
+  "roundtrip_issues": [],
+  "ingest_ok": true,
+  "extra_pins": {}
+ },
+ {
+  "id": "c_9acb77dd685f",
+  "ok": true,
+  "diagnostic_workaround": false,
+  "n_devices": 37,
+  "ports": [
+   "vdd",
+   "vout",
+   "vinp",
+   "vinn",
+   "ibias_20u",
+   "vss",
+   "d_ena"
+  ],
+  "roundtrip_issues": [],
+  "ingest_ok": true,
+  "extra_pins": {}
+ },
+ {
+  "id": "c_78541b2770e9",
+  "ok": false,
+  "reject": {
+   "id": "c_78541b2770e9",
+   "path": "/tmp/claude-0/r7/nsx_test/n2s_data/netlists/sim/c_78541b2770e9.spice",
+   "reason": "no xschem simulation netlist (stage 2)"
+  }
+ },
+ {
+  "id": "c_db98f2f90041",
+  "ok": true,
+  "diagnostic_workaround": false,
+  "n_devices": 15,
+  "ports": [
+   "Vs",
+   "Vg",
+   "VDIG",
+   "VSS"
+  ],
+  "roundtrip_issues": [],
+  "ingest_ok": true,
+  "extra_pins": {}
+ },
+ {
+  "id": "c_f12e3b7f4b71",
+  "ok": true,
+  "diagnostic_workaround": false,
+  "n_devices": 18,
+  "ports": [
+   "vdd",
+   "up",
+   "vss",
+   "down",
+   "ref_clk",
+   "vco_clk"
+  ],
+  "roundtrip_issues": [],
+  "ingest_ok": true,
+  "extra_pins": {}
+ },
+ {
+  "id": "c_a277ddafe7e2",
+  "ok": false,
+  "ingest_ok": false,
+  "reject": {
+   "unknown_models": [],
+   "unresolved_cells": [
+    "rfcmim",
+    "rfnmos"
+   ],
+   "pin_count_errors": []
+  }
+ },
+ {
+  "id": "c_b8d9eda9d49f",
+  "ok": true,
+  "diagnostic_workaround": false,
+  "n_devices": 12,
+  "ports": [
+   "vtrim0",
+   "vtrim1",
+   "vtrim2",
+   "vtrim3",
+   "vtrim4",
+   "vfb",
+   "vout",
+   "vss"
+  ],
+  "roundtrip_issues": [],
+  "ingest_ok": true,
+  "extra_pins": {
+   "Rtop": {
+    "b": "sub!"
+   },
+   "Rbase": {
+    "b": "sub!"
+   },
+   "Rt0": {
+    "b": "sub!"
+   },
+   "Rt1": {
+    "b": "sub!"
+   },
+   "Rt2": {
+    "b": "sub!"
+   },
+   "Rt3": {
+    "b": "sub!"
+   },
+   "Rt4": {
+    "b": "sub!"
+   }
+  }
+ },
+ {
+  "id": "c_d80fc53783de",
+  "ok": true,
+  "diagnostic_workaround": false,
+  "n_devices": 14,
+  "ports": [
+   "VPWR",
+   "VPB",
+   "VGND",
+   "VNB",
+   "en",
+   "bias_n",
+   "bias_p",
+   "enb"
+  ],
+  "roundtrip_issues": [],
+  "ingest_ok": true,
+  "extra_pins": {
+   "R1": {
+    "b": "sub!"
+   },
+   "R2": {
+    "b": "sub!"
+   }
+  }
+ },
+ {
+  "id": "c_0414b71c268e",
+  "ok": true,
+  "diagnostic_workaround": false,
+  "n_devices": 26,
+  "ports": [
+   "dvdd",
+   "dvss",
+   "xin",
+   "xout",
+   "ibias",
+   "dout"
+  ],
+  "roundtrip_issues": [],
+  "ingest_ok": true,
+  "extra_pins": {
+   "R1": {
+    "b": "dvss"
+   }
+  }
+ },
+ {
+  "id": "c_39862f957bc0",
+  "ok": true,
+  "diagnostic_workaround": false,
+  "n_devices": 30,
+  "ports": [
+   "SN1",
+   "DN1",
+   "GN1",
+   "SN2",
+   "DN2",
+   "GN2",
+   "SN3",
+   "DN3",
+   "GN3",
+   "SN4",
+   "DN4",
+   "GN4",
+   "SN5",
+   "DN5",
+   "GN5",
+   "SN6",
+   "DN6",
+   "GN6",
+   "SN7",
+   "DN7",
+   "GN7",
+   "SN8",
+   "DN8",
+   "GN8",
+   "OUT",
+   "IN",
+   "VDD",
+   "BP1",
+   "SP1",
+   "DP1",
+   "GP1",
+   "BP2",
+   "SP2",
+   "DP2",
+   "GP2",
+   "BP3",
+   "SP3",
+   "DP3",
+   "GP3",
+   "BP4",
+   "SP4",
+   "DP4",
+   "GP4",
+   "BP5",
+   "SP5",
+   "DP5",
+   "GP5",
+   "BP6",
+   "SP6",
+   "DP6",
+   "GP6",
+   "BP7",
+   "SP7",
+   "DP7",
+   "GP7",
+   "BP8",
+   "SP8",
+   "DP8",
+   "GP8",
+   "GPN",
+   "SDP1",
+   "SDP2",
+   "SDP3",
+   "SDP4",
+   "SDP5",
+   "SDN5",
+   "SDN4",
+   "SDN3",
+   "SDN2",
+   "SDN1",
+   "SDN0",
+   "SDP6",
+   "SDP0",
+   "SDN6",
+   "BP",
+   "BN"
+  ],
+  "roundtrip_issues": [],
+  "ingest_ok": true,
+  "extra_pins": {}
+ },
+ {
+  "id": "c_127fc646988a",
+  "ok": true,
+  "diagnostic_workaround": false,
+  "n_devices": 25,
+  "ports": [
+   "VDD",
+   "IBIAS1",
+   "IBIAS2",
+   "VREF",
+   "VSS"
+  ],
+  "roundtrip_issues": [],
+  "ingest_ok": true,
+  "extra_pins": {
+   "R1": {
+    "b": "VSS"
+   },
+   "R2": {
+    "b": "VSS"
+   },
+   "R3": {
+    "b": "VSS"
+   },
+   "R4": {
+    "b": "VSS"
+   },
+   "R5": {
+    "b": "VSS"
+   },
+   "R6": {
+    "b": "VSS"
+   },
+   "R7": {
+    "b": "VSS"
+   },
+   "R8": {
+    "b": "VSS"
+   },
+   "R9": {
+    "b": "VSS"
+   },
+   "R10": {
+    "b": "VSS"
+   },
+   "R11": {
+    "b": "VSS"
+   },
+   "R12": {
+    "b": "VSS"
+   },
+   "R13": {
+    "b": "VSS"
+   },
+   "R14": {
+    "b": "VSS"
+   },
+   "R15": {
+    "b": "VSS"
+   },
+   "R16": {
+    "b": "VSS"
+   },
+   "R17": {
+    "b": "VSS"
+   },
+   "R18": {
+    "b": "VSS"
+   },
+   "R19": {
+    "b": "VSS"
+   },
+   "R20": {
+    "b": "VSS"
+   },
+   "R21": {
+    "b": "VSS"
+   },
+   "R22": {
+    "b": "VSS"
+   }
+  }
+ },
+ {
+  "id": "c_f769a64a5555",
+  "ok": true,
+  "diagnostic_workaround": false,
+  "n_devices": 9,
+  "ports": [
+   "Vdd",
+   "GND",
+   "in1",
+   "in2",
+   "out2"
+  ],
+  "roundtrip_issues": [],
+  "ingest_ok": true,
+  "extra_pins": {
+   "R7": {
+    "b": "net3"
+   }
+  }
+ },
+ {
+  "id": "c_73028b352a28",
+  "ok": true,
+  "diagnostic_workaround": false,
+  "n_devices": 10,
+  "ports": [
+   "vdd_hi",
+   "in",
+   "out",
+   "vss",
+   "crosscon"
+  ],
+  "roundtrip_issues": [],
+  "ingest_ok": true,
+  "extra_pins": {}
+ },
+ {
+  "id": "c_427af0cb2c60",
+  "ok": true,
+  "diagnostic_workaround": false,
+  "n_devices": 18,
+  "ports": [
+   "pos_en",
+   "neg_en",
+   "VOUT",
+   "VDPWR",
+   "VGND",
+   "VPRGPOS",
+   "VPRGNEG",
+   "VDPWR1"
+  ],
+  "roundtrip_issues": [],
+  "ingest_ok": true,
+  "extra_pins": {}
+ },
+ {
+  "id": "c_337a95e4165d",
+  "ok": false,
+  "reject": {
+   "id": "c_337a95e4165d",
+   "path": "/tmp/claude-0/r7/nsx_test/n2s_data/netlists/sim/c_337a95e4165d.spice",
+   "reason": "parse error: UnsupportedNetlistError: 1 unsupported statement(s) in <input>:\n  <input>:14: M2: positional token '*' after a parameter: M2 vref vref vx GND sky130_fd_pr__nfet_01v8 L='vref_m2length' W=''vref_m2width'nf='vref_m2_fingers'ad='int((nf+1)/2) * W/nf * 0.29'as='int((nf+2)/2) * W/nf * 0.29'pd='2*int((nf+1)/2) * (W/nf + 0.29)'ps='2*int((nf+2)/2) * (W/nf + 0.29)'nrd='0.29 / W'nrs='0.29 / W'sa=0sb=0sd=0mult=1m=1"
+  }
+ }
+]

@@ -1,0 +1,75 @@
+{
+  "created_utc": "2026-11-04T17:49:58.586513+00:00",
+  "scope": "Producer geometry fixes and exact source snapshot; full14-page pilot03 is separate pending evidence, no full-suite acceptance claim",
+  "files": [
+    {
+      "path": "src/n2s/realize.py",
+      "sha256": "ea925051fd162a1334731259f3898285ef3d37cfa2009bb78319395ff241dda7",
+      "size": 136301
+    },
+    {
+      "path": "src/n2s/hierarchy_render.py",
+      "sha256": "0d023bc3393955e25c837e2193572783f040fb7b9ca711c263b2417f5655d052",
+      "size": 26234
+    },
+    {
+      "path": "src/n2s/eda/hierarchy_xschem.py",
+      "sha256": "0df354c465d6917c8d6643569cb42cde15565b3932339fdf5071545d4c60c6ea",
+      "size": 13300
+    },
+    {
+      "path": "src/n2s/sc_template.py",
+      "sha256": "a1dfc7a1e218da5bcc9e1d035924f916fbb09a82a46165ea3f980b4854b6398e",
+      "size": 25972
+    },
+    {
+      "path": "src/n2s/design_hierarchy.py",
+      "sha256": "4f67b849a301fbb1ea2baf839f2e678e888774238f340e0e38e6c2f224f50d2b",
+      "size": 17206
+    },
+    {
+      "path": "src/n2s/logic_template.py",
+      "sha256": "144f99f2bf10469d54cc9c6996799b8e65d03da8bf38f0a68b3610d571ccdd09",
+      "size": 25020
+    },
+    {
+      "path": "src/n2s/cell_symbols.py",
+      "sha256": "04007dbacd2193cd3734d2fe07775f899da2bc711334287ff269a165bca7d18c",
+      "size": 11140
+    },
+    {
+      "path": "scripts/run_sc_hierarchy_review.py",
+      "sha256": "76cd49e6ef4d3d21171e9ecabd62da936c364b669ada4b12bf8f36de00287941",
+      "size": 28529
+    },
+    {
+      "path": "tests/round7/test_logic_label_clearance.py",
+      "sha256": "0c7774f3baa9d0c6bcbc2287fe85284ce456bdf78d650afd8aacf823cceece24",
+      "size": 3707
+    },
+    {
+      "path": "tests/round7/test_rail_ring_reachability.py",
+      "sha256": "53eb4ea832057cfc783cb4b99b5920042a55005ec27ec1d88ce908744d77b9a8",
+      "size": 2268
+    },
+    {
+      "path": "tests/round7/test_sc_hierarchy_contract.py",
+      "sha256": "5f5a634daedc15724c6b231dc39540bec463702c22d7adbbf47d780b6c9a6cfb",
+      "size": 9171
+    },
+    {
+      "path": "tests/round7/test_logic_hierarchy_contract.py",
+      "sha256": "40d95eb016c3b61f0656df8f53a566cf3c58359c499cbce491ea006292680304",
+      "size": 7320
+    }
+  ],
+  "targeted_tests": {
+    "command": "pytest -q tests/round7/test_logic_label_clearance.py tests/round7/test_rail_ring_reachability.py tests/round7/test_sc_hierarchy_contract.py tests/round7/test_logic_hierarchy_contract.py tests/round7/test_sc_context_template.py --junitxml=/workspace/n2s-cloud/continuation/hierarchy-source-freeze-04-targeted.xml",
+    "passed": 58,
+    "elapsed_seconds": 9.68
+  },
+  "ring_before": "/workspace/n2s-cloud/continuation/sc-bench-pilot-01-routing-diagnostic",
+  "ring_after": "/workspace/n2s-cloud/continuation/sc-bench-pilot-02-routing-diagnostic",
+  "clock_before": "/workspace/n2s-cloud/continuation/sc-bench-source-hierarchy-pilot-02/attempts/cell_7ef94ba43fc8f5c0e612/actual_vdd_escape_diagnostic.json",
+  "clock_after": "/workspace/n2s-cloud/continuation/sc-bench-clock-producer-fix-positive-01/record.json"
+}

@@ -1,6 +1,7 @@
 # Vendored from pw-server r3/I6/final2/common_I6r.py (sha256 a20f96c715b0697038a80f9d60eb6db159be3dafd2fc6f839a7249e407e5a9fa).
 # Vendoring edits (imports only): the sys.path line and the module-level run_bench import were removed, proto_I6 is
-# imported relatively, and sets() imports run_bench lazily. Every function body is unchanged.
+# imported relatively, and sets() imports run_bench lazily. Every function body is unchanged, except one round-7
+# edit behind a default-off parameter: refine_blocks(keep=...) (flag biaschain; empty keep = the vendored body).
 """I6 round-3 review-2 probes: shared helpers (read-only use of dev sources and of r3/I6/final/proto_I6.py).
 
 - sets(): benchmark sets as in sweep_I6.py
@@ -25,7 +26,7 @@ from ortools.sat.python import cp_model  # noqa: E402
 
 import n2s.place as P  # noqa: E402
 from n2s import datasets as D  # noqa: E402
-from n2s.netlist import Circuit, Device, is_ground, is_ground_by_name, is_supply, is_supply_by_name  # noqa: E402
+from n2s.netlist import Circuit, Device, is_ground_r3 as is_ground, is_ground_by_name_r3 as is_ground_by_name, is_supply, is_supply_by_name  # noqa: E402
 from n2s.recognize import Structures, recognize  # noqa: E402
 from .proto_I6 import TR, conns_of, ctrl, drn, src, term_class  # noqa: E402
 
@@ -271,17 +272,19 @@ def solve_model(c, st, groups, selfs, time_limit=10.0, seed=0, hint=None, fix=Fa
 
 
 # --------------------------------------------------------------------------------------------- block refinement
-def _channel_nets(d, rl):
+def _channel_nets(d, rl, gio=None):
     if d.kind in TR:
         ch = [drn(d), src(d)]
     elif d.kind in ("vcvs", "vccs"):
         ch = [d.pins.get("p"), d.pins.get("n")]
+    elif gio and d.name in gio:            # round 7 (n2s, flag glyphio): a gate glyph drives its output only
+        ch = [d.pins.get(r) for r in gio[d.name][1]]
     else:
         ch = list(d.pins.values())
     return {n for n in ch if n is not None and n not in rl}
 
 
-def refine_blocks(c, res, kmax=16, tmin=2, merge=True, split=True):
+def refine_blocks(c, res, kmax=16, tmin=2, merge=True, split=True, keep=()):
     """Stage blocks of the prototype (proto_I6.stage_hierarchy) + block-size control.
     merge: a block with <= tmin non-capacitor devices that is not a complete accepted pair / composite / mirror and is
            not the only bias block is merged into a consumer (a block gated by a net it drives), else a driver, else a
@@ -289,11 +292,14 @@ def refine_blocks(c, res, kmax=16, tmin=2, merge=True, split=True):
     split: a block with > kmax non-capacitor devices is bisected (Kernighan-Lin on the macro graph: accepted pairs and
            composites with their tails, mirrors and cascode stacks contracted; nodes inserted in WL order) until
            every part has <= kmax devices or is a single macro.
+    keep (round 7, flag biaschain): device sets of blocks that are complete structures of their own (a bias diode
+           chain) and are never merged as tiny blocks; empty = the vendored behaviour.
     Returns list of {"role", "devices", "part"} and the list of devices not in any block (compensation caps)."""
     rails = res["rails"]
     rl = rails.supply | rails.ground
     by = {d.name: d for d in c.devices}
     dk = res["dk"]
+    gio = res.get("glyph_io") or {}        # round 7 (n2s, flag glyphio): gate glyphs read inputs, drive outputs
     blocks = [{"role": b["role"], "devices": set(b["devices"]), "part": ""} for b in res["stages"]["blocks"]]
     inblk = {d for b in blocks for d in b["devices"]}
     loose = sorted(d.name for d in c.devices if d.name not in inblk)
@@ -317,7 +323,7 @@ def refine_blocks(c, res, kmax=16, tmin=2, merge=True, split=True):
         return tuple(sorted(str(dk.get(d, "")) for d in b["devices"]))
 
     def drives(b):
-        return set().union(*[_channel_nets(by[d], rl) for d in b["devices"]]) if b["devices"] else set()
+        return set().union(*[_channel_nets(by[d], rl, gio) for d in b["devices"]]) if b["devices"] else set()
 
     def gates(b):
         out = set()
@@ -327,13 +333,19 @@ def refine_blocks(c, res, kmax=16, tmin=2, merge=True, split=True):
                 out.add(ctrl(dv))
             if dv.kind in ("vcvs", "vccs"):
                 out |= {dv.pins.get("cp"), dv.pins.get("cn")} - rl - {None}
+            if d in gio:                   # round 7 (flag glyphio): glyph inputs gate like transistor gates
+                out |= {dv.pins.get(r) for r in gio[d][0]} - rl - {None}
         return out
 
     def nets(b):
         return {n for d in b["devices"] for n in by[d].pins.values() if n not in rl}
 
+    keep = {frozenset(k) for k in keep}          # round 7 (flag biaschain): kept whole, never merged as tiny
+
     def complete_structure(b):
         cs = core(b)
+        if keep and frozenset(cs) in keep:      # round 7 (flag biaschain)
+            return True
         return any(cs == a for a in atoms) or frozenset(cs) in pairset
 
     if merge:

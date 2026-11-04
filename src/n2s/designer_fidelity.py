@@ -347,11 +347,24 @@ def port_sides(lay: Layout, net_devices: dict | None = None) -> dict:
     return out
 
 
-def _mirrored_pair(gen: Layout, a: str, b: str, axis: str, tol: float) -> tuple:
+PASSIVE_KINDS = ("res", "cap", "ind")
+
+
+def _mirrored_pair(gen: Layout, a: str, b: str, axis: str, tol: float, ends_free: bool = False) -> tuple:
     """(is_mirrored, axis_coordinate) of devices a, b in a layout. With pin geometry: every common pin role reflects
     about one axis line (vertical axis: equal y, x_a + x_b constant; horizontal axis: equal x, y_a + y_b constant).
-    Without pins (annotation layouts): same row/column within tol and opposite gate sides (MOS) or any (passives)."""
+    Without pins (annotation layouts): same row/column within tol and opposite gate sides (MOS) or any (passives).
+    ends_free (round 7): a two-terminal passive looks the same with its ends swapped, so a reflection that maps one
+    end of a onto the other end of b is a mirror image too (as the centre-only annotation test already accepts)."""
     pa, pb = gen.pins.get(a), gen.pins.get(b)
+    if pa and pb and ends_free and gen.kinds.get(a) in PASSIVE_KINDS and gen.kinds.get(b) in PASSIVE_KINDS \
+            and set(pb) >= {"p", "n"}:
+        ok, ax = _mirrored_pair(gen, a, b, axis, tol)
+        if ok:
+            return ok, ax
+        swapped = Layout(centers=gen.centers, kinds=gen.kinds, gate_side=gen.gate_side,
+                         source_toward=gen.source_toward, pins={a: pa, b: {**pb, "p": pb["n"], "n": pb["p"]}})
+        return _mirrored_pair(swapped, a, b, axis, tol)
     if pa and pb:
         roles = sorted(set(pa) & set(pb) - {"b"})
         if not roles:
@@ -442,7 +455,7 @@ def _score_once(g: Layout, ref: Reference) -> dict:
     gold = [(a, b, ax, c) for a, b, ax, c in ref.pairs if a in g.centers and b in g.centers]
     hit, axes = 0, {}
     for a, b, ax, c in gold:
-        ok, gax = _mirrored_pair(g, a, b, ax, max(tol_px, 5.0))
+        ok, gax = _mirrored_pair(g, a, b, ax, max(tol_px, 5.0), ends_free=True)    # round 7 metric fix
         hit += ok
         if ok:
             axes.setdefault((ax, round(float(c), 0) if c is not None else None), []).append(gax)
@@ -452,7 +465,7 @@ def _score_once(g: Layout, ref: Reference) -> dict:
         if g.kinds.get(a) != g.kinds.get(b):
             continue
         for ax in ("vertical", "horizontal"):
-            if _mirrored_pair(g, a, b, ax, max(tol_px, 5.0))[0]:
+            if _mirrored_pair(g, a, b, ax, max(tol_px, 5.0), ends_free=True)[0]:
                 pred.add(frozenset((a, b)))
                 break
     goldset = {frozenset((a, b)) for a, b, _, _ in gold}
@@ -476,6 +489,13 @@ def _score_once(g: Layout, ref: Reference) -> dict:
 
     # label nets (designer label-only nets vs generated label nets)
     rl, gl = ref.layout.label_nets, g.label_nets - ref.rails
+    if ref.net_devices:
+        # round 7 (metric fix): a net that touches no device the reference draws (an official drawing that omits part
+        # of the netlist) has no presentation to compare with: it is left out, as positions are compared only on the
+        # devices both drawings show (an abstract symbol stands for the devices it merges)
+        drawn = set(ref.layout.centers) | {m for v, ms in (ref.merges or {}).items() if v in ref.layout.centers
+                                           for m in ms}
+        gl = {n for n in gl if set(ref.net_devices.get(n, ())) & drawn}
     if rl or gl:
         tp = len(rl & gl)
         p = tp / len(gl) if gl else 1.0

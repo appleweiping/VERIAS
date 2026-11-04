@@ -1,0 +1,574 @@
+{
+ "circuit": "cdb_tb_single_ended_ota_testbench_cascode_ota",
+ "image": "data/align_pairs/cdb_tb_single_ended_ota_testbench_cascode_ota/cascode_ota.png",
+ "netlist": "data/align_pairs/inputs/cdb_tb_single_ended_ota_testbench_cascode_ota.sp",
+ "image_px": [
+  527,
+  692
+ ],
+ "coordinate_convention": "pixels, origin top-left, y grows downward",
+ "devices": [
+  {
+   "drawn_name": "m7",
+   "netlist_name": "m7",
+   "netlist_kind": "pmos",
+   "glyph": "mos_transistor",
+   "absorbed_into": null,
+   "center": [
+    235.5,
+    112.5
+   ],
+   "bbox": [
+    209,
+    87,
+    238,
+    133
+   ],
+   "gate_side": "right",
+   "source_toward": "up",
+   "label_side": "top",
+   "evidence": "Top-left PMOS. Channel bar x 233-234 (y 92..133), gate plate x 237-238 (y 93..132) on its right. Source = upper stub y 92-93 with the arrow (base x 217-218, y 87..98) pointing right into the channel; it leaves left to the column x 209-210 that rises to the Vdd rail y 54-55 (s=vdd). Drain = lower stub y 132-133 left to x 209-210, which descends to the m5 source stub; a tap y 151-152 (x 209..265) feeds the vertical x 264-265 up to the gate line y 112-113 (d=g=net2, diode). Gate line y 112-113 runs right from the plate (x 237) to the m8 gate plate (x 319) (g=net2). Bulk tap y 112-113 runs left to the column x 186-187 up to the rail (b=vdd). Text 'm7' above (bbox [231,72,256,85])."
+  },
+  {
+   "drawn_name": "m8",
+   "netlist_name": "m8",
+   "netlist_kind": "pmos",
+   "glyph": "mos_transistor",
+   "absorbed_into": null,
+   "center": [
+    320.5,
+    112.5
+   ],
+   "bbox": [
+    318,
+    87,
+    348,
+    133
+   ],
+   "gate_side": "left",
+   "source_toward": "up",
+   "label_side": "top",
+   "evidence": "Top-right PMOS, mirror image of m7. Gate plate x 318-319 (y 93..132), channel bar x 322-323 (y 92..133). Source = upper stub y 92-93 (arrow base x 338-339 pointing left into the channel) right to the column x 347-348 up to the Vdd rail (s=vdd). Drain = lower stub y 132-133 right to x 347-348, down to the m6 source stub (d=net4). Gate plate on the m7/m8 gate line y 112-113 (g=net2). Bulk tap y 112-113 right to the column x 370-371 up to the rail (b=vdd). Text 'm8' above (bbox [308,72,332,85])."
+  },
+  {
+   "drawn_name": "m5",
+   "netlist_name": "m5",
+   "netlist_kind": "pmos",
+   "glyph": "mos_transistor",
+   "absorbed_into": null,
+   "center": [
+    235.5,
+    227.5
+   ],
+   "bbox": [
+    209,
+    202,
+    238,
+    248
+   ],
+   "gate_side": "right",
+   "source_toward": "up",
+   "label_side": "top",
+   "evidence": "Middle-left PMOS (cascode mirror, diode). Channel bar x 233-234 (y 207..248), gate plate x 237-238 (y 208..247). Source = upper stub y 207-208 (arrow base x 217-218, y 202..213, pointing right into the channel) left to the column x 209-210 up to the m7 drain (s=net2). Drain = lower stub y 247-248 left to the column x 209-211, which descends to the m3 drain stub; tap y 260-261 (x 209..265) up the vertical x 264-265 to the gate line y 227-228 (d=g=net6). Gate line y 227-228 joins the m5 and m6 gate plates (x 237..319). Bulk tap y 227-228 left to the column x 184-186 (y 173..228), back right along y 173-174 to the source column x 209-210 (b=net2). Text 'm5' above (bbox [230,187,254,200])."
+  },
+  {
+   "drawn_name": "m6",
+   "netlist_name": "m6",
+   "netlist_kind": "pmos",
+   "glyph": "mos_transistor",
+   "absorbed_into": null,
+   "center": [
+    320.5,
+    227.5
+   ],
+   "bbox": [
+    318,
+    202,
+    348,
+    248
+   ],
+   "gate_side": "left",
+   "source_toward": "up",
+   "label_side": "top",
+   "evidence": "Middle-right PMOS, mirror image of m5. Gate plate x 318-319 (y 208..247), channel bar x 322-323 (y 207..248). Source = upper stub y 207-208 (arrow pointing left into the channel) right to the column x 347-349 up to the m8 drain (s=net4). Drain = lower stub y 247-248 right to the column x 347-349, which descends to the m4 drain stub and is tapped at y 265-266 to the Vout pin (d=vout). Gate plate on the gate line y 227-228 (g=net6). Bulk tap y 227-228 right to the column x 370-371 (y 173..228), back left along y 173-174 to x 347-349 (b=net4). Text 'm6' above (bbox [308,185,333,198])."
+  },
+  {
+   "drawn_name": "m3",
+   "netlist_name": "m3",
+   "netlist_kind": "nmos",
+   "glyph": "mos_transistor",
+   "absorbed_into": null,
+   "center": [
+    183.5,
+    315.0
+   ],
+   "bbox": [
+    181,
+    295,
+    211,
+    341
+   ],
+   "gate_side": "left",
+   "source_toward": "down",
+   "label_side": "right",
+   "evidence": "Left NMOS cascode. Gate plate x 181-182 (y 296..334) on the LEFT, channel bar x 185-186 (y 295..335). Drain = upper stub y 295-296 right to the column x 210-211, which rises (hopping under the Vb2 wire at (210,280)) to the m5 drain (d=net6). Source = lower stub y 334-335 with the arrow (base x 194-195, y 329..341) pointing right, out of the channel, to the column x 210-211 that descends to the m1 drain stub (s=net13). Gate plate fed from the left by the Vb2 wire y 313-316 (g=vb2). Bulk tap y 315-316 right to x 233-234, down to y 366-367 and back to the source column (b=net13). Text 'm3' plus a stray backtick right of the drain (bbox [213,294,236,307], tick at (244,299))."
+  },
+  {
+   "drawn_name": "m4",
+   "netlist_name": "m4",
+   "netlist_kind": "nmos",
+   "glyph": "mos_transistor",
+   "absorbed_into": null,
+   "center": [
+    321.5,
+    315.0
+   ],
+   "bbox": [
+    319,
+    295,
+    349,
+    341
+   ],
+   "gate_side": "left",
+   "source_toward": "down",
+   "label_side": "right",
+   "evidence": "Right NMOS cascode, drawn with the SAME orientation as m3 (gate plate on the left), not mirrored. Gate plate x 319-320 (y 296..334), channel bar x 323-324 (y 295..335). Drain = upper stub y 295-296 right to the column x 348-349, up past the Vout tap (y 265) to the m6 drain (d=vout). Source = lower stub y 334-335 (arrow base x 332-333, pointing right/out) to x 348-349, down to the m2 drain stub (s=net1). Gate plate fed from the left by the Vb2 branch: y 315-316 from x 256, which comes down x 256-257 from the y 284-285 crossover (g=vb2). Bulk tap y 315-316 right to x 371-372, down to y 366-367 and back to x 348-349 (b=net1). Text 'm4' right (bbox [357,292,382,305])."
+  },
+  {
+   "drawn_name": "m1",
+   "netlist_name": "m1",
+   "netlist_kind": "nmos",
+   "glyph": "mos_transistor",
+   "absorbed_into": null,
+   "center": [
+    183.5,
+    437.5
+   ],
+   "bbox": [
+    181,
+    417,
+    211,
+    463
+   ],
+   "gate_side": "left",
+   "source_toward": "down",
+   "label_side": "right",
+   "evidence": "Left input NMOS. Gate plate x 181-182 (y 418..457), channel bar x 185-186 (y 417..458). Drain = upper stub y 417-418 right to x 210-211, up to the m3 source (d=net13). Source = lower stub y 457-458 (arrow base x 194-195, y 452..463, pointing out) to x 210-211, down to the tail bus y 514-515 (s=net10). Gate stub y 437-438 (x 141..182) left to the open-circle pin at (135.5,437.5) with text 'Vn' (g=vn). Bulk tap y 437-438 right to x 233-234, down to y 483-484 and back to the source column (b=net10). Text 'm1' right (bbox [213,418,235,431])."
+  },
+  {
+   "drawn_name": "m2",
+   "netlist_name": "m2",
+   "netlist_kind": "nmos",
+   "glyph": "mos_transistor",
+   "absorbed_into": null,
+   "center": [
+    374.5,
+    437.5
+   ],
+   "bbox": [
+    348,
+    417,
+    377,
+    463
+   ],
+   "gate_side": "right",
+   "source_toward": "down",
+   "label_side": "left",
+   "evidence": "Right input NMOS, mirror image of m1. Channel bar x 372-373 (y 417..458), gate plate x 376-377 (y 418..457) on the right. Drain = upper stub y 417-418 left to x 348-349, up to the m4 source (d=net1). Source = lower stub y 457-458 (arrow base x 363-365, pointing left/out) to x 348-349, down to the tail bus (s=net10). Gate stub y 437-438 (x 376..418) right to the open-circle pin at (423.5,437.5) with text 'Vp' (g=vp). Bulk tap y 437-438 left to x 325-326, down to y 483-484 and back to x 348-349 (b=net10). Text 'm2' left (bbox [321,419,345,432])."
+  },
+  {
+   "drawn_name": "m10",
+   "netlist_name": "m10",
+   "netlist_kind": "nmos",
+   "glyph": "mos_transistor",
+   "absorbed_into": null,
+   "center": [
+    133.5,
+    572.0
+   ],
+   "bbox": [
+    106,
+    552,
+    136,
+    597
+   ],
+   "gate_side": "right",
+   "source_toward": "down",
+   "label_side": "left",
+   "evidence": "Bias diode NMOS (lower left). Channel bar x 131-132 (y 552..592), gate plate x 135-136 (y 553..591) on the right. Drain = upper stub y 552-553 left to x 106-107, which rises to the Ibias pin (106.5,512) (d=ibias); diode strap y 532-533 (x 106..176) and down x 175-176 to the gate line y 571-573 (g=ibias). Source = lower stub y 591-592 (arrow base x 122-123, y 586..597, pointing left/out) to x 106-107, down to the Vss bus y 632-633 (s=vss). Bulk tap y 571-573 left to x 83-84, down to y 621-622 and back to the source column (b=vss). Text 'm10' left (bbox [66,552,101,565])."
+  },
+  {
+   "drawn_name": "m9",
+   "netlist_name": "m9",
+   "netlist_kind": "nmos",
+   "glyph": "mos_transistor",
+   "absorbed_into": null,
+   "center": [
+    252.5,
+    572.0
+   ],
+   "bbox": [
+    250,
+    552,
+    280,
+    597
+   ],
+   "gate_side": "left",
+   "source_toward": "down",
+   "label_side": "right",
+   "evidence": "Tail NMOS (lower centre), mirror image of m10. Gate plate x 250-251 (y 553..591) on the left, channel bar x 254-255 (y 552..592). Drain = upper stub y 552-553 right to x 279-280, which rises on the main axis to the tail bus y 514-515 (d=net10). Gate plate on the gate line y 571-573 from m10 (g=ibias). Source = lower stub y 591-592 (arrow base x 263-264, pointing right/out) to x 279-280, down to the Vss bus (s=vss). Bulk tap y 571-573 right to x 302-303, down to y 621-622 and back to x 279-280 (b=vss). Text 'm9' right (bbox [290,552,314,565])."
+  }
+ ],
+ "abstract_symbols": [],
+ "external_elements": [],
+ "ports": [
+  {
+   "net": "vdd",
+   "side": "top",
+   "anchor": [
+    278.5,
+    40
+   ],
+   "drawn_as": "text_label",
+   "note": "Tee supply symbol (bar y 39-40, x 255..301; stem x 277-279 down to the rail y 54-55) with text 'Vdd' above it (bbox [261,22,295,36]). Anchor = tee bar centre, as in the sibling cdb_tb_* annotations."
+  },
+  {
+   "net": "vss",
+   "side": "bottom",
+   "anchor": [
+    194.5,
+    667.5
+   ],
+   "drawn_as": "text_label",
+   "note": "Ground triangle (top bar y 655-656, x 166..222; apex (194.5,680)) on the stem x 193-195 from the Vss bus y 632-633; text 'Vss' left of the stem (bbox [161,639,190,652]). Anchor = triangle bbox centre."
+  },
+  {
+   "net": "vb2",
+   "side": "left",
+   "anchor": [
+    41.5,
+    314
+   ],
+   "drawn_as": "pin_stub",
+   "note": "Open circle (x 35..48, y 307..321) at the far left; wire y 313-316 runs right to the m3 gate plate (x 181) with a branch up x 141-142 to the crossover y 284-285 that leads to the m4 gate. Text 'Vb2' above-left (bbox [1,274,35,288]). Leftmost element of the drawing, at the cascode row."
+  },
+  {
+   "net": "vout",
+   "side": "right",
+   "anchor": [
+    472.5,
+    265
+   ],
+   "drawn_as": "pin_stub",
+   "note": "Open circle (x 466..479, y 258..272) at the end of the tap y 265-266 (x 346..467) off the right branch column x 348 between the m6 and m4 drains; text 'Vout' right of the circle (bbox [479,252,517,265])."
+  },
+  {
+   "net": "vn",
+   "side": "left",
+   "anchor": [
+    135.5,
+    437.5
+   ],
+   "drawn_as": "pin_stub",
+   "note": "Open circle (x 129..142, y 431..444) at the end of the gate stub y 437-438 into the m1 gate plate (x 181); text 'Vn' left (bbox [98,431,122,444])."
+  },
+  {
+   "net": "vp",
+   "side": "right",
+   "anchor": [
+    423.5,
+    437.5
+   ],
+   "drawn_as": "pin_stub",
+   "note": "Open circle (x 417..430, y 431..444) at the end of the gate stub y 437-438 from the m2 gate plate (x 377); text 'Vp' right (bbox [435,431,459,449])."
+  },
+  {
+   "net": "ibias",
+   "side": "left",
+   "anchor": [
+    106.5,
+    512
+   ],
+   "drawn_as": "pin_stub",
+   "note": "Open circle (x 100..113, y 506..518) on top of the vertical x 106-107 that drops to the m10 drain stub (y 552); text 'Ibias' above (bbox [88,486,126,500]). The stub enters the bias mirror from above, at its left end; left of both ibias devices (m10 x 133.5, m9 x 252.5) and left of all core devices."
+  }
+ ],
+ "rails": [
+  {
+   "net": "vdd",
+   "drawn_as": "tee_symbol",
+   "positions": [
+    [
+     278.5,
+     40
+    ]
+   ],
+   "summary": "top: one tee labelled 'Vdd' at top centre (stem x 278), on the main symmetry axis"
+  },
+  {
+   "net": "vdd",
+   "drawn_as": "rail_line",
+   "positions": [
+    [
+     186,
+     54.5
+    ],
+    [
+     371,
+     54.5
+    ]
+   ],
+   "summary": "top: one rail y 54-55 from x 186 to x 371; m7/m8 sources drop from it via x 209/348 and the PMOS bulk columns x 186/371 hang from its ends down to y 113"
+  },
+  {
+   "net": "vss",
+   "drawn_as": "ground_symbol",
+   "positions": [
+    [
+     194.5,
+     667.5
+    ]
+   ],
+   "summary": "bottom: one ground triangle labelled 'Vss' under the bias mirror, on the mirror's local axis (x 193-194), left of the main axis"
+  },
+  {
+   "net": "vss",
+   "drawn_as": "rail_line",
+   "positions": [
+    [
+     106,
+     632.5
+    ],
+    [
+     280,
+     632.5
+    ]
+   ],
+   "summary": "bottom: one bus y 632-633 from x 106 to x 280 joining the m10 and m9 source columns"
+  }
+ ],
+ "net_presentation": [
+  {
+   "net": "vdd",
+   "style": "wire",
+   "note": "Tee 'Vdd' (bar y 39-40, x 255..301; stem x 277-279) feeding one rail y 54-55 (x 186..371). m7/m8 sources rise to it via x 209-210 / x 347-348; the PMOS bulk columns x 186-187 / x 370-371 (y 54..113) take the m7/m8 bulk taps at y 112-113."
+  },
+  {
+   "net": "vss",
+   "style": "wire",
+   "note": "Bus y 632-633 (x 106..280) joining the m10 source column x 106-107 and the m9 source column x 279-280; stem x 193-195 (y 632..656) to one ground triangle with text 'Vss'. m10/m9 bulk loops (x 83 / x 302) return to their source columns at y 621-622."
+  },
+  {
+   "net": "net2",
+   "style": "wire",
+   "note": "Unlabelled. Column x 209-210 (y 132..208) from the m7 drain stub to the m5 source stub; tap y 151-152 (x 209..265) up the vertical x 264-265 (y 112..152) to the m7/m8 gate line y 112-113 (x 237..319). The m5 bulk loop (x 184-186, y 173..228; y 173-174) also lands on this column."
+  },
+  {
+   "net": "net4",
+   "style": "wire",
+   "note": "Unlabelled. Column x 347-348 (y 132..208) from the m8 drain stub to the m6 source stub; the m6 bulk loop (x 370-371, y 173..228; y 173-174) lands on it."
+  },
+  {
+   "net": "net6",
+   "style": "wire",
+   "note": "Unlabelled. Column x 209-211 (y 247..296) from the m5 drain stub to the m3 drain stub; tap y 260-261 (x 209..265) up the vertical x 264-265 (y 227..261) to the m5/m6 gate line y 227-228 (x 237..319). The Vb2 wire y 284-285 crosses this column at (210,280) with a hop (no junction)."
+  },
+  {
+   "net": "vout",
+   "style": "wire_and_label",
+   "note": "Right branch column x 347-349 from the m6 drain stub (y 247) to the m4 drain stub (y 296); tap y 265-266 (x 346..467) to an open-circle pin at (472.5,265) with text 'Vout' right of it."
+  },
+  {
+   "net": "vb2",
+   "style": "wire_and_label",
+   "note": "Open-circle pin at (41.5,314) with text 'Vb2' above-left; wire y 313-316 right to the m3 gate plate (x 181); branch up x 141-142 (y 284..316), right along y 284-285 (x 140..257) hopping over the net6 column at x 210, down x 256-257 to y 315-316 and right to the m4 gate plate (x 319). Both gates are entered from the left."
+  },
+  {
+   "net": "net13",
+   "style": "wire",
+   "note": "Unlabelled. Column x 210-211 (y 334..418) from the m3 source to the m1 drain stub; m3 bulk loop x 233-234 (y 315..367) returns to it at y 366-367."
+  },
+  {
+   "net": "net1",
+   "style": "wire",
+   "note": "Unlabelled. Column x 348-349 (y 334..418) from the m4 source to the m2 drain stub; m4 bulk loop x 371-372 (y 315..367) returns to it at y 366-367."
+  },
+  {
+   "net": "vn",
+   "style": "wire_and_label",
+   "note": "Gate stub y 437-438 (x 141..182) from the m1 gate plate left to an open-circle pin at (135.5,437.5), text 'Vn' left of it."
+  },
+  {
+   "net": "vp",
+   "style": "wire_and_label",
+   "note": "Gate stub y 437-438 (x 376..418) from the m2 gate plate right to an open-circle pin at (423.5,437.5), text 'Vp' right of it."
+  },
+  {
+   "net": "net10",
+   "style": "wire",
+   "note": "Unlabelled tail node: m1/m2 source columns x 210-211 / x 348-349 drop to the tail bus y 514-515 (x 210..349); stem x 279-280 (y 514..553) on the main axis down to the m9 drain stub. m1/m2 bulk loops (x 233 / x 325) return to the source columns at y 483-484."
+  },
+  {
+   "net": "ibias",
+   "style": "wire_and_label",
+   "note": "Open-circle pin at (106.5,512) with text 'Ibias' above; vertical x 106-107 down to the m10 drain stub (y 552); diode strap y 532-533 (x 106..176) and down x 175-176 to the gate line y 571-573 that joins the m10 gate plate (x 135) and the m9 gate plate (x 251)."
+  }
+ ],
+ "symmetry": [
+  {
+   "axis": "vertical",
+   "coord": 278.5,
+   "pairs": [
+    [
+     "m7",
+     "m8"
+    ],
+    [
+     "m5",
+     "m6"
+    ],
+    [
+     "m1",
+     "m2"
+    ]
+   ],
+   "self_symmetric": [],
+   "pair_axis_px": {
+    "m7/m8": 278.0,
+    "m5/m6": 278.0,
+    "m1/m2": 279.0
+   },
+   "note": "Main designer axis of the OTA core: Vdd tee stem x 278, branch columns x 209.5-210.5 / x 347.5-348.5 (axis ~279), PMOS bulk columns 186.5/370.5 (278.5), m1/m2 bulk loops 233.5/325.5 (279.5), input pins 135.5/423.5 (279.5), tail stem x 279.5. Each listed pair is on one row with opposite gate sides and mirrored arrows and bulk loops. NOT mirrored: m3/m4 share the cascode row (y 315) but are both drawn gate-left (m4 is a translated copy of m3, centres 183.5 / 321.5), so they are not listed; the net2/net6 diode taps (x 264.5, left only), the Vb2 wire (left only) and the Vout tap (right only) are also one-sided."
+  },
+  {
+   "axis": "vertical",
+   "coord": 193.0,
+   "pairs": [
+    [
+     "m10",
+     "m9"
+    ]
+   ],
+   "self_symmetric": [],
+   "pair_axis_px": {
+    "m10/m9": 193.0
+   },
+   "note": "Local mirror of the bias/tail pair below and left of the core: centres 133.5/252.5, S/D columns 106.5/279.5, gate plates 135.5/250.5, bulk loops 83.5/302.5 all reflect about x 193; the Vss ground stem (x 194) sits on this axis. Not mirrored: the m10 diode strap (x 175.5) and the Ibias pin (x 106.5)."
+  }
+ ],
+ "rows": [
+  [
+   "m7",
+   "m8"
+  ],
+  [
+   "m5",
+   "m6"
+  ],
+  [
+   "m3",
+   "m4"
+  ],
+  [
+   "m1",
+   "m2"
+  ],
+  [
+   "m10",
+   "m9"
+  ]
+ ],
+ "columns": [
+  [
+   "m10"
+  ],
+  [
+   "m3",
+   "m1"
+  ],
+  [
+   "m7",
+   "m5"
+  ],
+  [
+   "m9"
+  ],
+  [
+   "m8",
+   "m6",
+   "m4"
+  ],
+  [
+   "m2"
+  ]
+ ],
+ "groups": [
+  {
+   "name": "pmos_mirror",
+   "function": "PMOS current mirror on the Vdd rail (m7 left, m8 right); gate line y 112.5 tapped from net2 (m7 drain / m5 source) via x 264.5, so m7 is the diode side; drains net2/net4 feed the cascode mirror below",
+   "devices": [
+    "m7",
+    "m8"
+   ],
+   "drawn_box": false
+  },
+  {
+   "name": "pmos_cascode_mirror",
+   "function": "PMOS cascode mirror devices (m5 left, m6 right), bulks tied to their sources; gate line y 227.5 tapped from net6 (m5 drain) via x 264.5, so m5 is diode-connected; m6 drain = vout",
+   "devices": [
+    "m5",
+    "m6"
+   ],
+   "drawn_box": false
+  },
+  {
+   "name": "nmos_cascodes",
+   "function": "NMOS cascodes biased by vb2 (pin at the far left), both drawn gate-left; m3 drain = net6 (mirror input side, left), m4 drain = vout (right)",
+   "devices": [
+    "m3",
+    "m4"
+   ],
+   "drawn_box": false
+  },
+  {
+   "name": "input_pair",
+   "function": "NMOS differential input pair, common source net10 (tail bus y 514.5), bulks strapped to the sources; m1 (gate vn, pin left) drives net13, m2 (gate vp, pin right) drives net1",
+   "devices": [
+    "m1",
+    "m2"
+   ],
+   "drawn_box": false
+  },
+  {
+   "name": "bias_tail_mirror",
+   "function": "NMOS bias mirror: m10 diode on ibias (left, pin above it), m9 tail current source (right) whose drain rises on the main axis (x 279.5) to the tail bus; shared Vss bus with one ground",
+   "devices": [
+    "m10",
+    "m9"
+   ],
+   "drawn_box": false
+  }
+ ],
+ "signal_flow": {
+  "inputs_side": "left and right, mirror-symmetric at the input-pair row y 437.5: Vn enters the m1 gate from the left (pin x 135.5) and Vp enters the m2 gate from the right (pin x 423.5); Vb2 enters from the far left at the cascode row (pin (41.5,314)); Ibias enters the bias mirror from above at its left end (pin (106.5,512))",
+  "outputs_side": "right: Vout pin at (472.5,265), tapped off the right branch column x 348 between the m6 drain and the m4 drain",
+  "direction": "bottom-to-top within each branch (input pair y 437.5 -> NMOS cascodes y 315 -> PMOS cascode mirror y 227.5 -> PMOS mirror y 112.5), output leaves to the right; vdd at top, vss at bottom",
+  "notes": "Single-ended telescopic cascode OTA drawn as two vertical four-high stacks on the branch columns x 210 (left) and x 348 (right): PMOS mirror m7/m8 on the Vdd rail, PMOS cascode mirror m5/m6, NMOS cascodes m3/m4, NMOS input pair m1/m2 (gates facing outward), plus the bias/tail mirror m10/m9 at the bottom, shifted left so that m9's drain lead lands on the main axis at the tail stem. The left branch carries the mirror input: net2 and net6 each rise from the left column to their gate lines via the shared vertical x 264.5. Vout leaves to the right between the m6 and m4 drains. The cascodes are not mirrored: both are drawn gate-left so one Vb2 wire from the left can feed both gates (crossing net6 with a hop)."
+ },
+ "topology_differences": [
+  "No connectivity differences: all 10 netlist devices m1..m10 are drawn, drawn names equal our netlist names, and every D/G/S/B terminal matches: m7/m8 bulks to vdd through the outer columns x 186/371; m5/m6 bulks strapped to their sources (net2/net4); m3/m4 bulks strapped to their sources (net13/net1); m1/m2 bulks to net10; m10/m9 bulks to vss. m7 (net2) and m5 (net6) are diode-connected through the vertical x 264.5; m10 through the strap y 532.5.",
+  "The m3 name is drawn as 'm3`' (a stray backtick at (244,299) after the text); read as m3.",
+  "Port names differ only in capitalisation (Vdd, Vss, Vb2, Vout, Vn, Vp, Ibias). Internal nets net1, net2, net4, net6, net10, net13 are unlabelled wires.",
+  "Only the DUT is drawn: no testbench sources or loads appear in the official drawing, and our generation input is the DUT subckt alone, so nothing is missing on either side."
+ ],
+ "confidence_notes": [
+  "Coordinates were measured from dark-pixel runs (RGBA composited on white, gray < 128) on the native 527x692 image, with connected components for text and pin circles, and checked on grid.py crops; wires and bars +/-1 px, arrows and text boxes +/-2 px.",
+  "Device centre per the guide: x = midpoint between the gate plate and the channel bar (both 2 px wide, 4 px apart centre to centre), y = middle of the channel bar (which coincides with the gate lead and the bulk tap row). bbox = tight glyph extent: gate plate, channel bar, S/D stubs out to their wire column and the source arrow; bulk wires and loops excluded.",
+  "The channel bar is the one the S/D stubs end on (slightly longer, e.g. m7 x 233-234, y 92..133); the gate plate is the slightly shorter bar that carries the gate lead (m7 x 237-238, y 93..132). Source from the arrow: PMOS arrows point into the channel on the upper stubs, NMOS arrows point out on the lower stubs. All devices are 4-terminal glyphs with an explicit bulk tap at mid-channel.",
+  "m3/m4 orientation was checked at high zoom: both have the gate plate left of the channel bar and the S/D stubs and bulk loop on the right, so they are a translated (not mirrored) pair and are excluded from symmetry; all other pairs are mirror images.",
+  "The vb2 wire crosses the net6 column x 210 at (210,280) with a hop arc (y 278-285); the dark pixels of the arc touch the column, but the hop marks a crossing without connection, consistent with the netlist (net6 and vb2 are distinct).",
+  "Columns use the guide's 1/4-device-width rule (device glyphs ~30 px wide): m9 (x 252.5) is 17 px right of the m7/m5 column (x 235.5) and is listed on its own; m4 (x 321.5) is 1 px from the m8/m6 column (x 320.5) and is merged with it.",
+  "Ibias side 'left': its pin is left of both ibias devices and of every core device, although the stub itself drops vertically into the m10 drain from above."
+ ],
+ "provenance": "round-5 review-2 annotation (single annotator, Claude Opus 5.5 subagent) of data/align_pairs/cdb_tb_single_ended_ota_testbench_cascode_ota/cascode_ota.png; device names from session-scratch/dev/cdb_tb_single_ended_ota_testbench_cascode_ota.json"
+}

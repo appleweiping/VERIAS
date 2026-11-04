@@ -346,7 +346,51 @@ def render_hierarchy(design, *, time_limit=1.0, max_pages=64, bulk_rule=None):
     return HierarchyBundle(design, pages)
 
 
-def verify_hierarchy_drawio(design, text):
+def _observed_page_interface(schematic, circuit, ordered_ports):
+    """Keep actual typed terminals; source order cannot add a missing terminal."""
+    from .netlist import Interface, PortDecl
+    fold = (lambda n: n) if circuit.dialect == "spectre" else str.lower
+    expected = {fold(p): p for p in ordered_ports}
+    observed = {}
+    for inst in schematic.insts.values():
+        net = inst.net or inst.label or ("0" if inst.role == "gnd" else None)
+        if net and (inst.role == "port" or (inst.role in ("gnd", "vdd", "vneg") and fold(net) in expected)):
+            observed.setdefault(fold(net), (net, (inst.attrs or {}).get("n2s_dir")))
+    keys = [fold(p) for p in ordered_ports if fold(p) in observed]
+    keys += sorted(set(observed) - set(keys))
+    circuit.ports = [observed[k][0] for k in keys]
+    circuit.interface = Interface(ports=[PortDecl(observed[k][0], i, observed[k][1], source="declared")
+                                        for i, k in enumerate(keys)],
+                                  dialect=circuit.dialect, source="declared")
+
+
+def undeclared_root(design, path):
+    """Only the parsed whole-deck body; explicit zero-port cells stay declared."""
+    return not path and getattr(design, "root_whole_deck", False)
+
+
+def extract_saved_hierarchy_pages(design, text):
+    """Actual saved geometry/attributes and physically observed page boundaries."""
+    from .extract import extract
+    root = ET.fromstring(text)
+    expected = {page_key(path): path for path in design.instances}
+    diagrams = root.findall("diagram")
+    if len(diagrams) != len(expected) or {d.get("id") for d in diagrams} != set(expected):
+        raise ValueError("actual hierarchy page set differs")
+    cfg = replace(profile("r3"), containers="off", place_mode="flat")
+    pages = {}
+    for diagram in diagrams:
+        path = expected[diagram.get("id")]
+        isolated = ET.Element("mxfile")
+        isolated.append(deepcopy(diagram))
+        sch = _read_page(ET.tostring(isolated, encoding="unicode"))
+        c, _ = extract(sch, cfg=cfg, ir="canon")
+        _observed_page_interface(sch, c, design.instances[path].ordered_ports)
+        pages[path] = (c, sch)
+    return pages
+
+
+def verify_hierarchy_drawio(design, text, *, fidelity_checker=None):
     """Verify saved pages and navigation against the explicit source instance tree.
 
     This composes local electrical contracts with child-page identity. Hidden
@@ -390,16 +434,41 @@ def verify_hierarchy_drawio(design, text):
             if inst is None or tuple(inst.sym.pins) != design.instances[child_path].ordered_ports:
                 issues.append(f"HierarchySymbolPortOrderMismatch:{key}:{name}")
         actual[expected[key]], _ = extract(sch, cfg=cfg, ir="canon")
+        if fidelity_checker is not None:
+            _observed_page_interface(sch, actual[expected[key]], node.ordered_ports)
+            boundary = list(actual[expected[key]].ports)
+            if undeclared_root(design, expected[key]):
+                source_nets = {n.lower() for n in view.circuit.nets()}
+                unknown = [n for n in boundary if n.lower() not in source_nets]
+                cert["source_interface"] = {"status": "not_declared", "expected": None}
+                cert["observed_boundary"] = {"ports": boundary, "unknown_source_nets": unknown,
+                                             "provenance": "actual_saved_typed_terminals_only"}
+                if unknown:
+                    issues.append(f"HierarchyUnknownBoundaryNet:{key}")
+            elif tuple(boundary) != node.ordered_ports:
+                issues.append(f"HierarchyPhysicalBoundaryMismatch:{key}")
+            else:
+                cert["source_interface"] = {"status": "passed", "expected": list(node.ordered_ports),
+                                             "actual": boundary}
+            fidelity = fidelity_checker(_page_circuit(view), actual[expected[key]])
+            cert["pin_fidelity"] = fidelity
+            cert["verified"] = bool(cert["verified"] and fidelity["status"] == "passed")
         rows[key] = cert
-    composed_ok, composition_issues = False, []
+    composed_ok, composition_issues, composed_fidelity = False, [], None
     if not issues and len(rows) == len(expected) and all(r["verified"] for r in rows.values()):
         # These leaves and their pin connectivity come from the saved geometry,
         # not from a fresh expansion of the original design definitions.
-        result = verify(design.flatten(), _compose_saved_pages(design, actual))
+        composed = _compose_saved_pages(design, actual)
+        result = verify(design.flatten(), composed)
         composed_ok = bool(result.verified)
+        if fidelity_checker is not None:
+            composed_fidelity = fidelity_checker(design.flatten(), composed)
+            composed_ok = composed_ok and composed_fidelity["status"] == "passed"
         composition_issues = [{"code": i.code, "detail": i.detail} for i in result.issues]
     visibility = [r.get("visible_full") for r in rows.values()]
-    return {"verified": not issues and len(rows) == len(expected) and composed_ok and all(
+    return {"verification_profile": "named_ordered_pins_full_attributes" if fidelity_checker else "legacy_graph_equivalence_only",
+            "pin_fidelity": composed_fidelity,
+            "verified": not issues and len(rows) == len(expected) and composed_ok and all(
                 r["verified"] for r in rows.values()),
             "composed_output_verified": composed_ok, "composition_issues": composition_issues,
             "visible_full": all(v is not False for v in visibility) if any(v is not None for v in visibility) else None,

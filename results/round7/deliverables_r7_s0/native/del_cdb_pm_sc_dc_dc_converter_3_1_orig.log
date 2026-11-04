@@ -1,0 +1,46 @@
+Netgen 1.5.272 compiled on Tue Mar  5 23:16:53 UTC 2024
+Warning: netgen command 'format' use fully-qualified name '::netgen::format'
+Warning: netgen command 'global' use fully-qualified name '::netgen::global'
+Generating JSON file result
+Reading netlist file /tmp/r4lvs_iu5t4682/orig.spice
+Call to undefined subcircuit pmos
+Creating placeholder cell definition.
+Call to undefined subcircuit nmos
+Creating placeholder cell definition.
+Reading netlist file /tmp/r4lvs_iu5t4682/xschem.spice
+Call to undefined subcircuit pmos
+Creating placeholder cell definition.
+Call to undefined subcircuit nmos
+Creating placeholder cell definition.
+
+Reading setup file /tmp/n2s_netgen_setup/generic_bound.tcl
+
+No property area found for device c
+No property area found for device c
+Comparison output logged to file /tmp/claude-0/r7/gate_g5/del/native/del_cdb_pm_sc_dc_dc_converter_3_1_orig.txt
+Logging to file "/tmp/claude-0/r7/gate_g5/del/native/del_cdb_pm_sc_dc_dc_converter_3_1_orig.txt" enabled
+Circuit pmos contains no devices.
+Circuit nmos contains no devices.
+
+Contents of circuit 1:  Circuit: 'sc_dc_dc_converter'
+Circuit sc_dc_dc_converter contains 9 device instances.
+  Class: pmos                  instances:   5
+  Class: c                     instances:   2
+  Class: nmos                  instances:   2
+Circuit contains 12 nets.
+Contents of circuit 2:  Circuit: 'extracted'
+Circuit extracted contains 9 device instances.
+  Class: pmos                  instances:   5
+  Class: c                     instances:   2
+  Class: nmos                  instances:   2
+Circuit contains 12 nets.
+
+Circuit 1 contains 9 devices, Circuit 2 contains 9 devices.
+Circuit 1 contains 12 nets,    Circuit 2 contains 12 nets.
+
+
+Final result: 
+Circuits match uniquely.
+.
+Logging to file "/tmp/claude-0/r7/gate_g5/del/native/del_cdb_pm_sc_dc_dc_converter_3_1_orig.txt" disabled
+LVS Done.

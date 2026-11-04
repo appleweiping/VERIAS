@@ -1,0 +1,186 @@
+
+Cell nmos (0) disconnected node: drain
+Cell nmos (0) disconnected node: gate
+Cell nmos (0) disconnected node: source
+Cell nmos (0) disconnected node: bulk
+Warning: Equate pins:  cell nmos is a placeholder, treated as a black box.
+
+Subcircuit pins:
+Circuit 1: nmos                            |Circuit 2: nmos                            
+-------------------------------------------|-------------------------------------------
+(no matching pin)                          |1                                          
+(no matching pin)                          |2                                          
+(no matching pin)                          |3                                          
+(no matching pin)                          |4                                          
+drain                                      |(no matching pin)                          
+gate                                       |(no matching pin)                          
+source                                     |(no matching pin)                          
+bulk                                       |(no matching pin)                          
+---------------------------------------------------------------------------------------
+Cell pin lists are equivalent.
+Device classes nmos and nmos are equivalent.
+
+Circuit 1 cell capbank_gp_lowC_noLSB_9u_2BITS is a black box; will not flatten Circuit 2
+Warning: Equate pins:  cell capbank_gp_lowC_noLSB_9u_2BITS is a placeholder, treated as a black box.
+
+Subcircuit pins:
+Circuit 1: capbank_gp_lowC_noLSB_9u_2BITS  |Circuit 2: capbank_gp_lowC_noLSB_9u_2BITS  
+-------------------------------------------|-------------------------------------------
+(no matching pin)                          |b<3>                                       
+(no matching pin)                          |b<2>                                       
+(no matching pin)                          |b<1>                                       
+(no matching pin)                          |b<0>                                       
+(no matching pin)                          |left                                       
+(no matching pin)                          |right                                      
+(no matching pin)                          |vdd                                        
+(no matching pin)                          |vss                                        
+1                                          |(no matching pin)                          
+2                                          |(no matching pin)                          
+3                                          |(no matching pin)                          
+4                                          |(no matching pin)                          
+5                                          |(no matching pin)                          
+6                                          |(no matching pin)                          
+7                                          |(no matching pin)                          
+8                                          |(no matching pin)                          
+---------------------------------------------------------------------------------------
+Cell pin lists for capbank_gp_lowC_noLSB_9u_2BITS and capbank_gp_lowC_noLSB_9u_2BITS altered to match.
+Device classes capbank_gp_lowC_noLSB_9u_2BITS and capbank_gp_lowC_noLSB_9u_2BITS are equivalent.
+
+Cell extracted (0) disconnected node: vdd_vco0p5
+Subcircuit summary:
+Circuit 1: extracted                       |Circuit 2: extracted                       
+-------------------------------------------|-------------------------------------------
+vss (11)                                   |(no matching element)                      
+nmos (8->6)                                |nmos (8->6)                                
+capbank_gp_lowC_noLSB_9u_2BITS (1)         |capbank_gp_lowC_noLSB_9u_2BITS (1)         
+(no matching element)                      |mimcap (2)                                 
+(no matching element)                      |resistor (6)                               
+(no matching element)                      |ind (1)                                    
+(no matching element)                      |moscap_rf_nw (2)                           
+Number of devices: 18                      |Number of devices: 18                      
+Number of nets: 47 **Mismatch**            |Number of nets: 48 **Mismatch**            
+---------------------------------------------------------------------------------------
+NET mismatches: Class fragments follow (with fanout counts):
+Circuit 1: extracted                       |Circuit 2: extracted                       
+
+---------------------------------------------------------------------------------------
+Net: vss                                   |Net: vss                                   
+  nmos/(drain|source) = 4                  |  mimcap/3 = 2                             
+  nmos/bulk = 4                            |  resistor/3 = 6                           
+  capbank_gp_lowC_noLSB_9u_2BITS/8 = 1     |  ind/3 = 1                                
+  vss/top = 4                              |  capbank_gp_lowC_noLSB_9u_2BITS/vss = 1   
+                                           |  moscap_rf_nw/3 = 2                       
+                                           |  nmos/3 = 4                               
+                                           |  nmos/4 = 4                               
+                                           |  resistor/1 = 4                           
+                                           |                                           
+Net: dig_vco<3>                            |Net: dig_vco_3_                            
+  capbank_gp_lowC_noLSB_9u_2BITS/1 = 1     |  capbank_gp_lowC_noLSB_9u_2BITS/b<3> = 1  
+                                           |                                           
+Net: dig_vco<2>                            |Net: dig_vco_2_                            
+  capbank_gp_lowC_noLSB_9u_2BITS/2 = 1     |  capbank_gp_lowC_noLSB_9u_2BITS/b<2> = 1  
+                                           |                                           
+Net: dig_vco<1>                            |Net: dig_vco_1_                            
+  capbank_gp_lowC_noLSB_9u_2BITS/3 = 1     |  capbank_gp_lowC_noLSB_9u_2BITS/b<1> = 1  
+                                           |                                           
+Net: dig_vco<0>                            |Net: dig_vco_0_                            
+  capbank_gp_lowC_noLSB_9u_2BITS/4 = 1     |  capbank_gp_lowC_noLSB_9u_2BITS/b<0> = 1  
+                                           |                                           
+Net: dummy_40                              |Net: dummy_48                              
+  capbank_gp_lowC_noLSB_9u_2BITS/proxyb<3> |  capbank_gp_lowC_noLSB_9u_2BITS/proxy8 =  
+                                           |                                           
+Net: dummy_41                              |Net: dummy_41                              
+  capbank_gp_lowC_noLSB_9u_2BITS/proxyb<2> |  capbank_gp_lowC_noLSB_9u_2BITS/proxy1 =  
+                                           |                                           
+Net: dummy_42                              |Net: dummy_42                              
+  capbank_gp_lowC_noLSB_9u_2BITS/proxyb<1> |  capbank_gp_lowC_noLSB_9u_2BITS/proxy2 =  
+                                           |                                           
+Net: dummy_43                              |Net: dummy_43                              
+  capbank_gp_lowC_noLSB_9u_2BITS/proxyb<0> |  capbank_gp_lowC_noLSB_9u_2BITS/proxy3 =  
+                                           |                                           
+Net: dummy_44                              |Net: dummy_44                              
+  capbank_gp_lowC_noLSB_9u_2BITS/proxyleft |  capbank_gp_lowC_noLSB_9u_2BITS/proxy4 =  
+                                           |                                           
+Net: dummy_45                              |Net: dummy_45                              
+  capbank_gp_lowC_noLSB_9u_2BITS/proxyrigh |  capbank_gp_lowC_noLSB_9u_2BITS/proxy5 =  
+                                           |                                           
+Net: dummy_46                              |Net: dummy_46                              
+  capbank_gp_lowC_noLSB_9u_2BITS/proxyvdd  |  capbank_gp_lowC_noLSB_9u_2BITS/proxy6 =  
+                                           |                                           
+Net: dummy_47                              |Net: dummy_47                              
+  capbank_gp_lowC_noLSB_9u_2BITS/proxyvss  |  capbank_gp_lowC_noLSB_9u_2BITS/proxy7 =  
+                                           |                                           
+(no matching net)                          |Net: vdd_vco0p5                            
+                                           |  ind/4 = 1                                
+---------------------------------------------------------------------------------------
+
+---------------------------------------------------------------------------------------
+Net: vddsw                                 |Net: vddsw                                 
+  capbank_gp_lowC_noLSB_9u_2BITS/7 = 1     |  resistor/2 = 2                           
+  vss/bottom = 2                           |  capbank_gp_lowC_noLSB_9u_2BITS/vdd = 1   
+---------------------------------------------------------------------------------------
+
+---------------------------------------------------------------------------------------
+Net: vtune                                 |Net: vtune                                 
+  vss/bottom = 2                           |  moscap_rf_nw/2 = 2                       
+---------------------------------------------------------------------------------------
+
+---------------------------------------------------------------------------------------
+Net: outm                                  |Net: outm                                  
+  vss/top = 1                              |  ind/2 = 1                                
+  nmos/gate = 1                            |  capbank_gp_lowC_noLSB_9u_2BITS/left = 1  
+  nmos/(drain|source) = 3                  |  moscap_rf_nw/1 = 1                       
+  capbank_gp_lowC_noLSB_9u_2BITS/5 = 1     |  nmos/1 = 3                               
+  vss/bottom = 1                           |  nmos/2 = 1                               
+                                           |                                           
+Net: outp                                  |Net: outp                                  
+  vss/top = 2                              |  ind/1 = 1                                
+  nmos/(drain|source) = 3                  |  capbank_gp_lowC_noLSB_9u_2BITS/right = 1 
+  nmos/gate = 1                            |  moscap_rf_nw/1 = 1                       
+  capbank_gp_lowC_noLSB_9u_2BITS/6 = 1     |  nmos/1 = 3                               
+                                           |  nmos/2 = 1                               
+---------------------------------------------------------------------------------------
+DEVICE mismatches: Class fragments follow (with node fanout counts):
+Circuit 1: extracted                       |Circuit 2: extracted                       
+
+---------------------------------------------------------------------------------------
+Instance: vss:xi11/xl0                     |Instance: ind:.xi11.xl0                    
+  top = 7                                  |  1 = 7                                    
+  bottom = 7                               |  2 = 7                                    
+                                           |  3 = 24                                   
+                                           |  4 = 1                                    
+---------------------------------------------------------------------------------------
+
+---------------------------------------------------------------------------------------
+Instance: capbank_gp_lowC_noLSB_9u_2BITS:i |Instance: capbank_gp_lowC_noLSB_9u_2BITS:. 
+  1 = 1                                    |  proxy1 = 1                               
+  2 = 1                                    |  proxy2 = 1                               
+  3 = 1                                    |  proxy3 = 1                               
+  4 = 1                                    |  proxy4 = 1                               
+  5 = 7                                    |  proxy5 = 1                               
+  6 = 7                                    |  proxy6 = 1                               
+  7 = 3                                    |  proxy7 = 1                               
+  8 = 13                                   |  proxy8 = 1                               
+  proxyb<3> = 1                            |  b<3> = 1                                 
+  proxyb<2> = 1                            |  b<2> = 1                                 
+  proxyb<1> = 1                            |  b<1> = 1                                 
+  proxyb<0> = 1                            |  b<0> = 1                                 
+  proxyleft = 1                            |  left = 7                                 
+  proxyright = 1                           |  right = 7                                
+  proxyvdd = 1                             |  vdd = 3                                  
+  proxyvss = 1                             |  vss = 24                                 
+---------------------------------------------------------------------------------------
+Netlists do not match.
+
+Subcircuit pins:
+Circuit 1: extracted                       |Circuit 2: extracted                       
+-------------------------------------------|-------------------------------------------
+vss                                        |vdd_vco0p5 **Mismatch**                    
+dig_vco<3>                                 |dig_vco_3_ **Mismatch**                    
+dig_vco<2>                                 |dig_vco_2_ **Mismatch**                    
+dig_vco<1>                                 |dig_vco_1_ **Mismatch**                    
+dig_vco<0>                                 |dig_vco_0_ **Mismatch**                    
+Cell pin lists are equivalent.
+Device classes extracted and extracted are equivalent.
+
+Final result: Netlists do not match.

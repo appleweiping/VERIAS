@@ -1,0 +1,163 @@
+........................................................................ [  4%]
+..F.......F............................................................. [  9%]
+.............................................................FF......... [ 13%]
+........................................................................ [ 18%]
+........................................................................ [ 22%]
+........................................................................ [ 27%]
+.............................................F.......................... [ 31%]
+........................................................................ [ 36%]
+........................................................................ [ 40%]
+........................................................................ [ 45%]
+........................................................................ [ 49%]
+........................................................................ [ 54%]
+...s.................................................................... [ 58%]
+........................................................................ [ 63%]
+........................................................................ [ 67%]
+........................................................................ [ 72%]
+......s..s.......................s...................................... [ 76%]
+s....................................................................... [ 81%]
+........................................................................ [ 85%]
+.s...........................ss......................................sss [ 90%]
+s.........ss.............ss...F.....................sssss............... [ 94%]
+..............................s..ss........ss.ss............ss.......... [ 99%]
+............                                                             [100%]
+=================================== FAILURES ===================================
+___________ test_actual_native_and_numeric_mixed_alias_drawing[flat] ___________
+
+mixed_case = (Circuit(name='source_alias_divider', devices=[Device(name='R1', kind='res', pins={'p': 'vin', 'n': 'vout'}, model=Non...alse)}, hports={'hp1': HPort(id='hp1', container='blk_blk0', net='vin', x=70, y=110)}, header={}), 'rail1', (120, 310))
+tmp_path = PosixPath('/workspace/n2s-cloud/continuation/final-regression-04/pytest-tmp/test_actual_native_and_numeric0')
+
+    @pytest.mark.skipif(not (XSCHEM and NGSPICE), reason="actual xschem/ngspice are required")
+    def test_actual_native_and_numeric_mixed_alias_drawing(mixed_case, tmp_path):
+        from scripts import verify_align_ngspice as H
+        source, drawing, _, _ = mixed_case
+        path = tmp_path / "gnd_alias.drawio"
+        path.write_text(to_drawio(drawing))
+        bench = H.Testbench(
+            label="Explicit parser-established gnd/0 RC alias fixture",
+            body="Vdrive vin 0 DC 1.8 AC 1 PULSE(1.8 0 10n 1n 1n 30n 60n)\nXdut vin vout {dut}",
+            models="* Explicit RC-only fixture; no semiconductor models required",
+            analyses=("op", "ac", "tran"), scope="diagnostic_generic")
+        report = H.verify_saved_drawing(source, path, source_deck=DECK, top="alias_divider",
+                                        out_dir=tmp_path / "native", testbench=bench)
+        for field in ("drawing", "native", "legacy_graph", "structure", "pin_fidelity", "name_bound"):
+>           assert report[field]["status"] == "passed", (field, report[field])
+E           AssertionError: ('legacy_graph', {'status': 'failed', 'exact_attr': None, 'issues': [{'code': 'NoCorrespondence', 'severity': 'error',... [], drawn at ['r2.t']"}], 'policy': 'existing graph electrical equivalence, including permitted terminal symmetries'})
+E           assert 'failed' == 'passed'
+E             
+E             - passed
+E             + failed
+
+tests/round5/test_extraction_alias_context.py:302: AssertionError
+_________ test_actual_native_and_numeric_mixed_alias_drawing[declared] _________
+
+mixed_case = (Circuit(name='source_alias_divider', devices=[Device(name='R1', kind='res', pins={'p': 'vin', 'n': 'vout'}, model=Non...alse)}, hports={'hp1': HPort(id='hp1', container='blk_blk0', net='vin', x=70, y=110)}, header={}), 'rail1', (120, 310))
+tmp_path = PosixPath('/workspace/n2s-cloud/continuation/final-regression-04/pytest-tmp/test_actual_native_and_numeric1')
+
+    @pytest.mark.skipif(not (XSCHEM and NGSPICE), reason="actual xschem/ngspice are required")
+    def test_actual_native_and_numeric_mixed_alias_drawing(mixed_case, tmp_path):
+        from scripts import verify_align_ngspice as H
+        source, drawing, _, _ = mixed_case
+        path = tmp_path / "gnd_alias.drawio"
+        path.write_text(to_drawio(drawing))
+        bench = H.Testbench(
+            label="Explicit parser-established gnd/0 RC alias fixture",
+            body="Vdrive vin 0 DC 1.8 AC 1 PULSE(1.8 0 10n 1n 1n 30n 60n)\nXdut vin vout {dut}",
+            models="* Explicit RC-only fixture; no semiconductor models required",
+            analyses=("op", "ac", "tran"), scope="diagnostic_generic")
+        report = H.verify_saved_drawing(source, path, source_deck=DECK, top="alias_divider",
+                                        out_dir=tmp_path / "native", testbench=bench)
+        for field in ("drawing", "native", "legacy_graph", "structure", "pin_fidelity", "name_bound"):
+>           assert report[field]["status"] == "passed", (field, report[field])
+E           AssertionError: ('legacy_graph', {'status': 'failed', 'exact_attr': None, 'issues': [{'code': 'NoCorrespondence', 'severity': 'error',... [], drawn at ['c1.t']"}], 'policy': 'existing graph electrical equivalence, including permitted terminal symmetries'})
+E           assert 'failed' == 'passed'
+E             
+E             - passed
+E             + failed
+
+tests/round5/test_extraction_alias_context.py:302: AssertionError
+_ test_required_profile_uses_declared_ports_or_checked_actual_boundary[passed-not_applicable-True] _
+
+ports = 'passed', boundary = 'not_applicable', accepted = True
+
+    @pytest.mark.parametrize("ports,boundary,accepted", (
+        ("passed", "not_applicable", True),
+        ("not_declared", "passed", True),
+        ("not_declared", "not_checked", False),
+        ("not_declared", "failed", False),
+        ("not_declared", "unknown", False),
+        ("failed", "passed", False),
+        ("unknown", "passed", False),
+    ))
+    def test_required_profile_uses_declared_ports_or_checked_actual_boundary(ports, boundary, accepted):
+        report = {key: {"status": "passed"} for key in ("native", "structure", "name_bound", "pin_fidelity")}
+        report.update(ports={"status": ports}, inferred_native_boundary={"status": boundary})
+>       assert H.required_structural_checks_passed(report) is accepted
+E       AssertionError: assert False is True
+E        +  where False = <function required_structural_checks_passed at 0x7f2fda0d6f20>({'native': {'status': 'passed'}, 'structure': {'status': 'passed'}, 'name_bound': {'status': 'passed'}, 'pin_fidelity': {'status': 'passed'}, ...})
+E        +    where <function required_structural_checks_passed at 0x7f2fda0d6f20> = H.required_structural_checks_passed
+
+tests/round5/test_native_review_harness.py:427: AssertionError
+_ test_required_profile_uses_declared_ports_or_checked_actual_boundary[not_declared-passed-True] _
+
+ports = 'not_declared', boundary = 'passed', accepted = True
+
+    @pytest.mark.parametrize("ports,boundary,accepted", (
+        ("passed", "not_applicable", True),
+        ("not_declared", "passed", True),
+        ("not_declared", "not_checked", False),
+        ("not_declared", "failed", False),
+        ("not_declared", "unknown", False),
+        ("failed", "passed", False),
+        ("unknown", "passed", False),
+    ))
+    def test_required_profile_uses_declared_ports_or_checked_actual_boundary(ports, boundary, accepted):
+        report = {key: {"status": "passed"} for key in ("native", "structure", "name_bound", "pin_fidelity")}
+        report.update(ports={"status": ports}, inferred_native_boundary={"status": boundary})
+>       assert H.required_structural_checks_passed(report) is accepted
+E       AssertionError: assert False is True
+E        +  where False = <function required_structural_checks_passed at 0x7f2fda0d6f20>({'native': {'status': 'passed'}, 'structure': {'status': 'passed'}, 'name_bound': {'status': 'passed'}, 'pin_fidelity': {'status': 'passed'}, ...})
+E        +    where <function required_structural_checks_passed at 0x7f2fda0d6f20> = H.required_structural_checks_passed
+
+tests/round5/test_native_review_harness.py:427: AssertionError
+__________ test_reported_pass_requires_actual_bundle_and_native_bytes __________
+
+tmp_path = PosixPath('/workspace/n2s-cloud/continuation/final-regression-04/pytest-tmp/test_reported_pass_requires_ac0')
+
+    def test_reported_pass_requires_actual_bundle_and_native_bytes(tmp_path):
+        drawing, netlist = tmp_path / "drawio", tmp_path / "actual.sp"
+        drawing.write_text("drawing")
+        netlist.write_text("actual")
+        bundle = tmp_path / "bundle"
+        bundle.mkdir()
+        schematic = bundle / "actual.sch"
+        schematic.write_text("native saved file")
+        report = {k: {"status": "passed"} for k in ("native", "structure", "name_bound", "pin_fidelity", "ports")}
+        report["native"].update(bundle=str(bundle), netlist=str(netlist))
+        path = tmp_path / "report.json"
+        path.write_text(json.dumps(report))
+        record = {"saved_structure": {"status": "passed"}, "artifacts": {"drawio": str(drawing), "native_report": str(path)}}
+        observed = audit.artifact_inventory(record)
+>       assert observed["reported_verified"]
+E       assert False
+
+tests/round7/test_align_numerical_eligibility.py:74: AssertionError
+________________ test_I7_GUARD_every_test_has_exactly_one_tier _________________
+
+    def test_I7_GUARD_every_test_has_exactly_one_tier():
+        found = {f: fn for fn in FILES for f in _functions(fn)}
+        untiered = sorted(set(found) - set(TIERS))
+        stale = sorted(set(TIERS) - set(found))
+>       assert not untiered and not stale, f"untiered: {untiered}; tier entries without a test: {stale}"
+E       AssertionError: untiered: ['test_I7_current_prompt_keeps_model_size_and_control_source']; tier entries without a test: []
+E       assert (not ['test_I7_current_prompt_keeps_model_size_and_control_source'])
+
+tests/round3/test_I7_tiers.py:95: AssertionError
+=========================== short test summary info ============================
+FAILED tests/round5/test_extraction_alias_context.py::test_actual_native_and_numeric_mixed_alias_drawing[flat]
+FAILED tests/round5/test_extraction_alias_context.py::test_actual_native_and_numeric_mixed_alias_drawing[declared]
+FAILED tests/round5/test_native_review_harness.py::test_required_profile_uses_declared_ports_or_checked_actual_boundary[passed-not_applicable-True]
+FAILED tests/round5/test_native_review_harness.py::test_required_profile_uses_declared_ports_or_checked_actual_boundary[not_declared-passed-True]
+FAILED tests/round7/test_align_numerical_eligibility.py::test_reported_pass_requires_actual_bundle_and_native_bytes
+FAILED tests/round3/test_I7_tiers.py::test_I7_GUARD_every_test_has_exactly_one_tier
+6 failed, 1560 passed, 30 skipped in 315.37s (0:05:15)

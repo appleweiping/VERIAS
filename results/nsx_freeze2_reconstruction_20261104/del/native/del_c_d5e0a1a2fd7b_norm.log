@@ -1,0 +1,58 @@
+Netgen 1.5.272 compiled on Tue Mar  5 23:16:53 UTC 2024
+Warning: netgen command 'format' use fully-qualified name '::netgen::format'
+Warning: netgen command 'global' use fully-qualified name '::netgen::global'
+Generating JSON file result
+Reading netlist file /tmp/r4lvs_k9j6neyt/norm.spice
+Reading netlist file /tmp/r4lvs_k9j6neyt/xschem.spice
+
+Reading setup file /tmp/n2s_netgen_setup/generic_bound.tcl
+
+No property area found for device c
+No property area found for device c
+No property as found for device sg13_lv_pmos
+No property ad found for device sg13_lv_pmos
+No property ps found for device sg13_lv_pmos
+No property pd found for device sg13_lv_pmos
+No property as found for device sg13_lv_pmos
+No property ad found for device sg13_lv_pmos
+No property ps found for device sg13_lv_pmos
+No property pd found for device sg13_lv_pmos
+No property as found for device sg13_lv_nmos
+No property ad found for device sg13_lv_nmos
+No property ps found for device sg13_lv_nmos
+No property pd found for device sg13_lv_nmos
+No property as found for device sg13_lv_nmos
+No property ad found for device sg13_lv_nmos
+No property ps found for device sg13_lv_nmos
+No property pd found for device sg13_lv_nmos
+Comparison output logged to file /workspace/n2s-cloud/continuation/nsx-freeze2-recovery-01/del/native/del_c_d5e0a1a2fd7b_norm.txt
+Logging to file "/workspace/n2s-cloud/continuation/nsx-freeze2-recovery-01/del/native/del_c_d5e0a1a2fd7b_norm.txt" enabled
+
+Contents of circuit 1:  Circuit: 'extracted'
+Circuit extracted contains 57 device instances.
+  Class: c                     instances:   3
+  Class: sg13_lv_pmos          instances:  20
+  Class: vsrc                  instances:   6
+  Class: sg13_lv_nmos          instances:  28
+Circuit contains 40 nets.
+Contents of circuit 2:  Circuit: 'extracted'
+Circuit extracted contains 57 device instances.
+  Class: c                     instances:   3
+  Class: sg13_lv_pmos          instances:  20
+  Class: vsrc                  instances:   6
+  Class: sg13_lv_nmos          instances:  28
+Circuit contains 40 nets.
+
+Circuit 1 contains 57 devices, Circuit 2 contains 57 devices.
+Circuit 1 contains 40 nets,    Circuit 2 contains 40 nets.
+
+
+Final result: 
+Circuits match uniquely.
+Property errors were found.
+
+The following cells had property errors:
+ extracted
+
+Logging to file "/workspace/n2s-cloud/continuation/nsx-freeze2-recovery-01/del/native/del_c_d5e0a1a2fd7b_norm.txt" disabled
+LVS Done.

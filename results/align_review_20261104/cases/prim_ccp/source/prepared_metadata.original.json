@@ -1,0 +1,197 @@
+{
+  "schema": 1,
+  "id": "prim_ccp",
+  "source_file": "basic_template_b143b125.sp",
+  "top": "CCP_NMOS",
+  "scope": "official_template_cell",
+  "reference_image": "official.png",
+  "reference_page": 1,
+  "auxiliary_images": [],
+  "official_match_status": "template_scope_review_required",
+  "official_match_notes": [
+    "Official primitive-table crop and pinned template source; unlabelled polarity/body/size details are not a complete image pin proof. Symbolic geometry stays symbolic."
+  ],
+  "source_adapter": "official_template_cell",
+  "source_path": "/workspace/Netlist2Schematic/data/align_pairs/prim_ccp/basic_template_b143b125.sp",
+  "source_sha256": "58374a9e94abaf70176c637667cdb5181f408e14b750267d3747742f6895883a",
+  "source_relative_path": "prim_ccp/basic_template_b143b125.sp",
+  "normalized_path": "/workspace/n2s-cloud/continuation/source-ground-context/prepared-55-v2/prim_ccp.sp",
+  "trace_path": "/workspace/n2s-cloud/continuation/source-ground-context/prepared-55-v2/prim_ccp.trace.json",
+  "registry": "align_bare_mos_4pin_v1",
+  "input_status": "parsed",
+  "blocked_reason": null,
+  "simulation_ready": false,
+  "simulation_limitation": "Structural preparation only; no model/testbench/numerical validation performed.",
+  "parameter_authority": "source_symbolic_or_literal",
+  "images": [
+    {
+      "file": "official.png",
+      "source": "docs/sphinx_docs/source/images/primitives.png",
+      "commit": "8d3cc2e9aa5511315203eb5cbfd00d2c88fdbd18",
+      "blob": "c09aae21db0a46ff7571ef2c5c57a5fb082a80df",
+      "sha256": "ae1841ec921083b678c52b06c5c3f6280a24f06f84c33881c14fe5a81074e536",
+      "crop": [
+        288,
+        531,
+        488,
+        646
+      ],
+      "crop_sha256": "d251384691adfd1f06b0d4dccdf18e26abdc12a24b775538c2e8da7547a8a869"
+    }
+  ],
+  "path_portability": "source_relative_path is relative to the pair dataset; normalized_path/trace_path/source_path are runtime-local generated locations. Rerun prepare_align_review on each checkout/host.",
+  "primitive_canonicalization": "Existing strict parser canonicalizes bare Spectre nmos/pmos keyword masters into device kind; Device.model may therefore be None. Literal masters remain in normalized source and trace.original_fields. Custom named models are never substituted by this adapter and must remain explicit or block parsing.",
+  "source_parse_policy": {
+    "policy_version": "original_source_ground_v1",
+    "source_sha256": "58374a9e94abaf70176c637667cdb5181f408e14b750267d3747742f6895883a",
+    "authority": "original_source_language_or_declarations_not_parenthesized_instances",
+    "original_language": "spice_or_derived_spice",
+    "parser_kwargs": {
+      "dialect": "spice",
+      "ground_aliases": true
+    }
+  },
+  "source_parse_policy_sha256": "9330f2b1ecc7ba5f8df463ccae8dd6f147cff312d6ca9baf426e576c2fd0d8ba",
+  "official_sources": [
+    {
+      "file": "basic_template_b143b125.sp",
+      "source": "align/config/basic_template.sp",
+      "commit": "b143b125feaf28bec8b5c5b7e44613190744d10c",
+      "blob": "1a9a25c6bb702dafb067f94e383ab8755195ef24",
+      "sha256": "58374a9e94abaf70176c637667cdb5181f408e14b750267d3747742f6895883a",
+      "local_path": "/workspace/Netlist2Schematic/data/align_pairs/prim_ccp/basic_template_b143b125.sp",
+      "category": "netlists",
+      "local_sha256": "58374a9e94abaf70176c637667cdb5181f408e14b750267d3747742f6895883a",
+      "source_repo": "https://github.com/ALIGN-analoglayout/ALIGN-public"
+    },
+    {
+      "file": "official.png",
+      "source": "docs/sphinx_docs/source/images/primitives.png",
+      "commit": "8d3cc2e9aa5511315203eb5cbfd00d2c88fdbd18",
+      "blob": "c09aae21db0a46ff7571ef2c5c57a5fb082a80df",
+      "sha256": "ae1841ec921083b678c52b06c5c3f6280a24f06f84c33881c14fe5a81074e536",
+      "crop": [
+        288,
+        531,
+        488,
+        646
+      ],
+      "crop_sha256": "d251384691adfd1f06b0d4dccdf18e26abdc12a24b775538c2e8da7547a8a869",
+      "local_path": "/workspace/Netlist2Schematic/data/align_pairs/prim_ccp/official.png",
+      "category": "images",
+      "local_sha256": "d251384691adfd1f06b0d4dccdf18e26abdc12a24b775538c2e8da7547a8a869",
+      "source_repo": "https://github.com/ALIGN-analoglayout/ALIGN-public"
+    }
+  ],
+  "requires_registry": false,
+  "source_dialect": "spectre_or_mixed",
+  "selected_definitions": [
+    "CCP_NMOS"
+  ],
+  "excluded_statement_count": 245,
+  "n_devices": 2,
+  "kinds": {
+    "nmos": 2
+  },
+  "ports": [
+    "DA",
+    "DB",
+    "SA",
+    "SB"
+  ],
+  "name_map": {
+    "adapter_devices": [
+      {
+        "scope": "CCP_NMOS",
+        "source_name": "M0",
+        "normalized_name": "M0"
+      },
+      {
+        "scope": "CCP_NMOS",
+        "source_name": "M1",
+        "normalized_name": "M1"
+      }
+    ],
+    "flattened_devices": [
+      {
+        "source_instance_path": [
+          "M0"
+        ],
+        "normalized_name": "M0",
+        "parsed_pins": {
+          "d": "DA",
+          "g": "DB",
+          "s": "SA",
+          "b": "SA"
+        }
+      },
+      {
+        "source_instance_path": [
+          "M1"
+        ],
+        "normalized_name": "M1",
+        "parsed_pins": {
+          "d": "DB",
+          "g": "DA",
+          "s": "SB",
+          "b": "SB"
+        }
+      }
+    ],
+    "source_nets": [
+      {
+        "scope": "CCP_NMOS",
+        "source_name": "DA",
+        "normalized_source_name": "DA"
+      },
+      {
+        "scope": "CCP_NMOS",
+        "source_name": "DB",
+        "normalized_source_name": "DB"
+      },
+      {
+        "scope": "CCP_NMOS",
+        "source_name": "SA",
+        "normalized_source_name": "SA"
+      },
+      {
+        "scope": "CCP_NMOS",
+        "source_name": "SA",
+        "normalized_source_name": "SA"
+      },
+      {
+        "scope": "CCP_NMOS",
+        "source_name": "DB",
+        "normalized_source_name": "DB"
+      },
+      {
+        "scope": "CCP_NMOS",
+        "source_name": "DA",
+        "normalized_source_name": "DA"
+      },
+      {
+        "scope": "CCP_NMOS",
+        "source_name": "SB",
+        "normalized_source_name": "SB"
+      },
+      {
+        "scope": "CCP_NMOS",
+        "source_name": "SB",
+        "normalized_source_name": "SB"
+      }
+    ],
+    "normalized_nets": [
+      "DA",
+      "DB",
+      "SA",
+      "SB"
+    ],
+    "note": "Adapter preserves source spelling in normalized text. Flattened instance paths, parsed pin nets and net-origin classification record parser canonicalization separately.",
+    "net_origin": {
+      "DA": "user",
+      "DB": "user",
+      "SA": "user",
+      "SB": "user"
+    }
+  }
+}

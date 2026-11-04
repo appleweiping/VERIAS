@@ -1,0 +1,106 @@
+{
+  "actual_model": "gpt-6.1-sol",
+  "status": "source_and_tests_frozen_for_full_integration_regression",
+  "base_references": [
+    "09d4ca21e6f19c2f122e9ee874fced20f59b2e36",
+    "6500929526dac6924d11de2425cdc0eb2f6342cd"
+  ],
+  "skills_read": [
+    "/workspace/refs/ARIS/skills/skills-codex/research-implement-feature/SKILL.md",
+    "/workspace/refs/ARIS/skills/skills-codex/research-review/SKILL.md",
+    "/workspace/refs/ARIS/skills/shared-references/reviewer-independence.md"
+  ],
+  "scope": "Only one bound-name completeness guard in src/n2s/binding.py, plus tests/round3/test_I2_contract_r3.py and tests/round7/test_round7_generality.py. No ground, parser, realization, quotient, or selection changes in this task.",
+  "source_fix": {
+    "site": "binding.verify_file completeness bound_names population",
+    "defect": "On an unsound net with multiple conflicting visible canonical names, the sorted-first name could still count as correctly bound if its local device-pin incidence happened to match. OTA input-label swap showed3/4 bound instead of2/4.",
+    "change": "Nets with len(n.names)!=1 cannot establish a unique bound name.",
+    "gate_impact": "Soundness, verified status and candidate selection gates are unchanged; ambiguous visible names already cause AliasConflict and reject the drawing. Only completeness bound-name counters for already unsound drawings change.",
+    "before_sha256": "028aab735653d7b4b17f1c494af8a38810820e2bf11ff8af1fedeace1f461b08",
+    "after_sha256": "0fbc77744a02d1d20fba6dc1fa82e8165db630744db50a4b0c3565a81d986f26",
+    "patch": "/workspace/n2s-cloud/seven-failure-repair/binding-fix.diff"
+  },
+  "seven_failure_resolution": [
+    {
+      "test": "test_GUARD_swap_of_identical_devices_is_accepted",
+      "cause": "Visible-only device rename left contradictory n2s_name attributes.",
+      "resolution": "Require stale visible-only edit to reject; complete visible plus hidden identity rename passes for identically connected/sized devices. Different-size complete rename still rejects."
+    },
+    {
+      "test": "test_GUARD_translated_drawing_verifies",
+      "cause": "Old XML helper translated container and parent-relative child geometry, creating oblique edge segments.",
+      "resolution": "Translate root-coordinate geometry only; children inherit the parent move. Positive verifier guard retained."
+    },
+    {
+      "test": "test_GUARD_mirrored_drawing_verifies",
+      "cause": "Old helper mirrored child geometry in global coordinates and failed to identify wrapped netlabel IDs for attachment reflection.",
+      "resolution": "Reflect child geometry in its actual parent width and resolve wrapped cell IDs. Added independent absolute-pin/complete-wire-point isometry checks for both transforms."
+    },
+    {
+      "test": "test_evaluate_reports_both_contracts_in_new_columns",
+      "cause": "Outdated pre-implementation field names. Both parent pipeline.py versions already use exact_topo, exact_bound, interface_complete.",
+      "resolution": "Assert existing authoritative current fields, keep prohibition against reusing exact_strict for R3."
+    },
+    {
+      "test": "test_ports_bound_counts_correct_bindings_only",
+      "cause": "Actual ambiguous-name bound counter bug.",
+      "resolution": "Original total-minus-two assertion retained and now passes; additionally require rejected status and AliasConflict. Added all-four-unambiguous-bindings positive control."
+    },
+    {
+      "test": "test_rail_like_declared_ports_are_required_rails",
+      "cause": "Test expected rails_required pipeline field absent in both parents.",
+      "resolution": "Assert exact required-name membership via authoritative verify_file rails.required, cross-check pipeline rails_total/rails_bound and retain verified guard."
+    },
+    {
+      "test": "test_ds_rail_ties_drain_and_source_to_one_glyph",
+      "cause": "Expected-broken no-tie layout is repaired by generic GPT A040 rail first-escape clearance.",
+      "resolution": "Both ds_rail=False andTrue must preserve actual pins and verify. Disabling only rail first-escape guard reproduces the original fault; tie=True still repairs it. Added exact saved-file/reverify/native positives and detached-drain geometry/native negatives."
+    }
+  ],
+  "parent_comparison": "The old I2 test file is identical in both parents. Relevant current pipeline metadata names are already the same in both parents; GPT additionally forwards parsed alias context. Archived primary parent files are under parents/.",
+  "causal_attribution": {
+    "report": "/workspace/n2s-cloud/seven-failure-repair/ds-rail-cause-expanded.json",
+    "finding": "Disabling the newer port escape guard does not reintroduce the R7 failure. Disabling _rail_pin_escape_clear alone and using exact original Claude realization both reproduce M3.d=_u1, source=vdd and vdd route failure. Disabling rail text clearance alone does not. No portguard attribution is claimed."
+  },
+  "verification": {
+    "passed": 52,
+    "failed": 0,
+    "skipped": 0,
+    "seconds": 42.98,
+    "xml": "/workspace/n2s-cloud/seven-failure-repair/after-two-files.xml",
+    "native_artifacts": [
+      {
+        "directory": "/workspace/n2s-cloud/seven-failure-repair/final-tests/test_ds_rail_current_saved_nat0",
+        "saved_drawio": "/workspace/n2s-cloud/seven-failure-repair/final-tests/test_ds_rail_current_saved_nat0/saved.drawio",
+        "actual_native": "/workspace/n2s-cloud/seven-failure-repair/final-tests/test_ds_rail_current_saved_nat0/actual-native.sp",
+        "detached_drawio": "/workspace/n2s-cloud/seven-failure-repair/final-tests/test_ds_rail_current_saved_nat0/detached.drawio",
+        "actual_detached_native": "/workspace/n2s-cloud/seven-failure-repair/final-tests/test_ds_rail_current_saved_nat0/actual-detached-native.sp"
+      },
+      {
+        "directory": "/workspace/n2s-cloud/seven-failure-repair/final-tests/test_ds_rail_current_saved_nat1",
+        "saved_drawio": "/workspace/n2s-cloud/seven-failure-repair/final-tests/test_ds_rail_current_saved_nat1/saved.drawio",
+        "actual_native": "/workspace/n2s-cloud/seven-failure-repair/final-tests/test_ds_rail_current_saved_nat1/actual-native.sp",
+        "detached_drawio": "/workspace/n2s-cloud/seven-failure-repair/final-tests/test_ds_rail_current_saved_nat1/detached.drawio",
+        "actual_detached_native": "/workspace/n2s-cloud/seven-failure-repair/final-tests/test_ds_rail_current_saved_nat1/actual-detached-native.sp"
+      }
+    ],
+    "scope_limit": "Actual native structural extraction only. No new numerical or original-PDK simulation claim. Parent owns full core/extended integration runs."
+  },
+  "preserved_failed_evidence": [
+    "/workspace/n2s-cloud/ground-profile-focused.xml",
+    "/workspace/n2s-cloud/ground-profile-broad-predicate-comparison.xml",
+    "/workspace/n2s-cloud/seven-failure-repair/before.json",
+    "/workspace/n2s-cloud/seven-failure-repair/i2-after-first.xml"
+  ],
+  "review": {
+    "request_sent_to": "integration_reviewer",
+    "primary_files_and_raw_evidence_sent": true,
+    "status": "accepted provisionally",
+    "review_independence": "same-family",
+    "acceptance_status": "provisional",
+    "receipt": "/workspace/n2s-cloud/continuation/INTEGRATION_REVIEW_BINDING_SUPPLEMENT.json",
+    "fresh_focused_tests_passed": 15
+  },
+  "git_actions": "Read-only git show/log/diff comparisons only; no Git mutations, staging or commits by this agent.",
+  "remaining_owned_scope_failures": []
+}

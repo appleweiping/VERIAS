@@ -1,0 +1,44 @@
+Netgen 1.5.272 compiled on Tue Mar  5 23:16:53 UTC 2024
+Warning: netgen command 'format' use fully-qualified name '::netgen::format'
+Warning: netgen command 'global' use fully-qualified name '::netgen::global'
+Generating JSON file result
+Reading netlist file /tmp/r4lvs_27_u154r/orig.spice
+Reading netlist file /tmp/r4lvs_27_u154r/xschem.spice
+
+Reading setup file /workspace/n2s-cloud/continuation/nsx-freeze2-recovery-01/del/native/del_c_6725bca6d771_orig.setup.tcl
+
+No property as found for device sky130_fd_pr__pfet_g5v0d10v5
+No property ad found for device sky130_fd_pr__pfet_g5v0d10v5
+No property ps found for device sky130_fd_pr__pfet_g5v0d10v5
+No property pd found for device sky130_fd_pr__pfet_g5v0d10v5
+No property ad found for device sky130_fd_pr__pfet_g5v0d10v5
+No property as found for device sky130_fd_pr__pfet_g5v0d10v5
+No property pd found for device sky130_fd_pr__pfet_g5v0d10v5
+No property ps found for device sky130_fd_pr__pfet_g5v0d10v5
+Comparison output logged to file /workspace/n2s-cloud/continuation/nsx-freeze2-recovery-01/del/native/del_c_6725bca6d771_orig.txt
+Logging to file "/workspace/n2s-cloud/continuation/nsx-freeze2-recovery-01/del/native/del_c_6725bca6d771_orig.txt" enabled
+
+Contents of circuit 1:  Circuit: 'top'
+Circuit top contains 5 device instances.
+  Class: vsrc                  instances:   1
+  Class: sky130_fd_pr__pfet_g5v0d10v5 instances:   4
+Circuit contains 9 nets.
+Contents of circuit 2:  Circuit: 'extracted'
+Circuit extracted contains 5 device instances.
+  Class: vsrc                  instances:   1
+  Class: sky130_fd_pr__pfet_g5v0d10v5 instances:   4
+Circuit contains 9 nets.
+
+Circuit 1 contains 5 devices, Circuit 2 contains 5 devices.
+Circuit 1 contains 9 nets,    Circuit 2 contains 9 nets.
+
+
+Final result: 
+Circuits match uniquely.
+Property errors were found.
+
+The following cells had property errors:
+ top
+
+Logging to file "/workspace/n2s-cloud/continuation/nsx-freeze2-recovery-01/del/native/del_c_6725bca6d771_orig.txt" disabled
+LVS Done.

@@ -1,0 +1,2982 @@
+{
+  "schema": "n2s.current-source-saved-native-replay.v1",
+  "started_utc": "2026-11-04T18:10:26.286749+00:00",
+  "source_manifest": "/workspace/n2s-cloud/continuation/source-ground-context/prepared-55-v2/manifest.json",
+  "source_manifest_sha256": "841d30e8630586e3dfe882de44021d496ed4192b5d9040901f818b9cc3b50a70",
+  "source_code_sha256_start": {
+    "src/n2s/__init__.py": "d3912bc95e8e3d8b7c6d7b3bdac290bf2dec4eadff79db1d502fac0f06904f98",
+    "src/n2s/ablation.py": "b987726461ad39a2ef0bcf60c2736177df93a48e9a25b2a060b17e2e68859a46",
+    "src/n2s/agent.py": "9db8a51b693446fc7435161ce4ccab76c10bbec1b947bc02f79cdff0e04a27c9",
+    "src/n2s/align_inputs.py": "0789e49857b7d5588e1ace404454138d10d1c80417089c37625041d0fae8a718",
+    "src/n2s/arrangement.py": "d1a1a32c667a2afba6baaf99a818cfcef6f31b280f3bc7be5ba0c8f0732dbeca",
+    "src/n2s/baselines/__init__.py": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+    "src/n2s/baselines/annotate.py": "88667691944be052c3e6c71dd05c0095c47106d13710968ac1248dffefca831f",
+    "src/n2s/baselines/eeschematic.py": "f048cb1f1012355e4d54dd543cfd1895d3dba5246a067b36d10d244007d09114",
+    "src/n2s/baselines/elk.py": "fe56f57500a2f79177da7253d7d9f1b8031bcd4346a546ed28c633291d85177e",
+    "src/n2s/baselines/llm_direct.py": "03e552fee62c3bb1833f297fc54de12b72b0bcfbf70a52a31baac2d46864eb45",
+    "src/n2s/baselines/masala_reader.py": "090d53263560aba9f8c3d16be3a0c0810633242c5822542176de4aac3f42ba0d",
+    "src/n2s/baselines/weave.py": "f6701b8046e3768c247edabb686156892b9c07f7749af5ff9ea7d0b6be8a69da",
+    "src/n2s/binding.py": "0fbc77744a02d1d20fba6dc1fa82e8165db630744db50a4b0c3565a81d986f26",
+    "src/n2s/canon.py": "2b80b1d8454b917f1c533eaf418987088cfcf9720a283e770a094bb409f14534",
+    "src/n2s/cell_symbols.py": "04007dbacd2193cd3734d2fe07775f899da2bc711334287ff269a165bca7d18c",
+    "src/n2s/cell_template.py": "cce55dee90452003c4af928d4c32cdb51c77db22967761f213a6ec3c19b475c3",
+    "src/n2s/cli.py": "daa7aa5f915771564e0013c3aaa4e1d1bef4cf2dd2fce5a36f225c00619b09a6",
+    "src/n2s/comprehension.py": "cfa60d7d370c27ef5c7143cad72664afb5efc748e505cdac9363b7734dcbefc8",
+    "src/n2s/config.py": "f0e8622f60797081645b588a88ebf3d61ab1997435e84d272b45dc6aa35ad867",
+    "src/n2s/contacts.py": "ebbb38bbb151f516e09fdea50b7c0abb88f3ac82dfd2e543dafdeee328c69a04",
+    "src/n2s/containers.py": "08064765b4389d676e26c5e72eeb73d681ed71bc0fe365e3b0be9b8de344c383",
+    "src/n2s/datasets.py": "7940192a5cd2751c8013f3eb7c5fc57a5d4502677d097c78d2d2b9cb2076af51",
+    "src/n2s/design_hierarchy.py": "4f67b849a301fbb1ea2baf839f2e678e888774238f340e0e38e6c2f224f50d2b",
+    "src/n2s/designer_fidelity.py": "da72cdf7b154d4eec0fbc1ae8030f795f29ec657203c55233bd2785b7ddd3d3c",
+    "src/n2s/designer_metrics.py": "0248e61e7f0d90026f7fae79afde95f14ceafde7cee1cc23a8febe10d2b35c10",
+    "src/n2s/designer_objective.py": "0974648df67b47d63c385d1c52234f5b12f1b290b429cc894f36d21c1e692412",
+    "src/n2s/display.py": "6d905f9616c67eefec60eb85f1408dbb7dfc4814649a86482ec1fee6096b44d2",
+    "src/n2s/drawio.py": "30692a96f7cf061b4c5fc9c48ea3760f03cb1803fe54769ab475ff38663de25f",
+    "src/n2s/eco.py": "877802cb8b77a8b8e96657a1872e3290eba8d0e2ddf250adaf871a200e132af5",
+    "src/n2s/eda/__init__.py": "20b9dbfab5dac0070f6ff587fecb08582cff6ef137a17acad6337e1b31e82885",
+    "src/n2s/eda/hierarchy_xschem.py": "0df354c465d6917c8d6643569cb42cde15565b3932339fdf5071545d4c60c6ea",
+    "src/n2s/eda/ltspice.py": "94adbf492a6c63137cd462ee67472216d708b33fe04ad6e4dce2bace56458015",
+    "src/n2s/eda/names.py": "611030b0759f0cf0fe0f7908785fefc96271f9367f3969baa28ef778cfb3b217",
+    "src/n2s/eda/native_artifact_guard.py": "dda9142e12dd822a65214c0ed42768d7dc8104c6a08832f49684966756ec04ca",
+    "src/n2s/eda/spice_out.py": "8edb4eb11f83e9a72b1a34191dfce6c5f7f9d37bd268c8683529f7006d4744f2",
+    "src/n2s/eda/virtuoso.py": "6fe88b6a169dfd0665d9734909cb1a10f9ffd2b488a13abb0ee1ecf4e6a45782",
+    "src/n2s/eda/virtuoso_geometry.py": "1892bf14b07e4b1e37c2616e41821fe8993a442a8887f1c195abe9188ea000a0",
+    "src/n2s/eda/virtuoso_mapping.py": "8775852b6fc7dd2a85974023c8623ca90b39f64470b449784e360724d248a2b2",
+    "src/n2s/eda/xschem.py": "4ab5e406eab65f63033adbccaa0c2d828b4c739d839621219cc13c41e5c52041",
+    "src/n2s/eda/xschem_read.py": "6330ae9d6b956e348e2b5856bcd1b2a6ae874a1b620c4afbee8b3a99124e258a",
+    "src/n2s/evals.py": "fafd05f323bfc6d088f7755188cb5d260d343e298a08291cec97891cadc9f034",
+    "src/n2s/extract.py": "3444c36b0de9320733e45c957a28d8b505176c3fe6756155177a3888b98ec7fc",
+    "src/n2s/graph.py": "9c8a30cff1a11fc50c415c0cc7ef6cb0342ceb271c8adb2ee5a300811569bd28",
+    "src/n2s/hierarchy.py": "24aef36f9ed09a11ea05258305c8a46a1b9557a7a2115b322762ef228a15d990",
+    "src/n2s/hierarchy_render.py": "0d023bc3393955e25c837e2193572783f040fb7b9ca711c263b2417f5655d052",
+    "src/n2s/intent.py": "20277d16822ec61af99bbc991541e48edd57e195a90c7816e2b4b5f751d2b02d",
+    "src/n2s/junctions.py": "1d671d5fa63de5c34f89ac902311572e40fb580ca4864c048fef96766792e653",
+    "src/n2s/labels.py": "fd5c3fbfba95f0e67c19de84f3f69ccfda312f94349743c4be144986df329f39",
+    "src/n2s/llm.py": "e95f362d0bec2c2513819910619bd871e5046d80af7e165178b8013a1fff85fb",
+    "src/n2s/logic_template.py": "144f99f2bf10469d54cc9c6996799b8e65d03da8bf38f0a68b3610d571ccdd09",
+    "src/n2s/metrics.py": "71760d9b63d10cac2c459c01c664eb8e700436f67b84e3099b960a8f666b82c0",
+    "src/n2s/mirror_pairs.py": "325ab23a9ec00ffcc067c80e013b086a0d29bec05224d9653a910baeb49499d4",
+    "src/n2s/names.py": "20d22dca6dc78677200acb87e539f779329afbf93f16ea4c7c9935478ce8038c",
+    "src/n2s/net_annotations.py": "86aebbb29acd9155406ba49bf997e6fd2dd4511943f1af541312aa2f277ae32a",
+    "src/n2s/netlist.py": "7a63c566ee500258ec81666af02b3d67e457be96d5dd11c424c28b3f12dd7508",
+    "src/n2s/pdk.py": "853a25047246c28efc8d6bd4e774a3af72687b80eab02cce5c616d3f44f76bd8",
+    "src/n2s/pipeline.py": "2eb2a6d09534ccc2346ceab4eada3aab1b25474e05847331490db70f0fd81901",
+    "src/n2s/place.py": "a3cd15c6c040b117ada3ebbffce8f006b5607dd7e6a7e9c49cb223637cb34e8b",
+    "src/n2s/placers.py": "b9482b8db0fc73f96c37c41967dba8ac9bd13f9df4e85ed634a7c972f280ee3c",
+    "src/n2s/railspec.py": "c181cecaaf24a2733049eda88f416e7994a3f56c1fd3a6fb82011f3de3c972bf",
+    "src/n2s/realize.py": "ea925051fd162a1334731259f3898285ef3d37cfa2009bb78319395ff241dda7",
+    "src/n2s/recognize.py": "6d6be11382e77bcf7cab148ff61567d874dceb68410d2557fdb941f8b10ad1e0",
+    "src/n2s/recognize_legacy.py": "ec54020474de34c5899fbdb7f39d478e384f5e82cc297372bc1a095ea89b5739",
+    "src/n2s/render.py": "a50ef34b4524ff2526b645fab98d67b70336a02134f3f9e61267a1245a279a99",
+    "src/n2s/reverify.py": "e7f51b557ad31577bab1ed373892453d435febd3aece6a3b164bb8f952ed95c4",
+    "src/n2s/roles.py": "a0c0b5ca2c8042f832b9ed50692c2099563de75f55cb3d870f7ec60b3f9bb74f",
+    "src/n2s/route.py": "cc068e2efe839b71398e742606b135350bc76bf80b9c04edd3a744e79d5bd7ec",
+    "src/n2s/routers.py": "d4f79c68440f608a53794df9bc6a4aa8b10b114ff4e8f25d7d0fbcbb55deb247",
+    "src/n2s/sc_context_template.py": "08a4e6b345b37180b26d20aec8afd05f23986a1040fb2e9cc472bb699e2ad393",
+    "src/n2s/sc_template.py": "a1dfc7a1e218da5bcc9e1d035924f916fbb09a82a46165ea3f980b4854b6398e",
+    "src/n2s/schema.py": "eae4ebd7ea87b9c66a2639de397cedb136522ad7913be8306c2c406d67d0881a",
+    "src/n2s/schematic.py": "d80a9ff62f7e01ad70402755d9d4c1cc476d2fb631b5dd7842de3b09fb38a158",
+    "src/n2s/search.py": "4ad35cc7f40329e47dec7ad18aa6676addf73334848ebd393600f4406e013f6f",
+    "src/n2s/selection_quality.py": "4421dceb110f37642beae5ab4364b5b04038c2bfcc1613f7ab2c3ce869668ef7",
+    "src/n2s/semantics.py": "10be52f540366960d01537b7ee49f0a6e352ebd9c2508e238d46da234e4026a6",
+    "src/n2s/simcheck.py": "eecf192efded415bbff2f707a43cf1a2a78affa9ee4c47812385e477eb7ec875",
+    "src/n2s/spice/__init__.py": "ce7bc7245eb6f79e8133a40c4b86b5086539c58c9fa94e162973c377af035508",
+    "src/n2s/spice/grammar.py": "04217240442a5a5627263ae78e8501e557d7b34bc82a8ba45a3268bb7ac1683b",
+    "src/n2s/spice/ledger.py": "21a9b1738e6567ad6db03026556aeb6796b0ca6b2373d700a52a15690f5d6d3b",
+    "src/n2s/spice/lexer.py": "6f7b9ffb7d800674abf4df9d8a2deb2bbc80b28b8ebd37c2390af6113dfed484",
+    "src/n2s/spice/numbers.py": "bfcbd0ebba35ddc97759d2102cad842550cf9dbd11c6b862777bce6649120c29",
+    "src/n2s/spice/params.py": "ded64d19569d94264db7c17c46a1ca2bdb5633aba4d4112589d12c9cd99fdd60",
+    "src/n2s/spice/spectre.py": "b7392515396a0d0910e1caf6f92f3471296da6f8d77aefd5297cdffd775be769",
+    "src/n2s/stimuli.py": "12b97cc160b1736f55a8f37975b94c861da7d70f94f84e9e7d1f73a3465a3ee1",
+    "src/n2s/symbols.py": "f8b1db69b47317b8a7f6700bb2a9fe24481c8da151c04020a6ac0dc5d2dcfe29",
+    "src/n2s/symmetry.py": "eede4e2d3a6a92d00f9daac9c11704708c93b39b4b33ff8ed75214662af049c9",
+    "src/n2s/verdict.py": "a4ff04323781f215f0ab93e6466f5fd5f365b5fa90367a857864772082972d57",
+    "src/n2s/wire_cleanup.py": "49883fc2e5b91ee6b8eef13bbf981472e28122860228aba995c981c6a7ace41e",
+    "src/n2s/wpi/__init__.py": "e4d16814f2ba38c1476ab1e2052d84185a8e87d6841e11f88bffa27418158933",
+    "src/n2s/wpi/designer_metrics.py": "9a167c017ed9302cb57bc53b15419f3b67ebd06b7bd1cb404d3a0d017c5af27e",
+    "src/n2s/wpi/pdk.py": "82b7e20ea3d5bedab0b66638f60e0bf0753d8f4687c104b129e24d7d70ee850b",
+    "src/n2s/wpi/xschem_read.py": "01fa3afe3d08f7bd5e9cd4dc049d7fe6ed8082cc61ff7c8f85d2034fb2a5a889",
+    "scripts/verify_align_ngspice.py": "eb2ab36895fbc322c52c9e045cb72a886d253d2ec9fb81def0f4cb7d44526c9b",
+    "scripts/verify_align_supplement.py": "d0bff6c2555dc8a7e174f6a1e4bc97fbb34db4aec3a3fa779dee420bd7c29c78"
+  },
+  "meaning": "No search/reroute; original actual saved drawing/native bytes independently replayed under current original-source policy. Hierarchy and supplemental profiles recorded separately.",
+  "pairs": [
+    {
+      "id": "ex_double_tail_sense_amplifier",
+      "drawing": "/workspace/n2s-cloud/round7/continuation/align55-review-01/ex_double_tail_sense_amplifier/schematic.drawio",
+      "drawing_sha256": "6a2419fc856442b500c7b7bd177f1d43e318d0f0b7a9614d936d0451d8082224",
+      "lineage_record": "/workspace/n2s-cloud/round7/continuation/align55-review-01/ex_double_tail_sense_amplifier/record.json",
+      "source_parse_policy": {
+        "policy_version": "original_source_ground_v1",
+        "source_sha256": "db99023e2d59384bd9f6c2b714472807fbbdd535d6b4d9ebcbc7612530368994",
+        "authority": "original_source_language_or_declarations_not_parenthesized_instances",
+        "original_language": "spice_or_derived_spice",
+        "parser_kwargs": {
+          "dialect": "spice",
+          "ground_aliases": true
+        }
+      },
+      "source_parse_context": {
+        "dialect": "spice",
+        "ground_aliases": true
+      },
+      "input_native_sha256": {
+        "/workspace/n2s-cloud/round7/continuation/align55-review-01/ex_double_tail_sense_amplifier/schematic.drawio": "6a2419fc856442b500c7b7bd177f1d43e318d0f0b7a9614d936d0451d8082224",
+        "/workspace/n2s-cloud/round7/continuation/align55-review-01/ex_double_tail_sense_amplifier/native/bundle/ex_double_tail_sense_amplifier.n2s.json": "529b38dffbe747fe1a4d69e7aba493016829e7117c8aa83336ec299d8b26f31c",
+        "/workspace/n2s-cloud/round7/continuation/align55-review-01/ex_double_tail_sense_amplifier/native/bundle/ex_double_tail_sense_amplifier.sch": "adb2e0a3a42d9b78b3f9f4d2f2104c5a3bcd15ad6ec007ddc4e1687732b4eaa3",
+        "/workspace/n2s-cloud/round7/continuation/align55-review-01/ex_double_tail_sense_amplifier/native/bundle/xschemrc": "b104034bb94b7a98c229b0842366cff4bd2cca7061a9cc56c15c57b2ca10c89d"
+      },
+      "status": "passed",
+      "saved_report": "/workspace/n2s-cloud/round7/continuation/align55-review-01/fresh-current-source-replay-05/ex_double_tail_sense_amplifier/saved/report.json",
+      "existing_native_report": "/workspace/n2s-cloud/round7/continuation/align55-review-01/fresh-current-source-replay-05/ex_double_tail_sense_amplifier/existing-native/report.json",
+      "original_artifacts_unchanged": true,
+      "pin_fidelity": {
+        "status": "passed",
+        "pins_status": "passed",
+        "attributes_status": "passed",
+        "policy": "named device identities; every ordered pin role and complete canonical electrical attributes; no terminal permutation",
+        "devices_compared": 14,
+        "pins_compared": 56,
+        "issues": []
+      },
+      "source_receipt": {
+        "name": "ex_double_tail_sense_amplifier",
+        "top": "double_tail_sense_amplifier",
+        "devices": 14,
+        "deck": "/workspace/n2s-cloud/round7/continuation/align55-review-01/fresh-current-source-replay-05/ex_double_tail_sense_amplifier/saved/source_dut.sp",
+        "provenance": "caller_supplied_audited_DUT_text",
+        "parser_context": {
+          "dialect": "spice",
+          "ground_aliases": true
+        },
+        "parser_context_sha256": "4a1b51adf014976d5f7281fc86b196ac628c9915f501c4fa63d8a5213c53dca9",
+        "source_parse_policy": {
+          "policy_version": "original_source_ground_v1",
+          "source_sha256": "db99023e2d59384bd9f6c2b714472807fbbdd535d6b4d9ebcbc7612530368994",
+          "authority": "original_source_language_or_declarations_not_parenthesized_instances",
+          "original_language": "spice_or_derived_spice",
+          "parser_kwargs": {
+            "dialect": "spice",
+            "ground_aliases": true
+          }
+        },
+        "source_parse_policy_sha256": "1650ecc18ccb1c5748e822964104dcb199b4bb678967d3bb5375d7190489a634"
+      },
+      "wall_seconds": 2.976
+    },
+    {
+      "id": "ex_high_speed_comparator",
+      "drawing": "/workspace/n2s-cloud/round7/continuation/align55-review-01/ex_high_speed_comparator/schematic.drawio",
+      "drawing_sha256": "9b80e89641389d935daa9544e60c1dc5ec582beab9e7b9af2d41ef8a566f33d3",
+      "lineage_record": "/workspace/n2s-cloud/round7/continuation/align55-review-01/ex_high_speed_comparator/record.json",
+      "source_parse_policy": {
+        "policy_version": "original_source_ground_v1",
+        "source_sha256": "4799be72735602c82f51550bec32affeae2693ccd2e83b184c38d8b422349bef",
+        "authority": "original_source_language_or_declarations_not_parenthesized_instances",
+        "original_language": "spice_or_derived_spice",
+        "parser_kwargs": {
+          "dialect": "spice",
+          "ground_aliases": true
+        }
+      },
+      "source_parse_context": {
+        "dialect": "spice",
+        "ground_aliases": true
+      },
+      "input_native_sha256": {
+        "/workspace/n2s-cloud/round7/continuation/align55-review-01/ex_high_speed_comparator/schematic.drawio": "9b80e89641389d935daa9544e60c1dc5ec582beab9e7b9af2d41ef8a566f33d3",
+        "/workspace/n2s-cloud/round7/continuation/align55-review-01/ex_high_speed_comparator/native/bundle/ex_high_speed_comparator.n2s.json": "51d246c10f97f9ab760ff04484cc90291b3b249685bb26ae66d9e04135ebdbf3",
+        "/workspace/n2s-cloud/round7/continuation/align55-review-01/ex_high_speed_comparator/native/bundle/ex_high_speed_comparator.sch": "ea2377f21b18bf0e8b482f8a005297c6269930b22da7d5ebce8787cc39b3a3cc",
+        "/workspace/n2s-cloud/round7/continuation/align55-review-01/ex_high_speed_comparator/native/bundle/xschemrc": "b104034bb94b7a98c229b0842366cff4bd2cca7061a9cc56c15c57b2ca10c89d"
+      },
+      "status": "passed",
+      "saved_report": "/workspace/n2s-cloud/round7/continuation/align55-review-01/fresh-current-source-replay-05/ex_high_speed_comparator/saved/report.json",
+      "existing_native_report": "/workspace/n2s-cloud/round7/continuation/align55-review-01/fresh-current-source-replay-05/ex_high_speed_comparator/existing-native/report.json",
+      "original_artifacts_unchanged": true,
+      "pin_fidelity": {
+        "status": "passed",
+        "pins_status": "passed",
+        "attributes_status": "passed",
+        "policy": "named device identities; every ordered pin role and complete canonical electrical attributes; no terminal permutation",
+        "devices_compared": 15,
+        "pins_compared": 60,
+        "issues": []
+      },
+      "source_receipt": {
+        "name": "ex_high_speed_comparator",
+        "top": "high_speed_comparator",
+        "devices": 15,
+        "deck": "/workspace/n2s-cloud/round7/continuation/align55-review-01/fresh-current-source-replay-05/ex_high_speed_comparator/saved/source_dut.sp",
+        "provenance": "caller_supplied_audited_DUT_text",
+        "parser_context": {
+          "dialect": "spice",
+          "ground_aliases": true
+        },
+        "parser_context_sha256": "4a1b51adf014976d5f7281fc86b196ac628c9915f501c4fa63d8a5213c53dca9",
+        "source_parse_policy": {
+          "policy_version": "original_source_ground_v1",
+          "source_sha256": "4799be72735602c82f51550bec32affeae2693ccd2e83b184c38d8b422349bef",
+          "authority": "original_source_language_or_declarations_not_parenthesized_instances",
+          "original_language": "spice_or_derived_spice",
+          "parser_kwargs": {
+            "dialect": "spice",
+            "ground_aliases": true
+          }
+        },
+        "source_parse_policy_sha256": "1d6a3d2db4efda3c5704c61d84212eeefca4b988d4f42604e4ca738a236db4d1"
+      },
+      "wall_seconds": 0.536
+    },
+    {
+      "id": "ex_high_speed_comparator_charge_flow",
+      "drawing": "/workspace/n2s-cloud/round7/continuation/align55-review-01/ex_high_speed_comparator_charge_flow/schematic.drawio",
+      "drawing_sha256": "55e484c5e5fe70241f007bc0d7d570b8bac99f5088a136b9e0b759b44dd374be",
+      "lineage_record": "/workspace/n2s-cloud/round7/continuation/align55-review-01/ex_high_speed_comparator_charge_flow/record.json",
+      "source_parse_policy": {
+        "policy_version": "original_source_ground_v1",
+        "source_sha256": "3b8af9372fa197e6be56feb26b59181564152d7a56f2fcd3e094c4da548f935d",
+        "authority": "original_source_language_or_declarations_not_parenthesized_instances",
+        "original_language": "spice_or_derived_spice",
+        "parser_kwargs": {
+          "dialect": "spice",
+          "ground_aliases": true
+        }
+      },
+      "source_parse_context": {
+        "dialect": "spice",
+        "ground_aliases": true
+      },
+      "input_native_sha256": {
+        "/workspace/n2s-cloud/round7/continuation/align55-review-01/ex_high_speed_comparator_charge_flow/schematic.drawio": "55e484c5e5fe70241f007bc0d7d570b8bac99f5088a136b9e0b759b44dd374be",
+        "/workspace/n2s-cloud/round7/continuation/align55-review-01/ex_high_speed_comparator_charge_flow/native/bundle/ex_high_speed_comparator_charge_flow.n2s.json": "72e33f9bd30d9e149437bab3a09e1caae8df38a929e7296f95bb6634c4c2aae5",
+        "/workspace/n2s-cloud/round7/continuation/align55-review-01/ex_high_speed_comparator_charge_flow/native/bundle/ex_high_speed_comparator_charge_flow.sch": "8d2e11806ba0b4e4db1bcfef97dda474c3e2702d3ad49a1b9e8e704356708cd0",
+        "/workspace/n2s-cloud/round7/continuation/align55-review-01/ex_high_speed_comparator_charge_flow/native/bundle/xschemrc": "b104034bb94b7a98c229b0842366cff4bd2cca7061a9cc56c15c57b2ca10c89d"
+      },
+      "status": "passed",
+      "saved_report": "/workspace/n2s-cloud/round7/continuation/align55-review-01/fresh-current-source-replay-05/ex_high_speed_comparator_charge_flow/saved/report.json",
+      "existing_native_report": "/workspace/n2s-cloud/round7/continuation/align55-review-01/fresh-current-source-replay-05/ex_high_speed_comparator_charge_flow/existing-native/report.json",
+      "original_artifacts_unchanged": true,
+      "pin_fidelity": {
+        "status": "passed",
+        "pins_status": "passed",
+        "attributes_status": "passed",
+        "policy": "named device identities; every ordered pin role and complete canonical electrical attributes; no terminal permutation",
+        "devices_compared": 15,
+        "pins_compared": 60,
+        "issues": []
+      },
+      "source_receipt": {
+        "name": "ex_high_speed_comparator_charge_flow",
+        "top": "high_speed_comparator_charge_flow",
+        "devices": 15,
+        "deck": "/workspace/n2s-cloud/round7/continuation/align55-review-01/fresh-current-source-replay-05/ex_high_speed_comparator_charge_flow/saved/source_dut.sp",
+        "provenance": "caller_supplied_audited_DUT_text",
+        "parser_context": {
+          "dialect": "spice",
+          "ground_aliases": true
+        },
+        "parser_context_sha256": "4a1b51adf014976d5f7281fc86b196ac628c9915f501c4fa63d8a5213c53dca9",
+        "source_parse_policy": {
+          "policy_version": "original_source_ground_v1",
+          "source_sha256": "3b8af9372fa197e6be56feb26b59181564152d7a56f2fcd3e094c4da548f935d",
+          "authority": "original_source_language_or_declarations_not_parenthesized_instances",
+          "original_language": "spice_or_derived_spice",
+          "parser_kwargs": {
+            "dialect": "spice",
+            "ground_aliases": true
+          }
+        },
+        "source_parse_policy_sha256": "3351c928fd616fa2c46380af0a54803abfc8abf3c6a234856fa8d84ed7514387"
+      },
+      "wall_seconds": 0.558
+    },
+    {
+      "id": "ex_telescopic_ota",
+      "drawing": "/workspace/n2s-cloud/round7/continuation/align55-review-01/ex_telescopic_ota/schematic.drawio",
+      "drawing_sha256": "cf1273d04ec875772a4579361f1df6da36abb403038a8427d3e640eafbc77298",
+      "lineage_record": "/workspace/n2s-cloud/round7/continuation/align55-review-01/ex_telescopic_ota/record.json",
+      "source_parse_policy": {
+        "policy_version": "original_source_ground_v1",
+        "source_sha256": "6555c84d49261589985d6714d3cf34530745251e24eca70f5113693365e44249",
+        "authority": "original_source_language_or_declarations_not_parenthesized_instances",
+        "original_language": "spice_or_derived_spice",
+        "parser_kwargs": {
+          "dialect": "spice",
+          "ground_aliases": true
+        }
+      },
+      "source_parse_context": {
+        "dialect": "spice",
+        "ground_aliases": true
+      },
+      "input_native_sha256": {
+        "/workspace/n2s-cloud/round7/continuation/align55-review-01/ex_telescopic_ota/schematic.drawio": "cf1273d04ec875772a4579361f1df6da36abb403038a8427d3e640eafbc77298",
+        "/workspace/n2s-cloud/round7/continuation/align55-review-01/ex_telescopic_ota/native/bundle/ex_telescopic_ota.n2s.json": "4d309688740e4542b0dfcb22cf6997e7907e315fcd4dc8b09508b3f75a273929",
+        "/workspace/n2s-cloud/round7/continuation/align55-review-01/ex_telescopic_ota/native/bundle/ex_telescopic_ota.sch": "4f7f60255d3a7a0c15f1f2d2ee3020c3efd8f4d713964aac590dc5aaac80d400",
+        "/workspace/n2s-cloud/round7/continuation/align55-review-01/ex_telescopic_ota/native/bundle/xschemrc": "b104034bb94b7a98c229b0842366cff4bd2cca7061a9cc56c15c57b2ca10c89d"
+      },
+      "status": "passed",
+      "saved_report": "/workspace/n2s-cloud/round7/continuation/align55-review-01/fresh-current-source-replay-05/ex_telescopic_ota/saved/report.json",
+      "existing_native_report": "/workspace/n2s-cloud/round7/continuation/align55-review-01/fresh-current-source-replay-05/ex_telescopic_ota/existing-native/report.json",
+      "original_artifacts_unchanged": true,
+      "pin_fidelity": {
+        "status": "passed",
+        "pins_status": "passed",
+        "attributes_status": "passed",
+        "policy": "named device identities; every ordered pin role and complete canonical electrical attributes; no terminal permutation",
+        "devices_compared": 10,
+        "pins_compared": 40,
+        "issues": []
+      },
+      "source_receipt": {
+        "name": "ex_telescopic_ota",
+        "top": "telescopic_ota",
+        "devices": 10,
+        "deck": "/workspace/n2s-cloud/round7/continuation/align55-review-01/fresh-current-source-replay-05/ex_telescopic_ota/saved/source_dut.sp",
+        "provenance": "caller_supplied_audited_DUT_text",
+        "parser_context": {
+          "dialect": "spice",
+          "ground_aliases": true
+        },
+        "parser_context_sha256": "4a1b51adf014976d5f7281fc86b196ac628c9915f501c4fa63d8a5213c53dca9",
+        "source_parse_policy": {
+          "policy_version": "original_source_ground_v1",
+          "source_sha256": "6555c84d49261589985d6714d3cf34530745251e24eca70f5113693365e44249",
+          "authority": "original_source_language_or_declarations_not_parenthesized_instances",
+          "original_language": "spice_or_derived_spice",
+          "parser_kwargs": {
+            "dialect": "spice",
+            "ground_aliases": true
+          }
+        },
+        "source_parse_policy_sha256": "5f58861a1c6b730a7cb8aa8ef115751eb695f4c109fe2c8322e63439cdc7d09a"
+      },
+      "wall_seconds": 0.874
+    },
+    {
+      "id": "ex_telescopic_ota_guard_ring",
+      "drawing": "/workspace/n2s-cloud/round7/continuation/align55-review-01/ex_telescopic_ota_guard_ring/schematic.drawio",
+      "drawing_sha256": "a096e89dc6dd0e87943de472a8bdb770eca065837da7653e4a030024ae448fac",
+      "lineage_record": "/workspace/n2s-cloud/round7/continuation/align55-review-01/ex_telescopic_ota_guard_ring/record.json",
+      "source_parse_policy": {
+        "policy_version": "original_source_ground_v1",
+        "source_sha256": "91b8c9a97beeda290974f0f40227eed4e921de842e33d91ced479c0a0f94a216",
+        "authority": "original_source_language_or_declarations_not_parenthesized_instances",
+        "original_language": "spice_or_derived_spice",
+        "parser_kwargs": {
+          "dialect": "spice",
+          "ground_aliases": true
+        }
+      },
+      "source_parse_context": {
+        "dialect": "spice",
+        "ground_aliases": true
+      },
+      "input_native_sha256": {
+        "/workspace/n2s-cloud/round7/continuation/align55-review-01/ex_telescopic_ota_guard_ring/schematic.drawio": "a096e89dc6dd0e87943de472a8bdb770eca065837da7653e4a030024ae448fac",
+        "/workspace/n2s-cloud/round7/continuation/align55-review-01/ex_telescopic_ota_guard_ring/native/bundle/ex_telescopic_ota_guard_ring.n2s.json": "6308ec21bc805661b695fa5554fa4257fef70c3d31ee9d3215394129ab4f8c6a",
+        "/workspace/n2s-cloud/round7/continuation/align55-review-01/ex_telescopic_ota_guard_ring/native/bundle/ex_telescopic_ota_guard_ring.sch": "80691fd2ca66116c073104e4f2a30b88e468082b7b637ea1132ef62871599642",
+        "/workspace/n2s-cloud/round7/continuation/align55-review-01/ex_telescopic_ota_guard_ring/native/bundle/xschemrc": "b104034bb94b7a98c229b0842366cff4bd2cca7061a9cc56c15c57b2ca10c89d"
+      },
+      "status": "passed",
+      "saved_report": "/workspace/n2s-cloud/round7/continuation/align55-review-01/fresh-current-source-replay-05/ex_telescopic_ota_guard_ring/saved/report.json",
+      "existing_native_report": "/workspace/n2s-cloud/round7/continuation/align55-review-01/fresh-current-source-replay-05/ex_telescopic_ota_guard_ring/existing-native/report.json",
+      "original_artifacts_unchanged": true,
+      "pin_fidelity": {
+        "status": "passed",
+        "pins_status": "passed",
+        "attributes_status": "passed",
+        "policy": "named device identities; every ordered pin role and complete canonical electrical attributes; no terminal permutation",
+        "devices_compared": 10,
+        "pins_compared": 40,
+        "issues": []
+      },
+      "source_receipt": {
+        "name": "ex_telescopic_ota_guard_ring",
+        "top": "telescopic_ota_guard_ring",
+        "devices": 10,
+        "deck": "/workspace/n2s-cloud/round7/continuation/align55-review-01/fresh-current-source-replay-05/ex_telescopic_ota_guard_ring/saved/source_dut.sp",
+        "provenance": "caller_supplied_audited_DUT_text",
+        "parser_context": {
+          "dialect": "spice",
+          "ground_aliases": true
+        },
+        "parser_context_sha256": "4a1b51adf014976d5f7281fc86b196ac628c9915f501c4fa63d8a5213c53dca9",
+        "source_parse_policy": {
+          "policy_version": "original_source_ground_v1",
+          "source_sha256": "91b8c9a97beeda290974f0f40227eed4e921de842e33d91ced479c0a0f94a216",
+          "authority": "original_source_language_or_declarations_not_parenthesized_instances",
+          "original_language": "spice_or_derived_spice",
+          "parser_kwargs": {
+            "dialect": "spice",
+            "ground_aliases": true
+          }
+        },
+        "source_parse_policy_sha256": "a06aaa924dd75e604b64a515d293e8683e9e27f9dce1056b21d492c3d40b3a85"
+      },
+      "wall_seconds": 0.8
+    },
+    {
+      "id": "cdb_tb_single_ended_ota_testbench_2s_ota",
+      "drawing": "/workspace/n2s-cloud/round7/continuation/align55-review-01/cdb_tb_single_ended_ota_testbench_2s_ota/schematic.drawio",
+      "drawing_sha256": "46334189db4aa6fd80094b818fa128794dafd7d9496eaf628a5cab662452d8c9",
+      "lineage_record": "/workspace/n2s-cloud/round7/continuation/align55-review-01/cdb_tb_single_ended_ota_testbench_2s_ota/record.json",
+      "source_parse_policy": {
+        "policy_version": "original_source_ground_v1",
+        "source_sha256": "45f3d6619ba4d4349333b57a06e6f34aafef6d828684914e77e7833a842b0f31",
+        "authority": "original_source_language_or_declarations_not_parenthesized_instances",
+        "original_language": "spice_or_derived_spice",
+        "parser_kwargs": {
+          "dialect": "spice",
+          "ground_aliases": true
+        }
+      },
+      "source_parse_context": {
+        "dialect": "spice",
+        "ground_aliases": true
+      },
+      "input_native_sha256": {
+        "/workspace/n2s-cloud/round7/continuation/align55-review-01/cdb_tb_single_ended_ota_testbench_2s_ota/schematic.drawio": "46334189db4aa6fd80094b818fa128794dafd7d9496eaf628a5cab662452d8c9",
+        "/workspace/n2s-cloud/round7/continuation/align55-review-01/cdb_tb_single_ended_ota_testbench_2s_ota/native/bundle/cdb_tb_single_ended_ota_testbench_2s_ota.n2s.json": "068e25c0234d341c0bbc3963864b39284970b490e02fd7368ba692b5a2dd1460",
+        "/workspace/n2s-cloud/round7/continuation/align55-review-01/cdb_tb_single_ended_ota_testbench_2s_ota/native/bundle/cdb_tb_single_ended_ota_testbench_2s_ota.sch": "8bb321db108c50987a49dfb009317db0a74d0f849e25c1f81555e0e7941befe6",
+        "/workspace/n2s-cloud/round7/continuation/align55-review-01/cdb_tb_single_ended_ota_testbench_2s_ota/native/bundle/xschemrc": "b104034bb94b7a98c229b0842366cff4bd2cca7061a9cc56c15c57b2ca10c89d"
+      },
+      "status": "passed",
+      "saved_report": "/workspace/n2s-cloud/round7/continuation/align55-review-01/fresh-current-source-replay-05/cdb_tb_single_ended_ota_testbench_2s_ota/saved/report.json",
+      "existing_native_report": "/workspace/n2s-cloud/round7/continuation/align55-review-01/fresh-current-source-replay-05/cdb_tb_single_ended_ota_testbench_2s_ota/existing-native/report.json",
+      "original_artifacts_unchanged": true,
+      "pin_fidelity": {
+        "status": "passed",
+        "pins_status": "passed",
+        "attributes_status": "passed",
+        "policy": "named device identities; every ordered pin role and complete canonical electrical attributes; no terminal permutation",
+        "devices_compared": 10,
+        "pins_compared": 36,
+        "issues": []
+      },
+      "source_receipt": {
+        "name": "cdb_tb_single_ended_ota_testbench_2s_ota",
+        "top": "DUT",
+        "devices": 10,
+        "deck": "/workspace/n2s-cloud/round7/continuation/align55-review-01/fresh-current-source-replay-05/cdb_tb_single_ended_ota_testbench_2s_ota/saved/source_dut.sp",
+        "provenance": "caller_supplied_audited_DUT_text",
+        "parser_context": {
+          "dialect": "spice",
+          "ground_aliases": true
+        },
+        "parser_context_sha256": "4a1b51adf014976d5f7281fc86b196ac628c9915f501c4fa63d8a5213c53dca9",
+        "source_parse_policy": {
+          "policy_version": "original_source_ground_v1",
+          "source_sha256": "45f3d6619ba4d4349333b57a06e6f34aafef6d828684914e77e7833a842b0f31",
+          "authority": "original_source_language_or_declarations_not_parenthesized_instances",
+          "original_language": "spice_or_derived_spice",
+          "parser_kwargs": {
+            "dialect": "spice",
+            "ground_aliases": true
+          }
+        },
+        "source_parse_policy_sha256": "31153ed5fb978441e64913ae7c9ba858e1574b3f1e4d3cb4b2d0781b7aa2a533"
+      },
+      "wall_seconds": 0.811
+    },
+    {
+      "id": "cdb_tb_single_ended_ota_testbench_5t_ota",
+      "drawing": "/workspace/n2s-cloud/round7/continuation/align55-review-01/cdb_tb_single_ended_ota_testbench_5t_ota/schematic.drawio",
+      "drawing_sha256": "ce6a7ced074507e995663954a0b47764d8a95396e0dab5a09f71223b1d3bc3bc",
+      "lineage_record": "/workspace/n2s-cloud/round7/continuation/align55-review-01/cdb_tb_single_ended_ota_testbench_5t_ota/record.json",
+      "source_parse_policy": {
+        "policy_version": "original_source_ground_v1",
+        "source_sha256": "9bca1ec11501bfcfe967c7a165471e0bfb6f60066be1148cbd4bb9ce27d6ae15",
+        "authority": "original_source_language_or_declarations_not_parenthesized_instances",
+        "original_language": "spice_or_derived_spice",
+        "parser_kwargs": {
+          "dialect": "spice",
+          "ground_aliases": true
+        }
+      },
+      "source_parse_context": {
+        "dialect": "spice",
+        "ground_aliases": true
+      },
+      "input_native_sha256": {
+        "/workspace/n2s-cloud/round7/continuation/align55-review-01/cdb_tb_single_ended_ota_testbench_5t_ota/schematic.drawio": "ce6a7ced074507e995663954a0b47764d8a95396e0dab5a09f71223b1d3bc3bc",
+        "/workspace/n2s-cloud/round7/continuation/align55-review-01/cdb_tb_single_ended_ota_testbench_5t_ota/native/bundle/cdb_tb_single_ended_ota_testbench_5t_ota.n2s.json": "4f9ec6694833682b407b404de02090974a9ae8fce041faa6a6ba0ad3b690ecc0",
+        "/workspace/n2s-cloud/round7/continuation/align55-review-01/cdb_tb_single_ended_ota_testbench_5t_ota/native/bundle/cdb_tb_single_ended_ota_testbench_5t_ota.sch": "74c9a6cad5a532cf4f9d8ae6ce5562051e0c45c2431adc9da32495fda199cf8c",
+        "/workspace/n2s-cloud/round7/continuation/align55-review-01/cdb_tb_single_ended_ota_testbench_5t_ota/native/bundle/xschemrc": "b104034bb94b7a98c229b0842366cff4bd2cca7061a9cc56c15c57b2ca10c89d"
+      },
+      "status": "passed",
+      "saved_report": "/workspace/n2s-cloud/round7/continuation/align55-review-01/fresh-current-source-replay-05/cdb_tb_single_ended_ota_testbench_5t_ota/saved/report.json",
+      "existing_native_report": "/workspace/n2s-cloud/round7/continuation/align55-review-01/fresh-current-source-replay-05/cdb_tb_single_ended_ota_testbench_5t_ota/existing-native/report.json",
+      "original_artifacts_unchanged": true,
+      "pin_fidelity": {
+        "status": "passed",
+        "pins_status": "passed",
+        "attributes_status": "passed",
+        "policy": "named device identities; every ordered pin role and complete canonical electrical attributes; no terminal permutation",
+        "devices_compared": 6,
+        "pins_compared": 24,
+        "issues": []
+      },
+      "source_receipt": {
+        "name": "cdb_tb_single_ended_ota_testbench_5t_ota",
+        "top": "DUT",
+        "devices": 6,
+        "deck": "/workspace/n2s-cloud/round7/continuation/align55-review-01/fresh-current-source-replay-05/cdb_tb_single_ended_ota_testbench_5t_ota/saved/source_dut.sp",
+        "provenance": "caller_supplied_audited_DUT_text",
+        "parser_context": {
+          "dialect": "spice",
+          "ground_aliases": true
+        },
+        "parser_context_sha256": "4a1b51adf014976d5f7281fc86b196ac628c9915f501c4fa63d8a5213c53dca9",
+        "source_parse_policy": {
+          "policy_version": "original_source_ground_v1",
+          "source_sha256": "9bca1ec11501bfcfe967c7a165471e0bfb6f60066be1148cbd4bb9ce27d6ae15",
+          "authority": "original_source_language_or_declarations_not_parenthesized_instances",
+          "original_language": "spice_or_derived_spice",
+          "parser_kwargs": {
+            "dialect": "spice",
+            "ground_aliases": true
+          }
+        },
+        "source_parse_policy_sha256": "e2eb124cab8c522e063a420848ca9e0be2a4d9648a61a05a7a1c89d609220a02"
+      },
+      "wall_seconds": 0.826
+    },
+    {
+      "id": "cdb_tb_single_ended_ota_testbench_cascode_ota",
+      "drawing": "/workspace/n2s-cloud/round7/continuation/align55-review-01/cdb_tb_single_ended_ota_testbench_cascode_ota/schematic.drawio",
+      "drawing_sha256": "b240fa43de7cfa50253c02f13a88f4431d99351239e541021c300d0d8fa23868",
+      "lineage_record": "/workspace/n2s-cloud/round7/continuation/align55-review-01/cdb_tb_single_ended_ota_testbench_cascode_ota/record.json",
+      "source_parse_policy": {
+        "policy_version": "original_source_ground_v1",
+        "source_sha256": "6dd990883c514837d602c435b418229d60626561370311510731dd95e8595ece",
+        "authority": "original_source_language_or_declarations_not_parenthesized_instances",
+        "original_language": "spice_or_derived_spice",
+        "parser_kwargs": {
+          "dialect": "spice",
+          "ground_aliases": true
+        }
+      },
+      "source_parse_context": {
+        "dialect": "spice",
+        "ground_aliases": true
+      },
+      "input_native_sha256": {
+        "/workspace/n2s-cloud/round7/continuation/align55-review-01/cdb_tb_single_ended_ota_testbench_cascode_ota/schematic.drawio": "b240fa43de7cfa50253c02f13a88f4431d99351239e541021c300d0d8fa23868",
+        "/workspace/n2s-cloud/round7/continuation/align55-review-01/cdb_tb_single_ended_ota_testbench_cascode_ota/native/bundle/cdb_tb_single_ended_ota_testbench_cascode_ota.n2s.json": "1a264d18fedb3dcac1d2f8c05de838d641b8844bb04fddeec7e734907cb9ec99",
+        "/workspace/n2s-cloud/round7/continuation/align55-review-01/cdb_tb_single_ended_ota_testbench_cascode_ota/native/bundle/cdb_tb_single_ended_ota_testbench_cascode_ota.sch": "7c4ed85aab07f4b6faf704ea9628a02122208f9bfb4da3b6233bda37f22d5b9c",
+        "/workspace/n2s-cloud/round7/continuation/align55-review-01/cdb_tb_single_ended_ota_testbench_cascode_ota/native/bundle/xschemrc": "b104034bb94b7a98c229b0842366cff4bd2cca7061a9cc56c15c57b2ca10c89d"
+      },
+      "status": "passed",
+      "saved_report": "/workspace/n2s-cloud/round7/continuation/align55-review-01/fresh-current-source-replay-05/cdb_tb_single_ended_ota_testbench_cascode_ota/saved/report.json",
+      "existing_native_report": "/workspace/n2s-cloud/round7/continuation/align55-review-01/fresh-current-source-replay-05/cdb_tb_single_ended_ota_testbench_cascode_ota/existing-native/report.json",
+      "original_artifacts_unchanged": true,
+      "pin_fidelity": {
+        "status": "passed",
+        "pins_status": "passed",
+        "attributes_status": "passed",
+        "policy": "named device identities; every ordered pin role and complete canonical electrical attributes; no terminal permutation",
+        "devices_compared": 10,
+        "pins_compared": 40,
+        "issues": []
+      },
+      "source_receipt": {
+        "name": "cdb_tb_single_ended_ota_testbench_cascode_ota",
+        "top": "DUT",
+        "devices": 10,
+        "deck": "/workspace/n2s-cloud/round7/continuation/align55-review-01/fresh-current-source-replay-05/cdb_tb_single_ended_ota_testbench_cascode_ota/saved/source_dut.sp",
+        "provenance": "caller_supplied_audited_DUT_text",
+        "parser_context": {
+          "dialect": "spice",
+          "ground_aliases": true
+        },
+        "parser_context_sha256": "4a1b51adf014976d5f7281fc86b196ac628c9915f501c4fa63d8a5213c53dca9",
+        "source_parse_policy": {
+          "policy_version": "original_source_ground_v1",
+          "source_sha256": "6dd990883c514837d602c435b418229d60626561370311510731dd95e8595ece",
+          "authority": "original_source_language_or_declarations_not_parenthesized_instances",
+          "original_language": "spice_or_derived_spice",
+          "parser_kwargs": {
+            "dialect": "spice",
+            "ground_aliases": true
+          }
+        },
+        "source_parse_policy_sha256": "6131696bb7cd912ab143c716b78738ff7af07502fa9a10ae37e0a3906b3ba47a"
+      },
+      "wall_seconds": 0.809
+    },
+    {
+      "id": "cdb_tb_single_ended_ota_testbench_cm_ota",
+      "drawing": "/workspace/n2s-cloud/round7/continuation/align55-review-01/cdb_tb_single_ended_ota_testbench_cm_ota/schematic.drawio",
+      "drawing_sha256": "00cb5a3f4853f61076b772c65df5b9f5710540c7cf46204d8b131a331530270a",
+      "lineage_record": "/workspace/n2s-cloud/round7/continuation/align55-review-01/cdb_tb_single_ended_ota_testbench_cm_ota/record.json",
+      "source_parse_policy": {
+        "policy_version": "original_source_ground_v1",
+        "source_sha256": "e2c86c7733087eba70861e246340053c052cf19570f434c962364cb225538ba7",
+        "authority": "original_source_language_or_declarations_not_parenthesized_instances",
+        "original_language": "spice_or_derived_spice",
+        "parser_kwargs": {
+          "dialect": "spice",
+          "ground_aliases": true
+        }
+      },
+      "source_parse_context": {
+        "dialect": "spice",
+        "ground_aliases": true
+      },
+      "input_native_sha256": {
+        "/workspace/n2s-cloud/round7/continuation/align55-review-01/cdb_tb_single_ended_ota_testbench_cm_ota/schematic.drawio": "00cb5a3f4853f61076b772c65df5b9f5710540c7cf46204d8b131a331530270a",
+        "/workspace/n2s-cloud/round7/continuation/align55-review-01/cdb_tb_single_ended_ota_testbench_cm_ota/native/bundle/cdb_tb_single_ended_ota_testbench_cm_ota.n2s.json": "5b5ddfe6d4efe22e0496d73e1b031a59c141e1d848a96b2a689784706731fd50",
+        "/workspace/n2s-cloud/round7/continuation/align55-review-01/cdb_tb_single_ended_ota_testbench_cm_ota/native/bundle/cdb_tb_single_ended_ota_testbench_cm_ota.sch": "48e17708d9dd1c0966aa0e7b4b7e3bd3e5c2103245873a3385d28a2f664d27ff",
+        "/workspace/n2s-cloud/round7/continuation/align55-review-01/cdb_tb_single_ended_ota_testbench_cm_ota/native/bundle/xschemrc": "b104034bb94b7a98c229b0842366cff4bd2cca7061a9cc56c15c57b2ca10c89d"
+      },
+      "status": "passed",
+      "saved_report": "/workspace/n2s-cloud/round7/continuation/align55-review-01/fresh-current-source-replay-05/cdb_tb_single_ended_ota_testbench_cm_ota/saved/report.json",
+      "existing_native_report": "/workspace/n2s-cloud/round7/continuation/align55-review-01/fresh-current-source-replay-05/cdb_tb_single_ended_ota_testbench_cm_ota/existing-native/report.json",
+      "original_artifacts_unchanged": true,
+      "pin_fidelity": {
+        "status": "passed",
+        "pins_status": "passed",
+        "attributes_status": "passed",
+        "policy": "named device identities; every ordered pin role and complete canonical electrical attributes; no terminal permutation",
+        "devices_compared": 10,
+        "pins_compared": 40,
+        "issues": []
+      },
+      "source_receipt": {
+        "name": "cdb_tb_single_ended_ota_testbench_cm_ota",
+        "top": "DUT",
+        "devices": 10,
+        "deck": "/workspace/n2s-cloud/round7/continuation/align55-review-01/fresh-current-source-replay-05/cdb_tb_single_ended_ota_testbench_cm_ota/saved/source_dut.sp",
+        "provenance": "caller_supplied_audited_DUT_text",
+        "parser_context": {
+          "dialect": "spice",
+          "ground_aliases": true
+        },
+        "parser_context_sha256": "4a1b51adf014976d5f7281fc86b196ac628c9915f501c4fa63d8a5213c53dca9",
+        "source_parse_policy": {
+          "policy_version": "original_source_ground_v1",
+          "source_sha256": "e2c86c7733087eba70861e246340053c052cf19570f434c962364cb225538ba7",
+          "authority": "original_source_language_or_declarations_not_parenthesized_instances",
+          "original_language": "spice_or_derived_spice",
+          "parser_kwargs": {
+            "dialect": "spice",
+            "ground_aliases": true
+          }
+        },
+        "source_parse_policy_sha256": "446371cddd21cd8e48ec25882ca4137d38a6e2bad56af05403bfa45d08907d81"
+      },
+      "wall_seconds": 0.493
+    },
+    {
+      "id": "cdb_tb_single_ended_ota_testbench_lv_cas_ota",
+      "drawing": "/workspace/n2s-cloud/round7/continuation/align55-review-01/cdb_tb_single_ended_ota_testbench_lv_cas_ota/schematic.drawio",
+      "drawing_sha256": "e4e8a4b7e318ec50a8c197547072105c9eda1f34151c467cf61fe888c18f8468",
+      "lineage_record": "/workspace/n2s-cloud/round7/continuation/align55-review-01/cdb_tb_single_ended_ota_testbench_lv_cas_ota/record.json",
+      "source_parse_policy": {
+        "policy_version": "original_source_ground_v1",
+        "source_sha256": "f963a83a4247584bd5fd57cd903b14451fd54d90c735c72e68178b3cfc4b1835",
+        "authority": "original_source_language_or_declarations_not_parenthesized_instances",
+        "original_language": "spice_or_derived_spice",
+        "parser_kwargs": {
+          "dialect": "spice",
+          "ground_aliases": true
+        }
+      },
+      "source_parse_context": {
+        "dialect": "spice",
+        "ground_aliases": true
+      },
+      "input_native_sha256": {
+        "/workspace/n2s-cloud/round7/continuation/align55-review-01/cdb_tb_single_ended_ota_testbench_lv_cas_ota/schematic.drawio": "e4e8a4b7e318ec50a8c197547072105c9eda1f34151c467cf61fe888c18f8468",
+        "/workspace/n2s-cloud/round7/continuation/align55-review-01/cdb_tb_single_ended_ota_testbench_lv_cas_ota/native/bundle/cdb_tb_single_ended_ota_testbench_lv_cas_ota.n2s.json": "591a80bffb624c3a14909461b56667ba61fb1aa2f5afc2dc076ee0de5ece2733",
+        "/workspace/n2s-cloud/round7/continuation/align55-review-01/cdb_tb_single_ended_ota_testbench_lv_cas_ota/native/bundle/cdb_tb_single_ended_ota_testbench_lv_cas_ota.sch": "4c44f39142b5f7df53f38676d58f52fb9611e593a3f1ac738b71a42f445d6d60",
+        "/workspace/n2s-cloud/round7/continuation/align55-review-01/cdb_tb_single_ended_ota_testbench_lv_cas_ota/native/bundle/xschemrc": "b104034bb94b7a98c229b0842366cff4bd2cca7061a9cc56c15c57b2ca10c89d"
+      },
+      "status": "passed",
+      "saved_report": "/workspace/n2s-cloud/round7/continuation/align55-review-01/fresh-current-source-replay-05/cdb_tb_single_ended_ota_testbench_lv_cas_ota/saved/report.json",
+      "existing_native_report": "/workspace/n2s-cloud/round7/continuation/align55-review-01/fresh-current-source-replay-05/cdb_tb_single_ended_ota_testbench_lv_cas_ota/existing-native/report.json",
+      "original_artifacts_unchanged": true,
+      "pin_fidelity": {
+        "status": "passed",
+        "pins_status": "passed",
+        "attributes_status": "passed",
+        "policy": "named device identities; every ordered pin role and complete canonical electrical attributes; no terminal permutation",
+        "devices_compared": 8,
+        "pins_compared": 32,
+        "issues": []
+      },
+      "source_receipt": {
+        "name": "cdb_tb_single_ended_ota_testbench_lv_cas_ota",
+        "top": "DUT",
+        "devices": 8,
+        "deck": "/workspace/n2s-cloud/round7/continuation/align55-review-01/fresh-current-source-replay-05/cdb_tb_single_ended_ota_testbench_lv_cas_ota/saved/source_dut.sp",
+        "provenance": "caller_supplied_audited_DUT_text",
+        "parser_context": {
+          "dialect": "spice",
+          "ground_aliases": true
+        },
+        "parser_context_sha256": "4a1b51adf014976d5f7281fc86b196ac628c9915f501c4fa63d8a5213c53dca9",
+        "source_parse_policy": {
+          "policy_version": "original_source_ground_v1",
+          "source_sha256": "f963a83a4247584bd5fd57cd903b14451fd54d90c735c72e68178b3cfc4b1835",
+          "authority": "original_source_language_or_declarations_not_parenthesized_instances",
+          "original_language": "spice_or_derived_spice",
+          "parser_kwargs": {
+            "dialect": "spice",
+            "ground_aliases": true
+          }
+        },
+        "source_parse_policy_sha256": "ed2d1d0ccd09e8cede4305df99758232fa2c20e20dfc868528ef6b1b9cd649d4"
+      },
+      "wall_seconds": 0.411
+    },
+    {
+      "id": "cdb_lfa_cascode_current_mirror_ota",
+      "drawing": "/workspace/n2s-cloud/round7/continuation/align55-review-01/cdb_lfa_cascode_current_mirror_ota/schematic.drawio",
+      "drawing_sha256": "0dc6df9012d10aa714c80b71d2f9cb0e94d927c1c9b616abd0ec1cb80428d31d",
+      "lineage_record": "/workspace/n2s-cloud/round7/continuation/align55-review-01/cdb_lfa_cascode_current_mirror_ota/record.json",
+      "source_parse_policy": {
+        "policy_version": "original_source_ground_v1",
+        "source_sha256": "f334b9f70f168950db2184cbf27ddde4a4ed58711826ef553fd63e78e4524aed",
+        "authority": "original_source_language_or_declarations_not_parenthesized_instances",
+        "original_language": "spice_or_derived_spice",
+        "parser_kwargs": {
+          "dialect": "spice",
+          "ground_aliases": true
+        }
+      },
+      "source_parse_context": {
+        "dialect": "spice",
+        "ground_aliases": true
+      },
+      "input_native_sha256": {
+        "/workspace/n2s-cloud/round7/continuation/align55-review-01/cdb_lfa_cascode_current_mirror_ota/schematic.drawio": "0dc6df9012d10aa714c80b71d2f9cb0e94d927c1c9b616abd0ec1cb80428d31d",
+        "/workspace/n2s-cloud/round7/continuation/align55-review-01/cdb_lfa_cascode_current_mirror_ota/native/bundle/cdb_lfa_cascode_current_mirror_ota.n2s.json": "f6d186b504b79c90a7c64bfc5d9ced541d901f6a0fc2ea018233919834ab8928",
+        "/workspace/n2s-cloud/round7/continuation/align55-review-01/cdb_lfa_cascode_current_mirror_ota/native/bundle/cdb_lfa_cascode_current_mirror_ota.sch": "27b16d33289f0097a6682d902bd9d776c6a0e6a2ce6c236ff3221bae0d6a32d1",
+        "/workspace/n2s-cloud/round7/continuation/align55-review-01/cdb_lfa_cascode_current_mirror_ota/native/bundle/xschemrc": "b104034bb94b7a98c229b0842366cff4bd2cca7061a9cc56c15c57b2ca10c89d"
+      },
+      "status": "passed",
+      "saved_report": "/workspace/n2s-cloud/round7/continuation/align55-review-01/fresh-current-source-replay-05/cdb_lfa_cascode_current_mirror_ota/saved/report.json",
+      "existing_native_report": "/workspace/n2s-cloud/round7/continuation/align55-review-01/fresh-current-source-replay-05/cdb_lfa_cascode_current_mirror_ota/existing-native/report.json",
+      "original_artifacts_unchanged": true,
+      "pin_fidelity": {
+        "status": "passed",
+        "pins_status": "passed",
+        "attributes_status": "passed",
+        "policy": "named device identities; every ordered pin role and complete canonical electrical attributes; no terminal permutation",
+        "devices_compared": 27,
+        "pins_compared": 94,
+        "issues": []
+      },
+      "source_receipt": {
+        "name": "cdb_lfa_cascode_current_mirror_ota",
+        "top": "cdb_lfa_cascode_current_mirror_ota",
+        "devices": 27,
+        "deck": "/workspace/n2s-cloud/round7/continuation/align55-review-01/fresh-current-source-replay-05/cdb_lfa_cascode_current_mirror_ota/saved/source_dut.sp",
+        "provenance": "caller_supplied_audited_DUT_text",
+        "parser_context": {
+          "dialect": "spice",
+          "ground_aliases": true
+        },
+        "parser_context_sha256": "4a1b51adf014976d5f7281fc86b196ac628c9915f501c4fa63d8a5213c53dca9",
+        "source_parse_policy": {
+          "policy_version": "original_source_ground_v1",
+          "source_sha256": "f334b9f70f168950db2184cbf27ddde4a4ed58711826ef553fd63e78e4524aed",
+          "authority": "original_source_language_or_declarations_not_parenthesized_instances",
+          "original_language": "spice_or_derived_spice",
+          "parser_kwargs": {
+            "dialect": "spice",
+            "ground_aliases": true
+          }
+        },
+        "source_parse_policy_sha256": "e5e072b86cc8e5d37f8abc134c9baf19564d11125a5f525deb808661b0ae4792"
+      },
+      "wall_seconds": 0.957
+    },
+    {
+      "id": "cdb_lfa_comparator_not_clocked",
+      "drawing": "/workspace/n2s-cloud/round7/continuation/align55-review-01/cdb_lfa_comparator_not_clocked/schematic.drawio",
+      "drawing_sha256": "ee4d20a26f69b1bcdd6fb7f8c7e889dfaf08bf7903d0c48f791f16305417656b",
+      "lineage_record": "/workspace/n2s-cloud/round7/continuation/align55-review-01/cdb_lfa_comparator_not_clocked/record.json",
+      "source_parse_policy": {
+        "policy_version": "original_source_ground_v1",
+        "source_sha256": "917e037c8c5f9f4ac7150ece0407b880836a2aeea03a73205fee0709f8adb93b",
+        "authority": "original_source_language_or_declarations_not_parenthesized_instances",
+        "original_language": "spectre",
+        "parser_kwargs": {
+          "dialect": "spice",
+          "ground_aliases": false
+        }
+      },
+      "source_parse_context": {
+        "dialect": "spice",
+        "ground_aliases": false
+      },
+      "input_native_sha256": {
+        "/workspace/n2s-cloud/round7/continuation/align55-review-01/cdb_lfa_comparator_not_clocked/schematic.drawio": "ee4d20a26f69b1bcdd6fb7f8c7e889dfaf08bf7903d0c48f791f16305417656b",
+        "/workspace/n2s-cloud/round7/continuation/align55-review-01/cdb_lfa_comparator_not_clocked/native/bundle/cdb_lfa_comparator_not_clocked.n2s.json": "3639648290d4a4b45f5a6f6662b67b795eaba9325a5ae6817b21f7f2740b6c84",
+        "/workspace/n2s-cloud/round7/continuation/align55-review-01/cdb_lfa_comparator_not_clocked/native/bundle/cdb_lfa_comparator_not_clocked.sch": "2326fdda62366c4599ffe5b4010ca5cabc888adefdd9713497a6c84d9f41cfe8",
+        "/workspace/n2s-cloud/round7/continuation/align55-review-01/cdb_lfa_comparator_not_clocked/native/bundle/xschemrc": "b104034bb94b7a98c229b0842366cff4bd2cca7061a9cc56c15c57b2ca10c89d"
+      },
+      "status": "passed",
+      "saved_report": "/workspace/n2s-cloud/round7/continuation/align55-review-01/fresh-current-source-replay-05/cdb_lfa_comparator_not_clocked/saved/report.json",
+      "existing_native_report": "/workspace/n2s-cloud/round7/continuation/align55-review-01/fresh-current-source-replay-05/cdb_lfa_comparator_not_clocked/existing-native/report.json",
+      "original_artifacts_unchanged": true,
+      "pin_fidelity": {
+        "status": "passed",
+        "pins_status": "passed",
+        "attributes_status": "passed",
+        "policy": "named device identities; every ordered pin role and complete canonical electrical attributes; no terminal permutation",
+        "devices_compared": 22,
+        "pins_compared": 88,
+        "issues": []
+      },
+      "source_receipt": {
+        "name": "cdb_lfa_comparator_not_clocked",
+        "top": "cdb_lfa_comparator_not_clocked",
+        "devices": 22,
+        "deck": "/workspace/n2s-cloud/round7/continuation/align55-review-01/fresh-current-source-replay-05/cdb_lfa_comparator_not_clocked/saved/source_dut.sp",
+        "provenance": "caller_supplied_audited_DUT_text",
+        "parser_context": {
+          "dialect": "spice",
+          "ground_aliases": false
+        },
+        "parser_context_sha256": "f5f4a04ae45c62ffa113b604e9ee7c6896d50c8a61dca1fbe264e2e6547719ee",
+        "source_parse_policy": {
+          "policy_version": "original_source_ground_v1",
+          "source_sha256": "917e037c8c5f9f4ac7150ece0407b880836a2aeea03a73205fee0709f8adb93b",
+          "authority": "original_source_language_or_declarations_not_parenthesized_instances",
+          "original_language": "spectre",
+          "parser_kwargs": {
+            "dialect": "spice",
+            "ground_aliases": false
+          }
+        },
+        "source_parse_policy_sha256": "f3bcc47e1791026e05f5f4a5eb0152b86026fc68cb0b2dc6491e06f008e72c45"
+      },
+      "wall_seconds": 1.255
+    },
+    {
+      "id": "cdb_lfa_current_mirror_ota",
+      "drawing": "/workspace/n2s-cloud/round7/continuation/align55-review-01/cdb_lfa_current_mirror_ota/schematic.drawio",
+      "drawing_sha256": "c0a67eefa538de686c0ff392bfb6903069078e5bfa58b1ae32b03492e8035509",
+      "lineage_record": "/workspace/n2s-cloud/round7/continuation/align55-review-01/cdb_lfa_current_mirror_ota/record.json",
+      "source_parse_policy": {
+        "policy_version": "original_source_ground_v1",
+        "source_sha256": "2c806106d4ba86e5c40d3606978cf9bcd2f7872e7d4589424bf788d3fcc57e71",
+        "authority": "original_source_language_or_declarations_not_parenthesized_instances",
+        "original_language": "spice_or_derived_spice",
+        "parser_kwargs": {
+          "dialect": "spice",
+          "ground_aliases": true
+        }
+      },
+      "source_parse_context": {
+        "dialect": "spice",
+        "ground_aliases": true
+      },
+      "input_native_sha256": {
+        "/workspace/n2s-cloud/round7/continuation/align55-review-01/cdb_lfa_current_mirror_ota/schematic.drawio": "c0a67eefa538de686c0ff392bfb6903069078e5bfa58b1ae32b03492e8035509",
+        "/workspace/n2s-cloud/round7/continuation/align55-review-01/cdb_lfa_current_mirror_ota/native/bundle/cdb_lfa_current_mirror_ota.n2s.json": "3c8eef88ed2614c0f92b1a3b041f41f93d592732058081f9c1f58cc2452be168",
+        "/workspace/n2s-cloud/round7/continuation/align55-review-01/cdb_lfa_current_mirror_ota/native/bundle/cdb_lfa_current_mirror_ota.sch": "5f206983f011a4ff527e35e848d3bf978c1926a7ae6122048c4ceae01badd8ce",
+        "/workspace/n2s-cloud/round7/continuation/align55-review-01/cdb_lfa_current_mirror_ota/native/bundle/xschemrc": "b104034bb94b7a98c229b0842366cff4bd2cca7061a9cc56c15c57b2ca10c89d"
+      },
+      "status": "passed",
+      "saved_report": "/workspace/n2s-cloud/round7/continuation/align55-review-01/fresh-current-source-replay-05/cdb_lfa_current_mirror_ota/saved/report.json",
+      "existing_native_report": "/workspace/n2s-cloud/round7/continuation/align55-review-01/fresh-current-source-replay-05/cdb_lfa_current_mirror_ota/existing-native/report.json",
+      "original_artifacts_unchanged": true,
+      "pin_fidelity": {
+        "status": "passed",
+        "pins_status": "passed",
+        "attributes_status": "passed",
+        "policy": "named device identities; every ordered pin role and complete canonical electrical attributes; no terminal permutation",
+        "devices_compared": 17,
+        "pins_compared": 58,
+        "issues": []
+      },
+      "source_receipt": {
+        "name": "cdb_lfa_current_mirror_ota",
+        "top": "cdb_lfa_current_mirror_ota",
+        "devices": 17,
+        "deck": "/workspace/n2s-cloud/round7/continuation/align55-review-01/fresh-current-source-replay-05/cdb_lfa_current_mirror_ota/saved/source_dut.sp",
+        "provenance": "caller_supplied_audited_DUT_text",
+        "parser_context": {
+          "dialect": "spice",
+          "ground_aliases": true
+        },
+        "parser_context_sha256": "4a1b51adf014976d5f7281fc86b196ac628c9915f501c4fa63d8a5213c53dca9",
+        "source_parse_policy": {
+          "policy_version": "original_source_ground_v1",
+          "source_sha256": "2c806106d4ba86e5c40d3606978cf9bcd2f7872e7d4589424bf788d3fcc57e71",
+          "authority": "original_source_language_or_declarations_not_parenthesized_instances",
+          "original_language": "spice_or_derived_spice",
+          "parser_kwargs": {
+            "dialect": "spice",
+            "ground_aliases": true
+          }
+        },
+        "source_parse_policy_sha256": "676501048a82460eee6085aaf1de4049ddf0e4439a810ba4b2358292d8eab6b1"
+      },
+      "wall_seconds": 0.636
+    },
+    {
+      "id": "cdb_lfa_five_transistor_ota",
+      "drawing": "/workspace/n2s-cloud/round7/continuation/align55-review-01/cdb_lfa_five_transistor_ota/schematic.drawio",
+      "drawing_sha256": "af1eaacb0547bc4dadaacb3823086c98385881248a99ccd9590a486412947815",
+      "lineage_record": "/workspace/n2s-cloud/round7/continuation/align55-review-01/cdb_lfa_five_transistor_ota/record.json",
+      "source_parse_policy": {
+        "policy_version": "original_source_ground_v1",
+        "source_sha256": "5018f00da45eae9a016c6aa73ff1f1428bf8c97a0542376970fb33515a04c9f7",
+        "authority": "original_source_language_or_declarations_not_parenthesized_instances",
+        "original_language": "spice_or_derived_spice",
+        "parser_kwargs": {
+          "dialect": "spice",
+          "ground_aliases": true
+        }
+      },
+      "source_parse_context": {
+        "dialect": "spice",
+        "ground_aliases": true
+      },
+      "input_native_sha256": {
+        "/workspace/n2s-cloud/round7/continuation/align55-review-01/cdb_lfa_five_transistor_ota/schematic.drawio": "af1eaacb0547bc4dadaacb3823086c98385881248a99ccd9590a486412947815",
+        "/workspace/n2s-cloud/round7/continuation/align55-review-01/cdb_lfa_five_transistor_ota/native/bundle/cdb_lfa_five_transistor_ota.n2s.json": "137850219ff39ba2b58b2fd6bfe9fad62cc27523020c3a81bdc8673dbc83821a",
+        "/workspace/n2s-cloud/round7/continuation/align55-review-01/cdb_lfa_five_transistor_ota/native/bundle/cdb_lfa_five_transistor_ota.sch": "7ebceaba2d4be94844fd19c5eb3f3b97af4693e00d3f733987bb2e9d7f5019ff",
+        "/workspace/n2s-cloud/round7/continuation/align55-review-01/cdb_lfa_five_transistor_ota/native/bundle/xschemrc": "b104034bb94b7a98c229b0842366cff4bd2cca7061a9cc56c15c57b2ca10c89d"
+      },
+      "status": "passed",
+      "saved_report": "/workspace/n2s-cloud/round7/continuation/align55-review-01/fresh-current-source-replay-05/cdb_lfa_five_transistor_ota/saved/report.json",
+      "existing_native_report": "/workspace/n2s-cloud/round7/continuation/align55-review-01/fresh-current-source-replay-05/cdb_lfa_five_transistor_ota/existing-native/report.json",
+      "original_artifacts_unchanged": true,
+      "pin_fidelity": {
+        "status": "passed",
+        "pins_status": "passed",
+        "attributes_status": "passed",
+        "policy": "named device identities; every ordered pin role and complete canonical electrical attributes; no terminal permutation",
+        "devices_compared": 6,
+        "pins_compared": 24,
+        "issues": []
+      },
+      "source_receipt": {
+        "name": "cdb_lfa_five_transistor_ota",
+        "top": "five_transistor_OTA",
+        "devices": 6,
+        "deck": "/workspace/n2s-cloud/round7/continuation/align55-review-01/fresh-current-source-replay-05/cdb_lfa_five_transistor_ota/saved/source_dut.sp",
+        "provenance": "caller_supplied_audited_DUT_text",
+        "parser_context": {
+          "dialect": "spice",
+          "ground_aliases": true
+        },
+        "parser_context_sha256": "4a1b51adf014976d5f7281fc86b196ac628c9915f501c4fa63d8a5213c53dca9",
+        "source_parse_policy": {
+          "policy_version": "original_source_ground_v1",
+          "source_sha256": "5018f00da45eae9a016c6aa73ff1f1428bf8c97a0542376970fb33515a04c9f7",
+          "authority": "original_source_language_or_declarations_not_parenthesized_instances",
+          "original_language": "spice_or_derived_spice",
+          "parser_kwargs": {
+            "dialect": "spice",
+            "ground_aliases": true
+          }
+        },
+        "source_parse_policy_sha256": "36e33cb718338c9070a4303ada35c985d01e53925aa2ae8af8eabaca2c801f64"
+      },
+      "wall_seconds": 0.439
+    },
+    {
+      "id": "cdb_lfa_five_transistor_ota_stacked_single_ended",
+      "drawing": "/workspace/n2s-cloud/round7/continuation/align55-review-01/cdb_lfa_five_transistor_ota_stacked_single_ended/schematic.drawio",
+      "drawing_sha256": "74d2eeabf344985228f84a305a1c8f1aa1e473cd37a5245c3b1f8fa74b016a7e",
+      "lineage_record": "/workspace/n2s-cloud/round7/continuation/align55-review-01/cdb_lfa_five_transistor_ota_stacked_single_ended/record.json",
+      "source_parse_policy": {
+        "policy_version": "original_source_ground_v1",
+        "source_sha256": "64ca313f46bcf69570d7216773d94b3af95a3abb25039839fb1276d417bdf6c7",
+        "authority": "original_source_language_or_declarations_not_parenthesized_instances",
+        "original_language": "spice_or_derived_spice",
+        "parser_kwargs": {
+          "dialect": "spice",
+          "ground_aliases": true
+        }
+      },
+      "source_parse_context": {
+        "dialect": "spice",
+        "ground_aliases": true
+      },
+      "input_native_sha256": {
+        "/workspace/n2s-cloud/round7/continuation/align55-review-01/cdb_lfa_five_transistor_ota_stacked_single_ended/schematic.drawio": "74d2eeabf344985228f84a305a1c8f1aa1e473cd37a5245c3b1f8fa74b016a7e",
+        "/workspace/n2s-cloud/round7/continuation/align55-review-01/cdb_lfa_five_transistor_ota_stacked_single_ended/native/bundle/cdb_lfa_five_transistor_ota_stacked_single_ended.n2s.json": "1e770ca2d38562db3e69898bf07016a461e2eb95981b271c55a481cc31e3fa0b",
+        "/workspace/n2s-cloud/round7/continuation/align55-review-01/cdb_lfa_five_transistor_ota_stacked_single_ended/native/bundle/cdb_lfa_five_transistor_ota_stacked_single_ended.sch": "3008699dfcf9882a0fc997f997eaff5436967225c4f4027f9c7229fbaf2fff1c",
+        "/workspace/n2s-cloud/round7/continuation/align55-review-01/cdb_lfa_five_transistor_ota_stacked_single_ended/native/bundle/xschemrc": "b104034bb94b7a98c229b0842366cff4bd2cca7061a9cc56c15c57b2ca10c89d"
+      },
+      "status": "passed",
+      "saved_report": "/workspace/n2s-cloud/round7/continuation/align55-review-01/fresh-current-source-replay-05/cdb_lfa_five_transistor_ota_stacked_single_ended/saved/report.json",
+      "existing_native_report": "/workspace/n2s-cloud/round7/continuation/align55-review-01/fresh-current-source-replay-05/cdb_lfa_five_transistor_ota_stacked_single_ended/existing-native/report.json",
+      "original_artifacts_unchanged": true,
+      "pin_fidelity": {
+        "status": "passed",
+        "pins_status": "passed",
+        "attributes_status": "passed",
+        "policy": "named device identities; every ordered pin role and complete canonical electrical attributes; no terminal permutation",
+        "devices_compared": 17,
+        "pins_compared": 58,
+        "issues": []
+      },
+      "source_receipt": {
+        "name": "cdb_lfa_five_transistor_ota_stacked_single_ended",
+        "top": "cdb_lfa_five_transistor_ota_stacked_single_ended",
+        "devices": 17,
+        "deck": "/workspace/n2s-cloud/round7/continuation/align55-review-01/fresh-current-source-replay-05/cdb_lfa_five_transistor_ota_stacked_single_ended/saved/source_dut.sp",
+        "provenance": "caller_supplied_audited_DUT_text",
+        "parser_context": {
+          "dialect": "spice",
+          "ground_aliases": true
+        },
+        "parser_context_sha256": "4a1b51adf014976d5f7281fc86b196ac628c9915f501c4fa63d8a5213c53dca9",
+        "source_parse_policy": {
+          "policy_version": "original_source_ground_v1",
+          "source_sha256": "64ca313f46bcf69570d7216773d94b3af95a3abb25039839fb1276d417bdf6c7",
+          "authority": "original_source_language_or_declarations_not_parenthesized_instances",
+          "original_language": "spice_or_derived_spice",
+          "parser_kwargs": {
+            "dialect": "spice",
+            "ground_aliases": true
+          }
+        },
+        "source_parse_policy_sha256": "354ab8ca17af29a47d9f167e754eaffd5bef008cdaa1ca50881ddb0698209e7d"
+      },
+      "wall_seconds": 0.557
+    },
+    {
+      "id": "cdb_lfa_five_transistor_ota_v2",
+      "drawing": "/workspace/n2s-cloud/round7/continuation/align55-review-01/cdb_lfa_five_transistor_ota_v2/schematic.drawio",
+      "drawing_sha256": "6d6a70a42eda0f242ed8d77cb58c025ad89a6a368de6d5cb4dd71bd07ad71aa0",
+      "lineage_record": "/workspace/n2s-cloud/round7/continuation/align55-review-01/cdb_lfa_five_transistor_ota_v2/record.json",
+      "source_parse_policy": {
+        "policy_version": "original_source_ground_v1",
+        "source_sha256": "484ae2f3aaabf94f5291a758cc68445c14ee06c14ca9a6408208dd4627afee13",
+        "authority": "original_source_language_or_declarations_not_parenthesized_instances",
+        "original_language": "spice_or_derived_spice",
+        "parser_kwargs": {
+          "dialect": "spice",
+          "ground_aliases": true
+        }
+      },
+      "source_parse_context": {
+        "dialect": "spice",
+        "ground_aliases": true
+      },
+      "input_native_sha256": {
+        "/workspace/n2s-cloud/round7/continuation/align55-review-01/cdb_lfa_five_transistor_ota_v2/schematic.drawio": "6d6a70a42eda0f242ed8d77cb58c025ad89a6a368de6d5cb4dd71bd07ad71aa0",
+        "/workspace/n2s-cloud/round7/continuation/align55-review-01/cdb_lfa_five_transistor_ota_v2/native/bundle/cdb_lfa_five_transistor_ota_v2.n2s.json": "9464a3ea8c8d0b1cf8b562f6d40025f813ae1915d5bdac0cfcecced2135afaf1",
+        "/workspace/n2s-cloud/round7/continuation/align55-review-01/cdb_lfa_five_transistor_ota_v2/native/bundle/cdb_lfa_five_transistor_ota_v2.sch": "3fc3a8c1a9b8ca1fe9c17154e91e41f05670dca628e9265291f3eeb1a36520d7",
+        "/workspace/n2s-cloud/round7/continuation/align55-review-01/cdb_lfa_five_transistor_ota_v2/native/bundle/xschemrc": "b104034bb94b7a98c229b0842366cff4bd2cca7061a9cc56c15c57b2ca10c89d"
+      },
+      "status": "failed",
+      "saved_report": "/workspace/n2s-cloud/round7/continuation/align55-review-01/fresh-current-source-replay-05/cdb_lfa_five_transistor_ota_v2/saved/report.json",
+      "existing_native_report": "/workspace/n2s-cloud/round7/continuation/align55-review-01/fresh-current-source-replay-05/cdb_lfa_five_transistor_ota_v2/existing-native/report.json",
+      "original_artifacts_unchanged": true,
+      "pin_fidelity": {
+        "status": "passed",
+        "pins_status": "passed",
+        "attributes_status": "passed",
+        "policy": "named device identities; every ordered pin role and complete canonical electrical attributes; no terminal permutation",
+        "devices_compared": 11,
+        "pins_compared": 34,
+        "issues": []
+      },
+      "source_receipt": {
+        "name": "cdb_lfa_five_transistor_ota_v2",
+        "top": "cdb_lfa_five_transistor_ota_v2",
+        "devices": 11,
+        "deck": "/workspace/n2s-cloud/round7/continuation/align55-review-01/fresh-current-source-replay-05/cdb_lfa_five_transistor_ota_v2/saved/source_dut.sp",
+        "provenance": "caller_supplied_audited_DUT_text",
+        "parser_context": {
+          "dialect": "spice",
+          "ground_aliases": true
+        },
+        "parser_context_sha256": "4a1b51adf014976d5f7281fc86b196ac628c9915f501c4fa63d8a5213c53dca9",
+        "source_parse_policy": {
+          "policy_version": "original_source_ground_v1",
+          "source_sha256": "484ae2f3aaabf94f5291a758cc68445c14ee06c14ca9a6408208dd4627afee13",
+          "authority": "original_source_language_or_declarations_not_parenthesized_instances",
+          "original_language": "spice_or_derived_spice",
+          "parser_kwargs": {
+            "dialect": "spice",
+            "ground_aliases": true
+          }
+        },
+        "source_parse_policy_sha256": "012230e5a74f5a1c3bd6a176c8ecf5ef87b77e46ef064fdf4196696d2af879c3"
+      },
+      "wall_seconds": 0.386
+    },
+    {
+      "id": "cdb_lfa_fully_differential_telescopic_ota",
+      "drawing": "/workspace/n2s-cloud/round7/continuation/align55-review-01/cdb_lfa_fully_differential_telescopic_ota/schematic.drawio",
+      "drawing_sha256": "81c33c0012d6d8c7e1b40163afa8b64c102be4909a4f8b5e9e96acac30d15ef6",
+      "lineage_record": "/workspace/n2s-cloud/round7/continuation/align55-review-01/cdb_lfa_fully_differential_telescopic_ota/record.json",
+      "source_parse_policy": {
+        "policy_version": "original_source_ground_v1",
+        "source_sha256": "c94ee216009760d2f09484db163413167a1bb4c0fa24b1f318a864b77e0a54cb",
+        "authority": "original_source_language_or_declarations_not_parenthesized_instances",
+        "original_language": "spice_or_derived_spice",
+        "parser_kwargs": {
+          "dialect": "spice",
+          "ground_aliases": true
+        }
+      },
+      "source_parse_context": {
+        "dialect": "spice",
+        "ground_aliases": true
+      },
+      "input_native_sha256": {
+        "/workspace/n2s-cloud/round7/continuation/align55-review-01/cdb_lfa_fully_differential_telescopic_ota/schematic.drawio": "81c33c0012d6d8c7e1b40163afa8b64c102be4909a4f8b5e9e96acac30d15ef6",
+        "/workspace/n2s-cloud/round7/continuation/align55-review-01/cdb_lfa_fully_differential_telescopic_ota/native/bundle/cdb_lfa_fully_differential_telescopic_ota.n2s.json": "d4f5217029ae9ad8cfcefac2f94bbe724aad2d04a204642a5360266877d52c17",
+        "/workspace/n2s-cloud/round7/continuation/align55-review-01/cdb_lfa_fully_differential_telescopic_ota/native/bundle/cdb_lfa_fully_differential_telescopic_ota.sch": "1789f02493b93a377d1535a226d12584ebb3f0290c95b4ef552e2b6885052ebb",
+        "/workspace/n2s-cloud/round7/continuation/align55-review-01/cdb_lfa_fully_differential_telescopic_ota/native/bundle/xschemrc": "b104034bb94b7a98c229b0842366cff4bd2cca7061a9cc56c15c57b2ca10c89d"
+      },
+      "status": "passed",
+      "saved_report": "/workspace/n2s-cloud/round7/continuation/align55-review-01/fresh-current-source-replay-05/cdb_lfa_fully_differential_telescopic_ota/saved/report.json",
+      "existing_native_report": "/workspace/n2s-cloud/round7/continuation/align55-review-01/fresh-current-source-replay-05/cdb_lfa_fully_differential_telescopic_ota/existing-native/report.json",
+      "original_artifacts_unchanged": true,
+      "pin_fidelity": {
+        "status": "passed",
+        "pins_status": "passed",
+        "attributes_status": "passed",
+        "policy": "named device identities; every ordered pin role and complete canonical electrical attributes; no terminal permutation",
+        "devices_compared": 12,
+        "pins_compared": 44,
+        "issues": []
+      },
+      "source_receipt": {
+        "name": "cdb_lfa_fully_differential_telescopic_ota",
+        "top": "DC_converter_2018_11_09_telescopic_ota_schematic",
+        "devices": 12,
+        "deck": "/workspace/n2s-cloud/round7/continuation/align55-review-01/fresh-current-source-replay-05/cdb_lfa_fully_differential_telescopic_ota/saved/source_dut.sp",
+        "provenance": "caller_supplied_audited_DUT_text",
+        "parser_context": {
+          "dialect": "spice",
+          "ground_aliases": true
+        },
+        "parser_context_sha256": "4a1b51adf014976d5f7281fc86b196ac628c9915f501c4fa63d8a5213c53dca9",
+        "source_parse_policy": {
+          "policy_version": "original_source_ground_v1",
+          "source_sha256": "c94ee216009760d2f09484db163413167a1bb4c0fa24b1f318a864b77e0a54cb",
+          "authority": "original_source_language_or_declarations_not_parenthesized_instances",
+          "original_language": "spice_or_derived_spice",
+          "parser_kwargs": {
+            "dialect": "spice",
+            "ground_aliases": true
+          }
+        },
+        "source_parse_policy_sha256": "82ef5cea5a353870d16ce32e5196e6dbf1476b01357203d764a446afc190c286"
+      },
+      "wall_seconds": 0.378
+    },
+    {
+      "id": "cdb_lfa_telescopic_ota_fully_differential",
+      "drawing": "/workspace/n2s-cloud/round7/continuation/align55-review-01/cdb_lfa_telescopic_ota_fully_differential/schematic.drawio",
+      "drawing_sha256": "2c0bfbffbd9599c0eb0b8bb9c2bbe562790f88800ac4b317674b6afa24b41e61",
+      "lineage_record": "/workspace/n2s-cloud/round7/continuation/align55-review-01/cdb_lfa_telescopic_ota_fully_differential/record.json",
+      "source_parse_policy": {
+        "policy_version": "original_source_ground_v1",
+        "source_sha256": "72f422e7ff2b3f48a80d6aa64de804372baceb83eee3e8a50258615f1f97328a",
+        "authority": "original_source_language_or_declarations_not_parenthesized_instances",
+        "original_language": "spice_or_derived_spice",
+        "parser_kwargs": {
+          "dialect": "spice",
+          "ground_aliases": true
+        }
+      },
+      "source_parse_context": {
+        "dialect": "spice",
+        "ground_aliases": true
+      },
+      "input_native_sha256": {
+        "/workspace/n2s-cloud/round7/continuation/align55-review-01/cdb_lfa_telescopic_ota_fully_differential/schematic.drawio": "2c0bfbffbd9599c0eb0b8bb9c2bbe562790f88800ac4b317674b6afa24b41e61",
+        "/workspace/n2s-cloud/round7/continuation/align55-review-01/cdb_lfa_telescopic_ota_fully_differential/native/bundle/cdb_lfa_telescopic_ota_fully_differential.n2s.json": "76d1e95cc13cc84af042ee27841785da4c0cdcb713f17dcbf8b4d7180f7cbac7",
+        "/workspace/n2s-cloud/round7/continuation/align55-review-01/cdb_lfa_telescopic_ota_fully_differential/native/bundle/cdb_lfa_telescopic_ota_fully_differential.sch": "28c8dfcbb8ca5fb1b39587058402ce7d500c475034cb054f34a8edb21649a360",
+        "/workspace/n2s-cloud/round7/continuation/align55-review-01/cdb_lfa_telescopic_ota_fully_differential/native/bundle/xschemrc": "b104034bb94b7a98c229b0842366cff4bd2cca7061a9cc56c15c57b2ca10c89d"
+      },
+      "status": "passed",
+      "saved_report": "/workspace/n2s-cloud/round7/continuation/align55-review-01/fresh-current-source-replay-05/cdb_lfa_telescopic_ota_fully_differential/saved/report.json",
+      "existing_native_report": "/workspace/n2s-cloud/round7/continuation/align55-review-01/fresh-current-source-replay-05/cdb_lfa_telescopic_ota_fully_differential/existing-native/report.json",
+      "original_artifacts_unchanged": true,
+      "pin_fidelity": {
+        "status": "passed",
+        "pins_status": "passed",
+        "attributes_status": "passed",
+        "policy": "named device identities; every ordered pin role and complete canonical electrical attributes; no terminal permutation",
+        "devices_compared": 10,
+        "pins_compared": 40,
+        "issues": []
+      },
+      "source_receipt": {
+        "name": "cdb_lfa_telescopic_ota_fully_differential",
+        "top": "telescopic_ota",
+        "devices": 10,
+        "deck": "/workspace/n2s-cloud/round7/continuation/align55-review-01/fresh-current-source-replay-05/cdb_lfa_telescopic_ota_fully_differential/saved/source_dut.sp",
+        "provenance": "caller_supplied_audited_DUT_text",
+        "parser_context": {
+          "dialect": "spice",
+          "ground_aliases": true
+        },
+        "parser_context_sha256": "4a1b51adf014976d5f7281fc86b196ac628c9915f501c4fa63d8a5213c53dca9",
+        "source_parse_policy": {
+          "policy_version": "original_source_ground_v1",
+          "source_sha256": "72f422e7ff2b3f48a80d6aa64de804372baceb83eee3e8a50258615f1f97328a",
+          "authority": "original_source_language_or_declarations_not_parenthesized_instances",
+          "original_language": "spice_or_derived_spice",
+          "parser_kwargs": {
+            "dialect": "spice",
+            "ground_aliases": true
+          }
+        },
+        "source_parse_policy_sha256": "b89a76eda45320121773f67b44fffb0e6bd7288e52d58c6fd1945554b05d547a"
+      },
+      "wall_seconds": 0.684
+    },
+    {
+      "id": "cdb_lfa_telescopic_ota_fully_differential_sc_cmfb",
+      "drawing": "/workspace/n2s-cloud/round7/continuation/align55-review-01/cdb_lfa_telescopic_ota_fully_differential_sc_cmfb/schematic.drawio",
+      "drawing_sha256": "021dc559c487a292a61b7b5b8bedd3a03d7713f9b0d17690b2d934ad9cec9b47",
+      "lineage_record": "/workspace/n2s-cloud/round7/continuation/align55-review-01/cdb_lfa_telescopic_ota_fully_differential_sc_cmfb/record.json",
+      "source_parse_policy": {
+        "policy_version": "original_source_ground_v1",
+        "source_sha256": "7b510b0deb49dbca476b851817423c5d55ec4c01f20191f8c4e5fcd9b028c39b",
+        "authority": "original_source_language_or_declarations_not_parenthesized_instances",
+        "original_language": "spice_or_derived_spice",
+        "parser_kwargs": {
+          "dialect": "spice",
+          "ground_aliases": true
+        }
+      },
+      "source_parse_context": {
+        "dialect": "spice",
+        "ground_aliases": true
+      },
+      "input_native_sha256": {
+        "/workspace/n2s-cloud/round7/continuation/align55-review-01/cdb_lfa_telescopic_ota_fully_differential_sc_cmfb/schematic.drawio": "021dc559c487a292a61b7b5b8bedd3a03d7713f9b0d17690b2d934ad9cec9b47",
+        "/workspace/n2s-cloud/round7/continuation/align55-review-01/cdb_lfa_telescopic_ota_fully_differential_sc_cmfb/native/bundle/cdb_lfa_telescopic_ota_fully_differential_sc_cmfb.n2s.json": "f9081a417646c36969bcbd497e9cb19c72a7f384828bb9608e3e8ed8031611d1",
+        "/workspace/n2s-cloud/round7/continuation/align55-review-01/cdb_lfa_telescopic_ota_fully_differential_sc_cmfb/native/bundle/cdb_lfa_telescopic_ota_fully_differential_sc_cmfb.sch": "b868cbf5969678e2f97b24c7018a25fd0379c17ec4db3a3ac5dfc03af25d2470",
+        "/workspace/n2s-cloud/round7/continuation/align55-review-01/cdb_lfa_telescopic_ota_fully_differential_sc_cmfb/native/bundle/xschemrc": "b104034bb94b7a98c229b0842366cff4bd2cca7061a9cc56c15c57b2ca10c89d"
+      },
+      "status": "passed",
+      "saved_report": "/workspace/n2s-cloud/round7/continuation/align55-review-01/fresh-current-source-replay-05/cdb_lfa_telescopic_ota_fully_differential_sc_cmfb/saved/report.json",
+      "existing_native_report": "/workspace/n2s-cloud/round7/continuation/align55-review-01/fresh-current-source-replay-05/cdb_lfa_telescopic_ota_fully_differential_sc_cmfb/existing-native/report.json",
+      "original_artifacts_unchanged": true,
+      "pin_fidelity": {
+        "status": "passed",
+        "pins_status": "passed",
+        "attributes_status": "passed",
+        "policy": "named device identities; every ordered pin role and complete canonical electrical attributes; no terminal permutation",
+        "devices_compared": 10,
+        "pins_compared": 40,
+        "issues": []
+      },
+      "source_receipt": {
+        "name": "cdb_lfa_telescopic_ota_fully_differential_sc_cmfb",
+        "top": "DC_converter_2018_11_09_telescopic_ota_schematic",
+        "devices": 10,
+        "deck": "/workspace/n2s-cloud/round7/continuation/align55-review-01/fresh-current-source-replay-05/cdb_lfa_telescopic_ota_fully_differential_sc_cmfb/saved/source_dut.sp",
+        "provenance": "caller_supplied_audited_DUT_text",
+        "parser_context": {
+          "dialect": "spice",
+          "ground_aliases": true
+        },
+        "parser_context_sha256": "4a1b51adf014976d5f7281fc86b196ac628c9915f501c4fa63d8a5213c53dca9",
+        "source_parse_policy": {
+          "policy_version": "original_source_ground_v1",
+          "source_sha256": "7b510b0deb49dbca476b851817423c5d55ec4c01f20191f8c4e5fcd9b028c39b",
+          "authority": "original_source_language_or_declarations_not_parenthesized_instances",
+          "original_language": "spice_or_derived_spice",
+          "parser_kwargs": {
+            "dialect": "spice",
+            "ground_aliases": true
+          }
+        },
+        "source_parse_policy_sha256": "e73134aed9dc00436978404f45ffaee7f467bbfbdef8ff85a0ebdc88fa674aae"
+      },
+      "wall_seconds": 0.945
+    },
+    {
+      "id": "cdb_lfa_telescopic_ota_stacked_single_ended",
+      "drawing": "/workspace/n2s-cloud/round7/continuation/align55-review-01/cdb_lfa_telescopic_ota_stacked_single_ended/schematic.drawio",
+      "drawing_sha256": "a59115f062a0ad6a20810860cf98bd697b309b9ac86b40d8c78d9b5faa62d3f5",
+      "lineage_record": "/workspace/n2s-cloud/round7/continuation/align55-review-01/cdb_lfa_telescopic_ota_stacked_single_ended/record.json",
+      "source_parse_policy": {
+        "policy_version": "original_source_ground_v1",
+        "source_sha256": "1766feaac0a1f6d5145ede6499252fe3f335d94bc7cb782d0ac048d7727d5485",
+        "authority": "original_source_language_or_declarations_not_parenthesized_instances",
+        "original_language": "spice_or_derived_spice",
+        "parser_kwargs": {
+          "dialect": "spice",
+          "ground_aliases": true
+        }
+      },
+      "source_parse_context": {
+        "dialect": "spice",
+        "ground_aliases": true
+      },
+      "input_native_sha256": {
+        "/workspace/n2s-cloud/round7/continuation/align55-review-01/cdb_lfa_telescopic_ota_stacked_single_ended/schematic.drawio": "a59115f062a0ad6a20810860cf98bd697b309b9ac86b40d8c78d9b5faa62d3f5",
+        "/workspace/n2s-cloud/round7/continuation/align55-review-01/cdb_lfa_telescopic_ota_stacked_single_ended/native/bundle/cdb_lfa_telescopic_ota_stacked_single_ended.n2s.json": "9a7dcd539fb5108fd0885cb6a2612c663c6a33beffc2c4d78251da4e83767948",
+        "/workspace/n2s-cloud/round7/continuation/align55-review-01/cdb_lfa_telescopic_ota_stacked_single_ended/native/bundle/cdb_lfa_telescopic_ota_stacked_single_ended.sch": "14bcd1a18eeeb27835ca6c8e3bdd7e94e993c98070de789d3d869917999b47d5",
+        "/workspace/n2s-cloud/round7/continuation/align55-review-01/cdb_lfa_telescopic_ota_stacked_single_ended/native/bundle/xschemrc": "b104034bb94b7a98c229b0842366cff4bd2cca7061a9cc56c15c57b2ca10c89d"
+      },
+      "status": "passed",
+      "saved_report": "/workspace/n2s-cloud/round7/continuation/align55-review-01/fresh-current-source-replay-05/cdb_lfa_telescopic_ota_stacked_single_ended/saved/report.json",
+      "existing_native_report": "/workspace/n2s-cloud/round7/continuation/align55-review-01/fresh-current-source-replay-05/cdb_lfa_telescopic_ota_stacked_single_ended/existing-native/report.json",
+      "original_artifacts_unchanged": true,
+      "pin_fidelity": {
+        "status": "passed",
+        "pins_status": "passed",
+        "attributes_status": "passed",
+        "policy": "named device identities; every ordered pin role and complete canonical electrical attributes; no terminal permutation",
+        "devices_compared": 36,
+        "pins_compared": 144,
+        "issues": []
+      },
+      "source_receipt": {
+        "name": "cdb_lfa_telescopic_ota_stacked_single_ended",
+        "top": "telescopic_ota",
+        "devices": 36,
+        "deck": "/workspace/n2s-cloud/round7/continuation/align55-review-01/fresh-current-source-replay-05/cdb_lfa_telescopic_ota_stacked_single_ended/saved/source_dut.sp",
+        "provenance": "caller_supplied_audited_DUT_text",
+        "parser_context": {
+          "dialect": "spice",
+          "ground_aliases": true
+        },
+        "parser_context_sha256": "4a1b51adf014976d5f7281fc86b196ac628c9915f501c4fa63d8a5213c53dca9",
+        "source_parse_policy": {
+          "policy_version": "original_source_ground_v1",
+          "source_sha256": "1766feaac0a1f6d5145ede6499252fe3f335d94bc7cb782d0ac048d7727d5485",
+          "authority": "original_source_language_or_declarations_not_parenthesized_instances",
+          "original_language": "spice_or_derived_spice",
+          "parser_kwargs": {
+            "dialect": "spice",
+            "ground_aliases": true
+          }
+        },
+        "source_parse_policy_sha256": "d758992a86507385216a257f6bb19acc17af8220032d1eeaeef9425e7239b9e6"
+      },
+      "wall_seconds": 2.34
+    },
+    {
+      "id": "cdb_pm_sc_dc_dc_converter_3_1",
+      "drawing": "/workspace/n2s-cloud/round7/continuation/align55-review-01/cdb_pm_sc_dc_dc_converter_3_1/schematic.drawio",
+      "drawing_sha256": "3df87f2fbe9f62045a185c07a06446b5eac2ca01fa33a9eb783ea95f0a09fe4f",
+      "lineage_record": "/workspace/n2s-cloud/round7/continuation/align55-review-01/cdb_pm_sc_dc_dc_converter_3_1/record.json",
+      "source_parse_policy": {
+        "policy_version": "original_source_ground_v1",
+        "source_sha256": "5f3b77af7ee8e9408e46a1b6ec1627e06b27a879fa0919abe0100a00b32f4ee7",
+        "authority": "original_source_language_or_declarations_not_parenthesized_instances",
+        "original_language": "spice_or_derived_spice",
+        "parser_kwargs": {
+          "dialect": "spice",
+          "ground_aliases": true
+        }
+      },
+      "source_parse_context": {
+        "dialect": "spice",
+        "ground_aliases": true
+      },
+      "input_native_sha256": {
+        "/workspace/n2s-cloud/round7/continuation/align55-review-01/cdb_pm_sc_dc_dc_converter_3_1/schematic.drawio": "3df87f2fbe9f62045a185c07a06446b5eac2ca01fa33a9eb783ea95f0a09fe4f",
+        "/workspace/n2s-cloud/round7/continuation/align55-review-01/cdb_pm_sc_dc_dc_converter_3_1/native/bundle/cdb_pm_sc_dc_dc_converter_3_1.n2s.json": "b3a82e987865883f762ef027abb5b33c96d2a2799e2a905e5f94b1e127479812",
+        "/workspace/n2s-cloud/round7/continuation/align55-review-01/cdb_pm_sc_dc_dc_converter_3_1/native/bundle/cdb_pm_sc_dc_dc_converter_3_1.sch": "b4caa74a3e2b4557b1abe70217c8eae1e46ffee598f1806dcfd7122ce361f52f",
+        "/workspace/n2s-cloud/round7/continuation/align55-review-01/cdb_pm_sc_dc_dc_converter_3_1/native/bundle/xschemrc": "b104034bb94b7a98c229b0842366cff4bd2cca7061a9cc56c15c57b2ca10c89d"
+      },
+      "status": "passed",
+      "saved_report": "/workspace/n2s-cloud/round7/continuation/align55-review-01/fresh-current-source-replay-05/cdb_pm_sc_dc_dc_converter_3_1/saved/report.json",
+      "existing_native_report": "/workspace/n2s-cloud/round7/continuation/align55-review-01/fresh-current-source-replay-05/cdb_pm_sc_dc_dc_converter_3_1/existing-native/report.json",
+      "original_artifacts_unchanged": true,
+      "pin_fidelity": {
+        "status": "passed",
+        "pins_status": "passed",
+        "attributes_status": "passed",
+        "policy": "named device identities; every ordered pin role and complete canonical electrical attributes; no terminal permutation",
+        "devices_compared": 9,
+        "pins_compared": 32,
+        "issues": []
+      },
+      "source_receipt": {
+        "name": "cdb_pm_sc_dc_dc_converter_3_1",
+        "top": "sc_dc_dc_converter",
+        "devices": 9,
+        "deck": "/workspace/n2s-cloud/round7/continuation/align55-review-01/fresh-current-source-replay-05/cdb_pm_sc_dc_dc_converter_3_1/saved/source_dut.sp",
+        "provenance": "caller_supplied_audited_DUT_text",
+        "parser_context": {
+          "dialect": "spice",
+          "ground_aliases": true
+        },
+        "parser_context_sha256": "4a1b51adf014976d5f7281fc86b196ac628c9915f501c4fa63d8a5213c53dca9",
+        "source_parse_policy": {
+          "policy_version": "original_source_ground_v1",
+          "source_sha256": "5f3b77af7ee8e9408e46a1b6ec1627e06b27a879fa0919abe0100a00b32f4ee7",
+          "authority": "original_source_language_or_declarations_not_parenthesized_instances",
+          "original_language": "spice_or_derived_spice",
+          "parser_kwargs": {
+            "dialect": "spice",
+            "ground_aliases": true
+          }
+        },
+        "source_parse_policy_sha256": "8a7eb9a80ef3ad8670a1f25ebeafc6221aa0977632f084eca73f83366ff9dd76"
+      },
+      "wall_seconds": 1.055
+    },
+    {
+      "id": "cdb_wl_adder",
+      "drawing": "/workspace/n2s-cloud/round7/continuation/align55-review-01/cdb_wl_adder/schematic.drawio",
+      "drawing_sha256": "d68f3d217ef0d4412f764e76c2fd4c0727419f6d1ddad5b180c797371f26ff70",
+      "lineage_record": "/workspace/n2s-cloud/round7/continuation/align55-review-01/cdb_wl_adder/record.json",
+      "source_parse_policy": {
+        "policy_version": "original_source_ground_v1",
+        "source_sha256": "d2c595495ebafc3a7ad5fd03936059b21858404389b063d1ccdd6bbeb3093ca3",
+        "authority": "original_source_language_or_declarations_not_parenthesized_instances",
+        "original_language": "spectre",
+        "parser_kwargs": {
+          "dialect": "spice",
+          "ground_aliases": false
+        }
+      },
+      "source_parse_context": {
+        "dialect": "spice",
+        "ground_aliases": false
+      },
+      "input_native_sha256": {
+        "/workspace/n2s-cloud/round7/continuation/align55-review-01/cdb_wl_adder/schematic.drawio": "d68f3d217ef0d4412f764e76c2fd4c0727419f6d1ddad5b180c797371f26ff70",
+        "/workspace/n2s-cloud/round7/continuation/align55-review-01/cdb_wl_adder/native/bundle/cdb_wl_adder.n2s.json": "c5e28554e94c0ed5b28d197e8c14538061ecd9c9fb6dff3bc17c8ece8c70a6a3",
+        "/workspace/n2s-cloud/round7/continuation/align55-review-01/cdb_wl_adder/native/bundle/cdb_wl_adder.sch": "9baefeb6bd0e98491f1a848fa1b9c138a9e39747f1419b10565975af11ec9042",
+        "/workspace/n2s-cloud/round7/continuation/align55-review-01/cdb_wl_adder/native/bundle/xschemrc": "b104034bb94b7a98c229b0842366cff4bd2cca7061a9cc56c15c57b2ca10c89d"
+      },
+      "status": "passed",
+      "saved_report": "/workspace/n2s-cloud/round7/continuation/align55-review-01/fresh-current-source-replay-05/cdb_wl_adder/saved/report.json",
+      "existing_native_report": "/workspace/n2s-cloud/round7/continuation/align55-review-01/fresh-current-source-replay-05/cdb_wl_adder/existing-native/report.json",
+      "original_artifacts_unchanged": true,
+      "pin_fidelity": {
+        "status": "passed",
+        "pins_status": "passed",
+        "attributes_status": "passed",
+        "policy": "named device identities; every ordered pin role and complete canonical electrical attributes; no terminal permutation",
+        "devices_compared": 9,
+        "pins_compared": 26,
+        "issues": []
+      },
+      "source_receipt": {
+        "name": "cdb_wl_adder",
+        "top": "adder",
+        "devices": 9,
+        "deck": "/workspace/n2s-cloud/round7/continuation/align55-review-01/fresh-current-source-replay-05/cdb_wl_adder/saved/source_dut.sp",
+        "provenance": "caller_supplied_audited_DUT_text",
+        "parser_context": {
+          "dialect": "spice",
+          "ground_aliases": false
+        },
+        "parser_context_sha256": "f5f4a04ae45c62ffa113b604e9ee7c6896d50c8a61dca1fbe264e2e6547719ee",
+        "source_parse_policy": {
+          "policy_version": "original_source_ground_v1",
+          "source_sha256": "d2c595495ebafc3a7ad5fd03936059b21858404389b063d1ccdd6bbeb3093ca3",
+          "authority": "original_source_language_or_declarations_not_parenthesized_instances",
+          "original_language": "spectre",
+          "parser_kwargs": {
+            "dialect": "spice",
+            "ground_aliases": false
+          }
+        },
+        "source_parse_policy_sha256": "528bc8941bcb4531998900f0a783e2182c19c64ee35ee106daa6f6e11f2d670e"
+      },
+      "wall_seconds": 0.89
+    },
+    {
+      "id": "cdb_wl_double_tail_sense_amplifier",
+      "drawing": "/workspace/n2s-cloud/round7/continuation/align55-review-01/cdb_wl_double_tail_sense_amplifier/schematic.drawio",
+      "drawing_sha256": "683efe37893f0966e47ad9bbd265b7d73c6c4eec9d630948a80f01963bf66dea",
+      "lineage_record": "/workspace/n2s-cloud/round7/continuation/align55-review-01/cdb_wl_double_tail_sense_amplifier/record.json",
+      "source_parse_policy": {
+        "policy_version": "original_source_ground_v1",
+        "source_sha256": "ab7fa7e7592c741eadef965bceed1993cb4a5717849859d4678e08f250094335",
+        "authority": "original_source_language_or_declarations_not_parenthesized_instances",
+        "original_language": "spice_or_derived_spice",
+        "parser_kwargs": {
+          "dialect": "spice",
+          "ground_aliases": true
+        }
+      },
+      "source_parse_context": {
+        "dialect": "spice",
+        "ground_aliases": true
+      },
+      "input_native_sha256": {
+        "/workspace/n2s-cloud/round7/continuation/align55-review-01/cdb_wl_double_tail_sense_amplifier/schematic.drawio": "683efe37893f0966e47ad9bbd265b7d73c6c4eec9d630948a80f01963bf66dea",
+        "/workspace/n2s-cloud/round7/continuation/align55-review-01/cdb_wl_double_tail_sense_amplifier/native/bundle/cdb_wl_double_tail_sense_amplifier.n2s.json": "5b52157187ab8b3c89aeaa8acd6f1bdc3f197d7fe18344bb1ea19f8f9e9bcc74",
+        "/workspace/n2s-cloud/round7/continuation/align55-review-01/cdb_wl_double_tail_sense_amplifier/native/bundle/cdb_wl_double_tail_sense_amplifier.sch": "d5de3eeb30d943378a812ef3bcc82739ac82d9a64ccc8af4a6e79c103396fd11",
+        "/workspace/n2s-cloud/round7/continuation/align55-review-01/cdb_wl_double_tail_sense_amplifier/native/bundle/xschemrc": "b104034bb94b7a98c229b0842366cff4bd2cca7061a9cc56c15c57b2ca10c89d"
+      },
+      "status": "passed",
+      "saved_report": "/workspace/n2s-cloud/round7/continuation/align55-review-01/fresh-current-source-replay-05/cdb_wl_double_tail_sense_amplifier/saved/report.json",
+      "existing_native_report": "/workspace/n2s-cloud/round7/continuation/align55-review-01/fresh-current-source-replay-05/cdb_wl_double_tail_sense_amplifier/existing-native/report.json",
+      "original_artifacts_unchanged": true,
+      "pin_fidelity": {
+        "status": "passed",
+        "pins_status": "passed",
+        "attributes_status": "passed",
+        "policy": "named device identities; every ordered pin role and complete canonical electrical attributes; no terminal permutation",
+        "devices_compared": 12,
+        "pins_compared": 48,
+        "issues": []
+      },
+      "source_receipt": {
+        "name": "cdb_wl_double_tail_sense_amplifier",
+        "top": "double_tail_sense_amplifier",
+        "devices": 12,
+        "deck": "/workspace/n2s-cloud/round7/continuation/align55-review-01/fresh-current-source-replay-05/cdb_wl_double_tail_sense_amplifier/saved/source_dut.sp",
+        "provenance": "caller_supplied_audited_DUT_text",
+        "parser_context": {
+          "dialect": "spice",
+          "ground_aliases": true
+        },
+        "parser_context_sha256": "4a1b51adf014976d5f7281fc86b196ac628c9915f501c4fa63d8a5213c53dca9",
+        "source_parse_policy": {
+          "policy_version": "original_source_ground_v1",
+          "source_sha256": "ab7fa7e7592c741eadef965bceed1993cb4a5717849859d4678e08f250094335",
+          "authority": "original_source_language_or_declarations_not_parenthesized_instances",
+          "original_language": "spice_or_derived_spice",
+          "parser_kwargs": {
+            "dialect": "spice",
+            "ground_aliases": true
+          }
+        },
+        "source_parse_policy_sha256": "c01bfeeb08a2d84994abed9301b1f47bd87ce8569c8255c8db3f4ceac2aa7115"
+      },
+      "wall_seconds": 0.911
+    },
+    {
+      "id": "cdb_wl_linear_equalizer_2_switches",
+      "drawing": "/workspace/n2s-cloud/round7/continuation/align55-review-01/cdb_wl_linear_equalizer_2_switches/schematic.drawio",
+      "drawing_sha256": "cdb0081eb2395438b29d7a765e2c11b86cf223728e58fea97c632b67835933cc",
+      "lineage_record": "/workspace/n2s-cloud/round7/continuation/align55-review-01/cdb_wl_linear_equalizer_2_switches/record.json",
+      "source_parse_policy": {
+        "policy_version": "original_source_ground_v1",
+        "source_sha256": "b6e4877b039d1e06b4c6ef085e80171fb36d0733e61b89f14e833c67a995fa82",
+        "authority": "original_source_language_or_declarations_not_parenthesized_instances",
+        "original_language": "spectre",
+        "parser_kwargs": {
+          "dialect": "spice",
+          "ground_aliases": false
+        }
+      },
+      "source_parse_context": {
+        "dialect": "spice",
+        "ground_aliases": false
+      },
+      "input_native_sha256": {
+        "/workspace/n2s-cloud/round7/continuation/align55-review-01/cdb_wl_linear_equalizer_2_switches/schematic.drawio": "cdb0081eb2395438b29d7a765e2c11b86cf223728e58fea97c632b67835933cc",
+        "/workspace/n2s-cloud/round7/continuation/align55-review-01/cdb_wl_linear_equalizer_2_switches/native/bundle/cdb_wl_linear_equalizer_2_switches.n2s.json": "a604e68280001a70eb7da0ce4d110a74f322fd426426af64748d1834b680e056",
+        "/workspace/n2s-cloud/round7/continuation/align55-review-01/cdb_wl_linear_equalizer_2_switches/native/bundle/cdb_wl_linear_equalizer_2_switches.sch": "106a5977c3890bd836407ee7d3fdbfef5b98ae451ffa5cd4f08da32b8731d0e3",
+        "/workspace/n2s-cloud/round7/continuation/align55-review-01/cdb_wl_linear_equalizer_2_switches/native/bundle/n2s_sw_nmos3_h.sym": "834d8e3d98940d0cfd7f8e5874d3bcbed2a054309b3e139390ac116e2a2f0fd5",
+        "/workspace/n2s-cloud/round7/continuation/align55-review-01/cdb_wl_linear_equalizer_2_switches/native/bundle/xschemrc": "b104034bb94b7a98c229b0842366cff4bd2cca7061a9cc56c15c57b2ca10c89d"
+      },
+      "status": "passed",
+      "saved_report": "/workspace/n2s-cloud/round7/continuation/align55-review-01/fresh-current-source-replay-05/cdb_wl_linear_equalizer_2_switches/saved/report.json",
+      "existing_native_report": "/workspace/n2s-cloud/round7/continuation/align55-review-01/fresh-current-source-replay-05/cdb_wl_linear_equalizer_2_switches/existing-native/report.json",
+      "original_artifacts_unchanged": true,
+      "pin_fidelity": {
+        "status": "passed",
+        "pins_status": "passed",
+        "attributes_status": "passed",
+        "policy": "named device identities; every ordered pin role and complete canonical electrical attributes; no terminal permutation",
+        "devices_compared": 18,
+        "pins_compared": 60,
+        "issues": []
+      },
+      "source_receipt": {
+        "name": "cdb_wl_linear_equalizer_2_switches",
+        "top": "linear_equalizer_2_switches",
+        "devices": 18,
+        "deck": "/workspace/n2s-cloud/round7/continuation/align55-review-01/fresh-current-source-replay-05/cdb_wl_linear_equalizer_2_switches/saved/source_dut.sp",
+        "provenance": "caller_supplied_audited_DUT_text",
+        "parser_context": {
+          "dialect": "spice",
+          "ground_aliases": false
+        },
+        "parser_context_sha256": "f5f4a04ae45c62ffa113b604e9ee7c6896d50c8a61dca1fbe264e2e6547719ee",
+        "source_parse_policy": {
+          "policy_version": "original_source_ground_v1",
+          "source_sha256": "b6e4877b039d1e06b4c6ef085e80171fb36d0733e61b89f14e833c67a995fa82",
+          "authority": "original_source_language_or_declarations_not_parenthesized_instances",
+          "original_language": "spectre",
+          "parser_kwargs": {
+            "dialect": "spice",
+            "ground_aliases": false
+          }
+        },
+        "source_parse_policy_sha256": "de2bb8990a39fee43d4e811e3b99f313b804204305475548be21b6302784d424"
+      },
+      "wall_seconds": 2.819
+    },
+    {
+      "id": "cdb_wl_linear_equalizer_4_switches",
+      "drawing": "/workspace/n2s-cloud/round7/continuation/align55-review-01/cdb_wl_linear_equalizer_4_switches/schematic.drawio",
+      "drawing_sha256": "6ff626c4508083ac433b0ff602b442f01994ca5baa0f2ab4efb90d8131ea91dc",
+      "lineage_record": "/workspace/n2s-cloud/round7/continuation/align55-review-01/cdb_wl_linear_equalizer_4_switches/record.json",
+      "source_parse_policy": {
+        "policy_version": "original_source_ground_v1",
+        "source_sha256": "4f4012a3107f2426c4feceb052d3a459ee8435176a5566421ef74dc85fbd1076",
+        "authority": "original_source_language_or_declarations_not_parenthesized_instances",
+        "original_language": "spectre",
+        "parser_kwargs": {
+          "dialect": "spice",
+          "ground_aliases": false
+        }
+      },
+      "source_parse_context": {
+        "dialect": "spice",
+        "ground_aliases": false
+      },
+      "input_native_sha256": {
+        "/workspace/n2s-cloud/round7/continuation/align55-review-01/cdb_wl_linear_equalizer_4_switches/schematic.drawio": "6ff626c4508083ac433b0ff602b442f01994ca5baa0f2ab4efb90d8131ea91dc",
+        "/workspace/n2s-cloud/round7/continuation/align55-review-01/cdb_wl_linear_equalizer_4_switches/native/bundle/cdb_wl_linear_equalizer_4_switches.n2s.json": "dc22f11ee37278f64c342a09b52d11e52afcac1caabd996bcb97fc6fd79df38e",
+        "/workspace/n2s-cloud/round7/continuation/align55-review-01/cdb_wl_linear_equalizer_4_switches/native/bundle/cdb_wl_linear_equalizer_4_switches.sch": "0c74eae39b60d74adbefeb5e14fa3e55d137dff80ee420af88f5bdce4ff648fc",
+        "/workspace/n2s-cloud/round7/continuation/align55-review-01/cdb_wl_linear_equalizer_4_switches/native/bundle/n2s_sw_nmos3_h.sym": "834d8e3d98940d0cfd7f8e5874d3bcbed2a054309b3e139390ac116e2a2f0fd5",
+        "/workspace/n2s-cloud/round7/continuation/align55-review-01/cdb_wl_linear_equalizer_4_switches/native/bundle/xschemrc": "b104034bb94b7a98c229b0842366cff4bd2cca7061a9cc56c15c57b2ca10c89d"
+      },
+      "status": "passed",
+      "saved_report": "/workspace/n2s-cloud/round7/continuation/align55-review-01/fresh-current-source-replay-05/cdb_wl_linear_equalizer_4_switches/saved/report.json",
+      "existing_native_report": "/workspace/n2s-cloud/round7/continuation/align55-review-01/fresh-current-source-replay-05/cdb_wl_linear_equalizer_4_switches/existing-native/report.json",
+      "original_artifacts_unchanged": true,
+      "pin_fidelity": {
+        "status": "passed",
+        "pins_status": "passed",
+        "attributes_status": "passed",
+        "policy": "named device identities; every ordered pin role and complete canonical electrical attributes; no terminal permutation",
+        "devices_compared": 24,
+        "pins_compared": 76,
+        "issues": []
+      },
+      "source_receipt": {
+        "name": "cdb_wl_linear_equalizer_4_switches",
+        "top": "linear_equalizer_4_switches",
+        "devices": 24,
+        "deck": "/workspace/n2s-cloud/round7/continuation/align55-review-01/fresh-current-source-replay-05/cdb_wl_linear_equalizer_4_switches/saved/source_dut.sp",
+        "provenance": "caller_supplied_audited_DUT_text",
+        "parser_context": {
+          "dialect": "spice",
+          "ground_aliases": false
+        },
+        "parser_context_sha256": "f5f4a04ae45c62ffa113b604e9ee7c6896d50c8a61dca1fbe264e2e6547719ee",
+        "source_parse_policy": {
+          "policy_version": "original_source_ground_v1",
+          "source_sha256": "4f4012a3107f2426c4feceb052d3a459ee8435176a5566421ef74dc85fbd1076",
+          "authority": "original_source_language_or_declarations_not_parenthesized_instances",
+          "original_language": "spectre",
+          "parser_kwargs": {
+            "dialect": "spice",
+            "ground_aliases": false
+          }
+        },
+        "source_parse_policy_sha256": "0d0c894cce6f9b13b49e6915a491b8cd01a73d7e49b105ec781834c49ac72e08"
+      },
+      "wall_seconds": 3.337
+    },
+    {
+      "id": "cdb_wl_single_to_differential_converter",
+      "drawing": "/workspace/n2s-cloud/round7/continuation/align55-review-01/cdb_wl_single_to_differential_converter/schematic.drawio",
+      "drawing_sha256": "4d7e8bd1da6dddc7be93cf313a46bf52c3e3df7925f8a40cc2f6db2d0e8f7411",
+      "lineage_record": "/workspace/n2s-cloud/round7/continuation/align55-review-01/cdb_wl_single_to_differential_converter/record.json",
+      "source_parse_policy": {
+        "policy_version": "original_source_ground_v1",
+        "source_sha256": "7f52d6d7574685ba2e4ab42a907b5eca7267e45a2357960dea71f5f16227b71e",
+        "authority": "original_source_language_or_declarations_not_parenthesized_instances",
+        "original_language": "spectre",
+        "parser_kwargs": {
+          "dialect": "spice",
+          "ground_aliases": false
+        }
+      },
+      "source_parse_context": {
+        "dialect": "spice",
+        "ground_aliases": false
+      },
+      "input_native_sha256": {
+        "/workspace/n2s-cloud/round7/continuation/align55-review-01/cdb_wl_single_to_differential_converter/schematic.drawio": "4d7e8bd1da6dddc7be93cf313a46bf52c3e3df7925f8a40cc2f6db2d0e8f7411",
+        "/workspace/n2s-cloud/round7/continuation/align55-review-01/cdb_wl_single_to_differential_converter/native/bundle/cdb_wl_single_to_differential_converter.n2s.json": "c7926f7d237ca79f2ce527c487c2cb00e983d4d9bb28bec0e1df47c6f5096188",
+        "/workspace/n2s-cloud/round7/continuation/align55-review-01/cdb_wl_single_to_differential_converter/native/bundle/cdb_wl_single_to_differential_converter.sch": "ffbb0be654f13b98f71c47714b9208a45eba4ff6405a53b88fb25fbbfa12f6c8",
+        "/workspace/n2s-cloud/round7/continuation/align55-review-01/cdb_wl_single_to_differential_converter/native/bundle/xschemrc": "b104034bb94b7a98c229b0842366cff4bd2cca7061a9cc56c15c57b2ca10c89d"
+      },
+      "status": "passed",
+      "saved_report": "/workspace/n2s-cloud/round7/continuation/align55-review-01/fresh-current-source-replay-05/cdb_wl_single_to_differential_converter/saved/report.json",
+      "existing_native_report": "/workspace/n2s-cloud/round7/continuation/align55-review-01/fresh-current-source-replay-05/cdb_wl_single_to_differential_converter/existing-native/report.json",
+      "original_artifacts_unchanged": true,
+      "pin_fidelity": {
+        "status": "passed",
+        "pins_status": "passed",
+        "attributes_status": "passed",
+        "policy": "named device identities; every ordered pin role and complete canonical electrical attributes; no terminal permutation",
+        "devices_compared": 6,
+        "pins_compared": 16,
+        "issues": []
+      },
+      "source_receipt": {
+        "name": "cdb_wl_single_to_differential_converter",
+        "top": "single_to_differential_converter",
+        "devices": 6,
+        "deck": "/workspace/n2s-cloud/round7/continuation/align55-review-01/fresh-current-source-replay-05/cdb_wl_single_to_differential_converter/saved/source_dut.sp",
+        "provenance": "caller_supplied_audited_DUT_text",
+        "parser_context": {
+          "dialect": "spice",
+          "ground_aliases": false
+        },
+        "parser_context_sha256": "f5f4a04ae45c62ffa113b604e9ee7c6896d50c8a61dca1fbe264e2e6547719ee",
+        "source_parse_policy": {
+          "policy_version": "original_source_ground_v1",
+          "source_sha256": "7f52d6d7574685ba2e4ab42a907b5eca7267e45a2357960dea71f5f16227b71e",
+          "authority": "original_source_language_or_declarations_not_parenthesized_instances",
+          "original_language": "spectre",
+          "parser_kwargs": {
+            "dialect": "spice",
+            "ground_aliases": false
+          }
+        },
+        "source_parse_policy_sha256": "6cc92038e7f7a8e3a546be33f64f4aef42e8f44b18bd7c967db086c6383f6a54"
+      },
+      "wall_seconds": 0.578
+    },
+    {
+      "id": "cdb_wl_transimpedance_amplifier",
+      "drawing": "/workspace/n2s-cloud/round7/continuation/align55-review-01/cdb_wl_transimpedance_amplifier/schematic.drawio",
+      "drawing_sha256": "46f1f483947bd40d683e499f4ada5f3387067da45c8de35091359969ab7b0f63",
+      "lineage_record": "/workspace/n2s-cloud/round7/continuation/align55-review-01/cdb_wl_transimpedance_amplifier/record.json",
+      "source_parse_policy": {
+        "policy_version": "original_source_ground_v1",
+        "source_sha256": "1dc11b942ef361a0768992624b3dadcac6b71cd3826168ac15d6b3e8e5d6e531",
+        "authority": "original_source_language_or_declarations_not_parenthesized_instances",
+        "original_language": "spectre",
+        "parser_kwargs": {
+          "dialect": "spice",
+          "ground_aliases": false
+        }
+      },
+      "source_parse_context": {
+        "dialect": "spice",
+        "ground_aliases": false
+      },
+      "input_native_sha256": {
+        "/workspace/n2s-cloud/round7/continuation/align55-review-01/cdb_wl_transimpedance_amplifier/schematic.drawio": "46f1f483947bd40d683e499f4ada5f3387067da45c8de35091359969ab7b0f63",
+        "/workspace/n2s-cloud/round7/continuation/align55-review-01/cdb_wl_transimpedance_amplifier/native/bundle/cdb_wl_transimpedance_amplifier.n2s.json": "1b3cfe8bb40271f2ed5b390f9de1dfedec585b92fc978d44d26b5f1799524a89",
+        "/workspace/n2s-cloud/round7/continuation/align55-review-01/cdb_wl_transimpedance_amplifier/native/bundle/cdb_wl_transimpedance_amplifier.sch": "4d8e204ff8dbd20647f780c9da1204040719e3be408fe165d1ea0ee99b153464",
+        "/workspace/n2s-cloud/round7/continuation/align55-review-01/cdb_wl_transimpedance_amplifier/native/bundle/xschemrc": "b104034bb94b7a98c229b0842366cff4bd2cca7061a9cc56c15c57b2ca10c89d"
+      },
+      "status": "passed",
+      "saved_report": "/workspace/n2s-cloud/round7/continuation/align55-review-01/fresh-current-source-replay-05/cdb_wl_transimpedance_amplifier/saved/report.json",
+      "existing_native_report": "/workspace/n2s-cloud/round7/continuation/align55-review-01/fresh-current-source-replay-05/cdb_wl_transimpedance_amplifier/existing-native/report.json",
+      "original_artifacts_unchanged": true,
+      "pin_fidelity": {
+        "status": "passed",
+        "pins_status": "passed",
+        "attributes_status": "passed",
+        "policy": "named device identities; every ordered pin role and complete canonical electrical attributes; no terminal permutation",
+        "devices_compared": 5,
+        "pins_compared": 18,
+        "issues": []
+      },
+      "source_receipt": {
+        "name": "cdb_wl_transimpedance_amplifier",
+        "top": "transimpedance_amplifier",
+        "devices": 5,
+        "deck": "/workspace/n2s-cloud/round7/continuation/align55-review-01/fresh-current-source-replay-05/cdb_wl_transimpedance_amplifier/saved/source_dut.sp",
+        "provenance": "caller_supplied_audited_DUT_text",
+        "parser_context": {
+          "dialect": "spice",
+          "ground_aliases": false
+        },
+        "parser_context_sha256": "f5f4a04ae45c62ffa113b604e9ee7c6896d50c8a61dca1fbe264e2e6547719ee",
+        "source_parse_policy": {
+          "policy_version": "original_source_ground_v1",
+          "source_sha256": "1dc11b942ef361a0768992624b3dadcac6b71cd3826168ac15d6b3e8e5d6e531",
+          "authority": "original_source_language_or_declarations_not_parenthesized_instances",
+          "original_language": "spectre",
+          "parser_kwargs": {
+            "dialect": "spice",
+            "ground_aliases": false
+          }
+        },
+        "source_parse_policy_sha256": "d64836d0f2dc9e3f4aba57652de194e4b711887569d9788621105cd537149d8b"
+      },
+      "wall_seconds": 0.36
+    },
+    {
+      "id": "cdb_wl_variable_gain_amplifier",
+      "drawing": "/workspace/n2s-cloud/round7/continuation/align55-review-01/cdb_wl_variable_gain_amplifier/schematic.drawio",
+      "drawing_sha256": "ea246aa6a2568c5cfb933555004ce0cdcb773cc73a5c13403d8d292809824e9f",
+      "lineage_record": "/workspace/n2s-cloud/round7/continuation/align55-review-01/cdb_wl_variable_gain_amplifier/record.json",
+      "source_parse_policy": {
+        "policy_version": "original_source_ground_v1",
+        "source_sha256": "8c4fe797c28f974a2f8155ff3aa8f20c0a672eefcb7a7d2306430d386a024aee",
+        "authority": "original_source_language_or_declarations_not_parenthesized_instances",
+        "original_language": "spectre",
+        "parser_kwargs": {
+          "dialect": "spice",
+          "ground_aliases": false
+        }
+      },
+      "source_parse_context": {
+        "dialect": "spice",
+        "ground_aliases": false
+      },
+      "input_native_sha256": {
+        "/workspace/n2s-cloud/round7/continuation/align55-review-01/cdb_wl_variable_gain_amplifier/schematic.drawio": "ea246aa6a2568c5cfb933555004ce0cdcb773cc73a5c13403d8d292809824e9f",
+        "/workspace/n2s-cloud/round7/continuation/align55-review-01/cdb_wl_variable_gain_amplifier/native/bundle/cdb_wl_variable_gain_amplifier.n2s.json": "f124ef122bc5a6b7ea6695f2f1b10b66d0a396aeac994edabd436e24d5960ebb",
+        "/workspace/n2s-cloud/round7/continuation/align55-review-01/cdb_wl_variable_gain_amplifier/native/bundle/cdb_wl_variable_gain_amplifier.sch": "de27c7035cbf42a12b82b5ef95233fc5185a692fe2ec43eeaca057f3f73606a5",
+        "/workspace/n2s-cloud/round7/continuation/align55-review-01/cdb_wl_variable_gain_amplifier/native/bundle/xschemrc": "b104034bb94b7a98c229b0842366cff4bd2cca7061a9cc56c15c57b2ca10c89d"
+      },
+      "status": "passed",
+      "saved_report": "/workspace/n2s-cloud/round7/continuation/align55-review-01/fresh-current-source-replay-05/cdb_wl_variable_gain_amplifier/saved/report.json",
+      "existing_native_report": "/workspace/n2s-cloud/round7/continuation/align55-review-01/fresh-current-source-replay-05/cdb_wl_variable_gain_amplifier/existing-native/report.json",
+      "original_artifacts_unchanged": true,
+      "pin_fidelity": {
+        "status": "passed",
+        "pins_status": "passed",
+        "attributes_status": "passed",
+        "policy": "named device identities; every ordered pin role and complete canonical electrical attributes; no terminal permutation",
+        "devices_compared": 18,
+        "pins_compared": 68,
+        "issues": []
+      },
+      "source_receipt": {
+        "name": "cdb_wl_variable_gain_amplifier",
+        "top": "variable_gain_amplifier",
+        "devices": 18,
+        "deck": "/workspace/n2s-cloud/round7/continuation/align55-review-01/fresh-current-source-replay-05/cdb_wl_variable_gain_amplifier/saved/source_dut.sp",
+        "provenance": "caller_supplied_audited_DUT_text",
+        "parser_context": {
+          "dialect": "spice",
+          "ground_aliases": false
+        },
+        "parser_context_sha256": "f5f4a04ae45c62ffa113b604e9ee7c6896d50c8a61dca1fbe264e2e6547719ee",
+        "source_parse_policy": {
+          "policy_version": "original_source_ground_v1",
+          "source_sha256": "8c4fe797c28f974a2f8155ff3aa8f20c0a672eefcb7a7d2306430d386a024aee",
+          "authority": "original_source_language_or_declarations_not_parenthesized_instances",
+          "original_language": "spectre",
+          "parser_kwargs": {
+            "dialect": "spice",
+            "ground_aliases": false
+          }
+        },
+        "source_parse_policy_sha256": "448c7ddecc44eb82ec813734c37edd7db3a9934cd35b4d82faea37c0c911c627"
+      },
+      "wall_seconds": 0.653
+    },
+    {
+      "id": "cdb_wl_variable_gain_amplifier_4_level",
+      "drawing": "/workspace/n2s-cloud/round7/continuation/align55-review-01/cdb_wl_variable_gain_amplifier_4_level/schematic.drawio",
+      "drawing_sha256": "8c6c00058b0960a78c283692ea38cfe0db374ee3aef10a551e4aa945c69573b5",
+      "lineage_record": "/workspace/n2s-cloud/round7/continuation/align55-review-01/cdb_wl_variable_gain_amplifier_4_level/record.json",
+      "source_parse_policy": {
+        "policy_version": "original_source_ground_v1",
+        "source_sha256": "5098277035d0895eb54bba45aae7457760a480c2817c187c2fd1b0cbc6709841",
+        "authority": "original_source_language_or_declarations_not_parenthesized_instances",
+        "original_language": "spectre",
+        "parser_kwargs": {
+          "dialect": "spice",
+          "ground_aliases": false
+        }
+      },
+      "source_parse_context": {
+        "dialect": "spice",
+        "ground_aliases": false
+      },
+      "input_native_sha256": {
+        "/workspace/n2s-cloud/round7/continuation/align55-review-01/cdb_wl_variable_gain_amplifier_4_level/schematic.drawio": "8c6c00058b0960a78c283692ea38cfe0db374ee3aef10a551e4aa945c69573b5",
+        "/workspace/n2s-cloud/round7/continuation/align55-review-01/cdb_wl_variable_gain_amplifier_4_level/native/bundle/cdb_wl_variable_gain_amplifier_4_level.n2s.json": "511968e51778c752da2b121dda61acf7b008a4987ee509332029f51c69d02135",
+        "/workspace/n2s-cloud/round7/continuation/align55-review-01/cdb_wl_variable_gain_amplifier_4_level/native/bundle/cdb_wl_variable_gain_amplifier_4_level.sch": "90e347bd8ee5a4ee500d0bb074c2699c25487099053e5e463e374a3e20adcd8a",
+        "/workspace/n2s-cloud/round7/continuation/align55-review-01/cdb_wl_variable_gain_amplifier_4_level/native/bundle/xschemrc": "b104034bb94b7a98c229b0842366cff4bd2cca7061a9cc56c15c57b2ca10c89d"
+      },
+      "status": "passed",
+      "saved_report": "/workspace/n2s-cloud/round7/continuation/align55-review-01/fresh-current-source-replay-05/cdb_wl_variable_gain_amplifier_4_level/saved/report.json",
+      "existing_native_report": "/workspace/n2s-cloud/round7/continuation/align55-review-01/fresh-current-source-replay-05/cdb_wl_variable_gain_amplifier_4_level/existing-native/report.json",
+      "original_artifacts_unchanged": true,
+      "pin_fidelity": {
+        "status": "passed",
+        "pins_status": "passed",
+        "attributes_status": "passed",
+        "policy": "named device identities; every ordered pin role and complete canonical electrical attributes; no terminal permutation",
+        "devices_compared": 26,
+        "pins_compared": 100,
+        "issues": []
+      },
+      "source_receipt": {
+        "name": "cdb_wl_variable_gain_amplifier_4_level",
+        "top": "variable_gain_amplifier",
+        "devices": 26,
+        "deck": "/workspace/n2s-cloud/round7/continuation/align55-review-01/fresh-current-source-replay-05/cdb_wl_variable_gain_amplifier_4_level/saved/source_dut.sp",
+        "provenance": "caller_supplied_audited_DUT_text",
+        "parser_context": {
+          "dialect": "spice",
+          "ground_aliases": false
+        },
+        "parser_context_sha256": "f5f4a04ae45c62ffa113b604e9ee7c6896d50c8a61dca1fbe264e2e6547719ee",
+        "source_parse_policy": {
+          "policy_version": "original_source_ground_v1",
+          "source_sha256": "5098277035d0895eb54bba45aae7457760a480c2817c187c2fd1b0cbc6709841",
+          "authority": "original_source_language_or_declarations_not_parenthesized_instances",
+          "original_language": "spectre",
+          "parser_kwargs": {
+            "dialect": "spice",
+            "ground_aliases": false
+          }
+        },
+        "source_parse_policy_sha256": "03ba2f70c8f8eebeba76e71ac6eaf0b264682bfb7ce691ee98d8123c663d30aa"
+      },
+      "wall_seconds": 1.125
+    },
+    {
+      "id": "prim_switch",
+      "drawing": "/workspace/n2s-cloud/round7/continuation/align55-review-01/prim_switch/schematic.drawio",
+      "drawing_sha256": "46eb7ad7864cddf4d508243236c4799a2bda68989a911c37eccc5f7dab76d961",
+      "lineage_record": "/workspace/n2s-cloud/round7/continuation/align55-review-01/prim_switch/record.json",
+      "source_parse_policy": {
+        "policy_version": "original_source_ground_v1",
+        "source_sha256": "0c1f0d9d15e4dd38fa7e0971807f55d0019795601d99d846ef65191b86b9603e",
+        "authority": "original_source_language_or_declarations_not_parenthesized_instances",
+        "original_language": "spice_or_derived_spice",
+        "parser_kwargs": {
+          "dialect": "spice",
+          "ground_aliases": true
+        }
+      },
+      "source_parse_context": {
+        "dialect": "spice",
+        "ground_aliases": true
+      },
+      "input_native_sha256": {
+        "/workspace/n2s-cloud/round7/continuation/align55-review-01/prim_switch/schematic.drawio": "46eb7ad7864cddf4d508243236c4799a2bda68989a911c37eccc5f7dab76d961",
+        "/workspace/n2s-cloud/round7/continuation/align55-review-01/prim_switch/native/bundle/prim_switch.n2s.json": "80f19c44aea3d9fa00df180d4b53918e8d79ad488ed259fc6f6107b59c3768fc",
+        "/workspace/n2s-cloud/round7/continuation/align55-review-01/prim_switch/native/bundle/prim_switch.sch": "393aa8f0779a5dc5f720a6c61b4c4de6d15a034ee4028dd3f12396df07961844",
+        "/workspace/n2s-cloud/round7/continuation/align55-review-01/prim_switch/native/bundle/xschemrc": "b104034bb94b7a98c229b0842366cff4bd2cca7061a9cc56c15c57b2ca10c89d"
+      },
+      "status": "passed",
+      "saved_report": "/workspace/n2s-cloud/round7/continuation/align55-review-01/fresh-current-source-replay-05/prim_switch/saved/report.json",
+      "existing_native_report": "/workspace/n2s-cloud/round7/continuation/align55-review-01/fresh-current-source-replay-05/prim_switch/existing-native/report.json",
+      "original_artifacts_unchanged": true,
+      "pin_fidelity": {
+        "status": "passed",
+        "pins_status": "passed",
+        "attributes_status": "passed",
+        "policy": "named device identities; every ordered pin role and complete canonical electrical attributes; no terminal permutation",
+        "devices_compared": 1,
+        "pins_compared": 4,
+        "issues": []
+      },
+      "source_receipt": {
+        "name": "prim_switch",
+        "top": "NMOS_S",
+        "devices": 1,
+        "deck": "/workspace/n2s-cloud/round7/continuation/align55-review-01/fresh-current-source-replay-05/prim_switch/saved/source_dut.sp",
+        "provenance": "caller_supplied_audited_DUT_text",
+        "parser_context": {
+          "dialect": "spice",
+          "ground_aliases": true
+        },
+        "parser_context_sha256": "4a1b51adf014976d5f7281fc86b196ac628c9915f501c4fa63d8a5213c53dca9",
+        "source_parse_policy": {
+          "policy_version": "original_source_ground_v1",
+          "source_sha256": "0c1f0d9d15e4dd38fa7e0971807f55d0019795601d99d846ef65191b86b9603e",
+          "authority": "original_source_language_or_declarations_not_parenthesized_instances",
+          "original_language": "spice_or_derived_spice",
+          "parser_kwargs": {
+            "dialect": "spice",
+            "ground_aliases": true
+          }
+        },
+        "source_parse_policy_sha256": "4c92de3b51a6f8eff7342ca677f56b550069aa62abd908262ec6e6d2faa7e872"
+      },
+      "wall_seconds": 0.813
+    },
+    {
+      "id": "prim_dcl",
+      "drawing": "/workspace/n2s-cloud/round7/continuation/align55-review-01/prim_dcl/schematic.drawio",
+      "drawing_sha256": "4ea15aa76560eb08291f900668471bf7544581683cceebc9304cb3cc66308dfe",
+      "lineage_record": "/workspace/n2s-cloud/round7/continuation/align55-review-01/prim_dcl/record.json",
+      "source_parse_policy": {
+        "policy_version": "original_source_ground_v1",
+        "source_sha256": "0c1f0d9d15e4dd38fa7e0971807f55d0019795601d99d846ef65191b86b9603e",
+        "authority": "original_source_language_or_declarations_not_parenthesized_instances",
+        "original_language": "spice_or_derived_spice",
+        "parser_kwargs": {
+          "dialect": "spice",
+          "ground_aliases": true
+        }
+      },
+      "source_parse_context": {
+        "dialect": "spice",
+        "ground_aliases": true
+      },
+      "input_native_sha256": {
+        "/workspace/n2s-cloud/round7/continuation/align55-review-01/prim_dcl/schematic.drawio": "4ea15aa76560eb08291f900668471bf7544581683cceebc9304cb3cc66308dfe",
+        "/workspace/n2s-cloud/round7/continuation/align55-review-01/prim_dcl/native/bundle/prim_dcl.n2s.json": "05e97827cc12cef553a73ee4fb234cc15decfaa7e9a1e736d0fdb87063944d8e",
+        "/workspace/n2s-cloud/round7/continuation/align55-review-01/prim_dcl/native/bundle/prim_dcl.sch": "6767251ed7ee61b5d001e136b0712745405c1bbb652725384a1fd6ee40418098",
+        "/workspace/n2s-cloud/round7/continuation/align55-review-01/prim_dcl/native/bundle/xschemrc": "b104034bb94b7a98c229b0842366cff4bd2cca7061a9cc56c15c57b2ca10c89d"
+      },
+      "status": "passed",
+      "saved_report": "/workspace/n2s-cloud/round7/continuation/align55-review-01/fresh-current-source-replay-05/prim_dcl/saved/report.json",
+      "existing_native_report": "/workspace/n2s-cloud/round7/continuation/align55-review-01/fresh-current-source-replay-05/prim_dcl/existing-native/report.json",
+      "original_artifacts_unchanged": true,
+      "pin_fidelity": {
+        "status": "passed",
+        "pins_status": "passed",
+        "attributes_status": "passed",
+        "policy": "named device identities; every ordered pin role and complete canonical electrical attributes; no terminal permutation",
+        "devices_compared": 1,
+        "pins_compared": 4,
+        "issues": []
+      },
+      "source_receipt": {
+        "name": "prim_dcl",
+        "top": "DCL_NMOS_S",
+        "devices": 1,
+        "deck": "/workspace/n2s-cloud/round7/continuation/align55-review-01/fresh-current-source-replay-05/prim_dcl/saved/source_dut.sp",
+        "provenance": "caller_supplied_audited_DUT_text",
+        "parser_context": {
+          "dialect": "spice",
+          "ground_aliases": true
+        },
+        "parser_context_sha256": "4a1b51adf014976d5f7281fc86b196ac628c9915f501c4fa63d8a5213c53dca9",
+        "source_parse_policy": {
+          "policy_version": "original_source_ground_v1",
+          "source_sha256": "0c1f0d9d15e4dd38fa7e0971807f55d0019795601d99d846ef65191b86b9603e",
+          "authority": "original_source_language_or_declarations_not_parenthesized_instances",
+          "original_language": "spice_or_derived_spice",
+          "parser_kwargs": {
+            "dialect": "spice",
+            "ground_aliases": true
+          }
+        },
+        "source_parse_policy_sha256": "4c92de3b51a6f8eff7342ca677f56b550069aa62abd908262ec6e6d2faa7e872"
+      },
+      "wall_seconds": 0.314
+    },
+    {
+      "id": "prim_dp",
+      "drawing": "/workspace/n2s-cloud/round7/continuation/align55-review-01/prim_dp/schematic.drawio",
+      "drawing_sha256": "e43a53a4129248f6468e4f1734d738af1c472f39bd7f483ec22fe7ee5b7a94d0",
+      "lineage_record": "/workspace/n2s-cloud/round7/continuation/align55-review-01/prim_dp/record.json",
+      "source_parse_policy": {
+        "policy_version": "original_source_ground_v1",
+        "source_sha256": "0c1f0d9d15e4dd38fa7e0971807f55d0019795601d99d846ef65191b86b9603e",
+        "authority": "original_source_language_or_declarations_not_parenthesized_instances",
+        "original_language": "spice_or_derived_spice",
+        "parser_kwargs": {
+          "dialect": "spice",
+          "ground_aliases": true
+        }
+      },
+      "source_parse_context": {
+        "dialect": "spice",
+        "ground_aliases": true
+      },
+      "input_native_sha256": {
+        "/workspace/n2s-cloud/round7/continuation/align55-review-01/prim_dp/schematic.drawio": "e43a53a4129248f6468e4f1734d738af1c472f39bd7f483ec22fe7ee5b7a94d0",
+        "/workspace/n2s-cloud/round7/continuation/align55-review-01/prim_dp/native/bundle/prim_dp.n2s.json": "197f94ba81a5ff5455f96115fb45b6de96976645c30ac7903d14d898f9f2d27a",
+        "/workspace/n2s-cloud/round7/continuation/align55-review-01/prim_dp/native/bundle/prim_dp.sch": "8dbf55d4e67ce9a44adc7a519fbc5bba5d72741445ed2d46d3e1a46ab6b19bf7",
+        "/workspace/n2s-cloud/round7/continuation/align55-review-01/prim_dp/native/bundle/xschemrc": "b104034bb94b7a98c229b0842366cff4bd2cca7061a9cc56c15c57b2ca10c89d"
+      },
+      "status": "passed",
+      "saved_report": "/workspace/n2s-cloud/round7/continuation/align55-review-01/fresh-current-source-replay-05/prim_dp/saved/report.json",
+      "existing_native_report": "/workspace/n2s-cloud/round7/continuation/align55-review-01/fresh-current-source-replay-05/prim_dp/existing-native/report.json",
+      "original_artifacts_unchanged": true,
+      "pin_fidelity": {
+        "status": "passed",
+        "pins_status": "passed",
+        "attributes_status": "passed",
+        "policy": "named device identities; every ordered pin role and complete canonical electrical attributes; no terminal permutation",
+        "devices_compared": 2,
+        "pins_compared": 8,
+        "issues": []
+      },
+      "source_receipt": {
+        "name": "prim_dp",
+        "top": "DP_NMOS",
+        "devices": 2,
+        "deck": "/workspace/n2s-cloud/round7/continuation/align55-review-01/fresh-current-source-replay-05/prim_dp/saved/source_dut.sp",
+        "provenance": "caller_supplied_audited_DUT_text",
+        "parser_context": {
+          "dialect": "spice",
+          "ground_aliases": true
+        },
+        "parser_context_sha256": "4a1b51adf014976d5f7281fc86b196ac628c9915f501c4fa63d8a5213c53dca9",
+        "source_parse_policy": {
+          "policy_version": "original_source_ground_v1",
+          "source_sha256": "0c1f0d9d15e4dd38fa7e0971807f55d0019795601d99d846ef65191b86b9603e",
+          "authority": "original_source_language_or_declarations_not_parenthesized_instances",
+          "original_language": "spice_or_derived_spice",
+          "parser_kwargs": {
+            "dialect": "spice",
+            "ground_aliases": true
+          }
+        },
+        "source_parse_policy_sha256": "4c92de3b51a6f8eff7342ca677f56b550069aa62abd908262ec6e6d2faa7e872"
+      },
+      "wall_seconds": 0.272
+    },
+    {
+      "id": "prim_ccp_s",
+      "drawing": "/workspace/n2s-cloud/round7/continuation/align55-review-01/prim_ccp_s/schematic.drawio",
+      "drawing_sha256": "195481ede00b0254938e1b6811388af989f7822008c158b7995297925d69615d",
+      "lineage_record": "/workspace/n2s-cloud/round7/continuation/align55-review-01/prim_ccp_s/record.json",
+      "source_parse_policy": {
+        "policy_version": "original_source_ground_v1",
+        "source_sha256": "0c1f0d9d15e4dd38fa7e0971807f55d0019795601d99d846ef65191b86b9603e",
+        "authority": "original_source_language_or_declarations_not_parenthesized_instances",
+        "original_language": "spice_or_derived_spice",
+        "parser_kwargs": {
+          "dialect": "spice",
+          "ground_aliases": true
+        }
+      },
+      "source_parse_context": {
+        "dialect": "spice",
+        "ground_aliases": true
+      },
+      "input_native_sha256": {
+        "/workspace/n2s-cloud/round7/continuation/align55-review-01/prim_ccp_s/schematic.drawio": "195481ede00b0254938e1b6811388af989f7822008c158b7995297925d69615d",
+        "/workspace/n2s-cloud/round7/continuation/align55-review-01/prim_ccp_s/native/bundle/prim_ccp_s.n2s.json": "764ee76a35988c653e0e6a75b75855f2e66c6b5a0c012ace01b9b112a356d44e",
+        "/workspace/n2s-cloud/round7/continuation/align55-review-01/prim_ccp_s/native/bundle/prim_ccp_s.sch": "f74cad400eff8b8fc39e47e6f6b741a512998d5466931770ef6fb08ad797f96c",
+        "/workspace/n2s-cloud/round7/continuation/align55-review-01/prim_ccp_s/native/bundle/xschemrc": "b104034bb94b7a98c229b0842366cff4bd2cca7061a9cc56c15c57b2ca10c89d"
+      },
+      "status": "passed",
+      "saved_report": "/workspace/n2s-cloud/round7/continuation/align55-review-01/fresh-current-source-replay-05/prim_ccp_s/saved/report.json",
+      "existing_native_report": "/workspace/n2s-cloud/round7/continuation/align55-review-01/fresh-current-source-replay-05/prim_ccp_s/existing-native/report.json",
+      "original_artifacts_unchanged": true,
+      "pin_fidelity": {
+        "status": "passed",
+        "pins_status": "passed",
+        "attributes_status": "passed",
+        "policy": "named device identities; every ordered pin role and complete canonical electrical attributes; no terminal permutation",
+        "devices_compared": 2,
+        "pins_compared": 8,
+        "issues": []
+      },
+      "source_receipt": {
+        "name": "prim_ccp_s",
+        "top": "CCP_NMOS",
+        "devices": 2,
+        "deck": "/workspace/n2s-cloud/round7/continuation/align55-review-01/fresh-current-source-replay-05/prim_ccp_s/saved/source_dut.sp",
+        "provenance": "caller_supplied_audited_DUT_text",
+        "parser_context": {
+          "dialect": "spice",
+          "ground_aliases": true
+        },
+        "parser_context_sha256": "4a1b51adf014976d5f7281fc86b196ac628c9915f501c4fa63d8a5213c53dca9",
+        "source_parse_policy": {
+          "policy_version": "original_source_ground_v1",
+          "source_sha256": "0c1f0d9d15e4dd38fa7e0971807f55d0019795601d99d846ef65191b86b9603e",
+          "authority": "original_source_language_or_declarations_not_parenthesized_instances",
+          "original_language": "spice_or_derived_spice",
+          "parser_kwargs": {
+            "dialect": "spice",
+            "ground_aliases": true
+          }
+        },
+        "source_parse_policy_sha256": "4c92de3b51a6f8eff7342ca677f56b550069aa62abd908262ec6e6d2faa7e872"
+      },
+      "wall_seconds": 0.278
+    },
+    {
+      "id": "prim_ccp",
+      "drawing": "/workspace/n2s-cloud/round7/continuation/align55-review-01/prim_ccp/schematic.drawio",
+      "drawing_sha256": "28debd353d16bcd5902b82da6b135b9b186cdcd0c5eba6b072ad10d8cad9bbd2",
+      "lineage_record": "/workspace/n2s-cloud/round7/continuation/align55-review-01/prim_ccp/record.json",
+      "source_parse_policy": {
+        "policy_version": "original_source_ground_v1",
+        "source_sha256": "58374a9e94abaf70176c637667cdb5181f408e14b750267d3747742f6895883a",
+        "authority": "original_source_language_or_declarations_not_parenthesized_instances",
+        "original_language": "spice_or_derived_spice",
+        "parser_kwargs": {
+          "dialect": "spice",
+          "ground_aliases": true
+        }
+      },
+      "source_parse_context": {
+        "dialect": "spice",
+        "ground_aliases": true
+      },
+      "input_native_sha256": {
+        "/workspace/n2s-cloud/round7/continuation/align55-review-01/prim_ccp/schematic.drawio": "28debd353d16bcd5902b82da6b135b9b186cdcd0c5eba6b072ad10d8cad9bbd2",
+        "/workspace/n2s-cloud/round7/continuation/align55-review-01/prim_ccp/native/bundle/prim_ccp.n2s.json": "dfba2fa1d69929bdff2c88afb9632f3333da97947d54d470265292875f6c6b42",
+        "/workspace/n2s-cloud/round7/continuation/align55-review-01/prim_ccp/native/bundle/prim_ccp.sch": "401607449662b08e35d6a5ca5b6dbcd3493bc4b4f0a05e6548b651616c30af9c",
+        "/workspace/n2s-cloud/round7/continuation/align55-review-01/prim_ccp/native/bundle/xschemrc": "b104034bb94b7a98c229b0842366cff4bd2cca7061a9cc56c15c57b2ca10c89d"
+      },
+      "status": "passed",
+      "saved_report": "/workspace/n2s-cloud/round7/continuation/align55-review-01/fresh-current-source-replay-05/prim_ccp/saved/report.json",
+      "existing_native_report": "/workspace/n2s-cloud/round7/continuation/align55-review-01/fresh-current-source-replay-05/prim_ccp/existing-native/report.json",
+      "original_artifacts_unchanged": true,
+      "pin_fidelity": {
+        "status": "passed",
+        "pins_status": "passed",
+        "attributes_status": "passed",
+        "policy": "named device identities; every ordered pin role and complete canonical electrical attributes; no terminal permutation",
+        "devices_compared": 2,
+        "pins_compared": 8,
+        "issues": []
+      },
+      "source_receipt": {
+        "name": "prim_ccp",
+        "top": "CCP_NMOS",
+        "devices": 2,
+        "deck": "/workspace/n2s-cloud/round7/continuation/align55-review-01/fresh-current-source-replay-05/prim_ccp/saved/source_dut.sp",
+        "provenance": "caller_supplied_audited_DUT_text",
+        "parser_context": {
+          "dialect": "spice",
+          "ground_aliases": true
+        },
+        "parser_context_sha256": "4a1b51adf014976d5f7281fc86b196ac628c9915f501c4fa63d8a5213c53dca9",
+        "source_parse_policy": {
+          "policy_version": "original_source_ground_v1",
+          "source_sha256": "58374a9e94abaf70176c637667cdb5181f408e14b750267d3747742f6895883a",
+          "authority": "original_source_language_or_declarations_not_parenthesized_instances",
+          "original_language": "spice_or_derived_spice",
+          "parser_kwargs": {
+            "dialect": "spice",
+            "ground_aliases": true
+          }
+        },
+        "source_parse_policy_sha256": "9330f2b1ecc7ba5f8df463ccae8dd6f147cff312d6ca9baf426e576c2fd0d8ba"
+      },
+      "wall_seconds": 0.257
+    },
+    {
+      "id": "prim_cm",
+      "drawing": "/workspace/n2s-cloud/round7/continuation/align55-review-01/prim_cm/schematic.drawio",
+      "drawing_sha256": "731556b69ba770da478e436fbf2831c48e9c4822edd0d219ec035d7f8b27ca0c",
+      "lineage_record": "/workspace/n2s-cloud/round7/continuation/align55-review-01/prim_cm/record.json",
+      "source_parse_policy": {
+        "policy_version": "original_source_ground_v1",
+        "source_sha256": "0c1f0d9d15e4dd38fa7e0971807f55d0019795601d99d846ef65191b86b9603e",
+        "authority": "original_source_language_or_declarations_not_parenthesized_instances",
+        "original_language": "spice_or_derived_spice",
+        "parser_kwargs": {
+          "dialect": "spice",
+          "ground_aliases": true
+        }
+      },
+      "source_parse_context": {
+        "dialect": "spice",
+        "ground_aliases": true
+      },
+      "input_native_sha256": {
+        "/workspace/n2s-cloud/round7/continuation/align55-review-01/prim_cm/schematic.drawio": "731556b69ba770da478e436fbf2831c48e9c4822edd0d219ec035d7f8b27ca0c",
+        "/workspace/n2s-cloud/round7/continuation/align55-review-01/prim_cm/native/bundle/prim_cm.n2s.json": "8e9725c190fc5444b7db968f39d350f471a5127f21a5484601ed13cbb53e1cf6",
+        "/workspace/n2s-cloud/round7/continuation/align55-review-01/prim_cm/native/bundle/prim_cm.sch": "8de206e9665c50917a93304b9a2a3e92a3a6da1cd419e19c724c45258eee4784",
+        "/workspace/n2s-cloud/round7/continuation/align55-review-01/prim_cm/native/bundle/xschemrc": "b104034bb94b7a98c229b0842366cff4bd2cca7061a9cc56c15c57b2ca10c89d"
+      },
+      "status": "passed",
+      "saved_report": "/workspace/n2s-cloud/round7/continuation/align55-review-01/fresh-current-source-replay-05/prim_cm/saved/report.json",
+      "existing_native_report": "/workspace/n2s-cloud/round7/continuation/align55-review-01/fresh-current-source-replay-05/prim_cm/existing-native/report.json",
+      "original_artifacts_unchanged": true,
+      "pin_fidelity": {
+        "status": "passed",
+        "pins_status": "passed",
+        "attributes_status": "passed",
+        "policy": "named device identities; every ordered pin role and complete canonical electrical attributes; no terminal permutation",
+        "devices_compared": 2,
+        "pins_compared": 8,
+        "issues": []
+      },
+      "source_receipt": {
+        "name": "prim_cm",
+        "top": "SCM_NMOS",
+        "devices": 2,
+        "deck": "/workspace/n2s-cloud/round7/continuation/align55-review-01/fresh-current-source-replay-05/prim_cm/saved/source_dut.sp",
+        "provenance": "caller_supplied_audited_DUT_text",
+        "parser_context": {
+          "dialect": "spice",
+          "ground_aliases": true
+        },
+        "parser_context_sha256": "4a1b51adf014976d5f7281fc86b196ac628c9915f501c4fa63d8a5213c53dca9",
+        "source_parse_policy": {
+          "policy_version": "original_source_ground_v1",
+          "source_sha256": "0c1f0d9d15e4dd38fa7e0971807f55d0019795601d99d846ef65191b86b9603e",
+          "authority": "original_source_language_or_declarations_not_parenthesized_instances",
+          "original_language": "spice_or_derived_spice",
+          "parser_kwargs": {
+            "dialect": "spice",
+            "ground_aliases": true
+          }
+        },
+        "source_parse_policy_sha256": "4c92de3b51a6f8eff7342ca677f56b550069aa62abd908262ec6e6d2faa7e872"
+      },
+      "wall_seconds": 0.237
+    },
+    {
+      "id": "prim_cmfb",
+      "drawing": "/workspace/n2s-cloud/round7/continuation/align55-review-01/prim_cmfb/schematic.drawio",
+      "drawing_sha256": "84a551738c3506b678aa879c08a81701ef613af985fe74567752203855168114",
+      "lineage_record": "/workspace/n2s-cloud/round7/continuation/align55-review-01/prim_cmfb/record.json",
+      "source_parse_policy": {
+        "policy_version": "original_source_ground_v1",
+        "source_sha256": "94185d9dfdb1aa176cb96b9bf3a81df3bd49af85420b71f36f3b47ac2598841b",
+        "authority": "original_source_language_or_declarations_not_parenthesized_instances",
+        "original_language": "spice_or_derived_spice",
+        "parser_kwargs": {
+          "dialect": "spice",
+          "ground_aliases": true
+        }
+      },
+      "source_parse_context": {
+        "dialect": "spice",
+        "ground_aliases": true
+      },
+      "input_native_sha256": {
+        "/workspace/n2s-cloud/round7/continuation/align55-review-01/prim_cmfb/schematic.drawio": "84a551738c3506b678aa879c08a81701ef613af985fe74567752203855168114",
+        "/workspace/n2s-cloud/round7/continuation/align55-review-01/prim_cmfb/native/bundle/prim_cmfb.n2s.json": "c641a7c8e970c30d314d1bab6386c33786f0fdfa9f3ecffe94e5e37064453e89",
+        "/workspace/n2s-cloud/round7/continuation/align55-review-01/prim_cmfb/native/bundle/prim_cmfb.sch": "badee78ef74183eadb286a2fe1b14b990ff769aa50ae3838182757a7584c7f4b",
+        "/workspace/n2s-cloud/round7/continuation/align55-review-01/prim_cmfb/native/bundle/xschemrc": "b104034bb94b7a98c229b0842366cff4bd2cca7061a9cc56c15c57b2ca10c89d"
+      },
+      "status": "passed",
+      "saved_report": "/workspace/n2s-cloud/round7/continuation/align55-review-01/fresh-current-source-replay-05/prim_cmfb/saved/report.json",
+      "existing_native_report": "/workspace/n2s-cloud/round7/continuation/align55-review-01/fresh-current-source-replay-05/prim_cmfb/existing-native/report.json",
+      "original_artifacts_unchanged": true,
+      "pin_fidelity": {
+        "status": "passed",
+        "pins_status": "passed",
+        "attributes_status": "passed",
+        "policy": "named device identities; every ordered pin role and complete canonical electrical attributes; no terminal permutation",
+        "devices_compared": 2,
+        "pins_compared": 8,
+        "issues": []
+      },
+      "source_receipt": {
+        "name": "prim_cmfb",
+        "top": "CMFB_NMOS",
+        "devices": 2,
+        "deck": "/workspace/n2s-cloud/round7/continuation/align55-review-01/fresh-current-source-replay-05/prim_cmfb/saved/source_dut.sp",
+        "provenance": "caller_supplied_audited_DUT_text",
+        "parser_context": {
+          "dialect": "spice",
+          "ground_aliases": true
+        },
+        "parser_context_sha256": "4a1b51adf014976d5f7281fc86b196ac628c9915f501c4fa63d8a5213c53dca9",
+        "source_parse_policy": {
+          "policy_version": "original_source_ground_v1",
+          "source_sha256": "94185d9dfdb1aa176cb96b9bf3a81df3bd49af85420b71f36f3b47ac2598841b",
+          "authority": "original_source_language_or_declarations_not_parenthesized_instances",
+          "original_language": "spice_or_derived_spice",
+          "parser_kwargs": {
+            "dialect": "spice",
+            "ground_aliases": true
+          }
+        },
+        "source_parse_policy_sha256": "a3ad2705d36e1ea179b4387e73861c406a494b41d3ff9433b02205094442a73a"
+      },
+      "wall_seconds": 0.279
+    },
+    {
+      "id": "prim_cmc",
+      "drawing": "/workspace/n2s-cloud/round7/continuation/align55-review-01/prim_cmc/schematic.drawio",
+      "drawing_sha256": "32158d876650b08360fc6bf5cabe25e68f9ceee406266c05ef31d3066dba1660",
+      "lineage_record": "/workspace/n2s-cloud/round7/continuation/align55-review-01/prim_cmc/record.json",
+      "source_parse_policy": {
+        "policy_version": "original_source_ground_v1",
+        "source_sha256": "0c1f0d9d15e4dd38fa7e0971807f55d0019795601d99d846ef65191b86b9603e",
+        "authority": "original_source_language_or_declarations_not_parenthesized_instances",
+        "original_language": "spice_or_derived_spice",
+        "parser_kwargs": {
+          "dialect": "spice",
+          "ground_aliases": true
+        }
+      },
+      "source_parse_context": {
+        "dialect": "spice",
+        "ground_aliases": true
+      },
+      "input_native_sha256": {
+        "/workspace/n2s-cloud/round7/continuation/align55-review-01/prim_cmc/schematic.drawio": "32158d876650b08360fc6bf5cabe25e68f9ceee406266c05ef31d3066dba1660",
+        "/workspace/n2s-cloud/round7/continuation/align55-review-01/prim_cmc/native/bundle/prim_cmc.n2s.json": "724151c5871c20bc7709ed6f3fb8498ce1f036f88cb08de2bc25f7cbbb32b896",
+        "/workspace/n2s-cloud/round7/continuation/align55-review-01/prim_cmc/native/bundle/prim_cmc.sch": "38a3917e8dfb6ea083547d952ed5d83cd82267bd9ad54d850b207ff4ff5f5cdd",
+        "/workspace/n2s-cloud/round7/continuation/align55-review-01/prim_cmc/native/bundle/xschemrc": "b104034bb94b7a98c229b0842366cff4bd2cca7061a9cc56c15c57b2ca10c89d"
+      },
+      "status": "passed",
+      "saved_report": "/workspace/n2s-cloud/round7/continuation/align55-review-01/fresh-current-source-replay-05/prim_cmc/saved/report.json",
+      "existing_native_report": "/workspace/n2s-cloud/round7/continuation/align55-review-01/fresh-current-source-replay-05/prim_cmc/existing-native/report.json",
+      "original_artifacts_unchanged": true,
+      "pin_fidelity": {
+        "status": "passed",
+        "pins_status": "passed",
+        "attributes_status": "passed",
+        "policy": "named device identities; every ordered pin role and complete canonical electrical attributes; no terminal permutation",
+        "devices_compared": 2,
+        "pins_compared": 8,
+        "issues": []
+      },
+      "source_receipt": {
+        "name": "prim_cmc",
+        "top": "CMC_S_NMOS",
+        "devices": 2,
+        "deck": "/workspace/n2s-cloud/round7/continuation/align55-review-01/fresh-current-source-replay-05/prim_cmc/saved/source_dut.sp",
+        "provenance": "caller_supplied_audited_DUT_text",
+        "parser_context": {
+          "dialect": "spice",
+          "ground_aliases": true
+        },
+        "parser_context_sha256": "4a1b51adf014976d5f7281fc86b196ac628c9915f501c4fa63d8a5213c53dca9",
+        "source_parse_policy": {
+          "policy_version": "original_source_ground_v1",
+          "source_sha256": "0c1f0d9d15e4dd38fa7e0971807f55d0019795601d99d846ef65191b86b9603e",
+          "authority": "original_source_language_or_declarations_not_parenthesized_instances",
+          "original_language": "spice_or_derived_spice",
+          "parser_kwargs": {
+            "dialect": "spice",
+            "ground_aliases": true
+          }
+        },
+        "source_parse_policy_sha256": "4c92de3b51a6f8eff7342ca677f56b550069aa62abd908262ec6e6d2faa7e872"
+      },
+      "wall_seconds": 0.486
+    },
+    {
+      "id": "prim_cmc_s",
+      "drawing": "/workspace/n2s-cloud/round7/continuation/align55-review-01/prim_cmc_s/schematic.drawio",
+      "drawing_sha256": "56dde46c66898c2ad0a222b4c395f1ca15e5afcceaf91d2901f109108f758432",
+      "lineage_record": "/workspace/n2s-cloud/round7/continuation/align55-review-01/prim_cmc_s/record.json",
+      "source_parse_policy": {
+        "policy_version": "original_source_ground_v1",
+        "source_sha256": "0c1f0d9d15e4dd38fa7e0971807f55d0019795601d99d846ef65191b86b9603e",
+        "authority": "original_source_language_or_declarations_not_parenthesized_instances",
+        "original_language": "spice_or_derived_spice",
+        "parser_kwargs": {
+          "dialect": "spice",
+          "ground_aliases": true
+        }
+      },
+      "source_parse_context": {
+        "dialect": "spice",
+        "ground_aliases": true
+      },
+      "input_native_sha256": {
+        "/workspace/n2s-cloud/round7/continuation/align55-review-01/prim_cmc_s/schematic.drawio": "56dde46c66898c2ad0a222b4c395f1ca15e5afcceaf91d2901f109108f758432",
+        "/workspace/n2s-cloud/round7/continuation/align55-review-01/prim_cmc_s/native/bundle/prim_cmc_s.n2s.json": "49f60baff6744870d00e307f44ceb557f15ee0506771efad126f8612628b909e",
+        "/workspace/n2s-cloud/round7/continuation/align55-review-01/prim_cmc_s/native/bundle/prim_cmc_s.sch": "cb9c7541059a7ad6e8a8c5887564c11bec12883004a5228073801b342ae536fe",
+        "/workspace/n2s-cloud/round7/continuation/align55-review-01/prim_cmc_s/native/bundle/xschemrc": "b104034bb94b7a98c229b0842366cff4bd2cca7061a9cc56c15c57b2ca10c89d"
+      },
+      "status": "passed",
+      "saved_report": "/workspace/n2s-cloud/round7/continuation/align55-review-01/fresh-current-source-replay-05/prim_cmc_s/saved/report.json",
+      "existing_native_report": "/workspace/n2s-cloud/round7/continuation/align55-review-01/fresh-current-source-replay-05/prim_cmc_s/existing-native/report.json",
+      "original_artifacts_unchanged": true,
+      "pin_fidelity": {
+        "status": "passed",
+        "pins_status": "passed",
+        "attributes_status": "passed",
+        "policy": "named device identities; every ordered pin role and complete canonical electrical attributes; no terminal permutation",
+        "devices_compared": 2,
+        "pins_compared": 8,
+        "issues": []
+      },
+      "source_receipt": {
+        "name": "prim_cmc_s",
+        "top": "CMC_NMOS",
+        "devices": 2,
+        "deck": "/workspace/n2s-cloud/round7/continuation/align55-review-01/fresh-current-source-replay-05/prim_cmc_s/saved/source_dut.sp",
+        "provenance": "caller_supplied_audited_DUT_text",
+        "parser_context": {
+          "dialect": "spice",
+          "ground_aliases": true
+        },
+        "parser_context_sha256": "4a1b51adf014976d5f7281fc86b196ac628c9915f501c4fa63d8a5213c53dca9",
+        "source_parse_policy": {
+          "policy_version": "original_source_ground_v1",
+          "source_sha256": "0c1f0d9d15e4dd38fa7e0971807f55d0019795601d99d846ef65191b86b9603e",
+          "authority": "original_source_language_or_declarations_not_parenthesized_instances",
+          "original_language": "spice_or_derived_spice",
+          "parser_kwargs": {
+            "dialect": "spice",
+            "ground_aliases": true
+          }
+        },
+        "source_parse_policy_sha256": "4c92de3b51a6f8eff7342ca677f56b550069aa62abd908262ec6e6d2faa7e872"
+      },
+      "wall_seconds": 0.254
+    },
+    {
+      "id": "prim_ls",
+      "drawing": "/workspace/n2s-cloud/round7/continuation/align55-review-01/prim_ls/schematic.drawio",
+      "drawing_sha256": "bb03360ad04f7b3febc8a718499f48b64f1f544a7dee6c6cbf0e8a6ebfd3a92c",
+      "lineage_record": "/workspace/n2s-cloud/round7/continuation/align55-review-01/prim_ls/record.json",
+      "source_parse_policy": {
+        "policy_version": "original_source_ground_v1",
+        "source_sha256": "58374a9e94abaf70176c637667cdb5181f408e14b750267d3747742f6895883a",
+        "authority": "original_source_language_or_declarations_not_parenthesized_instances",
+        "original_language": "spice_or_derived_spice",
+        "parser_kwargs": {
+          "dialect": "spice",
+          "ground_aliases": true
+        }
+      },
+      "source_parse_context": {
+        "dialect": "spice",
+        "ground_aliases": true
+      },
+      "input_native_sha256": {
+        "/workspace/n2s-cloud/round7/continuation/align55-review-01/prim_ls/schematic.drawio": "bb03360ad04f7b3febc8a718499f48b64f1f544a7dee6c6cbf0e8a6ebfd3a92c",
+        "/workspace/n2s-cloud/round7/continuation/align55-review-01/prim_ls/native/bundle/prim_ls.n2s.json": "106b76d1575caa141e517fc46e2b01865878ca8679455ca26560106338ead9a8",
+        "/workspace/n2s-cloud/round7/continuation/align55-review-01/prim_ls/native/bundle/prim_ls.sch": "42ee65ae3976ebe883861c56c88c2ad0abb4b3d9227e7b676bbbb994c0bc34c9",
+        "/workspace/n2s-cloud/round7/continuation/align55-review-01/prim_ls/native/bundle/xschemrc": "b104034bb94b7a98c229b0842366cff4bd2cca7061a9cc56c15c57b2ca10c89d"
+      },
+      "status": "passed",
+      "saved_report": "/workspace/n2s-cloud/round7/continuation/align55-review-01/fresh-current-source-replay-05/prim_ls/saved/report.json",
+      "existing_native_report": "/workspace/n2s-cloud/round7/continuation/align55-review-01/fresh-current-source-replay-05/prim_ls/existing-native/report.json",
+      "original_artifacts_unchanged": true,
+      "pin_fidelity": {
+        "status": "passed",
+        "pins_status": "passed",
+        "attributes_status": "passed",
+        "policy": "named device identities; every ordered pin role and complete canonical electrical attributes; no terminal permutation",
+        "devices_compared": 2,
+        "pins_compared": 8,
+        "issues": []
+      },
+      "source_receipt": {
+        "name": "prim_ls",
+        "top": "LS_NMOS",
+        "devices": 2,
+        "deck": "/workspace/n2s-cloud/round7/continuation/align55-review-01/fresh-current-source-replay-05/prim_ls/saved/source_dut.sp",
+        "provenance": "caller_supplied_audited_DUT_text",
+        "parser_context": {
+          "dialect": "spice",
+          "ground_aliases": true
+        },
+        "parser_context_sha256": "4a1b51adf014976d5f7281fc86b196ac628c9915f501c4fa63d8a5213c53dca9",
+        "source_parse_policy": {
+          "policy_version": "original_source_ground_v1",
+          "source_sha256": "58374a9e94abaf70176c637667cdb5181f408e14b750267d3747742f6895883a",
+          "authority": "original_source_language_or_declarations_not_parenthesized_instances",
+          "original_language": "spice_or_derived_spice",
+          "parser_kwargs": {
+            "dialect": "spice",
+            "ground_aliases": true
+          }
+        },
+        "source_parse_policy_sha256": "9330f2b1ecc7ba5f8df463ccae8dd6f147cff312d6ca9baf426e576c2fd0d8ba"
+      },
+      "wall_seconds": 0.359
+    },
+    {
+      "id": "prim_dummy",
+      "drawing": "/workspace/n2s-cloud/round7/continuation/align55-review-01/prim_dummy/schematic.drawio",
+      "drawing_sha256": "d456dc3be3126bbffac41a007d69df2ce15dec6d523a466715cdebfb64bf95a8",
+      "lineage_record": "/workspace/n2s-cloud/round7/continuation/align55-review-01/prim_dummy/record.json",
+      "source_parse_policy": {
+        "policy_version": "original_source_ground_v1",
+        "source_sha256": "0c1f0d9d15e4dd38fa7e0971807f55d0019795601d99d846ef65191b86b9603e",
+        "authority": "original_source_language_or_declarations_not_parenthesized_instances",
+        "original_language": "spice_or_derived_spice",
+        "parser_kwargs": {
+          "dialect": "spice",
+          "ground_aliases": true
+        }
+      },
+      "source_parse_context": {
+        "dialect": "spice",
+        "ground_aliases": true
+      },
+      "input_native_sha256": {
+        "/workspace/n2s-cloud/round7/continuation/align55-review-01/prim_dummy/schematic.drawio": "d456dc3be3126bbffac41a007d69df2ce15dec6d523a466715cdebfb64bf95a8",
+        "/workspace/n2s-cloud/round7/continuation/align55-review-01/prim_dummy/native/bundle/prim_dummy.n2s.json": "b5af2bbe5b53d6d78aad829bfd11d964b19c2c9fd8d65d5b96157bf6126ec679",
+        "/workspace/n2s-cloud/round7/continuation/align55-review-01/prim_dummy/native/bundle/prim_dummy.sch": "b01f5dabd7737af4e7f748a11fad1d7fb7266f1ca53a30ffa11c67b4d03f7cc2",
+        "/workspace/n2s-cloud/round7/continuation/align55-review-01/prim_dummy/native/bundle/xschemrc": "b104034bb94b7a98c229b0842366cff4bd2cca7061a9cc56c15c57b2ca10c89d"
+      },
+      "status": "passed",
+      "saved_report": "/workspace/n2s-cloud/round7/continuation/align55-review-01/fresh-current-source-replay-05/prim_dummy/saved/report.json",
+      "existing_native_report": "/workspace/n2s-cloud/round7/continuation/align55-review-01/fresh-current-source-replay-05/prim_dummy/existing-native/report.json",
+      "original_artifacts_unchanged": true,
+      "pin_fidelity": {
+        "status": "passed",
+        "pins_status": "passed",
+        "attributes_status": "passed",
+        "policy": "named device identities; every ordered pin role and complete canonical electrical attributes; no terminal permutation",
+        "devices_compared": 1,
+        "pins_compared": 4,
+        "issues": []
+      },
+      "source_receipt": {
+        "name": "prim_dummy",
+        "top": "DUMMY1_NMOS_S",
+        "devices": 1,
+        "deck": "/workspace/n2s-cloud/round7/continuation/align55-review-01/fresh-current-source-replay-05/prim_dummy/saved/source_dut.sp",
+        "provenance": "caller_supplied_audited_DUT_text",
+        "parser_context": {
+          "dialect": "spice",
+          "ground_aliases": true
+        },
+        "parser_context_sha256": "4a1b51adf014976d5f7281fc86b196ac628c9915f501c4fa63d8a5213c53dca9",
+        "source_parse_policy": {
+          "policy_version": "original_source_ground_v1",
+          "source_sha256": "0c1f0d9d15e4dd38fa7e0971807f55d0019795601d99d846ef65191b86b9603e",
+          "authority": "original_source_language_or_declarations_not_parenthesized_instances",
+          "original_language": "spice_or_derived_spice",
+          "parser_kwargs": {
+            "dialect": "spice",
+            "ground_aliases": true
+          }
+        },
+        "source_parse_policy_sha256": "4c92de3b51a6f8eff7342ca677f56b550069aa62abd908262ec6e6d2faa7e872"
+      },
+      "wall_seconds": 0.38
+    },
+    {
+      "id": "prim_dummy1",
+      "drawing": "/workspace/n2s-cloud/round7/continuation/align55-review-01/prim_dummy1/schematic.drawio",
+      "drawing_sha256": "4cb56e6d8649aacb3f3132b5f41f620d24b49ca8c27789f8833dbe4b5de4df7b",
+      "lineage_record": "/workspace/n2s-cloud/round7/continuation/align55-review-01/prim_dummy1/record.json",
+      "source_parse_policy": {
+        "policy_version": "original_source_ground_v1",
+        "source_sha256": "0c1f0d9d15e4dd38fa7e0971807f55d0019795601d99d846ef65191b86b9603e",
+        "authority": "original_source_language_or_declarations_not_parenthesized_instances",
+        "original_language": "spice_or_derived_spice",
+        "parser_kwargs": {
+          "dialect": "spice",
+          "ground_aliases": true
+        }
+      },
+      "source_parse_context": {
+        "dialect": "spice",
+        "ground_aliases": true
+      },
+      "input_native_sha256": {
+        "/workspace/n2s-cloud/round7/continuation/align55-review-01/prim_dummy1/schematic.drawio": "4cb56e6d8649aacb3f3132b5f41f620d24b49ca8c27789f8833dbe4b5de4df7b",
+        "/workspace/n2s-cloud/round7/continuation/align55-review-01/prim_dummy1/native/bundle/prim_dummy1.n2s.json": "d62c0c5619bb0be914a7a287ab4d5e1cc6a0ba564717a45359589a25a90cde94",
+        "/workspace/n2s-cloud/round7/continuation/align55-review-01/prim_dummy1/native/bundle/prim_dummy1.sch": "6f1c705760b6912cd333f11dceed5f025d8ea0f18a5fa7a114f913698c01b048",
+        "/workspace/n2s-cloud/round7/continuation/align55-review-01/prim_dummy1/native/bundle/xschemrc": "b104034bb94b7a98c229b0842366cff4bd2cca7061a9cc56c15c57b2ca10c89d"
+      },
+      "status": "passed",
+      "saved_report": "/workspace/n2s-cloud/round7/continuation/align55-review-01/fresh-current-source-replay-05/prim_dummy1/saved/report.json",
+      "existing_native_report": "/workspace/n2s-cloud/round7/continuation/align55-review-01/fresh-current-source-replay-05/prim_dummy1/existing-native/report.json",
+      "original_artifacts_unchanged": true,
+      "pin_fidelity": {
+        "status": "passed",
+        "pins_status": "passed",
+        "attributes_status": "passed",
+        "policy": "named device identities; every ordered pin role and complete canonical electrical attributes; no terminal permutation",
+        "devices_compared": 1,
+        "pins_compared": 4,
+        "issues": []
+      },
+      "source_receipt": {
+        "name": "prim_dummy1",
+        "top": "DUMMY_NMOS_S",
+        "devices": 1,
+        "deck": "/workspace/n2s-cloud/round7/continuation/align55-review-01/fresh-current-source-replay-05/prim_dummy1/saved/source_dut.sp",
+        "provenance": "caller_supplied_audited_DUT_text",
+        "parser_context": {
+          "dialect": "spice",
+          "ground_aliases": true
+        },
+        "parser_context_sha256": "4a1b51adf014976d5f7281fc86b196ac628c9915f501c4fa63d8a5213c53dca9",
+        "source_parse_policy": {
+          "policy_version": "original_source_ground_v1",
+          "source_sha256": "0c1f0d9d15e4dd38fa7e0971807f55d0019795601d99d846ef65191b86b9603e",
+          "authority": "original_source_language_or_declarations_not_parenthesized_instances",
+          "original_language": "spice_or_derived_spice",
+          "parser_kwargs": {
+            "dialect": "spice",
+            "ground_aliases": true
+          }
+        },
+        "source_parse_policy_sha256": "4c92de3b51a6f8eff7342ca677f56b550069aa62abd908262ec6e6d2faa7e872"
+      },
+      "wall_seconds": 0.199
+    },
+    {
+      "id": "prim_decap",
+      "drawing": "/workspace/n2s-cloud/round7/continuation/align55-review-01/prim_decap/schematic.drawio",
+      "drawing_sha256": "54d68b069d4405fdad47208a8adfc241b6db4043883cc41687a78a383ee726cb",
+      "lineage_record": "/workspace/n2s-cloud/round7/continuation/align55-review-01/prim_decap/record.json",
+      "source_parse_policy": {
+        "policy_version": "original_source_ground_v1",
+        "source_sha256": "0c1f0d9d15e4dd38fa7e0971807f55d0019795601d99d846ef65191b86b9603e",
+        "authority": "original_source_language_or_declarations_not_parenthesized_instances",
+        "original_language": "spice_or_derived_spice",
+        "parser_kwargs": {
+          "dialect": "spice",
+          "ground_aliases": true
+        }
+      },
+      "source_parse_context": {
+        "dialect": "spice",
+        "ground_aliases": true
+      },
+      "input_native_sha256": {
+        "/workspace/n2s-cloud/round7/continuation/align55-review-01/prim_decap/schematic.drawio": "54d68b069d4405fdad47208a8adfc241b6db4043883cc41687a78a383ee726cb",
+        "/workspace/n2s-cloud/round7/continuation/align55-review-01/prim_decap/native/bundle/prim_decap.n2s.json": "d0be4f38168dc3fe0f2f8dda6104535fc9068295b8b64c210b81d76f39c1fb5e",
+        "/workspace/n2s-cloud/round7/continuation/align55-review-01/prim_decap/native/bundle/prim_decap.sch": "3937bb0b9e93acbe51bcd694096c9c9b36781fbf4768c8e83ea62ffe544ead7a",
+        "/workspace/n2s-cloud/round7/continuation/align55-review-01/prim_decap/native/bundle/xschemrc": "b104034bb94b7a98c229b0842366cff4bd2cca7061a9cc56c15c57b2ca10c89d"
+      },
+      "status": "passed",
+      "saved_report": "/workspace/n2s-cloud/round7/continuation/align55-review-01/fresh-current-source-replay-05/prim_decap/saved/report.json",
+      "existing_native_report": "/workspace/n2s-cloud/round7/continuation/align55-review-01/fresh-current-source-replay-05/prim_decap/existing-native/report.json",
+      "original_artifacts_unchanged": true,
+      "pin_fidelity": {
+        "status": "passed",
+        "pins_status": "passed",
+        "attributes_status": "passed",
+        "policy": "named device identities; every ordered pin role and complete canonical electrical attributes; no terminal permutation",
+        "devices_compared": 1,
+        "pins_compared": 4,
+        "issues": []
+      },
+      "source_receipt": {
+        "name": "prim_decap",
+        "top": "DCAP_NMOS",
+        "devices": 1,
+        "deck": "/workspace/n2s-cloud/round7/continuation/align55-review-01/fresh-current-source-replay-05/prim_decap/saved/source_dut.sp",
+        "provenance": "caller_supplied_audited_DUT_text",
+        "parser_context": {
+          "dialect": "spice",
+          "ground_aliases": true
+        },
+        "parser_context_sha256": "4a1b51adf014976d5f7281fc86b196ac628c9915f501c4fa63d8a5213c53dca9",
+        "source_parse_policy": {
+          "policy_version": "original_source_ground_v1",
+          "source_sha256": "0c1f0d9d15e4dd38fa7e0971807f55d0019795601d99d846ef65191b86b9603e",
+          "authority": "original_source_language_or_declarations_not_parenthesized_instances",
+          "original_language": "spice_or_derived_spice",
+          "parser_kwargs": {
+            "dialect": "spice",
+            "ground_aliases": true
+          }
+        },
+        "source_parse_policy_sha256": "4c92de3b51a6f8eff7342ca677f56b550069aa62abd908262ec6e6d2faa7e872"
+      },
+      "wall_seconds": 0.181
+    },
+    {
+      "id": "a2019_telescopic_ota_visio",
+      "drawing": "/workspace/n2s-cloud/round7/continuation/align55-review-01/a2019_telescopic_ota_visio/schematic.drawio",
+      "drawing_sha256": "4a95a3374e15d7a3758dcdd5d55df366e52e3a25b8a87b6fe062d57cd3b8c841",
+      "lineage_record": "/workspace/n2s-cloud/round7/continuation/align55-review-01/a2019_telescopic_ota_visio/record.json",
+      "source_parse_policy": {
+        "policy_version": "original_source_ground_v1",
+        "source_sha256": "d2e0142d7ea769ea6c68912854aef12af0694c6920f95001db469eaa892f8d1a",
+        "authority": "original_source_language_or_declarations_not_parenthesized_instances",
+        "original_language": "spice_or_derived_spice",
+        "parser_kwargs": {
+          "dialect": "spice",
+          "ground_aliases": true
+        }
+      },
+      "source_parse_context": {
+        "dialect": "spice",
+        "ground_aliases": true
+      },
+      "input_native_sha256": {
+        "/workspace/n2s-cloud/round7/continuation/align55-review-01/a2019_telescopic_ota_visio/schematic.drawio": "4a95a3374e15d7a3758dcdd5d55df366e52e3a25b8a87b6fe062d57cd3b8c841",
+        "/workspace/n2s-cloud/round7/continuation/align55-review-01/a2019_telescopic_ota_visio/native/bundle/a2019_telescopic_ota_visio.n2s.json": "016e0f4cab770e8f7746d5ef891e0804651fca4b24f928025ad1b42d0f043fc1",
+        "/workspace/n2s-cloud/round7/continuation/align55-review-01/a2019_telescopic_ota_visio/native/bundle/a2019_telescopic_ota_visio.sch": "6a81e30344e99dee2fbaf3e04150f9b143e93b07da7b00fd3632dbb2db45d0c8",
+        "/workspace/n2s-cloud/round7/continuation/align55-review-01/a2019_telescopic_ota_visio/native/bundle/xschemrc": "b104034bb94b7a98c229b0842366cff4bd2cca7061a9cc56c15c57b2ca10c89d"
+      },
+      "status": "passed",
+      "saved_report": "/workspace/n2s-cloud/round7/continuation/align55-review-01/fresh-current-source-replay-05/a2019_telescopic_ota_visio/saved/report.json",
+      "existing_native_report": "/workspace/n2s-cloud/round7/continuation/align55-review-01/fresh-current-source-replay-05/a2019_telescopic_ota_visio/existing-native/report.json",
+      "original_artifacts_unchanged": true,
+      "pin_fidelity": {
+        "status": "passed",
+        "pins_status": "passed",
+        "attributes_status": "passed",
+        "policy": "named device identities; every ordered pin role and complete canonical electrical attributes; no terminal permutation",
+        "devices_compared": 11,
+        "pins_compared": 42,
+        "issues": []
+      },
+      "source_receipt": {
+        "name": "a2019_telescopic_ota_visio",
+        "top": "cascode_current_mirror_ota",
+        "devices": 11,
+        "deck": "/workspace/n2s-cloud/round7/continuation/align55-review-01/fresh-current-source-replay-05/a2019_telescopic_ota_visio/saved/source_dut.sp",
+        "provenance": "caller_supplied_audited_DUT_text",
+        "parser_context": {
+          "dialect": "spice",
+          "ground_aliases": true
+        },
+        "parser_context_sha256": "4a1b51adf014976d5f7281fc86b196ac628c9915f501c4fa63d8a5213c53dca9",
+        "source_parse_policy": {
+          "policy_version": "original_source_ground_v1",
+          "source_sha256": "d2e0142d7ea769ea6c68912854aef12af0694c6920f95001db469eaa892f8d1a",
+          "authority": "original_source_language_or_declarations_not_parenthesized_instances",
+          "original_language": "spice_or_derived_spice",
+          "parser_kwargs": {
+            "dialect": "spice",
+            "ground_aliases": true
+          }
+        },
+        "source_parse_policy_sha256": "a37616604d5ce6dc902c86d719d2328665f7ab282330d2833580dd868317cbd5"
+      },
+      "wall_seconds": 0.332
+    },
+    {
+      "id": "a2019_telescopic_ota_virtuoso",
+      "drawing": "/workspace/n2s-cloud/round7/continuation/align55-review-01/a2019_telescopic_ota_virtuoso/schematic.drawio",
+      "drawing_sha256": "6db59a456a9f3284444e8db01d76a6feed2cc89d474712fe34a75c259517938d",
+      "lineage_record": "/workspace/n2s-cloud/round7/continuation/align55-review-01/a2019_telescopic_ota_virtuoso/record.json",
+      "source_parse_policy": {
+        "policy_version": "original_source_ground_v1",
+        "source_sha256": "d2e0142d7ea769ea6c68912854aef12af0694c6920f95001db469eaa892f8d1a",
+        "authority": "original_source_language_or_declarations_not_parenthesized_instances",
+        "original_language": "spice_or_derived_spice",
+        "parser_kwargs": {
+          "dialect": "spice",
+          "ground_aliases": true
+        }
+      },
+      "source_parse_context": {
+        "dialect": "spice",
+        "ground_aliases": true
+      },
+      "input_native_sha256": {
+        "/workspace/n2s-cloud/round7/continuation/align55-review-01/a2019_telescopic_ota_virtuoso/schematic.drawio": "6db59a456a9f3284444e8db01d76a6feed2cc89d474712fe34a75c259517938d",
+        "/workspace/n2s-cloud/round7/continuation/align55-review-01/a2019_telescopic_ota_virtuoso/native/bundle/a2019_telescopic_ota_virtuoso.n2s.json": "72bec9012c7df9febe7d1d299321785f0fba7303de5d38a34019287b64c16282",
+        "/workspace/n2s-cloud/round7/continuation/align55-review-01/a2019_telescopic_ota_virtuoso/native/bundle/a2019_telescopic_ota_virtuoso.sch": "ef12a50ac2f7baf5d2dee2bcd34635d7f9f1694aab18e49bee41a92fdb415d78",
+        "/workspace/n2s-cloud/round7/continuation/align55-review-01/a2019_telescopic_ota_virtuoso/native/bundle/xschemrc": "b104034bb94b7a98c229b0842366cff4bd2cca7061a9cc56c15c57b2ca10c89d"
+      },
+      "status": "passed",
+      "saved_report": "/workspace/n2s-cloud/round7/continuation/align55-review-01/fresh-current-source-replay-05/a2019_telescopic_ota_virtuoso/saved/report.json",
+      "existing_native_report": "/workspace/n2s-cloud/round7/continuation/align55-review-01/fresh-current-source-replay-05/a2019_telescopic_ota_virtuoso/existing-native/report.json",
+      "original_artifacts_unchanged": true,
+      "pin_fidelity": {
+        "status": "passed",
+        "pins_status": "passed",
+        "attributes_status": "passed",
+        "policy": "named device identities; every ordered pin role and complete canonical electrical attributes; no terminal permutation",
+        "devices_compared": 11,
+        "pins_compared": 42,
+        "issues": []
+      },
+      "source_receipt": {
+        "name": "a2019_telescopic_ota_virtuoso",
+        "top": "cascode_current_mirror_ota",
+        "devices": 11,
+        "deck": "/workspace/n2s-cloud/round7/continuation/align55-review-01/fresh-current-source-replay-05/a2019_telescopic_ota_virtuoso/saved/source_dut.sp",
+        "provenance": "caller_supplied_audited_DUT_text",
+        "parser_context": {
+          "dialect": "spice",
+          "ground_aliases": true
+        },
+        "parser_context_sha256": "4a1b51adf014976d5f7281fc86b196ac628c9915f501c4fa63d8a5213c53dca9",
+        "source_parse_policy": {
+          "policy_version": "original_source_ground_v1",
+          "source_sha256": "d2e0142d7ea769ea6c68912854aef12af0694c6920f95001db469eaa892f8d1a",
+          "authority": "original_source_language_or_declarations_not_parenthesized_instances",
+          "original_language": "spice_or_derived_spice",
+          "parser_kwargs": {
+            "dialect": "spice",
+            "ground_aliases": true
+          }
+        },
+        "source_parse_policy_sha256": "a37616604d5ce6dc902c86d719d2328665f7ab282330d2833580dd868317cbd5"
+      },
+      "wall_seconds": 0.317
+    }
+  ],
+  "source_code_sha256_end": {
+    "src/n2s/__init__.py": "d3912bc95e8e3d8b7c6d7b3bdac290bf2dec4eadff79db1d502fac0f06904f98",
+    "src/n2s/ablation.py": "b987726461ad39a2ef0bcf60c2736177df93a48e9a25b2a060b17e2e68859a46",
+    "src/n2s/agent.py": "9db8a51b693446fc7435161ce4ccab76c10bbec1b947bc02f79cdff0e04a27c9",
+    "src/n2s/align_inputs.py": "0789e49857b7d5588e1ace404454138d10d1c80417089c37625041d0fae8a718",
+    "src/n2s/arrangement.py": "d1a1a32c667a2afba6baaf99a818cfcef6f31b280f3bc7be5ba0c8f0732dbeca",
+    "src/n2s/baselines/__init__.py": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+    "src/n2s/baselines/annotate.py": "88667691944be052c3e6c71dd05c0095c47106d13710968ac1248dffefca831f",
+    "src/n2s/baselines/eeschematic.py": "f048cb1f1012355e4d54dd543cfd1895d3dba5246a067b36d10d244007d09114",
+    "src/n2s/baselines/elk.py": "fe56f57500a2f79177da7253d7d9f1b8031bcd4346a546ed28c633291d85177e",
+    "src/n2s/baselines/llm_direct.py": "03e552fee62c3bb1833f297fc54de12b72b0bcfbf70a52a31baac2d46864eb45",
+    "src/n2s/baselines/masala_reader.py": "090d53263560aba9f8c3d16be3a0c0810633242c5822542176de4aac3f42ba0d",
+    "src/n2s/baselines/weave.py": "f6701b8046e3768c247edabb686156892b9c07f7749af5ff9ea7d0b6be8a69da",
+    "src/n2s/binding.py": "0fbc77744a02d1d20fba6dc1fa82e8165db630744db50a4b0c3565a81d986f26",
+    "src/n2s/canon.py": "2b80b1d8454b917f1c533eaf418987088cfcf9720a283e770a094bb409f14534",
+    "src/n2s/cell_symbols.py": "04007dbacd2193cd3734d2fe07775f899da2bc711334287ff269a165bca7d18c",
+    "src/n2s/cell_template.py": "cce55dee90452003c4af928d4c32cdb51c77db22967761f213a6ec3c19b475c3",
+    "src/n2s/cli.py": "daa7aa5f915771564e0013c3aaa4e1d1bef4cf2dd2fce5a36f225c00619b09a6",
+    "src/n2s/comprehension.py": "cfa60d7d370c27ef5c7143cad72664afb5efc748e505cdac9363b7734dcbefc8",
+    "src/n2s/config.py": "f0e8622f60797081645b588a88ebf3d61ab1997435e84d272b45dc6aa35ad867",
+    "src/n2s/contacts.py": "ebbb38bbb151f516e09fdea50b7c0abb88f3ac82dfd2e543dafdeee328c69a04",
+    "src/n2s/containers.py": "08064765b4389d676e26c5e72eeb73d681ed71bc0fe365e3b0be9b8de344c383",
+    "src/n2s/datasets.py": "7940192a5cd2751c8013f3eb7c5fc57a5d4502677d097c78d2d2b9cb2076af51",
+    "src/n2s/design_hierarchy.py": "4f67b849a301fbb1ea2baf839f2e678e888774238f340e0e38e6c2f224f50d2b",
+    "src/n2s/designer_fidelity.py": "da72cdf7b154d4eec0fbc1ae8030f795f29ec657203c55233bd2785b7ddd3d3c",
+    "src/n2s/designer_metrics.py": "0248e61e7f0d90026f7fae79afde95f14ceafde7cee1cc23a8febe10d2b35c10",
+    "src/n2s/designer_objective.py": "0974648df67b47d63c385d1c52234f5b12f1b290b429cc894f36d21c1e692412",
+    "src/n2s/display.py": "6d905f9616c67eefec60eb85f1408dbb7dfc4814649a86482ec1fee6096b44d2",
+    "src/n2s/drawio.py": "30692a96f7cf061b4c5fc9c48ea3760f03cb1803fe54769ab475ff38663de25f",
+    "src/n2s/eco.py": "877802cb8b77a8b8e96657a1872e3290eba8d0e2ddf250adaf871a200e132af5",
+    "src/n2s/eda/__init__.py": "20b9dbfab5dac0070f6ff587fecb08582cff6ef137a17acad6337e1b31e82885",
+    "src/n2s/eda/hierarchy_xschem.py": "0df354c465d6917c8d6643569cb42cde15565b3932339fdf5071545d4c60c6ea",
+    "src/n2s/eda/ltspice.py": "94adbf492a6c63137cd462ee67472216d708b33fe04ad6e4dce2bace56458015",
+    "src/n2s/eda/names.py": "611030b0759f0cf0fe0f7908785fefc96271f9367f3969baa28ef778cfb3b217",
+    "src/n2s/eda/native_artifact_guard.py": "dda9142e12dd822a65214c0ed42768d7dc8104c6a08832f49684966756ec04ca",
+    "src/n2s/eda/spice_out.py": "8edb4eb11f83e9a72b1a34191dfce6c5f7f9d37bd268c8683529f7006d4744f2",
+    "src/n2s/eda/virtuoso.py": "6fe88b6a169dfd0665d9734909cb1a10f9ffd2b488a13abb0ee1ecf4e6a45782",
+    "src/n2s/eda/virtuoso_geometry.py": "1892bf14b07e4b1e37c2616e41821fe8993a442a8887f1c195abe9188ea000a0",
+    "src/n2s/eda/virtuoso_mapping.py": "8775852b6fc7dd2a85974023c8623ca90b39f64470b449784e360724d248a2b2",
+    "src/n2s/eda/xschem.py": "4ab5e406eab65f63033adbccaa0c2d828b4c739d839621219cc13c41e5c52041",
+    "src/n2s/eda/xschem_read.py": "6330ae9d6b956e348e2b5856bcd1b2a6ae874a1b620c4afbee8b3a99124e258a",
+    "src/n2s/evals.py": "fafd05f323bfc6d088f7755188cb5d260d343e298a08291cec97891cadc9f034",
+    "src/n2s/extract.py": "3444c36b0de9320733e45c957a28d8b505176c3fe6756155177a3888b98ec7fc",
+    "src/n2s/graph.py": "9c8a30cff1a11fc50c415c0cc7ef6cb0342ceb271c8adb2ee5a300811569bd28",
+    "src/n2s/hierarchy.py": "24aef36f9ed09a11ea05258305c8a46a1b9557a7a2115b322762ef228a15d990",
+    "src/n2s/hierarchy_render.py": "0d023bc3393955e25c837e2193572783f040fb7b9ca711c263b2417f5655d052",
+    "src/n2s/intent.py": "20277d16822ec61af99bbc991541e48edd57e195a90c7816e2b4b5f751d2b02d",
+    "src/n2s/junctions.py": "1d671d5fa63de5c34f89ac902311572e40fb580ca4864c048fef96766792e653",
+    "src/n2s/labels.py": "fd5c3fbfba95f0e67c19de84f3f69ccfda312f94349743c4be144986df329f39",
+    "src/n2s/llm.py": "e95f362d0bec2c2513819910619bd871e5046d80af7e165178b8013a1fff85fb",
+    "src/n2s/logic_template.py": "144f99f2bf10469d54cc9c6996799b8e65d03da8bf38f0a68b3610d571ccdd09",
+    "src/n2s/metrics.py": "71760d9b63d10cac2c459c01c664eb8e700436f67b84e3099b960a8f666b82c0",
+    "src/n2s/mirror_pairs.py": "325ab23a9ec00ffcc067c80e013b086a0d29bec05224d9653a910baeb49499d4",
+    "src/n2s/names.py": "20d22dca6dc78677200acb87e539f779329afbf93f16ea4c7c9935478ce8038c",
+    "src/n2s/net_annotations.py": "86aebbb29acd9155406ba49bf997e6fd2dd4511943f1af541312aa2f277ae32a",
+    "src/n2s/netlist.py": "7a63c566ee500258ec81666af02b3d67e457be96d5dd11c424c28b3f12dd7508",
+    "src/n2s/pdk.py": "853a25047246c28efc8d6bd4e774a3af72687b80eab02cce5c616d3f44f76bd8",
+    "src/n2s/pipeline.py": "2eb2a6d09534ccc2346ceab4eada3aab1b25474e05847331490db70f0fd81901",
+    "src/n2s/place.py": "a3cd15c6c040b117ada3ebbffce8f006b5607dd7e6a7e9c49cb223637cb34e8b",
+    "src/n2s/placers.py": "b9482b8db0fc73f96c37c41967dba8ac9bd13f9df4e85ed634a7c972f280ee3c",
+    "src/n2s/railspec.py": "c181cecaaf24a2733049eda88f416e7994a3f56c1fd3a6fb82011f3de3c972bf",
+    "src/n2s/realize.py": "ea925051fd162a1334731259f3898285ef3d37cfa2009bb78319395ff241dda7",
+    "src/n2s/recognize.py": "6d6be11382e77bcf7cab148ff61567d874dceb68410d2557fdb941f8b10ad1e0",
+    "src/n2s/recognize_legacy.py": "ec54020474de34c5899fbdb7f39d478e384f5e82cc297372bc1a095ea89b5739",
+    "src/n2s/render.py": "a50ef34b4524ff2526b645fab98d67b70336a02134f3f9e61267a1245a279a99",
+    "src/n2s/reverify.py": "e7f51b557ad31577bab1ed373892453d435febd3aece6a3b164bb8f952ed95c4",
+    "src/n2s/roles.py": "a0c0b5ca2c8042f832b9ed50692c2099563de75f55cb3d870f7ec60b3f9bb74f",
+    "src/n2s/route.py": "cc068e2efe839b71398e742606b135350bc76bf80b9c04edd3a744e79d5bd7ec",
+    "src/n2s/routers.py": "d4f79c68440f608a53794df9bc6a4aa8b10b114ff4e8f25d7d0fbcbb55deb247",
+    "src/n2s/sc_context_template.py": "08a4e6b345b37180b26d20aec8afd05f23986a1040fb2e9cc472bb699e2ad393",
+    "src/n2s/sc_template.py": "a1dfc7a1e218da5bcc9e1d035924f916fbb09a82a46165ea3f980b4854b6398e",
+    "src/n2s/schema.py": "eae4ebd7ea87b9c66a2639de397cedb136522ad7913be8306c2c406d67d0881a",
+    "src/n2s/schematic.py": "d80a9ff62f7e01ad70402755d9d4c1cc476d2fb631b5dd7842de3b09fb38a158",
+    "src/n2s/search.py": "4ad35cc7f40329e47dec7ad18aa6676addf73334848ebd393600f4406e013f6f",
+    "src/n2s/selection_quality.py": "4421dceb110f37642beae5ab4364b5b04038c2bfcc1613f7ab2c3ce869668ef7",
+    "src/n2s/semantics.py": "10be52f540366960d01537b7ee49f0a6e352ebd9c2508e238d46da234e4026a6",
+    "src/n2s/simcheck.py": "eecf192efded415bbff2f707a43cf1a2a78affa9ee4c47812385e477eb7ec875",
+    "src/n2s/spice/__init__.py": "ce7bc7245eb6f79e8133a40c4b86b5086539c58c9fa94e162973c377af035508",
+    "src/n2s/spice/grammar.py": "04217240442a5a5627263ae78e8501e557d7b34bc82a8ba45a3268bb7ac1683b",
+    "src/n2s/spice/ledger.py": "21a9b1738e6567ad6db03026556aeb6796b0ca6b2373d700a52a15690f5d6d3b",
+    "src/n2s/spice/lexer.py": "6f7b9ffb7d800674abf4df9d8a2deb2bbc80b28b8ebd37c2390af6113dfed484",
+    "src/n2s/spice/numbers.py": "bfcbd0ebba35ddc97759d2102cad842550cf9dbd11c6b862777bce6649120c29",
+    "src/n2s/spice/params.py": "ded64d19569d94264db7c17c46a1ca2bdb5633aba4d4112589d12c9cd99fdd60",
+    "src/n2s/spice/spectre.py": "b7392515396a0d0910e1caf6f92f3471296da6f8d77aefd5297cdffd775be769",
+    "src/n2s/stimuli.py": "12b97cc160b1736f55a8f37975b94c861da7d70f94f84e9e7d1f73a3465a3ee1",
+    "src/n2s/symbols.py": "f8b1db69b47317b8a7f6700bb2a9fe24481c8da151c04020a6ac0dc5d2dcfe29",
+    "src/n2s/symmetry.py": "eede4e2d3a6a92d00f9daac9c11704708c93b39b4b33ff8ed75214662af049c9",
+    "src/n2s/verdict.py": "a4ff04323781f215f0ab93e6466f5fd5f365b5fa90367a857864772082972d57",
+    "src/n2s/wire_cleanup.py": "49883fc2e5b91ee6b8eef13bbf981472e28122860228aba995c981c6a7ace41e",
+    "src/n2s/wpi/__init__.py": "e4d16814f2ba38c1476ab1e2052d84185a8e87d6841e11f88bffa27418158933",
+    "src/n2s/wpi/designer_metrics.py": "9a167c017ed9302cb57bc53b15419f3b67ebd06b7bd1cb404d3a0d017c5af27e",
+    "src/n2s/wpi/pdk.py": "82b7e20ea3d5bedab0b66638f60e0bf0753d8f4687c104b129e24d7d70ee850b",
+    "src/n2s/wpi/xschem_read.py": "01fa3afe3d08f7bd5e9cd4dc049d7fe6ed8082cc61ff7c8f85d2034fb2a5a889",
+    "scripts/verify_align_ngspice.py": "eb2ab36895fbc322c52c9e045cb72a886d253d2ec9fb81def0f4cb7d44526c9b",
+    "scripts/verify_align_supplement.py": "d0bff6c2555dc8a7e174f6a1e4bc97fbb34db4aec3a3fa779dee420bd7c29c78"
+  },
+  "source_code_unchanged": true,
+  "summary": {
+    "passed": 43,
+    "failed": 1,
+    "error": 0
+  },
+  "finished_utc": "2026-11-04T18:11:01.311174+00:00"
+}

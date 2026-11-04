@@ -75,7 +75,7 @@ def ctx_of(name, cfg=None, craw=True):
 # ------------------------------------------------------------------ oracle: r3/judge2/J1_lvl.py (verbatim logic)
 def j1_bfs_levels(c, starts):
     """r3/judge2/J1_lvl.py::bfs_levels, verbatim (sha256 eaff78e6...)."""
-    from n2s.netlist import is_ground, is_supply
+    from n2s.netlist import is_ground_r3 as is_ground, is_supply
     net_devs = {}
     for d in c.devices:
         for n in d.pins.values():

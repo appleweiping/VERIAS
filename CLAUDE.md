@@ -1,6 +1,22 @@
 # Project: Netlist2Schematic (SPICE netlist → analog schematic), target DAC
 
-## Current task (round 5, set 2026-10-31) — read `refine-logs/round5/HANDOFF.md` first
+## Current task (round 7, set 2026-11-01) — read `refine-logs/round7/HANDOFF.md` first
+
+Round 7 (user request verbatim in `refine-logs/round7/HANDOFF.md` §1): explain the body-tie line, fix the layout by
+cause on the 55 ALIGN pairs (`refine-logs/round7/REVIEW_4.md`: causes C41-C66, production arm `rules+r5+r7`, flag set
+`R7_FLAGS` in `scripts/r4_run_designer.py`; final gate on all 55 pairs, deck `results/round7/ALIGN_review_round7.pptx`),
+then test generality on unseen circuits: a one-shot run on a sample of the locked NSX-v1 frame drawn after the method
+freeze (`refine-logs/round7/GENERALITY_PROTOCOL.md`, results `refine-logs/round7/GENERALITY_RESULTS.md`, pipeline
+`scripts/r7_nsx/`; never open, netlist, render or run a frame cell outside that protocol).
+
+## Previous task (round 6, set 2026-11-01) — `refine-logs/round6/HANDOFF.md`
+
+Round 6 (user request verbatim in `refine-logs/round6/HANDOFF.md`): 16 easier ALIGN pairs added beside the 39 (13 primitive
+cells, 3 medium; `refine-logs/round6/PAIRS.md`), framework fixes by cause C34-C40 with the no-regression gate
+(`refine-logs/round6/REVIEW_3.md`), ngspice equivalence check `scripts/r6_ngspice_check.py`, deck
+`results/round6/ALIGN_review_round6.pptx`.
+
+## Previous task (round 5, set 2026-10-31) — `refine-logs/round5/HANDOFF.md`
 
 The user's current request (verbatim in the round-5 handoff) has three parts:
 - Use the ALIGN dataset only: 39 "netlist + official schematic" pairs in `data/align_pairs/`.
@@ -9,8 +25,12 @@ The user's current request (verbatim in the round-5 handoff) has three parts:
 - Deliver a plain PPT with one slide per pair (netlist | our drawing | official drawing). Iterate with the user's
   manual review until no problem remains.
 
-No new baselines and no paper work for now. Experiments run on the server `n2s-seeta3` (`/root/autodl-tmp/n2s`), not
-locally.
+No new baselines and no paper work for now. Experiments run in the cloud session container (the user shut `n2s-seeta3`
+down on 2026-11-01; setup in `refine-logs/round5/HANDOFF.md` §4b), not on the slow local machine. State of round 5:
+`refine-logs/round5/REVIEW_1.md` (review 1: components right), `refine-logs/round5/REVIEW_2.md` (review 2, user: "the
+layout must also agree with the official drawings"; annotations of all 39 official drawings in
+`data/align_pairs/annotations/`, layout fidelity DF + gate `scripts/r5_gate.py`), latest deck
+`results/round5/ALIGN_review_round5_v3.pptx`.
 
 ## Previous goal (round 4, set 2026-10-18)
 
