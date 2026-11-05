@@ -1,0 +1,73 @@
+{
+  "schema": "n2s.native_facts_independent_review.v4",
+  "reviewed_at": "2026-11-05T01:13:30.978621+00:00",
+  "verdict": "PASS",
+  "reason": "R4 corrected within bounded pure observer domain; no new actionable blocker found",
+  "review_independence": "same-family",
+  "acceptance_status": "provisional",
+  "reviewer_task": "/root/native_review_v3",
+  "reviewer_continuity": "Intentional resumed independent v3 reviewer, separate from implementation executor",
+  "requested_reviewer_model": "gpt-6.1-sol",
+  "reported_reviewer_model": null,
+  "reviewer_model_source": "root request; no independent model telemetry",
+  "source_sha256": "54d0112dfd1fb98b37db87d55d3ffca186dfc010bd3762af45e7d23b6d57ab14",
+  "test_sha256": "eb3c22de734f691408282a014c2ab9b685425b8c7b9617ab758e502b5758375d",
+  "implementation_receipt_sha256": "d0f63550db3c0929382db313f2bec613083e86afbbe324dcb64fbfc3707d2a79",
+  "checks": {
+    "original28_independently_rerun": {
+      "passed": 28,
+      "failed": 0,
+      "exit_code": 0,
+      "harness_unchanged": true
+    },
+    "additional52_independently_rerun": {
+      "passed": 52,
+      "failed": 0,
+      "exit_code": 0,
+      "harness_unchanged": true
+    },
+    "new_independent_scope_control_assertions": {
+      "passed": 17,
+      "failed": 0,
+      "exit_code": 0
+    },
+    "implementation_suite_independently_rerun": {
+      "passed": 136,
+      "failed": 0,
+      "exit_code": 0
+    }
+  },
+  "findings": [],
+  "resolved_findings": [
+    {
+      "id": "R4",
+      "detail": "First active .end outside opaque control sets termination before later statements can add cards/globals/declarations. Meaningful trailer is raw inactive_after_end plus native_statement_after_end; trailer comments remain comments. Malformed .end still terminates with native_invalid_end. Inactive .ends cannot repair prior open scope."
+    }
+  ],
+  "reviewed_behavior": [
+    "Full V3_TO_V4.patch and SUPPORT_CONTRACT_v4.md read directly; stage/frozen source and test hashes match requested values.",
+    "Original v3 failure evidence and unchanged 28+52 scripts remain byte-identical; all recorded input hashes stable across review.",
+    "New17 assertions preserve exact scoped bytes, ordered roles/nodes, optional model/value presence, resolved interface formals and local electrical namespaces while trailing duplicate definitions/cards/globals remain inert.",
+    "Opaque control semantics remain deliberately bounded until first .endc; nested-looking .control and internal .end/.global are data.",
+    "Explicit first-line-title and star/semicolon comment policies still control whether apparent .end text is active.",
+    "Prior source-free API, raw unknown preservation, scalar/strict nested-import/typed provenance, ground/global and absence/field behavior retained under unchanged 28+52 controls."
+  ],
+  "limitations": [
+    "Pure text/DTO/descriptor scope only; no native tool, generator, simulation, source comparison or saved physical observer.",
+    "No broad SPICE/control-language completeness claim. Control regions remain opaque and their internal commands are not validated.",
+    "Actual saved-format provenance/physical attachment still requires later independent saved-artifact evidence.",
+    "No claim that original repository baseline is unchanged across this v4 session: root disclosed unrelated A114 promotion drift. This reviewer did not edit original/stage files.",
+    "Same-family semantic verdict remains provisional; no N_strict, production integration, corpus generality, numeric equivalence or promotion decision."
+  ],
+  "artifacts": {
+    "report": "REVIEW_v4.md",
+    "inputs": "INPUT_HASHES_v4.json",
+    "stability": "INPUT_STABILITY_v4.json",
+    "original28": "CONTROL_RESULTS_v2.json",
+    "additional52": "ADDITIONAL_RESULTS_v3.json",
+    "new17": "TERMINATION_SCOPE_RESULTS_v4.json",
+    "new17_dto": "TERMINATION_SCOPE_OBSERVATION_v4.json",
+    "junit": "JUNIT_v4.xml",
+    "exact_source": "reviewed_source"
+  }
+}

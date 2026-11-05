@@ -1,0 +1,22 @@
+* Independent synthetic literal; no native tool generated this deck
+.subckt Unit In Out UNUSED
+Mbare Out In VSS 0 nCh
+Mraw Out In VSS 0 nCh W={NF * Wunit}
++ L='Lunit + delta' m=1
+Mzero Out In VSS 0 nCh m=0 W=0 L=0
+Mempty Out In VSS 0 nCh w=
+Qamb C B E pnp 2
+Qkey C B E pnp m=2
+Qboth C B E pnp 2 area=3
+Rvalue A B {Rnom*(1+TC*(TEMP-27))}
+Rmodel A B rpoly L=3u
+Rtwo A B rpoly 100 W=2u
+Vstim In 0 PWL(0 0 1n 1.8)
+Xphys Out In VSS 0 nch_wrap nf=2
+.ends Unit
+.include "DO_NOT_OPEN.lib"
+.control
+Mnot_a_device a b c d mod
+write DO_NOT_WRITE.raw
+.endc
+.end

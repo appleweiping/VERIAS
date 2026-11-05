@@ -160,7 +160,7 @@ def build_arm(item: dict, arm: str = "rules+r5+r7", seed: int = 0, *,
               infer_undeclared_terminal_stage=False, single_ended_gain_stage=False,
               preserve_complete_gain_stage=False, compensation_bridge=False,
               compensation_row_mode="legacy_median", direction_frame="legacy_anticipated",
-              execution_config=None):
+              execution_config=None, reference_layout_mode="legacy", source_binding=None):
     """Build the shared production context/config/intent, without loading a source or budget.
 
     The caller owns the audited Circuit in item['circuit']; this helper never reparses it.
@@ -170,6 +170,13 @@ def build_arm(item: dict, arm: str = "rules+r5+r7", seed: int = 0, *,
     from n2s.search import arrangement_context
     from probe.m3.designer_search import validate_direction_context
     validate_direction_context(item["circuit"], direction_frame, execution_config)
+    if reference_layout_mode not in ("legacy", "external_core_left"):
+        raise ValueError("unknown reference_layout_mode")
+    if reference_layout_mode != "legacy":
+        from n2s.layout_contracts import ReferenceSourceBinding
+        if (direction_frame != "resolved_actual" or not isinstance(source_binding, ReferenceSourceBinding)
+                or arm.split("+", 1)[0] != "rules" or "r5" not in arm.split("+")):
+            raise ValueError("reference layout requires bound source, R5 rules and resolved_actual R3")
     if compensation_row_mode not in ("legacy_median", "gain_drain_side"):
         raise ValueError("unknown compensation_row_mode")
     if compensation_row_mode != "legacy_median" and not compensation_bridge:
@@ -235,6 +242,9 @@ def build_arm(item: dict, arm: str = "rules+r5+r7", seed: int = 0, *,
         it = rule_intent(ctx, "r5" if "r5" in flags else "r4",
                          infer_undeclared_terminal_stage=infer_undeclared_terminal_stage,
                          single_ended_gain_stage=single_ended_gain_stage)
+        if reference_layout_mode != "legacy":
+            from n2s.layout_contracts import capture_rule_reference_origins
+            reference_origins = capture_rule_reference_origins(ctx, it)
         if "r5" in flags and "nounify" not in flags:   # review 2: one axis per differential signal path
             from n2s.mirror_pairs import unify_axis_groups
             unify_axis_groups(ctx, it.axis_groups)
@@ -331,7 +341,24 @@ def build_arm(item: dict, arm: str = "rules+r5+r7", seed: int = 0, *,
             if not cfg.production or cfg.gate != "verified":
                 raise ValueError("gain_drain_side requires explicit canonical R3 production")
             ctx._r7_compensation_row_mode = compensation_row_mode
+    if reference_layout_mode != "legacy":
+        from n2s.layout_contracts import derive_reference_contract, reference_intent
+        contract = derive_reference_contract(ctx, it, source_binding, reference_layout_mode,
+                                             convention_origins=reference_origins)
+        it, binding = reference_intent(contract, it, ctx)
+        ctx.reference_contract, ctx.reference_intent_binding = contract, binding
+        ctx.reference_search_intent = it
     return ctx, cfg, it, options
+
+
+def write_reference_failure(exc, directory):
+    directory = Path(directory); directory.mkdir(parents=True, exist_ok=True)
+    evidence = exc.evidence
+    (directory / "attempts.json").write_text(json.dumps(evidence["attempts"], indent=2))
+    (directory / "generation_failure.json").write_text(json.dumps(evidence, indent=2))
+    for idx, texts in evidence["diagnostics"].items():
+        for frame, text in texts.items():
+            (directory / f"attempt_{idx}.{frame}.drawio").write_text(text)
 
 
 def persist_selection(row: dict, directory: Path):
@@ -343,6 +370,11 @@ def persist_selection(row: dict, directory: Path):
     directory = Path(directory)
     directory.mkdir(parents=True, exist_ok=True)
     pool = row.pop("_pool")
+    if getattr(getattr(pool, "ctx", None), "reference_contract", None) is not None:
+        (directory / "attempts.json").write_text(json.dumps(pool.attempts, indent=2))
+        for idx, texts in pool.reference_diagnostics.items():
+            for frame, text in texts.items():
+                (directory / f"attempt_{idx}.{frame}.drawio").write_text(text)
     normalized = row.pop("_normalized_sch")
     selected = row.pop("_sch")
     if row.pop("_final_sch", selected) is not selected:
@@ -361,6 +393,15 @@ def persist_selection(row: dict, directory: Path):
             raise ValueError("raw selected candidate changed after accepted-view selection")
     (directory / "selected_normalized.drawio").write_text(normalized_text, encoding="utf-8")
     (directory / "selected.drawio").write_text(final_text, encoding="utf-8")
+    from n2s.layout_contracts import required, observation_passes, ReferenceCandidateRejected
+    if required(getattr(pool, "ctx", None)):
+        from n2s.saved_layout_observer import observe_saved_reference
+        persisted = (directory / "selected.drawio").read_text()
+        observed = observe_saved_reference(pool.ctx.reference_contract, persisted)
+        row["reference_layout_saved"] = observed
+        (directory / "reference_layout_saved.json").write_text(json.dumps(observed, indent=2))
+        if not observation_passes(pool.ctx.reference_contract, persisted, observed):
+            raise ReferenceCandidateRejected("persisted_reference_failed", "persisted", pool.ctx.reference_contract.hash, observed)
     row["selected_artifact"] = {"file": "selected.drawio", "candidate_idx": row["selected_idx"],
                                 "candidate_file": f"cand_{row['selected_idx']:03d}.drawio",
                                 "direction_mirrored": row["dir_mirrored"],
@@ -418,19 +459,28 @@ def persist_selection(row: dict, directory: Path):
 
 
 def job(cid: str, arm: str, seed: int, out: str, inputs: str = "", direction_frame="legacy_anticipated",
-        execution_config=None) -> dict:
+        execution_config=None, reference_layout_mode="legacy") -> dict:
     from probe.m3.designer_search import run_designer_method
+    from n2s.layout_contracts import NoReferenceAdmissibleCandidate
     from probe.m3.unique_search import UniqueBudget
     from run_align_deepseek import load_item
     t0 = time.perf_counter()
     d = Path(out) / f"{cid}__{tag_of(arm)}__s{seed}"
     d.mkdir(parents=True, exist_ok=True)
     try:
-        item = load_item(Path(inputs or FV4 / "inputs") / (cid.removeprefix("al_") + ".sp"))
+        source_path = Path(inputs or FV4 / "inputs") / (cid.removeprefix("al_") + ".sp")
+        item = load_item(source_path)
+        source_binding = None
+        if reference_layout_mode != "legacy":
+            from n2s.layout_contracts import bind_reference_source
+            source_binding = bind_reference_source(item["circuit"], source_path.read_text(), str(source_path))
         ctx, cfg, it, options = build_arm(item, arm, seed, direction_frame=direction_frame,
-                                        execution_config=execution_config)
+                                        execution_config=execution_config, reference_layout_mode=reference_layout_mode,
+                                        source_binding=source_binding)
         man = json.loads((FV4 / "manifest.json").read_text(encoding="utf-8"))
         row = run_designer_method(ctx, cfg, it, budget=UniqueBudget(**man["budget"]), tag=tag_of(arm), **options)
+        if source_binding is not None and bind_reference_source(item["circuit"], source_path.read_text(), str(source_path)) != source_binding:
+            raise ValueError("reference source bytes changed during search")
         keep, cands = persist_selection(row, d)
         keep.update(arm=arm, cid=cid, seed=seed, wall_job=round(time.perf_counter() - t0, 2), intent=json.loads(it.to_json()))
         if getattr(ctx, "_r7_replica_report", None):     # round 7 (R2): the replica cells found (record only)
@@ -441,6 +491,10 @@ def job(cid: str, arm: str, seed: int, out: str, inputs: str = "", direction_fra
         (d / "row.json").write_text(json.dumps(keep, indent=1, default=repr), encoding="utf-8")
         return {"cid": cid, "arm": arm, "seed": seed, "ok": True, "n": len(cands), "selected": row.get("selected_idx"),
                 "J": row.get("J"), "DCO": (row.get("DCO") or {}).get("DCO"), "wall": keep["wall_job"]}
+    except NoReferenceAdmissibleCandidate as e:
+        write_reference_failure(e, d)
+        return {"cid":cid, "arm":arm, "seed":seed, "ok":False, "error":str(e),
+                "generation_failure":"generation_failure.json"}
     except Exception as e:  # noqa: BLE001 - recorded, never hidden
         (d / "error.txt").write_text(traceback.format_exc(), encoding="utf-8")
         return {"cid": cid, "arm": arm, "seed": seed, "ok": False, "error": f"{type(e).__name__}: {e}"}
@@ -457,6 +511,7 @@ def main():
     ap.add_argument("--direction-frame", choices=("legacy_anticipated", "resolved_actual"),
                     default="legacy_anticipated")
     ap.add_argument("--execution-profile", choices=("r2", "r3"), default=None)
+    ap.add_argument("--reference-layout-mode", choices=("legacy", "external_core_left"), default="legacy")
     a = ap.parse_args()
     if a.direction_frame == "resolved_actual" and a.execution_profile != "r3":
         ap.error("resolved_actual requires explicit --execution-profile r3")
@@ -471,7 +526,7 @@ def main():
     jobs = [(cid, arm, int(s)) for cid in ids for arm in a.arms.split(",") for s in a.seeds.split(",")]
     Path(a.out).mkdir(parents=True, exist_ok=True)
     with ProcessPoolExecutor(max_workers=a.workers) as ex:
-        futs = [ex.submit(job, cid, arm, s, a.out, a.inputs, a.direction_frame, execution_config)
+        futs = [ex.submit(job, cid, arm, s, a.out, a.inputs, a.direction_frame, execution_config, a.reference_layout_mode)
                 for cid, arm, s in jobs]
         for f in as_completed(futs):
             r = f.result()

@@ -1,0 +1,120 @@
+{
+  "selected_artifact": {},
+  "selected_idx": 0,
+  "cid": "pure_pipeline",
+  "arm": "rules+r5+r7",
+  "seed": 0,
+  "intent": {
+    "aspect_glyph": true,
+    "axis_groups": [
+      [
+        "S2"
+      ],
+      [
+        "S3"
+      ]
+    ],
+    "axis_per_pair": true,
+    "bias_nets": [],
+    "ends_free": false,
+    "flow_rtl": [],
+    "function": "",
+    "ground": [
+      "vss"
+    ],
+    "groups": [
+      {
+        "devices": [
+          "M406"
+        ],
+        "id": "S1",
+        "name": "bias"
+      },
+      {
+        "devices": [
+          "M403",
+          "M401",
+          "M405",
+          "M402",
+          "M404"
+        ],
+        "id": "S2",
+        "name": "input"
+      },
+      {
+        "devices": [
+          "M407",
+          "M408"
+        ],
+        "id": "S3",
+        "name": "output"
+      }
+    ],
+    "label_nets": [],
+    "pair_axis": "vertical",
+    "pairs": [
+      [
+        "M401",
+        "M402"
+      ],
+      [
+        "M404",
+        "M405"
+      ]
+    ],
+    "port_roles": {
+      "ibias": "bias",
+      "vdd": "supply",
+      "vinn": "signal_in",
+      "vinp": "signal_in",
+      "vout": "signal_out",
+      "vss": "ground"
+    },
+    "port_sides": {
+      "vinn": "right",
+      "vinp": "left",
+      "vout": "right"
+    },
+    "quads": [],
+    "references": [
+      [
+        "M406",
+        [
+          "M403",
+          "M408"
+        ]
+      ]
+    ],
+    "relations": [
+      [
+        "S3",
+        "right_of",
+        "S2"
+      ],
+      [
+        "S1",
+        "left_of",
+        "S2"
+      ],
+      [
+        "S1",
+        "left_of",
+        "S3"
+      ]
+    ],
+    "repairs": [
+      "a106: compensated common-source stage S3 right of S2"
+    ],
+    "source": "rules",
+    "split_nets": [],
+    "stacks": [
+      [
+        "M401",
+        "M404"
+      ]
+    ],
+    "supply": [
+      "vdd"
+    ]
+  }
+}

@@ -1,0 +1,167 @@
+--- a/src/n2s/native_facts.py
++++ b/src/n2s/native_facts.py
+@@ -12,6 +12,10 @@
+ An intervening standalone comment/blank line before a '+' continuation is also
+ explicitly unsupported. RawToken.raw is the joined logical token (LF and no '+');
+ raw_bytes and physical spans preserve the exact original physical representation.
++The first active .end terminates deck observations. Meaningful trailer text is
++retained with an unsupported issue; trailer comments/blank lines are allowed.
++Control regions are opaque until the first .endc, without nested interpretation;
++an .end within that region is data and does not terminate the deck.
+ """
+ from __future__ import annotations
+ 
+@@ -269,7 +273,7 @@
+                            bool(content.strip()) and not content.lstrip().startswith(("*", ";"))])
+     statements, declarations, globals_ = [], [], []
+     stack, defined, instances = [], set(), set()
+-    control = False
++    control, terminated = False, False
+     known_directives = {".end", ".model", ".param", ".include", ".inc", ".lib", ".endl",
+                         ".option", ".options", ".temp", ".ic", ".nodeset", ".save",
+                         ".op", ".ac", ".tran", ".dc", ".step", ".measure", ".meas"}
+@@ -287,7 +291,7 @@
+         if stripped:
+             wrapper = (syntax.wrapper_comment_policy == "xschem" and
+                        native_fold(stripped).startswith(("**.subckt", "**.ends")))
+-            if wrapper and not control:
++            if wrapper and not control and not terminated:
+                 start = len(logical) - len(stripped) + 2
+                 tokens, found = _tokens(logical[start:], positions[start:], index)
+                 issues.extend(found)
+@@ -300,8 +304,15 @@
+                 tokens, found = _tokens(logical, positions, index)
+                 issues.extend(found)
+                 head = native_fold(tokens[0].raw) if tokens else ""
+-                if control and head != ".endc":
++                if terminated:
++                    kind = "inactive_after_end"
++                    issues.append(NativeIssue("native_statement_after_end", head, index))
++                elif control and head != ".endc":
+                     kind = "control_data"
++                elif head == ".end":
++                    kind, terminated = "directive", True
++                    if len(tokens) != 1:
++                        issues.append(NativeIssue("native_invalid_end", "unexpected trailing tokens", index))
+                 elif head == ".control":
+                     kind, control = "control_start", True
+                 elif head == ".endc":
+--- a/tests/round7/test_native_facts_a115.py
++++ b/tests/round7/test_native_facts_a115.py
+@@ -560,3 +560,116 @@
+ def test_native_record_fields_require_their_immutable_types(make):
+     with pytest.raises(TypeError):
+         make()
++
++
++def termination_setup():
++    descriptor = fmt("a", "R2", value=3)
++    names = N.LexicalNameMap((N.NameEntry(N.NameKey("instance", N.DECK, "a"),
++                                        "Rn2si_d_n61", "R"),))
++    return names, descriptor
++
++
++@pytest.mark.parametrize("ending", [".end\n", ".END\r\n", "  .EnD ; trailer\n"])
++def test_deck_end_keeps_preceding_card_and_blocks_later_duplicate(ending):
++    names, descriptor = termination_setup()
++    source = "Rn2si_d_n61 a b 1k\n" + ending + "Rn2si_d_n61 c d 2k\n"
++    result = N.decode_native_deck(scan(source), names, formats=(descriptor,))
++    assert [c.nodes_raw for c in result.cards] == [("a", "b")]
++    assert [c.value_raw for c in result.cards] == ["1k"]
++    assert "native_statement_after_end" in codes(result) and not result.supported
++    assert "native_duplicate_instance" not in codes(result)
++    assert result.raw.statements[-1].kind == "inactive_after_end"
++    assert result.raw.raw_bytes == source.encode() and "".join(s.raw for s in result.raw.statements) == source
++
++
++def test_post_end_card_never_becomes_active_even_with_exact_descriptor():
++    names, descriptor = termination_setup()
++    result = N.decode_native_deck(scan(".end\nRn2si_d_n61 a b 1k\n"), names, formats=(descriptor,))
++    assert result.cards == () and not result.supported
++    assert {"native_statement_after_end", "format_without_native_card"} <= codes(result)
++    assert [t.raw for t in result.raw.statements[1].tokens] == ["Rn2si_d_n61", "a", "b", "1k"]
++
++
++def test_post_end_global_cannot_retroactively_union_active_nodes():
++    names, descriptor = termination_setup()
++    global_entry = N.NameEntry(N.NameKey("electrical_label", N.GLOBAL, "VDD"), "n2sl_g_n564444")
++    names = N.LexicalNameMap(names.entries + (global_entry,))
++    source = "Rn2si_d_n61 a n2sl_g_n564444 1k\n.end\n.global n2sl_g_n564444\n"
++    result = N.decode_native_deck(scan(source), names, formats=(descriptor,))
++    observed = result.cards[0].pins[1].observation
++    assert (observed.native_namespace, observed.native_scope, observed.identity) == ("node_local", N.DECK, None)
++    assert result.globals == () and result.raw.globals.declarations == ()
++    assert {"native_statement_after_end", "native_global_declaration_missing"} <= codes(result)
++    assert not result.supported
++
++
++def test_active_global_before_end_stays_global_while_trailing_declaration_is_inert():
++    names, descriptor = termination_setup()
++    source = ".global supply\nRn2si_d_n61 supply other 1k\n.end\n.global other\n"
++    result = N.decode_native_deck(scan(source), names, formats=(descriptor,))
++    assert [p.observation.native_namespace for p in result.cards[0].pins] == ["node_global", "node_local"]
++    assert [g.raw_token for g in result.globals] == ["supply"]
++    assert not result.raw.globals.contains("other")
++
++
++@pytest.mark.parametrize("trailer", [
++    ".global supply\n", ".subckt n2ss_n55 a b\n.ends n2ss_n55\n",
++    ".control\n.global supply\n.endc\n", ".end\n", ".include missing.spice\n"])
++def test_meaningful_trailer_retained_but_never_adds_active_scope_globals_or_control(trailer):
++    source = ".end\r\n" + trailer
++    result = N.decode_native_deck(scan(source), N.LexicalNameMap(), formats=())
++    assert result.cards == result.interfaces == result.globals == ()
++    assert result.raw.declarations == result.raw.globals.declarations == ()
++    assert result.raw.raw_bytes == source.encode()
++    assert all(s.kind == "inactive_after_end" for s in result.raw.statements[1:])
++    assert sum(i.code == "native_statement_after_end" for i in result.issues) == len(trailer.splitlines())
++    assert "native_unclosed_control" not in codes(result) and not result.supported
++
++
++@pytest.mark.parametrize("trailer", ["", "\n \r\n", "* comment\n; comment\n",
++    "**.subckt saved a b\n**.ends saved\n"])
++def test_deck_end_allows_only_blank_and_comment_trailer(trailer):
++    source = ".end\n" + trailer
++    result = N.decode_native_deck(scan(source), N.LexicalNameMap(), formats=())
++    assert result.supported and result.interfaces == () and result.raw.declarations == ()
++    assert result.raw.raw_text == source
++    assert all(s.kind in ("blank", "comment") for s in result.raw.statements[1:])
++
++
++@pytest.mark.parametrize("prefix", [".control\n.end\n.endc\n",
++    ".control\n.control\n.end\n.endc\n"])
++def test_end_in_opaque_control_does_not_terminate_active_deck(prefix):
++    names, descriptor = termination_setup()
++    source = prefix + "Rn2si_d_n61 a b 1k\n.end\n"
++    result = N.decode_native_deck(scan(source), names, formats=(descriptor,))
++    assert result.supported and len(result.cards) == 1
++    assert all(s.kind == "control_data" for s in result.raw.statements[1:-3])
++
++
++def test_end_in_unclosed_control_does_not_fabricate_control_exit():
++    raw = scan(".control\n.end\n.global supply\n")
++    assert raw.globals.declarations == () and "native_unclosed_control" in codes(raw)
++    assert [s.kind for s in raw.statements] == ["control_start", "control_data", "control_data"]
++
++
++def test_inactive_ends_cannot_repair_scope_unclosed_at_deck_end():
++    raw = scan(".subckt n2ss_n55 a b\n.end\n.ends n2ss_n55\n")
++    assert {"native_unclosed_subcircuit", "native_statement_after_end"} <= codes(raw)
++    assert len(raw.declarations) == 1 and raw.statements[-1].kind == "inactive_after_end"
++
++
++@pytest.mark.parametrize("ending", [".end unexpected\n", ".end\n+ unexpected\n"])
++def test_malformed_end_still_terminates_without_hiding_extra_tokens(ending):
++    names, descriptor = termination_setup()
++    source = ending + "Rn2si_d_n61 a b 1k\n"
++    result = N.decode_native_deck(scan(source), names, formats=(descriptor,))
++    assert {"native_invalid_end", "native_statement_after_end"} <= codes(result)
++    assert result.cards == () and result.raw.raw_text == source
++
++
++def test_unknown_directive_and_commented_end_do_not_terminate_deck():
++    names, descriptor = termination_setup()
++    source = "*.end\n.endx\nRn2si_d_n61 a b 1k\n.end\n"
++    result = N.decode_native_deck(scan(source), names, formats=(descriptor,))
++    assert len(result.cards) == 1 and "native_statement_unsupported" in codes(result)
++    assert "native_statement_after_end" not in codes(result)

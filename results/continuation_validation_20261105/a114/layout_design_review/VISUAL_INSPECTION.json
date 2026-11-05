@@ -1,0 +1,29 @@
+{
+  "scope": "Human visual inspection of the literal official and existing saved previews; no image edits or synthesized layout",
+  "images_viewed": [
+    "/workspace/Netlist2Schematic/data/align_pairs/cdb_tb_single_ended_ota_testbench_2s_ota/2s_ota.png",
+    "/workspace/Netlist2Schematic/results/layout_history_20261105/evidence/layout-executor-A112-pilot-02/output/cdb_tb_single_ended_ota_testbench_2s_ota/schematic.png",
+    "/workspace/n2s-cloud/continuation/layout-A114-ota-pilot-01/output/cdb_tb_single_ended_ota_testbench_2s_ota/schematic.png",
+    "/workspace/n2s-cloud/continuation/layout-A114-dual-pilot-01/output/a108_exposed_dual/schematic.png"
+  ],
+  "official_local_findings": [
+    "m4 left of m5",
+    "explicit hop at ibias distribution / m5 drain lead",
+    "horizontal Cc then Rc between driver and output"
+  ],
+  "A114_ota_local_findings": [
+    "m4 left of m5",
+    "analogous ibias/net4 crossing is a bare crossing with no dot or hop",
+    "horizontal c0 then r0 retained"
+  ],
+  "A112_local_findings": [
+    "m4 right of m5",
+    "no corresponding ibias/net4 crossing in selected layout"
+  ],
+  "limitations": [
+    "No global topological crossing lower bound proved",
+    "No pixel-to-coordinate oracle or new routing constants derived",
+    "Official local correspondence does not prove every source field from the image",
+    "Dual has a separate n411/n412 crossing not justified by the OTA reference hop"
+  ]
+}

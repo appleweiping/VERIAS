@@ -31,7 +31,7 @@ def generate_pair(meta, output, target=24, max_seconds=900, seed=0, tree_heurist
                   infer_undeclared_terminal_stage=False, single_ended_gain_stage=False,
                   preserve_complete_gain_stage=False, compensation_bridge=False,
                   compensation_row_mode="legacy_median", direction_frame="legacy_anticipated",
-                  execution_config=None):
+                  execution_config=None, reference_layout_mode="legacy"):
     from n2s.align_inputs import load_prepared, registry_for
     from n2s.config import profile
     from n2s.drawio import read_drawio
@@ -40,7 +40,8 @@ def generate_pair(meta, output, target=24, max_seconds=900, seed=0, tree_heurist
     from n2s.reverify import reverify
     from probe.m3.designer_search import run_designer_method, selection_policy
     from probe.m3.unique_search import UniqueBudget
-    from r4_run_designer import build_arm, persist_selection, tag_of
+    from r4_run_designer import build_arm, persist_selection, tag_of, write_reference_failure
+    from n2s.layout_contracts import NoReferenceAdmissibleCandidate
     from r4_export_deliverables import read_selected
     import cairosvg
     from PIL import Image
@@ -67,24 +68,26 @@ def generate_pair(meta, output, target=24, max_seconds=900, seed=0, tree_heurist
         return record
     try:
         c = load_prepared(meta)
+        source_binding = None
+        if reference_layout_mode != "legacy":
+            from n2s.layout_contracts import bind_reference_source
+            source_binding = bind_reference_source(c, Path(meta["normalized_path"]).read_text(),
+                                                    json.dumps(meta, sort_keys=True))
         item = {"id": meta["id"], "source": "ALIGN-public", "caption": None, "circuit": c}
         if arm.split("+", 1)[0] != "rules":
             raise ValueError("The strict review runner requires a rules-based arm")
         if "jsel" in arm.split("+")[1:] and selection_profile != "j":
             raise ValueError("arm jsel conflicts with the explicit selection profile")
-        # Preserve the existing three-argument builder interface for the default
-        # path; new opt-in controls are forwarded only when explicitly needed.
-        builder_options = {
-            key: value for key, value, default in (
-                ("infer_undeclared_terminal_stage", infer_undeclared_terminal_stage, False),
-                ("single_ended_gain_stage", single_ended_gain_stage, False),
-                ("preserve_complete_gain_stage", preserve_complete_gain_stage, False),
-                ("compensation_bridge", compensation_bridge, False),
-                ("compensation_row_mode", compensation_row_mode, "legacy_median"),
-                ("direction_frame", direction_frame, "legacy_anticipated"),
-                ("execution_config", execution_config, None),
-            ) if value != default
-        }
+        builder_options = {key:value for key,value,default in (
+            ("infer_undeclared_terminal_stage",infer_undeclared_terminal_stage,False),
+            ("single_ended_gain_stage",single_ended_gain_stage,False),
+            ("preserve_complete_gain_stage",preserve_complete_gain_stage,False),
+            ("compensation_bridge",compensation_bridge,False),
+            ("compensation_row_mode",compensation_row_mode,"legacy_median"),
+            ("direction_frame",direction_frame,"legacy_anticipated"),
+            ("execution_config",execution_config,None),
+            ("reference_layout_mode",reference_layout_mode,"legacy"),
+            ("source_binding",source_binding,None)) if value != default}
         ctx, cfg, intent, options = build_arm(item, arm, seed, **builder_options)
         cfg = replace(cfg, tree_heuristic=tree_heuristic)
         options["selection"] = selection_profile
@@ -135,6 +138,22 @@ def generate_pair(meta, output, target=24, max_seconds=900, seed=0, tree_heurist
             record["selection_binding"] = {"status": "failed", "error": f"{type(exc).__name__}: {exc}"}
         # Read the actual saved bytes before accepting or transforming the file.
         saved = read_drawio(selected.read_text(encoding="utf-8"), meta["id"], scene=True)
+        from n2s.layout_contracts import required, derive_reference_contract, observation_passes, validate_reference_context
+        from n2s.saved_layout_observer import observe_saved_reference
+        if getattr(ctx, "reference_contract", None) is not None:
+            from n2s.intent import Intent
+            validate_reference_context(ctx, intent)
+            from n2s.layout_contracts import bind_reference_source
+            fresh_source = bind_reference_source(c, Path(meta["normalized_path"]).read_text(),
+                                                 json.dumps(meta, sort_keys=True))
+            if fresh_source != source_binding:
+                raise ValueError("reference source bytes changed during search")
+            rebuilt = derive_reference_contract(ctx, Intent(**json.loads(ctx.reference_contract.original_intent)),
+                                                source_binding, reference_layout_mode,
+                                                convention_origins=ctx.reference_contract.convention_origins)
+            if rebuilt != ctx.reference_contract:
+                raise ValueError("reference contract changed at delivery")
+            record["reference_layout_selected"] = observe_saved_reference(rebuilt, selected.read_text())
         ev = evaluate(c, saved, via_drawio=False, cfg=profile("r3"))
         if compensation_row_mode == "gain_drain_side" and row.get("compensation_bridge", {}).get("applied"):
             from probe.m3.place import compensation_drain_side_actual
@@ -151,6 +170,8 @@ def generate_pair(meta, output, target=24, max_seconds=900, seed=0, tree_heurist
         delivered = out / "schematic.drawio"
         rep = write_presentation(c, saved, delivered)
         drv = reverify(str(delivered), source=c)
+        if getattr(ctx, "reference_contract", None) is not None:
+            record["reference_layout_final"] = observe_saved_reference(rebuilt, delivered.read_text())
         if compensation_row_mode == "gain_drain_side" and row.get("compensation_bridge", {}).get("applied"):
             record["compensation_drain_side_actual_final"] = compensation_drain_side_actual(
                 read_drawio(delivered.read_text(encoding="utf-8"), scene=True), row["compensation_bridge"])
@@ -169,7 +190,10 @@ def generate_pair(meta, output, target=24, max_seconds=900, seed=0, tree_heurist
         if direction_frame == "resolved_actual":
             record["presentation"]["score_scope"] = (
                 "annotation derivative; parent selection/final scores were not recomputed for these bytes")
-        record["generation"]["status"] = "passed" if (record["presentation"]["status"] == "passed"
+        reference_ok = (not required(ctx) or (
+            observation_passes(rebuilt, selected.read_text(), record.get("reference_layout_selected")) and
+            observation_passes(rebuilt, delivered.read_text(), record.get("reference_layout_final"))))
+        record["generation"]["status"] = "passed" if (reference_ok and record["presentation"]["status"] == "passed"
             and record["selection_binding"]["status"] == "passed") else "failed"
         from verify_align_ngspice import required_structural_checks_passed, verify_saved_drawing
         native = verify_saved_drawing(
@@ -190,6 +214,16 @@ def generate_pair(meta, output, target=24, max_seconds=900, seed=0, tree_heurist
             record["generation"]["status"] == "passed" and native_ok
             and record["presentation"]["visible_full"]
         ) else "failed"
+    except NoReferenceAdmissibleCandidate as exc:
+        write_reference_failure(exc, out)
+        record["pipeline_status"] = "failed"
+        record["generation"].update(status="failed", error=str(exc),
+                                    stop_reason=exc.evidence["stop_reason"],
+                                    n_attempts=exc.evidence["n_attempts"],
+                                    n_routed_requests=exc.evidence["n_routed_requests"],
+                                    n_unique=exc.evidence["n_unique"])
+        record["artifacts"].update(attempts=str(out / "attempts.json"),
+                                  generation_failure=str(out / "generation_failure.json"))
     except Exception as exc:
         record["pipeline_status"] = "failed"
         record["generation"].update(status="failed", error=f"{type(exc).__name__}: {exc}")
@@ -228,6 +262,7 @@ def main():
                     default="legacy_anticipated")
     ap.add_argument("--execution-profile", choices=("r2", "r3"), default=None,
                     help="explicit execution context required by resolved_actual")
+    ap.add_argument("--reference-layout-mode", choices=("legacy", "external_core_left"), default="legacy")
     args = ap.parse_args()
     if args.direction_frame == "resolved_actual" and args.execution_profile != "r3":
         ap.error("resolved_actual requires explicit --execution-profile r3")
@@ -251,7 +286,7 @@ def main():
                              args.tree_heuristic, args.selection_profile, args.arm, args.max_attempts,
                              args.infer_undeclared_terminal_stage, args.single_ended_gain_stage,
                              args.preserve_complete_gain_stage, args.compensation_bridge,
-                             args.compensation_row_mode, args.direction_frame, execution_config): p
+                             args.compensation_row_mode, args.direction_frame, execution_config, args.reference_layout_mode): p
                    for p in selected}
         for future in as_completed(futures):
             meta = futures[future]

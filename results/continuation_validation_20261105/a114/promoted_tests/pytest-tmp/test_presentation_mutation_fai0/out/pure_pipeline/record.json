@@ -1,0 +1,584 @@
+{
+  "id": "pure_pipeline",
+  "source_preparation": {
+    "id": "pure_pipeline",
+    "input_status": "parsed",
+    "normalized_path": "/workspace/n2s-cloud/continuation/A114-promoted-regression-01/pytest-tmp/test_presentation_mutation_fai0/source.cir",
+    "top": "independent_dual"
+  },
+  "required_profile": "saved_structure_and_native_fidelity",
+  "pipeline_status": "failed",
+  "generation": {
+    "status": "failed",
+    "method": "rules",
+    "arm": "rules+r5+r7",
+    "seed": 0,
+    "tree_heuristic": "bbox",
+    "selection_profile": "review_wired",
+    "selection_policy": {
+      "profile": "review_wired",
+      "lexicographic_order": [
+        "unverified",
+        "hard",
+        "visual_severe",
+        "full_label_or_unknown_realization",
+        "DCO",
+        "S",
+        "idx"
+      ],
+      "representation_rule": "Explicit wire_routing at rungs 0..3/7..14 or historical rung 0..3: 0; all-signal-label modes/rung 4..5, missing or conflicting provenance: 1. Verification and hard/severe defects precede this preference."
+    },
+    "requested_budget": {
+      "target": 1,
+      "max_attempts": 1,
+      "max_seconds": 1
+    },
+    "search_wall_seconds": null,
+    "candidate_metrics_scope": "raw candidate; separate accepted selection metrics",
+    "final_artifact_metrics": null,
+    "final_artifact_metrics_scope": null,
+    "selected_artifact": {},
+    "body_tie_final": null,
+    "target": 1,
+    "n_unique": null,
+    "budget_status": null,
+    "selected_idx": 0,
+    "direction_mirrored": null,
+    "direction_ok": null,
+    "realization": {
+      "requested_label_nets": null,
+      "realization_label_nets": null,
+      "singleton_named_nets": null,
+      "readback_emitted_label_counts": null,
+      "realization_attempts": null,
+      "selected_realization_attempt": null,
+      "fallback_kind": null
+    },
+    "direction_frame": null,
+    "execution_config": null,
+    "selection_metrics": null,
+    "selection_DCO": null,
+    "DCO_frame": null,
+    "DCO_artifact_sha256": null,
+    "final_artifact_DCO": null,
+    "final_artifact_DCO_frame": null,
+    "final_artifact_sha256": null,
+    "direction_resolution": null
+  },
+  "saved_structure": {
+    "status": "passed",
+    "certificate": true,
+    "reverified": true,
+    "visible_full": false,
+    "issues": []
+  },
+  "presentation": {
+    "status": "passed",
+    "reverified": true,
+    "visible_full": true,
+    "node_names": {},
+    "png_size": [
+      1,
+      1
+    ],
+    "score_scope": "annotation derivative; parent selection/final scores were not recomputed for these bytes"
+  },
+  "official_reference": {
+    "status": "unreviewed",
+    "notes": []
+  },
+  "native_extraction": {
+    "native": {
+      "status": "passed"
+    },
+    "legacy_graph": {
+      "status": "not_run"
+    },
+    "structure": {
+      "status": "not_run"
+    },
+    "name_bound": {
+      "status": "not_run"
+    },
+    "ports": {
+      "status": "not_run"
+    },
+    "pin_fidelity": {
+      "status": "not_run"
+    },
+    "inferred_native_boundary": {
+      "status": "not_run"
+    }
+  },
+  "simulation": {
+    "status": "not_run"
+  },
+  "artifacts": {
+    "selected_drawio": "/workspace/n2s-cloud/continuation/A114-promoted-regression-01/pytest-tmp/test_presentation_mutation_fai0/out/pure_pipeline/selected.drawio",
+    "search": "/workspace/n2s-cloud/continuation/A114-promoted-regression-01/pytest-tmp/test_presentation_mutation_fai0/out/pure_pipeline/search.json",
+    "normalized_drawio": "/workspace/n2s-cloud/continuation/A114-promoted-regression-01/pytest-tmp/test_presentation_mutation_fai0/out/pure_pipeline/selected_normalized.drawio",
+    "candidates": "/workspace/n2s-cloud/continuation/A114-promoted-regression-01/pytest-tmp/test_presentation_mutation_fai0/out/pure_pipeline/candidates.json",
+    "drawio": "/workspace/n2s-cloud/continuation/A114-promoted-regression-01/pytest-tmp/test_presentation_mutation_fai0/out/pure_pipeline/schematic.drawio",
+    "svg": "/workspace/n2s-cloud/continuation/A114-promoted-regression-01/pytest-tmp/test_presentation_mutation_fai0/out/pure_pipeline/schematic.svg",
+    "png": "/workspace/n2s-cloud/continuation/A114-promoted-regression-01/pytest-tmp/test_presentation_mutation_fai0/out/pure_pipeline/schematic.png",
+    "native_report": "/workspace/n2s-cloud/continuation/A114-promoted-regression-01/pytest-tmp/test_presentation_mutation_fai0/out/pure_pipeline/native/report.json"
+  },
+  "selected_provenance": {
+    "bound": true
+  },
+  "selection_binding": {
+    "status": "passed"
+  },
+  "reference_layout_selected": {
+    "contract_hash": "8c71aef1866e0a41c31d163839b59bd5ce9e408b5d300860276f5cb81e36bd60",
+    "text_sha256": "71ac576ae19fc9f426f970a61dd515d23021ec2ac9632b89893176bd23c34651",
+    "status": "passed",
+    "source_status": "required",
+    "observed": {
+      "M402": {
+        "pins": {
+          "g": [
+            "900",
+            "930"
+          ],
+          "s": [
+            "940",
+            "900"
+          ],
+          "d": [
+            "940",
+            "960"
+          ],
+          "b": [
+            "940",
+            "930"
+          ]
+        },
+        "body": [
+          "900",
+          "900",
+          "940",
+          "960"
+        ],
+        "symbol": "pmos4"
+      },
+      "M405": {
+        "pins": {
+          "g": [
+            "700",
+            "730"
+          ],
+          "d": [
+            "740",
+            "700"
+          ],
+          "s": [
+            "740",
+            "760"
+          ],
+          "b": [
+            "740",
+            "730"
+          ]
+        },
+        "body": [
+          "700",
+          "700",
+          "740",
+          "760"
+        ],
+        "symbol": "nmos4"
+      },
+      "M404": {
+        "pins": {
+          "g": [
+            "1000",
+            "1030"
+          ],
+          "d": [
+            "1040",
+            "1000"
+          ],
+          "s": [
+            "1040",
+            "1060"
+          ],
+          "b": [
+            "1040",
+            "1030"
+          ]
+        },
+        "body": [
+          "1000",
+          "1000",
+          "1040",
+          "1060"
+        ],
+        "symbol": "nmos4"
+      },
+      "M403": {
+        "pins": {
+          "g": [
+            "400",
+            "30"
+          ],
+          "s": [
+            "440",
+            "0"
+          ],
+          "d": [
+            "440",
+            "60"
+          ],
+          "b": [
+            "440",
+            "30"
+          ]
+        },
+        "body": [
+          "400",
+          "0",
+          "440",
+          "60"
+        ],
+        "symbol": "pmos4"
+      },
+      "M406": {
+        "pins": {
+          "g": [
+            "40",
+            "30"
+          ],
+          "s": [
+            "0",
+            "0"
+          ],
+          "d": [
+            "0",
+            "60"
+          ],
+          "b": [
+            "0",
+            "30"
+          ]
+        },
+        "body": [
+          "0",
+          "0",
+          "40",
+          "60"
+        ],
+        "symbol": "pmos4"
+      },
+      "M401": {
+        "pins": {
+          "g": [
+            "500",
+            "530"
+          ],
+          "s": [
+            "540",
+            "500"
+          ],
+          "d": [
+            "540",
+            "560"
+          ],
+          "b": [
+            "540",
+            "530"
+          ]
+        },
+        "body": [
+          "500",
+          "500",
+          "540",
+          "560"
+        ],
+        "symbol": "pmos4"
+      },
+      "M407": {
+        "pins": {
+          "g": [
+            "200",
+            "230"
+          ],
+          "d": [
+            "240",
+            "200"
+          ],
+          "s": [
+            "240",
+            "260"
+          ],
+          "b": [
+            "240",
+            "230"
+          ]
+        },
+        "body": [
+          "200",
+          "200",
+          "240",
+          "260"
+        ],
+        "symbol": "nmos4"
+      },
+      "M408": {
+        "pins": {
+          "g": [
+            "800",
+            "30"
+          ],
+          "s": [
+            "840",
+            "0"
+          ],
+          "d": [
+            "840",
+            "60"
+          ],
+          "b": [
+            "840",
+            "30"
+          ]
+        },
+        "body": [
+          "800",
+          "0",
+          "840",
+          "60"
+        ],
+        "symbol": "pmos4"
+      }
+    },
+    "grid_margin": 10
+  },
+  "reference_layout_final": {
+    "contract_hash": "8c71aef1866e0a41c31d163839b59bd5ce9e408b5d300860276f5cb81e36bd60",
+    "text_sha256": "fbd27af8fb11eed40f3863a73719f520855f06764456b817eb0f56d0629510d8",
+    "status": "failed",
+    "source_status": "required",
+    "observed": {
+      "M402": {
+        "pins": {
+          "g": [
+            "900",
+            "930"
+          ],
+          "s": [
+            "940",
+            "900"
+          ],
+          "d": [
+            "940",
+            "960"
+          ],
+          "b": [
+            "940",
+            "930"
+          ]
+        },
+        "body": [
+          "900",
+          "900",
+          "940",
+          "960"
+        ],
+        "symbol": "pmos4"
+      },
+      "M405": {
+        "pins": {
+          "g": [
+            "700",
+            "730"
+          ],
+          "d": [
+            "740",
+            "700"
+          ],
+          "s": [
+            "740",
+            "760"
+          ],
+          "b": [
+            "740",
+            "730"
+          ]
+        },
+        "body": [
+          "700",
+          "700",
+          "740",
+          "760"
+        ],
+        "symbol": "nmos4"
+      },
+      "M404": {
+        "pins": {
+          "g": [
+            "1000",
+            "1030"
+          ],
+          "d": [
+            "1040",
+            "1000"
+          ],
+          "s": [
+            "1040",
+            "1060"
+          ],
+          "b": [
+            "1040",
+            "1030"
+          ]
+        },
+        "body": [
+          "1000",
+          "1000",
+          "1040",
+          "1060"
+        ],
+        "symbol": "nmos4"
+      },
+      "M403": {
+        "pins": {
+          "g": [
+            "400",
+            "30"
+          ],
+          "s": [
+            "440",
+            "0"
+          ],
+          "d": [
+            "440",
+            "60"
+          ],
+          "b": [
+            "440",
+            "30"
+          ]
+        },
+        "body": [
+          "400",
+          "0",
+          "440",
+          "60"
+        ],
+        "symbol": "pmos4"
+      },
+      "M406": {
+        "pins": {
+          "g": [
+            "100039",
+            "30"
+          ],
+          "s": [
+            "99999",
+            "0"
+          ],
+          "d": [
+            "99999",
+            "60"
+          ],
+          "b": [
+            "99999",
+            "30"
+          ]
+        },
+        "body": [
+          "99999",
+          "0",
+          "100039",
+          "60"
+        ],
+        "symbol": "pmos4"
+      },
+      "M401": {
+        "pins": {
+          "g": [
+            "500",
+            "530"
+          ],
+          "s": [
+            "540",
+            "500"
+          ],
+          "d": [
+            "540",
+            "560"
+          ],
+          "b": [
+            "540",
+            "530"
+          ]
+        },
+        "body": [
+          "500",
+          "500",
+          "540",
+          "560"
+        ],
+        "symbol": "pmos4"
+      },
+      "M407": {
+        "pins": {
+          "g": [
+            "200",
+            "230"
+          ],
+          "d": [
+            "240",
+            "200"
+          ],
+          "s": [
+            "240",
+            "260"
+          ],
+          "b": [
+            "240",
+            "230"
+          ]
+        },
+        "body": [
+          "200",
+          "200",
+          "240",
+          "260"
+        ],
+        "symbol": "nmos4"
+      },
+      "M408": {
+        "pins": {
+          "g": [
+            "800",
+            "30"
+          ],
+          "s": [
+            "840",
+            "0"
+          ],
+          "d": [
+            "840",
+            "60"
+          ],
+          "b": [
+            "840",
+            "30"
+          ]
+        },
+        "body": [
+          "800",
+          "0",
+          "840",
+          "60"
+        ],
+        "symbol": "pmos4"
+      }
+    },
+    "reason": "reference_not_left_with_clearance",
+    "error_type": "ValueError"
+  },
+  "wall_seconds": 0.075
+}

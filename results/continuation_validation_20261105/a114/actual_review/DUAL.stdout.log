@@ -1,0 +1,114 @@
+{
+  "case": "dual",
+  "geometry_files": 3,
+  "native_positives": 2,
+  "mutant_native_checks": 6,
+  "outcome": {
+    "pipeline": "failed",
+    "generation": "failed",
+    "selection_binding": {
+      "status": "failed",
+      "error": "ValueError: Selected-artifact provenance disagrees with the selected candidate or direction"
+    },
+    "selected_idx": 0,
+    "candidate_crossings": [
+      2
+    ],
+    "selected_crossings": 2,
+    "final_crossings": 2,
+    "saved_structure": "passed",
+    "presentation": "passed",
+    "simulation": {
+      "status": "not_simulatable",
+      "supported": false,
+      "blockers": [
+        "explicit_models_and_testbench_required"
+      ],
+      "analyses": [],
+      "pdk_signoff": false
+    }
+  },
+  "accounting": {
+    "attempts": 1,
+    "routed_requests": 1,
+    "unique": 1,
+    "stop_reason": "target_reached",
+    "native_charged": 8,
+    "native_ceiling": 8,
+    "native_start_markers": 7,
+    "native_result_markers": 7,
+    "outer": {
+      "phases": [
+        {
+          "phase": "generation",
+          "command": [
+            "/workspace/Netlist2Schematic/.venv/bin/python",
+            "scripts/run_align_review.py",
+            "--inputs",
+            "/workspace/n2s-cloud/continuation/A114-pilot-registration-01/INPUTS_DUAL.json",
+            "--out",
+            "/workspace/n2s-cloud/continuation/layout-A114-dual-pilot-01/output",
+            "--ids",
+            "a108_exposed_dual",
+            "--workers",
+            "1",
+            "--target",
+            "1",
+            "--max-attempts",
+            "64",
+            "--max-seconds",
+            "180",
+            "--seed",
+            "0",
+            "--tree-heuristic",
+            "bbox",
+            "--selection-profile",
+            "review_wired",
+            "--arm",
+            "rules+r5+r7",
+            "--single-ended-gain-stage",
+            "--preserve-complete-gain-stage",
+            "--compensation-bridge",
+            "--compensation-row-mode",
+            "gain_drain_side",
+            "--direction-frame",
+            "resolved_actual",
+            "--execution-profile",
+            "r3",
+            "--reference-layout-mode",
+            "external_core_left"
+          ],
+          "returncode": 1,
+          "timed_out": false
+        },
+        {
+          "phase": "native_matrix",
+          "command": [
+            "/workspace/Netlist2Schematic/.venv/bin/python",
+            "/workspace/n2s-cloud/continuation/A114-pilot-registration-01/native_matrix_once.py",
+            "--case",
+            "dual",
+            "--authorization",
+            "/workspace/n2s-cloud/continuation/A114-pilot-registration-01/ROOT_GO.json"
+          ],
+          "returncode": 0,
+          "timed_out": false
+        }
+      ],
+      "seconds": 8.938214778900146,
+      "source_unchanged": true,
+      "generation_invocations": 1,
+      "retry": false
+    }
+  },
+  "findings": [
+    {
+      "scope": "pipeline",
+      "status": "failed",
+      "reason": {
+        "status": "failed",
+        "error": "ValueError: Selected-artifact provenance disagrees with the selected candidate or direction"
+      }
+    }
+  ]
+}

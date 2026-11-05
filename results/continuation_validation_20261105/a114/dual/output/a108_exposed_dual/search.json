@@ -1,0 +1,2390 @@
+{
+  "id": "a108_exposed_dual",
+  "n": 9,
+  "tier": "S",
+  "method": "rules+r5+r7",
+  "mix": "round4-designer",
+  "arm": "rules+r5+r7",
+  "seed_block": 0,
+  "n_stages": 3,
+  "J": 2,
+  "Jp": 2,
+  "G_nr": 0,
+  "X": 2,
+  "Lw": 0,
+  "B": 30,
+  "WL": 5390.0,
+  "area": 688200,
+  "hard": 0,
+  "K": 2,
+  "S": 14.0782,
+  "verified": true,
+  "rung": 0,
+  "draw_hash": "28f9c1ddba769b2e",
+  "label_rollbacks": [],
+  "arr_source": "zsrc",
+  "arr_key": "3d631a91eec9da59",
+  "n_blocks": 1,
+  "stage": "arr",
+  "pl_hash": "8aa00289a29c5169",
+  "labels": [],
+  "n_arr": 1,
+  "n_eval": 1,
+  "n_leafsets": 1,
+  "n_leafspecs": 1,
+  "det_sum": 0.093,
+  "det_max": 0.093,
+  "t_eval_sum": 0.65,
+  "n_computed_engine": 1,
+  "tie_fired": false,
+  "n_tied": 0,
+  "n_tie_set": null,
+  "dir_mirrored": false,
+  "dir_ok": false,
+  "n_refill_dup": 0,
+  "direction_normalization_report": {
+    "requested": true,
+    "applied": false,
+    "electrical_verified": true,
+    "before": {
+      "visual_severe": 0,
+      "visual_warnings": 0,
+      "visual_details": []
+    },
+    "after": {
+      "visual_severe": 0,
+      "visual_warnings": 0,
+      "visual_details": []
+    },
+    "regressions": [],
+    "before_sha256": "28f9c1ddba769b2ed3dd2317d5e60f41c6c4970453ded9aefe2bf2a091b50fcb",
+    "after_sha256": "6af179180c9e54409c70921117d6dd344b6cfd40ac6986879bc0cb7f98de050d",
+    "reason": "reference_postcondition_failed",
+    "parent_reference": {
+      "contract_hash": "c68c66f312ca45a274fa7696cb0fc9e57895bf209278a45c544367f0e1456a40",
+      "text_sha256": "28f9c1ddba769b2ed3dd2317d5e60f41c6c4970453ded9aefe2bf2a091b50fcb",
+      "status": "passed",
+      "source_status": "required",
+      "observed": {
+        "M402": {
+          "pins": {
+            "g": [
+              "400",
+              "270"
+            ],
+            "s": [
+              "440",
+              "240"
+            ],
+            "d": [
+              "440",
+              "300"
+            ]
+          },
+          "body": [
+            "400",
+            "240",
+            "440",
+            "300"
+          ],
+          "symbol": "pmos3"
+        },
+        "M405": {
+          "pins": {
+            "g": [
+              "480",
+              "430"
+            ],
+            "d": [
+              "440",
+              "400"
+            ],
+            "s": [
+              "440",
+              "460"
+            ]
+          },
+          "body": [
+            "440",
+            "400",
+            "480",
+            "460"
+          ],
+          "symbol": "nmos3"
+        },
+        "M404": {
+          "pins": {
+            "g": [
+              "720",
+              "430"
+            ],
+            "d": [
+              "760",
+              "400"
+            ],
+            "s": [
+              "760",
+              "460"
+            ]
+          },
+          "body": [
+            "720",
+            "400",
+            "760",
+            "460"
+          ],
+          "symbol": "nmos3"
+        },
+        "M403": {
+          "pins": {
+            "g": [
+              "560",
+              "110"
+            ],
+            "s": [
+              "600",
+              "80"
+            ],
+            "d": [
+              "600",
+              "140"
+            ]
+          },
+          "body": [
+            "560",
+            "80",
+            "600",
+            "140"
+          ],
+          "symbol": "pmos3"
+        },
+        "M406": {
+          "pins": {
+            "g": [
+              "160",
+              "110"
+            ],
+            "s": [
+              "120",
+              "80"
+            ],
+            "d": [
+              "120",
+              "140"
+            ]
+          },
+          "body": [
+            "120",
+            "80",
+            "160",
+            "140"
+          ],
+          "symbol": "pmos3"
+        },
+        "M401": {
+          "pins": {
+            "g": [
+              "800",
+              "270"
+            ],
+            "s": [
+              "760",
+              "240"
+            ],
+            "d": [
+              "760",
+              "300"
+            ]
+          },
+          "body": [
+            "760",
+            "240",
+            "800",
+            "300"
+          ],
+          "symbol": "pmos3"
+        },
+        "M407": {
+          "pins": {
+            "g": [
+              "320",
+              "430"
+            ],
+            "d": [
+              "280",
+              "400"
+            ],
+            "s": [
+              "280",
+              "460"
+            ]
+          },
+          "body": [
+            "280",
+            "400",
+            "320",
+            "460"
+          ],
+          "symbol": "nmos3"
+        },
+        "M408": {
+          "pins": {
+            "g": [
+              "240",
+              "110"
+            ],
+            "s": [
+              "280",
+              "80"
+            ],
+            "d": [
+              "280",
+              "140"
+            ]
+          },
+          "body": [
+            "240",
+            "80",
+            "280",
+            "140"
+          ],
+          "symbol": "pmos3"
+        }
+      },
+      "grid_margin": 10
+    },
+    "proposed_reference": {
+      "contract_hash": "c68c66f312ca45a274fa7696cb0fc9e57895bf209278a45c544367f0e1456a40",
+      "text_sha256": "6af179180c9e54409c70921117d6dd344b6cfd40ac6986879bc0cb7f98de050d",
+      "status": "failed",
+      "source_status": "required",
+      "observed": {
+        "M402": {
+          "pins": {
+            "g": [
+              "750",
+              "270"
+            ],
+            "s": [
+              "710",
+              "240"
+            ],
+            "d": [
+              "710",
+              "300"
+            ]
+          },
+          "body": [
+            "710",
+            "240",
+            "750",
+            "300"
+          ],
+          "symbol": "pmos3"
+        },
+        "M405": {
+          "pins": {
+            "g": [
+              "670",
+              "430"
+            ],
+            "d": [
+              "710",
+              "400"
+            ],
+            "s": [
+              "710",
+              "460"
+            ]
+          },
+          "body": [
+            "670",
+            "400",
+            "710",
+            "460"
+          ],
+          "symbol": "nmos3"
+        },
+        "M404": {
+          "pins": {
+            "g": [
+              "430",
+              "430"
+            ],
+            "d": [
+              "390",
+              "400"
+            ],
+            "s": [
+              "390",
+              "460"
+            ]
+          },
+          "body": [
+            "390",
+            "400",
+            "430",
+            "460"
+          ],
+          "symbol": "nmos3"
+        },
+        "M403": {
+          "pins": {
+            "g": [
+              "590",
+              "110"
+            ],
+            "s": [
+              "550",
+              "80"
+            ],
+            "d": [
+              "550",
+              "140"
+            ]
+          },
+          "body": [
+            "550",
+            "80",
+            "590",
+            "140"
+          ],
+          "symbol": "pmos3"
+        },
+        "M406": {
+          "pins": {
+            "g": [
+              "990",
+              "110"
+            ],
+            "s": [
+              "1030",
+              "80"
+            ],
+            "d": [
+              "1030",
+              "140"
+            ]
+          },
+          "body": [
+            "990",
+            "80",
+            "1030",
+            "140"
+          ],
+          "symbol": "pmos3"
+        },
+        "M401": {
+          "pins": {
+            "g": [
+              "350",
+              "270"
+            ],
+            "s": [
+              "390",
+              "240"
+            ],
+            "d": [
+              "390",
+              "300"
+            ]
+          },
+          "body": [
+            "350",
+            "240",
+            "390",
+            "300"
+          ],
+          "symbol": "pmos3"
+        },
+        "M407": {
+          "pins": {
+            "g": [
+              "830",
+              "430"
+            ],
+            "d": [
+              "870",
+              "400"
+            ],
+            "s": [
+              "870",
+              "460"
+            ]
+          },
+          "body": [
+            "830",
+            "400",
+            "870",
+            "460"
+          ],
+          "symbol": "nmos3"
+        },
+        "M408": {
+          "pins": {
+            "g": [
+              "910",
+              "110"
+            ],
+            "s": [
+              "870",
+              "80"
+            ],
+            "d": [
+              "870",
+              "140"
+            ]
+          },
+          "body": [
+            "870",
+            "80",
+            "910",
+            "140"
+          ],
+          "symbol": "pmos3"
+        }
+      },
+      "reason": "reference_not_left_with_clearance",
+      "error_type": "ValueError"
+    },
+    "mirrored": false,
+    "norm_ok": false
+  },
+  "n_refill_short": 0,
+  "n_dup_eval": 0,
+  "pairs_hard_hash": "12c6d56b8de6",
+  "pairs_soft_hash": "4f53cda18c2b",
+  "n_soft_edits": 0,
+  "t_first_verified": 1.263,
+  "constructive_leaves": 0,
+  "requested_label_nets": [],
+  "realization_label_nets": [],
+  "singleton_named_nets": [],
+  "readback_emitted_label_counts": {},
+  "realization_attempts": [
+    {
+      "attempt_index": 0,
+      "rung": 0,
+      "pitch": [
+        160,
+        140
+      ],
+      "rail_labels": false,
+      "verified": true,
+      "fallback_kind": "wire_routing",
+      "repair_kind": null,
+      "requested_label_nets": [],
+      "attempt_label_nets": [],
+      "realization_label_nets": [],
+      "singleton_named_nets": [],
+      "rejection_issues": [],
+      "route_failed_nets": [],
+      "route_stats": {
+        "n_nets": 7,
+        "initial_crossings": 4,
+        "initial_failed": 0,
+        "round_crossings": [
+          4,
+          4,
+          2,
+          2
+        ],
+        "round_failed": [
+          0,
+          0,
+          0,
+          0
+        ],
+        "best_round": 3,
+        "final_crossings": 2,
+        "final_failed": 0
+      }
+    }
+  ],
+  "selected_realization_attempt": 0,
+  "fallback_kind": "wire_routing",
+  "reference_layout_final_object": {
+    "contract_hash": "c68c66f312ca45a274fa7696cb0fc9e57895bf209278a45c544367f0e1456a40",
+    "text_sha256": "28f9c1ddba769b2ed3dd2317d5e60f41c6c4970453ded9aefe2bf2a091b50fcb",
+    "status": "passed",
+    "source_status": "required",
+    "observed": {
+      "M402": {
+        "pins": {
+          "g": [
+            "400",
+            "270"
+          ],
+          "s": [
+            "440",
+            "240"
+          ],
+          "d": [
+            "440",
+            "300"
+          ]
+        },
+        "body": [
+          "400",
+          "240",
+          "440",
+          "300"
+        ],
+        "symbol": "pmos3"
+      },
+      "M405": {
+        "pins": {
+          "g": [
+            "480",
+            "430"
+          ],
+          "d": [
+            "440",
+            "400"
+          ],
+          "s": [
+            "440",
+            "460"
+          ]
+        },
+        "body": [
+          "440",
+          "400",
+          "480",
+          "460"
+        ],
+        "symbol": "nmos3"
+      },
+      "M404": {
+        "pins": {
+          "g": [
+            "720",
+            "430"
+          ],
+          "d": [
+            "760",
+            "400"
+          ],
+          "s": [
+            "760",
+            "460"
+          ]
+        },
+        "body": [
+          "720",
+          "400",
+          "760",
+          "460"
+        ],
+        "symbol": "nmos3"
+      },
+      "M403": {
+        "pins": {
+          "g": [
+            "560",
+            "110"
+          ],
+          "s": [
+            "600",
+            "80"
+          ],
+          "d": [
+            "600",
+            "140"
+          ]
+        },
+        "body": [
+          "560",
+          "80",
+          "600",
+          "140"
+        ],
+        "symbol": "pmos3"
+      },
+      "M406": {
+        "pins": {
+          "g": [
+            "160",
+            "110"
+          ],
+          "s": [
+            "120",
+            "80"
+          ],
+          "d": [
+            "120",
+            "140"
+          ]
+        },
+        "body": [
+          "120",
+          "80",
+          "160",
+          "140"
+        ],
+        "symbol": "pmos3"
+      },
+      "M401": {
+        "pins": {
+          "g": [
+            "800",
+            "270"
+          ],
+          "s": [
+            "760",
+            "240"
+          ],
+          "d": [
+            "760",
+            "300"
+          ]
+        },
+        "body": [
+          "760",
+          "240",
+          "800",
+          "300"
+        ],
+        "symbol": "pmos3"
+      },
+      "M407": {
+        "pins": {
+          "g": [
+            "320",
+            "430"
+          ],
+          "d": [
+            "280",
+            "400"
+          ],
+          "s": [
+            "280",
+            "460"
+          ]
+        },
+        "body": [
+          "280",
+          "400",
+          "320",
+          "460"
+        ],
+        "symbol": "nmos3"
+      },
+      "M408": {
+        "pins": {
+          "g": [
+            "240",
+            "110"
+          ],
+          "s": [
+            "280",
+            "80"
+          ],
+          "d": [
+            "280",
+            "140"
+          ]
+        },
+        "body": [
+          "240",
+          "80",
+          "280",
+          "140"
+        ],
+        "symbol": "pmos3"
+      }
+    },
+    "grid_margin": 10
+  },
+  "body_tie_final": {
+    "applied": false,
+    "reason": "no_body_tied_device"
+  },
+  "final_artifact_metrics": {
+    "X": 2,
+    "Lw": 0,
+    "J": 2,
+    "Jp": 2,
+    "G_nr": 0,
+    "B": 30,
+    "WL": 5390.0,
+    "area": 688200,
+    "hard": 0,
+    "sym_overlap": 0,
+    "wire_through": 0,
+    "K": 2,
+    "S": 14.0782,
+    "verified": true,
+    "rung": 0,
+    "n_labels": 0,
+    "label_nets": [],
+    "label_rollbacks": [],
+    "visible_full": true,
+    "visual_severe": 0,
+    "visual_warnings": 0,
+    "draw_hash": "28f9c1ddba769b2e",
+    "requested_label_nets": [],
+    "realization_label_nets": [],
+    "realization_attempts": [
+      {
+        "attempt_index": 0,
+        "rung": 0,
+        "pitch": [
+          160,
+          140
+        ],
+        "rail_labels": false,
+        "verified": true,
+        "fallback_kind": "wire_routing",
+        "repair_kind": null,
+        "requested_label_nets": [],
+        "attempt_label_nets": [],
+        "realization_label_nets": [],
+        "singleton_named_nets": [],
+        "rejection_issues": [],
+        "route_failed_nets": [],
+        "route_stats": {
+          "n_nets": 7,
+          "initial_crossings": 4,
+          "initial_failed": 0,
+          "round_crossings": [
+            4,
+            4,
+            2,
+            2
+          ],
+          "round_failed": [
+            0,
+            0,
+            0,
+            0
+          ],
+          "best_round": 3,
+          "final_crossings": 2,
+          "final_failed": 0
+        }
+      }
+    ],
+    "selected_realization_attempt": 0,
+    "fallback_kind": "wire_routing",
+    "readback_emitted_label_counts": {},
+    "singleton_named_nets": [],
+    "float_rails": 0
+  },
+  "final_artifact_metrics_scope": "actual final saved readback, separate from selection accepted view",
+  "direction_frame": "resolved_actual",
+  "execution_config": {
+    "profile": "r3",
+    "writer": "object",
+    "gate": "cert"
+  },
+  "raw_candidate_metrics": {
+    "X": 2,
+    "Lw": 0,
+    "J": 2,
+    "Jp": 2,
+    "G_nr": 0,
+    "B": 30,
+    "WL": 5390.0,
+    "area": 688200,
+    "hard": 0,
+    "sym_overlap": 0,
+    "wire_through": 0,
+    "K": 2,
+    "S": 14.0782,
+    "verified": true,
+    "rung": 0,
+    "n_labels": 0,
+    "label_nets": [],
+    "label_rollbacks": [],
+    "visible_full": true,
+    "visual_severe": 0,
+    "visual_warnings": 0,
+    "draw_hash": "28f9c1ddba769b2e",
+    "requested_label_nets": [],
+    "realization_label_nets": [],
+    "realization_attempts": [
+      {
+        "attempt_index": 0,
+        "rung": 0,
+        "pitch": [
+          160,
+          140
+        ],
+        "rail_labels": false,
+        "verified": true,
+        "fallback_kind": "wire_routing",
+        "repair_kind": null,
+        "requested_label_nets": [],
+        "attempt_label_nets": [],
+        "realization_label_nets": [],
+        "singleton_named_nets": [],
+        "rejection_issues": [],
+        "route_failed_nets": [],
+        "route_stats": {
+          "n_nets": 7,
+          "initial_crossings": 4,
+          "initial_failed": 0,
+          "round_crossings": [
+            4,
+            4,
+            2,
+            2
+          ],
+          "round_failed": [
+            0,
+            0,
+            0,
+            0
+          ],
+          "best_round": 3,
+          "final_crossings": 2,
+          "final_failed": 0
+        }
+      }
+    ],
+    "selected_realization_attempt": 0,
+    "fallback_kind": "wire_routing",
+    "readback_emitted_label_counts": {},
+    "singleton_named_nets": [],
+    "float_rails": 0,
+    "reference_layout": {
+      "contract_hash": "c68c66f312ca45a274fa7696cb0fc9e57895bf209278a45c544367f0e1456a40",
+      "text_sha256": "28f9c1ddba769b2ed3dd2317d5e60f41c6c4970453ded9aefe2bf2a091b50fcb",
+      "status": "passed",
+      "source_status": "required",
+      "observed": {
+        "M402": {
+          "pins": {
+            "g": [
+              "400",
+              "270"
+            ],
+            "s": [
+              "440",
+              "240"
+            ],
+            "d": [
+              "440",
+              "300"
+            ]
+          },
+          "body": [
+            "400",
+            "240",
+            "440",
+            "300"
+          ],
+          "symbol": "pmos3"
+        },
+        "M405": {
+          "pins": {
+            "g": [
+              "480",
+              "430"
+            ],
+            "d": [
+              "440",
+              "400"
+            ],
+            "s": [
+              "440",
+              "460"
+            ]
+          },
+          "body": [
+            "440",
+            "400",
+            "480",
+            "460"
+          ],
+          "symbol": "nmos3"
+        },
+        "M404": {
+          "pins": {
+            "g": [
+              "720",
+              "430"
+            ],
+            "d": [
+              "760",
+              "400"
+            ],
+            "s": [
+              "760",
+              "460"
+            ]
+          },
+          "body": [
+            "720",
+            "400",
+            "760",
+            "460"
+          ],
+          "symbol": "nmos3"
+        },
+        "M403": {
+          "pins": {
+            "g": [
+              "560",
+              "110"
+            ],
+            "s": [
+              "600",
+              "80"
+            ],
+            "d": [
+              "600",
+              "140"
+            ]
+          },
+          "body": [
+            "560",
+            "80",
+            "600",
+            "140"
+          ],
+          "symbol": "pmos3"
+        },
+        "M406": {
+          "pins": {
+            "g": [
+              "160",
+              "110"
+            ],
+            "s": [
+              "120",
+              "80"
+            ],
+            "d": [
+              "120",
+              "140"
+            ]
+          },
+          "body": [
+            "120",
+            "80",
+            "160",
+            "140"
+          ],
+          "symbol": "pmos3"
+        },
+        "M401": {
+          "pins": {
+            "g": [
+              "800",
+              "270"
+            ],
+            "s": [
+              "760",
+              "240"
+            ],
+            "d": [
+              "760",
+              "300"
+            ]
+          },
+          "body": [
+            "760",
+            "240",
+            "800",
+            "300"
+          ],
+          "symbol": "pmos3"
+        },
+        "M407": {
+          "pins": {
+            "g": [
+              "320",
+              "430"
+            ],
+            "d": [
+              "280",
+              "400"
+            ],
+            "s": [
+              "280",
+              "460"
+            ]
+          },
+          "body": [
+            "280",
+            "400",
+            "320",
+            "460"
+          ],
+          "symbol": "nmos3"
+        },
+        "M408": {
+          "pins": {
+            "g": [
+              "240",
+              "110"
+            ],
+            "s": [
+              "280",
+              "80"
+            ],
+            "d": [
+              "280",
+              "140"
+            ]
+          },
+          "body": [
+            "240",
+            "80",
+            "280",
+            "140"
+          ],
+          "symbol": "pmos3"
+        }
+      },
+      "grid_margin": 10
+    }
+  },
+  "selection_metrics": {
+    "X": 2,
+    "Lw": 0,
+    "J": 2,
+    "Jp": 2,
+    "G_nr": 0,
+    "B": 30,
+    "WL": 5390.0,
+    "area": 688200,
+    "hard": 0,
+    "sym_overlap": 0,
+    "wire_through": 0,
+    "K": 2,
+    "S": 14.0782,
+    "verified": true,
+    "rung": 0,
+    "n_labels": 0,
+    "label_nets": [],
+    "label_rollbacks": [],
+    "visible_full": true,
+    "visual_severe": 0,
+    "visual_warnings": 0,
+    "draw_hash": "28f9c1ddba769b2e",
+    "requested_label_nets": [],
+    "realization_label_nets": [],
+    "realization_attempts": [
+      {
+        "attempt_index": 0,
+        "rung": 0,
+        "pitch": [
+          160,
+          140
+        ],
+        "rail_labels": false,
+        "verified": true,
+        "fallback_kind": "wire_routing",
+        "repair_kind": null,
+        "requested_label_nets": [],
+        "attempt_label_nets": [],
+        "realization_label_nets": [],
+        "singleton_named_nets": [],
+        "rejection_issues": [],
+        "route_failed_nets": [],
+        "route_stats": {
+          "n_nets": 7,
+          "initial_crossings": 4,
+          "initial_failed": 0,
+          "round_crossings": [
+            4,
+            4,
+            2,
+            2
+          ],
+          "round_failed": [
+            0,
+            0,
+            0,
+            0
+          ],
+          "best_round": 3,
+          "final_crossings": 2,
+          "final_failed": 0
+        }
+      }
+    ],
+    "selected_realization_attempt": 0,
+    "fallback_kind": "wire_routing",
+    "readback_emitted_label_counts": {},
+    "singleton_named_nets": [],
+    "float_rails": 0,
+    "reference_layout": {
+      "contract_hash": "c68c66f312ca45a274fa7696cb0fc9e57895bf209278a45c544367f0e1456a40",
+      "text_sha256": "28f9c1ddba769b2ed3dd2317d5e60f41c6c4970453ded9aefe2bf2a091b50fcb",
+      "status": "passed",
+      "source_status": "required",
+      "observed": {
+        "M402": {
+          "pins": {
+            "g": [
+              "400",
+              "270"
+            ],
+            "s": [
+              "440",
+              "240"
+            ],
+            "d": [
+              "440",
+              "300"
+            ]
+          },
+          "body": [
+            "400",
+            "240",
+            "440",
+            "300"
+          ],
+          "symbol": "pmos3"
+        },
+        "M405": {
+          "pins": {
+            "g": [
+              "480",
+              "430"
+            ],
+            "d": [
+              "440",
+              "400"
+            ],
+            "s": [
+              "440",
+              "460"
+            ]
+          },
+          "body": [
+            "440",
+            "400",
+            "480",
+            "460"
+          ],
+          "symbol": "nmos3"
+        },
+        "M404": {
+          "pins": {
+            "g": [
+              "720",
+              "430"
+            ],
+            "d": [
+              "760",
+              "400"
+            ],
+            "s": [
+              "760",
+              "460"
+            ]
+          },
+          "body": [
+            "720",
+            "400",
+            "760",
+            "460"
+          ],
+          "symbol": "nmos3"
+        },
+        "M403": {
+          "pins": {
+            "g": [
+              "560",
+              "110"
+            ],
+            "s": [
+              "600",
+              "80"
+            ],
+            "d": [
+              "600",
+              "140"
+            ]
+          },
+          "body": [
+            "560",
+            "80",
+            "600",
+            "140"
+          ],
+          "symbol": "pmos3"
+        },
+        "M406": {
+          "pins": {
+            "g": [
+              "160",
+              "110"
+            ],
+            "s": [
+              "120",
+              "80"
+            ],
+            "d": [
+              "120",
+              "140"
+            ]
+          },
+          "body": [
+            "120",
+            "80",
+            "160",
+            "140"
+          ],
+          "symbol": "pmos3"
+        },
+        "M401": {
+          "pins": {
+            "g": [
+              "800",
+              "270"
+            ],
+            "s": [
+              "760",
+              "240"
+            ],
+            "d": [
+              "760",
+              "300"
+            ]
+          },
+          "body": [
+            "760",
+            "240",
+            "800",
+            "300"
+          ],
+          "symbol": "pmos3"
+        },
+        "M407": {
+          "pins": {
+            "g": [
+              "320",
+              "430"
+            ],
+            "d": [
+              "280",
+              "400"
+            ],
+            "s": [
+              "280",
+              "460"
+            ]
+          },
+          "body": [
+            "280",
+            "400",
+            "320",
+            "460"
+          ],
+          "symbol": "nmos3"
+        },
+        "M408": {
+          "pins": {
+            "g": [
+              "240",
+              "110"
+            ],
+            "s": [
+              "280",
+              "80"
+            ],
+            "d": [
+              "280",
+              "140"
+            ]
+          },
+          "body": [
+            "240",
+            "80",
+            "280",
+            "140"
+          ],
+          "symbol": "pmos3"
+        }
+      },
+      "grid_margin": 10
+    }
+  },
+  "raw_candidate_sha256": "28f9c1ddba769b2ed3dd2317d5e60f41c6c4970453ded9aefe2bf2a091b50fcb",
+  "selection_DCO": {
+    "X": 2,
+    "Lw_sig": 0,
+    "pair_miss": 0,
+    "axis_excess": 0,
+    "side_miss": 2,
+    "rel_miss": 1,
+    "label_wired": 0,
+    "B": 30,
+    "aspect": 0.49376947040498465,
+    "ref_miss": 0,
+    "face_miss": 0,
+    "flow_miss": 0,
+    "aspect_raw": 2.994,
+    "DCO": 7.9938,
+    "details": {
+      "signal_labels": [],
+      "wired_label_nets": [],
+      "unmirrored_pairs": [],
+      "split_axes": [],
+      "side_violations": [
+        {
+          "net": "vinn",
+          "want": "right",
+          "drawn": [
+            "left"
+          ]
+        },
+        {
+          "net": "vinp",
+          "want": "left",
+          "drawn": [
+            "right"
+          ]
+        }
+      ],
+      "relation_violations": [
+        [
+          "S3",
+          "right_of",
+          "S2"
+        ]
+      ],
+      "reference_violations": []
+    }
+  },
+  "DCO_frame": "selection_accepted",
+  "DCO_artifact_sha256": "28f9c1ddba769b2ed3dd2317d5e60f41c6c4970453ded9aefe2bf2a091b50fcb",
+  "selection_artifact_sha256": "28f9c1ddba769b2ed3dd2317d5e60f41c6c4970453ded9aefe2bf2a091b50fcb",
+  "final_artifact_DCO": {
+    "X": 2,
+    "Lw_sig": 0,
+    "pair_miss": 0,
+    "axis_excess": 0,
+    "side_miss": 2,
+    "rel_miss": 1,
+    "label_wired": 0,
+    "B": 30,
+    "aspect": 0.49376947040498465,
+    "ref_miss": 0,
+    "face_miss": 0,
+    "flow_miss": 0,
+    "aspect_raw": 2.994,
+    "DCO": 7.9938,
+    "details": {
+      "signal_labels": [],
+      "wired_label_nets": [],
+      "unmirrored_pairs": [],
+      "split_axes": [],
+      "side_violations": [
+        {
+          "net": "vinn",
+          "want": "right",
+          "drawn": [
+            "left"
+          ]
+        },
+        {
+          "net": "vinp",
+          "want": "left",
+          "drawn": [
+            "right"
+          ]
+        }
+      ],
+      "relation_violations": [
+        [
+          "S3",
+          "right_of",
+          "S2"
+        ]
+      ],
+      "reference_violations": []
+    }
+  },
+  "final_artifact_DCO_frame": "final_saved_readback",
+  "final_artifact_sha256": "28f9c1ddba769b2ed3dd2317d5e60f41c6c4970453ded9aefe2bf2a091b50fcb",
+  "direction_resolution": {
+    "resolved": 1,
+    "cache_hits": 16,
+    "requested": 1,
+    "accepted": 0,
+    "rejected": 1,
+    "errors": 0,
+    "seconds": 0.21692394894489553
+  },
+  "unique_target": 1,
+  "n_unique": 1,
+  "budget_status": "target_reached",
+  "n_attempts": 1,
+  "n_routed_requests": 1,
+  "n_eval_unique": 1,
+  "n_unique_drawings": 1,
+  "budget_complete": true,
+  "max_attempts": 64,
+  "max_seconds": 180.0,
+  "selected_idx": 0,
+  "selected_source": "zsrc",
+  "wall": 2.182,
+  "DCO": {
+    "X": 2,
+    "Lw_sig": 0,
+    "pair_miss": 0,
+    "axis_excess": 0,
+    "side_miss": 2,
+    "rel_miss": 1,
+    "label_wired": 0,
+    "B": 30,
+    "aspect": 0.49376947040498465,
+    "ref_miss": 0,
+    "face_miss": 0,
+    "flow_miss": 0,
+    "aspect_raw": 2.994,
+    "DCO": 7.9938,
+    "details": {
+      "signal_labels": [],
+      "wired_label_nets": [],
+      "unmirrored_pairs": [],
+      "split_axes": [],
+      "side_violations": [
+        {
+          "net": "vinn",
+          "want": "right",
+          "drawn": [
+            "left"
+          ]
+        },
+        {
+          "net": "vinp",
+          "want": "left",
+          "drawn": [
+            "right"
+          ]
+        }
+      ],
+      "relation_violations": [
+        [
+          "S3",
+          "right_of",
+          "S2"
+        ]
+      ],
+      "reference_violations": []
+    }
+  },
+  "intent_source": "rules",
+  "compile_report": {
+    "n_blocks": 3,
+    "unclaimed_stages": [],
+    "dropped_relations": [],
+    "arrangements": [
+      "intent_flat"
+    ],
+    "pair_adds": [],
+    "labels": [],
+    "direction_source": "rules"
+  },
+  "n_intent_unique": 0,
+  "selection_profile": "review_wired",
+  "selection_policy": {
+    "profile": "review_wired",
+    "lexicographic_order": [
+      "unverified",
+      "hard",
+      "visual_severe",
+      "full_label_or_unknown_realization",
+      "DCO",
+      "S",
+      "idx"
+    ],
+    "representation_rule": "Explicit wire_routing at rungs 0..3/7..14 or historical rung 0..3: 0; all-signal-label modes/rung 4..5, missing or conflicting provenance: 1. Verification and hard/severe defects precede this preference."
+  },
+  "selected_fallback_penalty": 0,
+  "block_report": [],
+  "reference_contract": {
+    "version": "reference-v1",
+    "mode": "external_core_left",
+    "status": "required",
+    "reason": "proved_external_complete_core",
+    "source": {
+      "source_sha256": "21d476393e714ea96ed8cdfde82c2977aadfd053809e8399ccc7293d5b0af4d0",
+      "interpretation": "{\"id\": \"a108_exposed_dual\", \"input_status\": \"parsed\", \"normalized_path\": \"/workspace/Netlist2Schematic/tests/round7/fixtures/a108_exposed_dual.cir\", \"official_match_notes\": [\"Already-exposed synthetic engineering control; not an official or held-out source.\"], \"official_match_status\": \"not_applicable\", \"preparation_profile\": \"strict_source_v1\", \"requires_registry\": false, \"schema\": 1, \"scope\": \"declared_dut\", \"simulation_limitation\": \"No numerical bench is registered for this layout-only pilot. Literal diagnostic model cards remain unchanged.\", \"simulation_ready\": false, \"source_dialect\": \"spice\", \"source_path\": \"/workspace/Netlist2Schematic/tests/round7/fixtures/a108_exposed_dual.cir\", \"source_sha256\": \"21d476393e714ea96ed8cdfde82c2977aadfd053809e8399ccc7293d5b0af4d0\", \"top\": \"independent_dual\"}",
+      "circuit_snapshot": "{\"device_records\":{\"items\":[{\"fields\":[[\"name\",{\"type\":\"str\",\"value\":\"C409\"}],[\"kind\",{\"type\":\"str\",\"value\":\"cap\"}],[\"pins\",{\"mapping\":[[{\"type\":\"str\",\"value\":\"p\"},{\"type\":\"str\",\"value\":\"n412\"}],[{\"type\":\"str\",\"value\":\"n\"},{\"type\":\"str\",\"value\":\"vout\"}]]}],[\"model\",{\"type\":\"NoneType\",\"value\":null}],[\"params\",{\"mapping\":[[{\"type\":\"str\",\"value\":\"value\"},{\"fields\":[[\"kind\",{\"type\":\"str\",\"value\":\"num\"}],[\"text\",{\"type\":\"str\",\"value\":\"0.8p\"}],[\"value\",{\"type\":\"Decimal\",\"value\":\"8E-13\"}],[\"scope\",{\"type\":\"NoneType\",\"value\":null}],[\"dialect\",{\"type\":\"str\",\"value\":\"spice\"}]],\"type\":\"Canon\"}]]}],[\"path\",{\"items\":[{\"type\":\"str\",\"value\":\"C409\"}],\"type\":\"tuple\"}],[\"letter\",{\"type\":\"str\",\"value\":\"C\"}],[\"spiceprefix\",{\"type\":\"str\",\"value\":\"\"}],[\"pin_names\",{\"type\":\"NoneType\",\"value\":null}],[\"params_raw\",{\"mapping\":[[{\"type\":\"str\",\"value\":\"value\"},{\"type\":\"str\",\"value\":\"0.8p\"}]]}],[\"param_scope\",{\"mapping\":[]}],[\"specialized_params\",{\"items\":[],\"type\":\"set\"}],[\"pin_params\",{\"mapping\":[]}],[\"mult\",{\"type\":\"Decimal\",\"value\":\"1\"}],[\"refs\",{\"mapping\":[]}],[\"expr\",{\"type\":\"NoneType\",\"value\":null}],[\"oriented\",{\"type\":\"bool\",\"value\":false}],[\"kind_source\",{\"type\":\"str\",\"value\":\"keyword\"}],[\"dialect\",{\"type\":\"str\",\"value\":\"spice\"}],[\"src\",{\"type\":\"str\",\"value\":\"/workspace/Netlist2Schematic/tests/round7/fixtures/a108_exposed_dual.cir:14\"}],[\"blackbox\",{\"type\":\"bool\",\"value\":false}],[\"generic\",{\"type\":\"bool\",\"value\":false}]],\"type\":\"Device\"},{\"fields\":[[\"name\",{\"type\":\"str\",\"value\":\"M401\"}],[\"kind\",{\"type\":\"str\",\"value\":\"pmos\"}],[\"pins\",{\"mapping\":[[{\"type\":\"str\",\"value\":\"d\"},{\"type\":\"str\",\"value\":\"n411\"}],[{\"type\":\"str\",\"value\":\"g\"},{\"type\":\"str\",\"value\":\"vinp\"}],[{\"type\":\"str\",\"value\":\"s\"},{\"type\":\"str\",\"value\":\"n413\"}],[{\"type\":\"str\",\"value\":\"b\"},{\"type\":\"str\",\"value\":\"vdd\"}]]}],[\"model\",{\"fields\":[[\"kind\",{\"type\":\"str\",\"value\":\"id\"}],[\"text\",{\"type\":\"str\",\"value\":\"PDEV\"}],[\"value\",{\"type\":\"NoneType\",\"value\":null}],[\"scope\",{\"type\":\"NoneType\",\"value\":null}],[\"dialect\",{\"type\":\"str\",\"value\":\"spice\"}]],\"type\":\"Canon\"}],[\"params\",{\"mapping\":[[{\"type\":\"str\",\"value\":\"w\"},{\"fields\":[[\"kind\",{\"type\":\"str\",\"value\":\"num\"}],[\"text\",{\"type\":\"str\",\"value\":\"4u\"}],[\"value\",{\"type\":\"Decimal\",\"value\":\"0.000004\"}],[\"scope\",{\"type\":\"NoneType\",\"value\":null}],[\"dialect\",{\"type\":\"str\",\"value\":\"spice\"}]],\"type\":\"Canon\"}],[{\"type\":\"str\",\"value\":\"l\"},{\"fields\":[[\"kind\",{\"type\":\"str\",\"value\":\"num\"}],[\"text\",{\"type\":\"str\",\"value\":\"1u\"}],[\"value\",{\"type\":\"Decimal\",\"value\":\"0.000001\"}],[\"scope\",{\"type\":\"NoneType\",\"value\":null}],[\"dialect\",{\"type\":\"str\",\"value\":\"spice\"}]],\"type\":\"Canon\"}]]}],[\"path\",{\"items\":[{\"type\":\"str\",\"value\":\"M401\"}],\"type\":\"tuple\"}],[\"letter\",{\"type\":\"str\",\"value\":\"M\"}],[\"spiceprefix\",{\"type\":\"str\",\"value\":\"\"}],[\"pin_names\",{\"type\":\"NoneType\",\"value\":null}],[\"params_raw\",{\"mapping\":[[{\"type\":\"str\",\"value\":\"w\"},{\"type\":\"str\",\"value\":\"4u\"}],[{\"type\":\"str\",\"value\":\"l\"},{\"type\":\"str\",\"value\":\"1u\"}]]}],[\"param_scope\",{\"mapping\":[]}],[\"specialized_params\",{\"items\":[],\"type\":\"set\"}],[\"pin_params\",{\"mapping\":[]}],[\"mult\",{\"type\":\"Decimal\",\"value\":\"1\"}],[\"refs\",{\"mapping\":[]}],[\"expr\",{\"type\":\"NoneType\",\"value\":null}],[\"oriented\",{\"type\":\"bool\",\"value\":false}],[\"kind_source\",{\"type\":\"str\",\"value\":\"model_card\"}],[\"dialect\",{\"type\":\"str\",\"value\":\"spice\"}],[\"src\",{\"type\":\"str\",\"value\":\"/workspace/Netlist2Schematic/tests/round7/fixtures/a108_exposed_dual.cir:6\"}],[\"blackbox\",{\"type\":\"bool\",\"value\":false}],[\"generic\",{\"type\":\"bool\",\"value\":false}]],\"type\":\"Device\"},{\"fields\":[[\"name\",{\"type\":\"str\",\"value\":\"M402\"}],[\"kind\",{\"type\":\"str\",\"value\":\"pmos\"}],[\"pins\",{\"mapping\":[[{\"type\":\"str\",\"value\":\"d\"},{\"type\":\"str\",\"value\":\"n412\"}],[{\"type\":\"str\",\"value\":\"g\"},{\"type\":\"str\",\"value\":\"vinn\"}],[{\"type\":\"str\",\"value\":\"s\"},{\"type\":\"str\",\"value\":\"n413\"}],[{\"type\":\"str\",\"value\":\"b\"},{\"type\":\"str\",\"value\":\"vdd\"}]]}],[\"model\",{\"fields\":[[\"kind\",{\"type\":\"str\",\"value\":\"id\"}],[\"text\",{\"type\":\"str\",\"value\":\"PDEV\"}],[\"value\",{\"type\":\"NoneType\",\"value\":null}],[\"scope\",{\"type\":\"NoneType\",\"value\":null}],[\"dialect\",{\"type\":\"str\",\"value\":\"spice\"}]],\"type\":\"Canon\"}],[\"params\",{\"mapping\":[[{\"type\":\"str\",\"value\":\"w\"},{\"fields\":[[\"kind\",{\"type\":\"str\",\"value\":\"num\"}],[\"text\",{\"type\":\"str\",\"value\":\"4u\"}],[\"value\",{\"type\":\"Decimal\",\"value\":\"0.000004\"}],[\"scope\",{\"type\":\"NoneType\",\"value\":null}],[\"dialect\",{\"type\":\"str\",\"value\":\"spice\"}]],\"type\":\"Canon\"}],[{\"type\":\"str\",\"value\":\"l\"},{\"fields\":[[\"kind\",{\"type\":\"str\",\"value\":\"num\"}],[\"text\",{\"type\":\"str\",\"value\":\"1u\"}],[\"value\",{\"type\":\"Decimal\",\"value\":\"0.000001\"}],[\"scope\",{\"type\":\"NoneType\",\"value\":null}],[\"dialect\",{\"type\":\"str\",\"value\":\"spice\"}]],\"type\":\"Canon\"}]]}],[\"path\",{\"items\":[{\"type\":\"str\",\"value\":\"M402\"}],\"type\":\"tuple\"}],[\"letter\",{\"type\":\"str\",\"value\":\"M\"}],[\"spiceprefix\",{\"type\":\"str\",\"value\":\"\"}],[\"pin_names\",{\"type\":\"NoneType\",\"value\":null}],[\"params_raw\",{\"mapping\":[[{\"type\":\"str\",\"value\":\"w\"},{\"type\":\"str\",\"value\":\"4u\"}],[{\"type\":\"str\",\"value\":\"l\"},{\"type\":\"str\",\"value\":\"1u\"}]]}],[\"param_scope\",{\"mapping\":[]}],[\"specialized_params\",{\"items\":[],\"type\":\"set\"}],[\"pin_params\",{\"mapping\":[]}],[\"mult\",{\"type\":\"Decimal\",\"value\":\"1\"}],[\"refs\",{\"mapping\":[]}],[\"expr\",{\"type\":\"NoneType\",\"value\":null}],[\"oriented\",{\"type\":\"bool\",\"value\":false}],[\"kind_source\",{\"type\":\"str\",\"value\":\"model_card\"}],[\"dialect\",{\"type\":\"str\",\"value\":\"spice\"}],[\"src\",{\"type\":\"str\",\"value\":\"/workspace/Netlist2Schematic/tests/round7/fixtures/a108_exposed_dual.cir:7\"}],[\"blackbox\",{\"type\":\"bool\",\"value\":false}],[\"generic\",{\"type\":\"bool\",\"value\":false}]],\"type\":\"Device\"},{\"fields\":[[\"name\",{\"type\":\"str\",\"value\":\"M403\"}],[\"kind\",{\"type\":\"str\",\"value\":\"pmos\"}],[\"pins\",{\"mapping\":[[{\"type\":\"str\",\"value\":\"d\"},{\"type\":\"str\",\"value\":\"n413\"}],[{\"type\":\"str\",\"value\":\"g\"},{\"type\":\"str\",\"value\":\"ibias\"}],[{\"type\":\"str\",\"value\":\"s\"},{\"type\":\"str\",\"value\":\"vdd\"}],[{\"type\":\"str\",\"value\":\"b\"},{\"type\":\"str\",\"value\":\"vdd\"}]]}],[\"model\",{\"fields\":[[\"kind\",{\"type\":\"str\",\"value\":\"id\"}],[\"text\",{\"type\":\"str\",\"value\":\"PDEV\"}],[\"value\",{\"type\":\"NoneType\",\"value\":null}],[\"scope\",{\"type\":\"NoneType\",\"value\":null}],[\"dialect\",{\"type\":\"str\",\"value\":\"spice\"}]],\"type\":\"Canon\"}],[\"params\",{\"mapping\":[[{\"type\":\"str\",\"value\":\"w\"},{\"fields\":[[\"kind\",{\"type\":\"str\",\"value\":\"num\"}],[\"text\",{\"type\":\"str\",\"value\":\"6u\"}],[\"value\",{\"type\":\"Decimal\",\"value\":\"0.000006\"}],[\"scope\",{\"type\":\"NoneType\",\"value\":null}],[\"dialect\",{\"type\":\"str\",\"value\":\"spice\"}]],\"type\":\"Canon\"}],[{\"type\":\"str\",\"value\":\"l\"},{\"fields\":[[\"kind\",{\"type\":\"str\",\"value\":\"num\"}],[\"text\",{\"type\":\"str\",\"value\":\"1u\"}],[\"value\",{\"type\":\"Decimal\",\"value\":\"0.000001\"}],[\"scope\",{\"type\":\"NoneType\",\"value\":null}],[\"dialect\",{\"type\":\"str\",\"value\":\"spice\"}]],\"type\":\"Canon\"}]]}],[\"path\",{\"items\":[{\"type\":\"str\",\"value\":\"M403\"}],\"type\":\"tuple\"}],[\"letter\",{\"type\":\"str\",\"value\":\"M\"}],[\"spiceprefix\",{\"type\":\"str\",\"value\":\"\"}],[\"pin_names\",{\"type\":\"NoneType\",\"value\":null}],[\"params_raw\",{\"mapping\":[[{\"type\":\"str\",\"value\":\"w\"},{\"type\":\"str\",\"value\":\"6u\"}],[{\"type\":\"str\",\"value\":\"l\"},{\"type\":\"str\",\"value\":\"1u\"}]]}],[\"param_scope\",{\"mapping\":[]}],[\"specialized_params\",{\"items\":[],\"type\":\"set\"}],[\"pin_params\",{\"mapping\":[]}],[\"mult\",{\"type\":\"Decimal\",\"value\":\"1\"}],[\"refs\",{\"mapping\":[]}],[\"expr\",{\"type\":\"NoneType\",\"value\":null}],[\"oriented\",{\"type\":\"bool\",\"value\":false}],[\"kind_source\",{\"type\":\"str\",\"value\":\"model_card\"}],[\"dialect\",{\"type\":\"str\",\"value\":\"spice\"}],[\"src\",{\"type\":\"str\",\"value\":\"/workspace/Netlist2Schematic/tests/round7/fixtures/a108_exposed_dual.cir:8\"}],[\"blackbox\",{\"type\":\"bool\",\"value\":false}],[\"generic\",{\"type\":\"bool\",\"value\":false}]],\"type\":\"Device\"},{\"fields\":[[\"name\",{\"type\":\"str\",\"value\":\"M404\"}],[\"kind\",{\"type\":\"str\",\"value\":\"nmos\"}],[\"pins\",{\"mapping\":[[{\"type\":\"str\",\"value\":\"d\"},{\"type\":\"str\",\"value\":\"n411\"}],[{\"type\":\"str\",\"value\":\"g\"},{\"type\":\"str\",\"value\":\"n411\"}],[{\"type\":\"str\",\"value\":\"s\"},{\"type\":\"str\",\"value\":\"vss\"}],[{\"type\":\"str\",\"value\":\"b\"},{\"type\":\"str\",\"value\":\"vss\"}]]}],[\"model\",{\"fields\":[[\"kind\",{\"type\":\"str\",\"value\":\"id\"}],[\"text\",{\"type\":\"str\",\"value\":\"NDEV\"}],[\"value\",{\"type\":\"NoneType\",\"value\":null}],[\"scope\",{\"type\":\"NoneType\",\"value\":null}],[\"dialect\",{\"type\":\"str\",\"value\":\"spice\"}]],\"type\":\"Canon\"}],[\"params\",{\"mapping\":[[{\"type\":\"str\",\"value\":\"w\"},{\"fields\":[[\"kind\",{\"type\":\"str\",\"value\":\"num\"}],[\"text\",{\"type\":\"str\",\"value\":\"2u\"}],[\"value\",{\"type\":\"Decimal\",\"value\":\"0.000002\"}],[\"scope\",{\"type\":\"NoneType\",\"value\":null}],[\"dialect\",{\"type\":\"str\",\"value\":\"spice\"}]],\"type\":\"Canon\"}],[{\"type\":\"str\",\"value\":\"l\"},{\"fields\":[[\"kind\",{\"type\":\"str\",\"value\":\"num\"}],[\"text\",{\"type\":\"str\",\"value\":\"1u\"}],[\"value\",{\"type\":\"Decimal\",\"value\":\"0.000001\"}],[\"scope\",{\"type\":\"NoneType\",\"value\":null}],[\"dialect\",{\"type\":\"str\",\"value\":\"spice\"}]],\"type\":\"Canon\"}]]}],[\"path\",{\"items\":[{\"type\":\"str\",\"value\":\"M404\"}],\"type\":\"tuple\"}],[\"letter\",{\"type\":\"str\",\"value\":\"M\"}],[\"spiceprefix\",{\"type\":\"str\",\"value\":\"\"}],[\"pin_names\",{\"type\":\"NoneType\",\"value\":null}],[\"params_raw\",{\"mapping\":[[{\"type\":\"str\",\"value\":\"w\"},{\"type\":\"str\",\"value\":\"2u\"}],[{\"type\":\"str\",\"value\":\"l\"},{\"type\":\"str\",\"value\":\"1u\"}]]}],[\"param_scope\",{\"mapping\":[]}],[\"specialized_params\",{\"items\":[],\"type\":\"set\"}],[\"pin_params\",{\"mapping\":[]}],[\"mult\",{\"type\":\"Decimal\",\"value\":\"1\"}],[\"refs\",{\"mapping\":[]}],[\"expr\",{\"type\":\"NoneType\",\"value\":null}],[\"oriented\",{\"type\":\"bool\",\"value\":false}],[\"kind_source\",{\"type\":\"str\",\"value\":\"model_card\"}],[\"dialect\",{\"type\":\"str\",\"value\":\"spice\"}],[\"src\",{\"type\":\"str\",\"value\":\"/workspace/Netlist2Schematic/tests/round7/fixtures/a108_exposed_dual.cir:9\"}],[\"blackbox\",{\"type\":\"bool\",\"value\":false}],[\"generic\",{\"type\":\"bool\",\"value\":false}]],\"type\":\"Device\"},{\"fields\":[[\"name\",{\"type\":\"str\",\"value\":\"M405\"}],[\"kind\",{\"type\":\"str\",\"value\":\"nmos\"}],[\"pins\",{\"mapping\":[[{\"type\":\"str\",\"value\":\"d\"},{\"type\":\"str\",\"value\":\"n412\"}],[{\"type\":\"str\",\"value\":\"g\"},{\"type\":\"str\",\"value\":\"n411\"}],[{\"type\":\"str\",\"value\":\"s\"},{\"type\":\"str\",\"value\":\"vss\"}],[{\"type\":\"str\",\"value\":\"b\"},{\"type\":\"str\",\"value\":\"vss\"}]]}],[\"model\",{\"fields\":[[\"kind\",{\"type\":\"str\",\"value\":\"id\"}],[\"text\",{\"type\":\"str\",\"value\":\"NDEV\"}],[\"value\",{\"type\":\"NoneType\",\"value\":null}],[\"scope\",{\"type\":\"NoneType\",\"value\":null}],[\"dialect\",{\"type\":\"str\",\"value\":\"spice\"}]],\"type\":\"Canon\"}],[\"params\",{\"mapping\":[[{\"type\":\"str\",\"value\":\"w\"},{\"fields\":[[\"kind\",{\"type\":\"str\",\"value\":\"num\"}],[\"text\",{\"type\":\"str\",\"value\":\"2u\"}],[\"value\",{\"type\":\"Decimal\",\"value\":\"0.000002\"}],[\"scope\",{\"type\":\"NoneType\",\"value\":null}],[\"dialect\",{\"type\":\"str\",\"value\":\"spice\"}]],\"type\":\"Canon\"}],[{\"type\":\"str\",\"value\":\"l\"},{\"fields\":[[\"kind\",{\"type\":\"str\",\"value\":\"num\"}],[\"text\",{\"type\":\"str\",\"value\":\"1u\"}],[\"value\",{\"type\":\"Decimal\",\"value\":\"0.000001\"}],[\"scope\",{\"type\":\"NoneType\",\"value\":null}],[\"dialect\",{\"type\":\"str\",\"value\":\"spice\"}]],\"type\":\"Canon\"}]]}],[\"path\",{\"items\":[{\"type\":\"str\",\"value\":\"M405\"}],\"type\":\"tuple\"}],[\"letter\",{\"type\":\"str\",\"value\":\"M\"}],[\"spiceprefix\",{\"type\":\"str\",\"value\":\"\"}],[\"pin_names\",{\"type\":\"NoneType\",\"value\":null}],[\"params_raw\",{\"mapping\":[[{\"type\":\"str\",\"value\":\"w\"},{\"type\":\"str\",\"value\":\"2u\"}],[{\"type\":\"str\",\"value\":\"l\"},{\"type\":\"str\",\"value\":\"1u\"}]]}],[\"param_scope\",{\"mapping\":[]}],[\"specialized_params\",{\"items\":[],\"type\":\"set\"}],[\"pin_params\",{\"mapping\":[]}],[\"mult\",{\"type\":\"Decimal\",\"value\":\"1\"}],[\"refs\",{\"mapping\":[]}],[\"expr\",{\"type\":\"NoneType\",\"value\":null}],[\"oriented\",{\"type\":\"bool\",\"value\":false}],[\"kind_source\",{\"type\":\"str\",\"value\":\"model_card\"}],[\"dialect\",{\"type\":\"str\",\"value\":\"spice\"}],[\"src\",{\"type\":\"str\",\"value\":\"/workspace/Netlist2Schematic/tests/round7/fixtures/a108_exposed_dual.cir:10\"}],[\"blackbox\",{\"type\":\"bool\",\"value\":false}],[\"generic\",{\"type\":\"bool\",\"value\":false}]],\"type\":\"Device\"},{\"fields\":[[\"name\",{\"type\":\"str\",\"value\":\"M406\"}],[\"kind\",{\"type\":\"str\",\"value\":\"pmos\"}],[\"pins\",{\"mapping\":[[{\"type\":\"str\",\"value\":\"d\"},{\"type\":\"str\",\"value\":\"ibias\"}],[{\"type\":\"str\",\"value\":\"g\"},{\"type\":\"str\",\"value\":\"ibias\"}],[{\"type\":\"str\",\"value\":\"s\"},{\"type\":\"str\",\"value\":\"vdd\"}],[{\"type\":\"str\",\"value\":\"b\"},{\"type\":\"str\",\"value\":\"vdd\"}]]}],[\"model\",{\"fields\":[[\"kind\",{\"type\":\"str\",\"value\":\"id\"}],[\"text\",{\"type\":\"str\",\"value\":\"PDEV\"}],[\"value\",{\"type\":\"NoneType\",\"value\":null}],[\"scope\",{\"type\":\"NoneType\",\"value\":null}],[\"dialect\",{\"type\":\"str\",\"value\":\"spice\"}]],\"type\":\"Canon\"}],[\"params\",{\"mapping\":[[{\"type\":\"str\",\"value\":\"w\"},{\"fields\":[[\"kind\",{\"type\":\"str\",\"value\":\"num\"}],[\"text\",{\"type\":\"str\",\"value\":\"3u\"}],[\"value\",{\"type\":\"Decimal\",\"value\":\"0.000003\"}],[\"scope\",{\"type\":\"NoneType\",\"value\":null}],[\"dialect\",{\"type\":\"str\",\"value\":\"spice\"}]],\"type\":\"Canon\"}],[{\"type\":\"str\",\"value\":\"l\"},{\"fields\":[[\"kind\",{\"type\":\"str\",\"value\":\"num\"}],[\"text\",{\"type\":\"str\",\"value\":\"1u\"}],[\"value\",{\"type\":\"Decimal\",\"value\":\"0.000001\"}],[\"scope\",{\"type\":\"NoneType\",\"value\":null}],[\"dialect\",{\"type\":\"str\",\"value\":\"spice\"}]],\"type\":\"Canon\"}]]}],[\"path\",{\"items\":[{\"type\":\"str\",\"value\":\"M406\"}],\"type\":\"tuple\"}],[\"letter\",{\"type\":\"str\",\"value\":\"M\"}],[\"spiceprefix\",{\"type\":\"str\",\"value\":\"\"}],[\"pin_names\",{\"type\":\"NoneType\",\"value\":null}],[\"params_raw\",{\"mapping\":[[{\"type\":\"str\",\"value\":\"w\"},{\"type\":\"str\",\"value\":\"3u\"}],[{\"type\":\"str\",\"value\":\"l\"},{\"type\":\"str\",\"value\":\"1u\"}]]}],[\"param_scope\",{\"mapping\":[]}],[\"specialized_params\",{\"items\":[],\"type\":\"set\"}],[\"pin_params\",{\"mapping\":[]}],[\"mult\",{\"type\":\"Decimal\",\"value\":\"1\"}],[\"refs\",{\"mapping\":[]}],[\"expr\",{\"type\":\"NoneType\",\"value\":null}],[\"oriented\",{\"type\":\"bool\",\"value\":false}],[\"kind_source\",{\"type\":\"str\",\"value\":\"model_card\"}],[\"dialect\",{\"type\":\"str\",\"value\":\"spice\"}],[\"src\",{\"type\":\"str\",\"value\":\"/workspace/Netlist2Schematic/tests/round7/fixtures/a108_exposed_dual.cir:11\"}],[\"blackbox\",{\"type\":\"bool\",\"value\":false}],[\"generic\",{\"type\":\"bool\",\"value\":false}]],\"type\":\"Device\"},{\"fields\":[[\"name\",{\"type\":\"str\",\"value\":\"M407\"}],[\"kind\",{\"type\":\"str\",\"value\":\"nmos\"}],[\"pins\",{\"mapping\":[[{\"type\":\"str\",\"value\":\"d\"},{\"type\":\"str\",\"value\":\"vout\"}],[{\"type\":\"str\",\"value\":\"g\"},{\"type\":\"str\",\"value\":\"n412\"}],[{\"type\":\"str\",\"value\":\"s\"},{\"type\":\"str\",\"value\":\"vss\"}],[{\"type\":\"str\",\"value\":\"b\"},{\"type\":\"str\",\"value\":\"vss\"}]]}],[\"model\",{\"fields\":[[\"kind\",{\"type\":\"str\",\"value\":\"id\"}],[\"text\",{\"type\":\"str\",\"value\":\"NDEV\"}],[\"value\",{\"type\":\"NoneType\",\"value\":null}],[\"scope\",{\"type\":\"NoneType\",\"value\":null}],[\"dialect\",{\"type\":\"str\",\"value\":\"spice\"}]],\"type\":\"Canon\"}],[\"params\",{\"mapping\":[[{\"type\":\"str\",\"value\":\"w\"},{\"fields\":[[\"kind\",{\"type\":\"str\",\"value\":\"num\"}],[\"text\",{\"type\":\"str\",\"value\":\"8u\"}],[\"value\",{\"type\":\"Decimal\",\"value\":\"0.000008\"}],[\"scope\",{\"type\":\"NoneType\",\"value\":null}],[\"dialect\",{\"type\":\"str\",\"value\":\"spice\"}]],\"type\":\"Canon\"}],[{\"type\":\"str\",\"value\":\"l\"},{\"fields\":[[\"kind\",{\"type\":\"str\",\"value\":\"num\"}],[\"text\",{\"type\":\"str\",\"value\":\"1u\"}],[\"value\",{\"type\":\"Decimal\",\"value\":\"0.000001\"}],[\"scope\",{\"type\":\"NoneType\",\"value\":null}],[\"dialect\",{\"type\":\"str\",\"value\":\"spice\"}]],\"type\":\"Canon\"}]]}],[\"path\",{\"items\":[{\"type\":\"str\",\"value\":\"M407\"}],\"type\":\"tuple\"}],[\"letter\",{\"type\":\"str\",\"value\":\"M\"}],[\"spiceprefix\",{\"type\":\"str\",\"value\":\"\"}],[\"pin_names\",{\"type\":\"NoneType\",\"value\":null}],[\"params_raw\",{\"mapping\":[[{\"type\":\"str\",\"value\":\"w\"},{\"type\":\"str\",\"value\":\"8u\"}],[{\"type\":\"str\",\"value\":\"l\"},{\"type\":\"str\",\"value\":\"1u\"}]]}],[\"param_scope\",{\"mapping\":[]}],[\"specialized_params\",{\"items\":[],\"type\":\"set\"}],[\"pin_params\",{\"mapping\":[]}],[\"mult\",{\"type\":\"Decimal\",\"value\":\"1\"}],[\"refs\",{\"mapping\":[]}],[\"expr\",{\"type\":\"NoneType\",\"value\":null}],[\"oriented\",{\"type\":\"bool\",\"value\":false}],[\"kind_source\",{\"type\":\"str\",\"value\":\"model_card\"}],[\"dialect\",{\"type\":\"str\",\"value\":\"spice\"}],[\"src\",{\"type\":\"str\",\"value\":\"/workspace/Netlist2Schematic/tests/round7/fixtures/a108_exposed_dual.cir:12\"}],[\"blackbox\",{\"type\":\"bool\",\"value\":false}],[\"generic\",{\"type\":\"bool\",\"value\":false}]],\"type\":\"Device\"},{\"fields\":[[\"name\",{\"type\":\"str\",\"value\":\"M408\"}],[\"kind\",{\"type\":\"str\",\"value\":\"pmos\"}],[\"pins\",{\"mapping\":[[{\"type\":\"str\",\"value\":\"d\"},{\"type\":\"str\",\"value\":\"vout\"}],[{\"type\":\"str\",\"value\":\"g\"},{\"type\":\"str\",\"value\":\"ibias\"}],[{\"type\":\"str\",\"value\":\"s\"},{\"type\":\"str\",\"value\":\"vdd\"}],[{\"type\":\"str\",\"value\":\"b\"},{\"type\":\"str\",\"value\":\"vdd\"}]]}],[\"model\",{\"fields\":[[\"kind\",{\"type\":\"str\",\"value\":\"id\"}],[\"text\",{\"type\":\"str\",\"value\":\"PDEV\"}],[\"value\",{\"type\":\"NoneType\",\"value\":null}],[\"scope\",{\"type\":\"NoneType\",\"value\":null}],[\"dialect\",{\"type\":\"str\",\"value\":\"spice\"}]],\"type\":\"Canon\"}],[\"params\",{\"mapping\":[[{\"type\":\"str\",\"value\":\"w\"},{\"fields\":[[\"kind\",{\"type\":\"str\",\"value\":\"num\"}],[\"text\",{\"type\":\"str\",\"value\":\"6u\"}],[\"value\",{\"type\":\"Decimal\",\"value\":\"0.000006\"}],[\"scope\",{\"type\":\"NoneType\",\"value\":null}],[\"dialect\",{\"type\":\"str\",\"value\":\"spice\"}]],\"type\":\"Canon\"}],[{\"type\":\"str\",\"value\":\"l\"},{\"fields\":[[\"kind\",{\"type\":\"str\",\"value\":\"num\"}],[\"text\",{\"type\":\"str\",\"value\":\"1u\"}],[\"value\",{\"type\":\"Decimal\",\"value\":\"0.000001\"}],[\"scope\",{\"type\":\"NoneType\",\"value\":null}],[\"dialect\",{\"type\":\"str\",\"value\":\"spice\"}]],\"type\":\"Canon\"}]]}],[\"path\",{\"items\":[{\"type\":\"str\",\"value\":\"M408\"}],\"type\":\"tuple\"}],[\"letter\",{\"type\":\"str\",\"value\":\"M\"}],[\"spiceprefix\",{\"type\":\"str\",\"value\":\"\"}],[\"pin_names\",{\"type\":\"NoneType\",\"value\":null}],[\"params_raw\",{\"mapping\":[[{\"type\":\"str\",\"value\":\"w\"},{\"type\":\"str\",\"value\":\"6u\"}],[{\"type\":\"str\",\"value\":\"l\"},{\"type\":\"str\",\"value\":\"1u\"}]]}],[\"param_scope\",{\"mapping\":[]}],[\"specialized_params\",{\"items\":[],\"type\":\"set\"}],[\"pin_params\",{\"mapping\":[]}],[\"mult\",{\"type\":\"Decimal\",\"value\":\"1\"}],[\"refs\",{\"mapping\":[]}],[\"expr\",{\"type\":\"NoneType\",\"value\":null}],[\"oriented\",{\"type\":\"bool\",\"value\":false}],[\"kind_source\",{\"type\":\"str\",\"value\":\"model_card\"}],[\"dialect\",{\"type\":\"str\",\"value\":\"spice\"}],[\"src\",{\"type\":\"str\",\"value\":\"/workspace/Netlist2Schematic/tests/round7/fixtures/a108_exposed_dual.cir:13\"}],[\"blackbox\",{\"type\":\"bool\",\"value\":false}],[\"generic\",{\"type\":\"bool\",\"value\":false}]],\"type\":\"Device\"}],\"type\":\"list\"},\"device_schema\":[[\"C409\",\"\",null,null,false,false,\"keyword\",{},{},{}],[\"M401\",\"\",null,null,false,false,\"model_card\",{},{},{}],[\"M402\",\"\",null,null,false,false,\"model_card\",{},{},{}],[\"M403\",\"\",null,null,false,false,\"model_card\",{},{},{}],[\"M404\",\"\",null,null,false,false,\"model_card\",{},{},{}],[\"M405\",\"\",null,null,false,false,\"model_card\",{},{},{}],[\"M406\",\"\",null,null,false,false,\"model_card\",{},{},{}],[\"M407\",\"\",null,null,false,false,\"model_card\",{},{},{}],[\"M408\",\"\",null,null,false,false,\"model_card\",{},{},{}]],\"devices\":[[\"C409\",\"cap\",[[\"p\",\"n412\"],[\"n\",\"vout\"]],{\"type\":\"NoneType\",\"value\":null},[[\"value\",{\"fields\":[[\"kind\",{\"type\":\"str\",\"value\":\"num\"}],[\"text\",{\"type\":\"str\",\"value\":\"0.8p\"}],[\"value\",{\"type\":\"Decimal\",\"value\":\"8E-13\"}],[\"scope\",{\"type\":\"NoneType\",\"value\":null}],[\"dialect\",{\"type\":\"str\",\"value\":\"spice\"}]],\"type\":\"Canon\"}]],[[\"value\",\"0.8p\"]],\"1\",\"C\",[\"C409\"]],[\"M401\",\"pmos\",[[\"d\",\"n411\"],[\"g\",\"vinp\"],[\"s\",\"n413\"],[\"b\",\"vdd\"]],{\"fields\":[[\"kind\",{\"type\":\"str\",\"value\":\"id\"}],[\"text\",{\"type\":\"str\",\"value\":\"PDEV\"}],[\"value\",{\"type\":\"NoneType\",\"value\":null}],[\"scope\",{\"type\":\"NoneType\",\"value\":null}],[\"dialect\",{\"type\":\"str\",\"value\":\"spice\"}]],\"type\":\"Canon\"},[[\"w\",{\"fields\":[[\"kind\",{\"type\":\"str\",\"value\":\"num\"}],[\"text\",{\"type\":\"str\",\"value\":\"4u\"}],[\"value\",{\"type\":\"Decimal\",\"value\":\"0.000004\"}],[\"scope\",{\"type\":\"NoneType\",\"value\":null}],[\"dialect\",{\"type\":\"str\",\"value\":\"spice\"}]],\"type\":\"Canon\"}],[\"l\",{\"fields\":[[\"kind\",{\"type\":\"str\",\"value\":\"num\"}],[\"text\",{\"type\":\"str\",\"value\":\"1u\"}],[\"value\",{\"type\":\"Decimal\",\"value\":\"0.000001\"}],[\"scope\",{\"type\":\"NoneType\",\"value\":null}],[\"dialect\",{\"type\":\"str\",\"value\":\"spice\"}]],\"type\":\"Canon\"}]],[[\"w\",\"4u\"],[\"l\",\"1u\"]],\"1\",\"M\",[\"M401\"]],[\"M402\",\"pmos\",[[\"d\",\"n412\"],[\"g\",\"vinn\"],[\"s\",\"n413\"],[\"b\",\"vdd\"]],{\"fields\":[[\"kind\",{\"type\":\"str\",\"value\":\"id\"}],[\"text\",{\"type\":\"str\",\"value\":\"PDEV\"}],[\"value\",{\"type\":\"NoneType\",\"value\":null}],[\"scope\",{\"type\":\"NoneType\",\"value\":null}],[\"dialect\",{\"type\":\"str\",\"value\":\"spice\"}]],\"type\":\"Canon\"},[[\"w\",{\"fields\":[[\"kind\",{\"type\":\"str\",\"value\":\"num\"}],[\"text\",{\"type\":\"str\",\"value\":\"4u\"}],[\"value\",{\"type\":\"Decimal\",\"value\":\"0.000004\"}],[\"scope\",{\"type\":\"NoneType\",\"value\":null}],[\"dialect\",{\"type\":\"str\",\"value\":\"spice\"}]],\"type\":\"Canon\"}],[\"l\",{\"fields\":[[\"kind\",{\"type\":\"str\",\"value\":\"num\"}],[\"text\",{\"type\":\"str\",\"value\":\"1u\"}],[\"value\",{\"type\":\"Decimal\",\"value\":\"0.000001\"}],[\"scope\",{\"type\":\"NoneType\",\"value\":null}],[\"dialect\",{\"type\":\"str\",\"value\":\"spice\"}]],\"type\":\"Canon\"}]],[[\"w\",\"4u\"],[\"l\",\"1u\"]],\"1\",\"M\",[\"M402\"]],[\"M403\",\"pmos\",[[\"d\",\"n413\"],[\"g\",\"ibias\"],[\"s\",\"vdd\"],[\"b\",\"vdd\"]],{\"fields\":[[\"kind\",{\"type\":\"str\",\"value\":\"id\"}],[\"text\",{\"type\":\"str\",\"value\":\"PDEV\"}],[\"value\",{\"type\":\"NoneType\",\"value\":null}],[\"scope\",{\"type\":\"NoneType\",\"value\":null}],[\"dialect\",{\"type\":\"str\",\"value\":\"spice\"}]],\"type\":\"Canon\"},[[\"w\",{\"fields\":[[\"kind\",{\"type\":\"str\",\"value\":\"num\"}],[\"text\",{\"type\":\"str\",\"value\":\"6u\"}],[\"value\",{\"type\":\"Decimal\",\"value\":\"0.000006\"}],[\"scope\",{\"type\":\"NoneType\",\"value\":null}],[\"dialect\",{\"type\":\"str\",\"value\":\"spice\"}]],\"type\":\"Canon\"}],[\"l\",{\"fields\":[[\"kind\",{\"type\":\"str\",\"value\":\"num\"}],[\"text\",{\"type\":\"str\",\"value\":\"1u\"}],[\"value\",{\"type\":\"Decimal\",\"value\":\"0.000001\"}],[\"scope\",{\"type\":\"NoneType\",\"value\":null}],[\"dialect\",{\"type\":\"str\",\"value\":\"spice\"}]],\"type\":\"Canon\"}]],[[\"w\",\"6u\"],[\"l\",\"1u\"]],\"1\",\"M\",[\"M403\"]],[\"M404\",\"nmos\",[[\"d\",\"n411\"],[\"g\",\"n411\"],[\"s\",\"vss\"],[\"b\",\"vss\"]],{\"fields\":[[\"kind\",{\"type\":\"str\",\"value\":\"id\"}],[\"text\",{\"type\":\"str\",\"value\":\"NDEV\"}],[\"value\",{\"type\":\"NoneType\",\"value\":null}],[\"scope\",{\"type\":\"NoneType\",\"value\":null}],[\"dialect\",{\"type\":\"str\",\"value\":\"spice\"}]],\"type\":\"Canon\"},[[\"w\",{\"fields\":[[\"kind\",{\"type\":\"str\",\"value\":\"num\"}],[\"text\",{\"type\":\"str\",\"value\":\"2u\"}],[\"value\",{\"type\":\"Decimal\",\"value\":\"0.000002\"}],[\"scope\",{\"type\":\"NoneType\",\"value\":null}],[\"dialect\",{\"type\":\"str\",\"value\":\"spice\"}]],\"type\":\"Canon\"}],[\"l\",{\"fields\":[[\"kind\",{\"type\":\"str\",\"value\":\"num\"}],[\"text\",{\"type\":\"str\",\"value\":\"1u\"}],[\"value\",{\"type\":\"Decimal\",\"value\":\"0.000001\"}],[\"scope\",{\"type\":\"NoneType\",\"value\":null}],[\"dialect\",{\"type\":\"str\",\"value\":\"spice\"}]],\"type\":\"Canon\"}]],[[\"w\",\"2u\"],[\"l\",\"1u\"]],\"1\",\"M\",[\"M404\"]],[\"M405\",\"nmos\",[[\"d\",\"n412\"],[\"g\",\"n411\"],[\"s\",\"vss\"],[\"b\",\"vss\"]],{\"fields\":[[\"kind\",{\"type\":\"str\",\"value\":\"id\"}],[\"text\",{\"type\":\"str\",\"value\":\"NDEV\"}],[\"value\",{\"type\":\"NoneType\",\"value\":null}],[\"scope\",{\"type\":\"NoneType\",\"value\":null}],[\"dialect\",{\"type\":\"str\",\"value\":\"spice\"}]],\"type\":\"Canon\"},[[\"w\",{\"fields\":[[\"kind\",{\"type\":\"str\",\"value\":\"num\"}],[\"text\",{\"type\":\"str\",\"value\":\"2u\"}],[\"value\",{\"type\":\"Decimal\",\"value\":\"0.000002\"}],[\"scope\",{\"type\":\"NoneType\",\"value\":null}],[\"dialect\",{\"type\":\"str\",\"value\":\"spice\"}]],\"type\":\"Canon\"}],[\"l\",{\"fields\":[[\"kind\",{\"type\":\"str\",\"value\":\"num\"}],[\"text\",{\"type\":\"str\",\"value\":\"1u\"}],[\"value\",{\"type\":\"Decimal\",\"value\":\"0.000001\"}],[\"scope\",{\"type\":\"NoneType\",\"value\":null}],[\"dialect\",{\"type\":\"str\",\"value\":\"spice\"}]],\"type\":\"Canon\"}]],[[\"w\",\"2u\"],[\"l\",\"1u\"]],\"1\",\"M\",[\"M405\"]],[\"M406\",\"pmos\",[[\"d\",\"ibias\"],[\"g\",\"ibias\"],[\"s\",\"vdd\"],[\"b\",\"vdd\"]],{\"fields\":[[\"kind\",{\"type\":\"str\",\"value\":\"id\"}],[\"text\",{\"type\":\"str\",\"value\":\"PDEV\"}],[\"value\",{\"type\":\"NoneType\",\"value\":null}],[\"scope\",{\"type\":\"NoneType\",\"value\":null}],[\"dialect\",{\"type\":\"str\",\"value\":\"spice\"}]],\"type\":\"Canon\"},[[\"w\",{\"fields\":[[\"kind\",{\"type\":\"str\",\"value\":\"num\"}],[\"text\",{\"type\":\"str\",\"value\":\"3u\"}],[\"value\",{\"type\":\"Decimal\",\"value\":\"0.000003\"}],[\"scope\",{\"type\":\"NoneType\",\"value\":null}],[\"dialect\",{\"type\":\"str\",\"value\":\"spice\"}]],\"type\":\"Canon\"}],[\"l\",{\"fields\":[[\"kind\",{\"type\":\"str\",\"value\":\"num\"}],[\"text\",{\"type\":\"str\",\"value\":\"1u\"}],[\"value\",{\"type\":\"Decimal\",\"value\":\"0.000001\"}],[\"scope\",{\"type\":\"NoneType\",\"value\":null}],[\"dialect\",{\"type\":\"str\",\"value\":\"spice\"}]],\"type\":\"Canon\"}]],[[\"w\",\"3u\"],[\"l\",\"1u\"]],\"1\",\"M\",[\"M406\"]],[\"M407\",\"nmos\",[[\"d\",\"vout\"],[\"g\",\"n412\"],[\"s\",\"vss\"],[\"b\",\"vss\"]],{\"fields\":[[\"kind\",{\"type\":\"str\",\"value\":\"id\"}],[\"text\",{\"type\":\"str\",\"value\":\"NDEV\"}],[\"value\",{\"type\":\"NoneType\",\"value\":null}],[\"scope\",{\"type\":\"NoneType\",\"value\":null}],[\"dialect\",{\"type\":\"str\",\"value\":\"spice\"}]],\"type\":\"Canon\"},[[\"w\",{\"fields\":[[\"kind\",{\"type\":\"str\",\"value\":\"num\"}],[\"text\",{\"type\":\"str\",\"value\":\"8u\"}],[\"value\",{\"type\":\"Decimal\",\"value\":\"0.000008\"}],[\"scope\",{\"type\":\"NoneType\",\"value\":null}],[\"dialect\",{\"type\":\"str\",\"value\":\"spice\"}]],\"type\":\"Canon\"}],[\"l\",{\"fields\":[[\"kind\",{\"type\":\"str\",\"value\":\"num\"}],[\"text\",{\"type\":\"str\",\"value\":\"1u\"}],[\"value\",{\"type\":\"Decimal\",\"value\":\"0.000001\"}],[\"scope\",{\"type\":\"NoneType\",\"value\":null}],[\"dialect\",{\"type\":\"str\",\"value\":\"spice\"}]],\"type\":\"Canon\"}]],[[\"w\",\"8u\"],[\"l\",\"1u\"]],\"1\",\"M\",[\"M407\"]],[\"M408\",\"pmos\",[[\"d\",\"vout\"],[\"g\",\"ibias\"],[\"s\",\"vdd\"],[\"b\",\"vdd\"]],{\"fields\":[[\"kind\",{\"type\":\"str\",\"value\":\"id\"}],[\"text\",{\"type\":\"str\",\"value\":\"PDEV\"}],[\"value\",{\"type\":\"NoneType\",\"value\":null}],[\"scope\",{\"type\":\"NoneType\",\"value\":null}],[\"dialect\",{\"type\":\"str\",\"value\":\"spice\"}]],\"type\":\"Canon\"},[[\"w\",{\"fields\":[[\"kind\",{\"type\":\"str\",\"value\":\"num\"}],[\"text\",{\"type\":\"str\",\"value\":\"6u\"}],[\"value\",{\"type\":\"Decimal\",\"value\":\"0.000006\"}],[\"scope\",{\"type\":\"NoneType\",\"value\":null}],[\"dialect\",{\"type\":\"str\",\"value\":\"spice\"}]],\"type\":\"Canon\"}],[\"l\",{\"fields\":[[\"kind\",{\"type\":\"str\",\"value\":\"num\"}],[\"text\",{\"type\":\"str\",\"value\":\"1u\"}],[\"value\",{\"type\":\"Decimal\",\"value\":\"0.000001\"}],[\"scope\",{\"type\":\"NoneType\",\"value\":null}],[\"dialect\",{\"type\":\"str\",\"value\":\"spice\"}]],\"type\":\"Canon\"}]],[[\"w\",\"6u\"],[\"l\",\"1u\"]],\"1\",\"M\",[\"M408\"]]],\"dialect\":\"spice\",\"directives\":{\"items\":[],\"type\":\"list\"},\"globals\":[\"0\"],\"interface\":{\"aliases\":{},\"dialect\":\"spice\",\"ground\":\"0\",\"ground_alias\":null,\"ports\":[{\"direction\":null,\"index\":0,\"name\":\"vinp\",\"role\":\"signal\",\"source\":\"declared\"},{\"direction\":null,\"index\":1,\"name\":\"vinn\",\"role\":\"signal\",\"source\":\"declared\"},{\"direction\":null,\"index\":2,\"name\":\"vout\",\"role\":\"signal\",\"source\":\"declared\"},{\"direction\":null,\"index\":3,\"name\":\"vdd\",\"role\":\"supply\",\"source\":\"declared\"},{\"direction\":null,\"index\":4,\"name\":\"vss\",\"role\":\"ground\",\"source\":\"declared\"},{\"direction\":null,\"index\":5,\"name\":\"ibias\",\"role\":\"signal\",\"source\":\"declared\"}],\"rails\":{\"vdd\":{\"domain\":\"vdd\",\"kind\":\"supply\",\"net\":\"vdd\",\"source\":\"name_list\"},\"vss\":{\"domain\":null,\"kind\":\"ground\",\"net\":\"vss\",\"source\":\"name_list\"}},\"source\":\"declared\",\"supply_alias\":null},\"interface_ports\":[{\"direction\":null,\"index\":0,\"name\":\"vinp\",\"role\":\"signal\",\"source\":\"declared\"},{\"direction\":null,\"index\":1,\"name\":\"vinn\",\"role\":\"signal\",\"source\":\"declared\"},{\"direction\":null,\"index\":2,\"name\":\"vout\",\"role\":\"signal\",\"source\":\"declared\"},{\"direction\":null,\"index\":3,\"name\":\"vdd\",\"role\":\"supply\",\"source\":\"declared\"},{\"direction\":null,\"index\":4,\"name\":\"vss\",\"role\":\"ground\",\"source\":\"declared\"},{\"direction\":null,\"index\":5,\"name\":\"ibias\",\"role\":\"signal\",\"source\":\"declared\"}],\"models\":{\"mapping\":[[{\"type\":\"str\",\"value\":\"NDEV\"},{\"fields\":[[\"name\",{\"type\":\"str\",\"value\":\"NDEV\"}],[\"type\",{\"type\":\"str\",\"value\":\"nmos\"}],[\"level\",{\"type\":\"str\",\"value\":\"1\"}],[\"params_raw\",{\"mapping\":[[{\"type\":\"str\",\"value\":\"level\"},{\"type\":\"str\",\"value\":\"1\"}],[{\"type\":\"str\",\"value\":\"vto\"},{\"type\":\"str\",\"value\":\"0.45\"}],[{\"type\":\"str\",\"value\":\"kp\"},{\"type\":\"str\",\"value\":\"80u\"}]]}],[\"params\",{\"mapping\":[[{\"type\":\"str\",\"value\":\"level\"},{\"fields\":[[\"kind\",{\"type\":\"str\",\"value\":\"num\"}],[\"text\",{\"type\":\"str\",\"value\":\"1\"}],[\"value\",{\"type\":\"Decimal\",\"value\":\"1\"}],[\"scope\",{\"type\":\"NoneType\",\"value\":null}],[\"dialect\",{\"type\":\"str\",\"value\":\"spice\"}]],\"type\":\"Canon\"}],[{\"type\":\"str\",\"value\":\"vto\"},{\"fields\":[[\"kind\",{\"type\":\"str\",\"value\":\"num\"}],[\"text\",{\"type\":\"str\",\"value\":\"0.45\"}],[\"value\",{\"type\":\"Decimal\",\"value\":\"0.45\"}],[\"scope\",{\"type\":\"NoneType\",\"value\":null}],[\"dialect\",{\"type\":\"str\",\"value\":\"spice\"}]],\"type\":\"Canon\"}],[{\"type\":\"str\",\"value\":\"kp\"},{\"fields\":[[\"kind\",{\"type\":\"str\",\"value\":\"num\"}],[\"text\",{\"type\":\"str\",\"value\":\"80u\"}],[\"value\",{\"type\":\"Decimal\",\"value\":\"0.000080\"}],[\"scope\",{\"type\":\"NoneType\",\"value\":null}],[\"dialect\",{\"type\":\"str\",\"value\":\"spice\"}]],\"type\":\"Canon\"}]]}]],\"type\":\"ModelCard\"}],[{\"type\":\"str\",\"value\":\"PDEV\"},{\"fields\":[[\"name\",{\"type\":\"str\",\"value\":\"PDEV\"}],[\"type\",{\"type\":\"str\",\"value\":\"pmos\"}],[\"level\",{\"type\":\"str\",\"value\":\"1\"}],[\"params_raw\",{\"mapping\":[[{\"type\":\"str\",\"value\":\"level\"},{\"type\":\"str\",\"value\":\"1\"}],[{\"type\":\"str\",\"value\":\"vto\"},{\"type\":\"str\",\"value\":\"-0.45\"}],[{\"type\":\"str\",\"value\":\"kp\"},{\"type\":\"str\",\"value\":\"30u\"}]]}],[\"params\",{\"mapping\":[[{\"type\":\"str\",\"value\":\"level\"},{\"fields\":[[\"kind\",{\"type\":\"str\",\"value\":\"num\"}],[\"text\",{\"type\":\"str\",\"value\":\"1\"}],[\"value\",{\"type\":\"Decimal\",\"value\":\"1\"}],[\"scope\",{\"type\":\"NoneType\",\"value\":null}],[\"dialect\",{\"type\":\"str\",\"value\":\"spice\"}]],\"type\":\"Canon\"}],[{\"type\":\"str\",\"value\":\"vto\"},{\"fields\":[[\"kind\",{\"type\":\"str\",\"value\":\"num\"}],[\"text\",{\"type\":\"str\",\"value\":\"-0.45\"}],[\"value\",{\"type\":\"Decimal\",\"value\":\"-0.45\"}],[\"scope\",{\"type\":\"NoneType\",\"value\":null}],[\"dialect\",{\"type\":\"str\",\"value\":\"spice\"}]],\"type\":\"Canon\"}],[{\"type\":\"str\",\"value\":\"kp\"},{\"fields\":[[\"kind\",{\"type\":\"str\",\"value\":\"num\"}],[\"text\",{\"type\":\"str\",\"value\":\"30u\"}],[\"value\",{\"type\":\"Decimal\",\"value\":\"0.000030\"}],[\"scope\",{\"type\":\"NoneType\",\"value\":null}],[\"dialect\",{\"type\":\"str\",\"value\":\"spice\"}]],\"type\":\"Canon\"}]]}]],\"type\":\"ModelCard\"}]]},\"options\":{\"mapping\":[]},\"parameters\":{\"mapping\":[]},\"ports\":[\"vinp\",\"vinn\",\"vout\",\"vdd\",\"vss\",\"ibias\"],\"requires\":{\"items\":[],\"type\":\"set\"},\"sim_context\":{\"mapping\":[]}}"
+    },
+    "semantics": "{\"bias_split\":{\"mapping\":[]},\"by\":{\"mapping\":[[{\"type\":\"str\",\"value\":\"M407\"},{\"fields\":[[\"name\",{\"type\":\"str\",\"value\":\"M407\"}],[\"kind\",{\"type\":\"str\",\"value\":\"nmos\"}],[\"pins\",{\"mapping\":[[{\"type\":\"str\",\"value\":\"d\"},{\"type\":\"str\",\"value\":\"vout\"}],[{\"type\":\"str\",\"value\":\"g\"},{\"type\":\"str\",\"value\":\"n412\"}],[{\"type\":\"str\",\"value\":\"s\"},{\"type\":\"str\",\"value\":\"vss\"}],[{\"type\":\"str\",\"value\":\"b\"},{\"type\":\"str\",\"value\":\"vss\"}]]}],[\"model\",{\"fields\":[[\"kind\",{\"type\":\"str\",\"value\":\"id\"}],[\"text\",{\"type\":\"str\",\"value\":\"NDEV\"}],[\"value\",{\"type\":\"NoneType\",\"value\":null}],[\"scope\",{\"type\":\"NoneType\",\"value\":null}],[\"dialect\",{\"type\":\"str\",\"value\":\"spice\"}]],\"type\":\"Canon\"}],[\"params\",{\"mapping\":[[{\"type\":\"str\",\"value\":\"w\"},{\"fields\":[[\"kind\",{\"type\":\"str\",\"value\":\"num\"}],[\"text\",{\"type\":\"str\",\"value\":\"8u\"}],[\"value\",{\"type\":\"Decimal\",\"value\":\"0.000008\"}],[\"scope\",{\"type\":\"NoneType\",\"value\":null}],[\"dialect\",{\"type\":\"str\",\"value\":\"spice\"}]],\"type\":\"Canon\"}],[{\"type\":\"str\",\"value\":\"l\"},{\"fields\":[[\"kind\",{\"type\":\"str\",\"value\":\"num\"}],[\"text\",{\"type\":\"str\",\"value\":\"1u\"}],[\"value\",{\"type\":\"Decimal\",\"value\":\"0.000001\"}],[\"scope\",{\"type\":\"NoneType\",\"value\":null}],[\"dialect\",{\"type\":\"str\",\"value\":\"spice\"}]],\"type\":\"Canon\"}]]}],[\"path\",{\"items\":[{\"type\":\"str\",\"value\":\"M407\"}],\"type\":\"tuple\"}],[\"letter\",{\"type\":\"str\",\"value\":\"M\"}],[\"spiceprefix\",{\"type\":\"str\",\"value\":\"\"}],[\"pin_names\",{\"type\":\"NoneType\",\"value\":null}],[\"params_raw\",{\"mapping\":[[{\"type\":\"str\",\"value\":\"w\"},{\"type\":\"str\",\"value\":\"8u\"}],[{\"type\":\"str\",\"value\":\"l\"},{\"type\":\"str\",\"value\":\"1u\"}]]}],[\"param_scope\",{\"mapping\":[]}],[\"specialized_params\",{\"items\":[],\"type\":\"set\"}],[\"pin_params\",{\"mapping\":[]}],[\"mult\",{\"type\":\"Decimal\",\"value\":\"1\"}],[\"refs\",{\"mapping\":[]}],[\"expr\",{\"type\":\"NoneType\",\"value\":null}],[\"oriented\",{\"type\":\"bool\",\"value\":false}],[\"kind_source\",{\"type\":\"str\",\"value\":\"model_card\"}],[\"dialect\",{\"type\":\"str\",\"value\":\"spice\"}],[\"src\",{\"type\":\"str\",\"value\":\"/workspace/Netlist2Schematic/tests/round7/fixtures/a108_exposed_dual.cir:12\"}],[\"blackbox\",{\"type\":\"bool\",\"value\":false}],[\"generic\",{\"type\":\"bool\",\"value\":false}]],\"type\":\"Device\"}],[{\"type\":\"str\",\"value\":\"C409\"},{\"fields\":[[\"name\",{\"type\":\"str\",\"value\":\"C409\"}],[\"kind\",{\"type\":\"str\",\"value\":\"cap\"}],[\"pins\",{\"mapping\":[[{\"type\":\"str\",\"value\":\"p\"},{\"type\":\"str\",\"value\":\"n412\"}],[{\"type\":\"str\",\"value\":\"n\"},{\"type\":\"str\",\"value\":\"vout\"}]]}],[\"model\",{\"type\":\"NoneType\",\"value\":null}],[\"params\",{\"mapping\":[[{\"type\":\"str\",\"value\":\"value\"},{\"fields\":[[\"kind\",{\"type\":\"str\",\"value\":\"num\"}],[\"text\",{\"type\":\"str\",\"value\":\"0.8p\"}],[\"value\",{\"type\":\"Decimal\",\"value\":\"8E-13\"}],[\"scope\",{\"type\":\"NoneType\",\"value\":null}],[\"dialect\",{\"type\":\"str\",\"value\":\"spice\"}]],\"type\":\"Canon\"}]]}],[\"path\",{\"items\":[{\"type\":\"str\",\"value\":\"C409\"}],\"type\":\"tuple\"}],[\"letter\",{\"type\":\"str\",\"value\":\"C\"}],[\"spiceprefix\",{\"type\":\"str\",\"value\":\"\"}],[\"pin_names\",{\"type\":\"NoneType\",\"value\":null}],[\"params_raw\",{\"mapping\":[[{\"type\":\"str\",\"value\":\"value\"},{\"type\":\"str\",\"value\":\"0.8p\"}]]}],[\"param_scope\",{\"mapping\":[]}],[\"specialized_params\",{\"items\":[],\"type\":\"set\"}],[\"pin_params\",{\"mapping\":[]}],[\"mult\",{\"type\":\"Decimal\",\"value\":\"1\"}],[\"refs\",{\"mapping\":[]}],[\"expr\",{\"type\":\"NoneType\",\"value\":null}],[\"oriented\",{\"type\":\"bool\",\"value\":false}],[\"kind_source\",{\"type\":\"str\",\"value\":\"keyword\"}],[\"dialect\",{\"type\":\"str\",\"value\":\"spice\"}],[\"src\",{\"type\":\"str\",\"value\":\"/workspace/Netlist2Schematic/tests/round7/fixtures/a108_exposed_dual.cir:14\"}],[\"blackbox\",{\"type\":\"bool\",\"value\":false}],[\"generic\",{\"type\":\"bool\",\"value\":false}]],\"type\":\"Device\"}],[{\"type\":\"str\",\"value\":\"M403\"},{\"fields\":[[\"name\",{\"type\":\"str\",\"value\":\"M403\"}],[\"kind\",{\"type\":\"str\",\"value\":\"pmos\"}],[\"pins\",{\"mapping\":[[{\"type\":\"str\",\"value\":\"d\"},{\"type\":\"str\",\"value\":\"n413\"}],[{\"type\":\"str\",\"value\":\"g\"},{\"type\":\"str\",\"value\":\"ibias\"}],[{\"type\":\"str\",\"value\":\"s\"},{\"type\":\"str\",\"value\":\"vdd\"}],[{\"type\":\"str\",\"value\":\"b\"},{\"type\":\"str\",\"value\":\"vdd\"}]]}],[\"model\",{\"fields\":[[\"kind\",{\"type\":\"str\",\"value\":\"id\"}],[\"text\",{\"type\":\"str\",\"value\":\"PDEV\"}],[\"value\",{\"type\":\"NoneType\",\"value\":null}],[\"scope\",{\"type\":\"NoneType\",\"value\":null}],[\"dialect\",{\"type\":\"str\",\"value\":\"spice\"}]],\"type\":\"Canon\"}],[\"params\",{\"mapping\":[[{\"type\":\"str\",\"value\":\"w\"},{\"fields\":[[\"kind\",{\"type\":\"str\",\"value\":\"num\"}],[\"text\",{\"type\":\"str\",\"value\":\"6u\"}],[\"value\",{\"type\":\"Decimal\",\"value\":\"0.000006\"}],[\"scope\",{\"type\":\"NoneType\",\"value\":null}],[\"dialect\",{\"type\":\"str\",\"value\":\"spice\"}]],\"type\":\"Canon\"}],[{\"type\":\"str\",\"value\":\"l\"},{\"fields\":[[\"kind\",{\"type\":\"str\",\"value\":\"num\"}],[\"text\",{\"type\":\"str\",\"value\":\"1u\"}],[\"value\",{\"type\":\"Decimal\",\"value\":\"0.000001\"}],[\"scope\",{\"type\":\"NoneType\",\"value\":null}],[\"dialect\",{\"type\":\"str\",\"value\":\"spice\"}]],\"type\":\"Canon\"}]]}],[\"path\",{\"items\":[{\"type\":\"str\",\"value\":\"M403\"}],\"type\":\"tuple\"}],[\"letter\",{\"type\":\"str\",\"value\":\"M\"}],[\"spiceprefix\",{\"type\":\"str\",\"value\":\"\"}],[\"pin_names\",{\"type\":\"NoneType\",\"value\":null}],[\"params_raw\",{\"mapping\":[[{\"type\":\"str\",\"value\":\"w\"},{\"type\":\"str\",\"value\":\"6u\"}],[{\"type\":\"str\",\"value\":\"l\"},{\"type\":\"str\",\"value\":\"1u\"}]]}],[\"param_scope\",{\"mapping\":[]}],[\"specialized_params\",{\"items\":[],\"type\":\"set\"}],[\"pin_params\",{\"mapping\":[]}],[\"mult\",{\"type\":\"Decimal\",\"value\":\"1\"}],[\"refs\",{\"mapping\":[]}],[\"expr\",{\"type\":\"NoneType\",\"value\":null}],[\"oriented\",{\"type\":\"bool\",\"value\":false}],[\"kind_source\",{\"type\":\"str\",\"value\":\"model_card\"}],[\"dialect\",{\"type\":\"str\",\"value\":\"spice\"}],[\"src\",{\"type\":\"str\",\"value\":\"/workspace/Netlist2Schematic/tests/round7/fixtures/a108_exposed_dual.cir:8\"}],[\"blackbox\",{\"type\":\"bool\",\"value\":false}],[\"generic\",{\"type\":\"bool\",\"value\":false}]],\"type\":\"Device\"}],[{\"type\":\"str\",\"value\":\"M401\"},{\"fields\":[[\"name\",{\"type\":\"str\",\"value\":\"M401\"}],[\"kind\",{\"type\":\"str\",\"value\":\"pmos\"}],[\"pins\",{\"mapping\":[[{\"type\":\"str\",\"value\":\"d\"},{\"type\":\"str\",\"value\":\"n411\"}],[{\"type\":\"str\",\"value\":\"g\"},{\"type\":\"str\",\"value\":\"vinp\"}],[{\"type\":\"str\",\"value\":\"s\"},{\"type\":\"str\",\"value\":\"n413\"}],[{\"type\":\"str\",\"value\":\"b\"},{\"type\":\"str\",\"value\":\"vdd\"}]]}],[\"model\",{\"fields\":[[\"kind\",{\"type\":\"str\",\"value\":\"id\"}],[\"text\",{\"type\":\"str\",\"value\":\"PDEV\"}],[\"value\",{\"type\":\"NoneType\",\"value\":null}],[\"scope\",{\"type\":\"NoneType\",\"value\":null}],[\"dialect\",{\"type\":\"str\",\"value\":\"spice\"}]],\"type\":\"Canon\"}],[\"params\",{\"mapping\":[[{\"type\":\"str\",\"value\":\"w\"},{\"fields\":[[\"kind\",{\"type\":\"str\",\"value\":\"num\"}],[\"text\",{\"type\":\"str\",\"value\":\"4u\"}],[\"value\",{\"type\":\"Decimal\",\"value\":\"0.000004\"}],[\"scope\",{\"type\":\"NoneType\",\"value\":null}],[\"dialect\",{\"type\":\"str\",\"value\":\"spice\"}]],\"type\":\"Canon\"}],[{\"type\":\"str\",\"value\":\"l\"},{\"fields\":[[\"kind\",{\"type\":\"str\",\"value\":\"num\"}],[\"text\",{\"type\":\"str\",\"value\":\"1u\"}],[\"value\",{\"type\":\"Decimal\",\"value\":\"0.000001\"}],[\"scope\",{\"type\":\"NoneType\",\"value\":null}],[\"dialect\",{\"type\":\"str\",\"value\":\"spice\"}]],\"type\":\"Canon\"}]]}],[\"path\",{\"items\":[{\"type\":\"str\",\"value\":\"M401\"}],\"type\":\"tuple\"}],[\"letter\",{\"type\":\"str\",\"value\":\"M\"}],[\"spiceprefix\",{\"type\":\"str\",\"value\":\"\"}],[\"pin_names\",{\"type\":\"NoneType\",\"value\":null}],[\"params_raw\",{\"mapping\":[[{\"type\":\"str\",\"value\":\"w\"},{\"type\":\"str\",\"value\":\"4u\"}],[{\"type\":\"str\",\"value\":\"l\"},{\"type\":\"str\",\"value\":\"1u\"}]]}],[\"param_scope\",{\"mapping\":[]}],[\"specialized_params\",{\"items\":[],\"type\":\"set\"}],[\"pin_params\",{\"mapping\":[]}],[\"mult\",{\"type\":\"Decimal\",\"value\":\"1\"}],[\"refs\",{\"mapping\":[]}],[\"expr\",{\"type\":\"NoneType\",\"value\":null}],[\"oriented\",{\"type\":\"bool\",\"value\":false}],[\"kind_source\",{\"type\":\"str\",\"value\":\"model_card\"}],[\"dialect\",{\"type\":\"str\",\"value\":\"spice\"}],[\"src\",{\"type\":\"str\",\"value\":\"/workspace/Netlist2Schematic/tests/round7/fixtures/a108_exposed_dual.cir:6\"}],[\"blackbox\",{\"type\":\"bool\",\"value\":false}],[\"generic\",{\"type\":\"bool\",\"value\":false}]],\"type\":\"Device\"}],[{\"type\":\"str\",\"value\":\"M406\"},{\"fields\":[[\"name\",{\"type\":\"str\",\"value\":\"M406\"}],[\"kind\",{\"type\":\"str\",\"value\":\"pmos\"}],[\"pins\",{\"mapping\":[[{\"type\":\"str\",\"value\":\"d\"},{\"type\":\"str\",\"value\":\"ibias\"}],[{\"type\":\"str\",\"value\":\"g\"},{\"type\":\"str\",\"value\":\"ibias\"}],[{\"type\":\"str\",\"value\":\"s\"},{\"type\":\"str\",\"value\":\"vdd\"}],[{\"type\":\"str\",\"value\":\"b\"},{\"type\":\"str\",\"value\":\"vdd\"}]]}],[\"model\",{\"fields\":[[\"kind\",{\"type\":\"str\",\"value\":\"id\"}],[\"text\",{\"type\":\"str\",\"value\":\"PDEV\"}],[\"value\",{\"type\":\"NoneType\",\"value\":null}],[\"scope\",{\"type\":\"NoneType\",\"value\":null}],[\"dialect\",{\"type\":\"str\",\"value\":\"spice\"}]],\"type\":\"Canon\"}],[\"params\",{\"mapping\":[[{\"type\":\"str\",\"value\":\"w\"},{\"fields\":[[\"kind\",{\"type\":\"str\",\"value\":\"num\"}],[\"text\",{\"type\":\"str\",\"value\":\"3u\"}],[\"value\",{\"type\":\"Decimal\",\"value\":\"0.000003\"}],[\"scope\",{\"type\":\"NoneType\",\"value\":null}],[\"dialect\",{\"type\":\"str\",\"value\":\"spice\"}]],\"type\":\"Canon\"}],[{\"type\":\"str\",\"value\":\"l\"},{\"fields\":[[\"kind\",{\"type\":\"str\",\"value\":\"num\"}],[\"text\",{\"type\":\"str\",\"value\":\"1u\"}],[\"value\",{\"type\":\"Decimal\",\"value\":\"0.000001\"}],[\"scope\",{\"type\":\"NoneType\",\"value\":null}],[\"dialect\",{\"type\":\"str\",\"value\":\"spice\"}]],\"type\":\"Canon\"}]]}],[\"path\",{\"items\":[{\"type\":\"str\",\"value\":\"M406\"}],\"type\":\"tuple\"}],[\"letter\",{\"type\":\"str\",\"value\":\"M\"}],[\"spiceprefix\",{\"type\":\"str\",\"value\":\"\"}],[\"pin_names\",{\"type\":\"NoneType\",\"value\":null}],[\"params_raw\",{\"mapping\":[[{\"type\":\"str\",\"value\":\"w\"},{\"type\":\"str\",\"value\":\"3u\"}],[{\"type\":\"str\",\"value\":\"l\"},{\"type\":\"str\",\"value\":\"1u\"}]]}],[\"param_scope\",{\"mapping\":[]}],[\"specialized_params\",{\"items\":[],\"type\":\"set\"}],[\"pin_params\",{\"mapping\":[]}],[\"mult\",{\"type\":\"Decimal\",\"value\":\"1\"}],[\"refs\",{\"mapping\":[]}],[\"expr\",{\"type\":\"NoneType\",\"value\":null}],[\"oriented\",{\"type\":\"bool\",\"value\":false}],[\"kind_source\",{\"type\":\"str\",\"value\":\"model_card\"}],[\"dialect\",{\"type\":\"str\",\"value\":\"spice\"}],[\"src\",{\"type\":\"str\",\"value\":\"/workspace/Netlist2Schematic/tests/round7/fixtures/a108_exposed_dual.cir:11\"}],[\"blackbox\",{\"type\":\"bool\",\"value\":false}],[\"generic\",{\"type\":\"bool\",\"value\":false}]],\"type\":\"Device\"}],[{\"type\":\"str\",\"value\":\"M405\"},{\"fields\":[[\"name\",{\"type\":\"str\",\"value\":\"M405\"}],[\"kind\",{\"type\":\"str\",\"value\":\"nmos\"}],[\"pins\",{\"mapping\":[[{\"type\":\"str\",\"value\":\"d\"},{\"type\":\"str\",\"value\":\"n412\"}],[{\"type\":\"str\",\"value\":\"g\"},{\"type\":\"str\",\"value\":\"n411\"}],[{\"type\":\"str\",\"value\":\"s\"},{\"type\":\"str\",\"value\":\"vss\"}],[{\"type\":\"str\",\"value\":\"b\"},{\"type\":\"str\",\"value\":\"vss\"}]]}],[\"model\",{\"fields\":[[\"kind\",{\"type\":\"str\",\"value\":\"id\"}],[\"text\",{\"type\":\"str\",\"value\":\"NDEV\"}],[\"value\",{\"type\":\"NoneType\",\"value\":null}],[\"scope\",{\"type\":\"NoneType\",\"value\":null}],[\"dialect\",{\"type\":\"str\",\"value\":\"spice\"}]],\"type\":\"Canon\"}],[\"params\",{\"mapping\":[[{\"type\":\"str\",\"value\":\"w\"},{\"fields\":[[\"kind\",{\"type\":\"str\",\"value\":\"num\"}],[\"text\",{\"type\":\"str\",\"value\":\"2u\"}],[\"value\",{\"type\":\"Decimal\",\"value\":\"0.000002\"}],[\"scope\",{\"type\":\"NoneType\",\"value\":null}],[\"dialect\",{\"type\":\"str\",\"value\":\"spice\"}]],\"type\":\"Canon\"}],[{\"type\":\"str\",\"value\":\"l\"},{\"fields\":[[\"kind\",{\"type\":\"str\",\"value\":\"num\"}],[\"text\",{\"type\":\"str\",\"value\":\"1u\"}],[\"value\",{\"type\":\"Decimal\",\"value\":\"0.000001\"}],[\"scope\",{\"type\":\"NoneType\",\"value\":null}],[\"dialect\",{\"type\":\"str\",\"value\":\"spice\"}]],\"type\":\"Canon\"}]]}],[\"path\",{\"items\":[{\"type\":\"str\",\"value\":\"M405\"}],\"type\":\"tuple\"}],[\"letter\",{\"type\":\"str\",\"value\":\"M\"}],[\"spiceprefix\",{\"type\":\"str\",\"value\":\"\"}],[\"pin_names\",{\"type\":\"NoneType\",\"value\":null}],[\"params_raw\",{\"mapping\":[[{\"type\":\"str\",\"value\":\"w\"},{\"type\":\"str\",\"value\":\"2u\"}],[{\"type\":\"str\",\"value\":\"l\"},{\"type\":\"str\",\"value\":\"1u\"}]]}],[\"param_scope\",{\"mapping\":[]}],[\"specialized_params\",{\"items\":[],\"type\":\"set\"}],[\"pin_params\",{\"mapping\":[]}],[\"mult\",{\"type\":\"Decimal\",\"value\":\"1\"}],[\"refs\",{\"mapping\":[]}],[\"expr\",{\"type\":\"NoneType\",\"value\":null}],[\"oriented\",{\"type\":\"bool\",\"value\":false}],[\"kind_source\",{\"type\":\"str\",\"value\":\"model_card\"}],[\"dialect\",{\"type\":\"str\",\"value\":\"spice\"}],[\"src\",{\"type\":\"str\",\"value\":\"/workspace/Netlist2Schematic/tests/round7/fixtures/a108_exposed_dual.cir:10\"}],[\"blackbox\",{\"type\":\"bool\",\"value\":false}],[\"generic\",{\"type\":\"bool\",\"value\":false}]],\"type\":\"Device\"}],[{\"type\":\"str\",\"value\":\"M408\"},{\"fields\":[[\"name\",{\"type\":\"str\",\"value\":\"M408\"}],[\"kind\",{\"type\":\"str\",\"value\":\"pmos\"}],[\"pins\",{\"mapping\":[[{\"type\":\"str\",\"value\":\"d\"},{\"type\":\"str\",\"value\":\"vout\"}],[{\"type\":\"str\",\"value\":\"g\"},{\"type\":\"str\",\"value\":\"ibias\"}],[{\"type\":\"str\",\"value\":\"s\"},{\"type\":\"str\",\"value\":\"vdd\"}],[{\"type\":\"str\",\"value\":\"b\"},{\"type\":\"str\",\"value\":\"vdd\"}]]}],[\"model\",{\"fields\":[[\"kind\",{\"type\":\"str\",\"value\":\"id\"}],[\"text\",{\"type\":\"str\",\"value\":\"PDEV\"}],[\"value\",{\"type\":\"NoneType\",\"value\":null}],[\"scope\",{\"type\":\"NoneType\",\"value\":null}],[\"dialect\",{\"type\":\"str\",\"value\":\"spice\"}]],\"type\":\"Canon\"}],[\"params\",{\"mapping\":[[{\"type\":\"str\",\"value\":\"w\"},{\"fields\":[[\"kind\",{\"type\":\"str\",\"value\":\"num\"}],[\"text\",{\"type\":\"str\",\"value\":\"6u\"}],[\"value\",{\"type\":\"Decimal\",\"value\":\"0.000006\"}],[\"scope\",{\"type\":\"NoneType\",\"value\":null}],[\"dialect\",{\"type\":\"str\",\"value\":\"spice\"}]],\"type\":\"Canon\"}],[{\"type\":\"str\",\"value\":\"l\"},{\"fields\":[[\"kind\",{\"type\":\"str\",\"value\":\"num\"}],[\"text\",{\"type\":\"str\",\"value\":\"1u\"}],[\"value\",{\"type\":\"Decimal\",\"value\":\"0.000001\"}],[\"scope\",{\"type\":\"NoneType\",\"value\":null}],[\"dialect\",{\"type\":\"str\",\"value\":\"spice\"}]],\"type\":\"Canon\"}]]}],[\"path\",{\"items\":[{\"type\":\"str\",\"value\":\"M408\"}],\"type\":\"tuple\"}],[\"letter\",{\"type\":\"str\",\"value\":\"M\"}],[\"spiceprefix\",{\"type\":\"str\",\"value\":\"\"}],[\"pin_names\",{\"type\":\"NoneType\",\"value\":null}],[\"params_raw\",{\"mapping\":[[{\"type\":\"str\",\"value\":\"w\"},{\"type\":\"str\",\"value\":\"6u\"}],[{\"type\":\"str\",\"value\":\"l\"},{\"type\":\"str\",\"value\":\"1u\"}]]}],[\"param_scope\",{\"mapping\":[]}],[\"specialized_params\",{\"items\":[],\"type\":\"set\"}],[\"pin_params\",{\"mapping\":[]}],[\"mult\",{\"type\":\"Decimal\",\"value\":\"1\"}],[\"refs\",{\"mapping\":[]}],[\"expr\",{\"type\":\"NoneType\",\"value\":null}],[\"oriented\",{\"type\":\"bool\",\"value\":false}],[\"kind_source\",{\"type\":\"str\",\"value\":\"model_card\"}],[\"dialect\",{\"type\":\"str\",\"value\":\"spice\"}],[\"src\",{\"type\":\"str\",\"value\":\"/workspace/Netlist2Schematic/tests/round7/fixtures/a108_exposed_dual.cir:13\"}],[\"blackbox\",{\"type\":\"bool\",\"value\":false}],[\"generic\",{\"type\":\"bool\",\"value\":false}]],\"type\":\"Device\"}],[{\"type\":\"str\",\"value\":\"M402\"},{\"fields\":[[\"name\",{\"type\":\"str\",\"value\":\"M402\"}],[\"kind\",{\"type\":\"str\",\"value\":\"pmos\"}],[\"pins\",{\"mapping\":[[{\"type\":\"str\",\"value\":\"d\"},{\"type\":\"str\",\"value\":\"n412\"}],[{\"type\":\"str\",\"value\":\"g\"},{\"type\":\"str\",\"value\":\"vinn\"}],[{\"type\":\"str\",\"value\":\"s\"},{\"type\":\"str\",\"value\":\"n413\"}],[{\"type\":\"str\",\"value\":\"b\"},{\"type\":\"str\",\"value\":\"vdd\"}]]}],[\"model\",{\"fields\":[[\"kind\",{\"type\":\"str\",\"value\":\"id\"}],[\"text\",{\"type\":\"str\",\"value\":\"PDEV\"}],[\"value\",{\"type\":\"NoneType\",\"value\":null}],[\"scope\",{\"type\":\"NoneType\",\"value\":null}],[\"dialect\",{\"type\":\"str\",\"value\":\"spice\"}]],\"type\":\"Canon\"}],[\"params\",{\"mapping\":[[{\"type\":\"str\",\"value\":\"w\"},{\"fields\":[[\"kind\",{\"type\":\"str\",\"value\":\"num\"}],[\"text\",{\"type\":\"str\",\"value\":\"4u\"}],[\"value\",{\"type\":\"Decimal\",\"value\":\"0.000004\"}],[\"scope\",{\"type\":\"NoneType\",\"value\":null}],[\"dialect\",{\"type\":\"str\",\"value\":\"spice\"}]],\"type\":\"Canon\"}],[{\"type\":\"str\",\"value\":\"l\"},{\"fields\":[[\"kind\",{\"type\":\"str\",\"value\":\"num\"}],[\"text\",{\"type\":\"str\",\"value\":\"1u\"}],[\"value\",{\"type\":\"Decimal\",\"value\":\"0.000001\"}],[\"scope\",{\"type\":\"NoneType\",\"value\":null}],[\"dialect\",{\"type\":\"str\",\"value\":\"spice\"}]],\"type\":\"Canon\"}]]}],[\"path\",{\"items\":[{\"type\":\"str\",\"value\":\"M402\"}],\"type\":\"tuple\"}],[\"letter\",{\"type\":\"str\",\"value\":\"M\"}],[\"spiceprefix\",{\"type\":\"str\",\"value\":\"\"}],[\"pin_names\",{\"type\":\"NoneType\",\"value\":null}],[\"params_raw\",{\"mapping\":[[{\"type\":\"str\",\"value\":\"w\"},{\"type\":\"str\",\"value\":\"4u\"}],[{\"type\":\"str\",\"value\":\"l\"},{\"type\":\"str\",\"value\":\"1u\"}]]}],[\"param_scope\",{\"mapping\":[]}],[\"specialized_params\",{\"items\":[],\"type\":\"set\"}],[\"pin_params\",{\"mapping\":[]}],[\"mult\",{\"type\":\"Decimal\",\"value\":\"1\"}],[\"refs\",{\"mapping\":[]}],[\"expr\",{\"type\":\"NoneType\",\"value\":null}],[\"oriented\",{\"type\":\"bool\",\"value\":false}],[\"kind_source\",{\"type\":\"str\",\"value\":\"model_card\"}],[\"dialect\",{\"type\":\"str\",\"value\":\"spice\"}],[\"src\",{\"type\":\"str\",\"value\":\"/workspace/Netlist2Schematic/tests/round7/fixtures/a108_exposed_dual.cir:7\"}],[\"blackbox\",{\"type\":\"bool\",\"value\":false}],[\"generic\",{\"type\":\"bool\",\"value\":false}]],\"type\":\"Device\"}],[{\"type\":\"str\",\"value\":\"M404\"},{\"fields\":[[\"name\",{\"type\":\"str\",\"value\":\"M404\"}],[\"kind\",{\"type\":\"str\",\"value\":\"nmos\"}],[\"pins\",{\"mapping\":[[{\"type\":\"str\",\"value\":\"d\"},{\"type\":\"str\",\"value\":\"n411\"}],[{\"type\":\"str\",\"value\":\"g\"},{\"type\":\"str\",\"value\":\"n411\"}],[{\"type\":\"str\",\"value\":\"s\"},{\"type\":\"str\",\"value\":\"vss\"}],[{\"type\":\"str\",\"value\":\"b\"},{\"type\":\"str\",\"value\":\"vss\"}]]}],[\"model\",{\"fields\":[[\"kind\",{\"type\":\"str\",\"value\":\"id\"}],[\"text\",{\"type\":\"str\",\"value\":\"NDEV\"}],[\"value\",{\"type\":\"NoneType\",\"value\":null}],[\"scope\",{\"type\":\"NoneType\",\"value\":null}],[\"dialect\",{\"type\":\"str\",\"value\":\"spice\"}]],\"type\":\"Canon\"}],[\"params\",{\"mapping\":[[{\"type\":\"str\",\"value\":\"w\"},{\"fields\":[[\"kind\",{\"type\":\"str\",\"value\":\"num\"}],[\"text\",{\"type\":\"str\",\"value\":\"2u\"}],[\"value\",{\"type\":\"Decimal\",\"value\":\"0.000002\"}],[\"scope\",{\"type\":\"NoneType\",\"value\":null}],[\"dialect\",{\"type\":\"str\",\"value\":\"spice\"}]],\"type\":\"Canon\"}],[{\"type\":\"str\",\"value\":\"l\"},{\"fields\":[[\"kind\",{\"type\":\"str\",\"value\":\"num\"}],[\"text\",{\"type\":\"str\",\"value\":\"1u\"}],[\"value\",{\"type\":\"Decimal\",\"value\":\"0.000001\"}],[\"scope\",{\"type\":\"NoneType\",\"value\":null}],[\"dialect\",{\"type\":\"str\",\"value\":\"spice\"}]],\"type\":\"Canon\"}]]}],[\"path\",{\"items\":[{\"type\":\"str\",\"value\":\"M404\"}],\"type\":\"tuple\"}],[\"letter\",{\"type\":\"str\",\"value\":\"M\"}],[\"spiceprefix\",{\"type\":\"str\",\"value\":\"\"}],[\"pin_names\",{\"type\":\"NoneType\",\"value\":null}],[\"params_raw\",{\"mapping\":[[{\"type\":\"str\",\"value\":\"w\"},{\"type\":\"str\",\"value\":\"2u\"}],[{\"type\":\"str\",\"value\":\"l\"},{\"type\":\"str\",\"value\":\"1u\"}]]}],[\"param_scope\",{\"mapping\":[]}],[\"specialized_params\",{\"items\":[],\"type\":\"set\"}],[\"pin_params\",{\"mapping\":[]}],[\"mult\",{\"type\":\"Decimal\",\"value\":\"1\"}],[\"refs\",{\"mapping\":[]}],[\"expr\",{\"type\":\"NoneType\",\"value\":null}],[\"oriented\",{\"type\":\"bool\",\"value\":false}],[\"kind_source\",{\"type\":\"str\",\"value\":\"model_card\"}],[\"dialect\",{\"type\":\"str\",\"value\":\"spice\"}],[\"src\",{\"type\":\"str\",\"value\":\"/workspace/Netlist2Schematic/tests/round7/fixtures/a108_exposed_dual.cir:9\"}],[\"blackbox\",{\"type\":\"bool\",\"value\":false}],[\"generic\",{\"type\":\"bool\",\"value\":false}]],\"type\":\"Device\"}]]},\"ground\":[\"vss\"],\"infos\":{\"mapping\":[[{\"type\":\"str\",\"value\":\"M407\"},{\"fields\":[[\"name\",{\"type\":\"str\",\"value\":\"M407\"}],[\"kind\",{\"type\":\"str\",\"value\":\"nmos\"}],[\"upper\",{\"type\":\"str\",\"value\":\"vout\"}],[\"lower\",{\"type\":\"str\",\"value\":\"vss\"}],[\"vertical\",{\"type\":\"bool\",\"value\":true}],[\"flippable\",{\"type\":\"bool\",\"value\":true}]],\"type\":\"DevInfo\"}],[{\"type\":\"str\",\"value\":\"M403\"},{\"fields\":[[\"name\",{\"type\":\"str\",\"value\":\"M403\"}],[\"kind\",{\"type\":\"str\",\"value\":\"pmos\"}],[\"upper\",{\"type\":\"str\",\"value\":\"vdd\"}],[\"lower\",{\"type\":\"str\",\"value\":\"n413\"}],[\"vertical\",{\"type\":\"bool\",\"value\":true}],[\"flippable\",{\"type\":\"bool\",\"value\":true}]],\"type\":\"DevInfo\"}],[{\"type\":\"str\",\"value\":\"M401\"},{\"fields\":[[\"name\",{\"type\":\"str\",\"value\":\"M401\"}],[\"kind\",{\"type\":\"str\",\"value\":\"pmos\"}],[\"upper\",{\"type\":\"str\",\"value\":\"n413\"}],[\"lower\",{\"type\":\"str\",\"value\":\"n411\"}],[\"vertical\",{\"type\":\"bool\",\"value\":true}],[\"flippable\",{\"type\":\"bool\",\"value\":true}]],\"type\":\"DevInfo\"}],[{\"type\":\"str\",\"value\":\"M406\"},{\"fields\":[[\"name\",{\"type\":\"str\",\"value\":\"M406\"}],[\"kind\",{\"type\":\"str\",\"value\":\"pmos\"}],[\"upper\",{\"type\":\"str\",\"value\":\"vdd\"}],[\"lower\",{\"type\":\"str\",\"value\":\"ibias\"}],[\"vertical\",{\"type\":\"bool\",\"value\":true}],[\"flippable\",{\"type\":\"bool\",\"value\":true}]],\"type\":\"DevInfo\"}],[{\"type\":\"str\",\"value\":\"M405\"},{\"fields\":[[\"name\",{\"type\":\"str\",\"value\":\"M405\"}],[\"kind\",{\"type\":\"str\",\"value\":\"nmos\"}],[\"upper\",{\"type\":\"str\",\"value\":\"n412\"}],[\"lower\",{\"type\":\"str\",\"value\":\"vss\"}],[\"vertical\",{\"type\":\"bool\",\"value\":true}],[\"flippable\",{\"type\":\"bool\",\"value\":true}]],\"type\":\"DevInfo\"}],[{\"type\":\"str\",\"value\":\"M408\"},{\"fields\":[[\"name\",{\"type\":\"str\",\"value\":\"M408\"}],[\"kind\",{\"type\":\"str\",\"value\":\"pmos\"}],[\"upper\",{\"type\":\"str\",\"value\":\"vdd\"}],[\"lower\",{\"type\":\"str\",\"value\":\"vout\"}],[\"vertical\",{\"type\":\"bool\",\"value\":true}],[\"flippable\",{\"type\":\"bool\",\"value\":true}]],\"type\":\"DevInfo\"}],[{\"type\":\"str\",\"value\":\"M402\"},{\"fields\":[[\"name\",{\"type\":\"str\",\"value\":\"M402\"}],[\"kind\",{\"type\":\"str\",\"value\":\"pmos\"}],[\"upper\",{\"type\":\"str\",\"value\":\"n413\"}],[\"lower\",{\"type\":\"str\",\"value\":\"n412\"}],[\"vertical\",{\"type\":\"bool\",\"value\":true}],[\"flippable\",{\"type\":\"bool\",\"value\":true}]],\"type\":\"DevInfo\"}],[{\"type\":\"str\",\"value\":\"M404\"},{\"fields\":[[\"name\",{\"type\":\"str\",\"value\":\"M404\"}],[\"kind\",{\"type\":\"str\",\"value\":\"nmos\"}],[\"upper\",{\"type\":\"str\",\"value\":\"n411\"}],[\"lower\",{\"type\":\"str\",\"value\":\"vss\"}],[\"vertical\",{\"type\":\"bool\",\"value\":true}],[\"flippable\",{\"type\":\"bool\",\"value\":true}]],\"type\":\"DevInfo\"}],[{\"type\":\"str\",\"value\":\"C409\"},{\"fields\":[[\"name\",{\"type\":\"str\",\"value\":\"C409\"}],[\"kind\",{\"type\":\"str\",\"value\":\"cap\"}],[\"upper\",{\"type\":\"str\",\"value\":\"vout\"}],[\"lower\",{\"type\":\"str\",\"value\":\"n412\"}],[\"vertical\",{\"type\":\"bool\",\"value\":true}],[\"flippable\",{\"type\":\"bool\",\"value\":false}]],\"type\":\"DevInfo\"}]]},\"kind_of\":{\"mapping\":[[{\"type\":\"str\",\"value\":\"M407\"},{\"type\":\"str\",\"value\":\"nmos\"}],[{\"type\":\"str\",\"value\":\"C409\"},{\"type\":\"str\",\"value\":\"cap\"}],[{\"type\":\"str\",\"value\":\"M403\"},{\"type\":\"str\",\"value\":\"pmos\"}],[{\"type\":\"str\",\"value\":\"M401\"},{\"type\":\"str\",\"value\":\"pmos\"}],[{\"type\":\"str\",\"value\":\"M406\"},{\"type\":\"str\",\"value\":\"pmos\"}],[{\"type\":\"str\",\"value\":\"M405\"},{\"type\":\"str\",\"value\":\"nmos\"}],[{\"type\":\"str\",\"value\":\"M408\"},{\"type\":\"str\",\"value\":\"pmos\"}],[{\"type\":\"str\",\"value\":\"M402\"},{\"type\":\"str\",\"value\":\"pmos\"}],[{\"type\":\"str\",\"value\":\"M404\"},{\"type\":\"str\",\"value\":\"nmos\"}]]},\"pairs\":{\"fields\":[[\"hard\",{\"items\":[{\"items\":[{\"type\":\"str\",\"value\":\"M401\"},{\"type\":\"str\",\"value\":\"M402\"}],\"type\":\"tuple\"},{\"items\":[{\"type\":\"str\",\"value\":\"M404\"},{\"type\":\"str\",\"value\":\"M405\"}],\"type\":\"tuple\"}],\"type\":\"frozenset\"}],[\"soft\",{\"items\":[],\"type\":\"frozenset\"}],[\"edits\",{\"items\":[],\"type\":\"tuple\"}]],\"type\":\"PairSet\"},\"rank\":{\"mapping\":[[{\"type\":\"str\",\"value\":\"M407\"},{\"type\":\"int\",\"value\":0}],[{\"type\":\"str\",\"value\":\"C409\"},{\"type\":\"int\",\"value\":1}],[{\"type\":\"str\",\"value\":\"M403\"},{\"type\":\"int\",\"value\":2}],[{\"type\":\"str\",\"value\":\"M401\"},{\"type\":\"int\",\"value\":3}],[{\"type\":\"str\",\"value\":\"M406\"},{\"type\":\"int\",\"value\":4}],[{\"type\":\"str\",\"value\":\"M405\"},{\"type\":\"int\",\"value\":5}],[{\"type\":\"str\",\"value\":\"M408\"},{\"type\":\"int\",\"value\":6}],[{\"type\":\"str\",\"value\":\"M402\"},{\"type\":\"int\",\"value\":7}],[{\"type\":\"str\",\"value\":\"M404\"},{\"type\":\"int\",\"value\":8}]]},\"relations\":{\"items\":[{\"type\":\"str\",\"value\":\"C409\"}],\"type\":\"tuple\"},\"stage_of\":{\"mapping\":[[{\"type\":\"str\",\"value\":\"M406\"},{\"type\":\"str\",\"value\":\"S1\"}],[{\"type\":\"str\",\"value\":\"M403\"},{\"type\":\"str\",\"value\":\"S2\"}],[{\"type\":\"str\",\"value\":\"M401\"},{\"type\":\"str\",\"value\":\"S2\"}],[{\"type\":\"str\",\"value\":\"M405\"},{\"type\":\"str\",\"value\":\"S2\"}],[{\"type\":\"str\",\"value\":\"M402\"},{\"type\":\"str\",\"value\":\"S2\"}],[{\"type\":\"str\",\"value\":\"M404\"},{\"type\":\"str\",\"value\":\"S2\"}],[{\"type\":\"str\",\"value\":\"M407\"},{\"type\":\"str\",\"value\":\"S3\"}],[{\"type\":\"str\",\"value\":\"M408\"},{\"type\":\"str\",\"value\":\"S3\"}]]},\"stages\":[\"S1\",\"S2\",\"S3\"],\"supply\":[\"vdd\"],\"units\":{\"mapping\":[[{\"type\":\"str\",\"value\":\"S1\"},{\"fields\":[[\"id\",{\"type\":\"str\",\"value\":\"S1\"}],[\"devices\",{\"items\":[{\"type\":\"str\",\"value\":\"M406\"}],\"type\":\"tuple\"}],[\"role\",{\"type\":\"str\",\"value\":\"bias\"}],[\"sig\",{\"items\":[{\"type\":\"str\",\"value\":\"0850f5f63a85b625\"}],\"type\":\"tuple\"}],[\"n_core\",{\"type\":\"int\",\"value\":1}]],\"type\":\"Unit\"}],[{\"type\":\"str\",\"value\":\"S2\"},{\"fields\":[[\"id\",{\"type\":\"str\",\"value\":\"S2\"}],[\"devices\",{\"items\":[{\"type\":\"str\",\"value\":\"M403\"},{\"type\":\"str\",\"value\":\"M401\"},{\"type\":\"str\",\"value\":\"M405\"},{\"type\":\"str\",\"value\":\"M402\"},{\"type\":\"str\",\"value\":\"M404\"}],\"type\":\"tuple\"}],[\"role\",{\"type\":\"str\",\"value\":\"input\"}],[\"sig\",{\"items\":[{\"type\":\"str\",\"value\":\"2e0865d326bd518d\"},{\"type\":\"str\",\"value\":\"93a2e69a2e94c506\"},{\"type\":\"str\",\"value\":\"9598f85b038e8aef\"},{\"type\":\"str\",\"value\":\"d36343abf1a0b1b6\"},{\"type\":\"str\",\"value\":\"db1707b563504746\"}],\"type\":\"tuple\"}],[\"n_core\",{\"type\":\"int\",\"value\":5}]],\"type\":\"Unit\"}],[{\"type\":\"str\",\"value\":\"S3\"},{\"fields\":[[\"id\",{\"type\":\"str\",\"value\":\"S3\"}],[\"devices\",{\"items\":[{\"type\":\"str\",\"value\":\"M407\"},{\"type\":\"str\",\"value\":\"M408\"}],\"type\":\"tuple\"}],[\"role\",{\"type\":\"str\",\"value\":\"output\"}],[\"sig\",{\"items\":[{\"type\":\"str\",\"value\":\"648ce0a9cf1ea39b\"},{\"type\":\"str\",\"value\":\"96dfc6f7bf574451\"}],\"type\":\"tuple\"}],[\"n_core\",{\"type\":\"int\",\"value\":2}]],\"type\":\"Unit\"}],[{\"type\":\"str\",\"value\":\"L0\"},{\"fields\":[[\"id\",{\"type\":\"str\",\"value\":\"L0\"}],[\"devices\",{\"items\":[{\"type\":\"str\",\"value\":\"M401\"},{\"type\":\"str\",\"value\":\"M402\"}],\"type\":\"tuple\"}],[\"role\",{\"type\":\"str\",\"value\":\"other\"}],[\"sig\",{\"items\":[{\"type\":\"str\",\"value\":\"0\"},{\"type\":\"str\",\"value\":\"lvl\"},{\"type\":\"str\",\"value\":\"pmos\"},{\"type\":\"str\",\"value\":\"pmos\"}],\"type\":\"tuple\"}],[\"n_core\",{\"type\":\"int\",\"value\":2}]],\"type\":\"Unit\"}],[{\"type\":\"str\",\"value\":\"L1\"},{\"fields\":[[\"id\",{\"type\":\"str\",\"value\":\"L1\"}],[\"devices\",{\"items\":[{\"type\":\"str\",\"value\":\"M407\"},{\"type\":\"str\",\"value\":\"C409\"},{\"type\":\"str\",\"value\":\"M403\"},{\"type\":\"str\",\"value\":\"M405\"},{\"type\":\"str\",\"value\":\"M404\"}],\"type\":\"tuple\"}],[\"role\",{\"type\":\"str\",\"value\":\"other\"}],[\"sig\",{\"items\":[{\"type\":\"str\",\"value\":\"1\"},{\"type\":\"str\",\"value\":\"cap\"},{\"type\":\"str\",\"value\":\"lvl\"},{\"type\":\"str\",\"value\":\"nmos\"},{\"type\":\"str\",\"value\":\"nmos\"},{\"type\":\"str\",\"value\":\"nmos\"},{\"type\":\"str\",\"value\":\"pmos\"}],\"type\":\"tuple\"}],[\"n_core\",{\"type\":\"int\",\"value\":4}]],\"type\":\"Unit\"}],[{\"type\":\"str\",\"value\":\"L2\"},{\"fields\":[[\"id\",{\"type\":\"str\",\"value\":\"L2\"}],[\"devices\",{\"items\":[{\"type\":\"str\",\"value\":\"M406\"},{\"type\":\"str\",\"value\":\"M408\"}],\"type\":\"tuple\"}],[\"role\",{\"type\":\"str\",\"value\":\"other\"}],[\"sig\",{\"items\":[{\"type\":\"str\",\"value\":\"2\"},{\"type\":\"str\",\"value\":\"lvl\"},{\"type\":\"str\",\"value\":\"pmos\"},{\"type\":\"str\",\"value\":\"pmos\"}],\"type\":\"tuple\"}],[\"n_core\",{\"type\":\"int\",\"value\":2}]],\"type\":\"Unit\"}]]}}",
+    "original_intent": "{\"aspect_glyph\":true,\"axis_groups\":[[\"S2\"],[\"S3\"]],\"axis_per_pair\":true,\"bias_nets\":[],\"ends_free\":false,\"flow_rtl\":[],\"function\":\"\",\"ground\":[\"vss\"],\"groups\":[{\"devices\":[\"M406\"],\"id\":\"S1\",\"name\":\"bias\"},{\"devices\":[\"M403\",\"M401\",\"M405\",\"M402\",\"M404\"],\"id\":\"S2\",\"name\":\"input\"},{\"devices\":[\"M407\",\"M408\"],\"id\":\"S3\",\"name\":\"output\"}],\"label_nets\":[],\"pair_axis\":\"vertical\",\"pairs\":[[\"M401\",\"M402\"],[\"M404\",\"M405\"]],\"port_roles\":{\"ibias\":\"bias\",\"vdd\":\"supply\",\"vinn\":\"signal_in\",\"vinp\":\"signal_in\",\"vout\":\"signal_out\",\"vss\":\"ground\"},\"port_sides\":{\"vinn\":\"right\",\"vinp\":\"left\",\"vout\":\"right\"},\"quads\":[],\"references\":[[\"M406\",[\"M403\",\"M408\"]]],\"relations\":[[\"S1\",\"left_of\",\"S2\"],[\"S3\",\"right_of\",\"S2\"]],\"repairs\":[\"a106: compensated common-source stage S3 right of S2\"],\"source\":\"rules\",\"split_nets\":[],\"stacks\":[[\"M401\",\"M404\"]],\"supply\":[\"vdd\"]}",
+    "inventory": [
+      "C409",
+      "M401",
+      "M402",
+      "M403",
+      "M404",
+      "M405",
+      "M406",
+      "M407",
+      "M408"
+    ],
+    "records": [
+      {
+        "reference": "M406",
+        "outputs": [
+          "M403",
+          "M408"
+        ],
+        "hosts": [
+          [
+            "M401",
+            "M402",
+            "M403",
+            "M404",
+            "M405"
+          ],
+          [
+            "M407",
+            "M408"
+          ]
+        ],
+        "stage": "S1",
+        "bias_net": "ibias",
+        "kind": "pmos",
+        "ranks": [
+          [
+            "M403",
+            2
+          ],
+          [
+            "M406",
+            4
+          ],
+          [
+            "M408",
+            6
+          ]
+        ]
+      }
+    ],
+    "convention_origins": [
+      {
+        "producer": "rule_intent:bias-left-first-core:v1",
+        "semantics": "{\"source\":\"{\\\"device_records\\\":{\\\"items\\\":[{\\\"fields\\\":[[\\\"name\\\",{\\\"type\\\":\\\"str\\\",\\\"value\\\":\\\"C409\\\"}],[\\\"kind\\\",{\\\"type\\\":\\\"str\\\",\\\"value\\\":\\\"cap\\\"}],[\\\"pins\\\",{\\\"mapping\\\":[[{\\\"type\\\":\\\"str\\\",\\\"value\\\":\\\"p\\\"},{\\\"type\\\":\\\"str\\\",\\\"value\\\":\\\"n412\\\"}],[{\\\"type\\\":\\\"str\\\",\\\"value\\\":\\\"n\\\"},{\\\"type\\\":\\\"str\\\",\\\"value\\\":\\\"vout\\\"}]]}],[\\\"model\\\",{\\\"type\\\":\\\"NoneType\\\",\\\"value\\\":null}],[\\\"params\\\",{\\\"mapping\\\":[[{\\\"type\\\":\\\"str\\\",\\\"value\\\":\\\"value\\\"},{\\\"fields\\\":[[\\\"kind\\\",{\\\"type\\\":\\\"str\\\",\\\"value\\\":\\\"num\\\"}],[\\\"text\\\",{\\\"type\\\":\\\"str\\\",\\\"value\\\":\\\"0.8p\\\"}],[\\\"value\\\",{\\\"type\\\":\\\"Decimal\\\",\\\"value\\\":\\\"8E-13\\\"}],[\\\"scope\\\",{\\\"type\\\":\\\"NoneType\\\",\\\"value\\\":null}],[\\\"dialect\\\",{\\\"type\\\":\\\"str\\\",\\\"value\\\":\\\"spice\\\"}]],\\\"type\\\":\\\"Canon\\\"}]]}],[\\\"path\\\",{\\\"items\\\":[{\\\"type\\\":\\\"str\\\",\\\"value\\\":\\\"C409\\\"}],\\\"type\\\":\\\"tuple\\\"}],[\\\"letter\\\",{\\\"type\\\":\\\"str\\\",\\\"value\\\":\\\"C\\\"}],[\\\"spiceprefix\\\",{\\\"type\\\":\\\"str\\\",\\\"value\\\":\\\"\\\"}],[\\\"pin_names\\\",{\\\"type\\\":\\\"NoneType\\\",\\\"value\\\":null}],[\\\"params_raw\\\",{\\\"mapping\\\":[[{\\\"type\\\":\\\"str\\\",\\\"value\\\":\\\"value\\\"},{\\\"type\\\":\\\"str\\\",\\\"value\\\":\\\"0.8p\\\"}]]}],[\\\"param_scope\\\",{\\\"mapping\\\":[]}],[\\\"specialized_params\\\",{\\\"items\\\":[],\\\"type\\\":\\\"set\\\"}],[\\\"pin_params\\\",{\\\"mapping\\\":[]}],[\\\"mult\\\",{\\\"type\\\":\\\"Decimal\\\",\\\"value\\\":\\\"1\\\"}],[\\\"refs\\\",{\\\"mapping\\\":[]}],[\\\"expr\\\",{\\\"type\\\":\\\"NoneType\\\",\\\"value\\\":null}],[\\\"oriented\\\",{\\\"type\\\":\\\"bool\\\",\\\"value\\\":false}],[\\\"kind_source\\\",{\\\"type\\\":\\\"str\\\",\\\"value\\\":\\\"keyword\\\"}],[\\\"dialect\\\",{\\\"type\\\":\\\"str\\\",\\\"value\\\":\\\"spice\\\"}],[\\\"src\\\",{\\\"type\\\":\\\"str\\\",\\\"value\\\":\\\"/workspace/Netlist2Schematic/tests/round7/fixtures/a108_exposed_dual.cir:14\\\"}],[\\\"blackbox\\\",{\\\"type\\\":\\\"bool\\\",\\\"value\\\":false}],[\\\"generic\\\",{\\\"type\\\":\\\"bool\\\",\\\"value\\\":false}]],\\\"type\\\":\\\"Device\\\"},{\\\"fields\\\":[[\\\"name\\\",{\\\"type\\\":\\\"str\\\",\\\"value\\\":\\\"M401\\\"}],[\\\"kind\\\",{\\\"type\\\":\\\"str\\\",\\\"value\\\":\\\"pmos\\\"}],[\\\"pins\\\",{\\\"mapping\\\":[[{\\\"type\\\":\\\"str\\\",\\\"value\\\":\\\"d\\\"},{\\\"type\\\":\\\"str\\\",\\\"value\\\":\\\"n411\\\"}],[{\\\"type\\\":\\\"str\\\",\\\"value\\\":\\\"g\\\"},{\\\"type\\\":\\\"str\\\",\\\"value\\\":\\\"vinp\\\"}],[{\\\"type\\\":\\\"str\\\",\\\"value\\\":\\\"s\\\"},{\\\"type\\\":\\\"str\\\",\\\"value\\\":\\\"n413\\\"}],[{\\\"type\\\":\\\"str\\\",\\\"value\\\":\\\"b\\\"},{\\\"type\\\":\\\"str\\\",\\\"value\\\":\\\"vdd\\\"}]]}],[\\\"model\\\",{\\\"fields\\\":[[\\\"kind\\\",{\\\"type\\\":\\\"str\\\",\\\"value\\\":\\\"id\\\"}],[\\\"text\\\",{\\\"type\\\":\\\"str\\\",\\\"value\\\":\\\"PDEV\\\"}],[\\\"value\\\",{\\\"type\\\":\\\"NoneType\\\",\\\"value\\\":null}],[\\\"scope\\\",{\\\"type\\\":\\\"NoneType\\\",\\\"value\\\":null}],[\\\"dialect\\\",{\\\"type\\\":\\\"str\\\",\\\"value\\\":\\\"spice\\\"}]],\\\"type\\\":\\\"Canon\\\"}],[\\\"params\\\",{\\\"mapping\\\":[[{\\\"type\\\":\\\"str\\\",\\\"value\\\":\\\"w\\\"},{\\\"fields\\\":[[\\\"kind\\\",{\\\"type\\\":\\\"str\\\",\\\"value\\\":\\\"num\\\"}],[\\\"text\\\",{\\\"type\\\":\\\"str\\\",\\\"value\\\":\\\"4u\\\"}],[\\\"value\\\",{\\\"type\\\":\\\"Decimal\\\",\\\"value\\\":\\\"0.000004\\\"}],[\\\"scope\\\",{\\\"type\\\":\\\"NoneType\\\",\\\"value\\\":null}],[\\\"dialect\\\",{\\\"type\\\":\\\"str\\\",\\\"value\\\":\\\"spice\\\"}]],\\\"type\\\":\\\"Canon\\\"}],[{\\\"type\\\":\\\"str\\\",\\\"value\\\":\\\"l\\\"},{\\\"fields\\\":[[\\\"kind\\\",{\\\"type\\\":\\\"str\\\",\\\"value\\\":\\\"num\\\"}],[\\\"text\\\",{\\\"type\\\":\\\"str\\\",\\\"value\\\":\\\"1u\\\"}],[\\\"value\\\",{\\\"type\\\":\\\"Decimal\\\",\\\"value\\\":\\\"0.000001\\\"}],[\\\"scope\\\",{\\\"type\\\":\\\"NoneType\\\",\\\"value\\\":null}],[\\\"dialect\\\",{\\\"type\\\":\\\"str\\\",\\\"value\\\":\\\"spice\\\"}]],\\\"type\\\":\\\"Canon\\\"}]]}],[\\\"path\\\",{\\\"items\\\":[{\\\"type\\\":\\\"str\\\",\\\"value\\\":\\\"M401\\\"}],\\\"type\\\":\\\"tuple\\\"}],[\\\"letter\\\",{\\\"type\\\":\\\"str\\\",\\\"value\\\":\\\"M\\\"}],[\\\"spiceprefix\\\",{\\\"type\\\":\\\"str\\\",\\\"value\\\":\\\"\\\"}],[\\\"pin_names\\\",{\\\"type\\\":\\\"NoneType\\\",\\\"value\\\":null}],[\\\"params_raw\\\",{\\\"mapping\\\":[[{\\\"type\\\":\\\"str\\\",\\\"value\\\":\\\"w\\\"},{\\\"type\\\":\\\"str\\\",\\\"value\\\":\\\"4u\\\"}],[{\\\"type\\\":\\\"str\\\",\\\"value\\\":\\\"l\\\"},{\\\"type\\\":\\\"str\\\",\\\"value\\\":\\\"1u\\\"}]]}],[\\\"param_scope\\\",{\\\"mapping\\\":[]}],[\\\"specialized_params\\\",{\\\"items\\\":[],\\\"type\\\":\\\"set\\\"}],[\\\"pin_params\\\",{\\\"mapping\\\":[]}],[\\\"mult\\\",{\\\"type\\\":\\\"Decimal\\\",\\\"value\\\":\\\"1\\\"}],[\\\"refs\\\",{\\\"mapping\\\":[]}],[\\\"expr\\\",{\\\"type\\\":\\\"NoneType\\\",\\\"value\\\":null}],[\\\"oriented\\\",{\\\"type\\\":\\\"bool\\\",\\\"value\\\":false}],[\\\"kind_source\\\",{\\\"type\\\":\\\"str\\\",\\\"value\\\":\\\"model_card\\\"}],[\\\"dialect\\\",{\\\"type\\\":\\\"str\\\",\\\"value\\\":\\\"spice\\\"}],[\\\"src\\\",{\\\"type\\\":\\\"str\\\",\\\"value\\\":\\\"/workspace/Netlist2Schematic/tests/round7/fixtures/a108_exposed_dual.cir:6\\\"}],[\\\"blackbox\\\",{\\\"type\\\":\\\"bool\\\",\\\"value\\\":false}],[\\\"generic\\\",{\\\"type\\\":\\\"bool\\\",\\\"value\\\":false}]],\\\"type\\\":\\\"Device\\\"},{\\\"fields\\\":[[\\\"name\\\",{\\\"type\\\":\\\"str\\\",\\\"value\\\":\\\"M402\\\"}],[\\\"kind\\\",{\\\"type\\\":\\\"str\\\",\\\"value\\\":\\\"pmos\\\"}],[\\\"pins\\\",{\\\"mapping\\\":[[{\\\"type\\\":\\\"str\\\",\\\"value\\\":\\\"d\\\"},{\\\"type\\\":\\\"str\\\",\\\"value\\\":\\\"n412\\\"}],[{\\\"type\\\":\\\"str\\\",\\\"value\\\":\\\"g\\\"},{\\\"type\\\":\\\"str\\\",\\\"value\\\":\\\"vinn\\\"}],[{\\\"type\\\":\\\"str\\\",\\\"value\\\":\\\"s\\\"},{\\\"type\\\":\\\"str\\\",\\\"value\\\":\\\"n413\\\"}],[{\\\"type\\\":\\\"str\\\",\\\"value\\\":\\\"b\\\"},{\\\"type\\\":\\\"str\\\",\\\"value\\\":\\\"vdd\\\"}]]}],[\\\"model\\\",{\\\"fields\\\":[[\\\"kind\\\",{\\\"type\\\":\\\"str\\\",\\\"value\\\":\\\"id\\\"}],[\\\"text\\\",{\\\"type\\\":\\\"str\\\",\\\"value\\\":\\\"PDEV\\\"}],[\\\"value\\\",{\\\"type\\\":\\\"NoneType\\\",\\\"value\\\":null}],[\\\"scope\\\",{\\\"type\\\":\\\"NoneType\\\",\\\"value\\\":null}],[\\\"dialect\\\",{\\\"type\\\":\\\"str\\\",\\\"value\\\":\\\"spice\\\"}]],\\\"type\\\":\\\"Canon\\\"}],[\\\"params\\\",{\\\"mapping\\\":[[{\\\"type\\\":\\\"str\\\",\\\"value\\\":\\\"w\\\"},{\\\"fields\\\":[[\\\"kind\\\",{\\\"type\\\":\\\"str\\\",\\\"value\\\":\\\"num\\\"}],[\\\"text\\\",{\\\"type\\\":\\\"str\\\",\\\"value\\\":\\\"4u\\\"}],[\\\"value\\\",{\\\"type\\\":\\\"Decimal\\\",\\\"value\\\":\\\"0.000004\\\"}],[\\\"scope\\\",{\\\"type\\\":\\\"NoneType\\\",\\\"value\\\":null}],[\\\"dialect\\\",{\\\"type\\\":\\\"str\\\",\\\"value\\\":\\\"spice\\\"}]],\\\"type\\\":\\\"Canon\\\"}],[{\\\"type\\\":\\\"str\\\",\\\"value\\\":\\\"l\\\"},{\\\"fields\\\":[[\\\"kind\\\",{\\\"type\\\":\\\"str\\\",\\\"value\\\":\\\"num\\\"}],[\\\"text\\\",{\\\"type\\\":\\\"str\\\",\\\"value\\\":\\\"1u\\\"}],[\\\"value\\\",{\\\"type\\\":\\\"Decimal\\\",\\\"value\\\":\\\"0.000001\\\"}],[\\\"scope\\\",{\\\"type\\\":\\\"NoneType\\\",\\\"value\\\":null}],[\\\"dialect\\\",{\\\"type\\\":\\\"str\\\",\\\"value\\\":\\\"spice\\\"}]],\\\"type\\\":\\\"Canon\\\"}]]}],[\\\"path\\\",{\\\"items\\\":[{\\\"type\\\":\\\"str\\\",\\\"value\\\":\\\"M402\\\"}],\\\"type\\\":\\\"tuple\\\"}],[\\\"letter\\\",{\\\"type\\\":\\\"str\\\",\\\"value\\\":\\\"M\\\"}],[\\\"spiceprefix\\\",{\\\"type\\\":\\\"str\\\",\\\"value\\\":\\\"\\\"}],[\\\"pin_names\\\",{\\\"type\\\":\\\"NoneType\\\",\\\"value\\\":null}],[\\\"params_raw\\\",{\\\"mapping\\\":[[{\\\"type\\\":\\\"str\\\",\\\"value\\\":\\\"w\\\"},{\\\"type\\\":\\\"str\\\",\\\"value\\\":\\\"4u\\\"}],[{\\\"type\\\":\\\"str\\\",\\\"value\\\":\\\"l\\\"},{\\\"type\\\":\\\"str\\\",\\\"value\\\":\\\"1u\\\"}]]}],[\\\"param_scope\\\",{\\\"mapping\\\":[]}],[\\\"specialized_params\\\",{\\\"items\\\":[],\\\"type\\\":\\\"set\\\"}],[\\\"pin_params\\\",{\\\"mapping\\\":[]}],[\\\"mult\\\",{\\\"type\\\":\\\"Decimal\\\",\\\"value\\\":\\\"1\\\"}],[\\\"refs\\\",{\\\"mapping\\\":[]}],[\\\"expr\\\",{\\\"type\\\":\\\"NoneType\\\",\\\"value\\\":null}],[\\\"oriented\\\",{\\\"type\\\":\\\"bool\\\",\\\"value\\\":false}],[\\\"kind_source\\\",{\\\"type\\\":\\\"str\\\",\\\"value\\\":\\\"model_card\\\"}],[\\\"dialect\\\",{\\\"type\\\":\\\"str\\\",\\\"value\\\":\\\"spice\\\"}],[\\\"src\\\",{\\\"type\\\":\\\"str\\\",\\\"value\\\":\\\"/workspace/Netlist2Schematic/tests/round7/fixtures/a108_exposed_dual.cir:7\\\"}],[\\\"blackbox\\\",{\\\"type\\\":\\\"bool\\\",\\\"value\\\":false}],[\\\"generic\\\",{\\\"type\\\":\\\"bool\\\",\\\"value\\\":false}]],\\\"type\\\":\\\"Device\\\"},{\\\"fields\\\":[[\\\"name\\\",{\\\"type\\\":\\\"str\\\",\\\"value\\\":\\\"M403\\\"}],[\\\"kind\\\",{\\\"type\\\":\\\"str\\\",\\\"value\\\":\\\"pmos\\\"}],[\\\"pins\\\",{\\\"mapping\\\":[[{\\\"type\\\":\\\"str\\\",\\\"value\\\":\\\"d\\\"},{\\\"type\\\":\\\"str\\\",\\\"value\\\":\\\"n413\\\"}],[{\\\"type\\\":\\\"str\\\",\\\"value\\\":\\\"g\\\"},{\\\"type\\\":\\\"str\\\",\\\"value\\\":\\\"ibias\\\"}],[{\\\"type\\\":\\\"str\\\",\\\"value\\\":\\\"s\\\"},{\\\"type\\\":\\\"str\\\",\\\"value\\\":\\\"vdd\\\"}],[{\\\"type\\\":\\\"str\\\",\\\"value\\\":\\\"b\\\"},{\\\"type\\\":\\\"str\\\",\\\"value\\\":\\\"vdd\\\"}]]}],[\\\"model\\\",{\\\"fields\\\":[[\\\"kind\\\",{\\\"type\\\":\\\"str\\\",\\\"value\\\":\\\"id\\\"}],[\\\"text\\\",{\\\"type\\\":\\\"str\\\",\\\"value\\\":\\\"PDEV\\\"}],[\\\"value\\\",{\\\"type\\\":\\\"NoneType\\\",\\\"value\\\":null}],[\\\"scope\\\",{\\\"type\\\":\\\"NoneType\\\",\\\"value\\\":null}],[\\\"dialect\\\",{\\\"type\\\":\\\"str\\\",\\\"value\\\":\\\"spice\\\"}]],\\\"type\\\":\\\"Canon\\\"}],[\\\"params\\\",{\\\"mapping\\\":[[{\\\"type\\\":\\\"str\\\",\\\"value\\\":\\\"w\\\"},{\\\"fields\\\":[[\\\"kind\\\",{\\\"type\\\":\\\"str\\\",\\\"value\\\":\\\"num\\\"}],[\\\"text\\\",{\\\"type\\\":\\\"str\\\",\\\"value\\\":\\\"6u\\\"}],[\\\"value\\\",{\\\"type\\\":\\\"Decimal\\\",\\\"value\\\":\\\"0.000006\\\"}],[\\\"scope\\\",{\\\"type\\\":\\\"NoneType\\\",\\\"value\\\":null}],[\\\"dialect\\\",{\\\"type\\\":\\\"str\\\",\\\"value\\\":\\\"spice\\\"}]],\\\"type\\\":\\\"Canon\\\"}],[{\\\"type\\\":\\\"str\\\",\\\"value\\\":\\\"l\\\"},{\\\"fields\\\":[[\\\"kind\\\",{\\\"type\\\":\\\"str\\\",\\\"value\\\":\\\"num\\\"}],[\\\"text\\\",{\\\"type\\\":\\\"str\\\",\\\"value\\\":\\\"1u\\\"}],[\\\"value\\\",{\\\"type\\\":\\\"Decimal\\\",\\\"value\\\":\\\"0.000001\\\"}],[\\\"scope\\\",{\\\"type\\\":\\\"NoneType\\\",\\\"value\\\":null}],[\\\"dialect\\\",{\\\"type\\\":\\\"str\\\",\\\"value\\\":\\\"spice\\\"}]],\\\"type\\\":\\\"Canon\\\"}]]}],[\\\"path\\\",{\\\"items\\\":[{\\\"type\\\":\\\"str\\\",\\\"value\\\":\\\"M403\\\"}],\\\"type\\\":\\\"tuple\\\"}],[\\\"letter\\\",{\\\"type\\\":\\\"str\\\",\\\"value\\\":\\\"M\\\"}],[\\\"spiceprefix\\\",{\\\"type\\\":\\\"str\\\",\\\"value\\\":\\\"\\\"}],[\\\"pin_names\\\",{\\\"type\\\":\\\"NoneType\\\",\\\"value\\\":null}],[\\\"params_raw\\\",{\\\"mapping\\\":[[{\\\"type\\\":\\\"str\\\",\\\"value\\\":\\\"w\\\"},{\\\"type\\\":\\\"str\\\",\\\"value\\\":\\\"6u\\\"}],[{\\\"type\\\":\\\"str\\\",\\\"value\\\":\\\"l\\\"},{\\\"type\\\":\\\"str\\\",\\\"value\\\":\\\"1u\\\"}]]}],[\\\"param_scope\\\",{\\\"mapping\\\":[]}],[\\\"specialized_params\\\",{\\\"items\\\":[],\\\"type\\\":\\\"set\\\"}],[\\\"pin_params\\\",{\\\"mapping\\\":[]}],[\\\"mult\\\",{\\\"type\\\":\\\"Decimal\\\",\\\"value\\\":\\\"1\\\"}],[\\\"refs\\\",{\\\"mapping\\\":[]}],[\\\"expr\\\",{\\\"type\\\":\\\"NoneType\\\",\\\"value\\\":null}],[\\\"oriented\\\",{\\\"type\\\":\\\"bool\\\",\\\"value\\\":false}],[\\\"kind_source\\\",{\\\"type\\\":\\\"str\\\",\\\"value\\\":\\\"model_card\\\"}],[\\\"dialect\\\",{\\\"type\\\":\\\"str\\\",\\\"value\\\":\\\"spice\\\"}],[\\\"src\\\",{\\\"type\\\":\\\"str\\\",\\\"value\\\":\\\"/workspace/Netlist2Schematic/tests/round7/fixtures/a108_exposed_dual.cir:8\\\"}],[\\\"blackbox\\\",{\\\"type\\\":\\\"bool\\\",\\\"value\\\":false}],[\\\"generic\\\",{\\\"type\\\":\\\"bool\\\",\\\"value\\\":false}]],\\\"type\\\":\\\"Device\\\"},{\\\"fields\\\":[[\\\"name\\\",{\\\"type\\\":\\\"str\\\",\\\"value\\\":\\\"M404\\\"}],[\\\"kind\\\",{\\\"type\\\":\\\"str\\\",\\\"value\\\":\\\"nmos\\\"}],[\\\"pins\\\",{\\\"mapping\\\":[[{\\\"type\\\":\\\"str\\\",\\\"value\\\":\\\"d\\\"},{\\\"type\\\":\\\"str\\\",\\\"value\\\":\\\"n411\\\"}],[{\\\"type\\\":\\\"str\\\",\\\"value\\\":\\\"g\\\"},{\\\"type\\\":\\\"str\\\",\\\"value\\\":\\\"n411\\\"}],[{\\\"type\\\":\\\"str\\\",\\\"value\\\":\\\"s\\\"},{\\\"type\\\":\\\"str\\\",\\\"value\\\":\\\"vss\\\"}],[{\\\"type\\\":\\\"str\\\",\\\"value\\\":\\\"b\\\"},{\\\"type\\\":\\\"str\\\",\\\"value\\\":\\\"vss\\\"}]]}],[\\\"model\\\",{\\\"fields\\\":[[\\\"kind\\\",{\\\"type\\\":\\\"str\\\",\\\"value\\\":\\\"id\\\"}],[\\\"text\\\",{\\\"type\\\":\\\"str\\\",\\\"value\\\":\\\"NDEV\\\"}],[\\\"value\\\",{\\\"type\\\":\\\"NoneType\\\",\\\"value\\\":null}],[\\\"scope\\\",{\\\"type\\\":\\\"NoneType\\\",\\\"value\\\":null}],[\\\"dialect\\\",{\\\"type\\\":\\\"str\\\",\\\"value\\\":\\\"spice\\\"}]],\\\"type\\\":\\\"Canon\\\"}],[\\\"params\\\",{\\\"mapping\\\":[[{\\\"type\\\":\\\"str\\\",\\\"value\\\":\\\"w\\\"},{\\\"fields\\\":[[\\\"kind\\\",{\\\"type\\\":\\\"str\\\",\\\"value\\\":\\\"num\\\"}],[\\\"text\\\",{\\\"type\\\":\\\"str\\\",\\\"value\\\":\\\"2u\\\"}],[\\\"value\\\",{\\\"type\\\":\\\"Decimal\\\",\\\"value\\\":\\\"0.000002\\\"}],[\\\"scope\\\",{\\\"type\\\":\\\"NoneType\\\",\\\"value\\\":null}],[\\\"dialect\\\",{\\\"type\\\":\\\"str\\\",\\\"value\\\":\\\"spice\\\"}]],\\\"type\\\":\\\"Canon\\\"}],[{\\\"type\\\":\\\"str\\\",\\\"value\\\":\\\"l\\\"},{\\\"fields\\\":[[\\\"kind\\\",{\\\"type\\\":\\\"str\\\",\\\"value\\\":\\\"num\\\"}],[\\\"text\\\",{\\\"type\\\":\\\"str\\\",\\\"value\\\":\\\"1u\\\"}],[\\\"value\\\",{\\\"type\\\":\\\"Decimal\\\",\\\"value\\\":\\\"0.000001\\\"}],[\\\"scope\\\",{\\\"type\\\":\\\"NoneType\\\",\\\"value\\\":null}],[\\\"dialect\\\",{\\\"type\\\":\\\"str\\\",\\\"value\\\":\\\"spice\\\"}]],\\\"type\\\":\\\"Canon\\\"}]]}],[\\\"path\\\",{\\\"items\\\":[{\\\"type\\\":\\\"str\\\",\\\"value\\\":\\\"M404\\\"}],\\\"type\\\":\\\"tuple\\\"}],[\\\"letter\\\",{\\\"type\\\":\\\"str\\\",\\\"value\\\":\\\"M\\\"}],[\\\"spiceprefix\\\",{\\\"type\\\":\\\"str\\\",\\\"value\\\":\\\"\\\"}],[\\\"pin_names\\\",{\\\"type\\\":\\\"NoneType\\\",\\\"value\\\":null}],[\\\"params_raw\\\",{\\\"mapping\\\":[[{\\\"type\\\":\\\"str\\\",\\\"value\\\":\\\"w\\\"},{\\\"type\\\":\\\"str\\\",\\\"value\\\":\\\"2u\\\"}],[{\\\"type\\\":\\\"str\\\",\\\"value\\\":\\\"l\\\"},{\\\"type\\\":\\\"str\\\",\\\"value\\\":\\\"1u\\\"}]]}],[\\\"param_scope\\\",{\\\"mapping\\\":[]}],[\\\"specialized_params\\\",{\\\"items\\\":[],\\\"type\\\":\\\"set\\\"}],[\\\"pin_params\\\",{\\\"mapping\\\":[]}],[\\\"mult\\\",{\\\"type\\\":\\\"Decimal\\\",\\\"value\\\":\\\"1\\\"}],[\\\"refs\\\",{\\\"mapping\\\":[]}],[\\\"expr\\\",{\\\"type\\\":\\\"NoneType\\\",\\\"value\\\":null}],[\\\"oriented\\\",{\\\"type\\\":\\\"bool\\\",\\\"value\\\":false}],[\\\"kind_source\\\",{\\\"type\\\":\\\"str\\\",\\\"value\\\":\\\"model_card\\\"}],[\\\"dialect\\\",{\\\"type\\\":\\\"str\\\",\\\"value\\\":\\\"spice\\\"}],[\\\"src\\\",{\\\"type\\\":\\\"str\\\",\\\"value\\\":\\\"/workspace/Netlist2Schematic/tests/round7/fixtures/a108_exposed_dual.cir:9\\\"}],[\\\"blackbox\\\",{\\\"type\\\":\\\"bool\\\",\\\"value\\\":false}],[\\\"generic\\\",{\\\"type\\\":\\\"bool\\\",\\\"value\\\":false}]],\\\"type\\\":\\\"Device\\\"},{\\\"fields\\\":[[\\\"name\\\",{\\\"type\\\":\\\"str\\\",\\\"value\\\":\\\"M405\\\"}],[\\\"kind\\\",{\\\"type\\\":\\\"str\\\",\\\"value\\\":\\\"nmos\\\"}],[\\\"pins\\\",{\\\"mapping\\\":[[{\\\"type\\\":\\\"str\\\",\\\"value\\\":\\\"d\\\"},{\\\"type\\\":\\\"str\\\",\\\"value\\\":\\\"n412\\\"}],[{\\\"type\\\":\\\"str\\\",\\\"value\\\":\\\"g\\\"},{\\\"type\\\":\\\"str\\\",\\\"value\\\":\\\"n411\\\"}],[{\\\"type\\\":\\\"str\\\",\\\"value\\\":\\\"s\\\"},{\\\"type\\\":\\\"str\\\",\\\"value\\\":\\\"vss\\\"}],[{\\\"type\\\":\\\"str\\\",\\\"value\\\":\\\"b\\\"},{\\\"type\\\":\\\"str\\\",\\\"value\\\":\\\"vss\\\"}]]}],[\\\"model\\\",{\\\"fields\\\":[[\\\"kind\\\",{\\\"type\\\":\\\"str\\\",\\\"value\\\":\\\"id\\\"}],[\\\"text\\\",{\\\"type\\\":\\\"str\\\",\\\"value\\\":\\\"NDEV\\\"}],[\\\"value\\\",{\\\"type\\\":\\\"NoneType\\\",\\\"value\\\":null}],[\\\"scope\\\",{\\\"type\\\":\\\"NoneType\\\",\\\"value\\\":null}],[\\\"dialect\\\",{\\\"type\\\":\\\"str\\\",\\\"value\\\":\\\"spice\\\"}]],\\\"type\\\":\\\"Canon\\\"}],[\\\"params\\\",{\\\"mapping\\\":[[{\\\"type\\\":\\\"str\\\",\\\"value\\\":\\\"w\\\"},{\\\"fields\\\":[[\\\"kind\\\",{\\\"type\\\":\\\"str\\\",\\\"value\\\":\\\"num\\\"}],[\\\"text\\\",{\\\"type\\\":\\\"str\\\",\\\"value\\\":\\\"2u\\\"}],[\\\"value\\\",{\\\"type\\\":\\\"Decimal\\\",\\\"value\\\":\\\"0.000002\\\"}],[\\\"scope\\\",{\\\"type\\\":\\\"NoneType\\\",\\\"value\\\":null}],[\\\"dialect\\\",{\\\"type\\\":\\\"str\\\",\\\"value\\\":\\\"spice\\\"}]],\\\"type\\\":\\\"Canon\\\"}],[{\\\"type\\\":\\\"str\\\",\\\"value\\\":\\\"l\\\"},{\\\"fields\\\":[[\\\"kind\\\",{\\\"type\\\":\\\"str\\\",\\\"value\\\":\\\"num\\\"}],[\\\"text\\\",{\\\"type\\\":\\\"str\\\",\\\"value\\\":\\\"1u\\\"}],[\\\"value\\\",{\\\"type\\\":\\\"Decimal\\\",\\\"value\\\":\\\"0.000001\\\"}],[\\\"scope\\\",{\\\"type\\\":\\\"NoneType\\\",\\\"value\\\":null}],[\\\"dialect\\\",{\\\"type\\\":\\\"str\\\",\\\"value\\\":\\\"spice\\\"}]],\\\"type\\\":\\\"Canon\\\"}]]}],[\\\"path\\\",{\\\"items\\\":[{\\\"type\\\":\\\"str\\\",\\\"value\\\":\\\"M405\\\"}],\\\"type\\\":\\\"tuple\\\"}],[\\\"letter\\\",{\\\"type\\\":\\\"str\\\",\\\"value\\\":\\\"M\\\"}],[\\\"spiceprefix\\\",{\\\"type\\\":\\\"str\\\",\\\"value\\\":\\\"\\\"}],[\\\"pin_names\\\",{\\\"type\\\":\\\"NoneType\\\",\\\"value\\\":null}],[\\\"params_raw\\\",{\\\"mapping\\\":[[{\\\"type\\\":\\\"str\\\",\\\"value\\\":\\\"w\\\"},{\\\"type\\\":\\\"str\\\",\\\"value\\\":\\\"2u\\\"}],[{\\\"type\\\":\\\"str\\\",\\\"value\\\":\\\"l\\\"},{\\\"type\\\":\\\"str\\\",\\\"value\\\":\\\"1u\\\"}]]}],[\\\"param_scope\\\",{\\\"mapping\\\":[]}],[\\\"specialized_params\\\",{\\\"items\\\":[],\\\"type\\\":\\\"set\\\"}],[\\\"pin_params\\\",{\\\"mapping\\\":[]}],[\\\"mult\\\",{\\\"type\\\":\\\"Decimal\\\",\\\"value\\\":\\\"1\\\"}],[\\\"refs\\\",{\\\"mapping\\\":[]}],[\\\"expr\\\",{\\\"type\\\":\\\"NoneType\\\",\\\"value\\\":null}],[\\\"oriented\\\",{\\\"type\\\":\\\"bool\\\",\\\"value\\\":false}],[\\\"kind_source\\\",{\\\"type\\\":\\\"str\\\",\\\"value\\\":\\\"model_card\\\"}],[\\\"dialect\\\",{\\\"type\\\":\\\"str\\\",\\\"value\\\":\\\"spice\\\"}],[\\\"src\\\",{\\\"type\\\":\\\"str\\\",\\\"value\\\":\\\"/workspace/Netlist2Schematic/tests/round7/fixtures/a108_exposed_dual.cir:10\\\"}],[\\\"blackbox\\\",{\\\"type\\\":\\\"bool\\\",\\\"value\\\":false}],[\\\"generic\\\",{\\\"type\\\":\\\"bool\\\",\\\"value\\\":false}]],\\\"type\\\":\\\"Device\\\"},{\\\"fields\\\":[[\\\"name\\\",{\\\"type\\\":\\\"str\\\",\\\"value\\\":\\\"M406\\\"}],[\\\"kind\\\",{\\\"type\\\":\\\"str\\\",\\\"value\\\":\\\"pmos\\\"}],[\\\"pins\\\",{\\\"mapping\\\":[[{\\\"type\\\":\\\"str\\\",\\\"value\\\":\\\"d\\\"},{\\\"type\\\":\\\"str\\\",\\\"value\\\":\\\"ibias\\\"}],[{\\\"type\\\":\\\"str\\\",\\\"value\\\":\\\"g\\\"},{\\\"type\\\":\\\"str\\\",\\\"value\\\":\\\"ibias\\\"}],[{\\\"type\\\":\\\"str\\\",\\\"value\\\":\\\"s\\\"},{\\\"type\\\":\\\"str\\\",\\\"value\\\":\\\"vdd\\\"}],[{\\\"type\\\":\\\"str\\\",\\\"value\\\":\\\"b\\\"},{\\\"type\\\":\\\"str\\\",\\\"value\\\":\\\"vdd\\\"}]]}],[\\\"model\\\",{\\\"fields\\\":[[\\\"kind\\\",{\\\"type\\\":\\\"str\\\",\\\"value\\\":\\\"id\\\"}],[\\\"text\\\",{\\\"type\\\":\\\"str\\\",\\\"value\\\":\\\"PDEV\\\"}],[\\\"value\\\",{\\\"type\\\":\\\"NoneType\\\",\\\"value\\\":null}],[\\\"scope\\\",{\\\"type\\\":\\\"NoneType\\\",\\\"value\\\":null}],[\\\"dialect\\\",{\\\"type\\\":\\\"str\\\",\\\"value\\\":\\\"spice\\\"}]],\\\"type\\\":\\\"Canon\\\"}],[\\\"params\\\",{\\\"mapping\\\":[[{\\\"type\\\":\\\"str\\\",\\\"value\\\":\\\"w\\\"},{\\\"fields\\\":[[\\\"kind\\\",{\\\"type\\\":\\\"str\\\",\\\"value\\\":\\\"num\\\"}],[\\\"text\\\",{\\\"type\\\":\\\"str\\\",\\\"value\\\":\\\"3u\\\"}],[\\\"value\\\",{\\\"type\\\":\\\"Decimal\\\",\\\"value\\\":\\\"0.000003\\\"}],[\\\"scope\\\",{\\\"type\\\":\\\"NoneType\\\",\\\"value\\\":null}],[\\\"dialect\\\",{\\\"type\\\":\\\"str\\\",\\\"value\\\":\\\"spice\\\"}]],\\\"type\\\":\\\"Canon\\\"}],[{\\\"type\\\":\\\"str\\\",\\\"value\\\":\\\"l\\\"},{\\\"fields\\\":[[\\\"kind\\\",{\\\"type\\\":\\\"str\\\",\\\"value\\\":\\\"num\\\"}],[\\\"text\\\",{\\\"type\\\":\\\"str\\\",\\\"value\\\":\\\"1u\\\"}],[\\\"value\\\",{\\\"type\\\":\\\"Decimal\\\",\\\"value\\\":\\\"0.000001\\\"}],[\\\"scope\\\",{\\\"type\\\":\\\"NoneType\\\",\\\"value\\\":null}],[\\\"dialect\\\",{\\\"type\\\":\\\"str\\\",\\\"value\\\":\\\"spice\\\"}]],\\\"type\\\":\\\"Canon\\\"}]]}],[\\\"path\\\",{\\\"items\\\":[{\\\"type\\\":\\\"str\\\",\\\"value\\\":\\\"M406\\\"}],\\\"type\\\":\\\"tuple\\\"}],[\\\"letter\\\",{\\\"type\\\":\\\"str\\\",\\\"value\\\":\\\"M\\\"}],[\\\"spiceprefix\\\",{\\\"type\\\":\\\"str\\\",\\\"value\\\":\\\"\\\"}],[\\\"pin_names\\\",{\\\"type\\\":\\\"NoneType\\\",\\\"value\\\":null}],[\\\"params_raw\\\",{\\\"mapping\\\":[[{\\\"type\\\":\\\"str\\\",\\\"value\\\":\\\"w\\\"},{\\\"type\\\":\\\"str\\\",\\\"value\\\":\\\"3u\\\"}],[{\\\"type\\\":\\\"str\\\",\\\"value\\\":\\\"l\\\"},{\\\"type\\\":\\\"str\\\",\\\"value\\\":\\\"1u\\\"}]]}],[\\\"param_scope\\\",{\\\"mapping\\\":[]}],[\\\"specialized_params\\\",{\\\"items\\\":[],\\\"type\\\":\\\"set\\\"}],[\\\"pin_params\\\",{\\\"mapping\\\":[]}],[\\\"mult\\\",{\\\"type\\\":\\\"Decimal\\\",\\\"value\\\":\\\"1\\\"}],[\\\"refs\\\",{\\\"mapping\\\":[]}],[\\\"expr\\\",{\\\"type\\\":\\\"NoneType\\\",\\\"value\\\":null}],[\\\"oriented\\\",{\\\"type\\\":\\\"bool\\\",\\\"value\\\":false}],[\\\"kind_source\\\",{\\\"type\\\":\\\"str\\\",\\\"value\\\":\\\"model_card\\\"}],[\\\"dialect\\\",{\\\"type\\\":\\\"str\\\",\\\"value\\\":\\\"spice\\\"}],[\\\"src\\\",{\\\"type\\\":\\\"str\\\",\\\"value\\\":\\\"/workspace/Netlist2Schematic/tests/round7/fixtures/a108_exposed_dual.cir:11\\\"}],[\\\"blackbox\\\",{\\\"type\\\":\\\"bool\\\",\\\"value\\\":false}],[\\\"generic\\\",{\\\"type\\\":\\\"bool\\\",\\\"value\\\":false}]],\\\"type\\\":\\\"Device\\\"},{\\\"fields\\\":[[\\\"name\\\",{\\\"type\\\":\\\"str\\\",\\\"value\\\":\\\"M407\\\"}],[\\\"kind\\\",{\\\"type\\\":\\\"str\\\",\\\"value\\\":\\\"nmos\\\"}],[\\\"pins\\\",{\\\"mapping\\\":[[{\\\"type\\\":\\\"str\\\",\\\"value\\\":\\\"d\\\"},{\\\"type\\\":\\\"str\\\",\\\"value\\\":\\\"vout\\\"}],[{\\\"type\\\":\\\"str\\\",\\\"value\\\":\\\"g\\\"},{\\\"type\\\":\\\"str\\\",\\\"value\\\":\\\"n412\\\"}],[{\\\"type\\\":\\\"str\\\",\\\"value\\\":\\\"s\\\"},{\\\"type\\\":\\\"str\\\",\\\"value\\\":\\\"vss\\\"}],[{\\\"type\\\":\\\"str\\\",\\\"value\\\":\\\"b\\\"},{\\\"type\\\":\\\"str\\\",\\\"value\\\":\\\"vss\\\"}]]}],[\\\"model\\\",{\\\"fields\\\":[[\\\"kind\\\",{\\\"type\\\":\\\"str\\\",\\\"value\\\":\\\"id\\\"}],[\\\"text\\\",{\\\"type\\\":\\\"str\\\",\\\"value\\\":\\\"NDEV\\\"}],[\\\"value\\\",{\\\"type\\\":\\\"NoneType\\\",\\\"value\\\":null}],[\\\"scope\\\",{\\\"type\\\":\\\"NoneType\\\",\\\"value\\\":null}],[\\\"dialect\\\",{\\\"type\\\":\\\"str\\\",\\\"value\\\":\\\"spice\\\"}]],\\\"type\\\":\\\"Canon\\\"}],[\\\"params\\\",{\\\"mapping\\\":[[{\\\"type\\\":\\\"str\\\",\\\"value\\\":\\\"w\\\"},{\\\"fields\\\":[[\\\"kind\\\",{\\\"type\\\":\\\"str\\\",\\\"value\\\":\\\"num\\\"}],[\\\"text\\\",{\\\"type\\\":\\\"str\\\",\\\"value\\\":\\\"8u\\\"}],[\\\"value\\\",{\\\"type\\\":\\\"Decimal\\\",\\\"value\\\":\\\"0.000008\\\"}],[\\\"scope\\\",{\\\"type\\\":\\\"NoneType\\\",\\\"value\\\":null}],[\\\"dialect\\\",{\\\"type\\\":\\\"str\\\",\\\"value\\\":\\\"spice\\\"}]],\\\"type\\\":\\\"Canon\\\"}],[{\\\"type\\\":\\\"str\\\",\\\"value\\\":\\\"l\\\"},{\\\"fields\\\":[[\\\"kind\\\",{\\\"type\\\":\\\"str\\\",\\\"value\\\":\\\"num\\\"}],[\\\"text\\\",{\\\"type\\\":\\\"str\\\",\\\"value\\\":\\\"1u\\\"}],[\\\"value\\\",{\\\"type\\\":\\\"Decimal\\\",\\\"value\\\":\\\"0.000001\\\"}],[\\\"scope\\\",{\\\"type\\\":\\\"NoneType\\\",\\\"value\\\":null}],[\\\"dialect\\\",{\\\"type\\\":\\\"str\\\",\\\"value\\\":\\\"spice\\\"}]],\\\"type\\\":\\\"Canon\\\"}]]}],[\\\"path\\\",{\\\"items\\\":[{\\\"type\\\":\\\"str\\\",\\\"value\\\":\\\"M407\\\"}],\\\"type\\\":\\\"tuple\\\"}],[\\\"letter\\\",{\\\"type\\\":\\\"str\\\",\\\"value\\\":\\\"M\\\"}],[\\\"spiceprefix\\\",{\\\"type\\\":\\\"str\\\",\\\"value\\\":\\\"\\\"}],[\\\"pin_names\\\",{\\\"type\\\":\\\"NoneType\\\",\\\"value\\\":null}],[\\\"params_raw\\\",{\\\"mapping\\\":[[{\\\"type\\\":\\\"str\\\",\\\"value\\\":\\\"w\\\"},{\\\"type\\\":\\\"str\\\",\\\"value\\\":\\\"8u\\\"}],[{\\\"type\\\":\\\"str\\\",\\\"value\\\":\\\"l\\\"},{\\\"type\\\":\\\"str\\\",\\\"value\\\":\\\"1u\\\"}]]}],[\\\"param_scope\\\",{\\\"mapping\\\":[]}],[\\\"specialized_params\\\",{\\\"items\\\":[],\\\"type\\\":\\\"set\\\"}],[\\\"pin_params\\\",{\\\"mapping\\\":[]}],[\\\"mult\\\",{\\\"type\\\":\\\"Decimal\\\",\\\"value\\\":\\\"1\\\"}],[\\\"refs\\\",{\\\"mapping\\\":[]}],[\\\"expr\\\",{\\\"type\\\":\\\"NoneType\\\",\\\"value\\\":null}],[\\\"oriented\\\",{\\\"type\\\":\\\"bool\\\",\\\"value\\\":false}],[\\\"kind_source\\\",{\\\"type\\\":\\\"str\\\",\\\"value\\\":\\\"model_card\\\"}],[\\\"dialect\\\",{\\\"type\\\":\\\"str\\\",\\\"value\\\":\\\"spice\\\"}],[\\\"src\\\",{\\\"type\\\":\\\"str\\\",\\\"value\\\":\\\"/workspace/Netlist2Schematic/tests/round7/fixtures/a108_exposed_dual.cir:12\\\"}],[\\\"blackbox\\\",{\\\"type\\\":\\\"bool\\\",\\\"value\\\":false}],[\\\"generic\\\",{\\\"type\\\":\\\"bool\\\",\\\"value\\\":false}]],\\\"type\\\":\\\"Device\\\"},{\\\"fields\\\":[[\\\"name\\\",{\\\"type\\\":\\\"str\\\",\\\"value\\\":\\\"M408\\\"}],[\\\"kind\\\",{\\\"type\\\":\\\"str\\\",\\\"value\\\":\\\"pmos\\\"}],[\\\"pins\\\",{\\\"mapping\\\":[[{\\\"type\\\":\\\"str\\\",\\\"value\\\":\\\"d\\\"},{\\\"type\\\":\\\"str\\\",\\\"value\\\":\\\"vout\\\"}],[{\\\"type\\\":\\\"str\\\",\\\"value\\\":\\\"g\\\"},{\\\"type\\\":\\\"str\\\",\\\"value\\\":\\\"ibias\\\"}],[{\\\"type\\\":\\\"str\\\",\\\"value\\\":\\\"s\\\"},{\\\"type\\\":\\\"str\\\",\\\"value\\\":\\\"vdd\\\"}],[{\\\"type\\\":\\\"str\\\",\\\"value\\\":\\\"b\\\"},{\\\"type\\\":\\\"str\\\",\\\"value\\\":\\\"vdd\\\"}]]}],[\\\"model\\\",{\\\"fields\\\":[[\\\"kind\\\",{\\\"type\\\":\\\"str\\\",\\\"value\\\":\\\"id\\\"}],[\\\"text\\\",{\\\"type\\\":\\\"str\\\",\\\"value\\\":\\\"PDEV\\\"}],[\\\"value\\\",{\\\"type\\\":\\\"NoneType\\\",\\\"value\\\":null}],[\\\"scope\\\",{\\\"type\\\":\\\"NoneType\\\",\\\"value\\\":null}],[\\\"dialect\\\",{\\\"type\\\":\\\"str\\\",\\\"value\\\":\\\"spice\\\"}]],\\\"type\\\":\\\"Canon\\\"}],[\\\"params\\\",{\\\"mapping\\\":[[{\\\"type\\\":\\\"str\\\",\\\"value\\\":\\\"w\\\"},{\\\"fields\\\":[[\\\"kind\\\",{\\\"type\\\":\\\"str\\\",\\\"value\\\":\\\"num\\\"}],[\\\"text\\\",{\\\"type\\\":\\\"str\\\",\\\"value\\\":\\\"6u\\\"}],[\\\"value\\\",{\\\"type\\\":\\\"Decimal\\\",\\\"value\\\":\\\"0.000006\\\"}],[\\\"scope\\\",{\\\"type\\\":\\\"NoneType\\\",\\\"value\\\":null}],[\\\"dialect\\\",{\\\"type\\\":\\\"str\\\",\\\"value\\\":\\\"spice\\\"}]],\\\"type\\\":\\\"Canon\\\"}],[{\\\"type\\\":\\\"str\\\",\\\"value\\\":\\\"l\\\"},{\\\"fields\\\":[[\\\"kind\\\",{\\\"type\\\":\\\"str\\\",\\\"value\\\":\\\"num\\\"}],[\\\"text\\\",{\\\"type\\\":\\\"str\\\",\\\"value\\\":\\\"1u\\\"}],[\\\"value\\\",{\\\"type\\\":\\\"Decimal\\\",\\\"value\\\":\\\"0.000001\\\"}],[\\\"scope\\\",{\\\"type\\\":\\\"NoneType\\\",\\\"value\\\":null}],[\\\"dialect\\\",{\\\"type\\\":\\\"str\\\",\\\"value\\\":\\\"spice\\\"}]],\\\"type\\\":\\\"Canon\\\"}]]}],[\\\"path\\\",{\\\"items\\\":[{\\\"type\\\":\\\"str\\\",\\\"value\\\":\\\"M408\\\"}],\\\"type\\\":\\\"tuple\\\"}],[\\\"letter\\\",{\\\"type\\\":\\\"str\\\",\\\"value\\\":\\\"M\\\"}],[\\\"spiceprefix\\\",{\\\"type\\\":\\\"str\\\",\\\"value\\\":\\\"\\\"}],[\\\"pin_names\\\",{\\\"type\\\":\\\"NoneType\\\",\\\"value\\\":null}],[\\\"params_raw\\\",{\\\"mapping\\\":[[{\\\"type\\\":\\\"str\\\",\\\"value\\\":\\\"w\\\"},{\\\"type\\\":\\\"str\\\",\\\"value\\\":\\\"6u\\\"}],[{\\\"type\\\":\\\"str\\\",\\\"value\\\":\\\"l\\\"},{\\\"type\\\":\\\"str\\\",\\\"value\\\":\\\"1u\\\"}]]}],[\\\"param_scope\\\",{\\\"mapping\\\":[]}],[\\\"specialized_params\\\",{\\\"items\\\":[],\\\"type\\\":\\\"set\\\"}],[\\\"pin_params\\\",{\\\"mapping\\\":[]}],[\\\"mult\\\",{\\\"type\\\":\\\"Decimal\\\",\\\"value\\\":\\\"1\\\"}],[\\\"refs\\\",{\\\"mapping\\\":[]}],[\\\"expr\\\",{\\\"type\\\":\\\"NoneType\\\",\\\"value\\\":null}],[\\\"oriented\\\",{\\\"type\\\":\\\"bool\\\",\\\"value\\\":false}],[\\\"kind_source\\\",{\\\"type\\\":\\\"str\\\",\\\"value\\\":\\\"model_card\\\"}],[\\\"dialect\\\",{\\\"type\\\":\\\"str\\\",\\\"value\\\":\\\"spice\\\"}],[\\\"src\\\",{\\\"type\\\":\\\"str\\\",\\\"value\\\":\\\"/workspace/Netlist2Schematic/tests/round7/fixtures/a108_exposed_dual.cir:13\\\"}],[\\\"blackbox\\\",{\\\"type\\\":\\\"bool\\\",\\\"value\\\":false}],[\\\"generic\\\",{\\\"type\\\":\\\"bool\\\",\\\"value\\\":false}]],\\\"type\\\":\\\"Device\\\"}],\\\"type\\\":\\\"list\\\"},\\\"device_schema\\\":[[\\\"C409\\\",\\\"\\\",null,null,false,false,\\\"keyword\\\",{},{},{}],[\\\"M401\\\",\\\"\\\",null,null,false,false,\\\"model_card\\\",{},{},{}],[\\\"M402\\\",\\\"\\\",null,null,false,false,\\\"model_card\\\",{},{},{}],[\\\"M403\\\",\\\"\\\",null,null,false,false,\\\"model_card\\\",{},{},{}],[\\\"M404\\\",\\\"\\\",null,null,false,false,\\\"model_card\\\",{},{},{}],[\\\"M405\\\",\\\"\\\",null,null,false,false,\\\"model_card\\\",{},{},{}],[\\\"M406\\\",\\\"\\\",null,null,false,false,\\\"model_card\\\",{},{},{}],[\\\"M407\\\",\\\"\\\",null,null,false,false,\\\"model_card\\\",{},{},{}],[\\\"M408\\\",\\\"\\\",null,null,false,false,\\\"model_card\\\",{},{},{}]],\\\"devices\\\":[[\\\"C409\\\",\\\"cap\\\",[[\\\"p\\\",\\\"n412\\\"],[\\\"n\\\",\\\"vout\\\"]],{\\\"type\\\":\\\"NoneType\\\",\\\"value\\\":null},[[\\\"value\\\",{\\\"fields\\\":[[\\\"kind\\\",{\\\"type\\\":\\\"str\\\",\\\"value\\\":\\\"num\\\"}],[\\\"text\\\",{\\\"type\\\":\\\"str\\\",\\\"value\\\":\\\"0.8p\\\"}],[\\\"value\\\",{\\\"type\\\":\\\"Decimal\\\",\\\"value\\\":\\\"8E-13\\\"}],[\\\"scope\\\",{\\\"type\\\":\\\"NoneType\\\",\\\"value\\\":null}],[\\\"dialect\\\",{\\\"type\\\":\\\"str\\\",\\\"value\\\":\\\"spice\\\"}]],\\\"type\\\":\\\"Canon\\\"}]],[[\\\"value\\\",\\\"0.8p\\\"]],\\\"1\\\",\\\"C\\\",[\\\"C409\\\"]],[\\\"M401\\\",\\\"pmos\\\",[[\\\"d\\\",\\\"n411\\\"],[\\\"g\\\",\\\"vinp\\\"],[\\\"s\\\",\\\"n413\\\"],[\\\"b\\\",\\\"vdd\\\"]],{\\\"fields\\\":[[\\\"kind\\\",{\\\"type\\\":\\\"str\\\",\\\"value\\\":\\\"id\\\"}],[\\\"text\\\",{\\\"type\\\":\\\"str\\\",\\\"value\\\":\\\"PDEV\\\"}],[\\\"value\\\",{\\\"type\\\":\\\"NoneType\\\",\\\"value\\\":null}],[\\\"scope\\\",{\\\"type\\\":\\\"NoneType\\\",\\\"value\\\":null}],[\\\"dialect\\\",{\\\"type\\\":\\\"str\\\",\\\"value\\\":\\\"spice\\\"}]],\\\"type\\\":\\\"Canon\\\"},[[\\\"w\\\",{\\\"fields\\\":[[\\\"kind\\\",{\\\"type\\\":\\\"str\\\",\\\"value\\\":\\\"num\\\"}],[\\\"text\\\",{\\\"type\\\":\\\"str\\\",\\\"value\\\":\\\"4u\\\"}],[\\\"value\\\",{\\\"type\\\":\\\"Decimal\\\",\\\"value\\\":\\\"0.000004\\\"}],[\\\"scope\\\",{\\\"type\\\":\\\"NoneType\\\",\\\"value\\\":null}],[\\\"dialect\\\",{\\\"type\\\":\\\"str\\\",\\\"value\\\":\\\"spice\\\"}]],\\\"type\\\":\\\"Canon\\\"}],[\\\"l\\\",{\\\"fields\\\":[[\\\"kind\\\",{\\\"type\\\":\\\"str\\\",\\\"value\\\":\\\"num\\\"}],[\\\"text\\\",{\\\"type\\\":\\\"str\\\",\\\"value\\\":\\\"1u\\\"}],[\\\"value\\\",{\\\"type\\\":\\\"Decimal\\\",\\\"value\\\":\\\"0.000001\\\"}],[\\\"scope\\\",{\\\"type\\\":\\\"NoneType\\\",\\\"value\\\":null}],[\\\"dialect\\\",{\\\"type\\\":\\\"str\\\",\\\"value\\\":\\\"spice\\\"}]],\\\"type\\\":\\\"Canon\\\"}]],[[\\\"w\\\",\\\"4u\\\"],[\\\"l\\\",\\\"1u\\\"]],\\\"1\\\",\\\"M\\\",[\\\"M401\\\"]],[\\\"M402\\\",\\\"pmos\\\",[[\\\"d\\\",\\\"n412\\\"],[\\\"g\\\",\\\"vinn\\\"],[\\\"s\\\",\\\"n413\\\"],[\\\"b\\\",\\\"vdd\\\"]],{\\\"fields\\\":[[\\\"kind\\\",{\\\"type\\\":\\\"str\\\",\\\"value\\\":\\\"id\\\"}],[\\\"text\\\",{\\\"type\\\":\\\"str\\\",\\\"value\\\":\\\"PDEV\\\"}],[\\\"value\\\",{\\\"type\\\":\\\"NoneType\\\",\\\"value\\\":null}],[\\\"scope\\\",{\\\"type\\\":\\\"NoneType\\\",\\\"value\\\":null}],[\\\"dialect\\\",{\\\"type\\\":\\\"str\\\",\\\"value\\\":\\\"spice\\\"}]],\\\"type\\\":\\\"Canon\\\"},[[\\\"w\\\",{\\\"fields\\\":[[\\\"kind\\\",{\\\"type\\\":\\\"str\\\",\\\"value\\\":\\\"num\\\"}],[\\\"text\\\",{\\\"type\\\":\\\"str\\\",\\\"value\\\":\\\"4u\\\"}],[\\\"value\\\",{\\\"type\\\":\\\"Decimal\\\",\\\"value\\\":\\\"0.000004\\\"}],[\\\"scope\\\",{\\\"type\\\":\\\"NoneType\\\",\\\"value\\\":null}],[\\\"dialect\\\",{\\\"type\\\":\\\"str\\\",\\\"value\\\":\\\"spice\\\"}]],\\\"type\\\":\\\"Canon\\\"}],[\\\"l\\\",{\\\"fields\\\":[[\\\"kind\\\",{\\\"type\\\":\\\"str\\\",\\\"value\\\":\\\"num\\\"}],[\\\"text\\\",{\\\"type\\\":\\\"str\\\",\\\"value\\\":\\\"1u\\\"}],[\\\"value\\\",{\\\"type\\\":\\\"Decimal\\\",\\\"value\\\":\\\"0.000001\\\"}],[\\\"scope\\\",{\\\"type\\\":\\\"NoneType\\\",\\\"value\\\":null}],[\\\"dialect\\\",{\\\"type\\\":\\\"str\\\",\\\"value\\\":\\\"spice\\\"}]],\\\"type\\\":\\\"Canon\\\"}]],[[\\\"w\\\",\\\"4u\\\"],[\\\"l\\\",\\\"1u\\\"]],\\\"1\\\",\\\"M\\\",[\\\"M402\\\"]],[\\\"M403\\\",\\\"pmos\\\",[[\\\"d\\\",\\\"n413\\\"],[\\\"g\\\",\\\"ibias\\\"],[\\\"s\\\",\\\"vdd\\\"],[\\\"b\\\",\\\"vdd\\\"]],{\\\"fields\\\":[[\\\"kind\\\",{\\\"type\\\":\\\"str\\\",\\\"value\\\":\\\"id\\\"}],[\\\"text\\\",{\\\"type\\\":\\\"str\\\",\\\"value\\\":\\\"PDEV\\\"}],[\\\"value\\\",{\\\"type\\\":\\\"NoneType\\\",\\\"value\\\":null}],[\\\"scope\\\",{\\\"type\\\":\\\"NoneType\\\",\\\"value\\\":null}],[\\\"dialect\\\",{\\\"type\\\":\\\"str\\\",\\\"value\\\":\\\"spice\\\"}]],\\\"type\\\":\\\"Canon\\\"},[[\\\"w\\\",{\\\"fields\\\":[[\\\"kind\\\",{\\\"type\\\":\\\"str\\\",\\\"value\\\":\\\"num\\\"}],[\\\"text\\\",{\\\"type\\\":\\\"str\\\",\\\"value\\\":\\\"6u\\\"}],[\\\"value\\\",{\\\"type\\\":\\\"Decimal\\\",\\\"value\\\":\\\"0.000006\\\"}],[\\\"scope\\\",{\\\"type\\\":\\\"NoneType\\\",\\\"value\\\":null}],[\\\"dialect\\\",{\\\"type\\\":\\\"str\\\",\\\"value\\\":\\\"spice\\\"}]],\\\"type\\\":\\\"Canon\\\"}],[\\\"l\\\",{\\\"fields\\\":[[\\\"kind\\\",{\\\"type\\\":\\\"str\\\",\\\"value\\\":\\\"num\\\"}],[\\\"text\\\",{\\\"type\\\":\\\"str\\\",\\\"value\\\":\\\"1u\\\"}],[\\\"value\\\",{\\\"type\\\":\\\"Decimal\\\",\\\"value\\\":\\\"0.000001\\\"}],[\\\"scope\\\",{\\\"type\\\":\\\"NoneType\\\",\\\"value\\\":null}],[\\\"dialect\\\",{\\\"type\\\":\\\"str\\\",\\\"value\\\":\\\"spice\\\"}]],\\\"type\\\":\\\"Canon\\\"}]],[[\\\"w\\\",\\\"6u\\\"],[\\\"l\\\",\\\"1u\\\"]],\\\"1\\\",\\\"M\\\",[\\\"M403\\\"]],[\\\"M404\\\",\\\"nmos\\\",[[\\\"d\\\",\\\"n411\\\"],[\\\"g\\\",\\\"n411\\\"],[\\\"s\\\",\\\"vss\\\"],[\\\"b\\\",\\\"vss\\\"]],{\\\"fields\\\":[[\\\"kind\\\",{\\\"type\\\":\\\"str\\\",\\\"value\\\":\\\"id\\\"}],[\\\"text\\\",{\\\"type\\\":\\\"str\\\",\\\"value\\\":\\\"NDEV\\\"}],[\\\"value\\\",{\\\"type\\\":\\\"NoneType\\\",\\\"value\\\":null}],[\\\"scope\\\",{\\\"type\\\":\\\"NoneType\\\",\\\"value\\\":null}],[\\\"dialect\\\",{\\\"type\\\":\\\"str\\\",\\\"value\\\":\\\"spice\\\"}]],\\\"type\\\":\\\"Canon\\\"},[[\\\"w\\\",{\\\"fields\\\":[[\\\"kind\\\",{\\\"type\\\":\\\"str\\\",\\\"value\\\":\\\"num\\\"}],[\\\"text\\\",{\\\"type\\\":\\\"str\\\",\\\"value\\\":\\\"2u\\\"}],[\\\"value\\\",{\\\"type\\\":\\\"Decimal\\\",\\\"value\\\":\\\"0.000002\\\"}],[\\\"scope\\\",{\\\"type\\\":\\\"NoneType\\\",\\\"value\\\":null}],[\\\"dialect\\\",{\\\"type\\\":\\\"str\\\",\\\"value\\\":\\\"spice\\\"}]],\\\"type\\\":\\\"Canon\\\"}],[\\\"l\\\",{\\\"fields\\\":[[\\\"kind\\\",{\\\"type\\\":\\\"str\\\",\\\"value\\\":\\\"num\\\"}],[\\\"text\\\",{\\\"type\\\":\\\"str\\\",\\\"value\\\":\\\"1u\\\"}],[\\\"value\\\",{\\\"type\\\":\\\"Decimal\\\",\\\"value\\\":\\\"0.000001\\\"}],[\\\"scope\\\",{\\\"type\\\":\\\"NoneType\\\",\\\"value\\\":null}],[\\\"dialect\\\",{\\\"type\\\":\\\"str\\\",\\\"value\\\":\\\"spice\\\"}]],\\\"type\\\":\\\"Canon\\\"}]],[[\\\"w\\\",\\\"2u\\\"],[\\\"l\\\",\\\"1u\\\"]],\\\"1\\\",\\\"M\\\",[\\\"M404\\\"]],[\\\"M405\\\",\\\"nmos\\\",[[\\\"d\\\",\\\"n412\\\"],[\\\"g\\\",\\\"n411\\\"],[\\\"s\\\",\\\"vss\\\"],[\\\"b\\\",\\\"vss\\\"]],{\\\"fields\\\":[[\\\"kind\\\",{\\\"type\\\":\\\"str\\\",\\\"value\\\":\\\"id\\\"}],[\\\"text\\\",{\\\"type\\\":\\\"str\\\",\\\"value\\\":\\\"NDEV\\\"}],[\\\"value\\\",{\\\"type\\\":\\\"NoneType\\\",\\\"value\\\":null}],[\\\"scope\\\",{\\\"type\\\":\\\"NoneType\\\",\\\"value\\\":null}],[\\\"dialect\\\",{\\\"type\\\":\\\"str\\\",\\\"value\\\":\\\"spice\\\"}]],\\\"type\\\":\\\"Canon\\\"},[[\\\"w\\\",{\\\"fields\\\":[[\\\"kind\\\",{\\\"type\\\":\\\"str\\\",\\\"value\\\":\\\"num\\\"}],[\\\"text\\\",{\\\"type\\\":\\\"str\\\",\\\"value\\\":\\\"2u\\\"}],[\\\"value\\\",{\\\"type\\\":\\\"Decimal\\\",\\\"value\\\":\\\"0.000002\\\"}],[\\\"scope\\\",{\\\"type\\\":\\\"NoneType\\\",\\\"value\\\":null}],[\\\"dialect\\\",{\\\"type\\\":\\\"str\\\",\\\"value\\\":\\\"spice\\\"}]],\\\"type\\\":\\\"Canon\\\"}],[\\\"l\\\",{\\\"fields\\\":[[\\\"kind\\\",{\\\"type\\\":\\\"str\\\",\\\"value\\\":\\\"num\\\"}],[\\\"text\\\",{\\\"type\\\":\\\"str\\\",\\\"value\\\":\\\"1u\\\"}],[\\\"value\\\",{\\\"type\\\":\\\"Decimal\\\",\\\"value\\\":\\\"0.000001\\\"}],[\\\"scope\\\",{\\\"type\\\":\\\"NoneType\\\",\\\"value\\\":null}],[\\\"dialect\\\",{\\\"type\\\":\\\"str\\\",\\\"value\\\":\\\"spice\\\"}]],\\\"type\\\":\\\"Canon\\\"}]],[[\\\"w\\\",\\\"2u\\\"],[\\\"l\\\",\\\"1u\\\"]],\\\"1\\\",\\\"M\\\",[\\\"M405\\\"]],[\\\"M406\\\",\\\"pmos\\\",[[\\\"d\\\",\\\"ibias\\\"],[\\\"g\\\",\\\"ibias\\\"],[\\\"s\\\",\\\"vdd\\\"],[\\\"b\\\",\\\"vdd\\\"]],{\\\"fields\\\":[[\\\"kind\\\",{\\\"type\\\":\\\"str\\\",\\\"value\\\":\\\"id\\\"}],[\\\"text\\\",{\\\"type\\\":\\\"str\\\",\\\"value\\\":\\\"PDEV\\\"}],[\\\"value\\\",{\\\"type\\\":\\\"NoneType\\\",\\\"value\\\":null}],[\\\"scope\\\",{\\\"type\\\":\\\"NoneType\\\",\\\"value\\\":null}],[\\\"dialect\\\",{\\\"type\\\":\\\"str\\\",\\\"value\\\":\\\"spice\\\"}]],\\\"type\\\":\\\"Canon\\\"},[[\\\"w\\\",{\\\"fields\\\":[[\\\"kind\\\",{\\\"type\\\":\\\"str\\\",\\\"value\\\":\\\"num\\\"}],[\\\"text\\\",{\\\"type\\\":\\\"str\\\",\\\"value\\\":\\\"3u\\\"}],[\\\"value\\\",{\\\"type\\\":\\\"Decimal\\\",\\\"value\\\":\\\"0.000003\\\"}],[\\\"scope\\\",{\\\"type\\\":\\\"NoneType\\\",\\\"value\\\":null}],[\\\"dialect\\\",{\\\"type\\\":\\\"str\\\",\\\"value\\\":\\\"spice\\\"}]],\\\"type\\\":\\\"Canon\\\"}],[\\\"l\\\",{\\\"fields\\\":[[\\\"kind\\\",{\\\"type\\\":\\\"str\\\",\\\"value\\\":\\\"num\\\"}],[\\\"text\\\",{\\\"type\\\":\\\"str\\\",\\\"value\\\":\\\"1u\\\"}],[\\\"value\\\",{\\\"type\\\":\\\"Decimal\\\",\\\"value\\\":\\\"0.000001\\\"}],[\\\"scope\\\",{\\\"type\\\":\\\"NoneType\\\",\\\"value\\\":null}],[\\\"dialect\\\",{\\\"type\\\":\\\"str\\\",\\\"value\\\":\\\"spice\\\"}]],\\\"type\\\":\\\"Canon\\\"}]],[[\\\"w\\\",\\\"3u\\\"],[\\\"l\\\",\\\"1u\\\"]],\\\"1\\\",\\\"M\\\",[\\\"M406\\\"]],[\\\"M407\\\",\\\"nmos\\\",[[\\\"d\\\",\\\"vout\\\"],[\\\"g\\\",\\\"n412\\\"],[\\\"s\\\",\\\"vss\\\"],[\\\"b\\\",\\\"vss\\\"]],{\\\"fields\\\":[[\\\"kind\\\",{\\\"type\\\":\\\"str\\\",\\\"value\\\":\\\"id\\\"}],[\\\"text\\\",{\\\"type\\\":\\\"str\\\",\\\"value\\\":\\\"NDEV\\\"}],[\\\"value\\\",{\\\"type\\\":\\\"NoneType\\\",\\\"value\\\":null}],[\\\"scope\\\",{\\\"type\\\":\\\"NoneType\\\",\\\"value\\\":null}],[\\\"dialect\\\",{\\\"type\\\":\\\"str\\\",\\\"value\\\":\\\"spice\\\"}]],\\\"type\\\":\\\"Canon\\\"},[[\\\"w\\\",{\\\"fields\\\":[[\\\"kind\\\",{\\\"type\\\":\\\"str\\\",\\\"value\\\":\\\"num\\\"}],[\\\"text\\\",{\\\"type\\\":\\\"str\\\",\\\"value\\\":\\\"8u\\\"}],[\\\"value\\\",{\\\"type\\\":\\\"Decimal\\\",\\\"value\\\":\\\"0.000008\\\"}],[\\\"scope\\\",{\\\"type\\\":\\\"NoneType\\\",\\\"value\\\":null}],[\\\"dialect\\\",{\\\"type\\\":\\\"str\\\",\\\"value\\\":\\\"spice\\\"}]],\\\"type\\\":\\\"Canon\\\"}],[\\\"l\\\",{\\\"fields\\\":[[\\\"kind\\\",{\\\"type\\\":\\\"str\\\",\\\"value\\\":\\\"num\\\"}],[\\\"text\\\",{\\\"type\\\":\\\"str\\\",\\\"value\\\":\\\"1u\\\"}],[\\\"value\\\",{\\\"type\\\":\\\"Decimal\\\",\\\"value\\\":\\\"0.000001\\\"}],[\\\"scope\\\",{\\\"type\\\":\\\"NoneType\\\",\\\"value\\\":null}],[\\\"dialect\\\",{\\\"type\\\":\\\"str\\\",\\\"value\\\":\\\"spice\\\"}]],\\\"type\\\":\\\"Canon\\\"}]],[[\\\"w\\\",\\\"8u\\\"],[\\\"l\\\",\\\"1u\\\"]],\\\"1\\\",\\\"M\\\",[\\\"M407\\\"]],[\\\"M408\\\",\\\"pmos\\\",[[\\\"d\\\",\\\"vout\\\"],[\\\"g\\\",\\\"ibias\\\"],[\\\"s\\\",\\\"vdd\\\"],[\\\"b\\\",\\\"vdd\\\"]],{\\\"fields\\\":[[\\\"kind\\\",{\\\"type\\\":\\\"str\\\",\\\"value\\\":\\\"id\\\"}],[\\\"text\\\",{\\\"type\\\":\\\"str\\\",\\\"value\\\":\\\"PDEV\\\"}],[\\\"value\\\",{\\\"type\\\":\\\"NoneType\\\",\\\"value\\\":null}],[\\\"scope\\\",{\\\"type\\\":\\\"NoneType\\\",\\\"value\\\":null}],[\\\"dialect\\\",{\\\"type\\\":\\\"str\\\",\\\"value\\\":\\\"spice\\\"}]],\\\"type\\\":\\\"Canon\\\"},[[\\\"w\\\",{\\\"fields\\\":[[\\\"kind\\\",{\\\"type\\\":\\\"str\\\",\\\"value\\\":\\\"num\\\"}],[\\\"text\\\",{\\\"type\\\":\\\"str\\\",\\\"value\\\":\\\"6u\\\"}],[\\\"value\\\",{\\\"type\\\":\\\"Decimal\\\",\\\"value\\\":\\\"0.000006\\\"}],[\\\"scope\\\",{\\\"type\\\":\\\"NoneType\\\",\\\"value\\\":null}],[\\\"dialect\\\",{\\\"type\\\":\\\"str\\\",\\\"value\\\":\\\"spice\\\"}]],\\\"type\\\":\\\"Canon\\\"}],[\\\"l\\\",{\\\"fields\\\":[[\\\"kind\\\",{\\\"type\\\":\\\"str\\\",\\\"value\\\":\\\"num\\\"}],[\\\"text\\\",{\\\"type\\\":\\\"str\\\",\\\"value\\\":\\\"1u\\\"}],[\\\"value\\\",{\\\"type\\\":\\\"Decimal\\\",\\\"value\\\":\\\"0.000001\\\"}],[\\\"scope\\\",{\\\"type\\\":\\\"NoneType\\\",\\\"value\\\":null}],[\\\"dialect\\\",{\\\"type\\\":\\\"str\\\",\\\"value\\\":\\\"spice\\\"}]],\\\"type\\\":\\\"Canon\\\"}]],[[\\\"w\\\",\\\"6u\\\"],[\\\"l\\\",\\\"1u\\\"]],\\\"1\\\",\\\"M\\\",[\\\"M408\\\"]]],\\\"dialect\\\":\\\"spice\\\",\\\"directives\\\":{\\\"items\\\":[],\\\"type\\\":\\\"list\\\"},\\\"globals\\\":[\\\"0\\\"],\\\"interface\\\":{\\\"aliases\\\":{},\\\"dialect\\\":\\\"spice\\\",\\\"ground\\\":\\\"0\\\",\\\"ground_alias\\\":null,\\\"ports\\\":[{\\\"direction\\\":null,\\\"index\\\":0,\\\"name\\\":\\\"vinp\\\",\\\"role\\\":\\\"signal\\\",\\\"source\\\":\\\"declared\\\"},{\\\"direction\\\":null,\\\"index\\\":1,\\\"name\\\":\\\"vinn\\\",\\\"role\\\":\\\"signal\\\",\\\"source\\\":\\\"declared\\\"},{\\\"direction\\\":null,\\\"index\\\":2,\\\"name\\\":\\\"vout\\\",\\\"role\\\":\\\"signal\\\",\\\"source\\\":\\\"declared\\\"},{\\\"direction\\\":null,\\\"index\\\":3,\\\"name\\\":\\\"vdd\\\",\\\"role\\\":\\\"supply\\\",\\\"source\\\":\\\"declared\\\"},{\\\"direction\\\":null,\\\"index\\\":4,\\\"name\\\":\\\"vss\\\",\\\"role\\\":\\\"ground\\\",\\\"source\\\":\\\"declared\\\"},{\\\"direction\\\":null,\\\"index\\\":5,\\\"name\\\":\\\"ibias\\\",\\\"role\\\":\\\"signal\\\",\\\"source\\\":\\\"declared\\\"}],\\\"rails\\\":{\\\"vdd\\\":{\\\"domain\\\":\\\"vdd\\\",\\\"kind\\\":\\\"supply\\\",\\\"net\\\":\\\"vdd\\\",\\\"source\\\":\\\"name_list\\\"},\\\"vss\\\":{\\\"domain\\\":null,\\\"kind\\\":\\\"ground\\\",\\\"net\\\":\\\"vss\\\",\\\"source\\\":\\\"name_list\\\"}},\\\"source\\\":\\\"declared\\\",\\\"supply_alias\\\":null},\\\"interface_ports\\\":[{\\\"direction\\\":null,\\\"index\\\":0,\\\"name\\\":\\\"vinp\\\",\\\"role\\\":\\\"signal\\\",\\\"source\\\":\\\"declared\\\"},{\\\"direction\\\":null,\\\"index\\\":1,\\\"name\\\":\\\"vinn\\\",\\\"role\\\":\\\"signal\\\",\\\"source\\\":\\\"declared\\\"},{\\\"direction\\\":null,\\\"index\\\":2,\\\"name\\\":\\\"vout\\\",\\\"role\\\":\\\"signal\\\",\\\"source\\\":\\\"declared\\\"},{\\\"direction\\\":null,\\\"index\\\":3,\\\"name\\\":\\\"vdd\\\",\\\"role\\\":\\\"supply\\\",\\\"source\\\":\\\"declared\\\"},{\\\"direction\\\":null,\\\"index\\\":4,\\\"name\\\":\\\"vss\\\",\\\"role\\\":\\\"ground\\\",\\\"source\\\":\\\"declared\\\"},{\\\"direction\\\":null,\\\"index\\\":5,\\\"name\\\":\\\"ibias\\\",\\\"role\\\":\\\"signal\\\",\\\"source\\\":\\\"declared\\\"}],\\\"models\\\":{\\\"mapping\\\":[[{\\\"type\\\":\\\"str\\\",\\\"value\\\":\\\"NDEV\\\"},{\\\"fields\\\":[[\\\"name\\\",{\\\"type\\\":\\\"str\\\",\\\"value\\\":\\\"NDEV\\\"}],[\\\"type\\\",{\\\"type\\\":\\\"str\\\",\\\"value\\\":\\\"nmos\\\"}],[\\\"level\\\",{\\\"type\\\":\\\"str\\\",\\\"value\\\":\\\"1\\\"}],[\\\"params_raw\\\",{\\\"mapping\\\":[[{\\\"type\\\":\\\"str\\\",\\\"value\\\":\\\"level\\\"},{\\\"type\\\":\\\"str\\\",\\\"value\\\":\\\"1\\\"}],[{\\\"type\\\":\\\"str\\\",\\\"value\\\":\\\"vto\\\"},{\\\"type\\\":\\\"str\\\",\\\"value\\\":\\\"0.45\\\"}],[{\\\"type\\\":\\\"str\\\",\\\"value\\\":\\\"kp\\\"},{\\\"type\\\":\\\"str\\\",\\\"value\\\":\\\"80u\\\"}]]}],[\\\"params\\\",{\\\"mapping\\\":[[{\\\"type\\\":\\\"str\\\",\\\"value\\\":\\\"level\\\"},{\\\"fields\\\":[[\\\"kind\\\",{\\\"type\\\":\\\"str\\\",\\\"value\\\":\\\"num\\\"}],[\\\"text\\\",{\\\"type\\\":\\\"str\\\",\\\"value\\\":\\\"1\\\"}],[\\\"value\\\",{\\\"type\\\":\\\"Decimal\\\",\\\"value\\\":\\\"1\\\"}],[\\\"scope\\\",{\\\"type\\\":\\\"NoneType\\\",\\\"value\\\":null}],[\\\"dialect\\\",{\\\"type\\\":\\\"str\\\",\\\"value\\\":\\\"spice\\\"}]],\\\"type\\\":\\\"Canon\\\"}],[{\\\"type\\\":\\\"str\\\",\\\"value\\\":\\\"vto\\\"},{\\\"fields\\\":[[\\\"kind\\\",{\\\"type\\\":\\\"str\\\",\\\"value\\\":\\\"num\\\"}],[\\\"text\\\",{\\\"type\\\":\\\"str\\\",\\\"value\\\":\\\"0.45\\\"}],[\\\"value\\\",{\\\"type\\\":\\\"Decimal\\\",\\\"value\\\":\\\"0.45\\\"}],[\\\"scope\\\",{\\\"type\\\":\\\"NoneType\\\",\\\"value\\\":null}],[\\\"dialect\\\",{\\\"type\\\":\\\"str\\\",\\\"value\\\":\\\"spice\\\"}]],\\\"type\\\":\\\"Canon\\\"}],[{\\\"type\\\":\\\"str\\\",\\\"value\\\":\\\"kp\\\"},{\\\"fields\\\":[[\\\"kind\\\",{\\\"type\\\":\\\"str\\\",\\\"value\\\":\\\"num\\\"}],[\\\"text\\\",{\\\"type\\\":\\\"str\\\",\\\"value\\\":\\\"80u\\\"}],[\\\"value\\\",{\\\"type\\\":\\\"Decimal\\\",\\\"value\\\":\\\"0.000080\\\"}],[\\\"scope\\\",{\\\"type\\\":\\\"NoneType\\\",\\\"value\\\":null}],[\\\"dialect\\\",{\\\"type\\\":\\\"str\\\",\\\"value\\\":\\\"spice\\\"}]],\\\"type\\\":\\\"Canon\\\"}]]}]],\\\"type\\\":\\\"ModelCard\\\"}],[{\\\"type\\\":\\\"str\\\",\\\"value\\\":\\\"PDEV\\\"},{\\\"fields\\\":[[\\\"name\\\",{\\\"type\\\":\\\"str\\\",\\\"value\\\":\\\"PDEV\\\"}],[\\\"type\\\",{\\\"type\\\":\\\"str\\\",\\\"value\\\":\\\"pmos\\\"}],[\\\"level\\\",{\\\"type\\\":\\\"str\\\",\\\"value\\\":\\\"1\\\"}],[\\\"params_raw\\\",{\\\"mapping\\\":[[{\\\"type\\\":\\\"str\\\",\\\"value\\\":\\\"level\\\"},{\\\"type\\\":\\\"str\\\",\\\"value\\\":\\\"1\\\"}],[{\\\"type\\\":\\\"str\\\",\\\"value\\\":\\\"vto\\\"},{\\\"type\\\":\\\"str\\\",\\\"value\\\":\\\"-0.45\\\"}],[{\\\"type\\\":\\\"str\\\",\\\"value\\\":\\\"kp\\\"},{\\\"type\\\":\\\"str\\\",\\\"value\\\":\\\"30u\\\"}]]}],[\\\"params\\\",{\\\"mapping\\\":[[{\\\"type\\\":\\\"str\\\",\\\"value\\\":\\\"level\\\"},{\\\"fields\\\":[[\\\"kind\\\",{\\\"type\\\":\\\"str\\\",\\\"value\\\":\\\"num\\\"}],[\\\"text\\\",{\\\"type\\\":\\\"str\\\",\\\"value\\\":\\\"1\\\"}],[\\\"value\\\",{\\\"type\\\":\\\"Decimal\\\",\\\"value\\\":\\\"1\\\"}],[\\\"scope\\\",{\\\"type\\\":\\\"NoneType\\\",\\\"value\\\":null}],[\\\"dialect\\\",{\\\"type\\\":\\\"str\\\",\\\"value\\\":\\\"spice\\\"}]],\\\"type\\\":\\\"Canon\\\"}],[{\\\"type\\\":\\\"str\\\",\\\"value\\\":\\\"vto\\\"},{\\\"fields\\\":[[\\\"kind\\\",{\\\"type\\\":\\\"str\\\",\\\"value\\\":\\\"num\\\"}],[\\\"text\\\",{\\\"type\\\":\\\"str\\\",\\\"value\\\":\\\"-0.45\\\"}],[\\\"value\\\",{\\\"type\\\":\\\"Decimal\\\",\\\"value\\\":\\\"-0.45\\\"}],[\\\"scope\\\",{\\\"type\\\":\\\"NoneType\\\",\\\"value\\\":null}],[\\\"dialect\\\",{\\\"type\\\":\\\"str\\\",\\\"value\\\":\\\"spice\\\"}]],\\\"type\\\":\\\"Canon\\\"}],[{\\\"type\\\":\\\"str\\\",\\\"value\\\":\\\"kp\\\"},{\\\"fields\\\":[[\\\"kind\\\",{\\\"type\\\":\\\"str\\\",\\\"value\\\":\\\"num\\\"}],[\\\"text\\\",{\\\"type\\\":\\\"str\\\",\\\"value\\\":\\\"30u\\\"}],[\\\"value\\\",{\\\"type\\\":\\\"Decimal\\\",\\\"value\\\":\\\"0.000030\\\"}],[\\\"scope\\\",{\\\"type\\\":\\\"NoneType\\\",\\\"value\\\":null}],[\\\"dialect\\\",{\\\"type\\\":\\\"str\\\",\\\"value\\\":\\\"spice\\\"}]],\\\"type\\\":\\\"Canon\\\"}]]}]],\\\"type\\\":\\\"ModelCard\\\"}]]},\\\"options\\\":{\\\"mapping\\\":[]},\\\"parameters\\\":{\\\"mapping\\\":[]},\\\"ports\\\":[\\\"vinp\\\",\\\"vinn\\\",\\\"vout\\\",\\\"vdd\\\",\\\"vss\\\",\\\"ibias\\\"],\\\"requires\\\":{\\\"items\\\":[],\\\"type\\\":\\\"set\\\"},\\\"sim_context\\\":{\\\"mapping\\\":[]}}\",\"stage_of\":{\"mapping\":[[{\"type\":\"str\",\"value\":\"M406\"},{\"type\":\"str\",\"value\":\"S1\"}],[{\"type\":\"str\",\"value\":\"M403\"},{\"type\":\"str\",\"value\":\"S2\"}],[{\"type\":\"str\",\"value\":\"M401\"},{\"type\":\"str\",\"value\":\"S2\"}],[{\"type\":\"str\",\"value\":\"M405\"},{\"type\":\"str\",\"value\":\"S2\"}],[{\"type\":\"str\",\"value\":\"M402\"},{\"type\":\"str\",\"value\":\"S2\"}],[{\"type\":\"str\",\"value\":\"M404\"},{\"type\":\"str\",\"value\":\"S2\"}],[{\"type\":\"str\",\"value\":\"M407\"},{\"type\":\"str\",\"value\":\"S3\"}],[{\"type\":\"str\",\"value\":\"M408\"},{\"type\":\"str\",\"value\":\"S3\"}]]},\"stages\":[\"S1\",\"S2\",\"S3\"],\"units\":{\"mapping\":[[{\"type\":\"str\",\"value\":\"S1\"},{\"fields\":[[\"id\",{\"type\":\"str\",\"value\":\"S1\"}],[\"devices\",{\"items\":[{\"type\":\"str\",\"value\":\"M406\"}],\"type\":\"tuple\"}],[\"role\",{\"type\":\"str\",\"value\":\"bias\"}],[\"sig\",{\"items\":[{\"type\":\"str\",\"value\":\"0850f5f63a85b625\"}],\"type\":\"tuple\"}],[\"n_core\",{\"type\":\"int\",\"value\":1}]],\"type\":\"Unit\"}],[{\"type\":\"str\",\"value\":\"S2\"},{\"fields\":[[\"id\",{\"type\":\"str\",\"value\":\"S2\"}],[\"devices\",{\"items\":[{\"type\":\"str\",\"value\":\"M403\"},{\"type\":\"str\",\"value\":\"M401\"},{\"type\":\"str\",\"value\":\"M405\"},{\"type\":\"str\",\"value\":\"M402\"},{\"type\":\"str\",\"value\":\"M404\"}],\"type\":\"tuple\"}],[\"role\",{\"type\":\"str\",\"value\":\"input\"}],[\"sig\",{\"items\":[{\"type\":\"str\",\"value\":\"2e0865d326bd518d\"},{\"type\":\"str\",\"value\":\"93a2e69a2e94c506\"},{\"type\":\"str\",\"value\":\"9598f85b038e8aef\"},{\"type\":\"str\",\"value\":\"d36343abf1a0b1b6\"},{\"type\":\"str\",\"value\":\"db1707b563504746\"}],\"type\":\"tuple\"}],[\"n_core\",{\"type\":\"int\",\"value\":5}]],\"type\":\"Unit\"}],[{\"type\":\"str\",\"value\":\"S3\"},{\"fields\":[[\"id\",{\"type\":\"str\",\"value\":\"S3\"}],[\"devices\",{\"items\":[{\"type\":\"str\",\"value\":\"M407\"},{\"type\":\"str\",\"value\":\"M408\"}],\"type\":\"tuple\"}],[\"role\",{\"type\":\"str\",\"value\":\"output\"}],[\"sig\",{\"items\":[{\"type\":\"str\",\"value\":\"648ce0a9cf1ea39b\"},{\"type\":\"str\",\"value\":\"96dfc6f7bf574451\"}],\"type\":\"tuple\"}],[\"n_core\",{\"type\":\"int\",\"value\":2}]],\"type\":\"Unit\"}],[{\"type\":\"str\",\"value\":\"L0\"},{\"fields\":[[\"id\",{\"type\":\"str\",\"value\":\"L0\"}],[\"devices\",{\"items\":[{\"type\":\"str\",\"value\":\"M401\"},{\"type\":\"str\",\"value\":\"M402\"}],\"type\":\"tuple\"}],[\"role\",{\"type\":\"str\",\"value\":\"other\"}],[\"sig\",{\"items\":[{\"type\":\"str\",\"value\":\"0\"},{\"type\":\"str\",\"value\":\"lvl\"},{\"type\":\"str\",\"value\":\"pmos\"},{\"type\":\"str\",\"value\":\"pmos\"}],\"type\":\"tuple\"}],[\"n_core\",{\"type\":\"int\",\"value\":2}]],\"type\":\"Unit\"}],[{\"type\":\"str\",\"value\":\"L1\"},{\"fields\":[[\"id\",{\"type\":\"str\",\"value\":\"L1\"}],[\"devices\",{\"items\":[{\"type\":\"str\",\"value\":\"M407\"},{\"type\":\"str\",\"value\":\"C409\"},{\"type\":\"str\",\"value\":\"M403\"},{\"type\":\"str\",\"value\":\"M405\"},{\"type\":\"str\",\"value\":\"M404\"}],\"type\":\"tuple\"}],[\"role\",{\"type\":\"str\",\"value\":\"other\"}],[\"sig\",{\"items\":[{\"type\":\"str\",\"value\":\"1\"},{\"type\":\"str\",\"value\":\"cap\"},{\"type\":\"str\",\"value\":\"lvl\"},{\"type\":\"str\",\"value\":\"nmos\"},{\"type\":\"str\",\"value\":\"nmos\"},{\"type\":\"str\",\"value\":\"nmos\"},{\"type\":\"str\",\"value\":\"pmos\"}],\"type\":\"tuple\"}],[\"n_core\",{\"type\":\"int\",\"value\":4}]],\"type\":\"Unit\"}],[{\"type\":\"str\",\"value\":\"L2\"},{\"fields\":[[\"id\",{\"type\":\"str\",\"value\":\"L2\"}],[\"devices\",{\"items\":[{\"type\":\"str\",\"value\":\"M406\"},{\"type\":\"str\",\"value\":\"M408\"}],\"type\":\"tuple\"}],[\"role\",{\"type\":\"str\",\"value\":\"other\"}],[\"sig\",{\"items\":[{\"type\":\"str\",\"value\":\"2\"},{\"type\":\"str\",\"value\":\"lvl\"},{\"type\":\"str\",\"value\":\"pmos\"},{\"type\":\"str\",\"value\":\"pmos\"}],\"type\":\"tuple\"}],[\"n_core\",{\"type\":\"int\",\"value\":2}]],\"type\":\"Unit\"}]]}}",
+        "edge": [
+          "S1",
+          "left_of",
+          "S2"
+        ]
+      }
+    ]
+  },
+  "reference_contract_hash": "c68c66f312ca45a274fa7696cb0fc9e57895bf209278a45c544367f0e1456a40",
+  "reference_intent_binding": {
+    "contract_hash": "c68c66f312ca45a274fa7696cb0fc9e57895bf209278a45c544367f0e1456a40",
+    "original_digest": "44d774a5abe89cb09b17ea708adb0db400b0fc8d3bf38ec47407dd58dca70498",
+    "adjusted_digest": "9f6427db61ca633a8b7104d614e6761f9fc6e66492fa60f92fe9f26856bb7dba",
+    "removed": [
+      [
+        "S1",
+        "left_of",
+        "S2"
+      ]
+    ],
+    "added": [
+      [
+        "S1",
+        "left_of",
+        "S2"
+      ],
+      [
+        "S1",
+        "left_of",
+        "S3"
+      ]
+    ]
+  },
+  "reference_layout_mode": "external_core_left",
+  "reference_layout_saved": {
+    "contract_hash": "c68c66f312ca45a274fa7696cb0fc9e57895bf209278a45c544367f0e1456a40",
+    "text_sha256": "28f9c1ddba769b2ed3dd2317d5e60f41c6c4970453ded9aefe2bf2a091b50fcb",
+    "status": "passed",
+    "source_status": "required",
+    "observed": {
+      "M402": {
+        "pins": {
+          "g": [
+            "400",
+            "270"
+          ],
+          "s": [
+            "440",
+            "240"
+          ],
+          "d": [
+            "440",
+            "300"
+          ]
+        },
+        "body": [
+          "400",
+          "240",
+          "440",
+          "300"
+        ],
+        "symbol": "pmos3"
+      },
+      "M405": {
+        "pins": {
+          "g": [
+            "480",
+            "430"
+          ],
+          "d": [
+            "440",
+            "400"
+          ],
+          "s": [
+            "440",
+            "460"
+          ]
+        },
+        "body": [
+          "440",
+          "400",
+          "480",
+          "460"
+        ],
+        "symbol": "nmos3"
+      },
+      "M404": {
+        "pins": {
+          "g": [
+            "720",
+            "430"
+          ],
+          "d": [
+            "760",
+            "400"
+          ],
+          "s": [
+            "760",
+            "460"
+          ]
+        },
+        "body": [
+          "720",
+          "400",
+          "760",
+          "460"
+        ],
+        "symbol": "nmos3"
+      },
+      "M403": {
+        "pins": {
+          "g": [
+            "560",
+            "110"
+          ],
+          "s": [
+            "600",
+            "80"
+          ],
+          "d": [
+            "600",
+            "140"
+          ]
+        },
+        "body": [
+          "560",
+          "80",
+          "600",
+          "140"
+        ],
+        "symbol": "pmos3"
+      },
+      "M406": {
+        "pins": {
+          "g": [
+            "160",
+            "110"
+          ],
+          "s": [
+            "120",
+            "80"
+          ],
+          "d": [
+            "120",
+            "140"
+          ]
+        },
+        "body": [
+          "120",
+          "80",
+          "160",
+          "140"
+        ],
+        "symbol": "pmos3"
+      },
+      "M401": {
+        "pins": {
+          "g": [
+            "800",
+            "270"
+          ],
+          "s": [
+            "760",
+            "240"
+          ],
+          "d": [
+            "760",
+            "300"
+          ]
+        },
+        "body": [
+          "760",
+          "240",
+          "800",
+          "300"
+        ],
+        "symbol": "pmos3"
+      },
+      "M407": {
+        "pins": {
+          "g": [
+            "320",
+            "430"
+          ],
+          "d": [
+            "280",
+            "400"
+          ],
+          "s": [
+            "280",
+            "460"
+          ]
+        },
+        "body": [
+          "280",
+          "400",
+          "320",
+          "460"
+        ],
+        "symbol": "nmos3"
+      },
+      "M408": {
+        "pins": {
+          "g": [
+            "240",
+            "110"
+          ],
+          "s": [
+            "280",
+            "80"
+          ],
+          "d": [
+            "280",
+            "140"
+          ]
+        },
+        "body": [
+          "240",
+          "80",
+          "280",
+          "140"
+        ],
+        "symbol": "pmos3"
+      }
+    },
+    "grid_margin": 10
+  },
+  "selected_artifact": {
+    "file": "selected.drawio",
+    "candidate_idx": 0,
+    "candidate_file": "cand_000.drawio",
+    "direction_mirrored": false,
+    "normalized_file": "selected_normalized.drawio",
+    "normalized_sha256": "28f9c1ddba769b2ed3dd2317d5e60f41c6c4970453ded9aefe2bf2a091b50fcb",
+    "direction_frame": "resolved_actual",
+    "final_sha256": "28f9c1ddba769b2ed3dd2317d5e60f41c6c4970453ded9aefe2bf2a091b50fcb",
+    "DCO_artifact_sha256": "28f9c1ddba769b2ed3dd2317d5e60f41c6c4970453ded9aefe2bf2a091b50fcb"
+  },
+  "compensation_bridge": {
+    "requested": true,
+    "applied": false,
+    "layout_only": true,
+    "decline_reason": "source_regions_not_strictly_left_to_right",
+    "row_mode": "gain_drain_side"
+  },
+  "selected_placement": {
+    "hash": "8aa00289a29c5169",
+    "row": {
+      "M407": 2,
+      "M403": 0,
+      "M401": 1,
+      "M406": 0,
+      "M405": 2,
+      "M408": 0,
+      "M402": 1,
+      "M404": 2,
+      "C409": 2
+    },
+    "col": {
+      "M407": 1,
+      "M403": 3,
+      "M401": 4,
+      "M406": 0,
+      "M405": 2,
+      "M408": 1,
+      "M402": 2,
+      "M404": 4,
+      "C409": 6
+    },
+    "flipH": {
+      "M407": true,
+      "M403": false,
+      "M401": true,
+      "M406": true,
+      "M405": true,
+      "M408": false,
+      "M402": false,
+      "M404": false,
+      "C409": false
+    },
+    "flipV": {
+      "M407": false,
+      "M403": false,
+      "M401": false,
+      "M406": false,
+      "M405": false,
+      "M408": false,
+      "M402": false,
+      "M404": false,
+      "C409": false
+    },
+    "rung_dirs": {},
+    "geom": {
+      "0": [
+        0,
+        4
+      ]
+    },
+    "block_of": {
+      "M407": 0,
+      "M403": 0,
+      "M401": 0,
+      "M406": 0,
+      "M405": 0,
+      "M408": 0,
+      "M402": 0,
+      "M404": 0,
+      "C409": "rel"
+    }
+  },
+  "single_ended_gain_stage": {
+    "requested": true,
+    "applied": true,
+    "layout_only": true,
+    "decline_reason": null,
+    "output": "vout",
+    "output_incidences": [
+      {
+        "device": "C409",
+        "kind": "cap",
+        "role": "n"
+      },
+      {
+        "device": "M407",
+        "kind": "nmos",
+        "role": "d"
+      },
+      {
+        "device": "M408",
+        "kind": "pmos",
+        "role": "d"
+      }
+    ],
+    "input_pair": [
+      "M401",
+      "M402"
+    ],
+    "inputs": [
+      "vinn",
+      "vinp"
+    ],
+    "gain": "M407",
+    "load": "M408",
+    "reference": "M406",
+    "driver_node": "n412",
+    "bias_node": "ibias",
+    "stages": {
+      "output": "S3",
+      "driver": "S2"
+    },
+    "stage_devices": {
+      "S3": [
+        "M407",
+        "M408"
+      ],
+      "S2": [
+        "M401",
+        "M402",
+        "M403",
+        "M404",
+        "M405"
+      ]
+    },
+    "compensation": {
+      "devices": [
+        {
+          "device": "C409",
+          "kind": "cap",
+          "pins": {
+            "p": "n412",
+            "n": "vout"
+          },
+          "params": {
+            "value": "0.8p"
+          }
+        }
+      ],
+      "intermediate": null
+    },
+    "device_roles": {
+      "M407": {
+        "pins": {
+          "d": "vout",
+          "g": "n412",
+          "s": "vss",
+          "b": "vss"
+        },
+        "model": "NDEV",
+        "params": {
+          "w": "8u",
+          "l": "1u"
+        }
+      },
+      "M408": {
+        "pins": {
+          "d": "vout",
+          "g": "ibias",
+          "s": "vdd",
+          "b": "vdd"
+        },
+        "model": "PDEV",
+        "params": {
+          "w": "6u",
+          "l": "1u"
+        }
+      },
+      "M406": {
+        "pins": {
+          "d": "ibias",
+          "g": "ibias",
+          "s": "vdd",
+          "b": "vdd"
+        },
+        "model": "PDEV",
+        "params": {
+          "w": "3u",
+          "l": "1u"
+        }
+      }
+    }
+  },
+  "complete_gain_stage": {
+    "requested": true,
+    "applied": true,
+    "layout_only": true,
+    "decline_reason": null,
+    "raw_blocks": [
+      {
+        "role": "bias",
+        "devices": [
+          "M406"
+        ]
+      },
+      {
+        "role": "output",
+        "devices": [
+          "M407",
+          "M408"
+        ]
+      },
+      {
+        "role": "input",
+        "devices": [
+          "M401",
+          "M402",
+          "M403",
+          "M404",
+          "M405"
+        ]
+      }
+    ],
+    "proof": {
+      "output": "vout",
+      "output_incidences": [
+        {
+          "device": "C409",
+          "kind": "cap",
+          "role": "n"
+        },
+        {
+          "device": "M407",
+          "kind": "nmos",
+          "role": "d"
+        },
+        {
+          "device": "M408",
+          "kind": "pmos",
+          "role": "d"
+        }
+      ],
+      "input_pair": [
+        "M401",
+        "M402"
+      ],
+      "inputs": [
+        "vinn",
+        "vinp"
+      ],
+      "gain": "M407",
+      "load": "M408",
+      "reference": "M406",
+      "driver_node": "n412",
+      "bias_node": "ibias",
+      "stages": {
+        "output": "raw_1",
+        "driver": "raw_2"
+      },
+      "stage_devices": {
+        "raw_1": [
+          "M407",
+          "M408"
+        ],
+        "raw_2": [
+          "M401",
+          "M402",
+          "M403",
+          "M404",
+          "M405"
+        ]
+      },
+      "compensation": {
+        "devices": [
+          {
+            "device": "C409",
+            "kind": "cap",
+            "pins": {
+              "p": "n412",
+              "n": "vout"
+            },
+            "params": {
+              "value": "0.8p"
+            }
+          }
+        ],
+        "intermediate": null
+      },
+      "device_roles": {
+        "M407": {
+          "pins": {
+            "d": "vout",
+            "g": "n412",
+            "s": "vss",
+            "b": "vss"
+          },
+          "model": "NDEV",
+          "params": {
+            "w": "8u",
+            "l": "1u"
+          }
+        },
+        "M408": {
+          "pins": {
+            "d": "vout",
+            "g": "ibias",
+            "s": "vdd",
+            "b": "vdd"
+          },
+          "model": "PDEV",
+          "params": {
+            "w": "6u",
+            "l": "1u"
+          }
+        },
+        "M406": {
+          "pins": {
+            "d": "ibias",
+            "g": "ibias",
+            "s": "vdd",
+            "b": "vdd"
+          },
+          "model": "PDEV",
+          "params": {
+            "w": "3u",
+            "l": "1u"
+          }
+        }
+      }
+    },
+    "keep_core": [
+      "M407",
+      "M408"
+    ],
+    "raw_output_members": [
+      "M407",
+      "M408"
+    ],
+    "before_members": [
+      [
+        "M406"
+      ],
+      [
+        "M401",
+        "M402",
+        "M403",
+        "M404",
+        "M405",
+        "M407",
+        "M408"
+      ]
+    ],
+    "final_proof": {
+      "output": "vout",
+      "output_incidences": [
+        {
+          "device": "C409",
+          "kind": "cap",
+          "role": "n"
+        },
+        {
+          "device": "M407",
+          "kind": "nmos",
+          "role": "d"
+        },
+        {
+          "device": "M408",
+          "kind": "pmos",
+          "role": "d"
+        }
+      ],
+      "input_pair": [
+        "M401",
+        "M402"
+      ],
+      "inputs": [
+        "vinn",
+        "vinp"
+      ],
+      "gain": "M407",
+      "load": "M408",
+      "reference": "M406",
+      "driver_node": "n412",
+      "bias_node": "ibias",
+      "stages": {
+        "output": "S3",
+        "driver": "S2"
+      },
+      "stage_devices": {
+        "S3": [
+          "M407",
+          "M408"
+        ],
+        "S2": [
+          "M401",
+          "M402",
+          "M403",
+          "M404",
+          "M405"
+        ]
+      },
+      "compensation": {
+        "devices": [
+          {
+            "device": "C409",
+            "kind": "cap",
+            "pins": {
+              "p": "n412",
+              "n": "vout"
+            },
+            "params": {
+              "value": "0.8p"
+            }
+          }
+        ],
+        "intermediate": null
+      },
+      "device_roles": {
+        "M407": {
+          "pins": {
+            "d": "vout",
+            "g": "n412",
+            "s": "vss",
+            "b": "vss"
+          },
+          "model": "NDEV",
+          "params": {
+            "w": "8u",
+            "l": "1u"
+          }
+        },
+        "M408": {
+          "pins": {
+            "d": "vout",
+            "g": "ibias",
+            "s": "vdd",
+            "b": "vdd"
+          },
+          "model": "PDEV",
+          "params": {
+            "w": "6u",
+            "l": "1u"
+          }
+        },
+        "M406": {
+          "pins": {
+            "d": "ibias",
+            "g": "ibias",
+            "s": "vdd",
+            "b": "vdd"
+          },
+          "model": "PDEV",
+          "params": {
+            "w": "3u",
+            "l": "1u"
+          }
+        }
+      }
+    },
+    "after_members": [
+      [
+        "M406"
+      ],
+      [
+        "M401",
+        "M402",
+        "M403",
+        "M404",
+        "M405"
+      ],
+      [
+        "M407",
+        "M408"
+      ]
+    ]
+  },
+  "cid": "a108_exposed_dual",
+  "seed": 0,
+  "intent": {
+    "aspect_glyph": true,
+    "axis_groups": [
+      [
+        "S2"
+      ],
+      [
+        "S3"
+      ]
+    ],
+    "axis_per_pair": true,
+    "bias_nets": [],
+    "ends_free": false,
+    "flow_rtl": [],
+    "function": "",
+    "ground": [
+      "vss"
+    ],
+    "groups": [
+      {
+        "devices": [
+          "M406"
+        ],
+        "id": "S1",
+        "name": "bias"
+      },
+      {
+        "devices": [
+          "M403",
+          "M401",
+          "M405",
+          "M402",
+          "M404"
+        ],
+        "id": "S2",
+        "name": "input"
+      },
+      {
+        "devices": [
+          "M407",
+          "M408"
+        ],
+        "id": "S3",
+        "name": "output"
+      }
+    ],
+    "label_nets": [],
+    "pair_axis": "vertical",
+    "pairs": [
+      [
+        "M401",
+        "M402"
+      ],
+      [
+        "M404",
+        "M405"
+      ]
+    ],
+    "port_roles": {
+      "ibias": "bias",
+      "vdd": "supply",
+      "vinn": "signal_in",
+      "vinp": "signal_in",
+      "vout": "signal_out",
+      "vss": "ground"
+    },
+    "port_sides": {
+      "vinn": "right",
+      "vinp": "left",
+      "vout": "right"
+    },
+    "quads": [],
+    "references": [
+      [
+        "M406",
+        [
+          "M403",
+          "M408"
+        ]
+      ]
+    ],
+    "relations": [
+      [
+        "S3",
+        "right_of",
+        "S2"
+      ],
+      [
+        "S1",
+        "left_of",
+        "S2"
+      ],
+      [
+        "S1",
+        "left_of",
+        "S3"
+      ]
+    ],
+    "repairs": [
+      "a106: compensated common-source stage S3 right of S2"
+    ],
+    "source": "rules",
+    "split_nets": [],
+    "stacks": [
+      [
+        "M401",
+        "M404"
+      ]
+    ],
+    "supply": [
+      "vdd"
+    ]
+  },
+  "compensation_row_mode": "gain_drain_side"
+}

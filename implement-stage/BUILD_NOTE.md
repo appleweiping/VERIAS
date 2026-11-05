@@ -634,3 +634,59 @@ passing and failing controls remain available for the correction. The new
 saved-geometry module passed110 isolated tests, including34 frozen literal
 controls, but still requires independent review. These isolated results are
 not part of the above active-checkout regression or full framework acceptance.
+
+## A114 implementation promotion — 2026-11-05 UTC
+
+Source freeze002 was accepted after191 isolated tests and independent controls:
+79 main,44 finite-excitation,4 source-isolation,3 permutation and one actual-XML
+final-delivery conjunction check. The native/electrical success in that last
+control was explicitly stubbed. Prior findings and failed tests remain preserved.
+The final source proof rejects a self-loop resistor/current source as external
+excitation; zero and negative finite values remain allowed. Independent review
+is same-family and provisional.
+
+Root promoted exactly16 owned files, preserving the separate regression08
+compatibility correction. The full related suite then passed194 tests, with no
+failures, errors, skips or deselections and with promoted source unchanged. This
+includes the three existing legacy tests excluded from the isolated no-generation
+stage. Receipt: external `root-A114-implementation-acceptance-01/POST_PROMOTION.json`;
+full logs: `A114-promoted-regression-01/`. This does not extend regression09's
+historical source snapshot or establish an actual A114 OTA/dual result.
+
+The two already approved one-shot A114 pilot ceilings are now in read-only
+registration preparation. No real A114 pilot is authorized or completed by this
+promotion. Other staged A115/A116 modules remain unpromoted. A117's complete
+pitch-domain amendment is under Astra review, including rejection of a coarser
+observed grid when a smaller permitted pitch leaves adjacency ambiguous.
+
+## A114 actual results and native-facts v4 — 2026-11-05 UTC
+
+Both registered A114 pilots have now completed and remain failed. The OTA
+accepted four views and selected index2 with X1, missing its registered X0
+condition. The exposed dual accepted one view with X2. Both pipelines also
+failed selection binding: the legacy deliverable reader rejects three legitimate
+A111 provenance fields. A strict consumer correction is being developed in an
+external stage; these original results are not overwritten or reclassified.
+
+All37 registered native calls were consumed: five accepted-view positives, two
+final positives and30 prescribed mutants. Existing native outputs preserve the
+positive ordered terminal partitions and detect every intended mutation axis.
+Independent actual-byte review confirms the A114 reference placement on all nine
+reviewed drawings. It also records the dual's output stage left of its input
+pair and long route. The official OTA has a hop at the corresponding crossing;
+the current generated drawing has no explicit hop. Future crossover presentation
+requires its own checked contract, with X and its cost retained. No numerical
+simulation was run, and unavailable original models remain unavailable.
+
+Native-facts v4 is separately promoted as a pure text-observation module, after
+fresh independent controls and136 implementation tests passed. Its first root
+test invocation failed collection because the12 frozen oracle dependencies were
+not copied; that log is preserved. Copying those exact dependencies fixed the
+collection, and the second invocation passed136 tests. This does not claim native
+transport integration or extend regression09's earlier source coverage.
+
+Exact evidence, including failed runs and reviews, is archived in
+`results/continuation_validation_20261105/a114/` and `native_facts_v4/` under the
+same parent. Saved-facts v2, source-bridge v3, whole-caption v2 and source-display
+preparation are still isolated work. The A117 pitch design is accepted but not
+implemented. No full-framework or new final-deck acceptance follows yet.

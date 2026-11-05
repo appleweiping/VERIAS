@@ -44,17 +44,28 @@ class Evaluator:
         self.n_computed = 0
 
     def __call__(self, ctx, state, labels, cfg) -> Eval:
+        from n2s.layout_contracts import required, observation_passes, ReferenceCandidateRejected
+        from n2s.saved_layout_observer import observe_saved_reference
         pl, geom, block_of = placement(ctx, state, cfg)
         if getattr(cfg, "rail_intent", False):   # round 7 (rails-fallback): the arrangement source, for drawing._rail_rungs
             pl.arr_source = str(getattr(getattr(state, "arr", None), "source", "") or "")
         ph = placement_hash(pl)
         key = (ph, frozenset(labels), cfg.gate, cfg.bulk4, cfg.rrr_iters, cfg.rung0, cfg.production,
                getattr(cfg, "tree_heuristic", "bbox"))
+        if getattr(ctx, "reference_contract", None) is not None:
+            from n2s.layout_contracts import digest
+            key += (ctx.reference_contract.hash, ctx.reference_intent_binding.adjusted_digest, digest(vars(cfg)))
         if key in self.store:
-            return self.store[key]
+            cached = self.store[key]
+            if required(ctx) and not observation_passes(ctx.reference_contract, cached.text,
+                                                       cached.m.get("reference_layout")):
+                raise ReferenceCandidateRejected("stale_cached_observer", "evaluation_cache", ctx.reference_contract.hash)
+            return cached
         t0 = time.perf_counter()
         sch, rung, ok, text = draw(ctx, pl, labels, cfg)
         m = measure(ctx, sch, text, ok, rung, labels, cfg)
+        if getattr(ctx, "reference_contract", None) is not None:
+            m["reference_layout"] = observe_saved_reference(ctx.reference_contract, text)
         t = time.perf_counter() - t0
         e = Eval(ph, frozenset(labels), m, sch, text, crossing_nets(sch), pl, geom, block_of, t)
         self.store[key] = e
@@ -93,6 +104,9 @@ def better(a: Cand, b: Cand) -> bool:
 # --------------------------------------------------------------------------------------------- the pool
 class Pool:
     def __init__(self, ctx, cfg: ProbeConfig, evaluator: Evaluator, arm: str, reserve=None):
+        from n2s.layout_contracts import required
+        if required(ctx) and not hasattr(self, "admit_candidate"):
+            raise ValueError("required reference layout unsupported by fixed-slot Pool")
         self.ctx, self.cfg, self.ev, self.arm = ctx, cfg, evaluator, arm
         self.cands = []
         self.keys = set()                 # structural keys, retained for reserve exclusion and n_arr

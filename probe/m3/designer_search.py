@@ -395,6 +395,10 @@ class DesignerPool(UniquePool):
     def __init__(self, ctx, cfg, evaluator, arm, budget, intent, direction, progress=None, *,
                  direction_frame="legacy_anticipated", execution_config=None):
         validate_direction_context(ctx.c, direction_frame, execution_config, cfg)
+        from n2s.layout_contracts import validate_reference_context, required
+        validate_reference_context(ctx, intent)
+        if required(ctx) and direction_frame != "resolved_actual":
+            raise ValueError("required reference layout needs resolved_actual")
         super().__init__(ctx, cfg, evaluator, arm, budget, progress)
         self.intent, self.direction = intent, direction
         self.direction_frame, self.execution_config = direction_frame, execution_config
@@ -419,6 +423,8 @@ class DesignerPool(UniquePool):
         from n2s.pipeline import evaluate
         from .drawing import PROVENANCE_FIELDS, measure
         validate_direction_context(self.ctx.c, self.direction_frame, self.execution_config, self.cfg)
+        from n2s.layout_contracts import validate_reference_context, required
+        validate_reference_context(self.ctx, self.intent)
         started = time.perf_counter()
         raw, raw_sha, key = "", "", None
         error, cost, layout = None, None, None
@@ -429,6 +435,8 @@ class DesignerPool(UniquePool):
             binding = json.dumps([raw, c.ev.text, c.m, sorted(c.labels), c.source, self.conventions,
                                   self.intent.to_json(), repr(self.direction), vars(self.cfg),
                                   repr(self.execution_config), self.ctx.c.to_spice()], sort_keys=True, default=repr)
+            if getattr(self.ctx, "reference_contract", None) is not None:
+                binding += self.ctx.reference_contract.hash + self.ctx.reference_intent_binding.adjusted_digest
             key = hashlib.sha256(binding.encode()).hexdigest()
             if key in self._accepted:
                 self.direction_stats["cache_hits"] += 1
@@ -455,6 +463,9 @@ class DesignerPool(UniquePool):
             saved.meta["production_verdict"] = verdict
             metrics = measure(self.ctx, saved, text, bool(c.m.get("verified") and verdict["verified"]),
                               c.m["rung"], c.labels, self.cfg)
+            if getattr(self.ctx, "reference_contract", None) is not None:
+                from n2s.saved_layout_observer import observe_saved_reference
+                metrics["reference_layout"] = observe_saved_reference(self.ctx.reference_contract, text)
             sch = saved
             layout = layout_from_schematic(sch)
             cost = self.cost_actual(sch, layout, metrics, c.source)
@@ -486,6 +497,28 @@ class DesignerPool(UniquePool):
         stats["errors"] += int(error is not None)
         stats["seconds"] += time.perf_counter() - started
         return view
+
+    def reference_admissible(self, c):
+        from n2s.layout_contracts import required, observation_passes
+        if not required(getattr(self, "ctx", None)):
+            return True
+        view = self.accepted_view(c)
+        return (not view.error and view.metrics.get("verified") and
+                observation_passes(self.ctx.reference_contract, view.text, view.metrics.get("reference_layout")))
+
+    def admit_candidate(self, candidate, record):
+        super().admit_candidate(candidate, record)
+        from n2s.layout_contracts import required, ReferenceCandidateRejected
+        if required(self.ctx):
+            view = self.accepted_view(candidate)
+            self.reference_diagnostics[record["attempt"]]["accepted"] = view.text
+            record.update(accepted_text_sha256=view.sha256,
+                          accepted_reference_layout=view.metrics.get("reference_layout"),
+                          accepted_view_error=view.error)
+            if not self.reference_admissible(candidate):
+                raise ReferenceCandidateRejected("accepted_view_failed", "accepted_view",
+                    self.ctx.reference_contract.hash, record["accepted_reference_layout"])
+        return True
 
     def metrics(self, c):
         return self.accepted_view(c).metrics if self.uses_actual() else c.m
@@ -558,7 +591,7 @@ class DesignerPool(UniquePool):
         has severe text defects, a count within one device text of the pool minimum ranks as the minimum, larger
         counts in further steps of one device text. One device text = the most common number of lines of a device's
         text in the pool's drawings. While some verified candidate is clean the count is returned unchanged."""
-        ver = [x for x in self.cands if self.metrics(x).get("verified")]
+        ver = [x for x in self.cands if self.reference_admissible(x) and self.metrics(x).get("verified")]
         lo = min(((self.metrics(x).get("visual_severe") or 0) for x in ver), default=0)
         if lo <= 0:
             return sev
@@ -580,12 +613,19 @@ class DesignerPool(UniquePool):
         return self._dev_lines
 
     def select_designer(self):
-        best = min(self.cands, key=self.key)
+        from n2s.layout_contracts import NoReferenceAdmissibleCandidate
+        eligible = [c for c in self.cands if self.reference_admissible(c)]
+        if not eligible:
+            from n2s.layout_contracts import required
+            if required(self.ctx):
+                raise NoReferenceAdmissibleCandidate(self)
+            return min(self.cands, key=self.key)
+        best = min(eligible, key=self.key)
         prefix = 4 if self.selection == "review_wired" else 3
         if getattr(self, "conventions", "r4") == "r5":
             # round 6: a recognized primitive cell is drawn by its convention (n2s.cell_template), as ALIGN's library
             # draws its primitives, whenever that drawing is as sound (verified, hard, severe visual) as the best one
-            cells = [c for c in self.cands if c.source == "template_cell"]
+            cells = [c for c in eligible if c.source == "template_cell"]
             if cells:
                 t = min(cells, key=self.key)
                 if self.key(t)[:prefix] <= self.key(best)[:prefix]:
@@ -596,7 +636,7 @@ class DesignerPool(UniquePool):
                 # by side, in drawing order, as delivered, their intent relations kept) win whenever that drawing is as
                 # sound as the best one; the bus crossings of the side-by-side order otherwise lose to interleaved or
                 # reordered cells
-                conv = [c for c in self.cands if self.metrics(c).get("verified") and self.replicas_in_order(c, reps)]
+                conv = [c for c in eligible if self.metrics(c).get("verified") and self.replicas_in_order(c, reps)]
                 if conv:
                     t = min(conv, key=self.key)
                     if self.key(t)[:prefix] <= self.key(best)[:prefix]:
@@ -607,7 +647,7 @@ class DesignerPool(UniquePool):
                 # and the side-out stage beside their drivers (same rows, left to right, the intent relations of these
                 # stages kept) wins whenever it is as sound as the best one; a refinement that moves the side-out stage
                 # into a band below keeps 'right_of' by its centroid but costs fewer crossings
-                conv = [c for c in self.cands if self.metrics(c).get("verified") and self.stages_beside(c, sides)]
+                conv = [c for c in eligible if self.metrics(c).get("verified") and self.stages_beside(c, sides)]
                 if conv:
                     t = min(conv, key=self.key)
                     if self.key(t)[:prefix] <= self.key(best)[:prefix]:
@@ -943,6 +983,17 @@ def _body_tie_final(ctx, cfg, chosen, sch, mirrored):
         if not ev2["verified"] or _visibility_regressions(ev0, ev2):
             rep["reason"] = "production_or_visibility_regression"
             return sch, rep
+        from n2s.layout_contracts import required, observation_passes
+        if required(ctx):
+            from n2s.saved_layout_observer import observe_saved_reference
+            parent_text, proposed_text = to_drawio(before, cfg=profile("r3")), to_drawio(after, cfg=profile("r3"))
+            parent = observe_saved_reference(ctx.reference_contract, parent_text)
+            proposed = observe_saved_reference(ctx.reference_contract, proposed_text)
+            if not observation_passes(ctx.reference_contract, parent_text, parent):
+                raise ValueError("invalid reference body-transform parent")
+            if not observation_passes(ctx.reference_contract, proposed_text, proposed):
+                rep.update(reason="reference_postcondition_failed", parent_reference=parent, proposed_reference=proposed)
+                return sch, rep
         rep.update(applied=True, n_body_tied=n_lt3, rung=rung2, **bounded)
         return sch2, rep
     except Exception as e:  # noqa: BLE001 - the selected drawing stays the deliverable; the failure is recorded
@@ -959,6 +1010,8 @@ def run_designer_method(ctx, cfg, intent, *, budget=None, tag="designer", contro
     Returns process-local _pool and the actual final schematic under both _sch and _final_sch.
     """
     validate_direction_context(ctx.c, direction_frame, execution_config, cfg)
+    from n2s.layout_contracts import validate_reference_context, required, NoReferenceAdmissibleCandidate
+    validate_reference_context(ctx, intent)
     if initial_proposal_order not in ("legacy", "converge_first"):
         raise ValueError("unknown initial_proposal_order: " + str(initial_proposal_order))
     budget = budget or UniqueBudget()
@@ -1040,6 +1093,8 @@ def run_designer_method(ctx, cfg, intent, *, budget=None, tag="designer", contro
         ctx._initial_proposal_order_report = order_report
         pool.initial_proposal_order_report = order_report
     if not pool.cands:
+        if required(ctx):
+            raise NoReferenceAdmissibleCandidate(pool)
         raise RuntimeError("Designer search produced no routed candidates: " + str(pool.stop_reason))
     if conventions == "r5":
         _block_final(pool, ctx)
@@ -1065,8 +1120,15 @@ def run_designer_method(ctx, cfg, intent, *, budget=None, tag="designer", contro
     body_final = None
     if getattr(cfg, "body_final", False):
         sch, body_final = _body_tie_final(ctx, cfg, chosen, sch, mirrored)
+    if required(ctx):
+        from n2s.drawio import to_drawio
+        from n2s.saved_layout_observer import observe_saved_reference
+        from n2s.layout_contracts import observation_passes, ReferenceCandidateRejected
+        final_reference = observe_saved_reference(ctx.reference_contract, to_drawio(sch, cfg=execution_config))
     row = _row(ctx, cfg, pool, chosen, sch, tag, "round4-designer", tag, {"tie_fired": False, "n_tied": 0},
                mirrored, norm_ok)
+    if required(ctx):
+        row["reference_layout_final_object"] = final_reference
     if body_final is not None:
         row["body_tie_final"] = body_final
     # Historical scores above describe the candidate used for selection. Measure
@@ -1121,6 +1183,12 @@ def run_designer_method(ctx, cfg, intent, *, budget=None, tag="designer", contro
                             anchor_evidence=getattr(ctx, "_r7_convergence_report", None))
         row["initial_proposal_order"] = order_report
     row["block_report"] = getattr(pool, "block_report", [])
+    if getattr(ctx, "reference_contract", None) is not None:
+        from dataclasses import asdict
+        row["reference_contract"] = asdict(ctx.reference_contract)
+        row["reference_contract_hash"] = ctx.reference_contract.hash
+        row["reference_intent_binding"] = asdict(ctx.reference_intent_binding)
+        row["reference_layout_mode"] = ctx.reference_contract.mode
     row["_pool"] = pool
     row["_normalized_sch"] = normalized_sch
     row["_sch"] = sch

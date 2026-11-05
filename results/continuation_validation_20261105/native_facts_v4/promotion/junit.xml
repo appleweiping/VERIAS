@@ -1,0 +1,10 @@
+<?xml version="1.0" encoding="utf-8"?><testsuites name="pytest tests"><testsuite name="pytest" errors="1" failures="0" skipped="0" tests="1" time="0.321" timestamp="2026-11-05T01:22:29.538685+00:00" hostname="1906856ff9b4"><testcase classname="" name="tests.round7.test_native_facts_a115" time="0.000"><error message="collection failure">tests/round7/test_native_facts_a115.py:15: in &lt;module&gt;
+    EXPECTED = json.loads((ORACLE / "EXPECTED_CASES_v2.json").read_text())
+                          ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+/home/agent/.local/share/uv/python/cpython-3.11.17-linux-x86_64-gnu/lib/python3.11/pathlib.py:1058: in read_text
+    with self.open(mode='r', encoding=encoding, errors=errors) as f:
+         ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+/home/agent/.local/share/uv/python/cpython-3.11.17-linux-x86_64-gnu/lib/python3.11/pathlib.py:1044: in open
+    return io.open(self, mode, buffering, encoding, errors, newline)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+E   FileNotFoundError: [Errno 2] No such file or directory: '/workspace/Netlist2Schematic/tests/round7/native_facts_oracle/EXPECTED_CASES_v2.json'</error></testcase></testsuite></testsuites>

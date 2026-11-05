@@ -1,0 +1,43 @@
+{
+  "created_utc": "2026-11-05T01:13:49.696697+00:00",
+  "decision": "ACCEPT_BOUNDED_STAGED_NATIVE_FACTS_V4",
+  "promotion": "pending after A114 actual-source freeze/window; not copied to original",
+  "review": "/workspace/n2s-cloud/continuation/native-facts-v4-independent-review-01/REVIEW_v4.json",
+  "review_sha256": "affb3c54f29fac278091193251850feb2b9d5fa7f852edbfedbb94d41b57e7de",
+  "source_sha256": "54d0112dfd1fb98b37db87d55d3ffca186dfc010bd3762af45e7d23b6d57ab14",
+  "test_sha256": "eb3c22de734f691408282a014c2ab9b685425b8c7b9617ab758e502b5758375d",
+  "checks": {
+    "original28_independently_rerun": {
+      "passed": 28,
+      "failed": 0,
+      "exit_code": 0,
+      "harness_unchanged": true
+    },
+    "additional52_independently_rerun": {
+      "passed": 52,
+      "failed": 0,
+      "exit_code": 0,
+      "harness_unchanged": true
+    },
+    "new_independent_scope_control_assertions": {
+      "passed": 17,
+      "failed": 0,
+      "exit_code": 0
+    },
+    "implementation_suite_independently_rerun": {
+      "passed": 136,
+      "failed": 0,
+      "exit_code": 0
+    }
+  },
+  "verified_artifacts": 31,
+  "verified_stable_inputs": 53,
+  "root_review": "Complete v3-to-v4 code/test delta, support contract and independent v4 report read; all output and input hashes verified. Existing prior-version review scope retained.",
+  "limits": [
+    "Pure text/DTO/descriptor scope only; no native tool, generator, simulation, source comparison or saved physical observer.",
+    "No broad SPICE/control-language completeness claim. Control regions remain opaque and their internal commands are not validated.",
+    "Actual saved-format provenance/physical attachment still requires later independent saved-artifact evidence.",
+    "No claim that original repository baseline is unchanged across this v4 session: root disclosed unrelated A114 promotion drift. This reviewer did not edit original/stage files.",
+    "Same-family semantic verdict remains provisional; no N_strict, production integration, corpus generality, numeric equivalence or promotion decision."
+  ]
+}

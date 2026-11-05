@@ -2221,6 +2221,11 @@ def compensation_bridge(ctx, pl, geom, block_of, *, fixed=False, cfg=None):
 
 
 def placement(ctx, state: PState, cfg):
+    from n2s.layout_contracts import required, validate_reference_context
+    from .reference_layout import plan_reference_layout, guard_reference_grid, reject
+    validate_reference_context(ctx)
+    if required(ctx) and state.fixed is not None:
+        reject(ctx, "fixed_template")
     if state.fixed is not None:       # a template placement: rows, columns, orientations and alignment as given
         pl = copy.deepcopy(state.fixed)
         return compensation_bridge(ctx, pl, {"template": (0, pl.n_cols - 1)},
@@ -2231,6 +2236,7 @@ def placement(ctx, state: PState, cfg):
                                  branch_cols=getattr(cfg, "branch_cols", False),        # round 7 (flag branchcols)
                                  branch_rows=getattr(cfg, "branch_rows", False),        # round 7 (flag branchrows)
                                  rungs=getattr(cfg, "rungs", False))
+    pl, geom, block_of = plan_reference_layout(ctx, state, pl, geom, block_of, cfg)
     orient(ctx, pl, state, cfg.gate_side, mirror_face=getattr(cfg, "mirror_face", False),
            face_lock=getattr(cfg, "face_lock", False), split_stack=getattr(cfg, "split_stack", False),
            quad=getattr(cfg, "quad", False))
@@ -2262,7 +2268,9 @@ def placement(ctx, state: PState, cfg):
         # round 7 (flag biasnames): bias voltages joined by name (n2s.intent.bias_split_nets) - realize draws the
         # generator's piece and the other blocks' gate bars as two wired pieces, each named once
         pl.split_named = {n: frozenset(devs) for n, devs in sorted(ctx._r7_bias_split.items())}
-    return compensation_bridge(ctx, pl, geom, block_of, cfg=cfg)
+    pl, geom, block_of = compensation_bridge(ctx, pl, geom, block_of, cfg=cfg)
+    guard_reference_grid(ctx, state, pl, geom, block_of, cfg)
+    return pl, geom, block_of
 
 
 def placement_hash(pl) -> str:
@@ -2281,6 +2289,9 @@ def placement_hash(pl) -> str:
                          bool(pl.flipV.get(d)), nets) for d, nets in pl.rung_dirs.items())]
     if getattr(pl, "_compensation_row_mode", None) == "gain_drain_side":
         items = [items, "gain_drain_side", pl._compensation_drain_geometry]
+    reference = getattr(pl, "_reference_layout_binding", None)
+    if reference is not None:
+        items = [items, "reference_layout", reference]
     return hashlib.sha256(repr(items).encode()).hexdigest()[:16]
 
 

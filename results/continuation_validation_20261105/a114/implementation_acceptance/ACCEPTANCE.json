@@ -1,0 +1,40 @@
+{
+  "created_utc": "2026-11-05T01:08:19.122940+00:00",
+  "decision": "ACCEPT_SCOPED_A114_IMPLEMENTATION_FOR_PROMOTION_AND_REGRESSION",
+  "source_freeze": "/workspace/n2s-cloud/continuation/A114-implementation-receipts-01/SOURCE_FREEZE_002.json",
+  "source_freeze_sha256": "e3cc26332c286f3568918de620e5f32bc44876464656588dbb674149d5942d93",
+  "independent_review": "/workspace/n2s-cloud/continuation/reference-A114-code-review-01/REVIEW_RECEIPT.json",
+  "independent_review_sha256": "da881634d66c4e18a05b169ff9e0da36703a7bb5ed46dbfcb9066d3acca41f45",
+  "executor_tests": "191passed3deselected",
+  "independent_controls": {
+    "final_delivery": {
+      "native_success_is_explicit_stub": true,
+      "passed": 1,
+      "stdout": "pipeline_control_freeze002.stdout.log"
+    },
+    "finite_feed": {
+      "passed": 44,
+      "stdout": "FINITE_FEED_freeze002.stdout.log"
+    },
+    "main": {
+      "failed": 0,
+      "passed": 79,
+      "stdout": "CONTROLS_v2_freeze002.stdout.log"
+    },
+    "permutations": {
+      "passed": 3,
+      "stdout": "PERMUTATION_freeze002.stdout.log"
+    },
+    "source_isolation": {
+      "passed": 4,
+      "stdout": "excitation_isolation_freeze002.stdout.log"
+    }
+  },
+  "root_review": "Complete frozen A114 design and implementation preparation/addendum previously read; current source contracts, final002 delta and complete final review read; all reviewed payload hashes verified.",
+  "limits": [
+    "Same-family review remains provisional.",
+    "No actual A114 OTA/dual pilot or native/simulation acceptance.",
+    "Re-run promoted related suite including3 previously excluded legacy generation-dependent tests with feature default legacy; this is existing regression coverage, not an A114 scientific pilot.",
+    "No other staged feature is promoted by this action."
+  ]
+}

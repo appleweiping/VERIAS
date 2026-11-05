@@ -1,0 +1,18 @@
+{"actual": ".subckt n2ss_n416d70 P N\nRn2si_s416d70_n61 supply N 2k\n.ends n2ss_n416d70\n.end\r\n.subckt n2ss_n416d70 X Y\nRn2si_s416d70_n61 X Y 9k\n.global supply\n.ends n2ss_n416d70\n**.subckt Hidden A B\n**.ends Hidden\n", "expected": ".subckt n2ss_n416d70 P N\nRn2si_s416d70_n61 supply N 2k\n.ends n2ss_n416d70\n.end\r\n.subckt n2ss_n416d70 X Y\nRn2si_s416d70_n61 X Y 9k\n.global supply\n.ends n2ss_n416d70\n**.subckt Hidden A B\n**.ends Hidden\n", "name": "exact full scoped text retained", "passed": true}
+{"actual": "2e737562636b74206e3273735f6e3431366437302050204e0a526e3273695f733431366437305f6e363120737570706c79204e20326b0a2e656e6473206e3273735f6e3431366437300a2e656e640d0a2e737562636b74206e3273735f6e343136643730205820590a526e3273695f733431366437305f6e36312058205920396b0a2e676c6f62616c20737570706c790a2e656e6473206e3273735f6e3431366437300a2a2a2e737562636b742048696464656e204120420a2a2a2e656e64732048696464656e0a", "expected": "2e737562636b74206e3273735f6e3431366437302050204e0a526e3273695f733431366437305f6e363120737570706c79204e20326b0a2e656e6473206e3273735f6e3431366437300a2e656e640d0a2e737562636b74206e3273735f6e343136643730205820590a526e3273695f733431366437305f6e36312058205920396b0a2e676c6f62616c20737570706c790a2e656e6473206e3273735f6e3431366437300a2a2a2e737562636b742048696464656e204120420a2a2a2e656e64732048696464656e0a", "name": "scoped physical bytes retained", "passed": true}
+{"actual": [[["p", "supply"], ["n", "N"]]], "expected": [[["p", "supply"], ["n", "N"]]], "name": "only active scoped card and exact role order", "passed": true}
+{"actual": [[null, "2k", []]], "expected": [[null, "2k", []]], "name": "only active model/value presence", "passed": true}
+{"actual": [["Amp", ["P", "N"]]], "expected": [["Amp", ["P", "N"]]], "name": "single actual resolved Amp interface with exact formals", "passed": true}
+{"actual": [["node_local", "Amp"], ["node_local", "Amp"]], "expected": [["node_local", "Amp"], ["node_local", "Amp"]], "name": "inactive global cannot change definition-local node", "passed": true}
+{"actual": false, "expected": false, "name": "inactive duplicate scope is not active collision", "passed": true}
+{"actual": false, "expected": false, "name": "inactive duplicate card is not active collision", "passed": true}
+{"actual": false, "expected": false, "name": "meaningful trailer explicitly unsupported", "passed": true}
+{"actual": 4, "expected": 4, "name": "only four meaningful trailer issues", "passed": true}
+{"actual": ["comment", "comment"], "expected": ["comment", "comment"], "name": "transport-looking trailer remains comment", "passed": true}
+{"actual": [1, 0, 0], "expected": [1, 0, 0], "name": "trailer globals and definitions cannot leak", "passed": true}
+{"actual": true, "expected": true, "name": "opaque nested-looking control does not hide active card", "passed": true}
+{"actual": [1, 0, ["control_start", "control_data", "control_data", "control_data", "control_end"]], "expected": [1, 0, ["control_start", "control_data", "control_data", "control_data", "control_end"]], "name": "opaque internal end and global do not activate or terminate", "passed": true}
+{"actual": [true, "title", 1], "expected": [true, "title", 1], "name": "explicit title policy preserves first-line interpretation", "passed": true}
+{"actual": [true, 1], "expected": [true, 1], "name": "commented endings do not truncate active definition", "passed": true}
+{"actual": [true, true], "expected": [true, true], "name": "inactive ends does not repair scope", "passed": true}
+{"source_sha256": "54d0112dfd1fb98b37db87d55d3ffca186dfc010bd3762af45e7d23b6d57ab14", "checks": 17, "passed": 17, "failed": 0}

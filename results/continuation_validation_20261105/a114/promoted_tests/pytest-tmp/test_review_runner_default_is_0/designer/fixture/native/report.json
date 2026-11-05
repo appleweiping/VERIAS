@@ -1,0 +1,196 @@
+{
+  "schema": "n2s.native-review.v1",
+  "source": {
+    "name": "fixture",
+    "top": "CELL",
+    "devices": 2,
+    "deck": "/workspace/n2s-cloud/continuation/A114-promoted-regression-01/pytest-tmp/test_review_runner_default_is_0/designer/fixture/native/source_dut.sp",
+    "provenance": "caller_supplied_audited_DUT_text",
+    "parser_context": {
+      "dialect": "spice",
+      "ground_aliases": true
+    },
+    "parser_context_sha256": "4a1b51adf014976d5f7281fc86b196ac628c9915f501c4fa63d8a5213c53dca9",
+    "source_parse_policy": {
+      "policy_version": "original_source_ground_v1",
+      "source_sha256": "93385b799323b545924be8dfb910e87bdf82e44c5f7c9b3d73504969e2049bde",
+      "authority": "original_source_language_or_declarations_not_parenthesized_instances",
+      "original_language": "spice_or_derived_spice",
+      "parser_kwargs": {
+        "dialect": "spice",
+        "ground_aliases": true
+      }
+    },
+    "source_parse_policy_sha256": "a8cef5fd58be9136dbc8af09297c855ecf9fc04bf263ca19d7776926940c5b86"
+  },
+  "drawing": {
+    "status": "passed",
+    "path": "/workspace/n2s-cloud/continuation/A114-promoted-regression-01/pytest-tmp/test_review_runner_default_is_0/designer/fixture/schematic.drawio",
+    "issues": [],
+    "extraction_stats": {
+      "dangling_ends": 0,
+      "unattached_pins": 0
+    },
+    "port_annotation": "source order only for actual typed port/supply terminals"
+  },
+  "native": {
+    "status": "passed",
+    "supported": true,
+    "blockers": [],
+    "bundle": "/workspace/n2s-cloud/continuation/A114-promoted-regression-01/pytest-tmp/test_review_runner_default_is_0/designer/fixture/native/bundle",
+    "netlist": "/workspace/n2s-cloud/continuation/A114-promoted-regression-01/pytest-tmp/test_review_runner_default_is_0/designer/fixture/native/xschem_actual.sp",
+    "provenance": "actual_xschem_netlister_from_saved_native_files",
+    "parser_context": {
+      "ground_aliases": false
+    },
+    "name_map": {
+      "fmt": "xschem",
+      "inst": {
+        "R1": "R1",
+        "R2": "R2"
+      },
+      "net": {
+        "0": "0",
+        "vin": "vin",
+        "vout": "vout"
+      }
+    }
+  },
+  "native_artifact": {
+    "schema": "n2s.native-physical-instances.v1",
+    "status": "passed",
+    "count": 2,
+    "names": [
+      "r1",
+      "r2"
+    ],
+    "instances": [
+      {
+        "name": "R1",
+        "emitted_name": "R1",
+        "symbol": "devices/res.sym",
+        "symbol_path": "/workspace/n2s-cloud/eda/share/xschem/xschem_library/devices/res.sym",
+        "embedded": false,
+        "type": "resistor",
+        "physical_pins": [
+          "P",
+          "M"
+        ],
+        "terminal_order": [
+          "P",
+          "M"
+        ],
+        "actual_nodes": [
+          "vin",
+          "vout"
+        ],
+        "actual_letter": "R",
+        "checked_formats": [
+          "format"
+        ],
+        "effective_format": "@name @pinlist @value",
+        "format_tokens": [
+          "@name",
+          "@pinlist",
+          "@value"
+        ],
+        "symbol_sha256": "212a3c296804ccbc7907253693f1db7fd1c9427945a23b3c44166e0456ee29c8",
+        "embedded_symbol_parsed_sha256": null,
+        "mode": "lvs"
+      },
+      {
+        "name": "R2",
+        "emitted_name": "R2",
+        "symbol": "devices/res.sym",
+        "symbol_path": "/workspace/n2s-cloud/eda/share/xschem/xschem_library/devices/res.sym",
+        "embedded": false,
+        "type": "resistor",
+        "physical_pins": [
+          "P",
+          "M"
+        ],
+        "terminal_order": [
+          "P",
+          "M"
+        ],
+        "actual_nodes": [
+          "vout",
+          "0"
+        ],
+        "actual_letter": "R",
+        "checked_formats": [
+          "format"
+        ],
+        "effective_format": "@name @pinlist @value",
+        "format_tokens": [
+          "@name",
+          "@pinlist",
+          "@value"
+        ],
+        "symbol_sha256": "212a3c296804ccbc7907253693f1db7fd1c9427945a23b3c44166e0456ee29c8",
+        "embedded_symbol_parsed_sha256": null,
+        "mode": "lvs"
+      }
+    ],
+    "context_cells": 0,
+    "policy": "actual physical instances equal actual native elements; every device format references actual physical pins; context has no device body",
+    "schematic": "/workspace/n2s-cloud/continuation/A114-promoted-regression-01/pytest-tmp/test_review_runner_default_is_0/designer/fixture/native/bundle/fixture.sch",
+    "schematic_sha256": "ba75f100ac3a7e3073af0d25d069d26d2b8ecd2e74327543718fefdd90f7c77b",
+    "actual_native_sha256": "a05ed56561a05d78f928a54ac96f41ae83aa693f2ee89007f6918452e8ad7ee4"
+  },
+  "structure": {
+    "status": "passed",
+    "exact_attr": true,
+    "policy": "legacy_graph AND named ordered pin/complete attribute fidelity",
+    "issues": []
+  },
+  "name_bound": {
+    "ok": true,
+    "issues": [],
+    "n_devices": 2,
+    "unresolved_params": 0,
+    "n_named_in_xschem": 2,
+    "status": "passed"
+  },
+  "legacy_graph": {
+    "status": "passed",
+    "exact_attr": true,
+    "issues": [],
+    "policy": "existing graph electrical equivalence, including permitted terminal symmetries"
+  },
+  "pin_fidelity": {
+    "status": "passed",
+    "pins_status": "passed",
+    "attributes_status": "passed",
+    "policy": "named device identities; every ordered pin role and complete canonical electrical attributes; no terminal permutation",
+    "devices_compared": 2,
+    "pins_compared": 4,
+    "issues": []
+  },
+  "ports": {
+    "status": "passed",
+    "expected": [
+      "vin",
+      "vout"
+    ],
+    "actual": [
+      "vin",
+      "vout"
+    ],
+    "policy": "actual native header, ordered; no sidecar port substitution"
+  },
+  "inferred_native_boundary": {
+    "status": "not_applicable",
+    "policy": "strict source interface applies"
+  },
+  "simulation": {
+    "status": "not_simulatable",
+    "supported": false,
+    "blockers": [
+      "explicit_models_and_testbench_required"
+    ],
+    "analyses": [],
+    "pdk_signoff": false
+  },
+  "claim": "Saved-drawing electrical consistency under the recorded bench; no PDK/Virtuoso signoff"
+}

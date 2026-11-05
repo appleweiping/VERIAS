@@ -1,0 +1,391 @@
+{
+  "id": "fixture",
+  "source_preparation": {
+    "schema": 1,
+    "id": "fixture",
+    "source_file": "fixture.sp",
+    "top": "CELL",
+    "scope": "declared_dut",
+    "official_match_status": "unreviewed",
+    "official_match_notes": [],
+    "source_path": "/workspace/n2s-cloud/continuation/A114-promoted-regression-01/pytest-tmp/test_review_runner_default_is_0/source/fixture.sp",
+    "source_sha256": "93385b799323b545924be8dfb910e87bdf82e44c5f7c9b3d73504969e2049bde",
+    "source_relative_path": "fixture/fixture.sp",
+    "normalized_path": "/workspace/n2s-cloud/continuation/A114-promoted-regression-01/pytest-tmp/test_review_runner_default_is_0/prepared/fixture.sp",
+    "trace_path": "/workspace/n2s-cloud/continuation/A114-promoted-regression-01/pytest-tmp/test_review_runner_default_is_0/prepared/fixture.trace.json",
+    "registry": "align_bare_mos_4pin_v1",
+    "input_status": "parsed",
+    "blocked_reason": null,
+    "simulation_ready": false,
+    "simulation_limitation": "Structural preparation only; no model/testbench/numerical validation performed.",
+    "parameter_authority": "source_symbolic_or_literal",
+    "images": [],
+    "path_portability": "source_relative_path is relative to the pair dataset; normalized_path/trace_path/source_path are runtime-local generated locations. Rerun prepare_align_review on each checkout/host.",
+    "primitive_canonicalization": "Existing strict parser canonicalizes bare Spectre nmos/pmos keyword masters into device kind; Device.model may therefore be None. Literal masters remain in normalized source and trace.original_fields. Custom named models are never substituted by this adapter and must remain explicit or block parsing.",
+    "source_parse_policy": {
+      "policy_version": "original_source_ground_v1",
+      "source_sha256": "93385b799323b545924be8dfb910e87bdf82e44c5f7c9b3d73504969e2049bde",
+      "authority": "original_source_language_or_declarations_not_parenthesized_instances",
+      "original_language": "spice_or_derived_spice",
+      "parser_kwargs": {
+        "dialect": "spice",
+        "ground_aliases": true
+      }
+    },
+    "source_parse_policy_sha256": "a8cef5fd58be9136dbc8af09297c855ecf9fc04bf263ca19d7776926940c5b86",
+    "requires_registry": false,
+    "source_dialect": "spice_or_hspice",
+    "selected_definitions": [
+      "CELL"
+    ],
+    "excluded_statement_count": 0,
+    "n_devices": 2,
+    "kinds": {
+      "res": 2
+    },
+    "ports": [
+      "vin",
+      "vout"
+    ],
+    "name_map": {
+      "adapter_devices": [
+        {
+          "scope": "CELL",
+          "source_name": "R1",
+          "normalized_name": "R1"
+        },
+        {
+          "scope": "CELL",
+          "source_name": "R2",
+          "normalized_name": "R2"
+        }
+      ],
+      "flattened_devices": [
+        {
+          "source_instance_path": [
+            "R1"
+          ],
+          "normalized_name": "R1",
+          "parsed_pins": {
+            "p": "vin",
+            "n": "vout"
+          }
+        },
+        {
+          "source_instance_path": [
+            "R2"
+          ],
+          "normalized_name": "R2",
+          "parsed_pins": {
+            "p": "vout",
+            "n": "0"
+          }
+        }
+      ],
+      "source_nets": [
+        {
+          "scope": "CELL",
+          "source_name": "vin",
+          "normalized_source_name": "vin"
+        },
+        {
+          "scope": "CELL",
+          "source_name": "vout",
+          "normalized_source_name": "vout"
+        },
+        {
+          "scope": "CELL",
+          "source_name": "vout",
+          "normalized_source_name": "vout"
+        },
+        {
+          "scope": "CELL",
+          "source_name": "0",
+          "normalized_source_name": "0"
+        }
+      ],
+      "normalized_nets": [
+        "0",
+        "vin",
+        "vout"
+      ],
+      "note": "Adapter preserves source spelling in normalized text. Flattened instance paths, parsed pin nets and net-origin classification record parser canonicalization separately.",
+      "net_origin": {
+        "vin": "user",
+        "vout": "user",
+        "0": "user"
+      }
+    }
+  },
+  "required_profile": "saved_structure_and_native_fidelity",
+  "pipeline_status": "passed",
+  "generation": {
+    "status": "passed",
+    "method": "rules",
+    "arm": "rules+r5+r7",
+    "seed": 0,
+    "tree_heuristic": "bbox",
+    "selection_profile": "j",
+    "selection_policy": {
+      "profile": "j",
+      "lexicographic_order": [
+        "unverified",
+        "hard",
+        "visual_severe",
+        "K",
+        "S",
+        "idx"
+      ]
+    },
+    "requested_budget": {
+      "target": 1,
+      "max_attempts": 256,
+      "max_seconds": 30
+    },
+    "search_wall_seconds": 0.05,
+    "candidate_metrics_scope": "historical pretransform selected candidate",
+    "final_artifact_metrics": {
+      "X": 0,
+      "Lw": 0,
+      "J": 0,
+      "Jp": 0,
+      "G_nr": 0,
+      "B": 2,
+      "WL": 260.0,
+      "area": 36800,
+      "hard": 0,
+      "sym_overlap": 0,
+      "wire_through": 0,
+      "K": 0,
+      "S": 0.6968000000000001,
+      "verified": true,
+      "rung": 0,
+      "n_labels": 0,
+      "label_nets": [],
+      "label_rollbacks": [],
+      "visible_full": true,
+      "visual_severe": 0,
+      "visual_warnings": 0,
+      "draw_hash": "b174f1135f6eea7b",
+      "requested_label_nets": [],
+      "realization_label_nets": [],
+      "realization_attempts": [
+        {
+          "attempt_index": 0,
+          "rung": 0,
+          "pitch": [
+            160,
+            140
+          ],
+          "rail_labels": false,
+          "verified": true,
+          "fallback_kind": "wire_routing",
+          "repair_kind": null,
+          "requested_label_nets": [],
+          "attempt_label_nets": [],
+          "realization_label_nets": [],
+          "singleton_named_nets": [],
+          "rejection_issues": [],
+          "route_failed_nets": [],
+          "route_stats": {
+            "n_nets": 3,
+            "initial_crossings": 0,
+            "initial_failed": 0,
+            "round_crossings": [],
+            "round_failed": [],
+            "best_round": 0,
+            "final_crossings": 0,
+            "final_failed": 0
+          }
+        }
+      ],
+      "selected_realization_attempt": 0,
+      "fallback_kind": "wire_routing",
+      "readback_emitted_label_counts": {},
+      "singleton_named_nets": [],
+      "float_rails": 0
+    },
+    "final_artifact_metrics_scope": "actual final schematic readback; historical candidate scores/DCO unchanged",
+    "selected_artifact": {
+      "file": "selected.drawio",
+      "candidate_idx": 0,
+      "candidate_file": "cand_000.drawio",
+      "direction_mirrored": false,
+      "normalized_file": "selected_normalized.drawio",
+      "normalized_sha256": "b174f1135f6eea7b95aa9218e3d382e687137e8c1d6c37efc27a359f1ab2d121"
+    },
+    "body_tie_final": {
+      "applied": false,
+      "reason": "no_body_tied_device"
+    },
+    "target": 1,
+    "n_unique": 1,
+    "budget_status": "target_reached",
+    "selected_idx": 0,
+    "direction_mirrored": false,
+    "direction_ok": true,
+    "realization": {
+      "requested_label_nets": [],
+      "realization_label_nets": [],
+      "singleton_named_nets": [],
+      "readback_emitted_label_counts": {},
+      "realization_attempts": [
+        {
+          "attempt_index": 0,
+          "rung": 0,
+          "pitch": [
+            160,
+            140
+          ],
+          "rail_labels": false,
+          "verified": true,
+          "fallback_kind": "wire_routing",
+          "repair_kind": null,
+          "requested_label_nets": [],
+          "attempt_label_nets": [],
+          "realization_label_nets": [],
+          "singleton_named_nets": [],
+          "rejection_issues": [],
+          "route_failed_nets": [],
+          "route_stats": {
+            "n_nets": 3,
+            "initial_crossings": 0,
+            "initial_failed": 0,
+            "round_crossings": [],
+            "round_failed": [],
+            "best_round": 0,
+            "final_crossings": 0,
+            "final_failed": 0
+          }
+        }
+      ],
+      "selected_realization_attempt": 0,
+      "fallback_kind": "wire_routing"
+    }
+  },
+  "saved_structure": {
+    "status": "passed",
+    "certificate": true,
+    "reverified": true,
+    "visible_full": true,
+    "issues": []
+  },
+  "presentation": {
+    "status": "passed",
+    "reverified": true,
+    "visible_full": true,
+    "node_names": {
+      "placed": {},
+      "unplaced": [],
+      "skipped_named": 3
+    },
+    "png_size": [
+      2200,
+      2478
+    ]
+  },
+  "official_reference": {
+    "status": "unreviewed",
+    "notes": []
+  },
+  "native_extraction": {
+    "native": {
+      "status": "passed",
+      "supported": true,
+      "blockers": [],
+      "bundle": "/workspace/n2s-cloud/continuation/A114-promoted-regression-01/pytest-tmp/test_review_runner_default_is_0/j/fixture/native/bundle",
+      "netlist": "/workspace/n2s-cloud/continuation/A114-promoted-regression-01/pytest-tmp/test_review_runner_default_is_0/j/fixture/native/xschem_actual.sp",
+      "provenance": "actual_xschem_netlister_from_saved_native_files",
+      "parser_context": {
+        "ground_aliases": false
+      },
+      "name_map": {
+        "fmt": "xschem",
+        "inst": {
+          "R1": "R1",
+          "R2": "R2"
+        },
+        "net": {
+          "0": "0",
+          "vin": "vin",
+          "vout": "vout"
+        }
+      }
+    },
+    "legacy_graph": {
+      "status": "passed",
+      "exact_attr": true,
+      "issues": [],
+      "policy": "existing graph electrical equivalence, including permitted terminal symmetries"
+    },
+    "structure": {
+      "status": "passed",
+      "exact_attr": true,
+      "policy": "legacy_graph AND named ordered pin/complete attribute fidelity",
+      "issues": []
+    },
+    "name_bound": {
+      "ok": true,
+      "issues": [],
+      "n_devices": 2,
+      "unresolved_params": 0,
+      "n_named_in_xschem": 2,
+      "status": "passed"
+    },
+    "ports": {
+      "status": "passed",
+      "expected": [
+        "vin",
+        "vout"
+      ],
+      "actual": [
+        "vin",
+        "vout"
+      ],
+      "policy": "actual native header, ordered; no sidecar port substitution"
+    },
+    "pin_fidelity": {
+      "status": "passed",
+      "pins_status": "passed",
+      "attributes_status": "passed",
+      "policy": "named device identities; every ordered pin role and complete canonical electrical attributes; no terminal permutation",
+      "devices_compared": 2,
+      "pins_compared": 4,
+      "issues": []
+    },
+    "inferred_native_boundary": {
+      "status": "not_applicable",
+      "policy": "strict source interface applies"
+    }
+  },
+  "simulation": {
+    "status": "not_simulatable",
+    "supported": false,
+    "blockers": [
+      "explicit_models_and_testbench_required"
+    ],
+    "analyses": [],
+    "pdk_signoff": false
+  },
+  "artifacts": {
+    "selected_drawio": "/workspace/n2s-cloud/continuation/A114-promoted-regression-01/pytest-tmp/test_review_runner_default_is_0/j/fixture/selected.drawio",
+    "search": "/workspace/n2s-cloud/continuation/A114-promoted-regression-01/pytest-tmp/test_review_runner_default_is_0/j/fixture/search.json",
+    "normalized_drawio": "/workspace/n2s-cloud/continuation/A114-promoted-regression-01/pytest-tmp/test_review_runner_default_is_0/j/fixture/selected_normalized.drawio",
+    "candidates": "/workspace/n2s-cloud/continuation/A114-promoted-regression-01/pytest-tmp/test_review_runner_default_is_0/j/fixture/candidates.json",
+    "drawio": "/workspace/n2s-cloud/continuation/A114-promoted-regression-01/pytest-tmp/test_review_runner_default_is_0/j/fixture/schematic.drawio",
+    "svg": "/workspace/n2s-cloud/continuation/A114-promoted-regression-01/pytest-tmp/test_review_runner_default_is_0/j/fixture/schematic.svg",
+    "png": "/workspace/n2s-cloud/continuation/A114-promoted-regression-01/pytest-tmp/test_review_runner_default_is_0/j/fixture/schematic.png",
+    "native_report": "/workspace/n2s-cloud/continuation/A114-promoted-regression-01/pytest-tmp/test_review_runner_default_is_0/j/fixture/native/report.json"
+  },
+  "selected_provenance": {
+    "source_drawing": "/workspace/n2s-cloud/continuation/A114-promoted-regression-01/pytest-tmp/test_review_runner_default_is_0/j/fixture/selected.drawio",
+    "source_candidate_drawing": "/workspace/n2s-cloud/continuation/A114-promoted-regression-01/pytest-tmp/test_review_runner_default_is_0/j/fixture/cand_000.drawio",
+    "source_selection": "saved_final",
+    "selected_idx": 0,
+    "direction_mirrored": false
+  },
+  "selection_binding": {
+    "status": "passed"
+  },
+  "wall_seconds": 0.525
+}

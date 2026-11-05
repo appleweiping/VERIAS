@@ -1,0 +1,63 @@
+{
+  "phases": [
+    {
+      "phase": "generation",
+      "command": [
+        "/workspace/Netlist2Schematic/.venv/bin/python",
+        "scripts/run_align_review.py",
+        "--inputs",
+        "/workspace/n2s-cloud/continuation/A114-pilot-registration-01/INPUTS_DUAL.json",
+        "--out",
+        "/workspace/n2s-cloud/continuation/layout-A114-dual-pilot-01/output",
+        "--ids",
+        "a108_exposed_dual",
+        "--workers",
+        "1",
+        "--target",
+        "1",
+        "--max-attempts",
+        "64",
+        "--max-seconds",
+        "180",
+        "--seed",
+        "0",
+        "--tree-heuristic",
+        "bbox",
+        "--selection-profile",
+        "review_wired",
+        "--arm",
+        "rules+r5+r7",
+        "--single-ended-gain-stage",
+        "--preserve-complete-gain-stage",
+        "--compensation-bridge",
+        "--compensation-row-mode",
+        "gain_drain_side",
+        "--direction-frame",
+        "resolved_actual",
+        "--execution-profile",
+        "r3",
+        "--reference-layout-mode",
+        "external_core_left"
+      ],
+      "returncode": 1,
+      "timed_out": false
+    },
+    {
+      "phase": "native_matrix",
+      "command": [
+        "/workspace/Netlist2Schematic/.venv/bin/python",
+        "/workspace/n2s-cloud/continuation/A114-pilot-registration-01/native_matrix_once.py",
+        "--case",
+        "dual",
+        "--authorization",
+        "/workspace/n2s-cloud/continuation/A114-pilot-registration-01/ROOT_GO.json"
+      ],
+      "returncode": 0,
+      "timed_out": false
+    }
+  ],
+  "seconds": 8.938214778900146,
+  "source_unchanged": true,
+  "generation_invocations": 1,
+  "retry": false
+}

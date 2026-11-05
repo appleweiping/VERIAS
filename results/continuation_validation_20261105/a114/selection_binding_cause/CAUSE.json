@@ -1,0 +1,184 @@
+{
+  "at": "2026-11-05T01:22:13.525797+00:00",
+  "scope": "read-only completed OTA evidence; dual running and not inspected",
+  "reported_failure": {
+    "status": "failed",
+    "error": "ValueError: Selected-artifact provenance disagrees with the selected candidate or direction"
+  },
+  "consumer_guard": {
+    "path": "scripts/r4_export_deliverables.py",
+    "lines": [
+      54,
+      59
+    ],
+    "base": {
+      "file": "selected.drawio",
+      "candidate_idx": 2,
+      "candidate_file": "cand_002.drawio",
+      "direction_mirrored": false
+    },
+    "base_mismatches": {},
+    "unsupported_keys": [
+      "DCO_artifact_sha256",
+      "direction_frame",
+      "final_sha256"
+    ],
+    "pure_predicate_would_raise": true
+  },
+  "producer": {
+    "path": "scripts/r4_run_designer.py",
+    "lines": [
+      405,
+      413
+    ],
+    "additional_A111_fields": {
+      "DCO_artifact_sha256": "2856176404eddf5739036eb3b8a995b8c2af98e26444c6bcc33753b569fb7f1d",
+      "direction_frame": "resolved_actual",
+      "final_sha256": "741897e350712392045e0e4c5fc9744465dde842961094255401161ecd813f0e"
+    }
+  },
+  "actual_selected": {
+    "idx": 2,
+    "source": "proxy0",
+    "direction_frame": "resolved_actual",
+    "dir_mirrored": false,
+    "dir_ok": true,
+    "accepted_direction": {
+      "requested": false,
+      "applied": false,
+      "reason": "not_required",
+      "mirrored": false,
+      "norm_ok": true
+    },
+    "actual_raw_sha256": "2856176404eddf5739036eb3b8a995b8c2af98e26444c6bcc33753b569fb7f1d",
+    "recorded_raw_sha256": "2856176404eddf5739036eb3b8a995b8c2af98e26444c6bcc33753b569fb7f1d",
+    "candidate_record_sha256": "2856176404eddf5739036eb3b8a995b8c2af98e26444c6bcc33753b569fb7f1d",
+    "actual_accepted_sha256": "2856176404eddf5739036eb3b8a995b8c2af98e26444c6bcc33753b569fb7f1d",
+    "actual_normalized_sha256": "2856176404eddf5739036eb3b8a995b8c2af98e26444c6bcc33753b569fb7f1d",
+    "recorded_selection_sha256": "2856176404eddf5739036eb3b8a995b8c2af98e26444c6bcc33753b569fb7f1d",
+    "recorded_DCO_sha256": "2856176404eddf5739036eb3b8a995b8c2af98e26444c6bcc33753b569fb7f1d",
+    "actual_final_sha256": "741897e350712392045e0e4c5fc9744465dde842961094255401161ecd813f0e",
+    "recorded_final_sha256": "741897e350712392045e0e4c5fc9744465dde842961094255401161ecd813f0e",
+    "body_final": {
+      "applied": true,
+      "n_body_tied": 2,
+      "rung": 0,
+      "converted_devices": [
+        {
+          "device": "m0",
+          "before_shape": "nmos4",
+          "after_shape": "nmos_lt3"
+        },
+        {
+          "device": "m1",
+          "before_shape": "nmos4",
+          "after_shape": "nmos_lt3"
+        }
+      ],
+      "changed_wires": 32,
+      "changed_labels": 0,
+      "changed_rails": 0,
+      "changed_ports": 0,
+      "guard": "saved geometry/attrs/named pins; native gate pending"
+    },
+    "existing_X": 1
+  },
+  "existing_obligations": {
+    "reference_selected": "passed",
+    "reference_final": "passed",
+    "presentation": "passed",
+    "native": "passed",
+    "pipeline": "failed"
+  },
+  "diagnosis": "Consumer still enforces legacy-only provenance schema; it rejects legitimate A111 actual-frame hash fields before any geometry/body verification. This selected OTA has no stale mirror flag and retains exact raw/accepted/normalized bytes. Final bytes are separately bound to the recorded body-final derivative.",
+  "actions": {
+    "producer_or_artifact_mutation": 0,
+    "normalization": 0,
+    "scoring": 0,
+    "native": 0,
+    "generation": 0,
+    "calls_to_read_selected": 0
+  },
+  "files": [
+    {
+      "path": "/workspace/n2s-cloud/continuation/layout-A114-ota-pilot-01/output/cdb_tb_single_ended_ota_testbench_2s_ota/search.json",
+      "sha256": "99a4a603abb1cf096a9e536f9a9e25bb75c91d03f79421860f484ab325c12fbe",
+      "bytes": 252250
+    },
+    {
+      "path": "/workspace/n2s-cloud/continuation/layout-A114-ota-pilot-01/output/cdb_tb_single_ended_ota_testbench_2s_ota/row.json",
+      "sha256": "99a4a603abb1cf096a9e536f9a9e25bb75c91d03f79421860f484ab325c12fbe",
+      "bytes": 252250
+    },
+    {
+      "path": "/workspace/n2s-cloud/continuation/layout-A114-ota-pilot-01/output/cdb_tb_single_ended_ota_testbench_2s_ota/record.json",
+      "sha256": "73ff950dfd11feb38fc592dac6ef19bbd662a5211fbc02278afba8aa7c013607",
+      "bytes": 39892
+    },
+    {
+      "path": "/workspace/n2s-cloud/continuation/layout-A114-ota-pilot-01/output/cdb_tb_single_ended_ota_testbench_2s_ota/candidates.json",
+      "sha256": "54c2b1477ca46d179261e7871f67be9267f8059ed1a060f537a7a10fcc6872bf",
+      "bytes": 89910
+    },
+    {
+      "path": "/workspace/n2s-cloud/continuation/layout-A114-ota-pilot-01/output/cdb_tb_single_ended_ota_testbench_2s_ota/cand_002.drawio",
+      "sha256": "2856176404eddf5739036eb3b8a995b8c2af98e26444c6bcc33753b569fb7f1d",
+      "bytes": 38956
+    },
+    {
+      "path": "/workspace/n2s-cloud/continuation/layout-A114-ota-pilot-01/output/cdb_tb_single_ended_ota_testbench_2s_ota/cand_002.accepted.drawio",
+      "sha256": "2856176404eddf5739036eb3b8a995b8c2af98e26444c6bcc33753b569fb7f1d",
+      "bytes": 38956
+    },
+    {
+      "path": "/workspace/n2s-cloud/continuation/layout-A114-ota-pilot-01/output/cdb_tb_single_ended_ota_testbench_2s_ota/selected_normalized.drawio",
+      "sha256": "2856176404eddf5739036eb3b8a995b8c2af98e26444c6bcc33753b569fb7f1d",
+      "bytes": 38956
+    },
+    {
+      "path": "/workspace/n2s-cloud/continuation/layout-A114-ota-pilot-01/output/cdb_tb_single_ended_ota_testbench_2s_ota/selected.drawio",
+      "sha256": "741897e350712392045e0e4c5fc9744465dde842961094255401161ecd813f0e",
+      "bytes": 36717
+    },
+    {
+      "path": "/workspace/n2s-cloud/continuation/layout-A114-ota-pilot-01/output/cdb_tb_single_ended_ota_testbench_2s_ota/schematic.drawio",
+      "sha256": "fb77342b771edb78ce5fffc789cd8727898696994e106e23be2aa699f58f55f7",
+      "bytes": 38185
+    },
+    {
+      "path": "/workspace/n2s-cloud/continuation/layout-A114-ota-pilot-01/output/cdb_tb_single_ended_ota_testbench_2s_ota/native/report.json",
+      "sha256": "29a59d9b94d81067344a483e4678ba68d7c772b8ab89bb9d9dc2be469588f7fd",
+      "bytes": 15232
+    },
+    {
+      "path": "/workspace/Netlist2Schematic/scripts/r4_export_deliverables.py",
+      "sha256": "8ac889c14451a8bccf287b575fa318bcdabffa33dfdca668c693c198b67d8d2f",
+      "bytes": 11490
+    },
+    {
+      "path": "/workspace/Netlist2Schematic/scripts/r4_run_designer.py",
+      "sha256": "687bba15bb83bf87811b15391cf6f5f0d00fda5ffd264417b792644006e0a339",
+      "bytes": 42217
+    },
+    {
+      "path": "/workspace/Netlist2Schematic/scripts/run_align_review.py",
+      "sha256": "02ae03e5b3a659f7c14a5ee50171f7b4f42ab77ade4d0ee1ce582c1881dfb6a2",
+      "bytes": 19914
+    },
+    {
+      "path": "/workspace/Netlist2Schematic/probe/m3/designer_search.py",
+      "sha256": "742bf2f02ef6453e5917b09026f0e25d150a585a8e82714794b7980d2598a850",
+      "bytes": 69595
+    },
+    {
+      "path": "/workspace/Netlist2Schematic/probe/m3/drawing.py",
+      "sha256": "6c35991c29d8867ce445b4884ad8190909215ef25cb3aa0b6e37cc75696658ca",
+      "bytes": 27869
+    },
+    {
+      "path": "/workspace/Netlist2Schematic/src/n2s/layout_contracts.py",
+      "sha256": "e8a7c8219b97cb12c0a484c33936498c6526a3294c2192df0edb1163d405a379",
+      "bytes": 15887
+    }
+  ]
+}

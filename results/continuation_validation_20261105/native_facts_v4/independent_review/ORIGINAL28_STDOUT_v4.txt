@@ -1,0 +1,29 @@
+{"actual": [true, null, ["native_invalid_utf8"]], "expected": [true, null, ["native_invalid_utf8"]], "name": "exact invalid UTF8 preservation", "pass": true}
+{"actual": true, "expected": true, "name": "exact CRLF raw ledger", "pass": true}
+{"actual": [["m", "2", 2, 2, 2, 5]], "expected": [["m", "2", 2, 2, 2, 5]], "name": "semicolon continuation parameter and span", "pass": true}
+{"actual": ["{a;b}", "'c;d'"], "expected": ["{a;b}", "'c;d'"], "name": "balanced quoted braced semicolon preservation", "pass": true}
+{"actual": true, "expected": true, "name": "unterminated expression explicit unsupported", "pass": true}
+{"actual": true, "expected": true, "name": "unclaimed nonkeyed tail explicit unsupported", "pass": true}
+{"actual": ["poly", null], "expected": ["poly", null], "name": "model valued resistor not guessed", "pass": true}
+{"actual": [["m", "m", "2", "keyed"]], "expected": [["m", "m", "2", "keyed"]], "name": "optional area absent preserves first keyed field", "pass": true}
+{"actual": [[null, "area", "2", "positional"], ["AREA", "area", "3", "keyed"]], "expected": [[null, "area", "2", "positional"], ["AREA", "area", "3", "keyed"]], "name": "positional area retains raw absence and duplicate", "pass": true}
+{"actual": true, "expected": true, "name": "positional/keyed area duplicate named issue", "pass": true}
+{"actual": [0, true], "expected": [0, true], "name": "missing descriptor never fabricates card", "pass": true}
+{"actual": true, "expected": true, "name": "descriptor rejects expected incidence field", "pass": true}
+{"actual": null, "expected": null, "name": "unknown encoded payload never acquires identity", "pass": true}
+{"actual": ["node_global", null], "expected": ["node_global", null], "name": "actual global survives missing lexical provenance", "pass": true}
+{"actual": [], "expected": [], "name": "comment/control global text never declares", "pass": true}
+{"actual": ["node_local", null], "expected": ["node_local", null], "name": "stale global map cannot supply observed union", "pass": true}
+{"actual": ["0", "0", "intrinsic_ground", "intrinsic_ground"], "expected": ["0", "0", "intrinsic_ground", "intrinsic_ground"], "name": "zero unconditional intrinsic ground across scopes", "pass": true}
+{"actual": ["unexplained_native_ground"], "expected": ["unexplained_native_ground"], "name": "zero origin remains separately unexplained", "pass": true}
+{"actual": [0, true], "expected": [0, true], "name": "unknown real scope cannot fall back to deck descriptor", "pass": true}
+{"actual": [null, "xschem_transport"], "expected": [null, "xschem_transport"], "name": "transport comments do not create active scope", "pass": true}
+{"actual": true, "expected": true, "name": "actual case folded duplicate instance rejected", "pass": true}
+{"actual": true, "expected": true, "name": "map duplicate original retained for rejection", "pass": true}
+{"actual": false, "expected": false, "name": "quoted whitespace node must be unsupported", "pass": true}
+{"actual": false, "expected": false, "name": "expression node must be unsupported", "pass": true}
+{"actual": true, "expected": true, "name": "map rejects unknown nested identity field", "pass": true}
+{"actual": true, "expected": true, "name": "map rejects unknown ground record field", "pass": true}
+{"actual": true, "expected": true, "name": "provenance cannot retain mutable dataclass", "pass": true}
+{"actual": true, "expected": true, "name": "ground evidence requires typed provenance", "pass": true}
+{"checks": 28, "failed": 0, "module_path": "/workspace/n2s-cloud/continuation/native-facts-A115-staging-01/src/n2s/native_facts.py", "module_sha256": "54d0112dfd1fb98b37db87d55d3ffca186dfc010bd3762af45e7d23b6d57ab14", "passed": 28}

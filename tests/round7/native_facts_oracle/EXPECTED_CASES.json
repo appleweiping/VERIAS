@@ -1,0 +1,510 @@
+{
+  "status": "independently hand-authored literals and syntax expectations, not executed",
+  "scope": "A115 phaseB raw scanner, exact lexical mapping and descriptor decoding only; no Circuit/source oracle/geometry/native execution",
+  "raw_presence": {
+    "Mbare": {
+      "nodes_raw": [
+        "Out",
+        "In",
+        "VSS",
+        "0"
+      ],
+      "model_raw": "nCh",
+      "parameter_tokens": [],
+      "forbidden_synthesized_keys": [
+        "m",
+        "W",
+        "L",
+        "area"
+      ]
+    },
+    "Mraw": {
+      "physical_lines": [
+        4,
+        5
+      ],
+      "raw_tokens": [
+        "Mraw",
+        "Out",
+        "In",
+        "VSS",
+        "0",
+        "nCh",
+        "W={NF * Wunit}",
+        "L='Lunit + delta'",
+        "m=1"
+      ],
+      "parameters": [
+        [
+          "W",
+          "{NF * Wunit}"
+        ],
+        [
+          "L",
+          "'Lunit + delta'"
+        ],
+        [
+          "m",
+          "1"
+        ]
+      ],
+      "spans": {
+        "coordinates": "physical lines1based, columns0based codepoints; implementation may expose equivalent translated coordinates",
+        "W_token": [
+          4,
+          22,
+          4,
+          36
+        ],
+        "L_token": [
+          5,
+          2,
+          5,
+          19
+        ],
+        "m_token": [
+          5,
+          20,
+          5,
+          23
+        ]
+      }
+    },
+    "Mzero": {
+      "parameters": [
+        [
+          "m",
+          "0"
+        ],
+        [
+          "W",
+          "0"
+        ],
+        [
+          "L",
+          "0"
+        ]
+      ],
+      "distinction": "explicit zero is supplied; no normalization to absence or1"
+    },
+    "Mempty": {
+      "w_present": true,
+      "value_raw": "",
+      "must_retain_token": "w=",
+      "issue_required": "empty_parameter_value or bounded unsupported equivalent; not omitted/default"
+    },
+    "Qamb_without_descriptor": {
+      "raw_tokens": [
+        "Qamb",
+        "C",
+        "B",
+        "E",
+        "pnp",
+        "2"
+      ],
+      "decode": "unsupported ambiguous; no numeric/model/source guessing"
+    },
+    "Qamb_Q3_descriptor": {
+      "nodes_raw": [
+        "C",
+        "B",
+        "E"
+      ],
+      "model_raw": "pnp",
+      "positional_area_raw": "2",
+      "area_supplied": true
+    },
+    "Qamb_Q4_descriptor": {
+      "nodes_raw": [
+        "C",
+        "B",
+        "E",
+        "pnp"
+      ],
+      "model_raw": "2",
+      "positional_area_raw": null,
+      "area_supplied": false,
+      "note": "format metadata alone chooses slots; numeric appearance is not type evidence"
+    },
+    "Qkey_Q3_optional_area": {
+      "nodes_raw": [
+        "C",
+        "B",
+        "E"
+      ],
+      "model_raw": "pnp",
+      "area_supplied": false,
+      "parameters": [
+        [
+          "m",
+          "2"
+        ]
+      ],
+      "first_key_token_index": 5
+    },
+    "Qboth_Q3_optional_area": {
+      "positional_area_raw": "2",
+      "keyed_parameters": [
+        [
+          "area",
+          "3"
+        ]
+      ],
+      "issue_required": "duplicate semantic area retained, no last-value-wins"
+    },
+    "Rvalue": {
+      "nodes_raw": [
+        "A",
+        "B"
+      ],
+      "value_raw": "{Rnom*(1+TC*(TEMP-27))}",
+      "model_raw": null
+    },
+    "Rmodel": {
+      "nodes_raw": [
+        "A",
+        "B"
+      ],
+      "model_raw": "rpoly",
+      "value_raw": null,
+      "parameters": [
+        [
+          "L",
+          "3u"
+        ]
+      ]
+    },
+    "Rtwo": {
+      "model_raw": "rpoly",
+      "value_raw": "100",
+      "parameters": [
+        [
+          "W",
+          "2u"
+        ]
+      ]
+    },
+    "Vstim": {
+      "nodes_raw": [
+        "In",
+        "0"
+      ],
+      "stimulus_raw": "PWL(0 0 1n 1.8)",
+      "no_evaluation_or_DC_default": true
+    },
+    "Xphys": {
+      "invocation_raw": "X",
+      "nodes_raw": [
+        "Out",
+        "In",
+        "VSS",
+        "0"
+      ],
+      "master_raw": "nch_wrap",
+      "parameters": [
+        [
+          "nf",
+          "2"
+        ]
+      ],
+      "never_rewrite_to_M": true
+    },
+    "control_cards": {
+      "Mnot_a_device": "control_data, never NativeCard",
+      "write DO_NOT_WRITE.raw": "retained opaque; never execute"
+    },
+    "include": {
+      "raw": ".include \"DO_NOT_OPEN.lib\"",
+      "files_opened": 0
+    },
+    "interface": {
+      "name_raw": "Unit",
+      "formals_raw": [
+        "In",
+        "Out",
+        "UNUSED"
+      ],
+      "unused_formal_retained": true
+    }
+  },
+  "scope_resolution": {
+    "scoped_encoded.spice": {
+      "raw_scopes": [
+        "n2ss_n416d70",
+        "n2ss_n616d70"
+      ],
+      "resolved_scopes": [
+        "Amp",
+        "amp"
+      ],
+      "order": [
+        "scan raw scope reference",
+        "decode_scope against explicit inventory",
+        "lookup format and local name entries under decoded saved identity"
+      ],
+      "local_M1_distinct": true,
+      "global_token": "n2sl_g_n564444",
+      "global_identity": "VDD",
+      "global_resolves_from_both_bodies": true,
+      "preserve_raw_global_token": true,
+      "ground0": "requires source-independent actual ground-format evidence; no source expected net"
+    },
+    "global_without_declaration.spice": {
+      "same_lexical_map_as_positive": true,
+      "forbidden": "do not treat local same-spelled tokens as a globally joined node from map alone",
+      "expected": "missing_actual_global_evidence issue or local/unmapped observations with strict decode unavailable; explicit scope must not be fabricated"
+    },
+    "comment_transport.spice": {
+      "Transport": "xschem_transport declaration, not real subcircuit scope",
+      "Rdeck": "deck",
+      "Rdeck2": "deck",
+      "Rinside": "resolved Amp real subcircuit scope",
+      "Empty": "ordinary declared-empty interface; not missing",
+      "real_definition_count": 2
+    },
+    "unknown_scope.spice": {
+      "unknown_token": "n2ss_n46616b65",
+      "forbidden_decoded_identity": "Fake",
+      "expected": "unmapped scope/unsupported; retain raw scope and card, do not hex-decode without entry"
+    },
+    "raw_scope_collisions.spice": {
+      "definitions": "Amp and amp folded collision",
+      "instances": "Mdup/mDUP same-body folded collision",
+      "other_body": "same Mdup token alone in distinct valid definition would not collide across scopes"
+    }
+  },
+  "lexical_entries": [
+    {
+      "kind": "scope",
+      "scope": "deck",
+      "identity": "Amp",
+      "emitted": "n2ss_n416d70"
+    },
+    {
+      "kind": "scope",
+      "scope": "deck",
+      "identity": "amp",
+      "emitted": "n2ss_n616d70"
+    },
+    {
+      "kind": "instance",
+      "scope": "subcircuit:Amp",
+      "identity": "M1",
+      "invocation": "M",
+      "emitted": "Mn2si_s416d70_n4d31"
+    },
+    {
+      "kind": "instance",
+      "scope": "subcircuit:amp",
+      "identity": "M1",
+      "invocation": "M",
+      "emitted": "Mn2si_s616d70_n4d31"
+    },
+    {
+      "kind": "instance",
+      "scope": "deck",
+      "identity": "U1",
+      "invocation": "X",
+      "emitted": "Xn2si_d_n5531"
+    },
+    {
+      "kind": "electrical_label",
+      "scope": "deck",
+      "identity": "Foo",
+      "emitted": "n2sl_d_n466f6f"
+    },
+    {
+      "kind": "electrical_label",
+      "scope": "deck",
+      "identity": "foo",
+      "emitted": "n2sl_d_n666f6f"
+    },
+    {
+      "kind": "electrical_label",
+      "scope": "deck",
+      "identity": "a/b",
+      "emitted": "n2sl_d_n612f62"
+    },
+    {
+      "kind": "electrical_label",
+      "scope": "deck",
+      "identity": "a_b",
+      "emitted": "n2sl_d_n615f62"
+    },
+    {
+      "kind": "electrical_label",
+      "scope": "deck",
+      "identity": "0",
+      "emitted": "n2sl_d_n30"
+    },
+    {
+      "kind": "electrical_label",
+      "scope": "deck",
+      "identity": "GND",
+      "emitted": "n2sl_d_n474e44"
+    },
+    {
+      "kind": "electrical_label",
+      "scope": "deck",
+      "identity": "gnd",
+      "emitted": "n2sl_d_n676e64"
+    },
+    {
+      "kind": "electrical_label",
+      "scope": "global",
+      "identity": "VDD",
+      "emitted": "n2sl_g_n564444"
+    },
+    {
+      "kind": "electrical_label",
+      "scope": "deck",
+      "identity": "µ",
+      "emitted": "n2sl_d_nc2b5"
+    },
+    {
+      "kind": "electrical_label",
+      "scope": "deck",
+      "identity": "μ",
+      "emitted": "n2sl_d_ncebc"
+    },
+    {
+      "kind": "electrical_label",
+      "scope": "deck",
+      "identity": "é",
+      "emitted": "n2sl_d_nc3a9"
+    },
+    {
+      "kind": "electrical_label",
+      "scope": "deck",
+      "identity": "é",
+      "emitted": "n2sl_d_n65cc81"
+    },
+    {
+      "kind": "electrical_label",
+      "scope": "deck",
+      "identity": "n2sl_",
+      "emitted": "n2sl_d_n6e32736c5f"
+    },
+    {
+      "kind": "observed_component",
+      "scope": "deck",
+      "identity": "observed:c1",
+      "emitted": "n2so_d_n6f627365727665643a6331"
+    }
+  ],
+  "negative_cases": [
+    {
+      "id": "duplicate_import_key",
+      "given": "two identical NameKey records",
+      "expect": "duplicate identity rejected before dictionary construction"
+    },
+    {
+      "id": "cross_kind_node_collision",
+      "given": "label and observed-component entries in same actual scope forced to same folded emission",
+      "expect": "node-namespace collision even though kinds differ; collision diagnosis precedes noncanonical-spelling diagnosis"
+    },
+    {
+      "id": "global_shadow",
+      "given": "global and local node entries forced to same folded emission",
+      "expect": "global/local collision, not two independent namespaces"
+    },
+    {
+      "id": "namespace_separation",
+      "given": "an instance and node forced to same spelling",
+      "expect": "no false instance-vs-node collision; noncanonical form may independently reject"
+    },
+    {
+      "id": "prefix_change",
+      "given": "mapped X identity observed with M invocation",
+      "expect": "invocation mismatch; never strip X/M"
+    },
+    {
+      "id": "unknown_encoded_token",
+      "given": "n2sl_d_n46616b65 absent inventory",
+      "expect": "unmapped; do not fabricate Fake"
+    },
+    {
+      "id": "zero_without_evidence",
+      "given": "actual token0 but no ground-format evidence",
+      "expect": "explicit ground evidence issue; never turn into ordinary literal0 or borrow expected source"
+    },
+    {
+      "id": "zero_with_label_evidence",
+      "given": "actual electrical-label0 format plus explicit GroundEntry",
+      "expect": "actual_ground0; electrical-label semantics is sufficient, not only ground-glyph"
+    },
+    {
+      "id": "ordinary_zero",
+      "given": "ordinary label identity0 is encoded n2sl_d_n30",
+      "expect": "ordinary named node, distinct from reserved ground0"
+    },
+    {
+      "id": "GND_alias",
+      "given": "literal GND/gnd not0",
+      "expect": "raw retained; no automatic ground0 alias; unsupported native alias context blocked if required"
+    },
+    {
+      "id": "duplicate_key_case",
+      "given": "W=1 w=2 under native ASCII-insensitive parameter policy",
+      "expect": "both pairs retained, ambiguity; raw case unchanged"
+    },
+    {
+      "id": "optional_area_absence",
+      "given": "Q c b e mod m=2 with optional area index5",
+      "expect": "m=2 remains first key, area absent; never skip or supply1"
+    },
+    {
+      "id": "descriptor_extra_or_missing",
+      "given": "missing descriptor, duplicate descriptor, descriptor without native card",
+      "expect": "separate explicit unsupported issues; no fabricated card"
+    },
+    {
+      "id": "descriptor_overlap",
+      "given": "R2 descriptor model and value use same token index",
+      "expect": "descriptor rejected before decode"
+    },
+    {
+      "id": "descriptor_leftover",
+      "given": "unclaimed positional token after all declared slots",
+      "expect": "raw preserved and unsupported, not dropped"
+    },
+    {
+      "id": "absent_required_slot",
+      "given": "M4 card missing model slot5",
+      "expect": "missing mandatory field, no model from source/registry"
+    },
+    {
+      "id": "invalid_utf8",
+      "given_bytes_hex": "4d31206120ff0a",
+      "expect": "retain original bytes and explicit invalid_utf8 issue; no replacement decode"
+    },
+    {
+      "id": "raw_bad_scope_end",
+      "given": ".subckt A n\n.ends B\n",
+      "expect": "scope mismatch plus exact raw retained"
+    },
+    {
+      "id": "unbalanced_quote",
+      "given": "M1 d g s b mod W=\"broken\n",
+      "expect": "lexical issue with exact raw span; no auto-closing quote"
+    },
+    {
+      "id": "nested_definitions",
+      "given": ".subckt A p\n.subckt B q\n.ends B\n.ends A\n",
+      "expect": "v1 unsupported with all four statements retained"
+    }
+  ],
+  "data_contract_clarifications": [
+    "Raw scope references and decoded NativeScope identities must be different types/fields or explicitly staged.",
+    "Keyed NativeParameter.name_raw must come from actual name=value token. Positional area/value needs a separate positional field observation or marker so descriptor field name is not presented as an emitted raw key.",
+    "Raw bytes must remain available on invalid UTF8 because raw_text:str alone cannot preserve them.",
+    "Raw token span coordinates need one explicit convention; above expectations use stated 1basedline/0basedcolumn codepoint coordinates."
+  ],
+  "phase_limits": {
+    "producer_imports": 0,
+    "native_invocations": 0,
+    "scorer_invocations": 0,
+    "corpus_reads": 0,
+    "scope_N_strict_claim": false
+  }
+}

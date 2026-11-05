@@ -1,0 +1,92 @@
+{
+  "at": "2026-11-05T01:18:24.263545+00:00",
+  "status": "FROZEN_ROOT_CORRECTION_READY_FOR_INDEPENDENT_REVIEW_NO_GO",
+  "registration_sha256": "6af4f37be13cd297c1eaf0c7bab73ae10adc80879b2b3da2f8b1e7e63be0c589",
+  "source_freeze_sha256": "8a819ac7650ca493c533f698c87e4d0cfb729e5bb657faeb142790108dace6bc",
+  "configuration_identical_cases": true,
+  "counts": {
+    "ota": [
+      10,
+      36,
+      6
+    ],
+    "dual": [
+      9,
+      34,
+      6
+    ]
+  },
+  "native_cap": 37,
+  "script_validation": "syntax compile only; no invocation",
+  "generation": 0,
+  "native": 0,
+  "simulation": 0,
+  "files": [
+    {
+      "path": "/workspace/n2s-cloud/continuation/A114-pilot-registration-01/REGISTRATION.json",
+      "sha256": "6af4f37be13cd297c1eaf0c7bab73ae10adc80879b2b3da2f8b1e7e63be0c589",
+      "snapshot": "/workspace/n2s-cloud/continuation/A114-pilot-registration-01/review_freeze002/REGISTRATION.json"
+    },
+    {
+      "path": "/workspace/n2s-cloud/continuation/A114-pilot-registration-01/SOURCE_FREEZE.json",
+      "sha256": "8a819ac7650ca493c533f698c87e4d0cfb729e5bb657faeb142790108dace6bc",
+      "snapshot": "/workspace/n2s-cloud/continuation/A114-pilot-registration-01/review_freeze002/SOURCE_FREEZE.json"
+    },
+    {
+      "path": "/workspace/n2s-cloud/continuation/A114-pilot-registration-01/SOURCE_PREFLIGHT.json",
+      "sha256": "9f4ff60ea9853b504bc6dc00aa0f0799c4de04944ac761a5ee4c756ab5791367",
+      "snapshot": "/workspace/n2s-cloud/continuation/A114-pilot-registration-01/review_freeze002/SOURCE_PREFLIGHT.json"
+    },
+    {
+      "path": "/workspace/n2s-cloud/continuation/A114-pilot-registration-01/CONFIG.json",
+      "sha256": "3ad52d222966b4ba8facd9cbb62e3e295431776aee38aaa47af824d2985aa213",
+      "snapshot": "/workspace/n2s-cloud/continuation/A114-pilot-registration-01/review_freeze002/CONFIG.json"
+    },
+    {
+      "path": "/workspace/n2s-cloud/continuation/A114-pilot-registration-01/EFFECTIVE_BEHAVIOR.json",
+      "sha256": "21b9b00fb41ada995873f8930a2b821b16fe5e2a1829dc3665cf68d96296bba1",
+      "snapshot": "/workspace/n2s-cloud/continuation/A114-pilot-registration-01/review_freeze002/EFFECTIVE_BEHAVIOR.json"
+    },
+    {
+      "path": "/workspace/n2s-cloud/continuation/A114-pilot-registration-01/INPUTS_OTA.json",
+      "sha256": "aeb6fe68033d9445b62ced6d371d71d6b2433c09cf93f31a48333491cd162845",
+      "snapshot": "/workspace/n2s-cloud/continuation/A114-pilot-registration-01/review_freeze002/INPUTS_OTA.json"
+    },
+    {
+      "path": "/workspace/n2s-cloud/continuation/A114-pilot-registration-01/INPUTS_DUAL.json",
+      "sha256": "b8129962cae0dc0d5d89a9dea8da7404488c8f1f35f764162e93b6b9e97dece8",
+      "snapshot": "/workspace/n2s-cloud/continuation/A114-pilot-registration-01/review_freeze002/INPUTS_DUAL.json"
+    },
+    {
+      "path": "/workspace/n2s-cloud/continuation/A114-pilot-registration-01/PLAN.md",
+      "sha256": "f7fcbf6fb64b902a8a55044ab8cf45ed184cb4600f6dcffb18e2ab6c0e4dc8ce",
+      "snapshot": "/workspace/n2s-cloud/continuation/A114-pilot-registration-01/review_freeze002/PLAN.md"
+    },
+    {
+      "path": "/workspace/n2s-cloud/continuation/A114-pilot-registration-01/run_pilot_once.py",
+      "sha256": "326aa2e25108a6eca732757323b65804a202c1674a43aadcb2ba4f95856a5ca0",
+      "snapshot": "/workspace/n2s-cloud/continuation/A114-pilot-registration-01/review_freeze002/run_pilot_once.py"
+    },
+    {
+      "path": "/workspace/n2s-cloud/continuation/A114-pilot-registration-01/native_matrix_once.py",
+      "sha256": "32d6b314f6e06447b87cbb088ece19dff101db45fe3577d2b1eeebee92800e2e",
+      "snapshot": "/workspace/n2s-cloud/continuation/A114-pilot-registration-01/review_freeze002/native_matrix_once.py"
+    },
+    {
+      "path": "/workspace/n2s-cloud/continuation/A114-pilot-registration-01/mutations.py",
+      "sha256": "db64ddc497d74a0247ff51de1c625c0774e52eef75ff77557cd067c81deda3b7",
+      "snapshot": "/workspace/n2s-cloud/continuation/A114-pilot-registration-01/review_freeze002/mutations.py"
+    }
+  ],
+  "version": 2,
+  "parent_readiness_sha256": "d8ccd76e90889201eb486d6a8a3df52e93f952b34ef08b8364ddd9ac05dfa4d6",
+  "root_correction": {
+    "reason": "Require specific mutated-device/field issue, not unrelated native failures",
+    "pure_tests": 142,
+    "test_script": "/workspace/n2s-cloud/continuation/A114-pilot-registration-01/root-correction-v2/test_axis_scope.py",
+    "test_script_sha256": "93cdc7d3dcce4a81b5e46e3ef6fb4e36a672d3d077e6166c6159a263c8058eca",
+    "result_sha256": "913f4403ae20b4ae76aed0f871c3bd4e0836a856a4cf71196d1425899e668e9c",
+    "native": 0,
+    "generation": 0
+  }
+}

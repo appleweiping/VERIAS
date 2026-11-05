@@ -1,0 +1,69 @@
+{
+  "at": "2026-11-05T01:22:42.032739+00:00",
+  "cause": "Root initial promotion copied module/test but omitted12 frozen test-oracle dependencies, causing collection failure. No assertion/code changes.",
+  "added_frozen_dependencies": [
+    {
+      "path": "tests/round7/native_facts_oracle/EXPECTED_CASES.json",
+      "sha256": "7d4b1680f98c469c302022365494ba00d1fbeb9fb2f25e8dd53586a0a3ba4857",
+      "bytes": 13490
+    },
+    {
+      "path": "tests/round7/native_facts_oracle/EXPECTED_CASES_v2.json",
+      "sha256": "4185edf1cbaafdd8cae14be703d3d24dbd2f8a9180494fe49e00203aa75a0822",
+      "bytes": 19182
+    },
+    {
+      "path": "tests/round7/native_facts_oracle/PRE_IMPLEMENTATION_FREEZE.json",
+      "sha256": "3da7ba4524e54fb616b96a1d9a2719241a3145882eaa59e2a20b3edb0665cbc0",
+      "bytes": 2162
+    },
+    {
+      "path": "tests/round7/native_facts_oracle/PRE_IMPLEMENTATION_FREEZE_v2.json",
+      "sha256": "fb64d20e4b83cd5cc26ed49c6dec4339f9585b45d629569ece6471b61995ec46",
+      "bytes": 903
+    },
+    {
+      "path": "tests/round7/native_facts_oracle/fixtures/comment_transport.spice",
+      "sha256": "c1410945f8a2b4708df8d34b02729827d4f61f0ec4052793e6b9b2274c40238b",
+      "bytes": 226
+    },
+    {
+      "path": "tests/round7/native_facts_oracle/fixtures/global_without_declaration.spice",
+      "sha256": "756e4ffab09f93a69ba3c15e31e5b9895731567183b86c4ea0f7ca4436483264",
+      "bytes": 257
+    },
+    {
+      "path": "tests/round7/native_facts_oracle/fixtures/intrinsic_zero.spice",
+      "sha256": "8710c70a5c2460fb29475e6d537fc73115515e302e08e29456aa34de5748c5f1",
+      "bytes": 190
+    },
+    {
+      "path": "tests/round7/native_facts_oracle/fixtures/presence_encoded.spice",
+      "sha256": "bfdb2a87503e8d1173e44a509562590ed3428d36460abab5a6428ab23fafcc96",
+      "bytes": 585
+    },
+    {
+      "path": "tests/round7/native_facts_oracle/fixtures/raw_presence.spice",
+      "sha256": "c04d083fd3a306257a379d00b05dbebcf9afe3dc3b4e45a0afdc6a8916d6e5e8",
+      "bytes": 550
+    },
+    {
+      "path": "tests/round7/native_facts_oracle/fixtures/raw_scope_collisions.spice",
+      "sha256": "68925de7173d5f62fa952760bb0e722b12c9111cfc8817d361d60bc6ffadaa4a",
+      "bytes": 153
+    },
+    {
+      "path": "tests/round7/native_facts_oracle/fixtures/scoped_encoded.spice",
+      "sha256": "5e13b941131fb413a95f6aaceb4ec74d3f34ec4c53258ef7167ee0fede92e39a",
+      "bytes": 423
+    },
+    {
+      "path": "tests/round7/native_facts_oracle/fixtures/unknown_scope.spice",
+      "sha256": "3a40df98aa65865476a31c79e0e441f835dc051e4d00e277066a0d87e92a8367",
+      "bytes": 132
+    }
+  ],
+  "total_promoted_files": 14,
+  "initial_failure_log": "pytest.log",
+  "initial_failure_junit": "junit.xml"
+}

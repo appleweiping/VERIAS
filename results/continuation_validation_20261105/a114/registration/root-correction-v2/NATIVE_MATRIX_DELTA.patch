@@ -1,0 +1,51 @@
+--- v1/native_matrix_once.py
++++ v2/native_matrix_once.py
+@@ -7,6 +7,35 @@
+ import time
+ 
+ from run_pilot_once import HERE, ROOT, sha, write, check
++
++
++def intended_axis_detected(name, result, observed, config):
++    """Credit the registered mutated field only after an actual native run."""
++    if result.get('native', {}).get('status') != 'passed':
++        return False
++    if name == 'whole_scene_reflection':
++        return observed.get('status') == 'failed'
++    if name == 'missing_formal':
++        return result.get('ports', {}).get('status') == 'failed'
++    targets = {
++        'gate_disconnect': ('pins_status', 'OrderedPinMismatch', config['outputs'][0], 'pins.g'),
++        'bulk_disconnect': ('pins_status', 'OrderedPinMismatch', config['reference'], 'pins.b'),
++        'changed_model': ('attributes_status', 'AttributeMismatch', config['reference'], 'model'),
++        'changed_width': ('attributes_status', 'AttributeMismatch', config['reference'], 'params.w'),
++    }
++    if name not in targets:
++        return False
++    subaxis, code, device, field = targets[name]
++    fidelity = result.get('pin_fidelity', {})
++    if fidelity.get(subaxis) != 'failed':
++        return False
++    # Both registered inputs are SPICE and use case-insensitive identities.
++    # Require the concrete mutated instance and field, not an unrelated error.
++    return any(isinstance(issue, dict) and issue.get('code') == code
++               and isinstance(issue.get('ref'), str)
++               and issue['ref'].casefold() == device.casefold()
++               and issue.get('field') == field
++               for issue in fidelity.get('issues', ()))
+ 
+ 
+ def main():
+@@ -102,11 +131,7 @@
+                     result=native_call(name,lambda:verify_saved_drawing(source,changed_path,source_deck=deck,
+                         top=source.name,out_dir=target/'native',registry=registry,testbench=None))
+                 n=required_structural_checks_passed(result)
+-                native_ran=result.get('native',{}).get('status')=='passed'
+-                expected=((observed['status']=='failed') if name=='whole_scene_reflection' else
+-                          (result.get('ports',{}).get('status')=='failed' if name=='missing_formal' else
+-                           any(result.get(k,{}).get('status')=='failed' for k in ('structure','name_bound','pin_fidelity','native_artifact'))))
+-                expected=bool(expected and native_ran)
++                expected=intended_axis_detected(name,result,observed,cfg)
+                 record['mutations'].append({'category':name,'layout':observed,'saved_structural':p,
+                                             'native':n,'expected_axis_detected':expected})
+                 write(target/'AXES.json',record['mutations'][-1])

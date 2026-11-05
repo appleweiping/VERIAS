@@ -42,6 +42,13 @@ def arrangement_input_key(arr, pairs, seed):
 
 class UniquePool(Pool):
     def __init__(self, ctx, cfg, evaluator, arm, budget, progress=None):
+        from n2s.layout_contracts import required
+        if required(ctx):
+            from .designer_search import DesignerPool
+            if (not isinstance(self, DesignerPool)
+                    or type(self).admit_candidate is not DesignerPool.admit_candidate
+                    or type(self).accepted_view is not DesignerPool.accepted_view):
+                raise ValueError("required reference layout needs the supported DesignerPool mandatory admission")
         super().__init__(ctx, cfg, evaluator, arm)
         self.budget, self.progress = budget, progress
         self.attempts = []
@@ -50,6 +57,7 @@ class UniquePool(Pool):
         self.draw_hashes = set()
         self.n_routed_requests = 0
         self.stop_reason = None
+        self.reference_diagnostics = {}
 
     def can_attempt(self):
         if len(self.cands) >= self.budget.target:
@@ -64,11 +72,23 @@ class UniquePool(Pool):
         if self.progress is not None:
             self.progress(record)
 
+    def admit_candidate(self, candidate, record):
+        from n2s.layout_contracts import required, observation_passes, ReferenceCandidateRejected
+        if required(self.ctx):
+            proof = candidate.m.get("reference_layout")
+            if not observation_passes(self.ctx.reference_contract, candidate.ev.text, proof):
+                raise ReferenceCandidateRejected("raw_observer_failed", "saved", self.ctx.reference_contract.hash, proof)
+            # An enabled runner must provide the A111 accepted-view hook too.
+            if not hasattr(self, "accepted_view"):
+                raise ReferenceCandidateRejected("unsupported_accepted_view_runner", "admission", self.ctx.reference_contract.hash)
+        return True
+
     def propose(self, factory, key, labels=(), source='', stage='arr', parent=None, proxy=False, accept=None):
         # accept (round 7, cmp-place A): optional test of the evaluation; a routed outcome it rejects is recorded as
         # an attempt ('not_accepted') and never becomes a candidate (None: every outcome is accepted, as before)
         if not self.can_attempt():
             return None
+        from n2s.layout_contracts import required, ReferenceCandidateRejected
         t0 = time.perf_counter()
         rec = {'attempt':len(self.attempts)+1, 'stage':stage, 'source':source, 'parent':parent,
                'input_key':repr(key), 'labels':sorted(labels), 'proxy_only':proxy}
@@ -102,6 +122,12 @@ class UniquePool(Pool):
                 return None
             e=self.ev(self.ctx,state,labels,self.cfg)
             self.n_routed_requests += 1
+            if required(self.ctx):
+                from n2s.layout_contracts import text_hash
+                rec.update(raw_text_sha256=text_hash(e.text), reference_layout=e.m.get("reference_layout"))
+                self.reference_diagnostics[rec["attempt"]] = {"raw": e.text}
+            temp = Cand(len(self.cands),state,frozenset(labels),e,source,stage,parent,'unique')
+            self.admit_candidate(temp, rec)
             requested_effective=frozenset(labels)-set(e.m.get('label_rollbacks',()))
             effective=frozenset(e.m.get('realization_label_nets',requested_effective))
             actual=(e.ph,frozenset(effective));dh=e.m['draw_hash']
@@ -121,6 +147,9 @@ class UniquePool(Pool):
                 self.t_first_verified=round(time.perf_counter()-self.t0,3)
             rec.update(status='unique_evaluated',candidate=c.idx)
             return c
+        except ReferenceCandidateRejected as exc:
+            rec.update(exc.record())
+            return None
         except Exception as exc:
             rec.update(status='candidate_error',error_type=type(exc).__name__,error=str(exc)[:300])
             return None
@@ -208,6 +237,9 @@ def planning_decisions(ctx, cfg, method, plan=None):
 def run_unique_method(ctx, method, cfg, *, budget=None, plan=None, keep_pool=False,
                       selection_filter=None, progress=None):
     """Fixed unique budget for model/strong control, or target=1 rule diagnostic."""
+    from n2s.layout_contracts import required
+    if required(ctx):
+        raise ValueError("required reference layout needs DesignerPool accepted-view admission")
     budget=budget or UniqueBudget()
     if method not in ('anchor_v3','anchor_v3_twinE','rule_default'):
         raise ValueError(method)

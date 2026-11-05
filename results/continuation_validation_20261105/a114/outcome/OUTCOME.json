@@ -1,0 +1,85 @@
+{
+  "created_utc": "2026-11-05T01:22:05.867940+00:00",
+  "status": "BOTH_REGISTERED_PILOTS_COMPLETED_FAILED_PIPELINE_PRESERVED",
+  "cases": [
+    {
+      "case": "ota",
+      "directory": "/workspace/n2s-cloud/continuation/layout-A114-ota-pilot-01",
+      "files": 333,
+      "seconds": 25.617674827575684,
+      "pipeline_status": "failed",
+      "selection_binding": {
+        "status": "failed",
+        "error": "ValueError: Selected-artifact provenance disagrees with the selected candidate or direction"
+      },
+      "n_unique": 4,
+      "selected_idx": 2,
+      "final_metrics": {
+        "X": 1,
+        "hard": 0,
+        "visual_severe": 0,
+        "visual_warnings": 0,
+        "visible_full": true
+      },
+      "reference_selected": "passed",
+      "reference_final": "passed",
+      "native_final": {
+        "native": "passed",
+        "legacy_graph": "passed",
+        "structure": "passed",
+        "name_bound": "passed",
+        "ports": "passed",
+        "pin_fidelity": "passed",
+        "inferred_native_boundary": "not_applicable"
+      },
+      "matrix_all_expected": true,
+      "charged_native_including_final": 29,
+      "record_sha256": "73ff950dfd11feb38fc592dac6ef19bbd662a5211fbc02278afba8aa7c013607",
+      "matrix_sha256": "b6b34fc2a2e38fc65e0befe1be974318f94ca23c3ffd1e0a15a258b0e6399613"
+    },
+    {
+      "case": "dual",
+      "directory": "/workspace/n2s-cloud/continuation/layout-A114-dual-pilot-01",
+      "files": 102,
+      "seconds": 8.938214778900146,
+      "pipeline_status": "failed",
+      "selection_binding": {
+        "status": "failed",
+        "error": "ValueError: Selected-artifact provenance disagrees with the selected candidate or direction"
+      },
+      "n_unique": 1,
+      "selected_idx": 0,
+      "final_metrics": {
+        "X": 2,
+        "hard": 0,
+        "visual_severe": 0,
+        "visual_warnings": 0,
+        "visible_full": true
+      },
+      "reference_selected": "passed",
+      "reference_final": "passed",
+      "native_final": {
+        "native": "passed",
+        "legacy_graph": "passed",
+        "structure": "passed",
+        "name_bound": "passed",
+        "ports": "passed",
+        "pin_fidelity": "passed",
+        "inferred_native_boundary": "not_applicable"
+      },
+      "matrix_all_expected": true,
+      "charged_native_including_final": 8,
+      "record_sha256": "3c1debe221f8df5c23b8a6d17bec85346f6473f3a35be2a17505794293d8ffe9",
+      "matrix_sha256": "ff01d16f8f7668e405dfca8755302c541fc117db3ab4b9c77e4f73fe6398bcee"
+    }
+  ],
+  "generation_calls": 2,
+  "native_calls_total": 37,
+  "mutations_total": 30,
+  "simulation_calls": 0,
+  "no_retry": true,
+  "producer_source_272_unchanged": true,
+  "hold": "Actual execution window ended. Keep A114 producer/reader changes coordinated until ongoing read-only cause/reviews are frozen. Unrelated pure module promotion may proceed explicitly.",
+  "acceptance": "Not accepted as whole-case success; selection provenance reader mismatch on both and OTA prior X0 requirement unmet. Independent actual review pending.",
+  "root_visual": "Root viewed complete new OTA PNG and original official2s_ota PNG. Official depicts one jumped crossing at tail drain/bias distribution; major independent design review requested, no threshold changed."
+}

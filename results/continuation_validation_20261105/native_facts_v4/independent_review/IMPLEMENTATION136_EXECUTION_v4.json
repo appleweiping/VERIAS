@@ -1,0 +1,20 @@
+{
+  "command": [
+    "/workspace/Netlist2Schematic/.venv/bin/python",
+    "-B",
+    "-m",
+    "pytest",
+    "-q",
+    "-p",
+    "no:cacheprovider",
+    "/workspace/n2s-cloud/continuation/native-facts-A115-staging-01/tests/round7/test_native_facts_a115.py",
+    "--junitxml=/workspace/n2s-cloud/continuation/native-facts-v4-independent-review-01/JUNIT_v4.xml"
+  ],
+  "cwd": "/workspace/n2s-cloud/continuation/native-facts-v4-independent-review-01",
+  "PYTHONPATH": "/workspace/n2s-cloud/continuation/native-facts-A115-staging-01/src:/workspace/n2s-cloud/continuation/native-facts-A115-staging-01",
+  "PYTHONDONTWRITEBYTECODE": "1",
+  "exit_code": 0,
+  "source_sha256": "54d0112dfd1fb98b37db87d55d3ffca186dfc010bd3762af45e7d23b6d57ab14",
+  "stdout_sha256": "9f8309a8fed37a91571b12853ed008c6910c661bbefe88e67f8183068169cef0",
+  "stderr_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+}

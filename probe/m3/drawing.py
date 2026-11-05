@@ -381,6 +381,15 @@ def normalize(ctx, sch, direction, cfg=None, force=None, *, execution_config=Non
     visibility regression in the saved drawing. Returns (sch, text or None, mirrored, ok)."""
     from n2s.netlist import rail_context
     production = getattr(cfg, "production", False)
+    from n2s.layout_contracts import required, observation_passes, ReferenceCandidateRejected
+    parent_reference = None
+    if required(ctx):
+        from n2s.saved_layout_observer import observe_saved_reference
+        from n2s.drawio import to_drawio
+        parent_text = to_drawio(sch, **({"cfg": execution_config} if execution_config else {}))
+        parent_reference = observe_saved_reference(ctx.reference_contract, parent_text)
+        if not observation_passes(ctx.reference_contract, parent_text, parent_reference):
+            raise ReferenceCandidateRejected("invalid_transform_parent", "normalize", ctx.reference_contract.hash, parent_reference)
     need = bool(force) if force is not None else (direction is not None and needs_mirror(centres(sch), direction))
     if not need:   # force (round 5): the mirror decision is given (intent port sides), the gates below are unchanged
         if production:
@@ -410,6 +419,13 @@ def normalize(ctx, sch, direction, cfg=None, force=None, *, execution_config=Non
             return sch, None, False, False
     if not ok:
         return sch, None, False, False
+    if required(ctx):
+        proposed = observe_saved_reference(ctx.reference_contract, text)
+        if not observation_passes(ctx.reference_contract, text, proposed):
+            report.update(reason="reference_postcondition_failed", parent_reference=parent_reference,
+                          proposed_reference=proposed)
+            sch.meta["direction_normalization_report"] = report
+            return sch, None, False, False
     if production:
         report.update(applied=True, reason="accepted")
         s2.meta["direction_normalization_report"] = report

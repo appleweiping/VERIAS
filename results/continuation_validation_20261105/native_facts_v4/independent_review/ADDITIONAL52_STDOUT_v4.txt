@@ -1,0 +1,53 @@
+{"actual": true, "expected": true, "name": "baseline resistor before end supported", "passed": true}
+{"actual": false, "expected": false, "name": "post-end resistor is not a supported active observation", "passed": true}
+{"actual": false, "expected": false, "name": "post-end global is not a supported active declaration", "passed": true}
+{"actual": "node_local", "expected": "node_local", "name": "post-end global must not create active global node namespace", "passed": true}
+{"actual": false, "expected": false, "name": "unused malformed global blocked \"a b\"", "passed": true}
+{"actual": false, "expected": false, "name": "unused malformed global blocked {a+b}", "passed": true}
+{"actual": false, "expected": false, "name": "unused malformed global blocked a[0]", "passed": true}
+{"actual": false, "expected": false, "name": "unused malformed global blocked a,b", "passed": true}
+{"actual": true, "expected": true, "name": "post-end raw ledger remains exact", "passed": true}
+{"actual": ["Mbare", "Mraw", "Mzero", "Mempty", "Qamb", "Qkey", "Qboth", "Rvalue", "Rmodel", "Rtwo", "Vstim", "Xphys"], "expected": ["Mbare", "Mraw", "Mzero", "Mempty", "Qamb", "Qkey", "Qboth", "Rvalue", "Rmodel", "Rtwo", "Vstim", "Xphys"], "name": "frozen fixture ordered device identities", "passed": true}
+{"actual": ["Out", "In", "VSS", "0"], "expected": ["Out", "In", "VSS", "0"], "name": "frozen ordered nodes Mbare", "passed": true}
+{"actual": ["d", "g", "s", "b"], "expected": ["d", "g", "s", "b"], "name": "physical roles retained Mbare", "passed": true}
+{"actual": "nCh", "expected": "nCh", "name": "frozen raw model Mbare", "passed": true}
+{"actual": ["d", "g", "s", "b"], "expected": ["d", "g", "s", "b"], "name": "physical roles retained Mraw", "passed": true}
+{"actual": [["W", "{NF * Wunit}"], ["L", "'Lunit + delta'"], ["m", "1"]], "expected": [["W", "{NF * Wunit}"], ["L", "'Lunit + delta'"], ["m", "1"]], "name": "frozen parameter order and presence Mraw", "passed": true}
+{"actual": ["d", "g", "s", "b"], "expected": ["d", "g", "s", "b"], "name": "physical roles retained Mzero", "passed": true}
+{"actual": [["m", "0"], ["W", "0"], ["L", "0"]], "expected": [["m", "0"], ["W", "0"], ["L", "0"]], "name": "frozen parameter order and presence Mzero", "passed": true}
+{"actual": ["d", "g", "s", "b"], "expected": ["d", "g", "s", "b"], "name": "physical roles retained Mempty", "passed": true}
+{"actual": ["C", "B", "E"], "expected": ["C", "B", "E"], "name": "frozen ordered nodes Qamb", "passed": true}
+{"actual": ["c", "b", "e"], "expected": ["c", "b", "e"], "name": "physical roles retained Qamb", "passed": true}
+{"actual": "pnp", "expected": "pnp", "name": "frozen raw model Qamb", "passed": true}
+{"actual": ["C", "B", "E"], "expected": ["C", "B", "E"], "name": "frozen ordered nodes Qkey", "passed": true}
+{"actual": ["c", "b", "e"], "expected": ["c", "b", "e"], "name": "physical roles retained Qkey", "passed": true}
+{"actual": "pnp", "expected": "pnp", "name": "frozen raw model Qkey", "passed": true}
+{"actual": [["m", "2"]], "expected": [["m", "2"]], "name": "frozen parameter order and presence Qkey", "passed": true}
+{"actual": ["c", "b", "e"], "expected": ["c", "b", "e"], "name": "physical roles retained Qboth", "passed": true}
+{"actual": ["A", "B"], "expected": ["A", "B"], "name": "frozen ordered nodes Rvalue", "passed": true}
+{"actual": ["p", "n"], "expected": ["p", "n"], "name": "physical roles retained Rvalue", "passed": true}
+{"actual": null, "expected": null, "name": "frozen raw model Rvalue", "passed": true}
+{"actual": "{Rnom*(1+TC*(TEMP-27))}", "expected": "{Rnom*(1+TC*(TEMP-27))}", "name": "frozen raw value Rvalue", "passed": true}
+{"actual": ["A", "B"], "expected": ["A", "B"], "name": "frozen ordered nodes Rmodel", "passed": true}
+{"actual": ["p", "n"], "expected": ["p", "n"], "name": "physical roles retained Rmodel", "passed": true}
+{"actual": "rpoly", "expected": "rpoly", "name": "frozen raw model Rmodel", "passed": true}
+{"actual": null, "expected": null, "name": "frozen raw value Rmodel", "passed": true}
+{"actual": [["L", "3u"]], "expected": [["L", "3u"]], "name": "frozen parameter order and presence Rmodel", "passed": true}
+{"actual": ["p", "n"], "expected": ["p", "n"], "name": "physical roles retained Rtwo", "passed": true}
+{"actual": "rpoly", "expected": "rpoly", "name": "frozen raw model Rtwo", "passed": true}
+{"actual": "100", "expected": "100", "name": "frozen raw value Rtwo", "passed": true}
+{"actual": [["W", "2u"]], "expected": [["W", "2u"]], "name": "frozen parameter order and presence Rtwo", "passed": true}
+{"actual": ["In", "0"], "expected": ["In", "0"], "name": "frozen ordered nodes Vstim", "passed": true}
+{"actual": ["p", "n"], "expected": ["p", "n"], "name": "physical roles retained Vstim", "passed": true}
+{"actual": ["Out", "In", "VSS", "0"], "expected": ["Out", "In", "VSS", "0"], "name": "frozen ordered nodes Xphys", "passed": true}
+{"actual": ["d", "g", "s", "b"], "expected": ["d", "g", "s", "b"], "name": "physical roles retained Xphys", "passed": true}
+{"actual": [["nf", "2"]], "expected": [["nf", "2"]], "name": "frozen parameter order and presence Xphys", "passed": true}
+{"actual": [], "expected": [], "name": "bare MOS no supplied parameters", "passed": true}
+{"actual": [["w", ""]], "expected": [["w", ""]], "name": "empty value remains present", "passed": true}
+{"actual": true, "expected": true, "name": "empty value explicit issue", "passed": true}
+{"actual": [[null, "area", "2", "positional"], ["area", "area", "3", "keyed"]], "expected": [[null, "area", "2", "positional"], ["area", "area", "3", "keyed"]], "name": "positional raw name absent plus duplicate retained", "passed": true}
+{"actual": ["X", ["d", "g", "s", "b"], ["Out", "In", "VSS", "0"], "nch_wrap"], "expected": ["X", ["d", "g", "s", "b"], ["Out", "In", "VSS", "0"], "nch_wrap"], "name": "X remains X physical ordered terminals", "passed": true}
+{"actual": ["directive", "control_start", "control_data", "control_data", "control_end", "directive"], "expected": ["directive", "control_start", "control_data", "control_data", "control_end", "directive"], "name": "raw presence source/control/include retained without file IO", "passed": true}
+{"actual": true, "expected": true, "name": "only stdlib imports", "passed": true}
+{"actual": true, "expected": true, "name": "source-free scanner and decoder signatures", "passed": true}
+{"module": "/workspace/n2s-cloud/continuation/native-facts-A115-staging-01/src/n2s/native_facts.py", "module_sha256": "54d0112dfd1fb98b37db87d55d3ffca186dfc010bd3762af45e7d23b6d57ab14", "checks": 52, "passed": 52, "failed": 0}

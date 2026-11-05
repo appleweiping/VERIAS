@@ -1,0 +1,11 @@
+--- v2/native_matrix_once.py
++++ v3/native_matrix_once.py
+@@ -27,7 +27,7 @@
+         return False
+     subaxis, code, device, field = targets[name]
+     fidelity = result.get('pin_fidelity', {})
+-    if fidelity.get(subaxis) != 'failed':
++    if fidelity.get('status') != 'failed' or fidelity.get(subaxis) != 'failed':
+         return False
+     # Both registered inputs are SPICE and use case-insensitive identities.
+     # Require the concrete mutated instance and field, not an unrelated error.

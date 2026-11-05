@@ -1,0 +1,1098 @@
+{
+  "id": "a108_exposed_dual",
+  "source_preparation": {
+    "schema": 1,
+    "id": "a108_exposed_dual",
+    "top": "independent_dual",
+    "scope": "declared_dut",
+    "source_path": "/workspace/Netlist2Schematic/tests/round7/fixtures/a108_exposed_dual.cir",
+    "source_sha256": "21d476393e714ea96ed8cdfde82c2977aadfd053809e8399ccc7293d5b0af4d0",
+    "normalized_path": "/workspace/Netlist2Schematic/tests/round7/fixtures/a108_exposed_dual.cir",
+    "input_status": "parsed",
+    "requires_registry": false,
+    "preparation_profile": "strict_source_v1",
+    "source_dialect": "spice",
+    "official_match_status": "not_applicable",
+    "official_match_notes": [
+      "Already-exposed synthetic engineering control; not an official or held-out source."
+    ],
+    "simulation_ready": false,
+    "simulation_limitation": "No numerical bench is registered for this layout-only pilot. Literal diagnostic model cards remain unchanged."
+  },
+  "required_profile": "saved_structure_and_native_fidelity",
+  "pipeline_status": "failed",
+  "generation": {
+    "status": "failed",
+    "method": "rules",
+    "arm": "rules+r5+r7",
+    "seed": 0,
+    "tree_heuristic": "bbox",
+    "selection_profile": "review_wired",
+    "selection_policy": {
+      "profile": "review_wired",
+      "lexicographic_order": [
+        "unverified",
+        "hard",
+        "visual_severe",
+        "full_label_or_unknown_realization",
+        "DCO",
+        "S",
+        "idx"
+      ],
+      "representation_rule": "Explicit wire_routing at rungs 0..3/7..14 or historical rung 0..3: 0; all-signal-label modes/rung 4..5, missing or conflicting provenance: 1. Verification and hard/severe defects precede this preference."
+    },
+    "requested_budget": {
+      "target": 1,
+      "max_attempts": 64,
+      "max_seconds": 180.0
+    },
+    "search_wall_seconds": 2.182,
+    "candidate_metrics_scope": "raw candidate; separate accepted selection metrics",
+    "final_artifact_metrics": {
+      "X": 2,
+      "Lw": 0,
+      "J": 2,
+      "Jp": 2,
+      "G_nr": 0,
+      "B": 30,
+      "WL": 5390.0,
+      "area": 688200,
+      "hard": 0,
+      "sym_overlap": 0,
+      "wire_through": 0,
+      "K": 2,
+      "S": 14.0782,
+      "verified": true,
+      "rung": 0,
+      "n_labels": 0,
+      "label_nets": [],
+      "label_rollbacks": [],
+      "visible_full": true,
+      "visual_severe": 0,
+      "visual_warnings": 0,
+      "draw_hash": "28f9c1ddba769b2e",
+      "requested_label_nets": [],
+      "realization_label_nets": [],
+      "realization_attempts": [
+        {
+          "attempt_index": 0,
+          "rung": 0,
+          "pitch": [
+            160,
+            140
+          ],
+          "rail_labels": false,
+          "verified": true,
+          "fallback_kind": "wire_routing",
+          "repair_kind": null,
+          "requested_label_nets": [],
+          "attempt_label_nets": [],
+          "realization_label_nets": [],
+          "singleton_named_nets": [],
+          "rejection_issues": [],
+          "route_failed_nets": [],
+          "route_stats": {
+            "n_nets": 7,
+            "initial_crossings": 4,
+            "initial_failed": 0,
+            "round_crossings": [
+              4,
+              4,
+              2,
+              2
+            ],
+            "round_failed": [
+              0,
+              0,
+              0,
+              0
+            ],
+            "best_round": 3,
+            "final_crossings": 2,
+            "final_failed": 0
+          }
+        }
+      ],
+      "selected_realization_attempt": 0,
+      "fallback_kind": "wire_routing",
+      "readback_emitted_label_counts": {},
+      "singleton_named_nets": [],
+      "float_rails": 0
+    },
+    "final_artifact_metrics_scope": "actual final saved readback, separate from selection accepted view",
+    "selected_artifact": {
+      "file": "selected.drawio",
+      "candidate_idx": 0,
+      "candidate_file": "cand_000.drawio",
+      "direction_mirrored": false,
+      "normalized_file": "selected_normalized.drawio",
+      "normalized_sha256": "28f9c1ddba769b2ed3dd2317d5e60f41c6c4970453ded9aefe2bf2a091b50fcb",
+      "direction_frame": "resolved_actual",
+      "final_sha256": "28f9c1ddba769b2ed3dd2317d5e60f41c6c4970453ded9aefe2bf2a091b50fcb",
+      "DCO_artifact_sha256": "28f9c1ddba769b2ed3dd2317d5e60f41c6c4970453ded9aefe2bf2a091b50fcb"
+    },
+    "body_tie_final": {
+      "applied": false,
+      "reason": "no_body_tied_device"
+    },
+    "target": 1,
+    "n_unique": 1,
+    "budget_status": "target_reached",
+    "selected_idx": 0,
+    "direction_mirrored": false,
+    "direction_ok": false,
+    "realization": {
+      "requested_label_nets": [],
+      "realization_label_nets": [],
+      "singleton_named_nets": [],
+      "readback_emitted_label_counts": {},
+      "realization_attempts": [
+        {
+          "attempt_index": 0,
+          "rung": 0,
+          "pitch": [
+            160,
+            140
+          ],
+          "rail_labels": false,
+          "verified": true,
+          "fallback_kind": "wire_routing",
+          "repair_kind": null,
+          "requested_label_nets": [],
+          "attempt_label_nets": [],
+          "realization_label_nets": [],
+          "singleton_named_nets": [],
+          "rejection_issues": [],
+          "route_failed_nets": [],
+          "route_stats": {
+            "n_nets": 7,
+            "initial_crossings": 4,
+            "initial_failed": 0,
+            "round_crossings": [
+              4,
+              4,
+              2,
+              2
+            ],
+            "round_failed": [
+              0,
+              0,
+              0,
+              0
+            ],
+            "best_round": 3,
+            "final_crossings": 2,
+            "final_failed": 0
+          }
+        }
+      ],
+      "selected_realization_attempt": 0,
+      "fallback_kind": "wire_routing"
+    },
+    "direction_frame": "resolved_actual",
+    "execution_config": {
+      "profile": "r3",
+      "writer": "object",
+      "gate": "cert"
+    },
+    "selection_metrics": {
+      "X": 2,
+      "Lw": 0,
+      "J": 2,
+      "Jp": 2,
+      "G_nr": 0,
+      "B": 30,
+      "WL": 5390.0,
+      "area": 688200,
+      "hard": 0,
+      "sym_overlap": 0,
+      "wire_through": 0,
+      "K": 2,
+      "S": 14.0782,
+      "verified": true,
+      "rung": 0,
+      "n_labels": 0,
+      "label_nets": [],
+      "label_rollbacks": [],
+      "visible_full": true,
+      "visual_severe": 0,
+      "visual_warnings": 0,
+      "draw_hash": "28f9c1ddba769b2e",
+      "requested_label_nets": [],
+      "realization_label_nets": [],
+      "realization_attempts": [
+        {
+          "attempt_index": 0,
+          "rung": 0,
+          "pitch": [
+            160,
+            140
+          ],
+          "rail_labels": false,
+          "verified": true,
+          "fallback_kind": "wire_routing",
+          "repair_kind": null,
+          "requested_label_nets": [],
+          "attempt_label_nets": [],
+          "realization_label_nets": [],
+          "singleton_named_nets": [],
+          "rejection_issues": [],
+          "route_failed_nets": [],
+          "route_stats": {
+            "n_nets": 7,
+            "initial_crossings": 4,
+            "initial_failed": 0,
+            "round_crossings": [
+              4,
+              4,
+              2,
+              2
+            ],
+            "round_failed": [
+              0,
+              0,
+              0,
+              0
+            ],
+            "best_round": 3,
+            "final_crossings": 2,
+            "final_failed": 0
+          }
+        }
+      ],
+      "selected_realization_attempt": 0,
+      "fallback_kind": "wire_routing",
+      "readback_emitted_label_counts": {},
+      "singleton_named_nets": [],
+      "float_rails": 0,
+      "reference_layout": {
+        "contract_hash": "c68c66f312ca45a274fa7696cb0fc9e57895bf209278a45c544367f0e1456a40",
+        "text_sha256": "28f9c1ddba769b2ed3dd2317d5e60f41c6c4970453ded9aefe2bf2a091b50fcb",
+        "status": "passed",
+        "source_status": "required",
+        "observed": {
+          "M402": {
+            "pins": {
+              "g": [
+                "400",
+                "270"
+              ],
+              "s": [
+                "440",
+                "240"
+              ],
+              "d": [
+                "440",
+                "300"
+              ]
+            },
+            "body": [
+              "400",
+              "240",
+              "440",
+              "300"
+            ],
+            "symbol": "pmos3"
+          },
+          "M405": {
+            "pins": {
+              "g": [
+                "480",
+                "430"
+              ],
+              "d": [
+                "440",
+                "400"
+              ],
+              "s": [
+                "440",
+                "460"
+              ]
+            },
+            "body": [
+              "440",
+              "400",
+              "480",
+              "460"
+            ],
+            "symbol": "nmos3"
+          },
+          "M404": {
+            "pins": {
+              "g": [
+                "720",
+                "430"
+              ],
+              "d": [
+                "760",
+                "400"
+              ],
+              "s": [
+                "760",
+                "460"
+              ]
+            },
+            "body": [
+              "720",
+              "400",
+              "760",
+              "460"
+            ],
+            "symbol": "nmos3"
+          },
+          "M403": {
+            "pins": {
+              "g": [
+                "560",
+                "110"
+              ],
+              "s": [
+                "600",
+                "80"
+              ],
+              "d": [
+                "600",
+                "140"
+              ]
+            },
+            "body": [
+              "560",
+              "80",
+              "600",
+              "140"
+            ],
+            "symbol": "pmos3"
+          },
+          "M406": {
+            "pins": {
+              "g": [
+                "160",
+                "110"
+              ],
+              "s": [
+                "120",
+                "80"
+              ],
+              "d": [
+                "120",
+                "140"
+              ]
+            },
+            "body": [
+              "120",
+              "80",
+              "160",
+              "140"
+            ],
+            "symbol": "pmos3"
+          },
+          "M401": {
+            "pins": {
+              "g": [
+                "800",
+                "270"
+              ],
+              "s": [
+                "760",
+                "240"
+              ],
+              "d": [
+                "760",
+                "300"
+              ]
+            },
+            "body": [
+              "760",
+              "240",
+              "800",
+              "300"
+            ],
+            "symbol": "pmos3"
+          },
+          "M407": {
+            "pins": {
+              "g": [
+                "320",
+                "430"
+              ],
+              "d": [
+                "280",
+                "400"
+              ],
+              "s": [
+                "280",
+                "460"
+              ]
+            },
+            "body": [
+              "280",
+              "400",
+              "320",
+              "460"
+            ],
+            "symbol": "nmos3"
+          },
+          "M408": {
+            "pins": {
+              "g": [
+                "240",
+                "110"
+              ],
+              "s": [
+                "280",
+                "80"
+              ],
+              "d": [
+                "280",
+                "140"
+              ]
+            },
+            "body": [
+              "240",
+              "80",
+              "280",
+              "140"
+            ],
+            "symbol": "pmos3"
+          }
+        },
+        "grid_margin": 10
+      }
+    },
+    "selection_DCO": {
+      "X": 2,
+      "Lw_sig": 0,
+      "pair_miss": 0,
+      "axis_excess": 0,
+      "side_miss": 2,
+      "rel_miss": 1,
+      "label_wired": 0,
+      "B": 30,
+      "aspect": 0.49376947040498465,
+      "ref_miss": 0,
+      "face_miss": 0,
+      "flow_miss": 0,
+      "aspect_raw": 2.994,
+      "DCO": 7.9938,
+      "details": {
+        "signal_labels": [],
+        "wired_label_nets": [],
+        "unmirrored_pairs": [],
+        "split_axes": [],
+        "side_violations": [
+          {
+            "net": "vinn",
+            "want": "right",
+            "drawn": [
+              "left"
+            ]
+          },
+          {
+            "net": "vinp",
+            "want": "left",
+            "drawn": [
+              "right"
+            ]
+          }
+        ],
+        "relation_violations": [
+          [
+            "S3",
+            "right_of",
+            "S2"
+          ]
+        ],
+        "reference_violations": []
+      }
+    },
+    "DCO_frame": "selection_accepted",
+    "DCO_artifact_sha256": "28f9c1ddba769b2ed3dd2317d5e60f41c6c4970453ded9aefe2bf2a091b50fcb",
+    "final_artifact_DCO": {
+      "X": 2,
+      "Lw_sig": 0,
+      "pair_miss": 0,
+      "axis_excess": 0,
+      "side_miss": 2,
+      "rel_miss": 1,
+      "label_wired": 0,
+      "B": 30,
+      "aspect": 0.49376947040498465,
+      "ref_miss": 0,
+      "face_miss": 0,
+      "flow_miss": 0,
+      "aspect_raw": 2.994,
+      "DCO": 7.9938,
+      "details": {
+        "signal_labels": [],
+        "wired_label_nets": [],
+        "unmirrored_pairs": [],
+        "split_axes": [],
+        "side_violations": [
+          {
+            "net": "vinn",
+            "want": "right",
+            "drawn": [
+              "left"
+            ]
+          },
+          {
+            "net": "vinp",
+            "want": "left",
+            "drawn": [
+              "right"
+            ]
+          }
+        ],
+        "relation_violations": [
+          [
+            "S3",
+            "right_of",
+            "S2"
+          ]
+        ],
+        "reference_violations": []
+      }
+    },
+    "final_artifact_DCO_frame": "final_saved_readback",
+    "final_artifact_sha256": "28f9c1ddba769b2ed3dd2317d5e60f41c6c4970453ded9aefe2bf2a091b50fcb",
+    "direction_resolution": {
+      "resolved": 1,
+      "cache_hits": 16,
+      "requested": 1,
+      "accepted": 0,
+      "rejected": 1,
+      "errors": 0,
+      "seconds": 0.21692394894489553
+    }
+  },
+  "saved_structure": {
+    "status": "passed",
+    "certificate": true,
+    "reverified": true,
+    "visible_full": true,
+    "issues": []
+  },
+  "presentation": {
+    "status": "passed",
+    "reverified": true,
+    "visible_full": true,
+    "node_names": {
+      "placed": {},
+      "unplaced": [],
+      "skipped_named": 9
+    },
+    "png_size": [
+      2200,
+      1266
+    ],
+    "score_scope": "annotation derivative; parent selection/final scores were not recomputed for these bytes"
+  },
+  "official_reference": {
+    "status": "not_applicable",
+    "notes": [
+      "Already-exposed synthetic engineering control; not an official or held-out source."
+    ]
+  },
+  "native_extraction": {
+    "native": {
+      "status": "passed",
+      "supported": true,
+      "blockers": [],
+      "bundle": "/workspace/n2s-cloud/continuation/layout-A114-dual-pilot-01/output/a108_exposed_dual/native/bundle",
+      "netlist": "/workspace/n2s-cloud/continuation/layout-A114-dual-pilot-01/output/a108_exposed_dual/native/xschem_actual.sp",
+      "provenance": "actual_xschem_netlister_from_saved_native_files",
+      "parser_context": {
+        "ground_aliases": false
+      },
+      "name_map": {
+        "fmt": "xschem",
+        "inst": {
+          "C409": "C409",
+          "M401": "M401",
+          "M402": "M402",
+          "M403": "M403",
+          "M404": "M404",
+          "M405": "M405",
+          "M406": "M406",
+          "M407": "M407",
+          "M408": "M408"
+        },
+        "net": {
+          "0": "0",
+          "ibias": "ibias",
+          "n411": "n411",
+          "n412": "n412",
+          "n413": "n413",
+          "vdd": "vdd",
+          "vinn": "vinn",
+          "vinp": "vinp",
+          "vout": "vout",
+          "vss": "vss"
+        }
+      }
+    },
+    "legacy_graph": {
+      "status": "passed",
+      "exact_attr": true,
+      "issues": [],
+      "policy": "existing graph electrical equivalence, including permitted terminal symmetries"
+    },
+    "structure": {
+      "status": "passed",
+      "exact_attr": true,
+      "policy": "legacy_graph AND named ordered pin/complete attribute fidelity",
+      "issues": []
+    },
+    "name_bound": {
+      "ok": true,
+      "issues": [],
+      "n_devices": 9,
+      "unresolved_params": 16,
+      "n_named_in_xschem": 9,
+      "status": "passed"
+    },
+    "ports": {
+      "status": "passed",
+      "expected": [
+        "vinp",
+        "vinn",
+        "vout",
+        "vdd",
+        "vss",
+        "ibias"
+      ],
+      "actual": [
+        "vinp",
+        "vinn",
+        "vout",
+        "vdd",
+        "vss",
+        "ibias"
+      ],
+      "policy": "actual native header, ordered; no sidecar port substitution"
+    },
+    "pin_fidelity": {
+      "status": "passed",
+      "pins_status": "passed",
+      "attributes_status": "passed",
+      "policy": "named device identities; every ordered pin role and complete canonical electrical attributes; no terminal permutation",
+      "devices_compared": 9,
+      "pins_compared": 34,
+      "issues": []
+    },
+    "inferred_native_boundary": {
+      "status": "not_applicable",
+      "policy": "strict source interface applies"
+    }
+  },
+  "simulation": {
+    "status": "not_simulatable",
+    "supported": false,
+    "blockers": [
+      "explicit_models_and_testbench_required"
+    ],
+    "analyses": [],
+    "pdk_signoff": false
+  },
+  "artifacts": {
+    "selected_drawio": "/workspace/n2s-cloud/continuation/layout-A114-dual-pilot-01/output/a108_exposed_dual/selected.drawio",
+    "search": "/workspace/n2s-cloud/continuation/layout-A114-dual-pilot-01/output/a108_exposed_dual/search.json",
+    "normalized_drawio": "/workspace/n2s-cloud/continuation/layout-A114-dual-pilot-01/output/a108_exposed_dual/selected_normalized.drawio",
+    "candidates": "/workspace/n2s-cloud/continuation/layout-A114-dual-pilot-01/output/a108_exposed_dual/candidates.json",
+    "drawio": "/workspace/n2s-cloud/continuation/layout-A114-dual-pilot-01/output/a108_exposed_dual/schematic.drawio",
+    "svg": "/workspace/n2s-cloud/continuation/layout-A114-dual-pilot-01/output/a108_exposed_dual/schematic.svg",
+    "png": "/workspace/n2s-cloud/continuation/layout-A114-dual-pilot-01/output/a108_exposed_dual/schematic.png",
+    "native_report": "/workspace/n2s-cloud/continuation/layout-A114-dual-pilot-01/output/a108_exposed_dual/native/report.json"
+  },
+  "selection_binding": {
+    "status": "failed",
+    "error": "ValueError: Selected-artifact provenance disagrees with the selected candidate or direction"
+  },
+  "reference_layout_selected": {
+    "contract_hash": "c68c66f312ca45a274fa7696cb0fc9e57895bf209278a45c544367f0e1456a40",
+    "text_sha256": "28f9c1ddba769b2ed3dd2317d5e60f41c6c4970453ded9aefe2bf2a091b50fcb",
+    "status": "passed",
+    "source_status": "required",
+    "observed": {
+      "M402": {
+        "pins": {
+          "g": [
+            "400",
+            "270"
+          ],
+          "s": [
+            "440",
+            "240"
+          ],
+          "d": [
+            "440",
+            "300"
+          ]
+        },
+        "body": [
+          "400",
+          "240",
+          "440",
+          "300"
+        ],
+        "symbol": "pmos3"
+      },
+      "M405": {
+        "pins": {
+          "g": [
+            "480",
+            "430"
+          ],
+          "d": [
+            "440",
+            "400"
+          ],
+          "s": [
+            "440",
+            "460"
+          ]
+        },
+        "body": [
+          "440",
+          "400",
+          "480",
+          "460"
+        ],
+        "symbol": "nmos3"
+      },
+      "M404": {
+        "pins": {
+          "g": [
+            "720",
+            "430"
+          ],
+          "d": [
+            "760",
+            "400"
+          ],
+          "s": [
+            "760",
+            "460"
+          ]
+        },
+        "body": [
+          "720",
+          "400",
+          "760",
+          "460"
+        ],
+        "symbol": "nmos3"
+      },
+      "M403": {
+        "pins": {
+          "g": [
+            "560",
+            "110"
+          ],
+          "s": [
+            "600",
+            "80"
+          ],
+          "d": [
+            "600",
+            "140"
+          ]
+        },
+        "body": [
+          "560",
+          "80",
+          "600",
+          "140"
+        ],
+        "symbol": "pmos3"
+      },
+      "M406": {
+        "pins": {
+          "g": [
+            "160",
+            "110"
+          ],
+          "s": [
+            "120",
+            "80"
+          ],
+          "d": [
+            "120",
+            "140"
+          ]
+        },
+        "body": [
+          "120",
+          "80",
+          "160",
+          "140"
+        ],
+        "symbol": "pmos3"
+      },
+      "M401": {
+        "pins": {
+          "g": [
+            "800",
+            "270"
+          ],
+          "s": [
+            "760",
+            "240"
+          ],
+          "d": [
+            "760",
+            "300"
+          ]
+        },
+        "body": [
+          "760",
+          "240",
+          "800",
+          "300"
+        ],
+        "symbol": "pmos3"
+      },
+      "M407": {
+        "pins": {
+          "g": [
+            "320",
+            "430"
+          ],
+          "d": [
+            "280",
+            "400"
+          ],
+          "s": [
+            "280",
+            "460"
+          ]
+        },
+        "body": [
+          "280",
+          "400",
+          "320",
+          "460"
+        ],
+        "symbol": "nmos3"
+      },
+      "M408": {
+        "pins": {
+          "g": [
+            "240",
+            "110"
+          ],
+          "s": [
+            "280",
+            "80"
+          ],
+          "d": [
+            "280",
+            "140"
+          ]
+        },
+        "body": [
+          "240",
+          "80",
+          "280",
+          "140"
+        ],
+        "symbol": "pmos3"
+      }
+    },
+    "grid_margin": 10
+  },
+  "reference_layout_final": {
+    "contract_hash": "c68c66f312ca45a274fa7696cb0fc9e57895bf209278a45c544367f0e1456a40",
+    "text_sha256": "39f17ab64a806a40fb25b384d14fc00e6c9e4468349afa2ef89c6c765b654b8a",
+    "status": "passed",
+    "source_status": "required",
+    "observed": {
+      "M402": {
+        "pins": {
+          "g": [
+            "400",
+            "270"
+          ],
+          "s": [
+            "440",
+            "240"
+          ],
+          "d": [
+            "440",
+            "300"
+          ]
+        },
+        "body": [
+          "400",
+          "240",
+          "440",
+          "300"
+        ],
+        "symbol": "pmos3"
+      },
+      "M405": {
+        "pins": {
+          "g": [
+            "480",
+            "430"
+          ],
+          "d": [
+            "440",
+            "400"
+          ],
+          "s": [
+            "440",
+            "460"
+          ]
+        },
+        "body": [
+          "440",
+          "400",
+          "480",
+          "460"
+        ],
+        "symbol": "nmos3"
+      },
+      "M404": {
+        "pins": {
+          "g": [
+            "720",
+            "430"
+          ],
+          "d": [
+            "760",
+            "400"
+          ],
+          "s": [
+            "760",
+            "460"
+          ]
+        },
+        "body": [
+          "720",
+          "400",
+          "760",
+          "460"
+        ],
+        "symbol": "nmos3"
+      },
+      "M403": {
+        "pins": {
+          "g": [
+            "560",
+            "110"
+          ],
+          "s": [
+            "600",
+            "80"
+          ],
+          "d": [
+            "600",
+            "140"
+          ]
+        },
+        "body": [
+          "560",
+          "80",
+          "600",
+          "140"
+        ],
+        "symbol": "pmos3"
+      },
+      "M406": {
+        "pins": {
+          "g": [
+            "160",
+            "110"
+          ],
+          "s": [
+            "120",
+            "80"
+          ],
+          "d": [
+            "120",
+            "140"
+          ]
+        },
+        "body": [
+          "120",
+          "80",
+          "160",
+          "140"
+        ],
+        "symbol": "pmos3"
+      },
+      "M401": {
+        "pins": {
+          "g": [
+            "800",
+            "270"
+          ],
+          "s": [
+            "760",
+            "240"
+          ],
+          "d": [
+            "760",
+            "300"
+          ]
+        },
+        "body": [
+          "760",
+          "240",
+          "800",
+          "300"
+        ],
+        "symbol": "pmos3"
+      },
+      "M407": {
+        "pins": {
+          "g": [
+            "320",
+            "430"
+          ],
+          "d": [
+            "280",
+            "400"
+          ],
+          "s": [
+            "280",
+            "460"
+          ]
+        },
+        "body": [
+          "280",
+          "400",
+          "320",
+          "460"
+        ],
+        "symbol": "nmos3"
+      },
+      "M408": {
+        "pins": {
+          "g": [
+            "240",
+            "110"
+          ],
+          "s": [
+            "280",
+            "80"
+          ],
+          "d": [
+            "280",
+            "140"
+          ]
+        },
+        "body": [
+          "240",
+          "80",
+          "280",
+          "140"
+        ],
+        "symbol": "pmos3"
+      }
+    },
+    "grid_margin": 10
+  },
+  "wall_seconds": 3.168
+}

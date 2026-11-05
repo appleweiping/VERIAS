@@ -1,0 +1,150 @@
+{
+  "status": "confirmed_current_blocker_and_validated_narrow_fix",
+  "frozen_script_sha256": "6ed301cc587f682ab433189df94a4a43294dfaee6d40f1f9533d4626ff6bedbc",
+  "results": [
+    {
+      "category": "gate_disconnect",
+      "current_credits_unrelated_artifact_failure": true,
+      "proposed_credits_it": false
+    },
+    {
+      "category": "bulk_disconnect",
+      "current_credits_unrelated_artifact_failure": true,
+      "proposed_credits_it": false
+    },
+    {
+      "category": "changed_model",
+      "current_credits_unrelated_artifact_failure": true,
+      "proposed_credits_it": false
+    },
+    {
+      "category": "changed_width",
+      "current_credits_unrelated_artifact_failure": true,
+      "proposed_credits_it": false
+    },
+    {
+      "category": "gate_disconnect",
+      "concrete_fidelity": {
+        "status": "failed",
+        "pins_status": "failed",
+        "attributes_status": "passed",
+        "policy": "named device identities; every ordered pin role and complete canonical electrical attributes; no terminal permutation",
+        "devices_compared": 9,
+        "pins_compared": 34,
+        "issues": [
+          {
+            "code": "OrderedPinMismatch",
+            "severity": "error",
+            "ref": "M403",
+            "field": "pins.g",
+            "expected": "ibias",
+            "actual": "synthetic_isolated_gate",
+            "detail": "M403.pins.g: expected 'ibias', actual 'synthetic_isolated_gate'"
+          }
+        ]
+      },
+      "proposed_accepts_target": true,
+      "negative_controls": {
+        "wrong_ref": "rejected",
+        "wrong_field": "rejected",
+        "wrong_code": "rejected",
+        "unavailable_native": "rejected",
+        "passed_subaxis": "rejected",
+        "missing_issue": "rejected"
+      }
+    },
+    {
+      "category": "bulk_disconnect",
+      "concrete_fidelity": {
+        "status": "failed",
+        "pins_status": "failed",
+        "attributes_status": "passed",
+        "policy": "named device identities; every ordered pin role and complete canonical electrical attributes; no terminal permutation",
+        "devices_compared": 9,
+        "pins_compared": 34,
+        "issues": [
+          {
+            "code": "OrderedPinMismatch",
+            "severity": "error",
+            "ref": "M406",
+            "field": "pins.b",
+            "expected": "vdd",
+            "actual": "synthetic_isolated_bulk",
+            "detail": "M406.pins.b: expected 'vdd', actual 'synthetic_isolated_bulk'"
+          }
+        ]
+      },
+      "proposed_accepts_target": true,
+      "negative_controls": {
+        "wrong_ref": "rejected",
+        "wrong_field": "rejected",
+        "wrong_code": "rejected",
+        "unavailable_native": "rejected",
+        "passed_subaxis": "rejected",
+        "missing_issue": "rejected"
+      }
+    },
+    {
+      "category": "changed_model",
+      "concrete_fidelity": {
+        "status": "failed",
+        "pins_status": "passed",
+        "attributes_status": "failed",
+        "policy": "named device identities; every ordered pin role and complete canonical electrical attributes; no terminal permutation",
+        "devices_compared": 9,
+        "pins_compared": 34,
+        "issues": [
+          {
+            "code": "AttributeMismatch",
+            "severity": "error",
+            "ref": "M406",
+            "field": "model",
+            "expected": "pdev",
+            "actual": "a114_wrong_model",
+            "detail": "M406.model: expected 'pdev', actual 'a114_wrong_model'"
+          }
+        ]
+      },
+      "proposed_accepts_target": true,
+      "negative_controls": {
+        "wrong_ref": "rejected",
+        "wrong_field": "rejected",
+        "wrong_code": "rejected",
+        "unavailable_native": "rejected",
+        "passed_subaxis": "rejected",
+        "missing_issue": "rejected"
+      }
+    },
+    {
+      "category": "changed_width",
+      "concrete_fidelity": {
+        "status": "failed",
+        "pins_status": "passed",
+        "attributes_status": "failed",
+        "policy": "named device identities; every ordered pin role and complete canonical electrical attributes; no terminal permutation",
+        "devices_compared": 9,
+        "pins_compared": 34,
+        "issues": [
+          {
+            "code": "AttributeMismatch",
+            "severity": "error",
+            "ref": "M406",
+            "field": "params.w",
+            "expected": "3u",
+            "actual": "123.456u",
+            "detail": "M406.params.w: expected '3u', actual '123.456u'"
+          }
+        ]
+      },
+      "proposed_accepts_target": true,
+      "negative_controls": {
+        "wrong_ref": "rejected",
+        "wrong_field": "rejected",
+        "wrong_code": "rejected",
+        "unavailable_native": "rejected",
+        "passed_subaxis": "rejected",
+        "missing_issue": "rejected"
+      }
+    }
+  ]
+}

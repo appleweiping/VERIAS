@@ -1,0 +1,5658 @@
+[
+ {
+  "idx": 0,
+  "source": "zsrc",
+  "stage": "arr",
+  "parent": null,
+  "labels": [],
+  "sha256": "a6c42dada5541af497fafbe272802d087ad50ffa64787d922fa6c3a2facc4066",
+  "DCO": {
+   "X": 2,
+   "Lw_sig": 0,
+   "pair_miss": 0,
+   "axis_excess": 0,
+   "side_miss": 2,
+   "rel_miss": 0,
+   "label_wired": 0,
+   "B": 24,
+   "aspect": 0.6052631578947367,
+   "ref_miss": 0,
+   "face_miss": 0,
+   "flow_miss": 0,
+   "aspect_raw": 3.105,
+   "DCO": 5.8053,
+   "details": {
+    "signal_labels": [],
+    "wired_label_nets": [],
+    "unmirrored_pairs": [],
+    "split_axes": [],
+    "side_violations": [
+     {
+      "net": "vn",
+      "want": "left",
+      "drawn": [
+       "right"
+      ]
+     },
+     {
+      "net": "vp",
+      "want": "right",
+      "drawn": [
+       "left"
+      ]
+     }
+    ],
+    "relation_violations": [],
+    "reference_violations": []
+   }
+  },
+  "X": 2,
+  "Lw": 0,
+  "J": 2,
+  "Jp": 2,
+  "G_nr": 0,
+  "B": 24,
+  "WL": 7010.0,
+  "area": 1231900,
+  "hard": 0,
+  "sym_overlap": 0,
+  "wire_through": 0,
+  "K": 2,
+  "S": 15.0419,
+  "verified": true,
+  "rung": 0,
+  "n_labels": 0,
+  "label_nets": [],
+  "label_rollbacks": [],
+  "visible_full": true,
+  "visual_severe": 0,
+  "visual_warnings": 0,
+  "draw_hash": "a6c42dada5541af4",
+  "requested_label_nets": [],
+  "realization_label_nets": [],
+  "realization_attempts": [
+   {
+    "attempt_index": 0,
+    "rung": 0,
+    "pitch": [
+     160,
+     140
+    ],
+    "rail_labels": false,
+    "verified": true,
+    "fallback_kind": "wire_routing",
+    "repair_kind": null,
+    "requested_label_nets": [],
+    "attempt_label_nets": [],
+    "realization_label_nets": [],
+    "singleton_named_nets": [],
+    "rejection_issues": [],
+    "route_failed_nets": [],
+    "route_stats": {
+     "n_nets": 8,
+     "initial_crossings": 3,
+     "initial_failed": 0,
+     "round_crossings": [
+      3,
+      3,
+      2,
+      2
+     ],
+     "round_failed": [
+      0,
+      0,
+      0,
+      0
+     ],
+     "best_round": 3,
+     "final_crossings": 2,
+     "final_failed": 0
+    }
+   }
+  ],
+  "selected_realization_attempt": 0,
+  "fallback_kind": "wire_routing",
+  "readback_emitted_label_counts": {},
+  "singleton_named_nets": [],
+  "float_rails": 0,
+  "reference_layout": {
+   "contract_hash": "3aef9394e504ed53a0f38d1d0c336081e86b72d0ab12fefffe46d17336e2c1d3",
+   "text_sha256": "a6c42dada5541af497fafbe272802d087ad50ffa64787d922fa6c3a2facc4066",
+   "status": "passed",
+   "source_status": "required",
+   "observed": {
+    "m6": {
+     "pins": {
+      "g": [
+       "1200",
+       "470"
+      ],
+      "d": [
+       "1240",
+       "440"
+      ],
+      "s": [
+       "1240",
+       "500"
+      ]
+     },
+     "body": [
+      "1200",
+      "440",
+      "1240",
+      "500"
+     ],
+     "symbol": "nmos3"
+    },
+    "m7": {
+     "pins": {
+      "g": [
+       "1200",
+       "110"
+      ],
+      "s": [
+       "1240",
+       "80"
+      ],
+      "d": [
+       "1240",
+       "140"
+      ]
+     },
+     "body": [
+      "1200",
+      "80",
+      "1240",
+      "140"
+     ],
+     "symbol": "pmos3"
+    },
+    "m2": {
+     "pins": {
+      "g": [
+       "560",
+       "110"
+      ],
+      "s": [
+       "600",
+       "80"
+      ],
+      "d": [
+       "600",
+       "140"
+      ]
+     },
+     "body": [
+      "560",
+      "80",
+      "600",
+      "140"
+     ],
+     "symbol": "pmos3"
+    },
+    "m0": {
+     "pins": {
+      "g": [
+       "640",
+       "290"
+      ],
+      "d": [
+       "600",
+       "260"
+      ],
+      "s": [
+       "600",
+       "320"
+      ],
+      "b": [
+       "600",
+       "290"
+      ]
+     },
+     "body": [
+      "600",
+      "260",
+      "640",
+      "320"
+     ],
+     "symbol": "nmos4"
+    },
+    "m3": {
+     "pins": {
+      "g": [
+       "320",
+       "110"
+      ],
+      "s": [
+       "280",
+       "80"
+      ],
+      "d": [
+       "280",
+       "140"
+      ]
+     },
+     "body": [
+      "280",
+      "80",
+      "320",
+      "140"
+     ],
+     "symbol": "pmos3"
+    },
+    "m4": {
+     "pins": {
+      "g": [
+       "160",
+       "470"
+      ],
+      "d": [
+       "120",
+       "440"
+      ],
+      "s": [
+       "120",
+       "500"
+      ]
+     },
+     "body": [
+      "120",
+      "440",
+      "160",
+      "500"
+     ],
+     "symbol": "nmos3"
+    },
+    "m5": {
+     "pins": {
+      "g": [
+       "400",
+       "470"
+      ],
+      "d": [
+       "440",
+       "440"
+      ],
+      "s": [
+       "440",
+       "500"
+      ]
+     },
+     "body": [
+      "400",
+      "440",
+      "440",
+      "500"
+     ],
+     "symbol": "nmos3"
+    },
+    "m1": {
+     "pins": {
+      "g": [
+       "240",
+       "290"
+      ],
+      "d": [
+       "280",
+       "260"
+      ],
+      "s": [
+       "280",
+       "320"
+      ],
+      "b": [
+       "280",
+       "290"
+      ]
+     },
+     "body": [
+      "240",
+      "260",
+      "280",
+      "320"
+     ],
+     "symbol": "nmos4"
+    }
+   },
+   "grid_margin": 10
+  },
+  "compensation_bridge": {
+   "requested": true,
+   "applied": true,
+   "layout_only": true,
+   "decline_reason": null,
+   "row_mode": "gain_drain_side",
+   "drain_side": {
+    "profile": "r3",
+    "rows_before": [
+     0,
+     1,
+     2
+    ],
+    "rows_after": [
+     1
+    ],
+    "glyphs": {
+     "rail_labels=False,body_source=False": {
+      "m7": {
+       "symbol": "pmos3",
+       "source_role_to_glyph_pin": {
+        "d": "d",
+        "g": "g",
+        "s": "s"
+       },
+       "flipH": false,
+       "flipV": false,
+       "pin_offsets": {
+        "d": [
+         40,
+         60
+        ],
+        "g": [
+         0,
+         30
+        ],
+        "s": [
+         40,
+         0
+        ]
+       },
+       "row_y_offsets": {
+        "d": 60,
+        "g": 30,
+        "s": 0
+       }
+      },
+      "m6": {
+       "symbol": "nmos3",
+       "source_role_to_glyph_pin": {
+        "d": "d",
+        "g": "g",
+        "s": "s"
+       },
+       "flipH": false,
+       "flipV": false,
+       "pin_offsets": {
+        "d": [
+         40,
+         0
+        ],
+        "g": [
+         0,
+         30
+        ],
+        "s": [
+         40,
+         60
+        ]
+       },
+       "row_y_offsets": {
+        "d": 0,
+        "g": 30,
+        "s": 60
+       }
+      },
+      "c0": {
+       "symbol": "cap_h",
+       "source_role_to_glyph_pin": {
+        "p": "p",
+        "n": "n"
+       },
+       "flipH": false,
+       "flipV": false,
+       "pin_offsets": {
+        "p": [
+         0,
+         10
+        ],
+        "n": [
+         60,
+         10
+        ]
+       },
+       "row_y_offsets": {
+        "p": 30,
+        "n": 30
+       }
+      },
+      "r0": {
+       "symbol": "res_h",
+       "source_role_to_glyph_pin": {
+        "p": "p",
+        "n": "n"
+       },
+       "flipH": false,
+       "flipV": false,
+       "pin_offsets": {
+        "p": [
+         0,
+         10
+        ],
+        "n": [
+         60,
+         10
+        ]
+       },
+       "row_y_offsets": {
+        "p": 30,
+        "n": 30
+       }
+      }
+     },
+     "rail_labels=False,body_source=True": {
+      "m7": {
+       "symbol": "pmos3",
+       "source_role_to_glyph_pin": {
+        "d": "d",
+        "g": "g",
+        "s": "s"
+       },
+       "flipH": false,
+       "flipV": false,
+       "pin_offsets": {
+        "d": [
+         40,
+         60
+        ],
+        "g": [
+         0,
+         30
+        ],
+        "s": [
+         40,
+         0
+        ]
+       },
+       "row_y_offsets": {
+        "d": 60,
+        "g": 30,
+        "s": 0
+       }
+      },
+      "m6": {
+       "symbol": "nmos3",
+       "source_role_to_glyph_pin": {
+        "d": "d",
+        "g": "g",
+        "s": "s"
+       },
+       "flipH": false,
+       "flipV": false,
+       "pin_offsets": {
+        "d": [
+         40,
+         0
+        ],
+        "g": [
+         0,
+         30
+        ],
+        "s": [
+         40,
+         60
+        ]
+       },
+       "row_y_offsets": {
+        "d": 0,
+        "g": 30,
+        "s": 60
+       }
+      },
+      "c0": {
+       "symbol": "cap_h",
+       "source_role_to_glyph_pin": {
+        "p": "p",
+        "n": "n"
+       },
+       "flipH": false,
+       "flipV": false,
+       "pin_offsets": {
+        "p": [
+         0,
+         10
+        ],
+        "n": [
+         60,
+         10
+        ]
+       },
+       "row_y_offsets": {
+        "p": 30,
+        "n": 30
+       }
+      },
+      "r0": {
+       "symbol": "res_h",
+       "source_role_to_glyph_pin": {
+        "p": "p",
+        "n": "n"
+       },
+       "flipH": false,
+       "flipV": false,
+       "pin_offsets": {
+        "p": [
+         0,
+         10
+        ],
+        "n": [
+         60,
+         10
+        ]
+       },
+       "row_y_offsets": {
+        "p": 30,
+        "n": 30
+       }
+      }
+     },
+     "rail_labels=True,body_source=False": {
+      "m7": {
+       "symbol": "pmos4",
+       "source_role_to_glyph_pin": {
+        "d": "d",
+        "g": "g",
+        "s": "s",
+        "b": "b"
+       },
+       "flipH": false,
+       "flipV": false,
+       "pin_offsets": {
+        "d": [
+         40,
+         60
+        ],
+        "g": [
+         0,
+         30
+        ],
+        "s": [
+         40,
+         0
+        ]
+       },
+       "row_y_offsets": {
+        "d": 60,
+        "g": 30,
+        "s": 0
+       }
+      },
+      "m6": {
+       "symbol": "nmos4",
+       "source_role_to_glyph_pin": {
+        "d": "d",
+        "g": "g",
+        "s": "s",
+        "b": "b"
+       },
+       "flipH": false,
+       "flipV": false,
+       "pin_offsets": {
+        "d": [
+         40,
+         0
+        ],
+        "g": [
+         0,
+         30
+        ],
+        "s": [
+         40,
+         60
+        ]
+       },
+       "row_y_offsets": {
+        "d": 0,
+        "g": 30,
+        "s": 60
+       }
+      },
+      "c0": {
+       "symbol": "cap_h",
+       "source_role_to_glyph_pin": {
+        "p": "p",
+        "n": "n"
+       },
+       "flipH": false,
+       "flipV": false,
+       "pin_offsets": {
+        "p": [
+         0,
+         10
+        ],
+        "n": [
+         60,
+         10
+        ]
+       },
+       "row_y_offsets": {
+        "p": 30,
+        "n": 30
+       }
+      },
+      "r0": {
+       "symbol": "res_h",
+       "source_role_to_glyph_pin": {
+        "p": "p",
+        "n": "n"
+       },
+       "flipH": false,
+       "flipV": false,
+       "pin_offsets": {
+        "p": [
+         0,
+         10
+        ],
+        "n": [
+         60,
+         10
+        ]
+       },
+       "row_y_offsets": {
+        "p": 30,
+        "n": 30
+       }
+      }
+     },
+     "rail_labels=True,body_source=True": {
+      "m7": {
+       "symbol": "pmos_lt3",
+       "source_role_to_glyph_pin": {
+        "d": "d",
+        "g": "g",
+        "s": "s"
+       },
+       "flipH": false,
+       "flipV": false,
+       "pin_offsets": {
+        "d": [
+         40,
+         60
+        ],
+        "g": [
+         0,
+         30
+        ],
+        "s": [
+         40,
+         0
+        ]
+       },
+       "row_y_offsets": {
+        "d": 60,
+        "g": 30,
+        "s": 0
+       }
+      },
+      "m6": {
+       "symbol": "nmos_lt3",
+       "source_role_to_glyph_pin": {
+        "d": "d",
+        "g": "g",
+        "s": "s"
+       },
+       "flipH": false,
+       "flipV": false,
+       "pin_offsets": {
+        "d": [
+         40,
+         0
+        ],
+        "g": [
+         0,
+         30
+        ],
+        "s": [
+         40,
+         60
+        ]
+       },
+       "row_y_offsets": {
+        "d": 0,
+        "g": 30,
+        "s": 60
+       }
+      },
+      "c0": {
+       "symbol": "cap_h",
+       "source_role_to_glyph_pin": {
+        "p": "p",
+        "n": "n"
+       },
+       "flipH": false,
+       "flipV": false,
+       "pin_offsets": {
+        "p": [
+         0,
+         10
+        ],
+        "n": [
+         60,
+         10
+        ]
+       },
+       "row_y_offsets": {
+        "p": 30,
+        "n": 30
+       }
+      },
+      "r0": {
+       "symbol": "res_h",
+       "source_role_to_glyph_pin": {
+        "p": "p",
+        "n": "n"
+       },
+       "flipH": false,
+       "flipV": false,
+       "pin_offsets": {
+        "p": [
+         0,
+         10
+        ],
+        "n": [
+         60,
+         10
+        ]
+       },
+       "row_y_offsets": {
+        "p": 30,
+        "n": 30
+       }
+      }
+     }
+    },
+    "grid_margin": 10,
+    "minimum_pitch_y": 140,
+    "gain_row": 0,
+    "load_row": 2,
+    "minimum_pitch_drain_span": [
+     60,
+     280
+    ],
+    "invariance": "strict interior integer rows; positive row-gap coefficients for PY>=minimum; nonnegative affine text pitch and monotone glyph-row expansion increase gaps"
+   },
+   "source_sha256": "d34bbb7cd2135e94a121ac89bfaa2ce6aed5a060e57dbcdd73350b453b2d7dcb",
+   "path": [
+    "c0",
+    "r0"
+   ],
+   "source_directions": {
+    "c0": [
+     "net3",
+     "net2"
+    ],
+    "r0": [
+     "net2",
+     "vout"
+    ]
+   },
+   "source_proof": {
+    "output": "vout",
+    "output_incidences": [
+     {
+      "device": "m6",
+      "kind": "nmos",
+      "role": "d"
+     },
+     {
+      "device": "m7",
+      "kind": "pmos",
+      "role": "d"
+     },
+     {
+      "device": "r0",
+      "kind": "res",
+      "role": "n"
+     }
+    ],
+    "input_pair": [
+     "m0",
+     "m1"
+    ],
+    "inputs": [
+     "vn",
+     "vp"
+    ],
+    "gain": "m7",
+    "load": "m6",
+    "reference": "m4",
+    "driver_node": "net3",
+    "bias_node": "ibias",
+    "stages": {
+     "output": "S1",
+     "driver": "S2"
+    },
+    "stage_devices": {
+     "S1": [
+      "m6",
+      "m7",
+      "r0"
+     ],
+     "S2": [
+      "m0",
+      "m1",
+      "m2",
+      "m3",
+      "m5"
+     ]
+    },
+    "compensation": {
+     "devices": [
+      {
+       "device": "c0",
+       "kind": "cap",
+       "pins": {
+        "p": "net3",
+        "n": "net2"
+       },
+       "params": {
+        "value": "c0"
+       }
+      },
+      {
+       "device": "r0",
+       "kind": "res",
+       "pins": {
+        "p": "net2",
+        "n": "vout"
+       },
+       "params": {
+        "value": "r0"
+       }
+      }
+     ],
+     "intermediate": "net2"
+    },
+    "device_roles": {
+     "m7": {
+      "pins": {
+       "d": "vout",
+       "g": "net3",
+       "s": "vdd",
+       "b": "vdd"
+      },
+      "model": "pch_lvt",
+      "params": {
+       "l": "m7_l",
+       "w": "'m7_w*1'",
+       "m": "1",
+       "nf": "1"
+      }
+     },
+     "m6": {
+      "pins": {
+       "d": "vout",
+       "g": "ibias",
+       "s": "vss",
+       "b": "vss"
+      },
+      "model": "nch_lvt",
+      "params": {
+       "l": "m6_l",
+       "w": "'m6_w*1'",
+       "m": "1",
+       "nf": "1"
+      }
+     },
+     "m4": {
+      "pins": {
+       "d": "ibias",
+       "g": "ibias",
+       "s": "vss",
+       "b": "vss"
+      },
+      "model": "nch_lvt",
+      "params": {
+       "l": "m4_l",
+       "w": "'m4_w*1'",
+       "m": "1",
+       "nf": "1"
+      }
+     }
+    }
+   },
+   "driver_members": [
+    "m0",
+    "m1",
+    "m2",
+    "m3",
+    "m5"
+   ],
+   "output_members": [
+    "m6",
+    "m7"
+   ],
+   "insertion_boundary": 3,
+   "inserted_columns": 2,
+   "common_row": 1,
+   "median_target": 0.5,
+   "before": {
+    "row": {
+     "m3": 0,
+     "m5": 2,
+     "m1": 1,
+     "m0": 1,
+     "m2": 0,
+     "m4": 2,
+     "m6": 2,
+     "m7": 0,
+     "r0": 1,
+     "c0": 1
+    },
+    "col": {
+     "m3": 1,
+     "m5": 2,
+     "m1": 1,
+     "m0": 3,
+     "m2": 3,
+     "m4": 0,
+     "m6": 5,
+     "m7": 5,
+     "r0": 5,
+     "c0": 4
+    }
+   },
+   "after": {
+    "row": {
+     "m3": 0,
+     "m5": 2,
+     "m1": 1,
+     "m0": 1,
+     "m2": 0,
+     "m4": 2,
+     "m6": 2,
+     "m7": 0,
+     "r0": 1,
+     "c0": 1
+    },
+    "col": {
+     "m3": 1,
+     "m5": 2,
+     "m1": 1,
+     "m0": 3,
+     "m2": 3,
+     "m4": 0,
+     "m6": 7,
+     "m7": 7,
+     "r0": 5,
+     "c0": 4
+    }
+   },
+   "placement_override": true,
+   "source_hierarchy_changed": false
+  },
+  "direction_frame": "resolved_actual",
+  "DCO_frame": "selection_accepted",
+  "DCO_artifact_sha256": "a6c42dada5541af497fafbe272802d087ad50ffa64787d922fa6c3a2facc4066",
+  "accepted_metrics": {
+   "X": 2,
+   "Lw": 0,
+   "J": 2,
+   "Jp": 2,
+   "G_nr": 0,
+   "B": 24,
+   "WL": 7010.0,
+   "area": 1231900,
+   "hard": 0,
+   "sym_overlap": 0,
+   "wire_through": 0,
+   "K": 2,
+   "S": 15.0419,
+   "verified": true,
+   "rung": 0,
+   "n_labels": 0,
+   "label_nets": [],
+   "label_rollbacks": [],
+   "visible_full": true,
+   "visual_severe": 0,
+   "visual_warnings": 0,
+   "draw_hash": "a6c42dada5541af4",
+   "requested_label_nets": [],
+   "realization_label_nets": [],
+   "realization_attempts": [
+    {
+     "attempt_index": 0,
+     "rung": 0,
+     "pitch": [
+      160,
+      140
+     ],
+     "rail_labels": false,
+     "verified": true,
+     "fallback_kind": "wire_routing",
+     "repair_kind": null,
+     "requested_label_nets": [],
+     "attempt_label_nets": [],
+     "realization_label_nets": [],
+     "singleton_named_nets": [],
+     "rejection_issues": [],
+     "route_failed_nets": [],
+     "route_stats": {
+      "n_nets": 8,
+      "initial_crossings": 3,
+      "initial_failed": 0,
+      "round_crossings": [
+       3,
+       3,
+       2,
+       2
+      ],
+      "round_failed": [
+       0,
+       0,
+       0,
+       0
+      ],
+      "best_round": 3,
+      "final_crossings": 2,
+      "final_failed": 0
+     }
+    }
+   ],
+   "selected_realization_attempt": 0,
+   "fallback_kind": "wire_routing",
+   "readback_emitted_label_counts": {},
+   "singleton_named_nets": [],
+   "float_rails": 0,
+   "reference_layout": {
+    "contract_hash": "3aef9394e504ed53a0f38d1d0c336081e86b72d0ab12fefffe46d17336e2c1d3",
+    "text_sha256": "a6c42dada5541af497fafbe272802d087ad50ffa64787d922fa6c3a2facc4066",
+    "status": "passed",
+    "source_status": "required",
+    "observed": {
+     "m6": {
+      "pins": {
+       "g": [
+        "1200",
+        "470"
+       ],
+       "d": [
+        "1240",
+        "440"
+       ],
+       "s": [
+        "1240",
+        "500"
+       ]
+      },
+      "body": [
+       "1200",
+       "440",
+       "1240",
+       "500"
+      ],
+      "symbol": "nmos3"
+     },
+     "m7": {
+      "pins": {
+       "g": [
+        "1200",
+        "110"
+       ],
+       "s": [
+        "1240",
+        "80"
+       ],
+       "d": [
+        "1240",
+        "140"
+       ]
+      },
+      "body": [
+       "1200",
+       "80",
+       "1240",
+       "140"
+      ],
+      "symbol": "pmos3"
+     },
+     "m2": {
+      "pins": {
+       "g": [
+        "560",
+        "110"
+       ],
+       "s": [
+        "600",
+        "80"
+       ],
+       "d": [
+        "600",
+        "140"
+       ]
+      },
+      "body": [
+       "560",
+       "80",
+       "600",
+       "140"
+      ],
+      "symbol": "pmos3"
+     },
+     "m0": {
+      "pins": {
+       "g": [
+        "640",
+        "290"
+       ],
+       "d": [
+        "600",
+        "260"
+       ],
+       "s": [
+        "600",
+        "320"
+       ],
+       "b": [
+        "600",
+        "290"
+       ]
+      },
+      "body": [
+       "600",
+       "260",
+       "640",
+       "320"
+      ],
+      "symbol": "nmos4"
+     },
+     "m3": {
+      "pins": {
+       "g": [
+        "320",
+        "110"
+       ],
+       "s": [
+        "280",
+        "80"
+       ],
+       "d": [
+        "280",
+        "140"
+       ]
+      },
+      "body": [
+       "280",
+       "80",
+       "320",
+       "140"
+      ],
+      "symbol": "pmos3"
+     },
+     "m4": {
+      "pins": {
+       "g": [
+        "160",
+        "470"
+       ],
+       "d": [
+        "120",
+        "440"
+       ],
+       "s": [
+        "120",
+        "500"
+       ]
+      },
+      "body": [
+       "120",
+       "440",
+       "160",
+       "500"
+      ],
+      "symbol": "nmos3"
+     },
+     "m5": {
+      "pins": {
+       "g": [
+        "400",
+        "470"
+       ],
+       "d": [
+        "440",
+        "440"
+       ],
+       "s": [
+        "440",
+        "500"
+       ]
+      },
+      "body": [
+       "400",
+       "440",
+       "440",
+       "500"
+      ],
+      "symbol": "nmos3"
+     },
+     "m1": {
+      "pins": {
+       "g": [
+        "240",
+        "290"
+       ],
+       "d": [
+        "280",
+        "260"
+       ],
+       "s": [
+        "280",
+        "320"
+       ],
+       "b": [
+        "280",
+        "290"
+       ]
+      },
+      "body": [
+       "240",
+       "260",
+       "280",
+       "320"
+      ],
+      "symbol": "nmos4"
+     }
+    },
+    "grid_margin": 10
+   }
+  },
+  "accepted_direction": {
+   "requested": true,
+   "applied": false,
+   "electrical_verified": true,
+   "before": {
+    "visual_severe": 0,
+    "visual_warnings": 0,
+    "visual_details": []
+   },
+   "after": {
+    "visual_severe": 0,
+    "visual_warnings": 0,
+    "visual_details": []
+   },
+   "regressions": [],
+   "before_sha256": "a6c42dada5541af497fafbe272802d087ad50ffa64787d922fa6c3a2facc4066",
+   "after_sha256": "a040ea504a6c4a5725273f5400d97347cbfac986a9db744689ac94b15deb304d",
+   "reason": "reference_postcondition_failed",
+   "parent_reference": {
+    "contract_hash": "3aef9394e504ed53a0f38d1d0c336081e86b72d0ab12fefffe46d17336e2c1d3",
+    "text_sha256": "a6c42dada5541af497fafbe272802d087ad50ffa64787d922fa6c3a2facc4066",
+    "status": "passed",
+    "source_status": "required",
+    "observed": {
+     "m6": {
+      "pins": {
+       "g": [
+        "1200",
+        "470"
+       ],
+       "d": [
+        "1240",
+        "440"
+       ],
+       "s": [
+        "1240",
+        "500"
+       ]
+      },
+      "body": [
+       "1200",
+       "440",
+       "1240",
+       "500"
+      ],
+      "symbol": "nmos3"
+     },
+     "m7": {
+      "pins": {
+       "g": [
+        "1200",
+        "110"
+       ],
+       "s": [
+        "1240",
+        "80"
+       ],
+       "d": [
+        "1240",
+        "140"
+       ]
+      },
+      "body": [
+       "1200",
+       "80",
+       "1240",
+       "140"
+      ],
+      "symbol": "pmos3"
+     },
+     "m2": {
+      "pins": {
+       "g": [
+        "560",
+        "110"
+       ],
+       "s": [
+        "600",
+        "80"
+       ],
+       "d": [
+        "600",
+        "140"
+       ]
+      },
+      "body": [
+       "560",
+       "80",
+       "600",
+       "140"
+      ],
+      "symbol": "pmos3"
+     },
+     "m0": {
+      "pins": {
+       "g": [
+        "640",
+        "290"
+       ],
+       "d": [
+        "600",
+        "260"
+       ],
+       "s": [
+        "600",
+        "320"
+       ],
+       "b": [
+        "600",
+        "290"
+       ]
+      },
+      "body": [
+       "600",
+       "260",
+       "640",
+       "320"
+      ],
+      "symbol": "nmos4"
+     },
+     "m3": {
+      "pins": {
+       "g": [
+        "320",
+        "110"
+       ],
+       "s": [
+        "280",
+        "80"
+       ],
+       "d": [
+        "280",
+        "140"
+       ]
+      },
+      "body": [
+       "280",
+       "80",
+       "320",
+       "140"
+      ],
+      "symbol": "pmos3"
+     },
+     "m4": {
+      "pins": {
+       "g": [
+        "160",
+        "470"
+       ],
+       "d": [
+        "120",
+        "440"
+       ],
+       "s": [
+        "120",
+        "500"
+       ]
+      },
+      "body": [
+       "120",
+       "440",
+       "160",
+       "500"
+      ],
+      "symbol": "nmos3"
+     },
+     "m5": {
+      "pins": {
+       "g": [
+        "400",
+        "470"
+       ],
+       "d": [
+        "440",
+        "440"
+       ],
+       "s": [
+        "440",
+        "500"
+       ]
+      },
+      "body": [
+       "400",
+       "440",
+       "440",
+       "500"
+      ],
+      "symbol": "nmos3"
+     },
+     "m1": {
+      "pins": {
+       "g": [
+        "240",
+        "290"
+       ],
+       "d": [
+        "280",
+        "260"
+       ],
+       "s": [
+        "280",
+        "320"
+       ],
+       "b": [
+        "280",
+        "290"
+       ]
+      },
+      "body": [
+       "240",
+       "260",
+       "280",
+       "320"
+      ],
+      "symbol": "nmos4"
+     }
+    },
+    "grid_margin": 10
+   },
+   "proposed_reference": {
+    "contract_hash": "3aef9394e504ed53a0f38d1d0c336081e86b72d0ab12fefffe46d17336e2c1d3",
+    "text_sha256": "a040ea504a6c4a5725273f5400d97347cbfac986a9db744689ac94b15deb304d",
+    "status": "failed",
+    "source_status": "required",
+    "observed": {
+     "m6": {
+      "pins": {
+       "g": [
+        "110",
+        "470"
+       ],
+       "d": [
+        "70",
+        "440"
+       ],
+       "s": [
+        "70",
+        "500"
+       ]
+      },
+      "body": [
+       "70",
+       "440",
+       "110",
+       "500"
+      ],
+      "symbol": "nmos3"
+     },
+     "m7": {
+      "pins": {
+       "g": [
+        "110",
+        "110"
+       ],
+       "s": [
+        "70",
+        "80"
+       ],
+       "d": [
+        "70",
+        "140"
+       ]
+      },
+      "body": [
+       "70",
+       "80",
+       "110",
+       "140"
+      ],
+      "symbol": "pmos3"
+     },
+     "m2": {
+      "pins": {
+       "g": [
+        "750",
+        "110"
+       ],
+       "s": [
+        "710",
+        "80"
+       ],
+       "d": [
+        "710",
+        "140"
+       ]
+      },
+      "body": [
+       "710",
+       "80",
+       "750",
+       "140"
+      ],
+      "symbol": "pmos3"
+     },
+     "m0": {
+      "pins": {
+       "g": [
+        "670",
+        "290"
+       ],
+       "d": [
+        "710",
+        "260"
+       ],
+       "s": [
+        "710",
+        "320"
+       ],
+       "b": [
+        "710",
+        "290"
+       ]
+      },
+      "body": [
+       "670",
+       "260",
+       "710",
+       "320"
+      ],
+      "symbol": "nmos4"
+     },
+     "m3": {
+      "pins": {
+       "g": [
+        "990",
+        "110"
+       ],
+       "s": [
+        "1030",
+        "80"
+       ],
+       "d": [
+        "1030",
+        "140"
+       ]
+      },
+      "body": [
+       "990",
+       "80",
+       "1030",
+       "140"
+      ],
+      "symbol": "pmos3"
+     },
+     "m4": {
+      "pins": {
+       "g": [
+        "1150",
+        "470"
+       ],
+       "d": [
+        "1190",
+        "440"
+       ],
+       "s": [
+        "1190",
+        "500"
+       ]
+      },
+      "body": [
+       "1150",
+       "440",
+       "1190",
+       "500"
+      ],
+      "symbol": "nmos3"
+     },
+     "m5": {
+      "pins": {
+       "g": [
+        "910",
+        "470"
+       ],
+       "d": [
+        "870",
+        "440"
+       ],
+       "s": [
+        "870",
+        "500"
+       ]
+      },
+      "body": [
+       "870",
+       "440",
+       "910",
+       "500"
+      ],
+      "symbol": "nmos3"
+     },
+     "m1": {
+      "pins": {
+       "g": [
+        "1070",
+        "290"
+       ],
+       "d": [
+        "1030",
+        "260"
+       ],
+       "s": [
+        "1030",
+        "320"
+       ],
+       "b": [
+        "1030",
+        "290"
+       ]
+      },
+      "body": [
+       "1030",
+       "260",
+       "1070",
+       "320"
+      ],
+      "symbol": "nmos4"
+     }
+    },
+    "reason": "reference_not_left_with_clearance",
+    "error_type": "ValueError"
+   },
+   "mirrored": false,
+   "norm_ok": false
+  },
+  "raw_sha256": "a6c42dada5541af497fafbe272802d087ad50ffa64787d922fa6c3a2facc4066",
+  "accepted_file": "cand_000.accepted.drawio"
+ },
+ {
+  "idx": 1,
+  "source": "intent_flat",
+  "stage": "arr",
+  "parent": null,
+  "labels": [],
+  "sha256": "4452b33694e33369972bb18ee2b15d1f2ca8a26609ba94261efb45eddf0d30e7",
+  "DCO": {
+   "X": 2,
+   "Lw_sig": 0,
+   "pair_miss": 0,
+   "axis_excess": 0,
+   "side_miss": 2,
+   "rel_miss": 0,
+   "label_wired": 0,
+   "B": 24,
+   "aspect": 1.048476454293629,
+   "ref_miss": 0,
+   "face_miss": 0,
+   "flow_miss": 0,
+   "aspect_raw": 3.548,
+   "DCO": 6.2485,
+   "details": {
+    "signal_labels": [],
+    "wired_label_nets": [],
+    "unmirrored_pairs": [],
+    "split_axes": [],
+    "side_violations": [
+     {
+      "net": "vn",
+      "want": "left",
+      "drawn": [
+       "right"
+      ]
+     },
+     {
+      "net": "vp",
+      "want": "right",
+      "drawn": [
+       "left"
+      ]
+     }
+    ],
+    "relation_violations": [],
+    "reference_violations": []
+   }
+  },
+  "X": 2,
+  "Lw": 0,
+  "J": 2,
+  "Jp": 2,
+  "G_nr": 0,
+  "B": 24,
+  "WL": 7330.0,
+  "area": 1387100,
+  "hard": 0,
+  "sym_overlap": 0,
+  "wire_through": 0,
+  "K": 2,
+  "S": 15.517100000000001,
+  "verified": true,
+  "rung": 0,
+  "n_labels": 0,
+  "label_nets": [],
+  "label_rollbacks": [],
+  "visible_full": true,
+  "visual_severe": 0,
+  "visual_warnings": 0,
+  "draw_hash": "4452b33694e33369",
+  "requested_label_nets": [],
+  "realization_label_nets": [],
+  "realization_attempts": [
+   {
+    "attempt_index": 0,
+    "rung": 0,
+    "pitch": [
+     160,
+     140
+    ],
+    "rail_labels": false,
+    "verified": true,
+    "fallback_kind": "wire_routing",
+    "repair_kind": null,
+    "requested_label_nets": [],
+    "attempt_label_nets": [],
+    "realization_label_nets": [],
+    "singleton_named_nets": [],
+    "rejection_issues": [],
+    "route_failed_nets": [],
+    "route_stats": {
+     "n_nets": 8,
+     "initial_crossings": 3,
+     "initial_failed": 0,
+     "round_crossings": [
+      3,
+      3,
+      2,
+      2
+     ],
+     "round_failed": [
+      0,
+      0,
+      0,
+      0
+     ],
+     "best_round": 3,
+     "final_crossings": 2,
+     "final_failed": 0
+    }
+   }
+  ],
+  "selected_realization_attempt": 0,
+  "fallback_kind": "wire_routing",
+  "readback_emitted_label_counts": {},
+  "singleton_named_nets": [],
+  "float_rails": 0,
+  "reference_layout": {
+   "contract_hash": "3aef9394e504ed53a0f38d1d0c336081e86b72d0ab12fefffe46d17336e2c1d3",
+   "text_sha256": "4452b33694e33369972bb18ee2b15d1f2ca8a26609ba94261efb45eddf0d30e7",
+   "status": "passed",
+   "source_status": "required",
+   "observed": {
+    "m6": {
+     "pins": {
+      "g": [
+       "1360",
+       "470"
+      ],
+      "d": [
+       "1400",
+       "440"
+      ],
+      "s": [
+       "1400",
+       "500"
+      ]
+     },
+     "body": [
+      "1360",
+      "440",
+      "1400",
+      "500"
+     ],
+     "symbol": "nmos3"
+    },
+    "m7": {
+     "pins": {
+      "g": [
+       "1360",
+       "110"
+      ],
+      "s": [
+       "1400",
+       "80"
+      ],
+      "d": [
+       "1400",
+       "140"
+      ]
+     },
+     "body": [
+      "1360",
+      "80",
+      "1400",
+      "140"
+     ],
+     "symbol": "pmos3"
+    },
+    "m2": {
+     "pins": {
+      "g": [
+       "720",
+       "110"
+      ],
+      "s": [
+       "760",
+       "80"
+      ],
+      "d": [
+       "760",
+       "140"
+      ]
+     },
+     "body": [
+      "720",
+      "80",
+      "760",
+      "140"
+     ],
+     "symbol": "pmos3"
+    },
+    "m0": {
+     "pins": {
+      "g": [
+       "800",
+       "290"
+      ],
+      "d": [
+       "760",
+       "260"
+      ],
+      "s": [
+       "760",
+       "320"
+      ],
+      "b": [
+       "760",
+       "290"
+      ]
+     },
+     "body": [
+      "760",
+      "260",
+      "800",
+      "320"
+     ],
+     "symbol": "nmos4"
+    },
+    "m3": {
+     "pins": {
+      "g": [
+       "480",
+       "110"
+      ],
+      "s": [
+       "440",
+       "80"
+      ],
+      "d": [
+       "440",
+       "140"
+      ]
+     },
+     "body": [
+      "440",
+      "80",
+      "480",
+      "140"
+     ],
+     "symbol": "pmos3"
+    },
+    "m4": {
+     "pins": {
+      "g": [
+       "160",
+       "470"
+      ],
+      "d": [
+       "120",
+       "440"
+      ],
+      "s": [
+       "120",
+       "500"
+      ]
+     },
+     "body": [
+      "120",
+      "440",
+      "160",
+      "500"
+     ],
+     "symbol": "nmos3"
+    },
+    "m5": {
+     "pins": {
+      "g": [
+       "560",
+       "470"
+      ],
+      "d": [
+       "600",
+       "440"
+      ],
+      "s": [
+       "600",
+       "500"
+      ]
+     },
+     "body": [
+      "560",
+      "440",
+      "600",
+      "500"
+     ],
+     "symbol": "nmos3"
+    },
+    "m1": {
+     "pins": {
+      "g": [
+       "400",
+       "290"
+      ],
+      "d": [
+       "440",
+       "260"
+      ],
+      "s": [
+       "440",
+       "320"
+      ],
+      "b": [
+       "440",
+       "290"
+      ]
+     },
+     "body": [
+      "400",
+      "260",
+      "440",
+      "320"
+     ],
+     "symbol": "nmos4"
+    }
+   },
+   "grid_margin": 10
+  },
+  "compensation_bridge": {
+   "requested": true,
+   "applied": true,
+   "layout_only": true,
+   "decline_reason": null,
+   "row_mode": "gain_drain_side",
+   "drain_side": {
+    "profile": "r3",
+    "rows_before": [
+     0,
+     1,
+     2
+    ],
+    "rows_after": [
+     1
+    ],
+    "glyphs": {
+     "rail_labels=False,body_source=False": {
+      "m7": {
+       "symbol": "pmos3",
+       "source_role_to_glyph_pin": {
+        "d": "d",
+        "g": "g",
+        "s": "s"
+       },
+       "flipH": false,
+       "flipV": false,
+       "pin_offsets": {
+        "d": [
+         40,
+         60
+        ],
+        "g": [
+         0,
+         30
+        ],
+        "s": [
+         40,
+         0
+        ]
+       },
+       "row_y_offsets": {
+        "d": 60,
+        "g": 30,
+        "s": 0
+       }
+      },
+      "m6": {
+       "symbol": "nmos3",
+       "source_role_to_glyph_pin": {
+        "d": "d",
+        "g": "g",
+        "s": "s"
+       },
+       "flipH": false,
+       "flipV": false,
+       "pin_offsets": {
+        "d": [
+         40,
+         0
+        ],
+        "g": [
+         0,
+         30
+        ],
+        "s": [
+         40,
+         60
+        ]
+       },
+       "row_y_offsets": {
+        "d": 0,
+        "g": 30,
+        "s": 60
+       }
+      },
+      "c0": {
+       "symbol": "cap_h",
+       "source_role_to_glyph_pin": {
+        "p": "p",
+        "n": "n"
+       },
+       "flipH": false,
+       "flipV": false,
+       "pin_offsets": {
+        "p": [
+         0,
+         10
+        ],
+        "n": [
+         60,
+         10
+        ]
+       },
+       "row_y_offsets": {
+        "p": 30,
+        "n": 30
+       }
+      },
+      "r0": {
+       "symbol": "res_h",
+       "source_role_to_glyph_pin": {
+        "p": "p",
+        "n": "n"
+       },
+       "flipH": false,
+       "flipV": false,
+       "pin_offsets": {
+        "p": [
+         0,
+         10
+        ],
+        "n": [
+         60,
+         10
+        ]
+       },
+       "row_y_offsets": {
+        "p": 30,
+        "n": 30
+       }
+      }
+     },
+     "rail_labels=False,body_source=True": {
+      "m7": {
+       "symbol": "pmos3",
+       "source_role_to_glyph_pin": {
+        "d": "d",
+        "g": "g",
+        "s": "s"
+       },
+       "flipH": false,
+       "flipV": false,
+       "pin_offsets": {
+        "d": [
+         40,
+         60
+        ],
+        "g": [
+         0,
+         30
+        ],
+        "s": [
+         40,
+         0
+        ]
+       },
+       "row_y_offsets": {
+        "d": 60,
+        "g": 30,
+        "s": 0
+       }
+      },
+      "m6": {
+       "symbol": "nmos3",
+       "source_role_to_glyph_pin": {
+        "d": "d",
+        "g": "g",
+        "s": "s"
+       },
+       "flipH": false,
+       "flipV": false,
+       "pin_offsets": {
+        "d": [
+         40,
+         0
+        ],
+        "g": [
+         0,
+         30
+        ],
+        "s": [
+         40,
+         60
+        ]
+       },
+       "row_y_offsets": {
+        "d": 0,
+        "g": 30,
+        "s": 60
+       }
+      },
+      "c0": {
+       "symbol": "cap_h",
+       "source_role_to_glyph_pin": {
+        "p": "p",
+        "n": "n"
+       },
+       "flipH": false,
+       "flipV": false,
+       "pin_offsets": {
+        "p": [
+         0,
+         10
+        ],
+        "n": [
+         60,
+         10
+        ]
+       },
+       "row_y_offsets": {
+        "p": 30,
+        "n": 30
+       }
+      },
+      "r0": {
+       "symbol": "res_h",
+       "source_role_to_glyph_pin": {
+        "p": "p",
+        "n": "n"
+       },
+       "flipH": false,
+       "flipV": false,
+       "pin_offsets": {
+        "p": [
+         0,
+         10
+        ],
+        "n": [
+         60,
+         10
+        ]
+       },
+       "row_y_offsets": {
+        "p": 30,
+        "n": 30
+       }
+      }
+     },
+     "rail_labels=True,body_source=False": {
+      "m7": {
+       "symbol": "pmos4",
+       "source_role_to_glyph_pin": {
+        "d": "d",
+        "g": "g",
+        "s": "s",
+        "b": "b"
+       },
+       "flipH": false,
+       "flipV": false,
+       "pin_offsets": {
+        "d": [
+         40,
+         60
+        ],
+        "g": [
+         0,
+         30
+        ],
+        "s": [
+         40,
+         0
+        ]
+       },
+       "row_y_offsets": {
+        "d": 60,
+        "g": 30,
+        "s": 0
+       }
+      },
+      "m6": {
+       "symbol": "nmos4",
+       "source_role_to_glyph_pin": {
+        "d": "d",
+        "g": "g",
+        "s": "s",
+        "b": "b"
+       },
+       "flipH": false,
+       "flipV": false,
+       "pin_offsets": {
+        "d": [
+         40,
+         0
+        ],
+        "g": [
+         0,
+         30
+        ],
+        "s": [
+         40,
+         60
+        ]
+       },
+       "row_y_offsets": {
+        "d": 0,
+        "g": 30,
+        "s": 60
+       }
+      },
+      "c0": {
+       "symbol": "cap_h",
+       "source_role_to_glyph_pin": {
+        "p": "p",
+        "n": "n"
+       },
+       "flipH": false,
+       "flipV": false,
+       "pin_offsets": {
+        "p": [
+         0,
+         10
+        ],
+        "n": [
+         60,
+         10
+        ]
+       },
+       "row_y_offsets": {
+        "p": 30,
+        "n": 30
+       }
+      },
+      "r0": {
+       "symbol": "res_h",
+       "source_role_to_glyph_pin": {
+        "p": "p",
+        "n": "n"
+       },
+       "flipH": false,
+       "flipV": false,
+       "pin_offsets": {
+        "p": [
+         0,
+         10
+        ],
+        "n": [
+         60,
+         10
+        ]
+       },
+       "row_y_offsets": {
+        "p": 30,
+        "n": 30
+       }
+      }
+     },
+     "rail_labels=True,body_source=True": {
+      "m7": {
+       "symbol": "pmos_lt3",
+       "source_role_to_glyph_pin": {
+        "d": "d",
+        "g": "g",
+        "s": "s"
+       },
+       "flipH": false,
+       "flipV": false,
+       "pin_offsets": {
+        "d": [
+         40,
+         60
+        ],
+        "g": [
+         0,
+         30
+        ],
+        "s": [
+         40,
+         0
+        ]
+       },
+       "row_y_offsets": {
+        "d": 60,
+        "g": 30,
+        "s": 0
+       }
+      },
+      "m6": {
+       "symbol": "nmos_lt3",
+       "source_role_to_glyph_pin": {
+        "d": "d",
+        "g": "g",
+        "s": "s"
+       },
+       "flipH": false,
+       "flipV": false,
+       "pin_offsets": {
+        "d": [
+         40,
+         0
+        ],
+        "g": [
+         0,
+         30
+        ],
+        "s": [
+         40,
+         60
+        ]
+       },
+       "row_y_offsets": {
+        "d": 0,
+        "g": 30,
+        "s": 60
+       }
+      },
+      "c0": {
+       "symbol": "cap_h",
+       "source_role_to_glyph_pin": {
+        "p": "p",
+        "n": "n"
+       },
+       "flipH": false,
+       "flipV": false,
+       "pin_offsets": {
+        "p": [
+         0,
+         10
+        ],
+        "n": [
+         60,
+         10
+        ]
+       },
+       "row_y_offsets": {
+        "p": 30,
+        "n": 30
+       }
+      },
+      "r0": {
+       "symbol": "res_h",
+       "source_role_to_glyph_pin": {
+        "p": "p",
+        "n": "n"
+       },
+       "flipH": false,
+       "flipV": false,
+       "pin_offsets": {
+        "p": [
+         0,
+         10
+        ],
+        "n": [
+         60,
+         10
+        ]
+       },
+       "row_y_offsets": {
+        "p": 30,
+        "n": 30
+       }
+      }
+     }
+    },
+    "grid_margin": 10,
+    "minimum_pitch_y": 140,
+    "gain_row": 0,
+    "load_row": 2,
+    "minimum_pitch_drain_span": [
+     60,
+     280
+    ],
+    "invariance": "strict interior integer rows; positive row-gap coefficients for PY>=minimum; nonnegative affine text pitch and monotone glyph-row expansion increase gaps"
+   },
+   "source_sha256": "d34bbb7cd2135e94a121ac89bfaa2ce6aed5a060e57dbcdd73350b453b2d7dcb",
+   "path": [
+    "c0",
+    "r0"
+   ],
+   "source_directions": {
+    "c0": [
+     "net3",
+     "net2"
+    ],
+    "r0": [
+     "net2",
+     "vout"
+    ]
+   },
+   "source_proof": {
+    "output": "vout",
+    "output_incidences": [
+     {
+      "device": "m6",
+      "kind": "nmos",
+      "role": "d"
+     },
+     {
+      "device": "m7",
+      "kind": "pmos",
+      "role": "d"
+     },
+     {
+      "device": "r0",
+      "kind": "res",
+      "role": "n"
+     }
+    ],
+    "input_pair": [
+     "m0",
+     "m1"
+    ],
+    "inputs": [
+     "vn",
+     "vp"
+    ],
+    "gain": "m7",
+    "load": "m6",
+    "reference": "m4",
+    "driver_node": "net3",
+    "bias_node": "ibias",
+    "stages": {
+     "output": "S1",
+     "driver": "S2"
+    },
+    "stage_devices": {
+     "S1": [
+      "m6",
+      "m7",
+      "r0"
+     ],
+     "S2": [
+      "m0",
+      "m1",
+      "m2",
+      "m3",
+      "m5"
+     ]
+    },
+    "compensation": {
+     "devices": [
+      {
+       "device": "c0",
+       "kind": "cap",
+       "pins": {
+        "p": "net3",
+        "n": "net2"
+       },
+       "params": {
+        "value": "c0"
+       }
+      },
+      {
+       "device": "r0",
+       "kind": "res",
+       "pins": {
+        "p": "net2",
+        "n": "vout"
+       },
+       "params": {
+        "value": "r0"
+       }
+      }
+     ],
+     "intermediate": "net2"
+    },
+    "device_roles": {
+     "m7": {
+      "pins": {
+       "d": "vout",
+       "g": "net3",
+       "s": "vdd",
+       "b": "vdd"
+      },
+      "model": "pch_lvt",
+      "params": {
+       "l": "m7_l",
+       "w": "'m7_w*1'",
+       "m": "1",
+       "nf": "1"
+      }
+     },
+     "m6": {
+      "pins": {
+       "d": "vout",
+       "g": "ibias",
+       "s": "vss",
+       "b": "vss"
+      },
+      "model": "nch_lvt",
+      "params": {
+       "l": "m6_l",
+       "w": "'m6_w*1'",
+       "m": "1",
+       "nf": "1"
+      }
+     },
+     "m4": {
+      "pins": {
+       "d": "ibias",
+       "g": "ibias",
+       "s": "vss",
+       "b": "vss"
+      },
+      "model": "nch_lvt",
+      "params": {
+       "l": "m4_l",
+       "w": "'m4_w*1'",
+       "m": "1",
+       "nf": "1"
+      }
+     }
+    }
+   },
+   "driver_members": [
+    "m0",
+    "m1",
+    "m2",
+    "m3",
+    "m5"
+   ],
+   "output_members": [
+    "m6",
+    "m7"
+   ],
+   "insertion_boundary": 4,
+   "inserted_columns": 2,
+   "common_row": 1,
+   "median_target": 0.5,
+   "before": {
+    "row": {
+     "m4": 2,
+     "m3": 0,
+     "m5": 2,
+     "m1": 1,
+     "m0": 1,
+     "m2": 0,
+     "m6": 2,
+     "m7": 0,
+     "r0": 1,
+     "c0": 1
+    },
+    "col": {
+     "m4": 0,
+     "m3": 2,
+     "m5": 3,
+     "m1": 2,
+     "m0": 4,
+     "m2": 4,
+     "m6": 6,
+     "m7": 6,
+     "r0": 6,
+     "c0": 5
+    }
+   },
+   "after": {
+    "row": {
+     "m4": 2,
+     "m3": 0,
+     "m5": 2,
+     "m1": 1,
+     "m0": 1,
+     "m2": 0,
+     "m6": 2,
+     "m7": 0,
+     "r0": 1,
+     "c0": 1
+    },
+    "col": {
+     "m4": 0,
+     "m3": 2,
+     "m5": 3,
+     "m1": 2,
+     "m0": 4,
+     "m2": 4,
+     "m6": 8,
+     "m7": 8,
+     "r0": 6,
+     "c0": 5
+    }
+   },
+   "placement_override": true,
+   "source_hierarchy_changed": false
+  },
+  "direction_frame": "resolved_actual",
+  "DCO_frame": "selection_accepted",
+  "DCO_artifact_sha256": "4452b33694e33369972bb18ee2b15d1f2ca8a26609ba94261efb45eddf0d30e7",
+  "accepted_metrics": {
+   "X": 2,
+   "Lw": 0,
+   "J": 2,
+   "Jp": 2,
+   "G_nr": 0,
+   "B": 24,
+   "WL": 7330.0,
+   "area": 1387100,
+   "hard": 0,
+   "sym_overlap": 0,
+   "wire_through": 0,
+   "K": 2,
+   "S": 15.517100000000001,
+   "verified": true,
+   "rung": 0,
+   "n_labels": 0,
+   "label_nets": [],
+   "label_rollbacks": [],
+   "visible_full": true,
+   "visual_severe": 0,
+   "visual_warnings": 0,
+   "draw_hash": "4452b33694e33369",
+   "requested_label_nets": [],
+   "realization_label_nets": [],
+   "realization_attempts": [
+    {
+     "attempt_index": 0,
+     "rung": 0,
+     "pitch": [
+      160,
+      140
+     ],
+     "rail_labels": false,
+     "verified": true,
+     "fallback_kind": "wire_routing",
+     "repair_kind": null,
+     "requested_label_nets": [],
+     "attempt_label_nets": [],
+     "realization_label_nets": [],
+     "singleton_named_nets": [],
+     "rejection_issues": [],
+     "route_failed_nets": [],
+     "route_stats": {
+      "n_nets": 8,
+      "initial_crossings": 3,
+      "initial_failed": 0,
+      "round_crossings": [
+       3,
+       3,
+       2,
+       2
+      ],
+      "round_failed": [
+       0,
+       0,
+       0,
+       0
+      ],
+      "best_round": 3,
+      "final_crossings": 2,
+      "final_failed": 0
+     }
+    }
+   ],
+   "selected_realization_attempt": 0,
+   "fallback_kind": "wire_routing",
+   "readback_emitted_label_counts": {},
+   "singleton_named_nets": [],
+   "float_rails": 0,
+   "reference_layout": {
+    "contract_hash": "3aef9394e504ed53a0f38d1d0c336081e86b72d0ab12fefffe46d17336e2c1d3",
+    "text_sha256": "4452b33694e33369972bb18ee2b15d1f2ca8a26609ba94261efb45eddf0d30e7",
+    "status": "passed",
+    "source_status": "required",
+    "observed": {
+     "m6": {
+      "pins": {
+       "g": [
+        "1360",
+        "470"
+       ],
+       "d": [
+        "1400",
+        "440"
+       ],
+       "s": [
+        "1400",
+        "500"
+       ]
+      },
+      "body": [
+       "1360",
+       "440",
+       "1400",
+       "500"
+      ],
+      "symbol": "nmos3"
+     },
+     "m7": {
+      "pins": {
+       "g": [
+        "1360",
+        "110"
+       ],
+       "s": [
+        "1400",
+        "80"
+       ],
+       "d": [
+        "1400",
+        "140"
+       ]
+      },
+      "body": [
+       "1360",
+       "80",
+       "1400",
+       "140"
+      ],
+      "symbol": "pmos3"
+     },
+     "m2": {
+      "pins": {
+       "g": [
+        "720",
+        "110"
+       ],
+       "s": [
+        "760",
+        "80"
+       ],
+       "d": [
+        "760",
+        "140"
+       ]
+      },
+      "body": [
+       "720",
+       "80",
+       "760",
+       "140"
+      ],
+      "symbol": "pmos3"
+     },
+     "m0": {
+      "pins": {
+       "g": [
+        "800",
+        "290"
+       ],
+       "d": [
+        "760",
+        "260"
+       ],
+       "s": [
+        "760",
+        "320"
+       ],
+       "b": [
+        "760",
+        "290"
+       ]
+      },
+      "body": [
+       "760",
+       "260",
+       "800",
+       "320"
+      ],
+      "symbol": "nmos4"
+     },
+     "m3": {
+      "pins": {
+       "g": [
+        "480",
+        "110"
+       ],
+       "s": [
+        "440",
+        "80"
+       ],
+       "d": [
+        "440",
+        "140"
+       ]
+      },
+      "body": [
+       "440",
+       "80",
+       "480",
+       "140"
+      ],
+      "symbol": "pmos3"
+     },
+     "m4": {
+      "pins": {
+       "g": [
+        "160",
+        "470"
+       ],
+       "d": [
+        "120",
+        "440"
+       ],
+       "s": [
+        "120",
+        "500"
+       ]
+      },
+      "body": [
+       "120",
+       "440",
+       "160",
+       "500"
+      ],
+      "symbol": "nmos3"
+     },
+     "m5": {
+      "pins": {
+       "g": [
+        "560",
+        "470"
+       ],
+       "d": [
+        "600",
+        "440"
+       ],
+       "s": [
+        "600",
+        "500"
+       ]
+      },
+      "body": [
+       "560",
+       "440",
+       "600",
+       "500"
+      ],
+      "symbol": "nmos3"
+     },
+     "m1": {
+      "pins": {
+       "g": [
+        "400",
+        "290"
+       ],
+       "d": [
+        "440",
+        "260"
+       ],
+       "s": [
+        "440",
+        "320"
+       ],
+       "b": [
+        "440",
+        "290"
+       ]
+      },
+      "body": [
+       "400",
+       "260",
+       "440",
+       "320"
+      ],
+      "symbol": "nmos4"
+     }
+    },
+    "grid_margin": 10
+   }
+  },
+  "accepted_direction": {
+   "requested": true,
+   "applied": false,
+   "electrical_verified": true,
+   "before": {
+    "visual_severe": 0,
+    "visual_warnings": 0,
+    "visual_details": []
+   },
+   "after": {
+    "visual_severe": 0,
+    "visual_warnings": 0,
+    "visual_details": []
+   },
+   "regressions": [],
+   "before_sha256": "4452b33694e33369972bb18ee2b15d1f2ca8a26609ba94261efb45eddf0d30e7",
+   "after_sha256": "4af34369940c2fe63e0538fc291725841b02326e19b069993814df9c6d2b0d22",
+   "reason": "reference_postcondition_failed",
+   "parent_reference": {
+    "contract_hash": "3aef9394e504ed53a0f38d1d0c336081e86b72d0ab12fefffe46d17336e2c1d3",
+    "text_sha256": "4452b33694e33369972bb18ee2b15d1f2ca8a26609ba94261efb45eddf0d30e7",
+    "status": "passed",
+    "source_status": "required",
+    "observed": {
+     "m6": {
+      "pins": {
+       "g": [
+        "1360",
+        "470"
+       ],
+       "d": [
+        "1400",
+        "440"
+       ],
+       "s": [
+        "1400",
+        "500"
+       ]
+      },
+      "body": [
+       "1360",
+       "440",
+       "1400",
+       "500"
+      ],
+      "symbol": "nmos3"
+     },
+     "m7": {
+      "pins": {
+       "g": [
+        "1360",
+        "110"
+       ],
+       "s": [
+        "1400",
+        "80"
+       ],
+       "d": [
+        "1400",
+        "140"
+       ]
+      },
+      "body": [
+       "1360",
+       "80",
+       "1400",
+       "140"
+      ],
+      "symbol": "pmos3"
+     },
+     "m2": {
+      "pins": {
+       "g": [
+        "720",
+        "110"
+       ],
+       "s": [
+        "760",
+        "80"
+       ],
+       "d": [
+        "760",
+        "140"
+       ]
+      },
+      "body": [
+       "720",
+       "80",
+       "760",
+       "140"
+      ],
+      "symbol": "pmos3"
+     },
+     "m0": {
+      "pins": {
+       "g": [
+        "800",
+        "290"
+       ],
+       "d": [
+        "760",
+        "260"
+       ],
+       "s": [
+        "760",
+        "320"
+       ],
+       "b": [
+        "760",
+        "290"
+       ]
+      },
+      "body": [
+       "760",
+       "260",
+       "800",
+       "320"
+      ],
+      "symbol": "nmos4"
+     },
+     "m3": {
+      "pins": {
+       "g": [
+        "480",
+        "110"
+       ],
+       "s": [
+        "440",
+        "80"
+       ],
+       "d": [
+        "440",
+        "140"
+       ]
+      },
+      "body": [
+       "440",
+       "80",
+       "480",
+       "140"
+      ],
+      "symbol": "pmos3"
+     },
+     "m4": {
+      "pins": {
+       "g": [
+        "160",
+        "470"
+       ],
+       "d": [
+        "120",
+        "440"
+       ],
+       "s": [
+        "120",
+        "500"
+       ]
+      },
+      "body": [
+       "120",
+       "440",
+       "160",
+       "500"
+      ],
+      "symbol": "nmos3"
+     },
+     "m5": {
+      "pins": {
+       "g": [
+        "560",
+        "470"
+       ],
+       "d": [
+        "600",
+        "440"
+       ],
+       "s": [
+        "600",
+        "500"
+       ]
+      },
+      "body": [
+       "560",
+       "440",
+       "600",
+       "500"
+      ],
+      "symbol": "nmos3"
+     },
+     "m1": {
+      "pins": {
+       "g": [
+        "400",
+        "290"
+       ],
+       "d": [
+        "440",
+        "260"
+       ],
+       "s": [
+        "440",
+        "320"
+       ],
+       "b": [
+        "440",
+        "290"
+       ]
+      },
+      "body": [
+       "400",
+       "260",
+       "440",
+       "320"
+      ],
+      "symbol": "nmos4"
+     }
+    },
+    "grid_margin": 10
+   },
+   "proposed_reference": {
+    "contract_hash": "3aef9394e504ed53a0f38d1d0c336081e86b72d0ab12fefffe46d17336e2c1d3",
+    "text_sha256": "4af34369940c2fe63e0538fc291725841b02326e19b069993814df9c6d2b0d22",
+    "status": "failed",
+    "source_status": "required",
+    "observed": {
+     "m6": {
+      "pins": {
+       "g": [
+        "110",
+        "470"
+       ],
+       "d": [
+        "70",
+        "440"
+       ],
+       "s": [
+        "70",
+        "500"
+       ]
+      },
+      "body": [
+       "70",
+       "440",
+       "110",
+       "500"
+      ],
+      "symbol": "nmos3"
+     },
+     "m7": {
+      "pins": {
+       "g": [
+        "110",
+        "110"
+       ],
+       "s": [
+        "70",
+        "80"
+       ],
+       "d": [
+        "70",
+        "140"
+       ]
+      },
+      "body": [
+       "70",
+       "80",
+       "110",
+       "140"
+      ],
+      "symbol": "pmos3"
+     },
+     "m2": {
+      "pins": {
+       "g": [
+        "750",
+        "110"
+       ],
+       "s": [
+        "710",
+        "80"
+       ],
+       "d": [
+        "710",
+        "140"
+       ]
+      },
+      "body": [
+       "710",
+       "80",
+       "750",
+       "140"
+      ],
+      "symbol": "pmos3"
+     },
+     "m0": {
+      "pins": {
+       "g": [
+        "670",
+        "290"
+       ],
+       "d": [
+        "710",
+        "260"
+       ],
+       "s": [
+        "710",
+        "320"
+       ],
+       "b": [
+        "710",
+        "290"
+       ]
+      },
+      "body": [
+       "670",
+       "260",
+       "710",
+       "320"
+      ],
+      "symbol": "nmos4"
+     },
+     "m3": {
+      "pins": {
+       "g": [
+        "990",
+        "110"
+       ],
+       "s": [
+        "1030",
+        "80"
+       ],
+       "d": [
+        "1030",
+        "140"
+       ]
+      },
+      "body": [
+       "990",
+       "80",
+       "1030",
+       "140"
+      ],
+      "symbol": "pmos3"
+     },
+     "m4": {
+      "pins": {
+       "g": [
+        "1310",
+        "470"
+       ],
+       "d": [
+        "1350",
+        "440"
+       ],
+       "s": [
+        "1350",
+        "500"
+       ]
+      },
+      "body": [
+       "1310",
+       "440",
+       "1350",
+       "500"
+      ],
+      "symbol": "nmos3"
+     },
+     "m5": {
+      "pins": {
+       "g": [
+        "910",
+        "470"
+       ],
+       "d": [
+        "870",
+        "440"
+       ],
+       "s": [
+        "870",
+        "500"
+       ]
+      },
+      "body": [
+       "870",
+       "440",
+       "910",
+       "500"
+      ],
+      "symbol": "nmos3"
+     },
+     "m1": {
+      "pins": {
+       "g": [
+        "1070",
+        "290"
+       ],
+       "d": [
+        "1030",
+        "260"
+       ],
+       "s": [
+        "1030",
+        "320"
+       ],
+       "b": [
+        "1030",
+        "290"
+       ]
+      },
+      "body": [
+       "1030",
+       "260",
+       "1070",
+       "320"
+      ],
+      "symbol": "nmos4"
+     }
+    },
+    "reason": "reference_not_left_with_clearance",
+    "error_type": "ValueError"
+   },
+   "mirrored": false,
+   "norm_ok": false
+  },
+  "raw_sha256": "4452b33694e33369972bb18ee2b15d1f2ca8a26609ba94261efb45eddf0d30e7",
+  "accepted_file": "cand_001.accepted.drawio"
+ },
+ {
+  "idx": 2,
+  "source": "proxy0",
+  "stage": "arr",
+  "parent": null,
+  "labels": [],
+  "sha256": "2856176404eddf5739036eb3b8a995b8c2af98e26444c6bcc33753b569fb7f1d",
+  "DCO": {
+   "X": 1,
+   "Lw_sig": 0,
+   "pair_miss": 0,
+   "axis_excess": 0,
+   "side_miss": 0,
+   "rel_miss": 0,
+   "label_wired": 0,
+   "B": 24,
+   "aspect": 0.162049861495845,
+   "ref_miss": 0,
+   "face_miss": 0,
+   "flow_miss": 0,
+   "aspect_raw": 2.662,
+   "DCO": 2.362,
+   "details": {
+    "signal_labels": [],
+    "wired_label_nets": [],
+    "unmirrored_pairs": [],
+    "split_axes": [],
+    "side_violations": [],
+    "relation_violations": [],
+    "reference_violations": []
+   }
+  },
+  "X": 1,
+  "Lw": 0,
+  "J": 1,
+  "Jp": 1,
+  "G_nr": 0,
+  "B": 24,
+  "WL": 5890.0,
+  "area": 1076700,
+  "hard": 0,
+  "sym_overlap": 0,
+  "wire_through": 0,
+  "K": 1,
+  "S": 12.766700000000002,
+  "verified": true,
+  "rung": 0,
+  "n_labels": 0,
+  "label_nets": [],
+  "label_rollbacks": [],
+  "visible_full": true,
+  "visual_severe": 0,
+  "visual_warnings": 0,
+  "draw_hash": "2856176404eddf57",
+  "requested_label_nets": [],
+  "realization_label_nets": [],
+  "realization_attempts": [
+   {
+    "attempt_index": 0,
+    "rung": 0,
+    "pitch": [
+     160,
+     140
+    ],
+    "rail_labels": false,
+    "verified": true,
+    "fallback_kind": "wire_routing",
+    "repair_kind": null,
+    "requested_label_nets": [],
+    "attempt_label_nets": [],
+    "realization_label_nets": [],
+    "singleton_named_nets": [],
+    "rejection_issues": [],
+    "route_failed_nets": [],
+    "route_stats": {
+     "n_nets": 8,
+     "initial_crossings": 2,
+     "initial_failed": 0,
+     "round_crossings": [
+      2,
+      2,
+      1,
+      2
+     ],
+     "round_failed": [
+      0,
+      0,
+      0,
+      0
+     ],
+     "best_round": 3,
+     "final_crossings": 1,
+     "final_failed": 0
+    }
+   }
+  ],
+  "selected_realization_attempt": 0,
+  "fallback_kind": "wire_routing",
+  "readback_emitted_label_counts": {},
+  "singleton_named_nets": [],
+  "float_rails": 0,
+  "reference_layout": {
+   "contract_hash": "3aef9394e504ed53a0f38d1d0c336081e86b72d0ab12fefffe46d17336e2c1d3",
+   "text_sha256": "2856176404eddf5739036eb3b8a995b8c2af98e26444c6bcc33753b569fb7f1d",
+   "status": "passed",
+   "source_status": "required",
+   "observed": {
+    "m6": {
+     "pins": {
+      "g": [
+       "1040",
+       "470"
+      ],
+      "d": [
+       "1080",
+       "440"
+      ],
+      "s": [
+       "1080",
+       "500"
+      ]
+     },
+     "body": [
+      "1040",
+      "440",
+      "1080",
+      "500"
+     ],
+     "symbol": "nmos3"
+    },
+    "m7": {
+     "pins": {
+      "g": [
+       "1040",
+       "110"
+      ],
+      "s": [
+       "1080",
+       "80"
+      ],
+      "d": [
+       "1080",
+       "140"
+      ]
+     },
+     "body": [
+      "1040",
+      "80",
+      "1080",
+      "140"
+     ],
+     "symbol": "pmos3"
+    },
+    "m2": {
+     "pins": {
+      "g": [
+       "320",
+       "110"
+      ],
+      "s": [
+       "280",
+       "80"
+      ],
+      "d": [
+       "280",
+       "140"
+      ]
+     },
+     "body": [
+      "280",
+      "80",
+      "320",
+      "140"
+     ],
+     "symbol": "pmos3"
+    },
+    "m0": {
+     "pins": {
+      "g": [
+       "240",
+       "290"
+      ],
+      "d": [
+       "280",
+       "260"
+      ],
+      "s": [
+       "280",
+       "320"
+      ],
+      "b": [
+       "280",
+       "290"
+      ]
+     },
+     "body": [
+      "240",
+      "260",
+      "280",
+      "320"
+     ],
+     "symbol": "nmos4"
+    },
+    "m3": {
+     "pins": {
+      "g": [
+       "560",
+       "110"
+      ],
+      "s": [
+       "600",
+       "80"
+      ],
+      "d": [
+       "600",
+       "140"
+      ]
+     },
+     "body": [
+      "560",
+      "80",
+      "600",
+      "140"
+     ],
+     "symbol": "pmos3"
+    },
+    "m4": {
+     "pins": {
+      "g": [
+       "160",
+       "470"
+      ],
+      "d": [
+       "120",
+       "440"
+      ],
+      "s": [
+       "120",
+       "500"
+      ]
+     },
+     "body": [
+      "120",
+      "440",
+      "160",
+      "500"
+     ],
+     "symbol": "nmos3"
+    },
+    "m5": {
+     "pins": {
+      "g": [
+       "400",
+       "470"
+      ],
+      "d": [
+       "440",
+       "440"
+      ],
+      "s": [
+       "440",
+       "500"
+      ]
+     },
+     "body": [
+      "400",
+      "440",
+      "440",
+      "500"
+     ],
+     "symbol": "nmos3"
+    },
+    "m1": {
+     "pins": {
+      "g": [
+       "640",
+       "290"
+      ],
+      "d": [
+       "600",
+       "260"
+      ],
+      "s": [
+       "600",
+       "320"
+      ],
+      "b": [
+       "600",
+       "290"
+      ]
+     },
+     "body": [
+      "600",
+      "260",
+      "640",
+      "320"
+     ],
+     "symbol": "nmos4"
+    }
+   },
+   "grid_margin": 10
+  },
+  "compensation_bridge": {
+   "requested": true,
+   "applied": true,
+   "layout_only": true,
+   "decline_reason": null,
+   "row_mode": "gain_drain_side",
+   "drain_side": {
+    "profile": "r3",
+    "rows_before": [
+     0,
+     1,
+     2
+    ],
+    "rows_after": [
+     1
+    ],
+    "glyphs": {
+     "rail_labels=False,body_source=False": {
+      "m7": {
+       "symbol": "pmos3",
+       "source_role_to_glyph_pin": {
+        "d": "d",
+        "g": "g",
+        "s": "s"
+       },
+       "flipH": false,
+       "flipV": false,
+       "pin_offsets": {
+        "d": [
+         40,
+         60
+        ],
+        "g": [
+         0,
+         30
+        ],
+        "s": [
+         40,
+         0
+        ]
+       },
+       "row_y_offsets": {
+        "d": 60,
+        "g": 30,
+        "s": 0
+       }
+      },
+      "m6": {
+       "symbol": "nmos3",
+       "source_role_to_glyph_pin": {
+        "d": "d",
+        "g": "g",
+        "s": "s"
+       },
+       "flipH": false,
+       "flipV": false,
+       "pin_offsets": {
+        "d": [
+         40,
+         0
+        ],
+        "g": [
+         0,
+         30
+        ],
+        "s": [
+         40,
+         60
+        ]
+       },
+       "row_y_offsets": {
+        "d": 0,
+        "g": 30,
+        "s": 60
+       }
+      },
+      "c0": {
+       "symbol": "cap_h",
+       "source_role_to_glyph_pin": {
+        "p": "p",
+        "n": "n"
+       },
+       "flipH": false,
+       "flipV": false,
+       "pin_offsets": {
+        "p": [
+         0,
+         10
+        ],
+        "n": [
+         60,
+         10
+        ]
+       },
+       "row_y_offsets": {
+        "p": 30,
+        "n": 30
+       }
+      },
+      "r0": {
+       "symbol": "res_h",
+       "source_role_to_glyph_pin": {
+        "p": "p",
+        "n": "n"
+       },
+       "flipH": false,
+       "flipV": false,
+       "pin_offsets": {
+        "p": [
+         0,
+         10
+        ],
+        "n": [
+         60,
+         10
+        ]
+       },
+       "row_y_offsets": {
+        "p": 30,
+        "n": 30
+       }
+      }
+     },
+     "rail_labels=False,body_source=True": {
+      "m7": {
+       "symbol": "pmos3",
+       "source_role_to_glyph_pin": {
+        "d": "d",
+        "g": "g",
+        "s": "s"
+       },
+       "flipH": false,
+       "flipV": false,
+       "pin_offsets": {
+        "d": [
+         40,
+         60
+        ],
+        "g": [
+         0,
+         30
+        ],
+        "s": [
+         40,
+         0
+        ]
+       },
+       "row_y_offsets": {
+        "d": 60,
+        "g": 30,
+        "s": 0
+       }
+      },
+      "m6": {
+       "symbol": "nmos3",
+       "source_role_to_glyph_pin": {
+        "d": "d",
+        "g": "g",
+        "s": "s"
+       },
+       "flipH": false,
+       "flipV": false,
+       "pin_offsets": {
+        "d": [
+         40,
+         0
+        ],
+        "g": [
+         0,
+         30
+        ],
+        "s": [
+         40,
+         60
+        ]
+       },
+       "row_y_offsets": {
+        "d": 0,
+        "g": 30,
+        "s": 60
+       }
+      },
+      "c0": {
+       "symbol": "cap_h",
+       "source_role_to_glyph_pin": {
+        "p": "p",
+        "n": "n"
+       },
+       "flipH": false,
+       "flipV": false,
+       "pin_offsets": {
+        "p": [
+         0,
+         10
+        ],
+        "n": [
+         60,
+         10
+        ]
+       },
+       "row_y_offsets": {
+        "p": 30,
+        "n": 30
+       }
+      },
+      "r0": {
+       "symbol": "res_h",
+       "source_role_to_glyph_pin": {
+        "p": "p",
+        "n": "n"
+       },
+       "flipH": false,
+       "flipV": false,
+       "pin_offsets": {
+        "p": [
+         0,
+         10
+        ],
+        "n": [
+         60,
+         10
+        ]
+       },
+       "row_y_offsets": {
+        "p": 30,
+        "n": 30
+       }
+      }
+     },
+     "rail_labels=True,body_source=False": {
+      "m7": {
+       "symbol": "pmos4",
+       "source_role_to_glyph_pin": {
+        "d": "d",
+        "g": "g",
+        "s": "s",
+        "b": "b"
+       },
+       "flipH": false,
+       "flipV": false,
+       "pin_offsets": {
+        "d": [
+         40,
+         60
+        ],
+        "g": [
+         0,
+         30
+        ],
+        "s": [
+         40,
+         0
+        ]
+       },
+       "row_y_offsets": {
+        "d": 60,
+        "g": 30,
+        "s": 0
+       }
+      },
+      "m6": {
+       "symbol": "nmos4",
+       "source_role_to_glyph_pin": {
+        "d": "d",
+        "g": "g",
+        "s": "s",
+        "b": "b"
+       },
+       "flipH": false,
+       "flipV": false,
+       "pin_offsets": {
+        "d": [
+         40,
+         0
+        ],
+        "g": [
+         0,
+         30
+        ],
+        "s": [
+         40,
+         60
+        ]
+       },
+       "row_y_offsets": {
+        "d": 0,
+        "g": 30,
+        "s": 60
+       }
+      },
+      "c0": {
+       "symbol": "cap_h",
+       "source_role_to_glyph_pin": {
+        "p": "p",
+        "n": "n"
+       },
+       "flipH": false,
+       "flipV": false,
+       "pin_offsets": {
+        "p": [
+         0,
+         10
+        ],
+        "n": [
+         60,
+         10
+        ]
+       },
+       "row_y_offsets": {
+        "p": 30,
+        "n": 30
+       }
+      },
+      "r0": {
+       "symbol": "res_h",
+       "source_role_to_glyph_pin": {
+        "p": "p",
+        "n": "n"
+       },
+       "flipH": false,
+       "flipV": false,
+       "pin_offsets": {
+        "p": [
+         0,
+         10
+        ],
+        "n": [
+         60,
+         10
+        ]
+       },
+       "row_y_offsets": {
+        "p": 30,
+        "n": 30
+       }
+      }
+     },
+     "rail_labels=True,body_source=True": {
+      "m7": {
+       "symbol": "pmos_lt3",
+       "source_role_to_glyph_pin": {
+        "d": "d",
+        "g": "g",
+        "s": "s"
+       },
+       "flipH": false,
+       "flipV": false,
+       "pin_offsets": {
+        "d": [
+         40,
+         60
+        ],
+        "g": [
+         0,
+         30
+        ],
+        "s": [
+         40,
+         0
+        ]
+       },
+       "row_y_offsets": {
+        "d": 60,
+        "g": 30,
+        "s": 0
+       }
+      },
+      "m6": {
+       "symbol": "nmos_lt3",
+       "source_role_to_glyph_pin": {
+        "d": "d",
+        "g": "g",
+        "s": "s"
+       },
+       "flipH": false,
+       "flipV": false,
+       "pin_offsets": {
+        "d": [
+         40,
+         0
+        ],
+        "g": [
+         0,
+         30
+        ],
+        "s": [
+         40,
+         60
+        ]
+       },
+       "row_y_offsets": {
+        "d": 0,
+        "g": 30,
+        "s": 60
+       }
+      },
+      "c0": {
+       "symbol": "cap_h",
+       "source_role_to_glyph_pin": {
+        "p": "p",
+        "n": "n"
+       },
+       "flipH": false,
+       "flipV": false,
+       "pin_offsets": {
+        "p": [
+         0,
+         10
+        ],
+        "n": [
+         60,
+         10
+        ]
+       },
+       "row_y_offsets": {
+        "p": 30,
+        "n": 30
+       }
+      },
+      "r0": {
+       "symbol": "res_h",
+       "source_role_to_glyph_pin": {
+        "p": "p",
+        "n": "n"
+       },
+       "flipH": false,
+       "flipV": false,
+       "pin_offsets": {
+        "p": [
+         0,
+         10
+        ],
+        "n": [
+         60,
+         10
+        ]
+       },
+       "row_y_offsets": {
+        "p": 30,
+        "n": 30
+       }
+      }
+     }
+    },
+    "grid_margin": 10,
+    "minimum_pitch_y": 140,
+    "gain_row": 0,
+    "load_row": 2,
+    "minimum_pitch_drain_span": [
+     60,
+     280
+    ],
+    "invariance": "strict interior integer rows; positive row-gap coefficients for PY>=minimum; nonnegative affine text pitch and monotone glyph-row expansion increase gaps"
+   },
+   "source_sha256": "d34bbb7cd2135e94a121ac89bfaa2ce6aed5a060e57dbcdd73350b453b2d7dcb",
+   "path": [
+    "c0",
+    "r0"
+   ],
+   "source_directions": {
+    "c0": [
+     "net3",
+     "net2"
+    ],
+    "r0": [
+     "net2",
+     "vout"
+    ]
+   },
+   "source_proof": {
+    "output": "vout",
+    "output_incidences": [
+     {
+      "device": "m6",
+      "kind": "nmos",
+      "role": "d"
+     },
+     {
+      "device": "m7",
+      "kind": "pmos",
+      "role": "d"
+     },
+     {
+      "device": "r0",
+      "kind": "res",
+      "role": "n"
+     }
+    ],
+    "input_pair": [
+     "m0",
+     "m1"
+    ],
+    "inputs": [
+     "vn",
+     "vp"
+    ],
+    "gain": "m7",
+    "load": "m6",
+    "reference": "m4",
+    "driver_node": "net3",
+    "bias_node": "ibias",
+    "stages": {
+     "output": "S1",
+     "driver": "S2"
+    },
+    "stage_devices": {
+     "S1": [
+      "m6",
+      "m7",
+      "r0"
+     ],
+     "S2": [
+      "m0",
+      "m1",
+      "m2",
+      "m3",
+      "m5"
+     ]
+    },
+    "compensation": {
+     "devices": [
+      {
+       "device": "c0",
+       "kind": "cap",
+       "pins": {
+        "p": "net3",
+        "n": "net2"
+       },
+       "params": {
+        "value": "c0"
+       }
+      },
+      {
+       "device": "r0",
+       "kind": "res",
+       "pins": {
+        "p": "net2",
+        "n": "vout"
+       },
+       "params": {
+        "value": "r0"
+       }
+      }
+     ],
+     "intermediate": "net2"
+    },
+    "device_roles": {
+     "m7": {
+      "pins": {
+       "d": "vout",
+       "g": "net3",
+       "s": "vdd",
+       "b": "vdd"
+      },
+      "model": "pch_lvt",
+      "params": {
+       "l": "m7_l",
+       "w": "'m7_w*1'",
+       "m": "1",
+       "nf": "1"
+      }
+     },
+     "m6": {
+      "pins": {
+       "d": "vout",
+       "g": "ibias",
+       "s": "vss",
+       "b": "vss"
+      },
+      "model": "nch_lvt",
+      "params": {
+       "l": "m6_l",
+       "w": "'m6_w*1'",
+       "m": "1",
+       "nf": "1"
+      }
+     },
+     "m4": {
+      "pins": {
+       "d": "ibias",
+       "g": "ibias",
+       "s": "vss",
+       "b": "vss"
+      },
+      "model": "nch_lvt",
+      "params": {
+       "l": "m4_l",
+       "w": "'m4_w*1'",
+       "m": "1",
+       "nf": "1"
+      }
+     }
+    }
+   },
+   "driver_members": [
+    "m0",
+    "m1",
+    "m2",
+    "m3",
+    "m5"
+   ],
+   "output_members": [
+    "m6",
+    "m7"
+   ],
+   "insertion_boundary": 3,
+   "inserted_columns": 2,
+   "common_row": 1,
+   "median_target": 0.5,
+   "before": {
+    "row": {
+     "m4": 2,
+     "m6": 2,
+     "m3": 0,
+     "m5": 2,
+     "m7": 0,
+     "r0": 1,
+     "m1": 1,
+     "m0": 1,
+     "m2": 0,
+     "c0": 1
+    },
+    "col": {
+     "m4": 0,
+     "m6": 4,
+     "m3": 3,
+     "m5": 2,
+     "m7": 4,
+     "r0": 4,
+     "m1": 3,
+     "m0": 1,
+     "m2": 1,
+     "c0": 6
+    }
+   },
+   "after": {
+    "row": {
+     "m4": 2,
+     "m6": 2,
+     "m3": 0,
+     "m5": 2,
+     "m7": 0,
+     "r0": 1,
+     "m1": 1,
+     "m0": 1,
+     "m2": 0,
+     "c0": 1
+    },
+    "col": {
+     "m4": 0,
+     "m6": 6,
+     "m3": 3,
+     "m5": 2,
+     "m7": 6,
+     "r0": 5,
+     "m1": 3,
+     "m0": 1,
+     "m2": 1,
+     "c0": 4
+    }
+   },
+   "placement_override": true,
+   "source_hierarchy_changed": false
+  },
+  "direction_frame": "resolved_actual",
+  "DCO_frame": "selection_accepted",
+  "DCO_artifact_sha256": "2856176404eddf5739036eb3b8a995b8c2af98e26444c6bcc33753b569fb7f1d",
+  "accepted_metrics": {
+   "X": 1,
+   "Lw": 0,
+   "J": 1,
+   "Jp": 1,
+   "G_nr": 0,
+   "B": 24,
+   "WL": 5890.0,
+   "area": 1076700,
+   "hard": 0,
+   "sym_overlap": 0,
+   "wire_through": 0,
+   "K": 1,
+   "S": 12.766700000000002,
+   "verified": true,
+   "rung": 0,
+   "n_labels": 0,
+   "label_nets": [],
+   "label_rollbacks": [],
+   "visible_full": true,
+   "visual_severe": 0,
+   "visual_warnings": 0,
+   "draw_hash": "2856176404eddf57",
+   "requested_label_nets": [],
+   "realization_label_nets": [],
+   "realization_attempts": [
+    {
+     "attempt_index": 0,
+     "rung": 0,
+     "pitch": [
+      160,
+      140
+     ],
+     "rail_labels": false,
+     "verified": true,
+     "fallback_kind": "wire_routing",
+     "repair_kind": null,
+     "requested_label_nets": [],
+     "attempt_label_nets": [],
+     "realization_label_nets": [],
+     "singleton_named_nets": [],
+     "rejection_issues": [],
+     "route_failed_nets": [],
+     "route_stats": {
+      "n_nets": 8,
+      "initial_crossings": 2,
+      "initial_failed": 0,
+      "round_crossings": [
+       2,
+       2,
+       1,
+       2
+      ],
+      "round_failed": [
+       0,
+       0,
+       0,
+       0
+      ],
+      "best_round": 3,
+      "final_crossings": 1,
+      "final_failed": 0
+     }
+    }
+   ],
+   "selected_realization_attempt": 0,
+   "fallback_kind": "wire_routing",
+   "readback_emitted_label_counts": {},
+   "singleton_named_nets": [],
+   "float_rails": 0,
+   "reference_layout": {
+    "contract_hash": "3aef9394e504ed53a0f38d1d0c336081e86b72d0ab12fefffe46d17336e2c1d3",
+    "text_sha256": "2856176404eddf5739036eb3b8a995b8c2af98e26444c6bcc33753b569fb7f1d",
+    "status": "passed",
+    "source_status": "required",
+    "observed": {
+     "m6": {
+      "pins": {
+       "g": [
+        "1040",
+        "470"
+       ],
+       "d": [
+        "1080",
+        "440"
+       ],
+       "s": [
+        "1080",
+        "500"
+       ]
+      },
+      "body": [
+       "1040",
+       "440",
+       "1080",
+       "500"
+      ],
+      "symbol": "nmos3"
+     },
+     "m7": {
+      "pins": {
+       "g": [
+        "1040",
+        "110"
+       ],
+       "s": [
+        "1080",
+        "80"
+       ],
+       "d": [
+        "1080",
+        "140"
+       ]
+      },
+      "body": [
+       "1040",
+       "80",
+       "1080",
+       "140"
+      ],
+      "symbol": "pmos3"
+     },
+     "m2": {
+      "pins": {
+       "g": [
+        "320",
+        "110"
+       ],
+       "s": [
+        "280",
+        "80"
+       ],
+       "d": [
+        "280",
+        "140"
+       ]
+      },
+      "body": [
+       "280",
+       "80",
+       "320",
+       "140"
+      ],
+      "symbol": "pmos3"
+     },
+     "m0": {
+      "pins": {
+       "g": [
+        "240",
+        "290"
+       ],
+       "d": [
+        "280",
+        "260"
+       ],
+       "s": [
+        "280",
+        "320"
+       ],
+       "b": [
+        "280",
+        "290"
+       ]
+      },
+      "body": [
+       "240",
+       "260",
+       "280",
+       "320"
+      ],
+      "symbol": "nmos4"
+     },
+     "m3": {
+      "pins": {
+       "g": [
+        "560",
+        "110"
+       ],
+       "s": [
+        "600",
+        "80"
+       ],
+       "d": [
+        "600",
+        "140"
+       ]
+      },
+      "body": [
+       "560",
+       "80",
+       "600",
+       "140"
+      ],
+      "symbol": "pmos3"
+     },
+     "m4": {
+      "pins": {
+       "g": [
+        "160",
+        "470"
+       ],
+       "d": [
+        "120",
+        "440"
+       ],
+       "s": [
+        "120",
+        "500"
+       ]
+      },
+      "body": [
+       "120",
+       "440",
+       "160",
+       "500"
+      ],
+      "symbol": "nmos3"
+     },
+     "m5": {
+      "pins": {
+       "g": [
+        "400",
+        "470"
+       ],
+       "d": [
+        "440",
+        "440"
+       ],
+       "s": [
+        "440",
+        "500"
+       ]
+      },
+      "body": [
+       "400",
+       "440",
+       "440",
+       "500"
+      ],
+      "symbol": "nmos3"
+     },
+     "m1": {
+      "pins": {
+       "g": [
+        "640",
+        "290"
+       ],
+       "d": [
+        "600",
+        "260"
+       ],
+       "s": [
+        "600",
+        "320"
+       ],
+       "b": [
+        "600",
+        "290"
+       ]
+      },
+      "body": [
+       "600",
+       "260",
+       "640",
+       "320"
+      ],
+      "symbol": "nmos4"
+     }
+    },
+    "grid_margin": 10
+   }
+  },
+  "accepted_direction": {
+   "requested": false,
+   "applied": false,
+   "reason": "not_required",
+   "mirrored": false,
+   "norm_ok": true
+  },
+  "raw_sha256": "2856176404eddf5739036eb3b8a995b8c2af98e26444c6bcc33753b569fb7f1d",
+  "accepted_file": "cand_002.accepted.drawio"
+ },
+ {
+  "idx": 3,
+  "source": "move:bmirror",
+  "stage": "move",
+  "parent": 2,
+  "labels": [],
+  "sha256": "37934001d88bd8c700043fd1f249109adb9472a9748d898faadf2520bac5e7e0",
+  "DCO": {
+   "X": 5,
+   "Lw_sig": 0,
+   "pair_miss": 0,
+   "axis_excess": 0,
+   "side_miss": 3,
+   "rel_miss": 1,
+   "label_wired": 0,
+   "B": 34,
+   "aspect": 0.0,
+   "ref_miss": 0,
+   "face_miss": 0,
+   "flow_miss": 0,
+   "aspect_raw": 2.219,
+   "DCO": 11.7,
+   "details": {
+    "signal_labels": [],
+    "wired_label_nets": [],
+    "unmirrored_pairs": [],
+    "split_axes": [],
+    "side_violations": [
+     {
+      "net": "vn",
+      "want": "left",
+      "drawn": [
+       "right"
+      ]
+     },
+     {
+      "net": "vout",
+      "want": "right",
+      "drawn": [
+       "left"
+      ]
+     },
+     {
+      "net": "vp",
+      "want": "right",
+      "drawn": [
+       "left"
+      ]
+     }
+    ],
+    "relation_violations": [
+     [
+      "S1",
+      "right_of",
+      "S2"
+     ]
+    ],
+    "reference_violations": []
+   }
+  },
+  "X": 5,
+  "Lw": 0,
+  "J": 5,
+  "Jp": 5,
+  "G_nr": 0,
+  "B": 34,
+  "WL": 5430.0,
+  "area": 911800,
+  "hard": 0,
+  "sym_overlap": 0,
+  "wire_through": 0,
+  "K": 5,
+  "S": 18.1418,
+  "verified": true,
+  "rung": 0,
+  "n_labels": 0,
+  "label_nets": [],
+  "label_rollbacks": [],
+  "visible_full": true,
+  "visual_severe": 0,
+  "visual_warnings": 0,
+  "draw_hash": "37934001d88bd8c7",
+  "requested_label_nets": [],
+  "realization_label_nets": [],
+  "realization_attempts": [
+   {
+    "attempt_index": 0,
+    "rung": 0,
+    "pitch": [
+     160,
+     140
+    ],
+    "rail_labels": false,
+    "verified": true,
+    "fallback_kind": "wire_routing",
+    "repair_kind": null,
+    "requested_label_nets": [],
+    "attempt_label_nets": [],
+    "realization_label_nets": [],
+    "singleton_named_nets": [],
+    "rejection_issues": [],
+    "route_failed_nets": [],
+    "route_stats": {
+     "n_nets": 8,
+     "initial_crossings": 6,
+     "initial_failed": 0,
+     "round_crossings": [
+      6,
+      6,
+      5,
+      5
+     ],
+     "round_failed": [
+      0,
+      0,
+      0,
+      0
+     ],
+     "best_round": 3,
+     "final_crossings": 5,
+     "final_failed": 0
+    }
+   }
+  ],
+  "selected_realization_attempt": 0,
+  "fallback_kind": "wire_routing",
+  "readback_emitted_label_counts": {},
+  "singleton_named_nets": [],
+  "float_rails": 0,
+  "reference_layout": {
+   "contract_hash": "3aef9394e504ed53a0f38d1d0c336081e86b72d0ab12fefffe46d17336e2c1d3",
+   "text_sha256": "37934001d88bd8c700043fd1f249109adb9472a9748d898faadf2520bac5e7e0",
+   "status": "passed",
+   "source_status": "required",
+   "observed": {
+    "m6": {
+     "pins": {
+      "g": [
+       "240",
+       "470"
+      ],
+      "d": [
+       "280",
+       "440"
+      ],
+      "s": [
+       "280",
+       "500"
+      ]
+     },
+     "body": [
+      "240",
+      "440",
+      "280",
+      "500"
+     ],
+     "symbol": "nmos3"
+    },
+    "m7": {
+     "pins": {
+      "g": [
+       "320",
+       "110"
+      ],
+      "s": [
+       "280",
+       "80"
+      ],
+      "d": [
+       "280",
+       "140"
+      ]
+     },
+     "body": [
+      "280",
+      "80",
+      "320",
+      "140"
+     ],
+     "symbol": "pmos3"
+    },
+    "m2": {
+     "pins": {
+      "g": [
+       "720",
+       "110"
+      ],
+      "s": [
+       "760",
+       "80"
+      ],
+      "d": [
+       "760",
+       "140"
+      ]
+     },
+     "body": [
+      "720",
+      "80",
+      "760",
+      "140"
+     ],
+     "symbol": "pmos3"
+    },
+    "m0": {
+     "pins": {
+      "g": [
+       "800",
+       "290"
+      ],
+      "d": [
+       "760",
+       "260"
+      ],
+      "s": [
+       "760",
+       "320"
+      ],
+      "b": [
+       "760",
+       "290"
+      ]
+     },
+     "body": [
+      "760",
+      "260",
+      "800",
+      "320"
+     ],
+     "symbol": "nmos4"
+    },
+    "m3": {
+     "pins": {
+      "g": [
+       "480",
+       "110"
+      ],
+      "s": [
+       "440",
+       "80"
+      ],
+      "d": [
+       "440",
+       "140"
+      ]
+     },
+     "body": [
+      "440",
+      "80",
+      "480",
+      "140"
+     ],
+     "symbol": "pmos3"
+    },
+    "m4": {
+     "pins": {
+      "g": [
+       "160",
+       "470"
+      ],
+      "d": [
+       "120",
+       "440"
+      ],
+      "s": [
+       "120",
+       "500"
+      ]
+     },
+     "body": [
+      "120",
+      "440",
+      "160",
+      "500"
+     ],
+     "symbol": "nmos3"
+    },
+    "m5": {
+     "pins": {
+      "g": [
+       "560",
+       "470"
+      ],
+      "d": [
+       "600",
+       "440"
+      ],
+      "s": [
+       "600",
+       "500"
+      ]
+     },
+     "body": [
+      "560",
+      "440",
+      "600",
+      "500"
+     ],
+     "symbol": "nmos3"
+    },
+    "m1": {
+     "pins": {
+      "g": [
+       "400",
+       "290"
+      ],
+      "d": [
+       "440",
+       "260"
+      ],
+      "s": [
+       "440",
+       "320"
+      ],
+      "b": [
+       "440",
+       "290"
+      ]
+     },
+     "body": [
+      "400",
+      "260",
+      "440",
+      "320"
+     ],
+     "symbol": "nmos4"
+    }
+   },
+   "grid_margin": 10
+  },
+  "compensation_bridge": {
+   "requested": true,
+   "applied": false,
+   "layout_only": true,
+   "decline_reason": "source_regions_not_strictly_left_to_right",
+   "row_mode": "gain_drain_side"
+  },
+  "direction_frame": "resolved_actual",
+  "DCO_frame": "selection_accepted",
+  "DCO_artifact_sha256": "37934001d88bd8c700043fd1f249109adb9472a9748d898faadf2520bac5e7e0",
+  "accepted_metrics": {
+   "X": 5,
+   "Lw": 0,
+   "J": 5,
+   "Jp": 5,
+   "G_nr": 0,
+   "B": 34,
+   "WL": 5430.0,
+   "area": 911800,
+   "hard": 0,
+   "sym_overlap": 0,
+   "wire_through": 0,
+   "K": 5,
+   "S": 18.1418,
+   "verified": true,
+   "rung": 0,
+   "n_labels": 0,
+   "label_nets": [],
+   "label_rollbacks": [],
+   "visible_full": true,
+   "visual_severe": 0,
+   "visual_warnings": 0,
+   "draw_hash": "37934001d88bd8c7",
+   "requested_label_nets": [],
+   "realization_label_nets": [],
+   "realization_attempts": [
+    {
+     "attempt_index": 0,
+     "rung": 0,
+     "pitch": [
+      160,
+      140
+     ],
+     "rail_labels": false,
+     "verified": true,
+     "fallback_kind": "wire_routing",
+     "repair_kind": null,
+     "requested_label_nets": [],
+     "attempt_label_nets": [],
+     "realization_label_nets": [],
+     "singleton_named_nets": [],
+     "rejection_issues": [],
+     "route_failed_nets": [],
+     "route_stats": {
+      "n_nets": 8,
+      "initial_crossings": 6,
+      "initial_failed": 0,
+      "round_crossings": [
+       6,
+       6,
+       5,
+       5
+      ],
+      "round_failed": [
+       0,
+       0,
+       0,
+       0
+      ],
+      "best_round": 3,
+      "final_crossings": 5,
+      "final_failed": 0
+     }
+    }
+   ],
+   "selected_realization_attempt": 0,
+   "fallback_kind": "wire_routing",
+   "readback_emitted_label_counts": {},
+   "singleton_named_nets": [],
+   "float_rails": 0,
+   "reference_layout": {
+    "contract_hash": "3aef9394e504ed53a0f38d1d0c336081e86b72d0ab12fefffe46d17336e2c1d3",
+    "text_sha256": "37934001d88bd8c700043fd1f249109adb9472a9748d898faadf2520bac5e7e0",
+    "status": "passed",
+    "source_status": "required",
+    "observed": {
+     "m6": {
+      "pins": {
+       "g": [
+        "240",
+        "470"
+       ],
+       "d": [
+        "280",
+        "440"
+       ],
+       "s": [
+        "280",
+        "500"
+       ]
+      },
+      "body": [
+       "240",
+       "440",
+       "280",
+       "500"
+      ],
+      "symbol": "nmos3"
+     },
+     "m7": {
+      "pins": {
+       "g": [
+        "320",
+        "110"
+       ],
+       "s": [
+        "280",
+        "80"
+       ],
+       "d": [
+        "280",
+        "140"
+       ]
+      },
+      "body": [
+       "280",
+       "80",
+       "320",
+       "140"
+      ],
+      "symbol": "pmos3"
+     },
+     "m2": {
+      "pins": {
+       "g": [
+        "720",
+        "110"
+       ],
+       "s": [
+        "760",
+        "80"
+       ],
+       "d": [
+        "760",
+        "140"
+       ]
+      },
+      "body": [
+       "720",
+       "80",
+       "760",
+       "140"
+      ],
+      "symbol": "pmos3"
+     },
+     "m0": {
+      "pins": {
+       "g": [
+        "800",
+        "290"
+       ],
+       "d": [
+        "760",
+        "260"
+       ],
+       "s": [
+        "760",
+        "320"
+       ],
+       "b": [
+        "760",
+        "290"
+       ]
+      },
+      "body": [
+       "760",
+       "260",
+       "800",
+       "320"
+      ],
+      "symbol": "nmos4"
+     },
+     "m3": {
+      "pins": {
+       "g": [
+        "480",
+        "110"
+       ],
+       "s": [
+        "440",
+        "80"
+       ],
+       "d": [
+        "440",
+        "140"
+       ]
+      },
+      "body": [
+       "440",
+       "80",
+       "480",
+       "140"
+      ],
+      "symbol": "pmos3"
+     },
+     "m4": {
+      "pins": {
+       "g": [
+        "160",
+        "470"
+       ],
+       "d": [
+        "120",
+        "440"
+       ],
+       "s": [
+        "120",
+        "500"
+       ]
+      },
+      "body": [
+       "120",
+       "440",
+       "160",
+       "500"
+      ],
+      "symbol": "nmos3"
+     },
+     "m5": {
+      "pins": {
+       "g": [
+        "560",
+        "470"
+       ],
+       "d": [
+        "600",
+        "440"
+       ],
+       "s": [
+        "600",
+        "500"
+       ]
+      },
+      "body": [
+       "560",
+       "440",
+       "600",
+       "500"
+      ],
+      "symbol": "nmos3"
+     },
+     "m1": {
+      "pins": {
+       "g": [
+        "400",
+        "290"
+       ],
+       "d": [
+        "440",
+        "260"
+       ],
+       "s": [
+        "440",
+        "320"
+       ],
+       "b": [
+        "440",
+        "290"
+       ]
+      },
+      "body": [
+       "400",
+       "260",
+       "440",
+       "320"
+      ],
+      "symbol": "nmos4"
+     }
+    },
+    "grid_margin": 10
+   }
+  },
+  "accepted_direction": {
+   "requested": true,
+   "applied": false,
+   "electrical_verified": true,
+   "before": {
+    "visual_severe": 0,
+    "visual_warnings": 0,
+    "visual_details": []
+   },
+   "after": {
+    "visual_severe": 0,
+    "visual_warnings": 0,
+    "visual_details": []
+   },
+   "regressions": [],
+   "before_sha256": "37934001d88bd8c700043fd1f249109adb9472a9748d898faadf2520bac5e7e0",
+   "after_sha256": "6066824df1725b7572c6b0cb6e27fb432fef0fd608b71199f5261cacde5e35eb",
+   "reason": "reference_postcondition_failed",
+   "parent_reference": {
+    "contract_hash": "3aef9394e504ed53a0f38d1d0c336081e86b72d0ab12fefffe46d17336e2c1d3",
+    "text_sha256": "37934001d88bd8c700043fd1f249109adb9472a9748d898faadf2520bac5e7e0",
+    "status": "passed",
+    "source_status": "required",
+    "observed": {
+     "m6": {
+      "pins": {
+       "g": [
+        "240",
+        "470"
+       ],
+       "d": [
+        "280",
+        "440"
+       ],
+       "s": [
+        "280",
+        "500"
+       ]
+      },
+      "body": [
+       "240",
+       "440",
+       "280",
+       "500"
+      ],
+      "symbol": "nmos3"
+     },
+     "m7": {
+      "pins": {
+       "g": [
+        "320",
+        "110"
+       ],
+       "s": [
+        "280",
+        "80"
+       ],
+       "d": [
+        "280",
+        "140"
+       ]
+      },
+      "body": [
+       "280",
+       "80",
+       "320",
+       "140"
+      ],
+      "symbol": "pmos3"
+     },
+     "m2": {
+      "pins": {
+       "g": [
+        "720",
+        "110"
+       ],
+       "s": [
+        "760",
+        "80"
+       ],
+       "d": [
+        "760",
+        "140"
+       ]
+      },
+      "body": [
+       "720",
+       "80",
+       "760",
+       "140"
+      ],
+      "symbol": "pmos3"
+     },
+     "m0": {
+      "pins": {
+       "g": [
+        "800",
+        "290"
+       ],
+       "d": [
+        "760",
+        "260"
+       ],
+       "s": [
+        "760",
+        "320"
+       ],
+       "b": [
+        "760",
+        "290"
+       ]
+      },
+      "body": [
+       "760",
+       "260",
+       "800",
+       "320"
+      ],
+      "symbol": "nmos4"
+     },
+     "m3": {
+      "pins": {
+       "g": [
+        "480",
+        "110"
+       ],
+       "s": [
+        "440",
+        "80"
+       ],
+       "d": [
+        "440",
+        "140"
+       ]
+      },
+      "body": [
+       "440",
+       "80",
+       "480",
+       "140"
+      ],
+      "symbol": "pmos3"
+     },
+     "m4": {
+      "pins": {
+       "g": [
+        "160",
+        "470"
+       ],
+       "d": [
+        "120",
+        "440"
+       ],
+       "s": [
+        "120",
+        "500"
+       ]
+      },
+      "body": [
+       "120",
+       "440",
+       "160",
+       "500"
+      ],
+      "symbol": "nmos3"
+     },
+     "m5": {
+      "pins": {
+       "g": [
+        "560",
+        "470"
+       ],
+       "d": [
+        "600",
+        "440"
+       ],
+       "s": [
+        "600",
+        "500"
+       ]
+      },
+      "body": [
+       "560",
+       "440",
+       "600",
+       "500"
+      ],
+      "symbol": "nmos3"
+     },
+     "m1": {
+      "pins": {
+       "g": [
+        "400",
+        "290"
+       ],
+       "d": [
+        "440",
+        "260"
+       ],
+       "s": [
+        "440",
+        "320"
+       ],
+       "b": [
+        "440",
+        "290"
+       ]
+      },
+      "body": [
+       "400",
+       "260",
+       "440",
+       "320"
+      ],
+      "symbol": "nmos4"
+     }
+    },
+    "grid_margin": 10
+   },
+   "proposed_reference": {
+    "contract_hash": "3aef9394e504ed53a0f38d1d0c336081e86b72d0ab12fefffe46d17336e2c1d3",
+    "text_sha256": "6066824df1725b7572c6b0cb6e27fb432fef0fd608b71199f5261cacde5e35eb",
+    "status": "failed",
+    "source_status": "required",
+    "observed": {
+     "m6": {
+      "pins": {
+       "g": [
+        "740",
+        "470"
+       ],
+       "d": [
+        "700",
+        "440"
+       ],
+       "s": [
+        "700",
+        "500"
+       ]
+      },
+      "body": [
+       "700",
+       "440",
+       "740",
+       "500"
+      ],
+      "symbol": "nmos3"
+     },
+     "m7": {
+      "pins": {
+       "g": [
+        "660",
+        "110"
+       ],
+       "s": [
+        "700",
+        "80"
+       ],
+       "d": [
+        "700",
+        "140"
+       ]
+      },
+      "body": [
+       "660",
+       "80",
+       "700",
+       "140"
+      ],
+      "symbol": "pmos3"
+     },
+     "m2": {
+      "pins": {
+       "g": [
+        "260",
+        "110"
+       ],
+       "s": [
+        "220",
+        "80"
+       ],
+       "d": [
+        "220",
+        "140"
+       ]
+      },
+      "body": [
+       "220",
+       "80",
+       "260",
+       "140"
+      ],
+      "symbol": "pmos3"
+     },
+     "m0": {
+      "pins": {
+       "g": [
+        "180",
+        "290"
+       ],
+       "d": [
+        "220",
+        "260"
+       ],
+       "s": [
+        "220",
+        "320"
+       ],
+       "b": [
+        "220",
+        "290"
+       ]
+      },
+      "body": [
+       "180",
+       "260",
+       "220",
+       "320"
+      ],
+      "symbol": "nmos4"
+     },
+     "m3": {
+      "pins": {
+       "g": [
+        "500",
+        "110"
+       ],
+       "s": [
+        "540",
+        "80"
+       ],
+       "d": [
+        "540",
+        "140"
+       ]
+      },
+      "body": [
+       "500",
+       "80",
+       "540",
+       "140"
+      ],
+      "symbol": "pmos3"
+     },
+     "m4": {
+      "pins": {
+       "g": [
+        "820",
+        "470"
+       ],
+       "d": [
+        "860",
+        "440"
+       ],
+       "s": [
+        "860",
+        "500"
+       ]
+      },
+      "body": [
+       "820",
+       "440",
+       "860",
+       "500"
+      ],
+      "symbol": "nmos3"
+     },
+     "m5": {
+      "pins": {
+       "g": [
+        "420",
+        "470"
+       ],
+       "d": [
+        "380",
+        "440"
+       ],
+       "s": [
+        "380",
+        "500"
+       ]
+      },
+      "body": [
+       "380",
+       "440",
+       "420",
+       "500"
+      ],
+      "symbol": "nmos3"
+     },
+     "m1": {
+      "pins": {
+       "g": [
+        "580",
+        "290"
+       ],
+       "d": [
+        "540",
+        "260"
+       ],
+       "s": [
+        "540",
+        "320"
+       ],
+       "b": [
+        "540",
+        "290"
+       ]
+      },
+      "body": [
+       "540",
+       "260",
+       "580",
+       "320"
+      ],
+      "symbol": "nmos4"
+     }
+    },
+    "reason": "reference_not_left_with_clearance",
+    "error_type": "ValueError"
+   },
+   "mirrored": false,
+   "norm_ok": false
+  },
+  "raw_sha256": "37934001d88bd8c700043fd1f249109adb9472a9748d898faadf2520bac5e7e0",
+  "accepted_file": "cand_003.accepted.drawio"
+ }
+]

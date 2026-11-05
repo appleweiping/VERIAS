@@ -1,0 +1,468 @@
+{
+  "pairs": [
+    {
+      "schema": 1,
+      "id": "cdb_tb_single_ended_ota_testbench_2s_ota",
+      "source_file": "2s_ota.sp",
+      "top": "DUT",
+      "scope": "declared_dut",
+      "reference_image": "2s_ota.png",
+      "reference_page": 1,
+      "auxiliary_images": [],
+      "official_match_status": "unreviewed",
+      "official_match_notes": [
+        "Source-provided DUT/image same-stem association; electrical image matching still requires review."
+      ],
+      "source_path": "/workspace/Netlist2Schematic/data/align_pairs/cdb_tb_single_ended_ota_testbench_2s_ota/2s_ota.sp",
+      "source_sha256": "45f3d6619ba4d4349333b57a06e6f34aafef6d828684914e77e7833a842b0f31",
+      "source_relative_path": "cdb_tb_single_ended_ota_testbench_2s_ota/2s_ota.sp",
+      "normalized_path": "/workspace/Netlist2Schematic/results/align_review_20261104/cases/cdb_tb_single_ended_ota_testbench_2s_ota/source/normalized.sp",
+      "trace_path": "/workspace/n2s-cloud/continuation/source-ground-context/prepared-55-v2/cdb_tb_single_ended_ota_testbench_2s_ota.trace.json",
+      "registry": "align_bare_mos_4pin_v1",
+      "input_status": "parsed",
+      "blocked_reason": null,
+      "simulation_ready": false,
+      "simulation_limitation": "Official README calls these placeholder sizing parameters; replace before measured results. No PDK model validation.",
+      "parameter_authority": "upstream_placeholder_context",
+      "images": [
+        {
+          "file": "2s_ota.png",
+          "source": "CircuitsDatabase/Generalized_Testbenches/Low_frequency_analog/Single_ended_OTA_Testbench/dut/2s_ota.png",
+          "blob": "b48c2edb38a3a506d69e345095d91af370824b30",
+          "sha256": "5d0a980f0429fc9c3be63819885f21865a7d17e611b5f9d3ee47ca61c7f8feb5"
+        }
+      ],
+      "path_portability": "source_relative_path is relative to the pair dataset; normalized_path/trace_path/source_path are runtime-local generated locations. Rerun prepare_align_review on each checkout/host.",
+      "primitive_canonicalization": "Existing strict parser canonicalizes bare Spectre nmos/pmos keyword masters into device kind; Device.model may therefore be None. Literal masters remain in normalized source and trace.original_fields. Custom named models are never substituted by this adapter and must remain explicit or block parsing.",
+      "source_parse_policy": {
+        "policy_version": "original_source_ground_v1",
+        "source_sha256": "45f3d6619ba4d4349333b57a06e6f34aafef6d828684914e77e7833a842b0f31",
+        "authority": "original_source_language_or_declarations_not_parenthesized_instances",
+        "original_language": "spice_or_derived_spice",
+        "parser_kwargs": {
+          "dialect": "spice",
+          "ground_aliases": true
+        }
+      },
+      "source_parse_policy_sha256": "31153ed5fb978441e64913ae7c9ba858e1574b3f1e4d3cb4b2d0781b7aa2a533",
+      "requires_registry": false,
+      "source_dialect": "spice_or_hspice",
+      "selected_definitions": [
+        "DUT"
+      ],
+      "excluded_statement_count": 2,
+      "parameter_context": [
+        {
+          "source": "CircuitsDatabase/Generalized_Testbenches/Low_frequency_analog/Single_ended_OTA_Testbench/design_params.sp",
+          "sha256": "937b26f2113d1d094a01ec597c60d5e900ba41ecf4c4c812eef7dfae2dfd5e22",
+          "commit": "8d3cc2e9aa5511315203eb5cbfd00d2c88fdbd18",
+          "file": "design_params.sp",
+          "url": "https://raw.githubusercontent.com/ALIGN-analoglayout/ALIGN-public/8d3cc2e9aa5511315203eb5cbfd00d2c88fdbd18/CircuitsDatabase/Generalized_Testbenches/Low_frequency_analog/Single_ended_OTA_Testbench/design_params.sp",
+          "authority": "upstream_placeholder_context",
+          "documentation_source": {
+            "source": "CircuitsDatabase/Generalized_Testbenches/Low_frequency_analog/Single_ended_OTA_Testbench/README.md",
+            "sha256": "fe5ccae98240fc72e1089c6e38ba17e0b5c342c2d2a9c8bb015052e6bbf75ee0",
+            "commit": "8d3cc2e9aa5511315203eb5cbfd00d2c88fdbd18",
+            "file": "README.md",
+            "url": "https://raw.githubusercontent.com/ALIGN-analoglayout/ALIGN-public/8d3cc2e9aa5511315203eb5cbfd00d2c88fdbd18/CircuitsDatabase/Generalized_Testbenches/Low_frequency_analog/Single_ended_OTA_Testbench/README.md"
+          },
+          "warning": "Official README: design_params.sp includes placeholder sizing parameters ... Replace these placeholders ... before using measured results."
+        }
+      ],
+      "n_devices": 10,
+      "kinds": {
+        "nmos": 5,
+        "pmos": 3,
+        "cap": 1,
+        "res": 1
+      },
+      "ports": [
+        "vp",
+        "vn",
+        "vout",
+        "vdd",
+        "vss",
+        "ibias"
+      ],
+      "name_map": {
+        "adapter_devices": [
+          {
+            "scope": "DUT",
+            "source_name": "m6",
+            "normalized_name": "m6"
+          },
+          {
+            "scope": "DUT",
+            "source_name": "m4",
+            "normalized_name": "m4"
+          },
+          {
+            "scope": "DUT",
+            "source_name": "m5",
+            "normalized_name": "m5"
+          },
+          {
+            "scope": "DUT",
+            "source_name": "m1",
+            "normalized_name": "m1"
+          },
+          {
+            "scope": "DUT",
+            "source_name": "m0",
+            "normalized_name": "m0"
+          },
+          {
+            "scope": "DUT",
+            "source_name": "m7",
+            "normalized_name": "m7"
+          },
+          {
+            "scope": "DUT",
+            "source_name": "m3",
+            "normalized_name": "m3"
+          },
+          {
+            "scope": "DUT",
+            "source_name": "m2",
+            "normalized_name": "m2"
+          },
+          {
+            "scope": "DUT",
+            "source_name": "c0",
+            "normalized_name": "c0"
+          },
+          {
+            "scope": "DUT",
+            "source_name": "r0",
+            "normalized_name": "r0"
+          }
+        ],
+        "flattened_devices": [
+          {
+            "source_instance_path": [
+              "m6"
+            ],
+            "normalized_name": "m6",
+            "parsed_pins": {
+              "d": "vout",
+              "g": "ibias",
+              "s": "vss",
+              "b": "vss"
+            }
+          },
+          {
+            "source_instance_path": [
+              "m4"
+            ],
+            "normalized_name": "m4",
+            "parsed_pins": {
+              "d": "ibias",
+              "g": "ibias",
+              "s": "vss",
+              "b": "vss"
+            }
+          },
+          {
+            "source_instance_path": [
+              "m5"
+            ],
+            "normalized_name": "m5",
+            "parsed_pins": {
+              "d": "net4",
+              "g": "ibias",
+              "s": "vss",
+              "b": "vss"
+            }
+          },
+          {
+            "source_instance_path": [
+              "m1"
+            ],
+            "normalized_name": "m1",
+            "parsed_pins": {
+              "d": "net3",
+              "g": "vp",
+              "s": "net4",
+              "b": "net4"
+            }
+          },
+          {
+            "source_instance_path": [
+              "m0"
+            ],
+            "normalized_name": "m0",
+            "parsed_pins": {
+              "d": "net1",
+              "g": "vn",
+              "s": "net4",
+              "b": "net4"
+            }
+          },
+          {
+            "source_instance_path": [
+              "m7"
+            ],
+            "normalized_name": "m7",
+            "parsed_pins": {
+              "d": "vout",
+              "g": "net3",
+              "s": "vdd",
+              "b": "vdd"
+            }
+          },
+          {
+            "source_instance_path": [
+              "m3"
+            ],
+            "normalized_name": "m3",
+            "parsed_pins": {
+              "d": "net3",
+              "g": "net1",
+              "s": "vdd",
+              "b": "vdd"
+            }
+          },
+          {
+            "source_instance_path": [
+              "m2"
+            ],
+            "normalized_name": "m2",
+            "parsed_pins": {
+              "d": "net1",
+              "g": "net1",
+              "s": "vdd",
+              "b": "vdd"
+            }
+          },
+          {
+            "source_instance_path": [
+              "c0"
+            ],
+            "normalized_name": "c0",
+            "parsed_pins": {
+              "p": "net3",
+              "n": "net2"
+            }
+          },
+          {
+            "source_instance_path": [
+              "r0"
+            ],
+            "normalized_name": "r0",
+            "parsed_pins": {
+              "p": "net2",
+              "n": "vout"
+            }
+          }
+        ],
+        "source_nets": [
+          {
+            "scope": "DUT",
+            "source_name": "vout",
+            "normalized_source_name": "vout"
+          },
+          {
+            "scope": "DUT",
+            "source_name": "ibias",
+            "normalized_source_name": "ibias"
+          },
+          {
+            "scope": "DUT",
+            "source_name": "vss",
+            "normalized_source_name": "vss"
+          },
+          {
+            "scope": "DUT",
+            "source_name": "vss",
+            "normalized_source_name": "vss"
+          },
+          {
+            "scope": "DUT",
+            "source_name": "ibias",
+            "normalized_source_name": "ibias"
+          },
+          {
+            "scope": "DUT",
+            "source_name": "ibias",
+            "normalized_source_name": "ibias"
+          },
+          {
+            "scope": "DUT",
+            "source_name": "vss",
+            "normalized_source_name": "vss"
+          },
+          {
+            "scope": "DUT",
+            "source_name": "vss",
+            "normalized_source_name": "vss"
+          },
+          {
+            "scope": "DUT",
+            "source_name": "net4",
+            "normalized_source_name": "net4"
+          },
+          {
+            "scope": "DUT",
+            "source_name": "ibias",
+            "normalized_source_name": "ibias"
+          },
+          {
+            "scope": "DUT",
+            "source_name": "vss",
+            "normalized_source_name": "vss"
+          },
+          {
+            "scope": "DUT",
+            "source_name": "vss",
+            "normalized_source_name": "vss"
+          },
+          {
+            "scope": "DUT",
+            "source_name": "net3",
+            "normalized_source_name": "net3"
+          },
+          {
+            "scope": "DUT",
+            "source_name": "vp",
+            "normalized_source_name": "vp"
+          },
+          {
+            "scope": "DUT",
+            "source_name": "net4",
+            "normalized_source_name": "net4"
+          },
+          {
+            "scope": "DUT",
+            "source_name": "net4",
+            "normalized_source_name": "net4"
+          },
+          {
+            "scope": "DUT",
+            "source_name": "net1",
+            "normalized_source_name": "net1"
+          },
+          {
+            "scope": "DUT",
+            "source_name": "vn",
+            "normalized_source_name": "vn"
+          },
+          {
+            "scope": "DUT",
+            "source_name": "net4",
+            "normalized_source_name": "net4"
+          },
+          {
+            "scope": "DUT",
+            "source_name": "net4",
+            "normalized_source_name": "net4"
+          },
+          {
+            "scope": "DUT",
+            "source_name": "vout",
+            "normalized_source_name": "vout"
+          },
+          {
+            "scope": "DUT",
+            "source_name": "net3",
+            "normalized_source_name": "net3"
+          },
+          {
+            "scope": "DUT",
+            "source_name": "vdd",
+            "normalized_source_name": "vdd"
+          },
+          {
+            "scope": "DUT",
+            "source_name": "vdd",
+            "normalized_source_name": "vdd"
+          },
+          {
+            "scope": "DUT",
+            "source_name": "net3",
+            "normalized_source_name": "net3"
+          },
+          {
+            "scope": "DUT",
+            "source_name": "net1",
+            "normalized_source_name": "net1"
+          },
+          {
+            "scope": "DUT",
+            "source_name": "vdd",
+            "normalized_source_name": "vdd"
+          },
+          {
+            "scope": "DUT",
+            "source_name": "vdd",
+            "normalized_source_name": "vdd"
+          },
+          {
+            "scope": "DUT",
+            "source_name": "net1",
+            "normalized_source_name": "net1"
+          },
+          {
+            "scope": "DUT",
+            "source_name": "net1",
+            "normalized_source_name": "net1"
+          },
+          {
+            "scope": "DUT",
+            "source_name": "vdd",
+            "normalized_source_name": "vdd"
+          },
+          {
+            "scope": "DUT",
+            "source_name": "vdd",
+            "normalized_source_name": "vdd"
+          },
+          {
+            "scope": "DUT",
+            "source_name": "net3",
+            "normalized_source_name": "net3"
+          },
+          {
+            "scope": "DUT",
+            "source_name": "net2",
+            "normalized_source_name": "net2"
+          },
+          {
+            "scope": "DUT",
+            "source_name": "net2",
+            "normalized_source_name": "net2"
+          },
+          {
+            "scope": "DUT",
+            "source_name": "vout",
+            "normalized_source_name": "vout"
+          }
+        ],
+        "normalized_nets": [
+          "ibias",
+          "net1",
+          "net2",
+          "net3",
+          "net4",
+          "vdd",
+          "vn",
+          "vout",
+          "vp",
+          "vss"
+        ],
+        "note": "Adapter preserves source spelling in normalized text. Flattened instance paths, parsed pin nets and net-origin classification record parser canonicalization separately.",
+        "net_origin": {
+          "vout": "user",
+          "ibias": "user",
+          "vss": "user",
+          "net4": "user",
+          "net3": "user",
+          "vp": "user",
+          "net1": "user",
+          "vn": "user",
+          "vdd": "user",
+          "net2": "user"
+        }
+      }
+    }
+  ]
+}

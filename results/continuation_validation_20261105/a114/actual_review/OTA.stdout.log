@@ -1,0 +1,122 @@
+{
+  "case": "ota",
+  "geometry_files": 6,
+  "native_positives": 5,
+  "mutant_native_checks": 24,
+  "outcome": {
+    "pipeline": "failed",
+    "generation": "failed",
+    "selection_binding": {
+      "status": "failed",
+      "error": "ValueError: Selected-artifact provenance disagrees with the selected candidate or direction"
+    },
+    "selected_idx": 2,
+    "candidate_crossings": [
+      2,
+      2,
+      1,
+      5
+    ],
+    "selected_crossings": 1,
+    "final_crossings": 1,
+    "saved_structure": "passed",
+    "presentation": "passed",
+    "simulation": {
+      "status": "not_simulatable",
+      "supported": false,
+      "blockers": [
+        "explicit_models_and_testbench_required"
+      ],
+      "analyses": [],
+      "pdk_signoff": false
+    }
+  },
+  "accounting": {
+    "attempts": 36,
+    "routed_requests": 4,
+    "unique": 4,
+    "stop_reason": "target_reached",
+    "native_charged": 29,
+    "native_ceiling": 29,
+    "native_start_markers": 28,
+    "native_result_markers": 28,
+    "outer": {
+      "phases": [
+        {
+          "phase": "generation",
+          "command": [
+            "/workspace/Netlist2Schematic/.venv/bin/python",
+            "scripts/run_align_review.py",
+            "--inputs",
+            "/workspace/n2s-cloud/continuation/A114-pilot-registration-01/INPUTS_OTA.json",
+            "--out",
+            "/workspace/n2s-cloud/continuation/layout-A114-ota-pilot-01/output",
+            "--ids",
+            "cdb_tb_single_ended_ota_testbench_2s_ota",
+            "--workers",
+            "1",
+            "--target",
+            "4",
+            "--max-attempts",
+            "64",
+            "--max-seconds",
+            "180",
+            "--seed",
+            "0",
+            "--tree-heuristic",
+            "bbox",
+            "--selection-profile",
+            "review_wired",
+            "--arm",
+            "rules+r5+r7",
+            "--single-ended-gain-stage",
+            "--preserve-complete-gain-stage",
+            "--compensation-bridge",
+            "--compensation-row-mode",
+            "gain_drain_side",
+            "--direction-frame",
+            "resolved_actual",
+            "--execution-profile",
+            "r3",
+            "--reference-layout-mode",
+            "external_core_left"
+          ],
+          "returncode": 1,
+          "timed_out": false
+        },
+        {
+          "phase": "native_matrix",
+          "command": [
+            "/workspace/Netlist2Schematic/.venv/bin/python",
+            "/workspace/n2s-cloud/continuation/A114-pilot-registration-01/native_matrix_once.py",
+            "--case",
+            "ota",
+            "--authorization",
+            "/workspace/n2s-cloud/continuation/A114-pilot-registration-01/ROOT_GO.json"
+          ],
+          "returncode": 0,
+          "timed_out": false
+        }
+      ],
+      "seconds": 25.617674827575684,
+      "source_unchanged": true,
+      "generation_invocations": 1,
+      "retry": false
+    }
+  },
+  "findings": [
+    {
+      "scope": "pipeline",
+      "status": "failed",
+      "reason": {
+        "status": "failed",
+        "error": "ValueError: Selected-artifact provenance disagrees with the selected candidate or direction"
+      }
+    },
+    {
+      "scope": "frozen_OTA_X0",
+      "status": "failed",
+      "actual": 1
+    }
+  ]
+}

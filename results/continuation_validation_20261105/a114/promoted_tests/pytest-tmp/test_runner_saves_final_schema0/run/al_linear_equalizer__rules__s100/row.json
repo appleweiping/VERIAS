@@ -1,0 +1,99 @@
+{
+ "selected_idx": 3,
+ "dir_mirrored": true,
+ "dir_ok": true,
+ "selected_artifact": {
+  "file": "selected.drawio",
+  "candidate_idx": 3,
+  "candidate_file": "cand_003.drawio",
+  "direction_mirrored": true,
+  "normalized_file": "selected_normalized.drawio",
+  "normalized_sha256": "89143fb8f01b30b104fdb7e17e0ee44501c4ee01d884b22e30bdc054331377cf"
+ },
+ "arm": "rules",
+ "cid": "al_linear_equalizer",
+ "seed": 100,
+ "wall_job": 0.02,
+ "intent": {
+  "aspect_glyph": false,
+  "axis_groups": [],
+  "axis_per_pair": false,
+  "bias_nets": [],
+  "ends_free": false,
+  "flow_rtl": [],
+  "function": "",
+  "ground": [
+   "vgnd"
+  ],
+  "groups": [
+   {
+    "devices": [
+     "R4",
+     "xI2/MN1",
+     "xI3/MN1",
+     "xI2/MN0",
+     "xI3/MN0",
+     "xI0/MN1",
+     "xI1/MN1",
+     "xI0/MN0",
+     "xI1/MN0",
+     "MN6",
+     "R3",
+     "R0",
+     "R1"
+    ],
+    "id": "S1",
+    "name": "input"
+   },
+   {
+    "devices": [
+     "MN9"
+    ],
+    "id": "S2",
+    "name": "input"
+   },
+   {
+    "devices": [
+     "xI4/MN0",
+     "xI4/MN1"
+    ],
+    "id": "S3",
+    "name": "bias"
+   }
+  ],
+  "label_nets": [],
+  "pair_axis": "vertical",
+  "pairs": [],
+  "port_roles": {
+   "s0_ctle": "other",
+   "s3_ctle": "other",
+   "vgnd": "ground",
+   "vin1": "signal_in",
+   "vin2": "signal_in",
+   "vmirror_ctle": "other",
+   "vout_ctle1": "signal_out",
+   "vout_ctle2": "signal_out",
+   "vps": "other"
+  },
+  "port_sides": {
+   "vin1": "left",
+   "vin2": "right",
+   "vout_ctle1": "left",
+   "vout_ctle2": "right"
+  },
+  "quads": [],
+  "references": [],
+  "relations": [
+   [
+    "S3",
+    "left_of",
+    "S1"
+   ]
+  ],
+  "repairs": [],
+  "source": "rules",
+  "split_nets": [],
+  "stacks": [],
+  "supply": []
+ }
+}

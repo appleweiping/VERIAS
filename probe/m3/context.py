@@ -50,6 +50,9 @@ class Ctx:
     tier: str = "S"
     eligible: tuple = ()
     t_build: float = 0.0
+    reference_contract: object = None
+    reference_intent_binding: object = None
+    reference_search_intent: object = None
     _side_memo: dict = field(default_factory=dict, repr=False)
 
     def rails_ctx(self):

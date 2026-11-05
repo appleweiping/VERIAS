@@ -1,0 +1,11 @@
+* Independent synthetic wrapper accounting fixture
+**.subckt Transport In Out UNUSED
+Rdeck In Out 1k
+.subckt n2ss_n416d70 A B
+Rinside A B 2k
+.ends n2ss_n416d70
+.subckt Empty
+.ends Empty
+Rdeck2 In Out 3k
+**.ends Transport
+.end

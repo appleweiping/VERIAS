@@ -1,0 +1,283 @@
+{
+  "status": "REGISTERED_SOURCE_FROZEN_AWAITING_EXPLICIT_ROOT_GO",
+  "source_freeze": "/workspace/n2s-cloud/continuation/A114-pilot-registration-01/SOURCE_FREEZE.json",
+  "source_freeze_sha256": "8a819ac7650ca493c533f698c87e4d0cfb729e5bb657faeb142790108dace6bc",
+  "source_preflight": "/workspace/n2s-cloud/continuation/A114-pilot-registration-01/SOURCE_PREFLIGHT.json",
+  "source_preflight_sha256": "9f4ff60ea9853b504bc6dc00aa0f0799c4de04944ac761a5ee4c756ab5791367",
+  "configuration": "/workspace/n2s-cloud/continuation/A114-pilot-registration-01/CONFIG.json",
+  "configuration_sha256": "3ad52d222966b4ba8facd9cbb62e3e295431776aee38aaa47af824d2985aa213",
+  "effective_behavior": "/workspace/n2s-cloud/continuation/A114-pilot-registration-01/EFFECTIVE_BEHAVIOR.json",
+  "effective_behavior_sha256": "21b9b00fb41ada995873f8930a2b821b16fe5e2a1829dc3665cf68d96296bba1",
+  "common": {
+    "arm": "rules+r5+r7",
+    "features": {
+      "single_ended_gain_stage": true,
+      "preserve_complete_gain_stage": true,
+      "compensation_bridge": true,
+      "compensation_row_mode": "gain_drain_side",
+      "infer_undeclared_terminal_stage": false,
+      "direction_frame": "resolved_actual",
+      "reference_layout_mode": "external_core_left"
+    },
+    "execution_profile": "r3",
+    "selection": "review_wired",
+    "tree_heuristic": "bbox",
+    "proposal_order": "legacy",
+    "testbench": null
+  },
+  "outer_seconds": 600,
+  "outer_scope": "Per-case single full window: generator including automatic final native, then all accepted-view positives/mutations. Timeout fails partial; no reset or retry.",
+  "native_budget": {
+    "accepted_positives": 5,
+    "distinct_finals": 2,
+    "mutants": 30,
+    "total_validation_invocations_max": 37,
+    "per_candidate_mutants": 6,
+    "reuse": "No reuse planned. If later proposed, only byte-identical artifact plus identical frozen config/source may reuse an existing positive report; no new call.",
+    "numerical_simulation": 0,
+    "final_accounting": "Reserve one final-validation allowance unconditionally per case; report existence does not restore an allowance. Actual observed report recorded separately."
+  },
+  "cases": {
+    "ota": {
+      "id": "cdb_tb_single_ended_ota_testbench_2s_ota",
+      "inputs": "/workspace/n2s-cloud/continuation/A114-pilot-registration-01/INPUTS_OTA.json",
+      "run_directory": "/workspace/n2s-cloud/continuation/layout-A114-ota-pilot-01",
+      "target": 4,
+      "max_attempts": 64,
+      "soft_search_seconds": 180,
+      "seed": 0,
+      "reference": "m4",
+      "outputs": [
+        "m5",
+        "m6"
+      ],
+      "native_limit": 29,
+      "accepted_positive_limit": 4,
+      "distinct_final_limit": 1,
+      "mutants_per_accepted": 6,
+      "generation_command": [
+        "/workspace/Netlist2Schematic/.venv/bin/python",
+        "scripts/run_align_review.py",
+        "--inputs",
+        "/workspace/n2s-cloud/continuation/A114-pilot-registration-01/INPUTS_OTA.json",
+        "--out",
+        "/workspace/n2s-cloud/continuation/layout-A114-ota-pilot-01/output",
+        "--ids",
+        "cdb_tb_single_ended_ota_testbench_2s_ota",
+        "--workers",
+        "1",
+        "--target",
+        "4",
+        "--max-attempts",
+        "64",
+        "--max-seconds",
+        "180",
+        "--seed",
+        "0",
+        "--tree-heuristic",
+        "bbox",
+        "--selection-profile",
+        "review_wired",
+        "--arm",
+        "rules+r5+r7",
+        "--single-ended-gain-stage",
+        "--preserve-complete-gain-stage",
+        "--compensation-bridge",
+        "--compensation-row-mode",
+        "gain_drain_side",
+        "--direction-frame",
+        "resolved_actual",
+        "--execution-profile",
+        "r3",
+        "--reference-layout-mode",
+        "external_core_left"
+      ],
+      "expected_counts": [
+        10,
+        36,
+        6
+      ],
+      "ordered_formals": [
+        "vp",
+        "vn",
+        "vout",
+        "vdd",
+        "vss",
+        "ibias"
+      ],
+      "reference_original_model": "nch_lvt",
+      "reference_original_attribute_tokens": [
+        "l=m4_l",
+        "w='m4_w*1'",
+        "m=1",
+        "nf=1"
+      ],
+      "scope": "exposed engineering source; no held-out/general-framework claim"
+    },
+    "dual": {
+      "id": "a108_exposed_dual",
+      "inputs": "/workspace/n2s-cloud/continuation/A114-pilot-registration-01/INPUTS_DUAL.json",
+      "run_directory": "/workspace/n2s-cloud/continuation/layout-A114-dual-pilot-01",
+      "target": 1,
+      "max_attempts": 64,
+      "soft_search_seconds": 180,
+      "seed": 0,
+      "reference": "M406",
+      "outputs": [
+        "M403",
+        "M408"
+      ],
+      "native_limit": 8,
+      "accepted_positive_limit": 1,
+      "distinct_final_limit": 1,
+      "mutants_per_accepted": 6,
+      "generation_command": [
+        "/workspace/Netlist2Schematic/.venv/bin/python",
+        "scripts/run_align_review.py",
+        "--inputs",
+        "/workspace/n2s-cloud/continuation/A114-pilot-registration-01/INPUTS_DUAL.json",
+        "--out",
+        "/workspace/n2s-cloud/continuation/layout-A114-dual-pilot-01/output",
+        "--ids",
+        "a108_exposed_dual",
+        "--workers",
+        "1",
+        "--target",
+        "1",
+        "--max-attempts",
+        "64",
+        "--max-seconds",
+        "180",
+        "--seed",
+        "0",
+        "--tree-heuristic",
+        "bbox",
+        "--selection-profile",
+        "review_wired",
+        "--arm",
+        "rules+r5+r7",
+        "--single-ended-gain-stage",
+        "--preserve-complete-gain-stage",
+        "--compensation-bridge",
+        "--compensation-row-mode",
+        "gain_drain_side",
+        "--direction-frame",
+        "resolved_actual",
+        "--execution-profile",
+        "r3",
+        "--reference-layout-mode",
+        "external_core_left"
+      ],
+      "expected_counts": [
+        9,
+        34,
+        6
+      ],
+      "ordered_formals": [
+        "vinp",
+        "vinn",
+        "vout",
+        "vdd",
+        "vss",
+        "ibias"
+      ],
+      "reference_original_model": "PDEV",
+      "reference_original_attribute_tokens": [
+        "W=3u",
+        "L=1u"
+      ],
+      "scope": "exposed engineering source; no held-out/general-framework claim"
+    }
+  },
+  "mutations": [
+    {
+      "id": "whole_scene_reflection",
+      "artifact": "accepted drawio copy",
+      "transform": "Horizontal-reflect entire actual scene, wires/ports/labels included, with existing mirror_schematic and explicit R3 writer. No rerouting.",
+      "required_detection": {
+        "reference_layout": "failed"
+      },
+      "other_axes": "P/N may pass; record observed values without demanding every axis fail."
+    },
+    {
+      "id": "gate_disconnect",
+      "artifact": "accepted drawio copy",
+      "source_target": "first source-proved output gate: m5.g / M403.g",
+      "transform": "Delete all actual wire elements whose decoded segments touch the fixed gate point, plus electrical labels at that point. Select by source role and actual geometry, never by success. If no conductor exists, record not_executed/fail; no substitute.",
+      "required_detection": {
+        "native_source_fidelity": "failed"
+      },
+      "other_axes": "Layout may pass; P recorded."
+    },
+    {
+      "id": "bulk_disconnect",
+      "artifact": "accepted drawio copy",
+      "source_target": "reference B: m4.b / M406.b",
+      "transform": "For physical B, remove conductors/anchors at B. For supported3T/LT3, replace with same-polarity canonical4T only if D/G/S world positions are identical, then detach B. Record conversion and removed IDs; no mutation means not_executed/fail.",
+      "required_detection": {
+        "native_source_fidelity": "failed"
+      },
+      "other_axes": "No claim that every layout predicate fails."
+    },
+    {
+      "id": "changed_model",
+      "artifact": "accepted drawio copy",
+      "source_target": "reference model m4/M406",
+      "transform": "Change actual saved n2s_model to A114_WRONG_MODEL; retain source golden and every terminal. Original expected model is independently frozen per case.",
+      "required_detection": {
+        "native_source_fidelity": "failed"
+      },
+      "other_axes": "Metadata source-fidelity mutation; do not claim visible-text equivalence."
+    },
+    {
+      "id": "changed_width",
+      "artifact": "accepted drawio copy",
+      "source_target": "explicit reference w field",
+      "transform": "Change actual saved n2s_p_w to123.456u and n2s_v_w to0.000123456, remove corresponding expression provenance only in mutant. Require original differs. Expected original raw width is independently frozen per case.",
+      "required_detection": {
+        "native_source_fidelity": "failed"
+      },
+      "other_axes": "Metadata source-fidelity mutation; visible text is separately observed, not assumed equivalent."
+    },
+    {
+      "id": "missing_formal",
+      "artifact": "copy of that accepted candidate positive native bundle",
+      "source_target": "vout ordered native formal",
+      "transform": "Replace the unique actual vout devices/iopin.sym with devices/lab_pin.sym in copied .sch; wire geometry remains. Verify actual native bundle against unchanged source and positive boundary drawing.",
+      "required_detection": {
+        "native_ordered_formals": "failed"
+      },
+      "other_axes": "Original accepted .drawio unchanged; saved P/layout may remain passed."
+    }
+  ],
+  "runner_files": [
+    {
+      "path": "/workspace/n2s-cloud/continuation/A114-pilot-registration-01/run_pilot_once.py",
+      "sha256": "326aa2e25108a6eca732757323b65804a202c1674a43aadcb2ba4f95856a5ca0"
+    },
+    {
+      "path": "/workspace/n2s-cloud/continuation/A114-pilot-registration-01/native_matrix_once.py",
+      "sha256": "6239d1e167952c1ab723e07bd01a1465ee42feaf2af9bccd916cd9eb5adc1acc"
+    },
+    {
+      "path": "/workspace/n2s-cloud/continuation/A114-pilot-registration-01/mutations.py",
+      "sha256": "db64ddc497d74a0247ff51de1c625c0774e52eef75ff77557cd067c81deda3b7"
+    }
+  ],
+  "permission": "Implementation acceptance and source-only preflight are not execution GO. Guard requires GO_A114_REGISTERED_ONE_SHOT binding this JSON and source freeze with allow_native_matrix true.",
+  "historical_preservation": [
+    "layout-executor-A106-pilot-01",
+    "layout-executor-A109-pilot-01",
+    "layout-executor-A112-pilot-02",
+    "score-A111-actual-01"
+  ],
+  "old_budget_reset": false,
+  "generation_invocations_per_case": 1,
+  "extra_seeds_or_retry": false,
+  "original_ota_model_limitation": "nch_lvt/pch_lvt unresolved original foundry models and upstream placeholder sizing; no Q claim",
+  "dual_model_limitation": "Preserve existing illustrative NDEV/PDEV cards; no bench registered, no Q run",
+  "automatic_matrix_gate": "An intended axis must fail and actual native status must be passed (tool ran). Tool unavailability/parse failure is not credited as a successful mutation detection; it remains a failed/inconclusive control requiring review, without retry.",
+  "inventory_guard": "All candidates.json entries must have true accepted verified/reference proof; count and contiguous indices must equal row.n_unique and stay within target. Invalid/missing entries fail the matrix.",
+  "script_preflight": "syntax compilation only; no pilot or native execution",
+  "intended_axis_policy": "Actual native.status=passed; pin_fidelity aggregate must be failed for pin/attribute mutations; gate/bulk require pins_status=failed plus OrderedPinMismatch for the registered target instance and pins.g/pins.b; model/width require attributes_status=failed plus AttributeMismatch for target model/params.w. Reflection requires layout failed; missing_formal requires ports failed. Unrelated failure never credits detection."
+}

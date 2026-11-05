@@ -1,0 +1,61 @@
+{
+  "status": "PARTIAL_REFERENCE_SUCCESS_BOTH_WHOLE_CASES_FAILED",
+  "at": "2026-11-05T01:24:25.355814+00:00",
+  "cases": {
+    "ota": {
+      "whole_case": "failed",
+      "reference_geometry": "passed",
+      "existing_positive_native": "passed",
+      "existing_mutation_targets": "passed",
+      "review_json_sha256": "ce5f3002b2d975249a015e35551a8c25e5a927291fb89899a1ecc52003d23fe4",
+      "artifact_count_hashed": 333,
+      "pipeline_error": {
+        "error": "ValueError: Selected-artifact provenance disagrees with the selected candidate or direction",
+        "status": "failed"
+      },
+      "native_requests": 29,
+      "reviewer_native_calls": 0
+    },
+    "dual": {
+      "whole_case": "failed",
+      "reference_geometry": "passed",
+      "existing_positive_native": "passed",
+      "existing_mutation_targets": "passed",
+      "review_json_sha256": "ae2f2998e026942c01ae9176f9b6ece9bbe54847c4255c63d81985a9997ffd98",
+      "artifact_count_hashed": 102,
+      "pipeline_error": {
+        "error": "ValueError: Selected-artifact provenance disagrees with the selected candidate or direction",
+        "status": "failed"
+      },
+      "native_requests": 8,
+      "reviewer_native_calls": 0
+    }
+  },
+  "native_budget_consumed_by_registered_execution": 37,
+  "reviewer_native_calls": 0,
+  "reviewer_generation_calls": 0,
+  "reviewer_router_calls": 0,
+  "reviewer_rescores": 0,
+  "source_edits": 0,
+  "assurance": "same-family provisional",
+  "files": {
+    "dual_existing_svg_4x.png": "42a763e9401c7119de8c0325250b293b0e3816e675b39cdee2318e219790c38b",
+    "ota_drawing_4x.png": "adcc80991dd91b9723bdf4dbbd2cb4953a43cdadca749733298a1f7fb1c1a8ee",
+    "MUTATION_EFFECTS.json": "2636d4c20ca4cc89bc3ee78f6697e4869ef819895de042401fae7a94ba6db6f7",
+    "ota_existing_svg_1x.png": "9e5caa269de4ba84f562e8b9c12fdaad0672ac75e074875dbbb93e44ab9908c4",
+    "dual_drawing_4x.png": "abaaec9a6aa3aae9a6075f6b1333273358d0115c0d8c6880a5fe273a4b557268",
+    "dual_existing_svg_1x.png": "f69334333f2432f3c5842c0d78c34481cd3c688b80fa0ded9e83080923c9b87b",
+    "DUAL_REVIEW.json": "ae2f2998e026942c01ae9176f9b6ece9bbe54847c4255c63d81985a9997ffd98",
+    "review_actual_v1_raw_internal_names.py": "7fb9687fdcbac98a1d2a56b9ef89d3f163e1719f7d0b81eb29472202978e2d67",
+    "mutation_effects.py": "691aee0f83bcf9d63e05bfab4920fa3e1c93500dc9a00d9f6f30eb1d5907a302",
+    "OTA_REVIEW.json": "ce5f3002b2d975249a015e35551a8c25e5a927291fb89899a1ecc52003d23fe4",
+    "ota_existing_svg_4x.png": "816aedf3ea5ce0ae47657c932f4462d02436e3170c4ce9af9ffdda412b027900",
+    "MUTATION_EFFECTS.stdout.log": "ca44db9f22d75acfa26802448b9549384a6a13965f4f88b4c6fe89e8493580f1",
+    "OTA.stdout.log": "fbf9dfede371c5650ee957784591a69a557991ba1533e76d0b2107326de3d2e8",
+    "review_actual.py": "8754060db315af235d3d4762a36c053a03cf60affba36eeb212f33695eb0ee7e",
+    "OTA_v1_raw_name_assertion.stdout.log": "6ef7ebcc49e8d0cc9a2423d0f0ccce4098b9279acba33395fa903fa35e083223",
+    "DUAL.stdout.log": "18934e358dcf7c70ea7334ed62f61c0eea67f947db099c0ffac4fa04f23dfde1",
+    "OTA_REVIEW.md": "fa4a07ad46ee8e13d9d82a044d77adcccfc1d2ad5a10aa11388792ac8645434e",
+    "DUAL_REVIEW.md": "30734de7d737fabcdf5e51e6819a3c9a317cc9e99fcea71c472c831410db1e7d"
+  }
+}

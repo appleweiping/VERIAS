@@ -1,0 +1,520 @@
+{
+  "raw": {
+    "raw_bytes": {
+      "bytes_hex": "2e737562636b74206e3273735f6e3431366437302050204e0a526e3273695f733431366437305f6e363120737570706c79204e20326b0a2e656e6473206e3273735f6e3431366437300a2e656e640d0a2e737562636b74206e3273735f6e343136643730205820590a526e3273695f733431366437305f6e36312058205920396b0a2e676c6f62616c20737570706c790a2e656e6473206e3273735f6e3431366437300a2a2a2e737562636b742048696464656e204120420a2a2a2e656e64732048696464656e0a"
+    },
+    "raw_text": ".subckt n2ss_n416d70 P N\nRn2si_s416d70_n61 supply N 2k\n.ends n2ss_n416d70\n.end\r\n.subckt n2ss_n416d70 X Y\nRn2si_s416d70_n61 X Y 9k\n.global supply\n.ends n2ss_n416d70\n**.subckt Hidden A B\n**.ends Hidden\n",
+    "statements": [
+      {
+        "index": 0,
+        "raw": ".subckt n2ss_n416d70 P N\n",
+        "physical_lines": [
+          1
+        ],
+        "tokens": [
+          {
+            "raw": ".subckt",
+            "span": {
+              "start_line": 1,
+              "start_column": 0,
+              "end_line": 1,
+              "end_column": 7
+            }
+          },
+          {
+            "raw": "n2ss_n416d70",
+            "span": {
+              "start_line": 1,
+              "start_column": 8,
+              "end_line": 1,
+              "end_column": 20
+            }
+          },
+          {
+            "raw": "P",
+            "span": {
+              "start_line": 1,
+              "start_column": 21,
+              "end_line": 1,
+              "end_column": 22
+            }
+          },
+          {
+            "raw": "N",
+            "span": {
+              "start_line": 1,
+              "start_column": 23,
+              "end_line": 1,
+              "end_column": 24
+            }
+          }
+        ],
+        "scope": {
+          "declaration_statement_index": 0,
+          "emitted_name_raw": "n2ss_n416d70"
+        },
+        "kind": "subcircuit_start"
+      },
+      {
+        "index": 1,
+        "raw": "Rn2si_s416d70_n61 supply N 2k\n",
+        "physical_lines": [
+          2
+        ],
+        "tokens": [
+          {
+            "raw": "Rn2si_s416d70_n61",
+            "span": {
+              "start_line": 2,
+              "start_column": 0,
+              "end_line": 2,
+              "end_column": 17
+            }
+          },
+          {
+            "raw": "supply",
+            "span": {
+              "start_line": 2,
+              "start_column": 18,
+              "end_line": 2,
+              "end_column": 24
+            }
+          },
+          {
+            "raw": "N",
+            "span": {
+              "start_line": 2,
+              "start_column": 25,
+              "end_line": 2,
+              "end_column": 26
+            }
+          },
+          {
+            "raw": "2k",
+            "span": {
+              "start_line": 2,
+              "start_column": 27,
+              "end_line": 2,
+              "end_column": 29
+            }
+          }
+        ],
+        "scope": {
+          "declaration_statement_index": 0,
+          "emitted_name_raw": "n2ss_n416d70"
+        },
+        "kind": "device"
+      },
+      {
+        "index": 2,
+        "raw": ".ends n2ss_n416d70\n",
+        "physical_lines": [
+          3
+        ],
+        "tokens": [
+          {
+            "raw": ".ends",
+            "span": {
+              "start_line": 3,
+              "start_column": 0,
+              "end_line": 3,
+              "end_column": 5
+            }
+          },
+          {
+            "raw": "n2ss_n416d70",
+            "span": {
+              "start_line": 3,
+              "start_column": 6,
+              "end_line": 3,
+              "end_column": 18
+            }
+          }
+        ],
+        "scope": {
+          "declaration_statement_index": 0,
+          "emitted_name_raw": "n2ss_n416d70"
+        },
+        "kind": "subcircuit_end"
+      },
+      {
+        "index": 3,
+        "raw": ".end\r\n",
+        "physical_lines": [
+          4
+        ],
+        "tokens": [
+          {
+            "raw": ".end",
+            "span": {
+              "start_line": 4,
+              "start_column": 0,
+              "end_line": 4,
+              "end_column": 4
+            }
+          }
+        ],
+        "scope": null,
+        "kind": "directive"
+      },
+      {
+        "index": 4,
+        "raw": ".subckt n2ss_n416d70 X Y\n",
+        "physical_lines": [
+          5
+        ],
+        "tokens": [
+          {
+            "raw": ".subckt",
+            "span": {
+              "start_line": 5,
+              "start_column": 0,
+              "end_line": 5,
+              "end_column": 7
+            }
+          },
+          {
+            "raw": "n2ss_n416d70",
+            "span": {
+              "start_line": 5,
+              "start_column": 8,
+              "end_line": 5,
+              "end_column": 20
+            }
+          },
+          {
+            "raw": "X",
+            "span": {
+              "start_line": 5,
+              "start_column": 21,
+              "end_line": 5,
+              "end_column": 22
+            }
+          },
+          {
+            "raw": "Y",
+            "span": {
+              "start_line": 5,
+              "start_column": 23,
+              "end_line": 5,
+              "end_column": 24
+            }
+          }
+        ],
+        "scope": null,
+        "kind": "inactive_after_end"
+      },
+      {
+        "index": 5,
+        "raw": "Rn2si_s416d70_n61 X Y 9k\n",
+        "physical_lines": [
+          6
+        ],
+        "tokens": [
+          {
+            "raw": "Rn2si_s416d70_n61",
+            "span": {
+              "start_line": 6,
+              "start_column": 0,
+              "end_line": 6,
+              "end_column": 17
+            }
+          },
+          {
+            "raw": "X",
+            "span": {
+              "start_line": 6,
+              "start_column": 18,
+              "end_line": 6,
+              "end_column": 19
+            }
+          },
+          {
+            "raw": "Y",
+            "span": {
+              "start_line": 6,
+              "start_column": 20,
+              "end_line": 6,
+              "end_column": 21
+            }
+          },
+          {
+            "raw": "9k",
+            "span": {
+              "start_line": 6,
+              "start_column": 22,
+              "end_line": 6,
+              "end_column": 24
+            }
+          }
+        ],
+        "scope": null,
+        "kind": "inactive_after_end"
+      },
+      {
+        "index": 6,
+        "raw": ".global supply\n",
+        "physical_lines": [
+          7
+        ],
+        "tokens": [
+          {
+            "raw": ".global",
+            "span": {
+              "start_line": 7,
+              "start_column": 0,
+              "end_line": 7,
+              "end_column": 7
+            }
+          },
+          {
+            "raw": "supply",
+            "span": {
+              "start_line": 7,
+              "start_column": 8,
+              "end_line": 7,
+              "end_column": 14
+            }
+          }
+        ],
+        "scope": null,
+        "kind": "inactive_after_end"
+      },
+      {
+        "index": 7,
+        "raw": ".ends n2ss_n416d70\n",
+        "physical_lines": [
+          8
+        ],
+        "tokens": [
+          {
+            "raw": ".ends",
+            "span": {
+              "start_line": 8,
+              "start_column": 0,
+              "end_line": 8,
+              "end_column": 5
+            }
+          },
+          {
+            "raw": "n2ss_n416d70",
+            "span": {
+              "start_line": 8,
+              "start_column": 6,
+              "end_line": 8,
+              "end_column": 18
+            }
+          }
+        ],
+        "scope": null,
+        "kind": "inactive_after_end"
+      },
+      {
+        "index": 8,
+        "raw": "**.subckt Hidden A B\n",
+        "physical_lines": [
+          9
+        ],
+        "tokens": [],
+        "scope": null,
+        "kind": "comment"
+      },
+      {
+        "index": 9,
+        "raw": "**.ends Hidden\n",
+        "physical_lines": [
+          10
+        ],
+        "tokens": [],
+        "scope": null,
+        "kind": "comment"
+      }
+    ],
+    "declarations": [
+      {
+        "name_raw": "n2ss_n416d70",
+        "formals_raw": [
+          "P",
+          "N"
+        ],
+        "parameters_raw": [],
+        "kind": "ordinary",
+        "statement_index": 0
+      }
+    ],
+    "globals": {
+      "declarations": []
+    },
+    "issues": [
+      {
+        "code": "native_statement_after_end",
+        "detail": ".subckt",
+        "statement_index": 4,
+        "span": null
+      },
+      {
+        "code": "native_statement_after_end",
+        "detail": "rn2si_s416d70_n61",
+        "statement_index": 5,
+        "span": null
+      },
+      {
+        "code": "native_statement_after_end",
+        "detail": ".global",
+        "statement_index": 6,
+        "span": null
+      },
+      {
+        "code": "native_statement_after_end",
+        "detail": ".ends",
+        "statement_index": 7,
+        "span": null
+      }
+    ],
+    "syntax": {
+      "dialect": "xschem_spice",
+      "case_policy": "ascii_insensitive",
+      "title_line_policy": "none",
+      "continuation_policy": "plus",
+      "comment_policy": "star_semicolon",
+      "wrapper_comment_policy": "xschem",
+      "ground_alias_policy": "disabled"
+    }
+  },
+  "cards": [
+    {
+      "scope": {
+        "kind": "subcircuit",
+        "identity": "Amp"
+      },
+      "identity": {
+        "raw_token": "Rn2si_s416d70_n61",
+        "native_namespace": "instance",
+        "native_scope": {
+          "kind": "subcircuit",
+          "identity": "Amp"
+        },
+        "native_key": "rn2si_s416d70_n61",
+        "identity": {
+          "kind": "instance",
+          "scope": {
+            "kind": "subcircuit",
+            "identity": "Amp"
+          },
+          "identity": "a"
+        },
+        "status": "mapped",
+        "issues": []
+      },
+      "identity_raw": "Rn2si_s416d70_n61",
+      "invocation_raw": "R",
+      "pins": [
+        {
+          "role": "p",
+          "observation": {
+            "raw_token": "supply",
+            "native_namespace": "node_local",
+            "native_scope": {
+              "kind": "subcircuit",
+              "identity": "Amp"
+            },
+            "native_key": "supply",
+            "identity": null,
+            "status": "unmapped",
+            "issues": []
+          }
+        },
+        {
+          "role": "n",
+          "observation": {
+            "raw_token": "N",
+            "native_namespace": "node_local",
+            "native_scope": {
+              "kind": "subcircuit",
+              "identity": "Amp"
+            },
+            "native_key": "n",
+            "identity": null,
+            "status": "unmapped",
+            "issues": []
+          }
+        }
+      ],
+      "model_raw": null,
+      "value_raw": "2k",
+      "parameters": [],
+      "statement_index": 1
+    }
+  ],
+  "interfaces": [
+    {
+      "raw": {
+        "name_raw": "n2ss_n416d70",
+        "formals_raw": [
+          "P",
+          "N"
+        ],
+        "parameters_raw": [],
+        "kind": "ordinary",
+        "statement_index": 0
+      },
+      "scope": {
+        "kind": "subcircuit",
+        "identity": "Amp"
+      },
+      "formals": [
+        {
+          "raw_token": "P",
+          "native_namespace": "node_local",
+          "native_scope": {
+            "kind": "subcircuit",
+            "identity": "Amp"
+          },
+          "native_key": "p",
+          "identity": null,
+          "status": "unmapped",
+          "issues": []
+        },
+        {
+          "raw_token": "N",
+          "native_namespace": "node_local",
+          "native_scope": {
+            "kind": "subcircuit",
+            "identity": "Amp"
+          },
+          "native_key": "n",
+          "identity": null,
+          "status": "unmapped",
+          "issues": []
+        }
+      ]
+    }
+  ],
+  "globals": [],
+  "issues": [
+    {
+      "code": "native_statement_after_end",
+      "detail": ".subckt",
+      "statement_index": 4,
+      "span": null
+    },
+    {
+      "code": "native_statement_after_end",
+      "detail": "rn2si_s416d70_n61",
+      "statement_index": 5,
+      "span": null
+    },
+    {
+      "code": "native_statement_after_end",
+      "detail": ".global",
+      "statement_index": 6,
+      "span": null
+    },
+    {
+      "code": "native_statement_after_end",
+      "detail": ".ends",
+      "statement_index": 7,
+      "span": null
+    }
+  ]
+}

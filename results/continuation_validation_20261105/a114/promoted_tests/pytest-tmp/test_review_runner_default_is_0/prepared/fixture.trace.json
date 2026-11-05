@@ -1,0 +1,154 @@
+{
+  "trace": [
+    {
+      "source": "/workspace/n2s-cloud/continuation/A114-promoted-regression-01/pytest-tmp/test_review_runner_default_is_0/source/fixture.sp",
+      "source_lines": [
+        1
+      ],
+      "raw": ".subckt CELL vin vout",
+      "code": ".subckt CELL vin vout",
+      "tokens": [
+        ".subckt",
+        "CELL",
+        "vin",
+        "vout"
+      ],
+      "scope": "CELL",
+      "keyword": ".subckt",
+      "block": null,
+      "disposition": "included",
+      "normalized": ".subckt CELL vin vout",
+      "transformations": [],
+      "normalized_line": 1,
+      "original_fields": null
+    },
+    {
+      "source": "/workspace/n2s-cloud/continuation/A114-promoted-regression-01/pytest-tmp/test_review_runner_default_is_0/source/fixture.sp",
+      "source_lines": [
+        2
+      ],
+      "raw": "R1 vin vout 1k",
+      "code": "R1 vin vout 1k",
+      "tokens": [
+        "R1",
+        "vin",
+        "vout",
+        "1k"
+      ],
+      "scope": "CELL",
+      "keyword": "r1",
+      "block": null,
+      "disposition": "included",
+      "normalized": "R1 vin vout 1k",
+      "transformations": [],
+      "normalized_line": 2,
+      "original_fields": {
+        "name": "R1",
+        "nodes": [
+          "vin",
+          "vout"
+        ],
+        "master": "1k",
+        "parameters": [],
+        "parenthesized": false,
+        "scope": "CELL",
+        "source_lines": [
+          2
+        ]
+      }
+    },
+    {
+      "source": "/workspace/n2s-cloud/continuation/A114-promoted-regression-01/pytest-tmp/test_review_runner_default_is_0/source/fixture.sp",
+      "source_lines": [
+        3
+      ],
+      "raw": "R2 vout 0 2k",
+      "code": "R2 vout 0 2k",
+      "tokens": [
+        "R2",
+        "vout",
+        "0",
+        "2k"
+      ],
+      "scope": "CELL",
+      "keyword": "r2",
+      "block": null,
+      "disposition": "included",
+      "normalized": "R2 vout 0 2k",
+      "transformations": [],
+      "normalized_line": 3,
+      "original_fields": {
+        "name": "R2",
+        "nodes": [
+          "vout",
+          "0"
+        ],
+        "master": "2k",
+        "parameters": [],
+        "parenthesized": false,
+        "scope": "CELL",
+        "source_lines": [
+          3
+        ]
+      }
+    },
+    {
+      "source": "/workspace/n2s-cloud/continuation/A114-promoted-regression-01/pytest-tmp/test_review_runner_default_is_0/source/fixture.sp",
+      "source_lines": [
+        4
+      ],
+      "raw": ".ends CELL",
+      "code": ".ends CELL",
+      "tokens": [
+        ".ends",
+        "CELL"
+      ],
+      "scope": "CELL",
+      "keyword": ".ends",
+      "block": null,
+      "disposition": "included",
+      "normalized": ".ends CELL",
+      "transformations": [],
+      "normalized_line": 4,
+      "original_fields": null
+    }
+  ],
+  "context_trace": [],
+  "original_fields": [
+    {
+      "name": "R1",
+      "nodes": [
+        "vin",
+        "vout"
+      ],
+      "master": "1k",
+      "parameters": [],
+      "parenthesized": false,
+      "scope": "CELL",
+      "source_lines": [
+        2
+      ]
+    },
+    {
+      "name": "R2",
+      "nodes": [
+        "vout",
+        "0"
+      ],
+      "master": "2k",
+      "parameters": [],
+      "parenthesized": false,
+      "scope": "CELL",
+      "source_lines": [
+        3
+      ]
+    }
+  ],
+  "case_collisions": [],
+  "semantic_blockers": [],
+  "source_dialect": "spice_or_hspice",
+  "requires_registry": false,
+  "selected_definitions": [
+    "CELL"
+  ]
+}

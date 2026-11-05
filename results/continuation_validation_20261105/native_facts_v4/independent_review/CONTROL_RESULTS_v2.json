@@ -1,0 +1,303 @@
+{
+  "module_path": "/workspace/n2s-cloud/continuation/native-facts-A115-staging-01/src/n2s/native_facts.py",
+  "module_sha256": "54d0112dfd1fb98b37db87d55d3ffca186dfc010bd3762af45e7d23b6d57ab14",
+  "checks": 28,
+  "passed": 28,
+  "failed": 0,
+  "results": [
+    {
+      "name": "exact invalid UTF8 preservation",
+      "expected": [
+        true,
+        null,
+        [
+          "native_invalid_utf8"
+        ]
+      ],
+      "actual": [
+        true,
+        null,
+        [
+          "native_invalid_utf8"
+        ]
+      ],
+      "pass": true
+    },
+    {
+      "name": "exact CRLF raw ledger",
+      "expected": true,
+      "actual": true,
+      "pass": true
+    },
+    {
+      "name": "semicolon continuation parameter and span",
+      "expected": [
+        [
+          "m",
+          "2",
+          2,
+          2,
+          2,
+          5
+        ]
+      ],
+      "actual": [
+        [
+          "m",
+          "2",
+          2,
+          2,
+          2,
+          5
+        ]
+      ],
+      "pass": true
+    },
+    {
+      "name": "balanced quoted braced semicolon preservation",
+      "expected": [
+        "{a;b}",
+        "'c;d'"
+      ],
+      "actual": [
+        "{a;b}",
+        "'c;d'"
+      ],
+      "pass": true
+    },
+    {
+      "name": "unterminated expression explicit unsupported",
+      "expected": true,
+      "actual": true,
+      "pass": true
+    },
+    {
+      "name": "unclaimed nonkeyed tail explicit unsupported",
+      "expected": true,
+      "actual": true,
+      "pass": true
+    },
+    {
+      "name": "model valued resistor not guessed",
+      "expected": [
+        "poly",
+        null
+      ],
+      "actual": [
+        "poly",
+        null
+      ],
+      "pass": true
+    },
+    {
+      "name": "optional area absent preserves first keyed field",
+      "expected": [
+        [
+          "m",
+          "m",
+          "2",
+          "keyed"
+        ]
+      ],
+      "actual": [
+        [
+          "m",
+          "m",
+          "2",
+          "keyed"
+        ]
+      ],
+      "pass": true
+    },
+    {
+      "name": "positional area retains raw absence and duplicate",
+      "expected": [
+        [
+          null,
+          "area",
+          "2",
+          "positional"
+        ],
+        [
+          "AREA",
+          "area",
+          "3",
+          "keyed"
+        ]
+      ],
+      "actual": [
+        [
+          null,
+          "area",
+          "2",
+          "positional"
+        ],
+        [
+          "AREA",
+          "area",
+          "3",
+          "keyed"
+        ]
+      ],
+      "pass": true
+    },
+    {
+      "name": "positional/keyed area duplicate named issue",
+      "expected": true,
+      "actual": true,
+      "pass": true
+    },
+    {
+      "name": "missing descriptor never fabricates card",
+      "expected": [
+        0,
+        true
+      ],
+      "actual": [
+        0,
+        true
+      ],
+      "pass": true
+    },
+    {
+      "name": "descriptor rejects expected incidence field",
+      "expected": true,
+      "actual": true,
+      "pass": true
+    },
+    {
+      "name": "unknown encoded payload never acquires identity",
+      "expected": null,
+      "actual": null,
+      "pass": true
+    },
+    {
+      "name": "actual global survives missing lexical provenance",
+      "expected": [
+        "node_global",
+        null
+      ],
+      "actual": [
+        "node_global",
+        null
+      ],
+      "pass": true
+    },
+    {
+      "name": "comment/control global text never declares",
+      "expected": [],
+      "actual": [],
+      "pass": true
+    },
+    {
+      "name": "stale global map cannot supply observed union",
+      "expected": [
+        "node_local",
+        null
+      ],
+      "actual": [
+        "node_local",
+        null
+      ],
+      "pass": true
+    },
+    {
+      "name": "zero unconditional intrinsic ground across scopes",
+      "expected": [
+        "0",
+        "0",
+        "intrinsic_ground",
+        "intrinsic_ground"
+      ],
+      "actual": [
+        "0",
+        "0",
+        "intrinsic_ground",
+        "intrinsic_ground"
+      ],
+      "pass": true
+    },
+    {
+      "name": "zero origin remains separately unexplained",
+      "expected": [
+        "unexplained_native_ground"
+      ],
+      "actual": [
+        "unexplained_native_ground"
+      ],
+      "pass": true
+    },
+    {
+      "name": "unknown real scope cannot fall back to deck descriptor",
+      "expected": [
+        0,
+        true
+      ],
+      "actual": [
+        0,
+        true
+      ],
+      "pass": true
+    },
+    {
+      "name": "transport comments do not create active scope",
+      "expected": [
+        null,
+        "xschem_transport"
+      ],
+      "actual": [
+        null,
+        "xschem_transport"
+      ],
+      "pass": true
+    },
+    {
+      "name": "actual case folded duplicate instance rejected",
+      "expected": true,
+      "actual": true,
+      "pass": true
+    },
+    {
+      "name": "map duplicate original retained for rejection",
+      "expected": true,
+      "actual": true,
+      "pass": true
+    },
+    {
+      "name": "quoted whitespace node must be unsupported",
+      "expected": false,
+      "actual": false,
+      "pass": true
+    },
+    {
+      "name": "expression node must be unsupported",
+      "expected": false,
+      "actual": false,
+      "pass": true
+    },
+    {
+      "name": "map rejects unknown nested identity field",
+      "expected": true,
+      "actual": true,
+      "pass": true
+    },
+    {
+      "name": "map rejects unknown ground record field",
+      "expected": true,
+      "actual": true,
+      "pass": true
+    },
+    {
+      "name": "provenance cannot retain mutable dataclass",
+      "expected": true,
+      "actual": true,
+      "pass": true
+    },
+    {
+      "name": "ground evidence requires typed provenance",
+      "expected": true,
+      "actual": true,
+      "pass": true
+    }
+  ]
+}

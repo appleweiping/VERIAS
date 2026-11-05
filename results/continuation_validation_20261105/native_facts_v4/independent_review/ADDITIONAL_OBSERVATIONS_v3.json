@@ -1,0 +1,551 @@
+{
+  "post_end_card": {
+    "text": ".end\nRn2si_d_n61 a b 1k\n",
+    "facts": {
+      "raw": {
+        "raw_bytes": {
+          "bytes_hex": "2e656e640a526e3273695f645f6e36312061206220316b0a"
+        },
+        "raw_text": ".end\nRn2si_d_n61 a b 1k\n",
+        "statements": [
+          {
+            "index": 0,
+            "raw": ".end\n",
+            "physical_lines": [
+              1
+            ],
+            "tokens": [
+              {
+                "raw": ".end",
+                "span": {
+                  "start_line": 1,
+                  "start_column": 0,
+                  "end_line": 1,
+                  "end_column": 4
+                }
+              }
+            ],
+            "scope": null,
+            "kind": "directive"
+          },
+          {
+            "index": 1,
+            "raw": "Rn2si_d_n61 a b 1k\n",
+            "physical_lines": [
+              2
+            ],
+            "tokens": [
+              {
+                "raw": "Rn2si_d_n61",
+                "span": {
+                  "start_line": 2,
+                  "start_column": 0,
+                  "end_line": 2,
+                  "end_column": 11
+                }
+              },
+              {
+                "raw": "a",
+                "span": {
+                  "start_line": 2,
+                  "start_column": 12,
+                  "end_line": 2,
+                  "end_column": 13
+                }
+              },
+              {
+                "raw": "b",
+                "span": {
+                  "start_line": 2,
+                  "start_column": 14,
+                  "end_line": 2,
+                  "end_column": 15
+                }
+              },
+              {
+                "raw": "1k",
+                "span": {
+                  "start_line": 2,
+                  "start_column": 16,
+                  "end_line": 2,
+                  "end_column": 18
+                }
+              }
+            ],
+            "scope": null,
+            "kind": "inactive_after_end"
+          }
+        ],
+        "declarations": [],
+        "globals": {
+          "declarations": []
+        },
+        "issues": [
+          {
+            "code": "native_statement_after_end",
+            "detail": "rn2si_d_n61",
+            "statement_index": 1,
+            "span": null
+          }
+        ],
+        "syntax": {
+          "dialect": "xschem_spice",
+          "case_policy": "ascii_insensitive",
+          "title_line_policy": "none",
+          "continuation_policy": "plus",
+          "comment_policy": "star_semicolon",
+          "wrapper_comment_policy": "xschem",
+          "ground_alias_policy": "disabled"
+        }
+      },
+      "cards": [],
+      "interfaces": [],
+      "globals": [],
+      "issues": [
+        {
+          "code": "native_statement_after_end",
+          "detail": "rn2si_d_n61",
+          "statement_index": 1,
+          "span": null
+        },
+        {
+          "code": "format_without_native_card",
+          "detail": "Rn2si_d_n61",
+          "statement_index": null,
+          "span": null
+        }
+      ]
+    },
+    "supported": false
+  },
+  "post_end_global": {
+    "text": "Rn2si_d_n61 a n2sl_g_n564444 1k\n.end\n.global n2sl_g_n564444\n",
+    "facts": {
+      "raw": {
+        "raw_bytes": {
+          "bytes_hex": "526e3273695f645f6e36312061206e32736c5f675f6e35363434343420316b0a2e656e640a2e676c6f62616c206e32736c5f675f6e3536343434340a"
+        },
+        "raw_text": "Rn2si_d_n61 a n2sl_g_n564444 1k\n.end\n.global n2sl_g_n564444\n",
+        "statements": [
+          {
+            "index": 0,
+            "raw": "Rn2si_d_n61 a n2sl_g_n564444 1k\n",
+            "physical_lines": [
+              1
+            ],
+            "tokens": [
+              {
+                "raw": "Rn2si_d_n61",
+                "span": {
+                  "start_line": 1,
+                  "start_column": 0,
+                  "end_line": 1,
+                  "end_column": 11
+                }
+              },
+              {
+                "raw": "a",
+                "span": {
+                  "start_line": 1,
+                  "start_column": 12,
+                  "end_line": 1,
+                  "end_column": 13
+                }
+              },
+              {
+                "raw": "n2sl_g_n564444",
+                "span": {
+                  "start_line": 1,
+                  "start_column": 14,
+                  "end_line": 1,
+                  "end_column": 28
+                }
+              },
+              {
+                "raw": "1k",
+                "span": {
+                  "start_line": 1,
+                  "start_column": 29,
+                  "end_line": 1,
+                  "end_column": 31
+                }
+              }
+            ],
+            "scope": null,
+            "kind": "device"
+          },
+          {
+            "index": 1,
+            "raw": ".end\n",
+            "physical_lines": [
+              2
+            ],
+            "tokens": [
+              {
+                "raw": ".end",
+                "span": {
+                  "start_line": 2,
+                  "start_column": 0,
+                  "end_line": 2,
+                  "end_column": 4
+                }
+              }
+            ],
+            "scope": null,
+            "kind": "directive"
+          },
+          {
+            "index": 2,
+            "raw": ".global n2sl_g_n564444\n",
+            "physical_lines": [
+              3
+            ],
+            "tokens": [
+              {
+                "raw": ".global",
+                "span": {
+                  "start_line": 3,
+                  "start_column": 0,
+                  "end_line": 3,
+                  "end_column": 7
+                }
+              },
+              {
+                "raw": "n2sl_g_n564444",
+                "span": {
+                  "start_line": 3,
+                  "start_column": 8,
+                  "end_line": 3,
+                  "end_column": 22
+                }
+              }
+            ],
+            "scope": null,
+            "kind": "inactive_after_end"
+          }
+        ],
+        "declarations": [],
+        "globals": {
+          "declarations": []
+        },
+        "issues": [
+          {
+            "code": "native_statement_after_end",
+            "detail": ".global",
+            "statement_index": 2,
+            "span": null
+          }
+        ],
+        "syntax": {
+          "dialect": "xschem_spice",
+          "case_policy": "ascii_insensitive",
+          "title_line_policy": "none",
+          "continuation_policy": "plus",
+          "comment_policy": "star_semicolon",
+          "wrapper_comment_policy": "xschem",
+          "ground_alias_policy": "disabled"
+        }
+      },
+      "cards": [
+        {
+          "scope": {
+            "kind": "deck",
+            "identity": ""
+          },
+          "identity": {
+            "raw_token": "Rn2si_d_n61",
+            "native_namespace": "instance",
+            "native_scope": {
+              "kind": "deck",
+              "identity": ""
+            },
+            "native_key": "rn2si_d_n61",
+            "identity": {
+              "kind": "instance",
+              "scope": {
+                "kind": "deck",
+                "identity": ""
+              },
+              "identity": "a"
+            },
+            "status": "mapped",
+            "issues": []
+          },
+          "identity_raw": "Rn2si_d_n61",
+          "invocation_raw": "R",
+          "pins": [
+            {
+              "role": "p",
+              "observation": {
+                "raw_token": "a",
+                "native_namespace": "node_local",
+                "native_scope": {
+                  "kind": "deck",
+                  "identity": ""
+                },
+                "native_key": "a",
+                "identity": null,
+                "status": "unmapped",
+                "issues": []
+              }
+            },
+            {
+              "role": "n",
+              "observation": {
+                "raw_token": "n2sl_g_n564444",
+                "native_namespace": "node_local",
+                "native_scope": {
+                  "kind": "deck",
+                  "identity": ""
+                },
+                "native_key": "n2sl_g_n564444",
+                "identity": null,
+                "status": "unmapped",
+                "issues": []
+              }
+            }
+          ],
+          "model_raw": null,
+          "value_raw": "1k",
+          "parameters": [],
+          "statement_index": 0
+        }
+      ],
+      "interfaces": [],
+      "globals": [],
+      "issues": [
+        {
+          "code": "native_statement_after_end",
+          "detail": ".global",
+          "statement_index": 2,
+          "span": null
+        },
+        {
+          "code": "native_global_declaration_missing",
+          "detail": "n2sl_g_n564444",
+          "statement_index": null,
+          "span": null
+        }
+      ]
+    },
+    "supported": false
+  },
+  "nested_control_one_end": {
+    "text": ".control\n.control\n.endc\n",
+    "facts": {
+      "raw": {
+        "raw_bytes": {
+          "bytes_hex": "2e636f6e74726f6c0a2e636f6e74726f6c0a2e656e64630a"
+        },
+        "raw_text": ".control\n.control\n.endc\n",
+        "statements": [
+          {
+            "index": 0,
+            "raw": ".control\n",
+            "physical_lines": [
+              1
+            ],
+            "tokens": [
+              {
+                "raw": ".control",
+                "span": {
+                  "start_line": 1,
+                  "start_column": 0,
+                  "end_line": 1,
+                  "end_column": 8
+                }
+              }
+            ],
+            "scope": null,
+            "kind": "control_start"
+          },
+          {
+            "index": 1,
+            "raw": ".control\n",
+            "physical_lines": [
+              2
+            ],
+            "tokens": [
+              {
+                "raw": ".control",
+                "span": {
+                  "start_line": 2,
+                  "start_column": 0,
+                  "end_line": 2,
+                  "end_column": 8
+                }
+              }
+            ],
+            "scope": null,
+            "kind": "control_data"
+          },
+          {
+            "index": 2,
+            "raw": ".endc\n",
+            "physical_lines": [
+              3
+            ],
+            "tokens": [
+              {
+                "raw": ".endc",
+                "span": {
+                  "start_line": 3,
+                  "start_column": 0,
+                  "end_line": 3,
+                  "end_column": 5
+                }
+              }
+            ],
+            "scope": null,
+            "kind": "control_end"
+          }
+        ],
+        "declarations": [],
+        "globals": {
+          "declarations": []
+        },
+        "issues": [],
+        "syntax": {
+          "dialect": "xschem_spice",
+          "case_policy": "ascii_insensitive",
+          "title_line_policy": "none",
+          "continuation_policy": "plus",
+          "comment_policy": "star_semicolon",
+          "wrapper_comment_policy": "xschem",
+          "ground_alias_policy": "disabled"
+        }
+      },
+      "cards": [],
+      "interfaces": [],
+      "globals": [],
+      "issues": []
+    },
+    "supported": true
+  },
+  "nested_control_two_ends": {
+    "text": ".control\n.control\n.endc\n.endc\n",
+    "facts": {
+      "raw": {
+        "raw_bytes": {
+          "bytes_hex": "2e636f6e74726f6c0a2e636f6e74726f6c0a2e656e64630a2e656e64630a"
+        },
+        "raw_text": ".control\n.control\n.endc\n.endc\n",
+        "statements": [
+          {
+            "index": 0,
+            "raw": ".control\n",
+            "physical_lines": [
+              1
+            ],
+            "tokens": [
+              {
+                "raw": ".control",
+                "span": {
+                  "start_line": 1,
+                  "start_column": 0,
+                  "end_line": 1,
+                  "end_column": 8
+                }
+              }
+            ],
+            "scope": null,
+            "kind": "control_start"
+          },
+          {
+            "index": 1,
+            "raw": ".control\n",
+            "physical_lines": [
+              2
+            ],
+            "tokens": [
+              {
+                "raw": ".control",
+                "span": {
+                  "start_line": 2,
+                  "start_column": 0,
+                  "end_line": 2,
+                  "end_column": 8
+                }
+              }
+            ],
+            "scope": null,
+            "kind": "control_data"
+          },
+          {
+            "index": 2,
+            "raw": ".endc\n",
+            "physical_lines": [
+              3
+            ],
+            "tokens": [
+              {
+                "raw": ".endc",
+                "span": {
+                  "start_line": 3,
+                  "start_column": 0,
+                  "end_line": 3,
+                  "end_column": 5
+                }
+              }
+            ],
+            "scope": null,
+            "kind": "control_end"
+          },
+          {
+            "index": 3,
+            "raw": ".endc\n",
+            "physical_lines": [
+              4
+            ],
+            "tokens": [
+              {
+                "raw": ".endc",
+                "span": {
+                  "start_line": 4,
+                  "start_column": 0,
+                  "end_line": 4,
+                  "end_column": 5
+                }
+              }
+            ],
+            "scope": null,
+            "kind": "control_end"
+          }
+        ],
+        "declarations": [],
+        "globals": {
+          "declarations": []
+        },
+        "issues": [
+          {
+            "code": "native_orphan_endc",
+            "detail": "",
+            "statement_index": 3,
+            "span": null
+          }
+        ],
+        "syntax": {
+          "dialect": "xschem_spice",
+          "case_policy": "ascii_insensitive",
+          "title_line_policy": "none",
+          "continuation_policy": "plus",
+          "comment_policy": "star_semicolon",
+          "wrapper_comment_policy": "xschem",
+          "ground_alias_policy": "disabled"
+        }
+      },
+      "cards": [],
+      "interfaces": [],
+      "globals": [],
+      "issues": [
+        {
+          "code": "native_orphan_endc",
+          "detail": "",
+          "statement_index": 3,
+          "span": null
+        }
+      ]
+    },
+    "supported": false
+  }
+}
