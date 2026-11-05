@@ -1,0 +1,50 @@
+{
+  "case": "ota",
+  "original_selection_binding": {
+    "status": "failed",
+    "error": "ValueError: Selected-artifact provenance disagrees with the selected candidate or direction"
+  },
+  "original_pipeline_status": "failed",
+  "original_final_X": 1,
+  "input_hashes": {
+    "/workspace/n2s-cloud/continuation/layout-A114-ota-pilot-01/output/cdb_tb_single_ended_ota_testbench_2s_ota/record.json": "73ff950dfd11feb38fc592dac6ef19bbd662a5211fbc02278afba8aa7c013607",
+    "/workspace/n2s-cloud/continuation/layout-A114-ota-pilot-01/output/cdb_tb_single_ended_ota_testbench_2s_ota/search.json": "99a4a603abb1cf096a9e536f9a9e25bb75c91d03f79421860f484ab325c12fbe",
+    "/workspace/n2s-cloud/continuation/layout-A114-ota-pilot-01/output/cdb_tb_single_ended_ota_testbench_2s_ota/candidates.json": "54c2b1477ca46d179261e7871f67be9267f8059ed1a060f537a7a10fcc6872bf",
+    "/workspace/n2s-cloud/continuation/layout-A114-ota-pilot-01/output/cdb_tb_single_ended_ota_testbench_2s_ota/selected.drawio": "741897e350712392045e0e4c5fc9744465dde842961094255401161ecd813f0e",
+    "/workspace/n2s-cloud/continuation/layout-A114-ota-pilot-01/output/cdb_tb_single_ended_ota_testbench_2s_ota/selected_normalized.drawio": "2856176404eddf5739036eb3b8a995b8c2af98e26444c6bcc33753b569fb7f1d"
+  },
+  "reader_module": "/workspace/n2s-cloud/continuation/selection-reader-A111-staging-01/scripts/r4_export_deliverables.py",
+  "diagnostic_status": "passed",
+  "provenance": {
+    "source_drawing": "/workspace/n2s-cloud/continuation/layout-A114-ota-pilot-01/output/cdb_tb_single_ended_ota_testbench_2s_ota/selected.drawio",
+    "source_candidate_drawing": "/workspace/n2s-cloud/continuation/layout-A114-ota-pilot-01/output/cdb_tb_single_ended_ota_testbench_2s_ota/cand_002.drawio",
+    "source_selection": "saved_final",
+    "selected_idx": 2,
+    "direction_mirrored": false,
+    "direction_frame": "resolved_actual",
+    "accepted_sha256": "2856176404eddf5739036eb3b8a995b8c2af98e26444c6bcc33753b569fb7f1d",
+    "final_sha256": "741897e350712392045e0e4c5fc9744465dde842961094255401161ecd813f0e",
+    "source_accepted_drawing": "/workspace/n2s-cloud/continuation/layout-A114-ota-pilot-01/output/cdb_tb_single_ended_ota_testbench_2s_ota/cand_002.accepted.drawio",
+    "body_transform": {
+      "converted_devices": [
+        {
+          "device": "m0",
+          "before_shape": "nmos4",
+          "after_shape": "nmos_lt3"
+        },
+        {
+          "device": "m1",
+          "before_shape": "nmos4",
+          "after_shape": "nmos_lt3"
+        }
+      ],
+      "changed_wires": 32,
+      "changed_labels": 0,
+      "changed_rails": 0,
+      "changed_ports": 0,
+      "guard": "saved geometry/attrs/named pins; native gate pending"
+    },
+    "source_normalized_drawing": "/workspace/n2s-cloud/continuation/layout-A114-ota-pilot-01/output/cdb_tb_single_ended_ota_testbench_2s_ota/selected_normalized.drawio"
+  },
+  "artifacts_unchanged": true
+}

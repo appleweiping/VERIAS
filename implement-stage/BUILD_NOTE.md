@@ -690,3 +690,36 @@ Exact evidence, including failed runs and reviews, is archived in
 same parent. Saved-facts v2, source-bridge v3, whole-caption v2 and source-display
 preparation are still isolated work. The A117 pitch design is accepted but not
 implemented. No full-framework or new final-deck acceptance follows yet.
+
+## Strict A111 selection-reader compatibility — 2026-11-05 UTC
+
+The consumer now accepts the producer's resolved-actual provenance schema and
+checks its raw, accepted, normalized and final hashes, candidate identity, supported
+execution context and actual direction decision. Unknown fields remain rejected;
+the existing reflected geometry, body-final, electrical and visibility guards
+remain active. This closes the schema mismatch found in both A114 pilots.
+
+Root independently reviewed the full patch and added24 corruption controls;
+62 tests passed in the isolated review, with one existing generation-dependent
+test excluded there. After exact two-file promotion the full focused suite passed
+39 tests, including that existing five-transistor unit search. No A114 pilot or
+native/simulation call was repeated. Separate diagnostics on the original saved
+OTA and dual artifacts pass the repaired reader. Their original pipeline failure
+records and the independent X1/X2/layout findings remain unchanged.
+
+Evidence: `results/continuation_validation_20261105/selection_reader/`.
+
+### User-requested pause and backup (2026-11-05 UTC)
+
+Source bridge v3 and portable fixtures were promoted before the pause; the existing
+promoted regression reports 122 passed. Caption envelope A116 v2 was also promoted;
+its existing full focused regression reports 154 passed. These are bounded suite
+results, not an all-case electrical or layout correctness claim. The A116 review
+artifact manifest was checked: all 28 recorded hashes match.
+
+The user requested saving existing work to GitHub and stopping the goal. All six
+active child agents were interrupted. No further research, implementation, or
+circuit experiments are authorized by this checkpoint. Unfinished saved-facts v3,
+source-preparation/display and A117/A118 work remain archive-only. The recoverable
+snapshot, exact existing logs, source files and status are documented in
+`work_in_progress/20261105_pause/README.md`. Do not resume automatically.

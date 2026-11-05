@@ -48,15 +48,82 @@ def read_selected(jd: Path, row: dict, circuit):
     artifact = row.get("selected_artifact")
     body_report = None
     normalized_path = None
+    resolved = row.get("direction_frame") == "resolved_actual"
+    resolved_provenance = {}
     def same(a, b):
         return all(getattr(a, field) == getattr(b, field)
                    for field in ("insts", "wires", "dots", "containers", "hports", "header"))
     if "selected_artifact" in row:
         base = {"file": "selected.drawio", "candidate_idx": row["selected_idx"],
                 "candidate_file": candidate_path.name, "direction_mirrored": mirrored}
+        additional = {"normalized_file", "normalized_sha256"}
+        if resolved:
+            additional |= {"direction_frame", "final_sha256", "DCO_artifact_sha256"}
         if not isinstance(artifact, dict) or any(artifact.get(k) != v for k, v in base.items()) or \
-                set(artifact) - set(base) - {"normalized_file", "normalized_sha256"}:
+                set(artifact) - set(base) - additional:
             raise ValueError("Selected-artifact provenance disagrees with the selected candidate or direction")
+        if resolved:
+            if (type(row.get("selected_idx")) is not int or row["selected_idx"] < 0 or
+                    type(artifact.get("candidate_idx")) is not int or
+                    type(artifact.get("direction_mirrored")) is not bool):
+                raise ValueError("Resolved selection has an invalid candidate index/direction")
+            execution = row.get("execution_config")
+            if not isinstance(execution, dict):
+                raise ValueError("Resolved selection lacks its execution context")
+            if (artifact.get("direction_frame") != "resolved_actual" or
+                    any(execution.get(k) != v for k, v in
+                        {"profile": "r3", "writer": "object", "gate": "cert"}.items())):
+                raise ValueError("Resolved selection lacks its supported execution/frame binding")
+            # These are the actual fields emitted by persist_selection. Bind
+            # every physical frame, rather than merely accepting new keys.
+            def checked_hash(path, expected_hashes, label):
+                data = path.read_bytes()
+                actual_hash = hashlib.sha256(data).hexdigest()
+                if any(value != actual_hash for value in expected_hashes):
+                    raise ValueError(f"Resolved {label} artifact hash disagrees with provenance")
+                return data, actual_hash
+
+            manifest = json.loads((jd / "candidates.json").read_text(encoding="utf-8"))
+            if (not isinstance(manifest, list) or
+                    any(not isinstance(c, dict) or type(c.get("idx")) is not int for c in manifest) or
+                    len({c["idx"] for c in manifest}) != len(manifest)):
+                raise ValueError("Resolved candidate inventory is invalid or ambiguous")
+            matches = [c for c in manifest if c["idx"] == row["selected_idx"]]
+            if len(matches) != 1:
+                raise ValueError("Resolved selected candidate record is missing")
+            selected = matches[0]
+            metrics = selected.get("accepted_metrics")
+            if (selected.get("direction_frame") != "resolved_actual" or
+                    selected.get("DCO_frame") != "selection_accepted" or not isinstance(metrics, dict) or
+                    metrics.get("verified") is not True):
+                raise ValueError("Resolved candidate lacks a verified accepted-frame record")
+            checked_hash(candidate_path, [row.get("raw_candidate_sha256"), selected.get("sha256"),
+                                          selected.get("raw_sha256")], "raw")
+            accepted_file = f"cand_{row['selected_idx']:03d}.accepted.drawio"
+            if selected.get("accepted_file") != accepted_file or artifact.get("normalized_file") != "selected_normalized.drawio":
+                raise ValueError("Resolved accepted/normalized artifact path disagrees with candidate")
+            accepted, accepted_hash = checked_hash(jd / accepted_file,
+                [selected.get("DCO_artifact_sha256"), row.get("DCO_artifact_sha256"),
+                 row.get("selection_artifact_sha256"), artifact.get("DCO_artifact_sha256"),
+                 artifact.get("normalized_sha256")], "accepted")
+            normalized, _ = checked_hash(jd / artifact["normalized_file"], [accepted_hash], "normalized")
+            if normalized != accepted:
+                raise ValueError("Resolved normalized bytes differ from the accepted view")
+            _, final_hash = checked_hash(jd / artifact["file"],
+                [artifact.get("final_sha256"), row.get("final_artifact_sha256")], "final")
+            direction = selected.get("accepted_direction") or {}
+            if (not isinstance(direction, dict) or type(direction.get("mirrored")) is not bool or type(direction.get("norm_ok")) is not bool or
+                    type(direction.get("applied")) is not bool or direction["mirrored"] != mirrored or
+                    direction["norm_ok"] != row["dir_ok"] or direction["applied"] != mirrored):
+                raise ValueError("Resolved accepted direction disagrees with the selected flags")
+            if mirrored and direction.get("requested") is not True:
+                raise ValueError("Resolved applied reflection was not requested")
+            if direction.get("before_sha256") is not None:
+                checked_hash(candidate_path, [direction["before_sha256"]], "direction parent")
+            if mirrored and direction.get("after_sha256") != accepted_hash:
+                raise ValueError("Resolved applied reflection hash disagrees with the accepted view")
+            resolved_provenance = {"direction_frame": "resolved_actual", "accepted_sha256": accepted_hash,
+                                   "final_sha256": final_hash, "source_accepted_drawing": str(jd / accepted_file)}
         src = jd / artifact["file"]
         sch = read_drawio(src.read_text(encoding="utf-8"), row["cid"])
         normalized = expected
@@ -92,6 +159,8 @@ def read_selected(jd: Path, row: dict, circuit):
             raise ValueError("Saved final drawing does not match the selected candidate and direction decision")
         origin = "saved_final"
     else:
+        if resolved:
+            raise ValueError("Resolved selection lacks actual saved-artifact provenance")
         if (row.get("body_tie_final") or {}).get("applied"):
             raise ValueError("Legacy body final has no saved selection/normalization binding")
         src, sch = candidate_path, expected
@@ -105,7 +174,7 @@ def read_selected(jd: Path, row: dict, circuit):
             raise ValueError("Final selected mirror introduces a saved-file visibility regression")
     return sch, {"source_drawing": str(src), "source_candidate_drawing": str(candidate_path),
                  "source_selection": origin, "selected_idx": row["selected_idx"],
-                 "direction_mirrored": mirrored, **({"body_transform": body_report,
+                 "direction_mirrored": mirrored, **resolved_provenance, **({"body_transform": body_report,
                  "source_normalized_drawing": str(normalized_path)} if body_report is not None else {})}
 
 

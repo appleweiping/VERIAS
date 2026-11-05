@@ -1,0 +1,130 @@
+{
+  "schema": "n2s.independent_bridge_controls.v1",
+  "scope": "Pure copied DTO or temporary computation controls. These are not admitted benchmark sources, generated candidates, native evidence, or executed bridge results.",
+  "construction": "Build immutable SourceFacts/DeviceFact/FieldFact records directly from each literal control, using tuple containers and Origin with the exact SHA256 of source_raw; never obtain expected fields from the bridge or a canonicalizer. Unspecified model/parameter states require explicit reasons. Baseline fixture copies keep immutable originals unchanged.",
+  "positive_controls": [
+    {
+      "id": "distinct_m_MF_mult_nf",
+      "input": {"dialect": "spice", "case_policy": "insensitive", "source_raw": "Xtest d g s b known_nmos m=2 MF=3 mult=5 nf=7\n", "device": {"identity": "Xtest", "kind": "nmos", "invocation": "X", "model_raw": "known_nmos", "schema_roles": ["D", "G", "S", "B"], "terminal_nets": ["d", "g", "s", "b"], "parameters": [["m", "2"], ["MF", "3"], ["mult", "5"], ["nf", "7"]], "schema_origin_required": true}},
+      "expected": {"status": "prepared", "letter": "X", "spiceprefix": "X", "params_keys_ordered": ["m", "MF", "mult", "nf"], "params_raw_ordered": [["m", "2"], ["MF", "3"], ["mult", "5"], ["nf", "7"]], "params_canon_kinds": ["num", "num", "num", "num"], "params_decimal_values": ["2", "3", "5", "7"], "mult_decimal": "2", "mult_provenance_source_key": "m", "mult_is_computation_projection": true, "no_product_210": true}
+    },
+    {
+      "id": "spectre_case_distinct_parameters",
+      "input": {"dialect": "spectre", "case_policy": "sensitive", "source_raw": "Cell (D G S B) nmos4 m=2 M=3 Foo=4 foo=5 W=6 w=7\n", "device": {"identity": "Cell", "kind": "nmos", "invocation": "spectre_instance", "model_raw": "nmos4", "schema_roles": ["D", "G", "S", "B"], "terminal_nets": ["D", "G", "S", "B"], "parameters": [["m", "2"], ["M", "3"], ["Foo", "4"], ["foo", "5"], ["W", "6"], ["w", "7"]]}},
+      "expected": {"status": "prepared", "name": "Cell", "path": ["Cell"], "letter": "M", "params_keys_ordered": ["m", "M", "Foo", "foo", "W", "w"], "params_decimal_values": ["2", "3", "4", "5", "6", "7"], "mult_decimal": "2", "model_canon": {"kind": "id", "text": "nmos4", "value": null, "scope": null, "dialect": "spectre"}, "casefold_projection_allowed": false}
+    },
+    {
+      "id": "numeric_dialect_contrast",
+      "input_variants": [{"dialect": "spectre", "case_policy": "sensitive", "parameter": ["W", "2M"]}, {"dialect": "spice", "case_policy": "insensitive", "parameter": ["W", "2M"]}],
+      "expected_variants": [{"kind": "num", "text": "2M", "value_decimal": "2000000", "dialect": "spectre"}, {"kind": "num", "text": "2M", "value_decimal": "0.002", "dialect": "spice"}]
+    },
+    {
+      "id": "area_one_versus_absent",
+      "input_variants": [{"copy_golden_device": ["AG_DEV_01", "Q0"], "parameters": [["area", "1"]]}, {"copy_golden_device": ["AG_DEV_01", "Q0"], "parameters": []}],
+      "expected_variants": [{"params_raw_ordered": [["area", "1"]], "params_keys_ordered": ["area"], "area_canon": {"kind": "num", "text": "1", "value_decimal": "1", "scope": null, "dialect": "spectre"}, "area_presence": "supplied"}, {"params_raw_ordered": [], "params_keys_ordered": [], "area_presence": "unspecified"}],
+      "must_remain_distinct": true
+    },
+    {
+      "id": "m_one_versus_absent",
+      "input_variants": [{"copy_golden_device": ["AG_DEV_01", "Q0"], "parameters": [["m", "1"]]}, {"copy_golden_device": ["AG_DEV_01", "Q0"], "parameters": []}],
+      "expected_variants": [{"params_raw_ordered": [["m", "1"]], "mult_decimal": "1", "mult_origin": "explicit_literal_m", "m_presence": "supplied", "mult_sentinel_required": false}, {"params_raw_ordered": [], "mult_decimal": "1", "mult_origin": "computation_sentinel", "m_presence": "unspecified", "mult_sentinel_required": true, "never_emit_as_source": true}],
+      "must_remain_distinct": true
+    },
+    {
+      "id": "symbolic_m_not_evaluated",
+      "input": {"copy_golden_device": ["AG_DEV_01", "Q0"], "parameters": [["m", "{count}"]]},
+      "expected": {"source_m_presence": "supplied", "m_canon_kind": "expr", "m_canon_text": "{count}", "m_canon_value": null, "numeric_count_capability": "unavailable", "required_numeric_consumer": "blocked", "no_guessed_count": true},
+      "representation_choice": "A required internal neutral count must be tagged as computation-only and explicitly unusable by numeric-count consumers. The bridge may instead block that capability; it must not claim count=1 is source-derived."
+    },
+    {
+      "id": "symbolic_resistor_not_evaluated",
+      "input": {"copy_golden_device": ["MICK_DEV_03", "Pot"]},
+      "expected": {"name": "Pot", "kind": "res", "letter": "R", "params_keys_ordered": ["value"], "params_raw_ordered": [["value", "{10k*x}"]], "canon": {"kind": "expr", "text": "{10k*x}", "value": null, "scope": null, "dialect": "ltspice"}}
+    },
+    {
+      "id": "source_waveform_and_ac_only",
+      "input_variants": [{"kind": "vsrc", "parameter": ["value", "PULSE(0 1 0 1n 1n 1u 2u)"]}, {"kind": "vsrc", "parameter": ["value", "AC 1"]}, {"kind": "isrc", "parameter": ["value", "SIN(0 1m 1k)"]}, {"kind": "vsrc", "parameters": []}],
+      "expected_variants": [{"kind": "src", "text": "PULSE(0 1 0 1n 1n 1u 2u)", "value": null, "inserted_DC": false}, {"kind": "src", "text": "AC 1", "value": null, "inserted_DC": false, "inserted_phase": false}, {"kind": "src", "text": "SIN(0 1m 1k)", "value": null, "inserted_DC": false}, {"params_keys_ordered": [], "value_presence": "unspecified", "inserted_DC": false}],
+      "ignore_Canon_internal_key_for_presence": true
+    },
+    {
+      "id": "ground_names_are_distinct",
+      "input": {"source_raw": "R1 0 GND 1\nR2 VSS VGND 2\n", "dialect": "spice", "explicit_globals": [], "explicit_aliases": [], "root_state": "not_declared"},
+      "expected": {"distinct_net_tokens": ["0", "GND", "VSS", "VGND"], "globals": [], "interface_ground": "0", "aliases": {}, "ports": [], "ground_marker_is_tagged_computation_only": true, "no_added_connection": true}
+    },
+    {
+      "id": "ground_absent_no_zero_sentinel_net",
+      "input": {"source_raw": "R1 GND VGND 1\n", "dialect": "spice", "explicit_globals": [], "explicit_aliases": [], "root_state": "not_declared"},
+      "expected": {"nets": ["GND", "VGND"], "globals": [], "interface_ground_allowed": [null, ""], "aliases": {}, "ports": [], "added_node_zero": false}
+    },
+    {
+      "id": "root_boundary_three_states",
+      "input_variants": [{"state": "not_declared", "name": null, "formals": []}, {"state": "declared", "name": "DUT", "formals": []}, {"state": "declared", "name": "DUT", "formals": ["z", "a", "mid"]}],
+      "expected_boundary_variants": [{"state": "not_declared", "name": null, "formals": []}, {"state": "declared", "name": "DUT", "formals": []}, {"state": "declared", "name": "DUT", "formals": ["z", "a", "mid"]}],
+      "all_distinct": true,
+      "require_preservation_or_explicit_hierarchy_block": true
+    },
+    {
+      "id": "child_formal_order_is_evidence",
+      "input": {"child_interface": {"name": "child", "state": "declared", "formals": ["z", "a", "mid"]}},
+      "expected": {"boundary_formals_exact_order": ["z", "a", "mid"], "sorting_allowed": false, "initial_flat_bridge_result": "HIERARCHY_NOT_PREPARED", "must_not_silently_prepare_hierarchy": true}
+    },
+    {
+      "id": "explicit_global_is_not_a_default",
+      "input": {"source_raw": ".global VSS GND\nR1 VSS GND 1\n", "dialect": "spice", "explicit_aliases": []},
+      "expected": {"globals_as_set": ["GND", "VSS"], "boundary_global_declaration_order": ["VSS", "GND"], "added_global_zero": false, "aliases": {}, "required_names": ["VSS", "GND"]}
+    },
+    {
+      "id": "missing_definition_is_not_missing_token",
+      "input": {"copy_golden_device": ["AG_DEV_01", "Q0"]},
+      "expected": {"structural_preparation": "allowed", "model_canon_kind": "id", "model_canon_text": "npn", "model_definition_state": "unresolved", "numerical_readiness_claim": false}
+    },
+    {
+      "id": "case_sensitive_identity_and_flat_paths",
+      "input": {"dialect": "spectre", "case_policy": "sensitive", "identities": ["Cell", "cell", "A/B", "A_B"], "source_scope": null},
+      "expected": {"exact_identities": ["Cell", "cell", "A/B", "A_B"], "paths": [["Cell"], ["cell"], ["A/B"], ["A_B"]], "invented_hierarchy": false, "target_casefold_collision_requires_explicit_block": true}
+    }
+  ],
+  "negative_input_controls": [
+    {"id": "limited_not_full", "inputs": ["CI2N_DEV_01", "CI2N_DEV_08"], "operation": "prepare_full", "expected_reason": "LIMITED_SOURCE_NOT_FULL", "no_circuit": true},
+    {"id": "full_not_limited", "input": "AG_DEV_01", "operation": "prepare_limited", "expected": "reject_full_type"},
+    {"id": "unknown_role", "copy": ["AG_DEV_02", "M12"], "change": {"terminal_order": 4, "role": "BODY_UNKNOWN"}, "expected": "block_unknown_role_schema"},
+    {"id": "unproved_x_schema", "copy": ["SG_DEV_01", "XCIN_P"], "change": {"schema_origin": null}, "expected": "block_unproved_schema"},
+    {"id": "hierarchy_not_flat", "copy": ["AG_DEV_01", "Q0"], "change": {"scope": "unproved_child"}, "expected_reason": "HIERARCHY_NOT_PREPARED"},
+    {"id": "casefold_collision_before_dictionary", "dialect": "spice", "identities": ["Cell", "cell"], "expected": "block_identity_collision"},
+    {"id": "duplicate_parameter_under_source_policy", "dialect": "spice", "parameters": [["m", "2"], ["M", "3"]], "expected": "block_parameter_collision"},
+    {"id": "ambiguous_required_numeric_m", "dialect": "spectre", "parameters": [["m", "1Meg"]], "expected": "block_required_numeric_interpretation", "guessing_allowed": false},
+    {"id": "raw_source_SHA_mismatch", "input": "AG_DEV_01", "change": "alter raw_source without changing origin SHA", "expected": "block_source_integrity"},
+    {"id": "fingerprint_mismatch", "input": "AG_DEV_01", "change": "prepared stored source/policy fingerprint mismatches retained facts/policy", "expected": "audit_reject_stale_fingerprint"},
+    {"id": "nonempty_alias_policy", "input": "AG_DEV_01", "change": {"explicit_aliases": [["0", "GND"]]}, "expected": "explicit_reviewed_alias_projection_or_block", "heuristic_merge_allowed": false},
+    {"id": "wrong_input_type", "input_variants": ["path_string", "Circuit", "dict"], "operation": "prepare_full", "expected": "reject_type_without_dispatch"}
+  ],
+  "negative_computation_controls": [
+    {"id": "generic_model_erased", "baseline": ["AG_DEV_01", "Q0"], "mutation": "model=None", "expected": "audit_reject_model_presence"},
+    {"id": "pmos4_model_erased", "baseline": ["AG_DEV_02", "M12"], "mutation": "model=None", "expected": "audit_reject_model_presence"},
+    {"id": "raw_model_forged_canon_meta", "baseline": ["AG_DEV_01", "Q0"], "mutation": "model='npn'; meta.value_types='canon'", "expected": "audit_reject_actual_model_type"},
+    {"id": "raw_parameter_forged_canon_meta", "baseline": ["MICK_DEV_03", "R1"], "mutation": "params.value='47'; meta.value_types='canon'", "expected": "audit_reject_actual_parameter_type"},
+    {"id": "same_count_mos_D_S_exchange", "baseline": ["AG_DEV_02", "M12"], "mutation": "exchange pin nets d and s", "expected": "audit_reject_ordered_pin_binding"},
+    {"id": "fourth_BJT_terminal_removed", "baseline": ["AG_DEV_01", "Q0"], "mutation": "delete pin s", "expected": "audit_reject_terminal_cardinality"},
+    {"id": "third_BJT_fake_substrate", "baseline": ["MICK_DEV_01", "Q1"], "mutation": "add pin s='0'", "expected": "audit_reject_terminal_cardinality"},
+    {"id": "X_invocation_replaced", "baseline": ["SG_DEV_01", "XCIN_P"], "mutation": "letter='C'; spiceprefix='C'", "expected": "audit_reject_transport_and_source_invocation"},
+    {"id": "QN_source_invocation_overwritten", "baseline": ["MICK_DEV_01", "Q1"], "mutation": "binding source_invocation='Q'", "expected": "audit_reject_original_QN_loss"},
+    {"id": "invented_area_one", "baseline": ["AG_DEV_01", "Q0"], "mutation": "append area=1 in params and params_raw", "expected": "audit_reject_absent_parameter_injection"},
+    {"id": "invented_m_one", "baseline": ["AG_DEV_01", "Q0"], "mutation": "append m=1 in params and params_raw", "expected": "audit_reject_absent_parameter_injection"},
+    {"id": "neutral_mult_allowed", "baseline": ["AG_DEV_01", "Q0"], "mutation": "none; retain tagged mult=1 only", "expected": "audit_pass_without_source_m"},
+    {"id": "PULSE_DC0_injected", "baseline": ["SG_DEV_09", "V3"], "mutation": "prefix value Canon.text and params_raw with 'DC 0 '", "expected": "audit_reject_source_raw_or_presence_change"},
+    {"id": "expression_evaluated", "baseline": ["MICK_DEV_03", "Pot"], "mutation": "set Canon.value=10000", "expected": "audit_reject_expression_value"},
+    {"id": "uppercase_key_folded", "baseline": ["SG_DEV_01", "XCIN_P"], "mutation": "rename params and params_raw key MF to mf", "expected": "audit_reject_exact_parameter_key"},
+    {"id": "explicit_M_multiplicity_lost", "baseline": ["SG_DEV_01", "XCIN_P"], "mutation": "mult=1 while raw M=2 survives", "expected": "audit_reject_effective_count_projection"},
+    {"id": "missing_literal_parameter", "baseline": ["SG_DEV_01", "XCIN_P"], "mutation": "delete MF from params and params_raw", "expected": "audit_reject_supplied_parameter_loss"},
+    {"id": "identity_case_folded", "baseline": ["SG_DEV_01", "XCIN_P"], "mutation": "name='xcin_p'; path=('xcin_p',)", "expected": "audit_reject_exact_identity"},
+    {"id": "default_global_zero_added", "baseline": "SG_DEV_09", "mutation": "globals={'0'}", "expected": "audit_reject_undeclared_global"},
+    {"id": "GND_aliased_to_zero", "baseline": "SG_DEV_09", "mutation": "interface.aliases={'GND':'0'}", "expected": "audit_reject_implicit_alias"},
+    {"id": "hint_becomes_formal", "baseline": "AG_DEV_01", "mutation": "ports/interface.ports include VIN1", "expected": "audit_reject_undeclared_boundary"},
+    {"id": "raw_control_text_deleted", "baseline": "SG_DEV_09", "mutation": "copy retained SourceFacts omitting original control statement", "expected": "audit_reject_source_ledger_or_fingerprint"},
+    {"id": "actual_pin_net_changed", "baseline": ["MICK_DEV_03", "Pot"], "mutation": "change one pin net to 'unconnected'", "expected": "audit_reject_exact_pin_net"},
+    {"id": "model_numeric_value_forged", "baseline": ["AG_DEV_01", "Q0"], "mutation": "replace model with Canon('id','npn',Decimal(1),None,'spectre')", "expected": "audit_reject_model_value"},
+    {"id": "Canon_wrong_dialect", "baseline": ["MICK_DEV_03", "Pot"], "mutation": "parameter Canon.dialect='spice'", "expected": "audit_reject_explicit_dialect"}
+  ],
+  "execution": {"bridge_runs": 0, "writer_runs": 0, "native_runs": 0, "simulation_runs": 0, "generation_runs": 0}
+}

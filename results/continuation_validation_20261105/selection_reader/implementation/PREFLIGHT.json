@@ -1,0 +1,51 @@
+{
+  "status": "PASS_PENDING_FRESH_REVIEW",
+  "at": "2026-11-05T01:26:44.797739+00:00",
+  "source_freeze_sha256": "d72cb605cb06fb51ea0db2fc872340b5dbe028111da671ee8afacc42590d2d15",
+  "patch_sha256": "b2fe78d3bef75d9af9c4953e3baf3b62a9c5931b0de2886217a09c97da2bea3d",
+  "passed": 38,
+  "deselected": 1,
+  "deselection": "test_designer_returns_the_actual_normalization_result invokes generation and requires omitted results fixture; not counted pass",
+  "seconds": 12.73,
+  "returncode": 0,
+  "test_log_sha256": "2e49448cd06e516e7e3156a14b617223fd5e105d6f396ba2a8929f580786aef3",
+  "command": [
+    "python",
+    "-m",
+    "pytest",
+    "-q",
+    "tests/round7/test_resolved_selection_reader.py",
+    "tests/round5/test_selected_export_contract.py",
+    "-k",
+    "not designer_returns_the_actual_normalization_result",
+    "--disable-warnings",
+    "--maxfail=2"
+  ],
+  "env": {
+    "N2S_REPO": "/workspace/n2s-cloud/continuation/selection-reader-A111-staging-01",
+    "PYTHONPATH": "/workspace/n2s-cloud/continuation/selection-reader-A111-staging-01/src:/workspace/n2s-cloud/continuation/selection-reader-A111-staging-01:/workspace/n2s-cloud/continuation/selection-reader-A111-staging-01/scripts",
+    "N2S_PROFILE": "r3",
+    "PYTHONHASHSEED": "0",
+    "N2S_CPSAT_DET": "1",
+    "N2S_CPSAT_WORKERS": "2"
+  },
+  "python": "3.11.17 (main, Oct 14 2026, 01:05:33) [Clang 23.1.3 ]",
+  "import_paths": {
+    "n2s": "/workspace/n2s-cloud/continuation/selection-reader-A111-staging-01/src/n2s/__init__.py",
+    "probe": "/workspace/n2s-cloud/continuation/selection-reader-A111-staging-01/probe/__init__.py"
+  },
+  "baseline_files": 820,
+  "unowned_baseline_unchanged": true,
+  "original_and_pilot_outputs_not_modified": true,
+  "actual_saved_diagnostics": {
+    "ota": "passed; X1 retained",
+    "dual": "passed; X2 retained"
+  },
+  "counts": {
+    "generator": 0,
+    "native": 0,
+    "simulation": 0,
+    "actual_candidate_rescore": 0
+  },
+  "previous_log": "TESTS_01.log retains one negative-fixture setup failure: requested flag not forged consistently; corrected fixture now reaches intended geometry guard."
+}

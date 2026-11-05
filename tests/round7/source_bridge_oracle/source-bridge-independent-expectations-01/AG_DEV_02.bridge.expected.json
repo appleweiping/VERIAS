@@ -1,0 +1,2658 @@
+{
+  "case_id": "AG_DEV_02",
+  "golden_path": "/workspace/n2s-cloud/continuation/source-oracle-A113-01/AG_DEV_02.expected.json",
+  "golden_sha256": "fafda5f321c268fda6caba01638ee88925377008f8dc8fa15805b3ba2c3b1b58",
+  "original_source_sha256": "98e5e721c126dfec65f15ecd344bed7198c12c1eee656a08fbfce5fdff4bde69",
+  "sourcefacts_raw_source_sha256": "98e5e721c126dfec65f15ecd344bed7198c12c1eee656a08fbfce5fdff4bde69",
+  "root_boundary": {
+    "state": "not_declared",
+    "name": null,
+    "formals": [],
+    "scope": null
+  },
+  "explicit_aliases": [],
+  "explicit_globals": [],
+  "original_oracle_evidence": {
+    "source_sha256": "98e5e721c126dfec65f15ecd344bed7198c12c1eee656a08fbfce5fdff4bde69",
+    "dialect": "spectre_fragment",
+    "root_interface": "not_declared",
+    "aliases": [],
+    "devices": [
+      {
+        "identity": "M12",
+        "invocation": "M",
+        "kind": "pmos",
+        "terminals": [
+          {
+            "order": 1,
+            "role": "D",
+            "net": "VOUT1"
+          },
+          {
+            "order": 2,
+            "role": "G",
+            "net": "net41"
+          },
+          {
+            "order": 3,
+            "role": "S",
+            "net": "net48"
+          },
+          {
+            "order": 4,
+            "role": "B",
+            "net": "VDD"
+          }
+        ],
+        "model": {
+          "state": "supplied",
+          "raw": "pmos4"
+        },
+        "model_definition": {
+          "state": "unresolved",
+          "raw": "pmos4",
+          "reason": "original model definition/version unavailable"
+        },
+        "parameters": [],
+        "raw": "M12 (VOUT1 net41 net48 VDD) pmos4",
+        "lines": [
+          1
+        ],
+        "presence": {
+          "width": {
+            "state": "unspecified",
+            "raw": null,
+            "reason": "not present in original source"
+          },
+          "length": {
+            "state": "unspecified",
+            "raw": null,
+            "reason": "not present in original source"
+          },
+          "area": {
+            "state": "unspecified",
+            "raw": null,
+            "reason": "not present in original source"
+          },
+          "multiplicity": {
+            "state": "unspecified",
+            "raw": null,
+            "reason": "not present in original source"
+          }
+        }
+      },
+      {
+        "identity": "M11",
+        "invocation": "M",
+        "kind": "pmos",
+        "terminals": [
+          {
+            "order": 1,
+            "role": "D",
+            "net": "VOUT2"
+          },
+          {
+            "order": 2,
+            "role": "G",
+            "net": "net38"
+          },
+          {
+            "order": 3,
+            "role": "S",
+            "net": "net49"
+          },
+          {
+            "order": 4,
+            "role": "B",
+            "net": "VDD"
+          }
+        ],
+        "model": {
+          "state": "supplied",
+          "raw": "pmos4"
+        },
+        "model_definition": {
+          "state": "unresolved",
+          "raw": "pmos4",
+          "reason": "original model definition/version unavailable"
+        },
+        "parameters": [],
+        "raw": "M11 (VOUT2 net38 net49 VDD) pmos4",
+        "lines": [
+          2
+        ],
+        "presence": {
+          "width": {
+            "state": "unspecified",
+            "raw": null,
+            "reason": "not present in original source"
+          },
+          "length": {
+            "state": "unspecified",
+            "raw": null,
+            "reason": "not present in original source"
+          },
+          "area": {
+            "state": "unspecified",
+            "raw": null,
+            "reason": "not present in original source"
+          },
+          "multiplicity": {
+            "state": "unspecified",
+            "raw": null,
+            "reason": "not present in original source"
+          }
+        }
+      },
+      {
+        "identity": "M10",
+        "invocation": "M",
+        "kind": "pmos",
+        "terminals": [
+          {
+            "order": 1,
+            "role": "D",
+            "net": "net48"
+          },
+          {
+            "order": 2,
+            "role": "G",
+            "net": "VOUT2"
+          },
+          {
+            "order": 3,
+            "role": "S",
+            "net": "net18"
+          },
+          {
+            "order": 4,
+            "role": "B",
+            "net": "VDD"
+          }
+        ],
+        "model": {
+          "state": "supplied",
+          "raw": "pmos4"
+        },
+        "model_definition": {
+          "state": "unresolved",
+          "raw": "pmos4",
+          "reason": "original model definition/version unavailable"
+        },
+        "parameters": [],
+        "raw": "M10 (net48 VOUT2 net18 VDD) pmos4",
+        "lines": [
+          3
+        ],
+        "presence": {
+          "width": {
+            "state": "unspecified",
+            "raw": null,
+            "reason": "not present in original source"
+          },
+          "length": {
+            "state": "unspecified",
+            "raw": null,
+            "reason": "not present in original source"
+          },
+          "area": {
+            "state": "unspecified",
+            "raw": null,
+            "reason": "not present in original source"
+          },
+          "multiplicity": {
+            "state": "unspecified",
+            "raw": null,
+            "reason": "not present in original source"
+          }
+        }
+      },
+      {
+        "identity": "M9",
+        "invocation": "M",
+        "kind": "pmos",
+        "terminals": [
+          {
+            "order": 1,
+            "role": "D",
+            "net": "net49"
+          },
+          {
+            "order": 2,
+            "role": "G",
+            "net": "VOUT1"
+          },
+          {
+            "order": 3,
+            "role": "S",
+            "net": "net18"
+          },
+          {
+            "order": 4,
+            "role": "B",
+            "net": "VDD"
+          }
+        ],
+        "model": {
+          "state": "supplied",
+          "raw": "pmos4"
+        },
+        "model_definition": {
+          "state": "unresolved",
+          "raw": "pmos4",
+          "reason": "original model definition/version unavailable"
+        },
+        "parameters": [],
+        "raw": "M9 (net49 VOUT1 net18 VDD) pmos4",
+        "lines": [
+          4
+        ],
+        "presence": {
+          "width": {
+            "state": "unspecified",
+            "raw": null,
+            "reason": "not present in original source"
+          },
+          "length": {
+            "state": "unspecified",
+            "raw": null,
+            "reason": "not present in original source"
+          },
+          "area": {
+            "state": "unspecified",
+            "raw": null,
+            "reason": "not present in original source"
+          },
+          "multiplicity": {
+            "state": "unspecified",
+            "raw": null,
+            "reason": "not present in original source"
+          }
+        }
+      },
+      {
+        "identity": "M8",
+        "invocation": "M",
+        "kind": "pmos",
+        "terminals": [
+          {
+            "order": 1,
+            "role": "D",
+            "net": "net18"
+          },
+          {
+            "order": 2,
+            "role": "G",
+            "net": "VCLK3"
+          },
+          {
+            "order": 3,
+            "role": "S",
+            "net": "VDD"
+          },
+          {
+            "order": 4,
+            "role": "B",
+            "net": "VDD"
+          }
+        ],
+        "model": {
+          "state": "supplied",
+          "raw": "pmos4"
+        },
+        "model_definition": {
+          "state": "unresolved",
+          "raw": "pmos4",
+          "reason": "original model definition/version unavailable"
+        },
+        "parameters": [],
+        "raw": "M8 (net18 VCLK3 VDD VDD) pmos4",
+        "lines": [
+          5
+        ],
+        "presence": {
+          "width": {
+            "state": "unspecified",
+            "raw": null,
+            "reason": "not present in original source"
+          },
+          "length": {
+            "state": "unspecified",
+            "raw": null,
+            "reason": "not present in original source"
+          },
+          "area": {
+            "state": "unspecified",
+            "raw": null,
+            "reason": "not present in original source"
+          },
+          "multiplicity": {
+            "state": "unspecified",
+            "raw": null,
+            "reason": "not present in original source"
+          }
+        }
+      },
+      {
+        "identity": "M2",
+        "invocation": "M",
+        "kind": "pmos",
+        "terminals": [
+          {
+            "order": 1,
+            "role": "D",
+            "net": "net41"
+          },
+          {
+            "order": 2,
+            "role": "G",
+            "net": "VIN2"
+          },
+          {
+            "order": 3,
+            "role": "S",
+            "net": "net24"
+          },
+          {
+            "order": 4,
+            "role": "B",
+            "net": "VDD"
+          }
+        ],
+        "model": {
+          "state": "supplied",
+          "raw": "pmos4"
+        },
+        "model_definition": {
+          "state": "unresolved",
+          "raw": "pmos4",
+          "reason": "original model definition/version unavailable"
+        },
+        "parameters": [],
+        "raw": "M2 (net41 VIN2 net24 VDD) pmos4",
+        "lines": [
+          6
+        ],
+        "presence": {
+          "width": {
+            "state": "unspecified",
+            "raw": null,
+            "reason": "not present in original source"
+          },
+          "length": {
+            "state": "unspecified",
+            "raw": null,
+            "reason": "not present in original source"
+          },
+          "area": {
+            "state": "unspecified",
+            "raw": null,
+            "reason": "not present in original source"
+          },
+          "multiplicity": {
+            "state": "unspecified",
+            "raw": null,
+            "reason": "not present in original source"
+          }
+        }
+      },
+      {
+        "identity": "M1",
+        "invocation": "M",
+        "kind": "pmos",
+        "terminals": [
+          {
+            "order": 1,
+            "role": "D",
+            "net": "net38"
+          },
+          {
+            "order": 2,
+            "role": "G",
+            "net": "VIN1"
+          },
+          {
+            "order": 3,
+            "role": "S",
+            "net": "net24"
+          },
+          {
+            "order": 4,
+            "role": "B",
+            "net": "VDD"
+          }
+        ],
+        "model": {
+          "state": "supplied",
+          "raw": "pmos4"
+        },
+        "model_definition": {
+          "state": "unresolved",
+          "raw": "pmos4",
+          "reason": "original model definition/version unavailable"
+        },
+        "parameters": [],
+        "raw": "M1 (net38 VIN1 net24 VDD) pmos4",
+        "lines": [
+          7
+        ],
+        "presence": {
+          "width": {
+            "state": "unspecified",
+            "raw": null,
+            "reason": "not present in original source"
+          },
+          "length": {
+            "state": "unspecified",
+            "raw": null,
+            "reason": "not present in original source"
+          },
+          "area": {
+            "state": "unspecified",
+            "raw": null,
+            "reason": "not present in original source"
+          },
+          "multiplicity": {
+            "state": "unspecified",
+            "raw": null,
+            "reason": "not present in original source"
+          }
+        }
+      },
+      {
+        "identity": "M0",
+        "invocation": "M",
+        "kind": "pmos",
+        "terminals": [
+          {
+            "order": 1,
+            "role": "D",
+            "net": "net24"
+          },
+          {
+            "order": 2,
+            "role": "G",
+            "net": "VCLK1"
+          },
+          {
+            "order": 3,
+            "role": "S",
+            "net": "VDD"
+          },
+          {
+            "order": 4,
+            "role": "B",
+            "net": "VDD"
+          }
+        ],
+        "model": {
+          "state": "supplied",
+          "raw": "pmos4"
+        },
+        "model_definition": {
+          "state": "unresolved",
+          "raw": "pmos4",
+          "reason": "original model definition/version unavailable"
+        },
+        "parameters": [],
+        "raw": "M0 (net24 VCLK1 VDD VDD) pmos4",
+        "lines": [
+          8
+        ],
+        "presence": {
+          "width": {
+            "state": "unspecified",
+            "raw": null,
+            "reason": "not present in original source"
+          },
+          "length": {
+            "state": "unspecified",
+            "raw": null,
+            "reason": "not present in original source"
+          },
+          "area": {
+            "state": "unspecified",
+            "raw": null,
+            "reason": "not present in original source"
+          },
+          "multiplicity": {
+            "state": "unspecified",
+            "raw": null,
+            "reason": "not present in original source"
+          }
+        }
+      },
+      {
+        "identity": "M16",
+        "invocation": "M",
+        "kind": "nmos",
+        "terminals": [
+          {
+            "order": 1,
+            "role": "D",
+            "net": "VOUT1"
+          },
+          {
+            "order": 2,
+            "role": "G",
+            "net": "VCLK2"
+          },
+          {
+            "order": 3,
+            "role": "S",
+            "net": "VSS"
+          },
+          {
+            "order": 4,
+            "role": "B",
+            "net": "VSS"
+          }
+        ],
+        "model": {
+          "state": "supplied",
+          "raw": "nmos4"
+        },
+        "model_definition": {
+          "state": "unresolved",
+          "raw": "nmos4",
+          "reason": "original model definition/version unavailable"
+        },
+        "parameters": [],
+        "raw": "M16 (VOUT1 VCLK2 VSS VSS) nmos4",
+        "lines": [
+          9
+        ],
+        "presence": {
+          "width": {
+            "state": "unspecified",
+            "raw": null,
+            "reason": "not present in original source"
+          },
+          "length": {
+            "state": "unspecified",
+            "raw": null,
+            "reason": "not present in original source"
+          },
+          "area": {
+            "state": "unspecified",
+            "raw": null,
+            "reason": "not present in original source"
+          },
+          "multiplicity": {
+            "state": "unspecified",
+            "raw": null,
+            "reason": "not present in original source"
+          }
+        }
+      },
+      {
+        "identity": "M15",
+        "invocation": "M",
+        "kind": "nmos",
+        "terminals": [
+          {
+            "order": 1,
+            "role": "D",
+            "net": "VOUT1"
+          },
+          {
+            "order": 2,
+            "role": "G",
+            "net": "VOUT2"
+          },
+          {
+            "order": 3,
+            "role": "S",
+            "net": "VSS"
+          },
+          {
+            "order": 4,
+            "role": "B",
+            "net": "VSS"
+          }
+        ],
+        "model": {
+          "state": "supplied",
+          "raw": "nmos4"
+        },
+        "model_definition": {
+          "state": "unresolved",
+          "raw": "nmos4",
+          "reason": "original model definition/version unavailable"
+        },
+        "parameters": [],
+        "raw": "M15 (VOUT1 VOUT2 VSS VSS) nmos4",
+        "lines": [
+          10
+        ],
+        "presence": {
+          "width": {
+            "state": "unspecified",
+            "raw": null,
+            "reason": "not present in original source"
+          },
+          "length": {
+            "state": "unspecified",
+            "raw": null,
+            "reason": "not present in original source"
+          },
+          "area": {
+            "state": "unspecified",
+            "raw": null,
+            "reason": "not present in original source"
+          },
+          "multiplicity": {
+            "state": "unspecified",
+            "raw": null,
+            "reason": "not present in original source"
+          }
+        }
+      },
+      {
+        "identity": "M14",
+        "invocation": "M",
+        "kind": "nmos",
+        "terminals": [
+          {
+            "order": 1,
+            "role": "D",
+            "net": "VOUT2"
+          },
+          {
+            "order": 2,
+            "role": "G",
+            "net": "VOUT1"
+          },
+          {
+            "order": 3,
+            "role": "S",
+            "net": "VSS"
+          },
+          {
+            "order": 4,
+            "role": "B",
+            "net": "VSS"
+          }
+        ],
+        "model": {
+          "state": "supplied",
+          "raw": "nmos4"
+        },
+        "model_definition": {
+          "state": "unresolved",
+          "raw": "nmos4",
+          "reason": "original model definition/version unavailable"
+        },
+        "parameters": [],
+        "raw": "M14 (VOUT2 VOUT1 VSS VSS) nmos4",
+        "lines": [
+          11
+        ],
+        "presence": {
+          "width": {
+            "state": "unspecified",
+            "raw": null,
+            "reason": "not present in original source"
+          },
+          "length": {
+            "state": "unspecified",
+            "raw": null,
+            "reason": "not present in original source"
+          },
+          "area": {
+            "state": "unspecified",
+            "raw": null,
+            "reason": "not present in original source"
+          },
+          "multiplicity": {
+            "state": "unspecified",
+            "raw": null,
+            "reason": "not present in original source"
+          }
+        }
+      },
+      {
+        "identity": "M13",
+        "invocation": "M",
+        "kind": "nmos",
+        "terminals": [
+          {
+            "order": 1,
+            "role": "D",
+            "net": "VOUT2"
+          },
+          {
+            "order": 2,
+            "role": "G",
+            "net": "VCLK2"
+          },
+          {
+            "order": 3,
+            "role": "S",
+            "net": "VSS"
+          },
+          {
+            "order": 4,
+            "role": "B",
+            "net": "VSS"
+          }
+        ],
+        "model": {
+          "state": "supplied",
+          "raw": "nmos4"
+        },
+        "model_definition": {
+          "state": "unresolved",
+          "raw": "nmos4",
+          "reason": "original model definition/version unavailable"
+        },
+        "parameters": [],
+        "raw": "M13 (VOUT2 VCLK2 VSS VSS) nmos4",
+        "lines": [
+          12
+        ],
+        "presence": {
+          "width": {
+            "state": "unspecified",
+            "raw": null,
+            "reason": "not present in original source"
+          },
+          "length": {
+            "state": "unspecified",
+            "raw": null,
+            "reason": "not present in original source"
+          },
+          "area": {
+            "state": "unspecified",
+            "raw": null,
+            "reason": "not present in original source"
+          },
+          "multiplicity": {
+            "state": "unspecified",
+            "raw": null,
+            "reason": "not present in original source"
+          }
+        }
+      },
+      {
+        "identity": "M7",
+        "invocation": "M",
+        "kind": "nmos",
+        "terminals": [
+          {
+            "order": 1,
+            "role": "D",
+            "net": "net41"
+          },
+          {
+            "order": 2,
+            "role": "G",
+            "net": "VCLK2"
+          },
+          {
+            "order": 3,
+            "role": "S",
+            "net": "VSS"
+          },
+          {
+            "order": 4,
+            "role": "B",
+            "net": "VSS"
+          }
+        ],
+        "model": {
+          "state": "supplied",
+          "raw": "nmos4"
+        },
+        "model_definition": {
+          "state": "unresolved",
+          "raw": "nmos4",
+          "reason": "original model definition/version unavailable"
+        },
+        "parameters": [],
+        "raw": "M7 (net41 VCLK2 VSS VSS) nmos4",
+        "lines": [
+          13
+        ],
+        "presence": {
+          "width": {
+            "state": "unspecified",
+            "raw": null,
+            "reason": "not present in original source"
+          },
+          "length": {
+            "state": "unspecified",
+            "raw": null,
+            "reason": "not present in original source"
+          },
+          "area": {
+            "state": "unspecified",
+            "raw": null,
+            "reason": "not present in original source"
+          },
+          "multiplicity": {
+            "state": "unspecified",
+            "raw": null,
+            "reason": "not present in original source"
+          }
+        }
+      },
+      {
+        "identity": "M6",
+        "invocation": "M",
+        "kind": "nmos",
+        "terminals": [
+          {
+            "order": 1,
+            "role": "D",
+            "net": "net38"
+          },
+          {
+            "order": 2,
+            "role": "G",
+            "net": "VCLK2"
+          },
+          {
+            "order": 3,
+            "role": "S",
+            "net": "VSS"
+          },
+          {
+            "order": 4,
+            "role": "B",
+            "net": "VSS"
+          }
+        ],
+        "model": {
+          "state": "supplied",
+          "raw": "nmos4"
+        },
+        "model_definition": {
+          "state": "unresolved",
+          "raw": "nmos4",
+          "reason": "original model definition/version unavailable"
+        },
+        "parameters": [],
+        "raw": "M6 (net38 VCLK2 VSS VSS) nmos4",
+        "lines": [
+          14
+        ],
+        "presence": {
+          "width": {
+            "state": "unspecified",
+            "raw": null,
+            "reason": "not present in original source"
+          },
+          "length": {
+            "state": "unspecified",
+            "raw": null,
+            "reason": "not present in original source"
+          },
+          "area": {
+            "state": "unspecified",
+            "raw": null,
+            "reason": "not present in original source"
+          },
+          "multiplicity": {
+            "state": "unspecified",
+            "raw": null,
+            "reason": "not present in original source"
+          }
+        }
+      },
+      {
+        "identity": "M5",
+        "invocation": "M",
+        "kind": "nmos",
+        "terminals": [
+          {
+            "order": 1,
+            "role": "D",
+            "net": "net23"
+          },
+          {
+            "order": 2,
+            "role": "G",
+            "net": "VDD"
+          },
+          {
+            "order": 3,
+            "role": "S",
+            "net": "VSS"
+          },
+          {
+            "order": 4,
+            "role": "B",
+            "net": "VSS"
+          }
+        ],
+        "model": {
+          "state": "supplied",
+          "raw": "nmos4"
+        },
+        "model_definition": {
+          "state": "unresolved",
+          "raw": "nmos4",
+          "reason": "original model definition/version unavailable"
+        },
+        "parameters": [],
+        "raw": "M5 (net23 VDD VSS VSS) nmos4",
+        "lines": [
+          15
+        ],
+        "presence": {
+          "width": {
+            "state": "unspecified",
+            "raw": null,
+            "reason": "not present in original source"
+          },
+          "length": {
+            "state": "unspecified",
+            "raw": null,
+            "reason": "not present in original source"
+          },
+          "area": {
+            "state": "unspecified",
+            "raw": null,
+            "reason": "not present in original source"
+          },
+          "multiplicity": {
+            "state": "unspecified",
+            "raw": null,
+            "reason": "not present in original source"
+          }
+        }
+      },
+      {
+        "identity": "M4",
+        "invocation": "M",
+        "kind": "nmos",
+        "terminals": [
+          {
+            "order": 1,
+            "role": "D",
+            "net": "net38"
+          },
+          {
+            "order": 2,
+            "role": "G",
+            "net": "net41"
+          },
+          {
+            "order": 3,
+            "role": "S",
+            "net": "net23"
+          },
+          {
+            "order": 4,
+            "role": "B",
+            "net": "VSS"
+          }
+        ],
+        "model": {
+          "state": "supplied",
+          "raw": "nmos4"
+        },
+        "model_definition": {
+          "state": "unresolved",
+          "raw": "nmos4",
+          "reason": "original model definition/version unavailable"
+        },
+        "parameters": [],
+        "raw": "M4 (net38 net41 net23 VSS) nmos4",
+        "lines": [
+          16
+        ],
+        "presence": {
+          "width": {
+            "state": "unspecified",
+            "raw": null,
+            "reason": "not present in original source"
+          },
+          "length": {
+            "state": "unspecified",
+            "raw": null,
+            "reason": "not present in original source"
+          },
+          "area": {
+            "state": "unspecified",
+            "raw": null,
+            "reason": "not present in original source"
+          },
+          "multiplicity": {
+            "state": "unspecified",
+            "raw": null,
+            "reason": "not present in original source"
+          }
+        }
+      },
+      {
+        "identity": "M3",
+        "invocation": "M",
+        "kind": "nmos",
+        "terminals": [
+          {
+            "order": 1,
+            "role": "D",
+            "net": "net41"
+          },
+          {
+            "order": 2,
+            "role": "G",
+            "net": "net38"
+          },
+          {
+            "order": 3,
+            "role": "S",
+            "net": "net23"
+          },
+          {
+            "order": 4,
+            "role": "B",
+            "net": "VSS"
+          }
+        ],
+        "model": {
+          "state": "supplied",
+          "raw": "nmos4"
+        },
+        "model_definition": {
+          "state": "unresolved",
+          "raw": "nmos4",
+          "reason": "original model definition/version unavailable"
+        },
+        "parameters": [],
+        "raw": "M3 (net41 net38 net23 VSS) nmos4",
+        "lines": [
+          17
+        ],
+        "presence": {
+          "width": {
+            "state": "unspecified",
+            "raw": null,
+            "reason": "not present in original source"
+          },
+          "length": {
+            "state": "unspecified",
+            "raw": null,
+            "reason": "not present in original source"
+          },
+          "area": {
+            "state": "unspecified",
+            "raw": null,
+            "reason": "not present in original source"
+          },
+          "multiplicity": {
+            "state": "unspecified",
+            "raw": null,
+            "reason": "not present in original source"
+          }
+        }
+      }
+    ],
+    "physical_lines": [
+      {
+        "line": 1,
+        "kind": "statement",
+        "raw": "M12 (VOUT1 net41 net48 VDD) pmos4"
+      },
+      {
+        "line": 2,
+        "kind": "statement",
+        "raw": "M11 (VOUT2 net38 net49 VDD) pmos4"
+      },
+      {
+        "line": 3,
+        "kind": "statement",
+        "raw": "M10 (net48 VOUT2 net18 VDD) pmos4"
+      },
+      {
+        "line": 4,
+        "kind": "statement",
+        "raw": "M9 (net49 VOUT1 net18 VDD) pmos4"
+      },
+      {
+        "line": 5,
+        "kind": "statement",
+        "raw": "M8 (net18 VCLK3 VDD VDD) pmos4"
+      },
+      {
+        "line": 6,
+        "kind": "statement",
+        "raw": "M2 (net41 VIN2 net24 VDD) pmos4"
+      },
+      {
+        "line": 7,
+        "kind": "statement",
+        "raw": "M1 (net38 VIN1 net24 VDD) pmos4"
+      },
+      {
+        "line": 8,
+        "kind": "statement",
+        "raw": "M0 (net24 VCLK1 VDD VDD) pmos4"
+      },
+      {
+        "line": 9,
+        "kind": "statement",
+        "raw": "M16 (VOUT1 VCLK2 VSS VSS) nmos4"
+      },
+      {
+        "line": 10,
+        "kind": "statement",
+        "raw": "M15 (VOUT1 VOUT2 VSS VSS) nmos4"
+      },
+      {
+        "line": 11,
+        "kind": "statement",
+        "raw": "M14 (VOUT2 VOUT1 VSS VSS) nmos4"
+      },
+      {
+        "line": 12,
+        "kind": "statement",
+        "raw": "M13 (VOUT2 VCLK2 VSS VSS) nmos4"
+      },
+      {
+        "line": 13,
+        "kind": "statement",
+        "raw": "M7 (net41 VCLK2 VSS VSS) nmos4"
+      },
+      {
+        "line": 14,
+        "kind": "statement",
+        "raw": "M6 (net38 VCLK2 VSS VSS) nmos4"
+      },
+      {
+        "line": 15,
+        "kind": "statement",
+        "raw": "M5 (net23 VDD VSS VSS) nmos4"
+      },
+      {
+        "line": 16,
+        "kind": "statement",
+        "raw": "M4 (net38 net41 net23 VSS) nmos4"
+      },
+      {
+        "line": 17,
+        "kind": "statement",
+        "raw": "M3 (net41 net38 net23 VSS) nmos4"
+      }
+    ],
+    "statements": [
+      {
+        "kind": "device",
+        "raw": "M12 (VOUT1 net41 net48 VDD) pmos4",
+        "lines": [
+          1
+        ]
+      },
+      {
+        "kind": "device",
+        "raw": "M11 (VOUT2 net38 net49 VDD) pmos4",
+        "lines": [
+          2
+        ]
+      },
+      {
+        "kind": "device",
+        "raw": "M10 (net48 VOUT2 net18 VDD) pmos4",
+        "lines": [
+          3
+        ]
+      },
+      {
+        "kind": "device",
+        "raw": "M9 (net49 VOUT1 net18 VDD) pmos4",
+        "lines": [
+          4
+        ]
+      },
+      {
+        "kind": "device",
+        "raw": "M8 (net18 VCLK3 VDD VDD) pmos4",
+        "lines": [
+          5
+        ]
+      },
+      {
+        "kind": "device",
+        "raw": "M2 (net41 VIN2 net24 VDD) pmos4",
+        "lines": [
+          6
+        ]
+      },
+      {
+        "kind": "device",
+        "raw": "M1 (net38 VIN1 net24 VDD) pmos4",
+        "lines": [
+          7
+        ]
+      },
+      {
+        "kind": "device",
+        "raw": "M0 (net24 VCLK1 VDD VDD) pmos4",
+        "lines": [
+          8
+        ]
+      },
+      {
+        "kind": "device",
+        "raw": "M16 (VOUT1 VCLK2 VSS VSS) nmos4",
+        "lines": [
+          9
+        ]
+      },
+      {
+        "kind": "device",
+        "raw": "M15 (VOUT1 VOUT2 VSS VSS) nmos4",
+        "lines": [
+          10
+        ]
+      },
+      {
+        "kind": "device",
+        "raw": "M14 (VOUT2 VOUT1 VSS VSS) nmos4",
+        "lines": [
+          11
+        ]
+      },
+      {
+        "kind": "device",
+        "raw": "M13 (VOUT2 VCLK2 VSS VSS) nmos4",
+        "lines": [
+          12
+        ]
+      },
+      {
+        "kind": "device",
+        "raw": "M7 (net41 VCLK2 VSS VSS) nmos4",
+        "lines": [
+          13
+        ]
+      },
+      {
+        "kind": "device",
+        "raw": "M6 (net38 VCLK2 VSS VSS) nmos4",
+        "lines": [
+          14
+        ]
+      },
+      {
+        "kind": "device",
+        "raw": "M5 (net23 VDD VSS VSS) nmos4",
+        "lines": [
+          15
+        ]
+      },
+      {
+        "kind": "device",
+        "raw": "M4 (net38 net41 net23 VSS) nmos4",
+        "lines": [
+          16
+        ]
+      },
+      {
+        "kind": "device",
+        "raw": "M3 (net41 net38 net23 VSS) nmos4",
+        "lines": [
+          17
+        ]
+      }
+    ],
+    "directives": [],
+    "dependencies": [],
+    "dataset_port_hint": {
+      "ports": [
+        "VDD",
+        "VSS",
+        "VIN1",
+        "VIN2",
+        "VOUT1",
+        "VOUT2",
+        "VCLK1",
+        "VCLK2",
+        "VCLK3"
+      ],
+      "source_path": "/workspace/n2s-cloud/continuation/benchmark-curator-DEV-admission-01/cases/AG/02/Dataset/1051/Port1051.txt",
+      "source_sha256": "d7eaed4ce7e08085329972ce290c1404e9f06144dbed437e1ff856dd225f9413",
+      "declared_formals": false
+    }
+  },
+  "expected_prepare_full": {
+    "status": "prepared",
+    "structural_only": true
+  },
+  "expected_prepare_limited": {
+    "status": "reject_full_type"
+  },
+  "runtime_source_type": "n2s.source_contract.SourceFacts",
+  "case_policy": "sensitive",
+  "device_count": 17,
+  "role_count": 68,
+  "circuit": {
+    "runtime_class": "n2s.netlist.Circuit",
+    "dialect": "spectre",
+    "ports": [],
+    "interface_ports": [],
+    "globals": [],
+    "interface_aliases": {},
+    "interface_ground": null,
+    "interface_ground_empty_equivalent_allowed": true,
+    "subckts": {},
+    "hierarchy": {},
+    "ledger": null,
+    "meta_value_types": "canon",
+    "devices": [
+      {
+        "name": "M12",
+        "path": [
+          "M12"
+        ],
+        "kind": "pmos",
+        "dialect": "spectre",
+        "source_scope": null,
+        "source_invocation": "spectre_instance",
+        "transport_letter": "M",
+        "spiceprefix": "M",
+        "pins_ordered": [
+          {
+            "order": 1,
+            "source_role": "D",
+            "role": "d",
+            "net": "VOUT1"
+          },
+          {
+            "order": 2,
+            "source_role": "G",
+            "role": "g",
+            "net": "net41"
+          },
+          {
+            "order": 3,
+            "source_role": "S",
+            "role": "s",
+            "net": "net48"
+          },
+          {
+            "order": 4,
+            "source_role": "B",
+            "role": "b",
+            "net": "VDD"
+          }
+        ],
+        "model": {
+          "runtime_class": "n2s.semantics.Canon",
+          "kind": "id",
+          "text": "pmos4",
+          "value_decimal": null,
+          "scope": null,
+          "dialect": "spectre"
+        },
+        "model_presence": {
+          "state": "supplied",
+          "raw": "pmos4"
+        },
+        "model_definition": {
+          "state": "unresolved",
+          "raw": "pmos4",
+          "reason": "original model definition/version unavailable"
+        },
+        "params_raw_ordered": [],
+        "params_ordered": [],
+        "mult_decimal": "1",
+        "mult_provenance": {
+          "kind": "computation_sentinel",
+          "source_key": null,
+          "source_raw": null,
+          "does_not_multiply_MF_MULT_NF": true
+        },
+        "computation_sentinels": [
+          {
+            "field": "mult",
+            "value_decimal": "1",
+            "source_state": "unspecified",
+            "source_parameter": "m",
+            "reason": "existing Device requires a neutral computation count",
+            "never_emit_as_source": true
+          }
+        ]
+      },
+      {
+        "name": "M11",
+        "path": [
+          "M11"
+        ],
+        "kind": "pmos",
+        "dialect": "spectre",
+        "source_scope": null,
+        "source_invocation": "spectre_instance",
+        "transport_letter": "M",
+        "spiceprefix": "M",
+        "pins_ordered": [
+          {
+            "order": 1,
+            "source_role": "D",
+            "role": "d",
+            "net": "VOUT2"
+          },
+          {
+            "order": 2,
+            "source_role": "G",
+            "role": "g",
+            "net": "net38"
+          },
+          {
+            "order": 3,
+            "source_role": "S",
+            "role": "s",
+            "net": "net49"
+          },
+          {
+            "order": 4,
+            "source_role": "B",
+            "role": "b",
+            "net": "VDD"
+          }
+        ],
+        "model": {
+          "runtime_class": "n2s.semantics.Canon",
+          "kind": "id",
+          "text": "pmos4",
+          "value_decimal": null,
+          "scope": null,
+          "dialect": "spectre"
+        },
+        "model_presence": {
+          "state": "supplied",
+          "raw": "pmos4"
+        },
+        "model_definition": {
+          "state": "unresolved",
+          "raw": "pmos4",
+          "reason": "original model definition/version unavailable"
+        },
+        "params_raw_ordered": [],
+        "params_ordered": [],
+        "mult_decimal": "1",
+        "mult_provenance": {
+          "kind": "computation_sentinel",
+          "source_key": null,
+          "source_raw": null,
+          "does_not_multiply_MF_MULT_NF": true
+        },
+        "computation_sentinels": [
+          {
+            "field": "mult",
+            "value_decimal": "1",
+            "source_state": "unspecified",
+            "source_parameter": "m",
+            "reason": "existing Device requires a neutral computation count",
+            "never_emit_as_source": true
+          }
+        ]
+      },
+      {
+        "name": "M10",
+        "path": [
+          "M10"
+        ],
+        "kind": "pmos",
+        "dialect": "spectre",
+        "source_scope": null,
+        "source_invocation": "spectre_instance",
+        "transport_letter": "M",
+        "spiceprefix": "M",
+        "pins_ordered": [
+          {
+            "order": 1,
+            "source_role": "D",
+            "role": "d",
+            "net": "net48"
+          },
+          {
+            "order": 2,
+            "source_role": "G",
+            "role": "g",
+            "net": "VOUT2"
+          },
+          {
+            "order": 3,
+            "source_role": "S",
+            "role": "s",
+            "net": "net18"
+          },
+          {
+            "order": 4,
+            "source_role": "B",
+            "role": "b",
+            "net": "VDD"
+          }
+        ],
+        "model": {
+          "runtime_class": "n2s.semantics.Canon",
+          "kind": "id",
+          "text": "pmos4",
+          "value_decimal": null,
+          "scope": null,
+          "dialect": "spectre"
+        },
+        "model_presence": {
+          "state": "supplied",
+          "raw": "pmos4"
+        },
+        "model_definition": {
+          "state": "unresolved",
+          "raw": "pmos4",
+          "reason": "original model definition/version unavailable"
+        },
+        "params_raw_ordered": [],
+        "params_ordered": [],
+        "mult_decimal": "1",
+        "mult_provenance": {
+          "kind": "computation_sentinel",
+          "source_key": null,
+          "source_raw": null,
+          "does_not_multiply_MF_MULT_NF": true
+        },
+        "computation_sentinels": [
+          {
+            "field": "mult",
+            "value_decimal": "1",
+            "source_state": "unspecified",
+            "source_parameter": "m",
+            "reason": "existing Device requires a neutral computation count",
+            "never_emit_as_source": true
+          }
+        ]
+      },
+      {
+        "name": "M9",
+        "path": [
+          "M9"
+        ],
+        "kind": "pmos",
+        "dialect": "spectre",
+        "source_scope": null,
+        "source_invocation": "spectre_instance",
+        "transport_letter": "M",
+        "spiceprefix": "M",
+        "pins_ordered": [
+          {
+            "order": 1,
+            "source_role": "D",
+            "role": "d",
+            "net": "net49"
+          },
+          {
+            "order": 2,
+            "source_role": "G",
+            "role": "g",
+            "net": "VOUT1"
+          },
+          {
+            "order": 3,
+            "source_role": "S",
+            "role": "s",
+            "net": "net18"
+          },
+          {
+            "order": 4,
+            "source_role": "B",
+            "role": "b",
+            "net": "VDD"
+          }
+        ],
+        "model": {
+          "runtime_class": "n2s.semantics.Canon",
+          "kind": "id",
+          "text": "pmos4",
+          "value_decimal": null,
+          "scope": null,
+          "dialect": "spectre"
+        },
+        "model_presence": {
+          "state": "supplied",
+          "raw": "pmos4"
+        },
+        "model_definition": {
+          "state": "unresolved",
+          "raw": "pmos4",
+          "reason": "original model definition/version unavailable"
+        },
+        "params_raw_ordered": [],
+        "params_ordered": [],
+        "mult_decimal": "1",
+        "mult_provenance": {
+          "kind": "computation_sentinel",
+          "source_key": null,
+          "source_raw": null,
+          "does_not_multiply_MF_MULT_NF": true
+        },
+        "computation_sentinels": [
+          {
+            "field": "mult",
+            "value_decimal": "1",
+            "source_state": "unspecified",
+            "source_parameter": "m",
+            "reason": "existing Device requires a neutral computation count",
+            "never_emit_as_source": true
+          }
+        ]
+      },
+      {
+        "name": "M8",
+        "path": [
+          "M8"
+        ],
+        "kind": "pmos",
+        "dialect": "spectre",
+        "source_scope": null,
+        "source_invocation": "spectre_instance",
+        "transport_letter": "M",
+        "spiceprefix": "M",
+        "pins_ordered": [
+          {
+            "order": 1,
+            "source_role": "D",
+            "role": "d",
+            "net": "net18"
+          },
+          {
+            "order": 2,
+            "source_role": "G",
+            "role": "g",
+            "net": "VCLK3"
+          },
+          {
+            "order": 3,
+            "source_role": "S",
+            "role": "s",
+            "net": "VDD"
+          },
+          {
+            "order": 4,
+            "source_role": "B",
+            "role": "b",
+            "net": "VDD"
+          }
+        ],
+        "model": {
+          "runtime_class": "n2s.semantics.Canon",
+          "kind": "id",
+          "text": "pmos4",
+          "value_decimal": null,
+          "scope": null,
+          "dialect": "spectre"
+        },
+        "model_presence": {
+          "state": "supplied",
+          "raw": "pmos4"
+        },
+        "model_definition": {
+          "state": "unresolved",
+          "raw": "pmos4",
+          "reason": "original model definition/version unavailable"
+        },
+        "params_raw_ordered": [],
+        "params_ordered": [],
+        "mult_decimal": "1",
+        "mult_provenance": {
+          "kind": "computation_sentinel",
+          "source_key": null,
+          "source_raw": null,
+          "does_not_multiply_MF_MULT_NF": true
+        },
+        "computation_sentinels": [
+          {
+            "field": "mult",
+            "value_decimal": "1",
+            "source_state": "unspecified",
+            "source_parameter": "m",
+            "reason": "existing Device requires a neutral computation count",
+            "never_emit_as_source": true
+          }
+        ]
+      },
+      {
+        "name": "M2",
+        "path": [
+          "M2"
+        ],
+        "kind": "pmos",
+        "dialect": "spectre",
+        "source_scope": null,
+        "source_invocation": "spectre_instance",
+        "transport_letter": "M",
+        "spiceprefix": "M",
+        "pins_ordered": [
+          {
+            "order": 1,
+            "source_role": "D",
+            "role": "d",
+            "net": "net41"
+          },
+          {
+            "order": 2,
+            "source_role": "G",
+            "role": "g",
+            "net": "VIN2"
+          },
+          {
+            "order": 3,
+            "source_role": "S",
+            "role": "s",
+            "net": "net24"
+          },
+          {
+            "order": 4,
+            "source_role": "B",
+            "role": "b",
+            "net": "VDD"
+          }
+        ],
+        "model": {
+          "runtime_class": "n2s.semantics.Canon",
+          "kind": "id",
+          "text": "pmos4",
+          "value_decimal": null,
+          "scope": null,
+          "dialect": "spectre"
+        },
+        "model_presence": {
+          "state": "supplied",
+          "raw": "pmos4"
+        },
+        "model_definition": {
+          "state": "unresolved",
+          "raw": "pmos4",
+          "reason": "original model definition/version unavailable"
+        },
+        "params_raw_ordered": [],
+        "params_ordered": [],
+        "mult_decimal": "1",
+        "mult_provenance": {
+          "kind": "computation_sentinel",
+          "source_key": null,
+          "source_raw": null,
+          "does_not_multiply_MF_MULT_NF": true
+        },
+        "computation_sentinels": [
+          {
+            "field": "mult",
+            "value_decimal": "1",
+            "source_state": "unspecified",
+            "source_parameter": "m",
+            "reason": "existing Device requires a neutral computation count",
+            "never_emit_as_source": true
+          }
+        ]
+      },
+      {
+        "name": "M1",
+        "path": [
+          "M1"
+        ],
+        "kind": "pmos",
+        "dialect": "spectre",
+        "source_scope": null,
+        "source_invocation": "spectre_instance",
+        "transport_letter": "M",
+        "spiceprefix": "M",
+        "pins_ordered": [
+          {
+            "order": 1,
+            "source_role": "D",
+            "role": "d",
+            "net": "net38"
+          },
+          {
+            "order": 2,
+            "source_role": "G",
+            "role": "g",
+            "net": "VIN1"
+          },
+          {
+            "order": 3,
+            "source_role": "S",
+            "role": "s",
+            "net": "net24"
+          },
+          {
+            "order": 4,
+            "source_role": "B",
+            "role": "b",
+            "net": "VDD"
+          }
+        ],
+        "model": {
+          "runtime_class": "n2s.semantics.Canon",
+          "kind": "id",
+          "text": "pmos4",
+          "value_decimal": null,
+          "scope": null,
+          "dialect": "spectre"
+        },
+        "model_presence": {
+          "state": "supplied",
+          "raw": "pmos4"
+        },
+        "model_definition": {
+          "state": "unresolved",
+          "raw": "pmos4",
+          "reason": "original model definition/version unavailable"
+        },
+        "params_raw_ordered": [],
+        "params_ordered": [],
+        "mult_decimal": "1",
+        "mult_provenance": {
+          "kind": "computation_sentinel",
+          "source_key": null,
+          "source_raw": null,
+          "does_not_multiply_MF_MULT_NF": true
+        },
+        "computation_sentinels": [
+          {
+            "field": "mult",
+            "value_decimal": "1",
+            "source_state": "unspecified",
+            "source_parameter": "m",
+            "reason": "existing Device requires a neutral computation count",
+            "never_emit_as_source": true
+          }
+        ]
+      },
+      {
+        "name": "M0",
+        "path": [
+          "M0"
+        ],
+        "kind": "pmos",
+        "dialect": "spectre",
+        "source_scope": null,
+        "source_invocation": "spectre_instance",
+        "transport_letter": "M",
+        "spiceprefix": "M",
+        "pins_ordered": [
+          {
+            "order": 1,
+            "source_role": "D",
+            "role": "d",
+            "net": "net24"
+          },
+          {
+            "order": 2,
+            "source_role": "G",
+            "role": "g",
+            "net": "VCLK1"
+          },
+          {
+            "order": 3,
+            "source_role": "S",
+            "role": "s",
+            "net": "VDD"
+          },
+          {
+            "order": 4,
+            "source_role": "B",
+            "role": "b",
+            "net": "VDD"
+          }
+        ],
+        "model": {
+          "runtime_class": "n2s.semantics.Canon",
+          "kind": "id",
+          "text": "pmos4",
+          "value_decimal": null,
+          "scope": null,
+          "dialect": "spectre"
+        },
+        "model_presence": {
+          "state": "supplied",
+          "raw": "pmos4"
+        },
+        "model_definition": {
+          "state": "unresolved",
+          "raw": "pmos4",
+          "reason": "original model definition/version unavailable"
+        },
+        "params_raw_ordered": [],
+        "params_ordered": [],
+        "mult_decimal": "1",
+        "mult_provenance": {
+          "kind": "computation_sentinel",
+          "source_key": null,
+          "source_raw": null,
+          "does_not_multiply_MF_MULT_NF": true
+        },
+        "computation_sentinels": [
+          {
+            "field": "mult",
+            "value_decimal": "1",
+            "source_state": "unspecified",
+            "source_parameter": "m",
+            "reason": "existing Device requires a neutral computation count",
+            "never_emit_as_source": true
+          }
+        ]
+      },
+      {
+        "name": "M16",
+        "path": [
+          "M16"
+        ],
+        "kind": "nmos",
+        "dialect": "spectre",
+        "source_scope": null,
+        "source_invocation": "spectre_instance",
+        "transport_letter": "M",
+        "spiceprefix": "M",
+        "pins_ordered": [
+          {
+            "order": 1,
+            "source_role": "D",
+            "role": "d",
+            "net": "VOUT1"
+          },
+          {
+            "order": 2,
+            "source_role": "G",
+            "role": "g",
+            "net": "VCLK2"
+          },
+          {
+            "order": 3,
+            "source_role": "S",
+            "role": "s",
+            "net": "VSS"
+          },
+          {
+            "order": 4,
+            "source_role": "B",
+            "role": "b",
+            "net": "VSS"
+          }
+        ],
+        "model": {
+          "runtime_class": "n2s.semantics.Canon",
+          "kind": "id",
+          "text": "nmos4",
+          "value_decimal": null,
+          "scope": null,
+          "dialect": "spectre"
+        },
+        "model_presence": {
+          "state": "supplied",
+          "raw": "nmos4"
+        },
+        "model_definition": {
+          "state": "unresolved",
+          "raw": "nmos4",
+          "reason": "original model definition/version unavailable"
+        },
+        "params_raw_ordered": [],
+        "params_ordered": [],
+        "mult_decimal": "1",
+        "mult_provenance": {
+          "kind": "computation_sentinel",
+          "source_key": null,
+          "source_raw": null,
+          "does_not_multiply_MF_MULT_NF": true
+        },
+        "computation_sentinels": [
+          {
+            "field": "mult",
+            "value_decimal": "1",
+            "source_state": "unspecified",
+            "source_parameter": "m",
+            "reason": "existing Device requires a neutral computation count",
+            "never_emit_as_source": true
+          }
+        ]
+      },
+      {
+        "name": "M15",
+        "path": [
+          "M15"
+        ],
+        "kind": "nmos",
+        "dialect": "spectre",
+        "source_scope": null,
+        "source_invocation": "spectre_instance",
+        "transport_letter": "M",
+        "spiceprefix": "M",
+        "pins_ordered": [
+          {
+            "order": 1,
+            "source_role": "D",
+            "role": "d",
+            "net": "VOUT1"
+          },
+          {
+            "order": 2,
+            "source_role": "G",
+            "role": "g",
+            "net": "VOUT2"
+          },
+          {
+            "order": 3,
+            "source_role": "S",
+            "role": "s",
+            "net": "VSS"
+          },
+          {
+            "order": 4,
+            "source_role": "B",
+            "role": "b",
+            "net": "VSS"
+          }
+        ],
+        "model": {
+          "runtime_class": "n2s.semantics.Canon",
+          "kind": "id",
+          "text": "nmos4",
+          "value_decimal": null,
+          "scope": null,
+          "dialect": "spectre"
+        },
+        "model_presence": {
+          "state": "supplied",
+          "raw": "nmos4"
+        },
+        "model_definition": {
+          "state": "unresolved",
+          "raw": "nmos4",
+          "reason": "original model definition/version unavailable"
+        },
+        "params_raw_ordered": [],
+        "params_ordered": [],
+        "mult_decimal": "1",
+        "mult_provenance": {
+          "kind": "computation_sentinel",
+          "source_key": null,
+          "source_raw": null,
+          "does_not_multiply_MF_MULT_NF": true
+        },
+        "computation_sentinels": [
+          {
+            "field": "mult",
+            "value_decimal": "1",
+            "source_state": "unspecified",
+            "source_parameter": "m",
+            "reason": "existing Device requires a neutral computation count",
+            "never_emit_as_source": true
+          }
+        ]
+      },
+      {
+        "name": "M14",
+        "path": [
+          "M14"
+        ],
+        "kind": "nmos",
+        "dialect": "spectre",
+        "source_scope": null,
+        "source_invocation": "spectre_instance",
+        "transport_letter": "M",
+        "spiceprefix": "M",
+        "pins_ordered": [
+          {
+            "order": 1,
+            "source_role": "D",
+            "role": "d",
+            "net": "VOUT2"
+          },
+          {
+            "order": 2,
+            "source_role": "G",
+            "role": "g",
+            "net": "VOUT1"
+          },
+          {
+            "order": 3,
+            "source_role": "S",
+            "role": "s",
+            "net": "VSS"
+          },
+          {
+            "order": 4,
+            "source_role": "B",
+            "role": "b",
+            "net": "VSS"
+          }
+        ],
+        "model": {
+          "runtime_class": "n2s.semantics.Canon",
+          "kind": "id",
+          "text": "nmos4",
+          "value_decimal": null,
+          "scope": null,
+          "dialect": "spectre"
+        },
+        "model_presence": {
+          "state": "supplied",
+          "raw": "nmos4"
+        },
+        "model_definition": {
+          "state": "unresolved",
+          "raw": "nmos4",
+          "reason": "original model definition/version unavailable"
+        },
+        "params_raw_ordered": [],
+        "params_ordered": [],
+        "mult_decimal": "1",
+        "mult_provenance": {
+          "kind": "computation_sentinel",
+          "source_key": null,
+          "source_raw": null,
+          "does_not_multiply_MF_MULT_NF": true
+        },
+        "computation_sentinels": [
+          {
+            "field": "mult",
+            "value_decimal": "1",
+            "source_state": "unspecified",
+            "source_parameter": "m",
+            "reason": "existing Device requires a neutral computation count",
+            "never_emit_as_source": true
+          }
+        ]
+      },
+      {
+        "name": "M13",
+        "path": [
+          "M13"
+        ],
+        "kind": "nmos",
+        "dialect": "spectre",
+        "source_scope": null,
+        "source_invocation": "spectre_instance",
+        "transport_letter": "M",
+        "spiceprefix": "M",
+        "pins_ordered": [
+          {
+            "order": 1,
+            "source_role": "D",
+            "role": "d",
+            "net": "VOUT2"
+          },
+          {
+            "order": 2,
+            "source_role": "G",
+            "role": "g",
+            "net": "VCLK2"
+          },
+          {
+            "order": 3,
+            "source_role": "S",
+            "role": "s",
+            "net": "VSS"
+          },
+          {
+            "order": 4,
+            "source_role": "B",
+            "role": "b",
+            "net": "VSS"
+          }
+        ],
+        "model": {
+          "runtime_class": "n2s.semantics.Canon",
+          "kind": "id",
+          "text": "nmos4",
+          "value_decimal": null,
+          "scope": null,
+          "dialect": "spectre"
+        },
+        "model_presence": {
+          "state": "supplied",
+          "raw": "nmos4"
+        },
+        "model_definition": {
+          "state": "unresolved",
+          "raw": "nmos4",
+          "reason": "original model definition/version unavailable"
+        },
+        "params_raw_ordered": [],
+        "params_ordered": [],
+        "mult_decimal": "1",
+        "mult_provenance": {
+          "kind": "computation_sentinel",
+          "source_key": null,
+          "source_raw": null,
+          "does_not_multiply_MF_MULT_NF": true
+        },
+        "computation_sentinels": [
+          {
+            "field": "mult",
+            "value_decimal": "1",
+            "source_state": "unspecified",
+            "source_parameter": "m",
+            "reason": "existing Device requires a neutral computation count",
+            "never_emit_as_source": true
+          }
+        ]
+      },
+      {
+        "name": "M7",
+        "path": [
+          "M7"
+        ],
+        "kind": "nmos",
+        "dialect": "spectre",
+        "source_scope": null,
+        "source_invocation": "spectre_instance",
+        "transport_letter": "M",
+        "spiceprefix": "M",
+        "pins_ordered": [
+          {
+            "order": 1,
+            "source_role": "D",
+            "role": "d",
+            "net": "net41"
+          },
+          {
+            "order": 2,
+            "source_role": "G",
+            "role": "g",
+            "net": "VCLK2"
+          },
+          {
+            "order": 3,
+            "source_role": "S",
+            "role": "s",
+            "net": "VSS"
+          },
+          {
+            "order": 4,
+            "source_role": "B",
+            "role": "b",
+            "net": "VSS"
+          }
+        ],
+        "model": {
+          "runtime_class": "n2s.semantics.Canon",
+          "kind": "id",
+          "text": "nmos4",
+          "value_decimal": null,
+          "scope": null,
+          "dialect": "spectre"
+        },
+        "model_presence": {
+          "state": "supplied",
+          "raw": "nmos4"
+        },
+        "model_definition": {
+          "state": "unresolved",
+          "raw": "nmos4",
+          "reason": "original model definition/version unavailable"
+        },
+        "params_raw_ordered": [],
+        "params_ordered": [],
+        "mult_decimal": "1",
+        "mult_provenance": {
+          "kind": "computation_sentinel",
+          "source_key": null,
+          "source_raw": null,
+          "does_not_multiply_MF_MULT_NF": true
+        },
+        "computation_sentinels": [
+          {
+            "field": "mult",
+            "value_decimal": "1",
+            "source_state": "unspecified",
+            "source_parameter": "m",
+            "reason": "existing Device requires a neutral computation count",
+            "never_emit_as_source": true
+          }
+        ]
+      },
+      {
+        "name": "M6",
+        "path": [
+          "M6"
+        ],
+        "kind": "nmos",
+        "dialect": "spectre",
+        "source_scope": null,
+        "source_invocation": "spectre_instance",
+        "transport_letter": "M",
+        "spiceprefix": "M",
+        "pins_ordered": [
+          {
+            "order": 1,
+            "source_role": "D",
+            "role": "d",
+            "net": "net38"
+          },
+          {
+            "order": 2,
+            "source_role": "G",
+            "role": "g",
+            "net": "VCLK2"
+          },
+          {
+            "order": 3,
+            "source_role": "S",
+            "role": "s",
+            "net": "VSS"
+          },
+          {
+            "order": 4,
+            "source_role": "B",
+            "role": "b",
+            "net": "VSS"
+          }
+        ],
+        "model": {
+          "runtime_class": "n2s.semantics.Canon",
+          "kind": "id",
+          "text": "nmos4",
+          "value_decimal": null,
+          "scope": null,
+          "dialect": "spectre"
+        },
+        "model_presence": {
+          "state": "supplied",
+          "raw": "nmos4"
+        },
+        "model_definition": {
+          "state": "unresolved",
+          "raw": "nmos4",
+          "reason": "original model definition/version unavailable"
+        },
+        "params_raw_ordered": [],
+        "params_ordered": [],
+        "mult_decimal": "1",
+        "mult_provenance": {
+          "kind": "computation_sentinel",
+          "source_key": null,
+          "source_raw": null,
+          "does_not_multiply_MF_MULT_NF": true
+        },
+        "computation_sentinels": [
+          {
+            "field": "mult",
+            "value_decimal": "1",
+            "source_state": "unspecified",
+            "source_parameter": "m",
+            "reason": "existing Device requires a neutral computation count",
+            "never_emit_as_source": true
+          }
+        ]
+      },
+      {
+        "name": "M5",
+        "path": [
+          "M5"
+        ],
+        "kind": "nmos",
+        "dialect": "spectre",
+        "source_scope": null,
+        "source_invocation": "spectre_instance",
+        "transport_letter": "M",
+        "spiceprefix": "M",
+        "pins_ordered": [
+          {
+            "order": 1,
+            "source_role": "D",
+            "role": "d",
+            "net": "net23"
+          },
+          {
+            "order": 2,
+            "source_role": "G",
+            "role": "g",
+            "net": "VDD"
+          },
+          {
+            "order": 3,
+            "source_role": "S",
+            "role": "s",
+            "net": "VSS"
+          },
+          {
+            "order": 4,
+            "source_role": "B",
+            "role": "b",
+            "net": "VSS"
+          }
+        ],
+        "model": {
+          "runtime_class": "n2s.semantics.Canon",
+          "kind": "id",
+          "text": "nmos4",
+          "value_decimal": null,
+          "scope": null,
+          "dialect": "spectre"
+        },
+        "model_presence": {
+          "state": "supplied",
+          "raw": "nmos4"
+        },
+        "model_definition": {
+          "state": "unresolved",
+          "raw": "nmos4",
+          "reason": "original model definition/version unavailable"
+        },
+        "params_raw_ordered": [],
+        "params_ordered": [],
+        "mult_decimal": "1",
+        "mult_provenance": {
+          "kind": "computation_sentinel",
+          "source_key": null,
+          "source_raw": null,
+          "does_not_multiply_MF_MULT_NF": true
+        },
+        "computation_sentinels": [
+          {
+            "field": "mult",
+            "value_decimal": "1",
+            "source_state": "unspecified",
+            "source_parameter": "m",
+            "reason": "existing Device requires a neutral computation count",
+            "never_emit_as_source": true
+          }
+        ]
+      },
+      {
+        "name": "M4",
+        "path": [
+          "M4"
+        ],
+        "kind": "nmos",
+        "dialect": "spectre",
+        "source_scope": null,
+        "source_invocation": "spectre_instance",
+        "transport_letter": "M",
+        "spiceprefix": "M",
+        "pins_ordered": [
+          {
+            "order": 1,
+            "source_role": "D",
+            "role": "d",
+            "net": "net38"
+          },
+          {
+            "order": 2,
+            "source_role": "G",
+            "role": "g",
+            "net": "net41"
+          },
+          {
+            "order": 3,
+            "source_role": "S",
+            "role": "s",
+            "net": "net23"
+          },
+          {
+            "order": 4,
+            "source_role": "B",
+            "role": "b",
+            "net": "VSS"
+          }
+        ],
+        "model": {
+          "runtime_class": "n2s.semantics.Canon",
+          "kind": "id",
+          "text": "nmos4",
+          "value_decimal": null,
+          "scope": null,
+          "dialect": "spectre"
+        },
+        "model_presence": {
+          "state": "supplied",
+          "raw": "nmos4"
+        },
+        "model_definition": {
+          "state": "unresolved",
+          "raw": "nmos4",
+          "reason": "original model definition/version unavailable"
+        },
+        "params_raw_ordered": [],
+        "params_ordered": [],
+        "mult_decimal": "1",
+        "mult_provenance": {
+          "kind": "computation_sentinel",
+          "source_key": null,
+          "source_raw": null,
+          "does_not_multiply_MF_MULT_NF": true
+        },
+        "computation_sentinels": [
+          {
+            "field": "mult",
+            "value_decimal": "1",
+            "source_state": "unspecified",
+            "source_parameter": "m",
+            "reason": "existing Device requires a neutral computation count",
+            "never_emit_as_source": true
+          }
+        ]
+      },
+      {
+        "name": "M3",
+        "path": [
+          "M3"
+        ],
+        "kind": "nmos",
+        "dialect": "spectre",
+        "source_scope": null,
+        "source_invocation": "spectre_instance",
+        "transport_letter": "M",
+        "spiceprefix": "M",
+        "pins_ordered": [
+          {
+            "order": 1,
+            "source_role": "D",
+            "role": "d",
+            "net": "net41"
+          },
+          {
+            "order": 2,
+            "source_role": "G",
+            "role": "g",
+            "net": "net38"
+          },
+          {
+            "order": 3,
+            "source_role": "S",
+            "role": "s",
+            "net": "net23"
+          },
+          {
+            "order": 4,
+            "source_role": "B",
+            "role": "b",
+            "net": "VSS"
+          }
+        ],
+        "model": {
+          "runtime_class": "n2s.semantics.Canon",
+          "kind": "id",
+          "text": "nmos4",
+          "value_decimal": null,
+          "scope": null,
+          "dialect": "spectre"
+        },
+        "model_presence": {
+          "state": "supplied",
+          "raw": "nmos4"
+        },
+        "model_definition": {
+          "state": "unresolved",
+          "raw": "nmos4",
+          "reason": "original model definition/version unavailable"
+        },
+        "params_raw_ordered": [],
+        "params_ordered": [],
+        "mult_decimal": "1",
+        "mult_provenance": {
+          "kind": "computation_sentinel",
+          "source_key": null,
+          "source_raw": null,
+          "does_not_multiply_MF_MULT_NF": true
+        },
+        "computation_sentinels": [
+          {
+            "field": "mult",
+            "value_decimal": "1",
+            "source_state": "unspecified",
+            "source_parameter": "m",
+            "reason": "existing Device requires a neutral computation count",
+            "never_emit_as_source": true
+          }
+        ]
+      }
+    ]
+  },
+  "required_electrical_names": [],
+  "dataset_hints_not_formals": [
+    "VDD",
+    "VSS",
+    "VIN1",
+    "VIN2",
+    "VOUT1",
+    "VOUT2",
+    "VCLK1",
+    "VCLK2",
+    "VCLK3"
+  ],
+  "internal_names_preserved_without_forced_anchor": [
+    "VOUT1",
+    "net41",
+    "net48",
+    "VDD",
+    "VOUT2",
+    "net38",
+    "net49",
+    "net18",
+    "VCLK3",
+    "VIN2",
+    "net24",
+    "VIN1",
+    "VCLK1",
+    "VCLK2",
+    "VSS",
+    "net23"
+  ],
+  "source_ledger_reference": {
+    "golden_sha256": "fafda5f321c268fda6caba01638ee88925377008f8dc8fa15805b3ba2c3b1b58",
+    "golden_fields": [
+      "statements",
+      "physical_lines",
+      "directives",
+      "dependencies"
+    ],
+    "producer_raw_sha256": "98e5e721c126dfec65f15ecd344bed7198c12c1eee656a08fbfce5fdff4bde69",
+    "retain_exact_raw_source_and_statement_ownership": true
+  },
+  "support": {
+    "structural_model_definition_absence_blocks": false,
+    "output_glyph": "not_checked",
+    "native": "not_run",
+    "presentation": "not_checked",
+    "numerics": "not_validated"
+  },
+  "ground_marker_policy": {
+    "computation_only": true,
+    "provenance_tag_required": true,
+    "must_not_create_source_alias_global_port_or_net": true
+  }
+}

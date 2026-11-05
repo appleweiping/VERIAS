@@ -1,0 +1,22 @@
+..................F...................                                   [100%]
+=================================== FAILURES ===================================
+_____ test_consistently_rehashed_but_wrong_direction_still_fails_geometry ______
+
+case = (Ctx(cid='al_linear_equalizer', c=Circuit(name='cell_8beaa173', devices=[Device(name='R4', kind='res', pins={'p': 'net...n_named_nets': []}, state=namespace(arr=None, pairs=PairSet(hard=frozenset(), soft=frozenset(), edits=()), leaves={})))
+tmp_path = PosixPath('/tmp/pytest-of-agent/pytest-296/test_consistently_rehashed_but0')
+
+    def test_consistently_rehashed_but_wrong_direction_still_fails_geometry(case,tmp_path):
+        source,row,records=persisted(case,tmp_path,mirrored=False)
+        row['dir_mirrored']=True;row['selected_artifact']['direction_mirrored']=True
+        direction=records[0]['accepted_direction']
+        direction.update(mirrored=True,applied=True,norm_ok=True,after_sha256=row['selection_artifact_sha256'])
+        (tmp_path/'candidates.json').write_text(json.dumps(records))
+>       with pytest.raises(ValueError,match='normalization snapshot differs'):
+E       AssertionError: Regex pattern did not match.
+E         Expected regex: 'normalization snapshot differs'
+E         Actual message: 'Resolved applied reflection was not requested'
+
+tests/round7/test_resolved_selection_reader.py:83: AssertionError
+=========================== short test summary info ============================
+FAILED tests/round7/test_resolved_selection_reader.py::test_consistently_rehashed_but_wrong_direction_still_fails_geometry
+1 failed, 37 passed, 1 deselected in 13.92s

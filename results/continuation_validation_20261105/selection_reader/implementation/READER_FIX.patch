@@ -1,0 +1,202 @@
+--- a/scripts/r4_export_deliverables.py
++++ b/scripts/r4_export_deliverables.py
+@@ -48,15 +48,82 @@
+     artifact = row.get("selected_artifact")
+     body_report = None
+     normalized_path = None
++    resolved = row.get("direction_frame") == "resolved_actual"
++    resolved_provenance = {}
+     def same(a, b):
+         return all(getattr(a, field) == getattr(b, field)
+                    for field in ("insts", "wires", "dots", "containers", "hports", "header"))
+     if "selected_artifact" in row:
+         base = {"file": "selected.drawio", "candidate_idx": row["selected_idx"],
+                 "candidate_file": candidate_path.name, "direction_mirrored": mirrored}
++        additional = {"normalized_file", "normalized_sha256"}
++        if resolved:
++            additional |= {"direction_frame", "final_sha256", "DCO_artifact_sha256"}
+         if not isinstance(artifact, dict) or any(artifact.get(k) != v for k, v in base.items()) or \
+-                set(artifact) - set(base) - {"normalized_file", "normalized_sha256"}:
++                set(artifact) - set(base) - additional:
+             raise ValueError("Selected-artifact provenance disagrees with the selected candidate or direction")
++        if resolved:
++            if (type(row.get("selected_idx")) is not int or row["selected_idx"] < 0 or
++                    type(artifact.get("candidate_idx")) is not int or
++                    type(artifact.get("direction_mirrored")) is not bool):
++                raise ValueError("Resolved selection has an invalid candidate index/direction")
++            execution = row.get("execution_config")
++            if not isinstance(execution, dict):
++                raise ValueError("Resolved selection lacks its execution context")
++            if (artifact.get("direction_frame") != "resolved_actual" or
++                    any(execution.get(k) != v for k, v in
++                        {"profile": "r3", "writer": "object", "gate": "cert"}.items())):
++                raise ValueError("Resolved selection lacks its supported execution/frame binding")
++            # These are the actual fields emitted by persist_selection. Bind
++            # every physical frame, rather than merely accepting new keys.
++            def checked_hash(path, expected_hashes, label):
++                data = path.read_bytes()
++                actual_hash = hashlib.sha256(data).hexdigest()
++                if any(value != actual_hash for value in expected_hashes):
++                    raise ValueError(f"Resolved {label} artifact hash disagrees with provenance")
++                return data, actual_hash
++
++            manifest = json.loads((jd / "candidates.json").read_text(encoding="utf-8"))
++            if (not isinstance(manifest, list) or
++                    any(not isinstance(c, dict) or type(c.get("idx")) is not int for c in manifest) or
++                    len({c["idx"] for c in manifest}) != len(manifest)):
++                raise ValueError("Resolved candidate inventory is invalid or ambiguous")
++            matches = [c for c in manifest if c["idx"] == row["selected_idx"]]
++            if len(matches) != 1:
++                raise ValueError("Resolved selected candidate record is missing")
++            selected = matches[0]
++            metrics = selected.get("accepted_metrics")
++            if (selected.get("direction_frame") != "resolved_actual" or
++                    selected.get("DCO_frame") != "selection_accepted" or not isinstance(metrics, dict) or
++                    metrics.get("verified") is not True):
++                raise ValueError("Resolved candidate lacks a verified accepted-frame record")
++            checked_hash(candidate_path, [row.get("raw_candidate_sha256"), selected.get("sha256"),
++                                          selected.get("raw_sha256")], "raw")
++            accepted_file = f"cand_{row['selected_idx']:03d}.accepted.drawio"
++            if selected.get("accepted_file") != accepted_file or artifact.get("normalized_file") != "selected_normalized.drawio":
++                raise ValueError("Resolved accepted/normalized artifact path disagrees with candidate")
++            accepted, accepted_hash = checked_hash(jd / accepted_file,
++                [selected.get("DCO_artifact_sha256"), row.get("DCO_artifact_sha256"),
++                 row.get("selection_artifact_sha256"), artifact.get("DCO_artifact_sha256"),
++                 artifact.get("normalized_sha256")], "accepted")
++            normalized, _ = checked_hash(jd / artifact["normalized_file"], [accepted_hash], "normalized")
++            if normalized != accepted:
++                raise ValueError("Resolved normalized bytes differ from the accepted view")
++            _, final_hash = checked_hash(jd / artifact["file"],
++                [artifact.get("final_sha256"), row.get("final_artifact_sha256")], "final")
++            direction = selected.get("accepted_direction") or {}
++            if (not isinstance(direction, dict) or type(direction.get("mirrored")) is not bool or type(direction.get("norm_ok")) is not bool or
++                    type(direction.get("applied")) is not bool or direction["mirrored"] != mirrored or
++                    direction["norm_ok"] != row["dir_ok"] or direction["applied"] != mirrored):
++                raise ValueError("Resolved accepted direction disagrees with the selected flags")
++            if mirrored and direction.get("requested") is not True:
++                raise ValueError("Resolved applied reflection was not requested")
++            if direction.get("before_sha256") is not None:
++                checked_hash(candidate_path, [direction["before_sha256"]], "direction parent")
++            if mirrored and direction.get("after_sha256") != accepted_hash:
++                raise ValueError("Resolved applied reflection hash disagrees with the accepted view")
++            resolved_provenance = {"direction_frame": "resolved_actual", "accepted_sha256": accepted_hash,
++                                   "final_sha256": final_hash, "source_accepted_drawing": str(jd / accepted_file)}
+         src = jd / artifact["file"]
+         sch = read_drawio(src.read_text(encoding="utf-8"), row["cid"])
+         normalized = expected
+@@ -92,6 +159,8 @@
+             raise ValueError("Saved final drawing does not match the selected candidate and direction decision")
+         origin = "saved_final"
+     else:
++        if resolved:
++            raise ValueError("Resolved selection lacks actual saved-artifact provenance")
+         if (row.get("body_tie_final") or {}).get("applied"):
+             raise ValueError("Legacy body final has no saved selection/normalization binding")
+         src, sch = candidate_path, expected
+@@ -105,7 +174,7 @@
+             raise ValueError("Final selected mirror introduces a saved-file visibility regression")
+     return sch, {"source_drawing": str(src), "source_candidate_drawing": str(candidate_path),
+                  "source_selection": origin, "selected_idx": row["selected_idx"],
+-                 "direction_mirrored": mirrored, **({"body_transform": body_report,
++                 "direction_mirrored": mirrored, **resolved_provenance, **({"body_transform": body_report,
+                  "source_normalized_drawing": str(normalized_path)} if body_report is not None else {})}
+ 
+ 
+--- /dev/null
++++ b/tests/round7/test_resolved_selection_reader.py
+@@ -0,0 +1,95 @@
++"""Actual persist_selection -> read_selected seam, using saved unit fixtures only."""
++import copy
++from dataclasses import replace
++import hashlib
++import json
++
++import pytest
++
++from test_actual_direction_score import case
++from scripts.r4_run_designer import persist_selection
++from scripts.r4_export_deliverables import read_selected
++from n2s.drawio import read_drawio, to_drawio
++from n2s.config import profile
++
++
++def persisted(case, directory, *, mirrored=True, rejected=False):
++    ctx,cfg,intent,pool,candidate=case
++    if not mirrored:
++        pool.cfg=replace(cfg,direction=False)
++    view=pool.accepted_view(candidate)
++    assert view.error is None and view.metrics['verified']
++    assert view.decision['mirrored'] is mirrored
++    if rejected:
++        # Synthetic record of an unsuccessful request retaining a verified
++        # identical parent; the reader must not equate requested with applied.
++        assert not mirrored
++        view.decision.update(requested=True,applied=False,mirrored=False,norm_ok=False,
++                             reason='reference_postcondition_failed',before_sha256=view.raw_sha256)
++    row={'cid':ctx.cid,'selected_idx':0,'direction_frame':'resolved_actual',
++         'execution_config':{'profile':'r3','writer':'object','gate':'cert'},
++         'dir_mirrored':view.decision['mirrored'],'dir_ok':view.decision['norm_ok'],
++         'raw_candidate_sha256':view.raw_sha256,'selection_artifact_sha256':view.sha256,
++         'DCO_artifact_sha256':view.sha256,'final_artifact_sha256':view.sha256,
++         '_pool':pool,'_normalized_sch':view.sch,'_sch':view.sch,'_final_sch':view.sch}
++    row,records=persist_selection(row,directory)
++    return ctx.c,row,records
++
++
++@pytest.mark.parametrize('mirrored,rejected',[(True,False),(False,False),(False,True)])
++def test_actual_writer_reader_seam(case,tmp_path,mirrored,rejected):
++    source,row,records=persisted(case,tmp_path,mirrored=mirrored,rejected=rejected)
++    before={p.name:p.read_bytes() for p in tmp_path.iterdir() if p.is_file()}
++    saved,receipt=read_selected(tmp_path,row,source)
++    assert receipt['direction_frame']=='resolved_actual'
++    assert receipt['accepted_sha256']==row['selection_artifact_sha256']
++    assert receipt['final_sha256']==row['final_artifact_sha256']
++    assert receipt['direction_mirrored'] is mirrored
++    assert {p.name:p.read_bytes() for p in tmp_path.iterdir() if p.is_file()}==before
++
++
++@pytest.mark.parametrize('change',[
++    'unknown_key','missing_frame','wrong_frame','wrong_context','raw_hash','accepted_hash',
++    'final_hash','missing_record','duplicate_record','accepted_path','unverified',
++    'direction_record','missing_artifact','bool_index','missing_accepted_file'])
++def test_independent_provenance_mismatches_are_rejected(case,tmp_path,change):
++    source,row,records=persisted(case,tmp_path)
++    if change=='unknown_key':row['selected_artifact']['unknown']='x'
++    elif change=='missing_frame':row['selected_artifact'].pop('direction_frame')
++    elif change=='wrong_frame':row['selected_artifact']['direction_frame']='legacy_anticipated'
++    elif change=='wrong_context':row['execution_config']['profile']='r2'
++    elif change=='raw_hash':row['raw_candidate_sha256']='0'*64
++    elif change=='accepted_hash':row['DCO_artifact_sha256']='0'*64
++    elif change=='final_hash':row['final_artifact_sha256']='0'*64
++    elif change=='missing_record':records=[]
++    elif change=='duplicate_record':records.append(copy.deepcopy(records[0]))
++    elif change=='accepted_path':records[0]['accepted_file']='../other.drawio'
++    elif change=='unverified':records[0]['accepted_metrics']['verified']=False
++    elif change=='direction_record':records[0]['accepted_direction']['mirrored']=False
++    elif change=='missing_artifact':row.pop('selected_artifact')
++    elif change=='bool_index':row['selected_idx']=False
++    elif change=='missing_accepted_file':(tmp_path/'cand_000.accepted.drawio').unlink()
++    (tmp_path/'candidates.json').write_text(json.dumps(records))
++    with pytest.raises((ValueError,OSError)):
++        read_selected(tmp_path,row,source)
++
++
++def test_consistently_rehashed_but_wrong_direction_still_fails_geometry(case,tmp_path):
++    source,row,records=persisted(case,tmp_path,mirrored=False)
++    row['dir_mirrored']=True;row['selected_artifact']['direction_mirrored']=True
++    direction=records[0]['accepted_direction']
++    direction.update(requested=True,mirrored=True,applied=True,norm_ok=True,after_sha256=row['selection_artifact_sha256'])
++    (tmp_path/'candidates.json').write_text(json.dumps(records))
++    with pytest.raises(ValueError,match='normalization snapshot differs'):
++        read_selected(tmp_path,row,source)
++
++
++def test_rehashed_final_geometry_change_is_not_an_authorized_body_transform(case,tmp_path):
++    source,row,records=persisted(case,tmp_path,mirrored=False)
++    path=tmp_path/'selected.drawio';sch=read_drawio(path.read_text())
++    next(i for i in sch.insts.values() if i.role=='device').x+=10
++    path.write_text(to_drawio(sch,cfg=profile('r3')))
++    newhash=hashlib.sha256(path.read_bytes()).hexdigest()
++    row['final_artifact_sha256']=newhash;row['selected_artifact']['final_sha256']=newhash
++    with pytest.raises(ValueError,match='does not match'):
++        read_selected(tmp_path,row,source)

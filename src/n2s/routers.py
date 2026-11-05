@@ -66,17 +66,17 @@ def _rcfg(cfg):
     return cfg
 
 
-def _route_anchor(terms_by_net, blocked, bounds, reserved, cfg, route_kw=None, regions=None):
+def _route_anchor(terms_by_net, blocked, bounds, reserved, cfg, route_kw=None, regions=None, caption_guard=None):
     from .route import route_all
     kw = dict(route_kw or {})
     rrr = kw.pop("rrr_iters", cfg.rrr_iters)
-    return route_all(terms_by_net, blocked, bounds, rrr_iters=rrr, cfg=cfg, regions=regions, reserved=reserved, **kw)
+    return route_all(terms_by_net, blocked, bounds, rrr_iters=rrr, cfg=cfg, regions=regions, reserved=reserved, caption_guard=caption_guard, **kw)
 
 
 @register("anchor")
 def anchor(terms_by_net, blocked, bounds, reserved, cfg=None, *, route_kw=None, regions=None, **ctx):
     """ANCHOR's own A* router with negotiated rip-up and reroute (round-2 router under RouterConfig)."""
-    return _route_anchor(terms_by_net, blocked, bounds, reserved, _rcfg(cfg), route_kw, regions)
+    return _route_anchor(terms_by_net, blocked, bounds, reserved, _rcfg(cfg), route_kw, regions, ctx.get("caption_guard"))
 
 
 @register("anchor_rrr0")
@@ -84,7 +84,7 @@ def anchor_rrr0(terms_by_net, blocked, bounds, reserved, cfg=None, *, route_kw=N
     """ANCHOR's A* without rip-up and reroute."""
     import dataclasses
     return _route_anchor(terms_by_net, blocked, bounds, reserved, dataclasses.replace(_rcfg(cfg), rrr_iters=0),
-                         {k: v for k, v in (route_kw or {}).items() if k != "rrr_iters"}, regions)
+                         {k: v for k, v in (route_kw or {}).items() if k != "rrr_iters"}, regions, ctx.get("caption_guard"))
 
 
 @register("blind0")
@@ -93,7 +93,7 @@ def blind0(terms_by_net, blocked, bounds, reserved, cfg=None, *, route_kw=None, 
     import dataclasses
     kw = {k: v for k, v in (route_kw or {}).items() if k not in ("rrr_iters", "cross_cost")}
     return _route_anchor(terms_by_net, blocked, bounds, reserved,
-                         dataclasses.replace(_rcfg(cfg), rrr_iters=0, cross_cost=0.0), kw, regions)
+                         dataclasses.replace(_rcfg(cfg), rrr_iters=0, cross_cost=0.0), kw, regions, ctx.get("caption_guard"))
 
 
 # --------------------------------------------------------------------------------------------- libavoid
@@ -290,6 +290,8 @@ def libavoid(terms_by_net, blocked, bounds, reserved, cfg=None, *, insts=None, o
     extraction semantics (electrical=True: only shorts are refused, ANCHOR's own readability rules are not imposed on
     the external router; electrical=False also applies them); see the module table. Returns a RouteResult whose
     `router` holds the accepted occupancy, so realize's leftover labelling (connect_to_tree) works unchanged."""
+    if ctx.get("caption_guard") is not None:
+        raise ValueError("caption envelope guard requires an anchor router")
     from .route import G, RouteResult, Router, _cross_cells, _hpwl, base_net
     rc = _rcfg(cfg)
     rt = Router(bounds, blocked, bend_cost=rc.bend_cost, cross_cost=rc.cross_cost, near_cost=rc.near_cost,
@@ -417,6 +419,8 @@ def elk_ia(c, pl, st=None, cfg=None, *, direction="RIGHT", seed=1, rails="nodes"
     """elkjs interactive layered routing seeded with the placement (adapter fix of I5 §2.4 B): baselines/elk.layout
     with the slot positions and flips of `pl`, rails as ELK nodes seeded next to their pin. Returns the drawing; its
     placement fidelity (Kendall tau-b of slot vs ELK order) is in sch.meta['fidelity']."""
+    if ctx.get("caption_guard") is not None:
+        raise ValueError("caption envelope guard requires an anchor router")
     from .baselines import elk
     from .realize import OX, OY, PX, PY, choose_symbol
     from .netlist import is_ground, is_supply
@@ -433,6 +437,8 @@ def elk_ia(c, pl, st=None, cfg=None, *, direction="RIGHT", seed=1, rails="nodes"
 @register("native", level="native")
 def native(c, pl=None, st=None, cfg=None, *, source=None, **ctx):
     """The baseline's own drawing (no re-routing)."""
+    if ctx.get("caption_guard") is not None:
+        raise ValueError("caption envelope guard requires an anchor router")
     if source is None:
         raise ValueError("router 'native' needs source= (the baseline drawing)")
     return source

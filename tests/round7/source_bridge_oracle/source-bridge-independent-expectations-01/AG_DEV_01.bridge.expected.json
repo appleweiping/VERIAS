@@ -1,0 +1,1006 @@
+{
+  "case_id": "AG_DEV_01",
+  "golden_path": "/workspace/n2s-cloud/continuation/source-oracle-A113-01/AG_DEV_01.expected.json",
+  "golden_sha256": "9b17a7def9e270e89d343817e074b2667d504921eb91e92a1840f4e61201b5ff",
+  "original_source_sha256": "7cb6ebd2662ef70ce8a57bda5877b1be2a648a9888eb1b91d530887c3f60684c",
+  "sourcefacts_raw_source_sha256": "7cb6ebd2662ef70ce8a57bda5877b1be2a648a9888eb1b91d530887c3f60684c",
+  "root_boundary": {
+    "state": "not_declared",
+    "name": null,
+    "formals": [],
+    "scope": null
+  },
+  "explicit_aliases": [],
+  "explicit_globals": [],
+  "original_oracle_evidence": {
+    "source_sha256": "7cb6ebd2662ef70ce8a57bda5877b1be2a648a9888eb1b91d530887c3f60684c",
+    "dialect": "spectre_fragment",
+    "root_interface": "not_declared",
+    "aliases": [],
+    "devices": [
+      {
+        "identity": "Q0",
+        "invocation": "Q",
+        "kind": "npn",
+        "terminals": [
+          {
+            "order": 1,
+            "role": "C",
+            "net": "net23"
+          },
+          {
+            "order": 2,
+            "role": "B",
+            "net": "VIN1"
+          },
+          {
+            "order": 3,
+            "role": "E",
+            "net": "net22"
+          },
+          {
+            "order": 4,
+            "role": "S",
+            "net": "0"
+          }
+        ],
+        "model": {
+          "state": "supplied",
+          "raw": "npn"
+        },
+        "model_definition": {
+          "state": "unresolved",
+          "raw": "npn",
+          "reason": "original model definition/version unavailable"
+        },
+        "parameters": [],
+        "raw": "Q0 (net23 VIN1 net22 0) npn",
+        "lines": [
+          1
+        ],
+        "presence": {
+          "width": {
+            "state": "unspecified",
+            "raw": null,
+            "reason": "not present in original source"
+          },
+          "length": {
+            "state": "unspecified",
+            "raw": null,
+            "reason": "not present in original source"
+          },
+          "area": {
+            "state": "unspecified",
+            "raw": null,
+            "reason": "not present in original source"
+          },
+          "multiplicity": {
+            "state": "unspecified",
+            "raw": null,
+            "reason": "not present in original source"
+          }
+        }
+      },
+      {
+        "identity": "Q3",
+        "invocation": "Q",
+        "kind": "npn",
+        "terminals": [
+          {
+            "order": 1,
+            "role": "C",
+            "net": "IB1"
+          },
+          {
+            "order": 2,
+            "role": "B",
+            "net": "IB1"
+          },
+          {
+            "order": 3,
+            "role": "E",
+            "net": "VSS"
+          },
+          {
+            "order": 4,
+            "role": "S",
+            "net": "0"
+          }
+        ],
+        "model": {
+          "state": "supplied",
+          "raw": "npn"
+        },
+        "model_definition": {
+          "state": "unresolved",
+          "raw": "npn",
+          "reason": "original model definition/version unavailable"
+        },
+        "parameters": [],
+        "raw": "Q3 (IB1 IB1 VSS 0) npn",
+        "lines": [
+          2
+        ],
+        "presence": {
+          "width": {
+            "state": "unspecified",
+            "raw": null,
+            "reason": "not present in original source"
+          },
+          "length": {
+            "state": "unspecified",
+            "raw": null,
+            "reason": "not present in original source"
+          },
+          "area": {
+            "state": "unspecified",
+            "raw": null,
+            "reason": "not present in original source"
+          },
+          "multiplicity": {
+            "state": "unspecified",
+            "raw": null,
+            "reason": "not present in original source"
+          }
+        }
+      },
+      {
+        "identity": "Q2",
+        "invocation": "Q",
+        "kind": "npn",
+        "terminals": [
+          {
+            "order": 1,
+            "role": "C",
+            "net": "net22"
+          },
+          {
+            "order": 2,
+            "role": "B",
+            "net": "IB1"
+          },
+          {
+            "order": 3,
+            "role": "E",
+            "net": "VSS"
+          },
+          {
+            "order": 4,
+            "role": "S",
+            "net": "0"
+          }
+        ],
+        "model": {
+          "state": "supplied",
+          "raw": "npn"
+        },
+        "model_definition": {
+          "state": "unresolved",
+          "raw": "npn",
+          "reason": "original model definition/version unavailable"
+        },
+        "parameters": [],
+        "raw": "Q2 (net22 IB1 VSS 0) npn",
+        "lines": [
+          3
+        ],
+        "presence": {
+          "width": {
+            "state": "unspecified",
+            "raw": null,
+            "reason": "not present in original source"
+          },
+          "length": {
+            "state": "unspecified",
+            "raw": null,
+            "reason": "not present in original source"
+          },
+          "area": {
+            "state": "unspecified",
+            "raw": null,
+            "reason": "not present in original source"
+          },
+          "multiplicity": {
+            "state": "unspecified",
+            "raw": null,
+            "reason": "not present in original source"
+          }
+        }
+      },
+      {
+        "identity": "Q1",
+        "invocation": "Q",
+        "kind": "npn",
+        "terminals": [
+          {
+            "order": 1,
+            "role": "C",
+            "net": "VOUT1"
+          },
+          {
+            "order": 2,
+            "role": "B",
+            "net": "VIN2"
+          },
+          {
+            "order": 3,
+            "role": "E",
+            "net": "net22"
+          },
+          {
+            "order": 4,
+            "role": "S",
+            "net": "0"
+          }
+        ],
+        "model": {
+          "state": "supplied",
+          "raw": "npn"
+        },
+        "model_definition": {
+          "state": "unresolved",
+          "raw": "npn",
+          "reason": "original model definition/version unavailable"
+        },
+        "parameters": [],
+        "raw": "Q1 (VOUT1 VIN2 net22 0) npn",
+        "lines": [
+          4
+        ],
+        "presence": {
+          "width": {
+            "state": "unspecified",
+            "raw": null,
+            "reason": "not present in original source"
+          },
+          "length": {
+            "state": "unspecified",
+            "raw": null,
+            "reason": "not present in original source"
+          },
+          "area": {
+            "state": "unspecified",
+            "raw": null,
+            "reason": "not present in original source"
+          },
+          "multiplicity": {
+            "state": "unspecified",
+            "raw": null,
+            "reason": "not present in original source"
+          }
+        }
+      },
+      {
+        "identity": "Q5",
+        "invocation": "Q",
+        "kind": "pnp",
+        "terminals": [
+          {
+            "order": 1,
+            "role": "C",
+            "net": "VOUT1"
+          },
+          {
+            "order": 2,
+            "role": "B",
+            "net": "net23"
+          },
+          {
+            "order": 3,
+            "role": "E",
+            "net": "VDD"
+          },
+          {
+            "order": 4,
+            "role": "S",
+            "net": "0"
+          }
+        ],
+        "model": {
+          "state": "supplied",
+          "raw": "pnp"
+        },
+        "model_definition": {
+          "state": "unresolved",
+          "raw": "pnp",
+          "reason": "original model definition/version unavailable"
+        },
+        "parameters": [],
+        "raw": "Q5 (VOUT1 net23 VDD 0) pnp",
+        "lines": [
+          5
+        ],
+        "presence": {
+          "width": {
+            "state": "unspecified",
+            "raw": null,
+            "reason": "not present in original source"
+          },
+          "length": {
+            "state": "unspecified",
+            "raw": null,
+            "reason": "not present in original source"
+          },
+          "area": {
+            "state": "unspecified",
+            "raw": null,
+            "reason": "not present in original source"
+          },
+          "multiplicity": {
+            "state": "unspecified",
+            "raw": null,
+            "reason": "not present in original source"
+          }
+        }
+      },
+      {
+        "identity": "Q4",
+        "invocation": "Q",
+        "kind": "pnp",
+        "terminals": [
+          {
+            "order": 1,
+            "role": "C",
+            "net": "net23"
+          },
+          {
+            "order": 2,
+            "role": "B",
+            "net": "net23"
+          },
+          {
+            "order": 3,
+            "role": "E",
+            "net": "VDD"
+          },
+          {
+            "order": 4,
+            "role": "S",
+            "net": "0"
+          }
+        ],
+        "model": {
+          "state": "supplied",
+          "raw": "pnp"
+        },
+        "model_definition": {
+          "state": "unresolved",
+          "raw": "pnp",
+          "reason": "original model definition/version unavailable"
+        },
+        "parameters": [],
+        "raw": "Q4 (net23 net23 VDD 0) pnp",
+        "lines": [
+          6
+        ],
+        "presence": {
+          "width": {
+            "state": "unspecified",
+            "raw": null,
+            "reason": "not present in original source"
+          },
+          "length": {
+            "state": "unspecified",
+            "raw": null,
+            "reason": "not present in original source"
+          },
+          "area": {
+            "state": "unspecified",
+            "raw": null,
+            "reason": "not present in original source"
+          },
+          "multiplicity": {
+            "state": "unspecified",
+            "raw": null,
+            "reason": "not present in original source"
+          }
+        }
+      }
+    ],
+    "physical_lines": [
+      {
+        "line": 1,
+        "kind": "statement",
+        "raw": "Q0 (net23 VIN1 net22 0) npn"
+      },
+      {
+        "line": 2,
+        "kind": "statement",
+        "raw": "Q3 (IB1 IB1 VSS 0) npn"
+      },
+      {
+        "line": 3,
+        "kind": "statement",
+        "raw": "Q2 (net22 IB1 VSS 0) npn"
+      },
+      {
+        "line": 4,
+        "kind": "statement",
+        "raw": "Q1 (VOUT1 VIN2 net22 0) npn"
+      },
+      {
+        "line": 5,
+        "kind": "statement",
+        "raw": "Q5 (VOUT1 net23 VDD 0) pnp"
+      },
+      {
+        "line": 6,
+        "kind": "statement",
+        "raw": "Q4 (net23 net23 VDD 0) pnp"
+      }
+    ],
+    "statements": [
+      {
+        "kind": "device",
+        "raw": "Q0 (net23 VIN1 net22 0) npn",
+        "lines": [
+          1
+        ]
+      },
+      {
+        "kind": "device",
+        "raw": "Q3 (IB1 IB1 VSS 0) npn",
+        "lines": [
+          2
+        ]
+      },
+      {
+        "kind": "device",
+        "raw": "Q2 (net22 IB1 VSS 0) npn",
+        "lines": [
+          3
+        ]
+      },
+      {
+        "kind": "device",
+        "raw": "Q1 (VOUT1 VIN2 net22 0) npn",
+        "lines": [
+          4
+        ]
+      },
+      {
+        "kind": "device",
+        "raw": "Q5 (VOUT1 net23 VDD 0) pnp",
+        "lines": [
+          5
+        ]
+      },
+      {
+        "kind": "device",
+        "raw": "Q4 (net23 net23 VDD 0) pnp",
+        "lines": [
+          6
+        ]
+      }
+    ],
+    "directives": [],
+    "dependencies": [],
+    "dataset_port_hint": {
+      "ports": [
+        "VDD",
+        "VSS",
+        "VIN1",
+        "VIN2",
+        "VOUT1",
+        "IB1"
+      ],
+      "source_path": "/workspace/n2s-cloud/continuation/benchmark-curator-DEV-admission-01/cases/AG/01/Dataset/847/Port847.txt",
+      "source_sha256": "2d17beb68acc218f72c41cceaac7cd051f41eff87c0bf70453553697f08f4a6e",
+      "declared_formals": false
+    }
+  },
+  "expected_prepare_full": {
+    "status": "prepared",
+    "structural_only": true
+  },
+  "expected_prepare_limited": {
+    "status": "reject_full_type"
+  },
+  "runtime_source_type": "n2s.source_contract.SourceFacts",
+  "case_policy": "sensitive",
+  "device_count": 6,
+  "role_count": 24,
+  "circuit": {
+    "runtime_class": "n2s.netlist.Circuit",
+    "dialect": "spectre",
+    "ports": [],
+    "interface_ports": [],
+    "globals": [],
+    "interface_aliases": {},
+    "interface_ground": "0",
+    "interface_ground_empty_equivalent_allowed": false,
+    "subckts": {},
+    "hierarchy": {},
+    "ledger": null,
+    "meta_value_types": "canon",
+    "devices": [
+      {
+        "name": "Q0",
+        "path": [
+          "Q0"
+        ],
+        "kind": "npn",
+        "dialect": "spectre",
+        "source_scope": null,
+        "source_invocation": "spectre_instance",
+        "transport_letter": "Q",
+        "spiceprefix": "Q",
+        "pins_ordered": [
+          {
+            "order": 1,
+            "source_role": "C",
+            "role": "c",
+            "net": "net23"
+          },
+          {
+            "order": 2,
+            "source_role": "B",
+            "role": "b",
+            "net": "VIN1"
+          },
+          {
+            "order": 3,
+            "source_role": "E",
+            "role": "e",
+            "net": "net22"
+          },
+          {
+            "order": 4,
+            "source_role": "S",
+            "role": "s",
+            "net": "0"
+          }
+        ],
+        "model": {
+          "runtime_class": "n2s.semantics.Canon",
+          "kind": "id",
+          "text": "npn",
+          "value_decimal": null,
+          "scope": null,
+          "dialect": "spectre"
+        },
+        "model_presence": {
+          "state": "supplied",
+          "raw": "npn"
+        },
+        "model_definition": {
+          "state": "unresolved",
+          "raw": "npn",
+          "reason": "original model definition/version unavailable"
+        },
+        "params_raw_ordered": [],
+        "params_ordered": [],
+        "mult_decimal": "1",
+        "mult_provenance": {
+          "kind": "computation_sentinel",
+          "source_key": null,
+          "source_raw": null,
+          "does_not_multiply_MF_MULT_NF": true
+        },
+        "computation_sentinels": [
+          {
+            "field": "mult",
+            "value_decimal": "1",
+            "source_state": "unspecified",
+            "source_parameter": "m",
+            "reason": "existing Device requires a neutral computation count",
+            "never_emit_as_source": true
+          }
+        ]
+      },
+      {
+        "name": "Q3",
+        "path": [
+          "Q3"
+        ],
+        "kind": "npn",
+        "dialect": "spectre",
+        "source_scope": null,
+        "source_invocation": "spectre_instance",
+        "transport_letter": "Q",
+        "spiceprefix": "Q",
+        "pins_ordered": [
+          {
+            "order": 1,
+            "source_role": "C",
+            "role": "c",
+            "net": "IB1"
+          },
+          {
+            "order": 2,
+            "source_role": "B",
+            "role": "b",
+            "net": "IB1"
+          },
+          {
+            "order": 3,
+            "source_role": "E",
+            "role": "e",
+            "net": "VSS"
+          },
+          {
+            "order": 4,
+            "source_role": "S",
+            "role": "s",
+            "net": "0"
+          }
+        ],
+        "model": {
+          "runtime_class": "n2s.semantics.Canon",
+          "kind": "id",
+          "text": "npn",
+          "value_decimal": null,
+          "scope": null,
+          "dialect": "spectre"
+        },
+        "model_presence": {
+          "state": "supplied",
+          "raw": "npn"
+        },
+        "model_definition": {
+          "state": "unresolved",
+          "raw": "npn",
+          "reason": "original model definition/version unavailable"
+        },
+        "params_raw_ordered": [],
+        "params_ordered": [],
+        "mult_decimal": "1",
+        "mult_provenance": {
+          "kind": "computation_sentinel",
+          "source_key": null,
+          "source_raw": null,
+          "does_not_multiply_MF_MULT_NF": true
+        },
+        "computation_sentinels": [
+          {
+            "field": "mult",
+            "value_decimal": "1",
+            "source_state": "unspecified",
+            "source_parameter": "m",
+            "reason": "existing Device requires a neutral computation count",
+            "never_emit_as_source": true
+          }
+        ]
+      },
+      {
+        "name": "Q2",
+        "path": [
+          "Q2"
+        ],
+        "kind": "npn",
+        "dialect": "spectre",
+        "source_scope": null,
+        "source_invocation": "spectre_instance",
+        "transport_letter": "Q",
+        "spiceprefix": "Q",
+        "pins_ordered": [
+          {
+            "order": 1,
+            "source_role": "C",
+            "role": "c",
+            "net": "net22"
+          },
+          {
+            "order": 2,
+            "source_role": "B",
+            "role": "b",
+            "net": "IB1"
+          },
+          {
+            "order": 3,
+            "source_role": "E",
+            "role": "e",
+            "net": "VSS"
+          },
+          {
+            "order": 4,
+            "source_role": "S",
+            "role": "s",
+            "net": "0"
+          }
+        ],
+        "model": {
+          "runtime_class": "n2s.semantics.Canon",
+          "kind": "id",
+          "text": "npn",
+          "value_decimal": null,
+          "scope": null,
+          "dialect": "spectre"
+        },
+        "model_presence": {
+          "state": "supplied",
+          "raw": "npn"
+        },
+        "model_definition": {
+          "state": "unresolved",
+          "raw": "npn",
+          "reason": "original model definition/version unavailable"
+        },
+        "params_raw_ordered": [],
+        "params_ordered": [],
+        "mult_decimal": "1",
+        "mult_provenance": {
+          "kind": "computation_sentinel",
+          "source_key": null,
+          "source_raw": null,
+          "does_not_multiply_MF_MULT_NF": true
+        },
+        "computation_sentinels": [
+          {
+            "field": "mult",
+            "value_decimal": "1",
+            "source_state": "unspecified",
+            "source_parameter": "m",
+            "reason": "existing Device requires a neutral computation count",
+            "never_emit_as_source": true
+          }
+        ]
+      },
+      {
+        "name": "Q1",
+        "path": [
+          "Q1"
+        ],
+        "kind": "npn",
+        "dialect": "spectre",
+        "source_scope": null,
+        "source_invocation": "spectre_instance",
+        "transport_letter": "Q",
+        "spiceprefix": "Q",
+        "pins_ordered": [
+          {
+            "order": 1,
+            "source_role": "C",
+            "role": "c",
+            "net": "VOUT1"
+          },
+          {
+            "order": 2,
+            "source_role": "B",
+            "role": "b",
+            "net": "VIN2"
+          },
+          {
+            "order": 3,
+            "source_role": "E",
+            "role": "e",
+            "net": "net22"
+          },
+          {
+            "order": 4,
+            "source_role": "S",
+            "role": "s",
+            "net": "0"
+          }
+        ],
+        "model": {
+          "runtime_class": "n2s.semantics.Canon",
+          "kind": "id",
+          "text": "npn",
+          "value_decimal": null,
+          "scope": null,
+          "dialect": "spectre"
+        },
+        "model_presence": {
+          "state": "supplied",
+          "raw": "npn"
+        },
+        "model_definition": {
+          "state": "unresolved",
+          "raw": "npn",
+          "reason": "original model definition/version unavailable"
+        },
+        "params_raw_ordered": [],
+        "params_ordered": [],
+        "mult_decimal": "1",
+        "mult_provenance": {
+          "kind": "computation_sentinel",
+          "source_key": null,
+          "source_raw": null,
+          "does_not_multiply_MF_MULT_NF": true
+        },
+        "computation_sentinels": [
+          {
+            "field": "mult",
+            "value_decimal": "1",
+            "source_state": "unspecified",
+            "source_parameter": "m",
+            "reason": "existing Device requires a neutral computation count",
+            "never_emit_as_source": true
+          }
+        ]
+      },
+      {
+        "name": "Q5",
+        "path": [
+          "Q5"
+        ],
+        "kind": "pnp",
+        "dialect": "spectre",
+        "source_scope": null,
+        "source_invocation": "spectre_instance",
+        "transport_letter": "Q",
+        "spiceprefix": "Q",
+        "pins_ordered": [
+          {
+            "order": 1,
+            "source_role": "C",
+            "role": "c",
+            "net": "VOUT1"
+          },
+          {
+            "order": 2,
+            "source_role": "B",
+            "role": "b",
+            "net": "net23"
+          },
+          {
+            "order": 3,
+            "source_role": "E",
+            "role": "e",
+            "net": "VDD"
+          },
+          {
+            "order": 4,
+            "source_role": "S",
+            "role": "s",
+            "net": "0"
+          }
+        ],
+        "model": {
+          "runtime_class": "n2s.semantics.Canon",
+          "kind": "id",
+          "text": "pnp",
+          "value_decimal": null,
+          "scope": null,
+          "dialect": "spectre"
+        },
+        "model_presence": {
+          "state": "supplied",
+          "raw": "pnp"
+        },
+        "model_definition": {
+          "state": "unresolved",
+          "raw": "pnp",
+          "reason": "original model definition/version unavailable"
+        },
+        "params_raw_ordered": [],
+        "params_ordered": [],
+        "mult_decimal": "1",
+        "mult_provenance": {
+          "kind": "computation_sentinel",
+          "source_key": null,
+          "source_raw": null,
+          "does_not_multiply_MF_MULT_NF": true
+        },
+        "computation_sentinels": [
+          {
+            "field": "mult",
+            "value_decimal": "1",
+            "source_state": "unspecified",
+            "source_parameter": "m",
+            "reason": "existing Device requires a neutral computation count",
+            "never_emit_as_source": true
+          }
+        ]
+      },
+      {
+        "name": "Q4",
+        "path": [
+          "Q4"
+        ],
+        "kind": "pnp",
+        "dialect": "spectre",
+        "source_scope": null,
+        "source_invocation": "spectre_instance",
+        "transport_letter": "Q",
+        "spiceprefix": "Q",
+        "pins_ordered": [
+          {
+            "order": 1,
+            "source_role": "C",
+            "role": "c",
+            "net": "net23"
+          },
+          {
+            "order": 2,
+            "source_role": "B",
+            "role": "b",
+            "net": "net23"
+          },
+          {
+            "order": 3,
+            "source_role": "E",
+            "role": "e",
+            "net": "VDD"
+          },
+          {
+            "order": 4,
+            "source_role": "S",
+            "role": "s",
+            "net": "0"
+          }
+        ],
+        "model": {
+          "runtime_class": "n2s.semantics.Canon",
+          "kind": "id",
+          "text": "pnp",
+          "value_decimal": null,
+          "scope": null,
+          "dialect": "spectre"
+        },
+        "model_presence": {
+          "state": "supplied",
+          "raw": "pnp"
+        },
+        "model_definition": {
+          "state": "unresolved",
+          "raw": "pnp",
+          "reason": "original model definition/version unavailable"
+        },
+        "params_raw_ordered": [],
+        "params_ordered": [],
+        "mult_decimal": "1",
+        "mult_provenance": {
+          "kind": "computation_sentinel",
+          "source_key": null,
+          "source_raw": null,
+          "does_not_multiply_MF_MULT_NF": true
+        },
+        "computation_sentinels": [
+          {
+            "field": "mult",
+            "value_decimal": "1",
+            "source_state": "unspecified",
+            "source_parameter": "m",
+            "reason": "existing Device requires a neutral computation count",
+            "never_emit_as_source": true
+          }
+        ]
+      }
+    ]
+  },
+  "required_electrical_names": [],
+  "dataset_hints_not_formals": [
+    "VDD",
+    "VSS",
+    "VIN1",
+    "VIN2",
+    "VOUT1",
+    "IB1"
+  ],
+  "internal_names_preserved_without_forced_anchor": [
+    "net23",
+    "VIN1",
+    "net22",
+    "0",
+    "IB1",
+    "VSS",
+    "VOUT1",
+    "VIN2",
+    "VDD"
+  ],
+  "source_ledger_reference": {
+    "golden_sha256": "9b17a7def9e270e89d343817e074b2667d504921eb91e92a1840f4e61201b5ff",
+    "golden_fields": [
+      "statements",
+      "physical_lines",
+      "directives",
+      "dependencies"
+    ],
+    "producer_raw_sha256": "7cb6ebd2662ef70ce8a57bda5877b1be2a648a9888eb1b91d530887c3f60684c",
+    "retain_exact_raw_source_and_statement_ownership": true
+  },
+  "support": {
+    "structural_model_definition_absence_blocks": false,
+    "output_glyph": "not_checked",
+    "native": "not_run",
+    "presentation": "not_checked",
+    "numerics": "not_validated"
+  },
+  "ground_marker_policy": {
+    "computation_only": true,
+    "provenance_tag_required": true,
+    "must_not_create_source_alias_global_port_or_net": true
+  }
+}

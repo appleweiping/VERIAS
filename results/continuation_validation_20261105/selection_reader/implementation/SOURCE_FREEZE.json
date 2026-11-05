@@ -1,0 +1,25 @@
+{
+  "status": "SOURCE_FROZEN_PENDING_TESTS_REVIEW",
+  "at": "2026-11-05T01:26:25.560512+00:00",
+  "stage": "/workspace/n2s-cloud/continuation/selection-reader-A111-staging-01",
+  "baseline_count": 820,
+  "baseline_sha256": "48266a6448d3ae2492ea8b9dd1e4b33dcb5d56dd4c16f46f4fea283a70965562",
+  "outside_owned_unchanged": true,
+  "files": [
+    {
+      "path": "/workspace/n2s-cloud/continuation/selection-reader-A111-staging-01/scripts/r4_export_deliverables.py",
+      "sha256": "912a146d376a7c82dd1cf18151217d8e4dc9cac47d2728ced3d7b8f3ac34e287",
+      "snapshot": "/workspace/n2s-cloud/continuation/selection-reader-A111-receipts-01/freeze001/scripts/r4_export_deliverables.py",
+      "original_sha256": "8ac889c14451a8bccf287b575fa318bcdabffa33dfdca668c693c198b67d8d2f"
+    },
+    {
+      "path": "/workspace/n2s-cloud/continuation/selection-reader-A111-staging-01/tests/round7/test_resolved_selection_reader.py",
+      "sha256": "c86d3f45540de8c640e30063a740d1da468a1e1bb34ba74c6aec17d0b02edf47",
+      "snapshot": "/workspace/n2s-cloud/continuation/selection-reader-A111-receipts-01/freeze001/tests/round7/test_resolved_selection_reader.py",
+      "original_sha256": null
+    }
+  ],
+  "patch": "/workspace/n2s-cloud/continuation/selection-reader-A111-receipts-01/READER_FIX.patch",
+  "patch_sha256": "b2fe78d3bef75d9af9c4953e3baf3b62a9c5931b0de2886217a09c97da2bea3d",
+  "scope": "read_selected only plus dedicated tests; original production and pilot artifacts untouched"
+}

@@ -413,7 +413,7 @@ def _interface_ports(c):
 # ============================================================================================ main entry
 def realize(c: Circuit, pl: Placement, st: Structures, label_nets=(), port_nets=None, route_kw=None,
             port_classes=None, pitch=None, rail_labels=False, *, router=None, representation=None, cfg=None,
-            blocks=None, hierarchy=None, roles=None) -> Schematic:
+            blocks=None, hierarchy=None, roles=None, caption_block_clearance=None, caption_contract=None) -> Schematic:
     """rail_labels (last-resort fallback only): rail pins get rail-name labels first, and any rail symbol that is
     still needed carries the rail's name, so every rail connection is made by name.
     router / representation override cfg.router.name / cfg.representation; blocks = [{'id', 'role', 'label',
@@ -421,15 +421,28 @@ def realize(c: Circuit, pl: Placement, st: Structures, label_nets=(), port_nets=
     from .config import EngineConfig
     from .routers import LEVEL, ROUTERS
     cfg = EngineConfig.active(cfg)
+    rep = representation or cfg.representation
+    rname = router or cfg.router.name
+    level = LEVEL.get(rname)
+    caption_mode = (getattr(cfg, "caption_block_clearance", "legacy")
+                    if caption_block_clearance is None else caption_block_clearance)
+    if caption_mode not in ("legacy", "preserve_envelope"):
+        raise ValueError("unknown caption_block_clearance mode")
+    caption_plan = None
+    if caption_mode == "preserve_envelope":
+        from .caption_envelope import (CaptionContentContract, CaptionSourceBlocked,
+                                       CaptionRealizationRejected, plan_caption_envelopes,
+                                       require_saved_caption_envelopes, refine_device_text_guarded)
+        if not isinstance(caption_contract, CaptionContentContract):
+            raise CaptionSourceBlocked("caption_source_contract_missing")
+        if cfg.profile != "r3" or cfg.writer != "object" or rname not in ("anchor", "anchor_rrr0", "blind0"):
+            raise CaptionSourceBlocked("caption_envelope_requires_canonical_r3_anchor")
     if cfg.canonical_order:
         from dataclasses import replace
         # Rail jobs, routing terminals and passive orientation share this order.
         # Netlist statement order must not change routing after placement is fixed.
         c = replace(c, devices=sorted(c.devices, key=lambda d: (pl.row.get(d.name, float("inf")),
                                                                pl.col.get(d.name, float("inf")), d.name)))
-    rep = representation or cfg.representation
-    rname = router or cfg.router.name
-    level = LEVEL.get(rname)
     if level == "drawing":
         sch = ROUTERS[rname](c, pl, st, cfg, pitch=pitch)
         sch.meta["router"] = rname
@@ -609,6 +622,9 @@ def realize(c: Circuit, pl: Placement, st: Structures, label_nets=(), port_nets=
         _expand_for_text(sch, pl, px_, py_)
     if getattr(pl, "align", None):                   # round 5 (review 2): template alignment (n2s.sc_template)
         _apply_align(sch, pl)
+
+    if caption_mode == "preserve_envelope":
+        caption_plan = plan_caption_envelopes(sch, caption_contract)
 
     # ---------------------------------------------------------------- blocked cells (bodies + labels)
     blocked = set()
@@ -1181,11 +1197,44 @@ def realize(c: Circuit, pl: Placement, st: Structures, label_nets=(), port_nets=
     if "norrr" in cfg.abl and route_kw and "rrr_iters" in route_kw:
         route_kw = dict(route_kw, rrr_iters=0)        # round 2: N2S_ABL=norrr overrode every rrr_iters
     ctx = {"route_kw": route_kw, "regions": regions}
+    if caption_plan is not None:
+        # Include every fixed rail/label/container in the pre-route check. No
+        # pin escape is allowed to carve a channel through the text envelope.
+        final_plan = plan_caption_envelopes(sch, caption_contract)
+        if final_plan.index != caption_plan.index:
+            raise CaptionRealizationRejected("caption_plan_changed_before_routing")
+        guard = caption_plan.index
+        for terminals in [list(t for t,_ in pin_terms), *terms.values()]:
+            for terminal in terminals:
+                ex, ey = DIRS[terminal.escape]
+                p = (terminal.cell[0]*G, terminal.cell[1]*G)
+                q = ((terminal.cell[0]+ex)*G, (terminal.cell[1]+ey)*G)
+                if not guard.edge_clear(p,q):
+                    raise CaptionRealizationRejected("caption_blocks_pin_escape")
+        from .route import Router, RoutingRejection
+        prebuilt_guard = Router(bounds,set(),caption_guard=guard)
+        for key,(edges,_) in bus_edges.items():
+            try:
+                prebuilt_guard.validate_edges(key,edges)
+            except RoutingRejection as exc:
+                raise CaptionRealizationRejected("caption_fixed_bus_collision") from exc
+        ctx["caption_guard"] = guard
     if rname not in ("anchor", "anchor_rrr0", "blind0"):
         ctx["insts"] = sch.insts
     res = ROUTERS[rname](terms, blocked, bounds, reserved, cfg.router, **ctx)
     rt = res.router
+    if caption_plan is not None and res.failed:
+        # Existing explicit source/intended label cuts were already represented
+        # in terms. New emergency signal cuts cannot rescue guarded failures.
+        raise CaptionRealizationRejected("caption_route_unconnected", routed=True,
+                                         report={"failed": sorted(map(str,res.failed))})
     for key, (edges, keep_cells) in bus_edges.items():      # pre-drawn rail buses (rail_bus)
+        if caption_plan is not None:
+            try:
+                rt.validate_edges(key,edges)
+                rt._caption_edges.setdefault(key,set()).update(edges)
+            except RoutingRejection as exc:
+                raise CaptionRealizationRejected("caption_fixed_bus_collision",routed=True) from exc
         res.net_edges[key] = set(edges)
         terms.setdefault(key, [])
         sch.meta.setdefault("_bus_keep", {})[key] = keep_cells
@@ -1312,11 +1361,18 @@ def realize(c: Circuit, pl: Placement, st: Structures, label_nets=(), port_nets=
     if cfg.text_policy == "dl" or rs.legend:
         _text_blocks(sch, c, cfg, rs, plan, rep)
     if cfg.profile == "r3":
-        _refine_device_text(sch)
+        if caption_plan is not None:
+            refine_device_text_guarded(sch, caption_contract)
+        else:
+            _refine_device_text(sch)
         if cfg.port_policy == "interface":
             if not preserve_declared_boundary:
                 sch.meta["explicit_port_nets_override"] = sorted(port_nets)
             _unconnected_interface_ports(sch, c, include_used=preserve_declared_boundary)
+    if caption_plan is not None:
+        from .drawio import to_drawio
+        sch.meta["whole_caption_envelope_clear"] = require_saved_caption_envelopes(
+            to_drawio(sch,writer="object"), caption_contract)
     return sch
 
 

@@ -67,11 +67,21 @@ def base_net(key) -> str:
     return key
 
 
+class RoutingRejection(ValueError):
+    """A caption guard rejected an atomic routing mutation."""
+
+
 class Router:
     def __init__(self, bounds, blocked, bend_cost=4.0, cross_cost=10.0, near_cost=0.6, par_cost=0.8, reserved=None,
-                 junction_rules=True, regions=None, tree_heuristic="bbox"):
+                 junction_rules=True, regions=None, tree_heuristic="bbox", caption_guard=None):
         if tree_heuristic not in ("bbox", "tree_l1"):
             raise ValueError(f"Unknown tree_heuristic: {tree_heuristic!r}; expected bbox or tree_l1")
+        if caption_guard is not None:
+            from .caption_envelope import CaptionEnvelopeIndex
+            if not isinstance(caption_guard, CaptionEnvelopeIndex):
+                raise TypeError("caption_guard must be an immutable CaptionEnvelopeIndex")
+        self._caption_guard = caption_guard
+        self._caption_edges = {}
         self.tree_heuristic = tree_heuristic
         self.last_search_stats = None
         self.heuristic_stats = {"requested": tree_heuristic, "scope": "router_lifetime",
@@ -96,6 +106,10 @@ class Router:
         for (cx, cy) in blocked:
             for dx, dy in ((1, 0), (-1, 0), (0, 1), (0, -1)):
                 self.near.add((cx + dx, cy + dy))
+
+    @property
+    def caption_guard(self):
+        return self._caption_guard
 
     # --- occupancy helpers -------------------------------------------------------
     def _edge_owner(self, a, b):
@@ -201,7 +215,7 @@ class Router:
         if not self._inb(first):
             return finish(None)
         # the first step out of the pin is forced
-        if first in tree and self._can_join(net, first, src.escape, tree, tree_deg, tree_terms):
+        if first in tree and self._can_join(net, first, src.escape, tree, tree_deg, tree_terms, incoming=start):
             return finish([start, first])
         if not self._can_enter(net, start, first, src.escape, tree):
             return finish(None)
@@ -234,11 +248,16 @@ class Router:
                 nxt = (cell[0] + dx, cell[1] + dy)
                 if not self._inb(nxt):
                     continue
+                if self.caption_guard is not None:
+                    px, py = DIRS[d]
+                    previous = (cell[0]-px,cell[1]-py)
+                    if not self._caption_edge_clear(net,cell,nxt,previous=previous):
+                        continue
                 bend = nd != d
                 if bend and not self._can_bend(net, cell):
                     continue
                 if nxt in tree:
-                    if self._can_join(net, nxt, nd, tree, tree_deg, tree_terms) and self._edge_free(net, cell, nxt):
+                    if self._can_join(net, nxt, nd, tree, tree_deg, tree_terms, incoming=cell) and self._edge_free(net, cell, nxt):
                         path = [nxt, cell]
                         k = (cell, d)
                         while came[k] is not None:
@@ -279,6 +298,8 @@ class Router:
         return not self.other_nets_at(cell, net)
 
     def _can_enter(self, net, a, b, d, tree):
+        if not self._caption_edge_clear(net, a, b):
+            return False
         if b in self.blocked or b in self.term_cells:
             return False
         rv = self.reserved.get(b)
@@ -297,7 +318,12 @@ class Router:
                 return False
         return True
 
-    def _can_join(self, net, cell, d, tree, tree_deg, tree_terms):
+    def _can_join(self, net, cell, d, tree, tree_deg, tree_terms, incoming=None):
+        if self.caption_guard is not None:
+            dx, dy = DIRS[d]
+            incoming = incoming if incoming is not None else (cell[0]-dx, cell[1]-dy)
+            if not self._caption_edge_clear(net, incoming, cell):
+                return False
         if self.other_nets_at(cell, net):
             return False
         if not self.junction_rules:               # 'nojunction': 4-way joins and pin joins from any side
@@ -323,8 +349,57 @@ class Router:
                     return True
         return False
 
+    def _caption_edge_clear(self, net, a, b, previous=None):
+        if self.caption_guard is None:
+            return True
+        edge = (min(a, b), max(a, b))
+        retained = self._caption_edges.get(net, set())
+        if not self.caption_guard.edge_clear((a[0]*G, a[1]*G), (b[0]*G, b[1]*G)):
+            return False
+        for point in (a, b):
+            incident = {e for e in retained if point in e} | {edge}
+            if point==a and previous is not None:
+                incident.add((min(previous,a),max(previous,a)))
+            neighbours={q if p==point else p for p,q in incident}
+            world=(point[0]*G,point[1]*G)
+            if (not self.caption_guard.junction_clear(world,len(incident)) or
+                    not self.caption_guard.join_clear(world,((q[0]*G,q[1]*G) for q in neighbours))):
+                return False
+        return True
+
+    def validate_edges(self, net, edges):
+        """Check complete prospective unique geometry without changing occupancy."""
+        if self.caption_guard is None:
+            return
+        merged = set(self._caption_edges.get(net, ())) | {(min(a,b), max(a,b)) for a,b in edges}
+        degree = {}
+        neighbours = {}
+        for a, b in merged:
+            if abs(a[0]-b[0])+abs(a[1]-b[1]) != 1:
+                raise RoutingRejection("caption_guard_nonunit_edge")
+            if not self.caption_guard.edge_clear((a[0]*G,a[1]*G), (b[0]*G,b[1]*G)):
+                raise RoutingRejection("caption_edge_collision")
+            for point in (a,b):
+                degree[point] = degree.get(point,0)+1
+            neighbours.setdefault(a,set()).add(b)
+            neighbours.setdefault(b,set()).add(a)
+        for point, deg in degree.items():
+            world=(point[0]*G,point[1]*G)
+            if not self.caption_guard.junction_clear(world,deg):
+                raise RoutingRejection("caption_junction_collision")
+            if not self.caption_guard.join_clear(world,((q[0]*G,q[1]*G) for q in neighbours[point])):
+                raise RoutingRejection("caption_miter_collision")
+
     # --- commit ------------------------------------------------------------------------
     def commit(self, net, path, tree, tree_deg, edges, dedup=False):
+        if self.caption_guard is not None:
+            if len(path) < 2:
+                raise RoutingRejection("caption_guard_empty_path")
+            proposed = {(min(a,b),max(a,b)) for a,b in zip(path,path[1:])}
+            self.validate_edges(net, set(edges) | proposed)
+            # Unique edge identity, rather than historical aggregate degree.
+            dedup = True
+            self._caption_edges.setdefault(net,set()).update(set(edges) | proposed)
         for a, b in zip(path, path[1:]):
             e = (min(a, b), max(a, b))
             self._set_edge(a, b, net)
@@ -361,12 +436,18 @@ def _route_net(rt: Router, net, terms):
         if path is None:
             unconnected.append(t)
             continue
-        rt.commit(net, path, tree, deg, edges)
+        try:
+            rt.commit(net, path, tree, deg, edges)
+        except RoutingRejection:
+            unconnected.append(t)
+            continue
         tree_terms[t.cell] = t.escape
     return edges, deg, unconnected
 
 
 def _rip(rt: Router, net, edges):
+    if rt.caption_guard is not None:
+        rt._caption_edges.pop(net, None)
     for a, b in edges:
         if a[1] == b[1]:
             k = (min(a[0], b[0]), a[1])
@@ -391,11 +472,27 @@ def _cross_cells(rt: Router):
 
 
 def _snapshot(rt, state):
-    return ({k: v for k, v in rt.hedge.items()}, {k: v for k, v in rt.vedge.items()}, dict(rt.node),
+    snap = ({k: v for k, v in rt.hedge.items()}, {k: v for k, v in rt.vedge.items()}, dict(rt.node),
             {k: set(v) for k, v in rt.cells.items()}, {n: (set(e), dict(d), list(u)) for n, (e, d, u) in state.items()})
+    if rt.caption_guard is not None:
+        snap += (rt.caption_guard, {n:set(e) for n,e in rt._caption_edges.items()})
+    return snap
 
 
 def _restore(rt, snap):
+    if rt.caption_guard is not None:
+        if len(snap) != 7 or snap[5] is not rt.caption_guard:
+            raise RoutingRejection("caption_guard_restore_mismatch")
+        old = rt._caption_edges
+        try:
+            rt._caption_edges = {}
+            for net, edges in snap[6].items():
+                rt.validate_edges(net, edges)
+        finally:
+            rt._caption_edges = old
+        rt._caption_edges = {n:set(e) for n,e in snap[6].items()}
+    elif len(snap) != 5:
+        raise RoutingRejection("caption_guard_restore_mismatch")
     rt.hedge, rt.vedge, rt.node = dict(snap[0]), dict(snap[1]), dict(snap[2])
     rt.cells = {k: set(v) for k, v in snap[3].items()}
     return {n: (set(e), dict(d), list(u)) for n, (e, d, u) in snap[4].items()}
@@ -423,6 +520,8 @@ def route_all(terminals_by_net: dict, blocked: set, bounds, net_order=None, rout
         requested = kw["tree_heuristic"]
         if requested not in ("bbox", "tree_l1") or requested != getattr(router, "tree_heuristic", "bbox"):
             raise ValueError("Explicit tree_heuristic conflicts with the existing router policy")
+    if router is not None and "caption_guard" in kw and kw["caption_guard"] is not router.caption_guard:
+        raise ValueError("Explicit caption_guard conflicts with the existing router policy")
     rt = router or Router(bounds, blocked, **kw)
     for net, terms in terminals_by_net.items():
         for t in terms:
@@ -502,12 +601,21 @@ def connect_to_tree(rt: Router, net_key: str, term: Terminal, edges: set, pin_te
     for t in pin_terms:
         tree.add(t.cell)
         tree_terms[t.cell] = t.escape
+    previous_terminal = rt.term_cells.get(term.cell)
     rt.term_cells[term.cell] = net_key
     path = rt.search(net_key, term, tree, deg, tree_terms)
-    if path is None:
-        return False
-    rt.commit(net_key, path, tree, deg, edges)
-    return True
+    if path is not None:
+        try:
+            rt.commit(net_key, path, tree, deg, edges)
+            return True
+        except RoutingRejection:
+            pass
+    if rt.caption_guard is not None:
+        if previous_terminal is None:
+            rt.term_cells.pop(term.cell, None)
+        else:
+            rt.term_cells[term.cell] = previous_terminal
+    return False
 
 
 def _hpwl(terms):

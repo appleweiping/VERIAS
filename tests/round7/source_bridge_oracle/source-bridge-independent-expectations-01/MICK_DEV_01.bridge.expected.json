@@ -1,0 +1,2557 @@
+{
+  "case_id": "MICK_DEV_01",
+  "golden_path": "/workspace/n2s-cloud/continuation/source-oracle-A113-01/MICK_DEV_01.expected.json",
+  "golden_sha256": "eb3bef0be58253313b5422efa6e1ee7ac8e5d3fc999184c9eb716f8eb3ea0a49",
+  "original_source_sha256": "e079a7cba1d25b832952dd3b400d725eec179a242c6d7793572797fef18b6d23",
+  "sourcefacts_raw_source_sha256": "4c238c6ad191c35aa0b084dfd5f1f10b06c7492b809e3e8e9498f733cb85d4ed",
+  "root_boundary": {
+    "state": "not_declared",
+    "name": null,
+    "formals": [],
+    "scope": null
+  },
+  "explicit_aliases": [],
+  "explicit_globals": [],
+  "original_oracle_evidence": {
+    "source_sha256": "e079a7cba1d25b832952dd3b400d725eec179a242c6d7793572797fef18b6d23",
+    "components": [
+      {
+        "instance": "V1",
+        "source_symbol": "voltage",
+        "source_attributes": [
+          {
+            "name": "InstName",
+            "value": "V1"
+          },
+          {
+            "name": "Value",
+            "value": "12"
+          }
+        ],
+        "stock_symbol_attributes": {
+          "Value": "V",
+          "Prefix": "V",
+          "Description": "Voltage Source, either DC, AC, PULSE, SINE, PWL, EXP, or SFFM"
+        },
+        "terminals": [
+          {
+            "order": 1,
+            "role": "+",
+            "net": "Vcc"
+          },
+          {
+            "order": 2,
+            "role": "-",
+            "net": "0"
+          }
+        ]
+      },
+      {
+        "instance": "V2",
+        "source_symbol": "voltage",
+        "source_attributes": [
+          {
+            "name": "InstName",
+            "value": "V2"
+          },
+          {
+            "name": "Value",
+            "value": "PULSE(0 12 0 1n 1n 1 2 1)"
+          }
+        ],
+        "stock_symbol_attributes": {
+          "Value": "V",
+          "Prefix": "V",
+          "Description": "Voltage Source, either DC, AC, PULSE, SINE, PWL, EXP, or SFFM"
+        },
+        "terminals": [
+          {
+            "order": 1,
+            "role": "+",
+            "net": "Signal_1"
+          },
+          {
+            "order": 2,
+            "role": "-",
+            "net": "0"
+          }
+        ]
+      },
+      {
+        "instance": "V3",
+        "source_symbol": "voltage",
+        "source_attributes": [
+          {
+            "name": "InstName",
+            "value": "V3"
+          },
+          {
+            "name": "Value",
+            "value": "PULSE(0 12 0.5 1n 1n 1 2 1)"
+          }
+        ],
+        "stock_symbol_attributes": {
+          "Value": "V",
+          "Prefix": "V",
+          "Description": "Voltage Source, either DC, AC, PULSE, SINE, PWL, EXP, or SFFM"
+        },
+        "terminals": [
+          {
+            "order": 1,
+            "role": "+",
+            "net": "Signal_2"
+          },
+          {
+            "order": 2,
+            "role": "-",
+            "net": "0"
+          }
+        ]
+      },
+      {
+        "instance": "Q1",
+        "source_symbol": "npn",
+        "source_attributes": [
+          {
+            "name": "InstName",
+            "value": "Q1"
+          },
+          {
+            "name": "Value",
+            "value": "2N3904"
+          }
+        ],
+        "stock_symbol_attributes": {
+          "Value": "NPN",
+          "Prefix": "QN",
+          "Description": "Bipolar NPN transistor"
+        },
+        "terminals": [
+          {
+            "order": 1,
+            "role": "C",
+            "net": "Vcc"
+          },
+          {
+            "order": 2,
+            "role": "B",
+            "net": "__n2s_anon_001"
+          },
+          {
+            "order": 3,
+            "role": "E",
+            "net": "__n2s_anon_002"
+          }
+        ]
+      },
+      {
+        "instance": "Q2",
+        "source_symbol": "npn",
+        "source_attributes": [
+          {
+            "name": "InstName",
+            "value": "Q2"
+          },
+          {
+            "name": "Value",
+            "value": "2N3904"
+          }
+        ],
+        "stock_symbol_attributes": {
+          "Value": "NPN",
+          "Prefix": "QN",
+          "Description": "Bipolar NPN transistor"
+        },
+        "terminals": [
+          {
+            "order": 1,
+            "role": "C",
+            "net": "__n2s_anon_002"
+          },
+          {
+            "order": 2,
+            "role": "B",
+            "net": "__n2s_anon_003"
+          },
+          {
+            "order": 3,
+            "role": "E",
+            "net": "AND_out"
+          }
+        ]
+      },
+      {
+        "instance": "R1",
+        "source_symbol": "res",
+        "source_attributes": [
+          {
+            "name": "InstName",
+            "value": "R1"
+          },
+          {
+            "name": "Value",
+            "value": "4.7k"
+          }
+        ],
+        "stock_symbol_attributes": {
+          "Value": "R",
+          "Prefix": "R",
+          "Description": "A resistor"
+        },
+        "terminals": [
+          {
+            "order": 1,
+            "role": "A",
+            "net": "AND_out"
+          },
+          {
+            "order": 2,
+            "role": "B",
+            "net": "0"
+          }
+        ]
+      },
+      {
+        "instance": "R2",
+        "source_symbol": "res",
+        "source_attributes": [
+          {
+            "name": "InstName",
+            "value": "R2"
+          },
+          {
+            "name": "Value",
+            "value": "10k"
+          }
+        ],
+        "stock_symbol_attributes": {
+          "Value": "R",
+          "Prefix": "R",
+          "Description": "A resistor"
+        },
+        "terminals": [
+          {
+            "order": 1,
+            "role": "A",
+            "net": "__n2s_anon_001"
+          },
+          {
+            "order": 2,
+            "role": "B",
+            "net": "Signal_1"
+          }
+        ]
+      },
+      {
+        "instance": "R3",
+        "source_symbol": "res",
+        "source_attributes": [
+          {
+            "name": "InstName",
+            "value": "R3"
+          },
+          {
+            "name": "Value",
+            "value": "10k"
+          }
+        ],
+        "stock_symbol_attributes": {
+          "Value": "R",
+          "Prefix": "R",
+          "Description": "A resistor"
+        },
+        "terminals": [
+          {
+            "order": 1,
+            "role": "A",
+            "net": "__n2s_anon_003"
+          },
+          {
+            "order": 2,
+            "role": "B",
+            "net": "Signal_2"
+          }
+        ]
+      },
+      {
+        "instance": "Q3",
+        "source_symbol": "npn",
+        "source_attributes": [
+          {
+            "name": "InstName",
+            "value": "Q3"
+          },
+          {
+            "name": "Value",
+            "value": "2N3904"
+          }
+        ],
+        "stock_symbol_attributes": {
+          "Value": "NPN",
+          "Prefix": "QN",
+          "Description": "Bipolar NPN transistor"
+        },
+        "terminals": [
+          {
+            "order": 1,
+            "role": "C",
+            "net": "Vcc"
+          },
+          {
+            "order": 2,
+            "role": "B",
+            "net": "__n2s_anon_004"
+          },
+          {
+            "order": 3,
+            "role": "E",
+            "net": "OR_out"
+          }
+        ]
+      },
+      {
+        "instance": "Q4",
+        "source_symbol": "npn",
+        "source_attributes": [
+          {
+            "name": "InstName",
+            "value": "Q4"
+          },
+          {
+            "name": "Value",
+            "value": "2N3904"
+          }
+        ],
+        "stock_symbol_attributes": {
+          "Value": "NPN",
+          "Prefix": "QN",
+          "Description": "Bipolar NPN transistor"
+        },
+        "terminals": [
+          {
+            "order": 1,
+            "role": "C",
+            "net": "Vcc"
+          },
+          {
+            "order": 2,
+            "role": "B",
+            "net": "__n2s_anon_005"
+          },
+          {
+            "order": 3,
+            "role": "E",
+            "net": "OR_out"
+          }
+        ]
+      },
+      {
+        "instance": "R4",
+        "source_symbol": "res",
+        "source_attributes": [
+          {
+            "name": "InstName",
+            "value": "R4"
+          },
+          {
+            "name": "Value",
+            "value": "4.7k"
+          }
+        ],
+        "stock_symbol_attributes": {
+          "Value": "R",
+          "Prefix": "R",
+          "Description": "A resistor"
+        },
+        "terminals": [
+          {
+            "order": 1,
+            "role": "A",
+            "net": "OR_out"
+          },
+          {
+            "order": 2,
+            "role": "B",
+            "net": "0"
+          }
+        ]
+      },
+      {
+        "instance": "R5",
+        "source_symbol": "res",
+        "source_attributes": [
+          {
+            "name": "InstName",
+            "value": "R5"
+          },
+          {
+            "name": "Value",
+            "value": "10k"
+          }
+        ],
+        "stock_symbol_attributes": {
+          "Value": "R",
+          "Prefix": "R",
+          "Description": "A resistor"
+        },
+        "terminals": [
+          {
+            "order": 1,
+            "role": "A",
+            "net": "__n2s_anon_004"
+          },
+          {
+            "order": 2,
+            "role": "B",
+            "net": "Signal_1"
+          }
+        ]
+      },
+      {
+        "instance": "R6",
+        "source_symbol": "res",
+        "source_attributes": [
+          {
+            "name": "InstName",
+            "value": "R6"
+          },
+          {
+            "name": "Value",
+            "value": "10k"
+          }
+        ],
+        "stock_symbol_attributes": {
+          "Value": "R",
+          "Prefix": "R",
+          "Description": "A resistor"
+        },
+        "terminals": [
+          {
+            "order": 1,
+            "role": "A",
+            "net": "__n2s_anon_005"
+          },
+          {
+            "order": 2,
+            "role": "B",
+            "net": "Signal_2"
+          }
+        ]
+      },
+      {
+        "instance": "Q5",
+        "source_symbol": "npn",
+        "source_attributes": [
+          {
+            "name": "InstName",
+            "value": "Q5"
+          },
+          {
+            "name": "Value",
+            "value": "2N3904"
+          }
+        ],
+        "stock_symbol_attributes": {
+          "Value": "NPN",
+          "Prefix": "QN",
+          "Description": "Bipolar NPN transistor"
+        },
+        "terminals": [
+          {
+            "order": 1,
+            "role": "C",
+            "net": "NAND_out"
+          },
+          {
+            "order": 2,
+            "role": "B",
+            "net": "__n2s_anon_006"
+          },
+          {
+            "order": 3,
+            "role": "E",
+            "net": "__n2s_anon_007"
+          }
+        ]
+      },
+      {
+        "instance": "Q6",
+        "source_symbol": "npn",
+        "source_attributes": [
+          {
+            "name": "InstName",
+            "value": "Q6"
+          },
+          {
+            "name": "Value",
+            "value": "2N3904"
+          }
+        ],
+        "stock_symbol_attributes": {
+          "Value": "NPN",
+          "Prefix": "QN",
+          "Description": "Bipolar NPN transistor"
+        },
+        "terminals": [
+          {
+            "order": 1,
+            "role": "C",
+            "net": "__n2s_anon_007"
+          },
+          {
+            "order": 2,
+            "role": "B",
+            "net": "__n2s_anon_008"
+          },
+          {
+            "order": 3,
+            "role": "E",
+            "net": "0"
+          }
+        ]
+      },
+      {
+        "instance": "R7",
+        "source_symbol": "res",
+        "source_attributes": [
+          {
+            "name": "InstName",
+            "value": "R7"
+          },
+          {
+            "name": "Value",
+            "value": "4.7k"
+          }
+        ],
+        "stock_symbol_attributes": {
+          "Value": "R",
+          "Prefix": "R",
+          "Description": "A resistor"
+        },
+        "terminals": [
+          {
+            "order": 1,
+            "role": "A",
+            "net": "Vcc"
+          },
+          {
+            "order": 2,
+            "role": "B",
+            "net": "NAND_out"
+          }
+        ]
+      },
+      {
+        "instance": "R8",
+        "source_symbol": "res",
+        "source_attributes": [
+          {
+            "name": "InstName",
+            "value": "R8"
+          },
+          {
+            "name": "Value",
+            "value": "10k"
+          }
+        ],
+        "stock_symbol_attributes": {
+          "Value": "R",
+          "Prefix": "R",
+          "Description": "A resistor"
+        },
+        "terminals": [
+          {
+            "order": 1,
+            "role": "A",
+            "net": "__n2s_anon_006"
+          },
+          {
+            "order": 2,
+            "role": "B",
+            "net": "Signal_1"
+          }
+        ]
+      },
+      {
+        "instance": "R9",
+        "source_symbol": "res",
+        "source_attributes": [
+          {
+            "name": "InstName",
+            "value": "R9"
+          },
+          {
+            "name": "Value",
+            "value": "10k"
+          }
+        ],
+        "stock_symbol_attributes": {
+          "Value": "R",
+          "Prefix": "R",
+          "Description": "A resistor"
+        },
+        "terminals": [
+          {
+            "order": 1,
+            "role": "A",
+            "net": "__n2s_anon_008"
+          },
+          {
+            "order": 2,
+            "role": "B",
+            "net": "Signal_2"
+          }
+        ]
+      },
+      {
+        "instance": "R10",
+        "source_symbol": "res",
+        "source_attributes": [
+          {
+            "name": "InstName",
+            "value": "R10"
+          },
+          {
+            "name": "Value",
+            "value": "10k"
+          }
+        ],
+        "stock_symbol_attributes": {
+          "Value": "R",
+          "Prefix": "R",
+          "Description": "A resistor"
+        },
+        "terminals": [
+          {
+            "order": 1,
+            "role": "A",
+            "net": "__n2s_anon_009"
+          },
+          {
+            "order": 2,
+            "role": "B",
+            "net": "Signal_1"
+          }
+        ]
+      },
+      {
+        "instance": "R11",
+        "source_symbol": "res",
+        "source_attributes": [
+          {
+            "name": "InstName",
+            "value": "R11"
+          },
+          {
+            "name": "Value",
+            "value": "10k"
+          }
+        ],
+        "stock_symbol_attributes": {
+          "Value": "R",
+          "Prefix": "R",
+          "Description": "A resistor"
+        },
+        "terminals": [
+          {
+            "order": 1,
+            "role": "A",
+            "net": "__n2s_anon_009"
+          },
+          {
+            "order": 2,
+            "role": "B",
+            "net": "Signal_2"
+          }
+        ]
+      },
+      {
+        "instance": "Q7",
+        "source_symbol": "npn",
+        "source_attributes": [
+          {
+            "name": "InstName",
+            "value": "Q7"
+          },
+          {
+            "name": "Value",
+            "value": "2N3904"
+          }
+        ],
+        "stock_symbol_attributes": {
+          "Value": "NPN",
+          "Prefix": "QN",
+          "Description": "Bipolar NPN transistor"
+        },
+        "terminals": [
+          {
+            "order": 1,
+            "role": "C",
+            "net": "NOR_out"
+          },
+          {
+            "order": 2,
+            "role": "B",
+            "net": "__n2s_anon_009"
+          },
+          {
+            "order": 3,
+            "role": "E",
+            "net": "0"
+          }
+        ]
+      },
+      {
+        "instance": "R12",
+        "source_symbol": "res",
+        "source_attributes": [
+          {
+            "name": "InstName",
+            "value": "R12"
+          },
+          {
+            "name": "Value",
+            "value": "4.7k"
+          }
+        ],
+        "stock_symbol_attributes": {
+          "Value": "R",
+          "Prefix": "R",
+          "Description": "A resistor"
+        },
+        "terminals": [
+          {
+            "order": 1,
+            "role": "A",
+            "net": "Vcc"
+          },
+          {
+            "order": 2,
+            "role": "B",
+            "net": "NOR_out"
+          }
+        ]
+      }
+    ],
+    "source_text": [
+      {
+        "kind": "directive",
+        "text": ".tran 3"
+      },
+      {
+        "kind": "comment",
+        "text": "NAND gate"
+      },
+      {
+        "kind": "comment",
+        "text": "AND gate"
+      },
+      {
+        "kind": "comment",
+        "text": "OR gate"
+      },
+      {
+        "kind": "comment",
+        "text": "Logic gates with NPN transistors"
+      },
+      {
+        "kind": "comment",
+        "text": "NOR gate"
+      }
+    ],
+    "root_interface": "not_declared",
+    "ambiguous_crossings": 0,
+    "terminal_count": 51,
+    "net_count": 17,
+    "anonymous_identity_rule": "fixed source partition labels: lexical order of sorted original (instance,pin-order) lists; not observed/native renaming"
+  },
+  "expected_prepare_full": {
+    "status": "prepared",
+    "structural_only": true
+  },
+  "expected_prepare_limited": {
+    "status": "reject_full_type"
+  },
+  "runtime_source_type": "n2s.source_contract.SourceFacts",
+  "case_policy": "insensitive",
+  "device_count": 22,
+  "role_count": 51,
+  "circuit": {
+    "runtime_class": "n2s.netlist.Circuit",
+    "dialect": "ltspice",
+    "ports": [],
+    "interface_ports": [],
+    "globals": [],
+    "interface_aliases": {},
+    "interface_ground": "0",
+    "interface_ground_empty_equivalent_allowed": false,
+    "subckts": {},
+    "hierarchy": {},
+    "ledger": null,
+    "meta_value_types": "canon",
+    "devices": [
+      {
+        "name": "V1",
+        "path": [
+          "V1"
+        ],
+        "kind": "vsrc",
+        "dialect": "ltspice",
+        "source_scope": null,
+        "source_invocation": "V",
+        "transport_letter": "V",
+        "spiceprefix": "V",
+        "pins_ordered": [
+          {
+            "order": 1,
+            "source_role": "+",
+            "role": "p",
+            "net": "Vcc"
+          },
+          {
+            "order": 2,
+            "source_role": "-",
+            "role": "n",
+            "net": "0"
+          }
+        ],
+        "model": null,
+        "model_presence": {
+          "state": "unspecified",
+          "raw": null
+        },
+        "model_definition": {
+          "state": "not_applicable",
+          "raw": null
+        },
+        "params_raw_ordered": [
+          [
+            "value",
+            "12"
+          ]
+        ],
+        "params_ordered": [
+          [
+            "value",
+            {
+              "runtime_class": "n2s.semantics.Canon",
+              "kind": "src",
+              "text": "12",
+              "value_decimal": "12",
+              "scope": null,
+              "dialect": "ltspice"
+            }
+          ]
+        ],
+        "mult_decimal": "1",
+        "mult_provenance": {
+          "kind": "computation_sentinel",
+          "source_key": null,
+          "source_raw": null,
+          "does_not_multiply_MF_MULT_NF": true
+        },
+        "computation_sentinels": [
+          {
+            "field": "mult",
+            "value_decimal": "1",
+            "source_state": "unspecified",
+            "source_parameter": "m",
+            "reason": "existing Device requires a neutral computation count",
+            "never_emit_as_source": true
+          },
+          {
+            "field": "model",
+            "value": null,
+            "source_state": "unspecified",
+            "reason": "source supplies no model token",
+            "never_emit_as_source": true
+          }
+        ]
+      },
+      {
+        "name": "V2",
+        "path": [
+          "V2"
+        ],
+        "kind": "vsrc",
+        "dialect": "ltspice",
+        "source_scope": null,
+        "source_invocation": "V",
+        "transport_letter": "V",
+        "spiceprefix": "V",
+        "pins_ordered": [
+          {
+            "order": 1,
+            "source_role": "+",
+            "role": "p",
+            "net": "Signal_1"
+          },
+          {
+            "order": 2,
+            "source_role": "-",
+            "role": "n",
+            "net": "0"
+          }
+        ],
+        "model": null,
+        "model_presence": {
+          "state": "unspecified",
+          "raw": null
+        },
+        "model_definition": {
+          "state": "not_applicable",
+          "raw": null
+        },
+        "params_raw_ordered": [
+          [
+            "value",
+            "PULSE(0 12 0 1n 1n 1 2 1)"
+          ]
+        ],
+        "params_ordered": [
+          [
+            "value",
+            {
+              "runtime_class": "n2s.semantics.Canon",
+              "kind": "src",
+              "text": "PULSE(0 12 0 1n 1n 1 2 1)",
+              "value_decimal": null,
+              "scope": null,
+              "dialect": "ltspice"
+            }
+          ]
+        ],
+        "mult_decimal": "1",
+        "mult_provenance": {
+          "kind": "computation_sentinel",
+          "source_key": null,
+          "source_raw": null,
+          "does_not_multiply_MF_MULT_NF": true
+        },
+        "computation_sentinels": [
+          {
+            "field": "mult",
+            "value_decimal": "1",
+            "source_state": "unspecified",
+            "source_parameter": "m",
+            "reason": "existing Device requires a neutral computation count",
+            "never_emit_as_source": true
+          },
+          {
+            "field": "model",
+            "value": null,
+            "source_state": "unspecified",
+            "reason": "source supplies no model token",
+            "never_emit_as_source": true
+          }
+        ]
+      },
+      {
+        "name": "V3",
+        "path": [
+          "V3"
+        ],
+        "kind": "vsrc",
+        "dialect": "ltspice",
+        "source_scope": null,
+        "source_invocation": "V",
+        "transport_letter": "V",
+        "spiceprefix": "V",
+        "pins_ordered": [
+          {
+            "order": 1,
+            "source_role": "+",
+            "role": "p",
+            "net": "Signal_2"
+          },
+          {
+            "order": 2,
+            "source_role": "-",
+            "role": "n",
+            "net": "0"
+          }
+        ],
+        "model": null,
+        "model_presence": {
+          "state": "unspecified",
+          "raw": null
+        },
+        "model_definition": {
+          "state": "not_applicable",
+          "raw": null
+        },
+        "params_raw_ordered": [
+          [
+            "value",
+            "PULSE(0 12 0.5 1n 1n 1 2 1)"
+          ]
+        ],
+        "params_ordered": [
+          [
+            "value",
+            {
+              "runtime_class": "n2s.semantics.Canon",
+              "kind": "src",
+              "text": "PULSE(0 12 0.5 1n 1n 1 2 1)",
+              "value_decimal": null,
+              "scope": null,
+              "dialect": "ltspice"
+            }
+          ]
+        ],
+        "mult_decimal": "1",
+        "mult_provenance": {
+          "kind": "computation_sentinel",
+          "source_key": null,
+          "source_raw": null,
+          "does_not_multiply_MF_MULT_NF": true
+        },
+        "computation_sentinels": [
+          {
+            "field": "mult",
+            "value_decimal": "1",
+            "source_state": "unspecified",
+            "source_parameter": "m",
+            "reason": "existing Device requires a neutral computation count",
+            "never_emit_as_source": true
+          },
+          {
+            "field": "model",
+            "value": null,
+            "source_state": "unspecified",
+            "reason": "source supplies no model token",
+            "never_emit_as_source": true
+          }
+        ]
+      },
+      {
+        "name": "Q1",
+        "path": [
+          "Q1"
+        ],
+        "kind": "npn",
+        "dialect": "ltspice",
+        "source_scope": null,
+        "source_invocation": "QN",
+        "transport_letter": "Q",
+        "spiceprefix": "Q",
+        "pins_ordered": [
+          {
+            "order": 1,
+            "source_role": "C",
+            "role": "c",
+            "net": "Vcc"
+          },
+          {
+            "order": 2,
+            "source_role": "B",
+            "role": "b",
+            "net": "__n2s_anon_001"
+          },
+          {
+            "order": 3,
+            "source_role": "E",
+            "role": "e",
+            "net": "__n2s_anon_002"
+          }
+        ],
+        "model": {
+          "runtime_class": "n2s.semantics.Canon",
+          "kind": "id",
+          "text": "2N3904",
+          "value_decimal": null,
+          "scope": null,
+          "dialect": "ltspice"
+        },
+        "model_presence": {
+          "state": "supplied",
+          "raw": "2N3904"
+        },
+        "model_definition": {
+          "state": "unresolved",
+          "raw": "2N3904"
+        },
+        "params_raw_ordered": [],
+        "params_ordered": [],
+        "mult_decimal": "1",
+        "mult_provenance": {
+          "kind": "computation_sentinel",
+          "source_key": null,
+          "source_raw": null,
+          "does_not_multiply_MF_MULT_NF": true
+        },
+        "computation_sentinels": [
+          {
+            "field": "mult",
+            "value_decimal": "1",
+            "source_state": "unspecified",
+            "source_parameter": "m",
+            "reason": "existing Device requires a neutral computation count",
+            "never_emit_as_source": true
+          }
+        ]
+      },
+      {
+        "name": "Q2",
+        "path": [
+          "Q2"
+        ],
+        "kind": "npn",
+        "dialect": "ltspice",
+        "source_scope": null,
+        "source_invocation": "QN",
+        "transport_letter": "Q",
+        "spiceprefix": "Q",
+        "pins_ordered": [
+          {
+            "order": 1,
+            "source_role": "C",
+            "role": "c",
+            "net": "__n2s_anon_002"
+          },
+          {
+            "order": 2,
+            "source_role": "B",
+            "role": "b",
+            "net": "__n2s_anon_003"
+          },
+          {
+            "order": 3,
+            "source_role": "E",
+            "role": "e",
+            "net": "AND_out"
+          }
+        ],
+        "model": {
+          "runtime_class": "n2s.semantics.Canon",
+          "kind": "id",
+          "text": "2N3904",
+          "value_decimal": null,
+          "scope": null,
+          "dialect": "ltspice"
+        },
+        "model_presence": {
+          "state": "supplied",
+          "raw": "2N3904"
+        },
+        "model_definition": {
+          "state": "unresolved",
+          "raw": "2N3904"
+        },
+        "params_raw_ordered": [],
+        "params_ordered": [],
+        "mult_decimal": "1",
+        "mult_provenance": {
+          "kind": "computation_sentinel",
+          "source_key": null,
+          "source_raw": null,
+          "does_not_multiply_MF_MULT_NF": true
+        },
+        "computation_sentinels": [
+          {
+            "field": "mult",
+            "value_decimal": "1",
+            "source_state": "unspecified",
+            "source_parameter": "m",
+            "reason": "existing Device requires a neutral computation count",
+            "never_emit_as_source": true
+          }
+        ]
+      },
+      {
+        "name": "R1",
+        "path": [
+          "R1"
+        ],
+        "kind": "res",
+        "dialect": "ltspice",
+        "source_scope": null,
+        "source_invocation": "R",
+        "transport_letter": "R",
+        "spiceprefix": "R",
+        "pins_ordered": [
+          {
+            "order": 1,
+            "source_role": "A",
+            "role": "p",
+            "net": "AND_out"
+          },
+          {
+            "order": 2,
+            "source_role": "B",
+            "role": "n",
+            "net": "0"
+          }
+        ],
+        "model": null,
+        "model_presence": {
+          "state": "unspecified",
+          "raw": null
+        },
+        "model_definition": {
+          "state": "not_applicable",
+          "raw": null
+        },
+        "params_raw_ordered": [
+          [
+            "value",
+            "4.7k"
+          ]
+        ],
+        "params_ordered": [
+          [
+            "value",
+            {
+              "runtime_class": "n2s.semantics.Canon",
+              "kind": "num",
+              "text": "4.7k",
+              "value_decimal": "4700",
+              "scope": null,
+              "dialect": "ltspice"
+            }
+          ]
+        ],
+        "mult_decimal": "1",
+        "mult_provenance": {
+          "kind": "computation_sentinel",
+          "source_key": null,
+          "source_raw": null,
+          "does_not_multiply_MF_MULT_NF": true
+        },
+        "computation_sentinels": [
+          {
+            "field": "mult",
+            "value_decimal": "1",
+            "source_state": "unspecified",
+            "source_parameter": "m",
+            "reason": "existing Device requires a neutral computation count",
+            "never_emit_as_source": true
+          },
+          {
+            "field": "model",
+            "value": null,
+            "source_state": "unspecified",
+            "reason": "source supplies no model token",
+            "never_emit_as_source": true
+          }
+        ]
+      },
+      {
+        "name": "R2",
+        "path": [
+          "R2"
+        ],
+        "kind": "res",
+        "dialect": "ltspice",
+        "source_scope": null,
+        "source_invocation": "R",
+        "transport_letter": "R",
+        "spiceprefix": "R",
+        "pins_ordered": [
+          {
+            "order": 1,
+            "source_role": "A",
+            "role": "p",
+            "net": "__n2s_anon_001"
+          },
+          {
+            "order": 2,
+            "source_role": "B",
+            "role": "n",
+            "net": "Signal_1"
+          }
+        ],
+        "model": null,
+        "model_presence": {
+          "state": "unspecified",
+          "raw": null
+        },
+        "model_definition": {
+          "state": "not_applicable",
+          "raw": null
+        },
+        "params_raw_ordered": [
+          [
+            "value",
+            "10k"
+          ]
+        ],
+        "params_ordered": [
+          [
+            "value",
+            {
+              "runtime_class": "n2s.semantics.Canon",
+              "kind": "num",
+              "text": "10k",
+              "value_decimal": "10000",
+              "scope": null,
+              "dialect": "ltspice"
+            }
+          ]
+        ],
+        "mult_decimal": "1",
+        "mult_provenance": {
+          "kind": "computation_sentinel",
+          "source_key": null,
+          "source_raw": null,
+          "does_not_multiply_MF_MULT_NF": true
+        },
+        "computation_sentinels": [
+          {
+            "field": "mult",
+            "value_decimal": "1",
+            "source_state": "unspecified",
+            "source_parameter": "m",
+            "reason": "existing Device requires a neutral computation count",
+            "never_emit_as_source": true
+          },
+          {
+            "field": "model",
+            "value": null,
+            "source_state": "unspecified",
+            "reason": "source supplies no model token",
+            "never_emit_as_source": true
+          }
+        ]
+      },
+      {
+        "name": "R3",
+        "path": [
+          "R3"
+        ],
+        "kind": "res",
+        "dialect": "ltspice",
+        "source_scope": null,
+        "source_invocation": "R",
+        "transport_letter": "R",
+        "spiceprefix": "R",
+        "pins_ordered": [
+          {
+            "order": 1,
+            "source_role": "A",
+            "role": "p",
+            "net": "__n2s_anon_003"
+          },
+          {
+            "order": 2,
+            "source_role": "B",
+            "role": "n",
+            "net": "Signal_2"
+          }
+        ],
+        "model": null,
+        "model_presence": {
+          "state": "unspecified",
+          "raw": null
+        },
+        "model_definition": {
+          "state": "not_applicable",
+          "raw": null
+        },
+        "params_raw_ordered": [
+          [
+            "value",
+            "10k"
+          ]
+        ],
+        "params_ordered": [
+          [
+            "value",
+            {
+              "runtime_class": "n2s.semantics.Canon",
+              "kind": "num",
+              "text": "10k",
+              "value_decimal": "10000",
+              "scope": null,
+              "dialect": "ltspice"
+            }
+          ]
+        ],
+        "mult_decimal": "1",
+        "mult_provenance": {
+          "kind": "computation_sentinel",
+          "source_key": null,
+          "source_raw": null,
+          "does_not_multiply_MF_MULT_NF": true
+        },
+        "computation_sentinels": [
+          {
+            "field": "mult",
+            "value_decimal": "1",
+            "source_state": "unspecified",
+            "source_parameter": "m",
+            "reason": "existing Device requires a neutral computation count",
+            "never_emit_as_source": true
+          },
+          {
+            "field": "model",
+            "value": null,
+            "source_state": "unspecified",
+            "reason": "source supplies no model token",
+            "never_emit_as_source": true
+          }
+        ]
+      },
+      {
+        "name": "Q3",
+        "path": [
+          "Q3"
+        ],
+        "kind": "npn",
+        "dialect": "ltspice",
+        "source_scope": null,
+        "source_invocation": "QN",
+        "transport_letter": "Q",
+        "spiceprefix": "Q",
+        "pins_ordered": [
+          {
+            "order": 1,
+            "source_role": "C",
+            "role": "c",
+            "net": "Vcc"
+          },
+          {
+            "order": 2,
+            "source_role": "B",
+            "role": "b",
+            "net": "__n2s_anon_004"
+          },
+          {
+            "order": 3,
+            "source_role": "E",
+            "role": "e",
+            "net": "OR_out"
+          }
+        ],
+        "model": {
+          "runtime_class": "n2s.semantics.Canon",
+          "kind": "id",
+          "text": "2N3904",
+          "value_decimal": null,
+          "scope": null,
+          "dialect": "ltspice"
+        },
+        "model_presence": {
+          "state": "supplied",
+          "raw": "2N3904"
+        },
+        "model_definition": {
+          "state": "unresolved",
+          "raw": "2N3904"
+        },
+        "params_raw_ordered": [],
+        "params_ordered": [],
+        "mult_decimal": "1",
+        "mult_provenance": {
+          "kind": "computation_sentinel",
+          "source_key": null,
+          "source_raw": null,
+          "does_not_multiply_MF_MULT_NF": true
+        },
+        "computation_sentinels": [
+          {
+            "field": "mult",
+            "value_decimal": "1",
+            "source_state": "unspecified",
+            "source_parameter": "m",
+            "reason": "existing Device requires a neutral computation count",
+            "never_emit_as_source": true
+          }
+        ]
+      },
+      {
+        "name": "Q4",
+        "path": [
+          "Q4"
+        ],
+        "kind": "npn",
+        "dialect": "ltspice",
+        "source_scope": null,
+        "source_invocation": "QN",
+        "transport_letter": "Q",
+        "spiceprefix": "Q",
+        "pins_ordered": [
+          {
+            "order": 1,
+            "source_role": "C",
+            "role": "c",
+            "net": "Vcc"
+          },
+          {
+            "order": 2,
+            "source_role": "B",
+            "role": "b",
+            "net": "__n2s_anon_005"
+          },
+          {
+            "order": 3,
+            "source_role": "E",
+            "role": "e",
+            "net": "OR_out"
+          }
+        ],
+        "model": {
+          "runtime_class": "n2s.semantics.Canon",
+          "kind": "id",
+          "text": "2N3904",
+          "value_decimal": null,
+          "scope": null,
+          "dialect": "ltspice"
+        },
+        "model_presence": {
+          "state": "supplied",
+          "raw": "2N3904"
+        },
+        "model_definition": {
+          "state": "unresolved",
+          "raw": "2N3904"
+        },
+        "params_raw_ordered": [],
+        "params_ordered": [],
+        "mult_decimal": "1",
+        "mult_provenance": {
+          "kind": "computation_sentinel",
+          "source_key": null,
+          "source_raw": null,
+          "does_not_multiply_MF_MULT_NF": true
+        },
+        "computation_sentinels": [
+          {
+            "field": "mult",
+            "value_decimal": "1",
+            "source_state": "unspecified",
+            "source_parameter": "m",
+            "reason": "existing Device requires a neutral computation count",
+            "never_emit_as_source": true
+          }
+        ]
+      },
+      {
+        "name": "R4",
+        "path": [
+          "R4"
+        ],
+        "kind": "res",
+        "dialect": "ltspice",
+        "source_scope": null,
+        "source_invocation": "R",
+        "transport_letter": "R",
+        "spiceprefix": "R",
+        "pins_ordered": [
+          {
+            "order": 1,
+            "source_role": "A",
+            "role": "p",
+            "net": "OR_out"
+          },
+          {
+            "order": 2,
+            "source_role": "B",
+            "role": "n",
+            "net": "0"
+          }
+        ],
+        "model": null,
+        "model_presence": {
+          "state": "unspecified",
+          "raw": null
+        },
+        "model_definition": {
+          "state": "not_applicable",
+          "raw": null
+        },
+        "params_raw_ordered": [
+          [
+            "value",
+            "4.7k"
+          ]
+        ],
+        "params_ordered": [
+          [
+            "value",
+            {
+              "runtime_class": "n2s.semantics.Canon",
+              "kind": "num",
+              "text": "4.7k",
+              "value_decimal": "4700",
+              "scope": null,
+              "dialect": "ltspice"
+            }
+          ]
+        ],
+        "mult_decimal": "1",
+        "mult_provenance": {
+          "kind": "computation_sentinel",
+          "source_key": null,
+          "source_raw": null,
+          "does_not_multiply_MF_MULT_NF": true
+        },
+        "computation_sentinels": [
+          {
+            "field": "mult",
+            "value_decimal": "1",
+            "source_state": "unspecified",
+            "source_parameter": "m",
+            "reason": "existing Device requires a neutral computation count",
+            "never_emit_as_source": true
+          },
+          {
+            "field": "model",
+            "value": null,
+            "source_state": "unspecified",
+            "reason": "source supplies no model token",
+            "never_emit_as_source": true
+          }
+        ]
+      },
+      {
+        "name": "R5",
+        "path": [
+          "R5"
+        ],
+        "kind": "res",
+        "dialect": "ltspice",
+        "source_scope": null,
+        "source_invocation": "R",
+        "transport_letter": "R",
+        "spiceprefix": "R",
+        "pins_ordered": [
+          {
+            "order": 1,
+            "source_role": "A",
+            "role": "p",
+            "net": "__n2s_anon_004"
+          },
+          {
+            "order": 2,
+            "source_role": "B",
+            "role": "n",
+            "net": "Signal_1"
+          }
+        ],
+        "model": null,
+        "model_presence": {
+          "state": "unspecified",
+          "raw": null
+        },
+        "model_definition": {
+          "state": "not_applicable",
+          "raw": null
+        },
+        "params_raw_ordered": [
+          [
+            "value",
+            "10k"
+          ]
+        ],
+        "params_ordered": [
+          [
+            "value",
+            {
+              "runtime_class": "n2s.semantics.Canon",
+              "kind": "num",
+              "text": "10k",
+              "value_decimal": "10000",
+              "scope": null,
+              "dialect": "ltspice"
+            }
+          ]
+        ],
+        "mult_decimal": "1",
+        "mult_provenance": {
+          "kind": "computation_sentinel",
+          "source_key": null,
+          "source_raw": null,
+          "does_not_multiply_MF_MULT_NF": true
+        },
+        "computation_sentinels": [
+          {
+            "field": "mult",
+            "value_decimal": "1",
+            "source_state": "unspecified",
+            "source_parameter": "m",
+            "reason": "existing Device requires a neutral computation count",
+            "never_emit_as_source": true
+          },
+          {
+            "field": "model",
+            "value": null,
+            "source_state": "unspecified",
+            "reason": "source supplies no model token",
+            "never_emit_as_source": true
+          }
+        ]
+      },
+      {
+        "name": "R6",
+        "path": [
+          "R6"
+        ],
+        "kind": "res",
+        "dialect": "ltspice",
+        "source_scope": null,
+        "source_invocation": "R",
+        "transport_letter": "R",
+        "spiceprefix": "R",
+        "pins_ordered": [
+          {
+            "order": 1,
+            "source_role": "A",
+            "role": "p",
+            "net": "__n2s_anon_005"
+          },
+          {
+            "order": 2,
+            "source_role": "B",
+            "role": "n",
+            "net": "Signal_2"
+          }
+        ],
+        "model": null,
+        "model_presence": {
+          "state": "unspecified",
+          "raw": null
+        },
+        "model_definition": {
+          "state": "not_applicable",
+          "raw": null
+        },
+        "params_raw_ordered": [
+          [
+            "value",
+            "10k"
+          ]
+        ],
+        "params_ordered": [
+          [
+            "value",
+            {
+              "runtime_class": "n2s.semantics.Canon",
+              "kind": "num",
+              "text": "10k",
+              "value_decimal": "10000",
+              "scope": null,
+              "dialect": "ltspice"
+            }
+          ]
+        ],
+        "mult_decimal": "1",
+        "mult_provenance": {
+          "kind": "computation_sentinel",
+          "source_key": null,
+          "source_raw": null,
+          "does_not_multiply_MF_MULT_NF": true
+        },
+        "computation_sentinels": [
+          {
+            "field": "mult",
+            "value_decimal": "1",
+            "source_state": "unspecified",
+            "source_parameter": "m",
+            "reason": "existing Device requires a neutral computation count",
+            "never_emit_as_source": true
+          },
+          {
+            "field": "model",
+            "value": null,
+            "source_state": "unspecified",
+            "reason": "source supplies no model token",
+            "never_emit_as_source": true
+          }
+        ]
+      },
+      {
+        "name": "Q5",
+        "path": [
+          "Q5"
+        ],
+        "kind": "npn",
+        "dialect": "ltspice",
+        "source_scope": null,
+        "source_invocation": "QN",
+        "transport_letter": "Q",
+        "spiceprefix": "Q",
+        "pins_ordered": [
+          {
+            "order": 1,
+            "source_role": "C",
+            "role": "c",
+            "net": "NAND_out"
+          },
+          {
+            "order": 2,
+            "source_role": "B",
+            "role": "b",
+            "net": "__n2s_anon_006"
+          },
+          {
+            "order": 3,
+            "source_role": "E",
+            "role": "e",
+            "net": "__n2s_anon_007"
+          }
+        ],
+        "model": {
+          "runtime_class": "n2s.semantics.Canon",
+          "kind": "id",
+          "text": "2N3904",
+          "value_decimal": null,
+          "scope": null,
+          "dialect": "ltspice"
+        },
+        "model_presence": {
+          "state": "supplied",
+          "raw": "2N3904"
+        },
+        "model_definition": {
+          "state": "unresolved",
+          "raw": "2N3904"
+        },
+        "params_raw_ordered": [],
+        "params_ordered": [],
+        "mult_decimal": "1",
+        "mult_provenance": {
+          "kind": "computation_sentinel",
+          "source_key": null,
+          "source_raw": null,
+          "does_not_multiply_MF_MULT_NF": true
+        },
+        "computation_sentinels": [
+          {
+            "field": "mult",
+            "value_decimal": "1",
+            "source_state": "unspecified",
+            "source_parameter": "m",
+            "reason": "existing Device requires a neutral computation count",
+            "never_emit_as_source": true
+          }
+        ]
+      },
+      {
+        "name": "Q6",
+        "path": [
+          "Q6"
+        ],
+        "kind": "npn",
+        "dialect": "ltspice",
+        "source_scope": null,
+        "source_invocation": "QN",
+        "transport_letter": "Q",
+        "spiceprefix": "Q",
+        "pins_ordered": [
+          {
+            "order": 1,
+            "source_role": "C",
+            "role": "c",
+            "net": "__n2s_anon_007"
+          },
+          {
+            "order": 2,
+            "source_role": "B",
+            "role": "b",
+            "net": "__n2s_anon_008"
+          },
+          {
+            "order": 3,
+            "source_role": "E",
+            "role": "e",
+            "net": "0"
+          }
+        ],
+        "model": {
+          "runtime_class": "n2s.semantics.Canon",
+          "kind": "id",
+          "text": "2N3904",
+          "value_decimal": null,
+          "scope": null,
+          "dialect": "ltspice"
+        },
+        "model_presence": {
+          "state": "supplied",
+          "raw": "2N3904"
+        },
+        "model_definition": {
+          "state": "unresolved",
+          "raw": "2N3904"
+        },
+        "params_raw_ordered": [],
+        "params_ordered": [],
+        "mult_decimal": "1",
+        "mult_provenance": {
+          "kind": "computation_sentinel",
+          "source_key": null,
+          "source_raw": null,
+          "does_not_multiply_MF_MULT_NF": true
+        },
+        "computation_sentinels": [
+          {
+            "field": "mult",
+            "value_decimal": "1",
+            "source_state": "unspecified",
+            "source_parameter": "m",
+            "reason": "existing Device requires a neutral computation count",
+            "never_emit_as_source": true
+          }
+        ]
+      },
+      {
+        "name": "R7",
+        "path": [
+          "R7"
+        ],
+        "kind": "res",
+        "dialect": "ltspice",
+        "source_scope": null,
+        "source_invocation": "R",
+        "transport_letter": "R",
+        "spiceprefix": "R",
+        "pins_ordered": [
+          {
+            "order": 1,
+            "source_role": "A",
+            "role": "p",
+            "net": "Vcc"
+          },
+          {
+            "order": 2,
+            "source_role": "B",
+            "role": "n",
+            "net": "NAND_out"
+          }
+        ],
+        "model": null,
+        "model_presence": {
+          "state": "unspecified",
+          "raw": null
+        },
+        "model_definition": {
+          "state": "not_applicable",
+          "raw": null
+        },
+        "params_raw_ordered": [
+          [
+            "value",
+            "4.7k"
+          ]
+        ],
+        "params_ordered": [
+          [
+            "value",
+            {
+              "runtime_class": "n2s.semantics.Canon",
+              "kind": "num",
+              "text": "4.7k",
+              "value_decimal": "4700",
+              "scope": null,
+              "dialect": "ltspice"
+            }
+          ]
+        ],
+        "mult_decimal": "1",
+        "mult_provenance": {
+          "kind": "computation_sentinel",
+          "source_key": null,
+          "source_raw": null,
+          "does_not_multiply_MF_MULT_NF": true
+        },
+        "computation_sentinels": [
+          {
+            "field": "mult",
+            "value_decimal": "1",
+            "source_state": "unspecified",
+            "source_parameter": "m",
+            "reason": "existing Device requires a neutral computation count",
+            "never_emit_as_source": true
+          },
+          {
+            "field": "model",
+            "value": null,
+            "source_state": "unspecified",
+            "reason": "source supplies no model token",
+            "never_emit_as_source": true
+          }
+        ]
+      },
+      {
+        "name": "R8",
+        "path": [
+          "R8"
+        ],
+        "kind": "res",
+        "dialect": "ltspice",
+        "source_scope": null,
+        "source_invocation": "R",
+        "transport_letter": "R",
+        "spiceprefix": "R",
+        "pins_ordered": [
+          {
+            "order": 1,
+            "source_role": "A",
+            "role": "p",
+            "net": "__n2s_anon_006"
+          },
+          {
+            "order": 2,
+            "source_role": "B",
+            "role": "n",
+            "net": "Signal_1"
+          }
+        ],
+        "model": null,
+        "model_presence": {
+          "state": "unspecified",
+          "raw": null
+        },
+        "model_definition": {
+          "state": "not_applicable",
+          "raw": null
+        },
+        "params_raw_ordered": [
+          [
+            "value",
+            "10k"
+          ]
+        ],
+        "params_ordered": [
+          [
+            "value",
+            {
+              "runtime_class": "n2s.semantics.Canon",
+              "kind": "num",
+              "text": "10k",
+              "value_decimal": "10000",
+              "scope": null,
+              "dialect": "ltspice"
+            }
+          ]
+        ],
+        "mult_decimal": "1",
+        "mult_provenance": {
+          "kind": "computation_sentinel",
+          "source_key": null,
+          "source_raw": null,
+          "does_not_multiply_MF_MULT_NF": true
+        },
+        "computation_sentinels": [
+          {
+            "field": "mult",
+            "value_decimal": "1",
+            "source_state": "unspecified",
+            "source_parameter": "m",
+            "reason": "existing Device requires a neutral computation count",
+            "never_emit_as_source": true
+          },
+          {
+            "field": "model",
+            "value": null,
+            "source_state": "unspecified",
+            "reason": "source supplies no model token",
+            "never_emit_as_source": true
+          }
+        ]
+      },
+      {
+        "name": "R9",
+        "path": [
+          "R9"
+        ],
+        "kind": "res",
+        "dialect": "ltspice",
+        "source_scope": null,
+        "source_invocation": "R",
+        "transport_letter": "R",
+        "spiceprefix": "R",
+        "pins_ordered": [
+          {
+            "order": 1,
+            "source_role": "A",
+            "role": "p",
+            "net": "__n2s_anon_008"
+          },
+          {
+            "order": 2,
+            "source_role": "B",
+            "role": "n",
+            "net": "Signal_2"
+          }
+        ],
+        "model": null,
+        "model_presence": {
+          "state": "unspecified",
+          "raw": null
+        },
+        "model_definition": {
+          "state": "not_applicable",
+          "raw": null
+        },
+        "params_raw_ordered": [
+          [
+            "value",
+            "10k"
+          ]
+        ],
+        "params_ordered": [
+          [
+            "value",
+            {
+              "runtime_class": "n2s.semantics.Canon",
+              "kind": "num",
+              "text": "10k",
+              "value_decimal": "10000",
+              "scope": null,
+              "dialect": "ltspice"
+            }
+          ]
+        ],
+        "mult_decimal": "1",
+        "mult_provenance": {
+          "kind": "computation_sentinel",
+          "source_key": null,
+          "source_raw": null,
+          "does_not_multiply_MF_MULT_NF": true
+        },
+        "computation_sentinels": [
+          {
+            "field": "mult",
+            "value_decimal": "1",
+            "source_state": "unspecified",
+            "source_parameter": "m",
+            "reason": "existing Device requires a neutral computation count",
+            "never_emit_as_source": true
+          },
+          {
+            "field": "model",
+            "value": null,
+            "source_state": "unspecified",
+            "reason": "source supplies no model token",
+            "never_emit_as_source": true
+          }
+        ]
+      },
+      {
+        "name": "R10",
+        "path": [
+          "R10"
+        ],
+        "kind": "res",
+        "dialect": "ltspice",
+        "source_scope": null,
+        "source_invocation": "R",
+        "transport_letter": "R",
+        "spiceprefix": "R",
+        "pins_ordered": [
+          {
+            "order": 1,
+            "source_role": "A",
+            "role": "p",
+            "net": "__n2s_anon_009"
+          },
+          {
+            "order": 2,
+            "source_role": "B",
+            "role": "n",
+            "net": "Signal_1"
+          }
+        ],
+        "model": null,
+        "model_presence": {
+          "state": "unspecified",
+          "raw": null
+        },
+        "model_definition": {
+          "state": "not_applicable",
+          "raw": null
+        },
+        "params_raw_ordered": [
+          [
+            "value",
+            "10k"
+          ]
+        ],
+        "params_ordered": [
+          [
+            "value",
+            {
+              "runtime_class": "n2s.semantics.Canon",
+              "kind": "num",
+              "text": "10k",
+              "value_decimal": "10000",
+              "scope": null,
+              "dialect": "ltspice"
+            }
+          ]
+        ],
+        "mult_decimal": "1",
+        "mult_provenance": {
+          "kind": "computation_sentinel",
+          "source_key": null,
+          "source_raw": null,
+          "does_not_multiply_MF_MULT_NF": true
+        },
+        "computation_sentinels": [
+          {
+            "field": "mult",
+            "value_decimal": "1",
+            "source_state": "unspecified",
+            "source_parameter": "m",
+            "reason": "existing Device requires a neutral computation count",
+            "never_emit_as_source": true
+          },
+          {
+            "field": "model",
+            "value": null,
+            "source_state": "unspecified",
+            "reason": "source supplies no model token",
+            "never_emit_as_source": true
+          }
+        ]
+      },
+      {
+        "name": "R11",
+        "path": [
+          "R11"
+        ],
+        "kind": "res",
+        "dialect": "ltspice",
+        "source_scope": null,
+        "source_invocation": "R",
+        "transport_letter": "R",
+        "spiceprefix": "R",
+        "pins_ordered": [
+          {
+            "order": 1,
+            "source_role": "A",
+            "role": "p",
+            "net": "__n2s_anon_009"
+          },
+          {
+            "order": 2,
+            "source_role": "B",
+            "role": "n",
+            "net": "Signal_2"
+          }
+        ],
+        "model": null,
+        "model_presence": {
+          "state": "unspecified",
+          "raw": null
+        },
+        "model_definition": {
+          "state": "not_applicable",
+          "raw": null
+        },
+        "params_raw_ordered": [
+          [
+            "value",
+            "10k"
+          ]
+        ],
+        "params_ordered": [
+          [
+            "value",
+            {
+              "runtime_class": "n2s.semantics.Canon",
+              "kind": "num",
+              "text": "10k",
+              "value_decimal": "10000",
+              "scope": null,
+              "dialect": "ltspice"
+            }
+          ]
+        ],
+        "mult_decimal": "1",
+        "mult_provenance": {
+          "kind": "computation_sentinel",
+          "source_key": null,
+          "source_raw": null,
+          "does_not_multiply_MF_MULT_NF": true
+        },
+        "computation_sentinels": [
+          {
+            "field": "mult",
+            "value_decimal": "1",
+            "source_state": "unspecified",
+            "source_parameter": "m",
+            "reason": "existing Device requires a neutral computation count",
+            "never_emit_as_source": true
+          },
+          {
+            "field": "model",
+            "value": null,
+            "source_state": "unspecified",
+            "reason": "source supplies no model token",
+            "never_emit_as_source": true
+          }
+        ]
+      },
+      {
+        "name": "Q7",
+        "path": [
+          "Q7"
+        ],
+        "kind": "npn",
+        "dialect": "ltspice",
+        "source_scope": null,
+        "source_invocation": "QN",
+        "transport_letter": "Q",
+        "spiceprefix": "Q",
+        "pins_ordered": [
+          {
+            "order": 1,
+            "source_role": "C",
+            "role": "c",
+            "net": "NOR_out"
+          },
+          {
+            "order": 2,
+            "source_role": "B",
+            "role": "b",
+            "net": "__n2s_anon_009"
+          },
+          {
+            "order": 3,
+            "source_role": "E",
+            "role": "e",
+            "net": "0"
+          }
+        ],
+        "model": {
+          "runtime_class": "n2s.semantics.Canon",
+          "kind": "id",
+          "text": "2N3904",
+          "value_decimal": null,
+          "scope": null,
+          "dialect": "ltspice"
+        },
+        "model_presence": {
+          "state": "supplied",
+          "raw": "2N3904"
+        },
+        "model_definition": {
+          "state": "unresolved",
+          "raw": "2N3904"
+        },
+        "params_raw_ordered": [],
+        "params_ordered": [],
+        "mult_decimal": "1",
+        "mult_provenance": {
+          "kind": "computation_sentinel",
+          "source_key": null,
+          "source_raw": null,
+          "does_not_multiply_MF_MULT_NF": true
+        },
+        "computation_sentinels": [
+          {
+            "field": "mult",
+            "value_decimal": "1",
+            "source_state": "unspecified",
+            "source_parameter": "m",
+            "reason": "existing Device requires a neutral computation count",
+            "never_emit_as_source": true
+          }
+        ]
+      },
+      {
+        "name": "R12",
+        "path": [
+          "R12"
+        ],
+        "kind": "res",
+        "dialect": "ltspice",
+        "source_scope": null,
+        "source_invocation": "R",
+        "transport_letter": "R",
+        "spiceprefix": "R",
+        "pins_ordered": [
+          {
+            "order": 1,
+            "source_role": "A",
+            "role": "p",
+            "net": "Vcc"
+          },
+          {
+            "order": 2,
+            "source_role": "B",
+            "role": "n",
+            "net": "NOR_out"
+          }
+        ],
+        "model": null,
+        "model_presence": {
+          "state": "unspecified",
+          "raw": null
+        },
+        "model_definition": {
+          "state": "not_applicable",
+          "raw": null
+        },
+        "params_raw_ordered": [
+          [
+            "value",
+            "4.7k"
+          ]
+        ],
+        "params_ordered": [
+          [
+            "value",
+            {
+              "runtime_class": "n2s.semantics.Canon",
+              "kind": "num",
+              "text": "4.7k",
+              "value_decimal": "4700",
+              "scope": null,
+              "dialect": "ltspice"
+            }
+          ]
+        ],
+        "mult_decimal": "1",
+        "mult_provenance": {
+          "kind": "computation_sentinel",
+          "source_key": null,
+          "source_raw": null,
+          "does_not_multiply_MF_MULT_NF": true
+        },
+        "computation_sentinels": [
+          {
+            "field": "mult",
+            "value_decimal": "1",
+            "source_state": "unspecified",
+            "source_parameter": "m",
+            "reason": "existing Device requires a neutral computation count",
+            "never_emit_as_source": true
+          },
+          {
+            "field": "model",
+            "value": null,
+            "source_state": "unspecified",
+            "reason": "source supplies no model token",
+            "never_emit_as_source": true
+          }
+        ]
+      }
+    ]
+  },
+  "required_electrical_names": [
+    {
+      "scope": null,
+      "name": "0",
+      "kind": "author_electrical_label",
+      "source_net": "0",
+      "electrical_required": true,
+      "origin": {
+        "sha256": "4c238c6ad191c35aa0b084dfd5f1f10b06c7492b809e3e8e9498f733cb85d4ed",
+        "field": "nets.source_labels"
+      }
+    },
+    {
+      "scope": null,
+      "name": "AND_out",
+      "kind": "author_electrical_label",
+      "source_net": "AND_out",
+      "electrical_required": true,
+      "origin": {
+        "sha256": "4c238c6ad191c35aa0b084dfd5f1f10b06c7492b809e3e8e9498f733cb85d4ed",
+        "field": "nets.source_labels"
+      }
+    },
+    {
+      "scope": null,
+      "name": "NAND_out",
+      "kind": "author_electrical_label",
+      "source_net": "NAND_out",
+      "electrical_required": true,
+      "origin": {
+        "sha256": "4c238c6ad191c35aa0b084dfd5f1f10b06c7492b809e3e8e9498f733cb85d4ed",
+        "field": "nets.source_labels"
+      }
+    },
+    {
+      "scope": null,
+      "name": "NOR_out",
+      "kind": "author_electrical_label",
+      "source_net": "NOR_out",
+      "electrical_required": true,
+      "origin": {
+        "sha256": "4c238c6ad191c35aa0b084dfd5f1f10b06c7492b809e3e8e9498f733cb85d4ed",
+        "field": "nets.source_labels"
+      }
+    },
+    {
+      "scope": null,
+      "name": "OR_out",
+      "kind": "author_electrical_label",
+      "source_net": "OR_out",
+      "electrical_required": true,
+      "origin": {
+        "sha256": "4c238c6ad191c35aa0b084dfd5f1f10b06c7492b809e3e8e9498f733cb85d4ed",
+        "field": "nets.source_labels"
+      }
+    },
+    {
+      "scope": null,
+      "name": "Signal_1",
+      "kind": "author_electrical_label",
+      "source_net": "Signal_1",
+      "electrical_required": true,
+      "origin": {
+        "sha256": "4c238c6ad191c35aa0b084dfd5f1f10b06c7492b809e3e8e9498f733cb85d4ed",
+        "field": "nets.source_labels"
+      }
+    },
+    {
+      "scope": null,
+      "name": "Signal_2",
+      "kind": "author_electrical_label",
+      "source_net": "Signal_2",
+      "electrical_required": true,
+      "origin": {
+        "sha256": "4c238c6ad191c35aa0b084dfd5f1f10b06c7492b809e3e8e9498f733cb85d4ed",
+        "field": "nets.source_labels"
+      }
+    },
+    {
+      "scope": null,
+      "name": "Vcc",
+      "kind": "author_electrical_label",
+      "source_net": "Vcc",
+      "electrical_required": true,
+      "origin": {
+        "sha256": "4c238c6ad191c35aa0b084dfd5f1f10b06c7492b809e3e8e9498f733cb85d4ed",
+        "field": "nets.source_labels"
+      }
+    }
+  ],
+  "dataset_hints_not_formals": [],
+  "internal_names_preserved_without_forced_anchor": [
+    "__n2s_anon_001",
+    "__n2s_anon_002",
+    "__n2s_anon_003",
+    "__n2s_anon_004",
+    "__n2s_anon_005",
+    "__n2s_anon_006",
+    "__n2s_anon_007",
+    "__n2s_anon_008",
+    "__n2s_anon_009"
+  ],
+  "source_ledger_reference": {
+    "golden_sha256": "eb3bef0be58253313b5422efa6e1ee7ac8e5d3fc999184c9eb716f8eb3ea0a49",
+    "golden_fields": [
+      "source_text",
+      "components"
+    ],
+    "producer_raw_sha256": "4c238c6ad191c35aa0b084dfd5f1f10b06c7492b809e3e8e9498f733cb85d4ed",
+    "retain_exact_raw_source_and_statement_ownership": true
+  },
+  "support": {
+    "structural_model_definition_absence_blocks": false,
+    "output_glyph": "not_checked",
+    "native": "not_run",
+    "presentation": "not_checked",
+    "numerics": "not_validated"
+  },
+  "ground_marker_policy": {
+    "computation_only": true,
+    "provenance_tag_required": true,
+    "must_not_create_source_alias_global_port_or_net": true
+  }
+}
